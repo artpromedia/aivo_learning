@@ -14,7 +14,7 @@ import type {
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
   Tutor, LessonRun, Notification, ActivityEvent, ParentAssessment,
   Kpi, AdminUser, DistrictRow, RosterStudent, ID,
-  LivingIEP, GoalBankItem, AuditEntry,
+  LivingIEP, GoalBankItem, AuditEntry, LearnerProgress,
 } from "../contracts/types";
 import * as fx from "./fixtures";
 
@@ -148,3 +148,9 @@ export const generatePwn = (_iepId: ID) => ok<{ generated: true }>({ generated: 
 export const exportIep = (_iepId: ID) => ok<{ url: string }>({ url: "mock://iep.pdf" });
 /** Append-only audit trail — every sensitive child-record read/write is logged (Phase E). */
 export const auditLog = (_entry: AuditEntry) => ok<{ logged: true }>({ logged: true });
+
+// ---------- Standards & progress monitoring (StandardsProgress.dc.html) ----------
+export const getLearnerProgress = (id: ID) => resolve<LearnerProgress | null>(fx.learnerProgress(id), null);
+export const flagDecision = (_subjectId: ID, _decisionId: ID) => ok<{ flagged: true }>({ flagged: true });
+export const overrideDecision = (_subjectId: ID, _decisionId: ID) => ok<{ overridden: true }>({ overridden: true });
+export const exportTrace = (_subjectId: ID) => ok<{ url: string }>({ url: "mock://trace.json" });

@@ -4358,6 +4358,7 @@
   "iep": {
     "back": "Back to caseload",
     "iepSuffix": "IEP",
+    "progressLink": "Progress monitoring",
     "statusActive": "Active · {year}",
     "reviewBadge": "Annual review in {n} days",
     "subtitle": "{grade} · Case manager: {cm} · Next review {date}",
@@ -4474,6 +4475,64 @@
       "errorTitle": "Couldn't load this IEP",
       "denyTitle": "No access to this IEP",
       "denyBody": "You don't have access to this learner's IEP, or no IEP is on file. Ask the case manager to add you to the team."
+    }
+  },
+  "progress": {
+    "back": "Back to IEP",
+    "title": "Standards & progress monitoring",
+    "subtitle": "{name} · curriculum-based measurement, alignment, and the adaptation trace.",
+    "tabs": {
+      "progress": "Progress monitoring",
+      "align": "Standards alignment",
+      "trace": "Decision trace"
+    },
+    "mon": {
+      "kpiTrend": "Trend (slope)",
+      "kpiProbes": "Probes collected",
+      "kpiRule": "Decision rule",
+      "kpiProjection": "Goal projection",
+      "chartSub": "Words read correctly per minute (WCPM). Aim line connects baseline to the annual goal; the trend is the least-squares fit of collected probes.",
+      "legendScore": "Score",
+      "legendAim": "Aim line",
+      "legendTrend": "Trend",
+      "recentProbes": "Recent probes",
+      "validity": "Validity & method",
+      "instrument": "Instrument",
+      "cadence": "Cadence",
+      "decisionRule": "Decision rule",
+      "reliability": "Reliability",
+      "normSource": "Norm source"
+    },
+    "align": {
+      "chipFramework": "Framework: {f}",
+      "chipGrade": "{grade}",
+      "chipSubject": "Subject: {subject}",
+      "banner": "Every AIVO lesson is tagged to a standard and an IEP goal. This view shows coverage, mastery, and gaps against your district scope & sequence — exportable as an alignment report.",
+      "colStandard": "Standard",
+      "colDescription": "Description",
+      "colLessons": "Lessons",
+      "colMastery": "Mastery",
+      "colIep": "IEP",
+      "goalTag": "Goal"
+    },
+    "trace": {
+      "heroTitle": "Why did the Brain Clone choose this?",
+      "heroBody": "A transparent trace of the last adaptation — the signals, the rule, and the action. Built for skeptical educators and AI-transparency compliance.",
+      "humanReviewable": "Human-reviewable",
+      "decisionAt": "Decision · {time}",
+      "flag": "Flag this decision",
+      "override": "Override & teach",
+      "exportTrace": "Export trace (audit)"
+    },
+    "toast": {
+      "flagged": "Decision flagged for review",
+      "overridden": "Override saved — you're teaching this step",
+      "exported": "Decision trace exported to the audit log"
+    },
+    "states": {
+      "errorTitle": "Couldn't load progress",
+      "denyTitle": "No access to this learner",
+      "denyBody": "You don't have access to this learner's progress data, or no IEP is on file."
     }
   }
 }

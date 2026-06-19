@@ -10,7 +10,7 @@ import type {
   Message, Report, Recommendation, TeamMember, Invite, Session, CalendarEvent,
   BillingState, BillingPlan, Invoice, Tutor, LessonRun, Notification,
   ActivityEvent, ParentAssessment, Kpi, AdminUser, DistrictRow, RosterStudent, ID,
-  LivingIEP, GoalBankItem,
+  LivingIEP, GoalBankItem, LearnerProgress,
 } from "../contracts/types";
 
 export const learners: Learner[] = [
@@ -407,5 +407,49 @@ export const livingIep = (id: ID): LivingIEP | null => {
       { id: "sg4", name: "J. Okafor", role: "LEA representative", initials: "JO", avatarColor: "#7C3AED", signed: false },
     ],
     signLangs: "EN · ES · ZH",
+  };
+};
+
+// ---------- Standards & progress monitoring (StandardsProgress.dc.html) ----------
+export const learnerProgress = (id: ID): LearnerProgress | null => {
+  const stu = students.find((x) => x.id === id);
+  if (!stu || !stu.hasIep) return null;
+  const scores = [55, 58, 57, 62, 64, 63, 68, 70, 72, 71, 76, 78];
+  return {
+    learnerId: id, learnerName: stu.name,
+    framework: "CCSS", grade: "Grade 3", subject: "Reading", frameworks: "CCSS · TEKS · state SPED · WIDA",
+    monitoring: {
+      trendSlope: "+1.8/wk", trendNote: "Above aim line",
+      probesCollected: 12, cadence: "Weekly cadence",
+      decisionRule: "Continue", decisionRuleNote: "4-point rule",
+      projection: "On pace", projectionNote: "Meets by May",
+      chartTitle: "Oral reading fluency — CBM probe chart",
+      scores, baseline: 55, goal: 90, weeks: scores.map((_, i) => `W${i + 1}`),
+      probes: [
+        { id: "pr1", date: "May 12", task: "Grade-2 passage · WCPM", score: 78 },
+        { id: "pr2", date: "May 05", task: "Grade-2 passage · WCPM", score: 76 },
+        { id: "pr3", date: "Apr 28", task: "Grade-2 passage · WCPM", score: 71 },
+        { id: "pr4", date: "Apr 21", task: "Grade-2 passage · WCPM", score: 72 },
+      ],
+      method: { instrument: "AIMSweb-style CBM-R", cadence: "Weekly", decisionRule: "4 consecutive points", reliability: "Alt-form r = .92", normSource: "Grade-3 national" },
+    },
+    standards: [
+      { id: "st1", code: "RF.3.3", desc: "Phonics & word recognition", lessons: 18, pct: 82, iep: true },
+      { id: "st2", code: "RF.3.4", desc: "Read with sufficient fluency", lessons: 14, pct: 68, iep: true },
+      { id: "st3", code: "RL.3.1", desc: "Ask & answer questions about text", lessons: 11, pct: 65, iep: false },
+      { id: "st4", code: "RL.3.2", desc: "Recount stories; central message", lessons: 8, pct: 54, iep: false },
+      { id: "st5", code: "RI.3.1", desc: "Questions about informational text", lessons: 6, pct: 48, iep: false },
+      { id: "st6", code: "L.3.4", desc: "Determine word meanings", lessons: 9, pct: 71, iep: false },
+    ],
+    trace: {
+      time: "Today · 10:24 AM",
+      decision: "Lowered reading passage difficulty from L2 → L1 and inserted a sensory break.",
+      steps: [
+        { id: "ts1", stage: "Signal", kind: "signal", title: "3 consecutive miss-reads + rising response latency", detail: "Liam's accuracy on the L2 passage dropped to 58% and average response time rose 40% over 4 minutes — engagement signals from the live session." },
+        { id: "ts2", stage: "Profile", kind: "profile", title: "Brain Clone: 10-min focus window, sound-sensitive", detail: "Current learning profile flags a short focus window and a preference for a sensory break before frustration escalates." },
+        { id: "ts3", stage: "Rule", kind: "rule", title: "Difficulty-down + regulate (confidence 0.88)", detail: "Policy: when accuracy < 60% AND latency rising AND within focus-window limit → step difficulty down one level and offer a regulation break. Aligned to IEP self-regulation goal." },
+        { id: "ts4", stage: "Action", kind: "action", title: "Passage L2 → L1 · sensory break offered", detail: "Liam accepted the break, returned, and read the L1 passage at 89% accuracy. Result logged to the reading goal and the IEP progress trend." },
+      ],
+    },
   };
 };

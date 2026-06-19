@@ -322,3 +322,34 @@ export interface LivingIEP {
 }
 /** Immutable audit-log entry — every child-record read/write is recorded (Phase E). */
 export interface AuditEntry { action: string; subjectId: ID; resource: string; at?: ISODate }
+
+// ============================================================================
+// Standards & progress monitoring — enterprise surface (StandardsProgress.dc.html).
+// ADDITIVE / NEW CONTRACT. Phase A (CBM progress monitoring) + Phase C (standards
+// graph) + AI decision trace (Phase E transparency). Nothing above this changed.
+// ============================================================================
+export interface CbmProbe { id: ID; date: string; task: string; score: number }
+export interface CbmMethod {
+  instrument: string; cadence: string; decisionRule: string; reliability: string; normSource: string;
+}
+export interface ProgressMonitoring {
+  trendSlope: string; trendNote: string;
+  probesCollected: number; cadence: string;
+  decisionRule: string; decisionRuleNote: string;
+  projection: string; projectionNote: string;
+  chartTitle: string;
+  scores: number[]; baseline: number; goal: number; weeks: string[];
+  probes: CbmProbe[];
+  method: CbmMethod;
+}
+export interface StandardAlignmentRow { id: ID; code: string; desc: string; lessons: number; pct: number; iep: boolean }
+export type TraceStageKind = "signal" | "profile" | "rule" | "action";
+export interface DecisionTraceStep { id: ID; stage: string; title: string; detail: string; kind: TraceStageKind }
+export interface DecisionTrace { time: string; decision: string; steps: DecisionTraceStep[] }
+export interface LearnerProgress {
+  learnerId: ID; learnerName: string;
+  monitoring: ProgressMonitoring;
+  framework: string; grade: string; subject: string; frameworks: string;
+  standards: StandardAlignmentRow[];
+  trace: DecisionTrace;
+}

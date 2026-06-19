@@ -81,7 +81,10 @@ export function LivingIEP({ learnerId }: { learnerId: string }) {
               </div>
               <p className="mt-0.5 text-[13px] text-[#94A3B8]">{t("subtitle", { grade: iep.grade, cm: iep.caseManager, date: iep.nextReview })}</p>
             </div>
-            <div className="flex gap-2.5">
+            <div className="flex flex-wrap gap-2.5">
+              <Link href={`/teacher/iep/${iep.learnerId}/progress`} className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#E2E8F0] bg-white px-4 py-2.5 text-[13px] font-extrabold text-[#475569] hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                <TrendingUp className="size-[15px]" aria-hidden /> {t("progressLink")}
+              </Link>
               <button type="button" onClick={() => { void api.exportIep(iep.learnerId); toast(t("toast.exported"), { tone: "success" }); }} className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#E2E8F0] bg-white px-4 py-2.5 text-[13px] font-extrabold text-[#475569] hover:bg-[#F8FAFC]">
                 <Download className="size-[15px]" aria-hidden /> {t("exportPdf")}
               </button>
