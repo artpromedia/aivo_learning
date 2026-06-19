@@ -2191,12 +2191,786 @@
   },
 
   "marketing": {
-    "nav": { "features": "Features", "tutors": "AI Tutors", "pricing": "Pricing", "parents": "For Parents", "schools": "For Schools", "signIn": "Sign in", "getStarted": "Start free trial" },
-    "hero": { "headline": "AI-powered adaptive learning for every child", "sub": "A digital twin of how your child learns best.", "cta": "Start free trial" },
-    "newsletter": { "title": "Learning adventures, in your inbox", "placeholder": "Your email", "subscribe": "Subscribe", "success": "You’re subscribed!" },
+    "nav": {
+      "howItWorks": "How it works",
+      "tutors": "AI Tutors",
+      "families": "For Parents",
+      "schools": "For Schools",
+      "pricing": "Pricing",
+      "login": "Log in",
+      "getStarted": "Start Free Trial"
+    },
+    "hero": {
+      "badge": "Built for neurodiverse learners",
+      "headline": "A calmer, more personal way to",
+      "headlineAccent": "learn.",
+      "sub": "AI-powered learning support, personalized Virtual Brains, IEP-aligned goal tracking, and clear progress dashboards for families, teachers, and schools.",
+      "ctaPrimary": "Start Free Trial",
+      "ctaSecondary": "Watch Demo",
+      "trust": "Built for adult visibility, calmer learner experiences, and clear next steps.",
+      "compliance": [
+        "COPPA-AWARE",
+        "FERPA-AWARE",
+        "SOC 2 ALIGNED",
+        "WCAG 2.2 AA"
+      ],
+      "complianceNote": "Designed for privacy, accessibility, and responsible student-data practices.",
+      "chat": {
+        "greeting": "Hi, Jordan! 👋",
+        "tagline": "Let’s keep going — you’ve got this.",
+        "prompt": "What would you like help with today?",
+        "tiles": [
+          "Reading",
+          "Writing",
+          "Math",
+          "Study Skills"
+        ],
+        "progressTitle": "Jordan’s Progress",
+        "onTrack": "On track",
+        "progressNote": "4 of 6 goals met this week. Great focus on reading comprehension!",
+        "bubble": "I’m AIVO, your Virtual Brain. I adapt to how you learn best."
+      }
+    },
+    "safeSpace": {
+      "title": "A safe space to grow",
+      "sub": "Traditional learning tools can be overwhelming. AIVO is built from the ground up for neurodivergent needs.",
+      "cards": [
+        {
+          "emoji": "💗",
+          "title": "Sensory-Friendly Design",
+          "body": "Soft colors, calm motion, and clear typography reduce visual overstimulation. Distraction-free modes help kids focus."
+        },
+        {
+          "emoji": "🌀",
+          "title": "Adaptive Pacing",
+          "body": "The AI reads the child’s energy and frustration levels, slowing down or changing tactics before meltdowns occur."
+        },
+        {
+          "emoji": "🛡️",
+          "title": "Safe & Supportive",
+          "body": "A completely private, secure environment where mistakes are celebrated as part of the learning process. No timers, no pressure."
+        }
+      ]
+    },
+    "tutorsTeaser": {
+      "badge": "Meet the Tutors",
+      "title": "Patient, infinite, and always kind.",
+      "body": "Our AI tutors, like AIVO Coach, don’t just know the curriculum. They learn how your child learns. They never get frustrated, they never rush, and they celebrate every tiny victory.",
+      "features": [
+        "Explains concepts in multiple ways until it clicks",
+        "Suggests sensory breaks when frustration builds",
+        "Connects math and reading to special interests (like trains or dinosaurs!)"
+      ],
+      "cta": "Meet all our AI characters",
+      "bubble": "You’re doing great! ☀️ Want to take a small brain break?"
+    },
+    "ecosystem": {
+      "title": "A supportive ecosystem",
+      "learnMore": "Learn more",
+      "sub": "Because learning doesn’t happen in a vacuum. AIVO connects the child’s entire support network.",
+      "cards": [
+        {
+          "emoji": "💜",
+          "title": "For Parents",
+          "body": "Turn homework tears into triumphs. Get insights into how your child’s brain works and collaborate with their teachers.",
+          "href": "/for-families"
+        },
+        {
+          "emoji": "📘",
+          "title": "For Teachers",
+          "body": "A magical teaching assistant for your inclusive classroom. Automatically differentiate instruction for every IEP.",
+          "href": "/for-schools"
+        },
+        {
+          "emoji": "🏫",
+          "title": "For Schools",
+          "body": "Provide scalable, aligned, and deeply effective support for your special education programs across the district.",
+          "href": "/for-schools"
+        }
+      ]
+    },
+    "testimonials": {
+      "title": "Stories of joy",
+      "sub": "Hear from the families and educators who have found a calmer path forward.",
+      "items": [
+        {
+          "initial": "S",
+          "name": "Sarah J.",
+          "role": "Parent of a 3rd grader",
+          "quote": "For the first time, my autistic son actually asks to do his math. The Cloud mascot gives him little breathing exercises when he gets frustrated. It’s completely changed our evenings."
+        },
+        {
+          "initial": "M",
+          "name": "Mr. Davis",
+          "role": "Special Education Teacher",
+          "quote": "The way AIVO breaks down complex reading assignments while stripping away visual clutter is remarkable. It’s the most neuro-affirming edtech tool I’ve seen in my 15 years of teaching."
+        }
+      ]
+    },
+    "finalCta": {
+      "title": "Ready for a gentler way to learn?",
+      "body": "Join thousands of families experiencing the joy of a learning environment built for their child’s beautiful, unique mind.",
+      "cta": "Start your free 14-day trial",
+      "subtext": "No credit card required"
+    },
+    "newsletter": {
+      "badge": "The calm corner",
+      "title": "Gentle ideas for big little minds",
+      "body": "Monthly, practical tips on neurodiverse learning, sensory-friendly routines, and AIVO updates. No spam — unsubscribe anytime.",
+      "placeholder": "you@email.com",
+      "subscribe": "Subscribe",
+      "success": "You’re in! Welcome to the calm corner.",
+      "privacy": "We care about your privacy. Read our Privacy Policy.",
+      "invalid": "Please enter a valid email address."
+    },
     "footer": {
-      "platform": "Platform", "solutions": "Solutions", "company": "Company", "legal": "Legal",
-      "links": { "features": "Features", "pricing": "Pricing", "aiTutors": "AI Tutors", "brainClone": "Brain Clone", "functioningLevels": "Functioning Levels", "forFamilies": "For Families", "forSchools": "For Schools", "forDistricts": "For Districts", "specialEd": "Special Education", "iepIntegration": "IEP Integration", "about": "About AIVO", "blog": "Blog", "careers": "Careers", "contact": "Contact", "privacy": "Privacy Policy", "terms": "Terms of Service", "cookie": "Cookie Policy", "coppa": "COPPA Compliance", "ferpa": "FERPA Compliance", "accessibility": "Accessibility", "security": "Security", "trust": "Trust Center" }
+      "tagline": "Empowering neurodiverse minds through calm, adaptive, and deeply personal AI learning experiences.",
+      "platform": "Platform",
+      "solutions": "Solutions",
+      "company": "Company",
+      "legal": "Legal",
+      "links": {
+        "features": "Features",
+        "pricing": "Pricing",
+        "aiTutors": "AI Tutors",
+        "brainClone": "Brain Clone",
+        "functioningLevels": "Functioning Levels",
+        "forFamilies": "For Families",
+        "forSchools": "For Schools",
+        "forDistricts": "For Districts",
+        "specialEd": "Special Education",
+        "iepIntegration": "IEP Integration",
+        "about": "About AIVO",
+        "blog": "Blog",
+        "careers": "Careers",
+        "contact": "Contact",
+        "privacy": "Privacy Policy",
+        "terms": "Terms of Service",
+        "cookie": "Cookie Policy",
+        "coppa": "COPPA Compliance",
+        "ferpa": "FERPA Compliance",
+        "accessibility": "Accessibility",
+        "security": "Security",
+        "trust": "Trust Center"
+      },
+      "rights": "© 2026 AIVO Learning. All rights reserved.",
+      "builtWith": "Built with care for every mind. ❤️"
+    },
+    "tutors14": [
+      {
+        "name": "Nova",
+        "subject": "Mathematics",
+        "emoji": "🔢",
+        "color": "#7C3AED",
+        "bg": "#F3EEFE",
+        "desc": "Builds number confidence with patient, step-by-step support."
+      },
+      {
+        "name": "Sage",
+        "subject": "English & Reading",
+        "emoji": "📚",
+        "color": "#10B981",
+        "bg": "#E6F7F4",
+        "desc": "Strips visual clutter and reads aloud to grow comprehension."
+      },
+      {
+        "name": "Spark",
+        "subject": "Science",
+        "emoji": "🔬",
+        "color": "#F59E0B",
+        "bg": "#FEF7E6",
+        "desc": "Turns curiosity into discovery with hands-on, visual lessons."
+      },
+      {
+        "name": "Chrono",
+        "subject": "History",
+        "emoji": "🏛️",
+        "color": "#6366F1",
+        "bg": "#EEF0FF",
+        "desc": "Brings the past to life through stories and timelines."
+      },
+      {
+        "name": "Pixel",
+        "subject": "Coding",
+        "emoji": "💻",
+        "color": "#06B6D4",
+        "bg": "#E6FAFE",
+        "desc": "Teaches computational thinking through playful puzzles."
+      },
+      {
+        "name": "Echo",
+        "subject": "Speech",
+        "emoji": "🗣️",
+        "color": "#EC4899",
+        "bg": "#FCE7F3",
+        "desc": "Practices sounds and language at a comfortable pace."
+      },
+      {
+        "name": "Harmony",
+        "subject": "Social-Emotional",
+        "emoji": "💜",
+        "color": "#8B5CF6",
+        "bg": "#F3EEFE",
+        "desc": "Names feelings and builds calm, confident self-regulation."
+      },
+      {
+        "name": "Atlas",
+        "subject": "Geography",
+        "emoji": "🌍",
+        "color": "#14B8A6",
+        "bg": "#E6F7F4",
+        "desc": "Explores the world and its cultures, one place at a time."
+      },
+      {
+        "name": "Cadence",
+        "subject": "Music",
+        "emoji": "🎵",
+        "color": "#D946EF",
+        "bg": "#FCEAFE",
+        "desc": "Finds rhythm and joy in sound and movement."
+      },
+      {
+        "name": "Vigor",
+        "subject": "PE & Health",
+        "emoji": "🏃",
+        "color": "#22C55E",
+        "bg": "#E9FAEF",
+        "desc": "Encourages movement and healthy habits with gentle cues."
+      },
+      {
+        "name": "Lingua",
+        "subject": "Languages",
+        "emoji": "🌐",
+        "color": "#0EA5E9",
+        "bg": "#E6F6FE",
+        "desc": "Introduces new words with warmth and repetition."
+      },
+      {
+        "name": "Forge",
+        "subject": "STEM",
+        "emoji": "⚙️",
+        "color": "#EF4444",
+        "bg": "#FEECEB",
+        "desc": "Designs, builds, and tinkers through engineering challenges."
+      },
+      {
+        "name": "Compass",
+        "subject": "Life Skills",
+        "emoji": "🧭",
+        "color": "#F97316",
+        "bg": "#FEF1E7",
+        "desc": "Grows independence and executive-function routines."
+      },
+      {
+        "name": "Muse",
+        "subject": "Creative Arts",
+        "emoji": "🎨",
+        "color": "#A855F7",
+        "bg": "#F5ECFE",
+        "desc": "Sparks imagination through art and self-expression."
+      }
+    ],
+    "how": {
+      "eyebrow": "How it works",
+      "title": "How it works",
+      "sub": "From first hello to lasting progress",
+      "body": "A calm, four-step path that adapts to each learner — set up by a grown-up, driven by the child.",
+      "steps": [
+        {
+          "title": "A grown-up sets the stage",
+          "body": "Parents or teachers complete a short, calm assessment about strengths, interests, sensory needs, and goals."
+        },
+        {
+          "title": "AIVO builds a Virtual Brain",
+          "body": "A living profile of how the child learns best — shaped by the assessment and a gentle baseline discovery."
+        },
+        {
+          "title": "The child learns with a tutor",
+          "body": "Cloud Coach and 14 subject tutors adapt pacing, examples, and breaks in real time — no timers, no pressure."
+        },
+        {
+          "title": "Everyone sees progress",
+          "body": "Clear dashboards and IEP-aligned goals keep families, teachers, and schools in sync on what is working."
+        }
+      ]
+    },
+    "tutorsPage": {
+      "eyebrow": "Meet the AI tutors",
+      "title": "Meet the AI tutors",
+      "sub": "Fourteen patient guides, one for every subject",
+      "body": "Each tutor knows its domain and learns how your child learns — never rushing, always kind."
+    },
+    "families": {
+      "eyebrow": "For Parents",
+      "title": "For Parents",
+      "sub": "Turn homework tears into triumphs",
+      "body": "See how your child learns best, follow real progress, and collaborate with their whole care team.",
+      "cards": [
+        {
+          "emoji": "💜",
+          "title": "Understand your child",
+          "body": "Insights into how their brain works — strengths, interests, and what helps them focus."
+        },
+        {
+          "emoji": "📈",
+          "title": "Follow real progress",
+          "body": "Clear dashboards and IEP-aligned goals, with plain-language summaries after every session."
+        },
+        {
+          "emoji": "🤝",
+          "title": "Collaborate with the team",
+          "body": "Invite teachers, therapists, and caregivers to the same calm, private workspace."
+        }
+      ],
+      "ctaTitle": "Start free for your family",
+      "ctaBody": "A gentler way to learn for your child — 14 days free, no credit card.",
+      "cta": "Start Free Trial"
+    },
+    "schools": {
+      "eyebrow": "For Schools",
+      "title": "For Schools",
+      "sub": "Scalable, aligned support for every IEP",
+      "body": "Differentiate instruction across the district with calm, neuro-affirming tools educators love.",
+      "cards": [
+        {
+          "emoji": "🏫",
+          "title": "District-wide rollout",
+          "body": "Provision schools, admins, and seats centrally — with SIS rostering and SSO."
+        },
+        {
+          "emoji": "📋",
+          "title": "IEP-aligned by default",
+          "body": "Differentiate instruction for every learner and track goal attainment across classes."
+        },
+        {
+          "emoji": "🛡️",
+          "title": "Privacy-first",
+          "body": "Designed for COPPA-aware, FERPA-aware, SOC 2-aligned student-data practices."
+        }
+      ],
+      "ctaTitle": "Bring AIVO to your district",
+      "ctaBody": "Book a demo to see how AIVO supports special education at scale.",
+      "cta": "Book a Demo"
+    },
+    "pricing": {
+      "eyebrow": "Pricing",
+      "title": "Pricing",
+      "sub": "Simple plans for families and schools",
+      "body": "Start free for 14 days. Pick the plan that fits — upgrade, downgrade, or cancel anytime.",
+      "popular": "Most popular",
+      "tiers": [
+        {
+          "name": "Family",
+          "for": "For one learner at home",
+          "price": "$19",
+          "per": "/mo",
+          "features": [
+            "1 learner profile",
+            "All 14 AI tutors",
+            "Homework Helper & Calm Space",
+            "Progress dashboard"
+          ],
+          "cta": "Start Free Trial",
+          "featured": false
+        },
+        {
+          "name": "Family Plus",
+          "for": "For the whole family",
+          "price": "$29",
+          "per": "/mo",
+          "features": [
+            "Up to 4 learners",
+            "Everything in Family",
+            "Care-team collaboration",
+            "IEP goal tracking",
+            "Priority support"
+          ],
+          "cta": "Start Free Trial",
+          "featured": true
+        },
+        {
+          "name": "School & District",
+          "for": "For classrooms and districts",
+          "price": "Custom",
+          "per": "",
+          "features": [
+            "Unlimited learners",
+            "SIS rostering & SSO",
+            "District & school admin",
+            "Compliance & reporting",
+            "Dedicated success manager"
+          ],
+          "cta": "Book a Demo",
+          "featured": false
+        }
+      ],
+      "disclaimer": "All plans include a 14-day free trial · No credit card required · Cancel anytime."
+    },
+    "back": "Back to home",
+    "pages": {
+      "about": {
+        "title": "About",
+        "sub": "Every child deserves a brilliant education",
+        "body": [
+          "AIVO Learning was founded in 2024 in Washington, DC with one belief: every child deserves a brilliant education — including those who learn differently. Traditional tools weren’t built for neurodivergent minds, so we built one that is, from the ground up.",
+          "Our platform pairs a living Virtual Brain — a digital twin of how each child learns best — with 14 patient AI tutors and clear, calming dashboards for the adults who care for them. We design for adult visibility, calmer learner experiences, and clear next steps."
+        ],
+        "values": [
+          {
+            "emoji": "💜",
+            "title": "Growth, not deficit",
+            "body": "We describe learners by functioning level and strengths — never by what they lack."
+          },
+          {
+            "emoji": "🤫",
+            "title": "Calm by default",
+            "body": "Soft color, gentle motion, no timers or pressure — focus over stimulation."
+          },
+          {
+            "emoji": "🔒",
+            "title": "Privacy first",
+            "body": "Children’s data is handled with the highest care and full family control."
+          }
+        ]
+      },
+      "careers": {
+        "title": "Careers",
+        "sub": "Build learning that includes everyone",
+        "jobs": [
+          {
+            "title": "Senior Product Designer (Accessibility)",
+            "meta": "Remote · Full-time · Design"
+          },
+          {
+            "title": "ML Engineer — Adaptive Learning",
+            "meta": "Washington, DC / Remote · Full-time · Engineering"
+          },
+          {
+            "title": "Special Education Curriculum Lead",
+            "meta": "Remote · Full-time · Content"
+          },
+          {
+            "title": "Customer Success Manager (Districts)",
+            "meta": "Remote · Full-time · Success"
+          },
+          {
+            "title": "Frontend Engineer (Next.js)",
+            "meta": "Remote · Full-time · Engineering"
+          }
+        ],
+        "apply": "Apply",
+        "ctaBody": "Don’t see your role? We’re always glad to meet people who care about neurodiverse learners. Write to careers@aivolearning.com."
+      },
+      "contact": {
+        "title": "Contact",
+        "sub": "We’d love to hear from you",
+        "cards": [
+          {
+            "emoji": "👪",
+            "title": "For families",
+            "body": "Help with your account or your learner — families@aivolearning.com"
+          },
+          {
+            "emoji": "🏫",
+            "title": "Schools & districts",
+            "body": "Demos, pilots, and procurement — schools@aivolearning.com"
+          },
+          {
+            "emoji": "💬",
+            "title": "Support",
+            "body": "Technical help, 7 days a week — support@aivolearning.com"
+          },
+          {
+            "emoji": "📍",
+            "title": "Headquarters",
+            "body": "Washington, DC · Mon–Fri, 9–6 ET"
+          }
+        ],
+        "formTitle": "Send us a message",
+        "formSub": "We usually reply within one business day.",
+        "name": "Your name",
+        "email": "Email address",
+        "message": "How can we help?",
+        "send": "Send message",
+        "sent": "Thanks! Your message is on its way.",
+        "errName": "Please enter your name.",
+        "errEmail": "Please enter a valid email address.",
+        "errMessage": "Please add a short message."
+      },
+      "help": {
+        "title": "Help Center",
+        "sub": "How can we help?",
+        "categories": [
+          {
+            "emoji": "🚀",
+            "title": "Getting started",
+            "body": "Set up your account, add a learner, and finish the assessment."
+          },
+          {
+            "emoji": "🧠",
+            "title": "Virtual Brain & tutors",
+            "body": "How profiles, tutors, and adaptive pacing work."
+          },
+          {
+            "emoji": "👪",
+            "title": "Families & care teams",
+            "body": "Invite caregivers, teachers, and therapists."
+          },
+          {
+            "emoji": "🏫",
+            "title": "Schools & districts",
+            "body": "Rostering, SSO, billing, and admin setup."
+          },
+          {
+            "emoji": "🔒",
+            "title": "Privacy & data",
+            "body": "Consent, exports, and deletion requests."
+          },
+          {
+            "emoji": "💳",
+            "title": "Billing & plans",
+            "body": "Trials, upgrades, invoices, and cancellation."
+          }
+        ],
+        "popular": "Popular questions",
+        "faqs": [
+          {
+            "q": "Is AIVO really free to start?",
+            "a": "Yes — every plan includes a 14-day free trial with no credit card required."
+          },
+          {
+            "q": "What ages is AIVO for?",
+            "a": "AIVO supports K–12 learners (ages 5–17), with functioning levels from grade-level academics to pre-symbolic interaction."
+          },
+          {
+            "q": "How is my child’s data protected?",
+            "a": "AIVO is designed for COPPA-aware, FERPA-aware, and SOC 2-aligned practices. You own your data and can export or delete it anytime."
+          },
+          {
+            "q": "Can teachers and parents share a learner?",
+            "a": "Yes. The parent owns the account and can invite teachers, therapists, and caregivers with scoped access."
+          },
+          {
+            "q": "Does AIVO replace my child’s IEP or therapist?",
+            "a": "No. AIVO works alongside the supports your child already receives — it never replaces them."
+          }
+        ],
+        "support": "Still stuck? support@aivolearning.com — we usually reply within a few hours."
+      },
+      "accessibility": {
+        "title": "Accessibility",
+        "sub": "Built for every way of learning",
+        "body": "Accessibility isn’t a feature at AIVO — it’s the foundation. We design toward WCAG 2.2 AA and build for the full range of how children and adults perceive, navigate, and understand.",
+        "checklist": [
+          "Full keyboard navigation with visible focus on every interactive element.",
+          "Color contrast that meets AA, with a calm and a high-contrast theme.",
+          "Screen-reader landmarks, labels, and alt text throughout.",
+          "Respects prefers-reduced-motion and per-learner motion budgets.",
+          "Adjustable text size, spacing, and a highly legible font option."
+        ],
+        "footer": "Found a barrier? Tell us at accessibility@aivolearning.com — we treat access issues as priority fixes."
+      },
+      "blog": {
+        "title": "Blog",
+        "sub": "Gentle ideas for big little minds",
+        "readTime": "{n} min read",
+        "posts": [
+          {
+            "emoji": "🌙",
+            "tag": "Routines",
+            "title": "Calmer evenings: turning homework battles into wins",
+            "excerpt": "Small, sensory-friendly routines that lower the temperature at the kitchen table.",
+            "date": "Jan 2026",
+            "read": 6
+          },
+          {
+            "emoji": "📋",
+            "tag": "IEP",
+            "title": "Reading your child’s IEP without the overwhelm",
+            "excerpt": "A parent-friendly walk through goals, accommodations, and what to ask.",
+            "date": "Jan 2026",
+            "read": 8
+          },
+          {
+            "emoji": "🫧",
+            "tag": "Sensory",
+            "title": "Why breaks aren’t a distraction — they’re strategy",
+            "excerpt": "How well-timed sensory breaks help focus return faster.",
+            "date": "Dec 2025",
+            "read": 5
+          },
+          {
+            "emoji": "☁️",
+            "tag": "Tutors",
+            "title": "Meet Cloud Coach: patient, infinite, always kind",
+            "excerpt": "A look at how our AI tutors adapt to each learner.",
+            "date": "Dec 2025",
+            "read": 4
+          },
+          {
+            "emoji": "🏫",
+            "tag": "Schools",
+            "title": "Differentiating for every IEP, without burning out",
+            "excerpt": "How inclusive classrooms use AIVO to personalize at scale.",
+            "date": "Nov 2025",
+            "read": 7
+          },
+          {
+            "emoji": "🧠",
+            "tag": "Research",
+            "title": "What a “Virtual Brain” actually models",
+            "excerpt": "The signals behind a learner’s living profile — and the limits we set.",
+            "date": "Nov 2025",
+            "read": 9
+          }
+        ]
+      }
+    },
+    "legal": {
+      "footer": "AIVO is designed for COPPA-aware, FERPA-aware, and SOC 2-aligned student-data practices. Questions? privacy@aivolearning.com.",
+      "updated": "Last updated: January 2026 · This summary is provided for design purposes and is not legal advice.",
+      "privacy": {
+        "title": "Privacy Policy",
+        "sub": "Your family’s data, protected",
+        "sections": [
+          {
+            "heading": "What we collect",
+            "body": "Account details you provide, learner profile and assessment inputs, and product-usage signals used to personalize learning. We minimize what we collect and never sell data."
+          },
+          {
+            "heading": "How we use it",
+            "body": "Solely to provide and improve each learner’s experience — building the Virtual Brain, adapting lessons, and showing progress to authorized adults."
+          },
+          {
+            "heading": "Children’s privacy (COPPA)",
+            "body": "Accounts are created and consented by a parent, guardian, or school. We apply COPPA-aware practices and honor verifiable parental consent and revocation."
+          },
+          {
+            "heading": "Student records (FERPA)",
+            "body": "For school deployments, AIVO acts as a school official under FERPA-aware terms; districts retain control of education records."
+          },
+          {
+            "heading": "Your controls",
+            "body": "You can review, export, or request deletion of your family’s data at any time from Settings → Privacy, or by contacting us."
+          }
+        ]
+      },
+      "terms": {
+        "title": "Terms of Service",
+        "sub": "The agreement that governs AIVO",
+        "sections": [
+          {
+            "heading": "Using AIVO",
+            "body": "AIVO grants you a personal, non-transferable license to use the service for supporting a learner. A grown-up must create and manage each account."
+          },
+          {
+            "heading": "Accounts & access",
+            "body": "You’re responsible for keeping credentials safe. Caregivers, teachers, and therapists access a learner only with the parent’s or school’s grant."
+          },
+          {
+            "heading": "Acceptable use",
+            "body": "Use AIVO for learning support. Don’t misuse the service, attempt to access others’ data, or upload unlawful content."
+          },
+          {
+            "heading": "Subscriptions",
+            "body": "Paid plans renew until cancelled; trials convert only if you continue. You can cancel anytime and keep access through the period you paid for."
+          },
+          {
+            "heading": "Changes",
+            "body": "We may update these terms; we’ll notify you of material changes and keep prior versions available."
+          }
+        ]
+      },
+      "cookie": {
+        "title": "Cookie Policy",
+        "sub": "How we use cookies",
+        "sections": [
+          {
+            "heading": "What cookies are",
+            "body": "Cookies are small files that let AIVO remember your session, preferences, and accessibility settings so the experience stays consistent."
+          },
+          {
+            "heading": "Types we use",
+            "body": "Essential (sign-in, security), functional (your accessibility and language choices), and limited analytics to improve the product. We do not sell data or use advertising trackers."
+          },
+          {
+            "heading": "Your choices",
+            "body": "You can clear or block cookies in your browser. Essential cookies are required for AIVO to function; disabling them may limit sign-in and saved preferences."
+          }
+        ]
+      },
+      "coppa": {
+        "title": "COPPA Compliance",
+        "sub": "Protecting children under 13",
+        "sections": [
+          {
+            "heading": "Children come first",
+            "body": "AIVO is designed for learners including those under 13. We collect the minimum needed to personalize learning, and a parent or guardian must provide verifiable consent before a child’s Virtual Brain is created."
+          },
+          {
+            "heading": "Parental control",
+            "body": "Parents review and approve the learner profile, can see exactly what is shared, and can export or delete their child’s data at any time."
+          },
+          {
+            "heading": "No selling, no ads",
+            "body": "We never sell children’s data or use it for advertising. Data is used only to improve the learner’s educational experience."
+          }
+        ]
+      },
+      "ferpa": {
+        "title": "FERPA Compliance",
+        "sub": "Safeguarding education records",
+        "sections": [
+          {
+            "heading": "Schools stay in control",
+            "body": "When AIVO is provided through a school or district, we act as a school official with a legitimate educational interest under FERPA, using education records only to deliver the service."
+          },
+          {
+            "heading": "Records & access",
+            "body": "Districts control access, retention, and deletion. Parents exercise FERPA rights through their school as usual."
+          },
+          {
+            "heading": "Data handling",
+            "body": "Education records are encrypted in transit and at rest, access is least-privilege, and we sign DPAs that reflect FERPA obligations."
+          }
+        ]
+      },
+      "security": {
+        "title": "Security",
+        "sub": "Security you can trust",
+        "sections": [
+          {
+            "heading": "Encryption everywhere",
+            "body": "All data is encrypted in transit (TLS 1.2+) and at rest (AES-256). Secrets are managed in a dedicated vault with rotation."
+          },
+          {
+            "heading": "Access & monitoring",
+            "body": "Least-privilege access, SSO + MFA for staff, audit logging, and continuous monitoring with alerting on anomalies."
+          },
+          {
+            "heading": "Testing & response",
+            "body": "Regular penetration testing, dependency scanning, and a documented incident-response plan with defined notification timelines."
+          }
+        ]
+      },
+      "trust": {
+        "title": "Trust Center",
+        "sub": "Trust, transparency, and control",
+        "sections": [
+          {
+            "heading": "Certifications",
+            "body": "AIVO aligns to SOC 2 Type II controls and complies with COPPA and FERPA. Reports are available to districts under NDA via the Trust Center."
+          },
+          {
+            "heading": "Subprocessors",
+            "body": "We publish our subprocessors (cloud hosting and transactional email, US regions) and notify customers of material changes."
+          },
+          {
+            "heading": "Your controls",
+            "body": "Export, delete, and consent controls are available to families; districts get DPAs, data-residency assurances, and admin audit logs."
+          }
+        ]
+      }
     }
   }
 }

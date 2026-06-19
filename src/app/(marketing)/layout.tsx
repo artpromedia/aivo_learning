@@ -1,0 +1,91 @@
+import * as React from "react";
+import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+
+const FOOTER: Record<string, { key: string; href: string }[]> = {
+  platform: [
+    { key: "features", href: "/how-it-works" },
+    { key: "pricing", href: "/pricing" },
+    { key: "aiTutors", href: "/tutors" },
+    { key: "brainClone", href: "/how-it-works" },
+    { key: "functioningLevels", href: "/how-it-works" },
+  ],
+  solutions: [
+    { key: "forFamilies", href: "/for-families" },
+    { key: "forSchools", href: "/for-schools" },
+    { key: "forDistricts", href: "/for-schools" },
+    { key: "specialEd", href: "/for-families" },
+    { key: "iepIntegration", href: "/for-schools" },
+  ],
+  company: [
+    { key: "about", href: "/about" },
+    { key: "blog", href: "/blog" },
+    { key: "careers", href: "/careers" },
+    { key: "contact", href: "/contact" },
+  ],
+  legal: [
+    { key: "privacy", href: "/privacy" },
+    { key: "terms", href: "/terms" },
+    { key: "cookie", href: "/cookie" },
+    { key: "coppa", href: "/coppa" },
+    { key: "ferpa", href: "/ferpa" },
+    { key: "accessibility", href: "/accessibility" },
+    { key: "security", href: "/security" },
+    { key: "trust", href: "/trust" },
+  ],
+};
+
+export default async function MarketingLayout({ children }: { children: React.ReactNode }) {
+  const t = await getTranslations("marketing");
+  const tl = await getTranslations("marketing.footer.links");
+
+  return (
+    <div className="min-h-screen bg-white text-[#1C1733]">
+      <header className="sticky top-0 z-40 border-b border-[#ECE7F6] bg-white/85 backdrop-blur">
+        <div className="mx-auto flex h-[68px] max-w-[1200px] items-center gap-7 px-6">
+          <Link href="/" className="shrink-0"><img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-8 w-auto" /></Link>
+          <nav className="hidden items-center gap-6 md:flex">
+            <Link href="/how-it-works" className="text-sm font-bold text-[#5B5470] hover:text-primary">{t("nav.howItWorks")}</Link>
+            <Link href="/tutors" className="text-sm font-bold text-[#5B5470] hover:text-primary">{t("nav.tutors")}</Link>
+            <Link href="/for-families" className="text-sm font-bold text-[#5B5470] hover:text-primary">{t("nav.families")}</Link>
+            <Link href="/for-schools" className="text-sm font-bold text-[#5B5470] hover:text-primary">{t("nav.schools")}</Link>
+            <Link href="/pricing" className="text-sm font-bold text-[#5B5470] hover:text-primary">{t("nav.pricing")}</Link>
+          </nav>
+          <div className="ml-auto flex items-center gap-3">
+            <Link href="/signin" className="text-sm font-bold text-[#5B5470] hover:text-primary">{t("nav.login")}</Link>
+            <Link href="/signup" className="rounded-pill bg-gradient-primary px-4 py-2 text-sm font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("nav.getStarted")}</Link>
+          </div>
+        </div>
+      </header>
+
+      <main>{children}</main>
+
+      <footer className="border-t border-[#ECE7F6] bg-[#FBFAFE]">
+        <div className="mx-auto grid max-w-[1200px] gap-8 px-6 py-12 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1.2fr]">
+          <div>
+            <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-8 w-auto" />
+            <p className="mt-3 max-w-xs text-[13px] leading-relaxed text-[#5B5470]">{t("footer.tagline")}</p>
+          </div>
+          {(["platform", "solutions", "company", "legal"] as const).map((col) => (
+            <div key={col}>
+              <div className="mb-3 text-[13px] font-extrabold text-[#1C1733]">{t(`footer.${col}`)}</div>
+              <ul className="flex flex-col gap-2">
+                {FOOTER[col].map((l) => (
+                  <li key={l.key + l.href}>
+                    <Link href={l.href} className="text-[13px] text-[#5B5470] hover:text-primary">{tl(l.key)}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <div className="border-t border-[#ECE7F6]">
+          <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-2 px-6 py-5 text-[12px] text-[#8A82A0]">
+            <span>{t("footer.rights")} · COPPA · FERPA · SOC 2</span>
+            <span>{t("footer.builtWith")}</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
