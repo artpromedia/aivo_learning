@@ -1244,12 +1244,92 @@
   },
 
   "team": {
-    "title": "{learner}’s care team",
-    "roles": { "teacher": "Teacher", "caregiver": "Caregiver", "therapist": "Therapist" },
-    "invite": { "inviteTeammate": "Invite a teammate", "email": "Email address", "send": "Send invite", "sent": "Invitation sent to {email} as {role}." },
-    "status": { "invited": "Invited", "accepted": "On the team", "contributed": "Contributed" },
-    "remind": "Remind", "remove": "Remove",
-    "accept": { "invitedAs": "You’re invited as {role}", "heading": "{inviter} invited you to support {learner}", "willSee": "What you’ll be able to see", "acceptCta": "Accept & join the team", "decline": "Decline invitation", "acceptedTitle": "You’re on the team! 🎉" }
+    "roles": {
+      "teacher": "Teacher",
+      "caregiver": "Caregiver",
+      "therapist": "Therapist",
+      "parent": "Parent"
+    },
+    "roleDesc": {
+      "teacher": "Classroom + assignments",
+      "caregiver": "Family member or aide",
+      "therapist": "Speech, OT, counseling"
+    },
+    "status": {
+      "invited": "Invited",
+      "accepted": "On the team",
+      "contributed": "Contributed"
+    },
+    "hub": {
+      "title": "{learner}’s care team",
+      "subtitle": "Invite the people who support {learner}. Everyone sees only what you allow.",
+      "inviteTitle": "Invite a teammate",
+      "inviteSubtitle": "Pick a role, add their email, and we’ll send a warm invitation.",
+      "theirRole": "Their role",
+      "emailLabel": "Email address",
+      "emailPlaceholder": "teammate@email.com",
+      "send": "Send invite",
+      "sentMsg": "Invitation sent to {email} as {role}.",
+      "onTeam": "On the team",
+      "count": "{count, plural, one {# person} other {# people}}",
+      "remind": "Remind",
+      "reminded": "Reminder sent",
+      "remove": "Remove",
+      "stageContributed": "Shared input · {date}",
+      "stageAccepted": "Joined · {date}",
+      "stageInvited": "Invitation sent · waiting to join",
+      "emptyTitle": "No teammates yet",
+      "emptyBody": "Invite a teacher, caregiver, or therapist to support {learner} together.",
+      "removeTitle": "Remove {name}?",
+      "removeBody": "They’ll lose access to {learner} right away. You can re-invite them later.",
+      "removeConfirm": "Remove",
+      "errorTitle": "We couldn’t load the care team"
+    },
+    "accept": {
+      "secure": "Secure invitation",
+      "backToDashboard": "Back to dashboard",
+      "invitedAs": "You’re invited as {role}",
+      "heading": "{inviter} invited you to support {learner}",
+      "willSee": "What you’ll be able to see",
+      "sentExpires": "Invitation sent {when} · expires in 7 days",
+      "acceptCta": "Accept & join the team",
+      "decline": "Decline invitation",
+      "trust": "{inviter} controls your access and can change or remove it anytime. You’ll only ever see what they share.",
+      "declineTitle": "Decline this invitation?",
+      "declineBody": "{inviter} will be notified. You can always be re-invited later.",
+      "declineConfirm": "Yes, decline",
+      "goBack": "Go back",
+      "acceptedTitle": "You’re on the team! 🎉",
+      "acceptedBody": "Welcome — you’re now supporting {learner} as {role}. {inviter} has been notified.",
+      "needsAccountNote": "Set up your free account to get started — it takes a minute.",
+      "hasAccountNote": "Jump straight into your dashboard.",
+      "setupCta": "Set up my account",
+      "dashboardCta": "Go to my dashboard",
+      "declinedTitle": "Invitation declined",
+      "declinedBody": "We’ve let {inviter} know. You can be re-invited anytime.",
+      "expiredTitle": "This invitation has expired",
+      "expiredBody": "Invitations are valid for 7 days. Ask {inviter} to send a fresh one.",
+      "usedTitle": "This invitation was already used",
+      "usedBody": "It looks like this invite has already been accepted. Ask {inviter} for a new link if you need one.",
+      "errorTitle": "We couldn’t open this invitation",
+      "wrongAccountTitle": "This invite is for a different account",
+      "wrongAccountBody": "It was sent to {invited}, but you’re signed in as {current}. Sign in with the invited email to continue.",
+      "wrongAccountCta": "Switch account",
+      "sentToday": "today",
+      "demoLabel": "Preview scenario",
+      "scenarios": {
+        "teacher": "Parent → Teacher",
+        "therapist": "Parent → Therapist",
+        "caregiver": "Parent → Caregiver",
+        "parent": "Teacher → Parent"
+      },
+      "blurb": {
+        "teacher": "{inviter} would like you to join {learner}’s care team so you can align classwork with their AIVO learning and track IEP goals together.",
+        "therapist": "{inviter} invited you to support {learner}’s speech goals. You’ll be able to contribute therapy goals that feed into their IEP.",
+        "caregiver": "{inviter} wants you to help cheer {learner} on. You’ll see their progress and send encouragement — billing and privacy stay with {inviter}.",
+        "parent": "{inviter} set up {learner} in AIVO at school and invited you to join as their parent — so you can follow their learning and shape their plan at home."
+      }
+    }
   },
 
   "admin": {

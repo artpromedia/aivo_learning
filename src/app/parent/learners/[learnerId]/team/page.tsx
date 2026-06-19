@@ -3,82 +3,225 @@
 import * as React from "react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { UserPlus } from "lucide-react";
+import { GraduationCap, HeartHandshake, Brain, Send, Check, Bell, UserCheck, Clock, type LucideIcon } from "lucide-react";
+import type { TeamMember } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
+import { formatDate } from "@/lib/time";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
-import { EmptyState } from "@/components/states/EmptyState";
-import { useToast } from "@/components/primitives/Toast";
+import { ConfirmDialog } from "@/components/states/ConfirmDialog";
 
-const ROLE_TONE: Record<string, string> = {
-  teacher: "bg-teal-50 text-teal-700 border-teal-200",
-  therapist: "bg-primary/10 text-primary-dark border-primary-light/50",
-  caregiver: "bg-emerald-50 text-emerald-700 border-emerald-200",
+type TeamRole = "teacher" | "caregiver" | "therapist";
+
+const ROLE_META: Record<TeamRole, { icon: LucideIcon; tint: string; badge: string }> = {
+  teacher: { icon: GraduationCap, tint: "bg-teal-50 text-teal-700", badge: "border-teal-200 bg-teal-50 text-teal-700" },
+  caregiver: { icon: HeartHandshake, tint: "bg-emerald-50 text-emerald-700", badge: "border-emerald-200 bg-emerald-50 text-emerald-700" },
+  therapist: { icon: Brain, tint: "bg-primary/10 text-primary", badge: "border-primary-light/50 bg-primary/10 text-primary-dark" },
 };
-const STATUS_TONE: Record<string, string> = {
-  invited: "bg-amber-50 text-amber-700",
-  accepted: "bg-primary/10 text-primary-dark",
-  contributed: "bg-emerald-50 text-emerald-700",
+const STAGE_META: Record<TeamMember["status"], { icon: LucideIcon; tint: string }> = {
+  contributed: { icon: Check, tint: "bg-emerald-50 text-emerald-700" },
+  accepted: { icon: UserCheck, tint: "bg-primary/10 text-primary-dark" },
+  invited: { icon: Clock, tint: "bg-amber-50 text-amber-700" },
 };
 
-export default function TeamTab() {
+export default function TeamHubPage() {
   const { learnerId } = useParams<{ learnerId: string }>();
-  const t = useTranslations("parent.learnerProfile.team");
+  const t = useTranslations("team.hub");
   const tr = useTranslations("team.roles");
+  const trd = useTranslations("team.roleDesc");
   const tst = useTranslations("team.status");
   const tc = useTranslations("common");
-  const { toast } = useToast();
 
   const team = useResult(() => api.listTeamMembers(learnerId), [learnerId]);
   const learner = useResult(() => api.getLearner(learnerId), [learnerId]);
-  const name = learner.data?.firstName ?? "Your learner";
+  const name = learner.data?.firstName ?? tc("aLearner");
 
-  if (team.status === "loading") return <Loading label={tc("states.loading")} />;
-  if (team.status === "error") {
-    return <ErrorState onRetry={team.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />;
-  }
-  const members = team.data ?? [];
+  const [members, setMembers] = React.useState<TeamMember[] | null>(null);
+  const [role, setRole] = React.useState<TeamRole>("teacher");
+  const [email, setEmail] = React.useState("");
+  const [sentMsg, setSentMsg] = React.useState<string | null>(null);
+  const [reminded, setReminded] = React.useState<Record<string, boolean>>({});
+  const [removing, setRemoving] = React.useState<TeamMember | null>(null);
+
+  React.useEffect(() => {
+    if (team.status === "success") setMembers(team.data ?? []);
+  }, [team.status, team.data]);
+
+  const send = () => {
+    const addr = email.trim() || t("emailPlaceholder");
+    api.sendInvite({ learnerId, inviteeEmail: addr, role });
+    setMembers((m) => [
+      { id: "new-" + Date.now(), name: addr.split("@")[0], email: addr, teamRole: role, status: "invited", invitedAt: new Date().toISOString() },
+      ...(m ?? []),
+    ]);
+    setSentMsg(t("sentMsg", { email: addr, role: tr(role).toLowerCase() }));
+    setEmail("");
+  };
+  const remind = (m: TeamMember) => {
+    api.remindTeamMember(m.id);
+    setReminded((r) => ({ ...r, [m.id]: true }));
+  };
+  const confirmRemove = () => {
+    if (!removing) return;
+    api.revokeTeamMember(removing.id);
+    setMembers((m) => (m ?? []).filter((x) => x.id !== removing.id));
+    setRemoving(null);
+  };
+
+  const roleOpts: TeamRole[] = ["teacher", "caregiver", "therapist"];
+  const list = members ?? [];
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="font-heading text-[17px] font-bold text-ink">{t("title", { name })}</div>
-          <p className="mt-0.5 text-[13px] text-muted">{t("subtitle")}</p>
+      <p className="mb-4 text-[14px] text-muted">{t("subtitle", { learner: name })}</p>
+
+      {/* invite card */}
+      <div className="rounded-[20px] border border-default bg-card p-5 shadow-card sm:p-6">
+        <div className="font-heading text-[17px] font-bold text-ink">{t("inviteTitle")}</div>
+        <p className="mt-0.5 text-[13px] text-muted">{t("inviteSubtitle")}</p>
+
+        <div className="mb-4 mt-3.5 text-[13px] font-extrabold text-ink-2">{t("theirRole")}</div>
+        <div role="radiogroup" className="grid gap-2.5 sm:grid-cols-3">
+          {roleOpts.map((r) => {
+            const { icon: Icon, tint } = ROLE_META[r];
+            const on = role === r;
+            return (
+              <button
+                key={r}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => setRole(r)}
+                className={cn(
+                  "flex w-full items-center gap-2.5 rounded-[14px] border-[1.5px] p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                  on ? "border-primary bg-primary/5" : "border-default bg-card hover:bg-surface",
+                )}
+              >
+                <span className={cn("grid size-[34px] shrink-0 place-items-center rounded-[10px]", tint)}>
+                  <Icon className="size-[18px]" aria-hidden />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[13.5px] font-extrabold text-ink">{tr(r)}</span>
+                  <span className="block text-[11.5px] text-muted-faint">{trd(r)}</span>
+                </span>
+              </button>
+            );
+          })}
         </div>
-        <button
-          type="button"
-          onClick={() => toast(tc("states.savedToast"))}
-          className="flex items-center gap-1.5 rounded-[11px] bg-primary px-4 py-2.5 text-[13px] font-extrabold text-white hover:brightness-105"
-        >
-          <UserPlus className="size-[15px]" aria-hidden /> {t("inviteManage")}
-        </button>
+
+        <div className="mt-4 flex flex-wrap items-end gap-2.5">
+          <div className="min-w-[240px] flex-1">
+            <label htmlFor="invite-email" className="mb-1.5 block text-[13px] font-extrabold text-ink-2">
+              {t("emailLabel")}
+            </label>
+            <input
+              id="invite-email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && send()}
+              placeholder={t("emailPlaceholder")}
+              className="h-12 w-full rounded-xl border border-subtle bg-card px-3.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={send}
+            className="inline-flex h-12 items-center gap-2 rounded-xl bg-gradient-primary px-[22px] font-heading text-[15px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          >
+            <Send className="size-[17px]" aria-hidden /> {t("send")}
+          </button>
+        </div>
+
+        {sentMsg && (
+          <div className="mt-3 flex animate-slide-in-up items-center gap-2 rounded-[11px] border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[13px] font-bold text-teal-700">
+            <Check className="size-4" strokeWidth={2.4} aria-hidden /> {sentMsg}
+          </div>
+        )}
       </div>
 
-      {members.length === 0 ? (
-        <EmptyState title={t("empty")} illustration="coach" variant="compact" />
-      ) : (
-        <div className="grid gap-3.5 sm:grid-cols-2">
-          {members.map((m) => (
-            <div key={m.id} className="flex flex-col gap-3 rounded-2xl border border-default bg-card p-[18px]">
-              <div className="flex flex-wrap gap-2">
-                <span className={cn("rounded-full border px-2.5 py-1 text-[11.5px] font-extrabold", ROLE_TONE[m.teamRole])}>
-                  {tr(m.teamRole)}
-                </span>
-                <span className={cn("rounded-full px-2.5 py-1 text-[11.5px] font-extrabold", STATUS_TONE[m.status])}>
-                  {tst(m.status)}
-                </span>
-              </div>
-              <div>
-                <div className="text-[14.5px] font-extrabold text-ink">{m.name}</div>
-                <div className="text-[12.5px] text-muted-faint">{m.email}</div>
-              </div>
-            </div>
-          ))}
+      {/* team list */}
+      <div className="mb-3.5 mt-7 flex items-center justify-between">
+        <div className="font-heading text-[18px] font-bold text-ink">{t("onTeam")}</div>
+        {team.status === "success" && <span className="text-[13px] font-bold text-muted">{t("count", { count: list.length })}</span>}
+      </div>
+
+      {team.status === "loading" && <Loading label={tc("states.loading")} />}
+      {team.status === "error" && (
+        <ErrorState title={t("errorTitle")} onRetry={team.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />
+      )}
+      {team.status === "success" && list.length === 0 && (
+        <div className="rounded-[18px] border border-dashed border-subtle bg-card px-5 py-10 text-center">
+          <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-1.5 h-[110px] w-auto" aria-hidden />
+          <div className="font-heading text-lg font-bold text-ink">{t("emptyTitle")}</div>
+          <p className="mt-1 text-[13.5px] text-muted">{t("emptyBody", { learner: name })}</p>
         </div>
       )}
+      {team.status === "success" && list.length > 0 && (
+        <div className="grid gap-3.5 sm:grid-cols-2">
+          {list.map((m) => {
+            const roleMeta = ROLE_META[m.teamRole as TeamRole];
+            const RoleIcon = roleMeta.icon;
+            const stage = STAGE_META[m.status];
+            const StageIcon = stage.icon;
+            const stageLine =
+              m.status === "contributed"
+                ? t("stageContributed", { date: m.contributedAt ? formatDate(m.contributedAt) : "" })
+                : m.status === "accepted"
+                  ? t("stageAccepted", { date: m.acceptedAt ? formatDate(m.acceptedAt) : "" })
+                  : t("stageInvited");
+            return (
+              <div key={m.id} className="flex flex-col gap-3 rounded-[18px] border border-default bg-card p-[18px] shadow-card">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className={cn("inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-[11.5px] font-extrabold", roleMeta.badge)}>
+                    <RoleIcon className="size-3.5" aria-hidden /> {tr(m.teamRole)}
+                  </span>
+                  <span className={cn("inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 text-[11.5px] font-extrabold", stage.tint)}>
+                    <StageIcon className="size-3.5" aria-hidden /> {tst(m.status)}
+                  </span>
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[14.5px] font-extrabold text-ink">{m.name}</div>
+                  <div className="text-[12.5px] text-muted-faint">{m.email}</div>
+                  <div className="mt-1.5 text-xs text-muted">{stageLine}</div>
+                </div>
+                <div className="mt-auto flex gap-2 pt-0.5">
+                  {m.status === "invited" && (
+                    <button
+                      type="button"
+                      onClick={() => remind(m)}
+                      disabled={reminded[m.id]}
+                      className="inline-flex items-center gap-1.5 rounded-[10px] border border-subtle bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    >
+                      <Bell className="size-3.5" aria-hidden /> {reminded[m.id] ? t("reminded") : t("remind")}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setRemoving(m)}
+                    className="rounded-[10px] px-2.5 py-2 text-[12.5px] font-extrabold text-orange-600 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    {t("remove")}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={removing !== null}
+        onClose={() => setRemoving(null)}
+        onConfirm={confirmRemove}
+        title={removing ? t("removeTitle", { name: removing.name }) : ""}
+        body={t("removeBody", { learner: name })}
+        confirmLabel={t("removeConfirm")}
+        cancelLabel={tc("actions.cancel")}
+        tone="danger"
+      />
     </div>
   );
 }

@@ -113,12 +113,45 @@ export const team = (id: ID): TeamMember[] => [
   { id: "m2", name: "David Reyes, SLP", email: "d.reyes@therapy.co", teamRole: "therapist", status: "accepted", provisioning: "parent", acceptedAt: "2026-05-08" },
   { id: "m3", name: "Grandma Lee", email: "lee.family@email.com", teamRole: "caregiver", status: "invited", invitedAt: "2026-05-15" },
 ];
-export const invite = (token: ID): Invite => ({
-  id: token, learnerId: "liam", learnerName: "Liam", inviterName: "Sarah Hill", inviterRole: "parent",
-  inviteeEmail: "a.johnson@school.edu", role: "teacher",
-  permissions: ["Progress & mastery", "IEP goals and reviews", "Family messages"],
-  status: "pending", sentAt: "2026-05-15", expiresAt: "2026-05-22",
-});
+// Token selects the invite scenario so the AcceptInvite route can exercise
+// parent→teacher/therapist/caregiver, teacher→parent, plus expired/used edges.
+type InviteVariant = Pick<Invite, "inviterName" | "inviterRole" | "inviteeEmail" | "role" | "inviteeRole" | "permissions"> & {
+  status?: Invite["status"];
+};
+const INVITE_VARIANTS: Record<string, InviteVariant> = {
+  teacher: {
+    inviterName: "Sarah Hill", inviterRole: "parent", inviteeEmail: "a.johnson@school.edu",
+    role: "teacher", inviteeRole: "teacher",
+    permissions: ["Liam’s progress & mastery", "IEP goals and reviews", "Messages with the family"],
+  },
+  therapist: {
+    inviterName: "Sarah Hill", inviterRole: "parent", inviteeEmail: "d.reyes@therapy.co",
+    role: "therapist", inviteeRole: "therapist",
+    permissions: ["Liam’s therapy goals", "Session notes & scheduling", "Messages with the family"],
+  },
+  caregiver: {
+    inviterName: "Sarah Hill", inviterRole: "parent", inviteeEmail: "lee.family@email.com",
+    role: "caregiver", inviteeRole: "caregiver",
+    permissions: ["Liam’s progress (view only)", "Send encouragement", "Messages with the family"],
+  },
+  parent: {
+    inviterName: "Ms. Alvarez", inviterRole: "teacher", inviteeEmail: "sarah.hill@example.com",
+    role: "caregiver", inviteeRole: "parent",
+    permissions: ["Liam’s full learning dashboard", "IEP goals, reports & consent", "Messages with the school team"],
+  },
+};
+export const invite = (token: ID): Invite => {
+  const key = token === "expired" || token === "used" ? "teacher" : token;
+  const v = INVITE_VARIANTS[key] ?? INVITE_VARIANTS.teacher;
+  const status: Invite["status"] = token === "expired" ? "expired" : token === "used" ? "accepted" : "pending";
+  return {
+    id: token, learnerId: "liam", learnerName: "Liam",
+    inviterName: v.inviterName, inviterRole: v.inviterRole,
+    inviteeEmail: v.inviteeEmail, role: v.role, inviteeRole: v.inviteeRole,
+    permissions: v.permissions, status,
+    sentAt: "2026-05-15", expiresAt: "2026-05-22",
+  };
+};
 
 export const sessions = (id: ID): Session[] => [
   { id: "s1", learnerId: id, title: "Speech Therapy", kind: "therapy", provider: "David Reyes", startsAt: "2026-05-19T11:00:00Z", endsAt: "2026-05-19T11:30:00Z", focus: "Articulation" },

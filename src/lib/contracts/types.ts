@@ -169,6 +169,11 @@ export interface Invite {
   id: ID; learnerId: ID; learnerName: string;
   inviterName: string; inviterRole: Role;
   inviteeEmail: string; role: TeamMember["teamRole"];
+  // NET-NEW (Step 8, flagged): the role the recipient assumes on accept. For
+  // care-team invites this equals `role`; for the teacher→parent account-claim
+  // flow it is "parent", which `role` (teamRole) cannot express. Optional so
+  // existing team-invite call sites are unaffected.
+  inviteeRole?: Role;
   permissions: string[];
   status: "pending" | "accepted" | "declined" | "expired";
   sentAt: ISODate; expiresAt: ISODate;
