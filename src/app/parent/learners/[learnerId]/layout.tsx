@@ -1,0 +1,75 @@
+import { redirect } from "next/navigation";
+import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { ChevronLeft } from "lucide-react";
+import * as api from "@/lib/api";
+import { getCurrentUser } from "@/lib/auth/session";
+import { Avatar } from "@/components/primitives/Avatar";
+import { Badge } from "@/components/primitives/Badge";
+import { Button } from "@/components/primitives/Button";
+import { PermissionDenied } from "@/components/states/PermissionDenied";
+import { LearnerTabs } from "@/components/parent/learner-profile/LearnerTabs";
+
+export default async function LearnerProfileLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ learnerId: string }>;
+}) {
+  const { learnerId } = await params;
+  const user = await getCurrentUser();
+  if (!user) redirect("/signin");
+
+  const t = await getTranslations("parent.learnerProfile");
+  const access = await api.parentCanAccessLearner(user.id, learnerId);
+  if (!access.data) {
+    return (
+      <div className="mx-auto max-w-md py-10">
+        <PermissionDenied actionLabel={t("back")} actionHref="/parent/home" />
+      </div>
+    );
+  }
+
+  const learnerRes = await api.getLearner(learnerId);
+  const learner = learnerRes.data;
+  if (!learner) {
+    return (
+      <div className="mx-auto max-w-md py-10">
+        <PermissionDenied title={t("notFound")} body="" actionLabel={t("back")} actionHref="/parent/home" />
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <Link
+        href="/parent/home"
+        className="inline-flex items-center gap-1.5 text-[13px] font-extrabold text-muted"
+      >
+        <ChevronLeft className="size-4" aria-hidden /> {t("back")}
+      </Link>
+      <div className="mt-3 flex flex-wrap items-center gap-4">
+        <Avatar src={learner.avatarUrl} initials={learner.firstName.slice(0, 1)} alt="" size="lg" />
+        <div className="flex-1">
+          <div className="flex items-center gap-2.5">
+            <h1 className="font-heading text-[26px] font-bold text-ink">
+              {learner.firstName} {learner.lastName}
+            </h1>
+            <Badge tone="success">{t("activeLearning")}</Badge>
+          </div>
+          <div className="mt-0.5 text-[13.5px] text-muted">
+            {t("meta", { age: learner.age, grade: learner.gradeBand, streak: learner.streakDays })}
+          </div>
+        </div>
+        <Button shape="rounded" size="sm" href="/onboarding/pin-gate">
+          {t("openLearning")}
+        </Button>
+      </div>
+
+      <LearnerTabs learnerId={learnerId} />
+
+      <div className="mt-5">{children}</div>
+    </div>
+  );
+}

@@ -58,7 +58,8 @@
       "paymentFailedCard": "{brand} •••• {last4} was declined.",
       "paymentFailedBody": "We’ll retry in 3 days. Update your card to keep {learner}’s learning uninterrupted.",
       "updatePayment": "Update payment method"
-    }
+    },
+    "mastery": { "new": "Just starting", "building": "Building", "on_grade": "On grade", "advanced": "Advanced" }
   },
 
   "demo": {
@@ -302,6 +303,64 @@
       "encourageTitle": "You’re doing amazing!",
       "encourageBody": "Your support helps {learner} grow every day.",
       "sensoryOptions": { "calm": "Calm", "standard": "Standard", "focus": "Focus mode" }
+    },
+    "learnerProfile": {
+      "back": "Back to dashboard",
+      "activeLearning": "Active learning",
+      "meta": "Age {age} · Grade {grade} · {streak}-day streak · Reading & Math focus",
+      "openLearning": "Open learning →",
+      "notFound": "We couldn’t find that learner.",
+      "tabs": { "overview": "Overview", "iep": "Goals (IEP)", "progress": "Progress", "gradebook": "Gradebook", "homework": "Homework", "brain": "Brain Clone", "team": "Team" },
+      "overview": {
+        "overallMastery": "Overall mastery", "activeGoals": "Active goals", "lessons30d": "Lessons (30d)", "careTeam": "Care team",
+        "persona": "AIVO tutor persona: {persona}",
+        "personaBody": "{name} responds best to encouragement and gentle pacing with frequent wins. The tutor keeps sessions short, celebrates effort, and offers calm breaks.",
+        "viewBrain": "View brain profile →",
+        "workingWell": "What’s working well",
+        "well": { "one": "Great progress in phonics", "two": "More confident during lessons", "three": "Using self-regulation strategies" }
+      },
+      "iep": {
+        "glance": "IEP at a glance",
+        "glanceBody": "Review {name}’s individualized goals, track progress, and see the evidence of growth. Last updated {date}.",
+        "active": "Active", "completed": "Completed", "goalAreas": "Goal areas", "download": "Download IEP notes (PDF)",
+        "progress": "Progress", "evidence": "Evidence", "nextReview": "Next review", "sessions": "{done} of {total} sessions",
+        "focusAreas": "Our focus areas", "accommodations": "Active accommodations",
+        "empty": "No IEP goals yet", "emptyBody": "Goals appear here once {name}’s IEP is set up."
+      },
+      "progress": {
+        "masteryBySubject": "Mastery by subject", "growthTitle": "This month’s growth",
+        "growthBody": "Reading is {name}’s strongest gain this month. Math facts are getting faster and more confident.",
+        "skills": "Skills", "onGrade": "On grade level", "tracked": "Tracked total", "stretching": "Stretching",
+        "empty": "No progress data yet"
+      },
+      "gradebook": {
+        "title": "Gradebook", "subtitle": "Scores reflect mastery, not ranking — starting points AIVO uses to plan.",
+        "assignment": "Assignment", "subject": "Subject", "status": "Status", "graded": "Graded", "inProgress": "In progress", "ready": "Ready",
+        "empty": "No graded work yet"
+      },
+      "homework": {
+        "note": "Homework is light and optional — short, calm practice that builds on what {name} did in class. No pressure.",
+        "continue": "Continue", "start": "Start", "view": "View", "empty": "No homework right now"
+      },
+      "brain": {
+        "persona": "Recommended tutor persona: {persona}",
+        "personaBody": "{name} responds best to encouragement and gentle pacing with frequent wins. Generated from your assessment and shared IEP.",
+        "aiGenerated": "AI-generated", "assessmentOk": "Assessment ✓", "iepOk": "IEP ✓", "approved": "Brain clone approved",
+        "reviewAdjust": "Review & adjust", "regenerate": "Regenerate",
+        "regenTitle": "Regenerate {name}’s brain profile?", "regenBody": "This rebuilds the model from your latest assessment and IEP. The clone returns to review before it’s applied.",
+        "regenNow": "Regenerate now", "cancel": "Cancel",
+        "learningProfile": "Learning profile",
+        "sensory": "Sensory profile", "pattern": "Pattern", "sensitivities": "Sensitivities",
+        "attention": "Attention", "focusWindow": "Focus window", "breaks": "Breaks", "movementHelps": "Movement helps", "yes": "Yes",
+        "comfort": "Comfort", "reading": "Reading", "math": "Math", "minutes": "{count} min",
+        "modalities": "Preferred modalities", "supportDefaults": "Support defaults", "on": "On",
+        "motivation": "Motivation", "rewardsHelp": "Rewards that help", "avoid": "Avoid", "avoidValue": "Time pressure",
+        "subjectsGlance": "Subjects at a glance"
+      },
+      "team": {
+        "title": "{name}’s care team", "subtitle": "Everyone sees only what you allow.",
+        "inviteManage": "Invite & manage", "empty": "No team members yet"
+      }
     },
     "messages": { "title": "Messages", "subtitle": "Stay connected with {learner}’s care team.", "search": "Search messages…", "tabs": { "all": "All", "unread": "Unread ({count})", "archived": "Archived" }, "emptyTitle": "No messages yet", "emptyBody": "When your care team reaches out, you’ll see it here.", "caughtUp": "You’re all caught up", "composer": "Type your message…", "secure": "Messages are secure and private." },
     "reports": { "title": "Reports", "subtitle": "View, download, and share {learner}’s progress reports.", "empty": "No reports yet", "requestCustom": "Request custom report" },

@@ -1,0 +1,46 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { cn } from "@/lib/cn";
+
+const TABS = [
+  { key: "overview", seg: "" },
+  { key: "iep", seg: "iep" },
+  { key: "progress", seg: "progress" },
+  { key: "gradebook", seg: "gradebook" },
+  { key: "homework", seg: "homework" },
+  { key: "brain", seg: "brain-profile" },
+  { key: "team", seg: "team" },
+];
+
+export function LearnerTabs({ learnerId }: { learnerId: string }) {
+  const t = useTranslations("parent.learnerProfile.tabs");
+  const pathname = usePathname();
+  const base = `/parent/learners/${learnerId}`;
+
+  return (
+    <div className="-mx-1 mt-3.5 flex gap-1.5 overflow-x-auto px-1 pb-1" role="tablist">
+      {TABS.map(({ key, seg }) => {
+        const href = seg ? `${base}/${seg}` : base;
+        const active = seg ? pathname === href || pathname.startsWith(href + "/") : pathname === base;
+        return (
+          <Link
+            key={key}
+            href={href}
+            role="tab"
+            aria-selected={active}
+            className={cn(
+              "shrink-0 rounded-[10px] px-4 py-2.5 text-[13.5px] font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+              active ? "bg-primary text-white" : "border border-default bg-card text-muted-strong hover:bg-surface",
+            )}
+          >
+            {t(key)}
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
