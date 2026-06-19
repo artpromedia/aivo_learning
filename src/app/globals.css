@@ -128,6 +128,9 @@
   --canvas-cool:        #F4F1FA;   /* cool canvas (learner/onboarding/auth) */
   --grad-primary-from:  #7C3AED;
   --grad-primary-to:    #6D28D9;   /* violet-700 — the CTA gradient pair */
+  --shadow-auth:        0 30px 70px -24px rgba(124, 58, 237, 0.30); /* auth card */
+  --auth-glow-violet:   #F1EAFE;
+  --auth-glow-amber:    #FFF4E0;
 }
 
 /* =========================================================================
@@ -176,6 +179,18 @@
   .hit-target {
     min-height: 44px;
     min-width: 44px;
+  }
+  /* radial fade for mascot art with a non-transparent backdrop */
+  .ph-mask {
+    -webkit-mask-image: radial-gradient(ellipse 62% 60% at 50% 47%, #000 58%, transparent 80%);
+    mask-image: radial-gradient(ellipse 62% 60% at 50% 47%, #000 58%, transparent 80%);
+  }
+  /* auth stage — cool lilac base with soft violet + amber radial glows */
+  .auth-stage {
+    background:
+      radial-gradient(ellipse 70% 50% at 20% 0%, var(--auth-glow-violet) 0%, transparent 55%),
+      radial-gradient(ellipse 60% 50% at 100% 100%, var(--auth-glow-amber) 0%, transparent 55%),
+      var(--canvas-cool);
   }
 }
 

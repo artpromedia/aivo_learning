@@ -1,0 +1,85 @@
+import {
+  Home,
+  Users,
+  CalendarClock,
+  CalendarDays,
+  MessageSquare,
+  FileBarChart,
+  BookOpen,
+  ShieldCheck,
+  Bell,
+  Settings,
+  ClipboardList,
+  Target,
+  NotebookPen,
+  TrendingUp,
+  Lightbulb,
+  LayoutDashboard,
+  Building2,
+  GraduationCap,
+  CreditCard,
+  Plug,
+  type LucideIcon,
+} from "lucide-react";
+
+export interface NavItem {
+  /** full i18n key, e.g. "parent.nav.home" */
+  key: string;
+  href: string;
+  icon: LucideIcon;
+}
+
+export type NavGroup = "parent" | "caregiver" | "teacher" | "therapist" | "admin";
+
+export const NAV: Record<NavGroup, NavItem[]> = {
+  parent: [
+    { key: "parent.nav.home", href: "/parent/home", icon: Home },
+    { key: "parent.nav.learners", href: "/parent/learners", icon: Users },
+    { key: "parent.nav.sessions", href: "/parent/sessions", icon: CalendarClock },
+    { key: "parent.nav.calendar", href: "/parent/calendar", icon: CalendarDays },
+    { key: "parent.nav.messages", href: "/parent/messages", icon: MessageSquare },
+    { key: "parent.nav.reports", href: "/parent/reports", icon: FileBarChart },
+    { key: "parent.nav.resources", href: "/parent/resources", icon: BookOpen },
+    { key: "parent.nav.privacy", href: "/parent/privacy", icon: ShieldCheck },
+    { key: "parent.nav.notifications", href: "/parent/notifications", icon: Bell },
+    { key: "parent.nav.settings", href: "/parent/settings", icon: Settings },
+  ],
+  caregiver: [
+    { key: "caregiver.nav.home", href: "/caregiver", icon: Home },
+    { key: "caregiver.nav.progress", href: "/caregiver/progress", icon: TrendingUp },
+    { key: "caregiver.nav.calendar", href: "/caregiver/calendar", icon: CalendarDays },
+    { key: "caregiver.nav.messages", href: "/caregiver/messages", icon: MessageSquare },
+    { key: "caregiver.nav.resources", href: "/caregiver/resources", icon: Lightbulb },
+    { key: "caregiver.nav.settings", href: "/caregiver/settings", icon: Settings },
+  ],
+  teacher: [
+    { key: "teacher.nav.home", href: "/teacher", icon: Home },
+    { key: "teacher.nav.students", href: "/teacher/students", icon: Users },
+    { key: "teacher.nav.iep", href: "/teacher/iep", icon: ClipboardList },
+    { key: "teacher.nav.syllabus", href: "/teacher/syllabus", icon: BookOpen },
+    { key: "teacher.nav.calendar", href: "/teacher/calendar", icon: CalendarDays },
+    { key: "teacher.nav.messages", href: "/teacher/messages", icon: MessageSquare },
+    { key: "teacher.nav.reports", href: "/teacher/reports", icon: FileBarChart },
+    { key: "teacher.nav.settings", href: "/teacher/settings", icon: Settings },
+  ],
+  therapist: [
+    { key: "therapist.nav.home", href: "/therapist", icon: Home },
+    { key: "therapist.nav.clients", href: "/therapist/clients", icon: Users },
+    { key: "therapist.nav.goals", href: "/therapist/goals", icon: Target },
+    { key: "therapist.nav.sessions", href: "/therapist/sessions", icon: CalendarClock },
+    { key: "therapist.nav.notes", href: "/therapist/notes", icon: NotebookPen },
+    { key: "therapist.nav.calendar", href: "/therapist/calendar", icon: CalendarDays },
+    { key: "therapist.nav.messages", href: "/therapist/messages", icon: MessageSquare },
+    { key: "therapist.nav.settings", href: "/therapist/settings", icon: Settings },
+  ],
+  admin: [
+    { key: "admin.nav.overview", href: "/admin", icon: LayoutDashboard },
+    { key: "admin.nav.districts", href: "/admin/districts", icon: Building2 },
+    { key: "admin.nav.users", href: "/admin/users", icon: Users },
+    { key: "admin.nav.learners", href: "/admin/learners", icon: GraduationCap },
+    { key: "admin.nav.billing", href: "/admin/billing", icon: CreditCard },
+    { key: "admin.nav.integrations", href: "/admin/integrations", icon: Plug },
+    { key: "admin.nav.reports", href: "/admin/reports", icon: FileBarChart },
+    { key: "admin.nav.settings", href: "/admin/settings", icon: Settings },
+  ],
+};

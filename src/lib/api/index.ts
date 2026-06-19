@@ -39,8 +39,13 @@ function resolve<T>(data: T, emptyVal: T): Promise<Result<T>> {
 }
 
 // ---------- parent / learner reads ----------
-export const listLearnersForParent = (_parentId: ID) => resolve<Learner[]>(fx.learners, []);
+// Parent-scoped: only returns learners the parent guards (no cross-parent leakage).
+export const listLearnersForParent = (parentId: ID) =>
+  resolve<Learner[]>(fx.learners.filter((l) => l.guardianIds.includes(parentId)), []);
 export const getLearner = (id: ID) => ok<Learner | undefined>(fx.learners.find((l) => l.id === id));
+/** Access-control predicate enforced before any learner-scoped read. */
+export const parentCanAccessLearner = (parentId: ID, learnerId: ID) =>
+  ok<boolean>(fx.learners.some((l) => l.id === learnerId && l.guardianIds.includes(parentId)));
 export const getLearnerEngagement = (id: ID) => resolve<LearnerEngagement>(fx.engagement(id), fx.engagementEmpty(id));
 export const getMasteryMap = (id: ID) => resolve<MasteryMap>(fx.mastery(id), fx.masteryEmpty(id));
 export const getIEPForLearner = (id: ID) => resolve<IEP>(fx.iep(id), fx.iepEmpty(id));

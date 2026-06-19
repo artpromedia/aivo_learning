@@ -105,6 +105,7 @@ const config: Config = {
         "2xl": "var(--shadow-2xl)",
         card: "var(--shadow-card)",
         modal: "var(--shadow-modal)",
+        auth: "var(--shadow-auth)",
         purple: "var(--shadow-purple)",
         "purple-lg": "var(--shadow-purple-lg)",
       },

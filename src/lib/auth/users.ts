@@ -1,0 +1,33 @@
+import type { Role, User } from "@/lib/contracts/types";
+
+/**
+ * Mock identity directory for Phase 1. In Phase 3 these come from the real
+ * auth provider; the `User` shape is the contract. The parent id "sarah"
+ * matches the learners' `guardianIds` in fixtures so parent-scoping works.
+ */
+export const MOCK_USERS: Record<string, User> = {
+  sarah: { id: "sarah", name: "Sarah Hill", email: "sarah.hill@example.com", role: "parent", initials: "SH", tenantId: "family", locale: "en" },
+  "ms-johnson": { id: "ms-johnson", name: "Ms. Johnson", email: "a.johnson@school.edu", role: "teacher", initials: "MJ", tenantId: "lincoln", locale: "en" },
+  "david-reyes": { id: "david-reyes", name: "David Reyes, SLP", email: "d.reyes@therapy.co", role: "therapist", initials: "DR", tenantId: "northside", locale: "en" },
+  "grandma-lee": { id: "grandma-lee", name: "Grandma Lee", email: "lee.family@email.com", role: "caregiver", initials: "GL", tenantId: "family", locale: "en" },
+  "admin-root": { id: "admin-root", name: "Alex Rivera", email: "alex@aivolearning.com", role: "platform_admin", initials: "AR", tenantId: "aivo", locale: "en" },
+  // learner profiles (PIN sign-in)
+  ava: { id: "ava", name: "Ava", email: "", role: "learner", initials: "A", avatarUrl: "/assets/avatar-ava.png", tenantId: "family", locale: "en" },
+  jay: { id: "jay", name: "Jay", email: "", role: "learner", initials: "J", avatarUrl: "/assets/avatar-jay.png", tenantId: "family", locale: "en" },
+  noah: { id: "noah", name: "Noah", email: "", role: "learner", initials: "N", avatarUrl: "/assets/avatar-noah.png", tenantId: "family", locale: "en" },
+  maya: { id: "maya", name: "Maya", email: "", role: "learner", initials: "M", avatarUrl: "/assets/avatar-maya.png", tenantId: "family", locale: "en" },
+};
+
+/** Which mock user is signed in when picking a role on the sign-in screen. */
+export const ROLE_DEFAULT_USER: Record<Role, string> = {
+  parent: "sarah",
+  caregiver: "grandma-lee",
+  teacher: "ms-johnson",
+  therapist: "david-reyes",
+  learner: "noah",
+  platform_admin: "admin-root",
+  district_admin: "admin-root",
+  school_admin: "admin-root",
+};
+
+export const LEARNER_PROFILES = ["ava", "jay", "noah", "maya"] as const;
