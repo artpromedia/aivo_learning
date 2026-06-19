@@ -353,3 +353,48 @@ export interface LearnerProgress {
   standards: StandardAlignmentRow[];
   trace: DecisionTrace;
 }
+
+/** Shared KPI tile for the enterprise admin surfaces. */
+export interface EnterpriseKpi { label: string; value: string; note: string; color: string; noteUp?: boolean }
+
+// ============================================================================
+// Integrations & data — enterprise surface (Integrations.dc.html). ADDITIVE.
+// Phase B (rostering/SSO/LTI write-back) + Phase D (analytics & egress).
+// ============================================================================
+export interface RosterConnection {
+  id: ID; name: string; mark: string; brand: string; detail: string;
+  connected: boolean; records?: string; lastSync?: string;
+}
+export interface WritebackConnector {
+  id: ID; name: string; icon: string; iconBg: string; detail: string;
+  status: string; statusKind: "active" | "available";
+}
+export interface SubgroupOutcome { id: ID; name: string; growth: string; n: number; pct: number }
+export interface DataExport { id: ID; name: string; detail: string; cta: string; icon: string }
+export interface IntegrationsData {
+  district: string;
+  rostering: RosterConnection[];
+  writeback: WritebackConnector[];
+  specs: string[];
+  analytics: { kpis: EnterpriseKpi[]; subgroups: SubgroupOutcome[]; exports: DataExport[] };
+}
+
+// ============================================================================
+// Trust, safety & accessibility — enterprise surface (TrustSafety.dc.html). ADDITIVE.
+// Phase E (guardrails, escalation, transparency, audit, compliance) + Phase F (a11y).
+// ============================================================================
+export interface Guardrail { id: ID; name: string; detail: string; icon: string; iconBg: string; enabled: boolean }
+/** A functioning-level UI tier (L1–L5) in the accessibility engine. */
+export interface EngineLevel { tier: string; name: string; desc: string; color: string; active: boolean }
+export interface AccessMethod { id: ID; name: string; detail: string; icon: string; status: "on" | "available" }
+export interface AuditRow { id: ID; time: string; actor: string; action: string; subject: string; result: "OK" | "Blocked" }
+export interface ComplianceCert {
+  id: ID; name: string; detail: string; status: string; statusKind: "certified" | "onfile";
+  icon: string; iconBg: string; iconColor: string;
+}
+export interface TrustSafetyData {
+  ai: { kpis: EnterpriseKpi[]; guardrails: Guardrail[] };
+  a11y: { levels: EngineLevel[]; access: AccessMethod[] };
+  audit: AuditRow[];
+  certs: ComplianceCert[];
+}

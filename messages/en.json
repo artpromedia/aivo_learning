@@ -1761,6 +1761,7 @@
       "learners": "Learners",
       "billing": "Billing",
       "integrations": "Integrations",
+      "trust": "Trust & safety",
       "reports": "Reports",
       "settings": "Settings"
     },
@@ -4533,6 +4534,102 @@
       "errorTitle": "Couldn't load progress",
       "denyTitle": "No access to this learner",
       "denyBody": "You don't have access to this learner's progress data, or no IEP is on file."
+    }
+  },
+  "integrations": {
+    "back": "District admin",
+    "title": "Integrations & data",
+    "subtitle": "{district} · roster sync, SSO, LMS write-back, analytics & exports.",
+    "tabs": {
+      "integrations": "Integrations",
+      "analytics": "Analytics & exports"
+    },
+    "rosteringTitle": "Rostering & identity",
+    "writebackTitle": "SIS / LMS write-back",
+    "connected": "Connected",
+    "notConnected": "Not connected",
+    "connect": "Connect",
+    "manage": "Manage",
+    "recordsLabel": "records",
+    "lastSync": "Last sync",
+    "healthy": "Healthy",
+    "statusActive": "Active",
+    "statusAvailable": "Available",
+    "specsTitle": "Standards & interoperability specs",
+    "specsSub": "Certified against the specs districts require in procurement.",
+    "subgroupsTitle": "Outcomes by subgroup",
+    "subgroupsSub": "Equity lens — growth by IEP status, EL, and FRL. Feeds Title I / IDEA reporting.",
+    "subgroupMeta": "{growth} growth · {n} learners",
+    "reportsTitle": "Reports & exports",
+    "warehouseTitle": "Data warehouse streaming",
+    "warehouseBody": "Stream learning events to your warehouse via Caliper & xAPI, or pull the REST/GraphQL API with a scoped key.",
+    "scheduledTitle": "Scheduled reports",
+    "scheduledSub": "Weekly cohort digest → 4 admins",
+    "toast": {
+      "connected": "{name} connected",
+      "exporting": "Preparing {name}…"
+    },
+    "states": {
+      "errorTitle": "Couldn't load integrations"
+    }
+  },
+  "trust": {
+    "back": "Platform admin",
+    "title": "Trust, safety & accessibility",
+    "subtitle": "AI safety guardrails, compliance, audit log, and the accessibility engine.",
+    "tabs": {
+      "ai": "AI safety",
+      "a11y": "Accessibility engine",
+      "audit": "Audit log",
+      "compliance": "Compliance"
+    },
+    "guardrailsTitle": "Child-facing AI guardrails",
+    "guardrailsSub": "Every layer is enforced before a single token reaches a learner. Tap to configure.",
+    "escalationTitle": "Safety escalation",
+    "escalationBody": "Self-harm, abuse, or crisis language triggers an immediate human handoff and guardian + counselor alert.",
+    "escalationCta": "View escalation policy",
+    "transparencyTitle": "Model transparency",
+    "disclosure": "Disclosure shown",
+    "disclosureVal": "To learner + parent",
+    "trainingData": "Training data",
+    "trainingDataVal": "No child PII",
+    "ftc": "FTC / state AI law",
+    "ftcVal": "Aligned",
+    "engineTitle": "The functioning-level engine",
+    "engineBody": "AIVO morphs its interface across five functioning levels — from full AAC/switch-access to independent. These are the engine controls; learner defaults come from the Brain Clone.",
+    "accessTitle": "Access methods",
+    "symbolsTitle": "Symbol & AAC libraries",
+    "dwellLabel": "Dwell / scan speed",
+    "dwellVal": "Adjustable 0.5–4s",
+    "switchLabel": "Switch inputs",
+    "switchVal": "1–2 switch · auto-scan",
+    "wcagTitle": "WCAG 2.2 AA conformance",
+    "wcagBody": "Published VPAT available to districts. Audited each release; motion, contrast, and keyboard paths verified.",
+    "vpatCta": "Download VPAT",
+    "statusOn": "On",
+    "statusAvailable": "Available",
+    "search": "Search by actor, learner, action…",
+    "exportCsv": "Export (CSV)",
+    "colTime": "Time",
+    "colActor": "Actor",
+    "colAction": "Action",
+    "colSubject": "Subject",
+    "colResult": "Result",
+    "retention": "Immutable, tamper-evident, retained 7 years. Every access to a child's record is logged for FERPA.",
+    "trustCenterTitle": "Trust Center",
+    "trustCenterBody": "SOC 2 Type II report, penetration-test summary, subprocessor list, DPA, and data-residency assurances — available to districts under NDA.",
+    "trustCenterCta": "Open Trust Center",
+    "toast": {
+      "saved": "Guardrail updated",
+      "escalation": "Escalation policy opened",
+      "vpat": "VPAT download started",
+      "auditExported": "Audit log exported (CSV)",
+      "trustCenter": "Trust Center opened"
+    },
+    "states": {
+      "errorTitle": "Couldn't load this",
+      "denyTitle": "Platform-admin only",
+      "denyBody": "Trust, safety, and audit controls are restricted to platform administrators."
     }
   }
 }

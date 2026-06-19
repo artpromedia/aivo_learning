@@ -10,7 +10,7 @@ import type {
   Message, Report, Recommendation, TeamMember, Invite, Session, CalendarEvent,
   BillingState, BillingPlan, Invoice, Tutor, LessonRun, Notification,
   ActivityEvent, ParentAssessment, Kpi, AdminUser, DistrictRow, RosterStudent, ID,
-  LivingIEP, GoalBankItem, LearnerProgress,
+  LivingIEP, GoalBankItem, LearnerProgress, IntegrationsData, TrustSafetyData,
 } from "../contracts/types";
 
 export const learners: Learner[] = [
@@ -452,4 +452,94 @@ export const learnerProgress = (id: ID): LearnerProgress | null => {
       ],
     },
   };
+};
+
+// ---------- Integrations & data (Integrations.dc.html) ----------
+export const integrationsData: IntegrationsData = {
+  district: "Oakland Unified",
+  rostering: [
+    { id: "clever", name: "Clever", mark: "C", brand: "#4274F6", detail: "Roster + SSO · auto-provisions learners", connected: true, records: "1,584", lastSync: "8 min ago" },
+    { id: "classlink", name: "ClassLink", mark: "CL", brand: "#1D4ED8", detail: "OneRoster 1.2 · nightly sync", connected: true, records: "1,584", lastSync: "2 hrs ago" },
+    { id: "google", name: "Google Classroom", mark: "G", brand: "#EA4335", detail: "Roster + SSO + assignment sync", connected: false },
+    { id: "saml", name: "SAML / OIDC SSO", mark: "🔐", brand: "#0F172A", detail: "Azure AD · district identity provider", connected: true, records: "1,820", lastSync: "5 min ago" },
+  ],
+  writeback: [
+    { id: "powerschool", name: "PowerSchool", icon: "sis", iconBg: "#EFF6FF", detail: "Grade & attendance write-back to the SIS.", status: "Active", statusKind: "active" },
+    { id: "canvas", name: "Canvas LMS", icon: "lms", iconBg: "#FEF2F2", detail: "LTI 1.3 grade passback to the gradebook.", status: "Active", statusKind: "active" },
+    { id: "campus", name: "Infinite Campus", icon: "campus", iconBg: "#F0FDF4", detail: "IEP service-minute & progress sync.", status: "Available", statusKind: "available" },
+  ],
+  specs: ["OneRoster 1.2", "LTI 1.3", "SAML 2.0 / OIDC", "Clever Secure Sync", "Caliper 1.2", "QTI 3.0"],
+  analytics: {
+    kpis: [
+      { label: "Active learners", value: "1,584", note: "+4.2% MoM", color: "#7C3AED", noteUp: true },
+      { label: "Goals on track", value: "82%", note: "+6 pts", color: "#10B981", noteUp: true },
+      { label: "Avg. mastery growth", value: "+11%", note: "per quarter", color: "#0EA5E9" },
+      { label: "IDEA service compliance", value: "96%", note: "minutes delivered", color: "#D97706" },
+    ],
+    subgroups: [
+      { id: "iep", name: "Students with IEPs", growth: "+13%", n: 312, pct: 13 },
+      { id: "el", name: "English learners", growth: "+10%", n: 248, pct: 10 },
+      { id: "frl", name: "Free/reduced lunch", growth: "+11%", n: 640, pct: 11 },
+      { id: "gen", name: "General education", growth: "+9%", n: 1100, pct: 9 },
+      { id: "504", name: "504 plans", growth: "+14%", n: 96, pct: 14 },
+    ],
+    exports: [
+      { id: "idea", name: "IDEA Part B compliance report", detail: "Service minutes, timelines, outcomes", cta: "PDF", icon: "idea" },
+      { id: "title1", name: "Title I outcomes export", detail: "Subgroup growth · CSV", cta: "CSV", icon: "title1" },
+      { id: "cohort", name: "Cohort mastery analytics", detail: "By school, grade, standard", cta: "XLSX", icon: "cohort" },
+      { id: "ferpa", name: "Full data export (FERPA)", detail: "Scoped, audit-logged", cta: "Request", icon: "ferpa" },
+    ],
+  },
+};
+
+// ---------- Trust, safety & accessibility (TrustSafety.dc.html) ----------
+export const trustSafety: TrustSafetyData = {
+  ai: {
+    kpis: [
+      { label: "Messages screened", value: "2.4M", note: "last 30 days", color: "#7C3AED" },
+      { label: "Blocked / redirected", value: "318", note: "0.013% rate", color: "#D97706" },
+      { label: "Human review queue", value: "7", note: "awaiting", color: "#EF4444" },
+      { label: "Groundedness", value: "99.2%", note: "cited to curriculum", color: "#10B981", noteUp: true },
+    ],
+    guardrails: [
+      { id: "filter", name: "Age-appropriate content filter", detail: "Blocks unsafe topics before generation", icon: "filter", iconBg: "#F3EEFE", enabled: true },
+      { id: "halluc", name: "Hallucination guardrail", detail: "Answers grounded + cited to curriculum", icon: "grounded", iconBg: "#EFF6FF", enabled: true },
+      { id: "pii", name: "PII redaction", detail: "Strips personal info from prompts + logs", icon: "pii", iconBg: "#ECFDF5", enabled: true },
+      { id: "tone", name: "Tone & encouragement policy", detail: "Calm, neuro-affirming, never punitive", icon: "tone", iconBg: "#FEF7E6", enabled: true },
+      { id: "human", name: "Human-in-the-loop review", detail: "Flagged outputs queue for an educator", icon: "human", iconBg: "#FEF2F2", enabled: true },
+    ],
+  },
+  a11y: {
+    levels: [
+      { tier: "L1", name: "Emerging", desc: "AAC, switch & symbol access", color: "#DC2626", active: false },
+      { tier: "L2", name: "Developing", desc: "Guided, high-support, audio-first", color: "#D97706", active: false },
+      { tier: "L3", name: "Expanding", desc: "Visual + text, scaffolded", color: "#7C3AED", active: true },
+      { tier: "L4", name: "Bridging", desc: "Text-forward, light support", color: "#0EA5E9", active: false },
+      { tier: "L5", name: "Independent", desc: "Full autonomy, stretch goals", color: "#10B981", active: false },
+    ],
+    access: [
+      { id: "switch", name: "Switch access (1–2 switch)", detail: "Auto-scan + step-scan", icon: "switch", status: "on" },
+      { id: "gaze", name: "Eye-gaze / dwell select", detail: "Tobii + built-in dwell", icon: "gaze", status: "on" },
+      { id: "partner", name: "Partner-assisted scanning", detail: "Adult-supported selection", icon: "partner", status: "on" },
+      { id: "sr", name: "Screen reader (ARIA)", detail: "VoiceOver · TalkBack · NVDA", icon: "sr", status: "on" },
+      { id: "tts", name: "Text-to-speech / read-aloud", detail: "Word + sentence highlight", icon: "tts", status: "on" },
+    ],
+  },
+  audit: [
+    { id: "au1", time: "10:24:07", actor: "AIVO Engine", action: "Adapted lesson difficulty L2→L1", subject: "Liam Hill", result: "OK" },
+    { id: "au2", time: "10:18:55", actor: "Ms. Alvarez", action: "Viewed IEP record", subject: "Liam Hill", result: "OK" },
+    { id: "au3", time: "09:51:02", actor: "Content filter", action: "Blocked unsafe topic in chat", subject: "Maya Chen", result: "Blocked" },
+    { id: "au4", time: "09:30:44", actor: "Sarah Hill", action: "Exported family data (FERPA)", subject: "Self", result: "OK" },
+    { id: "au5", time: "08:47:19", actor: "D. Reyes, SLP", action: "Signed IEP goal contribution", subject: "Liam Hill", result: "OK" },
+    { id: "au6", time: "08:12:30", actor: "Platform Admin", action: "Impersonated user (support)", subject: "parent#4821", result: "OK" },
+    { id: "au7", time: "07:58:01", actor: "Safety monitor", action: "Escalated crisis language → counselor", subject: "redacted", result: "Blocked" },
+  ],
+  certs: [
+    { id: "soc2", name: "SOC 2 Type II", detail: "Annual audit · report on file", status: "Certified", statusKind: "certified", icon: "soc2", iconBg: "#ECFDF5", iconColor: "#059669" },
+    { id: "coppa", name: "COPPA", detail: "Verifiable parental consent", status: "Compliant", statusKind: "certified", icon: "coppa", iconBg: "#F3EEFE", iconColor: "#7C3AED" },
+    { id: "ferpa", name: "FERPA", detail: "Education-record safeguards", status: "Compliant", statusKind: "certified", icon: "ferpa", iconBg: "#EFF6FF", iconColor: "#2563EB" },
+    { id: "wcag", name: "WCAG 2.2 AA", detail: "VPAT published", status: "Conformant", statusKind: "certified", icon: "wcag", iconBg: "#EEF2FF", iconColor: "#4F46E5" },
+    { id: "gdpr", name: "GDPR / state privacy", detail: "Data rights & residency", status: "Aligned", statusKind: "certified", icon: "gdpr", iconBg: "#FEF7E6", iconColor: "#D97706" },
+    { id: "hecvat", name: "HECVAT", detail: "Higher-ed security review", status: "On file", statusKind: "onfile", icon: "hecvat", iconBg: "#F1F5F9", iconColor: "#64748B" },
+  ],
 };

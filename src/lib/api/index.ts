@@ -14,7 +14,7 @@ import type {
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
   Tutor, LessonRun, Notification, ActivityEvent, ParentAssessment,
   Kpi, AdminUser, DistrictRow, RosterStudent, ID,
-  LivingIEP, GoalBankItem, AuditEntry, LearnerProgress,
+  LivingIEP, GoalBankItem, AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData,
 } from "../contracts/types";
 import * as fx from "./fixtures";
 
@@ -154,3 +154,14 @@ export const getLearnerProgress = (id: ID) => resolve<LearnerProgress | null>(fx
 export const flagDecision = (_subjectId: ID, _decisionId: ID) => ok<{ flagged: true }>({ flagged: true });
 export const overrideDecision = (_subjectId: ID, _decisionId: ID) => ok<{ overridden: true }>({ overridden: true });
 export const exportTrace = (_subjectId: ID) => ok<{ url: string }>({ url: "mock://trace.json" });
+
+// ---------- Integrations & data (Integrations.dc.html) ----------
+export const getIntegrations = () => resolve<IntegrationsData>(fx.integrationsData, fx.integrationsData);
+export const connectIntegration = (_id: ID) => ok<{ connected: true }>({ connected: true });
+export const exportData = (_kind: ID) => ok<{ url: string }>({ url: "mock://export" });
+
+// ---------- Trust, safety & accessibility (TrustSafety.dc.html) ----------
+export const getTrustSafety = () => resolve<TrustSafetyData>(fx.trustSafety, fx.trustSafety);
+export const setGuardrail = (_id: ID, _enabled: boolean) => ok<{ saved: true }>({ saved: true });
+export const exportAuditLog = () => ok<{ url: string }>({ url: "mock://audit.csv" });
+export const downloadVpat = () => ok<{ url: string }>({ url: "mock://vpat.pdf" });
