@@ -2972,5 +2972,1387 @@
         ]
       }
     }
+  },
+  "mobile": {
+    "tagline": "One super-app · full feature parity · phone & tablet · neurodiverse-first",
+    "roleName": {
+      "learner": "Learner",
+      "parent": "Parent",
+      "teacher": "Teacher",
+      "caregiver": "Caregiver",
+      "therapist": "Therapist"
+    },
+    "avatarName": {
+      "learner": "Jordan",
+      "parent": "Sarah Hill",
+      "teacher": "Ms. Alvarez",
+      "caregiver": "Grandma Lee",
+      "therapist": "David Reyes"
+    },
+    "badge": {
+      "learner": "Safe Space",
+      "parent": "Secure",
+      "teacher": "Secure",
+      "caregiver": "View access",
+      "therapist": "Secure"
+    },
+    "nav": {
+      "home": "Home",
+      "stages": "Stages",
+      "tutor": "Tutor",
+      "tasks": "Tasks",
+      "calm": "Calm",
+      "rewards": "Rewards",
+      "learners": "Learners",
+      "progress": "Progress",
+      "sessions": "Sessions",
+      "calendar": "Calendar",
+      "messages": "Messages",
+      "reports": "Reports",
+      "tips": "Tips",
+      "settings": "Settings",
+      "myClass": "My class",
+      "ieps": "IEPs",
+      "syllabus": "Syllabus",
+      "clients": "Clients",
+      "goals": "Goals",
+      "notes": "Notes"
+    },
+    "actions": {
+      "close": "Close",
+      "more": "More"
+    },
+    "scenario": {
+      "label": "Data scenario",
+      "populated": "Populated",
+      "empty": "Empty",
+      "error": "Error"
+    },
+    "states": {
+      "loading": "Loading…",
+      "emptyTitle": "Nothing here yet",
+      "emptyBody": "When there's something to show, it'll appear here.",
+      "errorTitle": "Something went wrong",
+      "errorBody": "We couldn't load this. Please try again.",
+      "retry": "Try again",
+      "permTitle": "Parent-only",
+      "permBody": "This area is managed by the parent. Ask them to share access if you need it."
+    },
+    "learner": {
+      "home": {
+        "greeting": "Hi Jordan! 💜",
+        "coachBubble": "I'm so happy to see you. Let's keep learning together.",
+        "startNext": "Start my next thing",
+        "myStages": "My stages",
+        "calm": "Calm",
+        "progressTitle": "You're making progress",
+        "progressNote": "Keep going — you're doing great!"
+      },
+      "stages": {
+        "title": "Pick a stage!",
+        "sub": "Each tutor has their own adventure.",
+        "locked": {
+          "title": "Locked for now",
+          "body": "This tutor unlocks with your plan. Ask a grown-up to add it when you're ready."
+        }
+      },
+      "tutor": {
+        "sprint": "Sprint HW-2",
+        "stepOf": "Step {a} of {b}",
+        "coachGreeting": "Let's keep going! 💪",
+        "problem": "Emma has 2/3 of a pound of blueberries. She eats 1/6 of what's left. How many pounds does Emma have left?",
+        "readAloud": "Read aloud",
+        "hearAgain": "Hear again",
+        "studentReply": "We should find what's left after she eats 1/6.",
+        "useNumberLine": "Use the number line",
+        "ticks": [
+          "0",
+          "1/6",
+          "1/3",
+          "1/2",
+          "2/3",
+          "5/6",
+          "1"
+        ],
+        "placeholder": "Type your answer…",
+        "send": "Send",
+        "chips": {
+          "unsure": "🤔 I'm not sure",
+          "explain": "❓ Can you explain?",
+          "try": "👍 Yes, let's try",
+          "break": "😌 I need a break"
+        },
+        "replies": {
+          "unsure": "That is totally okay! Let us take it one step at a time. What is 2/3 the same as on the number line? Tap where you think it lands. 💜",
+          "explain": "Sure! Emma starts with 2/3 of a pound. Taking 1/6 of what is left means we find 1/6 of 2/3, then subtract it. Want to try the first part together?",
+          "try": "Love that energy! 🌟 Start by finding 1/6 of 2/3 on the number line and tap your answer — I am right here."
+        }
+      },
+      "complete": {
+        "title": "Homework complete\nGreat work, Jordan!",
+        "sub": "You showed focus and persistence today.",
+        "recapTitle": "Here's what you worked through",
+        "recap": [
+          "Solved the money word problem",
+          "Used a number line",
+          "Asked for a hint when needed"
+        ],
+        "seeRewards": "See my rewards",
+        "calmBreak": "Take a calm break"
+      },
+      "calm": {
+        "title": "Take a calm moment",
+        "sub": "You can pause here any time.",
+        "breath": "Breathe in… hold… breathe out…",
+        "start": "Start breathing",
+        "workspace": "My Workspace",
+        "workspaceSub": "You're in control. Adjust what helps you feel comfortable.",
+        "controls": [
+          {
+            "icon": "🙂",
+            "label": "Mood",
+            "value": "Calm"
+          },
+          {
+            "icon": "↔️",
+            "label": "Spacing",
+            "value": "Comfortable"
+          },
+          {
+            "icon": "Aa",
+            "label": "Font",
+            "value": "Readable"
+          },
+          {
+            "icon": "🔊",
+            "label": "Sound",
+            "value": "Soft sounds"
+          }
+        ]
+      }
+    },
+    "invite": {
+      "bannerSub": "Tap to review & respond",
+      "review": "Review",
+      "invitedAs": "Invited as {role}",
+      "willSee": "You'll be able to see",
+      "accept": "Accept & join the team",
+      "decline": "Decline",
+      "doneTitle": "You're on the team! 🎉",
+      "doneBody": "You're now supporting Liam. Sarah has been notified.",
+      "goDashboard": "Go to my dashboard",
+      "roles": {
+        "caregiver": {
+          "bannerTitle": "Sarah invited you to support Liam",
+          "roleLabel": "Caregiver",
+          "title": "Sarah invited you to support Liam",
+          "blurb": "Follow Liam's progress and send encouragement. Billing and privacy stay with Sarah.",
+          "perms": [
+            "Liam's progress (view only)",
+            "Send encouragement",
+            "Family messages"
+          ]
+        },
+        "therapist": {
+          "bannerTitle": "Sarah invited you to Liam's team",
+          "roleLabel": "Therapist",
+          "title": "Sarah invited you to support Liam",
+          "blurb": "Support Liam's speech goals — your therapy goals feed into his IEP.",
+          "perms": [
+            "Therapy goals",
+            "Session notes & scheduling",
+            "Family messages"
+          ]
+        },
+        "teacher": {
+          "bannerTitle": "Sarah invited you to Liam's team",
+          "roleLabel": "Teacher",
+          "title": "Sarah invited you to support Liam",
+          "blurb": "Align classwork with Liam's AIVO learning and track IEP goals together.",
+          "perms": [
+            "Progress & mastery",
+            "IEP goals and reviews",
+            "Family messages"
+          ]
+        }
+      }
+    },
+    "pages": {
+      "parent": {
+        "home": {
+          "title": "Hi, Sarah",
+          "sub": "Parent · Liam",
+          "action": "Open learning for Liam",
+          "kpis": [
+            {
+              "label": "Day streak",
+              "value": "5",
+              "sub": "days"
+            },
+            {
+              "label": "Lessons today",
+              "value": "2",
+              "sub": "done"
+            },
+            {
+              "label": "Reading",
+              "value": "71%",
+              "sub": "+6%"
+            },
+            {
+              "label": "Stars",
+              "value": "128",
+              "sub": "earned"
+            }
+          ],
+          "sections": [
+            {
+              "title": "Live updates",
+              "items": [
+                {
+                  "icon": "📚",
+                  "title": "Completed Reading: Main Idea",
+                  "sub": "2m ago",
+                  "tag": "New"
+                },
+                {
+                  "icon": "🎯",
+                  "title": "Reached a 5-day streak",
+                  "sub": "1h ago"
+                },
+                {
+                  "icon": "💬",
+                  "title": "Message from Tutor Team",
+                  "sub": "30m ago",
+                  "tag": "2"
+                }
+              ]
+            },
+            {
+              "title": "Next up",
+              "link": "Schedule",
+              "items": [
+                {
+                  "icon": "🔢",
+                  "title": "Mathematics with Nova",
+                  "sub": "Ready now"
+                },
+                {
+                  "icon": "📖",
+                  "title": "Reading practice",
+                  "sub": "Due today"
+                }
+              ]
+            }
+          ]
+        },
+        "learners": {
+          "title": "Learners",
+          "sub": "Profiles, goals & teams",
+          "action": "Add learner",
+          "sections": [
+            {
+              "title": "Liam Hill",
+              "items": [
+                {
+                  "av": "71%",
+                  "title": "Overall mastery",
+                  "sub": "On grade in 2 subjects"
+                },
+                {
+                  "icon": "🎯",
+                  "title": "6 active goals",
+                  "sub": "IEP on track"
+                },
+                {
+                  "icon": "👥",
+                  "title": "Care team of 3",
+                  "sub": "Teacher, SLP, caregiver"
+                }
+              ]
+            },
+            {
+              "title": "Emma Hill",
+              "items": [
+                {
+                  "av": "—",
+                  "title": "Assessment needed",
+                  "sub": "Finish setup",
+                  "tag": "To do"
+                }
+              ]
+            }
+          ]
+        },
+        "progress": {
+          "title": "Progress",
+          "sub": "Liam's growth",
+          "kpis": [
+            {
+              "label": "Mastery",
+              "value": "71%",
+              "sub": "+6%"
+            },
+            {
+              "label": "Lessons",
+              "value": "18",
+              "sub": "30d"
+            },
+            {
+              "label": "Skills",
+              "value": "12",
+              "sub": "on grade"
+            },
+            {
+              "label": "Streak",
+              "value": "5",
+              "sub": "days"
+            }
+          ],
+          "sections": [
+            {
+              "title": "Mastery by subject",
+              "items": [
+                {
+                  "icon": "📖",
+                  "title": "Reading",
+                  "sub": "Building · 65%"
+                },
+                {
+                  "icon": "🔢",
+                  "title": "Math",
+                  "sub": "On grade · 78%"
+                },
+                {
+                  "icon": "✏️",
+                  "title": "Writing",
+                  "sub": "Emerging · 52%"
+                },
+                {
+                  "icon": "🔬",
+                  "title": "Science",
+                  "sub": "On grade · 80%"
+                }
+              ]
+            }
+          ]
+        },
+        "sessions": {
+          "title": "Sessions",
+          "sub": "Live & upcoming",
+          "sections": [
+            {
+              "title": "Upcoming",
+              "items": [
+                {
+                  "icon": "🔢",
+                  "title": "Mathematics · Nova",
+                  "sub": "Ready now",
+                  "tag": "Live"
+                },
+                {
+                  "icon": "🗣️",
+                  "title": "Speech therapy",
+                  "sub": "Mon 11:00",
+                  "tag": "Therapy"
+                },
+                {
+                  "icon": "📖",
+                  "title": "Reading · Sage",
+                  "sub": "Tue 4:00"
+                }
+              ]
+            }
+          ]
+        },
+        "calendar": {
+          "title": "Calendar",
+          "sub": "Lessons & meetings",
+          "sections": [
+            {
+              "title": "This week",
+              "items": [
+                {
+                  "icon": "📅",
+                  "title": "Reading & Comprehension",
+                  "sub": "Fri · 3:00 PM"
+                },
+                {
+                  "icon": "🗣️",
+                  "title": "Speech Therapy",
+                  "sub": "Mon · 11:00 AM"
+                },
+                {
+                  "icon": "📋",
+                  "title": "IEP Review",
+                  "sub": "Wed · 1:00 PM",
+                  "tag": "IEP"
+                }
+              ]
+            }
+          ]
+        },
+        "messages": {
+          "title": "Messages",
+          "sub": "Liam's care team",
+          "action": "New message",
+          "sections": [
+            {
+              "title": "Conversations",
+              "items": [
+                {
+                  "av": "AT",
+                  "title": "AIVO Tutor Team",
+                  "sub": "Great work this week!",
+                  "tag": "2"
+                },
+                {
+                  "av": "MJ",
+                  "title": "Ms. Johnson",
+                  "sub": "Liam did wonderfully",
+                  "tag": "1"
+                },
+                {
+                  "av": "DR",
+                  "title": "David Reyes, SLP",
+                  "sub": "Speech update & tips"
+                }
+              ]
+            }
+          ]
+        },
+        "reports": {
+          "title": "Reports",
+          "sub": "View, download & share",
+          "action": "Request report",
+          "sections": [
+            {
+              "title": "Recent",
+              "items": [
+                {
+                  "icon": "📄",
+                  "title": "Progress Report",
+                  "sub": "May 12",
+                  "tag": "PDF"
+                },
+                {
+                  "icon": "🛡️",
+                  "title": "IEP Goals Report",
+                  "sub": "May 5",
+                  "tag": "PDF"
+                },
+                {
+                  "icon": "📖",
+                  "title": "Reading Report",
+                  "sub": "Apr 28",
+                  "tag": "PDF"
+                }
+              ]
+            }
+          ]
+        },
+        "resources": {
+          "title": "Resources",
+          "sub": "Guides & tips",
+          "sections": [
+            {
+              "title": "Recommended",
+              "items": [
+                {
+                  "icon": "📖",
+                  "title": "Reading tips at home",
+                  "sub": "5 min read"
+                },
+                {
+                  "icon": "🛡️",
+                  "title": "IEP meeting checklist",
+                  "sub": "Guide"
+                },
+                {
+                  "icon": "📅",
+                  "title": "Visual schedule guide",
+                  "sub": "Guide"
+                }
+              ]
+            }
+          ]
+        },
+        "settings": {
+          "title": "Settings",
+          "sub": "Account, family & billing",
+          "sections": [
+            {
+              "title": "Account",
+              "items": [
+                {
+                  "icon": "👤",
+                  "title": "Profile",
+                  "sub": "Sarah Hamilton"
+                },
+                {
+                  "icon": "👨‍👩‍👧",
+                  "title": "Family",
+                  "sub": "2 learners"
+                },
+                {
+                  "icon": "♿",
+                  "title": "Accessibility",
+                  "sub": "Calm theme"
+                }
+              ]
+            },
+            {
+              "title": "Plan & privacy",
+              "items": [
+                {
+                  "icon": "💳",
+                  "title": "Family Plan",
+                  "sub": "$19/mo · active"
+                },
+                {
+                  "icon": "🛡️",
+                  "title": "Privacy & data",
+                  "sub": "You're in control"
+                },
+                {
+                  "icon": "🔔",
+                  "title": "Notifications",
+                  "sub": "Email + push"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "teacher": {
+        "home": {
+          "title": "Good morning",
+          "sub": "Ms. Alvarez · Grade 2",
+          "action": "Develop an IEP",
+          "kpis": [
+            {
+              "label": "Students",
+              "value": "24",
+              "sub": "in class"
+            },
+            {
+              "label": "Active IEPs",
+              "value": "9",
+              "sub": "tracked"
+            },
+            {
+              "label": "Reviews due",
+              "value": "3",
+              "sub": "this week"
+            },
+            {
+              "label": "Mastery",
+              "value": "73%",
+              "sub": "avg"
+            }
+          ],
+          "sections": [
+            {
+              "title": "Needs attention",
+              "items": [
+                {
+                  "av": "LH",
+                  "title": "Liam Hill",
+                  "sub": "IEP review in 3 days",
+                  "tag": "Review"
+                },
+                {
+                  "av": "MC",
+                  "title": "Maya Chen",
+                  "sub": "Reading dipped 8%",
+                  "tag": "Watch"
+                },
+                {
+                  "av": "NP",
+                  "title": "Noah Park",
+                  "sub": "New baseline ready",
+                  "tag": "New"
+                }
+              ]
+            },
+            {
+              "title": "Today",
+              "link": "Calendar",
+              "items": [
+                {
+                  "icon": "📋",
+                  "title": "IEP meeting · Hill",
+                  "sub": "1:00 PM"
+                },
+                {
+                  "icon": "📚",
+                  "title": "Reading group",
+                  "sub": "10:30 AM"
+                }
+              ]
+            }
+          ]
+        },
+        "students": {
+          "title": "My class",
+          "sub": "24 students · Grade 2",
+          "action": "Add student",
+          "sections": [
+            {
+              "title": "Roster",
+              "items": [
+                {
+                  "av": "LH",
+                  "title": "Liam Hill",
+                  "sub": "Mastery 71% · IEP",
+                  "tag": "IEP"
+                },
+                {
+                  "av": "MC",
+                  "title": "Maya Chen",
+                  "sub": "Mastery 64% · IEP",
+                  "tag": "IEP"
+                },
+                {
+                  "av": "NP",
+                  "title": "Noah Park",
+                  "sub": "Mastery 80%"
+                },
+                {
+                  "av": "AR",
+                  "title": "Ava Reed",
+                  "sub": "Mastery 77%"
+                }
+              ]
+            }
+          ]
+        },
+        "iep": {
+          "title": "IEPs",
+          "sub": "Develop & track goals",
+          "action": "New IEP",
+          "sections": [
+            {
+              "title": "Active IEPs",
+              "items": [
+                {
+                  "av": "LH",
+                  "title": "Liam Hill",
+                  "sub": "6 goals · 71% avg",
+                  "tag": "On track"
+                },
+                {
+                  "av": "MC",
+                  "title": "Maya Chen",
+                  "sub": "5 goals · review due",
+                  "tag": "Review"
+                },
+                {
+                  "av": "JK",
+                  "title": "Jake Kim",
+                  "sub": "4 goals · 68% avg",
+                  "tag": "On track"
+                }
+              ]
+            }
+          ]
+        },
+        "syllabus": {
+          "title": "Syllabus",
+          "sub": "Upload & align to tutors",
+          "action": "Upload syllabus",
+          "sections": [
+            {
+              "title": "Uploaded",
+              "items": [
+                {
+                  "icon": "📄",
+                  "title": "Grade 2 Math · Unit 4",
+                  "sub": "Aligned to Nova",
+                  "tag": "Aligned"
+                },
+                {
+                  "icon": "📄",
+                  "title": "Reading list · Spring",
+                  "sub": "Aligned to Sage",
+                  "tag": "Aligned"
+                },
+                {
+                  "icon": "📄",
+                  "title": "Science · Life cycles",
+                  "sub": "Processing…",
+                  "tag": "Pending"
+                }
+              ]
+            }
+          ]
+        },
+        "calendar": {
+          "title": "Calendar",
+          "sub": "Meetings & reviews",
+          "sections": [
+            {
+              "title": "This week",
+              "items": [
+                {
+                  "icon": "📋",
+                  "title": "IEP Review · Hill",
+                  "sub": "Wed · 1:00 PM",
+                  "tag": "IEP"
+                },
+                {
+                  "icon": "📚",
+                  "title": "Reading group",
+                  "sub": "Daily · 10:30"
+                },
+                {
+                  "icon": "👥",
+                  "title": "Parent conference",
+                  "sub": "Thu · 3:30 PM"
+                }
+              ]
+            }
+          ]
+        },
+        "messages": {
+          "title": "Messages",
+          "sub": "Families & specialists",
+          "action": "New message",
+          "sections": [
+            {
+              "title": "Conversations",
+              "items": [
+                {
+                  "av": "SH",
+                  "title": "Hill family",
+                  "sub": "Thank you!",
+                  "tag": "1"
+                },
+                {
+                  "av": "CC",
+                  "title": "Chen family",
+                  "sub": "Question about homework"
+                },
+                {
+                  "av": "DR",
+                  "title": "D. Reyes, SLP",
+                  "sub": "Coordinating on Liam"
+                }
+              ]
+            }
+          ]
+        },
+        "reports": {
+          "title": "Reports",
+          "sub": "Class & student insights",
+          "action": "Export",
+          "sections": [
+            {
+              "title": "Available",
+              "items": [
+                {
+                  "icon": "📊",
+                  "title": "Class mastery report",
+                  "sub": "Updated today",
+                  "tag": "PDF"
+                },
+                {
+                  "icon": "🛡️",
+                  "title": "IEP progress summary",
+                  "sub": "Weekly",
+                  "tag": "PDF"
+                },
+                {
+                  "icon": "📈",
+                  "title": "Engagement trends",
+                  "sub": "30 days"
+                }
+              ]
+            }
+          ]
+        },
+        "settings": {
+          "title": "Settings",
+          "sub": "Profile & classroom",
+          "sections": [
+            {
+              "title": "Account",
+              "items": [
+                {
+                  "icon": "👤",
+                  "title": "Profile",
+                  "sub": "Ms. Alvarez"
+                },
+                {
+                  "icon": "🏫",
+                  "title": "Classroom",
+                  "sub": "Grade 2 · Room 14"
+                },
+                {
+                  "icon": "♿",
+                  "title": "Accessibility",
+                  "sub": "Defaults"
+                }
+              ]
+            },
+            {
+              "title": "About",
+              "items": [
+                {
+                  "icon": "💳",
+                  "title": "Billing",
+                  "sub": "District-funded",
+                  "tag": "District"
+                },
+                {
+                  "icon": "🔔",
+                  "title": "Notifications",
+                  "sub": "On"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "caregiver": {
+        "home": {
+          "title": "Hi, Grandma Lee",
+          "sub": "Caregiver · Liam",
+          "action": "Send encouragement",
+          "kpis": [
+            {
+              "label": "Day streak",
+              "value": "5",
+              "sub": "days"
+            },
+            {
+              "label": "Lessons today",
+              "value": "2",
+              "sub": "done"
+            },
+            {
+              "label": "Stars",
+              "value": "128",
+              "sub": "earned"
+            },
+            {
+              "label": "Reading",
+              "value": "71%",
+              "sub": "+6%"
+            }
+          ],
+          "sections": [
+            {
+              "title": "What Liam has been up to",
+              "items": [
+                {
+                  "icon": "📚",
+                  "title": "Finished Reading: Main Idea",
+                  "sub": "15m ago"
+                },
+                {
+                  "icon": "⭐",
+                  "title": "Earned 5 stars in Math",
+                  "sub": "1h ago"
+                },
+                {
+                  "icon": "🎯",
+                  "title": "5-day learning streak",
+                  "sub": "Today"
+                }
+              ]
+            },
+            {
+              "title": "Ways to help",
+              "items": [
+                {
+                  "icon": "💌",
+                  "title": "Send a cheer",
+                  "sub": "Liam loves these"
+                },
+                {
+                  "icon": "📖",
+                  "title": "Read together tonight",
+                  "sub": "10 min"
+                }
+              ]
+            }
+          ]
+        },
+        "progress": {
+          "title": "Progress",
+          "sub": "View only",
+          "kpis": [
+            {
+              "label": "Mastery",
+              "value": "71%",
+              "sub": "+6%"
+            },
+            {
+              "label": "Lessons",
+              "value": "18",
+              "sub": "30d"
+            },
+            {
+              "label": "Skills",
+              "value": "12",
+              "sub": "on grade"
+            },
+            {
+              "label": "Streak",
+              "value": "5",
+              "sub": "days"
+            }
+          ],
+          "sections": [
+            {
+              "title": "By subject",
+              "items": [
+                {
+                  "icon": "📖",
+                  "title": "Reading",
+                  "sub": "Building · 65%"
+                },
+                {
+                  "icon": "🔢",
+                  "title": "Math",
+                  "sub": "On grade · 78%"
+                },
+                {
+                  "icon": "🔬",
+                  "title": "Science",
+                  "sub": "On grade · 80%"
+                }
+              ]
+            }
+          ]
+        },
+        "calendar": {
+          "title": "Calendar",
+          "sub": "Liam's schedule",
+          "sections": [
+            {
+              "title": "This week",
+              "items": [
+                {
+                  "icon": "📅",
+                  "title": "Reading & Comprehension",
+                  "sub": "Fri · 3:00 PM"
+                },
+                {
+                  "icon": "🗣️",
+                  "title": "Speech Therapy",
+                  "sub": "Mon · 11:00 AM"
+                }
+              ]
+            }
+          ]
+        },
+        "messages": {
+          "title": "Messages",
+          "sub": "Stay connected",
+          "sections": [
+            {
+              "title": "Conversations",
+              "items": [
+                {
+                  "av": "SH",
+                  "title": "Sarah (Parent)",
+                  "sub": "Thanks for helping!"
+                },
+                {
+                  "av": "AT",
+                  "title": "AIVO Tutor Team",
+                  "sub": "Liam is doing great"
+                }
+              ]
+            }
+          ]
+        },
+        "resources": {
+          "title": "Resources",
+          "sub": "Tips for supporting Liam",
+          "sections": [
+            {
+              "title": "Recommended",
+              "items": [
+                {
+                  "icon": "📖",
+                  "title": "Reading together",
+                  "sub": "5 min read"
+                },
+                {
+                  "icon": "💛",
+                  "title": "Encouraging learners",
+                  "sub": "Guide"
+                }
+              ]
+            }
+          ]
+        },
+        "settings": {
+          "title": "Settings",
+          "sub": "Your caregiver access",
+          "sections": [
+            {
+              "title": "Account",
+              "items": [
+                {
+                  "icon": "👤",
+                  "title": "Profile",
+                  "sub": "Grandma Lee"
+                },
+                {
+                  "icon": "🔔",
+                  "title": "Notifications",
+                  "sub": "On"
+                }
+              ]
+            },
+            {
+              "title": "Access",
+              "items": [
+                {
+                  "icon": "💳",
+                  "title": "Billing",
+                  "sub": "Parent-only",
+                  "tag": "Locked"
+                },
+                {
+                  "icon": "🛡️",
+                  "title": "Privacy",
+                  "sub": "Parent-only",
+                  "tag": "Locked"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "therapist": {
+        "home": {
+          "title": "Good morning, David",
+          "sub": "Speech Therapist",
+          "action": "Log session note",
+          "kpis": [
+            {
+              "label": "Clients",
+              "value": "12",
+              "sub": "active"
+            },
+            {
+              "label": "Sessions today",
+              "value": "5",
+              "sub": "booked"
+            },
+            {
+              "label": "District",
+              "value": "8",
+              "sub": "funded"
+            },
+            {
+              "label": "Private",
+              "value": "4",
+              "sub": "invited"
+            }
+          ],
+          "sections": [
+            {
+              "title": "Today's sessions",
+              "items": [
+                {
+                  "av": "LH",
+                  "title": "Liam Hill · 9:00",
+                  "sub": "Articulation",
+                  "tag": "District"
+                },
+                {
+                  "av": "MC",
+                  "title": "Maya Chen · 10:30",
+                  "sub": "Language",
+                  "tag": "Parent"
+                },
+                {
+                  "av": "NP",
+                  "title": "Noah Park · 1:00",
+                  "sub": "Fluency",
+                  "tag": "District"
+                }
+              ]
+            },
+            {
+              "title": "Follow-ups",
+              "items": [
+                {
+                  "icon": "📝",
+                  "title": "Note for Liam",
+                  "sub": "Due today"
+                },
+                {
+                  "icon": "🎯",
+                  "title": "Update Maya's goal",
+                  "sub": "Contributes to IEP"
+                }
+              ]
+            }
+          ]
+        },
+        "students": {
+          "title": "Clients",
+          "sub": "District & private",
+          "action": "Add client",
+          "sections": [
+            {
+              "title": "Caseload",
+              "items": [
+                {
+                  "av": "LH",
+                  "title": "Liam Hill",
+                  "sub": "Articulation · weekly",
+                  "tag": "District"
+                },
+                {
+                  "av": "MC",
+                  "title": "Maya Chen",
+                  "sub": "Language · biweekly",
+                  "tag": "Parent"
+                },
+                {
+                  "av": "NP",
+                  "title": "Noah Park",
+                  "sub": "Fluency · weekly",
+                  "tag": "District"
+                }
+              ]
+            }
+          ]
+        },
+        "iep": {
+          "title": "Goals",
+          "sub": "Therapy goals → IEP",
+          "action": "Add goal",
+          "sections": [
+            {
+              "title": "Goal areas",
+              "items": [
+                {
+                  "icon": "🗣️",
+                  "title": "Articulation /r/ /s/",
+                  "sub": "Liam · 72%",
+                  "tag": "On track"
+                },
+                {
+                  "icon": "💬",
+                  "title": "Expressive language",
+                  "sub": "Maya · 58%",
+                  "tag": "Review"
+                },
+                {
+                  "icon": "🔁",
+                  "title": "Fluency strategies",
+                  "sub": "Noah · 80%",
+                  "tag": "On track"
+                }
+              ]
+            }
+          ]
+        },
+        "sessions": {
+          "title": "Sessions",
+          "sub": "Scheduled therapy",
+          "sections": [
+            {
+              "title": "Upcoming",
+              "items": [
+                {
+                  "icon": "🗣️",
+                  "title": "Liam Hill",
+                  "sub": "Today · 9:00 AM"
+                },
+                {
+                  "icon": "💬",
+                  "title": "Maya Chen",
+                  "sub": "Today · 10:30 AM"
+                },
+                {
+                  "icon": "🔁",
+                  "title": "Noah Park",
+                  "sub": "Today · 1:00 PM"
+                }
+              ]
+            }
+          ]
+        },
+        "notes": {
+          "title": "Session notes",
+          "sub": "Documentation & SOAP",
+          "action": "New note",
+          "sections": [
+            {
+              "title": "Recent",
+              "items": [
+                {
+                  "icon": "📝",
+                  "title": "Liam Hill · Articulation",
+                  "sub": "May 12 · signed",
+                  "tag": "Signed"
+                },
+                {
+                  "icon": "📝",
+                  "title": "Maya Chen · Language",
+                  "sub": "May 11 · draft",
+                  "tag": "Draft"
+                }
+              ]
+            }
+          ]
+        },
+        "calendar": {
+          "title": "Calendar",
+          "sub": "Therapy schedule",
+          "sections": [
+            {
+              "title": "This week",
+              "items": [
+                {
+                  "icon": "🗣️",
+                  "title": "Liam · Articulation",
+                  "sub": "Mon 9:00"
+                },
+                {
+                  "icon": "💬",
+                  "title": "Maya · Language",
+                  "sub": "Mon 10:30"
+                },
+                {
+                  "icon": "📋",
+                  "title": "IEP team meeting",
+                  "sub": "Wed 1:00"
+                }
+              ]
+            }
+          ]
+        },
+        "messages": {
+          "title": "Messages",
+          "sub": "Families & schools",
+          "sections": [
+            {
+              "title": "Conversations",
+              "items": [
+                {
+                  "av": "SH",
+                  "title": "Hill family",
+                  "sub": "Home practice going well"
+                },
+                {
+                  "av": "MA",
+                  "title": "Ms. Alvarez",
+                  "sub": "Coordinating on Liam"
+                },
+                {
+                  "av": "CC",
+                  "title": "Chen family",
+                  "sub": "Re: session time"
+                }
+              ]
+            }
+          ]
+        },
+        "settings": {
+          "title": "Settings",
+          "sub": "Profile & provisioning",
+          "sections": [
+            {
+              "title": "Account",
+              "items": [
+                {
+                  "icon": "👤",
+                  "title": "Profile",
+                  "sub": "David Reyes, SLP"
+                },
+                {
+                  "icon": "🪪",
+                  "title": "Credentials",
+                  "sub": "ASHA certified"
+                }
+              ]
+            },
+            {
+              "title": "Billing",
+              "items": [
+                {
+                  "icon": "🏫",
+                  "title": "District clients",
+                  "sub": "Funded",
+                  "tag": "District"
+                },
+                {
+                  "icon": "💳",
+                  "title": "Private clients",
+                  "sub": "Invoiced",
+                  "tag": "Parent"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "learner": {
+        "rewards": {
+          "title": "My Rewards",
+          "sub": "Look what you've earned!",
+          "kpis": [
+            {
+              "label": "Stars",
+              "value": "128",
+              "sub": "total"
+            },
+            {
+              "label": "Streak",
+              "value": "5",
+              "sub": "days"
+            },
+            {
+              "label": "Badges",
+              "value": "7",
+              "sub": "unlocked"
+            },
+            {
+              "label": "Stages",
+              "value": "7",
+              "sub": "explored"
+            }
+          ],
+          "sections": [
+            {
+              "title": "Badges",
+              "items": [
+                {
+                  "icon": "🌟",
+                  "title": "Star Collector",
+                  "sub": "100 stars"
+                },
+                {
+                  "icon": "🔥",
+                  "title": "5-Day Streak",
+                  "sub": "Keep going!"
+                },
+                {
+                  "icon": "📚",
+                  "title": "Bookworm",
+                  "sub": "10 reading wins"
+                },
+                {
+                  "icon": "🧠",
+                  "title": "Brain Builder",
+                  "sub": "50 lessons"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
   }
 }

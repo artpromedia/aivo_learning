@@ -1,0 +1,65 @@
+import type { Role } from "@mobile/shared";
+
+export interface NavItem {
+  id: string;
+  /** key under mobile.nav.* */
+  labelKey: string;
+  icon: string;
+}
+
+/** Per-role navigation (matches the design's NAV map). */
+export const NAV: Partial<Record<Role, NavItem[]>> = {
+  learner: [
+    { id: "home", labelKey: "home", icon: "home" },
+    { id: "stages", labelKey: "stages", icon: "stages" },
+    { id: "tutor", labelKey: "tutor", icon: "tutor" },
+    { id: "complete", labelKey: "tasks", icon: "complete" },
+    { id: "calm", labelKey: "calm", icon: "calm" },
+    { id: "rewards", labelKey: "rewards", icon: "rewards" },
+  ],
+  parent: [
+    { id: "home", labelKey: "home", icon: "home" },
+    { id: "learners", labelKey: "learners", icon: "learners" },
+    { id: "progress", labelKey: "progress", icon: "progress" },
+    { id: "sessions", labelKey: "sessions", icon: "sessions" },
+    { id: "calendar", labelKey: "calendar", icon: "calendar" },
+    { id: "messages", labelKey: "messages", icon: "messages" },
+    { id: "reports", labelKey: "reports", icon: "reports" },
+    { id: "resources", labelKey: "tips", icon: "resources" },
+    { id: "settings", labelKey: "settings", icon: "settings" },
+  ],
+  teacher: [
+    { id: "home", labelKey: "home", icon: "home" },
+    { id: "students", labelKey: "myClass", icon: "students" },
+    { id: "iep", labelKey: "ieps", icon: "iep" },
+    { id: "syllabus", labelKey: "syllabus", icon: "syllabus" },
+    { id: "calendar", labelKey: "calendar", icon: "calendar" },
+    { id: "messages", labelKey: "messages", icon: "messages" },
+    { id: "reports", labelKey: "reports", icon: "reports" },
+    { id: "settings", labelKey: "settings", icon: "settings" },
+  ],
+  caregiver: [
+    { id: "home", labelKey: "home", icon: "home" },
+    { id: "progress", labelKey: "progress", icon: "progress" },
+    { id: "calendar", labelKey: "calendar", icon: "calendar" },
+    { id: "messages", labelKey: "messages", icon: "messages" },
+    { id: "resources", labelKey: "tips", icon: "resources" },
+    { id: "settings", labelKey: "settings", icon: "settings" },
+  ],
+  therapist: [
+    { id: "home", labelKey: "home", icon: "home" },
+    { id: "students", labelKey: "clients", icon: "students" },
+    { id: "iep", labelKey: "goals", icon: "iep" },
+    { id: "sessions", labelKey: "sessions", icon: "sessions" },
+    { id: "notes", labelKey: "notes", icon: "notes" },
+    { id: "calendar", labelKey: "calendar", icon: "calendar" },
+    { id: "messages", labelKey: "messages", icon: "messages" },
+    { id: "settings", labelKey: "settings", icon: "settings" },
+  ],
+};
+
+export function navFor(role: Role): NavItem[] {
+  return NAV[role] || NAV.learner!;
+}
+
+export const ROLES: Role[] = ["learner", "parent", "teacher", "caregiver", "therapist"];

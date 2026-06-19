@@ -1,0 +1,61 @@
+# AIVO Mobile — super-app (phone + tablet)
+
+A single, role-gated React Native / Expo app (learner · parent · teacher ·
+caregiver · therapist) per ADR 0020, recreating `designs/MobileApp.dc.html`
+(phone) and `designs/MobileAppTablet.dc.html` (tablet).
+
+- **Phone** → fixed header, scrolling content, floating **bottom tabs** + a
+  **nav sheet** (the "More" menu).
+- **Tablet** (`width ≥ 900`) → landscape **nav rail** + top bar + roomier panes.
+
+The role switcher above the device chrome is a demo affordance (Phase 1 has no
+real mobile auth); in production the signed-in user's role drives the shell.
+
+## Reuses the web contract — one source of truth
+
+This app does **not** fork the data layer. Babel `module-resolver` + Metro
+`watchFolders` alias the repo root so it imports the exact same modules the web
+app uses:
+
+| alias        | resolves to            | purpose                                  |
+| ------------ | ---------------------- | ---------------------------------------- |
+| `@/*`        | `../../src/*`          | `lib/api`, `lib/contracts`, `useResult`  |
+| `@messages`  | `../../messages`       | the `en.json` i18n catalog               |
+| `@assets`    | `../../public/assets`  | shared mascot / logo images              |
+| `@mobile/*`  | `./src/*`              | this app's own code                      |
+
+`src/shared.ts` is the single choke-point re-exporting `@/lib/api`, `useResult`
+and the contract types. When Phase 3 swaps the mock bodies for real fetches,
+this app changes nothing.
+
+`next-intl` is web-only, so `src/i18n.tsx` is a tiny ICU-lite shim with the same
+surface the components rely on — `useTranslations(ns)` → `t(key, vals)` +
+`t.raw(key)` — reading the same catalog. Mobile copy lives under the `mobile.*`
+namespace in `messages/en.json`.
+
+## States & accessibility
+
+Every data surface runs through `useData` (`src/useData.ts`) and renders
+loading / empty / error via the in-app **scenario toggle** in the nav sheet
+(mirrors `NEXT_PUBLIC_MOCK_SCENARIO` on web). Locked tutor stages and the
+caregiver's parent-only areas render `PermissionDenied`. The mascot `Bob`
+animation honors the OS "reduce motion" setting (WCAG 2.2).
+
+Wired to real `lib/api`: learner **Stages** (`listTutorsForLearner`, locked
+entitlements) and the **invitation** accept flow (`getInvite` /
+`respondToInvite`). Adult role pages are driven by the shared `mobile.pages.*`
+catalog through the same stateful pipeline.
+
+## Run
+
+```bash
+cd apps/mobile
+npm install
+npm start          # Expo dev server — press i / a / w, or scan the QR
+npm run typecheck  # tsc --noEmit
+```
+
+> Verified in this repo with `tsc --noEmit` (clean) and a full Metro bundle
+> via `npx expo export -p ios` (resolves the cross-package `@/lib` imports and
+> shared assets). Running on a simulator/device additionally needs the native
+> toolchain, which isn't available in the cloud build environment.

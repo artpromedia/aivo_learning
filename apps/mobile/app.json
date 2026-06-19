@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "AIVO Learning",
+    "slug": "aivo-mobile",
+    "scheme": "aivo",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "../../public/assets/aivo-logo-purple.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "../../public/assets/cloud-coach.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FBFAFE"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": { "supportsTablet": true },
+    "android": {},
+    "newArchEnabled": true
+  }
+}

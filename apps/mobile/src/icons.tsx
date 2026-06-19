@@ -1,0 +1,53 @@
+import * as React from "react";
+import Svg, { Path } from "react-native-svg";
+
+/** Stroke-icon paths ported from the mobile design (lucide-style, 24×24). */
+export const ICON_PATHS: Record<string, string> = {
+  home: "M3 11l9-8 9 8M5 10v10h14V10",
+  stages: "M6 11h4M8 9v4M15 12h.01M18 10h.01M17 5a5 5 0 0 1 5 5v.5a4.5 4.5 0 0 1-8 2.8A4.5 4.5 0 0 1 6 10.5V10a5 5 0 0 1 5-5z",
+  tutor: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z",
+  complete: "M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11",
+  calm: "M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.5 2 8a7 7 0 0 1-7 7z",
+  rewards: "m12 2 2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 18.5 6.1 20.8l1.2-6.6L2.5 9l6.6-.9z",
+  learners: "M17 21v-2a4 4 0 0 0-3-3.9M9 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
+  sessions: "M12 7v5l3 2M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z",
+  calendar: "M3 4h18v18H3zM16 2v4M8 2v4M3 10h18",
+  messages: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z",
+  reports: "M4 19h16M7 16v-5M12 16V8M17 16v-3",
+  resources: "M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5Z",
+  settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.6 1.6 0 0 0 .3 1.8 1.6 1.6 0 1 1-2.3 2.3 1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5 1.6 1.6 0 0 1-3.2 0 1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3 1.6 1.6 0 1 1-2.3-2.3 1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1 1.6 1.6 0 0 1 0-3.2 1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8 1.6 1.6 0 1 1 2.3-2.3 1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5 1.6 1.6 0 0 1 3.2 0 1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3 1.6 1.6 0 1 1 2.3 2.3 1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1 1.6 1.6 0 0 1 0 3.2 1.6 1.6 0 0 0-1.5 1z",
+  students: "M22 10v6M2 10l10-5 10 5-10 5zM6 12v5c3 3 9 3 12 0v-5",
+  iep: "M9 12h6M9 16h6M9 8h2M5 3h11l4 4v14H5z",
+  syllabus: "M12 3v18M5 7h4M5 11h4M15 7h4M15 11h4",
+  progress: "M4 19h16M7 16v-5M12 16V8M17 16v-3",
+  notes: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z",
+  menu: "M3 6h18M3 12h18M3 18h18",
+  more: "M4 6h16M4 12h16M4 18h16",
+  shield: "M12 2 4 5v6c0 5 3.5 8 8 11 4.5-3 8-6 8-11V5l-8-3Z",
+  check: "M20 6 9 17l-5-5",
+  chevron: "m9 6 6 6-6 6",
+  send: "m22 2-7 20-4-9-9-4ZM22 2 11 13",
+  mic: "M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3",
+  lock: "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4",
+  mail: "M4 4h16v16H4zM4 6l8 6 8-6",
+  refresh: "M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5",
+};
+
+export function Icon({
+  name,
+  size = 20,
+  color = "#7C3AED",
+  strokeWidth = 2,
+}: {
+  name: string;
+  size?: number;
+  color?: string;
+  strokeWidth?: number;
+}) {
+  const d = ICON_PATHS[name] || ICON_PATHS.home;
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d={d} stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
