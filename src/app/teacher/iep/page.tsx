@@ -61,7 +61,7 @@ function CaseRow({ s }: { s: RosterStudent }) {
   }
   return (
     <Link
-      href={`/teacher/iep/${s.id}`}
+      href={`/learners/${s.id}/iep`}
       className="flex items-center gap-3.5 rounded-[14px] border border-default bg-card px-4 py-3.5 transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
     >
       {avatar}{meta}

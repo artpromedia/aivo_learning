@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -47,7 +48,7 @@ export default function TherapistClientsPage() {
                 <span><ProvisioningBadge value={r.provisioning} /></span>
                 <span className="text-[13px] font-extrabold text-pink-700">{t("goals", { count: r.goalsCount ?? 0 })}</span>
                 <span className="text-[12.5px] text-muted">{r.nextSession}</span>
-                <button type="button" className="justify-self-start rounded-[9px] border border-subtle bg-card px-3.5 py-1.5 text-[12.5px] font-extrabold text-pink-700 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("open")}</button>
+                <Link href={`/learners/${r.id}/iep`} className="justify-self-start rounded-[9px] border border-subtle bg-card px-3.5 py-1.5 text-[12.5px] font-extrabold text-pink-700 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("open")}</Link>
               </div>
             ))}
           </div>

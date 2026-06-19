@@ -4361,6 +4361,10 @@
     "back": "Back to caseload",
     "iepSuffix": "IEP",
     "progressLink": "Progress monitoring",
+    "readOnly": "View only",
+    "viewFull": "View full IEP",
+    "on": "On",
+    "off": "Off",
     "statusActive": "Active · {year}",
     "reviewBadge": "Annual review in {n} days",
     "subtitle": "{grade} · Case manager: {cm} · Next review {date}",
@@ -4453,6 +4457,7 @@
       "signed": "Signed",
       "request": "Request signature",
       "requested": "Requested",
+      "pending": "Awaiting signature",
       "legal": "Signatures are legally binding, timestamped, and stored in the audit log. Parents may sign in their preferred language ({langs})."
     },
     "caseload": {

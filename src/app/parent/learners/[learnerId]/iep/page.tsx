@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ClipboardCheck, Download, PlayCircle, FileText, Image, Type, PenLine, Brain } from "lucide-react";
@@ -19,6 +20,7 @@ export default function IepTab() {
   const { learnerId } = useParams<{ learnerId: string }>();
   const t = useTranslations("parent.learnerProfile.iep");
   const tov = useTranslations("parent.learnerProfile.overview");
+  const tiep = useTranslations("iep");
   const tc = useTranslations("common");
   const { toast } = useToast();
   const iep = useResult(() => api.getIEPForLearner(learnerId), [learnerId]);
@@ -62,13 +64,21 @@ export default function IepTab() {
             </div>
           ))}
         </div>
-        <button
-          type="button"
-          onClick={() => toast(tc("states.downloadToast"))}
-          className="flex items-center gap-1.5 rounded-[11px] border-[1.5px] border-primary-light/60 bg-card px-4 py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5"
-        >
-          <Download className="size-[15px]" aria-hidden /> {t("download")}
-        </button>
+        <div className="flex flex-wrap gap-2.5">
+          <Link
+            href={`/learners/${learnerId}/iep`}
+            className="flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          >
+            <ClipboardCheck className="size-[15px]" aria-hidden /> {tiep("viewFull")}
+          </Link>
+          <button
+            type="button"
+            onClick={() => toast(tc("states.downloadToast"))}
+            className="flex items-center gap-1.5 rounded-[11px] border-[1.5px] border-primary-light/60 bg-card px-4 py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5"
+          >
+            <Download className="size-[15px]" aria-hidden /> {t("download")}
+          </button>
+        </div>
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_300px]">

@@ -32,7 +32,18 @@ const STATUS_BADGE: Record<string, string> = {
   on_track: "text-[#0D7E72] bg-[#E6F7F4]", monitor: "text-[#B45309] bg-[#FEF7E6]", off_track: "text-[#B91C1C] bg-[#FEECEB]",
 };
 
-export function LivingIEP({ learnerId }: { learnerId: string }) {
+const ReadOnlyCtx = React.createContext(false);
+const useReadOnly = () => React.useContext(ReadOnlyCtx);
+
+export function LivingIEP({
+  learnerId,
+  backHref = "/teacher/iep",
+  readOnly = false,
+}: {
+  learnerId: string;
+  backHref?: string;
+  readOnly?: boolean;
+}) {
   const t = useTranslations("iep");
   const tc = useTranslations("common");
   const { toast } = useToast();
@@ -57,18 +68,19 @@ export function LivingIEP({ learnerId }: { learnerId: string }) {
   if (!r.data) {
     return (
       <div className="mx-auto max-w-[760px] p-7">
-        <PermissionDenied title={t("states.denyTitle")} body={t("states.denyBody")} actionLabel={t("back")} actionHref="/teacher/iep" icon={<Lock className="size-7" aria-hidden />} />
+        <PermissionDenied title={t("states.denyTitle")} body={t("states.denyBody")} actionLabel={t("back")} actionHref={backHref} icon={<Lock className="size-7" aria-hidden />} />
       </div>
     );
   }
   const iep = r.data;
 
   return (
+    <ReadOnlyCtx.Provider value={readOnly}>
     <div className="-mx-5 -my-7 min-h-screen bg-[#F7F8FB] sm:-mx-6 sm:-my-8">
       {/* ===== header ===== */}
       <header className="border-b border-[#ECECF3] bg-white">
         <div className="mx-auto max-w-[1280px] px-7 py-3.5">
-          <Link href="/teacher/iep" className="mb-3 inline-flex items-center gap-1.5 text-[13px] font-extrabold text-[#94A3B8] hover:text-[#475569]">
+          <Link href={backHref} className="mb-3 inline-flex items-center gap-1.5 text-[13px] font-extrabold text-[#94A3B8] hover:text-[#475569]">
             <ChevronLeft className="size-4" aria-hidden /> {t("back")}
           </Link>
           <div className="flex flex-wrap items-center gap-4">
@@ -78,19 +90,22 @@ export function LivingIEP({ learnerId }: { learnerId: string }) {
                 <h1 className="font-heading text-2xl font-bold text-[#0F172A]">{iep.learnerName} · {t("iepSuffix")}</h1>
                 <span className="rounded-pill bg-[#F3EEFE] px-2.5 py-[3px] text-[11px] font-extrabold text-primary">{t("statusActive", { year: iep.schoolYear })}</span>
                 <span className="rounded-pill bg-[#FEF7E6] px-2.5 py-[3px] text-[11px] font-extrabold text-[#B45309]">{t("reviewBadge", { n: iep.reviewInDays })}</span>
+                {readOnly && <span className="inline-flex items-center gap-1 rounded-pill bg-[#F1F5F9] px-2.5 py-[3px] text-[11px] font-extrabold text-[#64748B]"><Lock className="size-3" aria-hidden /> {t("readOnly")}</span>}
               </div>
               <p className="mt-0.5 text-[13px] text-[#94A3B8]">{t("subtitle", { grade: iep.grade, cm: iep.caseManager, date: iep.nextReview })}</p>
             </div>
             <div className="flex flex-wrap gap-2.5">
-              <Link href={`/teacher/iep/${iep.learnerId}/progress`} className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#E2E8F0] bg-white px-4 py-2.5 text-[13px] font-extrabold text-[#475569] hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+              <Link href={`/learners/${iep.learnerId}/progress`} className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#E2E8F0] bg-white px-4 py-2.5 text-[13px] font-extrabold text-[#475569] hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                 <TrendingUp className="size-[15px]" aria-hidden /> {t("progressLink")}
               </Link>
-              <button type="button" onClick={() => { void api.exportIep(iep.learnerId); toast(t("toast.exported"), { tone: "success" }); }} className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#E2E8F0] bg-white px-4 py-2.5 text-[13px] font-extrabold text-[#475569] hover:bg-[#F8FAFC]">
+              <button type="button" onClick={() => { void api.exportIep(iep.learnerId); toast(t("toast.exported"), { tone: "success" }); }} className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#E2E8F0] bg-white px-4 py-2.5 text-[13px] font-extrabold text-[#475569] hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                 <Download className="size-[15px]" aria-hidden /> {t("exportPdf")}
               </button>
-              <button type="button" onClick={() => toast(t("toast.amendStarted"))} className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-[18px] py-2.5 text-[13px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-                <PenLine className="size-[15px]" aria-hidden /> {t("amend")}
-              </button>
+              {!readOnly && (
+                <button type="button" onClick={() => toast(t("toast.amendStarted"))} className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-[18px] py-2.5 text-[13px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                  <PenLine className="size-[15px]" aria-hidden /> {t("amend")}
+                </button>
+              )}
             </div>
           </div>
           {/* tabs */}
@@ -116,6 +131,7 @@ export function LivingIEP({ learnerId }: { learnerId: string }) {
         {tab === "sign" && <SignTab iep={iep} />}
       </main>
     </div>
+    </ReadOnlyCtx.Provider>
   );
 }
 
@@ -123,6 +139,7 @@ export function LivingIEP({ learnerId }: { learnerId: string }) {
 function LivingBanner({ iep, onDiscuss }: { iep: LivingIEPData; onDiscuss: () => void }) {
   const t = useTranslations("iep");
   const { toast } = useToast();
+  const readOnly = useReadOnly();
   const proposal = iep.proposal;
   const [agreed, setAgreed] = React.useState(proposal?.agreed ?? 0);
   const [done, setDone] = React.useState(proposal?.status === "agreed");
@@ -174,13 +191,17 @@ function LivingBanner({ iep, onDiscuss }: { iep: LivingIEPData; onDiscuss: () =>
             <div className="mt-0.5 text-[13.5px] font-bold text-[#1E293B]">{proposal.title}</div>
             <div className="mt-0.5 text-[12px] text-[#94A3B8]">{proposal.rationale}</div>
           </div>
-          <div className="flex items-center gap-2">
+          {readOnly ? (
             <span className="text-[11.5px] font-bold text-[#64748B]">{t("proposal.agreeCount", { n: agreed, m: proposal.needed })}</span>
-            <button type="button" onClick={onAgree} className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-primary px-4 py-2.5 text-[12.5px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-              <Check className="size-3.5" strokeWidth={2.6} aria-hidden /> {t("proposal.agree")}
-            </button>
-            <button type="button" onClick={() => { onDiscuss(); toast(t("tabs.meetings")); }} className="rounded-[10px] border border-[#E2E8F0] bg-white px-[15px] py-2.5 text-[12.5px] font-extrabold text-[#475569] hover:bg-[#F8FAFC]">{t("proposal.discuss")}</button>
-          </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <span className="text-[11.5px] font-bold text-[#64748B]">{t("proposal.agreeCount", { n: agreed, m: proposal.needed })}</span>
+              <button type="button" onClick={onAgree} className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-primary px-4 py-2.5 text-[12.5px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                <Check className="size-3.5" strokeWidth={2.6} aria-hidden /> {t("proposal.agree")}
+              </button>
+              <button type="button" onClick={() => { onDiscuss(); toast(t("tabs.meetings")); }} className="rounded-[10px] border border-[#E2E8F0] bg-white px-[15px] py-2.5 text-[12.5px] font-extrabold text-[#475569] hover:bg-[#F8FAFC]">{t("proposal.discuss")}</button>
+            </div>
+          )}
         </div>
       )}
 
@@ -229,6 +250,7 @@ function PlaafpTab({ iep }: { iep: LivingIEPData }) {
 }
 function PlaafpCard({ p, onEdit }: { p: IEPPlaafpArea; onEdit: () => void }) {
   const t = useTranslations("iep");
+  const readOnly = useReadOnly();
   const Icon = PLAAFP_ICON[p.icon];
   return (
     <div className="rounded-[16px] border border-[#EEF0F4] bg-white p-5 shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
@@ -236,7 +258,7 @@ function PlaafpCard({ p, onEdit }: { p: IEPPlaafpArea; onEdit: () => void }) {
         <div className="flex items-center gap-2.5 font-heading text-[15px] font-bold text-[#0F172A]">
           <span className="grid size-[30px] place-items-center rounded-[9px] bg-[#F3EEFE]"><Icon className="size-4 text-primary" /></span>{p.area}
         </div>
-        <button type="button" onClick={onEdit} className="text-xs font-extrabold text-primary hover:underline">{t("plaafp.edit")}</button>
+        {!readOnly && <button type="button" onClick={onEdit} className="text-xs font-extrabold text-primary hover:underline">{t("plaafp.edit")}</button>}
       </div>
       <p className="mb-3 text-[13.5px] leading-relaxed text-[#475569]">{p.text}</p>
       <div className="flex flex-wrap gap-1.5">
@@ -253,14 +275,17 @@ function PlaafpCard({ p, onEdit }: { p: IEPPlaafpArea; onEdit: () => void }) {
 /* ============================ tab: GOALS + bank drawer ============================ */
 function GoalsTab({ iep }: { iep: LivingIEPData }) {
   const t = useTranslations("iep");
+  const readOnly = useReadOnly();
   const [bankOpen, setBankOpen] = React.useState(false);
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5">
         <div className="font-heading text-lg font-bold text-[#0F172A]">{t("goals.title")}</div>
-        <button type="button" onClick={() => setBankOpen(true)} className="inline-flex items-center gap-1.5 rounded-[11px] border-[1.5px] border-[#DDD6FE] bg-white px-4 py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5">
-          <Plus className="size-[15px]" aria-hidden /> {t("goals.addFromBank")}
-        </button>
+        {!readOnly && (
+          <button type="button" onClick={() => setBankOpen(true)} className="inline-flex items-center gap-1.5 rounded-[11px] border-[1.5px] border-[#DDD6FE] bg-white px-4 py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            <Plus className="size-[15px]" aria-hidden /> {t("goals.addFromBank")}
+          </button>
+        )}
       </div>
       <div className="flex flex-col gap-3">
         {iep.goals.map((g) => <GoalCard key={g.id} g={g} />)}
@@ -272,6 +297,7 @@ function GoalsTab({ iep }: { iep: LivingIEPData }) {
 function GoalCard({ g }: { g: IEPGoalDetail }) {
   const t = useTranslations("iep");
   const { toast } = useToast();
+  const readOnly = useReadOnly();
   const tint = GOAL_TINT[g.statusKind];
   return (
     <div className="rounded-[16px] border border-[#EEF0F4] bg-white p-5 shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
@@ -298,11 +324,13 @@ function GoalCard({ g }: { g: IEPGoalDetail }) {
         <span><b className="text-[#1E293B]">{t("goals.measure")}:</b> {g.measure}</span>
         <span><b className="text-[#1E293B]">{t("goals.probes")}:</b> {g.probes}</span>
       </div>
-      <div className="mt-3.5 flex flex-wrap gap-2">
-        <MiniBtn label={t("goals.logProgress")} onClick={() => toast(t("toast.logged"), { tone: "success" })} />
-        <MiniBtn label={t("goals.viewObjectives", { n: g.objectives })} onClick={() => toast(t("goals.viewObjectives", { n: g.objectives }))} />
-        <MiniBtn label={t("goals.progressReport")} onClick={() => toast(t("goals.progressReport"))} />
-      </div>
+      {!readOnly && (
+        <div className="mt-3.5 flex flex-wrap gap-2">
+          <MiniBtn label={t("goals.logProgress")} onClick={() => toast(t("toast.logged"), { tone: "success" })} />
+          <MiniBtn label={t("goals.viewObjectives", { n: g.objectives })} onClick={() => toast(t("goals.viewObjectives", { n: g.objectives }))} />
+          <MiniBtn label={t("goals.progressReport")} onClick={() => toast(t("goals.progressReport"))} />
+        </div>
+      )}
     </div>
   );
 }
@@ -384,7 +412,9 @@ function AccomTab({ iep }: { iep: LivingIEPData }) {
   );
 }
 function AccomRow({ a }: { a: IEPAccommodation }) {
+  const t = useTranslations("iep");
   const { toast } = useToast();
+  const readOnly = useReadOnly();
   const [on, setOn] = React.useState(a.enabled);
   return (
     <div className="flex items-center gap-3 border-b border-[#F4F5F8] py-2.5 last:border-0">
@@ -393,10 +423,14 @@ function AccomRow({ a }: { a: IEPAccommodation }) {
         <div className="text-[13.5px] font-extrabold text-[#1E293B]">{a.name}</div>
         <div className="text-xs text-[#94A3B8]">{a.detail}</div>
       </div>
-      <button type="button" role="switch" aria-checked={on} aria-label={a.name} onClick={() => { setOn(!on); toast(a.name); }}
-        className={cn("relative h-6 w-[42px] shrink-0 rounded-pill transition-colors", on ? "bg-primary" : "bg-[#CBD5E1]")}>
-        <span className={cn("absolute top-0.5 size-5 rounded-full bg-white transition-all", on ? "right-0.5" : "left-0.5")} />
-      </button>
+      {readOnly ? (
+        <span className={cn("rounded-pill px-2.5 py-0.5 text-[10.5px] font-extrabold", on ? "bg-[#ECFDF5] text-emerald-700" : "bg-[#F1F5F9] text-[#64748B]")}>{on ? t("on") : t("off")}</span>
+      ) : (
+        <button type="button" role="switch" aria-checked={on} aria-label={a.name} onClick={() => { setOn(!on); toast(a.name); }}
+          className={cn("relative h-6 w-[42px] shrink-0 rounded-pill transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2", on ? "bg-primary" : "bg-[#CBD5E1]")}>
+          <span className={cn("absolute top-0.5 size-5 rounded-full bg-white transition-all", on ? "right-0.5" : "left-0.5")} />
+        </button>
+      )}
     </div>
   );
 }
@@ -439,12 +473,13 @@ const MTAG: Record<string, string> = {
 function MeetingsTab({ iep }: { iep: LivingIEPData }) {
   const t = useTranslations("iep");
   const { toast } = useToast();
+  const readOnly = useReadOnly();
   return (
     <div className="grid items-start gap-[18px] lg:grid-cols-[minmax(0,1fr)_320px]">
       <Card>
         <div className="mb-3.5 flex items-center justify-between">
           <div className="font-heading text-base font-bold text-[#0F172A]">{t("meetings.title")}</div>
-          <button type="button" onClick={() => toast(t("toast.scheduled"))} className="rounded-[10px] bg-gradient-primary px-[15px] py-2.5 text-[12.5px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("meetings.schedule")}</button>
+          {!readOnly && <button type="button" onClick={() => toast(t("toast.scheduled"))} className="rounded-[10px] bg-gradient-primary px-[15px] py-2.5 text-[12.5px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("meetings.schedule")}</button>}
         </div>
         {iep.meetings.map((m) => (
           <div key={m.id} className="flex gap-3.5 border-b border-[#F4F5F8] py-3.5 last:border-0">
@@ -461,11 +496,13 @@ function MeetingsTab({ iep }: { iep: LivingIEPData }) {
         ))}
       </Card>
       <div className="flex flex-col gap-3.5">
-        <Card>
-          <CardTitle>{t("meetings.pwnTitle")}</CardTitle>
-          <p className="-mt-1.5 mb-3 text-[12.5px] leading-relaxed text-[#64748B]">{t("meetings.pwnBody")}</p>
-          <button type="button" onClick={() => { void api.generatePwn(iep.learnerId); toast(t("toast.pwnGenerated"), { tone: "success" }); }} className="w-full rounded-[10px] border border-[#DDD6FE] bg-white py-2.5 text-[12.5px] font-extrabold text-primary hover:bg-primary/5">{t("meetings.pwnCta")}</button>
-        </Card>
+        {!readOnly && (
+          <Card>
+            <CardTitle>{t("meetings.pwnTitle")}</CardTitle>
+            <p className="-mt-1.5 mb-3 text-[12.5px] leading-relaxed text-[#64748B]">{t("meetings.pwnBody")}</p>
+            <button type="button" onClick={() => { void api.generatePwn(iep.learnerId); toast(t("toast.pwnGenerated"), { tone: "success" }); }} className="w-full rounded-[10px] border border-[#DDD6FE] bg-white py-2.5 text-[12.5px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("meetings.pwnCta")}</button>
+          </Card>
+        )}
         <Card>
           <CardTitle>{t("meetings.complianceTitle")}</CardTitle>
           <div className="flex flex-col gap-2.5 text-[12.5px]">
@@ -513,6 +550,7 @@ function SignTab({ iep }: { iep: LivingIEPData }) {
 function SignerRow({ s, iepId }: { s: IEPSigner; iepId: string }) {
   const t = useTranslations("iep");
   const { toast } = useToast();
+  const readOnly = useReadOnly();
   const [requested, setRequested] = React.useState(false);
   return (
     <div className="mb-2.5 flex items-center gap-3.5 rounded-[13px] border border-[#F1F5F9] px-4 py-3.5">
@@ -526,9 +564,11 @@ function SignerRow({ s, iepId }: { s: IEPSigner; iepId: string }) {
           <div className="flex items-center gap-1.5 text-xs font-extrabold text-emerald-600"><Check className="size-3.5" strokeWidth={2.4} aria-hidden /> {t("sign.signed")}</div>
           <div className="text-[11px] text-[#94A3B8]">{s.date}</div>
         </div>
+      ) : readOnly ? (
+        <span className="rounded-pill bg-[#FEF7E6] px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#B45309]">{t("sign.pending")}</span>
       ) : (
         <button type="button" disabled={requested} onClick={() => { setRequested(true); void api.requestSignature(iepId, s.id); toast(t("toast.sigRequested"), { tone: "success" }); }}
-          className={cn("rounded-[9px] px-4 py-2 text-[12.5px] font-extrabold text-white", requested ? "bg-emerald-500" : "bg-primary hover:bg-primary-dark")}>
+          className={cn("rounded-[9px] px-4 py-2 text-[12.5px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2", requested ? "bg-emerald-500" : "bg-primary hover:bg-primary-dark")}>
           {requested ? t("sign.requested") : t("sign.request")}
         </button>
       )}

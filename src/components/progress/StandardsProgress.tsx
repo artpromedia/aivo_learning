@@ -22,7 +22,7 @@ type Tab = (typeof TABS)[number];
 
 const stColor = (p: number) => (p >= 75 ? "#10B981" : p >= 50 ? "#0EA5E9" : "#D97706");
 
-export function StandardsProgress({ learnerId }: { learnerId: string }) {
+export function StandardsProgress({ learnerId, readOnly = false }: { learnerId: string; readOnly?: boolean }) {
   const t = useTranslations("progress");
   const tc = useTranslations("common");
   const r = useResult(() => api.getLearnerProgress(learnerId), [learnerId]);
@@ -36,14 +36,14 @@ export function StandardsProgress({ learnerId }: { learnerId: string }) {
 
   if (r.status === "loading") return <div className="mx-auto max-w-[1280px] p-7"><Loading label={tc("states.loading")} /></div>;
   if (r.status === "error") return <div className="mx-auto max-w-[1280px] p-7"><ErrorState title={t("states.errorTitle")} onRetry={r.reload} retryLabel={tc("actions.tryAgain")} /></div>;
-  if (!r.data) return <div className="mx-auto max-w-[760px] p-7"><PermissionDenied title={t("states.denyTitle")} body={t("states.denyBody")} actionLabel={t("back")} actionHref={`/teacher/iep/${learnerId}`} /></div>;
+  if (!r.data) return <div className="mx-auto max-w-[760px] p-7"><PermissionDenied title={t("states.denyTitle")} body={t("states.denyBody")} actionLabel={t("back")} actionHref={`/learners/${learnerId}/iep`} /></div>;
   const p = r.data;
 
   return (
     <div className="-mx-5 -my-7 min-h-screen bg-[#F7F8FB] sm:-mx-6 sm:-my-8">
       <header className="border-b border-[#ECECF3] bg-white">
         <div className="mx-auto max-w-[1280px] px-7 py-4">
-          <Link href={`/teacher/iep/${learnerId}`} className="mb-2.5 inline-flex items-center gap-1.5 text-[13px] font-extrabold text-[#94A3B8] hover:text-[#475569]">
+          <Link href={`/learners/${learnerId}/iep`} className="mb-2.5 inline-flex items-center gap-1.5 text-[13px] font-extrabold text-[#94A3B8] hover:text-[#475569]">
             <ChevronLeft className="size-4" aria-hidden /> {t("back")}
           </Link>
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -67,7 +67,7 @@ export function StandardsProgress({ learnerId }: { learnerId: string }) {
       <main className="mx-auto max-w-[1280px] px-7 pb-16 pt-6">
         {tab === "progress" && <ProgressTab m={p.monitoring} />}
         {tab === "align" && <AlignTab p={p} />}
-        {tab === "trace" && <TraceTab learnerId={learnerId} trace={p.trace} />}
+        {tab === "trace" && <TraceTab learnerId={learnerId} trace={p.trace} readOnly={readOnly} />}
       </main>
     </div>
   );
@@ -207,7 +207,7 @@ const TRACE_STYLE: Record<TraceStageKind, { Icon: React.ComponentType<{ classNam
   rule: { Icon: ClipboardCheck, color: "#B45309", bg: "#FEF7E6" },
   action: { Icon: Check, color: "#10B981", bg: "#ECFDF5" },
 };
-function TraceTab({ learnerId, trace }: { learnerId: string; trace: DecisionTrace }) {
+function TraceTab({ learnerId, trace, readOnly }: { learnerId: string; trace: DecisionTrace; readOnly?: boolean }) {
   const t = useTranslations("progress.trace");
   const { toast } = useToast();
   return (
@@ -227,11 +227,13 @@ function TraceTab({ learnerId, trace }: { learnerId: string; trace: DecisionTrac
         {trace.steps.map((step, i) => <TraceStep key={step.id} step={step} last={i === trace.steps.length - 1} />)}
       </Card>
 
-      <div className="flex flex-wrap gap-2.5">
-        <TraceBtn icon={<Flag className="size-[15px]" aria-hidden />} label={t("flag")} onClick={() => { void api.flagDecision(learnerId, "d1"); toast(t("toast.flagged")); }} />
-        <TraceBtn icon={<GraduationCap className="size-[15px]" aria-hidden />} label={t("override")} onClick={() => { void api.overrideDecision(learnerId, "d1"); toast(t("toast.overridden"), { tone: "success" }); }} />
-        <TraceBtn icon={<Download className="size-[15px]" aria-hidden />} label={t("exportTrace")} onClick={() => { void api.exportTrace(learnerId); void api.auditLog({ action: "export_trace", subjectId: learnerId, resource: "trace" }); toast(t("toast.exported"), { tone: "success" }); }} />
-      </div>
+      {!readOnly && (
+        <div className="flex flex-wrap gap-2.5">
+          <TraceBtn icon={<Flag className="size-[15px]" aria-hidden />} label={t("flag")} onClick={() => { void api.flagDecision(learnerId, "d1"); toast(t("toast.flagged")); }} />
+          <TraceBtn icon={<GraduationCap className="size-[15px]" aria-hidden />} label={t("override")} onClick={() => { void api.overrideDecision(learnerId, "d1"); toast(t("toast.overridden"), { tone: "success" }); }} />
+          <TraceBtn icon={<Download className="size-[15px]" aria-hidden />} label={t("exportTrace")} onClick={() => { void api.exportTrace(learnerId); void api.auditLog({ action: "export_trace", subjectId: learnerId, resource: "trace" }); toast(t("toast.exported"), { tone: "success" }); }} />
+        </div>
+      )}
     </>
   );
 }
