@@ -128,8 +128,8 @@ function EditorTab({ editor }: { editor: ContentEditor }) {
       <div className="flex flex-col gap-3.5">
         <Card className="p-[22px]">
           <FieldLabel>{t("lessonTitle")}</FieldLabel>
-          <input value={title} onChange={(e) => setTitle(e.target.value)}
-            className="mb-4 w-full border-none font-heading text-[22px] font-bold text-[#0F172A] outline-none" />
+          <input value={title} onChange={(e) => setTitle(e.target.value)} aria-label={t("lessonTitle")}
+            className="-mx-1 mb-4 w-full rounded-[8px] border-none px-1 font-heading text-[22px] font-bold text-[#0F172A] outline-none focus-visible:ring-2 focus-visible:ring-primary" />
           <FieldLabel>{t("objective")}</FieldLabel>
           <textarea rows={2} value={objective} onChange={(e) => setObjective(e.target.value)}
             className="w-full resize-y rounded-[12px] border border-[#E2E8F0] p-3 text-sm text-[#1E293B] outline-none focus-visible:ring-2 focus-visible:ring-primary" />

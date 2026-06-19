@@ -217,11 +217,13 @@ function AuditTab({ d }: { d: TrustSafetyData }) {
         <button type="button" onClick={() => { void api.exportAuditLog(); void api.auditLog({ action: "export_audit", subjectId: "platform", resource: "audit" }); toast(t("toast.auditExported"), { tone: "success" }); }}
           className="rounded-[11px] border border-[#E2E8F0] bg-white px-4 py-2.5 text-[12.5px] font-extrabold text-[#475569] hover:bg-[#F8FAFC]">{t("exportCsv")}</button>
       </div>
-      <div className="rounded-[16px] border border-[#EEF0F4] bg-white px-5 py-1.5 shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
-        <div className="grid grid-cols-[110px_1.2fr_1.4fr_1fr_80px] gap-3 border-b border-[#EEF0F4] py-3 text-[11px] font-extrabold uppercase tracking-wide text-[#94A3B8]">
-          <span>{t("colTime")}</span><span>{t("colActor")}</span><span>{t("colAction")}</span><span>{t("colSubject")}</span><span>{t("colResult")}</span>
+      <div role="region" aria-label={t("tabs.audit")} tabIndex={0} className="overflow-x-auto rounded-[16px] border border-[#EEF0F4] bg-white shadow-[0_4px_14px_rgba(15,23,42,0.03)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <div className="min-w-[680px] px-5 py-1.5">
+          <div className="grid grid-cols-[110px_1.2fr_1.4fr_1fr_80px] gap-3 border-b border-[#EEF0F4] py-3 text-[11px] font-extrabold uppercase tracking-wide text-[#94A3B8]">
+            <span>{t("colTime")}</span><span>{t("colActor")}</span><span>{t("colAction")}</span><span>{t("colSubject")}</span><span>{t("colResult")}</span>
+          </div>
+          {d.audit.map((a) => <AuditRowView key={a.id} a={a} />)}
         </div>
-        {d.audit.map((a) => <AuditRowView key={a.id} a={a} />)}
       </div>
       <p className="mt-3.5 flex items-center gap-1.5 text-xs text-[#94A3B8]"><Lock className="size-3.5" aria-hidden /> {t("retention")}</p>
     </>
