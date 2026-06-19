@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Nunito',sans-serif;}
+  @keyframes blob{0%,100%{transform:translate(0,0) scale(1);}33%{transform:translate(30px,-20px) scale(1.05);}66%{transform:translate(-20px,15px) scale(0.97);}}
+</style>
+</helmet>
+<div style="min-height:100vh;background:linear-gradient(135deg,#F3EEFE 0%,#FFFFFF 45%,#FFF8EC 100%);position:relative;overflow:hidden;font-family:'Nunito',sans-serif;">
+  <div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;overflow:hidden;">
+    <div style="position:absolute;top:-180px;left:-160px;width:46vw;height:46vw;background:rgba(167,139,250,0.30);border-radius:9999px;filter:blur(80px);animation:blob 18s ease-in-out infinite;"></div>
+    <div style="position:absolute;bottom:-160px;right:-140px;width:40vw;height:40vw;background:rgba(251,191,36,0.28);border-radius:9999px;filter:blur(80px);animation:blob 22s ease-in-out infinite;"></div>
+    <div style="position:absolute;top:30%;right:8%;width:280px;height:280px;background:rgba(6,182,212,0.18);border-radius:9999px;filter:blur(70px);animation:blob 16s ease-in-out infinite;"></div>
+  </div>
+
+  <header style="position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:28px 32px;display:flex;align-items:center;justify-content:space-between;">
+    <img src="assets/aivo-logo-purple.png" alt="AIVO Learning" style="height:38px;width:auto;display:block;">
+    <span style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.75);backdrop-filter:blur(8px);border:1px solid #E2E8F0;border-radius:9999px;padding:8px 16px;font-size:13px;font-weight:700;color:#475569;">
+      <span style="width:8px;height:8px;border-radius:9999px;background:#10B981;"></span>Prototype build
+    </span>
+  </header>
+
+  <main style="position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:24px 32px 80px;">
+    <div style="max-width:720px;">
+      <div style="font-size:13px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#7C3AED;margin-bottom:14px;">AIVO LMS · Frontend rebuild</div>
+      <h1 style="font-family:'Fredoka',sans-serif;font-weight:700;font-size:54px;line-height:1.06;letter-spacing:-0.02em;color:#0F172A;margin:0 0 18px;">Every screen,<br>one place.</h1>
+      <p style="font-size:19px;line-height:1.6;color:#64748B;margin:0;max-width:560px;">A navigable rebuild of the AIVO platform — marketing, the web app for every role, the admin console, and the learner experience. Built to the AIVO design system, surface by surface.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:48px;">
+      <a href="Auth.dc.html" style="text-decoration:none;color:inherit;background:#fff;border:1px solid #F1F5F9;border-radius:24px;padding:28px;box-shadow:0 8px 24px rgba(15,23,42,0.05);display:block;transition:transform .25s,box-shadow .25s;" style-hover="transform:translateY(-4px);box-shadow:0 22px 44px rgba(124,58,237,0.16);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+          <div style="width:54px;height:54px;border-radius:16px;background:#F3EEFE;display:flex;align-items:center;justify-content:center;font-size:26px;">🔐</div>
+          <span style="font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#10B981;background:#ECFDF5;border:1px solid #D1FAE5;border-radius:9999px;padding:5px 11px;">Ready · 10</span>
+        </div>
+        <h3 style="font-family:'Fredoka',sans-serif;font-weight:700;font-size:22px;color:#0F172A;margin:0 0 8px;">Auth &amp; onboarding</h3>
+        <p style="font-size:15px;line-height:1.55;color:#64748B;margin:0 0 16px;">Sign up, sign in, district SSO, MFA, password reset, learner PIN &amp; profile picker, splash.</p>
+        <span style="display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:14px;color:#7C3AED;">Open flow <span style="font-size:17px;">→</span></span>
+      </a>
+
+      <a href="Auth.dc.html" style="text-decoration:none;color:inherit;background:#fff;border:1px solid #F1F5F9;border-radius:24px;padding:28px;box-shadow:0 8px 24px rgba(15,23,42,0.05);display:block;transition:transform .25s,box-shadow .25s;" style-hover="transform:translateY(-4px);box-shadow:0 22px 44px rgba(124,58,237,0.16);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+          <div style="width:54px;height:54px;border-radius:16px;background:#ECFEFF;display:flex;align-items:center;justify-content:center;font-size:26px;">👨‍👩‍👧</div>
+          <span style="font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#7C3AED;background:#F3EEFE;border:1px solid #E9D5FF;border-radius:9999px;padding:5px 11px;">Sign in</span>
+        </div>
+        <h3 style="font-family:'Fredoka',sans-serif;font-weight:700;font-size:22px;color:#0F172A;margin:0 0 8px;">Parent web app</h3>
+        <p style="font-size:15px;line-height:1.55;color:#64748B;margin:0 0 16px;">Goals (IEP), Reports, Messages, Calendar, Resources, Settings.</p>
+        <span style="display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:14px;color:#7C3AED;">Sign in to enter <span style="font-size:17px;">→</span></span>
+      </a>
+
+      <div style="background:#fff;border:1px solid #F1F5F9;border-radius:24px;padding:28px;box-shadow:0 8px 24px rgba(15,23,42,0.05);opacity:0.92;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+          <div style="width:54px;height:54px;border-radius:16px;background:#FEF3C7;display:flex;align-items:center;justify-content:center;font-size:26px;">☁️</div>
+          <span style="font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#94A3B8;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:9999px;padding:5px 11px;">Soon</span>
+        </div>
+        <h3 style="font-family:'Fredoka',sans-serif;font-weight:700;font-size:22px;color:#0F172A;margin:0 0 8px;">Learner experience</h3>
+        <p style="font-size:15px;line-height:1.55;color:#64748B;margin:0;">Cloud Coach tutor, Homework Helper, Safe Space — adaptive by functioning level.</p>
+      </div>
+
+      <div style="background:#fff;border:1px solid #F1F5F9;border-radius:24px;padding:28px;box-shadow:0 8px 24px rgba(15,23,42,0.05);opacity:0.92;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+          <div style="width:54px;height:54px;border-radius:16px;background:#EEF2FF;display:flex;align-items:center;justify-content:center;font-size:26px;">🏛️</div>
+          <span style="font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#94A3B8;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:9999px;padding:5px 11px;">Soon</span>
+        </div>
+        <h3 style="font-family:'Fredoka',sans-serif;font-weight:700;font-size:22px;color:#0F172A;margin:0 0 8px;">Admin console</h3>
+        <p style="font-size:15px;line-height:1.55;color:#64748B;margin:0;">Platform, district &amp; school admin — rosters, billing, compliance.</p>
+      </div>
+
+      <div style="background:#fff;border:1px solid #F1F5F9;border-radius:24px;padding:28px;box-shadow:0 8px 24px rgba(15,23,42,0.05);opacity:0.92;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+          <div style="width:54px;height:54px;border-radius:16px;background:#FCE7F3;display:flex;align-items:center;justify-content:center;font-size:26px;">🧑‍🏫</div>
+          <span style="font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#94A3B8;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:9999px;padding:5px 11px;">Soon</span>
+        </div>
+        <h3 style="font-family:'Fredoka',sans-serif;font-weight:700;font-size:22px;color:#0F172A;margin:0 0 8px;">Teacher · Therapist · Caregiver</h3>
+        <p style="font-size:15px;line-height:1.55;color:#64748B;margin:0;">Role dashboards for the care team around each learner.</p>
+      </div>
+
+      <div style="background:#fff;border:1px solid #F1F5F9;border-radius:24px;padding:28px;box-shadow:0 8px 24px rgba(15,23,42,0.05);opacity:0.92;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+          <div style="width:54px;height:54px;border-radius:16px;background:#ECFDF5;display:flex;align-items:center;justify-content:center;font-size:26px;">🌐</div>
+          <span style="font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#94A3B8;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:9999px;padding:5px 11px;">Soon</span>
+        </div>
+        <h3 style="font-family:'Fredoka',sans-serif;font-weight:700;font-size:22px;color:#0F172A;margin:0 0 8px;">Marketing site</h3>
+        <p style="font-size:15px;line-height:1.55;color:#64748B;margin:0;">Public aivolearning.com — hero, tutors, pricing, trust.</p>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:center;gap:18px;margin-top:54px;font-size:13px;font-weight:700;color:#94A3B8;">
+      <span style="display:inline-flex;align-items:center;gap:7px;"><span style="width:7px;height:7px;border-radius:9999px;background:#7C3AED;"></span>COPPA</span>
+      <span style="width:5px;height:5px;border-radius:9999px;background:#CBD5E1;"></span>
+      <span>FERPA</span>
+      <span style="width:5px;height:5px;border-radius:9999px;background:#CBD5E1;"></span>
+      <span>SOC 2</span>
+    </div>
+  </main>
+</div>
+</x-dc>
+</body>
+</html>

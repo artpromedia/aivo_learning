@@ -1,0 +1,106 @@
+/**
+ * AIVO Frontend — Mock API layer (Phase 1)
+ * ------------------------------------------------------------------
+ * One typed function per data need, NAMED AFTER the real repo call in
+ * BACKEND-WIRING.md. Components import ONLY from here. In Phase 3, swap
+ * each body for a real fetch — signatures (the contract) stay identical.
+ *
+ * Each function returns Result<T> so screens render loading/error/empty
+ * uniformly. Toggle SCENARIO to exercise empty/error fixtures in dev.
+ */
+import type {
+  Result, Learner, LearnerEngagement, MasteryMap, IEP, BrainProfile,
+  Conversation, Message, Report, Recommendation, TeamMember, Invite,
+  Session, CalendarEvent, BillingState, BillingPlan, Invoice,
+  Tutor, LessonRun, Notification, ActivityEvent, ParentAssessment,
+  Kpi, AdminUser, DistrictRow, ID,
+} from "../contracts/types";
+import * as fx from "./fixtures";
+
+/** Dev scenario switch — drives which fixture variant the mocks return. */
+export type Scenario = "populated" | "empty" | "error";
+export const SCENARIO: Scenario =
+  (typeof process !== "undefined" && (process.env.NEXT_PUBLIC_MOCK_SCENARIO as Scenario)) || "populated";
+
+const LATENCY = 350; // ms — exercises loading states
+
+function ok<T>(data: T): Promise<Result<T>> {
+  return new Promise((res) => setTimeout(() => res({ status: "success", data }), LATENCY));
+}
+function fail<T>(): Promise<Result<T>> {
+  return new Promise((res) =>
+    setTimeout(() => res({ status: "error", error: { code: "MOCK_5XX", message: "Mock error", ref: "AIVO-5XX-mock" } }), LATENCY));
+}
+/** Resolve per active scenario: error→fail, empty→emptyVal, else→data. */
+function resolve<T>(data: T, emptyVal: T): Promise<Result<T>> {
+  if (SCENARIO === "error") return fail<T>();
+  if (SCENARIO === "empty") return ok(emptyVal);
+  return ok(data);
+}
+
+// ---------- parent / learner reads ----------
+export const listLearnersForParent = (_parentId: ID) => resolve<Learner[]>(fx.learners, []);
+export const getLearner = (id: ID) => ok<Learner | undefined>(fx.learners.find((l) => l.id === id));
+export const getLearnerEngagement = (id: ID) => resolve<LearnerEngagement>(fx.engagement(id), fx.engagementEmpty(id));
+export const getMasteryMap = (id: ID) => resolve<MasteryMap>(fx.mastery(id), fx.masteryEmpty(id));
+export const getIEPForLearner = (id: ID) => resolve<IEP>(fx.iep(id), fx.iepEmpty(id));
+export const getBrainProfile = (id: ID) => ok<BrainProfile>(fx.brain(id));
+export const listLessonRuns = (id: ID) => resolve<LessonRun[]>(fx.lessonRuns(id), []);
+
+// ---------- tutors ----------
+export const listTutorsForLearner = (_id: ID) => ok<Tutor[]>(fx.tutors);
+
+// ---------- assessment ----------
+export const getOrCreateParentAssessment = (id: ID) => ok<ParentAssessment>(fx.assessment(id));
+export const patchAssessmentSection = (id: ID, section: string, data: unknown) =>
+  ok<{ saved: true }>({ saved: true });
+
+// ---------- messaging ----------
+export const listConversations = () => resolve<Conversation[]>(fx.conversations, []);
+export const listMessages = (cid: ID) => resolve<Message[]>(fx.messages(cid), []);
+export const sendMessage = (cid: ID, body: string) =>
+  ok<Message>({ id: "m" + Date.now(), conversationId: cid, authorId: "me", mine: true, body, sentAt: new Date().toISOString(), readReceipt: false });
+
+// ---------- reports ----------
+export const listReports = (id: ID) => resolve<Report[]>(fx.reports(id), []);
+export const requestReport = (_id: ID, _type: string) => ok<{ requested: true }>({ requested: true });
+
+// ---------- recommendations ----------
+export const listRecommendations = (id: ID) => resolve<Recommendation[]>(fx.recommendations(id), []);
+export const respondToRecommendation = (rid: ID, action: "applied" | "context_added" | "declined") =>
+  ok<{ id: ID; status: string }>({ id: rid, status: action });
+
+// ---------- team & invites ----------
+export const listTeamMembers = (id: ID) => resolve<TeamMember[]>(fx.team(id), []);
+export const sendInvite = (i: Partial<Invite>) => ok<{ sent: true }>({ sent: true });
+export const remindTeamMember = (_id: ID) => ok<{ reminded: true }>({ reminded: true });
+export const revokeTeamMember = (_id: ID) => ok<{ revoked: true }>({ revoked: true });
+export const getInvite = (token: ID) => ok<Invite>(fx.invite(token));
+export const respondToInvite = (token: ID, accept: boolean) => ok<{ accepted: boolean }>({ accepted: accept });
+
+// ---------- sessions / calendar ----------
+export const listSessions = (id: ID) => resolve<Session[]>(fx.sessions(id), []);
+export const listCalendarEvents = (id: ID, _month: string) => resolve<CalendarEvent[]>(fx.calendar(id), []);
+
+// ---------- billing ----------
+export const getBilling = (tid: ID) => ok<BillingState>(fx.billing(tid));
+export const listPlans = () => ok<BillingPlan[]>(fx.plans);
+export const listInvoices = (_tid: ID) => resolve<Invoice[]>(fx.invoices, []);
+export const changePlan = (_tid: ID, _plan: string) => ok<{ changed: true }>({ changed: true });
+export const cancelSubscription = (_tid: ID, _reason: string) => ok<{ cancelled: true }>({ cancelled: true });
+export const updatePaymentMethod = (_tid: ID) => ok<{ updated: true }>({ updated: true });
+
+// ---------- notifications / live ----------
+export const listNotifications = () => resolve<Notification[]>(fx.notifications, []);
+export const getActivityFeed = (id: ID, _cursor?: string) => resolve<ActivityEvent[]>(fx.activity(id), []);
+// PHASE-3: replace getActivityFeed polling with SSE/WebSocket subscription.
+
+// ---------- admin ----------
+export const getAdminKpis = () => ok<Kpi[]>(fx.adminKpis);
+export const listAdminUsers = () => resolve<AdminUser[]>(fx.adminUsers, []);
+export const listDistricts = () => resolve<DistrictRow[]>(fx.districts, []);
+export const provisionPilot = (_d: unknown) => ok<{ provisioned: true }>({ provisioned: true });
+export const onboardEnterprise = (_d: unknown) => ok<{ onboarded: true }>({ onboarded: true });
+export const impersonateUser = (_id: ID) => ok<{ token: string }>({ token: "mock-imp-token" });
+export const addSchool = (_d: unknown) => ok<{ added: true }>({ added: true });
+export const addTeacher = (_d: unknown) => ok<{ added: true }>({ added: true });

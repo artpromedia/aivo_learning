@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Quicksand',sans-serif;color:#1C1733;background:#F8F7FD;}
+  .pscroll::-webkit-scrollbar{width:0;}
+  @keyframes bobL{0%,100%{transform:translateY(0);}50%{transform:translateY(-9px);}}
+  @keyframes popL{from{opacity:0;transform:scale(0.96) translateY(8px);}to{opacity:1;transform:scale(1) translateY(0);}}
+  @keyframes scanline{0%{top:6%;}100%{top:90%;}}
+</style>
+</helmet>
+<div style="min-height:100vh;font-family:'Quicksand',sans-serif;background:radial-gradient(ellipse 90% 50% at 80% -5%,#EEE9FB 0%,transparent 55%),#F8F7FD;">
+
+  <header style="display:flex;align-items:center;justify-content:space-between;padding:16px 32px;max-width:980px;margin:0 auto;">
+    <a href="LearnerApp.dc.html" style="display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #ECE7F6;border-radius:9999px;padding:10px 18px;font-weight:700;font-size:14px;color:#7C3AED;text-decoration:none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Home</a>
+    <div style="display:flex;align-items:center;gap:8px;font-family:'Fredoka';font-weight:600;font-size:16px;color:#7C3AED;"><span style="font-size:20px;">📸</span>Homework Helper</div>
+    <div style="display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #ECE7F6;border-radius:9999px;padding:8px 16px;font-weight:800;font-size:14px;color:#1C1733;"><svg width="17" height="17" viewBox="0 0 24 24" fill="#F59E0B" stroke="#F59E0B" stroke-width="1.5" stroke-linejoin="round"><path d="m12 2 2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 18.5 6.1 20.8l1.2-6.6L2.5 9l6.6-.9z"/></svg>{{ stars }}</div>
+  </header>
+
+  <!-- progress rail -->
+  <sc-if value="{{ inFlow }}" hint-placeholder-val="{{ true }}">
+  <div style="max-width:560px;margin:0 auto;padding:6px 32px 0;">
+    <div style="display:flex;align-items:center;gap:6px;">
+      <sc-for list="{{ rail }}" as="r" hint-placeholder-count="4"><span style="{{ r.style }}"></span></sc-for>
+    </div>
+    <div style="text-align:center;font-size:12.5px;font-weight:700;color:#8A82A0;margin-top:8px;">{{ railLabel }}</div>
+  </div>
+  </sc-if>
+
+  <main style="max-width:680px;margin:0 auto;padding:18px 32px 60px;">
+
+    <!-- STEP 1: START -->
+    <sc-if value="{{ isStart }}" hint-placeholder-val="{{ true }}">
+    <div style="text-align:center;">
+      <img src="assets/mascot-coach.png" style="width:150px;height:auto;animation:bobL 4s ease-in-out infinite;">
+      <h1 style="font-family:'Fredoka';font-weight:700;font-size:34px;color:#1C1733;margin:6px 0 8px;">Got homework? Let’s do it together!</h1>
+      <p style="font-size:16px;color:#5B5470;line-height:1.55;margin:0 auto 26px;max-width:420px;">Show me your worksheet and I’ll help you understand it — one step at a time. I never just give answers. 💜</p>
+      <div style="display:flex;flex-direction:column;gap:12px;max-width:380px;margin:0 auto;">
+        <button onClick="{{ goCapture }}" style="display:flex;align-items:center;justify-content:center;gap:11px;background:linear-gradient(90deg,#8B5CF6,#7C3AED);border:none;border-radius:18px;padding:18px;font-family:'Fredoka';font-weight:600;font-size:18px;color:#fff;cursor:pointer;box-shadow:0 14px 30px rgba(124,58,237,0.3);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Take a photo</button>
+        <button onClick="{{ goCapture }}" style="display:flex;align-items:center;justify-content:center;gap:11px;background:#fff;border:1.5px solid #E4DDF4;border-radius:18px;padding:17px;font-family:'Fredoka';font-weight:600;font-size:17px;color:#7C3AED;cursor:pointer;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>Upload from device</button>
+        <button onClick="{{ goConfirm }}" style="display:flex;align-items:center;justify-content:center;gap:11px;background:#fff;border:1.5px solid #E4DDF4;border-radius:18px;padding:17px;font-family:'Fredoka';font-weight:600;font-size:17px;color:#7C3AED;cursor:pointer;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Type it instead</button>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- STEP 2: CAPTURE -->
+    <sc-if value="{{ isCapture }}" hint-placeholder-val="{{ false }}">
+    <div style="text-align:center;">
+      <h1 style="font-family:'Fredoka';font-weight:700;font-size:28px;color:#1C1733;margin:0 0 6px;">Line up your worksheet</h1>
+      <p style="font-size:15px;color:#5B5470;margin:0 0 20px;">Fit the whole page in the frame, then tap capture.</p>
+      <div style="position:relative;max-width:420px;margin:0 auto;aspect-ratio:4/3;background:#1C1733;border-radius:22px;overflow:hidden;display:flex;align-items:center;justify-content:center;">
+        <div style="position:absolute;inset:18px;border:3px dashed rgba(255,255,255,0.5);border-radius:14px;"></div>
+        <div style="position:absolute;left:10%;right:10%;height:2px;background:linear-gradient(90deg,transparent,#5EEAD4,transparent);animation:scanline 2.2s ease-in-out infinite alternate;"></div>
+        <div style="text-align:center;color:rgba(255,255,255,0.85);"><div style="font-size:46px;">📄</div><div style="font-size:13.5px;font-weight:700;margin-top:6px;">Worksheet detected</div></div>
+        <span style="position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:6px;background:rgba(16,185,129,0.9);color:#fff;border-radius:9999px;padding:4px 11px;font-size:11.5px;font-weight:800;"><span style="width:7px;height:7px;border-radius:50%;background:#fff;"></span>Good lighting</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:18px;margin-top:24px;">
+        <button onClick="{{ goStart }}" style="width:52px;height:52px;border-radius:50%;background:#fff;border:1px solid #ECE7F6;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#8A82A0;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        <button onClick="{{ doScan }}" style="width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,#8B5CF6,#7C3AED);border:4px solid #fff;box-shadow:0 10px 26px rgba(124,58,237,0.36);cursor:pointer;display:flex;align-items:center;justify-content:center;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="4"/><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/></svg></button>
+        <button onClick="{{ goConfirm }}" style="width:52px;height:52px;border-radius:50%;background:#fff;border:1px solid #ECE7F6;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#7C3AED;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></button>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- STEP 2b: SCANNING -->
+    <sc-if value="{{ isScanning }}" hint-placeholder-val="{{ false }}">
+    <div style="text-align:center;padding-top:30px;">
+      <img src="assets/mascot-coach.png" style="width:130px;height:auto;animation:bobL 1.6s ease-in-out infinite;">
+      <h1 style="font-family:'Fredoka';font-weight:700;font-size:26px;color:#1C1733;margin:10px 0 6px;">Reading your worksheet…</h1>
+      <p style="font-size:15px;color:#5B5470;margin:0 0 20px;">Finding the questions so we can work through them.</p>
+      <div style="max-width:300px;margin:0 auto;height:10px;border-radius:9999px;background:#ECE7F6;overflow:hidden;"><div style="height:100%;width:70%;border-radius:9999px;background:linear-gradient(90deg,#8B5CF6,#7C3AED);"></div></div>
+    </div>
+    </sc-if>
+
+    <!-- STEP 3: CONFIRM -->
+    <sc-if value="{{ isConfirm }}" hint-placeholder-val="{{ false }}">
+    <div style="">
+      <div style="text-align:center;margin-bottom:18px;"><h1 style="font-family:'Fredoka';font-weight:700;font-size:28px;color:#1C1733;margin:0 0 6px;">I found 3 questions!</h1><p style="font-size:15px;color:#5B5470;margin:0;">Did I read them right? Tap any to fix it.</p></div>
+      <div style="display:flex;gap:18px;align-items:flex-start;">
+        <div style="flex:none;width:150px;background:#1C1733;border-radius:16px;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.6);font-size:38px;position:relative;">📄<span style="position:absolute;bottom:8px;left:8px;right:8px;background:rgba(255,255,255,0.15);border-radius:7px;padding:4px;text-align:center;font-size:10px;font-weight:700;color:#fff;">Math worksheet</span></div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:10px;">
+          <sc-for list="{{ detected }}" as="q" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #ECE7F6;border-radius:14px;padding:14px 16px;"><span style="width:28px;height:28px;border-radius:50%;background:#F3EEFE;color:#7C3AED;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none;">{{ q.n }}</span><span style="flex:1;font-weight:600;font-size:15px;color:#1C1733;">{{ q.text }}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#CBBFE0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div></sc-for>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:24px;">
+        <button onClick="{{ goCapture }}" style="flex:none;background:#fff;border:1.5px solid #E4DDF4;border-radius:14px;padding:15px 22px;font-family:'Fredoka';font-weight:600;font-size:16px;color:#7C3AED;cursor:pointer;">Retake</button>
+        <button onClick="{{ goWork }}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(90deg,#8B5CF6,#7C3AED);border:none;border-radius:14px;padding:15px;font-family:'Fredoka';font-weight:600;font-size:16px;color:#fff;cursor:pointer;box-shadow:0 12px 26px rgba(124,58,237,0.28);">Let’s start with question 1<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- STEP 4: WORK THROUGH -->
+    <sc-if value="{{ isWork }}" hint-placeholder-val="{{ false }}">
+    <div style="">
+      <div style="display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #ECE7F6;border-radius:14px;padding:13px 18px;margin-bottom:18px;"><span style="width:30px;height:30px;border-radius:50%;background:#7C3AED;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none;">{{ qNum }}</span><div style="flex:1;"><div style="font-weight:800;font-size:15px;color:#1C1733;">{{ qText }}</div><div style="font-size:12.5px;color:#8A82A0;">Question {{ qNum }} of 3 · we’ll figure it out together</div></div></div>
+      <div style="display:flex;gap:12px;margin-bottom:16px;">
+        <img src="assets/mascot-coach.png" style="width:46px;height:46px;flex:none;align-self:flex-start;">
+        <div style="background:#fff;border:1px solid #ECE7F6;border-radius:4px 18px 18px 18px;padding:18px 20px;box-shadow:0 8px 22px rgba(60,40,110,0.06);"><div style="font-family:'Fredoka';font-weight:600;font-size:19px;line-height:1.35;color:#1C1733;">{{ hintTitle }}</div><div style="font-size:15px;color:#5B5470;font-weight:600;margin-top:6px;">{{ hintBody }}</div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin:0 0 16px 58px;">
+        <sc-for list="{{ workOptions }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.onClick }}" style="{{ o.cardStyle }}"><span style="flex:1;text-align:left;font-family:'Fredoka';font-weight:600;font-size:20px;color:#1C1733;">{{ o.label }}</span><sc-if value="{{ o.mark }}" hint-placeholder-val="{{ false }}"><span style="{{ o.markStyle }}">{{ o.markEl }}</span></sc-if></button></sc-for>
+      </div>
+      <sc-if value="{{ hintShown }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:10px;margin:0 0 14px 58px;"><img src="assets/mascot-coach.png" style="width:38px;height:38px;flex:none;align-self:flex-start;"><div style="background:#F6F1FE;border:1px solid #E6DFF6;border-radius:4px 16px 16px 16px;padding:13px 15px;"><div style="font-size:13.5px;color:#3A2E5E;font-weight:600;line-height:1.5;">{{ hintText }}</div></div></div></sc-if>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-left:58px;">
+        <span onClick="{{ giveHint }}" style="background:#FEF7E6;border-radius:13px;padding:10px 15px;font-weight:700;font-size:13px;color:#9A6A1F;cursor:pointer;">💡 Give me a hint</span>
+        <span onClick="{{ explainDiff }}" style="background:#EAF4FE;border-radius:13px;padding:10px 15px;font-weight:700;font-size:13px;color:#2563EB;cursor:pointer;">❓ Explain differently</span>
+        <a href="LearnerApp.dc.html" style="background:#F4F1FB;border-radius:13px;padding:10px 15px;font-weight:700;font-size:13px;color:#7C3AED;cursor:pointer;text-decoration:none;">😌 Take a break</a>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- STEP 5: COMPLETE -->
+    <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+    <div style="text-align:center;padding-top:10px;">
+      <img src="assets/mascot-coach.png" style="width:160px;height:auto;animation:bobL 4s ease-in-out infinite;">
+      <h1 style="font-family:'Fredoka';font-weight:700;font-size:32px;color:#1C1733;margin:8px 0 8px;">You finished your homework! 🎉</h1>
+      <p style="font-size:16px;color:#5B5470;line-height:1.6;margin:0 auto 20px;max-width:400px;">You worked through all 3 questions yourself — I just helped you see the steps. That’s real learning!</p>
+      <div style="display:inline-flex;align-items:center;gap:10px;background:#FEF7E6;border-radius:16px;padding:14px 24px;margin-bottom:24px;"><svg width="24" height="24" viewBox="0 0 24 24" fill="#F59E0B" stroke="#F59E0B" stroke-width="1.5" stroke-linejoin="round"><path d="m12 2 2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 18.5 6.1 20.8l1.2-6.6L2.5 9l6.6-.9z"/></svg><span style="font-family:'Fredoka';font-weight:700;font-size:18px;color:#9A6A1F;">+15 stars earned!</span></div>
+      <div style="display:flex;flex-direction:column;gap:11px;max-width:360px;margin:0 auto;">
+        <button onClick="{{ goStart }}" style="background:linear-gradient(90deg,#8B5CF6,#7C3AED);border:none;border-radius:16px;padding:16px;font-family:'Fredoka';font-weight:600;font-size:17px;color:#fff;cursor:pointer;box-shadow:0 12px 28px rgba(124,58,237,0.3);">Help with more homework</button>
+        <a href="LearnerApp.dc.html" style="background:#fff;border:1.5px solid #E4DDF4;border-radius:16px;padding:15px;font-family:'Fredoka';font-weight:600;font-size:16px;color:#7C3AED;text-decoration:none;">Back home</a>
+      </div>
+    </div>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { step: 'start', qi: 0, picked: null, stars: 36 };
+
+  renderVals() {
+    const s = this.state;
+    const STEPS = ['start', 'capture', 'scanning', 'confirm', 'work', 'done'];
+    const detected = [
+      { n: 1, text: '13 − 7 = ?' },
+      { n: 2, text: '8 + 6 = ?' },
+      { n: 3, text: '15 − 9 = ?' },
+    ];
+    const QS = [
+      { q: '13 − 7 = ?', hintTitle: 'Let’s start with 13.', hintBody: 'If we take away 7, how many are left?', opts: [['6', true], ['5', false], ['8', false]] },
+      { q: '8 + 6 = ?', hintTitle: 'Start at 8 and count up 6.', hintBody: '8… 9, 10, 11, 12, 13, 14. Where do we land?', opts: [['14', true], ['12', false], ['16', false]] },
+      { q: '15 − 9 = ?', hintTitle: 'Begin at 15.', hintBody: 'Count back 9. What number do we reach?', opts: [['6', true], ['7', false], ['4', false]] },
+    ];
+    const q = QS[Math.min(s.qi, QS.length - 1)];
+
+    const check = React.createElement('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: '#fff', strokeWidth: 3.4, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: 'M20 6 9 17l-5-5' }));
+    const pickVal = (correct) => () => {
+      if (s.picked !== null) return;
+      this.setState({ picked: 1, stars: correct ? s.stars + 5 : s.stars });
+      clearTimeout(this._t);
+      this._t = setTimeout(() => {
+        if (correct && s.qi + 1 >= QS.length) this.setState({ step: 'done', picked: null });
+        else if (correct) this.setState({ qi: s.qi + 1, picked: null });
+        else this.setState({ picked: null });
+      }, 1100);
+    };
+    const workOptions = q.opts.map((o) => {
+      const reveal = s.picked !== null; const isCorrect = o[1];
+      let border = '#EFEAFA', bg = '#fff', mark = false;
+      if (reveal && isCorrect) { border = '#10B981'; bg = '#F1FBF6'; mark = true; } else if (reveal) { bg = '#FBFAFE'; }
+      return { label: o[0], mark, markStyle: 'width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:#10B981;', markEl: check,
+        cardStyle: 'display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:18px 22px;border-radius:20px;cursor:' + (reveal ? 'default' : 'pointer') + ';background:' + bg + ';border:2px solid ' + border + ';box-shadow:0 6px 18px rgba(60,40,110,0.06);',
+        onClick: pickVal(isCorrect) };
+    });
+
+    const railIdx = { start: 0, capture: 1, scanning: 1, confirm: 2, work: 3, done: 3 }[s.step];
+    const rail = ['Snap', 'Check', 'Solve', 'Done'].map((_, i) => ({ style: 'flex:1;height:7px;border-radius:9999px;background:' + (i <= railIdx ? '#7C3AED' : '#E2DCF0') + ';' }));
+    const railLabel = ['Show me your worksheet', 'Check I read it right', 'Work through it together', 'All done!'][railIdx];
+
+    const doScan = () => { this.setState({ step: 'scanning' }); clearTimeout(this._s); this._s = setTimeout(() => this.setState({ step: 'confirm' }), 1600); };
+
+    return {
+      hintShown: !!s.hint, hintText: s.hint || '',
+      giveHint: () => this.setState({ hint: 'Hint: line up the place values first, then add the ones column before the tens. You’ve got this! 💜' }),
+      explainDiff: () => this.setState({ hint: 'Another way to see it: think of it like counting coins — group the small ones into tens, then count the tens. Want to try the first group?' }),
+      inFlow: s.step !== 'start' && s.step !== 'done',
+      isStart: s.step === 'start', isCapture: s.step === 'capture', isScanning: s.step === 'scanning',
+      isConfirm: s.step === 'confirm', isWork: s.step === 'work', isDone: s.step === 'done',
+      stars: s.stars, detected, rail, railLabel,
+      qNum: s.qi + 1, qText: q.q, hintTitle: q.hintTitle, hintBody: q.hintBody, workOptions,
+      goStart: () => this.setState({ step: 'start', qi: 0, picked: null }),
+      goCapture: () => this.setState({ step: 'capture' }),
+      doScan,
+      goConfirm: () => this.setState({ step: 'confirm' }),
+      goWork: () => this.setState({ step: 'work', qi: 0, picked: null }),
+    };
+  }
+}
+</script>
+</body>
+</html>

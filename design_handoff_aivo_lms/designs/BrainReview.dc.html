@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Quicksand',sans-serif;color:#211C3A;background:#F3F1FB;}
+  @keyframes bobB{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+</style>
+</helmet>
+<sc-if value="{{ ackShown }}" hint-placeholder-val="{{ false }}"><div style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;background:#1C1733;color:#fff;border-radius:12px;padding:12px 20px;font-weight:700;font-size:14px;box-shadow:0 14px 34px rgba(0,0,0,0.22);">{{ ackMsg }}</div></sc-if>
+<div style="min-height:100vh;font-family:'Quicksand',sans-serif;background:radial-gradient(ellipse 70% 50% at 50% 0%,#ECE7FB 0%,transparent 60%),#F3F1FB;">
+
+  <!-- top bar -->
+  <header style="background:#fff;border-bottom:1px solid #ECE7F6;">
+    <div style="max-width:1200px;margin:0 auto;height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 36px;">
+      <div style="display:flex;align-items:center;gap:9px;"><img src="assets/aivo-logo-purple.png" alt="AIVO" style="height:28px;width:auto;"><span style="font-family:'Quicksand';font-weight:700;font-size:16px;color:#8A82A0;">| Setup</span></div>
+      <div style="display:flex;align-items:center;gap:7px;font-weight:700;font-size:14.5px;color:#5B5470;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Secure &amp; Private</div>
+    </div>
+  </header>
+
+  <!-- stepper -->
+  <div style="max-width:1080px;margin:0 auto;padding:34px 36px 6px;">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;position:relative;">
+      <sc-for list="{{ steps }}" as="st" hint-placeholder-count="6">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;position:relative;z-index:2;">
+          <span style="{{ st.dot }}">{{ st.inner }}</span>
+          <span style="font-size:12.5px;font-weight:700;color:{{ st.color }};text-align:center;white-space:nowrap;">{{ st.label }}</span>
+        </div>
+      </sc-for>
+      <div style="position:absolute;top:13px;left:9%;right:9%;height:3px;background:#E0DAEE;z-index:1;"></div>
+      <div style="position:absolute;top:13px;left:9%;width:50%;height:3px;background:#0D9488;z-index:1;"></div>
+    </div>
+  </div>
+
+  <main style="max-width:1080px;margin:0 auto;padding:30px 36px 60px;">
+    <div style="display:grid;grid-template-columns:minmax(0,380px) 1fr;gap:40px;align-items:start;">
+      <!-- left: meet the brain -->
+      <div style="text-align:center;padding-top:10px;">
+        <div style="position:relative;display:inline-block;">
+          <div style="position:absolute;top:6px;right:-14px;background:#fff;border-radius:14px 14px 14px 2px;box-shadow:0 8px 22px rgba(60,40,110,0.12);padding:9px 14px;font-weight:700;font-size:14px;color:#1C1733;z-index:2;">I’m ready! 🧠</div>
+          <div style="font-size:140px;line-height:1;animation:bobB 4s ease-in-out infinite;filter:drop-shadow(0 18px 24px rgba(124,58,237,0.25));">🧠</div>
+        </div>
+        <h1 style="font-family:'Fredoka';font-weight:700;font-size:32px;color:#1C1733;margin:14px 0 14px;">Meet <span style="color:#7C3AED;">Liam’s</span> Virtual Brain</h1>
+        <p style="font-size:16px;color:#5B5470;line-height:1.6;margin:0 0 24px;">We’ve combined your insights with Liam’s baseline discovery. Review the profile, adjust anything that doesn’t feel right, and approve to start learning!</p>
+        <div style="background:#fff;border-radius:18px;box-shadow:0 8px 24px rgba(60,40,110,0.06);padding:20px;text-align:left;">
+          <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:#0D9488;margin-bottom:7px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.5 8 8 11 4.5-3 8-6 8-11V5l-8-3Z"/></svg>You stay in control</div>
+          <p style="font-size:13.5px;color:#0F766E;line-height:1.55;margin:0;">AIVO continuously learns and adapts. You can update this profile at any time, and you always own Liam’s data.</p>
+        </div>
+      </div>
+
+      <!-- right: pre-clone review + consent -->
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <div style="background:#fff;border-radius:22px;box-shadow:0 12px 34px rgba(60,40,110,0.08);padding:26px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+            <div style="display:flex;align-items:center;gap:9px;font-family:'Fredoka';font-weight:700;font-size:21px;color:#1C1733;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.6 4.6L18 9l-4.4 1.4L12 15l-1.6-4.6L6 9l4.4-1.4z"/></svg>Pre-Clone Review</div>
+            <button onClick="{{ ack }}" style="display:flex;align-items:center;gap:7px;background:#F4F1FB;border:none;border-radius:11px;padding:9px 15px;font-weight:700;font-size:13.5px;color:#7C3AED;cursor:pointer;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Edit Profile</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:22px;">
+            <div><div style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:#8A82A0;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:10px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B" stroke="none"><path d="m12 2 2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 18.5 6.1 20.8l1.2-6.6L2.5 9l6.6-.9z"/></svg>Superpowers</div><div style="display:flex;flex-wrap:wrap;gap:8px;"><sc-for list="{{ superpowers }}" as="c" hint-placeholder-count="3"><span style="{{ c.style }}">{{ c.label }}<button onClick="{{ c.onDeny }}" style="{{ c.xStyle }}">{{ c.xEl }}</button></span></sc-for></div></div>
+            <div><div style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:#8A82A0;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:10px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B" stroke="none"><path d="M13 2 3 14h7l-1 8 10-12h-7z"/></svg>Support areas</div><div style="display:flex;flex-wrap:wrap;gap:8px;"><sc-for list="{{ supports }}" as="c" hint-placeholder-count="2"><span style="{{ c.style }}">{{ c.label }}<button onClick="{{ c.onDeny }}" style="{{ c.xStyle }}">{{ c.xEl }}</button></span></sc-for></div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:#8A82A0;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:10px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A82A0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8M4.6 9a1.6 1.6 0 0 0-.3-1.8"/></svg>Sensory profile</div>
+          <div style="background:#EFF5FE;border-radius:14px;padding:16px;margin-bottom:22px;"><p style="font-size:14px;color:#2563EB;line-height:1.5;font-weight:600;margin:0 0 10px;">Prefers quiet environments. Might need extra processing time. Visual cues are highly effective.</p><div style="display:flex;gap:8px;"><span style="font-size:12px;font-weight:700;color:#1D4ED8;background:#DBEAFE;border-radius:9999px;padding:4px 11px;">Low Audio</span><span style="font-size:12px;font-weight:700;color:#1D4ED8;background:#DBEAFE;border-radius:9999px;padding:4px 11px;">Soft Colors</span></div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;">
+            <div><div style="font-size:12px;font-weight:800;color:#8A82A0;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:10px;">Pacing level</div><div style="display:flex;align-items:center;gap:11px;border:1.5px solid #ECE7F6;border-radius:14px;padding:13px 15px;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg><div><div style="font-weight:700;font-size:14.5px;color:#1C1733;">Gentle Intro</div><div style="font-size:12.5px;color:#8A82A0;">Shorter sessions</div></div></div></div>
+            <div><div style="font-size:12px;font-weight:800;color:#8A82A0;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:10px;">Suggested guide</div><div style="display:flex;align-items:center;gap:11px;border:1.5px solid #ECE7F6;border-radius:14px;padding:11px 15px;"><img src="assets/mascot-coach.png" style="width:34px;height:34px;object-fit:contain;flex:none;"><div><div style="font-weight:700;font-size:14.5px;color:#1C1733;">Cloud Coach</div><div style="font-size:12.5px;color:#8A82A0;">Patient &amp; calming</div></div></div></div>
+          </div>
+        </div>
+
+        <!-- review actions -->
+        <div style="background:#fff;border-radius:22px;box-shadow:0 12px 34px rgba(60,40,110,0.08);padding:24px;">
+          <div style="font-family:'Fredoka';font-weight:700;font-size:18px;color:#1C1733;margin-bottom:4px;">Does this feel right?</div>
+          <p style="font-size:14px;color:#5B5470;line-height:1.55;margin:0 0 14px;">Approve when it looks good — or remove any tag above (×), add context, or request changes first. You’re always in control.</p>
+          <sc-if value="{{ hasDenied }}" hint-placeholder-val="{{ false }}"><div style="display:inline-flex;align-items:center;gap:7px;background:#FEF2F2;color:#B91C1C;border-radius:9999px;padding:6px 13px;font-size:12.5px;font-weight:700;margin-bottom:14px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>{{ deniedNote }} — AIVO won’t use these</div></sc-if>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button onClick="{{ toggleCtx }}" style="display:flex;align-items:center;gap:7px;background:#fff;border:1.5px solid #DDD6FE;border-radius:12px;padding:11px 18px;font-family:'Quicksand';font-weight:700;font-size:14px;color:#7C3AED;cursor:pointer;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>Add context</button>
+            <button onClick="{{ toggleDeny }}" style="display:flex;align-items:center;gap:7px;background:#fff;border:1.5px solid #F3CBC0;border-radius:12px;padding:11px 18px;font-family:'Quicksand';font-weight:700;font-size:14px;color:#C2410C;cursor:pointer;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0M9 9l6 6M15 9l-6 6"/></svg>Request changes</button>
+          </div>
+          <sc-if value="{{ ctxOpen }}" hint-placeholder-val="{{ false }}"><textarea id="ctxNote" rows="3" placeholder="Anything we got right or wrong? e.g. ‘He actually loves loud, upbeat music.’" style="width:100%;margin-top:14px;border:1.5px solid #E2D9C9;border-radius:13px;padding:13px;font-family:'Quicksand';font-size:14px;color:#2A2540;resize:vertical;"></textarea><div style="display:flex;gap:8px;margin-top:10px;"><button onClick="{{ sendCtx }}" style="background:#7C3AED;border:none;border-radius:11px;padding:10px 20px;font-family:'Quicksand';font-weight:700;font-size:14px;color:#fff;cursor:pointer;">Send to AIVO</button><button onClick="{{ toggleCtx }}" style="background:none;border:none;font-family:'Quicksand';font-weight:700;font-size:14px;color:#8A82A0;cursor:pointer;">Cancel</button></div></sc-if>
+          <sc-if value="{{ ctxSent }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:8px;margin-top:14px;background:#ECFDF5;border:1px solid #C7F0DE;border-radius:12px;padding:12px 15px;font-size:13.5px;font-weight:700;color:#0D7E72;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Context sent — AIVO will fold it into the profile.</div></sc-if>
+          <sc-if value="{{ denyOpen }}" hint-placeholder-val="{{ false }}"><textarea id="denyNote" rows="3" placeholder="What doesn’t fit about Liam’s profile? We’ll revise it before anything is applied." style="width:100%;margin-top:14px;border:1.5px solid #E2D9C9;border-radius:13px;padding:13px;font-family:'Quicksand';font-size:14px;color:#2A2540;resize:vertical;"></textarea><div style="display:flex;gap:8px;margin-top:10px;"><button onClick="{{ sendDeny }}" style="background:#C2410C;border:none;border-radius:11px;padding:10px 20px;font-family:'Quicksand';font-weight:700;font-size:14px;color:#fff;cursor:pointer;">Submit request</button><button onClick="{{ toggleDeny }}" style="background:none;border:none;font-family:'Quicksand';font-weight:700;font-size:14px;color:#8A82A0;cursor:pointer;">Cancel</button></div></sc-if>
+          <sc-if value="{{ denySent }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:8px;margin-top:14px;background:#FEF7E6;border:1px solid #F6E2B8;border-radius:12px;padding:12px 15px;font-size:13.5px;font-weight:700;color:#9A6A1F;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4M12 16h.01M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z"/></svg>Changes requested — AIVO will revise this profile before it’s applied.</div></sc-if>
+        </div>
+
+        <!-- consent -->
+        <div style="background:#fff;border-radius:22px;box-shadow:0 12px 34px rgba(60,40,110,0.08);padding:26px;">
+          <div style="display:flex;align-items:center;gap:9px;font-family:'Fredoka';font-weight:700;font-size:20px;color:#1C1733;margin-bottom:14px;"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Parental Consent</div>
+          <p style="font-size:14.5px;color:#5B5470;line-height:1.6;margin:0 0 18px;">We need your permission to create Liam’s Virtual Brain and provide personalized AI tutoring. AIVO complies with COPPA and FERPA. We only use Liam’s data to improve his learning experience. We never sell data.</p>
+          <button onClick="{{ toggleConsent }}" style="display:flex;align-items:flex-start;gap:13px;width:100%;text-align:left;background:none;border:none;cursor:pointer;margin-bottom:20px;padding:0;">
+            <span style="{{ boxStyle }}">{{ checkEl }}</span>
+            <span style="flex:1;font-size:14px;color:#4B4364;line-height:1.5;">I am Liam’s parent or legal guardian. I consent to the creation of this Virtual Brain and agree to AIVO’s <a href="FooterPages.dc.html" style="color:#7C3AED;font-weight:700;">Privacy Policy</a> and <a href="FooterPages.dc.html" style="color:#7C3AED;font-weight:700;">Terms of Service</a>.</span>
+          </button>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;">
+            <a href="BaselineAssessment.dc.html" style="font-weight:700;font-size:16px;color:#5B5470;text-decoration:none;padding:12px 8px;">Back</a>
+            <a href="{{ approveHref }}" style="{{ approveStyle }}">Approve &amp; Create Virtual Brain<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { ackMsg: '', consent: false };
+
+  renderVals() {
+    const s = this.state;
+    const STEPS = [
+      ['Parent Assessment', 'done'], ['Baseline (Discovery)', 'done'], ['Build Virtual Brain', 'done'],
+      ['Parent Review', 'active'], ['Consent', 'todo'], ['Ready', 'todo'],
+    ];
+    const dotBase = 'width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;';
+    const doneCheck = React.createElement('svg', { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: '#fff', strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: 'M20 6 9 17l-5-5' }));
+    const steps = STEPS.map(([label, st]) => ({
+      label,
+      dot: dotBase + (st === 'done' ? 'background:#0D9488;' : st === 'active' ? 'background:#7C3AED;box-shadow:0 0 0 5px rgba(124,58,237,0.18);' : 'background:#fff;border:2px solid #E0DAEE;'),
+      inner: st === 'done' ? doneCheck : (st === 'active' ? React.createElement('span', { style: { width: '9px', height: '9px', borderRadius: '50%', background: '#fff' } }) : null),
+      color: st === 'todo' ? '#A8A0BC' : (st === 'active' ? '#7C3AED' : '#0D9488'),
+    }));
+
+    const checkEl = s.consent
+      ? React.createElement('svg', { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: '#fff', strokeWidth: 3.2, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: 'M20 6 9 17l-5-5' }))
+      : null;
+
+    const xEl = React.createElement('svg', { width: 11, height: 11, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: 'M18 6 6 18M6 6l12 12' }));
+    const denied = s.denied || {};
+    const mkChips = (arr) => arr.filter((c) => !denied[c[0]]).map((c) => ({
+      label: c[1],
+      style: 'display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:' + c[2] + ';background:' + c[3] + ';border-radius:9999px;padding:6px 8px 6px 13px;',
+      xStyle: 'width:18px;height:18px;border-radius:50%;border:none;background:rgba(0,0,0,0.07);color:' + c[2] + ';cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;',
+      xEl,
+      onDeny: () => this.setState((st) => ({ denied: { ...(st.denied || {}), [c[0]]: true } })),
+    }));
+    const SUPER = [['vt', 'Visual thinking', '#047857', '#D1FAE5'], ['pl', 'Puzzles & Logic', '#047857', '#D1FAE5'], ['dino', 'Dinosaurs', '#047857', '#D1FAE5']];
+    const SUPPORT = [['rs', 'Reading stamina', '#DC2626', '#FEE2E2'], ['tr', 'Transitions', '#DC2626', '#FEE2E2']];
+    const dcount = Object.keys(denied).length;
+
+    return { ackShown: !!this.state.ackMsg, ackMsg: this.state.ackMsg, ack: () => { this.setState({ ackMsg: 'Done ✓' }); clearTimeout(this._ack); this._ack = setTimeout(() => this.setState({ ackMsg: '' }), 1700); },
+      steps,
+      superpowers: mkChips(SUPER), supports: mkChips(SUPPORT),
+      hasDenied: dcount > 0, deniedNote: dcount === 1 ? '1 suggestion removed' : dcount + ' suggestions removed',
+      ctxOpen: !!s.ctxOpen, ctxSent: !!s.ctxSent, denyOpen: !!s.denyOpen, denySent: !!s.denySent,
+      toggleCtx: () => this.setState((st) => ({ ctxOpen: !st.ctxOpen, denyOpen: false })),
+      sendCtx: () => this.setState({ ctxOpen: false, ctxSent: true }),
+      toggleDeny: () => this.setState((st) => ({ denyOpen: !st.denyOpen, ctxOpen: false })),
+      sendDeny: () => this.setState({ denyOpen: false, denySent: true }),
+      toggleConsent: () => this.setState((st) => ({ consent: !st.consent })),
+      boxStyle: 'width:26px;height:26px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;margin-top:1px;' + (s.consent ? 'background:#7C3AED;' : 'border:2px solid #D8D0EA;background:#fff;'),
+      checkEl,
+      approveHref: s.consent ? 'CreatePin.dc.html' : '#',
+      approveStyle: 'display:flex;align-items:center;gap:9px;border-radius:9999px;padding:14px 26px;font-family:Quicksand;font-weight:700;font-size:16px;text-decoration:none;' + (s.consent
+        ? 'background:linear-gradient(90deg,#8B5CF6,#7C3AED);color:#fff;box-shadow:0 12px 26px rgba(124,58,237,0.3);'
+        : 'background:#C9C2DC;color:#fff;cursor:not-allowed;pointer-events:none;'),
+    };
+  }
+}
+</script>
+</body>
+</html>

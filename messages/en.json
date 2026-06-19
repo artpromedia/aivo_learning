@@ -1,0 +1,214 @@
+{
+  "_meta": {
+    "note": "Starter i18n source catalog for AIVO, derived from the design screens. English is the source of truth. Add es.json / zh.json / etc. by translating this file — no code changes needed. Wire via next-intl: t('parent.home.greeting'). Namespaces mirror the route groups in BACKEND-WIRING.md. This is a SCAFFOLD with representative keys per surface, not an exhaustive dump — extend per component as you build.",
+    "locales_planned": ["en", "es", "fr", "zh", "ar", "pt", "vi", "tl", "ko", "hi"],
+    "interpolation": "Use {name}, {count}, {date} ICU placeholders. Pluralize with ICU select/plural."
+  },
+
+  "common": {
+    "appName": "AIVO Learning",
+    "tagline": "AI-powered adaptive learning for every child",
+    "actions": {
+      "save": "Save", "cancel": "Cancel", "continue": "Continue", "back": "Back",
+      "next": "Next", "done": "Done", "edit": "Edit", "delete": "Delete", "remove": "Remove",
+      "add": "Add", "send": "Send", "download": "Download", "view": "View", "manage": "Manage",
+      "tryAgain": "Try again", "getHelp": "Get help", "signOut": "Sign out", "saveAndExit": "Save & exit",
+      "backToDashboard": "Back to dashboard"
+    },
+    "states": {
+      "loading": "Loading…",
+      "loadingDashboard": "Loading your dashboard…",
+      "errorTitle": "Something went wrong",
+      "errorBody": "We couldn’t load this right now. Your data is safe — please try again.",
+      "errorRef": "Ref: {ref}",
+      "offlineTitle": "You’re offline",
+      "offlineBody": "Changes will sync when you reconnect.",
+      "notFoundTitle": "Page not found",
+      "notFoundBody": "This page may have moved. Let’s get you back on track.",
+      "goHome": "Go home",
+      "deniedTitle": "This area is parent-only",
+      "deniedBody": "Billing and privacy controls are managed by the primary parent.",
+      "sessionTimeoutTitle": "Your session timed out",
+      "sessionTimeoutBody": "For your family’s security, please sign in again.",
+      "signBackIn": "Sign back in",
+      "savedToast": "Saved — your changes are live.",
+      "downloadToast": "Preparing your download…"
+    },
+    "validation": {
+      "required": "This field is required",
+      "email": "Please enter a valid email address",
+      "looksGood": "Looks good!",
+      "saveFailed": "Couldn’t save changes. Please fix the highlighted fields and try again."
+    },
+    "footer": { "compliance": "COPPA · FERPA · SOC 2", "rights": "© {year} AIVO Learning. Personalized adventures for every child." },
+    "empty": {
+      "noLearnersTitle": "No learners yet",
+      "noLearnersBody": "Add your first learner and AIVO will build their personalized Brain Clone.",
+      "addLearner": "Add a learner",
+      "noMessagesTitle": "No messages yet",
+      "noMessagesBody": "When your care team reaches out, you’ll see it here."
+    },
+    "confirm": {
+      "removeMemberTitle": "Remove {name} from the team?",
+      "removeMemberBody": "She’ll lose access to {learner}’s progress and goals. You can re-invite her anytime.",
+      "remove": "Remove"
+    },
+    "billing": {
+      "paymentFailedTitle": "Payment failed",
+      "paymentFailedCard": "{brand} •••• {last4} was declined.",
+      "paymentFailedBody": "We’ll retry in 3 days. Update your card to keep {learner}’s learning uninterrupted.",
+      "updatePayment": "Update payment method"
+    }
+  },
+
+  "demo": {
+    "eyebrow": "AIVO Design System",
+    "title": "Enterprise State Kit",
+    "subtitle": "Every data surface ships with five states — loading, empty, error, permission, and validation — plus billing & session edges. Reusable across all roles.",
+    "tokensTitle": "Design tokens",
+    "tokensBody": "Brand, tutor palette, type, radii and shadows — all resolved from the 85-variable token set.",
+    "primitivesTitle": "Primitives",
+    "statesTitle": "Enterprise states",
+    "shellNote": "Running app shell · tokens wired · next-intl active",
+    "panels": {
+      "loading": "01 · Loading (skeleton)",
+      "empty": "02 · Empty state",
+      "error": "03 · Error & offline",
+      "permission": "04 · Permission & access",
+      "validation": "05 · Form validation",
+      "edges": "06 · Billing & session edges",
+      "confirm": "07 · Destructive confirm"
+    },
+    "card": {
+      "emailLabel": "Email address",
+      "nameLabel": "Learner name",
+      "emailValue": "parent@",
+      "nameValue": "Liam",
+      "openModal": "Open modal",
+      "showToast": "Show toast",
+      "confirmRemove": "Remove teammate…",
+      "modalTitle": "You’re all set",
+      "modalBody": "This dialog uses the same focus-trapping Modal primitive shared across the app.",
+      "gotIt": "Got it",
+      "buttons": "Buttons",
+      "inputs": "Inputs",
+      "badges": "Badges",
+      "avatars": "Avatars",
+      "tabsAria": "Demo tabs"
+    }
+  },
+
+  "auth": {
+    "signin": { "title": "Welcome back", "subtitle": "Sign in to continue supporting your learner.", "roleLabel": "I’m signing in as a…", "cta": "Sign in as {role}", "forgot": "Forgot password?", "noAccount": "New to AIVO?", "signup": "Create an account" },
+    "roles": { "parent": "Parent", "caregiver": "Caregiver", "teacher": "Teacher", "therapist": "Therapist", "learner": "Learner" },
+    "pin": { "createTitle": "Create a PIN for {name}", "createSubtitle": "A 4-digit PIN keeps {name}’s learning space safe.", "confirmTitle": "Confirm the PIN", "confirmSubtitle": "Enter the same 4 digits again to confirm.", "mismatch": "Those didn’t match — let’s try again.", "doneTitle": "{name}’s all set! 🎉", "enterStage": "Enter the learning stage" }
+  },
+
+  "onboarding": {
+    "addLearner": { "title": "Who are we supporting?", "subtitle": "Just the basics to start.", "firstName": "Learner’s first name", "gradeBand": "Grade band", "iepQuestion": "Does your learner have an IEP or 504 plan?", "cta": "Continue to assessment" },
+    "assessment": {
+      "stepLabel": "Step {current} of {total}",
+      "autosaved": "Autosaved just now",
+      "saveContinue": "Save & continue",
+      "startDiscovery": "Start discovery",
+      "sections": {
+        "focus": "Where should we begin?",
+        "interests": "What lights them up?",
+        "sensory": "Understanding their world.",
+        "energy": "How they stay in flow.",
+        "comfort": "How things feel today.",
+        "goals": "What you’re hoping for."
+      }
+    },
+    "baseline": { "world": "The Reading Forest", "stars": "{count} Stars", "takeBreak": "Take a break", "doneTitle": "Great discovering!", "doneBody": "You earned {count} stars ⭐ Now let’s build your Virtual Brain!", "cta": "Build my Virtual Brain" },
+    "brainReview": { "title": "Meet {name}’s Virtual Brain", "superpowers": "Superpowers", "supportAreas": "Support areas", "addContext": "Add context", "requestChanges": "Request changes", "consentLabel": "I am {name}’s parent or legal guardian and I consent.", "approve": "Approve & Create Virtual Brain" }
+  },
+
+  "parent": {
+    "nav": { "home": "Home", "learners": "Learners", "sessions": "Sessions", "calendar": "Calendar", "messages": "Messages", "reports": "Reports", "resources": "Resources", "privacy": "Privacy", "notifications": "Notifications", "settings": "Settings" },
+    "home": {
+      "greeting": "Hi, {name}.",
+      "subgreeting": "{learner} is ready for today’s mission.",
+      "openLearning": "Open learning for {learner}",
+      "addLearner": "Add another learner",
+      "streak": "{count}-day learning streak",
+      "glance": "Today at a glance",
+      "metrics": { "dayStreak": "Day streak", "lessonsToday": "Lessons today", "timeToday": "Time today", "skillsMastered": "Skills mastered" },
+      "iepReports": "IEP reports", "liveUpdates": "Live updates", "live": "Live",
+      "nextSession": "Next session", "recentActivity": "Recent activity", "quickActions": "Quick actions",
+      "viewFullIep": "View full IEP report"
+    },
+    "messages": { "title": "Messages", "subtitle": "Stay connected with {learner}’s care team.", "search": "Search messages…", "tabs": { "all": "All", "unread": "Unread ({count})", "archived": "Archived" }, "emptyTitle": "No messages yet", "emptyBody": "When your care team reaches out, you’ll see it here.", "caughtUp": "You’re all caught up", "composer": "Type your message…", "secure": "Messages are secure and private." },
+    "reports": { "title": "Reports", "subtitle": "View, download, and share {learner}’s progress reports.", "empty": "No reports yet", "requestCustom": "Request custom report" },
+    "settings": {
+      "title": "Settings",
+      "tabs": { "account": "Account", "accessibility": "Accessibility", "notifications": "Notifications", "privacy": "Privacy & data", "billing": "Billing & plan", "team": "Team", "security": "Security" },
+      "billing": { "plan": "Family Plan", "active": "Active", "managePlan": "Manage plan", "viewInvoices": "View invoices", "cancel": "Cancel subscription", "paymentFailed": "Payment failed", "paymentFailedBody": "{card} was declined. Update your card to keep {learner}’s learning uninterrupted.", "updatePayment": "Update payment method", "cancelReason": "What’s the main reason?", "keepPlan": "Keep my plan", "confirmCancel": "Confirm cancellation", "cancelledTitle": "Your subscription is cancelled", "reactivate": "Reactivate plan" }
+    },
+    "recommendations": { "title": "Recommendations for {learner}", "toReview": "{count} to review", "accept": "Accept", "addContext": "Add context", "deny": "Deny", "accepted": "Accepted — applied to {learner}’s plan", "declined": "Declined — AIVO won’t apply this", "undo": "Undo", "empty": "You’re all caught up" }
+  },
+
+  "learner": {
+    "home": { "greeting": "Hi {name}!", "where": "Where to today?", "startNext": "Start my next thing", "myStages": "My stages", "calm": "Calm" },
+    "stages": { "title": "Pick a stage!", "subtitle": "Each tutor has their own adventure.", "locked": "Ask a grown-up" },
+    "tutor": { "readAloud": "Read aloud", "hearAgain": "Hear again", "notSure": "I’m not sure", "explain": "Can you explain?", "letsTry": "Yes, let’s try", "needBreak": "I need a break", "typeAnswer": "Type your answer…" },
+    "calm": { "title": "Take a calm moment", "subtitle": "You can pause here any time.", "startBreathing": "Start breathing", "workspace": "My Workspace" },
+    "rewards": { "title": "My Rewards", "subtitle": "Look what you’ve earned!", "stars": "Stars", "streak": "Day streak", "badges": "Badges" },
+    "complete": { "title": "Homework complete — great work, {name}!", "seeRewards": "See my rewards" }
+  },
+
+  "tutors": {
+    "nova": "Nova", "sage": "Sage", "spark": "Spark", "chrono": "Chrono", "pixel": "Pixel", "echo": "Echo", "harmony": "Harmony",
+    "atlas": "Atlas", "cadence": "Cadence", "vigor": "Vigor", "lingua": "Lingua", "forge": "Forge", "compass": "Compass", "muse": "Muse",
+    "subjects": { "math": "Math", "ela": "ELA", "science": "Science", "history": "History", "coding": "Coding", "speech": "Speech", "sel": "SEL", "geography": "Geography", "music": "Music", "pe": "PE/Health", "languages": "Languages", "stem": "STEM", "lifeSkills": "Life Skills", "creative": "Creative Arts" }
+  },
+
+  "teacher": {
+    "nav": { "home": "Home", "students": "My class", "iep": "IEPs", "syllabus": "Syllabus", "calendar": "Calendar", "messages": "Messages", "reports": "Reports", "settings": "Settings" },
+    "home": { "greeting": "Good morning, {name}", "developIep": "Develop an IEP", "needsAttention": "Needs attention", "reviewsDue": "Reviews due" },
+    "iep": { "title": "IEPs", "newIep": "New IEP", "addGoal": "Add goal", "addAccommodation": "Add accommodation", "onTrack": "On track", "reviewDue": "Review" },
+    "syllabus": { "title": "Syllabus", "upload": "Upload syllabus", "aligned": "Aligned", "pending": "Processing…" },
+    "invite": { "inviteParent": "Invite parents", "sent": "Invitation sent" },
+    "billing": { "districtFunded": "District-funded" }
+  },
+
+  "therapist": {
+    "nav": { "home": "Home", "clients": "Clients", "goals": "Goals", "sessions": "Sessions", "notes": "Notes", "calendar": "Calendar", "messages": "Messages", "settings": "Settings" },
+    "provisioning": { "district": "District", "parent": "Parent" },
+    "goals": { "title": "Goals", "contributesToIep": "Contributes to IEP" },
+    "notes": { "title": "Session notes", "newNote": "New note", "signed": "Signed", "draft": "Draft" }
+  },
+
+  "caregiver": {
+    "nav": { "home": "Home", "progress": "Progress", "calendar": "Calendar", "messages": "Messages", "resources": "Tips", "settings": "Settings" },
+    "home": { "greeting": "Hi, {name}", "sendCheer": "Send encouragement" },
+    "locked": { "billing": "Parent-only", "privacy": "Parent-only" }
+  },
+
+  "team": {
+    "title": "{learner}’s care team",
+    "roles": { "teacher": "Teacher", "caregiver": "Caregiver", "therapist": "Therapist" },
+    "invite": { "inviteTeammate": "Invite a teammate", "email": "Email address", "send": "Send invite", "sent": "Invitation sent to {email} as {role}." },
+    "status": { "invited": "Invited", "accepted": "On the team", "contributed": "Contributed" },
+    "remind": "Remind", "remove": "Remove",
+    "accept": { "invitedAs": "You’re invited as {role}", "heading": "{inviter} invited you to support {learner}", "willSee": "What you’ll be able to see", "acceptCta": "Accept & join the team", "decline": "Decline invitation", "acceptedTitle": "You’re on the team! 🎉" }
+  },
+
+  "admin": {
+    "nav": { "overview": "Overview", "districts": "Districts", "users": "Users", "learners": "Learners", "billing": "Billing", "integrations": "Integrations", "reports": "Reports", "settings": "Settings" },
+    "kpi": { "tenants": "Tenants", "users": "Users", "learners": "Learners", "aiCost": "AI cost (24h)" },
+    "actions": { "provisionPilot": "Provision pilot", "onboardEnterprise": "Onboard enterprise district", "inviteAdmin": "Invite admin", "loginAs": "Log in as user", "addSchool": "Add school", "addTeacher": "Add teacher" },
+    "rbac": { "finance": "Finance", "sales": "Sales", "support": "Support", "devops": "DevOps", "customerSupport": "Customer Support", "superAdmin": "Platform Super Admin" },
+    "empty": "No records yet", "rangeSelector": "Last {days} Days"
+  },
+
+  "marketing": {
+    "nav": { "features": "Features", "tutors": "AI Tutors", "pricing": "Pricing", "parents": "For Parents", "schools": "For Schools", "signIn": "Sign in", "getStarted": "Start free trial" },
+    "hero": { "headline": "AI-powered adaptive learning for every child", "sub": "A digital twin of how your child learns best.", "cta": "Start free trial" },
+    "newsletter": { "title": "Learning adventures, in your inbox", "placeholder": "Your email", "subscribe": "Subscribe", "success": "You’re subscribed!" },
+    "footer": {
+      "platform": "Platform", "solutions": "Solutions", "company": "Company", "legal": "Legal",
+      "links": { "features": "Features", "pricing": "Pricing", "aiTutors": "AI Tutors", "brainClone": "Brain Clone", "functioningLevels": "Functioning Levels", "forFamilies": "For Families", "forSchools": "For Schools", "forDistricts": "For Districts", "specialEd": "Special Education", "iepIntegration": "IEP Integration", "about": "About AIVO", "blog": "Blog", "careers": "Careers", "contact": "Contact", "privacy": "Privacy Policy", "terms": "Terms of Service", "cookie": "Cookie Policy", "coppa": "COPPA Compliance", "ferpa": "FERPA Compliance", "accessibility": "Accessibility", "security": "Security", "trust": "Trust Center" }
+    }
+  }
+}

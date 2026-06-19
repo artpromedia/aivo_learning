@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Nunito',sans-serif;background:#F6F6FB;color:#1E1B33;}
+  .pscroll::-webkit-scrollbar{width:6px;}
+  .pscroll::-webkit-scrollbar-thumb{background:#E2DEF0;border-radius:9999px;}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;font-family:'Nunito',sans-serif;background:#F6F6FB;color:#1E1B33;">
+  <aside class="pscroll" style="flex:none;width:248px;background:#fff;border-right:1px solid #ECEAF5;height:100vh;position:sticky;top:0;overflow-y:auto;padding:22px 14px;">
+    <div style="display:flex;align-items:center;gap:9px;padding:0 8px 4px;"><img src="assets/aivo-logo-purple.png" alt="AIVO" style="height:28px;width:auto;"></div>
+    <div style="font-size:11px;font-weight:800;letter-spacing:0.16em;color:#0D9488;padding:2px 8px 16px;">AIVO DISTRICT</div>
+    <sc-for list="{{ navGroups }}" as="g" hint-placeholder-count="4">
+      <div style="margin-bottom:14px;"><div style="font-size:10.5px;font-weight:800;letter-spacing:0.13em;color:#A7A3BD;padding:0 12px 7px;">{{ g.label }}</div><sc-for list="{{ g.items }}" as="n" hint-placeholder-count="4"><button onClick="{{ n.onClick }}" style="{{ n.style }}">{{ n.label }}</button></sc-for></div>
+    </sc-for>
+  </aside>
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column;">
+    <header style="display:flex;align-items:center;gap:18px;padding:18px 36px;background:#fff;border-bottom:1px solid #ECEAF5;position:sticky;top:0;z-index:30;">
+      <div style="flex:1;display:flex;align-items:center;gap:8px;background:#F6F6FB;border:1px solid #ECEAF5;border-radius:14px;padding:0 16px;max-width:420px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#A7A3BD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input placeholder="Search schools, learners…" style="flex:1;border:none;background:none;outline:none;font-size:13.5px;color:#1E1B33;height:44px;font-family:'Nunito';"></div>
+      <span style="margin-left:auto;display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #ECEAF5;border-radius:10px;padding:9px 13px;font-size:13px;font-weight:700;color:#57536E;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#A7A3BD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-3"/></svg>Oakland Unified<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A7A3BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+      <div style="position:relative;"><button onClick="{{ toggleUserMenu }}" style="display:flex;align-items:center;gap:11px;background:none;border:none;cursor:pointer;padding:0;"><div style="text-align:right;line-height:1.15;"><div style="font-size:13.5px;font-weight:800;color:#1E1B33;">Dr. Okafor</div><div style="font-size:11px;color:#A7A3BD;">District admin</div></div><span style="width:40px;height:40px;border-radius:50%;background:#0D9488;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;">DO</span></button><sc-if value="{{ userMenuOpen }}" hint-placeholder-val="{{ false }}"><div onClick="{{ closeUserMenu }}" style="position:fixed;inset:0;z-index:50;"></div><div style="position:absolute;top:52px;right:0;z-index:51;width:220px;background:#fff;border:1px solid #ECEAF5;border-radius:14px;box-shadow:0 18px 40px rgba(30,27,51,0.16);padding:8px;"><div style="display:flex;align-items:center;gap:10px;padding:8px 10px 10px;border-bottom:1px solid #F0EEF8;margin-bottom:6px;"><span style="width:36px;height:36px;border-radius:50%;background:#0D9488;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none;">DO</span><div style="min-width:0;"><div style="font-weight:800;font-size:13px;color:#1E1B33;">Dr. Okafor</div><div style="font-size:11.5px;color:#A7A3BD;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">okafor@oakland.k12</div></div></div><button onClick="{{ goSettings }}" style="display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:10px;border:none;background:none;cursor:pointer;font-weight:700;font-size:13px;color:#3A352E;text-align:left;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg>Your profile</button><button onClick="{{ goSettings }}" style="display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:10px;border:none;background:none;cursor:pointer;font-weight:700;font-size:13px;color:#3A352E;text-align:left;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8"/></svg>Settings</button><div style="height:1px;background:#F0EEF8;margin:6px 4px;"></div><a href="Auth.dc.html" style="display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:10px;text-decoration:none;font-weight:700;font-size:13px;color:#C2410C;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</a></div></sc-if></div>
+    </header>
+    <main class="pscroll" style="flex:1;overflow-y:auto;padding:26px 36px 48px;">
+      <div style="margin-bottom:22px;"><div style="font-size:11px;font-weight:800;letter-spacing:0.14em;color:#0D9488;">DISTRICT ADMIN</div><h1 style="font-family:'Fredoka';font-weight:700;font-size:28px;color:#1E1B33;margin:4px 0 2px;">{{ pageTitle }}</h1><div style="font-size:14px;color:#A7A3BD;">{{ pageSub }}</div></div>
+
+      <!-- OVERVIEW -->
+      <sc-if value="{{ isOverview }}" hint-placeholder-val="{{ true }}">
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:22px;">
+        <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="5"><div style="background:#fff;border:1px solid #ECEAF5;border-radius:18px;padding:20px;box-shadow:0 1px 3px rgba(30,27,51,0.04);"><span style="{{ k.iconWrap }}">{{ k.icoEl }}</span><div style="font-size:13px;font-weight:700;color:#57536E;margin-top:12px;">{{ k.label }}</div><div style="font-family:'Fredoka';font-weight:700;font-size:26px;color:#1E1B33;margin-top:2px;">{{ k.value }}</div><div style="font-size:12px;font-weight:700;color:{{ k.deltaColor }};margin-top:2px;">{{ k.delta }}</div></div></sc-for>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:18px;margin-bottom:18px;">
+        <div style="background:#fff;border:1px solid #ECEAF5;border-radius:20px;padding:24px;box-shadow:0 1px 3px rgba(30,27,51,0.04);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;"><div style="font-family:'Fredoka';font-weight:700;font-size:18px;color:#1E1B33;">District setup progress</div><span style="font-size:13px;font-weight:700;color:#57536E;">4 of 5</span></div>
+          <p style="font-size:13px;color:#A7A3BD;margin:0 0 12px;">Complete these steps to unlock all district features.</p>
+          <div style="height:8px;border-radius:9999px;background:#EDEAF7;overflow:hidden;margin-bottom:16px;"><div style="height:100%;width:80%;background:#0D9488;border-radius:9999px;"></div></div>
+          <div style="display:flex;flex-direction:column;">
+            <sc-for list="{{ setupSteps }}" as="st" hint-placeholder-count="5"><div style="display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid #F4F2FB;"><span style="{{ st.badge }}">{{ st.badgeEl }}</span><div style="flex:1;"><div style="font-weight:800;font-size:13.5px;color:#1E1B33;">{{ st.title }}</div><div style="font-size:12px;color:#A7A3BD;">{{ st.desc }}</div></div><span style="font-size:12px;color:#57536E;font-weight:700;align-self:center;">{{ st.detail }}</span></div></sc-for>
+          </div>
+        </div>
+        <div style="background:#fff;border:1px solid #ECEAF5;border-radius:20px;padding:24px;box-shadow:0 1px 3px rgba(30,27,51,0.04);">
+          <div style="font-family:'Fredoka';font-weight:700;font-size:18px;color:#1E1B33;">Learner progress (all schools)</div>
+          <div style="font-size:13px;color:#A7A3BD;margin-bottom:14px;">Mastery, on-track, at-risk by day · last 90 days</div>
+          <svg viewBox="0 0 660 240" style="width:100%;height:auto;display:block;">
+            <line x1="40" y1="40" x2="650" y2="40" stroke="#F0EEF8"/><line x1="40" y1="110" x2="650" y2="110" stroke="#F0EEF8"/><line x1="40" y1="180" x2="650" y2="180" stroke="#F0EEF8"/>
+            <path d="M40 150 C120 140 180 120 260 110 C340 100 380 80 460 72 C540 66 600 60 650 56" fill="none" stroke="#7C3AED" stroke-width="2.5"/>
+            <path d="M40 170 C120 165 180 150 260 145 C340 140 380 130 460 124 C540 120 600 116 650 112" fill="none" stroke="#10B981" stroke-width="2.5"/>
+            <path d="M40 200 C120 198 180 192 260 190 C340 188 380 186 460 184 C540 182 600 180 650 178" fill="none" stroke="#F59E0B" stroke-width="2.5"/>
+          </svg>
+          <div style="display:flex;gap:16px;justify-content:center;margin-top:8px;font-size:12px;font-weight:700;"><span style="display:flex;align-items:center;gap:6px;color:#7C3AED;"><span style="width:12px;height:3px;background:#7C3AED;"></span>Mastery</span><span style="display:flex;align-items:center;gap:6px;color:#10B981;"><span style="width:12px;height:3px;background:#10B981;"></span>On track</span><span style="display:flex;align-items:center;gap:6px;color:#F59E0B;"><span style="width:12px;height:3px;background:#F59E0B;"></span>At risk</span></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:18px;">
+        <div style="background:#fff;border:1px solid #ECEAF5;border-radius:20px;padding:24px;box-shadow:0 1px 3px rgba(30,27,51,0.04);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;"><div style="font-family:'Fredoka';font-weight:700;font-size:18px;color:#1E1B33;">Pilot status</div><button onClick="{{ goPilots }}" style="font-size:13px;font-weight:800;color:#0D9488;background:none;border:none;cursor:pointer;">View all</button></div>
+          <sc-for list="{{ pilots }}" as="p" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:13px;padding:12px 0;border-bottom:1px solid #F4F2FB;"><span style="width:40px;height:40px;border-radius:11px;background:#F1EEFA;display:flex;align-items:center;justify-content:center;flex:none;font-size:18px;">{{ p.emoji }}</span><div style="flex:1;"><div style="font-weight:800;font-size:13.5px;color:#1E1B33;">{{ p.name }}</div><div style="font-size:12px;color:#A7A3BD;">{{ p.schools }}</div></div><span style="{{ p.statusStyle }}">{{ p.status }}</span><span style="font-size:12.5px;color:#A7A3BD;font-weight:700;">{{ p.learners }}</span></div></sc-for>
+        </div>
+        <div style="background:#fff;border:1px solid #ECEAF5;border-radius:20px;padding:24px;box-shadow:0 1px 3px rgba(30,27,51,0.04);">
+          <div style="font-family:'Fredoka';font-weight:700;font-size:18px;color:#1E1B33;margin-bottom:12px;">Recent activity</div>
+          <sc-for list="{{ activity }}" as="a" hint-placeholder-count="4"><div style="display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #F4F2FB;"><span style="width:34px;height:34px;border-radius:50%;background:#F1EEFA;display:flex;align-items:center;justify-content:center;flex:none;font-size:15px;">{{ a.emoji }}</span><div style="flex:1;"><div style="font-size:13px;font-weight:700;color:#1E1B33;line-height:1.35;">{{ a.text }}</div><div style="font-size:11.5px;color:#A7A3BD;">{{ a.time }}</div></div></div></sc-for>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;background:#EFF6FF;border:1px solid #DBEAFE;border-radius:16px;padding:15px 18px;margin-top:18px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><p style="flex:1;font-size:13.5px;color:#1E3A5F;margin:0;"><b>Action required:</b> 2 schools have not yet connected rostering.</p><button onClick="{{ goSis }}" style="background:none;border:none;font-size:13px;font-weight:800;color:#2563EB;cursor:pointer;">Review and connect</button></div>
+      </sc-if>
+
+      <!-- GENERIC -->
+      <sc-if value="{{ isGeneric }}" hint-placeholder-val="{{ false }}">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:20px;">
+        <sc-for list="{{ genStats }}" as="st" hint-placeholder-count="3"><div style="background:#fff;border:1px solid #ECEAF5;border-radius:18px;padding:20px;"><div style="font-size:13px;font-weight:700;color:#57536E;">{{ st.label }}</div><div style="font-family:'Fredoka';font-weight:700;font-size:28px;color:{{ st.color }};margin-top:4px;">{{ st.value }}</div><div style="font-size:12px;color:#A7A3BD;font-weight:700;">{{ st.sub }}</div></div></sc-for>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;"><div style="flex:1;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #ECEAF5;border-radius:12px;padding:11px 15px;max-width:340px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A7A3BD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span style="font-size:13px;color:#A7A3BD;">{{ genSearch }}</span></div><button onClick="{{ genActionClick }}" style="background:#0D9488;border:none;border-radius:11px;padding:11px 18px;font-weight:800;font-size:13px;color:#fff;cursor:pointer;">{{ genAction }}</button></div>
+      <div style="background:#fff;border:1px solid #ECEAF5;border-radius:20px;overflow:hidden;">
+        <div style="display:grid;grid-template-columns:2fr 1.4fr 1fr 0.7fr;gap:10px;padding:14px 24px;border-bottom:1px solid #F0EEF8;font-size:11px;font-weight:800;color:#A7A3BD;text-transform:uppercase;letter-spacing:0.04em;"><span>{{ genCol0 }}</span><span>{{ genCol1 }}</span><span>{{ genCol2 }}</span><span></span></div>
+        <sc-for list="{{ genRows }}" as="r" hint-placeholder-count="4"><div style="display:grid;grid-template-columns:2fr 1.4fr 1fr 0.7fr;gap:10px;align-items:center;padding:15px 24px;border-bottom:1px solid #F4F2FB;"><div style="font-weight:800;font-size:13.5px;color:#1E1B33;">{{ r.a }}</div><span style="font-size:13px;color:#57536E;">{{ r.b }}</span><span style="{{ r.cStyle }}">{{ r.c }}</span><button onClick="{{ r.onView }}" style="justify-self:end;background:#fff;border:1px solid #ECEAF5;border-radius:9px;padding:7px 14px;font-weight:800;font-size:12.5px;color:#0D9488;cursor:pointer;">View</button></div></sc-for>
+      </div>
+      </sc-if>
+    </main>
+  </div>
+  <sc-if value="{{ modalOpen }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeModal }}" style="position:fixed;inset:0;z-index:100;background:rgba(30,27,51,0.42);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:20px;"><div onClick="{{ stopProp }}" style="width:460px;max-width:100%;background:#fff;border-radius:22px;padding:28px;box-shadow:0 24px 64px rgba(30,27,51,0.32);">
+    <sc-if value="{{ modalView }}" hint-placeholder-val="{{ true }}"><div style="font-family:'Fredoka';font-weight:700;font-size:21px;color:#1E1B33;margin-bottom:16px;">{{ gv.a }}</div><div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #F0EEF8;"><span style="font-size:12.5px;font-weight:800;color:#A7A3BD;text-transform:uppercase;">{{ gv.c1 }}</span><span style="font-size:13.5px;color:#57536E;">{{ gv.b }}</span></div><div style="display:flex;justify-content:space-between;padding:12px 0;"><span style="font-size:12.5px;font-weight:800;color:#A7A3BD;text-transform:uppercase;">{{ gv.c2 }}</span><span style="font-size:13.5px;font-weight:700;color:#1E1B33;">{{ gv.cc }}</span></div><div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;"><button onClick="{{ closeModal }}" style="background:#fff;border:1px solid #ECEAF5;border-radius:11px;padding:11px 18px;font-weight:800;font-size:13.5px;color:#57536E;cursor:pointer;">Close</button><button onClick="{{ manageItem }}" style="background:#0D9488;border:none;border-radius:11px;padding:11px 20px;font-weight:800;font-size:13.5px;color:#fff;cursor:pointer;">Manage</button></div></sc-if>
+    <sc-if value="{{ modalAdd }}" hint-placeholder-val="{{ false }}"><div style="font-family:'Fredoka';font-weight:700;font-size:21px;color:#1E1B33;margin-bottom:4px;">{{ pageTitle }} — new</div><p style="font-size:13.5px;color:#A7A3BD;margin:0 0 18px;">Create a new entry. It'll appear in the list once saved.</p><label style="display:block;font-size:12.5px;font-weight:800;color:#57536E;margin-bottom:6px;">Name</label><input value="{{ fAddName.value }}" oninput="{{ fAddName.onInput }}" placeholder="Name" style="width:100%;height:46px;border:1px solid #ECEAF5;border-radius:12px;padding:0 14px;font-size:14px;color:#1E1B33;font-family:'Nunito';margin-bottom:14px;"><sc-if value="{{ isSchoolsAdd }}" hint-placeholder-val="{{ false }}"><label style="display:block;font-size:12.5px;font-weight:800;color:#57536E;margin-bottom:6px;">School admin email</label><input value="{{ fAdminEmail.value }}" oninput="{{ fAdminEmail.onInput }}" placeholder="admin@school.edu" style="width:100%;height:46px;border:1px solid #ECEAF5;border-radius:12px;padding:0 14px;font-size:14px;color:#1E1B33;font-family:'Nunito';margin-bottom:14px;"><label style="display:block;font-size:12.5px;font-weight:800;color:#57536E;margin-bottom:6px;">Seats to provision</label><input value="{{ fSeats.value }}" oninput="{{ fSeats.onInput }}" placeholder="e.g. 850" style="width:100%;height:46px;border:1px solid #ECEAF5;border-radius:12px;padding:0 14px;font-size:14px;color:#1E1B33;font-family:'Nunito';margin-bottom:22px;"></sc-if><sc-if value="{{ notSchoolsAdd }}" hint-placeholder-val="{{ true }}"><div style="margin-bottom:8px;"></div></sc-if><div style="display:flex;gap:10px;justify-content:flex-end;"><button onClick="{{ closeModal }}" style="background:#fff;border:1px solid #ECEAF5;border-radius:11px;padding:11px 18px;font-weight:800;font-size:13.5px;color:#57536E;cursor:pointer;">Cancel</button><button onClick="{{ confirmAdd }}" style="background:#0D9488;border:none;border-radius:11px;padding:11px 20px;font-weight:800;font-size:13.5px;color:#fff;cursor:pointer;">Create</button></div></sc-if>
+  </div></div>
+  </sc-if>
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div style="position:fixed;bottom:26px;left:50%;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:9px;background:#1E1B33;color:#fff;border-radius:9999px;padding:13px 22px;font-weight:700;font-size:14px;box-shadow:0 14px 34px rgba(30,27,51,0.3);"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5EEAD4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{{ toast }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { page: 'overview', toast: '', modal: null, gv: null, form: {}, userOpen: false };
+  toast(msg) { this.setState({ toast: msg }); clearTimeout(this._tt); this._tt = setTimeout(() => this.setState({ toast: '' }), 2400); }
+  setF(k, v) { this.setState((st) => ({ form: { ...st.form, [k]: v } })); }
+
+  renderVals() {
+    const s = this.state;
+    const navBase = 'display:block;width:100%;text-align:left;padding:9px 14px;border-radius:9px;font-family:"Nunito";font-weight:700;font-size:13.5px;cursor:pointer;border:none;';
+    const GROUPS = [
+      ['Schools & People', [['overview', 'Overview'], ['schools', 'Schools'], ['learners', 'Learners'], ['parents', 'Parents'], ['iep', 'IEP oversight']]],
+      ['Data & Integrations', [['sis', 'SIS / Rostering'], ['sso', 'SSO config'], ['branding', 'Branding'], ['reports', 'Reports']]],
+      ['Trust & Billing', [['compliance', 'Compliance'], ['audit', 'Audit log'], ['billing', 'Billing']]],
+    ];
+    const nav = (id) => navBase + (s.page === id ? 'background:#E4F6F0;color:#0D7E72;' : 'background:transparent;color:#57536E;');
+    const navGroups = GROUPS.map(([label, items]) => ({ label, items: items.map(([id, lbl]) => ({ label: lbl, style: nav(id), onClick: () => this.setState({ page: id }) })) }));
+    const META = {
+      overview: ['District Overview', 'Monitor district progress, manage schools, and support every learner.'],
+      schools: ['Schools', 'All schools in Oakland Unified.'], learners: ['Learners', 'District-wide learner roster.'],
+      parents: ['Parents', 'Guardians and family accounts.'], iep: ['IEP oversight', 'IEP activity across schools.'],
+      sis: ['SIS / Rostering', 'Connect SIS and import rosters per school.'], sso: ['SSO config', 'Single sign-on for district staff and families.'],
+      branding: ['Branding', 'Portal and email branding for the district.'], reports: ['Reports', 'District analytics and exports.'],
+      compliance: ['Compliance', 'COPPA, FERPA, and state posture.'], audit: ['Audit log', 'Privileged actions across the district.'], billing: ['Billing', 'District plan, seats, and invoices.'],
+    };
+    const meta = META[s.page] || META.overview;
+
+    const ic = (p, c) => React.createElement('svg', { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: c, strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: p }));
+    const wrap = (c) => 'display:inline-flex;width:42px;height:42px;border-radius:13px;align-items:center;justify-content:center;background:' + c + '18;color:' + c + ';';
+    const kpis = [
+      ['Schools', '24', '+2 vs 30d', '#10B981', '#7C3AED', 'M3 21h18M5 21V7l8-4v18M19 21V11l-6-3'],
+      ['Learners', '8,900', '+340 vs 30d', '#10B981', '#0D9488', 'M22 10 12 5 2 10l10 5 10-5zM6 12v5c3 3 9 3 12 0v-5'],
+      ['Active pilots', '3', '+1 vs 30d', '#10B981', '#F59E0B', 'M5 13a7 7 0 1 0 14 0M12 2v6'],
+      ['District setup', '80%', '4 of 5 steps', '#A7A3BD', '#6366F1', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12h2M3 12h2'],
+      ['Compliance', '96%', 'Strong', '#10B981', '#2563EB', 'M12 2 4 5v6c0 5 3.5 8 8 11 4.5-3 8-6 8-11V5l-8-3ZM9 12l2 2 4-4'],
+    ].map(([label, value, delta, deltaColor, c, path]) => ({ label, value, delta, deltaColor, iconWrap: wrap(c), icoEl: ic(path, c) }));
+
+    const check = React.createElement('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: '#fff', strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: 'M20 6 9 17l-5-5' }));
+    const setupSteps = [
+      ['Create schools', 'Add and configure your district schools.', '24 schools', true],
+      ['Invite school admins', 'Invite administrators to your schools.', '21 admins', true],
+      ['Grant rostering access', 'Connect SIS or import rosters.', '22 SIS', true],
+      ['Configure branding', 'Customize district branding.', 'Completed', true],
+      ['Complete district setup', 'Review and finalize configuration.', 'Pending', false],
+    ].map(([title, desc, detail, done], i) => ({ title, desc, detail,
+      badge: 'margin-top:1px;width:28px;height:28px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;' + (done ? 'background:#D1FAE5;color:#047857;' : 'background:#EDEAF7;color:#A7A3BD;'),
+      badgeEl: done ? check : String(i + 1) }));
+
+    const stp = (st, tone) => 'font-size:11px;font-weight:800;border-radius:9999px;padding:3px 10px;color:' + (tone === 'pos' ? '#047857' : '#B45309') + ';background:' + (tone === 'pos' ? '#ECFDF5' : '#FEF7E6') + ';';
+    const pilots = [
+      { name: 'Reading Intervention', schools: 'Lincoln Elem +3 more', status: 'Active', statusStyle: stp('Active', 'pos'), learners: '420', emoji: '🧪' },
+      { name: 'Math Acceleration', schools: 'District-wide', status: 'Active', statusStyle: stp('Active', 'pos'), learners: '1,200', emoji: '🚀' },
+      { name: 'SEL Pilot', schools: 'Westside Middle', status: 'Starting soon', statusStyle: stp('Starting soon', 'warn'), learners: '180', emoji: '🎓' },
+    ];
+    const activity = [
+      { emoji: '✨', text: 'Clever roster sync completed for 3 schools', time: 'Today, 9:12 AM' },
+      { emoji: '➕', text: 'New school admin invited — Maplewood', time: 'Today, 8:40 AM' },
+      { emoji: '📄', text: 'Q3 compliance report generated', time: 'Yesterday' },
+      { emoji: '🏫', text: 'Riverdale Elementary onboarding started', time: '2 days ago' },
+    ];
+
+    const GEN = {
+      schools: ['School', 'Learners', 'Status', [['Lincoln Elementary', '1,240', 'Active'], ['Westside Middle', '980', 'Active'], ['Maplewood Academy', '850', 'Active'], ['Riverdale Elementary', '0', 'Onboarding']]],
+      learners: ['Learner', 'School', 'Mastery', [['Liam Hill', 'Lincoln Elementary', '71%'], ['Maya Chen', 'Westside Middle', '64%'], ['Noah Park', 'Maplewood Academy', '82%'], ['Ava Singh', 'Lincoln Elementary', '77%']]],
+      parents: ['Guardian', 'Learners', 'Status', [['Sarah Hill', 'Liam', 'Active'], ['David Chen', 'Maya', 'Active'], ['Grandma Lee', 'Liam (caregiver)', 'Invited'], ['Maria Park', 'Noah', 'Active']]],
+      iep: ['School', 'Active IEPs', 'Reviews due', [['Lincoln Elementary', '142', '8'], ['Westside Middle', '210', '12'], ['Maplewood Academy', '88', '5'], ['Riverdale Elementary', '0', '0']]],
+      sis: ['School', 'Provider', 'Status', [['Lincoln Elementary', 'Clever', 'Connected'], ['Westside Middle', 'ClassLink', 'Connected'], ['Maplewood Academy', 'Clever', 'Connected'], ['Riverdale Elementary', '—', 'Not connected']]],
+      sso: ['Provider', 'Scope', 'Status', [['Google Workspace', 'Staff + families', 'Connected'], ['Clever SSO', 'Students', 'Connected'], ['Microsoft Entra', 'Staff', 'Available']]],
+      branding: ['Asset', 'Surface', 'Status', [['District logo', 'Portal + emails', 'Set'], ['Primary color', 'Portal', 'Set'], ['Welcome email', 'Onboarding', 'Draft']]],
+      reports: ['Report', 'Scope', 'Updated', [['District progress', 'All schools', 'May 12'], ['IEP goals summary', 'All schools', 'May 10'], ['Engagement & attendance', 'All schools', 'May 8'], ['Pilot outcomes', 'Active pilots', 'May 5']]],
+      compliance: ['Framework', 'Last audit', 'Status', [['COPPA', 'Mar 2026', 'Compliant'], ['FERPA', 'Mar 2026', 'Compliant'], ['State (CA)', 'Feb 2026', 'Compliant'], ['SOC 2', 'Jan 2026', 'Compliant']]],
+      audit: ['Action', 'Actor', 'When', [['Connected SIS — Maplewood', 'Dr. Okafor', '2h ago'], ['Invited school admin', 'Dr. Okafor', '1d ago'], ['Updated branding', 'Dr. Okafor', '3d ago'], ['Ran compliance report', 'System', '5d ago']]],
+      billing: ['Item', 'Detail', 'Status', [['District plan', '8,900 seats · annual', 'Active'], ['Next invoice', '$72,000 · Aug 2026', 'Scheduled'], ['Payment method', 'PO / Net-30', 'On file'], ['Add-on: Expansion tutors', '3 schools', 'Active']]],
+    };
+    const genStat = (c) => 'font-size:11.5px;font-weight:800;color:' + (/Active|Connected|Compliant|Set|On file|Scheduled/.test(c) ? '#0D9488' : /Onboarding|Invited|Draft|Available|Pending/.test(c) ? '#D97706' : /Not connected/.test(c) ? '#DC2626' : '#57536E') + ';';
+    const STATS = {
+      schools: [['Schools', '24', '#0D9488', 'in district'], ['Onboarding', '1', '#D97706', 'Riverdale'], ['Avg mastery', '73%', '#7C3AED', '+5% 30d']],
+      learners: [['Learners', '8,900', '#0D9488', '+340 30d'], ['With IEP', '2,140', '#7C3AED', 'tracked'], ['Active today', '4,210', '#0EA5E9', 'engaged']],
+      parents: [['Guardians', '6,720', '#0D9488', 'linked'], ['Caregivers', '410', '#7C3AED', 'invited'], ['Pending invites', '38', '#D97706', '< 7 days']],
+      iep: [['Active IEPs', '440', '#0D9488', 'district-wide'], ['Reviews due', '25', '#D97706', '30 days'], ['On-time rate', '96%', '#10B981', '+2%']],
+      sis: [['Connected', '22', '#0D9488', 'of 24 schools'], ['Pending', '1', '#D97706', 'Riverdale'], ['Last sync', '2h ago', '#57536E', 'Clever']],
+      sso: [['Providers', '2', '#0D9488', 'connected'], ['Staff on SSO', '100%', '#10B981', 'enforced'], ['Families on SSO', '78%', '#7C3AED', 'opt-in']],
+      branding: [['Assets set', '2 of 3', '#0D9488', 'configured'], ['Portal theme', 'Live', '#10B981', 'published'], ['Email template', 'Draft', '#D97706', 'in review']],
+      reports: [['Reports', '12', '#0D9488', 'available'], ['Scheduled', '4', '#7C3AED', 'monthly'], ['Last run', 'May 12', '#57536E', 'progress']],
+      compliance: [['Score', '96%', '#10B981', 'Strong'], ['Frameworks', '4', '#0D9488', 'current'], ['Open findings', '0', '#10B981', 'clean']],
+      audit: [['Events 24h', '210', '#0D9488', 'logged'], ['Privileged', '14', '#D97706', 'reviewed'], ['Retention', '7 yrs', '#57536E', 'immutable']],
+      billing: [['Plan', 'District', '#0D9488', 'annual'], ['Seats', '8,900', '#7C3AED', 'provisioned'], ['Next invoice', '$72k', '#57536E', 'Aug 2026']],
+    };
+    const ACTION = { schools: '+ Add school', learners: 'Export', parents: '+ Invite parent', iep: 'Export', sis: '+ Connect SIS', sso: '+ Add provider', branding: 'Edit branding', reports: 'Run report', compliance: 'Download report', audit: 'Export log', billing: 'Manage plan' };
+    const g = GEN[s.page];
+    const genRows = g ? g[3].map((row) => ({ a: row[0], b: row[1], c: row[2], cStyle: genStat(row[2]), onView: () => this.setState({ modal: 'view', gv: { c0: g[0], c1: g[1], c2: g[2], a: row[0], b: row[1], cc: row[2] } }) })) : [];
+    const genStats = (STATS[s.page] || []).map(([label, value, color, sub]) => ({ label, value, color, sub }));
+    const f = s.form || {};
+    const gv = s.gv || { c0: '', c1: '', c2: '', a: '', b: '', cc: '' };
+
+    return {
+      navGroups, pageTitle: meta[0], pageSub: meta[1],
+      isOverview: s.page === 'overview', isGeneric: s.page !== 'overview',
+      kpis, setupSteps, pilots, activity,
+      genCol0: g ? g[0] : '', genCol1: g ? g[1] : '', genCol2: g ? g[2] : '', genRows, genStats,
+      genAction: ACTION[s.page] || 'Add', genSearch: 'Search ' + (meta[0] || '').toLowerCase() + '…',
+      toast: s.toast,
+      modalView: s.modal === 'view', modalAdd: s.modal === 'add', modalOpen: !!s.modal, gv,
+      stopProp: (e) => e.stopPropagation(), closeModal: () => this.setState({ modal: null, form: {} }),
+      manageItem: () => { const t = (s.gv && s.gv.a) || 'item'; this.setState({ modal: null, form: {} }); this.toast('Managing ' + t + '…'); },
+      fAddName: { value: f.name || '', onInput: (e) => this.setF('name', e.target.value) },
+      isSchoolsAdd: s.modal === 'add' && s.page === 'schools', notSchoolsAdd: !(s.modal === 'add' && s.page === 'schools'),
+      fAdminEmail: { value: f.adminEmail || '', onInput: (e) => this.setF('adminEmail', e.target.value) },
+      fSeats: { value: f.seats || '', onInput: (e) => this.setF('seats', e.target.value) },
+      confirmAdd: () => { const nm = f.name || 'New item'; const seats = f.seats; this.setState({ modal: null, form: {} }); this.toast(s.page === 'schools' ? (nm + ' added · ' + (seats || '0') + ' seats provisioned · admin invited ✓') : (nm + ' created ✓')); },
+      goPilots: () => this.setState({ page: 'reports' }), goSis: () => this.setState({ page: 'sis' }),
+      userMenuOpen: s.userOpen, toggleUserMenu: () => this.setState((st) => ({ userOpen: !st.userOpen })), closeUserMenu: () => this.setState({ userOpen: false }),
+      goSettings: () => this.setState({ page: 'compliance', userOpen: false }),
+      genActionClick: () => this.setState({ modal: 'add', form: {} }),
+    };
+  }
+}
+</script>
+</body>
+</html>

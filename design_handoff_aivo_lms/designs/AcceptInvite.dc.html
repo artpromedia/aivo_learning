@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Nunito',sans-serif;background:#F4F1FA;color:#1C1733;}
+  @keyframes floaty{0%,100%{transform:translateY(0);}50%{transform:translateY(-9px);}}
+  @keyframes pop{from{opacity:0;transform:scale(0.96);}to{opacity:1;transform:scale(1);}}
+</style>
+</helmet>
+<div style="min-height:100vh;font-family:'Nunito',sans-serif;background:radial-gradient(ellipse 70% 50% at 50% 0%,#F1EAFE 0%,transparent 55%),#F4F1FA;display:flex;flex-direction:column;">
+  <header style="display:flex;align-items:center;justify-content:space-between;padding:18px 28px;max-width:1080px;margin:0 auto;width:100%;">
+    <img src="assets/aivo-logo-purple.png" alt="AIVO Learning" style="height:30px;width:auto;">
+    <span style="display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:800;color:#5B5470;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Secure invitation</span>
+  </header>
+
+  <main style="flex:1;display:flex;align-items:center;justify-content:center;padding:20px 24px 60px;">
+
+    <!-- INVITE LANDING -->
+    <sc-if value="{{ isLanding }}" hint-placeholder-val="{{ true }}">
+    <div style="max-width:540px;width:100%;background:#fff;border-radius:26px;box-shadow:0 30px 70px -28px rgba(124,58,237,0.34);padding:36px;animation:pop 0.4s ease;">
+      <div style="display:flex;justify-content:center;margin-bottom:8px;"><img src="assets/mascot-coach.png" style="width:120px;height:auto;animation:floaty 6s ease-in-out infinite;"></div>
+      <div style="display:inline-flex;align-items:center;gap:7px;background:{{ roleBg }};color:{{ roleColor }};border-radius:9999px;padding:6px 14px;font-size:12.5px;font-weight:800;margin:0 auto 14px;display:flex;width:max-content;">{{ roleIco }}You're invited as {{ roleLabel }}</div>
+      <h1 style="font-family:'Fredoka';font-weight:700;font-size:27px;color:#1C1733;text-align:center;margin:0 0 8px;line-height:1.2;">{{ inviterName }} invited you to support {{ learnerName }}</h1>
+      <p style="font-size:15px;color:#5B5470;text-align:center;line-height:1.55;margin:0 0 22px;">{{ blurb }}</p>
+
+      <div style="background:#FAF8FE;border:1px solid #ECE7F6;border-radius:18px;padding:18px;margin-bottom:14px;">
+        <div style="font-size:11px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;color:#A8A0BC;margin-bottom:12px;">What you'll be able to see</div>
+        <sc-for list="{{ perms }}" as="p" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:11px;padding:7px 0;"><span style="width:26px;height:26px;border-radius:8px;background:#ECFDF5;display:flex;align-items:center;justify-content:center;flex:none;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span style="font-size:14px;color:#2A2540;font-weight:600;">{{ p }}</span></div></sc-for>
+      </div>
+      <div style="display:flex;align-items:center;gap:11px;background:#EEE9FB;border-radius:14px;padding:13px 15px;margin-bottom:22px;"><span style="width:36px;height:36px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;">📧</span><div><div style="font-size:13px;font-weight:800;color:#1C1733;">{{ inviteEmail }}</div><div style="font-size:12px;color:#8A82A0;">Invitation sent {{ sentWhen }} · expires in 7 days</div></div></div>
+
+      <button onClick="{{ accept }}" style="width:100%;height:54px;border:none;border-radius:16px;background:linear-gradient(90deg,#8B5CF6,#7C3AED);color:#fff;font-family:'Fredoka';font-weight:600;font-size:18px;cursor:pointer;box-shadow:0 14px 30px rgba(124,58,237,0.3);margin-bottom:10px;">Accept &amp; join the team</button>
+      <button onClick="{{ openDecline }}" style="width:100%;height:48px;border:none;background:none;color:#8A82A0;font-weight:800;font-size:14.5px;cursor:pointer;">Decline invitation</button>
+      <p style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#A8A0BC;margin:10px 0 0;line-height:1.5;"><svg style="flex:none;margin-top:1px;" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A8A0BC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.5 8 8 11 4.5-3 8-6 8-11V5l-8-3Z"/></svg>{{ inviterName }} controls your access and can change or remove it anytime. You'll only ever see what they share.</p>
+    </div>
+    </sc-if>
+
+    <!-- DECLINE CONFIRM -->
+    <sc-if value="{{ isDecline }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:460px;width:100%;background:#fff;border-radius:24px;box-shadow:0 24px 60px -28px rgba(124,58,237,0.3);padding:32px;text-align:center;animation:pop 0.35s ease;">
+      <div style="width:64px;height:64px;border-radius:50%;background:#FEF2F2;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></div>
+      <h1 style="font-family:'Fredoka';font-weight:700;font-size:23px;color:#1C1733;margin:0 0 8px;">Decline this invitation?</h1>
+      <p style="font-size:14.5px;color:#5B5470;line-height:1.55;margin:0 0 22px;">{{ inviterName }} will be notified. You can always be re-invited later.</p>
+      <button onClick="{{ confirmDecline }}" style="width:100%;height:50px;border:none;border-radius:14px;background:#FEE2E2;color:#B91C1C;font-weight:800;font-size:15px;cursor:pointer;margin-bottom:9px;">Yes, decline</button>
+      <button onClick="{{ backToLanding }}" style="width:100%;height:46px;border:none;background:none;color:#7C3AED;font-weight:800;font-size:14.5px;cursor:pointer;">Go back</button>
+    </div>
+    </sc-if>
+
+    <!-- ACCEPTED -->
+    <sc-if value="{{ isAccepted }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:480px;width:100%;background:#fff;border-radius:26px;box-shadow:0 24px 60px -28px rgba(124,58,237,0.3);padding:38px 32px;text-align:center;animation:pop 0.4s ease;">
+      <div style="width:74px;height:74px;border-radius:50%;background:#ECFDF5;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <h1 style="font-family:'Fredoka';font-weight:700;font-size:26px;color:#1C1733;margin:0 0 8px;">You're on the team! 🎉</h1>
+      <p style="font-size:15px;color:#5B5470;line-height:1.6;margin:0 0 8px;">Welcome — you're now supporting <b>{{ learnerName }}</b> as {{ roleLabel }}. {{ inviterName }} has been notified.</p>
+      <sc-if value="{{ needsAccount }}" hint-placeholder-val="{{ true }}"><p style="font-size:13.5px;color:#8A82A0;line-height:1.5;margin:0 0 22px;">Set up your free account to get started — it takes a minute.</p></sc-if>
+      <sc-if value="{{ hasAccount }}" hint-placeholder-val="{{ false }}"><p style="font-size:13.5px;color:#8A82A0;line-height:1.5;margin:0 0 22px;">Jump straight into your dashboard.</p></sc-if>
+      <a href="{{ ctaHref }}" style="display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:54px;border-radius:16px;background:linear-gradient(90deg,#8B5CF6,#7C3AED);color:#fff;font-family:'Fredoka';font-weight:600;font-size:17px;text-decoration:none;box-shadow:0 14px 30px rgba(124,58,237,0.3);">{{ ctaLabel }}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    </sc-if>
+  </main>
+
+  <!-- role + scenario switcher (demo) -->
+  <div style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:6px;background:#fff;border:1px solid #ECEAF5;border-radius:9999px;padding:6px;box-shadow:0 10px 30px rgba(40,25,90,0.16);z-index:40;flex-wrap:wrap;justify-content:center;max-width:94%;">
+    <sc-for list="{{ scenarios }}" as="sc" hint-placeholder-count="4"><button onClick="{{ sc.onClick }}" style="{{ sc.style }}">{{ sc.label }}</button></sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { screen: 'landing', scenario: 'teacher', account: false };
+
+  renderVals() {
+    const s = this.state;
+    const icP = (p, c) => React.createElement('svg', { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: c, strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: p }));
+
+    // Each scenario = who invited whom. Mirrors TeamHub (parent→team) + TeacherApp (teacher→parent).
+    const SC = {
+      teacher: { role: 'Teacher', inviter: 'Sarah Hill', inviterRole: 'Parent', learner: 'Liam', email: 'a.johnson@school.edu', app: 'TeacherApp.dc.html', color: '#0D7E72', bg: '#E6F7F4', path: 'M22 10v6M2 10l10-5 10 5-10 5zM6 12v5c3 3 9 3 12 0v-5',
+        blurb: "Sarah would like you to join Liam's care team so you can align classwork with his AIVO learning and track IEP goals together.",
+        perms: ['Liam’s progress & mastery', 'IEP goals and reviews', 'Messages with the family'] },
+      therapist: { role: 'Therapist', inviter: 'Sarah Hill', inviterRole: 'Parent', learner: 'Liam', email: 'd.reyes@therapy.co', app: 'TherapistApp.dc.html', color: '#6D28D9', bg: '#F3EEFE', path: 'M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',
+        blurb: "Sarah invited you to support Liam's speech goals. You'll be able to contribute therapy goals that feed into his IEP.",
+        perms: ['Liam’s therapy goals', 'Session notes & scheduling', 'Messages with the family'] },
+      caregiver: { role: 'Caregiver', inviter: 'Sarah Hill', inviterRole: 'Parent', learner: 'Liam', email: 'lee.family@email.com', app: 'CaregiverApp.dc.html', color: '#B45309', bg: '#FBEFD9', path: 'M17 21v-2a4 4 0 0 0-3-3.9M9 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+        blurb: "Sarah wants you to help cheer Liam on. You'll see his progress and be able to send encouragement — billing and privacy stay with Sarah.",
+        perms: ['Liam’s progress (view only)', 'Send encouragement', 'Messages with the family'] },
+      parent: { role: 'Parent', inviter: 'Ms. Alvarez', inviterRole: 'Teacher', learner: 'Liam', email: 'sarah.hill@example.com', app: 'ParentApp.dc.html', color: '#7C3AED', bg: '#EFEAFB', path: 'M19 14c1.5-1.5 3-3.3 3-5.5A3.5 3.5 0 0 0 15.5 6 3.5 3.5 0 0 0 9 8.5c0 2.2 1.5 4 3 5.5l3 3z',
+        blurb: "Ms. Alvarez set up Liam in AIVO at school and invited you to join as his parent — so you can follow his learning and shape his plan at home.",
+        perms: ['Liam’s full learning dashboard', 'IEP goals, reports & consent', 'Messages with the school team'] },
+    };
+    const sc = SC[s.scenario] || SC.teacher;
+    // parent being invited by teacher → needs to create/claim account; others assume invited email
+    const needsAccount = s.scenario === 'parent' || s.scenario === 'caregiver';
+
+    const scenarios = [['teacher', 'Parent → Teacher'], ['therapist', 'Parent → Therapist'], ['caregiver', 'Parent → Caregiver'], ['parent', 'Teacher → Parent']].map(([id, label]) => ({
+      label, onClick: () => this.setState({ scenario: id, screen: 'landing' }),
+      style: 'border:none;border-radius:9999px;padding:8px 13px;font-family:Nunito;font-weight:800;font-size:12px;cursor:pointer;background:' + (s.scenario === id ? 'linear-gradient(90deg,#8B5CF6,#7C3AED)' : 'transparent') + ';color:' + (s.scenario === id ? '#fff' : '#5B5470') + ';',
+    }));
+
+    return {
+      isLanding: s.screen === 'landing', isDecline: s.screen === 'decline', isAccepted: s.screen === 'accepted',
+      roleLabel: sc.role, roleColor: sc.color, roleBg: sc.bg, roleIco: icP(sc.path, sc.color),
+      inviterName: sc.inviter, learnerName: sc.learner, inviteEmail: sc.email, sentWhen: 'today',
+      blurb: sc.blurb, perms: sc.perms,
+      needsAccount, hasAccount: !needsAccount,
+      ctaHref: needsAccount ? 'Auth.dc.html' : sc.app,
+      ctaLabel: needsAccount ? 'Set up my account' : 'Go to my dashboard',
+      scenarios,
+      accept: () => this.setState({ screen: 'accepted' }),
+      openDecline: () => this.setState({ screen: 'decline' }),
+      confirmDecline: () => this.setState({ screen: 'landing' }),
+      backToLanding: () => this.setState({ screen: 'landing' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Nunito',sans-serif;background:#EEE9F6;}
+  .ph-mask{-webkit-mask-image:radial-gradient(ellipse 62% 60% at 50% 47%,#000 58%,transparent 80%);mask-image:radial-gradient(ellipse 62% 60% at 50% 47%,#000 58%,transparent 80%);}
+  @keyframes blob{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(20px,-16px) scale(1.05);}}
+  @keyframes floaty{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+</style>
+</helmet>
+<sc-if value="{{ ackShown }}" hint-placeholder-val="{{ false }}"><div style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;background:#1C1733;color:#fff;border-radius:12px;padding:12px 20px;font-weight:700;font-size:14px;box-shadow:0 14px 34px rgba(0,0,0,0.22);">{{ ackMsg }}</div></sc-if>
+<div style="min-height:100vh;font-family:'Nunito',sans-serif;">
+
+  <!-- switcher chrome -->
+  <div style="position:sticky;top:0;z-index:40;background:rgba(255,255,255,0.88);backdrop-filter:blur(10px);border-bottom:1px solid #E2E8F0;">
+    <div style="max-width:1180px;margin:0 auto;padding:11px 22px;display:flex;align-items:center;gap:16px;">
+      <a href="AIVO.dc.html" style="display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:#475569;font-weight:800;font-size:14px;white-space:nowrap;">← Hub</a>
+      <span style="width:1px;height:22px;background:#E2E8F0;"></span>
+      {{ switcher }}
+    </div>
+  </div>
+
+  <!-- stage -->
+  <div style="background:radial-gradient(ellipse 70% 50% at 20% 0%,#F1EAFE 0%,transparent 55%),radial-gradient(ellipse 60% 50% at 100% 100%,#FFF4E0 0%,transparent 55%),#F4F1FA;min-height:calc(100vh - 56px);padding:46px 24px 64px;">
+
+    <!-- ============ SIGN IN ============ -->
+    <sc-if value="{{ isSignin }}" hint-placeholder-val="{{ true }}">
+    <div style="max-width:1040px;margin:0 auto;display:flex;gap:36px;align-items:center;">
+      <div style="flex:0 0 510px;background:#fff;border-radius:30px;padding:40px 44px;box-shadow:0 30px 70px -24px rgba(124,58,237,0.30);border:1px solid #fff;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;margin-bottom:22px;">
+          <img src="assets/aivo-logo-purple.png" alt="AIVO Learning" style="height:46px;width:auto;display:block;">
+        </div>
+
+        <div style="display:flex;padding:6px;background:#F1F5F9;border-radius:15px;gap:6px;margin-bottom:24px;">
+          <button onClick="{{ setAdult }}" style="{{ segAdult }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg>Adult</button>
+          <button onClick="{{ setLearner }}" style="{{ segLearner }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg>Learner</button>
+        </div>
+
+        <h1 style="font-family:'Fredoka';font-weight:700;font-size:30px;color:#0F172A;text-align:center;margin:0 0 6px;">Welcome back</h1>
+        <p style="text-align:center;color:#64748B;font-size:15px;margin:0 0 18px;">Sign in to continue supporting your learner.</p>
+
+        <label style="display:block;font-size:14px;font-weight:700;color:#334155;margin-bottom:8px;">I'm signing in as a…</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px;">
+          <sc-for list="{{ adultRoles }}" as="r" hint-placeholder-count="4"><button onClick="{{ r.onClick }}" style="{{ r.style }}"><span style="{{ r.iconWrap }}">{{ r.icoEl }}</span>{{ r.label }}</button></sc-for>
+        </div>
+
+        <label style="display:block;font-size:14px;font-weight:700;color:#334155;margin-bottom:8px;">Email</label>
+        <div style="position:relative;margin-bottom:7px;">
+          <svg style="position:absolute;left:15px;top:50%;transform:translateY(-50%);" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg>
+          <input value="parent@example.com" style="width:100%;height:54px;padding:0 16px 0 44px;border-radius:16px;background:#fff;border:2px solid #7C3AED;box-shadow:0 0 0 4px rgba(124,58,237,0.14);font-family:'Nunito';font-size:16px;color:#0F172A;outline:none;">
+        </div>
+        <p style="font-size:13px;color:#94A3B8;margin:0 0 18px;">Use the email address associated with your AIVO Learning account.</p>
+
+        <label style="display:block;font-size:14px;font-weight:700;color:#334155;margin-bottom:8px;">Password</label>
+        <div style="position:relative;margin-bottom:9px;">
+          <svg style="position:absolute;left:15px;top:50%;transform:translateY(-50%);" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input type="{{ pwType }}" value="supersecret123" style="width:100%;height:54px;padding:0 46px 0 44px;border-radius:16px;background:#fff;border:2px solid #FECACA;font-family:'Nunito';font-size:16px;color:#0F172A;outline:none;">
+          <button onClick="{{ toggleShowPw }}" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#94A3B8;display:flex;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+        <p style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#EF4444;margin:0 0 12px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.5"/></svg>That password doesn’t look right. Please try again.</p>
+        <button onClick="{{ goForgot }}" style="background:none;border:none;padding:0;cursor:pointer;font-weight:800;font-size:14px;color:#7C3AED;margin-bottom:22px;">Forgot password?</button>
+
+        <a href="{{ signinHref }}" style="width:100%;height:54px;border:none;border-radius:16px;background:linear-gradient(90deg,#7C3AED,#6D28D9);color:#fff;font-family:'Fredoka';font-weight:600;font-size:18px;cursor:pointer;box-shadow:0 14px 30px rgba(124,58,237,0.30);display:flex;align-items:center;justify-content:center;text-decoration:none;">Sign in as {{ signinRoleLabel }}</a>
+
+        <div style="display:flex;align-items:center;gap:14px;margin:18px 0;"><span style="flex:1;height:1px;background:#E2E8F0;"></span><span style="font-size:13px;font-weight:700;color:#94A3B8;">or</span><span style="flex:1;height:1px;background:#E2E8F0;"></span></div>
+
+        <button onClick="{{ goSso }}" style="width:100%;height:54px;border:1.5px solid #DDD6FE;border-radius:16px;background:#fff;color:#7C3AED;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-5h6v5"/></svg>Continue with your school or district SSO</button>
+
+        <p style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#94A3B8;margin:22px 0 0;line-height:1.5;"><svg style="flex:none;margin-top:1px;" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span><b style="color:#64748B;">Secure sign-in powered by AIVO.</b> Your information is encrypted and always protected.</span></p>
+      </div>
+
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 10px;">
+        <div style="display:flex;justify-content:center;margin-bottom:6px;"><img src="assets/mascot-coach.png" class="ph-mask" style="width:300px;height:auto;animation:floaty 6s ease-in-out infinite;"></div>
+        <h2 style="font-family:'Fredoka';font-weight:700;font-size:30px;line-height:1.2;color:#0F172A;margin:0 0 14px;">We’re here to help<br>your learner <span style="color:#7C3AED;">thrive.</span></h2>
+        <p style="font-size:16px;line-height:1.6;color:#64748B;margin:0 0 22px;max-width:380px;">From progress updates to personalized support, AIVO Learning gives you the tools and insights to support every step of their learning journey.</p>
+        <div style="display:flex;align-items:center;gap:12px;background:#E6F7F4;border:1px solid #CCEFEA;border-radius:16px;padding:14px 18px;max-width:380px;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.5 8 8 11 4.5-3 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg><span style="font-size:13px;color:#475569;line-height:1.45;">AIVO is trusted by school districts across the country to keep families’ data safe and secure.</span></div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ============ SIGN UP ============ -->
+    <sc-if value="{{ isSignup }}" hint-placeholder-val="{{ true }}">
+    <div style="max-width:1040px;margin:0 auto;display:flex;gap:36px;align-items:center;">
+      <div style="flex:0 0 510px;background:#fff;border-radius:30px;padding:38px 44px;box-shadow:0 30px 70px -24px rgba(124,58,237,0.30);border:1px solid #fff;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;margin-bottom:18px;">
+          <img src="assets/aivo-logo-purple.png" alt="AIVO Learning" style="height:46px;width:auto;display:block;">
+        </div>
+        <h1 style="font-family:'Fredoka';font-weight:700;font-size:30px;color:#0F172A;text-align:center;margin:0 0 6px;">Create your account</h1>
+        <p style="text-align:center;color:#64748B;font-size:15px;margin:0 0 24px;">Join AIVO Learning and start your family’s learning journey today.</p>
+
+        <label style="display:block;font-size:14px;font-weight:700;color:#334155;margin-bottom:8px;">Full name</label>
+        <div style="position:relative;margin-bottom:18px;">
+          <svg style="position:absolute;left:15px;top:50%;transform:translateY(-50%);" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg>
+          <input placeholder="Enter your full name" style="width:100%;height:54px;padding:0 16px 0 44px;border-radius:16px;background:#F8FAFC;border:2px solid #F1F5F9;font-family:'Nunito';font-size:16px;color:#0F172A;outline:none;">
+        </div>
+        <label style="display:block;font-size:14px;font-weight:700;color:#334155;margin-bottom:8px;">Email</label>
+        <div style="position:relative;margin-bottom:7px;">
+          <svg style="position:absolute;left:15px;top:50%;transform:translateY(-50%);" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg>
+          <input placeholder="name@example.com" style="width:100%;height:54px;padding:0 16px 0 44px;border-radius:16px;background:#F8FAFC;border:2px solid #F1F5F9;font-family:'Nunito';font-size:16px;color:#0F172A;outline:none;">
+        </div>
+        <p style="font-size:13px;color:#94A3B8;margin:0 0 18px;">Use the email address you check most often.</p>
+
+        <label style="display:block;font-size:14px;font-weight:700;color:#334155;margin-bottom:8px;">Password</label>
+        <div style="position:relative;margin-bottom:7px;">
+          <svg style="position:absolute;left:15px;top:50%;transform:translateY(-50%);" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input type="{{ pwType }}" value="mypassword123!" style="width:100%;height:54px;padding:0 46px 0 44px;border-radius:16px;background:#F8FAFC;border:2px solid #F1F5F9;font-family:'Nunito';font-size:16px;color:#0F172A;outline:none;">
+          <button onClick="{{ toggleShowPw }}" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#94A3B8;display:flex;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+        <p style="font-size:13px;color:#94A3B8;margin:0 0 18px;">At least 8 characters with a mix of letters, numbers, and symbols.</p>
+
+        <label style="display:block;font-size:14px;font-weight:700;color:#334155;margin-bottom:8px;">I am a…</label>
+        <div style="display:flex;align-items:center;gap:14px;border:2px solid #7C3AED;background:#F6F2FE;border-radius:16px;padding:14px 16px;margin-bottom:24px;">
+          <span style="width:20px;height:20px;border-radius:50%;border:2px solid #7C3AED;display:flex;align-items:center;justify-content:center;flex:none;"><span style="width:9px;height:9px;border-radius:50%;background:#7C3AED;"></span></span>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1a6 6 0 0 1 12 0v1"/><path d="M16 5.5a3 3 0 0 1 0 5.4M18 20v-1a5.5 5.5 0 0 0-3-4.9"/></svg>
+          <div style="flex:1;"><div style="font-weight:800;color:#0F172A;font-size:15px;">Parent or caregiver</div><div style="font-size:13px;color:#64748B;">I’ll be supporting a learner</div></div>
+        </div>
+
+        <button onClick="{{ ack }}" style="width:100%;height:54px;border:none;border-radius:16px;background:linear-gradient(90deg,#7C3AED,#6D28D9);color:#fff;font-family:'Fredoka';font-weight:600;font-size:18px;cursor:pointer;box-shadow:0 14px 30px rgba(124,58,237,0.30);">Create account</button>
+        <div style="display:flex;align-items:center;gap:14px;margin:16px 0;"><span style="flex:1;height:1px;background:#E2E8F0;"></span><span style="font-size:13px;font-weight:700;color:#94A3B8;">or</span><span style="flex:1;height:1px;background:#E2E8F0;"></span></div>
+        <button onClick="{{ ack }}" style="width:100%;height:52px;border:1.5px solid #DDD6FE;border-radius:16px;background:#fff;color:#7C3AED;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.5 8 8 11 4.5-3 8-6 8-11V5l-8-3Z"/></svg>Join the waitlist for early access</button>
+        <p style="text-align:center;font-size:14px;color:#64748B;margin:18px 0 0;">Already have an account? <button onClick="{{ goSignin }}" style="background:none;border:none;padding:0;cursor:pointer;font-weight:800;color:#7C3AED;font-size:14px;">Sign in</button></p>
+      </div>
+
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 10px;">
+        <div style="display:flex;justify-content:center;margin-bottom:6px;"><img src="assets/mascot-coach.png" class="ph-mask" style="width:300px;height:auto;animation:floaty 6s ease-in-out infinite;"></div>
+        <h2 style="font-family:'Fredoka';font-weight:700;font-size:30px;line-height:1.2;color:#0F172A;margin:0 0 14px;">Designed for families.<br>Built for <span style="color:#7C3AED;">growth.</span></h2>
+        <p style="font-size:16px;line-height:1.6;color:#64748B;margin:0 0 22px;max-width:380px;">Create your free AIVO Learning account to personalize your experience, track progress, and get helpful support every step of the way.</p>
+        <div style="display:flex;align-items:center;gap:12px;background:#E6F7F4;border:1px solid #CCEFEA;border-radius:16px;padding:14px 18px;max-width:380px;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.5 8 8 11 4.5-3 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg><span style="font-size:13px;color:#475569;line-height:1.45;">AIVO is trusted by school districts across the country to keep families’ data safe and secure.</span></div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ============ FORGOT PASSWORD ============ -->
+    <sc-if value="{{ isForgot }}" hint-placeholder-val="{{ true }}">
+    <div style="max-width:1040px;margin:0 auto;display:flex;gap:36px;align-items:center;">
+      <div style="flex:0 0 510px;background:#fff;border-radius:30px;padding:40px 44px;box-shadow:0 30px 70px -24px rgba(124,58,237,0.30);border:1px solid #fff;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;margin-bottom:18px;">
+          <img src="assets/aivo-logo-purple.png" alt="AIVO Learning" style="height:46px;width:auto;display:block;">
+        </div>
+        <div style="display:flex;padding:6px;background:#F1F5F9;border-radius:15px;gap:6px;margin-bottom:24px;">
+          <button onClick="{{ setAdult }}" style="{{ segAdult }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg>Adult</button>
+          <button onClick="{{ setLearner }}" style="{{ segLearner }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg>Learner</button>
+        </div>
+        <h1 style="font-family:'Fredoka';font-weight:700;font-size:30px;color:#0F172A;text-align:center;margin:0 0 6px;">Forgot your password?</h1>
+        <p style="text-align:center;color:#64748B;font-size:15px;margin:0 0 26px;line-height:1.5;">Enter your email address and we’ll send you a link to reset your password.</p>
+        <label style="display:block;font-size:14px;font-weight:700;color:#334155;margin-bottom:8px;">Email</label>
+        <div style="position:relative;margin-bottom:8px;">
+          <input value="parent@example.com" style="width:100%;height:54px;padding:0 16px;border-radius:16px;background:#fff;border:2px solid #7C3AED;box-shadow:0 0 0 4px rgba(124,58,237,0.14);font-family:'Nunito';font-size:16px;color:#0F172A;outline:none;">
+        </div>
+        <p style="font-size:13px;color:#94A3B8;margin:0 0 22px;">We’ll email you a link to reset your password.</p>
+        <button onClick="{{ ack }}" style="width:100%;height:54px;border:none;border-radius:16px;background:linear-gradient(90deg,#7C3AED,#6D28D9);color:#fff;font-family:'Fredoka';font-weight:600;font-size:18px;cursor:pointer;box-shadow:0 14px 30px rgba(124,58,237,0.30);">Send reset link</button>
+        <div style="display:flex;align-items:center;gap:14px;margin:16px 0;"><span style="flex:1;height:1px;background:#E2E8F0;"></span><span style="font-size:13px;font-weight:700;color:#94A3B8;">or</span><span style="flex:1;height:1px;background:#E2E8F0;"></span></div>
+        <button onClick="{{ goSignin }}" style="width:100%;background:none;border:none;cursor:pointer;font-weight:800;font-size:15px;color:#7C3AED;display:flex;align-items:center;justify-content:center;gap:8px;">← Back to sign in</button>
+        <p style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#94A3B8;margin:22px 0 0;line-height:1.5;"><svg style="flex:none;margin-top:1px;" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span><b style="color:#64748B;">Secure password recovery powered by AIVO.</b> Your information is encrypted and always protected.</span></p>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 10px;">
+        <div style="display:flex;justify-content:center;margin-bottom:18px;"><img src="assets/mascot-coach.png" class="ph-mask" style="width:280px;height:auto;animation:floaty 6s ease-in-out infinite;"></div>
+        <div style="background:#E6F7F4;border:1px solid #CCEFEA;border-radius:22px;padding:28px;text-align:center;max-width:360px;">
+          <div style="width:58px;height:58px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;position:relative;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg><span style="position:absolute;right:8px;bottom:8px;width:16px;height:16px;border-radius:50%;background:#10B981;border:2px solid #fff;"></span></div>
+          <h3 style="font-family:'Fredoka';font-weight:700;font-size:21px;color:#0F172A;margin:0 0 10px;">Check your email</h3>
+          <p style="font-size:14px;line-height:1.6;color:#475569;margin:0;">If an account matches the email you entered, we’ve sent a password reset link with next steps. Be sure to check your inbox and spam folder.</p>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ============ OTP / VERIFY ============ -->
+    <sc-if value="{{ isOtp }}" hint-placeholder-val="{{ true }}">
+    <div style="max-width:1040px;margin:0 auto;display:flex;gap:36px;align-items:center;">
+      <div style="flex:0 0 510px;background:#fff;border-radius:30px;padding:40px 44px;box-shadow:0 30px 70px -24px rgba(124,58,237,0.30);border:1px solid #fff;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;margin-bottom:18px;">
+          <img src="assets/aivo-logo-purple.png" alt="AIVO Learning" style="height:46px;width:auto;display:block;">
+        </div>
+        <div style="display:flex;padding:6px;background:#F1F5F9;border-radius:15px;gap:6px;margin-bottom:20px;">
+          <button onClick="{{ setAdult }}" style="{{ segAdult }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg>Adult</button>
+          <button onClick="{{ setLearner }}" style="{{ segLearner }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg>Learner</button>
+        </div>
+        <div style="display:flex;justify-content:center;margin-bottom:12px;"><span style="width:46px;height:46px;border-radius:50%;background:#E6F7F4;display:flex;align-items:center;justify-content:center;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.5 8 8 11 4.5-3 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></span></div>
+        <h1 style="font-family:'Fredoka';font-weight:700;font-size:30px;color:#0F172A;text-align:center;margin:0 0 6px;">Confirm it’s you</h1>
+        <p style="text-align:center;color:#64748B;font-size:15px;margin:0 0 18px;">We sent a 6-digit verification code to your phone.</p>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:0 2px;margin-bottom:18px;"><span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#334155;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>Text message ending in 42</span><button onClick="{{ ack }}" style="background:none;border:none;cursor:pointer;font-weight:800;color:#7C3AED;font-size:14px;">Edit</button></div>
+        <label style="display:block;font-size:14px;font-weight:700;color:#334155;margin-bottom:10px;">One-time code</label>
+        <div style="display:flex;gap:10px;margin-bottom:10px;">
+          <div style="flex:1;height:60px;border-radius:14px;border:2px solid #7C3AED;box-shadow:0 0 0 4px rgba(124,58,237,0.12);display:flex;align-items:center;justify-content:center;font-family:'Fredoka';font-weight:700;font-size:26px;color:#0F172A;">1</div>
+          <div style="flex:1;height:60px;border-radius:14px;border:2px solid #F1F5F9;display:flex;align-items:center;justify-content:center;font-family:'Fredoka';font-weight:700;font-size:26px;color:#0F172A;">2</div>
+          <div style="flex:1;height:60px;border-radius:14px;border:2px solid #F1F5F9;display:flex;align-items:center;justify-content:center;font-family:'Fredoka';font-weight:700;font-size:26px;color:#0F172A;">3</div>
+          <div style="flex:1;height:60px;border-radius:14px;border:2px solid #F1F5F9;display:flex;align-items:center;justify-content:center;font-family:'Fredoka';font-weight:700;font-size:26px;color:#0F172A;">4</div>
+          <div style="flex:1;height:60px;border-radius:14px;border:2px solid #F1F5F9;display:flex;align-items:center;justify-content:center;font-family:'Fredoka';font-weight:700;font-size:26px;color:#0F172A;">5</div>
+          <div style="flex:1;height:60px;border-radius:14px;border:2px solid #F1F5F9;display:flex;align-items:center;justify-content:center;font-family:'Fredoka';font-weight:700;font-size:26px;color:#0F172A;">6</div>
+        </div>
+        <p style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#EF4444;margin:0 0 18px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.5"/></svg>That code is invalid or has expired. Please try again.</p>
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;"><span style="flex:1;height:1px;background:#E2E8F0;"></span><span style="font-size:13px;font-weight:700;color:#94A3B8;white-space:nowrap;">Resend code <span style="color:#7C3AED;">00:28</span></span><span style="flex:1;height:1px;background:#E2E8F0;"></span></div>
+        <button onClick="{{ ack }}" style="width:100%;background:none;border:none;cursor:pointer;font-weight:800;font-size:15px;color:#7C3AED;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:20px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1a6 6 0 0 1 12 0v1"/><path d="M16 5.5a3 3 0 0 1 0 5.4"/></svg>Use another method</button>
+        <button onClick="{{ ack }}" style="width:100%;height:54px;border:none;border-radius:16px;background:linear-gradient(90deg,#7C3AED,#6D28D9);color:#fff;font-family:'Fredoka';font-weight:600;font-size:18px;cursor:pointer;box-shadow:0 14px 30px rgba(124,58,237,0.30);">Verify</button>
+        <p style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#94A3B8;margin:20px 0 0;line-height:1.5;"><svg style="flex:none;margin-top:1px;" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span><b style="color:#64748B;">We take your security seriously.</b> Your information is encrypted and always protected.</span></p>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 10px;">
+        <div style="display:flex;justify-content:center;margin-bottom:6px;"><img src="assets/mascot-coach.png" class="ph-mask" style="width:290px;height:auto;animation:floaty 6s ease-in-out infinite;"></div>
+        <h2 style="font-family:'Fredoka';font-weight:700;font-size:30px;line-height:1.2;color:#0F172A;margin:0 0 14px;">We’re here to help<br>your learner <span style="color:#7C3AED;">thrive.</span></h2>
+        <p style="font-size:16px;line-height:1.6;color:#64748B;margin:0 0 22px;max-width:380px;">From progress updates to personalized support, AIVO Learning gives you the tools and insights to support every step of their learning journey.</p>
+        <div style="display:flex;align-items:center;gap:12px;background:#E6F7F4;border:1px solid #CCEFEA;border-radius:16px;padding:14px 18px;max-width:380px;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.5 8 8 11 4.5-3 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg><span style="font-size:13px;color:#475569;line-height:1.45;">AIVO is trusted by school districts across the country to keep families’ data safe and secure.</span></div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ============ DISTRICT SSO ============ -->
+    <sc-if value="{{ isSso }}" hint-placeholder-val="{{ true }}">
+    <div style="max-width:1040px;margin:0 auto;display:flex;gap:36px;align-items:center;">
+      <div style="flex:0 0 510px;background:#fff;border-radius:30px;padding:40px 44px;box-shadow:0 30px 70px -24px rgba(124,58,237,0.30);border:1px solid #fff;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;margin-bottom:16px;">
+          <img src="assets/aivo-logo-purple.png" alt="AIVO Learning" style="height:46px;width:auto;display:block;">
+        </div>
+        <div style="display:flex;justify-content:center;margin-bottom:16px;"><span style="display:inline-flex;align-items:center;gap:7px;background:#F3EEFE;border-radius:9999px;padding:7px 14px;font-size:13px;font-weight:800;color:#7C3AED;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-5h6v5"/></svg>District Access</span></div>
+        <h1 style="font-family:'Fredoka';font-weight:700;font-size:28px;color:#0F172A;text-align:center;margin:0 0 6px;line-height:1.2;">Continue with<br>Maple Grove School District</h1>
+        <p style="text-align:center;color:#64748B;font-size:15px;margin:0 0 22px;line-height:1.5;">You’ll be redirected to your district’s secure sign-in to access AIVO Learning.</p>
+        <div style="display:flex;align-items:center;gap:14px;border:1.5px solid #F1F5F9;border-radius:18px;padding:16px;margin-bottom:18px;">
+          <span style="width:52px;height:52px;border-radius:50%;background:#F3EEFE;display:flex;align-items:center;justify-content:center;font-size:26px;flex:none;">🍁</span>
+          <div style="flex:1;"><div style="font-weight:800;color:#0F172A;font-size:16px;">Maple Grove School District</div><div style="font-size:13px;color:#94A3B8;margin:2px 0 6px;">maplegrove.k12.mn.us</div><span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:#0D9488;background:#E6F7F4;border-radius:9999px;padding:3px 9px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.5 8 8 11 4.5-3 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>Verified District</span></div>
+        </div>
+        <button onClick="{{ ack }}" style="width:100%;height:54px;border:none;border-radius:16px;background:linear-gradient(90deg,#7C3AED,#6D28D9);color:#fff;font-family:'Fredoka';font-weight:600;font-size:17px;cursor:pointer;box-shadow:0 14px 30px rgba(124,58,237,0.30);display:flex;align-items:center;justify-content:center;gap:10px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" fill="#F25022"/><rect x="13" y="3" width="8" height="8" fill="#7FBA00"/><rect x="3" y="13" width="8" height="8" fill="#00A4EF"/><rect x="13" y="13" width="8" height="8" fill="#FFB900"/></svg>Continue with Microsoft</button>
+        <div style="display:flex;align-items:center;gap:14px;margin:16px 0;"><span style="flex:1;height:1px;background:#E2E8F0;"></span><span style="font-size:13px;font-weight:700;color:#94A3B8;">or</span><span style="flex:1;height:1px;background:#E2E8F0;"></span></div>
+        <button onClick="{{ goSignin }}" style="width:100%;background:none;border:none;cursor:pointer;font-weight:800;font-size:15px;color:#7C3AED;margin-bottom:18px;">Use email instead</button>
+        <div style="display:flex;align-items:center;gap:12px;background:#E6F7F4;border:1px solid #CCEFEA;border-radius:16px;padding:13px 16px;">
+          <span style="width:22px;height:22px;border-radius:50%;border:3px solid #99E0D6;border-top-color:#0D9488;flex:none;"></span>
+          <div style="font-size:13px;color:#475569;line-height:1.4;"><b style="color:#0F172A;">You’ll be redirected in a few seconds…</b><br>If nothing happens, click the button above.</div>
+        </div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 10px;">
+        <div style="display:flex;justify-content:center;margin-bottom:6px;"><img src="assets/mascot-coach.png" class="ph-mask" style="width:290px;height:auto;animation:floaty 6s ease-in-out infinite;"></div>
+        <h2 style="font-family:'Fredoka';font-weight:700;font-size:30px;line-height:1.2;color:#0F172A;margin:0 0 14px;">We’re here to help<br>your district <span style="color:#7C3AED;">thrive.</span></h2>
+        <p style="font-size:16px;line-height:1.6;color:#64748B;margin:0 0 22px;max-width:380px;">AIVO Learning provides your community with the tools, support, and insights to help every learner succeed.</p>
+        <div style="display:flex;align-items:center;gap:12px;background:#E6F7F4;border:1px solid #CCEFEA;border-radius:16px;padding:14px 18px;max-width:380px;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.5 8 8 11 4.5-3 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg><span style="font-size:13px;color:#475569;line-height:1.45;">AIVO is trusted by school districts across the country to keep families’ data safe and secure.</span></div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ============ ADMIN SIGN IN ============ -->
+    <sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ true }}">
+    <div style="max-width:1000px;margin:0 auto;background:#fff;border-radius:30px;box-shadow:0 30px 70px -24px rgba(124,58,237,0.28);border:1px solid #fff;display:flex;overflow:hidden;">
+      <div style="flex:0 0 52%;padding:44px 48px;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;margin-bottom:22px;">
+          <img src="assets/aivo-logo-purple.png" alt="AIVO Learning" style="height:40px;width:auto;display:block;">
+          <span style="font-family:'Nunito';font-weight:800;font-size:11px;letter-spacing:0.32em;color:#06B6D4;text-transform:uppercase;">Admin</span>
+        </div>
+        <h1 style="font-family:'Fredoka';font-weight:700;font-size:27px;color:#0F172A;text-align:center;margin:0 0 6px;">Sign in to AIVO Admin</h1>
+        <p style="text-align:center;color:#64748B;font-size:15px;margin:0 0 24px;">Access the admin platform for staff and administrators.</p>
+        <label style="display:block;font-size:14px;font-weight:700;color:#334155;margin-bottom:8px;">Email</label>
+        <div style="position:relative;margin-bottom:18px;">
+          <svg style="position:absolute;left:15px;top:50%;transform:translateY(-50%);" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg>
+          <input placeholder="name@schooldistrict.org" style="width:100%;height:52px;padding:0 16px 0 44px;border-radius:14px;background:#F8FAFC;border:2px solid #F1F5F9;font-family:'Nunito';font-size:15px;color:#0F172A;outline:none;">
+        </div>
+        <label style="display:block;font-size:14px;font-weight:700;color:#334155;margin-bottom:8px;">Password</label>
+        <div style="position:relative;margin-bottom:10px;">
+          <svg style="position:absolute;left:15px;top:50%;transform:translateY(-50%);" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input type="{{ pwType }}" value="adminpass2026" style="width:100%;height:52px;padding:0 46px 0 44px;border-radius:14px;background:#F8FAFC;border:2px solid #F1F5F9;font-family:'Nunito';font-size:15px;color:#0F172A;outline:none;">
+          <button onClick="{{ toggleShowPw }}" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#94A3B8;display:flex;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+        <button onClick="{{ ack }}" style="background:none;border:none;padding:0;cursor:pointer;font-weight:800;font-size:14px;color:#7C3AED;margin-bottom:18px;">Forgot password?</button>
+        <button onClick="{{ ack }}" style="width:100%;height:52px;border:none;border-radius:14px;background:linear-gradient(90deg,#7C3AED,#6D28D9);color:#fff;font-family:'Fredoka';font-weight:600;font-size:17px;cursor:pointer;box-shadow:0 14px 30px rgba(124,58,237,0.30);">Sign in</button>
+        <div style="display:flex;align-items:center;gap:14px;margin:14px 0;"><span style="flex:1;height:1px;background:#E2E8F0;"></span><span style="font-size:13px;font-weight:700;color:#94A3B8;">or</span><span style="flex:1;height:1px;background:#E2E8F0;"></span></div>
+        <button onClick="{{ ack }}" style="width:100%;height:50px;border:1.5px solid #DDD6FE;border-radius:14px;background:#fff;color:#7C3AED;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;margin-bottom:14px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-5h6v5"/></svg>Continue with your organization SSO</button>
+        <div style="display:flex;align-items:center;gap:12px;background:#E6F7F4;border:1px solid #CCEFEA;border-radius:14px;padding:13px 15px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.5 8 8 11 4.5-3 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg><div style="font-size:13px;color:#475569;line-height:1.4;"><b style="color:#0F172A;">Use your organization account</b><br>Sign in securely with your school district or organization identity provider.</div></div>
+      </div>
+      <div style="flex:1;background:linear-gradient(160deg,#F3EEFE 0%,#EDE7FB 100%);padding:44px 40px;display:flex;flex-direction:column;justify-content:center;">
+        <div style="display:flex;justify-content:center;margin-bottom:14px;"><img src="assets/mascot-coach.png" class="ph-mask" style="width:200px;height:auto;animation:floaty 6s ease-in-out infinite;"></div>
+        <h2 style="font-family:'Fredoka';font-weight:700;font-size:25px;line-height:1.2;color:#0F172A;margin:0 0 12px;">Built for education.<br>Trusted by <span style="color:#7C3AED;">districts.</span></h2>
+        <p style="font-size:15px;line-height:1.55;color:#64748B;margin:0 0 22px;">AIVO Admin provides secure, scalable tools to help your team support learners, streamline operations, and drive impact.</p>
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div style="display:flex;gap:12px;"><span style="width:40px;height:40px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.5 8 8 11 4.5-3 8-6 8-11V5l-8-3Z"/></svg></span><div><div style="font-weight:800;color:#0F172A;font-size:15px;">Enterprise-grade security</div><div style="font-size:13px;color:#64748B;line-height:1.4;">Data is protected with industry-leading security and privacy practices.</div></div></div>
+          <div style="display:flex;gap:12px;"><span style="width:40px;height:40px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1a6 6 0 0 1 12 0v1"/><path d="M16 5.5a3 3 0 0 1 0 5.4M18 20v-1a5.5 5.5 0 0 0-3-4.9"/></svg></span><div><div style="font-weight:800;color:#0F172A;font-size:15px;">Role-based access</div><div style="font-size:13px;color:#64748B;line-height:1.4;">Permissions are tailored to your role within your organization.</div></div></div>
+          <div style="display:flex;gap:12px;"><span style="width:40px;height:40px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8 3 12l4 4M3 12h11M17 16l4-4-4-4M21 12H10"/></svg></span><div><div style="font-weight:800;color:#0F172A;font-size:15px;">Right workspace, every time</div><div style="font-size:13px;color:#64748B;line-height:1.4;">You’ll be directed to the correct admin workspace for your role.</div></div></div>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ============ SET CHILD PIN ============ -->
+    <sc-if value="{{ isSetpin }}" hint-placeholder-val="{{ true }}">
+    <div style="max-width:1040px;margin:0 auto;background:#fff;border-radius:30px;box-shadow:0 30px 70px -24px rgba(124,58,237,0.28);border:1px solid #fff;padding:42px 46px;display:flex;gap:40px;">
+      <div style="flex:1;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;">
+          <div style="display:flex;flex-direction:column;gap:2px;">
+            <img src="assets/aivo-logo-purple.png" alt="AIVO Learning" style="height:36px;width:auto;display:block;">
+            <span style="font-family:'Nunito';font-weight:800;font-size:10px;letter-spacing:0.3em;color:#06B6D4;text-transform:uppercase;">Family</span>
+          </div>
+          <button onClick="{{ ack }}" style="display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid #E2E8F0;border-radius:9999px;padding:8px 14px;font-size:13px;font-weight:800;color:#7C3AED;cursor:pointer;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>Need help?</button>
+        </div>
+        <h1 style="font-family:'Fredoka';font-weight:700;font-size:32px;color:#0F172A;margin:0 0 10px;">Set Liam’s PIN</h1>
+        <p style="color:#64748B;font-size:15px;line-height:1.6;margin:0 0 22px;max-width:440px;">You’re creating a simple 4-digit PIN Liam will use to sign in. It helps keep his learning space safe and just for him.</p>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px;">
+          <span style="display:inline-flex;align-items:center;gap:8px;"><span style="width:24px;height:24px;border-radius:50%;background:#7C3AED;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;">1</span><span style="font-weight:800;color:#7C3AED;font-size:14px;">Create PIN</span></span>
+          <span style="flex:1;max-width:90px;height:2px;background:#E2E8F0;"></span>
+          <span style="display:inline-flex;align-items:center;gap:8px;"><span style="width:24px;height:24px;border-radius:50%;background:#F1F5F9;color:#94A3B8;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;">2</span><span style="font-weight:800;color:#94A3B8;font-size:14px;">Confirm PIN</span></span>
+        </div>
+        <div style="display:flex;gap:28px;align-items:flex-start;">
+          <div style="flex:1;max-width:300px;">
+            <label style="display:block;font-size:14px;font-weight:700;color:#334155;margin-bottom:8px;">Enter 4-digit PIN</label>
+            <div style="position:relative;margin-bottom:18px;">
+              <div style="width:100%;height:56px;border-radius:16px;border:2px solid #7C3AED;box-shadow:0 0 0 4px rgba(124,58,237,0.12);display:flex;align-items:center;gap:16px;padding:0 18px;">{{ pinDotsEl }}</div>
+              <svg style="position:absolute;right:16px;top:50%;transform:translateY(-50%);" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+            <label style="display:block;font-size:14px;font-weight:700;color:#334155;margin-bottom:8px;">Confirm 4-digit PIN</label>
+            <div style="width:100%;height:56px;border-radius:16px;border:2px solid #F1F5F9;background:#F8FAFC;display:flex;align-items:center;gap:16px;padding:0 18px;margin-bottom:22px;"><span style="width:11px;height:11px;border-radius:50%;background:#CBD5E1;"></span><span style="width:11px;height:11px;border-radius:50%;background:#CBD5E1;"></span><span style="width:11px;height:11px;border-radius:50%;background:#CBD5E1;"></span><span style="width:11px;height:11px;border-radius:50%;background:#CBD5E1;"></span></div>
+            <button onClick="{{ ack }}" style="width:100%;height:54px;border:none;border-radius:16px;background:linear-gradient(90deg,#7C3AED,#6D28D9);color:#fff;font-family:'Fredoka';font-weight:600;font-size:17px;cursor:pointer;box-shadow:0 14px 30px rgba(124,58,237,0.30);display:flex;align-items:center;justify-content:center;gap:9px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Save PIN</button>
+          </div>
+          <div style="flex:none;display:grid;grid-template-columns:repeat(3,64px);gap:12px;padding-top:30px;">
+            <sc-for list="{{ keys }}" as="k" hint-placeholder-count="10"><button onClick="{{ k.on }}" style="width:64px;height:54px;border-radius:14px;border:1.5px solid #E2E8F0;background:#fff;font-family:'Fredoka';font-weight:600;font-size:22px;color:#0F172A;cursor:pointer;">{{ k.label }}</button></sc-for>
+            <button onClick="{{ backPin }}" style="width:64px;height:54px;border-radius:14px;border:none;background:#EDE9F6;display:flex;align-items:center;justify-content:center;cursor:pointer;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H8l-6 7 6 7h13a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1Z"/><path d="m15 9-5 5M10 9l5 5"/></svg></button>
+            <div></div>
+            <button onClick="{{ ack }}" style="width:64px;height:54px;border-radius:14px;border:none;background:#EDE9F6;display:flex;align-items:center;justify-content:center;cursor:pointer;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;background:#E6F7F4;border:1px solid #CCEFEA;border-radius:16px;padding:14px 16px;margin-top:24px;max-width:560px;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.5 8 8 11 4.5-3 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg><div style="font-size:13px;color:#475569;line-height:1.45;"><b style="color:#0F172A;">Parent-approved &amp; child-safe.</b> This PIN is created and approved by you. Only Liam can use it to access his learning space.</div></div>
+      </div>
+
+      <div style="flex:0 0 320px;background:linear-gradient(165deg,#EBF8F5 0%,#F3EEFE 100%);border-radius:24px;padding:28px;display:flex;flex-direction:column;align-items:center;text-align:center;">
+        <span style="width:48px;height:48px;border-radius:50%;background:#0D9488;display:flex;align-items:center;justify-content:center;margin-bottom:14px;"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff" stroke="#fff"><path d="m12 2 2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 18.5 6.1 20.8l1.2-6.6L2.5 9l6.6-.9Z"/></svg></span>
+        <h3 style="font-family:'Fredoka';font-weight:700;font-size:19px;color:#0F172A;margin:0 0 8px;">Next: hand the device to Liam</h3>
+        <p style="font-size:13.5px;color:#475569;line-height:1.5;margin:0 0 16px;">Once you save the PIN, Liam can use it to sign in and start learning with AIVO.</p>
+        <img src="assets/mascot-kid.png" class="ph-mask" style="width:230px;height:auto;margin-bottom:16px;">
+        <div style="display:flex;flex-direction:column;gap:9px;align-self:stretch;text-align:left;margin-bottom:16px;">
+          <div style="display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:700;color:#334155;"><svg width="18" height="18" viewBox="0 0 24 24" fill="#10B981"><circle cx="12" cy="12" r="11"/><path d="m7 12 3 3 7-7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Simple 4-digit PIN</div>
+          <div style="display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:700;color:#334155;"><svg width="18" height="18" viewBox="0 0 24 24" fill="#10B981"><circle cx="12" cy="12" r="11"/><path d="m7 12 3 3 7-7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Just for Liam</div>
+          <div style="display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:700;color:#334155;"><svg width="18" height="18" viewBox="0 0 24 24" fill="#10B981"><circle cx="12" cy="12" r="11"/><path d="m7 12 3 3 7-7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Keeps his space safe</div>
+        </div>
+        <div style="display:flex;gap:10px;background:#fff;border-radius:14px;padding:13px 14px;text-align:left;"><svg style="flex:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1h6c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></svg><div style="font-size:12.5px;color:#64748B;line-height:1.45;"><b style="color:#0F172A;">Need help?</b> If Liam forgets his PIN, you can reset it anytime from your parent account.</div></div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ============ PROFILE PICKER (desktop) ============ -->
+    <sc-if value="{{ isProfile }}" hint-placeholder-val="{{ true }}">
+    <div style="max-width:1000px;margin:0 auto;background:#fff;border-radius:30px;box-shadow:0 30px 70px -24px rgba(124,58,237,0.28);border:1px solid #fff;display:flex;overflow:hidden;">
+      <div style="flex:1;padding:38px 44px;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;margin-bottom:18px;">
+          <img src="assets/aivo-logo-purple.png" alt="AIVO Learning" style="height:42px;width:auto;display:block;">
+        </div>
+        <div style="display:flex;padding:6px;background:#F1F5F9;border-radius:15px;gap:6px;margin-bottom:20px;max-width:420px;margin-left:auto;margin-right:auto;">
+          <button onClick="{{ goSignin }}" style="flex:1;height:42px;border:none;border-radius:11px;background:transparent;color:#64748B;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg>Adult</button>
+          <button onClick="{{ ack }}" style="flex:1;height:42px;border:none;border-radius:11px;background:#7C3AED;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg>Learner</button>
+        </div>
+        <h1 style="font-family:'Fredoka';font-weight:700;font-size:30px;color:#0F172A;text-align:center;margin:0 0 4px;">Choose your profile</h1>
+        <p style="text-align:center;color:#64748B;font-size:15px;margin:0 0 22px;">Pick your avatar, then enter your PIN.</p>
+        <div style="display:flex;gap:14px;justify-content:center;margin-bottom:26px;">
+          <button onClick="{{ selAva }}" style="{{ avaCard }}">
+            <span style="position:relative;display:block;"><img src="assets/avatar-ava.png" style="width:84px;height:84px;border-radius:14px;object-fit:cover;display:block;">
+              <sc-if value="{{ avaSel }}"><span style="position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:#7C3AED;border:2px solid #fff;display:flex;align-items:center;justify-content:center;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></span></sc-if>
+            </span>
+            <span style="{{ avaName }}">Ava</span>
+          </button>
+          <button onClick="{{ selJay }}" style="{{ jayCard }}">
+            <span style="position:relative;display:block;"><img src="assets/avatar-jay.png" style="width:84px;height:84px;border-radius:14px;object-fit:cover;display:block;">
+              <sc-if value="{{ jaySel }}"><span style="position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:#7C3AED;border:2px solid #fff;display:flex;align-items:center;justify-content:center;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></span></sc-if>
+            </span>
+            <span style="{{ jayName }}">Jay</span>
+          </button>
+          <button onClick="{{ selNoah }}" style="{{ noahCard }}">
+            <span style="position:relative;display:block;"><img src="assets/avatar-noah.png" style="width:84px;height:84px;border-radius:14px;object-fit:cover;display:block;">
+              <sc-if value="{{ noahSel }}"><span style="position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:#7C3AED;border:2px solid #fff;display:flex;align-items:center;justify-content:center;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></span></sc-if>
+            </span>
+            <span style="{{ noahName }}">Noah</span>
+          </button>
+          <button onClick="{{ selMaya }}" style="{{ mayaCard }}">
+            <span style="position:relative;display:block;"><img src="assets/avatar-maya.png" style="width:84px;height:84px;border-radius:14px;object-fit:cover;display:block;">
+              <sc-if value="{{ mayaSel }}"><span style="position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:#7C3AED;border:2px solid #fff;display:flex;align-items:center;justify-content:center;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></span></sc-if>
+            </span>
+            <span style="{{ mayaName }}">Maya</span>
+          </button>
+          <div style="width:108px;border:1.5px dashed #CBD5E1;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#94A3B8;"><span style="width:34px;height:34px;border-radius:50%;background:#F3EEFE;display:flex;align-items:center;justify-content:center;color:#7C3AED;font-size:22px;font-weight:600;">+</span><span style="font-size:13px;font-weight:700;">Add profile</span></div>
+        </div>
+        <p style="text-align:center;font-family:'Fredoka';font-weight:600;font-size:15px;color:#334155;margin:0 0 12px;">Enter your PIN</p>
+        <div style="display:flex;justify-content:center;margin-bottom:18px;">{{ pinDotsEl }}</div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+          <div style="display:grid;grid-template-columns:repeat(5,58px);gap:10px;">
+            <sc-for list="{{ keys }}" as="k" hint-placeholder-count="10"><button onClick="{{ k.on }}" style="width:58px;height:48px;border-radius:13px;border:1.5px solid #E2E8F0;background:#fff;font-family:'Fredoka';font-weight:600;font-size:20px;color:#0F172A;cursor:pointer;">{{ k.label }}</button></sc-for>
+          </div>
+          <button onClick="{{ ack }}" style="width:100%;max-width:430px;height:54px;border:none;border-radius:9999px;background:linear-gradient(90deg,#7C3AED,#6D28D9);color:#fff;font-family:'Fredoka';font-weight:600;font-size:18px;cursor:pointer;box-shadow:0 14px 30px rgba(124,58,237,0.30);display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="11"/><path d="m7 12 3 3 7-7" stroke="#7C3AED" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Sign in</button>
+        </div>
+        <p style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;color:#94A3B8;margin:22px 0 0;text-align:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Secure sign-in powered by AIVO. Your information is encrypted and always protected.</p>
+      </div>
+      <div style="flex:0 0 320px;background:linear-gradient(170deg,#F6F2FE 0%,#EFEAFB 100%);padding:40px 30px;display:flex;flex-direction:column;justify-content:center;">
+        <div style="display:flex;justify-content:center;margin-bottom:10px;"><img src="assets/mascot-coach.png" class="ph-mask" style="width:220px;height:auto;animation:floaty 6s ease-in-out infinite;"></div>
+        <h2 style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#0F172A;margin:0 0 8px;">You can do it! 🌟</h2>
+        <p style="font-size:15px;line-height:1.55;color:#64748B;margin:0 0 14px;">Take your time. We’re here to help you learn and grow.</p>
+        <div style="font-size:22px;margin-bottom:18px;">💜</div>
+        <div style="background:#E6F7F4;border:1px solid #CCEFEA;border-radius:16px;padding:14px 16px;margin-bottom:14px;"><div style="display:flex;align-items:center;gap:8px;font-weight:800;color:#0D9488;font-size:14px;margin-bottom:5px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>Live feedback</div><div style="font-size:13.5px;color:#475569;">Great job choosing your profile, Noah! 😊</div></div>
+        <div style="display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:12px 14px;"><span style="font-size:18px;">🌿</span><div style="font-size:13px;color:#475569;line-height:1.3;"><b style="color:#0F172A;">Need a break?</b><br>Take a calm break</div></div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ============ SPLASH ============ -->
+    <sc-if value="{{ isSplash }}" hint-placeholder-val="{{ true }}">
+    <div style="max-width:1040px;margin:0 auto;display:flex;justify-content:center;gap:36px;flex-wrap:wrap;">
+      <div style="width:300px;height:620px;border-radius:42px;background:radial-gradient(ellipse 80% 50% at 50% 42%,#4C1D95 0%,#3B1486 45%,#1E1065 100%);box-shadow:0 30px 70px -20px rgba(76,29,149,0.6);display:flex;flex-direction:column;align-items:center;justify-content:center;border:10px solid #0F0A2E;position:relative;overflow:hidden;">
+        <img src="assets/aivo-logo-white.png" style="width:200px;height:auto;">
+        <div style="position:absolute;bottom:40px;left:0;right:0;display:flex;justify-content:center;"><span style="width:42px;height:42px;border:3px solid rgba(255,255,255,0.25);border-top-color:#fff;border-radius:50%;animation:floaty 1s linear infinite;"></span></div>
+      </div>
+      <div style="align-self:center;max-width:300px;">
+        <div style="font-size:13px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#7C3AED;margin-bottom:10px;">Mobile launch</div>
+        <h2 style="font-family:'Fredoka';font-weight:700;font-size:26px;color:#0F172A;margin:0 0 10px;">Splash screen</h2>
+        <p style="font-size:15px;line-height:1.6;color:#64748B;margin:0;">The branded launch screen shown while the AIVO mobile app boots — deep violet glow field with the white wordmark, used across iOS &amp; Android.</p>
+      </div>
+    </div>
+    </sc-if>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { ackMsg: '', screen: 'signin', role: 'adult', adultRole: 'parent', showPw: false, pin: '', avatar: 'noah' };
+
+  renderVals() {
+    const s = this.state;
+    const screens = [
+      ['signin', 'Sign in'], ['signup', 'Sign up'], ['forgot', 'Forgot password'],
+      ['otp', 'Verify (MFA)'], ['sso', 'District SSO'], ['admin', 'Admin'],
+      ['setpin', 'Set child PIN'], ['profile', 'Profile picker'], ['splash', 'Splash'],
+    ];
+    const go = (id) => () => this.setState({ screen: id });
+    const switcher = React.createElement('div', {
+      style: { display: 'flex', gap: '6px', overflowX: 'auto', flex: 1, paddingBottom: '2px' }
+    }, screens.map(([id, label]) => React.createElement('button', {
+      key: id, onClick: go(id),
+      style: {
+        whiteSpace: 'nowrap', border: 'none', cursor: 'pointer',
+        borderRadius: '9999px', padding: '8px 15px', fontWeight: 800, fontSize: '13px',
+        fontFamily: "'Nunito',sans-serif",
+        background: s.screen === id ? '#7C3AED' : '#F1F5F9',
+        color: s.screen === id ? '#fff' : '#64748B',
+      }
+    }, label)));
+
+    const digit = (d) => this.setState((st) => ({ pin: (st.pin + d).slice(0, 4) }));
+    const keys = ['1','2','3','4','5','6','7','8','9','0'].map((k) => ({ label: k, on: () => digit(k) }));
+    const dots = [0,1,2,3].map((i) => React.createElement('span', {
+      key: i,
+      style: {
+        width: '12px', height: '12px', borderRadius: '50%',
+        background: i < s.pin.length ? '#7C3AED' : '#CBD5E1',
+        boxShadow: i === s.pin.length ? '0 0 0 4px rgba(124,58,237,0.15)' : 'none',
+        border: i === s.pin.length ? '2px solid #7C3AED' : 'none',
+        backgroundColor: i < s.pin.length ? '#7C3AED' : (i === s.pin.length ? '#fff' : '#CBD5E1'),
+      }
+    }));
+    const pinDotsEl = React.createElement('div', { style: { display: 'flex', gap: '16px', alignItems: 'center' } }, dots);
+
+    const segOn = 'flex:1;height:44px;border:none;border-radius:11px;background:#7C3AED;color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;';
+    const segOff = 'flex:1;height:44px;border:none;border-radius:11px;background:transparent;color:#64748B;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;';
+
+    const avCardBase = 'width:108px;padding:12px 12px 10px;border-radius:18px;background:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:9px;';
+    const avCard = (id) => avCardBase + (s.avatar === id ? 'border:2px solid #7C3AED;box-shadow:0 0 0 4px rgba(124,58,237,0.12);' : 'border:1.5px solid #E2E8F0;');
+    const avName = (id) => 'font-weight:800;font-size:14px;' + (s.avatar === id ? 'color:#7C3AED;' : 'color:#334155;');
+    const avSel = (id) => () => this.setState({ avatar: id });
+
+    return { ackShown: !!this.state.ackMsg, ackMsg: this.state.ackMsg, ack: () => { this.setState({ ackMsg: 'Done ✓' }); clearTimeout(this._ack); this._ack = setTimeout(() => this.setState({ ackMsg: '' }), 1700); },
+      adultRoles: (function(){
+        const ar = [['parent','Parent','ParentApp.dc.html','M19 14c1.5-1.5 3-3.3 3-5.5A3.5 3.5 0 0 0 15.5 6 3.5 3.5 0 0 0 9 8.5c0 2.2 1.5 4 3 5.5l3 3z'],['caregiver','Caregiver','CaregiverApp.dc.html','M17 21v-2a4 4 0 0 0-3-3.9M9 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'],['teacher','Teacher','TeacherApp.dc.html','M22 10v6M2 10l10-5 10 5-10 5zM6 12v5c3 3 9 3 12 0v-5'],['therapist','Therapist','TherapistApp.dc.html','M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3']];
+        return ar.map(function(r){ const on = s.adultRole === r[0]; return { label: r[1],
+          icoEl: React.createElement('svg',{width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke: on?'#fff':'#7C3AED',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round'},React.createElement('path',{d:r[3]})),
+          iconWrap: 'width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none;background:'+(on?'rgba(255,255,255,0.22)':'#F3EEFE')+';',
+          style: 'display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:13px;font-family:Nunito;font-weight:800;font-size:14px;cursor:pointer;text-align:left;border:1.5px solid '+(on?'#7C3AED':'#E2E8F0')+';background:'+(on?'linear-gradient(90deg,#8B5CF6,#7C3AED)':'#fff')+';color:'+(on?'#fff':'#334155')+';',
+          onClick: () => this.setState({ adultRole: r[0] }) }; });
+      })(),
+      signinHref: { parent:'ParentApp.dc.html', caregiver:'CaregiverApp.dc.html', teacher:'TeacherApp.dc.html', therapist:'TherapistApp.dc.html' }[s.adultRole] || 'ParentApp.dc.html',
+      signinRoleLabel: { parent:'Parent', caregiver:'Caregiver', teacher:'Teacher', therapist:'Therapist' }[s.adultRole] || 'Parent',
+      isSignin: s.screen === 'signin', isSignup: s.screen === 'signup', isForgot: s.screen === 'forgot',
+      isOtp: s.screen === 'otp', isSso: s.screen === 'sso', isAdmin: s.screen === 'admin',
+      isSetpin: s.screen === 'setpin', isProfile: s.screen === 'profile', isSplash: s.screen === 'splash',
+      switcher, keys, pinDotsEl,
+      selAva: avSel('ava'), selJay: avSel('jay'), selNoah: avSel('noah'), selMaya: avSel('maya'),
+      avaCard: avCard('ava'), jayCard: avCard('jay'), noahCard: avCard('noah'), mayaCard: avCard('maya'),
+      avaName: avName('ava'), jayName: avName('jay'), noahName: avName('noah'), mayaName: avName('maya'),
+      avaSel: s.avatar === 'ava', jaySel: s.avatar === 'jay', noahSel: s.avatar === 'noah', mayaSel: s.avatar === 'maya',
+      backPin: () => this.setState((st) => ({ pin: st.pin.slice(0, -1) })),
+      pwType: s.showPw ? 'text' : 'password',
+      toggleShowPw: () => this.setState((st) => ({ showPw: !st.showPw })),
+      setAdult: () => this.setState({ screen: 'signin', role: 'adult' }),
+      setLearner: () => this.setState({ screen: 'profile', role: 'learner' }),
+      segAdult: s.role === 'adult' ? segOn : segOff,
+      segLearner: s.role === 'learner' ? segOn : segOff,
+      goSignin: () => this.setState({ screen: 'signin', role: 'adult' }),
+      goSignup: () => this.setState({ screen: 'signup' }),
+      goForgot: () => this.setState({ screen: 'forgot' }),
+      goSso: () => this.setState({ screen: 'sso' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

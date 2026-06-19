@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Nunito',sans-serif;background:#FBF8F2;color:#2A2723;}
+  .pscroll::-webkit-scrollbar{width:0;}
+</style>
+</helmet>
+<div style="min-height:100vh;font-family:'Nunito',sans-serif;color:#2A2723;background:#FBF8F2;">
+  <header style="position:sticky;top:0;z-index:40;border-bottom:1px solid #EBE4D8;background:rgba(255,253,249,0.85);backdrop-filter:blur(10px);">
+    <div style="max-width:1400px;margin:0 auto;height:64px;display:flex;align-items:center;gap:16px;padding:0 24px;">
+      <img src="assets/aivo-logo-purple.png" alt="AIVO Learning" style="height:34px;width:auto;display:block;">
+      <span style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;letter-spacing:0.04em;color:#BE185D;background:#FCE7F3;border-radius:9999px;padding:5px 12px;">THERAPY · Mixed caseload</span>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:12px;">
+        <div style="position:relative;">
+          <button onClick="{{ toggleBell }}" style="position:relative;width:40px;height:40px;border-radius:50%;background:#fff;border:1px solid #EBE4D8;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#57534E;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span style="position:absolute;top:-2px;right:-2px;width:17px;height:17px;border-radius:50%;background:#EC4899;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #FFFDF9;">2</span></button>
+          <sc-if value="{{ bellOpen }}" hint-placeholder-val="{{ false }}"><div onClick="{{ closeMenus }}" style="position:fixed;inset:0;z-index:50;"></div><div style="position:absolute;top:48px;right:0;z-index:51;width:300px;background:#fff;border:1px solid #EBE4D8;border-radius:14px;box-shadow:0 14px 34px rgba(42,39,35,0.16);padding:8px;"><div style="font-size:11px;font-weight:800;color:#A8A092;text-transform:uppercase;letter-spacing:0.06em;padding:8px 10px;">Notifications</div><div style="display:flex;gap:10px;padding:10px;"><span style="width:9px;height:9px;border-radius:50%;background:#EC4899;flex:none;margin-top:5px;"></span><div><div style="font-size:13px;font-weight:700;color:#2A2723;line-height:1.35;">Liam’s articulation goal hit 70%</div><div style="font-size:11.5px;color:#A8A092;margin-top:2px;">20 min ago</div></div></div><div style="display:flex;gap:10px;padding:10px;"><span style="width:9px;height:9px;border-radius:50%;background:#D97706;flex:none;margin-top:5px;"></span><div><div style="font-size:13px;font-weight:700;color:#2A2723;line-height:1.35;">Session with Maya in 30 minutes</div><div style="font-size:11.5px;color:#A8A092;margin-top:2px;">Today</div></div></div></div></sc-if>
+        </div>
+        <div style="position:relative;">
+          <button onClick="{{ toggleUser }}" style="display:flex;align-items:center;gap:12px;background:none;border:none;cursor:pointer;padding:0;"><div style="text-align:right;line-height:1.15;"><div style="font-size:13.5px;font-weight:800;color:#2A2723;">David Reyes</div><div style="font-size:11px;color:#8A8378;">Speech Therapist</div></div><span style="width:40px;height:40px;border-radius:50%;background:#BE185D;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;">DR</span></button>
+          <sc-if value="{{ userOpen }}" hint-placeholder-val="{{ false }}"><div onClick="{{ closeMenus }}" style="position:fixed;inset:0;z-index:50;"></div><div style="position:absolute;top:50px;right:0;z-index:51;width:200px;background:#fff;border:1px solid #EBE4D8;border-radius:14px;box-shadow:0 14px 34px rgba(42,39,35,0.16);padding:8px;"><button onClick="{{ goSettingsMenu }}" style="display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:10px;border:none;background:none;cursor:pointer;font-weight:700;font-size:13px;color:#3A352E;text-align:left;">Settings</button><a href="Auth.dc.html" style="display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:10px;text-decoration:none;font-weight:700;font-size:13px;color:#C2410C;">Sign out</a></div></sc-if>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div style="max-width:1400px;margin:0 auto;display:grid;grid-template-columns:248px 1fr;gap:24px;padding:24px;align-items:start;">
+    <aside style="position:sticky;top:88px;background:#fff;border:1px solid #EBE4D8;border-radius:18px;padding:16px;box-shadow:0 1px 2px rgba(42,39,35,0.04);">
+      <div style="font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#A8A092;padding:4px 10px 10px;">Practice</div>
+      <nav style="display:flex;flex-direction:column;gap:3px;">
+        <sc-for list="{{ nav }}" as="n" hint-placeholder-count="7"><button onClick="{{ n.onClick }}" style="{{ n.style }}">{{ n.icoEl }}<span style="flex:1;text-align:left;">{{ n.label }}</span><sc-if value="{{ n.badge }}" hint-placeholder-val="{{ false }}"><span style="background:#EC4899;color:#fff;font-size:11px;font-weight:800;border-radius:9999px;min-width:20px;height:20px;display:flex;align-items:center;justify-content:center;padding:0 6px;">{{ n.badge }}</span></sc-if></button></sc-for>
+      </nav>
+      <div style="margin-top:18px;border-top:1px solid #F0EAE0;padding-top:14px;">
+        <div style="display:flex;align-items:center;gap:11px;padding:0 6px;"><span style="width:38px;height:38px;border-radius:50%;background:#BE185D;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none;">DR</span><div style="min-width:0;"><div style="font-size:13.5px;font-weight:800;color:#2A2723;">David Reyes, SLP</div><div style="font-size:11.5px;color:#8A8378;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">12 clients</div></div></div>
+        <div style="display:flex;flex-direction:column;gap:1px;margin-top:8px;"><a href="Auth.dc.html" style="font-size:12.5px;font-weight:700;color:#57534E;text-decoration:none;padding:7px 8px;border-radius:8px;">Sign out</a></div>
+      </div>
+      <div style="margin-top:14px;background:#FCE7F3;border:1px solid #F8C6DE;border-radius:14px;padding:13px;"><div style="font-size:12px;font-weight:800;color:#BE185D;margin-bottom:3px;">Mixed caseload</div><p style="font-size:11.5px;color:#9D174D;line-height:1.45;margin:0;">Some clients are district-funded, others are private (parent-invited). Billing shows only for private clients.</p></div>
+    </aside>
+
+    <main class="pscroll" style="min-width:0;">
+      <!-- HOME -->
+      <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+      <h1 style="font-family:'Fredoka';font-weight:700;font-size:30px;color:#1F1B16;margin:0 0 4px;">Good morning, David</h1>
+      <p style="color:#8A8378;font-size:15px;margin:0 0 20px;">Your therapy practice at a glance.</p>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;">
+        <div style="background:#fff;border:1px solid #EBE4D8;border-radius:16px;padding:18px;"><div style="font-size:12px;font-weight:800;color:#8A8378;">Clients</div><div style="font-family:'Fredoka';font-weight:700;font-size:28px;color:#BE185D;margin-top:3px;">12</div></div>
+        <div style="background:#fff;border:1px solid #EBE4D8;border-radius:16px;padding:18px;"><div style="font-size:12px;font-weight:800;color:#8A8378;">Sessions today</div><div style="font-family:'Fredoka';font-weight:700;font-size:28px;color:#7C3AED;margin-top:3px;">5</div></div>
+        <div style="background:#fff;border:1px solid #EBE4D8;border-radius:16px;padding:18px;"><div style="font-size:12px;font-weight:800;color:#8A8378;">District-funded</div><div style="font-family:'Fredoka';font-weight:700;font-size:28px;color:#0D9488;margin-top:3px;">8</div></div>
+        <div style="background:#fff;border:1px solid #EBE4D8;border-radius:16px;padding:18px;"><div style="font-size:12px;font-weight:800;color:#8A8378;">Private (parent)</div><div style="font-family:'Fredoka';font-weight:700;font-size:28px;color:#D97706;margin-top:3px;">4</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:16px;">
+        <div style="background:#fff;border:1px solid #EBE4D8;border-radius:18px;padding:20px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;"><div style="font-family:'Fredoka';font-weight:700;font-size:16px;color:#1F1B16;">Today’s sessions</div><button onClick="{{ goSessions }}" style="font-size:13px;font-weight:800;color:#BE185D;background:none;border:none;cursor:pointer;">All sessions →</button></div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <sc-for list="{{ todaySessions }}" as="x" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:13px;border:1px solid #F0EAE0;border-radius:13px;padding:12px 14px;"><div style="text-align:center;flex:none;width:54px;"><div style="font-size:13px;font-weight:800;color:#2A2723;">{{ x.time }}</div></div><span style="width:36px;height:36px;border-radius:50%;background:{{ x.av }};color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none;">{{ x.initials }}</span><div style="flex:1;"><div style="font-weight:800;font-size:13.5px;color:#2A2723;">{{ x.name }}</div><div style="font-size:12px;color:#8A8378;">{{ x.focus }}</div></div><span style="{{ x.srcStyle }}">{{ x.src }}</span></div></sc-for>
+          </div>
+        </div>
+        <div style="background:#fff;border:1px solid #EBE4D8;border-radius:18px;padding:20px;">
+          <div style="font-family:'Fredoka';font-weight:700;font-size:16px;color:#1F1B16;margin-bottom:12px;">Quick actions</div>
+          <div style="display:flex;flex-direction:column;gap:9px;">
+            <button onClick="{{ goGoals }}" style="display:flex;align-items:center;gap:11px;background:#FBF8F2;border:1px solid #EBE4D8;border-radius:12px;padding:13px 15px;font-weight:800;font-size:13.5px;color:#2A2723;cursor:pointer;text-align:left;"><span style="width:30px;height:30px;border-radius:9px;background:#FCE7F3;display:flex;align-items:center;justify-content:center;">🎯</span>Update therapy goals</button>
+            <button onClick="{{ goSessions }}" style="display:flex;align-items:center;gap:11px;background:#FBF8F2;border:1px solid #EBE4D8;border-radius:12px;padding:13px 15px;font-weight:800;font-size:13.5px;color:#2A2723;cursor:pointer;text-align:left;"><span style="width:30px;height:30px;border-radius:9px;background:#F3EEFE;display:flex;align-items:center;justify-content:center;">📝</span>Log a session note</button>
+            <button onClick="{{ goMessages }}" style="display:flex;align-items:center;gap:11px;background:#FBF8F2;border:1px solid #EBE4D8;border-radius:12px;padding:13px 15px;font-weight:800;font-size:13.5px;color:#2A2723;cursor:pointer;text-align:left;"><span style="width:30px;height:30px;border-radius:9px;background:#EFF6FF;display:flex;align-items:center;justify-content:center;">💬</span>Message a family</button>
+          </div>
+        </div>
+      </div>
+      </sc-if>
+
+      <!-- CASELOAD -->
+      <sc-if value="{{ isClients }}" hint-placeholder-val="{{ false }}">
+      <h1 style="font-family:'Fredoka';font-weight:700;font-size:30px;color:#1F1B16;margin:0 0 4px;">Caseload</h1>
+      <p style="color:#8A8378;font-size:15px;margin:0 0 18px;">12 clients · 8 district-funded, 4 private</p>
+      <div style="background:#fff;border:1px solid #EBE4D8;border-radius:18px;overflow:hidden;">
+        <div style="display:grid;grid-template-columns:2fr 1.2fr 1fr 1fr 0.8fr;gap:10px;padding:14px 20px;border-bottom:1px solid #F0EAE0;font-size:11px;font-weight:800;color:#A8A092;text-transform:uppercase;letter-spacing:0.04em;"><span>Client</span><span>Provisioned by</span><span>Goals</span><span>Next session</span><span></span></div>
+        <sc-for list="{{ clients }}" as="r" hint-placeholder-count="6"><div style="display:grid;grid-template-columns:2fr 1.2fr 1fr 1fr 0.8fr;gap:10px;align-items:center;padding:14px 20px;border-bottom:1px solid #F4EFE6;"><div style="display:flex;align-items:center;gap:11px;"><span style="width:36px;height:36px;border-radius:50%;background:{{ r.av }};color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none;">{{ r.initials }}</span><div><div style="font-weight:800;font-size:13.5px;color:#2A2723;">{{ r.name }}</div><div style="font-size:12px;color:#8A8378;">{{ r.area }}</div></div></div><span style="{{ r.srcStyle }}">{{ r.src }}</span><span style="font-weight:800;font-size:13.5px;color:#BE185D;">{{ r.goals }}</span><span style="font-size:12.5px;color:#8A8378;">{{ r.next }}</span><button onClick="{{ r.onClick }}" style="background:#fff;border:1px solid #E2D9C9;border-radius:9px;padding:7px 14px;font-weight:800;font-size:12.5px;color:#BE185D;cursor:pointer;">Open</button></div></sc-for>
+      </div>
+      </sc-if>
+
+      <!-- THERAPY GOALS -->
+      <sc-if value="{{ isGoals }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px;"><div><h1 style="font-family:'Fredoka';font-weight:700;font-size:30px;color:#1F1B16;margin:0 0 4px;">Therapy goals · Liam Hill</h1><p style="color:#8A8378;font-size:15px;margin:0;">Track articulation and language goals; contribute to the IEP.</p></div><div style="display:flex;gap:10px;"><button onClick="{{ saveDraft }}" style="background:#fff;border:1px solid #E2D9C9;border-radius:11px;padding:11px 18px;font-weight:800;font-size:13.5px;color:#57534E;cursor:pointer;">Save</button><button onClick="{{ contribIep }}" style="background:#BE185D;border:none;border-radius:11px;padding:11px 18px;font-weight:800;font-size:13.5px;color:#fff;cursor:pointer;">Contribute to IEP</button></div></div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <sc-for list="{{ goals }}" as="g" hint-placeholder-count="3"><div style="background:#fff;border:1px solid #EBE4D8;border-radius:16px;padding:18px 20px;"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;"><span style="font-size:11px;font-weight:800;color:{{ g.color }};background:{{ g.bg }};border-radius:9999px;padding:3px 10px;">{{ g.area }}</span><span style="font-size:12px;color:#A8A092;font-weight:700;">{{ g.target }}</span></div><div style="font-size:14px;color:#2A2723;font-weight:600;line-height:1.45;">{{ g.text }}</div><div style="display:flex;align-items:center;gap:10px;margin-top:10px;"><div style="flex:1;height:7px;border-radius:9999px;background:#F1ECE2;overflow:hidden;"><div style="{{ g.barStyle }}"></div></div><span style="font-size:12px;font-weight:800;color:{{ g.color }};">{{ g.pct }}</span></div></div></sc-for>
+      </div>
+      </sc-if>
+
+      <!-- SESSIONS -->
+      <sc-if value="{{ isSessions }}" hint-placeholder-val="{{ false }}">
+      <h1 style="font-family:'Fredoka';font-weight:700;font-size:30px;color:#1F1B16;margin:0 0 4px;">Sessions</h1>
+      <p style="color:#8A8378;font-size:15px;margin:0 0 18px;">Scheduled and past therapy sessions with session notes.</p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <sc-for list="{{ sessionLog }}" as="x" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:16px;background:#fff;border:1px solid #EBE4D8;border-radius:16px;padding:15px 18px;"><div style="text-align:center;flex:none;width:54px;"><div style="font-size:10px;font-weight:800;color:#A8A092;">{{ x.dow }}</div><div style="font-family:'Fredoka';font-weight:700;font-size:20px;color:#2A2723;">{{ x.day }}</div></div><span style="width:38px;height:38px;border-radius:50%;background:{{ x.av }};color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none;">{{ x.initials }}</span><div style="flex:1;min-width:0;"><div style="font-weight:800;font-size:14px;color:#2A2723;">{{ x.name }}</div><div style="font-size:12.5px;color:#8A8378;">{{ x.time }} · {{ x.focus }}</div></div><span style="{{ x.statusStyle }}">{{ x.status }}</span><button onClick="{{ x.onClick }}" style="background:#fff;border:1px solid #E2D9C9;border-radius:10px;padding:8px 15px;font-weight:800;font-size:12.5px;color:#BE185D;cursor:pointer;">{{ x.cta }}</button></div></sc-for>
+      </div>
+      </sc-if>
+
+      <!-- MESSAGES -->
+      <sc-if value="{{ isMessages }}" hint-placeholder-val="{{ false }}">
+      <h1 style="font-family:'Fredoka';font-weight:700;font-size:30px;color:#1F1B16;margin:0 0 4px;">Messages</h1>
+      <p style="color:#8A8378;font-size:15px;margin:0 0 18px;">Coordinate with families and the school team.</p>
+      <div style="display:grid;grid-template-columns:330px 1fr;gap:16px;height:560px;">
+        <div style="background:#fff;border:1px solid #EBE4D8;border-radius:18px;display:flex;flex-direction:column;overflow:hidden;">
+          <div class="pscroll" style="flex:1;overflow-y:auto;">
+            <sc-for list="{{ threads }}" as="t" hint-placeholder-count="3"><div onClick="{{ t.onClick }}" style="{{ t.rowStyle }}"><span style="{{ t.avStyle }}">{{ t.initials }}</span><div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;gap:6px;"><span style="font-weight:800;font-size:13.5px;color:#2A2723;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ t.name }}</span><span style="font-size:11px;color:#A8A092;white-space:nowrap;">{{ t.time }}</span></div><div style="font-size:12.5px;color:#8A8378;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;">{{ t.preview }}</div></div></div></sc-for>
+          </div>
+        </div>
+        <div style="background:#fff;border:1px solid #EBE4D8;border-radius:18px;display:flex;flex-direction:column;overflow:hidden;">
+          <div style="display:flex;align-items:center;gap:11px;padding:14px 18px;border-bottom:1px solid #F0EAE0;"><span style="width:40px;height:40px;border-radius:50%;background:#0D9488;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;">{{ activeInitials }}</span><div style="flex:1;"><div style="font-weight:800;font-size:14.5px;color:#2A2723;">{{ activeName }}</div><div style="font-size:12px;color:#8A8378;">{{ activeWho }}</div></div></div>
+          <div class="pscroll" style="flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px;">
+            <sc-for list="{{ activeMsgs }}" as="m" hint-placeholder-count="2"><div style="{{ m.rowStyle }}">{{ m.text }}<div style="{{ m.timeStyle }}">{{ m.time }}</div></div></sc-for>
+          </div>
+          <div style="padding:14px;border-top:1px solid #F0EAE0;"><div style="display:flex;align-items:center;gap:10px;background:#FBF8F2;border:1px solid #EBE4D8;border-radius:13px;padding:6px 6px 6px 14px;"><input id="thMsgInput" placeholder="Type a message…" onKeyDown="{{ onThreadKey }}" style="flex:1;border:none;background:none;outline:none;font-size:14px;color:#2A2723;height:36px;font-family:'Nunito';"><button onClick="{{ sendThreadMsg }}" style="background:#BE185D;border:none;border-radius:10px;padding:9px 16px;font-weight:800;font-size:13px;color:#fff;cursor:pointer;">Send</button></div></div>
+        </div>
+      </div>
+      </sc-if>
+
+      <!-- REPORTS -->
+      <sc-if value="{{ isReports }}" hint-placeholder-val="{{ false }}">
+      <h1 style="font-family:'Fredoka';font-weight:700;font-size:30px;color:#1F1B16;margin:0 0 4px;">Reports</h1>
+      <p style="color:#8A8378;font-size:15px;margin:0 0 18px;">Therapy progress summaries for families and IEP teams.</p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <sc-for list="{{ reports }}" as="r" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:16px;background:#fff;border:1px solid #EBE4D8;border-radius:16px;padding:16px 18px;"><span style="width:42px;height:42px;border-radius:12px;background:#FCE7F3;display:flex;align-items:center;justify-content:center;flex:none;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#BE185D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6"/></svg></span><div style="flex:1;min-width:0;"><div style="font-weight:800;font-size:14.5px;color:#2A2723;">{{ r.title }}</div><div style="font-size:12.5px;color:#8A8378;">{{ r.desc }}</div></div><div style="font-size:12.5px;font-weight:700;color:#57534E;">{{ r.date }}</div><button onClick="{{ viewReport }}" style="background:#fff;border:1px solid #E2D9C9;border-radius:10px;padding:9px 16px;font-weight:800;font-size:13px;color:#BE185D;cursor:pointer;">View</button></div></sc-for>
+      </div>
+      </sc-if>
+
+      <!-- SETTINGS -->
+      <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+      <h1 style="font-family:'Fredoka';font-weight:700;font-size:30px;color:#1F1B16;margin:0 0 4px;">Settings</h1>
+      <p style="color:#8A8378;font-size:15px;margin:0 0 18px;">Profile, preferences, and billing for private clients.</p>
+      <div style="display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start;">
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div style="background:#fff;border:1px solid #EBE4D8;border-radius:18px;padding:22px;">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;"><div><div style="font-family:'Fredoka';font-weight:700;font-size:17px;color:#1F1B16;">Profile</div><div style="font-size:13px;color:#8A8378;margin-top:2px;">Your clinician account.</div></div><button onClick="{{ editProfile }}" style="background:#fff;border:1px solid #E2D9C9;border-radius:11px;padding:9px 14px;font-weight:800;font-size:13px;color:#57534E;cursor:pointer;">Edit</button></div>
+            <div style="display:flex;gap:20px;align-items:flex-start;"><span style="width:60px;height:60px;border-radius:50%;background:#BE185D;color:#fff;font-weight:800;font-size:21px;display:flex;align-items:center;justify-content:center;flex:none;">DR</span><div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:16px 24px;"><div><div style="font-size:12px;color:#A8A092;font-weight:700;margin-bottom:3px;">Name</div><div style="font-size:14.5px;color:#2A2723;font-weight:700;">David Reyes</div></div><div><div style="font-size:12px;color:#A8A092;font-weight:700;margin-bottom:3px;">Credential</div><div style="font-size:14.5px;color:#2A2723;font-weight:700;">SLP · CCC-SLP</div></div><div><div style="font-size:12px;color:#A8A092;font-weight:700;margin-bottom:3px;">Specialty</div><div style="font-size:14.5px;color:#2A2723;font-weight:700;">Speech & Language</div></div><div><div style="font-size:12px;color:#A8A092;font-weight:700;margin-bottom:3px;">License #</div><div style="font-size:14.5px;color:#2A2723;font-weight:700;">SL-48217</div></div></div></div>
+          </div>
+          <div style="background:#fff;border:1px solid #EBE4D8;border-radius:18px;padding:22px;">
+            <div style="font-family:'Fredoka';font-weight:700;font-size:16px;color:#1F1B16;margin-bottom:6px;">Billing · private clients</div>
+            <p style="font-size:13px;color:#8A8378;margin:0 0 14px;">District-funded clients are billed to the district. For your 4 private (parent-invited) clients, manage invoicing here.</p>
+            <div style="display:flex;align-items:center;gap:14px;background:#FBF8F2;border:1px solid #F0EAE0;border-radius:13px;padding:14px 16px;"><span style="width:40px;height:40px;border-radius:11px;background:#FCE7F3;display:flex;align-items:center;justify-content:center;flex:none;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#BE185D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span><div style="flex:1;"><div style="font-weight:800;font-size:13.5px;color:#2A2723;">Private-pay invoicing</div><div style="font-size:12px;color:#8A8378;">4 active clients · next payout May 30</div></div><button onClick="{{ manageBilling }}" style="background:#BE185D;border:none;border-radius:10px;padding:9px 16px;font-weight:800;font-size:12.5px;color:#fff;cursor:pointer;">Manage</button></div>
+          </div>
+        </div>
+        <div style="background:#FCE7F3;border:1px solid #F8C6DE;border-radius:18px;padding:20px;">
+          <div style="font-family:'Fredoka';font-weight:700;font-size:15px;color:#BE185D;margin-bottom:8px;">Two ways you’re provisioned</div>
+          <p style="font-size:13px;color:#9D174D;line-height:1.55;margin:0 0 10px;"><b>District:</b> the school assigns you to a learner — no billing on your side.</p>
+          <p style="font-size:13px;color:#9D174D;line-height:1.55;margin:0;"><b>Parent:</b> a family invites you directly — you invoice them privately.</p>
+        </div>
+      </div>
+      </sc-if>
+
+      <footer style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:32px;padding-top:18px;border-top:1px solid #EBE4D8;font-size:12px;color:#8A8378;"><span>© Aivo Learning · Therapy practice</span><span>COPPA · FERPA · HIPAA · SOC 2</span></footer>
+    </main>
+  </div>
+
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed;bottom:26px;left:50%;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:9px;background:#1F1B16;color:#fff;border-radius:9999px;padding:13px 22px;font-weight:700;font-size:14px;box-shadow:0 14px 34px rgba(31,27,22,0.3);"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#F9A8D4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{{ toast }}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { page: 'home', toast: '', bellOpen: false, userOpen: false, activeThread: 'hill', sent: {} };
+
+  toast(msg) { this.setState({ toast: msg }); clearTimeout(this._tt); this._tt = setTimeout(() => this.setState({ toast: '' }), 2600); }
+
+  renderVals() {
+    const s = this.state;
+    const ic = (p) => React.createElement('svg', { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: p }));
+    const navBase = 'display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:11px;font-family:"Nunito";font-weight:800;font-size:14px;cursor:pointer;border:none;width:100%;text-align:left;';
+    const NAV = [
+      ['home', 'Home', 'M3 11l9-8 9 8M5 10v10h14V10', ''],
+      ['clients', 'Caseload', 'M17 21v-2a4 4 0 0 0-3-3.9M9 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8a4 4 0 0 1 0 6', ''],
+      ['goals', 'Therapy Goals', 'm12 2 2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 18.5 6.1 20.8l1.2-6.6L2.5 9l6.6-.9z', ''],
+      ['sessions', 'Sessions', 'M12 7v5l3 2M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', '5'],
+      ['messages', 'Messages', 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z', '2'],
+      ['reports', 'Reports', 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6', ''],
+      ['settings', 'Settings', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.6 1.6 0 0 0 .3 1.8M4.6 9a1.6 1.6 0 0 0-.3-1.8', ''],
+    ];
+    const nav = NAV.map(([id, label, path, badge]) => ({ label, badge, icoEl: ic(path), style: navBase + (s.page === id ? 'background:#FCE7F3;color:#BE185D;' : 'background:transparent;color:#57534E;'), onClick: () => this.setState({ page: id }) }));
+
+    const src = (kind) => kind === 'district'
+      ? 'font-size:11px;font-weight:800;color:#0D7E72;background:#E6F7F4;border-radius:9999px;padding:3px 10px;white-space:nowrap;'
+      : 'font-size:11px;font-weight:800;color:#B45309;background:#FEF7E6;border-radius:9999px;padding:3px 10px;white-space:nowrap;';
+    const srcLabel = (kind) => kind === 'district' ? 'District' : 'Parent';
+
+    const todaySessions = [
+      { time: '9:00', name: 'Liam Hill', initials: 'LH', av: '#0D9488', focus: 'Articulation · /sh/ /ch/', src: 'District' },
+      { time: '10:30', name: 'Maya Chen', initials: 'MC', av: '#7C3AED', focus: 'Language · sentence building', src: 'Parent' },
+      { time: '1:00', name: 'Noah Park', initials: 'NP', av: '#0EA5E9', focus: 'Fluency practice', src: 'District' },
+    ].map((x) => ({ ...x, srcStyle: src(x.src === 'District' ? 'district' : 'parent') }));
+
+    const CL = [
+      ['Liam Hill', 'Articulation', '#0D9488', 'district', '3 goals', 'Today 9:00'],
+      ['Maya Chen', 'Expressive language', '#7C3AED', 'parent', '2 goals', 'Today 10:30'],
+      ['Noah Park', 'Fluency', '#0EA5E9', 'district', '2 goals', 'Tomorrow'],
+      ['Ava Singh', 'Social communication', '#EC4899', 'parent', '4 goals', 'Wed 2:00'],
+      ['Eli Brooks', 'Articulation', '#F59E0B', 'district', '1 goal', 'Thu 11:00'],
+      ['Zoe Diaz', 'Receptive language', '#6366F1', 'parent', '3 goals', 'Fri 9:30'],
+    ];
+    const clients = CL.map(([name, area, av, kind, goals, next]) => ({ name, area, av, goals, next, initials: name.split(' ').map((w) => w[0]).join(''), src: srcLabel(kind), srcStyle: src(kind), onClick: () => this.setState({ page: 'goals' }) }));
+
+    const GOALS = [
+      { area: 'Articulation', color: '#BE185D', bg: '#FCE7F3', target: '4 of 5 trials', text: 'Liam will produce /sh/ in initial position in words with 80% accuracy across 3 sessions.', pct: '70%', barW: 70, barC: '#EC4899' },
+      { area: 'Language', color: '#6D28D9', bg: '#F3EEFE', target: '80% accuracy', text: 'Liam will use 4–5 word sentences to request and comment during structured play.', pct: '55%', barW: 55, barC: '#8B5CF6' },
+      { area: 'Fluency', color: '#0D7E72', bg: '#E6F7F4', target: 'Reduce by 20%', text: 'Liam will use an easy-onset strategy to reduce disfluencies in conversation.', pct: '40%', barW: 40, barC: '#0D9488' },
+    ];
+    const goals = GOALS.map((g) => ({ area: g.area, color: g.color, bg: g.bg, target: g.target, text: g.text, pct: g.pct, barStyle: 'height:100%;width:' + g.barW + '%;border-radius:9999px;background:' + g.barC + ';' }));
+
+    const statusTag = (st) => st === 'Done'
+      ? 'font-size:11px;font-weight:800;color:#059669;background:#ECFDF5;border-radius:9999px;padding:4px 11px;white-space:nowrap;'
+      : 'font-size:11px;font-weight:800;color:#B45309;background:#FEF7E6;border-radius:9999px;padding:4px 11px;white-space:nowrap;';
+    const SESS = [
+      ['MON', '19', 'Liam Hill', 'LH', '#0D9488', '9:00 AM', 'Articulation', 'Upcoming', 'Prep'],
+      ['MON', '19', 'Maya Chen', 'MC', '#7C3AED', '10:30 AM', 'Language', 'Upcoming', 'Prep'],
+      ['FRI', '16', 'Noah Park', 'NP', '#0EA5E9', '1:00 PM', 'Fluency', 'Done', 'Note'],
+      ['THU', '15', 'Ava Singh', 'AS', '#EC4899', '2:00 PM', 'Social comm.', 'Done', 'Note'],
+    ];
+    const sessionLog = SESS.map(([dow, day, name, initials, av, time, focus, status, cta]) => ({ dow, day, name, initials, av, time, focus, status, cta, statusStyle: statusTag(status), onClick: () => this.toast(cta === 'Note' ? 'Opening session note…' : 'Session prep opened') }));
+
+    // messaging
+    const THREADS = [
+      { id: 'hill', name: 'Hill family (Liam)', who: 'Sarah Hill · Parent', initials: 'HF', av: '#0D9488', time: '9:12 AM',
+        msgs: [{ me: false, text: 'How are Liam’s /sh/ sounds coming along?', time: '8:55 AM' }, { me: true, text: 'Really well — he’s at 70% in words now. I’ll send home a practice list. 🎉', time: '9:12 AM' }] },
+      { id: 'chen', name: 'Chen family (Maya)', who: 'David Chen · Parent (private)', initials: 'CF', av: '#7C3AED', time: 'Yesterday',
+        msgs: [{ me: false, text: 'Thanks for seeing Maya privately — invoice received!', time: 'Yesterday' }] },
+      { id: 'team', name: 'Ms. Alvarez (Teacher)', who: 'Lincoln Elementary', initials: 'MA', av: '#0D9488', time: 'Mon',
+        msgs: [{ me: false, text: 'Can you add your notes to Liam’s IEP draft?', time: 'Mon' }, { me: true, text: 'Done — articulation goal added.', time: 'Mon' }] },
+    ];
+    const activeId = s.activeThread || 'hill';
+    const sent = s.sent || {};
+    const threads = THREADS.map((t) => {
+      const extra = sent[t.id] || [];
+      const last = extra.length ? extra[extra.length - 1] : t.msgs[t.msgs.length - 1];
+      const isSel = t.id === activeId;
+      return { id: t.id, name: t.name, initials: t.initials, time: isSel ? 'now' : t.time, preview: last.text,
+        rowStyle: 'display:flex;align-items:center;gap:11px;padding:13px 16px;cursor:pointer;border-left:3px solid ' + (isSel ? '#BE185D' : 'transparent') + ';background:' + (isSel ? '#FCE7F3' : 'transparent') + ';',
+        avStyle: 'width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#fff;background:' + t.av + ';',
+        onClick: () => this.setState({ activeThread: t.id }) };
+    });
+    const active = THREADS.find((t) => t.id === activeId) || THREADS[0];
+    const activeMsgs = [...active.msgs, ...(sent[activeId] || [])].map((m) => ({ text: m.text, time: m.time + (m.me ? ' ✓✓' : ''),
+      rowStyle: m.me ? 'align-self:flex-end;max-width:78%;background:#BE185D;color:#fff;border-radius:16px 16px 4px 16px;padding:12px 14px;font-size:13.5px;line-height:1.5;' : 'max-width:78%;background:#F4F2F7;border-radius:4px 16px 16px 16px;padding:12px 14px;font-size:13.5px;color:#2A2723;line-height:1.5;',
+      timeStyle: 'font-size:10.5px;margin-top:5px;color:' + (m.me ? '#F9D4E6' : '#A8A092') + ';' }));
+    const sendThreadMsg = () => {
+      const el = document.getElementById('thMsgInput'); const txt = el && el.value.trim(); if (!txt) return; el.value = '';
+      const now = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      this.setState((st) => ({ sent: { ...(st.sent || {}), [activeId]: [...((st.sent || {})[activeId] || []), { me: true, text: txt, time: now }] } }));
+    };
+
+    const reports = [
+      { title: 'Therapy progress summary', desc: 'Articulation & language goals, last 60 days.', date: 'May 12' },
+      { title: 'IEP contribution — Liam', desc: 'Speech goals shared with the school team.', date: 'May 10' },
+      { title: 'Private client report — Maya', desc: 'For family records and pediatrician.', date: 'May 6' },
+      { title: 'Quarterly outcomes', desc: 'Caseload-wide goal attainment.', date: 'Apr 30' },
+    ];
+
+    const OTHER = s.page;
+    return {
+      nav,
+      isHome: OTHER === 'home', isClients: OTHER === 'clients', isGoals: OTHER === 'goals', isSessions: OTHER === 'sessions',
+      isMessages: OTHER === 'messages', isReports: OTHER === 'reports', isSettings: OTHER === 'settings',
+      todaySessions, clients, goals, sessionLog, threads, reports,
+      activeName: active.name, activeWho: active.who, activeInitials: active.initials, activeMsgs,
+      sendThreadMsg, onThreadKey: (e) => { if (e.key === 'Enter') { e.preventDefault(); sendThreadMsg(); } },
+      toast: s.toast, bellOpen: s.bellOpen, userOpen: s.userOpen,
+      toggleBell: () => this.setState((st) => ({ bellOpen: !st.bellOpen, userOpen: false })),
+      toggleUser: () => this.setState((st) => ({ userOpen: !st.userOpen, bellOpen: false })),
+      closeMenus: () => this.setState({ bellOpen: false, userOpen: false }),
+      goSettingsMenu: () => this.setState({ page: 'settings', userOpen: false }),
+      goSessions: () => this.setState({ page: 'sessions' }), goGoals: () => this.setState({ page: 'goals' }), goMessages: () => this.setState({ page: 'messages' }),
+      saveDraft: () => this.toast('Goals saved ✓'), contribIep: () => this.toast('Shared with the IEP team'),
+      viewReport: () => this.toast('Opening report…'), manageBilling: () => this.toast('Opening private-pay billing…'),
+      editProfile: () => this.toast('Edit mode — update your details'),
+    };
+  }
+}
+</script>
+</body>
+</html>

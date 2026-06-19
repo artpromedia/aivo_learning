@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Quicksand',sans-serif;color:#1C1733;background:#F8F7FD;}
+  .pscroll::-webkit-scrollbar{width:0;}
+  @keyframes bobL{0%,100%{transform:translateY(0);}50%{transform:translateY(-9px);}}
+  @keyframes popL{from{opacity:0;transform:scale(0.96) translateY(6px);}to{opacity:1;transform:scale(1) translateY(0);}}
+</style>
+</helmet>
+<sc-if value="{{ ackShown }}" hint-placeholder-val="{{ false }}"><div style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;background:#1C1733;color:#fff;border-radius:12px;padding:12px 20px;font-weight:700;font-size:14px;box-shadow:0 14px 34px rgba(0,0,0,0.22);">{{ ackMsg }}</div></sc-if>
+<div style="min-height:100vh;font-family:'Quicksand',sans-serif;background:radial-gradient(ellipse 90% 50% at 80% -5%,#EEE9FB 0%,transparent 55%),#F8F7FD;">
+
+  <header style="display:flex;align-items:center;justify-content:space-between;padding:16px 32px;max-width:1200px;margin:0 auto;">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <button onClick="{{ ack }}" style="width:42px;height:42px;border-radius:13px;border:1px solid #ECE7F6;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <img src="assets/aivo-logo-purple.png" alt="AIVO Learning" style="height:30px;width:auto;">
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;">
+      <div style="display:flex;align-items:center;gap:8px;background:#E4F6F0;border-radius:9999px;padding:8px 16px;font-weight:700;font-size:13.5px;color:#0D9488;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.5 8 8 11 4.5-3 8-6 8-11V5l-8-3ZM9 12l2 2 4-4"/></svg>Safe Space</div>
+      <button onClick="{{ ack }}" style="display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #ECE7F6;border-radius:9999px;padding:5px 12px 5px 5px;cursor:pointer;"><img src="assets/avatar-noah.png" style="width:30px;height:30px;border-radius:50%;object-fit:cover;"><span style="font-weight:800;font-size:14px;color:#3A352E;">Jordan</span></button>
+    </div>
+  </header>
+
+  <!-- ============ HOME ============ -->
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+  <div style="max-width:1200px;margin:0 auto;padding:8px 32px 16px;display:grid;grid-template-columns:1.5fr 1fr;gap:24px;align-items:start;">
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;">
+        <div>
+          <h1 style="font-family:'Fredoka';font-weight:700;font-size:40px;color:#1C1733;margin:0;">Hi Jordan! ☁️</h1>
+          <p style="font-size:16px;color:#5B5470;margin:6px 0 12px;">I’m Cloud. I’m so happy to see you!</p>
+          <button onClick="{{ ack }}" style="display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #E4DDF4;border-radius:9999px;padding:9px 16px;font-weight:700;font-size:14px;color:#7C3AED;cursor:pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg>Hear me speak</button>
+        </div>
+        <img src="assets/mascot-coach.png" style="width:140px;height:auto;animation:bobL 4s ease-in-out infinite;flex:none;">
+      </div>
+      <div style="position:relative;overflow:hidden;background:linear-gradient(135deg,#EEE9FB,#F3EEFE);border:1px solid #E4DDF4;border-radius:24px;padding:28px 30px;margin:14px 0 18px;">
+        <div style="font-size:12px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#7C3AED;">Today’s next step</div>
+        <h2 style="font-family:'Fredoka';font-weight:700;font-size:34px;color:#1C1733;margin:8px 0 6px;max-width:60%;line-height:1.05;">Continue Reading Quest</h2>
+        <p style="font-size:15px;color:#5B5470;margin:0 0 18px;max-width:55%;">You’re on a roll! Let’s keep your story going.</p>
+        <button onClick="{{ goReading }}" style="display:inline-flex;align-items:center;gap:10px;background:linear-gradient(90deg,#8B5CF6,#7C3AED);border:none;border-radius:9999px;padding:14px 26px;font-family:'Fredoka';font-weight:600;font-size:16px;color:#fff;cursor:pointer;box-shadow:0 12px 26px rgba(124,58,237,0.3);">Continue Quest<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <div style="position:absolute;right:26px;top:50%;transform:translateY(-50%);font-size:90px;">📖</div>
+      </div>
+      <a href="HomeworkHelper.dc.html" style="display:flex;align-items:center;gap:16px;background:linear-gradient(120deg,#E4F6F0,#EAF4FE);border:1px solid #CDEBE4;border-radius:20px;padding:18px 22px;margin-bottom:14px;text-decoration:none;box-shadow:0 6px 16px rgba(60,40,110,0.05);"><span style="font-size:34px;flex:none;">📸</span><span style="flex:1;"><span style="display:block;font-family:'Fredoka';font-weight:700;font-size:19px;color:#1C1733;">Homework Helper</span><span style="display:block;font-size:13.5px;color:#5B5470;">Got homework? Snap a photo and we’ll work through it together.</span></span><span style="width:42px;height:42px;border-radius:50%;background:#0D9488;display:flex;align-items:center;justify-content:center;flex:none;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;">
+        <button onClick="{{ goWorlds }}" style="display:flex;align-items:center;gap:13px;background:#fff;border:1px solid #ECE7F6;border-radius:18px;padding:18px;cursor:pointer;text-align:left;box-shadow:0 6px 16px rgba(60,40,110,0.05);"><span style="font-size:30px;">📚</span><span><span style="display:block;font-family:'Fredoka';font-weight:600;font-size:16px;color:#1C1733;">Tutors</span><span style="display:block;font-size:12.5px;color:#8A82A0;">Explore your subjects</span></span></button>
+        <button onClick="{{ goRewards }}" style="display:flex;align-items:center;gap:13px;background:#fff;border:1px solid #ECE7F6;border-radius:18px;padding:18px;cursor:pointer;text-align:left;box-shadow:0 6px 16px rgba(60,40,110,0.05);"><span style="font-size:30px;">🏆</span><span><span style="display:block;font-family:'Fredoka';font-weight:600;font-size:16px;color:#1C1733;">Rewards</span><span style="display:block;font-size:12.5px;color:#8A82A0;">See what you’ve earned</span></span></button>
+        <button onClick="{{ goCalm }}" style="display:flex;align-items:center;gap:13px;background:#fff;border:1px solid #ECE7F6;border-radius:18px;padding:18px;cursor:pointer;text-align:left;box-shadow:0 6px 16px rgba(60,40,110,0.05);"><span style="font-size:30px;">🫧</span><span><span style="display:block;font-family:'Fredoka';font-weight:600;font-size:16px;color:#1C1733;">Calm Space</span><span style="display:block;font-size:12.5px;color:#8A82A0;">Take a breath &amp; reset</span></span></button>
+      </div>
+    </div>
+    <div style="background:#fff;border:1px solid #ECE7F6;border-radius:24px;padding:24px;box-shadow:0 8px 24px rgba(60,40,110,0.06);">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:4px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="#7C3AED" stroke="none"><path d="m12 2 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg><span style="font-family:'Fredoka';font-weight:700;font-size:18px;color:#1C1733;">Your journey</span></div>
+      <p style="font-size:14px;color:#8A82A0;margin:0 0 18px;">Keep going, you’re doing great!</p>
+      <div style="background:linear-gradient(160deg,#EAF7EF,#E9F1FB);border-radius:18px;padding:22px;text-align:center;margin-bottom:16px;">
+        <span style="font-size:46px;">🏔️</span>
+        <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;">
+          <span style="width:26px;height:26px;border-radius:50%;background:#14B8A6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;">✓</span>
+          <span style="width:24px;height:3px;background:#C9E8DD;"></span>
+          <span style="width:26px;height:26px;border-radius:50%;background:#14B8A6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;">✓</span>
+          <span style="width:24px;height:3px;background:#E0DAEE;"></span>
+          <span style="width:30px;height:30px;border-radius:50%;background:#7C3AED;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 0 0 5px rgba(124,58,237,0.16);">★</span>
+          <span style="width:24px;height:3px;background:#E0DAEE;"></span>
+          <span style="width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid #E0DAEE;"></span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;background:#F8F7FD;border-radius:14px;padding:14px;"><span style="width:40px;height:40px;border-radius:50%;background:#E4F6F0;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none;">⭐</span><div><div style="font-weight:800;font-size:14px;color:#1C1733;">You’re making progress!</div><div style="font-size:12.5px;color:#8A82A0;">2 more steps to your next big achievement.</div></div></div>
+    </div>
+  </div>
+  <div style="max-width:1200px;margin:0 auto;padding:0 32px 40px;"><div style="display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #ECE7F6;border-radius:16px;padding:14px 20px;"><span style="width:34px;height:34px;border-radius:50%;background:#F3EEFE;display:flex;align-items:center;justify-content:center;flex:none;">💜</span><span style="font-size:14px;color:#5B5470;font-weight:600;">You’re capable, you’re learning, and you’re not alone. I’m here for you.</span></div></div>
+  </sc-if>
+
+  <!-- ============ TUTORS ============ -->
+  <sc-if value="{{ isWorlds }}" hint-placeholder-val="{{ false }}">
+  <div style="max-width:1200px;margin:0 auto;padding:8px 32px 50px;">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;">
+      <button onClick="{{ goHome }}" style="display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #ECE7F6;border-radius:9999px;padding:10px 18px;font-weight:700;font-size:14px;color:#7C3AED;cursor:pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Home</button>
+      <div style="display:flex;align-items:center;gap:12px;"><img src="assets/mascot-coach.png" style="width:48px;height:auto;"><div style="background:#fff;border:1px solid #ECE7F6;border-radius:14px 14px 14px 2px;padding:10px 16px;font-weight:600;font-size:14.5px;color:#5B5470;">Who shall we learn with today?</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;">
+      <sc-for list="{{ tutors }}" as="t" hint-placeholder-count="14">
+        <button onClick="{{ t.onClick }}" style="{{ t.cardStyle }}">
+          <div style="{{ t.bannerStyle }}"><span style="font-size:30px;{{ t.dim }}">{{ t.emoji }}</span><span style="font-size:11px;font-weight:800;color:#fff;background:rgba(255,255,255,0.22);border-radius:9999px;padding:3px 10px;">{{ t.surfaceLabel }}</span></div>
+          <div style="padding:14px 16px 16px;"><div style="font-family:'Fredoka';font-weight:600;font-size:17px;color:#1C1733;">{{ t.tutor }}</div><div style="font-size:12.5px;color:#8A82A0;margin-bottom:10px;line-height:1.3;height:33px;">{{ t.subject }}</div><div style="display:flex;align-items:center;justify-content:space-between;"><span style="{{ t.metaStyle }}">{{ t.metaLabel }}</span><span style="{{ t.circleStyle }}">{{ t.circleEl }}</span></div></div>
+        </button>
+      </sc-for>
+    </div>
+    <p style="text-align:center;font-size:13.5px;color:#8A82A0;margin-top:22px;">💡 New tutors unlock as you grow — ask a grown-up to add more!</p>
+  </div>
+  </sc-if>
+
+  <!-- ============ REWARDS ============ -->
+  <sc-if value="{{ isRewards }}" hint-placeholder-val="{{ false }}">
+  <div style="max-width:900px;margin:0 auto;padding:8px 32px 60px;">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;">
+      <button onClick="{{ goHome }}" style="display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #ECE7F6;border-radius:9999px;padding:10px 18px;font-weight:700;font-size:14px;color:#7C3AED;cursor:pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Home</button>
+      <div style="display:flex;align-items:center;gap:12px;"><img src="assets/mascot-coach.png" style="width:48px;height:auto;"><div style="background:#fff;border:1px solid #ECE7F6;border-radius:14px 14px 14px 2px;padding:10px 16px;font-weight:600;font-size:14.5px;color:#5B5470;">Look how much you’ve earned! 🎉</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;">
+      <div style="background:#fff;border:1px solid #ECE7F6;border-radius:18px;padding:20px;text-align:center;"><div style="font-size:30px;">⭐</div><div style="font-family:'Fredoka';font-weight:700;font-size:26px;color:#F59E0B;">{{ stars }}</div><div style="font-size:12.5px;color:#8A82A0;font-weight:700;">Stars</div></div>
+      <div style="background:#fff;border:1px solid #ECE7F6;border-radius:18px;padding:20px;text-align:center;"><div style="font-size:30px;">🔥</div><div style="font-family:'Fredoka';font-weight:700;font-size:26px;color:#0D9488;">5</div><div style="font-size:12.5px;color:#8A82A0;font-weight:700;">Day streak</div></div>
+      <div style="background:#fff;border:1px solid #ECE7F6;border-radius:18px;padding:20px;text-align:center;"><div style="font-size:30px;">🏅</div><div style="font-family:'Fredoka';font-weight:700;font-size:26px;color:#7C3AED;">7</div><div style="font-size:12.5px;color:#8A82A0;font-weight:700;">Badges</div></div>
+      <div style="background:#fff;border:1px solid #ECE7F6;border-radius:18px;padding:20px;text-align:center;"><div style="font-size:30px;">🎮</div><div style="font-family:'Fredoka';font-weight:700;font-size:26px;color:#0EA5E9;">7</div><div style="font-size:12.5px;color:#8A82A0;font-weight:700;">Stages</div></div>
+    </div>
+    <div style="font-family:'Fredoka';font-weight:700;font-size:18px;color:#1C1733;margin-bottom:12px;">My badges</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;">
+      <div style="background:#fff;border:1px solid #ECE7F6;border-radius:18px;padding:20px;text-align:center;"><div style="width:60px;height:60px;border-radius:50%;background:#FEF7E6;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 8px;">🌟</div><div style="font-weight:800;font-size:14px;color:#1C1733;">Star Collector</div><div style="font-size:12px;color:#8A82A0;">100 stars earned</div></div>
+      <div style="background:#fff;border:1px solid #ECE7F6;border-radius:18px;padding:20px;text-align:center;"><div style="width:60px;height:60px;border-radius:50%;background:#FEECEB;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 8px;">🔥</div><div style="font-weight:800;font-size:14px;color:#1C1733;">5-Day Streak</div><div style="font-size:12px;color:#8A82A0;">Keep it going!</div></div>
+      <div style="background:#fff;border:1px solid #ECE7F6;border-radius:18px;padding:20px;text-align:center;"><div style="width:60px;height:60px;border-radius:50%;background:#EFF6FF;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 8px;">📚</div><div style="font-weight:800;font-size:14px;color:#1C1733;">Bookworm</div><div style="font-size:12px;color:#8A82A0;">10 reading wins</div></div>
+      <div style="background:#fff;border:1px solid #ECE7F6;border-radius:18px;padding:20px;text-align:center;"><div style="width:60px;height:60px;border-radius:50%;background:#F3EEFE;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 8px;">🧠</div><div style="font-weight:800;font-size:14px;color:#1C1733;">Brain Builder</div><div style="font-size:12px;color:#8A82A0;">50 lessons done</div></div>
+      <div style="background:#fff;border:1px solid #ECE7F6;border-radius:18px;padding:20px;text-align:center;opacity:0.5;"><div style="width:60px;height:60px;border-radius:50%;background:#F1ECF7;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 8px;">🔒</div><div style="font-weight:800;font-size:14px;color:#1C1733;">Math Whiz</div><div style="font-size:12px;color:#8A82A0;">Locked</div></div>
+      <div style="background:#fff;border:1px solid #ECE7F6;border-radius:18px;padding:20px;text-align:center;opacity:0.5;"><div style="width:60px;height:60px;border-radius:50%;background:#F1ECF7;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 8px;">🔒</div><div style="font-weight:800;font-size:14px;color:#1C1733;">Explorer</div><div style="font-size:12px;color:#8A82A0;">Locked</div></div>
+      <div style="background:#fff;border:1px solid #ECE7F6;border-radius:18px;padding:20px;text-align:center;opacity:0.5;"><div style="width:60px;height:60px;border-radius:50%;background:#F1ECF7;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 8px;">🔒</div><div style="font-weight:800;font-size:14px;color:#1C1733;">Helper</div><div style="font-size:12px;color:#8A82A0;">Locked</div></div>
+      <div style="background:#fff;border:1px solid #ECE7F6;border-radius:18px;padding:20px;text-align:center;opacity:0.5;"><div style="width:60px;height:60px;border-radius:50%;background:#F1ECF7;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 8px;">🔒</div><div style="font-weight:800;font-size:14px;color:#1C1733;">Champion</div><div style="font-size:12px;color:#8A82A0;">Locked</div></div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ============ CALM ============ -->
+  <sc-if value="{{ isCalm }}" hint-placeholder-val="{{ false }}">
+  <div style="max-width:680px;margin:0 auto;padding:20px 32px 60px;text-align:center;">
+    <button onClick="{{ goHome }}" style="display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #ECE7F6;border-radius:9999px;padding:10px 18px;font-weight:700;font-size:14px;color:#7C3AED;cursor:pointer;float:left;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Home</button>
+    <h1 style="font-family:'Fredoka';font-weight:700;font-size:34px;color:#1C1733;margin:40px 0 6px;clear:both;">Take a calm moment</h1>
+    <p style="font-size:16px;color:#5B5470;margin:0 0 18px;">You can pause here any time.</p>
+    <img src="assets/mascot-coach.png" style="width:170px;height:auto;animation:bobL 5s ease-in-out infinite;">
+    <p style="font-size:18px;font-weight:600;color:#5B5470;margin:14px 0 22px;">Breathe <span style="color:#7C3AED;">in…</span> <span style="color:#14B8A6;">hold…</span> breathe <span style="color:#7C3AED;">out…</span></p>
+    <button onClick="{{ ack }}" style="display:inline-flex;align-items:center;gap:10px;background:linear-gradient(90deg,#8B5CF6,#7C3AED);border:none;border-radius:16px;padding:16px 34px;font-family:'Fredoka';font-weight:600;font-size:18px;color:#fff;cursor:pointer;box-shadow:0 12px 28px rgba(124,58,237,0.3);">Start breathing</button>
+  </div>
+  </sc-if>
+
+  <!-- ============ TUTOR STAGE (chat) ============ -->
+  <sc-if value="{{ isStage }}" hint-placeholder-val="{{ false }}">
+  <div style="{{ stageBg }}">
+    <div style="max-width:780px;margin:0 auto;padding:4px 24px 60px;">
+      <!-- sprint progress -->
+      <div style="display:flex;align-items:center;gap:16px;background:#fff;border:1px solid #ECE7F6;border-radius:18px;padding:16px 20px;margin-bottom:18px;box-shadow:0 6px 16px rgba(60,40,110,0.05);">
+        <button onClick="{{ goWorlds }}" style="background:none;border:none;cursor:pointer;color:#7C3AED;display:flex;align-items:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+        <div><div style="font-weight:800;font-size:14px;color:{{ stageColor }};">{{ stageName }}</div><div style="font-size:12.5px;color:#8A82A0;">Sprint HW-2 · Step 3 of 4</div></div>
+        <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
+          <span style="width:24px;height:24px;border-radius:50%;background:#14B8A6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;">✓</span><span style="width:22px;height:3px;background:#14B8A6;"></span>
+          <span style="width:24px;height:24px;border-radius:50%;background:#14B8A6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;">✓</span><span style="width:22px;height:3px;background:#C9C2DC;"></span>
+          <span style="width:26px;height:26px;border-radius:50%;background:#7C3AED;box-shadow:0 0 0 4px rgba(124,58,237,0.16);"></span><span style="width:22px;height:3px;background:#E0DAEE;"></span>
+          <span style="width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #E0DAEE;"></span>
+        </div>
+        <img src="assets/mascot-coach.png" style="width:44px;height:auto;flex:none;">
+      </div>
+
+      <!-- coach bubble -->
+      <div style="display:flex;gap:12px;margin-bottom:16px;">
+        <img src="assets/mascot-coach.png" style="width:46px;height:46px;flex:none;align-self:flex-start;">
+        <div style="background:#fff;border:1px solid #ECE7F6;border-radius:4px 18px 18px 18px;padding:18px 20px;box-shadow:0 8px 22px rgba(60,40,110,0.06);">
+          <div style="font-family:'Fredoka';font-weight:600;font-size:19px;line-height:1.35;color:#1C1733;">{{ prompt }}</div>
+          <div style="font-size:16px;color:#5B5470;font-weight:600;margin-top:6px;">{{ subPrompt }}</div>
+          <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+            <span style="display:inline-flex;align-items:center;gap:6px;background:#F4F1FB;border-radius:9999px;padding:7px 13px;font-size:12.5px;font-weight:700;color:#7C3AED;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7"/></svg>Read aloud</span>
+            <span style="display:inline-flex;align-items:center;gap:6px;background:#F4F1FB;border-radius:9999px;padding:7px 13px;font-size:12.5px;font-weight:700;color:#7C3AED;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Hear again</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- surface -->
+      <div style="margin:0 0 18px 58px;">
+        <sc-if value="{{ isChoice }}" hint-placeholder-val="{{ true }}">
+          <sc-if value="{{ hasFigure }}" hint-placeholder-val="{{ false }}"><div style="text-align:center;font-size:84px;line-height:1;margin-bottom:14px;">{{ figure }}</div></sc-if>
+          <div style="display:flex;flex-direction:column;gap:13px;">
+            <sc-for list="{{ options }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.onClick }}" style="{{ o.cardStyle }}"><span style="flex:1;text-align:left;font-family:'Fredoka';font-weight:600;font-size:20px;color:#1C1733;">{{ o.label }}</span><sc-if value="{{ o.mark }}" hint-placeholder-val="{{ false }}"><span style="{{ o.markStyle }}">{{ o.markEl }}</span></sc-if></button></sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isNumberLine }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#fff;border:1px solid #ECE7F6;border-radius:20px;box-shadow:0 10px 28px rgba(60,40,110,0.07);padding:30px 26px;"><div style="font-weight:800;font-size:14px;color:#1C1733;margin-bottom:18px;">Use the number line</div><div style="position:relative;height:4px;background:#E2DCF0;border-radius:9999px;margin:24px 8px;"><div style="display:flex;justify-content:space-between;position:absolute;top:-13px;left:0;right:0;"><sc-for list="{{ ticks }}" as="k" hint-placeholder-count="9"><button onClick="{{ k.onClick }}" style="display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:none;cursor:pointer;"><span style="{{ k.dot }}"></span><span style="{{ k.num }}">{{ k.label }}</span></button></sc-for></div></div></div>
+        </sc-if>
+      </div>
+
+      <!-- answer chips -->
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px 58px;">
+        <span onClick="{{ chipUnsure }}" style="background:#FEF7E6;border-radius:14px;padding:11px 16px;font-weight:700;font-size:13.5px;color:#9A6A1F;cursor:pointer;">🤔 I’m not sure</span>
+        <span onClick="{{ chipExplain }}" style="background:#EAF4FE;border-radius:14px;padding:11px 16px;font-weight:700;font-size:13.5px;color:#2563EB;cursor:pointer;">❓ Can you explain?</span>
+        <span onClick="{{ chipTry }}" style="background:#EAF7EF;border-radius:14px;padding:11px 16px;font-weight:700;font-size:13.5px;color:#0D9488;cursor:pointer;">👍 Yes, let’s try</span>
+        <span onClick="{{ goCalm }}" style="background:#F4F1FB;border-radius:14px;padding:11px 16px;font-weight:700;font-size:13.5px;color:#7C3AED;cursor:pointer;">😌 I need a break</span>
+      </div>
+
+      <sc-if value="{{ chipReplyShown }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;gap:12px;margin:0 0 16px 58px;animation:popL 0.3s ease;"><img src="assets/mascot-coach.png" style="width:40px;height:40px;flex:none;align-self:flex-start;"><div style="background:#F6F1FE;border:1px solid #E6DFF6;border-radius:4px 16px 16px 16px;padding:14px 16px;max-width:560px;"><div style="font-size:14.5px;color:#3A2E5E;font-weight:600;line-height:1.5;">{{ chipReply }}</div></div></div>
+      </sc-if>
+
+      <!-- break card -->
+      <div style="display:flex;align-items:center;gap:14px;background:#F4F1FB;border:1px solid #E6DFF6;border-radius:18px;padding:14px 18px;margin:0 0 18px 58px;"><img src="assets/mascot-coach.png" style="width:44px;height:auto;flex:none;"><div style="flex:1;"><div style="font-weight:800;font-size:14px;color:#5B21B6;">Need a break?</div><div style="font-size:13px;color:#5B4A86;">It’s okay to pause. I’m here whenever you’re ready.</div></div><button onClick="{{ goCalm }}" style="background:#fff;border:1px solid #DDD6FE;border-radius:11px;padding:9px 15px;font-weight:800;font-size:13px;color:#7C3AED;cursor:pointer;white-space:nowrap;">Take a break</button></div>
+
+      <!-- composer -->
+      <div style="display:flex;align-items:center;gap:12px;margin-left:58px;">
+        <button onClick="{{ ack }}" style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#8B5CF6,#7C3AED);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <div style="flex:1;display:flex;align-items:center;background:#fff;border:1px solid #ECE7F6;border-radius:9999px;padding:6px 6px 6px 18px;"><input placeholder="Type your answer or ask anything…" style="flex:1;border:none;outline:none;background:none;font-family:'Quicksand';font-size:15px;color:#1C1733;height:38px;"><button onClick="{{ ack }}" style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#8B5CF6,#7C3AED);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button></div>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { ackMsg: '', view: 'home', di: 0, picked: null, correctNow: false, stars: 24 };
+
+  renderVals() {
+    const s = this.state;
+    // @aivo/brand canonical 14 tutors. tier: core (7) subscribed; expansion (7) locked.
+    const DOMAINS = [
+      { tutor: 'Nova', subject: 'Mathematics', color: '#7C3AED', icon: '🔢', tier: 'core', sLabel: 'Number line', surface: 'numberline', prompt: 'Let’s solve this together!', sub: 'What is 13 − 7? Tap the number line.', answer: 7, min: 0, max: 8 },
+      { tutor: 'Sage', subject: 'English Language Arts', color: '#10B981', icon: '📚', tier: 'core', sLabel: 'Word match', surface: 'choice', prompt: 'The little frog feels joyful today!', sub: 'Which word means joyful?', opts: [['Glad', true], ['Tired', false], ['Fast', false]] },
+      { tutor: 'Spark', subject: 'Science', color: '#F59E0B', icon: '🔬', tier: 'core', sLabel: 'Life cycle', surface: 'choice', figure: '🦋', prompt: 'A caterpillar changes a lot!', sub: 'What does it become?', opts: [['Butterfly', true], ['Bird', false], ['Bee', false]] },
+      { tutor: 'Chrono', subject: 'History & Social Studies', color: '#6366F1', icon: '🏛️', tier: 'core', sLabel: 'Long ago', surface: 'choice', prompt: 'Long ago, how did people cross the sea?', sub: 'Pick one.', opts: [['By ship', true], ['By plane', false], ['By car', false]] },
+      { tutor: 'Pixel', subject: 'Coding & Computational Thinking', color: '#06B6D4', icon: '💻', tier: 'core', sLabel: 'Logic', surface: 'choice', prompt: 'The robot needs the star!', sub: 'Which move first?', opts: [['Move up', true], ['Move down', false], ['Spin', false]] },
+      { tutor: 'Echo', subject: 'Speech & Language Therapy', color: '#EC4899', icon: '🗣️', tier: 'core', sLabel: 'Say it!', surface: 'choice', prompt: 'Let’s practice the “sh” sound!', sub: 'Which word starts with “sh”?', opts: [['Ship', true], ['Sun', false], ['Top', false]] },
+      { tutor: 'Harmony', subject: 'Social-Emotional Learning', color: '#8B5CF6', icon: '💜', tier: 'core', sLabel: 'Feelings', surface: 'choice', prompt: 'A friend shared their toy with you.', sub: 'How might you feel?', opts: [['😊  Happy', true], ['😠  Angry', false], ['😢  Sad', false]] },
+      { tutor: 'Atlas', subject: 'Geography & World Cultures', color: '#14B8A6', icon: '🌍', tier: 'expansion', sLabel: 'Our world', surface: 'choice', prompt: 'We live on planet…', sub: 'Pick the right one!', opts: [['Earth', true], ['Mars', false], ['The Moon', false]] },
+      { tutor: 'Cadence', subject: 'Music & Rhythm', color: '#D946EF', icon: '🎵', tier: 'expansion', sLabel: 'Rhythm', surface: 'choice', prompt: 'Clap along with me!', sub: 'Which beat is the longest?', opts: [['Whole note', true], ['Quarter note', false], ['Eighth note', false]] },
+      { tutor: 'Vigor', subject: 'Physical Education & Health', color: '#22C55E', icon: '🏃', tier: 'expansion', sLabel: 'Move it!', surface: 'choice', prompt: 'Time to stretch!', sub: 'Which warms up your legs?', opts: [['Toe touches', true], ['Blinking', false], ['Whispering', false]] },
+      { tutor: 'Lingua', subject: 'World Languages', color: '#0EA5E9', icon: '🌐', tier: 'expansion', sLabel: 'New words', surface: 'choice', prompt: 'Hola means hello!', sub: 'How do you say “thank you”?', opts: [['Gracias', true], ['Adiós', false], ['Sí', false]] },
+      { tutor: 'Forge', subject: 'STEM & Engineering', color: '#EF4444', icon: '⚙️', tier: 'expansion', sLabel: 'Build it', surface: 'choice', prompt: 'Engineers build strong shapes!', sub: 'Which shape is strongest?', opts: [['Triangle', true], ['Circle', false], ['Straight line', false]] },
+      { tutor: 'Compass', subject: 'Life Skills & Executive Function', color: '#F97316', icon: '🧭', tier: 'expansion', sLabel: 'Get ready', surface: 'choice', prompt: 'Big tasks feel easier when…', sub: 'Pick the best helper.', opts: [['We make a checklist', true], ['We rush', false], ['We forget', false]] },
+      { tutor: 'Muse', subject: 'Creative Arts & Expression', color: '#A855F7', icon: '🎨', tier: 'expansion', sLabel: 'Color mix', surface: 'choice', prompt: 'Mixing colors is magic!', sub: 'Blue + Yellow makes…', opts: [['Green', true], ['Purple', false], ['Orange', false]] },
+    ];
+
+    const playEl = React.createElement('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: '#fff', stroke: 'none' }, React.createElement('path', { d: 'M8 5v14l11-7z' }));
+    const lockEl = React.createElement('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', stroke: '#fff', strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4' }));
+    const tutors = DOMAINS.map((d, i) => {
+      const locked = d.tier === 'expansion';
+      return { ackShown: !!this.state.ackMsg, ackMsg: this.state.ackMsg, ack: () => { this.setState({ ackMsg: 'Done ✓' }); clearTimeout(this._ack); this._ack = setTimeout(() => this.setState({ ackMsg: '' }), 1700); },
+        tutor: d.tutor, subject: d.subject, surfaceLabel: d.sLabel, emoji: d.icon, dim: locked ? 'filter:grayscale(0.4);opacity:0.8;' : '',
+        cardStyle: 'background:#fff;border:none;border-radius:20px;padding:0;overflow:hidden;cursor:' + (locked ? 'default' : 'pointer') + ';text-align:left;box-shadow:0 8px 22px rgba(60,40,110,0.07);' + (locked ? 'opacity:0.92;' : ''),
+        bannerStyle: 'display:flex;align-items:center;justify-content:space-between;padding:16px;background:linear-gradient(135deg,' + (locked ? '#A8B0C0,#8A93A6' : d.color + ',' + d.color + 'CC') + ');',
+        metaLabel: locked ? 'Ask a grown-up' : 'Start',
+        metaStyle: 'font-size:12px;font-weight:700;color:' + (locked ? '#94A3B8' : '#5B5470') + ';',
+        circleStyle: 'width:30px;height:30px;border-radius:50%;background:' + (locked ? '#94A3B8' : d.color) + ';display:flex;align-items:center;justify-content:center;',
+        circleEl: locked ? lockEl : playEl,
+        onClick: locked ? () => {} : () => this.setState({ view: 'stage', di: i, picked: null, correctNow: false }),
+      };
+    });
+
+    const d = DOMAINS[s.di] || DOMAINS[0];
+    const check = React.createElement('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: '#fff', strokeWidth: 3.4, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: 'M20 6 9 17l-5-5' }));
+    const advance = () => { clearTimeout(this._t); this._t = setTimeout(() => this.setState({ view: 'worlds', picked: null, correctNow: false }), 1300); };
+    const pickVal = (correct) => () => { if (s.picked !== null) return; this.setState({ picked: 1, correctNow: correct, stars: correct ? s.stars + 1 : s.stars }); advance(); };
+    const options = (d.opts || []).map((o) => {
+      const reveal = s.picked !== null; const isCorrect = o[1];
+      let border = '#EFEAFA', bg = '#fff', mark = false;
+      if (reveal && isCorrect) { border = '#10B981'; bg = '#F1FBF6'; mark = true; } else if (reveal) { bg = '#FBFAFE'; }
+      return { label: o[0], mark, markStyle: 'width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:#10B981;', markEl: check,
+        cardStyle: 'display:flex;align-items:center;gap:18px;width:100%;text-align:left;padding:18px 22px;border-radius:20px;cursor:' + (reveal ? 'default' : 'pointer') + ';background:' + bg + ';border:2px solid ' + border + ';box-shadow:0 6px 18px rgba(60,40,110,0.06);',
+        onClick: pickVal(isCorrect) };
+    });
+    const ticks = [];
+    if (d.surface === 'numberline') {
+      for (let n = d.min; n <= d.max; n++) {
+        const sel = s.picked !== null && n === d.answer;
+        ticks.push({ label: String(n), onClick: () => { if (s.picked !== null) return; const c = n === d.answer; this.setState({ picked: 1, correctNow: c, stars: c ? s.stars + 1 : s.stars }); advance(); },
+          dot: 'width:' + (sel ? '26px' : '20px') + ';height:' + (sel ? '26px' : '20px') + ';border-radius:50%;background:' + (sel ? '#10B981' : '#fff') + ';border:3px solid ' + (sel ? '#10B981' : d.color) + ';',
+          num: 'font-family:Fredoka;font-weight:600;font-size:16px;color:' + (sel ? '#10B981' : '#5B5470') + ';' });
+      }
+    }
+
+    return {
+      isHome: s.view === 'home', isWorlds: s.view === 'worlds', isCalm: s.view === 'calm', isStage: s.view === 'stage', isRewards: s.view === 'rewards',
+      tutors, stars: s.stars,
+      goHome: () => this.setState({ view: 'home' }), goWorlds: () => this.setState({ view: 'worlds' }), goCalm: () => this.setState({ view: 'calm' }),
+      goRewards: () => this.setState({ view: 'rewards' }),
+      chipReplyShown: !!s.chipReply, chipReply: s.chipReply || '',
+      chipUnsure: () => this.setState({ chipReply: 'That’s totally okay! Let’s break it into small steps. First — what is 2/3 the same as on the number line? Tap where you think it lands. 💜' }),
+      chipExplain: () => this.setState({ chipReply: 'Sure! Emma starts with 2/3 of a pound. Taking away 1/6 of what is left means we find 1/6 of 2/3, then subtract it. Want to try the first part together?' }),
+      chipTry: () => this.setState({ chipReply: 'Love that energy! 🌟 Start by finding 1/6 of 2/3. Use the number line below and tap your answer — I’ll be right here.' }),
+      goReading: () => this.setState({ view: 'stage', di: 1, picked: null, correctNow: false }),
+      stageName: d.tutor + ' · ' + d.subject, stageColor: d.color, stageEmoji: d.icon,
+      stageBg: 'background:radial-gradient(ellipse 80% 40% at 50% 0%,' + d.color + '12 0%,transparent 55%);padding-top:8px;',
+      prompt: d.prompt, subPrompt: d.sub,
+      isChoice: d.surface === 'choice', isNumberLine: d.surface === 'numberline', hasFigure: !!d.figure, figure: d.figure || '',
+      options, ticks,
+    };
+  }
+}
+</script>
+</body>
+</html>

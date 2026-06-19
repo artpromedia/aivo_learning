@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Nunito',sans-serif;color:#1F1B33;background:#fff;}
+  h1,h2,h3{font-family:'Fredoka',sans-serif;}
+  .mk{max-width:1080px;margin:0 auto;padding:0 32px;}
+</style>
+</helmet>
+<div style="font-family:'Nunito',sans-serif;color:#1F1B33;background:#fff;">
+  <header style="position:sticky;top:0;z-index:40;background:rgba(255,255,255,0.92);backdrop-filter:blur(10px);border-bottom:1px solid #F0EEF6;">
+    <div class="mk" style="height:74px;display:flex;align-items:center;gap:20px;max-width:1200px;">
+      <a href="MarketingSite.dc.html" style="display:flex;align-items:center;"><img src="assets/aivo-logo-purple.png" alt="AIVO Learning" style="height:32px;width:auto;"></a>
+      <nav style="display:flex;align-items:center;gap:8px;margin-left:14px;flex-wrap:wrap;"><sc-for list="{{ nav }}" as="n" hint-placeholder-count="7"><button onClick="{{ n.onClick }}" style="{{ n.style }}">{{ n.label }}</button></sc-for></nav>
+      <a href="Auth.dc.html" style="margin-left:auto;background:linear-gradient(90deg,#8B5CF6,#7C3AED);color:#fff;font-family:'Fredoka';font-weight:600;font-size:15px;border-radius:9999px;padding:11px 22px;text-decoration:none;box-shadow:0 10px 22px rgba(124,58,237,0.28);">Start Free Trial</a>
+    </div>
+  </header>
+
+  <section style="background:radial-gradient(ellipse 70% 60% at 60% 0%,#F1ECFD 0%,transparent 60%),#fff;padding:54px 0 26px;">
+    <div class="mk"><span style="display:inline-block;background:#F3EEFE;color:#7C3AED;font-weight:700;font-size:13.5px;border-radius:9999px;padding:7px 16px;margin-bottom:14px;">{{ eyebrow }}</span><h1 style="font-weight:700;font-size:46px;line-height:1.08;color:#1C1733;margin:0 0 12px;max-width:760px;">{{ title }}</h1><p style="font-size:18px;color:#5B5470;line-height:1.55;max-width:620px;margin:0;">{{ sub }}</p></div>
+  </section>
+
+  <main class="mk" style="padding:30px 32px 70px;">
+    <!-- BLOG -->
+    <sc-if value="{{ isBlog }}" hint-placeholder-val="{{ false }}">
+    <sc-if value="{{ blogList }}" hint-placeholder-val="{{ true }}">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px;">
+      <sc-for list="{{ posts }}" as="p" hint-placeholder-count="6"><button onClick="{{ p.onClick }}" style="text-align:left;padding:0;background:#fff;border:1px solid #EFEAF8;border-radius:20px;overflow:hidden;box-shadow:0 8px 22px rgba(60,40,110,0.04);cursor:pointer;"><div style="height:140px;background:{{ p.bg }};display:flex;align-items:center;justify-content:center;font-size:46px;">{{ p.emoji }}</div><div style="padding:20px;"><span style="font-size:11.5px;font-weight:800;color:#7C3AED;text-transform:uppercase;letter-spacing:0.05em;">{{ p.tag }}</span><h3 style="font-weight:700;font-size:18px;color:#1C1733;margin:8px 0 6px;line-height:1.3;">{{ p.title }}</h3><p style="font-size:14px;color:#5B5470;line-height:1.5;margin:0 0 10px;">{{ p.excerpt }}</p><span style="font-size:12.5px;color:#A8A2BC;">{{ p.date }} · {{ p.read }}</span></div></button></sc-for>
+    </div>
+    </sc-if>
+    <sc-if value="{{ postOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:720px;">
+      <button onClick="{{ backToBlog }}" style="display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid #EFEAF8;border-radius:9999px;padding:9px 16px;font-weight:700;font-size:14px;color:#7C3AED;cursor:pointer;margin-bottom:20px;">← All posts</button>
+      <div style="height:180px;border-radius:20px;background:{{ post.bg }};display:flex;align-items:center;justify-content:center;font-size:64px;margin-bottom:22px;">{{ post.emoji }}</div>
+      <span style="font-size:11.5px;font-weight:800;color:#7C3AED;text-transform:uppercase;letter-spacing:0.05em;">{{ post.tag }}</span>
+      <h1 style="font-weight:700;font-size:34px;line-height:1.12;color:#1C1733;margin:8px 0 8px;">{{ post.title }}</h1>
+      <div style="font-size:13.5px;color:#A8A2BC;margin-bottom:22px;">{{ post.date }} · {{ post.read }}</div>
+      <p style="font-size:17px;color:#3A3553;line-height:1.75;margin:0;">{{ post.body }}</p>
+    </div>
+    </sc-if>
+    </sc-if>
+
+    <!-- HELP CENTER -->
+    <sc-if value="{{ isHelp }}" hint-placeholder-val="{{ false }}">
+    <sc-if value="{{ helpClosed }}" hint-placeholder-val="{{ true }}">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:34px;">
+      <sc-for list="{{ helpCats }}" as="c" hint-placeholder-count="6"><button onClick="{{ c.onClick }}" style="text-align:left;background:#FBFAFE;border:1px solid #EFEAF8;border-radius:18px;padding:24px;cursor:pointer;"><div style="font-size:30px;margin-bottom:10px;">{{ c.emoji }}</div><h3 style="font-weight:700;font-size:18px;color:#1C1733;margin:0 0 6px;">{{ c.title }}</h3><p style="font-size:14px;color:#5B5470;line-height:1.5;margin:0;">{{ c.desc }}</p></button></sc-for>
+    </div>
+    <h2 style="font-weight:700;font-size:24px;color:#1C1733;margin:0 0 14px;">Popular questions</h2>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <sc-for list="{{ faqs }}" as="f" hint-placeholder-count="5"><div style="background:#fff;border:1px solid #EFEAF8;border-radius:14px;padding:18px 20px;"><div style="font-weight:800;font-size:15.5px;color:#1C1733;margin-bottom:5px;">{{ f.q }}</div><p style="font-size:14.5px;color:#5B5470;line-height:1.55;margin:0;">{{ f.a }}</p></div></sc-for>
+    </div>
+    </sc-if>
+    <sc-if value="{{ helpOpen }}" hint-placeholder-val="{{ false }}">
+    <button onClick="{{ backToHelp }}" style="display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid #EFEAF8;border-radius:9999px;padding:9px 16px;font-weight:700;font-size:14px;color:#7C3AED;cursor:pointer;margin-bottom:18px;">← All topics</button>
+    <h2 style="font-weight:700;font-size:26px;color:#1C1733;margin:0 0 16px;">{{ helpCatTitle }}</h2>
+    <div style="display:flex;flex-direction:column;gap:10px;max-width:760px;">
+      <sc-for list="{{ helpArticles }}" as="a" hint-placeholder-count="4"><button onClick="{{ openArticle }}" style="display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:#fff;border:1px solid #EFEAF8;border-radius:14px;padding:17px 20px;cursor:pointer;"><span style="width:34px;height:34px;border-radius:10px;background:#F3EEFE;display:flex;align-items:center;justify-content:center;flex:none;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6"/></svg></span><span style="flex:1;font-weight:700;font-size:15.5px;color:#1C1733;">{{ a.title }}</span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#CBBFE0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button></sc-for>
+    </div>
+    <div style="background:#F4F1FB;border:1px solid #EAE4F7;border-radius:16px;padding:20px;margin-top:22px;max-width:760px;font-size:14.5px;color:#5B5470;">Still stuck? <b style="color:#7C3AED;">support@aivolearning.com</b> — we usually reply within a few hours.</div>
+    </sc-if>
+    </sc-if>
+
+    <!-- ABOUT -->
+    <sc-if value="{{ isAbout }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:760px;font-size:17px;color:#3A3553;line-height:1.7;">
+      <p style="margin:0 0 18px;">AIVO Learning was founded in 2024 in Washington, DC with one belief: <b>every child deserves a brilliant education</b> — including those who learn differently. Traditional tools weren't built for neurodivergent minds, so we built one that is, from the ground up.</p>
+      <p style="margin:0 0 28px;">Our platform pairs a living <b>Virtual Brain</b> — a digital twin of how each child learns best — with 14 patient AI tutors and clear, calming dashboards for the adults who care for them. We design for adult visibility, calmer learner experiences, and clear next steps.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:10px;">
+      <sc-for list="{{ values }}" as="v" hint-placeholder-count="3"><div style="background:#FBFAFE;border:1px solid #EFEAF8;border-radius:18px;padding:24px;"><div style="font-size:28px;margin-bottom:10px;">{{ v.emoji }}</div><h3 style="font-weight:700;font-size:18px;color:#1C1733;margin:0 0 6px;">{{ v.title }}</h3><p style="font-size:14.5px;color:#5B5470;line-height:1.55;margin:0;">{{ v.desc }}</p></div></sc-for>
+    </div>
+    </sc-if>
+
+    <!-- CAREERS -->
+    <sc-if value="{{ isCareers }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:12px;max-width:840px;">
+      <sc-for list="{{ jobs }}" as="j" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:16px;background:#fff;border:1px solid #EFEAF8;border-radius:16px;padding:20px 24px;"><div style="flex:1;"><h3 style="font-weight:700;font-size:18px;color:#1C1733;margin:0 0 4px;">{{ j.title }}</h3><div style="font-size:14px;color:#8A82A0;">{{ j.meta }}</div></div><a href="mailto:careers@aivolearning.com?subject=Application" style="background:#F3EEFE;color:#7C3AED;font-family:'Fredoka';font-weight:600;font-size:14px;border-radius:9999px;padding:10px 20px;text-decoration:none;white-space:nowrap;">Apply →</a></div></sc-for>
+    </div>
+    <div style="background:#F4F1FB;border:1px solid #EAE4F7;border-radius:18px;padding:24px;margin-top:24px;font-size:15px;color:#5B5470;max-width:840px;">Don't see your role? We're always glad to meet people who care about neurodiverse learners. Write to <b style="color:#7C3AED;">careers@aivolearning.com</b>.</div>
+    </sc-if>
+
+    <!-- ACCESSIBILITY -->
+    <sc-if value="{{ isA11y }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:760px;font-size:16.5px;color:#3A3553;line-height:1.7;">
+      <p style="margin:0 0 18px;">Accessibility isn't a feature at AIVO — it's the foundation. We design toward <b>WCAG 2.2 AA</b> and build for the full range of how children and adults perceive, navigate, and understand.</p>
+      <div style="display:flex;flex-direction:column;gap:11px;margin:8px 0 24px;">
+        <sc-for list="{{ a11y }}" as="a" hint-placeholder-count="5"><div style="display:flex;align-items:flex-start;gap:11px;font-size:15.5px;color:#3A3553;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:2px;"><path d="M20 6 9 17l-5-5"/></svg>{{ a }}</div></sc-for>
+      </div>
+      <p style="margin:0;font-size:15px;color:#5B5470;">Found a barrier? Tell us at <b style="color:#7C3AED;">accessibility@aivolearning.com</b> — we treat access issues as priority fixes.</p>
+    </div>
+    </sc-if>
+
+    <!-- LEGAL (privacy / terms) -->
+    <sc-if value="{{ isLegal }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:760px;"><div style="font-size:13.5px;color:#A8A2BC;margin-bottom:22px;">Last updated: January 2026 · This summary is provided for design purposes and is not legal advice.</div>
+      <sc-for list="{{ legalSections }}" as="l" hint-placeholder-count="5"><div style="margin-bottom:24px;"><h3 style="font-weight:700;font-size:20px;color:#1C1733;margin:0 0 8px;">{{ l.h }}</h3><p style="font-size:15.5px;color:#3A3553;line-height:1.65;margin:0;">{{ l.p }}</p></div></sc-for>
+      <div style="background:#F4F1FB;border:1px solid #EAE4F7;border-radius:16px;padding:20px;font-size:14.5px;color:#5B5470;">AIVO is designed for COPPA-aware, FERPA-aware, and SOC 2-aligned student-data practices. Questions? <b style="color:#7C3AED;">privacy@aivolearning.com</b>.</div>
+    </div>
+    </sc-if>
+
+    <!-- CONTACT -->
+    <sc-if value="{{ isContact }}" hint-placeholder-val="{{ false }}">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:900px;">
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <a href="mailto:families@aivolearning.com" style="display:flex;align-items:flex-start;gap:14px;background:#fff;border:1px solid #EFEAF8;border-radius:16px;padding:20px 22px;text-decoration:none;"><span style="width:44px;height:44px;border-radius:12px;background:#F3EEFE;display:flex;align-items:center;justify-content:center;flex:none;font-size:21px;">👪</span><span><span style="display:block;font-weight:800;font-size:16px;color:#1C1733;">For families</span><span style="display:block;font-size:14px;color:#5B5470;margin-top:2px;">Help with your account or your learner — families@aivolearning.com</span></span></a>
+        <a href="mailto:schools@aivolearning.com" style="display:flex;align-items:flex-start;gap:14px;background:#fff;border:1px solid #EFEAF8;border-radius:16px;padding:20px 22px;text-decoration:none;"><span style="width:44px;height:44px;border-radius:12px;background:#E6F7F4;display:flex;align-items:center;justify-content:center;flex:none;font-size:21px;">🏫</span><span><span style="display:block;font-weight:800;font-size:16px;color:#1C1733;">Schools &amp; districts</span><span style="display:block;font-size:14px;color:#5B5470;margin-top:2px;">Demos, pilots, and procurement — schools@aivolearning.com</span></span></a>
+        <a href="mailto:support@aivolearning.com" style="display:flex;align-items:flex-start;gap:14px;background:#fff;border:1px solid #EFEAF8;border-radius:16px;padding:20px 22px;text-decoration:none;"><span style="width:44px;height:44px;border-radius:12px;background:#EAF1FE;display:flex;align-items:center;justify-content:center;flex:none;font-size:21px;">💬</span><span><span style="display:block;font-weight:800;font-size:16px;color:#1C1733;">Support</span><span style="display:block;font-size:14px;color:#5B5470;margin-top:2px;">Technical help, 7 days a week — support@aivolearning.com</span></span></a>
+        <div style="display:flex;align-items:flex-start;gap:14px;background:#fff;border:1px solid #EFEAF8;border-radius:16px;padding:20px 22px;"><span style="width:44px;height:44px;border-radius:12px;background:#FEF7E6;display:flex;align-items:center;justify-content:center;flex:none;font-size:21px;">📍</span><span><span style="display:block;font-weight:800;font-size:16px;color:#1C1733;">Headquarters</span><span style="display:block;font-size:14px;color:#5B5470;margin-top:2px;">Washington, DC · Mon–Fri, 9–6 ET</span></span></div>
+      </div>
+      <div style="background:#fff;border:1px solid #EFEAF8;border-radius:18px;padding:24px;">
+        <div style="font-family:'Fredoka';font-weight:700;font-size:19px;color:#1C1733;margin:0 0 4px;">Send us a message</div>
+        <p style="font-size:14px;color:#8A82A0;margin:0 0 16px;">We usually reply within one business day.</p>
+        <input placeholder="Your name" style="width:100%;height:46px;border:1px solid #E2DBF0;border-radius:12px;padding:0 14px;font-size:14px;margin-bottom:10px;font-family:'Nunito';">
+        <input placeholder="Email address" style="width:100%;height:46px;border:1px solid #E2DBF0;border-radius:12px;padding:0 14px;font-size:14px;margin-bottom:10px;font-family:'Nunito';">
+        <textarea placeholder="How can we help?" rows="4" style="width:100%;border:1px solid #E2DBF0;border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:12px;font-family:'Nunito';resize:vertical;"></textarea>
+        <button onClick="{{ ack }}" style="width:100%;height:48px;border:none;border-radius:12px;background:linear-gradient(90deg,#8B5CF6,#7C3AED);color:#fff;font-family:'Fredoka';font-weight:600;font-size:16px;cursor:pointer;">Send message</button>
+      </div>
+    </div>
+    </sc-if>
+  </main>
+
+  <footer style="background:#F4F1FB;padding:40px 0;">
+    <div class="mk" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13.5px;color:#8A82A0;max-width:1200px;"><a href="MarketingSite.dc.html" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:#7C3AED;font-weight:800;"><img src="assets/aivo-logo-purple.png" style="height:24px;width:auto;">Back to home</a><span>© 2026 AIVO Learning · COPPA · FERPA · SOC 2</span></div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { page: 'blog' };
+  componentDidMount() { const h = (location.hash || '').slice(1); if (['blog', 'help', 'about', 'careers', 'contact', 'accessibility', 'privacy', 'terms', 'cookie', 'coppa', 'ferpa', 'security', 'trust'].includes(h)) this.setState({ page: h }); }
+  renderVals() {
+    const s = this.state;
+    const navBase = 'background:none;border:none;cursor:pointer;font-family:"Nunito";font-weight:700;font-size:14px;padding:7px 11px;border-radius:9px;';
+    const NAV = [['blog', 'Blog'], ['help', 'Help Center'], ['about', 'About'], ['careers', 'Careers'], ['accessibility', 'Accessibility'], ['privacy', 'Privacy'], ['terms', 'Terms']];
+    const nav = NAV.map(([id, label]) => ({ label, style: navBase + (s.page === id ? 'background:#F1EEFA;color:#7C3AED;' : 'color:#4B4663;'), onClick: () => this.setState({ page: id }) }));
+
+    const META = {
+      blog: ['Blog', 'Gentle ideas for big little minds', 'Practical, neuro-affirming tips on learning, sensory routines, IEPs, and AIVO updates.'],
+      help: ['Help Center', 'How can we help?', 'Guides and answers for families, teachers, and schools — written in plain language.'],
+      about: ['About', 'Every child deserves a brilliant education', 'Why we built AIVO, and the beliefs that shape every decision.'],
+      careers: ['Careers', 'Build learning that includes everyone', 'Join a team designing calm, capable tools for neurodiverse minds.'],
+      accessibility: ['Accessibility', 'Built for every way of learning', 'Our commitment to an accessible, WCAG 2.2 AA experience.'],
+      privacy: ['Privacy Policy', 'Your family\u2019s data, protected', 'How AIVO collects, uses, and safeguards information — with children first.'],
+      terms: ['Terms of Service', 'The agreement that governs AIVO', 'Plain-language terms for using AIVO Learning.'],
+      contact: ['Contact', 'We\u2019d love to hear from you', 'Questions, demos, or support — reach the right team at AIVO.'],
+      cookie: ['Cookie Policy', 'How we use cookies', 'The small files that keep AIVO working — and your choices about them.'],
+      coppa: ['COPPA Compliance', 'Protecting children under 13', 'How AIVO meets the Children\u2019s Online Privacy Protection Act.'],
+      ferpa: ['FERPA Compliance', 'Safeguarding education records', 'How AIVO supports schools\u2019 obligations under FERPA.'],
+      security: ['Security', 'Security you can trust', 'The practices that keep your family\u2019s data safe — encryption, access, and monitoring.'],
+      trust: ['Trust Center', 'Trust, transparency, and control', 'Certifications, subprocessors, and how we earn your confidence every day.'],
+    };
+    const meta = META[s.page] || META.blog;
+    const LEGAL_EXTRA = {
+      cookie: [['What cookies are', 'Cookies are small files that let AIVO remember your session, preferences, and accessibility settings so the experience stays consistent.'], ['Types we use', 'Essential (sign-in, security), functional (your accessibility and language choices), and limited analytics to improve the product. We do not sell data or use advertising trackers.'], ['Your choices', 'You can clear or block cookies in your browser. Essential cookies are required for AIVO to function; disabling them may limit sign-in and saved preferences.']],
+      coppa: [['Children come first', 'AIVO is designed for learners including those under 13. We collect the minimum needed to personalize learning, and a parent or guardian must provide verifiable consent before a child\u2019s Virtual Brain is created.'], ['Parental control', 'Parents review and approve the learner profile, can see exactly what is shared, and can export or delete their child\u2019s data at any time.'], ['No selling, no ads', 'We never sell children\u2019s data or use it for advertising. Data is used only to improve the learner\u2019s educational experience.']],
+      ferpa: [['Schools stay in control', 'When AIVO is provided through a school or district, we act as a school official with a legitimate educational interest under FERPA, using education records only to deliver the service.'], ['Records & access', 'Districts control access, retention, and deletion. Parents exercise FERPA rights through their school as usual.'], ['Data handling', 'Education records are encrypted in transit and at rest, access is least-privilege, and we sign DPAs that reflect FERPA obligations.']],
+      security: [['Encryption everywhere', 'All data is encrypted in transit (TLS 1.2+) and at rest (AES-256). Secrets are managed in a dedicated vault with rotation.'], ['Access & monitoring', 'Least-privilege access, SSO + MFA for staff, audit logging, and continuous monitoring with alerting on anomalies.'], ['Testing & response', 'Regular penetration testing, dependency scanning, and a documented incident-response plan with defined notification timelines.']],
+      trust: [['Certifications', 'AIVO aligns to SOC 2 Type II controls and complies with COPPA and FERPA. Reports are available to districts under NDA via the Trust Center.'], ['Subprocessors', 'We publish our subprocessors (cloud hosting and transactional email, US regions) and notify customers of material changes.'], ['Your controls', 'Export, delete, and consent controls are available to families; districts get DPAs, data-residency assurances, and admin audit logs.']],
+    };
+
+    const POSTS = [
+      ['Routines', '🌙', '#F3EEFE', 'Calmer evenings: turning homework battles into wins', 'Small, sensory-friendly routines that lower the temperature at the kitchen table.', 'Jan 2026', '6 min read', 'When homework becomes a nightly standoff, the problem is rarely the work itself — it\u2019s the load around it. Start by shrinking the task into one visible step, lower the lights, and let a short movement break come before frustration, not after. AIVO\u2019s tutors watch for rising frustration and offer a breathing exercise before a meltdown takes hold. Small, predictable routines tell a nervous system it is safe to begin.'],
+      ['IEP', '📋', '#E6F7F4', 'Reading your child\u2019s IEP without the overwhelm', 'A parent-friendly walk through goals, accommodations, and what to ask.', 'Jan 2026', '8 min read', 'An IEP can feel like a wall of jargon. Focus first on the goals (what your child is working toward), then the accommodations (the supports that make learning fair), then the services. Ask how progress is measured and how often it\u2019s reviewed. AIVO maps each goal to real session evidence so the next meeting starts from data, not memory.'],
+      ['Sensory', '🫧', '#EAF1FE', 'Why breaks aren\u2019t a distraction — they\u2019re strategy', 'How well-timed sensory breaks help focus return faster.', 'Dec 2025', '5 min read', 'A break taken before focus collapses restores attention far faster than pushing through. The trick is timing: offer the break at the first sign of strain. AIVO suggests sensory breaks when it detects rising frustration, then eases back into the lesson — so the child returns regulated and ready.'],
+      ['Tutors', '☁️', '#FCE7F3', 'Meet Cloud Coach: patient, infinite, always kind', 'A look at how our AI tutors adapt to each learner.', 'Dec 2025', '4 min read', 'Cloud Coach never rushes, never sighs, and never runs out of patience. Our tutors explain a concept several ways until it clicks, connect math and reading to a child\u2019s special interests, and celebrate every tiny victory. They learn how your child learns — not just what the curriculum says.'],
+      ['Schools', '🏫', '#FEF7E6', 'Differentiating for every IEP, without burning out', 'How inclusive classrooms use AIVO to personalize at scale.', 'Nov 2025', '7 min read', 'Differentiation by hand doesn\u2019t scale to 28 learners with 9 IEPs. AIVO differentiates instruction automatically against each learner\u2019s goals, surfaces who needs attention, and gives teachers their evenings back. The teacher stays the expert; AIVO handles the per-learner mechanics.'],
+      ['Research', '🧠', '#F5ECFE', 'What a \u201cVirtual Brain\u201d actually models', 'The signals behind a learner\u2019s living profile — and the limits we set.', 'Nov 2025', '9 min read', 'A Virtual Brain is a living profile of how a child learns best: pacing, sensory sensitivities, preferred modalities, motivators, and goal progress. It is built from a parent assessment and gentle baseline discovery — and it is reviewed and approved by an adult before it shapes a single lesson. We are explicit about what it does not model, too.'],
+    ];
+    const selPost = s.post;
+    const posts = POSTS.map((p, i) => ({ tag: p[0], emoji: p[1], bg: p[2], title: p[3], excerpt: p[4], date: p[5], read: p[6], onClick: () => this.setState({ post: i }) }));
+    const postOpen = selPost != null;
+    const post = postOpen ? { tag: POSTS[selPost][0], emoji: POSTS[selPost][1], bg: POSTS[selPost][2], title: POSTS[selPost][3], date: POSTS[selPost][5], read: POSTS[selPost][6], body: POSTS[selPost][7] } : {};
+
+    const HELP = [
+      ['🚀', 'Getting started', 'Set up your account, add a learner, and finish the assessment.', ['Create your AIVO account', 'Add your first learner', 'Complete the parent assessment', 'Understand the baseline check']],
+      ['🧠', 'Virtual Brain & tutors', 'How profiles, tutors, and adaptive pacing work.', ['What is a Virtual Brain?', 'Meet the 14 AI tutors', 'How adaptive pacing works', 'Review & approve the brain profile']],
+      ['👪', 'Families & care teams', 'Invite caregivers, teachers, and therapists.', ['Invite a caregiver', 'Add a teacher or therapist', 'Manage who sees what', 'Message your care team']],
+      ['🏫', 'Schools & districts', 'Rostering, SSO, billing, and admin setup.', ['Connect your SIS / roster', 'Set up SSO', 'Add schools and admins', 'Provision seats']],
+      ['🔒', 'Privacy & data', 'Consent, exports, and deletion requests.', ['Manage consent', 'Export your data', 'Request deletion', 'Our COPPA & FERPA approach']],
+      ['💳', 'Billing & plans', 'Trials, upgrades, invoices, and cancellation.', ['Start a free trial', 'Change your plan', 'View invoices', 'Cancel a subscription']],
+    ];
+    const selCat = s.helpCat;
+    const helpCats = HELP.map((h, i) => ({ emoji: h[0], title: h[1], desc: h[2], onClick: () => this.setState({ helpCat: i }) }));
+    const helpOpen = selCat != null;
+    const helpCatTitle = helpOpen ? HELP[selCat][1] : '';
+    const helpArticles = helpOpen ? HELP[selCat][3].map((t) => ({ title: t })) : [];
+
+    const faqs = [
+      ['Is AIVO really free to start?', 'Yes — every plan includes a 14-day free trial with no credit card required.'],
+      ['What ages is AIVO for?', 'AIVO supports K\u201312 learners (ages 5\u201317), with functioning levels from grade-level academics to pre-symbolic interaction.'],
+      ['How is my child\u2019s data protected?', 'AIVO is designed for COPPA-aware, FERPA-aware, and SOC 2-aligned practices. You own your data and can export or delete it anytime.'],
+      ['Can teachers and parents share a learner?', 'Yes. The parent owns the account and can invite teachers, therapists, and caregivers with scoped access.'],
+      ['Does AIVO replace my child\u2019s IEP or therapist?', 'No. AIVO works alongside the supports your child already receives — it never replaces them.'],
+    ].map(([q, a]) => ({ q, a }));
+
+    const values = [
+      ['💜', 'Growth, not deficit', 'We describe learners by functioning level and strengths — never by what they lack.'],
+      ['🤫', 'Calm by default', 'Soft color, gentle motion, no timers or pressure — focus over stimulation.'],
+      ['🔒', 'Privacy first', 'Children\u2019s data is handled with the highest care and full family control.'],
+    ].map(([emoji, title, desc]) => ({ emoji, title, desc }));
+
+    const jobs = [
+      ['Senior Product Designer (Accessibility)', 'Remote · Full-time · Design'],
+      ['ML Engineer — Adaptive Learning', 'Washington, DC / Remote · Full-time · Engineering'],
+      ['Special Education Curriculum Lead', 'Remote · Full-time · Content'],
+      ['Customer Success Manager (Districts)', 'Remote · Full-time · Success'],
+      ['Frontend Engineer (Next.js)', 'Remote · Full-time · Engineering'],
+    ].map(([title, meta]) => ({ title, meta }));
+
+    const a11y = [
+      'Full keyboard navigation with visible focus on every interactive element.',
+      'Color contrast that meets AA, with a calm and a high-contrast theme.',
+      'Screen-reader landmarks, labels, and alt text throughout.',
+      'Respects prefers-reduced-motion and per-learner motion budgets.',
+      'Adjustable text size, spacing, and a highly legible font option.',
+    ];
+
+    const PRIV = [
+      ['What we collect', 'Account details you provide, learner profile and assessment inputs, and product-usage signals used to personalize learning. We minimize what we collect and never sell data.'],
+      ['How we use it', 'Solely to provide and improve each learner\u2019s experience — building the Virtual Brain, adapting lessons, and showing progress to authorized adults.'],
+      ['Children\u2019s privacy (COPPA)', 'Accounts are created and consented by a parent, guardian, or school. We apply COPPA-aware practices and honor verifiable parental consent and revocation.'],
+      ['Student records (FERPA)', 'For school deployments, AIVO acts as a school official under FERPA-aware terms; districts retain control of education records.'],
+      ['Your controls', 'You can review, export, or request deletion of your family\u2019s data at any time from Settings → Privacy, or by contacting us.'],
+    ];
+    const TERMS = [
+      ['Using AIVO', 'AIVO grants you a personal, non-transferable license to use the service for supporting a learner. A grown-up must create and manage each account.'],
+      ['Accounts & access', 'You\u2019re responsible for keeping credentials safe. Caregivers, teachers, and therapists access a learner only with the parent\u2019s or school\u2019s grant.'],
+      ['Acceptable use', 'Use AIVO for learning support. Don\u2019t misuse the service, attempt to access others\u2019 data, or upload unlawful content.'],
+      ['Subscriptions', 'Paid plans renew until cancelled; trials convert only if you continue. You can cancel anytime and keep access through the period you paid for.'],
+      ['Changes', 'We may update these terms; we\u2019ll notify you of material changes and keep prior versions available.'],
+    ];
+    const legalSections = (s.page === 'terms' ? TERMS : (s.page === 'privacy' ? PRIV : (LEGAL_EXTRA[s.page] || PRIV))).map(([h, p]) => ({ h, p }));
+
+    return {
+      nav, eyebrow: meta[0], title: meta[1], sub: meta[2],
+      isBlog: s.page === 'blog', isHelp: s.page === 'help', isAbout: s.page === 'about', isCareers: s.page === 'careers',
+      isA11y: s.page === 'accessibility', isLegal: s.page === 'privacy' || s.page === 'terms' || s.page === 'cookie' || s.page === 'coppa' || s.page === 'ferpa' || s.page === 'security' || s.page === 'trust',
+      isContact: s.page === 'contact',
+      posts, helpCats, faqs, values, jobs, a11y, legalSections,
+      helpOpen, helpClosed: !helpOpen, helpCatTitle, helpArticles,
+      backToHelp: () => this.setState({ helpCat: null }), openArticle: () => this.setState({ helpCat: null }),
+      postOpen, blogList: !postOpen, post, backToBlog: () => this.setState({ post: null }),
+    };
+  }
+}
+</script>
+</body>
+</html>

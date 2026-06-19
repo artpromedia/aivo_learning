@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Nunito',sans-serif;background:#FBF8F2;color:#2A2723;}
+  input,select{font-family:'Nunito',sans-serif;}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;background:radial-gradient(ellipse 100% 60% at 50% 0%,#F3EEFE 0%,transparent 55%),#FBF8F2;padding:0 20px;">
+  <header style="width:100%;max-width:560px;display:flex;align-items:center;justify-content:space-between;padding:20px 0;">
+    <img src="assets/aivo-logo-purple.png" alt="AIVO Learning" style="height:30px;width:auto;">
+    <a href="ParentApp.dc.html" style="font-size:13.5px;font-weight:800;color:#8A8378;text-decoration:none;white-space:nowrap;">Maybe later</a>
+  </header>
+
+  <main style="width:100%;max-width:560px;flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:40px;">
+    <!-- stepper -->
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:22px;">
+      <sc-for list="{{ steps }}" as="st" hint-placeholder-count="4">
+        <div style="display:flex;align-items:center;gap:8px;flex:1;">
+          <span style="{{ st.dot }}">{{ st.num }}</span>
+          <span style="font-size:12px;font-weight:800;color:{{ st.color }};white-space:nowrap;">{{ st.label }}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{ isForm }}" hint-placeholder-val="{{ true }}">
+    <div style="background:#fff;border:1px solid #EBE4D8;border-radius:24px;padding:32px;box-shadow:0 14px 40px rgba(42,39,35,0.06);">
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:15px;background:#F3EEFE;margin-bottom:16px;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.5 3-3.3 3-5.5A3.5 3.5 0 0 0 15.5 6 3.5 3.5 0 0 0 9 8.5c0 2.2 1.5 4 3 5.5l3 3z"/><circle cx="6.5" cy="17.5" r="3.5"/></svg></div>
+      <div style="font-size:12px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#A8A092;margin-bottom:4px;">Add a learner</div>
+      <h1 style="font-family:'Fredoka';font-weight:700;font-size:27px;color:#1F1B16;margin:0 0 6px;">Who are we supporting?</h1>
+      <p style="font-size:14.5px;color:#6B6256;margin:0 0 22px;line-height:1.55;">Just the basics to start. You'll shape the details together in the next step.</p>
+
+      <div style="margin-bottom:18px;">
+        <label style="display:block;font-size:13px;font-weight:800;color:#3A352E;margin-bottom:6px;">Learner's first name</label>
+        <input id="firstName" placeholder="e.g. Liam" oninput="{{ onName }}" style="width:100%;height:50px;border:1.5px solid #E2D9C9;border-radius:13px;padding:0 15px;font-size:15px;color:#3A352E;">
+      </div>
+
+      <div style="margin-bottom:18px;">
+        <label style="display:block;font-size:13px;font-weight:800;color:#3A352E;margin-bottom:6px;">Grade band</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+          <sc-for list="{{ gradeOpts }}" as="o" hint-placeholder-count="5"><button onClick="{{ o.onClick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for>
+        </div>
+        <p style="font-size:12px;color:#A8A092;margin:8px 0 0;">A starting point — AIVO adjusts to where your learner actually is.</p>
+      </div>
+
+      <div style="margin-bottom:24px;">
+        <label style="display:block;font-size:13px;font-weight:800;color:#3A352E;margin-bottom:2px;">Does your learner have an IEP or 504 plan?</label>
+        <p style="font-size:12px;color:#A8A092;margin:0 0 10px;">Optional — you can upload it later. We only use it to apply the right supports.</p>
+        <div style="display:flex;gap:9px;">
+          <sc-for list="{{ iepOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.onClick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:flex-start;gap:10px;background:#F0F7F5;border:1px solid #D6EBE5;border-radius:14px;padding:13px 15px;margin-bottom:22px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0D7E72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <p style="font-size:12.5px;color:#3F6B63;line-height:1.5;margin:0;">Your learner's information is private to your family and the team you invite. <a href="FooterPages.dc.html" style="color:#0D7E72;font-weight:800;">How we protect it →</a></p>
+      </div>
+
+      <button onClick="{{ submit }}" style="{{ submitStyle }}"><span>Continue to assessment</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <p style="text-align:center;font-size:13px;color:#A8A092;margin:14px 0 0;"><a href="ParentApp.dc.html" style="color:#8A8378;text-decoration:none;font-weight:700;">Back</a></p>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+    <div style="background:#fff;border:1px solid #EBE4D8;border-radius:24px;padding:38px 32px;box-shadow:0 14px 40px rgba(42,39,35,0.06);text-align:center;">
+      <img src="assets/mascot-coach.png" style="width:140px;height:auto;margin:0 auto 4px;">
+      <h1 style="font-family:'Fredoka';font-weight:700;font-size:26px;color:#1F1B16;margin:0 0 8px;">{{ doneTitle }}</h1>
+      <p style="font-size:14.5px;color:#6B6256;margin:0 0 24px;line-height:1.6;">Next, a short, calm assessment helps AIVO build a just-right starting plan. It takes about 5 minutes and saves as you go.</p>
+      <a href="ParentAssessment.dc.html" style="display:inline-flex;align-items:center;gap:9px;background:linear-gradient(90deg,#7C3AED,#6D28D9);border:none;border-radius:14px;padding:14px 26px;font-family:'Fredoka';font-weight:600;font-size:16px;color:#fff;text-decoration:none;box-shadow:0 12px 26px rgba(124,58,237,0.28);">Start the assessment <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <p style="margin:14px 0 0;"><a href="ParentApp.dc.html" style="font-size:13px;font-weight:700;color:#8A8378;text-decoration:none;">I'll do this later</a></p>
+    </div>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { phase: 'form', name: '', grade: '', iep: null };
+
+  renderVals() {
+    const s = this.state;
+    const GRADES = [
+      { value: 'preK', label: 'Pre-K (3–4)' }, { value: 'k2', label: 'K–2 (5–7)' },
+      { value: '35', label: '3–5 (8–10)' }, { value: '68', label: '6–8 (11–13)' }, { value: '912', label: '9–12 (14–18)' },
+    ];
+    const IEP = [{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }, { value: 'unsure', label: 'Not sure' }];
+
+    const gradeStyle = (sel) => 'padding:12px;border-radius:12px;border:1.5px solid ' + (sel ? '#7C3AED' : '#EBE4D8') + ';background:' + (sel ? '#F6F1FE' : '#fff') + ';font-weight:800;font-size:13.5px;color:#2A2723;cursor:pointer;';
+    const pillStyle = (sel) => 'flex:1;padding:12px;border-radius:12px;border:1.5px solid ' + (sel ? '#7C3AED' : '#EBE4D8') + ';background:' + (sel ? '#F6F1FE' : '#fff') + ';font-weight:800;font-size:14px;color:' + (sel ? '#6D28D9' : '#57534E') + ';cursor:pointer;';
+
+    const gradeOpts = GRADES.map((g) => ({ label: g.label, style: gradeStyle(s.grade === g.value), onClick: () => this.setState({ grade: g.value }) }));
+    const iepOpts = IEP.map((o) => ({ label: o.label, style: pillStyle(s.iep === o.value), onClick: () => this.setState({ iep: o.value }) }));
+
+    const canSubmit = s.name.trim().length > 0;
+    const submitStyle = 'width:100%;display:flex;align-items:center;justify-content:center;gap:9px;border:none;border-radius:14px;padding:15px;font-family:"Fredoka";font-weight:600;font-size:16px;color:#fff;' +
+      (canSubmit
+        ? 'background:linear-gradient(90deg,#7C3AED,#6D28D9);cursor:pointer;box-shadow:0 12px 26px rgba(124,58,237,0.28);'
+        : 'background:#D6CFC2;cursor:not-allowed;');
+
+    const stepDot = (state) => {
+      if (state === 'done') return 'width:26px;height:26px;border-radius:50%;background:#10B981;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;';
+      if (state === 'active') return 'width:26px;height:26px;border-radius:50%;background:#7C3AED;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;';
+      return 'width:26px;height:26px;border-radius:50%;background:#EFE7DB;color:#A8A092;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;';
+    };
+    const done = s.phase === 'done';
+    const steps = [
+      { label: 'About you', num: '✓', state: 'done' },
+      { label: 'Add learner', num: done ? '✓' : '2', state: done ? 'done' : 'active' },
+      { label: 'Assessment', num: '3', state: done ? 'active' : 'upcoming' },
+      { label: 'Ready', num: '4', state: 'upcoming' },
+    ].map((st) => ({
+      label: st.label, num: st.num,
+      dot: stepDot(st.state),
+      color: st.state === 'upcoming' ? '#A8A092' : (st.state === 'done' ? '#10B981' : '#7C3AED'),
+    }));
+
+    return {
+      isForm: s.phase === 'form', isDone: done,
+      steps, gradeOpts, iepOpts, submitStyle,
+      onName: (e) => this.setState({ name: e.target.value }),
+      submit: () => { if (s.name.trim()) this.setState({ phase: 'done' }); },
+      doneTitle: (s.name.trim() || 'Your learner') + ' is added! 🎉',
+    };
+  }
+}
+</script>
+</body>
+</html>

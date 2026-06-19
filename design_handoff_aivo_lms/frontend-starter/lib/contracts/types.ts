@@ -1,0 +1,243 @@
+/**
+ * AIVO Frontend — Domain Contract (Phase 1)
+ * ------------------------------------------------------------------
+ * The single source of truth for the data shape of every screen.
+ * The mock layer (lib/api) returns these types; in Phase 3 the real
+ * backend is built to satisfy them. Derived from the design screens
+ * + BACKEND-WIRING.md. Keep field names stable — they ARE the API.
+ */
+
+// ---------- shared ----------
+export type ID = string;
+export type ISODate = string; // "2026-05-12" or full ISO timestamp
+
+export type FetchStatus = "loading" | "error" | "success";
+export interface Result<T> {
+  status: FetchStatus;
+  data?: T;
+  error?: { code: string; message: string; ref?: string };
+}
+
+export type Role = "learner" | "parent" | "caregiver" | "teacher" | "therapist"
+  | "platform_admin" | "district_admin" | "school_admin";
+
+export type FunctioningLevel = 1 | 2 | 3 | 4 | 5; // 1 = standard … 5 = pre-symbolic
+
+// ---------- identity ----------
+export interface User {
+  id: ID;
+  name: string;
+  email: string;
+  role: Role;
+  avatarUrl?: string;
+  initials: string;
+  tenantId?: ID;
+  locale: string;
+}
+
+export interface Tenant {
+  id: ID;
+  name: string;
+  type: "district" | "school" | "family";
+  plan: PlanId;
+  brandingColor?: string;
+  seats: { used: number; total: number };
+}
+
+// ---------- learner ----------
+export interface Learner {
+  id: ID;
+  firstName: string;
+  lastName: string;
+  age: number;
+  gradeBand: string;
+  functioningLevel: FunctioningLevel;
+  avatarUrl?: string;
+  status: "active" | "setup_needed" | "inactive";
+  streakDays: number;
+  hasIep: boolean;
+  guardianIds: ID[];
+}
+
+export interface WeekActivity { date: ISODate; active: boolean }
+
+export interface LearnerEngagement {
+  learnerId: ID;
+  currentStreakDays: number;
+  stars: number;
+  minutesToday: number;
+  lessonsToday: number;
+  week: WeekActivity[];
+}
+
+export interface SkillMastery { skill: string; subject: Subject; pct: number; level: MasteryLevel }
+export type MasteryLevel = "new" | "building" | "on_grade" | "advanced";
+export interface MasteryMap {
+  learnerId: ID;
+  overallPct: number;
+  deltaPct: number; // vs prior period
+  skills: SkillMastery[];
+  bySubject: { subject: Subject; pct: number; level: MasteryLevel }[];
+}
+
+export type Subject = "math" | "ela" | "science" | "history" | "coding" | "speech"
+  | "sel" | "geography" | "music" | "pe" | "languages" | "stem" | "life_skills" | "creative";
+
+// ---------- tutors ----------
+export interface Tutor {
+  id: TutorId;
+  name: string;
+  subject: Subject;
+  emoji: string;
+  color: string;        // var(--tutor-*)
+  tier: "core" | "expansion";
+  surface: SurfaceKind; // which study surface this tutor renders
+  unlocked: boolean;    // entitlement
+}
+export type TutorId = "nova" | "sage" | "spark" | "chrono" | "pixel" | "echo" | "harmony"
+  | "atlas" | "cadence" | "vigor" | "lingua" | "forge" | "compass" | "muse";
+export type SurfaceKind = "number_line" | "choice" | "word_match" | "diagram" | "emotion" | "text";
+
+export interface LessonRun {
+  id: ID;
+  learnerId: ID;
+  tutorId: TutorId;
+  subject: Subject;
+  title: string;
+  status: "ready" | "in_progress" | "completed";
+  startedAt?: ISODate;
+  completedAt?: ISODate;
+}
+
+// ---------- IEP ----------
+export interface IEPGoal {
+  id: ID;
+  learnerId: ID;
+  title: string;
+  description: string;
+  area: string;
+  progressPct: number;
+  sessionsDone: number;
+  sessionsTotal: number;
+  nextReview: ISODate;
+  evidenceCount: { sessions: number; docs: number; media: number };
+  status: "on_track" | "review_due" | "completed";
+}
+export interface IEP {
+  learnerId: ID;
+  updatedAt: ISODate;
+  goals: IEPGoal[];
+  accommodations: string[];
+  acceptedAccommodations: string[];
+  confirmedAt?: ISODate;
+}
+
+// ---------- brain profile ----------
+export interface BrainProfile {
+  learnerId: ID;
+  tutorPersona: string;
+  sensory: { pattern: string; sensitivities: string[] };
+  attention: { focusWindowMin: number; breakStyle: string; movementHelps: boolean };
+  comfort: { reading: MasteryLevel; math: MasteryLevel };
+  modalities: string[];
+  supports: string[];
+  motivators: string[];
+  superpowers: string[];
+  supportAreas: string[];
+  status: "draft" | "pending_review" | "approved";
+}
+
+// ---------- assessment ----------
+export type AssessmentSectionId = "basics" | "focus" | "interests" | "sensory"
+  | "energy" | "comfort" | "goals";
+export interface ParentAssessment {
+  learnerId: ID;
+  answers: Record<string, unknown>; // keyed by `${sectionId}.${field}`
+  completedSections: AssessmentSectionId[];
+  submitted: boolean;
+}
+
+// ---------- team & invites ----------
+export interface TeamMember {
+  id: ID; name: string; email: string;
+  teamRole: "teacher" | "caregiver" | "therapist";
+  status: "invited" | "accepted" | "contributed";
+  provisioning?: "district" | "parent";
+  invitedAt?: ISODate; acceptedAt?: ISODate; contributedAt?: ISODate;
+}
+export interface Invite {
+  id: ID; learnerId: ID; learnerName: string;
+  inviterName: string; inviterRole: Role;
+  inviteeEmail: string; role: TeamMember["teamRole"];
+  permissions: string[];
+  status: "pending" | "accepted" | "declined" | "expired";
+  sentAt: ISODate; expiresAt: ISODate;
+}
+
+// ---------- sessions / calendar ----------
+export interface Session {
+  id: ID; learnerId: ID; title: string;
+  kind: "ai_lesson" | "therapy" | "meeting" | "assessment";
+  tutorId?: TutorId; provider?: string;
+  startsAt: ISODate; endsAt: ISODate; focus?: string;
+}
+export interface CalendarEvent extends Session { color: string }
+
+// ---------- messaging ----------
+export interface Conversation {
+  id: ID; name: string; initials: string; avatarColor: string;
+  preview: string; lastAt: ISODate; unread: number; archived: boolean;
+}
+export interface Message {
+  id: ID; conversationId: ID; authorId: ID; mine: boolean;
+  body: string; sentAt: ISODate; readReceipt?: boolean;
+}
+
+// ---------- reports ----------
+export interface Report {
+  id: ID; learnerId: ID; title: string;
+  type: "progress" | "iep" | "subject" | "therapy" | "assessment";
+  generatedAt: ISODate; pdfUrl?: string;
+}
+
+// ---------- recommendations (AIVO → parent) ----------
+export interface Recommendation {
+  id: ID; learnerId: ID;
+  category: "plan" | "schedule" | "accommodation" | "pacing";
+  title: string; summary: string;
+  proposedChange: { from: string; to: string };
+  evidence: string;
+  status: "pending" | "applied" | "context_added" | "declined";
+}
+
+// ---------- billing ----------
+export type PlanId = "starter" | "family" | "premium" | "district";
+export interface BillingPlan {
+  id: PlanId; name: string; pricePerMonth: number;
+  features: string[]; current: boolean;
+}
+export interface BillingState {
+  tenantId: ID; plan: PlanId;
+  status: "active" | "past_due" | "cancel_at_period_end" | "cancelled";
+  renewsAt: ISODate;
+  paymentMethod?: { brand: string; last4: string; expMonth: number; expYear: number; valid: boolean };
+}
+export interface Invoice { id: ID; date: ISODate; amount: string; status: "paid" | "open" | "failed"; pdfUrl?: string }
+
+// ---------- admin ----------
+export interface Kpi { label: string; value: string; delta?: string; trend?: number[] }
+export interface AdminUser { id: ID; name: string; email: string; role: Role; tenant: string; lastActive: ISODate; status: "active" | "invited" | "suspended" }
+export interface DistrictRow { id: ID; name: string; schools: number; learners: number; plan: PlanId; status: "live" | "pilot" | "trial" }
+
+// ---------- notifications ----------
+export interface Notification {
+  id: ID; kind: "message" | "report" | "session" | "system" | "recommendation";
+  text: string; at: ISODate; read: boolean;
+}
+
+// ---------- live feed (net-new; poll→SSE) ----------
+export interface ActivityEvent {
+  id: ID; learnerId: ID;
+  kind: "lesson" | "mastery" | "message" | "streak" | "iep" | "tutor";
+  text: string; occurredAt: ISODate;
+}

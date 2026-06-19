@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Nunito',sans-serif;background:#E9E5F5;color:#1C1733;}
+  .scr::-webkit-scrollbar{width:0;}
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+  @keyframes sheetUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+</style>
+</helmet>
+<div style="min-height:100vh;background:radial-gradient(ellipse 60% 40% at 50% 0%,#EFEAFB,#E4E0F2);display:flex;flex-direction:column;align-items:center;padding:28px 16px;font-family:'Nunito',sans-serif;">
+
+  <div style="display:flex;gap:7px;background:#fff;border:1px solid #ECEAF5;border-radius:9999px;padding:6px;margin-bottom:22px;box-shadow:0 6px 18px rgba(60,40,110,0.08);flex-wrap:wrap;justify-content:center;max-width:760px;">
+    <sc-for list="{{ roles }}" as="r" hint-placeholder-count="5"><button onClick="{{ r.onClick }}" style="{{ r.style }}">{{ r.label }}</button></sc-for>
+  </div>
+
+  <div style="width:390px;max-width:100%;height:800px;background:#0B0820;border-radius:52px;padding:11px;box-shadow:0 40px 90px rgba(40,25,90,0.4);position:relative;">
+    <div style="position:absolute;top:22px;left:50%;transform:translateX(-50%);width:120px;height:30px;background:#0B0820;border-radius:9999px;z-index:20;"></div>
+    <sc-if value="{{ ctaToastShown }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;bottom:80px;left:50%;transform:translateX(-50%);z-index:60;background:#1C1733;color:#fff;border-radius:11px;padding:11px 18px;font-weight:700;font-size:13px;box-shadow:0 12px 30px rgba(0,0,0,0.25);">{{ ctaToast }}</div></sc-if>
+    <div class="scr" style="width:100%;height:100%;background:{{ screenBg }};border-radius:42px;overflow:hidden;position:relative;">
+
+      <div class="scr" style="width:100%;height:100%;overflow-y:auto;padding-bottom:96px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 26px 6px;font-size:14px;font-weight:800;color:#1C1733;">
+          <span>9:41</span><span style="display:flex;gap:5px;align-items:center;">📶 📡 🔋</span>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 18px 6px;">
+          <button onClick="{{ openMenu }}" style="width:42px;height:42px;border-radius:13px;border:1px solid #ECEAF5;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+          <img src="assets/aivo-logo-purple.png" style="height:26px;width:auto;">
+          <span style="display:flex;align-items:center;gap:6px;background:#fff;border:1px solid {{ badgeBorder }};border-radius:9999px;padding:7px 12px;font-size:12px;font-weight:800;color:{{ badgeColor }};"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.5 8 8 11 4.5-3 8-6 8-11V5l-8-3Z"/></svg>{{ headerBadge }}</span>
+        </div>
+
+        <!-- INVITE BANNER -->
+        <sc-if value="{{ showInviteBanner }}" hint-placeholder-val="{{ false }}">
+        <div style="margin:6px 18px 0;display:flex;align-items:center;gap:11px;background:linear-gradient(135deg,#F1ECFD,#EDE7FB);border:1px solid #E4DDF4;border-radius:16px;padding:13px 15px;">
+          <span style="width:36px;height:36px;border-radius:11px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;font-size:18px;">✉️</span>
+          <div style="flex:1;min-width:0;"><div style="font-weight:800;font-size:13px;color:#1C1733;">{{ inviteTitle }}</div><div style="font-size:11.5px;color:#8A82A0;">Tap to review &amp; respond</div></div>
+          <button onClick="{{ openInvite }}" style="background:#7C3AED;border:none;border-radius:10px;padding:8px 14px;font-weight:800;font-size:12.5px;color:#fff;cursor:pointer;flex:none;">Review</button>
+        </div>
+        </sc-if>
+
+        <!-- LEARNER HOME -->
+        <sc-if value="{{ isLearnerHome }}" hint-placeholder-val="{{ true }}">
+        <div style="padding:14px 22px 30px;text-align:center;">
+          <h1 style="font-family:'Fredoka';font-weight:700;font-size:30px;color:#1C1733;margin:8px 0 14px;">Hi Jordan! 💜</h1>
+          <img src="assets/cloud-coach.png" style="width:170px;height:auto;animation:bob 4s ease-in-out infinite;">
+          <div style="display:flex;align-items:center;gap:11px;background:#F3EEFE;border-radius:16px;padding:14px 16px;margin:14px 0 18px;text-align:left;"><span style="width:38px;height:38px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;">☁️</span><span style="font-size:14.5px;font-weight:600;color:#2A2540;line-height:1.4;">I'm so happy to see you. Let's keep learning together.</span></div>
+          <button onClick="{{ goTutor }}" style="width:100%;display:flex;align-items:center;justify-content:center;gap:11px;background:linear-gradient(90deg,#8B5CF6,#7C3AED);border:none;border-radius:18px;padding:18px;font-family:'Fredoka';font-weight:600;font-size:19px;color:#fff;cursor:pointer;box-shadow:0 14px 30px rgba(124,58,237,0.3);margin-bottom:14px;">✦ Start my next thing</button>
+          <div style="display:flex;gap:12px;margin-bottom:18px;">
+            <button onClick="{{ goStages }}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;border:1px solid #E4DDF4;border-radius:14px;padding:14px;font-weight:700;font-size:14px;color:#7C3AED;cursor:pointer;">🎮 My stages</button>
+            <button onClick="{{ goCalm }}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:#E6F7F4;border:none;border-radius:14px;padding:14px;font-weight:700;font-size:14px;color:#0D9488;cursor:pointer;">🍃 Calm</button>
+          </div>
+          <div style="background:#fff;border:1px solid #ECEAF5;border-radius:18px;padding:18px;text-align:left;box-shadow:0 4px 14px rgba(60,40,110,0.04);">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;"><span style="font-weight:800;font-size:15px;color:#1C1733;">You're making progress</span><span style="font-size:22px;">⭐</span></div>
+            <div style="display:flex;gap:6px;margin-bottom:8px;"><span style="flex:1;height:9px;border-radius:9999px;background:#7C3AED;"></span><span style="flex:1;height:9px;border-radius:9999px;background:#D8CEF3;"></span><span style="flex:1;height:9px;border-radius:9999px;background:#EDEAF7;"></span><span style="flex:1;height:9px;border-radius:9999px;background:#EDEAF7;"></span></div>
+            <span style="font-size:13px;color:#8A82A0;">Keep going — you're doing great!</span>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- LEARNER STAGES -->
+        <sc-if value="{{ isStages }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:10px 20px 26px;">
+          <h1 style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#1C1733;margin:0 0 3px;">Pick a stage!</h1>
+          <p style="font-size:14px;color:#8A82A0;margin:0 0 16px;">Each tutor has their own adventure.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;">
+            <sc-for list="{{ stages }}" as="t" hint-placeholder-count="14">
+              <button onClick="{{ t.onClick }}" style="background:#fff;border:none;border-radius:16px;padding:0;overflow:hidden;cursor:pointer;text-align:left;box-shadow:0 5px 14px rgba(60,40,110,0.06);{{ t.lockDim }}">
+                <div style="{{ t.banner }}"><span style="width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;">{{ t.icoEl }}</span><sc-if value="{{ t.locked }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;">🔒</span></sc-if></div>
+                <div style="padding:10px 12px;"><div style="font-family:'Fredoka';font-weight:600;font-size:14px;color:#1C1733;">{{ t.tutor }}</div><div style="font-size:11.5px;color:#8A82A0;">{{ t.subject }}</div></div>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- LEARNER TUTOR -->
+        <sc-if value="{{ isTutor }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:8px 18px 24px;">
+          <div style="display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #ECEAF5;border-radius:16px;padding:13px 15px;margin-bottom:16px;box-shadow:0 4px 14px rgba(60,40,110,0.04);">
+            <div><div style="font-weight:800;font-size:13px;color:#7C3AED;">Sprint HW-2</div><div style="font-size:12px;color:#8A82A0;">Step 3 of 4</div></div>
+            <div style="display:flex;align-items:center;gap:5px;margin-left:auto;"><span style="width:22px;height:22px;border-radius:50%;background:#14B8A6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;">✓</span><span style="width:18px;height:3px;background:#14B8A6;"></span><span style="width:22px;height:22px;border-radius:50%;background:#14B8A6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;">✓</span><span style="width:18px;height:3px;background:#C9C2DC;"></span><span style="width:24px;height:24px;border-radius:50%;background:#7C3AED;box-shadow:0 0 0 4px rgba(124,58,237,0.16);"></span><span style="width:18px;height:3px;background:#E0DAEE;"></span><span style="width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #E0DAEE;"></span></div>
+          </div>
+          <div style="display:flex;gap:10px;margin-bottom:14px;"><img src="assets/cloud-coach.png" style="width:40px;height:40px;flex:none;align-self:flex-start;"><div style="background:#fff;border:1px solid #ECEAF5;border-radius:4px 16px 16px 16px;padding:15px 17px;box-shadow:0 6px 18px rgba(60,40,110,0.05);"><div style="font-family:'Fredoka';font-weight:600;font-size:16.5px;color:#1C1733;line-height:1.35;">Let's keep going! 💪</div><div style="font-size:14.5px;color:#5B5470;margin-top:6px;line-height:1.45;">Emma has 2/3 of a pound of blueberries. She eats 1/6 of what's left. How many pounds does Emma have left?</div><div style="display:flex;gap:7px;margin-top:12px;flex-wrap:wrap;"><span style="display:inline-flex;align-items:center;gap:5px;background:#F4F1FB;border-radius:9999px;padding:6px 11px;font-size:12px;font-weight:700;color:#7C3AED;">🔊 Read aloud</span><span style="display:inline-flex;align-items:center;gap:5px;background:#F4F1FB;border-radius:9999px;padding:6px 11px;font-size:12px;font-weight:700;color:#7C3AED;">↻ Hear again</span></div></div></div>
+          <div style="max-width:80%;margin-left:auto;background:#E6F7F4;border-radius:16px 16px 4px 16px;padding:13px 15px;font-size:14px;color:#1C4D45;line-height:1.4;margin-bottom:16px;">We should find what's left after she eats 1/6.<div style="font-size:10.5px;color:#5BA99B;margin-top:4px;text-align:right;">9:41 AM ✓✓</div></div>
+          <div style="background:#fff;border:1px solid #ECEAF5;border-radius:16px;padding:16px;margin-bottom:16px;"><div style="font-weight:800;font-size:13.5px;color:#1C1733;margin-bottom:14px;">Use the number line</div><div style="position:relative;height:4px;background:#E2DCF0;border-radius:9999px;margin:18px 4px;"><div style="display:flex;justify-content:space-between;position:absolute;top:-9px;left:0;right:0;"><sc-for list="{{ ticks }}" as="k" hint-placeholder-count="7"><div style="display:flex;flex-direction:column;align-items:center;gap:5px;"><span style="width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #7C3AED;"></span><span style="font-family:Fredoka;font-weight:600;font-size:11px;color:#5B5470;">{{ k }}</span></div></sc-for></div></div></div>
+          <div style="display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px;">
+            <span onClick="{{ chipUnsure }}" style="background:#FEF7E6;border-radius:13px;padding:11px 14px;font-weight:700;font-size:13px;color:#9A6A1F;cursor:pointer;">🤔 I'm not sure</span>
+            <span onClick="{{ chipExplain }}" style="background:#EAF4FE;border-radius:13px;padding:11px 14px;font-weight:700;font-size:13px;color:#2563EB;cursor:pointer;">❓ Can you explain?</span>
+            <span onClick="{{ chipTry }}" style="background:#E6F7F4;border-radius:13px;padding:11px 14px;font-weight:700;font-size:13px;color:#0D9488;cursor:pointer;">👍 Yes, let's try</span>
+            <span onClick="{{ goCalm }}" style="background:#F4F1FB;border-radius:13px;padding:11px 14px;font-weight:700;font-size:13px;color:#7C3AED;cursor:pointer;">😌 I need a break</span>
+          </div>
+          <sc-if value="{{ chipReplyShown }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:10px;margin-bottom:16px;"><img src="assets/cloud-coach.png" style="width:36px;height:36px;flex:none;align-self:flex-start;"><div style="background:#F6F1FE;border:1px solid #E6DFF6;border-radius:4px 16px 16px 16px;padding:13px 15px;"><div style="font-size:13.5px;color:#3A2E5E;font-weight:600;line-height:1.5;">{{ chipReply }}</div></div></div></sc-if>
+          <div style="display:flex;align-items:center;gap:10px;background:#F4F1FB;border:1px solid #E6DFF6;border-radius:9999px;padding:6px 6px 6px 14px;"><span style="width:38px;height:38px;border-radius:50%;background:#7C3AED;display:flex;align-items:center;justify-content:center;flex:none;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><input placeholder="Type your answer…" style="flex:1;border:none;background:none;outline:none;font-size:14px;color:#1C1733;height:36px;font-family:'Nunito';"><button onClick="{{ goComplete }}" style="width:38px;height:38px;border-radius:50%;background:#7C3AED;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button></div>
+        </div>
+        </sc-if>
+
+        <!-- LEARNER COMPLETE -->
+        <sc-if value="{{ isComplete }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:14px 22px 26px;text-align:center;">
+          <img src="assets/cloud-coach.png" style="width:140px;height:auto;animation:bob 4s ease-in-out infinite;">
+          <h1 style="font-family:'Fredoka';font-weight:700;font-size:25px;color:#1C1733;margin:6px 0 2px;line-height:1.15;">Homework complete<br>Great work, Jordan!</h1>
+          <p style="font-size:14px;color:#8A82A0;margin:6px 0 18px;">You showed focus and persistence today.</p>
+          <div style="background:#fff;border:1px solid #ECEAF5;border-radius:18px;padding:18px;text-align:left;margin-bottom:14px;">
+            <div style="font-family:'Fredoka';font-weight:700;font-size:15px;color:#7C3AED;margin-bottom:12px;">Here's what you worked through</div>
+            <div style="display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid #F4F2FB;"><span style="width:24px;height:24px;border-radius:50%;background:#7C3AED;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none;">✓</span><span style="font-size:14px;font-weight:600;color:#2A2540;">Solved the money word problem</span></div>
+            <div style="display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid #F4F2FB;"><span style="width:24px;height:24px;border-radius:50%;background:#7C3AED;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none;">✓</span><span style="font-size:14px;font-weight:600;color:#2A2540;">Used a number line</span></div>
+            <div style="display:flex;align-items:center;gap:11px;padding:9px 0;"><span style="width:24px;height:24px;border-radius:50%;background:#7C3AED;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none;">✓</span><span style="font-size:14px;font-weight:600;color:#2A2540;">Asked for a hint when needed</span></div>
+          </div>
+          <button onClick="{{ goRewards }}" style="width:100%;background:linear-gradient(90deg,#8B5CF6,#7C3AED);border:none;border-radius:16px;padding:16px;font-family:'Fredoka';font-weight:600;font-size:17px;color:#fff;cursor:pointer;box-shadow:0 12px 26px rgba(124,58,237,0.28);margin-bottom:10px;">🎁 See my rewards</button>
+          <button onClick="{{ goCalm }}" style="background:none;border:none;color:#7C3AED;font-weight:800;font-size:14px;cursor:pointer;">🎧 Take a calm break</button>
+        </div>
+        </sc-if>
+
+        <!-- CALM -->
+        <sc-if value="{{ isCalm }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:8px 22px 24px;text-align:center;">
+          <h1 style="font-family:'Fredoka';font-weight:700;font-size:28px;color:#1C1733;margin:8px 0 4px;">Take a calm moment</h1>
+          <p style="font-size:15px;color:#8A82A0;margin:0 0 14px;">You can pause here any time.</p>
+          <img src="assets/cloud-coach.png" style="width:150px;height:auto;animation:bob 5s ease-in-out infinite;">
+          <p style="font-size:17px;font-weight:600;color:#5B5470;margin:10px 0 18px;">Breathe <span style="color:#7C3AED;">in…</span> <span style="color:#14B8A6;">hold…</span> breathe <span style="color:#7C3AED;">out…</span></p>
+          <button onClick="{{ actBreathe }}" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(90deg,#8B5CF6,#7C3AED);border:none;border-radius:16px;padding:16px;font-family:'Fredoka';font-weight:600;font-size:17px;color:#fff;cursor:pointer;box-shadow:0 12px 26px rgba(124,58,237,0.28);margin-bottom:18px;">≋ Start breathing</button>
+          <div style="background:#fff;border:1px solid #ECEAF5;border-radius:18px;padding:18px;text-align:left;">
+            <div style="font-family:'Fredoka';font-weight:700;font-size:15px;color:#1C1733;margin-bottom:3px;">✦ My Workspace</div>
+            <p style="font-size:12.5px;color:#8A82A0;margin:0 0 14px;">You're in control. Adjust what helps you feel comfortable.</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div style="border:1px solid #F0EAFA;border-radius:13px;padding:13px;text-align:center;"><div style="font-size:20px;">🙂</div><div style="font-weight:800;font-size:12.5px;color:#1C1733;margin-top:3px;">Mood</div><div style="font-size:11.5px;color:#7C3AED;font-weight:700;">Calm</div></div>
+              <div style="border:1px solid #F0EAFA;border-radius:13px;padding:13px;text-align:center;"><div style="font-size:20px;">↔️</div><div style="font-weight:800;font-size:12.5px;color:#1C1733;margin-top:3px;">Spacing</div><div style="font-size:11.5px;color:#14B8A6;font-weight:700;">Comfortable</div></div>
+              <div style="border:1px solid #F0EAFA;border-radius:13px;padding:13px;text-align:center;"><div style="font-size:20px;font-weight:800;color:#7C3AED;">Aa</div><div style="font-weight:800;font-size:12.5px;color:#1C1733;margin-top:3px;">Font</div><div style="font-size:11.5px;color:#7C3AED;font-weight:700;">Readable</div></div>
+              <div style="border:1px solid #F0EAFA;border-radius:13px;padding:13px;text-align:center;"><div style="font-size:20px;">🔊</div><div style="font-weight:800;font-size:12.5px;color:#1C1733;margin-top:3px;">Sound</div><div style="font-size:11.5px;color:#14B8A6;font-weight:700;">Soft sounds</div></div>
+            </div>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- STANDARD PAGE (adults + learner rewards) -->
+        <sc-if value="{{ isStandard }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:10px 20px 26px;">
+          <div style="margin-bottom:16px;"><h1 style="font-family:'Fredoka';font-weight:700;font-size:23px;color:#1C1733;margin:0 0 2px;">{{ pageTitle }}</h1><p style="font-size:13.5px;color:#8A82A0;margin:0;">{{ pageSub }}</p></div>
+          <sc-if value="{{ hasKpis }}" hint-placeholder-val="{{ false }}">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:18px;">
+            <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4"><div style="background:#fff;border:1px solid #ECEAF5;border-radius:15px;padding:14px;"><div style="font-size:11.5px;font-weight:800;color:#8A82A0;">{{ k.label }}</div><div style="font-family:'Fredoka';font-weight:700;font-size:23px;color:{{ k.color }};margin-top:2px;">{{ k.value }}</div><div style="font-size:11px;color:#8A82A0;font-weight:700;">{{ k.sub }}</div></div></sc-for>
+          </div>
+          </sc-if>
+          <sc-for list="{{ sections }}" as="sec" hint-placeholder-count="2">
+            <div style="background:#fff;border:1px solid #ECEAF5;border-radius:18px;padding:18px;margin-bottom:14px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;"><div style="font-family:'Fredoka';font-weight:700;font-size:15px;color:#1C1733;">{{ sec.title }}</div><sc-if value="{{ sec.hasLink }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:800;color:#7C3AED;">{{ sec.link }}</span></sc-if></div>
+              <sc-for list="{{ sec.items }}" as="it" hint-placeholder-count="3">
+                <div style="display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid #F4F2FB;"><span style="{{ it.avStyle }}">{{ it.av }}</span><div style="flex:1;min-width:0;"><div style="font-weight:800;font-size:13px;color:#1C1733;">{{ it.title }}</div><div style="font-size:11.5px;color:#8A82A0;">{{ it.sub }}</div></div><sc-if value="{{ it.hasTag }}" hint-placeholder-val="{{ false }}"><span style="{{ it.tagStyle }}">{{ it.tag }}</span></sc-if></div>
+              </sc-for>
+            </div>
+          </sc-for>
+          <sc-if value="{{ hasAction }}" hint-placeholder-val="{{ false }}"><button onClick="{{ actCta }}" style="width:100%;background:linear-gradient(90deg,#8B5CF6,#7C3AED);border:none;border-radius:16px;padding:16px;font-family:'Fredoka';font-weight:600;font-size:16px;color:#fff;cursor:pointer;box-shadow:0 12px 26px rgba(124,58,237,0.26);">{{ actionLabel }}</button></sc-if>
+        </div>
+        </sc-if>
+      </div>
+
+      <!-- invite accept sheet -->
+      <sc-if value="{{ inviteOpen }}" hint-placeholder-val="{{ false }}">
+      <div onClick="{{ closeInvite }}" style="position:absolute;inset:0;background:rgba(28,23,51,0.45);z-index:40;"></div>
+      <div style="position:absolute;left:0;right:0;bottom:0;z-index:41;background:#fff;border-radius:28px 28px 42px 42px;padding:22px 20px 30px;animation:sheetUp 0.25s ease;max-height:88%;overflow-y:auto;" class="scr">
+        <div style="width:42px;height:5px;border-radius:9999px;background:#E0DAEE;margin:0 auto 14px;"></div>
+        <sc-if value="{{ inviteLanding }}" hint-placeholder-val="{{ true }}">
+        <div style="text-align:center;"><img src="assets/cloud-coach.png" style="width:84px;height:auto;margin:0 auto 6px;"><div style="display:inline-flex;align-items:center;gap:6px;background:{{ inviteRoleBg }};color:{{ inviteRoleColor }};border-radius:9999px;padding:5px 12px;font-size:11.5px;font-weight:800;margin-bottom:10px;">Invited as {{ inviteRole }}</div></div>
+        <h2 style="font-family:'Fredoka';font-weight:700;font-size:20px;color:#1C1733;text-align:center;margin:0 0 6px;line-height:1.25;">{{ inviter }} invited you to support {{ learner }}</h2>
+        <p style="font-size:13.5px;color:#5B5470;text-align:center;line-height:1.5;margin:0 0 16px;">{{ inviteBlurb }}</p>
+        <div style="background:#FAF8FE;border:1px solid #ECE7F6;border-radius:14px;padding:14px;margin-bottom:16px;">
+          <div style="font-size:10.5px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;color:#A8A0BC;margin-bottom:8px;">You'll be able to see</div>
+          <sc-for list="{{ invitePerms }}" as="p" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:9px;padding:5px 0;"><span style="width:22px;height:22px;border-radius:7px;background:#ECFDF5;display:flex;align-items:center;justify-content:center;flex:none;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span style="font-size:13px;color:#2A2540;font-weight:600;">{{ p }}</span></div></sc-for>
+        </div>
+        <button onClick="{{ acceptInvite }}" style="width:100%;height:50px;border:none;border-radius:14px;background:linear-gradient(90deg,#8B5CF6,#7C3AED);color:#fff;font-family:'Fredoka';font-weight:600;font-size:16px;cursor:pointer;margin-bottom:9px;">Accept &amp; join the team</button>
+        <button onClick="{{ declineInvite }}" style="width:100%;height:44px;border:none;background:none;color:#8A82A0;font-weight:800;font-size:14px;cursor:pointer;">Decline</button>
+        </sc-if>
+        <sc-if value="{{ inviteDone }}" hint-placeholder-val="{{ false }}">
+        <div style="text-align:center;padding:8px 0 4px;"><div style="width:62px;height:62px;border-radius:50%;background:#ECFDF5;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div><h2 style="font-family:'Fredoka';font-weight:700;font-size:21px;color:#1C1733;margin:0 0 6px;">You're on the team! 🎉</h2><p style="font-size:13.5px;color:#5B5470;line-height:1.5;margin:0 0 18px;">You're now supporting {{ learner }} as {{ inviteRole }}. {{ inviter }} has been notified.</p><button onClick="{{ closeInvite }}" style="width:100%;height:48px;border:none;border-radius:14px;background:linear-gradient(90deg,#8B5CF6,#7C3AED);color:#fff;font-family:'Fredoka';font-weight:600;font-size:15px;cursor:pointer;">Go to my dashboard</button></div>
+        </sc-if>
+      </div>
+      </sc-if>
+
+      <!-- nav sheet -->
+      <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+      <div onClick="{{ closeMenu }}" style="position:absolute;inset:0;background:rgba(28,23,51,0.4);z-index:30;"></div>
+      <div style="position:absolute;left:0;right:0;bottom:0;z-index:31;background:#fff;border-radius:28px 28px 42px 42px;padding:20px 18px 30px;animation:sheetUp 0.25s ease;max-height:78%;overflow-y:auto;" class="scr">
+        <div style="width:42px;height:5px;border-radius:9999px;background:#E0DAEE;margin:0 auto 16px;"></div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:0 6px;"><span style="width:44px;height:44px;border-radius:50%;background:{{ avatarBg }};color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;">{{ avatarInitials }}</span><div><div style="font-weight:800;font-size:15px;color:#1C1733;">{{ avatarName }}</div><div style="font-size:12.5px;color:#8A82A0;">{{ avatarRole }}</div></div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <sc-for list="{{ menu }}" as="m" hint-placeholder-count="6"><button onClick="{{ m.onClick }}" style="{{ m.style }}"><span style="{{ m.icoWrap }}">{{ m.icoEl }}</span>{{ m.label }}</button></sc-for>
+        </div>
+        <button onClick="{{ closeMenu }}" style="width:100%;margin-top:14px;background:#F4F1FB;border:none;border-radius:14px;padding:14px;font-weight:800;font-size:14px;color:#7C3AED;cursor:pointer;">Close</button>
+      </div>
+      </sc-if>
+
+      <!-- bottom tab bar -->
+      <div style="position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:5px;background:#fff;border:1px solid #ECEAF5;border-radius:9999px;padding:7px;box-shadow:0 14px 30px rgba(40,25,90,0.18);z-index:15;">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5"><button onClick="{{ t.onClick }}" style="{{ t.style }}">{{ t.icoEl }}</button></sc-for>
+      </div>
+    </div>
+  </div>
+  <div style="font-size:13px;color:#8A82A0;margin-top:18px;font-weight:600;">One super-app · full feature parity · phone &amp; tablet · neurodiverse-first</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { role: 'learner', screen: 'home', menu: false, invite: 'pending', inviteOpen: false };
+
+  renderVals() {
+    const s = this.state;
+    const ic = (p, w) => React.createElement('svg', { width: w || 20, height: w || 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: p }));
+    const icS = (p, c, w) => React.createElement('svg', { width: w || 20, height: w || 20, viewBox: '0 0 24 24', fill: 'none', stroke: c, strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: p }));
+
+    const ROLES = [['learner', 'Learner'], ['parent', 'Parent'], ['teacher', 'Teacher'], ['caregiver', 'Caregiver'], ['therapist', 'Therapist']];
+    const roles = ROLES.map(([id, label]) => ({ label,
+      style: 'border:none;border-radius:9999px;padding:9px 16px;font-family:"Nunito";font-weight:800;font-size:13.5px;cursor:pointer;background:' + (s.role === id ? 'linear-gradient(90deg,#8B5CF6,#7C3AED)' : 'transparent') + ';color:' + (s.role === id ? '#fff' : '#5B5470') + ';',
+      onClick: () => this.setState({ role: id, screen: 'home', menu: false }) }));
+
+    const I = {
+      home: 'M3 11l9-8 9 8M5 10v10h14V10', stages: 'M6 11h4M8 9v4M15 12h.01M18 10h.01M17 5a5 5 0 0 1 5 5v.5a4.5 4.5 0 0 1-8 2.8A4.5 4.5 0 0 1 6 10.5V10a5 5 0 0 1 5-5z',
+      tutor: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z', complete: 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11',
+      calm: 'M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.5 2 8a7 7 0 0 1-7 7z', rewards: 'm12 2 2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 18.5 6.1 20.8l1.2-6.6L2.5 9l6.6-.9z',
+      learners: 'M17 21v-2a4 4 0 0 0-3-3.9M9 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', sessions: 'M12 7v5l3 2M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z',
+      calendar: 'M3 4h18v18H3zM16 2v4M8 2v4M3 10h18', messages: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z', reports: 'M4 19h16M7 16v-5M12 16V8M17 16v-3',
+      resources: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5Z', settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.6 1.6 0 0 0 .3 1.8',
+      students: 'M22 10v6M2 10l10-5 10 5-10 5zM6 12v5c3 3 9 3 12 0v-5', iep: 'M9 12h6M9 16h6M9 8h2M5 3h11l4 4v14H5z', syllabus: 'M12 3v18M5 7h4M5 11h4M15 7h4M15 11h4',
+      progress: 'M4 19h16M7 16v-5M12 16V8M17 16v-3', notes: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z',
+    };
+    const NAV = {
+      learner: [['home', 'Home', I.home], ['stages', 'Stages', I.stages], ['tutor', 'Tutor', I.tutor], ['complete', 'Tasks', I.complete], ['calm', 'Calm', I.calm], ['rewards', 'Rewards', I.rewards]],
+      parent: [['home', 'Home', I.home], ['learners', 'Learners', I.learners], ['progress', 'Progress', I.progress], ['sessions', 'Sessions', I.sessions], ['calendar', 'Calendar', I.calendar], ['messages', 'Messages', I.messages], ['reports', 'Reports', I.reports], ['resources', 'Tips', I.resources], ['settings', 'Settings', I.settings]],
+      teacher: [['home', 'Home', I.home], ['students', 'My class', I.students], ['iep', 'IEPs', I.iep], ['syllabus', 'Syllabus', I.syllabus], ['calendar', 'Calendar', I.calendar], ['messages', 'Messages', I.messages], ['reports', 'Reports', I.reports], ['settings', 'Settings', I.settings]],
+      caregiver: [['home', 'Home', I.home], ['progress', 'Progress', I.progress], ['calendar', 'Calendar', I.calendar], ['messages', 'Messages', I.messages], ['resources', 'Tips', I.resources], ['settings', 'Settings', I.settings]],
+      therapist: [['home', 'Home', I.home], ['students', 'Clients', I.students], ['iep', 'Goals', I.iep], ['sessions', 'Sessions', I.sessions], ['notes', 'Notes', I.notes], ['calendar', 'Calendar', I.calendar], ['messages', 'Messages', I.messages], ['settings', 'Settings', I.settings]],
+    };
+    const navDefs = NAV[s.role] || NAV.learner;
+
+    const menu = navDefs.map(([id, label, path]) => {
+      const active = s.screen === id;
+      return { label,
+        icoWrap: 'width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;background:' + (active ? '#7C3AED' : '#F1EEFA') + ';',
+        icoEl: icS(path, active ? '#fff' : '#7C3AED', 16),
+        style: 'display:flex;align-items:center;gap:10px;border:1px solid ' + (active ? '#7C3AED' : '#ECEAF5') + ';border-radius:14px;padding:12px;font-family:Nunito;font-weight:800;font-size:13px;color:#1C1733;cursor:pointer;background:' + (active ? '#F6F1FE' : '#fff') + ';text-align:left;',
+        onClick: () => this.setState({ screen: id, menu: false }) };
+    });
+
+    // bottom tabs: first 4 nav items + a "More" (menu) button
+    const tabSlice = navDefs.slice(0, 4);
+    const tabs = tabSlice.map(([id, label, path]) => ({
+      icoEl: React.createElement('span', { style: { color: s.screen === id ? '#7C3AED' : '#B7B0CC', display: 'flex' } }, ic(path)),
+      style: 'width:44px;height:44px;border-radius:9999px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;background:' + (s.screen === id ? '#F1EEFA' : 'transparent') + ';',
+      onClick: () => this.setState({ screen: id }),
+    }));
+    tabs.push({ icoEl: React.createElement('span', { style: { color: '#B7B0CC', display: 'flex' } }, ic('M4 6h16M4 12h16M4 18h16')),
+      style: 'width:44px;height:44px;border-radius:9999px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;background:transparent;',
+      onClick: () => this.setState({ menu: true }) });
+
+    const isLearner = s.role === 'learner';
+    const isLearnerHome = isLearner && s.screen === 'home';
+    const isStages = isLearner && s.screen === 'stages';
+    const isTutor = isLearner && s.screen === 'tutor';
+    const isComplete = isLearner && s.screen === 'complete';
+    const isCalm = isLearner && s.screen === 'calm';
+    const ticks = ['0', '1/6', '1/3', '1/2', '2/3', '5/6', '1'];
+
+    const TUT = [
+      ['Nova', 'Math', '#7C3AED', 'M4 3h16v18H4zM8 7h8M8 11h2M14 11h2'], ['Sage', 'Reading', '#0EA5E9', 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5Z'],
+      ['Quill', 'Writing', '#0D9488', 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'], ['Spark', 'Science', '#16A34A', 'M9 2h6M10 2v6l-4 8a3 3 0 0 0 3 4h6a3 3 0 0 0 3-4l-4-8V2'],
+      ['Atlas', 'Social', '#D97706', 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM2 12h20'], ['Pixel', 'Coding', '#4F46E5', 'M16 18l6-6-6-6M8 6l-6 6 6 6'],
+      ['Muse', 'Art', '#DB2777', 'M12 22a10 10 0 1 1 0-20c5 0 9 3 9 7 0 3-2 4-4 4h-2a2 2 0 0 0-1 3.5A2 2 0 0 1 12 22z'], ['Cadence', 'Music', '#9333EA', 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'],
+      ['Echo', 'Speech', '#06B6D4', 'M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3'], ['Lingua', 'Language', '#EA580C', 'M5 8l6 6M4 14l6-6 2-3M2 5h12M22 22l-5-10-5 10'],
+      ['Sol', 'Feelings', '#F43F5E', 'M19 14c1.5-1.5 3-3.3 3-5.5A3.5 3.5 0 0 0 15.5 6 3.5 3.5 0 0 0 9 8.5c0 2.2 1.5 4 3 5.5l3 3z'], ['Pace', 'Movement', '#65A30D', 'M13 4a2 2 0 1 0 0-.01M6 21l3-6 3 2 2-4'],
+      ['Globe', 'Geography', '#0284C7', 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM2 12h20M12 2a15 15 0 0 1 0 20'], ['Logic', 'Puzzles', '#64748B', 'M11 4a3 3 0 1 1 2 0v2a2 2 0 0 0 2 2h2a3 3 0 1 1 0 2'],
+    ];
+    const stages = TUT.map(([tutor, subject, color, path], i) => ({
+      tutor, subject, locked: i >= 7, lockDim: i >= 7 ? 'opacity:0.55;' : '',
+      banner: 'display:flex;align-items:center;justify-content:space-between;padding:12px;background:linear-gradient(135deg,' + color + ',' + color + 'CC);',
+      icoEl: icS(path, '#fff', 18), onClick: () => this.setState({ screen: 'tutor' }),
+    }));
+
+    // ---- standard pages ----
+    const av = (txt, bg) => ({ av: txt, avStyle: 'width:36px;height:36px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#fff;background:' + bg + ';' });
+    const emo = (e, bg) => ({ av: e, avStyle: 'width:36px;height:36px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font-size:16px;background:' + bg + ';' });
+    const tg = (t, c, bg) => ({ hasTag: true, tag: t, tagStyle: 'font-size:10.5px;font-weight:800;color:' + c + ';background:' + bg + ';border-radius:9999px;padding:3px 9px;white-space:nowrap;' });
+    const noTag = { hasTag: false, tag: '', tagStyle: 'display:none;' };
+    const item = (a, title, sub, t) => Object.assign({ title, sub }, a, t || noTag);
+
+    const PAGES = {
+      'parent.home': { title: 'Hi, Sarah', sub: 'Parent · Liam', action: 'Open learning for Liam', kpis: [['Day streak', '5', '#0D9488', 'days'], ['Lessons today', '2', '#7C3AED', 'done'], ['Reading', '71%', '#0EA5E9', '+6%'], ['Stars', '128', '#F59E0B', 'earned']],
+        sections: [{ title: 'Live updates', items: [item(emo('📚', '#ECFDF5'), 'Completed Reading: Main Idea', '2m ago', tg('New', '#0D7E72', '#E6F7F4')), item(emo('🎯', '#F3EEFE'), 'Reached a 5-day streak', '1h ago'), item(emo('💬', '#EFF6FF'), 'Message from Tutor Team', '30m ago', tg('2', '#fff', '#EC4899'))] }, { title: 'Next up', link: 'Schedule', items: [item(emo('🔢', '#F3EEFE'), 'Mathematics with Nova', 'Ready now'), item(emo('📖', '#EFF6FF'), 'Reading practice', 'Due today')] }] },
+      'parent.learners': { title: 'Learners', sub: 'Profiles, goals & teams', action: 'Add learner', sections: [{ title: 'Liam Hill', items: [item(av('71%', '#0D9488'), 'Overall mastery', 'On grade in 2 subjects'), item(emo('🎯', '#F3EEFE'), '6 active goals', 'IEP on track'), item(emo('👥', '#EFF6FF'), 'Care team of 3', 'Teacher, SLP, caregiver')] }, { title: 'Emma Hill', items: [item(av('—', '#B7B0CC'), 'Assessment needed', 'Finish setup', tg('To do', '#B45309', '#FEF7E6'))] }] },
+      'parent.progress': { title: 'Progress', sub: "Liam's growth", kpis: [['Mastery', '71%', '#0D9488', '+6%'], ['Lessons', '18', '#7C3AED', '30d'], ['Skills', '12', '#0EA5E9', 'on grade'], ['Streak', '5', '#F59E0B', 'days']], sections: [{ title: 'Mastery by subject', items: [item(emo('📖', '#EFF6FF'), 'Reading', 'Building · 65%'), item(emo('🔢', '#F3EEFE'), 'Math', 'On grade · 78%'), item(emo('✏️', '#ECFDF5'), 'Writing', 'Emerging · 52%'), item(emo('🔬', '#FEF7E6'), 'Science', 'On grade · 80%')] }] },
+      'parent.sessions': { title: 'Sessions', sub: 'Live & upcoming', sections: [{ title: 'Upcoming', items: [item(emo('🔢', '#F3EEFE'), 'Mathematics · Nova', 'Ready now', tg('Live', '#0D7E72', '#E6F7F4')), item(emo('🗣️', '#FCE7F3'), 'Speech therapy', 'Mon 11:00', tg('Therapy', '#BE185D', '#FCE7F3')), item(emo('📖', '#EFF6FF'), 'Reading · Sage', 'Tue 4:00')] }] },
+      'parent.calendar': { title: 'Calendar', sub: 'Lessons & meetings', sections: [{ title: 'This week', items: [item(emo('📅', '#F3EEFE'), 'Reading & Comprehension', 'Fri · 3:00 PM'), item(emo('🗣️', '#FCE7F3'), 'Speech Therapy', 'Mon · 11:00 AM'), item(emo('📋', '#EFF6FF'), 'IEP Review', 'Wed · 1:00 PM', tg('IEP', '#1D4ED8', '#EFF6FF'))] }] },
+      'parent.messages': { title: 'Messages', sub: "Liam's care team", action: 'New message', sections: [{ title: 'Conversations', items: [item(av('AT', '#7C3AED'), 'AIVO Tutor Team', 'Great work this week!', tg('2', '#fff', '#EC4899')), item(av('MJ', '#0D9488'), 'Ms. Johnson', 'Liam did wonderfully', tg('1', '#fff', '#EC4899')), item(av('DR', '#BE185D'), 'David Reyes, SLP', 'Speech update & tips')] }] },
+      'parent.reports': { title: 'Reports', sub: 'View, download & share', action: 'Request report', sections: [{ title: 'Recent', items: [item(emo('📄', '#F3EEFE'), 'Progress Report', 'May 12', tg('PDF', '#6D28D9', '#F3EEFE')), item(emo('🛡️', '#E6F7F4'), 'IEP Goals Report', 'May 5', tg('PDF', '#0D7E72', '#E6F7F4')), item(emo('📖', '#EFF6FF'), 'Reading Report', 'Apr 28', tg('PDF', '#2563EB', '#EFF6FF'))] }] },
+      'parent.resources': { title: 'Resources', sub: 'Guides & tips', sections: [{ title: 'Recommended', items: [item(emo('📖', '#F3EEFE'), 'Reading tips at home', '5 min read'), item(emo('🛡️', '#E6F7F4'), 'IEP meeting checklist', 'Guide'), item(emo('📅', '#FEF7E6'), 'Visual schedule guide', 'Guide')] }] },
+      'parent.settings': { title: 'Settings', sub: 'Account, family & billing', sections: [{ title: 'Account', items: [item(emo('👤', '#F3EEFE'), 'Profile', 'Sarah Hamilton'), item(emo('👨‍👩‍👧', '#EFF6FF'), 'Family', '2 learners'), item(emo('♿', '#E6F7F4'), 'Accessibility', 'Calm theme')] }, { title: 'Plan & privacy', items: [item(emo('💳', '#FEF7E6'), 'Family Plan', '$19/mo · active'), item(emo('🛡️', '#ECFDF5'), 'Privacy & data', "You're in control"), item(emo('🔔', '#F3EEFE'), 'Notifications', 'Email + push')] }] },
+      'teacher.home': { title: 'Good morning', sub: 'Ms. Alvarez · Grade 2', action: 'Develop an IEP', kpis: [['Students', '24', '#0D9488', 'in class'], ['Active IEPs', '9', '#7C3AED', 'tracked'], ['Reviews due', '3', '#D97706', 'this week'], ['Mastery', '73%', '#0EA5E9', 'avg']],
+        sections: [{ title: 'Needs attention', items: [item(av('LH', '#0D9488'), 'Liam Hill', 'IEP review in 3 days', tg('Review', '#D97706', '#FEF7E6')), item(av('MC', '#7C3AED'), 'Maya Chen', 'Reading dipped 8%', tg('Watch', '#DC2626', '#FEECEB')), item(av('NP', '#0EA5E9'), 'Noah Park', 'New baseline ready', tg('New', '#0D7E72', '#E6F7F4'))] }, { title: 'Today', link: 'Calendar', items: [item(emo('📋', '#EFF6FF'), 'IEP meeting · Hill', '1:00 PM'), item(emo('📚', '#F3EEFE'), 'Reading group', '10:30 AM')] }] },
+      'teacher.students': { title: 'My class', sub: '24 students · Grade 2', action: 'Add student', sections: [{ title: 'Roster', items: [item(av('LH', '#0D9488'), 'Liam Hill', 'Mastery 71% · IEP', tg('IEP', '#6D28D9', '#F3EEFE')), item(av('MC', '#7C3AED'), 'Maya Chen', 'Mastery 64% · IEP', tg('IEP', '#6D28D9', '#F3EEFE')), item(av('NP', '#0EA5E9'), 'Noah Park', 'Mastery 80%'), item(av('AR', '#D97706'), 'Ava Reed', 'Mastery 77%')] }] },
+      'teacher.iep': { title: 'IEPs', sub: 'Develop & track goals', action: 'New IEP', sections: [{ title: 'Active IEPs', items: [item(av('LH', '#0D9488'), 'Liam Hill', '6 goals · 71% avg', tg('On track', '#0D7E72', '#E6F7F4')), item(av('MC', '#7C3AED'), 'Maya Chen', '5 goals · review due', tg('Review', '#D97706', '#FEF7E6')), item(av('JK', '#0EA5E9'), 'Jake Kim', '4 goals · 68% avg', tg('On track', '#0D7E72', '#E6F7F4'))] }] },
+      'teacher.syllabus': { title: 'Syllabus', sub: 'Upload & align to tutors', action: 'Upload syllabus', sections: [{ title: 'Uploaded', items: [item(emo('📄', '#F3EEFE'), 'Grade 2 Math · Unit 4', 'Aligned to Nova', tg('Aligned', '#0D7E72', '#E6F7F4')), item(emo('📄', '#EFF6FF'), 'Reading list · Spring', 'Aligned to Sage', tg('Aligned', '#0D7E72', '#E6F7F4')), item(emo('📄', '#FEF7E6'), 'Science · Life cycles', 'Processing…', tg('Pending', '#B45309', '#FEF7E6'))] }] },
+      'teacher.calendar': { title: 'Calendar', sub: 'Meetings & reviews', sections: [{ title: 'This week', items: [item(emo('📋', '#EFF6FF'), 'IEP Review · Hill', 'Wed · 1:00 PM', tg('IEP', '#1D4ED8', '#EFF6FF')), item(emo('📚', '#F3EEFE'), 'Reading group', 'Daily · 10:30'), item(emo('👥', '#E6F7F4'), 'Parent conference', 'Thu · 3:30 PM')] }] },
+      'teacher.messages': { title: 'Messages', sub: 'Families & specialists', action: 'New message', sections: [{ title: 'Conversations', items: [item(av('SH', '#10B981'), 'Hill family', 'Thank you!', tg('1', '#fff', '#EC4899')), item(av('CC', '#7C3AED'), 'Chen family', 'Question about homework'), item(av('DR', '#BE185D'), 'D. Reyes, SLP', 'Coordinating on Liam')] }] },
+      'teacher.reports': { title: 'Reports', sub: 'Class & student insights', action: 'Export', sections: [{ title: 'Available', items: [item(emo('📊', '#F3EEFE'), 'Class mastery report', 'Updated today', tg('PDF', '#6D28D9', '#F3EEFE')), item(emo('🛡️', '#E6F7F4'), 'IEP progress summary', 'Weekly', tg('PDF', '#0D7E72', '#E6F7F4')), item(emo('📈', '#EFF6FF'), 'Engagement trends', '30 days')] }] },
+      'teacher.settings': { title: 'Settings', sub: 'Profile & classroom', sections: [{ title: 'Account', items: [item(emo('👤', '#F3EEFE'), 'Profile', 'Ms. Alvarez'), item(emo('🏫', '#EFF6FF'), 'Classroom', 'Grade 2 · Room 14'), item(emo('♿', '#E6F7F4'), 'Accessibility', 'Defaults')] }, { title: 'About', items: [item(emo('💳', '#ECFDF5'), 'Billing', 'District-funded', tg('District', '#0D7E72', '#E6F7F4')), item(emo('🔔', '#F3EEFE'), 'Notifications', 'On')] }] },
+      'caregiver.home': { title: 'Hi, Grandma Lee', sub: 'Caregiver · Liam', action: 'Send encouragement', kpis: [['Day streak', '5', '#0D9488', 'days'], ['Lessons today', '2', '#7C3AED', 'done'], ['Stars', '128', '#F59E0B', 'earned'], ['Reading', '71%', '#0EA5E9', '+6%']],
+        sections: [{ title: 'What Liam has been up to', items: [item(emo('📚', '#ECFDF5'), 'Finished Reading: Main Idea', '15m ago'), item(emo('⭐', '#FEF7E6'), 'Earned 5 stars in Math', '1h ago'), item(emo('🎯', '#F3EEFE'), '5-day learning streak', 'Today')] }, { title: 'Ways to help', items: [item(emo('💌', '#F3EEFE'), 'Send a cheer', 'Liam loves these'), item(emo('📖', '#EFF6FF'), 'Read together tonight', '10 min')] }] },
+      'caregiver.progress': { title: 'Progress', sub: 'View only', kpis: [['Mastery', '71%', '#0D9488', '+6%'], ['Lessons', '18', '#7C3AED', '30d'], ['Skills', '12', '#0EA5E9', 'on grade'], ['Streak', '5', '#F59E0B', 'days']], sections: [{ title: 'By subject', items: [item(emo('📖', '#EFF6FF'), 'Reading', 'Building · 65%'), item(emo('🔢', '#F3EEFE'), 'Math', 'On grade · 78%'), item(emo('🔬', '#FEF7E6'), 'Science', 'On grade · 80%')] }] },
+      'caregiver.calendar': { title: 'Calendar', sub: "Liam's schedule", sections: [{ title: 'This week', items: [item(emo('📅', '#F3EEFE'), 'Reading & Comprehension', 'Fri · 3:00 PM'), item(emo('🗣️', '#FCE7F3'), 'Speech Therapy', 'Mon · 11:00 AM')] }] },
+      'caregiver.messages': { title: 'Messages', sub: 'Stay connected', sections: [{ title: 'Conversations', items: [item(av('SH', '#10B981'), 'Sarah (Parent)', 'Thanks for helping!'), item(av('AT', '#7C3AED'), 'AIVO Tutor Team', 'Liam is doing great')] }] },
+      'caregiver.resources': { title: 'Resources', sub: 'Tips for supporting Liam', sections: [{ title: 'Recommended', items: [item(emo('📖', '#F3EEFE'), 'Reading together', '5 min read'), item(emo('💛', '#FEF7E6'), 'Encouraging learners', 'Guide')] }] },
+      'caregiver.settings': { title: 'Settings', sub: 'Your caregiver access', sections: [{ title: 'Account', items: [item(emo('👤', '#F3EEFE'), 'Profile', 'Grandma Lee'), item(emo('🔔', '#EFF6FF'), 'Notifications', 'On')] }, { title: 'Access', items: [item(emo('💳', '#F1ECFD'), 'Billing', 'Parent-only', tg('Locked', '#8A8378', '#F1ECE2')), item(emo('🛡️', '#F1ECFD'), 'Privacy', 'Parent-only', tg('Locked', '#8A8378', '#F1ECE2'))] }] },
+      'therapist.home': { title: 'Good morning, David', sub: 'Speech Therapist', action: 'Log session note', kpis: [['Clients', '12', '#BE185D', 'active'], ['Sessions today', '5', '#7C3AED', 'booked'], ['District', '8', '#0D9488', 'funded'], ['Private', '4', '#D97706', 'invited']],
+        sections: [{ title: "Today's sessions", items: [item(av('LH', '#0D9488'), 'Liam Hill · 9:00', 'Articulation', tg('District', '#0D7E72', '#E6F7F4')), item(av('MC', '#7C3AED'), 'Maya Chen · 10:30', 'Language', tg('Parent', '#B45309', '#FEF7E6')), item(av('NP', '#0EA5E9'), 'Noah Park · 1:00', 'Fluency', tg('District', '#0D7E72', '#E6F7F4'))] }, { title: 'Follow-ups', items: [item(emo('📝', '#F3EEFE'), 'Note for Liam', 'Due today'), item(emo('🎯', '#EFF6FF'), "Update Maya's goal", 'Contributes to IEP')] }] },
+      'therapist.students': { title: 'Clients', sub: 'District & private', action: 'Add client', sections: [{ title: 'Caseload', items: [item(av('LH', '#0D9488'), 'Liam Hill', 'Articulation · weekly', tg('District', '#0D7E72', '#E6F7F4')), item(av('MC', '#7C3AED'), 'Maya Chen', 'Language · biweekly', tg('Parent', '#B45309', '#FEF7E6')), item(av('NP', '#0EA5E9'), 'Noah Park', 'Fluency · weekly', tg('District', '#0D7E72', '#E6F7F4'))] }] },
+      'therapist.iep': { title: 'Goals', sub: 'Therapy goals → IEP', action: 'Add goal', sections: [{ title: 'Goal areas', items: [item(emo('🗣️', '#FCE7F3'), 'Articulation /r/ /s/', 'Liam · 72%', tg('On track', '#0D7E72', '#E6F7F4')), item(emo('💬', '#EFF6FF'), 'Expressive language', 'Maya · 58%', tg('Review', '#D97706', '#FEF7E6')), item(emo('🔁', '#F3EEFE'), 'Fluency strategies', 'Noah · 80%', tg('On track', '#0D7E72', '#E6F7F4'))] }] },
+      'therapist.sessions': { title: 'Sessions', sub: 'Scheduled therapy', sections: [{ title: 'Upcoming', items: [item(emo('🗣️', '#FCE7F3'), 'Liam Hill', 'Today · 9:00 AM'), item(emo('💬', '#EFF6FF'), 'Maya Chen', 'Today · 10:30 AM'), item(emo('🔁', '#F3EEFE'), 'Noah Park', 'Today · 1:00 PM')] }] },
+      'therapist.notes': { title: 'Session notes', sub: 'Documentation & SOAP', action: 'New note', sections: [{ title: 'Recent', items: [item(emo('📝', '#F3EEFE'), 'Liam Hill · Articulation', 'May 12 · signed', tg('Signed', '#0D7E72', '#E6F7F4')), item(emo('📝', '#EFF6FF'), 'Maya Chen · Language', 'May 11 · draft', tg('Draft', '#B45309', '#FEF7E6'))] }] },
+      'therapist.calendar': { title: 'Calendar', sub: 'Therapy schedule', sections: [{ title: 'This week', items: [item(emo('🗣️', '#FCE7F3'), 'Liam · Articulation', 'Mon 9:00'), item(emo('💬', '#EFF6FF'), 'Maya · Language', 'Mon 10:30'), item(emo('📋', '#F3EEFE'), 'IEP team meeting', 'Wed 1:00')] }] },
+      'therapist.messages': { title: 'Messages', sub: 'Families & schools', sections: [{ title: 'Conversations', items: [item(av('SH', '#10B981'), 'Hill family', 'Home practice going well'), item(av('MA', '#0D9488'), 'Ms. Alvarez', 'Coordinating on Liam'), item(av('CC', '#7C3AED'), 'Chen family', 'Re: session time')] }] },
+      'therapist.settings': { title: 'Settings', sub: 'Profile & provisioning', sections: [{ title: 'Account', items: [item(emo('👤', '#F3EEFE'), 'Profile', 'David Reyes, SLP'), item(emo('🪪', '#EFF6FF'), 'Credentials', 'ASHA certified')] }, { title: 'Billing', items: [item(emo('🏫', '#E6F7F4'), 'District clients', 'Funded', tg('District', '#0D7E72', '#E6F7F4')), item(emo('💳', '#FEF7E6'), 'Private clients', 'Invoiced', tg('Parent', '#B45309', '#FEF7E6'))] }] },
+      'learner.rewards': { title: 'My Rewards', sub: "Look what you've earned!", kpis: [['Stars', '128', '#F59E0B', 'total'], ['Streak', '5', '#0D9488', 'days'], ['Badges', '7', '#7C3AED', 'unlocked'], ['Stages', '7', '#0EA5E9', 'explored']], sections: [{ title: 'Badges', items: [item(emo('🌟', '#FEF7E6'), 'Star Collector', '100 stars'), item(emo('🔥', '#FEECEB'), '5-Day Streak', 'Keep going!'), item(emo('📚', '#EFF6FF'), 'Bookworm', '10 reading wins'), item(emo('🧠', '#F3EEFE'), 'Brain Builder', '50 lessons')] }] },
+    };
+
+    const key = s.role + '.' + s.screen;
+    const isLearnerBespoke = isLearnerHome || isStages || isTutor || isComplete || isCalm;
+    const pg = PAGES[key] || PAGES[s.role + '.home'] || PAGES['parent.home'];
+    const isStandard = !isLearnerBespoke;
+
+    const RB = { learner: ['Safe Space', '#E6F7F4', '#0D9488'], parent: ['Secure', '#EFEAFB', '#7C3AED'], teacher: ['Secure', '#E6F7F4', '#0D9488'], caregiver: ['View access', '#FBEFD9', '#B45309'], therapist: ['Secure', '#FCE7F3', '#BE185D'] };
+    const rb = RB[s.role] || RB.parent;
+    const AVA = { learner: ['J', '#7C3AED', 'Jordan', 'Learner'], parent: ['SH', '#10B981', 'Sarah Hill', 'Parent'], teacher: ['MA', '#0D9488', 'Ms. Alvarez', 'Teacher'], caregiver: ['GL', '#F59E0B', 'Grandma Lee', 'Caregiver'], therapist: ['DR', '#BE185D', 'David Reyes', 'Therapist'] };
+    const avx = AVA[s.role] || AVA.parent;
+
+    return {
+      roles, tabs, menu, stages, ticks,
+      isLearnerHome, isStages, isTutor, isComplete, isCalm, isStandard,
+      menuOpen: !!s.menu, screenBg: isCalm ? 'linear-gradient(180deg,#F6F4FD,#EFEAFB)' : '#FBFAFE',
+      headerBadge: rb[0], badgeBorder: rb[1], badgeColor: rb[2],
+      avatarInitials: avx[0], avatarBg: avx[1], avatarName: avx[2], avatarRole: avx[3],
+      pageTitle: pg.title, pageSub: pg.sub, hasAction: !!pg.action, actionLabel: pg.action || '',
+      hasKpis: !!pg.kpis, kpis: (pg.kpis || []).map(([label, value, color, sub]) => ({ label, value, color, sub })),
+      sections: (pg.sections || []).map((sec) => ({ title: sec.title, link: sec.link || '', hasLink: !!sec.link, items: sec.items })),
+      openMenu: () => this.setState({ menu: true }), closeMenu: () => this.setState({ menu: false }),
+      showInviteBanner: (s.invite === 'pending') && (s.role === 'caregiver' || s.role === 'therapist' || s.role === 'teacher') && (s.screen === 'home'),
+      inviteOpen: !!s.inviteOpen, inviteLanding: s.invite === 'pending' || s.invite === 'open', inviteDone: s.invite === 'accepted',
+      inviteTitle: ({ caregiver: 'Sarah invited you to support Liam', therapist: 'Sarah invited you to Liam’s team', teacher: 'Sarah invited you to Liam’s team' })[s.role] || 'You have an invitation',
+      inviteRole: ({ caregiver: 'Caregiver', therapist: 'Therapist', teacher: 'Teacher' })[s.role] || 'Member',
+      inviteRoleBg: ({ caregiver: '#FBEFD9', therapist: '#FCE7F3', teacher: '#E6F7F4' })[s.role] || '#EFEAFB',
+      inviteRoleColor: ({ caregiver: '#B45309', therapist: '#BE185D', teacher: '#0D7E72' })[s.role] || '#7C3AED',
+      inviter: 'Sarah Hill', learner: 'Liam',
+      inviteBlurb: ({ caregiver: 'Follow Liam’s progress and send encouragement. Billing and privacy stay with Sarah.', therapist: 'Support Liam’s speech goals — your therapy goals feed into his IEP.', teacher: 'Align classwork with Liam’s AIVO learning and track IEP goals together.' })[s.role] || 'Join the care team.',
+      invitePerms: ({ caregiver: ['Liam’s progress (view only)', 'Send encouragement', 'Family messages'], therapist: ['Therapy goals', 'Session notes & scheduling', 'Family messages'], teacher: ['Progress & mastery', 'IEP goals and reviews', 'Family messages'] })[s.role] || ['Care team access'],
+      openInvite: () => this.setState({ inviteOpen: true }), closeInvite: () => this.setState({ inviteOpen: false }),
+      acceptInvite: () => this.setState({ invite: 'accepted' }), declineInvite: () => this.setState({ inviteOpen: false, invite: 'declined' }),
+      actBreathe: () => this.setState({ screen: 'calm' }),
+      ctaToast: s.ctaToast || '', ctaToastShown: !!s.ctaToast,
+      actCta: () => { this.setState({ ctaToast: 'Opening…' }); clearTimeout(this._ct); this._ct = setTimeout(() => this.setState({ ctaToast: '' }), 1600); },
+      goTutor: () => this.setState({ screen: 'tutor' }), goStages: () => this.setState({ screen: 'stages' }),
+      goCalm: () => this.setState({ screen: 'calm' }), goComplete: () => this.setState({ screen: 'complete' }),
+      chipReplyShown: !!s.chipReply, chipReply: s.chipReply || '',
+      chipUnsure: () => this.setState({ chipReply: 'That is totally okay! Let us take it one step at a time. What is 2/3 the same as on the number line? Tap where you think it lands. 💜' }),
+      chipExplain: () => this.setState({ chipReply: 'Sure! Emma starts with 2/3 of a pound. Taking 1/6 of what is left means we find 1/6 of 2/3, then subtract it. Want to try the first part together?' }),
+      chipTry: () => this.setState({ chipReply: 'Love that energy! 🌟 Start by finding 1/6 of 2/3 on the number line and tap your answer — I am right here.' }),
+      goRewards: () => this.setState({ screen: 'rewards' }), goLearnerHome: () => this.setState({ screen: 'home' }),
+    };
+  }
+}
+</script>
+</body>
+</html>
