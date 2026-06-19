@@ -1,0 +1,284 @@
+/**
+ * Seed — realistic RAW data for the demo tenant. Services compute the derived/analytics fields
+ * (CBM trend, service delivery %, proposal agreement, completeness) from this, so the surfaces
+ * render real computed output, not echoed fixtures. Learner ids match the frontend roster
+ * (liam/maya/…) so existing navigation resolves to live data.
+ */
+import { sql } from "drizzle-orm";
+import type { Db } from "./client";
+import * as s from "./schema";
+import { DEFAULT_TENANT_ID as T } from "../core/rbac";
+
+const daysFromNow = (d: number) => new Date(Date.now() + d * 86_400_000);
+
+export async function seedIfEmpty(db: Db): Promise<void> {
+  const existing = await db.select({ id: s.tenants.id }).from(s.tenants).where(sql`${s.tenants.id} = ${T}`);
+  if (existing.length > 0) return;
+  await seed(db);
+}
+
+export async function seed(db: Db): Promise<void> {
+  await db.insert(s.tenants).values({ id: T, name: "Oakland Unified", type: "district", plan: "district" });
+
+  // people (signers / providers)
+  await db.insert(s.people).values([
+    { id: "ppl-sarah", tenantId: T, name: "Sarah Hill", email: "sarah.hill@example.com", role: "parent", avatarColor: "#10B981" },
+    { id: "ppl-lee", tenantId: T, name: "Grandma Lee", email: "lee.family@email.com", role: "caregiver", avatarColor: "#6366F1" },
+    { id: "ppl-alvarez", tenantId: T, name: "Ms. Alvarez", email: "alvarez@oakland.k12", role: "teacher", avatarColor: "#0D9488" },
+    { id: "ppl-reyes", tenantId: T, name: "D. Reyes, SLP", email: "d.reyes@therapy.co", role: "therapist", avatarColor: "#BE185D" },
+    { id: "ppl-obi", tenantId: T, name: "K. Obi, OT", email: "k.obi@therapy.co", role: "therapist", avatarColor: "#0EA5E9" },
+    { id: "ppl-okafor", tenantId: T, name: "J. Okafor", email: "okafor@oakland.k12", role: "district_admin", avatarColor: "#7C3AED" },
+  ]);
+
+  // learners (ids match the frontend roster fixtures)
+  const guardians = ["sarah", "grandma-lee"];
+  await db.insert(s.learners).values([
+    { id: "liam", tenantId: T, firstName: "Liam", lastName: "Hill", grade: "Grade 3", caseManager: "Ms. Alvarez", functioningLevel: "SUPPORTED", avatarColor: "#0D9488", guardianIds: guardians },
+    { id: "maya", tenantId: T, firstName: "Maya", lastName: "Chen", grade: "Grade 3", caseManager: "Ms. Alvarez", functioningLevel: "SUPPORTED", avatarColor: "#7C3AED", guardianIds: guardians },
+    { id: "ava", tenantId: T, firstName: "Ava", lastName: "Singh", grade: "Grade 2", caseManager: "Ms. Alvarez", functioningLevel: "LOW_VERBAL", avatarColor: "#EC4899", guardianIds: guardians },
+    { id: "zoe", tenantId: T, firstName: "Zoe", lastName: "Diaz", grade: "Grade 4", caseManager: "Ms. Alvarez", functioningLevel: "STANDARD", avatarColor: "#6366F1", guardianIds: guardians },
+    { id: "noah", tenantId: T, firstName: "Noah", lastName: "Park", grade: "Grade 3", caseManager: "", functioningLevel: "STANDARD", avatarColor: "#0EA5E9", guardianIds: guardians },
+    { id: "eli", tenantId: T, firstName: "Eli", lastName: "Brooks", grade: "Grade 4", caseManager: "", functioningLevel: "STANDARD", avatarColor: "#F59E0B", guardianIds: guardians },
+  ]);
+
+  // Brain Clone state for liam (approved → may teach)
+  await db.insert(s.brainStates).values({
+    tenantId: T, learnerId: "liam", version: 1, functioningLevel: "SUPPORTED",
+    masteryLevels: { reading: 0.71, math: 0.45, speech: 0.72, sel: 0.6 },
+    accommodations: ["extended_time", "text_to_speech", "visual_schedule", "sensory_breaks"],
+    activeTutors: ["sage", "nova", "echo", "harmony"],
+    sensoryProfile: { pattern: "sound-sensitive", focusWindowMin: 10 },
+    approvalStatus: "approved",
+    xaiExplanation: { source: "baseline+parent_assessment", reasoning: "Functioning level derived from communication mode + device interaction." },
+  });
+
+  // ---- Living IEP for liam ----
+  await db.insert(s.iepProfiles).values({
+    id: "iep-liam", tenantId: T, learnerId: "liam", status: "active", schoolYear: "2025–26",
+    reviewDate: daysFromNow(34), reevalDue: "Mar 2028",
+    eligibilityPrimary: "Autism (AUT)", eligibilitySecondary: "Speech/Lang (SLI)", signLangs: "EN · ES · ZH",
+    lastAutoUpdateAt: new Date(), lastAutoUpdateSource: "live reading session",
+  });
+
+  const plaafp = [
+    { id: "p1", area: "Reading", icon: "reading", text: "Liam reads CVC words and matches 9/10 letter sounds with calm focus. He decodes single-syllable words but loses stamina past ~6 minutes. Comprehension of main idea is emerging (65% across 8 probes)." },
+    { id: "p2", area: "Mathematics", icon: "math", text: "Liam solves addition facts to 10 with 78% accuracy and is fluent with the number line. Subtraction with regrouping is not yet established. Responds well to visual/manipulative supports." },
+    { id: "p3", area: "Communication", icon: "speech", text: "Uses 3–4 word phrases; articulation of /r/ and /s/ blends in progress (72% in therapy). Benefits from visual schedules and processing time before responding." },
+    { id: "p4", area: "Social / Behavioral", icon: "social", text: "Engages 1:1 and in pairs; transitions are challenging without a warning. Uses a self-regulation strategy when prompted in 4/5 opportunities. No significant behaviors of concern this period." },
+  ];
+  await db.insert(s.iepPlaafp).values(plaafp.map((p) => ({ ...p, tenantId: T, profileId: "iep-liam" })));
+  await db.insert(s.iepPlaafpEvidence).values([
+    { tenantId: T, plaafpId: "p1", label: "48 lesson runs" }, { tenantId: T, plaafpId: "p1", label: "8 CBM probes" },
+    { tenantId: T, plaafpId: "p2", label: "32 lesson runs" }, { tenantId: T, plaafpId: "p2", label: "6 probes" },
+    { tenantId: T, plaafpId: "p3", label: "SLP notes" }, { tenantId: T, plaafpId: "p3", label: "12 sessions" },
+    { tenantId: T, plaafpId: "p4", label: "ABC logs" }, { tenantId: T, plaafpId: "p4", label: "Harmony data" },
+  ]);
+
+  await db.insert(s.iepGoals).values([
+    { id: "g1", tenantId: T, profileId: "iep-liam", learnerId: "liam", domain: "Reading", standard: "CCSS.RF.3.3", statusKind: "on_track", statusLabel: "On track", text: "By May 2026, given a grade-2 passage, Liam will decode multisyllabic words with 80% accuracy across 3 consecutive probes.", pct: 80, baseline: "55%", target: "80%", measure: "CBM oral reading", probesLabel: "12 of 15", objectives: 3 },
+    { id: "g2", tenantId: T, profileId: "iep-liam", learnerId: "liam", domain: "Math", standard: "CCSS.3.OA.C.7", statusKind: "monitor", statusLabel: "Monitor", text: "By May 2026, Liam will solve single-digit subtraction with regrouping with 80% accuracy in 4/5 trials.", pct: 45, baseline: "20%", target: "80%", measure: "Work samples", probesLabel: "9 of 20", objectives: 2 },
+    { id: "g3", tenantId: T, profileId: "iep-liam", learnerId: "liam", domain: "Speech", standard: "ASHA SLI", statusKind: "on_track", statusLabel: "On track", text: "Liam will produce /r/ and /s/ blends in structured tasks with 80% accuracy across 3 sessions.", pct: 72, baseline: "40%", target: "80%", measure: "Therapy probes", probesLabel: "8 of 12", objectives: 2 },
+  ]);
+
+  await db.insert(s.iepAccommodations).values([
+    { tenantId: T, profileId: "iep-liam", kind: "accommodation", name: "Extended time (1.5×)", detail: "On assignments and assessments", enabled: true },
+    { tenantId: T, profileId: "iep-liam", kind: "accommodation", name: "Text-to-speech / read-aloud", detail: "Non-reading content only", enabled: true },
+    { tenantId: T, profileId: "iep-liam", kind: "accommodation", name: "Visual schedule", detail: "Posted + in-app", enabled: true },
+    { tenantId: T, profileId: "iep-liam", kind: "accommodation", name: "Frequent sensory breaks", detail: "Every 10–15 minutes", enabled: true },
+    { tenantId: T, profileId: "iep-liam", kind: "accommodation", name: "Small-group setting", detail: "For new instruction", enabled: true },
+    { tenantId: T, profileId: "iep-liam", kind: "modification", name: "Reduced item count (50%) on assessments" },
+    { tenantId: T, profileId: "iep-liam", kind: "modification", name: "Grade 2 reading-level texts for Grade 3 content" },
+    { tenantId: T, profileId: "iep-liam", kind: "modification", name: "Alternate SEL curriculum (Harmony track)" },
+  ]);
+
+  await db.insert(s.iepServices).values([
+    { id: "svc1", tenantId: T, profileId: "iep-liam", name: "Specialized academic instruction", freq: "300 min/wk", setting: "Resource", providerId: "ppl-alvarez", providerName: "Ms. Alvarez", minutesPerWeek: 300, medicaidBillable: false, cptCode: "" },
+    { id: "svc2", tenantId: T, profileId: "iep-liam", name: "Speech-language therapy", freq: "60 min/wk", setting: "Pull-out", providerId: "ppl-reyes", providerName: "D. Reyes, SLP", minutesPerWeek: 60, medicaidBillable: true, cptCode: "92507" },
+    { id: "svc3", tenantId: T, profileId: "iep-liam", name: "Occupational therapy", freq: "30 min/wk", setting: "Pull-out", providerId: "ppl-obi", providerName: "K. Obi, OT", minutesPerWeek: 30, medicaidBillable: true, cptCode: "97530" },
+    { id: "svc4", tenantId: T, profileId: "iep-liam", name: "Counseling (SEL)", freq: "30 min/wk", setting: "Push-in", providerId: "", providerName: "Harmony + staff", minutesPerWeek: 30, medicaidBillable: false, cptCode: "" },
+  ]);
+  // delivered minutes (planned-vs-delivered): seed 4 recent weeks per service at varying fidelity
+  const delivery: (typeof s.iepServiceDelivery.$inferInsert)[] = [];
+  const fidelity: Record<string, number> = { svc1: 0.96, svc2: 0.92, svc3: 0.8, svc4: 1.0 };
+  const planned: Record<string, number> = { svc1: 300, svc2: 60, svc3: 30, svc4: 30 };
+  const cpt: Record<string, string> = { svc1: "", svc2: "92507", svc3: "97530", svc4: "" };
+  const medi: Record<string, boolean> = { svc1: false, svc2: true, svc3: true, svc4: false };
+  for (const svc of ["svc1", "svc2", "svc3", "svc4"]) {
+    for (let w = 1; w <= 4; w++) {
+      delivery.push({ tenantId: T, serviceId: svc, deliveredMinutes: Math.round(planned[svc] * fidelity[svc]), deliveredOn: daysFromNow(-7 * w), cptCode: cpt[svc], medicaidClaimed: medi[svc] });
+    }
+  }
+  await db.insert(s.iepServiceDelivery).values(delivery);
+
+  await db.insert(s.iepMeetings).values([
+    { tenantId: T, profileId: "iep-liam", title: "Annual IEP review", detail: "Full team · 60 min · Room 14 + video", scheduledFor: daysFromNow(34), tagKind: "upcoming" },
+    { tenantId: T, profileId: "iep-liam", title: "Progress review (Q2)", detail: "Held · notes attached", scheduledFor: daysFromNow(-90), tagKind: "complete" },
+    { tenantId: T, profileId: "iep-liam", title: "Amendment — add OT", detail: "PWN issued · parent consented", scheduledFor: daysFromNow(-200), tagKind: "complete" },
+    { tenantId: T, profileId: "iep-liam", title: "Annual IEP (prior year)", detail: "Signed by all members", scheduledFor: daysFromNow(-300), tagKind: "archived" },
+  ]);
+
+  await db.insert(s.iepSigners).values([
+    { tenantId: T, profileId: "iep-liam", personId: "ppl-sarah", role: "Parent / Guardian", required: true, signed: true, signedAt: daysFromNow(-17), typedName: "Sarah Hill" },
+    { tenantId: T, profileId: "iep-liam", personId: "ppl-alvarez", role: "Case manager / Sp. Ed teacher", required: true, signed: true, signedAt: daysFromNow(-17), typedName: "Ms. Alvarez" },
+    { tenantId: T, profileId: "iep-liam", personId: "ppl-reyes", role: "Related service provider", required: true, signed: false },
+    { tenantId: T, profileId: "iep-liam", personId: "ppl-okafor", role: "LEA representative", required: true, signed: false },
+  ]);
+
+  // a live AIVO proposal awaiting N-of-M agreement (1 of 3 so far)
+  await db.insert(s.iepProposals).values({
+    id: "prop-1", tenantId: T, learnerId: "liam", profileId: "iep-liam",
+    title: "Reading goal is pacing ahead — raise target from 80% → 85% accuracy?",
+    rationale: "Based on 4 consecutive probes above the aim line. Updates PLAAFP + goal if the team agrees.",
+    appliesTo: "Reading goal + PLAAFP", needed: 3, status: "open",
+    proposedChange: { goalId: "g1", field: "target", from: "80%", to: "85%" },
+    sourceEventIds: [],
+  });
+  await db.insert(s.iepProposalVotes).values({ tenantId: T, proposalId: "prop-1", personId: "ppl-alvarez", vote: "agree" });
+
+  await db.insert(s.goalBank).values([
+    { tenantId: T, domain: "Writing", standard: "CCSS.W.3.2", text: "{name} will write a complete sentence with correct capitalization and end punctuation in 4/5 trials." },
+    { tenantId: T, domain: "SEL", standard: "CASEL", text: "{name} will identify and name his emotion using a feelings chart in 4/5 prompted opportunities." },
+    { tenantId: T, domain: "Math", standard: "CCSS.3.NBT.A.2", text: "{name} will add and subtract within 1000 using strategies with 80% accuracy." },
+    { tenantId: T, domain: "Reading", standard: "CCSS.RL.3.1", text: "{name} will answer who/what/where/when/why questions about a text with 80% accuracy." },
+    { tenantId: T, domain: "Functional", standard: "Life Skills", text: "{name} will follow a 3-step visual schedule independently in 4/5 routines." },
+  ]);
+
+  // ---- CBM progress monitoring (liam, reading) ----
+  await db.insert(s.cbmSeries).values({
+    id: "cbm-liam-reading", tenantId: T, learnerId: "liam", goalId: "g1", subject: "Reading",
+    instrument: "AIMSweb-style CBM-R", cadence: "Weekly", decisionRule: "4-point", reliability: "Alt-form r = .92",
+    normSource: "Grade-3 national", baseline: 55, goal: 90, chartTitle: "Oral reading fluency — CBM probe chart",
+  });
+  const scores = [55, 58, 57, 62, 64, 63, 68, 70, 72, 71, 76, 78];
+  await db.insert(s.cbmProbes).values(
+    scores.map((score, i) => ({ tenantId: T, seriesId: "cbm-liam-reading", week: i + 1, date: daysFromNow(-7 * (scores.length - i)), task: "Grade-2 passage · WCPM", score })),
+  );
+
+  // ---- standards graph + per-learner alignment ----
+  const std = [
+    { id: "st1", code: "RF.3.3", description: "Phonics & word recognition", lessons: 18, pct: 82, iep: true },
+    { id: "st2", code: "RF.3.4", description: "Read with sufficient fluency", lessons: 14, pct: 68, iep: true },
+    { id: "st3", code: "RL.3.1", description: "Ask & answer questions about text", lessons: 11, pct: 65, iep: false },
+    { id: "st4", code: "RL.3.2", description: "Recount stories; central message", lessons: 8, pct: 54, iep: false },
+    { id: "st5", code: "RI.3.1", description: "Questions about informational text", lessons: 6, pct: 48, iep: false },
+    { id: "st6", code: "L.3.4", description: "Determine word meanings", lessons: 9, pct: 71, iep: false },
+  ];
+  await db.insert(s.standards).values(std.map((x) => ({ id: x.id, tenantId: T, framework: "CCSS", code: x.code, description: x.description, subject: "Reading", grade: "3" })));
+  await db.insert(s.standardAlignments).values(std.map((x) => ({ tenantId: T, learnerId: "liam", standardId: x.id, lessons: x.lessons, masteryPct: x.pct, iepLinked: x.iep })));
+
+  // ---- a seed decision trace (the real engine adds more at runtime) ----
+  await db.insert(s.decisionTraces).values({
+    tenantId: T, learnerId: "liam", subject: "Reading",
+    decision: "Lowered reading passage difficulty from L2 → L1 and inserted a sensory break.",
+    signal: { stage: "Signal", kind: "signal", title: "3 consecutive miss-reads + rising response latency", detail: "Accuracy on the L2 passage dropped to 58% and average response time rose 40% over 4 minutes — engagement signals from the live session." },
+    profile: { stage: "Profile", kind: "profile", title: "Brain Clone: 10-min focus window, sound-sensitive", detail: "Current learning profile flags a short focus window and a preference for a sensory break before frustration escalates." },
+    rule: { stage: "Rule", kind: "rule", title: "Difficulty-down + regulate (confidence 0.88)", detail: "Policy: when accuracy < 60% AND latency rising AND within focus-window limit → step difficulty down one level and offer a regulation break.", name: "difficulty_down_regulate", threshold: "accuracy<0.6 & latency_rising", confidence: 0.88 },
+    action: { stage: "Action", kind: "action", title: "Passage L2 → L1 · sensory break offered", detail: "Liam accepted the break, returned, and read the L1 passage at 89% accuracy. Result logged to the reading goal and IEP progress trend." },
+    outcome: { status: "applied", result: "L1 passage read at 89% accuracy" },
+    confidence: 0.88,
+  });
+
+  await seedIntegrations(db);
+  await seedTrust(db);
+  await seedContent(db);
+}
+
+async function seedIntegrations(db: Db): Promise<void> {
+  await db.insert(s.rosterConnections).values([
+    { id: "clever", tenantId: T, provider: "clever", name: "Clever", mark: "C", brand: "#4274F6", detail: "Roster + SSO · auto-provisions learners", connected: true, records: 1584, lastSyncAt: new Date(Date.now() - 8 * 60_000) },
+    { id: "classlink", tenantId: T, provider: "classlink", name: "ClassLink", mark: "CL", brand: "#1D4ED8", detail: "OneRoster 1.2 · nightly sync", connected: true, records: 1584, lastSyncAt: new Date(Date.now() - 2 * 3_600_000) },
+    { id: "google", tenantId: T, provider: "google_classroom", name: "Google Classroom", mark: "G", brand: "#EA4335", detail: "Roster + SSO + assignment sync", connected: false, records: 0 },
+    { id: "saml", tenantId: T, provider: "oneroster_rest", name: "SAML / OIDC SSO", mark: "🔐", brand: "#0F172A", detail: "Azure AD · district identity provider", connected: true, records: 1820, lastSyncAt: new Date(Date.now() - 5 * 60_000) },
+  ]);
+  await db.insert(s.ssoConnections).values([
+    { tenantId: T, kind: "saml", provider: "azure_ad", status: "active" },
+    { tenantId: T, kind: "oidc", provider: "google", status: "active" },
+    { tenantId: T, kind: "scim", provider: "okta", status: "available" },
+  ]);
+  await db.insert(s.ltiPlatforms).values([
+    { tenantId: T, name: "PowerSchool", issuer: "https://powerschool.example", clientId: "ps-client", deploymentId: "1", statusKind: "active", icon: "sis", iconBg: "#EFF6FF", detail: "Grade & attendance write-back to the SIS." },
+    { tenantId: T, name: "Canvas LMS", issuer: "https://canvas.instructure.com", clientId: "canvas-client", deploymentId: "1", statusKind: "active", icon: "lms", iconBg: "#FEF2F2", detail: "LTI 1.3 grade passback to the gradebook." },
+    { tenantId: T, name: "Infinite Campus", issuer: "https://infinitecampus.example", clientId: "ic-client", deploymentId: "1", statusKind: "available", icon: "campus", iconBg: "#F0FDF4", detail: "IEP service-minute & progress sync." },
+  ]);
+  await db.insert(s.subgroupOutcomes).values([
+    { tenantId: T, name: "Students with IEPs", growth: "+13%", n: 312, pct: 13 },
+    { tenantId: T, name: "English learners", growth: "+10%", n: 248, pct: 10 },
+    { tenantId: T, name: "Free/reduced lunch", growth: "+11%", n: 640, pct: 11 },
+    { tenantId: T, name: "General education", growth: "+9%", n: 1100, pct: 9 },
+    { tenantId: T, name: "504 plans", growth: "+14%", n: 96, pct: 14 },
+  ]);
+}
+
+async function seedTrust(db: Db): Promise<void> {
+  await db.insert(s.guardrails).values([
+    { tenantId: T, key: "content_filter", name: "Age-appropriate content filter", detail: "Blocks unsafe topics before generation", icon: "filter", iconBg: "#F3EEFE", enabled: true },
+    { tenantId: T, key: "groundedness", name: "Hallucination guardrail", detail: "Answers grounded + cited to curriculum", icon: "grounded", iconBg: "#EFF6FF", enabled: true },
+    { tenantId: T, key: "pii_redaction", name: "PII redaction", detail: "Strips personal info from prompts + logs", icon: "pii", iconBg: "#ECFDF5", enabled: true },
+    { tenantId: T, key: "tone_policy", name: "Tone & encouragement policy", detail: "Calm, neuro-affirming, never punitive", icon: "tone", iconBg: "#FEF7E6", enabled: true },
+    { tenantId: T, key: "hitl_review", name: "Human-in-the-loop review", detail: "Flagged outputs queue for an educator", icon: "human", iconBg: "#FEF2F2", enabled: true },
+    { tenantId: T, key: "crisis_detection", name: "Crisis-language escalation", detail: "Crisis language → human handoff + guardian/counselor alert", icon: "human", iconBg: "#FEF2F2", enabled: true },
+  ]);
+  await db.insert(s.a11yLevels).values([
+    { tenantId: T, tier: "L1", name: "Emerging", description: "AAC, switch & symbol access", color: "#DC2626", learnersActive: 24 },
+    { tenantId: T, tier: "L2", name: "Developing", description: "Guided, high-support, audio-first", color: "#D97706", learnersActive: 61 },
+    { tenantId: T, tier: "L3", name: "Expanding", description: "Visual + text, scaffolded", color: "#7C3AED", learnersActive: 188 },
+    { tenantId: T, tier: "L4", name: "Bridging", description: "Text-forward, light support", color: "#0EA5E9", learnersActive: 142 },
+    { tenantId: T, tier: "L5", name: "Independent", description: "Full autonomy, stretch goals", color: "#10B981", learnersActive: 96 },
+  ]);
+  await db.insert(s.accessMethods).values([
+    { tenantId: T, key: "switch", name: "Switch access (1–2 switch)", detail: "Auto-scan + step-scan", icon: "switch", status: "on" },
+    { tenantId: T, key: "gaze", name: "Eye-gaze / dwell select", detail: "Tobii + built-in dwell", icon: "gaze", status: "on" },
+    { tenantId: T, key: "partner", name: "Partner-assisted scanning", detail: "Adult-supported selection", icon: "partner", status: "on" },
+    { tenantId: T, key: "sr", name: "Screen reader (ARIA)", detail: "VoiceOver · TalkBack · NVDA", icon: "sr", status: "on" },
+    { tenantId: T, key: "tts", name: "Text-to-speech / read-aloud", detail: "Word + sentence highlight", icon: "tts", status: "on" },
+  ]);
+  await db.insert(s.complianceCerts).values([
+    { tenantId: T, name: "SOC 2 Type II", detail: "Annual audit · report on file", status: "Certified", statusKind: "certified", icon: "soc2", iconBg: "#ECFDF5", iconColor: "#059669" },
+    { tenantId: T, name: "COPPA", detail: "Verifiable parental consent", status: "Compliant", statusKind: "certified", icon: "coppa", iconBg: "#F3EEFE", iconColor: "#7C3AED" },
+    { tenantId: T, name: "FERPA", detail: "Education-record safeguards", status: "Compliant", statusKind: "certified", icon: "ferpa", iconBg: "#EFF6FF", iconColor: "#2563EB" },
+    { tenantId: T, name: "WCAG 2.2 AA", detail: "VPAT published", status: "Conformant", statusKind: "certified", icon: "wcag", iconBg: "#EEF2FF", iconColor: "#4F46E5" },
+    { tenantId: T, name: "GDPR / state privacy", detail: "Data rights & residency", status: "Aligned", statusKind: "certified", icon: "gdpr", iconBg: "#FEF7E6", iconColor: "#D97706" },
+    { tenantId: T, name: "HECVAT", detail: "Higher-ed security review", status: "On file", statusKind: "onfile", icon: "hecvat", iconBg: "#F1F5F9", iconColor: "#64748B" },
+  ]);
+  await db.insert(s.modelDisclosures).values([
+    { tenantId: T, surface: "tutor", modelName: "AIVO Tutor (Claude)", provider: "Anthropic", purpose: "Conversational tutoring, grounded to curriculum", noChildPiiInTraining: true },
+    { tenantId: T, surface: "iep_proposal", modelName: "AIVO IEP Drafter (Claude)", provider: "Anthropic", purpose: "Decision-support draft text for team review", noChildPiiInTraining: true },
+  ]);
+  // a few guardrail events so KPIs are real
+  const ge: (typeof s.guardrailEvents.$inferInsert)[] = [];
+  for (let i = 0; i < 312; i++) ge.push({ tenantId: T, learnerId: i % 7 === 0 ? "maya" : "liam", guardrailKey: "content_filter", severity: "medium", outcome: "block", reason: "unsafe topic" });
+  ge.push({ tenantId: T, learnerId: "", guardrailKey: "crisis_detection", severity: "critical", outcome: "escalate", reason: "crisis language detected" });
+  await db.insert(s.guardrailEvents).values(ge);
+  await db.insert(s.guardrailReviews).values({ tenantId: T, learnerId: "", kind: "crisis", status: "open", notifiedGuardian: true, notifiedCounselor: true, note: "Escalated crisis language → counselor" });
+}
+
+async function seedContent(db: Db): Promise<void> {
+  await db.insert(s.lessons).values([
+    { id: "l1", tenantId: T, title: "Blending two-letter sounds", objective: "Given two-letter blends, the learner will read short CVC words aloud with 80% accuracy.", tutorId: "sage", subject: "Reading", standardCode: "RF.1.2", surface: "word_match", activeLevels: [1, 2, 3, 4], status: "published", authorId: "ppl-alvarez", version: 3 },
+    { id: "l2", tenantId: T, title: "Counting on the number line", objective: "Count on within 20 using a number line.", tutorId: "nova", subject: "Math", standardCode: "1.OA.C.5", surface: "number_line", activeLevels: [2, 3, 4, 5], status: "published", authorId: "ppl-alvarez", version: 2 },
+    { id: "l3", tenantId: T, title: "Naming feelings with faces", objective: "Identify and name emotions from faces.", tutorId: "harmony", subject: "SEL", standardCode: "CASEL", surface: "emotion", activeLevels: [1, 2, 3], status: "review", authorId: "ppl-alvarez", version: 1 },
+    { id: "l4", tenantId: T, title: "The water cycle", objective: "Describe stages of the water cycle.", tutorId: "spark", subject: "Science", standardCode: "2-ESS2", surface: "diagram", activeLevels: [3, 4, 5], status: "draft", authorId: "ppl-alvarez", version: 1 },
+    { id: "l5", tenantId: T, title: "Cause and effect (pre-symbolic)", objective: "Demonstrate cause-and-effect via tap.", tutorId: "sage", subject: "Reading", standardCode: "Pre-K", surface: "choice", activeLevels: [1], status: "published", authorId: "ppl-alvarez", version: 1 },
+    { id: "l6", tenantId: T, title: "Sorting living vs non-living", objective: "Sort items as living or non-living.", tutorId: "spark", subject: "Science", standardCode: "K-LS1", surface: "choice", activeLevels: [2, 3, 4], status: "review", authorId: "ai-draft", version: 1 },
+  ]);
+  await db.insert(s.activitySteps).values([
+    { tenantId: T, lessonId: "l1", n: 1, type: "Warm-up", kind: "warmup", text: "Cloud Coach greets the learner and reviews single letter sounds (m, a, t)." },
+    { tenantId: T, lessonId: "l1", n: 2, type: "Teach", kind: "teach", text: "Animate blending “m” + “a” → “ma” with synchronized audio and highlight." },
+    { tenantId: T, lessonId: "l1", n: 3, type: "Practice", kind: "practice", text: "Learner taps the picture that matches the blended word (word-match surface)." },
+    { tenantId: T, lessonId: "l1", n: 4, type: "Check", kind: "check", text: "Three-item check; results log to the reading goal and progress trend." },
+  ]);
+  await db.insert(s.lessonTags).values([
+    { tenantId: T, lessonId: "l1", label: "CCSS.RF.1.2", kind: "standard" },
+    { tenantId: T, lessonId: "l1", label: "IEP: Phonics", kind: "iep" },
+  ]);
+  await db.insert(s.qtiItems).values({
+    tenantId: T, lessonId: "l1", identifier: "rf12-item-1", title: "Match the blend", interactionType: "choice",
+    qti: { "qti-assessment-item": { identifier: "rf12-item-1", title: "Match the blend", "qti-item-body": { "qti-choice-interaction": { maxChoices: 1, "qti-simple-choice": [{ identifier: "A", value: "ma" }, { identifier: "B", value: "om" }] } }, "qti-response-declaration": { identifier: "RESPONSE", cardinality: "single", baseType: "identifier", "qti-correct-response": { value: "A" } } } },
+  });
+  await db.insert(s.lessonReviewChecks).values([
+    { tenantId: T, lessonId: "l3", label: "Standards", ok: true, reviewer: "curriculum" },
+    { tenantId: T, lessonId: "l3", label: "A11y pending", ok: false, reviewer: "accessibility" },
+    { tenantId: T, lessonId: "l6", label: "Standards", ok: true, reviewer: "curriculum" },
+    { tenantId: T, lessonId: "l6", label: "Reading level", ok: true, reviewer: "accessibility" },
+  ]);
+}

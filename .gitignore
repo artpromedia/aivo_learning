@@ -28,6 +28,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 
+# local PGlite data dir (default backend store when DATABASE_URL is unset)
+/.aivo-data
+
 # editor
 .vscode/*
 !.vscode/extensions.json

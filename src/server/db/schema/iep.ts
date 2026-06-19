@@ -1,0 +1,248 @@
+/**
+ * Living IEP (PROMPT 1) — the moat.
+ *
+ * Ports the legacy IEP document model (iep_profiles/goals/present_levels/services/signatures)
+ * and BUILDS the missing "living" loop: a dynamic-update engine emits *proposals* that require
+ * N-of-M team agreement before applying; PLAAFP claims link to evidence (event/probe IDs);
+ * a standards-aligned goal bank; accommodations vs modifications; service minutes planned vs
+ * delivered (Medicaid/CPT); meetings + Prior Written Notice; e-signatures with a sign gate.
+ */
+import { pgTable, text, timestamp, integer, boolean, jsonb, index } from "drizzle-orm/pg-core";
+import { pk, tenantCol, createdAt, updatedAt } from "./_shared";
+
+/** The IEP document head (one active per learner). */
+export const iepProfiles = pgTable(
+  "iep_profiles",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    learnerId: text("learner_id").notNull(),
+    status: text("status").notNull().default("active"), // active | draft | archived
+    schoolYear: text("school_year").notNull().default("2025–2026"),
+    reviewDate: timestamp("review_date", { withTimezone: true }).notNull(),
+    reevalDue: text("reeval_due").notNull().default(""),
+    eligibilityPrimary: text("eligibility_primary").notNull().default(""),
+    eligibilitySecondary: text("eligibility_secondary").notNull().default(""),
+    signLangs: text("sign_langs").notNull().default("English, Spanish"),
+    lastAutoUpdateAt: timestamp("last_auto_update_at", { withTimezone: true }),
+    lastAutoUpdateSource: text("last_auto_update_source").notNull().default(""),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("iep_profile_learner_idx").on(t.tenantId, t.learnerId)],
+);
+
+/** Present Levels (PLAAFP) — one row per area, each backed by linked evidence. */
+export const iepPlaafp = pgTable(
+  "iep_plaafp",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    profileId: text("profile_id").notNull(),
+    area: text("area").notNull(),
+    icon: text("icon").notNull().default("reading"), // reading | math | speech | social
+    text: text("text").notNull(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("iep_plaafp_profile_idx").on(t.profileId)],
+);
+
+/** Evidence linking a PLAAFP claim to its source event/probe (the "with evidence" requirement). */
+export const iepPlaafpEvidence = pgTable(
+  "iep_plaafp_evidence",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    plaafpId: text("plaafp_id").notNull(),
+    label: text("label").notNull(),
+    sourceEventId: text("source_event_id").notNull().default(""),
+    sourceProbeId: text("source_probe_id").notNull().default(""),
+    createdAt: createdAt(),
+  },
+  (t) => [index("iep_evidence_plaafp_idx").on(t.plaafpId)],
+);
+
+export const iepGoals = pgTable(
+  "iep_goals",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    profileId: text("profile_id").notNull(),
+    learnerId: text("learner_id").notNull(),
+    domain: text("domain").notNull(),
+    standard: text("standard").notNull().default(""),
+    text: text("text").notNull(),
+    statusKind: text("status_kind").notNull().default("on_track"), // on_track | monitor | off_track
+    statusLabel: text("status_label").notNull().default("On track"),
+    pct: integer("pct").notNull().default(0),
+    baseline: text("baseline").notNull().default(""),
+    target: text("target").notNull().default(""),
+    measure: text("measure").notNull().default(""),
+    probesLabel: text("probes_label").notNull().default(""),
+    objectives: integer("objectives").notNull().default(0),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("iep_goal_profile_idx").on(t.profileId)],
+);
+
+/** Accommodations and modifications (kind discriminates). */
+export const iepAccommodations = pgTable(
+  "iep_accommodations",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    profileId: text("profile_id").notNull(),
+    kind: text("kind").notNull().default("accommodation"), // accommodation | modification
+    name: text("name").notNull(),
+    detail: text("detail").notNull().default(""),
+    enabled: boolean("enabled").notNull().default(true),
+    createdAt: createdAt(),
+  },
+  (t) => [index("iep_accom_profile_idx").on(t.profileId)],
+);
+
+/** Service lines (planned). Medicaid-billable + CPT flagged for billing export. */
+export const iepServices = pgTable(
+  "iep_services",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    profileId: text("profile_id").notNull(),
+    name: text("name").notNull(),
+    freq: text("freq").notNull().default(""),
+    setting: text("setting").notNull().default(""),
+    providerId: text("provider_id").notNull().default(""),
+    providerName: text("provider_name").notNull().default(""),
+    minutesPerWeek: integer("minutes_per_week").notNull().default(0),
+    medicaidBillable: boolean("medicaid_billable").notNull().default(false),
+    cptCode: text("cpt_code").notNull().default(""),
+    createdAt: createdAt(),
+  },
+  (t) => [index("iep_service_profile_idx").on(t.profileId)],
+);
+
+/** Delivered service minutes (planned-vs-delivered tracking). */
+export const iepServiceDelivery = pgTable(
+  "iep_service_delivery",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    serviceId: text("service_id").notNull(),
+    deliveredMinutes: integer("delivered_minutes").notNull().default(0),
+    deliveredOn: timestamp("delivered_on", { withTimezone: true }).notNull().defaultNow(),
+    cptCode: text("cpt_code").notNull().default(""),
+    medicaidClaimed: boolean("medicaid_claimed").notNull().default(false),
+    note: text("note").notNull().default(""),
+    createdAt: createdAt(),
+  },
+  (t) => [index("iep_delivery_service_idx").on(t.serviceId)],
+);
+
+export const iepMeetings = pgTable(
+  "iep_meetings",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    profileId: text("profile_id").notNull(),
+    title: text("title").notNull(),
+    detail: text("detail").notNull().default(""),
+    scheduledFor: timestamp("scheduled_for", { withTimezone: true }).notNull(),
+    tagKind: text("tag_kind").notNull().default("upcoming"), // upcoming | complete | archived
+    pwnUrl: text("pwn_url").notNull().default(""),
+    createdAt: createdAt(),
+  },
+  (t) => [index("iep_meeting_profile_idx").on(t.profileId)],
+);
+
+/** Required signer roster + signature state (the N-of-M sign gate operates on this). */
+export const iepSigners = pgTable(
+  "iep_signers",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    profileId: text("profile_id").notNull(),
+    personId: text("person_id").notNull(),
+    role: text("role").notNull(),
+    required: boolean("required").notNull().default(true),
+    signed: boolean("signed").notNull().default(false),
+    signedAt: timestamp("signed_at", { withTimezone: true }),
+    typedName: text("typed_name").notNull().default(""),
+    ipHash: text("ip_hash").notNull().default(""),
+    createdAt: createdAt(),
+  },
+  (t) => [index("iep_signer_profile_idx").on(t.profileId)],
+);
+
+/**
+ * AIVO dynamic-update PROPOSAL — generated by the living engine from learner evidence.
+ * Never auto-applies; needs N-of-M team agreement (proposal_votes) to reach `agreed`.
+ */
+export const iepProposals = pgTable(
+  "iep_proposals",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    learnerId: text("learner_id").notNull(),
+    profileId: text("profile_id").notNull(),
+    title: text("title").notNull(),
+    rationale: text("rationale").notNull(),
+    appliesTo: text("applies_to").notNull().default(""),
+    needed: integer("needed").notNull().default(3),
+    status: text("status").notNull().default("open"), // open | agreed | discussing | applied
+    proposedChange: jsonb("proposed_change").notNull().default({}),
+    sourceEventIds: text("source_event_ids").array().notNull().default([]),
+    appliedAt: timestamp("applied_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("iep_proposal_learner_idx").on(t.tenantId, t.learnerId)],
+);
+
+export const iepProposalVotes = pgTable(
+  "iep_proposal_votes",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    proposalId: text("proposal_id").notNull(),
+    personId: text("person_id").notNull(),
+    vote: text("vote").notNull().default("agree"), // agree | discuss
+    createdAt: createdAt(),
+  },
+  (t) => [index("iep_vote_proposal_idx").on(t.proposalId)],
+);
+
+/** Append-only revision history (every applied change + diff). */
+export const iepRevisions = pgTable(
+  "iep_revisions",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    profileId: text("profile_id").notNull(),
+    section: text("section").notNull(),
+    summary: text("summary").notNull(),
+    diff: jsonb("diff").notNull().default({}),
+    authorId: text("author_id").notNull().default(""),
+    proposalId: text("proposal_id").notNull().default(""),
+    createdAt: createdAt(),
+  },
+  (t) => [index("iep_revision_profile_idx").on(t.profileId)],
+);
+
+/** Standards-aligned goal-bank templates, searchable by domain/standard. */
+export const goalBank = pgTable(
+  "goal_bank",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    domain: text("domain").notNull(),
+    standard: text("standard").notNull().default(""),
+    text: text("text").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("goal_bank_domain_idx").on(t.tenantId, t.domain)],
+);
+
+export type IepProfile = typeof iepProfiles.$inferSelect;
+export type IepGoalRow = typeof iepGoals.$inferSelect;
+export type IepProposalRow = typeof iepProposals.$inferSelect;

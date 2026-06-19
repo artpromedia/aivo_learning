@@ -1,0 +1,55 @@
+/**
+ * Route-handler helpers: actor resolution from the session cookie, the {status,data} Result
+ * envelope (identical to src/lib/contracts/types Result<T>), permission gating, and error capture.
+ */
+import { cookies } from "next/headers";
+import { NextResponse } from "next/server";
+import type { Role } from "@/lib/contracts/types";
+import { type Actor, type Permission, can, DEFAULT_TENANT_ID } from "./rbac";
+
+const SESSION_COOKIE = "aivo_session";
+
+/** Resolve the signed-in actor from the mock session cookie. tenant defaults to the demo tenant. */
+export async function getActor(): Promise<Actor | null> {
+  const store = await cookies();
+  const raw = store.get(SESSION_COOKIE)?.value;
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(raw, "base64").toString("utf8")) as { userId: string; role: Role };
+    if (parsed && typeof parsed.userId === "string" && typeof parsed.role === "string") {
+      return { id: parsed.userId, role: parsed.role, tenantId: DEFAULT_TENANT_ID };
+    }
+  } catch {
+    /* malformed cookie → unauthenticated */
+  }
+  return null;
+}
+
+export function ok<T>(data: T) {
+  return NextResponse.json({ status: "success", data });
+}
+
+export function fail(code: string, message: string, status = 400) {
+  return NextResponse.json(
+    { status: "error", error: { code, message, ref: `AIVO-${status}-${code}` } },
+    { status },
+  );
+}
+
+/** 401 if unauthenticated, 403 if the actor lacks the permission, else returns the actor. */
+export async function authorize(perm: Permission): Promise<{ actor: Actor } | NextResponse> {
+  const actor = await getActor();
+  if (!actor) return fail("UNAUTHENTICATED", "Sign in required", 401);
+  if (!can(actor, perm)) return fail("FORBIDDEN", `Missing permission: ${perm}`, 403);
+  return { actor };
+}
+
+/** Wrap a handler so thrown errors become a 500 Result instead of an unhandled rejection. */
+export async function guard(fn: () => Promise<NextResponse>): Promise<NextResponse> {
+  try {
+    return await fn();
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Internal error";
+    return fail("INTERNAL", message, 500);
+  }
+}
