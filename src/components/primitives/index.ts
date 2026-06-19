@@ -15,3 +15,5 @@ export { Modal } from "./Modal";
 export type { ModalProps } from "./Modal";
 export { Tabs } from "./Tabs";
 export type { TabsProps, TabItem } from "./Tabs";
+export { Popover } from "./Popover";
+export type { PopoverProps } from "./Popover";

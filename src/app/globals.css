@@ -131,6 +131,11 @@
   --shadow-auth:        0 30px 70px -24px rgba(124, 58, 237, 0.30); /* auth card */
   --auth-glow-violet:   #F1EAFE;
   --auth-glow-amber:    #FFF4E0;
+  /* parent home hero gradient */
+  --parent-hero-glow:   #E5DBFB;
+  --parent-hero-from:   #F3EEFE;
+  --parent-hero-to:     #FBF4EA;
+  --parent-hero-border: #EFE7DB;
 }
 
 /* =========================================================================
@@ -192,6 +197,28 @@
       radial-gradient(ellipse 60% 50% at 100% 100%, var(--auth-glow-amber) 0%, transparent 55%),
       var(--canvas-cool);
   }
+  /* parent home hero — lilac glow over a warm cream gradient */
+  .parent-hero {
+    background:
+      radial-gradient(ellipse 80% 90% at 85% 10%, var(--parent-hero-glow) 0%, transparent 60%),
+      linear-gradient(120deg, var(--parent-hero-from) 0%, var(--parent-hero-to) 100%);
+    border: 1px solid var(--parent-hero-border);
+  }
+}
+
+/* =========================================================================
+   Warm web-app neutral theme (parent / teacher / therapist / admin shells).
+   Overrides the slate neutrals so token-driven components render warm.
+   ========================================================================= */
+.theme-warm {
+  --fg-1: #1F1B16;
+  --fg-2: #2A2723;
+  --fg-3: #8A8378;
+  --fg-4: #A8A092;
+  --border-subtle: #F0EAE0;
+  --border-default: #EBE4D8;
+  --aivo-surface: #FBF8F2;
+  --aivo-surface-hover: #F4EEE2;
 }
 
 /* =========================================================================

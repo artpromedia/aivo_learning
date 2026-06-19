@@ -150,6 +150,14 @@ const config: Config = {
           "0%": { opacity: "0" },
           "100%": { opacity: "1" },
         },
+        "pulse-soft": {
+          "0%,100%": { opacity: "1" },
+          "50%": { opacity: "0.4" },
+        },
+        "slide-in-up": {
+          "0%": { opacity: "0", transform: "translateY(6px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
       },
       animation: {
         shimmer: "shimmer 1.4s linear infinite",
@@ -157,6 +165,8 @@ const config: Config = {
         floaty: "floaty 6s ease-in-out infinite",
         "pop-in": "pop-in 200ms var(--ease-out) both",
         "fade-in": "fade-in 200ms var(--ease-out) both",
+        "pulse-soft": "pulse-soft 1.6s ease-in-out infinite",
+        "slide-in-up": "slide-in-up 400ms var(--ease-out) both",
       },
     },
   },
