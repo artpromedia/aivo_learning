@@ -125,3 +125,13 @@ export const onboardEnterprise = (_d: unknown) => ok<{ onboarded: true }>({ onbo
 export const impersonateUser = (_id: ID) => ok<{ token: string }>({ token: "mock-imp-token" });
 export const addSchool = (_d: unknown) => ok<{ added: true }>({ added: true });
 export const addTeacher = (_d: unknown) => ok<{ added: true }>({ added: true });
+// Step 10 — additional admin console data (presentational row types from fixtures).
+export const listTenants = () => resolve(fx.adminTenants, []);
+export const listPilots = () => resolve(fx.adminPilots, []);
+export const listAdminLearners = () => resolve(fx.adminLearners, []);
+export const listAdminBilling = () => resolve(fx.adminBilling, []);
+export const listServices = () => resolve(fx.adminServices, []);
+export const listAdminTeam = () => resolve(fx.adminTeam, []);
+export const listRoleCards = () => ok(fx.adminRoleCards);
+export const listFeatureFlags = () => ok(fx.adminFlags);
+export const getAdminActivity = () => ok(fx.adminActivity);

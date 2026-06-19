@@ -252,14 +252,85 @@ export const therapistReports: Report[] = [
 ];
 
 export const adminKpis: Kpi[] = [
-  { label: "Tenants", value: "14", delta: "+5", trend: [9,10,11,12,12,13,14] },
-  { label: "Users", value: "1,661", delta: "+1,646", trend: [15,200,600,1100,1400,1600,1661] },
-  { label: "Learners", value: "1,584", delta: "+25", trend: [1400,1450,1500,1540,1560,1575,1584] },
-  { label: "AI cost (24h)", value: "$0.00", delta: "+$0.00", trend: [0,0,0,0,0,0,0] },
+  { label: "tenants", value: "14", delta: "+5", trend: [9, 10, 11, 12, 12, 13, 14] },
+  { label: "users", value: "1,661", delta: "+1,646", trend: [15, 200, 600, 1100, 1400, 1600, 1661] },
+  { label: "learners", value: "1,584", delta: "+25", trend: [1400, 1450, 1500, 1540, 1560, 1575, 1584] },
+  { label: "aiCost", value: "$412", delta: "+$38", trend: [280, 300, 330, 360, 380, 400, 412] },
 ];
+
+// ---------- admin consoles (Step 10; presentational row types kept local) ----------
+export interface AdminTenant { id: ID; name: string; type: "District" | "School" | "Family"; learners: string; mrr: string; status: "live" | "pilot" | "trial" }
+export interface AdminPilot { id: ID; name: string; seats: string; parents: string; therapists: string; learners: string; expires: string }
+export interface AdminLearnerRow { id: ID; name: string; initials: string; avatarColor: string; tenant: string; level: number; mastery: string }
+export interface AdminBillingRow { id: ID; name: string; plan: string; mrr: string; renewal: string }
+export interface AdminService { name: string; detail: string; status: string; tone: "ok" | "warn" | "down" }
+export interface AdminTeamMember { id: ID; name: string; email: string; initials: string; avatarColor: string; role: string; status: "active" | "invited" }
+export interface AdminRoleCard { id: string; name: string; count: string; perms: string; color: string }
+export interface AdminFlag { id: string; name: string; desc: string; on: boolean }
+
+export const adminTenants: AdminTenant[] = [
+  { id: "t_oak", name: "Oakland Unified", type: "District", learners: "8,900", mrr: "$72k", status: "live" },
+  { id: "t_riv", name: "Riverside SD", type: "District", learners: "3,200", mrr: "$26k", status: "pilot" },
+  { id: "t_lin", name: "Lincoln Elementary", type: "School", learners: "1,240", mrr: "$9.9k", status: "live" },
+  { id: "t_west", name: "Westside Middle", type: "School", learners: "980", mrr: "$7.8k", status: "live" },
+  { id: "t_maple", name: "Maplewood Academy", type: "School", learners: "850", mrr: "$6.8k", status: "trial" },
+  { id: "t_fam", name: "Hill Family", type: "Family", learners: "2", mrr: "$19", status: "live" },
+];
+export const adminPilots: AdminPilot[] = [
+  { id: "p1", name: "Riverside SD", seats: "3,200", parents: "1,840", therapists: "22", learners: "3,200", expires: "Jun 30, 2026" },
+  { id: "p2", name: "Maplewood Academy", seats: "900", parents: "610", therapists: "8", learners: "850", expires: "Jul 14, 2026" },
+  { id: "p3", name: "Harbor Charter", seats: "500", parents: "320", therapists: "5", learners: "470", expires: "Aug 1, 2026" },
+];
+export const adminLearners: AdminLearnerRow[] = [
+  { id: "liam", name: "Liam Hill", initials: "LH", avatarColor: "#0D9488", tenant: "Lincoln Elementary", level: 3, mastery: "71%" },
+  { id: "maya", name: "Maya Chen", initials: "MC", avatarColor: "#7C3AED", tenant: "Westside Middle", level: 2, mastery: "64%" },
+  { id: "noah", name: "Noah Park", initials: "NP", avatarColor: "#0EA5E9", tenant: "Maplewood Academy", level: 1, mastery: "82%" },
+  { id: "ava", name: "Ava Singh", initials: "AS", avatarColor: "#EC4899", tenant: "Lincoln Elementary", level: 3, mastery: "77%" },
+  { id: "eli", name: "Eli Brooks", initials: "EB", avatarColor: "#F59E0B", tenant: "Oakland Unified", level: 2, mastery: "69%" },
+];
+export const adminBilling: AdminBillingRow[] = [
+  { id: "b1", name: "Oakland Unified", plan: "District", mrr: "$72k", renewal: "Aug 2026" },
+  { id: "b2", name: "Riverside SD", plan: "Pilot", mrr: "$26k", renewal: "Jun 2026" },
+  { id: "b3", name: "Lincoln Elementary", plan: "School", mrr: "$9.9k", renewal: "Sep 2026" },
+  { id: "b4", name: "Westside Middle", plan: "School", mrr: "$7.8k", renewal: "Oct 2026" },
+  { id: "b5", name: "Hill Family", plan: "Family", mrr: "$19", renewal: "May 2026" },
+];
+export const adminServices: AdminService[] = [
+  { name: "API gateway", detail: "us-east, us-west", status: "Operational", tone: "ok" },
+  { name: "Tutoring service", detail: "14 tutors online", status: "Operational", tone: "ok" },
+  { name: "AI synthesis", detail: "queue depth 8", status: "Operational", tone: "ok" },
+  { name: "Roster sync (Clever)", detail: "elevated latency", status: "Degraded", tone: "warn" },
+  { name: "Email delivery", detail: "transactional", status: "Operational", tone: "ok" },
+];
+export const adminTeam: AdminTeamMember[] = [
+  { id: "a1", name: "Ofem Ofem", email: "ofem@aivolearning.com", initials: "OO", avatarColor: "#7C3AED", role: "superAdmin", status: "active" },
+  { id: "a2", name: "Priya Nair", email: "priya@aivolearning.com", initials: "PN", avatarColor: "#0D9488", role: "sales", status: "active" },
+  { id: "a3", name: "Marcus Webb", email: "marcus@aivolearning.com", initials: "MW", avatarColor: "#0EA5E9", role: "support", status: "active" },
+  { id: "a4", name: "Dana Cole", email: "dana@aivolearning.com", initials: "DC", avatarColor: "#F59E0B", role: "finance", status: "invited" },
+];
+export const adminRoleCards: AdminRoleCard[] = [
+  { id: "superAdmin", name: "Platform Super Admin", count: "1", perms: "Full access to every tenant, billing, and system control.", color: "#7C3AED" },
+  { id: "sales", name: "Sales", count: "3", perms: "Provision pilots, onboard districts, view pipeline.", color: "#0D9488" },
+  { id: "support", name: "Customer Support", count: "5", perms: "Read tenant data and impersonate to assist users.", color: "#0EA5E9" },
+  { id: "finance", name: "Finance", count: "2", perms: "View billing, MRR, invoices, and renewals.", color: "#F59E0B" },
+  { id: "devops", name: "DevOps", count: "2", perms: "System health, feature flags, and service status.", color: "#6366F1" },
+];
+export const adminFlags: AdminFlag[] = [
+  { id: "f1", name: "Expansion tutors (8 new)", desc: "Roll out Atlas, Cadence and 6 more to all tenants.", on: true },
+  { id: "f2", name: "Live activity feed (SSE)", desc: "Real-time learner activity on parent dashboards.", on: true },
+  { id: "f3", name: "AI session summaries", desc: "Plain-language lesson summaries after each run.", on: false },
+  { id: "f4", name: "Tablet multi-pane", desc: "Landscape multi-pane layout on tablets.", on: false },
+];
+// Daily active learners (7-day) for the overview area chart.
+export const adminActivity: number[] = [12400, 13800, 15200, 14600, 17800, 19200, 21400];
+
 export const adminUsers: AdminUser[] = [
-  { id: "u1", name: "Sarah Hill", email: "sarah.hill@example.com", role: "parent", tenant: "Family", lastActive: "2026-05-12", status: "active" },
+  { id: "u1", name: "Sarah Hill", email: "sarah.hill@example.com", role: "parent", tenant: "Hill Family", lastActive: "2026-05-12", status: "active" },
   { id: "u2", name: "Ms. Alvarez", email: "alvarez@lincoln.edu", role: "teacher", tenant: "Lincoln Elementary", lastActive: "2026-05-12", status: "active" },
+  { id: "u3", name: "David Reyes, SLP", email: "d.reyes@therapy.co", role: "therapist", tenant: "Northside Therapy", lastActive: "2026-05-11", status: "active" },
+  { id: "u4", name: "Dr. Okafor", email: "okafor@oakland.k12", role: "district_admin", tenant: "Oakland Unified", lastActive: "2026-05-12", status: "active" },
+  { id: "u5", name: "James Lee", email: "j.lee@lincoln.edu", role: "school_admin", tenant: "Lincoln Elementary", lastActive: "2026-05-10", status: "active" },
+  { id: "u6", name: "Grandma Lee", email: "lee.family@email.com", role: "caregiver", tenant: "Hill Family", lastActive: "2026-05-09", status: "invited" },
 ];
 export const districts: DistrictRow[] = [
   { id: "d1", name: "Oakland Unified", schools: 12, learners: 840, plan: "district", status: "live" },

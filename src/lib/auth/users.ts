@@ -11,6 +11,8 @@ export const MOCK_USERS: Record<string, User> = {
   "david-reyes": { id: "david-reyes", name: "David Reyes, SLP", email: "d.reyes@therapy.co", role: "therapist", initials: "DR", tenantId: "northside", locale: "en" },
   "grandma-lee": { id: "grandma-lee", name: "Grandma Lee", email: "lee.family@email.com", role: "caregiver", initials: "GL", tenantId: "family", locale: "en" },
   "admin-root": { id: "admin-root", name: "Alex Rivera", email: "alex@aivolearning.com", role: "platform_admin", initials: "AR", tenantId: "aivo", locale: "en" },
+  "dist-okafor": { id: "dist-okafor", name: "Dr. Okafor", email: "okafor@oakland.k12", role: "district_admin", initials: "DO", tenantId: "oakland", locale: "en" },
+  "school-lee": { id: "school-lee", name: "James Lee", email: "j.lee@lincoln.edu", role: "school_admin", initials: "JL", tenantId: "lincoln", locale: "en" },
   // learner profiles (PIN sign-in)
   ava: { id: "ava", name: "Ava", email: "", role: "learner", initials: "A", avatarUrl: "/assets/avatar-ava.png", tenantId: "family", locale: "en" },
   jay: { id: "jay", name: "Jay", email: "", role: "learner", initials: "J", avatarUrl: "/assets/avatar-jay.png", tenantId: "family", locale: "en" },
@@ -26,8 +28,8 @@ export const ROLE_DEFAULT_USER: Record<Role, string> = {
   therapist: "david-reyes",
   learner: "noah",
   platform_admin: "admin-root",
-  district_admin: "admin-root",
-  school_admin: "admin-root",
+  district_admin: "dist-okafor",
+  school_admin: "school-lee",
 };
 
 export const LEARNER_PROFILES = ["ava", "jay", "noah", "maya"] as const;

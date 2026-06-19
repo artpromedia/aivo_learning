@@ -1,11 +1,13 @@
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth/session";
-import { ShellPlaceholder } from "@/components/shell/ShellPlaceholder";
+import { PlatformOverview } from "@/components/admin/PlatformOverview";
+import { DistrictOverview } from "@/components/admin/DistrictOverview";
+import { SchoolOverview } from "@/components/admin/SchoolOverview";
 
-export default async function AdminHomePage() {
+export default async function AdminOverviewPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
-  const t = await getTranslations("auth.admin");
-  return <ShellPlaceholder user={user} areaLabel={t("badge")} />;
+  if (user.role === "district_admin") return <DistrictOverview />;
+  if (user.role === "school_admin") return <SchoolOverview />;
+  return <PlatformOverview />;
 }

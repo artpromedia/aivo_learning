@@ -1754,11 +1754,440 @@
   },
 
   "admin": {
-    "nav": { "overview": "Overview", "districts": "Districts", "users": "Users", "learners": "Learners", "billing": "Billing", "integrations": "Integrations", "reports": "Reports", "settings": "Settings" },
-    "kpi": { "tenants": "Tenants", "users": "Users", "learners": "Learners", "aiCost": "AI cost (24h)" },
-    "actions": { "provisionPilot": "Provision pilot", "onboardEnterprise": "Onboard enterprise district", "inviteAdmin": "Invite admin", "loginAs": "Log in as user", "addSchool": "Add school", "addTeacher": "Add teacher" },
-    "rbac": { "finance": "Finance", "sales": "Sales", "support": "Support", "devops": "DevOps", "customerSupport": "Customer Support", "superAdmin": "Platform Super Admin" },
-    "empty": "No records yet", "rangeSelector": "Last {days} Days"
+    "nav": {
+      "overview": "Overview",
+      "districts": "Tenants",
+      "users": "Users",
+      "learners": "Learners",
+      "billing": "Billing",
+      "integrations": "Integrations",
+      "reports": "Reports",
+      "settings": "Settings"
+    },
+    "scope": {
+      "platform": "PLATFORM",
+      "district": "DISTRICT",
+      "school": "SCHOOL"
+    },
+    "roles": {
+      "superAdmin": "Platform Super Admin",
+      "sales": "Sales",
+      "support": "Customer Support",
+      "finance": "Finance",
+      "devops": "DevOps",
+      "parent": "Parent",
+      "teacher": "Teacher",
+      "therapist": "Therapist",
+      "caregiver": "Caregiver",
+      "district_admin": "District admin",
+      "school_admin": "School admin",
+      "learner": "Learner",
+      "platform_admin": "Platform admin"
+    },
+    "status": {
+      "live": "Live",
+      "pilot": "Pilot",
+      "trial": "Trial",
+      "active": "Active",
+      "invited": "Invited",
+      "operational": "Operational",
+      "degraded": "Degraded",
+      "down": "Down",
+      "onboarding": "Onboarding"
+    },
+    "impersonation": {
+      "banner": "Viewing as {name} — actions are read-only and audit-logged.",
+      "exit": "Exit impersonation",
+      "started": "Now viewing as {name}"
+    },
+    "deniedTitle": "Platform-admin only",
+    "deniedBody": "This console is scoped to platform administrators. Ask a platform admin if you need access.",
+    "overview": {
+      "title": "Platform Overview",
+      "sub": "Tenants, learners, and system health across AIVO.",
+      "provisionPilot": "Provision pilot",
+      "onboardDistrict": "Onboard district",
+      "kpi": {
+        "tenants": "Tenants",
+        "users": "Users",
+        "learners": "Learners",
+        "aiCost": "AI cost (24h)"
+      },
+      "activeLearners": "Active Learners",
+      "activeLearnersSub": "Daily active learners across all districts",
+      "subjectDist": "Subject Distribution",
+      "subjectDistSub": "Active sessions by subject",
+      "subjects": {
+        "math": "Math",
+        "reading": "Reading",
+        "science": "Science",
+        "sel": "SEL"
+      },
+      "tenantMix": "Tenant mix",
+      "tenantMixSub": "Districts, schools & families",
+      "tenantsUnit": "tenants",
+      "legend": {
+        "districts": "Districts",
+        "families": "Families",
+        "schools": "Schools",
+        "unknown": "Unknown"
+      },
+      "completion": "Lesson completion",
+      "completionSub": "8,302 of 8,697 runs",
+      "completionUnit": "completion",
+      "funnel": "Trial → Pilot → Won",
+      "funnelSub": "30-day conversion",
+      "trials": "Trials",
+      "pilots": "Pilots",
+      "won": "Won",
+      "recentTenants": "Recent Tenants",
+      "recentTenantsSub": "Active districts and schools",
+      "viewAll": "View All",
+      "systemHealth": "System Health",
+      "systemHealthSub": "Platform status & alerts",
+      "aiCore": "AI Core Status",
+      "aiCoreBody": "All language models and synthesis services are operating normally.",
+      "activePilots": "Active pilots",
+      "activePilotsSub": "Live seats, onboarding uptake, and expiry."
+    },
+    "range": {
+      "d7": "Last 7 days",
+      "d30": "Last 30 days",
+      "d90": "Last 90 days"
+    },
+    "cols": {
+      "tenant": "Tenant",
+      "type": "Type",
+      "learners": "Learners",
+      "status": "Status",
+      "mrr": "MRR",
+      "seats": "Seats",
+      "parents": "Parents",
+      "therapists": "Therapists",
+      "expires": "Expires",
+      "admin": "Admin",
+      "role": "Role",
+      "user": "User",
+      "level": "Level",
+      "mastery": "Mastery",
+      "plan": "Plan",
+      "renewal": "Renewal",
+      "report": "Report",
+      "scope": "Scope",
+      "updated": "Updated",
+      "school": "School",
+      "teacher": "Teacher",
+      "classCol": "Class",
+      "iep": "IEP"
+    },
+    "view": "View",
+    "tenants": {
+      "title": "Tenants",
+      "sub": "All districts, schools, and families on AIVO.",
+      "search": "Search tenants…",
+      "errorTitle": "We couldn’t load tenants"
+    },
+    "users": {
+      "title": "Users & roles",
+      "sub": "Platform RBAC, your team, and tenant users.",
+      "rbacTitle": "Platform roles (RBAC)",
+      "rbacSub": "Scoped access for your platform team. Click a role to invite a teammate.",
+      "inviteAdmin": "+ Invite admin",
+      "invitedToast": "Admin invite sent",
+      "teamTitle": "Platform team",
+      "loginAs": "Log in as",
+      "allUsers": "All users (tenants)",
+      "errorTitle": "We couldn’t load users"
+    },
+    "learners": {
+      "title": "Learners",
+      "sub": "Every learner across tenants.",
+      "kpi": {
+        "total": "Total learners",
+        "iep": "With IEP",
+        "mastery": "Avg. mastery",
+        "active": "Active today"
+      },
+      "levelLabel": "Level {n}",
+      "errorTitle": "We couldn’t load learners"
+    },
+    "billing": {
+      "title": "Billing",
+      "sub": "Revenue, plans, and renewals across tenants.",
+      "kpi": {
+        "mrr": "Monthly MRR",
+        "arr": "ARR",
+        "retention": "Net retention"
+      },
+      "mrrDelta": "↑ 8% MoM",
+      "arrDelta": "↑ 14% YoY",
+      "retentionSub": "Trailing 12mo",
+      "errorTitle": "We couldn’t load billing"
+    },
+    "integrations": {
+      "title": "Integrations & flags",
+      "sub": "Feature flags and live service status.",
+      "flagsTitle": "Feature flags",
+      "servicesTitle": "Service status",
+      "uptime": "API uptime",
+      "latency": "Avg latency",
+      "queue": "Queue depth",
+      "errorTitle": "We couldn’t load integrations"
+    },
+    "reports": {
+      "title": "Reports",
+      "sub": "Platform analytics and exports.",
+      "run": "Run report",
+      "rows": [
+        {
+          "name": "Platform usage",
+          "scope": "All tenants",
+          "updated": "May 12"
+        },
+        {
+          "name": "Revenue & retention",
+          "scope": "Finance",
+          "updated": "May 10"
+        },
+        {
+          "name": "Compliance posture",
+          "scope": "Trust",
+          "updated": "May 8"
+        },
+        {
+          "name": "Pilot outcomes",
+          "scope": "Active pilots",
+          "updated": "May 5"
+        }
+      ],
+      "errorTitle": "We couldn’t load reports"
+    },
+    "settings": {
+      "title": "Settings",
+      "sub": "Platform configuration and your account.",
+      "profileTitle": "Your profile",
+      "profileSub": "Platform administrator account.",
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "workspaceTitle": "Workspace",
+      "workspaceSub": "Defaults for the AIVO platform workspace.",
+      "twoFa": "Require 2FA for admins",
+      "twoFaSub": "Enforce two-factor for all platform team members.",
+      "audit": "Verbose audit logging",
+      "auditSub": "Record every privileged action with full context.",
+      "edit": "Edit",
+      "editToast": "Edit mode — update your details"
+    },
+    "modals": {
+      "provisionTitle": "Provision a pilot",
+      "provisionSub": "Spin up a time-boxed pilot with seats and a plan.",
+      "district": "District / organization",
+      "districtPh": "e.g. Riverside SD",
+      "seats": "Seats",
+      "seatsPh": "e.g. 500",
+      "plan": "Plan",
+      "planChips": {
+        "pilot": "Pilot",
+        "school": "School",
+        "district": "District"
+      },
+      "provisionConfirm": "Provision pilot",
+      "provisionedToast": "Pilot provisioned for {name}",
+      "onboardTitle": "Onboard enterprise district",
+      "onboardSub": "Create a tenant, invite its admin, and queue SIS/SSO setup.",
+      "districtName": "District name",
+      "adminEmail": "District admin email",
+      "adminEmailPh": "admin@district.k12",
+      "onboardNote": "We’ll queue Clever/SSO roster sync and a COPPA/FERPA DPA for signature after creation.",
+      "onboardConfirm": "Onboard district",
+      "onboardedToast": "{name} onboarding started",
+      "cancel": "Cancel",
+      "viewTitle": "{name}",
+      "close": "Close",
+      "manage": "Manage",
+      "managingToast": "Managing {name}…"
+    },
+    "district": {
+      "scopeName": "Oakland Unified",
+      "title": "District Overview",
+      "sub": "Monitor district progress, manage schools, and support every learner.",
+      "kpi": {
+        "schools": "Schools",
+        "learners": "Learners",
+        "pilots": "Active pilots",
+        "setup": "District setup",
+        "compliance": "Compliance"
+      },
+      "kpiDelta": {
+        "schools": "+2 vs 30d",
+        "learners": "+340 vs 30d",
+        "pilots": "+1 vs 30d",
+        "setup": "4 of 5 steps",
+        "compliance": "Strong"
+      },
+      "setupTitle": "District setup progress",
+      "setupSub": "Complete these steps to unlock all district features.",
+      "setupCount": "4 of 5",
+      "steps": [
+        {
+          "title": "Create schools",
+          "desc": "Add and configure your district schools.",
+          "detail": "24 schools",
+          "done": true
+        },
+        {
+          "title": "Invite school admins",
+          "desc": "Invite administrators to your schools.",
+          "detail": "21 admins",
+          "done": true
+        },
+        {
+          "title": "Grant rostering access",
+          "desc": "Connect SIS or import rosters.",
+          "detail": "22 SIS",
+          "done": true
+        },
+        {
+          "title": "Configure branding",
+          "desc": "Customize district branding.",
+          "detail": "Completed",
+          "done": true
+        },
+        {
+          "title": "Complete district setup",
+          "desc": "Review and finalize configuration.",
+          "detail": "Pending",
+          "done": false
+        }
+      ],
+      "schoolsTitle": "Schools",
+      "schoolsSub": "All schools in {name}.",
+      "pilotStatus": "Pilot status",
+      "activityTitle": "Recent activity",
+      "activity": [
+        {
+          "emoji": "✨",
+          "text": "Clever roster sync completed for 3 schools",
+          "time": "Today, 9:12 AM"
+        },
+        {
+          "emoji": "➕",
+          "text": "New school admin invited — Maplewood",
+          "time": "Today, 8:40 AM"
+        },
+        {
+          "emoji": "📄",
+          "text": "Q3 compliance report generated",
+          "time": "Yesterday"
+        },
+        {
+          "emoji": "🏫",
+          "text": "Riverdale Elementary onboarding started",
+          "time": "2 days ago"
+        }
+      ]
+    },
+    "school": {
+      "scopeName": "Lincoln Elementary",
+      "title": "School Overview",
+      "sub": "Classes, teachers, and learners at your school.",
+      "kpi": {
+        "learners": "Learners",
+        "classes": "Classes",
+        "completion": "Completion rate",
+        "iep": "Active IEP goals"
+      },
+      "kpiDelta": {
+        "learners": "+38 in 30 days",
+        "classes": "+3 in 30 days",
+        "completion": "↑ 4% this term",
+        "iep": "across 88 learners"
+      },
+      "classesTitle": "Active classes",
+      "viewAllClasses": "View all classes",
+      "supportTitle": "Learner support breakdown",
+      "supportSub": "Learners by functioning level.",
+      "support": [
+        {
+          "label": "On grade level",
+          "count": "540",
+          "color": "#10B981",
+          "pct": 70
+        },
+        {
+          "label": "Building skills",
+          "count": "410",
+          "color": "#7C3AED",
+          "pct": 53
+        },
+        {
+          "label": "Needs support",
+          "count": "188",
+          "color": "#F59E0B",
+          "pct": 24
+        },
+        {
+          "label": "Intensive support",
+          "count": "72",
+          "color": "#EF4444",
+          "pct": 12
+        },
+        {
+          "label": "Advanced",
+          "count": "30",
+          "color": "#0EA5E9",
+          "pct": 6
+        }
+      ],
+      "classes": [
+        {
+          "name": "Grade 2 · Room 14",
+          "teacher": "Ms. Alvarez",
+          "learners": "24",
+          "mastery": "73%",
+          "iep": "6",
+          "status": "onTrack"
+        },
+        {
+          "name": "Grade 3 · Room 16",
+          "teacher": "Mr. Boateng",
+          "learners": "26",
+          "mastery": "68%",
+          "iep": "4",
+          "status": "onTrack"
+        },
+        {
+          "name": "Grade 1 · Room 9",
+          "teacher": "Ms. Pena",
+          "learners": "22",
+          "mastery": "61%",
+          "iep": "8",
+          "status": "atRisk"
+        },
+        {
+          "name": "Grade 4 · Room 21",
+          "teacher": "Mr. Lewis",
+          "learners": "28",
+          "mastery": "54%",
+          "iep": "3",
+          "status": "needsSupport"
+        },
+        {
+          "name": "Grade 2 · Room 12",
+          "teacher": "Ms. Carter",
+          "learners": "23",
+          "mastery": "80%",
+          "iep": "5",
+          "status": "onTrack"
+        }
+      ],
+      "classStatus": {
+        "onTrack": "On track",
+        "atRisk": "At risk",
+        "needsSupport": "Needs support"
+      }
+    }
   },
 
   "marketing": {
