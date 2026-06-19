@@ -4354,5 +4354,126 @@
         }
       }
     }
+  },
+  "iep": {
+    "back": "Back to caseload",
+    "iepSuffix": "IEP",
+    "statusActive": "Active · {year}",
+    "reviewBadge": "Annual review in {n} days",
+    "subtitle": "{grade} · Case manager: {cm} · Next review {date}",
+    "exportPdf": "Export IEP (PDF)",
+    "amend": "Amend IEP",
+    "tabs": {
+      "plaafp": "Present Levels",
+      "goals": "Goals & Objectives",
+      "accom": "Accommodations",
+      "services": "Services",
+      "meetings": "Meetings & PWN",
+      "sign": "Signatures"
+    },
+    "banner": {
+      "title": "A living IEP",
+      "live": "Live",
+      "body": "AIVO updates present levels and goal progress in real time from {name}'s engagement. The team reviews and agrees — turning a once-a-year static document into one that reflects this week.",
+      "lastUpdate": "Last auto-update",
+      "from": "from {source}"
+    },
+    "proposal": {
+      "eyebrow": "AIVO proposes · awaiting team agreement",
+      "agreeCount": "{n} of {m} agreed",
+      "agree": "Agree",
+      "discuss": "Discuss"
+    },
+    "agreedDone": "Team agreed — the goal target and present levels were updated and logged to the audit trail.",
+    "plaafp": {
+      "banner": "Present Levels of Academic Achievement & Functional Performance. Auto-summarized from AIVO learning evidence — review and edit before the meeting. Every claim links to source data.",
+      "edit": "Edit",
+      "completeness": "IEP completeness",
+      "completenessNote": "{complete} of {total} sections complete. Add transition plan & ESY determination.",
+      "eligibility": "Eligibility",
+      "primary": "Primary",
+      "secondary": "Secondary",
+      "reevalDue": "Re-eval due"
+    },
+    "goals": {
+      "title": "Annual goals & objectives",
+      "addFromBank": "Add from goal bank",
+      "toMastery": "to mastery",
+      "baseline": "Baseline",
+      "target": "Target",
+      "measure": "Measure",
+      "probes": "Probes",
+      "logProgress": "Log progress",
+      "viewObjectives": "View objectives ({n})",
+      "progressReport": "Progress report",
+      "bankTitle": "IEP Goal Bank",
+      "bankSearch": "Search 2,400+ standards-aligned goals…",
+      "addToIep": "Add to IEP",
+      "added": "Added",
+      "close": "Close"
+    },
+    "accom": {
+      "title": "Accommodations",
+      "subtitle": "Change how {name} accesses content — not what they learn. Pushed live to their Brain Clone.",
+      "modifications": "Modifications",
+      "modSubtitle": "Change what is taught or assessed. Requires team sign-off.",
+      "stateTitle": "State testing accommodations",
+      "stateNote": "Extended time (1.5×), small-group setting, and text-to-speech are approved for the state assessment. Read-aloud of reading passages is not permitted per state policy."
+    },
+    "services": {
+      "minutesPerWeek": "Service minutes / wk",
+      "delivered": "Delivered (MTD)",
+      "providers": "Providers",
+      "medicaid": "Medicaid billable",
+      "tableTitle": "Special education & related services",
+      "colService": "Service",
+      "colFreq": "Frequency",
+      "colSetting": "Setting",
+      "colProvider": "Provider",
+      "colDelivered": "Delivered"
+    },
+    "meetings": {
+      "title": "Meetings & timeline",
+      "schedule": "Schedule meeting",
+      "pwnTitle": "Prior Written Notice",
+      "pwnBody": "Generate PWN for any proposed change. Auto-fills from IEP edits.",
+      "pwnCta": "Generate PWN",
+      "complianceTitle": "Compliance timeline",
+      "c1": "Annual review held in window",
+      "c2": "Progress reported (4/yr)",
+      "c3": "Re-eval consent due in 30d"
+    },
+    "sign": {
+      "title": "Consent & signatures",
+      "count": "{signed} of {total} signed",
+      "body": "Collect IEP team e-signatures. Parent consent required before services change.",
+      "signed": "Signed",
+      "request": "Request signature",
+      "requested": "Requested",
+      "legal": "Signatures are legally binding, timestamped, and stored in the audit log. Parents may sign in their preferred language ({langs})."
+    },
+    "caseload": {
+      "title": "IEP caseload",
+      "subtitle": "Living IEPs for your students — AIVO keeps present levels and goals current.",
+      "openIep": "Open IEP",
+      "noIep": "No IEP on file",
+      "reviewIn": "Review in {n}d",
+      "goalsCount": "{n} goals",
+      "empty": "No students in your caseload yet."
+    },
+    "toast": {
+      "exported": "IEP exported (PDF)",
+      "amendStarted": "Amendment started — edits will generate a PWN",
+      "pwnGenerated": "Prior Written Notice generated",
+      "sigRequested": "Signature requested",
+      "goalAdded": "Goal added to the IEP",
+      "logged": "Progress logged",
+      "scheduled": "Meeting scheduling opened"
+    },
+    "states": {
+      "errorTitle": "Couldn't load this IEP",
+      "denyTitle": "No access to this IEP",
+      "denyBody": "You don't have access to this learner's IEP, or no IEP is on file. Ask the case manager to add you to the team."
+    }
   }
 }

@@ -10,6 +10,7 @@ import type {
   Message, Report, Recommendation, TeamMember, Invite, Session, CalendarEvent,
   BillingState, BillingPlan, Invoice, Tutor, LessonRun, Notification,
   ActivityEvent, ParentAssessment, Kpi, AdminUser, DistrictRow, RosterStudent, ID,
+  LivingIEP, GoalBankItem,
 } from "../contracts/types";
 
 export const learners: Learner[] = [
@@ -336,3 +337,75 @@ export const districts: DistrictRow[] = [
   { id: "d1", name: "Oakland Unified", schools: 12, learners: 840, plan: "district", status: "live" },
   { id: "d2", name: "Riverside SD", schools: 5, learners: 320, plan: "district", status: "pilot" },
 ];
+
+// ---------- Living IEP (IEPLifecycle.dc.html) ----------
+export const goalBank: GoalBankItem[] = [
+  { id: "gb1", domain: "Writing", standard: "CCSS.W.3.2", text: "Liam will write a complete sentence with correct capitalization and end punctuation in 4/5 trials." },
+  { id: "gb2", domain: "SEL", standard: "CASEL", text: "Liam will identify and name his emotion using a feelings chart in 4/5 prompted opportunities." },
+  { id: "gb3", domain: "Math", standard: "CCSS.3.NBT.A.2", text: "Liam will add and subtract within 1000 using strategies with 80% accuracy." },
+  { id: "gb4", domain: "Reading", standard: "CCSS.RL.3.1", text: "Liam will answer who/what/where/when/why questions about a text with 80% accuracy." },
+  { id: "gb5", domain: "Functional", standard: "Life Skills", text: "Liam will follow a 3-step visual schedule independently in 4/5 routines." },
+];
+
+/** Returns the living IEP for a caseload learner, or null (no access / no IEP on file). */
+export const livingIep = (id: ID): LivingIEP | null => {
+  const stu = students.find((x) => x.id === id);
+  if (!stu || !stu.hasIep) return null;
+  return {
+    learnerId: id, learnerName: stu.name, initials: stu.initials, avatarColor: stu.avatarColor,
+    grade: "Grade 3", caseManager: "Ms. Alvarez", schoolYear: "2025–26", status: "Active",
+    reviewInDays: 34, nextReview: "May 26, 2026",
+    eligibility: { primary: "Autism (AUT)", secondary: "Speech/Lang (SLI)", reevalDue: "Mar 2028" },
+    completeness: { pct: 78, complete: 7, total: 9 },
+    lastAutoUpdate: { at: "Today · 10:24 AM", source: "live reading session" },
+    proposal: {
+      id: "prop-1",
+      title: "Reading goal is pacing ahead — raise target from 80% → 85% accuracy?",
+      rationale: "Based on 4 consecutive probes above the aim line. Updates PLAAFP + goal if the team agrees.",
+      appliesTo: "Reading goal + PLAAFP", agreed: 1, needed: 3, status: "open",
+    },
+    plaafp: [
+      { id: "p1", area: "Reading", icon: "reading", text: "Liam reads CVC words and matches 9/10 letter sounds with calm focus. He decodes single-syllable words but loses stamina past ~6 minutes. Comprehension of main idea is emerging (65% across 8 probes).", evidence: ["48 lesson runs", "8 CBM probes"] },
+      { id: "p2", area: "Mathematics", icon: "math", text: "Liam solves addition facts to 10 with 78% accuracy and is fluent with the number line. Subtraction with regrouping is not yet established. Responds well to visual/manipulative supports.", evidence: ["32 lesson runs", "6 probes"] },
+      { id: "p3", area: "Communication", icon: "speech", text: "Uses 3–4 word phrases; articulation of /r/ and /s/ blends in progress (72% in therapy). Benefits from visual schedules and processing time before responding.", evidence: ["SLP notes", "12 sessions"] },
+      { id: "p4", area: "Social / Behavioral", icon: "social", text: "Engages 1:1 and in pairs; transitions are challenging without a warning. Uses a self-regulation strategy when prompted in 4/5 opportunities. No significant behaviors of concern this period.", evidence: ["ABC logs", "Harmony data"] },
+    ],
+    goals: [
+      { id: "g1", domain: "Reading", standard: "CCSS.RF.3.3", status: "On track", statusKind: "on_track", text: "By May 2026, given a grade-2 passage, Liam will decode multisyllabic words with 80% accuracy across 3 consecutive probes.", pct: 80, baseline: "55%", target: "80%", measure: "CBM oral reading", probes: "12 of 15", objectives: 3 },
+      { id: "g2", domain: "Math", standard: "CCSS.3.OA.C.7", status: "Monitor", statusKind: "monitor", text: "By May 2026, Liam will solve single-digit subtraction with regrouping with 80% accuracy in 4/5 trials.", pct: 45, baseline: "20%", target: "80%", measure: "Work samples", probes: "9 of 20", objectives: 2 },
+      { id: "g3", domain: "Speech", standard: "ASHA SLI", status: "On track", statusKind: "on_track", text: "Liam will produce /r/ and /s/ blends in structured tasks with 80% accuracy across 3 sessions.", pct: 72, baseline: "40%", target: "80%", measure: "Therapy probes", probes: "8 of 12", objectives: 2 },
+    ],
+    accommodations: [
+      { id: "a1", name: "Extended time (1.5×)", detail: "On assignments and assessments", enabled: true },
+      { id: "a2", name: "Text-to-speech / read-aloud", detail: "Non-reading content only", enabled: true },
+      { id: "a3", name: "Visual schedule", detail: "Posted + in-app", enabled: true },
+      { id: "a4", name: "Frequent sensory breaks", detail: "Every 10–15 minutes", enabled: true },
+      { id: "a5", name: "Small-group setting", detail: "For new instruction", enabled: true },
+    ],
+    modifications: [
+      "Reduced item count (50%) on assessments",
+      "Grade 2 reading-level texts for Grade 3 content",
+      "Alternate SEL curriculum (Harmony track)",
+    ],
+    serviceSummary: { minutesPerWeek: 340, deliveredPct: 94, providers: 3, medicaid: "$1,240" },
+    services: [
+      { id: "s1", name: "Specialized academic instruction", freq: "300 min/wk", setting: "Resource", provider: "Ms. Alvarez", deliveredPct: 96 },
+      { id: "s2", name: "Speech-language therapy", freq: "60 min/wk", setting: "Pull-out", provider: "D. Reyes, SLP", deliveredPct: 92 },
+      { id: "s3", name: "Occupational therapy", freq: "30 min/wk", setting: "Pull-out", provider: "K. Obi, OT", deliveredPct: 80 },
+      { id: "s4", name: "Counseling (SEL)", freq: "30 min/wk", setting: "Push-in", provider: "Harmony + staff", deliveredPct: 100 },
+    ],
+    meetings: [
+      { id: "m1", mon: "MAY", day: "26", title: "Annual IEP review", detail: "Full team · 60 min · Room 14 + video", tag: "Upcoming", tagKind: "upcoming" },
+      { id: "m2", mon: "FEB", day: "12", title: "Progress review (Q2)", detail: "Held · notes attached", tag: "Complete", tagKind: "complete" },
+      { id: "m3", mon: "NOV", day: "03", title: "Amendment — add OT", detail: "PWN issued · parent consented", tag: "Complete", tagKind: "complete" },
+      { id: "m4", mon: "SEP", day: "08", title: "Annual IEP (prior year)", detail: "Signed by all members", tag: "Archived", tagKind: "archived" },
+    ],
+    signers: [
+      { id: "sg1", name: "Sarah Hill", role: "Parent / Guardian", initials: "SH", avatarColor: "#10B981", signed: true, date: "May 2, 2026" },
+      { id: "sg2", name: "Ms. Alvarez", role: "Case manager / Sp. Ed teacher", initials: "MA", avatarColor: "#0D9488", signed: true, date: "May 2, 2026" },
+      { id: "sg3", name: "D. Reyes, SLP", role: "Related service provider", initials: "DR", avatarColor: "#BE185D", signed: false },
+      { id: "sg4", name: "J. Okafor", role: "LEA representative", initials: "JO", avatarColor: "#7C3AED", signed: false },
+    ],
+    signLangs: "EN · ES · ZH",
+  };
+};

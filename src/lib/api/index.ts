@@ -14,6 +14,7 @@ import type {
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
   Tutor, LessonRun, Notification, ActivityEvent, ParentAssessment,
   Kpi, AdminUser, DistrictRow, RosterStudent, ID,
+  LivingIEP, GoalBankItem, AuditEntry,
 } from "../contracts/types";
 import * as fx from "./fixtures";
 
@@ -135,3 +136,15 @@ export const listAdminTeam = () => resolve(fx.adminTeam, []);
 export const listRoleCards = () => ok(fx.adminRoleCards);
 export const listFeatureFlags = () => ok(fx.adminFlags);
 export const getAdminActivity = () => ok(fx.adminActivity);
+
+// ---------- Living IEP (IEPLifecycle.dc.html) ----------
+// Staff + read-scoped parent. null = no access / no IEP on file → PermissionDenied.
+export const getLivingIep = (id: ID) => resolve<LivingIEP | null>(fx.livingIep(id), null);
+export const listGoalBank = (_query?: string) => resolve<GoalBankItem[]>(fx.goalBank, []);
+/** Record an N-of-M team agreement on an AIVO-proposed update; applies at N. */
+export const agreeProposal = (_iepId: ID, _proposalId: ID) => ok<{ agreed: true }>({ agreed: true });
+export const requestSignature = (_iepId: ID, _signerId: ID) => ok<{ requested: true }>({ requested: true });
+export const generatePwn = (_iepId: ID) => ok<{ generated: true }>({ generated: true });
+export const exportIep = (_iepId: ID) => ok<{ url: string }>({ url: "mock://iep.pdf" });
+/** Append-only audit trail — every sensitive child-record read/write is logged (Phase E). */
+export const auditLog = (_entry: AuditEntry) => ok<{ logged: true }>({ logged: true });

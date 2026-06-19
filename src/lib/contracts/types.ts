@@ -267,3 +267,58 @@ export interface ActivityEvent {
   kind: "lesson" | "mastery" | "message" | "streak" | "iep" | "tutor";
   text: string; occurredAt: ISODate;
 }
+
+// ============================================================================
+// Living IEP — enterprise surface (IEPLifecycle.dc.html). ADDITIVE / NEW CONTRACT.
+// Flag for the backend team: powers Phase A "Living IEP service" + dynamic-update
+// engine (see enterprise CAPABILITY-ROADMAP.md). Nothing above this line changed.
+// ============================================================================
+export type IEPGoalStatusKind = "on_track" | "monitor" | "off_track";
+export type IEPPlaafpIcon = "reading" | "math" | "speech" | "social";
+
+export interface IEPPlaafpArea {
+  id: ID; area: string; icon: IEPPlaafpIcon; text: string; evidence: string[];
+}
+export interface IEPGoalDetail {
+  id: ID; domain: string; standard: string; status: string; statusKind: IEPGoalStatusKind;
+  text: string; pct: number; baseline: string; target: string; measure: string;
+  probes: string; objectives: number;
+}
+export interface GoalBankItem { id: ID; domain: string; standard: string; text: string }
+export interface IEPAccommodation { id: ID; name: string; detail: string; enabled: boolean }
+export interface IEPServiceLine {
+  id: ID; name: string; freq: string; setting: string; provider: string; deliveredPct: number;
+}
+export interface IEPMeeting {
+  id: ID; mon: string; day: string; title: string; detail: string;
+  tag: string; tagKind: "upcoming" | "complete" | "archived";
+}
+export interface IEPSigner {
+  id: ID; name: string; role: string; initials: string; avatarColor: string;
+  signed: boolean; date?: string;
+}
+/** AIVO dynamic-update proposal requiring N-of-M team agreement before it applies. */
+export interface IEPProposal {
+  id: ID; title: string; rationale: string; appliesTo: string;
+  agreed: number; needed: number; status: "open" | "agreed" | "discussing";
+}
+export interface LivingIEP {
+  learnerId: ID; learnerName: string; initials: string; avatarColor: string;
+  grade: string; caseManager: string; schoolYear: string; status: string;
+  reviewInDays: number; nextReview: string;
+  eligibility: { primary: string; secondary: string; reevalDue: string };
+  completeness: { pct: number; complete: number; total: number };
+  lastAutoUpdate: { at: string; source: string };
+  proposal?: IEPProposal;
+  plaafp: IEPPlaafpArea[];
+  goals: IEPGoalDetail[];
+  accommodations: IEPAccommodation[];
+  modifications: string[];
+  serviceSummary: { minutesPerWeek: number; deliveredPct: number; providers: number; medicaid: string };
+  services: IEPServiceLine[];
+  meetings: IEPMeeting[];
+  signers: IEPSigner[];
+  signLangs: string;
+}
+/** Immutable audit-log entry — every child-record read/write is recorded (Phase E). */
+export interface AuditEntry { action: string; subjectId: ID; resource: string; at?: ISODate }
