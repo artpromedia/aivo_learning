@@ -47,8 +47,8 @@ export const NAV: Record<NavGroup, NavItem[]> = {
   caregiver: [
     { key: "caregiver.nav.home", href: "/caregiver", icon: Home },
     { key: "caregiver.nav.progress", href: "/caregiver/progress", icon: TrendingUp },
-    { key: "caregiver.nav.calendar", href: "/caregiver/calendar", icon: CalendarDays },
     { key: "caregiver.nav.messages", href: "/caregiver/messages", icon: MessageSquare },
+    { key: "caregiver.nav.calendar", href: "/caregiver/calendar", icon: CalendarDays },
     { key: "caregiver.nav.resources", href: "/caregiver/resources", icon: Lightbulb },
     { key: "caregiver.nav.settings", href: "/caregiver/settings", icon: Settings },
   ],
@@ -67,9 +67,8 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "therapist.nav.clients", href: "/therapist/clients", icon: Users },
     { key: "therapist.nav.goals", href: "/therapist/goals", icon: Target },
     { key: "therapist.nav.sessions", href: "/therapist/sessions", icon: CalendarClock },
-    { key: "therapist.nav.notes", href: "/therapist/notes", icon: NotebookPen },
-    { key: "therapist.nav.calendar", href: "/therapist/calendar", icon: CalendarDays },
     { key: "therapist.nav.messages", href: "/therapist/messages", icon: MessageSquare },
+    { key: "therapist.nav.reports", href: "/therapist/reports", icon: FileBarChart },
     { key: "therapist.nav.settings", href: "/therapist/settings", icon: Settings },
   ],
   admin: [

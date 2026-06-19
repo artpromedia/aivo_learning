@@ -1,0 +1,45 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+
+const LEARNER_NAME = "Liam";
+const CARD_BG = ["bg-primary/5", "bg-amber-50", "bg-teal-50", "bg-sky-50"];
+
+export default function CaregiverResourcesPage() {
+  const t = useTranslations("caregiver.resources");
+  const cards = (t.raw("cards") as { emoji: string; title: string; body: string; cta: string }[]).map((c) => ({
+    ...c,
+    body: c.body.replace(/\{learner\}/g, LEARNER_NAME),
+  }));
+
+  return (
+    <div>
+      <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
+      <p className="mt-1 text-[15px] text-muted">{t("subtitle", { learner: LEARNER_NAME, inviter: "Sarah" })}</p>
+
+      <div className="mt-5 grid gap-3.5 sm:grid-cols-2">
+        {cards.map((c, i) => (
+          <div key={c.title} className={`rounded-[16px] border border-subtle p-5 ${CARD_BG[i % CARD_BG.length]}`}>
+            <div className="grid size-11 place-items-center rounded-[12px] bg-white text-xl">{c.emoji}</div>
+            <div className="mt-3 font-heading text-base font-bold text-ink">{c.title}</div>
+            <p className="mt-1 text-[13px] leading-relaxed text-muted">{c.body}</p>
+            <Link href="/caregiver/resources" className="mt-2.5 inline-block text-[12.5px] font-extrabold text-primary hover:underline">{c.cta} →</Link>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-5 flex flex-wrap items-center gap-3.5 rounded-[16px] border border-amber-200 bg-amber-50/70 px-[18px] py-4">
+        <span className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-white text-xl">💬</span>
+        <div className="min-w-0 flex-1">
+          <div className="text-sm font-extrabold text-amber-800">{t("helpTitle")}</div>
+          <div className="text-[12.5px] text-amber-900/80">{t("helpBody", { inviter: "Sarah" })}</div>
+        </div>
+        <Link href="/caregiver/messages" className="rounded-[11px] border border-amber-300 bg-card px-4 py-2.5 text-[13px] font-extrabold text-amber-800 hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          {t("openMessages")}
+        </Link>
+      </div>
+    </div>
+  );
+}

@@ -6,10 +6,10 @@
  * Functions take an id so screens can be exercised per learner.
  */
 import type {
-  Learner, LearnerEngagement, MasteryMap, IEP, BrainProfile, Conversation,
+  Learner, LearnerEngagement, MasteryMap, IEP, IEPGoal, BrainProfile, Conversation,
   Message, Report, Recommendation, TeamMember, Invite, Session, CalendarEvent,
   BillingState, BillingPlan, Invoice, Tutor, LessonRun, Notification,
-  ActivityEvent, ParentAssessment, Kpi, AdminUser, DistrictRow, ID,
+  ActivityEvent, ParentAssessment, Kpi, AdminUser, DistrictRow, RosterStudent, ID,
 } from "../contracts/types";
 
 export const learners: Learner[] = [
@@ -183,6 +183,72 @@ export const activity = (id: ID): ActivityEvent[] => [
   { id: "a1", learnerId: id, kind: "lesson", text: "Completed Reading: Main Idea", occurredAt: "2026-05-12T10:28:00Z" },
   { id: "a2", learnerId: id, kind: "mastery", text: "Phonics mastery updated to 82%", occurredAt: "2026-05-12T10:18:00Z" },
   { id: "a3", learnerId: id, kind: "message", text: "New message from AIVO Tutor Team", occurredAt: "2026-05-12T10:00:00Z" },
+];
+
+// ---------- teacher (Step 9) ----------
+export const teacherKpis: Kpi[] = [
+  { label: "students", value: "24" },
+  { label: "activeIeps", value: "9" },
+  { label: "reviewsDue", value: "3" },
+  { label: "avgMastery", value: "73%" },
+];
+export const teacherReportKpis: Kpi[] = [
+  { label: "classMastery", value: "73%", delta: "↑ 5% · 30d" },
+  { label: "iepOnTrack", value: "7/9" },
+  { label: "lessons30d", value: "412" },
+  { label: "avgActiveDays", value: "4.2" },
+];
+export const students: RosterStudent[] = [
+  { id: "liam", name: "Liam Hill", initials: "LH", avatarColor: "#0D9488", focus: "Reading & Math", hasIep: true, masteryPct: 71, masteryLevel: "building", lastActive: "2h ago", flag: { note: "Phonics review due this week", tag: "Review due", tone: "warn" } },
+  { id: "maya", name: "Maya Chen", initials: "MC", avatarColor: "#7C3AED", focus: "Language", hasIep: true, masteryPct: 64, masteryLevel: "building", lastActive: "Today", flag: { note: "2 lessons below target", tag: "Needs support", tone: "warn" } },
+  { id: "noah", name: "Noah Park", initials: "NP", avatarColor: "#0EA5E9", focus: "Math", hasIep: false, masteryPct: 88, masteryLevel: "advanced", lastActive: "Yesterday" },
+  { id: "ava", name: "Ava Singh", initials: "AS", avatarColor: "#EC4899", focus: "Reading", hasIep: true, masteryPct: 59, masteryLevel: "new", lastActive: "Today", flag: { note: "Great week — 12 stars", tag: "On a roll", tone: "ok" } },
+  { id: "eli", name: "Eli Brooks", initials: "EB", avatarColor: "#F59E0B", focus: "Writing", hasIep: false, masteryPct: 76, masteryLevel: "on_grade", lastActive: "2d ago" },
+  { id: "zoe", name: "Zoe Diaz", initials: "ZD", avatarColor: "#6366F1", focus: "Science", hasIep: true, masteryPct: 81, masteryLevel: "on_grade", lastActive: "Today" },
+];
+export const teacherReports: Report[] = [
+  { id: "tr1", learnerId: "class", title: "Class progress report", type: "progress", generatedAt: "2026-05-12" },
+  { id: "tr2", learnerId: "class", title: "IEP goals summary", type: "iep", generatedAt: "2026-05-10" },
+  { id: "tr3", learnerId: "liam", title: "Liam Hill — subject breakdown", type: "subject", generatedAt: "2026-05-06" },
+  { id: "tr4", learnerId: "class", title: "Quarterly outcomes", type: "assessment", generatedAt: "2026-04-30" },
+];
+
+// ---------- therapist (Step 9) ----------
+export const therapistKpis: Kpi[] = [
+  { label: "clients", value: "12" },
+  { label: "sessionsToday", value: "5" },
+  { label: "district", value: "8" },
+  { label: "private", value: "4" },
+];
+export const todaySessions: RosterStudent[] = [
+  { id: "liam", name: "Liam Hill", initials: "LH", avatarColor: "#0D9488", focus: "Articulation · /sh/ /ch/", hasIep: true, masteryPct: 0, masteryLevel: "building", lastActive: "", provisioning: "district", time: "9:00" },
+  { id: "maya", name: "Maya Chen", initials: "MC", avatarColor: "#7C3AED", focus: "Language · sentence building", hasIep: false, masteryPct: 0, masteryLevel: "building", lastActive: "", provisioning: "parent", time: "10:30" },
+  { id: "noah", name: "Noah Park", initials: "NP", avatarColor: "#0EA5E9", focus: "Fluency practice", hasIep: false, masteryPct: 0, masteryLevel: "building", lastActive: "", provisioning: "district", time: "1:00" },
+];
+export const caseload: RosterStudent[] = [
+  { id: "liam", name: "Liam Hill", initials: "LH", avatarColor: "#0D9488", focus: "Articulation", hasIep: true, masteryPct: 0, masteryLevel: "building", lastActive: "", provisioning: "district", goalsCount: 3, nextSession: "Today 9:00" },
+  { id: "maya", name: "Maya Chen", initials: "MC", avatarColor: "#7C3AED", focus: "Expressive language", hasIep: false, masteryPct: 0, masteryLevel: "building", lastActive: "", provisioning: "parent", goalsCount: 2, nextSession: "Today 10:30" },
+  { id: "noah", name: "Noah Park", initials: "NP", avatarColor: "#0EA5E9", focus: "Fluency", hasIep: false, masteryPct: 0, masteryLevel: "building", lastActive: "", provisioning: "district", goalsCount: 2, nextSession: "Tomorrow" },
+  { id: "ava", name: "Ava Singh", initials: "AS", avatarColor: "#EC4899", focus: "Social communication", hasIep: true, masteryPct: 0, masteryLevel: "building", lastActive: "", provisioning: "parent", goalsCount: 4, nextSession: "Wed 2:00" },
+  { id: "eli", name: "Eli Brooks", initials: "EB", avatarColor: "#F59E0B", focus: "Articulation", hasIep: false, masteryPct: 0, masteryLevel: "building", lastActive: "", provisioning: "district", goalsCount: 1, nextSession: "Thu 11:00" },
+  { id: "zoe", name: "Zoe Diaz", initials: "ZD", avatarColor: "#6366F1", focus: "Receptive language", hasIep: true, masteryPct: 0, masteryLevel: "building", lastActive: "", provisioning: "parent", goalsCount: 3, nextSession: "Fri 9:30" },
+];
+export const therapyGoals = (_clientId: ID): IEPGoal[] => [
+  { id: "tg1", learnerId: "liam", title: "Liam will produce /sh/ in initial position in words with 80% accuracy across 3 sessions.", description: "", area: "Articulation", progressPct: 70, sessionsDone: 4, sessionsTotal: 5, nextReview: "2026-05-26", evidenceCount: { sessions: 4, docs: 1, media: 2 }, status: "on_track" },
+  { id: "tg2", learnerId: "liam", title: "Liam will use 4–5 word sentences to request and comment during structured play.", description: "", area: "Language", progressPct: 55, sessionsDone: 3, sessionsTotal: 6, nextReview: "2026-05-26", evidenceCount: { sessions: 3, docs: 0, media: 1 }, status: "on_track" },
+  { id: "tg3", learnerId: "liam", title: "Liam will use an easy-onset strategy to reduce disfluencies in conversation.", description: "", area: "Fluency", progressPct: 40, sessionsDone: 2, sessionsTotal: 8, nextReview: "2026-06-02", evidenceCount: { sessions: 2, docs: 0, media: 0 }, status: "review_due" },
+];
+export const therapySessions: Session[] = [
+  { id: "ts1", learnerId: "liam", title: "Liam Hill", kind: "therapy", startsAt: "2026-05-19T09:00:00Z", endsAt: "2026-05-19T09:30:00Z", focus: "Articulation" },
+  { id: "ts2", learnerId: "maya", title: "Maya Chen", kind: "therapy", startsAt: "2026-05-19T10:30:00Z", endsAt: "2026-05-19T11:00:00Z", focus: "Language" },
+  { id: "ts3", learnerId: "noah", title: "Noah Park", kind: "therapy", startsAt: "2026-05-16T13:00:00Z", endsAt: "2026-05-16T13:30:00Z", focus: "Fluency" },
+  { id: "ts4", learnerId: "ava", title: "Ava Singh", kind: "therapy", startsAt: "2026-05-15T14:00:00Z", endsAt: "2026-05-15T14:30:00Z", focus: "Social comm." },
+];
+export const therapistReports: Report[] = [
+  { id: "thr1", learnerId: "caseload", title: "Therapy progress summary", type: "therapy", generatedAt: "2026-05-12" },
+  { id: "thr2", learnerId: "liam", title: "IEP contribution — Liam", type: "iep", generatedAt: "2026-05-10" },
+  { id: "thr3", learnerId: "maya", title: "Private client report — Maya", type: "therapy", generatedAt: "2026-05-06" },
+  { id: "thr4", learnerId: "caseload", title: "Quarterly outcomes", type: "assessment", generatedAt: "2026-04-30" },
 ];
 
 export const adminKpis: Kpi[] = [

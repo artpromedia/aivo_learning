@@ -1,11 +1,9 @@
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth/session";
-import { ShellPlaceholder } from "@/components/shell/ShellPlaceholder";
+import { TeacherHome } from "@/components/teacher/TeacherHome";
 
 export default async function TeacherHomePage() {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
-  const t = await getTranslations("auth.roles");
-  return <ShellPlaceholder user={user} areaLabel={t("teacher")} />;
+  return <TeacherHome name={user.name} />;
 }

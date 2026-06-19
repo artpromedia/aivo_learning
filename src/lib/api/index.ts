@@ -9,11 +9,11 @@
  * uniformly. Toggle SCENARIO to exercise empty/error fixtures in dev.
  */
 import type {
-  Result, Learner, LearnerEngagement, MasteryMap, IEP, BrainProfile,
+  Result, Learner, LearnerEngagement, MasteryMap, IEP, IEPGoal, BrainProfile,
   Conversation, Message, Report, Recommendation, TeamMember, Invite,
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
   Tutor, LessonRun, Notification, ActivityEvent, ParentAssessment,
-  Kpi, AdminUser, DistrictRow, ID,
+  Kpi, AdminUser, DistrictRow, RosterStudent, ID,
 } from "../contracts/types";
 import * as fx from "./fixtures";
 
@@ -99,6 +99,22 @@ export const updatePaymentMethod = (_tid: ID) => ok<{ updated: true }>({ updated
 export const listNotifications = () => resolve<Notification[]>(fx.notifications, []);
 export const getActivityFeed = (id: ID, _cursor?: string) => resolve<ActivityEvent[]>(fx.activity(id), []);
 // PHASE-3: replace getActivityFeed polling with SSE/WebSocket subscription.
+
+// ---------- teacher (Step 9) ----------
+export const getTeacherKpis = (_tid: ID) => ok<Kpi[]>(fx.teacherKpis);
+export const listStudentsForTeacher = (_tid: ID) => resolve<RosterStudent[]>(fx.students, []);
+export const getTeacherReportKpis = (_tid: ID) => ok<Kpi[]>(fx.teacherReportKpis);
+export const listTeacherReports = (_tid: ID) => resolve<Report[]>(fx.teacherReports, []);
+export const uploadSyllabus = (_tid: ID, _name: string) => ok<{ uploaded: true }>({ uploaded: true });
+
+// ---------- therapist (Step 9) ----------
+export const getTherapistKpis = (_tid: ID) => ok<Kpi[]>(fx.therapistKpis);
+export const listTodaySessions = (_tid: ID) => resolve<RosterStudent[]>(fx.todaySessions, []);
+export const listCaseload = (_tid: ID) => resolve<RosterStudent[]>(fx.caseload, []);
+export const listTherapyGoals = (clientId: ID) => resolve<IEPGoal[]>(fx.therapyGoals(clientId), []);
+export const listTherapySessions = (_tid: ID) => resolve<Session[]>(fx.therapySessions, []);
+export const listTherapistReports = (_tid: ID) => resolve<Report[]>(fx.therapistReports, []);
+export const contributeToIep = (_clientId: ID) => ok<{ contributed: true }>({ contributed: true });
 
 // ---------- admin ----------
 export const getAdminKpis = () => ok<Kpi[]>(fx.adminKpis);

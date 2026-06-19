@@ -229,6 +229,27 @@ export interface BillingState {
 }
 export interface Invoice { id: ID; date: ISODate; amount: string; status: "paid" | "open" | "failed"; pdfUrl?: string }
 
+// ---------- classroom / caseload (Step 9, flagged NET-NEW) ----------
+// One row type serving the teacher roster and the therapist caseload. Optional
+// fields carry role-specific columns (provisioning + goal counts for therapists;
+// IEP + mastery + attention flag for teachers).
+export interface RosterStudent {
+  id: ID;
+  name: string;
+  initials: string;
+  avatarColor: string;        // hex or gradient for the avatar chip
+  focus: string;              // subject / area of focus shown under the name
+  hasIep: boolean;
+  masteryPct: number;
+  masteryLevel: MasteryLevel;
+  lastActive: string;         // human label, e.g. "2h ago"
+  provisioning?: "district" | "parent";
+  goalsCount?: number;
+  nextSession?: string;       // human label, e.g. "Today 9:00"
+  time?: string;              // session time for "today" rows
+  flag?: { note: string; tag: string; tone: "warn" | "info" | "ok" };
+}
+
 // ---------- admin ----------
 export interface Kpi { label: string; value: string; delta?: string; trend?: number[] }
 export interface AdminUser { id: ID; name: string; email: string; role: Role; tenant: string; lastActive: ISODate; status: "active" | "invited" | "suspended" }

@@ -1222,25 +1222,446 @@
   },
 
   "teacher": {
-    "nav": { "home": "Home", "students": "My class", "iep": "IEPs", "syllabus": "Syllabus", "calendar": "Calendar", "messages": "Messages", "reports": "Reports", "settings": "Settings" },
-    "home": { "greeting": "Good morning, {name}", "developIep": "Develop an IEP", "needsAttention": "Needs attention", "reviewsDue": "Reviews due" },
-    "iep": { "title": "IEPs", "newIep": "New IEP", "addGoal": "Add goal", "addAccommodation": "Add accommodation", "onTrack": "On track", "reviewDue": "Review" },
-    "syllabus": { "title": "Syllabus", "upload": "Upload syllabus", "aligned": "Aligned", "pending": "Processing…" },
-    "invite": { "inviteParent": "Invite parents", "sent": "Invitation sent" },
-    "billing": { "districtFunded": "District-funded" }
+    "nav": {
+      "home": "Home",
+      "students": "Students",
+      "iep": "IEP",
+      "syllabus": "Syllabus",
+      "calendar": "Calendar",
+      "messages": "Messages",
+      "reports": "Reports",
+      "settings": "Settings"
+    },
+    "schoolBadge": "SCHOOL · Lincoln Elementary",
+    "districtFunded": "District-funded",
+    "districtFundedBody": "Your seats are covered by Lincoln District. No billing needed.",
+    "home": {
+      "greeting": "Good morning, {name}",
+      "subtitle": "Here’s your classroom at a glance.",
+      "kpis": {
+        "students": "Students",
+        "activeIeps": "Active IEPs",
+        "reviewsDue": "Reviews due",
+        "avgMastery": "Avg. mastery"
+      },
+      "attentionTitle": "Needs your attention",
+      "allStudents": "All students",
+      "emptyAttention": "Everyone’s on track 🎉",
+      "quickActions": "Quick actions",
+      "developIep": "Develop an IEP",
+      "uploadSyllabus": "Upload a syllabus",
+      "messageFamily": "Message a family",
+      "inviteParent": "Invite a parent",
+      "errorTitle": "We couldn’t load your classroom"
+    },
+    "students": {
+      "title": "Students",
+      "subtitle": "Your Grade 2 roster · {count} learners",
+      "colStudent": "Student",
+      "colIep": "IEP",
+      "colMastery": "Mastery",
+      "colActive": "Last active",
+      "iepYes": "IEP",
+      "iepNo": "—",
+      "open": "Open",
+      "empty": "No students yet",
+      "emptyBody": "Students appear here once they’re enrolled in your class.",
+      "errorTitle": "We couldn’t load your roster"
+    },
+    "iep": {
+      "title": "Develop IEP · {name}",
+      "subtitle": "Draft, refine, and submit goals for the team to review.",
+      "saveDraft": "Save draft",
+      "submit": "Submit for review",
+      "goalAreas": "Goal areas",
+      "target": "Target",
+      "addGoal": "+ Add a goal area",
+      "accommodations": "Accommodations",
+      "add": "+ Add",
+      "accom": {
+        "extendedTime": "Extended time",
+        "readAloud": "Read-aloud",
+        "visualSchedule": "Visual schedule"
+      },
+      "suggestionsTitle": "AIVO suggestions",
+      "suggestionBody": "Based on {name}’s baseline, consider a fluency goal for reading stamina.",
+      "addSuggested": "Add suggested goal",
+      "signoffTitle": "Team & sign-off",
+      "signoff": {
+        "teacher": "Ms. Alvarez (Teacher)",
+        "slp": "D. Reyes (SLP)",
+        "parent": "Parent"
+      },
+      "drafting": "Drafting",
+      "awaiting": "Awaiting",
+      "savedToast": "Draft saved",
+      "submittedToast": "Submitted for team review",
+      "errorTitle": "We couldn’t load this IEP"
+    },
+    "syllabus": {
+      "title": "Syllabus & curriculum",
+      "subtitle": "Upload your class syllabus so AIVO aligns lessons to what you teach — for enrolled learners.",
+      "drop": "Drop your syllabus here",
+      "formats": "PDF, DOCX, or image · up to 20 MB",
+      "choose": "Choose file",
+      "uploadedTitle": "Uploaded syllabi",
+      "howTitle": "How AIVO uses this",
+      "howBody1": "For learners enrolled in your class, AIVO maps the syllabus to each tutor’s lessons so school and AIVO stay in sync.",
+      "howBody2": "Home-only learners aren’t affected.",
+      "aligned": "Aligned",
+      "processing": "Processing",
+      "uploadedToast": "Syllabus uploaded — AIVO is aligning lessons",
+      "files": [
+        {
+          "name": "Grade 2 ELA Syllabus.pdf",
+          "meta": "Uploaded May 12 · 1.2 MB",
+          "status": "aligned"
+        },
+        {
+          "name": "Math Units 4–6.docx",
+          "meta": "Uploaded May 8 · 840 KB",
+          "status": "aligned"
+        },
+        {
+          "name": "Science Curriculum Map.pdf",
+          "meta": "Uploaded today · 2.1 MB",
+          "status": "processing"
+        }
+      ]
+    },
+    "reports": {
+      "title": "Reports",
+      "subtitle": "Class and per-student progress — share or export for meetings.",
+      "kpis": {
+        "classMastery": "Class mastery",
+        "iepOnTrack": "IEP goals on track",
+        "lessons30d": "Lessons (30d)",
+        "avgActiveDays": "Avg. active days"
+      },
+      "reportType": {
+        "progress": "Class progress",
+        "iep": "IEP summary",
+        "subject": "Subject breakdown",
+        "assessment": "Outcomes",
+        "therapy": "Therapy"
+      },
+      "reportDesc": {
+        "progress": "Class-wide mastery and growth over the last 30 days.",
+        "iep": "Goal-by-goal status across active IEPs.",
+        "subject": "A focused look at one learner’s subjects.",
+        "assessment": "Quarterly goal-attainment summary.",
+        "therapy": "Therapy progress for the team."
+      },
+      "view": "View",
+      "empty": "No reports yet",
+      "errorTitle": "We couldn’t load reports"
+    },
+    "calendar": {
+      "title": "Calendar",
+      "subtitle": "Lessons, IEP meetings, and key school dates.",
+      "weekdays": [
+        "Sun",
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat"
+      ],
+      "legend": {
+        "iep": "IEP",
+        "lessons": "Lessons",
+        "meetings": "Meetings"
+      },
+      "events": [
+        {
+          "day": 16,
+          "kind": "lessons",
+          "title": "Reading group"
+        },
+        {
+          "day": 19,
+          "kind": "iep",
+          "title": "IEP review · Liam"
+        },
+        {
+          "day": 21,
+          "kind": "meetings",
+          "title": "Staff meeting"
+        },
+        {
+          "day": 27,
+          "kind": "lessons",
+          "title": "Math centers"
+        }
+      ]
+    },
+    "settings": {
+      "title": "Settings",
+      "subtitle": "Your profile and classroom preferences.",
+      "profileTitle": "Profile",
+      "profileSubtitle": "Your educator account details.",
+      "edit": "Edit",
+      "cancel": "Cancel",
+      "save": "Save",
+      "savedToast": "Profile saved",
+      "name": "Name",
+      "role": "Role",
+      "school": "School",
+      "room": "Room",
+      "nameValue": "Maria Alvarez",
+      "roleValue": "Grade 2 Teacher",
+      "schoolValue": "Lincoln Elementary",
+      "roomValue": "14",
+      "prefsTitle": "Classroom preferences",
+      "familyNotifTitle": "Family message notifications",
+      "familyNotifBody": "Email me when a family replies.",
+      "iepReminderTitle": "IEP review reminders",
+      "iepReminderBody": "Alert me 7 days before a review is due.",
+      "billingTitle": "Billing",
+      "billingBody": "Your AIVO seats are funded by Lincoln District. There’s no billing to manage from your account — reach your district admin for licensing questions."
+    },
+    "invite": {
+      "title": "Invite a parent",
+      "subtitle": "Send a family an invitation to follow their child’s learning.",
+      "learner": "Student",
+      "email": "Parent email",
+      "emailPlaceholder": "parent@email.com",
+      "send": "Send invitation",
+      "cancel": "Cancel",
+      "sent": "Invitation sent to {email}."
+    },
+    "footer": "© Aivo Learning · Lincoln Elementary School"
   },
 
   "therapist": {
-    "nav": { "home": "Home", "clients": "Clients", "goals": "Goals", "sessions": "Sessions", "notes": "Notes", "calendar": "Calendar", "messages": "Messages", "settings": "Settings" },
-    "provisioning": { "district": "District", "parent": "Parent" },
-    "goals": { "title": "Goals", "contributesToIep": "Contributes to IEP" },
-    "notes": { "title": "Session notes", "newNote": "New note", "signed": "Signed", "draft": "Draft" }
+    "nav": {
+      "home": "Home",
+      "clients": "Caseload",
+      "goals": "Therapy Goals",
+      "sessions": "Sessions",
+      "messages": "Messages",
+      "reports": "Reports",
+      "settings": "Settings"
+    },
+    "badge": "THERAPY · Mixed caseload",
+    "mixedTitle": "Mixed caseload",
+    "mixedBody": "Some clients are district-funded, others are private (parent-invited). Billing shows only for private clients.",
+    "provisioning": {
+      "district": "District",
+      "parent": "Parent"
+    },
+    "home": {
+      "greeting": "Good morning, {name}",
+      "subtitle": "Your therapy practice at a glance.",
+      "kpis": {
+        "clients": "Clients",
+        "sessionsToday": "Sessions today",
+        "district": "District-funded",
+        "private": "Private (parent)"
+      },
+      "todayTitle": "Today’s sessions",
+      "allSessions": "All sessions",
+      "emptyToday": "No sessions scheduled today.",
+      "quickActions": "Quick actions",
+      "updateGoals": "Update therapy goals",
+      "logNote": "Log a session note",
+      "messageFamily": "Message a family",
+      "errorTitle": "We couldn’t load your practice"
+    },
+    "clients": {
+      "title": "Caseload",
+      "subtitle": "{count} clients · {district} district-funded, {private} private",
+      "colClient": "Client",
+      "colProvisioned": "Provisioned by",
+      "colGoals": "Goals",
+      "colNext": "Next session",
+      "goals": "{count, plural, one {# goal} other {# goals}}",
+      "open": "Open",
+      "empty": "No clients yet",
+      "errorTitle": "We couldn’t load your caseload"
+    },
+    "goals": {
+      "title": "Therapy goals · {name}",
+      "subtitle": "Track articulation and language goals; contribute to the IEP.",
+      "save": "Save",
+      "contribute": "Contribute to IEP",
+      "savedToast": "Goals saved",
+      "contributedToast": "Shared with the IEP team",
+      "empty": "No goals yet",
+      "errorTitle": "We couldn’t load these goals"
+    },
+    "sessions": {
+      "title": "Sessions",
+      "subtitle": "Scheduled and past therapy sessions with session notes.",
+      "upcoming": "Upcoming",
+      "done": "Done",
+      "prep": "Prep",
+      "note": "Note",
+      "empty": "No sessions scheduled",
+      "errorTitle": "We couldn’t load sessions"
+    },
+    "reports": {
+      "title": "Reports",
+      "subtitle": "Therapy progress summaries for families and IEP teams.",
+      "reportType": {
+        "therapy": "Therapy",
+        "iep": "IEP",
+        "assessment": "Outcomes",
+        "progress": "Progress",
+        "subject": "Subject"
+      },
+      "reportDesc": {
+        "therapy": "Articulation & language goals, last 60 days.",
+        "iep": "Speech goals shared with the school team.",
+        "assessment": "Caseload-wide goal attainment.",
+        "progress": "Therapy progress summary.",
+        "subject": "Per-client subject summary."
+      },
+      "view": "View",
+      "empty": "No reports yet",
+      "errorTitle": "We couldn’t load reports"
+    },
+    "settings": {
+      "title": "Settings",
+      "subtitle": "Profile, preferences, and billing for private clients.",
+      "profileTitle": "Profile",
+      "profileSubtitle": "Your clinician account.",
+      "edit": "Edit",
+      "name": "Name",
+      "credential": "Credential",
+      "specialty": "Specialty",
+      "license": "License #",
+      "nameValue": "David Reyes",
+      "credentialValue": "SLP · CCC-SLP",
+      "specialtyValue": "Speech & Language",
+      "licenseValue": "SL-48217",
+      "billingTitle": "Billing · private clients",
+      "billingBody": "District-funded clients are billed to the district. For your {count} private (parent-invited) clients, manage invoicing here.",
+      "invoicingTitle": "Private-pay invoicing",
+      "invoicingBody": "{count} active clients · next payout {date}",
+      "manage": "Manage",
+      "twoWaysTitle": "Two ways you’re provisioned",
+      "twoWaysDistrict": "District: the school assigns you to a learner — no billing on your side.",
+      "twoWaysParent": "Parent: a family invites you directly — you invoice them privately.",
+      "editToast": "Edit mode — update your details"
+    }
   },
 
   "caregiver": {
-    "nav": { "home": "Home", "progress": "Progress", "calendar": "Calendar", "messages": "Messages", "resources": "Tips", "settings": "Settings" },
-    "home": { "greeting": "Hi, {name}", "sendCheer": "Send encouragement" },
-    "locked": { "billing": "Parent-only", "privacy": "Parent-only" }
+    "nav": {
+      "home": "Home",
+      "progress": "Progress",
+      "messages": "Messages",
+      "calendar": "Calendar",
+      "resources": "Tips",
+      "settings": "Settings"
+    },
+    "badge": "CAREGIVER · Invited by {inviter}",
+    "viewing": "Viewing {learner}",
+    "circle": "{learner}’s circle",
+    "trustedCaregiver": "Trusted caregiver",
+    "accessTitle": "Caregiver access",
+    "accessBody": "{inviter} shares {learner}’s progress and messages with you. Account & billing stay with the parent.",
+    "home": {
+      "greeting": "Hi, {name} 💛",
+      "subtitle": "Here’s how {learner} is doing.",
+      "intro": "You can follow {learner}’s progress and cheer them on. {inviter} has shared the things below with you.",
+      "glance": "{learner} at a glance",
+      "kpis": {
+        "dayStreak": "Day streak",
+        "lessonsToday": "Lessons today",
+        "stars": "Stars earned",
+        "readingMastery": "Reading mastery"
+      },
+      "liveTitle": "Live updates",
+      "live": "Live",
+      "liveSubtitle": "What {learner} has been up to.",
+      "liveEmpty": "No activity yet today.",
+      "cheerTitle": "Send encouragement",
+      "cheerSubtitle": "A little cheer goes a long way.",
+      "cheers": [
+        "👏 Great job!",
+        "💪 Keep going!",
+        "🌟 So proud!",
+        "❤️ Love you!"
+      ],
+      "cheerSent": "Sent to {learner}!",
+      "errorTitle": "We couldn’t load {learner}’s updates"
+    },
+    "progress": {
+      "title": "Progress",
+      "subtitle": "How {learner} is growing across subjects. Shared by {inviter}.",
+      "masteryTitle": "Mastery by subject",
+      "winTitle": "This week’s win 🎉",
+      "winBody": "{learner}’s reading rose 18 points — their best gain yet. Tell them you’re proud!",
+      "empty": "No progress to show yet",
+      "errorTitle": "We couldn’t load progress"
+    },
+    "calendar": {
+      "title": "Calendar",
+      "subtitle": "{learner}’s upcoming lessons and sessions you can help with.",
+      "empty": "Nothing scheduled",
+      "errorTitle": "We couldn’t load the calendar"
+    },
+    "resources": {
+      "title": "Tips & resources",
+      "subtitle": "Simple ways to support {learner}’s learning at home. Shared by {inviter} and the care team.",
+      "cards": [
+        {
+          "emoji": "📖",
+          "title": "Reading together",
+          "body": "Ten calm minutes a day builds confidence. Let {learner} pick the book.",
+          "cta": "5 min read"
+        },
+        {
+          "emoji": "💛",
+          "title": "Encouraging words",
+          "body": "Praise effort over results — “You kept trying!” means a lot.",
+          "cta": "Guide"
+        },
+        {
+          "emoji": "🍃",
+          "title": "Calm routines",
+          "body": "Predictable routines help {learner} feel safe and ready to learn.",
+          "cta": "Guide"
+        },
+        {
+          "emoji": "🎉",
+          "title": "Celebrating wins",
+          "body": "Small celebrations keep motivation high. Notice the little steps.",
+          "cta": "Guide"
+        }
+      ],
+      "helpTitle": "Have a question?",
+      "helpBody": "Message {inviter} or the care team anytime.",
+      "openMessages": "Open messages"
+    },
+    "settings": {
+      "title": "Settings",
+      "subtitle": "Your caregiver profile and what you can see.",
+      "profileTitle": "Profile",
+      "profileSubtitle": "Your caregiver account.",
+      "edit": "Edit",
+      "editToast": "Edit mode — update your details",
+      "name": "Name",
+      "relationship": "Relationship",
+      "invitedBy": "Invited by",
+      "caringFor": "Caring for",
+      "nameValue": "Grandma Lee",
+      "relationshipValue": "Grandparent",
+      "accessHeading": "What you can see",
+      "accessSub": "{inviter} controls your access. Ask them to change it.",
+      "parentOnly": "(parent only)",
+      "perms": {
+        "progress": "Progress & updates",
+        "messages": "Messages",
+        "calendar": "Calendar",
+        "billing": "Billing & account",
+        "privacy": "Privacy controls"
+      }
+    },
+    "footer": "© Aivo Learning · Caregiver access for {learner}"
   },
 
   "team": {
