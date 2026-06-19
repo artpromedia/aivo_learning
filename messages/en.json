@@ -373,18 +373,102 @@
   },
 
   "learner": {
-    "home": { "greeting": "Hi {name}!", "where": "Where to today?", "startNext": "Start my next thing", "myStages": "My stages", "calm": "Calm" },
-    "stages": { "title": "Pick a stage!", "subtitle": "Each tutor has their own adventure.", "locked": "Ask a grown-up" },
-    "tutor": { "readAloud": "Read aloud", "hearAgain": "Hear again", "notSure": "I’m not sure", "explain": "Can you explain?", "letsTry": "Yes, let’s try", "needBreak": "I need a break", "typeAnswer": "Type your answer…" },
-    "calm": { "title": "Take a calm moment", "subtitle": "You can pause here any time.", "startBreathing": "Start breathing", "workspace": "My Workspace" },
-    "rewards": { "title": "My Rewards", "subtitle": "Look what you’ve earned!", "stars": "Stars", "streak": "Day streak", "badges": "Badges" },
-    "complete": { "title": "Homework complete — great work, {name}!", "seeRewards": "See my rewards" }
+    "safeSpace": "Safe Space",
+    "home": {
+      "greeting": "Hi {name}! ☁️",
+      "cloudIntro": "I’m Cloud. I’m so happy to see you!",
+      "hearMe": "Hear me speak",
+      "nextStepEyebrow": "Today’s next step",
+      "nextStepTitle": "Continue Reading Quest",
+      "nextStepBody": "You’re on a roll! Let’s keep your story going.",
+      "continueQuest": "Continue Quest",
+      "homeworkHelper": "Homework Helper",
+      "homeworkBody": "Got homework? Snap a photo and we’ll work through it together.",
+      "tutors": "Tutors", "tutorsBody": "Explore your subjects",
+      "rewards": "Rewards", "rewardsBody": "See what you’ve earned",
+      "calmSpace": "Calm Space", "calmBody": "Take a breath & reset",
+      "journey": "Your journey", "journeyBody": "Keep going, you’re doing great!",
+      "progressTitle": "You’re making progress!", "progressBody": "2 more steps to your next big achievement.",
+      "affirmation": "You’re capable, you’re learning, and you’re not alone. I’m here for you."
+    },
+    "stages": {
+      "back": "Home",
+      "coach": "Who shall we learn with today?",
+      "start": "Start", "askGrownup": "Ask a grown-up",
+      "unlockNote": "💡 New tutors unlock as you grow — ask a grown-up to add more!",
+      "lockedTitle": "{tutor} is locked",
+      "lockedBody": "Ask a grown-up to add {tutor} to your stages when you’re ready.",
+      "lockedOk": "Okay",
+      "empty": "No tutors yet", "emptyBody": "Ask a grown-up to add your first tutor.",
+      "surface": { "number_line": "Number line", "choice": "Quick pick", "word_match": "Word match", "diagram": "Diagram", "emotion": "Feelings", "text": "Write" }
+    },
+    "stage": {
+      "back": "Home",
+      "sprint": "Sprint HW-2 · Step {step} of {total}",
+      "readAloud": "Read aloud", "hearAgain": "Hear again",
+      "notSure": "🤔 I’m not sure", "explain": "❓ Can you explain?", "letsTry": "👍 Yes, let’s try", "needBreak": "😌 I need a break",
+      "breakTitle": "Need a break?", "breakBody": "It’s okay to pause. I’m here whenever you’re ready.", "takeBreak": "Take a break",
+      "useNumberLine": "Use the number line",
+      "composer": "Type your answer or ask anything…",
+      "replyUnsure": "That’s totally okay! Let’s break it into small steps. Tap where you think the answer lands. 💜",
+      "replyExplain": "Sure! Let’s look at it a different way. Want to try the first part together?",
+      "replyTry": "Love that energy! 🌟 Use the surface below and tap your answer — I’ll be right here.",
+      "t": {
+        "nova": { "prompt": "Let’s solve this together!", "sub": "What is 13 − 7? Tap the number line." },
+        "sage": { "prompt": "The little frog feels joyful today!", "sub": "Which word means joyful?", "a": "Glad", "b": "Tired", "c": "Fast" },
+        "spark": { "prompt": "A caterpillar changes a lot!", "sub": "What does it become?", "a": "Butterfly", "b": "Bird", "c": "Bee" },
+        "chrono": { "prompt": "Long ago, how did people cross the sea?", "sub": "Pick one.", "a": "By ship", "b": "By plane", "c": "By car" },
+        "pixel": { "prompt": "The robot needs the star!", "sub": "Which move first?", "a": "Move up", "b": "Move down", "c": "Spin" },
+        "echo": { "prompt": "Let’s practice the “sh” sound!", "sub": "Which word starts with “sh”?", "a": "Ship", "b": "Sun", "c": "Top" },
+        "harmony": { "prompt": "A friend shared their toy with you.", "sub": "How might you feel?", "a": "😊  Happy", "b": "😠  Angry", "c": "😢  Sad" },
+        "atlas": { "prompt": "We live on planet…", "sub": "Pick the right one!", "a": "Earth", "b": "Mars", "c": "The Moon" },
+        "cadence": { "prompt": "Clap along with me!", "sub": "Which beat is the longest?", "a": "Whole note", "b": "Quarter note", "c": "Eighth note" },
+        "vigor": { "prompt": "Time to stretch!", "sub": "Which warms up your legs?", "a": "Toe touches", "b": "Blinking", "c": "Whispering" },
+        "lingua": { "prompt": "Hola means hello!", "sub": "How do you say “thank you”?", "a": "Gracias", "b": "Adiós", "c": "Sí" },
+        "forge": { "prompt": "Engineers build strong shapes!", "sub": "Which shape is strongest?", "a": "Triangle", "b": "Circle", "c": "Straight line" },
+        "compass": { "prompt": "Big tasks feel easier when…", "sub": "Pick the best helper.", "a": "We make a checklist", "b": "We rush", "c": "We forget" },
+        "muse": { "prompt": "Mixing colors is magic!", "sub": "Blue + Yellow makes…", "a": "Green", "b": "Purple", "c": "Orange" }
+      }
+    },
+    "calm": {
+      "back": "Home", "title": "Take a calm moment", "subtitle": "You can pause here any time.",
+      "breathePrefix": "Breathe", "in": "in…", "hold": "hold…", "breatheMid": "breathe", "out": "out…",
+      "startBreathing": "Start breathing"
+    },
+    "rewards": {
+      "back": "Home", "coach": "Look how much you’ve earned! 🎉",
+      "stars": "Stars", "streak": "Day streak", "badges": "Badges", "stages": "Stages",
+      "myBadges": "My badges", "locked": "Locked",
+      "badges_list": {
+        "starCollector": "Star Collector", "starCollectorSub": "100 stars earned",
+        "streak5": "5-Day Streak", "streak5Sub": "Keep it going!",
+        "bookworm": "Bookworm", "bookwormSub": "10 reading wins",
+        "brainBuilder": "Brain Builder", "brainBuilderSub": "50 lessons done",
+        "mathWhiz": "Math Whiz", "explorer": "Explorer", "helper": "Helper", "champion": "Champion"
+      }
+    }
+  },
+  "homeworkHelper": {
+    "title": "Homework Helper", "home": "Home",
+    "rail": { "snap": "Snap", "check": "Check", "solve": "Solve", "done": "Done" },
+    "railLabel": { "snap": "Show me your worksheet", "check": "Check I read it right", "solve": "Work through it together", "done": "All done!" },
+    "start": { "title": "Got homework? Let’s do it together!", "body": "Show me your worksheet and I’ll help you understand it — one step at a time. I never just give answers. 💜", "takePhoto": "Take a photo", "upload": "Upload from device", "type": "Type it instead" },
+    "capture": { "title": "Line up your worksheet", "body": "Fit the whole page in the frame, then tap capture.", "detected": "Worksheet detected", "goodLighting": "Good lighting" },
+    "scanning": { "title": "Reading your worksheet…", "body": "Finding the questions so we can work through them." },
+    "confirm": { "title": "I found 3 questions!", "body": "Did I read them right? Tap any to fix it.", "worksheet": "Math worksheet", "retake": "Retake", "start": "Let’s start with question 1" },
+    "work": { "meta": "Question {n} of 3 · we’ll figure it out together", "hint": "💡 Give me a hint", "explainDiff": "❓ Explain differently", "takeBreak": "😌 Take a break", "hintText": "Hint: take it one small step at a time — start with the first number and count from there. You’ve got this! 💜", "explainText": "Another way to see it: picture the numbers on a number line and hop along it. Want to try the first hop?" },
+    "done": { "title": "You finished your homework! 🎉", "body": "You worked through all 3 questions yourself — I just helped you see the steps. That’s real learning!", "stars": "+15 stars earned!", "more": "Help with more homework", "homeBtn": "Back home" },
+    "questions": {
+      "q1": { "q": "13 − 7 = ?", "hintTitle": "Let’s start with 13.", "hintBody": "If we take away 7, how many are left?", "a": "6", "b": "5", "c": "8" },
+      "q2": { "q": "8 + 6 = ?", "hintTitle": "Start at 8 and count up 6.", "hintBody": "8… 9, 10, 11, 12, 13, 14. Where do we land?", "a": "14", "b": "12", "c": "16" },
+      "q3": { "q": "15 − 9 = ?", "hintTitle": "Begin at 15.", "hintBody": "Count back 9. What number do we reach?", "a": "6", "b": "7", "c": "4" }
+    }
   },
 
   "tutors": {
     "nova": "Nova", "sage": "Sage", "spark": "Spark", "chrono": "Chrono", "pixel": "Pixel", "echo": "Echo", "harmony": "Harmony",
     "atlas": "Atlas", "cadence": "Cadence", "vigor": "Vigor", "lingua": "Lingua", "forge": "Forge", "compass": "Compass", "muse": "Muse",
-    "subjects": { "math": "Math", "ela": "ELA", "science": "Science", "history": "History", "coding": "Coding", "speech": "Speech", "sel": "SEL", "geography": "Geography", "music": "Music", "pe": "PE/Health", "languages": "Languages", "stem": "STEM", "lifeSkills": "Life Skills", "creative": "Creative Arts" }
+    "subjects": { "math": "Math", "ela": "ELA", "science": "Science", "history": "History", "coding": "Coding", "speech": "Speech", "sel": "SEL", "geography": "Geography", "music": "Music", "pe": "PE/Health", "languages": "Languages", "stem": "STEM", "lifeSkills": "Life Skills", "life_skills": "Life Skills", "creative": "Creative Arts" }
   },
 
   "teacher": {

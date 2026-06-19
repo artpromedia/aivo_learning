@@ -1,0 +1,60 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Menu, ShieldCheck, LogOut } from "lucide-react";
+import type { User } from "@/lib/contracts/types";
+import { signOutAction } from "@/lib/auth/actions";
+import { Avatar } from "@/components/primitives/Avatar";
+import { Popover } from "@/components/primitives/Popover";
+
+/** Full-screen kid-app shell (cool, rounded) with the LearnerApp header. */
+export function LearnerAppShell({ user, children }: { user: User; children: React.ReactNode }) {
+  const t = useTranslations("learner");
+  const tShell = useTranslations("auth.shell");
+  return (
+    <div className="theme-cool font-rounded min-h-screen bg-[radial-gradient(ellipse_90%_50%_at_80%_-5%,#EEE9FB_0%,transparent_55%),#F8F7FD] text-ink">
+      <header className="mx-auto flex max-w-[1200px] items-center justify-between px-6 py-4 sm:px-8">
+        <div className="flex items-center gap-3.5">
+          <Link
+            href="/learner"
+            aria-label={t("stages.back")}
+            className="grid size-[42px] place-items-center rounded-[13px] border border-subtle bg-white text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <Menu className="size-5" aria-hidden />
+          </Link>
+          <Link href="/learner">
+            <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-[30px] w-auto" />
+          </Link>
+        </div>
+        <div className="flex items-center gap-3.5">
+          <span className="hidden items-center gap-2 rounded-pill bg-teal-50 px-4 py-2 text-[13.5px] font-bold text-teal-600 sm:inline-flex">
+            <ShieldCheck className="size-4" aria-hidden /> {t("safeSpace")}
+          </span>
+          <Popover
+            buttonClassName="flex items-center gap-2 rounded-pill border border-subtle bg-white py-1 pl-1 pr-3 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            buttonAriaLabel={user.name}
+            button={
+              <>
+                <Avatar src={user.avatarUrl} initials={user.initials} alt="" size="xs" />
+                <span className="text-sm font-extrabold text-ink">{user.name}</span>
+              </>
+            }
+            className="w-[180px]"
+          >
+            <form action={signOutAction}>
+              <button
+                type="submit"
+                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-bold text-orange-700 hover:bg-surface"
+              >
+                <LogOut className="size-4" aria-hidden /> {tShell("signOut")}
+              </button>
+            </form>
+          </Popover>
+        </div>
+      </header>
+      {children}
+    </div>
+  );
+}
