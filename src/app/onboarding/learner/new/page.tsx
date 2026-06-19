@@ -1,0 +1,187 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { Sparkles, Lock, ArrowRight } from "lucide-react";
+import { cn } from "@/lib/cn";
+import { Button } from "@/components/primitives/Button";
+import { FieldError } from "@/components/states/FieldError";
+import { StepperRow, type Step } from "@/components/onboarding/Stepper";
+
+const GRADES = ["preK", "k2", "g35", "g68", "g912"] as const;
+const IEPS = ["yes", "no", "unsure"] as const;
+
+export default function AddLearnerPage() {
+  const t = useTranslations("onboarding");
+  const ta = useTranslations("onboarding.addLearner");
+  const router = useRouter();
+
+  const [phase, setPhase] = React.useState<"form" | "done">("form");
+  const [name, setName] = React.useState("");
+  const [grade, setGrade] = React.useState<string>("");
+  const [iep, setIep] = React.useState<string>("");
+  const [touched, setTouched] = React.useState(false);
+
+  const canSubmit = name.trim().length > 0;
+  const nameError = touched && !canSubmit;
+
+  const steps: Step[] = [
+    { label: t("steps.aboutYou"), state: "done" },
+    { label: t("steps.addLearner"), state: phase === "done" ? "done" : "active", num: "2" },
+    { label: t("steps.assessment"), state: phase === "done" ? "active" : "todo", num: "3" },
+    { label: t("steps.ready"), state: "todo", num: "4" },
+  ];
+
+  return (
+    <div
+      className="theme-warm flex min-h-screen flex-col items-center px-5 text-ink"
+      style={{
+        background:
+          "radial-gradient(ellipse 100% 60% at 50% 0%, #F3EEFE 0%, transparent 55%), #FBF8F2",
+      }}
+    >
+      <header className="flex w-full max-w-[560px] items-center justify-between py-5">
+        <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-[30px] w-auto" />
+        <Link href="/parent/home" className="text-[13.5px] font-extrabold text-muted">
+          {t("maybeLater")}
+        </Link>
+      </header>
+
+      <main className="flex w-full max-w-[560px] flex-1 flex-col justify-center pb-10">
+        <div className="mb-[22px]">
+          <StepperRow steps={steps} />
+        </div>
+
+        {phase === "form" ? (
+          <div className="rounded-3xl border border-default bg-card p-8 shadow-[0_14px_40px_rgba(42,39,35,0.06)]">
+            <span className="mb-4 inline-flex size-[52px] items-center justify-center rounded-[15px] bg-primary/10">
+              <Sparkles className="size-[26px] text-primary" aria-hidden />
+            </span>
+            <div className="mb-1 text-xs font-extrabold uppercase tracking-[0.1em] text-muted-faint">
+              {ta("eyebrow")}
+            </div>
+            <h1 className="font-heading text-[27px] font-bold text-ink">{ta("title")}</h1>
+            <p className="mb-[22px] mt-1.5 text-[14.5px] leading-relaxed text-muted">{ta("subtitle")}</p>
+
+            <div className="mb-[18px]">
+              <label htmlFor="ln-name" className="mb-1.5 block text-[13px] font-extrabold text-ink">
+                {ta("firstName")}
+              </label>
+              <input
+                id="ln-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                onBlur={() => setTouched(true)}
+                placeholder={ta("firstNamePlaceholder")}
+                aria-invalid={nameError || undefined}
+                className={cn(
+                  "h-[50px] w-full rounded-[13px] border-[1.5px] bg-white px-[15px] text-[15px] text-ink outline-none focus:ring-4",
+                  nameError
+                    ? "border-error focus:ring-error/15"
+                    : "border-[#E2D9C9] focus:border-primary focus:ring-primary/15",
+                )}
+              />
+              {nameError && <FieldError>{ta("firstNameRequired")}</FieldError>}
+            </div>
+
+            <div className="mb-[18px]">
+              <span className="mb-1.5 block text-[13px] font-extrabold text-ink">{ta("gradeBand")}</span>
+              <div className="grid grid-cols-2 gap-2.5">
+                {GRADES.map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    aria-pressed={grade === g}
+                    onClick={() => setGrade(g)}
+                    className={cn(
+                      "rounded-xl border-[1.5px] p-3 text-[13.5px] font-extrabold text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                      grade === g ? "border-primary bg-primary/5" : "border-default bg-white hover:border-primary-light",
+                    )}
+                  >
+                    {ta(`grades.${g}`)}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-muted-faint">{ta("gradeHelp")}</p>
+            </div>
+
+            <div className="mb-6">
+              <span className="block text-[13px] font-extrabold text-ink">{ta("iepQuestion")}</span>
+              <p className="mb-2.5 mt-0.5 text-xs text-muted-faint">{ta("iepHelp")}</p>
+              <div className="flex gap-2.5">
+                {IEPS.map((o) => (
+                  <button
+                    key={o}
+                    type="button"
+                    aria-pressed={iep === o}
+                    onClick={() => setIep(o)}
+                    className={cn(
+                      "flex-1 rounded-xl border-[1.5px] p-3 text-sm font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                      iep === o ? "border-primary bg-primary/5 text-primary" : "border-default bg-white text-muted-strong hover:border-primary-light",
+                    )}
+                  >
+                    {ta(`iep.${o}`)}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mb-[22px] flex items-start gap-2.5 rounded-[14px] border border-teal-100 bg-teal-50 px-4 py-3">
+              <Lock className="mt-0.5 size-[18px] shrink-0 text-teal-700" aria-hidden />
+              <p className="text-[12.5px] leading-relaxed text-teal-800">
+                {ta("privacy")}{" "}
+                <Link href="/legal/privacy" className="font-extrabold text-teal-700">
+                  {ta("howWeProtect")}
+                </Link>
+              </p>
+            </div>
+
+            <Button
+              shape="rounded"
+              fullWidth
+              disabled={!canSubmit}
+              rightIcon={<ArrowRight className="size-[18px]" aria-hidden />}
+              onClick={() => {
+                setTouched(true);
+                if (canSubmit) setPhase("done");
+              }}
+            >
+              {ta("cta")}
+            </Button>
+            <p className="mt-3.5 text-center text-[13px]">
+              <Link href="/parent/home" className="font-bold text-muted">
+                {t("back")}
+              </Link>
+            </p>
+          </div>
+        ) : (
+          <div className="rounded-3xl border border-default bg-card px-8 py-9 text-center shadow-[0_14px_40px_rgba(42,39,35,0.06)]">
+            <img src="/assets/mascot-coach.png" alt="" className="ph-mask mx-auto mb-1 h-[140px] w-auto" aria-hidden />
+            <h1 className="font-heading text-[26px] font-bold text-ink">
+              {ta("doneTitle", { name: name.trim() })}
+            </h1>
+            <p className="mx-auto mb-6 mt-2 max-w-sm text-[14.5px] leading-relaxed text-muted">
+              {ta("doneBody")}
+            </p>
+            <Button
+              shape="rounded"
+              rightIcon={<ArrowRight className="size-[18px]" aria-hidden />}
+              onClick={() =>
+                router.push(`/onboarding/assessment?name=${encodeURIComponent(name.trim())}`)
+              }
+            >
+              {ta("startAssessment")}
+            </Button>
+            <p className="mt-3.5">
+              <Link href="/parent/home" className="text-[13px] font-bold text-muted">
+                {ta("later")}
+              </Link>
+            </p>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

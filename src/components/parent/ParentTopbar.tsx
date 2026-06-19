@@ -85,7 +85,7 @@ export function ParentTopbar({ user }: { user: User }) {
                   <Users className="size-4 text-primary" aria-hidden />
                   {t("manageLearners")}
                 </Link>
-                <Link href="/parent/learners" className={cn(menuItem, "text-primary")} onClick={close}>
+                <Link href="/onboarding/learner/new" className={cn(menuItem, "text-primary")} onClick={close}>
                   <UserPlus className="size-4" aria-hidden />
                   {t("addLearner")}
                 </Link>

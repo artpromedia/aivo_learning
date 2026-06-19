@@ -70,6 +70,7 @@ const config: Config = {
       fontFamily: {
         heading: "var(--font-heading)",
         body: "var(--font-body)",
+        rounded: "var(--font-rounded)",
         mono: "var(--font-mono)",
         sans: "var(--font-body)",
       },

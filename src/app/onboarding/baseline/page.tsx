@@ -1,0 +1,181 @@
+"use client";
+
+import * as React from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
+import {
+  Smile, Moon, Zap, Clock, VolumeX, ArrowDown, Maximize2, Leaf, Shield, AlertTriangle, Star,
+  TreePine, Pause, Sparkles, Check, X, ArrowRight, type LucideIcon,
+} from "lucide-react";
+import { cn } from "@/lib/cn";
+
+interface Opt { id: string; correct: boolean; icon: LucideIcon; color: string }
+interface QData { keyKey: string; opts: Opt[] }
+
+const QUESTIONS: QData[] = [
+  { keyKey: "q1", opts: [
+    { id: "glad", correct: true, icon: Smile, color: "#F59E0B" },
+    { id: "tired", correct: false, icon: Moon, color: "#7C3AED" },
+    { id: "fast", correct: false, icon: Zap, color: "#EF4444" },
+  ] },
+  { keyKey: "q2", opts: [
+    { id: "slow", correct: false, icon: Clock, color: "#2563EB" },
+    { id: "fast", correct: true, icon: Zap, color: "#F59E0B" },
+    { id: "quiet", correct: false, icon: VolumeX, color: "#10B981" },
+  ] },
+  { keyKey: "q3", opts: [
+    { id: "short", correct: true, icon: ArrowDown, color: "#10B981" },
+    { id: "big", correct: false, icon: Maximize2, color: "#2563EB" },
+    { id: "green", correct: false, icon: Leaf, color: "#0D9488" },
+  ] },
+  { keyKey: "q4", opts: [
+    { id: "brave", correct: false, icon: Shield, color: "#2563EB" },
+    { id: "afraid", correct: true, icon: AlertTriangle, color: "#EF4444" },
+    { id: "happy", correct: false, icon: Smile, color: "#F59E0B" },
+  ] },
+];
+const TOTAL = QUESTIONS.length;
+
+export default function BaselinePage() {
+  const t = useTranslations("onboarding.baseline");
+  const router = useRouter();
+  const params = useSearchParams();
+  const name = params.get("name") ?? "Liam";
+
+  const [qi, setQi] = React.useState(0);
+  const [stars, setStars] = React.useState(12);
+  const [picked, setPicked] = React.useState<number | null>(null);
+  const [done, setDone] = React.useState(false);
+
+  const q = QUESTIONS[Math.min(qi, TOTAL - 1)];
+  const correctNow = picked !== null && q.opts[picked].correct;
+
+  const pick = (i: number) => {
+    if (picked !== null) return;
+    const correct = q.opts[i].correct;
+    setPicked(i);
+    if (correct) setStars((s) => s + 1);
+    window.setTimeout(() => {
+      if (qi + 1 >= TOTAL) setDone(true);
+      else {
+        setQi((n) => n + 1);
+        setPicked(null);
+      }
+    }, 1300);
+  };
+
+  const coachTag =
+    picked === null ? t("coachTag") : correctNow ? t("correct") : t("tryAgain");
+
+  if (done) {
+    return (
+      <div className="font-rounded grid min-h-screen place-items-center bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] px-6 text-[#1C1733]">
+        <div className="max-w-[520px] animate-pop-in rounded-[28px] bg-white px-9 py-11 text-center shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
+          <img src="/assets/mascot-coach.png" alt="" className="mx-auto h-[170px] w-auto animate-floaty" aria-hidden />
+          <h1 className="mt-2 font-heading text-[32px] font-bold text-[#1C1733]">{t("doneTitle")}</h1>
+          <p className="mx-auto mb-5 mt-2 max-w-md text-base leading-relaxed text-[#5B5470]">
+            {t("doneBody", { count: stars })}
+          </p>
+          <button
+            type="button"
+            onClick={() => router.push(`/onboarding/brain-review?name=${encodeURIComponent(name)}`)}
+            className="inline-flex items-center gap-2.5 rounded-full bg-gradient-primary px-8 py-4 text-lg font-bold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          >
+            {t("cta")} <ArrowRight className="size-5" aria-hidden />
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="font-rounded flex min-h-screen flex-col bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] text-[#1C1733]">
+      <header className="flex items-center justify-between px-6 py-5 sm:px-8">
+        <div className="flex items-center gap-3.5 rounded-full bg-white py-2 pl-3.5 pr-[18px] shadow-[0_6px_18px_rgba(60,40,110,0.08)]">
+          <div className="flex gap-1.5" aria-hidden>
+            {Array.from({ length: TOTAL + 3 }).map((_, i) => (
+              <span key={i} className={cn("size-2.5 rounded-full", i <= qi + 2 ? "bg-emerald-400" : "bg-[#E0DAEE]")} />
+            ))}
+          </div>
+          <span className="h-[18px] w-px bg-[#E6E0F0]" />
+          <span className="flex items-center gap-1.5 text-sm font-bold text-teal-600">
+            <TreePine className="size-[17px]" aria-hidden /> {t("world")}
+          </span>
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 rounded-full bg-white px-[18px] py-2.5 text-[15px] font-extrabold text-[#1C1733] shadow-[0_6px_18px_rgba(60,40,110,0.08)]">
+            <Star className="size-[18px] fill-amber-400 text-amber-400" aria-hidden /> {t("stars", { count: stars })}
+          </div>
+          <button
+            type="button"
+            onClick={() => router.push("/parent/home")}
+            className="flex items-center gap-2 rounded-full bg-white px-[18px] py-2.5 text-[15px] font-bold text-primary shadow-[0_6px_18px_rgba(60,40,110,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <Pause className="size-[17px]" aria-hidden /> {t("takeBreak")}
+          </button>
+        </div>
+      </header>
+
+      <main className="flex flex-1 items-center justify-center px-6 pb-16 sm:px-10">
+        <div className="grid w-full max-w-[1400px] items-center gap-10 lg:grid-cols-2 lg:gap-16">
+          <div className="flex flex-col items-center">
+            <img src="/assets/mascot-coach.png" alt="" className="h-auto w-[230px] animate-floaty" aria-hidden />
+            <div className="-mt-2.5 max-w-[420px] animate-pop-in rounded-[22px] bg-white px-[26px] py-6 shadow-[0_16px_40px_rgba(60,40,110,0.12)]">
+              <div className="font-heading text-[23px] font-semibold leading-snug text-[#1C1733]">
+                {t(`questions.${q.keyKey}.pre`)}
+                <span className="text-amber-500">{t(`questions.${q.keyKey}.keyword`)}</span>
+                {t(`questions.${q.keyKey}.post`)}
+              </div>
+              <div className="mt-2 text-[17px] font-semibold text-[#5B5470]">
+                {t(`questions.${q.keyKey}.ask`)}
+              </div>
+              <div className="mt-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#F4F1FB] px-3.5 py-1.5 text-[12.5px] font-bold text-primary">
+                <Sparkles className="size-3.5" aria-hidden /> {coachTag}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-4">
+            {q.opts.map((o, i) => {
+              const reveal = picked !== null;
+              const isPicked = picked === i;
+              const showCorrect = reveal && o.correct;
+              const showWrong = isPicked && !o.correct;
+              return (
+                <button
+                  key={o.id}
+                  type="button"
+                  disabled={reveal}
+                  onClick={() => pick(i)}
+                  className={cn(
+                    "flex w-full items-center gap-[18px] rounded-[22px] border-2 p-5 text-left shadow-[0_8px_22px_rgba(60,40,110,0.07)] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+                    showCorrect && "border-emerald-500 bg-emerald-50",
+                    showWrong && "border-red-400 bg-red-50",
+                    !showCorrect && !showWrong && (reveal ? "border-[#EFEAFA] bg-[#FBFAFE]" : "border-[#EFEAFA] bg-white hover:border-primary-light"),
+                  )}
+                  style={{ minHeight: 84 }}
+                >
+                  <span className="grid size-[52px] shrink-0 place-items-center rounded-[15px]" style={{ background: `${o.color}1A` }}>
+                    <o.icon className="size-[26px]" style={{ color: o.color }} aria-hidden />
+                  </span>
+                  <span className="flex-1 font-heading text-2xl font-semibold text-[#1C1733]">
+                    {t(`options.${o.id}`)}
+                  </span>
+                  {(showCorrect || showWrong) && (
+                    <span className={cn("grid size-[30px] shrink-0 place-items-center rounded-full", showCorrect ? "bg-emerald-500" : "bg-red-500")}>
+                      {showCorrect ? (
+                        <Check className="size-4 text-white" strokeWidth={3.4} aria-hidden />
+                      ) : (
+                        <X className="size-4 text-white" strokeWidth={3.4} aria-hidden />
+                      )}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}

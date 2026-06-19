@@ -70,7 +70,7 @@ export function ParentHomeView({ parentName }: { parentName: string }) {
         title={t("emptyTitle")}
         body={t("emptyBody")}
         action={
-          <Button leftIcon={<UserPlus className="size-[18px]" aria-hidden />} href="/parent/learners">
+          <Button leftIcon={<UserPlus className="size-[18px]" aria-hidden />} href="/onboarding/learner/new">
             {t("addFirstLearner")}
           </Button>
         }
@@ -149,7 +149,6 @@ function Hero({
   engagement: LearnerEngagement;
 }) {
   const t = useTranslations("parent.home");
-  const { toast } = useToast();
   const { learners, activeLearner, setActiveLearnerId } = useParentLearners();
 
   return (
@@ -166,15 +165,15 @@ function Hero({
           <div className="mt-5 flex flex-wrap gap-3">
             <Button
               shape="rounded"
+              href="/onboarding/pin-gate"
               leftIcon={<Shield className="size-[18px]" aria-hidden />}
-              onClick={() => toast(t("openLearning", { learner: learner.firstName }))}
             >
               {t("openLearning", { learner: learner.firstName })}
             </Button>
             <Button
               variant="secondary"
               shape="rounded"
-              href="/parent/learners"
+              href="/onboarding/learner/new"
               leftIcon={<UserPlus className="size-[18px]" aria-hidden />}
             >
               {t("addLearner")}
@@ -450,7 +449,6 @@ function LiveCard({
 /* ---------------------------- Details grid ------------------------ */
 function DetailsGrid({ learner, lessons }: { learner: Learner; lessons: LessonRun[] }) {
   const t = useTranslations("parent.home");
-  const { toast } = useToast();
   const next = lessons.find((l) => l.status === "ready") ?? lessons[0];
 
   const quick: { key: string; href: string; icon: LucideIcon }[] = [
@@ -477,13 +475,12 @@ function DetailsGrid({ learner, lessons }: { learner: Learner; lessons: LessonRu
                 status: t("readyNow"),
               })}
             </div>
-            <button
-              type="button"
-              onClick={() => toast(t("openLearning", { learner: learner.firstName }))}
-              className="mt-2.5 text-[13px] font-extrabold text-primary hover:underline"
+            <Link
+              href="/onboarding/pin-gate"
+              className="mt-2.5 inline-block text-[13px] font-extrabold text-primary hover:underline"
             >
               {t("continue")} →
-            </button>
+            </Link>
           </>
         ) : (
           <p className="mt-2 text-[13px] text-muted">{t("noNextSession")}</p>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fredoka, Nunito, JetBrains_Mono } from "next/font/google";
+import { Fredoka, Nunito, JetBrains_Mono, Quicksand } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { ToastProvider } from "@/components/primitives/Toast";
@@ -15,6 +15,12 @@ const nunito = Nunito({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
   variable: "--font-nunito",
+  display: "swap",
+});
+const quicksand = Quicksand({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-quicksand",
   display: "swap",
 });
 const jetbrains = JetBrains_Mono({
@@ -39,7 +45,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html
       lang={locale}
-      className={`${fredoka.variable} ${nunito.variable} ${jetbrains.variable}`}
+      className={`${fredoka.variable} ${nunito.variable} ${quicksand.variable} ${jetbrains.variable}`}
     >
       <body>
         <NextIntlClientProvider locale={locale} messages={messages}>

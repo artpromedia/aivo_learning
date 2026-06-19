@@ -67,6 +67,7 @@
   /* ----- Typography (families wired to next/font with fallbacks) ----- */
   --font-heading: var(--font-fredoka), 'Fredoka', ui-rounded, system-ui, -apple-system, sans-serif;
   --font-body:    var(--font-nunito), 'Nunito', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-rounded: var(--font-quicksand), 'Quicksand', ui-rounded, system-ui, -apple-system, sans-serif;
   --font-mono:    var(--font-jetbrains), 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
 
   /* ----- Type scale ----- */
@@ -220,6 +221,28 @@
   --aivo-surface: #FBF8F2;
   --aivo-surface-hover: #F4EEE2;
 }
+
+/* Cool rounded theme (onboarding / learner / marketing) — Quicksand + cool neutrals. */
+.theme-cool {
+  --fg-1: #1C1733;
+  --fg-2: #2A2540;
+  --fg-3: #5B5470;
+  --fg-4: #8A82A0;
+  --border-subtle: #ECE7F6;
+  --border-default: #E2DCF0;
+  --card: #FFFFFF;
+  --aivo-surface: #F4F1FB;
+  --aivo-surface-hover: #ECE7FB;
+  --canvas-cool: #F3F1FB;
+}
+
+/* onboarding answer card lift + shake */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-7px); }
+  40%, 80% { transform: translateX(7px); }
+}
+.animate-shake { animation: shake 0.4s var(--ease-in-out); }
 
 /* =========================================================================
    Reduced motion — calm by default (neurodiverse-first, WCAG 2.3.3)
