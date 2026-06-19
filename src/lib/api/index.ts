@@ -14,7 +14,7 @@ import type {
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
   Tutor, LessonRun, Notification, ActivityEvent, ParentAssessment,
   Kpi, AdminUser, DistrictRow, RosterStudent, ID,
-  LivingIEP, GoalBankItem, AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData,
+  LivingIEP, GoalBankItem, AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
 } from "../contracts/types";
 import * as fx from "./fixtures";
 
@@ -165,3 +165,9 @@ export const getTrustSafety = () => resolve<TrustSafetyData>(fx.trustSafety, fx.
 export const setGuardrail = (_id: ID, _enabled: boolean) => ok<{ saved: true }>({ saved: true });
 export const exportAuditLog = () => ok<{ url: string }>({ url: "mock://audit.csv" });
 export const downloadVpat = () => ok<{ url: string }>({ url: "mock://vpat.pdf" });
+
+// ---------- Content Studio (ContentStudio.dc.html) ----------
+export const getContentStudio = () => resolve<ContentStudioData>(fx.contentStudio, fx.contentStudio);
+export const createLesson = () => ok<{ id: string }>({ id: "lesson-new" });
+export const submitLessonForReview = (_id: ID) => ok<{ submitted: true }>({ submitted: true });
+export const publishLesson = (_id: ID) => ok<{ published: true }>({ published: true });

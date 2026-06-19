@@ -398,3 +398,32 @@ export interface TrustSafetyData {
   audit: AuditRow[];
   certs: ComplianceCert[];
 }
+
+// ============================================================================
+// Content Studio — enterprise surface (ContentStudio.dc.html). ADDITIVE.
+// Phase C (content CMS + authoring, standards graph, QTI 3.0 items, review/publish).
+// ============================================================================
+export type ContentStatusKind = "published" | "review" | "draft";
+export interface ContentLesson {
+  id: ID; title: string; tutor: string; tutorColor: string; subject: string;
+  standard: string; level: string; status: string; statusKind: ContentStatusKind;
+}
+export type StepKind = "warmup" | "teach" | "practice" | "check";
+export interface ActivityStep { id: ID; n: number; type: string; kind: StepKind; text: string }
+export interface ContentStandardTag { label: string; kind: "standard" | "iep" }
+export interface ReviewCheck { label: string; ok: boolean }
+export interface ReviewItem {
+  id: ID; title: string; tutor: string; tutorColor: string; standard: string;
+  author: string; when: string; checks: ReviewCheck[];
+}
+export interface ContentEditor {
+  title: string; objective: string; steps: ActivityStep[];
+  tutorName: string; tutorEmoji: string; tutorSubject: string; surface: string;
+  standards: ContentStandardTag[]; activeLevels: number[];
+}
+export interface ContentStudioData {
+  kpis: EnterpriseKpi[];
+  lessons: ContentLesson[];
+  editor: ContentEditor;
+  reviewQueue: ReviewItem[];
+}

@@ -1762,6 +1762,7 @@
       "billing": "Billing",
       "integrations": "Integrations",
       "trust": "Trust & safety",
+      "content": "Content Studio",
       "reports": "Reports",
       "settings": "Settings"
     },
@@ -4630,6 +4631,68 @@
       "errorTitle": "Couldn't load this",
       "denyTitle": "Platform-admin only",
       "denyBody": "Trust, safety, and audit controls are restricted to platform administrators."
+    }
+  },
+  "content": {
+    "back": "Platform admin",
+    "title": "Content Studio",
+    "subtitle": "Author lessons, align to standards, assign tutors, and publish to the curriculum.",
+    "tabs": {
+      "library": "Library",
+      "editor": "Lesson editor",
+      "review": "Review queue"
+    },
+    "library": {
+      "search": "Search lessons, standards, tutors…",
+      "allTutors": "All tutors",
+      "newLesson": "New lesson",
+      "colLesson": "Lesson",
+      "colTutor": "Tutor · subject",
+      "colStandard": "Standard",
+      "colLevel": "Level",
+      "colStatus": "Status"
+    },
+    "editor": {
+      "lessonTitle": "Lesson title",
+      "objective": "Learning objective",
+      "activitySteps": "Activity steps",
+      "addStep": "Add step",
+      "assessmentTitle": "Assessment item (QTI 3.0)",
+      "assessmentSub": "Item type renders to the right surface per functioning level.",
+      "itemTypes": {
+        "choice": "Multiple choice",
+        "match": "Word / picture match",
+        "order": "Sequencing",
+        "speak": "Spoken response",
+        "cause": "Cause & effect"
+      },
+      "tutorSurface": "Tutor & surface",
+      "surface": "Surface",
+      "standardsTitle": "Standards alignment",
+      "standardsSub": "Tag to standards + IEP goal domains.",
+      "addStandard": "+ Add standard",
+      "levelsTitle": "Functioning levels",
+      "levelsNote": "Renders for L1–L4. AIVO auto-adapts symbols, audio, and hit targets per level.",
+      "submit": "Submit for review",
+      "preview": "Preview as learner"
+    },
+    "review": {
+      "banner": "Lessons require curriculum + accessibility review before publishing. Each reviewer checks standards alignment, reading level, and AAC/symbol coverage.",
+      "submittedBy": "Submitted by {author} · {when}",
+      "review": "Review",
+      "publish": "Publish",
+      "published": "Published"
+    },
+    "toast": {
+      "created": "New lesson started",
+      "submitted": "Submitted for review",
+      "published": "{title} published",
+      "stepAdded": "Step added",
+      "standardAdded": "Standard tag added",
+      "previewing": "Opening learner preview…"
+    },
+    "states": {
+      "errorTitle": "Couldn't load Content Studio"
     }
   }
 }

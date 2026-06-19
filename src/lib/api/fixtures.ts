@@ -10,7 +10,7 @@ import type {
   Message, Report, Recommendation, TeamMember, Invite, Session, CalendarEvent,
   BillingState, BillingPlan, Invoice, Tutor, LessonRun, Notification,
   ActivityEvent, ParentAssessment, Kpi, AdminUser, DistrictRow, RosterStudent, ID,
-  LivingIEP, GoalBankItem, LearnerProgress, IntegrationsData, TrustSafetyData,
+  LivingIEP, GoalBankItem, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
 } from "../contracts/types";
 
 export const learners: Learner[] = [
@@ -541,5 +541,45 @@ export const trustSafety: TrustSafetyData = {
     { id: "wcag", name: "WCAG 2.2 AA", detail: "VPAT published", status: "Conformant", statusKind: "certified", icon: "wcag", iconBg: "#EEF2FF", iconColor: "#4F46E5" },
     { id: "gdpr", name: "GDPR / state privacy", detail: "Data rights & residency", status: "Aligned", statusKind: "certified", icon: "gdpr", iconBg: "#FEF7E6", iconColor: "#D97706" },
     { id: "hecvat", name: "HECVAT", detail: "Higher-ed security review", status: "On file", statusKind: "onfile", icon: "hecvat", iconBg: "#F1F5F9", iconColor: "#64748B" },
+  ],
+};
+
+// ---------- Content Studio (ContentStudio.dc.html) ----------
+export const contentStudio: ContentStudioData = {
+  kpis: [
+    { label: "Published lessons", value: "1,842", note: "", color: "#10B981" },
+    { label: "In review", value: "23", note: "", color: "#D97706" },
+    { label: "Drafts", value: "58", note: "", color: "#7C3AED" },
+    { label: "Standards covered", value: "91%", note: "", color: "#0EA5E9" },
+  ],
+  lessons: [
+    { id: "l1", title: "Blending two-letter sounds", tutor: "Sage", tutorColor: "#10B981", subject: "Reading", standard: "RF.1.2", level: "L1–L4", status: "Published", statusKind: "published" },
+    { id: "l2", title: "Counting on the number line", tutor: "Nova", tutorColor: "#7C3AED", subject: "Math", standard: "1.OA.C.5", level: "L2–L5", status: "Published", statusKind: "published" },
+    { id: "l3", title: "Naming feelings with faces", tutor: "Harmony", tutorColor: "#EC4899", subject: "SEL", standard: "CASEL", level: "L1–L3", status: "In review", statusKind: "review" },
+    { id: "l4", title: "The water cycle", tutor: "Spark", tutorColor: "#F59E0B", subject: "Science", standard: "2-ESS2", level: "L3–L5", status: "Draft", statusKind: "draft" },
+    { id: "l5", title: "Cause and effect (pre-symbolic)", tutor: "Sage", tutorColor: "#10B981", subject: "Reading", standard: "Pre-K", level: "L1", status: "Published", statusKind: "published" },
+    { id: "l6", title: "Sorting living vs non-living", tutor: "Spark", tutorColor: "#F59E0B", subject: "Science", standard: "K-LS1", level: "L2–L4", status: "In review", statusKind: "review" },
+  ],
+  editor: {
+    title: "Blending two-letter sounds into words",
+    objective: "Given two-letter blends, the learner will read short CVC words aloud with 80% accuracy.",
+    steps: [
+      { id: "s1", n: 1, type: "Warm-up", kind: "warmup", text: "Cloud Coach greets the learner and reviews single letter sounds (m, a, t)." },
+      { id: "s2", n: 2, type: "Teach", kind: "teach", text: "Animate blending “m” + “a” → “ma” with synchronized audio and highlight." },
+      { id: "s3", n: 3, type: "Practice", kind: "practice", text: "Learner taps the picture that matches the blended word (word-match surface)." },
+      { id: "s4", n: 4, type: "Check", kind: "check", text: "Three-item check; results log to the reading goal and progress trend." },
+    ],
+    tutorName: "Sage", tutorEmoji: "📚", tutorSubject: "ELA / Reading", surface: "Word match",
+    standards: [
+      { label: "CCSS.RF.1.2", kind: "standard" },
+      { label: "IEP: Phonics", kind: "iep" },
+    ],
+    activeLevels: [1, 2, 3, 4],
+  },
+  reviewQueue: [
+    { id: "r1", title: "Naming feelings with faces", tutor: "Harmony", tutorColor: "#EC4899", standard: "CASEL", author: "M. Alvarez", when: "2 hrs ago", checks: [{ label: "Standards", ok: true }, { label: "A11y pending", ok: false }] },
+    { id: "r2", title: "Sorting living vs non-living", tutor: "Spark", tutorColor: "#F59E0B", standard: "K-LS1", author: "AI draft", when: "5 hrs ago", checks: [{ label: "Standards", ok: true }, { label: "Reading level", ok: true }] },
+    { id: "r3", title: "Skip counting by 5s", tutor: "Nova", tutorColor: "#7C3AED", standard: "2.NBT.A.2", author: "J. Park", when: "Yesterday", checks: [{ label: "Standards", ok: true }, { label: "A11y pending", ok: false }] },
+    { id: "r4", title: "Sight words: set 3", tutor: "Sage", tutorColor: "#10B981", standard: "RF.1.3", author: "AI draft", when: "Yesterday", checks: [{ label: "Standards", ok: true }, { label: "Reading level", ok: true }] },
   ],
 };
