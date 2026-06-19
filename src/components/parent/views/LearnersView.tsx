@@ -1,0 +1,170 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { UserPlus, Sparkles } from "lucide-react";
+import type { Learner } from "@/lib/contracts/types";
+import * as api from "@/lib/api";
+import { useResult } from "@/lib/api/useResult";
+import { cn } from "@/lib/cn";
+import { Button } from "@/components/primitives/Button";
+import { Loading } from "@/components/states/Loading";
+import { ErrorState } from "@/components/states/ErrorState";
+import { EmptyState } from "@/components/states/EmptyState";
+import { useParentLearners } from "../ParentLearnerContext";
+
+const AVATAR: Record<string, string> = {
+  liam: "/assets/avatar-noah.png",
+  maya: "/assets/avatar-maya.png",
+};
+const avatarFor = (l: Learner) => l.avatarUrl ?? AVATAR[l.id] ?? "/assets/cloud-coach.png";
+
+export function LearnersView() {
+  const t = useTranslations("parent.learners");
+  const tc = useTranslations("common");
+  const { status, learners, reload } = useParentLearners();
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
+          <p className="mt-1 text-[15px] text-muted">{t("subtitle")}</p>
+        </div>
+        <Button href="/onboarding/learner/new" shape="rounded" leftIcon={<UserPlus className="size-4" aria-hidden />}>
+          {t("addLearner")}
+        </Button>
+      </div>
+
+      <div className="mt-5">
+        {status === "loading" && <Loading label={tc("states.loading")} />}
+        {status === "error" && (
+          <ErrorState
+            title={t("errorTitle")}
+            onRetry={reload}
+            retryLabel={tc("actions.tryAgain")}
+            onGetHelp={() => undefined}
+            helpLabel={tc("actions.getHelp")}
+          />
+        )}
+        {status === "success" && learners.length === 0 && (
+          <EmptyState
+            title={t("empty")}
+            body={t("emptyBody")}
+            action={
+              <Button href="/onboarding/learner/new" leftIcon={<UserPlus className="size-[18px]" aria-hidden />}>
+                {t("addLearner")}
+              </Button>
+            }
+          />
+        )}
+        {status === "success" && learners.length > 0 && (
+          <div className="flex flex-col gap-4">
+            {learners.map((l) => (
+              <LearnerCard key={l.id} learner={l} />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function LearnerCard({ learner }: { learner: Learner }) {
+  const t = useTranslations("parent.learners");
+  const setup = learner.status === "setup_needed";
+
+  return (
+    <div className="rounded-[18px] border border-default bg-card p-[22px] shadow-card">
+      <div className="mb-4 flex items-center gap-4">
+        <img src={avatarFor(learner)} alt="" className="size-[58px] shrink-0 rounded-full object-cover" />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="font-heading text-[19px] font-bold text-ink">
+              {learner.firstName} {learner.lastName}
+            </span>
+            <span
+              className={cn(
+                "rounded-pill px-2.5 py-1 text-[11px] font-extrabold",
+                setup ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-600",
+              )}
+            >
+              {setup ? t("assessmentNeeded") : t("activeLearning")}
+            </span>
+          </div>
+          <div className="mt-0.5 text-[13px] text-muted">
+            {t("ageGrade", { age: learner.age, grade: learner.gradeBand })}
+            {" · "}
+            {setup ? t("setupInProgress") : t("streak", { count: learner.streakDays })}
+          </div>
+        </div>
+      </div>
+
+      {setup ? (
+        <>
+          <div className="mb-4 flex items-center gap-3 rounded-xl border border-[#E6DFF6] bg-[#F4F1FB] px-4 py-3.5">
+            <Sparkles className="size-[18px] shrink-0 text-primary" aria-hidden />
+            <div className="flex-1 text-[13px] font-semibold text-[#5B4A86]">
+              {t("finishAssessment", { learner: learner.firstName })}
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            <Button href="/onboarding/assessment" shape="rounded" size="sm">
+              {t("startAssessment")} →
+            </Button>
+            <Button href={`/parent/learners/${learner.id}/team`} variant="ghost" shape="rounded" size="sm">
+              {t("careTeam")}
+            </Button>
+          </div>
+        </>
+      ) : (
+        <>
+          <LearnerStats learner={learner} />
+          <div className="flex flex-wrap gap-2.5">
+            <Button href={`/parent/learners/${learner.id}`} shape="rounded" size="sm">
+              {t("openLearning")}
+            </Button>
+            <Button href="/onboarding/assessment" variant="ghost" shape="rounded" size="sm">
+              {t("assessment")}
+            </Button>
+            <Button href={`/parent/learners/${learner.id}/iep`} variant="ghost" shape="rounded" size="sm">
+              {t("goalsIep")}
+            </Button>
+            <Button href={`/parent/learners/${learner.id}/progress`} variant="ghost" shape="rounded" size="sm">
+              {t("progress")}
+            </Button>
+            <Button href={`/parent/learners/${learner.id}/team`} variant="ghost" shape="rounded" size="sm">
+              {t("careTeam")}
+            </Button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function LearnerStats({ learner }: { learner: Learner }) {
+  const t = useTranslations("parent.learners");
+  const mastery = useResult(() => api.getMasteryMap(learner.id), [learner.id]);
+  const iep = useResult(() => api.getIEPForLearner(learner.id), [learner.id]);
+  const team = useResult(() => api.listTeamMembers(learner.id), [learner.id]);
+
+  const cards = [
+    { label: t("stats.mastery"), value: mastery.data ? `${mastery.data.overallPct}%` : "—", c: "text-teal-600" },
+    { label: t("stats.goals"), value: iep.data ? String(iep.data.goals.length) : "—", c: "text-primary" },
+    { label: t("stats.supports"), value: iep.data ? String(iep.data.acceptedAccommodations.length) : "—", c: "text-teal-600" },
+    { label: t("stats.team"), value: team.data ? String(team.data.length) : "—", c: "text-sky-600" },
+  ];
+
+  return (
+    <div className="mb-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+      {cards.map((s) => (
+        <div key={s.label} className="rounded-[11px] border border-subtle bg-surface px-3 py-2.5">
+          <div className="text-[11px] font-bold text-muted-faint">{s.label}</div>
+          <div className={cn("font-heading text-[18px] font-bold", s.c)}>{s.value}</div>
+        </div>
+      ))}
+    </div>
+  );
+}

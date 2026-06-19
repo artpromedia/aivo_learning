@@ -1,0 +1,293 @@
+"use client";
+
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import {
+  Sparkles,
+  CalendarClock,
+  ShieldCheck,
+  Gauge,
+  Check,
+  MessageSquarePlus,
+  Undo2,
+  MessageSquare,
+  FileText,
+  CalendarDays,
+  Bell,
+  type LucideIcon,
+} from "lucide-react";
+import type { Recommendation, Notification } from "@/lib/contracts/types";
+import * as api from "@/lib/api";
+import { useResult } from "@/lib/api/useResult";
+import { cn } from "@/lib/cn";
+import { relativeTime } from "@/lib/time";
+import { useToast } from "@/components/primitives/Toast";
+import { Loading } from "@/components/states/Loading";
+import { ErrorState } from "@/components/states/ErrorState";
+import { EmptyState } from "@/components/states/EmptyState";
+import { useParentLearners } from "../ParentLearnerContext";
+
+type Mode = "open" | "context" | "decline" | "applied" | "declined" | "context_added";
+
+const CAT: Record<Recommendation["category"], { icon: LucideIcon; tint: string }> = {
+  plan: { icon: Sparkles, tint: "bg-primary/10 text-primary" },
+  schedule: { icon: CalendarClock, tint: "bg-orange-50 text-orange-600" },
+  accommodation: { icon: ShieldCheck, tint: "bg-teal-50 text-teal-600" },
+  pacing: { icon: Gauge, tint: "bg-sky-50 text-sky-600" },
+};
+
+const NOTIF_ICON: Record<Notification["kind"], { icon: LucideIcon; tint: string }> = {
+  message: { icon: MessageSquare, tint: "bg-primary/10 text-primary" },
+  report: { icon: FileText, tint: "bg-teal-50 text-teal-600" },
+  session: { icon: CalendarDays, tint: "bg-orange-50 text-orange-600" },
+  system: { icon: Bell, tint: "bg-slate-100 text-muted-strong" },
+  recommendation: { icon: Sparkles, tint: "bg-primary/10 text-primary" },
+};
+
+export function NotificationsView() {
+  const t = useTranslations("parent.notifications");
+  const tc = useTranslations("common");
+  const { activeLearner } = useParentLearners();
+  const id = activeLearner?.id ?? "";
+  const name = activeLearner?.firstName ?? tc("aLearner");
+
+  const recs = useResult(() => api.listRecommendations(id), [id]);
+  const notifs = useResult(() => api.listNotifications(), []);
+
+  const [modes, setModes] = React.useState<Record<string, Mode>>({});
+  const setMode = (rid: string, m: Mode) => setModes((s) => ({ ...s, [rid]: m }));
+
+  const pending = (recs.data ?? []).filter((r) => {
+    const m = modes[r.id];
+    return !m || m === "open" || m === "context" || m === "decline";
+  }).length;
+
+  return (
+    <div>
+      <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
+      <p className="mt-1 text-[15px] text-muted">{t("subtitle", { learner: name })}</p>
+
+      <div className="mt-5 max-w-[760px]">
+        <div className="mb-3.5 flex items-center gap-2.5">
+          <span className="grid size-[30px] place-items-center rounded-[9px] bg-primary/10">
+            <Sparkles className="size-[17px] text-primary" aria-hidden />
+          </span>
+          <span className="font-heading text-[17px] font-bold text-ink">{t("recsHeading", { learner: name })}</span>
+          {recs.status === "success" && pending > 0 && (
+            <span className="rounded-pill bg-primary/10 px-2.5 py-1 text-[11px] font-extrabold text-primary-dark">
+              {t("toReview", { count: pending })}
+            </span>
+          )}
+        </div>
+
+        {recs.status === "loading" && <Loading label={tc("states.loading")} />}
+        {recs.status === "error" && (
+          <ErrorState
+            title={t("errorTitle")}
+            onRetry={recs.reload}
+            retryLabel={tc("actions.tryAgain")}
+            onGetHelp={() => undefined}
+            helpLabel={tc("actions.getHelp")}
+          />
+        )}
+        {recs.status === "success" && (recs.data?.length ?? 0) === 0 && (
+          <EmptyState title={t("empty")} body={t("emptyBody", { learner: name })} variant="compact" />
+        )}
+        {recs.status === "success" && (recs.data?.length ?? 0) > 0 && (
+          <div className="mb-7 flex flex-col gap-3">
+            {recs.data!.map((r) => (
+              <RecCard key={r.id} rec={r} name={name} mode={modes[r.id] ?? "open"} setMode={(m) => setMode(r.id, m)} />
+            ))}
+          </div>
+        )}
+
+        {/* Other updates — wired to listNotifications */}
+        <div className="mb-3 font-heading text-base font-bold text-ink">{t("otherUpdates")}</div>
+        {notifs.status === "loading" && <Loading label={tc("states.loading")} />}
+        {notifs.status === "error" && (
+          <ErrorState onRetry={notifs.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />
+        )}
+        {notifs.status === "success" && (notifs.data?.length ?? 0) === 0 && (
+          <p className="rounded-[14px] border border-default bg-card px-4 py-5 text-[13px] text-muted">{t("empty")}</p>
+        )}
+        {notifs.status === "success" && (notifs.data?.length ?? 0) > 0 && (
+          <ul className="flex flex-col gap-2.5">
+            {notifs.data!.map((n) => {
+              const { icon: Icon, tint } = NOTIF_ICON[n.kind];
+              return (
+                <li key={n.id} className="flex items-center gap-3.5 rounded-[14px] border border-default bg-card px-4 py-3.5">
+                  <span className={cn("grid size-9 shrink-0 place-items-center rounded-[10px]", tint)}>
+                    <Icon className="size-[17px]" aria-hidden />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[13.5px] font-bold text-ink">{n.text}</div>
+                    <div className="text-xs text-muted-faint">{relativeTime(n.at)}</div>
+                  </div>
+                  {!n.read && <span className="size-2 shrink-0 rounded-full bg-pink-500" aria-label="unread" />}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function RecCard({
+  rec,
+  name,
+  mode,
+  setMode,
+}: {
+  rec: Recommendation;
+  name: string;
+  mode: Mode;
+  setMode: (m: Mode) => void;
+}) {
+  const t = useTranslations("parent.notifications");
+  const { toast } = useToast();
+  const { icon: Icon, tint } = CAT[rec.category];
+  const [ctx, setCtx] = React.useState("");
+
+  const decided = mode === "applied" || mode === "declined" || mode === "context_added";
+
+  const accept = () => {
+    api.respondToRecommendation(rec.id, "applied");
+    setMode("applied");
+    toast(t("appliedToast", { learner: name }), { tone: "success" });
+  };
+  const sendContext = () => {
+    api.respondToRecommendation(rec.id, "context_added");
+    setMode("context_added");
+    toast(t("contextToast"), { tone: "success" });
+  };
+  const confirmDeny = () => {
+    api.respondToRecommendation(rec.id, "declined");
+    setMode("declined");
+    toast(t("declinedToast"));
+  };
+
+  if (decided) {
+    const accepted = mode === "applied" || mode === "context_added";
+    return (
+      <div className="rounded-[16px] border border-default bg-card p-[18px] shadow-card">
+        <div className="flex items-center gap-3">
+          <span
+            className={cn(
+              "grid size-9 shrink-0 place-items-center rounded-full",
+              accepted ? "bg-emerald-500 text-white" : "bg-slate-200 text-muted-strong",
+            )}
+          >
+            {accepted ? <Check className="size-[18px]" strokeWidth={3} aria-hidden /> : <Undo2 className="size-[17px]" aria-hidden />}
+          </span>
+          <div className="flex-1">
+            <div className="text-[14.5px] font-extrabold text-ink">{rec.title}</div>
+            <div className={cn("text-[12.5px] font-bold", accepted ? "text-emerald-600" : "text-orange-600")}>
+              {mode === "applied" && t("appliedLabel", { learner: name })}
+              {mode === "context_added" && t("contextAddedLabel")}
+              {mode === "declined" && t("declinedLabel")}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMode("open")}
+            className="rounded-lg px-2 py-1 text-[12.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            {t("undo")}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-[16px] border border-default bg-card p-[18px] shadow-card">
+      <div className="mb-2.5 flex items-center gap-3">
+        <span className={cn("grid size-[38px] shrink-0 place-items-center rounded-[11px]", tint)}>
+          <Icon className="size-5" aria-hidden />
+        </span>
+        <div>
+          <span className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+            {t(`category.${rec.category}`)}
+          </span>
+          <div className="text-[15px] font-extrabold text-ink">{rec.title}</div>
+        </div>
+      </div>
+      <p className="mb-2.5 text-[13.5px] leading-relaxed text-muted">{rec.summary}</p>
+
+      <div className="mb-2 flex items-center gap-2.5 rounded-[11px] border border-subtle bg-surface px-3.5 py-2.5">
+        <span className="text-xs font-bold text-muted">{t("proposedChange")}</span>
+        <span className="ml-auto text-[13.5px] font-extrabold text-ink">
+          {t("change", { from: rec.proposedChange.from, to: rec.proposedChange.to })}
+        </span>
+      </div>
+      <div className="mb-3.5 flex items-center gap-1.5 text-xs text-muted-faint">
+        <Check className="size-3.5" aria-hidden /> {rec.evidence}
+      </div>
+
+      {mode === "open" && (
+        <div className="flex flex-wrap gap-2.5">
+          <button
+            type="button"
+            onClick={accept}
+            className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-5 py-2.5 text-[13px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          >
+            <Check className="size-[15px]" strokeWidth={3} aria-hidden /> {t("accept")}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("context")}
+            className="inline-flex items-center gap-1.5 rounded-[11px] border border-subtle bg-card px-[18px] py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <MessageSquarePlus className="size-[15px]" aria-hidden /> {t("addContext")}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("decline")}
+            className="rounded-[11px] px-3.5 py-2.5 text-[13px] font-extrabold text-orange-600 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            {t("deny")}
+          </button>
+        </div>
+      )}
+
+      {mode === "context" && (
+        <div>
+          <textarea
+            rows={2}
+            value={ctx}
+            onChange={(e) => setCtx(e.target.value)}
+            placeholder={t("contextPlaceholder")}
+            className="w-full resize-y rounded-[11px] border border-subtle bg-card p-3 text-[13.5px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          />
+          <div className="mt-2.5 flex gap-2">
+            <button type="button" onClick={sendContext} className="rounded-[11px] bg-primary px-[18px] py-2 text-[13px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+              {t("sendToAivo")}
+            </button>
+            <button type="button" onClick={() => setMode("open")} className="rounded-[11px] px-3 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface">
+              {t("cancel")}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {mode === "decline" && (
+        <div>
+          <input
+            placeholder={t("denyPlaceholder")}
+            className="h-[42px] w-full rounded-[11px] border border-subtle bg-card px-3 text-[13.5px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          />
+          <div className="mt-2.5 flex gap-2">
+            <button type="button" onClick={confirmDeny} className="rounded-[11px] border border-orange-200 bg-card px-[18px] py-2 text-[13px] font-extrabold text-orange-600 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              {t("confirmDeny")}
+            </button>
+            <button type="button" onClick={() => setMode("open")} className="rounded-[11px] px-3 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface">
+              {t("cancel")}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

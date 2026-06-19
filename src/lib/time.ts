@@ -6,6 +6,55 @@ export function weekdayNarrow(iso: string, locale = "en"): string {
   return new Intl.DateTimeFormat(locale, { weekday: "narrow" }).format(d);
 }
 
+const UTC = { timeZone: "UTC" } as const;
+
+/** "May 30, 2025" — short month, numeric day + year (UTC, deterministic). */
+export function formatDate(iso: string, locale = "en"): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return new Intl.DateTimeFormat(locale, { ...UTC, month: "short", day: "numeric", year: "numeric" }).format(d);
+}
+
+/** "May 16" — short month + numeric day. */
+export function monthDayShort(iso: string, locale = "en"): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return new Intl.DateTimeFormat(locale, { ...UTC, month: "short", day: "numeric" }).format(d);
+}
+
+/** "FRI" — 3-letter uppercase weekday. */
+export function weekdayShort(iso: string, locale = "en"): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return new Intl.DateTimeFormat(locale, { ...UTC, weekday: "short" }).format(d).toUpperCase();
+}
+
+/** Numeric day of month, e.g. 16. */
+export function dayOfMonth(iso: string): number {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? 0 : d.getUTCDate();
+}
+
+/** "3:00 – 3:30 PM" — meridiem collapsed when both ends share it. */
+export function formatTimeRange(startIso: string, endIso: string, locale = "en"): string {
+  const s = new Date(startIso), e = new Date(endIso);
+  if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime())) return "";
+  const fmt = (d: Date) => new Intl.DateTimeFormat(locale, { ...UTC, hour: "numeric", minute: "2-digit" }).format(d);
+  const sStr = fmt(s), eStr = fmt(e);
+  const period = (str: string) => str.match(/[AP]M$/i)?.[0] ?? "";
+  if (period(sStr) && period(sStr) === period(eStr)) {
+    return `${sStr.replace(/\s*[AP]M$/i, "")} – ${eStr}`;
+  }
+  return `${sStr} – ${eStr}`;
+}
+
+/** "3:00 PM" — single time. */
+export function formatTime(iso: string, locale = "en"): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return new Intl.DateTimeFormat(locale, { ...UTC, hour: "numeric", minute: "2-digit" }).format(d);
+}
+
 /** "2 hours ago" / "last week" / "May 12" for older dates. */
 export function relativeTime(iso: string, locale = "en"): string {
   const then = new Date(iso).getTime();

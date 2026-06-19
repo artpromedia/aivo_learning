@@ -1,0 +1,239 @@
+"use client";
+
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import { CalendarPlus, ChevronLeft, ChevronRight, Check } from "lucide-react";
+import type { CalendarEvent, Session } from "@/lib/contracts/types";
+import * as api from "@/lib/api";
+import { useResult } from "@/lib/api/useResult";
+import { cn } from "@/lib/cn";
+import { weekdayShort, dayOfMonth, formatTimeRange, monthDayShort } from "@/lib/time";
+import { useToast } from "@/components/primitives/Toast";
+import { Loading } from "@/components/states/Loading";
+import { ErrorState } from "@/components/states/ErrorState";
+import { EmptyState } from "@/components/states/EmptyState";
+import { useParentLearners } from "../ParentLearnerContext";
+
+const KIND_COLOR: Record<Session["kind"], string> = {
+  ai_lesson: "#7C3AED",
+  therapy: "#C2410C",
+  meeting: "#0EA5E9",
+  assessment: "#D97706",
+};
+const FILTER_KINDS: Session["kind"][] = ["ai_lesson", "therapy", "meeting", "assessment"];
+
+function ymd(iso: string) {
+  const d = new Date(iso);
+  return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate() };
+}
+
+export function CalendarView() {
+  const t = useTranslations("parent.calendar");
+  const tc = useTranslations("common");
+  const { activeLearner } = useParentLearners();
+  const { toast } = useToast();
+  const id = activeLearner?.id ?? "";
+  const name = activeLearner?.firstName ?? tc("aLearner");
+
+  const events = useResult(() => api.listCalendarEvents(id, "current"), [id]);
+  const sessions = useResult(() => api.listSessions(id), [id]);
+
+  // Display the month of the earliest event so the schedule is visible.
+  const [cursor, setCursor] = React.useState<{ y: number; m: number } | null>(null);
+  React.useEffect(() => {
+    if (cursor === null && events.status === "success") {
+      const first = [...(events.data ?? [])].sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt))[0];
+      const base = first ? ymd(first.startsAt) : { y: new Date().getUTCFullYear(), m: new Date().getUTCMonth() };
+      setCursor({ y: base.y, m: base.m });
+    }
+  }, [events.status, events.data, cursor]);
+
+  const view = cursor ?? { y: new Date().getUTCFullYear(), m: new Date().getUTCMonth() };
+  const weekdays = t.raw("weekdays") as string[];
+  const monthLabel = new Intl.DateTimeFormat("en", { timeZone: "UTC", month: "long", year: "numeric" }).format(
+    new Date(Date.UTC(view.y, view.m, 1)),
+  );
+
+  const firstWeekday = new Date(Date.UTC(view.y, view.m, 1)).getUTCDay();
+  const daysInMonth = new Date(Date.UTC(view.y, view.m + 1, 0)).getUTCDate();
+  const cells: (number | null)[] = [
+    ...Array.from({ length: firstWeekday }, () => null),
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+  ];
+  while (cells.length % 7 !== 0) cells.push(null);
+
+  const eventsByDay = (day: number) =>
+    (events.data ?? []).filter((e) => {
+      const d = ymd(e.startsAt);
+      return d.y === view.y && d.m === view.m && d.d === day;
+    });
+
+  const today = ymd(new Date().toISOString());
+  const move = (delta: number) => {
+    const d = new Date(Date.UTC(view.y, view.m + delta, 1));
+    setCursor({ y: d.getUTCFullYear(), m: d.getUTCMonth() });
+  };
+
+  const upcoming = [...(sessions.data ?? [])].sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt));
+  const focus = upcoming[0];
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
+          <p className="mt-1 text-[15px] text-muted">{t("subtitle", { learner: name })}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => toast(t("added"), { tone: "success" })}
+          className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-[18px] py-2.5 text-[13.5px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        >
+          <CalendarPlus className="size-4" aria-hidden /> {t("addToCalendar")}
+        </button>
+      </div>
+
+      <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+        {/* month grid */}
+        <div className="rounded-[18px] border border-default bg-card p-[18px] shadow-card">
+          {events.status === "loading" && <Loading label={tc("states.loading")} />}
+          {events.status === "error" && (
+            <ErrorState title={t("errorTitle")} onRetry={events.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />
+          )}
+          {events.status === "success" && (
+            <>
+              <div className="mb-3.5 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <button type="button" onClick={() => move(-1)} aria-label="Previous month" className="grid size-8 place-items-center rounded-[9px] border border-default bg-card text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                    <ChevronLeft className="size-4" aria-hidden />
+                  </button>
+                  <span className="font-heading text-[18px] font-bold text-ink">{monthLabel}</span>
+                  <button type="button" onClick={() => move(1)} aria-label="Next month" className="grid size-8 place-items-center rounded-[9px] border border-default bg-card text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                    <ChevronRight className="size-4" aria-hidden />
+                  </button>
+                  <button type="button" onClick={() => setCursor({ y: today.y, m: today.m })} className="ml-1.5 rounded-[9px] border border-default bg-card px-3 py-1.5 text-[12.5px] font-bold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                    {t("today")}
+                  </button>
+                </div>
+                <div className="hidden rounded-[10px] bg-primary/10 p-[3px] sm:flex">
+                  <span className="rounded-lg bg-primary px-3.5 py-1.5 text-[12.5px] font-extrabold text-white">{t("views.month")}</span>
+                  <span className="px-3.5 py-1.5 text-[12.5px] font-bold text-primary">{t("views.week")}</span>
+                  <span className="px-3.5 py-1.5 text-[12.5px] font-bold text-primary">{t("views.agenda")}</span>
+                </div>
+              </div>
+
+              <div className="mb-1.5 grid grid-cols-7 gap-1.5">
+                {weekdays.map((w) => (
+                  <div key={w} className="py-1 text-center text-[11px] font-extrabold text-muted-faint">{w}</div>
+                ))}
+              </div>
+              <div className="grid grid-cols-7 gap-1.5">
+                {cells.map((day, i) => {
+                  const isToday = day != null && view.y === today.y && view.m === today.m && day === today.d;
+                  return (
+                    <div
+                      key={i}
+                      className={cn(
+                        "min-h-[78px] rounded-[10px] border p-1.5",
+                        day == null ? "border-transparent" : "border-subtle bg-surface/40",
+                        isToday && "border-primary bg-primary/5",
+                      )}
+                    >
+                      {day != null && (
+                        <>
+                          <div className={cn("mb-1 text-[11px] font-bold", isToday ? "text-primary" : "text-muted-strong")}>{day}</div>
+                          <div className="flex flex-col gap-1">
+                            {eventsByDay(day).map((e) => (
+                              <EventChip key={e.id} event={e} />
+                            ))}
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* right rail */}
+        <div className="flex flex-col gap-4">
+          <div className="rounded-[18px] border border-default bg-card p-[18px] shadow-card">
+            <div className="mb-3 font-heading text-[15px] font-bold text-ink">{t("upcoming")}</div>
+            {sessions.status === "loading" && <div className="py-2"><Loading label={tc("states.loading")} card={false} /></div>}
+            {sessions.status === "error" && (
+              <button type="button" onClick={sessions.reload} className="text-[13px] font-extrabold text-primary hover:underline">{tc("actions.tryAgain")}</button>
+            )}
+            {sessions.status === "success" && upcoming.length === 0 && (
+              <EmptyState title={t("empty")} body={t("emptyBody", { learner: name })} variant="compact" />
+            )}
+            {sessions.status === "success" && upcoming.length > 0 && (
+              <div className="flex flex-col gap-3">
+                {upcoming.slice(0, 3).map((s) => (
+                  <div key={s.id} className="flex gap-2.5">
+                    <div className="shrink-0 text-center">
+                      <div className="text-[10px] font-extrabold text-muted-faint">{weekdayShort(s.startsAt)}</div>
+                      <div className="text-[15px] font-extrabold text-ink">{dayOfMonth(s.startsAt)}</div>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs text-muted">{formatTimeRange(s.startsAt, s.endsAt)}</div>
+                      <div className="text-[13px] font-bold text-ink">{s.title}</div>
+                      <span
+                        className="mt-0.5 inline-block rounded-pill px-2 py-0.5 text-[10px] font-extrabold"
+                        style={{ background: `color-mix(in srgb, ${KIND_COLOR[s.kind]} 12%, white)`, color: KIND_COLOR[s.kind] }}
+                      >
+                        {t(`tag.${s.kind}`)}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-[18px] border border-default bg-card p-[18px] shadow-card">
+            <div className="mb-3 font-heading text-[15px] font-bold text-ink">{t("filtersTitle")}</div>
+            <div className="flex flex-col gap-2.5">
+              {FILTER_KINDS.map((k) => (
+                <label key={k} className="flex cursor-pointer items-center gap-2.5 text-[13px] font-bold text-muted-strong">
+                  <span className="grid size-[18px] place-items-center rounded-[5px]" style={{ background: KIND_COLOR[k] }}>
+                    <Check className="size-3 text-white" strokeWidth={3.2} aria-hidden />
+                  </span>
+                  {t(`filters.${k}`)}
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {focus && (
+            <div className="parent-hero rounded-[18px] border border-[var(--parent-hero-border)] p-[18px]">
+              <div className="font-heading text-sm font-bold text-primary-dark">
+                {t("dailyFocusLabel", { date: monthDayShort(focus.startsAt) })}
+              </div>
+              <div className="mt-2 text-[13.5px] font-extrabold text-ink">{focus.title}</div>
+              <div className="text-xs text-muted">{focus.focus ?? t("tag." + focus.kind)}</div>
+              <p className="mt-2 text-[12.5px] leading-relaxed text-muted">
+                <b>{t("goalLabel")}</b> {t("dailyFocusGoal")}
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function EventChip({ event }: { event: CalendarEvent }) {
+  const color = event.color;
+  return (
+    <div
+      className="truncate rounded-[6px] px-1.5 py-1 text-[10px] font-bold leading-tight"
+      style={{ background: `color-mix(in srgb, ${color} 14%, white)`, color }}
+      title={event.title}
+    >
+      <div className="opacity-80">{formatTimeRange(event.startsAt, event.endsAt).split(" – ")[0]}</div>
+      <div className="truncate text-ink-2">{event.title}</div>
+    </div>
+  );
+}

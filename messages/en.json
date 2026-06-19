@@ -8,6 +8,7 @@
   "common": {
     "appName": "AIVO Learning",
     "tagline": "AI-powered adaptive learning for every child",
+    "aLearner": "your learner",
     "actions": {
       "save": "Save", "cancel": "Cancel", "continue": "Continue", "back": "Back",
       "next": "Next", "done": "Done", "edit": "Edit", "delete": "Delete", "remove": "Remove",
@@ -248,7 +249,18 @@
   },
 
   "parent": {
-    "nav": { "home": "Home", "learners": "Learners", "sessions": "Sessions", "calendar": "Calendar", "messages": "Messages", "reports": "Reports", "resources": "Resources", "privacy": "Privacy", "notifications": "Notifications", "settings": "Settings" },
+    "nav": {
+      "home": "Home",
+      "learners": "Learners",
+      "sessions": "Sessions",
+      "calendar": "Calendar",
+      "messages": "Messages",
+      "reports": "Reports",
+      "resources": "Resources",
+      "privacy": "Privacy",
+      "notifications": "Notifications",
+      "settings": "Settings"
+    },
     "home": {
       "greeting": "Hi, {name}.",
       "subgreeting": "{learner} is ready for today’s mission.",
@@ -259,13 +271,31 @@
       "ageGrade": "Age {age} · Grade {grade}",
       "thisWeek": "This week",
       "glance": "Today at a glance",
-      "metrics": { "dayStreak": "Day streak", "lessonsToday": "Lessons today", "timeToday": "Time today", "skillsMastered": "Skills mastered" },
-      "metricDesc": { "dayStreak": "Keep the momentum going", "lessonsToday": "Completed today", "timeToday": "Focused learning", "skillsMastered": "On grade or above" },
+      "metrics": {
+        "dayStreak": "Day streak",
+        "lessonsToday": "Lessons today",
+        "timeToday": "Time today",
+        "skillsMastered": "Skills mastered"
+      },
+      "metricDesc": {
+        "dayStreak": "Keep the momentum going",
+        "lessonsToday": "Completed today",
+        "timeToday": "Focused learning",
+        "skillsMastered": "On grade or above"
+      },
       "minutes": "{count}m",
       "iepReports": "IEP reports",
       "downloadPdf": "Download PDF",
-      "iep": { "overallMastery": "Overall mastery", "lessonsDone": "Lessons done", "supports": "IEP supports", "supportsValue": "{count} on", "active": "Active", "delta30d": "{delta} · 30d" },
-      "liveUpdates": "Live updates", "live": "Live",
+      "iep": {
+        "overallMastery": "Overall mastery",
+        "lessonsDone": "Lessons done",
+        "supports": "IEP supports",
+        "supportsValue": "{count} on",
+        "active": "Active",
+        "delta30d": "{delta} · 30d"
+      },
+      "liveUpdates": "Live updates",
+      "live": "Live",
       "liveSubtitle": "Real-time activity from {learner}’s learning.",
       "liveEmpty": "No new activity yet.",
       "nextSession": "Next session",
@@ -276,7 +306,12 @@
       "recentActivity": "Recent activity",
       "noRecentActivity": "No recent lessons yet.",
       "quickActions": "Quick actions",
-      "qa": { "viewReports": "View reports", "schedule": "Schedule", "messageTeam": "Message team", "careTeam": "Care team" },
+      "qa": {
+        "viewReports": "View reports",
+        "schedule": "Schedule",
+        "messageTeam": "Message team",
+        "careTeam": "Care team"
+      },
       "viewFullIep": "View full IEP report",
       "switchLearner": "Switch learner",
       "manageLearners": "Manage learners",
@@ -302,7 +337,11 @@
       "signOut": "Sign out",
       "encourageTitle": "You’re doing amazing!",
       "encourageBody": "Your support helps {learner} grow every day.",
-      "sensoryOptions": { "calm": "Calm", "standard": "Standard", "focus": "Focus mode" }
+      "sensoryOptions": {
+        "calm": "Calm",
+        "standard": "Standard",
+        "focus": "Focus mode"
+      }
     },
     "learnerProfile": {
       "back": "Back to dashboard",
@@ -310,66 +349,777 @@
       "meta": "Age {age} · Grade {grade} · {streak}-day streak · Reading & Math focus",
       "openLearning": "Open learning →",
       "notFound": "We couldn’t find that learner.",
-      "tabs": { "overview": "Overview", "iep": "Goals (IEP)", "progress": "Progress", "gradebook": "Gradebook", "homework": "Homework", "brain": "Brain Clone", "team": "Team" },
+      "tabs": {
+        "overview": "Overview",
+        "iep": "Goals (IEP)",
+        "progress": "Progress",
+        "gradebook": "Gradebook",
+        "homework": "Homework",
+        "brain": "Brain Clone",
+        "team": "Team"
+      },
       "overview": {
-        "overallMastery": "Overall mastery", "activeGoals": "Active goals", "lessons30d": "Lessons (30d)", "careTeam": "Care team",
+        "overallMastery": "Overall mastery",
+        "activeGoals": "Active goals",
+        "lessons30d": "Lessons (30d)",
+        "careTeam": "Care team",
         "persona": "AIVO tutor persona: {persona}",
         "personaBody": "{name} responds best to encouragement and gentle pacing with frequent wins. The tutor keeps sessions short, celebrates effort, and offers calm breaks.",
         "viewBrain": "View brain profile →",
         "workingWell": "What’s working well",
-        "well": { "one": "Great progress in phonics", "two": "More confident during lessons", "three": "Using self-regulation strategies" }
+        "well": {
+          "one": "Great progress in phonics",
+          "two": "More confident during lessons",
+          "three": "Using self-regulation strategies"
+        }
       },
       "iep": {
         "glance": "IEP at a glance",
         "glanceBody": "Review {name}’s individualized goals, track progress, and see the evidence of growth. Last updated {date}.",
-        "active": "Active", "completed": "Completed", "goalAreas": "Goal areas", "download": "Download IEP notes (PDF)",
-        "progress": "Progress", "evidence": "Evidence", "nextReview": "Next review", "sessions": "{done} of {total} sessions",
-        "focusAreas": "Our focus areas", "accommodations": "Active accommodations",
-        "empty": "No IEP goals yet", "emptyBody": "Goals appear here once {name}’s IEP is set up."
+        "active": "Active",
+        "completed": "Completed",
+        "goalAreas": "Goal areas",
+        "download": "Download IEP notes (PDF)",
+        "progress": "Progress",
+        "evidence": "Evidence",
+        "nextReview": "Next review",
+        "sessions": "{done} of {total} sessions",
+        "focusAreas": "Our focus areas",
+        "accommodations": "Active accommodations",
+        "empty": "No IEP goals yet",
+        "emptyBody": "Goals appear here once {name}’s IEP is set up."
       },
       "progress": {
-        "masteryBySubject": "Mastery by subject", "growthTitle": "This month’s growth",
+        "masteryBySubject": "Mastery by subject",
+        "growthTitle": "This month’s growth",
         "growthBody": "Reading is {name}’s strongest gain this month. Math facts are getting faster and more confident.",
-        "skills": "Skills", "onGrade": "On grade level", "tracked": "Tracked total", "stretching": "Stretching",
+        "skills": "Skills",
+        "onGrade": "On grade level",
+        "tracked": "Tracked total",
+        "stretching": "Stretching",
         "empty": "No progress data yet"
       },
       "gradebook": {
-        "title": "Gradebook", "subtitle": "Scores reflect mastery, not ranking — starting points AIVO uses to plan.",
-        "assignment": "Assignment", "subject": "Subject", "status": "Status", "graded": "Graded", "inProgress": "In progress", "ready": "Ready",
+        "title": "Gradebook",
+        "subtitle": "Scores reflect mastery, not ranking — starting points AIVO uses to plan.",
+        "assignment": "Assignment",
+        "subject": "Subject",
+        "status": "Status",
+        "graded": "Graded",
+        "inProgress": "In progress",
+        "ready": "Ready",
         "empty": "No graded work yet"
       },
       "homework": {
         "note": "Homework is light and optional — short, calm practice that builds on what {name} did in class. No pressure.",
-        "continue": "Continue", "start": "Start", "view": "View", "empty": "No homework right now"
+        "continue": "Continue",
+        "start": "Start",
+        "view": "View",
+        "empty": "No homework right now"
       },
       "brain": {
         "persona": "Recommended tutor persona: {persona}",
         "personaBody": "{name} responds best to encouragement and gentle pacing with frequent wins. Generated from your assessment and shared IEP.",
-        "aiGenerated": "AI-generated", "assessmentOk": "Assessment ✓", "iepOk": "IEP ✓", "approved": "Brain clone approved",
-        "reviewAdjust": "Review & adjust", "regenerate": "Regenerate",
-        "regenTitle": "Regenerate {name}’s brain profile?", "regenBody": "This rebuilds the model from your latest assessment and IEP. The clone returns to review before it’s applied.",
-        "regenNow": "Regenerate now", "cancel": "Cancel",
+        "aiGenerated": "AI-generated",
+        "assessmentOk": "Assessment ✓",
+        "iepOk": "IEP ✓",
+        "approved": "Brain clone approved",
+        "reviewAdjust": "Review & adjust",
+        "regenerate": "Regenerate",
+        "regenTitle": "Regenerate {name}’s brain profile?",
+        "regenBody": "This rebuilds the model from your latest assessment and IEP. The clone returns to review before it’s applied.",
+        "regenNow": "Regenerate now",
+        "cancel": "Cancel",
         "learningProfile": "Learning profile",
-        "sensory": "Sensory profile", "pattern": "Pattern", "sensitivities": "Sensitivities",
-        "attention": "Attention", "focusWindow": "Focus window", "breaks": "Breaks", "movementHelps": "Movement helps", "yes": "Yes",
-        "comfort": "Comfort", "reading": "Reading", "math": "Math", "minutes": "{count} min",
-        "modalities": "Preferred modalities", "supportDefaults": "Support defaults", "on": "On",
-        "motivation": "Motivation", "rewardsHelp": "Rewards that help", "avoid": "Avoid", "avoidValue": "Time pressure",
+        "sensory": "Sensory profile",
+        "pattern": "Pattern",
+        "sensitivities": "Sensitivities",
+        "attention": "Attention",
+        "focusWindow": "Focus window",
+        "breaks": "Breaks",
+        "movementHelps": "Movement helps",
+        "yes": "Yes",
+        "comfort": "Comfort",
+        "reading": "Reading",
+        "math": "Math",
+        "minutes": "{count} min",
+        "modalities": "Preferred modalities",
+        "supportDefaults": "Support defaults",
+        "on": "On",
+        "motivation": "Motivation",
+        "rewardsHelp": "Rewards that help",
+        "avoid": "Avoid",
+        "avoidValue": "Time pressure",
         "subjectsGlance": "Subjects at a glance"
       },
       "team": {
-        "title": "{name}’s care team", "subtitle": "Everyone sees only what you allow.",
-        "inviteManage": "Invite & manage", "empty": "No team members yet"
+        "title": "{name}’s care team",
+        "subtitle": "Everyone sees only what you allow.",
+        "inviteManage": "Invite & manage",
+        "empty": "No team members yet"
       }
     },
-    "messages": { "title": "Messages", "subtitle": "Stay connected with {learner}’s care team.", "search": "Search messages…", "tabs": { "all": "All", "unread": "Unread ({count})", "archived": "Archived" }, "emptyTitle": "No messages yet", "emptyBody": "When your care team reaches out, you’ll see it here.", "caughtUp": "You’re all caught up", "composer": "Type your message…", "secure": "Messages are secure and private." },
-    "reports": { "title": "Reports", "subtitle": "View, download, and share {learner}’s progress reports.", "empty": "No reports yet", "requestCustom": "Request custom report" },
+    "messages": {
+      "title": "Messages",
+      "subtitle": "Stay connected with {learner}’s care team.",
+      "search": "Search messages…",
+      "tabs": {
+        "all": "All",
+        "unread": "Unread ({count})",
+        "archived": "Archived"
+      },
+      "emptyTitle": "No messages yet",
+      "emptyBody": "When your care team reaches out, you’ll see it here.",
+      "caughtUp": "You’re all caught up",
+      "composer": "Type your message…",
+      "secure": "Messages are secure and private.",
+      "today": "TODAY",
+      "online": "Online now",
+      "send": "Send",
+      "errorTitle": "We couldn’t load messages",
+      "selectTitle": "Select a conversation",
+      "selectBody": "Choose someone from your care team to read and reply to messages.",
+      "highlights": {
+        "title": "This week’s highlights",
+        "fluency": "Reading fluency improving",
+        "fluencyVal": "↑ 18%",
+        "timeOnTask": "Time on task increased",
+        "timeVal": "↑ 15 min",
+        "sightWords": "2 new sight words mastered",
+        "sightVal": "Great job!"
+      }
+    },
+    "reports": {
+      "title": "Reports",
+      "subtitle": "View, download, and share {learner}’s progress reports.",
+      "tabs": {
+        "all": "All reports",
+        "progress": "Progress",
+        "iep": "IEP",
+        "custom": "Custom"
+      },
+      "trustTitle": "Reports you can trust",
+      "trustBody": "Every number is read from real learning data and aligned to {learner}’s IEP goals — starting points for planning, never grades.",
+      "kpis": {
+        "mastery": "Overall mastery",
+        "lessons": "Lessons completed",
+        "skills": "Skills tracked",
+        "supports": "IEP supports"
+      },
+      "deltaPct": "↑ {pct}% · 30d",
+      "deltaCount": "↑ {count} · 30d",
+      "supportsOn": "{count} on",
+      "allTime": "All time",
+      "active": "Active",
+      "filters": {
+        "allTypes": "All report types",
+        "last90": "Last 90 days",
+        "search": "Search reports…"
+      },
+      "reportType": {
+        "progress": "Progress report",
+        "iep": "IEP goals report",
+        "subject": "Subject report",
+        "therapy": "Therapy report",
+        "assessment": "Assessment report"
+      },
+      "reportDesc": {
+        "progress": "A plain-language summary of recent growth.",
+        "iep": "Goal-by-goal progress aligned to the IEP.",
+        "subject": "A focused look at one subject area.",
+        "therapy": "Notes and progress from therapy sessions.",
+        "assessment": "Results from the initial learning assessment."
+      },
+      "generated": "Generated",
+      "view": "View",
+      "plainTitle": "Recent lessons, in plain language",
+      "plain1Title": "{learner} matched 9 of 10 letter sounds with calm focus.",
+      "plain1Tag": "Reading",
+      "plain1Body": "Next: blend two-letter sounds into short words — keep sessions to 10 minutes.",
+      "plain2Title": "Addition facts to 10 are getting quicker and more confident.",
+      "plain2Tag": "Math",
+      "plain2Body": "Next: introduce doubles (2+2, 3+3) with the number line he likes.",
+      "customTitle": "Need a custom report for a meeting or IEP review?",
+      "customBody": "Our team can tailor a report to your needs.",
+      "requestCustom": "Request custom report",
+      "requested": "Request received — we’ll email you when your custom report is ready.",
+      "empty": "No reports yet",
+      "emptyBody": "When AIVO generates a report for {learner}, it’ll appear here.",
+      "errorTitle": "We couldn’t load reports"
+    },
     "settings": {
       "title": "Settings",
-      "tabs": { "account": "Account", "accessibility": "Accessibility", "notifications": "Notifications", "privacy": "Privacy & data", "billing": "Billing & plan", "team": "Team", "security": "Security" },
-      "billing": { "plan": "Family Plan", "active": "Active", "managePlan": "Manage plan", "viewInvoices": "View invoices", "cancel": "Cancel subscription", "paymentFailed": "Payment failed", "paymentFailedBody": "{card} was declined. Update your card to keep {learner}’s learning uninterrupted.", "updatePayment": "Update payment method", "cancelReason": "What’s the main reason?", "keepPlan": "Keep my plan", "confirmCancel": "Confirm cancellation", "cancelledTitle": "Your subscription is cancelled", "reactivate": "Reactivate plan" }
+      "subtitle": "Manage your account, preferences, and {learner}’s learning experience.",
+      "savedToast": "Saved — your changes are live.",
+      "tabs": {
+        "account": "Account",
+        "accessibility": "Accessibility",
+        "notifications": "Notifications",
+        "privacy": "Privacy & data",
+        "billing": "Billing & plan",
+        "team": "Team",
+        "security": "Security"
+      },
+      "account": {
+        "nav": {
+          "profile": "Profile",
+          "family": "Family",
+          "communication": "Communication",
+          "connected": "Connected accounts",
+          "export": "Export data",
+          "delete": "Delete account"
+        },
+        "profile": {
+          "title": "Profile information",
+          "desc": "Update your personal information and account details.",
+          "edit": "Edit profile",
+          "fullName": "Full name",
+          "phone": "Phone",
+          "phoneValue": "(555) 123-4567",
+          "email": "Email",
+          "role": "Role",
+          "roleValue": "Primary Parent",
+          "langRegionTitle": "Language & region",
+          "language": "Language",
+          "languageValue": "English (United States)",
+          "timezone": "Time zone",
+          "timezoneValue": "(GMT-7:00) Pacific Time"
+        },
+        "familyOverview": {
+          "title": "Family overview",
+          "desc": "You have {count} learners in your family.",
+          "manage": "Manage learners",
+          "active": "Active",
+          "inactive": "Inactive",
+          "latestActivity": "Latest activity"
+        },
+        "privacyCard": {
+          "title": "Your privacy and trust matter",
+          "body": "We are committed to protecting your family’s information and giving you control.",
+          "review": "Review privacy settings"
+        },
+        "family": {
+          "title": "Family information",
+          "desc": "Guardians and emergency contacts for your family.",
+          "guardians": "Guardians",
+          "you": "You",
+          "invited": "Invited",
+          "primaryParent": "Primary parent",
+          "parent": "Parent",
+          "addGuardian": "+ Add a guardian",
+          "emergencyContact": "Emergency contact",
+          "emergencyValue": "Michael Hamilton · (555) 987-6543",
+          "homeRegion": "Home region",
+          "homeRegionValue": "San Francisco, CA · Pacific Time"
+        },
+        "communication": {
+          "title": "Communication preferences",
+          "desc": "How and when AIVO and your care team reach you.",
+          "preferredMethod": "Preferred contact method",
+          "email": "Email",
+          "phone": "Phone",
+          "sms": "SMS",
+          "quietHoursTitle": "Quiet hours",
+          "quietHoursDesc": "No notifications 9:00 PM – 7:00 AM.",
+          "careTeamTitle": "Care-team updates",
+          "careTeamDesc": "Email me when a teammate posts an update.",
+          "commLanguage": "Communication language",
+          "commLanguageValue": "English (United States)"
+        },
+        "connected": {
+          "title": "Connected accounts",
+          "desc": "Sign in faster and sync where you allow it.",
+          "connected": "Connected",
+          "disconnect": "Disconnect",
+          "connect": "Connect",
+          "notConnected": "Not connected",
+          "google": "Google",
+          "googleAccount": "sarah.hamilton@gmail.com",
+          "microsoft": "Microsoft",
+          "clever": "Clever (School SSO)",
+          "cleverAccount": "Lincoln Elementary School"
+        },
+        "export": {
+          "title": "Export your data",
+          "desc": "Download a portable copy of your family’s information.",
+          "whatToInclude": "What to include",
+          "include": {
+            "reports": "Reports",
+            "iep": "IEP & goals",
+            "messages": "Messages",
+            "history": "Learning history"
+          },
+          "format": "Format",
+          "requestExport": "Request export",
+          "requestedTitle": "Export requested.",
+          "requestedBody": "We’re preparing your data and will email {email} when it’s ready — usually within 24 hours.",
+          "recentExports": "Recent exports",
+          "ready": "Ready",
+          "expired": "Expired",
+          "download": "Download",
+          "export1": "Apr 2, 2025 · PDF",
+          "export2": "Jan 15, 2025 · CSV"
+        },
+        "deleteAccount": {
+          "title": "Delete account",
+          "body": "This permanently deletes your account and all learner data. It cannot be undone.",
+          "whatRemoved": "What gets removed",
+          "items": [
+            "Learner profiles and learning history",
+            "All reports, IEP goals, and progress data",
+            "Messages with your care team",
+            "Billing details (after final invoice)"
+          ],
+          "deleteBtn": "Delete my account",
+          "cancelInstead": "Cancel subscription instead",
+          "confirmTitle": "Delete your account?",
+          "confirmBody": "This permanently removes all family data. This cannot be undone.",
+          "confirmBtn": "Delete account"
+        },
+        "rail": {
+          "a11yTitle": "Accessibility quick settings",
+          "a11yDesc": "Quick access to {learner}’s key accessibility preferences.",
+          "textSize": "Text size",
+          "textSizeValue": "Large",
+          "textSpacing": "Text spacing",
+          "textSpacingValue": "Wider",
+          "font": "Font",
+          "fontValue": "Atkinson Hyperlegible",
+          "colorTheme": "Color theme",
+          "colorThemeValue": "Calm",
+          "audioSupport": "Audio support",
+          "audioValue": "Enabled",
+          "manageAll": "Manage all accessibility",
+          "notifTitle": "Notifications",
+          "notifBody": "Stay informed about {learner}’s progress and important updates.",
+          "notifBtn": "Manage notifications",
+          "helpTitle": "Need help?",
+          "helpBody": "Our care team is here to support you.",
+          "helpBtn": "Visit help center"
+        }
+      },
+      "accessibility": {
+        "title": "{learner}’s accessibility",
+        "desc": "These preferences apply across every lesson, the tutor, and homework.",
+        "textSize": "Text size",
+        "textSizeDesc": "Comfortable reading size.",
+        "sizeDefault": "Default",
+        "sizeLarge": "Large",
+        "sizeXl": "Extra large",
+        "textSpacing": "Text spacing",
+        "textSpacingDesc": "Space between letters and lines.",
+        "spacingDefault": "Default",
+        "spacingWide": "Wide",
+        "spacingWider": "Wider",
+        "font": "Font",
+        "fontDesc": "A highly legible typeface helps many readers.",
+        "fontSystem": "System",
+        "fontAtkinson": "Atkinson",
+        "fontDyslexic": "OpenDyslexic",
+        "colorTheme": "Color theme",
+        "colorThemeDesc": "Calm reduces brightness and saturation.",
+        "themeCalm": "Calm",
+        "themeBright": "Bright",
+        "themeContrast": "High contrast",
+        "readAloud": "Read-aloud audio",
+        "readAloudDesc": "The tutor can read text and questions aloud.",
+        "captions": "Captions",
+        "captionsDesc": "Show captions on any spoken content.",
+        "reduceMotion": "Reduce motion",
+        "reduceMotionDesc": "Minimize animations and movement."
+      },
+      "notifPrefs": {
+        "title": "Notification preferences",
+        "desc": "Choose how you’d like to hear about each kind of update.",
+        "email": "Email",
+        "push": "Push",
+        "sms": "SMS",
+        "rows": [
+          {
+            "label": "Progress updates",
+            "desc": "Weekly summaries and milestones."
+          },
+          {
+            "label": "Messages",
+            "desc": "New messages from your care team."
+          },
+          {
+            "label": "Session reminders",
+            "desc": "Upcoming lessons and therapy."
+          },
+          {
+            "label": "AIVO recommendations",
+            "desc": "New suggestions to review."
+          },
+          {
+            "label": "Billing",
+            "desc": "Receipts and payment alerts."
+          }
+        ]
+      },
+      "privacyTab": {
+        "consentTitle": "Consent",
+        "consentBody": "Change what data and AI features you allow per learner.",
+        "exportTitle": "Export",
+        "exportBody": "Download a portable copy of your family’s data.",
+        "deleteTitle": "Delete",
+        "deleteBody": "Request deletion of specific data or your account.",
+        "openCenter": "Open full privacy center"
+      },
+      "billing": {
+        "planName": "Family Plan",
+        "active": "Active",
+        "pastDue": "Past due",
+        "planDesc": "Up to 4 learners · all subjects · full care-team access.",
+        "perMo": "/mo",
+        "nextBilling": "Next billing {date}",
+        "managePlan": "Manage plan",
+        "viewInvoices": "View invoices",
+        "paymentMethodTitle": "Payment method",
+        "expires": "Expires {month}/{year}",
+        "update": "Update",
+        "paymentUpdated": "Payment method updated.",
+        "historyTitle": "Billing history",
+        "receipt": "Receipt",
+        "cancelTitle": "Cancel subscription",
+        "cancelBody": "You can cancel anytime — {learner} keeps access until the end of your billing period.",
+        "cancel": "Cancel subscription",
+        "paymentFailed": "Payment failed",
+        "paymentFailedBody": "{card} was declined. Update your card to keep {learner}’s learning uninterrupted.",
+        "updatePayment": "Update payment method",
+        "backToBilling": "Back to billing",
+        "choosePlan": "Choose your plan",
+        "choosePlanSub": "Upgrades apply right away; downgrades take effect next cycle.",
+        "monthly": "Monthly",
+        "yearly": "Yearly · save 20%",
+        "current": "Current",
+        "currentPlanBtn": "Current plan",
+        "upgradeBtn": "Switch to this plan",
+        "planChanged": "Plan updated — changes are live.",
+        "invoicesTitle": "Invoices",
+        "downloadAll": "Download all",
+        "colDate": "Date",
+        "colDesc": "Description",
+        "colAmount": "Amount",
+        "colStatus": "Status",
+        "invoiceDesc": "Family Plan · monthly",
+        "paid": "Paid",
+        "open": "Open",
+        "failed": "Failed",
+        "pdf": "PDF",
+        "cancelHeading": "We’re sorry to see you go",
+        "cancelSub": "Before you cancel — what’s the main reason? This helps us improve for families like yours.",
+        "reasons": [
+          "Too expensive",
+          "Not using it enough",
+          "Missing features I need",
+          "Found another tool",
+          "Taking a break"
+        ],
+        "whatYouLose": "What you’ll lose:",
+        "whatYouLoseBody": "personalized AI lessons, IEP progress tracking, care-team collaboration, and {learner}’s learning history after the period ends.",
+        "keepPlan": "Keep my plan",
+        "confirmCancel": "Confirm cancellation",
+        "cancelledTitle": "Your subscription is cancelled",
+        "cancelledBody": "{learner} keeps full access until {date}. After that, the Family Plan won’t renew and billing stops. You can reactivate anytime before then.",
+        "reactivate": "Reactivate plan",
+        "cancelledToast": "Subscription cancelled",
+        "reactivatedToast": "Welcome back — your plan is active again."
+      },
+      "team": {
+        "title": "Care team",
+        "desc": "People who support {learner}. They see only what you allow.",
+        "manageTeam": "Manage team",
+        "status": {
+          "contributed": "Contributed",
+          "accepted": "On the team",
+          "invited": "Invited"
+        },
+        "role": {
+          "teacher": "Teacher",
+          "therapist": "Therapist",
+          "caregiver": "Caregiver"
+        }
+      },
+      "security": {
+        "passwordTitle": "Password",
+        "passwordDesc": "Last changed 3 months ago.",
+        "change": "Change",
+        "twoFactorTitle": "Two-factor authentication",
+        "twoFactorOn": "On",
+        "twoFactorDesc": "Adds a code at sign-in for extra security.",
+        "manage": "Manage",
+        "sessionsTitle": "Active sessions",
+        "thisDevice": "This device",
+        "device1": "MacBook · Chrome",
+        "device1Meta": "San Francisco, CA · Active now",
+        "device2": "iPhone · AIVO app",
+        "device2Meta": "San Francisco, CA · 2 hours ago",
+        "signOutDevice": "Sign out",
+        "signOutAll": "Sign out of all other devices"
+      }
     },
-    "recommendations": { "title": "Recommendations for {learner}", "toReview": "{count} to review", "accept": "Accept", "addContext": "Add context", "deny": "Deny", "accepted": "Accepted — applied to {learner}’s plan", "declined": "Declined — AIVO won’t apply this", "undo": "Undo", "empty": "You’re all caught up" }
+    "recommendations": {
+      "title": "Recommendations for {learner}",
+      "toReview": "{count} to review",
+      "accept": "Accept",
+      "addContext": "Add context",
+      "deny": "Deny",
+      "accepted": "Accepted — applied to {learner}’s plan",
+      "declined": "Declined — AIVO won’t apply this",
+      "undo": "Undo",
+      "empty": "You’re all caught up"
+    },
+    "calendar": {
+      "title": "Calendar",
+      "subtitle": "See {learner}’s lessons, sessions, and important dates in one place.",
+      "addToCalendar": "Add to calendar",
+      "today": "Today",
+      "added": "Added to your calendar.",
+      "views": {
+        "month": "Month",
+        "week": "Week",
+        "agenda": "Agenda"
+      },
+      "weekdays": [
+        "Sun",
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat"
+      ],
+      "upcoming": "Upcoming this week",
+      "viewFullWeek": "View full week",
+      "filtersTitle": "Filters",
+      "filters": {
+        "ai_lesson": "AI Lessons",
+        "therapy": "Therapy",
+        "meeting": "Meetings",
+        "assessment": "Assessments"
+      },
+      "dailyFocusLabel": "Daily focus · {date}",
+      "goalLabel": "Goal:",
+      "dailyFocusGoal": "Improve understanding of main idea and key details.",
+      "onlineWith": "{time} · Online with AIVO Tutor",
+      "tag": {
+        "ai_lesson": "AI Lesson",
+        "therapy": "Therapy",
+        "meeting": "Meeting",
+        "assessment": "Assessment"
+      },
+      "empty": "Nothing scheduled",
+      "emptyBody": "When {learner} has lessons or sessions, they’ll show up here.",
+      "errorTitle": "We couldn’t load the calendar"
+    },
+    "resources": {
+      "title": "Resources",
+      "subtitle": "Explore guides, tips, and support tools for {learner}’s learning journey.",
+      "recommendedFor": "Recommended for {learner}",
+      "readGuide": "Read guide",
+      "categories": {
+        "all": "All",
+        "learningTips": "Learning Tips",
+        "iepSupport": "IEP Support",
+        "homeStrategies": "Home Strategies",
+        "communication": "Communication",
+        "downloads": "Downloads"
+      },
+      "search": "Search resources…",
+      "savedTitle": "Saved resources",
+      "saved": {
+        "iepChecklist": "IEP meeting checklist",
+        "visualSchedule": "Visual schedule guide",
+        "readingRoutines": "10-minute reading routines"
+      },
+      "helpTitle": "Need personalized help?",
+      "helpBody": "Our care team is here with resources, strategies, and next steps.",
+      "messageTeam": "Message team",
+      "recommended": [
+        {
+          "title": "Building reading stamina at home",
+          "desc": "Short, calm routines that grow focus over time.",
+          "cat": "learningTips"
+        },
+        {
+          "title": "Understanding your child’s IEP",
+          "desc": "A plain-language walkthrough of every section.",
+          "cat": "iepSupport"
+        },
+        {
+          "title": "Sensory-friendly study spaces",
+          "desc": "Set up a calm, low-distraction spot for learning.",
+          "cat": "homeStrategies"
+        },
+        {
+          "title": "Talking about feelings",
+          "desc": "Simple scripts to support emotional check-ins.",
+          "cat": "communication"
+        }
+      ],
+      "list": [
+        {
+          "title": "Visual schedules that stick",
+          "desc": "Picture-based routines for smoother transitions.",
+          "cat": "homeStrategies"
+        },
+        {
+          "title": "Phonics games for ages 6–8",
+          "desc": "Playful ways to practice letter sounds.",
+          "cat": "learningTips"
+        },
+        {
+          "title": "Preparing for an IEP meeting",
+          "desc": "What to bring and the questions to ask.",
+          "cat": "iepSupport"
+        },
+        {
+          "title": "Movement breaks that refocus",
+          "desc": "Two-minute resets between lessons.",
+          "cat": "learningTips"
+        },
+        {
+          "title": "Reading together, 10 minutes a day",
+          "desc": "A gentle shared-reading routine to download.",
+          "cat": "downloads"
+        },
+        {
+          "title": "Celebrating small wins",
+          "desc": "Motivation strategies that build confidence.",
+          "cat": "communication"
+        }
+      ],
+      "empty": "No resources yet",
+      "emptyBody": "We’re curating guides for {learner}. Check back soon."
+    },
+    "privacy": {
+      "title": "Privacy & data",
+      "subtitle": "Manage consent, export your data, and request deletion — you’re always in control.",
+      "cards": {
+        "consentTitle": "Consent",
+        "consentBody": "Review and change what data and AI features you allow for each learner.",
+        "exportTitle": "Export data",
+        "exportBody": "Download a copy of your family’s data in a portable format.",
+        "deleteTitle": "Delete data",
+        "deleteBody": "Request deletion of specific data or your entire account."
+      },
+      "policiesTitle": "Policies & agreements",
+      "policies": [
+        {
+          "name": "Privacy Policy",
+          "desc": "How we collect, use, and protect family data.",
+          "version": "v3.2"
+        },
+        {
+          "name": "AI & Responsible Use",
+          "desc": "How AIVO uses learning data to personalize, with limits.",
+          "version": "v2.0"
+        },
+        {
+          "name": "Terms of Service",
+          "desc": "The agreement that governs your use of AIVO.",
+          "version": "v1.8"
+        }
+      ],
+      "subprocessorsTitle": "Subprocessors",
+      "subprocessorsBody": "Trusted services that help us run AIVO. We share only what’s needed.",
+      "subprocessors": [
+        {
+          "name": "Cloud Hosting",
+          "desc": "Secure infrastructure · US region"
+        },
+        {
+          "name": "Email Delivery",
+          "desc": "Transactional email · US region"
+        }
+      ],
+      "active": "active"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "subtitle": "AIVO’s suggestions for {learner} — you decide what to accept. Plus updates from your team.",
+      "recsHeading": "Recommendations for {learner}",
+      "toReview": "{count} to review",
+      "proposedChange": "Proposed change",
+      "change": "{from} → {to}",
+      "accept": "Accept",
+      "addContext": "Add context",
+      "deny": "Deny",
+      "contextPlaceholder": "Add context for AIVO — e.g. ‘He has speech therapy Tuesday mornings.’",
+      "sendToAivo": "Send to AIVO",
+      "cancel": "Cancel",
+      "denyPlaceholder": "Reason (optional) — helps AIVO learn",
+      "confirmDeny": "Confirm deny",
+      "undo": "Undo",
+      "appliedLabel": "Accepted — applied to {learner}’s plan",
+      "contextAddedLabel": "Context sent to AIVO",
+      "declinedLabel": "Declined — AIVO won’t apply this",
+      "appliedToast": "Applied to {learner}’s plan",
+      "contextToast": "Context sent to AIVO",
+      "declinedToast": "AIVO won’t apply this",
+      "category": {
+        "plan": "Learning plan",
+        "schedule": "Schedule",
+        "accommodation": "Accommodation",
+        "pacing": "Pacing"
+      },
+      "empty": "You’re all caught up",
+      "emptyBody": "AIVO has no new suggestions for {learner} right now.",
+      "errorTitle": "We couldn’t load notifications",
+      "otherUpdates": "Other updates",
+      "kindLabel": {
+        "message": "Message",
+        "report": "Report",
+        "session": "Reminder",
+        "system": "Update",
+        "recommendation": "Recommendation"
+      }
+    },
+    "sessions": {
+      "title": "Sessions",
+      "subtitle": "Live and upcoming learning sessions across {learner}’s subjects.",
+      "readyTitle": "{subject} — ready now",
+      "readyBody": "An AI lesson with {tutor} is queued and ready for {learner} whenever they are.",
+      "openSession": "Open session",
+      "upcomingTitle": "Upcoming sessions",
+      "details": "Details",
+      "tag": {
+        "ai_lesson": "AI Lesson",
+        "therapy": "Therapy",
+        "meeting": "Meeting",
+        "assessment": "Assessment"
+      },
+      "empty": "No sessions scheduled",
+      "emptyBody": "When {learner} has a lesson or therapy session, it’ll appear here.",
+      "errorTitle": "We couldn’t load sessions"
+    },
+    "learners": {
+      "title": "Learners",
+      "subtitle": "Manage profiles, assessments, goals, and care teams.",
+      "addLearner": "Add learner",
+      "activeLearning": "Active learning",
+      "assessmentNeeded": "Assessment needed",
+      "ageGrade": "Age {age} · {grade}",
+      "streak": "{count}-day streak",
+      "setupInProgress": "Setup in progress",
+      "stats": {
+        "mastery": "Overall mastery",
+        "goals": "Active goals",
+        "supports": "IEP supports",
+        "team": "Care team"
+      },
+      "openLearning": "Open learning",
+      "assessment": "Assessment",
+      "goalsIep": "Goals (IEP)",
+      "progress": "Progress",
+      "careTeam": "Care team",
+      "finishAssessment": "Finish {learner}’s assessment so AIVO can build their first calm, just-right lessons.",
+      "startAssessment": "Start assessment",
+      "empty": "No learners yet",
+      "emptyBody": "Add your first learner and AIVO will build their personalized Brain Clone.",
+      "errorTitle": "We couldn’t load learners"
+    }
   },
 
   "learner": {
