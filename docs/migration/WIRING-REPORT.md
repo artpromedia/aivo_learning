@@ -55,6 +55,23 @@ surfaces. (Unauthenticated/catalog routes are unaffected.)
 - Every flip is one line each (point at `/api/bff/<svc>/…` + an adapter) — the template the rest
   follow.
 
+## Running the connected platform (one command)
+`scripts/dev-stack.sh` brings the migrated backend + the frontend up **wired together** — one shared
+RS256 keypair (so identity-svc mints what the others verify) and one Postgres; `apps/web` launches
+with every `*_SVC_URL` set, so flipped surfaces hit the real services and the rest fall back to
+fixtures (the app always runs):
+
+```
+./scripts/dev-stack.sh up      # Postgres push+seed, core services, apps/web :3100 — all connected
+./scripts/dev-stack.sh smoke   # log in + hit flipped surfaces, assert a real service answered
+./scripts/dev-stack.sh down
+```
+
+**e2e smoke (`scripts/e2e-smoke.sh`) — passes 4/4 against the running stack:** login via identity-svc
+returns a tenant UUID · billing plans served by billing-svc (real catalog) · comms threads 200 via
+the BFF · tenant-scoped subscription read authorizes + resolves (200). This is the front↔back
+connection proven end-to-end and reproducible (demo login `parent@demo.aivo` / `Demo123!`).
+
 ## Flip progress + findings (live-verified)
 Booting the real services (identity + family + tutor + learning + comms) and driving them through
 `apps/web` as the logged-in demo parent surfaced three things that make "flip everything" real

@@ -76,6 +76,10 @@ and run as-is.
   per the map) and run the Phase-3 E2E; small follow-up to resolve `getCurrentUser` from the real
   session. Enterprise surfaces stay on PGlite / need Phase-2 endpoints. Full map in
   `WIRING-REPORT.md`.
+  - **Connected stack + e2e proof (PROMPT 4 item 3):** `scripts/dev-stack.sh up` brings the backend
+    services + `apps/web` up wired together (shared keypair, one Postgres, all `*_SVC_URL` set);
+    `scripts/e2e-smoke.sh` logs in and asserts real services answer — **passes 4/4**. Flipped +
+    verified so far: billing, comms. The rest follow the same template as their service data lands.
 
 ## After this
 Run the Phase-2 backend prompts (living-IEP engine, CBM/standards, interop, trust/safety, content

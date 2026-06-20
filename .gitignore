@@ -52,3 +52,6 @@ npm-debug.log*
 # service runtime/test artifacts (generated, not source)
 services/*/data/
 .keys/
+
+# Local dev-stack runtime state (keys, pids, logs)
+.local/
