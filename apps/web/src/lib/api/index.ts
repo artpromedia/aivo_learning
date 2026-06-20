@@ -167,7 +167,9 @@ export const respondToInvite = (token: ID, accept: boolean) => ok<{ accepted: bo
 // Flipped → family-svc (learner sessions from lesson_sessions).
 export const listSessions = (id: ID) =>
   viaService<Session[], Session[]>("family", `/api/family/learners/${encodeURIComponent(id)}/sessions`, (w) => w, () => resolve<Session[]>(fx.sessions(id), []));
-export const listCalendarEvents = (id: ID, _month: string) => resolve<CalendarEvent[]>(fx.calendar(id), []);
+// Flipped → family-svc (learner sessions as calendar events).
+export const listCalendarEvents = (id: ID, _month: string) =>
+  viaService<CalendarEvent[], CalendarEvent[]>("family", `/api/family/learners/${encodeURIComponent(id)}/calendar`, (w) => w, () => resolve<CalendarEvent[]>(fx.calendar(id), []));
 
 // ---------- billing ----------
 // Flipped to billing-svc via the BFF (M4 template). Falls back to fixtures when BILLING_SVC_URL is
@@ -205,8 +207,11 @@ export const getTeacherKpis = (_tid: ID) =>
   viaService<Kpi[], Kpi[]>("family", "/api/family/teacher/kpis", (w) => w, () => ok<Kpi[]>(fx.teacherKpis));
 export const listStudentsForTeacher = (_tid: ID) =>
   viaService<RosterStudent[], RosterStudent[]>("family", "/api/family/teacher/students", (w) => w, () => resolve<RosterStudent[]>(fx.students, []));
-export const getTeacherReportKpis = (_tid: ID) => ok<Kpi[]>(fx.teacherReportKpis);
-export const listTeacherReports = (_tid: ID) => resolve<Report[]>(fx.teacherReports, []);
+// Flipped → family-svc teacher report composites (from the roster).
+export const getTeacherReportKpis = (_tid: ID) =>
+  viaService<Kpi[], Kpi[]>("family", "/api/family/teacher/report-kpis", (w) => w, () => ok<Kpi[]>(fx.teacherReportKpis));
+export const listTeacherReports = (_tid: ID) =>
+  viaService<Report[], Report[]>("family", "/api/family/teacher/reports", (w) => w, () => resolve<Report[]>(fx.teacherReports, []));
 export const uploadSyllabus = (_tid: ID, _name: string) => ok<{ uploaded: true }>({ uploaded: true });
 
 // ---------- therapist (Step 9) ----------

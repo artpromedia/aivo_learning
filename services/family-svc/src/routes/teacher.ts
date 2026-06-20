@@ -73,4 +73,28 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
       { label: "Active today", value: String(students.length) },
     ];
   });
+
+  // Teacher reports KPIs + list (getTeacherReportKpis / listTeacherReports), from the roster.
+  app.get("/api/family/teacher/report-kpis", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const students = await roster(claims.sub);
+    const avg = students.length ? Math.round(students.reduce((a, s) => a + s.masteryPct, 0) / students.length) : 0;
+    return [
+      { label: "Reports", value: String(students.length) },
+      { label: "Students covered", value: String(students.length) },
+      { label: "Avg mastery", value: `${avg}%` },
+      { label: "On IEP", value: String(students.filter((s) => s.hasIep).length) },
+    ];
+  });
+
+  app.get("/api/family/teacher/reports", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const students = await roster(claims.sub);
+    return students.map((s, i) => ({
+      id: `rpt-teacher-${s.id}`, learnerId: s.id, title: `${s.name} — Progress Report`,
+      type: "progress", generatedAt: new Date(Date.now() - (i + 1) * 86_400_000).toISOString(),
+    }));
+  });
 }

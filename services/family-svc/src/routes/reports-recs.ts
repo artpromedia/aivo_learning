@@ -106,6 +106,22 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     };
   });
 
+  // Calendar — the learner's sessions as calendar events (Session + colour).
+  app.get("/api/family/learners/:learnerId/calendar", async (request, reply) => {
+    const learnerId = await authLearner(request, reply);
+    if (!learnerId) return;
+    const rows = await db.select().from(lessonSessions).where(eq(lessonSessions.learnerId, learnerId)).orderBy(desc(lessonSessions.startedAt)).limit(20);
+    return rows.map((r) => {
+      const started = r.startedAt instanceof Date ? r.startedAt : new Date(r.startedAt as unknown as string);
+      const ended = r.completedAt instanceof Date ? r.completedAt : new Date(started.getTime() + 30 * 60_000);
+      return {
+        id: r.id, learnerId, title: `${r.subject} session`, kind: "ai_lesson",
+        tutorId: SKU_TO_TUTOR[r.tutorSku] ?? "nova", startsAt: started.toISOString(), endsAt: ended.toISOString(),
+        focus: SUBJECT_NORM[r.subject] ?? r.subject.toLowerCase(), color: "#6366f1",
+      };
+    });
+  });
+
   // Activity feed — the learner's milestones as activity events.
   app.get("/api/family/learners/:learnerId/activity", async (request, reply) => {
     const learnerId = await authLearner(request, reply);
