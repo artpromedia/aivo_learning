@@ -2,6 +2,7 @@ import { FastifyInstance } from "fastify";
 import { eq, and } from "drizzle-orm";
 import { learnerTeachers, learners, brainStates, iepGoals } from "@aivo/db";
 import { authenticateRequest } from "../auth.js";
+import { storeSyllabus } from "../lib/syllabus-storage.js";
 
 function level(pct: number): "new" | "building" | "on_grade" | "advanced" {
   if (pct >= 85) return "advanced";
@@ -96,5 +97,16 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
       id: `rpt-teacher-${s.id}`, learnerId: s.id, title: `${s.name} — Progress Report`,
       type: "progress", generatedAt: new Date(Date.now() - (i + 1) * 86_400_000).toISOString(),
     }));
+  });
+
+  // Syllabus upload (uploadSyllabus) → real S3 (Hetzner) when configured, local dir otherwise.
+  app.post("/api/family/teacher/syllabus", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const body = (request.body ?? {}) as { filename?: string; contentBase64?: string; contentType?: string };
+    if (!body.contentBase64) return reply.code(400).send({ error: "contentBase64 required" });
+    const buf = Buffer.from(body.contentBase64, "base64");
+    const stored = await storeSyllabus(claims.sub, body.filename ?? "syllabus.pdf", buf, body.contentType ?? "application/pdf");
+    return { uploaded: true, key: stored.key, url: stored.url, storage: stored.storage };
   });
 }

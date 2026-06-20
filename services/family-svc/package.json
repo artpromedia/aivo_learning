@@ -10,21 +10,22 @@
     "test": "pnpm --filter @aivo/db run build && tsx --test test/*.test.ts"
   },
   "dependencies": {
-    "@aivo/db": "workspace:*",
+    "@aivo/aac-bridge": "workspace:*",
     "@aivo/brand": "workspace:*",
+    "@aivo/db": "workspace:*",
     "@aivo/events": "workspace:*",
     "@aivo/observability": "workspace:*",
-    "@aivo/scoring": "workspace:*",
     "@aivo/ops-alerts": "workspace:*",
+    "@aivo/scoring": "workspace:*",
     "@aivo/security": "workspace:*",
     "@aivo/special-interest-engine": "workspace:*",
+    "@aws-sdk/client-s3": "^3.654.0",
     "@fastify/cors": "^11.0.0",
     "@fastify/rate-limit": "^10.3.0",
     "@fastify/swagger": "^9.6.0",
     "@fastify/swagger-ui": "^5.2.2",
     "drizzle-orm": "^0.44.2",
-    "fastify": "^5.3.3",
-    "@aivo/aac-bridge": "workspace:*"
+    "fastify": "^5.3.3"
   },
   "devDependencies": {
     "tsx": "^4.19.4",
