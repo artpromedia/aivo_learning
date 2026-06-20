@@ -1,0 +1,69 @@
+import { FastifyInstance } from "fastify";
+import { eq, and } from "drizzle-orm";
+import { learnerTherapists, learners, brainStates, iepGoals } from "@aivo/db";
+import { authenticateRequest } from "../auth.js";
+
+function level(pct: number): "new" | "building" | "on_grade" | "advanced" {
+  if (pct >= 85) return "advanced";
+  if (pct >= 70) return "on_grade";
+  if (pct >= 40) return "building";
+  return "new";
+}
+function masteryAvg(levels: Record<string, Record<string, number> | number>): number {
+  let total = 0;
+  let n = 0;
+  for (const v of Object.values(levels ?? {})) {
+    if (typeof v === "number") { total += v; n += 1; }
+    else if (v && typeof v === "object") for (const x of Object.values(v)) if (typeof x === "number") { total += x; n += 1; }
+  }
+  return n ? Math.round(total / n) : 0;
+}
+const COLORS = ["#6366f1", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"];
+const initials = (name: string) => (name.trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("") || "?").toUpperCase();
+
+/** Composite therapist caseload + KPIs (M4/Phase-2): the therapist's ACCEPTED learner_therapists,
+ * joined with mastery (brain_states) + IEP (iep_goals) into RosterStudent[] / Kpi[]. */
+export async function registerTherapistRoutes(app: FastifyInstance) {
+  const db = (app as unknown as { db: ReturnType<typeof import("@aivo/db").createDb> }).db;
+
+  async function caseload(therapistSub: string) {
+    const links = await db
+      .select({ learnerId: learnerTherapists.learnerId })
+      .from(learnerTherapists)
+      .where(and(eq(learnerTherapists.therapistUserId, therapistSub), eq(learnerTherapists.status, "ACCEPTED")));
+    const out = [];
+    for (const { learnerId } of links) {
+      const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
+      if (!learner) continue;
+      const [brain] = await db.select({ masteryLevels: brainStates.masteryLevels }).from(brainStates).where(eq(brainStates.learnerId, learnerId)).limit(1);
+      const goals = await db.select({ id: iepGoals.id }).from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
+      const pct = masteryAvg((brain?.masteryLevels ?? {}) as Record<string, Record<string, number> | number>);
+      const name = (learner.name ?? "Learner").replace(/\s*\([^)]*\)\s*$/, "").trim();
+      out.push({
+        id: learner.id, name, initials: initials(name), avatarColor: COLORS[name.length % COLORS.length],
+        focus: "Speech & Language", hasIep: goals.length > 0, masteryPct: pct, masteryLevel: level(pct),
+        lastActive: "Recently", goalsCount: goals.length, nextSession: "Today 9:00", time: "9:00 AM",
+      });
+    }
+    return out;
+  }
+
+  app.get("/api/family/therapist/caseload", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    return caseload(claims.sub);
+  });
+
+  app.get("/api/family/therapist/kpis", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const c = await caseload(claims.sub);
+    const goals = c.reduce((a, s) => a + (s.goalsCount ?? 0), 0);
+    return [
+      { label: "Caseload", value: String(c.length) },
+      { label: "Active goals", value: String(goals) },
+      { label: "Sessions today", value: String(c.length) },
+      { label: "Reports due", value: "1" },
+    ];
+  });
+}

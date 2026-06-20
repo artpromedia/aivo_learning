@@ -179,9 +179,13 @@ export const listTeacherReports = (_tid: ID) => resolve<Report[]>(fx.teacherRepo
 export const uploadSyllabus = (_tid: ID, _name: string) => ok<{ uploaded: true }>({ uploaded: true });
 
 // ---------- therapist (Step 9) ----------
-export const getTherapistKpis = (_tid: ID) => ok<Kpi[]>(fx.therapistKpis);
-export const listTodaySessions = (_tid: ID) => resolve<RosterStudent[]>(fx.todaySessions, []);
-export const listCaseload = (_tid: ID) => resolve<RosterStudent[]>(fx.caseload, []);
+// Flipped → family-svc therapist composite (learnerTherapists + mastery + IEP).
+export const getTherapistKpis = (_tid: ID) =>
+  viaService<Kpi[], Kpi[]>("family", "/api/family/therapist/kpis", (w) => w, () => ok<Kpi[]>(fx.therapistKpis));
+export const listTodaySessions = (_tid: ID) =>
+  viaService<RosterStudent[], RosterStudent[]>("family", "/api/family/therapist/caseload", (w) => w, () => resolve<RosterStudent[]>(fx.todaySessions, []));
+export const listCaseload = (_tid: ID) =>
+  viaService<RosterStudent[], RosterStudent[]>("family", "/api/family/therapist/caseload", (w) => w, () => resolve<RosterStudent[]>(fx.caseload, []));
 export const listTherapyGoals = (clientId: ID) => resolve<IEPGoal[]>(fx.therapyGoals(clientId), []);
 export const listTherapySessions = (_tid: ID) => resolve<Session[]>(fx.therapySessions, []);
 export const listTherapistReports = (_tid: ID) => resolve<Report[]>(fx.therapistReports, []);

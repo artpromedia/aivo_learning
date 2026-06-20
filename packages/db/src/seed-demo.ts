@@ -1,7 +1,7 @@
 import { createDb } from "./index.js";
 import {
   tenants, users, learners, learnerTeachers, iepProfiles, iepGoals,
-  learnerStreaks, learnerBadges, learnerMilestones, brainStates, lessonSessions,
+  learnerStreaks, learnerBadges, learnerMilestones, brainStates, lessonSessions, learnerTherapists,
 } from "./schema/index.js";
 import { and, eq } from "drizzle-orm";
 import argon2 from "argon2";
@@ -334,6 +334,35 @@ async function seedDemo() {
         } as any);
       }
       console.log(`  ↳ Demo Teacher accepted onto Mia (${miaLearner.id})`);
+    }
+  }
+
+
+  // 6. Demo THERAPIST, accepted onto Mia (caseload).
+  const therapistEmail = "therapist@demo.aivo";
+  let therapistId: string;
+  const existingTherapist = await db.select().from(users).where(eq(users.email, therapistEmail)).limit(1);
+  if (existingTherapist.length > 0) {
+    therapistId = existingTherapist[0].id;
+    await db.update(users).set({ passwordHash, role: "THERAPIST" as any, tenantId: demoTenantId, emailVerified: true }).where(eq(users.id, therapistId));
+  } else {
+    const [u] = await db.insert(users).values({ tenantId: demoTenantId, email: therapistEmail, passwordHash, name: "Demo Therapist", role: "THERAPIST" as any, emailVerified: true }).returning();
+    therapistId = u.id;
+  }
+  console.log(`\u2713 therapist@demo.aivo (Demo Therapist) \u2014 ${therapistId}`);
+  {
+    const [mu] = await db.select().from(users).where(eq(users.email, "mia@demo.aivo")).limit(1);
+    if (mu) {
+      const [ml] = await db.select().from(learners).where(eq(learners.userId, mu.id)).limit(1);
+      if (ml) {
+        const [lk] = await db.select().from(learnerTherapists).where(and(eq(learnerTherapists.learnerId, ml.id), eq(learnerTherapists.therapistUserId, therapistId))).limit(1);
+        if (!lk) {
+          await db.insert(learnerTherapists).values({ tenantId: demoTenantId, learnerId: ml.id, therapistEmail, therapistUserId: therapistId, invitedBy: parentId, specialty: "Speech-Language Pathology", status: "ACCEPTED", acceptedAt: new Date() } as any);
+        } else if (lk.status !== "ACCEPTED") {
+          await db.update(learnerTherapists).set({ status: "ACCEPTED", acceptedAt: new Date() }).where(eq(learnerTherapists.id, lk.id));
+        }
+        console.log(`  \u21b3 Demo Therapist accepted onto Mia (${ml.id})`);
+      }
     }
   }
 
