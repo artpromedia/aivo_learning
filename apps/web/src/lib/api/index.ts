@@ -16,6 +16,7 @@ import type {
   Kpi, AdminUser, DistrictRow, RosterStudent, ID,
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
   SpecialNeedsData, LearnerSurfacesData, SurfaceCaptureResult, WorkSurfaceKind,
+  DeviceFleet, DeviceRowView, CheckoutOption, CheckoutResult,
   AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
 } from "../contracts/types";
 import * as fx from "./fixtures";
@@ -353,6 +354,15 @@ export const recordSpecialNeeds = (learnerId: ID, payload: SpecialNeedsRecord) =
 export const getLearnerSurfaces = (learnerId: ID) => call<LearnerSurfacesData | null>(`/api/learn/surfaces/${encodeURIComponent(learnerId)}`);
 export const captureSurface = (learnerId: ID, surface: WorkSurfaceKind, payload: Record<string, unknown>) =>
   call<SurfaceCaptureResult>(`/api/learn/surfaces/${encodeURIComponent(learnerId)}`, { method: "POST", body: JSON.stringify({ surface, payload }) });
+
+// ---------- Device fleet + international billing (DeviceBilling.dc.html) — REAL backend ----------
+export const getDeviceFleet = () => call<DeviceFleet>(`/api/devices`);
+/** Remote action on a managed device — high-sensitivity, confirmed client-side + audited server-side. */
+export const deviceRemoteAction = (deviceId: ID, action: "lock" | "locate" | "wipe") =>
+  call<DeviceRowView>(`/api/devices/${encodeURIComponent(deviceId)}/action`, { method: "POST", body: JSON.stringify({ action }) });
+export const getCheckout = (country: string) => call<CheckoutOption>(`/api/billing/checkout?country=${encodeURIComponent(country)}`);
+export const createCheckout = (country: string, plan = "family") =>
+  call<CheckoutResult>(`/api/billing/checkout`, { method: "POST", body: JSON.stringify({ country, plan }) });
 
 /** Append-only audit trail — every sensitive child-record read/write is logged (Phase E). */
 export const auditLog = (entry: AuditEntry) => call<{ logged: true }>(`/api/audit`, { method: "POST", body: JSON.stringify(entry) });

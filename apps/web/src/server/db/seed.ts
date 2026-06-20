@@ -317,6 +317,15 @@ async function seedContent(db: Db): Promise<void> {
     { tenantId: T, lessonId: "l6", label: "Reading level", ok: true, reviewer: "accessibility" },
   ]);
 
+  // ---- Managed device fleet (S6) ----
+  await db.insert(s.devices).values([
+    { tenantId: T, name: "iPad · Rm 14-03", serial: "AIVO-0x41a9", assignedTo: "Liam Hill", status: "compliant", otaRing: 0, otaUpdated: true },
+    { tenantId: T, name: "iPad · Rm 14-07", serial: "AIVO-0x41b2", assignedTo: "Maya Chen", status: "compliant", otaRing: 1, otaUpdated: true },
+    { tenantId: T, name: "iPad · Rm 09-21", serial: "AIVO-0x39c4", assignedTo: "Noah Park", status: "offline", otaRing: 2, otaUpdated: false, lastSeenAt: new Date(Date.now() - 52 * 3_600_000) },
+    { tenantId: T, name: "Tablet · Cart B", serial: "AIVO-0x52e0", assignedTo: "Unassigned", status: "drift", otaRing: 2, otaUpdated: true },
+    { tenantId: T, name: "iPad · Rm 14-11", serial: "AIVO-0x41c8", assignedTo: "Ava Reed", status: "compliant", otaRing: 2, otaUpdated: true },
+  ]);
+
   // ---- Brain improvement pipeline (S3) — clone-proposed, human-gated (approve/amend/deny) ----
   await db.insert(s.brainImprovements).values([
     { tenantId: T, learnerId: "liam", domain: "RF.3.3", text: "Reading is pacing ahead — raise the daily phonics target.", changeFrom: "10 min/day", changeTo: "15 min/day", signal: "4 probes above aim line", audience: "parent", status: "open" },

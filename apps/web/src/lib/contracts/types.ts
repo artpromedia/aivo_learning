@@ -262,6 +262,20 @@ export interface InputMethod { icon: string; label: string }
 export interface LearnerSurfacesData { problem: string; ticks: string[]; answerLabel: string; inputMethods: InputMethod[] }
 export interface SurfaceCaptureResult { surface: WorkSurfaceKind; description: string; correct: number } // -1 n/a · 0 no · 1 yes
 
+// ============================================================================
+// Device fleet + international billing (S6) — backs DeviceBilling.dc.html.
+// ============================================================================
+export interface DeviceRowView { id: ID; name: string; serial: string; assignedTo: string; status: string; statusKind: "compliant" | "offline" | "drift" | "locked" | "wiped" }
+export interface OtaRing { name: string; pct: number; tint: string; kind: "done" | "active" | "pending" }
+export interface MdmBridge { name: string; status: string; synced: boolean }
+export interface DeviceFleet { kpis: EnterpriseKpi[]; devices: DeviceRowView[]; rings: OtaRing[]; bridges: MdmBridge[]; driftCount: number }
+export interface CheckoutOption {
+  country: string; flag: string; countryName: string; price: string;
+  gateway: { name: string; mark: string; bg: string; detail: string };
+  payLabel: string; trust: string; countries: { code: string; flag: string; name: string }[];
+}
+export interface CheckoutResult { gateway: string; status: string; reference: string }
+
 // ---------- billing ----------
 export type PlanId = "starter" | "family" | "premium" | "district";
 export interface BillingPlan {

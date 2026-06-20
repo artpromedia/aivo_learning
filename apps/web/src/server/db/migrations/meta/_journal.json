@@ -50,6 +50,13 @@
       "when": 1781923000000,
       "tag": "0006_surface_submissions",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1781924000000,
+      "tag": "0007_devices",
+      "breakpoints": true
     }
   ]
 }

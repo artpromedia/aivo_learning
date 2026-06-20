@@ -2749,6 +2749,52 @@
         "atRisk": "At risk",
         "needsSupport": "Needs support"
       }
+    },
+    "deviceBilling": {
+      "back": "District admin",
+      "title": "Devices & billing",
+      "subtitle": "Managed-tablet fleet ops and country-aware checkout.",
+      "tab": {
+        "devices": "Device fleet",
+        "billing": "International billing"
+      },
+      "devices": {
+        "colDevice": "Device",
+        "colAssigned": "Assigned",
+        "colStatus": "Status",
+        "colAction": "Action",
+        "manage": "Manage"
+      },
+      "ota": {
+        "title": "Staged OTA — v4.2",
+        "rollbackNote": "Auto-rollback if failures exceed 2%."
+      },
+      "remote": {
+        "title": "Remote actions",
+        "selectFirst": "Select a device from the list to act on it.",
+        "selected": "Acting on {name} · high-sensitivity, audit-logged.",
+        "lock": "Lock",
+        "locate": "Locate",
+        "wipe": "Wipe…",
+        "wipeConfirm": "Wipe this device?",
+        "wipeYes": "Yes, wipe",
+        "cancel": "Cancel"
+      },
+      "bridges": {
+        "title": "MDM bridges",
+        "drift": "{count} config drifts detected"
+      },
+      "billing": {
+        "title": "Checkout",
+        "sub": "Pick your country — we show the right way to pay, locally.",
+        "country": "Country"
+      },
+      "toast": {
+        "lock": "Device locked",
+        "locate": "Locate request sent",
+        "wipe": "Device wiped + unassigned",
+        "checkout": "Checkout started via {gateway}"
+      }
     }
   },
   "marketing": {
