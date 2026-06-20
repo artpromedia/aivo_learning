@@ -1,0 +1,32 @@
+{
+  "name": "@aivo/learning-svc",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test": "tsx --test tests/*.test.ts src/routes/__tests__/*.test.ts"
+  },
+  "dependencies": {
+    "@aivo/billing-entitlements": "workspace:*",
+    "@aivo/db": "workspace:*",
+    "@aivo/enterprise-core": "workspace:*",
+    "@aivo/brand": "workspace:*",
+    "@aivo/events": "workspace:*",
+    "@aivo/observability": "workspace:*",
+    "@aivo/ops-alerts": "workspace:*",
+    "@aivo/security": "workspace:*",
+    "@fastify/cors": "^11.0.0",
+    "@fastify/swagger": "^9.6.0",
+    "@fastify/swagger-ui": "^5.2.2",
+    "drizzle-orm": "^0.44.2",
+    "fastify": "^5.3.3",
+    "@aivo/scoring": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.4",
+    "typescript": "^5.7.3"
+  }
+}

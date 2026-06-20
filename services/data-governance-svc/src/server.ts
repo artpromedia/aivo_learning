@@ -1,0 +1,57 @@
+import Fastify, { type FastifyInstance } from "fastify";
+import cors from "@fastify/cors";
+import { createDb } from "@aivo/db";
+import { installAuditing } from "@aivo/audit-client";
+import { registerEnterpriseAuthHook } from "@aivo/enterprise-core";
+import { registerObservabilityPlugin } from "@aivo/observability";
+import { registerExportRoutes } from "./routes/exports.js";
+import { registerDeletionRoutes } from "./routes/deletion-requests.js";
+import { initDpaStoreFromDb, registerDpaRoutes } from "./routes/dpa.js";
+import { initDsarStoreFromDb } from "./services/dsar-store.js";
+import { initCatalogStoreFromDb } from "./services/catalog-store.js";
+import { registerRetentionRoutes } from "./routes/retention.js";
+import { registerDsarRoutes } from "./routes/dsar/index.js";
+import { registerConsentRoutes } from "./routes/consent/index.js";
+import { registerCatalogRoutes } from "./routes/catalog/index.js";
+import { registerRetentionPolicyRoutes } from "./routes/retention/index.js";
+
+export interface BuildAppOptions {
+  skipAuth?: boolean;
+  /** Optional drizzle client. Pass to wire the Postgres-backed DPA
+   *  store; omit to fall back to the in-memory store (allowed only
+   *  outside production — see selectDpaStore for the fail-closed
+   *  policy). */
+  db?: any;
+}
+
+export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
+  const app = Fastify({ logger: false });
+  registerObservabilityPlugin(app, "data-governance-svc");
+  installAuditing(app, {
+    defaultAllowlist: ["tenantId", "learnerId", "requesterRole", "exportBeforeDelete"],
+  });
+  await app.register(cors, { origin: true, credentials: true });
+  app.get("/healthz", async () => ({ status: "ok", service: "data-governance-svc" }));
+  if (!options.skipAuth) {
+    registerEnterpriseAuthHook(app, { sourceService: "data-governance-svc" });
+  }
+
+  // Pick the DPA store implementation. Production uses Postgres (records
+  // must survive restart and remain queryable for compliance audits);
+  // tests and local dev tolerate the in-memory store.
+  const db = options.db ?? (process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : null);
+  initDpaStoreFromDb(db);
+  initDsarStoreFromDb(db);
+  initCatalogStoreFromDb(db);
+
+  registerExportRoutes(app);
+  registerDeletionRoutes(app);
+  registerDpaRoutes(app);
+  registerRetentionRoutes(app);
+  // Sprint 5 — Compliance Console.
+  registerDsarRoutes(app);
+  registerConsentRoutes(app);
+  registerCatalogRoutes(app);
+  registerRetentionPolicyRoutes(app);
+  return app;
+}

@@ -19,5 +19,10 @@
   },
   "devDependencies": {
     "turbo": "^2.5.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "drizzle-orm@>=0.44.0 <0.45.2": "0.45.2"
+    }
   }
 }

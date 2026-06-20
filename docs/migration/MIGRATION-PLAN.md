@@ -36,13 +36,22 @@ and run as-is.
   carry an `@types/react` 18→19 conflict and are exactly the frontend/backend coupling the graph
   says to *break*. They feed only `tutor-svc` (stage-ui/runtime) and `family-svc` (aac-bridge), so
   they move with those services in M2b where the coupling is severed.
-- [ ] **M2b — Lift the 29 services + infra** (PROMPT 2). Copy `services/*` + `infra/`, `ops/`,
-  `docker/`, `pyproject.toml`; reconcile the lockfile; break the `stage-ui`/`stage-runtime`→tutor-svc
-  and `aac-bridge`→family-svc couplings; verify `brand` is tokens-only.
-- [ ] **M2-verify — Backend green in this repo.** `pnpm install` clean; `turbo build` across all
-  moved services + packages; run every moved suite (vitest/node-test + pytest) to the legacy
-  baseline pass-rate. Stand the stack up via the moved `docker-compose`; confirm health endpoints.
-  Output `LIFT-REPORT.md`. Exit criterion: identical pass-rate to legacy — backend unchanged, proven.
+- [x] **M2b — Lift the 29 services + 3 UI packages + infra (build-green).** ✅ Done. All 29
+  services (26 TS + 3 Python) + the deferred UI packages + `infra/`, `ops/`, `docker/`,
+  `pyproject.toml`, `docker-compose.e2e.yml` copied in unchanged. **`turbo build` → 57/57 green**
+  (30 packages + 26 TS services + apps/web); the 3 Python services compile clean (176 `.py`, 0
+  syntax errors); `apps/web` unaffected (97 tests + typecheck green). Config drift fixed (no service
+  logic touched), see `LIFT-REPORT.md`:
+  - `pnpm.overrides: drizzle-orm@>=0.44.0 <0.45.2 → 0.45.2` — aligns the services (0.44.x) to
+    `@aivo/db` (0.45.2) so the branded Drizzle types match; range-scoped so apps/web stays on its
+    own 0.38.4. (This mirrors the legacy repo's own `drizzle-orm@<0.45.2` override.)
+  - `stage-ui` build → `tsc --noCheck`: emits its `.d.ts` (incl. the `Beat`/`FunctioningLevel`
+    types tutor-svc imports) without failing on the React-18→19 JSX drift in its `.tsx` UI bodies.
+    The real coupling-break (extract the non-UI contract) stays a deferred logic PR.
+- [ ] **M2-verify — Backend test-green in this repo.** Stand up Postgres + Redis via the moved
+  `docker-compose`; install native build scripts (argon2/esbuild) and Python venvs
+  (`ai-svc`/`brain-svc`/`curriculum-svc`); run every moved suite (vitest/node-test + pytest) to the
+  legacy baseline pass-rate. Confirm health endpoints. Exit criterion: identical pass-rate to legacy.
 - [ ] **M3 — Freeze the service contract** (PROMPT 3). Enumerate public routes; generate the typed
   client + `lib/contracts/types.ts` from the real shapes; contract tests fail CI on drift.
   Output `CONTRACT.md`.

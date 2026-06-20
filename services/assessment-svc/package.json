@@ -1,0 +1,37 @@
+{
+  "name": "@aivo/assessment-svc",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test": "pnpm --filter @aivo/db run build && tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@aivo/accessibility-contract": "workspace:*",
+    "@aivo/adaptive-baseline": "workspace:*",
+    "@aivo/brand": "workspace:*",
+    "@aivo/db": "workspace:*",
+    "@aivo/events": "workspace:*",
+    "@aivo/item-bank": "workspace:*",
+    "@aivo/observability": "workspace:*",
+    "@aivo/ops-alerts": "workspace:*",
+    "@aivo/scoring": "workspace:*",
+    "@aivo/security": "workspace:*",
+    "@aivo/special-interest-engine": "workspace:*",
+    "@fastify/cors": "^11.0.0",
+    "@fastify/multipart": "^9.0.3",
+    "@fastify/swagger": "^9.6.0",
+    "@fastify/swagger-ui": "^5.2.2",
+    "drizzle-orm": "^0.44.2",
+    "fastify": "^5.3.3",
+    "pdf-parse": "1.1.1"
+  },
+  "devDependencies": {
+    "@types/pdf-parse": "^1.1.4",
+    "tsx": "^4.19.4",
+    "typescript": "^5.7.3"
+  }
+}

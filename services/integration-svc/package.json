@@ -1,0 +1,35 @@
+{
+  "name": "@aivo/integration-svc",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aivo/audit-client": "workspace:*",
+    "@aivo/db": "workspace:*",
+    "@aivo/enterprise-core": "workspace:*",
+    "@aivo/feature-flags": "workspace:*",
+    "@aivo/observability": "workspace:*",
+    "@aivo/ops-alerts": "workspace:*",
+    "@aivo/scheduling": "workspace:*",
+    "@aivo/security": "workspace:*",
+    "@fastify/cors": "^11.0.0",
+    "bullmq": "^5.34.0",
+    "drizzle-orm": "^0.44.2",
+    "fastify": "^5.3.3",
+    "ioredis": "5.10.1",
+    "jose": "^6.0.11"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.7.3",
+    "vitest": "^4.1.8"
+  }
+}
