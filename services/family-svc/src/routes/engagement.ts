@@ -124,4 +124,59 @@ export async function registerEngagementRoutes(app: FastifyInstance) {
     const overallPct = count ? Math.round(total / count) : 0;
     return { learnerId, overallPct, deltaPct: 0, skills, bySubject };
   });
+
+  // Composite brain profile: derive comfort + status from real brain state, read the narrative
+  // fields (sensory/attention/motivators/…) stored on the brain state → frontend BrainProfile.
+  app.get("/api/family/learners/:learnerId/brain", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+
+    const { learnerId } = request.params as { learnerId: string };
+    const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
+    if (!isParent && claims.role !== "PLATFORM_ADMIN") {
+      return reply.code(403).send({ error: "Access denied" });
+    }
+
+    const [brain] = await db
+      .select()
+      .from(brainStates)
+      .where(eq(brainStates.learnerId, learnerId))
+      .limit(1);
+
+    const subjectAvg = (levels: Record<string, Record<string, number> | number>, subject: string): number => {
+      const v = levels?.[subject];
+      if (typeof v === "number") return v;
+      if (v && typeof v === "object") {
+        const nums = Object.values(v).filter((n): n is number => typeof n === "number");
+        return nums.length ? Math.round(nums.reduce((a, b) => a + b, 0) / nums.length) : 0;
+      }
+      return 0;
+    };
+    const levels = (brain?.masteryLevels ?? {}) as Record<string, Record<string, number> | number>;
+    const flp = (brain?.functioningLevelProfile ?? {}) as Record<string, unknown>;
+    const sensory = (brain?.sensoryProfile ?? {}) as { pattern?: string; sensitivities?: string[] };
+    const attention = (flp.attention ?? {}) as { focusWindowMin?: number; breakStyle?: string; movementHelps?: boolean };
+    const status =
+      brain?.approvalStatus === "approved" ? "approved"
+      : brain?.approvalStatus === "pending_parent_review" ? "pending_review"
+      : "draft";
+
+    return {
+      learnerId,
+      tutorPersona: ((brain?.activeTutors ?? []) as string[])[0] ?? "Nova",
+      sensory: { pattern: sensory.pattern ?? "Balanced", sensitivities: sensory.sensitivities ?? [] },
+      attention: {
+        focusWindowMin: attention.focusWindowMin ?? 15,
+        breakStyle: attention.breakStyle ?? "Quiet break",
+        movementHelps: attention.movementHelps ?? false,
+      },
+      comfort: { reading: masteryLevel(subjectAvg(levels, "ela")), math: masteryLevel(subjectAvg(levels, "math")) },
+      modalities: (flp.modalities as string[]) ?? [],
+      supports: (brain?.activeAccommodations as string[]) ?? [],
+      motivators: (flp.motivators as string[]) ?? [],
+      superpowers: (flp.superpowers as string[]) ?? [],
+      supportAreas: (flp.supportAreas as string[]) ?? [],
+      status,
+    };
+  });
 }

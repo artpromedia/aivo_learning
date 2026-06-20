@@ -198,11 +198,22 @@ async function seedDemo() {
       await db.insert(brainStates).values({
         tenantId: demoTenantId,
         learnerId: learnerRecordId,
+        approvalStatus: "approved",
         masteryLevels: {
           math: { "Addition & Subtraction": 82, Fractions: 64, "Word Problems": 58 },
           ela: { "Reading Comprehension": 88, Vocabulary: 79, Writing: 71 },
           science: { "Life Science": 66, "Earth Science": 54 },
           sel: { "Self-Regulation": 90, Collaboration: 84 },
+        },
+        sensoryProfile: { pattern: "Sensory seeker", sensitivities: ["Loud noise", "Bright light"] },
+        activeAccommodations: ["Movement breaks", "Noise-cancelling headphones", "Visual schedule"],
+        activeTutors: ["Nova"],
+        functioningLevelProfile: {
+          attention: { focusWindowMin: 12, breakStyle: "Movement break", movementHelps: true },
+          modalities: ["Visual", "Hands-on"],
+          motivators: ["Space themes", "Earning stars"],
+          superpowers: ["Pattern spotting", "Creative problem solving"],
+          supportAreas: ["Sustained reading", "Transitions between tasks"],
         },
       });
     }

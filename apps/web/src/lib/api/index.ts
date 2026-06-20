@@ -99,7 +99,11 @@ export const getIEPForLearner = async (id: ID): Promise<Result<IEP>> => {
     return resolve<IEP>(fx.iep(id), fx.iepEmpty(id));
   }
 };
-export const getBrainProfile = (id: ID) => ok<BrainProfile>(fx.brain(id));
+// Flipped → family-svc composite brain endpoint (brain_states → BrainProfile).
+export const getBrainProfile = (id: ID) =>
+  viaService<BrainProfile, BrainProfile>(
+    "family", `/api/family/learners/${encodeURIComponent(id)}/brain`,
+    (w) => w, () => ok<BrainProfile>(fx.brain(id)));
 export const listLessonRuns = (id: ID) => resolve<LessonRun[]>(fx.lessonRuns(id), []);
 
 // ---------- tutors ----------
