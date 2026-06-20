@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Nunito',sans-serif;background:#F7F8FB;color:#1E293B;}
+  .pscroll::-webkit-scrollbar{width:0;}
+</style>
+</helmet>
+<div style="min-height:100vh;font-family:'Nunito',sans-serif;background:#F7F8FB;color:#1E293B;">
+  <header style="position:sticky;top:0;z-index:30;background:rgba(255,255,255,0.92);backdrop-filter:blur(10px);border-bottom:1px solid #ECECF3;">
+    <div style="max-width:1280px;margin:0 auto;padding:16px 28px;">
+      <a href="PlatformAdmin.dc.html" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:#94A3B8;text-decoration:none;margin-bottom:10px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Platform admin</a>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div><h1 style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#0F172A;margin:0;">Trust, safety &amp; accessibility</h1><p style="font-size:13.5px;color:#94A3B8;margin:2px 0 0;">AI safety guardrails, compliance, audit log, and the accessibility engine.</p></div>
+        <div class="pscroll" style="display:flex;gap:4px;overflow-x:auto;"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4"><button onClick="{{ t.onClick }}" style="{{ t.style }}">{{ t.label }}</button></sc-for></div>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width:1280px;margin:0 auto;padding:24px 28px 60px;">
+
+    <!-- ===== AI SAFETY ===== -->
+    <sc-if value="{{ isAi }}" hint-placeholder-val="{{ true }}">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;">
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:16px;"><div style="font-size:12px;font-weight:800;color:#94A3B8;">Messages screened</div><div style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#7C3AED;margin-top:2px;">2.4M</div><div style="font-size:11px;color:#94A3B8;font-weight:700;">last 30 days</div></div>
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:16px;"><div style="font-size:12px;font-weight:800;color:#94A3B8;">Blocked / redirected</div><div style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#D97706;margin-top:2px;">318</div><div style="font-size:11px;color:#94A3B8;font-weight:700;">0.013% rate</div></div>
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:16px;"><div style="font-size:12px;font-weight:800;color:#94A3B8;">Human review queue</div><div style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#EF4444;margin-top:2px;">7</div><div style="font-size:11px;color:#94A3B8;font-weight:700;">awaiting</div></div>
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:16px;"><div style="font-size:12px;font-weight:800;color:#94A3B8;">Groundedness</div><div style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#10B981;margin-top:2px;">99.2%</div><div style="font-size:11px;color:#059669;font-weight:700;">cited to curriculum</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start;">
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:20px;box-shadow:0 4px 14px rgba(15,23,42,0.03);">
+        <div style="font-family:'Fredoka';font-weight:700;font-size:15px;color:#0F172A;margin-bottom:4px;">Child-facing AI guardrails</div>
+        <p style="font-size:12.5px;color:#94A3B8;margin:0 0 14px;">Every layer is enforced before a single token reaches a learner. Tap to configure.</p>
+        <sc-for list="{{ guardrails }}" as="g" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #F4F5F8;"><span style="width:36px;height:36px;border-radius:10px;background:{{ g.bg }};display:flex;align-items:center;justify-content:center;flex:none;">{{ g.icoEl }}</span><div style="flex:1;"><div style="font-weight:800;font-size:13.5px;color:#1E293B;">{{ g.name }}</div><div style="font-size:12px;color:#94A3B8;">{{ g.detail }}</div></div><span style="width:42px;height:24px;border-radius:9999px;background:#7C3AED;position:relative;flex:none;"><span style="position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:#fff;"></span></span></div></sc-for>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:16px;padding:18px;"><div style="display:flex;align-items:center;gap:8px;font-family:'Fredoka';font-weight:700;font-size:14px;color:#B91C1C;margin-bottom:8px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>Safety escalation</div><p style="font-size:12.5px;color:#7C2D2D;line-height:1.55;margin:0 0 12px;">Self-harm, abuse, or crisis language triggers an immediate human handoff and guardian + counselor alert.</p><button onClick="{{ act }}" style="width:100%;background:#fff;border:1px solid #FECACA;border-radius:10px;padding:9px;font-weight:800;font-size:12.5px;color:#B91C1C;cursor:pointer;">View escalation policy</button></div>
+        <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:18px;"><div style="font-family:'Fredoka';font-weight:700;font-size:14px;color:#0F172A;margin-bottom:10px;">Model transparency</div><div style="display:flex;flex-direction:column;gap:7px;font-size:12.5px;"><div style="display:flex;justify-content:space-between;"><span style="color:#64748B;">Disclosure shown</span><span style="font-weight:700;color:#1E293B;">To learner + parent</span></div><div style="display:flex;justify-content:space-between;"><span style="color:#64748B;">Training data</span><span style="font-weight:700;color:#1E293B;">No child PII</span></div><div style="display:flex;justify-content:space-between;"><span style="color:#64748B;">FTC / state AI law</span><span style="font-weight:700;color:#10B981;">Aligned</span></div></div></div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ===== ACCESSIBILITY ENGINE ===== -->
+    <sc-if value="{{ isA11y }}" hint-placeholder-val="{{ false }}">
+    <div style="background:linear-gradient(120deg,#F3EEFE,#EAF2FE);border:1px solid #E0E7FF;border-radius:18px;padding:20px 22px;margin-bottom:18px;display:flex;gap:13px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4F46E5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px;"><circle cx="12" cy="4" r="2"/><path d="M4 8h16M12 8v9M9 21l3-5 3 5"/></svg><div><div style="font-family:'Fredoka';font-weight:700;font-size:16px;color:#312E81;">The functioning-level engine</div><p style="font-size:13px;color:#4338CA;line-height:1.5;margin:3px 0 0;max-width:640px;">AIVO morphs its interface across five functioning levels — from full AAC/switch-access to independent. These are the engine controls; learner defaults come from the Brain Clone.</p></div></div>
+
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:18px;">
+      <sc-for list="{{ levels }}" as="l" hint-placeholder-count="5"><div style="{{ l.cardStyle }}"><div style="font-family:'Fredoka';font-weight:700;font-size:13px;color:{{ l.color }};">{{ l.tier }}</div><div style="font-weight:800;font-size:12.5px;color:#1E293B;margin:3px 0 5px;">{{ l.name }}</div><div style="font-size:11px;color:#94A3B8;line-height:1.4;">{{ l.desc }}</div></div></sc-for>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:20px;">
+        <div style="font-family:'Fredoka';font-weight:700;font-size:15px;color:#0F172A;margin-bottom:12px;">Access methods</div>
+        <sc-for list="{{ access }}" as="a" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid #F4F5F8;"><span style="width:34px;height:34px;border-radius:9px;background:#EEF2FF;display:flex;align-items:center;justify-content:center;flex:none;">{{ a.icoEl }}</span><div style="flex:1;"><div style="font-weight:800;font-size:13px;color:#1E293B;">{{ a.name }}</div><div style="font-size:11.5px;color:#94A3B8;">{{ a.detail }}</div></div><span style="{{ a.tagStyle }}">{{ a.tag }}</span></div></sc-for>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:20px;">
+          <div style="font-family:'Fredoka';font-weight:700;font-size:15px;color:#0F172A;margin-bottom:12px;">Symbol &amp; AAC libraries</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;"><span style="font-size:12px;font-weight:800;color:#4338CA;background:#EEF2FF;border-radius:9999px;padding:6px 13px;">PCS (Boardmaker)</span><span style="font-size:12px;font-weight:800;color:#4338CA;background:#EEF2FF;border-radius:9999px;padding:6px 13px;">SymbolStix</span><span style="font-size:12px;font-weight:800;color:#4338CA;background:#EEF2FF;border-radius:9999px;padding:6px 13px;">ARASAAC</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;border-top:1px solid #F4F5F8;"><span style="color:#64748B;">Dwell / scan speed</span><span style="font-weight:700;color:#1E293B;">Adjustable 0.5–4s</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;"><span style="color:#64748B;">Switch inputs</span><span style="font-weight:700;color:#1E293B;">1–2 switch · auto-scan</span></div>
+        </div>
+        <div style="background:#ECFDF5;border:1px solid #C7F0DE;border-radius:16px;padding:18px;"><div style="display:flex;align-items:center;gap:8px;font-family:'Fredoka';font-weight:700;font-size:14px;color:#0D7E72;margin-bottom:6px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>WCAG 2.2 AA conformance</div><p style="font-size:12.5px;color:#3F6B63;line-height:1.55;margin:0 0 12px;">Published VPAT available to districts. Audited each release; motion, contrast, and keyboard paths verified.</p><button onClick="{{ act }}" style="background:#fff;border:1px solid #A7F3D0;border-radius:10px;padding:9px 15px;font-weight:800;font-size:12.5px;color:#059669;cursor:pointer;">Download VPAT</button></div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ===== AUDIT LOG ===== -->
+    <sc-if value="{{ isAudit }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;"><div style="flex:1;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E2E8F0;border-radius:11px;padding:10px 14px;font-size:13px;color:#94A3B8;min-width:240px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Search by actor, learner, action…</div><button onClick="{{ act }}" style="background:#fff;border:1px solid #E2E8F0;border-radius:11px;padding:10px 16px;font-weight:800;font-size:12.5px;color:#475569;cursor:pointer;">Export (CSV)</button></div>
+    <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:6px 20px;box-shadow:0 4px 14px rgba(15,23,42,0.03);">
+      <div style="display:grid;grid-template-columns:120px 1.2fr 1.4fr 1fr 80px;gap:12px;padding:13px 0;border-bottom:1px solid #EEF0F4;font-size:11px;font-weight:800;color:#94A3B8;text-transform:uppercase;letter-spacing:0.04em;"><span>Time</span><span>Actor</span><span>Action</span><span>Subject</span><span>Result</span></div>
+      <sc-for list="{{ audit }}" as="a" hint-placeholder-count="7"><div style="display:grid;grid-template-columns:120px 1.2fr 1.4fr 1fr 80px;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid #F4F5F8;font-size:12.5px;"><span style="font-family:'JetBrains Mono';font-size:11px;color:#94A3B8;">{{ a.time }}</span><span style="color:#1E293B;font-weight:700;">{{ a.actor }}</span><span style="color:#475569;">{{ a.action }}</span><span style="color:#64748B;">{{ a.subject }}</span><span><span style="{{ a.tagStyle }}">{{ a.result }}</span></span></div></sc-for>
+    </div>
+    <p style="font-size:12px;color:#94A3B8;margin:14px 0 0;display:flex;align-items:center;gap:7px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Immutable, tamper-evident, retained 7 years. Every access to a child's record is logged for FERPA.</p>
+    </sc-if>
+
+    <!-- ===== COMPLIANCE ===== -->
+    <sc-if value="{{ isCompliance }}" hint-placeholder-val="{{ false }}">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:18px;">
+      <sc-for list="{{ certs }}" as="c" hint-placeholder-count="6"><div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:18px;"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;"><span style="width:40px;height:40px;border-radius:11px;background:{{ c.bg }};display:flex;align-items:center;justify-content:center;flex:none;">{{ c.icoEl }}</span><span style="{{ c.tagStyle }}">{{ c.status }}</span></div><div style="font-weight:800;font-size:14px;color:#1E293B;">{{ c.name }}</div><div style="font-size:12px;color:#94A3B8;margin-top:2px;">{{ c.detail }}</div></div></sc-for>
+    </div>
+    <div style="background:#0F172A;border-radius:16px;padding:22px;color:#fff;display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:240px;"><div style="font-family:'Fredoka';font-weight:700;font-size:17px;">Trust Center</div><p style="font-size:13px;color:rgba(255,255,255,0.7);line-height:1.55;margin:5px 0 0;">SOC 2 Type II report, penetration-test summary, subprocessor list, DPA, and data-residency assurances — available to districts under NDA.</p></div>
+      <button onClick="{{ act }}" style="background:#fff;border:none;border-radius:11px;padding:12px 22px;font-family:'Fredoka';font-weight:600;font-size:14.5px;color:#0F172A;cursor:pointer;flex:none;">Open Trust Center</button>
+    </div>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { tab: 'ai' };
+
+  renderVals() {
+    const s = this.state;
+    const ic = (p, c, w) => React.createElement('svg', { width: w || 17, height: w || 17, viewBox: '0 0 24 24', fill: 'none', stroke: c, strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: p }));
+    const TABS = [['ai', 'AI safety'], ['a11y', 'Accessibility engine'], ['audit', 'Audit log'], ['compliance', 'Compliance']];
+    const tabs = TABS.map(([id, label]) => ({ label, onClick: () => this.setState({ tab: id }),
+      style: 'flex:none;padding:9px 15px;border-radius:10px;border:none;cursor:pointer;font-weight:800;font-size:13px;white-space:nowrap;background:' + (s.tab === id ? '#7C3AED' : 'transparent') + ';color:' + (s.tab === id ? '#fff' : '#64748B') + ';' }));
+
+    const guardrails = [
+      { name: 'Age-appropriate content filter', detail: 'Blocks unsafe topics before generation', bg: '#F3EEFE', icoEl: ic('M12 2 4 5v6c0 5 3.5 8 8 11 4.5-3 8-6 8-11V5l-8-3Z', '#7C3AED', 17) },
+      { name: 'Hallucination guardrail', detail: 'Answers grounded + cited to curriculum', bg: '#EFF6FF', icoEl: ic('M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11', '#2563EB', 17) },
+      { name: 'PII redaction', detail: 'Strips personal info from prompts + logs', bg: '#ECFDF5', icoEl: ic('M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7zM12 9a3 3 0 0 0 0 6M4 4l16 16', '#059669', 17) },
+      { name: 'Tone & encouragement policy', detail: 'Calm, neuro-affirming, never punitive', bg: '#FEF7E6', icoEl: ic('M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', '#D97706', 17) },
+      { name: 'Human-in-the-loop review', detail: 'Flagged outputs queue for an educator', bg: '#FEF2F2', icoEl: ic('M17 21v-2a4 4 0 0 0-3-3.9M9 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', '#DC2626', 17) },
+    ];
+
+    const lvl = (tier, name, desc, color, active) => ({ tier, name, desc, color,
+      cardStyle: 'border-radius:14px;padding:14px;border:1.5px solid ' + (active ? '#7C3AED' : '#EEF0F4') + ';background:' + (active ? '#FBF7FF' : '#fff') + ';' });
+    const levels = [
+      lvl('L1', 'Emerging', 'AAC, switch & symbol access', '#DC2626', false),
+      lvl('L2', 'Developing', 'Guided, high-support, audio-first', '#D97706', false),
+      lvl('L3', 'Expanding', 'Visual + text, scaffolded', '#7C3AED', true),
+      lvl('L4', 'Bridging', 'Text-forward, light support', '#0EA5E9', false),
+      lvl('L5', 'Independent', 'Full autonomy, stretch goals', '#10B981', false),
+    ];
+
+    const aTag = (t, c, bg) => 'font-size:10.5px;font-weight:800;color:' + c + ';background:' + bg + ';border-radius:9999px;padding:2px 9px;';
+    const on = aTag('On', '#047857', '#ECFDF5');
+    const avail = aTag('Available', '#64748B', '#F1F5F9');
+    const access = [
+      { name: 'Switch access (1–2 switch)', detail: 'Auto-scan + step-scan', icoEl: ic('M8 12h8M6 8h12v8H6z', '#4F46E5', 16), tag: on, tagStyle: on },
+      { name: 'Eye-gaze / dwell select', detail: 'Tobii + built-in dwell', icoEl: ic('M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', '#4F46E5', 16), tag: on, tagStyle: on },
+      { name: 'Partner-assisted scanning', detail: 'Adult-supported selection', icoEl: ic('M17 21v-2a4 4 0 0 0-3-3.9M9 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', '#4F46E5', 16), tag: on, tagStyle: on },
+      { name: 'Screen reader (ARIA)', detail: 'VoiceOver · TalkBack · NVDA', icoEl: ic('M3 12a9 9 0 0 1 18 0M12 3v18M8 8l8 8', '#4F46E5', 16), tag: on, tagStyle: on },
+      { name: 'Text-to-speech / read-aloud', detail: 'Word + sentence highlight', icoEl: ic('M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7', '#4F46E5', 16), tag: on, tagStyle: on },
+    ];
+
+    const rTag = (t, c, bg) => 'font-size:10.5px;font-weight:800;color:' + c + ';background:' + bg + ';border-radius:9999px;padding:2px 9px;';
+    const ok = rTag('OK', '#047857', '#ECFDF5');
+    const blk = rTag('Blocked', '#B91C1C', '#FEF2F2');
+    const audit = [
+      { time: '10:24:07', actor: 'AIVO Engine', action: 'Adapted lesson difficulty L2→L1', subject: 'Liam Hill', result: 'OK', tagStyle: ok },
+      { time: '10:18:55', actor: 'Ms. Alvarez', action: 'Viewed IEP record', subject: 'Liam Hill', result: 'OK', tagStyle: ok },
+      { time: '09:51:02', actor: 'Content filter', action: 'Blocked unsafe topic in chat', subject: 'Maya Chen', result: 'Blocked', tagStyle: blk },
+      { time: '09:30:44', actor: 'Sarah Hill', action: 'Exported family data (FERPA)', subject: 'Self', result: 'OK', tagStyle: ok },
+      { time: '08:47:19', actor: 'D. Reyes, SLP', action: 'Signed IEP goal contribution', subject: 'Liam Hill', result: 'OK', tagStyle: ok },
+      { time: '08:12:30', actor: 'Platform Admin', action: 'Impersonated user (support)', subject: 'parent#4821', result: 'OK', tagStyle: ok },
+      { time: '07:58:01', actor: 'Safety monitor', action: 'Escalated crisis language → counselor', subject: 'redacted', result: 'Blocked', tagStyle: blk },
+    ];
+
+    const cTag = (t, c, bg) => 'font-size:10.5px;font-weight:800;color:' + c + ';background:' + bg + ';border-radius:9999px;padding:2px 9px;';
+    const cert = (name, detail, status, statusC, statusBg, bg, path, ic2) => ({ name, detail, status, tagStyle: cTag(status, statusC, statusBg), bg, icoEl: ic(path, ic2, 20) });
+    const certs = [
+      cert('SOC 2 Type II', 'Annual audit · report on file', 'Certified', '#047857', '#ECFDF5', '#ECFDF5', 'M12 2 4 5v6c0 5 3.5 8 8 11 4.5-3 8-6 8-11V5l-8-3ZM9 12l2 2 4-4', '#059669'),
+      cert('COPPA', 'Verifiable parental consent', 'Compliant', '#047857', '#ECFDF5', '#F3EEFE', 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 21v-1a6 6 0 0 1 12 0v1M16 11l2 2 4-4', '#7C3AED'),
+      cert('FERPA', 'Education-record safeguards', 'Compliant', '#047857', '#ECFDF5', '#EFF6FF', 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5Z', '#2563EB'),
+      cert('WCAG 2.2 AA', 'VPAT published', 'Conformant', '#047857', '#ECFDF5', '#EEF2FF', 'M12 4a2 2 0 1 0 0-.01M4 8h16M12 8v9M9 21l3-5 3 5', '#4F46E5'),
+      cert('GDPR / state privacy', 'Data rights & residency', 'Aligned', '#047857', '#ECFDF5', '#FEF7E6', 'M12 2 4 5v6c0 5 3.5 8 8 11 4.5-3 8-6 8-11V5l-8-3Z', '#D97706'),
+      cert('HECVAT', 'Higher-ed security review', 'On file', '#64748B', '#F1F5F9', '#F1F5F9', 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11', '#64748B'),
+    ];
+
+    return {
+      tabs, isAi: s.tab === 'ai', isA11y: s.tab === 'a11y', isAudit: s.tab === 'audit', isCompliance: s.tab === 'compliance',
+      guardrails, levels, access, audit, certs, act: () => {},
+    };
+  }
+}
+</script>
+</body>
+</html>

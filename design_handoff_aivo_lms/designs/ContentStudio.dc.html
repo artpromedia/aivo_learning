@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Nunito',sans-serif;background:#F7F8FB;color:#1E293B;}
+  .pscroll::-webkit-scrollbar{width:0;}
+</style>
+</helmet>
+<div style="min-height:100vh;font-family:'Nunito',sans-serif;background:#F7F8FB;color:#1E293B;">
+  <header style="position:sticky;top:0;z-index:30;background:rgba(255,255,255,0.92);backdrop-filter:blur(10px);border-bottom:1px solid #ECECF3;">
+    <div style="max-width:1280px;margin:0 auto;padding:16px 28px;">
+      <a href="PlatformAdmin.dc.html" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:#94A3B8;text-decoration:none;margin-bottom:10px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Platform admin</a>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div><h1 style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#0F172A;margin:0;">Content Studio</h1><p style="font-size:13.5px;color:#94A3B8;margin:2px 0 0;">Author lessons, align to standards, assign tutors, and publish to the curriculum.</p></div>
+        <div class="pscroll" style="display:flex;gap:4px;overflow-x:auto;"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3"><button onClick="{{ t.onClick }}" style="{{ t.style }}">{{ t.label }}</button></sc-for></div>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width:1280px;margin:0 auto;padding:24px 28px 60px;">
+
+    <!-- ===== LIBRARY ===== -->
+    <sc-if value="{{ isLibrary }}" hint-placeholder-val="{{ true }}">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;">
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:16px;"><div style="font-size:12px;font-weight:800;color:#94A3B8;">Published lessons</div><div style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#10B981;margin-top:2px;">1,842</div></div>
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:16px;"><div style="font-size:12px;font-weight:800;color:#94A3B8;">In review</div><div style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#D97706;margin-top:2px;">23</div></div>
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:16px;"><div style="font-size:12px;font-weight:800;color:#94A3B8;">Drafts</div><div style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#7C3AED;margin-top:2px;">58</div></div>
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:16px;"><div style="font-size:12px;font-weight:800;color:#94A3B8;">Standards covered</div><div style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#0EA5E9;margin-top:2px;">91%</div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+      <div style="flex:1;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E2E8F0;border-radius:11px;padding:10px 14px;font-size:13px;color:#94A3B8;min-width:220px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Search lessons, standards, tutors…</div>
+      <div style="display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E2E8F0;border-radius:11px;padding:10px 14px;font-size:13px;font-weight:700;color:#475569;">All tutors<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+      <button onClick="{{ newLesson }}" style="display:flex;align-items:center;gap:7px;background:linear-gradient(90deg,#7C3AED,#6D28D9);border:none;border-radius:11px;padding:10px 18px;font-weight:800;font-size:13px;color:#fff;cursor:pointer;box-shadow:0 8px 20px rgba(124,58,237,0.22);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>New lesson</button>
+    </div>
+    <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:6px 20px;box-shadow:0 4px 14px rgba(15,23,42,0.03);">
+      <div style="display:grid;grid-template-columns:2fr 1fr 1.1fr 0.9fr 0.8fr;gap:12px;padding:13px 0;border-bottom:1px solid #EEF0F4;font-size:11px;font-weight:800;color:#94A3B8;text-transform:uppercase;letter-spacing:0.04em;"><span>Lesson</span><span>Tutor · subject</span><span>Standard</span><span>Level</span><span>Status</span></div>
+      <sc-for list="{{ lessons }}" as="l" hint-placeholder-count="6"><div onClick="{{ openEditor }}" style="display:grid;grid-template-columns:2fr 1fr 1.1fr 0.9fr 0.8fr;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #F4F5F8;font-size:13px;cursor:pointer;"><span style="font-weight:700;color:#1E293B;">{{ l.title }}</span><span style="color:#64748B;"><span style="font-weight:700;color:{{ l.tutorColor }};">{{ l.tutor }}</span> · {{ l.subject }}</span><span style="font-family:'JetBrains Mono';font-size:12px;color:#7C3AED;">{{ l.standard }}</span><span><span style="font-size:10.5px;font-weight:800;color:#475569;background:#F1F5F9;border-radius:6px;padding:2px 8px;">{{ l.level }}</span></span><span><span style="{{ l.statusStyle }}">{{ l.status }}</span></span></div></sc-for>
+    </div>
+    </sc-if>
+
+    <!-- ===== EDITOR ===== -->
+    <sc-if value="{{ isEditor }}" hint-placeholder-val="{{ false }}">
+    <div style="display:grid;grid-template-columns:1fr 330px;gap:18px;align-items:start;">
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:22px;box-shadow:0 4px 14px rgba(15,23,42,0.03);">
+          <div style="font-size:11px;font-weight:800;color:#94A3B8;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Lesson title</div>
+          <input value="Blending two-letter sounds into words" style="width:100%;border:none;outline:none;font-family:'Fredoka';font-weight:700;font-size:22px;color:#0F172A;margin-bottom:16px;">
+          <div style="font-size:11px;font-weight:800;color:#94A3B8;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;">Learning objective</div>
+          <textarea rows="2" style="width:100%;border:1px solid #E2E8F0;border-radius:12px;padding:12px;font-size:14px;color:#1E293B;font-family:'Nunito';resize:vertical;">Given two-letter blends, the learner will read short CVC words aloud with 80% accuracy.</textarea>
+        </div>
+        <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:22px;box-shadow:0 4px 14px rgba(15,23,42,0.03);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;"><div style="font-family:'Fredoka';font-weight:700;font-size:15px;color:#0F172A;">Activity steps</div><button onClick="{{ act }}" style="display:flex;align-items:center;gap:6px;background:#F8FAFC;border:1px solid #EEF0F4;border-radius:9px;padding:7px 13px;font-weight:800;font-size:12px;color:#475569;cursor:pointer;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Add step</button></div>
+          <sc-for list="{{ steps }}" as="st" hint-placeholder-count="4"><div style="display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #F4F5F8;"><span style="width:28px;height:28px;border-radius:8px;background:#F3EEFE;display:flex;align-items:center;justify-content:center;flex:none;font-weight:800;font-size:12px;color:#7C3AED;">{{ st.n }}</span><div style="flex:1;"><div style="display:flex;align-items:center;gap:7px;margin-bottom:3px;"><span style="{{ st.typeStyle }}">{{ st.type }}</span></div><div style="font-size:13.5px;color:#1E293B;line-height:1.5;">{{ st.text }}</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:4px;cursor:grab;"><circle cx="9" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="18" r="1"/></svg></div></sc-for>
+        </div>
+        <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:22px;box-shadow:0 4px 14px rgba(15,23,42,0.03);">
+          <div style="font-family:'Fredoka';font-weight:700;font-size:15px;color:#0F172A;margin-bottom:4px;">Assessment item (QTI 3.0)</div>
+          <p style="font-size:12.5px;color:#94A3B8;margin:0 0 14px;">Item type renders to the right surface per functioning level.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;"><sc-for list="{{ itemTypes }}" as="it" hint-placeholder-count="5"><button onClick="{{ it.onClick }}" style="{{ it.style }}">{{ it.label }}</button></sc-for></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;position:sticky;top:150px;">
+        <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:18px;">
+          <div style="font-family:'Fredoka';font-weight:700;font-size:14px;color:#0F172A;margin-bottom:12px;">Tutor &amp; surface</div>
+          <div style="display:flex;align-items:center;gap:10px;border:1px solid #F1F5F9;border-radius:12px;padding:11px 13px;margin-bottom:10px;"><span style="font-size:20px;">📚</span><div style="flex:1;"><div style="font-weight:800;font-size:13.5px;color:#1E293B;">Sage</div><div style="font-size:11.5px;color:#94A3B8;">ELA / Reading</div></div><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:12.5px;padding:5px 0;"><span style="color:#64748B;">Surface</span><span style="font-weight:700;color:#1E293B;">Word match</span></div>
+        </div>
+        <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:18px;">
+          <div style="font-family:'Fredoka';font-weight:700;font-size:14px;color:#0F172A;margin-bottom:6px;">Standards alignment</div>
+          <p style="font-size:11.5px;color:#94A3B8;margin:0 0 11px;">Tag to standards + IEP goal domains.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:11px;"><span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:#7C3AED;background:#F3EEFE;border-radius:7px;padding:4px 9px;font-family:'JetBrains Mono';">CCSS.RF.1.2<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span><span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:#0D7E72;background:#E6F7F4;border-radius:7px;padding:4px 9px;">IEP: Phonics<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span></div>
+          <button onClick="{{ act }}" style="width:100%;background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:10px;padding:9px;font-weight:800;font-size:12px;color:#7C3AED;cursor:pointer;">+ Add standard</button>
+        </div>
+        <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:18px;">
+          <div style="font-family:'Fredoka';font-weight:700;font-size:14px;color:#0F172A;margin-bottom:10px;">Functioning levels</div>
+          <div style="display:flex;gap:5px;"><sc-for list="{{ lvlChips }}" as="c" hint-placeholder-count="5"><span style="{{ c.style }}">{{ c.n }}</span></sc-for></div>
+          <p style="font-size:11px;color:#94A3B8;margin:9px 0 0;line-height:1.45;">Renders for L1–L4. AIVO auto-adapts symbols, audio, and hit targets per level.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button onClick="{{ act }}" style="width:100%;background:linear-gradient(90deg,#7C3AED,#6D28D9);border:none;border-radius:12px;padding:13px;font-family:'Fredoka';font-weight:600;font-size:15px;color:#fff;cursor:pointer;">Submit for review</button>
+          <button onClick="{{ act }}" style="width:100%;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:12px;font-weight:800;font-size:14px;color:#475569;cursor:pointer;">Preview as learner</button>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ===== REVIEW ===== -->
+    <sc-if value="{{ isReview }}" hint-placeholder-val="{{ false }}">
+    <div style="background:#EFF6FF;border:1px solid #DBEAFE;border-radius:14px;padding:15px 18px;display:flex;gap:12px;margin-bottom:16px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px;"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div style="font-size:13px;color:#1E40AF;line-height:1.5;">Lessons require curriculum + accessibility review before publishing. Each reviewer checks standards alignment, reading level, and AAC/symbol coverage.</div></div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <sc-for list="{{ reviewQueue }}" as="r" hint-placeholder-count="4"><div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:18px 20px;box-shadow:0 4px 14px rgba(15,23,42,0.03);"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;"><div style="flex:1;min-width:200px;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><span style="font-size:10.5px;font-weight:800;color:{{ r.tutorColor }};background:#F1F5F9;border-radius:6px;padding:2px 8px;">{{ r.tutor }}</span><span style="font-family:'JetBrains Mono';font-size:11px;color:#7C3AED;">{{ r.standard }}</span></div><div style="font-weight:800;font-size:14px;color:#1E293B;">{{ r.title }}</div><div style="font-size:12px;color:#94A3B8;margin-top:2px;">Submitted by {{ r.author }} · {{ r.when }}</div></div><div style="display:flex;gap:8px;"><div style="display:flex;flex-direction:column;gap:5px;margin-right:6px;"><sc-for list="{{ r.checks }}" as="c" hint-placeholder-count="2"><span style="display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:{{ c.color }};">{{ c.icoEl }}{{ c.label }}</span></sc-for></div><button onClick="{{ act }}" style="background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:9px 14px;font-weight:800;font-size:12.5px;color:#475569;cursor:pointer;align-self:center;">Review</button><button onClick="{{ act }}" style="background:#10B981;border:none;border-radius:10px;padding:9px 16px;font-weight:800;font-size:12.5px;color:#fff;cursor:pointer;align-self:center;">Publish</button></div></div></div></sc-for>
+    </div>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { tab: 'library', item: 'choice' };
+
+  renderVals() {
+    const s = this.state;
+    const ic = (p, c, w) => React.createElement('svg', { width: w || 13, height: w || 13, viewBox: '0 0 24 24', fill: 'none', stroke: c, strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: p }));
+    const TABS = [['library', 'Library'], ['editor', 'Lesson editor'], ['review', 'Review queue']];
+    const tabs = TABS.map(([id, label]) => ({ label, onClick: () => this.setState({ tab: id }),
+      style: 'flex:none;padding:9px 15px;border-radius:10px;border:none;cursor:pointer;font-weight:800;font-size:13px;white-space:nowrap;background:' + (s.tab === id ? '#7C3AED' : 'transparent') + ';color:' + (s.tab === id ? '#fff' : '#64748B') + ';' }));
+
+    const st = (t, c, bg) => 'font-size:10.5px;font-weight:800;color:' + c + ';background:' + bg + ';border-radius:9999px;padding:2px 9px;';
+    const LESS = [
+      { title: 'Blending two-letter sounds', tutor: 'Sage', tutorColor: '#10B981', subject: 'Reading', standard: 'RF.1.2', level: 'L1–L4', status: 'Published', sc: ['#047857', '#ECFDF5'] },
+      { title: 'Counting on the number line', tutor: 'Nova', tutorColor: '#7C3AED', subject: 'Math', standard: '1.OA.C.5', level: 'L2–L5', status: 'Published', sc: ['#047857', '#ECFDF5'] },
+      { title: 'Naming feelings with faces', tutor: 'Harmony', tutorColor: '#EC4899', subject: 'SEL', standard: 'CASEL', level: 'L1–L3', status: 'In review', sc: ['#B45309', '#FEF7E6'] },
+      { title: 'The water cycle', tutor: 'Spark', tutorColor: '#F59E0B', subject: 'Science', standard: '2-ESS2', level: 'L3–L5', status: 'Draft', sc: ['#6D28D9', '#F3EEFE'] },
+      { title: 'Cause and effect (pre-symbolic)', tutor: 'Sage', tutorColor: '#10B981', subject: 'Reading', standard: 'Pre-K', level: 'L1', status: 'Published', sc: ['#047857', '#ECFDF5'] },
+      { title: 'Sorting living vs non-living', tutor: 'Spark', tutorColor: '#F59E0B', subject: 'Science', standard: 'K-LS1', level: 'L2–L4', status: 'In review', sc: ['#B45309', '#FEF7E6'] },
+    ];
+    const lessons = LESS.map((l) => ({ ...l, statusStyle: st(l.status, l.sc[0], l.sc[1]) }));
+
+    const stepType = (t, c, bg) => 'font-size:10px;font-weight:800;color:' + c + ';background:' + bg + ';border-radius:6px;padding:2px 7px;';
+    const steps = [
+      { n: 1, type: 'Warm-up', typeStyle: stepType('Warm-up', '#0D7E72', '#E6F7F4'), text: 'Cloud Coach greets the learner and reviews single letter sounds (m, a, t).' },
+      { n: 2, type: 'Teach', typeStyle: stepType('Teach', '#6D28D9', '#F3EEFE'), text: 'Animate blending “m” + “a” → “ma” with synchronized audio and highlight.' },
+      { n: 3, type: 'Practice', typeStyle: stepType('Practice', '#2563EB', '#EFF6FF'), text: 'Learner taps the picture that matches the blended word (word-match surface).' },
+      { n: 4, type: 'Check', typeStyle: stepType('Check', '#B45309', '#FEF7E6'), text: 'Three-item check; results log to the reading goal and progress trend.' },
+    ];
+
+    const ITEMS = [['choice', 'Multiple choice'], ['match', 'Word / picture match'], ['order', 'Sequencing'], ['speak', 'Spoken response'], ['cause', 'Cause & effect']];
+    const itemTypes = ITEMS.map(([id, label]) => ({ label, onClick: () => this.setState({ item: id }),
+      style: 'border:1.5px solid ' + (s.item === id ? '#7C3AED' : '#E2E8F0') + ';background:' + (s.item === id ? '#F6F1FE' : '#fff') + ';border-radius:10px;padding:9px 14px;font-weight:800;font-size:12.5px;color:' + (s.item === id ? '#6D28D9' : '#475569') + ';cursor:pointer;' }));
+
+    const lvlChips = [1, 2, 3, 4, 5].map((n) => ({ n: 'L' + n,
+      style: 'flex:1;text-align:center;border-radius:9px;padding:8px 0;font-weight:800;font-size:12px;' + (n <= 4 ? 'background:#F3EEFE;color:#6D28D9;' : 'background:#F1F5F9;color:#CBD5E1;') }));
+
+    const okC = ic('M20 6 9 17l-5-5', '#10B981', 13);
+    const waitC = ic('M12 7v5l3 2M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', '#D97706', 13);
+    const reviewQueue = [
+      { title: 'Naming feelings with faces', tutor: 'Harmony', tutorColor: '#EC4899', standard: 'CASEL', author: 'M. Alvarez', when: '2 hrs ago', checks: [{ label: 'Standards', color: '#059669', icoEl: okC }, { label: 'A11y pending', color: '#D97706', icoEl: waitC }] },
+      { title: 'Sorting living vs non-living', tutor: 'Spark', tutorColor: '#F59E0B', standard: 'K-LS1', author: 'AI draft', when: '5 hrs ago', checks: [{ label: 'Standards', color: '#059669', icoEl: okC }, { label: 'Reading level', color: '#059669', icoEl: okC }] },
+      { title: 'Skip counting by 5s', tutor: 'Nova', tutorColor: '#7C3AED', standard: '2.NBT.A.2', author: 'J. Park', when: 'Yesterday', checks: [{ label: 'Standards', color: '#059669', icoEl: okC }, { label: 'A11y pending', color: '#D97706', icoEl: waitC }] },
+      { title: 'Sight words: set 3', tutor: 'Sage', tutorColor: '#10B981', standard: 'RF.1.3', author: 'AI draft', when: 'Yesterday', checks: [{ label: 'Standards', color: '#059669', icoEl: okC }, { label: 'Reading level', color: '#059669', icoEl: okC }] },
+    ];
+
+    return {
+      tabs, isLibrary: s.tab === 'library', isEditor: s.tab === 'editor', isReview: s.tab === 'review',
+      lessons, steps, itemTypes, lvlChips, reviewQueue,
+      newLesson: () => this.setState({ tab: 'editor' }), openEditor: () => this.setState({ tab: 'editor' }),
+      act: () => {},
+    };
+  }
+}
+</script>
+</body>
+</html>

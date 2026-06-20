@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Nunito',sans-serif;background:#F7F8FB;color:#1E293B;}
+  .pscroll::-webkit-scrollbar{width:0;}
+</style>
+</helmet>
+<div style="min-height:100vh;font-family:'Nunito',sans-serif;background:#F7F8FB;color:#1E293B;">
+  <header style="position:sticky;top:0;z-index:30;background:rgba(255,255,255,0.92);backdrop-filter:blur(10px);border-bottom:1px solid #ECECF3;">
+    <div style="max-width:1280px;margin:0 auto;padding:16px 28px;">
+      <a href="DistrictAdmin.dc.html" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:#94A3B8;text-decoration:none;margin-bottom:10px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Back to district console</a>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div><h1 style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#0F172A;margin:0;">Integrations &amp; analytics</h1><p style="font-size:13.5px;color:#94A3B8;margin:2px 0 0;">Oakland Unified · roster sync, SSO, LMS write-back, and district reporting.</p></div>
+        <div class="pscroll" style="display:flex;gap:4px;overflow-x:auto;"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3"><button onClick="{{ t.onClick }}" style="{{ t.style }}">{{ t.label }}</button></sc-for></div>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width:1280px;margin:0 auto;padding:24px 28px 60px;">
+
+    <!-- ===== INTEGRATIONS ===== -->
+    <sc-if value="{{ isIntegrations }}" hint-placeholder-val="{{ true }}">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;">
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:16px;"><div style="font-size:12px;font-weight:800;color:#94A3B8;">Connected</div><div style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#10B981;margin-top:2px;">5</div></div>
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:16px;"><div style="font-size:12px;font-weight:800;color:#94A3B8;">Rostered learners</div><div style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#7C3AED;margin-top:2px;">1,584</div></div>
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:16px;"><div style="font-size:12px;font-weight:800;color:#94A3B8;">Last sync</div><div style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#0EA5E9;margin-top:2px;">2h ago</div></div>
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:16px;"><div style="font-size:12px;font-weight:800;color:#94A3B8;">Sync errors</div><div style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#D97706;margin-top:2px;">3</div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <sc-for list="{{ integrations }}" as="i" hint-placeholder-count="6">
+        <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:18px 20px;box-shadow:0 4px 14px rgba(15,23,42,0.03);display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+          <span style="width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;font-weight:800;font-size:14px;color:#fff;background:{{ i.color }};">{{ i.badge }}</span>
+          <div style="flex:1;min-width:180px;"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-weight:800;font-size:15px;color:#1E293B;">{{ i.name }}</span><span style="{{ i.catStyle }}">{{ i.cat }}</span></div><div style="font-size:12.5px;color:#94A3B8;margin-top:2px;">{{ i.detail }}</div></div>
+          <span style="{{ i.statusStyle }}">{{ i.status }}</span>
+          <button onClick="{{ i.onClick }}" style="background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:9px 16px;font-weight:800;font-size:12.5px;color:#475569;cursor:pointer;">{{ i.cta }}</button>
+        </div>
+      </sc-for>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;background:#EFF6FF;border:1px solid #DBEAFE;border-radius:14px;padding:15px 18px;margin-top:16px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M21 12a9 9 0 1 1-6.2-8.5"/><path d="M16 4h5v5"/></svg><div style="flex:1;font-size:12.5px;color:#1E40AF;line-height:1.5;">AIVO supports <b>OneRoster 1.2</b>, <b>LTI 1.3 Advantage</b>, <b>SAML 2.0 / OIDC</b>, and <b>Caliper / xAPI</b> event streaming. Grade &amp; attendance write-back to PowerSchool, Infinite Campus, Canvas, and Schoology.</div><button onClick="{{ act }}" style="background:#fff;border:1px solid #BFD7FE;border-radius:10px;padding:9px 15px;font-weight:800;font-size:12.5px;color:#2563EB;cursor:pointer;flex:none;">Add integration</button></div>
+    </sc-if>
+
+    <!-- ===== ANALYTICS ===== -->
+    <sc-if value="{{ isAnalytics }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;"><span style="font-size:12.5px;font-weight:800;color:#fff;background:#7C3AED;border-radius:9999px;padding:7px 14px;">District</span><span onClick="{{ act }}" style="font-size:12.5px;font-weight:700;color:#475569;background:#fff;border:1px solid #E2E8F0;border-radius:9999px;padding:7px 14px;cursor:pointer;">By school</span><span onClick="{{ act }}" style="font-size:12.5px;font-weight:700;color:#475569;background:#fff;border:1px solid #E2E8F0;border-radius:9999px;padding:7px 14px;cursor:pointer;">By subgroup</span></div>
+      <button onClick="{{ act }}" style="display:flex;align-items:center;gap:7px;background:linear-gradient(90deg,#7C3AED,#6D28D9);border:none;border-radius:11px;padding:10px 16px;font-weight:800;font-size:13px;color:#fff;cursor:pointer;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>Export report</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px;">
+      <sc-for list="{{ akpis }}" as="k" hint-placeholder-count="4"><div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:18px;"><div style="font-size:12px;font-weight:800;color:#94A3B8;">{{ k.label }}</div><div style="font-family:'Fredoka';font-weight:700;font-size:26px;color:{{ k.color }};margin-top:2px;">{{ k.value }}</div><div style="font-size:11.5px;color:#94A3B8;font-weight:700;">{{ k.sub }}</div></div></sc-for>
+    </div>
+    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-bottom:16px;">
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:20px;box-shadow:0 4px 14px rgba(15,23,42,0.03);">
+        <div style="font-family:'Fredoka';font-weight:700;font-size:15px;color:#0F172A;margin-bottom:4px;">Growth by subgroup (equity view)</div>
+        <p style="font-size:12px;color:#94A3B8;margin:0 0 16px;">Average mastery gain · IDEA / Title I / EL subgroups · this term.</p>
+        <sc-for list="{{ subgroups }}" as="g" hint-placeholder-count="5"><div style="margin-bottom:13px;"><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px;"><span style="font-weight:700;color:#1E293B;">{{ g.name }}</span><span style="font-weight:800;color:{{ g.color }};">+{{ g.gain }} pts</span></div><div style="height:9px;border-radius:9999px;background:#F1F5F9;overflow:hidden;"><div style="{{ g.barStyle }}"></div></div></div></sc-for>
+      </div>
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:20px;box-shadow:0 4px 14px rgba(15,23,42,0.03);">
+        <div style="font-family:'Fredoka';font-weight:700;font-size:15px;color:#0F172A;margin-bottom:14px;">Scheduled &amp; compliance reports</div>
+        <sc-for list="{{ reports }}" as="r" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid #F4F5F8;"><span style="width:32px;height:32px;border-radius:9px;background:{{ r.bg }};display:flex;align-items:center;justify-content:center;flex:none;">{{ r.icoEl }}</span><div style="flex:1;"><div style="font-weight:800;font-size:12.5px;color:#1E293B;">{{ r.name }}</div><div style="font-size:11px;color:#94A3B8;">{{ r.detail }}</div></div><span style="font-size:10.5px;font-weight:800;color:#475569;background:#F1F5F9;border-radius:6px;padding:3px 8px;">{{ r.fmt }}</span></div></sc-for>
+      </div>
+    </div>
+    <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:20px;box-shadow:0 4px 14px rgba(15,23,42,0.03);">
+      <div style="font-family:'Fredoka';font-weight:700;font-size:15px;color:#0F172A;margin-bottom:4px;">School breakdown</div>
+      <p style="font-size:12px;color:#94A3B8;margin:0 0 12px;">Outcomes by campus · click to drill in. Exportable as CSV / API / Caliper stream.</p>
+      <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:10px;padding:9px 0;border-bottom:1px solid #EEF0F4;font-size:11px;font-weight:800;color:#94A3B8;text-transform:uppercase;letter-spacing:0.04em;"><span>School</span><span>Learners</span><span>Active</span><span>Avg mastery</span><span>IEP on-track</span></div>
+      <sc-for list="{{ schools }}" as="x" hint-placeholder-count="5"><div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #F4F5F8;font-size:13px;"><span style="font-weight:700;color:#1E293B;">{{ x.name }}</span><span style="color:#64748B;">{{ x.learners }}</span><span style="color:#64748B;">{{ x.active }}</span><span style="font-weight:800;color:#0D9488;">{{ x.mastery }}</span><span><span style="{{ x.iepStyle }}">{{ x.iep }}</span></span></div></sc-for>
+    </div>
+    </sc-if>
+
+    <!-- ===== DATA & PRIVACY ===== -->
+    <sc-if value="{{ isData }}" hint-placeholder-val="{{ false }}">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:20px;box-shadow:0 4px 14px rgba(15,23,42,0.03);">
+        <div style="font-family:'Fredoka';font-weight:700;font-size:15px;color:#0F172A;margin-bottom:14px;">Event streaming</div>
+        <sc-for list="{{ streams }}" as="s" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid #F4F5F8;"><div style="flex:1;"><div style="font-weight:800;font-size:13px;color:#1E293B;">{{ s.name }}</div><div style="font-size:11.5px;color:#94A3B8;">{{ s.detail }}</div></div><span style="{{ s.statusStyle }}">{{ s.status }}</span></div></sc-for>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:20px;box-shadow:0 4px 14px rgba(15,23,42,0.03);">
+          <div style="font-family:'Fredoka';font-weight:700;font-size:15px;color:#0F172A;margin-bottom:14px;">Data governance</div>
+          <div style="display:flex;flex-direction:column;gap:11px;"><div style="display:flex;align-items:center;gap:10px;"><span style="width:30px;height:30px;border-radius:8px;background:#ECFDF5;display:flex;align-items:center;justify-content:center;flex:none;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><div style="flex:1;font-size:13px;font-weight:700;color:#1E293B;">Signed DPA on file</div><span style="font-size:11px;color:#94A3B8;font-weight:700;">2025-08-01</span></div><div style="display:flex;align-items:center;gap:10px;"><span style="width:30px;height:30px;border-radius:8px;background:#ECFDF5;display:flex;align-items:center;justify-content:center;flex:none;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><div style="flex:1;font-size:13px;font-weight:700;color:#1E293B;">Data residency: US</div><span style="font-size:11px;color:#94A3B8;font-weight:700;">Confirmed</span></div><div style="display:flex;align-items:center;gap:10px;"><span style="width:30px;height:30px;border-radius:8px;background:#ECFDF5;display:flex;align-items:center;justify-content:center;flex:none;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><div style="flex:1;font-size:13px;font-weight:700;color:#1E293B;">Retention policy active</div><span style="font-size:11px;color:#94A3B8;font-weight:700;">3 yr</span></div></div>
+        </div>
+        <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:20px;box-shadow:0 4px 14px rgba(15,23,42,0.03);">
+          <div style="font-family:'Fredoka';font-weight:700;font-size:15px;color:#0F172A;margin-bottom:8px;">Bulk export &amp; API</div>
+          <p style="font-size:12.5px;color:#94A3B8;margin:0 0 12px;line-height:1.5;">Pull all district data via CSV, the REST API, or a scheduled warehouse sync.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;"><button onClick="{{ act }}" style="background:#7C3AED;border:none;border-radius:10px;padding:9px 15px;font-weight:800;font-size:12.5px;color:#fff;cursor:pointer;">Generate API key</button><button onClick="{{ act }}" style="background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:9px 15px;font-weight:800;font-size:12.5px;color:#475569;cursor:pointer;">Download CSV</button></div>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { tab: 'integrations' };
+
+  renderVals() {
+    const s = this.state;
+    const ic = (p, c, w) => React.createElement('svg', { width: w || 15, height: w || 15, viewBox: '0 0 24 24', fill: 'none', stroke: c, strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: p }));
+    const TABS = [['integrations', 'Integrations'], ['analytics', 'Analytics & exports'], ['data', 'Data & privacy']];
+    const tabs = TABS.map(([id, label]) => ({ label, onClick: () => this.setState({ tab: id }),
+      style: 'flex:none;padding:9px 15px;border-radius:10px;border:none;cursor:pointer;font-weight:800;font-size:13px;white-space:nowrap;background:' + (s.tab === id ? '#7C3AED' : 'transparent') + ';color:' + (s.tab === id ? '#fff' : '#64748B') + ';' }));
+
+    const cat = (t, c, bg) => 'font-size:10.5px;font-weight:800;color:' + c + ';background:' + bg + ';border-radius:6px;padding:2px 8px;';
+    const st = (on) => 'font-size:11px;font-weight:800;border-radius:9999px;padding:4px 11px;white-space:nowrap;color:' + (on === 'ok' ? '#059669' : on === 'warn' ? '#B45309' : '#64748B') + ';background:' + (on === 'ok' ? '#ECFDF5' : on === 'warn' ? '#FEF7E6' : '#F1F5F9') + ';';
+    const integrations = [
+      { name: 'Clever', badge: 'CL', color: '#4274F6', cat: 'Roster · SSO', catStyle: cat('Roster', '#2563EB', '#EFF6FF'), detail: 'OneRoster 1.2 · 1,584 learners · auto-sync nightly', status: 'Connected', statusStyle: st('ok'), cta: 'Manage', onClick: () => {} },
+      { name: 'ClassLink', badge: 'Cable', color: '#F59E0B', cat: 'SSO', catStyle: cat('SSO', '#B45309', '#FEF7E6'), detail: 'SAML 2.0 · LaunchPad SSO', status: 'Connected', statusStyle: st('ok'), cta: 'Manage', onClick: () => {} },
+      { name: 'Google Classroom', badge: 'GC', color: '#16A34A', cat: 'Roster · LMS', catStyle: cat('LMS', '#047857', '#ECFDF5'), detail: 'Course + roster import · grade write-back', status: 'Connected', statusStyle: st('ok'), cta: 'Manage', onClick: () => {} },
+      { name: 'PowerSchool', badge: 'PS', color: '#0EA5E9', cat: 'SIS', catStyle: cat('SIS', '#0369A1', '#EFF6FF'), detail: 'Grade & attendance write-back', status: '3 sync errors', statusStyle: st('warn'), cta: 'Resolve', onClick: () => {} },
+      { name: 'Canvas', badge: 'CV', color: '#E2484D', cat: 'LMS', catStyle: cat('LMS', '#B91C1C', '#FEF2F2'), detail: 'LTI 1.3 Advantage · deep linking', status: 'Connected', statusStyle: st('ok'), cta: 'Manage', onClick: () => {} },
+      { name: 'Schoology', badge: 'SG', color: '#1F7CC2', cat: 'LMS', catStyle: cat('LMS', '#0369A1', '#EFF6FF'), detail: 'Not connected', status: 'Available', statusStyle: st('idle'), cta: 'Connect', onClick: () => {} },
+    ];
+
+    const akpis = [
+      { label: 'Avg mastery gain', value: '+14 pts', color: '#10B981', sub: 'this term' },
+      { label: 'Active rate', value: '86%', color: '#7C3AED', sub: 'weekly' },
+      { label: 'IEP goals on-track', value: '78%', color: '#0EA5E9', sub: 'district-wide' },
+      { label: 'Time-to-mastery', value: '−18%', color: '#D97706', sub: 'vs baseline' },
+    ];
+    const sg = (n, gain, color) => ({ name: n, gain, color, barStyle: 'height:100%;width:' + Math.min(gain * 4, 100) + '%;border-radius:9999px;background:' + color + ';' });
+    const subgroups = [
+      sg('Students with IEPs (IDEA)', 16, '#7C3AED'),
+      sg('English learners', 13, '#0EA5E9'),
+      sg('Title I', 15, '#10B981'),
+      sg('504 plans', 12, '#D97706'),
+      sg('General education', 14, '#64748B'),
+    ];
+
+    const rIco = (p, c) => ic(p, c, 16);
+    const reports = [
+      { name: 'IDEA Part B outcomes', detail: 'Federal · annual', fmt: 'PDF', bg: '#F3EEFE', icoEl: rIco('M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z', '#7C3AED') },
+      { name: 'Title I progress', detail: 'Scheduled · monthly', fmt: 'CSV', bg: '#ECFDF5', icoEl: rIco('M4 19h16M7 16v-5M12 16V8M17 16v-3', '#10B981') },
+      { name: 'Equity / subgroup gaps', detail: 'On demand', fmt: 'PDF', bg: '#EFF6FF', icoEl: rIco('M17 21v-2a4 4 0 0 0-3-3.9M9 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', '#2563EB') },
+      { name: 'Usage & cost (board)', detail: 'Quarterly', fmt: 'XLSX', bg: '#FEF7E6', icoEl: rIco('M3 3v18h18M7 14l4-4 4 4 4-6', '#D97706') },
+    ];
+
+    const iepSt = (p) => 'font-size:11px;font-weight:800;color:' + (p >= 75 ? '#059669' : '#B45309') + ';background:' + (p >= 75 ? '#ECFDF5' : '#FEF7E6') + ';border-radius:6px;padding:3px 8px;';
+    const schools = [
+      { name: 'Lincoln Elementary', learners: 312, active: '88%', mastery: '74%', iep: '81%', iepStyle: iepSt(81) },
+      { name: 'Roosevelt Middle', learners: 280, active: '84%', mastery: '69%', iep: '76%', iepStyle: iepSt(76) },
+      { name: 'Washington Elementary', learners: 244, active: '90%', mastery: '77%', iep: '83%', iepStyle: iepSt(83) },
+      { name: 'Jefferson K-8', learners: 198, active: '79%', mastery: '64%', iep: '68%', iepStyle: iepSt(68) },
+      { name: 'Madison Elementary', learners: 156, active: '91%', mastery: '80%', iep: '85%', iepStyle: iepSt(85) },
+    ];
+
+    const streams = [
+      { name: 'Caliper Analytics 1.2', detail: 'Learning events → district warehouse', status: 'Streaming', statusStyle: st('ok') },
+      { name: 'xAPI (Tin Can)', detail: 'Statements → LRS', status: 'Streaming', statusStyle: st('ok') },
+      { name: 'Webhook: roster.updated', detail: 'POST → SIS endpoint', status: 'Active', statusStyle: st('ok') },
+    ];
+
+    return {
+      tabs,
+      isIntegrations: s.tab === 'integrations', isAnalytics: s.tab === 'analytics', isData: s.tab === 'data',
+      integrations, akpis, subgroups, reports, schools, streams,
+      act: () => {},
+    };
+  }
+}
+</script>
+</body>
+</html>

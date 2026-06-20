@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Quicksand',sans-serif;color:#211C3A;}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;}}
+</style>
+</helmet>
+<div style="min-height:100vh;font-family:'Quicksand',sans-serif;background:linear-gradient(160deg,#ECE7FB,#E9F3F1 60%,#FBEFF4);">
+  <header style="display:flex;align-items:center;justify-content:space-between;padding:18px 28px;max-width:1080px;margin:0 auto;flex-wrap:wrap;gap:10px;">
+    <div style="display:flex;align-items:center;gap:10px;"><img src="assets/aivo-logo-purple.png" alt="AIVO" style="height:28px;"><span style="font-weight:700;font-size:15px;color:#8A82A0;">| Work surfaces</span></div>
+    <div style="display:flex;gap:6px;background:#fff;border-radius:9999px;padding:5px;box-shadow:0 6px 18px rgba(60,40,110,0.08);flex-wrap:wrap;"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4"><button onClick="{{ t.onClick }}" style="{{ t.style }}">{{ t.label }}</button></sc-for></div>
+  </header>
+  <main style="max-width:1080px;margin:0 auto;padding:12px 28px 60px;">
+    <!-- input-method bar (shared) -->
+    <div style="display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;box-shadow:0 6px 18px rgba(60,40,110,0.06);padding:10px 14px;margin-bottom:16px;flex-wrap:wrap;">
+      <span style="font-size:11.5px;font-weight:800;color:#8A82A0;text-transform:uppercase;letter-spacing:0.05em;">Input parity:</span>
+      <sc-for list="{{ inputs }}" as="i" hint-placeholder-count="5"><span style="display:inline-flex;align-items:center;gap:6px;background:#F4F1FB;border-radius:9999px;padding:6px 12px;font-size:12px;font-weight:700;color:#7C3AED;">{{ i.icon }} {{ i.label }}</span></sc-for>
+    </div>
+
+    <!-- ===== INK ===== -->
+    <sc-if value="{{ isInk }}" hint-placeholder-val="{{ true }}">
+    <div style="display:grid;grid-template-columns:1fr 240px;gap:16px;align-items:start;">
+      <div style="background:#fff;border-radius:22px;box-shadow:0 12px 34px rgba(60,40,110,0.08);overflow:hidden;">
+        <div style="display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #F1ECFB;flex-wrap:wrap;">
+          <sc-for list="{{ inkTools }}" as="t" hint-placeholder-count="4"><button onClick="{{ t.onClick }}" style="{{ t.style }}">{{ t.icon }} {{ t.label }}</button></sc-for>
+          <button onClick="{{ act }}" style="margin-left:auto;background:#F4F1FB;border:none;border-radius:10px;padding:8px 13px;font-weight:700;font-size:13px;color:#7C3AED;cursor:pointer;">↶ Undo</button>
+        </div>
+        <div style="height:300px;background:repeating-linear-gradient(transparent,transparent 39px,#EEF1F6 39px,#EEF1F6 40px);position:relative;">
+          <svg viewBox="0 0 600 300" style="position:absolute;inset:0;width:100%;height:100%;"><path d="M70 180 q20 -60 40 0 q20 60 40 0 M170 130 l0 70 M170 130 q40 -20 0 30" fill="none" stroke="#7C3AED" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div style="position:absolute;bottom:12px;right:16px;font-size:12px;color:#B7B0CC;">Palm rejection on · pressure-sensitive</div>
+        </div>
+      </div>
+      <div style="background:#fff;border-radius:18px;box-shadow:0 8px 24px rgba(60,40,110,0.06);padding:18px;"><div style="font-family:'Fredoka';font-weight:700;font-size:14px;color:#1C1733;margin-bottom:8px;">Non-pointer parity</div><p style="font-size:12.5px;color:#5B5470;line-height:1.55;margin:0 0 10px;">Switch-scan cycles stroke presets; eye-gaze dwell places anchor points; keyboard nudges the cursor. Screen reader announces "drew letter h, 2 strokes."</p><div style="font-size:11.5px;color:#8A82A0;">L1–L2: trace-over guides + forgiving hit areas, no timer.</div></div>
+    </div>
+    </sc-if>
+
+    <!-- ===== GEOMETRY ===== -->
+    <sc-if value="{{ isGeo }}" hint-placeholder-val="{{ false }}">
+    <div style="background:#fff;border-radius:22px;box-shadow:0 12px 34px rgba(60,40,110,0.08);overflow:hidden;">
+      <div style="display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #F1ECFB;flex-wrap:wrap;"><sc-for list="{{ geoTools }}" as="t" hint-placeholder-count="4"><button onClick="{{ t.onClick }}" style="{{ t.style }}">{{ t.icon }} {{ t.label }}</button></sc-for><span style="margin-left:auto;font-size:12.5px;font-weight:700;color:#7C3AED;background:#F4F1FB;border-radius:9px;padding:7px 12px;">Snap: on</span></div>
+      <div style="height:320px;background:#FBFAFE;background-image:radial-gradient(#E2DCF0 1px,transparent 1px);background-size:24px 24px;position:relative;">
+        <svg viewBox="0 0 600 320" style="position:absolute;inset:0;width:100%;height:100%;">
+          <polygon points="150,240 360,240 255,90" fill="rgba(124,58,237,0.08)" stroke="#7C3AED" stroke-width="3"/>
+          <circle cx="150" cy="240" r="6" fill="#7C3AED"/><circle cx="360" cy="240" r="6" fill="#7C3AED"/><circle cx="255" cy="90" r="6" fill="#7C3AED"/>
+          <text x="250" y="262" fill="#0D9488" font-size="15" font-weight="700" text-anchor="middle">7 cm</text>
+          <text x="420" y="160" fill="#0D9488" font-size="15" font-weight="700">8.6 cm</text>
+        </svg>
+        <div style="position:absolute;bottom:12px;left:16px;background:#fff;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:700;color:#1C1733;box-shadow:0 4px 12px rgba(60,40,110,0.08);">Area: 14 cm² · ∠ apex 71°</div>
+      </div>
+    </div>
+    <p style="font-size:12.5px;color:#5B5470;margin:12px 4px 0;">Vertices snap to the grid; measurement tools read values aloud. Switch/keyboard select a vertex then arrow to move; dwell-select places points. L4–L5 adds freehand + proof steps.</p>
+    </sc-if>
+
+    <!-- ===== NUMBER LINE / MATH ===== -->
+    <sc-if value="{{ isMath }}" hint-placeholder-val="{{ false }}">
+    <div style="background:#fff;border-radius:22px;box-shadow:0 12px 34px rgba(60,40,110,0.08);padding:28px;">
+      <div style="font-family:'Fredoka';font-weight:700;font-size:20px;color:#1C1733;margin-bottom:4px;">What is 2/3 − 1/6?</div>
+      <p style="font-size:13px;color:#8A82A0;margin:0 0 22px;">Tap where the answer lands, or type it below. Both work.</p>
+      <div style="position:relative;height:6px;background:#E2DCF0;border-radius:9999px;margin:30px 10px 8px;">
+        <div style="display:flex;justify-content:space-between;position:absolute;top:-15px;left:0;right:0;"><sc-for list="{{ ticks }}" as="k" hint-placeholder-count="7"><button onClick="{{ k.onClick }}" style="display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:none;cursor:pointer;"><span style="{{ k.dot }}"></span><span style="{{ k.num }}">{{ k.label }}</span></button></sc-for></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:34px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:6px;background:#FBFAFE;border:1.5px solid #E2DCF0;border-radius:14px;padding:10px 14px;"><span style="display:flex;flex-direction:column;align-items:center;font-family:Fredoka;font-weight:700;font-size:16px;color:#7C3AED;"><span style="border-bottom:2px solid #7C3AED;padding:0 6px;">1</span><span style="padding:0 6px;">2</span></span><span style="font-size:13px;color:#8A82A0;margin-left:6px;">math-expression entry</span></div>
+        <div style="display:flex;gap:6px;"><sc-for list="{{ pad }}" as="p" hint-placeholder-count="4"><span onClick="{{ act }}" style="width:42px;height:42px;border-radius:10px;background:#F4F1FB;display:flex;align-items:center;justify-content:center;font-family:Fredoka;font-weight:600;font-size:17px;color:#1C1733;cursor:pointer;">{{ p }}</span></sc-for></div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ===== SCRATCHPAD ===== -->
+    <sc-if value="{{ isPad }}" hint-placeholder-val="{{ false }}">
+    <div style="display:grid;grid-template-columns:1fr 240px;gap:16px;align-items:start;">
+      <div style="background:#FFFDF7;border:1px solid #F0E9D6;border-radius:22px;box-shadow:0 12px 34px rgba(60,40,110,0.08);padding:24px;min-height:300px;">
+        <div style="font-size:12px;font-weight:800;color:#B7A86C;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:14px;">My scratchpad — nothing here is graded</div>
+        <div style="font-family:Fredoka;font-size:22px;color:#3A352E;line-height:1.8;">2/3 = 4/6<br>4/6 − 1/6 = <span style="background:#FEF3C7;padding:0 6px;border-radius:4px;">3/6</span><br>3/6 = 1/2 ✏️</div>
+      </div>
+      <div style="background:#fff;border-radius:18px;box-shadow:0 8px 24px rgba(60,40,110,0.06);padding:18px;"><div style="font-family:'Fredoka';font-weight:700;font-size:14px;color:#1C1733;margin-bottom:8px;">A safe place to think</div><p style="font-size:12.5px;color:#5B5470;line-height:1.55;margin:0;">Free space to work it out — ink, type, or voice-to-text. Never scored, never shown unless the learner chooses. Reduces performance pressure for anxious learners.</p></div>
+    </div>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { tab: 'ink', inkTool: 'pen', geoTool: 'draw', tick: null };
+  renderVals() {
+    const s = this.state;
+    const TABS = [['ink', 'Ink / handwriting'], ['geo', 'Geometry'], ['math', 'Number line + math'], ['pad', 'Scratchpad']];
+    const tabs = TABS.map(([id, label]) => ({ label, onClick: () => this.setState({ tab: id }),
+      style: 'border:none;border-radius:9999px;padding:9px 15px;font-family:Quicksand;font-weight:800;font-size:13px;cursor:pointer;background:' + (s.tab === id ? 'linear-gradient(90deg,#8B5CF6,#7C3AED)' : 'transparent') + ';color:' + (s.tab === id ? '#fff' : '#5B5470') + ';' }));
+    const inputs = [['👆', 'Touch'], ['⌨️', 'Keyboard'], ['🔘', 'Switch-scan'], ['👁️', 'Eye-gaze'], ['🗣️', 'Voice / AAC']].map((i) => ({ icon: i[0], label: i[1] }));
+
+    const toolBtn = (sel) => 'border:none;border-radius:10px;padding:8px 13px;font-weight:700;font-size:13px;cursor:pointer;background:' + (sel ? '#7C3AED' : '#F4F1FB') + ';color:' + (sel ? '#fff' : '#7C3AED') + ';';
+    const INK = [['pen', '✏️', 'Pen'], ['hi', '🖍️', 'Highlighter'], ['erase', '🩹', 'Eraser'], ['line', '📏', 'Ruler']];
+    const inkTools = INK.map((t) => ({ icon: t[1], label: t[2], onClick: () => this.setState({ inkTool: t[0] }), style: toolBtn(s.inkTool === t[0]) }));
+    const GEO = [['draw', '✏️', 'Draw'], ['measure', '📐', 'Measure'], ['angle', '∠', 'Angle'], ['snap', '🧲', 'Snap']];
+    const geoTools = GEO.map((t) => ({ icon: t[1], label: t[2], onClick: () => this.setState({ geoTool: t[0] }), style: toolBtn(s.geoTool === t[0]) }));
+
+    const TL = ['0', '1/6', '1/3', '1/2', '2/3', '5/6', '1'];
+    const ticks = TL.map((L, i) => {
+      const sel = s.tick === i;
+      return { act: () => {}, label: L, onClick: () => this.setState({ tick: i }),
+        dot: 'width:' + (sel ? '22px' : '16px') + ';height:' + (sel ? '22px' : '16px') + ';border-radius:50%;background:' + (sel ? '#10B981' : '#fff') + ';border:3px solid ' + (sel ? '#10B981' : '#7C3AED') + ';',
+        num: 'font-family:Fredoka;font-weight:600;font-size:13px;color:' + (sel ? '#10B981' : '#5B5470') + ';' };
+    });
+    const pad = ['7', '8', '9', '/'];
+
+    return { tabs, inputs, inkTools, geoTools, ticks, pad,
+      isInk: s.tab === 'ink', isGeo: s.tab === 'geo', isMath: s.tab === 'math', isPad: s.tab === 'pad' };
+  }
+}
+</script>
+</body>
+</html>

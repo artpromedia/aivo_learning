@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Nunito',sans-serif;background:#F7F8FB;color:#1E293B;}
+  .pscroll::-webkit-scrollbar{width:0;}
+</style>
+</helmet>
+<div style="min-height:100vh;font-family:'Nunito',sans-serif;background:#F7F8FB;color:#1E293B;">
+  <header style="position:sticky;top:0;z-index:30;background:rgba(255,255,255,0.92);backdrop-filter:blur(10px);border-bottom:1px solid #ECECF3;">
+    <div style="max-width:1280px;margin:0 auto;padding:16px 28px;">
+      <a href="IEPLifecycle.dc.html" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:#94A3B8;text-decoration:none;margin-bottom:10px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Back to IEP</a>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div><h1 style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#0F172A;margin:0;">Standards &amp; progress monitoring</h1><p style="font-size:13.5px;color:#94A3B8;margin:2px 0 0;">Liam Hill · curriculum-based measurement, alignment, and the adaptation trace.</p></div>
+        <div class="pscroll" style="display:flex;gap:4px;overflow-x:auto;"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3"><button onClick="{{ t.onClick }}" style="{{ t.style }}">{{ t.label }}</button></sc-for></div>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width:1280px;margin:0 auto;padding:24px 28px 60px;">
+
+    <!-- ===== PROGRESS MONITORING ===== -->
+    <sc-if value="{{ isProgress }}" hint-placeholder-val="{{ true }}">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;">
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:16px;"><div style="font-size:12px;font-weight:800;color:#94A3B8;">Trend (slope)</div><div style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#10B981;margin-top:2px;">+1.8/wk</div><div style="font-size:11px;color:#059669;font-weight:700;">Above aim line</div></div>
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:16px;"><div style="font-size:12px;font-weight:800;color:#94A3B8;">Probes collected</div><div style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#7C3AED;margin-top:2px;">12</div><div style="font-size:11px;color:#94A3B8;font-weight:700;">Weekly cadence</div></div>
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:16px;"><div style="font-size:12px;font-weight:800;color:#94A3B8;">Decision rule</div><div style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#0EA5E9;margin-top:2px;">Continue</div><div style="font-size:11px;color:#94A3B8;font-weight:700;">4-point rule</div></div>
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:16px;"><div style="font-size:12px;font-weight:800;color:#94A3B8;">Goal projection</div><div style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#D97706;margin-top:2px;">On pace</div><div style="font-size:11px;color:#94A3B8;font-weight:700;">Meets by May</div></div>
+    </div>
+
+    <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:22px;box-shadow:0 4px 14px rgba(15,23,42,0.03);margin-bottom:16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:8px;"><div style="font-family:'Fredoka';font-weight:700;font-size:16px;color:#0F172A;">Oral reading fluency — CBM probe chart</div><div style="display:flex;gap:14px;font-size:12px;font-weight:700;"><span style="display:flex;align-items:center;gap:5px;color:#64748B;"><span style="width:14px;height:8px;background:#7C3AED;border-radius:2px;"></span>Score</span><span style="display:flex;align-items:center;gap:5px;color:#64748B;"><span style="width:14px;height:0;border-top:2px dashed #94A3B8;"></span>Aim line</span><span style="display:flex;align-items:center;gap:5px;color:#64748B;"><span style="width:14px;height:3px;background:#10B981;border-radius:2px;"></span>Trend</span></div></div>
+      <p style="font-size:12.5px;color:#94A3B8;margin:0 0 12px;">Words read correctly per minute (WCPM). Aim line connects baseline to the annual goal; the trend is the least-squares fit of collected probes.</p>
+      <div style="position:relative;height:240px;border-left:2px solid #E2E8F0;border-bottom:2px solid #E2E8F0;margin:10px 0 4px;">{{ chart }}</div>
+      <div style="display:flex;justify-content:space-between;font-size:10.5px;color:#94A3B8;font-family:'JetBrains Mono';padding-left:4px;"><sc-for list="{{ weeks }}" as="w" hint-placeholder-count="12"><span>{{ w }}</span></sc-for></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:20px;">
+        <div style="font-family:'Fredoka';font-weight:700;font-size:15px;color:#0F172A;margin-bottom:12px;">Recent probes</div>
+        <sc-for list="{{ probes }}" as="p" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #F4F5F8;"><div style="font-family:'JetBrains Mono';font-size:12px;color:#94A3B8;width:54px;flex:none;">{{ p.date }}</div><div style="flex:1;font-size:13px;color:#1E293B;font-weight:600;">{{ p.task }}</div><div style="font-family:'Fredoka';font-weight:700;font-size:15px;color:{{ p.color }};">{{ p.score }}</div></div></sc-for>
+      </div>
+      <div style="background:linear-gradient(135deg,#ECFDF5,#F0F7F5);border:1px solid #C7F0DE;border-radius:16px;padding:20px;">
+        <div style="display:flex;align-items:center;gap:8px;font-family:'Fredoka';font-weight:700;font-size:15px;color:#0D7E72;margin-bottom:10px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M21 7v5M21 7h-5"/></svg>Validity &amp; method</div>
+        <div style="display:flex;flex-direction:column;gap:9px;font-size:13px;color:#2A2723;"><div style="display:flex;justify-content:space-between;"><span style="color:#3F6B63;">Instrument</span><span style="font-weight:700;">AIMSweb-style CBM-R</span></div><div style="display:flex;justify-content:space-between;"><span style="color:#3F6B63;">Cadence</span><span style="font-weight:700;">Weekly</span></div><div style="display:flex;justify-content:space-between;"><span style="color:#3F6B63;">Decision rule</span><span style="font-weight:700;">4 consecutive points</span></div><div style="display:flex;justify-content:space-between;"><span style="color:#3F6B63;">Reliability</span><span style="font-weight:700;">Alt-form r = .92</span></div><div style="display:flex;justify-content:space-between;"><span style="color:#3F6B63;">Norm source</span><span style="font-weight:700;">Grade-3 national</span></div></div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ===== STANDARDS ALIGNMENT ===== -->
+    <sc-if value="{{ isAlign }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E2E8F0;border-radius:11px;padding:9px 14px;font-size:13px;font-weight:700;color:#475569;">Framework: CCSS<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+      <div style="display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E2E8F0;border-radius:11px;padding:9px 14px;font-size:13px;font-weight:700;color:#475569;">Grade 3<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+      <div style="display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E2E8F0;border-radius:11px;padding:9px 14px;font-size:13px;font-weight:700;color:#475569;">Subject: Reading<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+      <div style="margin-left:auto;"><span style="font-size:12px;font-weight:800;color:#475569;background:#F1F5F9;border-radius:9999px;padding:6px 13px;">CCSS · TEKS · state SPED · WIDA</span></div>
+    </div>
+    <div style="background:#EFF6FF;border:1px solid #DBEAFE;border-radius:14px;padding:15px 18px;display:flex;gap:12px;margin-bottom:16px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px;"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div style="font-size:13px;color:#1E40AF;line-height:1.5;">Every AIVO lesson is tagged to a standard and an IEP goal. This view shows coverage, mastery, and gaps against your district scope &amp; sequence — exportable as an alignment report.</div></div>
+    <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:20px;box-shadow:0 4px 14px rgba(15,23,42,0.03);">
+      <div style="display:grid;grid-template-columns:1.2fr 2fr 0.9fr 1fr 0.7fr;gap:10px;padding:10px 0;border-bottom:1px solid #EEF0F4;font-size:11px;font-weight:800;color:#94A3B8;text-transform:uppercase;letter-spacing:0.04em;"><span>Standard</span><span>Description</span><span>Lessons</span><span>Mastery</span><span>IEP</span></div>
+      <sc-for list="{{ standards }}" as="x" hint-placeholder-count="6"><div style="display:grid;grid-template-columns:1.2fr 2fr 0.9fr 1fr 0.7fr;gap:10px;align-items:center;padding:13px 0;border-bottom:1px solid #F4F5F8;font-size:13px;"><span style="font-family:'JetBrains Mono';font-weight:600;font-size:12px;color:#7C3AED;">{{ x.code }}</span><span style="color:#475569;">{{ x.desc }}</span><span style="color:#64748B;">{{ x.lessons }}</span><div style="display:flex;align-items:center;gap:7px;"><div style="flex:1;height:6px;border-radius:9999px;background:#F1F5F9;overflow:hidden;"><div style="{{ x.barStyle }}"></div></div><span style="font-weight:800;color:{{ x.color }};font-size:12px;">{{ x.pct }}%</span></div><span><sc-if value="{{ x.iep }}" hint-placeholder-val="{{ false }}"><span style="font-size:10px;font-weight:800;color:#6D28D9;background:#F3EEFE;border-radius:6px;padding:2px 7px;">Goal</span></sc-if></span></div></sc-for>
+    </div>
+    </sc-if>
+
+    <!-- ===== DECISION TRACE ===== -->
+    <sc-if value="{{ isTrace }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;align-items:flex-start;gap:16px;background:linear-gradient(120deg,#F3EEFE,#FBF4EA);border:1px solid #EFE7DB;border-radius:18px;padding:22px;margin-bottom:18px;flex-wrap:wrap;">
+      <span style="width:50px;height:50px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 4px 12px rgba(124,58,237,0.12);"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3 3 3 0 0 0-3 3 3 3 0 0 0 0 6 3 3 0 0 0 3 3 3 3 0 0 0 6 0 3 3 0 0 0 3-3 3 3 0 0 0 0-6 3 3 0 0 0-3-3 3 3 0 0 0-3-3z"/></svg></span>
+      <div style="flex:1;min-width:240px;"><div style="font-family:'Fredoka';font-weight:700;font-size:18px;color:#1F1B16;">Why did the Brain Clone choose this?</div><p style="font-size:13.5px;color:#6B6256;line-height:1.55;margin:5px 0 0;">A transparent trace of the last adaptation — the signals, the rule, and the action. Built for skeptical educators and AI-transparency compliance.</p></div>
+      <span style="font-size:11px;font-weight:800;color:#6D28D9;background:#EDE4FB;border-radius:9999px;padding:5px 12px;align-self:center;">Human-reviewable</span>
+    </div>
+    <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:22px;box-shadow:0 4px 14px rgba(15,23,42,0.03);margin-bottom:16px;">
+      <div style="font-family:'Fredoka';font-weight:700;font-size:15px;color:#0F172A;margin-bottom:4px;">Decision · {{ traceTime }}</div>
+      <div style="font-size:14px;color:#1E293B;font-weight:700;margin-bottom:18px;">Lowered reading passage difficulty from L2 → L1 and inserted a sensory break.</div>
+      <sc-for list="{{ trace }}" as="t" hint-placeholder-count="4"><div style="display:flex;gap:14px;"><div style="display:flex;flex-direction:column;align-items:center;flex:none;"><span style="{{ t.dot }}">{{ t.icoEl }}</span><span style="{{ t.line }}"></span></div><div style="padding-bottom:20px;flex:1;"><div style="font-size:11px;font-weight:800;color:#94A3B8;text-transform:uppercase;letter-spacing:0.05em;">{{ t.stage }}</div><div style="font-weight:800;font-size:13.5px;color:#1E293B;margin:2px 0 3px;">{{ t.title }}</div><div style="font-size:12.5px;color:#64748B;line-height:1.5;">{{ t.detail }}</div></div></div></sc-for>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;"><button onClick="{{ act }}" style="display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #E2E8F0;border-radius:11px;padding:11px 16px;font-weight:800;font-size:13px;color:#475569;cursor:pointer;">Flag this decision</button><button onClick="{{ act }}" style="display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #E2E8F0;border-radius:11px;padding:11px 16px;font-weight:800;font-size:13px;color:#475569;cursor:pointer;">Override &amp; teach</button><button onClick="{{ act }}" style="display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #E2E8F0;border-radius:11px;padding:11px 16px;font-weight:800;font-size:13px;color:#475569;cursor:pointer;">Export trace (audit)</button></div>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { tab: 'progress' };
+
+  renderVals() {
+    const s = this.state;
+    const ic = (p, c, w) => React.createElement('svg', { width: w || 14, height: w || 14, viewBox: '0 0 24 24', fill: 'none', stroke: c, strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: p }));
+    const TABS = [['progress', 'Progress monitoring'], ['align', 'Standards alignment'], ['trace', 'Decision trace']];
+    const tabs = TABS.map(([id, label]) => ({ label, onClick: () => this.setState({ tab: id }),
+      style: 'flex:none;padding:9px 15px;border-radius:10px;border:none;cursor:pointer;font-weight:800;font-size:13px;white-space:nowrap;background:' + (s.tab === id ? '#7C3AED' : 'transparent') + ';color:' + (s.tab === id ? '#fff' : '#64748B') + ';' }));
+
+    // ---- CBM chart (SVG built in JS; data-driven) ----
+    const scores = [55, 58, 57, 62, 64, 63, 68, 70, 72, 71, 76, 78];
+    const baseline = 55, goal = 90, yMin = 40, yMax = 100;
+    const W = 1000, H = 220, n = scores.length;
+    const xAt = (i) => (i / (n - 1)) * W;
+    const yAt = (v) => H - ((v - yMin) / (yMax - yMin)) * H;
+    const pts = scores.map((v, i) => [xAt(i), yAt(v)]);
+    // least-squares trend
+    const xs = scores.map((_, i) => i); const mx = xs.reduce((a, b) => a + b, 0) / n; const my = scores.reduce((a, b) => a + b, 0) / n;
+    const slope = xs.reduce((a, x, i) => a + (x - mx) * (scores[i] - my), 0) / xs.reduce((a, x) => a + (x - mx) ** 2, 0);
+    const b0 = my - slope * mx;
+    const trendY1 = yAt(b0), trendY2 = yAt(b0 + slope * (n - 1));
+    const aimY1 = yAt(baseline), aimY2 = yAt(goal);
+    const E = React.createElement;
+    const chart = E('svg', { viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'none', style: { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' } },
+      [40, 55, 70, 85, 100].map((v, i) => E('line', { key: 'g' + i, x1: 0, x2: W, y1: yAt(v), y2: yAt(v), stroke: '#F1F5F9', strokeWidth: 1 })),
+      E('line', { key: 'aim', x1: 0, y1: aimY1, x2: W, y2: aimY2, stroke: '#94A3B8', strokeWidth: 2, strokeDasharray: '7 6' }),
+      E('line', { key: 'trend', x1: 0, y1: trendY1, x2: W, y2: trendY2, stroke: '#10B981', strokeWidth: 3 }),
+      E('polyline', { key: 'score', points: pts.map((p) => p.join(',')).join(' '), fill: 'none', stroke: '#7C3AED', strokeWidth: 3, strokeLinejoin: 'round' }),
+      pts.map((p, i) => E('circle', { key: 'c' + i, cx: p[0], cy: p[1], r: 5, fill: '#fff', stroke: '#7C3AED', strokeWidth: 3 })),
+    );
+    const weeks = scores.map((_, i) => 'W' + (i + 1));
+
+    const probes = [
+      { date: 'May 12', task: 'Grade-2 passage · WCPM', score: '78', color: '#10B981' },
+      { date: 'May 05', task: 'Grade-2 passage · WCPM', score: '76', color: '#10B981' },
+      { date: 'Apr 28', task: 'Grade-2 passage · WCPM', score: '71', color: '#0EA5E9' },
+      { date: 'Apr 21', task: 'Grade-2 passage · WCPM', score: '72', color: '#0EA5E9' },
+    ];
+
+    const stColor = (p) => p >= 75 ? '#10B981' : (p >= 50 ? '#0EA5E9' : '#D97706');
+    const STAND = [
+      { code: 'RF.3.3', desc: 'Phonics & word recognition', lessons: 18, pct: 82, iep: true },
+      { code: 'RF.3.4', desc: 'Read with sufficient fluency', lessons: 14, pct: 68, iep: true },
+      { code: 'RL.3.1', desc: 'Ask & answer questions about text', lessons: 11, pct: 65, iep: false },
+      { code: 'RL.3.2', desc: 'Recount stories; central message', lessons: 8, pct: 54, iep: false },
+      { code: 'RI.3.1', desc: 'Questions about informational text', lessons: 6, pct: 48, iep: false },
+      { code: 'L.3.4', desc: 'Determine word meanings', lessons: 9, pct: 71, iep: false },
+    ];
+    const standards = STAND.map((x) => ({ ...x, color: stColor(x.pct), barStyle: 'height:100%;width:' + x.pct + '%;border-radius:9999px;background:' + stColor(x.pct) + ';' }));
+
+    const tDot = (bg) => 'width:34px;height:34px;border-radius:50%;background:' + bg + ';display:flex;align-items:center;justify-content:center;flex:none;z-index:2;';
+    const tLine = 'width:2px;flex:1;background:#E2E8F0;min-height:14px;';
+    const trace = [
+      { stage: 'Signal', title: '3 consecutive miss-reads + rising response latency', detail: 'Liam’s accuracy on the L2 passage dropped to 58% and average response time rose 40% over 4 minutes — engagement signals from the live session.', dot: tDot('#EFF6FF'), icoEl: ic('M3 12h4l3 8 4-16 3 8h4', '#2563EB', 16), line: tLine },
+      { stage: 'Profile', title: 'Brain Clone: 10-min focus window, sound-sensitive', detail: 'Current learning profile flags a short focus window and a preference for a sensory break before frustration escalates.', dot: tDot('#F3EEFE'), icoEl: ic('M12 2a3 3 0 0 0-3 3 3 3 0 0 0-3 3 3 3 0 0 0 0 6 3 3 0 0 0 3 3 3 3 0 0 0 6 0 3 3 0 0 0 3-3 3 3 0 0 0 0-6 3 3 0 0 0-3-3 3 3 0 0 0-3-3z', '#7C3AED', 16), line: tLine },
+      { stage: 'Rule', title: 'Difficulty-down + regulate (confidence 0.88)', detail: 'Policy: when accuracy < 60% AND latency rising AND within focus-window limit → step difficulty down one level and offer a regulation break. Aligned to IEP self-regulation goal.', dot: tDot('#FEF7E6'), icoEl: ic('M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11', '#B45309', 16), line: tLine },
+      { stage: 'Action', title: 'Passage L2 → L1 · sensory break offered', detail: 'Liam accepted the break, returned, and read the L1 passage at 89% accuracy. Result logged to the reading goal and the IEP progress trend.', dot: tDot('#ECFDF5'), icoEl: ic('M20 6 9 17l-5-5', '#10B981', 16), line: 'width:2px;flex:0;background:transparent;' },
+    ];
+
+    return {
+      tabs,
+      isProgress: s.tab === 'progress', isAlign: s.tab === 'align', isTrace: s.tab === 'trace',
+      chart, weeks, probes, standards, trace, traceTime: 'Today · 10:24 AM',
+      act: () => {},
+    };
+  }
+}
+</script>
+</body>
+</html>

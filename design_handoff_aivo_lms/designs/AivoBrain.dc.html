@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Nunito',sans-serif;background:#F7F8FB;color:#1E293B;}
+  .pscroll::-webkit-scrollbar{width:0;}
+  @keyframes pulseGlow{0%,100%{opacity:0.5;transform:scale(1);}50%{opacity:1;transform:scale(1.04);}}
+  @keyframes flow{0%{stroke-dashoffset:24;}100%{stroke-dashoffset:0;}}
+</style>
+</helmet>
+<div style="min-height:100vh;font-family:'Nunito',sans-serif;background:#F7F8FB;color:#1E293B;">
+  <header style="position:sticky;top:0;z-index:30;background:rgba(255,255,255,0.92);backdrop-filter:blur(10px);border-bottom:1px solid #ECECF3;">
+    <div style="max-width:1300px;margin:0 auto;padding:16px 28px;">
+      <a href="PlatformAdmin.dc.html" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:#94A3B8;text-decoration:none;margin-bottom:10px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Platform admin</a>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div style="display:flex;align-items:center;gap:13px;">
+          <span style="width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#7C3AED,#5B21B6);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 8px 20px rgba(124,58,237,0.3);"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3 3 3 0 0 0-3 3 3 3 0 0 0 0 6 3 3 0 0 0 3 3 3 3 0 0 0 6 0 3 3 0 0 0 3-3 3 3 0 0 0 0-6 3 3 0 0 0-3-3 3 3 0 0 0-3-3z"/></svg></span>
+          <div><h1 style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#0F172A;margin:0;">The AIVO Brain</h1><p style="font-size:13.5px;color:#94A3B8;margin:2px 0 0;">The adaptive engine — one master knowledge model, cloned per learner, improving under human review.</p></div>
+        </div>
+        <div class="pscroll" style="display:flex;gap:4px;overflow-x:auto;"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3"><button onClick="{{ t.onClick }}" style="{{ t.style }}">{{ t.label }}</button></sc-for></div>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width:1300px;margin:0 auto;padding:24px 28px 60px;">
+
+    <!-- ===== MASTER BRAIN ===== -->
+    <sc-if value="{{ isMaster }}" hint-placeholder-val="{{ true }}">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;">
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:16px;"><div style="font-size:12px;font-weight:800;color:#94A3B8;">Knowledge domains</div><div style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#7C3AED;margin-top:2px;">14</div><div style="font-size:11px;color:#94A3B8;font-weight:700;">tutor brains</div></div>
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:16px;"><div style="font-size:12px;font-weight:800;color:#94A3B8;">Skills mapped</div><div style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#0EA5E9;margin-top:2px;">18.4k</div><div style="font-size:11px;color:#94A3B8;font-weight:700;">standards-aligned</div></div>
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:16px;"><div style="font-size:12px;font-weight:800;color:#94A3B8;">Active clones</div><div style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#10B981;margin-top:2px;">1,584</div><div style="font-size:11px;color:#059669;font-weight:700;">+25 this week</div></div>
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:16px;"><div style="font-size:12px;font-weight:800;color:#94A3B8;">Model version</div><div style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#D97706;margin-top:2px;">v4.2</div><div style="font-size:11px;color:#94A3B8;font-weight:700;">brain-svc</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:start;">
+      <div style="background:#0F172A;border-radius:20px;padding:24px;color:#fff;overflow:hidden;position:relative;">
+        <div style="position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,#7C3AED 0%,transparent 70%);opacity:0.35;animation:pulseGlow 5s ease-in-out infinite;"></div>
+        <div style="position:relative;">
+          <div style="display:flex;align-items:center;gap:9px;font-family:'Fredoka';font-weight:700;font-size:16px;margin-bottom:4px;">🧠 Master knowledge model</div>
+          <p style="font-size:12.5px;color:rgba(255,255,255,0.6);line-height:1.55;margin:0 0 18px;">Holds all curriculum knowledge across 14 tutor domains. Every learner clone inherits this and personalizes it — the master never sees child data.</p>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+            <sc-for list="{{ domains }}" as="d" hint-placeholder-count="14"><div style="display:flex;align-items:center;gap:9px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:11px;padding:9px 11px;"><span style="font-size:16px;">{{ d.emoji }}</span><div style="flex:1;min-width:0;"><div style="font-size:12.5px;font-weight:800;color:#fff;">{{ d.tutor }}</div><div style="font-size:10.5px;color:rgba(255,255,255,0.5);">{{ d.subject }}</div></div><div style="font-family:'JetBrains Mono';font-size:11px;font-weight:600;color:{{ d.tint }};">{{ d.skills }}</div></div></sc-for>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:20px;">
+          <div style="font-family:'Fredoka';font-weight:700;font-size:15px;color:#0F172A;margin-bottom:4px;">How cloning works</div>
+          <p style="font-size:12px;color:#94A3B8;margin:0 0 14px;">At onboarding, the master forks into a learner clone.</p>
+          <sc-for list="{{ cloneSteps }}" as="c" hint-placeholder-count="4"><div style="display:flex;gap:11px;align-items:flex-start;padding-bottom:14px;"><span style="width:26px;height:26px;border-radius:8px;background:#F3EEFE;display:flex;align-items:center;justify-content:center;flex:none;font-weight:800;font-size:12px;color:#7C3AED;">{{ c.n }}</span><div><div style="font-weight:800;font-size:13px;color:#1E293B;">{{ c.title }}</div><div style="font-size:12px;color:#64748B;line-height:1.45;">{{ c.detail }}</div></div></div></sc-for>
+        </div>
+        <div style="background:#ECFDF5;border:1px solid #C7F0DE;border-radius:16px;padding:18px;"><div style="display:flex;align-items:center;gap:8px;font-family:'Fredoka';font-weight:700;font-size:14px;color:#0D7E72;margin-bottom:6px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.5 8 8 11 4.5-3 8-6 8-11V5l-8-3Z"/></svg>Privacy by design</div><p style="font-size:12.5px;color:#3F6B63;line-height:1.55;margin:0;">The master model trains on curriculum, never on child PII. Learner clones are tenant-isolated and never feed data back to the master automatically — only human-approved, de-identified patterns.</p></div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ===== CLONE FLEET ===== -->
+    <sc-if value="{{ isFleet }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+      <div style="flex:1;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E2E8F0;border-radius:11px;padding:10px 14px;font-size:13px;color:#94A3B8;min-width:220px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Search clones by learner, tenant, status…</div>
+      <div style="display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E2E8F0;border-radius:11px;padding:10px 14px;font-size:13px;font-weight:700;color:#475569;">All tenants<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+    </div>
+    <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:6px 20px;box-shadow:0 4px 14px rgba(15,23,42,0.03);">
+      <div style="display:grid;grid-template-columns:1.4fr 1.2fr 0.9fr 1fr 1fr 0.7fr;gap:12px;padding:13px 0;border-bottom:1px solid #EEF0F4;font-size:11px;font-weight:800;color:#94A3B8;text-transform:uppercase;letter-spacing:0.04em;"><span>Learner clone</span><span>Tenant</span><span>Func. level</span><span>Mastery</span><span>Pending recs</span><span></span></div>
+      <sc-for list="{{ clones }}" as="c" hint-placeholder-count="6"><div style="display:grid;grid-template-columns:1.4fr 1.2fr 0.9fr 1fr 1fr 0.7fr;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid #F4F5F8;font-size:13px;"><span style="display:flex;align-items:center;gap:9px;"><span style="width:30px;height:30px;border-radius:8px;background:#F3EEFE;display:flex;align-items:center;justify-content:center;flex:none;font-size:14px;">🧠</span><span style="font-weight:700;color:#1E293B;">{{ c.name }}</span></span><span style="color:#64748B;">{{ c.tenant }}</span><span><span style="font-size:10.5px;font-weight:800;color:#475569;background:#F1F5F9;border-radius:6px;padding:2px 8px;">{{ c.level }}</span></span><span style="font-weight:800;color:{{ c.color }};">{{ c.mastery }}</span><span><sc-if value="{{ c.hasRecs }}" hint-placeholder-val="{{ false }}"><span style="font-size:10.5px;font-weight:800;color:#B45309;background:#FEF7E6;border-radius:9999px;padding:2px 9px;">{{ c.recs }} pending</span></sc-if><sc-if value="{{ c.noRecs }}" hint-placeholder-val="{{ true }}"><span style="font-size:11px;color:#CBD5E1;">—</span></sc-if></span><a href="LearnerProfile.dc.html" style="font-size:12.5px;font-weight:800;color:#7C3AED;text-decoration:none;">View</a></div></sc-for>
+    </div>
+    </sc-if>
+
+    <!-- ===== IMPROVEMENT PIPELINE ===== -->
+    <sc-if value="{{ isPipeline }}" hint-placeholder-val="{{ false }}">
+    <div style="background:linear-gradient(120deg,#F3EEFE,#EAF2FE);border:1px solid #E0E7FF;border-radius:18px;padding:20px 22px;margin-bottom:18px;display:flex;gap:13px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4F46E5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px;"><path d="M3 17l6-6 4 4 8-8M21 7v5M21 7h-5"/></svg><div><div style="font-family:'Fredoka';font-weight:700;font-size:16px;color:#312E81;">Improvements never auto-apply</div><p style="font-size:13px;color:#4338CA;line-height:1.5;margin:3px 0 0;max-width:680px;">As a clone learns, it proposes an improvement — but every change is reported to the parent (or teacher) as a recommendation. They approve, amend, or deny. Only then does the clone update.</p></div></div>
+
+    <!-- pipeline stages -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-bottom:20px;align-items:stretch;">
+      <sc-for list="{{ stages }}" as="st" hint-placeholder-count="4"><div style="position:relative;background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:18px;margin-right:10px;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span style="{{ st.dotStyle }}">{{ st.icoEl }}</span><span style="font-family:'JetBrains Mono';font-size:11px;font-weight:600;color:#94A3B8;">{{ st.count }}</span></div><div style="font-weight:800;font-size:13.5px;color:#1E293B;">{{ st.name }}</div><div style="font-size:12px;color:#64748B;line-height:1.45;margin-top:2px;">{{ st.detail }}</div></div></sc-for>
+    </div>
+
+    <div style="font-family:'Fredoka';font-weight:700;font-size:16px;color:#0F172A;margin-bottom:12px;">Live improvement queue</div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <sc-for list="{{ queue }}" as="q" hint-placeholder-count="4"><div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:18px 20px;box-shadow:0 4px 14px rgba(15,23,42,0.03);"><div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;"><div style="flex:1;min-width:220px;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;"><span style="width:26px;height:26px;border-radius:7px;background:#F3EEFE;display:flex;align-items:center;justify-content:center;flex:none;font-size:13px;">🧠</span><span style="font-weight:800;font-size:13.5px;color:#1E293B;">{{ q.learner }}</span><span style="font-family:'JetBrains Mono';font-size:11px;color:#94A3B8;">{{ q.domain }}</span></div><div style="font-size:13.5px;color:#334155;line-height:1.5;">{{ q.text }}</div><div style="display:flex;align-items:center;gap:8px;margin-top:8px;"><span style="font-size:11px;color:#64748B;">Proposed change:</span><span style="font-family:'JetBrains Mono';font-size:11.5px;font-weight:600;color:#7C3AED;background:#F3EEFE;border-radius:6px;padding:2px 8px;">{{ q.change }}</span></div></div><div style="text-align:right;flex:none;"><span style="{{ q.stageStyle }}">{{ q.stage }}</span><div style="font-size:11px;color:#94A3B8;margin-top:6px;">{{ q.signal }}</div></div></div></div></sc-for>
+    </div>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { tab: 'master' };
+
+  renderVals() {
+    const s = this.state;
+    const ic = (p, c, w) => React.createElement('svg', { width: w || 14, height: w || 14, viewBox: '0 0 24 24', fill: 'none', stroke: c, strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: p }));
+    const TABS = [['master', 'Master Brain'], ['fleet', 'Clone fleet'], ['pipeline', 'Improvement pipeline']];
+    const tabs = TABS.map(([id, label]) => ({ label, onClick: () => this.setState({ tab: id }),
+      style: 'flex:none;padding:9px 15px;border-radius:10px;border:none;cursor:pointer;font-weight:800;font-size:13px;white-space:nowrap;background:' + (s.tab === id ? '#7C3AED' : 'transparent') + ';color:' + (s.tab === id ? '#fff' : '#64748B') + ';' }));
+
+    const D = [
+      ['🔢', 'Nova', 'Math', '#A78BFA', '2.1k'], ['📚', 'Sage', 'ELA', '#6EE7B7', '1.9k'], ['🔬', 'Spark', 'Science', '#FCD34D', '1.6k'], ['🏛️', 'Chrono', 'History', '#A5B4FC', '1.4k'],
+      ['💻', 'Pixel', 'Coding', '#67E8F9', '1.2k'], ['🗣️', 'Echo', 'Speech', '#F9A8D4', '0.9k'], ['💜', 'Harmony', 'SEL', '#C4B5FD', '0.7k'], ['🌍', 'Atlas', 'Geography', '#5EEAD4', '1.1k'],
+      ['🎵', 'Cadence', 'Music', '#F0ABFC', '0.6k'], ['🏃', 'Vigor', 'PE/Health', '#86EFAC', '0.5k'], ['🌐', 'Lingua', 'Languages', '#7DD3FC', '1.3k'], ['⚙️', 'Forge', 'STEM', '#FCA5A5', '0.8k'],
+      ['🧭', 'Compass', 'Life Skills', '#FDBA74', '0.6k'], ['🎨', 'Muse', 'Creative Arts', '#F0ABFC', '0.5k'],
+    ];
+    const domains = D.map((d) => ({ emoji: d[0], tutor: d[1], subject: d[2], tint: d[3], skills: d[4] }));
+
+    const cloneSteps = [
+      { n: 1, title: 'Fork the master', detail: 'A learner gets a private copy of the full knowledge model.' },
+      { n: 2, title: 'Imprint the profile', detail: 'Parent assessment + baseline discovery shape how it teaches.' },
+      { n: 3, title: 'Personalize delivery', detail: 'It brings grade-level content down to the learner\u2019s ability.' },
+      { n: 4, title: 'Learn + propose', detail: 'As the learner grows, it proposes improvements for review.' },
+    ];
+
+    const mColor = (p) => p >= 75 ? '#10B981' : (p >= 55 ? '#0EA5E9' : '#D97706');
+    const C = [
+      ['Liam Hill', 'Oakland USD', 'L3', 71, 4], ['Maya Chen', 'Oakland USD', 'L4', 64, 1], ['Noah Park', 'Westside', 'L4', 80, 0],
+      ['Ava Reed', 'Maplewood', 'L2', 52, 2], ['Eli Stone', 'Oakland USD', 'L1', 38, 0], ['Zara Khan', 'Westside', 'L5', 88, 1],
+    ];
+    const clones = C.map((c) => ({ name: c[0], tenant: c[1], level: c[2], mastery: c[3] + '%', color: mColor(c[3]), recs: c[4], hasRecs: c[4] > 0, noRecs: c[4] === 0 }));
+
+    const sDot = (bg) => 'width:28px;height:28px;border-radius:8px;background:' + bg + ';display:flex;align-items:center;justify-content:center;flex:none;';
+    const stages = [
+      { name: 'Clone proposes', detail: 'Improvement detected from engagement.', count: '37 today', dotStyle: sDot('#F3EEFE'), icoEl: ic('M3 17l6-6 4 4 8-8M21 7v5M21 7h-5', '#7C3AED', 15) },
+      { name: 'Reported to parent', detail: 'Surfaced as a recommendation.', count: '37 sent', dotStyle: sDot('#EFF6FF'), icoEl: ic('M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z', '#2563EB', 15) },
+      { name: 'Approve · amend · deny', detail: 'Human decides — or edits the change.', count: '29 decided', dotStyle: sDot('#FEF7E6'), icoEl: ic('M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11', '#B45309', 15) },
+      { name: 'Clone updates', detail: 'Applied + logged to the audit trail.', count: '24 merged', dotStyle: sDot('#ECFDF5'), icoEl: ic('M12 2a3 3 0 0 0-3 3 3 3 0 0 0-3 3 3 3 0 0 0 0 6 3 3 0 0 0 3 3 3 3 0 0 0 6 0 3 3 0 0 0 3-3 3 3 0 0 0 0-6 3 3 0 0 0-3-3 3 3 0 0 0-3-3z', '#10B981', 15) },
+    ];
+
+    const qStage = (t, c, bg) => 'font-size:11px;font-weight:800;color:' + c + ';background:' + bg + ';border-radius:9999px;padding:3px 11px;white-space:nowrap;';
+    const queue = [
+      { learner: 'Liam Hill', domain: 'RF.3.3', text: 'Reading is pacing ahead — raise the daily phonics target.', change: '10 \u2192 15 min/day', stage: 'Awaiting parent', stageStyle: qStage('Awaiting parent', '#B45309', '#FEF7E6'), signal: '4 probes above aim line' },
+      { learner: 'Maya Chen', domain: 'Schedule', text: 'Focus is strongest in mornings — shift math earlier.', change: 'PM \u2192 AM', stage: 'Awaiting teacher', stageStyle: qStage('Awaiting teacher', '#B45309', '#FEF7E6'), signal: '4 session signals' },
+      { learner: 'Noah Park', domain: '3.OA.C.7', text: 'Ready for the next level in multiplication fluency.', change: 'L2 \u2192 L3', stage: 'Approved', stageStyle: qStage('Approved \u2713', '#047857', '#ECFDF5'), signal: 'Parent approved · merged' },
+      { learner: 'Ava Reed', domain: 'Accommodation', text: 'Benefits from extended time on assessments.', change: 'Off \u2192 On', stage: 'Amended', stageStyle: qStage('Amended', '#6D28D9', '#F3EEFE'), signal: 'Parent set 1.25\u00d7, not 1.5\u00d7' },
+    ];
+
+    return {
+      tabs, isMaster: s.tab === 'master', isFleet: s.tab === 'fleet', isPipeline: s.tab === 'pipeline',
+      domains, cloneSteps, clones, stages, queue,
+    };
+  }
+}
+</script>
+</body>
+</html>
