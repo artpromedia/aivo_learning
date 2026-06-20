@@ -21,6 +21,9 @@ const ROLE_TONE: Record<string, string> = {
   caregiver: "bg-amber-50 text-amber-700", district_admin: "bg-primary/10 text-primary-dark", school_admin: "bg-indigo-50 text-indigo-600",
 };
 const STATUS_TONE: Record<string, string> = { active: "bg-emerald-50 text-emerald-600", invited: "bg-amber-50 text-amber-700", suspended: "bg-red-50 text-error" };
+// Roles an admin may impersonate (the backend RBAC matrix is authoritative; this just hides the
+// affordance for admin/staff targets that could never pass it, keeping the directory honest).
+const IMPERSONATABLE = new Set(["parent", "teacher", "therapist", "caregiver", "learner"]);
 
 export function PlatformUsers() {
   const t = useTranslations("admin.users");
@@ -92,14 +95,14 @@ export function PlatformUsers() {
       {/* all users */}
       <div className="mb-3 font-heading text-[17px] font-bold text-ink">{t("allUsers")}</div>
       <div className="overflow-hidden rounded-[18px] border border-default bg-card">
-        <div className="grid grid-cols-[2fr_1.2fr_1.5fr_1fr] gap-2.5 border-b border-subtle px-5 py-3.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
-          <span>{tcol("user")}</span><span>{tcol("role")}</span><span>{tcol("tenant")}</span><span>{tcol("status")}</span>
+        <div className="grid grid-cols-[2fr_1.1fr_1.3fr_0.9fr_auto] gap-2.5 border-b border-subtle px-5 py-3.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+          <span>{tcol("user")}</span><span>{tcol("role")}</span><span>{tcol("tenant")}</span><span>{tcol("status")}</span><span />
         </div>
         {users.status === "loading" && <div className="p-4"><Loading label={tc("states.loading")} card={false} /></div>}
         {users.status === "error" && <div className="p-4"><ErrorState title={t("errorTitle")} onRetry={users.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} /></div>}
         {users.status === "success" && users.data!.length === 0 && <div className="p-6 text-center text-[13px] text-muted">{tc("empty.noLearnersTitle")}</div>}
         {users.status === "success" && users.data!.map((u: AdminUser) => (
-          <div key={u.id} className="grid grid-cols-[2fr_1.2fr_1.5fr_1fr] items-center gap-2.5 border-b border-subtle px-5 py-3.5 last:border-0">
+          <div key={u.id} className="grid grid-cols-[2fr_1.1fr_1.3fr_0.9fr_auto] items-center gap-2.5 border-b border-subtle px-5 py-3.5 last:border-0">
             <div className="flex items-center gap-3">
               <span className="grid size-9 shrink-0 place-items-center rounded-full bg-slate-400 text-[12px] font-extrabold text-white">{u.name.slice(0, 1)}</span>
               <div className="min-w-0"><div className="truncate text-[13.5px] font-extrabold text-ink">{u.name}</div><div className="truncate text-xs text-muted-faint">{u.email}</div></div>
@@ -107,6 +110,17 @@ export function PlatformUsers() {
             <span><span className={cn("rounded-pill px-2.5 py-1 text-[11.5px] font-extrabold", ROLE_TONE[u.role] ?? "bg-surface text-muted-strong")}>{trole(u.role)}</span></span>
             <span className="text-[13px] text-muted-strong">{u.tenant}</span>
             <span><span className={cn("rounded-pill px-2.5 py-1 text-[11.5px] font-extrabold", STATUS_TONE[u.status])}>{tstatus(u.status)}</span></span>
+            {IMPERSONATABLE.has(u.role) ? (
+              <button
+                type="button"
+                onClick={() => setImpTarget({ id: u.id, name: u.name })}
+                className="inline-flex items-center justify-self-end gap-1.5 rounded-[9px] border border-default bg-card px-3 py-1.5 text-[12px] font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <LogIn className="size-3.5" aria-hidden /> {t("loginAs")}
+              </button>
+            ) : (
+              <span />
+            )}
           </div>
         ))}
       </div>

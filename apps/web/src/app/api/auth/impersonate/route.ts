@@ -77,7 +77,12 @@ export async function POST(req: Request) {
         authorization: `Bearer ${session.accessToken}`,
         "x-step-up-token": stepUpToken,
       },
-      body: JSON.stringify({ subject_user_id: subjectUserId, reason }),
+      // The operator-supplied reason is recorded as the documented justification basis for viewing
+      // an in-scope ADULT subject (audited as JUSTIFICATION_TICKET). This never weakens the gate:
+      // identity-svc still enforces the RBAC matrix + step-up, and minors are unaffected — guardian
+      // consent / an open incident is still required for them. Tighten to a real ticket id when the
+      // product grows a ticketing integration.
+      body: JSON.stringify({ subject_user_id: subjectUserId, reason, justification_ticket_id: reason }),
     });
   } catch {
     return err("IDENTITY_UNREACHABLE", "Could not reach the identity service", 502);

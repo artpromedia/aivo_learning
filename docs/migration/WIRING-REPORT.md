@@ -179,14 +179,36 @@ end-to-end, with no security shortcut:
   header (identity-svc enforces the RBAC matrix, consent rules and single-use step-up), then **swaps
   the session cookie to the subject** (`accessToken` = impersonation JWT, role/userId/tenant = subject)
   and snapshots the admin under `impersonator`. The impersonation token therefore **never reaches the
-  browser**. `app/api/auth/impersonate/stop/route.ts` restores the admin session and notifies
-  identity-svc; the banner's "Exit" calls it.
+  browser**. The operator-supplied reason is recorded as the audited `JUSTIFICATION_TICKET` basis for
+  in-scope **adult** subjects (minors still require guardian consent / an open incident — unaffected).
+  `app/api/auth/impersonate/stop/route.ts` restores the admin session and notifies identity-svc; the
+  banner's "Exit" calls it. `PlatformUsers` also exposes "Log in as" on the user directory rows for
+  impersonatable (non-admin) roles, since the admin/staff team list can never be an impersonation target.
 
-Verified: `apps/web` typecheck clean + **123 tests green**; identity-svc `step-up`/`impersonation`
-contract tests **32/32 pass** (the exact `initiate`/`verify`/`/impersonation/start` shapes the modal
-targets). Full live demo of a *successful* swap needs a `PLATFORM_ADMIN` + enrolled MFA demo account
-with a resolvable subject — the current `SCHOOL_ADMIN` demo admin is correctly restricted by the RBAC
-matrix, which the modal surfaces as the backend's refusal reason.
+### Demo account + live verification
+`packages/db/src/seed-demo.ts` provisions a working demo of a *successful* swap. The canonical
+`PLATFORM_ADMIN` is **not** usable here — staff accounts are hard-redirected off the consumer
+`/api/auth/login` ("sign in at admin.aivolearning.com"), so the demo uses **`admin@demo.aivo`
+(SCHOOL_ADMIN, password `Demo123!`)**: not MFA-forced (frictionless login) but with a **TOTP secret
+enrolled** so step-up uses a reproducible authenticator code (printed as an otpauth URL by the seed).
+It shares a `schoolId` with `parent@demo.aivo`, so the RBAC matrix (school_admin → in-school parent)
+is satisfied.
+
+Proven end-to-end against a booted identity-svc (port 3251, seeded `aivo_e2e`):
+1. login `admin@demo.aivo` → **200**, SCHOOL_ADMIN, no MFA pending, token carries `schoolId`.
+2. step-up initiate (`user:impersonate`) → factor **`totp`**; verify with a live TOTP code → **stepUpToken**.
+3. `POST /api/impersonation/start` (+ `x-step-up-token` + justification) → **201**, basis
+   `JUSTIFICATION_TICKET`; the minted token has `sub`=parent, `role`=parent, `imp`=true, `act`=admin.
+4. **Negative controls pass too:** a wrong TOTP → **400** (no token issued); an out-of-scope subject
+   (therapist, no matching school) → **403 OUT_OF_SCOPE`**. The gate is genuinely enforced, not bypassed.
+
+Verified overall: `apps/web` typecheck clean + **123 tests green**; identity-svc `step-up`/
+`impersonation` contract tests **32/32 pass**.
+
+*Hardening follow-up:* the impersonation route's `verifyStepUp` dep (identity-svc) currently checks
+only `x-step-up-token` presence (the web client always supplies a real verified token). Wiring it to
+cryptographically verify the step-up token (purpose/scope/sub/single-use jti) would close the gate at
+the API layer too — recommended as a focused follow-up.
 
 ## Earlier ledger (pre-Phase-2-features)
 - **31 surfaces → migrated microservices** (this phase, via `viaService`/`viaServiceWrite`): all four

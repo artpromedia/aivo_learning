@@ -5,6 +5,19 @@ import {
 } from "./schema/index.js";
 import { and, eq } from "drizzle-orm";
 import argon2 from "argon2";
+import { encryptSecret } from "@aivo/security";
+
+/**
+ * Fixed demo identifiers for the secure "View As" (impersonation) flow. The school-admin and an
+ * adult subject share `DEMO_SCHOOL_ID` so the RBAC matrix (school_admin → in-school teacher/parent)
+ * is satisfied. `DEMO_TOTP_SECRET` is a FIXED base32 secret (demo-only — real enrollment is random)
+ * so step-up TOTP codes are reproducible: add the printed otpauth URL to an authenticator app.
+ */
+const DEMO_SCHOOL_ID = "5ca00100-0000-4000-8000-000000000001";
+const DEMO_TOTP_SECRET = "AIVODEMOADMINSTEPUPSECRET234567A"; // 32 base32 chars → 20 bytes
+const DEMO_TOTP_OTPAUTH =
+  `otpauth://totp/AIVO%20Learning:admin@demo.aivo?secret=${DEMO_TOTP_SECRET}` +
+  `&issuer=AIVO%20Learning&algorithm=SHA1&digits=6&period=30`;
 
 /**
  * Demo seed: creates one parent account with three learners — one per tier
@@ -59,7 +72,8 @@ async function seedDemo() {
   const existingParent = await db.select().from(users).where(eq(users.email, parentEmail)).limit(1);
   if (existingParent.length > 0) {
     parentId = existingParent[0].id;
-    await db.update(users).set({ passwordHash, emailVerified: true }).where(eq(users.id, parentId));
+    // schoolId makes the parent an in-school subject the demo school-admin may impersonate (RBAC).
+    await db.update(users).set({ passwordHash, emailVerified: true, schoolId: DEMO_SCHOOL_ID }).where(eq(users.id, parentId));
   } else {
     const [p] = await db
       .insert(users)
@@ -70,6 +84,7 @@ async function seedDemo() {
         name: "Demo Parent",
         role: "PARENT",
         emailVerified: true,
+        schoolId: DEMO_SCHOOL_ID,
       })
       .returning();
     parentId = p.id;
@@ -385,17 +400,39 @@ async function seedDemo() {
   }
 
 
-  // 7. Demo DISTRICT ADMIN (can sign in via /api/auth/login; powers the admin console demo).
+  // 7. Demo SCHOOL ADMIN \u2014 powers the admin console demo AND the secure "View As" flow.
+  //    SCHOOL_ADMIN is not in the MFA-forced/staff-redirect set, so login via /api/auth/login is
+  //    frictionless (mfaEnabled:false). A TOTP secret is still enrolled so step-up MFA (required for
+  //    impersonation) uses a reproducible authenticator code rather than an emailed OTP. schoolId
+  //    matches the demo parent above so the RBAC matrix permits impersonating that in-school subject.
   const adminDemoEmail = "admin@demo.aivo";
+  const adminFields = {
+    passwordHash,
+    role: "SCHOOL_ADMIN" as any,
+    tenantId: demoTenantId,
+    emailVerified: true,
+    mfaEnabled: false,
+    mfaMethod: "totp",
+    totpSecretEncrypted: encryptSecret(DEMO_TOTP_SECRET),
+    schoolId: DEMO_SCHOOL_ID,
+  };
   const existingAdminDemo = await db.select().from(users).where(eq(users.email, adminDemoEmail)).limit(1);
   if (existingAdminDemo.length > 0) {
-    await db.update(users).set({ passwordHash, role: "SCHOOL_ADMIN" as any, tenantId: demoTenantId, emailVerified: true, mfaEnabled: false }).where(eq(users.id, existingAdminDemo[0].id));
+    await db.update(users).set(adminFields).where(eq(users.id, existingAdminDemo[0].id));
   } else {
-    await db.insert(users).values({ tenantId: demoTenantId, email: adminDemoEmail, passwordHash, name: "Demo Admin", role: "SCHOOL_ADMIN" as any, emailVerified: true, mfaEnabled: false });
+    await db.insert(users).values({ email: adminDemoEmail, name: "Demo Admin", ...adminFields });
   }
-  console.log(`\u2713 admin@demo.aivo (Demo School Admin)`);
+  console.log(`\u2713 admin@demo.aivo (Demo School Admin) \u2014 TOTP step-up enrolled, schoolId ${DEMO_SCHOOL_ID}`);
 
   console.log(`\nAll demo accounts use password: ${PASSWORD}`);
+  console.log(
+    `\nSecure "View As" demo:\n` +
+    `  \u2022 Sign in as admin@demo.aivo, open the Admin \u2192 Users console, click "Log in as" on Demo Parent.\n` +
+    `  \u2022 Step-up asks for a TOTP code. Add this secret to an authenticator app:\n` +
+    `      secret (base32): ${DEMO_TOTP_SECRET}\n` +
+    `      otpauth URL:     ${DEMO_TOTP_OTPAUTH}\n` +
+    `  \u2022 Enter the 6-digit code \u2192 the session swaps to Demo Parent (banner shows "Viewing as \u2026").`,
+  );
   process.exit(0);
 }
 
