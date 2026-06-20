@@ -27,7 +27,8 @@ logging.getLogger("uvicorn.access").addFilter(_ExpectedNotFoundFilter())
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    Base.metadata.create_all(bind=engine)
+    if engine is not None:
+        Base.metadata.create_all(bind=engine)
     yield
 
 app = FastAPI(
