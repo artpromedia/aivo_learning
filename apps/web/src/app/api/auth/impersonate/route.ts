@@ -1,0 +1,107 @@
+/**
+ * Impersonation adopt route (M4 "View As"). The browser only ever holds a short-lived step-up
+ * token; this server route does the privileged work:
+ *
+ *   1. Calls identity-svc POST /api/impersonation/start with the admin's session token +
+ *      `x-step-up-token` header. identity-svc enforces the RBAC matrix, consent rules and the
+ *      single-use step-up gate, then mints the impersonation JWT.
+ *   2. Swaps the session cookie to the SUBJECT (accessToken = impersonation token, role/userId/
+ *      tenant = subject) and snapshots the admin's own session under `impersonator` so /stop can
+ *      restore it. The impersonation token therefore never reaches the browser.
+ *
+ * Env-gated on IDENTITY_SVC_URL: unset → 503 and the UI's mock banner path is used instead.
+ */
+import { NextResponse } from "next/server";
+import { serviceBaseUrl } from "@/lib/services/registry";
+import { getSession, writeSession } from "@/lib/auth/session";
+import type { Role } from "@/lib/contracts/types";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const ROLES: readonly Role[] = [
+  "learner", "parent", "caregiver", "teacher", "therapist",
+  "platform_admin", "district_admin", "school_admin",
+];
+
+/** Decode a JWT payload WITHOUT verifying — used only to read display/role claims from a token we
+ * just received over a trusted server-to-server call. Services re-verify the signature themselves. */
+function decodeClaims(token: string): Record<string, unknown> {
+  try {
+    const part = token.split(".")[1];
+    const json = Buffer.from(part.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8");
+    return JSON.parse(json) as Record<string, unknown>;
+  } catch {
+    return {};
+  }
+}
+
+function mapRole(raw: unknown): Role {
+  const r = String(raw ?? "").toLowerCase() as Role;
+  return ROLES.includes(r) ? r : "parent";
+}
+
+function err(code: string, message: string, status: number) {
+  return NextResponse.json({ status: "error", error: { code, message, ref: `AIVO-IMP-${status}` } }, { status });
+}
+
+export async function POST(req: Request) {
+  const base = serviceBaseUrl("identity");
+  if (!base) return err("IDENTITY_UNCONFIGURED", "IDENTITY_SVC_URL not set", 503);
+
+  const session = await getSession();
+  if (!session) return err("UNAUTHENTICATED", "Sign in required", 401);
+  if (!session.accessToken) {
+    return err("REAL_LOGIN_REQUIRED", "Impersonation requires a live identity-svc session", 401);
+  }
+  if (session.impersonator) {
+    // No transitive impersonation — must stop the current session first.
+    return err("ALREADY_IMPERSONATING", "Already impersonating a user", 409);
+  }
+
+  const { stepUpToken, subjectUserId, reason } = (await req.json().catch(() => ({}))) as {
+    stepUpToken?: string;
+    subjectUserId?: string;
+    reason?: string;
+  };
+  if (!stepUpToken || !subjectUserId || !reason) {
+    return err("BAD_REQUEST", "stepUpToken, subjectUserId and reason are required", 400);
+  }
+
+  let res: Response;
+  try {
+    res = await fetch(`${base}/api/impersonation/start`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${session.accessToken}`,
+        "x-step-up-token": stepUpToken,
+      },
+      body: JSON.stringify({ subject_user_id: subjectUserId, reason }),
+    });
+  } catch {
+    return err("IDENTITY_UNREACHABLE", "Could not reach the identity service", 502);
+  }
+
+  const body = (await res.json().catch(() => null)) as
+    | { token?: string; session?: { id?: string; endsAt?: string }; error?: string; code?: string }
+    | null;
+  if (!res.ok || !body?.token) {
+    return err(body?.code ?? "IMPERSONATION_DENIED", body?.error ?? "Impersonation was refused", res.status === 201 ? 502 : res.status);
+  }
+
+  const claims = decodeClaims(body.token);
+  await writeSession({
+    userId: String(claims.sub ?? subjectUserId),
+    role: mapRole(claims.role),
+    accessToken: body.token,
+    tenantId: typeof claims.tenantId === "string" ? claims.tenantId : session.tenantId,
+    impersonator: { userId: session.userId, role: session.role, accessToken: session.accessToken, tenantId: session.tenantId },
+    impSessionId: body.session?.id,
+  });
+
+  return NextResponse.json({
+    status: "success",
+    data: { subjectName: (claims.name as string) || (claims.email as string) || subjectUserId, endsAt: body.session?.endsAt ?? "" },
+  });
+}

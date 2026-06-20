@@ -16,6 +16,14 @@ export interface SessionData {
   accessToken?: string;
   /** Real tenant UUID from identity-svc (matches the services' `tenant_id`). */
   tenantId?: string;
+  /**
+   * Set while this admin is impersonating another user ("View As", M4). `accessToken`/`role`/
+   * `userId`/`tenantId` above describe the SUBJECT (so the BFF forwards the impersonation token and
+   * the UI renders as them); `impersonator` snapshots the admin's own session so /impersonate/stop
+   * can restore it. `impSessionId` is the identity-svc session id for the stop call.
+   */
+  impersonator?: { userId: string; role: Role; accessToken?: string; tenantId?: string };
+  impSessionId?: string;
 }
 
 /** Write the session cookie (httpOnly). Shared by the mock actions and the real login route. */

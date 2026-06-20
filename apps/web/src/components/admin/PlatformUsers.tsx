@@ -12,6 +12,7 @@ import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { startImpersonation } from "./impersonation";
+import { StepUpImpersonateModal, type ImpersonateTarget } from "./StepUpImpersonateModal";
 
 const ROLE_TONE: Record<string, string> = {
   superAdmin: "bg-primary/10 text-primary-dark", sales: "bg-teal-50 text-teal-700",
@@ -32,6 +33,8 @@ export function PlatformUsers() {
   const roleCards = useResult(() => api.listRoleCards(), []);
   const team = useResult(() => api.listAdminTeam(), []);
   const users = useResult(() => api.listAdminUsers(), []);
+
+  const [impTarget, setImpTarget] = React.useState<ImpersonateTarget | null>(null);
 
   return (
     <div>
@@ -77,7 +80,7 @@ export function PlatformUsers() {
             <span><span className={cn("rounded-pill px-2.5 py-1 text-[11.5px] font-extrabold", STATUS_TONE[u.status])}>{tstatus(u.status)}</span></span>
             <button
               type="button"
-              onClick={() => { api.impersonateUser(u.id); startImpersonation(u.name); }}
+              onClick={() => setImpTarget({ id: u.id, name: u.name })}
               className="inline-flex items-center justify-self-end gap-1.5 rounded-[9px] border border-default bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <LogIn className="size-3.5" aria-hidden /> {t("loginAs")}
@@ -107,6 +110,13 @@ export function PlatformUsers() {
           </div>
         ))}
       </div>
+
+      <StepUpImpersonateModal
+        open={!!impTarget}
+        target={impTarget}
+        onClose={() => setImpTarget(null)}
+        onSuccess={(name) => { startImpersonation(name); setImpTarget(null); }}
+      />
     </div>
   );
 }

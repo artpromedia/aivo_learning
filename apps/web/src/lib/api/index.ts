@@ -263,10 +263,10 @@ export const provisionPilot = (d: unknown) =>
   viaServiceWrite<unknown, { provisioned: true }>("admin", "/api/admin/overview/pilots", { method: "POST", body: d ?? {} }, () => ({ provisioned: true }), () => ok<{ provisioned: true }>({ provisioned: true }));
 export const onboardEnterprise = (d: unknown) =>
   viaServiceWrite<unknown, { onboarded: true }>("admin", "/api/admin/overview/enterprises", { method: "POST", body: d ?? {} }, () => ({ onboarded: true }), () => ok<{ onboarded: true }>({ onboarded: true }));
-// NOT flipped on purpose: real impersonation goes through identity-svc /api/impersonation/start,
-// which enforces step-up MFA + the RBAC matrix + consent. A demo shortcut would bypass those
-// guards, so this stays a stub until the step-up flow is wired in the web client.
-export const impersonateUser = (_id: ID) => ok<{ token: string }>({ token: "mock-imp-token" });
+// Real impersonation is driven by the step-up dialog (components/admin/StepUpImpersonateModal),
+// not a single api call: it runs identity-svc step-up initiate → verify → impersonation start
+// (enforcing step-up MFA + the RBAC matrix + consent) via lib/api/stepup.ts. There is deliberately
+// no `impersonateUser()` shortcut here — a one-shot stub would bypass that security gate.
 export const addSchool = (d: unknown) =>
   viaServiceWrite<unknown, { added: true }>("admin", "/api/admin/overview/schools", { method: "POST", body: d ?? {} }, () => ({ added: true }), () => ok<{ added: true }>({ added: true }));
 export const addTeacher = (d: unknown) =>

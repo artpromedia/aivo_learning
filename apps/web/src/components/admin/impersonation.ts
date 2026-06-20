@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { endImpersonation } from "@/lib/api/stepup";
 
 const KEY = "aivo_impersonate";
 const EVT = "aivo-impersonate";
@@ -10,6 +11,10 @@ export function startImpersonation(name: string) {
   window.dispatchEvent(new CustomEvent(EVT));
 }
 export function stopImpersonation() {
+  // Restore the admin's own session server-side (best-effort), then clear the banner. The cookie is
+  // always restored by the stop route even if identity-svc is unreachable, so the admin is never
+  // stranded "as" another user.
+  void endImpersonation();
   sessionStorage.removeItem(KEY);
   window.dispatchEvent(new CustomEvent(EVT));
 }

@@ -151,14 +151,42 @@ recommendations (derived from real mastery + data domains), sessions/activity/ca
 teacher roster/KPIs/reports, therapist caseload/KPIs, and `admin-svc` overview KPIs/tenants/learners/
 team + write actions — all verified e2e per role demo account.
 
-The **~14 still on fixtures** each have a hard blocker (not a missing flip):
-- *External infra:* `updatePaymentMethod` (Stripe), `uploadSyllabus` (file storage),
-  `impersonateUser` (identity-svc step-up MFA).
+The remaining fixture-only surfaces have a hard blocker (not a missing flip):
+- *External infra (deferred by product):* `updatePaymentMethod` (Stripe — real integration deferred
+  until after development).
 - *Domain mismatch (flip degrades UI):* `listTutorsForLearner`.
-- *Frontend signature lacks the ids the route needs:* `remind`/`revoke`/`getInvite`/`respondToInvite`.
 - *Would fabricate fields the schema doesn't hold:* `listRoleCards`/`listFeatureFlags`/
   `getAdminActivity` (static/derived admin chrome), `listPilots`/`listAdminBilling` (seats/mrr/renewal).
-- *Complex questionnaire model:* `getOrCreateParentAssessment`/`patchAssessmentSection` (assessment-svc).
+
+**Closed since:** `uploadSyllabus` → real S3 (Hetzner) storage; `remind`/`revoke`/`getInvite`/
+`respondToInvite` → `family-svc` collaboration routes (signatures widened to carry the ids);
+`getOrCreateParentAssessment`/`patchAssessmentSection` → `family-svc` assessment routes on the real
+`parent_assessments` table; and `impersonateUser` → the real step-up impersonation flow (below).
+
+## Secure impersonation ("View As") — step-up MFA flow built (frontend + session swap)
+`impersonateUser` is **no longer a stub**. The admin console now drives the real identity-svc gate
+end-to-end, with no security shortcut:
+- **`components/admin/StepUpImpersonateModal.tsx`** — opened from `PlatformUsers` "Log in as". It runs
+  step-up **initiate → verify** through the BFF (`/api/bff/identity/api/auth/step-up/*`, scope
+  `user:impersonate`). It adapts to the factor identity-svc returns (email OTP / TOTP code; passkey
+  surfaces an "email me a code instead" fallback since the dialog has no WebAuthn assertion yet) and
+  collects an audit-logged reason.
+- **`lib/api/stepup.ts`** — `initiateStepUp`/`verifyStepUp`/`adoptImpersonation`/`endImpersonation`.
+  These **fail closed** (no fixture fallback): an unconfigured/unreachable identity-svc surfaces an
+  error rather than faking a step-up.
+- **`app/api/auth/impersonate/route.ts`** — the privileged step runs server-side: it calls
+  identity-svc `POST /api/impersonation/start` with the admin's session token + the `x-step-up-token`
+  header (identity-svc enforces the RBAC matrix, consent rules and single-use step-up), then **swaps
+  the session cookie to the subject** (`accessToken` = impersonation JWT, role/userId/tenant = subject)
+  and snapshots the admin under `impersonator`. The impersonation token therefore **never reaches the
+  browser**. `app/api/auth/impersonate/stop/route.ts` restores the admin session and notifies
+  identity-svc; the banner's "Exit" calls it.
+
+Verified: `apps/web` typecheck clean + **123 tests green**; identity-svc `step-up`/`impersonation`
+contract tests **32/32 pass** (the exact `initiate`/`verify`/`/impersonation/start` shapes the modal
+targets). Full live demo of a *successful* swap needs a `PLATFORM_ADMIN` + enrolled MFA demo account
+with a resolvable subject — the current `SCHOOL_ADMIN` demo admin is correctly restricted by the RBAC
+matrix, which the modal surfaces as the backend's refusal reason.
 
 ## Earlier ledger (pre-Phase-2-features)
 - **31 surfaces → migrated microservices** (this phase, via `viaService`/`viaServiceWrite`): all four
