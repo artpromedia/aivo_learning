@@ -14,6 +14,7 @@ export const EVENTS = {
   // added for Phase 2
   PROBE_RECORDED: "probe.recorded",
   DECISION_TRACED: "decision.traced",
+  IEP_INGESTED: "iep.ingested",
   IEP_PROPOSAL_CREATED: "iep.proposal.created",
   IEP_PROPOSAL_AGREED: "iep.proposal.agreed",
   IEP_PROPOSAL_APPLIED: "iep.proposal.applied",

@@ -14,7 +14,7 @@ import type {
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
   Tutor, LessonRun, Notification, ActivityEvent, ParentAssessment,
   Kpi, AdminUser, DistrictRow, RosterStudent, ID,
-  LivingIEP, GoalBankItem, AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
+  LivingIEP, GoalBankItem, IepIngestion, AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
 } from "../contracts/types";
 import * as fx from "./fixtures";
 import { viaService, viaServiceWrite } from "./wire/transport";
@@ -316,6 +316,18 @@ export const requestSignature = (iepId: ID, signerId: ID) =>
   call<{ requested: true }>(`/api/iep/${encodeURIComponent(iepId)}/signature`, { method: "POST", body: JSON.stringify({ signerId }) });
 export const generatePwn = (iepId: ID) => call<{ generated: true; url: string }>(`/api/iep/${encodeURIComponent(iepId)}/pwn`, { method: "POST", body: "{}" });
 export const exportIep = (iepId: ID) => call<{ url: string }>(`/api/iep/${encodeURIComponent(iepId)}/export`, { method: "POST", body: "{}" });
+
+// ---------- IEP Ingestion (IepIngestion.dc.html) — import an existing IEP → review → DRAFT ----------
+// Staff (iep:write); never auto-finalizes. createIepIngestion runs extraction and returns review-ready.
+export const createIepIngestion = (learnerId: ID, fileName: string, text: string) =>
+  call<IepIngestion>(`/api/iep/ingestion`, { method: "POST", body: JSON.stringify({ learnerId, fileName, text }) });
+export const getIepIngestion = (id: ID) => call<IepIngestion | null>(`/api/iep/ingestion/${encodeURIComponent(id)}`);
+/** Per-item human decision: accept / amend (edit+accept) / reject / reopen (pending). Returns refreshed state. */
+export const decideIngestionItem = (id: ID, itemId: ID, decision: "accepted" | "amended" | "rejected" | "pending", editedText?: string) =>
+  call<IepIngestion>(`/api/iep/ingestion/${encodeURIComponent(id)}/item/${encodeURIComponent(itemId)}`, { method: "POST", body: JSON.stringify({ decision, editedText }) });
+/** Promote the accepted items into a DRAFT IEP (status=draft; enters the team-agreement flow). */
+export const finalizeIepIngestion = (id: ID) =>
+  call<{ profileId: string; learnerId: string; importedCount: number }>(`/api/iep/ingestion/${encodeURIComponent(id)}/finalize`, { method: "POST", body: "{}" });
 /** Append-only audit trail — every sensitive child-record read/write is logged (Phase E). */
 export const auditLog = (entry: AuditEntry) => call<{ logged: true }>(`/api/audit`, { method: "POST", body: JSON.stringify(entry) });
 

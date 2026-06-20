@@ -320,6 +320,34 @@ export interface LivingIEP {
   signers: IEPSigner[];
   signLangs: string;
 }
+/**
+ * IEP Ingestion (S1) — import an existing IEP document, review every extracted item, then promote
+ * the accepted set into a DRAFT IEP. Backs IepIngestion.dc.html (upload → extracting → review → done).
+ */
+export interface IepIngestionItem {
+  id: ID;
+  kind: "goal" | "service" | "accommodation" | "present_level";
+  type: string; // display label (Goal | Service | Accommodation | Present level)
+  text: string;
+  confidence: "high" | "medium" | "low";
+  smart?: { specific: boolean; measurable: boolean; achievable: boolean; relevant: boolean; timeBound: boolean };
+  flag: string; // SMART/extraction warning surfaced for review ("" = none)
+  decision: "pending" | "accepted" | "amended" | "rejected";
+  sourceStart: number;
+  sourceEnd: number;
+}
+export interface IepIngestion {
+  id: ID;
+  learnerId: ID;
+  learnerName: string;
+  fileName: string;
+  status: "review" | "done" | "failed";
+  sourceText: string;
+  items: IepIngestionItem[];
+  counts: { accepted: number; pending: number; rejected: number };
+  draftProfileId?: ID;
+}
+
 /** Immutable audit-log entry — every child-record read/write is recorded (Phase E). */
 export interface AuditEntry { action: string; subjectId: ID; resource: string; at?: ISODate }
 

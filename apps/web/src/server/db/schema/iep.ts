@@ -243,6 +243,55 @@ export const goalBank = pgTable(
   (t) => [index("goal_bank_domain_idx").on(t.tenantId, t.domain)],
 );
 
+/**
+ * IEP INGESTION (S1) — import an existing IEP PDF/text → OCR/extract → per-item human review → draft.
+ * Never auto-finalizes: extracted items land here for accept/edit/reject before they are promoted
+ * into a DRAFT iep_profiles + goals/services/accommodations/plaafp. One row per uploaded document.
+ */
+export const iepIngestions = pgTable(
+  "iep_ingestions",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    learnerId: text("learner_id").notNull(),
+    sourceFileName: text("source_file_name").notNull().default(""),
+    sourceRef: text("source_ref").notNull().default(""), // encrypted-blob pointer (tenant-isolated)
+    status: text("status").notNull().default("review"), // review | done | failed
+    overallConfidence: integer("overall_confidence").notNull().default(0), // 0–100
+    draftProfileId: text("draft_profile_id").notNull().default(""),
+    createdBy: text("created_by").notNull().default(""),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+  },
+  (t) => [index("iep_ingestion_learner_idx").on(t.tenantId, t.learnerId)],
+);
+
+/** One extracted candidate (goal/service/accommodation/present-level) awaiting human decision. */
+export const iepIngestionItems = pgTable(
+  "iep_ingestion_items",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    ingestionId: text("ingestion_id").notNull(),
+    kind: text("kind").notNull(), // goal | service | accommodation | present_level
+    text: text("text").notNull(),
+    confidence: text("confidence").notNull().default("medium"), // high | medium | low
+    smart: jsonb("smart").notNull().default({}), // {specific,measurable,achievable,relevant,timeBound}
+    flag: text("flag").notNull().default(""), // SMART/extraction warning surfaced for review
+    sourceStart: integer("source_start").notNull().default(0), // char offset into source text
+    sourceEnd: integer("source_end").notNull().default(0),
+    decision: text("decision").notNull().default("pending"), // pending | accepted | amended | rejected
+    editedText: text("edited_text").notNull().default(""),
+    decidedBy: text("decided_by").notNull().default(""),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("iep_ingestion_item_idx").on(t.ingestionId)],
+);
+
 export type IepProfile = typeof iepProfiles.$inferSelect;
 export type IepGoalRow = typeof iepGoals.$inferSelect;
 export type IepProposalRow = typeof iepProposals.$inferSelect;
+export type IepIngestionRow = typeof iepIngestions.$inferSelect;
+export type IepIngestionItemRow = typeof iepIngestionItems.$inferSelect;
