@@ -116,9 +116,12 @@ export const listLessonRuns = (id: ID) =>
 export const listTutorsForLearner = (_id: ID) => ok<Tutor[]>(fx.tutors);
 
 // ---------- assessment ----------
-export const getOrCreateParentAssessment = (id: ID) => ok<ParentAssessment>(fx.assessment(id));
+// Flipped → family-svc (parent_assessments.responses).
+export const getOrCreateParentAssessment = (id: ID) =>
+  viaService<ParentAssessment, ParentAssessment>("family", `/api/family/learners/${encodeURIComponent(id)}/assessment`, (w) => w, () => ok<ParentAssessment>(fx.assessment(id)));
+// Flipped → family-svc (saves the section's answers).
 export const patchAssessmentSection = (id: ID, section: string, data: unknown) =>
-  ok<{ saved: true }>({ saved: true });
+  viaServiceWrite<unknown, { saved: true }>("family", `/api/family/learners/${encodeURIComponent(id)}/assessment/${encodeURIComponent(section)}`, { method: "PATCH", body: data }, () => ({ saved: true }), () => ok<{ saved: true }>({ saved: true }));
 
 // ---------- messaging ---------- (flipped → comms-svc)
 export const listConversations = () =>

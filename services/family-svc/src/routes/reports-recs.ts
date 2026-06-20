@@ -1,6 +1,6 @@
 import { FastifyInstance } from "fastify";
 import { eq, and, desc } from "drizzle-orm";
-import { iepGoals, brainStates, learnerTherapists, lessonSessions, learnerMilestones, learners, learnerStreaks } from "@aivo/db";
+import { iepGoals, brainStates, learnerTherapists, lessonSessions, learnerMilestones, learners, learnerStreaks, parentAssessments } from "@aivo/db";
 import { authenticateRequest, verifyParentOwnership } from "../auth.js";
 
 const SKU_TO_TUTOR: Record<string, string> = { ADDON_TUTOR_MATH: "nova", ADDON_TUTOR_ELA: "sage", ADDON_TUTOR_SCIENCE: "spark" };
@@ -120,6 +120,41 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
         focus: SUBJECT_NORM[r.subject] ?? r.subject.toLowerCase(), color: "#6366f1",
       };
     });
+  });
+
+  // Parent intake questionnaire (getOrCreateParentAssessment) — backed by parent_assessments.responses.
+  app.get("/api/family/learners/:learnerId/assessment", async (request, reply) => {
+    const learnerId = await authLearner(request, reply);
+    if (!learnerId) return;
+    const [row] = await db.select().from(parentAssessments).where(eq(parentAssessments.learnerId, learnerId)).limit(1);
+    if (!row) return { learnerId, answers: {}, completedSections: [], submitted: false };
+    const responses = { ...((row.responses ?? {}) as Record<string, unknown>) };
+    const completedSections = (responses.__completedSections as string[]) ?? [];
+    delete responses.__completedSections;
+    return { learnerId, answers: responses, completedSections, submitted: row.completedAt != null };
+  });
+
+  // Save a section's answers (patchAssessmentSection) — upserts the row, merges answers, tracks sections.
+  app.patch("/api/family/learners/:learnerId/assessment/:sectionId", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const { learnerId, sectionId } = request.params as { learnerId: string; sectionId: string };
+    if (!(await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId)) && claims.role !== "PLATFORM_ADMIN") {
+      return reply.code(403).send({ error: "Access denied" });
+    }
+    const data = (request.body ?? {}) as Record<string, unknown>;
+    const [existing] = await db.select().from(parentAssessments).where(eq(parentAssessments.learnerId, learnerId)).limit(1);
+    const prev = { ...((existing?.responses ?? {}) as Record<string, unknown>) };
+    const completed = new Set<string>(((prev.__completedSections as string[]) ?? []));
+    completed.add(sectionId);
+    for (const [k, v] of Object.entries(data)) prev[`${sectionId}.${k}`] = v;
+    prev.__completedSections = [...completed];
+    if (existing) {
+      await db.update(parentAssessments).set({ responses: prev }).where(eq(parentAssessments.id, existing.id));
+    } else {
+      await db.insert(parentAssessments).values({ tenantId: claims.tenantId, learnerId, submittedBy: claims.sub, responses: prev } as never);
+    }
+    return { saved: true };
   });
 
   // Activity feed — the learner's milestones as activity events.

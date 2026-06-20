@@ -75,3 +75,4 @@ export const learnerBadges = pgTable("learner_badges", {
   badgeKey: varchar("badge_key", { length: 50 }).notNull(),
   earnedAt: timestamp("earned_at").defaultNow().notNull(),
 });
+
