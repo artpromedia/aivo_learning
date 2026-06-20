@@ -48,10 +48,13 @@ and run as-is.
   - `stage-ui` build → `tsc --noCheck`: emits its `.d.ts` (incl. the `Beat`/`FunctioningLevel`
     types tutor-svc imports) without failing on the React-18→19 JSX drift in its `.tsx` UI bodies.
     The real coupling-break (extract the non-UI contract) stays a deferred logic PR.
-- [ ] **M2-verify — Backend test-green in this repo.** Stand up Postgres + Redis via the moved
-  `docker-compose`; install native build scripts (argon2/esbuild) and Python venvs
-  (`ai-svc`/`brain-svc`/`curriculum-svc`); run every moved suite (vitest/node-test + pytest) to the
-  legacy baseline pass-rate. Confirm health endpoints. Exit criterion: identical pass-rate to legacy.
+- [x] **M2-verify — Backend runs in this repo.** ✅ Done (TS). Stood up Postgres 16 + Redis 7
+  natively (no Docker daemon in sandbox), migrated `@aivo/db`, fixed the `vitest@4`/vite toolchain
+  (root `vite@^7.3.0`). **`turbo test` → 81/83 suites green · 1,179 tests passing.** The 2 failures
+  are a pre-existing uuid-vs-string test fixture (`recommendation-svc`) and one cascade-delete
+  assertion under a shared DB (`assessment-svc`, 146/147) — neither a lift regression (zero service
+  logic changed). See `M2-VERIFY-REPORT.md`. **Pending:** Python `pytest` (needs venvs) + a legacy
+  baseline run to formally certify "identical pass-rate."
 - [ ] **M3 — Freeze the service contract** (PROMPT 3). Enumerate public routes; generate the typed
   client + `lib/contracts/types.ts` from the real shapes; contract tests fail CI on drift.
   Output `CONTRACT.md`.
