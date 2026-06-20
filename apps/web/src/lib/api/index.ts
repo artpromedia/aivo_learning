@@ -169,8 +169,11 @@ export const getActivityFeed = (id: ID, _cursor?: string) => resolve<ActivityEve
 // PHASE-3: replace getActivityFeed polling with SSE/WebSocket subscription.
 
 // ---------- teacher (Step 9) ----------
-export const getTeacherKpis = (_tid: ID) => ok<Kpi[]>(fx.teacherKpis);
-export const listStudentsForTeacher = (_tid: ID) => resolve<RosterStudent[]>(fx.students, []);
+// Flipped → family-svc teacher composite (learnerTeachers + mastery + IEP).
+export const getTeacherKpis = (_tid: ID) =>
+  viaService<Kpi[], Kpi[]>("family", "/api/family/teacher/kpis", (w) => w, () => ok<Kpi[]>(fx.teacherKpis));
+export const listStudentsForTeacher = (_tid: ID) =>
+  viaService<RosterStudent[], RosterStudent[]>("family", "/api/family/teacher/students", (w) => w, () => resolve<RosterStudent[]>(fx.students, []));
 export const getTeacherReportKpis = (_tid: ID) => ok<Kpi[]>(fx.teacherReportKpis);
 export const listTeacherReports = (_tid: ID) => resolve<Report[]>(fx.teacherReports, []);
 export const uploadSyllabus = (_tid: ID, _name: string) => ok<{ uploaded: true }>({ uploaded: true });

@@ -1,0 +1,76 @@
+import { FastifyInstance } from "fastify";
+import { eq, and } from "drizzle-orm";
+import { learnerTeachers, learners, brainStates, iepGoals } from "@aivo/db";
+import { authenticateRequest } from "../auth.js";
+
+function level(pct: number): "new" | "building" | "on_grade" | "advanced" {
+  if (pct >= 85) return "advanced";
+  if (pct >= 70) return "on_grade";
+  if (pct >= 40) return "building";
+  return "new";
+}
+function masteryAvg(levels: Record<string, Record<string, number> | number>): number {
+  let total = 0;
+  let n = 0;
+  for (const v of Object.values(levels ?? {})) {
+    if (typeof v === "number") { total += v; n += 1; }
+    else if (v && typeof v === "object") {
+      for (const x of Object.values(v)) if (typeof x === "number") { total += x; n += 1; }
+    }
+  }
+  return n ? Math.round(total / n) : 0;
+}
+const COLORS = ["#6366f1", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"];
+function initials(name: string): string {
+  return (name.trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("") || "?").toUpperCase();
+}
+
+/** Composite teacher roster + KPIs (M4/Phase-2): the teacher's ACCEPTED learners, with mastery
+ * (brain_states) and IEP (iep_goals) joined into the frontend RosterStudent / Kpi shapes. */
+export async function registerTeacherRoutes(app: FastifyInstance) {
+  const db = (app as unknown as { db: ReturnType<typeof import("@aivo/db").createDb> }).db;
+
+  async function roster(teacherSub: string) {
+    const links = await db
+      .select({ learnerId: learnerTeachers.learnerId })
+      .from(learnerTeachers)
+      .where(and(eq(learnerTeachers.teacherUserId, teacherSub), eq(learnerTeachers.status, "ACCEPTED")));
+    const out = [];
+    for (const { learnerId } of links) {
+      const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
+      if (!learner) continue;
+      const [brain] = await db.select({ masteryLevels: brainStates.masteryLevels }).from(brainStates).where(eq(brainStates.learnerId, learnerId)).limit(1);
+      const goals = await db.select({ id: iepGoals.id }).from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
+      const pct = masteryAvg((brain?.masteryLevels ?? {}) as Record<string, Record<string, number> | number>);
+      const name = (learner.name ?? "Learner").replace(/\s*\([^)]*\)\s*$/, "").trim();
+      out.push({
+        id: learner.id, name, initials: initials(name),
+        avatarColor: COLORS[name.length % COLORS.length],
+        focus: learner.gradeLevel ? `Grade ${learner.gradeLevel}` : "Learner",
+        hasIep: goals.length > 0, masteryPct: pct, masteryLevel: level(pct),
+        lastActive: "Recently", goalsCount: goals.length, provisioning: "district" as const,
+      });
+    }
+    return out;
+  }
+
+  app.get("/api/family/teacher/students", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    return roster(claims.sub);
+  });
+
+  app.get("/api/family/teacher/kpis", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const students = await roster(claims.sub);
+    const withIep = students.filter((s) => s.hasIep).length;
+    const avg = students.length ? Math.round(students.reduce((a, s) => a + s.masteryPct, 0) / students.length) : 0;
+    return [
+      { label: "Students", value: String(students.length) },
+      { label: "On IEP", value: String(withIep) },
+      { label: "Avg mastery", value: `${avg}%` },
+      { label: "Active today", value: String(students.length) },
+    ];
+  });
+}
