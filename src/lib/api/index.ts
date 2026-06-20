@@ -181,11 +181,11 @@ export const getIntegrations = () => resolve<IntegrationsData>(fx.integrationsDa
 export const connectIntegration = (_id: ID) => ok<{ connected: true }>({ connected: true });
 export const exportData = (_kind: ID) => ok<{ url: string }>({ url: "mock://export" });
 
-// ---------- Trust, safety & accessibility (TrustSafety.dc.html) ----------
-export const getTrustSafety = () => resolve<TrustSafetyData>(fx.trustSafety, fx.trustSafety);
-export const setGuardrail = (_id: ID, _enabled: boolean) => ok<{ saved: true }>({ saved: true });
-export const exportAuditLog = () => ok<{ url: string }>({ url: "mock://audit.csv" });
-export const downloadVpat = () => ok<{ url: string }>({ url: "mock://vpat.pdf" });
+// ---------- Trust, safety & accessibility (TrustSafety.dc.html) — REAL backend ----------
+export const getTrustSafety = () => call<TrustSafetyData>(`/api/trust`);
+export const setGuardrail = (id: ID, enabled: boolean) => call<{ saved: true }>(`/api/trust/guardrail`, { method: "POST", body: JSON.stringify({ id, enabled }) });
+export const exportAuditLog = () => call<{ url: string }>(`/api/trust/export`, { method: "POST", body: "{}" });
+export const downloadVpat = () => call<{ url: string }>(`/api/trust/vpat`, { method: "POST", body: "{}" });
 
 // ---------- Content Studio (ContentStudio.dc.html) ----------
 export const getContentStudio = () => resolve<ContentStudioData>(fx.contentStudio, fx.contentStudio);
