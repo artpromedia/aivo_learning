@@ -140,6 +140,56 @@ export function requireStepUp(scope: StepUpScope) {
   };
 }
 
+/**
+ * `verifyStepUp` dependency for the impersonation routes (registerImpersonationRoutes). Performs the
+ * SAME checks as the {@link requireStepUp} preHandler — verify signature, `purpose === "step-up"`,
+ * subject match (against the caller's own bearer), exact `scope`, and single-use `jti` — but adapted
+ * to the `(req) => reason | null` contract the impersonation route expects. Returns `null` when the
+ * step-up is satisfied, or `"STEP_UP_REQUIRED"` otherwise.
+ *
+ * Flag-gated exactly like requireStepUp: while `ADMIN_ENTERPRISE.STEP_UP_AUTH` is off it preserves
+ * the prior header-presence behaviour so enforcement can roll out behind the flag.
+ */
+export function impersonationStepUpVerifier(scope: StepUpScope = "user:impersonate") {
+  return async function verifyImpersonationStepUp(req: {
+    headers?: Record<string, unknown>;
+  }): Promise<string | null> {
+    if (!ADMIN_ENTERPRISE.STEP_UP_AUTH) {
+      const t = req.headers?.["x-step-up-token"];
+      return typeof t === "string" && t.length > 0 ? null : "STEP_UP_REQUIRED";
+    }
+    const token = (req.headers?.["x-step-up-token"] || "") as string;
+    if (!token) return "STEP_UP_REQUIRED";
+
+    // The step-up token must belong to the caller's own verified identity (no using someone else's
+    // step-up). Derive the caller's sub from their bearer rather than trusting any client-sent id.
+    const auth = req.headers?.["authorization"];
+    let callerSub: string | undefined;
+    if (typeof auth === "string" && auth.startsWith("Bearer ")) {
+      try {
+        callerSub = (await verifyJWT<JWTPayload>(auth.slice(7))).sub;
+      } catch {
+        /* unverifiable bearer → fall through to fail closed */
+      }
+    }
+    if (!callerSub) return "STEP_UP_REQUIRED";
+
+    let claims: StepUpJWT;
+    try {
+      claims = await verifyJWT<StepUpJWT>(token);
+    } catch {
+      return "STEP_UP_REQUIRED";
+    }
+    if (claims.purpose !== "step-up") return "STEP_UP_REQUIRED";
+    if (claims.sub !== callerSub) return "STEP_UP_REQUIRED";
+    if (claims.scope !== scope) return "STEP_UP_REQUIRED";
+    if (!claims.jti) return "STEP_UP_REQUIRED";
+    // Single-use replay protection — consume the jti so one token can't start two sessions.
+    if (checkAndConsumeJti(claims.jti)) return "STEP_UP_REQUIRED";
+    return null;
+  };
+}
+
 function maskEmail(e: string | undefined | null): string {
   if (!e) return "";
   const [local, domain] = e.split("@");

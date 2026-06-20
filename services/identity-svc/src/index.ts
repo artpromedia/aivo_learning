@@ -27,7 +27,7 @@ import { registerCurriculumRoutes } from "./routes/curriculum.js";
 import { registerAdminRoutes } from "./routes/admin.js";
 import { registerPilotRoutes } from "./routes/pilots.js";
 import { registerParentRoutes } from "./routes/parents.js";
-import { registerStepUpRoutes } from "./routes/step-up.js";
+import { registerStepUpRoutes, impersonationStepUpVerifier } from "./routes/step-up.js";
 import { registerImpersonationRoutes } from "./routes/impersonation.js";
 import { buildImpersonationDeps } from "./lib/impersonation-wiring.js";
 import { registerDistrictRoutes } from "./routes/district.js";
@@ -312,8 +312,13 @@ export async function buildApp() {
   await registerAdminRoutes(app);
   // Sprint 1 (district pilot): platform-admin "Provision pilot" orchestration.
   await registerPilotRoutes(app);
-  // Sprint 9: secure impersonation ("View As") with hardened audit.
-  registerImpersonationRoutes(app, buildImpersonationDeps(db));
+  // Sprint 9: secure impersonation ("View As") with hardened audit. The step-up gate
+  // cryptographically verifies the x-step-up-token (purpose/scope/sub/single-use jti) rather than
+  // trusting header presence; flag-gated behind ADMIN_ENTERPRISE_STEP_UP_AUTH.
+  registerImpersonationRoutes(app, {
+    ...buildImpersonationDeps(db),
+    verifyStepUp: impersonationStepUpVerifier(),
+  });
   // Sprint 8: install the global tenant-scope hook BEFORE registering
   // district routes. The hook intercepts every /api/district/* request
   // and runs requireDistrictAdmin so no future district route can ship

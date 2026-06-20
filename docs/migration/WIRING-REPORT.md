@@ -203,12 +203,18 @@ Proven end-to-end against a booted identity-svc (port 3251, seeded `aivo_e2e`):
    (therapist, no matching school) → **403 OUT_OF_SCOPE`**. The gate is genuinely enforced, not bypassed.
 
 Verified overall: `apps/web` typecheck clean + **123 tests green**; identity-svc `step-up`/
-`impersonation` contract tests **32/32 pass**.
+`impersonation` tests **pass** (full suite 172, 0 fail).
 
-*Hardening follow-up:* the impersonation route's `verifyStepUp` dep (identity-svc) currently checks
-only `x-step-up-token` presence (the web client always supplies a real verified token). Wiring it to
-cryptographically verify the step-up token (purpose/scope/sub/single-use jti) would close the gate at
-the API layer too — recommended as a focused follow-up.
+### Step-up gate hardened at the API layer (done)
+`POST /api/impersonation/start` previously trusted *presence* of the `x-step-up-token` header. It now
+**cryptographically verifies** the token via `impersonationStepUpVerifier()` (identity-svc
+`routes/step-up.ts`), wired into `registerImpersonationRoutes` in `index.ts`. It runs the same checks
+as the `requireStepUp` preHandler — verify signature, `purpose === "step-up"`, `scope ===
+"user:impersonate"`, subject bound to the caller's verified bearer, and **single-use `jti`** — and is
+flag-gated behind `ADMIN_ENTERPRISE_STEP_UP_AUTH` (off → prior header-presence behaviour, so rollout
+stays gated). Proven live (flag on): a real TOTP-derived token → **201**; a forged token → **401
+STEP_UP_REQUIRED**; replaying one token twice → **201 then 401** (jti consumed). Covered by 5 new
+unit tests in `tests/step-up.test.ts`.
 
 ## Earlier ledger (pre-Phase-2-features)
 - **31 surfaces → migrated microservices** (this phase, via `viaService`/`viaServiceWrite`): all four

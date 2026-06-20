@@ -6,8 +6,8 @@ import {
   verifyStepUpChallengeToken,
   selectFactor,
 } from "../src/services/step-up.js";
-import { requireStepUp } from "../src/routes/step-up.js";
-import { verifyJWT, type StepUpJWT, type StepUpChallengeJWT } from "@aivo/security";
+import { requireStepUp, impersonationStepUpVerifier } from "../src/routes/step-up.js";
+import { verifyJWT, signJWT, type StepUpJWT, type StepUpChallengeJWT } from "@aivo/security";
 
 const USER = {
   sub: "11111111-1111-1111-1111-111111111111",
@@ -212,4 +212,80 @@ test("selectFactor returns null for missing user (smoke against fake db)", async
   };
   const f = await selectFactor(fakeDb as any, "missing-user");
   assert.equal(f, null);
+});
+
+// ── impersonationStepUpVerifier (the hardened verifyStepUp dep for /api/impersonation/start) ──
+
+const bearerFor = (sub: string) =>
+  signJWT({ sub, tenantId: USER.tenantId, role: USER.role } as any, "5m");
+
+test("impersonationStepUpVerifier (flag off) keeps header-presence behaviour", async () => {
+  const verify = impersonationStepUpVerifier();
+  assert.equal(await verify({ headers: { "x-step-up-token": "anything" } }), null);
+  assert.equal(await verify({ headers: {} }), "STEP_UP_REQUIRED");
+});
+
+test("impersonationStepUpVerifier (flag on) accepts a valid user:impersonate token, then rejects replay", async () => {
+  const sec = await import("@aivo/security");
+  const original = sec.ADMIN_ENTERPRISE.STEP_UP_AUTH;
+  sec.ADMIN_ENTERPRISE.STEP_UP_AUTH = true;
+  try {
+    const verify = impersonationStepUpVerifier();
+    const token = await issueStepUpToken(USER, "user:impersonate", "totp");
+    const headers = { "x-step-up-token": token, authorization: `Bearer ${await bearerFor(USER.sub)}` };
+    assert.equal(await verify({ headers }), null, "first use of a valid token passes");
+    assert.equal(await verify({ headers }), "STEP_UP_REQUIRED", "single-use jti blocks replay");
+  } finally {
+    sec.ADMIN_ENTERPRISE.STEP_UP_AUTH = original;
+  }
+});
+
+test("impersonationStepUpVerifier (flag on) rejects a token minted for a different scope", async () => {
+  const sec = await import("@aivo/security");
+  const original = sec.ADMIN_ENTERPRISE.STEP_UP_AUTH;
+  sec.ADMIN_ENTERPRISE.STEP_UP_AUTH = true;
+  try {
+    const verify = impersonationStepUpVerifier();
+    const token = await issueStepUpToken(USER, "tenant:suspend", "totp");
+    const headers = { "x-step-up-token": token, authorization: `Bearer ${await bearerFor(USER.sub)}` };
+    assert.equal(await verify({ headers }), "STEP_UP_REQUIRED");
+  } finally {
+    sec.ADMIN_ENTERPRISE.STEP_UP_AUTH = original;
+  }
+});
+
+test("impersonationStepUpVerifier (flag on) rejects when the token sub != caller bearer sub", async () => {
+  const sec = await import("@aivo/security");
+  const original = sec.ADMIN_ENTERPRISE.STEP_UP_AUTH;
+  sec.ADMIN_ENTERPRISE.STEP_UP_AUTH = true;
+  try {
+    const verify = impersonationStepUpVerifier();
+    const token = await issueStepUpToken(USER, "user:impersonate", "totp");
+    const headers = {
+      "x-step-up-token": token,
+      authorization: `Bearer ${await bearerFor("00000000-0000-0000-0000-000000000000")}`,
+    };
+    assert.equal(await verify({ headers }), "STEP_UP_REQUIRED");
+  } finally {
+    sec.ADMIN_ENTERPRISE.STEP_UP_AUTH = original;
+  }
+});
+
+test("impersonationStepUpVerifier (flag on) rejects a missing bearer or missing token", async () => {
+  const sec = await import("@aivo/security");
+  const original = sec.ADMIN_ENTERPRISE.STEP_UP_AUTH;
+  sec.ADMIN_ENTERPRISE.STEP_UP_AUTH = true;
+  try {
+    const verify = impersonationStepUpVerifier();
+    const token = await issueStepUpToken(USER, "user:impersonate", "totp");
+    // valid token but no bearer to bind it to → fail closed
+    assert.equal(await verify({ headers: { "x-step-up-token": token } }), "STEP_UP_REQUIRED");
+    // bearer but no step-up header → fail closed
+    assert.equal(
+      await verify({ headers: { authorization: `Bearer ${await bearerFor(USER.sub)}` } }),
+      "STEP_UP_REQUIRED",
+    );
+  } finally {
+    sec.ADMIN_ENTERPRISE.STEP_UP_AUTH = original;
+  }
 });
