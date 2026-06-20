@@ -1,0 +1,98 @@
+/**
+ * Brain-Clone review gate (PROMPT 3 — clone review surfaces).
+ *
+ * The human-in-the-loop teach gate lives in `brain_states.approval_status`: only `approved|amended`
+ * may drive instruction (enforced by the orchestrator's teach gate). These two actions are the ONLY
+ * way the gate moves, and both are snapshotted, audited, and announced on the event spine:
+ *
+ *   • regenerateBrainClone — rebuilds from the latest assessment/IEP and RETURNS THE CLONE TO REVIEW
+ *     (status → pending_parent_review). It never silently applies: a human must re-approve before the
+ *     clone can teach again. This is the LearnerProfile "Regenerate" affordance.
+ *   • approveBrainClone — the parental-consent gate: status → approved (teach-ready). This is the
+ *     onboarding BrainReview "Approve & create Virtual Brain" step.
+ *
+ * Parent/caregiver are scoped to learners they guard (assertCanReadLearner); cross-guardian writes are
+ * refused. Every read/write is audit-logged (FERPA).
+ */
+import { and, eq } from "drizzle-orm";
+import type { Db } from "../../db/client";
+import * as s from "../../db/schema";
+import type { Actor } from "../../core/rbac";
+import { assertCanReadLearner } from "../../core/scope";
+import { appendAudit } from "../../core/audit";
+import { publish } from "../../events/bus";
+import { EVENTS } from "../../events/types";
+
+/** Only an approved/amended clone may teach — mirrors the orchestrator teach gate. */
+const TEACH_READY = new Set(["approved", "amended"]);
+
+export interface BrainCloneState {
+  learnerId: string;
+  approvalStatus: string;
+  version: number;
+  /** true when the clone is back in review and may NOT teach (gate closed). */
+  inReview: boolean;
+}
+
+function toState(learnerId: string, row: s.BrainState): BrainCloneState {
+  return { learnerId, approvalStatus: row.approvalStatus, version: row.version, inReview: !TEACH_READY.has(row.approvalStatus) };
+}
+
+async function loadClone(db: Db, actor: Actor, learnerId: string): Promise<s.BrainState | undefined> {
+  const [row] = await db
+    .select()
+    .from(s.brainStates)
+    .where(and(eq(s.brainStates.tenantId, actor.tenantId), eq(s.brainStates.learnerId, learnerId)));
+  return row;
+}
+
+/** Read the current review state of a learner's Brain Clone (drives the real approval badge). */
+export async function getBrainCloneState(db: Db, actor: Actor, learnerId: string): Promise<BrainCloneState | null> {
+  if (!(await assertCanReadLearner(db, actor, learnerId))) return null;
+  const row = await loadClone(db, actor, learnerId);
+  if (!row) return null;
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "view_brain_clone", resource: `brain/${learnerId}`, subjectId: learnerId });
+  return toState(learnerId, row);
+}
+
+/** Regenerate the clone → returns it to review (teach gate CLOSES). Never silently applies. */
+export async function regenerateBrainClone(db: Db, actor: Actor, learnerId: string): Promise<BrainCloneState> {
+  if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
+  const row = await loadClone(db, actor, learnerId);
+  if (!row) throw new Error("brain_clone_not_found");
+
+  const version = row.version + 1;
+  await db
+    .update(s.brainStates)
+    .set({ approvalStatus: "pending_parent_review", version, updatedAt: new Date() })
+    .where(eq(s.brainStates.id, row.id));
+  // append-only version history so the prior generation is recoverable / auditable
+  await db.insert(s.brainStateSnapshots).values({
+    tenantId: actor.tenantId, learnerId, trigger: "rebaseline",
+    snapshot: { ...row, version, approvalStatus: "pending_parent_review" },
+  });
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "regenerate_brain_clone", resource: `brain/${learnerId}`, subjectId: learnerId });
+  await publish(db, { type: EVENTS.CLONE_REGENERATED, tenantId: actor.tenantId, subjectId: learnerId, source: "brain", payload: { learnerId, approvalStatus: "pending_parent_review", version } });
+
+  return { learnerId, approvalStatus: "pending_parent_review", version, inReview: true };
+}
+
+/** Approve the clone → teach-ready (the parental-consent gate). */
+export async function approveBrainClone(db: Db, actor: Actor, learnerId: string): Promise<BrainCloneState> {
+  if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
+  const row = await loadClone(db, actor, learnerId);
+  if (!row) throw new Error("brain_clone_not_found");
+
+  await db
+    .update(s.brainStates)
+    .set({ approvalStatus: "approved", updatedAt: new Date() })
+    .where(eq(s.brainStates.id, row.id));
+  await db.insert(s.brainStateSnapshots).values({
+    tenantId: actor.tenantId, learnerId, trigger: "parent_approved",
+    snapshot: { ...row, approvalStatus: "approved" },
+  });
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "approve_brain_clone", resource: `brain/${learnerId}`, subjectId: learnerId });
+  await publish(db, { type: EVENTS.CLONE_APPROVED, tenantId: actor.tenantId, subjectId: learnerId, source: "brain", payload: { learnerId, approvalStatus: "approved", version: row.version } });
+
+  return { learnerId, approvalStatus: "approved", version: row.version, inReview: false };
+}

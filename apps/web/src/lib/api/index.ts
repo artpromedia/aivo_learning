@@ -107,6 +107,17 @@ export const getBrainProfile = (id: ID) =>
     "family", `/api/family/learners/${encodeURIComponent(id)}/brain`,
     (w) => w, () => ok<BrainProfile>(fx.brain(id)));
 
+// ---------- Brain-Clone review gate (brain handoff PROMPT 3) → app server /api/brain/** ----------
+// The teach gate: only an approved|amended clone may teach. Regenerate RETURNS the clone to review
+// (never silently applies); approve makes it teach-ready. Real, audited, event-emitting writes.
+export interface BrainCloneState { learnerId: ID; approvalStatus: string; version: number; inReview: boolean; }
+export const getBrainCloneState = (id: ID) =>
+  call<BrainCloneState | null>(`/api/brain/${encodeURIComponent(id)}/clone`);
+export const regenerateBrainClone = (id: ID) =>
+  call<BrainCloneState>(`/api/brain/${encodeURIComponent(id)}/regenerate`, { method: "POST", body: "{}" });
+export const approveBrainClone = (id: ID) =>
+  call<BrainCloneState>(`/api/brain/${encodeURIComponent(id)}/approve`, { method: "POST", body: "{}" });
+
 // ---------- AIVO Brain admin console (brain handoff PROMPT 1) → admin-svc brain composite ----------
 export interface MasterBrainInfo {
   modelVersion: string; privacy: string; seeded: boolean;

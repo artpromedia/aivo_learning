@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   Lock, Sparkles, ShieldCheck, Pencil, Star, Zap, Settings2, Gauge, X, MessageSquare, HelpCircle,
@@ -21,6 +21,7 @@ export default function BrainReviewPage() {
   const t = useTranslations("onboarding.brainReview");
   const tRoot = useTranslations("onboarding");
   const params = useSearchParams();
+  const router = useRouter();
   const name = params.get("name") ?? "Liam";
 
   const brain = useResult(() => api.getBrainProfile(LEARNER_ID), [LEARNER_ID]);
@@ -30,6 +31,19 @@ export default function BrainReviewPage() {
   const [denyOpen, setDenyOpen] = React.useState(false);
   const [denySent, setDenySent] = React.useState(false);
   const [consent, setConsent] = React.useState(false);
+  const [approving, setApproving] = React.useState(false);
+  const [approveErr, setApproveErr] = React.useState(false);
+
+  // Consent → APPROVE the Brain Clone (teach-ready) on the app server, THEN go to PIN. The clone
+  // cannot teach until this real approval flips the gate (no silent activation).
+  async function approve() {
+    setApproveErr(false);
+    setApproving(true);
+    const res = await api.approveBrainClone(LEARNER_ID);
+    setApproving(false);
+    if (res.status === "success") router.push(`/onboarding/create-pin?name=${encodeURIComponent(name)}`);
+    else setApproveErr(true);
+  }
 
   const steps: Step[] = [
     { label: t("stepper.assessment"), state: "done" },
@@ -269,17 +283,24 @@ export default function BrainReviewPage() {
                 </span>
                 <span className="flex-1 text-sm leading-relaxed text-[#4B4364]">{t("consentLabel", { name })}</span>
               </button>
+              {approveErr && (
+                <div className="mb-3 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13.5px] font-bold text-red-700">
+                  <AlertTriangle className="size-4" aria-hidden /> {t("approveError")}
+                </div>
+              )}
               <div className="flex items-center justify-between gap-3.5">
                 <Link href={`/onboarding/baseline?name=${encodeURIComponent(name)}`} className="px-2 py-3 text-base font-bold text-muted">
                   {tRoot("back")}
                 </Link>
                 {consent ? (
-                  <Link
-                    href={`/onboarding/create-pin?name=${encodeURIComponent(name)}`}
-                    className="flex items-center gap-2 rounded-full bg-gradient-primary px-[26px] py-3.5 text-base font-bold text-white shadow-purple"
+                  <button
+                    type="button"
+                    onClick={approve}
+                    disabled={approving}
+                    className="flex items-center gap-2 rounded-full bg-gradient-primary px-[26px] py-3.5 text-base font-bold text-white shadow-purple disabled:opacity-70"
                   >
-                    {t("approve")} <ArrowRight className="size-[19px]" aria-hidden />
-                  </Link>
+                    {approving ? t("approving") : t("approve")} <ArrowRight className="size-[19px]" aria-hidden />
+                  </button>
                 ) : (
                   <span aria-disabled className="flex cursor-not-allowed items-center gap-2 rounded-full bg-[#C9C2DC] px-[26px] py-3.5 text-base font-bold text-white">
                     {t("approve")} <ArrowRight className="size-[19px]" aria-hidden />

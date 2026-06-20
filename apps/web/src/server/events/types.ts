@@ -14,6 +14,10 @@ export const EVENTS = {
   // added for Phase 2
   PROBE_RECORDED: "probe.recorded",
   DECISION_TRACED: "decision.traced",
+  // Brain-Clone review gate (PROMPT 3): regenerate returns the clone to review (teach gate closes),
+  // approve makes it teach-ready. The loop's human-gated stage-7 ("clone.updated").
+  CLONE_REGENERATED: "brain.clone.regenerated",
+  CLONE_APPROVED: "brain.clone.approved",
   IEP_PROPOSAL_CREATED: "iep.proposal.created",
   IEP_PROPOSAL_AGREED: "iep.proposal.agreed",
   IEP_PROPOSAL_APPLIED: "iep.proposal.applied",
@@ -45,3 +49,4 @@ export interface ProbeRecordedPayload {
   learnerId: string; seriesId: string; subject: string; score: number; week: number;
 }
 export interface DecisionTracedPayload { learnerId: string; traceId: string; subject: string; }
+export interface CloneReviewedPayload { learnerId: string; approvalStatus: string; version: number; }

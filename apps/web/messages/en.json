@@ -220,7 +220,9 @@
       "consentTitle": "Parental Consent",
       "consentBody": "We need your permission to create {name}’s Virtual Brain and provide personalized AI tutoring. AIVO complies with COPPA and FERPA. We only use {name}’s data to improve their learning experience. We never sell data.",
       "consentLabel": "I am {name}’s parent or legal guardian. I consent to the creation of this Virtual Brain and agree to AIVO’s Privacy Policy and Terms of Service.",
-      "approve": "Approve & Create Virtual Brain"
+      "approve": "Approve & Create Virtual Brain",
+      "approving": "Creating Virtual Brain…",
+      "approveError": "We couldn’t create the Virtual Brain right now. Please try again."
     },
     "createPin": {
       "setup": "Setup",
@@ -424,11 +426,15 @@
         "assessmentOk": "Assessment ✓",
         "iepOk": "IEP ✓",
         "approved": "Brain clone approved",
+        "inReview": "In review",
+        "inReviewNote": "{name}’s Brain Clone is back in review and won’t teach until you approve the regenerated profile.",
         "reviewAdjust": "Review & adjust",
         "regenerate": "Regenerate",
         "regenTitle": "Regenerate {name}’s brain profile?",
         "regenBody": "This rebuilds the model from your latest assessment and IEP. The clone returns to review before it’s applied.",
         "regenNow": "Regenerate now",
+        "regenToast": "Brain Clone returned to review — approve it to resume teaching.",
+        "regenError": "We couldn’t regenerate the profile right now. Please try again.",
         "cancel": "Cancel",
         "learningProfile": "Learning profile",
         "sensory": "Sensory profile",

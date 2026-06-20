@@ -46,7 +46,25 @@ export default function BrainProfileTab() {
   const brain = useResult(() => api.getBrainProfile(learnerId), [learnerId]);
   const mastery = useResult(() => api.getMasteryMap(learnerId), [learnerId]);
   const learner = useResult(() => api.getLearner(learnerId), [learnerId]);
+  const clone = useResult(() => api.getBrainCloneState(learnerId), [learnerId]);
   const [regenOpen, setRegenOpen] = React.useState(false);
+  const [regenBusy, setRegenBusy] = React.useState(false);
+  const inReview = clone.data?.inReview ?? false;
+
+  // Regenerate rebuilds the clone and RETURNS IT TO REVIEW — it never silently applies; a human
+  // must re-approve before it can teach again (real teach-gate flip on the app server).
+  async function regenerate() {
+    setRegenBusy(true);
+    const res = await api.regenerateBrainClone(learnerId);
+    setRegenBusy(false);
+    setRegenOpen(false);
+    if (res.status === "success") {
+      toast(t("regenToast"), { tone: "success" });
+      clone.reload();
+    } else {
+      toast(t("regenError"), { tone: "error" });
+    }
+  }
 
   if (brain.status === "loading" || mastery.status === "loading") return <Loading label={tc("states.loading")} />;
   if (brain.status === "error" || !brain.data || !mastery.data) {
@@ -69,8 +87,15 @@ export default function BrainProfileTab() {
             <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-extrabold text-primary-dark">{t("aiGenerated")}</span>
             <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-600">{t("assessmentOk")}</span>
             <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-600">{t("iepOk")}</span>
-            <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-600">{t("approved")}</span>
+            {inReview ? (
+              <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-700">{t("inReview")}</span>
+            ) : (
+              <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-600">{t("approved")}</span>
+            )}
           </div>
+          {inReview && (
+            <p className="mt-2 text-[12.5px] font-semibold text-amber-700">{t("inReviewNote", { name })}</p>
+          )}
         </div>
         <div className="flex flex-col gap-2">
           <Button size="sm" shape="rounded" onClick={() => toast(tc("states.downloadToast"))}>{t("reviewAdjust")}</Button>
@@ -141,11 +166,11 @@ export default function BrainProfileTab() {
       <ConfirmDialog
         open={regenOpen}
         onClose={() => setRegenOpen(false)}
-        onConfirm={() => { setRegenOpen(false); toast(tc("states.savedToast"), { tone: "success" }); }}
+        onConfirm={regenerate}
         tone="primary"
         title={t("regenTitle", { name })}
         body={t("regenBody")}
-        confirmLabel={t("regenNow")}
+        confirmLabel={regenBusy ? tc("states.loading") : t("regenNow")}
         cancelLabel={t("cancel")}
       />
     </div>

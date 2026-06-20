@@ -11,21 +11,25 @@ export const DEFAULT_TENANT_ID = "tenant-demo";
 export type Permission =
   | "iep:read" | "iep:write"
   | "progress:read" | "progress:write"
+  | "brain:read" | "brain:write"
   | "integrations:manage"
   | "trust:manage"
   | "content:manage"
   | "audit:read" | "audit:write";
 
 const ALL: Permission[] = [
-  "iep:read", "iep:write", "progress:read", "progress:write",
+  "iep:read", "iep:write", "progress:read", "progress:write", "brain:read", "brain:write",
   "integrations:manage", "trust:manage", "content:manage", "audit:read", "audit:write",
 ];
 
+// `brain:write` gates the Brain-Clone review gate (regenerate / approve). The parent is the
+// consent authority for their own learner; staff who own the IEP may also regenerate. Learner-scope
+// (own learner) is enforced separately via assertCanReadLearner at the call site.
 const ROLE_PERMS: Record<Role, Permission[]> = {
-  teacher: ["iep:read", "iep:write", "progress:read", "progress:write", "audit:write"],
-  therapist: ["iep:read", "iep:write", "progress:read", "progress:write", "audit:write"],
-  caregiver: ["iep:read", "progress:read", "audit:write"],
-  parent: ["iep:read", "progress:read", "audit:write"],
+  teacher: ["iep:read", "iep:write", "progress:read", "progress:write", "brain:read", "brain:write", "audit:write"],
+  therapist: ["iep:read", "iep:write", "progress:read", "progress:write", "brain:read", "brain:write", "audit:write"],
+  caregiver: ["iep:read", "progress:read", "brain:read", "audit:write"],
+  parent: ["iep:read", "progress:read", "brain:read", "brain:write", "audit:write"],
   learner: [],
   platform_admin: ALL,
   district_admin: ALL,
