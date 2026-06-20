@@ -1,5 +1,5 @@
 import { createDb } from "./index.js";
-import { tenants, users, learners, learnerTeachers } from "./schema/index.js";
+import { tenants, users, learners, learnerTeachers, iepProfiles, iepGoals } from "./schema/index.js";
 import { and, eq } from "drizzle-orm";
 import argon2 from "argon2";
 
@@ -111,22 +111,55 @@ async function seedDemo() {
       .from(learners)
       .where(eq(learners.userId, learnerUserId))
       .limit(1);
+    let learnerRecordId: string;
     if (existingLearner.length > 0) {
+      learnerRecordId = existingLearner[0].id;
       await db
         .update(learners)
         .set({ gradeLevel: l.gradeLevel, name: l.name, parentId })
-        .where(eq(learners.id, existingLearner[0].id));
+        .where(eq(learners.id, learnerRecordId));
     } else {
-      await db.insert(learners).values({
-        tenantId: demoTenantId,
-        userId: learnerUserId,
-        parentId,
-        name: l.name,
+      const [lr] = await db
+        .insert(learners)
+        .values({
+          tenantId: demoTenantId,
+          userId: learnerUserId,
+          parentId,
+          name: l.name,
+          gradeLevel: l.gradeLevel,
+          functioningLevel: "STANDARD",
+        })
+        .returning();
+      learnerRecordId = lr.id;
+    }
+
+    // (c) IEP profile + goals, so the parent's IEP/progress surfaces render real data.
+    const hasProfile = await db
+      .select({ id: iepProfiles.id })
+      .from(iepProfiles)
+      .where(eq(iepProfiles.learnerId, learnerRecordId))
+      .limit(1);
+    if (hasProfile.length === 0) {
+      await db.insert(iepProfiles).values({
+        learnerId: learnerRecordId,
         gradeLevel: l.gradeLevel,
-        functioningLevel: "STANDARD",
+        disabilityCategories: ["Specific Learning Disability"],
+        accommodations: ["Extended time on assessments", "Frequent check-ins", "Text-to-speech support"],
       });
     }
-    console.log(`  ↳ ${l.email} grade=${l.gradeLevel} → ${l.tier}`);
+    const hasGoals = await db
+      .select({ id: iepGoals.id })
+      .from(iepGoals)
+      .where(eq(iepGoals.learnerId, learnerRecordId))
+      .limit(1);
+    if (hasGoals.length === 0) {
+      await db.insert(iepGoals).values([
+        { learnerId: learnerRecordId, goalText: "Decode and read grade-level text with 90% accuracy", domain: "Reading", baseline: "62% accuracy", targetCriteria: "90% accuracy across 3 sessions", status: "active" },
+        { learnerId: learnerRecordId, goalText: "Solve two-step word problems independently", domain: "Mathematics", baseline: "2 of 10 correct", targetCriteria: "8 of 10 across 3 sessions", status: "active" },
+        { learnerId: learnerRecordId, goalText: "Use a coping strategy when frustrated", domain: "Social-Emotional", baseline: "1 prompt per use", targetCriteria: "Independent use", status: "active" },
+      ]);
+    }
+    console.log(`  ↳ ${l.email} grade=${l.gradeLevel} → ${l.tier} (+IEP profile & goals)`);
   }
 
   // 5. Demo TEACHER inside a B2B school tenant, accepted onto the K-5 demo

@@ -6,7 +6,7 @@
  * track (age, functioning level, streak, IEP flag) are defaulted — the fixture fallback and the
  * learner-detail surfaces fill the rest. Real names + ids beat fixtures when a real parent is in.
  */
-import type { Learner } from "@/lib/contracts/types";
+import type { Learner, IEP, IEPGoal } from "@/lib/contracts/types";
 
 export interface ParentDashboardWire {
   learners: { id: string; name: string }[];
@@ -32,4 +32,47 @@ export function adaptLearners(w: ParentDashboardWire, parentId: string): Learner
       guardianIds: parentId ? [parentId] : [],
     };
   });
+}
+
+// ── IEP (getIEPForLearner) — family-svc /api/family/iep/{learnerId}/{progress,profile} ──
+export interface IepProgressWire {
+  goals?: { goalId: string; goalText: string; domain: string; baseline: string; targetCriteria: string; progressPercent: number; status: string }[];
+}
+export interface IepProfileWire {
+  accommodations?: string[];
+  acceptedAccommodations?: string[];
+  updatedAt?: string;
+}
+
+function mapGoalStatus(status: string, pct: number): IEPGoal["status"] {
+  if (pct >= 100) return "completed";
+  if (status === "review" || status === "review_due") return "review_due";
+  return "on_track";
+}
+
+function adaptIepGoals(w: IepProgressWire, learnerId: string): IEPGoal[] {
+  return (w.goals ?? []).map((g) => ({
+    id: g.goalId,
+    learnerId,
+    title: g.goalText,
+    description: `${g.baseline ? `Baseline: ${g.baseline}. ` : ""}Target: ${g.targetCriteria ?? "—"}`,
+    area: g.domain || "General",
+    progressPct: Math.round(g.progressPercent ?? 0),
+    sessionsDone: 0,
+    sessionsTotal: 0,
+    nextReview: "",
+    evidenceCount: { sessions: 0, docs: 0, media: 0 },
+    status: mapGoalStatus(g.status, g.progressPercent ?? 0),
+  }));
+}
+
+/** Combine the progress (goals) + profile (accommodations) endpoints into the frontend IEP. */
+export function buildIep(learnerId: string, progress: IepProgressWire | null, profile: IepProfileWire | null): IEP {
+  return {
+    learnerId,
+    updatedAt: profile?.updatedAt ?? new Date().toISOString(),
+    goals: progress ? adaptIepGoals(progress, learnerId) : [],
+    accommodations: profile?.accommodations ?? [],
+    acceptedAccommodations: profile?.acceptedAccommodations ?? [],
+  };
 }

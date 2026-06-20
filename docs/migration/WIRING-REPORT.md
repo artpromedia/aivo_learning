@@ -81,12 +81,14 @@ per-surface work, not a blind sweep:
 - **billing** — `listPlans` (real catalog) + `getBilling` (200 real subscription).
 - **comms** — `listConversations`/`listMessages`/`listNotifications` → `comms-svc` `/api/comms/*`
   (`{threads:[]}` 200 through the BFF with the real session). Adapters in `wire/comms.ts`.
-- **family** — `listLearnersForParent` → `family-svc` `/api/family/activity-feed/{parentId}`
-  (parent-dashboard). Verified: the demo parent gets their **real children** back through the BFF —
-  Mia (K-5), Leo (6-8), Ava (9-12). `wire/family.ts` parses the embedded grade band; richer Learner
-  fields the endpoint omits (age, functioning level, streak, IEP flag) are defaulted. (The earlier
-  `connected-learners` 403 was the *collaboration* endpoint — wrong one; the parent-dashboard route
-  serves a parent's own learners and the data was already seeded.)
+- **family** — `listLearnersForParent` → `/api/family/activity-feed/{parentId}` (real children: Mia,
+  Leo, Ava) and **`getIEPForLearner`** → `/api/family/iep/{learnerId}/{progress,profile}` (real goals
+  + accommodations). `wire/family.ts` parses the grade band and combines the progress (goals) +
+  profile (accommodations) endpoints into the IEP. **Phase-2 seeding:** extended `seed-demo.ts` to
+  create an IEP profile + 3 goals per demo learner, so the IEP surface renders real data — the
+  seed → flip → verify loop. (The earlier `connected-learners`/iep 403s were the wrong endpoint/id:
+  the collaboration route + the learner *user* id; the parent-dashboard route + the family
+  `learners.id` are correct.)
 
 **Three blockers govern the rest (why each flip is engineering, not a sweep):**
 1. **Shapes live in handlers, not the specs.** The captured OpenAPI specs mostly lack *response*

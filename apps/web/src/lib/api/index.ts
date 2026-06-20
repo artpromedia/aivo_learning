@@ -20,7 +20,7 @@ import * as fx from "./fixtures";
 import { viaService } from "./wire/transport";
 import { adaptPlans, adaptSubscription, type PlanCatalogWire, type SubscriptionWire } from "./wire/billing";
 import { adaptConversations, adaptMessages, adaptNotifications, type ThreadsWire, type MessagesWire, type NotificationsWire } from "./wire/comms";
-import { adaptLearners, type ParentDashboardWire } from "./wire/family";
+import { adaptLearners, buildIep, type ParentDashboardWire, type IepProgressWire, type IepProfileWire } from "./wire/family";
 
 /** Dev scenario switch — drives which fixture variant the mocks return. */
 export type Scenario = "populated" | "empty" | "error";
@@ -75,7 +75,22 @@ export const parentCanAccessLearner = (parentId: ID, learnerId: ID) =>
   ok<boolean>(fx.learners.some((l) => l.id === learnerId && l.guardianIds.includes(parentId)));
 export const getLearnerEngagement = (id: ID) => resolve<LearnerEngagement>(fx.engagement(id), fx.engagementEmpty(id));
 export const getMasteryMap = (id: ID) => resolve<MasteryMap>(fx.mastery(id), fx.masteryEmpty(id));
-export const getIEPForLearner = (id: ID) => resolve<IEP>(fx.iep(id), fx.iepEmpty(id));
+// Flipped → family-svc: real IEP goals (progress endpoint) + accommodations (profile endpoint).
+export const getIEPForLearner = async (id: ID): Promise<Result<IEP>> => {
+  try {
+    const [pr, pf] = await Promise.all([
+      fetch(`/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress`, { headers: { accept: "application/json" } }),
+      fetch(`/api/bff/family/api/family/iep/${encodeURIComponent(id)}/profile`, { headers: { accept: "application/json" } }),
+    ]);
+    if (pr.status === 503) return resolve<IEP>(fx.iep(id), fx.iepEmpty(id)); // unconfigured → fixture
+    if (!pr.ok) return { status: "error", error: { code: `SVC_${pr.status}`, message: "family IEP request failed", ref: `AIVO-SVC-${pr.status}` } };
+    const progress = (await pr.json()) as IepProgressWire;
+    const profile = pf.ok ? ((await pf.json()) as IepProfileWire) : null;
+    return { status: "success", data: buildIep(id, progress, profile) };
+  } catch {
+    return resolve<IEP>(fx.iep(id), fx.iepEmpty(id));
+  }
+};
 export const getBrainProfile = (id: ID) => ok<BrainProfile>(fx.brain(id));
 export const listLessonRuns = (id: ID) => resolve<LessonRun[]>(fx.lessonRuns(id), []);
 
