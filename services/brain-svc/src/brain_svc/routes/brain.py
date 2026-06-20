@@ -2,12 +2,14 @@ import os
 import uuid
 import json
 from datetime import datetime, timezone
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Body, Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from brain_svc.models.database import get_db
 from brain_svc.models.schemas import BrainCloneRequest, BrainRollbackRequest, BrainApproveRequest, BrainAmendRequest, BrainDeclineRequest
 from brain_svc.services.clone_pipeline import clone_brain
+from brain_svc.services.regression import assess_skill_regression
+from brain_svc.services.amendments import apply_parent_modifications
 from brain_svc.services.access_control import verify_learner_access
 from brain_svc.audit import emit_brain_audit, emit_child_profile_disclosure
 from brain_svc.auth import AuthClaims, require_auth
@@ -710,6 +712,24 @@ async def amend_brain(learner_id: str, request: BrainAmendRequest, db: Session =
     now = _utcnow()
     new_version = (current["version"] or 1) + 1
 
+    # P6 — apply the parent's amended VALUES (not just the note). Mirror the approve path's fold so an
+    # amendment actually mutates mastery / accommodations / tutors that get taught.
+    mastery = current.get("mastery_levels", {})
+    if isinstance(mastery, str):
+        try: mastery = json.loads(mastery)
+        except: mastery = {}
+    accommodations = current.get("active_accommodations", [])
+    if isinstance(accommodations, str):
+        try: accommodations = json.loads(accommodations)
+        except: accommodations = []
+    tutors = current.get("active_tutors", [])
+    if isinstance(tutors, str):
+        try: tutors = json.loads(tutors)
+        except: tutors = []
+    mastery, accommodations, tutors, parent_mods_record = apply_parent_modifications(
+        mastery, accommodations, tutors, request.parent_modifications
+    )
+
     episodic = current.get("episodic_memory", [])
     if isinstance(episodic, str):
         try: episodic = json.loads(episodic)
@@ -722,6 +742,7 @@ async def amend_brain(learner_id: str, request: BrainAmendRequest, db: Session =
         "timestamp": now.isoformat(),
         "notes": request.parent_notes,
         "context": request.context_additions or {},
+        "modifications": parent_mods_record,
     })
 
     xai = current.get("xai_explanation", {})
@@ -736,22 +757,34 @@ async def amend_brain(learner_id: str, request: BrainAmendRequest, db: Session =
         "timestamp": now.isoformat(),
         "notes": request.parent_notes,
         "context": request.context_additions or {},
+        "modifications": parent_mods_record,
     })
+    if parent_mods_record:
+        xai["parent_modifications"] = parent_mods_record
 
     db.execute(
         text("""UPDATE brain_states
                 SET approval_status = 'amended', parent_notes = :notes,
+                    mastery_levels = :ml, active_accommodations = :aa, active_tutors = :at,
                     episodic_memory = :em, xai_explanation = :xai,
                     version = :v, updated_at = :now
                 WHERE id = :id"""),
-        {"notes": request.parent_notes, "em": json.dumps(episodic),
-         "xai": json.dumps(xai), "v": new_version, "now": now, "id": current["id"]}
+        {"notes": request.parent_notes, "ml": json.dumps(mastery),
+         "aa": json.dumps(accommodations), "at": json.dumps(tutors),
+         "em": json.dumps(episodic), "xai": json.dumps(xai),
+         "v": new_version, "now": now, "id": current["id"]}
     )
 
+    # Snapshot reflects the AMENDED values (the folded mastery/accommodations/tutors), not a copy of
+    # the pre-amendment state.
+    folded = {"mastery_levels": mastery, "active_accommodations": accommodations, "active_tutors": tutors}
     snap_data = {}
     for field in ["mastery_levels", "disability_signals", "functioning_level_profile",
                   "iep_profile", "sensory_profile", "active_accommodations",
                   "active_tutors", "functional_curriculum", "visual_identity"]:
+        if field in folded:
+            snap_data[field] = folded[field]
+            continue
         val = current.get(field)
         if isinstance(val, str):
             try: val = json.loads(val)
@@ -797,7 +830,7 @@ async def amend_brain(learner_id: str, request: BrainAmendRequest, db: Session =
         # remain the consent anchor. "1.0" is the legacy default (ADR 0042 §4).
         consentVersion="1.0",
         raiVersion=str(new_version),
-        modifications=[],
+        modifications=parent_mods_record,
         ipHash=None,
         createdAt=now.isoformat(),
     )
@@ -807,9 +840,7 @@ async def amend_brain(learner_id: str, request: BrainAmendRequest, db: Session =
 
     try:
         import httpx
-        mastery = current.get("mastery_levels", {})
-        if isinstance(mastery, str):
-            mastery = json.loads(mastery)
+        # Use the AMENDED mastery (folded above), not the pre-amendment copy.
         fl = current.get("functioning_level_profile", {})
         if isinstance(fl, str):
             fl = json.loads(fl)
@@ -1076,9 +1107,150 @@ async def get_brain_context(learner_id: str, db: Session = Depends(get_db), auth
     }
 
 
+MASTERY_SVC_URL = os.environ.get("MASTERY_SVC_URL", "http://localhost:3067")
+
+
+def _mastery_model_enabled() -> bool:
+    return os.environ.get("AIVO_MASTERY_MODEL_ENABLED", "").strip().lower() in (
+        "1", "true", "yes", "on", "enabled",
+    )
+
+
+def _detect_regressions_via_model(db: Session, learner_id: str) -> list[dict] | None:
+    """P2 — per-skill, confidence-aware regression from the local model's series. Inserts a
+    causal_analyses row per flagged skill and returns the list (uncommitted). Returns None when the
+    model is unreachable / has no data, so the caller falls back to the legacy per-subject path."""
+    import httpx
+
+    token = os.environ.get("INTERNAL_SERVICE_TOKEN") or (
+        "" if os.environ.get("NODE_ENV") == "production" else "aivo-internal-dev-token"
+    )
+    try:
+        resp = httpx.get(
+            f"{MASTERY_SVC_URL}/api/mastery/{learner_id}",
+            headers={"x-internal-service": "brain-svc", "x-service-token": token},
+            timeout=5.0,
+        )
+        if resp.status_code != 200:
+            return None
+        skills = resp.json()
+    except Exception:
+        return None
+    if not skills:
+        return None
+
+    regressions: list[dict] = []
+    for skill_id, st in skills.items():
+        current = float(st.get("p", 0) or 0)
+        assessment = assess_skill_regression(
+            p=current,
+            trend=st.get("trend", "stable"),
+            n_obs=int(st.get("n_obs", 0) or 0),
+            recent_p=st.get("recent_p") or [],
+        )
+        if not assessment.flag:
+            continue
+        previous = round(current + assessment.drop, 4)
+        analysis_id = str(uuid.uuid4())
+        domain = st.get("subject") or skill_id
+        hypothesis = (
+            f"Sustained decline in {skill_id}: mastery fell {assessment.rel:.0%} from "
+            f"{previous:.2f} to {current:.2f} over {st.get('n_obs')} observations."
+        )
+        db.execute(
+            text(
+                """INSERT INTO causal_analyses
+                    (id, learner_id, domain, mastery_drop, previous_mastery, current_mastery,
+                     correlated_factors, hypothesis, confidence, status, created_at)
+                    VALUES (:id, :lid, :domain, :drop, :prev, :curr, :factors, :hyp, :conf, 'DETECTED', :now)"""
+            ),
+            {
+                "id": analysis_id,
+                "lid": learner_id,
+                "domain": domain,
+                "drop": assessment.drop,
+                "prev": previous,
+                "curr": current,
+                "factors": json.dumps([]),
+                "hyp": hypothesis,
+                "conf": assessment.confidence,
+                "now": _utcnow(),
+            },
+        )
+        regressions.append({
+            "skillId": skill_id,
+            "domain": domain,
+            "drop": assessment.drop,
+            "previousMastery": previous,
+            "currentMastery": current,
+            "confidence": assessment.confidence,
+            "correlatedFactors": [],
+            "hypothesis": hypothesis,
+            "analysisId": analysis_id,
+        })
+    return regressions
+
+
+# ── Master brain (P3) ────────────────────────────────────────────────────────
+@router.post("/master/seed")
+async def master_seed(db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
+    """Idempotently seed the central master brain (versioned templates + KT priors)."""
+    from brain_svc.services.master_brain import seed_master_brain
+
+    return {"seeded_levels": seed_master_brain(db)}
+
+
+@router.post("/master/{functioning_level}/upgrade")
+async def master_upgrade(
+    functioning_level: str,
+    body: dict = Body(...),
+    db: Session = Depends(get_db),
+    auth: AuthClaims = Depends(require_auth),
+):
+    """Upgrade the master brain for a functioning level and propagate: a pending brain_upgrade
+    recommendation per APPROVED learner; new defaults applied directly to PENDING learners."""
+    from brain_svc.services.master_brain import propagate_upgrade
+
+    template = body.get("template")
+    if not isinstance(template, dict):
+        raise HTTPException(status_code=400, detail="template (object) required")
+    return propagate_upgrade(
+        db, functioning_level, template, kt_priors=body.get("kt_priors"), actor=getattr(auth, "sub", "system")
+    )
+
+
+@router.post("/master/apply/{recommendation_id}")
+async def master_apply(
+    recommendation_id: str,
+    db: Session = Depends(get_db),
+    auth: AuthClaims = Depends(require_auth),
+):
+    """Apply an APPROVED brain_upgrade recommendation (parent-approval path) — applies the delta and
+    writes a main_brain_upgrade snapshot with lineage."""
+    from brain_svc.services.master_brain import apply_master_upgrade
+
+    return apply_master_upgrade(db, recommendation_id)
+
+
 @router.post("/{learner_id}/regression-check")
 async def check_regression(learner_id: str, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
     verify_learner_access(db, auth, learner_id)
+
+    # P2 — when the local model is on, assess regression on the per-skill SERIES (confidence-aware:
+    # needs enough observations + a sustained declining trend), which stops a single noisy session
+    # from false-firing. Falls back to the legacy per-subject snapshot diff when the model is off or
+    # has no data for this learner.
+    if _mastery_model_enabled():
+        model_regressions = _detect_regressions_via_model(db, learner_id)
+        if model_regressions is not None:
+            if model_regressions:
+                db.commit()
+                await _maybe_emit_regression_candidates(learner_id, model_regressions)
+            return {
+                "learnerId": learner_id,
+                "regressionsDetected": len(model_regressions),
+                "regressions": model_regressions,
+            }
 
     brain = db.execute(
         text("SELECT * FROM brain_states WHERE learner_id = :lid ORDER BY version DESC LIMIT 1"),

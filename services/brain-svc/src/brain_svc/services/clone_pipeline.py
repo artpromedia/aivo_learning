@@ -431,6 +431,115 @@ def _build_initial_episodic(discovery_results, parent_data) -> list:
     return events
 
 
+def _build_iep_profile(parent_data, functioning_level: str, accommodations: list) -> dict:
+    """P6 — backfill the IEP profile from intake instead of leaving it empty. Diagnoses become
+    disability categories; the seeded accommodations + functioning level are recorded so downstream
+    IEP surfaces have real structure from day one. Empty only when there is genuinely no intake."""
+    if not parent_data:
+        return {}
+    diagnoses = list(getattr(parent_data, "diagnoses", None) or [])
+    accommodations = list(accommodations or [])
+    if not diagnoses and not accommodations:
+        return {}
+    return {
+        "disabilityCategories": diagnoses,
+        "accommodations": accommodations,
+        "functioningLevel": functioning_level,
+        "source": "parent_intake",
+        "goals": [],
+    }
+
+
+def _build_sensory_profile(parent_data) -> dict:
+    """P6 — backfill a sensory profile from intake signals (attention, communication, device, and any
+    sensory-tagged questionnaire responses) instead of leaving it empty."""
+    if not parent_data:
+        return {}
+    profile: dict = {}
+    attention = getattr(parent_data, "attentionSpan", None)
+    if attention and attention not in ("typical", "age_appropriate"):
+        profile["attentionSpan"] = attention
+    comm = getattr(parent_data, "communicationMode", None)
+    if comm and comm != "verbal":
+        profile["communicationMode"] = comm
+    device = getattr(parent_data, "deviceInteraction", None)
+    if device and device != "independent":
+        profile["deviceInteraction"] = device
+    responses = getattr(parent_data, "responses", None) or {}
+    sensitivities = [
+        {"key": k, "value": v}
+        for k, v in responses.items()
+        if any(t in str(k).lower() for t in ("sensor", "sound", "light", "touch", "texture", "noise"))
+    ]
+    if sensitivities:
+        profile["sensitivities"] = sensitivities
+    return profile
+
+
+MASTERY_SVC_URL = os.environ.get("MASTERY_SVC_URL", "http://localhost:3067")
+
+# Discovery chapter domain → mastery-svc canonical subject key (matches @aivo/scoring
+# canonicalSubjectKey: "ela"→"reading", "sel"→"social", …).
+DOMAIN_TO_CANONICAL_SUBJECT = {
+    "ela": "reading",
+    "math": "math",
+    "science": "science",
+    "sel": "social",
+    "speech": "speech",
+    "executive_function": "executive-function",
+}
+
+
+def _mastery_model_enabled() -> bool:
+    return os.environ.get("AIVO_MASTERY_MODEL_ENABLED", "").strip().lower() in (
+        "1", "true", "yes", "on", "enabled",
+    )
+
+
+def _seed_mastery_model(learner_id: str, tenant_id: str, discovery_results) -> None:
+    """P0 — cold-start the local knowledge-tracing model (mastery-svc) from the discovery
+    baseline: replay each chapter's correct/incorrect items as BKT observations so the model's
+    per-skill mastery reflects the learner's own demonstrated ability from day one. Flag-gated and
+    fire-and-forget — a clone never fails because mastery-svc is unreachable."""
+    if not _mastery_model_enabled() or not discovery_results:
+        return
+    import httpx
+
+    token = os.environ.get("INTERNAL_SERVICE_TOKEN") or (
+        "" if os.environ.get("NODE_ENV") == "production" else "aivo-internal-dev-token"
+    )
+    headers = {
+        "x-internal-service": "brain-svc",
+        "x-service-token": token,
+        "content-type": "application/json",
+    }
+    for ch in discovery_results.chapterResults:
+        total = max(0, int(ch.total))
+        correct = max(0, min(total, int(ch.correct)))
+        subject = DOMAIN_TO_CANONICAL_SUBJECT.get(ch.domain, ch.domain)
+        skill_id = f"{subject}.baseline"
+        sequence = [True] * correct + [False] * (total - correct)
+        for i, was_correct in enumerate(sequence):
+            try:
+                httpx.post(
+                    f"{MASTERY_SVC_URL}/api/mastery/observe",
+                    json={
+                        "learner_id": learner_id,
+                        "tenant_id": tenant_id,
+                        "skill_id": skill_id,
+                        "subject": subject,
+                        "correct": was_correct,
+                        "difficulty": ch.difficulty,
+                        "source": "discovery_clone",
+                        "event_id": f"clone:{learner_id}:{ch.domain}:{i}",
+                    },
+                    headers=headers,
+                    timeout=5.0,
+                )
+            except Exception:
+                pass
+
+
 def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
     existing = db.execute(
         text("SELECT id FROM brain_states WHERE learner_id = :lid"),
@@ -448,7 +557,12 @@ def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
     )
     request.functioning_level = functioning_level
 
-    template = SEED_TEMPLATES.get(functioning_level, SEED_TEMPLATES["STANDARD"])
+    # P3 — derive from the central master brain (versioned store); fall back to the in-code seed when
+    # the store is unseeded or in mock-db tests. `master_version` records the lineage on the brain.
+    from brain_svc.services.master_brain import load_master_template
+
+    store_template, master_version = load_master_template(db, functioning_level)
+    template = store_template or SEED_TEMPLATES.get(functioning_level, SEED_TEMPLATES["STANDARD"])
 
     brain_state_id = str(uuid.uuid4())
     now = _utcnow()
@@ -508,9 +622,10 @@ def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
             "level": functioning_level,
             "determined_at": now.isoformat(),
             "source": functioning_level_source,
+            "master_brain_version": master_version,  # P3 lineage (None until the master store is seeded)
         },
-        "iep_profile": {},
-        "sensory_profile": {},
+        "iep_profile": _build_iep_profile(request.parent_assessment_data, functioning_level, active_accommodations),
+        "sensory_profile": _build_sensory_profile(request.parent_assessment_data),
         "active_accommodations": active_accommodations,
         "curriculum_alignment": curriculum_alignment,
         "active_tutors": active_tutors,
@@ -583,6 +698,9 @@ def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
             )
     except Exception:
         pass
+
+    # P0 — seed the local mastery model from the discovery baseline (flag-gated, fire-and-forget).
+    _seed_mastery_model(request.learner_id, request.tenant_id, request.discovery_results)
 
     return {
         "brain_state_id": brain_state_id,
