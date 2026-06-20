@@ -1,3 +1,8 @@
+import {
+  emailShell, brandHeader, heroBand, bodyCard, infoCard, pillButton, trustStrip, brandFooter, esc,
+  HELP_URL, PREFERENCES_URL,
+} from "./email-layout.js";
+
 const BRAND_COLOR = "#7C3AED";
 const BRAND_NAME = "AIVO Learning";
 
@@ -128,22 +133,46 @@ export function renderTemplate(
   }
 }
 
+// Archetype 01 (Welcome & verify) — branded hero + onboarding steps. Subject/text unchanged.
 function renderWelcome(data: TemplateData) {
   const name = (data.name as string) || "there";
-  const html = baseLayout(`
-    <h1 class="title">Welcome to ${BRAND_NAME}!</h1>
-    <p class="body-text">Hi ${name},</p>
-    <p class="body-text">We're thrilled to have you join the AIVO family. You've taken the first step toward personalized, adaptive learning for your child.</p>
-    <p class="body-text"><strong>Here's what to do next:</strong></p>
-    <ol class="body-text">
-      <li>Add your child's profile</li>
-      <li>Complete the parent assessment</li>
-      <li>Watch as AIVO builds a personalized Brain Clone</li>
-      <li>Start learning with 14 AI tutors</li>
-    </ol>
-    <p style="text-align:center"><a href="${data.dashboardUrl || "#"}" class="btn">Go to Dashboard</a></p>
-    <p class="body-text">If you have any questions, we're here to help!</p>
-  `);
+  const dashboardUrl = esc((data.dashboardUrl as string) || "#");
+  const steps = [
+    "Add your child's profile",
+    "Complete the parent assessment",
+    "Watch as AIVO builds a personalized Brain Clone",
+    "Start learning with 14 AI tutors",
+  ]
+    .map(
+      (label, i) =>
+        `<tr><td style="padding:6px 0;font-family:'Nunito',Arial,sans-serif;font-size:15px;color:#334155;"><span style="display:inline-block;width:24px;height:24px;border-radius:12px;background:#F3EEFE;color:#7C3AED;font-weight:800;font-size:13px;text-align:center;line-height:24px;margin-right:10px;">${i + 1}</span>${label}</td></tr>`,
+    )
+    .join("");
+  const body = `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#1E293B;">Hi ${esc(name)}, we're thrilled to have you join the ${BRAND_NAME} family. You've taken the first step toward personalized, adaptive learning for your child.</p>
+    <p style="margin:0 0 8px;font-size:15px;font-weight:800;color:#0F172A;">Here's what to do next:</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px;">${steps}</table>
+    <div style="text-align:center;">${pillButton(dashboardUrl, "Go to Dashboard")}</div>
+    <p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#94A3B8;text-align:center;">If you have any questions, we're here to help.</p>`;
+  const rows = [
+    brandHeader({ width: 118 }),
+    heroBand({ mascot: true, title: `Welcome to AIVO, ${esc(name)}!`, subtitle: "Let's build a learning adventure made just for your child." }),
+    bodyCard(body),
+    trustStrip(),
+    brandFooter({
+      lines: [`${BRAND_NAME} · Washington, DC`],
+      links: [
+        { label: "Help center", href: HELP_URL },
+        { label: "Email preferences", href: PREFERENCES_URL },
+      ],
+    }),
+  ].join("\n");
+  const html = emailShell({
+    title: `Welcome to ${BRAND_NAME}`,
+    preheader: `Welcome to ${BRAND_NAME}, ${name}! Here's how to get started.`,
+    pageBg: "#F1F5F9",
+    cardBg: "#F1F5F9",
+    rows,
+  });
   return {
     subject: `Welcome to ${BRAND_NAME}, ${name}!`,
     html,
@@ -151,19 +180,44 @@ function renderWelcome(data: TemplateData) {
   };
 }
 
+// Archetype 02 (Care-team invitation) — role-aware badge + "what you'll see" card. Subject/text unchanged.
 function renderCollaborationInvite(data: TemplateData) {
   const inviterName = (data.inviterName as string) || "A parent";
   const learnerName = (data.learnerName as string) || "their child";
   const role = (data.role as string) || "team member";
-  const html = baseLayout(`
-    <h1 class="title">You're Invited to Join a Learning Team</h1>
-    <p class="body-text"><span class="highlight">${inviterName}</span> has invited you to join <span class="highlight">${learnerName}</span>'s learning team as a <strong>${role}</strong>.</p>
-    <p class="body-text">As part of the team, you'll be able to view progress, contribute observations, and help support ${learnerName}'s learning journey.</p>
-    <p style="text-align:center"><a href="${data.acceptUrl || "#"}" class="btn">Accept Invitation</a></p>
-    <p class="body-text" style="font-size:13px;color:#6b7280">If you weren't expecting this invitation, you can safely ignore this email.</p>
-  `);
+  const acceptUrl = esc((data.acceptUrl as string) || "#");
+  const subject = `${inviterName} invited you to ${learnerName}'s learning team`;
+  const iName = esc(inviterName);
+  const lName = esc(learnerName);
+  const roleUpper = esc(role.toUpperCase());
+  const seeList = [`${lName}'s learning progress`, "IEP goals and reviews", "Messages with the family"]
+    .map((t) => `<tr><td style="padding:4px 0;font-size:14px;color:#1E293B;">✓&nbsp;&nbsp;${t}</td></tr>`)
+    .join("");
+  const intro = `      <tr><td style="padding:34px 40px 0;text-align:center;">
+        <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto;"><tr>
+          <td style="background:#F3EEFE;border-radius:9999px;padding:7px 16px;font-family:'Nunito',Arial,sans-serif;font-weight:800;font-size:12px;color:#6D28D9;letter-spacing:0.02em;">YOU'RE INVITED AS ${roleUpper}</td>
+        </tr></table>
+        <div class="em-h1" style="font-family:'Fredoka',Arial,sans-serif;font-weight:700;font-size:24px;color:#0F172A;line-height:1.25;margin-top:16px;">${iName} invited you to support ${lName}</div>
+        <p style="font-family:'Nunito',Arial,sans-serif;font-size:15px;color:#64748B;line-height:1.6;margin:10px 0 0;">Join ${lName}'s care team on ${BRAND_NAME} as a <strong>${esc(role)}</strong> to follow progress and collaborate — you'll only ever see what ${iName} shares with you.</p>
+      </td></tr>`;
+  const cardRow = `      <tr><td style="padding:22px 40px 0;">${infoCard(
+    `<div style="font-size:11px;font-weight:800;color:#94A3B8;letter-spacing:0.06em;margin-bottom:10px;">WHAT YOU'LL BE ABLE TO SEE</div><table role="presentation" cellpadding="0" cellspacing="0" width="100%">${seeList}</table>`,
+  )}</td></tr>`;
+  const ctaRow = `      <tr><td style="padding:24px 40px 6px;text-align:center;">${pillButton(acceptUrl, "Accept &amp; join the team")}<p style="margin:14px 0 0;font-family:'Nunito',Arial,sans-serif;font-size:12px;color:#94A3B8;">If you weren't expecting this invitation, you can safely ignore this email.</p></td></tr>`;
+  const rows = [
+    brandHeader({ width: 118, bordered: true }),
+    intro,
+    cardRow,
+    ctaRow,
+    brandFooter({
+      topBorder: true,
+      lines: [`${iName} controls your access and can change it anytime.`, BRAND_NAME],
+      links: [{ label: "Help center", href: HELP_URL }],
+    }),
+  ].join("\n");
+  const html = emailShell({ title: subject, preheader: subject, cardBg: "#ffffff", rows });
   return {
-    subject: `${inviterName} invited you to ${learnerName}'s learning team`,
+    subject,
     html,
     text: `${inviterName} invited you to join ${learnerName}'s learning team as a ${role}. Accept the invitation to get started.`,
   };
