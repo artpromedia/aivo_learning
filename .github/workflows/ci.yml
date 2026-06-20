@@ -1,7 +1,7 @@
 name: CI
 
-# Phase 3 green-gate: typecheck + lint + test + build on every push/PR.
-# Runs with zero external infra — the backend defaults to in-process PGlite and the brain LLM
+# Green-gate: typecheck + lint + test + build on every push/PR, via pnpm + turbo.
+# Runs with zero external infra — the web backend defaults to in-process PGlite and the brain LLM
 # falls back to deterministic output, so no DATABASE_URL / ANTHROPIC_API_KEY is required.
 
 on:
@@ -17,26 +17,30 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
-          cache: npm
+          node-version-file: ".nvmrc"
+          cache: pnpm
 
       - name: Install (clean, lockfile-pinned)
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Typecheck (incl. the frozen contract schemas)
-        run: npm run typecheck
+        run: pnpm turbo typecheck
 
       - name: Lint
-        run: npm run lint
+        run: pnpm turbo lint
 
       - name: Test (vitest — unit, contract, e2e, route)
-        run: npm test
+        run: pnpm turbo test
 
       - name: Build (compiles all /api route handlers)
-        run: npm run build
+        run: pnpm turbo build

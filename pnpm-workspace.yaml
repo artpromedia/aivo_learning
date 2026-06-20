@@ -1,0 +1,11 @@
+packages:
+  - "apps/web"
+  - "packages/*"
+  - "services/*"
+
+onlyBuiltDependencies:
+  - esbuild
+  - argon2
+  - "@parcel/watcher"
+  - "@swc/core"
+  - sharp

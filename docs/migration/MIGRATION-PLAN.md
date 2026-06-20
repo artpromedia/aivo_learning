@@ -1,0 +1,52 @@
+# Backend Migration — Plan & Status
+
+Moving the real backend out of the broken-frontend `AIVO-LMS` repo into this repo. Grounded in
+`DEPENDENCY-GRAPH.md` (PROMPT 1). Strategy chosen: **faithful lift into a pnpm/turbo monorepo** —
+preserve the backend *unchanged* (incl. the 3 Python services), prove it green here, then rewire the
+frontend. The enabling first move is to make this repo's structure match the legacy monorepo so the
+move is a mechanical copy, not a refactor.
+
+## Why "monorepo-first" (and not consolidate-into-the-TS-backend)
+
+The legacy backend is 29 microservices (incl. Python ML services `ai-svc`, `brain-svc`,
+`curriculum-svc`) wired through 30 `@aivo/*` workspace packages. Rewriting that into this repo's
+in-process PGlite backend would mean re-implementing Python ML services in TS and dropping the
+real, tested service logic — i.e. a rewrite, against the golden rule ("the backend moves
+unchanged"). Aligning this repo to the same pnpm/turbo workspace shape lets the services drop in
+and run as-is.
+
+## Milestones
+
+- [x] **M1 — Monorepo skeleton (this repo aligned to the legacy shape).** ✅ Done.
+  - Web app relocated `./` → `apps/web` (history preserved via `git mv`); renamed `@aivo/web`.
+  - Root is now a pnpm + turbo workspace: `pnpm-workspace.yaml` (`apps/web`, `packages/*`,
+    `services/*`), `turbo.json`, `tsconfig.base.json` (copied from legacy), `.nvmrc` (22.22.1),
+    `.npmrc` (`onlyBuiltDependencies`), root `package.json` (`packageManager: pnpm@10.26.1`).
+  - npm → pnpm (removed `package-lock.json`; `pnpm install` clean).
+  - CI switched to pnpm + turbo (`.github/workflows/ci.yml`).
+  - **Green:** `turbo typecheck` ✓ · `turbo lint` ✓ · `turbo test` 97/97 ✓ · `turbo build` 81 pages ✓.
+  - Scope note: the standalone Expo `apps/mobile` is intentionally **excluded** from the pnpm
+    workspace for now (it keeps its own npm lockfile) to keep this install clean; fold it in later
+    if desired.
+- [ ] **M2 — Lift packages (30) + services (29) in unchanged** (PROMPT 2). Copy `packages/*` and
+  `services/*` + `infra/`, `ops/`, `docker/`, `pyproject.toml`; reconcile the lockfile; break the
+  `stage-ui`→tutor-svc coupling; verify `brand` is tokens-only.
+- [ ] **M2-verify — Backend green in this repo.** `pnpm install` clean; `turbo build` across all
+  moved services + packages; run every moved suite (vitest/node-test + pytest) to the legacy
+  baseline pass-rate. Stand the stack up via the moved `docker-compose`; confirm health endpoints.
+  Output `LIFT-REPORT.md`. Exit criterion: identical pass-rate to legacy — backend unchanged, proven.
+- [ ] **M3 — Freeze the service contract** (PROMPT 3). Enumerate public routes; generate the typed
+  client + `lib/contracts/types.ts` from the real shapes; contract tests fail CI on drift.
+  Output `CONTRACT.md`.
+- [ ] **M4 — Wire the rebuilt frontend to the migrated services** (PROMPT 4). Swap each surface's
+  data hook from the in-process PGlite layer to the typed client → real services; route auth through
+  the migrated `identity-svc`/`sso`; every child-record read still hits `audit-svc`. Output
+  `WIRING-REPORT.md`. Exit criterion: the rebuilt frontend runs end-to-end on the migrated backend.
+
+## After this
+Run the Phase-2 backend prompts (living-IEP engine, CBM/standards, interop, trust/safety, content
+CMS) with paths rebased to `services/*` in this repo, then Phase-3 hardening.
+
+## Cross-cutting (every PR)
+Backend logic is **not** edited during the lift — only workspace/path/config. Multi-tenant isolation
++ audit logging re-verified post-move. Secrets do not travel in git history (scrub + re-provision).
