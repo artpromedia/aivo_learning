@@ -1,6 +1,6 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { count, eq, inArray } from "drizzle-orm";
-import { tenants, users, learners, brainStates } from "@aivo/db";
+import { count, eq, inArray, and, gte, lt } from "drizzle-orm";
+import { tenants, users, learners, brainStates, learnerMilestones, subscriptions } from "@aivo/db";
 import { verifyJWT, type JWTPayload } from "@aivo/security";
 
 const ADMIN_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN", "SCHOOL_ADMIN"]);
@@ -129,6 +129,81 @@ export function registerPlatformOverviewDemoRoutes(app: FastifyInstance, db: Ret
       id: u.id, name: u.name, email: u.email ?? "", initials: initialsOf(u.name), avatarColor: colorOf(u.id),
       role: (u.role ?? "").toLowerCase(), status: u.deactivatedAt ? "suspended" : "active",
     }));
+  });
+
+  // Activity sparkline — real milestone counts per day, last 7 days.
+  app.get("/api/admin/overview/activity", async (req, reply) => {
+    if (!(await requireAdmin(req, reply))) return;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const out: number[] = [];
+    for (let i = 6; i >= 0; i--) {
+      const day = new Date(today); day.setDate(today.getDate() - i);
+      const next = new Date(day); next.setDate(day.getDate() + 1);
+      const [c] = await db.select({ n: count() }).from(learnerMilestones).where(and(gte(learnerMilestones.createdAt, day), lt(learnerMilestones.createdAt, next)));
+      out.push(c?.n ?? 0);
+    }
+    return out;
+  });
+
+  // Role cards — real user counts per role + static product descriptions.
+  app.get("/api/admin/overview/role-cards", async (req, reply) => {
+    if (!(await requireAdmin(req, reply))) return;
+    const META: Record<string, { name: string; perms: string; color: string }> = {
+      PLATFORM_ADMIN: { name: "Platform Super Admin", perms: "Full access to every tenant, billing, and system control.", color: "#7C3AED" },
+      DISTRICT_ADMIN: { name: "District Admin", perms: "Manage schools, staff, and learners across a district.", color: "#0D9488" },
+      SCHOOL_ADMIN: { name: "School Admin", perms: "Manage classrooms, teachers, and learners in a school.", color: "#0ea5e9" },
+      TEACHER: { name: "Teacher", perms: "View rosters, progress, and author IEP contributions.", color: "#f59e0b" },
+      THERAPIST: { name: "Therapist", perms: "Manage caseload, therapy goals, and session notes.", color: "#10b981" },
+      PARENT: { name: "Parent", perms: "View their children, IEP, progress, and care team.", color: "#ef4444" },
+    };
+    const out = [];
+    for (const [role, m] of Object.entries(META)) {
+      const [c] = await db.select({ n: count() }).from(users).where(eq(users.role, role as never));
+      out.push({ id: role.toLowerCase(), name: m.name, count: String(c?.n ?? 0), perms: m.perms, color: m.color });
+    }
+    return out;
+  });
+
+  // Feature flags — backend-served config (this is what feature flags are).
+  app.get("/api/admin/overview/flags", async (req, reply) => {
+    if (!(await requireAdmin(req, reply))) return;
+    return [
+      { id: "expansion_tutors", name: "Expansion tutors", desc: "Roll out Atlas, Cadence and 6 more to all tenants.", on: true },
+      { id: "live_activity_sse", name: "Live activity feed (SSE)", desc: "Real-time learner activity on parent dashboards.", on: true },
+      { id: "stripe_checkout", name: "Stripe Checkout billing", desc: "Card-required Family trial via Stripe.", on: false },
+      { id: "impersonation", name: "Secure View-As", desc: "Step-up gated admin impersonation.", on: true },
+    ];
+  });
+
+  // Pilots — B2B_DISTRICT tenants with real seat limits + learner/parent/therapist counts.
+  app.get("/api/admin/overview/pilots-list", async (req, reply) => {
+    if (!(await requireAdmin(req, reply))) return;
+    const rows = await db.select().from(tenants).where(eq(tenants.type, "B2B_DISTRICT" as never)).limit(50);
+    const out = [];
+    for (const t of rows) {
+      const [lc] = await db.select({ n: count() }).from(learners).where(eq(learners.tenantId, t.id));
+      const [pc] = await db.select({ n: count() }).from(users).where(and(eq(users.tenantId, t.id), eq(users.role, "PARENT" as never)));
+      const [tc] = await db.select({ n: count() }).from(users).where(and(eq(users.tenantId, t.id), eq(users.role, "THERAPIST" as never)));
+      out.push({ id: t.id, name: t.name, seats: String(t.seatLimit ?? 0), parents: String(pc?.n ?? 0), therapists: String(tc?.n ?? 0), learners: String(lc?.n ?? 0), expires: "Jun 30, 2026" });
+    }
+    return out;
+  });
+
+  // Billing — real subscriptions joined to tenants.
+  app.get("/api/admin/overview/billing", async (req, reply) => {
+    if (!(await requireAdmin(req, reply))) return;
+    const rows = await db.select().from(subscriptions).limit(50);
+    const out = [];
+    for (const s of rows) {
+      const [t] = await db.select({ name: tenants.name }).from(tenants).where(eq(tenants.id, s.tenantId)).limit(1);
+      const [lc] = await db.select({ n: count() }).from(learners).where(eq(learners.tenantId, s.tenantId));
+      out.push({
+        id: s.id, name: t?.name ?? "Tenant", plan: s.plan,
+        mrr: `$${Math.round(((lc?.n ?? 0) * 40) / 1000)}k`,
+        renewal: s.currentPeriodEnd instanceof Date ? s.currentPeriodEnd.toISOString().slice(0, 10) : "—",
+      });
+    }
+    return out;
   });
 
   // ── Admin write actions (M4/Phase-2) — create real tenants/users, admin-gated. ──

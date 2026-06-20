@@ -259,16 +259,21 @@ export const addTeacher = (d: unknown) =>
 // Step 10 — additional admin console data (presentational row types from fixtures).
 export const listTenants = () =>
   viaService<typeof fx.adminTenants, typeof fx.adminTenants>("admin", "/api/admin/overview/tenants", (w) => w, () => resolve(fx.adminTenants, []));
-export const listPilots = () => resolve(fx.adminPilots, []);
+export const listPilots = () =>
+  viaService<typeof fx.adminPilots, typeof fx.adminPilots>("admin", "/api/admin/overview/pilots-list", (w) => w, () => resolve(fx.adminPilots, []));
 export const listAdminLearners = () =>
   viaService<typeof fx.adminLearners, typeof fx.adminLearners>("admin", "/api/admin/overview/learners", (w) => w, () => resolve(fx.adminLearners, []));
-export const listAdminBilling = () => resolve(fx.adminBilling, []);
+export const listAdminBilling = () =>
+  viaService<typeof fx.adminBilling, typeof fx.adminBilling>("admin", "/api/admin/overview/billing", (w) => w, () => resolve(fx.adminBilling, []));
 export const listServices = () => resolve(fx.adminServices, []);
 export const listAdminTeam = () =>
   viaService<typeof fx.adminTeam, typeof fx.adminTeam>("admin", "/api/admin/overview/team", (w) => w, () => resolve(fx.adminTeam, []));
-export const listRoleCards = () => ok(fx.adminRoleCards);
-export const listFeatureFlags = () => ok(fx.adminFlags);
-export const getAdminActivity = () => ok(fx.adminActivity);
+export const listRoleCards = () =>
+  viaService<typeof fx.adminRoleCards, typeof fx.adminRoleCards>("admin", "/api/admin/overview/role-cards", (w) => w, () => ok(fx.adminRoleCards));
+export const listFeatureFlags = () =>
+  viaService<typeof fx.adminFlags, typeof fx.adminFlags>("admin", "/api/admin/overview/flags", (w) => w, () => ok(fx.adminFlags));
+export const getAdminActivity = () =>
+  viaService<typeof fx.adminActivity, typeof fx.adminActivity>("admin", "/api/admin/overview/activity", (w) => w, () => ok(fx.adminActivity));
 
 // ---------- Living IEP (IEPLifecycle.dc.html) — REAL backend ----------
 // Staff + read-scoped parent. null = no access / no IEP on file → PermissionDenied.
