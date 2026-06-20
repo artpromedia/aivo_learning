@@ -143,6 +143,25 @@ internal/event-driven — no OpenAPI surface; they need an endpoint exposed befo
 **Net:** the flip mechanism is proven and applied wherever the service faithfully serves the surface;
 the remainder is gated on backend seed/data and Phase-2 endpoints, not on the wiring.
 
+## Final surface ledger (where every data call runs)
+- **31 surfaces → migrated microservices** (this phase, via `viaService`/`viaServiceWrite`): all four
+  role dashboards (parent/teacher/therapist/admin) + writes (messaging, IEP, billing, admin, invite).
+- **32 enterprise surfaces → real in-process backend** (`call<>` → `/api/**` PGlite): IEP/progress/
+  integrations/trust/content — the Phase-2 features; already on real data, not fixtures.
+- **~26 Phase-1 secondary surfaces → still fixtures**, each for a concrete reason:
+  - *No public service:* `listReports`/`requestReport` (reports-svc internal), `listRecommendations`/
+    `respondToRecommendation` (recommendation-svc internal) — need an endpoint exposed.
+  - *Domain mismatch (flip would degrade):* `listTutorsForLearner` (frontend Tutor = study surface
+    vs tutor-svc catalog = billing SKU).
+  - *Signature/endpoint mismatch (documented):* `remind`/`revoke`/`getInvite`/`respondToInvite`,
+    `impersonateUser` (step-up MFA), `updatePaymentMethod` (Stripe), `patchAssessmentSection`.
+  - *Need a dedicated composite + multi-table seeding (partly derived fields):* `listSessions`,
+    `listCalendarEvents`, `getActivityFeed`, teacher/therapist report lists, `listTherapyGoals/
+    Sessions`, `listRoleCards`, `listFeatureFlags`, `getAdminActivity`, `listPilots`, `listAdminBilling`.
+
+Net: ~63 of ~89 data surfaces run on real backends; the rest are genuinely backend-gapped (new
+service/endpoint) or would require fabricating fields the schema doesn't hold.
+
 ## Surface → service map (the remaining flips)
 The 32 enterprise-surface calls already hit real route handlers (the PGlite Phase-2 backend). The
 **58 mock (fixture) calls** in `apps/web/src/lib/api/index.ts` are what M4 flips onto the migrated
