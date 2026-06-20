@@ -49,6 +49,27 @@ export const selCheckins = pgTable(
   (t) => [index("sel_checkin_learner_idx").on(t.tenantId, t.learnerId)],
 );
 
+/**
+ * Learner work-surface submissions (S5). Captures what a learner produced on an interactive surface
+ * (ink / geometry / math / scratchpad) + a screen-reader description + optional correctness. Scratchpad
+ * is never scored. Tenant-scoped; feeds assessment/telemetry.
+ */
+export const surfaceSubmissions = pgTable(
+  "surface_submissions",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    learnerId: text("learner_id").notNull(),
+    surface: text("surface").notNull(), // ink | geometry | math | scratchpad
+    payload: jsonb("payload").notNull().default({}),
+    description: text("description").notNull().default(""), // describeSurface() a11y text
+    correct: integer("correct").notNull().default(-1), // -1 = n/a, 0 = no, 1 = yes
+    createdAt: createdAt(),
+  },
+  (t) => [index("surface_submission_idx").on(t.tenantId, t.learnerId)],
+);
+
 export type EfPlanRow = typeof efPlans.$inferSelect;
 export type SlpTrialRow = typeof slpTrials.$inferSelect;
 export type SelCheckinRow = typeof selCheckins.$inferSelect;
+export type SurfaceSubmissionRow = typeof surfaceSubmissions.$inferSelect;

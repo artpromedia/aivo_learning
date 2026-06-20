@@ -24,6 +24,7 @@ export const EVENTS = {
   SAFETY_CRISIS_DETECTED: "safety.crisis.detected",
   ANALYTICS_EMITTED: "analytics.egress.emitted",
   LESSON_PUBLISHED: "lesson.published",
+  SURFACE_SUBMITTED: "learner.surface.submitted",
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];

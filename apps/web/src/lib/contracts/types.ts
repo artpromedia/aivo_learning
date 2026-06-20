@@ -253,6 +253,15 @@ export interface SelOption { emoji: string; label: string }
 export interface SelCheckin { options: SelOption[]; picked?: string; message?: string }
 export interface SpecialNeedsData { dyslexia: DyslexiaSession; slp: SlpSession; ef: EfPlan; sel: SelCheckin }
 
+// ============================================================================
+// Learner work surfaces (S5) — ink · geometry · number-line+math · scratchpad. Backs
+// LearnerSurfaces.dc.html. Input-method parity (touch/keyboard/switch/eye-gaze/voice).
+// ============================================================================
+export type WorkSurfaceKind = "ink" | "geometry" | "math" | "scratchpad";
+export interface InputMethod { icon: string; label: string }
+export interface LearnerSurfacesData { problem: string; ticks: string[]; answerLabel: string; inputMethods: InputMethod[] }
+export interface SurfaceCaptureResult { surface: WorkSurfaceKind; description: string; correct: number } // -1 n/a · 0 no · 1 yes
+
 // ---------- billing ----------
 export type PlanId = "starter" | "family" | "premium" | "district";
 export interface BillingPlan {

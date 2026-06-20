@@ -15,7 +15,8 @@ import type {
   Tutor, LessonRun, Notification, ActivityEvent, ParentAssessment,
   Kpi, AdminUser, DistrictRow, RosterStudent, ID,
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
-  SpecialNeedsData, AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
+  SpecialNeedsData, LearnerSurfacesData, SurfaceCaptureResult, WorkSurfaceKind,
+  AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
 } from "../contracts/types";
 import * as fx from "./fixtures";
 import { viaService, viaServiceWrite } from "./wire/transport";
@@ -347,6 +348,11 @@ export type SpecialNeedsRecord =
 /** Record an attempt/toggle/check-in; returns the updated slice for that mode. */
 export const recordSpecialNeeds = (learnerId: ID, payload: SpecialNeedsRecord) =>
   call<Partial<SpecialNeedsData>>(`/api/learn/special-needs/${encodeURIComponent(learnerId)}`, { method: "POST", body: JSON.stringify(payload) });
+
+// ---------- Learner work surfaces (LearnerSurfaces.dc.html) — capture + a11y description ----------
+export const getLearnerSurfaces = (learnerId: ID) => call<LearnerSurfacesData | null>(`/api/learn/surfaces/${encodeURIComponent(learnerId)}`);
+export const captureSurface = (learnerId: ID, surface: WorkSurfaceKind, payload: Record<string, unknown>) =>
+  call<SurfaceCaptureResult>(`/api/learn/surfaces/${encodeURIComponent(learnerId)}`, { method: "POST", body: JSON.stringify({ surface, payload }) });
 
 /** Append-only audit trail — every sensitive child-record read/write is logged (Phase E). */
 export const auditLog = (entry: AuditEntry) => call<{ logged: true }>(`/api/audit`, { method: "POST", body: JSON.stringify(entry) });

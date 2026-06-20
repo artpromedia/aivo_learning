@@ -1612,6 +1612,45 @@
         "title": "How are you feeling right now?",
         "sub": "Theres no wrong answer. Pick the one that fits."
       }
+    },
+    "surfaces": {
+      "title": "Work surfaces",
+      "inputParity": "Input parity:",
+      "parityTitle": "Non-pointer parity",
+      "done": "Done",
+      "correct": "✓ thats it!",
+      "tryAgain": "— not quite, try again",
+      "tab": {
+        "ink": "Ink / handwriting",
+        "geometry": "Geometry",
+        "math": "Number line + math",
+        "scratchpad": "Scratchpad"
+      },
+      "ink": {
+        "undo": "Undo",
+        "hint": "Palm rejection on · pressure-sensitive",
+        "canvasLabel": "Ink canvas, {count} strokes drawn",
+        "parity": "Switch-scan cycles stroke presets; eye-gaze dwell places anchor points; keyboard nudges the cursor. The screen reader announces \"drew letter h, 2 strokes.\" L1–L2: trace-over guides + forgiving hit areas, no timer."
+      },
+      "geo": {
+        "snapOn": "Snap: on",
+        "measured": "Triangle area 14 cm², apex angle 71 degrees.",
+        "shapeLabel": "Triangle with three vertices on a grid",
+        "readout": "Area: 14 cm² · ∠ apex 71°",
+        "parity": "Vertices snap to the grid; measurement tools read values aloud. Switch/keyboard select a vertex then arrow to move; dwell-select places points. L4–L5 adds freehand + proof steps."
+      },
+      "math": {
+        "problem": "What is 2/3 − 1/6?",
+        "hint": "Tap where the answer lands, or type it below. Both work.",
+        "lineLabel": "Number line from 0 to 1",
+        "entry": "math-expression entry",
+        "check": "Check"
+      },
+      "pad": {
+        "label": "My scratchpad — nothing here is graded",
+        "keep": "Keep in my notes",
+        "parity": "Free space to work it out — ink, type, or voice-to-text. Never scored, never shown unless you choose. Reduces performance pressure for anxious learners."
+      }
     }
   },
   "homeworkHelper": {
