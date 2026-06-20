@@ -4943,7 +4943,8 @@
       "noIep": "No IEP on file",
       "reviewIn": "Review in {n}d",
       "goalsCount": "{n} goals",
-      "empty": "No students in your caseload yet."
+      "empty": "No students in your caseload yet.",
+      "importIep": "Import existing IEP"
     },
     "toast": {
       "exported": "IEP exported (PDF)",
@@ -5242,6 +5243,96 @@
     },
     "states": {
       "errorTitle": "Couldn't load Content Studio"
+    }
+  },
+  "brain": {
+    "console": {
+      "back": "Platform admin",
+      "title": "The AIVO Brain",
+      "subtitle": "The adaptive engine — one master knowledge model, cloned per learner, improving under human review.",
+      "tab": {
+        "master": "Master Brain",
+        "fleet": "Clone fleet",
+        "pipeline": "Improvement pipeline"
+      },
+      "stat": {
+        "domains": "Knowledge domains",
+        "domainsSub": "tutor brains",
+        "skills": "Skills mapped",
+        "skillsSub": "standards-aligned",
+        "clones": "Active clones",
+        "clonesSub": "+{count} this week",
+        "version": "Model version",
+        "versionSub": "brain-svc"
+      },
+      "master": {
+        "title": "Master knowledge model",
+        "body": "Holds all curriculum knowledge across the tutor domains. Every learner clone inherits this and personalizes it — the master never sees child data."
+      },
+      "cloning": {
+        "title": "How cloning works",
+        "sub": "At onboarding, the master forks into a learner clone.",
+        "step1Title": "Fork the master",
+        "step1Detail": "A learner gets a private copy of the full knowledge model.",
+        "step2Title": "Imprint the profile",
+        "step2Detail": "Parent assessment + baseline discovery shape how it teaches.",
+        "step3Title": "Personalize delivery",
+        "step3Detail": "It brings grade-level content down to the learners ability.",
+        "step4Title": "Learn + propose",
+        "step4Detail": "As the learner grows, it proposes improvements for review."
+      },
+      "privacy": {
+        "title": "Privacy by design",
+        "body": "The master model trains on curriculum, never on child PII. Learner clones are tenant-isolated and never feed data back automatically — only human-approved, de-identified patterns."
+      },
+      "fleet": {
+        "search": "Search clones by learner, tenant, status…",
+        "allTenants": "All tenants",
+        "colLearner": "Learner clone",
+        "colTenant": "Tenant",
+        "colLevel": "Func. level",
+        "colMastery": "Mastery",
+        "colRecs": "Pending recs",
+        "view": "View",
+        "pending": "{count} pending",
+        "empty": "No learner clones yet."
+      },
+      "pipeline": {
+        "bannerTitle": "Improvements never auto-apply",
+        "bannerBody": "As a clone learns, it proposes an improvement — but every change is reported to the parent (or teacher) as a recommendation. They approve, amend, or deny. Only then does the clone update."
+      },
+      "stage": {
+        "proposes": "Clone proposes",
+        "proposesDetail": "Improvement detected from engagement.",
+        "reported": "Reported to parent",
+        "reportedDetail": "Surfaced as a recommendation.",
+        "decide": "Approve · amend · deny",
+        "decideDetail": "Human decides — or edits the change.",
+        "updates": "Clone updates",
+        "updatesDetail": "Applied + logged to the audit trail."
+      },
+      "queue": {
+        "title": "Live improvement queue",
+        "empty": "No improvements proposed right now.",
+        "proposedChange": "Proposed change:",
+        "approve": "Approve",
+        "amend": "Amend",
+        "deny": "Deny",
+        "save": "Save & apply",
+        "cancel": "Cancel",
+        "amendPlaceholder": "Edit the value…",
+        "applied": "Applied: {value}"
+      },
+      "badge": {
+        "approved": "Approved",
+        "amended": "Amended",
+        "denied": "Denied",
+        "awaitingParent": "Awaiting parent",
+        "awaitingTeacher": "Awaiting teacher"
+      },
+      "errors": {
+        "decide": "Could not record that decision. Try again."
+      }
     }
   }
 }

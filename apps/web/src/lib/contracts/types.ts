@@ -215,6 +215,27 @@ export interface Recommendation {
   status: "pending" | "applied" | "context_added" | "declined";
 }
 
+// ============================================================================
+// AIVO Brain console (S3) — master brain · clone fleet · improvement pipeline.
+// Backs AivoBrain.dc.html. Improvements NEVER auto-apply: approve / amend / deny.
+// ============================================================================
+export interface BrainDomain { key: string; tutor: string; subject: string; emoji: string; tint: string; skills: string }
+export interface MasterBrain {
+  domains: number; skillsMapped: number; activeClones: number; clonesThisWeek: number; modelVersion: string;
+  domainList: BrainDomain[];
+}
+export interface BrainClone { learnerId: ID; name: string; tenant: string; level: string; masteryPct: number; pendingRecs: number }
+export type ImprovementStatus = "open" | "approved" | "amended" | "denied";
+export interface BrainImprovement {
+  id: ID; learnerId: ID; learner: string; domain: string; text: string;
+  changeFrom: string; changeTo: string; appliedValue: string; signal: string;
+  audience: "parent" | "teacher"; status: ImprovementStatus;
+}
+export interface BrainPipeline {
+  stages: { proposed: number; reported: number; decided: number; merged: number };
+  queue: BrainImprovement[];
+}
+
 // ---------- billing ----------
 export type PlanId = "starter" | "family" | "premium" | "district";
 export interface BillingPlan {

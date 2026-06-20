@@ -79,8 +79,8 @@ export function IepIngestionFlow({ learnerId, backHref }: { learnerId: string; b
   const stepIdx = phase === "done" ? 3 : phase === "review" ? 2 : 1;
 
   return (
-    <div className="min-h-screen bg-surface">
-      <header className="sticky top-0 z-30 border-b border-default bg-card/90 backdrop-blur">
+    <div className="-mx-5 -my-7 min-h-screen bg-surface sm:-mx-6 sm:-my-8">
+      <header className="border-b border-default bg-card">
         <div className="mx-auto max-w-[1300px] px-7 py-4">
           <Link href={backHref} className="mb-2.5 inline-flex items-center gap-1.5 rounded text-[13px] font-extrabold text-muted-faint hover:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
             <ChevronLeft className="size-4" aria-hidden /> {t("back")}

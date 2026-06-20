@@ -14,7 +14,8 @@ import type {
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
   Tutor, LessonRun, Notification, ActivityEvent, ParentAssessment,
   Kpi, AdminUser, DistrictRow, RosterStudent, ID,
-  LivingIEP, GoalBankItem, IepIngestion, AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
+  LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
+  AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
 } from "../contracts/types";
 import * as fx from "./fixtures";
 import { viaService, viaServiceWrite } from "./wire/transport";
@@ -328,6 +329,14 @@ export const decideIngestionItem = (id: ID, itemId: ID, decision: "accepted" | "
 /** Promote the accepted items into a DRAFT IEP (status=draft; enters the team-agreement flow). */
 export const finalizeIepIngestion = (id: ID) =>
   call<{ profileId: string; learnerId: string; importedCount: number }>(`/api/iep/ingestion/${encodeURIComponent(id)}/finalize`, { method: "POST", body: "{}" });
+// ---------- AIVO Brain console (AivoBrain.dc.html) — admin oversight, REAL backend ----------
+export const getMasterBrain = () => call<MasterBrain>(`/api/brain/master`);
+export const listBrainClones = () => call<BrainClone[]>(`/api/brain/fleet`);
+export const getBrainPipeline = () => call<BrainPipeline>(`/api/brain/improvements`);
+/** Approve / amend (store the edited value) / deny a proposed improvement — never auto-applies. */
+export const decideBrainImprovement = (id: ID, decision: "approve" | "amend" | "deny", amendedValue?: string) =>
+  call<BrainImprovement>(`/api/brain/improvements/${encodeURIComponent(id)}/decide`, { method: "POST", body: JSON.stringify({ decision, amendedValue }) });
+
 /** Append-only audit trail — every sensitive child-record read/write is logged (Phase E). */
 export const auditLog = (entry: AuditEntry) => call<{ logged: true }>(`/api/audit`, { method: "POST", body: JSON.stringify(entry) });
 

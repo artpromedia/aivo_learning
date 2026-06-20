@@ -14,11 +14,13 @@ export type Permission =
   | "integrations:manage"
   | "trust:manage"
   | "content:manage"
+  | "brain:read" | "brain:manage"
   | "audit:read" | "audit:write";
 
 const ALL: Permission[] = [
   "iep:read", "iep:write", "progress:read", "progress:write",
-  "integrations:manage", "trust:manage", "content:manage", "audit:read", "audit:write",
+  "integrations:manage", "trust:manage", "content:manage", "brain:read", "brain:manage",
+  "audit:read", "audit:write",
 ];
 
 const ROLE_PERMS: Record<Role, Permission[]> = {

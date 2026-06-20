@@ -316,4 +316,12 @@ async function seedContent(db: Db): Promise<void> {
     { tenantId: T, lessonId: "l6", label: "Standards", ok: true, reviewer: "curriculum" },
     { tenantId: T, lessonId: "l6", label: "Reading level", ok: true, reviewer: "accessibility" },
   ]);
+
+  // ---- Brain improvement pipeline (S3) — clone-proposed, human-gated (approve/amend/deny) ----
+  await db.insert(s.brainImprovements).values([
+    { tenantId: T, learnerId: "liam", domain: "RF.3.3", text: "Reading is pacing ahead — raise the daily phonics target.", changeFrom: "10 min/day", changeTo: "15 min/day", signal: "4 probes above aim line", audience: "parent", status: "open" },
+    { tenantId: T, learnerId: "liam", domain: "Accommodation", text: "Benefits from extended time on assessments.", changeFrom: "Off", changeTo: "On", signal: "Assessment-pattern signal", audience: "parent", status: "open" },
+    { tenantId: T, learnerId: "noah", domain: "3.OA.C.7", text: "Ready for the next level in multiplication fluency.", changeFrom: "L2", changeTo: "L3", signal: "Mastery threshold met", audience: "parent", status: "approved", appliedValue: "L3", decidedBy: "sarah", decidedAt: new Date() },
+    { tenantId: T, learnerId: "zoe", domain: "Schedule", text: "Focus is strongest in mornings — shift math earlier.", changeFrom: "PM", changeTo: "AM", signal: "4 session signals", audience: "teacher", status: "amended", appliedValue: "Late AM", decidedBy: "ppl-alvarez", decidedAt: new Date() },
+  ]);
 }

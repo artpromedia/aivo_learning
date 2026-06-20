@@ -87,5 +87,32 @@ export const tutorMemories = pgTable(
   (t) => [index("memory_learner_idx").on(t.tenantId, t.learnerId)],
 );
 
+/**
+ * Brain improvement proposals (S3 — AivoBrain pipeline). A learner clone proposes an improvement
+ * from observed signals; it NEVER auto-applies. A human approves / amends (edits the value) / denies.
+ * On approve|amend the change is applied to the clone (version bump + snapshot + decision trace).
+ */
+export const brainImprovements = pgTable(
+  "brain_improvements",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    learnerId: text("learner_id").notNull(),
+    domain: text("domain").notNull().default(""), // standard code / "Schedule" / "Accommodation"
+    text: text("text").notNull(),
+    changeFrom: text("change_from").notNull().default(""),
+    changeTo: text("change_to").notNull().default(""),
+    signal: text("signal").notNull().default(""),
+    audience: text("audience").notNull().default("parent"), // parent | teacher
+    status: text("status").notNull().default("open"), // open | approved | amended | denied
+    appliedValue: text("applied_value").notNull().default(""), // the value actually applied (amend = edited)
+    decidedBy: text("decided_by").notNull().default(""),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("brain_improvement_idx").on(t.tenantId, t.learnerId)],
+);
+
 export type BrainState = typeof brainStates.$inferSelect;
 export type DecisionTraceRow = typeof decisionTraces.$inferSelect;
+export type BrainImprovementRow = typeof brainImprovements.$inferSelect;
