@@ -9,6 +9,7 @@ import {
   Gauge,
   Check,
   MessageSquarePlus,
+  Pencil,
   Undo2,
   MessageSquare,
   FileText,
@@ -27,7 +28,7 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { useParentLearners } from "../ParentLearnerContext";
 
-type Mode = "open" | "context" | "decline" | "applied" | "declined" | "context_added";
+type Mode = "open" | "context" | "amend" | "decline" | "applied" | "amended" | "declined" | "context_added";
 
 const CAT: Record<Recommendation["category"], { icon: LucideIcon; tint: string }> = {
   plan: { icon: Sparkles, tint: "bg-primary/10 text-primary" },
@@ -149,16 +150,25 @@ function RecCard({
   const { toast } = useToast();
   const { icon: Icon, tint } = CAT[rec.category];
   const [ctx, setCtx] = React.useState("");
+  // First-class amend: the parent edits the proposed value; the EDITED value is what gets applied.
+  const [amt, setAmt] = React.useState(rec.proposedChange.to);
 
-  const decided = mode === "applied" || mode === "declined" || mode === "context_added";
+  const decided = mode === "applied" || mode === "amended" || mode === "declined" || mode === "context_added";
 
   const accept = () => {
     api.respondToRecommendation(rec.learnerId, rec.id, "applied");
     setMode("applied");
     toast(t("appliedToast", { learner: name }), { tone: "success" });
   };
+  const amend = () => {
+    const value = amt.trim();
+    if (!value) return;
+    api.respondToRecommendation(rec.learnerId, rec.id, "amended", value);
+    setMode("amended");
+    toast(t("amendedToast", { learner: name }), { tone: "success" });
+  };
   const sendContext = () => {
-    api.respondToRecommendation(rec.learnerId, rec.id, "context_added");
+    api.respondToRecommendation(rec.learnerId, rec.id, "context_added", ctx.trim() || undefined);
     setMode("context_added");
     toast(t("contextToast"), { tone: "success" });
   };
@@ -169,7 +179,7 @@ function RecCard({
   };
 
   if (decided) {
-    const accepted = mode === "applied" || mode === "context_added";
+    const accepted = mode === "applied" || mode === "amended" || mode === "context_added";
     return (
       <div className="rounded-[16px] border border-default bg-card p-[18px] shadow-card">
         <div className="flex items-center gap-3">
@@ -185,6 +195,7 @@ function RecCard({
             <div className="text-[14.5px] font-extrabold text-ink">{rec.title}</div>
             <div className={cn("text-[12.5px] font-bold", accepted ? "text-emerald-600" : "text-orange-600")}>
               {mode === "applied" && t("appliedLabel", { learner: name })}
+              {mode === "amended" && t("amendedLabel", { learner: name, value: amt })}
               {mode === "context_added" && t("contextAddedLabel")}
               {mode === "declined" && t("declinedLabel")}
             </div>
@@ -237,6 +248,13 @@ function RecCard({
           </button>
           <button
             type="button"
+            onClick={() => { setAmt(rec.proposedChange.to); setMode("amend"); }}
+            className="inline-flex items-center gap-1.5 rounded-[11px] border border-subtle bg-card px-[18px] py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <Pencil className="size-[15px]" aria-hidden /> {t("amend")}
+          </button>
+          <button
+            type="button"
             onClick={() => setMode("context")}
             className="inline-flex items-center gap-1.5 rounded-[11px] border border-subtle bg-card px-[18px] py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
@@ -249,6 +267,27 @@ function RecCard({
           >
             {t("deny")}
           </button>
+        </div>
+      )}
+
+      {mode === "amend" && (
+        <div>
+          <label className="mb-1.5 block text-xs font-bold text-muted">{t("amendLabel", { from: rec.proposedChange.from })}</label>
+          <input
+            value={amt}
+            onChange={(e) => setAmt(e.target.value)}
+            placeholder={rec.proposedChange.to}
+            className="h-[42px] w-full rounded-[11px] border border-subtle bg-card px-3 text-[13.5px] font-extrabold text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          />
+          <p className="mt-1.5 text-[11.5px] text-muted-faint">{t("amendHint")}</p>
+          <div className="mt-2.5 flex gap-2">
+            <button type="button" onClick={amend} disabled={!amt.trim()} className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-[18px] py-2 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+              <Check className="size-[15px]" strokeWidth={3} aria-hidden /> {t("amendSave")}
+            </button>
+            <button type="button" onClick={() => setMode("open")} className="rounded-[11px] px-3 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface">
+              {t("cancel")}
+            </button>
+          </div>
         </div>
       )}
 

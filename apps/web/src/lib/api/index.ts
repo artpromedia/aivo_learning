@@ -148,16 +148,28 @@ export const listRecommendations = (id: ID) =>
 // Flipped → family-svc respond (parent-gated): APPROVED applies the effect to brain_states/learners
 // and flips the recommendation to APPLIED; DECLINED/ADJUSTED record the parent's decision. The
 // fail-closed teach gate (learning-svc canTeach) then reflects the new state. No longer a no-op.
-export const respondToRecommendation = (learnerId: ID, rid: ID, action: "applied" | "context_added" | "declined") => {
-  const ACTION: Record<typeof action, "APPROVED" | "ADJUSTED" | "DECLINED"> = {
-    applied: "APPROVED",
-    context_added: "ADJUSTED",
-    declined: "DECLINED",
-  };
+// applied→APPROVED (apply the original); amended→ADJUSTED carrying the parent's EDITED value as
+// amendedPayload (first-class amend — the backend applies the amended value, snapshots parent_amended,
+// and records who/when); context_added→ADJUSTED note; declined→DECLINED. `detail` is the edited value
+// (amend) or the free-text note (context/deny).
+export const respondToRecommendation = (
+  learnerId: ID,
+  rid: ID,
+  action: "applied" | "amended" | "context_added" | "declined",
+  detail?: string,
+) => {
+  const body =
+    action === "applied"
+      ? { action: "APPROVED" }
+      : action === "amended"
+        ? { action: "ADJUSTED", amendedPayload: { amendedTo: detail }, notes: detail }
+        : action === "context_added"
+          ? { action: "ADJUSTED", notes: detail }
+          : { action: "DECLINED", notes: detail };
   return viaServiceWrite<{ status?: string } | null, { id: ID; status: string }>(
     "family",
     `/api/family/recommendations/${encodeURIComponent(learnerId)}/${encodeURIComponent(rid)}/respond`,
-    { method: "POST", body: { action: ACTION[action] } },
+    { method: "POST", body },
     (w) => ({ id: rid, status: w?.status ?? action }),
     () => ok<{ id: ID; status: string }>({ id: rid, status: action }),
   );
