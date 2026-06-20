@@ -106,6 +106,29 @@ export const getBrainProfile = (id: ID) =>
   viaService<BrainProfile, BrainProfile>(
     "family", `/api/family/learners/${encodeURIComponent(id)}/brain`,
     (w) => w, () => ok<BrainProfile>(fx.brain(id)));
+
+// ---------- AIVO Brain admin console (brain handoff PROMPT 1) → admin-svc brain composite ----------
+export interface MasterBrainInfo {
+  modelVersion: string; privacy: string; seeded: boolean;
+  functioningLevels: { level: string; label: string; version: number }[];
+  domains: { name: string; levelsCovered: number }[];
+}
+export interface CloneFleetRow {
+  id: ID; learnerId: ID; name: string; tenant: string; functioningLevel: string;
+  masteryPct: number; pendingRecs: number; approvalStatus: string; version: number;
+}
+export interface ImprovementPipeline {
+  stages: { proposes: number; reported: number; decided: number; merged: number };
+  queue: { id: ID; learnerId: ID; learner: string; domain: string; text: string; proposedChange: string; stage: string }[];
+}
+const EMPTY_MASTER: MasterBrainInfo = { modelVersion: "—", privacy: "", seeded: false, functioningLevels: [], domains: [] };
+const EMPTY_PIPELINE: ImprovementPipeline = { stages: { proposes: 0, reported: 0, decided: 0, merged: 0 }, queue: [] };
+export const getMasterBrain = () =>
+  viaService<MasterBrainInfo, MasterBrainInfo>("admin", "/api/admin/brain/master", (w) => w, () => ok<MasterBrainInfo>(EMPTY_MASTER));
+export const getCloneFleet = () =>
+  viaService<CloneFleetRow[], CloneFleetRow[]>("admin", "/api/admin/brain/clones", (w) => w, () => ok<CloneFleetRow[]>([]));
+export const getImprovementPipeline = () =>
+  viaService<ImprovementPipeline, ImprovementPipeline>("admin", "/api/admin/brain/pipeline", (w) => w, () => ok<ImprovementPipeline>(EMPTY_PIPELINE));
 // Flipped → family-svc lesson history (lesson_sessions → LessonRun[]).
 export const listLessonRuns = (id: ID) =>
   viaService<LessonRun[], LessonRun[]>(

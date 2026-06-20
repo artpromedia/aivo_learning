@@ -1762,6 +1762,7 @@
   "admin": {
     "nav": {
       "overview": "Overview",
+      "brain": "AIVO Brain",
       "districts": "Tenants",
       "users": "Users",
       "learners": "Learners",
@@ -1828,6 +1829,41 @@
     },
     "deniedTitle": "Platform-admin only",
     "deniedBody": "This console is scoped to platform administrators. Ask a platform admin if you need access.",
+    "brain": {
+      "title": "AIVO Brain",
+      "sub": "The master knowledge model, its per-learner clones, and the human-gated improvement loop.",
+      "tabs": {
+        "master": "Master Brain",
+        "fleet": "Clone fleet",
+        "pipeline": "Improvement pipeline"
+      },
+      "error": "We couldn’t load the Brain console right now. Your data is safe — please try again.",
+      "modelVersion": "Model version",
+      "domains": "Knowledge domains",
+      "levels": "Functioning levels",
+      "knowledgeDomains": "Knowledge domains",
+      "levelsCovered": "{n} levels",
+      "emptyMaster": "The master brain hasn’t been seeded yet.",
+      "privacyTitle": "Privacy by design",
+      "privacyDefault": "The master brain holds curriculum templates and knowledge-tracing priors — never child PII. Each learner clone is tenant-isolated, and only human-approved, de-identified patterns ever inform the master.",
+      "col": {
+        "learner": "Learner clone",
+        "tenant": "Tenant",
+        "level": "Level",
+        "mastery": "Mastery",
+        "pending": "Pending"
+      },
+      "emptyFleet": "No learner clones yet.",
+      "pendingN": "{n} pending",
+      "stage": {
+        "proposes": "Clone proposes",
+        "reported": "Reported to family",
+        "decided": "Human decided",
+        "merged": "Merged into clone"
+      },
+      "queue": "Awaiting a human decision",
+      "emptyQueue": "No recommendations awaiting a human decision."
+    },
     "overview": {
       "title": "Platform Overview",
       "sub": "Tenants, learners, and system health across AIVO.",

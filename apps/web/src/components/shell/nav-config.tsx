@@ -19,6 +19,7 @@ import {
   GraduationCap,
   CreditCard,
   Plug,
+  BrainCircuit,
   type LucideIcon,
 } from "lucide-react";
 
@@ -73,6 +74,7 @@ export const NAV: Record<NavGroup, NavItem[]> = {
   ],
   admin: [
     { key: "admin.nav.overview", href: "/admin", icon: LayoutDashboard },
+    { key: "admin.nav.brain", href: "/admin/brain", icon: BrainCircuit },
     { key: "admin.nav.districts", href: "/admin/districts", icon: Building2 },
     { key: "admin.nav.users", href: "/admin/users", icon: Users },
     { key: "admin.nav.learners", href: "/admin/learners", icon: GraduationCap },
