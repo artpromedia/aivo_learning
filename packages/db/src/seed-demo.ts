@@ -366,6 +366,17 @@ async function seedDemo() {
     }
   }
 
+
+  // 7. Demo DISTRICT ADMIN (can sign in via /api/auth/login; powers the admin console demo).
+  const adminDemoEmail = "admin@demo.aivo";
+  const existingAdminDemo = await db.select().from(users).where(eq(users.email, adminDemoEmail)).limit(1);
+  if (existingAdminDemo.length > 0) {
+    await db.update(users).set({ passwordHash, role: "SCHOOL_ADMIN" as any, tenantId: demoTenantId, emailVerified: true, mfaEnabled: false }).where(eq(users.id, existingAdminDemo[0].id));
+  } else {
+    await db.insert(users).values({ tenantId: demoTenantId, email: adminDemoEmail, passwordHash, name: "Demo Admin", role: "SCHOOL_ADMIN" as any, emailVerified: true, mfaEnabled: false });
+  }
+  console.log(`\u2713 admin@demo.aivo (Demo School Admin)`);
+
   console.log(`\nAll demo accounts use password: ${PASSWORD}`);
   process.exit(0);
 }

@@ -19,6 +19,7 @@ import {
 } from "@aivo/scheduling";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerPlatformRoutes } from "./routes/platform.js";
+import { registerPlatformOverviewDemoRoutes } from "./routes/platform-overview-demo.js";
 import { registerAuditRoutes } from "./routes/audit.js";
 import { registerAuditVerifyRoutes } from "./routes/audit-verify.js";
 import { registerSearchRoutes } from "./routes/search.js";
@@ -92,6 +93,7 @@ export async function buildApp(
   // + deterministic platform-metrics seeds).
   registerAdminTestHelperRoutes(app, db);
   registerPlatformRoutes(app, db);
+  registerPlatformOverviewDemoRoutes(app, db);
   registerAdminIpAllowlist(app);
   // ADR 0020 — enforce the `x-aivo-active-role` header (hint, never a grant)
   // against the caller's token. No-op when the header is absent.

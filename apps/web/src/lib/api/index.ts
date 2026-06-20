@@ -192,9 +192,13 @@ export const listTherapistReports = (_tid: ID) => resolve<Report[]>(fx.therapist
 export const contributeToIep = (_clientId: ID) => ok<{ contributed: true }>({ contributed: true });
 
 // ---------- admin ----------
-export const getAdminKpis = () => ok<Kpi[]>(fx.adminKpis);
-export const listAdminUsers = () => resolve<AdminUser[]>(fx.adminUsers, []);
-export const listDistricts = () => resolve<DistrictRow[]>(fx.districts, []);
+// Flipped → admin-svc platform-overview composite (shared tenants/users/learners, admin-gated).
+export const getAdminKpis = () =>
+  viaService<Kpi[], Kpi[]>("admin", "/api/admin/overview/kpis", (w) => w, () => ok<Kpi[]>(fx.adminKpis));
+export const listAdminUsers = () =>
+  viaService<AdminUser[], AdminUser[]>("admin", "/api/admin/overview/users", (w) => w, () => resolve<AdminUser[]>(fx.adminUsers, []));
+export const listDistricts = () =>
+  viaService<DistrictRow[], DistrictRow[]>("admin", "/api/admin/overview/districts", (w) => w, () => resolve<DistrictRow[]>(fx.districts, []));
 export const provisionPilot = (_d: unknown) => ok<{ provisioned: true }>({ provisioned: true });
 export const onboardEnterprise = (_d: unknown) => ok<{ onboarded: true }>({ onboarded: true });
 export const impersonateUser = (_id: ID) => ok<{ token: string }>({ token: "mock-imp-token" });
