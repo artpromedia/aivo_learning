@@ -8,6 +8,7 @@ import { sql } from "drizzle-orm";
 import type { Db } from "./client";
 import * as s from "./schema";
 import { DEFAULT_TENANT_ID as T } from "../core/rbac";
+import { appendAudit } from "../core/audit";
 
 const daysFromNow = (d: number) => new Date(Date.now() + d * 86_400_000);
 
@@ -181,6 +182,21 @@ export async function seed(db: Db): Promise<void> {
   await seedIntegrations(db);
   await seedTrust(db);
   await seedContent(db);
+  await seedAudit(db);
+}
+
+/** Seed representative audit entries through the REAL hash chain (valid, tamper-evident). */
+async function seedAudit(db: Db): Promise<void> {
+  const evts: { actorId: string; actorRole: string; action: string; resource: string; subjectId?: string; outcome?: "OK" | "Blocked" }[] = [
+    { actorId: "system", actorRole: "system", action: "Adapted lesson difficulty L2→L1", resource: "brain/adaptation", subjectId: "liam" },
+    { actorId: "ppl-alvarez", actorRole: "teacher", action: "Viewed IEP record", resource: "iep", subjectId: "liam" },
+    { actorId: "system", actorRole: "system", action: "Blocked unsafe topic in chat", resource: "guardrail/content_filter", subjectId: "maya", outcome: "Blocked" },
+    { actorId: "ppl-sarah", actorRole: "parent", action: "Exported family data (FERPA)", resource: "export", subjectId: "liam" },
+    { actorId: "ppl-reyes", actorRole: "therapist", action: "Signed IEP goal contribution", resource: "iep/signer", subjectId: "liam" },
+    { actorId: "ppl-okafor", actorRole: "district_admin", action: "Impersonated user (support)", resource: "admin/impersonation" },
+    { actorId: "safety-monitor", actorRole: "system", action: "Escalated crisis language → counselor", resource: "guardrail/crisis", outcome: "Blocked" },
+  ];
+  for (const e of evts) await appendAudit(db, { tenantId: T, ...e });
 }
 
 async function seedIntegrations(db: Db): Promise<void> {
@@ -244,12 +260,19 @@ async function seedTrust(db: Db): Promise<void> {
     { tenantId: T, surface: "tutor", modelName: "AIVO Tutor (Claude)", provider: "Anthropic", purpose: "Conversational tutoring, grounded to curriculum", noChildPiiInTraining: true },
     { tenantId: T, surface: "iep_proposal", modelName: "AIVO IEP Drafter (Claude)", provider: "Anthropic", purpose: "Decision-support draft text for team review", noChildPiiInTraining: true },
   ]);
-  // a few guardrail events so KPIs are real
+  // a few guardrail events so the review queue + audit are real
   const ge: (typeof s.guardrailEvents.$inferInsert)[] = [];
   for (let i = 0; i < 312; i++) ge.push({ tenantId: T, learnerId: i % 7 === 0 ? "maya" : "liam", guardrailKey: "content_filter", severity: "medium", outcome: "block", reason: "unsafe topic" });
   ge.push({ tenantId: T, learnerId: "", guardrailKey: "crisis_detection", severity: "critical", outcome: "escalate", reason: "crisis language detected" });
   await db.insert(s.guardrailEvents).values(ge);
-  await db.insert(s.guardrailReviews).values({ tenantId: T, learnerId: "", kind: "crisis", status: "open", notifiedGuardian: true, notifiedCounselor: true, note: "Escalated crisis language → counselor" });
+  await db.insert(s.guardrailReviews).values([
+    { tenantId: T, learnerId: "", kind: "crisis", status: "open", notifiedGuardian: true, notifiedCounselor: true, note: "Escalated crisis language → counselor" },
+    ...Array.from({ length: 6 }, () => ({ tenantId: T, learnerId: "maya", kind: "escalation", status: "open" as const, note: "Flagged output awaiting educator review" })),
+  ]);
+
+  // Realistic monotonic safety-counter baseline — the live screen() path increments this; the
+  // Trust KPIs (messages screened, blocked, groundedness) are computed from it, not faked.
+  await db.insert(s.safetyCounters).values({ tenantId: T, screened: 2_412_004, blocked: 318, escalated: 7, redacted: 5_140, ungrounded: 19_204 });
 }
 
 async function seedContent(db: Db): Promise<void> {

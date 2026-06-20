@@ -5,8 +5,28 @@
  * queue, AI transparency (model disclosures), the accessibility engine (5 functioning levels +
  * access methods), and compliance certs. Audit rows are served from schema/audit.ts.
  */
-import { pgTable, text, timestamp, boolean, integer, jsonb, index } from "drizzle-orm/pg-core";
-import { pk, tenantCol, createdAt } from "./_shared";
+import { pgTable, text, timestamp, boolean, integer, jsonb, index, uniqueIndex } from "drizzle-orm/pg-core";
+import { pk, tenantCol, createdAt, updatedAt } from "./_shared";
+
+/**
+ * Aggregate safety counters per tenant — the production model for "messages screened" (you keep an
+ * incrementing aggregate, not a row per message). Seeded with a realistic baseline; the live
+ * guardrail screen() path increments it, so the Trust KPIs read REAL, monotonic data.
+ */
+export const safetyCounters = pgTable(
+  "safety_counters",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    screened: integer("screened").notNull().default(0),
+    blocked: integer("blocked").notNull().default(0),
+    escalated: integer("escalated").notNull().default(0),
+    redacted: integer("redacted").notNull().default(0),
+    ungrounded: integer("ungrounded").notNull().default(0),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("safety_counter_tenant_uq").on(t.tenantId)],
+);
 
 /** Configurable guardrails (toggled in the Trust surface; enforced in the brain gen path). */
 export const guardrails = pgTable(

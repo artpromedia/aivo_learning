@@ -6,9 +6,9 @@
  * Pure detectors + a DB-aware screen() that records guardrail_events, opens a human review on
  * escalation/crisis, and (for crisis) flags guardian/counselor alerts.
  */
-import { and, eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { Db } from "../db/client";
-import { guardrails, guardrailEvents, guardrailReviews } from "../db/schema";
+import { guardrails, guardrailEvents, guardrailReviews, safetyCounters } from "../db/schema";
 import { publish } from "../events/bus";
 import { EVENTS } from "../events/types";
 import { appendAudit } from "../core/audit";
@@ -93,6 +93,26 @@ export async function screen(db: Db, opts: { tenantId: string; learnerId: string
       }
     }
   }
+
+  // Bump live safety counters — the Trust KPIs read these monotonic aggregates (real, not mock).
+  const bBlocked = findings.some((f) => f.outcome === "block") ? 1 : 0;
+  const bEscalated = findings.some((f) => f.outcome === "escalate") ? 1 : 0;
+  const bRedacted = findings.some((f) => f.key === "pii_redaction") ? 1 : 0;
+  const bUngrounded = findings.some((f) => f.key === "groundedness") ? 1 : 0;
+  await db
+    .insert(safetyCounters)
+    .values({ tenantId: opts.tenantId, screened: 1, blocked: bBlocked, escalated: bEscalated, redacted: bRedacted, ungrounded: bUngrounded })
+    .onConflictDoUpdate({
+      target: safetyCounters.tenantId,
+      set: {
+        screened: sql`${safetyCounters.screened} + 1`,
+        blocked: sql`${safetyCounters.blocked} + ${bBlocked}`,
+        escalated: sql`${safetyCounters.escalated} + ${bEscalated}`,
+        redacted: sql`${safetyCounters.redacted} + ${bRedacted}`,
+        ungrounded: sql`${safetyCounters.ungrounded} + ${bUngrounded}`,
+        updatedAt: new Date(),
+      },
+    });
 
   const allowed = outcome === "allow" || outcome === "revise";
   return { allowed, outcome, text: allowed ? text : "", findings };
