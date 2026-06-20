@@ -20,7 +20,7 @@ import * as fx from "./fixtures";
 import { viaService, viaServiceWrite } from "./wire/transport";
 import { adaptPlans, adaptSubscription, type PlanCatalogWire, type SubscriptionWire } from "./wire/billing";
 import { adaptConversations, adaptMessages, adaptNotifications, type ThreadsWire, type MessagesWire, type NotificationsWire } from "./wire/comms";
-import { adaptLearners, buildIep, type ParentDashboardWire, type IepProgressWire, type IepProfileWire } from "./wire/family";
+import { adaptLearners, buildIep, adaptTeamMembers, type ParentDashboardWire, type IepProgressWire, type IepProfileWire, type MembersWire } from "./wire/family";
 
 /** Dev scenario switch — drives which fixture variant the mocks return. */
 export type Scenario = "populated" | "empty" | "error";
@@ -140,8 +140,18 @@ export const respondToRecommendation = (rid: ID, action: "applied" | "context_ad
   ok<{ id: ID; status: string }>({ id: rid, status: action });
 
 // ---------- team & invites ----------
-export const listTeamMembers = (id: ID) => resolve<TeamMember[]>(fx.team(id), []);
-export const sendInvite = (i: Partial<Invite>) => ok<{ sent: true }>({ sent: true });
+// Flipped → family-svc collaboration (real care team + invite).
+export const listTeamMembers = (id: ID) =>
+  viaService<MembersWire, TeamMember[]>("family", `/api/family/collaboration/${encodeURIComponent(id)}/members`, adaptTeamMembers, () => resolve<TeamMember[]>(fx.team(id), []));
+export const sendInvite = (i: Partial<Invite>) =>
+  viaServiceWrite<unknown, { sent: true }>(
+    "family", `/api/family/collaboration/${encodeURIComponent(i.learnerId ?? "")}/invite/${i.role ?? "caregiver"}`,
+    { method: "POST", body: { email: i.inviteeEmail } }, () => ({ sent: true }), () => ok<{ sent: true }>({ sent: true }));
+// Not flipped — genuine signature/endpoint mismatches (left on working fixtures):
+//  · remindTeamMember/revokeTeamMember: the (id) signature lacks the learnerId+kind the family-svc
+//    resend/member-delete routes need in their path.
+//  · getInvite: family-svc has no public GET-invite-by-token route.
+//  · respondToInvite: family-svc accept-invite matches on the caller's token email, not a token arg.
 export const remindTeamMember = (_id: ID) => ok<{ reminded: true }>({ reminded: true });
 export const revokeTeamMember = (_id: ID) => ok<{ revoked: true }>({ revoked: true });
 export const getInvite = (token: ID) => ok<Invite>(fx.invite(token));

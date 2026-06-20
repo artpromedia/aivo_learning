@@ -6,7 +6,7 @@
  * track (age, functioning level, streak, IEP flag) are defaulted — the fixture fallback and the
  * learner-detail surfaces fill the rest. Real names + ids beat fixtures when a real parent is in.
  */
-import type { Learner, IEP, IEPGoal } from "@/lib/contracts/types";
+import type { Learner, IEP, IEPGoal, TeamMember } from "@/lib/contracts/types";
 
 export interface ParentDashboardWire {
   learners: { id: string; name: string }[];
@@ -75,4 +75,25 @@ export function buildIep(learnerId: string, progress: IepProgressWire | null, pr
     accommodations: profile?.accommodations ?? [],
     acceptedAccommodations: profile?.acceptedAccommodations ?? [],
   };
+}
+
+// ── Care team (listTeamMembers) — family-svc /api/family/collaboration/{learnerId}/members ──
+interface MemberRow { id: string; status?: string; invitedAt?: string; acceptedAt?: string | null }
+export interface MembersWire {
+  teachers?: (MemberRow & { teacherEmail?: string })[];
+  caregivers?: (MemberRow & { caregiverEmail?: string })[];
+  therapists?: (MemberRow & { therapistEmail?: string })[];
+}
+function memberStatus(s?: string): TeamMember["status"] {
+  return s === "ACCEPTED" ? "accepted" : "invited";
+}
+function nameFromEmail(email: string): string {
+  return email.split("@")[0] || "Member";
+}
+export function adaptTeamMembers(w: MembersWire): TeamMember[] {
+  const out: TeamMember[] = [];
+  for (const t of w.teachers ?? []) out.push({ id: t.id, name: nameFromEmail(t.teacherEmail ?? ""), email: t.teacherEmail ?? "", teamRole: "teacher", status: memberStatus(t.status), invitedAt: t.invitedAt, acceptedAt: t.acceptedAt ?? undefined });
+  for (const c of w.caregivers ?? []) out.push({ id: c.id, name: nameFromEmail(c.caregiverEmail ?? ""), email: c.caregiverEmail ?? "", teamRole: "caregiver", status: memberStatus(c.status), invitedAt: c.invitedAt, acceptedAt: c.acceptedAt ?? undefined });
+  for (const th of w.therapists ?? []) out.push({ id: th.id, name: nameFromEmail(th.therapistEmail ?? ""), email: th.therapistEmail ?? "", teamRole: "therapist", status: memberStatus(th.status), invitedAt: th.invitedAt, acceptedAt: th.acceptedAt ?? undefined });
+  return out;
 }
