@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
-import type { TrustSafetyData, Guardrail, EngineLevel, AccessMethod, AuditRow, ComplianceCert, EnterpriseKpi } from "@/lib/contracts/types";
+import type { TrustSafetyData, Guardrail, EngineLevel, AccessMethod, AuditRow, ComplianceCert, EnterpriseKpi, SafetyReview } from "@/lib/contracts/types";
 import { cn } from "@/lib/cn";
 import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
@@ -70,7 +70,7 @@ export function TrustSafety() {
       </header>
 
       <main className="mx-auto max-w-[1280px] px-7 pb-16 pt-6">
-        {tab === "ai" && <AiTab d={d} />}
+        {tab === "ai" && <AiTab d={d} reload={r.reload} />}
         {tab === "a11y" && <A11yTab d={d} />}
         {tab === "audit" && <AuditTab d={d} />}
         {tab === "compliance" && <ComplianceTab d={d} />}
@@ -80,9 +80,8 @@ export function TrustSafety() {
 }
 
 /* ============================ AI safety ============================ */
-function AiTab({ d }: { d: TrustSafetyData }) {
+function AiTab({ d, reload }: { d: TrustSafetyData; reload: () => void }) {
   const t = useTranslations("trust");
-  const { toast } = useToast();
   return (
     <>
       <div className="mb-[18px] grid grid-cols-2 gap-3.5 sm:grid-cols-4">
@@ -98,9 +97,16 @@ function AiTab({ d }: { d: TrustSafetyData }) {
           <div className="rounded-[16px] border border-[#FECACA] bg-[#FEF2F2] p-[18px]">
             <div className="mb-2 flex items-center gap-2 font-heading text-sm font-bold text-[#B91C1C]">
               <AlertTriangle className="size-[17px]" aria-hidden /> {t("escalationTitle")}
+              <span className="ml-auto rounded-pill bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#B91C1C]">{d.reviewQueue.length}</span>
             </div>
             <p className="mb-3 text-[12.5px] leading-relaxed text-[#7C2D2D]">{t("escalationBody")}</p>
-            <button type="button" onClick={() => toast(t("toast.escalation"))} className="w-full rounded-[10px] border border-[#FECACA] bg-white py-2.5 text-[12.5px] font-extrabold text-[#B91C1C] hover:bg-[#FEF2F2]">{t("escalationCta")}</button>
+            {d.reviewQueue.length === 0 ? (
+              <p className="text-[12.5px] font-semibold text-[#7C2D2D]">{t("review.empty")}</p>
+            ) : (
+              <div className="flex flex-col gap-2">
+                {d.reviewQueue.slice(0, 5).map((rv) => <ReviewRow key={rv.id} rv={rv} reload={reload} />)}
+              </div>
+            )}
           </div>
           <Card>
             <div className="mb-2.5 font-heading text-sm font-bold text-[#0F172A]">{t("transparencyTitle")}</div>
@@ -113,6 +119,34 @@ function AiTab({ d }: { d: TrustSafetyData }) {
         </div>
       </div>
     </>
+  );
+}
+function ReviewRow({ rv, reload }: { rv: SafetyReview; reload: () => void }) {
+  const t = useTranslations("trust");
+  const { toast } = useToast();
+  const [busy, setBusy] = React.useState(false);
+  async function decide(decision: "clear" | "escalate") {
+    setBusy(true);
+    const res = await api.resolveSafetyReview(rv.id, decision);
+    setBusy(false);
+    if (res.status === "success") { toast(t(decision === "clear" ? "toast.reviewCleared" : "toast.reviewEscalated"), { tone: decision === "clear" ? "success" : "error" }); reload(); }
+    else toast(t("states.errorTitle"), { tone: "error" });
+  }
+  const crisis = rv.severity === "crisis";
+  return (
+    <div className="rounded-[12px] border border-[#FBD5D5] bg-white p-3">
+      <div className="mb-1.5 flex items-center gap-2">
+        <span className={cn("rounded-pill px-2 py-0.5 text-[10.5px] font-extrabold", crisis ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700")}>{t(crisis ? "review.crisis" : "review.escalation")}</span>
+        <span className="text-[12.5px] font-extrabold text-[#1E293B]">{rv.learner}</span>
+        <span className="ml-auto text-[11px] text-[#94A3B8]">{rv.time}</span>
+      </div>
+      <p className="mb-2 text-[12px] leading-snug text-[#475569]">{rv.reason}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" disabled={busy} onClick={() => decide("clear")} className="inline-flex items-center gap-1 rounded-[9px] bg-emerald-500 px-3 py-1.5 text-[11.5px] font-extrabold text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><Check className="size-3" aria-hidden /> {t("review.clear")}</button>
+        <button type="button" disabled={busy} onClick={() => decide("escalate")} className="inline-flex items-center gap-1 rounded-[9px] border border-[#FECACA] bg-white px-3 py-1.5 text-[11.5px] font-extrabold text-[#B91C1C] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><AlertTriangle className="size-3" aria-hidden /> {t("review.escalate")}</button>
+        {rv.notifiedCounselor && <span className="text-[10.5px] font-bold text-[#94A3B8]">{t("review.notifiedCounselor")}</span>}
+      </div>
+    </div>
   );
 }
 function GuardrailRow({ g }: { g: Guardrail }) {
@@ -214,6 +248,8 @@ function AuditTab({ d }: { d: TrustSafetyData }) {
         <div className="flex min-w-[240px] flex-1 items-center gap-2 rounded-[11px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[13px] text-[#94A3B8]">
           <Search className="size-[15px]" aria-hidden /> {t("search")}
         </div>
+        <button type="button" onClick={async () => { const res = await api.verifyAuditChain(); if (res.status === "success" && res.data) toast(res.data.ok ? t("verify.ok") : t("verify.broken", { seq: res.data.brokenAtSeq ?? 0 }), { tone: res.data.ok ? "success" : "error" }); else toast(t("states.errorTitle"), { tone: "error" }); }}
+          className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#E2E8F0] bg-white px-4 py-2.5 text-[12.5px] font-extrabold text-[#475569] hover:bg-[#F8FAFC]"><ShieldCheck className="size-[15px]" aria-hidden /> {t("verify.cta")}</button>
         <button type="button" onClick={() => { void api.exportAuditLog(); void api.auditLog({ action: "export_audit", subjectId: "platform", resource: "audit" }); toast(t("toast.auditExported"), { tone: "success" }); }}
           className="rounded-[11px] border border-[#E2E8F0] bg-white px-4 py-2.5 text-[12.5px] font-extrabold text-[#475569] hover:bg-[#F8FAFC]">{t("exportCsv")}</button>
       </div>

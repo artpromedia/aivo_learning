@@ -5304,12 +5304,27 @@
       "escalation": "Escalation policy opened",
       "vpat": "VPAT download started",
       "auditExported": "Audit log exported (CSV)",
-      "trustCenter": "Trust Center opened"
+      "trustCenter": "Trust Center opened",
+      "reviewCleared": "Review cleared",
+      "reviewEscalated": "Escalated to counselor — crisis signal raised"
     },
     "states": {
       "errorTitle": "Couldn't load this",
       "denyTitle": "Platform-admin only",
       "denyBody": "Trust, safety, and audit controls are restricted to platform administrators."
+    },
+    "review": {
+      "empty": "No items awaiting review — the queue is clear.",
+      "crisis": "Crisis",
+      "escalation": "Escalation",
+      "clear": "Clear",
+      "escalate": "Escalate",
+      "notifiedCounselor": "Counselor notified"
+    },
+    "verify": {
+      "cta": "Verify chain",
+      "ok": "Audit chain verified — no tampering.",
+      "broken": "Tamper detected at entry #{seq}."
     }
   },
   "content": {

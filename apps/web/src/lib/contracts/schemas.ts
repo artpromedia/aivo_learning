@@ -80,10 +80,11 @@ const EngineLevelSchema = z.object({ tier: z.string(), name: z.string(), desc: z
 const AccessMethodSchema = z.object({ id: z.string(), name: z.string(), detail: z.string(), icon: z.string(), status: z.enum(["on", "available"]) });
 const AuditRowSchema = z.object({ id: z.string(), time: z.string(), actor: z.string(), action: z.string(), subject: z.string(), result: z.enum(["OK", "Blocked"]) });
 const ComplianceCertSchema = z.object({ id: z.string(), name: z.string(), detail: z.string(), status: z.string(), statusKind: z.enum(["certified", "onfile"]), icon: z.string(), iconBg: z.string(), iconColor: z.string() });
+const SafetyReviewSchema = z.object({ id: z.string(), learner: z.string(), severity: z.enum(["crisis", "escalation"]), reason: z.string(), notifiedGuardian: z.boolean(), notifiedCounselor: z.boolean(), time: z.string() });
 export const TrustSafetyDataSchema = z.object({
   ai: z.object({ kpis: z.array(EnterpriseKpiSchema), guardrails: z.array(GuardrailSchema) }),
   a11y: z.object({ levels: z.array(EngineLevelSchema), access: z.array(AccessMethodSchema) }),
-  audit: z.array(AuditRowSchema), certs: z.array(ComplianceCertSchema),
+  audit: z.array(AuditRowSchema), certs: z.array(ComplianceCertSchema), reviewQueue: z.array(SafetyReviewSchema),
 });
 
 // ---------- Content ----------

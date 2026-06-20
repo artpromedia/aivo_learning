@@ -481,11 +481,17 @@ export interface ComplianceCert {
   id: ID; name: string; detail: string; status: string; statusKind: "certified" | "onfile";
   icon: string; iconBg: string; iconColor: string;
 }
+/** A human-in-the-loop safety review (flagged content → clear / escalate). */
+export interface SafetyReview {
+  id: ID; learner: string; severity: "crisis" | "escalation"; reason: string;
+  notifiedGuardian: boolean; notifiedCounselor: boolean; time: string;
+}
 export interface TrustSafetyData {
   ai: { kpis: EnterpriseKpi[]; guardrails: Guardrail[] };
   a11y: { levels: EngineLevel[]; access: AccessMethod[] };
   audit: AuditRow[];
   certs: ComplianceCert[];
+  reviewQueue: SafetyReview[];
 }
 
 // ============================================================================

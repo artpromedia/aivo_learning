@@ -401,6 +401,11 @@ export const setGuardrail = (id: ID, enabled: boolean) =>
   call<{ saved: true }>(`/api/trust/guardrail/${encodeURIComponent(id)}`, { method: "POST", body: JSON.stringify({ enabled }) });
 export const exportAuditLog = () => call<{ url: string; count: number }>(`/api/trust/audit/export`, { method: "POST", body: "{}" });
 export const downloadVpat = () => call<{ url: string; markdown: string; supports: number; total: number }>(`/api/trust/vpat`, { method: "POST", body: "{}" });
+/** Resolve a human-review item — clear (close) or escalate (notify counselor + raise crisis). */
+export const resolveSafetyReview = (id: ID, decision: "clear" | "escalate") =>
+  call<{ resolved: true }>(`/api/trust/review/${encodeURIComponent(id)}/resolve`, { method: "POST", body: JSON.stringify({ decision }) });
+/** WORM tamper check on the audit chain. */
+export const verifyAuditChain = () => call<{ ok: boolean; brokenAtSeq?: number }>(`/api/trust/audit/verify`);
 
 // ---------- Compliance — COPPA consent + FERPA data rights (REAL backend) ----------
 /** Grant/revoke a learner's verifiable parental consent (gates child-facing AI). */
