@@ -176,10 +176,10 @@ export const overrideDecision = (subjectId: ID, decisionId: ID) =>
   call<{ overridden: true }>(`/api/progress/${encodeURIComponent(subjectId)}/decision/${encodeURIComponent(decisionId)}/override`, { method: "POST", body: "{}" });
 export const exportTrace = (subjectId: ID) => call<{ url: string }>(`/api/progress/${encodeURIComponent(subjectId)}/export`, { method: "POST", body: "{}" });
 
-// ---------- Integrations & data (Integrations.dc.html) ----------
-export const getIntegrations = () => resolve<IntegrationsData>(fx.integrationsData, fx.integrationsData);
-export const connectIntegration = (_id: ID) => ok<{ connected: true }>({ connected: true });
-export const exportData = (_kind: ID) => ok<{ url: string }>({ url: "mock://export" });
+// ---------- Integrations & data (Integrations.dc.html) — REAL backend ----------
+export const getIntegrations = () => call<IntegrationsData>(`/api/integrations`);
+export const connectIntegration = (id: ID) => call<{ connected: boolean }>(`/api/integrations/connect`, { method: "POST", body: JSON.stringify({ id }) });
+export const exportData = (kind: ID) => call<{ url: string }>(`/api/integrations/export`, { method: "POST", body: JSON.stringify({ kind }) });
 
 // ---------- Trust, safety & accessibility (TrustSafety.dc.html) — REAL backend ----------
 export const getTrustSafety = () => call<TrustSafetyData>(`/api/trust`);
