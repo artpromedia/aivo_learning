@@ -20,6 +20,7 @@ import { screen } from "./guardrails";
 import { writeTrace } from "./trace";
 import { getSubjectContext, invokeSubjectTool } from "./subjectBrain";
 import { actionEfficacy, adjustedConfidence } from "./learningLoop";
+import { hasActiveConsent } from "../services/compliance/consent";
 
 export interface TurnDecision {
   action: string;
@@ -60,6 +61,10 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
   // Teach gate — only an approved/amended Brain Clone may drive instruction.
   if (!state || (state.approvalStatus !== "approved" && state.approvalStatus !== "amended")) {
     throw new Error("teach_gate_closed: Brain Clone not approved for teaching");
+  }
+  // COPPA gate — no child-facing AI without an active verifiable parental consent on file.
+  if (!(await hasActiveConsent(db, input.tenantId, input.learnerId))) {
+    throw new Error("coppa_consent_required: no active parental consent for this learner");
   }
   const level = state.functioningLevel as FunctioningLevel;
   const mastery = (state.masteryLevels as Record<string, number>) ?? {};

@@ -15,6 +15,13 @@
       "when": 1781915986363,
       "tag": "0001_omniscient_barracuda",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1781918873908,
+      "tag": "0002_friendly_gamma_corps",
+      "breakpoints": true
     }
   ]
 }

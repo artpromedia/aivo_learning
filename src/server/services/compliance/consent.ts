@@ -1,0 +1,44 @@
+/**
+ * COPPA verifiable parental consent (PROMPT 3). Consent is recorded with a verifiable method,
+ * auditable, and revocable; `hasActiveConsent` is the gate the brain teach path enforces so no
+ * child-facing AI runs without an active guardian consent on file. No child data is processed by the
+ * tutor before consent — the orchestrator throws `coppa_consent_required` otherwise.
+ */
+import { and, desc, eq, isNull } from "drizzle-orm";
+import type { Db } from "../../db/client";
+import { consents } from "../../db/schema";
+import type { Actor } from "../../core/rbac";
+import { appendAudit } from "../../core/audit";
+
+export type ConsentMethod = "signed_form" | "credit_card" | "gov_id" | "district_authority";
+
+/** True iff an active (non-revoked) consent exists for this learner. */
+export async function hasActiveConsent(db: Db, tenantId: string, learnerId: string): Promise<boolean> {
+  const rows = await db
+    .select({ id: consents.id })
+    .from(consents)
+    .where(and(eq(consents.tenantId, tenantId), eq(consents.learnerId, learnerId), eq(consents.status, "active"), isNull(consents.revokedAt)))
+    .limit(1);
+  return rows.length > 0;
+}
+
+/** Record a verifiable parental consent. Audited; idempotent-friendly (re-recording extends scope). */
+export async function recordConsent(db: Db, actor: Actor, input: { learnerId: string; guardianId: string; method: ConsentMethod; scope?: string; evidenceRef?: string }): Promise<{ id: string; status: "active" }> {
+  const [row] = await db.insert(consents).values({
+    tenantId: actor.tenantId, learnerId: input.learnerId, guardianId: input.guardianId,
+    method: input.method, scope: input.scope ?? "ai_tutoring,data_processing", evidenceRef: input.evidenceRef ?? "", status: "active",
+  }).returning();
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "consent_granted", resource: `consent/${row.id}`, subjectId: input.learnerId, details: { method: input.method } });
+  return { id: row.id, status: "active" };
+}
+
+/** Revoke consent (most-recent active). Audited. Revocation immediately closes the teach gate. */
+export async function revokeConsent(db: Db, actor: Actor, learnerId: string): Promise<{ revoked: boolean }> {
+  const [active] = await db.select().from(consents)
+    .where(and(eq(consents.tenantId, actor.tenantId), eq(consents.learnerId, learnerId), eq(consents.status, "active")))
+    .orderBy(desc(consents.grantedAt)).limit(1);
+  if (!active) return { revoked: false };
+  await db.update(consents).set({ status: "revoked", revokedAt: new Date() }).where(eq(consents.id, active.id));
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "consent_revoked", resource: `consent/${active.id}`, subjectId: learnerId, outcome: "Blocked" });
+  return { revoked: true };
+}

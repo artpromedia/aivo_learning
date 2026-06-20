@@ -1,0 +1,48 @@
+/**
+ * Compliance (Phase 3, PROMPT 3) — COPPA verifiable parental consent + FERPA data-subject requests.
+ *
+ * `consents` is the COPPA record: a guardian's verifiable consent for a learner, scoped, auditable,
+ * and revocable. No child-facing AI may run without an active consent (enforced in the brain teach
+ * gate). `data_subject_requests` logs FERPA data-rights actions (export/correction/erasure) for the
+ * SOC 2 evidence trail.
+ */
+import { pgTable, text, timestamp, index } from "drizzle-orm/pg-core";
+import { pk, tenantCol, createdAt } from "./_shared";
+
+export const consents = pgTable(
+  "consents",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    learnerId: text("learner_id").notNull(),
+    guardianId: text("guardian_id").notNull(),
+    scope: text("scope").notNull().default("ai_tutoring,data_processing"),
+    // verifiable method (COPPA §312.5(b)): signed_form | credit_card | gov_id | district_authority
+    method: text("method").notNull().default("district_authority"),
+    status: text("status").notNull().default("active"), // active | revoked
+    evidenceRef: text("evidence_ref").notNull().default(""),
+    grantedAt: timestamp("granted_at", { withTimezone: true }).notNull().defaultNow(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("consent_learner_idx").on(t.tenantId, t.learnerId)],
+);
+
+export const dataSubjectRequests = pgTable(
+  "data_subject_requests",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    learnerId: text("learner_id").notNull(),
+    kind: text("kind").notNull(), // export | correction | deletion
+    requestedBy: text("requested_by").notNull().default(""),
+    status: text("status").notNull().default("completed"), // pending | completed
+    detail: text("detail").notNull().default(""),
+    createdAt: createdAt(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+  },
+  (t) => [index("dsr_learner_idx").on(t.tenantId, t.learnerId)],
+);
+
+export type ConsentRow = typeof consents.$inferSelect;
+export type DataSubjectRequestRow = typeof dataSubjectRequests.$inferSelect;

@@ -179,6 +179,14 @@ export async function seed(db: Db): Promise<void> {
     confidence: 0.88,
   });
 
+  // COPPA — a verifiable parental consent on file for every learner (the teach gate requires it).
+  await db.insert(s.consents).values(
+    ["liam", "maya", "ava", "zoe", "noah", "eli"].map((learnerId) => ({
+      tenantId: T, learnerId, guardianId: "sarah", method: "district_authority" as const,
+      scope: "ai_tutoring,data_processing", evidenceRef: "district master DPA §4", status: "active" as const,
+    })),
+  );
+
   await seedIntegrations(db);
   await seedTrust(db);
   await seedContent(db);

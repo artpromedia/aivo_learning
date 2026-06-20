@@ -203,6 +203,20 @@ export const setGuardrail = (id: ID, enabled: boolean) =>
 export const exportAuditLog = () => call<{ url: string; count: number }>(`/api/trust/audit/export`, { method: "POST", body: "{}" });
 export const downloadVpat = () => call<{ url: string; markdown: string; supports: number; total: number }>(`/api/trust/vpat`, { method: "POST", body: "{}" });
 
+// ---------- Compliance — COPPA consent + FERPA data rights (REAL backend) ----------
+/** Grant/revoke a learner's verifiable parental consent (gates child-facing AI). */
+export const grantConsent = (learnerId: ID, guardianId: ID, method: "signed_form" | "credit_card" | "gov_id" | "district_authority" = "district_authority") =>
+  call<{ id: string; status: string }>(`/api/compliance/consent`, { method: "POST", body: JSON.stringify({ action: "grant", learnerId, guardianId, method }) });
+export const revokeConsent = (learnerId: ID) =>
+  call<{ revoked: boolean }>(`/api/compliance/consent`, { method: "POST", body: JSON.stringify({ action: "revoke", learnerId }) });
+/** FERPA data-subject rights: export / correct / erase a learner's education record. */
+export const exportLearnerData = (learnerId: ID) =>
+  call<unknown>(`/api/learners/${encodeURIComponent(learnerId)}/data-rights`, { method: "POST", body: JSON.stringify({ action: "export" }) });
+export const correctLearnerData = (learnerId: ID, field: string, value: string) =>
+  call<{ corrected: boolean }>(`/api/learners/${encodeURIComponent(learnerId)}/data-rights`, { method: "POST", body: JSON.stringify({ action: "correct", field, value }) });
+export const eraseLearnerData = (learnerId: ID) =>
+  call<{ erased: boolean; tables: number }>(`/api/learners/${encodeURIComponent(learnerId)}/data-rights`, { method: "POST", body: JSON.stringify({ action: "erase" }) });
+
 // ---------- Content Studio (ContentStudio.dc.html) — REAL backend ----------
 // Admin-only. Versioned draft → review → published, gated on curriculum + a11y reviewer checks.
 export const getContentStudio = () => call<ContentStudioData>(`/api/content`);
