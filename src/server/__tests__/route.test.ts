@@ -1,0 +1,80 @@
+/**
+ * Route-handler integration tests (PROMPT 1 + PROMPT 2) — drive the real Next route handlers with a
+ * mocked session cookie + an isolated PGlite store. Proves deny-by-default authZ (401 unauth / 403
+ * wrong role), the {status,data} envelope, and input validation — the HTTP boundary, end to end.
+ */
+import { describe, it, expect, beforeAll, vi } from "vitest";
+import os from "node:os";
+import path from "node:path";
+import type { Role } from "@/lib/contracts/types";
+
+// Mock the session cookie source; `currentCookie` is swapped per test.
+let currentCookie: string | undefined;
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: (_name: string) => (currentCookie ? { value: currentCookie } : undefined) }),
+}));
+
+function signIn(userId: string, role: Role): void {
+  currentCookie = Buffer.from(JSON.stringify({ userId, role })).toString("base64");
+}
+function signOut(): void { currentCookie = undefined; }
+
+const params = <T extends Record<string, string>>(p: T) => ({ params: Promise.resolve(p) });
+const req = (body?: unknown) => new Request("http://localhost/api", body ? { method: "POST", body: JSON.stringify(body) } : undefined);
+async function json(res: Response): Promise<{ status: string; data?: unknown; error?: { code: string } }> { return res.json(); }
+
+beforeAll(() => {
+  // isolated, ephemeral PGlite store for the route singleton (seeds once)
+  process.env.PGLITE_DATA_DIR = path.join(os.tmpdir(), `aivo-route-test-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+});
+
+describe("deny-by-default authZ on the HTTP boundary", () => {
+  it("GET /api/iep/[learnerId]: 401 unauth → 403 wrong role → 200 staff", async () => {
+    const { GET } = await import("../../app/api/iep/[learnerId]/route");
+    signOut();
+    let res = await GET(req(), params({ learnerId: "liam" }));
+    expect(res.status).toBe(401);
+    expect((await json(res)).error?.code).toBe("UNAUTHENTICATED");
+
+    signIn("kid-1", "learner"); // learner has no iep:read
+    res = await GET(req(), params({ learnerId: "liam" }));
+    expect(res.status).toBe(403);
+    expect((await json(res)).error?.code).toBe("FORBIDDEN");
+
+    signIn("ppl-alvarez", "teacher");
+    res = await GET(req(), params({ learnerId: "liam" }));
+    expect(res.status).toBe(200);
+    const body = await json(res);
+    expect(body.status).toBe("success");
+    expect((body.data as { learnerName: string }).learnerName).toBe("Liam Hill");
+  });
+
+  it("GET /api/trust: 403 for staff (admin-only) → 200 for admin", async () => {
+    const { GET } = await import("../../app/api/trust/route");
+    signIn("ppl-alvarez", "teacher"); // no trust:manage
+    expect((await GET()).status).toBe(403);
+    signIn("ppl-okafor", "district_admin");
+    const res = await GET();
+    expect(res.status).toBe(200);
+    expect((await json(res)).status).toBe("success");
+  });
+
+  it("GET /api/content: 403 for staff → 200 for admin", async () => {
+    const { GET } = await import("../../app/api/content/route");
+    signIn("ppl-alvarez", "teacher"); // no content:manage
+    expect((await GET()).status).toBe(403);
+    signIn("ppl-okafor", "district_admin");
+    expect((await GET()).status).toBe(200);
+  });
+});
+
+describe("input validation at the boundary", () => {
+  it("POST /api/progress/[learnerId]/probe: 400 on a malformed body, 200 when valid", async () => {
+    const { POST } = await import("../../app/api/progress/[learnerId]/probe/route");
+    signIn("ppl-alvarez", "teacher");
+    const bad = await POST(req({ score: "not-a-number" }), params({ learnerId: "liam" }));
+    expect(bad.status).toBe(400);
+    const good = await POST(req({ seriesId: "cbm-liam-reading", score: 80 }), params({ learnerId: "liam" }));
+    expect(good.status).toBe(200);
+  });
+});

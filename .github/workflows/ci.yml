@@ -1,0 +1,42 @@
+name: CI
+
+# Phase 3 green-gate: typecheck + lint + test + build on every push/PR.
+# Runs with zero external infra — the backend defaults to in-process PGlite and the brain LLM
+# falls back to deterministic output, so no DATABASE_URL / ANTHROPIC_API_KEY is required.
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install (clean, lockfile-pinned)
+        run: npm ci
+
+      - name: Typecheck (incl. the frozen contract schemas)
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test (vitest — unit, contract, e2e, route)
+        run: npm test
+
+      - name: Build (compiles all /api route handlers)
+        run: npm run build
