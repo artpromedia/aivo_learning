@@ -162,7 +162,9 @@ export const getInvite = (token: ID) => ok<Invite>(fx.invite(token));
 export const respondToInvite = (token: ID, accept: boolean) => ok<{ accepted: boolean }>({ accepted: accept });
 
 // ---------- sessions / calendar ----------
-export const listSessions = (id: ID) => resolve<Session[]>(fx.sessions(id), []);
+// Flipped → family-svc (learner sessions from lesson_sessions).
+export const listSessions = (id: ID) =>
+  viaService<Session[], Session[]>("family", `/api/family/learners/${encodeURIComponent(id)}/sessions`, (w) => w, () => resolve<Session[]>(fx.sessions(id), []));
 export const listCalendarEvents = (id: ID, _month: string) => resolve<CalendarEvent[]>(fx.calendar(id), []);
 
 // ---------- billing ----------
@@ -190,7 +192,9 @@ export const updatePaymentMethod = (_tid: ID) => ok<{ updated: true }>({ updated
 // ---------- notifications / live ----------
 export const listNotifications = () =>
   viaService<NotificationsWire, Notification[]>("comms", "/api/comms/in-app-notifications", adaptNotifications, () => resolve<Notification[]>(fx.notifications, []));
-export const getActivityFeed = (id: ID, _cursor?: string) => resolve<ActivityEvent[]>(fx.activity(id), []);
+// Flipped → family-svc (learner activity from milestones).
+export const getActivityFeed = (id: ID, _cursor?: string) =>
+  viaService<ActivityEvent[], ActivityEvent[]>("family", `/api/family/learners/${encodeURIComponent(id)}/activity`, (w) => w, () => resolve<ActivityEvent[]>(fx.activity(id), []));
 // PHASE-3: replace getActivityFeed polling with SSE/WebSocket subscription.
 
 // ---------- teacher (Step 9) ----------
