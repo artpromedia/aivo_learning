@@ -20,6 +20,7 @@ import * as fx from "./fixtures";
 import { viaService } from "./wire/transport";
 import { adaptPlans, adaptSubscription, type PlanCatalogWire, type SubscriptionWire } from "./wire/billing";
 import { adaptConversations, adaptMessages, adaptNotifications, type ThreadsWire, type MessagesWire, type NotificationsWire } from "./wire/comms";
+import { adaptLearners, type ParentDashboardWire } from "./wire/family";
 
 /** Dev scenario switch — drives which fixture variant the mocks return. */
 export type Scenario = "populated" | "empty" | "error";
@@ -61,8 +62,13 @@ async function call<T>(path: string, init?: RequestInit): Promise<Result<T>> {
 
 // ---------- parent / learner reads ----------
 // Parent-scoped: only returns learners the parent guards (no cross-parent leakage).
+// Flipped → family-svc: the parent's own learners (real names + grade bands). Falls back to
+// fixtures when FAMILY_SVC_URL is unset (BFF 503) or on SSR.
 export const listLearnersForParent = (parentId: ID) =>
-  resolve<Learner[]>(fx.learners.filter((l) => l.guardianIds.includes(parentId)), []);
+  viaService<ParentDashboardWire, Learner[]>(
+    "family", `/api/family/activity-feed/${encodeURIComponent(parentId)}`,
+    (w) => adaptLearners(w, parentId),
+    () => resolve<Learner[]>(fx.learners.filter((l) => l.guardianIds.includes(parentId)), []));
 export const getLearner = (id: ID) => ok<Learner | undefined>(fx.learners.find((l) => l.id === id));
 /** Access-control predicate enforced before any learner-scoped read. */
 export const parentCanAccessLearner = (parentId: ID, learnerId: ID) =>
