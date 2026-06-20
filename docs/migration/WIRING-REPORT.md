@@ -143,7 +143,24 @@ internal/event-driven — no OpenAPI surface; they need an endpoint exposed befo
 **Net:** the flip mechanism is proven and applied wherever the service faithfully serves the surface;
 the remainder is gated on backend seed/data and Phase-2 endpoints, not on the wiring.
 
-## Final surface ledger (where every data call runs)
+## Final surface ledger — UPDATED (Phase-2 backend features built)
+**74 of ~90 data surfaces now run on real backends** (42 migrated microservices + 32 in-process
+PGlite). This phase built genuinely new backend endpoints where none existed: `family-svc` reports/
+recommendations (derived from real mastery + data domains), sessions/activity/calendar (from
+`lesson_sessions`/`learner_milestones`), therapy goals/sessions/reports (+ seed), learner detail,
+teacher roster/KPIs/reports, therapist caseload/KPIs, and `admin-svc` overview KPIs/tenants/learners/
+team + write actions — all verified e2e per role demo account.
+
+The **~14 still on fixtures** each have a hard blocker (not a missing flip):
+- *External infra:* `updatePaymentMethod` (Stripe), `uploadSyllabus` (file storage),
+  `impersonateUser` (identity-svc step-up MFA).
+- *Domain mismatch (flip degrades UI):* `listTutorsForLearner`.
+- *Frontend signature lacks the ids the route needs:* `remind`/`revoke`/`getInvite`/`respondToInvite`.
+- *Would fabricate fields the schema doesn't hold:* `listRoleCards`/`listFeatureFlags`/
+  `getAdminActivity` (static/derived admin chrome), `listPilots`/`listAdminBilling` (seats/mrr/renewal).
+- *Complex questionnaire model:* `getOrCreateParentAssessment`/`patchAssessmentSection` (assessment-svc).
+
+## Earlier ledger (pre-Phase-2-features)
 - **31 surfaces → migrated microservices** (this phase, via `viaService`/`viaServiceWrite`): all four
   role dashboards (parent/teacher/therapist/admin) + writes (messaging, IEP, billing, admin, invite).
 - **32 enterprise surfaces → real in-process backend** (`call<>` → `/api/**` PGlite): IEP/progress/
