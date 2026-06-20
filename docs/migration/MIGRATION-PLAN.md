@@ -55,13 +55,18 @@ and run as-is.
   assertion under a shared DB (`assessment-svc`, 146/147) — neither a lift regression (zero service
   logic changed). See `M2-VERIFY-REPORT.md`. **Pending:** Python `pytest` (needs venvs) + a legacy
   baseline run to formally certify "identical pass-rate."
-- [ ] **M3 — Freeze the service contract** (PROMPT 3). Enumerate public routes; generate the typed
-  client + `lib/contracts/types.ts` from the real shapes; contract tests fail CI on drift.
-  Output `CONTRACT.md`.
-- [ ] **M4 — Wire the rebuilt frontend to the migrated services** (PROMPT 4). Swap each surface's
-  data hook from the in-process PGlite layer to the typed client → real services; route auth through
-  the migrated `identity-svc`/`sso`; every child-record read still hits `audit-svc`. Output
-  `WIRING-REPORT.md`. Exit criterion: the rebuilt frontend runs end-to-end on the migrated backend.
+- [x] **M3 — Freeze the service contract** (PROMPT 3). ✅ Done. Lifted `@aivo/api-client` — the
+  already-captured contract: 13 committed `@fastify/swagger` OpenAPI specs
+  (`packages/api-client/openapi/*.json`) + the generated typed client + zod schemas the frontend
+  imports. Builds green; its **13 tests pass** incl. `schema-pinning.test.ts` (the CI drift guard —
+  a breaking response-shape change fails it). Cataloged **711 public routes across 13 services** in
+  `CONTRACT.md`. The remaining TS services are internal/event-driven (no public OpenAPI surface).
+  Regeneration tooling (`scripts/dump-openapi.mjs` boots each `buildApp()` → `app.swagger()`) lives
+  in the legacy repo and is lifted with the wiring step when services boot in CI.
+- [ ] **M4 — Wire the rebuilt frontend to the migrated services** (PROMPT 4). *Paused per decision —
+  not started; changes app behavior.* Swap each surface's data hook from the in-process PGlite layer
+  to `@aivo/api-client` → real services; route auth through the migrated `identity-svc`/`sso`; every
+  child-record read still hits `audit-svc`. Output `WIRING-REPORT.md`.
 
 ## After this
 Run the Phase-2 backend prompts (living-IEP engine, CBM/standards, interop, trust/safety, content
