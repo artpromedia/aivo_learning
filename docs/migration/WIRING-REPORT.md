@@ -23,6 +23,38 @@ Booted `i18n-svc` on :3011 against local Postgres and called through the running
 - `GET /api/bff/i18n/api/i18n/health` → `{status:"ok",service:"i18n-svc"}` HTTP 200 ✓
 - `GET /api/bff/billing/...` (unconfigured) → HTTP 503 `SERVICE_UNCONFIGURED` (PGlite fallback) ✓
 
+## Auth — service JWT minting (built + proven)
+The BFF mints an RS256 JWT from the session (`apps/web/src/lib/services/auth.ts`), mirroring
+`@aivo/security signJWT` exactly (issuer `aivo:identity-svc`, claims `{sub, tenantId, role,
+availableRoles}`) — signed with `jose` directly to keep the AWS SDK out of the web bundle. Keys are
+shared with services via `JWT_PRIVATE_KEY`/`JWT_PUBLIC_KEY`.
+
+**Proven against live `billing-svc`** (shared keypair, real `@aivo/security verifyJWT`):
+
+| Request | Result | Proves |
+|---|---|---|
+| subscription, no token | **401** | auth enforced |
+| subscription, shared-key token, wrong tenant | **403** | token verified; `tenantId` claim enforced |
+| subscription, shared-key token, matching tenant | **200** real body | full verify + tenant access |
+| via `apps/web` BFF with sarah's session cookie | **403** (not 401) | the **BFF minted a verifiable token from the cookie**; tenant isolation held |
+
+**Reconciliation found:** services store `tenant_id` as a **UUID**; the frontend's mock session
+carries a tenant **slug** (`"family"`). So tenant-scoped reads need the BFF to resolve session →
+tenant UUID via `identity-svc` — that is the immediate next step before flipping tenant-scoped
+surfaces. (Unauthenticated/catalog routes are unaffected.)
+
+## First surface flipped — billing (the template)
+`listPlans` + `getBilling` in `lib/api/index.ts` now call `billing-svc` through the BFF via
+`viaService` (`wire/transport.ts`), adapting the service JSON to the frontend contracts
+(`wire/billing.ts`), with the fixture as fallback when `BILLING_SVC_URL` is unset.
+- **Proven live:** `GET /api/bff/billing/api/billing/plans` through the running `apps/web` returned
+  the **real plan catalog** from `billing-svc` (browser → BFF → service). ✓
+- **Shape reconciliation:** service plan ids (`family`/`enterprise`) → frontend `PlanId` (unknown →
+  `family`); subscription `status`+`cancelAtPeriodEnd` → the 4 frontend states; payment method
+  mapped. Covered by `billing-wire.test.ts` (8 tests).
+- Every flip is one line each (point at `/api/bff/<svc>/…` + an adapter) — the template the rest
+  follow.
+
 ## Surface → service map (the remaining flips)
 The 32 enterprise-surface calls already hit real route handlers (the PGlite Phase-2 backend). The
 **58 mock (fixture) calls** in `apps/web/src/lib/api/index.ts` are what M4 flips onto the migrated
@@ -36,16 +68,17 @@ services, by pointing each at `/api/bff/<svc>/…` via `@aivo/api-client`:
 | Messaging, notifications, activity | `comms-svc` | ✓ |
 | Team & invites | `family-svc` + `identity-svc` | ✓ |
 | Sessions / calendar | `learning-svc` | ✓ |
-| Billing (plans, invoices, plan change) | `billing-svc` | ✓ |
+| Billing (plans, invoices, plan change) | `billing-svc` | ✓ **— plans/subscription FLIPPED (template)** |
 | Teacher console (kpis, students, reports, syllabus) | `admin-svc` + `learning-svc` | ✓ |
 | Therapist console (caseload, goals, sessions) | `family-svc` + `learning-svc` | ✓ |
 | Admin console (users, districts, tenants, pilots, flags) | `admin-svc` + `identity-svc` | ✓ |
 | Reports / recommendations | `reports-svc` / `recommendation-svc` | **internal — no public OpenAPI; expose first** |
 
-## Two honest caveats before a full flip
-1. **Auth** — services verify a signed JWT (`@aivo/security` `verifyJWT`, claims: sub/tenantId/roles).
-   The BFF currently forwards auth + identity hints; a full flip needs the BFF to mint a service JWT
-   from the session via `identity-svc`/`sso`. That's the first real wiring step (PROMPT 4 item 2).
+## Remaining before a full flip
+1. **Auth** — ✅ done: the BFF mints a verifiable service JWT from the session (proven above). The
+   one open item is **tenant slug → UUID** resolution via `identity-svc` so tenant-scoped reads
+   (subscription, family, etc.) match the services' UUID `tenant_id`. Real login (identity-svc/sso)
+   replaces the mock session and supplies the UUID directly.
 2. **Enterprise surfaces have no legacy equivalent** — IEP/progress/integrations/trust/content were
    built fresh as Phase-2 features in `apps/web`'s PGlite backend; the legacy services don't expose
    matching endpoints. They either stay on PGlite or get endpoints added via the Phase-2 backend

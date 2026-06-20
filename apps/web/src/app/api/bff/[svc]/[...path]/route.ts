@@ -14,6 +14,7 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
 import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
+import { mintServiceToken } from "@/lib/services/auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -39,6 +40,11 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
   if (session) {
     headers.set("x-aivo-user", session.userId);
     headers.set("x-aivo-active-role", session.role);
+    // Mint a service JWT from the session so the upstream's verifyJWT authorizes the call.
+    const token = await mintServiceToken(session);
+    if (token) headers.set("authorization", `Bearer ${token}`);
+  } else {
+    headers.delete("authorization"); // never forward a browser-supplied token unauthenticated
   }
 
   const init: RequestInit = { method: req.method, headers, redirect: "manual" };

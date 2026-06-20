@@ -17,6 +17,8 @@ import type {
   LivingIEP, GoalBankItem, AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
 } from "../contracts/types";
 import * as fx from "./fixtures";
+import { viaService } from "./wire/transport";
+import { adaptPlans, adaptSubscription, type PlanCatalogWire, type SubscriptionWire } from "./wire/billing";
 
 /** Dev scenario switch — drives which fixture variant the mocks return. */
 export type Scenario = "populated" | "empty" | "error";
@@ -106,8 +108,15 @@ export const listSessions = (id: ID) => resolve<Session[]>(fx.sessions(id), []);
 export const listCalendarEvents = (id: ID, _month: string) => resolve<CalendarEvent[]>(fx.calendar(id), []);
 
 // ---------- billing ----------
-export const getBilling = (tid: ID) => ok<BillingState>(fx.billing(tid));
-export const listPlans = () => ok<BillingPlan[]>(fx.plans);
+// Flipped to billing-svc via the BFF (M4 template). Falls back to fixtures when BILLING_SVC_URL is
+// unset (BFF 503) or on SSR, so default behavior is unchanged until the service is configured.
+export const getBilling = (tid: ID) =>
+  viaService<SubscriptionWire, BillingState>(
+    "billing", `/api/billing/subscription/${encodeURIComponent(tid)}`,
+    adaptSubscription, () => ok<BillingState>(fx.billing(tid)));
+export const listPlans = () =>
+  viaService<PlanCatalogWire, BillingPlan[]>(
+    "billing", "/api/billing/plans", (w) => adaptPlans(w), () => ok<BillingPlan[]>(fx.plans));
 export const listInvoices = (_tid: ID) => resolve<Invoice[]>(fx.invoices, []);
 export const changePlan = (_tid: ID, _plan: string) => ok<{ changed: true }>({ changed: true });
 export const cancelSubscription = (_tid: ID, _reason: string) => ok<{ cancelled: true }>({ cancelled: true });

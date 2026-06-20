@@ -1,0 +1,37 @@
+/**
+ * Surface-flip transport (M4). Calls the migrated service through the BFF and adapts its native
+ * response into the frontend's Result<T> envelope. When the service is unconfigured (BFF 503) or
+ * unreachable from this context (SSR/relative fetch), it falls back to the supplied fixture — so a
+ * flipped surface degrades to its mock instead of breaking, and the env gate stays in one place.
+ */
+import type { Result } from "@/lib/contracts/types";
+
+export async function viaService<W, T>(
+  svc: string,
+  path: string,
+  adapt: (wire: W) => T,
+  fallback: () => Promise<Result<T>>,
+): Promise<Result<T>> {
+  let res: Response;
+  try {
+    res = await fetch(`/api/bff/${svc}${path}`, { headers: { accept: "application/json" } });
+  } catch {
+    return fallback();
+  }
+  if (res.status === 503) {
+    const body = (await res.json().catch(() => null)) as { error?: { code?: string } } | null;
+    if (body?.error?.code === "SERVICE_UNCONFIGURED") return fallback();
+  }
+  if (!res.ok) {
+    return {
+      status: "error",
+      error: { code: `SVC_${res.status}`, message: `${svc} request failed`, ref: `AIVO-SVC-${res.status}` },
+    };
+  }
+  try {
+    const wire = (await res.json()) as W;
+    return { status: "success", data: adapt(wire) };
+  } catch {
+    return { status: "error", error: { code: "SVC_PARSE", message: `${svc} returned a bad response`, ref: "AIVO-SVC-PARSE" } };
+  }
+}

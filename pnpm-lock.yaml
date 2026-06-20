@@ -29,6 +29,9 @@ importers:
       drizzle-orm:
         specifier: ^0.38.4
         version: 0.38.4(@electric-sql/pglite@0.2.17)(@types/react@19.2.17)(postgres@3.4.9)(react@19.2.7)
+      jose:
+        specifier: ^6.0.11
+        version: 6.2.3
       lucide-react:
         specifier: ^0.469.0
         version: 0.469.0(react@19.2.7)
