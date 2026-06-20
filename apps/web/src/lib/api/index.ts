@@ -104,7 +104,11 @@ export const getBrainProfile = (id: ID) =>
   viaService<BrainProfile, BrainProfile>(
     "family", `/api/family/learners/${encodeURIComponent(id)}/brain`,
     (w) => w, () => ok<BrainProfile>(fx.brain(id)));
-export const listLessonRuns = (id: ID) => resolve<LessonRun[]>(fx.lessonRuns(id), []);
+// Flipped → family-svc lesson history (lesson_sessions → LessonRun[]).
+export const listLessonRuns = (id: ID) =>
+  viaService<LessonRun[], LessonRun[]>(
+    "family", `/api/family/learners/${encodeURIComponent(id)}/lesson-runs`,
+    (w) => w, () => resolve<LessonRun[]>(fx.lessonRuns(id), []));
 
 // ---------- tutors ----------
 export const listTutorsForLearner = (_id: ID) => ok<Tutor[]>(fx.tutors);

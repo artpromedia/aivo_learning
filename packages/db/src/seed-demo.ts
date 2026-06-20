@@ -1,7 +1,7 @@
 import { createDb } from "./index.js";
 import {
   tenants, users, learners, learnerTeachers, iepProfiles, iepGoals,
-  learnerStreaks, learnerBadges, learnerMilestones, brainStates,
+  learnerStreaks, learnerBadges, learnerMilestones, brainStates, lessonSessions,
 } from "./schema/index.js";
 import { and, eq } from "drizzle-orm";
 import argon2 from "argon2";
@@ -217,7 +217,21 @@ async function seedDemo() {
         },
       });
     }
-    console.log(`  ↳ ${l.email} grade=${l.gradeLevel} → ${l.tier} (+IEP, +engagement, +mastery)`);
+    // (f) Lesson sessions, so the learner's lesson history (listLessonRuns) is real.
+    const hasLessons = await db
+      .select({ id: lessonSessions.id })
+      .from(lessonSessions)
+      .where(eq(lessonSessions.learnerId, learnerRecordId))
+      .limit(1);
+    if (hasLessons.length === 0) {
+      const day = 86_400_000;
+      await db.insert(lessonSessions).values([
+        { tenantId: demoTenantId, learnerId: learnerRecordId, tutorSku: "ADDON_TUTOR_MATH", subject: "Mathematics", status: "COMPLETED", startedAt: new Date(Date.now() - 2 * day), completedAt: new Date(Date.now() - 2 * day + 1_800_000) },
+        { tenantId: demoTenantId, learnerId: learnerRecordId, tutorSku: "ADDON_TUTOR_ELA", subject: "English Language Arts", status: "COMPLETED", startedAt: new Date(Date.now() - day), completedAt: new Date(Date.now() - day + 1_500_000) },
+        { tenantId: demoTenantId, learnerId: learnerRecordId, tutorSku: "ADDON_TUTOR_SCIENCE", subject: "Science", status: "IN_PROGRESS", startedAt: new Date(Date.now() - 3_600_000) },
+      ]);
+    }
+    console.log(`  ↳ ${l.email} grade=${l.gradeLevel} → ${l.tier} (+IEP, +engagement, +mastery, +lessons)`);
   }
 
   // 5. Demo TEACHER inside a B2B school tenant, accepted onto the K-5 demo

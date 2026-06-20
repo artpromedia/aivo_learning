@@ -1,7 +1,19 @@
 import { FastifyInstance } from "fastify";
-import { eq, and, gte } from "drizzle-orm";
-import { learnerStreaks, learnerBadges, learnerMilestones, brainStates } from "@aivo/db";
+import { eq, and, gte, desc } from "drizzle-orm";
+import { learnerStreaks, learnerBadges, learnerMilestones, brainStates, lessonSessions } from "@aivo/db";
 import { authenticateRequest, verifyParentOwnership } from "../auth.js";
+
+const SKU_TO_TUTOR: Record<string, string> = {
+  ADDON_TUTOR_MATH: "nova", ADDON_TUTOR_ELA: "sage", ADDON_TUTOR_SCIENCE: "spark",
+};
+const SUBJECT_NORMALIZE: Record<string, string> = {
+  Mathematics: "math", "English Language Arts": "ela", Science: "science", History: "history",
+};
+function lessonRunStatus(s: string | null): "ready" | "in_progress" | "completed" {
+  if (s === "COMPLETED") return "completed";
+  if (s === "IN_PROGRESS" || s === "CONTENT_GENERATING") return "in_progress";
+  return "ready";
+}
 
 const KNOWN_SUBJECTS = new Set([
   "math", "ela", "science", "history", "coding", "speech", "sel", "geography",
@@ -178,5 +190,35 @@ export async function registerEngagementRoutes(app: FastifyInstance) {
       supportAreas: (flp.supportAreas as string[]) ?? [],
       status,
     };
+  });
+
+  // Lesson history: lesson_sessions → frontend LessonRun[].
+  app.get("/api/family/learners/:learnerId/lesson-runs", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+
+    const { learnerId } = request.params as { learnerId: string };
+    const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
+    if (!isParent && claims.role !== "PLATFORM_ADMIN") {
+      return reply.code(403).send({ error: "Access denied" });
+    }
+
+    const rows = await db
+      .select()
+      .from(lessonSessions)
+      .where(eq(lessonSessions.learnerId, learnerId))
+      .orderBy(desc(lessonSessions.startedAt))
+      .limit(20);
+
+    return rows.map((r) => ({
+      id: r.id,
+      learnerId: r.learnerId,
+      tutorId: SKU_TO_TUTOR[r.tutorSku] ?? "nova",
+      subject: SUBJECT_NORMALIZE[r.subject] ?? r.subject.toLowerCase(),
+      title: `${r.subject} lesson`,
+      status: lessonRunStatus(r.status),
+      startedAt: r.startedAt instanceof Date ? r.startedAt.toISOString() : (r.startedAt ?? undefined),
+      completedAt: r.completedAt instanceof Date ? r.completedAt.toISOString() : (r.completedAt ?? undefined),
+    }));
   });
 }
