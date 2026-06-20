@@ -21,6 +21,7 @@ export const WCAG22_CRITERIA: VpatCriterion[] = [
   { id: "2.2.1", name: "Timing Adjustable", level: "A", conformance: "Supports", remarks: "No time limits on learner tasks; dwell/scan timing is tunable per profile." },
   { id: "2.3.3", name: "Animation from Interactions", level: "AAA", conformance: "Supports", remarks: "Honors prefers-reduced-motion across all surfaces." },
   { id: "2.4.7", name: "Focus Visible", level: "AA", conformance: "Supports", remarks: "Visible focus ring on every interactive element." },
+  { id: "2.4.11", name: "Focus Not Obscured (Minimum) (2.2)", level: "AA", conformance: "Supports", remarks: "Focused elements are never fully hidden by sticky headers/overlays." },
   { id: "2.5.7", name: "Dragging Movements (2.2)", level: "AA", conformance: "Supports", remarks: "All drag interactions have a single-pointer/tap alternative." },
   { id: "2.5.8", name: "Target Size (Minimum) (2.2)", level: "AA", conformance: "Supports", remarks: "Targets ≥ 24×24px; enlarged for L1–L2 functioning levels." },
   { id: "3.2.6", name: "Consistent Help (2.2)", level: "A", conformance: "Supports", remarks: "Help + calm tools are in a consistent location across surfaces." },

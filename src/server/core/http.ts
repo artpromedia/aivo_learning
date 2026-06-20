@@ -7,6 +7,7 @@ import { NextResponse } from "next/server";
 import type { Role } from "@/lib/contracts/types";
 import { type Actor, type Permission, can, DEFAULT_TENANT_ID } from "./rbac";
 import { hitRateLimit, DEFAULT_LIMIT, DEFAULT_WINDOW_MS } from "./ratelimit";
+import { newCorrelationId, recordRequest, logEvent } from "./observability";
 
 const SESSION_COOKIE = "aivo_session";
 
@@ -50,12 +51,25 @@ export async function authorize(perm: Permission): Promise<{ actor: Actor } | Ne
   return { actor };
 }
 
-/** Wrap a handler so thrown errors become a 500 Result instead of an unhandled rejection. */
+/**
+ * Wrap a handler with observability + error capture: generates a correlation id, times the call,
+ * records request metrics, tags the response with `x-correlation-id`, and turns a thrown error into
+ * a 500 Result (never an unhandled rejection).
+ */
 export async function guard(fn: () => Promise<NextResponse>): Promise<NextResponse> {
+  const correlationId = newCorrelationId();
+  const start = performance.now();
   try {
-    return await fn();
+    const res = await fn();
+    recordRequest(res.status, performance.now() - start);
+    res.headers.set("x-correlation-id", correlationId);
+    return res;
   } catch (err) {
     const message = err instanceof Error ? err.message : "Internal error";
-    return fail("INTERNAL", message, 500);
+    const res = fail("INTERNAL", message, 500);
+    recordRequest(500, performance.now() - start);
+    res.headers.set("x-correlation-id", correlationId);
+    logEvent({ level: "error", msg: "route handler threw", correlationId, error: message });
+    return res;
   }
 }
