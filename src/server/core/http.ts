@@ -6,6 +6,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import type { Role } from "@/lib/contracts/types";
 import { type Actor, type Permission, can, DEFAULT_TENANT_ID } from "./rbac";
+import { hitRateLimit, DEFAULT_LIMIT, DEFAULT_WINDOW_MS } from "./ratelimit";
 
 const SESSION_COOKIE = "aivo_session";
 
@@ -36,11 +37,16 @@ export function fail(code: string, message: string, status = 400) {
   );
 }
 
-/** 401 if unauthenticated, 403 if the actor lacks the permission, else returns the actor. */
+/**
+ * 401 if unauthenticated, 403 if the actor lacks the permission, 429 if over the per-actor rate
+ * budget, else returns the actor. Deny-by-default: every enterprise route calls this first.
+ */
 export async function authorize(perm: Permission): Promise<{ actor: Actor } | NextResponse> {
   const actor = await getActor();
   if (!actor) return fail("UNAUTHENTICATED", "Sign in required", 401);
   if (!can(actor, perm)) return fail("FORBIDDEN", `Missing permission: ${perm}`, 403);
+  const rl = hitRateLimit(`${actor.id}:${perm}`, DEFAULT_LIMIT, DEFAULT_WINDOW_MS);
+  if (!rl.ok) return fail("RATE_LIMITED", "Too many requests — slow down", 429);
   return { actor };
 }
 
