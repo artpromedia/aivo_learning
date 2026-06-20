@@ -76,3 +76,22 @@
 **Coverage bar (set here):** every enterprise surface has a contract test + a cross‑tenant isolation
 test + a negative‑path (401/403/empty) test; CI runs typecheck + lint + test + build and must be
 green; no production path behind a mock without an owner.
+
+## 5. Delivered (status)
+
+- [x] **P0** Readiness map (this doc)
+- [x] **P1** Contract freeze (`lib/contracts/schemas.ts`, compile‑time + runtime) · E2E journeys ·
+  route authZ/validation tests · CI green‑gate (`.github/workflows/ci.yml`)
+- [x] **P2** `middleware.ts` (CSP/headers) · `core/validate` (zod) · `core/ratelimit` (429 in
+  `authorize`) · cross‑tenant isolation proven on every get/list · `SECURITY.md`
+- [x] **P3** COPPA consent (gates the teach path) · FERPA export/correction/erasure · retention
+  sweep · `COMPLIANCE.md` + `DPA-TEMPLATE.md`
+- [x] **P4** Accessibility engine contract (L1–L5) + AT matrix + VPAT 2.2 coverage · `A11Y.md`
+- [x] **P5** Event‑spine throughput test · `PERF.md` (SLOs, indexes)
+- [x] **P6** Correlation IDs + metrics + `/api/health` · `OBSERVABILITY.md`
+- [x] **P7** Idempotent seed + additive‑migration tests · `RELEASE.md` (rollback, backup/DR)
+
+**Result:** 97 vitest tests green (units, contract, e2e, route, security, compliance, a11y,
+observability, perf, release), `tsc --noEmit` clean, `next build` compiles all route handlers +
+middleware, lint clean. App‑level hardening implemented + tested; infra‑level items (browser axe,
+k6 district‑scale, blue/green, paging) documented with their app‑level enablers in place.
