@@ -63,10 +63,15 @@ and run as-is.
   `CONTRACT.md`. The remaining TS services are internal/event-driven (no public OpenAPI surface).
   Regeneration tooling (`scripts/dump-openapi.mjs` boots each `buildApp()` → `app.swagger()`) lives
   in the legacy repo and is lifted with the wiring step when services boot in CI.
-- [ ] **M4 — Wire the rebuilt frontend to the migrated services** (PROMPT 4). *Paused per decision —
-  not started; changes app behavior.* Swap each surface's data hook from the in-process PGlite layer
-  to `@aivo/api-client` → real services; route auth through the migrated `identity-svc`/`sso`; every
-  child-record read still hits `audit-svc`. Output `WIRING-REPORT.md`.
+- [~] **M4 — Wire the rebuilt frontend to the migrated services** (PROMPT 4). **Seam built + proven;
+  per-surface flips remain.** Added the env-gated **BFF proxy** (`apps/web` `/api/bff/<svc>/…` →
+  migrated service), a **service registry** (13 `*_SVC_URL`), and tests (`bff.test.ts`); `apps/web`
+  green at 104 tests. **Proven live:** booted `i18n-svc` and got real data through the running
+  `apps/web` BFF; unconfigured service → 503 → PGlite fallback (no default behavior change). Mapped
+  all 58 mock surfaces → services in `WIRING-REPORT.md`. **Remaining:** mint a service JWT from the
+  session (auth), then flip each mock surface onto `@aivo/api-client` behind the env gate, and run
+  the Phase-3 E2E against the wired stack. Enterprise surfaces (IEP/progress/trust/…) have no legacy
+  equivalent — they stay on PGlite or need Phase-2 endpoints.
 
 ## After this
 Run the Phase-2 backend prompts (living-IEP engine, CBM/standards, interop, trust/safety, content

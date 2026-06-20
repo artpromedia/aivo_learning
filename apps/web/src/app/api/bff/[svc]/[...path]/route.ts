@@ -1,0 +1,77 @@
+/**
+ * BFF proxy (M4 wiring) — the single seam between the rebuilt frontend and the migrated services.
+ *
+ * Browser → `/api/bff/<svc>/<path>` → this handler → the configured microservice base URL.
+ * It injects identity context from the session and forwards auth/cookies, so the frontend never
+ * holds service URLs or mints tokens in the browser. When a service URL is unconfigured the proxy
+ * returns 503 — the surface's caller then falls back to the in-process PGlite backend, so nothing
+ * breaks until a surface is explicitly flipped over to the real service.
+ *
+ * NOTE: full service auth mints a signed JWT (identity-svc/sso). Until that's wired, this forwards
+ * any incoming `authorization`/cookies and adds `x-aivo-user`/`x-aivo-active-role` hints — enough
+ * for unauthenticated/health routes and local dev against a service started with shared secrets.
+ */
+import { NextResponse } from "next/server";
+import { getSession } from "@/lib/auth/session";
+import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const HOP_BY_HOP = new Set(["host", "connection", "content-length", "transfer-encoding"]);
+
+async function proxy(req: Request, svc: string, segments: string[]): Promise<Response> {
+  const base = serviceBaseUrl(svc);
+  if (!base) {
+    return NextResponse.json(
+      { status: "error", error: { code: "SERVICE_UNCONFIGURED", message: `No URL configured for service "${svc}"`, ref: "AIVO-BFF-503" } },
+      { status: 503 },
+    );
+  }
+
+  const search = new URL(req.url).search;
+  const target = buildUpstreamUrl(base, segments, search);
+
+  // Forward most headers; drop hop-by-hop. Inject identity hints from the session.
+  const headers = new Headers();
+  req.headers.forEach((v, k) => { if (!HOP_BY_HOP.has(k.toLowerCase())) headers.set(k, v); });
+  const session = await getSession();
+  if (session) {
+    headers.set("x-aivo-user", session.userId);
+    headers.set("x-aivo-active-role", session.role);
+  }
+
+  const init: RequestInit = { method: req.method, headers, redirect: "manual" };
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    init.body = await req.arrayBuffer();
+  }
+
+  let upstream: Response;
+  try {
+    upstream = await fetch(target, init);
+  } catch {
+    return NextResponse.json(
+      { status: "error", error: { code: "SERVICE_UNREACHABLE", message: `Could not reach "${svc}"`, ref: "AIVO-BFF-502" } },
+      { status: 502 },
+    );
+  }
+
+  // Pass the upstream response straight through (status + body + content-type).
+  const body = await upstream.arrayBuffer();
+  const resHeaders = new Headers();
+  const ct = upstream.headers.get("content-type");
+  if (ct) resHeaders.set("content-type", ct);
+  return new NextResponse(body, { status: upstream.status, headers: resHeaders });
+}
+
+type Ctx = { params: Promise<{ svc: string; path?: string[] }> };
+async function handler(req: Request, { params }: Ctx) {
+  const { svc, path } = await params;
+  return proxy(req, svc, path ?? []);
+}
+
+export const GET = handler;
+export const POST = handler;
+export const PUT = handler;
+export const PATCH = handler;
+export const DELETE = handler;
