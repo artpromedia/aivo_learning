@@ -13,11 +13,13 @@ import { brainStates } from "../db/schema";
 import { publish } from "../events/bus";
 import { EVENTS } from "../events/types";
 import { moveMastery, masteryLevel } from "./pedagogy";
-import { tutorForSubject, type FunctioningLevel } from "./tutors";
+import { tutorForSubject, type FunctioningLevel, type AgentTool } from "./tutors";
 import { planNextStep, type Observation, type SessionGoal } from "./planner";
 import { generate, hasModelAccess } from "./llm";
 import { screen } from "./guardrails";
 import { writeTrace } from "./trace";
+import { getSubjectContext, invokeSubjectTool } from "./subjectBrain";
+import { actionEfficacy, adjustedConfidence } from "./learningLoop";
 
 export interface TurnDecision {
   action: string;
@@ -29,6 +31,8 @@ export interface TurnDecision {
   masteryAfter: number;
   traceId: string;
   blocked: boolean;
+  confidence: number;         // post-learning-loop confidence
+  toolsUsed: string[];        // subject-brain tools called this turn
 }
 
 const CANNED: Record<string, (name: string) => string> = {
@@ -64,13 +68,26 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
   const step = planNextStep(input.goal, before, level, input.observation);
   const tutor = tutorForSubject(input.goal.subject);
 
+  // Call the subject brain as a first-class tool (IMPROVEMENT #4): fetch domain context, and run a
+  // domain-specific analysis tool when the tutor owns one and the observation warrants it.
+  const toolsUsed: string[] = [];
+  const subjectCtx = getSubjectContext(input.goal.subject);
+  toolsUsed.push("get_subject_context");
+  let toolNote = subjectCtx.strategy;
+  const domainTool = (["read_math_work", "score_pronunciation", "break_down_task"] as AgentTool[]).find((t) => tutor.toolset.includes(t));
+  if (domainTool && (!input.observation.isCorrect || input.observation.recentMissStreak > 0)) {
+    const r = invokeSubjectTool(domainTool, { subject: input.goal.subject });
+    toolsUsed.push(domainTool);
+    toolNote = `${subjectCtx.strategy}; ${r.summary}`;
+  }
+
   // Produce the utterance (deterministic, LLM-enriched only for free-text `say` with a key).
   const canned = (CANNED[step.action] ?? CANNED.say)(input.learnerName);
   let rung: TurnDecision["rung"] = "deterministic";
   let utterance = canned;
   if (!input.degraded && step.action === "say" && hasModelAccess()) {
     const g = await generate({
-      system: `You are ${tutor.name}, a ${tutor.voiceStyle}, neuro-affirming ${tutor.subject} tutor for a child at functioning level ${level}. One short, encouraging sentence. Never punitive.`,
+      system: `You are ${tutor.name}, a ${tutor.voiceStyle}, neuro-affirming ${tutor.subject} tutor for a child at functioning level ${level}. The subject brain recommends: ${subjectCtx.strategy}. One short, encouraging sentence. Never punitive.`,
       prompt: `Context: ${step.rationale}. Encourage the learner to keep going.`,
       maxTokens: 80,
       fallback: canned,
@@ -97,18 +114,24 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
     await publish(db, { type: EVENTS.MASTERY_UPDATED, tenantId: input.tenantId, subjectId: input.learnerId, source: "brain", payload: { learnerId: input.learnerId, subject: input.goal.subject, skill: input.goal.skillId, before, after } });
   }
 
+  // Close the learning loop (IMPROVEMENT #3): blend the rule's prior confidence with this action's
+  // REALIZED efficacy for this learner (did past uses actually move mastery, un-blocked/un-overridden).
+  const baseConfidence = step.action === "offer_break" || step.action === "switch_modality" ? 0.88 : 0.8;
+  const eff = await actionEfficacy(db, input.tenantId, input.learnerId, step.action);
+  const confidence = adjustedConfidence(baseConfidence, eff);
+  const effNote = eff.samples > 0 ? ` Loop: ${step.action} succeeded ${(eff.successRate * 100) | 0}% over ${eff.samples} prior uses${eff.recommendDemote ? " (under-performing → consider an alternative next time)" : ""}.` : "";
+
   // Unified decision trace — the real engine output behind the decision-trace tab.
-  const confidence = step.action === "offer_break" || step.action === "switch_modality" ? 0.88 : 0.8;
   const trace = await writeTrace(db, {
     tenantId: input.tenantId, learnerId: input.learnerId, subject: input.goal.subject,
     decision: `${tutor.name}: ${step.action} — ${step.rationale}`,
     signal: { stage: "Signal", kind: "signal", title: input.observation.frustration ? "Frustration + miss streak" : input.observation.isCorrect ? "Correct response" : "Incorrect response", detail: `attempts=${input.observation.attemptsOnBeat}, missStreak=${input.observation.recentMissStreak}, ${input.observation.secondsOnBeat}s on beat.` },
-    profile: { stage: "Profile", kind: "profile", title: `Brain Clone: level ${level}, ${masteryLevel(before)} in ${input.goal.subject}`, detail: `Functioning level ${level}; current ${input.goal.subject} mastery ${(before * 100) | 0}%.` },
-    rule: { stage: "Rule", kind: "rule", name: step.action, threshold: `scaffold=${step.scaffoldLevel}`, confidence, title: `${step.action} (confidence ${confidence})`, detail: step.rationale },
+    profile: { stage: "Profile", kind: "profile", title: `Brain Clone: level ${level}, ${masteryLevel(before)} in ${input.goal.subject}`, detail: `Functioning level ${level}; current ${input.goal.subject} mastery ${(before * 100) | 0}%. Subject brain: ${toolNote}` },
+    rule: { stage: "Rule", kind: "rule", name: step.action, threshold: `scaffold=${step.scaffoldLevel}`, confidence, title: `${step.action} (confidence ${confidence})`, detail: `${step.rationale}${effNote}` },
     action: { stage: "Action", kind: "action", title: `${tutor.name} → ${step.action}`, detail: blocked ? "Utterance blocked by guardrails; safe remediation delivered." : utterance },
-    outcome: { status: "applied", masteryBefore: before, masteryAfter: after, blocked },
+    outcome: { status: "applied", masteryBefore: before, masteryAfter: after, blocked, toolsUsed },
     confidence,
   });
 
-  return { action: step.action, utterance, rationale: step.rationale, tutor: tutor.name, rung, masteryBefore: before, masteryAfter: after, traceId: trace.id, blocked };
+  return { action: step.action, utterance, rationale: step.rationale, tutor: tutor.name, rung, masteryBefore: before, masteryAfter: after, traceId: trace.id, blocked, confidence, toolsUsed };
 }

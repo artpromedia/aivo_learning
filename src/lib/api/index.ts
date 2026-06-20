@@ -168,11 +168,18 @@ export const exportIep = (iepId: ID) => call<{ url: string }>(`/api/iep/${encode
 /** Append-only audit trail — every sensitive child-record read/write is logged (Phase E). */
 export const auditLog = (entry: AuditEntry) => call<{ logged: true }>(`/api/audit`, { method: "POST", body: JSON.stringify(entry) });
 
-// ---------- Standards & progress monitoring (StandardsProgress.dc.html) ----------
-export const getLearnerProgress = (id: ID) => resolve<LearnerProgress | null>(fx.learnerProgress(id), null);
-export const flagDecision = (_subjectId: ID, _decisionId: ID) => ok<{ flagged: true }>({ flagged: true });
-export const overrideDecision = (_subjectId: ID, _decisionId: ID) => ok<{ overridden: true }>({ overridden: true });
-export const exportTrace = (_subjectId: ID) => ok<{ url: string }>({ url: "mock://trace.json" });
+// ---------- Standards & progress monitoring (StandardsProgress.dc.html) — REAL backend ----------
+// Staff + read-scoped parent. null = no access / no monitoring series on file.
+export const getLearnerProgress = (id: ID) => call<LearnerProgress | null>(`/api/progress/${encodeURIComponent(id)}`);
+export const flagDecision = (subjectId: ID, decisionId: ID) =>
+  call<{ flagged: true }>(`/api/progress/${encodeURIComponent(subjectId)}/trace/${encodeURIComponent(decisionId)}/flag`, { method: "POST", body: "{}" });
+export const overrideDecision = (subjectId: ID, decisionId: ID) =>
+  call<{ overridden: true }>(`/api/progress/${encodeURIComponent(subjectId)}/trace/${encodeURIComponent(decisionId)}/override`, { method: "POST", body: "{}" });
+export const exportTrace = (subjectId: ID) =>
+  call<{ url: string }>(`/api/progress/${encodeURIComponent(subjectId)}/trace/export`, { method: "POST", body: "{}" });
+/** Record a CBM probe — drives the 4-point rule and the Living-IEP dynamic-update engine. */
+export const recordProbe = (subjectId: ID, seriesId: ID, score: number, task?: string) =>
+  call<{ week: number; score: number }>(`/api/progress/${encodeURIComponent(subjectId)}/probe`, { method: "POST", body: JSON.stringify({ seriesId, score, task }) });
 
 // ---------- Integrations & data (Integrations.dc.html) ----------
 export const getIntegrations = () => resolve<IntegrationsData>(fx.integrationsData, fx.integrationsData);

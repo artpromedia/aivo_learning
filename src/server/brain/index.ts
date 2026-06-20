@@ -4,6 +4,8 @@ export * from "./pedagogy";
 export * from "./tutors";
 export * from "./adaptation";
 export * from "./planner";
+export * from "./subjectBrain";
+export * from "./learningLoop";
 export * from "./guardrails";
 export * from "./trace";
 export * from "./llm";

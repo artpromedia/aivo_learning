@@ -7,7 +7,7 @@ import { and, asc, desc, eq, ilike, or } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
-import { isReadScopedRole } from "../../core/rbac";
+import { assertCanReadLearner } from "../../core/scope";
 import { appendAudit } from "../../core/audit";
 import { publish } from "../../events/bus";
 import { EVENTS } from "../../events/types";
@@ -21,16 +21,8 @@ const initials = (name: string) => name.split(/[\s.]+/).filter(Boolean).slice(0,
 const daysBetween = (a: Date, b: Date) => Math.max(0, Math.round((a.getTime() - b.getTime()) / 86_400_000));
 const tagLabel = (k: string) => (k === "upcoming" ? "Upcoming" : k === "complete" ? "Complete" : "Archived");
 
-/** Verify the actor may read this learner; parents/caregivers are scoped to learners they guard. */
-async function assertCanRead(db: Db, actor: Actor, learnerId: string): Promise<boolean> {
-  const [learner] = await db.select().from(s.learners).where(and(eq(s.learners.tenantId, actor.tenantId), eq(s.learners.id, learnerId)));
-  if (!learner) return false;
-  if (isReadScopedRole(actor.role)) return (learner.guardianIds ?? []).includes(actor.id);
-  return true;
-}
-
 export async function getLivingIep(db: Db, actor: Actor, learnerId: string): Promise<LivingIEP | null> {
-  if (!(await assertCanRead(db, actor, learnerId))) return null;
+  if (!(await assertCanReadLearner(db, actor, learnerId))) return null;
   const [learner] = await db.select().from(s.learners).where(and(eq(s.learners.tenantId, actor.tenantId), eq(s.learners.id, learnerId)));
   const [profile] = await db.select().from(s.iepProfiles).where(and(eq(s.iepProfiles.tenantId, actor.tenantId), eq(s.iepProfiles.learnerId, learnerId)));
   if (!learner || !profile) return null;
@@ -183,7 +175,7 @@ export async function generatePwn(db: Db, actor: Actor, learnerId: string): Prom
 }
 
 export async function exportIep(db: Db, actor: Actor, learnerId: string): Promise<{ url: string }> {
-  if (!(await assertCanRead(db, actor, learnerId))) throw new Error("forbidden");
+  if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "export_iep", resource: "iep", subjectId: learnerId });
   return { url: `export://iep/${learnerId}.pdf` };
 }
