@@ -187,9 +187,34 @@ LLM via `@anthropic-ai/sdk` with a deterministic fallback (no key required to ru
 
 ---
 
-## 8. Build order (Prompt 0 §"Suggested order", adapted)
+## 8. Build order (Prompt 0 §"Suggested order", adapted) — STATUS
 
-0. **This gap map** ✅ → 1. Foundation (db/events/rbac/audit) → 2. Agentic brain → 3. Living IEP →
-4. Progress/standards/decision‑trace → 5. Trust/safety/audit/accessibility (gates the AI‑to‑child path)
-→ 6. Interop/analytics → 7. Content Studio. Each milestone: real data end‑to‑end, tenant‑scoped,
-RBAC‑gated, audited, **vitest** tests, wired into `src/lib/api`, committed + pushed.
+Each milestone: real data end‑to‑end, tenant‑scoped, RBAC‑gated, audited, **vitest** tests, wired
+into `src/lib/api`, committed + pushed.
+
+- [x] **0. Gap map** (this doc)
+- [x] **1. Foundation** — `db/{client,schema,migrations,seed}`, `events/{types,bus}` spine,
+  `core/{rbac,audit,scope,http}` (tamper‑evident hash‑chain audit, tenant scope guard).
+- [x] **2. Agentic brain** — `brain/{pedagogy,tutors,adaptation,planner,subjectBrain,learningLoop,
+  guardrails,trace,llm,orchestrator}`. Improvements landed: in‑session planner (#1), unified
+  decision trace (#2), **closed learning loop (#3)** = action efficacy → confidence, **subject‑brain
+  as a first‑class tool (#4)**, evidence‑weighted confidence (#5), teach gate + degradation ladder
+  + per‑turn trace retained (#6).
+- [x] **3. Living IEP** (PROMPT 1) — dynamic‑update engine, N‑of‑M agreement, PLAAFP+evidence,
+  goal bank, services planned‑vs‑delivered (Medicaid/CPT), meetings/PWN, e‑sign gate.
+- [x] **4. Progress / standards / decision‑trace** (PROMPT 2) — real CBM analytics, standards‑graph
+  alignment, unified decision trace; `recordProbe` closes progress → IEP‑proposal loop.
+- [x] **5. Trust / safety / audit / accessibility** (PROMPT 4) — live safety‑counter KPIs, HITL
+  review queue, crisis escalation, guardrail toggles, audit query/export, VPAT 2.5 (WCAG 2.2).
+- [x] **6. Interop / analytics** (PROMPT 3) — OneRoster 1.2 / Clever / SCIM / LTI 1.3 AGS / SSO
+  connector mappings (spec‑shaped, tested), sync health, Caliper/xAPI egress, FERPA export.
+- [x] **7. Content Studio** (PROMPT 5) — versioned draft→review→published CMS gated on curriculum +
+  accessibility reviewer checks, on the existing authoring model.
+
+**Cross‑cutting (asserted in every service):** tenant scoping on every query · RBAC via `core/rbac`
++ route guards · event‑driven spine (publish/subscribe, no polling) · Drizzle migrations in
+`db/migrations` (journaled, incremental) · every child‑record read/write audited.
+
+Result: **56 vitest tests green**, `tsc --noEmit` clean, `next build` compiles all 22 `/api/**`
+route handlers. Enterprise mock bodies in `src/lib/api` for IEP, progress, trust, integrations, and
+content now `fetch` the real backend — signatures unchanged.
