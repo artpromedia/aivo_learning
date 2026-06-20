@@ -1,47 +1,11 @@
 import {
-  emailShell, brandHeader, heroBand, bodyCard, infoCard, pillButton, trustStrip, brandFooter, esc,
-  HELP_URL, PREFERENCES_URL,
+  emailShell, brandHeader, heroBand, bodyCard, infoCard, pillButton, trustStrip, brandFooter, esc, escUrl,
+  simpleArchetype, statTiles, codeBlock, noticeCard, HELP_URL, PREFERENCES_URL,
 } from "./email-layout.js";
 
-const BRAND_COLOR = "#7C3AED";
+// Brand name used in subject lines + plain-text parts (kept verbatim across the rebrand). All HTML
+// now composes the branded, email-safe archetypes in ./email-layout.
 const BRAND_NAME = "AIVO Learning";
-
-function baseLayout(content: string): string {
-  return `<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <style>
-    body { margin: 0; padding: 0; background: #F5F3FF; font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif; }
-    .container { max-width: 600px; margin: 0 auto; padding: 32px 16px; }
-    .card { background: #fff; border-radius: 16px; padding: 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-    .header { text-align: center; margin-bottom: 24px; }
-    .logo { display: inline-block; width: 48px; height: 48px; border-radius: 24px; background: ${BRAND_COLOR}; color: #fff; font-size: 18px; font-weight: 800; line-height: 48px; text-align: center; letter-spacing: 1px; }
-    .title { font-size: 22px; font-weight: 700; color: #1a1a2e; margin: 16px 0 8px; }
-    .subtitle { font-size: 14px; color: #6b7280; }
-    .body-text { font-size: 15px; line-height: 1.6; color: #374151; }
-    .btn { display: inline-block; padding: 12px 32px; background: ${BRAND_COLOR}; color: #fff; text-decoration: none; border-radius: 12px; font-weight: 700; font-size: 15px; margin: 16px 0; }
-    .footer { text-align: center; margin-top: 24px; font-size: 12px; color: #9ca3af; }
-    .highlight { color: ${BRAND_COLOR}; font-weight: 700; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="card">
-      <div class="header">
-        <div class="logo">A</div>
-      </div>
-      ${content}
-    </div>
-    <div class="footer">
-      <p>&copy; ${new Date().getFullYear()} ${BRAND_NAME}. All rights reserved.</p>
-      <p>AI-powered adaptive learning for every child.</p>
-    </div>
-  </div>
-</body>
-</html>`;
-}
 
 export interface TemplateData {
   [key: string]: unknown;
@@ -223,13 +187,19 @@ function renderCollaborationInvite(data: TemplateData) {
   };
 }
 
+// Archetype 04 (Password reset).
 function renderPasswordReset(data: TemplateData) {
-  const html = baseLayout(`
-    <h1 class="title">Reset Your Password</h1>
-    <p class="body-text">We received a request to reset your password. Click the button below to create a new one:</p>
-    <p style="text-align:center"><a href="${data.resetUrl || "#"}" class="btn">Reset Password</a></p>
-    <p class="body-text" style="font-size:13px;color:#6b7280">This link expires in 1 hour. If you didn't request this, you can safely ignore this email.</p>
-  `);
+  const resetUrl = esc((data.resetUrl as string) || "#");
+  const html = simpleArchetype({
+    subject: "Reset your AIVO password",
+    emoji: "🔒",
+    heading: "Reset your password",
+    subheading: "We received a request to reset your password. Choose a new one with the button below.",
+    cta: { href: resetUrl, label: "Reset password" },
+    notice: { tone: "warn", html: "This link expires in 1 hour. If you didn't request this, you can safely ignore this email — your password won't change." },
+    noticeAfterCta: true,
+    footerLinks: [{ label: "Contact support", href: HELP_URL }],
+  });
   return {
     subject: "Reset your AIVO password",
     html,
@@ -237,14 +207,19 @@ function renderPasswordReset(data: TemplateData) {
   };
 }
 
+// Archetype 01 (Welcome & verify) — verify variant.
 function renderVerifyEmail(data: TemplateData) {
   const name = (data.name as string) || "there";
-  const html = baseLayout(`
-    <h1 class="title">Confirm your email</h1>
-    <p class="body-text">Hi ${name}, thanks for joining ${BRAND_NAME}. Please confirm this is your email address so we can keep your account secure and send you important updates about your child's learning.</p>
-    <p style="text-align:center"><a href="${data.verifyUrl || "#"}" class="btn">Confirm Email</a></p>
-    <p class="body-text" style="font-size:13px;color:#6b7280">This link expires in 24 hours. If you didn't create an ${BRAND_NAME} account, you can safely ignore this email.</p>
-  `);
+  const verifyUrl = esc((data.verifyUrl as string) || "#");
+  const html = simpleArchetype({
+    subject: `Confirm your ${BRAND_NAME} email`,
+    emoji: "✉️",
+    heading: "Confirm your email",
+    subheading: `Hi ${esc(name)}, thanks for joining ${BRAND_NAME}. Confirm this is your email so we can keep your account secure and send important updates about your child's learning.`,
+    cta: { href: verifyUrl, label: "Confirm email" },
+    notice: { tone: "warn", html: `This link expires in 24 hours. If you didn't create an ${BRAND_NAME} account, you can safely ignore this email.` },
+    noticeAfterCta: true,
+  });
   return {
     subject: `Confirm your ${BRAND_NAME} email`,
     html,
@@ -252,20 +227,30 @@ function renderVerifyEmail(data: TemplateData) {
   };
 }
 
+// Archetype 03 (Weekly progress digest).
 function renderProgressReport(data: TemplateData) {
   const learnerName = (data.learnerName as string) || "Your child";
   const period = (data.period as string) || "this week";
-  const html = baseLayout(`
-    <h1 class="title">Weekly Progress Report</h1>
-    <p class="body-text">Here's how <span class="highlight">${learnerName}</span> did ${period}:</p>
-    <table style="width:100%;border-collapse:collapse;margin:16px 0">
-      <tr><td style="padding:8px;border-bottom:1px solid #e5e7eb">Sessions completed</td><td style="padding:8px;border-bottom:1px solid #e5e7eb;text-align:right;font-weight:700">${data.sessions || 0}</td></tr>
-      <tr><td style="padding:8px;border-bottom:1px solid #e5e7eb">XP earned</td><td style="padding:8px;border-bottom:1px solid #e5e7eb;text-align:right;font-weight:700">${data.xp || 0}</td></tr>
-      <tr><td style="padding:8px;border-bottom:1px solid #e5e7eb">Streak</td><td style="padding:8px;border-bottom:1px solid #e5e7eb;text-align:right;font-weight:700">${data.streak || 0} days</td></tr>
-      <tr><td style="padding:8px">Badges earned</td><td style="padding:8px;text-align:right;font-weight:700">${data.badges || 0}</td></tr>
-    </table>
-    <p style="text-align:center"><a href="${data.dashboardUrl || "#"}" class="btn">View Full Report</a></p>
-  `);
+  const dashboardUrl = esc((data.dashboardUrl as string) || "#");
+  const lName = esc(learnerName);
+  const badges = Number(data.badges || 0);
+  const tiles = statTiles([
+    { value: String(data.sessions || 0), label: "sessions", fg: "#7C3AED", bg: "#F3EEFE" },
+    { value: String(data.xp || 0), label: "XP earned", fg: "#0D9488", bg: "#ECFDF5" },
+    { value: `${data.streak || 0}`, label: "day streak", fg: "#D97706", bg: "#FFFBEB" },
+  ]);
+  const rows = [
+    brandHeader({ width: 106 }),
+    `      <tr><td style="padding:22px 40px 0;">
+        <div style="font-family:'Fredoka',Arial,sans-serif;font-weight:700;font-size:23px;color:#0F172A;">${lName}'s ${esc(period)} in learning 🎉</div>
+        <p style="font-family:'Nunito',Arial,sans-serif;font-size:15px;color:#64748B;line-height:1.6;margin:6px 0 0;">A warm snapshot of how ${lName} is growing.</p>
+      </td></tr>`,
+    `      <tr><td style="padding:20px 40px 0;">${tiles}</td></tr>`,
+    `      <tr><td style="padding:18px 40px 0;">${noticeCard(`<b style="color:#0D7E72;">${badges}</b> new badge${badges === 1 ? "" : "s"} earned ${esc(period)}.`)}</td></tr>`,
+    `      <tr><td style="padding:24px 40px 6px;text-align:center;">${pillButton(dashboardUrl, "View full report")}</td></tr>`,
+    brandFooter({ lines: ["You're receiving the weekly digest."], links: [{ label: "Change frequency", href: PREFERENCES_URL }] }),
+  ].join("\n");
+  const html = emailShell({ title: `${learnerName}'s weekly progress report`, preheader: `${learnerName}'s progress ${period}`, cardBg: "#ffffff", rows });
   return {
     subject: `${learnerName}'s weekly progress report`,
     html,
@@ -273,15 +258,23 @@ function renderProgressReport(data: TemplateData) {
   };
 }
 
+// Archetype 09 (Milestone / celebration).
 function renderMilestone(data: TemplateData) {
   const learnerName = (data.learnerName as string) || "Your child";
   const milestone = (data.milestone as string) || "a new milestone";
-  const html = baseLayout(`
-    <h1 class="title">Milestone Achieved!</h1>
-    <p class="body-text"><span class="highlight">${learnerName}</span> just reached <strong>${milestone}</strong>!</p>
-    <p class="body-text">${(data.description as string) || "Keep up the amazing work!"}</p>
-    <p style="text-align:center"><a href="${data.dashboardUrl || "#"}" class="btn">View Achievement</a></p>
-  `);
+  const dashboardUrl = esc((data.dashboardUrl as string) || "#");
+  const description = (data.description as string) || "Keep up the amazing work!";
+  const html = simpleArchetype({
+    subject: `${learnerName} achieved: ${milestone}`,
+    emoji: "🏆",
+    emojiBg: "#FFFBEB",
+    heading: `${esc(learnerName)} earned a new milestone! 🎉`,
+    subheading: `${esc(learnerName)} just achieved <b style="color:#7C3AED;">${esc(milestone)}</b>. A moment worth celebrating together.`,
+    notice: { tone: "quote", html: esc(description) },
+    cta: { href: dashboardUrl, label: "View achievement" },
+    footerLines: ["Celebration emails"],
+    footerLinks: [{ label: "Manage notifications", href: PREFERENCES_URL }],
+  });
   return {
     subject: `${learnerName} achieved: ${milestone}`,
     html,
@@ -289,15 +282,27 @@ function renderMilestone(data: TemplateData) {
   };
 }
 
+// Archetype 10 (Session reminder).
 function renderSessionReminder(data: TemplateData) {
   const learnerName = (data.learnerName as string) || "Your child";
   const tutorName = (data.tutorName as string) || "their tutor";
-  const html = baseLayout(`
-    <h1 class="title">Session Reminder</h1>
-    <p class="body-text">Just a friendly reminder that <span class="highlight">${learnerName}</span> has a session with <strong>${tutorName}</strong> coming up!</p>
-    <p class="body-text">Regular practice helps build strong learning habits.</p>
-    <p style="text-align:center"><a href="${data.sessionUrl || "#"}" class="btn">Start Session</a></p>
-  `);
+  const sessionUrl = esc((data.sessionUrl as string) || "#");
+  const lName = esc(learnerName);
+  const tName = esc(tutorName);
+  const rows = [
+    brandHeader({ width: 106 }),
+    `      <tr><td style="padding:22px 40px 0;">
+        <div style="font-family:'Fredoka',Arial,sans-serif;font-weight:700;font-size:22px;color:#0F172A;">Coming up for ${lName}</div>
+        <p style="font-family:'Nunito',Arial,sans-serif;font-size:15px;color:#64748B;line-height:1.6;margin:6px 0 0;">A learning session with ${tName} is starting soon.</p>
+      </td></tr>`,
+    `      <tr><td style="padding:20px 40px 0;">${infoCard(
+      `<table role="presentation" cellpadding="0" cellspacing="0" width="100%"><tr><td style="width:46px;vertical-align:top;font-size:28px;">🎓</td><td><div style="font-family:'Fredoka',Arial,sans-serif;font-weight:700;font-size:16px;color:#0F172A;">Session with ${tName}</div><div style="font-size:13px;color:#64748B;margin-top:2px;">Regular practice helps build strong learning habits.</div></td></tr></table>`,
+      { bg: "#EFF6FF", border: "#DBEAFE" },
+    )}</td></tr>`,
+    `      <tr><td style="padding:24px 40px 6px;text-align:center;">${pillButton(sessionUrl, "Start session")}</td></tr>`,
+    brandFooter({ lines: ["Reminders"], links: [{ label: "Change schedule", href: PREFERENCES_URL }] }),
+  ].join("\n");
+  const html = emailShell({ title: `Reminder: ${learnerName}'s session with ${tutorName}`, preheader: `${learnerName} has a session with ${tutorName} coming up`, cardBg: "#ffffff", rows });
   return {
     subject: `Reminder: ${learnerName}'s session with ${tutorName}`,
     html,
@@ -305,15 +310,18 @@ function renderSessionReminder(data: TemplateData) {
   };
 }
 
+// Archetype 07 (Action-needed · IEP & clinical) — informational goal update.
 function renderIEPUpdate(data: TemplateData) {
   const learnerName = (data.learnerName as string) || "Your child";
   const goalName = (data.goalName as string) || "an IEP goal";
-  const html = baseLayout(`
-    <h1 class="title">IEP Goal Update</h1>
-    <p class="body-text">There's an update on <span class="highlight">${learnerName}</span>'s IEP goal: <strong>${goalName}</strong></p>
-    <p class="body-text">${(data.update as string) || "Progress has been recorded."}</p>
-    <p style="text-align:center"><a href="${data.iepUrl || "#"}" class="btn">View IEP Goals</a></p>
-  `);
+  const iepUrl = esc((data.iepUrl as string) || "#");
+  const html = simpleArchetype({
+    subject: `IEP update for ${learnerName}: ${goalName}`,
+    heading: `Update on ${esc(learnerName)}'s IEP goal`,
+    subheading: `<b style="color:#0F172A;">${esc(goalName)}</b>`,
+    bodyHtml: `<div style="text-align:center;">${esc((data.update as string) || "Progress has been recorded.")}</div>`,
+    cta: { href: iepUrl, label: "View IEP goals" },
+  });
   return {
     subject: `IEP update for ${learnerName}: ${goalName}`,
     html,
@@ -326,12 +334,15 @@ function renderRecommendationPending(data: TemplateData) {
   const count = Number(data.count ?? 1);
   const topTitle = (data.topTitle as string) || "a learning plan update";
   const plural = count > 1;
-  const html = baseLayout(`
-    <h1 class="title">Approval needed: learning plan update${plural ? "s" : ""}</h1>
-    <p class="body-text">AIVO has ${plural ? `${count} recommendations` : "a recommendation"} ready for <span class="highlight">${learnerName}</span> — starting with: <strong>${topTitle}</strong>.</p>
-    <p class="body-text">Nothing changes until you approve it. Review the evidence and approve, adjust, or decline.</p>
-    <p style="text-align:center"><a href="${data.reviewUrl || "#"}" class="btn">Review recommendation${plural ? "s" : ""}</a></p>
-  `);
+  const reviewUrl = esc((data.reviewUrl as string) || "#");
+  const html = simpleArchetype({
+    subject: plural ? `${count} learning recommendations await your approval for ${learnerName}` : `A learning recommendation awaits your approval for ${learnerName}`,
+    banner: "⏳ APPROVAL NEEDED",
+    heading: `Approval needed: learning plan update${plural ? "s" : ""}`,
+    subheading: `AIVO has ${plural ? `${count} recommendations` : "a recommendation"} ready for <b style="color:#0F172A;">${esc(learnerName)}</b> — starting with <b style="color:#7C3AED;">${esc(topTitle)}</b>.`,
+    bodyHtml: `<div style="text-align:center;">Nothing changes until you approve it. Review the evidence and approve, adjust, or decline.</div>`,
+    cta: { href: reviewUrl, label: `Review recommendation${plural ? "s" : ""}` },
+  });
   return {
     subject: plural
       ? `${count} learning recommendations await your approval for ${learnerName}`
@@ -341,18 +352,21 @@ function renderRecommendationPending(data: TemplateData) {
   };
 }
 
+// Archetype 06 (MFA / verification code).
 function renderMfaCode(data: TemplateData) {
   const code = (data.code as string) || "000000";
   const name = (data.name as string) || "there";
-  const html = baseLayout(`
-    <h1 class="title">Your Verification Code</h1>
-    <p class="body-text">Hi ${name},</p>
-    <p class="body-text">Use the following code to complete your sign-in. This code expires in 10 minutes.</p>
-    <div style="text-align:center;margin:24px 0">
-      <div style="display:inline-block;padding:16px 40px;background:#F5F3FF;border-radius:12px;letter-spacing:8px;font-size:32px;font-weight:800;color:${BRAND_COLOR};font-family:monospace">${code}</div>
-    </div>
-    <p class="body-text" style="font-size:13px;color:#6b7280">If you didn't request this code, please ignore this email or contact support if you believe your account has been compromised.</p>
-  `);
+  const rows = [
+    brandHeader({ bordered: true }),
+    `      <tr><td style="padding:34px 40px 0;text-align:center;">
+        <div class="em-h1" style="font-family:'Fredoka',Arial,sans-serif;font-weight:700;font-size:22px;color:#0F172A;">Your verification code</div>
+        <p style="font-family:'Nunito',Arial,sans-serif;font-size:15px;color:#64748B;line-height:1.6;margin:8px 0 0;">Hi ${esc(name)}, use this code to complete your sign-in. It expires in 10 minutes.</p>
+      </td></tr>`,
+    codeBlock(esc(code)),
+    `      <tr><td style="padding:24px 40px 0;">${noticeCard("AIVO will never ask you for this code. If you didn't request it, you can ignore this email — or contact support if you believe your account has been compromised.", "warn")}</td></tr>`,
+    brandFooter({ topBorder: true, links: [{ label: "Contact support", href: HELP_URL }] }),
+  ].join("\n");
+  const html = emailShell({ title: `${code} is your ${BRAND_NAME} verification code`, preheader: "Your verification code", cardBg: "#ffffff", rows });
   return {
     subject: `${code} is your ${BRAND_NAME} verification code`,
     html,
@@ -360,12 +374,24 @@ function renderMfaCode(data: TemplateData) {
   };
 }
 
+// Archetype 12 (Generic notification · base shell).
 function renderGeneric(data: TemplateData) {
-  const html = baseLayout(`
-    <h1 class="title">${(data.title as string) || "Notification"}</h1>
-    <p class="body-text">${(data.message as string) || ""}</p>
-    ${data.actionUrl ? `<p style="text-align:center"><a href="${data.actionUrl}" class="btn">${(data.actionText as string) || "View"}</a></p>` : ""}
-  `);
+  const title = esc((data.title as string) || "Notification");
+  const message = esc((data.message as string) || "");
+  const actionUrl = data.actionUrl ? esc(data.actionUrl as string) : "";
+  const actionText = esc((data.actionText as string) || "View");
+  const rows = [
+    brandHeader({ width: 106, bordered: true }),
+    `      <tr><td style="padding:30px 40px 0;">
+        <div style="font-family:'Fredoka',Arial,sans-serif;font-weight:700;font-size:21px;color:#0F172A;line-height:1.3;">${title}</div>
+        ${message ? `<p style="font-family:'Nunito',Arial,sans-serif;font-size:15px;color:#475569;line-height:1.65;margin:12px 0 0;">${message}</p>` : ""}
+      </td></tr>`,
+    actionUrl ? `      <tr><td style="padding:22px 40px 6px;text-align:center;">${pillButton(actionUrl, actionText)}</td></tr>` : "",
+    brandFooter({ topBorder: true, lines: [`${BRAND_NAME} · Washington, DC`], links: [{ label: "Email preferences", href: PREFERENCES_URL }] }),
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const html = emailShell({ title: (data.subject as string) || (data.title as string) || "AIVO Notification", cardBg: "#ffffff", rows });
   return {
     subject: (data.subject as string) || (data.title as string) || "AIVO Notification",
     html,
@@ -376,14 +402,16 @@ function renderGeneric(data: TemplateData) {
 function renderDistrictAdminInvite(data: TemplateData) {
   const name = (data.name as string) || "there";
   const districtName = (data.districtName as string) || "your district";
-  const inviteUrl = (data.inviteUrl as string) || "#";
-  const html = baseLayout(`
-    <h1 class="title">You've been invited as a district administrator</h1>
-    <p class="body-text">Hi ${name},</p>
-    <p class="body-text">You've been invited to join <span class="highlight">${districtName}</span> on AIVO Learning as a district administrator. This role gives you the ability to manage schools, classrooms, staff, and learner rosters across the district.</p>
-    <p style="text-align:center"><a href="${inviteUrl}" class="btn">Accept Invitation</a></p>
-    <p class="body-text" style="font-size:13px;color:#6b7280">This invitation expires in 72 hours. After accepting, you'll be asked to set a password and enroll in multi-factor authentication. If you weren't expecting this, you can safely ignore this email.</p>
-  `);
+  const inviteUrl = esc((data.inviteUrl as string) || "#");
+  const html = simpleArchetype({
+    subject: `You're invited to administer ${districtName} on AIVO Learning`,
+    heading: "You've been invited as a district administrator",
+    subheading: `Hi ${esc(name)} — you've been invited to join <b style="color:#0F172A;">${esc(districtName)}</b> on ${BRAND_NAME} as a district administrator.`,
+    bodyHtml: `<div style="text-align:center;">This role lets you manage schools, classrooms, staff, and learner rosters across the district.</div>`,
+    cta: { href: inviteUrl, label: "Accept invitation" },
+    notice: { html: "This invitation expires in 72 hours. After accepting, you'll set a password and enroll in multi-factor authentication. If you weren't expecting this, you can safely ignore this email." },
+    noticeAfterCta: true,
+  });
   return {
     subject: `You're invited to administer ${districtName} on AIVO Learning`,
     html,
@@ -395,15 +423,17 @@ function renderParentInvite(data: TemplateData) {
   const name = (data.name as string) || "there";
   const districtName = (data.districtName as string) || "your school district";
   const schoolName = (data.schoolName as string) || "";
-  const inviteUrl = (data.inviteUrl as string) || "#";
+  const inviteUrl = esc((data.inviteUrl as string) || "#");
   const where = schoolName ? `${schoolName} (${districtName})` : districtName;
-  const html = baseLayout(`
-    <h1 class="title">You've been invited to ${BRAND_NAME}</h1>
-    <p class="body-text">Hi ${name},</p>
-    <p class="body-text"><span class="highlight">${where}</span> has invited you to join ${BRAND_NAME} as a parent. Once you accept, you can add your learner and get them started with personalized, adaptive learning.</p>
-    <p style="text-align:center"><a href="${inviteUrl}" class="btn">Accept Invitation</a></p>
-    <p class="body-text" style="font-size:13px;color:#6b7280">This invitation expires in 72 hours. After accepting, you'll set your own password — no temporary password is ever emailed. If you weren't expecting this, you can safely ignore this email.</p>
-  `);
+  const html = simpleArchetype({
+    subject: `You're invited to join ${where} on ${BRAND_NAME}`,
+    heading: `You've been invited to ${BRAND_NAME}`,
+    subheading: `Hi ${esc(name)} — <b style="color:#0F172A;">${esc(where)}</b> has invited you to join ${BRAND_NAME} as a parent.`,
+    bodyHtml: `<div style="text-align:center;">Once you accept, you can add your learner and get them started with personalized, adaptive learning.</div>`,
+    cta: { href: inviteUrl, label: "Accept invitation" },
+    notice: { html: "This invitation expires in 72 hours. After accepting, you'll set your own password — no temporary password is ever emailed. If you weren't expecting this, you can safely ignore this email." },
+    noticeAfterCta: true,
+  });
   return {
     subject: `You're invited to join ${where} on ${BRAND_NAME}`,
     html,
@@ -424,13 +454,14 @@ function renderTrialEnding(data: TemplateData) {
           ? "tomorrow"
           : `in ${daysLeft} days`
       : `on ${trialEndDate}`;
-  const html = baseLayout(`
-    <h1 class="title">Your AIVO free trial ends ${whenText}</h1>
-    <p class="body-text">Hi ${name},</p>
-    <p class="body-text">Your AIVO Learning free trial ends <span class="highlight">${whenText}</span> (${trialEndDate}). To keep your learner's personalized tutors, Brain Clone, and progress without interruption, add a plan before it ends.</p>
-    <p style="text-align:center"><a href="${renewalUrl}" class="btn">Choose a plan</a></p>
-    <p class="body-text" style="font-size:13px;color:#6b7280">If you've already added a plan, you can ignore this email. Paid plans include a 30-day money-back guarantee.</p>
-  `);
+  const html = simpleArchetype({
+    subject: `Your AIVO free trial ends ${whenText}`,
+    heading: `Your free trial ends ${esc(whenText)}`,
+    subheading: `Hi ${esc(name)} — your ${BRAND_NAME} free trial ends <b style="color:#0F172A;">${esc(whenText)}</b> (${esc(trialEndDate)}). To keep your learner's personalized tutors, Brain Clone, and progress without interruption, add a plan before it ends.`,
+    notice: { tone: "neutral", html: `✓&nbsp;&nbsp;Personalized AI tutors &nbsp;&nbsp; ✓&nbsp;&nbsp;Brain Clone &nbsp;&nbsp; ✓&nbsp;&nbsp;Saved progress` },
+    cta: { href: esc(renewalUrl), label: "Choose a plan" },
+    footerLines: ["If you've already added a plan, you can ignore this email. Paid plans include a 30-day money-back guarantee."],
+  });
   return {
     subject: `Your AIVO free trial ends ${whenText}`,
     html,
@@ -441,14 +472,16 @@ function renderTrialEnding(data: TemplateData) {
 function renderSchoolAdminInvite(data: TemplateData) {
   const name = (data.name as string) || "there";
   const schoolName = (data.schoolName as string) || "your school";
-  const inviteUrl = (data.inviteUrl as string) || "#";
-  const html = baseLayout(`
-    <h1 class="title">You've been invited as a school administrator</h1>
-    <p class="body-text">Hi ${name},</p>
-    <p class="body-text">You've been invited to administer <span class="highlight">${schoolName}</span> on AIVO Learning. School admins manage teachers, classrooms, and staff within a single school.</p>
-    <p style="text-align:center"><a href="${inviteUrl}" class="btn">Accept Invitation</a></p>
-    <p class="body-text" style="font-size:13px;color:#6b7280">This invitation expires in 72 hours. After accepting, you'll be asked to set a password and enroll in multi-factor authentication. If you weren't expecting this, you can safely ignore this email.</p>
-  `);
+  const inviteUrl = esc((data.inviteUrl as string) || "#");
+  const html = simpleArchetype({
+    subject: `You're invited to administer ${schoolName} on AIVO Learning`,
+    heading: "You've been invited as a school administrator",
+    subheading: `Hi ${esc(name)} — you've been invited to administer <b style="color:#0F172A;">${esc(schoolName)}</b> on ${BRAND_NAME}.`,
+    bodyHtml: `<div style="text-align:center;">School admins manage teachers, classrooms, and staff within a single school.</div>`,
+    cta: { href: inviteUrl, label: "Accept invitation" },
+    notice: { html: "This invitation expires in 72 hours. After accepting, you'll set a password and enroll in multi-factor authentication. If you weren't expecting this, you can safely ignore this email." },
+    noticeAfterCta: true,
+  });
   return {
     subject: `You're invited to administer ${schoolName} on AIVO Learning`,
     html,
@@ -459,14 +492,16 @@ function renderSchoolAdminInvite(data: TemplateData) {
 function renderTeacherInvite(data: TemplateData) {
   const name = (data.name as string) || "there";
   const schoolName = (data.schoolName as string) || "your school";
-  const inviteUrl = (data.inviteUrl as string) || "#";
-  const html = baseLayout(`
-    <h1 class="title">You've been invited to teach on AIVO Learning</h1>
-    <p class="body-text">Hi ${name},</p>
-    <p class="body-text">You've been invited to join <span class="highlight">${schoolName}</span> on AIVO Learning as a teacher. You'll be able to manage your classes, lesson plans, and learners.</p>
-    <p style="text-align:center"><a href="${inviteUrl}" class="btn">Accept Invitation</a></p>
-    <p class="body-text" style="font-size:13px;color:#6b7280">This invitation expires in 72 hours. After accepting, you'll be asked to set a password. If you weren't expecting this, you can safely ignore this email.</p>
-  `);
+  const inviteUrl = esc((data.inviteUrl as string) || "#");
+  const html = simpleArchetype({
+    subject: `You're invited to teach at ${schoolName} on AIVO Learning`,
+    heading: "You've been invited to teach on AIVO Learning",
+    subheading: `Hi ${esc(name)} — you've been invited to join <b style="color:#0F172A;">${esc(schoolName)}</b> on ${BRAND_NAME} as a teacher.`,
+    bodyHtml: `<div style="text-align:center;">You'll be able to manage your classes, lesson plans, and learners.</div>`,
+    cta: { href: inviteUrl, label: "Accept invitation" },
+    notice: { html: "This invitation expires in 72 hours. After accepting, you'll set a password. If you weren't expecting this, you can safely ignore this email." },
+    noticeAfterCta: true,
+  });
   return {
     subject: `You're invited to teach at ${schoolName} on AIVO Learning`,
     html,
@@ -480,14 +515,14 @@ function renderTeacherInviteParent(data: TemplateData) {
   const childName = (data.childName as string) || "your child";
   const acceptUrl = (data.acceptUrl as string) || "#";
   const notes = (data.notes as string) || "";
-  const html = baseLayout(`
-    <h1 class="title">${teacherName} would like to connect with you about ${childName}</h1>
-    <p class="body-text">Hi,</p>
-    <p class="body-text"><strong>${teacherName}</strong> at <span class="highlight">${schoolName}</span> has invited you to connect on AIVO Learning so they can share progress, observations, and goals for <strong>${childName}</strong> with you.</p>
-    ${notes ? `<p class="body-text" style="background:#F5F3FF;padding:12px 16px;border-radius:8px;border-left:3px solid ${BRAND_COLOR};"><em>"${notes}"</em></p>` : ""}
-    <p style="text-align:center"><a href="${acceptUrl}" class="btn">Accept invitation</a></p>
-    <p class="body-text" style="font-size:13px;color:#6b7280">This invitation expires in 72 hours. Sign in with the email this message was sent to. If you weren't expecting this, you can safely ignore the email.</p>
-  `);
+  const html = simpleArchetype({
+    subject: `${teacherName} at ${schoolName} invited you to connect about ${childName}`,
+    heading: `${esc(teacherName)} would like to connect with you about ${esc(childName)}`,
+    subheading: `<b style="color:#0F172A;">${esc(teacherName)}</b> at <b style="color:#0F172A;">${esc(schoolName)}</b> has invited you to connect on ${BRAND_NAME} so they can share progress, observations, and goals for ${esc(childName)} with you.`,
+    notice: notes ? { tone: "quote", html: `“${esc(notes)}”` } : undefined,
+    cta: { href: esc(acceptUrl), label: "Accept invitation" },
+    footerLines: ["This invitation expires in 72 hours. Sign in with the email this message was sent to. If you weren't expecting this, you can safely ignore it."],
+  });
   return {
     subject: `${teacherName} at ${schoolName} invited you to connect about ${childName}`,
     html,
@@ -511,17 +546,19 @@ function renderContributionNudge(data: TemplateData) {
       : kind === "therapist"
         ? "clinical view"
         : "everyday view";
-  const html = baseLayout(`
-    <h1 class="title">${learnerName}'s plan is waiting on your perspective</h1>
-    <p class="body-text">${inviterName} invited you to ${learnerName}'s learning team, and you're in — thank you.</p>
-    <p class="body-text">When you're ready, about <strong>10 minutes</strong> of your ${roleWord} helps shape ${learnerName}'s learning plan. There are no wrong answers — just what you see.</p>
-    <p style="text-align:center"><a href="${contributeUrl}" class="btn">Add my perspective</a></p>
-    <p class="body-text" style="font-size:13px;color:#6b7280">No rush, and no pressure — you can do this whenever it suits you.${
-      unsubscribeUrl
-        ? ` If you'd rather not get these reminders, <a href="${unsubscribeUrl}" style="color:#6b7280;text-decoration:underline">turn them off</a>.`
-        : ""
-    }</p>
-  `);
+  const html = simpleArchetype({
+    subject: `${learnerName}'s family invited you — 10 minutes of your perspective shapes their learning plan`,
+    heading: `${esc(learnerName)}'s plan is waiting on your perspective`,
+    subheading: `${esc(inviterName)} invited you to ${esc(learnerName)}'s learning team, and you're in — thank you.`,
+    bodyHtml: `<div style="text-align:center;">When you're ready, about <b>10 minutes</b> of your ${roleWord} helps shape ${esc(learnerName)}'s learning plan. There are no wrong answers — just what you see.</div>`,
+    cta: { href: escUrl(contributeUrl), label: "Add my perspective" },
+    footerLines: [
+      `No rush, and no pressure — you can do this whenever it suits you.${
+        unsubscribeUrl ? ` If you'd rather not get these reminders, <a href="${escUrl(unsubscribeUrl)}" style="color:#94A3B8;text-decoration:underline;">turn them off</a>.` : ""
+      }`,
+    ],
+    footerLinks: [],
+  });
   return {
     subject: `${learnerName}'s family invited you — 10 minutes of your perspective shapes their learning plan`,
     html,
@@ -544,13 +581,15 @@ function renderInviteExpiryWarning(data: TemplateData) {
         ? "within the hour"
         : `in about ${hoursLeft} hours`
       : "soon";
-  const html = baseLayout(`
-    <h1 class="title">${teacherName}'s invitation expires ${whenText}</h1>
-    <p class="body-text"><strong>${teacherName}</strong> invited you to connect on AIVO Learning about <strong>${learnerName}</strong>. That invitation link expires <span class="highlight">${whenText}</span>.</p>
-    <p class="body-text">Accepting takes a minute and lets the two of you share progress, observations, and goals for ${learnerName}.</p>
-    <p style="text-align:center"><a href="${acceptUrl}" class="btn">Accept before it expires</a></p>
-    <p class="body-text" style="font-size:13px;color:#6b7280">If the link has already expired, ask ${teacherName} to send a fresh one. If you weren't expecting this, you can safely ignore this email.</p>
-  `);
+  const html = simpleArchetype({
+    subject: `Reminder: ${teacherName}'s invitation about ${learnerName} expires ${whenText}`,
+    banner: "⏳ EXPIRING SOON",
+    heading: `${esc(teacherName)}'s invitation expires ${esc(whenText)}`,
+    subheading: `<b>${esc(teacherName)}</b> invited you to connect on ${BRAND_NAME} about <b>${esc(learnerName)}</b>. That invitation link expires <b style="color:#B45309;">${esc(whenText)}</b>.`,
+    bodyHtml: `<div style="text-align:center;">Accepting takes a minute and lets the two of you share progress, observations, and goals for ${esc(learnerName)}.</div>`,
+    cta: { href: escUrl(acceptUrl), label: "Accept before it expires" },
+    footerLines: [`If the link has already expired, ask ${esc(teacherName)} to send a fresh one. If you weren't expecting this, you can safely ignore this email.`],
+  });
   return {
     subject: `Reminder: ${teacherName}'s invitation about ${learnerName} expires ${whenText}`,
     html,
@@ -566,17 +605,17 @@ function renderBrainProfileReady(data: TemplateData) {
   const learnerName = (data.learnerName as string) || "your learner";
   const reviewUrl = (data.reviewUrl as string) || "#";
   const unsubscribeUrl = (data.unsubscribeUrl as string) || "";
-  const html = baseLayout(`
-    <h1 class="title">${learnerName}'s learning profile is ready</h1>
-    <p class="body-text"><strong>${learnerName}</strong> finished their Discovery Adventure. We've drafted ${learnerName}'s learning profile — it's waiting for you to review it.</p>
-    <p class="body-text">You'll see what we learned about how ${learnerName} likes to learn, the supports we suggest, and where they're already strong. Nothing starts until you've had a look and approved it.</p>
-    <p style="text-align:center"><a href="${reviewUrl}" class="btn">See what we learned</a></p>
-    <p class="body-text" style="font-size:13px;color:#6b7280">Take your time — there's no deadline.${
-      unsubscribeUrl
-        ? ` If you'd rather not get these emails, <a href="${unsubscribeUrl}" style="color:#6b7280;text-decoration:underline">turn them off</a>.`
-        : ""
-    }</p>
-  `);
+  const lName = esc(learnerName);
+  const body = `<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1E293B;text-align:center;"><b>${lName}</b> finished their Discovery Adventure. We've drafted ${lName}'s learning profile — it's waiting for you to review it.</p>
+    <p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:#475569;text-align:center;">You'll see what we learned about how ${lName} likes to learn, the supports we suggest, and where they're already strong. Nothing starts until you've had a look and approved it.</p>
+    <div style="text-align:center;">${pillButton(escUrl(reviewUrl), "See what we learned")}</div>`;
+  const rows = [
+    brandHeader({ width: 118 }),
+    heroBand({ emoji: "🧠", title: `${lName}'s learning profile is ready`, subtitle: "A digital twin of how they learn best — built from your input and their first activities." }),
+    bodyCard(body),
+    brandFooter({ lines: [`Take your time — there's no deadline.${unsubscribeUrl ? ` If you'd rather not get these emails, <a href="${escUrl(unsubscribeUrl)}" style="color:#94A3B8;text-decoration:underline;">turn them off</a>.` : ""}`], links: [] }),
+  ].join("\n");
+  const html = emailShell({ title: `${learnerName}'s learning profile is ready for you to review`, preheader: `${learnerName}'s profile is ready to review`, pageBg: "#F1F5F9", cardBg: "#F1F5F9", rows });
   return {
     subject: `${learnerName}'s learning profile is ready for you to review`,
     html,
@@ -594,17 +633,17 @@ function renderBrainProfileChanged(data: TemplateData) {
   const summary = (data.summary as string) || `We adjusted ${learnerName}'s supports.`;
   const reviewUrl = (data.reviewUrl as string) || "#";
   const unsubscribeUrl = (data.unsubscribeUrl as string) || "";
-  const html = baseLayout(`
-    <h1 class="title">We adjusted ${learnerName}'s supports — take a look</h1>
-    <p class="body-text">${summary}</p>
-    <p class="body-text">${learnerName}'s lessons are carrying on as usual. When you have a moment, have a look at what changed and let us know it looks right — or adjust it.</p>
-    <p style="text-align:center"><a href="${reviewUrl}" class="btn">See what changed</a></p>
-    <p class="body-text" style="font-size:13px;color:#6b7280">There's no rush, and nothing is paused.${
-      unsubscribeUrl
-        ? ` If you'd rather not get these emails, <a href="${unsubscribeUrl}" style="color:#6b7280;text-decoration:underline">turn them off</a>.`
-        : ""
-    }</p>
-  `);
+  const lName = esc(learnerName);
+  const body = `<p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#1E293B;text-align:center;">${esc(summary)}</p>
+    <p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:#475569;text-align:center;">${lName}'s lessons are carrying on as usual. When you have a moment, have a look at what changed and let us know it looks right — or adjust it.</p>
+    <div style="text-align:center;">${pillButton(escUrl(reviewUrl), "See what changed")}</div>`;
+  const rows = [
+    brandHeader({ width: 118 }),
+    heroBand({ emoji: "🧠", title: `We adjusted ${lName}'s supports`, subtitle: "Take a look — nothing is paused." }),
+    bodyCard(body),
+    brandFooter({ lines: [`There's no rush, and nothing is paused.${unsubscribeUrl ? ` If you'd rather not get these emails, <a href="${escUrl(unsubscribeUrl)}" style="color:#94A3B8;text-decoration:underline;">turn them off</a>.` : ""}`], links: [] }),
+  ].join("\n");
+  const html = emailShell({ title: `A quick update to ${learnerName}'s learning profile`, preheader: `A quick update to ${learnerName}'s profile`, pageBg: "#F1F5F9", cardBg: "#F1F5F9", rows });
   return {
     subject: `A quick update to ${learnerName}'s learning profile`,
     html,
@@ -624,17 +663,18 @@ function renderBrainChangesReminder(data: TemplateData) {
   const unsubscribeUrl = (data.unsubscribeUrl as string) || "";
   const changeWord = count === 1 ? "an update" : `${count} updates`;
   const itWord = count === 1 ? "it" : "them";
-  const html = baseLayout(`
-    <h1 class="title">${changeWord.charAt(0).toUpperCase() + changeWord.slice(1)} to ${learnerName}'s profile is waiting for you</h1>
-    <p class="body-text">A little while ago we adjusted ${learnerName}'s learning profile, and ${itWord} ${count === 1 ? "is" : "are"} still waiting for your review.</p>
-    <p class="body-text">Nothing is paused — ${learnerName}'s lessons are running as usual. Reviewing takes a moment and helps us keep the profile matched to ${learnerName}.</p>
-    <p style="text-align:center"><a href="${reviewUrl}" class="btn">Review what changed</a></p>
-    <p class="body-text" style="font-size:13px;color:#6b7280">This is the only reminder we'll send about ${itWord}.${
-      unsubscribeUrl
-        ? ` If you'd rather not get these emails, <a href="${unsubscribeUrl}" style="color:#6b7280;text-decoration:underline">turn them off</a>.`
-        : ""
-    }</p>
-  `);
+  const lName = esc(learnerName);
+  const titleText = `${changeWord.charAt(0).toUpperCase() + changeWord.slice(1)} to ${lName}'s profile is waiting for you`;
+  const body = `<p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#1E293B;text-align:center;">A little while ago we adjusted ${lName}'s learning profile, and ${itWord} ${count === 1 ? "is" : "are"} still waiting for your review.</p>
+    <p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:#475569;text-align:center;">Nothing is paused — ${lName}'s lessons are running as usual. Reviewing takes a moment and helps us keep the profile matched to ${lName}.</p>
+    <div style="text-align:center;">${pillButton(escUrl(reviewUrl), "Review what changed")}</div>`;
+  const rows = [
+    brandHeader({ width: 118 }),
+    heroBand({ emoji: "🧠", title: titleText }),
+    bodyCard(body),
+    brandFooter({ lines: [`This is the only reminder we'll send about ${itWord}.${unsubscribeUrl ? ` If you'd rather not get these emails, <a href="${escUrl(unsubscribeUrl)}" style="color:#94A3B8;text-decoration:underline;">turn them off</a>.` : ""}`], links: [] }),
+  ].join("\n");
+  const html = emailShell({ title: `${changeWord.charAt(0).toUpperCase() + changeWord.slice(1)} to ${learnerName}'s profile is waiting for your review`, preheader: titleText, pageBg: "#F1F5F9", cardBg: "#F1F5F9", rows });
   return {
     subject: `${changeWord.charAt(0).toUpperCase() + changeWord.slice(1)} to ${learnerName}'s profile is waiting for your review`,
     html,
@@ -650,15 +690,15 @@ function renderStaffCredentials(data: TemplateData) {
   const schoolName = (data.schoolName as string) || "your school";
   const tempPassword = (data.tempPassword as string) || "";
   const loginUrl = (data.loginUrl as string) || "#";
-  const html = baseLayout(`
-    <h1 class="title">Your AIVO Learning account is ready</h1>
-    <p class="body-text">Hi ${name},</p>
-    <p class="body-text">An administrator has created an AIVO Learning account for you as a ${roleLabel} at <span class="highlight">${schoolName}</span>.</p>
-    <p class="body-text"><strong>Temporary password:</strong></p>
-    <p style="text-align:center;font-family:monospace;font-size:18px;background:#F3F4F6;padding:12px 16px;border-radius:8px;letter-spacing:1px;">${tempPassword}</p>
-    <p style="text-align:center"><a href="${loginUrl}" class="btn">Sign in</a></p>
-    <p class="body-text" style="font-size:13px;color:#6b7280">You'll be required to change this password the first time you sign in. If you weren't expecting this email, please contact your school administrator.</p>
-  `);
+  const html = simpleArchetype({
+    subject: `Your AIVO Learning account is ready`,
+    heading: "Your AIVO Learning account is ready",
+    subheading: `Hi ${esc(name)} — an administrator has created an account for you as a ${esc(roleLabel)} at <b style="color:#0F172A;">${esc(schoolName)}</b>.`,
+    bodyHtml: `<div style="text-align:center;font-size:13px;color:#64748B;margin-bottom:8px;">Temporary password</div><div style="text-align:center;"><span style="display:inline-block;font-family:'JetBrains Mono','Courier New',monospace;font-size:18px;letter-spacing:2px;background:#F3EEFE;border:1px solid #E4D9FA;border-radius:10px;padding:12px 20px;color:#5B21B6;">${esc(tempPassword)}</span></div>`,
+    cta: { href: escUrl(loginUrl), label: "Sign in" },
+    notice: { tone: "warn", html: "You'll be required to change this password the first time you sign in. If you weren't expecting this email, please contact your school administrator." },
+    noticeAfterCta: true,
+  });
   return {
     subject: `Your AIVO Learning account is ready`,
     html,
@@ -668,14 +708,16 @@ function renderStaffCredentials(data: TemplateData) {
 
 function renderIepInReviewParent(data: TemplateData) {
   const learnerName = (data.learnerName as string) || "your child";
-  const iepUrl = (data.iepUrl as string) || "#";
-  const html = baseLayout(`
-    <h1 class="title">Action needed: review and sign ${learnerName}'s IEP</h1>
-    <p class="body-text">${learnerName}'s case manager has prepared a draft IEP and is ready for your review.</p>
-    <p class="body-text">Please read each section carefully, leave any comments or questions for the team, and add your signature when you're ready.</p>
-    <p style="text-align:center"><a href="${iepUrl}" class="btn">Review and sign</a></p>
-    <p class="body-text" style="font-size:13px;color:#6b7280">The IEP becomes active only once all required team members have signed.</p>
-  `);
+  const iepUrl = escUrl((data.iepUrl as string) || "#");
+  const html = simpleArchetype({
+    subject: `Action needed: review and sign ${learnerName}'s IEP`,
+    banner: "⏳ ACTION NEEDED",
+    heading: `Review and sign ${esc(learnerName)}'s IEP`,
+    subheading: `${esc(learnerName)}'s case manager has prepared a draft IEP and is ready for your review.`,
+    bodyHtml: `<div style="text-align:center;">Please read each section carefully, leave any comments or questions for the team, and add your signature when you're ready.</div>`,
+    cta: { href: iepUrl, label: "Review and sign" },
+    footerLines: ["The IEP becomes active only once all required team members have signed."],
+  });
   return {
     subject: `Action needed: review and sign ${learnerName}'s IEP`,
     html,
@@ -685,13 +727,16 @@ function renderIepInReviewParent(data: TemplateData) {
 
 function renderIepFinalisedParent(data: TemplateData) {
   const learnerName = (data.learnerName as string) || "your child";
-  const iepUrl = (data.iepUrl as string) || "#";
-  const html = baseLayout(`
-    <h1 class="title">${learnerName}'s IEP is now active</h1>
-    <p class="body-text">All required signatures are in. ${learnerName}'s IEP is finalised and active.</p>
-    <p class="body-text">You can revisit the document any time to track progress on goals.</p>
-    <p style="text-align:center"><a href="${iepUrl}" class="btn">View active IEP</a></p>
-  `);
+  const iepUrl = escUrl((data.iepUrl as string) || "#");
+  const html = simpleArchetype({
+    subject: `${learnerName}'s IEP is now active`,
+    emoji: "✅",
+    emojiBg: "#ECFDF5",
+    heading: `${esc(learnerName)}'s IEP is now active`,
+    subheading: `All required signatures are in. ${esc(learnerName)}'s IEP is finalised and active.`,
+    bodyHtml: `<div style="text-align:center;">You can revisit the document any time to track progress on goals.</div>`,
+    cta: { href: iepUrl, label: "View active IEP" },
+  });
   return {
     subject: `${learnerName}'s IEP is now active`,
     html,
@@ -703,14 +748,14 @@ function renderIepCommentMention(data: TemplateData) {
   const name = (data.name as string) || "there";
   const section = (data.section as string) || "the IEP";
   const snippet = (data.snippet as string) || "";
-  const iepUrl = (data.iepUrl as string) || "#";
-  const html = baseLayout(`
-    <h1 class="title">You were mentioned in an IEP comment</h1>
-    <p class="body-text">Hi ${name},</p>
-    <p class="body-text">A teammate mentioned you in a comment on the <span class="highlight">${section}</span> section.</p>
-    <blockquote style="margin:16px 0;padding:12px 16px;background:#F5F3FF;border-left:4px solid ${BRAND_COLOR};border-radius:8px;font-style:italic;color:#374151">${snippet}</blockquote>
-    <p style="text-align:center"><a href="${iepUrl}" class="btn">Open the IEP</a></p>
-  `);
+  const iepUrl = escUrl((data.iepUrl as string) || "#");
+  const html = simpleArchetype({
+    subject: `You were mentioned in the ${section} section of an IEP`,
+    heading: "You were mentioned in an IEP comment",
+    subheading: `Hi ${esc(name)} — a teammate mentioned you in a comment on the <b style="color:#0F172A;">${esc(section)}</b> section.`,
+    notice: { tone: "quote", html: `“${esc(snippet)}”` },
+    cta: { href: iepUrl, label: "Open the IEP" },
+  });
   return {
     subject: `You were mentioned in the ${section} section of an IEP`,
     html,
@@ -721,13 +766,14 @@ function renderIepCommentMention(data: TemplateData) {
 function renderIepProgressNote(data: TemplateData) {
   const learnerName = (data.learnerName as string) || "your child";
   const snippet = (data.snippet as string) || "";
-  const iepUrl = (data.iepUrl as string) || "#";
-  const html = baseLayout(`
-    <h1 class="title">New progress note for ${learnerName}</h1>
-    <p class="body-text">A teacher or therapist shared an update on ${learnerName}'s IEP.</p>
-    <blockquote style="margin:16px 0;padding:12px 16px;background:#F5F3FF;border-left:4px solid ${BRAND_COLOR};border-radius:8px;font-style:italic;color:#374151">${snippet}</blockquote>
-    <p style="text-align:center"><a href="${iepUrl}" class="btn">View update</a></p>
-  `);
+  const iepUrl = escUrl((data.iepUrl as string) || "#");
+  const html = simpleArchetype({
+    subject: `New IEP update for ${learnerName}`,
+    heading: `New progress note for ${esc(learnerName)}`,
+    subheading: `A teacher or therapist shared an update on ${esc(learnerName)}'s IEP.`,
+    notice: { tone: "quote", html: `“${esc(snippet)}”` },
+    cta: { href: iepUrl, label: "View update" },
+  });
   return {
     subject: `New IEP update for ${learnerName}`,
     html,
@@ -738,12 +784,13 @@ function renderIepProgressNote(data: TemplateData) {
 function renderIepProgressReportSent(data: TemplateData) {
   const learnerName = (data.learnerName as string) || "your child";
   const period = (data.period as string) || "this period";
-  const iepUrl = (data.iepUrl as string) || "#";
-  const html = baseLayout(`
-    <h1 class="title">${learnerName}'s ${period} progress report is ready</h1>
-    <p class="body-text">The case manager has shared the latest IEP progress report covering ${period}.</p>
-    <p style="text-align:center"><a href="${iepUrl}" class="btn">Read the report</a></p>
-  `);
+  const iepUrl = escUrl((data.iepUrl as string) || "#");
+  const html = simpleArchetype({
+    subject: `${learnerName}'s ${period} IEP progress report`,
+    heading: `${esc(learnerName)}'s ${esc(period)} progress report is ready`,
+    subheading: `The case manager has shared the latest IEP progress report covering ${esc(period)}.`,
+    cta: { href: iepUrl, label: "Read the report" },
+  });
   return {
     subject: `${learnerName}'s ${period} IEP progress report`,
     html,
@@ -754,14 +801,16 @@ function renderIepProgressReportSent(data: TemplateData) {
 function renderIepAmendmentProposed(data: TemplateData) {
   const learnerName = (data.learnerName as string) || "your child";
   const summary = (data.summary as string) || "an amendment to the IEP";
-  const iepUrl = (data.iepUrl as string) || "#";
-  const html = baseLayout(`
-    <h1 class="title">Action needed: amendment proposed</h1>
-    <p class="body-text">The case manager has proposed an amendment to ${learnerName}'s IEP:</p>
-    <blockquote style="margin:16px 0;padding:12px 16px;background:#F5F3FF;border-left:4px solid ${BRAND_COLOR};border-radius:8px;color:#374151">${summary}</blockquote>
-    <p class="body-text">Please review and acknowledge or raise any objections.</p>
-    <p style="text-align:center"><a href="${iepUrl}" class="btn">Review amendment</a></p>
-  `);
+  const iepUrl = escUrl((data.iepUrl as string) || "#");
+  const html = simpleArchetype({
+    subject: `Action needed: amendment to ${learnerName}'s IEP`,
+    banner: "⏳ ACTION NEEDED",
+    heading: "Amendment proposed",
+    subheading: `The case manager has proposed an amendment to ${esc(learnerName)}'s IEP.`,
+    notice: { tone: "quote", html: esc(summary) },
+    cta: { href: iepUrl, label: "Review amendment" },
+    footerLines: ["Please review and acknowledge or raise any objections."],
+  });
   return {
     subject: `Action needed: amendment to ${learnerName}'s IEP`,
     html,
@@ -773,13 +822,14 @@ function renderIepAmendmentAcknowledged(data: TemplateData) {
   const learnerName = (data.learnerName as string) || "the learner";
   const response = (data.response as string) || "responded to";
   const summary = (data.summary as string) || "the amendment";
-  const iepUrl = (data.iepUrl as string) || "#";
-  const html = baseLayout(`
-    <h1 class="title">The family ${response} an amendment</h1>
-    <p class="body-text">${learnerName}'s family has <strong>${response}</strong> the amendment:</p>
-    <blockquote style="margin:16px 0;padding:12px 16px;background:#F5F3FF;border-left:4px solid ${BRAND_COLOR};border-radius:8px;color:#374151">${summary}</blockquote>
-    <p style="text-align:center"><a href="${iepUrl}" class="btn">Open the IEP</a></p>
-  `);
+  const iepUrl = escUrl((data.iepUrl as string) || "#");
+  const html = simpleArchetype({
+    subject: `Family ${response} an amendment to ${learnerName}'s IEP`,
+    heading: `The family ${esc(response)} an amendment`,
+    subheading: `${esc(learnerName)}'s family has <b style="color:#0F172A;">${esc(response)}</b> the amendment:`,
+    notice: { tone: "quote", html: esc(summary) },
+    cta: { href: iepUrl, label: "Open the IEP" },
+  });
   return {
     subject: `Family ${response} an amendment to ${learnerName}'s IEP`,
     html,
@@ -800,11 +850,13 @@ function renderIepReviewReminder(data: TemplateData) {
   const body = isCM
     ? `Please confirm meeting logistics, prepare goals progress, and notify the team. Annual review date: <strong>${reviewDate}</strong>.`
     : `${learnerName}'s annual IEP review is scheduled for <strong>${reviewDate}</strong>. Your case manager will reach out to schedule the meeting.`;
-  const html = baseLayout(`
-    <h1 class="title">${headline}</h1>
-    <p class="body-text">${body}</p>
-    <p style="text-align:center"><a href="${iepUrl}" class="btn">Open the IEP</a></p>
-  `);
+  const html = simpleArchetype({
+    subject: headline,
+    banner: isCM ? "🗓️ ANNUAL REVIEW" : undefined,
+    heading: esc(headline),
+    subheading: body,
+    cta: { href: escUrl(iepUrl), label: "Open the IEP" },
+  });
   return {
     subject: headline,
     html,
@@ -817,12 +869,13 @@ function renderIepReviewReminder(data: TemplateData) {
 // district admins) and submitted → eligibility_determined (parent only).
 function renderEvaluationSubmittedParent(data: TemplateData) {
   const learnerName = (data.learnerName as string) || "your child";
-  const url = (data.url as string) || "#";
-  const html = baseLayout(`
-    <h1 class="title">${learnerName}'s evaluation has been submitted</h1>
-    <p class="body-text">The evaluation team has submitted ${learnerName}'s eligibility evaluation for review. You'll receive another notification once a decision has been recorded.</p>
-    <p style="text-align:center"><a href="${url}" class="btn">Open dashboard</a></p>
-  `);
+  const url = escUrl((data.url as string) || "#");
+  const html = simpleArchetype({
+    subject: `${learnerName}'s evaluation has been submitted`,
+    heading: `${esc(learnerName)}'s evaluation has been submitted`,
+    subheading: `The evaluation team has submitted ${esc(learnerName)}'s eligibility evaluation for review. You'll receive another notification once a decision has been recorded.`,
+    cta: { href: url, label: "Open dashboard" },
+  });
   return {
     subject: `${learnerName}'s evaluation has been submitted`,
     html,
@@ -832,12 +885,14 @@ function renderEvaluationSubmittedParent(data: TemplateData) {
 
 function renderEvaluationSubmittedAdmin(data: TemplateData) {
   const learnerName = (data.learnerName as string) || "a learner";
-  const url = (data.url as string) || "#";
-  const html = baseLayout(`
-    <h1 class="title">New eligibility evaluation submitted</h1>
-    <p class="body-text">An eligibility evaluation for ${learnerName} has been submitted in your district and is awaiting team decision.</p>
-    <p style="text-align:center"><a href="${url}" class="btn">Open district dashboard</a></p>
-  `);
+  const url = escUrl((data.url as string) || "#");
+  const html = simpleArchetype({
+    subject: `New eligibility evaluation submitted — ${learnerName}`,
+    banner: "⏳ AWAITING DECISION",
+    heading: "New eligibility evaluation submitted",
+    subheading: `An eligibility evaluation for <b style="color:#0F172A;">${esc(learnerName)}</b> has been submitted in your district and is awaiting team decision.`,
+    cta: { href: url, label: "Open district dashboard" },
+  });
   return {
     subject: `New eligibility evaluation submitted — ${learnerName}`,
     html,
@@ -849,12 +904,13 @@ function renderEvaluationDecidedParent(data: TemplateData) {
   const learnerName = (data.learnerName as string) || "your child";
   const url = (data.url as string) || "#";
   const decision = String(data.decision || "needs_more_data").replace(/_/g, " ");
-  const html = baseLayout(`
-    <h1 class="title">Eligibility decision recorded for ${learnerName}</h1>
-    <p class="body-text">The IEP team has recorded an eligibility decision: <strong>${decision}</strong>.</p>
-    <p class="body-text">Open the dashboard to view the team rationale and next steps.</p>
-    <p style="text-align:center"><a href="${url}" class="btn">View decision</a></p>
-  `);
+  const html = simpleArchetype({
+    subject: `Eligibility decision for ${learnerName}: ${decision}`,
+    heading: `Eligibility decision recorded for ${esc(learnerName)}`,
+    subheading: `The IEP team has recorded an eligibility decision: <b style="color:#0F172A;">${esc(decision)}</b>.`,
+    bodyHtml: `<div style="text-align:center;">Open the dashboard to view the team rationale and next steps.</div>`,
+    cta: { href: escUrl(url), label: "View decision" },
+  });
   return {
     subject: `Eligibility decision for ${learnerName}: ${decision}`,
     html,
@@ -862,19 +918,20 @@ function renderEvaluationDecidedParent(data: TemplateData) {
   };
 }
 
+// Archetype 12 (Generic notification) — newsletter confirmation.
 function renderNewsletterConfirmation(_data: TemplateData) {
-  const html = baseLayout(`
-    <h1 class="title">You're subscribed!</h1>
-    <p class="body-text">Thanks for signing up — you're now on the AIVO Learning newsletter list.</p>
-    <p class="body-text">Here's what you can expect:</p>
-    <ul class="body-text">
-      <li>Platform updates and new AI tutor releases</li>
-      <li>Learning tips for parents and educators</li>
-      <li>Special offers and early access invites</li>
-    </ul>
-    <p style="text-align:center"><a href="https://aivolearning.com" class="btn">Explore AIVO Learning</a></p>
-    <p class="body-text" style="font-size:13px;color:#6b7280">You can unsubscribe at any time by replying STOP to any email.</p>
-  `);
+  const expect = ["Platform updates and new AI tutor releases", "Learning tips for parents and educators", "Special offers and early access invites"]
+    .map((t) => `<tr><td style="padding:4px 0;text-align:center;font-size:14px;color:#1E293B;">✓&nbsp;&nbsp;${t}</td></tr>`)
+    .join("");
+  const html = simpleArchetype({
+    subject: "You're subscribed to AIVO Learning news",
+    emoji: "📬",
+    heading: "You're subscribed!",
+    subheading: `Thanks for signing up — you're now on the ${BRAND_NAME} newsletter list.`,
+    bodyHtml: `<div style="text-align:center;margin-bottom:6px;">Here's what you can expect:</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${expect}</table>`,
+    cta: { href: "https://aivolearning.com", label: "Explore AIVO Learning" },
+    footerLines: ["You can unsubscribe at any time by replying STOP to any email."],
+  });
   return {
     subject: "You're subscribed to AIVO Learning news",
     html,
@@ -941,31 +998,30 @@ function renderContributionAcknowledged(
 
   // The headline support — the most tangible "this is what your note did".
   const lead = items[0];
+  // leadLine + items are already escapeHtml-sanitised above (privacy: only the contributor's own
+  // first-name + label/reasoning ever reach this markup).
   const leadLine = lead
-    ? `your ${inputWord} helped keep <span class="highlight">${lead.label}</span> active for ${learnerFirstName}`
+    ? `your ${inputWord} helped keep <b style="color:#7C3AED;">${lead.label}</b> active for ${learnerFirstName}`
     : `your ${inputWord} is now part of ${learnerFirstName}'s plan`;
-
   const itemsHtml =
     items.length > 0
-      ? `<ul class="body-text">${items
+      ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 0;">${items
           .map(
             (i) =>
-              `<li><strong>${i.label}</strong>${i.reasoning ? ` — <span style="color:#6b7280">${i.reasoning}</span>` : ""}</li>`,
+              `<tr><td style="padding:5px 0;font-size:14px;color:#1E293B;">•&nbsp;&nbsp;<b>${i.label}</b>${i.reasoning ? ` — <span style="color:#64748B;">${i.reasoning}</span>` : ""}</td></tr>`,
           )
-          .join("")}</ul>`
+          .join("")}</table>`
       : "";
-
-  const html = baseLayout(`
-    <h1 class="title">Your input shaped ${learnerFirstName}'s learning plan</h1>
-    <p class="body-text">Thank you — ${leadLine}. It's now part of ${learnerFirstName}'s approved learning plan.</p>
-    ${items.length > 0 ? `<p class="body-text">Here's what ${youWord} helped put in place:</p>${itemsHtml}` : ""}
-    <p style="text-align:center"><a href="${contributionsUrl}" class="btn">See your contributions</a></p>
-    <p class="body-text" style="font-size:13px;color:#6b7280">Have something new to add? You can share another ${inputWord} any time.${
-      unsubscribeUrl
-        ? ` If you'd rather not get these emails, <a href="${unsubscribeUrl}" style="color:#6b7280;text-decoration:underline">turn them off</a>.`
-        : ""
-    }</p>
-  `);
+  const body = `<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1E293B;text-align:center;">Thank you — ${leadLine}. It's now part of ${learnerFirstName}'s approved learning plan.</p>
+    ${items.length > 0 ? `<p style="margin:0 0 4px;font-size:14px;font-weight:700;color:#0F172A;">Here's what ${youWord} helped put in place:</p>${itemsHtml}` : ""}
+    <div style="text-align:center;margin-top:18px;">${pillButton(escUrl(contributionsUrl), "See your contributions")}</div>`;
+  const rows = [
+    brandHeader({ width: 118 }),
+    heroBand({ emoji: "🧠", title: `Your input shaped ${learnerFirstName}'s learning plan` }),
+    bodyCard(body),
+    brandFooter({ lines: [`Have something new to add? You can share another ${inputWord} any time.${unsubscribeUrl ? ` If you'd rather not get these emails, <a href="${escUrl(unsubscribeUrl)}" style="color:#94A3B8;text-decoration:underline;">turn them off</a>.` : ""}`], links: [] }),
+  ].join("\n");
+  const html = emailShell({ title: `Your input shaped ${learnerFirstName}'s learning plan`, preheader: `Your input shaped ${learnerFirstName}'s learning plan`, pageBg: "#F1F5F9", cardBg: "#F1F5F9", rows });
 
   const textItems =
     items.length > 0

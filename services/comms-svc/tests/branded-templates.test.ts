@@ -68,3 +68,30 @@ test("caller data is HTML-escaped (no injection into the email body)", () => {
   assert.ok(!r.html.includes("<Jerry>"), "no raw angle-bracket injection");
   assert.ok(!r.html.includes('"onerror'), "attribute-context quote escaped");
 });
+
+test("every registered template renders the shared branded shell (all 38 ids)", () => {
+  const sample: Record<string, unknown> = {
+    name: "Ada", learnerName: "Liam", learnerFirstName: "Liam", inviterName: "Sarah Hill", role: "teacher",
+    dashboardUrl: "https://app.x/d", acceptUrl: "https://app.x/a", inviteUrl: "https://app.x/i",
+    resetUrl: "https://app.x/r", verifyUrl: "https://app.x/v", reviewUrl: "https://app.x/rev",
+    iepUrl: "https://app.x/iep", sessionUrl: "https://app.x/s", contributeUrl: "https://app.x/c",
+    contributionsUrl: "https://app.x/cu", renewalUrl: "https://app.x/p", url: "https://app.x/u",
+    loginUrl: "https://app.x/l", code: "123456", tempPassword: "Temp#1234", milestone: "a 10-day streak",
+    tutorName: "Sage", goalName: "Phonics", topTitle: "Raise delivery level", districtName: "Oakland USD",
+    schoolName: "Lincoln Elementary", childName: "Liam", teacherName: "Ms. Alvarez", roleLabel: "teacher",
+    section: "Goals", snippet: "Great progress this week", summary: "Read-aloud is now on", response: "approved",
+    period: "this week", decision: "eligible", count: 2, daysLeft: 3, hoursLeft: 6, kind: "teacher",
+    trialEndDate: "2026-07-01", title: "Heads up", message: "Something happened.", actionUrl: "https://app.x/g",
+    items: [{ label: "Read-aloud", reasoning: "helps focus" }],
+  };
+  for (const t of AVAILABLE_TEMPLATES) {
+    const r = renderTemplate(t.id, sample);
+    assert.ok(r.subject.length > 0, `${t.id}: non-empty subject`);
+    assert.equal(typeof r.text, "string", `${t.id}: text part present`);
+    assert.ok(r.html.includes('class="em-main"'), `${t.id}: branded shell`);
+    assert.ok(r.html.includes("@media only screen and (max-width:600px)"), `${t.id}: responsive`);
+    assert.match(r.html, /https:\/\/[^"']+\/aivo-logo-purple\.png/, `${t.id}: branded logo`);
+    assert.ok(!r.html.includes("{{"), `${t.id}: no unresolved mustache`);
+    assert.ok(!r.html.includes('class="title"') && !r.html.includes('class="body-text"'), `${t.id}: no legacy markup`);
+  }
+});
