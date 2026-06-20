@@ -215,9 +215,13 @@ export const listTodaySessions = (_tid: ID) =>
   viaService<RosterStudent[], RosterStudent[]>("family", "/api/family/therapist/caseload", (w) => w, () => resolve<RosterStudent[]>(fx.todaySessions, []));
 export const listCaseload = (_tid: ID) =>
   viaService<RosterStudent[], RosterStudent[]>("family", "/api/family/therapist/caseload", (w) => w, () => resolve<RosterStudent[]>(fx.caseload, []));
-export const listTherapyGoals = (clientId: ID) => resolve<IEPGoal[]>(fx.therapyGoals(clientId), []);
-export const listTherapySessions = (_tid: ID) => resolve<Session[]>(fx.therapySessions, []);
-export const listTherapistReports = (_tid: ID) => resolve<Report[]>(fx.therapistReports, []);
+// Flipped → family-svc therapist composites (therapy_goals / therapy_sessions / caseload reports).
+export const listTherapyGoals = (clientId: ID) =>
+  viaService<IEPGoal[], IEPGoal[]>("family", `/api/family/therapist/goals/${encodeURIComponent(clientId)}`, (w) => w, () => resolve<IEPGoal[]>(fx.therapyGoals(clientId), []));
+export const listTherapySessions = (_tid: ID) =>
+  viaService<Session[], Session[]>("family", "/api/family/therapist/sessions", (w) => w, () => resolve<Session[]>(fx.therapySessions, []));
+export const listTherapistReports = (_tid: ID) =>
+  viaService<Report[], Report[]>("family", "/api/family/therapist/reports", (w) => w, () => resolve<Report[]>(fx.therapistReports, []));
 // Flipped → family-svc write (adds a real IEP goal contribution).
 export const contributeToIep = (clientId: ID) =>
   viaServiceWrite<unknown, { contributed: true }>(

@@ -1,7 +1,7 @@
 import { createDb } from "./index.js";
 import {
   tenants, users, learners, learnerTeachers, iepProfiles, iepGoals,
-  learnerStreaks, learnerBadges, learnerMilestones, brainStates, lessonSessions, learnerTherapists, subscriptions,
+  learnerStreaks, learnerBadges, learnerMilestones, brainStates, lessonSessions, learnerTherapists, subscriptions, therapyGoals, therapySessions,
 } from "./schema/index.js";
 import { and, eq } from "drizzle-orm";
 import argon2 from "argon2";
@@ -367,6 +367,17 @@ async function seedDemo() {
           await db.insert(learnerTherapists).values({ tenantId: demoTenantId, learnerId: ml.id, therapistEmail, therapistUserId: therapistId, invitedBy: parentId, specialty: "Speech-Language Pathology", status: "ACCEPTED", acceptedAt: new Date() } as any);
         } else if (lk.status !== "ACCEPTED") {
           await db.update(learnerTherapists).set({ status: "ACCEPTED", acceptedAt: new Date() }).where(eq(learnerTherapists.id, lk.id));
+        }
+        const hasTg = await db.select({ id: therapyGoals.id }).from(therapyGoals).where(eq(therapyGoals.learnerId, ml.id)).limit(1);
+        if (hasTg.length === 0) {
+          await db.insert(therapyGoals).values([
+            { tenantId: demoTenantId, learnerId: ml.id, goalText: "Produce /r/ sound in structured words with 80% accuracy", status: "active" },
+            { tenantId: demoTenantId, learnerId: ml.id, goalText: "Use 3-step directions independently", status: "active" },
+          ] as any);
+          await db.insert(therapySessions).values([
+            { tenantId: demoTenantId, learnerId: ml.id, sessionDate: new Date(Date.now() - 2 * 86400000) },
+            { tenantId: demoTenantId, learnerId: ml.id, sessionDate: new Date(Date.now() - 9 * 86400000) },
+          ] as any);
         }
         console.log(`  \u21b3 Demo Therapist accepted onto Mia (${ml.id})`);
       }

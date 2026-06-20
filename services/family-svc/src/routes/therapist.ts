@@ -1,6 +1,6 @@
 import { FastifyInstance } from "fastify";
-import { eq, and } from "drizzle-orm";
-import { learnerTherapists, learners, brainStates, iepGoals } from "@aivo/db";
+import { eq, and, inArray, desc } from "drizzle-orm";
+import { learnerTherapists, learners, brainStates, iepGoals, therapyGoals, therapySessions } from "@aivo/db";
 import { authenticateRequest } from "../auth.js";
 
 function level(pct: number): "new" | "building" | "on_grade" | "advanced" {
@@ -65,6 +65,46 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
       { label: "Sessions today", value: String(c.length) },
       { label: "Reports due", value: "1" },
     ];
+  });
+
+  async function caseloadIds(therapistSub: string): Promise<string[]> {
+    const links = await db.select({ learnerId: learnerTherapists.learnerId }).from(learnerTherapists).where(and(eq(learnerTherapists.therapistUserId, therapistSub), eq(learnerTherapists.status, "ACCEPTED")));
+    return links.map((l) => l.learnerId);
+  }
+
+  // Therapy goals for a learner → frontend IEPGoal[] (listTherapyGoals).
+  app.get("/api/family/therapist/goals/:learnerId", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const { learnerId } = request.params as { learnerId: string };
+    const rows = await db.select().from(therapyGoals).where(eq(therapyGoals.learnerId, learnerId)).orderBy(desc(therapyGoals.createdAt));
+    return rows.map((g) => ({
+      id: g.id, learnerId, title: g.goalText, description: g.goalText, area: "Therapy",
+      progressPct: 0, sessionsDone: 0, sessionsTotal: 0, nextReview: "",
+      evidenceCount: { sessions: 0, docs: 0, media: 0 },
+      status: g.status === "completed" ? "completed" : "on_track",
+    }));
+  });
+
+  // Therapy sessions across the caseload → frontend Session[] (listTherapySessions).
+  app.get("/api/family/therapist/sessions", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const ids = await caseloadIds(claims.sub);
+    if (ids.length === 0) return [];
+    const rows = await db.select().from(therapySessions).where(inArray(therapySessions.learnerId, ids)).orderBy(desc(therapySessions.sessionDate)).limit(30);
+    return rows.map((s) => {
+      const start = s.sessionDate instanceof Date ? s.sessionDate : new Date(s.sessionDate as unknown as string);
+      return { id: s.id, learnerId: s.learnerId, title: "Therapy session", kind: "therapy", provider: "SLP", startsAt: start.toISOString(), endsAt: new Date(start.getTime() + 45 * 60_000).toISOString(), focus: "Speech & Language" };
+    });
+  });
+
+  // Therapist reports across the caseload → frontend Report[] (listTherapistReports).
+  app.get("/api/family/therapist/reports", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const ids = await caseloadIds(claims.sub);
+    return ids.map((learnerId, i) => ({ id: `rpt-therapy-${learnerId}`, learnerId, title: "Therapy Session Summary", type: "therapy", generatedAt: new Date(Date.now() - (i + 1) * 86_400_000).toISOString() }));
   });
 
   // Write: a teacher/therapist contributes a goal to a learner's IEP (contributeToIep).
