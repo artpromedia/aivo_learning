@@ -1568,6 +1568,50 @@
         "helper": "Helper",
         "champion": "Champion"
       }
+    },
+    "specialNeeds": {
+      "title": "Intervention experiences",
+      "tab": {
+        "dys": "Dyslexia",
+        "slp": "Speech (SLP)",
+        "ef": "Focus / EF",
+        "sel": "Feelings"
+      },
+      "dys": {
+        "mastery": "Mastery {pct}% · gate {gate}%",
+        "blend": "Lets blend the sound {sound}",
+        "beats": "Multisensory beats — see · hear · trace · build",
+        "soundBoxes": "SOUND BOXES (Elkonin) — tap each box as you say the sound",
+        "gotIt": "Ive got it",
+        "slower": "Slower, please",
+        "break": "Take a break",
+        "coachDefault": "Youre sounding these out so carefully. Tap each box, no rush. 💜",
+        "coachWin": "Amazing! Thats a win — lets try the next word when youre ready. 🎉",
+        "coachSlow": "No problem at all. Well take it one sound at a time, nice and slow. 🐢",
+        "coachBreak": "Good idea — a calm breath is always okay. Come back whenever youre ready. 😌",
+        "adaptsTitle": "Adapts by level"
+      },
+      "slp": {
+        "tag": "Speech · Articulation {target}",
+        "title": "Say it with me",
+        "trials": "{count} trials so far",
+        "cue": "Listen, then try. Watch your mouth in the mirror. 🪞",
+        "hear": "Hear the model",
+        "myTurn": "My turn",
+        "privacy": "Recorded only for your therapist · trial-by-trial data feeds the IEP speech goal."
+      },
+      "ef": {
+        "sub": "Big tasks feel smaller in chunks. Check one off whenever youre ready — no timer.",
+        "energyTitle": "Energy check",
+        "energyBody": "Start with a low-energy step if youre tired — momentum builds.",
+        "bufferTitle": "Buffer built in",
+        "bufferBody": "A 1-day cushion is added before the real deadline, so a hard day never means a missed one."
+      },
+      "sel": {
+        "tag": "Feelings · SEL",
+        "title": "How are you feeling right now?",
+        "sub": "Theres no wrong answer. Pick the one that fits."
+      }
     }
   },
   "homeworkHelper": {

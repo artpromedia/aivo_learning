@@ -236,6 +236,23 @@ export interface BrainPipeline {
   queue: BrainImprovement[];
 }
 
+// ============================================================================
+// Special Needs interventions (S4) — dyslexia · SLP · EF · SEL. Backs SpecialNeeds.dc.html.
+// Learner-facing; attempts feed mastery + the IEP. Dignity-first, no surveillance.
+// ============================================================================
+export interface VaktBeat { icon: string; label: string; mode: string }
+export interface AdaptLevel { level: string; detail: string; current: boolean }
+export interface DyslexiaSession {
+  skillLabel: string; sound: string; word: string; letters: string[]; vakt: VaktBeat[];
+  masteryPct: number; gate: number; gateReached: boolean; adapts: AdaptLevel[];
+}
+export interface SlpSession { target: string; word: string; trials: number; lastScore: number; feedback: string }
+export interface EfStep { n: number; title: string; time: string; energy: string; done: boolean }
+export interface EfPlan { title: string; dueLabel: string; steps: EfStep[] }
+export interface SelOption { emoji: string; label: string }
+export interface SelCheckin { options: SelOption[]; picked?: string; message?: string }
+export interface SpecialNeedsData { dyslexia: DyslexiaSession; slp: SlpSession; ef: EfPlan; sel: SelCheckin }
+
 // ---------- billing ----------
 export type PlanId = "starter" | "family" | "premium" | "district";
 export interface BillingPlan {

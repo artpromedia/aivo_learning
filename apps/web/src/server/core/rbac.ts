@@ -15,20 +15,21 @@ export type Permission =
   | "trust:manage"
   | "content:manage"
   | "brain:read" | "brain:manage"
+  | "learn:participate"
   | "audit:read" | "audit:write";
 
 const ALL: Permission[] = [
   "iep:read", "iep:write", "progress:read", "progress:write",
   "integrations:manage", "trust:manage", "content:manage", "brain:read", "brain:manage",
-  "audit:read", "audit:write",
+  "learn:participate", "audit:read", "audit:write",
 ];
 
 const ROLE_PERMS: Record<Role, Permission[]> = {
-  teacher: ["iep:read", "iep:write", "progress:read", "progress:write", "audit:write"],
-  therapist: ["iep:read", "iep:write", "progress:read", "progress:write", "audit:write"],
-  caregiver: ["iep:read", "progress:read", "audit:write"],
-  parent: ["iep:read", "progress:read", "audit:write"],
-  learner: [],
+  teacher: ["iep:read", "iep:write", "progress:read", "progress:write", "learn:participate", "audit:write"],
+  therapist: ["iep:read", "iep:write", "progress:read", "progress:write", "learn:participate", "audit:write"],
+  caregiver: ["iep:read", "progress:read", "learn:participate", "audit:write"],
+  parent: ["iep:read", "progress:read", "learn:participate", "audit:write"],
+  learner: ["learn:participate"],
   platform_admin: ALL,
   district_admin: ALL,
   school_admin: ALL,

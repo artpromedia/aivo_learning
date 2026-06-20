@@ -15,7 +15,7 @@ import type {
   Tutor, LessonRun, Notification, ActivityEvent, ParentAssessment,
   Kpi, AdminUser, DistrictRow, RosterStudent, ID,
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
-  AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
+  SpecialNeedsData, AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
 } from "../contracts/types";
 import * as fx from "./fixtures";
 import { viaService, viaServiceWrite } from "./wire/transport";
@@ -336,6 +336,17 @@ export const getBrainPipeline = () => call<BrainPipeline>(`/api/brain/improvemen
 /** Approve / amend (store the edited value) / deny a proposed improvement — never auto-applies. */
 export const decideBrainImprovement = (id: ID, decision: "approve" | "amend" | "deny", amendedValue?: string) =>
   call<BrainImprovement>(`/api/brain/improvements/${encodeURIComponent(id)}/decide`, { method: "POST", body: JSON.stringify({ decision, amendedValue }) });
+
+// ---------- Special Needs interventions (SpecialNeeds.dc.html) — learner-facing, REAL backend ----------
+export const getSpecialNeeds = (learnerId: ID) => call<SpecialNeedsData | null>(`/api/learn/special-needs/${encodeURIComponent(learnerId)}`);
+export type SpecialNeedsRecord =
+  | { mode: "dyslexia"; correct: boolean }
+  | { mode: "slp" }
+  | { mode: "ef"; step: number }
+  | { mode: "sel"; emotion: string };
+/** Record an attempt/toggle/check-in; returns the updated slice for that mode. */
+export const recordSpecialNeeds = (learnerId: ID, payload: SpecialNeedsRecord) =>
+  call<Partial<SpecialNeedsData>>(`/api/learn/special-needs/${encodeURIComponent(learnerId)}`, { method: "POST", body: JSON.stringify(payload) });
 
 /** Append-only audit trail — every sensitive child-record read/write is logged (Phase E). */
 export const auditLog = (entry: AuditEntry) => call<{ logged: true }>(`/api/audit`, { method: "POST", body: JSON.stringify(entry) });
