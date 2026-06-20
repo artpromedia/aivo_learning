@@ -214,11 +214,19 @@ export const listAdminUsers = () =>
   viaService<AdminUser[], AdminUser[]>("admin", "/api/admin/overview/users", (w) => w, () => resolve<AdminUser[]>(fx.adminUsers, []));
 export const listDistricts = () =>
   viaService<DistrictRow[], DistrictRow[]>("admin", "/api/admin/overview/districts", (w) => w, () => resolve<DistrictRow[]>(fx.districts, []));
-export const provisionPilot = (_d: unknown) => ok<{ provisioned: true }>({ provisioned: true });
-export const onboardEnterprise = (_d: unknown) => ok<{ onboarded: true }>({ onboarded: true });
+// Flipped → admin-svc write actions (create real tenants/users, admin-gated).
+export const provisionPilot = (d: unknown) =>
+  viaServiceWrite<unknown, { provisioned: true }>("admin", "/api/admin/overview/pilots", { method: "POST", body: d ?? {} }, () => ({ provisioned: true }), () => ok<{ provisioned: true }>({ provisioned: true }));
+export const onboardEnterprise = (d: unknown) =>
+  viaServiceWrite<unknown, { onboarded: true }>("admin", "/api/admin/overview/enterprises", { method: "POST", body: d ?? {} }, () => ({ onboarded: true }), () => ok<{ onboarded: true }>({ onboarded: true }));
+// NOT flipped on purpose: real impersonation goes through identity-svc /api/impersonation/start,
+// which enforces step-up MFA + the RBAC matrix + consent. A demo shortcut would bypass those
+// guards, so this stays a stub until the step-up flow is wired in the web client.
 export const impersonateUser = (_id: ID) => ok<{ token: string }>({ token: "mock-imp-token" });
-export const addSchool = (_d: unknown) => ok<{ added: true }>({ added: true });
-export const addTeacher = (_d: unknown) => ok<{ added: true }>({ added: true });
+export const addSchool = (d: unknown) =>
+  viaServiceWrite<unknown, { added: true }>("admin", "/api/admin/overview/schools", { method: "POST", body: d ?? {} }, () => ({ added: true }), () => ok<{ added: true }>({ added: true }));
+export const addTeacher = (d: unknown) =>
+  viaServiceWrite<unknown, { added: true }>("admin", "/api/admin/overview/teachers", { method: "POST", body: d ?? {} }, () => ({ added: true }), () => ok<{ added: true }>({ added: true }));
 // Step 10 — additional admin console data (presentational row types from fixtures).
 export const listTenants = () => resolve(fx.adminTenants, []);
 export const listPilots = () => resolve(fx.adminPilots, []);

@@ -74,4 +74,39 @@ export function registerPlatformOverviewDemoRoutes(app: FastifyInstance, db: Ret
     }
     return out;
   });
+
+  // ── Admin write actions (M4/Phase-2) — create real tenants/users, admin-gated. ──
+  const createTenant = (type: "B2B_SCHOOL" | "B2B_DISTRICT") =>
+    async (req: FastifyRequest, reply: FastifyReply) => {
+      if (!(await requireAdmin(req, reply))) return;
+      const body = (req.body ?? {}) as { name?: string };
+      const [t] = await db.insert(tenants).values({ name: body.name ?? `New ${type === "B2B_SCHOOL" ? "School" : "Org"}`, type }).returning();
+      return t;
+    };
+
+  app.post("/api/admin/overview/pilots", async (req, reply) => {
+    const t = await (createTenant("B2B_DISTRICT"))(req, reply);
+    if (!t) return;
+    return { provisioned: true, tenantId: t.id };
+  });
+  app.post("/api/admin/overview/enterprises", async (req, reply) => {
+    const t = await (createTenant("B2B_DISTRICT"))(req, reply);
+    if (!t) return;
+    return { onboarded: true, tenantId: t.id };
+  });
+  app.post("/api/admin/overview/schools", async (req, reply) => {
+    const t = await (createTenant("B2B_SCHOOL"))(req, reply);
+    if (!t) return;
+    return { added: true, tenantId: t.id };
+  });
+  app.post("/api/admin/overview/teachers", async (req, reply) => {
+    const admin = await requireAdmin(req, reply);
+    if (!admin) return;
+    const body = (req.body ?? {}) as { name?: string; email?: string };
+    const [u] = await db
+      .insert(users)
+      .values({ tenantId: admin.tenantId, name: body.name ?? "New Teacher", email: body.email ?? null, role: "TEACHER" as never, emailVerified: false })
+      .returning();
+    return { added: true, userId: u.id };
+  });
 }
