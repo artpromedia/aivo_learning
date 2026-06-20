@@ -1,0 +1,114 @@
+/**
+ * Agentic tutor turn loop (ports tutor-svc/agent/orchestrator.ts). Per observation it:
+ *  1. loads the Brain Clone (learner state) — the teach gate: only approved|amended may teach
+ *  2. consults the planner for ONE next action (goal-directed — the agentic improvement)
+ *  3. produces the tutor utterance (deterministic; LLM-enriched when a key is present)
+ *  4. SCREENS every learner-bound utterance through guardrails before it can be delivered
+ *  5. applies the degradation ladder (full → deterministic) so "agentic is never load-bearing"
+ *  6. updates mastery and writes a UNIFIED decision trace every turn
+ */
+import { and, eq } from "drizzle-orm";
+import type { Db } from "../db/client";
+import { brainStates } from "../db/schema";
+import { publish } from "../events/bus";
+import { EVENTS } from "../events/types";
+import { moveMastery, masteryLevel } from "./pedagogy";
+import { tutorForSubject, type FunctioningLevel } from "./tutors";
+import { planNextStep, type Observation, type SessionGoal } from "./planner";
+import { generate, hasModelAccess } from "./llm";
+import { screen } from "./guardrails";
+import { writeTrace } from "./trace";
+
+export interface TurnDecision {
+  action: string;
+  utterance: string;          // guardrail-screened, safe to deliver
+  rationale: string;
+  tutor: string;
+  rung: "full" | "deterministic";
+  masteryBefore: number;
+  masteryAfter: number;
+  traceId: string;
+  blocked: boolean;
+}
+
+const CANNED: Record<string, (name: string) => string> = {
+  offer_break: (n) => `Nice effort, ${n}. Let's take a quick movement break and come back fresh. 🌿`,
+  insert_scaffold: () => `Let's break this into a smaller step. Watch how I start, then you try the next part.`,
+  switch_modality: () => `Let's try this a different way — here's a picture-based version.`,
+  remediate: () => `Let's revisit this one together. We'll go slower and use what you already know.`,
+  advance: (n) => `You've got this, ${n}! Ready for the next one? ⭐`,
+  present_surface: () => `Here's your next practice. Take your time.`,
+  end_early: (n) => `Great work today, ${n}. We'll pick this up next time.`,
+  say: (n) => `Keep going, ${n} — you're doing great.`,
+};
+
+export interface RunTurnInput {
+  tenantId: string;
+  learnerId: string;
+  learnerName: string;
+  goal: SessionGoal;
+  observation: Observation;
+  degraded?: boolean; // degradation-ladder rung forced by the caller (latency/failures)
+}
+
+export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDecision> {
+  const [state] = await db.select().from(brainStates).where(and(eq(brainStates.tenantId, input.tenantId), eq(brainStates.learnerId, input.learnerId)));
+  // Teach gate — only an approved/amended Brain Clone may drive instruction.
+  if (!state || (state.approvalStatus !== "approved" && state.approvalStatus !== "amended")) {
+    throw new Error("teach_gate_closed: Brain Clone not approved for teaching");
+  }
+  const level = state.functioningLevel as FunctioningLevel;
+  const mastery = (state.masteryLevels as Record<string, number>) ?? {};
+  const before = mastery[input.goal.subject] ?? 0.5;
+
+  const step = planNextStep(input.goal, before, level, input.observation);
+  const tutor = tutorForSubject(input.goal.subject);
+
+  // Produce the utterance (deterministic, LLM-enriched only for free-text `say` with a key).
+  const canned = (CANNED[step.action] ?? CANNED.say)(input.learnerName);
+  let rung: TurnDecision["rung"] = "deterministic";
+  let utterance = canned;
+  if (!input.degraded && step.action === "say" && hasModelAccess()) {
+    const g = await generate({
+      system: `You are ${tutor.name}, a ${tutor.voiceStyle}, neuro-affirming ${tutor.subject} tutor for a child at functioning level ${level}. One short, encouraging sentence. Never punitive.`,
+      prompt: `Context: ${step.rationale}. Encourage the learner to keep going.`,
+      maxTokens: 80,
+      fallback: canned,
+    });
+    utterance = g.text;
+    rung = g.grounded ? "deterministic" : "full";
+  }
+
+  // SCREEN before delivery — nothing reaches the learner unscreened.
+  const screened = await screen(db, { tenantId: input.tenantId, learnerId: input.learnerId, text: utterance });
+  const blocked = !screened.allowed;
+  utterance = blocked ? CANNED.remediate(input.learnerName) : screened.text;
+
+  // Update mastery from the observation outcome and persist.
+  const after = moveMastery(before, {
+    checksCorrect: input.observation.isCorrect ? 1 : 0,
+    checksTotal: 1,
+    hints: input.observation.hintsUsed,
+    scaffolds: step.scaffoldLevel === "none" ? 0 : 1,
+  });
+  await db.update(brainStates).set({ masteryLevels: { ...mastery, [input.goal.subject]: after }, updatedAt: new Date() })
+    .where(eq(brainStates.id, state.id));
+  if (after !== before) {
+    await publish(db, { type: EVENTS.MASTERY_UPDATED, tenantId: input.tenantId, subjectId: input.learnerId, source: "brain", payload: { learnerId: input.learnerId, subject: input.goal.subject, skill: input.goal.skillId, before, after } });
+  }
+
+  // Unified decision trace — the real engine output behind the decision-trace tab.
+  const confidence = step.action === "offer_break" || step.action === "switch_modality" ? 0.88 : 0.8;
+  const trace = await writeTrace(db, {
+    tenantId: input.tenantId, learnerId: input.learnerId, subject: input.goal.subject,
+    decision: `${tutor.name}: ${step.action} — ${step.rationale}`,
+    signal: { stage: "Signal", kind: "signal", title: input.observation.frustration ? "Frustration + miss streak" : input.observation.isCorrect ? "Correct response" : "Incorrect response", detail: `attempts=${input.observation.attemptsOnBeat}, missStreak=${input.observation.recentMissStreak}, ${input.observation.secondsOnBeat}s on beat.` },
+    profile: { stage: "Profile", kind: "profile", title: `Brain Clone: level ${level}, ${masteryLevel(before)} in ${input.goal.subject}`, detail: `Functioning level ${level}; current ${input.goal.subject} mastery ${(before * 100) | 0}%.` },
+    rule: { stage: "Rule", kind: "rule", name: step.action, threshold: `scaffold=${step.scaffoldLevel}`, confidence, title: `${step.action} (confidence ${confidence})`, detail: step.rationale },
+    action: { stage: "Action", kind: "action", title: `${tutor.name} → ${step.action}`, detail: blocked ? "Utterance blocked by guardrails; safe remediation delivered." : utterance },
+    outcome: { status: "applied", masteryBefore: before, masteryAfter: after, blocked },
+    confidence,
+  });
+
+  return { action: step.action, utterance, rationale: step.rationale, tutor: tutor.name, rung, masteryBefore: before, masteryAfter: after, traceId: trace.id, blocked };
+}
