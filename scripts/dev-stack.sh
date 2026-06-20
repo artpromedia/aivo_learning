@@ -30,6 +30,7 @@ SERVICES=(
   "billing-svc:@aivo/billing-svc:BILLING_SVC_PORT:3009"
   "comms-svc:@aivo/comms-svc:COMMS_SVC_PORT:3010"
   "assessment-svc:@aivo/assessment-svc:ASSESSMENT_SVC_PORT:3012"
+  "admin-svc:@aivo/admin-svc:ADMIN_SVC_PORT:3013"
 )
 
 ensure_keys() {
@@ -64,6 +65,7 @@ up() {
       billing-svc)    webenv="$webenv BILLING_SVC_URL=http://localhost:$port" ;;
       comms-svc)      webenv="$webenv COMMS_SVC_URL=http://localhost:$port" ;;
       assessment-svc) webenv="$webenv ASSESSMENT_SVC_URL=http://localhost:$port" ;;
+      admin-svc)      webenv="$webenv ADMIN_SVC_URL=http://localhost:$port" ;;
     esac
     echo "  • $name → :$port"
   done

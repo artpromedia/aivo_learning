@@ -110,6 +110,21 @@ endpoints + reproducible `seed-demo.ts` domain seeding, each verified e2e throug
 Plus `listLearnersForParent` (real children) and `getIEPForLearner` (real goals + accommodations).
 **The seed → composite-endpoint → flip → verify loop is the template for every remaining surface.**
 
+### All four role journeys now real-data-backed
+Each journey's core surfaces are flipped to purpose-built composite endpoints + reproducible seed,
+verified e2e by logging in as that role's demo account (all `Demo123!`):
+
+| Journey | Demo login | Real data (verified) | Endpoints |
+|---|---|---|---|
+| **Parent** | `parent@demo.aivo` | children, IEP, engagement, mastery, brain, lessons | `family-svc` (5 composites) |
+| **Teacher** | `teacher@demo.aivo` | roster = Mia (mastery 74%, IEP 3), KPIs | `family-svc/teacher/{students,kpis}` |
+| **Therapist** | `therapist@demo.aivo` | caseload = Mia, KPIs (caseload 1, goals 3) | `family-svc/therapist/{caseload,kpis}` |
+| **Admin** | `admin@demo.aivo` | KPIs (tenants 3, users 8, learners 3), districts, users | `admin-svc/admin/overview/{kpis,users,districts}` |
+
+`./scripts/dev-stack.sh up` boots all of these wired together (incl. admin-svc); log in as any demo
+account to see that role's real data. Remaining surfaces (write actions, secondary lists, reports/
+recommendations) follow the same template or need a public service endpoint.
+
 **Three blockers govern the rest (why each flip is engineering, not a sweep):**
 1. **Shapes live in handlers, not the specs.** The captured OpenAPI specs mostly lack *response*
    schemas (Fastify only emits them where a route declares one), so each adapter must be read off the
