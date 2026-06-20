@@ -212,9 +212,13 @@ async function seedIntegrations(db: Db): Promise<void> {
     { tenantId: T, kind: "scim", provider: "okta", status: "available" },
   ]);
   await db.insert(s.ltiPlatforms).values([
-    { tenantId: T, name: "PowerSchool", issuer: "https://powerschool.example", clientId: "ps-client", deploymentId: "1", statusKind: "active", icon: "sis", iconBg: "#EFF6FF", detail: "Grade & attendance write-back to the SIS." },
-    { tenantId: T, name: "Canvas LMS", issuer: "https://canvas.instructure.com", clientId: "canvas-client", deploymentId: "1", statusKind: "active", icon: "lms", iconBg: "#FEF2F2", detail: "LTI 1.3 grade passback to the gradebook." },
-    { tenantId: T, name: "Infinite Campus", issuer: "https://infinitecampus.example", clientId: "ic-client", deploymentId: "1", statusKind: "available", icon: "campus", iconBg: "#F0FDF4", detail: "IEP service-minute & progress sync." },
+    { id: "lti-powerschool", tenantId: T, name: "PowerSchool", issuer: "https://powerschool.example", clientId: "ps-client", deploymentId: "1", statusKind: "active", icon: "sis", iconBg: "#EFF6FF", detail: "Grade & attendance write-back to the SIS." },
+    { id: "lti-canvas", tenantId: T, name: "Canvas LMS", issuer: "https://canvas.instructure.com", clientId: "canvas-client", deploymentId: "1", statusKind: "active", icon: "lms", iconBg: "#FEF2F2", detail: "LTI 1.3 grade passback to the gradebook." },
+    { id: "lti-campus", tenantId: T, name: "Infinite Campus", issuer: "https://infinitecampus.example", clientId: "ic-client", deploymentId: "1", statusKind: "available", icon: "campus", iconBg: "#F0FDF4", detail: "IEP service-minute & progress sync." },
+  ]);
+  await db.insert(s.ltiLineItems).values([
+    { id: "li-canvas-reading", tenantId: T, platformId: "lti-canvas", resourceLinkId: "rl-reading-1", lineItemUrl: "https://canvas.instructure.com/api/lti/courses/12/line_items/88", label: "AIVO Reading mastery", scoreMaximum: 100 },
+    { id: "li-ps-math", tenantId: T, platformId: "lti-powerschool", resourceLinkId: "rl-math-1", lineItemUrl: "https://powerschool.example/lti/line_items/41", label: "AIVO Math mastery", scoreMaximum: 100 },
   ]);
   await db.insert(s.subgroupOutcomes).values([
     { tenantId: T, name: "Students with IEPs", growth: "+13%", n: 312, pct: 13 },

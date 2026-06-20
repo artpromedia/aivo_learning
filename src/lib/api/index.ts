@@ -181,10 +181,19 @@ export const exportTrace = (subjectId: ID) =>
 export const recordProbe = (subjectId: ID, seriesId: ID, score: number, task?: string) =>
   call<{ week: number; score: number }>(`/api/progress/${encodeURIComponent(subjectId)}/probe`, { method: "POST", body: JSON.stringify({ seriesId, score, task }) });
 
-// ---------- Integrations & data (Integrations.dc.html) ----------
-export const getIntegrations = () => resolve<IntegrationsData>(fx.integrationsData, fx.integrationsData);
-export const connectIntegration = (_id: ID) => ok<{ connected: true }>({ connected: true });
-export const exportData = (_kind: ID) => ok<{ url: string }>({ url: "mock://export" });
+// ---------- Integrations & data (Integrations.dc.html) — REAL backend ----------
+// Admin-only. KPIs computed from synced roster + IEP service-compliance + decision-trace growth.
+export const getIntegrations = () => call<IntegrationsData>(`/api/integrations`);
+export const connectIntegration = (id: ID) =>
+  call<{ connected: true }>(`/api/integrations/${encodeURIComponent(id)}/connect`, { method: "POST", body: "{}" });
+export const exportData = (kind: ID) =>
+  call<{ url: string }>(`/api/integrations/export`, { method: "POST", body: JSON.stringify({ kind }) });
+/** Run a roster sync — maps a OneRoster CSV / Clever / OneRoster user payload through the connectors. */
+export const runRosterSync = (id: ID, payload: { csv?: string; cleverUsers?: unknown[]; oneRosterUsers?: unknown[] } = {}) =>
+  call<{ added: number; updated: number; errors: number }>(`/api/integrations/${encodeURIComponent(id)}/sync`, { method: "POST", body: JSON.stringify(payload) });
+/** LTI 1.3 AGS grade passback to a platform line item. */
+export const postLtiScore = (lineItemId: ID, userId: ID, scoreGiven: number, comment?: string) =>
+  call<{ posted: true; url: string; envelope: Record<string, unknown> }>(`/api/integrations/lti/${encodeURIComponent(lineItemId)}/score`, { method: "POST", body: JSON.stringify({ userId, scoreGiven, comment }) });
 
 // ---------- Trust, safety & accessibility (TrustSafety.dc.html) — REAL backend ----------
 // Admin-only. KPIs computed from live safety counters + the human-review queue.
