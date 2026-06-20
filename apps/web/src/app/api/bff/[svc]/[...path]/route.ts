@@ -40,9 +40,11 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
   if (session) {
     headers.set("x-aivo-user", session.userId);
     headers.set("x-aivo-active-role", session.role);
-    // Mint a service JWT from the session so the upstream's verifyJWT authorizes the call.
-    const token = await mintServiceToken(session);
+    // Prefer the real identity-svc token from the session (it carries the tenant UUID); fall back
+    // to minting a stand-in for the mock/dev session so authenticated routes still work locally.
+    const token = session.accessToken ?? (await mintServiceToken(session));
     if (token) headers.set("authorization", `Bearer ${token}`);
+    else headers.delete("authorization");
   } else {
     headers.delete("authorization"); // never forward a browser-supplied token unauthenticated
   }

@@ -63,17 +63,19 @@ and run as-is.
   `CONTRACT.md`. The remaining TS services are internal/event-driven (no public OpenAPI surface).
   Regeneration tooling (`scripts/dump-openapi.mjs` boots each `buildApp()` → `app.swagger()`) lives
   in the legacy repo and is lifted with the wiring step when services boot in CI.
-- [~] **M4 — Wire the rebuilt frontend to the migrated services** (PROMPT 4). **Seam + auth + first
-  surface proven; remaining flips are mechanical.** Built the env-gated **BFF proxy** (`apps/web`
-  `/api/bff/<svc>/…`), **service registry** (13 `*_SVC_URL`), **JWT minting** from the session
-  (`services/auth.ts`, mirrors `@aivo/security signJWT`), and the **first surface flip** (billing
-  `listPlans`/`getBilling` → `viaService` + adapters, fixture fallback). `apps/web` green at 112
-  tests. **Proven live** against booted `i18n-svc` + `billing-svc`: real catalog through the
-  `apps/web` BFF; auth 401/403/200 (BFF-minted token accepted by the real `verifyJWT`); 503 →
-  PGlite fallback. Found the one reconciliation gap — services use UUID `tenant_id` vs the mock
-  session's slug; **next:** resolve session→tenant-UUID via `identity-svc`, then flip the remaining
-  mock surfaces (each ~1 line + adapter) and run the Phase-3 E2E. Enterprise surfaces stay on PGlite
-  / need Phase-2 endpoints. Full map in `WIRING-REPORT.md`.
+- [~] **M4 — Wire the rebuilt frontend to the migrated services** (PROMPT 4). **Seam + auth +
+  real login + first surface proven; remaining flips are mechanical.** Built the env-gated **BFF
+  proxy** (`apps/web` `/api/bff/<svc>/…`), **service registry** (13 `*_SVC_URL`), **JWT minting**
+  from the session (`services/auth.ts`), **real login via identity-svc** (`/api/auth/login` →
+  token + tenant UUID in the session; BFF forwards it), and the **first surface flip** (billing
+  `listPlans`/`getBilling` → `viaService` + adapters, fixture fallback). `apps/web` green at **118
+  tests**. **Proven live** (booted `i18n-svc` + `billing-svc` + `identity-svc`, shared keypair):
+  real catalog through the BFF; auth 401/403/200; and the full chain — login → real JWT+tenant-UUID
+  in session → BFF forwards → `billing-svc` verifies + tenant-scopes → **200 real data**. The
+  slug→UUID blocker is closed. **Next:** flip the remaining mock surfaces (each ~1 line + adapter,
+  per the map) and run the Phase-3 E2E; small follow-up to resolve `getCurrentUser` from the real
+  session. Enterprise surfaces stay on PGlite / need Phase-2 endpoints. Full map in
+  `WIRING-REPORT.md`.
 
 ## After this
 Run the Phase-2 backend prompts (living-IEP engine, CBM/standards, interop, trust/safety, content

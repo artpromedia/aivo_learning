@@ -74,11 +74,27 @@ services, by pointing each at `/api/bff/<svc>/…` via `@aivo/api-client`:
 | Admin console (users, districts, tenants, pilots, flags) | `admin-svc` + `identity-svc` | ✓ |
 | Reports / recommendations | `reports-svc` / `recommendation-svc` | **internal — no public OpenAPI; expose first** |
 
+## Real login via identity-svc — tenant resolution closed (built + proven)
+`POST /api/auth/login` (`apps/web/src/app/api/auth/login/route.ts`) exchanges email/password at
+identity-svc for the real access token + tenant **UUID**, stored in the session
+(`lib/auth/identity.ts` does the call + role mapping; `writeSession` persists it). The BFF now
+**forwards that real token** (identity-svc is the token authority), falling back to minting only for
+the mock/dev session. Env-gated on `IDENTITY_SVC_URL`; unset ⇒ the mock role-picker stays.
+
+**Proven live** (identity-svc + billing-svc on a shared keypair, demo user `parent@demo.aivo`):
+1. `POST /api/auth/login` through `apps/web` → **200**; session carries tenant UUID
+   `40a67d49-…` and the identity-svc token (role `PARENT` → `parent`).
+2. `GET /api/bff/billing/api/billing/subscription/40a67d49-…` with that session → **200 real data** —
+   the BFF forwarded the token, `billing-svc verifyJWT` accepted it and resolved the tenant.
+
+So the chain is closed end-to-end: **login → identity-svc → real JWT+tenant-UUID in session →
+BFF forwards → service verifies + tenant-scopes → real data.** Tests: `identity-login.test.ts` (6).
+`apps/web` green at **118 tests**.
+
 ## Remaining before a full flip
-1. **Auth** — ✅ done: the BFF mints a verifiable service JWT from the session (proven above). The
-   one open item is **tenant slug → UUID** resolution via `identity-svc` so tenant-scoped reads
-   (subscription, family, etc.) match the services' UUID `tenant_id`. Real login (identity-svc/sso)
-   replaces the mock session and supplies the UUID directly.
+1. **Auth + tenant** — ✅ done and proven (above). Small follow-up: `getCurrentUser` still resolves
+   the *display* profile from `MOCK_USERS`; after real login it should read the session's real
+   fields (or identity-svc `/api/auth/me`). The token/tenant plumbing the services need is complete.
 2. **Enterprise surfaces have no legacy equivalent** — IEP/progress/integrations/trust/content were
    built fresh as Phase-2 features in `apps/web`'s PGlite backend; the legacy services don't expose
    matching endpoints. They either stay on PGlite or get endpoints added via the Phase-2 backend

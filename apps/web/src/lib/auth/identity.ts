@@ -1,0 +1,74 @@
+/**
+ * identity-svc login client (M4 auth). Pure + injectable fetch so it unit-tests without a network.
+ * Exchanges email/password for the real identity-svc access token + tenant UUID, which the session
+ * then carries and the BFF forwards. This is what resolves the session → tenant-UUID gap: the token
+ * identity-svc mints already carries the services' UUID `tenant_id`.
+ */
+import type { Role } from "@/lib/contracts/types";
+
+/** identity-svc roles are UPPERCASE; map to the frontend's lowercase Role union. */
+const ROLE_MAP: Record<string, Role> = {
+  PARENT: "parent",
+  CAREGIVER: "caregiver",
+  TEACHER: "teacher",
+  THERAPIST: "therapist",
+  LEARNER: "learner",
+  PLATFORM_ADMIN: "platform_admin",
+  DISTRICT_ADMIN: "district_admin",
+  SCHOOL_ADMIN: "school_admin",
+};
+
+export function mapIdentityRole(role: string): Role {
+  return ROLE_MAP[role] ?? "parent";
+}
+
+export interface IdentityLoginOk {
+  ok: true;
+  userId: string;
+  role: Role;
+  tenantId: string;
+  accessToken: string;
+}
+export interface IdentityLoginErr {
+  ok: false;
+  status: number;
+  error: string;
+}
+export type IdentityLoginResult = IdentityLoginOk | IdentityLoginErr;
+
+export async function loginWithIdentity(
+  baseUrl: string,
+  email: string,
+  password: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<IdentityLoginResult> {
+  let res: Response;
+  try {
+    res = await fetchImpl(`${baseUrl.replace(/\/+$/, "")}/api/auth/login`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+  } catch {
+    return { ok: false, status: 502, error: "identity-svc unreachable" };
+  }
+  const body = (await res.json().catch(() => null)) as
+    | { user?: { id: string; role: string; tenantId: string }; accessToken?: string; error?: string; mfaPending?: boolean }
+    | null;
+  if (!res.ok || !body) {
+    return { ok: false, status: res.status, error: body?.error ?? "Login failed" };
+  }
+  if (body.mfaPending) {
+    return { ok: false, status: 401, error: "MFA required — not yet wired in the web client" };
+  }
+  if (!body.user || !body.accessToken) {
+    return { ok: false, status: 502, error: "identity-svc returned an unexpected response" };
+  }
+  return {
+    ok: true,
+    userId: body.user.id,
+    role: mapIdentityRole(body.user.role),
+    tenantId: body.user.tenantId,
+    accessToken: body.accessToken,
+  };
+}

@@ -8,6 +8,25 @@ export const SESSION_COOKIE = "aivo_session";
 export interface SessionData {
   userId: string;
   role: Role;
+  /**
+   * Real identity-svc access token (M4). Present after a live login; the BFF forwards it verbatim
+   * to the services (identity-svc is the token authority). Absent for the mock/dev session, where
+   * the BFF mints a stand-in token instead.
+   */
+  accessToken?: string;
+  /** Real tenant UUID from identity-svc (matches the services' `tenant_id`). */
+  tenantId?: string;
+}
+
+/** Write the session cookie (httpOnly). Shared by the mock actions and the real login route. */
+export async function writeSession(data: SessionData): Promise<void> {
+  const store = await cookies();
+  store.set(SESSION_COOKIE, Buffer.from(JSON.stringify(data)).toString("base64"), {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 7,
+  });
 }
 
 /** Read + decode the mock session cookie (server components / actions). */

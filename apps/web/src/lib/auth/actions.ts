@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import type { Role } from "@/lib/contracts/types";
 import { MOCK_USERS, ROLE_DEFAULT_USER } from "./users";
 import { roleHome } from "./roles";
-import { SESSION_COOKIE } from "./session";
+import { SESSION_COOKIE, writeSession } from "./session";
 
 const VALID_ROLES = new Set<Role>([
   "parent",
@@ -19,14 +19,7 @@ const VALID_ROLES = new Set<Role>([
 ]);
 
 async function setSession(userId: string, role: Role) {
-  const store = await cookies();
-  const value = Buffer.from(JSON.stringify({ userId, role })).toString("base64");
-  store.set(SESSION_COOKIE, value, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 7,
-  });
+  await writeSession({ userId, role });
 }
 
 /** Sign in as a role (adult grid + admin) → that role's app. */
