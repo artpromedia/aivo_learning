@@ -1,7 +1,7 @@
 import { createDb } from "./index.js";
 import {
   tenants, users, learners, learnerTeachers, iepProfiles, iepGoals,
-  learnerStreaks, learnerBadges, learnerMilestones, brainStates, lessonSessions, learnerTherapists,
+  learnerStreaks, learnerBadges, learnerMilestones, brainStates, lessonSessions, learnerTherapists, subscriptions,
 } from "./schema/index.js";
 import { and, eq } from "drizzle-orm";
 import argon2 from "argon2";
@@ -75,6 +75,13 @@ async function seedDemo() {
     parentId = p.id;
   }
   console.log(`✓ parent@demo.aivo (Demo Parent) — ${parentId}`);
+  // Demo subscription (no Stripe) so billing change/cancel work end-to-end.
+  {
+    const existingSub = await db.select({ id: subscriptions.id }).from(subscriptions).where(eq(subscriptions.tenantId, demoTenantId)).limit(1);
+    if (existingSub.length === 0) {
+      await db.insert(subscriptions).values({ tenantId: demoTenantId, userId: parentId, plan: "family", status: "ACTIVE" as any, stripeStatus: "active" } as any);
+    }
+  }
 
   // 4. Three learners — one per tier. Each learner needs its own LEARNER user record.
   const TIER_LEARNERS = [

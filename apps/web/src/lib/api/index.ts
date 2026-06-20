@@ -162,8 +162,15 @@ export const listPlans = () =>
   viaService<PlanCatalogWire, BillingPlan[]>(
     "billing", "/api/billing/plans", (w) => adaptPlans(w), () => ok<BillingPlan[]>(fx.plans));
 export const listInvoices = (_tid: ID) => resolve<Invoice[]>(fx.invoices, []);
-export const changePlan = (_tid: ID, _plan: string) => ok<{ changed: true }>({ changed: true });
-export const cancelSubscription = (_tid: ID, _reason: string) => ok<{ cancelled: true }>({ cancelled: true });
+// Flipped → billing-svc writes (cancel is real/no-Stripe; plan change is demo-mode, see service).
+export const changePlan = (tid: ID, plan: string) =>
+  viaServiceWrite<unknown, { changed: true }>(
+    "billing", `/api/billing/subscription/${encodeURIComponent(tid)}/plan`, { method: "POST", body: { planId: plan } },
+    () => ({ changed: true }), () => ok<{ changed: true }>({ changed: true }));
+export const cancelSubscription = (tid: ID, _reason: string) =>
+  viaServiceWrite<unknown, { cancelled: true }>(
+    "billing", `/api/billing/subscription/${encodeURIComponent(tid)}/cancel`, { method: "POST", body: {} },
+    () => ({ cancelled: true }), () => ok<{ cancelled: true }>({ cancelled: true }));
 export const updatePaymentMethod = (_tid: ID) => ok<{ updated: true }>({ updated: true });
 
 // ---------- notifications / live ----------

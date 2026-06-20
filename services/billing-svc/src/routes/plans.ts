@@ -488,6 +488,29 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
     },
   );
 
+  // Demo-mode plan change (M4/Phase-2): updates the subscription plan directly. The production flow
+  // is a Stripe Checkout session (POST /api/billing/checkout/session); this lets the demo switch
+  // plans without Stripe configured. Same auth + tenant guard as the Stripe-backed mutations.
+  app.post(
+    "/api/billing/subscription/:tenantId/plan",
+    { preHandler: requireAuth },
+    async (request, reply) => {
+      const { tenantId } = request.params as { tenantId: string };
+      const user = (request as any).user as JWTPayload;
+      if (!ensureTenantAccess(user, tenantId, reply)) return;
+      const body = (request.body ?? {}) as { planId?: string; plan?: string };
+      const planId = body.planId ?? body.plan;
+      if (!planId) return reply.code(400).send({ error: "planId required" });
+      const row = await loadSubscriptionRow(db, tenantId);
+      if (!row) return reply.code(404).send({ error: "No active subscription" });
+      await db
+        .update(subscriptions)
+        .set({ plan: planId, updatedAt: new Date() })
+        .where(eq(subscriptions.id, row.id));
+      return { status: "changed", tenantId, plan: planId };
+    },
+  );
+
   app.get(
     "/api/billing/usage/:tenantId",
     { schema: getUsageSchema, preHandler: requireAuth },
