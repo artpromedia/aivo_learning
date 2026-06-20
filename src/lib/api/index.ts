@@ -187,8 +187,8 @@ export const setGuardrail = (id: ID, enabled: boolean) => call<{ saved: true }>(
 export const exportAuditLog = () => call<{ url: string }>(`/api/trust/export`, { method: "POST", body: "{}" });
 export const downloadVpat = () => call<{ url: string }>(`/api/trust/vpat`, { method: "POST", body: "{}" });
 
-// ---------- Content Studio (ContentStudio.dc.html) ----------
-export const getContentStudio = () => resolve<ContentStudioData>(fx.contentStudio, fx.contentStudio);
-export const createLesson = () => ok<{ id: string }>({ id: "lesson-new" });
-export const submitLessonForReview = (_id: ID) => ok<{ submitted: true }>({ submitted: true });
-export const publishLesson = (_id: ID) => ok<{ published: true }>({ published: true });
+// ---------- Content Studio (ContentStudio.dc.html) — REAL backend ----------
+export const getContentStudio = () => call<ContentStudioData>(`/api/content`);
+export const createLesson = () => call<{ id: string }>(`/api/content/lesson`, { method: "POST", body: "{}" });
+export const submitLessonForReview = (id: ID) => call<{ submitted: true }>(`/api/content/lesson/${encodeURIComponent(id)}/submit`, { method: "POST", body: "{}" });
+export const publishLesson = (id: ID) => call<{ published: true }>(`/api/content/lesson/${encodeURIComponent(id)}/publish`, { method: "POST", body: "{}" });
