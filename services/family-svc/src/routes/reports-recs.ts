@@ -1,6 +1,6 @@
 import { FastifyInstance } from "fastify";
 import { eq, and, desc } from "drizzle-orm";
-import { iepGoals, brainStates, learnerTherapists, lessonSessions, learnerMilestones, learners, learnerStreaks, parentAssessments } from "@aivo/db";
+import { iepGoals, brainStates, learnerTherapists, lessonSessions, learnerMilestones, learners, learnerStreaks, parentAssessments, learnerCaregivers } from "@aivo/db";
 import { authenticateRequest, verifyParentOwnership } from "../auth.js";
 
 const SKU_TO_TUTOR: Record<string, string> = { ADDON_TUTOR_MATH: "nova", ADDON_TUTOR_ELA: "sage", ADDON_TUTOR_SCIENCE: "spark" };
@@ -155,6 +155,38 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
       await db.insert(parentAssessments).values({ tenantId: claims.tenantId, learnerId, submittedBy: claims.sub, responses: prev } as never);
     }
     return { saved: true };
+  });
+
+  // Invite by token (getInvite) — the invite link's token is the caregiver-invite id.
+  app.get("/api/family/collaboration/invite/:token", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const { token } = request.params as { token: string };
+    const [inv] = await db.select().from(learnerCaregivers).where(eq(learnerCaregivers.id, token)).limit(1);
+    if (!inv) return reply.code(404).send({ error: "Invite not found" });
+    const [lr] = await db.select({ name: learners.name }).from(learners).where(eq(learners.id, inv.learnerId)).limit(1);
+    const status = inv.status === "ACCEPTED" ? "accepted" : inv.status === "DECLINED" ? "declined" : "pending";
+    return {
+      id: inv.id, learnerId: inv.learnerId, learnerName: (lr?.name ?? "Learner").replace(/\s*\([^)]*\)\s*$/, "").trim(),
+      inviterName: "Parent", inviterRole: "parent", inviteeEmail: inv.caregiverEmail, role: "caregiver",
+      permissions: (inv.permissions as string[]) ?? [], status,
+      sentAt: (inv.invitedAt instanceof Date ? inv.invitedAt : new Date()).toISOString(),
+      expiresAt: new Date(Date.now() + 14 * 86_400_000).toISOString(),
+    };
+  });
+
+  // Respond to invite by token (respondToInvite) — accept/decline the caregiver invite.
+  app.post("/api/family/collaboration/invite/:token/respond", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const { token } = request.params as { token: string };
+    const accept = (request.body as { accept?: boolean })?.accept ?? false;
+    const [inv] = await db.select().from(learnerCaregivers).where(eq(learnerCaregivers.id, token)).limit(1);
+    if (!inv) return reply.code(404).send({ error: "Invite not found" });
+    await db.update(learnerCaregivers)
+      .set({ status: accept ? "ACCEPTED" : "DECLINED", acceptedAt: accept ? new Date() : null, caregiverUserId: accept ? claims.sub : null })
+      .where(eq(learnerCaregivers.id, inv.id));
+    return { accepted: accept };
   });
 
   // Activity feed — the learner's milestones as activity events.

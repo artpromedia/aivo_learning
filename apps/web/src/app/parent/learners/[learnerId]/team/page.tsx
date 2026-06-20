@@ -60,12 +60,12 @@ export default function TeamHubPage() {
     setEmail("");
   };
   const remind = (m: TeamMember) => {
-    api.remindTeamMember(m.id);
+    api.remindTeamMember(learnerId, m.teamRole, m.id);
     setReminded((r) => ({ ...r, [m.id]: true }));
   };
   const confirmRemove = () => {
     if (!removing) return;
-    api.revokeTeamMember(removing.id);
+    api.revokeTeamMember(learnerId, removing.teamRole, removing.id);
     setMembers((m) => (m ?? []).filter((x) => x.id !== removing.id));
     setRemoving(null);
   };

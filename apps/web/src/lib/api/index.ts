@@ -161,10 +161,17 @@ export const sendInvite = (i: Partial<Invite>) =>
 //    resend/member-delete routes need in their path.
 //  · getInvite: family-svc has no public GET-invite-by-token route.
 //  · respondToInvite: family-svc accept-invite matches on the caller's token email, not a token arg.
-export const remindTeamMember = (_id: ID) => ok<{ reminded: true }>({ reminded: true });
-export const revokeTeamMember = (_id: ID) => ok<{ revoked: true }>({ revoked: true });
-export const getInvite = (token: ID) => ok<Invite>(fx.invite(token));
-export const respondToInvite = (token: ID, accept: boolean) => ok<{ accepted: boolean }>({ accepted: accept });
+// Flipped → family-svc collaboration (widened signatures carry learnerId + kind).
+export const remindTeamMember = (_learnerId: ID, kind: TeamMember["teamRole"], memberId: ID) =>
+  viaServiceWrite<unknown, { reminded: true }>("family", `/api/family/collaboration/invites/${kind}/${encodeURIComponent(memberId)}/resend`, { method: "POST", body: {} }, () => ({ reminded: true }), () => ok<{ reminded: true }>({ reminded: true }));
+export const revokeTeamMember = (learnerId: ID, kind: TeamMember["teamRole"], memberId: ID) =>
+  viaServiceWrite<unknown, { revoked: true }>("family", `/api/family/collaboration/${encodeURIComponent(learnerId)}/member/${encodeURIComponent(memberId)}?memberType=${kind}`, { method: "DELETE" }, () => ({ revoked: true }), () => ok<{ revoked: true }>({ revoked: true }));
+// Flipped → family-svc invite-by-token.
+export const getInvite = (token: ID) =>
+  viaService<Invite, Invite>("family", `/api/family/collaboration/invite/${encodeURIComponent(token)}`, (w) => w, () => ok<Invite>(fx.invite(token)));
+// Flipped → family-svc respond-by-token.
+export const respondToInvite = (token: ID, accept: boolean) =>
+  viaServiceWrite<{ accepted: boolean }, { accepted: boolean }>("family", `/api/family/collaboration/invite/${encodeURIComponent(token)}/respond`, { method: "POST", body: { accept } }, (w) => w ?? { accepted: accept }, () => ok<{ accepted: boolean }>({ accepted: accept }));
 
 // ---------- sessions / calendar ----------
 // Flipped → family-svc (learner sessions from lesson_sessions).
