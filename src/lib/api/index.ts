@@ -39,6 +39,23 @@ function resolve<T>(data: T, emptyVal: T): Promise<Result<T>> {
   return ok(data);
 }
 
+/**
+ * Phase-3 real-backend call. The enterprise surfaces (IEP, progress, integrations, trust,
+ * content) are wired to the Next route handlers under /api/**; the server returns the same
+ * { status, data } | { status, error } envelope this layer already exposes. Other Phase-1
+ * surfaces remain mock-backed above. Relative URLs — these are invoked from client components.
+ */
+async function call<T>(path: string, init?: RequestInit): Promise<Result<T>> {
+  try {
+    const res = await fetch(path, init?.body ? { method: "POST", ...init, headers: { "content-type": "application/json", ...(init?.headers ?? {}) } } : init);
+    const json = (await res.json()) as Result<T>;
+    if (json && (json.status === "success" || json.status === "error")) return json;
+    return { status: "error", error: { code: "BAD_ENVELOPE", message: "Unexpected response", ref: "AIVO-ENV" } };
+  } catch {
+    return { status: "error", error: { code: "NETWORK", message: "Network error", ref: "AIVO-NET" } };
+  }
+}
+
 // ---------- parent / learner reads ----------
 // Parent-scoped: only returns learners the parent guards (no cross-parent leakage).
 export const listLearnersForParent = (parentId: ID) =>
@@ -137,17 +154,19 @@ export const listRoleCards = () => ok(fx.adminRoleCards);
 export const listFeatureFlags = () => ok(fx.adminFlags);
 export const getAdminActivity = () => ok(fx.adminActivity);
 
-// ---------- Living IEP (IEPLifecycle.dc.html) ----------
+// ---------- Living IEP (IEPLifecycle.dc.html) — REAL backend ----------
 // Staff + read-scoped parent. null = no access / no IEP on file → PermissionDenied.
-export const getLivingIep = (id: ID) => resolve<LivingIEP | null>(fx.livingIep(id), null);
-export const listGoalBank = (_query?: string) => resolve<GoalBankItem[]>(fx.goalBank, []);
-/** Record an N-of-M team agreement on an AIVO-proposed update; applies at N. */
-export const agreeProposal = (_iepId: ID, _proposalId: ID) => ok<{ agreed: true }>({ agreed: true });
-export const requestSignature = (_iepId: ID, _signerId: ID) => ok<{ requested: true }>({ requested: true });
-export const generatePwn = (_iepId: ID) => ok<{ generated: true }>({ generated: true });
-export const exportIep = (_iepId: ID) => ok<{ url: string }>({ url: "mock://iep.pdf" });
+export const getLivingIep = (id: ID) => call<LivingIEP | null>(`/api/iep/${encodeURIComponent(id)}`);
+export const listGoalBank = (query?: string) => call<GoalBankItem[]>(`/api/goal-bank${query ? `?q=${encodeURIComponent(query)}` : ""}`);
+/** Record an N-of-M team agreement on an AIVO-proposed update; applies at N (server-enforced). */
+export const agreeProposal = (iepId: ID, proposalId: ID) =>
+  call<{ agreed: number; needed: number; status: string; applied: boolean }>(`/api/iep/${encodeURIComponent(iepId)}/proposal/${encodeURIComponent(proposalId)}/agree`, { method: "POST", body: "{}" });
+export const requestSignature = (iepId: ID, signerId: ID) =>
+  call<{ requested: true }>(`/api/iep/${encodeURIComponent(iepId)}/signature`, { method: "POST", body: JSON.stringify({ signerId }) });
+export const generatePwn = (iepId: ID) => call<{ generated: true; url: string }>(`/api/iep/${encodeURIComponent(iepId)}/pwn`, { method: "POST", body: "{}" });
+export const exportIep = (iepId: ID) => call<{ url: string }>(`/api/iep/${encodeURIComponent(iepId)}/export`, { method: "POST", body: "{}" });
 /** Append-only audit trail — every sensitive child-record read/write is logged (Phase E). */
-export const auditLog = (_entry: AuditEntry) => ok<{ logged: true }>({ logged: true });
+export const auditLog = (entry: AuditEntry) => call<{ logged: true }>(`/api/audit`, { method: "POST", body: JSON.stringify(entry) });
 
 // ---------- Standards & progress monitoring (StandardsProgress.dc.html) ----------
 export const getLearnerProgress = (id: ID) => resolve<LearnerProgress | null>(fx.learnerProgress(id), null);

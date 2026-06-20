@@ -45,6 +45,8 @@ export async function getDb(): Promise<Db> {
       const db = await connect();
       const { seedIfEmpty } = await import("./seed");
       await seedIfEmpty(db);
+      const { bootstrapSubscribers } = await import("../bootstrap");
+      bootstrapSubscribers();
       _db = db;
       return db;
     })();
