@@ -96,6 +96,20 @@ per-surface work, not a blind sweep:
   `seed-demo.ts`. Verified e2e through the BFF: streak 5, stars 3, lessonsToday 2, real 7-day week.
   This is the **composite-endpoint** pattern for surfaces whose rich shape spans several tables.
 
+### Parent journey — fully real-data-backed (4 composite endpoints built)
+The whole parent learner view now renders real backend data, via purpose-built `family-svc` composite
+endpoints + reproducible `seed-demo.ts` domain seeding, each verified e2e through the BFF:
+
+| Frontend surface | New endpoint | Real data (demo learner Mia) |
+|---|---|---|
+| `getLearnerEngagement` | `…/engagement` | streak 5, stars 3, lessons 2, 7-day week |
+| `getMasteryMap` | `…/mastery` | overall 74%, per-skill (Reading 88/advanced, …) |
+| `getBrainProfile` | `…/brain` | tutor Nova, sensory/attention, comfort *derived from mastery*, approved |
+| `listLessonRuns` | `…/lesson-runs` | 3 lessons (science in-progress, ela/math completed) |
+
+Plus `listLearnersForParent` (real children) and `getIEPForLearner` (real goals + accommodations).
+**The seed → composite-endpoint → flip → verify loop is the template for every remaining surface.**
+
 **Three blockers govern the rest (why each flip is engineering, not a sweep):**
 1. **Shapes live in handlers, not the specs.** The captured OpenAPI specs mostly lack *response*
    schemas (Fastify only emits them where a route declares one), so each adapter must be read off the
