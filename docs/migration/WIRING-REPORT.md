@@ -89,6 +89,12 @@ per-surface work, not a blind sweep:
   seed → flip → verify loop. (The earlier `connected-learners`/iep 403s were the wrong endpoint/id:
   the collaboration route + the learner *user* id; the parent-dashboard route + the family
   `learners.id` are correct.)
+- **family engagement** — `getLearnerEngagement` → a **new composite endpoint** built for this:
+  `family-svc GET /api/family/learners/{learnerId}/engagement` aggregates `learner_streaks` (streak),
+  `learner_badges` (stars) and the last 7 days of `learner_milestones` (week + lessonsToday) into the
+  exact frontend `LearnerEngagement` shape (pass-through adapter). Seeded those tables in
+  `seed-demo.ts`. Verified e2e through the BFF: streak 5, stars 3, lessonsToday 2, real 7-day week.
+  This is the **composite-endpoint** pattern for surfaces whose rich shape spans several tables.
 
 **Three blockers govern the rest (why each flip is engineering, not a sweep):**
 1. **Shapes live in handlers, not the specs.** The captured OpenAPI specs mostly lack *response*

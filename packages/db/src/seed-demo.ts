@@ -1,5 +1,8 @@
 import { createDb } from "./index.js";
-import { tenants, users, learners, learnerTeachers, iepProfiles, iepGoals } from "./schema/index.js";
+import {
+  tenants, users, learners, learnerTeachers, iepProfiles, iepGoals,
+  learnerStreaks, learnerBadges, learnerMilestones,
+} from "./schema/index.js";
 import { and, eq } from "drizzle-orm";
 import argon2 from "argon2";
 
@@ -159,7 +162,33 @@ async function seedDemo() {
         { learnerId: learnerRecordId, goalText: "Use a coping strategy when frustrated", domain: "Social-Emotional", baseline: "1 prompt per use", targetCriteria: "Independent use", status: "active" },
       ]);
     }
-    console.log(`  ↳ ${l.email} grade=${l.gradeLevel} → ${l.tier} (+IEP profile & goals)`);
+    // (d) Engagement: streak + badges + a week of lesson milestones, so the parent dashboard's
+    //     engagement summary (/api/family/learners/{id}/engagement) renders real activity.
+    const hasStreak = await db
+      .select({ learnerId: learnerStreaks.learnerId })
+      .from(learnerStreaks)
+      .where(eq(learnerStreaks.learnerId, learnerRecordId))
+      .limit(1);
+    if (hasStreak.length === 0) {
+      await db.insert(learnerStreaks).values({ learnerId: learnerRecordId, currentStreak: 5, longestStreak: 12, lastActiveDate: new Date().toISOString().slice(0, 10) });
+      await db.insert(learnerBadges).values([
+        { learnerId: learnerRecordId, badgeKey: "first_lesson" },
+        { learnerId: learnerRecordId, badgeKey: "week_streak" },
+        { learnerId: learnerRecordId, badgeKey: "math_explorer" },
+      ]);
+      // Lessons across the last 7 days (active most days incl. today → drives week[] + lessonsToday).
+      const activeDayOffsets = [0, 0, 1, 2, 4, 5, 6];
+      await db.insert(learnerMilestones).values(
+        activeDayOffsets.map((off, i) => ({
+          learnerId: learnerRecordId,
+          type: "lesson",
+          title: `Completed a ${off === 0 ? "math" : "reading"} lesson`,
+          description: "Auto-seeded demo activity",
+          createdAt: new Date(Date.now() - off * 86_400_000 - i * 3_600_000),
+        })),
+      );
+    }
+    console.log(`  ↳ ${l.email} grade=${l.gradeLevel} → ${l.tier} (+IEP, +engagement)`);
   }
 
   // 5. Demo TEACHER inside a B2B school tenant, accepted onto the K-5 demo

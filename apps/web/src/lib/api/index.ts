@@ -73,7 +73,11 @@ export const getLearner = (id: ID) => ok<Learner | undefined>(fx.learners.find((
 /** Access-control predicate enforced before any learner-scoped read. */
 export const parentCanAccessLearner = (parentId: ID, learnerId: ID) =>
   ok<boolean>(fx.learners.some((l) => l.id === learnerId && l.guardianIds.includes(parentId)));
-export const getLearnerEngagement = (id: ID) => resolve<LearnerEngagement>(fx.engagement(id), fx.engagementEmpty(id));
+// Flipped → family-svc composite engagement endpoint (exact shape match).
+export const getLearnerEngagement = (id: ID) =>
+  viaService<LearnerEngagement, LearnerEngagement>(
+    "family", `/api/family/learners/${encodeURIComponent(id)}/engagement`,
+    (w) => w, () => resolve<LearnerEngagement>(fx.engagement(id), fx.engagementEmpty(id)));
 export const getMasteryMap = (id: ID) => resolve<MasteryMap>(fx.mastery(id), fx.masteryEmpty(id));
 // Flipped → family-svc: real IEP goals (progress endpoint) + accommodations (profile endpoint).
 export const getIEPForLearner = async (id: ID): Promise<Result<IEP>> => {
