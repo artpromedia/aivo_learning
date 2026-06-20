@@ -1,0 +1,40 @@
+{
+  "name": "@aivo/enterprise-core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared enterprise primitives: tenant context, request context, audit context, role policy helpers, and a Fastify auth hook. Used by enterprise services and adapters to enforce consistent governance over learner profile mutations.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "package.json"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepare": "tsc",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "fastify": "^5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "fastify": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "fastify": "^5.3.3",
+    "typescript": "^5.7.3",
+    "vitest": "^4.1.8"
+  }
+}

@@ -1,0 +1,254 @@
+import {
+  pgTable,
+  uuid,
+  varchar,
+  timestamp,
+  integer,
+  jsonb,
+  text,
+  real,
+  pgEnum,
+} from "drizzle-orm/pg-core";
+import { learners } from "./learners.js";
+import { tenants } from "./tenants.js";
+import { users } from "./users.js";
+
+export const sessionStatusEnum = pgEnum("session_status", [
+  "STARTED",
+  "CONTENT_GENERATING",
+  "CONTENT_READY",
+  "IN_PROGRESS",
+  "COMPLETED",
+  "ABANDONED",
+]);
+
+export const contentTypeEnum = pgEnum("content_type", [
+  "LESSON",
+  "PRACTICE",
+  "REVIEW",
+  "ASSESSMENT",
+  "HOMEWORK",
+]);
+
+export const lessonSessions = pgTable("lesson_sessions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  tenantId: uuid("tenant_id")
+    .references(() => tenants.id)
+    .notNull(),
+  learnerId: uuid("learner_id")
+    .references(() => learners.id)
+    .notNull(),
+  tutorSku: varchar("tutor_sku", { length: 100 }).notNull(),
+  subject: varchar("subject", { length: 100 }).notNull(),
+  status: sessionStatusEnum("status").default("STARTED"),
+  contentType: contentTypeEnum("content_type").default("LESSON"),
+  functioningLevel: varchar("functioning_level", { length: 30 }),
+  deliveryLevel: varchar("delivery_level", { length: 30 }),
+  brainContextSnapshot: jsonb("brain_context_snapshot").default({}),
+  sessionData: jsonb("session_data").default({}),
+  masteryBefore: jsonb("mastery_before").default({}),
+  masteryAfter: jsonb("mastery_after").default({}),
+  xpEarned: integer("xp_earned").default(0),
+  durationSeconds: integer("duration_seconds").default(0),
+  startedAt: timestamp("started_at").defaultNow().notNull(),
+  completedAt: timestamp("completed_at"),
+});
+
+export const lessonContent = pgTable("lesson_content", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  sessionId: uuid("session_id")
+    .references(() => lessonSessions.id)
+    .notNull(),
+  contentType: contentTypeEnum("content_type").default("LESSON"),
+  subject: varchar("subject", { length: 100 }).notNull(),
+  topic: varchar("topic", { length: 255 }),
+  gradeTarget: varchar("grade_target", { length: 20 }),
+  deliveryLevel: varchar("delivery_level", { length: 20 }),
+  generatedContent: jsonb("generated_content").default({}),
+  qualityScore: real("quality_score"),
+  qualityGateLog: jsonb("quality_gate_log").default({}),
+  sensoryAdjustments: jsonb("sensory_adjustments").default({}),
+  accommodations: jsonb("accommodations").default({}),
+  promptTokens: integer("prompt_tokens").default(0),
+  completionTokens: integer("completion_tokens").default(0),
+  modelUsed: varchar("model_used", { length: 100 }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const learningPaths = pgTable("learning_paths", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  tenantId: uuid("tenant_id")
+    .references(() => tenants.id)
+    .notNull(),
+  learnerId: uuid("learner_id")
+    .references(() => learners.id)
+    .notNull(),
+  subject: varchar("subject", { length: 100 }).notNull(),
+  currentTopic: varchar("current_topic", { length: 255 }),
+  topicSequence: jsonb("topic_sequence").default([]),
+  completedTopics: jsonb("completed_topics").default([]),
+  masteryMap: jsonb("mastery_map").default({}),
+  curriculumAlignment: jsonb("curriculum_alignment").default({}),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const gradebookEntries = pgTable("gradebook_entries", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  tenantId: uuid("tenant_id")
+    .references(() => tenants.id)
+    .notNull(),
+  learnerId: uuid("learner_id")
+    .references(() => learners.id)
+    .notNull(),
+  subject: varchar("subject", { length: 100 }).notNull(),
+  skill: varchar("skill", { length: 255 }).notNull(),
+  masteryScore: real("mastery_score").default(0),
+  attemptsCount: integer("attempts_count").default(0),
+  lastAssessedAt: timestamp("last_assessed_at"),
+  trend: varchar("trend", { length: 20 }).default("stable"),
+  metadata: jsonb("metadata").default({}),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const tutorSessions = pgTable("tutor_sessions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  tenantId: uuid("tenant_id")
+    .references(() => tenants.id)
+    .notNull(),
+  learnerId: uuid("learner_id")
+    .references(() => learners.id)
+    .notNull(),
+  tutorSku: varchar("tutor_sku", { length: 100 }).notNull(),
+  tutorName: varchar("tutor_name", { length: 50 }).notNull(),
+  sessionType: varchar("session_type", { length: 30 }).default("standard"),
+  functioningLevel: varchar("functioning_level", { length: 30 }),
+  messages: jsonb("messages").default([]),
+  brainContext: jsonb("brain_context").default({}),
+  skillsFocused: jsonb("skills_focused").default([]),
+  masteryUpdates: jsonb("mastery_updates").default({}),
+  xpEarned: integer("xp_earned").default(0),
+  durationSeconds: integer("duration_seconds").default(0),
+  completionQuality: real("completion_quality"),
+  /** Wave E (S9): agent loop state between turns — token envelope, ladder
+   *  rung + counters, turn seq. NULL for non-agent sessions. */
+  agentState: jsonb("agent_state"),
+  startedAt: timestamp("started_at").defaultNow().notNull(),
+  completedAt: timestamp("completed_at"),
+});
+
+/**
+ * Wave E (S9): one row per agent decision — the audit trail for every
+ * tutor-agent turn (accepted actions, guard rejections, ladder fallbacks).
+ * `seq` is monotonic per session so a session's reasoning can be replayed
+ * in order; `observationDigest` ties the row to the ai-svc decision log
+ * without storing raw learner responses here.
+ */
+export const tutorDecisionTraces = pgTable("tutor_decision_traces", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  tenantId: uuid("tenant_id")
+    .references(() => tenants.id)
+    .notNull(),
+  sessionId: uuid("session_id")
+    .references(() => tutorSessions.id)
+    .notNull(),
+  learnerId: uuid("learner_id")
+    .references(() => learners.id)
+    .notNull(),
+  tutorKey: varchar("tutor_key", { length: 32 }).notNull(),
+  seq: integer("seq").notNull(),
+  observationDigest: varchar("observation_digest", { length: 32 }).notNull(),
+  /** The validated agent action (null when the turn fell back). */
+  action: jsonb("action"),
+  rationale: text("rationale").default(""),
+  /** Decision outcome: accepted | rejected:<reason> | fallback:<reason> | skipped:<reason>. */
+  decision: varchar("decision", { length: 120 }).notNull(),
+  rung: varchar("rung", { length: 16 }).default("full").notNull(),
+  latencyMs: integer("latency_ms").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/**
+ * Wave E (S11): the agent's evidence ledger — one row per `file_evidence`
+ * tool call. `masteryDelta` is SUPPLEMENTAL and hard-clamped to ±0.05 by
+ * the adapter before insert; the gradebook nudge happens in the same
+ * transaction-shaped flow so the ledger always explains the movement.
+ */
+export const tutorSessionEvidence = pgTable("tutor_session_evidence", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  tenantId: uuid("tenant_id")
+    .references(() => tenants.id)
+    .notNull(),
+  sessionId: uuid("session_id")
+    .references(() => tutorSessions.id)
+    .notNull(),
+  learnerId: uuid("learner_id")
+    .references(() => learners.id)
+    .notNull(),
+  skillId: varchar("skill_id", { length: 200 }),
+  kind: varchar("kind", { length: 30 }).notNull(),
+  note: text("note").notNull(),
+  masteryDelta: real("mastery_delta").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/**
+ * Wave E (S12): consent-gated episodic tutor memory. Every row is
+ * parent-visible (and parent-deletable), written only behind
+ * ai_personalization consent with <=2 writes/session, kinds restricted by
+ * the tutor's memoryPolicy, expires after 180 days (admin-svc purge), and
+ * is erased with the learner via the ADR-0034 governance subscriber.
+ */
+export const tutorMemories = pgTable("tutor_memories", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  tenantId: uuid("tenant_id")
+    .references(() => tenants.id)
+    .notNull(),
+  learnerId: uuid("learner_id")
+    .references(() => learners.id)
+    .notNull(),
+  tutorKey: varchar("tutor_key", { length: 32 }).notNull(),
+  kind: varchar("kind", { length: 30 }).notNull(),
+  content: text("content").notNull(),
+  sourceSessionId: uuid("source_session_id").references(() => tutorSessions.id),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+});
+
+export const tokenUsage = pgTable("token_usage", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  tenantId: uuid("tenant_id")
+    .references(() => tenants.id)
+    .notNull(),
+  service: varchar("service", { length: 50 }).notNull(),
+  model: varchar("model", { length: 100 }).notNull(),
+  promptTokens: integer("prompt_tokens").default(0),
+  completionTokens: integer("completion_tokens").default(0),
+  totalTokens: integer("total_tokens").default(0),
+  costCents: integer("cost_cents").default(0),
+  requestType: varchar("request_type", { length: 50 }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/**
+ * Teacher-authored assignments. Read/created by the mobile + web
+ * teacher assignment screens. `learnerIds` is the assigned cohort;
+ * `status` is active | archived.
+ */
+export const teacherLessonAssignments = pgTable("teacher_lesson_assignments", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  tenantId: uuid("tenant_id")
+    .references(() => tenants.id)
+    .notNull(),
+  teacherId: uuid("teacher_id")
+    .references(() => users.id)
+    .notNull(),
+  title: varchar("title", { length: 255 }).notNull(),
+  subject: varchar("subject", { length: 100 }).notNull(),
+  status: varchar("status", { length: 20 }).notNull().default("active"),
+  dueDate: varchar("due_date", { length: 32 }),
+  learnerIds: jsonb("learner_ids").default([]),
+  metadata: jsonb("metadata").default({}),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});

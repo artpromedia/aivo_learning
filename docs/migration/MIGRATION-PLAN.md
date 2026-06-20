@@ -28,9 +28,17 @@ and run as-is.
   - Scope note: the standalone Expo `apps/mobile` is intentionally **excluded** from the pnpm
     workspace for now (it keeps its own npm lockfile) to keep this install clean; fold it in later
     if desired.
-- [ ] **M2 — Lift packages (30) + services (29) in unchanged** (PROMPT 2). Copy `packages/*` and
-  `services/*` + `infra/`, `ops/`, `docker/`, `pyproject.toml`; reconcile the lockfile; break the
-  `stage-ui`→tutor-svc coupling; verify `brand` is tokens-only.
+- [x] **M2a — Lift the backend packages.** ✅ Done. 27 of 30 `@aivo/*` packages copied in and
+  building green (`turbo build --filter=./packages/*` → 27/27, all emit `dist/`); `apps/web`
+  unaffected (97 tests + typecheck green). Config drift fixed: added root `tsconfig.json` (the
+  ES2022 base the packages `extends`, distinct from `tsconfig.base.json` and the Next app's own
+  config). **Deferred (3):** the React/UI-coupled `stage-ui`, `stage-runtime`, `aac-bridge` — they
+  carry an `@types/react` 18→19 conflict and are exactly the frontend/backend coupling the graph
+  says to *break*. They feed only `tutor-svc` (stage-ui/runtime) and `family-svc` (aac-bridge), so
+  they move with those services in M2b where the coupling is severed.
+- [ ] **M2b — Lift the 29 services + infra** (PROMPT 2). Copy `services/*` + `infra/`, `ops/`,
+  `docker/`, `pyproject.toml`; reconcile the lockfile; break the `stage-ui`/`stage-runtime`→tutor-svc
+  and `aac-bridge`→family-svc couplings; verify `brand` is tokens-only.
 - [ ] **M2-verify — Backend green in this repo.** `pnpm install` clean; `turbo build` across all
   moved services + packages; run every moved suite (vitest/node-test + pytest) to the legacy
   baseline pass-rate. Stand the stack up via the moved `docker-compose`; confirm health endpoints.

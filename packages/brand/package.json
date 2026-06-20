@@ -1,0 +1,35 @@
+{
+  "name": "@aivo/brand",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "src",
+    "tokens",
+    "assets",
+    "package.json"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./tokens.css": "./dist/css/tokens.css",
+    "./admin-tokens.css": "./dist/css/admin-tokens.css",
+    "./tokens.json": "./dist/json/tokens.json",
+    "./tailwind-preset": "./dist/tailwind/preset.cjs"
+  },
+  "scripts": {
+    "build": "node ./scripts/build-tokens.mjs && tsc",
+    "prepare": "node ./scripts/build-tokens.mjs && tsc",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vitest": "^4.1.8"
+  }
+}
