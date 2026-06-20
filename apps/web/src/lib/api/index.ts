@@ -145,8 +145,23 @@ export const requestReport = (_id: ID, _type: string) => ok<{ requested: true }>
 // Flipped → family-svc (recommendations derived from real mastery signals).
 export const listRecommendations = (id: ID) =>
   viaService<Recommendation[], Recommendation[]>("family", `/api/family/learners/${encodeURIComponent(id)}/recommendations`, (w) => w, () => resolve<Recommendation[]>(fx.recommendations(id), []));
-export const respondToRecommendation = (rid: ID, action: "applied" | "context_added" | "declined") =>
-  ok<{ id: ID; status: string }>({ id: rid, status: action });
+// Flipped → family-svc respond (parent-gated): APPROVED applies the effect to brain_states/learners
+// and flips the recommendation to APPLIED; DECLINED/ADJUSTED record the parent's decision. The
+// fail-closed teach gate (learning-svc canTeach) then reflects the new state. No longer a no-op.
+export const respondToRecommendation = (learnerId: ID, rid: ID, action: "applied" | "context_added" | "declined") => {
+  const ACTION: Record<typeof action, "APPROVED" | "ADJUSTED" | "DECLINED"> = {
+    applied: "APPROVED",
+    context_added: "ADJUSTED",
+    declined: "DECLINED",
+  };
+  return viaServiceWrite<{ status?: string } | null, { id: ID; status: string }>(
+    "family",
+    `/api/family/recommendations/${encodeURIComponent(learnerId)}/${encodeURIComponent(rid)}/respond`,
+    { method: "POST", body: { action: ACTION[action] } },
+    (w) => ({ id: rid, status: w?.status ?? action }),
+    () => ok<{ id: ID; status: string }>({ id: rid, status: action }),
+  );
+};
 
 // ---------- team & invites ----------
 // Flipped → family-svc collaboration (real care team + invite).

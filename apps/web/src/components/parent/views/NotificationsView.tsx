@@ -153,17 +153,17 @@ function RecCard({
   const decided = mode === "applied" || mode === "declined" || mode === "context_added";
 
   const accept = () => {
-    api.respondToRecommendation(rec.id, "applied");
+    api.respondToRecommendation(rec.learnerId, rec.id, "applied");
     setMode("applied");
     toast(t("appliedToast", { learner: name }), { tone: "success" });
   };
   const sendContext = () => {
-    api.respondToRecommendation(rec.id, "context_added");
+    api.respondToRecommendation(rec.learnerId, rec.id, "context_added");
     setMode("context_added");
     toast(t("contextToast"), { tone: "success" });
   };
   const confirmDeny = () => {
-    api.respondToRecommendation(rec.id, "declined");
+    api.respondToRecommendation(rec.learnerId, rec.id, "declined");
     setMode("declined");
     toast(t("declinedToast"));
   };
