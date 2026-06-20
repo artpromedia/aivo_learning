@@ -19,6 +19,7 @@ import type {
 import * as fx from "./fixtures";
 import { viaService } from "./wire/transport";
 import { adaptPlans, adaptSubscription, type PlanCatalogWire, type SubscriptionWire } from "./wire/billing";
+import { adaptConversations, adaptMessages, adaptNotifications, type ThreadsWire, type MessagesWire, type NotificationsWire } from "./wire/comms";
 
 /** Dev scenario switch — drives which fixture variant the mocks return. */
 export type Scenario = "populated" | "empty" | "error";
@@ -80,9 +81,11 @@ export const getOrCreateParentAssessment = (id: ID) => ok<ParentAssessment>(fx.a
 export const patchAssessmentSection = (id: ID, section: string, data: unknown) =>
   ok<{ saved: true }>({ saved: true });
 
-// ---------- messaging ----------
-export const listConversations = () => resolve<Conversation[]>(fx.conversations, []);
-export const listMessages = (cid: ID) => resolve<Message[]>(fx.messages(cid), []);
+// ---------- messaging ---------- (flipped → comms-svc)
+export const listConversations = () =>
+  viaService<ThreadsWire, Conversation[]>("comms", "/api/comms/threads", adaptConversations, () => resolve<Conversation[]>(fx.conversations, []));
+export const listMessages = (cid: ID) =>
+  viaService<MessagesWire, Message[]>("comms", `/api/comms/threads/${encodeURIComponent(cid)}/messages`, adaptMessages, () => resolve<Message[]>(fx.messages(cid), []));
 export const sendMessage = (cid: ID, body: string) =>
   ok<Message>({ id: "m" + Date.now(), conversationId: cid, authorId: "me", mine: true, body, sentAt: new Date().toISOString(), readReceipt: false });
 
@@ -123,7 +126,8 @@ export const cancelSubscription = (_tid: ID, _reason: string) => ok<{ cancelled:
 export const updatePaymentMethod = (_tid: ID) => ok<{ updated: true }>({ updated: true });
 
 // ---------- notifications / live ----------
-export const listNotifications = () => resolve<Notification[]>(fx.notifications, []);
+export const listNotifications = () =>
+  viaService<NotificationsWire, Notification[]>("comms", "/api/comms/in-app-notifications", adaptNotifications, () => resolve<Notification[]>(fx.notifications, []));
 export const getActivityFeed = (id: ID, _cursor?: string) => resolve<ActivityEvent[]>(fx.activity(id), []);
 // PHASE-3: replace getActivityFeed polling with SSE/WebSocket subscription.
 

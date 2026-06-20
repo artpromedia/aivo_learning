@@ -55,6 +55,34 @@ surfaces. (Unauthenticated/catalog routes are unaffected.)
 - Every flip is one line each (point at `/api/bff/<svc>/…` + an adapter) — the template the rest
   follow.
 
+## Flip progress + findings (live-verified)
+Booting the real services (identity + family + tutor + learning + comms) and driving them through
+`apps/web` as the logged-in demo parent surfaced three things that make "flip everything" real
+per-surface work, not a blind sweep:
+
+**Flipped + verified end-to-end:**
+- **billing** — `listPlans` (real catalog) + `getBilling` (200 real subscription).
+- **comms** — `listConversations`/`listMessages`/`listNotifications` → `comms-svc` `/api/comms/*`
+  (`{threads:[]}` 200 through the BFF with the real session). Adapters in `wire/comms.ts`.
+
+**Three blockers govern the rest (why each flip is engineering, not a sweep):**
+1. **Shapes live in handlers, not the specs.** The captured OpenAPI specs mostly lack *response*
+   schemas (Fastify only emits them where a route declares one), so each adapter must be read off the
+   handler / a live response — done for billing + comms.
+2. **Verification needs richer seeds.** The demo seed doesn't link the parent↔learner relationships
+   these endpoints enforce: `family/iep/{learner}` → 403, `learning/sessions?learnerId=` → 404
+   ("learner not found"). The wiring + auth are correct; the *data* needs seeding per service.
+3. **Some contracts are domain-mismatched — flipping would *degrade* the UI.** e.g. the frontend
+   `Tutor` (study surface, `emoji`/`surface`/entitlement) vs `tutor-svc /api/tutors/catalog` (billing
+   SKU, `sku`/`price`) — a naive flip replaces a rich fixture with lossy data. These stay on fixtures
+   until the real surface data exists (often Phase-2 work), rather than ship a worse screen.
+
+**No public service:** `reports` (reports-svc) and `recommendations` (recommendation-svc) are
+internal/event-driven — no OpenAPI surface; they need an endpoint exposed before they can flip.
+
+**Net:** the flip mechanism is proven and applied wherever the service faithfully serves the surface;
+the remainder is gated on backend seed/data and Phase-2 endpoints, not on the wiring.
+
 ## Surface → service map (the remaining flips)
 The 32 enterprise-surface calls already hit real route handlers (the PGlite Phase-2 backend). The
 **58 mock (fixture) calls** in `apps/web/src/lib/api/index.ts` are what M4 flips onto the migrated
@@ -65,7 +93,7 @@ services, by pointing each at `/api/bff/<svc>/…` via `@aivo/api-client`:
 | Parent/learner: learners, engagement, mastery, lessonRuns, brain | `family-svc`, `learning-svc` | ✓ |
 | Tutors / stage | `tutor-svc` | ✓ |
 | Parent assessment | `assessment-svc` | ✓ |
-| Messaging, notifications, activity | `comms-svc` | ✓ |
+| Messaging, notifications, activity | `comms-svc` | ✓ **— conversations/messages/notifications FLIPPED** |
 | Team & invites | `family-svc` + `identity-svc` | ✓ |
 | Sessions / calendar | `learning-svc` | ✓ |
 | Billing (plans, invoices, plan change) | `billing-svc` | ✓ **— plans/subscription FLIPPED (template)** |
