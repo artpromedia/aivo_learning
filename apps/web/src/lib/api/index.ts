@@ -131,11 +131,15 @@ export const sendMessage = (cid: ID, body: string) =>
     () => ok<Message>({ id: "m" + Date.now(), conversationId: cid, authorId: "me", mine: true, body, sentAt: new Date().toISOString(), readReceipt: false }));
 
 // ---------- reports ----------
-export const listReports = (id: ID) => resolve<Report[]>(fx.reports(id), []);
+// Flipped → family-svc (reports derived from the learner's real data domains).
+export const listReports = (id: ID) =>
+  viaService<Report[], Report[]>("family", `/api/family/learners/${encodeURIComponent(id)}/reports`, (w) => w, () => resolve<Report[]>(fx.reports(id), []));
 export const requestReport = (_id: ID, _type: string) => ok<{ requested: true }>({ requested: true });
 
 // ---------- recommendations ----------
-export const listRecommendations = (id: ID) => resolve<Recommendation[]>(fx.recommendations(id), []);
+// Flipped → family-svc (recommendations derived from real mastery signals).
+export const listRecommendations = (id: ID) =>
+  viaService<Recommendation[], Recommendation[]>("family", `/api/family/learners/${encodeURIComponent(id)}/recommendations`, (w) => w, () => resolve<Recommendation[]>(fx.recommendations(id), []));
 export const respondToRecommendation = (rid: ID, action: "applied" | "context_added" | "declined") =>
   ok<{ id: ID; status: string }>({ id: rid, status: action });
 
