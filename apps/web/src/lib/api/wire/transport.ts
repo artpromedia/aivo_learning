@@ -35,3 +35,36 @@ export async function viaService<W, T>(
     return { status: "error", error: { code: "SVC_PARSE", message: `${svc} returned a bad response`, ref: "AIVO-SVC-PARSE" } };
   }
 }
+
+/**
+ * Write variant of {@link viaService} — POST/PATCH/DELETE a body through the BFF. Same env-gated
+ * fallback (503/unreachable → the fixture stub), so flipped mutations stay safe. 2xx with no JSON
+ * body (e.g. 204) adapts `null`.
+ */
+export async function viaServiceWrite<W, T>(
+  svc: string,
+  path: string,
+  init: { method: "POST" | "PATCH" | "PUT" | "DELETE"; body?: unknown },
+  adapt: (wire: W) => T,
+  fallback: () => Promise<Result<T>>,
+): Promise<Result<T>> {
+  let res: Response;
+  try {
+    res = await fetch(`/api/bff/${svc}${path}`, {
+      method: init.method,
+      headers: { accept: "application/json", "content-type": "application/json" },
+      body: init.body === undefined ? undefined : JSON.stringify(init.body),
+    });
+  } catch {
+    return fallback();
+  }
+  if (res.status === 503) {
+    const body = (await res.json().catch(() => null)) as { error?: { code?: string } } | null;
+    if (body?.error?.code === "SERVICE_UNCONFIGURED") return fallback();
+  }
+  if (!res.ok) {
+    return { status: "error", error: { code: `SVC_${res.status}`, message: `${svc} request failed`, ref: `AIVO-SVC-${res.status}` } };
+  }
+  const wire = (await res.json().catch(() => null)) as W;
+  return { status: "success", data: adapt(wire) };
+}

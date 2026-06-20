@@ -17,7 +17,7 @@ import type {
   LivingIEP, GoalBankItem, AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
 } from "../contracts/types";
 import * as fx from "./fixtures";
-import { viaService } from "./wire/transport";
+import { viaService, viaServiceWrite } from "./wire/transport";
 import { adaptPlans, adaptSubscription, type PlanCatalogWire, type SubscriptionWire } from "./wire/billing";
 import { adaptConversations, adaptMessages, adaptNotifications, type ThreadsWire, type MessagesWire, type NotificationsWire } from "./wire/comms";
 import { adaptLearners, buildIep, type ParentDashboardWire, type IepProgressWire, type IepProfileWire } from "./wire/family";
@@ -123,8 +123,12 @@ export const listConversations = () =>
   viaService<ThreadsWire, Conversation[]>("comms", "/api/comms/threads", adaptConversations, () => resolve<Conversation[]>(fx.conversations, []));
 export const listMessages = (cid: ID) =>
   viaService<MessagesWire, Message[]>("comms", `/api/comms/threads/${encodeURIComponent(cid)}/messages`, adaptMessages, () => resolve<Message[]>(fx.messages(cid), []));
+// Flipped → comms-svc POST (real message persisted + returned).
 export const sendMessage = (cid: ID, body: string) =>
-  ok<Message>({ id: "m" + Date.now(), conversationId: cid, authorId: "me", mine: true, body, sentAt: new Date().toISOString(), readReceipt: false });
+  viaServiceWrite<{ message: { id: string; senderUserId: string; body: string; createdAt: string } }, Message>(
+    "comms", `/api/comms/threads/${encodeURIComponent(cid)}/messages`, { method: "POST", body: { body } },
+    (w) => ({ id: w.message.id, conversationId: cid, authorId: w.message.senderUserId, mine: true, body: w.message.body, sentAt: w.message.createdAt, readReceipt: false }),
+    () => ok<Message>({ id: "m" + Date.now(), conversationId: cid, authorId: "me", mine: true, body, sentAt: new Date().toISOString(), readReceipt: false }));
 
 // ---------- reports ----------
 export const listReports = (id: ID) => resolve<Report[]>(fx.reports(id), []);
@@ -189,7 +193,11 @@ export const listCaseload = (_tid: ID) =>
 export const listTherapyGoals = (clientId: ID) => resolve<IEPGoal[]>(fx.therapyGoals(clientId), []);
 export const listTherapySessions = (_tid: ID) => resolve<Session[]>(fx.therapySessions, []);
 export const listTherapistReports = (_tid: ID) => resolve<Report[]>(fx.therapistReports, []);
-export const contributeToIep = (_clientId: ID) => ok<{ contributed: true }>({ contributed: true });
+// Flipped → family-svc write (adds a real IEP goal contribution).
+export const contributeToIep = (clientId: ID) =>
+  viaServiceWrite<unknown, { contributed: true }>(
+    "family", `/api/family/iep/${encodeURIComponent(clientId)}/contribute`, { method: "POST", body: {} },
+    () => ({ contributed: true }), () => ok<{ contributed: true }>({ contributed: true }));
 
 // ---------- admin ----------
 // Flipped → admin-svc platform-overview composite (shared tenants/users/learners, admin-gated).

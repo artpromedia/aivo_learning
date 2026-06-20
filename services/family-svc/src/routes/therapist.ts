@@ -66,4 +66,19 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
       { label: "Reports due", value: "1" },
     ];
   });
+
+  // Write: a teacher/therapist contributes a goal to a learner's IEP (contributeToIep).
+  app.post("/api/family/iep/:learnerId/contribute", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const { learnerId } = request.params as { learnerId: string };
+    const body = (request.body ?? {}) as { goalText?: string; domain?: string };
+    await db.insert(iepGoals).values({
+      learnerId,
+      goalText: body.goalText ?? "Care-team contribution: continue current supports",
+      domain: body.domain ?? "Therapy",
+      status: "active",
+    });
+    return { contributed: true };
+  });
 }
