@@ -238,12 +238,15 @@ export const addSchool = (d: unknown) =>
 export const addTeacher = (d: unknown) =>
   viaServiceWrite<unknown, { added: true }>("admin", "/api/admin/overview/teachers", { method: "POST", body: d ?? {} }, () => ({ added: true }), () => ok<{ added: true }>({ added: true }));
 // Step 10 — additional admin console data (presentational row types from fixtures).
-export const listTenants = () => resolve(fx.adminTenants, []);
+export const listTenants = () =>
+  viaService<typeof fx.adminTenants, typeof fx.adminTenants>("admin", "/api/admin/overview/tenants", (w) => w, () => resolve(fx.adminTenants, []));
 export const listPilots = () => resolve(fx.adminPilots, []);
-export const listAdminLearners = () => resolve(fx.adminLearners, []);
+export const listAdminLearners = () =>
+  viaService<typeof fx.adminLearners, typeof fx.adminLearners>("admin", "/api/admin/overview/learners", (w) => w, () => resolve(fx.adminLearners, []));
 export const listAdminBilling = () => resolve(fx.adminBilling, []);
 export const listServices = () => resolve(fx.adminServices, []);
-export const listAdminTeam = () => resolve(fx.adminTeam, []);
+export const listAdminTeam = () =>
+  viaService<typeof fx.adminTeam, typeof fx.adminTeam>("admin", "/api/admin/overview/team", (w) => w, () => resolve(fx.adminTeam, []));
 export const listRoleCards = () => ok(fx.adminRoleCards);
 export const listFeatureFlags = () => ok(fx.adminFlags);
 export const getAdminActivity = () => ok(fx.adminActivity);

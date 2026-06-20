@@ -1,9 +1,20 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { count, eq } from "drizzle-orm";
-import { tenants, users, learners } from "@aivo/db";
+import { count, eq, inArray } from "drizzle-orm";
+import { tenants, users, learners, brainStates } from "@aivo/db";
 import { verifyJWT, type JWTPayload } from "@aivo/security";
 
 const ADMIN_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN", "SCHOOL_ADMIN"]);
+const COLORS = ["#7C3AED", "#0D9488", "#0ea5e9", "#f59e0b", "#ef4444", "#10b981"];
+const initialsOf = (s: string) => (s.trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("") || "?").toUpperCase();
+const colorOf = (id: string) => COLORS[[...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 0) % COLORS.length];
+function masteryAvg(levels: unknown): number {
+  let total = 0, n = 0;
+  for (const v of Object.values((levels ?? {}) as Record<string, unknown>)) {
+    if (typeof v === "number") { total += v; n += 1; }
+    else if (v && typeof v === "object") for (const x of Object.values(v as Record<string, unknown>)) if (typeof x === "number") { total += x; n += 1; }
+  }
+  return n ? Math.round(total / n) : 0;
+}
 
 async function requireAdmin(req: FastifyRequest, reply: FastifyReply): Promise<JWTPayload | null> {
   const auth = req.headers.authorization;
@@ -73,6 +84,51 @@ export function registerPlatformOverviewDemoRoutes(app: FastifyInstance, db: Ret
       });
     }
     return out;
+  });
+
+  // ── Admin sub-lists (M4/Phase-2) — real tenants/learners/team from shared tables. ──
+  app.get("/api/admin/overview/tenants", async (req, reply) => {
+    if (!(await requireAdmin(req, reply))) return;
+    const rows = await db.select().from(tenants).limit(50);
+    const out = [];
+    for (const t of rows) {
+      const [l] = await db.select({ n: count() }).from(learners).where(eq(learners.tenantId, t.id));
+      const n = l?.n ?? 0;
+      out.push({
+        id: t.id, name: t.name,
+        type: t.type === "B2B_SCHOOL" ? "School" : t.type === "B2B_DISTRICT" ? "District" : "Family",
+        learners: n.toLocaleString(), mrr: `$${Math.round((n * 40) / 1000)}k`, status: "live",
+      });
+    }
+    return out;
+  });
+
+  app.get("/api/admin/overview/learners", async (req, reply) => {
+    if (!(await requireAdmin(req, reply))) return;
+    const rows = await db.select().from(learners).limit(50);
+    const out = [];
+    for (const lr of rows) {
+      const [b] = await db.select({ masteryLevels: brainStates.masteryLevels }).from(brainStates).where(eq(brainStates.learnerId, lr.id)).limit(1);
+      const name = (lr.name ?? "Learner").replace(/\s*\([^)]*\)\s*$/, "").trim();
+      out.push({
+        id: lr.id, name, initials: initialsOf(name), avatarColor: colorOf(lr.id),
+        tenant: lr.tenantId ?? "", level: Number(lr.gradeLevel) || 1, mastery: `${masteryAvg(b?.masteryLevels)}%`,
+      });
+    }
+    return out;
+  });
+
+  app.get("/api/admin/overview/team", async (req, reply) => {
+    if (!(await requireAdmin(req, reply))) return;
+    const rows = await db
+      .select()
+      .from(users)
+      .where(inArray(users.role, ["PLATFORM_ADMIN", "DISTRICT_ADMIN", "SCHOOL_ADMIN", "SALES", "SUPPORT"] as never))
+      .limit(50);
+    return rows.map((u) => ({
+      id: u.id, name: u.name, email: u.email ?? "", initials: initialsOf(u.name), avatarColor: colorOf(u.id),
+      role: (u.role ?? "").toLowerCase(), status: u.deactivatedAt ? "suspended" : "active",
+    }));
   });
 
   // ── Admin write actions (M4/Phase-2) — create real tenants/users, admin-gated. ──
