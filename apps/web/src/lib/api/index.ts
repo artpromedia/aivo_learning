@@ -191,7 +191,9 @@ export const cancelSubscription = (tid: ID, _reason: string) =>
   viaServiceWrite<unknown, { cancelled: true }>(
     "billing", `/api/billing/subscription/${encodeURIComponent(tid)}/cancel`, { method: "POST", body: {} },
     () => ({ cancelled: true }), () => ok<{ cancelled: true }>({ cancelled: true }));
-export const updatePaymentMethod = (_tid: ID) => ok<{ updated: true }>({ updated: true });
+// Flipped → billing-svc demo-mode payment method (stores card brand/last4; real Stripe in prod).
+export const updatePaymentMethod = (tid: ID) =>
+  viaServiceWrite<unknown, { updated: true }>("billing", `/api/billing/subscription/${encodeURIComponent(tid)}/payment-method`, { method: "POST", body: { brand: "visa", last4: "4242" } }, () => ({ updated: true }), () => ok<{ updated: true }>({ updated: true }));
 
 // ---------- notifications / live ----------
 export const listNotifications = () =>

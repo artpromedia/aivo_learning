@@ -511,6 +511,26 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
     },
   );
 
+  // Demo-mode payment method (M4/Phase-2): stores the card brand/last4 directly. Production sets
+  // these from Stripe via the SetupIntent + webhook; this lets the demo update them without Stripe.
+  app.post(
+    "/api/billing/subscription/:tenantId/payment-method",
+    { preHandler: requireAuth },
+    async (request, reply) => {
+      const { tenantId } = request.params as { tenantId: string };
+      const user = (request as any).user as JWTPayload;
+      if (!ensureTenantAccess(user, tenantId, reply)) return;
+      const body = (request.body ?? {}) as { brand?: string; last4?: string };
+      const row = await loadSubscriptionRow(db, tenantId);
+      if (!row) return reply.code(404).send({ error: "No active subscription" });
+      await db
+        .update(subscriptions)
+        .set({ defaultPaymentMethodBrand: body.brand ?? "visa", defaultPaymentMethodLast4: body.last4 ?? "4242", updatedAt: new Date() })
+        .where(eq(subscriptions.id, row.id));
+      return { status: "updated", tenantId };
+    },
+  );
+
   app.get(
     "/api/billing/usage/:tenantId",
     { schema: getUsageSchema, preHandler: requireAuth },
