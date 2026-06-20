@@ -1,7 +1,7 @@
 import { createDb } from "./index.js";
 import {
   tenants, users, learners, learnerTeachers, iepProfiles, iepGoals,
-  learnerStreaks, learnerBadges, learnerMilestones,
+  learnerStreaks, learnerBadges, learnerMilestones, brainStates,
 } from "./schema/index.js";
 import { and, eq } from "drizzle-orm";
 import argon2 from "argon2";
@@ -188,7 +188,25 @@ async function seedDemo() {
         })),
       );
     }
-    console.log(`  ↳ ${l.email} grade=${l.gradeLevel} → ${l.tier} (+IEP, +engagement)`);
+    // (e) Brain state mastery levels (subject → skill → %), so the parent's mastery map is real.
+    const hasBrain = await db
+      .select({ id: brainStates.id })
+      .from(brainStates)
+      .where(eq(brainStates.learnerId, learnerRecordId))
+      .limit(1);
+    if (hasBrain.length === 0) {
+      await db.insert(brainStates).values({
+        tenantId: demoTenantId,
+        learnerId: learnerRecordId,
+        masteryLevels: {
+          math: { "Addition & Subtraction": 82, Fractions: 64, "Word Problems": 58 },
+          ela: { "Reading Comprehension": 88, Vocabulary: 79, Writing: 71 },
+          science: { "Life Science": 66, "Earth Science": 54 },
+          sel: { "Self-Regulation": 90, Collaboration: 84 },
+        },
+      });
+    }
+    console.log(`  ↳ ${l.email} grade=${l.gradeLevel} → ${l.tier} (+IEP, +engagement, +mastery)`);
   }
 
   // 5. Demo TEACHER inside a B2B school tenant, accepted onto the K-5 demo

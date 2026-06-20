@@ -78,7 +78,11 @@ export const getLearnerEngagement = (id: ID) =>
   viaService<LearnerEngagement, LearnerEngagement>(
     "family", `/api/family/learners/${encodeURIComponent(id)}/engagement`,
     (w) => w, () => resolve<LearnerEngagement>(fx.engagement(id), fx.engagementEmpty(id)));
-export const getMasteryMap = (id: ID) => resolve<MasteryMap>(fx.mastery(id), fx.masteryEmpty(id));
+// Flipped → family-svc composite mastery endpoint (brain_states.mastery_levels → MasteryMap).
+export const getMasteryMap = (id: ID) =>
+  viaService<MasteryMap, MasteryMap>(
+    "family", `/api/family/learners/${encodeURIComponent(id)}/mastery`,
+    (w) => w, () => resolve<MasteryMap>(fx.mastery(id), fx.masteryEmpty(id)));
 // Flipped → family-svc: real IEP goals (progress endpoint) + accommodations (profile endpoint).
 export const getIEPForLearner = async (id: ID): Promise<Result<IEP>> => {
   try {

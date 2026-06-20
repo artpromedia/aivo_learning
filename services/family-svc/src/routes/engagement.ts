@@ -1,7 +1,18 @@
 import { FastifyInstance } from "fastify";
 import { eq, and, gte } from "drizzle-orm";
-import { learnerStreaks, learnerBadges, learnerMilestones } from "@aivo/db";
+import { learnerStreaks, learnerBadges, learnerMilestones, brainStates } from "@aivo/db";
 import { authenticateRequest, verifyParentOwnership } from "../auth.js";
+
+const KNOWN_SUBJECTS = new Set([
+  "math", "ela", "science", "history", "coding", "speech", "sel", "geography",
+  "music", "pe", "languages", "stem", "life_skills", "creative",
+]);
+function masteryLevel(pct: number): "new" | "building" | "on_grade" | "advanced" {
+  if (pct >= 85) return "advanced";
+  if (pct >= 70) return "on_grade";
+  if (pct >= 40) return "building";
+  return "new";
+}
 
 /**
  * Composite engagement summary for the parent dashboard (M4/Phase-2).
@@ -65,5 +76,52 @@ export async function registerEngagementRoutes(app: FastifyInstance) {
       lessonsToday,
       week,
     };
+  });
+
+  // Composite mastery map: brain_states.mastery_levels (subject → skill → %) → frontend MasteryMap.
+  app.get("/api/family/learners/:learnerId/mastery", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+
+    const { learnerId } = request.params as { learnerId: string };
+    const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
+    if (!isParent && claims.role !== "PLATFORM_ADMIN") {
+      return reply.code(403).send({ error: "Access denied" });
+    }
+
+    const [brain] = await db
+      .select({ masteryLevels: brainStates.masteryLevels })
+      .from(brainStates)
+      .where(eq(brainStates.learnerId, learnerId))
+      .limit(1);
+
+    const levels = (brain?.masteryLevels ?? {}) as Record<string, Record<string, number> | number>;
+    const skills: { skill: string; subject: string; pct: number; level: string }[] = [];
+    const bySubject: { subject: string; pct: number; level: string }[] = [];
+    let total = 0;
+    let count = 0;
+    for (const [rawSubject, val] of Object.entries(levels)) {
+      const subject = KNOWN_SUBJECTS.has(rawSubject) ? rawSubject : "math";
+      if (typeof val === "number") {
+        bySubject.push({ subject, pct: Math.round(val), level: masteryLevel(val) });
+        total += val;
+        count += 1;
+      } else if (val && typeof val === "object") {
+        let sTotal = 0;
+        let sCount = 0;
+        for (const [skill, pct] of Object.entries(val)) {
+          if (typeof pct !== "number") continue;
+          skills.push({ skill, subject, pct: Math.round(pct), level: masteryLevel(pct) });
+          sTotal += pct;
+          sCount += 1;
+          total += pct;
+          count += 1;
+        }
+        const subjectPct = sCount ? Math.round(sTotal / sCount) : 0;
+        bySubject.push({ subject, pct: subjectPct, level: masteryLevel(subjectPct) });
+      }
+    }
+    const overallPct = count ? Math.round(total / count) : 0;
+    return { learnerId, overallPct, deltaPct: 0, skills, bySubject };
   });
 }
