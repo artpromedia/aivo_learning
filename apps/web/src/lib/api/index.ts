@@ -17,6 +17,7 @@ import type {
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
   SpecialNeedsData, LearnerSurfacesData, SurfaceCaptureResult, WorkSurfaceKind,
   DeviceFleet, DeviceRowView, CheckoutOption, CheckoutResult,
+  BktSeries, AnalyticsEmitResult, GenerateItemsResult,
   AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
 } from "../contracts/types";
 import * as fx from "./fixtures";
@@ -363,6 +364,14 @@ export const deviceRemoteAction = (deviceId: ID, action: "lock" | "locate" | "wi
 export const getCheckout = (country: string) => call<CheckoutOption>(`/api/billing/checkout?country=${encodeURIComponent(country)}`);
 export const createCheckout = (country: string, plan = "family") =>
   call<CheckoutResult>(`/api/billing/checkout`, { method: "POST", body: JSON.stringify({ country, plan }) });
+
+// ---------- surface enrichments ----------
+/** S8 — Bayesian-Knowledge-Tracing calibrated mastery per CBM series (alongside EWMA/CBM). */
+export const getLearnerBkt = (learnerId: ID) => call<BktSeries[]>(`/api/progress/${encodeURIComponent(learnerId)}/bkt`);
+/** S9 — emit a Caliper/xAPI statement batch from the event spine. */
+export const emitAnalytics = (format: "caliper" | "xapi") => call<AnalyticsEmitResult>(`/api/integrations/analytics/emit`, { method: "POST", body: JSON.stringify({ format }) });
+/** S10 — generate draft QTI items for a lesson (SME review; never auto-published). */
+export const generateItems = (lessonId: ID) => call<GenerateItemsResult>(`/api/content/${encodeURIComponent(lessonId)}/generate-items`, { method: "POST", body: "{}" });
 
 /** Append-only audit trail — every sensitive child-record read/write is logged (Phase E). */
 export const auditLog = (entry: AuditEntry) => call<{ logged: true }>(`/api/audit`, { method: "POST", body: JSON.stringify(entry) });

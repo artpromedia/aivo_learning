@@ -102,15 +102,21 @@ function LibraryTab({ d, onOpen }: { d: ContentStudioData; onOpen: () => void })
   );
 }
 function LessonRow({ l, onOpen }: { l: ContentLesson; onOpen: () => void }) {
+  const t = useTranslations("content");
+  const { toast } = useToast();
   return (
-    <button type="button" onClick={onOpen}
-      className="grid w-full grid-cols-[2fr_1fr_1.1fr_0.9fr_0.8fr] items-center gap-3 border-b border-[#F4F5F8] py-3.5 text-left text-[13px] last:border-0 hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-      <span className="font-bold text-[#1E293B]">{l.title}</span>
+    <div className="grid w-full grid-cols-[2fr_1fr_1.1fr_0.9fr_0.8fr] items-center gap-3 border-b border-[#F4F5F8] py-3.5 text-[13px] last:border-0 hover:bg-[#F8FAFC]">
+      <button type="button" onClick={onOpen} className="rounded text-left font-bold text-[#1E293B] hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{l.title}</button>
       <span className="text-[#64748B]"><span className="font-bold" style={{ color: l.tutorColor }}>{l.tutor}</span> · {l.subject}</span>
       <span className="font-mono text-xs text-primary">{l.standard}</span>
       <span><span className="rounded-[6px] bg-[#F1F5F9] px-2 py-0.5 text-[10.5px] font-extrabold text-[#475569]">{l.level}</span></span>
-      <span><span className={cn("rounded-pill px-2.5 py-0.5 text-[10.5px] font-extrabold", STATUS_BADGE[l.statusKind])}>{l.status}</span></span>
-    </button>
+      <span className="flex items-center gap-2">
+        <span className={cn("rounded-pill px-2.5 py-0.5 text-[10.5px] font-extrabold", STATUS_BADGE[l.statusKind])}>{l.status}</span>
+        <button type="button" title={t("genItems")} aria-label={t("genItems")}
+          onClick={async () => { const res = await api.generateItems(l.id); if (res.status === "success" && res.data) toast(t("toast.itemsGenerated", { count: res.data.created }), { tone: "success" }); }}
+          className="rounded-[7px] border border-[#DDD6FE] px-2 py-1 text-[11px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">✨</button>
+      </span>
+    </div>
   );
 }
 

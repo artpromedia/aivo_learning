@@ -5182,7 +5182,10 @@
       "cadence": "Cadence",
       "decisionRule": "Decision rule",
       "reliability": "Reliability",
-      "normSource": "Norm source"
+      "normSource": "Norm source",
+      "bktTitle": "Calibrated mastery (BKT)",
+      "bktSub": "Bayesian Knowledge Tracing — P(known) from the probe history, complementing the trend line.",
+      "bktObs": "{count} probes"
     },
     "align": {
       "chipFramework": "Framework: {f}",
@@ -5247,11 +5250,14 @@
     "scheduledSub": "Weekly cohort digest → 4 admins",
     "toast": {
       "connected": "{name} connected",
-      "exporting": "Preparing {name}…"
+      "exporting": "Preparing {name}…",
+      "emitted": "Emitted {count} {format} statements"
     },
     "states": {
       "errorTitle": "Couldn't load integrations"
-    }
+    },
+    "emitCaliper": "Emit Caliper",
+    "emitXapi": "Emit xAPI"
   },
   "trust": {
     "back": "Platform admin",
@@ -5383,11 +5389,13 @@
       "published": "{title} published",
       "stepAdded": "Step added",
       "standardAdded": "Standard tag added",
-      "previewing": "Opening learner preview…"
+      "previewing": "Opening learner preview…",
+      "itemsGenerated": "{count} draft items generated for review"
     },
     "states": {
       "errorTitle": "Couldn't load Content Studio"
-    }
+    },
+    "genItems": "Generate practice items"
   },
   "brain": {
     "console": {

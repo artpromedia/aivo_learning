@@ -276,6 +276,11 @@ export interface CheckoutOption {
 }
 export interface CheckoutResult { gateway: string; status: string; reference: string }
 
+// ---------- surface enrichments (S8 BKT · S9 egress · S10 item-gen) ----------
+export interface BktSeries { seriesId: ID; subject: string; pKnown: number; observations: number }
+export interface AnalyticsEmitResult { format: string; count: number; url: string }
+export interface GenerateItemsResult { created: number; lessonId: ID }
+
 // ---------- billing ----------
 export type PlanId = "starter" | "family" | "premium" | "district";
 export interface BillingPlan {
