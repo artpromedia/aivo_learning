@@ -203,8 +203,15 @@ export const setGuardrail = (id: ID, enabled: boolean) =>
 export const exportAuditLog = () => call<{ url: string; count: number }>(`/api/trust/audit/export`, { method: "POST", body: "{}" });
 export const downloadVpat = () => call<{ url: string; markdown: string; supports: number; total: number }>(`/api/trust/vpat`, { method: "POST", body: "{}" });
 
-// ---------- Content Studio (ContentStudio.dc.html) ----------
-export const getContentStudio = () => resolve<ContentStudioData>(fx.contentStudio, fx.contentStudio);
-export const createLesson = () => ok<{ id: string }>({ id: "lesson-new" });
-export const submitLessonForReview = (_id: ID) => ok<{ submitted: true }>({ submitted: true });
-export const publishLesson = (_id: ID) => ok<{ published: true }>({ published: true });
+// ---------- Content Studio (ContentStudio.dc.html) — REAL backend ----------
+// Admin-only. Versioned draft → review → published, gated on curriculum + a11y reviewer checks.
+export const getContentStudio = () => call<ContentStudioData>(`/api/content`);
+export const createLesson = (lesson: { title?: string; objective?: string; tutorId?: string; subject?: string; standardCode?: string; surface?: string; activeLevels?: number[] } = {}) =>
+  call<{ id: string }>(`/api/content`, { method: "POST", body: JSON.stringify({ title: "Untitled lesson", ...lesson }) });
+export const submitLessonForReview = (id: ID) =>
+  call<{ submitted: true }>(`/api/content/lesson/${encodeURIComponent(id)}/review`, { method: "POST", body: "{}" });
+/** Reviewer sign-off on a curriculum | accessibility check (both must pass to publish). */
+export const reviewLessonCheck = (id: ID, reviewer: "curriculum" | "accessibility", ok: boolean) =>
+  call<{ saved: true }>(`/api/content/lesson/${encodeURIComponent(id)}/review`, { method: "POST", body: JSON.stringify({ reviewer, ok }) });
+export const publishLesson = (id: ID) =>
+  call<{ published: boolean; blocked?: string }>(`/api/content/lesson/${encodeURIComponent(id)}/publish`, { method: "POST", body: "{}" });
