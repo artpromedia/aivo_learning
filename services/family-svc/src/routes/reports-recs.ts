@@ -1,6 +1,6 @@
 import { FastifyInstance } from "fastify";
 import { eq, and, desc } from "drizzle-orm";
-import { iepGoals, brainStates, learnerTherapists, lessonSessions, learnerMilestones } from "@aivo/db";
+import { iepGoals, brainStates, learnerTherapists, lessonSessions, learnerMilestones, learners, learnerStreaks } from "@aivo/db";
 import { authenticateRequest, verifyParentOwnership } from "../auth.js";
 
 const SKU_TO_TUTOR: Record<string, string> = { ADDON_TUTOR_MATH: "nova", ADDON_TUTOR_ELA: "sage", ADDON_TUTOR_SCIENCE: "spark" };
@@ -85,6 +85,25 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
         focus: SUBJECT_NORM[r.subject] ?? r.subject.toLowerCase(),
       };
     });
+  });
+
+  // Learner detail → frontend Learner (getLearner).
+  app.get("/api/family/learners/:learnerId/detail", async (request, reply) => {
+    const learnerId = await authLearner(request, reply);
+    if (!learnerId) return;
+    const [lr] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
+    if (!lr) return reply.code(404).send({ error: "Not found" });
+    const goals = await db.select({ id: iepGoals.id }).from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
+    const [streak] = await db.select().from(learnerStreaks).where(eq(learnerStreaks.learnerId, learnerId)).limit(1);
+    const name = (lr.name ?? "Learner").replace(/\s*\([^)]*\)\s*$/, "").trim();
+    const [firstName, ...rest] = name.split(/\s+/);
+    const age = lr.dateOfBirth ? Math.max(0, Math.floor((Date.now() - new Date(lr.dateOfBirth).getTime()) / (365.25 * 86_400_000))) : 0;
+    return {
+      id: lr.id, firstName: firstName || name, lastName: rest.join(" "), age,
+      gradeBand: lr.gradeLevel ? `Grade ${lr.gradeLevel}` : "", functioningLevel: 1,
+      status: "active", streakDays: streak?.currentStreak ?? 0, hasIep: goals.length > 0,
+      guardianIds: lr.parentId ? [lr.parentId] : [],
+    };
   });
 
   // Activity feed — the learner's milestones as activity events.

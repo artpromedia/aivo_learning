@@ -69,7 +69,9 @@ export const listLearnersForParent = (parentId: ID) =>
     "family", `/api/family/activity-feed/${encodeURIComponent(parentId)}`,
     (w) => adaptLearners(w, parentId),
     () => resolve<Learner[]>(fx.learners.filter((l) => l.guardianIds.includes(parentId)), []));
-export const getLearner = (id: ID) => ok<Learner | undefined>(fx.learners.find((l) => l.id === id));
+// Flipped → family-svc learner detail (real learner record).
+export const getLearner = (id: ID) =>
+  viaService<Learner, Learner | undefined>("family", `/api/family/learners/${encodeURIComponent(id)}/detail`, (w) => w, () => ok<Learner | undefined>(fx.learners.find((l) => l.id === id)));
 /** Access-control predicate enforced before any learner-scoped read. */
 export const parentCanAccessLearner = (parentId: ID, learnerId: ID) =>
   ok<boolean>(fx.learners.some((l) => l.id === learnerId && l.guardianIds.includes(parentId)));
