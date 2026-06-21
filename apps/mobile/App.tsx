@@ -23,6 +23,7 @@ import { Complete } from "@mobile/screens/Complete";
 import { StandardPage } from "@mobile/screens/StandardPage";
 import { LearnerDetail } from "@mobile/screens/LearnerDetail";
 import { CareTeam } from "@mobile/screens/CareTeam";
+import { CaregiverHome } from "@mobile/screens/CaregiverHome";
 
 /** Learner app — top header + card-driven navigation (no bottom bar), gated to the learner. */
 function LearnerApp({ tablet }: { tablet: boolean }) {
@@ -55,6 +56,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
   const body =
     screen === "learner-detail" ? <LearnerDetail tablet={tablet} /> :
     screen === "care-team" ? <CareTeam tablet={tablet} /> :
+    role === "caregiver" && screen === "home" ? <CaregiverHome tablet={tablet} /> :
     <StandardPage tablet={tablet} />;
   return (
     <View style={{ flex: 1, backgroundColor: C.slateSurface }}>
