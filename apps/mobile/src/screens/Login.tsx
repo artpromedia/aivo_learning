@@ -7,6 +7,7 @@ import { useApp } from "@mobile/AppContext";
 import { Icon } from "@mobile/icons";
 import { Onboarding } from "@mobile/screens/Onboarding";
 import { PinGate } from "@mobile/screens/PinGate";
+import { AcceptInvite } from "@mobile/screens/AcceptInvite";
 
 const LOGO = require("@assets/aivo-logo-purple.png");
 const CLOUD = require("@assets/cloud-coach.png");
@@ -33,12 +34,13 @@ export function Login() {
   const { login } = useApp();
   const [mode, setMode] = React.useState<"adult" | "learner">("adult");
   const [role, setRole] = React.useState<Role>("parent");
-  const [view, setView] = React.useState<"signin" | "onboarding" | "pin">("signin");
+  const [view, setView] = React.useState<"signin" | "onboarding" | "pin" | "invite">("signin");
   const [profile, setProfile] = React.useState(PROFILES[0]);
   const label = ADULT_ROLES.find((r) => r.role === role)?.label ?? "Parent";
 
   if (view === "onboarding") return <Onboarding onDone={() => login("parent")} onCancel={() => setView("signin")} />;
   if (view === "pin") return <PinGate name={profile.name} bg={profile.bg} onUnlock={() => login("learner")} onExit={() => setView("signin")} />;
+  if (view === "invite") return <AcceptInvite onAccept={(r) => login(r)} onCancel={() => setView("signin")} />;
 
   return (
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
@@ -108,6 +110,9 @@ export function Login() {
             <Pressable onPress={() => setView("onboarding")} style={s.newAcct}>
               <Text style={s.newAcctText}>New to AIVO? <Text style={{ color: C.primary, fontWeight: "800" }}>Create an account</Text></Text>
             </Pressable>
+            <Pressable onPress={() => setView("invite")} style={s.inviteLink}>
+              <Text style={s.newAcctText}>Have a care-team invite? <Text style={{ color: C.primary, fontWeight: "800" }}>Accept it</Text></Text>
+            </Pressable>
           </>
         ) : (
           <>
@@ -170,7 +175,8 @@ const s = StyleSheet.create({
   profileAvatar: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
   profileInitial: { color: "#fff", fontWeight: "800", fontSize: 22 },
   profileName: { fontWeight: "800", fontSize: 14, color: C.ink },
-  newAcct: { alignItems: "center", paddingVertical: 14 },
+  newAcct: { alignItems: "center", paddingTop: 14, paddingBottom: 4 },
+  inviteLink: { alignItems: "center", paddingBottom: 10 },
   newAcctText: { fontSize: 14, color: C.slateMuted, fontWeight: "700" },
   secure: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4, paddingTop: 14, borderTopWidth: 1, borderTopColor: C.slateBorderSoft },
   secureText: { flex: 1, fontSize: 12, color: C.slateMutedLight, lineHeight: 17 },
