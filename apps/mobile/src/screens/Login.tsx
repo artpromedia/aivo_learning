@@ -19,10 +19,10 @@ const ADULT_ROLES: { role: Role; label: string; icon: string }[] = [
   { role: "therapist", label: "Therapist", icon: "notes" },
 ];
 const PROFILES = [
-  { name: "Ava", bg: "#7C3AED" },
-  { name: "Jay", bg: "#0EA5E9" },
-  { name: "Noah", bg: "#0D9488" },
-  { name: "Maya", bg: "#D946EF" },
+  { name: "Ava", bg: "#7C3AED", img: require("@assets/avatar-ava.png") },
+  { name: "Jay", bg: "#0EA5E9", img: require("@assets/avatar-jay.png") },
+  { name: "Noah", bg: "#0D9488", img: require("@assets/avatar-noah.png") },
+  { name: "Maya", bg: "#D946EF", img: require("@assets/avatar-maya.png") },
 ];
 
 /**
@@ -39,7 +39,7 @@ export function Login() {
   const label = ADULT_ROLES.find((r) => r.role === role)?.label ?? "Parent";
 
   if (view === "onboarding") return <Onboarding onDone={() => login("parent")} onCancel={() => setView("signin")} />;
-  if (view === "pin") return <PinGate name={profile.name} bg={profile.bg} onUnlock={() => login("learner")} onExit={() => setView("signin")} />;
+  if (view === "pin") return <PinGate name={profile.name} bg={profile.bg} img={profile.img} onUnlock={() => login("learner")} onExit={() => setView("signin")} />;
   if (view === "invite") return <AcceptInvite onAccept={(r) => login(r)} onCancel={() => setView("signin")} />;
 
   return (
@@ -122,7 +122,7 @@ export function Login() {
             <View style={s.profileGrid}>
               {PROFILES.map((p) => (
                 <Pressable key={p.name} onPress={() => { setProfile(p); setView("pin"); }} accessibilityRole="button" style={s.profile}>
-                  <View style={[s.profileAvatar, { backgroundColor: p.bg }]}><Text style={s.profileInitial}>{p.name[0]}</Text></View>
+                  <Image source={p.img} style={s.profileAvatar} />
                   <Text style={s.profileName}>{p.name}</Text>
                 </Pressable>
               ))}
@@ -172,8 +172,7 @@ const s = StyleSheet.create({
   cloud: { width: 110, height: 110, resizeMode: "contain", alignSelf: "center", marginVertical: 8 },
   profileGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12, justifyContent: "center" },
   profile: { alignItems: "center", gap: 8, width: "40%", flexGrow: 1, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.tile, paddingVertical: 16 },
-  profileAvatar: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
-  profileInitial: { color: "#fff", fontWeight: "800", fontSize: 22 },
+  profileAvatar: { width: 60, height: 60, borderRadius: 30, backgroundColor: "#F1EEFA", resizeMode: "cover" },
   profileName: { fontWeight: "800", fontSize: 14, color: C.ink },
   newAcct: { alignItems: "center", paddingTop: 14, paddingBottom: 4 },
   inviteLink: { alignItems: "center", paddingBottom: 10 },

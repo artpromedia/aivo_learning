@@ -12,6 +12,7 @@ import { navFor } from "@mobile/nav";
 import { RoleBadge } from "@mobile/components/chrome";
 import { BottomTabs, NavSheet, NavRail } from "@mobile/components/navchrome";
 import { LearnerHeader } from "@mobile/components/LearnerHeader";
+import { Splash } from "@mobile/screens/Splash";
 import { Login } from "@mobile/screens/Login";
 import { LearnerHome } from "@mobile/screens/LearnerHome";
 import { Tutors } from "@mobile/screens/Tutors";
@@ -109,6 +110,16 @@ function Shell() {
   const { authRole } = useApp();
   const { width } = useWindowDimensions();
   const tablet = width >= 820;
+  const [booted, setBooted] = React.useState(false);
+
+  if (!booted) {
+    return (
+      <View style={{ flex: 1 }}>
+        <StatusBar style="light" />
+        <Splash onDone={() => setBooted(true)} />
+      </View>
+    );
+  }
 
   if (!authRole) {
     return (

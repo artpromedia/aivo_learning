@@ -6,7 +6,7 @@ import { PinPad } from "@mobile/components/PinPad";
 const CLOUD = require("@assets/cloud-coach.png");
 
 /** Kid-safe PIN entry shown after a learner profile is chosen. Any 4 digits unlock (demo). */
-export function PinGate({ name, bg, onUnlock, onExit }: { name: string; bg: string; onUnlock: () => void; onExit: () => void }) {
+export function PinGate({ name, bg, img, onUnlock, onExit }: { name: string; bg: string; img?: number; onUnlock: () => void; onExit: () => void }) {
   return (
     <View style={s.wrap}>
       <View style={s.top}>
@@ -16,7 +16,7 @@ export function PinGate({ name, bg, onUnlock, onExit }: { name: string; bg: stri
       <View style={s.center}>
         <Image source={CLOUD} style={s.cloud} />
         <View style={s.hi}>
-          <View style={[s.avatar, { backgroundColor: bg }]}><Text style={s.avatarText}>{name[0]}</Text></View>
+          {img ? <Image source={img} style={s.avatarImg} /> : <View style={[s.avatar, { backgroundColor: bg }]}><Text style={s.avatarText}>{name[0]}</Text></View>}
           <Text style={s.hiText}>Hi {name}!</Text>
         </View>
         <Text style={s.title}>Enter your PIN</Text>
@@ -40,6 +40,7 @@ const s = StyleSheet.create({
   cloud: { width: 100, height: 100, resizeMode: "contain" },
   hi: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 },
   avatar: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
+  avatarImg: { width: 32, height: 32, borderRadius: 16, backgroundColor: "#F1EEFA", resizeMode: "cover" },
   avatarText: { color: "#fff", fontWeight: "800", fontSize: 13 },
   hiText: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16, color: C.ink2 },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 28, color: C.ink, marginTop: 6 },
