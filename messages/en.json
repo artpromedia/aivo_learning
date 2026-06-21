@@ -3751,93 +3751,287 @@
     "back": "Back to home",
     "pages": {
       "about": {
-        "title": "About",
-        "sub": "Every child deserves a brilliant education",
-        "body": [
-          "AIVO Learning was founded in 2024 in Washington, DC with one belief: every child deserves a brilliant education — including those who learn differently. Traditional tools weren’t built for neurodivergent minds, so we built one that is, from the ground up.",
-          "Our platform pairs a living Virtual Brain — a digital twin of how each child learns best — with 14 patient AI tutors and clear, calming dashboards for the adults who care for them. We design for adult visibility, calmer learner experiences, and clear next steps."
-        ],
-        "values": [
-          {
-            "emoji": "💜",
-            "title": "Growth, not deficit",
-            "body": "We describe learners by functioning level and strengths — never by what they lack."
-          },
-          {
-            "emoji": "🤫",
-            "title": "Calm by default",
-            "body": "Soft color, gentle motion, no timers or pressure — focus over stimulation."
-          },
-          {
-            "emoji": "🔒",
-            "title": "Privacy first",
-            "body": "Children’s data is handled with the highest care and full family control."
-          }
-        ]
+        "meta": {
+          "title": "About AIVO Learning — Our Mission, Values & Leadership Team",
+          "description": "AIVO Learning was founded so no learner is left behind. Meet our mission, principles, and a leadership team of healthcare, education, business, and public-service veterans building AI-powered adaptive learning for all abilities.",
+          "keywords": "about AIVO Learning, special education mission, edtech leadership team, neurodiverse learning company, AI adaptive learning"
+        },
+        "breadcrumb": "About",
+        "hero": {
+          "eyebrow": "Our mission",
+          "title": "No learner left behind",
+          "sub": "AIVO Learning was founded on a simple belief: every student deserves a learning experience that adapts to them, not the other way around. We create a private Virtual Brain for every learner, so no child is left behind — regardless of learning differences, disabilities, or functioning level."
+        },
+        "answer": {
+          "eyebrow": "In short",
+          "q": "What is AIVO Learning?",
+          "a": "AIVO Learning is an AI-powered adaptive learning platform built for neurodiverse K–8 learners. It creates a private Virtual Brain — a model of how each student learns best — and pairs it with patient AI tutors and clear dashboards for families and educators. AIVO is led by a team of healthcare, education, business, and public-service leaders, and is designed to be inclusive, measurably effective, and joyful, so no learner is left behind.",
+          "facts": [
+            "Founded to leave no learner behind",
+            "A private Virtual Brain for every student",
+            "Built for all functioning levels and IEPs",
+            "Led by healthcare, education, and tech veterans",
+            "Inclusive, measurable, and joyful by design"
+          ]
+        },
+        "principles": {
+          "title": "Our core principles",
+          "sub": "The beliefs that shape every decision and every feature.",
+          "items": [
+            {
+              "emoji": "🧬",
+              "title": "Truly personalized",
+              "body": "Every interaction adapts to the learner's Virtual Brain — a unique profile of how each student learns best."
+            },
+            {
+              "emoji": "♿",
+              "title": "Inclusive by design",
+              "body": "Built from the ground up for all functioning levels, with deep IEP integration so every student gets the support they need."
+            },
+            {
+              "emoji": "🤖",
+              "title": "AI-native",
+              "body": "Not AI bolted on. The AI is the product — every feature is powered by it, not retrofitted with it."
+            },
+            {
+              "emoji": "📊",
+              "title": "Measurably effective",
+              "body": "Data-driven outcomes with transparent progress tracking, so parents and educators always know where students stand."
+            },
+            {
+              "emoji": "🎮",
+              "title": "Joyful learning",
+              "body": "Gamification, personality-rich tutors, and engaging content make learning something students look forward to."
+            }
+          ]
+        },
+        "values": {
+          "title": "What we value",
+          "sub": "How we work, and what we hold ourselves to.",
+          "items": [
+            {
+              "emoji": "💡",
+              "title": "Innovation",
+              "body": "We push the boundaries of education technology, using advanced AI to solve real learning challenges."
+            },
+            {
+              "emoji": "🤝",
+              "title": "Inclusion",
+              "body": "Every decision is guided by our commitment to serving all learners, regardless of ability, background, or learning style."
+            },
+            {
+              "emoji": "🛡️",
+              "title": "Integrity",
+              "body": "We protect student data fiercely, communicate honestly, and hold ourselves to the highest ethical standards."
+            },
+            {
+              "emoji": "🎯",
+              "title": "Impact",
+              "body": "We measure success by student outcomes. If it doesn't measurably help learners grow, we don't ship it."
+            }
+          ]
+        },
+        "team": {
+          "title": "Meet our leadership",
+          "sub": "A team of seasoned executives with decades of cross-sector experience in healthcare, business strategy, education, public service, and technology.",
+          "members": [
+            {
+              "name": "Dr. Ikechukwu Osuji",
+              "role": "Co-Founder & Chairman",
+              "image": "/assets/team/osuji.png",
+              "bio": "Ikechukwu Osuji, MD, MPH, is a distinguished Internal Medicine physician and healthcare executive with over 35 years of global experience. He completed his Internal Medicine residency at Howard University — graduating top of his class — and earned a Master of Public Health from George Washington University. Ike has served as Chief of Staff at two U.S. hospitals and Medical Director of Ernest Health International, overseeing 26 hospitals nationwide."
+            },
+            {
+              "name": "Ofem Ekapong Ofem",
+              "role": "Co-Founder & Chief Strategy Officer",
+              "image": "/assets/team/ofem.png",
+              "bio": "Ofem Ofem is a business executive with nearly two decades of experience in workforce development, human capital strategy, and organizational leadership. He served as Managing Director of SmartCity Lagos, a $10 billion smart-city initiative assessed by PwC as one of the largest single foreign direct investments in Nigerian history. He is a published scholar completing his Doctor of Business Administration at Saint Mary's University of Minnesota, with a focus on AI governance."
+            },
+            {
+              "name": "Nnamdi Uzokwe",
+              "role": "Co-Founder & Chief Commercial Officer",
+              "image": "/assets/team/nnamdi.jpg",
+              "bio": "Nnamdi Uzokwe is a retired U.S. Navy Reserves officer with over three decades of experience in medical device sales and entrepreneurship. His disciplined leadership background and deep healthcare-industry relationships give AIVO a powerful commercial engine — from go-to-market strategy and channel partnerships to enterprise sales across school districts, therapy practices, and healthcare organizations."
+            },
+            {
+              "name": "Edward Hamilton",
+              "role": "VP, Special Education & Sales",
+              "image": "/assets/team/edward.png",
+              "bio": "Edward Hamilton is a veteran of the NYPD 911 system and a dedicated special-education advocate. His years of frontline public service instilled a profound commitment to protecting and uplifting vulnerable communities. Edward bridges the gap between families navigating the complex special-education system and the technology that can transform their children's outcomes."
+            },
+            {
+              "name": "Dr. Patrick Ukata",
+              "role": "VP, Curriculum Design & Compliance",
+              "image": "/assets/team/patrick.png",
+              "bio": "Patrick Ukata, PhD, brings over three decades of experience in the education sector, with roles at American University, George Washington University, and Johns Hopkins University. His deep expertise in curriculum development, instructional design, and regulatory compliance ensures AIVO's learning content meets the highest academic and accessibility standards."
+            }
+          ]
+        },
+        "cta": {
+          "title": "Join our mission",
+          "body": "Help us build a world where every student gets the personalized education they deserve.",
+          "primary": "View open roles",
+          "primaryHref": "/careers",
+          "secondary": "Contact us",
+          "secondaryHref": "/contact"
+        }
       },
       "careers": {
-        "title": "Careers",
-        "sub": "Build learning that includes everyone",
-        "jobs": [
+        "meta": {
+          "title": "Careers at AIVO Learning — Join Our Mission in EdTech",
+          "description": "Join AIVO Learning. We're a remote-first team of engineers, educators, and growth specialists building AI-powered adaptive learning for children of all abilities. See open roles and perks.",
+          "keywords": "AIVO careers, edtech jobs, remote special education jobs, AI engineer education, curriculum designer jobs"
+        },
+        "breadcrumb": "Careers",
+        "hero": {
+          "eyebrow": "Careers",
+          "title": "Build learning that includes everyone",
+          "sub": "Help us build a world where every student gets the personalized education they deserve. We're a remote-first team, and we're always looking for passionate people."
+        },
+        "perksTitle": "Why work at AIVO",
+        "perksSub": "We invest in the people building the future of inclusive learning.",
+        "perks": [
           {
-            "title": "Senior Product Designer (Accessibility)",
-            "meta": "Remote · Full-time · Design"
+            "emoji": "🌍",
+            "title": "Remote-first",
+            "body": "Work from anywhere. We believe great talent isn't limited by geography."
           },
           {
-            "title": "ML Engineer — Adaptive Learning",
-            "meta": "Washington, DC / Remote · Full-time · Engineering"
+            "emoji": "🎯",
+            "title": "Mission-driven",
+            "body": "Your work directly impacts children with diverse learning needs across the country."
           },
           {
-            "title": "Special Education Curriculum Lead",
-            "meta": "Remote · Full-time · Content"
+            "emoji": "📚",
+            "title": "Learning budget",
+            "body": "An annual stipend for courses, conferences, and professional development."
           },
           {
-            "title": "Customer Success Manager (Districts)",
-            "meta": "Remote · Full-time · Success"
+            "emoji": "🏥",
+            "title": "Health & wellness",
+            "body": "Comprehensive health, dental, and vision coverage for you and your family."
           },
           {
-            "title": "Frontend Engineer (Next.js)",
-            "meta": "Remote · Full-time · Engineering"
+            "emoji": "🏖️",
+            "title": "Generous PTO",
+            "body": "Unlimited vacation plus company-wide wellness days throughout the year."
+          },
+          {
+            "emoji": "💰",
+            "title": "Equity",
+            "body": "Stock options, so you share in the success you help create."
           }
         ],
-        "apply": "Apply",
-        "ctaBody": "Don’t see your role? We’re always glad to meet people who care about neurodiverse learners. Write to careers@aivolearning.com."
+        "rolesTitle": "Open positions",
+        "rolesSub": "Find your place on the team.",
+        "apply": "Apply now",
+        "departments": [
+          {
+            "name": "Engineering",
+            "roles": [
+              {
+                "title": "Senior Full-Stack Engineer",
+                "type": "Full-time",
+                "location": "Remote"
+              },
+              {
+                "title": "AI/ML Engineer — Virtual Brain",
+                "type": "Full-time",
+                "location": "Remote"
+              },
+              {
+                "title": "Mobile Engineer (React Native)",
+                "type": "Full-time",
+                "location": "Remote"
+              }
+            ]
+          },
+          {
+            "name": "Education & Content",
+            "roles": [
+              {
+                "title": "Curriculum Designer — Special Education",
+                "type": "Full-time",
+                "location": "Remote"
+              },
+              {
+                "title": "Content Writer — K-12 Learning",
+                "type": "Contract",
+                "location": "Remote"
+              }
+            ]
+          },
+          {
+            "name": "Sales & Growth",
+            "roles": [
+              {
+                "title": "Enterprise Sales — School Districts",
+                "type": "Full-time",
+                "location": "Remote / Travel"
+              },
+              {
+                "title": "Customer Success Manager",
+                "type": "Full-time",
+                "location": "Remote"
+              }
+            ]
+          }
+        ],
+        "general": {
+          "title": "Don't see your role?",
+          "body": "We're always interested in hearing from talented people passionate about education and technology.",
+          "cta": "Send a general application"
+        }
       },
       "contact": {
-        "title": "Contact",
-        "sub": "We’d love to hear from you",
-        "cards": [
-          {
-            "emoji": "👪",
-            "title": "For families",
-            "body": "Help with your account or your learner — families@aivolearning.com"
-          },
-          {
-            "emoji": "🏫",
-            "title": "Schools & districts",
-            "body": "Demos, pilots, and procurement — schools@aivolearning.com"
-          },
-          {
-            "emoji": "💬",
-            "title": "Support",
-            "body": "Technical help, 7 days a week — support@aivolearning.com"
-          },
-          {
-            "emoji": "📍",
-            "title": "Headquarters",
-            "body": "Washington, DC · Mon–Fri, 9–6 ET"
-          }
-        ],
         "formTitle": "Send us a message",
         "formSub": "We usually reply within one business day.",
+        "sent": "Thanks! Your message is on its way.",
         "name": "Your name",
         "email": "Email address",
         "message": "How can we help?",
-        "send": "Send message",
-        "sent": "Thanks! Your message is on its way.",
         "errName": "Please enter your name.",
         "errEmail": "Please enter a valid email address.",
-        "errMessage": "Please add a short message."
+        "errMessage": "Please add a short message.",
+        "send": "Send message",
+        "meta": {
+          "title": "Contact AIVO Learning — Inquiries, Demos & Support",
+          "description": "Contact AIVO Learning for general inquiries, school and district partnerships, demos, support, or privacy questions. We typically reply within one business day.",
+          "keywords": "contact AIVO Learning, edtech demo request, special education support, privacy data request"
+        },
+        "breadcrumb": "Contact",
+        "hero": {
+          "eyebrow": "Contact",
+          "title": "We'd love to hear from you",
+          "sub": "Pick the right inbox or send us a message — we typically reply within one business day."
+        },
+        "inboxesTitle": "Reach the right team",
+        "cards": [
+          {
+            "emoji": "📧",
+            "title": "General inquiries",
+            "body": "Questions about AIVO Learning? We'd love to hear from you.",
+            "email": "hello@aivolearning.com"
+          },
+          {
+            "emoji": "🛡️",
+            "title": "Privacy & data",
+            "body": "Questions about data privacy, COPPA, FERPA, or student records.",
+            "email": "privacy@aivolearning.com"
+          },
+          {
+            "emoji": "🎯",
+            "title": "Customer support",
+            "body": "Need help with your AIVO account or a technical issue?",
+            "email": "support@aivolearning.com"
+          },
+          {
+            "emoji": "📰",
+            "title": "Press & media",
+            "body": "Media inquiries, press releases, and partnership opportunities.",
+            "email": "press@aivolearning.com"
+          }
+        ]
       },
       "help": {
         "title": "Help Center",
@@ -3913,8 +4107,17 @@
         "footer": "Found a barrier? Tell us at accessibility@aivolearning.com — we treat access issues as priority fixes."
       },
       "blog": {
-        "title": "Blog",
-        "sub": "Gentle ideas for big little minds",
+        "meta": {
+          "title": "AIVO Learning Blog — Personalized Learning, IEPs & Accessibility",
+          "description": "Short, honest writing about how personalized learning actually works — for parents, teachers, and school leaders. Routines, IEPs, sensory supports, and progress.",
+          "keywords": "AIVO blog, personalized learning, IEP tips for parents, sensory-friendly learning, neurodiverse education"
+        },
+        "breadcrumb": "Blog",
+        "hero": {
+          "eyebrow": "Blog",
+          "title": "Gentle ideas for big little minds",
+          "sub": "Short, honest writing about how personalized learning actually works — for parents, teachers, and school leaders."
+        },
         "readTime": "{n} min read",
         "posts": [
           {
