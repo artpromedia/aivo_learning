@@ -186,7 +186,7 @@ export default function BrainReviewPage() {
                 <div>
                   <div className="mb-2.5 text-xs font-extrabold uppercase tracking-wide text-muted-faint">{t("suggestedGuide")}</div>
                   <div className="flex items-center gap-2.5 rounded-[14px] border-[1.5px] border-subtle px-3.5 py-2.5">
-                    <img src="/assets/mascot-coach.png" alt="" className="size-9 object-contain" aria-hidden />
+                    <img src="/assets/cloud-coach.png" alt="" className="size-9 object-contain" aria-hidden />
                     <div>
                       <div className="text-[14.5px] font-bold text-ink">{t("guideName")}</div>
                       <div className="text-[12.5px] text-muted-faint">{t("guideSub")}</div>

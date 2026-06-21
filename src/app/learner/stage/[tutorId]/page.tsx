@@ -104,12 +104,12 @@ export default function TutorStagePage() {
             <span className="h-[3px] w-5 bg-[#E0DAEE]" />
             <span className="size-6 rounded-full border-2 border-[#E0DAEE] bg-white" />
           </div>
-          <img src="/assets/mascot-coach.png" alt="" className="h-11 w-auto shrink-0" aria-hidden />
+          <img src="/assets/cloud-coach.png" alt="" className="h-11 w-auto shrink-0" aria-hidden />
         </div>
 
         {/* coach bubble */}
         <div className="mb-4 flex gap-3">
-          <img src="/assets/mascot-coach.png" alt="" className="size-[46px] shrink-0 self-start" aria-hidden />
+          <img src="/assets/cloud-coach.png" alt="" className="size-[46px] shrink-0 self-start" aria-hidden />
           <div className="rounded-[4px_18px_18px_18px] border border-subtle bg-white px-5 py-[18px] shadow-[0_8px_22px_rgba(60,40,110,0.06)]">
             <div className="font-heading text-[19px] font-semibold leading-snug text-ink">{t(`t.${tutor.id}.prompt`)}</div>
             <div className="mt-1.5 text-base font-semibold text-muted">{t(`t.${tutor.id}.sub`)}</div>
@@ -201,7 +201,7 @@ export default function TutorStagePage() {
 
         {reply && (
           <div className="mb-4 ml-[58px] flex animate-pop-in gap-3">
-            <img src="/assets/mascot-coach.png" alt="" className="size-10 shrink-0 self-start" aria-hidden />
+            <img src="/assets/cloud-coach.png" alt="" className="size-10 shrink-0 self-start" aria-hidden />
             <div className="max-w-[560px] rounded-[4px_16px_16px_16px] border border-[#E6DFF6] bg-[#F6F1FE] px-4 py-3.5 text-[14.5px] font-semibold leading-relaxed text-[#3A2E5E]">
               {reply}
             </div>
@@ -210,7 +210,7 @@ export default function TutorStagePage() {
 
         {/* break card */}
         <div className="mb-[18px] ml-[58px] flex items-center gap-3.5 rounded-[18px] border border-[#E6DFF6] bg-[#F4F1FB] px-[18px] py-3.5">
-          <img src="/assets/mascot-coach.png" alt="" className="h-11 w-auto shrink-0" aria-hidden />
+          <img src="/assets/cloud-coach.png" alt="" className="h-11 w-auto shrink-0" aria-hidden />
           <div className="flex-1">
             <div className="text-sm font-extrabold text-primary-dark">{t("breakTitle")}</div>
             <div className="text-[13px] text-[#5B4A86]">{t("breakBody")}</div>

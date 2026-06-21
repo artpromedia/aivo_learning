@@ -207,7 +207,7 @@ function InviteBody({
   return (
     <div className="w-full max-w-[540px] animate-pop-in rounded-[26px] bg-white p-8 shadow-[0_30px_70px_-28px_rgba(124,58,237,0.34)] sm:p-9">
       <div className="mb-2 flex justify-center">
-        <img src="/assets/mascot-coach.png" alt="" className="h-[120px] w-auto animate-floaty motion-reduce:animate-none" aria-hidden />
+        <img src="/assets/cloud-coach.png" alt="" className="h-[120px] w-auto animate-floaty motion-reduce:animate-none" aria-hidden />
       </div>
       <div
         className="mx-auto mb-3.5 flex w-max items-center gap-1.5 rounded-pill px-3.5 py-1.5 text-[12.5px] font-extrabold"

@@ -18,7 +18,7 @@ export default function CalmPage() {
       </div>
       <h1 className="mt-10 font-heading text-[34px] font-bold text-ink">{t("title")}</h1>
       <p className="mt-1.5 text-base text-muted">{t("subtitle")}</p>
-      <img src="/assets/mascot-coach.png" alt="" className="mx-auto mt-4 h-[170px] w-auto animate-floaty motion-reduce:animate-none" aria-hidden />
+      <img src="/assets/cloud-coach.png" alt="" className="mx-auto mt-4 h-[170px] w-auto animate-floaty motion-reduce:animate-none" aria-hidden />
       <p className="my-5 text-lg font-semibold text-muted">
         {t("breathePrefix")} <span className="text-primary">{t("in")}</span> <span className="text-teal-500">{t("hold")}</span> {t("breatheMid")} <span className="text-primary">{t("out")}</span>
       </p>

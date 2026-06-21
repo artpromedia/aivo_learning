@@ -63,7 +63,7 @@ export default function CreatePinPage() {
       <main className="grid flex-1 place-items-center px-6 pb-16 pt-8">
         {stage !== "done" ? (
           <div className="w-[420px] max-w-full text-center">
-            <img src="/assets/mascot-coach.png" alt="" className="mx-auto mb-1.5 h-[120px] w-auto animate-floaty" aria-hidden />
+            <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-1.5 h-[120px] w-auto animate-floaty" aria-hidden />
             <h1 className="font-heading text-[30px] font-bold text-ink">
               {stage === "confirm" ? t("confirmTitle") : t("createTitle", { name })}
             </h1>
