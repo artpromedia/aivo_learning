@@ -1,5 +1,6 @@
 import * as React from "react";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { Sparkles, ArrowRight, Check, ChevronDown } from "lucide-react";
 
 type Icon = React.ComponentType<{ className?: string }>;
@@ -24,17 +25,19 @@ const TINTS = [
  * a light/dark context band, an accessible FAQ, and a CTA. Wrapped by AudiencePage (Service
  * schema) and PlatformPage (WebPage schema), which add the JSON-LD + metadata.
  */
-export function SolutionLayout({
-  content, featureIcons, bandIcons, defaultPanelTitle = "Why teams choose AIVO",
+export async function SolutionLayout({
+  content, featureIcons, bandIcons, defaultPanelTitle,
 }: { content: SolutionContent; featureIcons: Icon[]; bandIcons: Icon[]; defaultPanelTitle?: string }) {
   const { breadcrumb, hero, answer, features, band, faq, cta } = content;
+  const tc = await getTranslations("marketing.common");
+  const panelTitle = hero.panelTitle ?? defaultPanelTitle ?? tc("whyTeams");
   return (
     <>
       {/* HERO */}
       <section className="relative overflow-hidden bg-[radial-gradient(ellipse_75%_80%_at_82%_8%,#E7DDFB_0%,transparent_55%)]">
         <div className="mx-auto max-w-[1200px] px-6 pb-16 pt-10 lg:pb-20">
           <nav aria-label="Breadcrumb" className="mb-7 text-[12.5px] font-bold text-[#8A82A0]">
-            <Link href="/" className="hover:text-primary">Home</Link><span className="px-1.5">/</span>
+            <Link href="/" className="hover:text-primary">{tc("home")}</Link><span className="px-1.5">/</span>
             <span className="text-[#5B5470]">{breadcrumb}</span>
           </nav>
           <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
@@ -52,7 +55,7 @@ export function SolutionLayout({
             <div className="relative">
               <img src="/assets/cloud-coach.png" alt="" aria-hidden className="absolute -right-3 -top-12 z-10 size-[84px] drop-shadow-[0_14px_22px_rgba(124,58,237,0.28)] sm:-right-6" />
               <div className="rounded-[26px] border border-[#EFE7DB] bg-white/95 p-6 shadow-[0_24px_60px_-28px_rgba(124,58,237,0.34)] backdrop-blur sm:p-7">
-                <p className="mb-4 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#A8A2BC]">{hero.panelTitle ?? defaultPanelTitle}</p>
+                <p className="mb-4 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#A8A2BC]">{panelTitle}</p>
                 <div className="flex flex-col gap-3">
                   {hero.highlights.map((h, i) => (
                     <div key={h.label} className="flex items-center gap-4 rounded-2xl border border-subtle bg-white px-4 py-3">

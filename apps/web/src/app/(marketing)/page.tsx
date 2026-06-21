@@ -2,7 +2,7 @@ import * as React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 import {
   Sparkles, ShieldCheck, Check, Play, ArrowRight, Star, BookOpen, PenLine, Calculator,
   GraduationCap, ClipboardList, BrainCircuit, LineChart, Eye, Target, Lock, KeyRound,
@@ -13,7 +13,8 @@ import { roleHome } from "@/lib/auth/roles";
 import { NewsletterForm } from "@/components/marketing/NewsletterForm";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { TUTORS } from "@/lib/tutors";
-import { SITE_URL, SITE_NAME, abs, organizationSchema, websiteSchema, softwareApplicationSchema } from "@/lib/seo";
+import { SITE_URL, SITE_NAME, abs, organizationSchema, websiteSchema, softwareApplicationSchema, localizedAlternates } from "@/lib/seo";
+import { ogLocale } from "@/i18n/config";
 
 const STEP_ICONS = [ClipboardList, BrainCircuit, GraduationCap, LineChart];
 const PILLAR_ICONS = [BrainCircuit, GraduationCap, Eye, Target, LineChart, ShieldCheck];
@@ -27,14 +28,15 @@ const AVATARS = ["/assets/avatar-ava.png", "/assets/avatar-jay.png", "/assets/av
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("marketing.homeMeta");
+  const locale = await getLocale();
   const title = t("title");
   const description = t("description");
   return {
     title: { absolute: title },
     description,
     keywords: t("keywords"),
-    alternates: { canonical: "/" },
-    openGraph: { type: "website", url: SITE_URL, siteName: SITE_NAME, title, description, images: [{ url: "/assets/aivo-logo-purple.png", width: 1200, height: 630, alt: SITE_NAME }] },
+    alternates: await localizedAlternates("/"),
+    openGraph: { type: "website", locale: ogLocale[locale as keyof typeof ogLocale] ?? "en_US", url: SITE_URL, siteName: SITE_NAME, title, description, images: [{ url: "/assets/aivo-logo-purple.png", width: 1200, height: 630, alt: SITE_NAME }] },
     twitter: { card: "summary_large_image", title, description, images: ["/assets/aivo-logo-purple.png"] },
   };
 }
@@ -132,11 +134,11 @@ export default async function MarketingLandingPage() {
             {/* floating product badges */}
             <div className="pointer-events-none absolute -left-5 top-14 z-20 hidden items-center gap-1.5 rounded-pill border border-[#EFEAF8] bg-white px-3 py-1.5 shadow-[0_12px_30px_-16px_rgba(124,58,237,0.5)] lg:flex">
               <span className="grid size-5 place-items-center rounded-full bg-[#E6F7F4]"><Eye className="size-3 text-teal-600" aria-hidden /></span>
-              <span className="text-[11.5px] font-extrabold text-ink">Sensory-friendly</span>
+              <span className="text-[11.5px] font-extrabold text-ink">{t("common.sensoryFriendly")}</span>
             </div>
             <div className="pointer-events-none absolute -left-3 bottom-12 z-20 hidden items-center gap-1.5 rounded-pill border border-[#EFEAF8] bg-white px-3 py-1.5 shadow-[0_12px_30px_-16px_rgba(124,58,237,0.5)] lg:flex">
               <span className="grid size-5 place-items-center rounded-full bg-[#F3EEFE]"><Target className="size-3 text-primary" aria-hidden /></span>
-              <span className="text-[11.5px] font-extrabold text-ink">IEP-aligned</span>
+              <span className="text-[11.5px] font-extrabold text-ink">{t("common.iepAligned")}</span>
             </div>
             <div className="relative rounded-[26px] border border-[#EFE7DB] bg-white/95 p-6 shadow-[0_28px_70px_-30px_rgba(124,58,237,0.4)] backdrop-blur">
               <div className="flex items-center gap-3">
@@ -275,7 +277,7 @@ export default async function MarketingLandingPage() {
             })}
           </ol>
           <div className="mt-8 text-center">
-            <Link href="/how-it-works" className="inline-flex items-center gap-1.5 rounded-pill border border-[#E3D9F7] bg-white px-5 py-2.5 text-sm font-extrabold text-primary transition hover:bg-primary/5">See how it works <ArrowRight className="size-4" aria-hidden /></Link>
+            <Link href="/how-it-works" className="inline-flex items-center gap-1.5 rounded-pill border border-[#E3D9F7] bg-white px-5 py-2.5 text-sm font-extrabold text-primary transition hover:bg-primary/5">{t("common.seeHowItWorks")} <ArrowRight className="size-4" aria-hidden /></Link>
           </div>
         </div>
       </section>
@@ -410,7 +412,7 @@ export default async function MarketingLandingPage() {
           <p className="mx-auto mt-3 max-w-xl text-[17px] leading-relaxed text-white/85">{t("finalCta.body")}</p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link href="/signup" className="inline-flex items-center gap-2 rounded-pill bg-white px-7 py-3.5 font-heading text-[17px] font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary">{t("finalCta.cta")} <ArrowRight className="size-[18px]" aria-hidden /></Link>
-            <Link href="/contact" className="inline-flex items-center gap-2 rounded-pill border-[1.5px] border-white/40 px-7 py-3.5 font-heading text-[17px] font-semibold text-white hover:bg-white/10">Talk to our team</Link>
+            <Link href="/contact" className="inline-flex items-center gap-2 rounded-pill border-[1.5px] border-white/40 px-7 py-3.5 font-heading text-[17px] font-semibold text-white hover:bg-white/10">{t("common.talkToTeam")}</Link>
           </div>
           <p className="mt-4 text-[13px] text-white/70">{t("finalCta.subtext")}</p>
         </div>

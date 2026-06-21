@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/marketing/JsonLd";
 import { SectionHead } from "@/components/marketing/SectionHead";
 import {
   SITE_URL, SITE_NAME, organizationSchema, websiteSchema, softwareApplicationSchema, breadcrumbSchema,
+  localizedAlternates, marketingOpenGraph,
 } from "@/lib/seo";
 
 const PATH = "/careers";
@@ -20,14 +21,15 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: title },
     description,
     keywords: t("keywords"),
-    alternates: { canonical: PATH },
-    openGraph: { type: "website", url: `${SITE_URL}${PATH}`, siteName: SITE_NAME, title, description, images: [{ url: "/assets/aivo-logo-purple.png", width: 1200, height: 630, alt: SITE_NAME }] },
+    alternates: await localizedAlternates(PATH),
+    openGraph: await marketingOpenGraph({ title, description, path: PATH }),
     twitter: { card: "summary_large_image", title, description, images: ["/assets/aivo-logo-purple.png"] },
   };
 }
 
 export default async function CareersPage() {
   const t = await getTranslations("marketing.pages.careers");
+  const tc = await getTranslations("marketing.common");
   const hero = t.raw("hero") as { eyebrow: string; title: string; sub: string };
   const perks = t.raw("perks") as { emoji: string; title: string; body: string }[];
   const departments = t.raw("departments") as { name: string; roles: { title: string; type: string; location: string }[] }[];
@@ -45,7 +47,7 @@ export default async function CareersPage() {
       isPartOf: { "@id": `${SITE_URL}/#website` },
       about: { "@id": `${SITE_URL}/#organization` },
     },
-    breadcrumbSchema([{ name: "Home", path: "/" }, { name: t("breadcrumb"), path: PATH }]),
+    breadcrumbSchema([{ name: tc("home"), path: "/" }, { name: t("breadcrumb"), path: PATH }]),
   ];
 
   return (
@@ -56,7 +58,7 @@ export default async function CareersPage() {
       <section className="relative overflow-hidden bg-[radial-gradient(ellipse_70%_75%_at_50%_0%,#E3F5F0_0%,transparent_60%)]">
         <div className="mx-auto max-w-[900px] px-6 pb-12 pt-10 text-center">
           <nav aria-label="Breadcrumb" className="mb-6 text-[12.5px] font-bold text-[#8A82A0]">
-            <Link href="/" className="hover:text-primary">Home</Link><span className="px-1.5">/</span>
+            <Link href="/" className="hover:text-primary">{tc("home")}</Link><span className="px-1.5">/</span>
             <span className="text-[#5B5470]">{t("breadcrumb")}</span>
           </nav>
           <span className="inline-flex items-center gap-2 rounded-pill bg-teal-50 px-3.5 py-1.5 text-[12.5px] font-extrabold uppercase tracking-wide text-teal-700">🚀 {hero.eyebrow}</span>

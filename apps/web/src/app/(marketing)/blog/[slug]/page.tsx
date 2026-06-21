@@ -8,6 +8,7 @@ import { JsonLd } from "@/components/marketing/JsonLd";
 import { parseLegalMarkdown } from "@/lib/legal-markdown";
 import {
   SITE_URL, SITE_NAME, abs, organizationSchema, websiteSchema, breadcrumbSchema,
+  localizedAlternates, marketingOpenGraph,
 } from "@/lib/seo";
 import { getDb } from "@/server/db/client";
 import { getPublishedPost } from "@/server/services/blog/service";
@@ -28,16 +29,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: { absolute: title },
     description,
-    alternates: { canonical: path },
+    alternates: await localizedAlternates(path),
     openGraph: {
-      type: "article",
-      url: `${SITE_URL}${path}`,
-      siteName: SITE_NAME,
-      title,
-      description,
+      ...(await marketingOpenGraph({ title, description, path, type: "article" })),
       publishedTime: (post.publishedAt ?? post.createdAt)?.toISOString?.(),
       authors: [post.authorName],
-      images: [{ url: "/assets/aivo-logo-purple.png", width: 1200, height: 630, alt: SITE_NAME }],
     },
     twitter: { card: "summary_large_image", title, description, images: ["/assets/aivo-logo-purple.png"] },
   };
@@ -48,6 +44,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const post = await getPublishedPost(await getDb(), slug);
   if (!post) notFound();
   const t = await getTranslations("marketing.pages.blog");
+  const tc = await getTranslations("marketing.common");
   const path = `/blog/${post.slug}`;
   const { body } = parseLegalMarkdown(post.body);
   const published = (post.publishedAt ?? post.createdAt) as Date;
@@ -70,7 +67,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       articleSection: post.tag,
     },
     breadcrumbSchema([
-      { name: "Home", path: "/" },
+      { name: tc("home"), path: "/" },
       { name: t("breadcrumb"), path: "/blog" },
       { name: post.title, path },
     ]),
@@ -84,7 +81,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       <section className="relative overflow-hidden bg-[radial-gradient(ellipse_70%_75%_at_30%_0%,#EEE7FC_0%,transparent_60%)]">
         <div className="mx-auto max-w-[760px] px-6 pb-8 pt-10">
           <nav aria-label="Breadcrumb" className="mb-6 text-[12.5px] font-bold text-[#8A82A0]">
-            <Link href="/" className="hover:text-primary">Home</Link><span className="px-1.5">/</span>
+            <Link href="/" className="hover:text-primary">{tc("home")}</Link><span className="px-1.5">/</span>
             <Link href="/blog" className="hover:text-primary">{t("breadcrumb")}</Link><span className="px-1.5">/</span>
             <span className="text-[#5B5470]">{post.tag}</span>
           </nav>

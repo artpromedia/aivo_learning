@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
+import { ogLocale } from "@/i18n/config";
 import {
   BrainCircuit, GraduationCap, HeartHandshake, LineChart, Target, Users, Ban, Lock, Smile,
   SlidersHorizontal, Building2, ClipboardList, LifeBuoy, ShieldCheck, KeyRound, Accessibility, Database,
@@ -8,7 +9,7 @@ import { JsonLd } from "./JsonLd";
 import { SolutionLayout, type SolutionContent } from "./SolutionLayout";
 import {
   SITE_URL, SITE_NAME, abs, organizationSchema, websiteSchema, softwareApplicationSchema,
-  breadcrumbSchema, faqSchema, serviceSchema,
+  breadcrumbSchema, faqSchema, serviceSchema, localizedAlternates,
 } from "@/lib/seo";
 
 export type AudienceNs = "families" | "schools" | "districts" | "specialEducation" | "iepIntegration";
@@ -32,14 +33,15 @@ const AUDIENCE_LABEL: Record<AudienceNs, string> = {
 /** Shared generateMetadata for the audience pages. */
 export async function audienceMetadata(ns: AudienceNs, path: string): Promise<Metadata> {
   const t = await getTranslations(`marketing.${ns}.meta`);
+  const locale = await getLocale();
   const title = t("title");
   const description = t("description");
   return {
     title: { absolute: title },
     description,
     keywords: t("keywords"),
-    alternates: { canonical: path },
-    openGraph: { type: "website", url: `${SITE_URL}${path}`, siteName: SITE_NAME, title, description, images: [{ url: "/assets/aivo-logo-purple.png", width: 1200, height: 630, alt: SITE_NAME }] },
+    alternates: await localizedAlternates(path),
+    openGraph: { type: "website", locale: ogLocale[locale as keyof typeof ogLocale] ?? "en_US", url: `${SITE_URL}${path}`, siteName: SITE_NAME, title, description, images: [{ url: "/assets/aivo-logo-purple.png", width: 1200, height: 630, alt: SITE_NAME }] },
     twitter: { card: "summary_large_image", title, description, images: ["/assets/aivo-logo-purple.png"] },
   };
 }
@@ -47,6 +49,7 @@ export async function audienceMetadata(ns: AudienceNs, path: string): Promise<Me
 /** For Families / Schools / Districts / Special Education / IEP Integration — driven by marketing.<ns>. */
 export async function AudiencePage({ ns, path }: { ns: AudienceNs; path: string }) {
   const t = await getTranslations(`marketing.${ns}`);
+  const tc = await getTranslations("marketing.common");
   const content: SolutionContent = {
     breadcrumb: t("breadcrumb"),
     hero: t.raw("hero") as SolutionContent["hero"],
@@ -70,7 +73,7 @@ export async function AudiencePage({ ns, path }: { ns: AudienceNs; path: string 
       about: { "@id": `${SITE_URL}/#organization` },
       primaryImageOfPage: abs("/assets/aivo-logo-purple.png"),
     },
-    breadcrumbSchema([{ name: "Home", path: "/" }, { name: content.breadcrumb, path }]),
+    breadcrumbSchema([{ name: tc("home"), path: "/" }, { name: content.breadcrumb, path }]),
     serviceSchema({ name: `AIVO ${content.breadcrumb}`, description: t("meta.description"), path, audience: AUDIENCE_LABEL[ns] }),
     faqSchema(content.faq.items),
   ];
@@ -78,7 +81,7 @@ export async function AudiencePage({ ns, path }: { ns: AudienceNs; path: string 
   return (
     <>
       <JsonLd graph={graph} />
-      <SolutionLayout content={content} featureIcons={icons.features} bandIcons={icons.band} defaultPanelTitle="Why families and schools choose AIVO" />
+      <SolutionLayout content={content} featureIcons={icons.features} bandIcons={icons.band} defaultPanelTitle={tc("whyFamiliesSchools")} />
     </>
   );
 }

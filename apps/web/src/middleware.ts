@@ -1,8 +1,17 @@
 /**
- * Security headers + CSP (Phase 3, PROMPT 2). Applies a hardened response-header set to every route
- * (pages + /api). Defense-in-depth: clickjacking (XFO/frame-ancestors), MIME sniffing (nosniff),
- * referrer leakage, feature access (Permissions-Policy), transport (HSTS), and a Content-Security-
- * Policy that constrains script/style/connect/img origins.
+ * Edge middleware — two responsibilities, applied to every page + /api response:
+ *
+ * 1. Locale URLs. The default locale (English) is served from unprefixed, canonical paths
+ *    ("/how-it-works"). Every other locale is served under a "/<locale>" prefix
+ *    ("/es/how-it-works"); we rewrite those to the unprefixed route while signalling the active
+ *    locale to the server via the `x-aivo-locale` request header (read first in
+ *    src/i18n/request.ts) and persisting it to the aivo_locale cookie so later unprefixed
+ *    navigations stay in-language. "/en/*" is 308-redirected to its canonical unprefixed form.
+ *
+ * 2. Security headers + CSP (Phase 3). A hardened response-header set on every route.
+ *    Defense-in-depth: clickjacking (XFO/frame-ancestors), MIME sniffing (nosniff), referrer
+ *    leakage, feature access (Permissions-Policy), transport (HSTS), and a CSP that constrains
+ *    script/style/connect/img origins.
  *
  * Note on `'unsafe-inline'` for script/style: Next.js streams inline hydration scripts and injects
  * styles; without per-request nonces (which force dynamic rendering on every page, including the
@@ -10,6 +19,9 @@
  * docs/phase3/SECURITY.md for the rationale and the nonce-based upgrade path.
  */
 import { NextResponse, type NextRequest } from "next/server";
+import { defaultLocale, isValidLocale, LOCALE_COOKIE } from "@/i18n/config";
+
+const ONE_YEAR = 60 * 60 * 24 * 365;
 
 const CSP = [
   "default-src 'self'",
@@ -25,8 +37,7 @@ const CSP = [
   "upgrade-insecure-requests",
 ].join("; ");
 
-export function middleware(_req: NextRequest): NextResponse {
-  const res = NextResponse.next();
+function withSecurityHeaders(res: NextResponse): NextResponse {
   const h = res.headers;
   h.set("Content-Security-Policy", CSP);
   h.set("X-Frame-Options", "DENY");
@@ -36,6 +47,34 @@ export function middleware(_req: NextRequest): NextResponse {
   h.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");
   h.set("X-DNS-Prefetch-Control", "off");
   return res;
+}
+
+export function middleware(req: NextRequest): NextResponse {
+  const { pathname } = req.nextUrl;
+  const seg = pathname.split("/")[1] ?? "";
+
+  // A leading "/<locale>" segment (api/admin/sitemap.xml/etc. are not valid locales → skipped).
+  if (isValidLocale(seg)) {
+    const rest = pathname.slice(seg.length + 1) || "/";
+
+    // English is canonical-unprefixed: redirect /en/* → /*.
+    if (seg === defaultLocale) {
+      const url = req.nextUrl.clone();
+      url.pathname = rest;
+      return withSecurityHeaders(NextResponse.redirect(url, 308));
+    }
+
+    // Non-default locale: rewrite to the unprefixed route, carrying the locale forward.
+    const requestHeaders = new Headers(req.headers);
+    requestHeaders.set("x-aivo-locale", seg);
+    const url = req.nextUrl.clone();
+    url.pathname = rest;
+    const res = NextResponse.rewrite(url, { request: { headers: requestHeaders } });
+    res.cookies.set(LOCALE_COOKIE, seg, { path: "/", maxAge: ONE_YEAR, sameSite: "lax" });
+    return withSecurityHeaders(res);
+  }
+
+  return withSecurityHeaders(NextResponse.next());
 }
 
 /** Apply to everything except Next internals + static assets. */

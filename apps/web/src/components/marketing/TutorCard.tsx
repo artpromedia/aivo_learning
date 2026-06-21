@@ -1,10 +1,12 @@
 import * as React from "react";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
 import type { Tutor } from "@/lib/tutors";
 
 /** Directory card linking to a tutor's sub-page. Accent colors are per-tutor (inline styles). */
-export function TutorCard({ tutor }: { tutor: Tutor }) {
+export async function TutorCard({ tutor }: { tutor: Tutor }) {
+  const tc = await getTranslations("marketing.common");
   return (
     <Link
       href={`/tutors/${tutor.slug}`}
@@ -22,7 +24,7 @@ export function TutorCard({ tutor }: { tutor: Tutor }) {
       </div>
       <p className="mt-3 flex-1 text-sm leading-relaxed text-[#5B5470]">{tutor.tagline}</p>
       <span className="mt-4 inline-flex items-center gap-1.5 text-[13.5px] font-extrabold transition group-hover:gap-2.5" style={{ color: tutor.color }}>
-        Meet {tutor.name} <ArrowRight className="size-4" aria-hidden />
+        {tc("meet", { name: tutor.name })} <ArrowRight className="size-4" aria-hidden />
       </span>
     </Link>
   );

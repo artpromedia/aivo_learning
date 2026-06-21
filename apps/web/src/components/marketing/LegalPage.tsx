@@ -46,7 +46,7 @@ export async function LegalPage({ pageKey }: { pageKey: LegalKey }) {
         {/* Sticky section nav (desktop) */}
         <aside className="hidden lg:block">
           <div className="sticky top-24">
-            <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#A8A2BC]">On this page</p>
+            <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#A8A2BC]">{tm("common.onThisPage")}</p>
             <nav className="flex max-h-[72vh] flex-col gap-1 overflow-y-auto border-l border-[#ECE7F6] pl-3 text-[13px]">
               {toc.map((s) => (
                 <a key={s.id} href={`#${s.id}`} className="rounded py-1 leading-snug text-[#6B6383] transition hover:text-primary">{s.label}</a>
@@ -63,7 +63,7 @@ export async function LegalPage({ pageKey }: { pageKey: LegalKey }) {
 
           {/* Mobile inline TOC */}
           <details className="mb-6 rounded-[14px] border border-[#EAE4F7] bg-[#FBFAFE] p-4 lg:hidden">
-            <summary className="cursor-pointer text-sm font-extrabold text-[#1C1733]">On this page</summary>
+            <summary className="cursor-pointer text-sm font-extrabold text-[#1C1733]">{tm("common.onThisPage")}</summary>
             <nav className="mt-3 flex flex-col gap-1.5 text-[13.5px]">
               {toc.map((s) => <a key={s.id} href={`#${s.id}`} className="text-[#6B6383] hover:text-primary">{s.label}</a>)}
             </nav>
@@ -73,15 +73,15 @@ export async function LegalPage({ pageKey }: { pageKey: LegalKey }) {
 
           <div className="mt-10 flex items-start gap-3 rounded-[16px] border border-[#EAE4F7] bg-[#F4F1FB] p-5 text-[14px] leading-relaxed text-[#5B5470]">
             <FileText className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
-            <p>This page is provided for transparency and is not legal advice. Questions? Email{" "}
-              <a href="mailto:legal@aivolearning.com" className="font-semibold text-primary hover:underline">legal@aivolearning.com</a>{" "}
-              (privacy: <a href="mailto:privacy@aivolearning.com" className="font-semibold text-primary hover:underline">privacy@aivolearning.com</a>).
-            </p>
+            <p>{tm.rich("common.legalTransparency", {
+              legal: (c) => <a href="mailto:legal@aivolearning.com" className="font-semibold text-primary hover:underline">{c}</a>,
+              privacy: (c) => <a href="mailto:privacy@aivolearning.com" className="font-semibold text-primary hover:underline">{c}</a>,
+            })}</p>
           </div>
 
           {/* Related documents */}
           <div className="mt-8">
-            <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#A8A2BC]">Related</p>
+            <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#A8A2BC]">{tm("common.related")}</p>
             <div className="flex flex-wrap gap-2">
               {RELATED.filter((r) => r.key !== pageKey).map((r) => (
                 <Link key={r.key} href={r.href} className="rounded-pill border border-[#EAE4F7] bg-white px-3.5 py-1.5 text-[13px] font-bold text-[#5B5470] transition hover:border-primary/40 hover:text-primary">{r.label}</Link>

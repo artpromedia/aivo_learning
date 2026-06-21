@@ -11,6 +11,7 @@ import { JsonLd } from "@/components/marketing/JsonLd";
 import {
   SITE_URL, SITE_NAME, abs, organizationSchema, websiteSchema,
   softwareApplicationSchema, breadcrumbSchema, faqSchema, howToSchema,
+  localizedAlternates, marketingOpenGraph,
 } from "@/lib/seo";
 
 const PATH = "/how-it-works";
@@ -23,15 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: title },
     description,
     keywords: t("keywords"),
-    alternates: { canonical: PATH },
-    openGraph: {
-      type: "website",
-      url: `${SITE_URL}${PATH}`,
-      siteName: SITE_NAME,
-      title,
-      description,
-      images: [{ url: "/assets/aivo-logo-purple.png", width: 1200, height: 630, alt: SITE_NAME }],
-    },
+    alternates: await localizedAlternates(PATH),
+    openGraph: await marketingOpenGraph({ title, description, path: PATH }),
     twitter: { card: "summary_large_image", title, description, images: ["/assets/aivo-logo-purple.png"] },
   };
 }
@@ -53,6 +47,7 @@ const TINTS = [
 
 export default async function HowItWorksPage() {
   const t = await getTranslations("marketing.how");
+  const tc = await getTranslations("marketing.common");
   const hero = t.raw("hero") as {
     eyebrow: string; title: string; sub: string; ctaPrimary: string; ctaPrimaryHref: string;
     ctaSecondary: string; ctaSecondaryHref: string; trust: string; chips: string[];
@@ -82,7 +77,7 @@ export default async function HowItWorksPage() {
       about: { "@id": `${SITE_URL}/#organization` },
       primaryImageOfPage: abs("/assets/aivo-logo-purple.png"),
     },
-    breadcrumbSchema([{ name: "Home", path: "/" }, { name: t("breadcrumb"), path: PATH }]),
+    breadcrumbSchema([{ name: tc("home"), path: "/" }, { name: t("breadcrumb"), path: PATH }]),
     howToSchema({
       name: steps.title,
       description: steps.sub,
@@ -99,7 +94,7 @@ export default async function HowItWorksPage() {
       <section className="relative overflow-hidden bg-[radial-gradient(ellipse_75%_80%_at_82%_8%,#E7DDFB_0%,transparent_55%)]">
         <div className="mx-auto max-w-[1200px] px-6 pb-16 pt-10 lg:pb-20">
           <nav aria-label="Breadcrumb" className="mb-7 text-[12.5px] font-bold text-[#8A82A0]">
-            <Link href="/" className="hover:text-primary">Home</Link>
+            <Link href="/" className="hover:text-primary">{tc("home")}</Link>
             <span className="px-1.5">/</span>
             <span className="text-[#5B5470]">{t("breadcrumb")}</span>
           </nav>
@@ -127,7 +122,7 @@ export default async function HowItWorksPage() {
             <div className="relative">
               <img src="/assets/cloud-coach.png" alt="" aria-hidden className="absolute -right-3 -top-12 z-10 size-[84px] drop-shadow-[0_14px_22px_rgba(124,58,237,0.28)] sm:-right-6" />
               <div className="rounded-[26px] border border-[#EFE7DB] bg-white/95 p-6 shadow-[0_24px_60px_-28px_rgba(124,58,237,0.34)] backdrop-blur sm:p-7">
-                <p className="mb-5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#A8A2BC]">How a session adapts</p>
+                <p className="mb-5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#A8A2BC]">{tc("sessionAdaptsPanel")}</p>
                 <ol className="relative flex flex-col gap-3.5">
                   <span aria-hidden className="absolute left-[23px] top-6 bottom-6 w-px bg-gradient-to-b from-primary/30 via-primary/20 to-transparent" />
                   {hero.flow.map((f, i) => {
