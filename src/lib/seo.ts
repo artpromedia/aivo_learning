@@ -4,12 +4,47 @@
  * SITE_URL is used as the metadataBase so canonical, OpenGraph, and JSON-LD
  * URLs resolve to absolute addresses. Override via NEXT_PUBLIC_SITE_URL.
  */
+import { getLocale } from "next-intl/server";
+import { locales, defaultLocale, hreflang, localePath, ogLocale } from "@/i18n/config";
+
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://aivolearning.com").replace(/\/$/, "");
 export const SITE_NAME = "AIVO Learning";
 export const LEGAL_NAME = "Aivo AI Learning Technologies Inc.";
 
 /** Absolute URL for a site-relative path. */
 export const abs = (path: string) => (path.startsWith("http") ? path : `${SITE_URL}${path.startsWith("/") ? "" : "/"}${path}`);
+
+/**
+ * Locale-aware canonical + hreflang alternates for a logical, locale-agnostic path.
+ * `canonical` points at the current locale's own URL; `languages` lists every shipped
+ * locale (default served unprefixed) plus an `x-default` pointing at the default locale.
+ * Spread into a page's `alternates` inside generateMetadata.
+ */
+export async function localizedAlternates(path: string): Promise<{ canonical: string; languages: Record<string, string> }> {
+  const current = await getLocale();
+  const languages: Record<string, string> = {};
+  for (const l of locales) languages[hreflang[l]] = `${SITE_URL}${localePath(l, path)}`;
+  languages["x-default"] = `${SITE_URL}${localePath(defaultLocale, path)}`;
+  return { canonical: `${SITE_URL}${localePath(current, path)}`, languages };
+}
+
+/**
+ * Shared OpenGraph block for marketing pages — injects the current locale's `og:locale`
+ * (which a page-level `openGraph` would otherwise drop, since Next replaces rather than
+ * merges it). Spread the result to add page-specific fields (e.g. article authors).
+ */
+export async function marketingOpenGraph(opts: { title: string; description: string; path: string; type?: "website" | "article" }) {
+  const locale = await getLocale();
+  return {
+    type: opts.type ?? "website",
+    locale: ogLocale[locale as keyof typeof ogLocale] ?? "en_US",
+    url: `${SITE_URL}${opts.path}`,
+    siteName: SITE_NAME,
+    title: opts.title,
+    description: opts.description,
+    images: [{ url: "/assets/aivo-logo-purple.png", width: 1200, height: 630, alt: SITE_NAME }],
+  };
+}
 
 /** schema.org Organization node (stable @id so other nodes can reference it). */
 export function organizationSchema() {

@@ -9,6 +9,7 @@ import { TUTORS, TUTOR_COUNT } from "@/lib/tutors";
 import {
   SITE_URL, SITE_NAME, abs, organizationSchema, websiteSchema,
   softwareApplicationSchema, breadcrumbSchema, faqSchema, itemListSchema,
+  localizedAlternates, marketingOpenGraph,
 } from "@/lib/seo";
 
 const PATH = "/tutors";
@@ -22,14 +23,15 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: title },
     description,
     keywords: t("keywords"),
-    alternates: { canonical: PATH },
-    openGraph: { type: "website", url: `${SITE_URL}${PATH}`, siteName: SITE_NAME, title, description, images: [{ url: "/assets/aivo-logo-purple.png", width: 1200, height: 630, alt: SITE_NAME }] },
+    alternates: await localizedAlternates(PATH),
+    openGraph: await marketingOpenGraph({ title, description, path: PATH }),
     twitter: { card: "summary_large_image", title, description, images: ["/assets/aivo-logo-purple.png"] },
   };
 }
 
 export default async function TutorsPage() {
   const t = await getTranslations("marketing.tutorsPage");
+  const tc = await getTranslations("marketing.common");
   const hero = t.raw("hero") as { eyebrow: string; title: string; sub: string; ctaPrimary: string; ctaPrimaryHref: string; ctaSecondary: string; ctaSecondaryHref: string; trust: string };
   const answer = t.raw("answer") as { eyebrow: string; q: string; a: string; facts: string[] };
   const how = t.raw("how") as { title: string; sub: string; items: { title: string; body: string }[] };
@@ -51,7 +53,7 @@ export default async function TutorsPage() {
       about: { "@id": `${SITE_URL}/#organization` },
       primaryImageOfPage: abs("/assets/aivo-logo-purple.png"),
     },
-    breadcrumbSchema([{ name: "Home", path: "/" }, { name: t("breadcrumb"), path: PATH }]),
+    breadcrumbSchema([{ name: tc("home"), path: "/" }, { name: t("breadcrumb"), path: PATH }]),
     itemListSchema("AIVO AI Tutors", TUTORS.map((tu) => ({ name: `${tu.name} — ${tu.subject}`, path: `/tutors/${tu.slug}`, description: tu.summary }))),
     faqSchema(faq.items),
   ];
@@ -64,7 +66,7 @@ export default async function TutorsPage() {
       <section className="relative overflow-hidden bg-[radial-gradient(ellipse_75%_80%_at_82%_8%,#E7DDFB_0%,transparent_55%)]">
         <div className="mx-auto max-w-[1200px] px-6 pb-16 pt-10 lg:pb-20">
           <nav aria-label="Breadcrumb" className="mb-7 text-[12.5px] font-bold text-[#8A82A0]">
-            <Link href="/" className="hover:text-primary">Home</Link>
+            <Link href="/" className="hover:text-primary">{tc("home")}</Link>
             <span className="px-1.5">/</span>
             <span className="text-[#5B5470]">{t("breadcrumb")}</span>
           </nav>

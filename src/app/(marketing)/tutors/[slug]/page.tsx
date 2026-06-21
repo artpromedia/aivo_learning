@@ -10,6 +10,7 @@ import { TUTORS, TUTOR_COUNT, tutorBySlug } from "@/lib/tutors";
 import {
   SITE_URL, SITE_NAME, organizationSchema, websiteSchema,
   softwareApplicationSchema, breadcrumbSchema, courseSchema,
+  localizedAlternates, marketingOpenGraph,
 } from "@/lib/seo";
 
 export function generateStaticParams() {
@@ -27,8 +28,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: { absolute: title },
     description,
-    alternates: { canonical: path },
-    openGraph: { type: "website", url: `${SITE_URL}${path}`, siteName: SITE_NAME, title, description, images: [{ url: "/assets/aivo-logo-purple.png", width: 1200, height: 630, alt: SITE_NAME }] },
+    alternates: await localizedAlternates(path),
+    openGraph: await marketingOpenGraph({ title, description, path }),
     twitter: { card: "summary_large_image", title, description, images: ["/assets/aivo-logo-purple.png"] },
   };
 }
@@ -39,6 +40,7 @@ export default async function TutorDetailPage({ params }: { params: Promise<{ sl
   if (!tutor) notFound();
 
   const t = await getTranslations("marketing.tutorDetail");
+  const tc = await getTranslations("marketing.common");
   const path = `/tutors/${tutor.slug}`;
   const others = TUTORS.filter((x) => x.slug !== tutor.slug);
   const wash = `radial-gradient(ellipse 60% 75% at 85% 0%, ${tutor.bg} 0%, transparent 60%)`;
@@ -78,7 +80,7 @@ export default async function TutorDetailPage({ params }: { params: Promise<{ sl
       <section className="relative overflow-hidden" style={{ backgroundImage: wash }}>
         <div className="mx-auto max-w-[1200px] px-6 pb-16 pt-10 lg:pb-20">
           <nav aria-label="Breadcrumb" className="mb-7 text-[12.5px] font-bold text-[#8A82A0]">
-            <Link href="/" className="hover:text-primary">Home</Link>
+            <Link href="/" className="hover:text-primary">{tc("home")}</Link>
             <span className="px-1.5">/</span>
             <Link href="/tutors" className="hover:text-primary">{t("breadcrumbRoot")}</Link>
             <span className="px-1.5">/</span>
@@ -165,7 +167,7 @@ export default async function TutorDetailPage({ params }: { params: Promise<{ sl
           <p className="mx-auto mt-3 max-w-xl text-[17px] leading-relaxed text-white/85">{t("ctaBody")}</p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link href={t("ctaPrimaryHref")} className="inline-flex items-center gap-2 rounded-pill bg-white px-7 py-3.5 font-heading text-[17px] font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary">{t("ctaPrimary")} <ArrowRight className="size-[18px]" aria-hidden /></Link>
-            <Link href="/tutors" className="inline-flex items-center gap-2 rounded-pill border-[1.5px] border-white/40 px-7 py-3.5 font-heading text-[17px] font-semibold text-white hover:bg-white/10">All AI tutors</Link>
+            <Link href="/tutors" className="inline-flex items-center gap-2 rounded-pill border-[1.5px] border-white/40 px-7 py-3.5 font-heading text-[17px] font-semibold text-white hover:bg-white/10">{tc("allTutors")}</Link>
           </div>
         </div>
       </section>

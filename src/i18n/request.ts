@@ -3,11 +3,23 @@ import type { AbstractIntlMessages } from "next-intl";
 import { cookies, headers } from "next/headers";
 import { defaultLocale, isValidLocale, LOCALE_COOKIE, type Locale } from "./config";
 
-/** Resolve the active locale: explicit cookie → Accept-Language → default. */
+/**
+ * Resolve the active locale, in priority order:
+ *   1. `x-aivo-locale` request header — set by the middleware when a "/<locale>" URL is rewritten,
+ *      so locale-prefixed pages always render in the URL's language regardless of cookie state.
+ *   2. explicit `aivo_locale` cookie (the user's switcher choice / sticky preference).
+ *   3. Accept-Language negotiation.
+ *   4. default locale.
+ */
 async function resolveLocale(): Promise<Locale> {
+  const h = await headers();
+  const fromUrl = h.get("x-aivo-locale");
+  if (fromUrl && isValidLocale(fromUrl)) return fromUrl;
+
   const cookie = (await cookies()).get(LOCALE_COOKIE)?.value;
   if (cookie && isValidLocale(cookie)) return cookie;
-  const accept = (await headers()).get("accept-language") ?? "";
+
+  const accept = h.get("accept-language") ?? "";
   for (const part of accept.split(",")) {
     const code = part.split(";")[0]?.trim().split("-")[0]?.toLowerCase() ?? "";
     if (isValidLocale(code)) return code;

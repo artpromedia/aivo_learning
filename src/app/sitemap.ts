@@ -1,6 +1,15 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
 import { TUTORS } from "@/lib/tutors";
+import { locales, defaultLocale, hreflang, localePath } from "@/i18n/config";
+
+/** hreflang alternates for a logical path: every locale (default unprefixed) + x-default. */
+function languagesFor(path: string): Record<string, string> {
+  const languages: Record<string, string> = {};
+  for (const l of locales) languages[hreflang[l]] = `${SITE_URL}${localePath(l, path)}`;
+  languages["x-default"] = `${SITE_URL}${localePath(defaultLocale, path)}`;
+  return languages;
+}
 
 /** Public marketing routes, highest-value first. Mirrors src/app/(marketing). */
 const ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
@@ -38,12 +47,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified,
     changeFrequency: r.changeFrequency,
     priority: r.priority,
+    alternates: { languages: languagesFor(r.path) },
   }));
   const tutors = TUTORS.map((t) => ({
     url: `${SITE_URL}/tutors/${t.slug}`,
     lastModified,
     changeFrequency: "monthly" as const,
     priority: 0.7,
+    alternates: { languages: languagesFor(`/tutors/${t.slug}`) },
   }));
   return [...base, ...tutors];
 }

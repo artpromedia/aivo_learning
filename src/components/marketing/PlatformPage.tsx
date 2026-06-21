@@ -9,7 +9,7 @@ import { JsonLd } from "./JsonLd";
 import { SolutionLayout, type SolutionContent } from "./SolutionLayout";
 import {
   SITE_URL, SITE_NAME, abs, organizationSchema, websiteSchema, softwareApplicationSchema,
-  breadcrumbSchema, faqSchema,
+  breadcrumbSchema, faqSchema, localizedAlternates,
 } from "@/lib/seo";
 
 export type PlatformNs = "features" | "virtualBrain" | "functioningLevels";
@@ -31,7 +31,7 @@ export async function platformMetadata(ns: PlatformNs, path: string): Promise<Me
     title: { absolute: title },
     description,
     keywords: t("keywords"),
-    alternates: { canonical: path },
+    alternates: await localizedAlternates(path),
     openGraph: { type: "website", locale: ogLocale[locale as keyof typeof ogLocale] ?? "en_US", url: `${SITE_URL}${path}`, siteName: SITE_NAME, title, description, images: [{ url: "/assets/aivo-logo-purple.png", width: 1200, height: 630, alt: SITE_NAME }] },
     twitter: { card: "summary_large_image", title, description, images: ["/assets/aivo-logo-purple.png"] },
   };
@@ -40,6 +40,7 @@ export async function platformMetadata(ns: PlatformNs, path: string): Promise<Me
 /** Platform pages (Features / Virtual Brain / Functioning Levels) — driven by marketing.<ns>. */
 export async function PlatformPage({ ns, path }: { ns: PlatformNs; path: string }) {
   const t = await getTranslations(`marketing.${ns}`);
+  const tc = await getTranslations("marketing.common");
   const content: SolutionContent = {
     breadcrumb: t("breadcrumb"),
     hero: t.raw("hero") as SolutionContent["hero"],
@@ -63,14 +64,14 @@ export async function PlatformPage({ ns, path }: { ns: PlatformNs; path: string 
       about: { "@id": `${SITE_URL}/#organization` },
       primaryImageOfPage: abs("/assets/aivo-logo-purple.png"),
     },
-    breadcrumbSchema([{ name: "Home", path: "/" }, { name: content.breadcrumb, path }]),
+    breadcrumbSchema([{ name: tc("home"), path: "/" }, { name: content.breadcrumb, path }]),
     faqSchema(content.faq.items),
   ];
 
   return (
     <>
       <JsonLd graph={graph} />
-      <SolutionLayout content={content} featureIcons={icons.features} bandIcons={icons.band} defaultPanelTitle="Why teams choose AIVO" />
+      <SolutionLayout content={content} featureIcons={icons.features} bandIcons={icons.band} defaultPanelTitle={tc("whyTeams")} />
     </>
   );
 }

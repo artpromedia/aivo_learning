@@ -2,14 +2,20 @@
 
 import * as React from "react";
 import { useLocale } from "next-intl";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { Globe, Check, ChevronDown } from "lucide-react";
-import { locales, localeNames, LOCALE_COOKIE, type Locale } from "@/i18n/config";
+import { locales, localeNames, localePath, stripLocalePrefix, LOCALE_COOKIE, type Locale } from "@/i18n/config";
 
-/** Language selector. Persists choice to the aivo_locale cookie and refreshes the server render. */
+const ONE_YEAR = 60 * 60 * 24 * 365;
+
+/**
+ * Language selector. Navigates to the chosen locale's URL ("/es/…", default locale unprefixed) and
+ * pins the choice to the aivo_locale cookie so later unprefixed navigation stays in-language.
+ */
 export function LanguageSwitcher({ variant = "light" }: { variant?: "light" | "ghost" }) {
   const active = useLocale() as Locale;
   const router = useRouter();
+  const pathname = usePathname();
   const [open, setOpen] = React.useState(false);
   const ref = React.useRef<HTMLDivElement>(null);
 
@@ -20,9 +26,11 @@ export function LanguageSwitcher({ variant = "light" }: { variant?: "light" | "g
   }, []);
 
   function choose(l: Locale) {
-    document.cookie = `${LOCALE_COOKIE}=${l}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+    document.cookie = `${LOCALE_COOKIE}=${l}; path=/; max-age=${ONE_YEAR}; samesite=lax`;
     setOpen(false);
-    if (l !== active) router.refresh();
+    if (l === active) return;
+    const { path: logical } = stripLocalePrefix(pathname || "/");
+    router.push(localePath(l, logical));
   }
 
   return (

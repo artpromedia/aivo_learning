@@ -13,7 +13,7 @@ import { roleHome } from "@/lib/auth/roles";
 import { NewsletterForm } from "@/components/marketing/NewsletterForm";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { TUTORS } from "@/lib/tutors";
-import { SITE_URL, SITE_NAME, abs, organizationSchema, websiteSchema, softwareApplicationSchema } from "@/lib/seo";
+import { SITE_URL, SITE_NAME, abs, organizationSchema, websiteSchema, softwareApplicationSchema, localizedAlternates } from "@/lib/seo";
 import { ogLocale } from "@/i18n/config";
 
 const STEP_ICONS = [ClipboardList, BrainCircuit, GraduationCap, LineChart];
@@ -35,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: title },
     description,
     keywords: t("keywords"),
-    alternates: { canonical: "/" },
+    alternates: await localizedAlternates("/"),
     openGraph: { type: "website", locale: ogLocale[locale as keyof typeof ogLocale] ?? "en_US", url: SITE_URL, siteName: SITE_NAME, title, description, images: [{ url: "/assets/aivo-logo-purple.png", width: 1200, height: 630, alt: SITE_NAME }] },
     twitter: { card: "summary_large_image", title, description, images: ["/assets/aivo-logo-purple.png"] },
   };
@@ -277,7 +277,7 @@ export default async function MarketingLandingPage() {
             })}
           </ol>
           <div className="mt-8 text-center">
-            <Link href="/how-it-works" className="inline-flex items-center gap-1.5 rounded-pill border border-[#E3D9F7] bg-white px-5 py-2.5 text-sm font-extrabold text-primary transition hover:bg-primary/5">See how it works <ArrowRight className="size-4" aria-hidden /></Link>
+            <Link href="/how-it-works" className="inline-flex items-center gap-1.5 rounded-pill border border-[#E3D9F7] bg-white px-5 py-2.5 text-sm font-extrabold text-primary transition hover:bg-primary/5">{t("common.seeHowItWorks")} <ArrowRight className="size-4" aria-hidden /></Link>
           </div>
         </div>
       </section>
