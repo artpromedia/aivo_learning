@@ -55,7 +55,7 @@ export default async function MarketingLandingPage() {
             {/* Cloud coach peeking from the top-right with a speech bubble (per the reference design). */}
             <div className="pointer-events-none absolute -right-2 -top-10 z-10 flex items-start gap-1.5 sm:-right-6">
               <div className="mt-1 max-w-[160px] rounded-[14px] rounded-br-sm border border-[#E6DFF6] bg-white px-3 py-2 text-[11px] font-semibold leading-snug text-muted shadow-[0_12px_26px_-14px_rgba(124,58,237,0.45)]">{t("hero.chat.bubble")}</div>
-              <img src="/assets/mascot-coach.png" alt="" className="size-[72px] shrink-0 drop-shadow-[0_14px_22px_rgba(124,58,237,0.28)]" aria-hidden />
+              <img src="/assets/cloud-coach.png" alt="" className="size-[72px] shrink-0 drop-shadow-[0_14px_22px_rgba(124,58,237,0.28)]" aria-hidden />
             </div>
             <div className="rounded-[26px] border border-[#EFE7DB] bg-white/95 p-6 shadow-[0_24px_60px_-28px_rgba(124,58,237,0.34)] backdrop-blur">
               <div className="flex items-center gap-3">
@@ -113,7 +113,7 @@ export default async function MarketingLandingPage() {
       <section className="bg-[#FBFAFE]">
         <div className="mx-auto grid max-w-[1100px] items-center gap-10 px-6 py-16 lg:grid-cols-[0.8fr_1.2fr]">
           <div className="text-center">
-            <img src="/assets/mascot-coach.png" alt="" className="mx-auto h-[200px] w-auto animate-floaty motion-reduce:animate-none" aria-hidden />
+            <img src="/assets/cloud-coach.png" alt="" className="mx-auto h-[200px] w-auto animate-floaty motion-reduce:animate-none" aria-hidden />
             <div className="mx-auto mt-2 max-w-[240px] rounded-[16px_16px_16px_2px] border border-subtle bg-white px-4 py-2.5 text-[13px] font-semibold text-muted">{t("tutorsTeaser.bubble")}</div>
           </div>
           <div>
