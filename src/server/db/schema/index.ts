@@ -9,3 +9,4 @@ export * from "./integrations";
 export * from "./trust";
 export * from "./content";
 export * from "./compliance";
+export * from "./blog";
