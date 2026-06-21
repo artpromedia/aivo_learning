@@ -8,6 +8,7 @@ import { Icon } from "@mobile/icons";
 import { Onboarding } from "@mobile/screens/Onboarding";
 import { PinGate } from "@mobile/screens/PinGate";
 import { AcceptInvite } from "@mobile/screens/AcceptInvite";
+import { MfaVerify, ForgotPassword, ResetPassword } from "@mobile/screens/AuthScreens";
 
 const LOGO = require("@assets/aivo-logo-purple.png");
 const CLOUD = require("@assets/cloud-coach.png");
@@ -34,13 +35,16 @@ export function Login() {
   const { login } = useApp();
   const [mode, setMode] = React.useState<"adult" | "learner">("adult");
   const [role, setRole] = React.useState<Role>("parent");
-  const [view, setView] = React.useState<"signin" | "onboarding" | "pin" | "invite">("signin");
+  const [view, setView] = React.useState<"signin" | "onboarding" | "pin" | "invite" | "mfa" | "forgot" | "reset">("signin");
   const [profile, setProfile] = React.useState(PROFILES[0]);
   const label = ADULT_ROLES.find((r) => r.role === role)?.label ?? "Parent";
 
   if (view === "onboarding") return <Onboarding onDone={() => login("parent")} onCancel={() => setView("signin")} />;
   if (view === "pin") return <PinGate name={profile.name} bg={profile.bg} img={profile.img} onUnlock={() => login("learner")} onExit={() => setView("signin")} />;
   if (view === "invite") return <AcceptInvite onAccept={(r) => login(r)} onCancel={() => setView("signin")} />;
+  if (view === "mfa") return <MfaVerify onVerify={() => login(role)} onBack={() => setView("signin")} />;
+  if (view === "forgot") return <ForgotPassword onNext={() => setView("reset")} onBack={() => setView("signin")} />;
+  if (view === "reset") return <ResetPassword onDone={() => setView("signin")} onBack={() => setView("signin")} />;
 
   return (
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
@@ -97,9 +101,9 @@ export function Login() {
 
             <Text style={[s.fieldLabel, { marginTop: 12 }]}>Password</Text>
             <TextInput defaultValue="supersecret123" secureTextEntry style={s.input} />
-            <Pressable hitSlop={8}><Text style={s.forgot}>Forgot password?</Text></Pressable>
+            <Pressable hitSlop={8} onPress={() => setView("forgot")}><Text style={s.forgot}>Forgot password?</Text></Pressable>
 
-            <Pressable onPress={() => login(role)} accessibilityRole="button" style={[s.cta, shadowPurple(12)]}>
+            <Pressable onPress={() => setView("mfa")} accessibilityRole="button" style={[s.cta, shadowPurple(12)]}>
               <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
                 <Text style={s.ctaText}>Sign in as {label}</Text>
               </LinearGradient>
