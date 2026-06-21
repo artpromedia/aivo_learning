@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
+import { ogLocale } from "@/i18n/config";
 import {
   BrainCircuit, GraduationCap, Eye, Target, LineChart, ShieldCheck, ClipboardList,
   SlidersHorizontal, RefreshCw, Lock, Database, Ban, Layers, Accessibility, HeartHandshake, Users, Smile,
@@ -23,6 +24,7 @@ const ICONS: Record<PlatformNs, { features: Icon[]; band: Icon[] }> = {
 /** Shared generateMetadata for the platform pages. */
 export async function platformMetadata(ns: PlatformNs, path: string): Promise<Metadata> {
   const t = await getTranslations(`marketing.${ns}.meta`);
+  const locale = await getLocale();
   const title = t("title");
   const description = t("description");
   return {
@@ -30,7 +32,7 @@ export async function platformMetadata(ns: PlatformNs, path: string): Promise<Me
     description,
     keywords: t("keywords"),
     alternates: { canonical: path },
-    openGraph: { type: "website", url: `${SITE_URL}${path}`, siteName: SITE_NAME, title, description, images: [{ url: "/assets/aivo-logo-purple.png", width: 1200, height: 630, alt: SITE_NAME }] },
+    openGraph: { type: "website", locale: ogLocale[locale as keyof typeof ogLocale] ?? "en_US", url: `${SITE_URL}${path}`, siteName: SITE_NAME, title, description, images: [{ url: "/assets/aivo-logo-purple.png", width: 1200, height: 630, alt: SITE_NAME }] },
     twitter: { card: "summary_large_image", title, description, images: ["/assets/aivo-logo-purple.png"] },
   };
 }

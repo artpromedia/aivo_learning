@@ -4,7 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { ToastProvider } from "@/components/primitives/Toast";
 import { SITE_URL } from "@/lib/seo";
-import { dirForLocale } from "@/i18n/config";
+import { dirForLocale, ogLocale } from "@/i18n/config";
 import "./globals.css";
 
 const rubik = Rubik({
@@ -34,10 +34,12 @@ const jetbrains = JetBrains_Mono({
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("common");
+  const locale = await getLocale();
   return {
     metadataBase: new URL(SITE_URL),
     title: { default: t("appName"), template: `%s · ${t("appName")}` },
     description: t("tagline"),
+    openGraph: { locale: ogLocale[locale as keyof typeof ogLocale] ?? "en_US" },
   };
 }
 

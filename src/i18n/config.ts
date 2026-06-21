@@ -27,6 +27,12 @@ export function isValidLocale(value: string): value is Locale {
   return (locales as readonly string[]).includes(value);
 }
 
+/** OpenGraph `og:locale` value per app locale (language_TERRITORY). */
+export const ogLocale: Record<Locale, string> = {
+  en: "en_US", es: "es_ES", fr: "fr_FR", de: "de_DE", pt: "pt_BR",
+  zh: "zh_CN", ja: "ja_JP", ko: "ko_KR", ar: "ar_AR", hi: "hi_IN",
+};
+
 /** Right-to-left scripts. `ar` ships today; the rest are recognized for future locales. */
 export const RTL_LOCALES: ReadonlySet<string> = new Set(["ar", "he", "fa", "ur", "ps", "sd", "yi"]);
 

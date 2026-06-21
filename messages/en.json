@@ -5033,7 +5033,7 @@
           "title": "Gentle ideas for big little minds",
           "sub": "Short, honest writing about how personalized learning actually works — for parents, teachers, and school leaders."
         },
-        "readTime": "{n} min read",
+        "readTime": "{n, plural, one {# min read} other {# min read}}",
         "posts": [
           {
             "emoji": "🌙",

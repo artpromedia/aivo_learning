@@ -2,7 +2,7 @@ import * as React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 import {
   Sparkles, ShieldCheck, Check, Play, ArrowRight, Star, BookOpen, PenLine, Calculator,
   GraduationCap, ClipboardList, BrainCircuit, LineChart, Eye, Target, Lock, KeyRound,
@@ -14,6 +14,7 @@ import { NewsletterForm } from "@/components/marketing/NewsletterForm";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { TUTORS } from "@/lib/tutors";
 import { SITE_URL, SITE_NAME, abs, organizationSchema, websiteSchema, softwareApplicationSchema } from "@/lib/seo";
+import { ogLocale } from "@/i18n/config";
 
 const STEP_ICONS = [ClipboardList, BrainCircuit, GraduationCap, LineChart];
 const PILLAR_ICONS = [BrainCircuit, GraduationCap, Eye, Target, LineChart, ShieldCheck];
@@ -27,6 +28,7 @@ const AVATARS = ["/assets/avatar-ava.png", "/assets/avatar-jay.png", "/assets/av
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("marketing.homeMeta");
+  const locale = await getLocale();
   const title = t("title");
   const description = t("description");
   return {
@@ -34,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     keywords: t("keywords"),
     alternates: { canonical: "/" },
-    openGraph: { type: "website", url: SITE_URL, siteName: SITE_NAME, title, description, images: [{ url: "/assets/aivo-logo-purple.png", width: 1200, height: 630, alt: SITE_NAME }] },
+    openGraph: { type: "website", locale: ogLocale[locale as keyof typeof ogLocale] ?? "en_US", url: SITE_URL, siteName: SITE_NAME, title, description, images: [{ url: "/assets/aivo-logo-purple.png", width: 1200, height: 630, alt: SITE_NAME }] },
     twitter: { card: "summary_large_image", title, description, images: ["/assets/aivo-logo-purple.png"] },
   };
 }
