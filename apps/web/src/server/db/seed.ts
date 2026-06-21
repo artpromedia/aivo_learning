@@ -82,11 +82,13 @@ export async function seed(db: Db): Promise<void> {
   const guardians = ["sarah", "grandma-lee"];
   await db.insert(s.learners).values([
     { id: "liam", tenantId: T, firstName: "Liam", lastName: "Hill", grade: "Grade 3", caseManager: "Ms. Alvarez", functioningLevel: "SUPPORTED", avatarColor: "#0D9488", guardianIds: guardians },
-    { id: "maya", tenantId: T, firstName: "Maya", lastName: "Chen", grade: "Grade 3", caseManager: "Ms. Alvarez", functioningLevel: "SUPPORTED", avatarColor: "#7C3AED", guardianIds: guardians },
-    { id: "ava", tenantId: T, firstName: "Ava", lastName: "Singh", grade: "Grade 2", caseManager: "Ms. Alvarez", functioningLevel: "LOW_VERBAL", avatarColor: "#EC4899", guardianIds: guardians },
-    { id: "zoe", tenantId: T, firstName: "Zoe", lastName: "Diaz", grade: "Grade 4", caseManager: "Ms. Alvarez", functioningLevel: "STANDARD", avatarColor: "#6366F1", guardianIds: guardians },
-    { id: "noah", tenantId: T, firstName: "Noah", lastName: "Park", grade: "Grade 3", caseManager: "", functioningLevel: "STANDARD", avatarColor: "#0EA5E9", guardianIds: guardians },
-    { id: "eli", tenantId: T, firstName: "Eli", lastName: "Brooks", grade: "Grade 4", caseManager: "", functioningLevel: "STANDARD", avatarColor: "#F59E0B", guardianIds: guardians },
+    // Stored languages so "Auto" on the Stage demonstrates per-learner language
+    // (German was only the example). The default learner sign-in is "noah" (es).
+    { id: "maya", tenantId: T, firstName: "Maya", lastName: "Chen", grade: "Grade 3", caseManager: "Ms. Alvarez", functioningLevel: "SUPPORTED", avatarColor: "#7C3AED", guardianIds: guardians, preferredLanguage: "fr" },
+    { id: "ava", tenantId: T, firstName: "Ava", lastName: "Singh", grade: "Grade 2", caseManager: "Ms. Alvarez", functioningLevel: "LOW_VERBAL", avatarColor: "#EC4899", guardianIds: guardians, preferredLanguage: "ar" },
+    { id: "zoe", tenantId: T, firstName: "Zoe", lastName: "Diaz", grade: "Grade 4", caseManager: "Ms. Alvarez", functioningLevel: "STANDARD", avatarColor: "#6366F1", guardianIds: guardians, preferredLanguage: "ja" },
+    { id: "noah", tenantId: T, firstName: "Noah", lastName: "Park", grade: "Grade 3", caseManager: "", functioningLevel: "STANDARD", avatarColor: "#0EA5E9", guardianIds: guardians, preferredLanguage: "es" },
+    { id: "eli", tenantId: T, firstName: "Eli", lastName: "Brooks", grade: "Grade 4", caseManager: "", functioningLevel: "STANDARD", avatarColor: "#F59E0B", guardianIds: guardians, preferredLanguage: "hi" },
   ]);
 
   // Brain Clone state for liam (approved → may teach)

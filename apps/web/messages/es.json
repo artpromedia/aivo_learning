@@ -1,0 +1,36 @@
+{
+  "_meta": { "note": "Spanish (es) — common + learner stage. Untranslated keys fall back to English (deep-merge).", "locale": "es", "status": "core" },
+  "common": {
+    "appName": "AIVO Learning",
+    "tagline": "Aprendizaje adaptativo con IA para cada niño",
+    "aLearner": "tu estudiante",
+    "actions": {
+      "save": "Guardar", "cancel": "Cancelar", "continue": "Continuar", "back": "Atrás", "next": "Siguiente",
+      "done": "Listo", "edit": "Editar", "delete": "Eliminar", "remove": "Quitar", "add": "Añadir",
+      "send": "Enviar", "download": "Descargar", "view": "Ver", "manage": "Gestionar", "tryAgain": "Intentar de nuevo",
+      "getHelp": "Obtener ayuda", "signOut": "Cerrar sesión", "saveAndExit": "Guardar y salir", "backToDashboard": "Volver al panel"
+    },
+    "states": {
+      "loading": "Cargando…", "loadingDashboard": "Cargando tu panel…", "errorTitle": "Algo salió mal",
+      "errorBody": "No pudimos cargar esto ahora. Tus datos están seguros — inténtalo de nuevo.", "errorRef": "Ref: {ref}",
+      "offlineTitle": "Estás sin conexión", "offlineBody": "Los cambios se sincronizarán cuando vuelvas a conectarte.",
+      "notFoundTitle": "Página no encontrada", "notFoundBody": "Esta página puede haberse movido. Volvamos al camino.",
+      "goHome": "Ir al inicio", "deniedTitle": "Esta área es solo para padres",
+      "deniedBody": "La facturación y los controles de privacidad los gestiona el padre principal.",
+      "sessionTimeoutTitle": "Tu sesión expiró", "sessionTimeoutBody": "Por la seguridad de tu familia, inicia sesión de nuevo.",
+      "signBackIn": "Iniciar sesión de nuevo", "savedToast": "Guardado — tus cambios están activos.", "downloadToast": "Preparando tu descarga…"
+    }
+  },
+  "learner": {
+    "stage": {
+      "back": "Inicio", "sprint": "Sprint HW-2 · Paso {step} de {total}", "readAloud": "Leer en voz alta", "hearAgain": "Escuchar otra vez",
+      "notSure": "🤔 No estoy seguro/a", "explain": "❓ ¿Puedes explicar?", "letsTry": "👍 Sí, intentémoslo", "needBreak": "😌 Necesito un descanso",
+      "breakTitle": "¿Necesitas un descanso?", "breakBody": "Está bien hacer una pausa. Estoy aquí cuando estés listo/a.",
+      "takeBreak": "Tomar un descanso", "useNumberLine": "Usa la recta numérica", "composer": "Escribe tu respuesta o pregúntame lo que quieras…",
+      "languageLabel": "Idioma del tutor", "languageAuto": "Automático (su idioma)",
+      "replyUnsure": "¡Está totalmente bien! Dividámoslo en pasos pequeños. Toca donde crees que está la respuesta. 💜",
+      "replyExplain": "¡Claro! Veámoslo de otra manera. ¿Probamos juntos la primera parte?",
+      "replyTry": "¡Me encanta esa energía! 🌟 Usa el espacio de abajo y toca tu respuesta — estoy aquí mismo."
+    }
+  }
+}

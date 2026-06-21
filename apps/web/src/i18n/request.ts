@@ -11,7 +11,7 @@ import { cookies } from "next/headers";
  * source string instead of throwing a missing-message error — new locales can ship
  * incrementally (translate the high-traffic surfaces first).
  */
-export const locales = ["en", "de"] as const;
+export const locales = ["en", "de", "es", "fr", "pt", "zh", "ja", "ko", "ar", "hi"] as const;
 export type AppLocale = (typeof locales)[number];
 export const defaultLocale: AppLocale = "en";
 

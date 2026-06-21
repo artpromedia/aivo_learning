@@ -1,0 +1,36 @@
+{
+  "_meta": { "note": "French (fr) — common + learner stage. Untranslated keys fall back to English (deep-merge).", "locale": "fr", "status": "core" },
+  "common": {
+    "appName": "AIVO Learning",
+    "tagline": "Apprentissage adaptatif par IA pour chaque enfant",
+    "aLearner": "votre élève",
+    "actions": {
+      "save": "Enregistrer", "cancel": "Annuler", "continue": "Continuer", "back": "Retour", "next": "Suivant",
+      "done": "Terminé", "edit": "Modifier", "delete": "Supprimer", "remove": "Retirer", "add": "Ajouter",
+      "send": "Envoyer", "download": "Télécharger", "view": "Voir", "manage": "Gérer", "tryAgain": "Réessayer",
+      "getHelp": "Obtenir de l'aide", "signOut": "Se déconnecter", "saveAndExit": "Enregistrer et quitter", "backToDashboard": "Retour au tableau de bord"
+    },
+    "states": {
+      "loading": "Chargement…", "loadingDashboard": "Chargement de votre tableau de bord…", "errorTitle": "Une erreur s'est produite",
+      "errorBody": "Nous n'avons pas pu charger ceci. Vos données sont en sécurité — réessayez.", "errorRef": "Réf : {ref}",
+      "offlineTitle": "Vous êtes hors ligne", "offlineBody": "Les modifications seront synchronisées à la reconnexion.",
+      "notFoundTitle": "Page introuvable", "notFoundBody": "Cette page a peut-être été déplacée. Reprenons le bon chemin.",
+      "goHome": "Aller à l'accueil", "deniedTitle": "Cet espace est réservé aux parents",
+      "deniedBody": "La facturation et la confidentialité sont gérées par le parent principal.",
+      "sessionTimeoutTitle": "Votre session a expiré", "sessionTimeoutBody": "Pour la sécurité de votre famille, reconnectez-vous.",
+      "signBackIn": "Se reconnecter", "savedToast": "Enregistré — vos modifications sont actives.", "downloadToast": "Préparation de votre téléchargement…"
+    }
+  },
+  "learner": {
+    "stage": {
+      "back": "Accueil", "sprint": "Sprint HW-2 · Étape {step} sur {total}", "readAloud": "Lire à voix haute", "hearAgain": "Réécouter",
+      "notSure": "🤔 Je ne suis pas sûr·e", "explain": "❓ Peux-tu expliquer ?", "letsTry": "👍 Oui, essayons", "needBreak": "😌 J'ai besoin d'une pause",
+      "breakTitle": "Besoin d'une pause ?", "breakBody": "C'est bien de faire une pause. Je suis là quand tu es prêt·e.",
+      "takeBreak": "Faire une pause", "useNumberLine": "Utilise la droite numérique", "composer": "Écris ta réponse ou pose-moi une question…",
+      "languageLabel": "Langue du tuteur", "languageAuto": "Automatique (sa langue)",
+      "replyUnsure": "C'est tout à fait normal ! Découpons en petites étapes. Touche l'endroit où tu penses que se trouve la réponse. 💜",
+      "replyExplain": "Bien sûr ! Voyons cela autrement. On essaie la première partie ensemble ?",
+      "replyTry": "J'adore cette énergie ! 🌟 Utilise l'espace ci-dessous et touche ta réponse — je suis juste là."
+    }
+  }
+}

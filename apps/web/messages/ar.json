@@ -1,0 +1,36 @@
+{
+  "_meta": { "note": "Arabic (ar, RTL) — common + learner stage. Untranslated keys fall back to English (deep-merge).", "locale": "ar", "status": "core" },
+  "common": {
+    "appName": "AIVO Learning",
+    "tagline": "تعلّم تكيّفي مدعوم بالذكاء الاصطناعي لكل طفل",
+    "aLearner": "طفلك",
+    "actions": {
+      "save": "حفظ", "cancel": "إلغاء", "continue": "متابعة", "back": "رجوع", "next": "التالي",
+      "done": "تم", "edit": "تعديل", "delete": "حذف", "remove": "إزالة", "add": "إضافة",
+      "send": "إرسال", "download": "تنزيل", "view": "عرض", "manage": "إدارة", "tryAgain": "حاول مرة أخرى",
+      "getHelp": "احصل على مساعدة", "signOut": "تسجيل الخروج", "saveAndExit": "حفظ وخروج", "backToDashboard": "العودة إلى لوحة التحكم"
+    },
+    "states": {
+      "loading": "جارٍ التحميل…", "loadingDashboard": "جارٍ تحميل لوحة التحكم…", "errorTitle": "حدث خطأ ما",
+      "errorBody": "تعذّر تحميل هذا الآن. بياناتك آمنة — يرجى المحاولة مرة أخرى.", "errorRef": "مرجع: {ref}",
+      "offlineTitle": "أنت غير متصل", "offlineBody": "ستتم مزامنة التغييرات عند إعادة الاتصال.",
+      "notFoundTitle": "الصفحة غير موجودة", "notFoundBody": "قد تكون هذه الصفحة قد نُقلت. لنعد بك إلى المسار.",
+      "goHome": "الذهاب إلى الرئيسية", "deniedTitle": "هذه المنطقة لأولياء الأمور فقط",
+      "deniedBody": "تتم إدارة الفوترة والخصوصية من قِبل ولي الأمر الرئيسي.",
+      "sessionTimeoutTitle": "انتهت جلستك", "sessionTimeoutBody": "من أجل أمان عائلتك، يرجى تسجيل الدخول مرة أخرى.",
+      "signBackIn": "تسجيل الدخول مرة أخرى", "savedToast": "تم الحفظ — تغييراتك فعّالة.", "downloadToast": "جارٍ تجهيز التنزيل…"
+    }
+  },
+  "learner": {
+    "stage": {
+      "back": "الرئيسية", "sprint": "سباق HW-2 · الخطوة {step} من {total}", "readAloud": "اقرأ بصوت عالٍ", "hearAgain": "استمع مرة أخرى",
+      "notSure": "🤔 لست متأكدًا", "explain": "❓ هل يمكنك الشرح؟", "letsTry": "👍 نعم، لنجرّب", "needBreak": "😌 أحتاج إلى استراحة",
+      "breakTitle": "هل تحتاج إلى استراحة؟", "breakBody": "لا بأس أن تأخذ استراحة. أنا هنا متى كنت مستعدًا.",
+      "takeBreak": "خذ استراحة", "useNumberLine": "استخدم خط الأعداد", "composer": "اكتب إجابتك أو اسألني أي شيء…",
+      "languageLabel": "لغة المعلّم", "languageAuto": "تلقائي (لغتهم)",
+      "replyUnsure": "لا بأس على الإطلاق! لنقسّمها إلى خطوات صغيرة. المس المكان الذي تظن أن الإجابة فيه. 💜",
+      "replyExplain": "بالطبع! لننظر إليها بطريقة أخرى. هل نجرّب الجزء الأول معًا؟",
+      "replyTry": "أحب هذه الحماسة! 🌟 استخدم المساحة بالأسفل والمس إجابتك — أنا هنا بجانبك."
+    }
+  }
+}

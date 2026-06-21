@@ -1,0 +1,36 @@
+{
+  "_meta": { "note": "Japanese (ja) — common + learner stage. Untranslated keys fall back to English (deep-merge).", "locale": "ja", "status": "core" },
+  "common": {
+    "appName": "AIVO Learning",
+    "tagline": "すべての子どものための AI アダプティブ学習",
+    "aLearner": "お子さま",
+    "actions": {
+      "save": "保存", "cancel": "キャンセル", "continue": "続ける", "back": "戻る", "next": "次へ",
+      "done": "完了", "edit": "編集", "delete": "削除", "remove": "取り除く", "add": "追加",
+      "send": "送信", "download": "ダウンロード", "view": "表示", "manage": "管理", "tryAgain": "もう一度試す",
+      "getHelp": "ヘルプを見る", "signOut": "サインアウト", "saveAndExit": "保存して終了", "backToDashboard": "ダッシュボードに戻る"
+    },
+    "states": {
+      "loading": "読み込み中…", "loadingDashboard": "ダッシュボードを読み込み中…", "errorTitle": "問題が発生しました",
+      "errorBody": "今は読み込めませんでした。データは安全です——もう一度お試しください。", "errorRef": "参照：{ref}",
+      "offlineTitle": "オフラインです", "offlineBody": "再接続すると変更が同期されます。",
+      "notFoundTitle": "ページが見つかりません", "notFoundBody": "このページは移動した可能性があります。元に戻しましょう。",
+      "goHome": "ホームへ", "deniedTitle": "この領域は保護者専用です",
+      "deniedBody": "請求とプライバシー設定は主たる保護者が管理します。",
+      "sessionTimeoutTitle": "セッションがタイムアウトしました", "sessionTimeoutBody": "ご家族の安全のため、もう一度サインインしてください。",
+      "signBackIn": "再度サインイン", "savedToast": "保存しました——変更が反映されています。", "downloadToast": "ダウンロードを準備中…"
+    }
+  },
+  "learner": {
+    "stage": {
+      "back": "ホーム", "sprint": "スプリント HW-2 · ステップ {step}／{total}", "readAloud": "読み上げる", "hearAgain": "もう一度聞く",
+      "notSure": "🤔 よくわからない", "explain": "❓ 説明してくれる？", "letsTry": "👍 うん、やってみよう", "needBreak": "😌 休憩したい",
+      "breakTitle": "休憩する？", "breakBody": "少し休んでも大丈夫だよ。準備ができたらいつでもここにいるよ。",
+      "takeBreak": "休憩する", "useNumberLine": "数直線を使ってね", "composer": "答えを入力するか、何でも聞いてね…",
+      "languageLabel": "チューターの言語", "languageAuto": "自動（その子の言語）",
+      "replyUnsure": "ぜんぜん大丈夫だよ！小さなステップに分けよう。答えがあると思うところをタップしてね。💜",
+      "replyExplain": "もちろん！別の見方をしてみよう。最初の部分を一緒にやってみる？",
+      "replyTry": "その意気込みいいね！🌟 下のエリアを使って、答えをタップしてね——すぐそばにいるよ。"
+    }
+  }
+}

@@ -5,14 +5,15 @@ describe("i18n — locale negotiation", () => {
   it("accepts supported locales (base code) and rejects the rest", () => {
     expect(negotiateLocale("de")).toBe("de");
     expect(negotiateLocale("de-DE")).toBe("de");
-    expect(negotiateLocale("DE")).toBe("de");
-    expect(negotiateLocale("fr")).toBe(defaultLocale); // no fr chrome yet → English
+    expect(negotiateLocale("ja-JP")).toBe("ja");
+    expect(negotiateLocale("AR")).toBe("ar");
+    expect(negotiateLocale("ru")).toBe(defaultLocale); // unsupported → English
     expect(negotiateLocale(undefined)).toBe(defaultLocale);
     expect(negotiateLocale("")).toBe(defaultLocale);
   });
 
-  it("ships en + de as the supported chrome locales", () => {
-    expect([...locales]).toEqual(["en", "de"]);
+  it("ships all 10 supported chrome locales", () => {
+    expect([...locales].sort()).toEqual(["ar", "de", "en", "es", "fr", "hi", "ja", "ko", "pt", "zh"]);
   });
 });
 
@@ -45,5 +46,18 @@ describe("i18n — real German catalog", () => {
   it("returns the English catalog unchanged for the default locale", async () => {
     const en = await loadMessages("en");
     expect((en as any).learner.stage.takeBreak).toBe("Take a break");
+  });
+
+  it("ships a real catalog for every supported language (core surfaces translated)", async () => {
+    const takeBreak: Record<string, string> = {
+      es: "Tomar un descanso", fr: "Faire une pause", pt: "Fazer uma pausa", zh: "休息一下",
+      ja: "休憩する", ko: "쉬기", ar: "خذ استراحة", hi: "ब्रेक लें",
+    };
+    for (const [loc, expected] of Object.entries(takeBreak)) {
+      const m = await loadMessages(loc as Parameters<typeof loadMessages>[0]);
+      expect((m as any).learner.stage.takeBreak).toBe(expected);   // translated
+      expect((m as any).common.actions.save).not.toBe("Save");      // common is localized
+      expect(typeof (m as any).parent).toBe("object");              // untranslated → English fallback
+    }
   });
 });

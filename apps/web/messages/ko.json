@@ -1,0 +1,36 @@
+{
+  "_meta": { "note": "Korean (ko) — common + learner stage. Untranslated keys fall back to English (deep-merge).", "locale": "ko", "status": "core" },
+  "common": {
+    "appName": "AIVO Learning",
+    "tagline": "모든 아이를 위한 AI 적응형 학습",
+    "aLearner": "자녀",
+    "actions": {
+      "save": "저장", "cancel": "취소", "continue": "계속", "back": "뒤로", "next": "다음",
+      "done": "완료", "edit": "편집", "delete": "삭제", "remove": "제거", "add": "추가",
+      "send": "보내기", "download": "다운로드", "view": "보기", "manage": "관리", "tryAgain": "다시 시도",
+      "getHelp": "도움 받기", "signOut": "로그아웃", "saveAndExit": "저장 후 종료", "backToDashboard": "대시보드로 돌아가기"
+    },
+    "states": {
+      "loading": "불러오는 중…", "loadingDashboard": "대시보드를 불러오는 중…", "errorTitle": "문제가 발생했어요",
+      "errorBody": "지금은 불러올 수 없었어요. 데이터는 안전합니다 — 다시 시도해 주세요.", "errorRef": "참조: {ref}",
+      "offlineTitle": "오프라인 상태예요", "offlineBody": "다시 연결되면 변경 사항이 동기화됩니다.",
+      "notFoundTitle": "페이지를 찾을 수 없어요", "notFoundBody": "이 페이지는 이동되었을 수 있어요. 다시 안내해 드릴게요.",
+      "goHome": "홈으로", "deniedTitle": "이 영역은 보호자 전용이에요",
+      "deniedBody": "결제와 개인정보 설정은 주 보호자가 관리합니다.",
+      "sessionTimeoutTitle": "세션이 만료되었어요", "sessionTimeoutBody": "가족의 보안을 위해 다시 로그인해 주세요.",
+      "signBackIn": "다시 로그인", "savedToast": "저장됨 — 변경 사항이 적용되었어요.", "downloadToast": "다운로드를 준비하는 중…"
+    }
+  },
+  "learner": {
+    "stage": {
+      "back": "홈", "sprint": "스프린트 HW-2 · {total}단계 중 {step}단계", "readAloud": "소리내어 읽기", "hearAgain": "다시 듣기",
+      "notSure": "🤔 잘 모르겠어요", "explain": "❓ 설명해 줄 수 있어요?", "letsTry": "👍 네, 해볼게요", "needBreak": "😌 잠깐 쉬고 싶어요",
+      "breakTitle": "잠깐 쉴까요?", "breakBody": "잠시 멈춰도 괜찮아요. 준비되면 언제든 여기 있을게요.",
+      "takeBreak": "쉬기", "useNumberLine": "수직선을 사용하세요", "composer": "답을 입력하거나 무엇이든 물어보세요…",
+      "languageLabel": "튜터 언어", "languageAuto": "자동 (그 아이의 언어)",
+      "replyUnsure": "정말 괜찮아요! 작은 단계로 나눠 봐요. 답이 있다고 생각하는 곳을 눌러 보세요. 💜",
+      "replyExplain": "물론이죠! 다른 방식으로 봐요. 첫 부분을 같이 해볼까요?",
+      "replyTry": "그 에너지 정말 좋아요! 🌟 아래 공간을 사용해 답을 눌러 보세요 — 바로 여기 있을게요."
+    }
+  }
+}

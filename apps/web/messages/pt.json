@@ -1,0 +1,36 @@
+{
+  "_meta": { "note": "Portuguese (pt) — common + learner stage. Untranslated keys fall back to English (deep-merge).", "locale": "pt", "status": "core" },
+  "common": {
+    "appName": "AIVO Learning",
+    "tagline": "Aprendizagem adaptativa com IA para cada criança",
+    "aLearner": "o seu aluno",
+    "actions": {
+      "save": "Salvar", "cancel": "Cancelar", "continue": "Continuar", "back": "Voltar", "next": "Próximo",
+      "done": "Concluído", "edit": "Editar", "delete": "Excluir", "remove": "Remover", "add": "Adicionar",
+      "send": "Enviar", "download": "Baixar", "view": "Ver", "manage": "Gerenciar", "tryAgain": "Tentar de novo",
+      "getHelp": "Obter ajuda", "signOut": "Sair", "saveAndExit": "Salvar e sair", "backToDashboard": "Voltar ao painel"
+    },
+    "states": {
+      "loading": "Carregando…", "loadingDashboard": "Carregando o seu painel…", "errorTitle": "Algo deu errado",
+      "errorBody": "Não foi possível carregar isto agora. Seus dados estão seguros — tente novamente.", "errorRef": "Ref: {ref}",
+      "offlineTitle": "Você está off-line", "offlineBody": "As alterações serão sincronizadas quando você reconectar.",
+      "notFoundTitle": "Página não encontrada", "notFoundBody": "Esta página pode ter sido movida. Vamos te trazer de volta.",
+      "goHome": "Ir para o início", "deniedTitle": "Esta área é só para responsáveis",
+      "deniedBody": "A cobrança e a privacidade são gerenciadas pelo responsável principal.",
+      "sessionTimeoutTitle": "Sua sessão expirou", "sessionTimeoutBody": "Pela segurança da sua família, entre novamente.",
+      "signBackIn": "Entrar novamente", "savedToast": "Salvo — suas alterações estão ativas.", "downloadToast": "Preparando o seu download…"
+    }
+  },
+  "learner": {
+    "stage": {
+      "back": "Início", "sprint": "Sprint HW-2 · Passo {step} de {total}", "readAloud": "Ler em voz alta", "hearAgain": "Ouvir de novo",
+      "notSure": "🤔 Não tenho certeza", "explain": "❓ Pode explicar?", "letsTry": "👍 Sim, vamos tentar", "needBreak": "😌 Preciso de uma pausa",
+      "breakTitle": "Precisa de uma pausa?", "breakBody": "Tudo bem fazer uma pausa. Estou aqui quando você estiver pronto.",
+      "takeBreak": "Fazer uma pausa", "useNumberLine": "Use a reta numérica", "composer": "Digite sua resposta ou pergunte qualquer coisa…",
+      "languageLabel": "Idioma do tutor", "languageAuto": "Automático (o idioma dele)",
+      "replyUnsure": "Tudo bem! Vamos dividir em pequenos passos. Toque onde você acha que está a resposta. 💜",
+      "replyExplain": "Claro! Vamos ver de outro jeito. Quer tentar a primeira parte juntos?",
+      "replyTry": "Adoro essa energia! 🌟 Use o espaço abaixo e toque na sua resposta — estou bem aqui."
+    }
+  }
+}
