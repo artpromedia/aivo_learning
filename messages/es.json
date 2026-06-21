@@ -686,6 +686,1793 @@
       "ctaPrimaryHref": "/signup",
       "ctaSecondary": "Cómo funciona AIVO",
       "ctaSecondaryHref": "/how-it-works"
-    }
+    },
+    "families": {
+      "meta": {
+        "title": "AIVO para familias — Apoyo de aprendizaje adaptativo para niños neurodivergentes",
+        "description": "Descubre cómo AIVO ayuda a tu hijo a aprender con un Cerebro Virtual privado, 14 tutores de IA pacientes, un espacio sereno y un progreso alineado al IEP que puedes seguir. Comienza una prueba gratuita de 30 días.",
+        "keywords": "app de aprendizaje para niños neurodivergentes, ayuda con los deberes, educación especial en casa, seguimiento de IEP para padres, aprendizaje autismo TDAH, K-8"
+      },
+      "breadcrumb": "Para familias",
+      "hero": {
+        "eyebrow": "Para familias",
+        "title": "Convierte las lágrimas de los deberes en logros",
+        "sub": "AIVO le ofrece a tu hijo un lugar sereno y privado para aprender, con tutores que se adaptan a su forma de pensar y un progreso que por fin puedes ver y entender.",
+        "ctaPrimary": "Prueba gratis",
+        "ctaPrimaryHref": "/signup",
+        "ctaSecondary": "Ver cómo funciona",
+        "ctaSecondaryHref": "/how-it-works",
+        "trust": "Prueba gratuita de 30 días · Sin tarjeta de crédito · Creado para la privacidad infantil",
+        "highlights": [
+          {
+            "value": "14",
+            "label": "tutores de IA pacientes"
+          },
+          {
+            "value": "Serenidad",
+            "label": "sensorialmente amable por defecto"
+          },
+          {
+            "value": "IEP",
+            "label": "progreso alineado"
+          }
+        ]
+      },
+      "answer": {
+        "eyebrow": "En resumen",
+        "q": "¿Cómo ayuda AIVO a mi hijo?",
+        "a": "AIVO crea un Cerebro Virtual privado —un modelo de cómo aprende mejor tu hijo— y 14 tutores de IA pacientes enseñan a partir de él, adaptando el ritmo, los ejemplos y la carga sensorial en tiempo real. No hay cronómetros ni presión, un Espacio de calma está siempre a un toque de distancia, y sigues el progreso real en lenguaje claro, alineado con los objetivos del IEP de tu hijo. Los datos de tu hijo nunca se venden ni se utilizan para entrenar modelos de IA externos.",
+        "facts": [
+          "Un espacio sereno y con pocas distracciones, sin presión de tiempo",
+          "Los tutores se adaptan al ritmo y a los intereses de tu hijo",
+          "Progreso en lenguaje claro después de cada sesión",
+          "Objetivos alineados al IEP que puedes compartir con el equipo",
+          "Alineado con COPPA; sin anuncios, sin entrenamiento de modelos de terceros"
+        ]
+      },
+      "features": {
+        "title": "Todo lo que tu familia necesita",
+        "sub": "Creado para hogares reales, rutinas reales y niños reales.",
+        "items": [
+          {
+            "title": "Comprende a tu hijo",
+            "body": "Descubre cómo funciona su mente: fortalezas, intereses y lo que le ayuda a concentrarse."
+          },
+          {
+            "title": "Tutores de IA pacientes",
+            "body": "14 tutores por materia que nunca apuran, nunca juzgan y siempre se adaptan."
+          },
+          {
+            "title": "Un espacio sereno, siempre",
+            "body": "Modos sensorialmente amables y un Espacio de calma para cuando todo se siente excesivo."
+          },
+          {
+            "title": "Sigue el progreso real",
+            "body": "Paneles claros y resúmenes en lenguaje claro después de cada sesión."
+          },
+          {
+            "title": "Objetivos alineados al IEP",
+            "body": "Haz seguimiento de los objetivos que tu hijo ya tiene y comparte el progreso con su equipo."
+          },
+          {
+            "title": "Un único espacio de trabajo privado",
+            "body": "Invita a docentes, terapeutas y cuidadores al mismo espacio sereno."
+          }
+        ]
+      },
+      "band": {
+        "dark": false,
+        "eyebrow": "Seguro por diseño",
+        "title": "Un lugar con el que puedes sentirte tranquilo",
+        "sub": "Sereno, privado y libre de lo que abruma.",
+        "items": [
+          {
+            "title": "Sin anuncios, nunca",
+            "body": "Las pantallas del alumnado no muestran publicidad de terceros."
+          },
+          {
+            "title": "Privado por defecto",
+            "body": "Los datos se cifran y nunca se venden ni se alquilan."
+          },
+          {
+            "title": "Sin presión",
+            "body": "Sin cronómetros, sin rachas que perder, sin clasificaciones."
+          },
+          {
+            "title": "Tú tienes el control",
+            "body": "Accede, exporta o elimina los datos de tu familia cuando quieras."
+          }
+        ],
+        "links": [
+          {
+            "label": "Política de privacidad",
+            "href": "/privacy"
+          },
+          {
+            "label": "Centro de confianza",
+            "href": "/trust"
+          }
+        ]
+      },
+      "faq": {
+        "title": "Preguntas de las familias",
+        "sub": "Lo que más preguntan padres y cuidadores.",
+        "items": [
+          {
+            "q": "¿Para qué edades es AIVO?",
+            "a": "AIVO está diseñado para alumnos de K-8, con un enfoque especial en niños neurodivergentes que se benefician de un aprendizaje sereno, adaptativo y consciente de lo sensorial."
+          },
+          {
+            "q": "¿Necesito un diagnóstico o un IEP para usar AIVO?",
+            "a": "No. AIVO ayuda a cualquier alumno que se beneficie de un enfoque más sereno y personalizado: no se requiere un diagnóstico ni un IEP."
+          },
+          {
+            "q": "¿Es AIVO seguro y privado para mi hijo?",
+            "a": "Sí. AIVO está creado para alinearse con COPPA, no muestra anuncios en las pantallas del alumnado, cifra los datos y nunca utiliza los datos de tu hijo para entrenar modelos de IA de terceros."
+          },
+          {
+            "q": "¿Pueden participar el docente o el terapeuta de mi hijo?",
+            "a": "Sí. Puedes invitar a docentes, terapeutas y cuidadores al mismo espacio de trabajo privado para colaborar en los objetivos y el progreso."
+          },
+          {
+            "q": "¿Cuánto cuesta?",
+            "a": "Las familias pueden empezar con una prueba gratuita de 30 días, sin tarjeta de crédito. Los planes comienzan en $19/mes: consulta la página de precios para más detalles."
+          },
+          {
+            "q": "¿En qué se diferencia de una app de aprendizaje normal?",
+            "a": "AIVO crea un modelo privado de cómo aprende tu hijo y adapta cada sesión a él, con un diseño sensorialmente amable y un progreso alineado al IEP, en lugar de lecciones iguales para todos."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Empieza gratis para tu familia",
+        "body": "Una forma más amable de aprender para tu hijo: 30 días gratis, sin tarjeta de crédito.",
+        "primary": "Prueba gratis",
+        "primaryHref": "/signup",
+        "secondary": "Ver precios",
+        "secondaryHref": "/pricing"
+      }
+    },
+    "schools": {
+      "meta": {
+        "title": "AIVO para escuelas y distritos — Software de educación especial a escala",
+        "description": "AIVO ayuda a los distritos a ofrecer un aprendizaje neuroafirmativo y alineado al IEP a escala, con SSO y gestión de listas, administración basada en roles, alineación con COPPA y FERPA, y un programa SOC 2 en curso.",
+        "keywords": "software de educación especial, edtech para distritos, software de IEP, plataforma de aprendizaje conforme a FERPA, SSO gestión de listas, MTSS, distritos K-8"
+      },
+      "breadcrumb": "Para escuelas",
+      "hero": {
+        "eyebrow": "Para escuelas y distritos",
+        "title": "Apoyo escalable y alineado para cada IEP",
+        "sub": "Ofrece a cada alumno una experiencia personalizada y neuroafirmativa, y dale a tus equipos la gestión de listas, los controles y los informes que requiere la implementación en un distrito.",
+        "ctaPrimary": "Habla con nuestro equipo",
+        "ctaPrimaryHref": "/contact",
+        "ctaSecondary": "Cómo funciona AIVO",
+        "ctaSecondaryHref": "/how-it-works",
+        "trust": "Alineado con COPPA y FERPA · SSO y gestión de listas · DPA disponible",
+        "highlights": [
+          {
+            "value": "SSO",
+            "label": "y gestión de listas de clase"
+          },
+          {
+            "value": "IEP",
+            "label": "alineado por defecto"
+          },
+          {
+            "value": "FERPA",
+            "label": "modelo de funcionario escolar"
+          }
+        ]
+      },
+      "answer": {
+        "eyebrow": "En resumen",
+        "q": "¿Cómo funciona AIVO para escuelas y distritos?",
+        "a": "AIVO le da a cada estudiante un Cerebro Virtual privado y 14 tutores adaptativos que personalizan el aprendizaje y se asignan a objetivos de IEP, mientras que los administradores obtienen aprovisionamiento centralizado, SSO y gestión de listas de clase, paneles basados en roles e informes de progreso. AIVO opera como funcionario escolar según FERPA, se alinea con COPPA y ofrece un Acuerdo de Distrito y un Anexo de Procesamiento de Datos. Los datos del alumnado nunca se venden ni se utilizan para entrenar modelos de IA de terceros.",
+        "facts": [
+          "Aprendizaje personalizado y alineado al IEP para cada estudiante",
+          "SSO y gestión de listas de clase para los sistemas de identidad del distrito",
+          "Administración basada en roles para distritos, escuelas y docentes",
+          "Alineado con COPPA y FERPA; DPA disponible",
+          "Sin entrenamiento de modelos de terceros con datos del alumnado"
+        ]
+      },
+      "features": {
+        "title": "Creado para la implementación en distritos",
+        "sub": "Desde una sola aula hasta todo el distrito.",
+        "items": [
+          {
+            "title": "Aprovisionamiento en todo el distrito",
+            "body": "Aprovisiona escuelas, administradores y plazas de forma centralizada con SSO y gestión de listas."
+          },
+          {
+            "title": "Alineado al IEP por defecto",
+            "body": "Diferencia para cada alumno y haz seguimiento del logro de objetivos en todas las clases."
+          },
+          {
+            "title": "Paneles basados en roles",
+            "body": "La visibilidad adecuada para docentes, escuelas y líderes del distrito."
+          },
+          {
+            "title": "Progreso e informes",
+            "body": "Seguimiento del progreso basado en evidencia para revisiones y rendición de cuentas."
+          },
+          {
+            "title": "Neuroafirmativo por diseño",
+            "body": "Un aprendizaje sereno y consciente de lo sensorial que llega a cada estudiante donde está."
+          },
+          {
+            "title": "Apoyo en la implementación",
+            "body": "Incorporación y un gestor de éxito dedicado para los planes de distrito."
+          }
+        ]
+      },
+      "band": {
+        "dark": true,
+        "eyebrow": "Seguridad y cumplimiento",
+        "title": "De confianza con los datos del alumnado",
+        "sub": "La privacidad, la seguridad y la gobernanza que esperan los equipos de compras y de TI.",
+        "items": [
+          {
+            "title": "Privacidad y cumplimiento",
+            "body": "Alineado con COPPA y FERPA, con un Acuerdo de Distrito y un DPA para las instituciones."
+          },
+          {
+            "title": "Seguridad",
+            "body": "Cifrado en tránsito y en reposo, MFA y acceso basado en roles, y un programa SOC 2 en curso."
+          },
+          {
+            "title": "SSO y gestión de listas",
+            "body": "Inicio de sesión y gestión de listas de clase diseñados para encajar con los sistemas de identidad y listas del distrito."
+          },
+          {
+            "title": "Accesibilidad",
+            "body": "Un objetivo WCAG 2.2 AA en toda la plataforma, con VPAT disponible a petición."
+          },
+          {
+            "title": "Gobernanza de datos",
+            "body": "Prácticas claras de retención, anonimización y subprocesadores."
+          },
+          {
+            "title": "IA en la que puedes confiar",
+            "body": "Supervisión humana, filtrado de contenido y sin entrenamiento de modelos de terceros."
+          }
+        ],
+        "links": [
+          {
+            "label": "Seguridad",
+            "href": "/security"
+          },
+          {
+            "label": "Centro de confianza",
+            "href": "/trust"
+          },
+          {
+            "label": "Accesibilidad",
+            "href": "/accessibility"
+          }
+        ]
+      },
+      "faq": {
+        "title": "Preguntas de los distritos",
+        "sub": "Lo que más preguntan los administradores y los equipos de TI.",
+        "items": [
+          {
+            "q": "¿Cumple AIVO con FERPA y COPPA?",
+            "a": "AIVO está creado para alinearse con FERPA y COPPA. Opera como 'funcionario escolar' según FERPA y ofrece un Acuerdo de Distrito y un Anexo de Procesamiento de Datos con los anexos que muchos estados requieren."
+          },
+          {
+            "q": "¿AIVO admite SSO y gestión de listas?",
+            "a": "Sí. AIVO admite el inicio de sesión único y la gestión de listas de clase, diseñados para encajar con los sistemas de identidad y listas del distrito para un aprovisionamiento centralizado."
+          },
+          {
+            "q": "¿Cómo gestiona AIVO los datos del alumnado?",
+            "a": "Los datos del alumnado se cifran en tránsito y en reposo, nunca se venden ni se alquilan, y nunca se utilizan para entrenar modelos de IA de terceros. La retención, la anonimización y los subprocesadores están documentados en el Centro de confianza."
+          },
+          {
+            "q": "¿Es AIVO accesible?",
+            "a": "AIVO tiene como objetivo WCAG 2.2 AA en toda la plataforma y puede proporcionar documentación VPAT a petición."
+          },
+          {
+            "q": "¿Cómo se implementa AIVO en un distrito?",
+            "a": "Los distritos aprovisionan escuelas, administradores y plazas de forma centralizada, con paneles basados en roles y apoyo en la incorporación. Los planes de distrito incluyen un gestor de éxito dedicado."
+          },
+          {
+            "q": "¿Cuánto cuesta para las escuelas?",
+            "a": "Los precios para escuelas y distritos se adaptan al tamaño y a las necesidades, e incluyen un Acuerdo de Distrito. Habla con nuestro equipo para obtener un presupuesto."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Lleva AIVO a tu distrito",
+        "body": "Habla con nuestro equipo para descubrir cómo AIVO apoya la educación especial a escala, y solicita un DPA.",
+        "primary": "Habla con nuestro equipo",
+        "primaryHref": "/contact",
+        "secondary": "Ver precios",
+        "secondaryHref": "/pricing"
+      }
+    },
+    "districts": {
+      "meta": {
+        "title": "AIVO para distritos — Educación especial a escala, de forma segura",
+        "description": "AIVO ayuda a los distritos a ofrecer un aprendizaje neuroafirmativo y alineado al IEP en cada escuela, con aprovisionamiento central, SSO y gestión de listas, informes basados en roles, alineación con COPPA y FERPA, y un DPA.",
+        "keywords": "edtech para distritos escolares, educación especial a escala, software de IEP para distritos, FERPA DPA, SSO gestión de listas distrito, plataforma MTSS"
+      },
+      "breadcrumb": "Para distritos",
+      "hero": {
+        "eyebrow": "Para distritos",
+        "title": "Una educación especial que escala en cada escuela",
+        "sub": "Ofrece a cada escuela la misma experiencia adaptativa y alineada al IEP, y dale a tu equipo central el aprovisionamiento, los controles, la seguridad y los informes que exige una implementación en todo el distrito.",
+        "ctaPrimary": "Habla con nuestro equipo",
+        "ctaPrimaryHref": "/contact",
+        "ctaSecondary": "Cómo funciona AIVO",
+        "ctaSecondaryHref": "/how-it-works",
+        "trust": "Alineado con COPPA y FERPA · SSO y gestión de listas · DPA y anexos estatales",
+        "panelTitle": "Por qué los distritos eligen AIVO",
+        "highlights": [
+          {
+            "value": "Todas las escuelas",
+            "label": "una sola consola, control central"
+          },
+          {
+            "value": "SSO",
+            "label": "y sincronización de listas a escala"
+          },
+          {
+            "value": "DPA",
+            "label": "y anexos estatales disponibles"
+          }
+        ]
+      },
+      "answer": {
+        "eyebrow": "En resumen",
+        "q": "¿Cómo funciona AIVO para todo un distrito?",
+        "a": "AIVO le da a cada estudiante del distrito un Cerebro Virtual privado y 14 tutores adaptativos que personalizan el aprendizaje y se asignan a objetivos de IEP, mientras que un equipo central aprovisiona escuelas, administradores y plazas desde una sola consola. Se conecta con la identidad y la gestión de listas del distrito, ofrece paneles basados en roles e informes entre escuelas, y se rige por un Acuerdo de Distrito y un DPA, con alineación con COPPA y FERPA y sin entrenamiento de modelos de terceros con datos del alumnado.",
+        "facts": [
+          "Aprovisionamiento central en cada escuela",
+          "SSO y gestión automatizada de listas de clase",
+          "Informes basados en roles para líderes de distrito y escuela",
+          "Acuerdo de Distrito, DPA y anexos estatales",
+          "Sin entrenamiento de modelos de terceros con datos del alumnado"
+        ]
+      },
+      "features": {
+        "title": "Creado para la implementación en todo el distrito",
+        "sub": "Una sola plataforma, desde una sola aula hasta cada escuela.",
+        "items": [
+          {
+            "title": "Aprovisionamiento central",
+            "body": "Pon en marcha escuelas, administradores y plazas desde una sola consola, con controles en cada nivel."
+          },
+          {
+            "title": "Identidad y gestión de listas",
+            "body": "SSO y gestión automatizada de listas de clase que encajan con la identidad y el SIS de tu distrito."
+          },
+          {
+            "title": "Informes entre escuelas",
+            "body": "Consolida el progreso y el logro de objetivos del IEP para líderes de distrito y escuela."
+          },
+          {
+            "title": "Seguridad y gobernanza",
+            "body": "Cifrado, acceso basado en roles, retención y transparencia de subprocesadores."
+          },
+          {
+            "title": "Implementación y éxito",
+            "body": "Incorporación, formación y un gestor de éxito dedicado para la implementación."
+          },
+          {
+            "title": "Neuroafirmativo para todos",
+            "body": "Un aprendizaje sereno, consciente de lo sensorial y alineado al IEP para cada estudiante del distrito."
+          }
+        ]
+      },
+      "band": {
+        "dark": true,
+        "eyebrow": "Seguridad y cumplimiento",
+        "title": "De confianza con los datos del distrito",
+        "sub": "La privacidad, la seguridad y la gobernanza que esperan los equipos de compras y de TI.",
+        "items": [
+          {
+            "title": "Privacidad y cumplimiento",
+            "body": "Alineado con COPPA y FERPA, con un Acuerdo de Distrito y un DPA para las instituciones."
+          },
+          {
+            "title": "Seguridad",
+            "body": "Cifrado en tránsito y en reposo, MFA y acceso basado en roles, y un programa SOC 2 en curso."
+          },
+          {
+            "title": "SSO y gestión de listas",
+            "body": "Inicio de sesión y gestión de listas de clase diseñados para encajar con los sistemas de identidad y listas del distrito."
+          },
+          {
+            "title": "Accesibilidad",
+            "body": "Un objetivo WCAG 2.2 AA en toda la plataforma, con VPAT disponible a petición."
+          },
+          {
+            "title": "Gobernanza de datos",
+            "body": "Prácticas claras de retención, anonimización, opciones de residencia y subprocesadores."
+          },
+          {
+            "title": "IA en la que puedes confiar",
+            "body": "Supervisión humana, filtrado de contenido y sin entrenamiento de modelos de terceros."
+          }
+        ],
+        "links": [
+          {
+            "label": "Seguridad",
+            "href": "/security"
+          },
+          {
+            "label": "Centro de confianza",
+            "href": "/trust"
+          },
+          {
+            "label": "Para escuelas",
+            "href": "/for-schools"
+          }
+        ]
+      },
+      "faq": {
+        "title": "Preguntas de los distritos",
+        "sub": "Lo que más preguntan superintendentes, equipos de TI y directores de educación especial.",
+        "items": [
+          {
+            "q": "¿Cómo funcionan las compras y el DPA?",
+            "a": "AIVO ofrece un Acuerdo de Distrito y un Anexo de Procesamiento de Datos, y admite los anexos estatales que muchos distritos requieren (como el NDPA o los exhibits estatales del SDPC). Los precios se adaptan al tamaño y a las necesidades del distrito."
+          },
+          {
+            "q": "¿AIVO se integra con nuestro SIS y SSO?",
+            "a": "Sí. AIVO admite el inicio de sesión único y la gestión de listas de clase, diseñados para encajar con la identidad del distrito y los sistemas de información del estudiante para un aprovisionamiento centralizado."
+          },
+          {
+            "q": "¿Dónde residen los datos del alumnado y quién puede verlos?",
+            "a": "Los datos del alumnado se cifran en tránsito y en reposo, nunca se venden y nunca se utilizan para entrenar modelos de IA de terceros. El acceso basado en roles controla la visibilidad, y la residencia, la retención y los subprocesadores están documentados en el Centro de confianza."
+          },
+          {
+            "q": "¿Qué informes obtienen los líderes del distrito?",
+            "a": "Los paneles basados en roles consolidan el progreso y el logro de objetivos del IEP entre escuelas, de modo que los líderes disponen de evidencia para revisiones y rendición de cuentas."
+          },
+          {
+            "q": "¿Cómo se apoya la implementación en un distrito?",
+            "a": "Los distritos obtienen aprovisionamiento central, incorporación y formación, y un gestor de éxito dedicado para apoyar la implementación en todas las escuelas."
+          },
+          {
+            "q": "¿Es AIVO accesible?",
+            "a": "AIVO tiene como objetivo WCAG 2.2 AA en toda la plataforma y puede proporcionar documentación VPAT a petición."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Lleva AIVO a tu distrito",
+        "body": "Habla con nuestro equipo sobre una implementación en el distrito, y solicita un DPA y un presupuesto personalizado.",
+        "primary": "Habla con nuestro equipo",
+        "primaryHref": "/contact",
+        "secondary": "Ver precios",
+        "secondaryHref": "/pricing"
+      }
+    },
+    "specialEducation": {
+      "meta": {
+        "title": "AIVO para educación especial — Aprendizaje neuroafirmativo y alineado al IEP",
+        "description": "AIVO está creado para la educación especial: un Cerebro Virtual privado por alumno, tutores adaptativos conscientes de lo sensorial, objetivos y seguimiento del progreso alineados al IEP, y evidencia lista para las reuniones de IEP.",
+        "keywords": "software de educación especial, seguimiento de objetivos IEP, aprendizaje neurodivergente, adaptaciones, seguimiento del progreso, aprendizaje autismo TDAH dislexia"
+      },
+      "breadcrumb": "Educación especial",
+      "hero": {
+        "eyebrow": "Educación especial",
+        "title": "Creado para la educación especial, no adaptado a ella",
+        "sub": "AIVO está diseñado desde cero para el alumnado neurodivergente: consciente de lo sensorial, alineado al IEP y sereno por defecto, para que cada estudiante reciba un apoyo que encaje con su forma de aprender.",
+        "ctaPrimary": "Prueba gratis",
+        "ctaPrimaryHref": "/signup",
+        "ctaSecondary": "Cómo funciona AIVO",
+        "ctaSecondaryHref": "/how-it-works",
+        "trust": "Creado para todos los niveles de funcionamiento · Alineado al IEP · WCAG 2.2 AA",
+        "panelTitle": "Por qué los educadores especiales eligen AIVO",
+        "highlights": [
+          {
+            "value": "IEP",
+            "label": "objetivos y progreso alineados"
+          },
+          {
+            "value": "5 niveles",
+            "label": "segmentación por nivel de funcionamiento"
+          },
+          {
+            "value": "Serenidad",
+            "label": "sensorialmente amable por defecto"
+          }
+        ]
+      },
+      "answer": {
+        "eyebrow": "En resumen",
+        "q": "¿Cómo apoya AIVO la educación especial?",
+        "a": "AIVO crea un Cerebro Virtual privado para cada alumno y adapta el ritmo, los ejemplos, la modalidad y la carga sensorial en tiempo real en todos los niveles de funcionamiento. El aprendizaje se asigna a objetivos de tipo IEP con seguimiento del progreso, de modo que los gestores de caso y los docentes disponen de evidencia medible para las revisiones. Admite adaptaciones como la conversión de texto a voz y la reducción de la carga visual, funciona con supervisión humana y nunca utiliza los datos del alumnado para entrenar modelos de IA de terceros.",
+        "facts": [
+          "Diseñado para todos los niveles de funcionamiento",
+          "Objetivos alineados al IEP con seguimiento del progreso",
+          "Consciente de lo sensorial, con pocas distracciones por defecto",
+          "Admite las adaptaciones más comunes",
+          "Evidencia lista para las reuniones de IEP"
+        ]
+      },
+      "features": {
+        "title": "Un apoyo que encaja con cada alumno",
+        "sub": "Las herramientas que realmente necesitan los educadores especiales y los terapeutas.",
+        "items": [
+          {
+            "title": "Segmentación por nivel de funcionamiento",
+            "body": "El contenido y el ritmo se adaptan a los distintos niveles de funcionamiento, no a una vía igual para todos."
+          },
+          {
+            "title": "Objetivos alineados al IEP",
+            "body": "Asigna el aprendizaje a los objetivos que un alumno ya tiene y haz seguimiento de su logro."
+          },
+          {
+            "title": "Diseño consciente de lo sensorial",
+            "body": "Modos serenos y con pocas distracciones, con control sobre el movimiento, el contraste y la carga visual."
+          },
+          {
+            "title": "Adaptaciones integradas",
+            "body": "La lectura en voz alta, la conversión de texto a voz y la carga reducida apoyan las adaptaciones más comunes."
+          },
+          {
+            "title": "Seguimiento del progreso",
+            "body": "Evidencia medible y en lenguaje claro para revisiones e informes."
+          },
+          {
+            "title": "Colaboración del equipo",
+            "body": "Reúne a docentes, terapeutas y familias en un único espacio de trabajo privado."
+          }
+        ]
+      },
+      "band": {
+        "dark": false,
+        "eyebrow": "Accesible y afirmativo",
+        "title": "Accesible y afirmativo por diseño",
+        "sub": "Sereno, privado y utilizable por el mayor rango posible de alumnos.",
+        "items": [
+          {
+            "title": "Objetivo WCAG 2.2 AA",
+            "body": "Diseñado y probado conforme a los estándares modernos de accesibilidad."
+          },
+          {
+            "title": "Controles sensoriales",
+            "body": "Control sobre el movimiento, el contraste y la carga visual y auditiva."
+          },
+          {
+            "title": "Sin presión",
+            "body": "Sin cronómetros, sin rachas que perder, sin clasificaciones."
+          },
+          {
+            "title": "Privado por defecto",
+            "body": "Cifrado, nunca vendido, nunca usado para entrenar modelos de IA externos."
+          }
+        ],
+        "links": [
+          {
+            "label": "Accesibilidad",
+            "href": "/accessibility"
+          },
+          {
+            "label": "Política de privacidad",
+            "href": "/privacy"
+          },
+          {
+            "label": "Centro de confianza",
+            "href": "/trust"
+          }
+        ]
+      },
+      "faq": {
+        "title": "Preguntas sobre educación especial",
+        "sub": "Lo que más preguntan los gestores de caso, los docentes y los terapeutas.",
+        "items": [
+          {
+            "q": "¿Necesitan los alumnos un diagnóstico o un IEP para usar AIVO?",
+            "a": "No. AIVO ayuda a cualquier alumno que se beneficie de un enfoque más sereno y personalizado: no se requiere un diagnóstico ni un IEP, aunque AIVO se alinea con ellos cuando existen."
+          },
+          {
+            "q": "¿Qué niveles de funcionamiento admite AIVO?",
+            "a": "AIVO se adapta a los distintos niveles de funcionamiento, ajustando la dificultad, el ritmo, la modalidad y la presentación sensorial para que la experiencia llegue a cada estudiante donde está."
+          },
+          {
+            "q": "¿Qué adaptaciones admite AIVO?",
+            "a": "AIVO admite adaptaciones comunes como la lectura en voz alta y la conversión de texto a voz, la reducción de la carga visual y los modos sensorialmente amables, sin presión de tiempo."
+          },
+          {
+            "q": "¿Cómo ayuda AIVO en las reuniones de IEP?",
+            "a": "El aprendizaje se asigna a objetivos de tipo IEP con seguimiento del progreso, generando evidencia medible y en lenguaje claro que puedes revisar y exportar para las reuniones."
+          },
+          {
+            "q": "¿Pueden participar los terapeutas y los proveedores de servicios relacionados?",
+            "a": "Sí. Puedes invitar a docentes, terapeutas y cuidadores al mismo espacio de trabajo privado para colaborar en los objetivos y el progreso."
+          },
+          {
+            "q": "¿Cuánto cuesta?",
+            "a": "Las familias pueden empezar con una prueba gratuita de 30 días. Los precios para escuelas y distritos se adaptan al tamaño y a las necesidades: consulta los precios o habla con nuestro equipo."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Apoya el plan de cada alumno",
+        "body": "Empieza gratis, o habla con nuestro equipo sobre la educación especial en tu escuela o distrito.",
+        "primary": "Prueba gratis",
+        "primaryHref": "/signup",
+        "secondary": "Habla con nuestro equipo",
+        "secondaryHref": "/contact"
+      }
+    },
+    "iepIntegration": {
+      "meta": {
+        "title": "Integración con IEP — Alinea el aprendizaje con los objetivos y automatiza el progreso",
+        "description": "AIVO alinea cada sesión con los objetivos del IEP y supervisa el progreso de forma automática, convirtiendo el aprendizaje diario en evidencia medible que tu equipo puede usar en las revisiones, con exportaciones y colaboración del equipo.",
+        "keywords": "integración con IEP, alineación de objetivos IEP, seguimiento del progreso, datos del IEP, informes de educación especial, evidencia para reuniones de IEP"
+      },
+      "breadcrumb": "Integración con IEP",
+      "hero": {
+        "eyebrow": "Integración con IEP",
+        "title": "Convierte el aprendizaje diario en evidencia para el IEP",
+        "sub": "AIVO asigna cada sesión a los objetivos del IEP de tu alumno y supervisa el progreso de forma automática, de modo que las revisiones y los informes se basan en evidencia medible, no en conjeturas.",
+        "ctaPrimary": "Habla con nuestro equipo",
+        "ctaPrimaryHref": "/contact",
+        "ctaSecondary": "Cómo funciona AIVO",
+        "ctaSecondaryHref": "/how-it-works",
+        "trust": "Objetivos alineados al IEP · Seguimiento automático del progreso · Evidencia exportable",
+        "panelTitle": "Por qué los equipos eligen AIVO para los IEP",
+        "highlights": [
+          {
+            "value": "Objetivos",
+            "label": "importa o añade objetivos del IEP"
+          },
+          {
+            "value": "Auto",
+            "label": "seguimiento del progreso"
+          },
+          {
+            "value": "Exportar",
+            "label": "evidencia para las revisiones"
+          }
+        ]
+      },
+      "answer": {
+        "eyebrow": "En resumen",
+        "q": "¿Cómo se integra AIVO con los IEP?",
+        "a": "AIVO permite a familias y escuelas alinear el aprendizaje con objetivos de tipo IEP —importa los objetivos existentes o añádelos— y luego asigna cada sesión de tutoría a esos objetivos y supervisa el progreso de forma automática. El resultado es una evidencia medible y en lenguaje claro que todo el equipo puede revisar y exportar para las reuniones de IEP y los informes, mientras padres y educadores mantienen el control.",
+        "facts": [
+          "Importa o añade objetivos de tipo IEP",
+          "Cada sesión se asigna a los objetivos",
+          "Seguimiento automático del progreso",
+          "Evidencia exportable y en lenguaje claro",
+          "Compartida con todo el equipo de apoyo"
+        ]
+      },
+      "features": {
+        "title": "Del aprendizaje diario a la evidencia para el IEP",
+        "sub": "Cierra el círculo entre la enseñanza y el plan.",
+        "items": [
+          {
+            "title": "Alineación de objetivos",
+            "body": "Importa los objetivos de IEP existentes o añade otros nuevos, y vincula el aprendizaje a cada uno."
+          },
+          {
+            "title": "Seguimiento automático del progreso",
+            "body": "Cada sesión aporta datos medibles a los objetivos correspondientes."
+          },
+          {
+            "title": "Evidencia para las revisiones",
+            "body": "Resúmenes en lenguaje claro y exportaciones listas para las reuniones de IEP y los informes."
+          },
+          {
+            "title": "Colaboración del equipo",
+            "body": "Familias, docentes y terapeutas ven los mismos objetivos y el mismo progreso."
+          },
+          {
+            "title": "Adaptaciones respetadas",
+            "body": "Admite las adaptaciones más comunes para que la evidencia refleje el acceso real."
+          },
+          {
+            "title": "Privado y seguro",
+            "body": "Cifrado, nunca vendido y nunca usado para entrenar modelos de IA de terceros."
+          }
+        ]
+      },
+      "band": {
+        "dark": false,
+        "eyebrow": "Evidencia en la que puedes confiar",
+        "title": "Medible, transparente, exportable",
+        "sub": "Basada en objetivos, no en conjeturas.",
+        "items": [
+          {
+            "title": "Objetivos medibles",
+            "body": "El aprendizaje se asigna a objetivos de tipo IEP específicos y medibles."
+          },
+          {
+            "title": "Seguimiento transparente",
+            "body": "Descubre cómo cada sesión contribuye al progreso, en lenguaje claro."
+          },
+          {
+            "title": "Registros exportables",
+            "body": "Lleva la evidencia a las reuniones de IEP y los informes con un clic."
+          },
+          {
+            "title": "Privado por defecto",
+            "body": "Cifrado, nunca vendido, nunca usado para entrenar modelos de IA externos."
+          }
+        ],
+        "links": [
+          {
+            "label": "Cómo funciona AIVO",
+            "href": "/how-it-works"
+          },
+          {
+            "label": "Para escuelas",
+            "href": "/for-schools"
+          },
+          {
+            "label": "Centro de confianza",
+            "href": "/trust"
+          }
+        ]
+      },
+      "faq": {
+        "title": "Preguntas sobre la integración con IEP",
+        "sub": "Lo que más preguntan los gestores de caso y los docentes.",
+        "items": [
+          {
+            "q": "¿Puedo importar nuestros objetivos de IEP existentes?",
+            "a": "Sí. Puedes importar objetivos de tipo IEP existentes o añadir otros nuevos, y AIVO vincula el aprendizaje a cada objetivo."
+          },
+          {
+            "q": "¿Cómo se mide el progreso?",
+            "a": "Cada sesión de tutoría aporta datos medibles a los objetivos correspondientes, que AIVO supervisa de forma automática y resume en lenguaje claro."
+          },
+          {
+            "q": "¿Puedo exportar la evidencia para las reuniones de IEP?",
+            "a": "Sí. El progreso y la evidencia de objetivos se pueden exportar para las reuniones de IEP y los informes."
+          },
+          {
+            "q": "¿Quién puede ver los objetivos y el progreso?",
+            "a": "Las familias, los docentes y los terapeutas que invites comparten la misma vista, con un acceso adecuado a cada rol."
+          },
+          {
+            "q": "¿AIVO sustituye al gestor de caso?",
+            "a": "No. AIVO apoya al equipo con evidencia y automatización: los gestores de caso y los docentes mantienen el control del plan."
+          },
+          {
+            "q": "¿Cómo se protegen los datos?",
+            "a": "Los datos se cifran, nunca se venden y nunca se utilizan para entrenar modelos de IA de terceros, con prácticas documentadas en el Centro de confianza."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Haz que cada sesión cuente para el plan",
+        "body": "Habla con nuestro equipo sobre la integración con IEP, o empieza gratis y alinea los objetivos hoy mismo.",
+        "primary": "Habla con nuestro equipo",
+        "primaryHref": "/contact",
+        "secondary": "Prueba gratis",
+        "secondaryHref": "/signup"
+      }
+    },
+    "features": {
+      "meta": {
+        "title": "Funciones de AIVO — La plataforma de aprendizaje adaptativo para K-8 neurodivergente",
+        "description": "Explora la plataforma de AIVO: un Cerebro Virtual privado por alumno, 14 tutores de IA adaptativos, diseño consciente de lo sensorial, objetivos alineados al IEP, paneles de información e IA con supervisión humana.",
+        "keywords": "funciones de aprendizaje adaptativo, plataforma de tutores de IA, seguimiento de objetivos IEP, aprendizaje sensorialmente amable, plataforma de educación especial, K-8 neurodivergente"
+      },
+      "breadcrumb": "Funciones",
+      "hero": {
+        "eyebrow": "Plataforma",
+        "title": "Todo lo que tu alumno necesita, en un solo lugar sereno",
+        "sub": "AIVO combina un Cerebro Virtual privado con tutores adaptativos, diseño consciente de lo sensorial y un progreso alineado al IEP: una plataforma completa creada para cómo aprenden realmente los niños neurodivergentes.",
+        "ctaPrimary": "Prueba gratis",
+        "ctaPrimaryHref": "/signup",
+        "ctaSecondary": "Cómo funciona AIVO",
+        "ctaSecondaryHref": "/how-it-works",
+        "trust": "Creado para K-8 neurodivergente · Alineado con COPPA y FERPA · WCAG 2.2 AA",
+        "panelTitle": "Qué hay dentro de AIVO",
+        "highlights": [
+          {
+            "value": "14",
+            "label": "tutores de IA adaptativos"
+          },
+          {
+            "value": "1",
+            "label": "Cerebro Virtual privado por alumno"
+          },
+          {
+            "value": "IEP",
+            "label": "objetivos y progreso alineados"
+          }
+        ]
+      },
+      "answer": {
+        "eyebrow": "En resumen",
+        "q": "¿Qué es la plataforma AIVO?",
+        "a": "AIVO es una plataforma de aprendizaje con IA adaptativo para el alumnado neurodivergente de K-8. Crea un Cerebro Virtual privado para cada niño y luego deja que 14 tutores por materia enseñen a partir de él, adaptando el ritmo, los ejemplos, la modalidad y la carga sensorial en tiempo real. El aprendizaje se asigna a objetivos de tipo IEP con paneles en lenguaje claro para familias y educadores, y la IA funciona con supervisión humana y sin entrenamiento de modelos de terceros.",
+        "facts": [
+          "Un Cerebro Virtual privado por alumno",
+          "14 tutores adaptativos por materia",
+          "Consciente de lo sensorial, con pocas distracciones por defecto",
+          "Objetivos y paneles alineados al IEP",
+          "IA con supervisión humana y prioridad en la privacidad"
+        ]
+      },
+      "features": {
+        "title": "Qué impulsa la experiencia",
+        "sub": "Los componentes que hay detrás de cada sesión adaptativa.",
+        "items": [
+          {
+            "title": "El Cerebro Virtual",
+            "body": "Un modelo por alumno que capta cómo aprende un niño y ajusta cada sesión a ello."
+          },
+          {
+            "title": "14 tutores adaptativos",
+            "body": "Especialistas por materia que ajustan el ritmo, los ejemplos y la modalidad al alumno en tiempo real."
+          },
+          {
+            "title": "Diseño consciente de lo sensorial",
+            "body": "Modos serenos y con pocas distracciones, con control sobre el movimiento, el contraste y la carga visual."
+          },
+          {
+            "title": "Objetivos alineados al IEP",
+            "body": "Asigna el aprendizaje a objetivos medibles y supervisa el progreso respecto al plan del niño."
+          },
+          {
+            "title": "Paneles de información",
+            "body": "Progreso en lenguaje claro para las familias y vistas alineadas con los estándares para los educadores."
+          },
+          {
+            "title": "IA con supervisión humana",
+            "body": "Supervisión, filtrado de contenido y sin entrenamiento de modelos de terceros con datos del alumnado."
+          }
+        ]
+      },
+      "band": {
+        "dark": false,
+        "eyebrow": "Construido sobre la confianza",
+        "title": "Una plataforma con la que puedes sentirte tranquilo",
+        "sub": "Privacidad, seguridad y accesibilidad integradas, no añadidas después.",
+        "items": [
+          {
+            "title": "Alineado con COPPA y FERPA",
+            "body": "Diseñado desde cero para los datos de los niños y los registros del alumnado."
+          },
+          {
+            "title": "Cifrado",
+            "body": "Los datos del alumnado se cifran en tránsito y en reposo, y nunca se venden."
+          },
+          {
+            "title": "Objetivo WCAG 2.2 AA",
+            "body": "Creado y probado conforme a los estándares modernos de accesibilidad."
+          },
+          {
+            "title": "Sin entrenamiento de modelos de terceros",
+            "body": "Los datos del alumnado nunca se utilizan para entrenar modelos de IA externos."
+          }
+        ],
+        "links": [
+          {
+            "label": "Cómo funciona",
+            "href": "/how-it-works"
+          },
+          {
+            "label": "Tutores IA",
+            "href": "/tutors"
+          },
+          {
+            "label": "Precios",
+            "href": "/pricing"
+          }
+        ]
+      },
+      "faq": {
+        "title": "Preguntas sobre la plataforma",
+        "sub": "Lo que familias y educadores preguntan sobre AIVO.",
+        "items": [
+          {
+            "q": "¿Qué materias cubre AIVO?",
+            "a": "AIVO tiene 14 tutores por materia que abarcan matemáticas, lectura, ciencias, historia, programación, lenguaje, aprendizaje socioemocional, geografía, música, educación física y salud, lenguas del mundo, STEM, habilidades para la vida y artes creativas."
+          },
+          {
+            "q": "¿Para quién es AIVO?",
+            "a": "AIVO está creado para el alumnado neurodivergente de K-8 y para las familias, docentes, escuelas y distritos que lo apoyan, aunque cualquier alumno que se beneficie de un enfoque más sereno y personalizado puede usarlo."
+          },
+          {
+            "q": "¿AIVO sustituye a los docentes?",
+            "a": "No. AIVO apoya y amplía la buena enseñanza: diferencia la práctica, se adapta a cada alumno y muestra el progreso, mientras que los docentes y las familias mantienen el control."
+          },
+          {
+            "q": "¿Es AIVO privado y seguro?",
+            "a": "Sí. AIVO está creado para alinearse con COPPA y FERPA, cifra los datos, no muestra anuncios en las pantallas del alumnado y nunca utiliza los datos del alumnado para entrenar modelos de IA de terceros."
+          },
+          {
+            "q": "¿Es AIVO accesible?",
+            "a": "AIVO tiene como objetivo WCAG 2.2 AA en toda la plataforma, con modos sensorialmente amables y documentación VPAT disponible a petición."
+          },
+          {
+            "q": "¿Cuánto cuesta?",
+            "a": "Las familias pueden empezar con una prueba gratuita de 30 días, sin tarjeta de crédito. Los precios para escuelas y distritos se adaptan a cada caso: consulta la página de precios."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Descubre AIVO en acción",
+        "body": "Empieza gratis en minutos, o habla con nuestro equipo sobre tu escuela o distrito.",
+        "primary": "Prueba gratis",
+        "primaryHref": "/signup",
+        "secondary": "Ver precios",
+        "secondaryHref": "/pricing"
+      }
+    },
+    "virtualBrain": {
+      "meta": {
+        "title": "El Cerebro Virtual — Cómo AIVO personaliza cada sesión",
+        "description": "El Cerebro Virtual es el modelo privado y por alumno de AIVO sobre cómo aprende mejor un niño. Descubre cómo se construye, cómo adapta el ritmo y la carga sensorial en tiempo real, y cómo se mantiene privado.",
+        "keywords": "Cerebro Virtual, modelo de aprendizaje adaptativo, IA de aprendizaje personalizado, perfil de alumno, personalización neurodivergente, privacidad"
+      },
+      "breadcrumb": "El Cerebro Virtual",
+      "hero": {
+        "eyebrow": "El Cerebro Virtual",
+        "title": "Un modelo privado de cómo aprende mejor tu hijo",
+        "sub": "El Cerebro Virtual es el corazón de AIVO: un perfil vivo del ritmo, las modalidades y la comodidad sensorial de cada alumno, a partir del cual enseña cada tutor y que permanece privado para el alumno y sus tutores legales.",
+        "ctaPrimary": "Prueba gratis",
+        "ctaPrimaryHref": "/signup",
+        "ctaSecondary": "Cómo funciona AIVO",
+        "ctaSecondaryHref": "/how-it-works",
+        "trust": "Privado por diseño · Se actualiza a medida que el alumno trabaja · Sin entrenamiento de modelos de terceros",
+        "panelTitle": "Qué capta el Cerebro Virtual",
+        "highlights": [
+          {
+            "value": "Ritmo",
+            "label": "a qué velocidad avanzar"
+          },
+          {
+            "value": "Modalidad",
+            "label": "cómo presentar"
+          },
+          {
+            "value": "Sensorial",
+            "label": "cuánta carga"
+          }
+        ]
+      },
+      "answer": {
+        "eyebrow": "En resumen",
+        "q": "¿Qué es el Cerebro Virtual?",
+        "a": "El Cerebro Virtual es el modelo privado y por alumno de AIVO sobre cómo aprende mejor un niño: su ritmo, sus modalidades preferidas y su comodidad sensorial. Se construye a partir de una breve evaluación y una suave línea de base, se actualiza de forma continua a medida que el alumno trabaja, y es el perfil a partir del cual enseña cada uno de los 14 tutores de AIVO. Ajusta la dificultad, el ritmo, la modalidad y la presentación sensorial en tiempo real, y los datos del alumnado nunca se venden ni se utilizan para entrenar modelos de IA de terceros.",
+        "facts": [
+          "Un modelo vivo y por alumno",
+          "Creado a partir de evaluación + línea de base",
+          "Se actualiza a medida que el alumno trabaja",
+          "Cada tutor enseña a partir de él",
+          "Privado: nunca entrena modelos externos"
+        ]
+      },
+      "features": {
+        "title": "Cómo funciona el Cerebro Virtual",
+        "sub": "Del primer hola a un perfil que crece con tu hijo.",
+        "items": [
+          {
+            "title": "Creado a partir de una evaluación serena",
+            "body": "Una evaluación breve y sin presión y una suave línea de base alimentan el modelo, sin presión de examen para el niño."
+          },
+          {
+            "title": "Un perfil de alumno vivo",
+            "body": "Capta el ritmo, las modalidades preferidas y la comodidad sensorial en todas las materias."
+          },
+          {
+            "title": "Se adapta en tiempo real",
+            "body": "Ajusta la dificultad, el ritmo, la modalidad y la carga sensorial al momento."
+          },
+          {
+            "title": "Aprende de forma continua",
+            "body": "Se actualiza a medida que el alumno trabaja, de modo que el apoyo siempre se mantiene actualizado."
+          },
+          {
+            "title": "Privado por diseño",
+            "body": "Permanece privado para el alumno y sus tutores legales; cifrado y nunca vendido."
+          },
+          {
+            "title": "Informa el progreso",
+            "body": "Alimenta paneles en lenguaje claro y el seguimiento de objetivos alineados al IEP."
+          }
+        ]
+      },
+      "band": {
+        "dark": false,
+        "eyebrow": "Tuyo, y solo tuyo",
+        "title": "Personalización que se mantiene privada",
+        "sub": "Un modelo de tu hijo que pertenece a tu familia.",
+        "items": [
+          {
+            "title": "Nunca vendido ni alquilado",
+            "body": "Los datos del alumnado nunca se venden, se alquilan ni se muestran a anunciantes."
+          },
+          {
+            "title": "Nunca entrena modelos externos",
+            "body": "No utilizamos los datos del alumnado para entrenar ningún modelo fundacional de terceros."
+          },
+          {
+            "title": "Cifrado",
+            "body": "Protegido en tránsito y en reposo, con controles de acceso."
+          },
+          {
+            "title": "Tú tienes el control",
+            "body": "Accede, exporta o elimina los datos de tu familia cuando quieras."
+          }
+        ],
+        "links": [
+          {
+            "label": "Política de privacidad",
+            "href": "/privacy"
+          },
+          {
+            "label": "Centro de confianza",
+            "href": "/trust"
+          },
+          {
+            "label": "Cómo funciona",
+            "href": "/how-it-works"
+          }
+        ]
+      },
+      "faq": {
+        "title": "Preguntas sobre el Cerebro Virtual",
+        "sub": "Lo que más preguntan las familias y los educadores.",
+        "items": [
+          {
+            "q": "¿Es el Cerebro Virtual lo mismo que un \"Brain‑Clone\"?",
+            "a": "Sí. Es posible que lo veas mencionado como Brain‑Clone en nuestros documentos legales: es el mismo concepto, el modelo adaptativo, personalizado y por alumno de AIVO. En nuestro producto y marketing lo llamamos el Cerebro Virtual."
+          },
+          {
+            "q": "¿Qué datos utiliza el Cerebro Virtual?",
+            "a": "Utiliza las respuestas de la evaluación y las señales de aprendizaje para modelar el ritmo, las preferencias de modalidad y la comodidad sensorial. Solo recopila lo necesario para personalizar, con una minimización reforzada en las pantallas dirigidas a los niños."
+          },
+          {
+            "q": "¿Cómo se construye?",
+            "a": "Parte de una evaluación breve y serena y de un suave descubrimiento de referencia, y luego se actualiza de forma continua a medida que el alumno trabaja."
+          },
+          {
+            "q": "¿Es privado?",
+            "a": "Sí. El Cerebro Virtual permanece privado para el alumno y sus tutores legales, está cifrado, nunca se vende y nunca se utiliza para entrenar modelos de IA de terceros."
+          },
+          {
+            "q": "¿Puedo eliminarlo?",
+            "a": "Sí. Las familias y las escuelas pueden acceder, exportar o eliminar los datos del alumno, incluido el Cerebro Virtual, en cualquier momento."
+          },
+          {
+            "q": "¿Qué tutores lo usan?",
+            "a": "Los 14 tutores de IA enseñan a partir del mismo Cerebro Virtual, de modo que el apoyo se mantiene coherente en todas las materias."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Crea el Cerebro Virtual de tu hijo",
+        "body": "Empieza gratis y descubre cómo AIVO personaliza el aprendizaje desde la primera sesión.",
+        "primary": "Prueba gratis",
+        "primaryHref": "/signup",
+        "secondary": "Cómo funciona AIVO",
+        "secondaryHref": "/how-it-works"
+      }
+    },
+    "functioningLevels": {
+      "meta": {
+        "title": "Niveles de funcionamiento — Un aprendizaje que llega a cada estudiante donde está",
+        "description": "AIVO se adapta a los distintos niveles de funcionamiento, ajustando la dificultad, el ritmo, la modalidad y la carga sensorial para que el alumnado, desde el poco verbal hasta el estándar, reciba una experiencia que encaja, nunca igual para todos.",
+        "keywords": "niveles de funcionamiento, niveles de aprendizaje adaptativo, diferenciación en educación especial, alumnos poco verbales, carga sensorial, neurodivergente"
+      },
+      "breadcrumb": "Niveles de funcionamiento",
+      "hero": {
+        "eyebrow": "Niveles de funcionamiento",
+        "title": "Un aprendizaje que llega a cada estudiante donde está",
+        "sub": "AIVO se adapta a los distintos niveles de funcionamiento —desde el poco verbal hasta el estándar—, ajustando la dificultad, el ritmo, la modalidad y la carga sensorial para que cada alumno reciba una experiencia que encaja, no una vía igual para todos.",
+        "ctaPrimary": "Prueba gratis",
+        "ctaPrimaryHref": "/signup",
+        "ctaSecondary": "Cómo funciona AIVO",
+        "ctaSecondaryHref": "/how-it-works",
+        "trust": "Creado para todos los niveles de funcionamiento · Consciente de lo sensorial · Alineado al IEP",
+        "panelTitle": "Cómo se adapta AIVO a cada nivel",
+        "highlights": [
+          {
+            "value": "Ritmo",
+            "label": "más lento o más rápido"
+          },
+          {
+            "value": "Modalidad",
+            "label": "visual, audio, texto"
+          },
+          {
+            "value": "Sensorial",
+            "label": "más sereno o más rico"
+          }
+        ]
+      },
+      "answer": {
+        "eyebrow": "En resumen",
+        "q": "¿Qué son los niveles de funcionamiento en AIVO?",
+        "a": "Los niveles de funcionamiento son la forma en que AIVO adapta la experiencia a las necesidades de cada alumno en lugar de asumir un único valor por defecto. El Cerebro Virtual sitúa a cada alumno en un espectro —desde el poco verbal hasta el estándar— y adapta la dificultad, el ritmo, la modalidad y la carga sensorial en consecuencia. Los niveles son un punto de partida, no una etiqueta: el Cerebro Virtual sigue ajustándose a medida que el alumno crece, y todo se asigna a objetivos de tipo IEP.",
+        "facts": [
+          "Se adapta desde el poco verbal hasta el estándar",
+          "Ajusta la dificultad, el ritmo y la modalidad",
+          "Adapta la carga sensorial a cada alumno",
+          "Un punto de partida, no una etiqueta fija",
+          "Siempre alineado al IEP"
+        ]
+      },
+      "features": {
+        "title": "Cómo funciona la adaptación entre niveles",
+        "sub": "Llegar a los alumnos donde están, y crecer con ellos.",
+        "items": [
+          {
+            "title": "Un espectro, no una caja",
+            "body": "A los alumnos se les atiende en un espectro y se les vuelve a evaluar a medida que crecen, sin encasillarlos con una etiqueta."
+          },
+          {
+            "title": "Dificultad y ritmo",
+            "body": "La dificultad del contenido y el ritmo se ajustan para mantener el trabajo en la zona productiva."
+          },
+          {
+            "title": "Elección de modalidad",
+            "body": "La presentación visual, de audio y de texto se flexibiliza según las fortalezas del alumno."
+          },
+          {
+            "title": "Carga sensorial",
+            "body": "Una presentación más serena o más rica según la comodidad sensorial de cada alumno."
+          },
+          {
+            "title": "Un progreso que se adapta",
+            "body": "A medida que el alumno crece, el nivel y los apoyos crecen con él."
+          },
+          {
+            "title": "Siempre alineado al IEP",
+            "body": "Cada nivel se asigna a los objetivos y las adaptaciones del alumno."
+          }
+        ]
+      },
+      "band": {
+        "dark": false,
+        "eyebrow": "Diseñado para los márgenes",
+        "title": "Creado para el mayor rango posible de alumnos",
+        "sub": "Sereno, accesible y afirmativo en cada nivel.",
+        "items": [
+          {
+            "title": "Objetivo WCAG 2.2 AA",
+            "body": "Diseñado y probado conforme a los estándares modernos de accesibilidad."
+          },
+          {
+            "title": "Controles sensoriales",
+            "body": "Control sobre el movimiento, el contraste y la carga visual y auditiva."
+          },
+          {
+            "title": "Sin presión",
+            "body": "Sin cronómetros, sin rachas que perder, sin clasificaciones."
+          },
+          {
+            "title": "Privado por defecto",
+            "body": "Cifrado, nunca vendido, nunca usado para entrenar modelos de IA externos."
+          }
+        ],
+        "links": [
+          {
+            "label": "Accesibilidad",
+            "href": "/accessibility"
+          },
+          {
+            "label": "Educación especial",
+            "href": "/for-special-education"
+          },
+          {
+            "label": "Centro de confianza",
+            "href": "/trust"
+          }
+        ]
+      },
+      "faq": {
+        "title": "Preguntas sobre los niveles de funcionamiento",
+        "sub": "Lo que más preguntan las familias, los docentes y los terapeutas.",
+        "items": [
+          {
+            "q": "¿Qué niveles de funcionamiento admite AIVO?",
+            "a": "AIVO se adapta a un espectro que va del poco verbal al estándar, ajustando la dificultad, el ritmo, la modalidad y la presentación sensorial para que la experiencia encaje con cada alumno."
+          },
+          {
+            "q": "¿Es un nivel de funcionamiento una etiqueta permanente?",
+            "a": "No. Un nivel es un punto de partida, no una etiqueta. El Cerebro Virtual sigue ajustándose a medida que el alumno crece, de modo que la experiencia se mueve con él."
+          },
+          {
+            "q": "¿Cómo apoya AIVO a los alumnos poco verbales?",
+            "a": "AIVO ofrece modos de baja estimulación, apoyos visuales y de audio, y una carga lingüística reducida, sin presión de tiempo, atendiendo las necesidades de comunicación con delicadeza."
+          },
+          {
+            "q": "¿Cómo se determina el nivel de un alumno?",
+            "a": "Se deriva de una breve evaluación y de una suave línea de base, y luego se refina de forma continua a partir de cómo interactúa el alumno, no de una sola prueba."
+          },
+          {
+            "q": "¿Funcionan los niveles con los objetivos del IEP?",
+            "a": "Sí. La adaptación entre niveles se asigna a objetivos y adaptaciones de tipo IEP, de modo que el apoyo encaja con el plan del alumno."
+          },
+          {
+            "q": "¿Puede cambiar el nivel con el tiempo?",
+            "a": "Sí. A medida que el alumno crece, el Cerebro Virtual actualiza el nivel y los apoyos en consecuencia."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Encuentra el encaje adecuado para tu alumno",
+        "body": "Empieza gratis, o habla con nuestro equipo sobre cómo apoyar todos los niveles de funcionamiento en tu escuela.",
+        "primary": "Prueba gratis",
+        "primaryHref": "/signup",
+        "secondary": "Habla con nuestro equipo",
+        "secondaryHref": "/contact"
+      }
+    },
+    "pages": {
+      "about": {
+        "meta": {
+          "title": "Acerca de AIVO Learning — Nuestra misión, valores y equipo directivo",
+          "description": "AIVO Learning nació para que ningún alumno se quede atrás. Conoce nuestra misión, nuestros principios y un equipo directivo formado por veteranos de la sanidad, la educación, los negocios y el servicio público que construyen un aprendizaje adaptativo con IA para todas las capacidades.",
+          "keywords": "acerca de AIVO Learning, misión de educación especial, equipo directivo edtech, empresa de aprendizaje neurodivergente, aprendizaje adaptativo con IA"
+        },
+        "breadcrumb": "Acerca de",
+        "hero": {
+          "eyebrow": "Nuestra misión",
+          "title": "Ningún alumno se queda atrás",
+          "sub": "AIVO Learning nació de una convicción sencilla: cada estudiante merece una experiencia de aprendizaje que se adapte a él, y no al revés. Creamos un Cerebro Virtual privado para cada alumno, de modo que ningún niño se quede atrás, sin importar sus diferencias de aprendizaje, sus discapacidades o su nivel de funcionamiento."
+        },
+        "answer": {
+          "eyebrow": "En resumen",
+          "q": "¿Qué es AIVO Learning?",
+          "a": "AIVO Learning es una plataforma de aprendizaje adaptativo con IA creada para el alumnado neurodivergente de K-8. Crea un Cerebro Virtual privado —un modelo de cómo aprende mejor cada estudiante— y lo combina con tutores de IA pacientes y paneles claros para familias y educadores. AIVO está dirigida por un equipo de líderes de la sanidad, la educación, los negocios y el servicio público, y está diseñada para ser inclusiva, medible en su eficacia y alegre, de modo que ningún alumno se quede atrás.",
+          "facts": [
+            "Fundada para que ningún alumno se quede atrás",
+            "Un Cerebro Virtual privado para cada estudiante",
+            "Creada para todos los niveles de funcionamiento y los IEP",
+            "Dirigida por veteranos de la sanidad, la educación y la tecnología",
+            "Inclusiva, medible y alegre por diseño"
+          ]
+        },
+        "principles": {
+          "title": "Nuestros principios fundamentales",
+          "sub": "Las convicciones que dan forma a cada decisión y a cada función.",
+          "items": [
+            {
+              "emoji": "🧬",
+              "title": "Verdaderamente personalizado",
+              "body": "Cada interacción se adapta al Cerebro Virtual del alumno, un perfil único de cómo aprende mejor cada estudiante."
+            },
+            {
+              "emoji": "♿",
+              "title": "Inclusivo por diseño",
+              "body": "Creado desde cero para todos los niveles de funcionamiento, con una profunda integración con el IEP para que cada estudiante reciba el apoyo que necesita."
+            },
+            {
+              "emoji": "🤖",
+              "title": "Nativo de IA",
+              "body": "No es IA añadida después. La IA es el producto: cada función está impulsada por ella, no readaptada con ella."
+            },
+            {
+              "emoji": "📊",
+              "title": "Medible en su eficacia",
+              "body": "Resultados basados en datos con un seguimiento del progreso transparente, para que padres y educadores siempre sepan dónde están los estudiantes."
+            },
+            {
+              "emoji": "🎮",
+              "title": "Aprendizaje alegre",
+              "body": "La gamificación, los tutores con personalidad y el contenido atractivo hacen que el aprendizaje sea algo que los estudiantes esperan con ganas."
+            }
+          ]
+        },
+        "values": {
+          "title": "Lo que valoramos",
+          "sub": "Cómo trabajamos y a qué nos comprometemos.",
+          "items": [
+            {
+              "emoji": "💡",
+              "title": "Innovación",
+              "body": "Empujamos los límites de la tecnología educativa, usando una IA avanzada para resolver retos reales de aprendizaje."
+            },
+            {
+              "emoji": "🤝",
+              "title": "Inclusión",
+              "body": "Cada decisión se guía por nuestro compromiso de servir a todos los alumnos, sin importar su capacidad, su origen o su estilo de aprendizaje."
+            },
+            {
+              "emoji": "🛡️",
+              "title": "Integridad",
+              "body": "Protegemos con firmeza los datos del alumnado, nos comunicamos con honestidad y nos exigimos los más altos estándares éticos."
+            },
+            {
+              "emoji": "🎯",
+              "title": "Impacto",
+              "body": "Medimos el éxito por los resultados de los estudiantes. Si no ayuda de forma medible a que los alumnos crezcan, no lo lanzamos."
+            }
+          ]
+        },
+        "team": {
+          "title": "Conoce a nuestro equipo directivo",
+          "sub": "Un equipo de ejecutivos con amplia trayectoria y décadas de experiencia intersectorial en sanidad, estrategia empresarial, educación, servicio público y tecnología.",
+          "members": [
+            {
+              "name": "Dr. Ikechukwu Osuji",
+              "role": "Cofundador y presidente",
+              "image": "/assets/team/osuji.png",
+              "bio": "Ikechukwu Osuji, MD, MPH, es un destacado médico de Medicina Interna y ejecutivo del sector sanitario con más de 35 años de experiencia global. Completó su residencia en Medicina Interna en la Universidad Howard —graduándose como el primero de su promoción— y obtuvo un Máster en Salud Pública en la Universidad George Washington. Ike ha sido jefe de personal médico en dos hospitales de EE. UU. y director médico de Ernest Health International, supervisando 26 hospitales en todo el país."
+            },
+            {
+              "name": "Ofem Ekapong Ofem",
+              "role": "Cofundador y director de estrategia",
+              "image": "/assets/team/ofem.png",
+              "bio": "Ofem Ofem es un ejecutivo de negocios con casi dos décadas de experiencia en desarrollo de talento, estrategia de capital humano y liderazgo organizativo. Fue director gerente de SmartCity Lagos, una iniciativa de ciudad inteligente de 10.000 millones de dólares que PwC calificó como una de las mayores inversiones extranjeras directas individuales de la historia de Nigeria. Es un académico publicado que está finalizando su Doctorado en Administración de Empresas en la Universidad Saint Mary's de Minnesota, con un enfoque en la gobernanza de la IA."
+            },
+            {
+              "name": "Nnamdi Uzokwe",
+              "role": "Cofundador y director comercial",
+              "image": "/assets/team/nnamdi.jpg",
+              "bio": "Nnamdi Uzokwe es un oficial retirado de la Reserva de la Marina de EE. UU. con más de tres décadas de experiencia en ventas de dispositivos médicos y emprendimiento. Su disciplinado bagaje de liderazgo y sus profundas relaciones en el sector sanitario dotan a AIVO de un potente motor comercial, desde la estrategia de salida al mercado y las alianzas de canal hasta las ventas empresariales en distritos escolares, consultas de terapia y organizaciones sanitarias."
+            },
+            {
+              "name": "Edward Hamilton",
+              "role": "VP de educación especial y ventas",
+              "image": "/assets/team/edward.png",
+              "bio": "Edward Hamilton es un veterano del sistema 911 del NYPD y un dedicado defensor de la educación especial. Sus años de servicio público en primera línea le inculcaron un profundo compromiso de proteger y apoyar a las comunidades vulnerables. Edward tiende un puente entre las familias que navegan el complejo sistema de educación especial y la tecnología que puede transformar los resultados de sus hijos."
+            },
+            {
+              "name": "Dr. Patrick Ukata",
+              "role": "VP de diseño curricular y cumplimiento",
+              "image": "/assets/team/patrick.png",
+              "bio": "Patrick Ukata, PhD, aporta más de tres décadas de experiencia en el sector educativo, con cargos en la American University, la Universidad George Washington y la Universidad Johns Hopkins. Su profunda experiencia en desarrollo curricular, diseño instruccional y cumplimiento normativo garantiza que el contenido de aprendizaje de AIVO cumpla los más altos estándares académicos y de accesibilidad."
+            }
+          ]
+        },
+        "cta": {
+          "title": "Únete a nuestra misión",
+          "body": "Ayúdanos a construir un mundo en el que cada estudiante reciba la educación personalizada que merece.",
+          "primary": "Ver vacantes",
+          "primaryHref": "/careers",
+          "secondary": "Contáctanos",
+          "secondaryHref": "/contact"
+        }
+      },
+      "careers": {
+        "meta": {
+          "title": "Empleo en AIVO Learning — Únete a nuestra misión en edtech",
+          "description": "Únete a AIVO Learning. Somos un equipo remoto de ingenieros, educadores y especialistas en crecimiento que construye un aprendizaje adaptativo con IA para niños de todas las capacidades. Consulta las vacantes y los beneficios.",
+          "keywords": "empleo en AIVO, trabajos en edtech, trabajos remotos en educación especial, ingeniero de IA educación, trabajos de diseñador curricular"
+        },
+        "breadcrumb": "Empleo",
+        "hero": {
+          "eyebrow": "Empleo",
+          "title": "Crea un aprendizaje que incluya a todos",
+          "sub": "Ayúdanos a construir un mundo en el que cada estudiante reciba la educación personalizada que merece. Somos un equipo remoto y siempre buscamos personas con pasión."
+        },
+        "perksTitle": "Por qué trabajar en AIVO",
+        "perksSub": "Invertimos en las personas que construyen el futuro del aprendizaje inclusivo.",
+        "perks": [
+          {
+            "emoji": "🌍",
+            "title": "Remoto ante todo",
+            "body": "Trabaja desde cualquier lugar. Creemos que el gran talento no está limitado por la geografía."
+          },
+          {
+            "emoji": "🎯",
+            "title": "Impulsado por una misión",
+            "body": "Tu trabajo repercute directamente en niños con diversas necesidades de aprendizaje en todo el país."
+          },
+          {
+            "emoji": "📚",
+            "title": "Presupuesto para formación",
+            "body": "Una ayuda anual para cursos, congresos y desarrollo profesional."
+          },
+          {
+            "emoji": "🏥",
+            "title": "Salud y bienestar",
+            "body": "Cobertura integral de salud, dental y de visión para ti y tu familia."
+          },
+          {
+            "emoji": "🏖️",
+            "title": "Vacaciones generosas",
+            "body": "Vacaciones ilimitadas, más días de bienestar para toda la empresa a lo largo del año."
+          },
+          {
+            "emoji": "💰",
+            "title": "Participación",
+            "body": "Opciones sobre acciones, para que compartas el éxito que ayudas a crear."
+          }
+        ],
+        "rolesTitle": "Vacantes abiertas",
+        "rolesSub": "Encuentra tu lugar en el equipo.",
+        "apply": "Postular ahora",
+        "departments": [
+          {
+            "name": "Ingeniería",
+            "roles": [
+              {
+                "title": "Ingeniero full-stack sénior",
+                "type": "Tiempo completo",
+                "location": "Remoto"
+              },
+              {
+                "title": "Ingeniero de IA/ML — Cerebro Virtual",
+                "type": "Tiempo completo",
+                "location": "Remoto"
+              },
+              {
+                "title": "Ingeniero móvil (React Native)",
+                "type": "Tiempo completo",
+                "location": "Remoto"
+              }
+            ]
+          },
+          {
+            "name": "Educación y contenido",
+            "roles": [
+              {
+                "title": "Diseñador curricular — Educación especial",
+                "type": "Tiempo completo",
+                "location": "Remoto"
+              },
+              {
+                "title": "Redactor de contenido — Aprendizaje K-12",
+                "type": "Contrato",
+                "location": "Remoto"
+              }
+            ]
+          },
+          {
+            "name": "Ventas y crecimiento",
+            "roles": [
+              {
+                "title": "Ventas empresariales — Distritos escolares",
+                "type": "Tiempo completo",
+                "location": "Remoto / Con viajes"
+              },
+              {
+                "title": "Gestor de éxito del cliente",
+                "type": "Tiempo completo",
+                "location": "Remoto"
+              }
+            ]
+          }
+        ],
+        "general": {
+          "title": "¿No ves tu puesto?",
+          "body": "Siempre nos interesa conocer a personas con talento y pasión por la educación y la tecnología.",
+          "cta": "Enviar una candidatura general"
+        }
+      },
+      "contact": {
+        "formTitle": "Envíanos un mensaje",
+        "formSub": "Solemos responder en un día hábil.",
+        "sent": "¡Gracias! Tu mensaje va en camino.",
+        "name": "Tu nombre",
+        "email": "Dirección de correo electrónico",
+        "message": "¿Cómo podemos ayudarte?",
+        "errName": "Introduce tu nombre.",
+        "errEmail": "Introduce una dirección de correo válida.",
+        "errMessage": "Añade un breve mensaje.",
+        "send": "Enviar mensaje",
+        "meta": {
+          "title": "Contacto AIVO Learning — Consultas, demos y soporte",
+          "description": "Contacta con AIVO Learning para consultas generales, alianzas con escuelas y distritos, demos, soporte o preguntas sobre privacidad. Solemos responder en un día hábil.",
+          "keywords": "contacto AIVO Learning, solicitud de demo edtech, soporte de educación especial, solicitud de datos de privacidad"
+        },
+        "breadcrumb": "Contacto",
+        "hero": {
+          "eyebrow": "Contacto",
+          "title": "Nos encantaría saber de ti",
+          "sub": "Elige el buzón adecuado o envíanos un mensaje: solemos responder en un día hábil."
+        },
+        "inboxesTitle": "Contacta con el equipo adecuado",
+        "cards": [
+          {
+            "emoji": "📧",
+            "title": "Consultas generales",
+            "body": "¿Tienes preguntas sobre AIVO Learning? Nos encantaría saber de ti.",
+            "email": "hello@aivolearning.com"
+          },
+          {
+            "emoji": "🛡️",
+            "title": "Privacidad y datos",
+            "body": "Preguntas sobre privacidad de datos, COPPA, FERPA o registros del alumnado.",
+            "email": "privacy@aivolearning.com"
+          },
+          {
+            "emoji": "🎯",
+            "title": "Atención al cliente",
+            "body": "¿Necesitas ayuda con tu cuenta de AIVO o con un problema técnico?",
+            "email": "support@aivolearning.com"
+          },
+          {
+            "emoji": "📰",
+            "title": "Prensa y medios",
+            "body": "Consultas de medios, notas de prensa y oportunidades de colaboración.",
+            "email": "press@aivolearning.com"
+          }
+        ]
+      },
+      "help": {
+        "title": "Centro de ayuda",
+        "sub": "¿Cómo podemos ayudarte?",
+        "categories": [
+          {
+            "emoji": "🚀",
+            "title": "Primeros pasos",
+            "body": "Configura tu cuenta, añade un alumno y completa la evaluación."
+          },
+          {
+            "emoji": "🧠",
+            "title": "Cerebro Virtual y tutores",
+            "body": "Cómo funcionan los perfiles, los tutores y el ritmo adaptativo."
+          },
+          {
+            "emoji": "👪",
+            "title": "Familias y equipos de apoyo",
+            "body": "Invita a cuidadores, docentes y terapeutas."
+          },
+          {
+            "emoji": "🏫",
+            "title": "Escuelas y distritos",
+            "body": "Gestión de listas, SSO, facturación y configuración de administración."
+          },
+          {
+            "emoji": "🔒",
+            "title": "Privacidad y datos",
+            "body": "Consentimiento, exportaciones y solicitudes de eliminación."
+          },
+          {
+            "emoji": "💳",
+            "title": "Facturación y planes",
+            "body": "Pruebas, mejoras de plan, facturas y cancelación."
+          }
+        ],
+        "popular": "Preguntas frecuentes",
+        "faqs": [
+          {
+            "q": "¿De verdad AIVO es gratis para empezar?",
+            "a": "Sí: todos los planes incluyen una prueba gratuita de 30 días sin necesidad de tarjeta de crédito."
+          },
+          {
+            "q": "¿Para qué edades es AIVO?",
+            "a": "AIVO admite alumnos de K-12 (de 5 a 17 años), con niveles de funcionamiento que van desde los contenidos del nivel del curso hasta la interacción presimbólica."
+          },
+          {
+            "q": "¿Cómo se protegen los datos de mi hijo?",
+            "a": "AIVO está diseñado con prácticas alineadas con COPPA, FERPA y SOC 2. Tú eres dueño de tus datos y puedes exportarlos o eliminarlos cuando quieras."
+          },
+          {
+            "q": "¿Pueden docentes y padres compartir un alumno?",
+            "a": "Sí. El padre o la madre es dueño de la cuenta y puede invitar a docentes, terapeutas y cuidadores con un acceso delimitado."
+          },
+          {
+            "q": "¿AIVO sustituye al IEP o al terapeuta de mi hijo?",
+            "a": "No. AIVO trabaja junto a los apoyos que tu hijo ya recibe: nunca los sustituye."
+          }
+        ],
+        "support": "¿Sigues sin resolverlo? support@aivolearning.com — solemos responder en pocas horas."
+      },
+      "accessibility": {
+        "title": "Accesibilidad",
+        "sub": "Creado para cada forma de aprender",
+        "body": "En AIVO la accesibilidad no es una función: es la base. Diseñamos hacia el estándar WCAG 2.2 AA y creamos para toda la gama de formas en que niños y adultos perciben, navegan y comprenden.",
+        "checklist": [
+          "Navegación completa por teclado con foco visible en cada elemento interactivo.",
+          "Contraste de color que cumple el nivel AA, con un tema sereno y otro de alto contraste.",
+          "Puntos de referencia, etiquetas y texto alternativo para lectores de pantalla en todo el producto.",
+          "Respeta prefers-reduced-motion y los presupuestos de movimiento por alumno.",
+          "Tamaño y espaciado de texto ajustables, y una opción de tipografía muy legible."
+        ],
+        "footer": "¿Encontraste una barrera? Cuéntanoslo en accessibility@aivolearning.com — tratamos los problemas de acceso como correcciones prioritarias."
+      },
+      "blog": {
+        "meta": {
+          "title": "Blog de AIVO Learning — Aprendizaje personalizado, IEP y accesibilidad",
+          "description": "Textos breves y honestos sobre cómo funciona realmente el aprendizaje personalizado, para padres, docentes y líderes escolares. Rutinas, IEP, apoyos sensoriales y progreso.",
+          "keywords": "blog de AIVO, aprendizaje personalizado, consejos de IEP para padres, aprendizaje sensorialmente amable, educación neurodivergente"
+        },
+        "breadcrumb": "Blog",
+        "hero": {
+          "eyebrow": "Blog",
+          "title": "Ideas amables para grandes mentes pequeñas",
+          "sub": "Textos breves y honestos sobre cómo funciona realmente el aprendizaje personalizado, para padres, docentes y líderes escolares."
+        },
+        "readTime": "{n, plural, one {# min de lectura} other {# min de lectura}}",
+        "posts": [
+          {
+            "emoji": "🌙",
+            "tag": "Rutinas",
+            "title": "Tardes más serenas: convertir las batallas de los deberes en victorias",
+            "excerpt": "Pequeñas rutinas sensorialmente amables que bajan la tensión en la mesa de la cocina.",
+            "date": "Ene 2026",
+            "read": 6
+          },
+          {
+            "emoji": "📋",
+            "tag": "IEP",
+            "title": "Leer el IEP de tu hijo sin agobiarte",
+            "excerpt": "Un recorrido sencillo para padres por los objetivos, las adaptaciones y qué preguntar.",
+            "date": "Ene 2026",
+            "read": 8
+          },
+          {
+            "emoji": "🫧",
+            "tag": "Sensorial",
+            "title": "Por qué las pausas no son una distracción, sino una estrategia",
+            "excerpt": "Cómo las pausas sensoriales en el momento adecuado ayudan a recuperar la concentración más rápido.",
+            "date": "Dic 2025",
+            "read": 5
+          },
+          {
+            "emoji": "☁️",
+            "tag": "Tutores",
+            "title": "Conoce a Cloud Coach: paciente, infinito, siempre amable",
+            "excerpt": "Un vistazo a cómo nuestros tutores de IA se adaptan a cada alumno.",
+            "date": "Dic 2025",
+            "read": 4
+          },
+          {
+            "emoji": "🏫",
+            "tag": "Escuelas",
+            "title": "Diferenciar para cada IEP, sin agotarse",
+            "excerpt": "Cómo las aulas inclusivas usan AIVO para personalizar a escala.",
+            "date": "Nov 2025",
+            "read": 7
+          },
+          {
+            "emoji": "🧠",
+            "tag": "Investigación",
+            "title": "Qué modela realmente un \"Cerebro Virtual\"",
+            "excerpt": "Las señales detrás del perfil vivo de un alumno, y los límites que establecemos.",
+            "date": "Nov 2025",
+            "read": 9
+          }
+        ]
+      }
+    },
+    "legal": {
+      "footer": "AIVO está diseñado con prácticas de datos del alumnado alineadas con COPPA, FERPA y SOC 2. ¿Tienes preguntas? privacy@aivolearning.com.",
+      "updated": "Última actualización: enero de 2026 · Este resumen se ofrece con fines de diseño y no constituye asesoramiento legal.",
+      "privacy": {
+        "title": "Política de privacidad",
+        "sub": "Los datos de tu familia, protegidos",
+        "sections": [
+          {
+            "heading": "Qué recopilamos",
+            "body": "Los datos de cuenta que proporcionas, el perfil del alumno y las entradas de la evaluación, y las señales de uso del producto que se utilizan para personalizar el aprendizaje. Minimizamos lo que recopilamos y nunca vendemos datos."
+          },
+          {
+            "heading": "Cómo lo usamos",
+            "body": "Únicamente para ofrecer y mejorar la experiencia de cada alumno: construir el Cerebro Virtual, adaptar las lecciones y mostrar el progreso a los adultos autorizados."
+          },
+          {
+            "heading": "Privacidad infantil (COPPA)",
+            "body": "Las cuentas las crea y consiente un padre, tutor o escuela. Aplicamos prácticas alineadas con COPPA y respetamos el consentimiento parental verificable y su revocación."
+          },
+          {
+            "heading": "Registros del alumnado (FERPA)",
+            "body": "En las implementaciones escolares, AIVO actúa como funcionario escolar bajo términos alineados con FERPA; los distritos conservan el control de los expedientes educativos."
+          },
+          {
+            "heading": "Tus controles",
+            "body": "Puedes revisar, exportar o solicitar la eliminación de los datos de tu familia en cualquier momento desde Ajustes → Privacidad, o poniéndote en contacto con nosotros."
+          }
+        ]
+      },
+      "terms": {
+        "title": "Términos del servicio",
+        "sub": "El acuerdo que rige AIVO",
+        "sections": [
+          {
+            "heading": "Uso de AIVO",
+            "body": "AIVO te concede una licencia personal e intransferible para usar el servicio en apoyo de un alumno. Un adulto debe crear y gestionar cada cuenta."
+          },
+          {
+            "heading": "Cuentas y acceso",
+            "body": "Eres responsable de mantener tus credenciales seguras. Los cuidadores, docentes y terapeutas acceden a un alumno solo con la autorización del padre o de la escuela."
+          },
+          {
+            "heading": "Uso aceptable",
+            "body": "Usa AIVO como apoyo al aprendizaje. No hagas un uso indebido del servicio, no intentes acceder a los datos de otros ni subas contenido ilícito."
+          },
+          {
+            "heading": "Suscripciones",
+            "body": "Los planes de pago se renuevan hasta su cancelación; las pruebas solo se convierten si continúas. Puedes cancelar cuando quieras y conservar el acceso durante el periodo que hayas pagado."
+          },
+          {
+            "heading": "Cambios",
+            "body": "Podemos actualizar estos términos; te notificaremos los cambios importantes y mantendremos disponibles las versiones anteriores."
+          }
+        ]
+      },
+      "cookie": {
+        "title": "Política de cookies",
+        "sub": "Cómo usamos las cookies",
+        "sections": [
+          {
+            "heading": "Qué son las cookies",
+            "body": "Las cookies son pequeños archivos que permiten a AIVO recordar tu sesión, tus preferencias y tus ajustes de accesibilidad para que la experiencia se mantenga coherente."
+          },
+          {
+            "heading": "Tipos que usamos",
+            "body": "Esenciales (inicio de sesión, seguridad), funcionales (tus opciones de accesibilidad e idioma) y una analítica limitada para mejorar el producto. No vendemos datos ni usamos rastreadores publicitarios."
+          },
+          {
+            "heading": "Tus opciones",
+            "body": "Puedes borrar o bloquear las cookies en tu navegador. Las cookies esenciales son necesarias para que AIVO funcione; desactivarlas puede limitar el inicio de sesión y las preferencias guardadas."
+          }
+        ]
+      },
+      "coppa": {
+        "title": "Cumplimiento COPPA",
+        "sub": "Protegiendo a los menores de 13 años",
+        "sections": [
+          {
+            "heading": "Los niños son lo primero",
+            "body": "AIVO está diseñado para alumnos, incluidos los menores de 13 años. Recopilamos lo mínimo necesario para personalizar el aprendizaje, y un padre o tutor debe dar su consentimiento verificable antes de crear el Cerebro Virtual de un niño."
+          },
+          {
+            "heading": "Control parental",
+            "body": "Los padres revisan y aprueban el perfil del alumno, pueden ver exactamente qué se comparte y pueden exportar o eliminar los datos de su hijo en cualquier momento."
+          },
+          {
+            "heading": "Sin venta, sin anuncios",
+            "body": "Nunca vendemos los datos de los niños ni los usamos con fines publicitarios. Los datos se utilizan únicamente para mejorar la experiencia educativa del alumno."
+          }
+        ]
+      },
+      "ferpa": {
+        "title": "Cumplimiento FERPA",
+        "sub": "Salvaguardando los expedientes educativos",
+        "sections": [
+          {
+            "heading": "Las escuelas mantienen el control",
+            "body": "Cuando AIVO se ofrece a través de una escuela o distrito, actuamos como funcionario escolar con un interés educativo legítimo bajo FERPA, usando los expedientes educativos solo para prestar el servicio."
+          },
+          {
+            "heading": "Expedientes y acceso",
+            "body": "Los distritos controlan el acceso, la retención y la eliminación. Los padres ejercen sus derechos FERPA a través de su escuela, como de costumbre."
+          },
+          {
+            "heading": "Tratamiento de datos",
+            "body": "Los expedientes educativos se cifran en tránsito y en reposo, el acceso es de mínimo privilegio y firmamos DPA que reflejan las obligaciones de FERPA."
+          }
+        ]
+      },
+      "security": {
+        "title": "Seguridad",
+        "sub": "Una seguridad en la que puedes confiar",
+        "sections": [
+          {
+            "heading": "Cifrado en todas partes",
+            "body": "Todos los datos se cifran en tránsito (TLS 1.2+) y en reposo (AES-256). Los secretos se gestionan en una bóveda dedicada con rotación."
+          },
+          {
+            "heading": "Acceso y supervisión",
+            "body": "Acceso de mínimo privilegio, SSO + MFA para el personal, registro de auditoría y supervisión continua con alertas ante anomalías."
+          },
+          {
+            "heading": "Pruebas y respuesta",
+            "body": "Pruebas de penetración periódicas, análisis de dependencias y un plan documentado de respuesta a incidentes con plazos de notificación definidos."
+          }
+        ]
+      },
+      "trust": {
+        "title": "Centro de confianza",
+        "sub": "Confianza, transparencia y control",
+        "sections": [
+          {
+            "heading": "Certificaciones",
+            "body": "AIVO se alinea con los controles SOC 2 Tipo II y cumple con COPPA y FERPA. Los informes están disponibles para los distritos bajo acuerdo de confidencialidad a través del Centro de confianza."
+          },
+          {
+            "heading": "Subprocesadores",
+            "body": "Publicamos nuestros subprocesadores (alojamiento en la nube y correo transaccional, regiones de EE. UU.) y notificamos a los clientes los cambios importantes."
+          },
+          {
+            "heading": "Tus controles",
+            "body": "Los controles de exportación, eliminación y consentimiento están disponibles para las familias; los distritos obtienen DPA, garantías de residencia de datos y registros de auditoría de administración."
+          }
+        ]
+      }
+    },
+    "back": "Volver al inicio"
   }
 }
