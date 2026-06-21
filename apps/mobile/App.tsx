@@ -9,6 +9,7 @@ import { Quicksand_500Medium, Quicksand_600SemiBold, Quicksand_700Bold } from "@
 import { C } from "@mobile/theme";
 import { AppProvider, useApp } from "@mobile/AppContext";
 import { LearnerProfileProvider, useLearnerProfile } from "@mobile/learnerProfile";
+import { SwitchScanProvider } from "@mobile/components/SwitchScan";
 import { navFor } from "@mobile/nav";
 import { RoleBadge } from "@mobile/components/chrome";
 import { BottomTabs, NavSheet, NavRail } from "@mobile/components/navchrome";
@@ -138,7 +139,7 @@ function Shell() {
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: authRole === "learner" ? C.bg : C.slateSurface }}>
       {authRole === "learner"
-        ? <LearnerProfileProvider><LearnerApp tablet={tablet} /></LearnerProfileProvider>
+        ? <LearnerProfileProvider><SwitchScanProvider><LearnerApp tablet={tablet} /></SwitchScanProvider></LearnerProfileProvider>
         : <AdultApp tablet={tablet} />}
     </SafeAreaView>
   );

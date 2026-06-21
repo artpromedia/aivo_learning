@@ -19,7 +19,7 @@ const NAV = [
  *  On tablet the left nav rail handles navigation, so the hamburger is hidden. */
 export function LearnerHeader({ name = "Jordan", tablet }: { name?: string; tablet?: boolean }) {
   const { screen, setScreen, logout } = useApp();
-  const { tierId, setTierId, level, setLevel, a11y } = useLearnerProfile();
+  const { tierId, setTierId, level, setLevel, a11y, scanning, setScanning, audioFirst, setAudioFirst } = useLearnerProfile();
   const [menu, setMenu] = React.useState(false);
   const go = (id: string) => { setScreen(id); setMenu(false); };
 
@@ -82,6 +82,17 @@ export function LearnerHeader({ name = "Jordan", tablet }: { name?: string; tabl
                 })}
               </View>
             </View>
+            <View style={s.prefBlock}>
+              <Text style={s.prefLabel}>ACCESS</Text>
+              <View style={s.prefRow}>
+                <Pressable onPress={() => setScanning(!scanning)} accessibilityRole="switch" accessibilityState={{ checked: scanning }} style={[s.togglePill, scanning && { backgroundColor: C.primary, borderColor: C.primary }]}>
+                  <Text style={[s.togglePillText, scanning && { color: "#fff" }]}>⦿ Switch scan {scanning ? "ON" : "OFF"}</Text>
+                </Pressable>
+                <Pressable onPress={() => setAudioFirst(!audioFirst)} accessibilityRole="switch" accessibilityState={{ checked: audioFirst }} style={[s.togglePill, audioFirst && { backgroundColor: C.primary, borderColor: C.primary }]}>
+                  <Text style={[s.togglePillText, audioFirst && { color: "#fff" }]}>🔊 Audio-first {audioFirst ? "ON" : "OFF"}</Text>
+                </Pressable>
+              </View>
+            </View>
             <Pressable onPress={logout} style={s.signout}>
               <Text style={s.signoutText}>Sign out</Text>
             </Pressable>
@@ -115,6 +126,8 @@ const s = StyleSheet.create({
   prefPillText: { fontWeight: "800", fontSize: 11.5, color: C.ink2 },
   levelBtn: { width: 38, height: 38, borderRadius: 10, borderWidth: 1, borderColor: C.border, alignItems: "center", justifyContent: "center" },
   levelText: { fontWeight: "800", fontSize: 15, color: C.ink2 },
+  togglePill: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.pill, paddingHorizontal: 11, paddingVertical: 8 },
+  togglePillText: { fontWeight: "800", fontSize: 11.5, color: C.ink2 },
   signout: { marginTop: 18, borderWidth: 1, borderColor: C.slateBorder, borderRadius: RADIUS.md, padding: 14, alignItems: "center" },
   signoutText: { fontWeight: "800", fontSize: 14, color: C.slateMuted },
 });

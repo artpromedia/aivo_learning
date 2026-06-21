@@ -7,6 +7,12 @@ interface LearnerProfileState {
   setTierId: (t: TierId) => void;
   level: SupportLevel;
   setLevel: (l: SupportLevel) => void;
+  /** Single-switch scanning input for motor-access learners. */
+  scanning: boolean;
+  setScanning: (v: boolean) => void;
+  /** Audio-first mode for low/non-verbal learners (speech + prominent listen affordances). */
+  audioFirst: boolean;
+  setAudioFirst: (v: boolean) => void;
   theme: TierTheme;
   a11y: A11ySettings;
 }
@@ -25,6 +31,8 @@ export function LearnerProfileProvider({
 }) {
   const [tierId, setTierId] = React.useState<TierId>(initialTier);
   const [level, setLevel] = React.useState<SupportLevel>(initialLevel);
+  const [scanning, setScanning] = React.useState(false);
+  const [audioFirst, setAudioFirst] = React.useState(false);
   const [systemReduceMotion, setSystemReduceMotion] = React.useState(false);
 
   React.useEffect(() => {
@@ -35,8 +43,8 @@ export function LearnerProfileProvider({
   }, []);
 
   const value = React.useMemo<LearnerProfileState>(
-    () => ({ tierId, setTierId, level, setLevel, theme: TIERS[tierId], a11y: a11yFor(level, systemReduceMotion) }),
-    [tierId, level, systemReduceMotion],
+    () => ({ tierId, setTierId, level, setLevel, scanning, setScanning, audioFirst, setAudioFirst, theme: TIERS[tierId], a11y: a11yFor(level, systemReduceMotion) }),
+    [tierId, level, scanning, audioFirst, systemReduceMotion],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
@@ -45,5 +53,9 @@ export function LearnerProfileProvider({
 export function useLearnerProfile(): LearnerProfileState {
   const v = React.useContext(Ctx);
   if (v) return v;
-  return { tierId: "early", setTierId: () => {}, level: 1, setLevel: () => {}, theme: TIERS.early, a11y: a11yFor(1) };
+  return {
+    tierId: "early", setTierId: () => {}, level: 1, setLevel: () => {},
+    scanning: false, setScanning: () => {}, audioFirst: false, setAudioFirst: () => {},
+    theme: TIERS.early, a11y: a11yFor(1),
+  };
 }

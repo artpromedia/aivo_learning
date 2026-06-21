@@ -4,6 +4,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT, RADIUS, HERO_WASH, HOMEWORK_WASH, JOURNEY_WASH, shadow, shadowPurple } from "@mobile/theme";
 import { useApp } from "@mobile/AppContext";
 import { useLearnerProfile } from "@mobile/learnerProfile";
+import { ScanTarget } from "@mobile/components/SwitchScan";
+import { speak } from "@mobile/speak";
 import { Bob } from "@mobile/components/Bob";
 import { Icon } from "@mobile/icons";
 
@@ -17,18 +19,23 @@ const TRIO = [
 
 export function LearnerHome({ tablet }: { tablet?: boolean }) {
   const { setScreen } = useApp();
-  const { theme, a11y } = useLearnerProfile();
+  const { theme, a11y, audioFirst } = useLearnerProfile();
   const hit = a11y.hitTarget;
   const cardStyle = { backgroundColor: theme.card, borderColor: theme.cardBorder };
+  const GREETING = "Hi Jordan! I'm Cloud. I'm so happy to see you. Tap a card to start learning.";
+
+  // Audio-first: read the greeting aloud when the home opens.
+  React.useEffect(() => { if (audioFirst) speak(GREETING); }, [audioFirst]);
 
   const greeting = (
     <View style={[s.greetRow, tablet && { marginBottom: 20 }]}>
       <View style={{ flex: 1 }}>
         <Text style={[s.hi, { color: theme.text }, tablet && { fontSize: 40 }]}>Hi Jordan! ☁️</Text>
         <Text style={[s.hiSub, { color: theme.textMuted }]}>I'm Cloud. I'm so happy to see you!</Text>
-        <Pressable style={[s.speak, cardStyle, { minHeight: Math.min(hit, 48) }]}>
-          <Icon name="mic" size={14} color={theme.accent} />
-          <Text style={[s.speakText, { color: theme.accent }]}>Hear me speak</Text>
+        <Pressable onPress={() => speak(GREETING)} accessibilityRole="button"
+          style={[s.speak, cardStyle, audioFirst && { backgroundColor: theme.accent, borderColor: theme.accent }, { minHeight: Math.min(hit, 52) }]}>
+          <Icon name="mic" size={audioFirst ? 17 : 14} color={audioFirst ? "#fff" : theme.accent} />
+          <Text style={[s.speakText, { color: audioFirst ? "#fff" : theme.accent }, audioFirst && { fontSize: 15 }]}>{audioFirst ? "Listen" : "Hear me speak"}</Text>
         </Pressable>
       </View>
       <Bob source={CLOUD} size={tablet ? 120 : 92} />
@@ -41,37 +48,43 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
         <Text style={s.eyebrow}>TODAY'S NEXT STEP</Text>
         <Text style={[s.heroTitle, tablet && { fontSize: 32 }]}>Continue Reading Quest</Text>
         <Text style={s.heroBody}>You're on a roll! Let's keep your story going.</Text>
-        <Pressable onPress={() => setScreen("stage")} accessibilityRole="button" style={[s.heroBtn, shadowPurple(10)]}>
-          <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.heroBtnGrad, { minHeight: hit }]}>
-            <Text style={s.heroBtnText}>Continue Quest  →</Text>
-          </LinearGradient>
-        </Pressable>
+        <ScanTarget onActivate={() => setScreen("stage")} label="Continue Reading Quest" radius={14} style={{ alignSelf: "flex-start" }}>
+          <Pressable onPress={() => setScreen("stage")} accessibilityRole="button" style={[s.heroBtn, shadowPurple(10)]}>
+            <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.heroBtnGrad, { minHeight: hit }]}>
+              <Text style={s.heroBtnText}>Continue Quest  →</Text>
+            </LinearGradient>
+          </Pressable>
+        </ScanTarget>
       </View>
       <Text style={s.heroEmoji}>📖</Text>
     </LinearGradient>
   );
 
   const homework = (
-    <Pressable onPress={() => setScreen("homework")} accessibilityRole="button">
-      <LinearGradient colors={HOMEWORK_WASH} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.homework, { minHeight: hit }]}>
-        <Text style={{ fontSize: 30 }}>📸</Text>
-        <View style={{ flex: 1 }}>
-          <Text style={s.hwTitle}>Homework Helper</Text>
-          <Text style={s.hwBody}>Got homework? Snap a photo and we'll work through it together.</Text>
-        </View>
-        <View style={s.hwCircle}><Icon name="chevron" size={18} color="#fff" /></View>
-      </LinearGradient>
-    </Pressable>
+    <ScanTarget onActivate={() => setScreen("homework")} label="Homework Helper" radius={RADIUS.banner}>
+      <Pressable onPress={() => setScreen("homework")} accessibilityRole="button">
+        <LinearGradient colors={HOMEWORK_WASH} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.homework, { minHeight: hit }]}>
+          <Text style={{ fontSize: 30 }}>📸</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={s.hwTitle}>Homework Helper</Text>
+            <Text style={s.hwBody}>Got homework? Snap a photo and we'll work through it together.</Text>
+          </View>
+          <View style={s.hwCircle}><Icon name="chevron" size={18} color="#fff" /></View>
+        </LinearGradient>
+      </Pressable>
+    </ScanTarget>
   );
 
   const trio = (
     <View style={s.trio}>
       {TRIO.map((t) => (
-        <Pressable key={t.id} onPress={() => setScreen(t.id)} accessibilityRole="button" style={[s.tile, cardStyle, { minHeight: hit + 34 }]}>
-          <Text style={{ fontSize: 26 }}>{t.emoji}</Text>
-          <Text style={[s.tileTitle, { color: theme.text }]}>{t.title}</Text>
-          <Text style={[s.tileSub, { color: theme.textMuted }]}>{t.sub}</Text>
-        </Pressable>
+        <ScanTarget key={t.id} onActivate={() => setScreen(t.id)} label={t.title} radius={RADIUS.tile} style={{ flex: 1 }}>
+          <Pressable onPress={() => setScreen(t.id)} accessibilityRole="button" style={[s.tile, cardStyle, { minHeight: hit + 34 }]}>
+            <Text style={{ fontSize: 26 }}>{t.emoji}</Text>
+            <Text style={[s.tileTitle, { color: theme.text }]}>{t.title}</Text>
+            <Text style={[s.tileSub, { color: theme.textMuted }]}>{t.sub}</Text>
+          </Pressable>
+        </ScanTarget>
       ))}
     </View>
   );
