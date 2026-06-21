@@ -150,6 +150,27 @@ export const listLessonRuns = (id: ID) =>
 // ---------- tutors ----------
 export const listTutorsForLearner = (_id: ID) => ok<Tutor[]>(fx.tutors);
 
+/** One agentic tutor turn → POST /api/brain/{learnerId}/turn. Real call (not a
+ * fixture): the returned utterance is generated in the learner's chosen language.
+ * Resolves to a Result so callers can fall back to a static prompt on error. */
+export async function tutorTurn(
+  learnerId: ID,
+  body: { tutorId?: string; subject?: string; signal: string; locale?: string },
+): Promise<Result<{ utterance: string; action: string }>> {
+  try {
+    const res = await fetch(`/api/brain/${encodeURIComponent(learnerId)}/turn`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const json = (await res.json()) as Result<{ utterance: string; action: string }>;
+    if (json?.status === "success") return json;
+    return { status: "error", error: { code: "TURN", message: "Turn unavailable", ref: "AIVO-5XX-turn" } };
+  } catch {
+    return { status: "error", error: { code: "TURN", message: "Network error", ref: "AIVO-5XX-turn" } };
+  }
+}
+
 // ---------- assessment ----------
 // Flipped → family-svc (parent_assessments.responses).
 export const getOrCreateParentAssessment = (id: ID) =>

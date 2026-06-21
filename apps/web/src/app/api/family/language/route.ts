@@ -3,6 +3,7 @@ import { authorize, ok, fail, guard } from "@/server/core/http";
 import { parseJson } from "@/server/core/validate";
 import { getDb } from "@/server/db/client";
 import { setFamilyLanguage, setLearnerLanguage } from "@/server/services/family/language";
+import { LOCALE_COOKIE } from "@/i18n/request";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -35,7 +36,12 @@ export async function POST(req: Request) {
       if (parsed.data.learnerId) {
         return ok(await setLearnerLanguage(db, auth.actor, parsed.data.learnerId, parsed.data.language, parsed.data.lock ?? true));
       }
-      return ok(await setFamilyLanguage(db, auth.actor, parsed.data.language));
+      const result = await setFamilyLanguage(db, auth.actor, parsed.data.language);
+      // The caller's own UI chrome follows the family choice (en/de shells today;
+      // other locales fall back to English chrome until their catalog ships).
+      const res = ok(result);
+      res.cookies.set(LOCALE_COOKIE, result.locale, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+      return res;
     } catch (e) {
       const msg = e instanceof Error ? e.message : "error";
       if (msg === "unsupported_language") return fail("VALIDATION", "Unsupported language", 400);

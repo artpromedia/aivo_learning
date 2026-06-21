@@ -143,3 +143,41 @@ export function buildLanguageDirective(locale: string): string {
   }
   return lines.join("\n");
 }
+
+// Common English function words — used to spot English text leaking into a
+// non-English response (the silent-revert bug class). Whole-word, lowercased.
+const ENGLISH_MARKERS =
+  /\b(the|you|your|you're|and|is|are|to|let's|let|keep|going|great|try|next|break|time|work|today|we'll|ready|watch|smaller|step|this|that|here|nice|good|effort)\b/gi;
+
+// Per-locale cue markers (diacritics + frequent function words) that strongly
+// indicate the text IS in that language. Presence of any cue means we do NOT
+// flag a mismatch — conservative, to avoid false positives on short utterances.
+const LOCALE_CUES: Record<string, RegExp> = {
+  de: /[äöüß]|\b(und|du|das|nicht|ist|wir|wie|dein|deine|machst|weiter|noch|einmal|schau|bereit|großartig|nächste|aufgabe|gemeinsam|pause)\b/i,
+  es: /[ñ¿¡áéíóú]|\b(el|la|los|las|que|y|está|tú|tu|vamos|sigue|gran|trabajo|intenta|juntos|pausa)\b/i,
+  fr: /[àâçéèêëîïôùû]|\b(le|les|la|tu|et|est|nous|vas|continue|essaie|prochaine|ensemble|bravo|pause)\b/i,
+  pt: /[ãõáéíóúâêç]|\b(o|os|as|que|está|você|vamos|continua|ótimo|trabalho|tente|juntos|pausa)\b/i,
+  zh: /[一-鿿]/,
+  ja: /[぀-ヿ一-鿿]/,
+  ko: /[가-힯]/,
+  ar: /[؀-ۿ]/,
+  hi: /[ऀ-ॿ]/,
+};
+
+/**
+ * Heuristic check that `text` is NOT in `expectedLocale` — the safety net for the
+ * silent-revert bug class (a model drifting back to English on a non-English turn).
+ * Conservative by design: only true when the text shows clear English markers AND
+ * zero cues for the expected language. Never flags when English is expected (English
+ * is the base) or for very short text.
+ */
+export function isLanguageMismatch(text: string, expectedLocale: string): boolean {
+  const code = normalizeLocale(expectedLocale);
+  if (code === DEFAULT_LOCALE) return false; // we don't police English (the base)
+  const t = (text ?? "").trim();
+  if (t.length < 8) return false; // too short to judge reliably
+  const cue = LOCALE_CUES[code];
+  if (cue && cue.test(t)) return false; // has expected-language cues → accept
+  const englishHits = (t.match(ENGLISH_MARKERS) ?? []).length;
+  return englishHits >= 2; // looks English, with no cue for the expected language
+}

@@ -72,11 +72,20 @@ export default function TutorStagePage() {
     correct: i === correctIndex,
   }));
 
-  const chips: { key: "notSure" | "explain" | "letsTry"; reply: string }[] = [
-    { key: "notSure", reply: t("replyUnsure") },
-    { key: "explain", reply: t("replyExplain") },
-    { key: "letsTry", reply: t("replyTry") },
+  const chips: { key: "notSure" | "explain" | "letsTry"; reply: string; signal: "unsure" | "explain" | "retry" }[] = [
+    { key: "notSure", reply: t("replyUnsure"), signal: "unsure" },
+    { key: "explain", reply: t("replyExplain"), signal: "explain" },
+    { key: "letsTry", reply: t("replyTry"), signal: "retry" },
   ];
+
+  // Show the static reply immediately (no loading gap), then upgrade to the real
+  // tutor utterance — generated in the learner's chosen language — if available.
+  const onChip = async (c: (typeof chips)[number]) => {
+    setReply(c.reply);
+    if (!tutor) return;
+    const r = await api.tutorTurn(LEARNER_ID, { tutorId: tutor.id, subject: tutor.subject, signal: c.signal });
+    if (r.status === "success" && r.data?.utterance) setReply(r.data.utterance);
+  };
 
   return (
     <div
@@ -190,7 +199,7 @@ export default function TutorStagePage() {
         {/* answer chips */}
         <div className="mb-4 ml-[58px] flex flex-wrap gap-2.5">
           {chips.map((c) => (
-            <button key={c.key} type="button" onClick={() => setReply(c.reply)} className="rounded-[14px] bg-[#EAF7EF] px-4 py-2.5 text-[13.5px] font-bold text-teal-600">
+            <button key={c.key} type="button" onClick={() => onChip(c)} className="rounded-[14px] bg-[#EAF7EF] px-4 py-2.5 text-[13.5px] font-bold text-teal-600">
               {t(c.key)}
             </button>
           ))}

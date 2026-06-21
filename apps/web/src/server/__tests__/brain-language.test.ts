@@ -5,7 +5,7 @@ import { DEFAULT_TENANT_ID as T } from "../core/rbac";
 import { runTutorTurn } from "../brain/orchestrator";
 import {
   normalizeLocale, resolveLocale, resolveLocaleOpt, effectiveLocale,
-  localeFromLanguageProfile, buildLanguageDirective, DEFAULT_LOCALE,
+  localeFromLanguageProfile, buildLanguageDirective, isLanguageMismatch, DEFAULT_LOCALE,
 } from "../brain/language";
 import { cannedUtterance } from "../brain/canned";
 import { AGENT_ACTIONS } from "../brain/tutors";
@@ -52,6 +52,21 @@ describe("brain/language — response-language directive", () => {
     const d = buildLanguageDirective("de");
     expect(d).toContain("Respond entirely in German");
     expect(d).toMatch(/gloss subject-specific vocabulary/i);
+  });
+});
+
+describe("brain/language — language-match safety net", () => {
+  it("flags clearly-English text on a non-English turn", () => {
+    expect(isLanguageMismatch("Keep going, you're doing great!", "de")).toBe(true);
+    expect(isLanguageMismatch("Let's take a quick movement break and come back fresh.", "de")).toBe(true);
+  });
+  it("accepts in-language text (expected-language cues present)", () => {
+    expect(isLanguageMismatch("Weiter so, du machst das großartig.", "de")).toBe(false);
+    expect(isLanguageMismatch("¡Sigue así, lo estás haciendo muy bien!", "es")).toBe(false);
+  });
+  it("never flags when English is expected, and ignores very short text", () => {
+    expect(isLanguageMismatch("Keep going, you're doing great!", "en")).toBe(false);
+    expect(isLanguageMismatch("ok", "de")).toBe(false);
   });
 });
 

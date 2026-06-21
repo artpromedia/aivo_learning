@@ -17,7 +17,7 @@ import { tutorForSubject, type FunctioningLevel, type AgentTool } from "./tutors
 import { planNextStep, type Observation, type SessionGoal } from "./planner";
 import { generate, hasModelAccess } from "./llm";
 import { screen } from "./guardrails";
-import { effectiveLocale, buildLanguageDirective, LANGUAGE_NAMES, type LanguageProfile } from "./language";
+import { effectiveLocale, buildLanguageDirective, isLanguageMismatch, LANGUAGE_NAMES, type LanguageProfile } from "./language";
 import { cannedUtterance } from "./canned";
 import { writeTrace } from "./trace";
 import { getSubjectContext, invokeSubjectTool } from "./subjectBrain";
@@ -112,6 +112,12 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
     });
     utterance = g.text;
     rung = g.grounded ? "deterministic" : "full";
+    // Language safety net: if the model drifted out of the learner's language,
+    // deliver the in-language canned line instead of leaking English.
+    if (!g.grounded && isLanguageMismatch(utterance, locale)) {
+      utterance = canned;
+      rung = "deterministic";
+    }
   }
 
   // SCREEN before delivery — nothing reaches the learner unscreened.
