@@ -1,0 +1,15 @@
+# Syft SBOM config — generates a Software Bill of Materials for the monorepo.
+output:
+  - "spdx-json"
+  - "cyclonedx-json"
+  - "syft-json"
+
+source:
+  name: "aivo-learning-enterprise-ready"
+  type: "directory"
+
+# Keep the SBOM focused on shipped dependencies.
+exclude:
+  - "**/node_modules/**/test/**"
+  - "**/*.test.*"
+  - "**/.aivo-data/**"

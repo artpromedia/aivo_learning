@@ -15,7 +15,8 @@
     "web": "pnpm --filter @aivo/web",
     "web:dev": "pnpm --filter @aivo/web dev",
     "web:build": "pnpm --filter @aivo/web build",
-    "web:test": "pnpm --filter @aivo/web test"
+    "web:test": "pnpm --filter @aivo/web test",
+    "setup:hooks": "bash scripts/setup-hooks.sh"
   },
   "devDependencies": {
     "turbo": "^2.5.0",

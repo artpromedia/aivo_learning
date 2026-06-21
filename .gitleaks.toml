@@ -1,0 +1,17 @@
+title = "aivo-learning-enterprise-ready gitleaks"
+
+# Uses the gitleaks default ruleset (covers AWS, GCP, GitHub, Stripe, private keys, JWTs, etc.).
+# No custom rules needed; add [[rules]] here only to extend coverage.
+
+[allowlist]
+description = "Files/paths that are safe by construction"
+paths = [
+  '''(.*?)(test|spec|fixture|seed|demo)(.*?)''',
+  '''pnpm-lock\.yaml''',
+  '''.*\.dc\.html''',
+]
+# Demo creds intentionally shipped for the local stack (never real secrets).
+regexes = [
+  '''Demo123!''',
+  '''parent@demo\.aivo''',
+]

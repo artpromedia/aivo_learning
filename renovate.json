@@ -1,0 +1,68 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Renovate config for the AIVO-LEARNING-ENTERPRISE-READY pnpm/turbo monorepo",
+  "extends": [
+    "config:recommended",
+    ":dependencyDashboard",
+    ":semanticPrefixFixDepsChoreOthers",
+    ":separateMajorReleases",
+    ":separateMultipleMajorReleases"
+  ],
+  "timezone": "UTC",
+  "schedule": ["before 6am on weekday"],
+  "prConcurrentLimit": 2,
+  "prHourlyLimit": 2,
+  "rebaseWhen": "conflicted",
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "schedule": ["at any time"]
+  },
+  "major": { "dependencyDashboardApproval": true, "automerge": false },
+  "minor": { "automerge": false },
+  "patch": { "automerge": false },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am on monday"]
+  },
+  "packageRules": [
+    {
+      "description": "Block majors for critical toolchain/security tooling",
+      "matchPackageNames": ["turbo", "next", "drizzle-orm", "vitest", "@commitlint/cli", "@commitlint/config-conventional"],
+      "major": { "enabled": false }
+    },
+    {
+      "description": "High-priority security updates land any time",
+      "matchCategories": ["security"],
+      "schedule": ["at any time"],
+      "prPriority": 10
+    },
+    {
+      "description": "Group the Node.js ecosystem",
+      "matchCategories": ["node"],
+      "groupName": "Node.js ecosystem"
+    },
+    {
+      "description": "Pin Node.js version updates (manual only)",
+      "matchDepNames": ["node"],
+      "enabled": false
+    },
+    {
+      "description": "Group the Python (ai/brain/curriculum svc) ecosystem",
+      "matchManagers": ["pip_requirements", "pyproject"],
+      "groupName": "Python ecosystem"
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Keep Node version in .nvmrc current",
+      "fileMatch": ["^\\.nvmrc$"],
+      "matchStrings": ["(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "node",
+      "datasourceTemplate": "node-version",
+      "versioningTemplate": "node"
+    }
+  ],
+  "ignorePaths": ["**/node_modules/**", "**/dist/**", "**/.next/**", "**/.aivo-data/**"]
+}

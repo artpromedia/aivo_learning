@@ -1,0 +1,3 @@
+#!/usr/bin/env sh
+# Format staged docs/workflow files (safe: no TS reflow). Config: .lintstagedrc.json
+npx --yes lint-staged
