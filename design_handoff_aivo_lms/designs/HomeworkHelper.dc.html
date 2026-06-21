@@ -42,7 +42,7 @@
     <!-- STEP 1: START -->
     <sc-if value="{{ isStart }}" hint-placeholder-val="{{ true }}">
     <div style="text-align:center;">
-      <img src="assets/mascot-coach.png" style="width:150px;height:auto;animation:bobL 4s ease-in-out infinite;">
+      <img src="assets/cloud-coach.png" style="width:150px;height:auto;animation:bobL 4s ease-in-out infinite;">
       <h1 style="font-family:'Fredoka';font-weight:700;font-size:34px;color:#1C1733;margin:6px 0 8px;">Got homework? Let’s do it together!</h1>
       <p style="font-size:16px;color:#5B5470;line-height:1.55;margin:0 auto 26px;max-width:420px;">Show me your worksheet and I’ll help you understand it — one step at a time. I never just give answers. 💜</p>
       <div style="display:flex;flex-direction:column;gap:12px;max-width:380px;margin:0 auto;">
@@ -75,7 +75,7 @@
     <!-- STEP 2b: SCANNING -->
     <sc-if value="{{ isScanning }}" hint-placeholder-val="{{ false }}">
     <div style="text-align:center;padding-top:30px;">
-      <img src="assets/mascot-coach.png" style="width:130px;height:auto;animation:bobL 1.6s ease-in-out infinite;">
+      <img src="assets/cloud-coach.png" style="width:130px;height:auto;animation:bobL 1.6s ease-in-out infinite;">
       <h1 style="font-family:'Fredoka';font-weight:700;font-size:26px;color:#1C1733;margin:10px 0 6px;">Reading your worksheet…</h1>
       <p style="font-size:15px;color:#5B5470;margin:0 0 20px;">Finding the questions so we can work through them.</p>
       <div style="max-width:300px;margin:0 auto;height:10px;border-radius:9999px;background:#ECE7F6;overflow:hidden;"><div style="height:100%;width:70%;border-radius:9999px;background:linear-gradient(90deg,#8B5CF6,#7C3AED);"></div></div>
@@ -104,13 +104,13 @@
     <div style="">
       <div style="display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #ECE7F6;border-radius:14px;padding:13px 18px;margin-bottom:18px;"><span style="width:30px;height:30px;border-radius:50%;background:#7C3AED;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none;">{{ qNum }}</span><div style="flex:1;"><div style="font-weight:800;font-size:15px;color:#1C1733;">{{ qText }}</div><div style="font-size:12.5px;color:#8A82A0;">Question {{ qNum }} of 3 · we’ll figure it out together</div></div></div>
       <div style="display:flex;gap:12px;margin-bottom:16px;">
-        <img src="assets/mascot-coach.png" style="width:46px;height:46px;flex:none;align-self:flex-start;">
+        <img src="assets/cloud-coach.png" style="width:46px;height:46px;flex:none;align-self:flex-start;">
         <div style="background:#fff;border:1px solid #ECE7F6;border-radius:4px 18px 18px 18px;padding:18px 20px;box-shadow:0 8px 22px rgba(60,40,110,0.06);"><div style="font-family:'Fredoka';font-weight:600;font-size:19px;line-height:1.35;color:#1C1733;">{{ hintTitle }}</div><div style="font-size:15px;color:#5B5470;font-weight:600;margin-top:6px;">{{ hintBody }}</div></div>
       </div>
       <div style="display:flex;flex-direction:column;gap:12px;margin:0 0 16px 58px;">
         <sc-for list="{{ workOptions }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.onClick }}" style="{{ o.cardStyle }}"><span style="flex:1;text-align:left;font-family:'Fredoka';font-weight:600;font-size:20px;color:#1C1733;">{{ o.label }}</span><sc-if value="{{ o.mark }}" hint-placeholder-val="{{ false }}"><span style="{{ o.markStyle }}">{{ o.markEl }}</span></sc-if></button></sc-for>
       </div>
-      <sc-if value="{{ hintShown }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:10px;margin:0 0 14px 58px;"><img src="assets/mascot-coach.png" style="width:38px;height:38px;flex:none;align-self:flex-start;"><div style="background:#F6F1FE;border:1px solid #E6DFF6;border-radius:4px 16px 16px 16px;padding:13px 15px;"><div style="font-size:13.5px;color:#3A2E5E;font-weight:600;line-height:1.5;">{{ hintText }}</div></div></div></sc-if>
+      <sc-if value="{{ hintShown }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:10px;margin:0 0 14px 58px;"><img src="assets/cloud-coach.png" style="width:38px;height:38px;flex:none;align-self:flex-start;"><div style="background:#F6F1FE;border:1px solid #E6DFF6;border-radius:4px 16px 16px 16px;padding:13px 15px;"><div style="font-size:13.5px;color:#3A2E5E;font-weight:600;line-height:1.5;">{{ hintText }}</div></div></div></sc-if>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-left:58px;">
         <span onClick="{{ giveHint }}" style="background:#FEF7E6;border-radius:13px;padding:10px 15px;font-weight:700;font-size:13px;color:#9A6A1F;cursor:pointer;">💡 Give me a hint</span>
         <span onClick="{{ explainDiff }}" style="background:#EAF4FE;border-radius:13px;padding:10px 15px;font-weight:700;font-size:13px;color:#2563EB;cursor:pointer;">❓ Explain differently</span>
@@ -122,7 +122,7 @@
     <!-- STEP 5: COMPLETE -->
     <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
     <div style="text-align:center;padding-top:10px;">
-      <img src="assets/mascot-coach.png" style="width:160px;height:auto;animation:bobL 4s ease-in-out infinite;">
+      <img src="assets/cloud-coach.png" style="width:160px;height:auto;animation:bobL 4s ease-in-out infinite;">
       <h1 style="font-family:'Fredoka';font-weight:700;font-size:32px;color:#1C1733;margin:8px 0 8px;">You finished your homework! 🎉</h1>
       <p style="font-size:16px;color:#5B5470;line-height:1.6;margin:0 auto 20px;max-width:400px;">You worked through all 3 questions yourself — I just helped you see the steps. That’s real learning!</p>
       <div style="display:inline-flex;align-items:center;gap:10px;background:#FEF7E6;border-radius:16px;padding:14px 24px;margin-bottom:24px;"><svg width="24" height="24" viewBox="0 0 24 24" fill="#F59E0B" stroke="#F59E0B" stroke-width="1.5" stroke-linejoin="round"><path d="m12 2 2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 18.5 6.1 20.8l1.2-6.6L2.5 9l6.6-.9z"/></svg><span style="font-family:'Fredoka';font-weight:700;font-size:18px;color:#9A6A1F;">+15 stars earned!</span></div>

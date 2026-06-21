@@ -239,7 +239,7 @@ export default function AssessmentPage() {
               <div className="animate-pop-in rounded-[20px_20px_20px_4px] bg-white p-5 text-[15px] font-semibold leading-relaxed text-[#4B4364] shadow-[0_12px_30px_rgba(60,40,110,0.1)]">
                 {t(`sections.${section.key}.say`)}
               </div>
-              <img src="/assets/mascot-coach.png" alt="" className="mx-auto -mt-1.5 block h-auto w-[150px] animate-floaty" aria-hidden />
+              <img src="/assets/cloud-coach.png" alt="" className="mx-auto -mt-1.5 block h-auto w-[150px] animate-floaty" aria-hidden />
             </div>
           </div>
         </div>

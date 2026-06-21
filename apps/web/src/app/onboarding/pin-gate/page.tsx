@@ -59,7 +59,7 @@ export default function PinGatePage() {
 
       <main className="grid flex-1 place-items-center px-6 pb-16 pt-2">
         <div className="w-[420px] max-w-full text-center">
-          <img src="/assets/mascot-coach.png" alt="" className="mx-auto h-[130px] w-auto animate-floaty" aria-hidden />
+          <img src="/assets/cloud-coach.png" alt="" className="mx-auto h-[130px] w-auto animate-floaty" aria-hidden />
           <div className="mt-1.5 flex items-center justify-center gap-2.5">
             <img src="/assets/avatar-noah.png" alt="" className="size-[34px] rounded-full object-cover" />
             <span className="font-heading text-lg font-semibold text-muted">{t("hi", { name })}</span>

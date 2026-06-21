@@ -31,7 +31,7 @@ export function AuthAside({
   heading,
   body,
   trust,
-  mascot = "/assets/mascot-coach.png",
+  mascot = "/assets/cloud-coach.png",
 }: {
   heading: string;
   body: string;

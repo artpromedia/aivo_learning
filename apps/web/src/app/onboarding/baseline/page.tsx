@@ -71,7 +71,7 @@ export default function BaselinePage() {
     return (
       <div className="font-rounded grid min-h-screen place-items-center bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] px-6 text-[#1C1733]">
         <div className="max-w-[520px] animate-pop-in rounded-[28px] bg-white px-9 py-11 text-center shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
-          <img src="/assets/mascot-coach.png" alt="" className="mx-auto h-[170px] w-auto animate-floaty" aria-hidden />
+          <img src="/assets/cloud-coach.png" alt="" className="mx-auto h-[170px] w-auto animate-floaty" aria-hidden />
           <h1 className="mt-2 font-heading text-[32px] font-bold text-[#1C1733]">{t("doneTitle")}</h1>
           <p className="mx-auto mb-5 mt-2 max-w-md text-base leading-relaxed text-[#5B5470]">
             {t("doneBody", { count: stars })}
@@ -119,7 +119,7 @@ export default function BaselinePage() {
       <main className="flex flex-1 items-center justify-center px-6 pb-16 sm:px-10">
         <div className="grid w-full max-w-[1400px] items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <div className="flex flex-col items-center">
-            <img src="/assets/mascot-coach.png" alt="" className="h-auto w-[230px] animate-floaty" aria-hidden />
+            <img src="/assets/cloud-coach.png" alt="" className="h-auto w-[230px] animate-floaty" aria-hidden />
             <div className="-mt-2.5 max-w-[420px] animate-pop-in rounded-[22px] bg-white px-[26px] py-6 shadow-[0_16px_40px_rgba(60,40,110,0.12)]">
               <div className="font-heading text-[23px] font-semibold leading-snug text-[#1C1733]">
                 {t(`questions.${q.keyKey}.pre`)}

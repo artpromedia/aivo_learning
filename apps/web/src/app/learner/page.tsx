@@ -27,7 +27,7 @@ export default async function LearnerHomePage() {
               <p className="mb-3 mt-1.5 text-base text-muted">{t("cloudIntro")}</p>
               <HearMeButton label={t("hearMe")} said={t("cloudIntro")} />
             </div>
-            <img src="/assets/mascot-coach.png" alt="" className="h-[140px] w-auto shrink-0 animate-floaty" aria-hidden />
+            <img src="/assets/cloud-coach.png" alt="" className="h-[140px] w-auto shrink-0 animate-floaty" aria-hidden />
           </div>
 
           <div className="relative my-4 overflow-hidden rounded-3xl border border-[#E4DDF4] bg-gradient-to-br from-[#EEE9FB] to-[#F3EEFE] px-7 py-7">

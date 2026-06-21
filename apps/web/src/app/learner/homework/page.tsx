@@ -67,7 +67,7 @@ export default function HomeworkHelperPage() {
       <main className="mx-auto max-w-[680px] px-6 pb-16 pt-[18px] sm:px-8">
         {step === "start" && (
           <div className="text-center">
-            <img src="/assets/mascot-coach.png" alt="" className="mx-auto h-[150px] w-auto animate-floaty motion-reduce:animate-none" aria-hidden />
+            <img src="/assets/cloud-coach.png" alt="" className="mx-auto h-[150px] w-auto animate-floaty motion-reduce:animate-none" aria-hidden />
             <h1 className="mt-1.5 font-heading text-[34px] font-bold text-ink">{t("start.title")}</h1>
             <p className="mx-auto mb-6 mt-2 max-w-md text-base leading-relaxed text-muted">{t("start.body")}</p>
             <div className="mx-auto flex max-w-sm flex-col gap-3">
@@ -115,7 +115,7 @@ export default function HomeworkHelperPage() {
 
         {step === "scanning" && (
           <div className="pt-8 text-center">
-            <img src="/assets/mascot-coach.png" alt="" className="mx-auto h-[130px] w-auto animate-floaty motion-reduce:animate-none" aria-hidden />
+            <img src="/assets/cloud-coach.png" alt="" className="mx-auto h-[130px] w-auto animate-floaty motion-reduce:animate-none" aria-hidden />
             <h1 className="mt-2.5 font-heading text-[26px] font-bold text-ink">{t("scanning.title")}</h1>
             <p className="mb-5 mt-1.5 text-[15px] text-muted">{t("scanning.body")}</p>
             <div className="mx-auto h-2.5 max-w-[300px] overflow-hidden rounded-full bg-[#ECE7F6]">
@@ -164,7 +164,7 @@ export default function HomeworkHelperPage() {
               </div>
             </div>
             <div className="mb-4 flex gap-3">
-              <img src="/assets/mascot-coach.png" alt="" className="size-[46px] shrink-0 self-start" aria-hidden />
+              <img src="/assets/cloud-coach.png" alt="" className="size-[46px] shrink-0 self-start" aria-hidden />
               <div className="rounded-[4px_18px_18px_18px] border border-subtle bg-white px-5 py-[18px] shadow-[0_8px_22px_rgba(60,40,110,0.06)]">
                 <div className="font-heading text-[19px] font-semibold leading-snug text-ink">{t(`questions.${qk}.hintTitle`)}</div>
                 <div className="mt-1.5 text-[15px] font-semibold text-muted">{t(`questions.${qk}.hintBody`)}</div>
@@ -193,7 +193,7 @@ export default function HomeworkHelperPage() {
             </div>
             {hint && (
               <div className="mb-3.5 ml-[58px] flex gap-2.5">
-                <img src="/assets/mascot-coach.png" alt="" className="size-[38px] shrink-0 self-start" aria-hidden />
+                <img src="/assets/cloud-coach.png" alt="" className="size-[38px] shrink-0 self-start" aria-hidden />
                 <div className="rounded-[4px_16px_16px_16px] border border-[#E6DFF6] bg-[#F6F1FE] px-4 py-3.5 text-[13.5px] font-semibold leading-relaxed text-[#3A2E5E]">{hint}</div>
               </div>
             )}
@@ -207,7 +207,7 @@ export default function HomeworkHelperPage() {
 
         {step === "done" && (
           <div className="pt-2.5 text-center">
-            <img src="/assets/mascot-coach.png" alt="" className="mx-auto h-[160px] w-auto animate-floaty motion-reduce:animate-none" aria-hidden />
+            <img src="/assets/cloud-coach.png" alt="" className="mx-auto h-[160px] w-auto animate-floaty motion-reduce:animate-none" aria-hidden />
             <h1 className="mt-2 font-heading text-[32px] font-bold text-ink">{t("done.title")}</h1>
             <p className="mx-auto mb-5 mt-2 max-w-md text-base leading-relaxed text-muted">{t("done.body")}</p>
             <div className="mb-6 inline-flex items-center gap-2.5 rounded-2xl bg-amber-50 px-6 py-3.5">
