@@ -111,6 +111,39 @@ export function courseSchema(opts: { name: string; description: string; subject:
   };
 }
 
+/** Build a Service node (used for the For Families / For Schools pages). */
+export function serviceSchema(opts: { name: string; description: string; path: string; audience: string }) {
+  return {
+    "@type": "Service",
+    name: opts.name,
+    description: opts.description,
+    url: abs(opts.path),
+    provider: { "@id": `${SITE_URL}/#organization` },
+    serviceType: "Adaptive AI learning platform",
+    audience: { "@type": "Audience", audienceType: opts.audience },
+    areaServed: "US",
+  };
+}
+
+/** Build a Product node with an offer per pricing tier (skips non-numeric "Custom"). */
+export function pricingProductSchema(opts: { name: string; description: string; path: string; tiers: { name: string; price: string; per: string }[] }) {
+  const offers = opts.tiers.map((tier) => {
+    const amount = tier.price.replace(/[^0-9.]/g, "");
+    const base = { "@type": "Offer", name: tier.name, category: tier.per?.includes("mo") ? "subscription" : undefined, url: abs(opts.path) };
+    return amount
+      ? { ...base, price: amount, priceCurrency: "USD", availability: "https://schema.org/InStock" }
+      : { ...base, priceSpecification: { "@type": "PriceSpecification", priceCurrency: "USD", description: "Custom pricing" } };
+  });
+  return {
+    "@type": "Product",
+    name: opts.name,
+    description: opts.description,
+    url: abs(opts.path),
+    brand: { "@id": `${SITE_URL}/#organization` },
+    offers,
+  };
+}
+
 /** Build a HowTo from ordered steps. */
 export function howToSchema(opts: { name: string; description: string; steps: { title: string; text: string }[] }) {
   return {

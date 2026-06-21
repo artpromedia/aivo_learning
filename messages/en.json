@@ -3320,62 +3320,335 @@
       "ctaSecondaryHref": "/how-it-works"
     },
     "families": {
-      "eyebrow": "For Parents",
-      "title": "For Parents",
-      "sub": "Turn homework tears into triumphs",
-      "body": "See how your child learns best, follow real progress, and collaborate with their whole care team.",
-      "cards": [
-        {
-          "emoji": "💜",
-          "title": "Understand your child",
-          "body": "Insights into how their brain works — strengths, interests, and what helps them focus."
-        },
-        {
-          "emoji": "📈",
-          "title": "Follow real progress",
-          "body": "Clear dashboards and IEP-aligned goals, with plain-language summaries after every session."
-        },
-        {
-          "emoji": "🤝",
-          "title": "Collaborate with the team",
-          "body": "Invite teachers, therapists, and caregivers to the same calm, private workspace."
-        }
-      ],
-      "ctaTitle": "Start free for your family",
-      "ctaBody": "A gentler way to learn for your child — 30 days free, no credit card.",
-      "cta": "Start Free Trial"
+      "meta": {
+        "title": "AIVO for Families — Adaptive Learning Support for Neurodiverse Kids",
+        "description": "See how AIVO helps your child learn with a private Virtual Brain, 14 patient AI tutors, a calm space, and IEP-aligned progress you can follow. Start a 30-day free trial.",
+        "keywords": "learning app for neurodiverse kids, homework help, special education at home, IEP tracking for parents, autism ADHD learning, K-8"
+      },
+      "breadcrumb": "For families",
+      "hero": {
+        "eyebrow": "For families",
+        "title": "Turn homework tears into triumphs",
+        "sub": "AIVO gives your child a calm, private place to learn — with tutors that adapt to how they think, and progress you can finally see and understand.",
+        "ctaPrimary": "Start free",
+        "ctaPrimaryHref": "/signup",
+        "ctaSecondary": "See how it works",
+        "ctaSecondaryHref": "/how-it-works",
+        "trust": "30-day free trial · No credit card · Built for children's privacy",
+        "highlights": [
+          {
+            "value": "14",
+            "label": "patient AI tutors"
+          },
+          {
+            "value": "Calm",
+            "label": "sensory-friendly by default"
+          },
+          {
+            "value": "IEP",
+            "label": "aligned progress"
+          }
+        ]
+      },
+      "answer": {
+        "eyebrow": "In short",
+        "q": "How does AIVO help my child?",
+        "a": "AIVO builds a private Virtual Brain — a model of how your child learns best — and 14 patient AI tutors teach to it, adapting pace, examples, and sensory load in real time. There are no timers and no pressure, a Calm Space is always one tap away, and you follow real progress in plain language, aligned to your child's IEP goals. Your child's data is never sold or used to train outside AI models.",
+        "facts": [
+          "A calm, low-distraction space with no time pressure",
+          "Tutors adapt to your child's pace and interests",
+          "Plain-language progress after every session",
+          "IEP-aligned goals you can share with the team",
+          "COPPA-aligned; no ads, no third-party model training"
+        ]
+      },
+      "features": {
+        "title": "Everything your family needs",
+        "sub": "Built for real homes, real routines, and real kids.",
+        "items": [
+          {
+            "title": "Understand your child",
+            "body": "See how their brain works — strengths, interests, and what helps them focus."
+          },
+          {
+            "title": "Patient AI tutors",
+            "body": "14 subject tutors that never rush, never judge, and always adapt."
+          },
+          {
+            "title": "A calm space, always",
+            "body": "Sensory-friendly modes and a Calm Space for when things feel like too much."
+          },
+          {
+            "title": "Follow real progress",
+            "body": "Clear dashboards and plain-language summaries after every session."
+          },
+          {
+            "title": "IEP-aligned goals",
+            "body": "Track the goals your child already has, and share progress with their team."
+          },
+          {
+            "title": "One private workspace",
+            "body": "Invite teachers, therapists, and caregivers into the same calm space."
+          }
+        ]
+      },
+      "band": {
+        "dark": false,
+        "eyebrow": "Safe by design",
+        "title": "A place you can feel good about",
+        "sub": "Calm, private, and free of the things that overwhelm.",
+        "items": [
+          {
+            "title": "No ads, ever",
+            "body": "Learner surfaces show no third-party advertising."
+          },
+          {
+            "title": "Private by default",
+            "body": "Data is encrypted and never sold or rented."
+          },
+          {
+            "title": "No pressure",
+            "body": "No timers, no streaks to lose, no leaderboards."
+          },
+          {
+            "title": "You're in control",
+            "body": "Access, export, or delete your family's data anytime."
+          }
+        ],
+        "links": [
+          {
+            "label": "Privacy Policy",
+            "href": "/privacy"
+          },
+          {
+            "label": "Trust Center",
+            "href": "/trust"
+          }
+        ]
+      },
+      "faq": {
+        "title": "Family questions",
+        "sub": "What parents and caregivers ask most.",
+        "items": [
+          {
+            "q": "What ages is AIVO for?",
+            "a": "AIVO is designed for K–8 learners, with a special focus on neurodiverse children who benefit from calm, adaptive, sensory-aware learning."
+          },
+          {
+            "q": "Do I need a diagnosis or IEP to use AIVO?",
+            "a": "No. AIVO helps any learner who benefits from a calmer, more personalized approach — a diagnosis or IEP is not required."
+          },
+          {
+            "q": "Is AIVO safe and private for my child?",
+            "a": "Yes. AIVO is built to align with COPPA, shows no ads on learner surfaces, encrypts data, and never uses your child's data to train third-party AI models."
+          },
+          {
+            "q": "Can my child's teacher or therapist join?",
+            "a": "Yes. You can invite teachers, therapists, and caregivers into the same private workspace to collaborate on goals and progress."
+          },
+          {
+            "q": "How much does it cost?",
+            "a": "Families can start with a 30-day free trial, no credit card required. Plans start at $19/month — see the pricing page for details."
+          },
+          {
+            "q": "How is this different from a regular learning app?",
+            "a": "AIVO builds a private model of how your child learns and adapts every session to it, with sensory-friendly design and IEP-aligned progress — not one-size-fits-all lessons."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Start free for your family",
+        "body": "A gentler way to learn for your child — 30 days free, no credit card.",
+        "primary": "Start free",
+        "primaryHref": "/signup",
+        "secondary": "See pricing",
+        "secondaryHref": "/pricing"
+      }
     },
     "schools": {
-      "eyebrow": "For Schools",
-      "title": "For Schools",
-      "sub": "Scalable, aligned support for every IEP",
-      "body": "Differentiate instruction across the district with calm, neuro-affirming tools educators love.",
-      "cards": [
-        {
-          "emoji": "🏫",
-          "title": "District-wide rollout",
-          "body": "Provision schools, admins, and seats centrally — with SIS rostering and SSO."
-        },
-        {
-          "emoji": "📋",
-          "title": "IEP-aligned by default",
-          "body": "Differentiate instruction for every learner and track goal attainment across classes."
-        },
-        {
-          "emoji": "🛡️",
-          "title": "Privacy-first",
-          "body": "Designed for COPPA-aware, FERPA-aware, SOC 2-aligned student-data practices."
-        }
-      ],
-      "ctaTitle": "Bring AIVO to your district",
-      "ctaBody": "Book a demo to see how AIVO supports special education at scale.",
-      "cta": "Book a Demo"
+      "meta": {
+        "title": "AIVO for Schools & Districts — Special Education Software at Scale",
+        "description": "AIVO helps districts deliver IEP-aligned, neuro-affirming learning at scale — with SSO and rostering, role-based admin, COPPA/FERPA alignment, and a SOC 2 program in progress.",
+        "keywords": "special education software, district edtech, IEP software, FERPA compliant learning platform, SSO rostering, MTSS, K-8 districts"
+      },
+      "breadcrumb": "For schools",
+      "hero": {
+        "eyebrow": "For schools & districts",
+        "title": "Scalable, aligned support for every IEP",
+        "sub": "Give every learner a personalized, neuro-affirming experience — and give your teams the rostering, controls, and reporting a district rollout requires.",
+        "ctaPrimary": "Talk to our team",
+        "ctaPrimaryHref": "/contact",
+        "ctaSecondary": "How AIVO works",
+        "ctaSecondaryHref": "/how-it-works",
+        "trust": "COPPA- and FERPA-aligned · SSO & rostering · DPA available",
+        "highlights": [
+          {
+            "value": "SSO",
+            "label": "& class rostering"
+          },
+          {
+            "value": "IEP",
+            "label": "aligned by default"
+          },
+          {
+            "value": "FERPA",
+            "label": "school-official model"
+          }
+        ]
+      },
+      "answer": {
+        "eyebrow": "In short",
+        "q": "How does AIVO work for schools and districts?",
+        "a": "AIVO gives every student a private Virtual Brain and 14 adaptive tutors that personalize learning and map to IEP goals, while administrators get centralized provisioning, SSO and class rostering, role-based dashboards, and progress reporting. AIVO operates as a school official under FERPA, aligns with COPPA, and offers a District Agreement and Data Processing Addendum. Student data is never sold or used to train third-party AI models.",
+        "facts": [
+          "Personalized, IEP-aligned learning for every student",
+          "SSO and class rostering for district identity systems",
+          "Role-based admin for districts, schools, and teachers",
+          "COPPA- and FERPA-aligned; DPA available",
+          "No third-party model training on student data"
+        ]
+      },
+      "features": {
+        "title": "Built for district rollout",
+        "sub": "From a single classroom to the whole district.",
+        "items": [
+          {
+            "title": "District-wide provisioning",
+            "body": "Provision schools, admins, and seats centrally with SSO and rostering."
+          },
+          {
+            "title": "IEP-aligned by default",
+            "body": "Differentiate for every learner and track goal attainment across classes."
+          },
+          {
+            "title": "Role-based dashboards",
+            "body": "The right visibility for teachers, schools, and district leaders."
+          },
+          {
+            "title": "Progress & reporting",
+            "body": "Evidence-based progress monitoring for reviews and accountability."
+          },
+          {
+            "title": "Neuro-affirming by design",
+            "body": "Calm, sensory-aware learning that meets students where they are."
+          },
+          {
+            "title": "Implementation support",
+            "body": "Onboarding and a dedicated success manager for district plans."
+          }
+        ]
+      },
+      "band": {
+        "dark": true,
+        "eyebrow": "Security & compliance",
+        "title": "Trusted with student data",
+        "sub": "The privacy, security, and governance procurement and IT teams expect.",
+        "items": [
+          {
+            "title": "Privacy & compliance",
+            "body": "COPPA- and FERPA-aligned, with a District Agreement and DPA for institutions."
+          },
+          {
+            "title": "Security",
+            "body": "Encryption in transit and at rest, MFA and role-based access, SOC 2 in progress."
+          },
+          {
+            "title": "SSO & rostering",
+            "body": "Sign-in and class rostering designed to fit district identity and roster systems."
+          },
+          {
+            "title": "Accessibility",
+            "body": "A WCAG 2.2 AA target across the platform, with VPAT available on request."
+          },
+          {
+            "title": "Data governance",
+            "body": "Clear retention, de-identification, and sub-processor practices."
+          },
+          {
+            "title": "AI you can trust",
+            "body": "Human oversight, content filtering, and no third-party model training."
+          }
+        ],
+        "links": [
+          {
+            "label": "Security",
+            "href": "/security"
+          },
+          {
+            "label": "Trust Center",
+            "href": "/trust"
+          },
+          {
+            "label": "Accessibility",
+            "href": "/accessibility"
+          }
+        ]
+      },
+      "faq": {
+        "title": "District questions",
+        "sub": "What administrators and IT teams ask most.",
+        "items": [
+          {
+            "q": "Is AIVO FERPA and COPPA compliant?",
+            "a": "AIVO is built to align with FERPA and COPPA. It operates as a 'school official' under FERPA and offers a District Agreement and Data Processing Addendum with the addenda many states require."
+          },
+          {
+            "q": "Does AIVO support SSO and rostering?",
+            "a": "Yes. AIVO supports single sign-on and class rostering designed to fit district identity and roster systems for centralized provisioning."
+          },
+          {
+            "q": "How does AIVO handle student data?",
+            "a": "Student data is encrypted in transit and at rest, never sold or rented, and never used to train third-party AI models. Retention, de-identification, and sub-processors are documented in the Trust Center."
+          },
+          {
+            "q": "Is AIVO accessible?",
+            "a": "AIVO targets WCAG 2.2 AA across the platform and can provide VPAT documentation on request."
+          },
+          {
+            "q": "How is AIVO deployed across a district?",
+            "a": "Districts provision schools, admins, and seats centrally, with role-based dashboards and onboarding support. A dedicated success manager is included on district plans."
+          },
+          {
+            "q": "What does it cost for schools?",
+            "a": "School and district pricing is tailored to size and needs and includes a District Agreement. Talk to our team for a quote."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Bring AIVO to your district",
+        "body": "Talk to our team to see how AIVO supports special education at scale — and request a DPA.",
+        "primary": "Talk to our team",
+        "primaryHref": "/contact",
+        "secondary": "See pricing",
+        "secondaryHref": "/pricing"
+      }
     },
     "pricing": {
+      "meta": {
+        "title": "AIVO Pricing — Plans for Families, Schools & Districts",
+        "description": "Simple AIVO pricing: start with a 30-day free trial, no credit card. Family plans from $19/month; custom plans for schools and districts. Cancel anytime.",
+        "keywords": "AIVO pricing, special education software pricing, learning app cost, family plan, school district pricing"
+      },
+      "breadcrumb": "Pricing",
       "eyebrow": "Pricing",
       "title": "Pricing",
-      "sub": "Simple plans for families and schools",
-      "body": "Start free for 30 days. Pick the plan that fits — upgrade, downgrade, or cancel anytime.",
+      "hero": {
+        "eyebrow": "Pricing",
+        "title": "Simple plans for families and schools",
+        "sub": "Start with a 30-day free trial — no credit card. Pick the plan that fits, and change or cancel anytime."
+      },
+      "answer": {
+        "eyebrow": "In short",
+        "q": "How much does AIVO cost?",
+        "a": "Families can start AIVO with a 30-day free trial and no credit card. Paid family plans start at $19/month for one learner, or $29/month for up to four learners with care-team collaboration and IEP goal tracking. Schools and districts get custom pricing tailored to size and needs, with SSO, rostering, admin controls, and a Data Processing Addendum. Every plan can be changed or cancelled anytime.",
+        "facts": [
+          "30-day free trial, no credit card",
+          "Family plans from $19/month",
+          "Up to 4 learners on Family Plus",
+          "Custom plans for schools and districts",
+          "Change or cancel anytime"
+        ]
+      },
       "popular": "Most popular",
       "tiers": [
         {
@@ -3423,7 +3696,57 @@
           "featured": false
         }
       ],
-      "disclaimer": "All plans include a 30-day free trial · No credit card required · Cancel anytime."
+      "includes": {
+        "title": "Every plan includes",
+        "sub": "The essentials are never an upsell.",
+        "items": [
+          "All 14 AI tutors and the Cloud Coach",
+          "A private Virtual Brain per learner",
+          "Sensory-friendly Calm Space",
+          "Plain-language progress dashboards",
+          "COPPA-aligned privacy, with no ads",
+          "No third-party model training"
+        ]
+      },
+      "faq": {
+        "title": "Pricing & billing questions",
+        "sub": "The practical details, up front.",
+        "items": [
+          {
+            "q": "Is there really a free trial?",
+            "a": "Yes — every plan includes a 30-day free trial with no credit card required. You will not be charged unless you choose to continue."
+          },
+          {
+            "q": "Can I change or cancel my plan?",
+            "a": "Yes. You can upgrade, downgrade, or cancel anytime, and changes take effect at your next billing date."
+          },
+          {
+            "q": "How many children can use one plan?",
+            "a": "The Family plan covers one learner; Family Plus covers up to four learners. Schools and districts get unlimited learners under a custom plan."
+          },
+          {
+            "q": "Do you offer school and district pricing?",
+            "a": "Yes. School and district pricing is custom and based on size and needs, and includes SSO, rostering, admin, reporting, and a DPA. Talk to our team for a quote."
+          },
+          {
+            "q": "What payment methods do you accept?",
+            "a": "Paid plans are billed by card. District plans can be arranged through your institution's procurement process."
+          },
+          {
+            "q": "Will my price change unexpectedly?",
+            "a": "Your plan price is shown before you subscribe. We'll always tell you in advance of any change, and you can cancel anytime."
+          }
+        ]
+      },
+      "disclaimer": "All plans include a 30-day free trial · No credit card required · Cancel anytime.",
+      "finalCta": {
+        "title": "Find the plan that fits your learner",
+        "body": "Start free in minutes, or talk to our team about your school or district.",
+        "primary": "Start free",
+        "primaryHref": "/signup",
+        "secondary": "Talk to our team",
+        "secondaryHref": "/contact"
+      }
     },
     "back": "Back to home",
     "pages": {
