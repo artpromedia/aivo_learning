@@ -12,7 +12,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
 import { NewsletterForm } from "@/components/marketing/NewsletterForm";
 import { JsonLd } from "@/components/marketing/JsonLd";
-import { TUTORS } from "@/lib/tutors";
+import { localizedTutors } from "@/lib/tutors-i18n";
 import { SITE_URL, SITE_NAME, abs, organizationSchema, websiteSchema, softwareApplicationSchema, localizedAlternates } from "@/lib/seo";
 import { ogLocale } from "@/i18n/config";
 
@@ -45,6 +45,7 @@ export default async function MarketingLandingPage() {
   const user = await getCurrentUser();
   if (user) redirect(roleHome(user.role));
   const t = await getTranslations("marketing");
+  const tutors = await localizedTutors();
 
   const safeCards = t.raw("safeSpace.cards") as { emoji: string; title: string; body: string }[];
   const ecoCards = t.raw("ecosystem.cards") as { emoji: string; title: string; body: string; href: string }[];
@@ -223,8 +224,8 @@ export default async function MarketingLandingPage() {
             <div className="rounded-[22px] border border-[#EFEAF8] bg-white p-7 shadow-card lg:col-span-2">
               <PillarTile i={1} />
               <div className="mt-4 flex flex-wrap gap-1.5">
-                {TUTORS.slice(0, 6).map((tu) => <span key={tu.slug} className="grid size-8 place-items-center rounded-lg text-base" style={{ background: tu.bg }} aria-hidden>{tu.emoji}</span>)}
-                <span className="grid size-8 place-items-center rounded-lg bg-[#F4F1FB] text-[11px] font-extrabold text-[#6B5E9E]">+{TUTORS.length - 6}</span>
+                {tutors.slice(0, 6).map((tu) => <span key={tu.slug} className="grid size-8 place-items-center rounded-lg text-base" style={{ background: tu.bg }} aria-hidden>{tu.emoji}</span>)}
+                <span className="grid size-8 place-items-center rounded-lg bg-[#F4F1FB] text-[11px] font-extrabold text-[#6B5E9E]">+{tutors.length - 6}</span>
               </div>
             </div>
             {/* sensory + IEP */}
@@ -324,7 +325,7 @@ export default async function MarketingLandingPage() {
             <p className="mx-auto mt-2 max-w-xl text-[16px] text-muted">{t("tutorsPage.directory.sub")}</p>
           </div>
           <div className="mt-8 flex flex-wrap justify-center gap-2.5">
-            {TUTORS.map((tu) => (
+            {tutors.map((tu) => (
               <Link key={tu.slug} href={`/tutors/${tu.slug}`} className="group inline-flex items-center gap-2 rounded-pill border border-subtle bg-white py-2 pl-2 pr-3.5 shadow-card transition hover:-translate-y-0.5 hover:shadow-purple">
                 <span className="grid size-7 place-items-center rounded-full text-[15px]" style={{ background: tu.bg }} aria-hidden>{tu.emoji}</span>
                 <span className="text-[13.5px] font-extrabold text-ink">{tu.name}</span>
