@@ -5,6 +5,8 @@ import { C, FONT, GRADIENT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@
 import type { Role } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { Icon } from "@mobile/icons";
+import { Onboarding } from "@mobile/screens/Onboarding";
+import { PinGate } from "@mobile/screens/PinGate";
 
 const LOGO = require("@assets/aivo-logo-purple.png");
 const CLOUD = require("@assets/cloud-coach.png");
@@ -31,7 +33,12 @@ export function Login() {
   const { login } = useApp();
   const [mode, setMode] = React.useState<"adult" | "learner">("adult");
   const [role, setRole] = React.useState<Role>("parent");
+  const [view, setView] = React.useState<"signin" | "onboarding" | "pin">("signin");
+  const [profile, setProfile] = React.useState(PROFILES[0]);
   const label = ADULT_ROLES.find((r) => r.role === role)?.label ?? "Parent";
+
+  if (view === "onboarding") return <Onboarding onDone={() => login("parent")} onCancel={() => setView("signin")} />;
+  if (view === "pin") return <PinGate name={profile.name} bg={profile.bg} onUnlock={() => login("learner")} onExit={() => setView("signin")} />;
 
   return (
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
@@ -98,6 +105,9 @@ export function Login() {
 
             <View style={s.divider}><View style={s.line} /><Text style={s.or}>or</Text><View style={s.line} /></View>
             <Pressable style={s.sso}><Text style={s.ssoText}>Continue with your school or district SSO</Text></Pressable>
+            <Pressable onPress={() => setView("onboarding")} style={s.newAcct}>
+              <Text style={s.newAcctText}>New to AIVO? <Text style={{ color: C.primary, fontWeight: "800" }}>Create an account</Text></Text>
+            </Pressable>
           </>
         ) : (
           <>
@@ -106,7 +116,7 @@ export function Login() {
             <Image source={CLOUD} style={s.cloud} />
             <View style={s.profileGrid}>
               {PROFILES.map((p) => (
-                <Pressable key={p.name} onPress={() => login("learner")} accessibilityRole="button" style={s.profile}>
+                <Pressable key={p.name} onPress={() => { setProfile(p); setView("pin"); }} accessibilityRole="button" style={s.profile}>
                   <View style={[s.profileAvatar, { backgroundColor: p.bg }]}><Text style={s.profileInitial}>{p.name[0]}</Text></View>
                   <Text style={s.profileName}>{p.name}</Text>
                 </Pressable>
@@ -160,6 +170,8 @@ const s = StyleSheet.create({
   profileAvatar: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
   profileInitial: { color: "#fff", fontWeight: "800", fontSize: 22 },
   profileName: { fontWeight: "800", fontSize: 14, color: C.ink },
-  secure: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 18, paddingTop: 14, borderTopWidth: 1, borderTopColor: C.slateBorderSoft },
+  newAcct: { alignItems: "center", paddingVertical: 14 },
+  newAcctText: { fontSize: 14, color: C.slateMuted, fontWeight: "700" },
+  secure: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4, paddingTop: 14, borderTopWidth: 1, borderTopColor: C.slateBorderSoft },
   secureText: { flex: 1, fontSize: 12, color: C.slateMutedLight, lineHeight: 17 },
 });
