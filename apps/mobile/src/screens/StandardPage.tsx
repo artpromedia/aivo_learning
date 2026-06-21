@@ -29,6 +29,8 @@ export function StandardPage({ tablet }: { tablet?: boolean }) {
         setDetail({ kind: "learner", id, title: item.title });
         setScreen("learner-detail");
       }
+    : screen === "settings" && (role === "parent" || role === "caregiver")
+    ? (item: { title: string }) => { if (/plan|billing/i.test(item.title)) setScreen("billing"); }
     : undefined;
 
   return (
@@ -44,7 +46,7 @@ function ScreenBody({ screen, data, tablet, onItemPress }: { screen: string; dat
     case "messages": return <ThreadList sections={data.sections} />;
     case "calendar": return <Agenda sections={data.sections} />;
     case "reports": return <DocumentList sections={data.sections} />;
-    case "settings": return <SettingsList sections={data.sections} />;
+    case "settings": return <SettingsList sections={data.sections} onItemPress={onItemPress} />;
     case "progress":
     case "iep":
     case "goals": return <ProgressList sections={data.sections} />;

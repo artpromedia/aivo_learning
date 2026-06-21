@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View, Text, Switch, StyleSheet } from "react-native";
+import { View, Text, Switch, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { Avatar, EmojiTile, Tag, Card, HeadingText } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
@@ -96,8 +96,8 @@ export function DocumentList({ sections }: { sections: PageSection[] }) {
   );
 }
 
-/** Settings → grouped list rows; notification-ish rows get a switch. */
-export function SettingsList({ sections }: { sections: PageSection[] }) {
+/** Settings → grouped list rows; notification-ish rows get a switch; others can navigate. */
+export function SettingsList({ sections, onItemPress }: { sections: PageSection[]; onItemPress?: (item: PageItem) => void }) {
   return (
     <View style={{ gap: 14 }}>
       {sections.map((sec, si) => (
@@ -106,8 +106,8 @@ export function SettingsList({ sections }: { sections: PageSection[] }) {
           <Card style={{ padding: 6 }}>
             {sec.items.map((it, i) => {
               const toggle = /notif|push|email|reminder/i.test(it.title + " " + (it.sub || ""));
-              return (
-                <View key={i} style={[s.setRow, i < sec.items.length - 1 && s.divider]}>
+              const row = (
+                <>
                   <EmojiTile emoji={it.icon || "⚙️"} bg={C.slateBorderSoft} size={34} />
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={s.title} numberOfLines={1}>{it.title}</Text>
@@ -118,8 +118,13 @@ export function SettingsList({ sections }: { sections: PageSection[] }) {
                   ) : (
                     <Icon name="chevron" size={16} color={C.slateMutedLight} />
                   )}
-                </View>
+                </>
               );
+              const last = i === sec.items.length - 1;
+              if (onItemPress && !toggle) {
+                return <Pressable key={i} accessibilityRole="button" onPress={() => onItemPress(it)} style={[s.setRow, !last && s.divider]}>{row}</Pressable>;
+              }
+              return <View key={i} style={[s.setRow, !last && s.divider]}>{row}</View>;
             })}
           </Card>
         </View>

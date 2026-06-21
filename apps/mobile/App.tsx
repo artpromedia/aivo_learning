@@ -25,6 +25,7 @@ import { StandardPage } from "@mobile/screens/StandardPage";
 import { LearnerDetail } from "@mobile/screens/LearnerDetail";
 import { CareTeam } from "@mobile/screens/CareTeam";
 import { CaregiverHome } from "@mobile/screens/CaregiverHome";
+import { Billing } from "@mobile/screens/Billing";
 
 /** Learner app — header + card-driven nav on phone; left nav rail + capped 2-col on tablet. */
 function LearnerApp({ tablet }: { tablet: boolean }) {
@@ -70,6 +71,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
   const body =
     screen === "learner-detail" ? <LearnerDetail tablet={tablet} /> :
     screen === "care-team" ? <CareTeam tablet={tablet} /> :
+    screen === "billing" ? <Billing tablet={tablet} /> :
     role === "caregiver" && screen === "home" ? <CaregiverHome tablet={tablet} /> :
     <StandardPage tablet={tablet} />;
   const header = (
