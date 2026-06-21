@@ -2651,6 +2651,11 @@
     }
   },
   "marketing": {
+    "homeMeta": {
+      "title": "AIVO Learning — Adaptive AI Learning for Neurodiverse K–8",
+      "description": "AIVO builds a private Virtual Brain for every learner and 14 AI tutors that adapt in real time — with IEP-aligned progress for families, teachers, and schools. Start free.",
+      "keywords": "adaptive learning, neurodiverse education, AI tutor, special education software, IEP goal tracking, COPPA, FERPA, WCAG 2.2 AA, K-8 learning platform"
+    },
     "nav": {
       "howItWorks": "How it works",
       "tutors": "AI Tutors",
@@ -3201,10 +3206,114 @@
       }
     },
     "tutorsPage": {
-      "eyebrow": "Meet the AI tutors",
-      "title": "Meet the AI tutors",
-      "sub": "Fourteen patient guides, one for every subject",
-      "body": "Each tutor knows its domain and learns how your child learns — never rushing, always kind."
+      "meta": {
+        "title": "Meet the AIVO AI Tutors — 14 Adaptive Subject Guides for K–8",
+        "description": "Explore AIVO's 14 AI tutors — from Nova for math to Sage for reading. Each teaches to your child's Virtual Brain, adapting pace, examples, and sensory load, with IEP-aligned progress.",
+        "keywords": "AI tutors, adaptive tutoring, math tutor, reading tutor, science tutor, special education, neurodiverse learning, K-8 tutoring"
+      },
+      "breadcrumb": "AI tutors",
+      "hero": {
+        "eyebrow": "AI tutors",
+        "title": "Fourteen patient tutors. One for every subject.",
+        "sub": "Each AIVO tutor knows its domain and teaches to your child's Virtual Brain — adapting examples, pace, and sensory load in real time. No rushing, always kind.",
+        "ctaPrimary": "Start free",
+        "ctaPrimaryHref": "/signup",
+        "ctaSecondary": "How AIVO works",
+        "ctaSecondaryHref": "/how-it-works",
+        "trust": "Built for neurodiverse K–8 learners · COPPA- and FERPA-aligned"
+      },
+      "answer": {
+        "eyebrow": "In short",
+        "q": "What are AIVO's AI tutors?",
+        "a": "AIVO's AI tutors are 14 subject specialists — covering math, reading, science, history, coding, speech, social-emotional learning, and more — plus a Cloud Coach. Each tutor teaches to a learner's Virtual Brain, adapting pace, examples, modality, and sensory presentation in real time. The tutors share one private learner profile, so support stays consistent across subjects and progress maps to IEP-style goals.",
+        "facts": [
+          "14 subject tutors, plus a Cloud Coach",
+          "Adapt pace, examples, and sensory load live",
+          "Share one private Virtual Brain",
+          "No timers and no time pressure",
+          "IEP-aligned progress for grown-ups"
+        ]
+      },
+      "how": {
+        "title": "How the tutors work together",
+        "sub": "One team, one shared understanding of your learner.",
+        "items": [
+          {
+            "title": "They teach to the Virtual Brain",
+            "body": "Every tutor reads the same private learner model, so a strength in one subject informs support in another."
+          },
+          {
+            "title": "They adapt in real time",
+            "body": "Pace, examples, modality, and sensory load adjust to the moment — never a fixed script."
+          },
+          {
+            "title": "They keep it calm",
+            "body": "No timers, no leaderboards, no pressure — sensory-friendly by default."
+          },
+          {
+            "title": "They report to grown-ups",
+            "body": "Progress rolls up into plain-language dashboards and IEP-aligned goals."
+          }
+        ]
+      },
+      "directory": {
+        "title": "Meet the tutors",
+        "sub": "Open any tutor to see how they teach and adapt to your learner."
+      },
+      "faq": {
+        "title": "Tutor questions",
+        "sub": "What families and educators ask most about the AI tutors.",
+        "items": [
+          {
+            "q": "How many AI tutors does AIVO have?",
+            "a": "AIVO has 14 subject tutors — covering mathematics, English and reading, science, history, coding, speech, social-emotional learning, geography, music, PE and health, world languages, STEM, life skills, and creative arts — plus a Cloud Coach that guides the overall experience."
+          },
+          {
+            "q": "Can my child work with more than one tutor?",
+            "a": "Yes. Learners can move between any of the tutors, and because every tutor teaches to the same Virtual Brain, support stays consistent across subjects."
+          },
+          {
+            "q": "Do the AI tutors replace teachers?",
+            "a": "No. The tutors support and extend great teaching — they differentiate practice, adapt to each learner, and surface progress, while teachers and families stay in control."
+          },
+          {
+            "q": "Are the AI tutors safe for children?",
+            "a": "Yes. The tutors run with human oversight, content filtering, and prompt minimization, and AIVO never uses learner data to train third-party AI models. The platform is built to align with COPPA and FERPA."
+          },
+          {
+            "q": "Do the tutors support IEP goals?",
+            "a": "Yes. Learning with any tutor maps to IEP-style goals, so progress is measurable and easy to share at reviews."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Find the right tutor for your learner",
+        "body": "Start free and let AIVO match support to your child — or talk to our team about your school or district.",
+        "primary": "Start free",
+        "primaryHref": "/signup",
+        "secondary": "Talk to our team",
+        "secondaryHref": "/contact"
+      }
+    },
+    "tutorDetail": {
+      "breadcrumbRoot": "AI tutors",
+      "subjectTutor": "{subject} tutor",
+      "aboutTitle": "About {name}",
+      "adaptsTitle": "How {name} adapts to your learner",
+      "exampleTitle": "A glimpse of a session",
+      "exampleSub": "Illustrative — every conversation adapts to the learner.",
+      "exampleChild": "Learner",
+      "focusTitle": "Focus areas",
+      "teamTitle": "Meet the rest of the team",
+      "teamSub": "All {count} tutors share your learner's private Virtual Brain.",
+      "metaTitle": "{name} — AIVO's {subject} AI Tutor for K–8",
+      "metaDescription": "{summary} Built for neurodiverse K–8 learners, with IEP-aligned progress.",
+      "ctaTitle": "Start learning with {name}",
+      "ctaBody": "Create a free family account, or talk to our team about bringing AIVO to your school.",
+      "ctaPrimary": "Start free",
+      "ctaPrimaryHref": "/signup",
+      "ctaSecondary": "How AIVO works",
+      "ctaSecondaryHref": "/how-it-works"
     },
     "families": {
       "eyebrow": "For Parents",

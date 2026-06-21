@@ -1,11 +1,31 @@
 import * as React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { Sparkles, ShieldCheck, Check, Play, ArrowRight, Star, BookOpen, PenLine, Calculator, GraduationCap } from "lucide-react";
+import { Sparkles, ShieldCheck, Check, Play, ArrowRight, Star, BookOpen, PenLine, Calculator, GraduationCap, ClipboardList, BrainCircuit, LineChart } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
 import { NewsletterForm } from "@/components/marketing/NewsletterForm";
+import { JsonLd } from "@/components/marketing/JsonLd";
+import { TUTORS } from "@/lib/tutors";
+import { SITE_URL, SITE_NAME, abs, organizationSchema, websiteSchema, softwareApplicationSchema } from "@/lib/seo";
+
+const STEP_ICONS = [ClipboardList, BrainCircuit, GraduationCap, LineChart];
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("marketing.homeMeta");
+  const title = t("title");
+  const description = t("description");
+  return {
+    title: { absolute: title },
+    description,
+    keywords: t("keywords"),
+    alternates: { canonical: "/" },
+    openGraph: { type: "website", url: SITE_URL, siteName: SITE_NAME, title, description, images: [{ url: "/assets/aivo-logo-purple.png", width: 1200, height: 630, alt: SITE_NAME }] },
+    twitter: { card: "summary_large_image", title, description, images: ["/assets/aivo-logo-purple.png"] },
+  };
+}
 
 export default async function MarketingLandingPage() {
   const user = await getCurrentUser();
@@ -18,6 +38,18 @@ export default async function MarketingLandingPage() {
   const features = t.raw("tutorsTeaser.features") as string[];
   const compliance = t.raw("hero.compliance") as string[];
   const tiles = t.raw("hero.chat.tiles") as string[];
+  const stats = t.raw("how.stats") as { value: string; label: string }[];
+  const howSteps = t.raw("how.steps.items") as { title: string; body: string }[];
+  const graph = [organizationSchema(), websiteSchema(), softwareApplicationSchema(), {
+    "@type": "WebPage",
+    "@id": `${SITE_URL}/#webpage`,
+    url: SITE_URL,
+    name: t("homeMeta.title"),
+    description: t("homeMeta.description"),
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+    about: { "@id": `${SITE_URL}/#organization` },
+    primaryImageOfPage: abs("/assets/aivo-logo-purple.png"),
+  }];
   const ECO_TINT = ["text-pink-500", "text-sky-500", "text-teal-600"];
   // Icons for the hero chat tiles (matches the reference design: Reading / Writing / Math / Study Skills).
   const TILE_META = [
@@ -29,6 +61,7 @@ export default async function MarketingLandingPage() {
 
   return (
     <>
+      <JsonLd graph={graph} />
       {/* HERO */}
       <section className="bg-[radial-gradient(ellipse_80%_90%_at_85%_10%,#E5DBFB_0%,transparent_55%)]">
         <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-6 py-16 lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
@@ -96,6 +129,49 @@ export default async function MarketingLandingPage() {
         <p className="mx-auto max-w-[1200px] px-6 pb-10 text-center text-[12.5px] text-[#8A82A0]">{t("hero.complianceNote")}</p>
       </section>
 
+      {/* STAT BAND */}
+      <section className="border-y border-[#ECE7F6] bg-[#FBFAFE]">
+        <dl className="mx-auto grid max-w-[1100px] grid-cols-2 gap-px overflow-hidden px-6 py-3 lg:grid-cols-4">
+          {stats.map((s) => (
+            <div key={s.label} className="px-4 py-5 text-center">
+              <dt className="sr-only">{s.label}</dt>
+              <dd>
+                <div className="font-heading text-[26px] font-bold leading-none text-primary">{s.value}</div>
+                <div className="mt-2 text-[12.5px] leading-snug text-[#5B5470]">{s.label}</div>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {/* HOW AIVO WORKS (teaser of /how-it-works) */}
+      <section aria-labelledby="home-how" className="bg-white">
+        <div className="mx-auto max-w-[1100px] px-6 py-16">
+          <div className="text-center">
+            <h2 id="home-how" className="font-heading text-[34px] font-bold text-ink">{t("how.steps.title")}</h2>
+            <p className="mx-auto mt-2 max-w-xl text-[16px] text-muted">{t("how.steps.sub")}</p>
+          </div>
+          <ol className="mt-9 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+            {howSteps.map((s, i) => {
+              const Icon = STEP_ICONS[i] ?? STEP_ICONS[0];
+              return (
+                <li key={s.title} className="rounded-[20px] border border-subtle bg-card p-6 shadow-card">
+                  <div className="flex items-center gap-3">
+                    <span className="grid size-10 place-items-center rounded-xl bg-[#F3EEFE] text-primary"><Icon className="size-5" aria-hidden /></span>
+                    <span className="font-heading text-sm font-extrabold text-[#A8A2BC]">0{i + 1}</span>
+                  </div>
+                  <h3 className="mt-3 font-heading text-[16px] font-bold text-ink">{s.title}</h3>
+                  <p className="mt-2 text-[13.5px] leading-relaxed text-muted">{s.body}</p>
+                </li>
+              );
+            })}
+          </ol>
+          <div className="mt-8 text-center">
+            <Link href="/how-it-works" className="inline-flex items-center gap-1.5 rounded-pill border border-[#E3D9F7] bg-white px-5 py-2.5 text-sm font-extrabold text-primary transition hover:bg-primary/5">See how it works <ArrowRight className="size-4" aria-hidden /></Link>
+          </div>
+        </div>
+      </section>
+
       {/* SAFE SPACE */}
       <Section title={t("safeSpace.title")} sub={t("safeSpace.sub")}>
         <div className="grid gap-5 md:grid-cols-3">
@@ -126,6 +202,28 @@ export default async function MarketingLandingPage() {
               ))}
             </ul>
             <Link href="/tutors" className="mt-5 inline-flex items-center gap-1.5 text-sm font-extrabold text-primary hover:underline">{t("tutorsTeaser.cta")} <ArrowRight className="size-4" aria-hidden /></Link>
+          </div>
+        </div>
+      </section>
+
+      {/* TUTOR DIRECTORY STRIP */}
+      <section aria-labelledby="home-tutors" className="bg-white">
+        <div className="mx-auto max-w-[1100px] px-6 py-16">
+          <div className="text-center">
+            <h2 id="home-tutors" className="font-heading text-[34px] font-bold text-ink">{t("tutorsPage.directory.title")}</h2>
+            <p className="mx-auto mt-2 max-w-xl text-[16px] text-muted">{t("tutorsPage.directory.sub")}</p>
+          </div>
+          <div className="mt-8 flex flex-wrap justify-center gap-2.5">
+            {TUTORS.map((tu) => (
+              <Link key={tu.slug} href={`/tutors/${tu.slug}`} className="group inline-flex items-center gap-2 rounded-pill border border-subtle bg-white py-2 pl-2 pr-3.5 shadow-card transition hover:-translate-y-0.5 hover:shadow-purple">
+                <span className="grid size-7 place-items-center rounded-full text-[15px]" style={{ background: tu.bg }} aria-hidden>{tu.emoji}</span>
+                <span className="text-[13.5px] font-extrabold text-ink">{tu.name}</span>
+                <span className="text-[11.5px] font-bold" style={{ color: tu.color }}>{tu.subject}</span>
+              </Link>
+            ))}
+          </div>
+          <div className="mt-8 text-center">
+            <Link href="/tutors" className="inline-flex items-center gap-1.5 rounded-pill bg-gradient-primary px-5 py-2.5 text-sm font-semibold text-white shadow-purple">{t("tutorsTeaser.cta")} <ArrowRight className="size-4" aria-hidden /></Link>
           </div>
         </div>
       </section>

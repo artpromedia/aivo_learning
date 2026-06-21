@@ -80,6 +80,37 @@ export function faqSchema(items: { q: string; a: string }[]) {
   };
 }
 
+/** Build an ItemList (e.g. the tutor directory) from ordered links. */
+export function itemListSchema(name: string, items: { name: string; path: string; description?: string }[]) {
+  return {
+    "@type": "ItemList",
+    name,
+    numberOfItems: items.length,
+    itemListElement: items.map((it, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: it.name,
+      url: abs(it.path),
+      ...(it.description ? { description: it.description } : {}),
+    })),
+  };
+}
+
+/** Build a Course node for an educational offering (used per AI tutor). */
+export function courseSchema(opts: { name: string; description: string; subject: string; level: string; path: string }) {
+  return {
+    "@type": "Course",
+    name: opts.name,
+    description: opts.description,
+    about: opts.subject,
+    educationalLevel: opts.level,
+    url: abs(opts.path),
+    provider: { "@id": `${SITE_URL}/#organization` },
+    isAccessibleForFree: true,
+    inLanguage: "en",
+  };
+}
+
 /** Build a HowTo from ordered steps. */
 export function howToSchema(opts: { name: string; description: string; steps: { title: string; text: string }[] }) {
   return {
