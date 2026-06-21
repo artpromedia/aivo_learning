@@ -10,7 +10,7 @@ import { C } from "@mobile/theme";
 import { AppProvider, useApp } from "@mobile/AppContext";
 import { navFor } from "@mobile/nav";
 import { RoleBadge } from "@mobile/components/chrome";
-import { BottomTabs, NavSheet } from "@mobile/components/navchrome";
+import { BottomTabs, NavSheet, NavRail } from "@mobile/components/navchrome";
 import { LearnerHeader } from "@mobile/components/LearnerHeader";
 import { Login } from "@mobile/screens/Login";
 import { LearnerHome } from "@mobile/screens/LearnerHome";
@@ -25,23 +25,36 @@ import { LearnerDetail } from "@mobile/screens/LearnerDetail";
 import { CareTeam } from "@mobile/screens/CareTeam";
 import { CaregiverHome } from "@mobile/screens/CaregiverHome";
 
-/** Learner app — top header + card-driven navigation (no bottom bar), gated to the learner. */
+/** Learner app — header + card-driven nav on phone; left nav rail + capped 2-col on tablet. */
 function LearnerApp({ tablet }: { tablet: boolean }) {
   const { screen } = useApp();
   let body: React.ReactNode;
   switch (screen) {
-    case "tutors": body = <Tutors tablet={tablet} />; break;
+    case "tutors": case "stages": body = <Tutors tablet={tablet} />; break;
     case "rewards": body = <Rewards tablet={tablet} />; break;
     case "calm": body = <Calm tablet={tablet} />; break;
     case "homework": body = <Homework tablet={tablet} />; break;
-    case "stage": body = <TutorStage tablet={tablet} />; break;
-    case "complete": body = <Complete tablet={tablet} />; break;
+    case "stage": case "tutor": body = <TutorStage tablet={tablet} />; break;
+    case "complete": case "tasks": body = <Complete tablet={tablet} />; break;
     default: body = <LearnerHome tablet={tablet} />;
+  }
+  if (tablet) {
+    return (
+      <View style={{ flex: 1, flexDirection: "row", backgroundColor: C.bg }}>
+        <NavRail role="learner" />
+        <View style={{ flex: 1 }}>
+          <LearnerHeader tablet />
+          <ScrollView contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: 1080, width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false}>
+            {body}
+          </ScrollView>
+        </View>
+      </View>
+    );
   }
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <LearnerHeader />
-      <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 40, maxWidth: 1120, width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 40, width: "100%" }} showsVerticalScrollIndicator={false}>
         {body}
       </ScrollView>
     </View>
@@ -58,16 +71,32 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     screen === "care-team" ? <CareTeam tablet={tablet} /> :
     role === "caregiver" && screen === "home" ? <CaregiverHome tablet={tablet} /> :
     <StandardPage tablet={tablet} />;
-  return (
-    <View style={{ flex: 1, backgroundColor: C.slateSurface }}>
-      <View style={s.adultBar}>
-        <Text style={s.brand}>AIVO Learning</Text>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-          <RoleBadge role={role} />
-          <Pressable onPress={logout} accessibilityRole="button" style={s.signout}><Text style={s.signoutText}>Sign out</Text></Pressable>
+  const header = (
+    <View style={s.adultBar}>
+      <Text style={s.brand}>AIVO Learning</Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+        <RoleBadge role={role} />
+        <Pressable onPress={logout} accessibilityRole="button" style={s.signout}><Text style={s.signoutText}>Sign out</Text></Pressable>
+      </View>
+    </View>
+  );
+  if (tablet) {
+    return (
+      <View style={{ flex: 1, flexDirection: "row", backgroundColor: C.slateSurface }}>
+        <NavRail role={role} />
+        <View style={{ flex: 1 }}>
+          {header}
+          <ScrollView contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: 1080, width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false}>
+            {body}
+          </ScrollView>
         </View>
       </View>
-      <ScrollView contentContainerStyle={{ padding: tablet ? 28 : 18, paddingBottom: 120, maxWidth: 1120, width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false}>
+    );
+  }
+  return (
+    <View style={{ flex: 1, backgroundColor: C.slateSurface }}>
+      {header}
+      <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 120, width: "100%" }} showsVerticalScrollIndicator={false}>
         {body}
       </ScrollView>
       <BottomTabs nav={nav} onMore={() => setMenu(true)} />

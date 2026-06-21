@@ -13,8 +13,9 @@ const NAV = [
   { id: "calm", label: "Calm Space", icon: "calm" },
 ];
 
-/** Learner top header: hamburger (nav + sign-out), logo, Safe Space badge, Jordan avatar. */
-export function LearnerHeader({ name = "Jordan" }: { name?: string }) {
+/** Learner top header: hamburger (nav + sign-out), logo, Safe Space badge, Jordan avatar.
+ *  On tablet the left nav rail handles navigation, so the hamburger is hidden. */
+export function LearnerHeader({ name = "Jordan", tablet }: { name?: string; tablet?: boolean }) {
   const { screen, setScreen, logout } = useApp();
   const [menu, setMenu] = React.useState(false);
   const go = (id: string) => { setScreen(id); setMenu(false); };
@@ -22,9 +23,11 @@ export function LearnerHeader({ name = "Jordan" }: { name?: string }) {
   return (
     <View style={s.header}>
       <View style={s.left}>
-        <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel="Menu" style={s.menuBtn}>
-          <Icon name="menu" size={20} color={C.primary} strokeWidth={2.2} />
-        </Pressable>
+        {tablet ? null : (
+          <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel="Menu" style={s.menuBtn}>
+            <Icon name="menu" size={20} color={C.primary} strokeWidth={2.2} />
+          </Pressable>
+        )}
         <Image source={LOGO} style={s.logo} />
       </View>
       <View style={s.right}>
