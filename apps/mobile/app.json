@@ -5,16 +5,32 @@
     "scheme": "aivo",
     "version": "1.0.0",
     "orientation": "default",
-    "icon": "../../public/assets/aivo-logo-purple.png",
+    "icon": "../../apps/web/public/assets/aivo-logo-purple.png",
     "userInterfaceStyle": "light",
     "splash": {
-      "image": "../../public/assets/cloud-coach.png",
+      "image": "../../apps/web/public/assets/cloud-coach.png",
       "resizeMode": "contain",
       "backgroundColor": "#FBFAFE"
     },
-    "assetBundlePatterns": ["**/*"],
-    "ios": { "supportsTablet": true },
-    "android": {},
-    "newArchEnabled": true
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.aivo.mobile"
+    },
+    "newArchEnabled": false,
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "kotlinVersion": "1.9.25"
+          }
+        }
+      ]
+    ]
   }
 }

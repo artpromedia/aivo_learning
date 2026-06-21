@@ -1,6 +1,6 @@
 // Expo + module-resolver so the mobile app reuses the repo's single source of
-// truth: @/* -> ../../src/* (lib/api, contracts), @messages -> the i18n catalog,
-// @assets -> shared images, @mobile -> this app's own src.
+// truth: @/* -> ../../apps/web/src/* (lib/api, contracts), @messages -> the i18n
+// catalog, @assets -> shared images, @mobile -> this app's own src.
 module.exports = function (api) {
   api.cache(true);
   return {
@@ -10,9 +10,9 @@ module.exports = function (api) {
         "module-resolver",
         {
           alias: {
-            "@": "../../src",
-            "@messages": "../../messages",
-            "@assets": "../../public/assets",
+            "@": "../../apps/web/src",
+            "@messages": "../../apps/web/messages",
+            "@assets": "../../apps/web/public/assets",
             "@mobile": "./src",
           },
           extensions: [".ts", ".tsx", ".js", ".jsx", ".json", ".png", ".jpg"],

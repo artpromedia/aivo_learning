@@ -6,9 +6,9 @@
     "moduleResolution": "bundler",
     "baseUrl": ".",
     "paths": {
-      "@/*": ["../../src/*"],
-      "@messages/*": ["../../messages/*"],
-      "@assets/*": ["../../public/assets/*"],
+      "@/*": ["../../apps/web/src/*"],
+      "@messages/*": ["../../apps/web/messages/*"],
+      "@assets/*": ["../../apps/web/public/assets/*"],
       "@mobile/*": ["./src/*"]
     }
   },

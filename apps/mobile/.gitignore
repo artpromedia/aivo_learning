@@ -4,3 +4,7 @@ dist/
 web-build/
 *.log
 .DS_Store
+
+# CNG-generated native projects (expo prebuild) — ephemeral, not committed
+/android
+/ios
