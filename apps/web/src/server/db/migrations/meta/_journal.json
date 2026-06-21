@@ -29,6 +29,13 @@
       "when": 1782066049267,
       "tag": "0003_faulty_absorbing_man",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1782082605450,
+      "tag": "0004_blue_sunfire",
+      "breakpoints": true
     }
   ]
 }

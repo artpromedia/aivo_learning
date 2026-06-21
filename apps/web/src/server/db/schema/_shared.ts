@@ -5,7 +5,7 @@
  * legacy AIVO-LMS convention `tenant_id uuid().references(tenants.id).notNull()`).
  * IDs are app-generated UUIDs (portable across PGlite and Postgres 16).
  */
-import { pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean } from "drizzle-orm/pg-core";
 
 /** Primary-key column with an app-generated UUID default. */
 export const pk = () => text("id").primaryKey().$defaultFn(() => crypto.randomUUID());
@@ -38,6 +38,13 @@ export const learners = pgTable("learners", {
   avatarColor: text("avatar_color").notNull().default("#7C3AED"),
   schoolYear: text("school_year").notNull().default("2025–2026"),
   guardianIds: text("guardian_ids").array().notNull().default([]),
+  // Chosen instruction language (BCP-47 base code, e.g. "de"). Null = inherit /
+  // none → English. Set family-wide (cascades to guardians' learners) or per
+  // learner. The Brain Clone serves the learner in this language.
+  preferredLanguage: text("preferred_language"),
+  // A per-learner override: when true, a family-wide cascade will NOT overwrite
+  // this learner's language (e.g. one child in an immersion program).
+  languageLocked: boolean("language_locked").notNull().default(false),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });

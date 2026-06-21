@@ -23,6 +23,7 @@ import { writeTrace } from "./trace";
 import { getSubjectContext, invokeSubjectTool } from "./subjectBrain";
 import { actionEfficacy, adjustedConfidence } from "./learningLoop";
 import { hasActiveConsent } from "../services/compliance/consent";
+import { getLearnerLanguageProfile } from "../services/family/language";
 
 export interface TurnDecision {
   action: string;
@@ -87,11 +88,14 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
   }
 
   // Resolve the response language ONCE for the turn: explicit UI override →
-  // the learner's stored language profile → family/tenant cascade → English.
-  // This is what makes the Brain Clone serve a learner in (e.g.) German.
+  // caller-supplied / the learner's STORED language profile (family cascade or
+  // per-learner override) → family/tenant cascade default → English. This is
+  // what makes the Brain Clone serve a learner in (e.g.) German with no caller
+  // wiring beyond the stored choice.
+  const storedProfile = await getLearnerLanguageProfile(db, input.tenantId, input.learnerId);
   const locale = effectiveLocale({
     explicit: input.locale,
-    languageProfile: input.languageProfile,
+    languageProfile: input.languageProfile ?? storedProfile,
     defaults: input.languageDefaults,
   });
 
