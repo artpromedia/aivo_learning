@@ -1,19 +1,43 @@
 {
   "_meta": {
     "note": "Starter i18n source catalog for AIVO, derived from the design screens. English is the source of truth. Add es.json / zh.json / etc. by translating this file — no code changes needed. Wire via next-intl: t('parent.home.greeting'). Namespaces mirror the route groups in BACKEND-WIRING.md. This is a SCAFFOLD with representative keys per surface, not an exhaustive dump — extend per component as you build.",
-    "locales_planned": ["en", "es", "fr", "zh", "ar", "pt", "vi", "tl", "ko", "hi"],
+    "locales_planned": [
+      "en",
+      "es",
+      "fr",
+      "zh",
+      "ar",
+      "pt",
+      "vi",
+      "tl",
+      "ko",
+      "hi"
+    ],
     "interpolation": "Use {name}, {count}, {date} ICU placeholders. Pluralize with ICU select/plural."
   },
-
   "common": {
     "appName": "AIVO Learning",
     "tagline": "AI-powered adaptive learning for every child",
     "aLearner": "your learner",
     "actions": {
-      "save": "Save", "cancel": "Cancel", "continue": "Continue", "back": "Back",
-      "next": "Next", "done": "Done", "edit": "Edit", "delete": "Delete", "remove": "Remove",
-      "add": "Add", "send": "Send", "download": "Download", "view": "View", "manage": "Manage",
-      "tryAgain": "Try again", "getHelp": "Get help", "signOut": "Sign out", "saveAndExit": "Save & exit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "continue": "Continue",
+      "back": "Back",
+      "next": "Next",
+      "done": "Done",
+      "edit": "Edit",
+      "delete": "Delete",
+      "remove": "Remove",
+      "add": "Add",
+      "send": "Send",
+      "download": "Download",
+      "view": "View",
+      "manage": "Manage",
+      "tryAgain": "Try again",
+      "getHelp": "Get help",
+      "signOut": "Sign out",
+      "saveAndExit": "Save & exit",
       "backToDashboard": "Back to dashboard"
     },
     "states": {
@@ -41,7 +65,10 @@
       "looksGood": "Looks good!",
       "saveFailed": "Couldn’t save changes. Please fix the highlighted fields and try again."
     },
-    "footer": { "compliance": "COPPA · FERPA · SOC 2", "rights": "© {year} AIVO Learning. Personalized adventures for every child." },
+    "footer": {
+      "compliance": "COPPA · FERPA · SOC 2",
+      "rights": "© {year} AIVO Learning. Personalized adventures for every child."
+    },
     "empty": {
       "noLearnersTitle": "No learners yet",
       "noLearnersBody": "Add your first learner and AIVO will build their personalized Brain Clone.",
@@ -60,9 +87,13 @@
       "paymentFailedBody": "We’ll retry in 3 days. Update your card to keep {learner}’s learning uninterrupted.",
       "updatePayment": "Update payment method"
     },
-    "mastery": { "new": "Just starting", "building": "Building", "on_grade": "On grade", "advanced": "Advanced" }
+    "mastery": {
+      "new": "Just starting",
+      "building": "Building",
+      "on_grade": "On grade",
+      "advanced": "Advanced"
+    }
   },
-
   "demo": {
     "eyebrow": "AIVO Design System",
     "title": "Enterprise State Kit",
@@ -99,22 +130,116 @@
       "tabsAria": "Demo tabs"
     }
   },
-
   "auth": {
-    "signin": { "title": "Welcome back", "subtitle": "Sign in to continue supporting your learner.", "roleLabel": "I’m signing in as a…", "cta": "Sign in as {role}", "forgot": "Forgot password?", "noAccount": "New to AIVO?", "signup": "Create an account", "adult": "Adult", "learner": "Learner", "email": "Email", "password": "Password", "emailHelp": "Use the email address associated with your AIVO Learning account.", "passwordError": "That password doesn’t look right. Please try again.", "sso": "Continue with your school or district SSO", "secure": "Secure sign-in powered by AIVO. Your information is encrypted and always protected.", "adminLink": "Staff or administrator? Sign in to AIVO Admin" },
-    "roles": { "parent": "Parent", "caregiver": "Caregiver", "teacher": "Teacher", "therapist": "Therapist", "learner": "Learner" },
-    "adultPanel": { "heading": "We’re here to help your learner thrive.", "body": "From progress updates to personalized support, AIVO Learning gives you the tools and insights to support every step of their learning journey.", "trust": "AIVO is trusted by school districts across the country to keep families’ data safe and secure." },
-    "profile": { "title": "Choose your profile", "subtitle": "Pick your avatar, then enter your PIN.", "enterPin": "Enter your PIN", "signin": "Sign in", "addProfile": "Add profile", "encourage": "You can do it! 🌟", "encourageBody": "Take your time. We’re here to help you learn and grow.", "clear": "Clear" },
-    "admin": { "title": "Sign in to AIVO Admin", "subtitle": "Access the admin platform for staff and administrators.", "badge": "Admin", "signin": "Sign in", "orgSso": "Continue with your organization SSO", "useOrgTitle": "Use your organization account", "useOrgBody": "Sign in securely with your school district or organization identity provider.", "panelHeading": "Built for education. Trusted by districts.", "panelBody": "AIVO Admin provides secure, scalable tools to help your team support learners, streamline operations, and drive impact.", "backToFamilies": "Family or learner? Use the standard sign-in" },
-    "signup": { "title": "Create your account", "subtitle": "Join AIVO Learning and start your family’s learning journey today.", "fullName": "Full name", "fullNamePh": "Enter your full name", "email": "Email", "emailPh": "name@example.com", "emailHelp": "Use the email address you check most often.", "password": "Password", "passwordHelp": "At least 8 characters with a mix of letters, numbers, and symbols.", "iam": "I am a…", "parentRole": "Parent or caregiver", "parentRoleSub": "I’ll be supporting a learner", "create": "Create account", "haveAccount": "Already have an account?", "signin": "Sign in" },
-    "forgot": { "title": "Forgot your password?", "subtitle": "Enter your email address and we’ll send you a link to reset your password.", "email": "Email", "emailHelp": "We’ll email you a link to reset your password.", "send": "Send reset link", "back": "Back to sign in", "sentTitle": "Check your email", "sentBody": "If an account matches the email you entered, we’ve sent a password reset link with next steps. Be sure to check your inbox and spam folder." },
-    "denied": { "title": "You don’t have access to this area", "body": "You’re signed in as {role}. This space is for a different role — head to your own dashboard, or sign in with the right account.", "goToDashboard": "Go to my dashboard", "switchAccount": "Sign in with a different account" },
-    "shell": { "signedInAs": "Signed in as {name}", "comingSoonTitle": "{area} — routing is live", "comingSoonBody": "You’re signed in and the role shell is wired. The full {area} experience lands in an upcoming build step.", "signOut": "Sign out", "openDesignSystem": "Design system" },
-    "pin": { "createTitle": "Create a PIN for {name}", "createSubtitle": "A 4-digit PIN keeps {name}’s learning space safe.", "confirmTitle": "Confirm the PIN", "confirmSubtitle": "Enter the same 4 digits again to confirm.", "mismatch": "Those didn’t match — let’s try again.", "doneTitle": "{name}’s all set! 🎉", "enterStage": "Enter the learning stage" }
+    "signin": {
+      "title": "Welcome back",
+      "subtitle": "Sign in to continue supporting your learner.",
+      "roleLabel": "I’m signing in as a…",
+      "cta": "Sign in as {role}",
+      "forgot": "Forgot password?",
+      "noAccount": "New to AIVO?",
+      "signup": "Create an account",
+      "adult": "Adult",
+      "learner": "Learner",
+      "email": "Email",
+      "password": "Password",
+      "emailHelp": "Use the email address associated with your AIVO Learning account.",
+      "passwordError": "That password doesn’t look right. Please try again.",
+      "sso": "Continue with your school or district SSO",
+      "secure": "Secure sign-in powered by AIVO. Your information is encrypted and always protected.",
+      "adminLink": "Staff or administrator? Sign in to AIVO Admin"
+    },
+    "roles": {
+      "parent": "Parent",
+      "caregiver": "Caregiver",
+      "teacher": "Teacher",
+      "therapist": "Therapist",
+      "learner": "Learner"
+    },
+    "adultPanel": {
+      "heading": "We’re here to help your learner thrive.",
+      "body": "From progress updates to personalized support, AIVO Learning gives you the tools and insights to support every step of their learning journey.",
+      "trust": "AIVO is trusted by school districts across the country to keep families’ data safe and secure."
+    },
+    "profile": {
+      "title": "Choose your profile",
+      "subtitle": "Pick your avatar, then enter your PIN.",
+      "enterPin": "Enter your PIN",
+      "signin": "Sign in",
+      "addProfile": "Add profile",
+      "encourage": "You can do it! 🌟",
+      "encourageBody": "Take your time. We’re here to help you learn and grow.",
+      "clear": "Clear"
+    },
+    "admin": {
+      "title": "Sign in to AIVO Admin",
+      "subtitle": "Access the admin platform for staff and administrators.",
+      "badge": "Admin",
+      "signin": "Sign in",
+      "orgSso": "Continue with your organization SSO",
+      "useOrgTitle": "Use your organization account",
+      "useOrgBody": "Sign in securely with your school district or organization identity provider.",
+      "panelHeading": "Built for education. Trusted by districts.",
+      "panelBody": "AIVO Admin provides secure, scalable tools to help your team support learners, streamline operations, and drive impact.",
+      "backToFamilies": "Family or learner? Use the standard sign-in"
+    },
+    "signup": {
+      "title": "Create your account",
+      "subtitle": "Join AIVO Learning and start your family’s learning journey today.",
+      "fullName": "Full name",
+      "fullNamePh": "Enter your full name",
+      "email": "Email",
+      "emailPh": "name@example.com",
+      "emailHelp": "Use the email address you check most often.",
+      "password": "Password",
+      "passwordHelp": "At least 8 characters with a mix of letters, numbers, and symbols.",
+      "iam": "I am a…",
+      "parentRole": "Parent or caregiver",
+      "parentRoleSub": "I’ll be supporting a learner",
+      "create": "Create account",
+      "haveAccount": "Already have an account?",
+      "signin": "Sign in"
+    },
+    "forgot": {
+      "title": "Forgot your password?",
+      "subtitle": "Enter your email address and we’ll send you a link to reset your password.",
+      "email": "Email",
+      "emailHelp": "We’ll email you a link to reset your password.",
+      "send": "Send reset link",
+      "back": "Back to sign in",
+      "sentTitle": "Check your email",
+      "sentBody": "If an account matches the email you entered, we’ve sent a password reset link with next steps. Be sure to check your inbox and spam folder."
+    },
+    "denied": {
+      "title": "You don’t have access to this area",
+      "body": "You’re signed in as {role}. This space is for a different role — head to your own dashboard, or sign in with the right account.",
+      "goToDashboard": "Go to my dashboard",
+      "switchAccount": "Sign in with a different account"
+    },
+    "shell": {
+      "signedInAs": "Signed in as {name}",
+      "comingSoonTitle": "{area} — routing is live",
+      "comingSoonBody": "You’re signed in and the role shell is wired. The full {area} experience lands in an upcoming build step.",
+      "signOut": "Sign out",
+      "openDesignSystem": "Design system"
+    },
+    "pin": {
+      "createTitle": "Create a PIN for {name}",
+      "createSubtitle": "A 4-digit PIN keeps {name}’s learning space safe.",
+      "confirmTitle": "Confirm the PIN",
+      "confirmSubtitle": "Enter the same 4 digits again to confirm.",
+      "mismatch": "Those didn’t match — let’s try again.",
+      "doneTitle": "{name}’s all set! 🎉",
+      "enterStage": "Enter the learning stage"
+    }
   },
-
   "onboarding": {
-    "steps": { "aboutYou": "About you", "addLearner": "Add learner", "assessment": "Assessment", "ready": "Ready" },
+    "steps": {
+      "aboutYou": "About you",
+      "addLearner": "Add learner",
+      "assessment": "Assessment",
+      "ready": "Ready"
+    },
     "maybeLater": "Maybe later",
     "back": "Back",
     "addLearner": {
@@ -126,10 +251,20 @@
       "firstNameRequired": "Please enter your learner’s first name.",
       "gradeBand": "Grade band",
       "gradeHelp": "A starting point — AIVO adjusts to where your learner actually is.",
-      "grades": { "preK": "Pre-K (3–4)", "k2": "K–2 (5–7)", "g35": "3–5 (8–10)", "g68": "6–8 (11–13)", "g912": "9–12 (14–18)" },
+      "grades": {
+        "preK": "Pre-K (3–4)",
+        "k2": "K–2 (5–7)",
+        "g35": "3–5 (8–10)",
+        "g68": "6–8 (11–13)",
+        "g912": "9–12 (14–18)"
+      },
       "iepQuestion": "Does your learner have an IEP or 504 plan?",
       "iepHelp": "Optional — you can upload it later. We only use it to apply the right supports.",
-      "iep": { "yes": "Yes", "no": "No", "unsure": "Not sure" },
+      "iep": {
+        "yes": "Yes",
+        "no": "No",
+        "unsure": "Not sure"
+      },
       "privacy": "Your learner’s information is private to your family and the team you invite.",
       "howWeProtect": "How we protect it →",
       "cta": "Continue to assessment",
@@ -149,21 +284,102 @@
       "selectAll": "Select all that apply.",
       "pickClosest": "Pick the closest one.",
       "sections": {
-        "focus": { "eyebrow": "Section 1: Focus areas", "title": "Where should we begin?", "sub": "Pick the subjects you’d most like AIVO to focus on first — you can change these anytime.", "infoLead": "There are no wrong answers here.", "info": "These choices simply shape where your child’s first lessons start.", "say": "Let’s start with what matters most to you.", "q": "What should we focus on first?" },
-        "interests": { "eyebrow": "Section 2: What they love", "title": "What lights them up?", "sub": "AIVO weaves your child’s favorite things into examples, so lessons feel like play.", "infoLead": "Interests are powerful.", "info": "A child who loves rockets will happily count, read, and write about rockets.", "say": "I love learning what makes them light up!", "q": "Pick a few favorite things." },
-        "sensory": { "eyebrow": "Section 3: Sensory profile", "title": "Understanding their world.", "sub": "Every child processes the world differently. Knowing what feels overwhelming helps us create a calmer, more focused learning environment.", "infoLead": "There are no wrong answers here.", "info": "We use this to gently adjust the sounds, colors, and pacing of your child’s Virtual Brain. You can always change this later.", "say": "I use these answers to make sure our lessons are never too loud or surprising. Take your time!", "q": "What sensory inputs can feel overwhelming?", "q2": "How do they respond to unexpected changes in routine?" },
-        "energy": { "eyebrow": "Section 4: Focus & energy", "title": "How they stay in flow.", "sub": "A few details about attention so the tutor can keep sessions comfortable and just the right length.", "infoLead": "Focus looks different for everyone.", "info": "We use this to set break timing, pacing, and gentle nudges — never pressure.", "say": "This helps me keep the energy just right.", "q": "What helps them focus best?" },
-        "comfort": { "eyebrow": "Section 5: Comfort levels", "title": "How things feel today.", "sub": "No tests here — just a gut sense of where reading and math are right now. We start gently and adjust.", "infoLead": "A best guess is perfect.", "info": "AIVO fine-tunes the real level by watching how the first lessons actually go.", "say": "No tests here — just how things feel right now.", "qReading": "How does reading feel?", "qMath": "How does math feel?" },
-        "goals": { "eyebrow": "Section 6: Goals", "title": "What you’re hoping for.", "sub": "Tell us what would feel like a win. AIVO shapes the plan around what matters most to your family.", "infoLead": "Almost there!", "info": "One more step, then AIVO builds your child’s starting plan. You can edit any answer later.", "say": "Almost there! Then I’ll build their plan.", "q": "What would you love help with?" }
+        "focus": {
+          "eyebrow": "Section 1: Focus areas",
+          "title": "Where should we begin?",
+          "sub": "Pick the subjects you’d most like AIVO to focus on first — you can change these anytime.",
+          "infoLead": "There are no wrong answers here.",
+          "info": "These choices simply shape where your child’s first lessons start.",
+          "say": "Let’s start with what matters most to you.",
+          "q": "What should we focus on first?"
+        },
+        "interests": {
+          "eyebrow": "Section 2: What they love",
+          "title": "What lights them up?",
+          "sub": "AIVO weaves your child’s favorite things into examples, so lessons feel like play.",
+          "infoLead": "Interests are powerful.",
+          "info": "A child who loves rockets will happily count, read, and write about rockets.",
+          "say": "I love learning what makes them light up!",
+          "q": "Pick a few favorite things."
+        },
+        "sensory": {
+          "eyebrow": "Section 3: Sensory profile",
+          "title": "Understanding their world.",
+          "sub": "Every child processes the world differently. Knowing what feels overwhelming helps us create a calmer, more focused learning environment.",
+          "infoLead": "There are no wrong answers here.",
+          "info": "We use this to gently adjust the sounds, colors, and pacing of your child’s Virtual Brain. You can always change this later.",
+          "say": "I use these answers to make sure our lessons are never too loud or surprising. Take your time!",
+          "q": "What sensory inputs can feel overwhelming?",
+          "q2": "How do they respond to unexpected changes in routine?"
+        },
+        "energy": {
+          "eyebrow": "Section 4: Focus & energy",
+          "title": "How they stay in flow.",
+          "sub": "A few details about attention so the tutor can keep sessions comfortable and just the right length.",
+          "infoLead": "Focus looks different for everyone.",
+          "info": "We use this to set break timing, pacing, and gentle nudges — never pressure.",
+          "say": "This helps me keep the energy just right.",
+          "q": "What helps them focus best?"
+        },
+        "comfort": {
+          "eyebrow": "Section 5: Comfort levels",
+          "title": "How things feel today.",
+          "sub": "No tests here — just a gut sense of where reading and math are right now. We start gently and adjust.",
+          "infoLead": "A best guess is perfect.",
+          "info": "AIVO fine-tunes the real level by watching how the first lessons actually go.",
+          "say": "No tests here — just how things feel right now.",
+          "qReading": "How does reading feel?",
+          "qMath": "How does math feel?"
+        },
+        "goals": {
+          "eyebrow": "Section 6: Goals",
+          "title": "What you’re hoping for.",
+          "sub": "Tell us what would feel like a win. AIVO shapes the plan around what matters most to your family.",
+          "infoLead": "Almost there!",
+          "info": "One more step, then AIVO builds your child’s starting plan. You can edit any answer later.",
+          "say": "Almost there! Then I’ll build their plan.",
+          "q": "What would you love help with?"
+        }
       },
       "options": {
-        "math": "Math", "reading": "Reading", "writing": "Writing", "science": "Science", "social": "Social skills", "coding": "Coding",
-        "booksStories": "Books & stories", "building": "Building", "artDrawing": "Art & drawing", "music": "Music", "space": "Space", "sports": "Sports",
-        "loudNoises": "Loud noises", "brightLights": "Bright lights", "crowds": "Crowded spaces", "textures": "Certain textures", "smells": "Strong smells", "touch": "Unexpected touch",
-        "calm": "Stays calm", "headsUp": "Likes a heads-up", "tricky": "Finds it tricky", "depends": "Depends on the day",
-        "movementBreaks": "Movement breaks", "quietSpace": "A quiet space", "shortTasks": "Short tasks", "visualTimer": "A visual timer", "fidgetToy": "A fidget toy", "rewards": "Earning rewards",
-        "new": "Just starting", "buildingLevel": "Building", "ongrade": "On grade", "loves": "Loves it",
-        "readingConfidence": "Reading confidence", "stayingFocused": "Staying focused", "enjoyingMath": "Enjoying math", "writingSpelling": "Writing & spelling", "makingFriends": "Making friends", "independence": "Independence"
+        "math": "Math",
+        "reading": "Reading",
+        "writing": "Writing",
+        "science": "Science",
+        "social": "Social skills",
+        "coding": "Coding",
+        "booksStories": "Books & stories",
+        "building": "Building",
+        "artDrawing": "Art & drawing",
+        "music": "Music",
+        "space": "Space",
+        "sports": "Sports",
+        "loudNoises": "Loud noises",
+        "brightLights": "Bright lights",
+        "crowds": "Crowded spaces",
+        "textures": "Certain textures",
+        "smells": "Strong smells",
+        "touch": "Unexpected touch",
+        "calm": "Stays calm",
+        "headsUp": "Likes a heads-up",
+        "tricky": "Finds it tricky",
+        "depends": "Depends on the day",
+        "movementBreaks": "Movement breaks",
+        "quietSpace": "A quiet space",
+        "shortTasks": "Short tasks",
+        "visualTimer": "A visual timer",
+        "fidgetToy": "A fidget toy",
+        "rewards": "Earning rewards",
+        "new": "Just starting",
+        "buildingLevel": "Building",
+        "ongrade": "On grade",
+        "loves": "Loves it",
+        "readingConfidence": "Reading confidence",
+        "stayingFocused": "Staying focused",
+        "enjoyingMath": "Enjoying math",
+        "writingSpelling": "Writing & spelling",
+        "makingFriends": "Making friends",
+        "independence": "Independence"
       }
     },
     "baseline": {
@@ -177,17 +393,56 @@
       "doneBody": "You earned {count} stars ⭐ I learned so much about how you like to learn. Now let’s build your Virtual Brain!",
       "cta": "Build my Virtual Brain",
       "questions": {
-        "q1": { "pre": "The little frog is feeling ", "keyword": "joyful", "post": " today!", "ask": "Which word feels just like joyful?" },
-        "q2": { "pre": "The puppy ran so ", "keyword": "quick", "post": "!", "ask": "Which word means the same as quick?" },
-        "q3": { "pre": "The giant tree is very ", "keyword": "tall", "post": ".", "ask": "Which word is the opposite of tall?" },
-        "q4": { "pre": "She felt ", "keyword": "scared", "post": " in the dark.", "ask": "Which word feels like scared?" }
+        "q1": {
+          "pre": "The little frog is feeling ",
+          "keyword": "joyful",
+          "post": " today!",
+          "ask": "Which word feels just like joyful?"
+        },
+        "q2": {
+          "pre": "The puppy ran so ",
+          "keyword": "quick",
+          "post": "!",
+          "ask": "Which word means the same as quick?"
+        },
+        "q3": {
+          "pre": "The giant tree is very ",
+          "keyword": "tall",
+          "post": ".",
+          "ask": "Which word is the opposite of tall?"
+        },
+        "q4": {
+          "pre": "She felt ",
+          "keyword": "scared",
+          "post": " in the dark.",
+          "ask": "Which word feels like scared?"
+        }
       },
-      "options": { "glad": "Glad", "tired": "Tired", "fast": "Fast", "slow": "Slow", "quiet": "Quiet", "short": "Short", "big": "Big", "green": "Green", "brave": "Brave", "afraid": "Afraid", "happy": "Happy" }
+      "options": {
+        "glad": "Glad",
+        "tired": "Tired",
+        "fast": "Fast",
+        "slow": "Slow",
+        "quiet": "Quiet",
+        "short": "Short",
+        "big": "Big",
+        "green": "Green",
+        "brave": "Brave",
+        "afraid": "Afraid",
+        "happy": "Happy"
+      }
     },
     "brainReview": {
       "setup": "Setup",
       "securePrivate": "Secure & Private",
-      "stepper": { "assessment": "Parent Assessment", "baseline": "Baseline (Discovery)", "build": "Build Virtual Brain", "review": "Parent Review", "consent": "Consent", "ready": "Ready" },
+      "stepper": {
+        "assessment": "Parent Assessment",
+        "baseline": "Baseline (Discovery)",
+        "build": "Build Virtual Brain",
+        "review": "Parent Review",
+        "consent": "Consent",
+        "ready": "Ready"
+      },
       "ready": "I’m ready! 🧠",
       "title": "Meet {name}’s Virtual Brain",
       "intro": "We’ve combined your insights with {name}’s baseline discovery. Review the profile, adjust anything that doesn’t feel right, and approve to start learning!",
@@ -247,7 +502,6 @@
       "askGrownup": "Ask a grown-up"
     }
   },
-
   "parent": {
     "nav": {
       "home": "Home",
@@ -1121,7 +1375,6 @@
       "errorTitle": "We couldn’t load learners"
     }
   },
-
   "learner": {
     "safeSpace": "Safe Space",
     "home": {
@@ -1134,93 +1387,303 @@
       "continueQuest": "Continue Quest",
       "homeworkHelper": "Homework Helper",
       "homeworkBody": "Got homework? Snap a photo and we’ll work through it together.",
-      "tutors": "Tutors", "tutorsBody": "Explore your subjects",
-      "rewards": "Rewards", "rewardsBody": "See what you’ve earned",
-      "calmSpace": "Calm Space", "calmBody": "Take a breath & reset",
-      "journey": "Your journey", "journeyBody": "Keep going, you’re doing great!",
-      "progressTitle": "You’re making progress!", "progressBody": "2 more steps to your next big achievement.",
+      "tutors": "Tutors",
+      "tutorsBody": "Explore your subjects",
+      "rewards": "Rewards",
+      "rewardsBody": "See what you’ve earned",
+      "calmSpace": "Calm Space",
+      "calmBody": "Take a breath & reset",
+      "journey": "Your journey",
+      "journeyBody": "Keep going, you’re doing great!",
+      "progressTitle": "You’re making progress!",
+      "progressBody": "2 more steps to your next big achievement.",
       "affirmation": "You’re capable, you’re learning, and you’re not alone. I’m here for you."
     },
     "stages": {
       "back": "Home",
       "coach": "Who shall we learn with today?",
-      "start": "Start", "askGrownup": "Ask a grown-up",
+      "start": "Start",
+      "askGrownup": "Ask a grown-up",
       "unlockNote": "💡 New tutors unlock as you grow — ask a grown-up to add more!",
       "lockedTitle": "{tutor} is locked",
       "lockedBody": "Ask a grown-up to add {tutor} to your stages when you’re ready.",
       "lockedOk": "Okay",
-      "empty": "No tutors yet", "emptyBody": "Ask a grown-up to add your first tutor.",
-      "surface": { "number_line": "Number line", "choice": "Quick pick", "word_match": "Word match", "diagram": "Diagram", "emotion": "Feelings", "text": "Write" }
+      "empty": "No tutors yet",
+      "emptyBody": "Ask a grown-up to add your first tutor.",
+      "surface": {
+        "number_line": "Number line",
+        "choice": "Quick pick",
+        "word_match": "Word match",
+        "diagram": "Diagram",
+        "emotion": "Feelings",
+        "text": "Write"
+      }
     },
     "stage": {
       "back": "Home",
       "sprint": "Sprint HW-2 · Step {step} of {total}",
-      "readAloud": "Read aloud", "hearAgain": "Hear again",
-      "notSure": "🤔 I’m not sure", "explain": "❓ Can you explain?", "letsTry": "👍 Yes, let’s try", "needBreak": "😌 I need a break",
-      "breakTitle": "Need a break?", "breakBody": "It’s okay to pause. I’m here whenever you’re ready.", "takeBreak": "Take a break",
+      "readAloud": "Read aloud",
+      "hearAgain": "Hear again",
+      "notSure": "🤔 I’m not sure",
+      "explain": "❓ Can you explain?",
+      "letsTry": "👍 Yes, let’s try",
+      "needBreak": "😌 I need a break",
+      "breakTitle": "Need a break?",
+      "breakBody": "It’s okay to pause. I’m here whenever you’re ready.",
+      "takeBreak": "Take a break",
       "useNumberLine": "Use the number line",
       "composer": "Type your answer or ask anything…",
       "replyUnsure": "That’s totally okay! Let’s break it into small steps. Tap where you think the answer lands. 💜",
       "replyExplain": "Sure! Let’s look at it a different way. Want to try the first part together?",
       "replyTry": "Love that energy! 🌟 Use the surface below and tap your answer — I’ll be right here.",
       "t": {
-        "nova": { "prompt": "Let’s solve this together!", "sub": "What is 13 − 7? Tap the number line." },
-        "sage": { "prompt": "The little frog feels joyful today!", "sub": "Which word means joyful?", "a": "Glad", "b": "Tired", "c": "Fast" },
-        "spark": { "prompt": "A caterpillar changes a lot!", "sub": "What does it become?", "a": "Butterfly", "b": "Bird", "c": "Bee" },
-        "chrono": { "prompt": "Long ago, how did people cross the sea?", "sub": "Pick one.", "a": "By ship", "b": "By plane", "c": "By car" },
-        "pixel": { "prompt": "The robot needs the star!", "sub": "Which move first?", "a": "Move up", "b": "Move down", "c": "Spin" },
-        "echo": { "prompt": "Let’s practice the “sh” sound!", "sub": "Which word starts with “sh”?", "a": "Ship", "b": "Sun", "c": "Top" },
-        "harmony": { "prompt": "A friend shared their toy with you.", "sub": "How might you feel?", "a": "😊  Happy", "b": "😠  Angry", "c": "😢  Sad" },
-        "atlas": { "prompt": "We live on planet…", "sub": "Pick the right one!", "a": "Earth", "b": "Mars", "c": "The Moon" },
-        "cadence": { "prompt": "Clap along with me!", "sub": "Which beat is the longest?", "a": "Whole note", "b": "Quarter note", "c": "Eighth note" },
-        "vigor": { "prompt": "Time to stretch!", "sub": "Which warms up your legs?", "a": "Toe touches", "b": "Blinking", "c": "Whispering" },
-        "lingua": { "prompt": "Hola means hello!", "sub": "How do you say “thank you”?", "a": "Gracias", "b": "Adiós", "c": "Sí" },
-        "forge": { "prompt": "Engineers build strong shapes!", "sub": "Which shape is strongest?", "a": "Triangle", "b": "Circle", "c": "Straight line" },
-        "compass": { "prompt": "Big tasks feel easier when…", "sub": "Pick the best helper.", "a": "We make a checklist", "b": "We rush", "c": "We forget" },
-        "muse": { "prompt": "Mixing colors is magic!", "sub": "Blue + Yellow makes…", "a": "Green", "b": "Purple", "c": "Orange" }
+        "nova": {
+          "prompt": "Let’s solve this together!",
+          "sub": "What is 13 − 7? Tap the number line."
+        },
+        "sage": {
+          "prompt": "The little frog feels joyful today!",
+          "sub": "Which word means joyful?",
+          "a": "Glad",
+          "b": "Tired",
+          "c": "Fast"
+        },
+        "spark": {
+          "prompt": "A caterpillar changes a lot!",
+          "sub": "What does it become?",
+          "a": "Butterfly",
+          "b": "Bird",
+          "c": "Bee"
+        },
+        "chrono": {
+          "prompt": "Long ago, how did people cross the sea?",
+          "sub": "Pick one.",
+          "a": "By ship",
+          "b": "By plane",
+          "c": "By car"
+        },
+        "pixel": {
+          "prompt": "The robot needs the star!",
+          "sub": "Which move first?",
+          "a": "Move up",
+          "b": "Move down",
+          "c": "Spin"
+        },
+        "echo": {
+          "prompt": "Let’s practice the “sh” sound!",
+          "sub": "Which word starts with “sh”?",
+          "a": "Ship",
+          "b": "Sun",
+          "c": "Top"
+        },
+        "harmony": {
+          "prompt": "A friend shared their toy with you.",
+          "sub": "How might you feel?",
+          "a": "😊  Happy",
+          "b": "😠  Angry",
+          "c": "😢  Sad"
+        },
+        "atlas": {
+          "prompt": "We live on planet…",
+          "sub": "Pick the right one!",
+          "a": "Earth",
+          "b": "Mars",
+          "c": "The Moon"
+        },
+        "cadence": {
+          "prompt": "Clap along with me!",
+          "sub": "Which beat is the longest?",
+          "a": "Whole note",
+          "b": "Quarter note",
+          "c": "Eighth note"
+        },
+        "vigor": {
+          "prompt": "Time to stretch!",
+          "sub": "Which warms up your legs?",
+          "a": "Toe touches",
+          "b": "Blinking",
+          "c": "Whispering"
+        },
+        "lingua": {
+          "prompt": "Hola means hello!",
+          "sub": "How do you say “thank you”?",
+          "a": "Gracias",
+          "b": "Adiós",
+          "c": "Sí"
+        },
+        "forge": {
+          "prompt": "Engineers build strong shapes!",
+          "sub": "Which shape is strongest?",
+          "a": "Triangle",
+          "b": "Circle",
+          "c": "Straight line"
+        },
+        "compass": {
+          "prompt": "Big tasks feel easier when…",
+          "sub": "Pick the best helper.",
+          "a": "We make a checklist",
+          "b": "We rush",
+          "c": "We forget"
+        },
+        "muse": {
+          "prompt": "Mixing colors is magic!",
+          "sub": "Blue + Yellow makes…",
+          "a": "Green",
+          "b": "Purple",
+          "c": "Orange"
+        }
       }
     },
     "calm": {
-      "back": "Home", "title": "Take a calm moment", "subtitle": "You can pause here any time.",
-      "breathePrefix": "Breathe", "in": "in…", "hold": "hold…", "breatheMid": "breathe", "out": "out…",
+      "back": "Home",
+      "title": "Take a calm moment",
+      "subtitle": "You can pause here any time.",
+      "breathePrefix": "Breathe",
+      "in": "in…",
+      "hold": "hold…",
+      "breatheMid": "breathe",
+      "out": "out…",
       "startBreathing": "Start breathing"
     },
     "rewards": {
-      "back": "Home", "coach": "Look how much you’ve earned! 🎉",
-      "stars": "Stars", "streak": "Day streak", "badges": "Badges", "stages": "Stages",
-      "myBadges": "My badges", "locked": "Locked",
+      "back": "Home",
+      "coach": "Look how much you’ve earned! 🎉",
+      "stars": "Stars",
+      "streak": "Day streak",
+      "badges": "Badges",
+      "stages": "Stages",
+      "myBadges": "My badges",
+      "locked": "Locked",
       "badges_list": {
-        "starCollector": "Star Collector", "starCollectorSub": "100 stars earned",
-        "streak5": "5-Day Streak", "streak5Sub": "Keep it going!",
-        "bookworm": "Bookworm", "bookwormSub": "10 reading wins",
-        "brainBuilder": "Brain Builder", "brainBuilderSub": "50 lessons done",
-        "mathWhiz": "Math Whiz", "explorer": "Explorer", "helper": "Helper", "champion": "Champion"
+        "starCollector": "Star Collector",
+        "starCollectorSub": "100 stars earned",
+        "streak5": "5-Day Streak",
+        "streak5Sub": "Keep it going!",
+        "bookworm": "Bookworm",
+        "bookwormSub": "10 reading wins",
+        "brainBuilder": "Brain Builder",
+        "brainBuilderSub": "50 lessons done",
+        "mathWhiz": "Math Whiz",
+        "explorer": "Explorer",
+        "helper": "Helper",
+        "champion": "Champion"
       }
     }
   },
   "homeworkHelper": {
-    "title": "Homework Helper", "home": "Home",
-    "rail": { "snap": "Snap", "check": "Check", "solve": "Solve", "done": "Done" },
-    "railLabel": { "snap": "Show me your worksheet", "check": "Check I read it right", "solve": "Work through it together", "done": "All done!" },
-    "start": { "title": "Got homework? Let’s do it together!", "body": "Show me your worksheet and I’ll help you understand it — one step at a time. I never just give answers. 💜", "takePhoto": "Take a photo", "upload": "Upload from device", "type": "Type it instead" },
-    "capture": { "title": "Line up your worksheet", "body": "Fit the whole page in the frame, then tap capture.", "detected": "Worksheet detected", "goodLighting": "Good lighting" },
-    "scanning": { "title": "Reading your worksheet…", "body": "Finding the questions so we can work through them." },
-    "confirm": { "title": "I found 3 questions!", "body": "Did I read them right? Tap any to fix it.", "worksheet": "Math worksheet", "retake": "Retake", "start": "Let’s start with question 1" },
-    "work": { "meta": "Question {n} of 3 · we’ll figure it out together", "hint": "💡 Give me a hint", "explainDiff": "❓ Explain differently", "takeBreak": "😌 Take a break", "hintText": "Hint: take it one small step at a time — start with the first number and count from there. You’ve got this! 💜", "explainText": "Another way to see it: picture the numbers on a number line and hop along it. Want to try the first hop?" },
-    "done": { "title": "You finished your homework! 🎉", "body": "You worked through all 3 questions yourself — I just helped you see the steps. That’s real learning!", "stars": "+15 stars earned!", "more": "Help with more homework", "homeBtn": "Back home" },
+    "title": "Homework Helper",
+    "home": "Home",
+    "rail": {
+      "snap": "Snap",
+      "check": "Check",
+      "solve": "Solve",
+      "done": "Done"
+    },
+    "railLabel": {
+      "snap": "Show me your worksheet",
+      "check": "Check I read it right",
+      "solve": "Work through it together",
+      "done": "All done!"
+    },
+    "start": {
+      "title": "Got homework? Let’s do it together!",
+      "body": "Show me your worksheet and I’ll help you understand it — one step at a time. I never just give answers. 💜",
+      "takePhoto": "Take a photo",
+      "upload": "Upload from device",
+      "type": "Type it instead"
+    },
+    "capture": {
+      "title": "Line up your worksheet",
+      "body": "Fit the whole page in the frame, then tap capture.",
+      "detected": "Worksheet detected",
+      "goodLighting": "Good lighting"
+    },
+    "scanning": {
+      "title": "Reading your worksheet…",
+      "body": "Finding the questions so we can work through them."
+    },
+    "confirm": {
+      "title": "I found 3 questions!",
+      "body": "Did I read them right? Tap any to fix it.",
+      "worksheet": "Math worksheet",
+      "retake": "Retake",
+      "start": "Let’s start with question 1"
+    },
+    "work": {
+      "meta": "Question {n} of 3 · we’ll figure it out together",
+      "hint": "💡 Give me a hint",
+      "explainDiff": "❓ Explain differently",
+      "takeBreak": "😌 Take a break",
+      "hintText": "Hint: take it one small step at a time — start with the first number and count from there. You’ve got this! 💜",
+      "explainText": "Another way to see it: picture the numbers on a number line and hop along it. Want to try the first hop?"
+    },
+    "done": {
+      "title": "You finished your homework! 🎉",
+      "body": "You worked through all 3 questions yourself — I just helped you see the steps. That’s real learning!",
+      "stars": "+15 stars earned!",
+      "more": "Help with more homework",
+      "homeBtn": "Back home"
+    },
     "questions": {
-      "q1": { "q": "13 − 7 = ?", "hintTitle": "Let’s start with 13.", "hintBody": "If we take away 7, how many are left?", "a": "6", "b": "5", "c": "8" },
-      "q2": { "q": "8 + 6 = ?", "hintTitle": "Start at 8 and count up 6.", "hintBody": "8… 9, 10, 11, 12, 13, 14. Where do we land?", "a": "14", "b": "12", "c": "16" },
-      "q3": { "q": "15 − 9 = ?", "hintTitle": "Begin at 15.", "hintBody": "Count back 9. What number do we reach?", "a": "6", "b": "7", "c": "4" }
+      "q1": {
+        "q": "13 − 7 = ?",
+        "hintTitle": "Let’s start with 13.",
+        "hintBody": "If we take away 7, how many are left?",
+        "a": "6",
+        "b": "5",
+        "c": "8"
+      },
+      "q2": {
+        "q": "8 + 6 = ?",
+        "hintTitle": "Start at 8 and count up 6.",
+        "hintBody": "8… 9, 10, 11, 12, 13, 14. Where do we land?",
+        "a": "14",
+        "b": "12",
+        "c": "16"
+      },
+      "q3": {
+        "q": "15 − 9 = ?",
+        "hintTitle": "Begin at 15.",
+        "hintBody": "Count back 9. What number do we reach?",
+        "a": "6",
+        "b": "7",
+        "c": "4"
+      }
     }
   },
-
   "tutors": {
-    "nova": "Nova", "sage": "Sage", "spark": "Spark", "chrono": "Chrono", "pixel": "Pixel", "echo": "Echo", "harmony": "Harmony",
-    "atlas": "Atlas", "cadence": "Cadence", "vigor": "Vigor", "lingua": "Lingua", "forge": "Forge", "compass": "Compass", "muse": "Muse",
-    "subjects": { "math": "Math", "ela": "ELA", "science": "Science", "history": "History", "coding": "Coding", "speech": "Speech", "sel": "SEL", "geography": "Geography", "music": "Music", "pe": "PE/Health", "languages": "Languages", "stem": "STEM", "lifeSkills": "Life Skills", "life_skills": "Life Skills", "creative": "Creative Arts" }
+    "nova": "Nova",
+    "sage": "Sage",
+    "spark": "Spark",
+    "chrono": "Chrono",
+    "pixel": "Pixel",
+    "echo": "Echo",
+    "harmony": "Harmony",
+    "atlas": "Atlas",
+    "cadence": "Cadence",
+    "vigor": "Vigor",
+    "lingua": "Lingua",
+    "forge": "Forge",
+    "compass": "Compass",
+    "muse": "Muse",
+    "subjects": {
+      "math": "Math",
+      "ela": "ELA",
+      "science": "Science",
+      "history": "History",
+      "coding": "Coding",
+      "speech": "Speech",
+      "sel": "SEL",
+      "geography": "Geography",
+      "music": "Music",
+      "pe": "PE/Health",
+      "languages": "Languages",
+      "stem": "STEM",
+      "lifeSkills": "Life Skills",
+      "life_skills": "Life Skills",
+      "creative": "Creative Arts"
+    }
   },
-
   "teacher": {
     "nav": {
       "home": "Home",
@@ -1433,7 +1896,6 @@
     },
     "footer": "© Aivo Learning · Lincoln Elementary School"
   },
-
   "therapist": {
     "nav": {
       "home": "Home",
@@ -1547,7 +2009,6 @@
       "editToast": "Edit mode — update your details"
     }
   },
-
   "caregiver": {
     "nav": {
       "home": "Home",
@@ -1663,7 +2124,6 @@
     },
     "footer": "© Aivo Learning · Caregiver access for {learner}"
   },
-
   "team": {
     "roles": {
       "teacher": "Teacher",
@@ -1752,7 +2212,6 @@
       }
     }
   },
-
   "admin": {
     "nav": {
       "overview": "Overview",
@@ -2191,7 +2650,6 @@
       }
     }
   },
-
   "marketing": {
     "nav": {
       "howItWorks": "How it works",
@@ -3018,7 +3476,8 @@
       "syllabus": "Syllabus",
       "clients": "Clients",
       "goals": "Goals",
-      "notes": "Notes"
+      "notes": "Notes",
+      "play": "Play"
     },
     "actions": {
       "close": "Close",

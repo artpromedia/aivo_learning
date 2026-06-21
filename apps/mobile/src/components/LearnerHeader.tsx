@@ -11,6 +11,7 @@ const LOGO = require("@assets/aivo-logo-purple.png");
 const NAV = [
   { id: "home", label: "Home", icon: "home" },
   { id: "tutors", label: "Tutors", icon: "tutor" },
+  { id: "play", label: "Play & earn", icon: "stages" },
   { id: "rewards", label: "Rewards", icon: "rewards" },
   { id: "calm", label: "Calm Space", icon: "calm" },
 ];

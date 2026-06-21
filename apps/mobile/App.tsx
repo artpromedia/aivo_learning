@@ -21,6 +21,7 @@ import { Tutors } from "@mobile/screens/Tutors";
 import { Rewards } from "@mobile/screens/Rewards";
 import { Calm } from "@mobile/screens/Calm";
 import { Homework } from "@mobile/screens/Homework";
+import { Play } from "@mobile/screens/Play";
 import { TutorStage } from "@mobile/screens/TutorStage";
 import { Complete } from "@mobile/screens/Complete";
 import { StandardPage } from "@mobile/screens/StandardPage";
@@ -39,6 +40,7 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
     case "tutors": case "stages": body = <Tutors tablet={tablet} />; break;
     case "rewards": body = <Rewards tablet={tablet} />; break;
     case "calm": body = <Calm tablet={tablet} />; break;
+    case "play": body = <Play tablet={tablet} />; break;
     case "homework": body = <Homework tablet={tablet} />; break;
     case "stage": case "tutor": body = <TutorStage tablet={tablet} />; break;
     case "complete": case "tasks": body = <Complete tablet={tablet} />; break;

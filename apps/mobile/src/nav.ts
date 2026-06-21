@@ -11,9 +11,8 @@ export interface NavItem {
 export const NAV: Partial<Record<Role, NavItem[]>> = {
   learner: [
     { id: "home", labelKey: "home", icon: "home" },
-    { id: "stages", labelKey: "stages", icon: "stages" },
-    { id: "tutor", labelKey: "tutor", icon: "tutor" },
-    { id: "complete", labelKey: "tasks", icon: "complete" },
+    { id: "tutors", labelKey: "stages", icon: "stages" },
+    { id: "play", labelKey: "play", icon: "tutor" },
     { id: "calm", labelKey: "calm", icon: "calm" },
     { id: "rewards", labelKey: "rewards", icon: "rewards" },
   ],
