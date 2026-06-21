@@ -8,7 +8,7 @@ import { Icon } from "@mobile/icons";
 import { Onboarding } from "@mobile/screens/Onboarding";
 import { PinGate } from "@mobile/screens/PinGate";
 import { AcceptInvite } from "@mobile/screens/AcceptInvite";
-import { MfaVerify, ForgotPassword, ResetPassword } from "@mobile/screens/AuthScreens";
+import { MfaVerify, ForgotPassword, ResetPassword, Signup } from "@mobile/screens/AuthScreens";
 
 const LOGO = require("@assets/aivo-logo-purple.png");
 const CLOUD = require("@assets/cloud-coach.png");
@@ -35,7 +35,7 @@ export function Login() {
   const { login } = useApp();
   const [mode, setMode] = React.useState<"adult" | "learner">("adult");
   const [role, setRole] = React.useState<Role>("parent");
-  const [view, setView] = React.useState<"signin" | "onboarding" | "pin" | "invite" | "mfa" | "forgot" | "reset">("signin");
+  const [view, setView] = React.useState<"signin" | "onboarding" | "pin" | "invite" | "mfa" | "forgot" | "reset" | "signup">("signin");
   const [profile, setProfile] = React.useState(PROFILES[0]);
   const label = ADULT_ROLES.find((r) => r.role === role)?.label ?? "Parent";
 
@@ -45,6 +45,7 @@ export function Login() {
   if (view === "mfa") return <MfaVerify onVerify={() => login(role)} onBack={() => setView("signin")} />;
   if (view === "forgot") return <ForgotPassword onNext={() => setView("reset")} onBack={() => setView("signin")} />;
   if (view === "reset") return <ResetPassword onDone={() => setView("signin")} onBack={() => setView("signin")} />;
+  if (view === "signup") return <Signup onNext={() => setView("onboarding")} onBack={() => setView("signin")} />;
 
   return (
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
@@ -111,7 +112,7 @@ export function Login() {
 
             <View style={s.divider}><View style={s.line} /><Text style={s.or}>or</Text><View style={s.line} /></View>
             <Pressable style={s.sso}><Text style={s.ssoText}>Continue with your school or district SSO</Text></Pressable>
-            <Pressable onPress={() => setView("onboarding")} style={s.newAcct}>
+            <Pressable onPress={() => setView("signup")} style={s.newAcct}>
               <Text style={s.newAcctText}>New to AIVO? <Text style={{ color: C.primary, fontWeight: "800" }}>Create an account</Text></Text>
             </Pressable>
             <Pressable onPress={() => setView("invite")} style={s.inviteLink}>

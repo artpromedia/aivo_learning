@@ -19,6 +19,8 @@ import { Login } from "@mobile/screens/Login";
 import { LearnerHome } from "@mobile/screens/LearnerHome";
 import { Tutors } from "@mobile/screens/Tutors";
 import { Rewards } from "@mobile/screens/Rewards";
+import { Badges } from "@mobile/screens/Badges";
+import { Gradebook } from "@mobile/screens/Gradebook";
 import { Calm } from "@mobile/screens/Calm";
 import { Homework } from "@mobile/screens/Homework";
 import { Play } from "@mobile/screens/Play";
@@ -29,6 +31,7 @@ import { LearnerDetail } from "@mobile/screens/LearnerDetail";
 import { CareTeam } from "@mobile/screens/CareTeam";
 import { CaregiverHome } from "@mobile/screens/CaregiverHome";
 import { Billing } from "@mobile/screens/Billing";
+import { ChangePassword } from "@mobile/screens/ChangePassword";
 
 /** Learner app — header + card-driven nav on phone; left nav rail + capped 2-col on tablet.
  *  Background and chrome re-theme by age tier (Soft Meadow / Study Treehouse / Focus Studio). */
@@ -41,6 +44,8 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
     case "rewards": body = <Rewards tablet={tablet} />; break;
     case "calm": body = <Calm tablet={tablet} />; break;
     case "play": body = <Play tablet={tablet} />; break;
+    case "badges": body = <Badges tablet={tablet} />; break;
+    case "gradebook": body = <Gradebook tablet={tablet} />; break;
     case "homework": body = <Homework tablet={tablet} />; break;
     case "stage": case "tutor": body = <TutorStage tablet={tablet} />; break;
     case "complete": case "tasks": body = <Complete tablet={tablet} />; break;
@@ -78,6 +83,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     screen === "learner-detail" ? <LearnerDetail tablet={tablet} /> :
     screen === "care-team" ? <CareTeam tablet={tablet} /> :
     screen === "billing" ? <Billing tablet={tablet} /> :
+    screen === "change-password" ? <ChangePassword tablet={tablet} /> :
     role === "caregiver" && screen === "home" ? <CaregiverHome tablet={tablet} /> :
     <StandardPage tablet={tablet} />;
   const header = (

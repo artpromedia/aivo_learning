@@ -29,8 +29,11 @@ export function StandardPage({ tablet }: { tablet?: boolean }) {
         setDetail({ kind: "learner", id, title: item.title });
         setScreen("learner-detail");
       }
-    : screen === "settings" && (role === "parent" || role === "caregiver")
-    ? (item: { title: string }) => { if (/plan|billing/i.test(item.title)) setScreen("billing"); }
+    : screen === "settings"
+    ? (item: { title: string }) => {
+        if (/plan|billing/i.test(item.title) && (role === "parent" || role === "caregiver")) setScreen("billing");
+        else if (/profile|account|password|security/i.test(item.title)) setScreen("change-password");
+      }
     : undefined;
 
   return (

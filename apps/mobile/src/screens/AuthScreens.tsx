@@ -63,6 +63,25 @@ export function MfaVerify({ onVerify, onBack }: { onVerify: () => void; onBack: 
   );
 }
 
+/** Sign up — create an account, then continue into onboarding. */
+export function Signup({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
+  const [name, setName] = React.useState("");
+  const [email, setEmail] = React.useState("");
+  const [pw, setPw] = React.useState("");
+  const ready = name.trim().length > 1 && /.+@.+\..+/.test(email) && pw.length >= 8;
+  return (
+    <AuthCard title="Create your account" sub="One account for your whole family — you'll add your learner next." onBack={onBack}>
+      <Text style={s.label}>Your name</Text>
+      <TextInput value={name} onChangeText={setName} placeholder="e.g. Sarah Hamilton" placeholderTextColor={C.slateMutedLight} style={s.input} />
+      <Text style={[s.label, { marginTop: 12 }]}>Email</Text>
+      <TextInput value={email} onChangeText={setEmail} placeholder="you@example.com" placeholderTextColor={C.slateMutedLight} autoCapitalize="none" keyboardType="email-address" style={s.input} />
+      <Text style={[s.label, { marginTop: 12 }]}>Password</Text>
+      <TextInput value={pw} onChangeText={setPw} placeholder="At least 8 characters" placeholderTextColor={C.slateMutedLight} secureTextEntry style={s.input} />
+      <Cta label="Create account" onPress={onNext} disabled={!ready} />
+    </AuthCard>
+  );
+}
+
 /** A4 · Forgot password — request a reset link by email. */
 export function ForgotPassword({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
   const [email, setEmail] = React.useState("");
