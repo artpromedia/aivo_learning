@@ -4,8 +4,11 @@ import type { Role } from "@mobile/shared";
 export type Scenario = "populated" | "empty" | "error";
 
 interface AppState {
-  role: Role;
-  setRole: (r: Role) => void;
+  /** The signed-in role, or null when on the login screen. The app is gated to this one role. */
+  authRole: Role | null;
+  login: (r: Role) => void;
+  logout: () => void;
+  role: Role; // convenience: authRole ?? "learner" (never read before login)
   screen: string;
   setScreen: (s: string) => void;
   scenario: Scenario;
@@ -15,18 +18,16 @@ interface AppState {
 const Ctx = React.createContext<AppState | null>(null);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [role, setRoleRaw] = React.useState<Role>("learner");
+  const [authRole, setAuthRole] = React.useState<Role | null>(null);
   const [screen, setScreen] = React.useState("home");
   const [scenario, setScenario] = React.useState<Scenario>("populated");
 
-  const setRole = React.useCallback((r: Role) => {
-    setRoleRaw(r);
-    setScreen("home");
-  }, []);
+  const login = React.useCallback((r: Role) => { setAuthRole(r); setScreen("home"); }, []);
+  const logout = React.useCallback(() => { setAuthRole(null); setScreen("home"); }, []);
 
-  const value = React.useMemo(
-    () => ({ role, setRole, screen, setScreen, scenario, setScenario }),
-    [role, setRole, screen, scenario],
+  const value = React.useMemo<AppState>(
+    () => ({ authRole, login, logout, role: authRole ?? "learner", screen, setScreen, scenario, setScenario }),
+    [authRole, login, logout, screen, scenario],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
