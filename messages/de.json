@@ -16,7 +16,29 @@
       "sub": "KI-gestützte Lernbegleitung, personalisierte Virtuelle Gehirne, IEP-konforme Zielverfolgung und klare Fortschritts-Dashboards für Familien, Lehrkräfte und Schulen.",
       "ctaPrimary": "Kostenlos testen",
       "ctaSecondary": "Demo ansehen",
-      "trust": "Gemacht für den Überblick der Erwachsenen, ruhigere Lernerfahrungen und klare nächste Schritte."
+      "trust": "Gemacht für den Überblick der Erwachsenen, ruhigere Lernerfahrungen und klare nächste Schritte.",
+      "compliance": [
+        "COPPA-AWARE",
+        "FERPA-AWARE",
+        "SOC 2 ALIGNED",
+        "WCAG 2.2 AA"
+      ],
+      "complianceNote": "Entwickelt für Datenschutz, Barrierefreiheit und den verantwortungsvollen Umgang mit Schülerdaten.",
+      "chat": {
+        "greeting": "Hallo, Jordan! 👋",
+        "tagline": "Weiter so — du schaffst das.",
+        "prompt": "Womit möchtest du heute Hilfe?",
+        "tiles": [
+          "Lesen",
+          "Schreiben",
+          "Mathe",
+          "Lerntechniken"
+        ],
+        "progressTitle": "Jordans Fortschritt",
+        "onTrack": "Auf Kurs",
+        "progressNote": "4 von 6 Zielen diese Woche erreicht. Tolle Konzentration beim Leseverständnis!",
+        "bubble": "Ich bin AIVO, dein Virtuelles Gehirn. Ich passe mich an, wie du am besten lernst."
+      }
     },
     "footer": {
       "tagline": "Wir stärken neurodivergente Köpfe mit ruhigen, adaptiven und zutiefst persönlichen KI-Lernerfahrungen.",
@@ -56,6 +78,125 @@
       "body": "Schenken Sie Ihrem Kind die Freude an einer ruhigen Lernumgebung, die für seinen einzigartigen Geist gemacht ist.",
       "cta": "Starten Sie Ihre kostenlose 30-Tage-Testphase",
       "subtext": "Keine Kreditkarte erforderlich"
+    },
+    "safeSpace": {
+      "title": "Ein sicherer Raum zum Wachsen",
+      "sub": "Herkömmliche Lernwerkzeuge können überfordern. AIVO ist von Grund auf für neurodivergente Bedürfnisse gebaut.",
+      "cards": [
+        {
+          "emoji": "💗",
+          "title": "Sensorisch freundliches Design",
+          "body": "Sanfte Farben, ruhige Bewegung und klare Typografie verringern visuelle Reizüberflutung. Ablenkungsfreie Modi fördern die Konzentration."
+        },
+        {
+          "emoji": "🌀",
+          "title": "Adaptives Tempo",
+          "body": "Die KI erkennt Energie und Frustration des Kindes und verlangsamt oder wechselt die Taktik, bevor es zur Überforderung kommt."
+        },
+        {
+          "emoji": "🛡️",
+          "title": "Sicher und unterstützend",
+          "body": "Eine vollständig private, sichere Umgebung, in der Fehler als Teil des Lernens gefeiert werden. Keine Timer, kein Druck."
+        }
+      ]
+    },
+    "tutorsTeaser": {
+      "badge": "Lernt die Tutoren kennen",
+      "title": "Geduldig, unendlich und immer freundlich.",
+      "body": "Unsere KI-Tutoren wie AIVO Coach kennen nicht nur den Lehrplan. Sie lernen, wie Ihr Kind lernt. Sie werden nie frustriert, drängen nie und feiern jeden kleinen Erfolg.",
+      "features": [
+        "Erklärt Konzepte auf mehrere Arten, bis es klickt",
+        "Schlägt sensorische Pausen vor, wenn Frust aufkommt",
+        "Verbindet Mathe und Lesen mit Spezialinteressen (wie Züge oder Dinosaurier!)"
+      ],
+      "cta": "Lernt all unsere KI-Charaktere kennen",
+      "bubble": "Du machst das großartig! ☀️ Magst du eine kleine Denkpause?"
+    },
+    "ecosystem": {
+      "title": "Ein unterstützendes Ökosystem",
+      "learnMore": "Mehr erfahren",
+      "sub": "Weil Lernen nicht im luftleeren Raum geschieht. AIVO verbindet das gesamte Unterstützungsnetz des Kindes.",
+      "cards": [
+        {
+          "emoji": "💜",
+          "title": "Für Familien",
+          "body": "Verwandeln Sie Hausaufgaben-Tränen in Erfolge. Verstehen Sie, wie der Kopf Ihres Kindes arbeitet, und arbeiten Sie mit den Lehrkräften zusammen.",
+          "href": "/for-families"
+        },
+        {
+          "emoji": "📘",
+          "title": "Für Lehrkräfte",
+          "body": "Ein magischer Assistent für Ihr inklusives Klassenzimmer. Differenzieren Sie den Unterricht automatisch für jedes IEP.",
+          "href": "/for-schools"
+        },
+        {
+          "emoji": "🏫",
+          "title": "Für Schulen",
+          "body": "Bieten Sie skalierbare, abgestimmte und tief wirksame Unterstützung für Ihre Sonderpädagogik im ganzen Schulbezirk.",
+          "href": "/for-schools"
+        }
+      ]
+    },
+    "testimonials": {
+      "title": "Geschichten voller Freude",
+      "sub": "Hören Sie von Familien und Lehrkräften, die einen ruhigeren Weg gefunden haben.",
+      "items": [
+        {
+          "initial": "S",
+          "name": "Sarah J.",
+          "role": "Mutter eines Drittklässlers",
+          "quote": "Zum ersten Mal bittet mein autistischer Sohn von sich aus, Mathe zu machen. Das Wolken-Maskottchen gibt ihm kleine Atemübungen, wenn er frustriert ist. Es hat unsere Abende völlig verändert."
+        },
+        {
+          "initial": "M",
+          "name": "Herr Davis",
+          "role": "Sonderpädagoge",
+          "quote": "Wie AIVO komplexe Leseaufgaben aufschlüsselt und dabei visuelles Durcheinander entfernt, ist bemerkenswert. Es ist das neuro-affirmativste EdTech-Werkzeug, das ich in 15 Jahren Unterricht gesehen habe."
+        }
+      ]
+    },
+    "newsletter": {
+      "badge": "Die Ruhe-Ecke",
+      "title": "Sanfte Ideen für große kleine Köpfe",
+      "body": "Monatliche, praktische Tipps zu neurodivergentem Lernen, sensorisch freundlichen Routinen und AIVO-Neuigkeiten. Kein Spam — jederzeit abbestellbar.",
+      "placeholder": "du@email.com",
+      "subscribe": "Abonnieren",
+      "success": "Geschafft! Willkommen in der Ruhe-Ecke.",
+      "privacy": "Ihr Datenschutz ist uns wichtig. Lesen Sie unsere Datenschutzrichtlinie.",
+      "invalid": "Bitte geben Sie eine gültige E-Mail-Adresse ein."
+    },
+    "landing": {
+      "heroSocial": "Gemeinsam mit Familien und Sonderpädagog:innen entwickelt",
+      "platformEyebrow": "Die Plattform"
+    },
+    "homeMeta": {
+      "title": "AIVO Learning — Adaptives KI-Lernen für neurodivergente K-8-Kinder",
+      "description": "AIVO baut für jedes Kind ein privates Virtuelles Gehirn und 14 KI-Tutoren, die sich in Echtzeit anpassen — mit IEP-konformem Fortschritt für Familien, Lehrkräfte und Schulen. Kostenlos starten.",
+      "keywords": "adaptives Lernen, neurodivergente Bildung, KI-Tutor, Sonderpädagogik-Software, IEP-Zielverfolgung, COPPA, FERPA, WCAG 2.2 AA, K-8-Lernplattform"
+    },
+    "how": {
+      "steps": {
+        "title": "So funktioniert’s, Schritt für Schritt",
+        "sub": "Ein ruhiger Weg in vier Schritten, der sich an jedes Kind anpasst — eingerichtet von einem Erwachsenen, geführt vom Kind."
+      },
+      "stats": [
+        {
+          "value": "14",
+          "label": "KI-Fachtutoren, plus ein Cloud Coach"
+        },
+        {
+          "value": "4 Schritte",
+          "label": "Vom ersten Hallo zu bleibendem Fortschritt"
+        },
+        {
+          "value": "WCAG 2.2 AA",
+          "label": "Barrierefreiheitsziel auf der gesamten Plattform"
+        },
+        {
+          "value": "Null",
+          "label": "Schülerdaten zum Training von Drittanbieter-Modellen genutzt"
+        }
+      ]
     }
   }
 }

@@ -16,7 +16,29 @@
       "sub": "Un accompagnement par l’IA, des Cerveaux Virtuels personnalisés, un suivi des objectifs aligné sur le PEI et des tableaux de bord clairs pour les familles, les enseignants et les écoles.",
       "ctaPrimary": "Essai gratuit",
       "ctaSecondary": "Voir la démo",
-      "trust": "Pensé pour la visibilité des adultes, des expériences plus apaisées pour l’apprenant et des étapes claires."
+      "trust": "Pensé pour la visibilité des adultes, des expériences plus apaisées pour l’apprenant et des étapes claires.",
+      "compliance": [
+        "COPPA-AWARE",
+        "FERPA-AWARE",
+        "SOC 2 ALIGNED",
+        "WCAG 2.2 AA"
+      ],
+      "complianceNote": "Conçu pour la confidentialité, l’accessibilité et un usage responsable des données des élèves.",
+      "chat": {
+        "greeting": "Bonjour, Jordan ! 👋",
+        "tagline": "Continuons — tu vas y arriver.",
+        "prompt": "Avec quoi aimerais-tu de l’aide aujourd’hui ?",
+        "tiles": [
+          "Lecture",
+          "Écriture",
+          "Maths",
+          "Méthodes de travail"
+        ],
+        "progressTitle": "Progrès de Jordan",
+        "onTrack": "Sur la bonne voie",
+        "progressNote": "4 objectifs sur 6 atteints cette semaine. Belle concentration en compréhension de lecture !",
+        "bubble": "Je suis AIVO, ton Cerveau Virtuel. Je m’adapte à ta meilleure façon d’apprendre."
+      }
     },
     "footer": {
       "tagline": "Donner du pouvoir aux esprits neurodivergents grâce à des expériences d’apprentissage par IA apaisées, adaptatives et profondément personnelles.",
@@ -56,6 +78,125 @@
       "body": "Offrez à votre enfant la joie d’un environnement d’apprentissage apaisé, conçu pour son esprit unique et précieux.",
       "cta": "Démarrez votre essai gratuit de 30 jours",
       "subtext": "Sans carte bancaire"
+    },
+    "safeSpace": {
+      "title": "Un espace sûr pour grandir",
+      "sub": "Les outils d’apprentissage classiques peuvent être accablants. AIVO est conçu dès le départ pour les besoins neurodivergents.",
+      "cards": [
+        {
+          "emoji": "💗",
+          "title": "Conception adaptée aux sens",
+          "body": "Des couleurs douces, des mouvements apaisés et une typographie claire réduisent la surstimulation visuelle. Les modes sans distraction aident à se concentrer."
+        },
+        {
+          "emoji": "🌀",
+          "title": "Rythme adaptatif",
+          "body": "L’IA perçoit l’énergie et la frustration de l’enfant, ralentissant ou changeant de tactique avant la crise."
+        },
+        {
+          "emoji": "🛡️",
+          "title": "Sûr et bienveillant",
+          "body": "Un environnement entièrement privé et sécurisé où les erreurs sont valorisées comme partie de l’apprentissage. Sans chrono, sans pression."
+        }
+      ]
+    },
+    "tutorsTeaser": {
+      "badge": "Rencontrez les tuteurs",
+      "title": "Patients, infinis et toujours bienveillants.",
+      "body": "Nos tuteurs IA, comme AIVO Coach, ne connaissent pas que le programme. Ils apprennent comment votre enfant apprend. Ils ne se frustrent jamais, ne pressent jamais et célèbrent chaque petite victoire.",
+      "features": [
+        "Explique les notions de plusieurs façons jusqu’au déclic",
+        "Propose des pauses sensorielles quand la frustration monte",
+        "Relie les maths et la lecture aux centres d’intérêt (comme les trains ou les dinosaures !)"
+      ],
+      "cta": "Découvrez tous nos personnages IA",
+      "bubble": "Tu t’en sors très bien ! ☀️ Envie d’une petite pause cerveau ?"
+    },
+    "ecosystem": {
+      "title": "Un écosystème de soutien",
+      "learnMore": "En savoir plus",
+      "sub": "Parce que l’apprentissage ne se fait pas en vase clos. AIVO relie tout le réseau de soutien de l’enfant.",
+      "cards": [
+        {
+          "emoji": "💜",
+          "title": "Pour les familles",
+          "body": "Transformez les larmes des devoirs en réussites. Comprenez le fonctionnement de l’esprit de votre enfant et collaborez avec ses enseignants.",
+          "href": "/for-families"
+        },
+        {
+          "emoji": "📘",
+          "title": "Pour les enseignants",
+          "body": "Un assistant magique pour votre classe inclusive. Différenciez automatiquement l’enseignement pour chaque PEI.",
+          "href": "/for-schools"
+        },
+        {
+          "emoji": "🏫",
+          "title": "Pour les écoles",
+          "body": "Offrez un soutien évolutif, aligné et profondément efficace à vos programmes d’éducation spécialisée dans tout le district.",
+          "href": "/for-schools"
+        }
+      ]
+    },
+    "testimonials": {
+      "title": "Des histoires de joie",
+      "sub": "Écoutez les familles et les éducateurs qui ont trouvé un chemin plus serein.",
+      "items": [
+        {
+          "initial": "S",
+          "name": "Sarah J.",
+          "role": "Mère d’un élève de CE2",
+          "quote": "Pour la première fois, mon fils autiste demande à faire ses maths. La mascotte Nuage lui propose de petits exercices de respiration quand il est frustré. Nos soirées ont complètement changé."
+        },
+        {
+          "initial": "M",
+          "name": "M. Davis",
+          "role": "Enseignant spécialisé",
+          "quote": "La façon dont AIVO décompose des lectures complexes tout en supprimant le bruit visuel est remarquable. C’est l’outil edtech le plus neuro-affirmatif que j’aie vu en 15 ans d’enseignement."
+        }
+      ]
+    },
+    "newsletter": {
+      "badge": "Le coin du calme",
+      "title": "Des idées douces pour les grands petits esprits",
+      "body": "Chaque mois, des conseils pratiques sur l’apprentissage neurodivergent, des routines adaptées aux sens et les nouveautés AIVO. Pas de spam — désinscription à tout moment.",
+      "placeholder": "vous@email.com",
+      "subscribe": "S’abonner",
+      "success": "C’est fait ! Bienvenue dans le coin du calme.",
+      "privacy": "Votre confidentialité nous tient à cœur. Lisez notre Politique de confidentialité.",
+      "invalid": "Veuillez saisir une adresse e-mail valide."
+    },
+    "landing": {
+      "heroSocial": "Conçu avec des familles et des enseignants spécialisés",
+      "platformEyebrow": "La plateforme"
+    },
+    "homeMeta": {
+      "title": "AIVO Learning — Apprentissage par IA adaptatif pour le K-8 neurodivergent",
+      "description": "AIVO crée un Cerveau Virtuel privé pour chaque élève et 14 tuteurs IA qui s’adaptent en temps réel, avec un suivi aligné sur le PEI pour les familles, les enseignants et les écoles. Essai gratuit.",
+      "keywords": "apprentissage adaptatif, éducation neurodivergente, tuteur IA, logiciel d’éducation spécialisée, suivi des objectifs PEI, COPPA, FERPA, WCAG 2.2 AA, plateforme d’apprentissage K-8"
+    },
+    "how": {
+      "steps": {
+        "title": "Comment ça marche, étape par étape",
+        "sub": "Un parcours serein en quatre étapes qui s’adapte à chaque élève : préparé par un adulte, guidé par l’enfant."
+      },
+      "stats": [
+        {
+          "value": "14",
+          "label": "tuteurs IA par matière, plus un Cloud Coach"
+        },
+        {
+          "value": "4 étapes",
+          "label": "Du premier bonjour aux progrès durables"
+        },
+        {
+          "value": "WCAG 2.2 AA",
+          "label": "Objectif d’accessibilité sur toute la plateforme"
+        },
+        {
+          "value": "Zéro",
+          "label": "Données d’élèves utilisées pour entraîner des modèles tiers"
+        }
+      ]
     }
   }
 }
