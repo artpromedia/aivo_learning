@@ -2651,6 +2651,10 @@
     }
   },
   "marketing": {
+    "landing": {
+      "heroSocial": "Built alongside families and special educators",
+      "platformEyebrow": "The platform"
+    },
     "homeMeta": {
       "title": "AIVO Learning — Adaptive AI Learning for Neurodiverse K–8",
       "description": "AIVO builds a private Virtual Brain for every learner and 14 AI tutors that adapt in real time — with IEP-aligned progress for families, teachers, and schools. Start free.",
