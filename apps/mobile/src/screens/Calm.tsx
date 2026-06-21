@@ -2,6 +2,7 @@ import * as React from "react";
 import { View, Text, Pressable, Alert, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
+import { useLearnerProfile } from "@mobile/learnerProfile";
 import { Bob } from "@mobile/components/Bob";
 import { BackToHome } from "@mobile/components/LearnerBits";
 
@@ -16,6 +17,7 @@ const CONTROLS = [
 ] as const;
 
 export function Calm({ tablet }: { tablet?: boolean }) {
+  const { theme, a11y } = useLearnerProfile();
   const [profile, setProfile] = React.useState<Record<string, number>>({ mood: 0, spacing: 0, font: 0, sound: 0 });
   const cycle = (key: string, len: number) => setProfile((p) => ({ ...p, [key]: ((p[key] ?? 0) + 1) % len }));
 
@@ -23,11 +25,11 @@ export function Calm({ tablet }: { tablet?: boolean }) {
     <View>
       <BackToHome />
       <View style={s.center}>
-        <Text style={[s.title, tablet && { fontSize: 38 }]}>Take a calm moment</Text>
-        <Text style={s.sub}>You can pause here any time.</Text>
+        <Text style={[s.title, { color: theme.text }, tablet && { fontSize: 38 }]}>Take a calm moment</Text>
+        <Text style={[s.sub, { color: theme.textMuted }]}>You can pause here any time.</Text>
         <Bob source={CLOUD} size={tablet ? 180 : 150} />
-        <Text style={s.breath}>
-          Breathe <Text style={{ color: C.primary }}>in…</Text> <Text style={{ color: C.tealDot }}>hold…</Text> breathe <Text style={{ color: C.primary }}>out…</Text>
+        <Text style={[s.breath, { color: theme.text }]}>
+          Breathe <Text style={{ color: theme.accent }}>in…</Text> <Text style={{ color: C.tealDot }}>hold…</Text> breathe <Text style={{ color: theme.accent }}>out…</Text>
         </Text>
         <Pressable onPress={() => Alert.alert("Start breathing")} accessibilityRole="button" style={[s.btn, shadowPurple(12)]}>
           <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.btnGrad}>
@@ -36,19 +38,20 @@ export function Calm({ tablet }: { tablet?: boolean }) {
         </Pressable>
       </View>
 
-      <View style={[s.workspace, { maxWidth: tablet ? 620 : 420 }]}>
+      <View style={[s.workspace, { backgroundColor: theme.card, borderColor: theme.cardBorder, maxWidth: tablet ? 620 : 420 }]}>
         <View style={s.wsHead}>
-          <Text style={s.wsTitle}>🍃 My Workspace</Text>
-          <Text style={s.wsSub}>Make it feel right for you</Text>
+          <Text style={[s.wsTitle, { color: theme.text }]}>🍃 My Workspace</Text>
+          <Text style={[s.wsSub, { color: theme.textMuted }]}>Make it feel right for you</Text>
         </View>
         <View style={s.grid}>
           {CONTROLS.map((c) => {
             const val = c.options[profile[c.key] ?? 0];
             return (
               <Pressable key={c.key} onPress={() => cycle(c.key, c.options.length)} accessibilityRole="button"
-                accessibilityLabel={`${c.label}: ${val}. Tap to change.`} style={s.tile}>
+                accessibilityLabel={`${c.label}: ${val}. Tap to change.`}
+                style={[s.tile, { backgroundColor: theme.surface, borderColor: theme.cardBorder, minHeight: Math.max(96, a11y.hitTarget + 30) }]}>
                 <Text style={s.tileIcon}>{c.icon}</Text>
-                <Text style={s.tileLabel}>{c.label}</Text>
+                <Text style={[s.tileLabel, { color: theme.textMuted }]}>{c.label}</Text>
                 <View style={s.tileValue}><Text style={s.tileValueText}>{val}</Text></View>
               </Pressable>
             );

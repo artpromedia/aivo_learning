@@ -3,6 +3,7 @@ import { View, Text, Pressable, Alert, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT, RADIUS, shadowPurple } from "@mobile/theme";
 import { useApp } from "@mobile/AppContext";
+import { useLearnerProfile } from "@mobile/learnerProfile";
 import { Bob } from "@mobile/components/Bob";
 import { Icon } from "@mobile/icons";
 import { BackToHome } from "@mobile/components/LearnerBits";
@@ -11,27 +12,29 @@ const CLOUD = require("@assets/cloud-coach.png");
 
 export function Homework({ tablet }: { tablet?: boolean }) {
   const { setScreen } = useApp();
+  const { theme, a11y } = useLearnerProfile();
+  const secStyle = [s.secondary, { backgroundColor: theme.card, borderColor: theme.cardBorder, minHeight: a11y.hitTarget }];
   return (
     <View>
       <BackToHome />
       <View style={s.center}>
         <Bob source={CLOUD} size={tablet ? 150 : 120} />
-        <Text style={[s.title, tablet && { fontSize: 32 }]}>Got homework? Let's do it together!</Text>
-        <Text style={s.body}>Show me your worksheet and I'll help you understand it — one step at a time. I never just give answers. 💜</Text>
+        <Text style={[s.title, { color: theme.text }, tablet && { fontSize: 32 }]}>Got homework? Let's do it together!</Text>
+        <Text style={[s.body, { color: theme.textMuted }]}>Show me your worksheet and I'll help you understand it — one step at a time. I never just give answers. 💜</Text>
 
         <Pressable onPress={() => setScreen("stage")} accessibilityRole="button" style={[s.primary, shadowPurple(12)]}>
-          <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.primaryGrad}>
+          <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: a11y.hitTarget }]}>
             <Icon name="calendar" size={18} color="#fff" />
             <Text style={s.primaryText}>Take a photo</Text>
           </LinearGradient>
         </Pressable>
-        <Pressable onPress={() => Alert.alert("Upload from device")} accessibilityRole="button" style={s.secondary}>
-          <Icon name="resources" size={17} color={C.primary} />
-          <Text style={s.secondaryText}>Upload from device</Text>
+        <Pressable onPress={() => Alert.alert("Upload from device")} accessibilityRole="button" style={secStyle}>
+          <Icon name="resources" size={17} color={theme.accent} />
+          <Text style={[s.secondaryText, { color: theme.accent }]}>Upload from device</Text>
         </Pressable>
-        <Pressable onPress={() => setScreen("stage")} accessibilityRole="button" style={s.secondary}>
-          <Icon name="notes" size={17} color={C.primary} />
-          <Text style={s.secondaryText}>Type it instead</Text>
+        <Pressable onPress={() => setScreen("stage")} accessibilityRole="button" style={secStyle}>
+          <Icon name="notes" size={17} color={theme.accent} />
+          <Text style={[s.secondaryText, { color: theme.accent }]}>Type it instead</Text>
         </Pressable>
       </View>
     </View>

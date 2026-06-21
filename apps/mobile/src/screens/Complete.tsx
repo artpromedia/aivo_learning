@@ -4,6 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle } from "react-native-svg";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { useApp } from "@mobile/AppContext";
+import { useLearnerProfile } from "@mobile/learnerProfile";
 import { useTranslations } from "@mobile/i18n";
 import { Bob } from "@mobile/components/Bob";
 import { Card, GradientButton, HeadingText } from "@mobile/components/ui";
@@ -29,6 +30,7 @@ function GrowthRing({ pct = 80 }: { pct?: number }) {
 
 export function Complete({ tablet }: { tablet?: boolean }) {
   const { setScreen } = useApp();
+  const { theme } = useLearnerProfile();
   const t = useTranslations("mobile.learner.complete");
   const recap = t.raw<string[]>("recap") || [];
 
@@ -47,8 +49,8 @@ export function Complete({ tablet }: { tablet?: boolean }) {
   if (tablet) {
     return (
       <View>
-        <HeadingText style={{ fontSize: 30, marginBottom: 4 }}>{t("title")}</HeadingText>
-        <Text style={{ fontSize: 15, color: C.muted, marginBottom: 18 }}>{t("sub")}</Text>
+        <HeadingText style={{ fontSize: 30, marginBottom: 4, color: theme.text }}>{t("title")}</HeadingText>
+        <Text style={{ fontSize: 15, color: theme.textMuted, marginBottom: 18 }}>{t("sub")}</Text>
         <View style={s.row}>
           <View style={{ flex: 1 }}>{recapCard}</View>
           <LinearGradient colors={["#F1ECFD", "#EDE7FB"]} style={s.ringPanel}>
@@ -64,12 +66,12 @@ export function Complete({ tablet }: { tablet?: boolean }) {
   return (
     <View style={{ alignItems: "center" }}>
       <Bob source={CLOUD} size={140} />
-      <HeadingText style={{ fontSize: 25, textAlign: "center", marginTop: 6, lineHeight: 30 }}>{t("title")}</HeadingText>
-      <Text style={{ fontSize: 14, color: C.muted, marginVertical: 8, textAlign: "center" }}>{t("sub")}</Text>
+      <HeadingText style={{ fontSize: 25, textAlign: "center", marginTop: 6, lineHeight: 30, color: theme.text }}>{t("title")}</HeadingText>
+      <Text style={{ fontSize: 14, color: theme.textMuted, marginVertical: 8, textAlign: "center" }}>{t("sub")}</Text>
       {recapCard}
       <GradientButton label={`🎁 ${t("seeRewards")}`} onPress={() => setScreen("rewards")} style={{ width: "100%", marginBottom: 10 }} />
       <Pressable onPress={() => setScreen("calm")} accessibilityRole="button">
-        <Text style={{ color: C.primary, fontWeight: "800", fontSize: 14 }}>🎧 {t("calmBreak")}</Text>
+        <Text style={{ color: theme.accent, fontWeight: "800", fontSize: 14 }}>🎧 {t("calmBreak")}</Text>
       </Pressable>
     </View>
   );

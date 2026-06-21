@@ -3,6 +3,7 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT, RADIUS, HERO_WASH, HOMEWORK_WASH, JOURNEY_WASH, shadow, shadowPurple } from "@mobile/theme";
 import { useApp } from "@mobile/AppContext";
+import { useLearnerProfile } from "@mobile/learnerProfile";
 import { Bob } from "@mobile/components/Bob";
 import { Icon } from "@mobile/icons";
 
@@ -16,15 +17,18 @@ const TRIO = [
 
 export function LearnerHome({ tablet }: { tablet?: boolean }) {
   const { setScreen } = useApp();
+  const { theme, a11y } = useLearnerProfile();
+  const hit = a11y.hitTarget;
+  const cardStyle = { backgroundColor: theme.card, borderColor: theme.cardBorder };
 
   const greeting = (
     <View style={[s.greetRow, tablet && { marginBottom: 20 }]}>
       <View style={{ flex: 1 }}>
-        <Text style={[s.hi, tablet && { fontSize: 40 }]}>Hi Jordan! ☁️</Text>
-        <Text style={s.hiSub}>I'm Cloud. I'm so happy to see you!</Text>
-        <Pressable style={s.speak}>
-          <Icon name="mic" size={14} color={C.primary} />
-          <Text style={s.speakText}>Hear me speak</Text>
+        <Text style={[s.hi, { color: theme.text }, tablet && { fontSize: 40 }]}>Hi Jordan! ☁️</Text>
+        <Text style={[s.hiSub, { color: theme.textMuted }]}>I'm Cloud. I'm so happy to see you!</Text>
+        <Pressable style={[s.speak, cardStyle, { minHeight: Math.min(hit, 48) }]}>
+          <Icon name="mic" size={14} color={theme.accent} />
+          <Text style={[s.speakText, { color: theme.accent }]}>Hear me speak</Text>
         </Pressable>
       </View>
       <Bob source={CLOUD} size={tablet ? 120 : 92} />
@@ -32,13 +36,13 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
   );
 
   const hero = (
-    <LinearGradient colors={HERO_WASH} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.hero}>
+    <LinearGradient colors={HERO_WASH} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[s.hero, { borderColor: theme.cardBorder }]}>
       <View style={{ flex: 1 }}>
         <Text style={s.eyebrow}>TODAY'S NEXT STEP</Text>
         <Text style={[s.heroTitle, tablet && { fontSize: 32 }]}>Continue Reading Quest</Text>
         <Text style={s.heroBody}>You're on a roll! Let's keep your story going.</Text>
         <Pressable onPress={() => setScreen("stage")} accessibilityRole="button" style={[s.heroBtn, shadowPurple(10)]}>
-          <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.heroBtnGrad}>
+          <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.heroBtnGrad, { minHeight: hit }]}>
             <Text style={s.heroBtnText}>Continue Quest  →</Text>
           </LinearGradient>
         </Pressable>
@@ -49,7 +53,7 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
 
   const homework = (
     <Pressable onPress={() => setScreen("homework")} accessibilityRole="button">
-      <LinearGradient colors={HOMEWORK_WASH} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.homework}>
+      <LinearGradient colors={HOMEWORK_WASH} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.homework, { minHeight: hit }]}>
         <Text style={{ fontSize: 30 }}>📸</Text>
         <View style={{ flex: 1 }}>
           <Text style={s.hwTitle}>Homework Helper</Text>
@@ -63,22 +67,22 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
   const trio = (
     <View style={s.trio}>
       {TRIO.map((t) => (
-        <Pressable key={t.id} onPress={() => setScreen(t.id)} accessibilityRole="button" style={s.tile}>
+        <Pressable key={t.id} onPress={() => setScreen(t.id)} accessibilityRole="button" style={[s.tile, cardStyle, { minHeight: hit + 34 }]}>
           <Text style={{ fontSize: 26 }}>{t.emoji}</Text>
-          <Text style={s.tileTitle}>{t.title}</Text>
-          <Text style={s.tileSub}>{t.sub}</Text>
+          <Text style={[s.tileTitle, { color: theme.text }]}>{t.title}</Text>
+          <Text style={[s.tileSub, { color: theme.textMuted }]}>{t.sub}</Text>
         </Pressable>
       ))}
     </View>
   );
 
   const journey = (
-    <View style={s.journey}>
+    <View style={[s.journey, cardStyle]}>
       <View style={s.journeyHead}>
-        <Icon name="rewards" size={18} color={C.primary} />
-        <Text style={s.journeyTitle}>Your journey</Text>
+        <Icon name="rewards" size={18} color={theme.accent} />
+        <Text style={[s.journeyTitle, { color: theme.text }]}>Your journey</Text>
       </View>
-      <Text style={s.journeySub}>Keep going, you're doing great!</Text>
+      <Text style={[s.journeySub, { color: theme.textMuted }]}>Keep going, you're doing great!</Text>
       <LinearGradient colors={JOURNEY_WASH} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.map}>
         <Text style={{ fontSize: 40, textAlign: "center", marginBottom: 14 }}>🏔️</Text>
         <View style={s.steps}>
@@ -91,37 +95,41 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
           <Step kind="todo" />
         </View>
       </LinearGradient>
-      <View style={s.progress}>
+      <View style={[s.progress, { backgroundColor: theme.surface }]}>
         <View style={s.progressChip}><Text style={{ fontSize: 16 }}>⭐</Text></View>
         <View style={{ flex: 1 }}>
-          <Text style={s.progressTitle}>You're making progress!</Text>
-          <Text style={s.progressBody}>2 more steps to your next big achievement.</Text>
+          <Text style={[s.progressTitle, { color: theme.text }]}>You're making progress!</Text>
+          <Text style={[s.progressBody, { color: theme.textMuted }]}>2 more steps to your next big achievement.</Text>
         </View>
       </View>
     </View>
   );
 
   const reassurance = (
-    <View style={s.reassure}>
+    <View style={[s.reassure, cardStyle]}>
       <View style={s.reassureChip}><Text style={{ fontSize: 16 }}>💜</Text></View>
-      <Text style={s.reassureText}>You're capable, you're learning, and you're not alone. I'm here for you.</Text>
+      <Text style={[s.reassureText, { color: theme.text }]}>You're capable, you're learning, and you're not alone. I'm here for you.</Text>
     </View>
   );
+
+  // Functioning-level density: gate supporting / nice-to-have sections.
+  const secondary = a11y.showSecondary;
+  const tertiary = a11y.showTertiary;
 
   if (tablet) {
     return (
       <View>
         {greeting}
         <View style={s.twoCol}>
-          <View style={{ flex: 1.25, gap: 14 }}>{hero}{homework}{trio}{reassurance}</View>
-          <View style={{ flex: 1 }}>{journey}</View>
+          <View style={{ flex: 1.25, gap: 14 }}>{hero}{secondary && homework}{secondary && trio}{tertiary && reassurance}</View>
+          {tertiary ? <View style={{ flex: 1 }}>{journey}</View> : null}
         </View>
       </View>
     );
   }
   return (
     <View style={{ gap: 14 }}>
-      {greeting}{hero}{homework}{trio}{journey}{reassurance}
+      {greeting}{hero}{secondary && homework}{secondary && trio}{tertiary && journey}{tertiary && reassurance}
     </View>
   );
 }
@@ -144,7 +152,7 @@ const s = StyleSheet.create({
   heroTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 27, color: C.ink, lineHeight: 32 },
   heroBody: { fontSize: 14.5, color: C.ink2, marginTop: 6, fontFamily: FONT.body },
   heroBtn: { alignSelf: "flex-start", borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 16 },
-  heroBtnGrad: { paddingHorizontal: 20, paddingVertical: 13 },
+  heroBtnGrad: { paddingHorizontal: 20, alignItems: "center", justifyContent: "center" },
   heroBtnText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
   heroEmoji: { fontSize: 64, marginLeft: 6 },
 

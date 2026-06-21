@@ -2,6 +2,8 @@ import * as React from "react";
 import { View, Text, Pressable, Image, Modal, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { useApp } from "@mobile/AppContext";
+import { useLearnerProfile } from "@mobile/learnerProfile";
+import { TIER_ORDER, TIERS, type SupportLevel } from "@mobile/tierTheme";
 import { Icon } from "@mobile/icons";
 
 const LOGO = require("@assets/aivo-logo-purple.png");
@@ -17,6 +19,7 @@ const NAV = [
  *  On tablet the left nav rail handles navigation, so the hamburger is hidden. */
 export function LearnerHeader({ name = "Jordan", tablet }: { name?: string; tablet?: boolean }) {
   const { screen, setScreen, logout } = useApp();
+  const { tierId, setTierId, level, setLevel, a11y } = useLearnerProfile();
   const [menu, setMenu] = React.useState(false);
   const go = (id: string) => { setScreen(id); setMenu(false); };
 
@@ -53,6 +56,32 @@ export function LearnerHeader({ name = "Jordan", tablet }: { name?: string; tabl
                 </Pressable>
               );
             })}
+            <View style={s.prefBlock}>
+              <Text style={s.prefLabel}>LEARNING THEME</Text>
+              <View style={s.prefRow}>
+                {TIER_ORDER.map((id) => {
+                  const active = tierId === id;
+                  return (
+                    <Pressable key={id} onPress={() => setTierId(id)} style={[s.prefPill, active && { backgroundColor: C.primary, borderColor: C.primary }]}>
+                      <Text style={[s.prefPillText, active && { color: "#fff" }]} numberOfLines={1}>{TIERS[id].name}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+            <View style={s.prefBlock}>
+              <Text style={s.prefLabel}>SUPPORT LEVEL · {a11y.label}</Text>
+              <View style={s.prefRow}>
+                {([1, 2, 3, 4, 5] as SupportLevel[]).map((l) => {
+                  const active = level === l;
+                  return (
+                    <Pressable key={l} onPress={() => setLevel(l)} accessibilityLabel={`Support level ${l}`} style={[s.levelBtn, active && { backgroundColor: C.primary, borderColor: C.primary }]}>
+                      <Text style={[s.levelText, active && { color: "#fff" }]}>{l}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
             <Pressable onPress={logout} style={s.signout}>
               <Text style={s.signoutText}>Sign out</Text>
             </Pressable>
@@ -79,6 +108,13 @@ const s = StyleSheet.create({
   item: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: RADIUS.md, marginBottom: 4 },
   itemIcon: { width: 32, height: 32, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   itemLabel: { fontWeight: "800", fontSize: 15, color: C.ink },
-  signout: { marginTop: "auto", borderWidth: 1, borderColor: C.slateBorder, borderRadius: RADIUS.md, padding: 14, alignItems: "center" },
+  prefBlock: { marginTop: 16 },
+  prefLabel: { fontSize: 10.5, fontWeight: "800", color: C.muted, letterSpacing: 0.5, marginBottom: 8 },
+  prefRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  prefPill: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.pill, paddingHorizontal: 10, paddingVertical: 7 },
+  prefPillText: { fontWeight: "800", fontSize: 11.5, color: C.ink2 },
+  levelBtn: { width: 38, height: 38, borderRadius: 10, borderWidth: 1, borderColor: C.border, alignItems: "center", justifyContent: "center" },
+  levelText: { fontWeight: "800", fontSize: 15, color: C.ink2 },
+  signout: { marginTop: 18, borderWidth: 1, borderColor: C.slateBorder, borderRadius: RADIUS.md, padding: 14, alignItems: "center" },
   signoutText: { fontWeight: "800", fontSize: 14, color: C.slateMuted },
 });

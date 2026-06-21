@@ -2,13 +2,15 @@ import * as React from "react";
 import { Pressable, Text, StyleSheet } from "react-native";
 import { C, RADIUS } from "@mobile/theme";
 import { useApp } from "@mobile/AppContext";
+import { useLearnerProfile } from "@mobile/learnerProfile";
 
-/** "← Home" back affordance used by the learner sub-screens. */
+/** "← Home" back affordance used by the learner sub-screens. Re-themes per age tier. */
 export function BackToHome({ label = "Home" }: { label?: string }) {
   const { setScreen } = useApp();
+  const { theme } = useLearnerProfile();
   return (
-    <Pressable onPress={() => setScreen("home")} accessibilityRole="button" style={s.back}>
-      <Text style={s.text}>←  {label}</Text>
+    <Pressable onPress={() => setScreen("home")} accessibilityRole="button" style={[s.back, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
+      <Text style={[s.text, { color: theme.accent }]}>←  {label}</Text>
     </Pressable>
   );
 }

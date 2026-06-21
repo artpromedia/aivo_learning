@@ -8,6 +8,7 @@ import { Quicksand_500Medium, Quicksand_600SemiBold, Quicksand_700Bold } from "@
 
 import { C } from "@mobile/theme";
 import { AppProvider, useApp } from "@mobile/AppContext";
+import { LearnerProfileProvider, useLearnerProfile } from "@mobile/learnerProfile";
 import { navFor } from "@mobile/nav";
 import { RoleBadge } from "@mobile/components/chrome";
 import { BottomTabs, NavSheet, NavRail } from "@mobile/components/navchrome";
@@ -27,9 +28,11 @@ import { CareTeam } from "@mobile/screens/CareTeam";
 import { CaregiverHome } from "@mobile/screens/CaregiverHome";
 import { Billing } from "@mobile/screens/Billing";
 
-/** Learner app — header + card-driven nav on phone; left nav rail + capped 2-col on tablet. */
+/** Learner app — header + card-driven nav on phone; left nav rail + capped 2-col on tablet.
+ *  Background and chrome re-theme by age tier (Soft Meadow / Study Treehouse / Focus Studio). */
 function LearnerApp({ tablet }: { tablet: boolean }) {
   const { screen } = useApp();
+  const { theme } = useLearnerProfile();
   let body: React.ReactNode;
   switch (screen) {
     case "tutors": case "stages": body = <Tutors tablet={tablet} />; break;
@@ -42,8 +45,8 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
   }
   if (tablet) {
     return (
-      <View style={{ flex: 1, flexDirection: "row", backgroundColor: C.bg }}>
-        <NavRail role="learner" />
+      <View style={{ flex: 1, flexDirection: "row", backgroundColor: theme.bg }}>
+        <NavRail role="learner" tier={theme} />
         <View style={{ flex: 1 }}>
           <LearnerHeader tablet />
           <ScrollView contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: 1080, width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false}>
@@ -54,7 +57,7 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
     );
   }
   return (
-    <View style={{ flex: 1, backgroundColor: C.bg }}>
+    <View style={{ flex: 1, backgroundColor: theme.bg }}>
       <LearnerHeader />
       <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 40, width: "100%" }} showsVerticalScrollIndicator={false}>
         {body}
@@ -134,7 +137,9 @@ function Shell() {
   }
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: authRole === "learner" ? C.bg : C.slateSurface }}>
-      {authRole === "learner" ? <LearnerApp tablet={tablet} /> : <AdultApp tablet={tablet} />}
+      {authRole === "learner"
+        ? <LearnerProfileProvider><LearnerApp tablet={tablet} /></LearnerProfileProvider>
+        : <AdultApp tablet={tablet} />}
     </SafeAreaView>
   );
 }

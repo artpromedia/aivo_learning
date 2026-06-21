@@ -1,15 +1,19 @@
 import * as React from "react";
 import { Animated, Easing, AccessibilityInfo, type ImageSourcePropType } from "react-native";
+import { useLearnerProfile } from "@mobile/learnerProfile";
 
-/** Gently bobbing mascot — honors the OS "reduce motion" setting (WCAG 2.2). */
+/** Gently bobbing mascot — honors the OS "reduce motion" setting (WCAG 2.2) and the learner's
+ *  functioning-level motion budget (no bob at the highest-support level). */
 export function Bob({ source, size }: { source: ImageSourcePropType; size: number }) {
   const y = React.useRef(new Animated.Value(0)).current;
-  const [reduce, setReduce] = React.useState(false);
+  const [osReduce, setOsReduce] = React.useState(false);
+  const { a11y } = useLearnerProfile();
+  const reduce = osReduce || a11y.reduceMotion;
 
   React.useEffect(() => {
     let alive = true;
-    AccessibilityInfo.isReduceMotionEnabled().then((v) => alive && setReduce(v));
-    const sub = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduce);
+    AccessibilityInfo.isReduceMotionEnabled().then((v) => alive && setOsReduce(v));
+    const sub = AccessibilityInfo.addEventListener("reduceMotionChanged", setOsReduce);
     return () => { alive = false; sub.remove(); };
   }, []);
 

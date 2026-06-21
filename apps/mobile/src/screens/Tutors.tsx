@@ -5,6 +5,7 @@ import { C, FONT, RADIUS, TUTOR_COLOR, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Tutor } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
+import { useLearnerProfile } from "@mobile/learnerProfile";
 import { useData } from "@mobile/useData";
 import { Icon } from "@mobile/icons";
 import { DataState } from "@mobile/components/StateKit";
@@ -31,6 +32,7 @@ const PRESENT: Record<string, { subject: string; surface: string }> = {
 export function Tutors({ tablet }: { tablet?: boolean }) {
   const { setScreen } = useApp();
   // Roster + lock state come from the shared backend (@/lib/api) — same source as the web app.
+  const { theme } = useLearnerProfile();
   const r = useData<Tutor[]>(() => api.listTutorsForLearner("ava"), [], []);
   const cols = tablet ? 4 : 2;
 
@@ -53,7 +55,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                   key={t.id}
                   onPress={() => t.unlocked && setScreen("stage")}
                   accessibilityRole="button"
-                  style={[s.card, { width: `${100 / cols - 3}%` }, !t.unlocked && { opacity: 0.92 }]}
+                  style={[s.card, { backgroundColor: theme.card, borderColor: theme.cardBorder, width: `${100 / cols - 3}%` }, !t.unlocked && { opacity: 0.92 }]}
                 >
                   <LinearGradient
                     colors={t.unlocked ? [color, color + "CC"] : ["#A8B0C0", "#8A93A6"]}
@@ -63,8 +65,8 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                     <View style={s.surface}><Text style={s.surfaceText}>{meta.surface}</Text></View>
                   </LinearGradient>
                   <View style={{ padding: 12 }}>
-                    <Text style={s.name}>{t.name}</Text>
-                    <Text style={s.subject} numberOfLines={1}>{meta.subject}</Text>
+                    <Text style={[s.name, { color: theme.text }]}>{t.name}</Text>
+                    <Text style={[s.subject, { color: theme.textMuted }]} numberOfLines={1}>{meta.subject}</Text>
                     <View style={s.meta}>
                       <Text style={[s.metaText, { color: t.unlocked ? color : C.slateMutedLight }]}>{t.unlocked ? "Start" : "Ask a grown-up"}</Text>
                       <View style={[s.metaBtn, { backgroundColor: t.unlocked ? color : "#EEF1F5" }]}>
@@ -79,7 +81,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
         )}
       </DataState>
 
-      <Text style={s.footer}>💡 New tutors unlock as you grow — ask a grown-up to add more!</Text>
+      <Text style={[s.footer, { color: theme.textMuted }]}>💡 New tutors unlock as you grow — ask a grown-up to add more!</Text>
     </View>
   );
 }

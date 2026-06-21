@@ -1,6 +1,7 @@
 import * as React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { useLearnerProfile } from "@mobile/learnerProfile";
 import { BackToHome } from "@mobile/components/LearnerBits";
 
 const STATS = [
@@ -21,8 +22,10 @@ const BADGES = [
 ];
 
 export function Rewards({ tablet }: { tablet?: boolean }) {
+  const { theme } = useLearnerProfile();
   const statCols = tablet ? 4 : 2;
   const badgeCols = tablet ? 4 : 2;
+  const cardStyle = { backgroundColor: theme.card, borderColor: theme.cardBorder };
   return (
     <View>
       <BackToHome />
@@ -33,21 +36,21 @@ export function Rewards({ tablet }: { tablet?: boolean }) {
 
       <View style={s.grid}>
         {STATS.map((st) => (
-          <View key={st.label} style={[s.stat, { width: `${100 / statCols - 3}%` }]}>
+          <View key={st.label} style={[s.stat, cardStyle, { width: `${100 / statCols - 3}%` }]}>
             <Text style={{ fontSize: 24 }}>{st.emoji}</Text>
             <Text style={[s.statValue, { color: st.color }]}>{st.value}</Text>
-            <Text style={s.statLabel}>{st.label}</Text>
+            <Text style={[s.statLabel, { color: theme.textMuted }]}>{st.label}</Text>
           </View>
         ))}
       </View>
 
-      <Text style={s.section}>My badges</Text>
+      <Text style={[s.section, { color: theme.text }]}>My badges</Text>
       <View style={s.grid}>
         {BADGES.map((b, i) => (
-          <View key={i} style={[s.badge, { width: `${100 / badgeCols - 3}%` }, !b.earned && { opacity: 0.5 }]}>
+          <View key={i} style={[s.badge, cardStyle, { width: `${100 / badgeCols - 3}%` }, !b.earned && { opacity: 0.5 }]}>
             <View style={[s.badgeChip, { backgroundColor: b.bg }]}><Text style={{ fontSize: 22 }}>{b.emoji}</Text></View>
-            <Text style={s.badgeTitle}>{b.title}</Text>
-            <Text style={s.badgeSub}>{b.sub}</Text>
+            <Text style={[s.badgeTitle, { color: theme.text }]}>{b.title}</Text>
+            <Text style={[s.badgeSub, { color: theme.textMuted }]}>{b.sub}</Text>
           </View>
         ))}
       </View>
