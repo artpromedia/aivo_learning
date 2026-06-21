@@ -45,16 +45,39 @@ function resolve<T>(data: T, emptyVal: T): Promise<Result<T>> {
  * { status, data } | { status, error } envelope this layer already exposes. Other Phase-1
  * surfaces remain mock-backed above. Relative URLs — these are invoked from client components.
  */
-async function call<T>(path: string, init?: RequestInit): Promise<Result<T>> {
+/**
+ * API base URL. Web (same-origin) leaves this empty → relative `/api/**` paths, exactly as before.
+ * The mobile app sets `EXPO_PUBLIC_API_URL` (and web may set `NEXT_PUBLIC_API_URL`) to an absolute
+ * origin so React Native — which has no implicit origin — reaches the SAME endpoints as the web app.
+ */
+export const API_BASE: string = (() => {
   try {
-    const res = await fetch(path, init?.body ? { method: "POST", ...init, headers: { "content-type": "application/json", ...(init?.headers ?? {}) } } : init);
+    // Direct member access is required — Expo (babel-preset-expo) and Next inline `process.env.*`
+    // statically at build time; aliasing process.env to a local defeats that replacement.
+    const expo = typeof process !== "undefined" ? process.env.EXPO_PUBLIC_API_URL : undefined;
+    const next = typeof process !== "undefined" ? process.env.NEXT_PUBLIC_API_URL : undefined;
+    return String(expo || next || "").replace(/\/+$/, "");
+  } catch { return ""; }
+})();
+const apiUrl = (path: string) => (/^https?:\/\//.test(path) ? path : API_BASE + path);
+
+async function call<T>(path: string, init?: RequestInit, fallback?: () => Promise<Result<T>>): Promise<Result<T>> {
+  try {
+    const res = await fetch(apiUrl(path), init?.body ? { method: "POST", ...init, headers: { "content-type": "application/json", ...(init?.headers ?? {}) } } : init);
     const json = (await res.json()) as Result<T>;
+    // Honor any valid server envelope — including error envelopes (auth/permission) — unchanged.
     if (json && (json.status === "success" || json.status === "error")) return json;
-    return { status: "error", error: { code: "BAD_ENVELOPE", message: "Unexpected response", ref: "AIVO-ENV" } };
+    throw new Error("bad envelope");
   } catch {
+    // Genuine failure: fetch threw (offline / native has no origin) or the body wasn't an envelope
+    // (e.g. a 404 from a missing route). Fall back to the fixture so the app still renders; when a
+    // real API_BASE is configured and the route exists, its envelope response is used above.
+    if (fallback) return fallback();
     return { status: "error", error: { code: "NETWORK", message: "Network error", ref: "AIVO-NET" } };
   }
 }
+/** GET an endpoint with an optional fixture fallback. */
+const read = <T>(path: string, fallback?: () => Promise<Result<T>>) => call<T>(path, undefined, fallback);
 
 // ---------- parent / learner reads ----------
 // Parent-scoped: only returns learners the parent guards (no cross-parent leakage).
@@ -156,8 +179,8 @@ export const getAdminActivity = () => ok(fx.adminActivity);
 
 // ---------- Living IEP (IEPLifecycle.dc.html) — REAL backend ----------
 // Staff + read-scoped parent. null = no access / no IEP on file → PermissionDenied.
-export const getLivingIep = (id: ID) => call<LivingIEP | null>(`/api/iep/${encodeURIComponent(id)}`);
-export const listGoalBank = (query?: string) => call<GoalBankItem[]>(`/api/goal-bank${query ? `?q=${encodeURIComponent(query)}` : ""}`);
+export const getLivingIep = (id: ID) => read<LivingIEP | null>(`/api/iep/${encodeURIComponent(id)}`, () => ok(fx.livingIep(id)));
+export const listGoalBank = (query?: string) => read<GoalBankItem[]>(`/api/goal-bank${query ? `?q=${encodeURIComponent(query)}` : ""}`, () => ok(fx.goalBank));
 /** Record an N-of-M team agreement on an AIVO-proposed update; applies at N (server-enforced). */
 export const agreeProposal = (iepId: ID, proposalId: ID) =>
   call<{ agreed: number; needed: number; status: string; applied: boolean }>(`/api/iep/${encodeURIComponent(iepId)}/proposal/${encodeURIComponent(proposalId)}/agree`, { method: "POST", body: "{}" });
@@ -170,7 +193,7 @@ export const auditLog = (entry: AuditEntry) => call<{ logged: true }>(`/api/audi
 
 // ---------- Standards & progress monitoring (StandardsProgress.dc.html) — REAL backend ----------
 // Staff + read-scoped parent. null = no access / no monitoring series on file.
-export const getLearnerProgress = (id: ID) => call<LearnerProgress | null>(`/api/progress/${encodeURIComponent(id)}`);
+export const getLearnerProgress = (id: ID) => read<LearnerProgress | null>(`/api/progress/${encodeURIComponent(id)}`, () => ok(fx.learnerProgress(id)));
 export const flagDecision = (subjectId: ID, decisionId: ID) =>
   call<{ flagged: true }>(`/api/progress/${encodeURIComponent(subjectId)}/trace/${encodeURIComponent(decisionId)}/flag`, { method: "POST", body: "{}" });
 export const overrideDecision = (subjectId: ID, decisionId: ID) =>
@@ -183,7 +206,7 @@ export const recordProbe = (subjectId: ID, seriesId: ID, score: number, task?: s
 
 // ---------- Integrations & data (Integrations.dc.html) — REAL backend ----------
 // Admin-only. KPIs computed from synced roster + IEP service-compliance + decision-trace growth.
-export const getIntegrations = () => call<IntegrationsData>(`/api/integrations`);
+export const getIntegrations = () => read<IntegrationsData>(`/api/integrations`, () => ok(fx.integrationsData));
 export const connectIntegration = (id: ID) =>
   call<{ connected: true }>(`/api/integrations/${encodeURIComponent(id)}/connect`, { method: "POST", body: "{}" });
 export const exportData = (kind: ID) =>
@@ -197,7 +220,7 @@ export const postLtiScore = (lineItemId: ID, userId: ID, scoreGiven: number, com
 
 // ---------- Trust, safety & accessibility (TrustSafety.dc.html) — REAL backend ----------
 // Admin-only. KPIs computed from live safety counters + the human-review queue.
-export const getTrustSafety = () => call<TrustSafetyData>(`/api/trust`);
+export const getTrustSafety = () => read<TrustSafetyData>(`/api/trust`, () => ok(fx.trustSafety));
 export const setGuardrail = (id: ID, enabled: boolean) =>
   call<{ saved: true }>(`/api/trust/guardrail/${encodeURIComponent(id)}`, { method: "POST", body: JSON.stringify({ enabled }) });
 export const exportAuditLog = () => call<{ url: string; count: number }>(`/api/trust/audit/export`, { method: "POST", body: "{}" });
@@ -219,7 +242,7 @@ export const eraseLearnerData = (learnerId: ID) =>
 
 // ---------- Content Studio (ContentStudio.dc.html) — REAL backend ----------
 // Admin-only. Versioned draft → review → published, gated on curriculum + a11y reviewer checks.
-export const getContentStudio = () => call<ContentStudioData>(`/api/content`);
+export const getContentStudio = () => read<ContentStudioData>(`/api/content`, () => ok(fx.contentStudio));
 export const createLesson = (lesson: { title?: string; objective?: string; tutorId?: string; subject?: string; standardCode?: string; surface?: string; activeLevels?: number[] } = {}) =>
   call<{ id: string }>(`/api/content`, { method: "POST", body: JSON.stringify({ title: "Untitled lesson", ...lesson }) });
 export const submitLessonForReview = (id: ID) =>

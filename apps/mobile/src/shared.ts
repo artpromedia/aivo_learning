@@ -10,4 +10,6 @@ export type {
   Result, Role, User, Tutor, TutorId, Kpi, RosterStudent, Invite, ID,
   Learner, Conversation, Report, Session, CalendarEvent, Notification,
   LearnerEngagement, IEP, IEPGoal, MasteryMap, BrainProfile, TeamMember,
+  // enterprise reads backed by real /api/** endpoints (shared with the web app)
+  LearnerProgress, StandardAlignmentRow, LivingIEP, GoalBankItem,
 } from "@/lib/contracts/types";

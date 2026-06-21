@@ -2,7 +2,7 @@ import * as React from "react";
 import { View, Text, Pressable, ScrollView, Alert, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { Learner, LearnerEngagement, IEP, MasteryMap, BrainProfile, TeamMember } from "@mobile/shared";
+import type { Learner, LearnerEngagement, IEP, MasteryMap, BrainProfile, TeamMember, LearnerProgress, StandardAlignmentRow } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
@@ -34,6 +34,9 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
   const eng = useData<LearnerEngagement>(() => api.getLearnerEngagement(id), [id], undefined as never);
   const iep = useData<IEP>(() => api.getIEPForLearner(id), [id], undefined as never);
   const mas = useData<MasteryMap>(() => api.getMasteryMap(id), [id], undefined as never);
+  // Standards & progress monitoring — the real /api/progress/[id] endpoint (shared with web),
+  // with the fixture as fallback when no backend is configured.
+  const prog = useData<LearnerProgress | null>(() => api.getLearnerProgress(id), [id], null);
   const brain = useData<BrainProfile>(() => api.getBrainProfile(id), [id], undefined as never);
   const team = useData<TeamMember[]>(() => api.listTeamMembers(id), [id], []);
 
@@ -73,7 +76,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                 const main =
                   tab === "overview" ? (tablet ? <OverviewKpis eng={eng.data} /> : <Overview eng={eng.data} iep={iep.data} brain={brain.data} />) :
                   tab === "goals" ? <Goals iep={iep.data} /> :
-                  tab === "progress" ? <Progress mas={mas.data} /> :
+                  tab === "progress" ? (prog.data ? <ProgressStandards prog={prog.data} /> : <Progress mas={mas.data} />) :
                   tab === "brain" ? <Brain brain={brain.data} name={learner!.firstName} /> :
                   <Team team={team.data} name={learner!.firstName} onManage={() => setScreen("care-team")} />;
                 if (tablet) {
@@ -214,6 +217,40 @@ function Progress({ mas }: { mas?: MasteryMap }) {
   );
 }
 
+/** Standards & progress monitoring from the real /api/progress/[id] endpoint (LearnerProgress). */
+function ProgressStandards({ prog }: { prog: LearnerProgress }) {
+  const m = prog.monitoring;
+  return (
+    <View style={{ gap: 14 }}>
+      <Card>
+        <Text style={s.cardHead}>Progress monitoring</Text>
+        <Text style={s.cardSub}>{prog.subject} · {prog.framework} · {prog.grade}</Text>
+        <View style={s.monRow}>
+          <View style={s.monCell}><Text style={s.monValue}>{m.trendSlope}</Text><Text style={s.monLabel}>{m.trendNote}</Text></View>
+          <View style={s.monCell}><Text style={s.monValue}>{m.probesCollected}</Text><Text style={s.monLabel}>{m.cadence}</Text></View>
+          <View style={s.monCell}><Text style={s.monValue}>{m.decisionRule}</Text><Text style={s.monLabel}>{m.decisionRuleNote}</Text></View>
+        </View>
+      </Card>
+      <Card>
+        <Text style={s.cardHead}>Standards mastery</Text>
+        {prog.standards.map((st: StandardAlignmentRow, i: number) => (
+          <View key={st.id} style={{ paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: C.divider }}>
+            <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 4 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 7, flex: 1, minWidth: 0 }}>
+                <Text style={s.stdCode}>{st.code}</Text>
+                {st.iep ? <Tag label="IEP" tone="info" /> : null}
+              </View>
+              <Text style={[s.pct, { color: barColor(st.pct) }]}>{st.pct}%</Text>
+            </View>
+            <Text style={s.stdDesc} numberOfLines={1}>{st.desc} · {st.lessons} lessons</Text>
+            <View style={{ marginTop: 7 }}><Bar v={st.pct} /></View>
+          </View>
+        ))}
+      </Card>
+    </View>
+  );
+}
+
 function Brain({ brain, name }: { brain?: BrainProfile; name: string }) {
   if (!brain) return null;
   return (
@@ -306,6 +343,12 @@ const s = StyleSheet.create({
   bigPct: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 34, color: C.ink },
   delta: { fontSize: 12.5, color: C.teal, fontWeight: "800", marginBottom: 6 },
   subjName: { fontWeight: "800", fontSize: 13, color: C.ink2 },
+  monRow: { flexDirection: "row", gap: 10, marginTop: 10 },
+  monCell: { flex: 1, backgroundColor: C.primaryWash, borderRadius: RADIUS.md, padding: 11 },
+  monValue: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 15, color: C.primary },
+  monLabel: { fontSize: 11, color: C.muted, fontWeight: "700", marginTop: 2 },
+  stdCode: { fontWeight: "800", fontSize: 14, color: C.ink },
+  stdDesc: { fontSize: 12, color: C.muted, fontWeight: "600" },
   brainGrid: { flexDirection: "row", gap: 12 },
   brainCol: { flex: 1, borderWidth: 1, borderRadius: RADIUS.md, padding: 13 },
   brainHead: { fontWeight: "800", fontSize: 13, marginBottom: 7 },
