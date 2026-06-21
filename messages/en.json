@@ -2803,7 +2803,7 @@
         "features": "Features",
         "pricing": "Pricing",
         "aiTutors": "AI Tutors",
-        "brainClone": "Brain Clone",
+        "brainClone": "Virtual Brain",
         "functioningLevels": "Functioning Levels",
         "forFamilies": "For Families",
         "forSchools": "For Schools",
@@ -4083,6 +4083,459 @@
         "primaryHref": "/contact",
         "secondary": "Start free",
         "secondaryHref": "/signup"
+      }
+    },
+    "features": {
+      "meta": {
+        "title": "AIVO Features — The Adaptive Learning Platform for Neurodiverse K–8",
+        "description": "Explore AIVO's platform: a private Virtual Brain per learner, 14 adaptive AI tutors, sensory-aware design, IEP-aligned goals, insight dashboards, and human-in-the-loop AI.",
+        "keywords": "adaptive learning features, AI tutor platform, IEP goal tracking, sensory-friendly learning, special education platform, neurodiverse K-8"
+      },
+      "breadcrumb": "Features",
+      "hero": {
+        "eyebrow": "Platform",
+        "title": "Everything your learner needs, in one calm place",
+        "sub": "AIVO pairs a private Virtual Brain with adaptive tutors, sensory-aware design, and IEP-aligned progress — a complete platform built for how neurodiverse children actually learn.",
+        "ctaPrimary": "Start free",
+        "ctaPrimaryHref": "/signup",
+        "ctaSecondary": "How AIVO works",
+        "ctaSecondaryHref": "/how-it-works",
+        "trust": "Built for neurodiverse K–8 · COPPA- and FERPA-aligned · WCAG 2.2 AA",
+        "panelTitle": "What's inside AIVO",
+        "highlights": [
+          {
+            "value": "14",
+            "label": "adaptive AI tutors"
+          },
+          {
+            "value": "1",
+            "label": "private Virtual Brain per learner"
+          },
+          {
+            "value": "IEP",
+            "label": "aligned goals & progress"
+          }
+        ]
+      },
+      "answer": {
+        "eyebrow": "In short",
+        "q": "What is the AIVO platform?",
+        "a": "AIVO is an adaptive AI learning platform for neurodiverse K–8 learners. It builds a private Virtual Brain for each child, then lets 14 subject tutors teach to it — adapting pace, examples, modality, and sensory load in real time. Learning maps to IEP-style goals with plain-language dashboards for families and educators, and the AI runs with human oversight and no third-party model training.",
+        "facts": [
+          "A private Virtual Brain per learner",
+          "14 adaptive subject tutors",
+          "Sensory-aware, low-distraction by default",
+          "IEP-aligned goals and dashboards",
+          "Human-in-the-loop, privacy-first AI"
+        ]
+      },
+      "features": {
+        "title": "What powers the experience",
+        "sub": "The building blocks behind every adaptive session.",
+        "items": [
+          {
+            "title": "The Virtual Brain",
+            "body": "A per-learner model that captures how a child learns and tunes every session to it."
+          },
+          {
+            "title": "14 adaptive tutors",
+            "body": "Subject specialists that adjust pacing, examples, and modality to the learner in real time."
+          },
+          {
+            "title": "Sensory-aware design",
+            "body": "Calm, low-distraction modes with control over motion, contrast, and visual load."
+          },
+          {
+            "title": "IEP-aligned goals",
+            "body": "Map learning to measurable goals and monitor progress against the child's plan."
+          },
+          {
+            "title": "Insight dashboards",
+            "body": "Plain-language progress for families and standards-aligned views for educators."
+          },
+          {
+            "title": "Human-in-the-loop AI",
+            "body": "Oversight, content filtering, and no third-party model training on learner data."
+          }
+        ]
+      },
+      "band": {
+        "dark": false,
+        "eyebrow": "Built on trust",
+        "title": "A platform you can feel good about",
+        "sub": "Privacy, security, and accessibility built in — not bolted on.",
+        "items": [
+          {
+            "title": "COPPA- & FERPA-aligned",
+            "body": "Designed for children's data and student records from the ground up."
+          },
+          {
+            "title": "Encrypted",
+            "body": "Learner data is encrypted in transit and at rest, and never sold."
+          },
+          {
+            "title": "WCAG 2.2 AA target",
+            "body": "Built and tested against modern accessibility standards."
+          },
+          {
+            "title": "No third-party model training",
+            "body": "Learner data is never used to train outside AI models."
+          }
+        ],
+        "links": [
+          {
+            "label": "How it works",
+            "href": "/how-it-works"
+          },
+          {
+            "label": "AI tutors",
+            "href": "/tutors"
+          },
+          {
+            "label": "Pricing",
+            "href": "/pricing"
+          }
+        ]
+      },
+      "faq": {
+        "title": "Platform questions",
+        "sub": "What families and educators ask about AIVO.",
+        "items": [
+          {
+            "q": "What subjects does AIVO cover?",
+            "a": "AIVO has 14 subject tutors covering math, reading, science, history, coding, speech, social-emotional learning, geography, music, PE and health, world languages, STEM, life skills, and creative arts."
+          },
+          {
+            "q": "Who is AIVO for?",
+            "a": "AIVO is built for neurodiverse K–8 learners and the families, teachers, schools, and districts who support them — though any learner who benefits from a calmer, more personalized approach can use it."
+          },
+          {
+            "q": "Does AIVO replace teachers?",
+            "a": "No. AIVO supports and extends great teaching — it differentiates practice, adapts to each learner, and surfaces progress, while teachers and families stay in control."
+          },
+          {
+            "q": "Is AIVO private and secure?",
+            "a": "Yes. AIVO is built to align with COPPA and FERPA, encrypts data, shows no ads on learner surfaces, and never uses learner data to train third-party AI models."
+          },
+          {
+            "q": "Is AIVO accessible?",
+            "a": "AIVO targets WCAG 2.2 AA across the platform, with sensory-friendly modes and VPAT documentation available on request."
+          },
+          {
+            "q": "How much does it cost?",
+            "a": "Families can start with a 30-day free trial, no credit card. School and district pricing is tailored — see the pricing page."
+          }
+        ]
+      },
+      "cta": {
+        "title": "See AIVO in action",
+        "body": "Start free in minutes, or talk to our team about your school or district.",
+        "primary": "Start free",
+        "primaryHref": "/signup",
+        "secondary": "See pricing",
+        "secondaryHref": "/pricing"
+      }
+    },
+    "virtualBrain": {
+      "meta": {
+        "title": "The Virtual Brain — How AIVO Personalizes Every Session",
+        "description": "The Virtual Brain is AIVO's private, per-learner model of how a child learns best. See how it's built, how it adapts pace and sensory load in real time, and how it stays private.",
+        "keywords": "Virtual Brain, adaptive learning model, personalized learning AI, learner profile, neurodiverse personalization, privacy"
+      },
+      "breadcrumb": "The Virtual Brain",
+      "hero": {
+        "eyebrow": "The Virtual Brain",
+        "title": "A private model of how your child learns best",
+        "sub": "The Virtual Brain is the heart of AIVO — a living profile of each learner's pace, modalities, and sensory comfort that every tutor teaches to, and that stays private to the learner and their guardians.",
+        "ctaPrimary": "Start free",
+        "ctaPrimaryHref": "/signup",
+        "ctaSecondary": "How AIVO works",
+        "ctaSecondaryHref": "/how-it-works",
+        "trust": "Private by design · Updates as the learner works · No third-party model training",
+        "panelTitle": "What the Virtual Brain captures",
+        "highlights": [
+          {
+            "value": "Pace",
+            "label": "how fast to move"
+          },
+          {
+            "value": "Modality",
+            "label": "how to present"
+          },
+          {
+            "value": "Sensory",
+            "label": "how much load"
+          }
+        ]
+      },
+      "answer": {
+        "eyebrow": "In short",
+        "q": "What is the Virtual Brain?",
+        "a": "The Virtual Brain is AIVO's private, per-learner model of how a child learns best — their pace, preferred modalities, and sensory comfort. It's built from a short assessment and a gentle baseline, updates continuously as the learner works, and is the profile every one of AIVO's 14 tutors teaches to. It tunes difficulty, pacing, modality, and sensory presentation in real time, and learner data is never sold or used to train third-party AI models.",
+        "facts": [
+          "A living, per-learner model",
+          "Built from assessment + baseline",
+          "Updates as the learner works",
+          "Every tutor teaches to it",
+          "Private — never trains outside models"
+        ]
+      },
+      "features": {
+        "title": "How the Virtual Brain works",
+        "sub": "From first hello to a profile that grows with your child.",
+        "items": [
+          {
+            "title": "Built from a calm assessment",
+            "body": "A short, low-pressure assessment and gentle baseline seed the model — no testing pressure on the child."
+          },
+          {
+            "title": "A living learner profile",
+            "body": "Captures pace, preferred modalities, and sensory comfort across subjects."
+          },
+          {
+            "title": "Adapts in real time",
+            "body": "Tunes difficulty, pacing, modality, and sensory load to the moment."
+          },
+          {
+            "title": "Learns continuously",
+            "body": "Updates as the learner works, so support always stays current."
+          },
+          {
+            "title": "Private by design",
+            "body": "Stays private to the learner and guardians; encrypted and never sold."
+          },
+          {
+            "title": "Informs progress",
+            "body": "Feeds plain-language dashboards and IEP-aligned goal monitoring."
+          }
+        ]
+      },
+      "band": {
+        "dark": false,
+        "eyebrow": "Yours, and yours alone",
+        "title": "Personalization that stays private",
+        "sub": "A model of your child that belongs to your family.",
+        "items": [
+          {
+            "title": "Never sold or rented",
+            "body": "Learner data is never sold, rented, or shown to advertisers."
+          },
+          {
+            "title": "Never trains outside models",
+            "body": "We do not use learner data to train any third-party foundation model."
+          },
+          {
+            "title": "Encrypted",
+            "body": "Protected in transit and at rest, with access controls."
+          },
+          {
+            "title": "You're in control",
+            "body": "Access, export, or delete your family's data anytime."
+          }
+        ],
+        "links": [
+          {
+            "label": "Privacy Policy",
+            "href": "/privacy"
+          },
+          {
+            "label": "Trust Center",
+            "href": "/trust"
+          },
+          {
+            "label": "How it works",
+            "href": "/how-it-works"
+          }
+        ]
+      },
+      "faq": {
+        "title": "Virtual Brain questions",
+        "sub": "What families and educators ask most.",
+        "items": [
+          {
+            "q": "Is the Virtual Brain the same as a \"Brain‑Clone\"?",
+            "a": "Yes. You may see it referred to as a Brain‑Clone in our legal documents — it's the same concept: AIVO's personalized, per-learner adaptive model. Our product and marketing call it the Virtual Brain."
+          },
+          {
+            "q": "What data does the Virtual Brain use?",
+            "a": "It uses assessment responses and learning signals to model pace, modality preferences, and sensory comfort. It collects only what's needed to personalize, with heightened minimization on surfaces directed to children."
+          },
+          {
+            "q": "How is it built?",
+            "a": "It starts from a short, calm assessment and a gentle baseline discovery, then updates continuously as the learner works."
+          },
+          {
+            "q": "Is it private?",
+            "a": "Yes. The Virtual Brain stays private to the learner and their guardians, is encrypted, is never sold, and is never used to train third-party AI models."
+          },
+          {
+            "q": "Can I delete it?",
+            "a": "Yes. Families and schools can access, export, or delete the learner's data, including the Virtual Brain, at any time."
+          },
+          {
+            "q": "Which tutors use it?",
+            "a": "All 14 AI tutors teach to the same Virtual Brain, so support stays consistent across every subject."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Build your child's Virtual Brain",
+        "body": "Start free and see how AIVO personalizes learning from the very first session.",
+        "primary": "Start free",
+        "primaryHref": "/signup",
+        "secondary": "How AIVO works",
+        "secondaryHref": "/how-it-works"
+      }
+    },
+    "functioningLevels": {
+      "meta": {
+        "title": "Functioning Levels — Learning That Meets Every Student Where They Are",
+        "description": "AIVO adapts across functioning levels, tuning difficulty, pace, modality, and sensory load so learners from low-verbal to standard get an experience that fits — never one-size-fits-all.",
+        "keywords": "functioning levels, adaptive learning levels, special education differentiation, low-verbal learners, sensory load, neurodiverse"
+      },
+      "breadcrumb": "Functioning levels",
+      "hero": {
+        "eyebrow": "Functioning levels",
+        "title": "Learning that meets every student where they are",
+        "sub": "AIVO adapts across functioning levels — from low-verbal to standard — tuning difficulty, pace, modality, and sensory load so every learner gets an experience that fits, not a one-size-fits-all track.",
+        "ctaPrimary": "Start free",
+        "ctaPrimaryHref": "/signup",
+        "ctaSecondary": "How AIVO works",
+        "ctaSecondaryHref": "/how-it-works",
+        "trust": "Built for all functioning levels · Sensory-aware · IEP-aligned",
+        "panelTitle": "How AIVO adapts to each level",
+        "highlights": [
+          {
+            "value": "Pace",
+            "label": "slower or faster"
+          },
+          {
+            "value": "Modality",
+            "label": "visual, audio, text"
+          },
+          {
+            "value": "Sensory",
+            "label": "calmer or richer"
+          }
+        ]
+      },
+      "answer": {
+        "eyebrow": "In short",
+        "q": "What are functioning levels in AIVO?",
+        "a": "Functioning levels are how AIVO tailors the experience to each learner's needs instead of assuming one default. The Virtual Brain places each learner on a spectrum — from low-verbal to standard — and adapts difficulty, pace, modality, and sensory load accordingly. Levels are a starting point, not a label: the Virtual Brain keeps adjusting as the learner grows, and everything maps to IEP-style goals.",
+        "facts": [
+          "Adapts from low-verbal to standard",
+          "Tunes difficulty, pace, and modality",
+          "Adjusts sensory load per learner",
+          "A starting point, not a fixed label",
+          "Always IEP-aligned"
+        ]
+      },
+      "features": {
+        "title": "How adaptation works across levels",
+        "sub": "Meeting learners where they are — and growing with them.",
+        "items": [
+          {
+            "title": "A spectrum, not a box",
+            "body": "Learners are met on a spectrum and re-assessed as they grow — never boxed in by a label."
+          },
+          {
+            "title": "Difficulty & pacing",
+            "body": "Content difficulty and pace adjust to keep work in the productive zone."
+          },
+          {
+            "title": "Modality choice",
+            "body": "Visual, audio, and text presentation flex to the learner's strengths."
+          },
+          {
+            "title": "Sensory load",
+            "body": "Calmer or richer presentation depending on each learner's sensory comfort."
+          },
+          {
+            "title": "Progress that adapts",
+            "body": "As the learner grows, the level and supports grow with them."
+          },
+          {
+            "title": "Always IEP-aligned",
+            "body": "Every level maps to the student's goals and accommodations."
+          }
+        ]
+      },
+      "band": {
+        "dark": false,
+        "eyebrow": "Designed for the margins",
+        "title": "Engineered for the widest range of learners",
+        "sub": "Calm, accessible, and affirming at every level.",
+        "items": [
+          {
+            "title": "WCAG 2.2 AA target",
+            "body": "Designed and tested against modern accessibility standards."
+          },
+          {
+            "title": "Sensory controls",
+            "body": "Control over motion, contrast, and visual and audio load."
+          },
+          {
+            "title": "No pressure",
+            "body": "No timers, no streaks to lose, no leaderboards."
+          },
+          {
+            "title": "Private by default",
+            "body": "Encrypted, never sold, never used to train outside AI models."
+          }
+        ],
+        "links": [
+          {
+            "label": "Accessibility",
+            "href": "/accessibility"
+          },
+          {
+            "label": "Special education",
+            "href": "/for-special-education"
+          },
+          {
+            "label": "Trust Center",
+            "href": "/trust"
+          }
+        ]
+      },
+      "faq": {
+        "title": "Functioning level questions",
+        "sub": "What families, teachers, and therapists ask most.",
+        "items": [
+          {
+            "q": "What functioning levels does AIVO support?",
+            "a": "AIVO adapts across a spectrum from low-verbal to standard, tuning difficulty, pacing, modality, and sensory presentation so the experience fits each learner."
+          },
+          {
+            "q": "Is a functioning level a permanent label?",
+            "a": "No. A level is a starting point, not a label. The Virtual Brain keeps adjusting as the learner grows, so the experience moves with them."
+          },
+          {
+            "q": "How does AIVO support low-verbal learners?",
+            "a": "AIVO offers low-stimulation modes, visual and audio supports, and reduced language load, with no time pressure — meeting communication needs gently."
+          },
+          {
+            "q": "How is a learner's level determined?",
+            "a": "It's derived from a short assessment and a gentle baseline, then continually refined from how the learner interacts — not from a single test."
+          },
+          {
+            "q": "Do levels work with IEP goals?",
+            "a": "Yes. Adaptation across levels maps to IEP-style goals and accommodations, so the support fits the student's plan."
+          },
+          {
+            "q": "Can the level change over time?",
+            "a": "Yes. As the learner grows, the Virtual Brain updates the level and supports accordingly."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Find the right fit for your learner",
+        "body": "Start free, or talk to our team about supporting every functioning level at your school.",
+        "primary": "Start free",
+        "primaryHref": "/signup",
+        "secondary": "Talk to our team",
+        "secondaryHref": "/contact"
       }
     },
     "pricing": {

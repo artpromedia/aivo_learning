@@ -6,6 +6,9 @@ import { TUTORS } from "@/lib/tutors";
 const ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
   { path: "/", priority: 1.0, changeFrequency: "weekly" },
   { path: "/how-it-works", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/features", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/virtual-brain", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/functioning-levels", priority: 0.7, changeFrequency: "monthly" },
   { path: "/tutors", priority: 0.8, changeFrequency: "monthly" },
   { path: "/for-families", priority: 0.8, changeFrequency: "monthly" },
   { path: "/for-schools", priority: 0.8, changeFrequency: "monthly" },
