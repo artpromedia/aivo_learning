@@ -13,7 +13,7 @@ import {
   breadcrumbSchema, faqSchema, serviceSchema,
 } from "@/lib/seo";
 
-export type AudienceNs = "families" | "schools";
+export type AudienceNs = "families" | "schools" | "districts" | "specialEducation" | "iepIntegration";
 
 const ICONS: Record<AudienceNs, { features: React.ComponentType<{ className?: string }>[]; band: React.ComponentType<{ className?: string }>[] }> = {
   families: {
@@ -24,12 +24,30 @@ const ICONS: Record<AudienceNs, { features: React.ComponentType<{ className?: st
     features: [Building2, ClipboardList, Users, LineChart, HeartHandshake, LifeBuoy],
     band: [ShieldCheck, Lock, KeyRound, Accessibility, Database, BrainCircuit],
   },
+  districts: {
+    features: [Building2, KeyRound, LineChart, ShieldCheck, LifeBuoy, HeartHandshake],
+    band: [ShieldCheck, Lock, KeyRound, Accessibility, Database, BrainCircuit],
+  },
+  specialEducation: {
+    features: [BrainCircuit, Target, Smile, SlidersHorizontal, LineChart, Users],
+    band: [Accessibility, SlidersHorizontal, Smile, Lock],
+  },
+  iepIntegration: {
+    features: [Target, LineChart, ClipboardList, Users, Accessibility, Lock],
+    band: [Target, LineChart, ClipboardList, Lock],
+  },
 };
 const TINTS = [
   "bg-[#F3EEFE] text-primary", "bg-[#E6F7F4] text-teal-600", "bg-[#FEF7E6] text-amber-600",
   "bg-[#FCE7F3] text-pink-600", "bg-[#E8F0FE] text-sky-600", "bg-[#EAF6EC] text-emerald-600",
 ];
-const AUDIENCE_LABEL: Record<AudienceNs, string> = { families: "Parents and caregivers", schools: "Schools and school districts" };
+const AUDIENCE_LABEL: Record<AudienceNs, string> = {
+  families: "Parents and caregivers",
+  schools: "Schools and school districts",
+  districts: "School districts",
+  specialEducation: "Special education teams",
+  iepIntegration: "IEP teams and case managers",
+};
 
 /** Shared generateMetadata for the audience pages. */
 export async function audienceMetadata(ns: AudienceNs, path: string): Promise<Metadata> {
@@ -49,7 +67,7 @@ export async function audienceMetadata(ns: AudienceNs, path: string): Promise<Me
 /** Enterprise For Families / For Schools page, driven by marketing.<ns> content. */
 export async function AudiencePage({ ns, path }: { ns: AudienceNs; path: string }) {
   const t = await getTranslations(`marketing.${ns}`);
-  const hero = t.raw("hero") as { eyebrow: string; title: string; sub: string; ctaPrimary: string; ctaPrimaryHref: string; ctaSecondary: string; ctaSecondaryHref: string; trust: string; highlights: { value: string; label: string }[] };
+  const hero = t.raw("hero") as { eyebrow: string; title: string; sub: string; ctaPrimary: string; ctaPrimaryHref: string; ctaSecondary: string; ctaSecondaryHref: string; trust: string; panelTitle?: string; highlights: { value: string; label: string }[] };
   const answer = t.raw("answer") as { eyebrow: string; q: string; a: string; facts: string[] };
   const features = t.raw("features") as { title: string; sub: string; items: { title: string; body: string }[] };
   const band = t.raw("band") as { dark: boolean; eyebrow: string; title: string; sub: string; items: { title: string; body: string }[]; links: { label: string; href: string }[] };
@@ -100,7 +118,7 @@ export async function AudiencePage({ ns, path }: { ns: AudienceNs; path: string 
             <div className="relative">
               <img src="/assets/cloud-coach.png" alt="" aria-hidden className="absolute -right-3 -top-12 z-10 size-[84px] drop-shadow-[0_14px_22px_rgba(124,58,237,0.28)] sm:-right-6" />
               <div className="rounded-[26px] border border-[#EFE7DB] bg-white/95 p-6 shadow-[0_24px_60px_-28px_rgba(124,58,237,0.34)] backdrop-blur sm:p-7">
-                <p className="mb-4 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#A8A2BC]">Why families and schools choose AIVO</p>
+                <p className="mb-4 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#A8A2BC]">{hero.panelTitle ?? "Why families and schools choose AIVO"}</p>
                 <div className="flex flex-col gap-3">
                   {hero.highlights.map((h, i) => (
                     <div key={h.label} className="flex items-center gap-4 rounded-2xl border border-subtle bg-white px-4 py-3">

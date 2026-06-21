@@ -3,12 +3,10 @@ import { authorize, ok, fail, guard } from "@/server/core/http";
 import { parseJson } from "@/server/core/validate";
 import { getDb } from "@/server/db/client";
 import { updatePost, deletePost } from "@/server/services/blog/service";
-import { BlogBody } from "../route";
+import { BlogPatchBody as PatchBody } from "@/server/services/blog/validation";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-const PatchBody = BlogBody.partial();
 
 /** Update a post (including publish/unpublish via `status`). */
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {

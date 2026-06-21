@@ -3624,6 +3624,467 @@
         "secondaryHref": "/pricing"
       }
     },
+    "districts": {
+      "meta": {
+        "title": "AIVO for Districts — Special Education at Scale, Securely",
+        "description": "AIVO helps districts deliver IEP-aligned, neuro-affirming learning across every school — with central provisioning, SSO and rostering, role-based reporting, COPPA/FERPA alignment, and a DPA.",
+        "keywords": "school district edtech, special education at scale, district IEP software, FERPA DPA, SSO rostering district, MTSS platform"
+      },
+      "breadcrumb": "For districts",
+      "hero": {
+        "eyebrow": "For districts",
+        "title": "Special education that scales across every school",
+        "sub": "Give every school the same adaptive, IEP-aligned experience — and give your central team the provisioning, controls, security, and reporting a district-wide rollout demands.",
+        "ctaPrimary": "Talk to our team",
+        "ctaPrimaryHref": "/contact",
+        "ctaSecondary": "How AIVO works",
+        "ctaSecondaryHref": "/how-it-works",
+        "trust": "COPPA- and FERPA-aligned · SSO & rostering · DPA & state addenda",
+        "panelTitle": "Why districts choose AIVO",
+        "highlights": [
+          {
+            "value": "All schools",
+            "label": "one console, central control"
+          },
+          {
+            "value": "SSO",
+            "label": "& roster sync at scale"
+          },
+          {
+            "value": "DPA",
+            "label": "and state addenda available"
+          }
+        ]
+      },
+      "answer": {
+        "eyebrow": "In short",
+        "q": "How does AIVO work for a whole district?",
+        "a": "AIVO gives every student in the district a private Virtual Brain and 14 adaptive tutors that personalize learning and map to IEP goals, while a central team provisions schools, admins, and seats from one console. It connects to district identity and rostering, offers role-based dashboards and cross-school reporting, and is governed by a District Agreement and DPA — with COPPA and FERPA alignment and no third-party model training on student data.",
+        "facts": [
+          "Central provisioning across every school",
+          "SSO and automated class rostering",
+          "Role-based reporting for district and school leaders",
+          "District Agreement, DPA, and state addenda",
+          "No third-party model training on student data"
+        ]
+      },
+      "features": {
+        "title": "Built for district-wide rollout",
+        "sub": "One platform, from a single classroom to every school.",
+        "items": [
+          {
+            "title": "Central provisioning",
+            "body": "Stand up schools, admins, and seats from one console, with controls at each level."
+          },
+          {
+            "title": "Identity & rostering",
+            "body": "SSO and automated class rostering that fit your district's identity and SIS."
+          },
+          {
+            "title": "Cross-school reporting",
+            "body": "Roll progress and IEP-goal attainment up to district and school leaders."
+          },
+          {
+            "title": "Security & governance",
+            "body": "Encryption, role-based access, retention, and sub-processor transparency."
+          },
+          {
+            "title": "Implementation & success",
+            "body": "Onboarding, training, and a dedicated success manager for the rollout."
+          },
+          {
+            "title": "Neuro-affirming for all",
+            "body": "Calm, sensory-aware, IEP-aligned learning for every student in the district."
+          }
+        ]
+      },
+      "band": {
+        "dark": true,
+        "eyebrow": "Security & compliance",
+        "title": "Trusted with district data",
+        "sub": "The privacy, security, and governance procurement and IT teams expect.",
+        "items": [
+          {
+            "title": "Privacy & compliance",
+            "body": "COPPA- and FERPA-aligned, with a District Agreement and DPA for institutions."
+          },
+          {
+            "title": "Security",
+            "body": "Encryption in transit and at rest, MFA and role-based access, SOC 2 in progress."
+          },
+          {
+            "title": "SSO & rostering",
+            "body": "Sign-in and class rostering designed to fit district identity and roster systems."
+          },
+          {
+            "title": "Accessibility",
+            "body": "A WCAG 2.2 AA target across the platform, with VPAT available on request."
+          },
+          {
+            "title": "Data governance",
+            "body": "Clear retention, de-identification, residency options, and sub-processor practices."
+          },
+          {
+            "title": "AI you can trust",
+            "body": "Human oversight, content filtering, and no third-party model training."
+          }
+        ],
+        "links": [
+          {
+            "label": "Security",
+            "href": "/security"
+          },
+          {
+            "label": "Trust Center",
+            "href": "/trust"
+          },
+          {
+            "label": "For schools",
+            "href": "/for-schools"
+          }
+        ]
+      },
+      "faq": {
+        "title": "District questions",
+        "sub": "What superintendents, IT, and special-education directors ask most.",
+        "items": [
+          {
+            "q": "How does procurement and the DPA work?",
+            "a": "AIVO provides a District Agreement and Data Processing Addendum, and supports the state addenda many districts require (such as NDPA or state SDPC exhibits). Pricing is tailored to district size and needs."
+          },
+          {
+            "q": "Does AIVO integrate with our SIS and SSO?",
+            "a": "Yes. AIVO supports single sign-on and class rostering designed to fit district identity and student information systems for centralized provisioning."
+          },
+          {
+            "q": "Where does student data live, and who can see it?",
+            "a": "Student data is encrypted in transit and at rest, never sold, and never used to train third-party AI models. Role-based access controls visibility, and residency, retention, and sub-processors are documented in the Trust Center."
+          },
+          {
+            "q": "What reporting do district leaders get?",
+            "a": "Role-based dashboards roll progress and IEP-goal attainment up across schools, so leaders have evidence for reviews and accountability."
+          },
+          {
+            "q": "How is a district rollout supported?",
+            "a": "Districts get central provisioning, onboarding and training, and a dedicated success manager to support implementation across schools."
+          },
+          {
+            "q": "Is AIVO accessible?",
+            "a": "AIVO targets WCAG 2.2 AA across the platform and can provide VPAT documentation on request."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Bring AIVO to your district",
+        "body": "Talk to our team about a district rollout — and request a DPA and a tailored quote.",
+        "primary": "Talk to our team",
+        "primaryHref": "/contact",
+        "secondary": "See pricing",
+        "secondaryHref": "/pricing"
+      }
+    },
+    "specialEducation": {
+      "meta": {
+        "title": "AIVO for Special Education — IEP-Aligned, Neuro-Affirming Learning",
+        "description": "AIVO is built for special education: a private Virtual Brain per learner, sensory-aware adaptive tutors, IEP-aligned goals and progress monitoring, and evidence ready for IEP meetings.",
+        "keywords": "special education software, IEP goal tracking, neurodiverse learning, accommodations, progress monitoring, autism ADHD dyslexia learning"
+      },
+      "breadcrumb": "Special education",
+      "hero": {
+        "eyebrow": "Special education",
+        "title": "Built for special education, not adapted for it",
+        "sub": "AIVO is engineered for neurodiverse learners from the ground up — sensory-aware, IEP-aligned, and calm by default — so every student gets support that fits how they learn.",
+        "ctaPrimary": "Start free",
+        "ctaPrimaryHref": "/signup",
+        "ctaSecondary": "How AIVO works",
+        "ctaSecondaryHref": "/how-it-works",
+        "trust": "Built for all functioning levels · IEP-aligned · WCAG 2.2 AA",
+        "panelTitle": "Why special educators choose AIVO",
+        "highlights": [
+          {
+            "value": "IEP",
+            "label": "aligned goals & progress"
+          },
+          {
+            "value": "5 levels",
+            "label": "functioning-level targeting"
+          },
+          {
+            "value": "Calm",
+            "label": "sensory-friendly by default"
+          }
+        ]
+      },
+      "answer": {
+        "eyebrow": "In short",
+        "q": "How does AIVO support special education?",
+        "a": "AIVO builds a private Virtual Brain for each learner and adapts pace, examples, modality, and sensory load in real time across functioning levels. Learning maps to IEP-style goals with progress monitoring, so case managers and teachers have measurable evidence for reviews. It supports accommodations like text-to-speech and reduced visual load, runs with human oversight, and never uses student data to train third-party AI models.",
+        "facts": [
+          "Designed for all functioning levels",
+          "IEP-aligned goals with progress monitoring",
+          "Sensory-aware, low-distraction by default",
+          "Supports common accommodations",
+          "Evidence ready for IEP meetings"
+        ]
+      },
+      "features": {
+        "title": "Support that fits every learner",
+        "sub": "The tools special educators and therapists actually need.",
+        "items": [
+          {
+            "title": "Functioning-level targeting",
+            "body": "Content and pacing adapt across functioning levels, not a one-size-fits-all track."
+          },
+          {
+            "title": "IEP-aligned goals",
+            "body": "Map learning to the goals a student already has and track attainment."
+          },
+          {
+            "title": "Sensory-aware design",
+            "body": "Calm, low-distraction modes with control over motion, contrast, and visual load."
+          },
+          {
+            "title": "Accommodations built in",
+            "body": "Read-aloud, text-to-speech, and reduced load support common accommodations."
+          },
+          {
+            "title": "Progress monitoring",
+            "body": "Measurable, plain-language evidence for reviews and reporting."
+          },
+          {
+            "title": "Team collaboration",
+            "body": "Bring teachers, therapists, and families into one private workspace."
+          }
+        ]
+      },
+      "band": {
+        "dark": false,
+        "eyebrow": "Accessible & affirming",
+        "title": "Accessible and affirming by design",
+        "sub": "Calm, private, and usable by the widest range of learners.",
+        "items": [
+          {
+            "title": "WCAG 2.2 AA target",
+            "body": "Designed and tested against modern accessibility standards."
+          },
+          {
+            "title": "Sensory controls",
+            "body": "Control over motion, contrast, and visual and audio load."
+          },
+          {
+            "title": "No pressure",
+            "body": "No timers, no streaks to lose, no leaderboards."
+          },
+          {
+            "title": "Private by default",
+            "body": "Encrypted, never sold, never used to train outside AI models."
+          }
+        ],
+        "links": [
+          {
+            "label": "Accessibility",
+            "href": "/accessibility"
+          },
+          {
+            "label": "Privacy Policy",
+            "href": "/privacy"
+          },
+          {
+            "label": "Trust Center",
+            "href": "/trust"
+          }
+        ]
+      },
+      "faq": {
+        "title": "Special education questions",
+        "sub": "What case managers, teachers, and therapists ask most.",
+        "items": [
+          {
+            "q": "Do students need a diagnosis or IEP to use AIVO?",
+            "a": "No. AIVO helps any learner who benefits from a calmer, more personalized approach — a diagnosis or IEP is not required, though AIVO aligns to them when they exist."
+          },
+          {
+            "q": "What functioning levels does AIVO support?",
+            "a": "AIVO adapts across functioning levels, tuning difficulty, pacing, modality, and sensory presentation so the experience meets each student where they are."
+          },
+          {
+            "q": "Which accommodations does AIVO support?",
+            "a": "AIVO supports common accommodations such as read-aloud and text-to-speech, reduced visual load, and sensory-friendly modes, with no time pressure."
+          },
+          {
+            "q": "How does AIVO help at IEP meetings?",
+            "a": "Learning maps to IEP-style goals with progress monitoring, producing measurable, plain-language evidence you can review and export for meetings."
+          },
+          {
+            "q": "Can therapists and related-service providers take part?",
+            "a": "Yes. You can invite teachers, therapists, and caregivers into the same private workspace to collaborate on goals and progress."
+          },
+          {
+            "q": "How much does it cost?",
+            "a": "Families can start with a 30-day free trial. School and district pricing is tailored to size and needs — see pricing or talk to our team."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Support every learner's plan",
+        "body": "Start free, or talk to our team about special education at your school or district.",
+        "primary": "Start free",
+        "primaryHref": "/signup",
+        "secondary": "Talk to our team",
+        "secondaryHref": "/contact"
+      }
+    },
+    "iepIntegration": {
+      "meta": {
+        "title": "IEP Integration — Align Learning to Goals & Automate Progress",
+        "description": "AIVO aligns every session to IEP goals and monitors progress automatically — turning daily learning into measurable evidence your team can use at reviews, with exports and team collaboration.",
+        "keywords": "IEP integration, IEP goal alignment, progress monitoring, IEP data, special education reporting, IEP meeting evidence"
+      },
+      "breadcrumb": "IEP integration",
+      "hero": {
+        "eyebrow": "IEP integration",
+        "title": "Turn everyday learning into IEP evidence",
+        "sub": "AIVO maps each session to your student's IEP goals and monitors progress automatically — so reviews and reporting are grounded in measurable evidence, not guesswork.",
+        "ctaPrimary": "Talk to our team",
+        "ctaPrimaryHref": "/contact",
+        "ctaSecondary": "How AIVO works",
+        "ctaSecondaryHref": "/how-it-works",
+        "trust": "IEP-aligned goals · Automatic progress monitoring · Exportable evidence",
+        "panelTitle": "Why teams choose AIVO for IEPs",
+        "highlights": [
+          {
+            "value": "Goals",
+            "label": "import or add IEP goals"
+          },
+          {
+            "value": "Auto",
+            "label": "progress monitoring"
+          },
+          {
+            "value": "Export",
+            "label": "evidence for reviews"
+          }
+        ]
+      },
+      "answer": {
+        "eyebrow": "In short",
+        "q": "How does AIVO integrate with IEPs?",
+        "a": "AIVO lets families and schools align learning to IEP-style goals — import existing goals or add them — then maps each tutor session to those goals and monitors progress automatically. The result is measurable, plain-language evidence the whole team can review and export for IEP meetings and reporting, while parents and educators stay in control.",
+        "facts": [
+          "Import or add IEP-style goals",
+          "Every session maps to goals",
+          "Automatic progress monitoring",
+          "Plain-language, exportable evidence",
+          "Shared with the whole care team"
+        ]
+      },
+      "features": {
+        "title": "From daily learning to IEP evidence",
+        "sub": "Close the loop between instruction and the plan.",
+        "items": [
+          {
+            "title": "Goal alignment",
+            "body": "Import existing IEP goals or add new ones, and tie learning to each."
+          },
+          {
+            "title": "Automatic progress monitoring",
+            "body": "Every session contributes measurable data toward the relevant goals."
+          },
+          {
+            "title": "Evidence for reviews",
+            "body": "Plain-language summaries and exports ready for IEP meetings and reporting."
+          },
+          {
+            "title": "Team collaboration",
+            "body": "Families, teachers, and therapists see the same goals and progress."
+          },
+          {
+            "title": "Accommodations honored",
+            "body": "Supports common accommodations so evidence reflects real access."
+          },
+          {
+            "title": "Private & secure",
+            "body": "Encrypted, never sold, and never used to train third-party AI models."
+          }
+        ]
+      },
+      "band": {
+        "dark": false,
+        "eyebrow": "Evidence you can trust",
+        "title": "Measurable, transparent, exportable",
+        "sub": "Grounded in goals — not guesswork.",
+        "items": [
+          {
+            "title": "Measurable goals",
+            "body": "Learning maps to specific, measurable IEP-style goals."
+          },
+          {
+            "title": "Transparent tracking",
+            "body": "See how each session contributes to progress, in plain language."
+          },
+          {
+            "title": "Exportable records",
+            "body": "Take evidence into IEP meetings and reporting with a click."
+          },
+          {
+            "title": "Private by default",
+            "body": "Encrypted, never sold, never used to train outside AI models."
+          }
+        ],
+        "links": [
+          {
+            "label": "How AIVO works",
+            "href": "/how-it-works"
+          },
+          {
+            "label": "For schools",
+            "href": "/for-schools"
+          },
+          {
+            "label": "Trust Center",
+            "href": "/trust"
+          }
+        ]
+      },
+      "faq": {
+        "title": "IEP integration questions",
+        "sub": "What case managers and teachers ask most.",
+        "items": [
+          {
+            "q": "Can I import our existing IEP goals?",
+            "a": "Yes. You can import existing IEP-style goals or add new ones, and AIVO ties learning to each goal."
+          },
+          {
+            "q": "How is progress measured?",
+            "a": "Each tutor session contributes measurable data toward the relevant goals, which AIVO monitors automatically and summarizes in plain language."
+          },
+          {
+            "q": "Can I export evidence for IEP meetings?",
+            "a": "Yes. Progress and goal evidence can be exported for IEP meetings and reporting."
+          },
+          {
+            "q": "Who can see the goals and progress?",
+            "a": "Families, teachers, and therapists you invite share the same view, with role-appropriate access."
+          },
+          {
+            "q": "Does AIVO replace the case manager?",
+            "a": "No. AIVO supports the team with evidence and automation — case managers and teachers stay in control of the plan."
+          },
+          {
+            "q": "How is the data protected?",
+            "a": "Data is encrypted, never sold, and never used to train third-party AI models, with practices documented in the Trust Center."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Make every session count toward the plan",
+        "body": "Talk to our team about IEP integration, or start free and align goals today.",
+        "primary": "Talk to our team",
+        "primaryHref": "/contact",
+        "secondary": "Start free",
+        "secondaryHref": "/signup"
+      }
+    },
     "pricing": {
       "meta": {
         "title": "AIVO Pricing — Plans for Families, Schools & Districts",
