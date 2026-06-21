@@ -40,6 +40,14 @@ describe("takeTurn — HTTP-reachable agentic turn", () => {
     expect(d.utterance).not.toContain("movement break");
   });
 
+  it("serves ANY language via an explicit locale — German was only the example", async () => {
+    const es = await takeTurn(db, liamLearner, "liam", { subject: "reading", signal: "stuck", locale: "es" });
+    expect(es.utterance).toContain("pausa"); // Spanish
+    const ja = await takeTurn(db, liamLearner, "liam", { subject: "reading", signal: "stuck", locale: "ja" });
+    expect(ja.utterance).toMatch(/[ぁ-んァ-ヶ一-龯]/); // Japanese script (explicit locale beats stored German)
+    expect(ja.utterance).not.toContain("Bewegungspause");
+  });
+
   it("refuses a learner acting on a different learner", async () => {
     await expect(takeTurn(db, liamLearner, "maya", { signal: "correct" })).rejects.toThrow(/forbidden/);
   });

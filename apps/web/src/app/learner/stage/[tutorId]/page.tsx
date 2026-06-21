@@ -23,6 +23,22 @@ const STAGE: Record<string, { answer?: number; min?: number; max?: number; figur
   spark: { figure: "🦋" },
 };
 
+// Supported tutor languages (endonyms — shown the same in any UI). The demo
+// passes the chosen code as an explicit `locale`, so the tutor responds in ANY
+// of these; "Auto" (empty) uses the learner's stored language instead.
+const LANGUAGES: { code: string; label: string }[] = [
+  { code: "en", label: "English" },
+  { code: "es", label: "Español" },
+  { code: "fr", label: "Français" },
+  { code: "de", label: "Deutsch" },
+  { code: "pt", label: "Português" },
+  { code: "zh", label: "中文" },
+  { code: "ja", label: "日本語" },
+  { code: "ko", label: "한국어" },
+  { code: "ar", label: "العربية" },
+  { code: "hi", label: "हिन्दी" },
+];
+
 export default function TutorStagePage() {
   const { tutorId } = useParams<{ tutorId: string }>();
   const t = useTranslations("learner.stage");
@@ -35,6 +51,7 @@ export default function TutorStagePage() {
   const tutors = useResult(() => api.listTutorsForLearner(LEARNER_ID), [LEARNER_ID]);
   const [picked, setPicked] = React.useState(false);
   const [reply, setReply] = React.useState<string>("");
+  const [lang, setLang] = React.useState<string>(""); // "" = Auto (the learner's stored language)
 
   const tutor: Tutor | undefined = tutors.data?.find((x) => x.id === tutorId);
 
@@ -83,7 +100,7 @@ export default function TutorStagePage() {
   const onChip = async (c: (typeof chips)[number]) => {
     setReply(c.reply);
     if (!tutor) return;
-    const r = await api.tutorTurn(LEARNER_ID, { tutorId: tutor.id, subject: tutor.subject, signal: c.signal });
+    const r = await api.tutorTurn(LEARNER_ID, { tutorId: tutor.id, subject: tutor.subject, signal: c.signal, locale: lang || undefined });
     if (r.status === "success" && r.data?.utterance) setReply(r.data.utterance);
   };
 
@@ -194,6 +211,22 @@ export default function TutorStagePage() {
               })}
             </div>
           )}
+        </div>
+
+        {/* tutor language — demo control: serve this learner in ANY language */}
+        <div className="mb-3 ml-[58px] flex items-center gap-2">
+          <label htmlFor="tutor-lang" className="text-[12.5px] font-bold text-muted-faint">{t("languageLabel")}</label>
+          <select
+            id="tutor-lang"
+            value={lang}
+            onChange={(e) => setLang(e.target.value)}
+            className="min-h-[36px] rounded-[10px] border border-subtle bg-white px-2.5 py-1.5 text-[13px] font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <option value="">{t("languageAuto")}</option>
+            {LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code}>{l.label}</option>
+            ))}
+          </select>
         </div>
 
         {/* answer chips */}

@@ -100,6 +100,24 @@ export async function seed(db: Db): Promise<void> {
     xaiExplanation: { source: "baseline+parent_assessment", reasoning: "Functioning level derived from communication mode + device interaction." },
   });
 
+  // Brain Clones for the rest of the demo roster (approved → teachable), so the
+  // learner Stage drives a real, language-aware tutor turn for any signed-in
+  // learner (the default learner sign-in is "noah").
+  await db.insert(s.brainStates).values(
+    [
+      { learnerId: "maya", functioningLevel: "SUPPORTED", masteryLevels: { reading: 0.6, math: 0.52, sel: 0.58 } },
+      { learnerId: "ava", functioningLevel: "LOW_VERBAL", masteryLevels: { reading: 0.4, sel: 0.55 } },
+      { learnerId: "zoe", functioningLevel: "STANDARD", masteryLevels: { math: 0.7, reading: 0.68, science: 0.62 } },
+      { learnerId: "noah", functioningLevel: "STANDARD", masteryLevels: { math: 0.55, reading: 0.62, science: 0.5, sel: 0.7 } },
+      { learnerId: "eli", functioningLevel: "STANDARD", masteryLevels: { science: 0.6, math: 0.58 } },
+    ].map((c) => ({
+      tenantId: T, learnerId: c.learnerId, version: 1, functioningLevel: c.functioningLevel,
+      masteryLevels: c.masteryLevels, activeTutors: ["nova", "sage", "spark", "harmony"],
+      approvalStatus: "approved" as const,
+      xaiExplanation: { source: "baseline", reasoning: "Seed demo Brain Clone (approved for the Stage demo)." },
+    })),
+  );
+
   // ---- Living IEP for liam ----
   await db.insert(s.iepProfiles).values({
     id: "iep-liam", tenantId: T, learnerId: "liam", status: "active", schoolYear: "2025–26",

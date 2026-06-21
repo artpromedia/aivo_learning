@@ -7,7 +7,7 @@ import {
   normalizeLocale, resolveLocale, resolveLocaleOpt, effectiveLocale,
   localeFromLanguageProfile, buildLanguageDirective, isLanguageMismatch, DEFAULT_LOCALE,
 } from "../brain/language";
-import { cannedUtterance } from "../brain/canned";
+import { cannedUtterance, CANNED_LOCALES } from "../brain/canned";
 import { AGENT_ACTIONS } from "../brain/tutors";
 
 describe("brain/language — locale resolution", () => {
@@ -70,20 +70,30 @@ describe("brain/language — language-match safety net", () => {
   });
 });
 
-describe("brain/canned — localized deterministic utterances", () => {
-  it("returns German canned text for a German locale", () => {
-    expect(cannedUtterance("de", "offer_break", "Mia")).toContain("Bewegungspause");
-    expect(cannedUtterance("de", "advance", "Mia")).toContain("Mia");
+describe("brain/canned — localized deterministic utterances (any language)", () => {
+  it("ships a canned set for all 10 supported languages", () => {
+    expect([...CANNED_LOCALES].sort()).toEqual(["ar", "de", "en", "es", "fr", "hi", "ja", "ko", "pt", "zh"]);
   });
-  it("keeps English as the source-of-truth fallback", () => {
+  it("returns in-language text — not just German (German was only the example)", () => {
+    expect(cannedUtterance("de", "offer_break", "Mia")).toContain("Bewegungspause");
+    expect(cannedUtterance("es", "offer_break", "Mia")).toContain("pausa");
+    expect(cannedUtterance("ja", "say", "Mia")).toMatch(/[ぁ-んァ-ヶ一-龯]/); // Japanese script
+    expect(cannedUtterance("ar", "say", "Mia")).toMatch(/[؀-ۿ]/); // Arabic script
+  });
+  it("interpolates the learner's name across locales", () => {
+    for (const loc of ["en", "es", "fr", "de", "pt", "zh", "ja", "ko", "ar", "hi"]) {
+      expect(cannedUtterance(loc, "advance", "Mia")).toContain("Mia");
+    }
+  });
+  it("keeps English as the source-of-truth fallback for an unpopulated locale", () => {
     expect(cannedUtterance("en", "offer_break", "Mia")).toContain("movement break");
-    // an unpopulated locale falls back to English canned (the LLM directive still
-    // drives free-text generation in-language)
     expect(cannedUtterance("xx", "advance", "Mia")).toBe(cannedUtterance("en", "advance", "Mia"));
   });
-  it("covers every agent action in German", () => {
-    for (const a of AGENT_ACTIONS) {
-      expect(cannedUtterance("de", a, "Mia").length).toBeGreaterThan(0);
+  it("covers every agent action in every supported language", () => {
+    for (const loc of CANNED_LOCALES) {
+      for (const a of AGENT_ACTIONS) {
+        expect(cannedUtterance(loc, a, "Mia").length).toBeGreaterThan(0);
+      }
     }
   });
 });
