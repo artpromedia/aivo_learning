@@ -26,20 +26,20 @@ function CurrentScreen({ tablet }: { tablet: boolean }) {
     switch (screen) {
       case "home": return <LearnerHome tablet={tablet} />;
       case "stages": return <Stages tablet={tablet} />;
-      case "tutor": return <Tutor />;
-      case "complete": return <Complete />;
-      case "calm": return <Calm />;
-      case "rewards": return <StandardPage />;
+      case "tutor": return <Tutor tablet={tablet} />;
+      case "complete": return <Complete tablet={tablet} />;
+      case "calm": return <Calm tablet={tablet} />;
+      case "rewards": return <StandardPage tablet={tablet} />;
       default: return <LearnerHome tablet={tablet} />;
     }
   }
-  return <StandardPage />;
+  return <StandardPage tablet={tablet} />;
 }
 
 function Shell() {
   const { role, screen } = useApp();
   const { width } = useWindowDimensions();
-  const tablet = width >= 900;
+  const tablet = width >= 820;
   const [menu, setMenu] = React.useState(false);
   const [invite, setInvite] = React.useState(false);
   const nav = navFor(role);
@@ -76,7 +76,7 @@ function Shell() {
         </View>
       )}
 
-      <InviteSheet role={role} open={invite} onClose={() => setInvite(false)} />
+      <InviteSheet role={role} open={invite} onClose={() => setInvite(false)} tablet={tablet} />
     </View>
   );
 }

@@ -37,7 +37,9 @@ export function Stages({ tablet }: { tablet?: boolean }) {
                 >
                   <LinearGradient colors={[color, color + "CC"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.banner}>
                     <Text style={{ fontSize: 22 }}>{tu.emoji}</Text>
-                    {!tu.unlocked ? <Text style={{ fontSize: 13 }}>🔒</Text> : null}
+                    {!tu.unlocked ? <Text style={{ fontSize: 13 }}>🔒</Text> : tablet ? (
+                      <View style={s.surface}><Text style={s.surfaceText}>{tu.surface.replace(/_/g, " ")}</Text></View>
+                    ) : null}
                   </LinearGradient>
                   <View style={{ padding: 11 }}>
                     <Text style={{ fontFamily: FONT.heading, fontWeight: "600", fontSize: 14, color: C.ink }}>{tu.name}</Text>
@@ -68,6 +70,8 @@ const s = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 11 },
   card: { backgroundColor: "#fff", borderRadius: 16, overflow: "hidden", flexGrow: 1 },
   banner: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 12 },
+  surface: { backgroundColor: "rgba(255,255,255,0.22)", borderRadius: 9999, paddingHorizontal: 9, paddingVertical: 3 },
+  surfaceText: { fontSize: 10.5, fontWeight: "800", color: "#fff", textTransform: "capitalize" },
   scrim: { flex: 1, backgroundColor: "rgba(28,23,51,0.45)", alignItems: "center", justifyContent: "center", padding: 24 },
   lockedSheet: { backgroundColor: "#fff", borderRadius: 22, padding: 12, width: "100%", maxWidth: 360 },
   lockedClose: { alignItems: "center", padding: 14 },
