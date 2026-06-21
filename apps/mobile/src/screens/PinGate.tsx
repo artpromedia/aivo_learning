@@ -1,0 +1,49 @@
+import * as React from "react";
+import { View, Text, Pressable, Image, StyleSheet } from "react-native";
+import { C, FONT } from "@mobile/theme";
+import { PinPad } from "@mobile/components/PinPad";
+
+const CLOUD = require("@assets/cloud-coach.png");
+
+/** Kid-safe PIN entry shown after a learner profile is chosen. Any 4 digits unlock (demo). */
+export function PinGate({ name, bg, img, onUnlock, onExit }: { name: string; bg: string; img?: number; onUnlock: () => void; onExit: () => void }) {
+  return (
+    <View style={s.wrap}>
+      <View style={s.top}>
+        <Pressable onPress={onExit} style={s.exit}><Text style={s.exitText}>←  Exit to parent</Text></Pressable>
+        <View style={s.kidsafe}><Text style={s.kidsafeText}>🔒 Kid-safe</Text></View>
+      </View>
+      <View style={s.center}>
+        <Image source={CLOUD} style={s.cloud} />
+        <View style={s.hi}>
+          {img ? <Image source={img} style={s.avatarImg} /> : <View style={[s.avatar, { backgroundColor: bg }]}><Text style={s.avatarText}>{name[0]}</Text></View>}
+          <Text style={s.hiText}>Hi {name}!</Text>
+        </View>
+        <Text style={s.title}>Enter your PIN</Text>
+        <Text style={s.sub}>Type your 4 numbers to open your learning space.</Text>
+        <View style={{ height: 18 }} />
+        <PinPad onComplete={onUnlock} />
+        <Text style={s.forgot}>Forgot your PIN? <Text style={{ color: C.primary }}>Ask a grown-up</Text></Text>
+      </View>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  wrap: { flex: 1, padding: 18 },
+  top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  exit: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.borderSoft, borderRadius: 9999, paddingHorizontal: 14, paddingVertical: 8 },
+  exitText: { color: C.primary, fontWeight: "800", fontSize: 13.5 },
+  kidsafe: { flexDirection: "row", alignItems: "center" },
+  kidsafeText: { fontWeight: "800", fontSize: 13, color: C.slateMuted },
+  center: { flex: 1, alignItems: "center", justifyContent: "center" },
+  cloud: { width: 100, height: 100, resizeMode: "contain" },
+  hi: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 },
+  avatar: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
+  avatarImg: { width: 32, height: 32, borderRadius: 16, backgroundColor: "#F1EEFA", resizeMode: "cover" },
+  avatarText: { color: "#fff", fontWeight: "800", fontSize: 13 },
+  hiText: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16, color: C.ink2 },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 28, color: C.ink, marginTop: 6 },
+  sub: { fontSize: 14, color: C.muted, textAlign: "center", marginTop: 4, fontFamily: FONT.body },
+  forgot: { fontSize: 13, color: C.muted, fontWeight: "700", marginTop: 22 },
+});

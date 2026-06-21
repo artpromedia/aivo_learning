@@ -1,88 +1,168 @@
 import * as React from "react";
-import { View, ScrollView, useWindowDimensions, StyleSheet } from "react-native";
+import { View, Text, Pressable, ScrollView, useWindowDimensions, StyleSheet } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
 import { Fredoka_600SemiBold, Fredoka_700Bold } from "@expo-google-fonts/fredoka";
-import { Nunito_700Bold } from "@expo-google-fonts/nunito";
+import { Quicksand_500Medium, Quicksand_600SemiBold, Quicksand_700Bold } from "@expo-google-fonts/quicksand";
 
 import { C } from "@mobile/theme";
 import { AppProvider, useApp } from "@mobile/AppContext";
+import { LearnerProfileProvider, useLearnerProfile } from "@mobile/learnerProfile";
+import { SwitchScanProvider } from "@mobile/components/SwitchScan";
 import { navFor } from "@mobile/nav";
-import { PhoneHeader, RoleBadge, RoleSwitcher } from "@mobile/components/chrome";
+import { RoleBadge } from "@mobile/components/chrome";
 import { BottomTabs, NavSheet, NavRail } from "@mobile/components/navchrome";
-import { InviteBanner, inviteShown } from "@mobile/invite/InviteBanner";
-import { InviteSheet } from "@mobile/invite/InviteSheet";
+import { LearnerHeader } from "@mobile/components/LearnerHeader";
+import { Splash } from "@mobile/screens/Splash";
+import { Login } from "@mobile/screens/Login";
 import { LearnerHome } from "@mobile/screens/LearnerHome";
-import { Stages } from "@mobile/screens/Stages";
-import { Tutor } from "@mobile/screens/Tutor";
-import { Complete } from "@mobile/screens/Complete";
+import { Tutors } from "@mobile/screens/Tutors";
+import { Rewards } from "@mobile/screens/Rewards";
+import { Badges } from "@mobile/screens/Badges";
+import { Gradebook } from "@mobile/screens/Gradebook";
 import { Calm } from "@mobile/screens/Calm";
+import { Homework } from "@mobile/screens/Homework";
+import { Play } from "@mobile/screens/Play";
+import { TutorStage } from "@mobile/screens/TutorStage";
+import { Complete } from "@mobile/screens/Complete";
 import { StandardPage } from "@mobile/screens/StandardPage";
+import { LearnerDetail } from "@mobile/screens/LearnerDetail";
+import { CareTeam } from "@mobile/screens/CareTeam";
+import { CaregiverHome } from "@mobile/screens/CaregiverHome";
+import { Billing } from "@mobile/screens/Billing";
+import { ChangePassword } from "@mobile/screens/ChangePassword";
 
-function CurrentScreen({ tablet }: { tablet: boolean }) {
-  const { role, screen } = useApp();
-  if (role === "learner") {
-    switch (screen) {
-      case "home": return <LearnerHome tablet={tablet} />;
-      case "stages": return <Stages tablet={tablet} />;
-      case "tutor": return <Tutor />;
-      case "complete": return <Complete />;
-      case "calm": return <Calm />;
-      case "rewards": return <StandardPage />;
-      default: return <LearnerHome tablet={tablet} />;
-    }
+/** Tablet content caps per the spec: grids/dashboards stay wide (1040), reading/detail/list
+ *  screens cap at 760 so content doesn't stretch across empty gutters. */
+const WIDE_SCREENS = new Set([
+  "home", "tutors", "stages", "rewards", "badges", "play", "learners", "students",
+  "learner-detail", "care-team", "gradebook", "calm", // detail screens with 2-column tablet layouts
+]);
+const contentWidth = (screen: string) => (WIDE_SCREENS.has(screen) ? 1040 : 760);
+
+/** Learner app — header + card-driven nav on phone; left nav rail + capped 2-col on tablet.
+ *  Background and chrome re-theme by age tier (Soft Meadow / Study Treehouse / Focus Studio). */
+function LearnerApp({ tablet }: { tablet: boolean }) {
+  const { screen } = useApp();
+  const { theme } = useLearnerProfile();
+  let body: React.ReactNode;
+  switch (screen) {
+    case "tutors": case "stages": body = <Tutors tablet={tablet} />; break;
+    case "rewards": body = <Rewards tablet={tablet} />; break;
+    case "calm": body = <Calm tablet={tablet} />; break;
+    case "play": body = <Play tablet={tablet} />; break;
+    case "badges": body = <Badges tablet={tablet} />; break;
+    case "gradebook": body = <Gradebook tablet={tablet} />; break;
+    case "homework": body = <Homework tablet={tablet} />; break;
+    case "stage": case "tutor": body = <TutorStage tablet={tablet} />; break;
+    case "complete": case "tasks": body = <Complete tablet={tablet} />; break;
+    default: body = <LearnerHome tablet={tablet} />;
   }
-  return <StandardPage />;
-}
-
-function Shell() {
-  const { role, screen } = useApp();
-  const { width } = useWindowDimensions();
-  const tablet = width >= 900;
-  const [menu, setMenu] = React.useState(false);
-  const [invite, setInvite] = React.useState(false);
-  const nav = navFor(role);
-
-  const content = (
-    <>
-      {inviteShown(role, screen) ? <InviteBanner role={role} onOpen={() => setInvite(true)} /> : null}
-      <CurrentScreen tablet={tablet} />
-    </>
-  );
-
+  if (tablet) {
+    return (
+      <View style={{ flex: 1, flexDirection: "row", backgroundColor: theme.bg }}>
+        <NavRail role="learner" tier={theme} />
+        <View style={{ flex: 1 }}>
+          <LearnerHeader tablet />
+          <ScrollView contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: contentWidth(screen), width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false}>
+            {body}
+          </ScrollView>
+        </View>
+      </View>
+    );
+  }
   return (
-    <View style={{ flex: 1, backgroundColor: "#EFEAFB" }}>
-      <SafeAreaView edges={["top"]} style={{ backgroundColor: "#EFEAFB" }}>
-        <View style={{ paddingHorizontal: 16, paddingTop: 8 }}>
-          <RoleSwitcher />
-        </View>
-      </SafeAreaView>
-
-      {tablet ? (
-        <View style={{ flex: 1, flexDirection: "row", backgroundColor: C.bg }}>
-          <NavRail role={role} />
-          <View style={{ flex: 1 }}>
-            <View style={s.tabletBar}><RoleBadge role={role} /></View>
-            <ScrollView contentContainerStyle={{ padding: 28, paddingBottom: 44 }}>{content}</ScrollView>
-          </View>
-        </View>
-      ) : (
-        <View style={{ flex: 1, backgroundColor: C.bg }}>
-          <PhoneHeader role={role} onMenu={() => setMenu(true)} />
-          <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 6, paddingBottom: 112 }}>{content}</ScrollView>
-          <BottomTabs nav={nav} onMore={() => setMenu(true)} />
-          <NavSheet role={role} open={menu} onClose={() => setMenu(false)} />
-        </View>
-      )}
-
-      <InviteSheet role={role} open={invite} onClose={() => setInvite(false)} />
+    <View style={{ flex: 1, backgroundColor: theme.bg }}>
+      <LearnerHeader />
+      <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 40, width: "100%" }} showsVerticalScrollIndicator={false}>
+        {body}
+      </ScrollView>
     </View>
   );
 }
 
+/** Adult roles — professional dashboard baseline (header + content), gated to the signed-in role. */
+function AdultApp({ tablet }: { tablet: boolean }) {
+  const { role, screen, logout } = useApp();
+  const [menu, setMenu] = React.useState(false);
+  const nav = navFor(role);
+  const body =
+    screen === "learner-detail" ? <LearnerDetail tablet={tablet} /> :
+    screen === "care-team" ? <CareTeam tablet={tablet} /> :
+    screen === "billing" ? <Billing tablet={tablet} /> :
+    screen === "change-password" ? <ChangePassword tablet={tablet} /> :
+    role === "caregiver" && screen === "home" ? <CaregiverHome tablet={tablet} /> :
+    <StandardPage tablet={tablet} />;
+  const header = (
+    <View style={s.adultBar}>
+      <Text style={s.brand}>AIVO Learning</Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+        <RoleBadge role={role} />
+        <Pressable onPress={logout} accessibilityRole="button" style={s.signout}><Text style={s.signoutText}>Sign out</Text></Pressable>
+      </View>
+    </View>
+  );
+  if (tablet) {
+    return (
+      <View style={{ flex: 1, flexDirection: "row", backgroundColor: C.slateSurface }}>
+        <NavRail role={role} />
+        <View style={{ flex: 1 }}>
+          {header}
+          <ScrollView contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: contentWidth(screen), width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false}>
+            {body}
+          </ScrollView>
+        </View>
+      </View>
+    );
+  }
+  return (
+    <View style={{ flex: 1, backgroundColor: C.slateSurface }}>
+      {header}
+      <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 120, width: "100%" }} showsVerticalScrollIndicator={false}>
+        {body}
+      </ScrollView>
+      <BottomTabs nav={nav} onMore={() => setMenu(true)} />
+      <NavSheet role={role} open={menu} onClose={() => setMenu(false)} />
+    </View>
+  );
+}
+
+function Shell() {
+  const { authRole } = useApp();
+  const { width } = useWindowDimensions();
+  const tablet = width >= 820;
+  const [booted, setBooted] = React.useState(false);
+
+  if (!booted) {
+    return (
+      <View style={{ flex: 1 }}>
+        <StatusBar style="light" />
+        <Splash onDone={() => setBooted(true)} />
+      </View>
+    );
+  }
+
+  if (!authRole) {
+    return (
+      <View style={{ flex: 1, backgroundColor: C.bg }}>
+        <SafeAreaView edges={["top", "bottom"]} style={{ flex: 1 }}>
+          <Login />
+        </SafeAreaView>
+      </View>
+    );
+  }
+  return (
+    <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: authRole === "learner" ? C.bg : C.slateSurface }}>
+      {authRole === "learner"
+        ? <LearnerProfileProvider><SwitchScanProvider><LearnerApp tablet={tablet} /></SwitchScanProvider></LearnerProfileProvider>
+        : <AdultApp tablet={tablet} />}
+    </SafeAreaView>
+  );
+}
+
 export default function App() {
-  const [loaded] = useFonts({ Fredoka_600SemiBold, Fredoka_700Bold, Nunito_700Bold });
+  const [loaded] = useFonts({ Fredoka_600SemiBold, Fredoka_700Bold, Quicksand_500Medium, Quicksand_600SemiBold, Quicksand_700Bold });
   if (!loaded) return null;
   return (
     <SafeAreaProvider>
@@ -95,5 +175,8 @@ export default function App() {
 }
 
 const s = StyleSheet.create({
-  tabletBar: { flexDirection: "row", alignItems: "center", justifyContent: "flex-end", paddingHorizontal: 28, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "#F0EEF6", backgroundColor: "#fff" },
+  adultBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 18, paddingVertical: 12, backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: C.slateBorder },
+  brand: { fontFamily: "Fredoka_700Bold", fontWeight: "700", fontSize: 18, color: C.primary },
+  signout: { borderWidth: 1, borderColor: C.slateBorder, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 7 },
+  signoutText: { fontWeight: "800", fontSize: 12.5, color: C.slateMuted },
 });

@@ -5,6 +5,7 @@
  * flipped surface degrades to its mock instead of breaking, and the env gate stays in one place.
  */
 import type { Result } from "@/lib/contracts/types";
+import { apiUrl } from "./base";
 
 export async function viaService<W, T>(
   svc: string,
@@ -14,7 +15,7 @@ export async function viaService<W, T>(
 ): Promise<Result<T>> {
   let res: Response;
   try {
-    res = await fetch(`/api/bff/${svc}${path}`, { headers: { accept: "application/json" } });
+    res = await fetch(apiUrl(`/api/bff/${svc}${path}`), { headers: { accept: "application/json" } });
   } catch {
     return fallback();
   }
@@ -50,7 +51,7 @@ export async function viaServiceWrite<W, T>(
 ): Promise<Result<T>> {
   let res: Response;
   try {
-    res = await fetch(`/api/bff/${svc}${path}`, {
+    res = await fetch(apiUrl(`/api/bff/${svc}${path}`), {
       method: init.method,
       headers: { accept: "application/json", "content-type": "application/json" },
       body: init.body === undefined ? undefined : JSON.stringify(init.body),

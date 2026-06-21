@@ -1,7 +1,7 @@
 import * as React from "react";
 import { View, Text, Pressable, Modal, ScrollView, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { C, FONT, GRADIENT, ROLE_BADGE } from "@mobile/theme";
+import { C, FONT, GRADIENT, RADIUS, ROLE_BADGE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Invite, Role } from "@mobile/shared";
 import { useData } from "@mobile/useData";
@@ -13,8 +13,11 @@ import { HeadingText } from "@mobile/components/ui";
 
 const CLOUD = require("@assets/cloud-coach.png");
 
-/** Invitation accept sheet — wired to getInvite + respondToInvite, landing→done. */
-export function InviteSheet({ role, open, onClose }: { role: Role; open: boolean; onClose: () => void }) {
+/**
+ * Invitation accept flow — wired to getInvite + respondToInvite (landing → done). Responsive:
+ * a bottom sheet on phone, a centered modal on tablet (per MobileApp vs MobileAppTablet).
+ */
+export function InviteSheet({ role, open, onClose, tablet }: { role: Role; open: boolean; onClose: () => void; tablet?: boolean }) {
   const t = useTranslations("mobile.invite");
   const tr = useTranslations(`mobile.invite.roles.${role}`);
   const badge = ROLE_BADGE[role];
@@ -24,64 +27,69 @@ export function InviteSheet({ role, open, onClose }: { role: Role; open: boolean
 
   React.useEffect(() => { if (!open) setDone(false); }, [open]);
 
-  const accept = async () => {
-    await api.respondToInvite("invite-demo", true);
-    setDone(true);
-  };
+  const accept = async () => { await api.respondToInvite("invite-demo", true); setDone(true); };
+
+  const primaryBtn = (label: string, onPress: () => void) => (
+    <Pressable onPress={onPress} style={{ borderRadius: RADIUS.md, overflow: "hidden", marginBottom: 9 }}>
+      <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.primary}>
+        <Text style={s.primaryText}>{label}</Text>
+      </LinearGradient>
+    </Pressable>
+  );
+
+  const inner = done ? (
+    <View style={{ alignItems: "center", paddingVertical: 8 }}>
+      <View style={s.doneCircle}><Icon name="check" size={32} color="#10B981" strokeWidth={2.4} /></View>
+      <HeadingText style={{ fontSize: 21, marginBottom: 6 }}>{t("doneTitle")}</HeadingText>
+      <Text style={s.center}>{t("doneBody")}</Text>
+      <View style={{ width: "100%", marginTop: 18 }}>{primaryBtn(t("goDashboard"), onClose)}</View>
+    </View>
+  ) : (
+    <DataState<Invite | null> r={r} isEmpty={() => false}>
+      {() => (
+        <View>
+          <View style={{ alignItems: "center" }}>
+            <Bob source={CLOUD} size={tablet ? 100 : 84} />
+            <View style={[s.roleChip, { backgroundColor: badge.bg }]}>
+              <Text style={{ color: badge.color, fontSize: 11.5, fontWeight: "800" }}>{t("invitedAs", { role: tr("roleLabel") })}</Text>
+            </View>
+          </View>
+          <HeadingText style={{ fontSize: tablet ? 23 : 20, textAlign: "center", marginBottom: 6, lineHeight: 28 }}>{tr("title")}</HeadingText>
+          <Text style={[s.center, { marginBottom: 16 }]}>{tr("blurb")}</Text>
+          <View style={s.permBox}>
+            <Text style={s.permHead}>{t("willSee")}</Text>
+            {perms.map((p, i) => (
+              <View key={i} style={s.permRow}>
+                <View style={s.permCheck}><Icon name="check" size={13} color="#10B981" strokeWidth={2.6} /></View>
+                <Text style={{ fontSize: 13, color: C.ink2, fontWeight: "600" }}>{p}</Text>
+              </View>
+            ))}
+          </View>
+          {primaryBtn(t("accept"), accept)}
+          <Pressable onPress={onClose} style={s.decline}><Text style={{ color: C.muted, fontWeight: "800", fontSize: 14 }}>{t("decline")}</Text></Pressable>
+        </View>
+      )}
+    </DataState>
+  );
+
+  if (tablet) {
+    return (
+      <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
+        <Pressable style={s.centerScrim} onPress={onClose}>
+          <Pressable style={s.centerCard} onPress={() => {}}>
+            <ScrollView showsVerticalScrollIndicator={false}>{inner}</ScrollView>
+          </Pressable>
+        </Pressable>
+      </Modal>
+    );
+  }
 
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={s.scrim} onPress={onClose} />
       <View style={s.sheet}>
         <View style={s.grabber} />
-        <ScrollView showsVerticalScrollIndicator={false}>
-          {done ? (
-            <View style={{ alignItems: "center", paddingVertical: 8 }}>
-              <View style={s.doneCircle}><Icon name="check" size={32} color="#10B981" strokeWidth={2.4} /></View>
-              <HeadingText style={{ fontSize: 21, marginBottom: 6 }}>{t("doneTitle")}</HeadingText>
-              <Text style={s.center}>{t("doneBody")}</Text>
-              <Pressable onPress={onClose} style={{ width: "100%", borderRadius: 14, overflow: "hidden", marginTop: 18 }}>
-                <LinearGradient colors={[GRADIENT[0], GRADIENT[1]]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.primary}>
-                  <Text style={s.primaryText}>{t("goDashboard")}</Text>
-                </LinearGradient>
-              </Pressable>
-            </View>
-          ) : (
-            <DataState<Invite | null> r={r} isEmpty={() => false}>
-              {() => (
-                <View>
-                  <View style={{ alignItems: "center" }}>
-                    <Bob source={CLOUD} size={84} />
-                    <View style={[s.roleChip, { backgroundColor: badge.bg }]}>
-                      <Text style={{ color: badge.color, fontSize: 11.5, fontWeight: "800" }}>{t("invitedAs", { role: tr("roleLabel") })}</Text>
-                    </View>
-                  </View>
-                  <HeadingText style={{ fontSize: 20, textAlign: "center", marginBottom: 6, lineHeight: 26 }}>{tr("title")}</HeadingText>
-                  <Text style={[s.center, { marginBottom: 16 }]}>{tr("blurb")}</Text>
-
-                  <View style={s.permBox}>
-                    <Text style={s.permHead}>{t("willSee")}</Text>
-                    {perms.map((p, i) => (
-                      <View key={i} style={s.permRow}>
-                        <View style={s.permCheck}><Icon name="check" size={13} color="#10B981" strokeWidth={2.6} /></View>
-                        <Text style={{ fontSize: 13, color: C.ink2, fontWeight: "600" }}>{p}</Text>
-                      </View>
-                    ))}
-                  </View>
-
-                  <Pressable onPress={accept} style={{ borderRadius: 14, overflow: "hidden", marginBottom: 9 }}>
-                    <LinearGradient colors={[GRADIENT[0], GRADIENT[1]]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.primary}>
-                      <Text style={s.primaryText}>{t("accept")}</Text>
-                    </LinearGradient>
-                  </Pressable>
-                  <Pressable onPress={onClose} style={s.decline}>
-                    <Text style={{ color: C.muted, fontWeight: "800", fontSize: 14 }}>{t("decline")}</Text>
-                  </Pressable>
-                </View>
-              )}
-            </DataState>
-          )}
-        </ScrollView>
+        <ScrollView showsVerticalScrollIndicator={false}>{inner}</ScrollView>
       </View>
     </Modal>
   );
@@ -89,11 +97,13 @@ export function InviteSheet({ role, open, onClose }: { role: Role; open: boolean
 
 const s = StyleSheet.create({
   scrim: { flex: 1, backgroundColor: "rgba(28,23,51,0.45)" },
+  centerScrim: { flex: 1, backgroundColor: "rgba(28,23,51,0.45)", alignItems: "center", justifyContent: "center", padding: 30 },
+  centerCard: { width: 480, maxWidth: "100%", maxHeight: "90%", backgroundColor: "#fff", borderRadius: RADIUS.xxl, padding: 30 },
   sheet: { position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "88%", backgroundColor: "#fff", borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, paddingBottom: 30 },
   grabber: { width: 42, height: 5, borderRadius: 9999, backgroundColor: "#E0DAEE", alignSelf: "center", marginBottom: 14 },
   center: { fontSize: 13.5, color: C.muted2, textAlign: "center", lineHeight: 20 },
   roleChip: { borderRadius: 9999, paddingHorizontal: 12, paddingVertical: 5, marginBottom: 10 },
-  permBox: { backgroundColor: "#FAF8FE", borderWidth: 1, borderColor: "#ECE7F6", borderRadius: 14, padding: 14, marginBottom: 16 },
+  permBox: { backgroundColor: "#FAF8FE", borderWidth: 1, borderColor: "#ECE7F6", borderRadius: RADIUS.md, padding: 14, marginBottom: 16 },
   permHead: { fontSize: 10.5, fontWeight: "800", letterSpacing: 0.5, textTransform: "uppercase", color: "#A8A0BC", marginBottom: 8 },
   permRow: { flexDirection: "row", alignItems: "center", gap: 9, paddingVertical: 5 },
   permCheck: { width: 22, height: 22, borderRadius: 7, backgroundColor: "#ECFDF5", alignItems: "center", justifyContent: "center" },

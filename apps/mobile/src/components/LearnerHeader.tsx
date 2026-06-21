@@ -1,0 +1,134 @@
+import * as React from "react";
+import { View, Text, Pressable, Image, Modal, StyleSheet } from "react-native";
+import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { useApp } from "@mobile/AppContext";
+import { useLearnerProfile } from "@mobile/learnerProfile";
+import { TIER_ORDER, TIERS, type SupportLevel } from "@mobile/tierTheme";
+import { Icon } from "@mobile/icons";
+
+const LOGO = require("@assets/aivo-logo-purple.png");
+
+const NAV = [
+  { id: "home", label: "Home", icon: "home" },
+  { id: "tutors", label: "Tutors", icon: "tutor" },
+  { id: "play", label: "Play & earn", icon: "stages" },
+  { id: "rewards", label: "Rewards", icon: "rewards" },
+  { id: "calm", label: "Calm Space", icon: "calm" },
+];
+
+/** Learner top header: hamburger (nav + sign-out), logo, Safe Space badge, Jordan avatar.
+ *  On tablet the left nav rail handles navigation, so the hamburger is hidden. */
+export function LearnerHeader({ name = "Jordan", tablet }: { name?: string; tablet?: boolean }) {
+  const { screen, setScreen, logout } = useApp();
+  const { tierId, setTierId, level, setLevel, a11y, scanning, setScanning, audioFirst, setAudioFirst } = useLearnerProfile();
+  const [menu, setMenu] = React.useState(false);
+  const go = (id: string) => { setScreen(id); setMenu(false); };
+
+  return (
+    <View style={s.header}>
+      <View style={s.left}>
+        {tablet ? null : (
+          <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel="Menu" style={s.menuBtn}>
+            <Icon name="menu" size={20} color={C.primary} strokeWidth={2.2} />
+          </Pressable>
+        )}
+        <Image source={LOGO} style={s.logo} />
+      </View>
+      <View style={s.right}>
+        <View style={s.badge}>
+          <Icon name="shield" size={14} color={C.teal} />
+          <Text style={s.badgeText}>Safe Space</Text>
+        </View>
+        <View style={s.avatar}><Text style={s.avatarText}>{name[0]}</Text></View>
+      </View>
+
+      <Modal visible={menu} transparent animationType="fade" onRequestClose={() => setMenu(false)}>
+        <Pressable style={s.scrim} onPress={() => setMenu(false)}>
+          <Pressable style={s.sheet} onPress={() => {}}>
+            <Text style={s.sheetName}>Hi {name}! 👋</Text>
+            {NAV.map((it) => {
+              const active = screen === it.id;
+              return (
+                <Pressable key={it.id} onPress={() => go(it.id)} style={[s.item, active && { backgroundColor: C.primaryWash }]}>
+                  <View style={[s.itemIcon, { backgroundColor: active ? C.primary : "#F1EEFA" }]}>
+                    <Icon name={it.icon} size={16} color={active ? "#fff" : C.primary} />
+                  </View>
+                  <Text style={s.itemLabel}>{it.label}</Text>
+                </Pressable>
+              );
+            })}
+            <View style={s.prefBlock}>
+              <Text style={s.prefLabel}>LEARNING THEME</Text>
+              <View style={s.prefRow}>
+                {TIER_ORDER.map((id) => {
+                  const active = tierId === id;
+                  return (
+                    <Pressable key={id} onPress={() => setTierId(id)} style={[s.prefPill, active && { backgroundColor: C.primary, borderColor: C.primary }]}>
+                      <Text style={[s.prefPillText, active && { color: "#fff" }]} numberOfLines={1}>{TIERS[id].name}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+            <View style={s.prefBlock}>
+              <Text style={s.prefLabel}>SUPPORT LEVEL · {a11y.label}</Text>
+              <View style={s.prefRow}>
+                {([1, 2, 3, 4, 5] as SupportLevel[]).map((l) => {
+                  const active = level === l;
+                  return (
+                    <Pressable key={l} onPress={() => setLevel(l)} accessibilityLabel={`Support level ${l}`} style={[s.levelBtn, active && { backgroundColor: C.primary, borderColor: C.primary }]}>
+                      <Text style={[s.levelText, active && { color: "#fff" }]}>{l}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+            <View style={s.prefBlock}>
+              <Text style={s.prefLabel}>ACCESS</Text>
+              <View style={s.prefRow}>
+                <Pressable onPress={() => setScanning(!scanning)} accessibilityRole="switch" accessibilityState={{ checked: scanning }} style={[s.togglePill, scanning && { backgroundColor: C.primary, borderColor: C.primary }]}>
+                  <Text style={[s.togglePillText, scanning && { color: "#fff" }]}>⦿ Switch scan {scanning ? "ON" : "OFF"}</Text>
+                </Pressable>
+                <Pressable onPress={() => setAudioFirst(!audioFirst)} accessibilityRole="switch" accessibilityState={{ checked: audioFirst }} style={[s.togglePill, audioFirst && { backgroundColor: C.primary, borderColor: C.primary }]}>
+                  <Text style={[s.togglePillText, audioFirst && { color: "#fff" }]}>🔊 Audio-first {audioFirst ? "ON" : "OFF"}</Text>
+                </Pressable>
+              </View>
+            </View>
+            <Pressable onPress={logout} style={s.signout}>
+              <Text style={s.signoutText}>Sign out</Text>
+            </Pressable>
+          </Pressable>
+        </Pressable>
+      </Modal>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 10 },
+  left: { flexDirection: "row", alignItems: "center", gap: 12 },
+  right: { flexDirection: "row", alignItems: "center", gap: 10 },
+  menuBtn: { width: 42, height: 42, borderRadius: 13, borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
+  logo: { height: 28, width: 96, resizeMode: "contain" },
+  badge: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: C.tealWash, borderRadius: RADIUS.pill, paddingHorizontal: 12, paddingVertical: 7 },
+  badgeText: { fontWeight: "800", fontSize: 13, color: C.teal },
+  avatar: { width: 34, height: 34, borderRadius: 17, backgroundColor: C.primary, alignItems: "center", justifyContent: "center" },
+  avatarText: { color: "#fff", fontWeight: "800", fontSize: 14 },
+  scrim: { flex: 1, backgroundColor: "rgba(28,23,51,0.4)" },
+  sheet: { position: "absolute", top: 0, bottom: 0, left: 0, width: 280, backgroundColor: "#fff", padding: 18, paddingTop: 56, ...shadow(16) },
+  sheetName: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink, marginBottom: 16 },
+  item: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: RADIUS.md, marginBottom: 4 },
+  itemIcon: { width: 32, height: 32, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  itemLabel: { fontWeight: "800", fontSize: 15, color: C.ink },
+  prefBlock: { marginTop: 16 },
+  prefLabel: { fontSize: 10.5, fontWeight: "800", color: C.muted, letterSpacing: 0.5, marginBottom: 8 },
+  prefRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  prefPill: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.pill, paddingHorizontal: 10, paddingVertical: 7 },
+  prefPillText: { fontWeight: "800", fontSize: 11.5, color: C.ink2 },
+  levelBtn: { width: 38, height: 38, borderRadius: 10, borderWidth: 1, borderColor: C.border, alignItems: "center", justifyContent: "center" },
+  levelText: { fontWeight: "800", fontSize: 15, color: C.ink2 },
+  togglePill: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.pill, paddingHorizontal: 11, paddingVertical: 8 },
+  togglePillText: { fontWeight: "800", fontSize: 11.5, color: C.ink2 },
+  signout: { marginTop: 18, borderWidth: 1, borderColor: C.slateBorder, borderRadius: RADIUS.md, padding: 14, alignItems: "center" },
+  signoutText: { fontWeight: "800", fontSize: 14, color: C.slateMuted },
+});

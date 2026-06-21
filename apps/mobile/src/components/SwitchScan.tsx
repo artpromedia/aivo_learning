@@ -1,0 +1,116 @@
+import * as React from "react";
+import { View, Text, Pressable, Platform, StyleSheet } from "react-native";
+import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { useLearnerProfile } from "@mobile/learnerProfile";
+import { speak } from "@mobile/speak";
+
+interface Target { id: string; fn: () => void; label?: string }
+interface ScanCtx {
+  enabled: boolean;
+  register: (id: string, fn: () => void, label?: string) => () => void;
+  activeId: string | null;
+}
+const Ctx = React.createContext<ScanCtx | null>(null);
+
+const SCAN_INTERVAL = 1700;
+
+/** Single-switch scanning: a highlight auto-advances through registered targets; one action
+ *  ("Select" bar, or Space/Enter on web) activates the highlighted target. Mounts a control bar
+ *  when the learner's scanning mode is on. */
+export function SwitchScanProvider({ children }: { children: React.ReactNode }) {
+  const { scanning, audioFirst } = useLearnerProfile();
+  const targets = React.useRef<Target[]>([]);
+  const [order, setOrder] = React.useState<string[]>([]);
+  const [idx, setIdx] = React.useState(0);
+
+  const register = React.useCallback((id: string, fn: () => void, label?: string) => {
+    targets.current = [...targets.current, { id, fn, label }];
+    setOrder((o) => [...o, id]);
+    return () => {
+      targets.current = targets.current.filter((t) => t.id !== id);
+      setOrder((o) => o.filter((x) => x !== id));
+    };
+  }, []);
+
+  React.useEffect(() => { setIdx(0); }, [scanning]);
+
+  React.useEffect(() => {
+    if (!scanning || order.length === 0) return;
+    const iv = setInterval(() => setIdx((i) => (i + 1) % order.length), SCAN_INTERVAL);
+    return () => clearInterval(iv);
+  }, [scanning, order.length]);
+
+  const activeId = scanning && order.length ? order[idx % order.length] : null;
+
+  // Audio-first: announce the highlighted target as scanning lands on it.
+  React.useEffect(() => {
+    if (!scanning || !audioFirst || !activeId) return;
+    const t = targets.current.find((x) => x.id === activeId);
+    if (t?.label) speak(t.label);
+  }, [activeId, scanning, audioFirst]);
+
+  const select = React.useCallback(() => {
+    if (!order.length) return;
+    const id = order[idx % order.length];
+    targets.current.find((t) => t.id === id)?.fn();
+  }, [order, idx]);
+  const next = React.useCallback(() => setIdx((i) => (order.length ? (i + 1) % order.length : 0)), [order.length]);
+
+  React.useEffect(() => {
+    if (!scanning || Platform.OS !== "web" || typeof window === "undefined") return;
+    const h = (e: any) => {
+      if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); select(); }
+      else if (e.code === "ArrowRight" || e.code === "Tab") { e.preventDefault(); next(); }
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, [scanning, select, next]);
+
+  return (
+    <Ctx.Provider value={{ enabled: scanning, register, activeId }}>
+      {children}
+      {scanning && order.length ? (
+        <View style={s.bar} accessibilityRole="toolbar">
+          <View style={{ flex: 1 }}>
+            <Text style={s.barTitle}>Scanning · {(idx % order.length) + 1}/{order.length}</Text>
+            <Text style={s.barHint}>Tap Select (or press Space) to choose</Text>
+          </View>
+          <Pressable onPress={next} accessibilityRole="button" accessibilityLabel="Scan next" style={s.nextBtn}><Text style={s.nextText}>Next</Text></Pressable>
+          <Pressable onPress={select} accessibilityRole="button" accessibilityLabel="Select highlighted" style={s.selectBtn}><Text style={s.selectText}>● Select</Text></Pressable>
+        </View>
+      ) : null}
+    </Ctx.Provider>
+  );
+}
+
+/** Wrap an interactive element to make it a scan target. Highlights itself when scanning lands on it. */
+export function ScanTarget({ onActivate, label, radius = 16, children, style }: {
+  onActivate: () => void; label?: string; radius?: number; children: React.ReactNode; style?: object;
+}) {
+  const ctx = React.useContext(Ctx);
+  const id = React.useRef("scan-" + Math.random().toString(36).slice(2)).current;
+  const fnRef = React.useRef(onActivate); fnRef.current = onActivate;
+
+  React.useEffect(() => {
+    if (!ctx?.enabled) return;
+    return ctx.register(id, () => fnRef.current(), label);
+  }, [ctx?.enabled, label]);
+
+  const active = ctx?.enabled && ctx.activeId === id;
+  return (
+    <View style={[style, active && { borderRadius: radius + 4, ...s.activeRing }]}>
+      {children}
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  activeRing: { borderWidth: 3, borderColor: "#FFB700", padding: 2, backgroundColor: "rgba(255,183,0,0.10)" },
+  bar: { position: "absolute", left: 14, right: 14, bottom: 18, flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#1C1733", borderRadius: RADIUS.lg, paddingVertical: 12, paddingHorizontal: 14, ...shadow(14) },
+  barTitle: { color: "#fff", fontWeight: "800", fontSize: 14, fontFamily: FONT.headingMd },
+  barHint: { color: "#C9C2DC", fontSize: 11.5, marginTop: 1 },
+  nextBtn: { borderWidth: 1, borderColor: "rgba(255,255,255,0.3)", borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 10 },
+  nextText: { color: "#fff", fontWeight: "800", fontSize: 13 },
+  selectBtn: { backgroundColor: "#FFB700", borderRadius: RADIUS.pill, paddingHorizontal: 18, paddingVertical: 10 },
+  selectText: { color: "#1C1733", fontWeight: "800", fontSize: 14 },
+});

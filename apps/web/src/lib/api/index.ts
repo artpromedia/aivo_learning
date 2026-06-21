@@ -18,6 +18,7 @@ import type {
 } from "../contracts/types";
 import * as fx from "./fixtures";
 import { viaService, viaServiceWrite } from "./wire/transport";
+import { apiUrl } from "./wire/base";
 import { adaptPlans, adaptSubscription, type PlanCatalogWire, type SubscriptionWire } from "./wire/billing";
 import { adaptConversations, adaptMessages, adaptNotifications, type ThreadsWire, type MessagesWire, type NotificationsWire } from "./wire/comms";
 import { adaptLearners, buildIep, adaptTeamMembers, type ParentDashboardWire, type IepProgressWire, type IepProfileWire, type MembersWire } from "./wire/family";
@@ -51,7 +52,7 @@ function resolve<T>(data: T, emptyVal: T): Promise<Result<T>> {
  */
 async function call<T>(path: string, init?: RequestInit): Promise<Result<T>> {
   try {
-    const res = await fetch(path, init?.body ? { method: "POST", ...init, headers: { "content-type": "application/json", ...(init?.headers ?? {}) } } : init);
+    const res = await fetch(apiUrl(path), init?.body ? { method: "POST", ...init, headers: { "content-type": "application/json", ...(init?.headers ?? {}) } } : init);
     const json = (await res.json()) as Result<T>;
     if (json && (json.status === "success" || json.status === "error")) return json;
     return { status: "error", error: { code: "BAD_ENVELOPE", message: "Unexpected response", ref: "AIVO-ENV" } };

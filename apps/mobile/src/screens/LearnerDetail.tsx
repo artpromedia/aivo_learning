@@ -1,0 +1,363 @@
+import * as React from "react";
+import { View, Text, Pressable, ScrollView, Alert, StyleSheet } from "react-native";
+import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { api } from "@mobile/shared";
+import type { Learner, LearnerEngagement, IEP, MasteryMap, BrainProfile, TeamMember, LearnerProgress, StandardAlignmentRow } from "@mobile/shared";
+import { useApp } from "@mobile/AppContext";
+import { useData } from "@mobile/useData";
+import { DataState } from "@mobile/components/StateKit";
+import { Avatar, Tag, Card, EmojiTile, GradientButton } from "@mobile/components/ui";
+import { Icon } from "@mobile/icons";
+
+type TabId = "overview" | "goals" | "progress" | "brain" | "team";
+const TABS: { id: TabId; label: string }[] = [
+  { id: "overview", label: "Overview" },
+  { id: "goals", label: "Goals (IEP)" },
+  { id: "progress", label: "Progress" },
+  { id: "brain", label: "Brain" },
+  { id: "team", label: "Team" },
+];
+const barColor = (v: number) => (v >= 75 ? C.teal : v >= 60 ? C.blue : v >= 40 ? C.amber : C.pink);
+const Bar = ({ v }: { v: number }) => (
+  <View style={s.track}><View style={[s.fill, { width: `${v}%`, backgroundColor: barColor(v) }]} /></View>
+);
+const masteryLabel: Record<string, string> = { new: "Emerging", building: "Building", on_grade: "On grade", advanced: "Advanced" };
+
+/** Parent/teacher learner profile — tabbed, wired to the shared @/lib/api (parity with LearnerProfile.dc.html). */
+export function LearnerDetail({ tablet }: { tablet?: boolean }) {
+  const { detail, role, setScreen } = useApp();
+  const id = detail?.id ?? "liam";
+  const [tab, setTab] = React.useState<TabId>("overview");
+  const roster = role === "teacher" || role === "therapist" ? "students" : "learners";
+
+  const lr = useData<Learner | undefined>(() => api.getLearner(id), [id], undefined);
+  const eng = useData<LearnerEngagement>(() => api.getLearnerEngagement(id), [id], undefined as never);
+  const iep = useData<IEP>(() => api.getIEPForLearner(id), [id], undefined as never);
+  const mas = useData<MasteryMap>(() => api.getMasteryMap(id), [id], undefined as never);
+  // Standards & progress monitoring — the real /api/progress/[id] endpoint (shared with web),
+  // with the fixture as fallback when no backend is configured.
+  const prog = useData<LearnerProgress | null>(() => api.getLearnerProgress(id), [id], null);
+  const brain = useData<BrainProfile>(() => api.getBrainProfile(id), [id], undefined as never);
+  const team = useData<TeamMember[]>(() => api.listTeamMembers(id), [id], []);
+
+  return (
+    <View>
+      <Pressable onPress={() => setScreen(roster)} style={s.back} accessibilityRole="button">
+        <View style={{ transform: [{ rotate: "180deg" }] }}><Icon name="chevron" size={15} color={C.muted} /></View>
+        <Text style={s.backText}>Back</Text>
+      </Pressable>
+
+      <DataState<Learner | undefined> r={lr} isEmpty={(d) => !d}>
+        {(learner) => {
+          const name = `${learner!.firstName} ${learner!.lastName}`;
+          return (
+            <>
+              <View style={s.head}>
+                <Avatar text={`${learner!.firstName[0]}${learner!.lastName[0]}`} size={54} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                    <Text style={s.name} numberOfLines={1}>{name}</Text>
+                    {learner!.status === "active" ? <Tag label="Active" tone="ok" /> : null}
+                  </View>
+                  <Text style={s.meta}>Age {learner!.age} · {learner!.gradeBand} · {learner!.streakDays}-day streak</Text>
+                </View>
+              </View>
+              <GradientButton label="Open learning  →" onPress={() => Alert.alert("Open learning", `Launching ${learner!.firstName}'s session`)} />
+
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.tabsWrap} contentContainerStyle={{ gap: 8, paddingVertical: 14 }}>
+                {TABS.map((tb) => (
+                  <Pressable key={tb.id} onPress={() => setTab(tb.id)} style={[s.tab, tab === tb.id && s.tabActive]}>
+                    <Text style={[s.tabText, tab === tb.id && s.tabTextActive]}>{tb.label}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+
+              {(() => {
+                const main =
+                  tab === "overview" ? (tablet ? <OverviewKpis eng={eng.data} /> : <Overview eng={eng.data} iep={iep.data} brain={brain.data} />) :
+                  tab === "goals" ? <Goals iep={iep.data} /> :
+                  tab === "progress" ? (prog.data ? <ProgressStandards prog={prog.data} /> : <Progress mas={mas.data} />) :
+                  tab === "brain" ? <Brain brain={brain.data} name={learner!.firstName} /> :
+                  <Team team={team.data} name={learner!.firstName} onManage={() => setScreen("care-team")} />;
+                if (tablet) {
+                  return (
+                    <View style={{ flexDirection: "row", gap: 16, alignItems: "flex-start" }}>
+                      <View style={{ flex: 1.5, minWidth: 0 }}>{main}</View>
+                      <View style={{ flex: 1, minWidth: 0 }}><RailCards iep={iep.data} brain={brain.data} /></View>
+                    </View>
+                  );
+                }
+                return main;
+              })()}
+            </>
+          );
+        }}
+      </DataState>
+    </View>
+  );
+}
+
+function OverviewKpis({ eng }: { eng?: LearnerEngagement }) {
+  const kpis = [
+    { label: "Day streak", value: String(eng?.currentStreakDays ?? 0), sub: "🔥 keep going" },
+    { label: "Lessons today", value: String(eng?.lessonsToday ?? 0), sub: "in progress" },
+    { label: "Time today", value: `${eng?.minutesToday ?? 0}m`, sub: "focused" },
+    { label: "Stars", value: String(eng?.stars ?? 0), sub: "earned" },
+  ];
+  return (
+    <View style={s.kpiRow}>
+      {kpis.map((k) => (
+        <View key={k.label} style={s.kpi}>
+          <Text style={s.kpiLabel}>{k.label}</Text>
+          <Text style={s.kpiValue}>{k.value}</Text>
+          <Text style={s.kpiSub}>{k.sub}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Focus areas / what's working / accommodations — inline on phone, a right rail on tablet. */
+function RailCards({ iep, brain }: { iep?: IEP; brain?: BrainProfile }) {
+  return (
+    <View style={{ gap: 14 }}>
+      <Card>
+        <Text style={s.cardHead}>Our focus areas</Text>
+        {(brain?.supportAreas ?? []).map((a) => (
+          <View key={a} style={s.focusRow}><Text style={{ fontSize: 16 }}>🎯</Text><Text style={s.focusText}>{a}</Text></View>
+        ))}
+      </Card>
+      <Card>
+        <Text style={s.cardHead}>What's working well</Text>
+        {(brain?.superpowers ?? []).map((g) => (
+          <View key={g} style={s.checkRow}><Icon name="check" size={14} color={C.teal} strokeWidth={2.6} /><Text style={s.focusText}>{g}</Text></View>
+        ))}
+      </Card>
+      <Card>
+        <Text style={s.cardHead}>Active accommodations</Text>
+        <View style={s.chips}>
+          {(iep?.acceptedAccommodations ?? iep?.accommodations ?? []).map((a) => (
+            <View key={a} style={s.chip}><Text style={s.chipText}>{a}</Text></View>
+          ))}
+        </View>
+      </Card>
+    </View>
+  );
+}
+
+function Overview({ eng, iep, brain }: { eng?: LearnerEngagement; iep?: IEP; brain?: BrainProfile }) {
+  return (
+    <View style={{ gap: 14 }}>
+      <OverviewKpis eng={eng} />
+      <RailCards iep={iep} brain={brain} />
+    </View>
+  );
+}
+
+function Goals({ iep }: { iep?: IEP }) {
+  const goals = iep?.goals ?? [];
+  const active = goals.filter((g) => g.status !== "completed").length;
+  const completed = goals.filter((g) => g.status === "completed").length;
+  const areas = new Set(goals.map((g) => g.area)).size;
+  return (
+    <View style={{ gap: 14 }}>
+      <Card>
+        <Text style={s.cardHead}>IEP at a glance</Text>
+        <Text style={s.cardSub}>Review goals, track progress, and see evidence of growth.</Text>
+        <View style={s.glanceRow}>
+          {[["6", "Active"], ["2", "Completed"], ["4", "Goal areas"]].map(([, l], i) => (
+            <View key={l} style={s.glance}>
+              <Text style={s.glanceNum}>{[active, completed, areas][i]}</Text>
+              <Text style={s.glanceLabel}>{l}</Text>
+            </View>
+          ))}
+        </View>
+      </Card>
+      {goals.map((g) => (
+        <Card key={g.id}>
+          <Text style={s.goalTitle}>{g.title}</Text>
+          <Text style={s.cardSub}>{g.description}</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 10, marginBottom: 6 }}>
+            <Text style={[s.pct, { color: barColor(g.progressPct) }]}>{g.progressPct}%</Text>
+            <Text style={s.evid}>▦ {g.evidenceCount.sessions} · 📄 {g.evidenceCount.docs} · ▶ {g.evidenceCount.media}</Text>
+          </View>
+          <Bar v={g.progressPct} />
+          <Text style={s.next}>{g.sessionsDone} of {g.sessionsTotal} sessions · next review {g.nextReview}</Text>
+        </Card>
+      ))}
+    </View>
+  );
+}
+
+function Progress({ mas }: { mas?: MasteryMap }) {
+  if (!mas) return null;
+  return (
+    <View style={{ gap: 14 }}>
+      <Card>
+        <Text style={s.cardHead}>Overall mastery</Text>
+        <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 10, marginVertical: 6 }}>
+          <Text style={s.bigPct}>{mas.overallPct}%</Text>
+          <Text style={s.delta}>▲ {mas.deltaPct}% vs last period</Text>
+        </View>
+        <Bar v={mas.overallPct} />
+      </Card>
+      <Card>
+        <Text style={s.cardHead}>Mastery by subject</Text>
+        {mas.bySubject.map((b, i) => (
+          <View key={b.subject} style={{ paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: C.divider }}>
+            <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 7 }}>
+              <Text style={s.subjName}>{b.subject.toUpperCase()} · {masteryLabel[b.level]}</Text>
+              <Text style={[s.pct, { color: barColor(b.pct) }]}>{b.pct}%</Text>
+            </View>
+            <Bar v={b.pct} />
+          </View>
+        ))}
+      </Card>
+    </View>
+  );
+}
+
+/** Standards & progress monitoring from the real /api/progress/[id] endpoint (LearnerProgress). */
+function ProgressStandards({ prog }: { prog: LearnerProgress }) {
+  const m = prog.monitoring;
+  return (
+    <View style={{ gap: 14 }}>
+      <Card>
+        <Text style={s.cardHead}>Progress monitoring</Text>
+        <Text style={s.cardSub}>{prog.subject} · {prog.framework} · {prog.grade}</Text>
+        <View style={s.monRow}>
+          <View style={s.monCell}><Text style={s.monValue}>{m.trendSlope}</Text><Text style={s.monLabel}>{m.trendNote}</Text></View>
+          <View style={s.monCell}><Text style={s.monValue}>{m.probesCollected}</Text><Text style={s.monLabel}>{m.cadence}</Text></View>
+          <View style={s.monCell}><Text style={s.monValue}>{m.decisionRule}</Text><Text style={s.monLabel}>{m.decisionRuleNote}</Text></View>
+        </View>
+      </Card>
+      <Card>
+        <Text style={s.cardHead}>Standards mastery</Text>
+        {prog.standards.map((st: StandardAlignmentRow, i: number) => (
+          <View key={st.id} style={{ paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: C.divider }}>
+            <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 4 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 7, flex: 1, minWidth: 0 }}>
+                <Text style={s.stdCode}>{st.code}</Text>
+                {st.iep ? <Tag label="IEP" tone="info" /> : null}
+              </View>
+              <Text style={[s.pct, { color: barColor(st.pct) }]}>{st.pct}%</Text>
+            </View>
+            <Text style={s.stdDesc} numberOfLines={1}>{st.desc} · {st.lessons} lessons</Text>
+            <View style={{ marginTop: 7 }}><Bar v={st.pct} /></View>
+          </View>
+        ))}
+      </Card>
+    </View>
+  );
+}
+
+function Brain({ brain, name }: { brain?: BrainProfile; name: string }) {
+  if (!brain) return null;
+  return (
+    <View style={{ gap: 14 }}>
+      <View style={s.brainGrid}>
+        <View style={[s.brainCol, { backgroundColor: "#ECFDF5", borderColor: "#C7F0DF" }]}>
+          <Text style={[s.brainHead, { color: C.teal }]}>✦ Superpowers</Text>
+          {brain.superpowers.map((x) => <Text key={x} style={s.brainItem}>• {x}</Text>)}
+        </View>
+        <View style={[s.brainCol, { backgroundColor: "#FEF7E6", borderColor: "#F6E6BE" }]}>
+          <Text style={[s.brainHead, { color: "#B45309" }]}>◇ Support areas</Text>
+          {brain.supportAreas.map((x) => <Text key={x} style={s.brainItem}>• {x}</Text>)}
+        </View>
+      </View>
+      <Card>
+        <Text style={s.cardHead}>How {name} learns</Text>
+        <Row k="Tutor persona" v={brain.tutorPersona} />
+        <Row k="Sensory" v={`${brain.sensory.pattern} · ${brain.sensory.sensitivities.join(", ")}`} />
+        <Row k="Focus window" v={`${brain.attention.focusWindowMin} min · ${brain.attention.breakStyle}`} />
+        <Row k="Best modalities" v={brain.modalities.join(", ")} />
+        <Row k="Motivators" v={brain.motivators.join(", ")} last />
+      </Card>
+    </View>
+  );
+}
+const Row = ({ k, v, last }: { k: string; v: string; last?: boolean }) => (
+  <View style={[s.kvRow, !last && s.kvDivider]}>
+    <Text style={s.kvKey}>{k}</Text>
+    <Text style={s.kvVal} numberOfLines={2}>{v}</Text>
+  </View>
+);
+
+function Team({ team, name, onManage }: { team?: TeamMember[]; name: string; onManage: () => void }) {
+  const tones: Record<string, "ok" | "warn" | "info"> = { contributed: "ok", accepted: "info", invited: "warn" };
+  return (
+    <View style={{ gap: 14 }}>
+      <Card>
+        <Text style={s.cardHead}>{name}'s care team</Text>
+        <Text style={s.cardSub}>Everyone sees only what you allow.</Text>
+        {(team ?? []).map((m, i) => (
+          <View key={m.id} style={[s.teamRow, i < (team!.length - 1) && s.kvDivider]}>
+            <Avatar text={m.name.split(" ").map((w) => w[0]).slice(0, 2).join("")} size={38} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={s.teamName} numberOfLines={1}>{m.name}</Text>
+              <Text style={s.teamEmail} numberOfLines={1}>{m.email}</Text>
+            </View>
+            <Tag label={m.status} tone={tones[m.status] ?? "info"} />
+          </View>
+        ))}
+      </Card>
+      <GradientButton label="Manage care team" onPress={onManage} />
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  back: { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 12 },
+  backText: { fontWeight: "800", fontSize: 14, color: C.muted },
+  head: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12 },
+  name: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink },
+  meta: { fontSize: 13, color: C.muted, marginTop: 2 },
+  tabsWrap: { marginHorizontal: -4 },
+  tab: { paddingHorizontal: 15, paddingVertical: 9, borderRadius: RADIUS.pill, backgroundColor: C.card, borderWidth: 1, borderColor: C.border },
+  tabActive: { backgroundColor: C.primary, borderColor: C.primary },
+  tabText: { fontWeight: "800", fontSize: 13, color: C.muted },
+  tabTextActive: { color: "#fff" },
+  kpiRow: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  kpi: { flexGrow: 1, flexBasis: "47%", backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 13, ...shadow(2) },
+  kpiLabel: { fontSize: 11.5, fontWeight: "800", color: C.muted },
+  kpiValue: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink, marginTop: 2 },
+  kpiSub: { fontSize: 11, color: C.muted, fontWeight: "700" },
+  cardHead: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16, color: C.ink, marginBottom: 6 },
+  cardSub: { fontSize: 13, color: C.muted, marginBottom: 6, lineHeight: 19, fontFamily: FONT.body },
+  focusRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 7 },
+  checkRow: { flexDirection: "row", alignItems: "center", gap: 9, paddingVertical: 6 },
+  focusText: { flex: 1, fontSize: 14, color: C.ink2, fontWeight: "600" },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 2 },
+  chip: { backgroundColor: C.primaryWash, borderRadius: RADIUS.pill, paddingHorizontal: 12, paddingVertical: 7 },
+  chipText: { color: C.primary, fontWeight: "800", fontSize: 12.5 },
+  glanceRow: { flexDirection: "row", gap: 10, marginTop: 8 },
+  glance: { flex: 1, alignItems: "center", backgroundColor: C.primaryWash, borderRadius: RADIUS.md, paddingVertical: 12 },
+  glanceNum: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.primary },
+  glanceLabel: { fontSize: 11.5, fontWeight: "800", color: C.muted, marginTop: 2 },
+  goalTitle: { fontWeight: "800", fontSize: 15, color: C.ink, marginBottom: 3 },
+  pct: { fontWeight: "800", fontSize: 14 },
+  evid: { fontSize: 11.5, color: C.muted, fontWeight: "700" },
+  next: { fontSize: 11.5, color: C.muted, marginTop: 7, fontWeight: "600" },
+  track: { height: 8, borderRadius: 999, backgroundColor: C.slateBorderSoft, overflow: "hidden" },
+  fill: { height: 8, borderRadius: 999 },
+  bigPct: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 34, color: C.ink },
+  delta: { fontSize: 12.5, color: C.teal, fontWeight: "800", marginBottom: 6 },
+  subjName: { fontWeight: "800", fontSize: 13, color: C.ink2 },
+  monRow: { flexDirection: "row", gap: 10, marginTop: 10 },
+  monCell: { flex: 1, backgroundColor: C.primaryWash, borderRadius: RADIUS.md, padding: 11 },
+  monValue: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 15, color: C.primary },
+  monLabel: { fontSize: 11, color: C.muted, fontWeight: "700", marginTop: 2 },
+  stdCode: { fontWeight: "800", fontSize: 14, color: C.ink },
+  stdDesc: { fontSize: 12, color: C.muted, fontWeight: "600" },
+  brainGrid: { flexDirection: "row", gap: 12 },
+  brainCol: { flex: 1, borderWidth: 1, borderRadius: RADIUS.md, padding: 13 },
+  brainHead: { fontWeight: "800", fontSize: 13, marginBottom: 7 },
+  brainItem: { fontSize: 12.5, color: C.ink2, fontWeight: "600", marginBottom: 4 },
+  kvRow: { paddingVertical: 9 },
+  kvDivider: { borderBottomWidth: 1, borderBottomColor: C.divider },
+  kvKey: { fontSize: 11.5, fontWeight: "800", color: C.muted, textTransform: "uppercase", letterSpacing: 0.4 },
+  kvVal: { fontSize: 13.5, color: C.ink2, fontWeight: "600", marginTop: 2 },
+  teamRow: { flexDirection: "row", alignItems: "center", gap: 11, paddingVertical: 10 },
+  teamName: { fontWeight: "800", fontSize: 14, color: C.ink },
+  teamEmail: { fontSize: 12, color: C.muted },
+});

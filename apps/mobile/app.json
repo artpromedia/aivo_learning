@@ -21,6 +21,11 @@
     "android": {
       "package": "com.aivo.mobile"
     },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "../../apps/web/public/assets/aivo-logo-purple.png"
+    },
     "newArchEnabled": false,
     "plugins": [
       [

@@ -92,21 +92,26 @@ export function NavSheet({ role, open, onClose }: { role: Role; open: boolean; o
   );
 }
 
-/** Tablet left nav rail (88px, icon + label, avatar at the bottom). */
-export function NavRail({ role }: { role: Role }) {
+/** Tablet left nav rail (88px, icon + label, avatar at the bottom). Re-themes for dark learner tiers. */
+export function NavRail({ role, tier }: { role: Role; tier?: { card: string; cardBorder: string; text: string; textMuted: string; accent: string; dark: boolean } }) {
   const { screen, setScreen } = useApp();
   const t = useTranslations("mobile.nav");
   const av = ROLE_AVATAR[role];
   const nav = navFor(role);
+  const bg = tier?.card ?? "#fff";
+  const border = tier?.cardBorder ?? C.border;
+  const idle = tier?.textMuted ?? "#9A93AE";
+  const activeColor = tier?.accent ?? C.primary;
+  const activeBg = tier?.dark ? "rgba(255,255,255,0.10)" : "#F1EEFA";
   return (
-    <View style={s.rail}>
+    <View style={[s.rail, { backgroundColor: bg, borderRightColor: border }]}>
       <ScrollView contentContainerStyle={{ alignItems: "center", paddingVertical: 18, gap: 4 }} showsVerticalScrollIndicator={false}>
         {nav.map((it) => {
           const active = screen === it.id;
           return (
-            <Pressable key={it.id} onPress={() => setScreen(it.id)} style={[s.railBtn, active && { backgroundColor: "#F1EEFA" }]}>
-              <Icon name={it.icon} size={20} color={active ? C.primary : "#9A93AE"} />
-              <Text numberOfLines={1} style={{ fontSize: 9, fontWeight: "800", color: active ? C.primary : "#9A93AE", textAlign: "center" }}>
+            <Pressable key={it.id} onPress={() => setScreen(it.id)} style={[s.railBtn, active && { backgroundColor: activeBg }]}>
+              <Icon name={it.icon} size={20} color={active ? activeColor : idle} />
+              <Text numberOfLines={1} style={{ fontSize: 9, fontWeight: "800", color: active ? activeColor : idle, textAlign: "center" }}>
                 {t(it.labelKey)}
               </Text>
             </Pressable>

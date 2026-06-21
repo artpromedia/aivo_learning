@@ -1,0 +1,187 @@
+import * as React from "react";
+import { View, Text, Pressable, TextInput, Image, ScrollView, StyleSheet } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { C, FONT, GRADIENT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
+import type { Role } from "@mobile/shared";
+import { useApp } from "@mobile/AppContext";
+import { Icon } from "@mobile/icons";
+import { Onboarding } from "@mobile/screens/Onboarding";
+import { PinGate } from "@mobile/screens/PinGate";
+import { AcceptInvite } from "@mobile/screens/AcceptInvite";
+import { MfaVerify, ForgotPassword, ResetPassword, Signup } from "@mobile/screens/AuthScreens";
+
+const LOGO = require("@assets/aivo-logo-purple.png");
+const CLOUD = require("@assets/cloud-coach.png");
+
+const ADULT_ROLES: { role: Role; label: string; icon: string }[] = [
+  { role: "parent", label: "Parent", icon: "learners" },
+  { role: "caregiver", label: "Caregiver", icon: "shield" },
+  { role: "teacher", label: "Teacher", icon: "students" },
+  { role: "therapist", label: "Therapist", icon: "notes" },
+];
+const PROFILES = [
+  { name: "Ava", bg: "#7C3AED", img: require("@assets/avatar-ava.png") },
+  { name: "Jay", bg: "#0EA5E9", img: require("@assets/avatar-jay.png") },
+  { name: "Noah", bg: "#0D9488", img: require("@assets/avatar-noah.png") },
+  { name: "Maya", bg: "#D946EF", img: require("@assets/avatar-maya.png") },
+];
+
+/**
+ * Sign-in gate. Any superapp user can sign in; once in, the app is gated to that single role
+ * (no role switcher). Adult → role grid + email/password; Learner → profile picker. Mobile-adapted
+ * from Auth.dc.html.
+ */
+export function Login() {
+  const { login } = useApp();
+  const [mode, setMode] = React.useState<"adult" | "learner">("adult");
+  const [role, setRole] = React.useState<Role>("parent");
+  const [view, setView] = React.useState<"signin" | "onboarding" | "pin" | "invite" | "mfa" | "forgot" | "reset" | "signup">("signin");
+  const [profile, setProfile] = React.useState(PROFILES[0]);
+  const label = ADULT_ROLES.find((r) => r.role === role)?.label ?? "Parent";
+
+  if (view === "onboarding") return <Onboarding onDone={() => login("parent")} onCancel={() => setView("signin")} />;
+  if (view === "pin") return <PinGate name={profile.name} bg={profile.bg} img={profile.img} onUnlock={() => login("learner")} onExit={() => setView("signin")} />;
+  if (view === "invite") return <AcceptInvite onAccept={(r) => login(r)} onCancel={() => setView("signin")} />;
+  if (view === "mfa") return <MfaVerify onVerify={() => login(role)} onBack={() => setView("signin")} />;
+  if (view === "forgot") return <ForgotPassword onNext={() => setView("reset")} onBack={() => setView("signin")} />;
+  if (view === "reset") return <ResetPassword onDone={() => setView("signin")} onBack={() => setView("signin")} />;
+  if (view === "signup") return <Signup onNext={() => setView("onboarding")} onBack={() => setView("signin")} />;
+
+  return (
+    <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <View style={s.card}>
+        <Image source={LOGO} style={s.logo} />
+
+        <View style={s.toggle}>
+          {(["adult", "learner"] as const).map((m) => {
+            const active = mode === m;
+            return (
+              <Pressable key={m} onPress={() => setMode(m)} style={{ flex: 1 }}>
+                {active ? (
+                  <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.segActive}>
+                    <Text style={s.segActiveText}>{m === "adult" ? "Adult" : "Learner"}</Text>
+                  </LinearGradient>
+                ) : (
+                  <View style={s.seg}><Text style={s.segText}>{m === "adult" ? "Adult" : "Learner"}</Text></View>
+                )}
+              </Pressable>
+            );
+          })}
+        </View>
+
+        {mode === "adult" ? (
+          <>
+            <Text style={s.title}>Welcome back</Text>
+            <Text style={s.subtitle}>Sign in to continue supporting your learner.</Text>
+
+            <Text style={s.fieldLabel}>I'm signing in as a…</Text>
+            <View style={s.roleGrid}>
+              {ADULT_ROLES.map((r) => {
+                const active = role === r.role;
+                return (
+                  <Pressable key={r.role} onPress={() => setRole(r.role)} style={{ width: "48%", flexGrow: 1 }}>
+                    {active ? (
+                      <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.roleActive}>
+                        <View style={s.roleChipActive}><Icon name={r.icon} size={16} color="#fff" /></View>
+                        <Text style={s.roleLabelActive}>{r.label}</Text>
+                      </LinearGradient>
+                    ) : (
+                      <View style={s.role}>
+                        <View style={s.roleChip}><Icon name={r.icon} size={16} color={C.primary} /></View>
+                        <Text style={s.roleLabel}>{r.label}</Text>
+                      </View>
+                    )}
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            <Text style={s.fieldLabel}>Email</Text>
+            <TextInput defaultValue="parent@example.com" autoCapitalize="none" keyboardType="email-address" placeholderTextColor={C.slateMutedLight} style={s.input} />
+            <Text style={s.helper}>Use the email address associated with your AIVO Learning account.</Text>
+
+            <Text style={[s.fieldLabel, { marginTop: 12 }]}>Password</Text>
+            <TextInput defaultValue="supersecret123" secureTextEntry style={s.input} />
+            <Pressable hitSlop={8} onPress={() => setView("forgot")}><Text style={s.forgot}>Forgot password?</Text></Pressable>
+
+            <Pressable onPress={() => setView("mfa")} accessibilityRole="button" style={[s.cta, shadowPurple(12)]}>
+              <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
+                <Text style={s.ctaText}>Sign in as {label}</Text>
+              </LinearGradient>
+            </Pressable>
+
+            <View style={s.divider}><View style={s.line} /><Text style={s.or}>or</Text><View style={s.line} /></View>
+            <Pressable style={s.sso}><Text style={s.ssoText}>Continue with your school or district SSO</Text></Pressable>
+            <Pressable onPress={() => setView("signup")} style={s.newAcct}>
+              <Text style={s.newAcctText}>New to AIVO? <Text style={{ color: C.primary, fontWeight: "800" }}>Create an account</Text></Text>
+            </Pressable>
+            <Pressable onPress={() => setView("invite")} style={s.inviteLink}>
+              <Text style={s.newAcctText}>Have a care-team invite? <Text style={{ color: C.primary, fontWeight: "800" }}>Accept it</Text></Text>
+            </Pressable>
+          </>
+        ) : (
+          <>
+            <Text style={s.title}>Choose your profile</Text>
+            <Text style={s.subtitle}>Tap your face to start learning!</Text>
+            <Image source={CLOUD} style={s.cloud} />
+            <View style={s.profileGrid}>
+              {PROFILES.map((p) => (
+                <Pressable key={p.name} onPress={() => { setProfile(p); setView("pin"); }} accessibilityRole="button" style={s.profile}>
+                  <Image source={p.img} style={s.profileAvatar} />
+                  <Text style={s.profileName}>{p.name}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </>
+        )}
+
+        <View style={s.secure}>
+          <Icon name="lock" size={13} color={C.slateMuted} />
+          <Text style={s.secureText}><Text style={{ fontWeight: "800" }}>Secure sign-in powered by AIVO.</Text> Your information is encrypted and always protected.</Text>
+        </View>
+      </View>
+    </ScrollView>
+  );
+}
+
+const s = StyleSheet.create({
+  scroll: { flexGrow: 1, justifyContent: "center", padding: 18, paddingVertical: 32 },
+  card: { backgroundColor: "#fff", borderRadius: 30, padding: 22, maxWidth: 440, width: "100%", alignSelf: "center", ...shadow(14) },
+  logo: { height: 30, width: 110, resizeMode: "contain", alignSelf: "center", marginBottom: 18 },
+  toggle: { flexDirection: "row", gap: 0, backgroundColor: C.slateBorderSoft, borderRadius: 15, padding: 6, marginBottom: 18 },
+  seg: { height: 44, alignItems: "center", justifyContent: "center", borderRadius: 11 },
+  segActive: { height: 44, alignItems: "center", justifyContent: "center", borderRadius: 11 },
+  segText: { fontWeight: "800", fontSize: 15, color: C.slateMuted },
+  segActiveText: { fontWeight: "800", fontSize: 15, color: "#fff" },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 28, color: C.slateInk, textAlign: "center" },
+  subtitle: { fontSize: 14.5, color: C.slateMuted, textAlign: "center", marginTop: 4, marginBottom: 18 },
+  fieldLabel: { fontWeight: "700", fontSize: 14, color: C.slateInk2, marginBottom: 8 },
+  roleGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 18 },
+  role: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: C.slateBorder, backgroundColor: "#fff", borderRadius: 13, padding: 12 },
+  roleActive: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 13, padding: 12 },
+  roleChip: { width: 30, height: 30, borderRadius: 9, backgroundColor: C.primaryWash, alignItems: "center", justifyContent: "center" },
+  roleChipActive: { width: 30, height: 30, borderRadius: 9, backgroundColor: "rgba(255,255,255,0.22)", alignItems: "center", justifyContent: "center" },
+  roleLabel: { fontWeight: "800", fontSize: 14, color: C.slateInk2 },
+  roleLabelActive: { fontWeight: "800", fontSize: 14, color: "#fff" },
+  input: { borderWidth: 1, borderColor: C.slateBorderSoft, backgroundColor: C.slateSurface, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 48, fontSize: 15, color: C.slateInk, fontWeight: "600" },
+  helper: { fontSize: 12, color: C.slateMutedLight, marginTop: 6 },
+  forgot: { color: C.primary, fontWeight: "800", fontSize: 14, marginTop: 10 },
+  cta: { borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 18 },
+  ctaGrad: { height: 54, alignItems: "center", justifyContent: "center" },
+  ctaText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 18 },
+  divider: { flexDirection: "row", alignItems: "center", gap: 12, marginVertical: 16 },
+  line: { flex: 1, height: 1, backgroundColor: C.slateBorder },
+  or: { color: C.slateMutedLight, fontWeight: "700", fontSize: 13 },
+  sso: { borderWidth: 1, borderColor: "#DDD6FE", borderRadius: RADIUS.lg, padding: 15, alignItems: "center" },
+  ssoText: { color: C.primary, fontWeight: "800", fontSize: 14.5 },
+  cloud: { width: 110, height: 110, resizeMode: "contain", alignSelf: "center", marginVertical: 8 },
+  profileGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12, justifyContent: "center" },
+  profile: { alignItems: "center", gap: 8, width: "40%", flexGrow: 1, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.tile, paddingVertical: 16 },
+  profileAvatar: { width: 60, height: 60, borderRadius: 30, backgroundColor: "#F1EEFA", resizeMode: "cover" },
+  profileName: { fontWeight: "800", fontSize: 14, color: C.ink },
+  newAcct: { alignItems: "center", paddingTop: 14, paddingBottom: 4 },
+  inviteLink: { alignItems: "center", paddingBottom: 10 },
+  newAcctText: { fontSize: 14, color: C.slateMuted, fontWeight: "700" },
+  secure: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4, paddingTop: 14, borderTopWidth: 1, borderTopColor: C.slateBorderSoft },
+  secureText: { flex: 1, fontSize: 12, color: C.slateMutedLight, lineHeight: 17 },
+});
