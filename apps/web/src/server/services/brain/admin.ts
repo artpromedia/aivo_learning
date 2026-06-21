@@ -10,12 +10,16 @@ import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
 import { appendAudit } from "../../core/audit";
+import { cached, cacheDel } from "../../core/cache";
 import { publish } from "../../events/bus";
 import { EVENTS } from "../../events/types";
 import { TUTORS } from "../../brain/tutors";
 import type { MasterBrain, BrainClone, BrainPipeline, BrainImprovement } from "@/lib/contracts/types";
 
 const MODEL_VERSION = "v4.2";
+/** Master-brain stats are a read-heavy admin dashboard; cache the compute briefly, per tenant. */
+const BRAIN_MASTER_TTL_MS = Number(process.env.BRAIN_CACHE_TTL_MS ?? 30_000);
+export const brainMasterKey = (tenantId: string) => `brain:master:${tenantId}`;
 const LEVEL_CODE: Record<string, string> = { STANDARD: "L1", SUPPORTED: "L2", LOW_VERBAL: "L3", NON_VERBAL: "L4", PRE_SYMBOLIC: "L5" };
 const fmtK = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
 const masteryPct = (levels: unknown): number => {
@@ -25,27 +29,31 @@ const masteryPct = (levels: unknown): number => {
 const WEEK_MS = 7 * 86_400_000;
 
 export async function getMasterBrain(db: Db, actor: Actor): Promise<MasterBrain> {
-  const clones = await db.select().from(s.brainStates).where(eq(s.brainStates.tenantId, actor.tenantId));
-  const [{ n: skillsMapped } = { n: 0 }] = await db.select({ n: sql<number>`count(*)` }).from(s.standards).where(eq(s.standards.tenantId, actor.tenantId));
+  // Every view is audited (outside the cache). Only the computed stats are memoized per tenant.
   await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "view_master_brain", resource: "brain/master" });
 
-  // per-tutor usage = number of clones with that tutor active (real, tenant-scoped)
-  const usage = new Map<string, number>();
-  for (const c of clones) for (const tk of c.activeTutors ?? []) usage.set(tk, (usage.get(tk) ?? 0) + 1);
-  const tints = ["#A78BFA", "#6EE7B7", "#FCD34D", "#A5B4FC", "#67E8F9", "#F9A8D4", "#C4B5FD", "#5EEAD4", "#F0ABFC", "#86EFAC", "#7DD3FC", "#FCA5A5", "#FDBA74", "#F0ABFC"];
-  const domainList = Object.values(TUTORS).map((tt, i) => ({
-    key: tt.key, tutor: tt.name, subject: tt.subject, emoji: tt.emoji, tint: tints[i % tints.length], skills: fmtK(usage.get(tt.key) ?? 0),
-  }));
+  return cached<MasterBrain>(brainMasterKey(actor.tenantId), BRAIN_MASTER_TTL_MS, async () => {
+    const clones = await db.select().from(s.brainStates).where(eq(s.brainStates.tenantId, actor.tenantId));
+    const [{ n: skillsMapped } = { n: 0 }] = await db.select({ n: sql<number>`count(*)` }).from(s.standards).where(eq(s.standards.tenantId, actor.tenantId));
 
-  const now = Date.now();
-  return {
-    domains: Object.keys(TUTORS).length,
-    skillsMapped: Number(skillsMapped),
-    activeClones: clones.length,
-    clonesThisWeek: clones.filter((c) => now - new Date(c.createdAt).getTime() < WEEK_MS).length,
-    modelVersion: MODEL_VERSION,
-    domainList,
-  };
+    // per-tutor usage = number of clones with that tutor active (real, tenant-scoped)
+    const usage = new Map<string, number>();
+    for (const c of clones) for (const tk of c.activeTutors ?? []) usage.set(tk, (usage.get(tk) ?? 0) + 1);
+    const tints = ["#A78BFA", "#6EE7B7", "#FCD34D", "#A5B4FC", "#67E8F9", "#F9A8D4", "#C4B5FD", "#5EEAD4", "#F0ABFC", "#86EFAC", "#7DD3FC", "#FCA5A5", "#FDBA74", "#F0ABFC"];
+    const domainList = Object.values(TUTORS).map((tt, i) => ({
+      key: tt.key, tutor: tt.name, subject: tt.subject, emoji: tt.emoji, tint: tints[i % tints.length], skills: fmtK(usage.get(tt.key) ?? 0),
+    }));
+
+    const now = Date.now();
+    return {
+      domains: Object.keys(TUTORS).length,
+      skillsMapped: Number(skillsMapped),
+      activeClones: clones.length,
+      clonesThisWeek: clones.filter((c) => now - new Date(c.createdAt).getTime() < WEEK_MS).length,
+      modelVersion: MODEL_VERSION,
+      domainList,
+    };
+  });
 }
 
 export async function listClones(db: Db, actor: Actor): Promise<BrainClone[]> {
@@ -132,6 +140,7 @@ export async function decideImprovement(
 
   await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "decide_brain_improvement", resource: `brain/improvement/${id}`, subjectId: imp.learnerId, details: { decision: input.decision } });
   await publish(db, { type: EVENTS.DECISION_TRACED, tenantId: actor.tenantId, subjectId: imp.learnerId, source: "brain", payload: { learnerId: imp.learnerId, improvementId: id, decision: input.decision } });
+  await cacheDel(brainMasterKey(actor.tenantId)); // brain_states changed → bust the master-brain cache
 
   const learners = await db.select().from(s.learners).where(and(eq(s.learners.tenantId, actor.tenantId), eq(s.learners.id, imp.learnerId)));
   const name = learners[0] ? `${learners[0].firstName} ${learners[0].lastName}` : imp.learnerId;

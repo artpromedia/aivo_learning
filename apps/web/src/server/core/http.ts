@@ -6,7 +6,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import type { Role } from "@/lib/contracts/types";
 import { type Actor, type Permission, can, DEFAULT_TENANT_ID } from "./rbac";
-import { hitRateLimit, DEFAULT_LIMIT, DEFAULT_WINDOW_MS } from "./ratelimit";
+import { checkRateLimit, DEFAULT_LIMIT, DEFAULT_WINDOW_MS } from "./ratelimit";
 import { newCorrelationId, recordRequest, logEvent } from "./observability";
 
 const SESSION_COOKIE = "aivo_session";
@@ -46,7 +46,7 @@ export async function authorize(perm: Permission): Promise<{ actor: Actor } | Ne
   const actor = await getActor();
   if (!actor) return fail("UNAUTHENTICATED", "Sign in required", 401);
   if (!can(actor, perm)) return fail("FORBIDDEN", `Missing permission: ${perm}`, 403);
-  const rl = hitRateLimit(`${actor.id}:${perm}`, DEFAULT_LIMIT, DEFAULT_WINDOW_MS);
+  const rl = await checkRateLimit(`${actor.id}:${perm}`, DEFAULT_LIMIT, DEFAULT_WINDOW_MS);
   if (!rl.ok) return fail("RATE_LIMITED", "Too many requests — slow down", 429);
   return { actor };
 }
