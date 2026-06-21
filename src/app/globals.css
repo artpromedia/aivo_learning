@@ -7,7 +7,7 @@
    Source of truth: design_handoff_aivo_lms/colors_and_type.css
    (the 85 --* vars) + a small extended group for design-specific surfaces.
    Fonts are loaded via next/font (src/app/layout.tsx) and exposed as
-   --font-fredoka / --font-nunito / --font-jetbrains.
+   --font-rubik / --font-nunito / --font-jetbrains.
    ========================================================================= */
 :root {
   /* ----- Brand color palette ----- */
@@ -65,7 +65,7 @@
   --tutor-muse:    #A855F7;  /* Creative */
 
   /* ----- Typography (families wired to next/font with fallbacks) ----- */
-  --font-heading: var(--font-fredoka), 'Fredoka', ui-rounded, system-ui, -apple-system, sans-serif;
+  --font-heading: var(--font-rubik), 'Rubik', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-body:    var(--font-nunito), 'Nunito', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-rounded: var(--font-quicksand), 'Quicksand', ui-rounded, system-ui, -apple-system, sans-serif;
   --font-mono:    var(--font-jetbrains), 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
