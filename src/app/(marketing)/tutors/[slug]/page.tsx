@@ -2,13 +2,15 @@ import * as React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 import { Sparkles, ArrowRight, Check } from "lucide-react";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { TutorCard } from "@/components/marketing/TutorCard";
-import { TUTORS, TUTOR_COUNT, tutorBySlug } from "@/lib/tutors";
+import { TUTORS, TUTOR_COUNT } from "@/lib/tutors";
+import { localizedTutor, localizedTutors } from "@/lib/tutors-i18n";
+import { hreflang } from "@/i18n/config";
 import {
-  SITE_URL, SITE_NAME, organizationSchema, websiteSchema,
+  SITE_URL, organizationSchema, websiteSchema,
   softwareApplicationSchema, breadcrumbSchema, courseSchema,
   localizedAlternates, marketingOpenGraph,
 } from "@/lib/seo";
@@ -19,7 +21,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const tutor = tutorBySlug(slug);
+  const tutor = await localizedTutor(slug);
   if (!tutor) return {};
   const t = await getTranslations("marketing.tutorDetail");
   const title = t("metaTitle", { name: tutor.name, subject: tutor.subject });
@@ -36,13 +38,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function TutorDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const tutor = tutorBySlug(slug);
+  const tutor = await localizedTutor(slug);
   if (!tutor) notFound();
 
   const t = await getTranslations("marketing.tutorDetail");
   const tc = await getTranslations("marketing.common");
+  const locale = await getLocale();
   const path = `/tutors/${tutor.slug}`;
-  const others = TUTORS.filter((x) => x.slug !== tutor.slug);
+  const others = (await localizedTutors()).filter((x) => x.slug !== tutor.slug);
   const wash = `radial-gradient(ellipse 60% 75% at 85% 0%, ${tutor.bg} 0%, transparent 60%)`;
 
   const graph = [
@@ -59,7 +62,7 @@ export default async function TutorDetailPage({ params }: { params: Promise<{ sl
       about: { "@id": `${SITE_URL}/#organization` },
     },
     breadcrumbSchema([
-      { name: "Home", path: "/" },
+      { name: tc("home"), path: "/" },
       { name: t("breadcrumbRoot"), path: "/tutors" },
       { name: tutor.name, path },
     ]),
@@ -69,6 +72,7 @@ export default async function TutorDetailPage({ params }: { params: Promise<{ sl
       subject: tutor.subject,
       level: "K–8",
       path,
+      inLanguage: hreflang[locale as keyof typeof hreflang] ?? "en",
     }),
   ];
 

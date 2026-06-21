@@ -450,7 +450,16 @@
       "allTutors": "Todos los tutores IA",
       "noPostsYet": "Aún no hay publicaciones — vuelve pronto.",
       "whyTeams": "Por qué los equipos eligen AIVO",
-      "whyFamiliesSchools": "Por qué las familias y las escuelas eligen AIVO"
+      "whyFamiliesSchools": "Por qué las familias y las escuelas eligen AIVO",
+      "meet": "Conoce a {name}",
+      "talkToTeam": "Habla con nuestro equipo",
+      "onThisPage": "En esta página",
+      "related": "Relacionado",
+      "sensoryFriendly": "Sensorialmente amable",
+      "iepAligned": "Alineado al IEP",
+      "tutorTeamPanel": "El equipo de tutores de tu alumno",
+      "sessionAdaptsPanel": "Cómo se adapta una sesión",
+      "legalTransparency": "Esta página se ofrece por transparencia y no constituye asesoramiento legal. ¿Tienes preguntas? Escribe a <legal>legal@aivolearning.com</legal> (privacidad: <privacy>privacy@aivolearning.com</privacy>)."
     },
     "pricing": {
       "meta": {
@@ -2473,6 +2482,288 @@
         ]
       }
     },
-    "back": "Volver al inicio"
+    "back": "Volver al inicio",
+    "tutorsData": {
+      "nova": {
+        "subject": "Matemáticas",
+        "tagline": "Confianza con los números, paso a paso y con calma.",
+        "summary": "Nova es el tutor de matemáticas de AIVO. Desarrolla el sentido numérico y la resolución de problemas con un apoyo paciente, paso a paso, que se adapta a cómo piensa cada alumno.",
+        "adapts": [
+          "Divide los problemas en pequeños pasos que generan confianza",
+          "Alterna entre representaciones visuales, concretas y simbólicas",
+          "Baja el ritmo o repasa una destreza en cuanto el alumno lo necesita"
+        ],
+        "focus": [
+          "Sentido numérico",
+          "Resolución de problemas",
+          "Fluidez",
+          "Problemas verbales"
+        ],
+        "example": {
+          "prompt": "No entiendo las fracciones.",
+          "reply": "Empecemos por algo que sí conoces: las porciones de pizza. Si cortamos una pizza en 4 trozos iguales y tomamos 1, eso es 1 de 4. ¿Quieres que lo dibujemos juntos?"
+        }
+      },
+      "sage": {
+        "subject": "Lengua y Lectura",
+        "tagline": "Comprensión que crece sin agobios.",
+        "summary": "Sage es el tutor de lectura y lengua de AIVO. Reduce el desorden visual, lee en voz alta y desarrolla la comprensión y la escritura a un ritmo cómodo.",
+        "adapts": [
+          "Reduce el desorden visual y ofrece apoyo de lectura en voz alta",
+          "Ajusta la complejidad del texto al nivel del alumno",
+          "Acompaña la escritura desde las ideas hasta las frases y los párrafos"
+        ],
+        "focus": [
+          "Comprensión",
+          "Vocabulario",
+          "Fonética",
+          "Escritura"
+        ],
+        "example": {
+          "prompt": "Esta historia es demasiado larga.",
+          "reply": "No pasa nada: podemos ir párrafo a párrafo, y la leeré contigo. ¿Quieres que resalte solo la primera parte para que el resto no estorbe?"
+        }
+      },
+      "spark": {
+        "subject": "Ciencias",
+        "tagline": "Curiosidad convertida en descubrimiento.",
+        "summary": "Spark es el tutor de ciencias de AIVO. Convierte las preguntas en investigaciones prácticas y visuales que hacen que los conceptos encajen.",
+        "adapts": [
+          "Empieza con imágenes, modelos y experimentos sencillos",
+          "Conecta las lecciones con los intereses reales del alumno",
+          "Comprueba la comprensión con predicciones sin presión"
+        ],
+        "focus": [
+          "Indagación",
+          "Ciencias de la vida",
+          "Ciencias físicas",
+          "Tierra y espacio"
+        ],
+        "example": {
+          "prompt": "¿Por qué el cielo es azul?",
+          "reply": "¡Gran pregunta! La luz del sol en realidad está hecha de muchos colores. La luz azul es la que más se dispersa en el aire, así que es el color que vemos por todas partes. ¿Quieres comprobarlo con un experimento rápido de luz?"
+        }
+      },
+      "chrono": {
+        "subject": "Historia",
+        "tagline": "El pasado, cobrando vida a través de la narración.",
+        "summary": "Chrono es el tutor de historia de AIVO. Da vida a los acontecimientos con relatos, líneas de tiempo y relaciones de causa y efecto que anclan las fechas en su significado.",
+        "adapts": [
+          "Plantea los acontecimientos como relatos con una causa y un efecto claros",
+          "Usa líneas de tiempo visuales para ordenar cuándo ocurrió cada cosa",
+          "Vincula la historia con temas que ya le importan al alumno"
+        ],
+        "focus": [
+          "Líneas de tiempo",
+          "Causa y efecto",
+          "Educación cívica",
+          "Geografía histórica"
+        ],
+        "example": {
+          "prompt": "No consigo recordar las fechas.",
+          "reply": "Las fechas son más fáciles cuando forman parte de un relato. Coloquemos primero algunos acontecimientos en una línea de tiempo; una vez que ves el orden, los años suelen quedarse solos."
+        }
+      },
+      "pixel": {
+        "subject": "Programación",
+        "tagline": "Pensamiento computacional, a través del juego.",
+        "summary": "Pixel es el tutor de programación de AIVO. Enseña pensamiento computacional y resolución de problemas mediante acertijos lúdicos, paso a paso.",
+        "adapts": [
+          "Presenta la lógica primero como acertijos visuales de arrastrar y soltar",
+          "Celebra los pequeños logros para mantener el impulso",
+          "Deja que el alumno depure a su propio ritmo, sin presión de tiempo"
+        ],
+        "focus": [
+          "Secuenciación",
+          "Lógica",
+          "Depuración",
+          "Creatividad"
+        ],
+        "example": {
+          "prompt": "Mi código no funcionó.",
+          "reply": "Esa es la parte divertida: ¡todo programador depura! Leámoslo juntos, línea por línea, y busquemos el punto donde la computadora se confundió."
+        }
+      },
+      "echo": {
+        "subject": "Lenguaje y Habla",
+        "tagline": "Sonidos y lenguaje, a un ritmo cómodo.",
+        "summary": "Echo es el tutor de lenguaje y habla de AIVO. Practica sonidos, palabras y comunicación con suavidad y repetición, sin apurar nunca.",
+        "adapts": [
+          "Modela los sonidos despacio, con pistas visuales de la boca",
+          "Repite y refuerza sin presión",
+          "Celebra el esfuerzo por encima de la perfección"
+        ],
+        "focus": [
+          "Articulación",
+          "Escucha",
+          "Expresión",
+          "Confianza"
+        ],
+        "example": {
+          "prompt": "El sonido de la 'r' es difícil.",
+          "reply": "Es uno complicado: mucha gente lo practica durante un tiempo. Probémoslo juntos despacio, e iremos a la velocidad que te resulte cómoda."
+        }
+      },
+      "harmony": {
+        "subject": "Socioemocional",
+        "tagline": "Poner nombre a las emociones, cultivar la calma.",
+        "summary": "Harmony es el tutor socioemocional de AIVO. Ayuda al alumno a poner nombre a sus emociones y a desarrollar una autorregulación serena y con confianza.",
+        "adapts": [
+          "Ofrece rutinas y momentos de conexión serenos y predecibles",
+          "Da palabras para las emociones intensas en el momento",
+          "Practica estrategias de afrontamiento en un espacio seguro y privado"
+        ],
+        "focus": [
+          "Autorregulación",
+          "Empatía",
+          "Estrategias de afrontamiento",
+          "Confianza"
+        ],
+        "example": {
+          "prompt": "Estoy frustrado.",
+          "reply": "Gracias por decírmelo: eso requiere valentía. Respiremos juntos despacio una vez. Cuando estés list@, podemos pensar qué te ayudaría ahora mismo."
+        }
+      },
+      "atlas": {
+        "subject": "Geografía",
+        "tagline": "El mundo, un lugar a la vez.",
+        "summary": "Atlas es el tutor de geografía de AIVO. Explora lugares, mapas y culturas con imágenes ricas y una sensación de asombro.",
+        "adapts": [
+          "Ancla el aprendizaje en mapas e imágenes",
+          "Conecta los lugares con los intereses y las raíces familiares del alumno",
+          "Desarrolla la comprensión espacial paso a paso"
+        ],
+        "focus": [
+          "Mapas",
+          "Culturas",
+          "Relieve",
+          "Pensamiento espacial"
+        ],
+        "example": {
+          "prompt": "¿Dónde está el Amazonas?",
+          "reply": "Busquémoslo juntos en el mapa: es una enorme selva tropical en Sudamérica. ¿Quieres explorar qué tipo de animales viven allí una vez que lo hayamos localizado?"
+        }
+      },
+      "cadence": {
+        "subject": "Música",
+        "tagline": "Ritmo, sonido y alegría.",
+        "summary": "Cadence es el tutor de música de AIVO. Encuentra el ritmo y la alegría en el sonido y el movimiento, apoyando la concentración y la expresión personal.",
+        "adapts": [
+          "Usa el ritmo y los patrones para favorecer la concentración",
+          "Deja que el alumno explore el sonido sin juicios",
+          "Ajusta el volumen y la intensidad a la comodidad sensorial"
+        ],
+        "focus": [
+          "Ritmo",
+          "Melodía",
+          "Escucha",
+          "Expresión"
+        ],
+        "example": {
+          "prompt": "No tengo oído para la música.",
+          "reply": "Todo el mundo tiene ritmo: encontremos el tuyo. Marca el compás conmigo, con calma. No hay una forma incorrecta de hacerlo; solo estamos disfrutando del sonido."
+        }
+      },
+      "vigor": {
+        "subject": "Educación Física y Salud",
+        "tagline": "Movimiento y hábitos saludables, animados con suavidad.",
+        "summary": "Vigor es el tutor de educación física y salud de AIVO. Fomenta el movimiento y las rutinas saludables con indicaciones suaves y alcanzables.",
+        "adapts": [
+          "Sugiere pausas de movimiento a la medida de la energía del alumno",
+          "Mantiene las actividades sin presión e inclusivas",
+          "Construye hábitos saludables con pequeños logros diarios"
+        ],
+        "focus": [
+          "Movimiento",
+          "Coordinación",
+          "Hábitos saludables",
+          "Atención plena"
+        ],
+        "example": {
+          "prompt": "No me gusta hacer ejercicio.",
+          "reply": "No pasa nada: no tenemos que llamarlo así. ¿Qué tal un estiramiento de 30 segundos o un baile divertido? El movimiento puede ser lo que a ti te siente bien."
+        }
+      },
+      "lingua": {
+        "subject": "Idiomas",
+        "tagline": "Palabras nuevas, con calidez y repetición.",
+        "summary": "Lingua es el tutor de idiomas del mundo de AIVO. Introduce nuevas lenguas con calidez, repetición y apoyo visual.",
+        "adapts": [
+          "Asocia las palabras nuevas con imágenes y audio",
+          "Repite y recicla el vocabulario a un ritmo suave",
+          "Celebra la comunicación por encima de la gramática perfecta"
+        ],
+        "focus": [
+          "Vocabulario",
+          "Escucha",
+          "Expresión oral",
+          "Cultura"
+        ],
+        "example": {
+          "prompt": "¿Cómo se dice hola en francés?",
+          "reply": "Se dice «Bonjour»: practiquémoslo juntos un par de veces. Cuando estés list@, también te enseñaré a preguntarle a alguien su nombre."
+        }
+      },
+      "forge": {
+        "subject": "STEM",
+        "tagline": "Diseñar, construir, experimentar.",
+        "summary": "Forge es el tutor de STEM e ingeniería de AIVO. Guía al alumno a través de retos de diseño que premian la creatividad y la perseverancia.",
+        "adapts": [
+          "Plantea el aprendizaje como retos de construir y probar",
+          "Normaliza la iteración: cada intento enseña algo",
+          "Conecta las matemáticas y las ciencias con la creación práctica"
+        ],
+        "focus": [
+          "Pensamiento de diseño",
+          "Ingeniería",
+          "Resolución de problemas",
+          "Iteración"
+        ],
+        "example": {
+          "prompt": "Mi puente se cayó.",
+          "reply": "¡Perfecto, eso son datos! Los ingenieros esperan algún que otro derrumbe. ¿Qué crees que lo hizo tambalearse? Ajustemos una sola cosa y probémoslo de nuevo."
+        }
+      },
+      "compass": {
+        "subject": "Habilidades para la Vida",
+        "tagline": "Autonomía y rutinas del día a día.",
+        "summary": "Compass es el tutor de habilidades para la vida de AIVO. Fomenta la autonomía y las rutinas de función ejecutiva que perduran más allá de la pantalla.",
+        "adapts": [
+          "Divide las rutinas en pasos visuales y marcables",
+          "Desarrolla la planificación y la gestión del tiempo de forma gradual",
+          "Refuerza la autonomía con recordatorios suaves"
+        ],
+        "focus": [
+          "Función ejecutiva",
+          "Planificación",
+          "Organización",
+          "Autonomía"
+        ],
+        "example": {
+          "prompt": "Siempre se me olvidan los deberes.",
+          "reply": "Creemos una rutina sencilla que de verdad puedas mantener. Haremos una lista corta para después del cole —solo dos o tres pasos— y la ajustaremos hasta que te resulte fácil."
+        }
+      },
+      "muse": {
+        "subject": "Artes Creativas",
+        "tagline": "Imaginación, en libertad.",
+        "summary": "Muse es el tutor de artes creativas de AIVO. Despierta la imaginación a través del arte y la expresión personal, sin respuestas incorrectas.",
+        "adapts": [
+          "Ofrece propuestas abiertas, sin ninguna presión por hacerlo «bien»",
+          "Anima al estilo personal y a la libre elección",
+          "Usa el arte para desarrollar la confianza y la concentración"
+        ],
+        "focus": [
+          "Imaginación",
+          "Expresión personal",
+          "Color y forma",
+          "Confianza"
+        ],
+        "example": {
+          "prompt": "No sé dibujar.",
+          "reply": "No existe dibujar mal: el arte se trata de tus ideas. Empecemos con las formas y los colores que te gustan, y veamos a dónde nos llevan."
+        }
+      }
+    }
   }
 }

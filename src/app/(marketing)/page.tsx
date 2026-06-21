@@ -134,11 +134,11 @@ export default async function MarketingLandingPage() {
             {/* floating product badges */}
             <div className="pointer-events-none absolute -left-5 top-14 z-20 hidden items-center gap-1.5 rounded-pill border border-[#EFEAF8] bg-white px-3 py-1.5 shadow-[0_12px_30px_-16px_rgba(124,58,237,0.5)] lg:flex">
               <span className="grid size-5 place-items-center rounded-full bg-[#E6F7F4]"><Eye className="size-3 text-teal-600" aria-hidden /></span>
-              <span className="text-[11.5px] font-extrabold text-ink">Sensory-friendly</span>
+              <span className="text-[11.5px] font-extrabold text-ink">{t("common.sensoryFriendly")}</span>
             </div>
             <div className="pointer-events-none absolute -left-3 bottom-12 z-20 hidden items-center gap-1.5 rounded-pill border border-[#EFEAF8] bg-white px-3 py-1.5 shadow-[0_12px_30px_-16px_rgba(124,58,237,0.5)] lg:flex">
               <span className="grid size-5 place-items-center rounded-full bg-[#F3EEFE]"><Target className="size-3 text-primary" aria-hidden /></span>
-              <span className="text-[11.5px] font-extrabold text-ink">IEP-aligned</span>
+              <span className="text-[11.5px] font-extrabold text-ink">{t("common.iepAligned")}</span>
             </div>
             <div className="relative rounded-[26px] border border-[#EFE7DB] bg-white/95 p-6 shadow-[0_28px_70px_-30px_rgba(124,58,237,0.4)] backdrop-blur">
               <div className="flex items-center gap-3">
@@ -412,7 +412,7 @@ export default async function MarketingLandingPage() {
           <p className="mx-auto mt-3 max-w-xl text-[17px] leading-relaxed text-white/85">{t("finalCta.body")}</p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link href="/signup" className="inline-flex items-center gap-2 rounded-pill bg-white px-7 py-3.5 font-heading text-[17px] font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary">{t("finalCta.cta")} <ArrowRight className="size-[18px]" aria-hidden /></Link>
-            <Link href="/contact" className="inline-flex items-center gap-2 rounded-pill border-[1.5px] border-white/40 px-7 py-3.5 font-heading text-[17px] font-semibold text-white hover:bg-white/10">Talk to our team</Link>
+            <Link href="/contact" className="inline-flex items-center gap-2 rounded-pill border-[1.5px] border-white/40 px-7 py-3.5 font-heading text-[17px] font-semibold text-white hover:bg-white/10">{t("common.talkToTeam")}</Link>
           </div>
           <p className="mt-4 text-[13px] text-white/70">{t("finalCta.subtext")}</p>
         </div>

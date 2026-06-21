@@ -5,7 +5,8 @@ import { getTranslations } from "next-intl/server";
 import { Sparkles, ArrowRight, Check, ChevronDown, BrainCircuit, Gauge, HeartHandshake, LineChart } from "lucide-react";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { TutorCard } from "@/components/marketing/TutorCard";
-import { TUTORS, TUTOR_COUNT } from "@/lib/tutors";
+import { TUTOR_COUNT } from "@/lib/tutors";
+import { localizedTutors } from "@/lib/tutors-i18n";
 import {
   SITE_URL, SITE_NAME, abs, organizationSchema, websiteSchema,
   softwareApplicationSchema, breadcrumbSchema, faqSchema, itemListSchema,
@@ -38,6 +39,7 @@ export default async function TutorsPage() {
   const directory = t.raw("directory") as { title: string; sub: string };
   const faq = t.raw("faq") as { title: string; sub: string; items: { q: string; a: string }[] };
   const cta = t.raw("cta") as { title: string; body: string; primary: string; primaryHref: string; secondary: string; secondaryHref: string };
+  const tutors = await localizedTutors();
 
   const graph = [
     organizationSchema(),
@@ -54,7 +56,7 @@ export default async function TutorsPage() {
       primaryImageOfPage: abs("/assets/aivo-logo-purple.png"),
     },
     breadcrumbSchema([{ name: tc("home"), path: "/" }, { name: t("breadcrumb"), path: PATH }]),
-    itemListSchema("AIVO AI Tutors", TUTORS.map((tu) => ({ name: `${tu.name} — ${tu.subject}`, path: `/tutors/${tu.slug}`, description: tu.summary }))),
+    itemListSchema("AIVO AI Tutors", tutors.map((tu) => ({ name: `${tu.name} — ${tu.subject}`, path: `/tutors/${tu.slug}`, description: tu.summary }))),
     faqSchema(faq.items),
   ];
 
@@ -88,9 +90,9 @@ export default async function TutorsPage() {
             <div className="relative">
               <img src="/assets/cloud-coach.png" alt="" aria-hidden className="absolute -right-3 -top-12 z-10 size-[84px] drop-shadow-[0_14px_22px_rgba(124,58,237,0.28)] sm:-right-6" />
               <div className="rounded-[26px] border border-[#EFE7DB] bg-white/95 p-6 shadow-[0_24px_60px_-28px_rgba(124,58,237,0.34)] backdrop-blur">
-                <p className="mb-4 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#A8A2BC]">Your learner's tutor team</p>
+                <p className="mb-4 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#A8A2BC]">{tc("tutorTeamPanel")}</p>
                 <div className="grid grid-cols-5 gap-2.5 sm:grid-cols-7">
-                  {TUTORS.map((tu) => (
+                  {tutors.map((tu) => (
                     <span key={tu.slug} title={`${tu.name} · ${tu.subject}`} className="grid aspect-square place-items-center rounded-[12px] text-xl" style={{ background: tu.bg }}>
                       {tu.emoji}
                     </span>
@@ -145,7 +147,7 @@ export default async function TutorsPage() {
         <div className="mx-auto max-w-[1200px] px-6 py-16">
           <SectionHead id="dir-h" title={directory.title} sub={directory.sub} />
           <div className="mt-10 grid gap-[18px] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {TUTORS.map((tu) => <TutorCard key={tu.slug} tutor={tu} />)}
+            {tutors.map((tu) => <TutorCard key={tu.slug} tutor={tu} />)}
           </div>
         </div>
       </section>

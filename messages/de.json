@@ -450,7 +450,16 @@
       "allTutors": "Alle KI-Tutoren",
       "noPostsYet": "Noch keine Beiträge — schauen Sie bald wieder vorbei.",
       "whyTeams": "Warum Teams sich für AIVO entscheiden",
-      "whyFamiliesSchools": "Warum Familien und Schulen sich für AIVO entscheiden"
+      "whyFamiliesSchools": "Warum Familien und Schulen sich für AIVO entscheiden",
+      "meet": "Lernen Sie {name} kennen",
+      "talkToTeam": "Mit unserem Team sprechen",
+      "onThisPage": "Auf dieser Seite",
+      "related": "Verwandtes",
+      "sensoryFriendly": "Sensorisch freundlich",
+      "iepAligned": "IEP-konform",
+      "tutorTeamPanel": "Das Tutorenteam Ihres Kindes",
+      "sessionAdaptsPanel": "Wie sich eine Sitzung anpasst",
+      "legalTransparency": "Diese Seite dient der Transparenz und stellt keine Rechtsberatung dar. Fragen? Schreiben Sie an <legal>legal@aivolearning.com</legal> (Datenschutz: <privacy>privacy@aivolearning.com</privacy>)."
     },
     "pricing": {
       "meta": {
@@ -2473,6 +2482,288 @@
         ]
       }
     },
-    "back": "Zurück zur Startseite"
+    "back": "Zurück zur Startseite",
+    "tutorsData": {
+      "nova": {
+        "subject": "Mathematik",
+        "tagline": "Sicherheit mit Zahlen, einen ruhigen Schritt nach dem anderen.",
+        "summary": "Nova ist AIVOs Mathe-Tutor. Er baut Zahlenverständnis und Problemlösen mit geduldiger, schrittweiser Unterstützung auf, die sich daran anpasst, wie jedes Kind denkt.",
+        "adapts": [
+          "Zerlegt Aufgaben in kleine Schritte, die Selbstvertrauen aufbauen",
+          "Wechselt zwischen bildlichen, konkreten und symbolischen Darstellungen",
+          "Verlangsamt das Tempo oder wiederholt eine Fähigkeit, sobald ein Kind es braucht"
+        ],
+        "focus": [
+          "Zahlenverständnis",
+          "Problemlösen",
+          "Geläufigkeit",
+          "Textaufgaben"
+        ],
+        "example": {
+          "prompt": "Ich verstehe Brüche nicht.",
+          "reply": "Fangen wir mit etwas an, das du schon kennst — Pizzastücke. Wenn wir eine Pizza in 4 gleiche Stücke schneiden und 1 nehmen, ist das 1 von 4. Möchtest du es gemeinsam aufzeichnen?"
+        }
+      },
+      "sage": {
+        "subject": "Englisch und Lesen",
+        "tagline": "Verständnis, das wächst, ohne zu überfordern.",
+        "summary": "Sage ist AIVOs Tutor für Lesen und Sprache. Er entfernt visuelles Durcheinander, liest vor und lässt Verständnis und Schreiben in angenehmem Tempo wachsen.",
+        "adapts": [
+          "Verringert visuelles Durcheinander und bietet Vorlesehilfe",
+          "Passt die Textkomplexität an das Niveau des Kindes an",
+          "Begleitet das Schreiben von Ideen über Sätze bis zu Absätzen"
+        ],
+        "focus": [
+          "Leseverständnis",
+          "Wortschatz",
+          "Lautbildung",
+          "Schreiben"
+        ],
+        "example": {
+          "prompt": "Diese Geschichte ist zu lang.",
+          "reply": "Kein Problem — wir nehmen sie Absatz für Absatz, und ich lese mit dir mit. Soll ich nur den ersten Teil hervorheben, damit der Rest dich nicht ablenkt?"
+        }
+      },
+      "spark": {
+        "subject": "Naturwissenschaften",
+        "tagline": "Neugier, die zur Entdeckung wird.",
+        "summary": "Spark ist AIVOs Naturwissenschafts-Tutor. Er verwandelt Fragen in praktische, anschauliche Untersuchungen, bei denen es Klick macht.",
+        "adapts": [
+          "Setzt auf Bilder, Modelle und einfache Experimente",
+          "Verknüpft Lektionen mit den echten Interessen des Kindes",
+          "Prüft das Verständnis mit Vorhersagen ohne Druck"
+        ],
+        "focus": [
+          "Forschendes Lernen",
+          "Biologie",
+          "Physik",
+          "Erde und Weltall"
+        ],
+        "example": {
+          "prompt": "Warum ist der Himmel blau?",
+          "reply": "Tolle Frage! Sonnenlicht besteht eigentlich aus vielen Farben. Blaues Licht streut in der Luft am stärksten, deshalb sehen wir es überall um uns herum. Möchtest du es mit einem kurzen Lichtexperiment sehen?"
+        }
+      },
+      "chrono": {
+        "subject": "Geschichte",
+        "tagline": "Die Vergangenheit, durch Geschichten zum Leben erweckt.",
+        "summary": "Chrono ist AIVOs Geschichts-Tutor. Er erweckt Ereignisse mit Geschichten, Zeitleisten und Ursache-Wirkung-Zusammenhängen zum Leben, die Daten mit Bedeutung verankern.",
+        "adapts": [
+          "Erzählt Ereignisse als Geschichten mit klarer Ursache und Wirkung",
+          "Nutzt anschauliche Zeitleisten, um zu ordnen, wann etwas geschah",
+          "Verknüpft Geschichte mit Themen, die einem Kind bereits am Herzen liegen"
+        ],
+        "focus": [
+          "Zeitleisten",
+          "Ursache und Wirkung",
+          "Politische Bildung",
+          "Historische Geografie"
+        ],
+        "example": {
+          "prompt": "Ich kann mir keine Jahreszahlen merken.",
+          "reply": "Jahreszahlen sind leichter, wenn sie Teil einer Geschichte sind. Setzen wir zuerst ein paar Ereignisse auf eine Zeitleiste — sobald du die Reihenfolge siehst, bleiben die Jahre meist von selbst hängen."
+        }
+      },
+      "pixel": {
+        "subject": "Programmieren",
+        "tagline": "Informatisches Denken, durch Spielen.",
+        "summary": "Pixel ist AIVOs Programmier-Tutor. Er vermittelt informatisches Denken und Problemlösen durch spielerische Rätsel, Schritt für Schritt.",
+        "adapts": [
+          "Führt Logik zuerst als bildliche Rätsel zum Ziehen und Ablegen ein",
+          "Feiert kleine Erfolge, um den Schwung zu halten",
+          "Lässt Kinder im eigenen Tempo Fehler suchen, ohne Zeitdruck"
+        ],
+        "focus": [
+          "Abfolgen",
+          "Logik",
+          "Fehlersuche",
+          "Kreativität"
+        ],
+        "example": {
+          "prompt": "Mein Code hat nicht funktioniert.",
+          "reply": "Das ist der spannende Teil — jeder, der programmiert, sucht Fehler! Lesen wir ihn gemeinsam Zeile für Zeile und finden die Stelle, an der der Computer durcheinandergekommen ist."
+        }
+      },
+      "echo": {
+        "subject": "Sprache",
+        "tagline": "Laute und Sprache, in angenehmem Tempo.",
+        "summary": "Echo ist AIVOs Tutor für Sprache und Sprechen. Er übt Laute, Wörter und Kommunikation sanft und wiederholend, ganz ohne Eile.",
+        "adapts": [
+          "Macht Laute langsam vor, mit anschaulichen Mundbildern",
+          "Wiederholt und festigt ohne Druck",
+          "Würdigt die Anstrengung mehr als die Perfektion"
+        ],
+        "focus": [
+          "Lautbildung",
+          "Zuhören",
+          "Ausdruck",
+          "Selbstvertrauen"
+        ],
+        "example": {
+          "prompt": "Der „r“-Laut ist schwer.",
+          "reply": "Der ist wirklich knifflig — viele Menschen üben ihn eine ganze Weile. Probieren wir ihn gemeinsam langsam aus, und wir gehen genau in dem Tempo, das sich für dich richtig anfühlt."
+        }
+      },
+      "harmony": {
+        "subject": "Sozial-emotionales Lernen",
+        "tagline": "Gefühle benennen, Ruhe aufbauen.",
+        "summary": "Harmony ist AIVOs sozial-emotionaler Tutor. Er hilft Kindern, Gefühle zu benennen und eine ruhige, selbstsichere Selbstregulation aufzubauen.",
+        "adapts": [
+          "Bietet ruhige, vorhersehbare Routinen und Gesprächsmomente",
+          "Gibt im Moment Worte für große Gefühle",
+          "Übt Bewältigungsstrategien in einem sicheren, privaten Raum"
+        ],
+        "focus": [
+          "Selbstregulation",
+          "Empathie",
+          "Bewältigungsstrategien",
+          "Selbstvertrauen"
+        ],
+        "example": {
+          "prompt": "Ich bin frustriert.",
+          "reply": "Danke, dass du es mir sagst — das erfordert Mut. Atmen wir gemeinsam einmal langsam durch. Wenn du bereit bist, finden wir heraus, was dir jetzt gerade helfen würde."
+        }
+      },
+      "atlas": {
+        "subject": "Geografie",
+        "tagline": "Die Welt, einen Ort nach dem anderen.",
+        "summary": "Atlas ist AIVOs Geografie-Tutor. Er erkundet Orte, Karten und Kulturen mit reichen Bildern und einem Sinn fürs Staunen.",
+        "adapts": [
+          "Verankert das Lernen in Karten und Bildern",
+          "Verknüpft Orte mit den Interessen und familiären Wurzeln des Kindes",
+          "Baut räumliches Verständnis Schritt für Schritt auf"
+        ],
+        "focus": [
+          "Karten",
+          "Kulturen",
+          "Landformen",
+          "Räumliches Denken"
+        ],
+        "example": {
+          "prompt": "Wo liegt der Amazonas?",
+          "reply": "Suchen wir ihn gemeinsam auf der Karte — er ist ein riesiger Regenwald in Südamerika. Möchtest du erkunden, welche Tiere dort leben, sobald wir ihn gefunden haben?"
+        }
+      },
+      "cadence": {
+        "subject": "Musik",
+        "tagline": "Rhythmus, Klang und Freude.",
+        "summary": "Cadence ist AIVOs Musik-Tutor. Er findet Rhythmus und Freude in Klang und Bewegung und unterstützt Konzentration und Selbstausdruck.",
+        "adapts": [
+          "Nutzt Rhythmus und Muster, um die Konzentration zu unterstützen",
+          "Lässt Kinder Klang ohne Wertung erkunden",
+          "Passt Lautstärke und Intensität dem sensorischen Wohlbefinden an"
+        ],
+        "focus": [
+          "Rhythmus",
+          "Melodie",
+          "Zuhören",
+          "Ausdruck"
+        ],
+        "example": {
+          "prompt": "Ich bin unmusikalisch.",
+          "reply": "Jeder hat Rhythmus — finden wir deinen. Klopf den Takt mit mir mit, ganz locker. Es gibt kein Falsch dabei; wir haben einfach Freude am Klang."
+        }
+      },
+      "vigor": {
+        "subject": "Sport und Gesundheit",
+        "tagline": "Bewegung und gesunde Gewohnheiten, sanft ermutigt.",
+        "summary": "Vigor ist AIVOs Tutor für Sport und Gesundheit. Er ermutigt zu Bewegung und gesunden Routinen mit sanften, erreichbaren Anstößen.",
+        "adapts": [
+          "Schlägt Bewegungspausen vor, passend zur Energie des Kindes",
+          "Hält die Aktivitäten druckfrei und inklusiv",
+          "Baut gesunde Gewohnheiten durch kleine tägliche Erfolge auf"
+        ],
+        "focus": [
+          "Bewegung",
+          "Koordination",
+          "Gesunde Gewohnheiten",
+          "Achtsamkeit"
+        ],
+        "example": {
+          "prompt": "Ich mag keinen Sport.",
+          "reply": "Das ist völlig in Ordnung — wir müssen es gar nicht so nennen. Wie wäre es mit einer 30-Sekunden-Dehnung oder einem albernen Tanz? Bewegung kann alles sein, was sich für dich gut anfühlt."
+        }
+      },
+      "lingua": {
+        "subject": "Fremdsprachen",
+        "tagline": "Neue Wörter, mit Wärme und Wiederholung.",
+        "summary": "Lingua ist AIVOs Tutor für Fremdsprachen. Er führt neue Sprachen mit Wärme, Wiederholung und bildlicher Unterstützung ein.",
+        "adapts": [
+          "Verbindet neue Wörter mit Bildern und Ton",
+          "Wiederholt und greift Wortschatz in sanftem Tempo wieder auf",
+          "Würdigt Kommunikation mehr als perfekte Grammatik"
+        ],
+        "focus": [
+          "Wortschatz",
+          "Zuhören",
+          "Sprechen",
+          "Kultur"
+        ],
+        "example": {
+          "prompt": "Wie sagt man auf Spanisch hallo?",
+          "reply": "Man sagt „¡Hola!“ — üben wir es ein paarmal gemeinsam. Wenn du bereit bist, bringe ich dir auch bei, wie man jemanden nach dem Namen fragt."
+        }
+      },
+      "forge": {
+        "subject": "MINT",
+        "tagline": "Entwerfen, bauen, tüfteln.",
+        "summary": "Forge ist AIVOs MINT- und Technik-Tutor. Er führt Kinder durch Konstruktionsaufgaben, die Kreativität und Ausdauer belohnen.",
+        "adapts": [
+          "Gestaltet das Lernen als Bau-und-Test-Aufgaben",
+          "Macht Iteration selbstverständlich — jeder Versuch lehrt etwas",
+          "Verknüpft Mathe und Naturwissenschaften mit dem praktischen Bauen"
+        ],
+        "focus": [
+          "Design Thinking",
+          "Technik",
+          "Problemlösen",
+          "Iteration"
+        ],
+        "example": {
+          "prompt": "Meine Brücke ist eingestürzt.",
+          "reply": "Perfekt — das sind Daten! Ingenieure rechnen mit ein paar Einstürzen. Was glaubst du, hat sie wackeln lassen? Ändern wir eine einzige Sache und testen sie erneut."
+        }
+      },
+      "compass": {
+        "subject": "Lebenskompetenzen",
+        "tagline": "Selbstständigkeit und Alltagsroutinen.",
+        "summary": "Compass ist AIVOs Tutor für Lebenskompetenzen. Er fördert Selbstständigkeit und Routinen der exekutiven Funktionen, die über den Bildschirm hinaus tragen.",
+        "adapts": [
+          "Zerlegt Routinen in anschauliche, abhakbare Schritte",
+          "Baut Planung und Zeitmanagement schrittweise auf",
+          "Stärkt die Selbstständigkeit mit sanften Erinnerungen"
+        ],
+        "focus": [
+          "Exekutive Funktionen",
+          "Planung",
+          "Organisation",
+          "Selbstständigkeit"
+        ],
+        "example": {
+          "prompt": "Ich vergesse ständig meine Hausaufgaben.",
+          "reply": "Bauen wir eine einfache Routine, an die du dich wirklich halten kannst. Wir machen eine kurze Checkliste für nach der Schule — nur zwei oder drei Schritte — und passen sie an, bis sie sich leicht anfühlt."
+        }
+      },
+      "muse": {
+        "subject": "Kreative Künste",
+        "tagline": "Fantasie, befreit.",
+        "summary": "Muse ist AIVOs Tutor für kreative Künste. Er entfacht die Fantasie durch Kunst und Selbstausdruck, ganz ohne falsche Antworten.",
+        "adapts": [
+          "Bietet offene Anregungen, ohne jeden Druck, „gut“ zu sein",
+          "Ermutigt zu eigenem Stil und eigener Wahl",
+          "Nutzt Kunst, um Selbstvertrauen und Konzentration aufzubauen"
+        ],
+        "focus": [
+          "Fantasie",
+          "Selbstausdruck",
+          "Farbe und Form",
+          "Selbstvertrauen"
+        ],
+        "example": {
+          "prompt": "Ich kann nicht zeichnen.",
+          "reply": "So etwas wie falsches Zeichnen gibt es nicht — bei Kunst geht es um deine Ideen. Beginnen wir mit Formen und Farben, die du magst, und schauen, wohin sie uns führen."
+        }
+      }
+    }
   }
 }

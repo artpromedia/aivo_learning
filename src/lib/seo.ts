@@ -132,7 +132,7 @@ export function itemListSchema(name: string, items: { name: string; path: string
 }
 
 /** Build a Course node for an educational offering (used per AI tutor). */
-export function courseSchema(opts: { name: string; description: string; subject: string; level: string; path: string }) {
+export function courseSchema(opts: { name: string; description: string; subject: string; level: string; path: string; inLanguage?: string }) {
   return {
     "@type": "Course",
     name: opts.name,
@@ -142,7 +142,7 @@ export function courseSchema(opts: { name: string; description: string; subject:
     url: abs(opts.path),
     provider: { "@id": `${SITE_URL}/#organization` },
     isAccessibleForFree: true,
-    inLanguage: "en",
+    inLanguage: opts.inLanguage ?? "en",
   };
 }
 
