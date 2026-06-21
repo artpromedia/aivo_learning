@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from "vitest";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { createTestDb, type Db } from "../db/client";
 import { seed } from "../db/seed";
 import * as s from "../db/schema";
@@ -42,7 +42,11 @@ describe("audit chain (tamper-evident)", () => {
 
   it("detects tampering when a row is mutated", async () => {
     const rows = await queryAudit(db, T, { limit: 1 });
+    // The DB-level WORM trigger (P6) normally rejects this UPDATE; disable it to simulate a superuser
+    // bypassing the database guard, and prove the app-level hash chain ALSO catches the tampering.
+    await db.execute(sql`ALTER TABLE audit_events DISABLE TRIGGER audit_events_worm`);
     await db.update(s.auditEvents).set({ action: "TAMPERED" }).where(eq(s.auditEvents.id, rows[0].id));
+    await db.execute(sql`ALTER TABLE audit_events ENABLE TRIGGER audit_events_worm`);
     const v = await verifyAuditChain(db, T);
     expect(v.ok).toBe(false);
   });

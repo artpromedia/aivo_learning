@@ -51,9 +51,13 @@ describe("audit WORM verify", () => {
   it("verifies an intact chain, and detects a tampered entry", async () => {
     const okRes = await verifyAudit(db, admin);
     expect(okRes.ok).toBe(true);
-    // tamper: mutate a row's action so its stored hash no longer matches
+    // tamper: mutate a row's action so its stored hash no longer matches. The DB-level WORM trigger
+    // (P6) blocks this UPDATE; disable it to simulate a superuser bypass and confirm the hash chain
+    // still detects the tampering after the fact.
     const [first] = await db.select().from(s.auditEvents).where(eq(s.auditEvents.tenantId, T)).orderBy(s.auditEvents.seq).limit(1);
+    await db.execute(sql`ALTER TABLE audit_events DISABLE TRIGGER audit_events_worm`);
     await db.update(s.auditEvents).set({ action: "TAMPERED" }).where(eq(s.auditEvents.id, first.id));
+    await db.execute(sql`ALTER TABLE audit_events ENABLE TRIGGER audit_events_worm`);
     const broken = await verifyAudit(db, admin);
     expect(broken.ok).toBe(false);
     expect(broken.brokenAtSeq).toBe(first.seq);
