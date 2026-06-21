@@ -2652,6 +2652,14 @@
     }
   },
   "marketing": {
+    "common": {
+      "home": "Home",
+      "seeHowItWorks": "See how it works",
+      "allTutors": "All AI tutors",
+      "noPostsYet": "No posts yet — check back soon.",
+      "whyTeams": "Why teams choose AIVO",
+      "whyFamiliesSchools": "Why families and schools choose AIVO"
+    },
     "landing": {
       "heroSocial": "Built alongside families and special educators",
       "platformEyebrow": "The platform"

@@ -175,9 +175,58 @@
       "keywords": "apprentissage adaptatif, éducation neurodivergente, tuteur IA, logiciel d’éducation spécialisée, suivi des objectifs PEI, COPPA, FERPA, WCAG 2.2 AA, plateforme d’apprentissage K-8"
     },
     "how": {
-      "steps": {
-        "title": "Comment ça marche, étape par étape",
-        "sub": "Un parcours serein en quatre étapes qui s’adapte à chaque élève : préparé par un adulte, guidé par l’enfant."
+      "meta": {
+        "title": "Comment fonctionne AIVO — Apprentissage par IA adaptatif pour le K-8 neurodivergent",
+        "description": "Découvrez comment AIVO transforme une courte évaluation en un Cerveau Virtuel privé, adapte 14 tuteurs IA en temps réel et garde les familles, les enseignants et les districts alignés grâce à un suivi des progrès prêt pour le PEI — en toute confidentialité et sécurité.",
+        "keywords": "plateforme d’apprentissage adaptatif, éducation neurodivergente, tuteur IA, Cerveau Virtuel, suivi des objectifs PEI, logiciel d’éducation spécialisée, COPPA, FERPA, WCAG 2.2 AA, SOC 2"
+      },
+      "breadcrumb": "Comment ça marche",
+      "hero": {
+        "eyebrow": "Comment ça marche",
+        "title": "Une évaluation. Un Cerveau Virtuel. Une expérience d’apprentissage qui s’adapte à chaque enfant.",
+        "sub": "AIVO construit un modèle privé de la façon dont chaque apprenant apprend, puis laisse 14 tuteurs IA enseigner en conséquence — en adaptant le rythme, la modalité et la charge sensorielle en temps réel, avec des progrès alignés sur le PEI que tout le monde peut voir.",
+        "ctaPrimary": "Essai gratuit",
+        "ctaPrimaryHref": "/signup",
+        "ctaSecondary": "Parler à notre équipe",
+        "ctaSecondaryHref": "/contact",
+        "trust": "Sans carte bancaire pour commencer · Annulation à tout moment · Confidentialité des enfants dès la conception",
+        "chips": [
+          "Aligné COPPA",
+          "Aligné FERPA",
+          "WCAG 2.2 AA",
+          "SOC 2 (en cours)",
+          "Aucun entraînement de modèles tiers"
+        ],
+        "flow": [
+          {
+            "label": "Évaluation",
+            "note": "Un adulte prépare le terrain"
+          },
+          {
+            "label": "Cerveau Virtuel",
+            "note": "Un profil d’apprenant vivant"
+          },
+          {
+            "label": "Tuteurs IA",
+            "note": "Adaptation en temps réel"
+          },
+          {
+            "label": "Progrès",
+            "note": "Une vision alignée sur le PEI"
+          }
+        ]
+      },
+      "answer": {
+        "eyebrow": "En bref",
+        "q": "Qu’est-ce qu’AIVO et comment ça fonctionne ?",
+        "a": "AIVO est une plateforme d’apprentissage par IA adaptatif conçue pour les apprenants neurodivergents du K-8. Un parent ou un enseignant remplit une courte évaluation sereine. AIVO s’en sert pour construire un Cerveau Virtuel — un modèle vivant de la meilleure façon d’apprendre d’un enfant — et 14 tuteurs par matière adaptent leur rythme, leurs exemples et leur présentation sensorielle à ce profil en temps réel. Les progrès sont reliés à des objectifs de type PEI et partagés avec les familles, les enseignants et les écoles. Les données des apprenants ne sont jamais utilisées pour entraîner des modèles d’IA tiers.",
+        "facts": [
+          "Conçu pour les apprenants neurodivergents du K-8",
+          "14 tuteurs par matière, plus un Cloud Coach",
+          "Adapte le rythme, la modalité et la charge sensorielle en direct",
+          "Objectifs alignés sur le PEI et suivi des progrès",
+          "Aligné COPPA et FERPA ; aucun pistage publicitaire"
+        ]
       },
       "stats": [
         {
@@ -194,9 +243,449 @@
         },
         {
           "value": "Zéro",
-          "label": "Données d’élèves utilisées pour entraîner des modèles tiers"
+          "label": "Données d’apprenants utilisées pour entraîner des modèles tiers"
         }
-      ]
+      ],
+      "steps": {
+        "title": "Comment ça marche, étape par étape",
+        "sub": "Un parcours serein en quatre étapes qui s’adapte à chaque apprenant : préparé par un adulte, guidé par l’enfant.",
+        "items": [
+          {
+            "title": "Un adulte prépare le terrain",
+            "body": "Les parents ou les enseignants remplissent une courte évaluation sereine sur les forces, les centres d’intérêt, les besoins sensoriels et les objectifs — sans aucune pression d’examen sur l’enfant.",
+            "detail": "Cela prend une dizaine de minutes. Les objectifs PEI existants peuvent être importés ou ajoutés afin qu’AIVO s’aligne sur le plan dont l’enfant dispose déjà.",
+            "outcome": "Un premier portrait de l’apprenant"
+          },
+          {
+            "title": "AIVO construit un Cerveau Virtuel",
+            "body": "AIVO transforme l’évaluation et une découverte de référence en douceur en un profil vivant de la meilleure façon d’apprendre de l’enfant — rythme, modalités préférées et confort sensoriel.",
+            "detail": "Le Cerveau Virtuel évolue à mesure que l’apprenant travaille, en ajustant la difficulté, le rythme, la modalité et la présentation sensorielle. Il reste privé pour l’apprenant et ses responsables.",
+            "outcome": "Un modèle d’apprenant vivant et privé"
+          },
+          {
+            "title": "L’enfant apprend avec un tuteur",
+            "body": "Le Cloud Coach et 14 tuteurs par matière enseignent au Cerveau Virtuel, en adaptant les exemples, le rythme et les pauses en temps réel — sans chrono, sans pression.",
+            "detail": "Les modes adaptés aux sens réduisent le bruit visuel et les mouvements, tandis que la supervision humaine, le filtrage des contenus et la minimisation des requêtes gardent l’expérience sûre.",
+            "outcome": "Un enseignement personnalisé en temps réel"
+          },
+          {
+            "title": "Tout le monde voit les progrès",
+            "body": "Des tableaux de bord clairs et des objectifs alignés sur le PEI gardent les familles, les enseignants et les écoles synchronisés sur ce qui fonctionne — et sur la prochaine étape à essayer.",
+            "detail": "Le suivi des progrès est relié à des objectifs mesurables, de sorte que les bilans et les rapports reposent sur des preuves plutôt que sur des suppositions.",
+            "outcome": "Une vision partagée, prête pour le PEI"
+          }
+        ]
+      },
+      "pillars": {
+        "title": "Ce qui propulse l’expérience",
+        "sub": "Les fondations de chaque séance adaptative.",
+        "items": [
+          {
+            "title": "Le Cerveau Virtuel",
+            "body": "Un modèle propre à chaque apprenant qui saisit la façon dont un enfant apprend et règle chaque séance en conséquence."
+          },
+          {
+            "title": "14 tuteurs adaptatifs",
+            "body": "Des spécialistes par matière qui ajustent le rythme, les exemples et la modalité à l’apprenant en temps réel."
+          },
+          {
+            "title": "Une conception adaptée aux sens",
+            "body": "Des modes apaisés et peu distrayants avec un contrôle sur les mouvements, le contraste et la charge visuelle."
+          },
+          {
+            "title": "Des objectifs alignés sur le PEI",
+            "body": "Reliez l’apprentissage à des objectifs mesurables et suivez les progrès par rapport au plan de l’enfant."
+          },
+          {
+            "title": "Des tableaux de bord éclairants",
+            "body": "Des progrès en langage clair pour les familles et des vues alignées sur les standards pour les éducateurs."
+          },
+          {
+            "title": "Une IA avec supervision humaine",
+            "body": "Supervision, filtrage des contenus et aucun entraînement de modèles tiers sur les données des apprenants."
+          }
+        ]
+      },
+      "flow": {
+        "title": "Où vont vos données — et où elles ne vont pas",
+        "sub": "Une personnalisation qui reste privée dès la conception.",
+        "steps": [
+          {
+            "title": "Collectées avec consentement",
+            "body": "Les signaux d’évaluation et d’apprentissage sont recueillis avec l’autorisation des parents ou de l’école."
+          },
+          {
+            "title": "Utilisées pour personnaliser",
+            "body": "Ces signaux alimentent le Cerveau Virtuel de l’apprenant et l’adaptation en temps réel des tuteurs."
+          },
+          {
+            "title": "Gardées privées",
+            "body": "Les données des apprenants sont chiffrées en transit et au repos, et ne sont jamais vendues ni louées."
+          },
+          {
+            "title": "N’entraînent jamais de modèles externes",
+            "body": "Nous n’utilisons pas les données des apprenants pour entraîner ou affiner un quelconque modèle de fondation tiers."
+          }
+        ]
+      },
+      "enterprise": {
+        "eyebrow": "Pour les écoles et les districts",
+        "title": "Conçu pour soutenir les équipes d’éducation spécialisée dès le premier jour",
+        "sub": "La sécurité, la conformité et les contrôles qu’attendent les équipes achats et informatiques.",
+        "items": [
+          {
+            "title": "Confidentialité et conformité",
+            "body": "Aligné COPPA et FERPA, avec un accord de district et un DPA disponibles pour les établissements."
+          },
+          {
+            "title": "Sécurité",
+            "body": "Chiffrement en transit et au repos, MFA et accès basé sur les rôles, ainsi qu’un programme SOC 2 en cours."
+          },
+          {
+            "title": "SSO et gestion des effectifs",
+            "body": "Connexion et gestion des effectifs de classe conçues pour s’adapter aux systèmes d’identité et de listes du district."
+          },
+          {
+            "title": "Accessibilité",
+            "body": "Un objectif WCAG 2.2 AA sur toute la plateforme, avec une documentation VPAT disponible sur demande."
+          },
+          {
+            "title": "Contrôles d’administration",
+            "body": "Des tableaux de bord basés sur les rôles pour les enseignants, les écoles et les districts, avec la bonne visibilité à chaque niveau."
+          },
+          {
+            "title": "Gouvernance des données",
+            "body": "Des pratiques claires de conservation, de dé-identification et de sous-traitance documentées dans notre Centre de confiance."
+          }
+        ],
+        "links": [
+          {
+            "label": "Pour les écoles et les districts",
+            "href": "/for-schools"
+          },
+          {
+            "label": "Sécurité",
+            "href": "/security"
+          },
+          {
+            "label": "Centre de confiance",
+            "href": "/trust"
+          }
+        ]
+      },
+      "audiences": {
+        "title": "À qui s’adresse AIVO",
+        "sub": "Une seule plateforme adaptative, taillée pour chaque personne qui accompagne un apprenant.",
+        "items": [
+          {
+            "title": "Familles",
+            "body": "Créez un espace d’apprentissage serein et privé, et suivez les progrès en langage clair.",
+            "href": "/for-families",
+            "cta": "Pour les familles"
+          },
+          {
+            "title": "Enseignants",
+            "body": "Différenciez sans préparation supplémentaire et gardez l’enseignement aligné sur les objectifs de chaque apprenant.",
+            "href": "/for-schools",
+            "cta": "Pour les éducateurs"
+          },
+          {
+            "title": "Écoles et districts",
+            "body": "Déployez avec la confidentialité, la sécurité et les rapports qu’exige votre établissement.",
+            "href": "/for-schools",
+            "cta": "Pour les écoles"
+          }
+        ]
+      },
+      "faq": {
+        "title": "Questions fréquentes",
+        "sub": "Des réponses rapides aux questions que se posent le plus les familles, les éducateurs et les équipes informatiques.",
+        "items": [
+          {
+            "q": "Qu’est-ce qu’un Cerveau Virtuel ?",
+            "a": "Un Cerveau Virtuel est le modèle propre à chaque apprenant d’AIVO sur la meilleure façon dont un enfant apprend — son rythme, ses modalités préférées et son confort sensoriel. Il est construit à partir d’une courte évaluation et d’une référence en douceur, évolue à mesure que l’apprenant travaille, et reste privé pour l’apprenant et ses responsables."
+          },
+          {
+            "q": "Comment AIVO personnalise-t-il l’apprentissage ?",
+            "a": "Les 14 tuteurs par matière d’AIVO enseignent au Cerveau Virtuel, en ajustant la difficulté, le rythme, les exemples, la modalité et la présentation sensorielle en temps réel. Il n’y a ni chrono ni pression temporelle, et les modes adaptés aux sens réduisent le bruit visuel et les mouvements."
+          },
+          {
+            "q": "AIVO convient-il aux apprenants neurodivergents ?",
+            "a": "Oui. AIVO est conçu pour les apprenants neurodivergents du K-8, avec une conception apaisée et peu distrayante, des contrôles sensoriels et des objectifs alignés sur le PEI pour que l’apprentissage corresponde au plan dont l’enfant dispose déjà."
+          },
+          {
+            "q": "AIVO utilise-t-il les données de mon enfant pour entraîner des modèles d’IA ?",
+            "a": "Non. AIVO n’utilise pas les données personnelles identifiables des apprenants — y compris les conversations, les évaluations ou les données d’apprentissage — pour entraîner, affiner ou améliorer un quelconque modèle de fondation d’IA tiers, et les données des apprenants ne sont jamais vendues ni louées."
+          },
+          {
+            "q": "AIVO est-il conforme à la COPPA et à la FERPA ?",
+            "a": "AIVO est conçu pour être aligné sur la COPPA et la FERPA. Pour les établissements, AIVO agit en tant que responsable scolaire au sens de la FERPA et propose un accord de district et un avenant de traitement des données. Consultez la Politique de confidentialité et le Centre de confiance pour plus de détails."
+          },
+          {
+            "q": "Comment AIVO prend-il en charge les PEI ?",
+            "a": "Les familles et les écoles peuvent aligner l’apprentissage sur des objectifs de type PEI et suivre les progrès par rapport à ceux-ci, afin que les bilans et les rapports reposent sur des preuves mesurables."
+          },
+          {
+            "q": "Comment les écoles et les districts déploient-ils AIVO ?",
+            "a": "AIVO prend en charge le déploiement à l’échelle de l’école et du district avec le SSO et la gestion des effectifs, des contrôles d’administration basés sur les rôles, une documentation de sécurité et d’accessibilité, et un DPA — afin que les équipes informatiques et achats puissent l’adopter en toute confiance."
+          },
+          {
+            "q": "Combien coûte AIVO ?",
+            "a": "Les familles peuvent commencer gratuitement, sans carte bancaire. Les tarifs pour les écoles et les districts sont adaptés à la taille et aux besoins — consultez la page des tarifs ou parlez-en à notre équipe."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Découvrez comment AIVO s’adapte à votre apprenant",
+        "body": "Commencez gratuitement en quelques minutes, ou parlez à notre équipe d’un déploiement à l’échelle d’une école ou d’un district.",
+        "primary": "Essai gratuit",
+        "primaryHref": "/signup",
+        "secondary": "Parler à notre équipe",
+        "secondaryHref": "/contact"
+      }
+    },
+    "common": {
+      "home": "Accueil",
+      "seeHowItWorks": "Voir comment ça marche",
+      "allTutors": "Tous les tuteurs IA",
+      "noPostsYet": "Aucun article pour l’instant — revenez bientôt.",
+      "whyTeams": "Pourquoi les équipes choisissent AIVO",
+      "whyFamiliesSchools": "Pourquoi les familles et les écoles choisissent AIVO"
+    },
+    "pricing": {
+      "meta": {
+        "title": "Tarifs AIVO — Forfaits pour les familles, les écoles et les districts",
+        "description": "Des tarifs AIVO simples : commencez par un essai gratuit de 30 jours, sans carte bancaire. Forfaits famille à partir de 19 $/mois ; forfaits sur mesure pour les écoles et les districts. Annulation à tout moment.",
+        "keywords": "tarifs AIVO, tarifs logiciel d’éducation spécialisée, coût application d’apprentissage, forfait famille, tarifs école district"
+      },
+      "breadcrumb": "Tarifs",
+      "eyebrow": "Tarifs",
+      "title": "Tarifs",
+      "hero": {
+        "eyebrow": "Tarifs",
+        "title": "Des forfaits simples pour les familles et les écoles",
+        "sub": "Commencez par un essai gratuit de 30 jours — sans carte bancaire. Choisissez le forfait qui vous convient, et modifiez-le ou annulez-le à tout moment."
+      },
+      "answer": {
+        "eyebrow": "En bref",
+        "q": "Combien coûte AIVO ?",
+        "a": "Les familles peuvent démarrer AIVO avec un essai gratuit de 30 jours et sans carte bancaire. Les forfaits famille payants commencent à 19 $/mois pour un apprenant, ou 29 $/mois pour jusqu’à quatre apprenants avec collaboration de l’équipe d’accompagnement et suivi des objectifs PEI. Les écoles et les districts bénéficient de tarifs sur mesure adaptés à la taille et aux besoins, avec SSO, gestion des effectifs, contrôles d’administration et un avenant de traitement des données. Chaque forfait peut être modifié ou annulé à tout moment.",
+        "facts": [
+          "Essai gratuit de 30 jours, sans carte bancaire",
+          "Forfaits famille à partir de 19 $/mois",
+          "Jusqu’à 4 apprenants avec Family Plus",
+          "Forfaits sur mesure pour les écoles et les districts",
+          "Modification ou annulation à tout moment"
+        ]
+      },
+      "popular": "Le plus populaire",
+      "tiers": [
+        {
+          "name": "Family",
+          "for": "Pour un apprenant à la maison",
+          "price": "$19",
+          "per": "/mois",
+          "features": [
+            "1 profil d’apprenant",
+            "Les 14 tuteurs IA",
+            "Aide aux devoirs et Espace calme",
+            "Tableau de bord des progrès"
+          ],
+          "cta": "Démarrer l’essai gratuit",
+          "featured": false
+        },
+        {
+          "name": "Family Plus",
+          "for": "Pour toute la famille",
+          "price": "$29",
+          "per": "/mois",
+          "features": [
+            "Jusqu’à 4 apprenants",
+            "Tout ce qui est inclus dans Family",
+            "Collaboration de l’équipe d’accompagnement",
+            "Suivi des objectifs PEI",
+            "Support prioritaire"
+          ],
+          "cta": "Démarrer l’essai gratuit",
+          "featured": true
+        },
+        {
+          "name": "School & District",
+          "for": "Pour les classes et les districts",
+          "price": "Custom",
+          "per": "",
+          "features": [
+            "Apprenants illimités",
+            "Gestion des effectifs SIS et SSO",
+            "Administration district et école",
+            "Conformité et rapports",
+            "Responsable de réussite dédié"
+          ],
+          "cta": "Réserver une démo",
+          "featured": false
+        }
+      ],
+      "includes": {
+        "title": "Chaque forfait comprend",
+        "sub": "L’essentiel n’est jamais une option payante.",
+        "items": [
+          "Les 14 tuteurs IA et le Cloud Coach",
+          "Un Cerveau Virtuel privé par apprenant",
+          "Un Espace calme adapté aux sens",
+          "Des tableaux de bord des progrès en langage clair",
+          "Une confidentialité alignée COPPA, sans publicité",
+          "Aucun entraînement de modèles tiers"
+        ]
+      },
+      "faq": {
+        "title": "Questions sur les tarifs et la facturation",
+        "sub": "Les détails pratiques, sans détour.",
+        "items": [
+          {
+            "q": "Y a-t-il vraiment un essai gratuit ?",
+            "a": "Oui — chaque forfait comprend un essai gratuit de 30 jours sans carte bancaire requise. Vous ne serez débité que si vous choisissez de continuer."
+          },
+          {
+            "q": "Puis-je modifier ou annuler mon forfait ?",
+            "a": "Oui. Vous pouvez passer à un forfait supérieur ou inférieur, ou annuler à tout moment, et les changements prennent effet à votre prochaine date de facturation."
+          },
+          {
+            "q": "Combien d’enfants peuvent utiliser un seul forfait ?",
+            "a": "Le forfait Family couvre un apprenant ; Family Plus couvre jusqu’à quatre apprenants. Les écoles et les districts bénéficient d’apprenants illimités dans le cadre d’un forfait sur mesure."
+          },
+          {
+            "q": "Proposez-vous des tarifs pour les écoles et les districts ?",
+            "a": "Oui. Les tarifs pour les écoles et les districts sont sur mesure et basés sur la taille et les besoins, et comprennent le SSO, la gestion des effectifs, l’administration, les rapports et un DPA. Parlez-en à notre équipe pour obtenir un devis."
+          },
+          {
+            "q": "Quels moyens de paiement acceptez-vous ?",
+            "a": "Les forfaits payants sont facturés par carte. Les forfaits district peuvent être organisés via le processus d’achat de votre établissement."
+          },
+          {
+            "q": "Mon tarif peut-il changer de façon inattendue ?",
+            "a": "Le prix de votre forfait est indiqué avant votre abonnement. Nous vous préviendrons toujours à l’avance de tout changement, et vous pouvez annuler à tout moment."
+          }
+        ]
+      },
+      "disclaimer": "Tous les forfaits comprennent un essai gratuit de 30 jours · Sans carte bancaire · Annulation à tout moment.",
+      "finalCta": {
+        "title": "Trouvez le forfait qui convient à votre apprenant",
+        "body": "Commencez gratuitement en quelques minutes, ou parlez à notre équipe au sujet de votre école ou de votre district.",
+        "primary": "Essai gratuit",
+        "primaryHref": "/signup",
+        "secondary": "Parler à notre équipe",
+        "secondaryHref": "/contact"
+      }
+    },
+    "tutorsPage": {
+      "meta": {
+        "title": "Rencontrez les tuteurs IA d’AIVO — 14 guides de matière adaptatifs pour le K-8",
+        "description": "Explorez les 14 tuteurs IA d’AIVO — de Nova pour les maths à Sage pour la lecture. Chacun enseigne au Cerveau Virtuel de votre enfant, en adaptant le rythme, les exemples et la charge sensorielle, avec des progrès alignés sur le PEI.",
+        "keywords": "tuteurs IA, tutorat adaptatif, tuteur de maths, tuteur de lecture, tuteur de sciences, éducation spécialisée, apprentissage neurodivergent, tutorat K-8"
+      },
+      "breadcrumb": "Tuteurs IA",
+      "hero": {
+        "eyebrow": "Tuteurs IA",
+        "title": "Quatorze tuteurs patients. Un pour chaque matière.",
+        "sub": "Chaque tuteur AIVO connaît son domaine et enseigne au Cerveau Virtuel de votre enfant — en adaptant les exemples, le rythme et la charge sensorielle en temps réel. Jamais pressé, toujours bienveillant.",
+        "ctaPrimary": "Essai gratuit",
+        "ctaPrimaryHref": "/signup",
+        "ctaSecondary": "Comment AIVO fonctionne",
+        "ctaSecondaryHref": "/how-it-works",
+        "trust": "Conçu pour les apprenants neurodivergents du K-8 · Aligné COPPA et FERPA"
+      },
+      "answer": {
+        "eyebrow": "En bref",
+        "q": "Que sont les tuteurs IA d’AIVO ?",
+        "a": "Les tuteurs IA d’AIVO sont 14 spécialistes par matière — couvrant les maths, la lecture, les sciences, l’histoire, le codage, l’orthophonie, l’apprentissage socio-émotionnel, et plus encore — plus un Cloud Coach. Chaque tuteur enseigne au Cerveau Virtuel d’un apprenant, en adaptant le rythme, les exemples, la modalité et la présentation sensorielle en temps réel. Les tuteurs partagent un seul profil d’apprenant privé, afin que le soutien reste cohérent d’une matière à l’autre et que les progrès se relient à des objectifs de type PEI.",
+        "facts": [
+          "14 tuteurs par matière, plus un Cloud Coach",
+          "Adaptent le rythme, les exemples et la charge sensorielle en direct",
+          "Partagent un seul Cerveau Virtuel privé",
+          "Sans chrono ni pression temporelle",
+          "Des progrès alignés sur le PEI pour les adultes"
+        ]
+      },
+      "how": {
+        "title": "Comment les tuteurs travaillent ensemble",
+        "sub": "Une seule équipe, une seule compréhension partagée de votre apprenant.",
+        "items": [
+          {
+            "title": "Ils enseignent au Cerveau Virtuel",
+            "body": "Chaque tuteur lit le même modèle d’apprenant privé, de sorte qu’une force dans une matière éclaire le soutien dans une autre."
+          },
+          {
+            "title": "Ils s’adaptent en temps réel",
+            "body": "Le rythme, les exemples, la modalité et la charge sensorielle s’ajustent à l’instant présent — jamais un scénario figé."
+          },
+          {
+            "title": "Ils gardent le calme",
+            "body": "Sans chrono, sans classement, sans pression — adaptés aux sens par défaut."
+          },
+          {
+            "title": "Ils rendent compte aux adultes",
+            "body": "Les progrès se regroupent dans des tableaux de bord en langage clair et des objectifs alignés sur le PEI."
+          }
+        ]
+      },
+      "directory": {
+        "title": "Rencontrez les tuteurs",
+        "sub": "Ouvrez n’importe quel tuteur pour voir comment il enseigne et s’adapte à votre apprenant."
+      },
+      "faq": {
+        "title": "Questions sur les tuteurs",
+        "sub": "Ce que les familles et les éducateurs demandent le plus au sujet des tuteurs IA.",
+        "items": [
+          {
+            "q": "Combien de tuteurs IA AIVO compte-t-il ?",
+            "a": "AIVO compte 14 tuteurs par matière — couvrant les mathématiques, l’anglais et la lecture, les sciences, l’histoire, le codage, l’orthophonie, l’apprentissage socio-émotionnel, la géographie, la musique, l’EPS et la santé, les langues étrangères, les STIM, les compétences de vie et les arts créatifs — plus un Cloud Coach qui guide l’expérience globale."
+          },
+          {
+            "q": "Mon enfant peut-il travailler avec plus d’un tuteur ?",
+            "a": "Oui. Les apprenants peuvent passer d’un tuteur à l’autre, et comme chaque tuteur enseigne au même Cerveau Virtuel, le soutien reste cohérent d’une matière à l’autre."
+          },
+          {
+            "q": "Les tuteurs IA remplacent-ils les enseignants ?",
+            "a": "Non. Les tuteurs soutiennent et prolongent un excellent enseignement — ils différencient la pratique, s’adaptent à chaque apprenant et font apparaître les progrès, tandis que les enseignants et les familles gardent le contrôle."
+          },
+          {
+            "q": "Les tuteurs IA sont-ils sûrs pour les enfants ?",
+            "a": "Oui. Les tuteurs fonctionnent avec une supervision humaine, un filtrage des contenus et une minimisation des requêtes, et AIVO n’utilise jamais les données des apprenants pour entraîner des modèles d’IA tiers. La plateforme est conçue pour être alignée sur la COPPA et la FERPA."
+          },
+          {
+            "q": "Les tuteurs prennent-ils en charge les objectifs PEI ?",
+            "a": "Oui. L’apprentissage avec n’importe quel tuteur se relie à des objectifs de type PEI, de sorte que les progrès sont mesurables et faciles à partager lors des bilans."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Trouvez le bon tuteur pour votre apprenant",
+        "body": "Commencez gratuitement et laissez AIVO adapter le soutien à votre enfant — ou parlez à notre équipe au sujet de votre école ou de votre district.",
+        "primary": "Essai gratuit",
+        "primaryHref": "/signup",
+        "secondary": "Parler à notre équipe",
+        "secondaryHref": "/contact"
+      }
+    },
+    "tutorDetail": {
+      "breadcrumbRoot": "Tuteurs IA",
+      "subjectTutor": "Tuteur de {subject}",
+      "aboutTitle": "À propos de {name}",
+      "adaptsTitle": "Comment {name} s’adapte à votre apprenant",
+      "exampleTitle": "Un aperçu d’une séance",
+      "exampleSub": "À titre indicatif — chaque conversation s’adapte à l’apprenant.",
+      "exampleChild": "Apprenant",
+      "focusTitle": "Domaines clés",
+      "teamTitle": "Rencontrez le reste de l’équipe",
+      "teamSub": "Les {count} tuteurs partagent tous le Cerveau Virtuel privé de votre apprenant.",
+      "metaTitle": "{name} — Le tuteur IA de {subject} d’AIVO pour le K-8",
+      "metaDescription": "{summary} Conçu pour les apprenants neurodivergents du K-8, avec des progrès alignés sur le PEI.",
+      "ctaTitle": "Commencez à apprendre avec {name}",
+      "ctaBody": "Créez un compte famille gratuit, ou parlez à notre équipe pour amener AIVO dans votre école.",
+      "ctaPrimary": "Essai gratuit",
+      "ctaPrimaryHref": "/signup",
+      "ctaSecondary": "Comment AIVO fonctionne",
+      "ctaSecondaryHref": "/how-it-works"
     }
   }
 }
