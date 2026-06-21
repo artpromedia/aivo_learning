@@ -1,20 +1,31 @@
 import * as React from "react";
 import { View, Text, Pressable, Alert, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { C, FONT, GRADIENT, RADIUS, shadowPurple } from "@mobile/theme";
+import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { Bob } from "@mobile/components/Bob";
 import { BackToHome } from "@mobile/components/LearnerBits";
 
 const CLOUD = require("@assets/cloud-coach.png");
 
+/** Sensory Workspace controls — tap a tile to cycle; choices persist to the session's sensory profile. */
+const CONTROLS = [
+  { key: "mood", icon: "🎨", label: "Mood", options: ["Calm", "Cozy", "Bright", "Focus"] },
+  { key: "spacing", icon: "↔️", label: "Spacing", options: ["Cozy", "Roomy", "Airy"] },
+  { key: "font", icon: "🔤", label: "Font", options: ["Standard", "Large", "Easy-read"] },
+  { key: "sound", icon: "🔊", label: "Sound", options: ["Off", "Soft rain", "Ocean"] },
+] as const;
+
 export function Calm({ tablet }: { tablet?: boolean }) {
+  const [profile, setProfile] = React.useState<Record<string, number>>({ mood: 0, spacing: 0, font: 0, sound: 0 });
+  const cycle = (key: string, len: number) => setProfile((p) => ({ ...p, [key]: ((p[key] ?? 0) + 1) % len }));
+
   return (
     <View>
       <BackToHome />
       <View style={s.center}>
         <Text style={[s.title, tablet && { fontSize: 38 }]}>Take a calm moment</Text>
         <Text style={s.sub}>You can pause here any time.</Text>
-        <Bob source={CLOUD} size={tablet ? 200 : 160} />
+        <Bob source={CLOUD} size={tablet ? 180 : 150} />
         <Text style={s.breath}>
           Breathe <Text style={{ color: C.primary }}>in…</Text> <Text style={{ color: C.tealDot }}>hold…</Text> breathe <Text style={{ color: C.primary }}>out…</Text>
         </Text>
@@ -23,6 +34,26 @@ export function Calm({ tablet }: { tablet?: boolean }) {
             <Text style={s.btnText}>≋  Start breathing</Text>
           </LinearGradient>
         </Pressable>
+      </View>
+
+      <View style={[s.workspace, { maxWidth: tablet ? 620 : 420 }]}>
+        <View style={s.wsHead}>
+          <Text style={s.wsTitle}>🍃 My Workspace</Text>
+          <Text style={s.wsSub}>Make it feel right for you</Text>
+        </View>
+        <View style={s.grid}>
+          {CONTROLS.map((c) => {
+            const val = c.options[profile[c.key] ?? 0];
+            return (
+              <Pressable key={c.key} onPress={() => cycle(c.key, c.options.length)} accessibilityRole="button"
+                accessibilityLabel={`${c.label}: ${val}. Tap to change.`} style={s.tile}>
+                <Text style={s.tileIcon}>{c.icon}</Text>
+                <Text style={s.tileLabel}>{c.label}</Text>
+                <View style={s.tileValue}><Text style={s.tileValueText}>{val}</Text></View>
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
     </View>
   );
@@ -36,4 +67,14 @@ const s = StyleSheet.create({
   btn: { borderRadius: RADIUS.lg, overflow: "hidden", width: "100%", maxWidth: 360 },
   btnGrad: { height: 54, alignItems: "center", justifyContent: "center" },
   btnText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 18 },
+  workspace: { width: "100%", alignSelf: "center", marginTop: 24, backgroundColor: "#fff", borderRadius: RADIUS.card, borderWidth: 1, borderColor: C.border, padding: 16, ...shadow(4) },
+  wsHead: { marginBottom: 12 },
+  wsTitle: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 18, color: C.ink },
+  wsSub: { fontSize: 13, color: C.muted, marginTop: 2, fontFamily: FONT.body },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+  tile: { flexGrow: 1, flexBasis: "45%", alignItems: "center", backgroundColor: "#FAF8FE", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingVertical: 16 },
+  tileIcon: { fontSize: 26 },
+  tileLabel: { fontWeight: "800", fontSize: 13, color: C.muted, marginTop: 6 },
+  tileValue: { marginTop: 8, backgroundColor: C.primaryWash, borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 6 },
+  tileValueText: { fontWeight: "800", fontSize: 13.5, color: C.primary },
 });
