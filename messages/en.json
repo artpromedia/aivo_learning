@@ -2779,7 +2779,7 @@
     "finalCta": {
       "title": "Ready for a gentler way to learn?",
       "body": "Give your child the joy of a calm learning environment built for their beautiful, unique mind.",
-      "cta": "Start your free 14-day trial",
+      "cta": "Start your free 30-day trial",
       "subtext": "No credit card required"
     },
     "newsletter": {
@@ -3342,7 +3342,7 @@
         }
       ],
       "ctaTitle": "Start free for your family",
-      "ctaBody": "A gentler way to learn for your child — 14 days free, no credit card.",
+      "ctaBody": "A gentler way to learn for your child — 30 days free, no credit card.",
       "cta": "Start Free Trial"
     },
     "schools": {
@@ -3375,7 +3375,7 @@
       "eyebrow": "Pricing",
       "title": "Pricing",
       "sub": "Simple plans for families and schools",
-      "body": "Start free for 14 days. Pick the plan that fits — upgrade, downgrade, or cancel anytime.",
+      "body": "Start free for 30 days. Pick the plan that fits — upgrade, downgrade, or cancel anytime.",
       "popular": "Most popular",
       "tiers": [
         {
@@ -3423,7 +3423,7 @@
           "featured": false
         }
       ],
-      "disclaimer": "All plans include a 14-day free trial · No credit card required · Cancel anytime."
+      "disclaimer": "All plans include a 30-day free trial · No credit card required · Cancel anytime."
     },
     "back": "Back to home",
     "pages": {
@@ -3555,7 +3555,7 @@
         "faqs": [
           {
             "q": "Is AIVO really free to start?",
-            "a": "Yes — every plan includes a 14-day free trial with no credit card required."
+            "a": "Yes — every plan includes a 30-day free trial with no credit card required."
           },
           {
             "q": "What ages is AIVO for?",
