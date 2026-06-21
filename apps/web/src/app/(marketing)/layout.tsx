@@ -4,18 +4,18 @@ import { getTranslations } from "next-intl/server";
 
 const FOOTER: Record<string, { key: string; href: string }[]> = {
   platform: [
-    { key: "features", href: "/how-it-works" },
+    { key: "features", href: "/features" },
     { key: "pricing", href: "/pricing" },
     { key: "aiTutors", href: "/tutors" },
-    { key: "brainClone", href: "/how-it-works" },
-    { key: "functioningLevels", href: "/how-it-works" },
+    { key: "brainClone", href: "/virtual-brain" },
+    { key: "functioningLevels", href: "/functioning-levels" },
   ],
   solutions: [
     { key: "forFamilies", href: "/for-families" },
     { key: "forSchools", href: "/for-schools" },
-    { key: "forDistricts", href: "/for-schools" },
-    { key: "specialEd", href: "/for-families" },
-    { key: "iepIntegration", href: "/for-schools" },
+    { key: "forDistricts", href: "/for-districts" },
+    { key: "specialEd", href: "/for-special-education" },
+    { key: "iepIntegration", href: "/for-iep-integration" },
   ],
   company: [
     { key: "about", href: "/about" },

@@ -1,56 +1,84 @@
-import * as React from "react";
-import Link from "next/link";
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { PageHero } from "./PageHero";
+import {
+  BrainCircuit, GraduationCap, HeartHandshake, LineChart, Target, Users, Ban, Lock, Smile,
+  SlidersHorizontal, Building2, ClipboardList, LifeBuoy, ShieldCheck, KeyRound, Accessibility, Database,
+} from "lucide-react";
+import { JsonLd } from "./JsonLd";
+import { SolutionLayout, type SolutionContent } from "./SolutionLayout";
+import {
+  SITE_URL, SITE_NAME, abs, organizationSchema, websiteSchema, softwareApplicationSchema,
+  breadcrumbSchema, faqSchema, serviceSchema,
+} from "@/lib/seo";
 
-const CARD_BG: Record<"families" | "schools", string[]> = {
-  families: ["#FCE7F3", "#F3EEFE", "#E6F7F4"],
-  schools: ["#E6F7F4", "#EEF0FF", "#F3EEFE"],
+export type AudienceNs = "families" | "schools" | "districts" | "specialEducation" | "iepIntegration";
+
+type Icon = React.ComponentType<{ className?: string }>;
+const ICONS: Record<AudienceNs, { features: Icon[]; band: Icon[] }> = {
+  families: { features: [BrainCircuit, GraduationCap, HeartHandshake, LineChart, Target, Users], band: [Ban, Lock, Smile, SlidersHorizontal] },
+  schools: { features: [Building2, ClipboardList, Users, LineChart, HeartHandshake, LifeBuoy], band: [ShieldCheck, Lock, KeyRound, Accessibility, Database, BrainCircuit] },
+  districts: { features: [Building2, KeyRound, LineChart, ShieldCheck, LifeBuoy, HeartHandshake], band: [ShieldCheck, Lock, KeyRound, Accessibility, Database, BrainCircuit] },
+  specialEducation: { features: [BrainCircuit, Target, Smile, SlidersHorizontal, LineChart, Users], band: [Accessibility, SlidersHorizontal, Smile, Lock] },
+  iepIntegration: { features: [Target, LineChart, ClipboardList, Users, Accessibility, Lock], band: [Target, LineChart, ClipboardList, Lock] },
+};
+const AUDIENCE_LABEL: Record<AudienceNs, string> = {
+  families: "Parents and caregivers",
+  schools: "Schools and school districts",
+  districts: "School districts",
+  specialEducation: "Special education teams",
+  iepIntegration: "IEP teams and case managers",
 };
 
-/** For Parents / For Schools audience page (MarketingPages "audience" design). */
-export async function AudiencePage({
-  ns,
-  ctaHref,
-}: {
-  ns: "families" | "schools";
-  ctaHref: string;
-}) {
+/** Shared generateMetadata for the audience pages. */
+export async function audienceMetadata(ns: AudienceNs, path: string): Promise<Metadata> {
+  const t = await getTranslations(`marketing.${ns}.meta`);
+  const title = t("title");
+  const description = t("description");
+  return {
+    title: { absolute: title },
+    description,
+    keywords: t("keywords"),
+    alternates: { canonical: path },
+    openGraph: { type: "website", url: `${SITE_URL}${path}`, siteName: SITE_NAME, title, description, images: [{ url: "/assets/aivo-logo-purple.png", width: 1200, height: 630, alt: SITE_NAME }] },
+    twitter: { card: "summary_large_image", title, description, images: ["/assets/aivo-logo-purple.png"] },
+  };
+}
+
+/** For Families / Schools / Districts / Special Education / IEP Integration — driven by marketing.<ns>. */
+export async function AudiencePage({ ns, path }: { ns: AudienceNs; path: string }) {
   const t = await getTranslations(`marketing.${ns}`);
-  const cards = t.raw("cards") as { emoji: string; title: string; body: string }[];
-  const bg = CARD_BG[ns];
+  const content: SolutionContent = {
+    breadcrumb: t("breadcrumb"),
+    hero: t.raw("hero") as SolutionContent["hero"],
+    answer: t.raw("answer") as SolutionContent["answer"],
+    features: t.raw("features") as SolutionContent["features"],
+    band: t.raw("band") as SolutionContent["band"],
+    faq: t.raw("faq") as SolutionContent["faq"],
+    cta: t.raw("cta") as SolutionContent["cta"],
+  };
+  const icons = ICONS[ns];
+
+  const graph = [
+    organizationSchema(), websiteSchema(), softwareApplicationSchema(),
+    {
+      "@type": "WebPage",
+      "@id": `${SITE_URL}${path}#webpage`,
+      url: `${SITE_URL}${path}`,
+      name: t("meta.title"),
+      description: t("meta.description"),
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      about: { "@id": `${SITE_URL}/#organization` },
+      primaryImageOfPage: abs("/assets/aivo-logo-purple.png"),
+    },
+    breadcrumbSchema([{ name: "Home", path: "/" }, { name: content.breadcrumb, path }]),
+    serviceSchema({ name: `AIVO ${content.breadcrumb}`, description: t("meta.description"), path, audience: AUDIENCE_LABEL[ns] }),
+    faqSchema(content.faq.items),
+  ];
 
   return (
     <>
-      <PageHero eyebrow={t("eyebrow")} title={t("sub")} sub={t("body")} />
-      <div className="mx-auto max-w-[1080px] px-6 pb-16 pt-2">
-        <div className="grid gap-[22px] md:grid-cols-3">
-          {cards.map((c, i) => (
-            <div key={c.title} className="rounded-[20px] border border-[#EFEAF8] bg-[#FBFAFE] p-7">
-              <span
-                className="mb-4 grid size-[50px] place-items-center rounded-[14px] text-2xl"
-                style={{ background: bg[i % bg.length] }}
-              >
-                {c.emoji}
-              </span>
-              <h3 className="font-heading text-xl font-bold text-[#1C1733]">{c.title}</h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-[#5B5470]">{c.body}</p>
-            </div>
-          ))}
-        </div>
-        <div className="mt-9 flex flex-wrap items-center justify-between gap-7 rounded-[24px] border border-[#E4DDF4] bg-[linear-gradient(120deg,#F1ECFD,#EDE7FB)] p-9">
-          <div className="min-w-[280px] flex-1">
-            <h2 className="font-heading text-[30px] font-bold text-[#1C1733]">{t("ctaTitle")}</h2>
-            <p className="mt-2 max-w-[460px] text-base leading-relaxed text-[#5B5470]">{t("ctaBody")}</p>
-          </div>
-          <Link
-            href={ctaHref}
-            className="whitespace-nowrap rounded-pill bg-gradient-primary px-[30px] py-[15px] font-heading text-[17px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-          >
-            {t("cta")}
-          </Link>
-        </div>
-      </div>
+      <JsonLd graph={graph} />
+      <SolutionLayout content={content} featureIcons={icons.features} bandIcons={icons.band} defaultPanelTitle="Why families and schools choose AIVO" />
     </>
   );
 }

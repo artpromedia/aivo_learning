@@ -22,6 +22,13 @@
       "when": 1781918873908,
       "tag": "0002_friendly_gamma_corps",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1782066049267,
+      "tag": "0003_faulty_absorbing_man",
+      "breakpoints": true
     }
   ]
 }

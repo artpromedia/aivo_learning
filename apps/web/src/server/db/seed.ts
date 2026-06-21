@@ -14,8 +14,55 @@ const daysFromNow = (d: number) => new Date(Date.now() + d * 86_400_000);
 
 export async function seedIfEmpty(db: Db): Promise<void> {
   const existing = await db.select({ id: s.tenants.id }).from(s.tenants).where(sql`${s.tenants.id} = ${T}`);
+  if (existing.length === 0) await seed(db);
+  // Blog seeds independently so it also populates databases created before the blog table existed.
+  await seedBlogIfEmpty(db);
+}
+
+const STARTER_POSTS: { emoji: string; tag: string; title: string; excerpt: string; readMinutes: number; body: string }[] = [
+  {
+    emoji: "🌙", tag: "Routines", title: "Calmer evenings: turning homework battles into wins", readMinutes: 6,
+    excerpt: "Small, sensory-friendly routines that lower the temperature at the kitchen table.",
+    body: "Homework time can be the hardest part of the day. The goal isn't more pressure — it's a calmer, more predictable rhythm that helps a child feel safe enough to focus.\n\n## Start with the nervous system\n\nBefore any worksheet, give the body a moment to settle. A short movement break, a glass of water, or two minutes of quiet can do more than another reminder.\n\n- Keep the workspace low-stimulation: soft light, few objects, no background TV.\n- Offer a visual schedule so the child knows what's coming and when it ends.\n- Name the finish line: \"two problems, then a break.\"\n\n## Let AIVO carry the pace\n\nWhen a tutor adapts in real time, there's no race to keep up with. AIVO slows down or revisits a skill the moment a learner needs it — so the evening stays about progress, not pressure.\n\n> Calm first, content second. A regulated child can learn almost anything.",
+  },
+  {
+    emoji: "📋", tag: "IEP", title: "Reading your child's IEP without the overwhelm", readMinutes: 8,
+    excerpt: "A parent-friendly walk through goals, accommodations, and what to ask.",
+    body: "An IEP can look like a wall of acronyms. Here's a plain-language way to read it, one section at a time.\n\n## The parts that matter most\n\n1. **Present levels** — where your child is right now, in their strengths and their challenges.\n2. **Goals** — measurable targets for the year, with how progress is checked.\n3. **Accommodations** — the supports that help your child show what they know.\n\n## Questions worth asking\n\n- How will we know this goal is working — and how often will we check?\n- Which accommodations carry over to home and to testing?\n- What happens if progress stalls?\n\nAIVO maps learning to these same goals, so the progress you see at home lines up with the plan at school.",
+  },
+  {
+    emoji: "🫧", tag: "Sensory", title: "Why breaks aren't a distraction — they're the strategy", readMinutes: 5,
+    excerpt: "Short, intentional breaks help neurodiverse learners focus longer, not less.",
+    body: "It can feel counterintuitive: how can stopping help a child get more done? But for many neurodiverse learners, well-timed breaks are what make sustained attention possible.\n\n## Focus is a budget\n\nAttention isn't infinite. A short reset before the tank is empty protects the next stretch of work.\n\n- Watch for the early signs — fidgeting, sighing, re-reading the same line.\n- Offer a break *before* frustration peaks, not after a meltdown.\n- Keep breaks predictable and bounded, so returning is easy.\n\nAIVO builds breaks into the rhythm of a session and reads each learner's focus window, so the pace fits the child instead of the clock.",
+  },
+  {
+    emoji: "🧬", tag: "Product", title: "What a Virtual Brain actually does", readMinutes: 4,
+    excerpt: "A look under the hood at the private model that personalizes every AIVO session.",
+    body: "Every AIVO learner has a Virtual Brain — a private model of how they learn best. Here's what that means in practice.\n\n## A living profile\n\nThe Virtual Brain captures pace, preferred modalities, and sensory comfort. It's built from a short assessment and a gentle baseline, and it updates as the learner works.\n\n## How tutors use it\n\nAIVO's 14 tutors teach *to* the Virtual Brain, adjusting examples, difficulty, and sensory load in real time. The result is a session that meets a child where they are — every time.\n\nAnd it stays private: learner data is never sold or used to train third-party AI models.",
+  },
+];
+
+/** Seed starter blog posts. Idempotent: runs once when the blog table is empty. */
+export async function seedBlogIfEmpty(db: Db): Promise<void> {
+  const existing = await db.select({ id: s.blogPosts.id }).from(s.blogPosts).limit(1);
   if (existing.length > 0) return;
-  await seed(db);
+  const now = Date.now();
+  const slug = (str: string) => str.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+  await db.insert(s.blogPosts).values(
+    STARTER_POSTS.map((p, i) => ({
+      tenantId: T,
+      slug: slug(p.title),
+      title: p.title,
+      excerpt: p.excerpt,
+      body: p.body,
+      tag: p.tag,
+      emoji: p.emoji,
+      authorName: "AIVO Team",
+      status: "published",
+      readMinutes: p.readMinutes,
+      publishedAt: new Date(now - i * 5 * 86_400_000),
+    })),
+  );
 }
 
 export async function seed(db: Db): Promise<void> {

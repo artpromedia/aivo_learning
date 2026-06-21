@@ -20,6 +20,7 @@ import {
   CreditCard,
   Plug,
   BrainCircuit,
+  Newspaper,
   type LucideIcon,
 } from "lucide-react";
 
@@ -82,6 +83,7 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.integrations", href: "/admin/integrations", icon: Plug },
     { key: "admin.nav.trust", href: "/admin/trust", icon: ShieldCheck },
     { key: "admin.nav.content", href: "/admin/content", icon: BookOpen },
+    { key: "admin.nav.blog", href: "/admin/blog", icon: Newspaper },
     { key: "admin.nav.reports", href: "/admin/reports", icon: FileBarChart },
     { key: "admin.nav.settings", href: "/admin/settings", icon: Settings },
   ],
