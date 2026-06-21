@@ -28,7 +28,12 @@ export function EmojiTile({ emoji, bg, size = 36, radius }: { emoji: string; bg:
 }
 
 /** Status/count tag pill. Numeric labels render as the pink count bubble. */
-export function Tag({ label }: { label: string }) {
+const TONE: Record<string, { bg: string; color: string }> = {
+  ok: { bg: "#DCFCE7", color: "#15803D" },
+  warn: { bg: "#FEF3C7", color: "#B45309" },
+  info: { bg: "#E0E7FF", color: "#4338CA" },
+};
+export function Tag({ label, tone }: { label: string; tone?: "ok" | "warn" | "info" }) {
   if (isCountTag(label)) {
     return (
       <View style={{ minWidth: 20, height: 20, borderRadius: 10, backgroundColor: C.pink, paddingHorizontal: 6, alignItems: "center", justifyContent: "center" }}>
@@ -36,7 +41,7 @@ export function Tag({ label }: { label: string }) {
       </View>
     );
   }
-  const t = tagStyle(label);
+  const t = tone ? TONE[tone] : tagStyle(label);
   return (
     <View style={{ backgroundColor: t.bg, borderRadius: RADIUS.pill, paddingHorizontal: 9, paddingVertical: 3 }}>
       <Text style={{ color: t.color, fontWeight: "800", fontSize: 10.5 }} numberOfLines={1}>{label}</Text>

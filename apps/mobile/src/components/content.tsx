@@ -1,7 +1,8 @@
 import * as React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow, kpiColor, iconTint } from "@mobile/theme";
 import { Avatar, EmojiTile, Tag, Card, HeadingText } from "@mobile/components/ui";
+import { Icon } from "@mobile/icons";
 
 export interface PageKpi { label: string; value: string; sub: string }
 export interface PageItem { av?: string; icon?: string; title: string; sub: string; tag?: string }
@@ -30,20 +31,23 @@ export function KpiGrid({ kpis, tablet }: { kpis: PageKpi[]; tablet?: boolean })
   );
 }
 
-export function ItemRow({ item, index, last }: { item: PageItem; index: number; last: boolean }) {
-  return (
-    <View style={[s.row, !last && s.rowDivider]}>
+export function ItemRow({ item, index, last, onPress }: { item: PageItem; index: number; last: boolean; onPress?: () => void }) {
+  const inner = (
+    <>
       {item.av ? <Avatar text={item.av} size={36} /> : <EmojiTile emoji={item.icon || "•"} bg={iconTint(index)} size={36} />}
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text numberOfLines={1} style={s.itemTitle}>{item.title}</Text>
         <Text numberOfLines={1} style={s.itemSub}>{item.sub}</Text>
       </View>
       {item.tag ? <Tag label={item.tag} /> : null}
-    </View>
+      {onPress ? <Icon name="chevron" size={16} color={C.muted} /> : null}
+    </>
   );
+  if (onPress) return <Pressable onPress={onPress} accessibilityRole="button" style={[s.row, !last && s.rowDivider]}>{inner}</Pressable>;
+  return <View style={[s.row, !last && s.rowDivider]}>{inner}</View>;
 }
 
-export function SectionCard({ section, tintOffset = 0, style }: { section: PageSection; tintOffset?: number; style?: object }) {
+export function SectionCard({ section, tintOffset = 0, style, onItemPress }: { section: PageSection; tintOffset?: number; style?: object; onItemPress?: (item: PageItem) => void }) {
   return (
     <Card style={[{ marginBottom: 0 }, style] as object[]}>
       <View style={s.secHead}>
@@ -51,19 +55,20 @@ export function SectionCard({ section, tintOffset = 0, style }: { section: PageS
         {section.link ? <Text style={s.secLink}>{section.link}</Text> : null}
       </View>
       {section.items.map((it, i) => (
-        <ItemRow key={it.title + i} item={it} index={tintOffset + i} last={i === section.items.length - 1} />
+        <ItemRow key={it.title + i} item={it} index={tintOffset + i} last={i === section.items.length - 1}
+          onPress={onItemPress ? () => onItemPress(it) : undefined} />
       ))}
     </Card>
   );
 }
 
 /** Sections — single column on phone, balanced 2-column grid on tablet. */
-export function SectionGrid({ sections, tablet }: { sections: PageSection[]; tablet?: boolean }) {
+export function SectionGrid({ sections, tablet, onItemPress }: { sections: PageSection[]; tablet?: boolean; onItemPress?: (item: PageItem) => void }) {
   let tint = 0;
   const cards = sections.map((sec, i) => {
     const node = (
       <View key={sec.title + i} style={tablet ? { flexBasis: "48%", flexGrow: 1 } : { width: "100%" }}>
-        <SectionCard section={sec} tintOffset={tint} />
+        <SectionCard section={sec} tintOffset={tint} onItemPress={onItemPress} />
       </View>
     );
     tint += sec.items.length;

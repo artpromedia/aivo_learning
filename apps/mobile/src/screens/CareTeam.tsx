@@ -1,0 +1,141 @@
+import * as React from "react";
+import { View, Text, Pressable, TextInput, Alert, StyleSheet } from "react-native";
+import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { api } from "@mobile/shared";
+import type { TeamMember } from "@mobile/shared";
+import { useApp } from "@mobile/AppContext";
+import { useData } from "@mobile/useData";
+import { DataState } from "@mobile/components/StateKit";
+import { Avatar, Tag, Card, GradientButton } from "@mobile/components/ui";
+import { Icon } from "@mobile/icons";
+
+const ROLES: { id: TeamMember["teamRole"]; label: string; sub: string; icon: string }[] = [
+  { id: "teacher", label: "Teacher", sub: "Classroom + assignments", icon: "students" },
+  { id: "caregiver", label: "Caregiver", sub: "Family member or aide", icon: "shield" },
+  { id: "therapist", label: "Therapist", sub: "Speech, OT, counseling", icon: "notes" },
+];
+const tones: Record<string, "ok" | "warn" | "info"> = { contributed: "ok", accepted: "info", invited: "warn" };
+const statusLine: Record<string, string> = { contributed: "Shared input", accepted: "Joined", invited: "Invitation sent · waiting to join" };
+
+/** Care-team hub: invite teammates + manage the team. Wired to @/lib/api (TeamHub.dc.html). */
+export function CareTeam({ tablet }: { tablet?: boolean }) {
+  const { detail, setScreen } = useApp();
+  const id = detail?.id ?? "liam";
+  const name = detail?.title?.split(" ")[0] ?? "Liam";
+  const [role, setRole] = React.useState<TeamMember["teamRole"]>("teacher");
+  const [email, setEmail] = React.useState("");
+  const r = useData<TeamMember[]>(() => api.listTeamMembers(id), [id], []);
+
+  const send = () => {
+    if (!email.trim()) return;
+    api.sendInvite({ learnerId: id, role, inviteeEmail: email.trim() });
+    Alert.alert("Invite sent", `We sent a ${role} invite to ${email.trim()}.`);
+    setEmail("");
+  };
+
+  return (
+    <View>
+      <Pressable onPress={() => setScreen("learner-detail")} style={s.back} accessibilityRole="button">
+        <View style={{ transform: [{ rotate: "180deg" }] }}><Icon name="chevron" size={15} color={C.muted} /></View>
+        <Text style={s.backText}>Back to {name}</Text>
+      </Pressable>
+
+      <View style={s.head}>
+        <View style={s.headIcon}><Icon name="learners" size={20} color={C.primary} /></View>
+        <View style={{ flex: 1 }}>
+          <Text style={s.title}>{name}'s care team</Text>
+          <Text style={s.sub}>Invite the people who support {name}. Everyone sees only what you allow.</Text>
+        </View>
+      </View>
+
+      <Card>
+        <Text style={s.cardHead}>Invite a teammate</Text>
+        <Text style={s.cardSub}>Pick a role, add their email, and we'll send a warm invitation.</Text>
+        <Text style={s.label}>Their role</Text>
+        <View style={{ gap: 9 }}>
+          {ROLES.map((rr) => (
+            <Pressable key={rr.id} onPress={() => setRole(rr.id)} style={[s.role, role === rr.id && s.roleActive]}>
+              <View style={[s.roleIcon, role === rr.id && { backgroundColor: C.primaryWash }]}>
+                <Icon name={rr.icon} size={17} color={role === rr.id ? C.primary : C.muted} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={s.roleLabel}>{rr.label}</Text>
+                <Text style={s.roleSub}>{rr.sub}</Text>
+              </View>
+              {role === rr.id ? <Icon name="check" size={16} color={C.primary} strokeWidth={2.6} /> : null}
+            </Pressable>
+          ))}
+        </View>
+        <Text style={s.label}>Email address</Text>
+        <TextInput value={email} onChangeText={setEmail} placeholder="teammate@email.com" placeholderTextColor={C.slateMutedLight}
+          autoCapitalize="none" keyboardType="email-address" style={s.input} />
+        <View style={{ marginTop: 12 }}><GradientButton label="Send invite" icon="messages" onPress={send} /></View>
+      </Card>
+
+      <View style={s.onTeamHead}>
+        <Text style={s.cardHead}>On the team</Text>
+        <DataState<TeamMember[]> r={r}>{(team) => <Text style={s.count}>{team.length} people</Text>}</DataState>
+      </View>
+
+      <DataState<TeamMember[]> r={r} isEmpty={(d) => d.length === 0}>
+        {(team) => (
+          <View style={{ gap: 12 }}>
+            {team.map((m) => (
+              <Card key={m.id}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 11 }}>
+                  <Avatar text={m.name.split(" ").map((w) => w[0]).slice(0, 2).join("")} size={42} />
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <View style={{ flexDirection: "row", gap: 6, marginBottom: 2 }}>
+                      <Tag label={m.teamRole} tone="info" />
+                      <Tag label={m.status} tone={tones[m.status] ?? "info"} />
+                    </View>
+                    <Text style={s.memberName} numberOfLines={1}>{m.name}</Text>
+                    <Text style={s.memberEmail} numberOfLines={1}>{m.email}</Text>
+                  </View>
+                </View>
+                <Text style={s.statusLine}>{statusLine[m.status] ?? m.status}</Text>
+                <View style={s.actions}>
+                  {m.status === "invited" ? (
+                    <Pressable onPress={() => Alert.alert("Reminder sent", `We nudged ${m.name}.`)} style={s.remind}>
+                      <Icon name="mail" size={13} color={C.ink2} /><Text style={s.remindText}>Remind</Text>
+                    </Pressable>
+                  ) : null}
+                  <Pressable onPress={() => Alert.alert("Remove teammate", `Remove ${m.name} from the team?`)}>
+                    <Text style={s.remove}>Remove</Text>
+                  </Pressable>
+                </View>
+              </Card>
+            ))}
+          </View>
+        )}
+      </DataState>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  back: { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 12 },
+  backText: { fontWeight: "800", fontSize: 14, color: C.muted },
+  head: { flexDirection: "row", gap: 12, marginBottom: 16 },
+  headIcon: { width: 44, height: 44, borderRadius: RADIUS.md, backgroundColor: C.primaryWash, alignItems: "center", justifyContent: "center" },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink },
+  sub: { fontSize: 13.5, color: C.muted, marginTop: 3, lineHeight: 19, fontFamily: FONT.body },
+  cardHead: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 17, color: C.ink },
+  cardSub: { fontSize: 13, color: C.muted, marginTop: 3, marginBottom: 6, fontFamily: FONT.body },
+  label: { fontWeight: "800", fontSize: 13, color: C.ink2, marginTop: 15, marginBottom: 9 },
+  role: { flexDirection: "row", alignItems: "center", gap: 11, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 12 },
+  roleActive: { borderColor: C.primary, backgroundColor: C.primaryWash },
+  roleIcon: { width: 34, height: 34, borderRadius: 9, backgroundColor: C.slateBorderSoft, alignItems: "center", justifyContent: "center" },
+  roleLabel: { fontWeight: "800", fontSize: 14.5, color: C.ink },
+  roleSub: { fontSize: 12, color: C.muted },
+  input: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 14, height: 48, fontSize: 14.5, color: C.ink, fontWeight: "600" },
+  onTeamHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 20, marginBottom: 12 },
+  count: { fontSize: 13, color: C.muted, fontWeight: "700" },
+  memberName: { fontWeight: "800", fontSize: 15, color: C.ink },
+  memberEmail: { fontSize: 12.5, color: C.muted },
+  statusLine: { fontSize: 12.5, color: C.muted, fontWeight: "600", marginTop: 10 },
+  actions: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 10 },
+  remind: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.sm, paddingHorizontal: 12, paddingVertical: 7 },
+  remindText: { fontWeight: "800", fontSize: 13, color: C.ink2 },
+  remove: { fontWeight: "800", fontSize: 13, color: "#DC2626" },
+});

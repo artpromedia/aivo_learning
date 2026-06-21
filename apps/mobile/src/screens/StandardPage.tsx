@@ -16,21 +16,30 @@ import { GradientButton } from "@mobile/components/ui";
  * moves to the header and KPIs/sections become multi-column (per MobileAppTablet.dc.html).
  */
 export function StandardPage({ tablet }: { tablet?: boolean }) {
-  const { role, screen } = useApp();
+  const { role, screen, setScreen, setDetail } = useApp();
   const t = useTranslations("mobile");
   const key = `pages.${role}.${screen}`;
   const page = t.raw<StandardPageData | undefined>(key);
   const r = useData<StandardPageData | null>(() => present<StandardPageData | null>(page ?? null), [key], null);
 
+  // Roster screens open a detail when a row is tapped (parity with web learner/student/client pages).
+  const rosterDetail = ["learners", "students"].includes(screen)
+    ? (item: { title: string }) => {
+        const id = /maya/i.test(item.title) ? "maya" : "liam";
+        setDetail({ kind: "learner", id, title: item.title });
+        setScreen("learner-detail");
+      }
+    : undefined;
+
   return (
     <DataState<StandardPageData | null> r={r} isEmpty={(d) => !d || ((d.kpis?.length ?? 0) === 0 && d.sections.length === 0)}>
-      {(d) => <Body data={d as StandardPageData} screen={screen} tablet={tablet} />}
+      {(d) => <Body data={d as StandardPageData} screen={screen} tablet={tablet} onItemPress={rosterDetail} />}
     </DataState>
   );
 }
 
 /** Pick the screen archetype so every role's nav screen gets its real layout. */
-function ScreenBody({ screen, data, tablet }: { screen: string; data: StandardPageData; tablet?: boolean }) {
+function ScreenBody({ screen, data, tablet, onItemPress }: { screen: string; data: StandardPageData; tablet?: boolean; onItemPress?: (item: { title: string }) => void }) {
   switch (screen) {
     case "messages": return <ThreadList sections={data.sections} />;
     case "calendar": return <Agenda sections={data.sections} />;
@@ -39,11 +48,11 @@ function ScreenBody({ screen, data, tablet }: { screen: string; data: StandardPa
     case "progress":
     case "iep":
     case "goals": return <ProgressList sections={data.sections} />;
-    default: return <SectionGrid sections={data.sections} tablet={tablet} />;
+    default: return <SectionGrid sections={data.sections} tablet={tablet} onItemPress={onItemPress} />;
   }
 }
 
-function Body({ data, screen, tablet }: { data: StandardPageData; screen: string; tablet?: boolean }) {
+function Body({ data, screen, tablet, onItemPress }: { data: StandardPageData; screen: string; tablet?: boolean; onItemPress?: (item: { title: string }) => void }) {
   const action = data.action ? <GradientButton label={data.action} onPress={() => Alert.alert(data.action as string)} /> : null;
   return (
     <View>
@@ -56,7 +65,7 @@ function Body({ data, screen, tablet }: { data: StandardPageData; screen: string
       </View>
 
       {data.kpis?.length ? <KpiGrid kpis={data.kpis} tablet={tablet} /> : null}
-      <ScreenBody screen={screen} data={data} tablet={tablet} />
+      <ScreenBody screen={screen} data={data} tablet={tablet} onItemPress={onItemPress} />
 
       {!tablet && action ? <View style={{ marginTop: 14 }}>{action}</View> : null}
     </View>

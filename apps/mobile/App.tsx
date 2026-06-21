@@ -21,6 +21,8 @@ import { Homework } from "@mobile/screens/Homework";
 import { TutorStage } from "@mobile/screens/TutorStage";
 import { Complete } from "@mobile/screens/Complete";
 import { StandardPage } from "@mobile/screens/StandardPage";
+import { LearnerDetail } from "@mobile/screens/LearnerDetail";
+import { CareTeam } from "@mobile/screens/CareTeam";
 
 /** Learner app — top header + card-driven navigation (no bottom bar), gated to the learner. */
 function LearnerApp({ tablet }: { tablet: boolean }) {
@@ -47,9 +49,13 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
 
 /** Adult roles — professional dashboard baseline (header + content), gated to the signed-in role. */
 function AdultApp({ tablet }: { tablet: boolean }) {
-  const { role, logout } = useApp();
+  const { role, screen, logout } = useApp();
   const [menu, setMenu] = React.useState(false);
   const nav = navFor(role);
+  const body =
+    screen === "learner-detail" ? <LearnerDetail tablet={tablet} /> :
+    screen === "care-team" ? <CareTeam tablet={tablet} /> :
+    <StandardPage tablet={tablet} />;
   return (
     <View style={{ flex: 1, backgroundColor: C.slateSurface }}>
       <View style={s.adultBar}>
@@ -60,7 +66,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
         </View>
       </View>
       <ScrollView contentContainerStyle={{ padding: tablet ? 28 : 18, paddingBottom: 120, maxWidth: 1120, width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false}>
-        <StandardPage tablet={tablet} />
+        {body}
       </ScrollView>
       <BottomTabs nav={nav} onMore={() => setMenu(true)} />
       <NavSheet role={role} open={menu} onClose={() => setMenu(false)} />

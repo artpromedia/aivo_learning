@@ -9,4 +9,5 @@ export { useResult } from "@/lib/api/useResult";
 export type {
   Result, Role, User, Tutor, TutorId, Kpi, RosterStudent, Invite, ID,
   Learner, Conversation, Report, Session, CalendarEvent, Notification,
+  LearnerEngagement, IEP, IEPGoal, MasteryMap, BrainProfile, TeamMember,
 } from "@/lib/contracts/types";
