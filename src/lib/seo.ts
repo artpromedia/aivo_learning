@@ -1,0 +1,96 @@
+/**
+ * Centralized SEO / GEO helpers.
+ *
+ * SITE_URL is used as the metadataBase so canonical, OpenGraph, and JSON-LD
+ * URLs resolve to absolute addresses. Override via NEXT_PUBLIC_SITE_URL.
+ */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://aivolearning.com").replace(/\/$/, "");
+export const SITE_NAME = "AIVO Learning";
+export const LEGAL_NAME = "Aivo AI Learning Technologies Inc.";
+
+/** Absolute URL for a site-relative path. */
+export const abs = (path: string) => (path.startsWith("http") ? path : `${SITE_URL}${path.startsWith("/") ? "" : "/"}${path}`);
+
+/** schema.org Organization node (stable @id so other nodes can reference it). */
+export function organizationSchema() {
+  return {
+    "@type": "Organization",
+    "@id": `${SITE_URL}/#organization`,
+    name: SITE_NAME,
+    legalName: LEGAL_NAME,
+    url: SITE_URL,
+    logo: abs("/assets/aivo-logo-purple.png"),
+    description:
+      "AIVO Learning is an adaptive AI learning platform built for neurodiverse K–8 learners, with a personalized Virtual Brain, 14 AI tutors, and IEP-aligned progress.",
+  };
+}
+
+/** schema.org WebSite node. */
+export function websiteSchema() {
+  return {
+    "@type": "WebSite",
+    "@id": `${SITE_URL}/#website`,
+    url: SITE_URL,
+    name: SITE_NAME,
+    publisher: { "@id": `${SITE_URL}/#organization` },
+  };
+}
+
+/** schema.org SoftwareApplication node describing the product. */
+export function softwareApplicationSchema() {
+  return {
+    "@type": "SoftwareApplication",
+    name: SITE_NAME,
+    applicationCategory: "EducationalApplication",
+    operatingSystem: "Web, iOS, Android",
+    description:
+      "Adaptive AI learning for neurodiverse K–8 learners: a personalized Virtual Brain, 14 AI tutors, and IEP-aligned progress for families, teachers, and districts.",
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+      description: "Families can start free with no credit card.",
+    },
+    publisher: { "@id": `${SITE_URL}/#organization` },
+  };
+}
+
+/** Build a BreadcrumbList from ordered [name, path] pairs. */
+export function breadcrumbSchema(items: { name: string; path: string }[]) {
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((it, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: it.name,
+      item: abs(it.path),
+    })),
+  };
+}
+
+/** Build a FAQPage from question/answer pairs. */
+export function faqSchema(items: { q: string; a: string }[]) {
+  return {
+    "@type": "FAQPage",
+    mainEntity: items.map((it) => ({
+      "@type": "Question",
+      name: it.q,
+      acceptedAnswer: { "@type": "Answer", text: it.a },
+    })),
+  };
+}
+
+/** Build a HowTo from ordered steps. */
+export function howToSchema(opts: { name: string; description: string; steps: { title: string; text: string }[] }) {
+  return {
+    "@type": "HowTo",
+    name: opts.name,
+    description: opts.description,
+    step: opts.steps.map((s, i) => ({
+      "@type": "HowToStep",
+      position: i + 1,
+      name: s.title,
+      text: s.text,
+    })),
+  };
+}

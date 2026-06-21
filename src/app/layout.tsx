@@ -3,6 +3,7 @@ import { Fredoka, Nunito, JetBrains_Mono, Quicksand } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { ToastProvider } from "@/components/primitives/Toast";
+import { SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 const fredoka = Fredoka({
@@ -33,7 +34,8 @@ const jetbrains = JetBrains_Mono({
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("common");
   return {
-    title: t("appName"),
+    metadataBase: new URL(SITE_URL),
+    title: { default: t("appName"), template: `%s · ${t("appName")}` },
     description: t("tagline"),
   };
 }

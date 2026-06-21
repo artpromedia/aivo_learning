@@ -2931,28 +2931,274 @@
       }
     ],
     "how": {
-      "eyebrow": "How it works",
-      "title": "How it works",
-      "sub": "From first hello to lasting progress",
-      "body": "A calm, four-step path that adapts to each learner — set up by a grown-up, driven by the child.",
-      "steps": [
+      "meta": {
+        "title": "How AIVO Works — Adaptive AI Learning for Neurodiverse K–8",
+        "description": "See how AIVO turns one short assessment into a private Virtual Brain, adapts 14 AI tutors in real time, and keeps families, teachers, and districts aligned with IEP-ready progress — privately and securely.",
+        "keywords": "adaptive learning platform, neurodiverse education, AI tutor, Virtual Brain, IEP goal tracking, special education software, COPPA, FERPA, WCAG 2.2 AA, SOC 2"
+      },
+      "breadcrumb": "How it works",
+      "hero": {
+        "eyebrow": "How it works",
+        "title": "One assessment. A Virtual Brain. A learning experience that adapts to every child.",
+        "sub": "AIVO builds a private model of how each learner learns, then lets 14 AI tutors teach to it — adapting pace, modality, and sensory load in real time, with IEP-aligned progress everyone can see.",
+        "ctaPrimary": "Start free",
+        "ctaPrimaryHref": "/signup",
+        "ctaSecondary": "Talk to our team",
+        "ctaSecondaryHref": "/contact",
+        "trust": "No credit card to start · Cancel anytime · Children's privacy by design",
+        "chips": [
+          "COPPA-aligned",
+          "FERPA-aligned",
+          "WCAG 2.2 AA",
+          "SOC 2 (in progress)",
+          "No third-party model training"
+        ],
+        "flow": [
+          {
+            "label": "Assessment",
+            "note": "A grown-up sets the stage"
+          },
+          {
+            "label": "Virtual Brain",
+            "note": "A living learner profile"
+          },
+          {
+            "label": "AI tutors",
+            "note": "Real-time adaptation"
+          },
+          {
+            "label": "Progress",
+            "note": "IEP-aligned insight"
+          }
+        ]
+      },
+      "answer": {
+        "eyebrow": "In short",
+        "q": "What is AIVO and how does it work?",
+        "a": "AIVO is an adaptive AI learning platform built for neurodiverse K–8 learners. A parent or teacher completes a short, calm assessment. AIVO uses it to build a Virtual Brain — a living model of how a child learns best — and 14 subject tutors adapt their pacing, examples, and sensory presentation to that profile in real time. Progress is mapped to IEP-style goals and shared with families, teachers, and schools. Learner data is never used to train third-party AI models.",
+        "facts": [
+          "Built for neurodiverse K–8 learners",
+          "14 subject tutors plus a Cloud Coach",
+          "Adapts pace, modality, and sensory load live",
+          "IEP-aligned goals and progress monitoring",
+          "COPPA- and FERPA-aligned; no ad tracking"
+        ]
+      },
+      "stats": [
         {
-          "title": "A grown-up sets the stage",
-          "body": "Parents or teachers complete a short, calm assessment about strengths, interests, sensory needs, and goals."
+          "value": "14",
+          "label": "AI subject tutors, plus a Cloud Coach"
         },
         {
-          "title": "AIVO builds a Virtual Brain",
-          "body": "A living profile of how the child learns best — shaped by the assessment and a gentle baseline discovery."
+          "value": "4 steps",
+          "label": "From first hello to lasting progress"
         },
         {
-          "title": "The child learns with a tutor",
-          "body": "Cloud Coach and 14 subject tutors adapt pacing, examples, and breaks in real time — no timers, no pressure."
+          "value": "WCAG 2.2 AA",
+          "label": "Accessibility target across the platform"
         },
         {
-          "title": "Everyone sees progress",
-          "body": "Clear dashboards and IEP-aligned goals keep families, teachers, and schools in sync on what is working."
+          "value": "Zero",
+          "label": "Learner records used to train third-party models"
         }
-      ]
+      ],
+      "steps": {
+        "title": "How it works, step by step",
+        "sub": "A calm, four-step path that adapts to each learner — set up by a grown-up, driven by the child.",
+        "items": [
+          {
+            "title": "A grown-up sets the stage",
+            "body": "Parents or teachers complete a short, calm assessment about strengths, interests, sensory needs, and goals — no testing pressure on the child.",
+            "detail": "It takes about ten minutes. Existing IEP goals can be imported or added so AIVO aligns with the plan a child already has.",
+            "outcome": "A starting picture of the learner"
+          },
+          {
+            "title": "AIVO builds a Virtual Brain",
+            "body": "AIVO turns the assessment and a gentle baseline discovery into a living profile of how the child learns best — pace, preferred modalities, and sensory comfort.",
+            "detail": "The Virtual Brain updates as the learner works, tuning difficulty, pacing, modality, and sensory presentation. It stays private to the learner and their guardians.",
+            "outcome": "A living, private learner model"
+          },
+          {
+            "title": "The child learns with a tutor",
+            "body": "Cloud Coach and 14 subject tutors teach to the Virtual Brain, adapting examples, pacing, and breaks in real time — no timers, no pressure.",
+            "detail": "Sensory-friendly modes reduce visual noise and motion, while human oversight, content filtering, and prompt minimization keep the experience safe.",
+            "outcome": "Real-time, personalized teaching"
+          },
+          {
+            "title": "Everyone sees progress",
+            "body": "Clear dashboards and IEP-aligned goals keep families, teachers, and schools in sync on what is working — and what to try next.",
+            "detail": "Progress monitoring maps to measurable goals, so reviews and reporting are grounded in evidence rather than guesswork.",
+            "outcome": "Shared, IEP-ready insight"
+          }
+        ]
+      },
+      "pillars": {
+        "title": "What powers the experience",
+        "sub": "The building blocks behind every adaptive session.",
+        "items": [
+          {
+            "title": "The Virtual Brain",
+            "body": "A per-learner model that captures how a child learns and tunes every session to it."
+          },
+          {
+            "title": "14 adaptive tutors",
+            "body": "Subject specialists that adjust pacing, examples, and modality to the learner in real time."
+          },
+          {
+            "title": "Sensory-aware design",
+            "body": "Calm, low-distraction modes with control over motion, contrast, and visual load."
+          },
+          {
+            "title": "IEP-aligned goals",
+            "body": "Map learning to measurable goals and monitor progress against the child's plan."
+          },
+          {
+            "title": "Insight dashboards",
+            "body": "Plain-language progress for families and standards-aligned views for educators."
+          },
+          {
+            "title": "Human-in-the-loop AI",
+            "body": "Oversight, content filtering, and no third-party model training on learner data."
+          }
+        ]
+      },
+      "flow": {
+        "title": "Where your data goes — and where it doesn't",
+        "sub": "Personalization that stays private by design.",
+        "steps": [
+          {
+            "title": "Collected with consent",
+            "body": "Assessment and learning signals are gathered with parent or school authorization."
+          },
+          {
+            "title": "Used to personalize",
+            "body": "Those signals power the learner's Virtual Brain and the tutors' real-time adaptation."
+          },
+          {
+            "title": "Kept private",
+            "body": "Learner data is encrypted in transit and at rest, and is never sold or rented."
+          },
+          {
+            "title": "Never trains outside models",
+            "body": "We do not use learner data to train or fine-tune any third-party foundation model."
+          }
+        ]
+      },
+      "enterprise": {
+        "eyebrow": "For schools & districts",
+        "title": "Built for the enterprise from day one",
+        "sub": "The security, compliance, and controls that procurement and IT teams expect.",
+        "items": [
+          {
+            "title": "Privacy & compliance",
+            "body": "COPPA- and FERPA-aligned, with a District Agreement and DPA available for institutions."
+          },
+          {
+            "title": "Security",
+            "body": "Encryption in transit and at rest, MFA and role-based access, and a SOC 2 program in progress."
+          },
+          {
+            "title": "SSO & rostering",
+            "body": "Sign-in and class rostering designed to fit district identity and roster systems."
+          },
+          {
+            "title": "Accessibility",
+            "body": "A WCAG 2.2 AA target across the platform, with VPAT documentation available on request."
+          },
+          {
+            "title": "Admin controls",
+            "body": "Role-based dashboards for teachers, schools, and districts with the right visibility at each level."
+          },
+          {
+            "title": "Data governance",
+            "body": "Clear retention, de-identification, and sub-processor practices documented in our Trust Center."
+          }
+        ],
+        "links": [
+          {
+            "label": "For schools & districts",
+            "href": "/for-schools"
+          },
+          {
+            "label": "Security",
+            "href": "/security"
+          },
+          {
+            "label": "Trust Center",
+            "href": "/trust"
+          }
+        ]
+      },
+      "audiences": {
+        "title": "Who AIVO is for",
+        "sub": "One adaptive platform, tailored to each person who supports a learner.",
+        "items": [
+          {
+            "title": "Families",
+            "body": "Set up a calm, private learning space and follow progress in plain language.",
+            "href": "/for-families",
+            "cta": "For families"
+          },
+          {
+            "title": "Teachers",
+            "body": "Differentiate without extra prep and keep instruction aligned to each learner's goals.",
+            "href": "/for-schools",
+            "cta": "For educators"
+          },
+          {
+            "title": "Schools & districts",
+            "body": "Deploy with the privacy, security, and reporting your institution requires.",
+            "href": "/for-schools",
+            "cta": "For schools"
+          }
+        ]
+      },
+      "faq": {
+        "title": "Frequently asked questions",
+        "sub": "Quick answers to what families, educators, and IT teams ask most.",
+        "items": [
+          {
+            "q": "What is a Virtual Brain?",
+            "a": "A Virtual Brain is AIVO's per-learner model of how a child learns best — their pace, preferred modalities, and sensory comfort. It is built from a short assessment and a gentle baseline, updates as the learner works, and stays private to the learner and their guardians."
+          },
+          {
+            "q": "How does AIVO personalize learning?",
+            "a": "AIVO's 14 subject tutors teach to the Virtual Brain, adjusting difficulty, pacing, examples, modality, and sensory presentation in real time. There are no timers or time pressure, and sensory-friendly modes reduce visual noise and motion."
+          },
+          {
+            "q": "Is AIVO suitable for neurodiverse learners?",
+            "a": "Yes. AIVO is engineered for neurodiverse K–8 learners, with calm, low-distraction design, sensory controls, and IEP-aligned goals so learning fits the plan a child already has."
+          },
+          {
+            "q": "Does AIVO use my child's data to train AI models?",
+            "a": "No. AIVO does not use personally identifiable learner data — including chats, assessments, or learning data — to train, fine-tune, or improve any third-party AI foundation model, and learner data is never sold or rented."
+          },
+          {
+            "q": "Is AIVO COPPA and FERPA compliant?",
+            "a": "AIVO is built to align with COPPA and FERPA. For institutions, AIVO acts as a school official under FERPA and offers a District Agreement and Data Processing Addendum. See the Privacy Policy and Trust Center for details."
+          },
+          {
+            "q": "How does AIVO support IEPs?",
+            "a": "Families and schools can align learning to IEP-style goals and monitor progress against them, so reviews and reporting are grounded in measurable evidence."
+          },
+          {
+            "q": "How do schools and districts deploy AIVO?",
+            "a": "AIVO supports school and district rollout with SSO and rostering, role-based admin controls, security and accessibility documentation, and a DPA — so IT and procurement teams can adopt it with confidence."
+          },
+          {
+            "q": "How much does AIVO cost?",
+            "a": "Families can start free with no credit card. School and district pricing is tailored to size and needs — see the pricing page or talk to our team."
+          }
+        ]
+      },
+      "cta": {
+        "title": "See how AIVO adapts to your learner",
+        "body": "Start free in minutes, or talk to our team about a school or district rollout.",
+        "primary": "Start free",
+        "primaryHref": "/signup",
+        "secondary": "Talk to our team",
+        "secondaryHref": "/contact"
+      }
     },
     "tutorsPage": {
       "eyebrow": "Meet the AI tutors",
