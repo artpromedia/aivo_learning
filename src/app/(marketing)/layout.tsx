@@ -42,16 +42,16 @@ export default async function MarketingLayout({ children }: { children: React.Re
   return (
     <div className="min-h-screen bg-white text-[#1C1733]">
       <header className="sticky top-0 z-40 border-b border-[#ECE7F6] bg-white/85 backdrop-blur">
-        <div className="mx-auto flex h-[68px] max-w-[1200px] items-center gap-7 px-6">
+        <div className="relative mx-auto flex h-[68px] max-w-[1200px] items-center justify-between px-6">
           <Link href="/" className="shrink-0"><img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-8 w-auto" /></Link>
-          <nav className="hidden items-center gap-6 md:flex">
+          <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-6 md:flex">
             <Link href="/how-it-works" className="text-sm font-bold text-[#5B5470] hover:text-primary">{t("nav.howItWorks")}</Link>
             <Link href="/tutors" className="text-sm font-bold text-[#5B5470] hover:text-primary">{t("nav.tutors")}</Link>
             <Link href="/for-families" className="text-sm font-bold text-[#5B5470] hover:text-primary">{t("nav.families")}</Link>
             <Link href="/for-schools" className="text-sm font-bold text-[#5B5470] hover:text-primary">{t("nav.schools")}</Link>
             <Link href="/pricing" className="text-sm font-bold text-[#5B5470] hover:text-primary">{t("nav.pricing")}</Link>
           </nav>
-          <div className="ml-auto flex items-center gap-3">
+          <div className="flex items-center gap-3">
             <Link href="/signin" className="text-sm font-bold text-[#5B5470] hover:text-primary">{t("nav.login")}</Link>
             <Link href="/signup" className="rounded-pill bg-gradient-primary px-4 py-2 text-sm font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("nav.getStarted")}</Link>
           </div>

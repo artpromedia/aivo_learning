@@ -2,7 +2,7 @@ import * as React from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { Sparkles, ShieldCheck, Check, Play, ArrowRight, Star } from "lucide-react";
+import { Sparkles, ShieldCheck, Check, Play, ArrowRight, Star, BookOpen, PenLine, Calculator, GraduationCap } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
 import { NewsletterForm } from "@/components/marketing/NewsletterForm";
@@ -19,6 +19,13 @@ export default async function MarketingLandingPage() {
   const compliance = t.raw("hero.compliance") as string[];
   const tiles = t.raw("hero.chat.tiles") as string[];
   const ECO_TINT = ["text-pink-500", "text-sky-500", "text-teal-600"];
+  // Icons for the hero chat tiles (matches the reference design: Reading / Writing / Math / Study Skills).
+  const TILE_META = [
+    { Icon: BookOpen, tint: "bg-[#F3EEFE]", fg: "text-primary" },
+    { Icon: PenLine, tint: "bg-[#E6F7F4]", fg: "text-teal-600" },
+    { Icon: Calculator, tint: "bg-[#FEF7E6]", fg: "text-amber-600" },
+    { Icon: GraduationCap, tint: "bg-[#FCE7F3]", fg: "text-pink-600" },
+  ];
 
   return (
     <>
@@ -45,25 +52,43 @@ export default async function MarketingLandingPage() {
 
           {/* chat preview */}
           <div className="relative">
-            <div className="rounded-[26px] border border-[#EFE7DB] bg-white/90 p-6 shadow-[0_24px_60px_-28px_rgba(124,58,237,0.34)] backdrop-blur">
+            {/* Cloud coach peeking from the top-right with a speech bubble (per the reference design). */}
+            <div className="pointer-events-none absolute -right-2 -top-10 z-10 flex items-start gap-1.5 sm:-right-6">
+              <div className="mt-1 max-w-[160px] rounded-[14px] rounded-br-sm border border-[#E6DFF6] bg-white px-3 py-2 text-[11px] font-semibold leading-snug text-muted shadow-[0_12px_26px_-14px_rgba(124,58,237,0.45)]">{t("hero.chat.bubble")}</div>
+              <img src="/assets/mascot-coach.png" alt="" className="size-[72px] shrink-0 drop-shadow-[0_14px_22px_rgba(124,58,237,0.28)]" aria-hidden />
+            </div>
+            <div className="rounded-[26px] border border-[#EFE7DB] bg-white/95 p-6 shadow-[0_24px_60px_-28px_rgba(124,58,237,0.34)] backdrop-blur">
               <div className="flex items-center gap-3">
-                <img src="/assets/mascot-coach.png" alt="" className="size-12 shrink-0" aria-hidden />
+                <div className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/12 font-heading text-base font-bold text-primary" aria-hidden>J</div>
                 <div><div className="font-heading text-base font-bold text-ink">{t("hero.chat.greeting")}</div><div className="text-[12.5px] text-muted">{t("hero.chat.tagline")}</div></div>
               </div>
-              <div className="mt-4 rounded-2xl bg-[#F6F1FE] p-3.5 text-sm font-semibold text-[#3A2E5E]">{t("hero.chat.prompt")}</div>
+              <div className="mt-4 text-sm font-bold text-ink">{t("hero.chat.prompt")}</div>
               <div className="mt-3 grid grid-cols-2 gap-2.5">
-                {tiles.map((tile) => <div key={tile} className="rounded-xl border border-subtle bg-white px-3 py-2.5 text-[13px] font-extrabold text-ink">{tile}</div>)}
+                {tiles.map((tile, i) => {
+                  const { Icon, tint, fg } = TILE_META[i] ?? TILE_META[0];
+                  return (
+                    <div key={tile} className="flex items-center gap-2.5 rounded-xl border border-subtle bg-white px-3 py-2.5">
+                      <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${tint}`}><Icon className={`size-[18px] ${fg}`} aria-hidden /></span>
+                      <span className="text-[13px] font-extrabold text-ink">{tile}</span>
+                    </div>
+                  );
+                })}
               </div>
-              <div className="mt-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
+              <div className="mt-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4">
                 <div className="flex items-center justify-between">
-                  <div className="text-[13px] font-extrabold text-teal-700">{t("hero.chat.progressTitle")}</div>
+                  <div className="text-[13px] font-extrabold text-ink">{t("hero.chat.progressTitle")}</div>
                   <span className="rounded-pill bg-emerald-100 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-700">{t("hero.chat.onTrack")}</span>
                 </div>
-                <p className="mt-1.5 text-[12.5px] leading-relaxed text-teal-800">{t("hero.chat.progressNote")}</p>
-              </div>
-              <div className="mt-3 flex gap-2.5">
-                <img src="/assets/mascot-coach.png" alt="" className="size-9 shrink-0 self-start" aria-hidden />
-                <div className="rounded-[4px_16px_16px_16px] border border-[#E6DFF6] bg-[#F6F1FE] px-3.5 py-2.5 text-[12.5px] font-semibold text-[#3A2E5E]">{t("hero.chat.bubble")}</div>
+                <div className="mt-2.5 flex items-center gap-4">
+                  <div className="relative size-16 shrink-0">
+                    <svg viewBox="0 0 36 36" className="size-16 -rotate-90" aria-hidden>
+                      <circle cx="18" cy="18" r="15.5" fill="none" stroke="#D9F2E8" strokeWidth="4" />
+                      <circle cx="18" cy="18" r="15.5" fill="none" stroke="#0D9488" strokeWidth="4" strokeLinecap="round" strokeDasharray="97.4" strokeDashoffset="27.3" />
+                    </svg>
+                    <span className="absolute inset-0 grid place-items-center font-heading text-[15px] font-bold text-ink">72%</span>
+                  </div>
+                  <p className="text-[12.5px] leading-relaxed text-teal-800">{t("hero.chat.progressNote")}</p>
+                </div>
               </div>
             </div>
           </div>
