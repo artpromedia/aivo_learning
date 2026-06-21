@@ -33,6 +33,11 @@ import { CaregiverHome } from "@mobile/screens/CaregiverHome";
 import { Billing } from "@mobile/screens/Billing";
 import { ChangePassword } from "@mobile/screens/ChangePassword";
 
+/** Tablet content caps per the spec: grids/dashboards stay wide (1040), reading/detail/list
+ *  screens cap at 760 so content doesn't stretch across empty gutters. */
+const WIDE_SCREENS = new Set(["home", "tutors", "stages", "rewards", "badges", "play", "learners", "students"]);
+const contentWidth = (screen: string) => (WIDE_SCREENS.has(screen) ? 1040 : 760);
+
 /** Learner app — header + card-driven nav on phone; left nav rail + capped 2-col on tablet.
  *  Background and chrome re-theme by age tier (Soft Meadow / Study Treehouse / Focus Studio). */
 function LearnerApp({ tablet }: { tablet: boolean }) {
@@ -57,7 +62,7 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
         <NavRail role="learner" tier={theme} />
         <View style={{ flex: 1 }}>
           <LearnerHeader tablet />
-          <ScrollView contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: 1080, width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false}>
+          <ScrollView contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: contentWidth(screen), width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false}>
             {body}
           </ScrollView>
         </View>
@@ -101,7 +106,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
         <NavRail role={role} />
         <View style={{ flex: 1 }}>
           {header}
-          <ScrollView contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: 1080, width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false}>
+          <ScrollView contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: contentWidth(screen), width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false}>
             {body}
           </ScrollView>
         </View>
