@@ -1,0 +1,110 @@
+# =============================================================================
+# Argo Rollouts — web-learner canary (P3 resilience: progressive delivery)
+# =============================================================================
+# Replaces the plain `web-learner` Deployment (app.aivolearning.com — the highest
+# traffic surface, see web-ingress.yaml) with a canary Rollout that:
+#   1. shifts traffic in steps (10 → 25 → 50 → 100 %) via the ingress-nginx
+#      traffic router on the existing `aivo-web-ingress`,
+#   2. gates promotion on the bff-success-rate + bff-latency-p95 AnalysisTemplates,
+#   3. AUTO-ABORTS (instant rollback to stable) the moment an analysis fails.
+#
+# ADOPTION: this is delivered as an opt-in artifact and is NOT wired into
+# infra/k8s/overlays/hetzner/kustomization.yaml. To adopt: install the Argo
+# Rollouts controller, remove the web-learner Deployment from kustomize, and apply
+# infra/rollouts/. The same pattern clones to web-teacher / web-admin by changing
+# the names + surface arg. Image name matches the overlay's image rewrite map
+# (aivo/web-learner → ghcr.io/artpromedia/aivo-web-learner).
+# -----------------------------------------------------------------------------
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: web-learner
+  namespace: aivo-prod
+  labels:
+    app: web-learner
+    app.kubernetes.io/part-of: aivo-platform
+    aivo.dev/component: progressive-delivery
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels: { app: web-learner }
+  template:
+    metadata:
+      labels: { app: web-learner }
+    spec:
+      containers:
+        - name: app
+          image: aivo/web-learner:latest # overlay rewrites → ghcr.io/artpromedia/aivo-web-learner
+          ports: [{ name: http, containerPort: 3000 }]
+          readinessProbe:
+            httpGet: { path: /api/health, port: http }
+            initialDelaySeconds: 5
+          livenessProbe:
+            httpGet: { path: /api/health, port: http }
+            initialDelaySeconds: 15
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: "1", memory: 1Gi }
+  strategy:
+    canary:
+      canaryService: web-learner-canary
+      stableService: web-learner
+      # ingress-nginx is the cluster's ingress controller; Argo manages a shadow
+      # canary ingress off the existing stable one to weight traffic.
+      trafficRouting:
+        nginx:
+          stableIngress: aivo-web-ingress
+      # Background analysis runs for the whole rollout; a breach aborts immediately
+      # rather than only at the discrete gate below.
+      analysis:
+        templates:
+          - templateName: bff-success-rate
+          - templateName: bff-latency-p95
+        startingStep: 1
+        args:
+          - name: service-name
+            value: web-learner-canary
+          - name: surface
+            value: "learner.*"
+      abortScaleDownDelaySeconds: 30
+      steps:
+        - setWeight: 10
+        - pause: { duration: 5m }
+        # Hard gate at 10% before widening: 5 readings of both SLOs must pass.
+        - analysis:
+            templates:
+              - templateName: bff-success-rate
+              - templateName: bff-latency-p95
+            args:
+              - name: service-name
+                value: web-learner-canary
+              - name: surface
+                value: "learner.*"
+        - setWeight: 25
+        - pause: { duration: 5m }
+        - setWeight: 50
+        - pause: { duration: 5m }
+        - setWeight: 100
+---
+# Stable + canary Services. Argo injects the rollouts-pod-template-hash into each
+# Service's selector at runtime; the base selector only needs the app label.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-learner
+  namespace: aivo-prod
+  labels: { app: web-learner }
+spec:
+  selector: { app: web-learner }
+  ports: [{ name: http, port: 3000, targetPort: http }]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-learner-canary
+  namespace: aivo-prod
+  labels: { app: web-learner }
+spec:
+  selector: { app: web-learner }
+  ports: [{ name: http, port: 3000, targetPort: http }]

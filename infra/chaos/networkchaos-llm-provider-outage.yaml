@@ -1,0 +1,32 @@
+# =============================================================================
+# Chaos Mesh — LLM provider outage (proves graceful degradation)  [STAGING ONLY]
+# =============================================================================
+# Blackhole egress from the AI workloads to the external LLM providers for 5
+# minutes. The baseline pipeline must fall back to the Sprint-3 fallback bank
+# rather than erroring: watch that `aivo_baseline_fallback_total` rises while
+# `aivo_baseline_shipped_total` keeps climbing and no 5xx storm appears. This is
+# the failure the `BaselineFallbackRateHigh` alert is designed to catch.
+# -----------------------------------------------------------------------------
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: llm-provider-outage
+  namespace: aivo-staging
+  labels:
+    app.kubernetes.io/part-of: aivo-platform
+    aivo.dev/component: chaos
+spec:
+  action: partition
+  direction: to
+  mode: all
+  selector:
+    namespaces:
+      - aivo-staging
+    expressionSelectors:
+      - { key: app, operator: In, values: [ai-orchestrator, ai-inference-svc, baseline-svc] }
+  # External provider endpoints become unreachable; everything else stays up.
+  externalTargets:
+    - api.anthropic.com
+    - generativelanguage.googleapis.com
+    - api.openai.com
+  duration: "5m"

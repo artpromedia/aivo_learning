@@ -1,0 +1,136 @@
+# Resilience, backup/DR & progressive delivery (P3)
+
+Operational resilience for AIVO Learning, ported/adapted from `aivo-virtual-brain`
+and wired to **this** platform's real signals (the `aivo_bff_latency_seconds_bucket`
+SLO histogram, the `aivo-web-ingress` ingress-nginx router, the `aivo-prod` /
+`aivo-monitoring` / `aivo-staging` namespaces, and Postgres on Server 1).
+
+Three pillars:
+
+1. **Backup + restore verification** — `infra/backup/`
+2. **Progressive delivery with auto-rollback** — `infra/rollouts/`
+3. **Chaos experiments** — `infra/chaos/`
+
+---
+
+## 1. Backup & disaster recovery
+
+### Targets
+
+| Objective | Target | How it's met |
+|---|---|---|
+| **RPO** (max data loss) | ≤ 5 min | pgBackRest WAL archiving streams continuously; incremental backups hourly. |
+| **RTO** (max time to recover) | ≤ 60 min | `restore` of the latest full+diff+incr set + WAL replay; rehearsed daily so the path is warm. |
+| Backup durability | 4 fulls retained, S3 + KMS | `RETENTION_FULL=4`; bucket is versioned + SSE-KMS encrypted. |
+
+### Schedule (`infra/backup/pgbackrest.sh`)
+
+| Verb | Cadence | Command |
+|---|---|---|
+| `stanza-create` | once | `pgbackrest.sh stanza-create` |
+| `full` | weekly | `pgbackrest.sh full` |
+| `diff` | daily | `pgbackrest.sh diff` |
+| `incr` | hourly | `pgbackrest.sh incr` |
+| `check` | hourly | `pgbackrest.sh check` (repo + archive health) |
+
+Backups land in `s3://$BACKUP_BUCKET`, KMS-encrypted (`$KMS_KEY_ID`), compressed,
+with point-in-time recovery available across the retained window.
+
+### Restore verification — the part most teams skip
+
+"We have backups" only becomes "we can recover" if a restore is proven. The
+`backup-restore-verify` CronJob (`infra/backup/restore-verify-cronjob.yaml`) runs
+`infra/backup/verify-restore.sh` **daily at 04:00 UTC**:
+
+1. Restore the latest backup into a throwaway `verify_<timestamp>` database.
+2. Assert the spine tables exist and are readable: `tenants`, `learners`,
+   `iep_profiles`, `audit_events`.
+3. Assert the **audit hash-chain is contiguous** (no `seq` gaps per tenant) — this
+   doubles as a tamper / restore-corruption probe.
+4. Drop the throwaway DB (cleanup trap) and exit non-zero on any failure so it
+   pages.
+
+A green run every morning is the evidence the RTO above is real.
+
+### Manual restore drill (run quarterly)
+
+```bash
+# 1. Inspect what's recoverable
+pgbackrest --stanza=aivo info
+
+# 2. Restore latest into a scratch cluster (or PITR to a timestamp)
+pgbackrest --stanza=aivo --delta restore
+#   point-in-time:  --type=time --target="2026-06-21 09:00:00+00"
+
+# 3. Start Postgres, then sanity-check the spine + audit chain
+bash infra/backup/verify-restore.sh
+```
+
+---
+
+## 2. Progressive delivery (Argo Rollouts)
+
+`infra/rollouts/` turns a deploy from "flip all pods, hope" into a measured canary
+that **rolls itself back** on an SLO breach.
+
+### How `web-learner` ships a new version
+
+`web-learner-rollout.yaml` (canary strategy, ingress-nginx traffic routing on
+`aivo-web-ingress`):
+
+```
+10%  ── pause 5m ── ANALYSIS GATE ── 25% ── pause 5m ── 50% ── pause 5m ── 100%
+                         │
+        success-rate >= 99%  AND  p95 latency <= 500ms
+        (5 readings; 2 consecutive breaches → ABORT → 100% back to stable)
+```
+
+A **background** analysis also runs for the whole rollout (`startingStep: 1`), so a
+regression at any weight aborts immediately rather than only at the discrete gate.
+
+### Gates (`analysis-templates.yaml`)
+
+| Template | Signal | SLO | Source |
+|---|---|---|---|
+| `bff-success-rate` | non-5xx ratio on the canary Service | ≥ 99% | `nginx_ingress_controller_requests` (ingress-nginx) |
+| `bff-latency-p95` | p95 BFF latency for `surface=~"learner.*"` | ≤ 500 ms | `aivo_bff_latency_seconds_bucket` (matches `aivo-slo-alerts.yaml`) |
+
+Both query Prometheus at
+`prometheus-operated.aivo-monitoring.svc.cluster.local:9090` (confirm the service
+name for your kube-prometheus install).
+
+### Adoption
+
+Delivered opt-in — **not** wired into the hetzner kustomization. To adopt: install
+the Argo Rollouts controller, remove the `web-learner` Deployment from kustomize,
+`kubectl apply -f infra/rollouts/`. Clone to `web-teacher` / `web-admin` by
+changing the names and the `surface` arg. Manual controls:
+
+```bash
+kubectl argo rollouts get rollout web-learner -n aivo-prod --watch
+kubectl argo rollouts promote web-learner -n aivo-prod   # skip a pause
+kubectl argo rollouts abort   web-learner -n aivo-prod   # force rollback
+```
+
+---
+
+## 3. Chaos engineering (`infra/chaos/`, staging only)
+
+Continuously prove the resilience properties instead of assuming them. All
+manifests target `aivo-staging`; see `infra/chaos/README.md`.
+
+| Experiment | Proves | Expected behaviour |
+|---|---|---|
+| `podchaos-pod-kill.yaml` (recurring) | High availability | Surviving replica serves; killed pod reschedules; no user-visible outage. |
+| `networkchaos-llm-provider-outage.yaml` | Graceful degradation | Baseline falls back to the Sprint-3 bank; `aivo_baseline_fallback_total` rises, no 5xx storm. |
+| `networkchaos-db-partition.yaml` | Fail-closed isolation | BFF returns 5xx / denies; **no** stale or cross-tenant data served; audit chain intact on recovery. |
+
+---
+
+## Verification status
+
+These are infrastructure manifests + scripts; they are validated for **syntax**
+here (`bash -n` on the scripts, YAML parse on every manifest). End-to-end
+behaviour requires the live cluster + controllers (Argo Rollouts, Chaos Mesh,
+pgBackRest image, kube-prometheus). Each file documents the controller it needs and
+the signal it asserts so a reviewer can wire it without guesswork.

@@ -1,0 +1,77 @@
+# =============================================================================
+# Argo Rollouts — AnalysisTemplates (P3 resilience: progressive delivery gates)
+# =============================================================================
+# Reusable, parameterised templates that a Rollout references to decide whether a
+# canary is healthy enough to promote. If a template's metric breaches its SLO for
+# `failureLimit` consecutive measurements, the AnalysisRun fails → the Rollout
+# auto-aborts and shifts 100% of traffic back to the stable ReplicaSet.
+#
+# Ported from aivo-virtual-brain and adapted to THIS platform's real signals:
+#   * success-rate  → nginx ingress controller metrics (the cluster runs
+#                     ingress-nginx; see infra/k8s/overlays/hetzner/web-ingress.yaml)
+#   * latency-p95   → aivo_bff_latency_seconds_bucket, the BFF SLO histogram already
+#                     alerted on in infra/prometheus/aivo-slo-alerts.yaml
+#
+# Prometheus address assumes the kube-prometheus-stack default service in the
+# aivo-monitoring namespace (where aivo-slo-alerts.yaml's PrometheusRule lives).
+# Confirm the service name for your install (`kubectl -n aivo-monitoring get svc`).
+# -----------------------------------------------------------------------------
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: bff-success-rate
+  namespace: aivo-prod
+  labels:
+    app.kubernetes.io/part-of: aivo-platform
+    aivo.dev/component: progressive-delivery
+spec:
+  args:
+    - name: service-name # the canary Service, e.g. web-learner-canary
+  metrics:
+    - name: success-rate
+      interval: 1m
+      count: 5 # five good readings before promotion continues
+      # Non-5xx ratio over the canary Service must stay at/above 99%.
+      successCondition: "result[0] >= 0.99"
+      failureLimit: 2 # two breaches in a row → abort + rollback
+      provider:
+        prometheus:
+          address: http://prometheus-operated.aivo-monitoring.svc.cluster.local:9090
+          query: |
+            sum(rate(
+              nginx_ingress_controller_requests{service="{{args.service-name}}",status!~"5.."}[2m]
+            ))
+            /
+            sum(rate(
+              nginx_ingress_controller_requests{service="{{args.service-name}}"}[2m]
+            ))
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: bff-latency-p95
+  namespace: aivo-prod
+  labels:
+    app.kubernetes.io/part-of: aivo-platform
+    aivo.dev/component: progressive-delivery
+spec:
+  args:
+    - name: surface # PromQL regex over the surface label, e.g. "learner.*"
+  metrics:
+    - name: latency-p95
+      interval: 1m
+      count: 5
+      # p95 BFF latency must stay under 500 ms — matches the SchoolDashboardP95Slow
+      # threshold in infra/prometheus/aivo-slo-alerts.yaml.
+      successCondition: "result[0] <= 0.5"
+      failureLimit: 2
+      provider:
+        prometheus:
+          address: http://prometheus-operated.aivo-monitoring.svc.cluster.local:9090
+          query: |
+            histogram_quantile(
+              0.95,
+              sum by (le) (
+                rate(aivo_bff_latency_seconds_bucket{surface=~"{{args.surface}}"}[2m])
+              )
+            )
