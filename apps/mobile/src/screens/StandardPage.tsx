@@ -6,6 +6,7 @@ import { useData, present } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
 import { KpiGrid, SectionGrid, type StandardPageData } from "@mobile/components/content";
+import { ThreadList, Agenda, DocumentList, SettingsList, ProgressList } from "@mobile/components/archetypes";
 import { GradientButton } from "@mobile/components/ui";
 
 /**
@@ -23,12 +24,26 @@ export function StandardPage({ tablet }: { tablet?: boolean }) {
 
   return (
     <DataState<StandardPageData | null> r={r} isEmpty={(d) => !d || ((d.kpis?.length ?? 0) === 0 && d.sections.length === 0)}>
-      {(d) => <Body data={d as StandardPageData} tablet={tablet} />}
+      {(d) => <Body data={d as StandardPageData} screen={screen} tablet={tablet} />}
     </DataState>
   );
 }
 
-function Body({ data, tablet }: { data: StandardPageData; tablet?: boolean }) {
+/** Pick the screen archetype so every role's nav screen gets its real layout. */
+function ScreenBody({ screen, data, tablet }: { screen: string; data: StandardPageData; tablet?: boolean }) {
+  switch (screen) {
+    case "messages": return <ThreadList sections={data.sections} />;
+    case "calendar": return <Agenda sections={data.sections} />;
+    case "reports": return <DocumentList sections={data.sections} />;
+    case "settings": return <SettingsList sections={data.sections} />;
+    case "progress":
+    case "iep":
+    case "goals": return <ProgressList sections={data.sections} />;
+    default: return <SectionGrid sections={data.sections} tablet={tablet} />;
+  }
+}
+
+function Body({ data, screen, tablet }: { data: StandardPageData; screen: string; tablet?: boolean }) {
   const action = data.action ? <GradientButton label={data.action} onPress={() => Alert.alert(data.action as string)} /> : null;
   return (
     <View>
@@ -41,7 +56,7 @@ function Body({ data, tablet }: { data: StandardPageData; tablet?: boolean }) {
       </View>
 
       {data.kpis?.length ? <KpiGrid kpis={data.kpis} tablet={tablet} /> : null}
-      <SectionGrid sections={data.sections} tablet={tablet} />
+      <ScreenBody screen={screen} data={data} tablet={tablet} />
 
       {!tablet && action ? <View style={{ marginTop: 14 }}>{action}</View> : null}
     </View>

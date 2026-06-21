@@ -48,7 +48,7 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
   );
 
   const homework = (
-    <Pressable onPress={() => setScreen("stage")} accessibilityRole="button">
+    <Pressable onPress={() => setScreen("homework")} accessibilityRole="button">
       <LinearGradient colors={HOMEWORK_WASH} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.homework}>
         <Text style={{ fontSize: 30 }}>📸</Text>
         <View style={{ flex: 1 }}>
