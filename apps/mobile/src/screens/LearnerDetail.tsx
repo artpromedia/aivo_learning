@@ -69,11 +69,23 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                 ))}
               </ScrollView>
 
-              {tab === "overview" && <Overview eng={eng.data} iep={iep.data} brain={brain.data} />}
-              {tab === "goals" && <Goals iep={iep.data} />}
-              {tab === "progress" && <Progress mas={mas.data} />}
-              {tab === "brain" && <Brain brain={brain.data} name={learner!.firstName} />}
-              {tab === "team" && <Team team={team.data} name={learner!.firstName} onManage={() => setScreen("care-team")} />}
+              {(() => {
+                const main =
+                  tab === "overview" ? (tablet ? <OverviewKpis eng={eng.data} /> : <Overview eng={eng.data} iep={iep.data} brain={brain.data} />) :
+                  tab === "goals" ? <Goals iep={iep.data} /> :
+                  tab === "progress" ? <Progress mas={mas.data} /> :
+                  tab === "brain" ? <Brain brain={brain.data} name={learner!.firstName} /> :
+                  <Team team={team.data} name={learner!.firstName} onManage={() => setScreen("care-team")} />;
+                if (tablet) {
+                  return (
+                    <View style={{ flexDirection: "row", gap: 16, alignItems: "flex-start" }}>
+                      <View style={{ flex: 1.5, minWidth: 0 }}>{main}</View>
+                      <View style={{ flex: 1, minWidth: 0 }}><RailCards iep={iep.data} brain={brain.data} /></View>
+                    </View>
+                  );
+                }
+                return main;
+              })()}
             </>
           );
         }}
@@ -82,7 +94,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
   );
 }
 
-function Overview({ eng, iep, brain }: { eng?: LearnerEngagement; iep?: IEP; brain?: BrainProfile }) {
+function OverviewKpis({ eng }: { eng?: LearnerEngagement }) {
   const kpis = [
     { label: "Day streak", value: String(eng?.currentStreakDays ?? 0), sub: "🔥 keep going" },
     { label: "Lessons today", value: String(eng?.lessonsToday ?? 0), sub: "in progress" },
@@ -90,16 +102,22 @@ function Overview({ eng, iep, brain }: { eng?: LearnerEngagement; iep?: IEP; bra
     { label: "Stars", value: String(eng?.stars ?? 0), sub: "earned" },
   ];
   return (
+    <View style={s.kpiRow}>
+      {kpis.map((k) => (
+        <View key={k.label} style={s.kpi}>
+          <Text style={s.kpiLabel}>{k.label}</Text>
+          <Text style={s.kpiValue}>{k.value}</Text>
+          <Text style={s.kpiSub}>{k.sub}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Focus areas / what's working / accommodations — inline on phone, a right rail on tablet. */
+function RailCards({ iep, brain }: { iep?: IEP; brain?: BrainProfile }) {
+  return (
     <View style={{ gap: 14 }}>
-      <View style={s.kpiRow}>
-        {kpis.map((k) => (
-          <View key={k.label} style={s.kpi}>
-            <Text style={s.kpiLabel}>{k.label}</Text>
-            <Text style={s.kpiValue}>{k.value}</Text>
-            <Text style={s.kpiSub}>{k.sub}</Text>
-          </View>
-        ))}
-      </View>
       <Card>
         <Text style={s.cardHead}>Our focus areas</Text>
         {(brain?.supportAreas ?? []).map((a) => (
@@ -120,6 +138,15 @@ function Overview({ eng, iep, brain }: { eng?: LearnerEngagement; iep?: IEP; bra
           ))}
         </View>
       </Card>
+    </View>
+  );
+}
+
+function Overview({ eng, iep, brain }: { eng?: LearnerEngagement; iep?: IEP; brain?: BrainProfile }) {
+  return (
+    <View style={{ gap: 14 }}>
+      <OverviewKpis eng={eng} />
+      <RailCards iep={iep} brain={brain} />
     </View>
   );
 }

@@ -48,67 +48,82 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
         </View>
       </View>
 
-      <Card>
-        <Text style={s.cardHead}>Invite a teammate</Text>
-        <Text style={s.cardSub}>Pick a role, add their email, and we'll send a warm invitation.</Text>
-        <Text style={s.label}>Their role</Text>
-        <View style={{ gap: 9 }}>
-          {ROLES.map((rr) => (
-            <Pressable key={rr.id} onPress={() => setRole(rr.id)} style={[s.role, role === rr.id && s.roleActive]}>
-              <View style={[s.roleIcon, role === rr.id && { backgroundColor: C.primaryWash }]}>
-                <Icon name={rr.icon} size={17} color={role === rr.id ? C.primary : C.muted} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={s.roleLabel}>{rr.label}</Text>
-                <Text style={s.roleSub}>{rr.sub}</Text>
-              </View>
-              {role === rr.id ? <Icon name="check" size={16} color={C.primary} strokeWidth={2.6} /> : null}
-            </Pressable>
-          ))}
-        </View>
-        <Text style={s.label}>Email address</Text>
-        <TextInput value={email} onChangeText={setEmail} placeholder="teammate@email.com" placeholderTextColor={C.slateMutedLight}
-          autoCapitalize="none" keyboardType="email-address" style={s.input} />
-        <View style={{ marginTop: 12 }}><GradientButton label="Send invite" icon="messages" onPress={send} /></View>
-      </Card>
-
-      <View style={s.onTeamHead}>
-        <Text style={s.cardHead}>On the team</Text>
-        <DataState<TeamMember[]> r={r}>{(team) => <Text style={s.count}>{team.length} people</Text>}</DataState>
-      </View>
-
-      <DataState<TeamMember[]> r={r} isEmpty={(d) => d.length === 0}>
-        {(team) => (
-          <View style={{ gap: 12 }}>
-            {team.map((m) => (
-              <Card key={m.id}>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 11 }}>
-                  <Avatar text={m.name.split(" ").map((w) => w[0]).slice(0, 2).join("")} size={42} />
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <View style={{ flexDirection: "row", gap: 6, marginBottom: 2 }}>
-                      <Tag label={m.teamRole} tone="info" />
-                      <Tag label={m.status} tone={tones[m.status] ?? "info"} />
-                    </View>
-                    <Text style={s.memberName} numberOfLines={1}>{m.name}</Text>
-                    <Text style={s.memberEmail} numberOfLines={1}>{m.email}</Text>
+      {(() => {
+        const inviteCard = (
+          <Card>
+            <Text style={s.cardHead}>Invite a teammate</Text>
+            <Text style={s.cardSub}>Pick a role, add their email, and we'll send a warm invitation.</Text>
+            <Text style={s.label}>Their role</Text>
+            <View style={{ gap: 9 }}>
+              {ROLES.map((rr) => (
+                <Pressable key={rr.id} onPress={() => setRole(rr.id)} style={[s.role, role === rr.id && s.roleActive]}>
+                  <View style={[s.roleIcon, role === rr.id && { backgroundColor: C.primaryWash }]}>
+                    <Icon name={rr.icon} size={17} color={role === rr.id ? C.primary : C.muted} />
                   </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={s.roleLabel}>{rr.label}</Text>
+                    <Text style={s.roleSub}>{rr.sub}</Text>
+                  </View>
+                  {role === rr.id ? <Icon name="check" size={16} color={C.primary} strokeWidth={2.6} /> : null}
+                </Pressable>
+              ))}
+            </View>
+            <Text style={s.label}>Email address</Text>
+            <TextInput value={email} onChangeText={setEmail} placeholder="teammate@email.com" placeholderTextColor={C.slateMutedLight}
+              autoCapitalize="none" keyboardType="email-address" style={s.input} />
+            <View style={{ marginTop: 12 }}><GradientButton label="Send invite" icon="messages" onPress={send} /></View>
+          </Card>
+        );
+        const teamSection = (
+          <View>
+            <View style={[s.onTeamHead, tablet && { marginTop: 0 }]}>
+              <Text style={s.cardHead}>On the team</Text>
+              <DataState<TeamMember[]> r={r}>{(team) => <Text style={s.count}>{team.length} people</Text>}</DataState>
+            </View>
+            <DataState<TeamMember[]> r={r} isEmpty={(d) => d.length === 0}>
+              {(team) => (
+                <View style={{ gap: 12 }}>
+                  {team.map((m) => (
+                    <Card key={m.id}>
+                      <View style={{ flexDirection: "row", alignItems: "center", gap: 11 }}>
+                        <Avatar text={m.name.split(" ").map((w) => w[0]).slice(0, 2).join("")} size={42} />
+                        <View style={{ flex: 1, minWidth: 0 }}>
+                          <View style={{ flexDirection: "row", gap: 6, marginBottom: 2 }}>
+                            <Tag label={m.teamRole} tone="info" />
+                            <Tag label={m.status} tone={tones[m.status] ?? "info"} />
+                          </View>
+                          <Text style={s.memberName} numberOfLines={1}>{m.name}</Text>
+                          <Text style={s.memberEmail} numberOfLines={1}>{m.email}</Text>
+                        </View>
+                      </View>
+                      <Text style={s.statusLine}>{statusLine[m.status] ?? m.status}</Text>
+                      <View style={s.actions}>
+                        {m.status === "invited" ? (
+                          <Pressable onPress={() => Alert.alert("Reminder sent", `We nudged ${m.name}.`)} style={s.remind}>
+                            <Icon name="mail" size={13} color={C.ink2} /><Text style={s.remindText}>Remind</Text>
+                          </Pressable>
+                        ) : null}
+                        <Pressable onPress={() => Alert.alert("Remove teammate", `Remove ${m.name} from the team?`)}>
+                          <Text style={s.remove}>Remove</Text>
+                        </Pressable>
+                      </View>
+                    </Card>
+                  ))}
                 </View>
-                <Text style={s.statusLine}>{statusLine[m.status] ?? m.status}</Text>
-                <View style={s.actions}>
-                  {m.status === "invited" ? (
-                    <Pressable onPress={() => Alert.alert("Reminder sent", `We nudged ${m.name}.`)} style={s.remind}>
-                      <Icon name="mail" size={13} color={C.ink2} /><Text style={s.remindText}>Remind</Text>
-                    </Pressable>
-                  ) : null}
-                  <Pressable onPress={() => Alert.alert("Remove teammate", `Remove ${m.name} from the team?`)}>
-                    <Text style={s.remove}>Remove</Text>
-                  </Pressable>
-                </View>
-              </Card>
-            ))}
+              )}
+            </DataState>
           </View>
-        )}
-      </DataState>
+        );
+        if (tablet) {
+          return (
+            <View style={{ flexDirection: "row", gap: 18, alignItems: "flex-start" }}>
+              <View style={{ flex: 1, minWidth: 0 }}>{inviteCard}</View>
+              <View style={{ flex: 1, minWidth: 0 }}>{teamSection}</View>
+            </View>
+          );
+        }
+        return <>{inviteCard}{teamSection}</>;
+      })()}
     </View>
   );
 }

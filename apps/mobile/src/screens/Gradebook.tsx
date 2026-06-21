@@ -21,42 +21,53 @@ export function Gradebook({ tablet }: { tablet?: boolean }) {
   const { theme } = useLearnerProfile();
   const card = { backgroundColor: theme.card, borderColor: theme.cardBorder };
 
+  const masteryCard = (
+    <View style={[s.listCard, card]}>
+      <Text style={[s.head, { color: theme.text }]}>Mastery by subject</Text>
+      {SUBJECTS.map((sub, i) => (
+        <View key={sub.name} style={[s.row, i < SUBJECTS.length - 1 && { borderBottomWidth: 1, borderBottomColor: theme.cardBorder }]}>
+          <Text style={{ fontSize: 22 }}>{sub.emoji}</Text>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+              <Text style={[s.name, { color: theme.text }]}>{sub.name}</Text>
+              <Text style={[s.pct, { color: color(sub.pct) }]}>{sub.pct}%</Text>
+            </View>
+            <Text style={[s.level, { color: theme.textMuted }]}>{sub.level}</Text>
+            <View style={[s.track, { backgroundColor: theme.surface }]}><View style={[s.fill, { width: `${sub.pct}%`, backgroundColor: color(sub.pct) }]} /></View>
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+  const recentCard = (
+    <View style={[s.listCard, card]}>
+      <Text style={[s.head, { color: theme.text }]}>Recent work</Text>
+      {RECENT.map((r, i) => (
+        <View key={i} style={[s.recentRow, i < RECENT.length - 1 && { borderBottomWidth: 1, borderBottomColor: theme.cardBorder }]}>
+          <Text style={{ fontSize: 20 }}>{r.emoji}</Text>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={[s.name, { color: theme.text }]} numberOfLines={1}>{r.title}</Text>
+            <Text style={[s.level, { color: theme.textMuted }]}>{r.when}</Text>
+          </View>
+          <View style={[s.scorePill, { backgroundColor: theme.surface }]}><Text style={[s.scoreText, { color: theme.accent }]}>{r.score}</Text></View>
+        </View>
+      ))}
+    </View>
+  );
+
   return (
     <View>
       <BackToHome />
       <Text style={[s.title, { color: theme.text }]}>My grades 📊</Text>
       <Text style={[s.sub, { color: theme.textMuted }]}>Look how you're growing in every subject.</Text>
-
-      <View style={[s.listCard, card]}>
-        <Text style={[s.head, { color: theme.text }]}>Mastery by subject</Text>
-        {SUBJECTS.map((sub, i) => (
-          <View key={sub.name} style={[s.row, i < SUBJECTS.length - 1 && { borderBottomWidth: 1, borderBottomColor: theme.cardBorder }]}>
-            <Text style={{ fontSize: 22 }}>{sub.emoji}</Text>
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                <Text style={[s.name, { color: theme.text }]}>{sub.name}</Text>
-                <Text style={[s.pct, { color: color(sub.pct) }]}>{sub.pct}%</Text>
-              </View>
-              <Text style={[s.level, { color: theme.textMuted }]}>{sub.level}</Text>
-              <View style={[s.track, { backgroundColor: theme.surface }]}><View style={[s.fill, { width: `${sub.pct}%`, backgroundColor: color(sub.pct) }]} /></View>
-            </View>
-          </View>
-        ))}
-      </View>
-
-      <View style={[s.listCard, card, { marginTop: 14 }]}>
-        <Text style={[s.head, { color: theme.text }]}>Recent work</Text>
-        {RECENT.map((r, i) => (
-          <View key={i} style={[s.recentRow, i < RECENT.length - 1 && { borderBottomWidth: 1, borderBottomColor: theme.cardBorder }]}>
-            <Text style={{ fontSize: 20 }}>{r.emoji}</Text>
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={[s.name, { color: theme.text }]} numberOfLines={1}>{r.title}</Text>
-              <Text style={[s.level, { color: theme.textMuted }]}>{r.when}</Text>
-            </View>
-            <View style={[s.scorePill, { backgroundColor: theme.surface }]}><Text style={[s.scoreText, { color: theme.accent }]}>{r.score}</Text></View>
-          </View>
-        ))}
-      </View>
+      {tablet ? (
+        <View style={{ flexDirection: "row", gap: 14, alignItems: "flex-start" }}>
+          <View style={{ flex: 1.3, minWidth: 0 }}>{masteryCard}</View>
+          <View style={{ flex: 1, minWidth: 0 }}>{recentCard}</View>
+        </View>
+      ) : (
+        <View style={{ gap: 14 }}>{masteryCard}{recentCard}</View>
+      )}
     </View>
   );
 }

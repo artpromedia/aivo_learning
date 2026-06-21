@@ -35,7 +35,10 @@ import { ChangePassword } from "@mobile/screens/ChangePassword";
 
 /** Tablet content caps per the spec: grids/dashboards stay wide (1040), reading/detail/list
  *  screens cap at 760 so content doesn't stretch across empty gutters. */
-const WIDE_SCREENS = new Set(["home", "tutors", "stages", "rewards", "badges", "play", "learners", "students"]);
+const WIDE_SCREENS = new Set([
+  "home", "tutors", "stages", "rewards", "badges", "play", "learners", "students",
+  "learner-detail", "care-team", "gradebook", "calm", // detail screens with 2-column tablet layouts
+]);
 const contentWidth = (screen: string) => (WIDE_SCREENS.has(screen) ? 1040 : 760);
 
 /** Learner app — header + card-driven nav on phone; left nav rail + capped 2-col on tablet.
