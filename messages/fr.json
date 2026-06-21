@@ -1,0 +1,61 @@
+{
+  "marketing": {
+    "nav": {
+      "howItWorks": "Comment ça marche",
+      "tutors": "Tuteurs IA",
+      "families": "Pour les familles",
+      "schools": "Pour les écoles",
+      "pricing": "Tarifs",
+      "login": "Se connecter",
+      "getStarted": "Essai gratuit"
+    },
+    "hero": {
+      "badge": "Conçu pour les esprits neurodivergents",
+      "headline": "Une façon plus sereine et personnelle d’",
+      "headlineAccent": "apprendre.",
+      "sub": "Un accompagnement par l’IA, des Cerveaux Virtuels personnalisés, un suivi des objectifs aligné sur le PEI et des tableaux de bord clairs pour les familles, les enseignants et les écoles.",
+      "ctaPrimary": "Essai gratuit",
+      "ctaSecondary": "Voir la démo",
+      "trust": "Pensé pour la visibilité des adultes, des expériences plus apaisées pour l’apprenant et des étapes claires."
+    },
+    "footer": {
+      "tagline": "Donner du pouvoir aux esprits neurodivergents grâce à des expériences d’apprentissage par IA apaisées, adaptatives et profondément personnelles.",
+      "platform": "Plateforme",
+      "solutions": "Solutions",
+      "company": "Entreprise",
+      "legal": "Mentions légales",
+      "rights": "© 2026 AIVO Learning. Tous droits réservés.",
+      "builtWith": "Conçu avec soin pour chaque esprit. ❤️",
+      "links": {
+        "features": "Fonctionnalités",
+        "pricing": "Tarifs",
+        "aiTutors": "Tuteurs IA",
+        "brainClone": "Cerveau Virtuel",
+        "functioningLevels": "Niveaux de fonctionnement",
+        "forFamilies": "Pour les familles",
+        "forSchools": "Pour les écoles",
+        "forDistricts": "Pour les districts",
+        "specialEd": "Éducation spécialisée",
+        "iepIntegration": "Intégration PEI",
+        "about": "À propos d’AIVO",
+        "blog": "Blog",
+        "careers": "Carrières",
+        "contact": "Contact",
+        "privacy": "Politique de confidentialité",
+        "terms": "Conditions d’utilisation",
+        "cookie": "Politique relative aux cookies",
+        "coppa": "Conformité COPPA",
+        "ferpa": "Conformité FERPA",
+        "accessibility": "Accessibilité",
+        "security": "Sécurité",
+        "trust": "Centre de confiance"
+      }
+    },
+    "finalCta": {
+      "title": "Prêt·e pour une façon plus douce d’apprendre ?",
+      "body": "Offrez à votre enfant la joie d’un environnement d’apprentissage apaisé, conçu pour son esprit unique et précieux.",
+      "cta": "Démarrez votre essai gratuit de 30 jours",
+      "subtext": "Sans carte bancaire"
+    }
+  }
+}

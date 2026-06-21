@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { ToastProvider } from "@/components/primitives/Toast";
 import { SITE_URL } from "@/lib/seo";
+import { dirForLocale } from "@/i18n/config";
 import "./globals.css";
 
 const rubik = Rubik({
@@ -47,6 +48,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html
       lang={locale}
+      dir={dirForLocale(locale)}
       className={`${rubik.variable} ${nunito.variable} ${quicksand.variable} ${jetbrains.variable}`}
     >
       <body>

@@ -1,0 +1,61 @@
+{
+  "marketing": {
+    "nav": {
+      "howItWorks": "工作原理",
+      "tutors": "AI 导师",
+      "families": "面向家庭",
+      "schools": "面向学校",
+      "pricing": "定价",
+      "login": "登录",
+      "getStarted": "免费试用"
+    },
+    "hero": {
+      "badge": "为神经多样性学习者打造",
+      "headline": "更平静、更个性化的",
+      "headlineAccent": "学习方式。",
+      "sub": "由 AI 驱动的学习支持、个性化的虚拟大脑、与 IEP 对齐的目标跟踪，以及为家庭、教师和学校提供的清晰进度面板。",
+      "ctaPrimary": "免费试用",
+      "ctaSecondary": "观看演示",
+      "trust": "专为成人可见性、更平静的学习体验和清晰的后续步骤而设计。"
+    },
+    "footer": {
+      "tagline": "以平静、自适应且深度个性化的 AI 学习体验，赋能神经多样性的心灵。",
+      "platform": "平台",
+      "solutions": "解决方案",
+      "company": "公司",
+      "legal": "法律",
+      "rights": "© 2026 AIVO Learning。保留所有权利。",
+      "builtWith": "用心为每一种心灵打造。❤️",
+      "links": {
+        "features": "功能",
+        "pricing": "定价",
+        "aiTutors": "AI 导师",
+        "brainClone": "虚拟大脑",
+        "functioningLevels": "功能水平",
+        "forFamilies": "面向家庭",
+        "forSchools": "面向学校",
+        "forDistricts": "面向学区",
+        "specialEd": "特殊教育",
+        "iepIntegration": "IEP 集成",
+        "about": "关于 AIVO",
+        "blog": "博客",
+        "careers": "招聘",
+        "contact": "联系我们",
+        "privacy": "隐私政策",
+        "terms": "服务条款",
+        "cookie": "Cookie 政策",
+        "coppa": "COPPA 合规",
+        "ferpa": "FERPA 合规",
+        "accessibility": "无障碍",
+        "security": "安全",
+        "trust": "信任中心"
+      }
+    },
+    "finalCta": {
+      "title": "准备好以更温和的方式学习了吗？",
+      "body": "为孩子带来平静学习环境的快乐，专为他们美丽而独特的心灵而打造。",
+      "cta": "开始 30 天免费试用",
+      "subtext": "无需信用卡"
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "marketing": {
+    "nav": {
+      "howItWorks": "이용 방법",
+      "tutors": "AI 튜터",
+      "families": "학부모용",
+      "schools": "학교용",
+      "pricing": "요금제",
+      "login": "로그인",
+      "getStarted": "무료 체험"
+    },
+    "hero": {
+      "badge": "신경다양성 학습자를 위해 설계",
+      "headline": "더 차분하고 더 개인적인",
+      "headlineAccent": "학습.",
+      "sub": "AI 기반 학습 지원, 개인 맞춤형 가상 두뇌, IEP에 맞춘 목표 추적, 그리고 가정·교사·학교를 위한 명확한 진행 대시보드.",
+      "ctaPrimary": "무료 체험",
+      "ctaSecondary": "데모 보기",
+      "trust": "어른이 살펴보기 쉽고, 학습자에게 더 차분하며, 다음 단계가 분명하도록 설계했습니다."
+    },
+    "footer": {
+      "tagline": "차분하고 적응적이며 깊이 개인적인 AI 학습 경험으로 신경다양성의 마음에 힘을 더합니다.",
+      "platform": "플랫폼",
+      "solutions": "솔루션",
+      "company": "회사",
+      "legal": "법적 고지",
+      "rights": "© 2026 AIVO Learning. 모든 권리 보유.",
+      "builtWith": "모든 마음을 위해 정성껏 만들었습니다. ❤️",
+      "links": {
+        "features": "기능",
+        "pricing": "요금제",
+        "aiTutors": "AI 튜터",
+        "brainClone": "가상 두뇌",
+        "functioningLevels": "기능 수준",
+        "forFamilies": "학부모용",
+        "forSchools": "학교용",
+        "forDistricts": "교육청용",
+        "specialEd": "특수 교육",
+        "iepIntegration": "IEP 연동",
+        "about": "AIVO 소개",
+        "blog": "블로그",
+        "careers": "채용",
+        "contact": "문의",
+        "privacy": "개인정보 처리방침",
+        "terms": "서비스 약관",
+        "cookie": "쿠키 정책",
+        "coppa": "COPPA 준수",
+        "ferpa": "FERPA 준수",
+        "accessibility": "접근성",
+        "security": "보안",
+        "trust": "신뢰 센터"
+      }
+    },
+    "finalCta": {
+      "title": "더 부드러운 학습 방식을 시작할 준비가 되셨나요?",
+      "body": "아이의 아름답고 고유한 마음을 위해 만들어진 차분한 학습 환경의 즐거움을 선물하세요.",
+      "cta": "30일 무료 체험 시작하기",
+      "subtext": "신용카드가 필요 없습니다"
+    }
+  }
+}

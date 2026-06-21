@@ -140,6 +140,18 @@
 }
 
 /* =========================================================================
+   Per-locale typography — keep the brand fonts (Rubik/Nunito) for Latin and
+   fall back to script-appropriate fonts for non-Latin locales. Production
+   should bundle subsetted Noto Sans web fonts; these stacks degrade to the
+   user's OS fonts so glyphs render either way.
+   ========================================================================= */
+:root[lang="zh"] { --font-heading: "Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",var(--font-rubik),sans-serif; --font-body: "Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",var(--font-nunito),sans-serif; }
+:root[lang="ja"] { --font-heading: "Noto Sans JP","Hiragino Sans","Yu Gothic","Meiryo",var(--font-rubik),sans-serif; --font-body: "Noto Sans JP","Hiragino Sans","Yu Gothic","Meiryo",var(--font-nunito),sans-serif; }
+:root[lang="ko"] { --font-heading: "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",var(--font-rubik),sans-serif; --font-body: "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",var(--font-nunito),sans-serif; }
+:root[lang="ar"] { --font-heading: "Noto Sans Arabic","Geeza Pro","Segoe UI",var(--font-rubik),sans-serif; --font-body: "Noto Sans Arabic","Geeza Pro","Segoe UI",var(--font-nunito),sans-serif; }
+:root[lang="hi"] { --font-heading: "Noto Sans Devanagari","Nirmala UI","Mangal",var(--font-rubik),sans-serif; --font-body: "Noto Sans Devanagari","Nirmala UI","Mangal",var(--font-nunito),sans-serif; }
+
+/* =========================================================================
    Base
    ========================================================================= */
 @layer base {

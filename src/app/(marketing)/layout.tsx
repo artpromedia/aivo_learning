@@ -1,6 +1,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 
 const FOOTER: Record<string, { key: string; href: string }[]> = {
   platform: [
@@ -51,8 +52,9 @@ export default async function MarketingLayout({ children }: { children: React.Re
             <Link href="/for-schools" className="text-sm font-bold text-[#5B5470] hover:text-primary">{t("nav.schools")}</Link>
             <Link href="/pricing" className="text-sm font-bold text-[#5B5470] hover:text-primary">{t("nav.pricing")}</Link>
           </nav>
-          <div className="flex items-center gap-3">
-            <Link href="/signin" className="text-sm font-bold text-[#5B5470] hover:text-primary">{t("nav.login")}</Link>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <LanguageSwitcher variant="ghost" />
+            <Link href="/signin" className="hidden text-sm font-bold text-[#5B5470] hover:text-primary sm:inline">{t("nav.login")}</Link>
             <Link href="/signup" className="rounded-pill bg-gradient-primary px-4 py-2 text-sm font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("nav.getStarted")}</Link>
           </div>
         </div>

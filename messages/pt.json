@@ -1,0 +1,61 @@
+{
+  "marketing": {
+    "nav": {
+      "howItWorks": "Como funciona",
+      "tutors": "Tutores de IA",
+      "families": "Para famílias",
+      "schools": "Para escolas",
+      "pricing": "Preços",
+      "login": "Entrar",
+      "getStarted": "Teste grátis"
+    },
+    "hero": {
+      "badge": "Feito para mentes neurodivergentes",
+      "headline": "Um jeito mais calmo e pessoal de",
+      "headlineAccent": "aprender.",
+      "sub": "Apoio de aprendizagem com IA, Cérebros Virtuais personalizados, acompanhamento de metas alinhado ao IEP e painéis de progresso claros para famílias, professores e escolas.",
+      "ctaPrimary": "Teste grátis",
+      "ctaSecondary": "Ver demonstração",
+      "trust": "Feito para a visibilidade dos adultos, experiências mais tranquilas para o aluno e próximos passos claros."
+    },
+    "footer": {
+      "tagline": "Potencializando mentes neurodivergentes com experiências de aprendizagem com IA calmas, adaptáveis e profundamente pessoais.",
+      "platform": "Plataforma",
+      "solutions": "Soluções",
+      "company": "Empresa",
+      "legal": "Jurídico",
+      "rights": "© 2026 AIVO Learning. Todos os direitos reservados.",
+      "builtWith": "Feito com carinho para cada mente. ❤️",
+      "links": {
+        "features": "Recursos",
+        "pricing": "Preços",
+        "aiTutors": "Tutores de IA",
+        "brainClone": "Cérebro Virtual",
+        "functioningLevels": "Níveis de funcionamento",
+        "forFamilies": "Para famílias",
+        "forSchools": "Para escolas",
+        "forDistricts": "Para distritos",
+        "specialEd": "Educação especial",
+        "iepIntegration": "Integração com IEP",
+        "about": "Sobre a AIVO",
+        "blog": "Blog",
+        "careers": "Carreiras",
+        "contact": "Contato",
+        "privacy": "Política de Privacidade",
+        "terms": "Termos de Serviço",
+        "cookie": "Política de Cookies",
+        "coppa": "Conformidade com a COPPA",
+        "ferpa": "Conformidade com a FERPA",
+        "accessibility": "Acessibilidade",
+        "security": "Segurança",
+        "trust": "Central de Confiança"
+      }
+    },
+    "finalCta": {
+      "title": "Pronto para um jeito mais gentil de aprender?",
+      "body": "Dê ao seu filho a alegria de um ambiente de aprendizagem tranquilo, feito para a mente linda e única dele.",
+      "cta": "Comece seu teste grátis de 30 dias",
+      "subtext": "Não é necessário cartão de crédito"
+    }
+  }
+}

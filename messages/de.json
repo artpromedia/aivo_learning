@@ -1,0 +1,61 @@
+{
+  "marketing": {
+    "nav": {
+      "howItWorks": "So funktioniert’s",
+      "tutors": "KI-Tutoren",
+      "families": "Für Familien",
+      "schools": "Für Schulen",
+      "pricing": "Preise",
+      "login": "Anmelden",
+      "getStarted": "Kostenlos testen"
+    },
+    "hero": {
+      "badge": "Für neurodivergente Köpfe gemacht",
+      "headline": "Eine ruhigere, persönlichere Art zu",
+      "headlineAccent": "lernen.",
+      "sub": "KI-gestützte Lernbegleitung, personalisierte Virtuelle Gehirne, IEP-konforme Zielverfolgung und klare Fortschritts-Dashboards für Familien, Lehrkräfte und Schulen.",
+      "ctaPrimary": "Kostenlos testen",
+      "ctaSecondary": "Demo ansehen",
+      "trust": "Gemacht für den Überblick der Erwachsenen, ruhigere Lernerfahrungen und klare nächste Schritte."
+    },
+    "footer": {
+      "tagline": "Wir stärken neurodivergente Köpfe mit ruhigen, adaptiven und zutiefst persönlichen KI-Lernerfahrungen.",
+      "platform": "Plattform",
+      "solutions": "Lösungen",
+      "company": "Unternehmen",
+      "legal": "Rechtliches",
+      "rights": "© 2026 AIVO Learning. Alle Rechte vorbehalten.",
+      "builtWith": "Mit Sorgfalt für jeden Verstand gemacht. ❤️",
+      "links": {
+        "features": "Funktionen",
+        "pricing": "Preise",
+        "aiTutors": "KI-Tutoren",
+        "brainClone": "Virtuelles Gehirn",
+        "functioningLevels": "Funktionsniveaus",
+        "forFamilies": "Für Familien",
+        "forSchools": "Für Schulen",
+        "forDistricts": "Für Schulbezirke",
+        "specialEd": "Sonderpädagogik",
+        "iepIntegration": "IEP-Integration",
+        "about": "Über AIVO",
+        "blog": "Blog",
+        "careers": "Karriere",
+        "contact": "Kontakt",
+        "privacy": "Datenschutzrichtlinie",
+        "terms": "Nutzungsbedingungen",
+        "cookie": "Cookie-Richtlinie",
+        "coppa": "COPPA-Konformität",
+        "ferpa": "FERPA-Konformität",
+        "accessibility": "Barrierefreiheit",
+        "security": "Sicherheit",
+        "trust": "Trust Center"
+      }
+    },
+    "finalCta": {
+      "title": "Bereit für eine sanftere Art zu lernen?",
+      "body": "Schenken Sie Ihrem Kind die Freude an einer ruhigen Lernumgebung, die für seinen einzigartigen Geist gemacht ist.",
+      "cta": "Starten Sie Ihre kostenlose 30-Tage-Testphase",
+      "subtext": "Keine Kreditkarte erforderlich"
+    }
+  }
+}
