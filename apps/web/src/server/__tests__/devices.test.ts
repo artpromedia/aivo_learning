@@ -52,11 +52,14 @@ describe("international checkout (country → gateway factory)", () => {
     expect(getCheckout("in").countries.length).toBe(3);
   });
 
-  it("initiates a checkout via the selected gateway + audits", async () => {
+  it("initiates a real persisted checkout via the selected gateway + audits", async () => {
     const r = await createCheckout(db, admin, "ke", "family");
-    expect(r.gateway).toBe("M-Pesa");
-    expect(r.status).toBe("initiated");
-    expect(r.reference).toMatch(/^chk_ke_/);
-    expect((await db.select().from(s.auditEvents).where(and(eq(s.auditEvents.tenantId, T), eq(s.auditEvents.action, "create_checkout")))).length).toBe(1);
+    expect(r.gateway).toBe("M-Pesa"); // display name preserved for the S6 surface
+    expect(r.status).toBe("pending"); // M-Pesa STK push confirms async via webhook
+    expect(r.reference.length).toBeGreaterThan(0);
+    // a payment intent is now persisted (not display-only) + audited
+    const intents = await db.select().from(s.paymentIntents).where(and(eq(s.paymentIntents.tenantId, T), eq(s.paymentIntents.gateway, "mpesa")));
+    expect(intents.length).toBe(1);
+    expect((await db.select().from(s.auditEvents).where(and(eq(s.auditEvents.tenantId, T), eq(s.auditEvents.action, "initiate_checkout")))).length).toBe(1);
   });
 });

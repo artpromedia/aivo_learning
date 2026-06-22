@@ -9,6 +9,7 @@ import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
 import { appendAudit } from "../../core/audit";
+import { initiateCheckout } from "../billing/checkout";
 import type { DeviceFleet, EnterpriseKpi, CheckoutOption, CheckoutResult, DeviceRowView, OtaRing } from "@/lib/contracts/types";
 
 const RING_NAMES = ["Ring 0 · canary", "Ring 1 · early", "Ring 2 · broad"];
@@ -83,7 +84,8 @@ export function getCheckout(country: string): CheckoutOption {
 }
 
 export async function createCheckout(db: Db, actor: Actor, country: string, plan: string): Promise<CheckoutResult> {
-  const opt = getCheckout(country);
-  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "create_checkout", resource: `billing/checkout/${opt.gateway.name.toLowerCase()}`, details: { country, plan } });
-  return { gateway: opt.gateway.name, status: "initiated", reference: `chk_${opt.country}_${Date.now()}` };
+  // Real persisted lifecycle (intent → charge → webhook → dunning); initiateCheckout audits + persists.
+  const res = await initiateCheckout(db, actor, country, plan);
+  // Preserve the display gateway name for the S6 surface; status/reference now reflect the real intent.
+  return { gateway: getCheckout(country).gateway.name, status: res.status, reference: res.reference };
 }
