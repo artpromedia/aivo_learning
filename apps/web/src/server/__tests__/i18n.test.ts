@@ -55,8 +55,10 @@ describe("i18n — real German catalog", () => {
     };
     for (const [loc, expected] of Object.entries(takeBreak)) {
       const m = await loadMessages(loc as Parameters<typeof loadMessages>[0]);
-      expect((m as any).learner.stage.takeBreak).toBe(expected);   // translated
+      expect((m as any).learner.stage.takeBreak).toBe(expected);    // learner stage translated
       expect((m as any).common.actions.save).not.toBe("Save");      // common is localized
+      expect((m as any).auth.signin.title).not.toBe("Welcome back"); // sign-in is localized
+      expect((m as any).onboarding.steps.assessment).not.toBe("Assessment"); // onboarding is localized
       expect(typeof (m as any).parent).toBe("object");              // untranslated → English fallback
     }
   });

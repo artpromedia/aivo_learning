@@ -1,5 +1,5 @@
 {
-  "_meta": { "note": "Japanese (ja) — common + learner stage. Untranslated keys fall back to English (deep-merge).", "locale": "ja", "status": "core" },
+  "_meta": { "note": "Japanese (ja) — common, sign-in, onboarding, and the learner app. Untranslated keys fall back to English (deep-merge).", "locale": "ja", "status": "broad" },
   "common": {
     "appName": "AIVO Learning",
     "tagline": "すべての子どものための AI アダプティブ学習",
@@ -21,7 +21,109 @@
       "signBackIn": "再度サインイン", "savedToast": "保存しました——変更が反映されています。", "downloadToast": "ダウンロードを準備中…"
     }
   },
+  "auth": {
+    "signin": {
+      "title": "おかえりなさい",
+      "subtitle": "サインインして、お子さまのサポートを続けましょう。",
+      "roleLabel": "次の立場でサインインします…",
+      "cta": "{role}としてサインイン",
+      "forgot": "パスワードをお忘れですか？",
+      "noAccount": "AIVO は初めてですか？",
+      "signup": "アカウントを作成",
+      "adult": "保護者",
+      "learner": "学習者",
+      "email": "メールアドレス",
+      "password": "パスワード",
+      "emailHelp": "AIVO Learning アカウントに登録したメールアドレスをご利用ください。",
+      "passwordError": "パスワードが正しくないようです。もう一度お試しください。",
+      "sso": "学校または学区の SSO で続行",
+      "secure": "AIVO による安全なサインイン。情報は暗号化され、常に保護されています。",
+      "adminLink": "教職員または管理者の方は AIVO Admin にサインイン"
+    },
+    "roles": { "parent": "保護者", "caregiver": "ケア提供者", "teacher": "教師", "therapist": "セラピスト", "learner": "学習者" },
+    "profile": {
+      "title": "プロフィールを選んでね",
+      "subtitle": "アバターを選んで、PIN を入力してね。",
+      "enterPin": "PIN を入力してね",
+      "signin": "サインイン",
+      "addProfile": "プロフィールを追加",
+      "encourage": "きみならできる！🌟",
+      "encourageBody": "あせらなくて大丈夫。きみの学びと成長をここで応援しているよ。",
+      "clear": "消す"
+    },
+    "pin": {
+      "createTitle": "{name} の PIN を作成",
+      "createSubtitle": "4 桁の PIN が {name} の学習スペースを守ります。",
+      "confirmTitle": "PIN を確認",
+      "confirmSubtitle": "確認のため、同じ 4 桁をもう一度入力してね。",
+      "mismatch": "一致しませんでした——もう一度試そう。",
+      "doneTitle": "{name}、準備完了！🎉",
+      "enterStage": "学習ステージに入る"
+    }
+  },
+  "onboarding": {
+    "steps": { "aboutYou": "あなたについて", "addLearner": "学習者を追加", "assessment": "アセスメント", "ready": "準備完了" },
+    "maybeLater": "あとで",
+    "back": "戻る",
+    "addLearner": {
+      "eyebrow": "学習者を追加",
+      "title": "誰をサポートしますか？",
+      "subtitle": "まずは基本だけ。詳細は次のステップで一緒に整えていきます。",
+      "firstName": "学習者の名前",
+      "firstNamePlaceholder": "例：Liam",
+      "firstNameRequired": "学習者の名前を入力してください。",
+      "gradeBand": "学年の区分",
+      "gradeHelp": "出発点です——AIVO はお子さまの実際のレベルに合わせて調整します。",
+      "grades": { "preK": "就学前（3〜4歳）", "k2": "幼稚園〜2年生（5〜7歳）", "g35": "3〜5年生（8〜10歳）", "g68": "6〜8年生（11〜13歳）", "g912": "9〜12年生（14〜18歳）" },
+      "iepQuestion": "お子さまには IEP または 504 プランがありますか？",
+      "iepHelp": "任意です——あとでアップロードできます。適切なサポートを適用するためにのみ使用します。",
+      "iep": { "yes": "はい", "no": "いいえ", "unsure": "わからない" },
+      "privacy": "お子さまの情報は、ご家族と招待したチームだけに公開されます。",
+      "howWeProtect": "保護方法について →",
+      "cta": "アセスメントに進む",
+      "doneTitle": "{name} を追加しました！🎉",
+      "doneBody": "次に、短く穏やかなアセスメントが、ちょうどよい開始プランづくりを助けます。約5分で、進めながら自動保存されます。",
+      "startAssessment": "アセスメントを始める",
+      "later": "あとでやる"
+    }
+  },
   "learner": {
+    "safeSpace": "安心スペース",
+    "home": {
+      "greeting": "こんにちは、{name}！☁️",
+      "cloudIntro": "ぼくは Cloud。会えてとてもうれしいよ！",
+      "hearMe": "話すのを聞いてね",
+      "nextStepEyebrow": "今日の次のステップ",
+      "nextStepTitle": "リーディング・クエストを続ける",
+      "nextStepBody": "いい調子だね！きみの物語を続けよう。",
+      "continueQuest": "クエストを続ける",
+      "homeworkHelper": "宿題ヘルパー",
+      "homeworkBody": "宿題があるの？写真を撮れば、一緒に取り組もう。",
+      "tutors": "チューター",
+      "tutorsBody": "教科を探そう",
+      "rewards": "ごほうび",
+      "rewardsBody": "獲得したものを見てみよう",
+      "calmSpace": "おちつきスペース",
+      "calmBody": "深呼吸してリセット",
+      "journey": "きみの歩み",
+      "journeyBody": "その調子、よくできているよ！",
+      "progressTitle": "前に進んでいるよ！",
+      "progressBody": "次の大きな達成まであと2ステップ。",
+      "affirmation": "きみにはできる、学んでいる、そしてひとりじゃないよ。ぼくがそばにいるよ。"
+    },
+    "stages": {
+      "back": "ホーム",
+      "coach": "今日は誰と学ぶ？",
+      "start": "スタート",
+      "askGrownup": "大人に聞いてね",
+      "unlockNote": "💡 きみの成長に合わせて新しいチューターが解放されるよ——大人に追加してもらおう！",
+      "lockedTitle": "{tutor} はロックされています",
+      "lockedBody": "準備ができたら、大人に {tutor} をステージへ追加してもらってね。",
+      "lockedOk": "わかった",
+      "empty": "まだチューターがいません",
+      "emptyBody": "大人に最初のチューターを追加してもらってね。",
+      "surface": { "number_line": "数直線", "choice": "クイック選択", "word_match": "言葉合わせ", "diagram": "図", "emotion": "きもち", "text": "書く" }
+    },
     "stage": {
       "back": "ホーム", "sprint": "スプリント HW-2 · ステップ {step}／{total}", "readAloud": "読み上げる", "hearAgain": "もう一度聞く",
       "notSure": "🤔 よくわからない", "explain": "❓ 説明してくれる？", "letsTry": "👍 うん、やってみよう", "needBreak": "😌 休憩したい",

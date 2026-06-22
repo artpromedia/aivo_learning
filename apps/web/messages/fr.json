@@ -1,5 +1,5 @@
 {
-  "_meta": { "note": "French (fr) — common + learner stage. Untranslated keys fall back to English (deep-merge).", "locale": "fr", "status": "core" },
+  "_meta": { "note": "French (fr) — common, sign-in, onboarding, and the learner app. Untranslated keys fall back to English (deep-merge).", "locale": "fr", "status": "broad" },
   "common": {
     "appName": "AIVO Learning",
     "tagline": "Apprentissage adaptatif par IA pour chaque enfant",
@@ -21,7 +21,109 @@
       "signBackIn": "Se reconnecter", "savedToast": "Enregistré — vos modifications sont actives.", "downloadToast": "Préparation de votre téléchargement…"
     }
   },
+  "auth": {
+    "signin": {
+      "title": "Bon retour",
+      "subtitle": "Connectez-vous pour continuer à soutenir votre élève.",
+      "roleLabel": "Je me connecte en tant que…",
+      "cta": "Se connecter en tant que {role}",
+      "forgot": "Mot de passe oublié ?",
+      "noAccount": "Nouveau sur AIVO ?",
+      "signup": "Créer un compte",
+      "adult": "Adulte",
+      "learner": "Élève",
+      "email": "E-mail",
+      "password": "Mot de passe",
+      "emailHelp": "Utilisez l'adresse e-mail associée à votre compte AIVO Learning.",
+      "passwordError": "Ce mot de passe ne semble pas correct. Veuillez réessayer.",
+      "sso": "Continuer avec le SSO de votre école ou district",
+      "secure": "Connexion sécurisée propulsée par AIVO. Vos informations sont chiffrées et toujours protégées.",
+      "adminLink": "Personnel ou administrateur ? Connectez-vous à AIVO Admin"
+    },
+    "roles": { "parent": "Parent", "caregiver": "Aidant", "teacher": "Enseignant·e", "therapist": "Thérapeute", "learner": "Élève" },
+    "profile": {
+      "title": "Choisis ton profil",
+      "subtitle": "Choisis ton avatar, puis saisis ton code PIN.",
+      "enterPin": "Saisis ton code PIN",
+      "signin": "Se connecter",
+      "addProfile": "Ajouter un profil",
+      "encourage": "Tu peux le faire ! 🌟",
+      "encourageBody": "Prends ton temps. Nous sommes là pour t'aider à apprendre et à grandir.",
+      "clear": "Effacer"
+    },
+    "pin": {
+      "createTitle": "Crée un code PIN pour {name}",
+      "createSubtitle": "Un code PIN à 4 chiffres protège l'espace d'apprentissage de {name}.",
+      "confirmTitle": "Confirme le code PIN",
+      "confirmSubtitle": "Saisis à nouveau les mêmes 4 chiffres pour confirmer.",
+      "mismatch": "Ils ne correspondent pas — réessayons.",
+      "doneTitle": "{name} est prêt·e ! 🎉",
+      "enterStage": "Entrer dans l'espace d'apprentissage"
+    }
+  },
+  "onboarding": {
+    "steps": { "aboutYou": "À propos de vous", "addLearner": "Ajouter un élève", "assessment": "Évaluation", "ready": "Prêt" },
+    "maybeLater": "Peut-être plus tard",
+    "back": "Retour",
+    "addLearner": {
+      "eyebrow": "Ajouter un élève",
+      "title": "Qui accompagnons-nous ?",
+      "subtitle": "Juste l'essentiel pour commencer. Vous façonnerez les détails ensemble à l'étape suivante.",
+      "firstName": "Prénom de l'élève",
+      "firstNamePlaceholder": "p. ex. Liam",
+      "firstNameRequired": "Veuillez saisir le prénom de votre élève.",
+      "gradeBand": "Niveau scolaire",
+      "gradeHelp": "Un point de départ — AIVO s'adapte au niveau réel de votre élève.",
+      "grades": { "preK": "Maternelle (3–4)", "k2": "CP–CE1 (5–7)", "g35": "CE2–CM2 (8–10)", "g68": "6e–4e (11–13)", "g912": "3e–Terminale (14–18)" },
+      "iepQuestion": "Votre élève a-t-il un IEP ou un plan 504 ?",
+      "iepHelp": "Facultatif — vous pourrez le téléverser plus tard. Nous l'utilisons uniquement pour appliquer les bons soutiens.",
+      "iep": { "yes": "Oui", "no": "Non", "unsure": "Pas sûr" },
+      "privacy": "Les informations de votre élève sont privées, réservées à votre famille et à l'équipe que vous invitez.",
+      "howWeProtect": "Comment nous les protégeons →",
+      "cta": "Continuer vers l'évaluation",
+      "doneTitle": "{name} a été ajouté·e ! 🎉",
+      "doneBody": "Ensuite, une courte évaluation tout en douceur aide AIVO à créer un plan de départ idéal. Elle prend environ 5 minutes et s'enregistre au fur et à mesure.",
+      "startAssessment": "Commencer l'évaluation",
+      "later": "Je le ferai plus tard"
+    }
+  },
   "learner": {
+    "safeSpace": "Espace sécurisé",
+    "home": {
+      "greeting": "Salut {name} ! ☁️",
+      "cloudIntro": "Je suis Cloud. Je suis si content de te voir !",
+      "hearMe": "Écoute-moi parler",
+      "nextStepEyebrow": "Ta prochaine étape aujourd'hui",
+      "nextStepTitle": "Continuer la Quête de Lecture",
+      "nextStepBody": "Tu es sur ta lancée ! Continuons ton histoire.",
+      "continueQuest": "Continuer la quête",
+      "homeworkHelper": "Aide aux devoirs",
+      "homeworkBody": "Des devoirs ? Prends une photo et on les résout ensemble.",
+      "tutors": "Tuteurs",
+      "tutorsBody": "Explore tes matières",
+      "rewards": "Récompenses",
+      "rewardsBody": "Vois ce que tu as gagné",
+      "calmSpace": "Espace calme",
+      "calmBody": "Respire et reprends-toi",
+      "journey": "Ton parcours",
+      "journeyBody": "Continue, tu fais du très bon travail !",
+      "progressTitle": "Tu progresses !",
+      "progressBody": "Plus que 2 étapes avant ta prochaine grande réussite.",
+      "affirmation": "Tu es capable, tu apprends, et tu n'es pas seul·e. Je suis là pour toi."
+    },
+    "stages": {
+      "back": "Accueil",
+      "coach": "Avec qui apprenons-nous aujourd'hui ?",
+      "start": "Commencer",
+      "askGrownup": "Demande à un adulte",
+      "unlockNote": "💡 De nouveaux tuteurs se débloquent à mesure que tu grandis — demande à un adulte d'en ajouter !",
+      "lockedTitle": "{tutor} est verrouillé",
+      "lockedBody": "Demande à un adulte d'ajouter {tutor} à tes espaces quand tu es prêt·e.",
+      "lockedOk": "D'accord",
+      "empty": "Pas encore de tuteurs",
+      "emptyBody": "Demande à un adulte d'ajouter ton premier tuteur.",
+      "surface": { "number_line": "Droite numérique", "choice": "Choix rapide", "word_match": "Associer les mots", "diagram": "Schéma", "emotion": "Émotions", "text": "Écrire" }
+    },
     "stage": {
       "back": "Accueil", "sprint": "Sprint HW-2 · Étape {step} sur {total}", "readAloud": "Lire à voix haute", "hearAgain": "Réécouter",
       "notSure": "🤔 Je ne suis pas sûr·e", "explain": "❓ Peux-tu expliquer ?", "letsTry": "👍 Oui, essayons", "needBreak": "😌 J'ai besoin d'une pause",

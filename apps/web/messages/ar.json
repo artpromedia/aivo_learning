@@ -1,5 +1,5 @@
 {
-  "_meta": { "note": "Arabic (ar, RTL) — common + learner stage. Untranslated keys fall back to English (deep-merge).", "locale": "ar", "status": "core" },
+  "_meta": { "note": "Arabic (ar, RTL) — common, sign-in, onboarding, and the learner app. Untranslated keys fall back to English (deep-merge).", "locale": "ar", "status": "broad" },
   "common": {
     "appName": "AIVO Learning",
     "tagline": "تعلّم تكيّفي مدعوم بالذكاء الاصطناعي لكل طفل",
@@ -21,7 +21,109 @@
       "signBackIn": "تسجيل الدخول مرة أخرى", "savedToast": "تم الحفظ — تغييراتك فعّالة.", "downloadToast": "جارٍ تجهيز التنزيل…"
     }
   },
+  "auth": {
+    "signin": {
+      "title": "مرحبًا بعودتك",
+      "subtitle": "سجّل الدخول لمواصلة دعم طفلك.",
+      "roleLabel": "أُسجّل الدخول بصفتي…",
+      "cta": "تسجيل الدخول بصفة {role}",
+      "forgot": "هل نسيت كلمة المرور؟",
+      "noAccount": "جديد على AIVO؟",
+      "signup": "إنشاء حساب",
+      "adult": "بالغ",
+      "learner": "متعلّم",
+      "email": "البريد الإلكتروني",
+      "password": "كلمة المرور",
+      "emailHelp": "استخدم البريد الإلكتروني المرتبط بحساب AIVO Learning الخاص بك.",
+      "passwordError": "يبدو أن كلمة المرور غير صحيحة. يرجى المحاولة مرة أخرى.",
+      "sso": "المتابعة باستخدام الدخول الموحّد (SSO) لمدرستك أو منطقتك",
+      "secure": "تسجيل دخول آمن مدعوم من AIVO. معلوماتك مشفّرة ومحمية دائمًا.",
+      "adminLink": "موظف أو مسؤول؟ سجّل الدخول إلى AIVO Admin"
+    },
+    "roles": { "parent": "ولي الأمر", "caregiver": "مقدّم الرعاية", "teacher": "معلّم", "therapist": "أخصائي", "learner": "متعلّم" },
+    "profile": {
+      "title": "اختر ملفك الشخصي",
+      "subtitle": "اختر صورتك الرمزية ثم أدخل رمز PIN.",
+      "enterPin": "أدخل رمز PIN",
+      "signin": "تسجيل الدخول",
+      "addProfile": "إضافة ملف شخصي",
+      "encourage": "أنت تستطيع! 🌟",
+      "encourageBody": "خذ وقتك. نحن هنا لمساعدتك على التعلّم والنمو.",
+      "clear": "مسح"
+    },
+    "pin": {
+      "createTitle": "أنشئ رمز PIN لـ {name}",
+      "createSubtitle": "رمز PIN من 4 أرقام يحافظ على أمان مساحة تعلّم {name}.",
+      "confirmTitle": "تأكيد رمز PIN",
+      "confirmSubtitle": "أدخل نفس الأرقام الأربعة مرة أخرى للتأكيد.",
+      "mismatch": "غير متطابقين — لنحاول مرة أخرى.",
+      "doneTitle": "{name} جاهز تمامًا! 🎉",
+      "enterStage": "ادخل إلى منصة التعلّم"
+    }
+  },
+  "onboarding": {
+    "steps": { "aboutYou": "نبذة عنك", "addLearner": "إضافة متعلّم", "assessment": "تقييم", "ready": "جاهز" },
+    "maybeLater": "ربما لاحقًا",
+    "back": "رجوع",
+    "addLearner": {
+      "eyebrow": "إضافة متعلّم",
+      "title": "من الذي ندعمه؟",
+      "subtitle": "فقط الأساسيات للبدء. ستشكّلان التفاصيل معًا في الخطوة التالية.",
+      "firstName": "الاسم الأول للمتعلّم",
+      "firstNamePlaceholder": "مثال: Liam",
+      "firstNameRequired": "يرجى إدخال الاسم الأول للمتعلّم.",
+      "gradeBand": "المرحلة الدراسية",
+      "gradeHelp": "نقطة انطلاق — يتكيّف AIVO مع المستوى الفعلي لطفلك.",
+      "grades": { "preK": "ما قبل الروضة (3–4)", "k2": "الروضة–الصف الثاني (5–7)", "g35": "الصف 3–5 (8–10)", "g68": "الصف 6–8 (11–13)", "g912": "الصف 9–12 (14–18)" },
+      "iepQuestion": "هل لدى طفلك خطة IEP أو 504؟",
+      "iepHelp": "اختياري — يمكنك رفعها لاحقًا. نستخدمها فقط لتطبيق الدعم المناسب.",
+      "iep": { "yes": "نعم", "no": "لا", "unsure": "غير متأكد" },
+      "privacy": "معلومات طفلك خاصة بعائلتك وبالفريق الذي تدعوه فقط.",
+      "howWeProtect": "كيف نحميها →",
+      "cta": "المتابعة إلى التقييم",
+      "doneTitle": "تمت إضافة {name}! 🎉",
+      "doneBody": "بعد ذلك، يساعد تقييم قصير وهادئ AIVO على بناء خطة بداية مناسبة تمامًا. يستغرق حوالي 5 دقائق ويُحفظ أثناء تقدّمك.",
+      "startAssessment": "ابدأ التقييم",
+      "later": "سأفعل ذلك لاحقًا"
+    }
+  },
   "learner": {
+    "safeSpace": "مساحة آمنة",
+    "home": {
+      "greeting": "مرحبًا {name}! ☁️",
+      "cloudIntro": "أنا Cloud. سعيد جدًا برؤيتك!",
+      "hearMe": "استمع إليّ أتحدث",
+      "nextStepEyebrow": "خطوتك التالية اليوم",
+      "nextStepTitle": "متابعة مهمة القراءة",
+      "nextStepBody": "أنت تتقدّم بثبات! لنواصل قصتك.",
+      "continueQuest": "متابعة المهمة",
+      "homeworkHelper": "مساعد الواجبات",
+      "homeworkBody": "لديك واجب؟ التقط صورة ولنحلّه معًا.",
+      "tutors": "المعلّمون",
+      "tutorsBody": "استكشف موادك",
+      "rewards": "المكافآت",
+      "rewardsBody": "شاهد ما حصلت عليه",
+      "calmSpace": "مساحة الهدوء",
+      "calmBody": "خذ نفسًا وأعد ضبط نفسك",
+      "journey": "رحلتك",
+      "journeyBody": "واصل، أنت تبلي بلاءً رائعًا!",
+      "progressTitle": "أنت تتقدّم!",
+      "progressBody": "خطوتان أخريان لإنجازك الكبير التالي.",
+      "affirmation": "أنت قادر، وأنت تتعلّم، ولست وحدك. أنا هنا من أجلك."
+    },
+    "stages": {
+      "back": "الرئيسية",
+      "coach": "مع من نتعلّم اليوم؟",
+      "start": "ابدأ",
+      "askGrownup": "اسأل شخصًا بالغًا",
+      "unlockNote": "💡 تُفتح معلّمون جدد كلما نموت — اطلب من شخص بالغ إضافة المزيد!",
+      "lockedTitle": "{tutor} مقفل",
+      "lockedBody": "اطلب من شخص بالغ إضافة {tutor} إلى منصاتك عندما تكون مستعدًا.",
+      "lockedOk": "حسنًا",
+      "empty": "لا يوجد معلّمون بعد",
+      "emptyBody": "اطلب من شخص بالغ إضافة معلّمك الأول.",
+      "surface": { "number_line": "خط الأعداد", "choice": "اختيار سريع", "word_match": "مطابقة الكلمات", "diagram": "رسم تخطيطي", "emotion": "المشاعر", "text": "اكتب" }
+    },
     "stage": {
       "back": "الرئيسية", "sprint": "سباق HW-2 · الخطوة {step} من {total}", "readAloud": "اقرأ بصوت عالٍ", "hearAgain": "استمع مرة أخرى",
       "notSure": "🤔 لست متأكدًا", "explain": "❓ هل يمكنك الشرح؟", "letsTry": "👍 نعم، لنجرّب", "needBreak": "😌 أحتاج إلى استراحة",
