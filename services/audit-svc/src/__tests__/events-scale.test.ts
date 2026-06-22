@@ -39,5 +39,7 @@ describe("audit export at scale (100k rows)", () => {
     expect(bytes).toBeGreaterThan(0);
     // Generous CI budget; the streaming drain of 50k matching rows is ms-scale.
     expect(elapsed).toBeLessThan(60_000);
-  });
+    // Per-test timeout (3rd arg): seeding 100k hash-chained events is O(n) but heavy on a
+    // 2-core CI runner and blows vitest's 5s default — the streaming budget above is separate.
+  }, 120_000);
 });
