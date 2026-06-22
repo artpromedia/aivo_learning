@@ -1,4 +1,310 @@
 {
+  "_meta": {
+    "note": "German (de) catalog. Covers the high-traffic surfaces — common, sign-in, onboarding, and the full learner app (home, stages, stage). Anything untranslated falls back to English via deep-merge in src/i18n/request.ts. Extend incrementally; no code changes needed.",
+    "locale": "de",
+    "status": "broad"
+  },
+  "common": {
+    "appName": "AIVO Learning",
+    "tagline": "KI-gestütztes adaptives Lernen für jedes Kind",
+    "aLearner": "dein Kind",
+    "actions": {
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "continue": "Weiter",
+      "back": "Zurück",
+      "next": "Weiter",
+      "done": "Fertig",
+      "edit": "Bearbeiten",
+      "delete": "Löschen",
+      "remove": "Entfernen",
+      "add": "Hinzufügen",
+      "send": "Senden",
+      "download": "Herunterladen",
+      "view": "Ansehen",
+      "manage": "Verwalten",
+      "tryAgain": "Erneut versuchen",
+      "getHelp": "Hilfe holen",
+      "signOut": "Abmelden",
+      "saveAndExit": "Speichern & beenden",
+      "backToDashboard": "Zurück zum Dashboard"
+    },
+    "states": {
+      "loading": "Wird geladen…",
+      "loadingDashboard": "Dein Dashboard wird geladen…",
+      "errorTitle": "Etwas ist schiefgelaufen",
+      "errorBody": "Wir konnten das gerade nicht laden. Deine Daten sind sicher — bitte versuche es erneut.",
+      "errorRef": "Ref: {ref}",
+      "offlineTitle": "Du bist offline",
+      "offlineBody": "Änderungen werden synchronisiert, sobald du wieder verbunden bist.",
+      "notFoundTitle": "Seite nicht gefunden",
+      "notFoundBody": "Diese Seite wurde möglicherweise verschoben. Bringen wir dich zurück auf den Weg.",
+      "goHome": "Zur Startseite",
+      "deniedTitle": "Dieser Bereich ist nur für Eltern",
+      "deniedBody": "Abrechnung und Datenschutzeinstellungen werden vom Hauptelternteil verwaltet.",
+      "sessionTimeoutTitle": "Deine Sitzung ist abgelaufen",
+      "sessionTimeoutBody": "Zur Sicherheit deiner Familie melde dich bitte erneut an.",
+      "signBackIn": "Erneut anmelden",
+      "savedToast": "Gespeichert — deine Änderungen sind aktiv.",
+      "downloadToast": "Dein Download wird vorbereitet…"
+    }
+  },
+  "auth": {
+    "signin": {
+      "title": "Willkommen zurück",
+      "subtitle": "Melde dich an, um dein Kind weiter zu unterstützen.",
+      "roleLabel": "Ich melde mich an als …",
+      "cta": "Als {role} anmelden",
+      "forgot": "Passwort vergessen?",
+      "noAccount": "Neu bei AIVO?",
+      "signup": "Konto erstellen",
+      "adult": "Erwachsene:r",
+      "learner": "Lernende:r",
+      "email": "E-Mail",
+      "password": "Passwort",
+      "emailHelp": "Verwende die E-Mail-Adresse deines AIVO Learning-Kontos.",
+      "passwordError": "Das Passwort scheint nicht zu stimmen. Bitte versuche es erneut.",
+      "sso": "Mit dem SSO deiner Schule oder deines Bezirks fortfahren",
+      "secure": "Sichere Anmeldung von AIVO. Deine Daten sind verschlüsselt und stets geschützt.",
+      "adminLink": "Mitarbeiter:in oder Administrator:in? Bei AIVO Admin anmelden"
+    },
+    "roles": {
+      "parent": "Elternteil",
+      "caregiver": "Betreuungsperson",
+      "teacher": "Lehrkraft",
+      "therapist": "Therapeut:in",
+      "learner": "Lernende:r"
+    },
+    "profile": {
+      "title": "Wähle dein Profil",
+      "subtitle": "Wähle deinen Avatar und gib dann deine PIN ein.",
+      "enterPin": "Gib deine PIN ein",
+      "signin": "Anmelden",
+      "addProfile": "Profil hinzufügen",
+      "encourage": "Du schaffst das! 🌟",
+      "encourageBody": "Lass dir Zeit. Wir helfen dir beim Lernen und Wachsen.",
+      "clear": "Löschen"
+    },
+    "pin": {
+      "createTitle": "Erstelle eine PIN für {name}",
+      "createSubtitle": "Eine 4-stellige PIN schützt {name}s Lernbereich.",
+      "confirmTitle": "Bestätige die PIN",
+      "confirmSubtitle": "Gib dieselben 4 Ziffern noch einmal ein.",
+      "mismatch": "Die stimmen nicht überein — versuchen wir es noch einmal.",
+      "doneTitle": "{name} ist startklar! 🎉",
+      "enterStage": "Lernbühne betreten"
+    }
+  },
+  "onboarding": {
+    "steps": {
+      "aboutYou": "Über dich",
+      "addLearner": "Lernende:n hinzufügen",
+      "assessment": "Einschätzung",
+      "ready": "Fertig"
+    },
+    "maybeLater": "Vielleicht später",
+    "back": "Zurück",
+    "addLearner": {
+      "eyebrow": "Lernende:n hinzufügen",
+      "title": "Wen unterstützen wir?",
+      "subtitle": "Nur die Basics zum Start. Die Details gestaltet ihr im nächsten Schritt gemeinsam.",
+      "firstName": "Vorname des Kindes",
+      "firstNamePlaceholder": "z. B. Liam",
+      "firstNameRequired": "Bitte gib den Vornamen deines Kindes ein.",
+      "gradeBand": "Klassenstufe",
+      "gradeHelp": "Ein Ausgangspunkt — AIVO passt sich an, wo dein Kind wirklich steht.",
+      "grades": {
+        "preK": "Vorschule (3–4)",
+        "k2": "1.–2. Klasse (5–7)",
+        "g35": "3.–5. Klasse (8–10)",
+        "g68": "6.–8. Klasse (11–13)",
+        "g912": "9.–12. Klasse (14–18)"
+      },
+      "iepQuestion": "Hat dein Kind einen IEP- oder 504-Plan?",
+      "iepHelp": "Optional — du kannst ihn später hochladen. Wir nutzen ihn nur, um die richtige Unterstützung anzuwenden.",
+      "iep": {
+        "yes": "Ja",
+        "no": "Nein",
+        "unsure": "Nicht sicher"
+      },
+      "privacy": "Die Daten deines Kindes sind nur für deine Familie und das von dir eingeladene Team sichtbar.",
+      "howWeProtect": "Wie wir sie schützen →",
+      "cta": "Weiter zur Einschätzung",
+      "doneTitle": "{name} wurde hinzugefügt! 🎉",
+      "doneBody": "Als Nächstes hilft eine kurze, ruhige Einschätzung AIVO, einen passenden Startplan zu erstellen. Sie dauert etwa 5 Minuten und speichert automatisch.",
+      "startAssessment": "Einschätzung starten",
+      "later": "Das mache ich später"
+    }
+  },
+  "learner": {
+    "safeSpace": "Sicherer Raum",
+    "home": {
+      "greeting": "Hallo {name}! ☁️",
+      "cloudIntro": "Ich bin Cloud. Ich freue mich so, dich zu sehen!",
+      "hearMe": "Hör mir beim Sprechen zu",
+      "nextStepEyebrow": "Dein nächster Schritt heute",
+      "nextStepTitle": "Lese-Quest fortsetzen",
+      "nextStepBody": "Du bist in Schwung! Lass uns deine Geschichte weiterführen.",
+      "continueQuest": "Quest fortsetzen",
+      "homeworkHelper": "Hausaufgabenhilfe",
+      "homeworkBody": "Hausaufgaben? Mach ein Foto und wir lösen sie gemeinsam.",
+      "tutors": "Tutoren",
+      "tutorsBody": "Entdecke deine Fächer",
+      "rewards": "Belohnungen",
+      "rewardsBody": "Sieh, was du verdient hast",
+      "calmSpace": "Ruheraum",
+      "calmBody": "Atme durch & komm zur Ruhe",
+      "journey": "Deine Reise",
+      "journeyBody": "Mach weiter, du machst das großartig!",
+      "progressTitle": "Du machst Fortschritte!",
+      "progressBody": "Noch 2 Schritte bis zu deinem nächsten großen Erfolg.",
+      "affirmation": "Du bist fähig, du lernst, und du bist nicht allein. Ich bin für dich da."
+    },
+    "stages": {
+      "back": "Start",
+      "coach": "Mit wem lernen wir heute?",
+      "start": "Los",
+      "askGrownup": "Frag eine erwachsene Person",
+      "unlockNote": "💡 Neue Tutoren schalten sich frei, wenn du wächst — frag eine erwachsene Person, mehr hinzuzufügen!",
+      "lockedTitle": "{tutor} ist gesperrt",
+      "lockedBody": "Bitte eine erwachsene Person, {tutor} zu deinen Bühnen hinzuzufügen, wenn du bereit bist.",
+      "lockedOk": "Okay",
+      "empty": "Noch keine Tutoren",
+      "emptyBody": "Bitte eine erwachsene Person, deinen ersten Tutor hinzuzufügen.",
+      "surface": {
+        "number_line": "Zahlenstrahl",
+        "choice": "Schnellauswahl",
+        "word_match": "Wörter zuordnen",
+        "diagram": "Diagramm",
+        "emotion": "Gefühle",
+        "text": "Schreiben"
+      }
+    },
+    "stage": {
+      "back": "Start",
+      "sprint": "Sprint HW-2 · Schritt {step} von {total}",
+      "readAloud": "Vorlesen",
+      "hearAgain": "Nochmal hören",
+      "notSure": "🤔 Ich bin nicht sicher",
+      "explain": "❓ Kannst du es erklären?",
+      "letsTry": "👍 Ja, probieren wir’s",
+      "needBreak": "😌 Ich brauche eine Pause",
+      "breakTitle": "Brauchst du eine Pause?",
+      "breakBody": "Es ist okay, eine Pause zu machen. Ich bin da, wann immer du bereit bist.",
+      "takeBreak": "Pause machen",
+      "useNumberLine": "Benutze den Zahlenstrahl",
+      "composer": "Tippe deine Antwort oder frag mich etwas…",
+      "languageLabel": "Sprache des Tutors",
+      "languageAuto": "Automatisch (ihre Sprache)",
+      "replyUnsure": "Das ist völlig in Ordnung! Teilen wir es in kleine Schritte auf. Tippe dorthin, wo du die Antwort vermutest. 💜",
+      "replyExplain": "Klar! Schauen wir es uns anders an. Wollen wir den ersten Teil zusammen versuchen?",
+      "replyTry": "Diese Energie liebe ich! 🌟 Nutze die Fläche unten und tippe deine Antwort — ich bin gleich hier.",
+      "t": {
+        "nova": {
+          "prompt": "Lösen wir das zusammen!",
+          "sub": "Was ist 13 − 7? Tippe auf den Zahlenstrahl."
+        },
+        "sage": {
+          "prompt": "Der kleine Frosch ist heute fröhlich!",
+          "sub": "Welches Wort bedeutet fröhlich?",
+          "a": "Froh",
+          "b": "Müde",
+          "c": "Schnell"
+        },
+        "spark": {
+          "prompt": "Eine Raupe verändert sich sehr!",
+          "sub": "Was wird aus ihr?",
+          "a": "Schmetterling",
+          "b": "Vogel",
+          "c": "Biene"
+        }
+      }
+    }
+  },
+  "parent": {
+    "nav": {
+      "home": "Startseite",
+      "learners": "Lernende",
+      "sessions": "Sitzungen",
+      "calendar": "Kalender",
+      "messages": "Nachrichten",
+      "reports": "Berichte",
+      "resources": "Ressourcen",
+      "privacy": "Datenschutz",
+      "notifications": "Benachrichtigungen",
+      "settings": "Einstellungen"
+    },
+    "home": {
+      "greeting": "Hallo, {name}.",
+      "subgreeting": "{learner} ist bereit für die heutige Mission.",
+      "subtitle": "Ein freundlicher Überblick darüber, wie es deinem Kind geht — und der nächste hilfreiche Schritt.",
+      "openLearning": "Lernen für {learner} öffnen",
+      "addLearner": "Weitere:n Lernende:n hinzufügen",
+      "streak": "{count}-Tage-Lernserie",
+      "ageGrade": "Alter {age} · Klasse {grade}",
+      "thisWeek": "Diese Woche",
+      "glance": "Heute auf einen Blick",
+      "metrics": {
+        "dayStreak": "Tagesserie",
+        "lessonsToday": "Lektionen heute",
+        "timeToday": "Zeit heute",
+        "skillsMastered": "Beherrschte Fähigkeiten"
+      },
+      "metricDesc": {
+        "dayStreak": "Halte den Schwung aufrecht",
+        "lessonsToday": "Heute abgeschlossen",
+        "timeToday": "Konzentriertes Lernen",
+        "skillsMastered": "Auf oder über Klassenniveau"
+      },
+      "minutes": "{count} Min.",
+      "iepReports": "IEP-Berichte",
+      "downloadPdf": "PDF herunterladen",
+      "iep": {
+        "overallMastery": "Gesamtbeherrschung",
+        "lessonsDone": "Erledigte Lektionen",
+        "supports": "IEP-Unterstützungen",
+        "supportsValue": "{count} aktiv",
+        "active": "Aktiv",
+        "delta30d": "{delta} · 30 T."
+      },
+      "liveUpdates": "Live-Updates",
+      "live": "Live",
+      "liveSubtitle": "Echtzeit-Aktivität aus dem Lernen von {learner}.",
+      "liveEmpty": "Noch keine neue Aktivität.",
+      "nextSession": "Nächste Sitzung",
+      "nextSessionMeta": "KI-Lektion mit {tutor} · {status}",
+      "readyNow": "jetzt bereit",
+      "continue": "Fortsetzen",
+      "noNextSession": "Gerade nichts geplant.",
+      "recentActivity": "Letzte Aktivität",
+      "noRecentActivity": "Noch keine kürzlichen Lektionen.",
+      "quickActions": "Schnellaktionen",
+      "qa": {
+        "viewReports": "Berichte ansehen",
+        "schedule": "Termin planen",
+        "messageTeam": "Team benachrichtigen",
+        "careTeam": "Betreuungsteam"
+      },
+      "viewFullIep": "Vollständigen IEP-Bericht ansehen",
+      "switchLearner": "Lernende:n wechseln",
+      "manageLearners": "Lernende verwalten",
+      "errorTitle": "Wir konnten das Dashboard von {learner} nicht laden",
+      "emptyTitle": "Noch keine Lernenden",
+      "emptyBody": "Füge dein erstes Kind hinzu und AIVO erstellt seinen persönlichen Brain Clone."
+    }
+  },
+  "teacher": {
+    "nav": {
+      "home": "Startseite",
+      "students": "Schüler",
+      "iep": "IEP",
+      "syllabus": "Lehrplan",
+      "calendar": "Kalender",
+      "messages": "Nachrichten",
+      "reports": "Berichte",
+      "settings": "Einstellungen"
+    }
+  },
   "marketing": {
     "nav": {
       "howItWorks": "So funktioniert’s",

@@ -3,6 +3,7 @@ import { Rubik, Nunito, JetBrains_Mono, Quicksand } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { ToastProvider } from "@/components/primitives/Toast";
+import { localeDirection } from "@/i18n/request";
 import { SITE_URL } from "@/lib/seo";
 import { dirForLocale, ogLocale } from "@/i18n/config";
 import "./globals.css";

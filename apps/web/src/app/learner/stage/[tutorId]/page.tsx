@@ -23,6 +23,22 @@ const STAGE: Record<string, { answer?: number; min?: number; max?: number; figur
   spark: { figure: "🦋" },
 };
 
+// Supported tutor languages (endonyms — shown the same in any UI). The demo
+// passes the chosen code as an explicit `locale`, so the tutor responds in ANY
+// of these; "Auto" (empty) uses the learner's stored language instead.
+const LANGUAGES: { code: string; label: string }[] = [
+  { code: "en", label: "English" },
+  { code: "es", label: "Español" },
+  { code: "fr", label: "Français" },
+  { code: "de", label: "Deutsch" },
+  { code: "pt", label: "Português" },
+  { code: "zh", label: "中文" },
+  { code: "ja", label: "日本語" },
+  { code: "ko", label: "한국어" },
+  { code: "ar", label: "العربية" },
+  { code: "hi", label: "हिन्दी" },
+];
+
 export default function TutorStagePage() {
   const { tutorId } = useParams<{ tutorId: string }>();
   const t = useTranslations("learner.stage");
@@ -35,6 +51,7 @@ export default function TutorStagePage() {
   const tutors = useResult(() => api.listTutorsForLearner(LEARNER_ID), [LEARNER_ID]);
   const [picked, setPicked] = React.useState(false);
   const [reply, setReply] = React.useState<string>("");
+  const [lang, setLang] = React.useState<string>(""); // "" = Auto (the learner's stored language)
 
   const tutor: Tutor | undefined = tutors.data?.find((x) => x.id === tutorId);
 
@@ -72,11 +89,20 @@ export default function TutorStagePage() {
     correct: i === correctIndex,
   }));
 
-  const chips: { key: "notSure" | "explain" | "letsTry"; reply: string }[] = [
-    { key: "notSure", reply: t("replyUnsure") },
-    { key: "explain", reply: t("replyExplain") },
-    { key: "letsTry", reply: t("replyTry") },
+  const chips: { key: "notSure" | "explain" | "letsTry"; reply: string; signal: "unsure" | "explain" | "retry" }[] = [
+    { key: "notSure", reply: t("replyUnsure"), signal: "unsure" },
+    { key: "explain", reply: t("replyExplain"), signal: "explain" },
+    { key: "letsTry", reply: t("replyTry"), signal: "retry" },
   ];
+
+  // Show the static reply immediately (no loading gap), then upgrade to the real
+  // tutor utterance — generated in the learner's chosen language — if available.
+  const onChip = async (c: (typeof chips)[number]) => {
+    setReply(c.reply);
+    if (!tutor) return;
+    const r = await api.tutorTurn(LEARNER_ID, { tutorId: tutor.id, subject: tutor.subject, signal: c.signal, locale: lang || undefined });
+    if (r.status === "success" && r.data?.utterance) setReply(r.data.utterance);
+  };
 
   return (
     <div
@@ -187,10 +213,26 @@ export default function TutorStagePage() {
           )}
         </div>
 
+        {/* tutor language — demo control: serve this learner in ANY language */}
+        <div className="mb-3 ml-[58px] flex items-center gap-2">
+          <label htmlFor="tutor-lang" className="text-[12.5px] font-bold text-muted-faint">{t("languageLabel")}</label>
+          <select
+            id="tutor-lang"
+            value={lang}
+            onChange={(e) => setLang(e.target.value)}
+            className="min-h-[36px] rounded-[10px] border border-subtle bg-white px-2.5 py-1.5 text-[13px] font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <option value="">{t("languageAuto")}</option>
+            {LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code}>{l.label}</option>
+            ))}
+          </select>
+        </div>
+
         {/* answer chips */}
         <div className="mb-4 ml-[58px] flex flex-wrap gap-2.5">
           {chips.map((c) => (
-            <button key={c.key} type="button" onClick={() => setReply(c.reply)} className="rounded-[14px] bg-[#EAF7EF] px-4 py-2.5 text-[13.5px] font-bold text-teal-600">
+            <button key={c.key} type="button" onClick={() => onChip(c)} className="rounded-[14px] bg-[#EAF7EF] px-4 py-2.5 text-[13.5px] font-bold text-teal-600">
               {t(c.key)}
             </button>
           ))}

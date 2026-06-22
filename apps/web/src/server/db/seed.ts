@@ -82,11 +82,13 @@ export async function seed(db: Db): Promise<void> {
   const guardians = ["sarah", "grandma-lee"];
   await db.insert(s.learners).values([
     { id: "liam", tenantId: T, firstName: "Liam", lastName: "Hill", grade: "Grade 3", caseManager: "Ms. Alvarez", functioningLevel: "SUPPORTED", avatarColor: "#0D9488", guardianIds: guardians },
-    { id: "maya", tenantId: T, firstName: "Maya", lastName: "Chen", grade: "Grade 3", caseManager: "Ms. Alvarez", functioningLevel: "SUPPORTED", avatarColor: "#7C3AED", guardianIds: guardians },
-    { id: "ava", tenantId: T, firstName: "Ava", lastName: "Singh", grade: "Grade 2", caseManager: "Ms. Alvarez", functioningLevel: "LOW_VERBAL", avatarColor: "#EC4899", guardianIds: guardians },
-    { id: "zoe", tenantId: T, firstName: "Zoe", lastName: "Diaz", grade: "Grade 4", caseManager: "Ms. Alvarez", functioningLevel: "STANDARD", avatarColor: "#6366F1", guardianIds: guardians },
-    { id: "noah", tenantId: T, firstName: "Noah", lastName: "Park", grade: "Grade 3", caseManager: "", functioningLevel: "STANDARD", avatarColor: "#0EA5E9", guardianIds: guardians },
-    { id: "eli", tenantId: T, firstName: "Eli", lastName: "Brooks", grade: "Grade 4", caseManager: "", functioningLevel: "STANDARD", avatarColor: "#F59E0B", guardianIds: guardians },
+    // Stored languages so "Auto" on the Stage demonstrates per-learner language
+    // (German was only the example). The default learner sign-in is "noah" (es).
+    { id: "maya", tenantId: T, firstName: "Maya", lastName: "Chen", grade: "Grade 3", caseManager: "Ms. Alvarez", functioningLevel: "SUPPORTED", avatarColor: "#7C3AED", guardianIds: guardians, preferredLanguage: "fr" },
+    { id: "ava", tenantId: T, firstName: "Ava", lastName: "Singh", grade: "Grade 2", caseManager: "Ms. Alvarez", functioningLevel: "LOW_VERBAL", avatarColor: "#EC4899", guardianIds: guardians, preferredLanguage: "ar" },
+    { id: "zoe", tenantId: T, firstName: "Zoe", lastName: "Diaz", grade: "Grade 4", caseManager: "Ms. Alvarez", functioningLevel: "STANDARD", avatarColor: "#6366F1", guardianIds: guardians, preferredLanguage: "ja" },
+    { id: "noah", tenantId: T, firstName: "Noah", lastName: "Park", grade: "Grade 3", caseManager: "", functioningLevel: "STANDARD", avatarColor: "#0EA5E9", guardianIds: guardians, preferredLanguage: "es" },
+    { id: "eli", tenantId: T, firstName: "Eli", lastName: "Brooks", grade: "Grade 4", caseManager: "", functioningLevel: "STANDARD", avatarColor: "#F59E0B", guardianIds: guardians, preferredLanguage: "hi" },
   ]);
 
   // Brain Clone state for liam (approved → may teach)
@@ -99,6 +101,24 @@ export async function seed(db: Db): Promise<void> {
     approvalStatus: "approved",
     xaiExplanation: { source: "baseline+parent_assessment", reasoning: "Functioning level derived from communication mode + device interaction." },
   });
+
+  // Brain Clones for the rest of the demo roster (approved → teachable), so the
+  // learner Stage drives a real, language-aware tutor turn for any signed-in
+  // learner (the default learner sign-in is "noah").
+  await db.insert(s.brainStates).values(
+    [
+      { learnerId: "maya", functioningLevel: "SUPPORTED", masteryLevels: { reading: 0.6, math: 0.52, sel: 0.58 } },
+      { learnerId: "ava", functioningLevel: "LOW_VERBAL", masteryLevels: { reading: 0.4, sel: 0.55 } },
+      { learnerId: "zoe", functioningLevel: "STANDARD", masteryLevels: { math: 0.7, reading: 0.68, science: 0.62 } },
+      { learnerId: "noah", functioningLevel: "STANDARD", masteryLevels: { math: 0.55, reading: 0.62, science: 0.5, sel: 0.7 } },
+      { learnerId: "eli", functioningLevel: "STANDARD", masteryLevels: { science: 0.6, math: 0.58 } },
+    ].map((c) => ({
+      tenantId: T, learnerId: c.learnerId, version: 1, functioningLevel: c.functioningLevel,
+      masteryLevels: c.masteryLevels, activeTutors: ["nova", "sage", "spark", "harmony"],
+      approvalStatus: "approved" as const,
+      xaiExplanation: { source: "baseline", reasoning: "Seed demo Brain Clone (approved for the Stage demo)." },
+    })),
+  );
 
   // ---- Living IEP for liam ----
   await db.insert(s.iepProfiles).values({

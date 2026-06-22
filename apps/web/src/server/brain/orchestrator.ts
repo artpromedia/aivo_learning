@@ -17,10 +17,13 @@ import { tutorForSubject, type FunctioningLevel, type AgentTool } from "./tutors
 import { planNextStep, type Observation, type SessionGoal } from "./planner";
 import { generate, hasModelAccess } from "./llm";
 import { screen } from "./guardrails";
+import { effectiveLocale, buildLanguageDirective, isLanguageMismatch, LANGUAGE_NAMES, type LanguageProfile } from "./language";
+import { cannedUtterance } from "./canned";
 import { writeTrace } from "./trace";
 import { getSubjectContext, invokeSubjectTool } from "./subjectBrain";
 import { actionEfficacy, adjustedConfidence } from "./learningLoop";
 import { hasActiveConsent } from "../services/compliance/consent";
+import { getLearnerLanguageProfile } from "../services/family/language";
 
 export interface TurnDecision {
   action: string;
@@ -36,17 +39,6 @@ export interface TurnDecision {
   toolsUsed: string[];        // subject-brain tools called this turn
 }
 
-const CANNED: Record<string, (name: string) => string> = {
-  offer_break: (n) => `Nice effort, ${n}. Let's take a quick movement break and come back fresh. 🌿`,
-  insert_scaffold: () => `Let's break this into a smaller step. Watch how I start, then you try the next part.`,
-  switch_modality: () => `Let's try this a different way — here's a picture-based version.`,
-  remediate: () => `Let's revisit this one together. We'll go slower and use what you already know.`,
-  advance: (n) => `You've got this, ${n}! Ready for the next one? ⭐`,
-  present_surface: () => `Here's your next practice. Take your time.`,
-  end_early: (n) => `Great work today, ${n}. We'll pick this up next time.`,
-  say: (n) => `Keep going, ${n} — you're doing great.`,
-};
-
 export interface RunTurnInput {
   tenantId: string;
   learnerId: string;
@@ -54,6 +46,15 @@ export interface RunTurnInput {
   goal: SessionGoal;
   observation: Observation;
   degraded?: boolean; // degradation-ladder rung forced by the caller (latency/failures)
+  // ── Response language (the learner is served in their chosen language) ──
+  // An explicit UI override (BCP-47 or a language name). Wins only when it
+  // resolves to a supported language; a typo falls through to the profile.
+  locale?: string;
+  // The learner's stored language profile (Brain Clone / family-svc). Free-text
+  // names ("German") or codes both work.
+  languageProfile?: LanguageProfile;
+  // Cascade defaults, highest-first — e.g. [familyDefaultLanguage, tenantDefaultLanguage].
+  languageDefaults?: (string | null | undefined)[];
 }
 
 export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDecision> {
@@ -86,25 +87,43 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
     toolNote = `${subjectCtx.strategy}; ${r.summary}`;
   }
 
+  // Resolve the response language ONCE for the turn: explicit UI override →
+  // caller-supplied / the learner's STORED language profile (family cascade or
+  // per-learner override) → family/tenant cascade default → English. This is
+  // what makes the Brain Clone serve a learner in (e.g.) German with no caller
+  // wiring beyond the stored choice.
+  const storedProfile = await getLearnerLanguageProfile(db, input.tenantId, input.learnerId);
+  const locale = effectiveLocale({
+    explicit: input.locale,
+    languageProfile: input.languageProfile ?? storedProfile,
+    defaults: input.languageDefaults,
+  });
+
   // Produce the utterance (deterministic, LLM-enriched only for free-text `say` with a key).
-  const canned = (CANNED[step.action] ?? CANNED.say)(input.learnerName);
+  const canned = cannedUtterance(locale, step.action, input.learnerName);
   let rung: TurnDecision["rung"] = "deterministic";
   let utterance = canned;
   if (!input.degraded && step.action === "say" && hasModelAccess()) {
     const g = await generate({
-      system: `You are ${tutor.name}, a ${tutor.voiceStyle}, neuro-affirming ${tutor.subject} tutor for a child at functioning level ${level}. The subject brain recommends: ${subjectCtx.strategy}. One short, encouraging sentence. Never punitive.`,
+      system: `You are ${tutor.name}, a ${tutor.voiceStyle}, neuro-affirming ${tutor.subject} tutor for a child at functioning level ${level}. The subject brain recommends: ${subjectCtx.strategy}. One short, encouraging sentence. Never punitive.${buildLanguageDirective(locale)}`,
       prompt: `Context: ${step.rationale}. Encourage the learner to keep going.`,
       maxTokens: 80,
       fallback: canned,
     });
     utterance = g.text;
     rung = g.grounded ? "deterministic" : "full";
+    // Language safety net: if the model drifted out of the learner's language,
+    // deliver the in-language canned line instead of leaking English.
+    if (!g.grounded && isLanguageMismatch(utterance, locale)) {
+      utterance = canned;
+      rung = "deterministic";
+    }
   }
 
   // SCREEN before delivery — nothing reaches the learner unscreened.
   const screened = await screen(db, { tenantId: input.tenantId, learnerId: input.learnerId, text: utterance });
   const blocked = !screened.allowed;
-  utterance = blocked ? CANNED.remediate(input.learnerName) : screened.text;
+  utterance = blocked ? cannedUtterance(locale, "remediate", input.learnerName) : screened.text;
 
   // Update mastery from the observation outcome and persist.
   const after = moveMastery(before, {
@@ -131,7 +150,7 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
     tenantId: input.tenantId, learnerId: input.learnerId, subject: input.goal.subject,
     decision: `${tutor.name}: ${step.action} — ${step.rationale}`,
     signal: { stage: "Signal", kind: "signal", title: input.observation.frustration ? "Frustration + miss streak" : input.observation.isCorrect ? "Correct response" : "Incorrect response", detail: `attempts=${input.observation.attemptsOnBeat}, missStreak=${input.observation.recentMissStreak}, ${input.observation.secondsOnBeat}s on beat.` },
-    profile: { stage: "Profile", kind: "profile", title: `Brain Clone: level ${level}, ${masteryLevel(before)} in ${input.goal.subject}`, detail: `Functioning level ${level}; current ${input.goal.subject} mastery ${(before * 100) | 0}%. Subject brain: ${toolNote}` },
+    profile: { stage: "Profile", kind: "profile", title: `Brain Clone: level ${level}, ${masteryLevel(before)} in ${input.goal.subject}`, detail: `Functioning level ${level}; current ${input.goal.subject} mastery ${(before * 100) | 0}%. Responding in ${LANGUAGE_NAMES[locale] ?? locale}. Subject brain: ${toolNote}` },
     rule: { stage: "Rule", kind: "rule", name: step.action, threshold: `scaffold=${step.scaffoldLevel}`, confidence, title: `${step.action} (confidence ${confidence})`, detail: `${step.rationale}${effNote}` },
     action: { stage: "Action", kind: "action", title: `${tutor.name} → ${step.action}`, detail: blocked ? "Utterance blocked by guardrails; safe remediation delivered." : utterance },
     outcome: { status: "applied", masteryBefore: before, masteryAfter: after, blocked, toolsUsed },

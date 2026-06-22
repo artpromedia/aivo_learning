@@ -1445,6 +1445,8 @@
       "takeBreak": "Take a break",
       "useNumberLine": "Use the number line",
       "composer": "Type your answer or ask anything…",
+      "languageLabel": "Tutor language",
+      "languageAuto": "Auto (their language)",
       "replyUnsure": "That’s totally okay! Let’s break it into small steps. Tap where you think the answer lands. 💜",
       "replyExplain": "Sure! Let’s look at it a different way. Want to try the first part together?",
       "replyTry": "Love that energy! 🌟 Use the surface below and tap your answer — I’ll be right here.",

@@ -1,7 +1,7 @@
 import { FastifyInstance } from "fastify";
-import { authenticateRequest, verifyParentOwnership } from "../auth.js";
+import { authenticateRequest, verifyParentOwnership, isUuid } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
-import { languageProfiles, aacSyncState, familySettings } from "@aivo/db";
+import { languageProfiles, aacSyncState, familySettings, learners, withTenantContext } from "@aivo/db";
 import { eq, and } from "drizzle-orm";
 import { encryptSecret, decryptSecret } from "@aivo/security";
 import { CoughDropSync } from "@aivo/aac-bridge";
@@ -87,6 +87,84 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
         details: { primaryLanguage: body.primaryLanguage, mode: "created" },
       });
       return { status: "created", profile };
+    },
+  );
+
+  // Family-wide language cascade — set ALL the authenticated parent's learners to
+  // one language in a single call (the microservice mirror of the live web app's
+  // family→learner cascade). Per-learner overrides are preserved by passing their
+  // ids in `exceptLearnerIds`. The parent's learners are resolved under tenant RLS;
+  // language_profiles carries no tenant column, so each profile is upserted directly.
+  app.post(
+    "/api/family/language-profile/cascade",
+    {
+      schema: {
+        body: {
+          type: "object",
+          required: ["primaryLanguage"],
+          additionalProperties: false,
+          properties: {
+            primaryLanguage: { type: "string", minLength: 1, maxLength: 50 },
+            preferredInstructionLanguage: { type: "string", maxLength: 50 },
+            exceptLearnerIds: { type: "array", items: { type: "string" } },
+          },
+        },
+      },
+    },
+    async (req, reply) => {
+      const claims = await authenticateRequest(req, reply);
+      if (!claims) return;
+      if (!isUuid(claims.tenantId) || !isUuid(claims.sub)) {
+        return reply.status(403).send({ error: "Invalid tenant or subject" });
+      }
+
+      const body = req.body as {
+        primaryLanguage: string;
+        preferredInstructionLanguage?: string;
+        exceptLearnerIds?: string[];
+      };
+      const preferred = body.preferredInstructionLanguage || body.primaryLanguage;
+
+      // The parent's own learners, under tenant RLS (mirrors verifyParentOwnership).
+      const kids = await withTenantContext(db, claims.tenantId, async (tx: any) =>
+        tx.select({ id: learners.id }).from(learners).where(eq(learners.parentId, claims.sub)),
+      );
+      const except = new Set(body.exceptLearnerIds ?? []);
+      const targets = kids.map((k: { id: string }) => k.id).filter((id: string) => !except.has(id));
+
+      const updated: string[] = [];
+      const created: string[] = [];
+      for (const learnerId of targets) {
+        const existing = await db
+          .select({ id: languageProfiles.id })
+          .from(languageProfiles)
+          .where(eq(languageProfiles.learnerId, learnerId))
+          .limit(1);
+
+        if (existing.length > 0) {
+          await db
+            .update(languageProfiles)
+            .set({ primaryLanguage: body.primaryLanguage, preferredInstructionLanguage: preferred, updatedAt: new Date() })
+            .where(eq(languageProfiles.learnerId, learnerId));
+          updated.push(learnerId);
+        } else {
+          await db
+            .insert(languageProfiles)
+            .values({ learnerId, primaryLanguage: body.primaryLanguage, preferredInstructionLanguage: preferred });
+          created.push(learnerId);
+        }
+
+        await emitFamilyAudit({
+          db,
+          request: req,
+          eventType: "LANGUAGE_PROFILE_UPDATED",
+          tenantId: claims.tenantId || null,
+          learnerId,
+          details: { primaryLanguage: body.primaryLanguage, mode: "cascade" },
+        });
+      }
+
+      return { status: "cascaded", parentId: claims.sub, updated, created, skipped: [...except] };
     },
   );
 

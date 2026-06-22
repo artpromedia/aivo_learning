@@ -1,4 +1,232 @@
 {
+  "_meta": {
+    "note": "Chinese Simplified (zh) — common, sign-in, onboarding, and the learner app. Untranslated keys fall back to English (deep-merge).",
+    "locale": "zh",
+    "status": "broad"
+  },
+  "common": {
+    "appName": "AIVO Learning",
+    "tagline": "为每个孩子打造的 AI 自适应学习",
+    "aLearner": "您的孩子",
+    "actions": {
+      "save": "保存",
+      "cancel": "取消",
+      "continue": "继续",
+      "back": "返回",
+      "next": "下一步",
+      "done": "完成",
+      "edit": "编辑",
+      "delete": "删除",
+      "remove": "移除",
+      "add": "添加",
+      "send": "发送",
+      "download": "下载",
+      "view": "查看",
+      "manage": "管理",
+      "tryAgain": "重试",
+      "getHelp": "获取帮助",
+      "signOut": "退出登录",
+      "saveAndExit": "保存并退出",
+      "backToDashboard": "返回仪表板"
+    },
+    "states": {
+      "loading": "加载中…",
+      "loadingDashboard": "正在加载您的仪表板…",
+      "errorTitle": "出了点问题",
+      "errorBody": "暂时无法加载。您的数据是安全的——请重试。",
+      "errorRef": "参考：{ref}",
+      "offlineTitle": "您已离线",
+      "offlineBody": "重新连接后更改将同步。",
+      "notFoundTitle": "找不到页面",
+      "notFoundBody": "该页面可能已移动。我们带您回到正轨。",
+      "goHome": "返回首页",
+      "deniedTitle": "此区域仅限家长",
+      "deniedBody": "账单和隐私设置由主要家长管理。",
+      "sessionTimeoutTitle": "您的会话已超时",
+      "sessionTimeoutBody": "为了您家庭的安全，请重新登录。",
+      "signBackIn": "重新登录",
+      "savedToast": "已保存——您的更改已生效。",
+      "downloadToast": "正在准备下载…"
+    }
+  },
+  "auth": {
+    "signin": {
+      "title": "欢迎回来",
+      "subtitle": "登录以继续支持您的孩子。",
+      "roleLabel": "我的登录身份是…",
+      "cta": "以{role}身份登录",
+      "forgot": "忘记密码？",
+      "noAccount": "第一次使用 AIVO？",
+      "signup": "创建账户",
+      "adult": "成人",
+      "learner": "学习者",
+      "email": "电子邮件",
+      "password": "密码",
+      "emailHelp": "请使用与您的 AIVO Learning 账户关联的电子邮件。",
+      "passwordError": "密码似乎不正确。请重试。",
+      "sso": "使用学校或学区的 SSO 继续",
+      "secure": "由 AIVO 提供的安全登录。您的信息已加密并始终受到保护。",
+      "adminLink": "教职员工或管理员？登录 AIVO Admin"
+    },
+    "roles": {
+      "parent": "家长",
+      "caregiver": "照护者",
+      "teacher": "教师",
+      "therapist": "治疗师",
+      "learner": "学习者"
+    },
+    "profile": {
+      "title": "选择你的资料",
+      "subtitle": "选择你的头像，然后输入你的 PIN。",
+      "enterPin": "输入你的 PIN",
+      "signin": "登录",
+      "addProfile": "添加资料",
+      "encourage": "你可以的！🌟",
+      "encourageBody": "慢慢来。我们在这里帮助你学习和成长。",
+      "clear": "清除"
+    },
+    "pin": {
+      "createTitle": "为 {name} 创建 PIN",
+      "createSubtitle": "4 位 PIN 能保护 {name} 的学习空间安全。",
+      "confirmTitle": "确认 PIN",
+      "confirmSubtitle": "再次输入相同的 4 位数字以确认。",
+      "mismatch": "不一致——我们再试一次。",
+      "doneTitle": "{name} 准备好了！🎉",
+      "enterStage": "进入学习舞台"
+    }
+  },
+  "onboarding": {
+    "steps": {
+      "aboutYou": "关于你",
+      "addLearner": "添加学习者",
+      "assessment": "评估",
+      "ready": "完成"
+    },
+    "maybeLater": "以后再说",
+    "back": "返回",
+    "addLearner": {
+      "eyebrow": "添加学习者",
+      "title": "我们要支持谁？",
+      "subtitle": "先填写基本信息。下一步你们将一起完善细节。",
+      "firstName": "学习者的名字",
+      "firstNamePlaceholder": "例如：Liam",
+      "firstNameRequired": "请输入学习者的名字。",
+      "gradeBand": "年级段",
+      "gradeHelp": "一个起点——AIVO 会根据孩子的实际水平进行调整。",
+      "grades": {
+        "preK": "学前班（3–4 岁）",
+        "k2": "幼儿园–2年级（5–7 岁）",
+        "g35": "3–5年级（8–10 岁）",
+        "g68": "6–8年级（11–13 岁）",
+        "g912": "9–12年级（14–18 岁）"
+      },
+      "iepQuestion": "您的孩子有 IEP 或 504 计划吗？",
+      "iepHelp": "可选——你可以稍后上传。我们仅用它来提供合适的支持。",
+      "iep": {
+        "yes": "有",
+        "no": "没有",
+        "unsure": "不确定"
+      },
+      "privacy": "孩子的信息仅对你的家庭和你邀请的团队可见。",
+      "howWeProtect": "我们如何保护 →",
+      "cta": "继续进行评估",
+      "doneTitle": "{name} 已添加！🎉",
+      "doneBody": "接下来，一个简短而平静的评估能帮助 AIVO 制定恰到好处的起步计划。大约需要 5 分钟，并会随时保存。",
+      "startAssessment": "开始评估",
+      "later": "我稍后再做"
+    }
+  },
+  "learner": {
+    "safeSpace": "安全空间",
+    "home": {
+      "greeting": "你好 {name}！☁️",
+      "cloudIntro": "我是 Cloud。见到你我很开心！",
+      "hearMe": "听我说",
+      "nextStepEyebrow": "今天的下一步",
+      "nextStepTitle": "继续阅读探险",
+      "nextStepBody": "你状态正好！让我们继续你的故事吧。",
+      "continueQuest": "继续探险",
+      "homeworkHelper": "作业帮手",
+      "homeworkBody": "有作业吗？拍张照，我们一起解决。",
+      "tutors": "导师",
+      "tutorsBody": "探索你的学科",
+      "rewards": "奖励",
+      "rewardsBody": "看看你获得了什么",
+      "calmSpace": "平静空间",
+      "calmBody": "深呼吸，重新出发",
+      "journey": "你的旅程",
+      "journeyBody": "继续加油，你做得很好！",
+      "progressTitle": "你在进步！",
+      "progressBody": "还有 2 步就能取得下一个大成就。",
+      "affirmation": "你很有能力，你在学习，而且你并不孤单。我在这里陪着你。"
+    },
+    "stages": {
+      "back": "首页",
+      "coach": "今天我们和谁一起学习？",
+      "start": "开始",
+      "askGrownup": "问问大人",
+      "unlockNote": "💡 随着你的成长，新的导师会解锁——请大人添加更多吧！",
+      "lockedTitle": "{tutor} 已锁定",
+      "lockedBody": "当你准备好时，请大人把 {tutor} 添加到你的舞台。",
+      "lockedOk": "好的",
+      "empty": "还没有导师",
+      "emptyBody": "请大人添加你的第一位导师。",
+      "surface": {
+        "number_line": "数轴",
+        "choice": "快速选择",
+        "word_match": "词语配对",
+        "diagram": "图示",
+        "emotion": "情绪",
+        "text": "书写"
+      }
+    },
+    "stage": {
+      "back": "首页",
+      "sprint": "冲刺 HW-2 · 第 {step} 步，共 {total} 步",
+      "readAloud": "朗读",
+      "hearAgain": "再听一次",
+      "notSure": "🤔 我不太确定",
+      "explain": "❓ 可以解释一下吗？",
+      "letsTry": "👍 好，试试看",
+      "needBreak": "😌 我需要休息一下",
+      "breakTitle": "需要休息吗？",
+      "breakBody": "暂停一下没关系。你准备好了我就在这里。",
+      "takeBreak": "休息一下",
+      "useNumberLine": "使用数轴",
+      "composer": "输入你的答案或随时问我…",
+      "languageLabel": "辅导语言",
+      "languageAuto": "自动（他们的语言）",
+      "replyUnsure": "完全没关系！我们把它拆成小步骤。点你认为答案所在的位置。💜",
+      "replyExplain": "当然！我们换个方式看看。要不要一起试试第一部分？",
+      "replyTry": "我喜欢你的劲头！🌟 用下面的区域，点出你的答案——我就在这里。"
+    }
+  },
+  "parent": {
+    "nav": {
+      "home": "首页",
+      "learners": "学习者",
+      "sessions": "课程",
+      "calendar": "日历",
+      "messages": "消息",
+      "reports": "报告",
+      "resources": "资源",
+      "privacy": "隐私",
+      "notifications": "通知",
+      "settings": "设置"
+    }
+  },
+  "teacher": {
+    "nav": {
+      "home": "首页",
+      "students": "学生",
+      "iep": "IEP",
+      "syllabus": "教学大纲",
+      "calendar": "日历",
+      "messages": "消息",
+      "reports": "报告",
+      "settings": "设置"
+    }
+  },
   "marketing": {
     "nav": {
       "howItWorks": "工作原理",

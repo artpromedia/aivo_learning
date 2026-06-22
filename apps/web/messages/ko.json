@@ -1,4 +1,232 @@
 {
+  "_meta": {
+    "note": "Korean (ko) — common, sign-in, onboarding, and the learner app. Untranslated keys fall back to English (deep-merge).",
+    "locale": "ko",
+    "status": "broad"
+  },
+  "common": {
+    "appName": "AIVO Learning",
+    "tagline": "모든 아이를 위한 AI 적응형 학습",
+    "aLearner": "자녀",
+    "actions": {
+      "save": "저장",
+      "cancel": "취소",
+      "continue": "계속",
+      "back": "뒤로",
+      "next": "다음",
+      "done": "완료",
+      "edit": "편집",
+      "delete": "삭제",
+      "remove": "제거",
+      "add": "추가",
+      "send": "보내기",
+      "download": "다운로드",
+      "view": "보기",
+      "manage": "관리",
+      "tryAgain": "다시 시도",
+      "getHelp": "도움 받기",
+      "signOut": "로그아웃",
+      "saveAndExit": "저장 후 종료",
+      "backToDashboard": "대시보드로 돌아가기"
+    },
+    "states": {
+      "loading": "불러오는 중…",
+      "loadingDashboard": "대시보드를 불러오는 중…",
+      "errorTitle": "문제가 발생했어요",
+      "errorBody": "지금은 불러올 수 없었어요. 데이터는 안전합니다 — 다시 시도해 주세요.",
+      "errorRef": "참조: {ref}",
+      "offlineTitle": "오프라인 상태예요",
+      "offlineBody": "다시 연결되면 변경 사항이 동기화됩니다.",
+      "notFoundTitle": "페이지를 찾을 수 없어요",
+      "notFoundBody": "이 페이지는 이동되었을 수 있어요. 다시 안내해 드릴게요.",
+      "goHome": "홈으로",
+      "deniedTitle": "이 영역은 보호자 전용이에요",
+      "deniedBody": "결제와 개인정보 설정은 주 보호자가 관리합니다.",
+      "sessionTimeoutTitle": "세션이 만료되었어요",
+      "sessionTimeoutBody": "가족의 보안을 위해 다시 로그인해 주세요.",
+      "signBackIn": "다시 로그인",
+      "savedToast": "저장됨 — 변경 사항이 적용되었어요.",
+      "downloadToast": "다운로드를 준비하는 중…"
+    }
+  },
+  "auth": {
+    "signin": {
+      "title": "다시 오신 것을 환영해요",
+      "subtitle": "로그인하여 자녀 지원을 계속하세요.",
+      "roleLabel": "다음 역할로 로그인합니다…",
+      "cta": "{role}(으)로 로그인",
+      "forgot": "비밀번호를 잊으셨나요?",
+      "noAccount": "AIVO가 처음이신가요?",
+      "signup": "계정 만들기",
+      "adult": "성인",
+      "learner": "학습자",
+      "email": "이메일",
+      "password": "비밀번호",
+      "emailHelp": "AIVO Learning 계정에 등록된 이메일 주소를 사용하세요.",
+      "passwordError": "비밀번호가 올바르지 않은 것 같아요. 다시 시도해 주세요.",
+      "sso": "학교 또는 교육청 SSO로 계속하기",
+      "secure": "AIVO가 제공하는 안전한 로그인. 정보는 암호화되어 항상 보호됩니다.",
+      "adminLink": "교직원 또는 관리자이신가요? AIVO Admin에 로그인하세요"
+    },
+    "roles": {
+      "parent": "부모",
+      "caregiver": "보호자",
+      "teacher": "교사",
+      "therapist": "치료사",
+      "learner": "학습자"
+    },
+    "profile": {
+      "title": "프로필을 선택하세요",
+      "subtitle": "아바타를 고른 다음 PIN을 입력하세요.",
+      "enterPin": "PIN을 입력하세요",
+      "signin": "로그인",
+      "addProfile": "프로필 추가",
+      "encourage": "넌 할 수 있어! 🌟",
+      "encourageBody": "천천히 해도 돼. 네가 배우고 자라도록 우리가 함께할게.",
+      "clear": "지우기"
+    },
+    "pin": {
+      "createTitle": "{name}의 PIN 만들기",
+      "createSubtitle": "4자리 PIN이 {name}의 학습 공간을 안전하게 지켜줘요.",
+      "confirmTitle": "PIN 확인",
+      "confirmSubtitle": "확인을 위해 같은 4자리를 다시 입력하세요.",
+      "mismatch": "일치하지 않아요 — 다시 해봐요.",
+      "doneTitle": "{name}, 준비 완료! 🎉",
+      "enterStage": "학습 무대로 들어가기"
+    }
+  },
+  "onboarding": {
+    "steps": {
+      "aboutYou": "당신에 대해",
+      "addLearner": "학습자 추가",
+      "assessment": "평가",
+      "ready": "준비 완료"
+    },
+    "maybeLater": "나중에",
+    "back": "뒤로",
+    "addLearner": {
+      "eyebrow": "학습자 추가",
+      "title": "누구를 지원하나요?",
+      "subtitle": "시작하기 위한 기본 정보만요. 자세한 내용은 다음 단계에서 함께 만들어 갈 거예요.",
+      "firstName": "학습자의 이름",
+      "firstNamePlaceholder": "예: Liam",
+      "firstNameRequired": "학습자의 이름을 입력해 주세요.",
+      "gradeBand": "학년 구간",
+      "gradeHelp": "출발점이에요 — AIVO는 아이의 실제 수준에 맞게 조정합니다.",
+      "grades": {
+        "preK": "유아 (3–4세)",
+        "k2": "유치원–2학년 (5–7세)",
+        "g35": "3–5학년 (8–10세)",
+        "g68": "6–8학년 (11–13세)",
+        "g912": "9–12학년 (14–18세)"
+      },
+      "iepQuestion": "자녀에게 IEP 또는 504 계획이 있나요?",
+      "iepHelp": "선택 사항이에요 — 나중에 업로드할 수 있어요. 적절한 지원을 적용하기 위해서만 사용합니다.",
+      "iep": {
+        "yes": "예",
+        "no": "아니요",
+        "unsure": "잘 모르겠어요"
+      },
+      "privacy": "자녀의 정보는 가족과 초대한 팀에게만 공개됩니다.",
+      "howWeProtect": "어떻게 보호하나요 →",
+      "cta": "평가로 계속하기",
+      "doneTitle": "{name}을(를) 추가했어요! 🎉",
+      "doneBody": "다음으로, 짧고 차분한 평가가 AIVO가 딱 맞는 시작 계획을 세우도록 도와줘요. 약 5분 걸리며 진행하는 동안 저장됩니다.",
+      "startAssessment": "평가 시작하기",
+      "later": "나중에 할게요"
+    }
+  },
+  "learner": {
+    "safeSpace": "안전한 공간",
+    "home": {
+      "greeting": "안녕, {name}! ☁️",
+      "cloudIntro": "나는 Cloud야. 만나서 정말 반가워!",
+      "hearMe": "내 말 들어봐",
+      "nextStepEyebrow": "오늘의 다음 단계",
+      "nextStepTitle": "읽기 퀘스트 계속하기",
+      "nextStepBody": "기세가 좋아! 네 이야기를 계속 이어가자.",
+      "continueQuest": "퀘스트 계속하기",
+      "homeworkHelper": "숙제 도우미",
+      "homeworkBody": "숙제 있어? 사진을 찍으면 함께 풀어보자.",
+      "tutors": "튜터",
+      "tutorsBody": "과목을 둘러봐",
+      "rewards": "보상",
+      "rewardsBody": "네가 얻은 걸 확인해봐",
+      "calmSpace": "차분한 공간",
+      "calmBody": "숨을 고르고 다시 시작해",
+      "journey": "너의 여정",
+      "journeyBody": "계속 가자, 아주 잘하고 있어!",
+      "progressTitle": "넌 발전하고 있어!",
+      "progressBody": "다음 큰 성취까지 2단계 남았어.",
+      "affirmation": "넌 할 수 있고, 배우고 있고, 혼자가 아니야. 내가 곁에 있을게."
+    },
+    "stages": {
+      "back": "홈",
+      "coach": "오늘은 누구와 배워볼까?",
+      "start": "시작",
+      "askGrownup": "어른에게 물어봐",
+      "unlockNote": "💡 자라면서 새로운 튜터가 열려 — 어른에게 더 추가해 달라고 해봐!",
+      "lockedTitle": "{tutor}이(가) 잠겨 있어요",
+      "lockedBody": "준비되면 어른에게 {tutor}을(를) 무대에 추가해 달라고 하세요.",
+      "lockedOk": "알겠어요",
+      "empty": "아직 튜터가 없어요",
+      "emptyBody": "어른에게 첫 튜터를 추가해 달라고 하세요.",
+      "surface": {
+        "number_line": "수직선",
+        "choice": "빠른 선택",
+        "word_match": "단어 맞추기",
+        "diagram": "도표",
+        "emotion": "감정",
+        "text": "쓰기"
+      }
+    },
+    "stage": {
+      "back": "홈",
+      "sprint": "스프린트 HW-2 · {total}단계 중 {step}단계",
+      "readAloud": "소리내어 읽기",
+      "hearAgain": "다시 듣기",
+      "notSure": "🤔 잘 모르겠어요",
+      "explain": "❓ 설명해 줄 수 있어요?",
+      "letsTry": "👍 네, 해볼게요",
+      "needBreak": "😌 잠깐 쉬고 싶어요",
+      "breakTitle": "잠깐 쉴까요?",
+      "breakBody": "잠시 멈춰도 괜찮아요. 준비되면 언제든 여기 있을게요.",
+      "takeBreak": "쉬기",
+      "useNumberLine": "수직선을 사용하세요",
+      "composer": "답을 입력하거나 무엇이든 물어보세요…",
+      "languageLabel": "튜터 언어",
+      "languageAuto": "자동 (그 아이의 언어)",
+      "replyUnsure": "정말 괜찮아요! 작은 단계로 나눠 봐요. 답이 있다고 생각하는 곳을 눌러 보세요. 💜",
+      "replyExplain": "물론이죠! 다른 방식으로 봐요. 첫 부분을 같이 해볼까요?",
+      "replyTry": "그 에너지 정말 좋아요! 🌟 아래 공간을 사용해 답을 눌러 보세요 — 바로 여기 있을게요."
+    }
+  },
+  "parent": {
+    "nav": {
+      "home": "홈",
+      "learners": "학습자",
+      "sessions": "세션",
+      "calendar": "캘린더",
+      "messages": "메시지",
+      "reports": "보고서",
+      "resources": "자료",
+      "privacy": "개인정보",
+      "notifications": "알림",
+      "settings": "설정"
+    }
+  },
+  "teacher": {
+    "nav": {
+      "home": "홈",
+      "students": "학생",
+      "iep": "IEP",
+      "syllabus": "강의 계획",
+      "calendar": "캘린더",
+      "messages": "메시지",
+      "reports": "보고서",
+      "settings": "설정"
+    }
+  },
   "marketing": {
     "nav": {
       "howItWorks": "이용 방법",

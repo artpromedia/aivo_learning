@@ -1,4 +1,232 @@
 {
+  "_meta": {
+    "note": "Portuguese (pt) — common, sign-in, onboarding, and the learner app. Untranslated keys fall back to English (deep-merge).",
+    "locale": "pt",
+    "status": "broad"
+  },
+  "common": {
+    "appName": "AIVO Learning",
+    "tagline": "Aprendizagem adaptativa com IA para cada criança",
+    "aLearner": "o seu aluno",
+    "actions": {
+      "save": "Salvar",
+      "cancel": "Cancelar",
+      "continue": "Continuar",
+      "back": "Voltar",
+      "next": "Próximo",
+      "done": "Concluído",
+      "edit": "Editar",
+      "delete": "Excluir",
+      "remove": "Remover",
+      "add": "Adicionar",
+      "send": "Enviar",
+      "download": "Baixar",
+      "view": "Ver",
+      "manage": "Gerenciar",
+      "tryAgain": "Tentar de novo",
+      "getHelp": "Obter ajuda",
+      "signOut": "Sair",
+      "saveAndExit": "Salvar e sair",
+      "backToDashboard": "Voltar ao painel"
+    },
+    "states": {
+      "loading": "Carregando…",
+      "loadingDashboard": "Carregando o seu painel…",
+      "errorTitle": "Algo deu errado",
+      "errorBody": "Não foi possível carregar isto agora. Seus dados estão seguros — tente novamente.",
+      "errorRef": "Ref: {ref}",
+      "offlineTitle": "Você está off-line",
+      "offlineBody": "As alterações serão sincronizadas quando você reconectar.",
+      "notFoundTitle": "Página não encontrada",
+      "notFoundBody": "Esta página pode ter sido movida. Vamos te trazer de volta.",
+      "goHome": "Ir para o início",
+      "deniedTitle": "Esta área é só para responsáveis",
+      "deniedBody": "A cobrança e a privacidade são gerenciadas pelo responsável principal.",
+      "sessionTimeoutTitle": "Sua sessão expirou",
+      "sessionTimeoutBody": "Pela segurança da sua família, entre novamente.",
+      "signBackIn": "Entrar novamente",
+      "savedToast": "Salvo — suas alterações estão ativas.",
+      "downloadToast": "Preparando o seu download…"
+    }
+  },
+  "auth": {
+    "signin": {
+      "title": "Bem-vindo de volta",
+      "subtitle": "Entre para continuar apoiando o seu aluno.",
+      "roleLabel": "Estou entrando como…",
+      "cta": "Entrar como {role}",
+      "forgot": "Esqueceu a senha?",
+      "noAccount": "Novo na AIVO?",
+      "signup": "Criar uma conta",
+      "adult": "Adulto",
+      "learner": "Aluno",
+      "email": "E-mail",
+      "password": "Senha",
+      "emailHelp": "Use o e-mail associado à sua conta AIVO Learning.",
+      "passwordError": "Essa senha não parece certa. Tente novamente.",
+      "sso": "Continuar com o SSO da sua escola ou distrito",
+      "secure": "Login seguro com tecnologia AIVO. Suas informações são criptografadas e sempre protegidas.",
+      "adminLink": "Equipe ou administrador? Entre no AIVO Admin"
+    },
+    "roles": {
+      "parent": "Responsável",
+      "caregiver": "Cuidador",
+      "teacher": "Professor",
+      "therapist": "Terapeuta",
+      "learner": "Aluno"
+    },
+    "profile": {
+      "title": "Escolha o seu perfil",
+      "subtitle": "Escolha o seu avatar e depois digite o seu PIN.",
+      "enterPin": "Digite o seu PIN",
+      "signin": "Entrar",
+      "addProfile": "Adicionar perfil",
+      "encourage": "Você consegue! 🌟",
+      "encourageBody": "Vá com calma. Estamos aqui para ajudar você a aprender e crescer.",
+      "clear": "Limpar"
+    },
+    "pin": {
+      "createTitle": "Crie um PIN para {name}",
+      "createSubtitle": "Um PIN de 4 dígitos mantém o espaço de aprendizagem de {name} seguro.",
+      "confirmTitle": "Confirme o PIN",
+      "confirmSubtitle": "Digite os mesmos 4 dígitos novamente para confirmar.",
+      "mismatch": "Eles não coincidem — vamos tentar de novo.",
+      "doneTitle": "{name} está pronto! 🎉",
+      "enterStage": "Entrar no palco de aprendizagem"
+    }
+  },
+  "onboarding": {
+    "steps": {
+      "aboutYou": "Sobre você",
+      "addLearner": "Adicionar aluno",
+      "assessment": "Avaliação",
+      "ready": "Pronto"
+    },
+    "maybeLater": "Talvez mais tarde",
+    "back": "Voltar",
+    "addLearner": {
+      "eyebrow": "Adicionar um aluno",
+      "title": "Quem estamos apoiando?",
+      "subtitle": "Só o básico para começar. Vocês moldarão os detalhes juntos na próxima etapa.",
+      "firstName": "Nome do aluno",
+      "firstNamePlaceholder": "ex.: Liam",
+      "firstNameRequired": "Por favor, digite o nome do seu aluno.",
+      "gradeBand": "Faixa de série",
+      "gradeHelp": "Um ponto de partida — a AIVO se ajusta ao nível real do seu aluno.",
+      "grades": {
+        "preK": "Pré-escola (3–4)",
+        "k2": "1º–2º ano (5–7)",
+        "g35": "3º–5º ano (8–10)",
+        "g68": "6º–8º ano (11–13)",
+        "g912": "9º ano–Ensino Médio (14–18)"
+      },
+      "iepQuestion": "O seu aluno tem um plano IEP ou 504?",
+      "iepHelp": "Opcional — você pode enviá-lo depois. Usamos apenas para aplicar os apoios certos.",
+      "iep": {
+        "yes": "Sim",
+        "no": "Não",
+        "unsure": "Não tenho certeza"
+      },
+      "privacy": "As informações do seu aluno são privadas, para a sua família e a equipe que você convidar.",
+      "howWeProtect": "Como protegemos →",
+      "cta": "Continuar para a avaliação",
+      "doneTitle": "{name} foi adicionado! 🎉",
+      "doneBody": "Em seguida, uma avaliação curta e tranquila ajuda a AIVO a criar um plano inicial ideal. Leva cerca de 5 minutos e salva conforme você avança.",
+      "startAssessment": "Iniciar a avaliação",
+      "later": "Farei isso mais tarde"
+    }
+  },
+  "learner": {
+    "safeSpace": "Espaço seguro",
+    "home": {
+      "greeting": "Oi {name}! ☁️",
+      "cloudIntro": "Eu sou o Cloud. Estou muito feliz em ver você!",
+      "hearMe": "Ouça-me falar",
+      "nextStepEyebrow": "Seu próximo passo de hoje",
+      "nextStepTitle": "Continuar a Missão de Leitura",
+      "nextStepBody": "Você está embalado! Vamos continuar a sua história.",
+      "continueQuest": "Continuar a missão",
+      "homeworkHelper": "Ajuda com a lição",
+      "homeworkBody": "Tem lição de casa? Tire uma foto e resolvemos juntos.",
+      "tutors": "Tutores",
+      "tutorsBody": "Explore as suas matérias",
+      "rewards": "Recompensas",
+      "rewardsBody": "Veja o que você ganhou",
+      "calmSpace": "Espaço de calma",
+      "calmBody": "Respire e recomece",
+      "journey": "Sua jornada",
+      "journeyBody": "Continue, você está indo muito bem!",
+      "progressTitle": "Você está progredindo!",
+      "progressBody": "Mais 2 passos para a sua próxima grande conquista.",
+      "affirmation": "Você é capaz, está aprendendo e não está sozinho. Estou aqui por você."
+    },
+    "stages": {
+      "back": "Início",
+      "coach": "Com quem vamos aprender hoje?",
+      "start": "Começar",
+      "askGrownup": "Pergunte a um adulto",
+      "unlockNote": "💡 Novos tutores são desbloqueados conforme você cresce — peça a um adulto para adicionar mais!",
+      "lockedTitle": "{tutor} está bloqueado",
+      "lockedBody": "Peça a um adulto para adicionar {tutor} aos seus palcos quando você estiver pronto.",
+      "lockedOk": "Ok",
+      "empty": "Ainda não há tutores",
+      "emptyBody": "Peça a um adulto para adicionar o seu primeiro tutor.",
+      "surface": {
+        "number_line": "Reta numérica",
+        "choice": "Escolha rápida",
+        "word_match": "Associar palavras",
+        "diagram": "Diagrama",
+        "emotion": "Sentimentos",
+        "text": "Escrever"
+      }
+    },
+    "stage": {
+      "back": "Início",
+      "sprint": "Sprint HW-2 · Passo {step} de {total}",
+      "readAloud": "Ler em voz alta",
+      "hearAgain": "Ouvir de novo",
+      "notSure": "🤔 Não tenho certeza",
+      "explain": "❓ Pode explicar?",
+      "letsTry": "👍 Sim, vamos tentar",
+      "needBreak": "😌 Preciso de uma pausa",
+      "breakTitle": "Precisa de uma pausa?",
+      "breakBody": "Tudo bem fazer uma pausa. Estou aqui quando você estiver pronto.",
+      "takeBreak": "Fazer uma pausa",
+      "useNumberLine": "Use a reta numérica",
+      "composer": "Digite sua resposta ou pergunte qualquer coisa…",
+      "languageLabel": "Idioma do tutor",
+      "languageAuto": "Automático (o idioma dele)",
+      "replyUnsure": "Tudo bem! Vamos dividir em pequenos passos. Toque onde você acha que está a resposta. 💜",
+      "replyExplain": "Claro! Vamos ver de outro jeito. Quer tentar a primeira parte juntos?",
+      "replyTry": "Adoro essa energia! 🌟 Use o espaço abaixo e toque na sua resposta — estou bem aqui."
+    }
+  },
+  "parent": {
+    "nav": {
+      "home": "Início",
+      "learners": "Alunos",
+      "sessions": "Sessões",
+      "calendar": "Calendário",
+      "messages": "Mensagens",
+      "reports": "Relatórios",
+      "resources": "Recursos",
+      "privacy": "Privacidade",
+      "notifications": "Notificações",
+      "settings": "Configurações"
+    }
+  },
+  "teacher": {
+    "nav": {
+      "home": "Início",
+      "students": "Alunos",
+      "iep": "IEP",
+      "syllabus": "Currículo",
+      "calendar": "Calendário",
+      "messages": "Mensagens",
+      "reports": "Relatórios",
+      "settings": "Configurações"
+    }
+  },
   "marketing": {
     "nav": {
       "howItWorks": "Como funciona",
