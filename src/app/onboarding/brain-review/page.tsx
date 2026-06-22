@@ -27,9 +27,33 @@ export default function BrainReviewPage() {
   const [denied, setDenied] = React.useState<Set<string>>(new Set());
   const [ctxOpen, setCtxOpen] = React.useState(false);
   const [ctxSent, setCtxSent] = React.useState(false);
+  const [ctxBusy, setCtxBusy] = React.useState(false);
   const [denyOpen, setDenyOpen] = React.useState(false);
   const [denySent, setDenySent] = React.useState(false);
+  const [denyBusy, setDenyBusy] = React.useState(false);
   const [consent, setConsent] = React.useState(false);
+  const ctxRef = React.useRef<HTMLTextAreaElement>(null);
+  const denyRef = React.useRef<HTMLTextAreaElement>(null);
+
+  const sendContext = async () => {
+    setCtxBusy(true);
+    const r = await api.sendContextToAivo(ctxRef.current?.value ?? "");
+    setCtxBusy(false);
+    if (r.status === "success") {
+      setCtxOpen(false);
+      setCtxSent(true);
+    }
+  };
+
+  const submitChanges = async () => {
+    setDenyBusy(true);
+    const r = await api.submitChangeRequest(denyRef.current?.value ?? "");
+    setDenyBusy(false);
+    if (r.status === "success") {
+      setDenyOpen(false);
+      setDenySent(true);
+    }
+  };
 
   const steps: Step[] = [
     { label: t("stepper.assessment"), state: "done" },
@@ -224,9 +248,9 @@ export default function BrainReviewPage() {
 
               {ctxOpen && (
                 <div className="mt-3.5">
-                  <textarea rows={3} placeholder={t("contextPlaceholder")} className="w-full resize-y rounded-[13px] border-[1.5px] border-[#E2D9C9] p-3.5 text-sm text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15" />
+                  <textarea ref={ctxRef} rows={3} placeholder={t("contextPlaceholder")} className="w-full resize-y rounded-[13px] border-[1.5px] border-[#E2D9C9] p-3.5 text-sm text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15" />
                   <div className="mt-2.5 flex gap-2">
-                    <button type="button" onClick={() => { setCtxOpen(false); setCtxSent(true); }} className="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white">{t("sendToAivo")}</button>
+                    <button type="button" onClick={sendContext} disabled={ctxBusy} className="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60">{t("sendToAivo")}</button>
                     <button type="button" onClick={() => setCtxOpen(false)} className="px-2 text-sm font-bold text-muted-faint">{t("cancel")}</button>
                   </div>
                 </div>
@@ -238,9 +262,9 @@ export default function BrainReviewPage() {
               )}
               {denyOpen && (
                 <div className="mt-3.5">
-                  <textarea rows={3} placeholder={t("denyPlaceholder", { name })} className="w-full resize-y rounded-[13px] border-[1.5px] border-[#E2D9C9] p-3.5 text-sm text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15" />
+                  <textarea ref={denyRef} rows={3} placeholder={t("denyPlaceholder", { name })} className="w-full resize-y rounded-[13px] border-[1.5px] border-[#E2D9C9] p-3.5 text-sm text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15" />
                   <div className="mt-2.5 flex gap-2">
-                    <button type="button" onClick={() => { setDenyOpen(false); setDenySent(true); }} className="rounded-xl bg-orange-700 px-5 py-2.5 text-sm font-bold text-white">{t("submitRequest")}</button>
+                    <button type="button" onClick={submitChanges} disabled={denyBusy} className="rounded-xl bg-orange-700 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60">{t("submitRequest")}</button>
                     <button type="button" onClick={() => setDenyOpen(false)} className="px-2 text-sm font-bold text-muted-faint">{t("cancel")}</button>
                   </div>
                 </div>

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View, Text, Pressable, TextInput, Alert, StyleSheet } from "react-native";
+import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { TeamMember } from "@mobile/shared";
@@ -26,12 +26,27 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
   const [email, setEmail] = React.useState("");
   const r = useData<TeamMember[]>(() => api.listTeamMembers(id), [id], []);
 
+  // Optimistic local overlays on top of the fetched roster.
+  const [reminded, setReminded] = React.useState<Set<string>>(new Set());
+  const [removed, setRemoved] = React.useState<Set<string>>(new Set());
+  const [banner, setBanner] = React.useState<string | null>(null);
+  const bannerTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const flash = (text: string) => {
+    setBanner(text);
+    if (bannerTimer.current) clearTimeout(bannerTimer.current);
+    bannerTimer.current = setTimeout(() => setBanner(null), 2400);
+  };
+  React.useEffect(() => () => { if (bannerTimer.current) clearTimeout(bannerTimer.current); }, []);
+
   const send = () => {
     if (!email.trim()) return;
     api.sendInvite({ learnerId: id, role, inviteeEmail: email.trim() });
-    Alert.alert("Invite sent", `We sent a ${role} invite to ${email.trim()}.`);
+    flash(`Sent a ${role} invite to ${email.trim()}.`);
     setEmail("");
   };
+  const remind = (m: TeamMember) => { setReminded((s) => new Set(s).add(m.id)); flash(`We nudged ${m.name}.`); };
+  const remove = (m: TeamMember) => { setRemoved((s) => new Set(s).add(m.id)); flash(`Removed ${m.name} from the team.`); };
 
   return (
     <View>
@@ -47,6 +62,10 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
           <Text style={s.sub}>Invite the people who support {name}. Everyone sees only what you allow.</Text>
         </View>
       </View>
+
+      {banner ? (
+        <View style={s.banner} accessibilityLiveRegion="polite"><Text style={s.bannerText}>✓ {banner}</Text></View>
+      ) : null}
 
       {(() => {
         const inviteCard = (
@@ -78,12 +97,12 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
           <View>
             <View style={[s.onTeamHead, tablet && { marginTop: 0 }]}>
               <Text style={s.cardHead}>On the team</Text>
-              <DataState<TeamMember[]> r={r}>{(team) => <Text style={s.count}>{team.length} people</Text>}</DataState>
+              <DataState<TeamMember[]> r={r}>{(team) => <Text style={s.count}>{team.filter((m) => !removed.has(m.id)).length} people</Text>}</DataState>
             </View>
-            <DataState<TeamMember[]> r={r} isEmpty={(d) => d.length === 0}>
+            <DataState<TeamMember[]> r={r} isEmpty={(d) => d.filter((m) => !removed.has(m.id)).length === 0}>
               {(team) => (
                 <View style={{ gap: 12 }}>
-                  {team.map((m) => (
+                  {team.filter((m) => !removed.has(m.id)).map((m) => (
                     <Card key={m.id}>
                       <View style={{ flexDirection: "row", alignItems: "center", gap: 11 }}>
                         <Avatar text={m.name.split(" ").map((w) => w[0]).slice(0, 2).join("")} size={42} />
@@ -99,11 +118,17 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
                       <Text style={s.statusLine}>{statusLine[m.status] ?? m.status}</Text>
                       <View style={s.actions}>
                         {m.status === "invited" ? (
-                          <Pressable onPress={() => Alert.alert("Reminder sent", `We nudged ${m.name}.`)} style={s.remind}>
-                            <Icon name="mail" size={13} color={C.ink2} /><Text style={s.remindText}>Remind</Text>
-                          </Pressable>
+                          reminded.has(m.id) ? (
+                            <View style={[s.remind, s.remindDone]} accessibilityRole="text">
+                              <Icon name="check" size={13} color={C.teal} strokeWidth={2.6} /><Text style={[s.remindText, { color: C.teal }]}>Reminded</Text>
+                            </View>
+                          ) : (
+                            <Pressable onPress={() => remind(m)} accessibilityRole="button" accessibilityLabel={`Remind ${m.name}`} style={s.remind}>
+                              <Icon name="mail" size={13} color={C.ink2} /><Text style={s.remindText}>Remind</Text>
+                            </Pressable>
+                          )
                         ) : null}
-                        <Pressable onPress={() => Alert.alert("Remove teammate", `Remove ${m.name} from the team?`)}>
+                        <Pressable onPress={() => remove(m)} accessibilityRole="button" accessibilityLabel={`Remove ${m.name}`}>
                           <Text style={s.remove}>Remove</Text>
                         </Pressable>
                       </View>
@@ -135,6 +160,8 @@ const s = StyleSheet.create({
   headIcon: { width: 44, height: 44, borderRadius: RADIUS.md, backgroundColor: C.primaryWash, alignItems: "center", justifyContent: "center" },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink },
   sub: { fontSize: 13.5, color: C.muted, marginTop: 3, lineHeight: 19, fontFamily: FONT.body },
+  banner: { backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#C7F0DF", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
+  bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
   cardHead: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 17, color: C.ink },
   cardSub: { fontSize: 13, color: C.muted, marginTop: 3, marginBottom: 6, fontFamily: FONT.body },
   label: { fontWeight: "800", fontSize: 13, color: C.ink2, marginTop: 15, marginBottom: 9 },
@@ -151,6 +178,7 @@ const s = StyleSheet.create({
   statusLine: { fontSize: 12.5, color: C.muted, fontWeight: "600", marginTop: 10 },
   actions: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 10 },
   remind: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.sm, paddingHorizontal: 12, paddingVertical: 7 },
+  remindDone: { borderColor: "#C7F0DF", backgroundColor: "#ECFDF5" },
   remindText: { fontWeight: "800", fontSize: 13, color: C.ink2 },
   remove: { fontWeight: "800", fontSize: 13, color: "#DC2626" },
 });

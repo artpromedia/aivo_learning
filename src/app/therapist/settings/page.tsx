@@ -3,10 +3,14 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { CreditCard } from "lucide-react";
+import * as api from "@/lib/api";
+import { Modal } from "@/components/primitives/Modal";
+import { Input, Label } from "@/components/primitives/Input";
 import { useToast } from "@/components/primitives/Toast";
 
 export default function TherapistSettingsPage() {
   const t = useTranslations("therapist.settings");
+  const tc = useTranslations("common");
   const { toast } = useToast();
   const fields = [
     { label: t("name"), value: t("nameValue") },
@@ -14,6 +18,24 @@ export default function TherapistSettingsPage() {
     { label: t("specialty"), value: t("specialtyValue") },
     { label: t("license"), value: t("licenseValue") },
   ];
+
+  const [editing, setEditing] = React.useState(false);
+  const [billingOpen, setBillingOpen] = React.useState(false);
+  const [name, setName] = React.useState(t("nameValue"));
+  const [email, setEmail] = React.useState("david.reyes@aivo.example");
+  const [saving, setSaving] = React.useState(false);
+
+  const saveProfile = async () => {
+    setSaving(true);
+    const r = await api.updateProfile({ name, email });
+    setSaving(false);
+    if (r.status === "success") {
+      setEditing(false);
+      toast(tc("states.savedToast"), { tone: "success" });
+    } else {
+      toast(tc("states.errorTitle"), { tone: "error" });
+    }
+  };
 
   return (
     <div>
@@ -28,7 +50,7 @@ export default function TherapistSettingsPage() {
                 <div className="font-heading text-[17px] font-bold text-ink">{t("profileTitle")}</div>
                 <div className="mt-0.5 text-[13px] text-muted">{t("profileSubtitle")}</div>
               </div>
-              <button type="button" onClick={() => toast(t("editToast"))} className="rounded-[11px] border border-subtle bg-card px-3.5 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface">{t("edit")}</button>
+              <button type="button" onClick={() => setEditing(true)} className="rounded-[11px] border border-subtle bg-card px-3.5 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface">{t("edit")}</button>
             </div>
             <div className="flex items-start gap-5">
               <span className="grid size-[60px] shrink-0 place-items-center rounded-full bg-pink-700 font-heading text-[21px] font-bold text-white">DR</span>
@@ -54,7 +76,7 @@ export default function TherapistSettingsPage() {
                 <div className="text-[13.5px] font-extrabold text-ink">{t("invoicingTitle")}</div>
                 <div className="text-xs text-muted">{t("invoicingBody", { count: 4, date: "May 30" })}</div>
               </div>
-              <button type="button" onClick={() => toast(t("manage"))} className="rounded-[11px] bg-pink-700 px-4 py-2.5 text-[13px] font-extrabold text-white hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("manage")}</button>
+              <button type="button" onClick={() => setBillingOpen(true)} className="rounded-[11px] bg-pink-700 px-4 py-2.5 text-[13px] font-extrabold text-white hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("manage")}</button>
             </div>
           </div>
         </div>
@@ -73,6 +95,52 @@ export default function TherapistSettingsPage() {
           })}
         </div>
       </div>
+
+      <Modal
+        open={editing}
+        onClose={() => setEditing(false)}
+        title={t("profileTitle")}
+        description={t("profileSubtitle")}
+        footer={
+          <>
+            <button type="button" onClick={() => setEditing(false)} className="rounded-[11px] border border-subtle bg-card px-4 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface">{tc("actions.cancel")}</button>
+            <button type="button" onClick={saveProfile} disabled={saving} className="rounded-[11px] bg-pink-700 px-4 py-2 text-[13px] font-extrabold text-white hover:brightness-105 disabled:opacity-60">{tc("actions.save")}</button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-4">
+          <div>
+            <Label htmlFor="therapist-name">{t("name")}</Label>
+            <Input id="therapist-name" value={name} onChange={(e) => setName(e.target.value)} />
+          </div>
+          <div>
+            <Label htmlFor="therapist-email">Email</Label>
+            <Input id="therapist-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          </div>
+        </div>
+      </Modal>
+
+      <Modal
+        open={billingOpen}
+        onClose={() => setBillingOpen(false)}
+        title={t("billingTitle")}
+        description={t("billingBody", { count: 4 })}
+        icon={
+          <span className="grid size-12 place-items-center rounded-[12px] bg-pink-50">
+            <CreditCard className="size-6 text-pink-700" aria-hidden />
+          </span>
+        }
+        footer={
+          <button type="button" onClick={() => setBillingOpen(false)} className="rounded-[11px] bg-pink-700 px-4 py-2 text-[13px] font-extrabold text-white hover:brightness-105">{tc("actions.done")}</button>
+        }
+      >
+        <dl className="flex flex-col gap-3">
+          <div className="flex items-center justify-between rounded-[12px] border border-subtle bg-surface px-4 py-3">
+            <dt className="text-[13px] font-extrabold text-ink">{t("invoicingTitle")}</dt>
+            <dd className="text-[13px] font-bold text-muted">{t("invoicingBody", { count: 4, date: "May 30" })}</dd>
+          </div>
+        </dl>
+      </Modal>
     </div>
   );
 }

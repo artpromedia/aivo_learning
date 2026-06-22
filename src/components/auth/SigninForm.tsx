@@ -7,7 +7,6 @@ import { Heart, Users, GraduationCap, Brain, Mail, Building2 } from "lucide-reac
 import type { LucideIcon } from "lucide-react";
 import { signInWithRole } from "@/lib/auth/actions";
 import { Input, Label } from "@/components/primitives/Input";
-import { useToast } from "@/components/primitives/Toast";
 import { cn } from "@/lib/cn";
 import { PasswordInput } from "./PasswordInput";
 import { AuthSubmitButton } from "./AuthSubmitButton";
@@ -22,7 +21,6 @@ const ROLES: { id: AdultRole; icon: LucideIcon }[] = [
 
 export function SigninForm() {
   const t = useTranslations("auth");
-  const { toast } = useToast();
   const [role, setRole] = React.useState<AdultRole>("parent");
 
   return (
@@ -96,14 +94,16 @@ export function SigninForm() {
         <span className="h-px flex-1 bg-slate-200" />
       </div>
 
-      <button
-        type="button"
-        onClick={() => toast(t("signin.sso"))}
-        className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-input border-[1.5px] border-primary-light/60 bg-card px-4 font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-      >
-        <Building2 className="size-[19px]" aria-hidden />
-        {t("signin.sso")}
-      </button>
+      <form action={signInWithRole}>
+        <input type="hidden" name="role" value="parent" />
+        <button
+          type="submit"
+          className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-input border-[1.5px] border-primary-light/60 bg-card px-4 font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        >
+          <Building2 className="size-[19px]" aria-hidden />
+          {t("signin.sso")}
+        </button>
+      </form>
 
       <p className="mt-6 text-center text-sm text-muted">
         <Link href="/signin/admin" className="font-extrabold text-primary hover:underline">

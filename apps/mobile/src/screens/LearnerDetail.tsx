@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View, Text, Pressable, ScrollView, Alert, StyleSheet } from "react-native";
+import { View, Text, Pressable, ScrollView, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, LearnerEngagement, IEP, MasteryMap, BrainProfile, TeamMember, LearnerProgress, StandardAlignmentRow } from "@mobile/shared";
@@ -62,7 +62,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                   <Text style={s.meta}>Age {learner!.age} · {learner!.gradeBand} · {learner!.streakDays}-day streak</Text>
                 </View>
               </View>
-              <GradientButton label="Open learning  →" onPress={() => Alert.alert("Open learning", `Launching ${learner!.firstName}'s session`)} />
+              <GradientButton label="Open learning  →" onPress={() => setScreen("stages")} />
 
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.tabsWrap} contentContainerStyle={{ gap: 8, paddingVertical: 14 }}>
                 {TABS.map((tb) => (

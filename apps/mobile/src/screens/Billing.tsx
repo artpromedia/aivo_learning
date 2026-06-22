@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View, Text, Pressable, Alert, StyleSheet } from "react-native";
+import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { useApp } from "@mobile/AppContext";
 import { Card, GradientButton } from "@mobile/components/ui";
@@ -20,6 +20,30 @@ const ADDONS = [
 export function Billing({ tablet }: { tablet?: boolean }) {
   const { setScreen } = useApp();
   const [selected, setSelected] = React.useState("family");
+  const [active, setActive] = React.useState("family"); // the plan currently on the account
+  const [addons, setAddons] = React.useState<string[]>([]);
+  const [banner, setBanner] = React.useState<string | null>(null);
+  const bannerTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const flash = (text: string) => {
+    setBanner(text);
+    if (bannerTimer.current) clearTimeout(bannerTimer.current);
+    bannerTimer.current = setTimeout(() => setBanner(null), 2600);
+  };
+  React.useEffect(() => () => { if (bannerTimer.current) clearTimeout(bannerTimer.current); }, []);
+
+  const planName = (id: string) => PLANS.find((p) => p.id === id)?.name ?? id;
+  const applyPlan = () => {
+    setActive(selected);
+    flash(selected === active ? `You're already on the ${planName(selected)} plan.` : `Switched to the ${planName(selected)} plan.`);
+  };
+  const toggleAddon = (name: string) => {
+    setAddons((cur) => {
+      const has = cur.includes(name);
+      flash(has ? `${name} removed from your plan.` : `${name} added — $4.99/mo.`);
+      return has ? cur.filter((n) => n !== name) : [...cur, name];
+    });
+  };
 
   return (
     <View>
@@ -31,15 +55,22 @@ export function Billing({ tablet }: { tablet?: boolean }) {
       <Text style={s.title}>Billing & Plan</Text>
       <Text style={s.sub}>Manage your family's subscription.</Text>
 
+      {banner ? (
+        <View style={s.banner} accessibilityLiveRegion="polite"><Text style={s.bannerText}>✓ {banner}</Text></View>
+      ) : null}
+
       <View style={s.current}>
         <View style={{ flex: 1 }}>
           <View style={s.curRow}>
-            <Text style={s.curName}>Family Plan</Text>
+            <Text style={s.curName}>{planName(active)} Plan</Text>
             <View style={s.activePill}><Text style={s.activeText}>Active</Text></View>
           </View>
-          <Text style={s.curMeta}>$19/mo · renews Jun 28, 2026 · 2 learners</Text>
+          <Text style={s.curMeta}>
+            {PLANS.find((p) => p.id === active)?.price}{PLANS.find((p) => p.id === active)?.cadence} · renews Jun 28, 2026 · 2 learners
+            {addons.length ? ` · ${addons.length} add-on${addons.length > 1 ? "s" : ""}` : ""}
+          </Text>
         </View>
-        <Pressable onPress={() => Alert.alert("Manage plan")}><Text style={s.manage}>Manage</Text></Pressable>
+        <Pressable onPress={() => flash("Plan management — update payment, learners, or cancel anytime.")} accessibilityRole="button"><Text style={s.manage}>Manage</Text></Pressable>
       </View>
 
       <Text style={s.section}>Choose a plan</Text>
@@ -72,22 +103,27 @@ export function Billing({ tablet }: { tablet?: boolean }) {
       <Card style={{ marginTop: 16 }}>
         <Text style={s.section2}>Add-on tutors</Text>
         <Text style={s.addonSub}>Unlock expansion tutors — $4.99/mo each.</Text>
-        {ADDONS.map((a, i) => (
-          <View key={a.name} style={[s.addonRow, i < ADDONS.length - 1 && s.divider]}>
-            <Text style={{ fontSize: 22 }}>{a.emoji}</Text>
-            <View style={{ flex: 1 }}>
-              <Text style={s.addonName}>{a.name}</Text>
-              <Text style={s.addonSubject}>{a.subject}</Text>
+        {ADDONS.map((a, i) => {
+          const added = addons.includes(a.name);
+          return (
+            <View key={a.name} style={[s.addonRow, i < ADDONS.length - 1 && s.divider]}>
+              <Text style={{ fontSize: 22 }}>{a.emoji}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={s.addonName}>{a.name}</Text>
+                <Text style={s.addonSubject}>{a.subject}</Text>
+              </View>
+              <Pressable onPress={() => toggleAddon(a.name)} accessibilityRole="button"
+                accessibilityLabel={added ? `Remove ${a.name}` : `Add ${a.name} for $4.99 per month`}
+                style={[s.addBtn, added && s.addBtnOn]}>
+                <Text style={[s.addBtnText, added && s.addBtnTextOn]}>{added ? "✓ Added" : "+ $4.99"}</Text>
+              </Pressable>
             </View>
-            <Pressable onPress={() => Alert.alert("Add tutor", `Add ${a.name} for $4.99/mo?`)} style={s.addBtn}>
-              <Text style={s.addBtnText}>+ $4.99</Text>
-            </Pressable>
-          </View>
-        ))}
+          );
+        })}
       </Card>
 
       <View style={{ marginTop: 18 }}>
-        <GradientButton label={selected === "family" ? "Keep Family Plan" : "Switch plan"} onPress={() => Alert.alert("Plan updated", `You selected the ${selected} plan.`)} />
+        <GradientButton label={selected === active ? `Keep ${planName(active)} Plan` : `Switch to ${planName(selected)}`} onPress={applyPlan} />
       </View>
       <View style={s.note}>
         <Icon name="lock" size={13} color={C.muted} />
@@ -102,6 +138,8 @@ const s = StyleSheet.create({
   backText: { fontWeight: "800", fontSize: 14, color: C.muted },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink },
   sub: { fontSize: 13.5, color: C.muted, marginTop: 2, marginBottom: 16, fontFamily: FONT.body },
+  banner: { backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#C7F0DF", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
+  bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
   current: { flexDirection: "row", alignItems: "center", backgroundColor: C.primary, borderRadius: RADIUS.card, padding: 18, ...shadow(4) },
   curRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   curName: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 18, color: "#fff" },
@@ -131,7 +169,9 @@ const s = StyleSheet.create({
   addonName: { fontWeight: "800", fontSize: 14.5, color: C.ink },
   addonSubject: { fontSize: 12, color: C.muted },
   addBtn: { backgroundColor: C.primaryWash, borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 8 },
+  addBtnOn: { backgroundColor: "#DCFCE7" },
   addBtnText: { color: C.primary, fontWeight: "800", fontSize: 13 },
+  addBtnTextOn: { color: "#15803D" },
   note: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 14, justifyContent: "center" },
   noteText: { fontSize: 12, color: C.muted, fontWeight: "600" },
 });

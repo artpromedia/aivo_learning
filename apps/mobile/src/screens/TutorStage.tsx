@@ -28,6 +28,16 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   const { setScreen } = useApp();
   const [picked, setPicked] = React.useState<number | null>(null);
   const [reply, setReply] = React.useState<string | null>(null);
+  // Audio "playing…" feedback. Real TTS needs a native speech module (not installed),
+  // so we surface a brief in-app playing state instead of adding a dependency.
+  const [playing, setPlaying] = React.useState<"read" | "again" | null>(null);
+  const playTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  React.useEffect(() => () => { if (playTimer.current) clearTimeout(playTimer.current); }, []);
+  const play = (which: "read" | "again") => {
+    if (playTimer.current) clearTimeout(playTimer.current);
+    setPlaying(which);
+    playTimer.current = setTimeout(() => setPlaying(null), 1500);
+  };
 
   const onChip = (key: string, r: string) => { if (key === "break") setScreen("calm"); else setReply(r); };
 
@@ -53,8 +63,16 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         <Text style={s.prompt}>{PROMPT}</Text>
         <Text style={s.subPrompt}>{SUBPROMPT}</Text>
         <View style={s.miniChips}>
-          <View style={s.miniChip}><Text style={s.miniChipText}>🔊 Read aloud</Text></View>
-          <View style={s.miniChip}><Text style={s.miniChipText}>↻ Hear again</Text></View>
+          <Pressable onPress={() => play("read")} disabled={playing !== null} accessibilityRole="button"
+            accessibilityLabel="Read aloud" accessibilityState={{ busy: playing === "read" }}
+            style={[s.miniChip, playing === "read" && s.miniChipOn]}>
+            <Text style={[s.miniChipText, playing === "read" && s.miniChipTextOn]}>{playing === "read" ? "🔊 Playing…" : "🔊 Read aloud"}</Text>
+          </Pressable>
+          <Pressable onPress={() => play("again")} disabled={playing !== null} accessibilityRole="button"
+            accessibilityLabel="Hear again" accessibilityState={{ busy: playing === "again" }}
+            style={[s.miniChip, playing === "again" && s.miniChipOn]}>
+            <Text style={[s.miniChipText, playing === "again" && s.miniChipTextOn]}>{playing === "again" ? "↻ Playing…" : "↻ Hear again"}</Text>
+          </Pressable>
         </View>
       </View>
     </View>
@@ -145,7 +163,9 @@ const s = StyleSheet.create({
   subPrompt: { fontSize: 15.5, color: C.ink2, marginTop: 6, fontFamily: FONT.body },
   miniChips: { flexDirection: "row", gap: 7, marginTop: 12 },
   miniChip: { backgroundColor: C.primaryWash2, borderRadius: RADIUS.pill, paddingHorizontal: 11, paddingVertical: 6 },
+  miniChipOn: { backgroundColor: C.primary },
   miniChipText: { fontSize: 12, fontWeight: "700", color: C.primary },
+  miniChipTextOn: { color: "#fff" },
   choice: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#fff", borderWidth: 1.5, borderColor: "#EFEAFA", borderRadius: RADIUS.md, paddingHorizontal: 16, paddingVertical: 15 },
   choiceCorrect: { borderColor: C.green, backgroundColor: "#F1FBF6" },
   choiceWrong: { backgroundColor: "#FBFAFE" },

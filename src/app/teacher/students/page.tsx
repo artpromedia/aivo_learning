@@ -2,9 +2,11 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import type { RosterStudent } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
+import { Modal } from "@/components/primitives/Modal";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -22,6 +24,7 @@ export default function TeacherStudentsPage() {
   const tc = useTranslations("common");
   const students = useResult(() => api.listStudentsForTeacher(TEACHER_ID), []);
   const rows = students.data ?? [];
+  const [selected, setSelected] = React.useState<RosterStudent | null>(null);
 
   return (
     <div>
@@ -55,12 +58,53 @@ export default function TeacherStudentsPage() {
                 </span>
                 <span className="text-[13.5px] font-extrabold" style={{ color: masteryColor(r.masteryPct) }}>{r.masteryPct}%</span>
                 <span className="text-[12.5px] text-muted">{r.lastActive}</span>
-                <button type="button" className="justify-self-start rounded-[9px] border border-subtle bg-card px-3.5 py-1.5 text-[12.5px] font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("open")}</button>
+                <button type="button" onClick={() => setSelected(r)} className="justify-self-start rounded-[9px] border border-subtle bg-card px-3.5 py-1.5 text-[12.5px] font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("open")}</button>
               </div>
             ))}
           </div>
         )}
       </div>
+
+      <Modal
+        open={selected !== null}
+        onClose={() => setSelected(null)}
+        title={selected?.name}
+        description={selected?.focus}
+        icon={
+          selected ? (
+            <span className="grid size-12 place-items-center rounded-full text-[15px] font-extrabold text-white" style={{ background: selected.avatarColor }}>{selected.initials}</span>
+          ) : undefined
+        }
+      >
+        {selected && (
+          <dl className="grid grid-cols-2 gap-4">
+            <div>
+              <dt className="mb-1 text-xs font-bold text-muted-faint">{t("colIep")}</dt>
+              <dd className="text-[14.5px] font-extrabold text-ink">{selected.hasIep ? t("iepYes") : t("iepNo")}</dd>
+            </div>
+            <div>
+              <dt className="mb-1 text-xs font-bold text-muted-faint">{t("colMastery")}</dt>
+              <dd className="text-[14.5px] font-extrabold" style={{ color: masteryColor(selected.masteryPct) }}>{selected.masteryPct}%</dd>
+            </div>
+            <div>
+              <dt className="mb-1 text-xs font-bold text-muted-faint">{t("colActive")}</dt>
+              <dd className="text-[14.5px] font-extrabold text-ink">{selected.lastActive}</dd>
+            </div>
+            {selected.goalsCount != null && (
+              <div>
+                <dt className="mb-1 text-xs font-bold text-muted-faint">Goals</dt>
+                <dd className="text-[14.5px] font-extrabold text-ink">{selected.goalsCount}</dd>
+              </div>
+            )}
+            <div className="col-span-2">
+              <dt className="mb-1.5 text-xs font-bold text-muted-faint">{t("colMastery")}</dt>
+              <dd className="h-[9px] overflow-hidden rounded-full bg-[#F1ECE2]">
+                <div className="h-full rounded-full" style={{ width: `${selected.masteryPct}%`, background: masteryColor(selected.masteryPct) }} />
+              </dd>
+            </div>
+          </dl>
+        )}
+      </Modal>
     </div>
   );
 }

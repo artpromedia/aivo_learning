@@ -3,17 +3,18 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Lock } from "lucide-react";
+import * as api from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { useToast } from "@/components/primitives/Toast";
 
-function Toggle({ on }: { on: boolean }) {
+function Toggle({ on, onChange }: { on: boolean; onChange?: (next: boolean) => void }) {
   const [v, setV] = React.useState(on);
   return (
     <button
       type="button"
       role="switch"
       aria-checked={v}
-      onClick={() => setV((x) => !x)}
+      onClick={() => setV((x) => { const next = !x; onChange?.(next); return next; })}
       className={cn("flex h-6 w-[42px] shrink-0 items-center rounded-full p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2", v ? "justify-end bg-teal-600" : "justify-start bg-[#D6CFC2]")}
     >
       <span className="size-5 rounded-full bg-white shadow-sm" />
@@ -23,8 +24,15 @@ function Toggle({ on }: { on: boolean }) {
 
 export default function TeacherSettingsPage() {
   const t = useTranslations("teacher.settings");
+  const tc = useTranslations("common");
   const { toast } = useToast();
   const [editing, setEditing] = React.useState(false);
+
+  const persistPref = async (fn: (enabled: boolean) => Promise<{ status: string }>, enabled: boolean) => {
+    const r = await fn(enabled);
+    if (r.status === "success") toast(t("savedToast"), { tone: "success" });
+    else toast(tc("states.errorTitle"), { tone: "error" });
+  };
   const fields = [
     { label: t("name"), value: t("nameValue") },
     { label: t("role"), value: t("roleValue") },
@@ -78,7 +86,7 @@ export default function TeacherSettingsPage() {
                 <div className="text-[13.5px] font-extrabold text-ink">{t("familyNotifTitle")}</div>
                 <div className="text-xs text-muted-faint">{t("familyNotifBody")}</div>
               </div>
-              <Toggle on />
+              <Toggle on onChange={(v) => persistPref(api.setScheduledExports, v)} />
             </div>
             <div className="h-px bg-subtle" />
             <div className="flex items-center gap-3.5">
@@ -86,7 +94,7 @@ export default function TeacherSettingsPage() {
                 <div className="text-[13.5px] font-extrabold text-ink">{t("iepReminderTitle")}</div>
                 <div className="text-xs text-muted-faint">{t("iepReminderBody")}</div>
               </div>
-              <Toggle on />
+              <Toggle on onChange={(v) => persistPref(api.setAuditLogging, v)} />
             </div>
           </div>
         </div>

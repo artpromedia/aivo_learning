@@ -7,6 +7,7 @@ import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/time";
+import { downloadPdf } from "@/lib/download";
 import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -55,7 +56,18 @@ export default function TeacherReportsPage() {
                   <div className="text-[12.5px] text-muted">{t(`reportDesc.${r.type}`)}</div>
                 </div>
                 <div className="hidden text-[12.5px] font-bold text-muted-strong sm:block">{formatDate(r.generatedAt)}</div>
-                <button type="button" onClick={() => toast(tc("states.downloadToast"))} className="shrink-0 rounded-[10px] border border-subtle bg-card px-4 py-2.5 text-[13px] font-extrabold text-teal-600 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("view")}</button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    downloadPdf(`${r.title.replace(/\s+/g, "-").toLowerCase()}.pdf`, r.title, [
+                      t(`reportType.${r.type}`),
+                      t(`reportDesc.${r.type}`),
+                      `Generated ${formatDate(r.generatedAt)}`,
+                    ]);
+                    toast(tc("states.downloadToast"));
+                  }}
+                  className="shrink-0 rounded-[10px] border border-subtle bg-card px-4 py-2.5 text-[13px] font-extrabold text-teal-600 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >{t("view")}</button>
               </div>
             ))}
           </div>

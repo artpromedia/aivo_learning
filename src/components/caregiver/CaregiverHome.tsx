@@ -8,6 +8,7 @@ import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { relativeTime } from "@/lib/time";
+import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 
@@ -29,14 +30,18 @@ export function CaregiverHome({ name }: { name: string }) {
   const t = useTranslations("caregiver.home");
   const tca = useTranslations("caregiver");
   const tc = useTranslations("common");
+  const { toast } = useToast();
   const engagement = useResult(() => api.getLearnerEngagement(LEARNER), []);
   const mastery = useResult(() => api.getMasteryMap(LEARNER), []);
   const feed = useResult(() => api.getActivityFeed(LEARNER), []);
 
   const [cheerSent, setCheerSent] = React.useState(false);
   const cheers = t.raw("cheers") as string[];
-  const sendCheer = () => {
+  const [lastCheer, setLastCheer] = React.useState<string | null>(null);
+  const sendCheer = (cheer: string) => {
+    setLastCheer(cheer);
     setCheerSent(true);
+    toast(t("cheerSent", { learner: LEARNER_NAME }), { tone: "success" });
     window.setTimeout(() => setCheerSent(false), 2600);
   };
 
@@ -110,7 +115,7 @@ export function CaregiverHome({ name }: { name: string }) {
               <button
                 key={c}
                 type="button"
-                onClick={sendCheer}
+                onClick={() => sendCheer(c)}
                 className="rounded-[12px] border border-default bg-surface px-3 py-3 text-[13.5px] font-extrabold text-ink hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 {c}
@@ -119,7 +124,8 @@ export function CaregiverHome({ name }: { name: string }) {
           </div>
           {cheerSent && (
             <div className="mt-3 flex animate-slide-in-up items-center gap-2 rounded-[11px] border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[13px] font-extrabold text-teal-700">
-              <Check className="size-4" strokeWidth={2.4} aria-hidden /> {t("cheerSent", { learner: LEARNER_NAME })}
+              <Check className="size-4" strokeWidth={2.4} aria-hidden />
+              {lastCheer ? `${lastCheer} · ${t("cheerSent", { learner: LEARNER_NAME })}` : t("cheerSent", { learner: LEARNER_NAME })}
             </div>
           )}
         </div>

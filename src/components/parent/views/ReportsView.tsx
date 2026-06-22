@@ -18,6 +18,7 @@ import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/time";
+import { downloadPdf } from "@/lib/download";
 import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -177,7 +178,17 @@ export function ReportsView() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => toast(tc("states.downloadToast"))}
+                      onClick={() =>
+                        downloadPdf(
+                          `${r.title.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.pdf`,
+                          r.title,
+                          [
+                            `${t(`reportType.${r.type}`)} — ${name}`,
+                            t(`reportDesc.${r.type}`),
+                            `${t("generated")}: ${formatDate(r.generatedAt)}`,
+                          ],
+                        )
+                      }
                       className="shrink-0 rounded-[10px] border border-subtle bg-card px-[18px] py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       {t("view")}

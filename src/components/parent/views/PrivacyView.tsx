@@ -1,14 +1,13 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ShieldCheck, Download, Trash2, ChevronRight, FileText } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { useToast } from "@/components/primitives/Toast";
 
 export function PrivacyView() {
   const t = useTranslations("parent.privacy");
-  const { toast } = useToast();
 
   const cards = [
     { key: "consent", icon: ShieldCheck, tint: "bg-primary/10 text-primary" },
@@ -26,11 +25,10 @@ export function PrivacyView() {
 
       <div className="mt-5 grid gap-3.5 md:grid-cols-3">
         {cards.map(({ key, icon: Icon, tint }) => (
-          <button
+          <Link
             key={key}
-            type="button"
-            onClick={() => toast(t(`cards.${key}Title`))}
-            className="rounded-[16px] border border-default bg-card p-[18px] text-left shadow-card transition-shadow hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            href="/parent/privacy"
+            className="block rounded-[16px] border border-default bg-card p-[18px] text-left shadow-card transition-shadow hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <div className="mb-2.5 flex items-center gap-2.5">
               <span className={cn("grid size-9 place-items-center rounded-[10px]", tint)}>
@@ -40,7 +38,7 @@ export function PrivacyView() {
               <ChevronRight className="ml-auto size-4 text-muted-faint" aria-hidden />
             </div>
             <p className="text-[12.5px] leading-relaxed text-muted">{t(`cards.${key}Body`)}</p>
-          </button>
+          </Link>
         ))}
       </div>
 

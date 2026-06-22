@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View, Text, Pressable, Alert, StyleSheet } from "react-native";
+import { View, Text, Pressable, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
@@ -33,7 +33,15 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
     { label: "Reading mastery", value: `${mas.data?.overallPct ?? 71}%`, color: C.blue },
   ];
 
-  const cheer = (label: string) => Alert.alert("Encouragement sent", `We shared "${label}" with ${name} 💛`);
+  // Optimistic "sent" state: tapping a cheer flips it to a checkmark, then resets after a moment.
+  const [sent, setSent] = React.useState<Set<string>>(new Set());
+  const timers = React.useRef<ReturnType<typeof setTimeout>[]>([]);
+  React.useEffect(() => () => { timers.current.forEach(clearTimeout); }, []);
+  const cheer = (label: string) => {
+    if (sent.has(label)) return;
+    setSent((s) => new Set(s).add(label));
+    timers.current.push(setTimeout(() => setSent((s) => { const n = new Set(s); n.delete(label); return n; }), 2000));
+  };
 
   return (
     <View>
@@ -73,12 +81,18 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
         <Text style={s.cardHead}>Send encouragement</Text>
         <Text style={s.cardSub}>A little cheer goes a long way.</Text>
         <View style={s.cheers}>
-          {CHEERS.map((c) => (
-            <Pressable key={c.label} onPress={() => cheer(c.label)} style={[s.cheer, { backgroundColor: c.bg }]} accessibilityRole="button">
-              <Text style={{ fontSize: 16 }}>{c.emoji}</Text>
-              <Text style={s.cheerText}>{c.label}</Text>
-            </Pressable>
-          ))}
+          {CHEERS.map((c) => {
+            const isSent = sent.has(c.label);
+            return (
+              <Pressable key={c.label} onPress={() => cheer(c.label)} disabled={isSent}
+                style={[s.cheer, { backgroundColor: c.bg }, isSent && s.cheerSent]}
+                accessibilityRole="button" accessibilityState={{ disabled: isSent }}
+                accessibilityLabel={isSent ? `${c.label} sent` : `Send ${c.label}`}>
+                <Text style={{ fontSize: 16 }}>{isSent ? "✅" : c.emoji}</Text>
+                <Text style={s.cheerText}>{isSent ? "Sent!" : c.label}</Text>
+              </Pressable>
+            );
+          })}
         </View>
       </Card>
 
@@ -111,6 +125,7 @@ const s = StyleSheet.create({
   updateWhen: { fontSize: 11.5, color: C.muted, marginTop: 1 },
   cheers: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   cheer: { flexGrow: 1, flexBasis: "45%", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: RADIUS.md, paddingVertical: 14 },
+  cheerSent: { opacity: 0.65 },
   cheerText: { fontWeight: "800", fontSize: 14, color: C.ink2 },
   note: { backgroundColor: "#FFF7ED", borderRadius: RADIUS.md, padding: 13, marginTop: 16 },
   noteText: { fontSize: 12.5, color: "#B45309", fontWeight: "600", lineHeight: 18 },
