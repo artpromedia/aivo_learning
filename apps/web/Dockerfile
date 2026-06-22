@@ -1,0 +1,58 @@
+# syntax=docker/dockerfile:1
+# =============================================================================
+# apps/web — production image  →  ghcr.io/artpromedia/aivo-web-learner
+# -----------------------------------------------------------------------------
+# Build context MUST be the repo root (monorepo lockfile + workspace manifests):
+#   docker build -f apps/web/Dockerfile -t aivo-web-learner .
+#
+# Runtime defaults to in-process PGlite (writable /data) so the container is healthy
+# with zero external infra; set DATABASE_URL to switch to managed Postgres 16.
+# Listens on :3000 and serves the liveness/readiness probe at /api/health (matches
+# infra/rollouts/web-learner-rollout.yaml + infra/k8s).
+# =============================================================================
+
+FROM node:22-bookworm-slim AS base
+ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH
+RUN corepack enable && corepack prepare pnpm@10.26.1 --activate
+WORKDIR /app
+
+# --- build -------------------------------------------------------------------
+FROM base AS builder
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY . .
+# Install only the @aivo/web dependency closure. The app has no @aivo/* workspace deps,
+# so none of the other packages' native modules (argon2/sharp/…) are fetched or built.
+RUN pnpm install --frozen-lockfile --filter @aivo/web...
+ENV NODE_ENV=production
+RUN pnpm --filter @aivo/web build
+
+# --- runtime -----------------------------------------------------------------
+FROM node:22-bookworm-slim AS runner
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    PORT=3000 \
+    HOSTNAME=0.0.0.0 \
+    PGLITE_DATA_DIR=/data
+WORKDIR /app
+
+# Self-contained Next.js server + the assets the file tracer does not bundle.
+COPY --from=builder /app/apps/web/.next/standalone ./
+COPY --from=builder /app/apps/web/.next/static     ./apps/web/.next/static
+COPY --from=builder /app/apps/web/public           ./apps/web/public
+# Drizzle reads .sql migrations at runtime from <cwd>/src/server/db/migrations
+# (server.js chdir's into apps/web). This is a runtime path the tracer never copies,
+# so bring it in explicitly — without it DB init and /api/health (503) fail.
+COPY --from=builder /app/apps/web/src/server/db/migrations ./apps/web/src/server/db/migrations
+
+# Unprivileged runtime; /data holds the demo PGlite DB (ignored when DATABASE_URL is set).
+RUN mkdir -p /data && chown node:node /data
+USER node
+
+EXPOSE 3000
+VOLUME ["/data"]
+
+# Container-level health mirrors the k8s probes.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+
+CMD ["node", "apps/web/server.js"]

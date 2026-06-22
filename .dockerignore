@@ -1,0 +1,37 @@
+# Build-context excludes for apps/web/Dockerfile (context = repo root).
+# Keep ALL package.json + source (pnpm --frozen-lockfile validates every workspace manifest);
+# drop the heavy/irrelevant trees so `COPY . .` stays small and never ships host binaries.
+
+# Dependencies + build output (regenerated inside the image)
+**/node_modules
+**/.next
+**/dist
+**/.turbo
+**/out
+
+# Local databases / runtime data
+**/.aivo-data
+**/.aivo-e2e-data
+**/*.db
+
+# VCS + CI + tooling
+.git
+.gitignore
+.github
+**/.vscode
+**/.idea
+
+# Test + report artifacts
+**/coverage
+**/playwright-report
+**/test-results
+**/*.log
+
+# Not needed to build or run the web image
+e2e
+infra
+design_handoff_aivo_lms
+frontend-starter
+apps/mobile
+**/*.md
+!apps/web/README.md
