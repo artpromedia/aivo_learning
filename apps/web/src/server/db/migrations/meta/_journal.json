@@ -120,6 +120,13 @@
       "when": 1781933000000,
       "tag": "0016_tenant_residency",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1781934000000,
+      "tag": "0017_consent_ledger",
+      "breakpoints": true
     }
   ]
 }

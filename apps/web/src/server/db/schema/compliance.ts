@@ -44,5 +44,28 @@ export const dataSubjectRequests = pgTable(
   (t) => [index("dsr_learner_idx").on(t.tenantId, t.learnerId)],
 );
 
+/**
+ * Append-only consent ledger — an immutable history of every grant/revoke (the `consents` table holds
+ * current status; this holds the verifiable timeline for audits + DSAR export). Ported from the legacy
+ * consent-ledger-svc.
+ */
+export const consentEvents = pgTable(
+  "consent_events",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    learnerId: text("learner_id").notNull(),
+    guardianId: text("guardian_id").notNull().default(""),
+    event: text("event").notNull(), // granted | revoked
+    method: text("method").notNull().default(""),
+    scope: text("scope").notNull().default(""),
+    actorId: text("actor_id").notNull().default(""),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("consent_event_idx").on(t.tenantId, t.learnerId)],
+);
+
 export type ConsentRow = typeof consents.$inferSelect;
 export type DataSubjectRequestRow = typeof dataSubjectRequests.$inferSelect;
+export type ConsentEventRow = typeof consentEvents.$inferSelect;
