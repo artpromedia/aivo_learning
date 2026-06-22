@@ -32,4 +32,9 @@ export const ROLE_DEFAULT_USER: Record<Role, string> = {
   school_admin: "school-lee",
 };
 
-export const LEARNER_PROFILES = ["ava", "jay", "noah", "maya"] as const;
+// Demo learner profiles for the PIN sign-in chooser. These are MOCKS and must NOT ship to
+// production, where the chooser should list only real profiles registered on the device. Gated to
+// development so a production build renders an empty chooser (just "Add profile") until the real
+// device-account source is wired (Phase 3).
+export const LEARNER_PROFILES: readonly string[] =
+  process.env.NODE_ENV === "production" ? [] : ["ava", "jay", "noah", "maya"];

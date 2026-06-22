@@ -12,7 +12,7 @@ const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
 
 export function LearnerProfileForm() {
   const t = useTranslations("auth.profile");
-  const [profile, setProfile] = React.useState<string>("noah");
+  const [profile, setProfile] = React.useState<string>(LEARNER_PROFILES[0] ?? "");
   const [pin, setPin] = React.useState("");
 
   const press = (d: string) => setPin((p) => (p + d).slice(0, 4));
@@ -26,6 +26,7 @@ export function LearnerProfileForm() {
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         {LEARNER_PROFILES.map((id) => {
           const u = MOCK_USERS[id];
+          if (!u) return null;
           const on = profile === id;
           return (
             <button
