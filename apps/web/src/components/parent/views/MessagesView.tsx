@@ -25,7 +25,7 @@ export function MessagesView() {
   const [tab, setTab] = React.useState<Tab>("all");
   const [activeId, setActiveId] = React.useState<string | null>(null);
 
-  const list = convos.data ?? [];
+  const list = React.useMemo(() => convos.data ?? [], [convos.data]);
   const unreadCount = list.filter((c) => c.unread > 0).length;
   const visible = list.filter((c) =>
     tab === "all" ? !c.archived : tab === "unread" ? c.unread > 0 && !c.archived : c.archived,
