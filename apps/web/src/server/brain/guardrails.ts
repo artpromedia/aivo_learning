@@ -14,6 +14,7 @@ import { EVENTS } from "../events/types";
 import { appendAudit } from "../core/audit";
 import { scoreBias } from "./biasScorer";
 import { getCrisisResources, type CrisisResources } from "./crisisResources";
+import { openModerationCase } from "../services/trust/moderation";
 
 export type Severity = "low" | "medium" | "high" | "critical";
 export type Outcome = "allow" | "revise" | "block" | "escalate";
@@ -87,6 +88,11 @@ export async function screen(db: Db, opts: { tenantId: string; learnerId: string
     }).returning();
 
     await publish(db, { type: EVENTS.GUARDRAIL_TRIGGERED, tenantId: opts.tenantId, subjectId: opts.learnerId, source: "guardrails", payload: { key: find.key, severity: find.severity, outcome: find.outcome } });
+
+    // Blocked content opens a human-moderation case (decided / appealable).
+    if (find.outcome === "block") {
+      await openModerationCase(db, { tenantId: opts.tenantId, learnerId: opts.learnerId, guardrailKey: find.key, severity: find.severity, excerptRedacted: redactPii(opts.text).slice(0, 120), reason: find.reason });
+    }
 
     if (find.outcome === "escalate" || find.key === "crisis_detection") {
       const crisis = find.key === "crisis_detection";

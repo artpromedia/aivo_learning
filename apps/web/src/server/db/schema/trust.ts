@@ -171,6 +171,33 @@ export const safetyNotifications = pgTable(
   (t) => [index("safety_notification_idx").on(t.tenantId, t.learnerId)],
 );
 
+/**
+ * Content-moderation queue with an appeals workflow (T&S). Blocked AI content opens a case a human
+ * moderator decides (approve / soft-block / hard-block / escalate); a learner/guardian can appeal a
+ * block, which a different reviewer upholds or overturns. Ported from the legacy moderation-svc.
+ */
+export const moderationCases = pgTable(
+  "moderation_cases",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    learnerId: text("learner_id").notNull().default(""),
+    guardrailKey: text("guardrail_key").notNull().default(""),
+    excerptRedacted: text("excerpt_redacted").notNull().default(""),
+    severity: text("severity").notNull().default("medium"),
+    decision: text("decision").notNull().default("pending"), // pending | approved | soft_block | hard_block | escalated
+    reason: text("reason").notNull().default(""),
+    decidedBy: text("decided_by").notNull().default(""),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    appealStatus: text("appeal_status").notNull().default("none"), // none | requested | upheld | overturned
+    appealNote: text("appeal_note").notNull().default(""),
+    appealBy: text("appeal_by").notNull().default(""),
+    createdAt: createdAt(),
+  },
+  (t) => [index("moderation_case_idx").on(t.tenantId, t.decision)],
+);
+
 export type GuardrailRow = typeof guardrails.$inferSelect;
 export type GuardrailEventRow = typeof guardrailEvents.$inferSelect;
 export type SafetyNotificationRow = typeof safetyNotifications.$inferSelect;
+export type ModerationCaseRow = typeof moderationCases.$inferSelect;

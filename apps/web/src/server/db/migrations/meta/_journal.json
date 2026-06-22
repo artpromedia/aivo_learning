@@ -127,6 +127,13 @@
       "when": 1781934000000,
       "tag": "0017_consent_ledger",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1781935000000,
+      "tag": "0018_moderation_cases",
+      "breakpoints": true
     }
   ]
 }
