@@ -14,3 +14,4 @@ export * from "./devices";
 export * from "./monitoring";
 export * from "./billing";
 export * from "./transition";
+export * from "./residency";
