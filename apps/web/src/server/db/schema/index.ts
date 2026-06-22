@@ -15,3 +15,4 @@ export * from "./monitoring";
 export * from "./billing";
 export * from "./transition";
 export * from "./residency";
+export * from "./personalization";

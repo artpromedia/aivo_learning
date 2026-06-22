@@ -134,6 +134,13 @@
       "when": 1781935000000,
       "tag": "0018_moderation_cases",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1781936000000,
+      "tag": "0019_personalization",
+      "breakpoints": true
     }
   ]
 }
