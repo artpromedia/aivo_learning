@@ -10,6 +10,7 @@ import type { Actor } from "../../core/rbac";
 import { assertCanReadLearner } from "../../core/scope";
 import { appendAudit } from "../../core/audit";
 import { getConsentLedger } from "./consent";
+import { purgeAdapter } from "../brain/personalization";
 
 async function logRequest(db: Db, actor: Actor, learnerId: string, kind: "export" | "correction" | "deletion", detail: string) {
   await db.insert(s.dataSubjectRequests).values({ tenantId: actor.tenantId, learnerId, kind, requestedBy: actor.id, status: "completed", detail, completedAt: new Date() });
@@ -42,6 +43,7 @@ export async function exportLearnerData(db: Db, actor: Actor, learnerId: string)
       traces: await db.select().from(s.decisionTraces).where(and(eq(s.decisionTraces.tenantId, tid), eq(s.decisionTraces.learnerId, learnerId))),
       profile: await db.select().from(s.learnerProfiles).where(and(eq(s.learnerProfiles.tenantId, tid), eq(s.learnerProfiles.learnerId, learnerId))),
       interactions: await db.select().from(s.learnerInteractions).where(and(eq(s.learnerInteractions.tenantId, tid), eq(s.learnerInteractions.learnerId, learnerId))),
+      adapters: await db.select().from(s.learnerAdapters).where(and(eq(s.learnerAdapters.tenantId, tid), eq(s.learnerAdapters.learnerId, learnerId))),
     },
     learn: {
       efPlans: await db.select().from(s.efPlans).where(and(eq(s.efPlans.tenantId, tid), eq(s.efPlans.learnerId, learnerId))),
@@ -105,9 +107,11 @@ export async function eraseLearnerData(db: Db, actor: Actor, learnerId: string):
   await db.delete(s.brainImprovements).where(and(eq(s.brainImprovements.tenantId, tid), eq(s.brainImprovements.learnerId, learnerId)));
   await db.delete(s.brainStates).where(and(eq(s.brainStates.tenantId, tid), eq(s.brainStates.learnerId, learnerId)));
   await db.delete(s.modelPredictions).where(and(eq(s.modelPredictions.tenantId, tid), eq(s.modelPredictions.learnerId, learnerId)));
-  // per-student personalization (cached profile + LoRA corpus)
+  // per-student personalization (cached profile + LoRA corpus + adapter lifecycle)
   await db.delete(s.learnerInteractions).where(and(eq(s.learnerInteractions.tenantId, tid), eq(s.learnerInteractions.learnerId, learnerId)));
   await db.delete(s.learnerProfiles).where(and(eq(s.learnerProfiles.tenantId, tid), eq(s.learnerProfiles.learnerId, learnerId)));
+  await db.delete(s.learnerAdapters).where(and(eq(s.learnerAdapters.tenantId, tid), eq(s.learnerAdapters.learnerId, learnerId)));
+  await purgeAdapter(tid, learnerId); // delete trained adapter weights on the GPU host (best-effort)
   // learn interventions
   await db.delete(s.efPlans).where(and(eq(s.efPlans.tenantId, tid), eq(s.efPlans.learnerId, learnerId)));
   await db.delete(s.slpTrials).where(and(eq(s.slpTrials.tenantId, tid), eq(s.slpTrials.learnerId, learnerId)));
@@ -128,5 +132,5 @@ export async function eraseLearnerData(db: Db, actor: Actor, learnerId: string):
 
   await logRequest(db, actor, learnerId, "deletion", "Right-to-erasure cascade");
   await appendAudit(db, { tenantId: tid, actorId: actor.id, actorRole: actor.role, action: "ferpa_erasure", resource: "data_rights/erase", subjectId: learnerId, outcome: "Blocked", details: { note: "learner record erased on request (full cascade)" } });
-  return { erased: true, tables: 26 };
+  return { erased: true, tables: 27 };
 }

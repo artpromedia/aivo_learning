@@ -7555,7 +7555,8 @@
       "tab": {
         "master": "Master Brain",
         "fleet": "Clone fleet",
-        "pipeline": "Improvement pipeline"
+        "pipeline": "Improvement pipeline",
+        "personalization": "Personalization"
       },
       "stat": {
         "domains": "Knowledge domains",
@@ -7632,8 +7633,58 @@
         "awaitingParent": "Awaiting parent",
         "awaitingTeacher": "Awaiting teacher"
       },
+      "personalization": {
+        "bannerTitle": "Per-student personalization",
+        "bannerBody": "Now: Claude tutors each learner with their cached context profile. Later: when a learner has enough accepted examples, switch that learner to a fine-tuned per-student LoRA adapter — everyone else stays on Claude.",
+        "pickLearner": "Search learner clones…",
+        "selectPrompt": "Select a learner to view their personalization profile and LoRA readiness.",
+        "servingClaude": "Serving: Claude + context",
+        "servingAdapter": "Serving: per-student adapter",
+        "profile": {
+          "title": "Cached context profile",
+          "version": "v{version}",
+          "functioningLevel": "Functioning level",
+          "subjects": "Subjects",
+          "accommodations": "Accommodations",
+          "strategies": "Strategies that work",
+          "goals": "IEP goals",
+          "memories": "What we know",
+          "none": "—",
+          "strategyItem": "{action} · {rate}% over {samples}"
+        },
+        "readiness": {
+          "title": "Per-student LoRA readiness",
+          "accepted": "{accepted} / {threshold} accepted examples",
+          "samples": "{samples} turns recorded · reward ≥ {minReward}",
+          "ready": "Ready to train",
+          "collecting": "Collecting — Claude + context is serving"
+        },
+        "adapter": {
+          "title": "Adapter",
+          "none": "No adapter yet",
+          "model": "Adapter: {id}",
+          "base": "Base model: {model}",
+          "dataset": "{count} examples",
+          "pending": "Pending",
+          "training": "Training",
+          "ready": "Ready",
+          "failed": "Failed"
+        },
+        "train": {
+          "button": "Train per-student adapter",
+          "busy": "Submitting…",
+          "notReadyHint": "Available once enough accepted examples are collected."
+        },
+        "result": {
+          "submitted": "Training submitted — the adapter will serve this learner when ready.",
+          "deferred": "Dataset is ready. Set LORA_TRAINER_URL to start training.",
+          "not_ready": "Not enough accepted examples yet — keep collecting.",
+          "error": "Training request failed. Try again."
+        }
+      },
       "errors": {
-        "decide": "Could not record that decision. Try again."
+        "decide": "Could not record that decision. Try again.",
+        "load": "Could not load personalization. Try again."
       }
     }
   }

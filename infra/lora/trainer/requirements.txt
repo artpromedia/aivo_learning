@@ -1,0 +1,13 @@
+# AIVO per-student LoRA trainer — isolated from the web app's pnpm lockfile.
+# Pin exact versions in your deployment; ranges here keep the scaffold readable.
+fastapi>=0.111
+uvicorn[standard]>=0.30
+pydantic>=2.7
+# ML stack (GPU). Install a CUDA-matched torch wheel for your host, e.g.:
+#   pip install torch --index-url https://download.pytorch.org/whl/cu124
+torch>=2.3
+transformers>=4.44
+peft>=0.12
+datasets>=2.20
+accelerate>=0.33
+sentencepiece>=0.2

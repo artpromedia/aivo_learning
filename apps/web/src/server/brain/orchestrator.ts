@@ -21,7 +21,7 @@ import { effectiveLocale, buildLanguageDirective, isLanguageMismatch, LANGUAGE_N
 import { cannedUtterance } from "./canned";
 import { crisisMessage } from "./crisisResources";
 import { recordPrediction } from "../services/monitoring/drift";
-import { getLearnerContext, recordInteraction } from "../services/brain/personalization";
+import { getLearnerContext, recordInteraction, resolveAdapter } from "../services/brain/personalization";
 import { writeTrace } from "./trace";
 import { getSubjectContext, invokeSubjectTool } from "./subjectBrain";
 import { actionEfficacy, adjustedConfidence } from "./learningLoop";
@@ -114,19 +114,23 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
   let utterance = canned;
   let genModel = "deterministic";
   let genSource: "model" | "deterministic" = "deterministic";
-  if (!input.degraded && step.action === "say" && hasModelAccess()) {
-    // Phase A personalization: send the stable per-learner profile as a cached prompt prefix.
-    const ctx = await getLearnerContext(db, input.tenantId, input.learnerId).catch(() => ({ cachedPrefix: "", cacheKey: "", version: 0 }));
-    const g = await generate({ system: personaSystem, prompt: situationPrompt, maxTokens: 80, fallback: canned, cachedContext: ctx.cachedPrefix });
-    utterance = g.text;
-    rung = g.grounded ? "deterministic" : "full";
-    genModel = g.model;
-    genSource = g.grounded ? "deterministic" : "model";
-    // Language safety net: if the model drifted out of the learner's language,
-    // deliver the in-language canned line instead of leaking English.
-    if (!g.grounded && isLanguageMismatch(utterance, locale)) {
-      utterance = canned;
-      rung = "deterministic";
+  if (!input.degraded && step.action === "say") {
+    // Phase B routing: if this learner has a ready per-student adapter (and serving is configured),
+    // it serves the turn; otherwise Phase A — Claude with the cached per-learner profile prefix.
+    const adapter = await resolveAdapter(db, input.tenantId, input.learnerId).catch(() => null);
+    if (adapter || hasModelAccess()) {
+      const cachedContext = adapter ? undefined : (await getLearnerContext(db, input.tenantId, input.learnerId).catch(() => ({ cachedPrefix: "" }))).cachedPrefix;
+      const g = await generate({ system: personaSystem, prompt: situationPrompt, maxTokens: 80, fallback: canned, cachedContext, adapter: adapter ?? undefined });
+      utterance = g.text;
+      rung = g.grounded ? "deterministic" : "full";
+      genModel = g.model;
+      genSource = g.grounded ? "deterministic" : "model";
+      // Language safety net: if the model drifted out of the learner's language,
+      // deliver the in-language canned line instead of leaking English.
+      if (!g.grounded && isLanguageMismatch(utterance, locale)) {
+        utterance = canned;
+        rung = "deterministic";
+      }
     }
   }
 

@@ -278,6 +278,7 @@ export async function triggerLoraTraining(db: Db, actor: Actor, learnerId: strin
   const audit = (action: string, outcome: string) =>
     appendAudit(db, { tenantId: tid, actorId: actor.id, actorRole: actor.role, action, resource: `personalization/lora/${learnerId}`, subjectId: learnerId, details: { outcome, accepted: readiness.accepted, threshold: readiness.threshold } });
 
+  const baseModel = process.env.LORA_BASE_MODEL ?? "";
   if (!readiness.ready) {
     await audit("lora_train_request", "not_ready");
     return { status: "not_ready", readiness };
@@ -285,6 +286,7 @@ export async function triggerLoraTraining(db: Db, actor: Actor, learnerId: strin
   const ds = await exportLoraDataset(db, tid, learnerId);
   const url = process.env.LORA_TRAINER_URL;
   if (!url) {
+    await upsertAdapter(db, tid, learnerId, { status: "pending", datasetSize: ds.count, baseModel });
     await audit("lora_train_request", "deferred");
     return { status: "deferred", reason: "LORA_TRAINER_URL not set — dataset ready for export", datasetSize: ds.count, readiness };
   }
@@ -299,11 +301,95 @@ export async function triggerLoraTraining(db: Db, actor: Actor, learnerId: strin
       },
       body: ds.jsonl,
     });
-    const out = (await res.json().catch(() => ({}))) as { jobId?: string; id?: string };
+    const out = (await res.json().catch(() => ({}))) as { jobId?: string; id?: string; adapterId?: string };
+    const jobRef = out.jobId ?? out.id ?? "";
+    await upsertAdapter(db, tid, learnerId, { status: "training", jobRef, adapterId: out.adapterId || adapterIdFor(tid, learnerId), baseModel, datasetSize: ds.count, error: "" });
     await audit("lora_train_request", "submitted");
-    return { status: "submitted", jobRef: out.jobId ?? out.id ?? "", datasetSize: ds.count, readiness };
+    return { status: "submitted", jobRef, datasetSize: ds.count, readiness };
   } catch (err) {
+    await upsertAdapter(db, tid, learnerId, { status: "failed", error: err instanceof Error ? err.message : String(err), datasetSize: ds.count, baseModel });
     await audit("lora_train_request", "error");
     return { status: "error", reason: err instanceof Error ? err.message : String(err), readiness };
+  }
+}
+
+/** Stable, tenant-namespaced adapter id — must match infra/lora/trainer adapter_id_for(). */
+export function adapterIdFor(tenantId: string, learnerId: string): string {
+  const safe = (x: string) => x.replace(/[^a-zA-Z0-9_-]/g, "-").replace(/^-+|-+$/g, "").toLowerCase();
+  return `lora-${safe(tenantId)}-${safe(learnerId)}`;
+}
+
+type AdapterPatch = Partial<Pick<s.LearnerAdapterRow, "status" | "adapterId" | "baseModel" | "jobRef" | "datasetSize" | "error">>;
+
+async function upsertAdapter(db: Db, tenantId: string, learnerId: string, fields: AdapterPatch): Promise<s.LearnerAdapterRow> {
+  const [existing] = await db.select().from(s.learnerAdapters).where(and(eq(s.learnerAdapters.tenantId, tenantId), eq(s.learnerAdapters.learnerId, learnerId)));
+  if (existing) {
+    await db.update(s.learnerAdapters).set({ ...fields, updatedAt: new Date() }).where(eq(s.learnerAdapters.id, existing.id));
+    return { ...existing, ...fields, updatedAt: new Date() };
+  }
+  const [row] = await db.insert(s.learnerAdapters).values({ tenantId, learnerId, ...fields }).returning();
+  return row;
+}
+
+export interface ResolvedAdapter {
+  servingUrl: string;
+  model: string; // the adapter id the serving layer loads by
+  apiKey?: string;
+}
+
+/**
+ * Resolve a learner's served adapter for inference routing. Returns null (→ stay on Claude+context)
+ * unless a serving endpoint is configured AND this learner has a `ready` adapter.
+ */
+export async function resolveAdapter(db: Db, tenantId: string, learnerId: string): Promise<ResolvedAdapter | null> {
+  const servingUrl = process.env.LORA_SERVING_URL;
+  if (!servingUrl) return null;
+  const [row] = await db.select().from(s.learnerAdapters).where(and(eq(s.learnerAdapters.tenantId, tenantId), eq(s.learnerAdapters.learnerId, learnerId), eq(s.learnerAdapters.status, "ready")));
+  if (!row || !row.adapterId) return null;
+  return { servingUrl, model: row.adapterId, apiKey: process.env.LORA_SERVING_KEY };
+}
+
+/** Read a learner's adapter lifecycle row (or null). */
+export async function getAdapterStatus(db: Db, tenantId: string, learnerId: string): Promise<s.LearnerAdapterRow | null> {
+  const [row] = await db.select().from(s.learnerAdapters).where(and(eq(s.learnerAdapters.tenantId, tenantId), eq(s.learnerAdapters.learnerId, learnerId)));
+  return row ?? null;
+}
+
+/**
+ * Right-to-erasure for the trained adapter WEIGHTS (derived PII on the GPU host). Best-effort: asks
+ * the trainer to delete the learner's adapter directory. No-op when no trainer is configured. Called
+ * from the FERPA erasure cascade; never blocks erasure.
+ */
+export async function purgeAdapter(tenantId: string, learnerId: string): Promise<void> {
+  const url = process.env.LORA_TRAINER_URL;
+  if (!url) return;
+  try {
+    await fetch(`${url.replace(/\/$/, "")}/adapters/${encodeURIComponent(adapterIdFor(tenantId, learnerId))}`, {
+      method: "DELETE",
+      headers: { ...(process.env.LORA_TRAINER_KEY ? { authorization: `Bearer ${process.env.LORA_TRAINER_KEY}` } : {}) },
+    });
+  } catch (err) {
+    console.error("[personalization] adapter purge failed (non-blocking):", err);
+  }
+}
+
+/** Best-effort reconcile of an in-flight training job against the trainer's status endpoint. */
+export async function syncAdapterStatus(db: Db, tenantId: string, learnerId: string): Promise<s.LearnerAdapterRow | null> {
+  const [row] = await db.select().from(s.learnerAdapters).where(and(eq(s.learnerAdapters.tenantId, tenantId), eq(s.learnerAdapters.learnerId, learnerId)));
+  if (!row) return null;
+  const url = process.env.LORA_TRAINER_URL;
+  if (!url || !row.jobRef || (row.status !== "training" && row.status !== "pending")) return row;
+  try {
+    const res = await fetch(`${url.replace(/\/$/, "")}/jobs/${encodeURIComponent(row.jobRef)}`, {
+      headers: { ...(process.env.LORA_TRAINER_KEY ? { authorization: `Bearer ${process.env.LORA_TRAINER_KEY}` } : {}) },
+    });
+    if (!res.ok) return row;
+    const out = (await res.json().catch(() => ({}))) as { status?: string; adapterId?: string; error?: string };
+    const map: Record<string, string> = { succeeded: "ready", failed: "failed", running: "training", queued: "training" };
+    const patch: AdapterPatch & { updatedAt: Date } = { status: map[out.status ?? ""] ?? row.status, adapterId: out.adapterId || row.adapterId, error: out.error ?? "", updatedAt: new Date() };
+    await db.update(s.learnerAdapters).set(patch).where(eq(s.learnerAdapters.id, row.id));
+    return { ...row, ...patch };
+  } catch {
+    return row;
   }
 }

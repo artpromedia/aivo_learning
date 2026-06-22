@@ -72,3 +72,29 @@ export const learnerInteractions = pgTable(
 
 export type LearnerProfileRow = typeof learnerProfiles.$inferSelect;
 export type LearnerInteractionRow = typeof learnerInteractions.$inferSelect;
+
+/**
+ * Per-student LoRA adapter lifecycle (Phase B). One row per learner tracks a trained adapter: the
+ * trainer job, the adapter id the serving layer loads by, and the status. When `ready` AND a serving
+ * endpoint is configured, `brain/llm.ts` routes that learner's generation to their adapter instead of
+ * Claude. See infra/lora/ for the trainer + serving scaffold.
+ */
+export const learnerAdapters = pgTable(
+  "learner_adapters",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    learnerId: text("learner_id").notNull(),
+    status: text("status").notNull().default("pending"), // pending | training | ready | failed
+    adapterId: text("adapter_id").notNull().default(""), // serving model name (lora-{tenant}-{learner})
+    baseModel: text("base_model").notNull().default(""),
+    jobRef: text("job_ref").notNull().default(""),
+    datasetSize: integer("dataset_size").notNull().default(0),
+    error: text("error").notNull().default(""),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("learner_adapter_idx").on(t.tenantId, t.learnerId)],
+);
+
+export type LearnerAdapterRow = typeof learnerAdapters.$inferSelect;

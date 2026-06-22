@@ -6,14 +6,14 @@
  * tutor turn is recorded as a (situation → decision) example; `loraReadiness`/`exportLoraDataset`/the
  * env-gated `triggerLoraTraining` seam are the bridge to a per-student adapter. Tenant-scoped + erased.
  */
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { createTestDb, type Db } from "../db/client";
 import { seed } from "../db/seed";
 import * as s from "../db/schema";
 import { DEFAULT_TENANT_ID as T, type Actor } from "../core/rbac";
 import { runTutorTurn } from "../brain/orchestrator";
-import { buildMessageRequest } from "../brain/llm";
+import { buildMessageRequest, buildAdapterRequest, generate } from "../brain/llm";
 import {
   buildLearnerProfile,
   getLearnerContext,
@@ -22,6 +22,10 @@ import {
   loraReadiness,
   exportLoraDataset,
   triggerLoraTraining,
+  resolveAdapter,
+  getAdapterStatus,
+  syncAdapterStatus,
+  adapterIdFor,
 } from "../services/brain/personalization";
 
 let db: Db;
@@ -32,6 +36,10 @@ const obs = { isCorrect: true, attemptsOnBeat: 1, recentMissStreak: 0, hintsUsed
 beforeEach(async () => {
   db = await createTestDb();
   await seed(db);
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe("learner profile card (cached prefix)", () => {
@@ -149,6 +157,65 @@ async function triggerLoraTrainingWithLowThreshold(db: Db, actor: Actor) {
     else process.env.LORA_MIN_SAMPLES = prev;
   }
 }
+
+describe("per-student adapter routing (Phase B)", () => {
+  it("builds an OpenAI-compatible request and namespaces the adapter id by tenant", () => {
+    const req = buildAdapterRequest({ system: "PERSONA", prompt: "go", fallback: "x", adapter: { servingUrl: "http://serve", model: "lora-tenant-demo-liam" } });
+    expect(req.model).toBe("lora-tenant-demo-liam");
+    expect(req.messages).toEqual([{ role: "system", content: "PERSONA" }, { role: "user", content: "go" }]);
+    expect(adapterIdFor("tenant-demo", "liam")).toBe("lora-tenant-demo-liam");
+  });
+
+  it("generate() routes to the adapter when present, and falls back when it errors", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: "adapter says hi" } }] }) })));
+    const hit = await generate({ system: "P", prompt: "go", fallback: "FB", adapter: { servingUrl: "http://serve", model: "lora-x" } });
+    expect(hit.text).toBe("adapter says hi");
+    expect(hit.model).toBe("lora-x");
+    expect(hit.grounded).toBe(false);
+
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("serving down"); }));
+    const miss = await generate({ system: "P", prompt: "go", fallback: "FB", adapter: { servingUrl: "http://serve", model: "lora-x" } });
+    expect(miss.text).toBe("FB"); // no Claude key in test → deterministic fallback
+    expect(miss.grounded).toBe(true);
+  });
+
+  it("resolveAdapter returns null unless serving is configured AND a ready adapter exists", async () => {
+    expect(await resolveAdapter(db, T, "liam")).toBeNull(); // no LORA_SERVING_URL
+    vi.stubEnv("LORA_SERVING_URL", "http://serve");
+    expect(await resolveAdapter(db, T, "liam")).toBeNull(); // configured, but no ready adapter
+    await db.insert(s.learnerAdapters).values({ tenantId: T, learnerId: "liam", status: "ready", adapterId: "lora-tenant-demo-liam" });
+    const r = await resolveAdapter(db, T, "liam");
+    expect(r).toEqual({ servingUrl: "http://serve", model: "lora-tenant-demo-liam", apiKey: undefined });
+  });
+
+  it("triggerLoraTraining records the adapter lifecycle (deferred → pending, submitted → training)", async () => {
+    await recordInteraction(db, { tenantId: T, learnerId: "liam", action: "say", model: "deterministic", source: "deterministic", completionText: "say: hi", blocked: false, masteryBefore: 0.5, masteryAfter: 0.6 });
+    vi.stubEnv("LORA_MIN_SAMPLES", "1");
+
+    // No trainer configured → deferred, pending row.
+    const deferred = await triggerLoraTraining(db, admin, "liam");
+    expect(deferred!.status).toBe("deferred");
+    expect((await getAdapterStatus(db, T, "liam"))!.status).toBe("pending");
+
+    // Trainer configured → submitted, training row + jobRef.
+    vi.stubEnv("LORA_TRAINER_URL", "http://trainer");
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ jobId: "job-1", adapterId: "lora-tenant-demo-liam" }) })));
+    const submitted = await triggerLoraTraining(db, admin, "liam");
+    expect(submitted!.status).toBe("submitted");
+    const row = await getAdapterStatus(db, T, "liam");
+    expect(row!.status).toBe("training");
+    expect(row!.jobRef).toBe("job-1");
+    expect(row!.adapterId).toBe("lora-tenant-demo-liam");
+  });
+
+  it("syncAdapterStatus reconciles a finished job to ready", async () => {
+    await db.insert(s.learnerAdapters).values({ tenantId: T, learnerId: "liam", status: "training", jobRef: "job-1", adapterId: "lora-tenant-demo-liam" });
+    vi.stubEnv("LORA_TRAINER_URL", "http://trainer");
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ status: "succeeded", adapterId: "lora-tenant-demo-liam" }) })));
+    const synced = await syncAdapterStatus(db, T, "liam");
+    expect(synced!.status).toBe("ready");
+  });
+});
 
 describe("orchestrator integration", () => {
   it("records a (situation → decision) example on every tutor turn", async () => {

@@ -15,6 +15,7 @@ import type {
   Tutor, LessonRun, Notification, ActivityEvent, ParentAssessment,
   Kpi, AdminUser, DistrictRow, RosterStudent, ID,
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
+  Personalization, LoraTrainResult,
   SpecialNeedsData, LearnerSurfacesData, SurfaceCaptureResult, WorkSurfaceKind,
   DeviceFleet, DeviceRowView, CheckoutOption, CheckoutResult,
   BktSeries, AnalyticsEmitResult, GenerateItemsResult,
@@ -387,6 +388,12 @@ export const getBrainPipeline = () => call<BrainPipeline>(`/api/brain/improvemen
 /** Approve / amend (store the edited value) / deny a proposed improvement — never auto-applies. */
 export const decideBrainImprovement = (id: ID, decision: "approve" | "amend" | "deny", amendedValue?: string) =>
   call<BrainImprovement>(`/api/brain/improvements/${encodeURIComponent(id)}/decide`, { method: "POST", body: JSON.stringify({ decision, amendedValue }) });
+/** Per-student personalization: cached-context profile + LoRA readiness + adapter status. */
+export const getPersonalization = (learnerId: ID) =>
+  call<Personalization>(`/api/brain/personalization/${encodeURIComponent(learnerId)}`);
+/** The readiness-gated "switch to per-student LoRA" trigger (defers when no trainer is configured). */
+export const trainLearnerAdapter = (learnerId: ID) =>
+  call<LoraTrainResult>(`/api/brain/personalization/${encodeURIComponent(learnerId)}/lora-train`, { method: "POST", body: "{}" });
 
 // ---------- Special Needs interventions (SpecialNeeds.dc.html) — learner-facing, REAL backend ----------
 export const getSpecialNeeds = (learnerId: ID) => call<SpecialNeedsData | null>(`/api/learn/special-needs/${encodeURIComponent(learnerId)}`);
