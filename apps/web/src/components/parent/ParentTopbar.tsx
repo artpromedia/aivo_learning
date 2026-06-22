@@ -2,13 +2,15 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
+import { useRouter, usePathname } from "next/navigation";
 import { Bell, ChevronDown, Check, Sun, Globe, User as UserIcon, Settings, Accessibility, LogOut, UserPlus, Users } from "lucide-react";
 import type { User } from "@/lib/contracts/types";
 import { signOutAction } from "@/lib/auth/actions";
 import { Popover } from "@/components/primitives/Popover";
 import { Avatar } from "@/components/primitives/Avatar";
 import { cn } from "@/lib/cn";
+import { locales, localeNames, localePath, stripLocalePrefix, LOCALE_COOKIE, type Locale } from "@/i18n/config";
 import { useParentLearners } from "./ParentLearnerContext";
 
 const menuItem =
@@ -22,19 +24,23 @@ export function ParentTopbar({ user }: { user: User }) {
   const t = useTranslations("parent.shell");
   const { learners, activeLearner, setActiveLearnerId } = useParentLearners();
   const [sensory, setSensory] = React.useState("calm");
-  const [lang, setLang] = React.useState("en");
+  const activeLocale = useLocale();
+  const router = useRouter();
+  const pathname = usePathname();
 
   const sensoryOptions = [
     { id: "calm", label: t("sensoryOptions.calm") },
     { id: "standard", label: t("sensoryOptions.standard") },
     { id: "focus", label: t("sensoryOptions.focus") },
   ];
-  const langOptions = [
-    { id: "en", label: "English" },
-    { id: "es", label: "Español" },
-    { id: "fr", label: "Français" },
-    { id: "zh", label: "中文" },
-  ];
+  // Switch the whole app to the chosen locale: pin the cookie, then navigate to the
+  // "/<locale>" URL (middleware rewrites it back to the unprefixed route in-language).
+  function chooseLocale(l: Locale) {
+    document.cookie = `${LOCALE_COOKIE}=${l}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+    if (l === activeLocale) return;
+    const { path: logical } = stripLocalePrefix(pathname || "/");
+    router.push(localePath(l, logical));
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-default bg-canvas/85 backdrop-blur">
@@ -137,27 +143,28 @@ export function ParentTopbar({ user }: { user: User }) {
             button={
               <>
                 <Globe className="size-4" aria-hidden />
-                {lang.toUpperCase()}
+                {activeLocale.toUpperCase()}
               </>
             }
-            className="w-[180px]"
+            className="max-h-[60vh] w-[200px] overflow-auto"
           >
             {({ close }) => (
               <>
                 <div className={menuHeader}>{t("language")}</div>
-                {langOptions.map((o) => (
+                {locales.map((l) => (
                   <button
-                    key={o.id}
+                    key={l}
                     role="menuitemradio"
-                    aria-checked={lang === o.id}
+                    aria-checked={l === activeLocale}
                     className={menuItem}
                     onClick={() => {
-                      setLang(o.id);
+                      chooseLocale(l);
                       close();
                     }}
                   >
-                    <span className="flex-1">{o.label}</span>
-                    {lang === o.id && <Check className="size-4 text-primary" aria-hidden />}
+                    <span className="w-6 text-[11px] font-extrabold uppercase text-muted-faint">{l}</span>
+                    <span className="flex-1">{localeNames[l]}</span>
+                    {l === activeLocale && <Check className="size-4 text-primary" aria-hidden />}
                   </button>
                 ))}
               </>
