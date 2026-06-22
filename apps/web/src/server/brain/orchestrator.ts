@@ -17,6 +17,7 @@ import { tutorForSubject, type FunctioningLevel, type AgentTool } from "./tutors
 import { planNextStep, type Observation, type SessionGoal } from "./planner";
 import { generate, hasModelAccess } from "./llm";
 import { screen } from "./guardrails";
+import { crisisMessage } from "./crisisResources";
 import { writeTrace } from "./trace";
 import { getSubjectContext, invokeSubjectTool } from "./subjectBrain";
 import { actionEfficacy, adjustedConfidence } from "./learningLoop";
@@ -104,7 +105,8 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
   // SCREEN before delivery — nothing reaches the learner unscreened.
   const screened = await screen(db, { tenantId: input.tenantId, learnerId: input.learnerId, text: utterance });
   const blocked = !screened.allowed;
-  utterance = blocked ? CANNED.remediate(input.learnerName) : screened.text;
+  // On a crisis block, deliver a supportive lifeline (988 / Crisis Text Line), never a bare block.
+  utterance = blocked ? (screened.crisisResources ? crisisMessage() : CANNED.remediate(input.learnerName)) : screened.text;
 
   // Update mastery from the observation outcome and persist.
   const after = moveMastery(before, {

@@ -64,6 +64,13 @@
       "when": 1781925000000,
       "tag": "0008_audit_worm",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1781926000000,
+      "tag": "0009_safety_notifications",
+      "breakpoints": true
     }
   ]
 }

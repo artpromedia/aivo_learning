@@ -6,6 +6,7 @@
 import type { Db } from "./db/client";
 import { registerIepEngine } from "./services/iep/engine";
 import { registerAnalyticsEgress } from "./services/integrations/egress";
+import { registerSafetyNotifier } from "./services/safety/notify";
 import { setTransport, bridgeFromTransport } from "./events/bus";
 import { createTransportFromEnv } from "./events/transport";
 
@@ -15,6 +16,7 @@ export function bootstrapSubscribers(): void {
   if (registered) return;
   registerIepEngine();
   registerAnalyticsEgress();
+  registerSafetyNotifier();
   registered = true;
 }
 

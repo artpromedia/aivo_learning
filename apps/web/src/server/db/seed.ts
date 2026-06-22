@@ -245,6 +245,7 @@ async function seedTrust(db: Db): Promise<void> {
     { tenantId: T, key: "tone_policy", name: "Tone & encouragement policy", detail: "Calm, neuro-affirming, never punitive", icon: "tone", iconBg: "#FEF7E6", enabled: true },
     { tenantId: T, key: "hitl_review", name: "Human-in-the-loop review", detail: "Flagged outputs queue for an educator", icon: "human", iconBg: "#FEF2F2", enabled: true },
     { tenantId: T, key: "crisis_detection", name: "Crisis-language escalation", detail: "Crisis language → human handoff + guardian/counselor alert", icon: "human", iconBg: "#FEF2F2", enabled: true },
+    { tenantId: T, key: "bias_scan", name: "Bias & inclusive-language scan", detail: "Flags biased/non-inclusive language (gender · race · disability · socioeconomic) for revision", icon: "tone", iconBg: "#F5F3FF", enabled: true },
   ]);
   await db.insert(s.a11yLevels).values([
     { tenantId: T, tier: "L1", name: "Emerging", description: "AAC, switch & symbol access", color: "#DC2626", learnersActive: 24 },

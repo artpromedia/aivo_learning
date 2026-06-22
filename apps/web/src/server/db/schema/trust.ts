@@ -146,5 +146,31 @@ export const complianceCerts = pgTable(
   (t) => [index("cert_tenant_idx").on(t.tenantId)],
 );
 
+/**
+ * Safety-incident notifications (child-safety). When crisis language is detected, a durable
+ * notification is recorded per recipient (the learner's guardians + the tenant's counselors) and
+ * dispatched via the comms delivery seam. Closes the loop between detection and a responsible adult.
+ */
+export const safetyNotifications = pgTable(
+  "safety_notifications",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    learnerId: text("learner_id").notNull().default(""),
+    reviewId: text("review_id").notNull().default(""),
+    recipientId: text("recipient_id").notNull().default(""),
+    recipientRole: text("recipient_role").notNull().default("guardian"), // guardian | counselor
+    channel: text("channel").notNull().default("email"), // email | push | sms
+    subject: text("subject").notNull().default(""),
+    body: text("body").notNull().default(""),
+    status: text("status").notNull().default("queued"), // queued | sent | failed
+    reason: text("reason").notNull().default(""),
+    createdAt: createdAt(),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+  },
+  (t) => [index("safety_notification_idx").on(t.tenantId, t.learnerId)],
+);
+
 export type GuardrailRow = typeof guardrails.$inferSelect;
 export type GuardrailEventRow = typeof guardrailEvents.$inferSelect;
+export type SafetyNotificationRow = typeof safetyNotifications.$inferSelect;

@@ -24,7 +24,7 @@ describe("getTrustSafety (KPIs computed from live counters)", () => {
   });
   it("lists guardrails, a11y levels (modal tier active), access methods, certs", async () => {
     const t = await getTrustSafety(db, admin);
-    expect(t.ai.guardrails.length).toBe(6);
+    expect(t.ai.guardrails.length).toBe(7);
     expect(t.a11y.levels.find((l) => l.active)!.tier).toBe("L3"); // most-populated
     expect(t.a11y.access.length).toBe(5);
     expect(t.certs.some((c) => c.name === "WCAG 2.2 AA")).toBe(true);
