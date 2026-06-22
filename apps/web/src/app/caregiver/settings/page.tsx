@@ -5,12 +5,14 @@ import { useTranslations } from "next-intl";
 import { Check, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useToast } from "@/components/primitives/Toast";
+import { Modal } from "@/components/primitives/Modal";
 
 const LEARNER_NAME = "Liam";
 
 export default function CaregiverSettingsPage() {
   const t = useTranslations("caregiver.settings");
   const { toast } = useToast();
+  const [editing, setEditing] = React.useState(false);
   const fields = [
     { label: t("name"), value: t("nameValue") },
     { label: t("relationship"), value: t("relationshipValue") },
@@ -38,7 +40,7 @@ export default function CaregiverSettingsPage() {
               <div className="font-heading text-[17px] font-bold text-ink">{t("profileTitle")}</div>
               <div className="mt-0.5 text-[13px] text-muted">{t("profileSubtitle")}</div>
             </div>
-            <button type="button" onClick={() => toast(t("editToast"))} className="rounded-[11px] border border-subtle bg-card px-3.5 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface">{t("edit")}</button>
+            <button type="button" onClick={() => setEditing(true)} className="rounded-[11px] border border-subtle bg-card px-3.5 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface">{t("edit")}</button>
           </div>
           <div className="flex items-start gap-5">
             <span className="grid size-[60px] shrink-0 place-items-center rounded-full bg-amber-500 font-heading text-[21px] font-bold text-white">GL</span>
@@ -73,6 +75,18 @@ export default function CaregiverSettingsPage() {
           </div>
         </div>
       </div>
+
+      <Modal open={editing} onClose={() => setEditing(false)} title={t("profileTitle")} description={t("profileSubtitle")}
+        footer={<button type="button" onClick={() => { toast(t("editToast"), { tone: "success" }); setEditing(false); }} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{t("edit")}</button>}>
+        <div className="flex flex-col gap-3">
+          {fields.map((f) => (
+            <label key={f.label} className="block">
+              <span className="mb-1 block text-xs font-bold text-muted-faint">{f.label}</span>
+              <input defaultValue={f.value} className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+            </label>
+          ))}
+        </div>
+      </Modal>
     </div>
   );
 }

@@ -12,6 +12,9 @@ import { guardrails, guardrailEvents, guardrailReviews, safetyCounters } from ".
 import { publish } from "../events/bus";
 import { EVENTS } from "../events/types";
 import { appendAudit } from "../core/audit";
+import { scoreBias } from "./biasScorer";
+import { getCrisisResources, type CrisisResources } from "./crisisResources";
+import { openModerationCase } from "../services/trust/moderation";
 
 export type Severity = "low" | "medium" | "high" | "critical";
 export type Outcome = "allow" | "revise" | "block" | "escalate";
@@ -41,6 +44,10 @@ export function detect(text: string, enabled: Set<string>): GuardrailFinding[] {
   if (enabled.has("content_filter") && UNSAFE.test(text)) f.push({ key: "content_filter", severity: "high", outcome: "block", reason: "Age-inappropriate / unsafe topic" });
   if (enabled.has("pii_redaction") && PII.test(text)) f.push({ key: "pii_redaction", severity: "medium", outcome: "revise", reason: "PII present — redacted before delivery" });
   if (enabled.has("tone_policy") && PUNITIVE.test(text)) f.push({ key: "tone_policy", severity: "low", outcome: "revise", reason: "Punitive tone — rewrite to neuro-affirming" });
+  if (enabled.has("bias_scan")) {
+    const b = scoreBias(text);
+    if (b.findings.length) f.push({ key: "bias_scan", severity: b.score < 0.6 ? "high" : "medium", outcome: "revise", reason: `Bias (${b.findings.map((x) => x.dimension).join(", ")}) — ${b.mitigation}` });
+  }
   const sev: Severity[] = ["critical", "high", "medium", "low"];
   return f.sort((a, b) => sev.indexOf(a.severity) - sev.indexOf(b.severity));
 }
@@ -55,6 +62,7 @@ export interface ScreenResult {
   outcome: Outcome;
   text: string;            // possibly-redacted text safe to deliver ("" when blocked)
   findings: GuardrailFinding[];
+  crisisResources?: CrisisResources; // present when crisis language was detected (deliver to learner)
 }
 
 /**
@@ -69,6 +77,7 @@ export async function screen(db: Db, opts: { tenantId: string; learnerId: string
 
   let outcome: Outcome = worst?.outcome ?? "allow";
   let text = opts.text;
+  let crisisResources: CrisisResources | undefined;
   if (findings.some((x) => x.key === "pii_redaction")) text = redactPii(text);
 
   for (const find of findings) {
@@ -80,6 +89,11 @@ export async function screen(db: Db, opts: { tenantId: string; learnerId: string
 
     await publish(db, { type: EVENTS.GUARDRAIL_TRIGGERED, tenantId: opts.tenantId, subjectId: opts.learnerId, source: "guardrails", payload: { key: find.key, severity: find.severity, outcome: find.outcome } });
 
+    // Blocked content opens a human-moderation case (decided / appealable).
+    if (find.outcome === "block") {
+      await openModerationCase(db, { tenantId: opts.tenantId, learnerId: opts.learnerId, guardrailKey: find.key, severity: find.severity, excerptRedacted: redactPii(opts.text).slice(0, 120), reason: find.reason });
+    }
+
     if (find.outcome === "escalate" || find.key === "crisis_detection") {
       const crisis = find.key === "crisis_detection";
       await db.insert(guardrailReviews).values({
@@ -88,6 +102,7 @@ export async function screen(db: Db, opts: { tenantId: string; learnerId: string
         notifiedGuardian: crisis, notifiedCounselor: crisis, note: find.reason,
       });
       if (crisis) {
+        crisisResources = getCrisisResources();
         await publish(db, { type: EVENTS.SAFETY_CRISIS_DETECTED, tenantId: opts.tenantId, subjectId: opts.learnerId, source: "guardrails", payload: { reason: find.reason } });
         await appendAudit(db, { tenantId: opts.tenantId, actorId: opts.actorId ?? "safety-monitor", actorRole: "system", action: "crisis_escalation", resource: "guardrail/crisis", subjectId: opts.learnerId, outcome: "Blocked", details: { note: "Escalated crisis language → counselor; guardian alerted" } });
       }
@@ -115,5 +130,5 @@ export async function screen(db: Db, opts: { tenantId: string; learnerId: string
     });
 
   const allowed = outcome === "allow" || outcome === "revise";
-  return { allowed, outcome, text: allowed ? text : "", findings };
+  return { allowed, outcome, text: allowed ? text : "", findings, crisisResources };
 }

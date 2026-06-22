@@ -18,6 +18,7 @@ export const EVENTS = {
   // approve makes it teach-ready. The loop's human-gated stage-7 ("clone.updated").
   CLONE_REGENERATED: "brain.clone.regenerated",
   CLONE_APPROVED: "brain.clone.approved",
+  IEP_INGESTED: "iep.ingested",
   IEP_PROPOSAL_CREATED: "iep.proposal.created",
   IEP_PROPOSAL_AGREED: "iep.proposal.agreed",
   IEP_PROPOSAL_APPLIED: "iep.proposal.applied",
@@ -27,6 +28,7 @@ export const EVENTS = {
   SAFETY_CRISIS_DETECTED: "safety.crisis.detected",
   ANALYTICS_EMITTED: "analytics.egress.emitted",
   LESSON_PUBLISHED: "lesson.published",
+  SURFACE_SUBMITTED: "learner.surface.submitted",
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];

@@ -1,0 +1,15 @@
+{
+  "name": "@aivo/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Black-box API E2E suite (Playwright) for apps/web. Standalone — intentionally OUTSIDE the pnpm workspace (pnpm-workspace.yaml globs apps/web, packages/*, services/*) so the root lockfile and `pnpm install --frozen-lockfile` CI stay untouched.",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0",
+    "@types/node": "^22.0.0"
+  }
+}

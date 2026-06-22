@@ -8,7 +8,7 @@ import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { weekdayShort, dayOfMonth, formatTimeRange } from "@/lib/time";
-import { useToast } from "@/components/primitives/Toast";
+import { Modal } from "@/components/primitives/Modal";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -25,9 +25,9 @@ export function SessionsView() {
   const t = useTranslations("parent.sessions");
   const tc = useTranslations("common");
   const { activeLearner } = useParentLearners();
-  const { toast } = useToast();
   const id = activeLearner?.id ?? "";
   const name = activeLearner?.firstName ?? tc("aLearner");
+  const [selected, setSelected] = React.useState<Session | null>(null);
 
   const sessions = useResult(() => api.listSessions(id), [id]);
   const runs = useResult(() => api.listLessonRuns(id), [id]);
@@ -105,7 +105,7 @@ export function SessionsView() {
                     </span>
                     <button
                       type="button"
-                      onClick={() => toast(s.title)}
+                      onClick={() => setSelected(s)}
                       className="shrink-0 rounded-[10px] border border-subtle bg-card px-4 py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       {t("details")}
@@ -116,6 +116,16 @@ export function SessionsView() {
           </ul>
         )}
       </div>
+
+      <Modal open={selected !== null} onClose={() => setSelected(null)} title={selected?.title}
+        footer={<button type="button" onClick={() => setSelected(null)} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{tc("actions.done")}</button>}>
+        {selected && (
+          <div className="flex flex-col gap-1.5 text-[13px] text-muted">
+            <div>{formatTimeRange(selected.startsAt, selected.endsAt)}</div>
+            {selected.focus && <div>{selected.focus}</div>}
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

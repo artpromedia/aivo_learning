@@ -1,0 +1,41 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-restore-verify
+  namespace: aivo-system
+  labels:
+    app.kubernetes.io/part-of: aivo-platform
+    aivo.dev/component: backup-dr
+spec:
+  schedule: "0 4 * * *" # daily 04:00 UTC — proves the latest backup restores
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 7
+  failedJobsHistoryLimit: 7
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 3600
+      template:
+        spec:
+          restartPolicy: Never
+          serviceAccountName: backup-dr
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+          containers:
+            - name: verify-restore
+              image: ghcr.io/artpromedia/aivo-pgbackrest:latest # pgbackrest + psql + aws-cli
+              command: ["/bin/bash", "/scripts/verify-restore.sh"]
+              envFrom:
+                - secretRef:
+                    name: backup-dr-secrets # STAGING_DB_*, BACKUP_BUCKET, KMS_KEY_ID, AWS_*
+              resources:
+                requests: { cpu: "250m", memory: "256Mi" }
+                limits: { cpu: "1", memory: "1Gi" }
+              volumeMounts:
+                - { name: scripts, mountPath: /scripts, readOnly: true }
+          volumes:
+            - name: scripts
+              configMap:
+                name: backup-dr-scripts # verify-restore.sh + pgbackrest.sh
+                defaultMode: 0755

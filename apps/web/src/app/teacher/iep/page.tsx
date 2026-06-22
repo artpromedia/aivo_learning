@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ChevronRight, FileText } from "lucide-react";
+import { ChevronRight, FileText, Upload } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import type { RosterStudent } from "@/lib/contracts/types";
@@ -53,10 +53,16 @@ function CaseRow({ s }: { s: RosterStudent }) {
 
   if (!s.hasIep) {
     return (
-      <div className="flex items-center gap-3.5 rounded-[14px] border border-default bg-card px-4 py-3.5">
+      <Link
+        href={`/learners/${s.id}/iep/ingestion`}
+        className="flex items-center gap-3.5 rounded-[14px] border border-default bg-card px-4 py-3.5 transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      >
         {avatar}{meta}
-        <span className="rounded-pill bg-surface px-3 py-1.5 text-xs font-extrabold text-muted-faint">{t("noIep")}</span>
-      </div>
+        <span className="inline-flex items-center gap-1.5 rounded-pill bg-surface px-3 py-1.5 text-xs font-extrabold text-muted-faint">
+          <Upload className="size-3.5" aria-hidden /> {t("importIep")}
+        </span>
+        <ChevronRight className="size-4 text-muted-faint" aria-hidden />
+      </Link>
     );
   }
   return (

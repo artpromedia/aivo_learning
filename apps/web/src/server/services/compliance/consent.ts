@@ -4,13 +4,18 @@
  * child-facing AI runs without an active guardian consent on file. No child data is processed by the
  * tutor before consent — the orchestrator throws `coppa_consent_required` otherwise.
  */
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, isNull } from "drizzle-orm";
 import type { Db } from "../../db/client";
-import { consents } from "../../db/schema";
+import { consents, consentEvents, type ConsentEventRow } from "../../db/schema";
 import type { Actor } from "../../core/rbac";
 import { appendAudit } from "../../core/audit";
 
 export type ConsentMethod = "signed_form" | "credit_card" | "gov_id" | "district_authority";
+
+/** Append-only consent timeline for a learner (verifiable history for audit + DSAR export). */
+export async function getConsentLedger(db: Db, tenantId: string, learnerId: string): Promise<ConsentEventRow[]> {
+  return db.select().from(consentEvents).where(and(eq(consentEvents.tenantId, tenantId), eq(consentEvents.learnerId, learnerId))).orderBy(asc(consentEvents.at));
+}
 
 /** True iff an active (non-revoked) consent exists for this learner. */
 export async function hasActiveConsent(db: Db, tenantId: string, learnerId: string): Promise<boolean> {
@@ -28,6 +33,7 @@ export async function recordConsent(db: Db, actor: Actor, input: { learnerId: st
     tenantId: actor.tenantId, learnerId: input.learnerId, guardianId: input.guardianId,
     method: input.method, scope: input.scope ?? "ai_tutoring,data_processing", evidenceRef: input.evidenceRef ?? "", status: "active",
   }).returning();
+  await db.insert(consentEvents).values({ tenantId: actor.tenantId, learnerId: input.learnerId, guardianId: input.guardianId, event: "granted", method: input.method, scope: row.scope, actorId: actor.id });
   await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "consent_granted", resource: `consent/${row.id}`, subjectId: input.learnerId, details: { method: input.method } });
   return { id: row.id, status: "active" };
 }
@@ -39,6 +45,7 @@ export async function revokeConsent(db: Db, actor: Actor, learnerId: string): Pr
     .orderBy(desc(consents.grantedAt)).limit(1);
   if (!active) return { revoked: false };
   await db.update(consents).set({ status: "revoked", revokedAt: new Date() }).where(eq(consents.id, active.id));
+  await db.insert(consentEvents).values({ tenantId: actor.tenantId, learnerId, guardianId: active.guardianId, event: "revoked", method: active.method, scope: active.scope, actorId: actor.id });
   await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "consent_revoked", resource: `consent/${active.id}`, subjectId: learnerId, outcome: "Blocked" });
   return { revoked: true };
 }

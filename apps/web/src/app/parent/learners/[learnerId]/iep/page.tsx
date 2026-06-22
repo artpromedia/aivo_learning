@@ -73,7 +73,7 @@ export default function IepTab() {
           </Link>
           <button
             type="button"
-            onClick={() => toast(tc("states.downloadToast"))}
+            onClick={() => api.exportIep(learnerId).then((res) => { if (res.status === "success" && res.data?.url) window.open(res.data.url, "_blank", "noopener"); else toast(tc("states.downloadToast")); })}
             className="flex items-center gap-1.5 rounded-[11px] border-[1.5px] border-primary-light/60 bg-card px-4 py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5"
           >
             <Download className="size-[15px]" aria-hidden /> {t("download")}

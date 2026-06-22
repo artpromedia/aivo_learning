@@ -50,7 +50,7 @@ export function PlatformUsers() {
       {roleCards.status === "success" && (
         <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
           {roleCards.data!.map((r: AdminRoleCard) => (
-            <button key={r.id} type="button" onClick={() => toast(t("invitedToast"), { tone: "success" })} className="rounded-[16px] border border-default bg-card p-[18px] text-left shadow-card hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <button key={r.id} type="button" onClick={() => api.sendInvite({}).then(() => toast(t("invitedToast"), { tone: "success" }))} className="rounded-[16px] border border-default bg-card p-[18px] text-left shadow-card hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               <div className="mb-2 flex items-center gap-2.5">
                 <span className="size-2.5 rounded-sm" style={{ background: r.color }} />
                 <span className="font-heading text-[15.5px] font-bold text-ink">{r.name}</span>
@@ -62,7 +62,7 @@ export function PlatformUsers() {
         </div>
       )}
       <div className="mb-6 mt-3.5 flex justify-end">
-        <button type="button" onClick={() => toast(t("invitedToast"), { tone: "success" })} className="rounded-[11px] bg-primary px-4 py-2.5 text-[13px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("inviteAdmin")}</button>
+        <button type="button" onClick={() => api.sendInvite({}).then(() => toast(t("invitedToast"), { tone: "success" }))} className="rounded-[11px] bg-primary px-4 py-2.5 text-[13px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("inviteAdmin")}</button>
       </div>
 
       {/* platform team */}

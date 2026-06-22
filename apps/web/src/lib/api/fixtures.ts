@@ -494,6 +494,7 @@ export const integrationsData: IntegrationsData = {
 
 // ---------- Trust, safety & accessibility (TrustSafety.dc.html) ----------
 export const trustSafety: TrustSafetyData = {
+  reviewQueue: [],
   ai: {
     kpis: [
       { label: "Messages screened", value: "2.4M", note: "last 30 days", color: "#7C3AED" },

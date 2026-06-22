@@ -320,7 +320,7 @@ function IepCard({ learner, iep, mastery }: { learner: Learner; iep: IEP; master
         </div>
         <button
           type="button"
-          onClick={() => toast(tc("states.downloadToast"))}
+          onClick={() => api.exportData("summary").then((res) => { if (res.status === "success" && res.data?.url) window.open(res.data.url, "_blank", "noopener"); else toast(tc("states.downloadToast")); })}
           className="flex items-center gap-1.5 rounded-xl border-[1.5px] border-primary-light/60 bg-card px-3.5 py-2 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Download className="size-[15px]" aria-hidden />

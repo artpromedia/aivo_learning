@@ -177,7 +177,7 @@ export function ReportsView() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => toast(tc("states.downloadToast"))}
+                      onClick={() => api.requestReport(r.id, r.type).then(() => toast(tc("states.downloadToast")))}
                       className="shrink-0 rounded-[10px] border border-subtle bg-card px-[18px] py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       {t("view")}

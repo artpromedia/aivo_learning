@@ -14,7 +14,11 @@ import type {
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
   Tutor, LessonRun, Notification, ActivityEvent, ParentAssessment,
   Kpi, AdminUser, DistrictRow, RosterStudent, ID,
-  LivingIEP, GoalBankItem, AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
+  LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
+  SpecialNeedsData, LearnerSurfacesData, SurfaceCaptureResult, WorkSurfaceKind,
+  DeviceFleet, DeviceRowView, CheckoutOption, CheckoutResult,
+  BktSeries, AnalyticsEmitResult, GenerateItemsResult,
+  AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
 } from "../contracts/types";
 import * as fx from "./fixtures";
 import { viaService, viaServiceWrite } from "./wire/transport";
@@ -119,28 +123,6 @@ export const regenerateBrainClone = (id: ID) =>
 export const approveBrainClone = (id: ID) =>
   call<BrainCloneState>(`/api/brain/${encodeURIComponent(id)}/approve`, { method: "POST", body: "{}" });
 
-// ---------- AIVO Brain admin console (brain handoff PROMPT 1) → admin-svc brain composite ----------
-export interface MasterBrainInfo {
-  modelVersion: string; privacy: string; seeded: boolean;
-  functioningLevels: { level: string; label: string; version: number }[];
-  domains: { name: string; levelsCovered: number }[];
-}
-export interface CloneFleetRow {
-  id: ID; learnerId: ID; name: string; tenant: string; functioningLevel: string;
-  masteryPct: number; pendingRecs: number; approvalStatus: string; version: number;
-}
-export interface ImprovementPipeline {
-  stages: { proposes: number; reported: number; decided: number; merged: number };
-  queue: { id: ID; learnerId: ID; learner: string; domain: string; text: string; proposedChange: string; stage: string }[];
-}
-const EMPTY_MASTER: MasterBrainInfo = { modelVersion: "—", privacy: "", seeded: false, functioningLevels: [], domains: [] };
-const EMPTY_PIPELINE: ImprovementPipeline = { stages: { proposes: 0, reported: 0, decided: 0, merged: 0 }, queue: [] };
-export const getMasterBrain = () =>
-  viaService<MasterBrainInfo, MasterBrainInfo>("admin", "/api/admin/brain/master", (w) => w, () => ok<MasterBrainInfo>(EMPTY_MASTER));
-export const getCloneFleet = () =>
-  viaService<CloneFleetRow[], CloneFleetRow[]>("admin", "/api/admin/brain/clones", (w) => w, () => ok<CloneFleetRow[]>([]));
-export const getImprovementPipeline = () =>
-  viaService<ImprovementPipeline, ImprovementPipeline>("admin", "/api/admin/brain/pipeline", (w) => w, () => ok<ImprovementPipeline>(EMPTY_PIPELINE));
 // Flipped → family-svc lesson history (lesson_sessions → LessonRun[]).
 export const listLessonRuns = (id: ID) =>
   viaService<LessonRun[], LessonRun[]>(
@@ -386,6 +368,59 @@ export const requestSignature = (iepId: ID, signerId: ID) =>
   call<{ requested: true }>(`/api/iep/${encodeURIComponent(iepId)}/signature`, { method: "POST", body: JSON.stringify({ signerId }) });
 export const generatePwn = (iepId: ID) => call<{ generated: true; url: string }>(`/api/iep/${encodeURIComponent(iepId)}/pwn`, { method: "POST", body: "{}" });
 export const exportIep = (iepId: ID) => call<{ url: string }>(`/api/iep/${encodeURIComponent(iepId)}/export`, { method: "POST", body: "{}" });
+
+// ---------- IEP Ingestion (IepIngestion.dc.html) — import an existing IEP → review → DRAFT ----------
+// Staff (iep:write); never auto-finalizes. createIepIngestion runs extraction and returns review-ready.
+export const createIepIngestion = (learnerId: ID, fileName: string, text: string) =>
+  call<IepIngestion>(`/api/iep/ingestion`, { method: "POST", body: JSON.stringify({ learnerId, fileName, text }) });
+export const getIepIngestion = (id: ID) => call<IepIngestion | null>(`/api/iep/ingestion/${encodeURIComponent(id)}`);
+/** Per-item human decision: accept / amend (edit+accept) / reject / reopen (pending). Returns refreshed state. */
+export const decideIngestionItem = (id: ID, itemId: ID, decision: "accepted" | "amended" | "rejected" | "pending", editedText?: string) =>
+  call<IepIngestion>(`/api/iep/ingestion/${encodeURIComponent(id)}/item/${encodeURIComponent(itemId)}`, { method: "POST", body: JSON.stringify({ decision, editedText }) });
+/** Promote the accepted items into a DRAFT IEP (status=draft; enters the team-agreement flow). */
+export const finalizeIepIngestion = (id: ID) =>
+  call<{ profileId: string; learnerId: string; importedCount: number }>(`/api/iep/ingestion/${encodeURIComponent(id)}/finalize`, { method: "POST", body: "{}" });
+// ---------- AIVO Brain console (AivoBrain.dc.html) — admin oversight, REAL backend ----------
+export const getMasterBrain = () => call<MasterBrain>(`/api/brain/master`);
+export const listBrainClones = () => call<BrainClone[]>(`/api/brain/fleet`);
+export const getBrainPipeline = () => call<BrainPipeline>(`/api/brain/improvements`);
+/** Approve / amend (store the edited value) / deny a proposed improvement — never auto-applies. */
+export const decideBrainImprovement = (id: ID, decision: "approve" | "amend" | "deny", amendedValue?: string) =>
+  call<BrainImprovement>(`/api/brain/improvements/${encodeURIComponent(id)}/decide`, { method: "POST", body: JSON.stringify({ decision, amendedValue }) });
+
+// ---------- Special Needs interventions (SpecialNeeds.dc.html) — learner-facing, REAL backend ----------
+export const getSpecialNeeds = (learnerId: ID) => call<SpecialNeedsData | null>(`/api/learn/special-needs/${encodeURIComponent(learnerId)}`);
+export type SpecialNeedsRecord =
+  | { mode: "dyslexia"; correct: boolean }
+  | { mode: "slp" }
+  | { mode: "ef"; step: number }
+  | { mode: "sel"; emotion: string };
+/** Record an attempt/toggle/check-in; returns the updated slice for that mode. */
+export const recordSpecialNeeds = (learnerId: ID, payload: SpecialNeedsRecord) =>
+  call<Partial<SpecialNeedsData>>(`/api/learn/special-needs/${encodeURIComponent(learnerId)}`, { method: "POST", body: JSON.stringify(payload) });
+
+// ---------- Learner work surfaces (LearnerSurfaces.dc.html) — capture + a11y description ----------
+export const getLearnerSurfaces = (learnerId: ID) => call<LearnerSurfacesData | null>(`/api/learn/surfaces/${encodeURIComponent(learnerId)}`);
+export const captureSurface = (learnerId: ID, surface: WorkSurfaceKind, payload: Record<string, unknown>) =>
+  call<SurfaceCaptureResult>(`/api/learn/surfaces/${encodeURIComponent(learnerId)}`, { method: "POST", body: JSON.stringify({ surface, payload }) });
+
+// ---------- Device fleet + international billing (DeviceBilling.dc.html) — REAL backend ----------
+export const getDeviceFleet = () => call<DeviceFleet>(`/api/devices`);
+/** Remote action on a managed device — high-sensitivity, confirmed client-side + audited server-side. */
+export const deviceRemoteAction = (deviceId: ID, action: "lock" | "locate" | "wipe") =>
+  call<DeviceRowView>(`/api/devices/${encodeURIComponent(deviceId)}/action`, { method: "POST", body: JSON.stringify({ action }) });
+export const getCheckout = (country: string) => call<CheckoutOption>(`/api/billing/checkout?country=${encodeURIComponent(country)}`);
+export const createCheckout = (country: string, plan = "family") =>
+  call<CheckoutResult>(`/api/billing/checkout`, { method: "POST", body: JSON.stringify({ country, plan }) });
+
+// ---------- surface enrichments ----------
+/** S8 — Bayesian-Knowledge-Tracing calibrated mastery per CBM series (alongside EWMA/CBM). */
+export const getLearnerBkt = (learnerId: ID) => call<BktSeries[]>(`/api/progress/${encodeURIComponent(learnerId)}/bkt`);
+/** S9 — emit a Caliper/xAPI statement batch from the event spine. */
+export const emitAnalytics = (format: "caliper" | "xapi") => call<AnalyticsEmitResult>(`/api/integrations/analytics/emit`, { method: "POST", body: JSON.stringify({ format }) });
+/** S10 — generate draft QTI items for a lesson (SME review; never auto-published). */
+export const generateItems = (lessonId: ID) => call<GenerateItemsResult>(`/api/content/${encodeURIComponent(lessonId)}/generate-items`, { method: "POST", body: "{}" });
+
 /** Append-only audit trail — every sensitive child-record read/write is logged (Phase E). */
 export const auditLog = (entry: AuditEntry) => call<{ logged: true }>(`/api/audit`, { method: "POST", body: JSON.stringify(entry) });
 
@@ -423,6 +458,11 @@ export const setGuardrail = (id: ID, enabled: boolean) =>
   call<{ saved: true }>(`/api/trust/guardrail/${encodeURIComponent(id)}`, { method: "POST", body: JSON.stringify({ enabled }) });
 export const exportAuditLog = () => call<{ url: string; count: number }>(`/api/trust/audit/export`, { method: "POST", body: "{}" });
 export const downloadVpat = () => call<{ url: string; markdown: string; supports: number; total: number }>(`/api/trust/vpat`, { method: "POST", body: "{}" });
+/** Resolve a human-review item — clear (close) or escalate (notify counselor + raise crisis). */
+export const resolveSafetyReview = (id: ID, decision: "clear" | "escalate") =>
+  call<{ resolved: true }>(`/api/trust/review/${encodeURIComponent(id)}/resolve`, { method: "POST", body: JSON.stringify({ decision }) });
+/** WORM tamper check on the audit chain. */
+export const verifyAuditChain = () => call<{ ok: boolean; brokenAtSeq?: number }>(`/api/trust/audit/verify`);
 
 // ---------- Compliance — COPPA consent + FERPA data rights (REAL backend) ----------
 /** Grant/revoke a learner's verifiable parental consent (gates child-facing AI). */

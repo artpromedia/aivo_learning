@@ -45,8 +45,9 @@ export async function getDb(): Promise<Db> {
       const db = await connect();
       const { seedIfEmpty } = await import("./seed");
       await seedIfEmpty(db);
-      const { bootstrapSubscribers } = await import("../bootstrap");
+      const { bootstrapSubscribers, bootstrapTransport } = await import("../bootstrap");
       bootstrapSubscribers();
+      await bootstrapTransport(db); // no-op unless NATS_URL is set (P4)
       _db = db;
       return db;
     })();

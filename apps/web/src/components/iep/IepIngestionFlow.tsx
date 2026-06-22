@@ -1,0 +1,293 @@
+"use client";
+
+/**
+ * IEP Ingestion flow (S1) — builds IepIngestion.dc.html against the real backend.
+ * Phases: upload → extracting → review (per-item accept/edit/reject) → done (draft created).
+ * Nothing auto-finalizes; "Create draft IEP" is gated on every item being decided. Wired to
+ * @/lib/api (createIepIngestion / decideIngestionItem / finalizeIepIngestion). All strings i18n.
+ */
+import * as React from "react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import {
+  ChevronLeft, Upload, FileText, Check, Pencil, X, ArrowRight, AlertTriangle, Lock,
+} from "lucide-react";
+import * as api from "@/lib/api";
+import type { IepIngestion, IepIngestionItem } from "@/lib/contracts/types";
+import { cn } from "@/lib/cn";
+import { useToast } from "@/components/primitives/Toast";
+import { Spinner } from "@/components/states/Loading";
+import { PermissionDenied } from "@/components/states/PermissionDenied";
+
+type Phase = "upload" | "extracting" | "review" | "done";
+
+const CONF_CHIP: Record<IepIngestionItem["confidence"], string> = {
+  high: "bg-emerald-50 text-emerald-700",
+  medium: "bg-amber-50 text-amber-700",
+  low: "bg-orange-50 text-orange-700",
+};
+const CONF_KEY: Record<IepIngestionItem["confidence"], "conf.high" | "conf.medium" | "conf.low"> = {
+  high: "conf.high", medium: "conf.medium", low: "conf.low",
+};
+const TYPE_CHIP: Record<IepIngestionItem["kind"], string> = {
+  goal: "bg-primary/10 text-primary-dark",
+  service: "bg-teal-50 text-teal-700",
+  accommodation: "bg-blue-50 text-blue-700",
+  present_level: "bg-slate-100 text-slate-600",
+};
+const TYPE_KEY: Record<IepIngestionItem["kind"], "type.goal" | "type.service" | "type.accommodation" | "type.present_level"> = {
+  goal: "type.goal", service: "type.service", accommodation: "type.accommodation", present_level: "type.present_level",
+};
+
+export function IepIngestionFlow({ learnerId, backHref }: { learnerId: string; backHref: string }) {
+  const t = useTranslations("iep.ingestion");
+  const { toast } = useToast();
+  const [phase, setPhase] = React.useState<Phase>("upload");
+  const [ing, setIng] = React.useState<IepIngestion | null>(null);
+  const [sourceText, setSourceText] = React.useState("");
+  const [denied, setDenied] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
+
+  async function submit(text: string, fileName: string) {
+    if (!text.trim()) { toast(t("errors.empty"), { tone: "error" }); return; }
+    setPhase("extracting");
+    const r = await api.createIepIngestion(learnerId, fileName, text);
+    if (r.status === "success" && r.data) { setIng(r.data); setSourceText(r.data.sourceText); setPhase("review"); return; }
+    if (r.error?.code === "FORBIDDEN" || r.error?.code === "UNAUTHENTICATED") { setDenied(true); setPhase("upload"); return; }
+    toast(r.error?.message ?? t("errors.extract"), { tone: "error" });
+    setPhase("upload");
+  }
+
+  async function decide(itemId: string, decision: IepIngestionItem["decision"], editedText?: string) {
+    if (!ing) return;
+    const r = await api.decideIngestionItem(ing.id, itemId, decision, editedText);
+    if (r.status === "success" && r.data) setIng(r.data);
+    else toast(r.error?.message ?? t("errors.save"), { tone: "error" });
+  }
+
+  async function finish() {
+    if (!ing) return;
+    setBusy(true);
+    const r = await api.finalizeIepIngestion(ing.id);
+    setBusy(false);
+    if (r.status === "success") setPhase("done");
+    else toast(r.error?.message ?? t("errors.finalize"), { tone: "error" });
+  }
+
+  if (denied) return <div className="p-6"><PermissionDenied title={t("denied")} /></div>;
+
+  const stepIdx = phase === "done" ? 3 : phase === "review" ? 2 : 1;
+
+  return (
+    <div className="-mx-5 -my-7 min-h-screen bg-surface sm:-mx-6 sm:-my-8">
+      <header className="border-b border-default bg-card">
+        <div className="mx-auto max-w-[1300px] px-7 py-4">
+          <Link href={backHref} className="mb-2.5 inline-flex items-center gap-1.5 rounded text-[13px] font-extrabold text-muted-faint hover:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            <ChevronLeft className="size-4" aria-hidden /> {t("back")}
+          </Link>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+              <p className="mt-0.5 text-[13.5px] text-muted-faint">{t("subtitle")}</p>
+            </div>
+            <Steps idx={stepIdx} labels={[t("step.upload"), t("step.review"), t("step.created")]} />
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-[1300px] px-7 pb-16 pt-6">
+        {phase === "upload" && <UploadPhase onSubmit={submit} />}
+        {phase === "extracting" && <ExtractingPhase />}
+        {phase === "review" && ing && (
+          <ReviewPhase ing={ing} sourceText={sourceText} busy={busy} onDecide={decide} onFinish={finish} />
+        )}
+        {phase === "done" && ing && <DonePhase count={ing.counts.accepted} learnerHref={`/learners/${learnerId}/iep`} />}
+      </main>
+    </div>
+  );
+}
+
+function Steps({ idx, labels }: { idx: number; labels: string[] }) {
+  return (
+    <ol className="flex items-center gap-2" aria-label="progress">
+      {labels.map((label, i) => {
+        const n = i + 1;
+        const state = n < idx ? "done" : n === idx ? "active" : "todo";
+        return (
+          <li key={label} className="flex items-center gap-1.5">
+            <span aria-current={state === "active" ? "step" : undefined} className={cn(
+              "grid size-6 place-items-center rounded-full text-[11px] font-extrabold",
+              state === "done" && "bg-emerald-500 text-white",
+              state === "active" && "bg-primary text-white",
+              state === "todo" && "border-2 border-default bg-card text-muted-faint",
+            )}>{state === "done" ? <Check className="size-3" aria-hidden /> : n}</span>
+            <span className={cn("whitespace-nowrap text-[12.5px] font-bold", state === "todo" ? "text-muted-faint" : state === "done" ? "text-emerald-600" : "text-primary-dark")}>{label}</span>
+            {i < labels.length - 1 && <span className="h-0.5 w-5 bg-default" aria-hidden />}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function UploadPhase({ onSubmit }: { onSubmit: (text: string, fileName: string) => void }) {
+  const t = useTranslations("iep.ingestion");
+  const [pasting, setPasting] = React.useState(false);
+  const [text, setText] = React.useState("");
+  const fileRef = React.useRef<HTMLInputElement>(null);
+
+  async function onFile(file: File | undefined) {
+    if (!file) return;
+    onSubmit(await file.text(), file.name);
+  }
+
+  return (
+    <div className="mx-auto mt-6 max-w-[660px]">
+      <input ref={fileRef} type="file" accept=".txt,.md,.text,text/plain" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} aria-label={t("upload.choose")} />
+      <button
+        type="button"
+        onClick={() => fileRef.current?.click()}
+        className="w-full rounded-[20px] border-2 border-dashed border-primary/30 bg-card px-8 py-12 text-center shadow-sm transition-colors hover:border-primary/50 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      >
+        <span className="mx-auto mb-3.5 grid size-[62px] place-items-center rounded-2xl bg-primary/10"><Upload className="size-7 text-primary" aria-hidden /></span>
+        <span className="block font-heading text-[19px] font-bold text-ink">{t("upload.drop")}</span>
+        <span className="mt-1.5 block text-sm text-muted">{t("upload.hint")}</span>
+        <span className="mt-4 inline-block rounded-[11px] bg-gradient-primary px-[22px] py-2.5 text-[13.5px] font-extrabold text-white shadow-purple">{t("upload.choose")}</span>
+      </button>
+
+      <div className="mt-3.5 text-center">
+        <button type="button" onClick={() => setPasting((v) => !v)} className="rounded text-[13px] font-extrabold text-primary-dark hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("upload.pasteToggle")}</button>
+      </div>
+      {pasting && (
+        <div className="mt-3">
+          <label htmlFor="iep-paste" className="sr-only">{t("upload.pasteToggle")}</label>
+          <textarea id="iep-paste" rows={8} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("upload.pastePlaceholder")} className="w-full rounded-[14px] border border-default bg-card p-3.5 text-[13.5px] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+          <button type="button" onClick={() => onSubmit(text, "Pasted IEP.txt")} className="mt-2.5 inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-5 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("upload.extract")} <ArrowRight className="size-4" aria-hidden /></button>
+        </div>
+      )}
+
+      <div className="mt-3.5 flex items-start gap-2.5 rounded-[14px] border border-blue-100 bg-blue-50 px-4 py-3.5">
+        <Lock className="mt-px size-[19px] shrink-0 text-blue-600" aria-hidden />
+        <p className="text-[12.5px] leading-relaxed text-blue-900">{t("upload.secure")}</p>
+      </div>
+    </div>
+  );
+}
+
+function ExtractingPhase() {
+  const t = useTranslations("iep.ingestion");
+  return (
+    <div className="mx-auto mt-16 max-w-[520px] text-center" role="status" aria-live="polite">
+      <div className="mx-auto mb-5 grid h-[150px] w-[120px] place-items-center overflow-hidden rounded-[10px] border border-default bg-card shadow-lg motion-safe:animate-pulse">
+        <FileText className="size-10 text-primary/40" aria-hidden />
+      </div>
+      <div className="font-heading text-[19px] font-bold text-ink">{t("extracting.title")}</div>
+      <p className="mt-1.5 flex items-center justify-center gap-2 text-sm text-muted"><Spinner className="size-4" /> {t("extracting.hint")}</p>
+    </div>
+  );
+}
+
+function ReviewPhase({
+  ing, sourceText, busy, onDecide, onFinish,
+}: {
+  ing: IepIngestion; sourceText: string; busy: boolean;
+  onDecide: (id: string, d: IepIngestionItem["decision"], edited?: string) => void;
+  onFinish: () => void;
+}) {
+  const t = useTranslations("iep.ingestion");
+  const canFinish = ing.counts.accepted > 0 && ing.counts.pending === 0;
+  return (
+    <>
+      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <span className="rounded-pill bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-700">{t("review.accepted", { count: ing.counts.accepted })}</span>
+          <span className="rounded-pill bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-700">{t("review.pending", { count: ing.counts.pending })}</span>
+          <span className="rounded-pill bg-slate-100 px-2.5 py-1 text-[11px] font-extrabold text-slate-500">{t("review.rejected", { count: ing.counts.rejected })}</span>
+        </div>
+        <button type="button" onClick={onFinish} disabled={!canFinish || busy} aria-disabled={!canFinish || busy}
+          className={cn("inline-flex items-center gap-1.5 rounded-[11px] px-5 py-2.5 font-heading text-sm font-bold", canFinish && !busy ? "bg-gradient-primary text-white shadow-purple" : "cursor-not-allowed bg-default text-muted-faint")}>
+          {t("review.create")} <ArrowRight className="size-4" aria-hidden />
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+        <section aria-label={t("source.title")} className="sticky top-[140px] overflow-hidden rounded-2xl border border-default bg-card shadow-sm">
+          <div className="flex items-center gap-2 border-b border-default px-4 py-3 text-[13px] font-extrabold text-muted"><FileText className="size-4 text-muted-faint" aria-hidden /> {ing.fileName}</div>
+          <pre className="max-h-[520px] overflow-y-auto whitespace-pre-wrap p-5 text-[12.5px] leading-relaxed text-slate-700">{sourceText}</pre>
+        </section>
+
+        <div className="flex flex-col gap-3">
+          {ing.items.map((it) => <ReviewItem key={it.id} it={it} onDecide={onDecide} />)}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function ReviewItem({
+  it, onDecide,
+}: {
+  it: IepIngestionItem;
+  onDecide: (id: string, d: IepIngestionItem["decision"], edited?: string) => void;
+}) {
+  const t = useTranslations("iep.ingestion");
+  const [editing, setEditing] = React.useState(false);
+  const [draft, setDraft] = React.useState(it.text);
+  const decided = it.decision !== "pending";
+  const badge = it.decision === "accepted" ? t("badge.accepted") : it.decision === "amended" ? t("badge.amended") : it.decision === "rejected" ? t("badge.rejected") : "";
+
+  return (
+    <div className={cn("rounded-2xl border bg-card p-4 shadow-sm", it.decision === "rejected" ? "border-default opacity-60" : decided ? "border-emerald-200" : "border-default")}>
+      <div className="mb-2 flex items-start justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={cn("rounded-md px-2 py-0.5 text-[10.5px] font-extrabold", TYPE_CHIP[it.kind])}>{t(TYPE_KEY[it.kind])}</span>
+          <span className={cn("rounded-md px-2 py-0.5 text-[10.5px] font-extrabold", CONF_CHIP[it.confidence])}>{t(CONF_KEY[it.confidence])}</span>
+        </div>
+        {decided && <span className="rounded-pill bg-slate-100 px-2.5 py-0.5 text-[10.5px] font-extrabold text-slate-600">{badge}</span>}
+      </div>
+
+      {editing ? (
+        <>
+          <label htmlFor={`edit-${it.id}`} className="sr-only">{t("item.edit")}</label>
+          <textarea id={`edit-${it.id}`} rows={3} value={draft} onChange={(e) => setDraft(e.target.value)} className="w-full resize-y rounded-[11px] border border-primary/30 bg-primary/5 p-2.5 text-[13.5px] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+          <div className="mt-2.5 flex gap-2">
+            <button type="button" onClick={() => { onDecide(it.id, "amended", draft); setEditing(false); }} className="rounded-[10px] bg-primary px-4 py-2 text-[12.5px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("item.save")}</button>
+            <button type="button" onClick={() => { setDraft(it.text); setEditing(false); }} className="rounded px-2.5 py-2 text-[12.5px] font-extrabold text-muted-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("item.cancel")}</button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="text-[13.5px] leading-snug text-ink">{it.text}</p>
+          {it.flag && !decided && (
+            <div className="mt-2.5 flex items-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-2 text-[11.5px] font-bold text-amber-700">
+              <AlertTriangle className="size-3.5 shrink-0" aria-hidden /> {it.flag}
+            </div>
+          )}
+          {!decided ? (
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" onClick={() => onDecide(it.id, "accepted")} className="inline-flex items-center gap-1.5 rounded-[10px] bg-emerald-500 px-4 py-2 text-[12.5px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><Check className="size-3.5" aria-hidden /> {t("item.accept")}</button>
+              <button type="button" onClick={() => { setDraft(it.text); setEditing(true); }} className="inline-flex items-center gap-1.5 rounded-[10px] border border-primary/30 bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><Pencil className="size-3.5" aria-hidden /> {t("item.edit")}</button>
+              <button type="button" onClick={() => onDecide(it.id, "rejected")} className="inline-flex items-center gap-1.5 rounded px-2.5 py-2 text-[12.5px] font-extrabold text-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><X className="size-3.5" aria-hidden /> {t("item.reject")}</button>
+            </div>
+          ) : (
+            <button type="button" onClick={() => onDecide(it.id, "pending")} className="mt-2 rounded text-xs font-extrabold text-muted-faint hover:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("item.undo")}</button>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function DonePhase({ count, learnerHref }: { count: number; learnerHref: string }) {
+  const t = useTranslations("iep.ingestion");
+  return (
+    <div className="mx-auto mt-12 max-w-[520px] rounded-[20px] border border-default bg-card px-8 py-10 text-center shadow-lg" role="status">
+      <div className="mx-auto mb-3.5 grid size-[70px] place-items-center rounded-full bg-emerald-50"><Check className="size-9 text-emerald-500" aria-hidden /></div>
+      <h2 className="font-heading text-[23px] font-bold text-ink">{t("done.title")}</h2>
+      <p className="mx-auto mt-2 max-w-[40ch] text-[14.5px] leading-relaxed text-muted">{t("done.body", { count })}</p>
+      <Link href={learnerHref} className="mt-5 inline-flex items-center gap-2 rounded-[13px] bg-gradient-primary px-6 py-3.5 font-heading text-[15.5px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+        {t("done.open")} <ArrowRight className="size-4" aria-hidden />
+      </Link>
+    </div>
+  );
+}

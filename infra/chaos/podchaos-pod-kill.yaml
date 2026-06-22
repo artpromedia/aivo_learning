@@ -1,0 +1,29 @@
+# =============================================================================
+# Chaos Mesh — recurring pod-kill (proves high availability)  [STAGING ONLY]
+# =============================================================================
+# Every 30 minutes, kill one pod among the core web + enterprise workloads in
+# aivo-staging. With replicas >= 2 the surviving pod serves traffic while the
+# controller reschedules the killed one — the user never sees an outage. If a
+# single-replica service is ever added, this experiment surfaces it loudly.
+# -----------------------------------------------------------------------------
+apiVersion: chaos-mesh.org/v1alpha1
+kind: Schedule
+metadata:
+  name: pod-kill-core
+  namespace: aivo-staging
+  labels:
+    app.kubernetes.io/part-of: aivo-platform
+    aivo.dev/component: chaos
+spec:
+  schedule: "*/30 * * * *"
+  concurrencyPolicy: Forbid
+  historyLimit: 5
+  type: PodChaos
+  podChaos:
+    action: pod-kill
+    mode: one # kill exactly one matching pod per run
+    selector:
+      namespaces:
+        - aivo-staging
+      expressionSelectors:
+        - { key: app, operator: In, values: [web-learner, audit-svc, tenant-svc] }

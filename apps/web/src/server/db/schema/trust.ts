@@ -146,5 +146,58 @@ export const complianceCerts = pgTable(
   (t) => [index("cert_tenant_idx").on(t.tenantId)],
 );
 
+/**
+ * Safety-incident notifications (child-safety). When crisis language is detected, a durable
+ * notification is recorded per recipient (the learner's guardians + the tenant's counselors) and
+ * dispatched via the comms delivery seam. Closes the loop between detection and a responsible adult.
+ */
+export const safetyNotifications = pgTable(
+  "safety_notifications",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    learnerId: text("learner_id").notNull().default(""),
+    reviewId: text("review_id").notNull().default(""),
+    recipientId: text("recipient_id").notNull().default(""),
+    recipientRole: text("recipient_role").notNull().default("guardian"), // guardian | counselor
+    channel: text("channel").notNull().default("email"), // email | push | sms
+    subject: text("subject").notNull().default(""),
+    body: text("body").notNull().default(""),
+    status: text("status").notNull().default("queued"), // queued | sent | failed
+    reason: text("reason").notNull().default(""),
+    createdAt: createdAt(),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+  },
+  (t) => [index("safety_notification_idx").on(t.tenantId, t.learnerId)],
+);
+
+/**
+ * Content-moderation queue with an appeals workflow (T&S). Blocked AI content opens a case a human
+ * moderator decides (approve / soft-block / hard-block / escalate); a learner/guardian can appeal a
+ * block, which a different reviewer upholds or overturns. Ported from the legacy moderation-svc.
+ */
+export const moderationCases = pgTable(
+  "moderation_cases",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    learnerId: text("learner_id").notNull().default(""),
+    guardrailKey: text("guardrail_key").notNull().default(""),
+    excerptRedacted: text("excerpt_redacted").notNull().default(""),
+    severity: text("severity").notNull().default("medium"),
+    decision: text("decision").notNull().default("pending"), // pending | approved | soft_block | hard_block | escalated
+    reason: text("reason").notNull().default(""),
+    decidedBy: text("decided_by").notNull().default(""),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    appealStatus: text("appeal_status").notNull().default("none"), // none | requested | upheld | overturned
+    appealNote: text("appeal_note").notNull().default(""),
+    appealBy: text("appeal_by").notNull().default(""),
+    createdAt: createdAt(),
+  },
+  (t) => [index("moderation_case_idx").on(t.tenantId, t.decision)],
+);
+
 export type GuardrailRow = typeof guardrails.$inferSelect;
 export type GuardrailEventRow = typeof guardrailEvents.$inferSelect;
+export type SafetyNotificationRow = typeof safetyNotifications.$inferSelect;
+export type ModerationCaseRow = typeof moderationCases.$inferSelect;

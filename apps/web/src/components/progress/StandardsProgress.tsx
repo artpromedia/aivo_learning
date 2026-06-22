@@ -9,7 +9,7 @@ import {
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import type {
-  LearnerProgress, ProgressMonitoring, StandardAlignmentRow, DecisionTrace, DecisionTraceStep, TraceStageKind,
+  LearnerProgress, ProgressMonitoring, StandardAlignmentRow, DecisionTrace, DecisionTraceStep, TraceStageKind, BktSeries,
 } from "@/lib/contracts/types";
 import { cn } from "@/lib/cn";
 import { useToast } from "@/components/primitives/Toast";
@@ -65,7 +65,7 @@ export function StandardsProgress({ learnerId, readOnly = false }: { learnerId: 
       </header>
 
       <main className="mx-auto max-w-[1280px] px-7 pb-16 pt-6">
-        {tab === "progress" && <ProgressTab m={p.monitoring} />}
+        {tab === "progress" && <ProgressTab m={p.monitoring} learnerId={learnerId} />}
         {tab === "align" && <AlignTab p={p} />}
         {tab === "trace" && <TraceTab learnerId={learnerId} trace={p.trace} readOnly={readOnly} />}
       </main>
@@ -73,8 +73,31 @@ export function StandardsProgress({ learnerId, readOnly = false }: { learnerId: 
   );
 }
 
+/* ============================ BKT calibrated mastery (S8 enrichment) ============================ */
+function BktCard({ learnerId }: { learnerId: string }) {
+  const t = useTranslations("progress.mon");
+  const r = useResult<BktSeries[]>(() => api.getLearnerBkt(learnerId), [learnerId]);
+  if (r.status !== "success" || !r.data || r.data.length === 0) return null;
+  return (
+    <Card className="mb-4">
+      <div className="mb-1 flex items-center gap-2 font-heading text-base font-bold text-[#0F172A]"><Brain className="size-[18px] text-primary" aria-hidden /> {t("bktTitle")}</div>
+      <p className="mb-3 text-[12.5px] text-[#94A3B8]">{t("bktSub")}</p>
+      <div className="flex flex-col gap-2.5">
+        {r.data.map((b) => (
+          <div key={b.seriesId} className="flex items-center gap-3">
+            <span className="w-24 shrink-0 text-[13px] font-bold text-[#1E293B]">{b.subject}</span>
+            <div className="h-2 flex-1 overflow-hidden rounded-pill bg-[#F1F5F9]"><div className="h-full rounded-pill bg-primary" style={{ width: `${b.pKnown}%` }} /></div>
+            <span className="w-10 shrink-0 text-right font-mono text-[12px] font-extrabold text-primary-dark">{b.pKnown}%</span>
+            <span className="w-20 shrink-0 text-right text-[11px] text-[#94A3B8]">{t("bktObs", { count: b.observations })}</span>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
 /* ============================ tab: PROGRESS MONITORING ============================ */
-function ProgressTab({ m }: { m: ProgressMonitoring }) {
+function ProgressTab({ m, learnerId }: { m: ProgressMonitoring; learnerId: string }) {
   const t = useTranslations("progress.mon");
   return (
     <>
@@ -84,6 +107,8 @@ function ProgressTab({ m }: { m: ProgressMonitoring }) {
         <Kpi label={t("kpiRule")} value={m.decisionRule} note={m.decisionRuleNote} color="text-sky-500" />
         <Kpi label={t("kpiProjection")} value={m.projection} note={m.projectionNote} color="text-[#D97706]" />
       </div>
+
+      <BktCard learnerId={learnerId} />
 
       <Card className="mb-4">
         <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">

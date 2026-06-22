@@ -23,14 +23,21 @@ import { defaultLocale, isValidLocale, LOCALE_COOKIE } from "@/i18n/config";
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
+// Payment-gateway SDK origins (S6 international checkout): Stripe, Razorpay, Flutterwave. Required so
+// the hosted checkout JS/iframes load + call back. Mirrors aivolearning's CSP.
+const PAY_SCRIPT = "https://checkout.razorpay.com https://js.stripe.com https://checkout.flutterwave.com";
+const PAY_CONNECT = "https://api.razorpay.com https://lumberjack.razorpay.com https://api.stripe.com https://api.flutterwave.com";
+const PAY_FRAME = "https://api.razorpay.com https://checkout.razorpay.com https://js.stripe.com https://checkout.flutterwave.com";
+
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  `script-src 'self' 'unsafe-inline' ${PAY_SCRIPT}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  "connect-src 'self'",
+  `connect-src 'self' ${PAY_CONNECT}`,
   "frame-ancestors 'none'",
+  `frame-src 'self' ${PAY_FRAME}`,
   "base-uri 'self'",
   "form-action 'self'",
   "object-src 'none'",

@@ -4,10 +4,13 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { CreditCard } from "lucide-react";
 import { useToast } from "@/components/primitives/Toast";
+import { Modal } from "@/components/primitives/Modal";
 
 export default function TherapistSettingsPage() {
   const t = useTranslations("therapist.settings");
   const { toast } = useToast();
+  const [editing, setEditing] = React.useState(false);
+  const [managing, setManaging] = React.useState(false);
   const fields = [
     { label: t("name"), value: t("nameValue") },
     { label: t("credential"), value: t("credentialValue") },
@@ -28,7 +31,7 @@ export default function TherapistSettingsPage() {
                 <div className="font-heading text-[17px] font-bold text-ink">{t("profileTitle")}</div>
                 <div className="mt-0.5 text-[13px] text-muted">{t("profileSubtitle")}</div>
               </div>
-              <button type="button" onClick={() => toast(t("editToast"))} className="rounded-[11px] border border-subtle bg-card px-3.5 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface">{t("edit")}</button>
+              <button type="button" onClick={() => setEditing(true)} className="rounded-[11px] border border-subtle bg-card px-3.5 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface">{t("edit")}</button>
             </div>
             <div className="flex items-start gap-5">
               <span className="grid size-[60px] shrink-0 place-items-center rounded-full bg-pink-700 font-heading text-[21px] font-bold text-white">DR</span>
@@ -54,7 +57,7 @@ export default function TherapistSettingsPage() {
                 <div className="text-[13.5px] font-extrabold text-ink">{t("invoicingTitle")}</div>
                 <div className="text-xs text-muted">{t("invoicingBody", { count: 4, date: "May 30" })}</div>
               </div>
-              <button type="button" onClick={() => toast(t("manage"))} className="rounded-[11px] bg-pink-700 px-4 py-2.5 text-[13px] font-extrabold text-white hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("manage")}</button>
+              <button type="button" onClick={() => setManaging(true)} className="rounded-[11px] bg-pink-700 px-4 py-2.5 text-[13px] font-extrabold text-white hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("manage")}</button>
             </div>
           </div>
         </div>
@@ -73,6 +76,20 @@ export default function TherapistSettingsPage() {
           })}
         </div>
       </div>
+
+      <Modal open={editing} onClose={() => setEditing(false)} title={t("profileTitle")} description={t("profileSubtitle")}
+        footer={<button type="button" onClick={() => { toast(t("editToast"), { tone: "success" }); setEditing(false); }} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{t("edit")}</button>}>
+        <div className="flex flex-col gap-3">
+          {fields.map((f) => (
+            <label key={f.label} className="block">
+              <span className="mb-1 block text-xs font-bold text-muted-faint">{f.label}</span>
+              <input defaultValue={f.value} className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+            </label>
+          ))}
+        </div>
+      </Modal>
+      <Modal open={managing} onClose={() => setManaging(false)} title={t("invoicingTitle")} description={t("invoicingBody", { count: 4, date: "May 30" })}
+        footer={<button type="button" onClick={() => { toast(t("manage"), { tone: "success" }); setManaging(false); }} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{t("manage")}</button>} />
     </div>
   );
 }

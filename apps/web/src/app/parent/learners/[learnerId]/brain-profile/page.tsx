@@ -98,7 +98,7 @@ export default function BrainProfileTab() {
           )}
         </div>
         <div className="flex flex-col gap-2">
-          <Button size="sm" shape="rounded" onClick={() => toast(tc("states.downloadToast"))}>{t("reviewAdjust")}</Button>
+          <Button size="sm" shape="rounded" onClick={() => api.exportLearnerData(learnerId).then((res) => { const url = res.status === "success" ? (res.data as { url?: string } | null)?.url : undefined; if (url) window.open(url, "_blank", "noopener"); else toast(tc("states.downloadToast")); })}>{t("reviewAdjust")}</Button>
           <Button size="sm" shape="rounded" variant="ghost" onClick={() => setRegenOpen(true)}>{t("regenerate")}</Button>
         </div>
       </div>

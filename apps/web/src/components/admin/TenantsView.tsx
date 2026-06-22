@@ -7,7 +7,7 @@ import type { AdminTenant } from "@/lib/api/fixtures";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
-import { useToast } from "@/components/primitives/Toast";
+import { Modal } from "@/components/primitives/Modal";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -20,8 +20,8 @@ export function TenantsView() {
   const tcol = useTranslations("admin.cols");
   const tv = useTranslations("admin");
   const tc = useTranslations("common");
-  const { toast } = useToast();
   const tenants = useResult(() => api.listTenants(), []);
+  const [managing, setManaging] = React.useState<AdminTenant | null>(null);
 
   return (
     <div>
@@ -47,11 +47,19 @@ export function TenantsView() {
               <span className="text-[13.5px] font-bold text-ink">{row.learners}</span>
               <span className="text-[13.5px] font-bold text-ink">{row.mrr}</span>
               <span><span className={cn("rounded-pill px-2.5 py-1 text-[11.5px] font-extrabold", STATUS_TONE[row.status])}>{ts(row.status)}</span></span>
-              <button type="button" onClick={() => toast(tv("modals.managingToast", { name: row.name }))} className="justify-self-end rounded-[9px] border border-default bg-card px-3.5 py-1.5 text-[12.5px] font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{tv("view")}</button>
+              <button type="button" onClick={() => setManaging(row)} className="justify-self-end rounded-[9px] border border-default bg-card px-3.5 py-1.5 text-[12.5px] font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{tv("view")}</button>
             </div>
           ))}
         </div>
       )}
+
+      <Modal
+        open={managing !== null}
+        onClose={() => setManaging(null)}
+        title={managing ? tv("modals.viewTitle", { name: managing.name }) : undefined}
+        description={managing ? tv("modals.managingToast", { name: managing.name }) : undefined}
+        footer={<button type="button" onClick={() => setManaging(null)} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{tv("modals.close")}</button>}
+      />
     </div>
   );
 }

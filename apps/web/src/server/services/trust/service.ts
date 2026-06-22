@@ -11,9 +11,11 @@ import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
-import { appendAudit, queryAudit } from "../../core/audit";
+import { appendAudit, queryAudit, verifyAuditChain } from "../../core/audit";
+import { publish } from "../../events/bus";
+import { EVENTS } from "../../events/types";
 import { buildVpat, renderVpatMarkdown } from "./vpat";
-import type { TrustSafetyData, EnterpriseKpi, AuditRow } from "@/lib/contracts/types";
+import type { TrustSafetyData, EnterpriseKpi, AuditRow, SafetyReview } from "@/lib/contracts/types";
 
 const compact = (n: number): string =>
   n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : n >= 10_000 ? `${(n / 1_000).toFixed(0)}K` : n.toLocaleString("en-US");
@@ -60,11 +62,22 @@ export async function getTrustSafety(db: Db, actor: Actor): Promise<TrustSafetyD
     result: e.outcome === "Blocked" ? "Blocked" : "OK",
   }));
 
+  // ---- human-in-the-loop safety review queue (the open escalations/crises) ----
+  const reviewQueue: SafetyReview[] = openReviews.map((rv) => ({
+    id: rv.id,
+    learner: rv.learnerId ? (nameOf.get(rv.learnerId) ?? "redacted") : "—",
+    severity: rv.kind === "crisis" ? "crisis" : "escalation",
+    reason: rv.note || (rv.kind === "crisis" ? "Crisis-language pattern detected" : "Guardrail escalation"),
+    notifiedGuardian: rv.notifiedGuardian, notifiedCounselor: rv.notifiedCounselor,
+    time: hhmmss(rv.createdAt),
+  }));
+
   return {
     ai: {
       kpis,
       guardrails: grRows.map((g) => ({ id: g.key, name: g.name, detail: g.detail, icon: g.icon, iconBg: g.iconBg, enabled: g.enabled })),
     },
+    reviewQueue,
     a11y: {
       levels: levels.map((l) => ({ tier: l.tier, name: l.name, desc: l.description, color: l.color, active: l.tier === activeTier })),
       access: access.map((a) => ({ id: a.key, name: a.name, detail: a.detail, icon: a.icon, status: a.status === "on" ? "on" : "available" })),
@@ -86,6 +99,31 @@ export async function exportAuditLog(db: Db, actor: Actor): Promise<{ url: strin
   const rows = await queryAudit(db, actor.tenantId, { limit: 10_000 });
   await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "export_audit_log", resource: "audit" });
   return { url: `export://audit/${actor.tenantId}.csv`, count: rows.length };
+}
+
+/**
+ * Resolve a human-review item: "clear" closes it; "escalate" notifies the counselor, keeps it open,
+ * and raises a crisis signal. Both are audited (escalate is logged as a Blocked-outcome safety event).
+ */
+export async function resolveReview(db: Db, actor: Actor, id: string, decision: "clear" | "escalate"): Promise<{ resolved: true } | null> {
+  const [rev] = await db.select().from(s.guardrailReviews).where(and(eq(s.guardrailReviews.tenantId, actor.tenantId), eq(s.guardrailReviews.id, id)));
+  if (!rev) return null;
+  if (decision === "clear") {
+    await db.update(s.guardrailReviews).set({ status: "resolved" }).where(eq(s.guardrailReviews.id, id));
+    await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "resolve_review", resource: `trust/review/${id}`, subjectId: rev.learnerId, outcome: "OK" });
+  } else {
+    await db.update(s.guardrailReviews).set({ notifiedCounselor: true }).where(eq(s.guardrailReviews.id, id));
+    await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "escalate_review", resource: `trust/review/${id}`, subjectId: rev.learnerId, outcome: "Blocked" });
+    await publish(db, { type: EVENTS.SAFETY_CRISIS_DETECTED, tenantId: actor.tenantId, subjectId: rev.learnerId, source: "trust", payload: { reviewId: id, kind: rev.kind } });
+  }
+  return { resolved: true };
+}
+
+/** Verify the tamper-evident audit chain (WORM check). Returns the first break, or ok. Audited. */
+export async function verifyAudit(db: Db, actor: Actor): Promise<{ ok: boolean; brokenAtSeq?: number }> {
+  const result = await verifyAuditChain(db, actor.tenantId);
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "verify_audit_chain", resource: "audit", outcome: result.ok ? "OK" : "Blocked" });
+  return result;
 }
 
 /** Emit the VPAT artifact (WCAG 2.2 AA conformance) for this release. Audited. */

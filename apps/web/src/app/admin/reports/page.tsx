@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { FileBarChart } from "lucide-react";
+import * as api from "@/lib/api";
 import { useToast } from "@/components/primitives/Toast";
 
 export default function AdminReportsPage() {
@@ -20,7 +21,7 @@ export default function AdminReportsPage() {
           <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
           <p className="text-sm text-muted-faint">{t("sub")}</p>
         </div>
-        <button type="button" onClick={() => toast(t("run"))} className="rounded-[11px] bg-primary px-4 py-2.5 text-[13px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("run")}</button>
+        <button type="button" onClick={() => api.requestReport("all", "summary").then(() => toast(t("run")))} className="rounded-[11px] bg-primary px-4 py-2.5 text-[13px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("run")}</button>
       </div>
 
       <div className="overflow-hidden rounded-[18px] border border-default bg-card">
@@ -35,7 +36,7 @@ export default function AdminReportsPage() {
             </div>
             <span className="text-[13px] text-muted-strong">{r.scope}</span>
             <span className="text-[13px] text-muted-faint">{r.updated}</span>
-            <button type="button" onClick={() => toast(tc("states.downloadToast"))} className="justify-self-end rounded-[9px] border border-default bg-card px-3.5 py-1.5 text-[12.5px] font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{tv("view")}</button>
+            <button type="button" onClick={() => api.exportData(r.name).then((r2) => { if (r2.status === "success" && r2.data?.url) window.open(r2.data.url, "_blank", "noopener"); else toast(tc("states.downloadToast")); })} className="justify-self-end rounded-[9px] border border-default bg-card px-3.5 py-1.5 text-[12.5px] font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{tv("view")}</button>
           </div>
         ))}
       </div>

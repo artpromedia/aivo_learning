@@ -1,0 +1,30 @@
+# =============================================================================
+# Chaos Mesh — DB partition (proves fail-closed tenant isolation)  [STAGING ONLY]
+# =============================================================================
+# Sever the web BFF from Postgres (the DB runs on Server 1, 10.0.0.1, not
+# in-cluster — see the hetzner overlay) for 3 minutes. With deny-by-default RBAC
+# and tenant scoping enforced at query time, the correct behaviour is to FAIL
+# CLOSED: requests that need the DB return 5xx / are denied, and NO stale or
+# cross-tenant data is served from cache. Confirm there is zero cross-tenant
+# leakage in logs and that the audit hash-chain has no gaps once the DB returns.
+# -----------------------------------------------------------------------------
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: db-partition
+  namespace: aivo-staging
+  labels:
+    app.kubernetes.io/part-of: aivo-platform
+    aivo.dev/component: chaos
+spec:
+  action: partition
+  direction: both
+  mode: all
+  selector:
+    namespaces:
+      - aivo-staging
+    expressionSelectors:
+      - { key: app, operator: In, values: [web-learner, web-teacher, web-admin] }
+  externalTargets:
+    - "10.0.0.1" # Postgres primary (Server 1)
+  duration: "3m"

@@ -3,14 +3,41 @@
  * The event bus is the spine of the living IEP, decision traces, and analytics egress —
  * engines subscribe here; nothing polls.
  */
+import type { Db } from "./db/client";
 import { registerIepEngine } from "./services/iep/engine";
+import { registerProgressSync } from "./services/iep/progressSync";
 import { registerAnalyticsEgress } from "./services/integrations/egress";
+import { registerSafetyNotifier } from "./services/safety/notify";
+import { setTransport, bridgeFromTransport } from "./events/bus";
+import { createTransportFromEnv } from "./events/transport";
 
 let registered = false;
 
 export function bootstrapSubscribers(): void {
   if (registered) return;
   registerIepEngine();
+  registerProgressSync();
   registerAnalyticsEgress();
+  registerSafetyNotifier();
   registered = true;
+}
+
+let transportReady = false;
+
+/**
+ * Wire the optional distributed transport (P4). No-op unless NATS_URL is set. Best-effort: a
+ * transport failure degrades to in-process only, never blocks boot. Idempotent.
+ */
+export async function bootstrapTransport(db: Db): Promise<void> {
+  if (transportReady) return;
+  transportReady = true;
+  try {
+    const transport = await createTransportFromEnv();
+    if (!transport) return;
+    setTransport(transport);
+    await bridgeFromTransport(db, transport);
+  } catch (err) {
+    transportReady = false; // allow a later retry
+    console.error("[bootstrap] transport init failed; in-process only:", err);
+  }
 }

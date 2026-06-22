@@ -9,6 +9,7 @@ import type { Tutor } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
+import { speak } from "@/lib/speak";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { PermissionDenied } from "@/components/states/PermissionDenied";
@@ -104,6 +105,19 @@ export default function TutorStagePage() {
     if (r.status === "success" && r.data?.utterance) setReply(r.data.utterance);
   };
 
+  const composerRef = React.useRef<HTMLInputElement>(null);
+  // Send the typed message to the tutor (real /api/brain/{id}/turn call) and
+  // surface the generated reply in the coach bubble.
+  const onSend = async () => {
+    const text = composerRef.current?.value.trim();
+    if (!text || !tutor) return;
+    composerRef.current!.value = "";
+    const r = await api.tutorTurn(LEARNER_ID, { tutorId: tutor.id, subject: tutor.subject, signal: text, locale: lang || undefined });
+    if (r.status === "success" && r.data?.utterance) setReply(r.data.utterance);
+    else toast(tc("states.savedToast"));
+  };
+  const onVoice = () => { composerRef.current?.focus(); toast("🎤"); };
+
   return (
     <div
       className="pt-2"
@@ -140,10 +154,10 @@ export default function TutorStagePage() {
             <div className="font-heading text-[19px] font-semibold leading-snug text-ink">{t(`t.${tutor.id}.prompt`)}</div>
             <div className="mt-1.5 text-base font-semibold text-muted">{t(`t.${tutor.id}.sub`)}</div>
             <div className="mt-3.5 flex flex-wrap gap-2">
-              <button type="button" onClick={() => toast(`🔊 ${t(`t.${tutor.id}.sub`)}`)} className="inline-flex items-center gap-1.5 rounded-pill bg-[#F4F1FB] px-3.5 py-1.5 text-[12.5px] font-bold text-primary">
+              <button type="button" onClick={() => { const s = t(`t.${tutor.id}.sub`); if (!speak(s, lang || undefined)) toast(`🔊 ${s}`); }} className="inline-flex items-center gap-1.5 rounded-pill bg-[#F4F1FB] px-3.5 py-1.5 text-[12.5px] font-bold text-primary">
                 <Volume2 className="size-3.5" aria-hidden /> {t("readAloud")}
               </button>
-              <button type="button" onClick={() => toast(`🔊 ${t(`t.${tutor.id}.prompt`)}`)} className="inline-flex items-center gap-1.5 rounded-pill bg-[#F4F1FB] px-3.5 py-1.5 text-[12.5px] font-bold text-primary">
+              <button type="button" onClick={() => { const s = t(`t.${tutor.id}.prompt`); if (!speak(s, lang || undefined)) toast(`🔊 ${s}`); }} className="inline-flex items-center gap-1.5 rounded-pill bg-[#F4F1FB] px-3.5 py-1.5 text-[12.5px] font-bold text-primary">
                 <RotateCcw className="size-3.5" aria-hidden /> {t("hearAgain")}
               </button>
             </div>
@@ -264,12 +278,12 @@ export default function TutorStagePage() {
 
         {/* composer */}
         <div className="ml-[58px] flex items-center gap-3">
-          <button type="button" onClick={() => toast("🎤")} aria-label="Voice" className="grid size-12 shrink-0 place-items-center rounded-full bg-gradient-primary">
+          <button type="button" onClick={onVoice} aria-label="Voice" className="grid size-12 shrink-0 place-items-center rounded-full bg-gradient-primary">
             <Mic className="size-5 text-white" aria-hidden />
           </button>
           <div className="flex flex-1 items-center gap-2 rounded-pill border border-subtle bg-white py-1.5 pl-[18px] pr-1.5">
-            <input placeholder={t("composer")} className="h-[38px] flex-1 border-none bg-transparent font-rounded text-[15px] text-ink outline-none placeholder:text-muted-faint" />
-            <button type="button" onClick={() => toast(tc("states.savedToast"))} aria-label="Send" className="grid size-10 place-items-center rounded-full bg-gradient-primary">
+            <input ref={composerRef} onKeyDown={(e) => { if (e.key === "Enter") onSend(); }} placeholder={t("composer")} className="h-[38px] flex-1 border-none bg-transparent font-rounded text-[15px] text-ink outline-none placeholder:text-muted-faint" />
+            <button type="button" onClick={onSend} aria-label="Send" className="grid size-10 place-items-center rounded-full bg-gradient-primary">
               <Send className="size-[18px] text-white" aria-hidden />
             </button>
           </div>

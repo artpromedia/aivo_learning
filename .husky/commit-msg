@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+# Conventional Commits gate. Uses npx so it works without adding workspace deps (keeps the
+# --frozen-lockfile CI install untouched). Enable locally once with: pnpm run setup:hooks
+npx --yes --package @commitlint/cli --package @commitlint/config-conventional commitlint --edit "$1"

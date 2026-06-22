@@ -1,0 +1,119 @@
+/**
+ * S6 real payments: country→gateway factory, pricing, the persisted intent→charge→webhook→dunning
+ * lifecycle, webhook idempotency + real HMAC signature verification, and the dunning schedule.
+ */
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { and, eq } from "drizzle-orm";
+import { createHmac } from "node:crypto";
+import { createTestDb, type Db } from "../db/client";
+import * as s from "../db/schema";
+import { DEFAULT_TENANT_ID as T, type Actor } from "../core/rbac";
+import { gatewayForCountry } from "../services/billing/gateways";
+import { priceFor, initiateCheckout, handleWebhook, nextDunningAt, runDunning } from "../services/billing/checkout";
+
+const admin: Actor = { id: "ppl-okafor", role: "district_admin", tenantId: T };
+let db: Db;
+beforeEach(async () => {
+  db = await createTestDb();
+});
+afterEach(() => {
+  delete process.env.RAZORPAY_WEBHOOK_SECRET;
+});
+
+describe("gateway factory + pricing", () => {
+  it("maps country → gateway and defaults to Stripe", () => {
+    expect(gatewayForCountry("us").name).toBe("stripe");
+    expect(gatewayForCountry("in").name).toBe("razorpay");
+    expect(gatewayForCountry("ke").name).toBe("mpesa");
+    expect(gatewayForCountry("zz").name).toBe("stripe");
+  });
+  it("prices each market in its own currency", () => {
+    expect(priceFor("us")).toEqual({ amountCents: 1900, currency: "USD" });
+    expect(priceFor("in").currency).toBe("INR");
+    expect(priceFor("ke").currency).toBe("KES");
+  });
+});
+
+describe("initiateCheckout", () => {
+  it("persists an intent + first attempt + audit; Stripe sandbox succeeds immediately", async () => {
+    const r = await initiateCheckout(db, admin, "us", "family");
+    expect(r.gateway).toBe("stripe");
+    expect(r.status).toBe("succeeded");
+    expect(r.sandbox).toBe(true);
+    const [intent] = await db.select().from(s.paymentIntents).where(eq(s.paymentIntents.id, r.intentId));
+    expect(intent.amountCents).toBe(1900);
+    const attempts = await db.select().from(s.paymentAttempts).where(eq(s.paymentAttempts.intentId, r.intentId));
+    expect(attempts.length).toBe(1);
+    const audit = await db.select().from(s.auditEvents).where(and(eq(s.auditEvents.tenantId, T), eq(s.auditEvents.action, "initiate_checkout")));
+    expect(audit.length).toBe(1);
+  });
+
+  it("is idempotent within the day (no double charge)", async () => {
+    const a = await initiateCheckout(db, admin, "in", "family");
+    const b = await initiateCheckout(db, admin, "in", "family");
+    expect(b.intentId).toBe(a.intentId);
+    const intents = await db.select().from(s.paymentIntents).where(and(eq(s.paymentIntents.tenantId, T), eq(s.paymentIntents.gateway, "razorpay")));
+    expect(intents.length).toBe(1);
+  });
+});
+
+describe("handleWebhook", () => {
+  it("moves a pending intent to succeeded, idempotent on replay", async () => {
+    const r = await initiateCheckout(db, admin, "in", "family"); // razorpay → pending
+    expect(r.status).toBe("pending");
+    const body = JSON.stringify({ gatewayRef: r.reference, status: "succeeded" });
+
+    const first = await handleWebhook(db, "razorpay", body, "");
+    expect(first).toEqual({ ok: true, status: "succeeded" });
+    const [intent] = await db.select().from(s.paymentIntents).where(eq(s.paymentIntents.id, r.intentId));
+    expect(intent.status).toBe("succeeded");
+
+    const attemptsAfterFirst = (await db.select().from(s.paymentAttempts).where(eq(s.paymentAttempts.intentId, r.intentId))).length;
+    const replay = await handleWebhook(db, "razorpay", body, "");
+    expect(replay.status).toBe("succeeded");
+    const attemptsAfterReplay = (await db.select().from(s.paymentAttempts).where(eq(s.paymentAttempts.intentId, r.intentId))).length;
+    expect(attemptsAfterReplay).toBe(attemptsAfterFirst); // no extra attempt on replay
+  });
+
+  it("rejects an unknown payment reference", async () => {
+    const res = await handleWebhook(db, "razorpay", JSON.stringify({ gatewayRef: "nope", status: "succeeded" }), "");
+    expect(res.ok).toBe(false);
+  });
+
+  it("verifies a real HMAC signature when the secret is set", async () => {
+    process.env.RAZORPAY_WEBHOOK_SECRET = "whsec_test";
+    const r = await initiateCheckout(db, admin, "in", "family");
+    const body = JSON.stringify({ gatewayRef: r.reference, status: "succeeded" });
+    const goodSig = createHmac("sha256", "whsec_test").update(body).digest("hex");
+
+    expect((await handleWebhook(db, "razorpay", body, "deadbeef")).ok).toBe(false); // bad signature
+    expect((await handleWebhook(db, "razorpay", body, goodSig)).ok).toBe(true); // valid signature
+  });
+});
+
+describe("dunning", () => {
+  it("schedules immediate, +3d, +7d, +14d, then suspends", () => {
+    const from = new Date("2026-06-01T00:00:00Z");
+    expect(nextDunningAt(1, from)!.getTime()).toBe(from.getTime());
+    expect(nextDunningAt(2, from)!.getTime()).toBe(from.getTime() + 3 * 86_400_000);
+    expect(nextDunningAt(4, from)!.getTime()).toBe(from.getTime() + 14 * 86_400_000);
+    expect(nextDunningAt(5, from)).toBeNull(); // exhausted → suspend
+  });
+
+  it("retries a due unpaid intent and suspends an exhausted one", async () => {
+    const now = new Date();
+    const old = new Date(now.getTime() - 10 * 86_400_000);
+    // due intent: 1 prior attempt 10d ago → next retry (attempt 2, +3d) is overdue
+    const [due] = await db.insert(s.paymentIntents).values({ tenantId: T, actorId: admin.id, country: "in", gateway: "razorpay", plan: "family", amountCents: 99900, currency: "INR", status: "pending", gatewayRef: "sbx_razorpay_due" }).returning();
+    await db.insert(s.paymentAttempts).values({ tenantId: T, intentId: due.id, attempt: 1, status: "failed", attemptedAt: old });
+    // exhausted intent: 4 prior attempts → next is suspend
+    const [exhausted] = await db.insert(s.paymentIntents).values({ tenantId: T, actorId: admin.id, country: "ke", gateway: "mpesa", plan: "family", amountCents: 150000, currency: "KES", status: "failed", gatewayRef: "sbx_mpesa_exh" }).returning();
+    for (let i = 1; i <= 4; i++) await db.insert(s.paymentAttempts).values({ tenantId: T, intentId: exhausted.id, attempt: i, status: "failed", attemptedAt: old });
+
+    const res = await runDunning(db, admin, now);
+    expect(res.retried).toBe(1);
+    expect(res.suspended).toBe(1);
+    const [exhaustedAfter] = await db.select().from(s.paymentIntents).where(eq(s.paymentIntents.id, exhausted.id));
+    expect(exhaustedAfter.status).toBe("canceled");
+  });
+});

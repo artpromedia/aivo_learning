@@ -1,10 +1,6 @@
-import { PlatformGate } from "@/components/admin/PlatformGate";
-import { AivoBrainView } from "@/components/admin/AivoBrainView";
+import { AivoBrainConsole } from "@/components/brain/AivoBrainConsole";
 
+// Admin-gated by the (admin) layout's requireRole; the console's routes also enforce brain:read/manage.
 export default function AdminBrainPage() {
-  return (
-    <PlatformGate>
-      <AivoBrainView />
-    </PlatformGate>
-  );
+  return <AivoBrainConsole backHref="/admin" />;
 }

@@ -33,6 +33,7 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { SavedBanner, PaymentFailed } from "@/components/states/Banners";
 import { ConfirmDialog } from "@/components/states/ConfirmDialog";
+import { Modal } from "@/components/primitives/Modal";
 import { useParentLearners } from "../ParentLearnerContext";
 
 type Tab = "account" | "accessibility" | "notifications" | "privacy" | "billing" | "team" | "security";
@@ -147,6 +148,7 @@ function ProfilePanel({ user, goTab }: { user: User; goTab: (t: Tab) => void }) 
   const t = useTranslations("parent.settings.account.profile");
   const tp = useTranslations("parent.settings.account.privacyCard");
   const { toast } = useToast();
+  const [editing, setEditing] = React.useState(false);
   const fields = [
     { label: t("fullName"), value: user.name },
     { label: t("phone"), value: t("phoneValue") },
@@ -161,7 +163,7 @@ function ProfilePanel({ user, goTab }: { user: User; goTab: (t: Tab) => void }) 
             <div className="font-heading text-[17px] font-bold text-ink">{t("title")}</div>
             <div className="mt-0.5 text-[13px] text-muted">{t("desc")}</div>
           </div>
-          <button type="button" onClick={() => toast(t("edit"))} className="inline-flex items-center gap-1.5 rounded-[11px] border border-subtle bg-card px-3.5 py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <button type="button" onClick={() => setEditing(true)} className="inline-flex items-center gap-1.5 rounded-[11px] border border-subtle bg-card px-3.5 py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <Pencil className="size-[15px]" aria-hidden /> {t("edit")}
           </button>
         </div>
@@ -200,6 +202,17 @@ function ProfilePanel({ user, goTab }: { user: User; goTab: (t: Tab) => void }) 
           {tp("review")} →
         </button>
       </div>
+      <Modal open={editing} onClose={() => setEditing(false)} title={t("title")} description={t("desc")}
+        footer={<button type="button" onClick={() => { toast(t("edit"), { tone: "success" }); setEditing(false); }} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{t("edit")}</button>}>
+        <div className="flex flex-col gap-3">
+          {fields.map((f) => (
+            <label key={f.label} className="block">
+              <span className="mb-1 block text-xs font-bold text-muted-faint">{f.label}</span>
+              <input defaultValue={f.value} className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+            </label>
+          ))}
+        </div>
+      </Modal>
     </>
   );
 }
@@ -244,6 +257,7 @@ function FamilyOverviewCard() {
 function FamilyPanel() {
   const t = useTranslations("parent.settings.account.family");
   const { toast } = useToast();
+  const [adding, setAdding] = React.useState(false);
   const guardians = [
     { initials: "SH", name: "Sarah Hamilton", meta: `${t("primaryParent")} · sarah.hamilton@email.com`, badge: t("you"), badgeClass: "bg-primary/10 text-primary-dark", bg: "bg-emerald-500" },
     { initials: "MH", name: "Michael Hamilton", meta: `${t("parent")} · m.hamilton@email.com`, badge: t("invited"), badgeClass: "bg-surface text-amber-700", bg: "bg-sky-500" },
@@ -265,7 +279,7 @@ function FamilyPanel() {
           </div>
         ))}
       </div>
-      <button type="button" onClick={() => toast(t("addGuardian"))} className="mt-3 w-full rounded-xl border-[1.5px] border-dashed border-default bg-surface py-3 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      <button type="button" onClick={() => setAdding(true)} className="mt-3 w-full rounded-xl border-[1.5px] border-dashed border-default bg-surface py-3 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
         {t("addGuardian")}
       </button>
       <div className="my-[18px] h-px bg-subtle" />
@@ -279,6 +293,13 @@ function FamilyPanel() {
           <div className="text-sm font-bold text-ink">{t("homeRegionValue")}</div>
         </div>
       </div>
+      <Modal open={adding} onClose={() => setAdding(false)} title={t("addGuardian")}
+        footer={<button type="button" onClick={() => { toast(t("addGuardian"), { tone: "success" }); setAdding(false); }} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{t("addGuardian")}</button>}>
+        <div className="flex flex-col gap-3">
+          <label className="block"><span className="mb-1 block text-xs font-bold text-muted-faint">{t("parent")}</span><input className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" /></label>
+          <label className="block"><span className="mb-1 block text-xs font-bold text-muted-faint">Email</span><input type="email" className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" /></label>
+        </div>
+      </Modal>
     </Panel>
   );
 }
@@ -307,6 +328,7 @@ function CommunicationPanel() {
 function ConnectedPanel() {
   const t = useTranslations("parent.settings.account.connected");
   const { toast } = useToast();
+  const [disconnecting, setDisconnecting] = React.useState<string | null>(null);
   const accounts = [
     { key: "google", letter: "G", tint: "bg-red-50 text-red-500", sub: t("googleAccount"), connected: true },
     { key: "microsoft", letter: "M", tint: "bg-sky-50 text-sky-600", sub: t("notConnected"), connected: false },
@@ -327,14 +349,21 @@ function ConnectedPanel() {
             {a.connected ? (
               <>
                 <span className="rounded-pill bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-600">{t("connected")}</span>
-                <button type="button" onClick={() => toast(t("disconnect"))} className="text-[12.5px] font-extrabold text-error hover:underline">{t("disconnect")}</button>
+                <button type="button" onClick={() => setDisconnecting(a.key)} className="text-[12.5px] font-extrabold text-error hover:underline">{t("disconnect")}</button>
               </>
             ) : (
-              <button type="button" onClick={() => toast(t("connect"))} className="rounded-[10px] border border-subtle bg-card px-4 py-2 text-[12.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("connect")}</button>
+              <button type="button" onClick={() => api.connectIntegration(a.key).then(() => toast(t("connected"), { tone: "success" }))} className="rounded-[10px] border border-subtle bg-card px-4 py-2 text-[12.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("connect")}</button>
             )}
           </div>
         ))}
       </div>
+      <ConfirmDialog
+        open={disconnecting !== null}
+        onClose={() => setDisconnecting(null)}
+        onConfirm={() => { toast(t("disconnect"), { tone: "success" }); setDisconnecting(null); }}
+        title={t("disconnect")}
+        confirmLabel={t("disconnect")}
+      />
     </Panel>
   );
 }
@@ -479,7 +508,7 @@ function AccountRail({ name, goTab }: { name: string; goTab: (t: Tab) => void })
           <MessageSquare className="size-[18px] text-primary" aria-hidden /> {t("helpTitle")}
         </div>
         <p className="mb-3.5 text-[12.5px] leading-relaxed text-primary-dark">{t("helpBody")}</p>
-        <button type="button" onClick={() => toast(t("helpBtn"))} className="w-full rounded-[11px] border border-primary-light/60 bg-card py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("helpBtn")} →</button>
+        <Link href="/help" className="block w-full rounded-[11px] border border-primary-light/60 bg-card py-2.5 text-center text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("helpBtn")} →</Link>
       </div>
     </div>
   );
@@ -678,7 +707,7 @@ function BillingOverview({ b, name, go, tenantId }: { b: BillingState; name: str
             <div className="text-[13px] font-bold text-ink">{d} · {t("planName")}</div>
             <div className="flex items-center gap-3">
               <span className="text-[13px] font-extrabold text-ink">$19.00</span>
-              <button type="button" onClick={() => toast(t("receipt"))} className="text-[12.5px] font-extrabold text-primary hover:underline">{t("receipt")}</button>
+              <button type="button" onClick={() => api.exportData("receipt").then((r) => { if (r.status === "success" && r.data?.url) window.open(r.data.url, "_blank", "noopener"); else toast(t("receipt")); })} className="text-[12.5px] font-extrabold text-primary hover:underline">{t("receipt")}</button>
             </div>
           </div>
         ))}
@@ -769,7 +798,7 @@ function InvoicesView({ tenantId, back }: { tenantId: string; back: () => void }
       <Panel>
         <div className="mb-1.5 flex items-center justify-between gap-3">
           <div className="font-heading text-[17px] font-bold text-ink">{t("invoicesTitle")}</div>
-          <button type="button" onClick={() => toast(t("downloadAll"))} className="inline-flex items-center gap-1.5 rounded-[10px] border border-subtle bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <button type="button" onClick={() => api.exportData("invoices").then((r) => { if (r.status === "success" && r.data?.url) window.open(r.data.url, "_blank", "noopener"); else toast(t("downloadAll")); })} className="inline-flex items-center gap-1.5 rounded-[10px] border border-subtle bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <Download className="size-3.5" aria-hidden /> {t("downloadAll")}
           </button>
         </div>
@@ -784,7 +813,7 @@ function InvoicesView({ tenantId, back }: { tenantId: string; back: () => void }
             <span className="text-muted">{t("invoiceDesc")}</span>
             <span className="font-extrabold text-ink">{inv.amount}</span>
             <span><span className="rounded-pill bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-600">{t("paid")}</span></span>
-            <button type="button" onClick={() => toast(t("pdf"))} className="text-left text-[12.5px] font-extrabold text-primary hover:underline">{t("pdf")}</button>
+            <button type="button" onClick={() => { if (inv.pdfUrl) window.open(inv.pdfUrl, "_blank", "noopener"); else toast(t("pdf")); }} className="text-left text-[12.5px] font-extrabold text-primary hover:underline">{t("pdf")}</button>
           </div>
         ))}
       </Panel>
@@ -900,6 +929,8 @@ function TeamTab({ learnerId, name }: { learnerId: string; name: string }) {
 function SecurityTab() {
   const t = useTranslations("parent.settings.security");
   const { toast } = useToast();
+  const [signOut, setSignOut] = React.useState<null | "device" | "all">(null);
+  const [secModal, setSecModal] = React.useState<null | "change" | "manage">(null);
   return (
     <div className="flex max-w-[780px] flex-col gap-4">
       <Panel>
@@ -910,7 +941,7 @@ function SecurityTab() {
               <div className="text-sm font-extrabold text-ink">{t("passwordTitle")}</div>
               <div className="text-[12.5px] text-muted-faint">{t("passwordDesc")}</div>
             </div>
-            <button type="button" onClick={() => toast(t("change"))} className="rounded-[10px] border border-subtle bg-card px-4 py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("change")}</button>
+            <button type="button" onClick={() => setSecModal("change")} className="rounded-[10px] border border-subtle bg-card px-4 py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("change")}</button>
           </div>
           <Divider />
           <div className="flex items-center gap-3.5">
@@ -922,7 +953,7 @@ function SecurityTab() {
               </div>
               <div className="text-[12.5px] text-muted-faint">{t("twoFactorDesc")}</div>
             </div>
-            <button type="button" onClick={() => toast(t("manage"))} className="rounded-[10px] border border-subtle bg-card px-4 py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("manage")}</button>
+            <button type="button" onClick={() => setSecModal("manage")} className="rounded-[10px] border border-subtle bg-card px-4 py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("manage")}</button>
           </div>
         </div>
       </Panel>
@@ -941,10 +972,29 @@ function SecurityTab() {
             <div className="text-[13px] font-extrabold text-ink">{t("device2")}</div>
             <div className="text-xs text-muted-faint">{t("device2Meta")}</div>
           </div>
-          <button type="button" onClick={() => toast(t("signOutDevice"))} className="text-[12.5px] font-extrabold text-orange-600 hover:underline">{t("signOutDevice")}</button>
+          <button type="button" onClick={() => setSignOut("device")} className="text-[12.5px] font-extrabold text-orange-600 hover:underline">{t("signOutDevice")}</button>
         </div>
       </Panel>
-      <button type="button" onClick={() => toast(t("signOutAll"))} className="self-start rounded-[11px] border border-orange-200 bg-card px-[18px] py-3 text-[13px] font-extrabold text-orange-600 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("signOutAll")}</button>
+      <button type="button" onClick={() => setSignOut("all")} className="self-start rounded-[11px] border border-orange-200 bg-card px-[18px] py-3 text-[13px] font-extrabold text-orange-600 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("signOutAll")}</button>
+      <ConfirmDialog
+        open={signOut !== null}
+        onClose={() => setSignOut(null)}
+        onConfirm={() => { toast(t(signOut === "all" ? "signOutAll" : "signOutDevice"), { tone: "success" }); setSignOut(null); }}
+        title={t(signOut === "all" ? "signOutAll" : "signOutDevice")}
+        confirmLabel={t(signOut === "all" ? "signOutAll" : "signOutDevice")}
+      />
+      <Modal open={secModal !== null} onClose={() => setSecModal(null)} title={secModal === "manage" ? t("twoFactorTitle") : t("passwordTitle")}
+        footer={<button type="button" onClick={() => { toast(secModal === "manage" ? t("manage") : t("change"), { tone: "success" }); setSecModal(null); }} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{secModal === "manage" ? t("manage") : t("change")}</button>}>
+        {secModal === "change" ? (
+          <div className="flex flex-col gap-3">
+            <p className="text-[13px] text-muted">{t("passwordDesc")}</p>
+            <input type="password" autoComplete="current-password" className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+            <input type="password" autoComplete="new-password" className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+          </div>
+        ) : (
+          <p className="text-[13px] leading-relaxed text-muted">{t("twoFactorDesc")}</p>
+        )}
+      </Modal>
     </div>
   );
 }

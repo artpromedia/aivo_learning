@@ -1,0 +1,88 @@
+import { describe, it, expect, beforeEach } from "vitest";
+import { and, eq } from "drizzle-orm";
+import { createTestDb, type Db } from "../db/client";
+import { seed } from "../db/seed";
+import * as s from "../db/schema";
+import { DEFAULT_TENANT_ID as T, type Actor } from "../core/rbac";
+import { getSpecialNeeds, recordSpecialNeeds } from "../services/special-needs/service";
+
+const teacher: Actor = { id: "ppl-alvarez", role: "teacher", tenantId: T };
+const liamSelf: Actor = { id: "liam", role: "learner", tenantId: T };
+const otherLearner: Actor = { id: "zoe", role: "learner", tenantId: T };
+const otherTenant: Actor = { id: "ppl-alvarez", role: "teacher", tenantId: "tenant-other" };
+
+let db: Db;
+beforeEach(async () => { db = await createTestDb(); await seed(db); });
+
+describe("special-needs sessions", () => {
+  it("returns all four intervention modes with real state", async () => {
+    const d = await getSpecialNeeds(db, teacher, "liam");
+    expect(d).toBeTruthy();
+    expect(d!.dyslexia.gate).toBe(80);
+    expect(d!.dyslexia.masteryPct).toBe(71); // brain_states reading 0.71
+    expect(d!.dyslexia.letters).toEqual(["sh", "i", "p"]);
+    expect(d!.ef.steps.length).toBe(4);
+    expect(d!.sel.options.length).toBe(6);
+    expect(d!.slp.trials).toBe(0);
+  });
+});
+
+describe("dyslexia (mastery gate)", () => {
+  it("a correct blend raises reading mastery; the 80% gate opens after enough", async () => {
+    const r1 = await recordSpecialNeeds(db, teacher, "liam", { mode: "dyslexia", correct: true });
+    expect(r1!.dyslexia!.masteryPct).toBe(75);
+    expect(r1!.dyslexia!.gateReached).toBe(false);
+    await recordSpecialNeeds(db, teacher, "liam", { mode: "dyslexia", correct: true }); // 79
+    const r3 = await recordSpecialNeeds(db, teacher, "liam", { mode: "dyslexia", correct: true }); // 83
+    expect(r3!.dyslexia!.masteryPct).toBe(83);
+    expect(r3!.dyslexia!.gateReached).toBe(true);
+    expect((await db.select().from(s.auditEvents).where(and(eq(s.auditEvents.tenantId, T), eq(s.auditEvents.action, "dyslexia_attempt")))).length).toBeGreaterThan(0);
+  });
+
+  it("an incorrect attempt does not raise mastery", async () => {
+    const r = await recordSpecialNeeds(db, teacher, "liam", { mode: "dyslexia", correct: false });
+    expect(r!.dyslexia!.masteryPct).toBe(71);
+  });
+});
+
+describe("SLP (trial-by-trial)", () => {
+  it("records a scored trial that improves with practice", async () => {
+    const r1 = await recordSpecialNeeds(db, teacher, "liam", { mode: "slp" });
+    expect(r1!.slp!.trials).toBe(1);
+    expect(r1!.slp!.lastScore).toBeGreaterThan(0);
+    const r2 = await recordSpecialNeeds(db, teacher, "liam", { mode: "slp" });
+    expect(r2!.slp!.trials).toBe(2);
+    expect(r2!.slp!.lastScore).toBeGreaterThanOrEqual(r1!.slp!.lastScore);
+    expect((await db.select().from(s.slpTrials).where(eq(s.slpTrials.learnerId, "liam"))).length).toBe(2);
+  });
+});
+
+describe("executive function (chunking)", () => {
+  it("creates a plan and persists per-step done toggles", async () => {
+    const d = await getSpecialNeeds(db, teacher, "liam");
+    expect(d!.ef.steps.every((st) => !st.done)).toBe(true);
+    const r = await recordSpecialNeeds(db, teacher, "liam", { mode: "ef", step: 1 });
+    expect(r!.ef!.steps.find((st) => st.n === 1)!.done).toBe(true);
+    const again = await recordSpecialNeeds(db, teacher, "liam", { mode: "ef", step: 1 });
+    expect(again!.ef!.steps.find((st) => st.n === 1)!.done).toBe(false); // toggles back
+    expect((await db.select().from(s.efPlans).where(eq(s.efPlans.learnerId, "liam"))).length).toBe(1); // single plan reused
+  });
+});
+
+describe("SEL (self-reported emotion)", () => {
+  it("logs an emotion and returns a dignity-first message", async () => {
+    const r = await recordSpecialNeeds(db, teacher, "liam", { mode: "sel", emotion: "Worried" });
+    expect(r!.sel!.picked).toBe("Worried");
+    expect(r!.sel!.message).toMatch(/okay to feel/i);
+    expect((await db.select().from(s.selCheckins).where(eq(s.selCheckins.learnerId, "liam"))).length).toBe(1);
+  });
+});
+
+describe("scope", () => {
+  it("a learner reaches only their own session; cross-learner + cross-tenant denied", async () => {
+    expect(await getSpecialNeeds(db, liamSelf, "liam")).toBeTruthy();        // self
+    expect(await getSpecialNeeds(db, otherLearner, "liam")).toBeNull();      // another learner → denied
+    expect(await getSpecialNeeds(db, otherTenant, "liam")).toBeNull();       // cross-tenant → denied
+    expect(await recordSpecialNeeds(db, otherLearner, "liam", { mode: "sel", emotion: "Happy" })).toBeNull();
+  });
+});

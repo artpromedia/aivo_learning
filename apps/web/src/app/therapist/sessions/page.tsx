@@ -6,7 +6,7 @@ import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { weekdayShort, dayOfMonth, formatTime } from "@/lib/time";
-import { useToast } from "@/components/primitives/Toast";
+import { Modal } from "@/components/primitives/Modal";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -19,9 +19,9 @@ const initials = (name: string) => name.split(/\s+/).slice(0, 2).map((w) => w[0]
 export default function TherapistSessionsPage() {
   const t = useTranslations("therapist.sessions");
   const tc = useTranslations("common");
-  const { toast } = useToast();
   const sessions = useResult(() => api.listTherapySessions(THERAPIST_ID), []);
   const rows = [...(sessions.data ?? [])].sort((a, b) => +new Date(b.startsAt) - +new Date(a.startsAt));
+  const [selected, setSelected] = React.useState<(typeof rows)[number] | null>(null);
 
   return (
     <div>
@@ -52,7 +52,7 @@ export default function TherapistSessionsPage() {
                   <span className={cn("hidden shrink-0 rounded-pill px-2.5 py-1 text-[11px] font-extrabold sm:inline-block", upcoming ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-600")}>
                     {upcoming ? t("upcoming") : t("done")}
                   </span>
-                  <button type="button" onClick={() => toast(s.title)} className="shrink-0 rounded-[10px] border border-subtle bg-card px-4 py-2.5 text-[13px] font-extrabold text-pink-700 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <button type="button" onClick={() => setSelected(s)} className="shrink-0 rounded-[10px] border border-subtle bg-card px-4 py-2.5 text-[13px] font-extrabold text-pink-700 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                     {upcoming ? t("prep") : t("note")}
                   </button>
                 </div>
@@ -61,6 +61,16 @@ export default function TherapistSessionsPage() {
           </div>
         )}
       </div>
+
+      <Modal open={selected !== null} onClose={() => setSelected(null)} title={selected?.title}
+        footer={<button type="button" onClick={() => setSelected(null)} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{tc("actions.done")}</button>}>
+        {selected && (
+          <div className="flex flex-col gap-1.5 text-[13px] text-muted">
+            <div>{formatTime(selected.startsAt)}</div>
+            <div>{selected.focus}</div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

@@ -215,6 +215,72 @@ export interface Recommendation {
   status: "pending" | "applied" | "context_added" | "declined";
 }
 
+// ============================================================================
+// AIVO Brain console (S3) — master brain · clone fleet · improvement pipeline.
+// Backs AivoBrain.dc.html. Improvements NEVER auto-apply: approve / amend / deny.
+// ============================================================================
+export interface BrainDomain { key: string; tutor: string; subject: string; emoji: string; tint: string; skills: string }
+export interface MasterBrain {
+  domains: number; skillsMapped: number; activeClones: number; clonesThisWeek: number; modelVersion: string;
+  domainList: BrainDomain[];
+}
+export interface BrainClone { learnerId: ID; name: string; tenant: string; level: string; masteryPct: number; pendingRecs: number }
+export type ImprovementStatus = "open" | "approved" | "amended" | "denied";
+export interface BrainImprovement {
+  id: ID; learnerId: ID; learner: string; domain: string; text: string;
+  changeFrom: string; changeTo: string; appliedValue: string; signal: string;
+  audience: "parent" | "teacher"; status: ImprovementStatus;
+}
+export interface BrainPipeline {
+  stages: { proposed: number; reported: number; decided: number; merged: number };
+  queue: BrainImprovement[];
+}
+
+// ============================================================================
+// Special Needs interventions (S4) — dyslexia · SLP · EF · SEL. Backs SpecialNeeds.dc.html.
+// Learner-facing; attempts feed mastery + the IEP. Dignity-first, no surveillance.
+// ============================================================================
+export interface VaktBeat { icon: string; label: string; mode: string }
+export interface AdaptLevel { level: string; detail: string; current: boolean }
+export interface DyslexiaSession {
+  skillLabel: string; sound: string; word: string; letters: string[]; vakt: VaktBeat[];
+  masteryPct: number; gate: number; gateReached: boolean; adapts: AdaptLevel[];
+}
+export interface SlpSession { target: string; word: string; trials: number; lastScore: number; feedback: string }
+export interface EfStep { n: number; title: string; time: string; energy: string; done: boolean }
+export interface EfPlan { title: string; dueLabel: string; steps: EfStep[] }
+export interface SelOption { emoji: string; label: string }
+export interface SelCheckin { options: SelOption[]; picked?: string; message?: string }
+export interface SpecialNeedsData { dyslexia: DyslexiaSession; slp: SlpSession; ef: EfPlan; sel: SelCheckin }
+
+// ============================================================================
+// Learner work surfaces (S5) — ink · geometry · number-line+math · scratchpad. Backs
+// LearnerSurfaces.dc.html. Input-method parity (touch/keyboard/switch/eye-gaze/voice).
+// ============================================================================
+export type WorkSurfaceKind = "ink" | "geometry" | "math" | "scratchpad";
+export interface InputMethod { icon: string; label: string }
+export interface LearnerSurfacesData { problem: string; ticks: string[]; answerLabel: string; inputMethods: InputMethod[] }
+export interface SurfaceCaptureResult { surface: WorkSurfaceKind; description: string; correct: number } // -1 n/a · 0 no · 1 yes
+
+// ============================================================================
+// Device fleet + international billing (S6) — backs DeviceBilling.dc.html.
+// ============================================================================
+export interface DeviceRowView { id: ID; name: string; serial: string; assignedTo: string; status: string; statusKind: "compliant" | "offline" | "drift" | "locked" | "wiped" }
+export interface OtaRing { name: string; pct: number; tint: string; kind: "done" | "active" | "pending" }
+export interface MdmBridge { name: string; status: string; synced: boolean }
+export interface DeviceFleet { kpis: EnterpriseKpi[]; devices: DeviceRowView[]; rings: OtaRing[]; bridges: MdmBridge[]; driftCount: number }
+export interface CheckoutOption {
+  country: string; flag: string; countryName: string; price: string;
+  gateway: { name: string; mark: string; bg: string; detail: string };
+  payLabel: string; trust: string; countries: { code: string; flag: string; name: string }[];
+}
+export interface CheckoutResult { gateway: string; status: string; reference: string }
+
+// ---------- surface enrichments (S8 BKT · S9 egress · S10 item-gen) ----------
+export interface BktSeries { seriesId: ID; subject: string; pKnown: number; observations: number }
+export interface AnalyticsEmitResult { format: string; count: number; url: string }
+export interface GenerateItemsResult { created: number; lessonId: ID }
+
 // ---------- billing ----------
 export type PlanId = "starter" | "family" | "premium" | "district";
 export interface BillingPlan {
@@ -320,6 +386,34 @@ export interface LivingIEP {
   signers: IEPSigner[];
   signLangs: string;
 }
+/**
+ * IEP Ingestion (S1) — import an existing IEP document, review every extracted item, then promote
+ * the accepted set into a DRAFT IEP. Backs IepIngestion.dc.html (upload → extracting → review → done).
+ */
+export interface IepIngestionItem {
+  id: ID;
+  kind: "goal" | "service" | "accommodation" | "present_level";
+  type: string; // display label (Goal | Service | Accommodation | Present level)
+  text: string;
+  confidence: "high" | "medium" | "low";
+  smart?: { specific: boolean; measurable: boolean; achievable: boolean; relevant: boolean; timeBound: boolean };
+  flag: string; // SMART/extraction warning surfaced for review ("" = none)
+  decision: "pending" | "accepted" | "amended" | "rejected";
+  sourceStart: number;
+  sourceEnd: number;
+}
+export interface IepIngestion {
+  id: ID;
+  learnerId: ID;
+  learnerName: string;
+  fileName: string;
+  status: "review" | "done" | "failed";
+  sourceText: string;
+  items: IepIngestionItem[];
+  counts: { accepted: number; pending: number; rejected: number };
+  draftProfileId?: ID;
+}
+
 /** Immutable audit-log entry — every child-record read/write is recorded (Phase E). */
 export interface AuditEntry { action: string; subjectId: ID; resource: string; at?: ISODate }
 
@@ -392,11 +486,17 @@ export interface ComplianceCert {
   id: ID; name: string; detail: string; status: string; statusKind: "certified" | "onfile";
   icon: string; iconBg: string; iconColor: string;
 }
+/** A human-in-the-loop safety review (flagged content → clear / escalate). */
+export interface SafetyReview {
+  id: ID; learner: string; severity: "crisis" | "escalation"; reason: string;
+  notifiedGuardian: boolean; notifiedCounselor: boolean; time: string;
+}
 export interface TrustSafetyData {
   ai: { kpis: EnterpriseKpi[]; guardrails: Guardrail[] };
   a11y: { levels: EngineLevel[]; access: AccessMethod[] };
   audit: AuditRow[];
   certs: ComplianceCert[];
+  reviewQueue: SafetyReview[];
 }
 
 // ============================================================================

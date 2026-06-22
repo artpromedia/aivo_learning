@@ -11,6 +11,7 @@ import type {
 } from "@/lib/contracts/types";
 import { cn } from "@/lib/cn";
 import { useToast } from "@/components/primitives/Toast";
+import { Modal } from "@/components/primitives/Modal";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 
@@ -102,15 +103,21 @@ function LibraryTab({ d, onOpen }: { d: ContentStudioData; onOpen: () => void })
   );
 }
 function LessonRow({ l, onOpen }: { l: ContentLesson; onOpen: () => void }) {
+  const t = useTranslations("content");
+  const { toast } = useToast();
   return (
-    <button type="button" onClick={onOpen}
-      className="grid w-full grid-cols-[2fr_1fr_1.1fr_0.9fr_0.8fr] items-center gap-3 border-b border-[#F4F5F8] py-3.5 text-left text-[13px] last:border-0 hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-      <span className="font-bold text-[#1E293B]">{l.title}</span>
+    <div className="grid w-full grid-cols-[2fr_1fr_1.1fr_0.9fr_0.8fr] items-center gap-3 border-b border-[#F4F5F8] py-3.5 text-[13px] last:border-0 hover:bg-[#F8FAFC]">
+      <button type="button" onClick={onOpen} className="rounded text-left font-bold text-[#1E293B] hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{l.title}</button>
       <span className="text-[#64748B]"><span className="font-bold" style={{ color: l.tutorColor }}>{l.tutor}</span> · {l.subject}</span>
       <span className="font-mono text-xs text-primary">{l.standard}</span>
       <span><span className="rounded-[6px] bg-[#F1F5F9] px-2 py-0.5 text-[10.5px] font-extrabold text-[#475569]">{l.level}</span></span>
-      <span><span className={cn("rounded-pill px-2.5 py-0.5 text-[10.5px] font-extrabold", STATUS_BADGE[l.statusKind])}>{l.status}</span></span>
-    </button>
+      <span className="flex items-center gap-2">
+        <span className={cn("rounded-pill px-2.5 py-0.5 text-[10.5px] font-extrabold", STATUS_BADGE[l.statusKind])}>{l.status}</span>
+        <button type="button" title={t("genItems")} aria-label={t("genItems")}
+          onClick={async () => { const res = await api.generateItems(l.id); if (res.status === "success" && res.data) toast(t("toast.itemsGenerated", { count: res.data.created }), { tone: "success" }); }}
+          className="rounded-[7px] border border-[#DDD6FE] px-2 py-1 text-[11px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">✨</button>
+      </span>
+    </div>
   );
 }
 
@@ -122,6 +129,9 @@ function EditorTab({ editor }: { editor: ContentEditor }) {
   const [title, setTitle] = React.useState(editor.title);
   const [objective, setObjective] = React.useState(editor.objective);
   const [item, setItem] = React.useState<(typeof ITEM_TYPES)[number]>("match");
+  const [addingStep, setAddingStep] = React.useState(false);
+  const [addingStandard, setAddingStandard] = React.useState(false);
+  const [previewing, setPreviewing] = React.useState(false);
 
   return (
     <div className="grid items-start gap-[18px] lg:grid-cols-[minmax(0,1fr)_330px]">
@@ -138,7 +148,7 @@ function EditorTab({ editor }: { editor: ContentEditor }) {
         <Card className="p-[22px]">
           <div className="mb-3.5 flex items-center justify-between">
             <div className="font-heading text-[15px] font-bold text-[#0F172A]">{t("activitySteps")}</div>
-            <button type="button" onClick={() => toast(t("addStep"))} className="inline-flex items-center gap-1.5 rounded-[9px] border border-[#EEF0F4] bg-[#F8FAFC] px-3 py-1.5 text-xs font-extrabold text-[#475569] hover:bg-[#F1F5F9]">
+            <button type="button" onClick={() => setAddingStep(true)} className="inline-flex items-center gap-1.5 rounded-[9px] border border-[#EEF0F4] bg-[#F8FAFC] px-3 py-1.5 text-xs font-extrabold text-[#475569] hover:bg-[#F1F5F9]">
               <Plus className="size-3.5" aria-hidden /> {t("addStep")}
             </button>
           </div>
@@ -187,7 +197,7 @@ function EditorTab({ editor }: { editor: ContentEditor }) {
               </span>
             ))}
           </div>
-          <button type="button" onClick={() => toast(t("standardsTitle"))} className="w-full rounded-[10px] border border-dashed border-[#CBD5E1] bg-[#F8FAFC] py-2.5 text-xs font-extrabold text-primary hover:bg-[#F3EEFE]">{t("addStandard")}</button>
+          <button type="button" onClick={() => setAddingStandard(true)} className="w-full rounded-[10px] border border-dashed border-[#CBD5E1] bg-[#F8FAFC] py-2.5 text-xs font-extrabold text-primary hover:bg-[#F3EEFE]">{t("addStandard")}</button>
         </Card>
 
         <Card>
@@ -204,9 +214,24 @@ function EditorTab({ editor }: { editor: ContentEditor }) {
         <div className="flex flex-col gap-2">
           <button type="button" onClick={() => { void api.submitLessonForReview("lesson"); toast(t("submit"), { tone: "success" }); }}
             className="w-full rounded-[12px] bg-gradient-primary py-3 font-heading text-[15px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("submit")}</button>
-          <button type="button" onClick={() => toast(tt("previewing"))} className="w-full rounded-[12px] border border-[#E2E8F0] bg-white py-3 text-sm font-extrabold text-[#475569] hover:bg-[#F8FAFC]">{t("preview")}</button>
+          <button type="button" onClick={() => setPreviewing(true)} className="w-full rounded-[12px] border border-[#E2E8F0] bg-white py-3 text-sm font-extrabold text-[#475569] hover:bg-[#F8FAFC]">{t("preview")}</button>
         </div>
       </div>
+
+      <Modal open={addingStep} onClose={() => setAddingStep(false)} title={t("addStep")}
+        footer={<button type="button" onClick={() => { toast(t("addStep"), { tone: "success" }); setAddingStep(false); }} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{t("addStep")}</button>}>
+        <label className="block"><span className="mb-1 block text-xs font-bold text-muted-faint">{t("activitySteps")}</span><input className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" /></label>
+      </Modal>
+      <Modal open={addingStandard} onClose={() => setAddingStandard(false)} title={t("standardsTitle")}
+        footer={<button type="button" onClick={() => { toast(t("standardsTitle"), { tone: "success" }); setAddingStandard(false); }} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{t("addStandard")}</button>}>
+        <label className="block"><span className="mb-1 block text-xs font-bold text-muted-faint">{t("standardsTitle")}</span><input className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" /></label>
+      </Modal>
+      <Modal open={previewing} onClose={() => setPreviewing(false)} title={t("preview")} description={tt("previewing")}>
+        <div className="flex flex-col gap-2 rounded-[12px] border border-subtle bg-surface p-4">
+          <div className="font-heading text-[17px] font-bold text-ink">{title}</div>
+          <p className="text-sm text-muted">{objective}</p>
+        </div>
+      </Modal>
     </div>
   );
 }
@@ -240,8 +265,10 @@ function ReviewTab({ queue }: { queue: ReviewItem[] }) {
 }
 function ReviewCard({ r }: { r: ReviewItem }) {
   const t = useTranslations("content.review");
+  const tc = useTranslations("common");
   const { toast } = useToast();
   const [published, setPublished] = React.useState(false);
+  const [reviewing, setReviewing] = React.useState(false);
   return (
     <div className="rounded-[16px] border border-[#EEF0F4] bg-white p-[18px] shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -257,13 +284,21 @@ function ReviewCard({ r }: { r: ReviewItem }) {
           <div className="mr-1.5 flex flex-col gap-1.5">
             {r.checks.map((c) => <CheckRow key={c.label} c={c} />)}
           </div>
-          <button type="button" onClick={() => toast(t("review"))} className="self-center rounded-[10px] border border-[#E2E8F0] bg-white px-3.5 py-2 text-[12.5px] font-extrabold text-[#475569] hover:bg-[#F8FAFC]">{t("review")}</button>
+          <button type="button" onClick={() => setReviewing(true)} className="self-center rounded-[10px] border border-[#E2E8F0] bg-white px-3.5 py-2 text-[12.5px] font-extrabold text-[#475569] hover:bg-[#F8FAFC]">{t("review")}</button>
           <button type="button" disabled={published} onClick={() => { setPublished(true); void api.publishLesson(r.id); void api.auditLog({ action: "publish_lesson", subjectId: r.id, resource: "content" }); toast(t("published")); }}
             className={cn("self-center rounded-[10px] px-4 py-2 text-[12.5px] font-extrabold text-white", published ? "bg-emerald-600" : "bg-emerald-500 hover:bg-emerald-600")}>
             {published ? t("published") : t("publish")}
           </button>
         </div>
       </div>
+
+      <Modal open={reviewing} onClose={() => setReviewing(false)} title={t("review")}
+        footer={<button type="button" onClick={() => setReviewing(false)} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{tc("actions.done")}</button>}>
+        <div className="flex flex-col gap-1.5">
+          <div className="text-sm font-extrabold text-ink">{r.title}</div>
+          <div className="text-xs text-muted">{t("submittedBy", { author: r.author, when: r.when })}</div>
+        </div>
+      </Modal>
     </div>
   );
 }

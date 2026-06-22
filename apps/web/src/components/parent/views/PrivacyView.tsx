@@ -4,17 +4,17 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { ShieldCheck, Download, Trash2, ChevronRight, FileText } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { useToast } from "@/components/primitives/Toast";
+import { Modal } from "@/components/primitives/Modal";
 
 export function PrivacyView() {
   const t = useTranslations("parent.privacy");
-  const { toast } = useToast();
 
   const cards = [
     { key: "consent", icon: ShieldCheck, tint: "bg-primary/10 text-primary" },
     { key: "export", icon: Download, tint: "bg-sky-50 text-sky-600" },
     { key: "delete", icon: Trash2, tint: "bg-red-50 text-error" },
   ] as const;
+  const [openCard, setOpenCard] = React.useState<(typeof cards)[number]["key"] | null>(null);
 
   const policies = t.raw("policies") as { name: string; desc: string; version: string }[];
   const subs = t.raw("subprocessors") as { name: string; desc: string }[];
@@ -29,7 +29,7 @@ export function PrivacyView() {
           <button
             key={key}
             type="button"
-            onClick={() => toast(t(`cards.${key}Title`))}
+            onClick={() => setOpenCard(key)}
             className="rounded-[16px] border border-default bg-card p-[18px] text-left shadow-card transition-shadow hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <div className="mb-2.5 flex items-center gap-2.5">
@@ -88,6 +88,10 @@ export function PrivacyView() {
           ))}
         </div>
       </div>
+
+      <Modal open={openCard !== null} onClose={() => setOpenCard(null)} title={openCard ? t(`cards.${openCard}Title`) : undefined}>
+        {openCard && <p className="text-[13.5px] leading-relaxed text-muted">{t(`cards.${openCard}Body`)}</p>}
+      </Modal>
     </div>
   );
 }

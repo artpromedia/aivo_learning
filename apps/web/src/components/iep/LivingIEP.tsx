@@ -15,6 +15,7 @@ import type {
 } from "@/lib/contracts/types";
 import { cn } from "@/lib/cn";
 import { useToast } from "@/components/primitives/Toast";
+import { Modal } from "@/components/primitives/Modal";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { PermissionDenied } from "@/components/states/PermissionDenied";
@@ -49,6 +50,7 @@ export function LivingIEP({
   const { toast } = useToast();
   const r = useResult(() => api.getLivingIep(learnerId), [learnerId]);
   const [tab, setTab] = React.useState<Tab>("plaafp");
+  const [amending, setAmending] = React.useState(false);
 
   // Every successful child-record read hits the append-only audit log (Phase E).
   React.useEffect(() => {
@@ -102,7 +104,7 @@ export function LivingIEP({
                 <Download className="size-[15px]" aria-hidden /> {t("exportPdf")}
               </button>
               {!readOnly && (
-                <button type="button" onClick={() => toast(t("toast.amendStarted"))} className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-[18px] py-2.5 text-[13px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                <button type="button" onClick={() => setAmending(true)} className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-[18px] py-2.5 text-[13px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                   <PenLine className="size-[15px]" aria-hidden /> {t("amend")}
                 </button>
               )}
@@ -130,6 +132,11 @@ export function LivingIEP({
         {tab === "meetings" && <MeetingsTab iep={iep} />}
         {tab === "sign" && <SignTab iep={iep} />}
       </main>
+
+      <Modal open={amending} onClose={() => setAmending(false)} title={t("amend")}
+        footer={<button type="button" onClick={() => { toast(t("toast.amendStarted"), { tone: "success" }); setAmending(false); }} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{t("amend")}</button>}>
+        <textarea rows={4} className="w-full resize-y rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+      </Modal>
     </div>
     </ReadOnlyCtx.Provider>
   );
@@ -219,6 +226,7 @@ function LivingBanner({ iep, onDiscuss }: { iep: LivingIEPData; onDiscuss: () =>
 function PlaafpTab({ iep }: { iep: LivingIEPData }) {
   const t = useTranslations("iep");
   const { toast } = useToast();
+  const [editing, setEditing] = React.useState<IEPPlaafpArea | null>(null);
   return (
     <div className="grid items-start gap-[18px] lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="flex flex-col gap-3.5">
@@ -226,7 +234,7 @@ function PlaafpTab({ iep }: { iep: LivingIEPData }) {
           <ShieldCheck className="mt-0.5 size-5 shrink-0 text-[#4F46E5]" aria-hidden />
           <p className="text-[13px] leading-relaxed text-[#3730A3]">{t("plaafp.banner")}</p>
         </div>
-        {iep.plaafp.map((p) => <PlaafpCard key={p.id} p={p} onEdit={() => toast(t("plaafp.edit"))} />)}
+        {iep.plaafp.map((p) => <PlaafpCard key={p.id} p={p} onEdit={() => setEditing(p)} />)}
       </div>
       <div className="flex flex-col gap-3.5 lg:sticky lg:top-[150px]">
         <Card>
@@ -245,6 +253,16 @@ function PlaafpTab({ iep }: { iep: LivingIEPData }) {
           </dl>
         </Card>
       </div>
+
+      <Modal open={editing !== null} onClose={() => setEditing(null)} title={t("plaafp.edit")}
+        footer={<button type="button" onClick={() => { toast(t("plaafp.edit"), { tone: "success" }); setEditing(null); }} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{t("plaafp.edit")}</button>}>
+        {editing && (
+          <div className="flex flex-col gap-2">
+            <div className="font-heading text-[15px] font-bold text-ink">{editing.area}</div>
+            <textarea rows={4} defaultValue={editing.text} className="w-full resize-y rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }
@@ -299,6 +317,10 @@ function GoalCard({ g }: { g: IEPGoalDetail }) {
   const { toast } = useToast();
   const readOnly = useReadOnly();
   const tint = GOAL_TINT[g.statusKind];
+  const [logging, setLogging] = React.useState(false);
+  const [viewingObj, setViewingObj] = React.useState(false);
+  const [reporting, setReporting] = React.useState(false);
+  const [score, setScore] = React.useState("");
   return (
     <div className="rounded-[16px] border border-[#EEF0F4] bg-white p-5 shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
       <div className="mb-3 flex items-start justify-between gap-3">
@@ -326,11 +348,25 @@ function GoalCard({ g }: { g: IEPGoalDetail }) {
       </div>
       {!readOnly && (
         <div className="mt-3.5 flex flex-wrap gap-2">
-          <MiniBtn label={t("goals.logProgress")} onClick={() => toast(t("toast.logged"), { tone: "success" })} />
-          <MiniBtn label={t("goals.viewObjectives", { n: g.objectives })} onClick={() => toast(t("goals.viewObjectives", { n: g.objectives }))} />
-          <MiniBtn label={t("goals.progressReport")} onClick={() => toast(t("goals.progressReport"))} />
+          <MiniBtn label={t("goals.logProgress")} onClick={() => setLogging(true)} />
+          <MiniBtn label={t("goals.viewObjectives", { n: g.objectives })} onClick={() => setViewingObj(true)} />
+          <MiniBtn label={t("goals.progressReport")} onClick={() => setReporting(true)} />
         </div>
       )}
+      <Modal open={logging} onClose={() => setLogging(false)} title={t("goals.logProgress")}
+        footer={<button type="button" onClick={() => { toast(t("toast.logged"), { tone: "success" }); setLogging(false); }} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{t("goals.logProgress")}</button>}>
+        <label className="block"><span className="mb-1 block text-xs font-bold text-muted-faint">{t("goals.measure")}</span><input type="number" value={score} onChange={(e) => setScore(e.target.value)} className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" /></label>
+      </Modal>
+      <Modal open={viewingObj} onClose={() => setViewingObj(false)} title={t("goals.viewObjectives", { n: g.objectives })}>
+        <div className="text-[13.5px] leading-relaxed text-ink">{g.text}</div>
+      </Modal>
+      <Modal open={reporting} onClose={() => setReporting(false)} title={t("goals.progressReport")}>
+        <div className="flex flex-col gap-1.5 text-[13px] text-muted">
+          <div><b className="text-ink">{t("goals.baseline")}:</b> {g.baseline}</div>
+          <div><b className="text-ink">{t("goals.target")}:</b> {g.target}</div>
+          <div><b className="text-ink">{t("goals.measure")}:</b> {g.measure}</div>
+        </div>
+      </Modal>
     </div>
   );
 }
@@ -474,12 +510,13 @@ function MeetingsTab({ iep }: { iep: LivingIEPData }) {
   const t = useTranslations("iep");
   const { toast } = useToast();
   const readOnly = useReadOnly();
+  const [scheduling, setScheduling] = React.useState(false);
   return (
     <div className="grid items-start gap-[18px] lg:grid-cols-[minmax(0,1fr)_320px]">
       <Card>
         <div className="mb-3.5 flex items-center justify-between">
           <div className="font-heading text-base font-bold text-[#0F172A]">{t("meetings.title")}</div>
-          {!readOnly && <button type="button" onClick={() => toast(t("toast.scheduled"))} className="rounded-[10px] bg-gradient-primary px-[15px] py-2.5 text-[12.5px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("meetings.schedule")}</button>}
+          {!readOnly && <button type="button" onClick={() => setScheduling(true)} className="rounded-[10px] bg-gradient-primary px-[15px] py-2.5 text-[12.5px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("meetings.schedule")}</button>}
         </div>
         {iep.meetings.map((m) => (
           <div key={m.id} className="flex gap-3.5 border-b border-[#F4F5F8] py-3.5 last:border-0">
@@ -512,6 +549,14 @@ function MeetingsTab({ iep }: { iep: LivingIEPData }) {
           </div>
         </Card>
       </div>
+
+      <Modal open={scheduling} onClose={() => setScheduling(false)} title={t("meetings.schedule")}
+        footer={<button type="button" onClick={() => { toast(t("toast.scheduled"), { tone: "success" }); setScheduling(false); }} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{t("meetings.schedule")}</button>}>
+        <div className="flex flex-col gap-3">
+          <input className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+          <input type="date" className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+        </div>
+      </Modal>
     </div>
   );
 }

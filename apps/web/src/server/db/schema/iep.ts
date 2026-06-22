@@ -7,7 +7,7 @@
  * a standards-aligned goal bank; accommodations vs modifications; service minutes planned vs
  * delivered (Medicaid/CPT); meetings + Prior Written Notice; e-signatures with a sign gate.
  */
-import { pgTable, text, timestamp, integer, boolean, jsonb, index } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, integer, real, boolean, jsonb, index } from "drizzle-orm/pg-core";
 import { pk, tenantCol, createdAt, updatedAt } from "./_shared";
 
 /** The IEP document head (one active per learner). */
@@ -243,6 +243,79 @@ export const goalBank = pgTable(
   (t) => [index("goal_bank_domain_idx").on(t.tenantId, t.domain)],
 );
 
+/**
+ * IEP INGESTION (S1) — import an existing IEP PDF/text → OCR/extract → per-item human review → draft.
+ * Never auto-finalizes: extracted items land here for accept/edit/reject before they are promoted
+ * into a DRAFT iep_profiles + goals/services/accommodations/plaafp. One row per uploaded document.
+ */
+export const iepIngestions = pgTable(
+  "iep_ingestions",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    learnerId: text("learner_id").notNull(),
+    sourceFileName: text("source_file_name").notNull().default(""),
+    sourceRef: text("source_ref").notNull().default(""), // encrypted-blob pointer (tenant-isolated)
+    status: text("status").notNull().default("review"), // review | done | failed
+    overallConfidence: integer("overall_confidence").notNull().default(0), // 0–100
+    draftProfileId: text("draft_profile_id").notNull().default(""),
+    createdBy: text("created_by").notNull().default(""),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+  },
+  (t) => [index("iep_ingestion_learner_idx").on(t.tenantId, t.learnerId)],
+);
+
+/** One extracted candidate (goal/service/accommodation/present-level) awaiting human decision. */
+export const iepIngestionItems = pgTable(
+  "iep_ingestion_items",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    ingestionId: text("ingestion_id").notNull(),
+    kind: text("kind").notNull(), // goal | service | accommodation | present_level
+    text: text("text").notNull(),
+    confidence: text("confidence").notNull().default("medium"), // high | medium | low
+    smart: jsonb("smart").notNull().default({}), // {specific,measurable,achievable,relevant,timeBound}
+    flag: text("flag").notNull().default(""), // SMART/extraction warning surfaced for review
+    sourceStart: integer("source_start").notNull().default(0), // char offset into source text
+    sourceEnd: integer("source_end").notNull().default(0),
+    decision: text("decision").notNull().default("pending"), // pending | accepted | amended | rejected
+    editedText: text("edited_text").notNull().default(""),
+    decidedBy: text("decided_by").notNull().default(""),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("iep_ingestion_item_idx").on(t.ingestionId)],
+);
+
+/**
+ * Unified goal-progress timeline (bidirectional sync). Every progress observation on a goal —
+ * whether a manual teacher entry, a CBM probe, or AI-tutor session evidence — lands here. The goal's
+ * `pct` is recomputed as an exponential-decay weighted blend so recent evidence dominates and no
+ * single source overwrites the others (no last-write-wins). Ported from the legacy progress_sync.
+ */
+export const iepGoalProgress = pgTable(
+  "iep_goal_progress",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    learnerId: text("learner_id").notNull(),
+    goalId: text("goal_id").notNull(),
+    source: text("source").notNull().default("manual"), // manual | ai | probe
+    value: integer("value").notNull().default(0), // 0..100
+    weight: real("weight").notNull().default(1),
+    note: text("note").notNull().default(""),
+    observedAt: timestamp("observed_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("iep_goal_progress_idx").on(t.tenantId, t.goalId)],
+);
+
 export type IepProfile = typeof iepProfiles.$inferSelect;
 export type IepGoalRow = typeof iepGoals.$inferSelect;
+export type IepGoalProgressRow = typeof iepGoalProgress.$inferSelect;
 export type IepProposalRow = typeof iepProposals.$inferSelect;
+export type IepIngestionRow = typeof iepIngestions.$inferSelect;
+export type IepIngestionItemRow = typeof iepIngestionItems.$inferSelect;

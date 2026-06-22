@@ -1582,6 +1582,89 @@
         "helper": "Helper",
         "champion": "Champion"
       }
+    },
+    "specialNeeds": {
+      "title": "Intervention experiences",
+      "tab": {
+        "dys": "Dyslexia",
+        "slp": "Speech (SLP)",
+        "ef": "Focus / EF",
+        "sel": "Feelings"
+      },
+      "dys": {
+        "mastery": "Mastery {pct}% · gate {gate}%",
+        "blend": "Lets blend the sound {sound}",
+        "beats": "Multisensory beats — see · hear · trace · build",
+        "soundBoxes": "SOUND BOXES (Elkonin) — tap each box as you say the sound",
+        "gotIt": "Ive got it",
+        "slower": "Slower, please",
+        "break": "Take a break",
+        "coachDefault": "Youre sounding these out so carefully. Tap each box, no rush. 💜",
+        "coachWin": "Amazing! Thats a win — lets try the next word when youre ready. 🎉",
+        "coachSlow": "No problem at all. Well take it one sound at a time, nice and slow. 🐢",
+        "coachBreak": "Good idea — a calm breath is always okay. Come back whenever youre ready. 😌",
+        "adaptsTitle": "Adapts by level"
+      },
+      "slp": {
+        "tag": "Speech · Articulation {target}",
+        "title": "Say it with me",
+        "trials": "{count} trials so far",
+        "cue": "Listen, then try. Watch your mouth in the mirror. 🪞",
+        "hear": "Hear the model",
+        "myTurn": "My turn",
+        "privacy": "Recorded only for your therapist · trial-by-trial data feeds the IEP speech goal."
+      },
+      "ef": {
+        "sub": "Big tasks feel smaller in chunks. Check one off whenever youre ready — no timer.",
+        "energyTitle": "Energy check",
+        "energyBody": "Start with a low-energy step if youre tired — momentum builds.",
+        "bufferTitle": "Buffer built in",
+        "bufferBody": "A 1-day cushion is added before the real deadline, so a hard day never means a missed one."
+      },
+      "sel": {
+        "tag": "Feelings · SEL",
+        "title": "How are you feeling right now?",
+        "sub": "Theres no wrong answer. Pick the one that fits."
+      }
+    },
+    "surfaces": {
+      "title": "Work surfaces",
+      "inputParity": "Input parity:",
+      "parityTitle": "Non-pointer parity",
+      "done": "Done",
+      "correct": "✓ thats it!",
+      "tryAgain": "— not quite, try again",
+      "tab": {
+        "ink": "Ink / handwriting",
+        "geometry": "Geometry",
+        "math": "Number line + math",
+        "scratchpad": "Scratchpad"
+      },
+      "ink": {
+        "undo": "Undo",
+        "hint": "Palm rejection on · pressure-sensitive",
+        "canvasLabel": "Ink canvas, {count} strokes drawn",
+        "parity": "Switch-scan cycles stroke presets; eye-gaze dwell places anchor points; keyboard nudges the cursor. The screen reader announces \"drew letter h, 2 strokes.\" L1–L2: trace-over guides + forgiving hit areas, no timer."
+      },
+      "geo": {
+        "snapOn": "Snap: on",
+        "measured": "Triangle area 14 cm², apex angle 71 degrees.",
+        "shapeLabel": "Triangle with three vertices on a grid",
+        "readout": "Area: 14 cm² · ∠ apex 71°",
+        "parity": "Vertices snap to the grid; measurement tools read values aloud. Switch/keyboard select a vertex then arrow to move; dwell-select places points. L4–L5 adds freehand + proof steps."
+      },
+      "math": {
+        "problem": "What is 2/3 − 1/6?",
+        "hint": "Tap where the answer lands, or type it below. Both work.",
+        "lineLabel": "Number line from 0 to 1",
+        "entry": "math-expression entry",
+        "check": "Check"
+      },
+      "pad": {
+        "label": "My scratchpad — nothing here is graded",
+        "keep": "Keep in my notes",
+        "parity": "Free space to work it out — ink, type, or voice-to-text. Never scored, never shown unless you choose. Reduces performance pressure for anxious learners."
+      }
     }
   },
   "homeworkHelper": {
@@ -2716,6 +2799,52 @@
         "onTrack": "On track",
         "atRisk": "At risk",
         "needsSupport": "Needs support"
+      }
+    },
+    "deviceBilling": {
+      "back": "District admin",
+      "title": "Devices & billing",
+      "subtitle": "Managed-tablet fleet ops and country-aware checkout.",
+      "tab": {
+        "devices": "Device fleet",
+        "billing": "International billing"
+      },
+      "devices": {
+        "colDevice": "Device",
+        "colAssigned": "Assigned",
+        "colStatus": "Status",
+        "colAction": "Action",
+        "manage": "Manage"
+      },
+      "ota": {
+        "title": "Staged OTA — v4.2",
+        "rollbackNote": "Auto-rollback if failures exceed 2%."
+      },
+      "remote": {
+        "title": "Remote actions",
+        "selectFirst": "Select a device from the list to act on it.",
+        "selected": "Acting on {name} · high-sensitivity, audit-logged.",
+        "lock": "Lock",
+        "locate": "Locate",
+        "wipe": "Wipe…",
+        "wipeConfirm": "Wipe this device?",
+        "wipeYes": "Yes, wipe",
+        "cancel": "Cancel"
+      },
+      "bridges": {
+        "title": "MDM bridges",
+        "drift": "{count} config drifts detected"
+      },
+      "billing": {
+        "title": "Checkout",
+        "sub": "Pick your country — we show the right way to pay, locally.",
+        "country": "Country"
+      },
+      "toast": {
+        "lock": "Device locked",
+        "locate": "Locate request sent",
+        "wipe": "Device wiped + unassigned",
+        "checkout": "Checkout started via {gateway}"
       }
     }
   },
@@ -7093,7 +7222,8 @@
       "noIep": "No IEP on file",
       "reviewIn": "Review in {n}d",
       "goalsCount": "{n} goals",
-      "empty": "No students in your caseload yet."
+      "empty": "No students in your caseload yet.",
+      "importIep": "Import existing IEP"
     },
     "toast": {
       "exported": "IEP exported (PDF)",
@@ -7108,6 +7238,74 @@
       "errorTitle": "Couldn't load this IEP",
       "denyTitle": "No access to this IEP",
       "denyBody": "You don't have access to this learner's IEP, or no IEP is on file. Ask the case manager to add you to the team."
+    },
+    "ingestion": {
+      "back": "IEP",
+      "title": "Import an existing IEP",
+      "subtitle": "AIVO extracts goals, services & accommodations from the document. You review every item — nothing is finalized automatically.",
+      "denied": "IEP import is staff-only",
+      "step": {
+        "upload": "Upload",
+        "review": "Review extraction",
+        "created": "Draft created"
+      },
+      "upload": {
+        "drop": "Add the IEP document",
+        "hint": "Click to choose a .txt export of the IEP, or paste the text below. PDF/scan OCR runs server-side once configured.",
+        "choose": "Choose file",
+        "pasteToggle": "or paste the document text",
+        "pastePlaceholder": "Paste the IEP text here…",
+        "extract": "Extract",
+        "secure": "The document is encrypted, tenant-isolated, and logged to the audit trail. AIVO never finalizes an imported IEP — extracted items land as a draft for your review."
+      },
+      "extracting": {
+        "title": "Reading the document…",
+        "hint": "OCR + extraction in progress. This usually takes a few seconds."
+      },
+      "review": {
+        "accepted": "{count} accepted",
+        "pending": "{count} to review",
+        "rejected": "{count} rejected",
+        "create": "Create draft IEP"
+      },
+      "item": {
+        "accept": "Accept",
+        "edit": "Edit",
+        "reject": "Reject",
+        "undo": "Undo",
+        "save": "Save & accept",
+        "cancel": "Cancel"
+      },
+      "conf": {
+        "high": "High confidence",
+        "medium": "Medium confidence",
+        "low": "Low confidence"
+      },
+      "type": {
+        "goal": "Goal",
+        "service": "Service",
+        "accommodation": "Accommodation",
+        "present_level": "Present level"
+      },
+      "badge": {
+        "accepted": "Accepted",
+        "amended": "Edited & accepted",
+        "rejected": "Rejected"
+      },
+      "source": {
+        "title": "Source document"
+      },
+      "done": {
+        "title": "Draft IEP created",
+        "body": "{count} items were imported as a draft. It now goes to the team for review, agreement, and signatures — it is not active yet.",
+        "open": "Open the draft IEP"
+      },
+      "errors": {
+        "empty": "Add some IEP text first.",
+        "extract": "Could not extract from this document. Try a text export.",
+        "save": "Could not save that change. Try again.",
+        "finalize": "Could not create the draft. Make sure every item is reviewed."
+      }
     }
   },
   "progress": {
@@ -7134,7 +7332,10 @@
       "cadence": "Cadence",
       "decisionRule": "Decision rule",
       "reliability": "Reliability",
-      "normSource": "Norm source"
+      "normSource": "Norm source",
+      "bktTitle": "Calibrated mastery (BKT)",
+      "bktSub": "Bayesian Knowledge Tracing — P(known) from the probe history, complementing the trend line.",
+      "bktObs": "{count} probes"
     },
     "align": {
       "chipFramework": "Framework: {f}",
@@ -7199,11 +7400,14 @@
     "scheduledSub": "Weekly cohort digest → 4 admins",
     "toast": {
       "connected": "{name} connected",
-      "exporting": "Preparing {name}…"
+      "exporting": "Preparing {name}…",
+      "emitted": "Emitted {count} {format} statements"
     },
     "states": {
       "errorTitle": "Couldn't load integrations"
-    }
+    },
+    "emitCaliper": "Emit Caliper",
+    "emitXapi": "Emit xAPI"
   },
   "trust": {
     "back": "Platform admin",
@@ -7256,12 +7460,27 @@
       "escalation": "Escalation policy opened",
       "vpat": "VPAT download started",
       "auditExported": "Audit log exported (CSV)",
-      "trustCenter": "Trust Center opened"
+      "trustCenter": "Trust Center opened",
+      "reviewCleared": "Review cleared",
+      "reviewEscalated": "Escalated to counselor — crisis signal raised"
     },
     "states": {
       "errorTitle": "Couldn't load this",
       "denyTitle": "Platform-admin only",
       "denyBody": "Trust, safety, and audit controls are restricted to platform administrators."
+    },
+    "review": {
+      "empty": "No items awaiting review — the queue is clear.",
+      "crisis": "Crisis",
+      "escalation": "Escalation",
+      "clear": "Clear",
+      "escalate": "Escalate",
+      "notifiedCounselor": "Counselor notified"
+    },
+    "verify": {
+      "cta": "Verify chain",
+      "ok": "Audit chain verified — no tampering.",
+      "broken": "Tamper detected at entry #{seq}."
     }
   },
   "content": {
@@ -7320,10 +7539,102 @@
       "published": "{title} published",
       "stepAdded": "Step added",
       "standardAdded": "Standard tag added",
-      "previewing": "Opening learner preview…"
+      "previewing": "Opening learner preview…",
+      "itemsGenerated": "{count} draft items generated for review"
     },
     "states": {
       "errorTitle": "Couldn't load Content Studio"
+    },
+    "genItems": "Generate practice items"
+  },
+  "brain": {
+    "console": {
+      "back": "Platform admin",
+      "title": "The AIVO Brain",
+      "subtitle": "The adaptive engine — one master knowledge model, cloned per learner, improving under human review.",
+      "tab": {
+        "master": "Master Brain",
+        "fleet": "Clone fleet",
+        "pipeline": "Improvement pipeline"
+      },
+      "stat": {
+        "domains": "Knowledge domains",
+        "domainsSub": "tutor brains",
+        "skills": "Skills mapped",
+        "skillsSub": "standards-aligned",
+        "clones": "Active clones",
+        "clonesSub": "+{count} this week",
+        "version": "Model version",
+        "versionSub": "brain-svc"
+      },
+      "master": {
+        "title": "Master knowledge model",
+        "body": "Holds all curriculum knowledge across the tutor domains. Every learner clone inherits this and personalizes it — the master never sees child data."
+      },
+      "cloning": {
+        "title": "How cloning works",
+        "sub": "At onboarding, the master forks into a learner clone.",
+        "step1Title": "Fork the master",
+        "step1Detail": "A learner gets a private copy of the full knowledge model.",
+        "step2Title": "Imprint the profile",
+        "step2Detail": "Parent assessment + baseline discovery shape how it teaches.",
+        "step3Title": "Personalize delivery",
+        "step3Detail": "It brings grade-level content down to the learners ability.",
+        "step4Title": "Learn + propose",
+        "step4Detail": "As the learner grows, it proposes improvements for review."
+      },
+      "privacy": {
+        "title": "Privacy by design",
+        "body": "The master model trains on curriculum, never on child PII. Learner clones are tenant-isolated and never feed data back automatically — only human-approved, de-identified patterns."
+      },
+      "fleet": {
+        "search": "Search clones by learner, tenant, status…",
+        "allTenants": "All tenants",
+        "colLearner": "Learner clone",
+        "colTenant": "Tenant",
+        "colLevel": "Func. level",
+        "colMastery": "Mastery",
+        "colRecs": "Pending recs",
+        "view": "View",
+        "pending": "{count} pending",
+        "empty": "No learner clones yet."
+      },
+      "pipeline": {
+        "bannerTitle": "Improvements never auto-apply",
+        "bannerBody": "As a clone learns, it proposes an improvement — but every change is reported to the parent (or teacher) as a recommendation. They approve, amend, or deny. Only then does the clone update."
+      },
+      "stage": {
+        "proposes": "Clone proposes",
+        "proposesDetail": "Improvement detected from engagement.",
+        "reported": "Reported to parent",
+        "reportedDetail": "Surfaced as a recommendation.",
+        "decide": "Approve · amend · deny",
+        "decideDetail": "Human decides — or edits the change.",
+        "updates": "Clone updates",
+        "updatesDetail": "Applied + logged to the audit trail."
+      },
+      "queue": {
+        "title": "Live improvement queue",
+        "empty": "No improvements proposed right now.",
+        "proposedChange": "Proposed change:",
+        "approve": "Approve",
+        "amend": "Amend",
+        "deny": "Deny",
+        "save": "Save & apply",
+        "cancel": "Cancel",
+        "amendPlaceholder": "Edit the value…",
+        "applied": "Applied: {value}"
+      },
+      "badge": {
+        "approved": "Approved",
+        "amended": "Amended",
+        "denied": "Denied",
+        "awaitingParent": "Awaiting parent",
+        "awaitingTeacher": "Awaiting teacher"
+      },
+      "errors": {
+        "decide": "Could not record that decision. Try again."
+      }
     }
   }
 }

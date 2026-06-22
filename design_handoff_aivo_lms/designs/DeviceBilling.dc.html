@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Nunito',sans-serif;background:#F7F8FB;color:#1E293B;}
+  .pscroll::-webkit-scrollbar{width:0;}
+</style>
+</helmet>
+<div style="min-height:100vh;font-family:'Nunito',sans-serif;background:#F7F8FB;color:#1E293B;">
+  <header style="position:sticky;top:0;z-index:30;background:rgba(255,255,255,0.92);backdrop-filter:blur(10px);border-bottom:1px solid #ECECF3;">
+    <div style="max-width:1300px;margin:0 auto;padding:16px 28px;">
+      <a href="DistrictAdmin.dc.html" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:#94A3B8;text-decoration:none;margin-bottom:10px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>District admin</a>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div><h1 style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#0F172A;margin:0;">Devices &amp; billing</h1><p style="font-size:13.5px;color:#94A3B8;margin:2px 0 0;">Managed-tablet fleet ops and country-aware checkout.</p></div>
+        <div class="pscroll" style="display:flex;gap:4px;overflow-x:auto;"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2"><button onClick="{{ t.onClick }}" style="{{ t.style }}">{{ t.label }}</button></sc-for></div>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width:1300px;margin:0 auto;padding:24px 28px 60px;">
+
+    <!-- ===== DEVICE / MDM ===== -->
+    <sc-if value="{{ isDevices }}" hint-placeholder-val="{{ true }}">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;">
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:16px;"><div style="font-size:12px;font-weight:800;color:#94A3B8;">Enrolled tablets</div><div style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#7C3AED;margin-top:2px;">1,420</div><div style="font-size:11px;color:#059669;font-weight:700;">98% checked in</div></div>
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:16px;"><div style="font-size:12px;font-weight:800;color:#94A3B8;">Policy compliant</div><div style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#10B981;margin-top:2px;">96%</div><div style="font-size:11px;color:#94A3B8;font-weight:700;">walled-garden on</div></div>
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:16px;"><div style="font-size:12px;font-weight:800;color:#94A3B8;">OTA rollout</div><div style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#0EA5E9;margin-top:2px;">Ring 2</div><div style="font-size:11px;color:#94A3B8;font-weight:700;">v4.2 · broad</div></div>
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:16px;"><div style="font-size:12px;font-weight:800;color:#94A3B8;">Needs attention</div><div style="font-family:'Fredoka';font-weight:700;font-size:24px;color:#D97706;margin-top:2px;">12</div><div style="font-size:11px;color:#94A3B8;font-weight:700;">offline &gt;48h</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start;">
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:6px 20px;box-shadow:0 4px 14px rgba(15,23,42,0.03);">
+        <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr 0.9fr;gap:12px;padding:13px 0;border-bottom:1px solid #EEF0F4;font-size:11px;font-weight:800;color:#94A3B8;text-transform:uppercase;letter-spacing:0.04em;"><span>Device</span><span>Assigned</span><span>Status</span><span>Action</span></div>
+        <sc-for list="{{ devices }}" as="d" hint-placeholder-count="5"><div style="display:grid;grid-template-columns:1.4fr 1fr 1fr 0.9fr;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid #F4F5F8;font-size:13px;"><span style="display:flex;align-items:center;gap:9px;"><span style="width:30px;height:30px;border-radius:8px;background:#F3EEFE;display:flex;align-items:center;justify-content:center;flex:none;">📱</span><div><div style="font-weight:700;color:#1E293B;">{{ d.name }}</div><div style="font-family:'JetBrains Mono';font-size:10.5px;color:#94A3B8;">{{ d.serial }}</div></div></span><span style="color:#64748B;">{{ d.learner }}</span><span><span style="{{ d.statusStyle }}">{{ d.status }}</span></span><button onClick="{{ d.onManage }}" style="background:#F8FAFC;border:1px solid #EEF0F4;border-radius:9px;padding:7px 12px;font-weight:800;font-size:12px;color:#475569;cursor:pointer;">Manage</button></div></sc-for>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:18px;">
+          <div style="font-family:'Fredoka';font-weight:700;font-size:14px;color:#0F172A;margin-bottom:4px;">Staged OTA — v4.2</div>
+          <p style="font-size:12px;color:#94A3B8;margin:0 0 12px;">Auto-rollback if failures exceed 2%.</p>
+          <sc-for list="{{ rings }}" as="r" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;"><span style="{{ r.dot }}"></span><div style="flex:1;"><div style="font-weight:800;font-size:12.5px;color:#1E293B;">{{ r.name }}</div><div style="height:6px;border-radius:9999px;background:#F1F5F9;margin-top:4px;overflow:hidden;"><div style="{{ r.bar }}"></div></div></div><span style="font-size:11px;font-weight:700;color:#64748B;">{{ r.pct }}</span></div></sc-for>
+        </div>
+        <div style="background:#0F172A;border-radius:16px;padding:18px;color:#fff;">
+          <div style="font-family:'Fredoka';font-weight:700;font-size:14px;margin-bottom:8px;">Remote actions</div>
+          <p style="font-size:12px;color:rgba(255,255,255,0.6);line-height:1.5;margin:0 0 12px;">High-sensitivity — confirmed + audit-logged.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;"><button onClick="{{ act }}" style="background:rgba(255,255,255,0.12);border:none;border-radius:10px;padding:9px 14px;font-weight:800;font-size:12.5px;color:#fff;cursor:pointer;">🔒 Lock</button><button onClick="{{ act }}" style="background:rgba(255,255,255,0.12);border:none;border-radius:10px;padding:9px 14px;font-weight:800;font-size:12.5px;color:#fff;cursor:pointer;">📍 Locate</button><button onClick="{{ act }}" style="background:rgba(239,68,68,0.2);border:1px solid rgba(239,68,68,0.4);border-radius:10px;padding:9px 14px;font-weight:800;font-size:12.5px;color:#FCA5A5;cursor:pointer;">🗑️ Wipe…</button></div>
+        </div>
+        <div style="background:#fff;border:1px solid #EEF0F4;border-radius:16px;padding:16px;"><div style="font-size:12px;font-weight:800;color:#94A3B8;margin-bottom:8px;">MDM bridges</div><div style="display:flex;flex-direction:column;gap:8px;"><div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;"><span style="font-weight:700;color:#1E293B;">Jamf Pro</span><span style="font-size:10.5px;font-weight:800;color:#047857;background:#ECFDF5;border-radius:9999px;padding:2px 9px;">Synced</span></div><div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;"><span style="font-weight:700;color:#1E293B;">VMware AirWatch</span><span style="font-size:10.5px;font-weight:800;color:#047857;background:#ECFDF5;border-radius:9999px;padding:2px 9px;">Synced</span></div><div style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:#B45309;margin-top:2px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>3 config drifts detected</div></div></div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ===== INTERNATIONAL BILLING ===== -->
+    <sc-if value="{{ isBilling }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:560px;margin:0 auto;">
+      <div style="background:#fff;border:1px solid #EEF0F4;border-radius:20px;padding:26px;box-shadow:0 4px 14px rgba(15,23,42,0.03);">
+        <div style="font-family:'Fredoka';font-weight:700;font-size:18px;color:#0F172A;margin-bottom:4px;">Checkout</div>
+        <p style="font-size:13px;color:#94A3B8;margin:0 0 16px;">Pick your country — we show the right way to pay, locally.</p>
+        <div style="font-size:11px;font-weight:800;color:#94A3B8;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:9px;">Country</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:20px;">
+          <sc-for list="{{ countries }}" as="c" hint-placeholder-count="3"><button onClick="{{ c.onClick }}" style="{{ c.style }}"><span style="font-size:20px;">{{ c.flag }}</span><span style="font-weight:800;font-size:13px;color:#1E293B;">{{ c.name }}</span></button></sc-for>
+        </div>
+        <div style="background:#F8FAFC;border:1px solid #F1F5F9;border-radius:14px;padding:16px;margin-bottom:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;"><span style="font-weight:800;font-size:14px;color:#1E293B;">Family Plan</span><span style="font-family:'Fredoka';font-weight:700;font-size:20px;color:#7C3AED;">{{ price }}</span></div>
+          <div style="display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #E2E8F0;border-radius:11px;padding:11px 13px;">
+            <span style="width:34px;height:34px;border-radius:8px;background:{{ gwBg }};color:#fff;font-weight:800;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;">{{ gwMark }}</span>
+            <div style="flex:1;"><div style="font-weight:800;font-size:13px;color:#1E293B;">{{ gwName }}</div><div style="font-size:11.5px;color:#94A3B8;">{{ gwDetail }}</div></div>
+            <span style="font-size:10.5px;font-weight:800;color:#047857;background:#ECFDF5;border-radius:9999px;padding:2px 9px;">Secure</span>
+          </div>
+        </div>
+        <button onClick="{{ act }}" style="width:100%;background:linear-gradient(90deg,#7C3AED,#6D28D9);border:none;border-radius:14px;padding:15px;font-family:'Fredoka';font-weight:600;font-size:16px;color:#fff;cursor:pointer;box-shadow:0 10px 24px rgba(124,58,237,0.25);">{{ payLabel }}</button>
+        <div style="display:flex;align-items:center;justify-content:center;gap:7px;margin-top:14px;font-size:11.5px;color:#94A3B8;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>{{ trust }}</div>
+      </div>
+    </div>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { tab: 'devices', country: 'us' };
+  renderVals() {
+    const s = this.state;
+    const TABS = [['devices', 'Device fleet'], ['billing', 'International billing']];
+    const tabs = TABS.map(([id, label]) => ({ label, onClick: () => this.setState({ tab: id }),
+      style: 'flex:none;padding:9px 15px;border-radius:10px;border:none;cursor:pointer;font-weight:800;font-size:13px;white-space:nowrap;background:' + (s.tab === id ? '#7C3AED' : 'transparent') + ';color:' + (s.tab === id ? '#fff' : '#64748B') + ';' }));
+
+    const st = (t, c, bg) => 'font-size:10.5px;font-weight:800;color:' + c + ';background:' + bg + ';border-radius:9999px;padding:2px 9px;';
+    const DEV = [
+      ['iPad · Rm 14-03', 'AIVO-0x41a9', 'Liam Hill', 'Compliant', '#047857', '#ECFDF5'],
+      ['iPad · Rm 14-07', 'AIVO-0x41b2', 'Maya Chen', 'Compliant', '#047857', '#ECFDF5'],
+      ['iPad · Rm 09-21', 'AIVO-0x39c4', 'Noah Park', 'Offline 52h', '#B45309', '#FEF7E6'],
+      ['Tablet · Cart B', 'AIVO-0x52e0', 'Unassigned', 'Drift', '#C2410C', '#FEECEB'],
+      ['iPad · Rm 14-11', 'AIVO-0x41c8', 'Ava Reed', 'Compliant', '#047857', '#ECFDF5'],
+    ];
+    const devices = DEV.map((d) => ({ name: d[0], serial: d[1], learner: d[2], status: d[3], statusStyle: st(d[3], d[4], d[5]), onManage: () => {} }));
+
+    const ringBar = (pct, c) => 'height:100%;width:' + pct + '%;border-radius:9999px;background:' + c + ';';
+    const rings = [
+      { name: 'Ring 0 · canary', pct: '100%', dot: 'width:10px;height:10px;border-radius:50%;background:#10B981;flex:none;', bar: ringBar(100, '#10B981') },
+      { name: 'Ring 1 · early', pct: '100%', dot: 'width:10px;height:10px;border-radius:50%;background:#10B981;flex:none;', bar: ringBar(100, '#10B981') },
+      { name: 'Ring 2 · broad', pct: '64%', dot: 'width:10px;height:10px;border-radius:50%;background:#0EA5E9;flex:none;', bar: ringBar(64, '#0EA5E9') },
+    ];
+
+    const GW = {
+      us: { flag: '🇺🇸', name: 'USA', price: '$19/mo', mark: 'PAY', bg: '#635BFF', gwName: 'Stripe', detail: 'Card · Apple/Google Pay', label: 'Pay $19', trust: 'PCI-DSS · Stripe-secured' },
+      in: { flag: '🇮🇳', name: 'India', price: '₹999/mo', mark: 'R', bg: '#0D2366', gwName: 'Razorpay', detail: 'UPI · NetBanking · NACH', label: 'Pay ₹999', trust: 'RBI-compliant · Razorpay' },
+      ke: { flag: '🇰🇪', name: 'Kenya', price: 'KSh 1,500', mark: 'M', bg: '#46A302', gwName: 'M-Pesa', detail: 'STK push to your phone', label: 'Pay with M-Pesa', trust: 'Safaricom Daraja · secured' },
+    };
+    const cur = GW[s.country] || GW.us;
+    const countries = [['us', '🇺🇸', 'USA'], ['in', '🇮🇳', 'India'], ['ke', '🇰🇪', 'Kenya']].map((c) => ({ flag: c[1], name: c[2],
+      onClick: () => this.setState({ country: c[0] }),
+      style: 'display:flex;flex-direction:column;align-items:center;gap:5px;padding:13px 8px;border-radius:12px;cursor:pointer;border:1.5px solid ' + (s.country === c[0] ? '#7C3AED' : '#E2E8F0') + ';background:' + (s.country === c[0] ? '#F6F1FE' : '#fff') + ';' }));
+
+    return {
+      tabs, isDevices: s.tab === 'devices', isBilling: s.tab === 'billing',
+      devices, rings, countries,
+      price: cur.price, gwName: cur.gwName, gwDetail: cur.detail, gwMark: cur.mark, gwBg: cur.bg, payLabel: cur.label, trust: cur.trust,
+      act: () => {},
+    };
+  }
+}
+</script>
+</body>
+</html>

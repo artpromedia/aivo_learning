@@ -1,0 +1,52 @@
+name: E2E (API)
+
+# Black-box HTTP E2E against apps/web. The suite lives in ./e2e, OUTSIDE the pnpm workspace, so it
+# never affects the root lockfile / frozen-install gate. No browsers are downloaded — the specs use
+# Playwright's API request context only. The BFF runs on in-process PGlite (auto-migrate + seed), so
+# no DATABASE_URL or API keys are needed.
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install root (lockfile-pinned — runs the BFF)
+        run: pnpm install --frozen-lockfile
+
+      - name: Install E2E deps (standalone package)
+        working-directory: e2e
+        run: npm install --no-audit --no-fund
+
+      - name: Run API E2E (boots next dev + asserts RBAC + shapes)
+        working-directory: e2e
+        run: npx playwright test
+
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: e2e/playwright-report
+          retention-days: 14
+          if-no-files-found: ignore

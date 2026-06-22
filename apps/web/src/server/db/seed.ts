@@ -312,6 +312,7 @@ async function seedTrust(db: Db): Promise<void> {
     { tenantId: T, key: "tone_policy", name: "Tone & encouragement policy", detail: "Calm, neuro-affirming, never punitive", icon: "tone", iconBg: "#FEF7E6", enabled: true },
     { tenantId: T, key: "hitl_review", name: "Human-in-the-loop review", detail: "Flagged outputs queue for an educator", icon: "human", iconBg: "#FEF2F2", enabled: true },
     { tenantId: T, key: "crisis_detection", name: "Crisis-language escalation", detail: "Crisis language → human handoff + guardian/counselor alert", icon: "human", iconBg: "#FEF2F2", enabled: true },
+    { tenantId: T, key: "bias_scan", name: "Bias & inclusive-language scan", detail: "Flags biased/non-inclusive language (gender · race · disability · socioeconomic) for revision", icon: "tone", iconBg: "#F5F3FF", enabled: true },
   ]);
   await db.insert(s.a11yLevels).values([
     { tenantId: T, tier: "L1", name: "Emerging", description: "AAC, switch & symbol access", color: "#DC2626", learnersActive: 24 },
@@ -382,5 +383,22 @@ async function seedContent(db: Db): Promise<void> {
     { tenantId: T, lessonId: "l3", label: "A11y pending", ok: false, reviewer: "accessibility" },
     { tenantId: T, lessonId: "l6", label: "Standards", ok: true, reviewer: "curriculum" },
     { tenantId: T, lessonId: "l6", label: "Reading level", ok: true, reviewer: "accessibility" },
+  ]);
+
+  // ---- Managed device fleet (S6) ----
+  await db.insert(s.devices).values([
+    { tenantId: T, name: "iPad · Rm 14-03", serial: "AIVO-0x41a9", assignedTo: "Liam Hill", status: "compliant", otaRing: 0, otaUpdated: true },
+    { tenantId: T, name: "iPad · Rm 14-07", serial: "AIVO-0x41b2", assignedTo: "Maya Chen", status: "compliant", otaRing: 1, otaUpdated: true },
+    { tenantId: T, name: "iPad · Rm 09-21", serial: "AIVO-0x39c4", assignedTo: "Noah Park", status: "offline", otaRing: 2, otaUpdated: false, lastSeenAt: new Date(Date.now() - 52 * 3_600_000) },
+    { tenantId: T, name: "Tablet · Cart B", serial: "AIVO-0x52e0", assignedTo: "Unassigned", status: "drift", otaRing: 2, otaUpdated: true },
+    { tenantId: T, name: "iPad · Rm 14-11", serial: "AIVO-0x41c8", assignedTo: "Ava Reed", status: "compliant", otaRing: 2, otaUpdated: true },
+  ]);
+
+  // ---- Brain improvement pipeline (S3) — clone-proposed, human-gated (approve/amend/deny) ----
+  await db.insert(s.brainImprovements).values([
+    { tenantId: T, learnerId: "liam", domain: "RF.3.3", text: "Reading is pacing ahead — raise the daily phonics target.", changeFrom: "10 min/day", changeTo: "15 min/day", signal: "4 probes above aim line", audience: "parent", status: "open" },
+    { tenantId: T, learnerId: "liam", domain: "Accommodation", text: "Benefits from extended time on assessments.", changeFrom: "Off", changeTo: "On", signal: "Assessment-pattern signal", audience: "parent", status: "open" },
+    { tenantId: T, learnerId: "noah", domain: "3.OA.C.7", text: "Ready for the next level in multiplication fluency.", changeFrom: "L2", changeTo: "L3", signal: "Mastery threshold met", audience: "parent", status: "approved", appliedValue: "L3", decidedBy: "sarah", decidedAt: new Date() },
+    { tenantId: T, learnerId: "zoe", domain: "Schedule", text: "Focus is strongest in mornings — shift math earlier.", changeFrom: "PM", changeTo: "AM", signal: "4 session signals", audience: "teacher", status: "amended", appliedValue: "Late AM", decidedBy: "ppl-alvarez", decidedAt: new Date() },
   ]);
 }

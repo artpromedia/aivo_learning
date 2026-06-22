@@ -180,6 +180,13 @@ function AnalyticsTab({ d }: { d: IntegrationsData }) {
                 <span key={x} className="rounded-[7px] bg-white/10 px-2.5 py-1 font-mono text-[11px] font-extrabold">{x}</span>
               ))}
             </div>
+            <div className="mt-3.5 flex flex-wrap gap-2">
+              {(["caliper", "xapi"] as const).map((fmt) => (
+                <button key={fmt} type="button"
+                  onClick={async () => { const res = await api.emitAnalytics(fmt); if (res.status === "success" && res.data) toast(t("toast.emitted", { format: fmt, count: res.data.count })); }}
+                  className="rounded-[9px] bg-white/12 px-3 py-1.5 text-[12px] font-extrabold text-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F172A]">{t(fmt === "caliper" ? "emitCaliper" : "emitXapi")}</button>
+              ))}
+            </div>
           </div>
           <Card>
             <div className="flex items-center justify-between">
