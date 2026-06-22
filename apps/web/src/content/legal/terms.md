@@ -2,7 +2,7 @@
 
 **Version:** 2.0 · **Last updated:** [Date] · **Effective date:** [Date]
 
-These Terms of Service (the "**Terms**") are a binding agreement between you and **Aivo AI Learning Technologies Inc.** ("**AIVO**," "**we**," "**us**," or "**our**") governing your access to and use of the AIVO website at aivolearning.com, the learning application at app.aivolearning.com, our mobile and tablet applications, any AIVO hardware we make available, and the related features, content, and services we provide (collectively, the "**Services**").
+These Terms of Service (the "**Terms**") are a binding agreement between you and **Aivo AI Learning Technologies Inc.**, a Delaware corporation ("**AIVO**," "**we**," "**us**," or "**our**") governing your access to and use of the AIVO website at aivolearning.com, the learning application at app.aivolearning.com, our mobile and tablet applications, any AIVO hardware we make available, and the related features, content, and services we provide (collectively, the "**Services**").
 
 > **READ CAREFULLY.** Section 18 contains a binding **arbitration agreement and class‑action waiver** (with a 30‑day opt‑out) that affect how disputes are resolved. Sections 15–16 contain important **warranty disclaimers** and **limitations of liability**.
 
@@ -284,7 +284,7 @@ If unresolved, you and AIVO agree that any dispute arising out of or relating to
 
 ### 18.3 Arbitration procedure and fees
 
-Arbitration will be conducted by a neutral arbitrator; the seat/location will be **Hennepin County, Minnesota**, or, at your election, your home county for in‑person hearings, or by video/telephone where the rules allow. AIVO will pay arbitration filing and arbitrator fees for claims under the threshold set by the provider's consumer rules, except where your claim is determined to be frivolous. Each party otherwise bears its own attorneys' fees unless a statute or the arbitrator provides otherwise.
+Arbitration will be conducted by a neutral arbitrator; the seat/location will be **New Castle County, Delaware**, or, at your election, your home county for in‑person hearings, or by video/telephone where the rules allow. AIVO will pay arbitration filing and arbitrator fees for claims under the threshold set by the provider's consumer rules, except where your claim is determined to be frivolous. Each party otherwise bears its own attorneys' fees unless a statute or the arbitrator provides otherwise.
 
 ### 18.4 Class‑action and jury‑trial waiver
 
@@ -307,7 +307,7 @@ If the class‑action waiver is unenforceable as to a particular claim, that cla
 <a id="19"></a>
 ## 19. Governing Law and Venue
 
-These Terms are governed by the laws of the **State of Minnesota**, without regard to conflict‑of‑laws rules. Subject to Section 18, the state and federal courts in **Hennepin County, Minnesota** have exclusive jurisdiction, and you consent to personal jurisdiction there. Nothing in this Section deprives you of mandatory consumer‑protection rights of your place of residence. *(Confirm choice of law/venue and state of incorporation with counsel; if AIVO is a Delaware corporation, consider Delaware references.)*
+These Terms are governed by the laws of the **State of Delaware**, without regard to conflict‑of‑laws rules. Subject to Section 18, the state and federal courts in **New Castle County, Delaware** have exclusive jurisdiction, and you consent to personal jurisdiction there. Nothing in this Section deprives you of mandatory consumer‑protection rights of your place of residence.
 
 ---
 
