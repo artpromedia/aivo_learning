@@ -4,6 +4,13 @@
     "slug": "aivo-mobile",
     "scheme": "aivo",
     "version": "1.0.0",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/REPLACE_WITH_EAS_PROJECT_ID",
+      "fallbackToCacheTimeout": 0
+    },
     "orientation": "default",
     "icon": "../../apps/web/public/assets/aivo-logo-purple.png",
     "userInterfaceStyle": "light",
@@ -36,6 +43,11 @@
           }
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "REPLACE_WITH_EAS_PROJECT_ID"
+      }
+    }
   }
 }

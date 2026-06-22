@@ -26,6 +26,22 @@
 5. **Smoke test** — `GET /api/health` 200, a signed-in read on each surface, one tutor turn, one
    roster-sync ping. Promotion gates on green.
 
+## Mobile (Expo / EAS)
+
+The mobile app ships on a **separate** track from the web/backend above —
+over-the-air, not blue/green. Pipeline: [`.github/workflows/mobile.yml`](../../.github/workflows/mobile.yml).
+
+- **CI gate** — every push/PR typechecks `apps/mobile` and runs a real Metro
+  export (the same bundling `eas update` does), so a green run is a publishable payload.
+- **Promote (OTA)** — push to `main` publishes an **EAS Update** to the `production`
+  channel; installed apps apply it on next launch. JS + assets only.
+- **Native releases** — native/SDK/app-config changes can't ship OTA; they need a
+  manual `eas build` + store submission, marked with a `mobile-vX.Y.Z` git tag.
+- **Rollback** — `eas update --branch production` re-points to a prior update, or
+  `eas channel:rollout` / republish the last good group (no store round-trip).
+
+Full flow, versioning model, and setup: [`apps/mobile/DEPLOYMENT.md`](../../apps/mobile/DEPLOYMENT.md).
+
 ## Rollback
 
 - **Code** — shift traffic back to the previous color (seconds); the additive-migration invariant

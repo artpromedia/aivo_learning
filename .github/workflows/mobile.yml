@@ -1,0 +1,147 @@
+name: Mobile
+
+# CI/CD for the Expo (React Native) app in apps/mobile.
+#
+#   validate        — typecheck + a real Metro export on every push/PR. The export is the
+#                     same bundling step `eas update` runs, so a green validate == a publishable
+#                     OTA payload (and a red one blocks a broken update from shipping).
+#   publish-update  — on push to main, ships an over-the-air (OTA) EAS Update to the `production`
+#                     branch. Installed apps on a matching runtimeVersion pick it up on next launch.
+#                     This is the "push a fix -> the app updates" path. JS + assets ONLY.
+#   build           — manual (workflow_dispatch): a full native EAS build. Required when a change
+#                     touches native code / native deps / the Expo SDK / app config (icons, perms,
+#                     plugins) — those cannot ship OTA and need a new store binary.
+#
+# Setup required once (see apps/mobile/DEPLOYMENT.md):
+#   - Repo secret   EXPO_TOKEN            (expo.dev -> Account -> Access tokens)
+#   - Repo variable EXPO_PUBLIC_API_URL   (backend base URL baked into the bundle; optional)
+#   - Replace REPLACE_WITH_EAS_PROJECT_ID in apps/mobile/app.json with the real project id.
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths:
+      - "apps/mobile/**"
+      # The mobile bundle reuses the web app's shared data layer / catalog / assets,
+      # so changes there can change what the app ships and must be re-validated/-published.
+      - "apps/web/src/**"
+      - "apps/web/messages/**"
+      - "apps/web/public/assets/**"
+      - ".github/workflows/mobile.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/mobile/**"
+      - "apps/web/src/**"
+      - "apps/web/messages/**"
+      - "apps/web/public/assets/**"
+      - ".github/workflows/mobile.yml"
+  workflow_dispatch:
+    inputs:
+      build:
+        description: "Run a native EAS build (for native/SDK/app-config changes that can't ship OTA)"
+        type: boolean
+        default: false
+      profile:
+        description: "EAS build profile"
+        type: choice
+        options: [preview, production]
+        default: preview
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: apps/mobile
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # .nvmrc and the lockfile path are resolved from the repo root, not the working-directory.
+          node-version-file: ".nvmrc"
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - name: Install (clean, lockfile-pinned)
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Bundle check (Metro export — proves the OTA payload builds)
+        run: npx expo export --platform all --output-dir dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mobile-export-${{ github.sha }}
+          path: apps/mobile/dist
+          retention-days: 5
+
+  publish-update:
+    needs: validate
+    # Only ship OTA from main pushes. (PRs and claude/** branches stop at validate.)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install (clean, lockfile-pinned)
+        run: npm ci
+
+      - name: Publish OTA update (EAS Update -> production)
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          # EXPO_PUBLIC_* is embedded in the JS bundle at export time; set it so the OTA points at prod.
+          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+          # Passed via env (not inlined) so commit messages can't break/inject into the command.
+          UPDATE_MESSAGE: ${{ github.event.head_commit.message }}
+        run: eas update --branch production --message "$UPDATE_MESSAGE" --non-interactive
+
+  build:
+    needs: validate
+    # Native binary build — manual only. Needed for changes OTA can't carry; produces a store artifact.
+    if: github.event_name == 'workflow_dispatch' && inputs.build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install (clean, lockfile-pinned)
+        run: npm ci
+
+      - name: EAS build (cloud — iOS + Android)
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+        run: eas build --platform all --profile ${{ inputs.profile }} --non-interactive --no-wait

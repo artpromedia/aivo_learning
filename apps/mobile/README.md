@@ -59,3 +59,14 @@ npm run typecheck  # tsc --noEmit
 > via `npx expo export -p ios` (resolves the cross-package `@/lib` imports and
 > shared assets). Running on a simulator/device additionally needs the native
 > toolchain, which isn't available in the cloud build environment.
+
+## Deployment & OTA updates
+
+CI/CD runs from [`.github/workflows/mobile.yml`](../../.github/workflows/mobile.yml):
+every push/PR is typechecked + bundle-checked, and every push to `main` ships an
+**over-the-air (EAS Update)** to installed apps — the "push a fix → the app
+updates" path. Native/SDK changes need a manual native build (they can't go OTA).
+
+See **[`DEPLOYMENT.md`](./DEPLOYMENT.md)** for the full flow, the versioning /
+version-tag model, and the one-time setup (`EXPO_TOKEN`, `eas init`,
+`EXPO_PUBLIC_API_URL`).
