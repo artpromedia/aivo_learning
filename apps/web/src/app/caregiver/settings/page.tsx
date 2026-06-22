@@ -4,18 +4,48 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Check, X } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { useToast } from "@/components/primitives/Toast";
+import * as api from "@/lib/api";
 import { Modal } from "@/components/primitives/Modal";
+import { Input, Label } from "@/components/primitives/Input";
+import { useToast } from "@/components/primitives/Toast";
 
 const LEARNER_NAME = "Liam";
 
 export default function CaregiverSettingsPage() {
   const t = useTranslations("caregiver.settings");
+  const tc = useTranslations("common");
   const { toast } = useToast();
+
+  // Editable profile fields — backed by state so a successful save updates the page.
+  const [name, setName] = React.useState(t("nameValue"));
+  const [relationship, setRelationship] = React.useState(t("relationshipValue"));
   const [editing, setEditing] = React.useState(false);
+  const [editName, setEditName] = React.useState(name);
+  const [editRelationship, setEditRelationship] = React.useState(relationship);
+  const [saving, setSaving] = React.useState(false);
+
+  const openEdit = () => {
+    setEditName(name);
+    setEditRelationship(relationship);
+    setEditing(true);
+  };
+  const saveProfile = async () => {
+    setSaving(true);
+    const r = await api.updateProfile({ name: editName });
+    setSaving(false);
+    if (r.status === "success") {
+      setName(editName);
+      setRelationship(editRelationship);
+      setEditing(false);
+      toast(tc("states.savedToast"), { tone: "success" });
+    } else {
+      toast(tc("states.errorTitle"), { tone: "error" });
+    }
+  };
+
   const fields = [
-    { label: t("name"), value: t("nameValue") },
-    { label: t("relationship"), value: t("relationshipValue") },
+    { label: t("name"), value: name },
+    { label: t("relationship"), value: relationship },
     { label: t("invitedBy"), value: "Sarah Hill" },
     { label: t("caringFor"), value: LEARNER_NAME },
   ];
@@ -40,7 +70,7 @@ export default function CaregiverSettingsPage() {
               <div className="font-heading text-[17px] font-bold text-ink">{t("profileTitle")}</div>
               <div className="mt-0.5 text-[13px] text-muted">{t("profileSubtitle")}</div>
             </div>
-            <button type="button" onClick={() => setEditing(true)} className="rounded-[11px] border border-subtle bg-card px-3.5 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface">{t("edit")}</button>
+            <button type="button" onClick={openEdit} className="rounded-[11px] border border-subtle bg-card px-3.5 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface">{t("edit")}</button>
           </div>
           <div className="flex items-start gap-5">
             <span className="grid size-[60px] shrink-0 place-items-center rounded-full bg-amber-500 font-heading text-[21px] font-bold text-white">GL</span>
@@ -76,15 +106,27 @@ export default function CaregiverSettingsPage() {
         </div>
       </div>
 
-      <Modal open={editing} onClose={() => setEditing(false)} title={t("profileTitle")} description={t("profileSubtitle")}
-        footer={<button type="button" onClick={() => { toast(t("editToast"), { tone: "success" }); setEditing(false); }} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{t("edit")}</button>}>
-        <div className="flex flex-col gap-3">
-          {fields.map((f) => (
-            <label key={f.label} className="block">
-              <span className="mb-1 block text-xs font-bold text-muted-faint">{f.label}</span>
-              <input defaultValue={f.value} className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
-            </label>
-          ))}
+      <Modal
+        open={editing}
+        onClose={() => setEditing(false)}
+        title={t("profileTitle")}
+        description={t("profileSubtitle")}
+        footer={
+          <>
+            <button type="button" onClick={() => setEditing(false)} className="rounded-[11px] border border-subtle bg-card px-4 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface">{tc("actions.cancel")}</button>
+            <button type="button" onClick={saveProfile} disabled={saving} className="rounded-[11px] bg-amber-500 px-4 py-2 text-[13px] font-extrabold text-white hover:brightness-105 disabled:opacity-60">{tc("actions.save")}</button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-4">
+          <div>
+            <Label htmlFor="caregiver-name">{t("name")}</Label>
+            <Input id="caregiver-name" value={editName} onChange={(e) => setEditName(e.target.value)} />
+          </div>
+          <div>
+            <Label htmlFor="caregiver-relationship">{t("relationship")}</Label>
+            <Input id="caregiver-relationship" value={editRelationship} onChange={(e) => setEditRelationship(e.target.value)} />
+          </div>
         </div>
       </Modal>
     </div>

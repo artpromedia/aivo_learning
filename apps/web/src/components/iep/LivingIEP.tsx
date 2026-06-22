@@ -52,6 +52,18 @@ export function LivingIEP({
   const [tab, setTab] = React.useState<Tab>("plaafp");
   const [amending, setAmending] = React.useState(false);
 
+  // Local, editable copies seeded from the fetched record so optimistic adds
+  // (accommodations / suggested goals) render immediately without mutating the
+  // server response. Re-seed whenever a fresh record loads.
+  const [accommodations, setAccommodations] = React.useState<IEPAccommodation[]>([]);
+  const [goals, setGoals] = React.useState<IEPGoalDetail[]>([]);
+  React.useEffect(() => {
+    if (r.status === "success" && r.data) {
+      setAccommodations(r.data.accommodations);
+      setGoals(r.data.goals);
+    }
+  }, [r.status, r.data]);
+
   // Every successful child-record read hits the append-only audit log (Phase E).
   React.useEffect(() => {
     if (r.status === "success" && r.data) {
@@ -126,8 +138,8 @@ export function LivingIEP({
       <main className="mx-auto max-w-[1280px] px-7 pb-16 pt-6">
         <LivingBanner iep={iep} onDiscuss={() => setTab("meetings")} />
         {tab === "plaafp" && <PlaafpTab iep={iep} />}
-        {tab === "goals" && <GoalsTab iep={iep} />}
-        {tab === "accom" && <AccomTab iep={iep} />}
+        {tab === "goals" && <GoalsTab iep={iep} goals={goals} onAddGoal={(g) => setGoals((prev) => [...prev, g])} />}
+        {tab === "accom" && <AccomTab iep={iep} accommodations={accommodations} onAddAccom={(a) => setAccommodations((prev) => [...prev, a])} />}
         {tab === "services" && <ServicesTab iep={iep} />}
         {tab === "meetings" && <MeetingsTab iep={iep} />}
         {tab === "sign" && <SignTab iep={iep} />}
@@ -291,22 +303,58 @@ function PlaafpCard({ p, onEdit }: { p: IEPPlaafpArea; onEdit: () => void }) {
 }
 
 /* ============================ tab: GOALS + bank drawer ============================ */
-function GoalsTab({ iep }: { iep: LivingIEPData }) {
+function GoalsTab({
+  iep,
+  goals,
+  onAddGoal,
+}: {
+  iep: LivingIEPData;
+  goals: IEPGoalDetail[];
+  onAddGoal: (g: IEPGoalDetail) => void;
+}) {
   const t = useTranslations("iep");
+  const { toast } = useToast();
   const readOnly = useReadOnly();
   const [bankOpen, setBankOpen] = React.useState(false);
+
+  const addSuggested = () => {
+    const first = iep.learnerName.split(" ")[0];
+    const g: IEPGoalDetail = {
+      id: `suggested-${Date.now()}`,
+      domain: t("banner.title"),
+      standard: "AIVO",
+      status: "Draft",
+      statusKind: "monitor",
+      text: `Given targeted support, ${first} will make measurable progress toward this AIVO-suggested goal, demonstrating mastery across 3 of 4 consecutive probes.`,
+      pct: 0,
+      baseline: "—",
+      target: "—",
+      measure: "—",
+      probes: "—",
+      objectives: 0,
+    };
+    onAddGoal(g);
+    void api.auditLog({ action: "add_goal", subjectId: iep.learnerId, resource: `iep/goal/${g.id}` });
+    toast(t("toast.goalAdded"), { tone: "success" });
+  };
+
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5">
         <div className="font-heading text-lg font-bold text-[#0F172A]">{t("goals.title")}</div>
         {!readOnly && (
-          <button type="button" onClick={() => setBankOpen(true)} className="inline-flex items-center gap-1.5 rounded-[11px] border-[1.5px] border-[#DDD6FE] bg-white px-4 py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-            <Plus className="size-[15px]" aria-hidden /> {t("goals.addFromBank")}
-          </button>
+          <div className="flex flex-wrap gap-2.5">
+            <button type="button" onClick={addSuggested} className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+              <Brain className="size-[15px]" aria-hidden /> Add suggested goal
+            </button>
+            <button type="button" onClick={() => setBankOpen(true)} className="inline-flex items-center gap-1.5 rounded-[11px] border-[1.5px] border-[#DDD6FE] bg-white px-4 py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+              <Plus className="size-[15px]" aria-hidden /> {t("goals.addFromBank")}
+            </button>
+          </div>
         )}
       </div>
       <div className="flex flex-col gap-3">
-        {iep.goals.map((g) => <GoalCard key={g.id} g={g} />)}
+        {goals.map((g) => <GoalCard key={g.id} g={g} />)}
       </div>
       {bankOpen && <GoalBankDrawer onClose={() => setBankOpen(false)} />}
     </>
@@ -416,14 +464,51 @@ function GoalBankDrawer({ onClose }: { onClose: () => void }) {
 }
 
 /* ============================ tab: ACCOMMODATIONS ============================ */
-function AccomTab({ iep }: { iep: LivingIEPData }) {
+function AccomTab({
+  iep,
+  accommodations,
+  onAddAccom,
+}: {
+  iep: LivingIEPData;
+  accommodations: IEPAccommodation[];
+  onAddAccom: (a: IEPAccommodation) => void;
+}) {
   const t = useTranslations("iep");
+  const { toast } = useToast();
+  const readOnly = useReadOnly();
+  const [name, setName] = React.useState("");
+
+  const add = () => {
+    const value = name.trim();
+    if (!value) return;
+    onAddAccom({ id: `accom-${Date.now()}`, name: value, detail: "Added by teacher · pushed live to the Brain Clone", enabled: true });
+    void api.auditLog({ action: "add_accommodation", subjectId: iep.learnerId, resource: `iep/accommodation/${value}` });
+    setName("");
+    toast("Accommodation added", { tone: "success" });
+  };
+
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Card>
         <CardTitle>{t("accom.title")}</CardTitle>
         <p className="-mt-2 mb-3.5 text-[12.5px] text-[#94A3B8]">{t("accom.subtitle", { name: iep.learnerName.split(" ")[0] })}</p>
-        <div>{iep.accommodations.map((a) => <AccomRow key={a.id} a={a} />)}</div>
+        <div>{accommodations.map((a) => <AccomRow key={a.id} a={a} />)}</div>
+        {!readOnly && (
+          <div className="mt-3.5 flex gap-2">
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") add(); }}
+              placeholder="Add an accommodation…"
+              aria-label="Add accommodation"
+              className="h-[42px] flex-1 rounded-[11px] border-[1.5px] border-[#E2E8F0] bg-white px-3.5 text-[13.5px] text-[#1E293B] outline-none placeholder:text-[#94A3B8] focus:border-primary focus:ring-4 focus:ring-primary/15"
+            />
+            <button type="button" onClick={add} disabled={!name.trim()} className="inline-flex shrink-0 items-center gap-1.5 rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+              <Plus className="size-[15px]" aria-hidden /> Add accommodation
+            </button>
+          </div>
+        )}
       </Card>
       <div className="flex flex-col gap-4">
         <Card>

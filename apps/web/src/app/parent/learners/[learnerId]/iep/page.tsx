@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { ClipboardCheck, Download, PlayCircle, FileText, Image, Type, PenLine, Brain } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
+import { downloadPdf } from "@/lib/download";
 import { cn } from "@/lib/cn";
 import { Card } from "@/components/primitives/Card";
 import { Loading } from "@/components/states/Loading";
@@ -41,6 +42,29 @@ export default function IepTab() {
     ? new Date(data.updatedAt).toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric" })
     : "—";
 
+  const learnerName = "Liam";
+  const actDownload = () => {
+    const lines: string[] = [
+      `Last updated: ${updated}`,
+      `Active goals: ${active}    Completed: ${completed}    Goal areas: ${areas}`,
+      "",
+      "GOALS",
+    ];
+    data.goals.forEach((g, i) => {
+      lines.push(`${i + 1}. ${g.title} (${g.area}) — ${g.progressPct}%`);
+      if (g.description) lines.push(`   ${g.description}`);
+      lines.push(`   Sessions: ${g.sessionsDone} of ${g.sessionsTotal}    Next review: ${g.nextReview}`);
+    });
+    lines.push("", "ACTIVE ACCOMMODATIONS");
+    if (data.acceptedAccommodations.length > 0) {
+      data.acceptedAccommodations.forEach((a) => lines.push(`• ${a}`));
+    } else {
+      lines.push("None on file");
+    }
+    downloadPdf("iep-notes.pdf", `IEP — ${learnerName}`, lines);
+    toast(tc("states.downloadToast"));
+  };
+
   return (
     <div className="space-y-4">
       {/* glance */}
@@ -73,7 +97,7 @@ export default function IepTab() {
           </Link>
           <button
             type="button"
-            onClick={() => api.exportIep(learnerId).then((res) => { if (res.status === "success" && res.data?.url) window.open(res.data.url, "_blank", "noopener"); else toast(tc("states.downloadToast")); })}
+            onClick={actDownload}
             className="flex items-center gap-1.5 rounded-[11px] border-[1.5px] border-primary-light/60 bg-card px-4 py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5"
           >
             <Download className="size-[15px]" aria-hidden /> {t("download")}
