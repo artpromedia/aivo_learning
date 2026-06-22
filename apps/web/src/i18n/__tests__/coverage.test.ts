@@ -10,7 +10,13 @@ import { locales, defaultLocale } from "../config";
  * placeholder parity (a translated string must keep the same {vars} as its English source).
  */
 const dir = path.join(process.cwd(), "messages");
-const read = (loc: string) => JSON.parse(fs.readFileSync(path.join(dir, `${loc}.json`), "utf8"));
+const read = (loc: string) => {
+  const obj = JSON.parse(fs.readFileSync(path.join(dir, `${loc}.json`), "utf8"));
+  // `_meta` is per-catalog bookkeeping (note/locale/status), not translatable UI keys.
+  // Each locale declares its own `_meta`, so exclude it from the coverage/orphan gate.
+  delete obj._meta;
+  return obj;
+};
 
 type Json = unknown;
 function flatten(obj: Json, prefix = "", out: Record<string, string> = {}): Record<string, string> {
