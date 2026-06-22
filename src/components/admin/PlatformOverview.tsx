@@ -13,6 +13,7 @@ import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { KpiSparkCard } from "./KpiSparkCard";
+import { AdminAccountMenu } from "./AdminAccountMenu";
 
 const STATUS_TONE: Record<string, string> = {
   live: "text-emerald-600", pilot: "text-amber-600", trial: "text-sky-600",
@@ -63,9 +64,10 @@ export function PlatformOverview() {
           <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
           <div className="text-sm text-muted-faint">{t("sub")}</div>
         </div>
-        <div className="flex gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button type="button" onClick={() => setModal("pilot")} className="rounded-[11px] bg-primary px-5 py-3 text-[13.5px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("provisionPilot")}</button>
           <button type="button" onClick={() => setModal("district")} className="rounded-[11px] border border-default bg-card px-5 py-3 text-[13.5px] font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("onboardDistrict")}</button>
+          <AdminAccountMenu />
         </div>
       </div>
 

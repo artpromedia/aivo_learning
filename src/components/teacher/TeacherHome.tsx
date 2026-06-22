@@ -8,6 +8,9 @@ import type { RosterStudent } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
+import { Modal } from "@/components/primitives/Modal";
+import { Input, Label } from "@/components/primitives/Input";
+import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 
@@ -24,13 +27,15 @@ export function TeacherHome({ name }: { name: string }) {
   const tc = useTranslations("common");
   const kpis = useResult(() => api.getTeacherKpis(TEACHER_ID), []);
   const students = useResult(() => api.listStudentsForTeacher(TEACHER_ID), []);
+  const [inviteOpen, setInviteOpen] = React.useState(false);
 
   const attention = (students.data ?? []).filter((s) => s.flag);
-  const quick: { key: string; href: string; icon: LucideIcon; tint: string }[] = [
+  const openInviteParent = () => setInviteOpen(true);
+  const quick: { key: string; href?: string; onClick?: () => void; icon: LucideIcon; tint: string }[] = [
     { key: "developIep", href: "/teacher/iep", icon: ClipboardCheck, tint: "bg-teal-50 text-teal-600" },
     { key: "uploadSyllabus", href: "/teacher/syllabus", icon: Upload, tint: "bg-primary/10 text-primary" },
     { key: "messageFamily", href: "/teacher/messages", icon: MessageSquare, tint: "bg-sky-50 text-sky-600" },
-    { key: "inviteParent", href: "/teacher/students", icon: UserPlus, tint: "bg-teal-50 text-teal-600" },
+    { key: "inviteParent", onClick: openInviteParent, icon: UserPlus, tint: "bg-teal-50 text-teal-600" },
   ];
 
   return (
@@ -75,23 +80,149 @@ export function TeacherHome({ name }: { name: string }) {
         <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
           <div className="mb-3 font-heading text-base font-bold text-ink">{t("quickActions")}</div>
           <div className="flex flex-col gap-2.5">
-            {quick.map(({ key, href, icon: Icon, tint }) => (
-              <Link
-                key={key}
-                href={href}
-                className="flex items-center gap-3 rounded-xl border border-default bg-surface px-3.5 py-3 text-left text-[13.5px] font-extrabold text-ink hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              >
-                <span className={cn("grid size-[30px] shrink-0 place-items-center rounded-[9px]", tint)}>
-                  <Icon className="size-4" aria-hidden />
-                </span>
-                <span className="flex-1">{t(key)}</span>
-                <ChevronRight className="size-4 text-muted-faint" aria-hidden />
-              </Link>
-            ))}
+            {quick.map(({ key, href, onClick, icon: Icon, tint }) => {
+              const cls =
+                "flex items-center gap-3 rounded-xl border border-default bg-surface px-3.5 py-3 text-left text-[13.5px] font-extrabold text-ink hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+              const inner = (
+                <>
+                  <span className={cn("grid size-[30px] shrink-0 place-items-center rounded-[9px]", tint)}>
+                    <Icon className="size-4" aria-hidden />
+                  </span>
+                  <span className="flex-1">{t(key)}</span>
+                  <ChevronRight className="size-4 text-muted-faint" aria-hidden />
+                </>
+              );
+              return href ? (
+                <Link key={key} href={href} className={cls}>
+                  {inner}
+                </Link>
+              ) : (
+                <button key={key} type="button" onClick={onClick} className={cls}>
+                  {inner}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
+
+      <InviteParentModal open={inviteOpen} onClose={() => setInviteOpen(false)} students={students.data ?? []} />
     </div>
+  );
+}
+
+function InviteParentModal({
+  open,
+  onClose,
+  students,
+}: {
+  open: boolean;
+  onClose: () => void;
+  students: RosterStudent[];
+}) {
+  const t = useTranslations("teacher.invite");
+  const tc = useTranslations("common");
+  const { toast } = useToast();
+  const [parentName, setParentName] = React.useState("");
+  const [email, setEmail] = React.useState("");
+  const [learnerId, setLearnerId] = React.useState("");
+  const [sending, setSending] = React.useState(false);
+
+  const reset = () => {
+    setParentName("");
+    setEmail("");
+    setLearnerId("");
+  };
+  const close = () => {
+    reset();
+    onClose();
+  };
+
+  const invite = async () => {
+    const value = email.trim();
+    if (!value || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      toast(tc("validation.email"), { tone: "error" });
+      return;
+    }
+    setSending(true);
+    const r = await api.inviteGuardian(value, "parent");
+    setSending(false);
+    if (r.status === "success") {
+      toast(t("sent", { email: value }), { tone: "success" });
+      close();
+    } else {
+      toast(tc("validation.saveFailed"), { tone: "error" });
+    }
+  };
+
+  return (
+    <Modal
+      open={open}
+      onClose={close}
+      title={t("title")}
+      description={t("subtitle")}
+      size="md"
+      footer={
+        <>
+          <button
+            type="button"
+            onClick={invite}
+            disabled={sending}
+            className="rounded-xl bg-gradient-primary px-5 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          >
+            {t("send")}
+          </button>
+          <button
+            type="button"
+            onClick={close}
+            className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            {t("cancel")}
+          </button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-3.5">
+        <div>
+          <Label htmlFor="invite-parent-name">Parent name</Label>
+          <Input
+            id="invite-parent-name"
+            type="text"
+            placeholder="Jane Doe"
+            value={parentName}
+            onChange={(e) => setParentName(e.target.value)}
+          />
+        </div>
+        <div>
+          <Label htmlFor="invite-parent-email">{t("email")}</Label>
+          <Input
+            id="invite-parent-email"
+            type="email"
+            placeholder={t("emailPlaceholder")}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </div>
+        {students.length > 0 && (
+          <div>
+            <Label htmlFor="invite-parent-learner">{t("learner")}</Label>
+            <select
+              id="invite-parent-learner"
+              value={learnerId}
+              onChange={(e) => setLearnerId(e.target.value)}
+              className="h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3.5 text-[15px] font-semibold text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
+            >
+              <option value="">—</option>
+              {students.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+      </div>
+    </Modal>
   );
 }
 
