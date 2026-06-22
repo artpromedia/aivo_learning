@@ -9,6 +9,7 @@ import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
 import { appendAudit } from "../../core/audit";
+import { dispatchCommand } from "./mdm";
 import { initiateCheckout } from "../billing/checkout";
 import type { DeviceFleet, EnterpriseKpi, CheckoutOption, CheckoutResult, DeviceRowView, OtaRing } from "@/lib/contracts/types";
 
@@ -64,6 +65,8 @@ export async function remoteAction(db: Db, actor: Actor, deviceId: string, actio
   if (!device) return null;
   if (action === "lock") await db.update(s.devices).set({ status: "locked" }).where(eq(s.devices.id, deviceId));
   if (action === "wipe") await db.update(s.devices).set({ status: "wiped", assignedTo: "Unassigned" }).where(eq(s.devices.id, deviceId));
+  // Real MDM push: record + dispatch the command through the device's Jamf/AirWatch bridge.
+  await dispatchCommand(db, actor, device, action);
   await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: `device_${action}`, resource: `device/${deviceId}`, outcome: action === "wipe" ? "Blocked" : "OK", details: { serial: device.serial } });
   const [updated] = await db.select().from(s.devices).where(eq(s.devices.id, deviceId));
   return { id: updated.id, name: updated.name, serial: updated.serial, assignedTo: updated.assignedTo, ...statusView(updated.status, updated.lastSeenAt) };

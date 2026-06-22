@@ -23,4 +23,28 @@ export const devices = pgTable(
   (t) => [index("device_tenant_idx").on(t.tenantId)],
 );
 
+/**
+ * MDM command log (S6 — making remote actions a real push). Every lock/locate/wipe/OTA dispatch is
+ * recorded and sent through the device's MDM bridge (Jamf/AirWatch); the bridge call is env-gated
+ * behind a sandbox seam. Ported from the legacy mdm-bridge-svc.
+ */
+export const deviceCommands = pgTable(
+  "device_commands",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    deviceId: text("device_id").notNull(),
+    serial: text("serial").notNull().default(""),
+    command: text("command").notNull(), // lock | locate | wipe | push_ota
+    bridge: text("bridge").notNull().default("jamf"), // jamf | airwatch
+    status: text("status").notNull().default("queued"), // queued | sent | acknowledged | failed
+    externalRef: text("external_ref").notNull().default(""),
+    detail: text("detail").notNull().default(""),
+    createdAt: createdAt(),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+  },
+  (t) => [index("device_command_idx").on(t.tenantId, t.deviceId)],
+);
+
 export type DeviceRow = typeof devices.$inferSelect;
+export type DeviceCommandRow = typeof deviceCommands.$inferSelect;
