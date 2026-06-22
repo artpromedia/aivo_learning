@@ -9,6 +9,7 @@
  * behind the same seam in production (see PORT-NOTES). NOTHING is auto-finalized: extracted items
  * land for accept/edit/reject, then the accepted set is promoted into a **draft** iep_profile.
  */
+import { inflateSync } from "node:zlib";
 import { and, asc, eq } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
@@ -60,9 +61,72 @@ function goalConfidenceAndFlag(smart: Smart): { confidence: "high" | "medium" | 
   return met === 5 ? { confidence: "high", flag: "" } : { confidence: "medium", flag: "" };
 }
 
-/** Pluggable text extraction seam. Default = identity (text already extracted / OCR'd upstream). */
+/** Back-compat text seam (already-extracted text). Prefer extractDocument for uploads. */
 export function extractText(input: { text?: string }): string {
   return (input.text ?? "").replace(/\r\n/g, "\n");
+}
+
+/** Pull readable text from a (possibly FlateDecode-compressed) PDF: inflate streams, then collect the
+ *  PDF text-show operator literals. Handles text-based PDFs deterministically without a native dep. */
+function extractPdfText(buf: Buffer): string {
+  const raw = buf.toString("latin1");
+  let corpus = raw;
+  // Inflate each FlateDecode stream and append its decoded text to the corpus.
+  const streamRe = /stream\r?\n([\s\S]*?)\r?\nendstream/g;
+  let m: RegExpExecArray | null;
+  while ((m = streamRe.exec(raw))) {
+    try {
+      const inflated = inflateSync(Buffer.from(m[1], "latin1"));
+      corpus += "\n" + inflated.toString("latin1");
+    } catch {
+      /* not a zlib stream (e.g. already plain) — ignore */
+    }
+  }
+  const out: string[] = [];
+  // (literal) Tj  and  [ (a) (b) ] TJ  text-showing operators
+  const litRe = /\(((?:\\.|[^()\\])*)\)/g;
+  const UNESCAPE: Record<string, string> = { n: "\n", r: "\r", t: "\t", "(": "(", ")": ")", "\\": "\\" };
+  let t: RegExpExecArray | null;
+  while ((t = litRe.exec(corpus))) {
+    const s = t[1].replace(/\\([()\\nrt])/g, (_, c: string) => UNESCAPE[c] ?? c);
+    if (s.trim()) out.push(s);
+  }
+  return out.join(" ").replace(/\s+\n/g, "\n").trim();
+}
+
+/** Optional external OCR provider (PyMuPDF/Tesseract behind OCR_SVC_URL). Returns null when unset. */
+async function ocrViaProvider(buf: Buffer, mimeType: string): Promise<string | null> {
+  const url = process.env.OCR_SVC_URL;
+  if (!url) return null;
+  try {
+    const res = await fetch(url, { method: "POST", headers: { "content-type": mimeType || "application/octet-stream" }, body: new Uint8Array(buf) });
+    if (!res.ok) return null;
+    const out = (await res.json()) as { text?: string };
+    return out.text ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Document extraction seam for IEP uploads. Accepts already-extracted text, a base64 text file, or a
+ * base64 PDF (inflate + text-operator extraction; external OCR via OCR_SVC_URL for scanned PDFs).
+ */
+export async function extractDocument(input: { text?: string; fileBase64?: string; mimeType?: string }): Promise<string> {
+  if (input.text && input.text.trim()) return input.text.replace(/\r\n/g, "\n");
+  if (!input.fileBase64) return "";
+  const buf = Buffer.from(input.fileBase64, "base64");
+  const mime = input.mimeType ?? "";
+  const isPdf = mime === "application/pdf" || buf.subarray(0, 5).toString("latin1") === "%PDF-";
+  if (isPdf) {
+    const naive = extractPdfText(buf);
+    if (naive.trim()) return naive;
+    const ocr = await ocrViaProvider(buf, "application/pdf");
+    if (ocr && ocr.trim()) return ocr;
+    throw new Error("ocr_unavailable"); // scanned PDF + no OCR provider configured
+  }
+  // text/* or unknown → best-effort UTF-8 decode
+  return buf.toString("utf8").replace(/\r\n/g, "\n");
 }
 
 /**
@@ -153,10 +217,10 @@ function toContract(row: s.IepIngestionRow, items: s.IepIngestionItemRow[], name
 
 /** Phase 1→3: ingest a document, extract candidates, persist for review. Returns review-ready state. */
 export async function createIngestion(
-  db: Db, actor: Actor, input: { learnerId: string; fileName: string; text: string },
+  db: Db, actor: Actor, input: { learnerId: string; fileName: string; text?: string; fileBase64?: string; mimeType?: string },
 ): Promise<IepIngestion | null> {
   if (!(await assertCanReadLearner(db, actor, input.learnerId))) return null;
-  const sourceText = extractText({ text: input.text });
+  const sourceText = await extractDocument({ text: input.text, fileBase64: input.fileBase64, mimeType: input.mimeType });
   const extracted = extractIep(sourceText);
 
   const [ing] = await db.insert(s.iepIngestions).values({
