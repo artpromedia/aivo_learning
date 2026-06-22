@@ -7,7 +7,7 @@
  * a standards-aligned goal bank; accommodations vs modifications; service minutes planned vs
  * delivered (Medicaid/CPT); meetings + Prior Written Notice; e-signatures with a sign gate.
  */
-import { pgTable, text, timestamp, integer, boolean, jsonb, index } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, integer, real, boolean, jsonb, index } from "drizzle-orm/pg-core";
 import { pk, tenantCol, createdAt, updatedAt } from "./_shared";
 
 /** The IEP document head (one active per learner). */
@@ -290,8 +290,32 @@ export const iepIngestionItems = pgTable(
   (t) => [index("iep_ingestion_item_idx").on(t.ingestionId)],
 );
 
+/**
+ * Unified goal-progress timeline (bidirectional sync). Every progress observation on a goal —
+ * whether a manual teacher entry, a CBM probe, or AI-tutor session evidence — lands here. The goal's
+ * `pct` is recomputed as an exponential-decay weighted blend so recent evidence dominates and no
+ * single source overwrites the others (no last-write-wins). Ported from the legacy progress_sync.
+ */
+export const iepGoalProgress = pgTable(
+  "iep_goal_progress",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    learnerId: text("learner_id").notNull(),
+    goalId: text("goal_id").notNull(),
+    source: text("source").notNull().default("manual"), // manual | ai | probe
+    value: integer("value").notNull().default(0), // 0..100
+    weight: real("weight").notNull().default(1),
+    note: text("note").notNull().default(""),
+    observedAt: timestamp("observed_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("iep_goal_progress_idx").on(t.tenantId, t.goalId)],
+);
+
 export type IepProfile = typeof iepProfiles.$inferSelect;
 export type IepGoalRow = typeof iepGoals.$inferSelect;
+export type IepGoalProgressRow = typeof iepGoalProgress.$inferSelect;
 export type IepProposalRow = typeof iepProposals.$inferSelect;
 export type IepIngestionRow = typeof iepIngestions.$inferSelect;
 export type IepIngestionItemRow = typeof iepIngestionItems.$inferSelect;
