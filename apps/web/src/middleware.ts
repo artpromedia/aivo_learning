@@ -29,9 +29,14 @@ const PAY_SCRIPT = "https://checkout.razorpay.com https://js.stripe.com https://
 const PAY_CONNECT = "https://api.razorpay.com https://lumberjack.razorpay.com https://api.stripe.com https://api.flutterwave.com";
 const PAY_FRAME = "https://api.razorpay.com https://checkout.razorpay.com https://js.stripe.com https://checkout.flutterwave.com";
 
+// Next.js dev (webpack eval-source-maps + React Fast Refresh) evaluates strings as JS, which a strict
+// CSP blocks — breaking hydration so the whole UI goes static. Production builds never eval, so
+// 'unsafe-eval' is granted in development only.
+const DEV_UNSAFE_EVAL = process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'";
+
 const CSP = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${PAY_SCRIPT}`,
+  `script-src 'self' 'unsafe-inline'${DEV_UNSAFE_EVAL} ${PAY_SCRIPT}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
