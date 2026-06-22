@@ -5,6 +5,7 @@ import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { useApp } from "@mobile/AppContext";
 import { Icon } from "@mobile/icons";
 import { BackToHome } from "@mobile/components/LearnerBits";
+import { speak, stopSpeaking } from "@mobile/speak";
 
 const CLOUD = require("@assets/cloud-coach.png");
 
@@ -28,15 +29,16 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   const { setScreen } = useApp();
   const [picked, setPicked] = React.useState<number | null>(null);
   const [reply, setReply] = React.useState<string | null>(null);
-  // Audio "playing…" feedback. Real TTS needs a native speech module (not installed),
-  // so we surface a brief in-app playing state instead of adding a dependency.
+  // Real text-to-speech (expo-speech). The "playing…" chip tracks the active utterance and
+  // clears on done; a safety timeout guards against a missing onDone on some platforms.
   const [playing, setPlaying] = React.useState<"read" | "again" | null>(null);
   const playTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-  React.useEffect(() => () => { if (playTimer.current) clearTimeout(playTimer.current); }, []);
+  React.useEffect(() => () => { if (playTimer.current) clearTimeout(playTimer.current); stopSpeaking(); }, []);
   const play = (which: "read" | "again") => {
     if (playTimer.current) clearTimeout(playTimer.current);
     setPlaying(which);
-    playTimer.current = setTimeout(() => setPlaying(null), 1500);
+    speak(`${PROMPT} ${SUBPROMPT}`, { onDone: () => setPlaying(null) });
+    playTimer.current = setTimeout(() => setPlaying(null), 10000);
   };
 
   const onChip = (key: string, r: string) => { if (key === "break") setScreen("calm"); else setReply(r); };
