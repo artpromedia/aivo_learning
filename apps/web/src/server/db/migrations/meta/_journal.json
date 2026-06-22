@@ -1,4 +1,4 @@
-﻿{
+{
     "version":  "7",
     "dialect":  "postgresql",
     "entries":  [
@@ -147,6 +147,13 @@
                         "version":  "7",
                         "when":  1782082621450,
                         "tag":  "0020_moderation_cases",
+                        "breakpoints":  true
+                    },
+                    {
+                        "idx":  21,
+                        "version":  "7",
+                        "when":  1782082622450,
+                        "tag":  "0021_personalization",
                         "breakpoints":  true
                     }
                 ]

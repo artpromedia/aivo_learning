@@ -21,6 +21,7 @@ import { effectiveLocale, buildLanguageDirective, isLanguageMismatch, LANGUAGE_N
 import { cannedUtterance } from "./canned";
 import { crisisMessage } from "./crisisResources";
 import { recordPrediction } from "../services/monitoring/drift";
+import { getLearnerContext, recordInteraction } from "../services/brain/personalization";
 import { writeTrace } from "./trace";
 import { getSubjectContext, invokeSubjectTool } from "./subjectBrain";
 import { actionEfficacy, adjustedConfidence } from "./learningLoop";
@@ -102,18 +103,25 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
   });
 
   // Produce the utterance (deterministic, LLM-enriched only for free-text `say` with a key).
+  // The persona is the stable system; the situation prompt carries the volatile live state (current
+  // mastery, this turn's signal) so the per-learner profile prefix stays cacheable. Both strings
+  // double as the LoRA training input recorded at the end of the turn. The language directive rides
+  // on the persona so the model answers in the learner's chosen language.
+  const personaSystem = `You are ${tutor.name}, a ${tutor.voiceStyle}, neuro-affirming ${tutor.subject} tutor for a child at functioning level ${level}. The subject brain recommends: ${subjectCtx.strategy}. One short, encouraging sentence. Never punitive.${buildLanguageDirective(locale)}`;
+  const situationPrompt = `Current ${input.goal.subject} mastery: ${(before * 100) | 0}%. Situation: ${step.rationale}. Encourage the learner to keep going.`;
   const canned = cannedUtterance(locale, step.action, input.learnerName);
   let rung: TurnDecision["rung"] = "deterministic";
   let utterance = canned;
+  let genModel = "deterministic";
+  let genSource: "model" | "deterministic" = "deterministic";
   if (!input.degraded && step.action === "say" && hasModelAccess()) {
-    const g = await generate({
-      system: `You are ${tutor.name}, a ${tutor.voiceStyle}, neuro-affirming ${tutor.subject} tutor for a child at functioning level ${level}. The subject brain recommends: ${subjectCtx.strategy}. One short, encouraging sentence. Never punitive.${buildLanguageDirective(locale)}`,
-      prompt: `Context: ${step.rationale}. Encourage the learner to keep going.`,
-      maxTokens: 80,
-      fallback: canned,
-    });
+    // Phase A personalization: send the stable per-learner profile as a cached prompt prefix.
+    const ctx = await getLearnerContext(db, input.tenantId, input.learnerId).catch(() => ({ cachedPrefix: "", cacheKey: "", version: 0 }));
+    const g = await generate({ system: personaSystem, prompt: situationPrompt, maxTokens: 80, fallback: canned, cachedContext: ctx.cachedPrefix });
     utterance = g.text;
     rung = g.grounded ? "deterministic" : "full";
+    genModel = g.model;
+    genSource = g.grounded ? "deterministic" : "model";
     // Language safety net: if the model drifted out of the learner's language,
     // deliver the in-language canned line instead of leaking English.
     if (!g.grounded && isLanguageMismatch(utterance, locale)) {
@@ -167,6 +175,20 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
     outcome: { status: "applied", masteryBefore: before, masteryAfter: after, blocked, toolsUsed },
     confidence,
   });
+
+  // Record this (situation → teaching decision) example for the per-student corpus. Best-effort: it
+  // feeds "strategies that work" in the cached profile now, and is the training set for the future
+  // per-student LoRA switch. Never breaks a turn.
+  try {
+    await recordInteraction(db, {
+      tenantId: input.tenantId, learnerId: input.learnerId, traceId: trace.id,
+      subject: input.goal.subject, action: step.action, model: genModel, source: genSource,
+      systemText: personaSystem, promptText: situationPrompt, completionText: `${step.action}: ${utterance}`,
+      blocked, masteryBefore: before, masteryAfter: after,
+    });
+  } catch (err) {
+    console.error("[personalization] recordInteraction failed:", err);
+  }
 
   return { action: step.action, utterance, rationale: step.rationale, tutor: tutor.name, rung, masteryBefore: before, masteryAfter: after, traceId: trace.id, blocked, confidence, toolsUsed };
 }
