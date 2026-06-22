@@ -60,9 +60,28 @@ directly consumable by standard LoRA trainers (PEFT/axolotl).
 - ready, `LORA_TRAINER_URL` set → real `POST {url}/train` of the JSONL (bearer `LORA_TRAINER_KEY` when
   present) → `{status:"submitted", jobRef}`.
 
-No GPU or new dependency lives in this repo — `triggerLoraTraining` is only the integration boundary.
-Serving a trained per-student adapter (e.g. vLLM/LoRAX multi-adapter on a self-hosted GPU) would slot
-in behind the same `brain/llm.ts` seam that already degrades to the deterministic path.
+**Serving + routing (the loop closes).** A trained adapter is tracked per learner in
+`learner_adapters` (`pending → training → ready | failed`):
+- `triggerLoraTraining` records the row (`training` + `jobRef` + `adapterId` on submit; `pending` when
+  deferred). `syncAdapterStatus` reconciles an in-flight job against the trainer's `/jobs/{id}` and
+  flips it to `ready` (called best-effort whenever the personalization API is read).
+- `resolveAdapter` returns a served adapter only when `LORA_SERVING_URL` is set **and** the learner has
+  a `ready` row. The orchestrator calls it each turn: a learner with a ready adapter is served by it;
+  everyone else stays on Claude+context.
+- `brain/llm.ts` is now a three-tier ladder — **(1)** per-student adapter via an OpenAI-compatible
+  endpoint (`buildAdapterRequest` → `POST {serving}/v1/chat/completions`, plain `fetch`, no new dep),
+  **(2)** Claude + cached context, **(3)** deterministic. Any tier's failure falls through to the next,
+  so a serving outage never breaks a turn. The adapter encodes the student in its weights, so the big
+  cached profile prefix is *not* sent on the adapter path.
+
+**The GPU side is scaffolded in `infra/lora/`** — a FastAPI trainer (PEFT LoRA SFT) whose HTTP
+contract matches `triggerLoraTraining`, a LoRAX/vLLM dynamic multi-LoRA serving config, a
+`docker-compose.yml`, and a README with the Hetzner GPU setup. It is isolated (its own Python deps; it
+does not touch the web `pnpm` lockfile) and entirely opt-in. No GPU or dependency lives in this repo.
+
+**Erasure of weights.** A trained adapter is derived PII. The FERPA erasure cascade calls
+`purgeAdapter`, which best-effort asks the trainer to delete the learner's adapter directory
+(`DELETE /adapters/{id}`) in addition to removing the `learner_adapters` row.
 
 ## API
 

@@ -1,0 +1,38 @@
+# AIVO per-student LoRA: trainer (:8081) + serving (:8080) sharing one adapters/ volume.
+# Requires the NVIDIA Container Toolkit on the host. Copy .env.example -> .env first.
+services:
+  trainer:
+    build: ./trainer
+    ports:
+      - "8081:8081"
+    environment:
+      TRAINER_API_KEY: ${TRAINER_API_KEY:-}
+      LORA_BASE_MODEL: ${LORA_BASE_MODEL:-meta-llama/Llama-3.2-1B-Instruct}
+      HF_TOKEN: ${HF_TOKEN:-}
+      ADAPTER_DIR: /adapters
+    volumes:
+      - adapters:/adapters
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - { driver: nvidia, count: all, capabilities: ["gpu"] }
+
+  serving:
+    image: ${LORAX_IMAGE:-ghcr.io/predibase/lorax:latest}
+    ports:
+      - "8080:80"
+    command: ["--model-id", "${LORA_BASE_MODEL:-meta-llama/Llama-3.2-1B-Instruct}", "--adapter-source", "local"]
+    environment:
+      HUGGING_FACE_HUB_TOKEN: ${HF_TOKEN:-}
+      PREDIBASE_ADAPTER_SOURCE: local
+    volumes:
+      - adapters:/data/adapters
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - { driver: nvidia, count: all, capabilities: ["gpu"] }
+
+volumes:
+  adapters:
