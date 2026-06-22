@@ -32,6 +32,8 @@ export const slpTrials = pgTable(
     target: text("target").notNull().default(""), // e.g. "/r/"
     word: text("word").notNull().default(""),
     score: integer("score").notNull().default(0), // 0–100 (ASR/clinician)
+    cueLevel: text("cue_level").notNull().default("independent"), // cueing hierarchy level used
+    errorType: text("error_type").notNull().default("none"), // none | distortion | substitution | omission
     createdAt: createdAt(),
   },
   (t) => [index("slp_trial_learner_idx").on(t.tenantId, t.learnerId)],

@@ -17,6 +17,7 @@ import { assertCanReadLearner } from "../../core/scope";
 import { appendAudit } from "../../core/audit";
 import { publish } from "../../events/bus";
 import { EVENTS } from "../../events/types";
+import { PHONEMES, CUEING_LEVELS, cueLevelForScore, classifyError, targetForProgress, phonemeByTarget, MASTERY_CRITERION, MASTERY_TRIALS, type CueLevel, type ErrorType } from "./phonemes";
 import type { SpecialNeedsData, DyslexiaSession, SlpSession, EfPlan, SelCheckin, EfStep } from "@/lib/contracts/types";
 
 /** Learner participates in their OWN session; read-scoped roles use guardianIds; staff/admin tenant-scoped. */
@@ -67,32 +68,67 @@ async function recordDyslexia(db: Db, actor: Actor, learnerId: string, correct: 
   return dyslexiaSession(db, actor, learnerId);
 }
 
-// ---- SLP articulation (/r/); trial-by-trial → IEP speech goal ----
-/** Deterministic scoring stand-in for the real ASR (speech-eval-svc). Same seam, swappable. */
-function scoreSpeech(_target: string, priorTrials: number): number {
-  return Math.min(95, 70 + priorTrials * 4); // improves with practice; ASR plugs in here
+// ---- SLP articulation — phoneme inventory + cueing hierarchy + error classification ----
+/** Deterministic scoring stand-in for the real ASR (speech-eval-svc). Improves with practice on the
+ *  current target; the real ASR plugs in here unchanged. */
+function scoreSpeech(priorTrialsForTarget: number): number {
+  return Math.min(95, 70 + priorTrialsForTarget * 4);
+}
+
+/** Phonemes mastered (≥3 trials at/above criterion), counted in developmental order (stop at first gap). */
+function masteredCount(trials: s.SlpTrialRow[]): number {
+  let n = 0;
+  for (const p of PHONEMES) {
+    const good = trials.filter((t) => t.target === p.symbol && t.score >= MASTERY_CRITERION).length;
+    if (good >= MASTERY_TRIALS) n += 1;
+    else break;
+  }
+  return n;
+}
+
+function slpFeedback(symbol: string, score: number, cueLevel: CueLevel, errorType: ErrorType): string {
+  if (score >= MASTERY_CRITERION) return `Clear ${symbol} — that was your best ${symbol} yet! 🌟`;
+  const errHint: Record<ErrorType, string> = {
+    none: "keep that shape",
+    distortion: "shape it a little crisper",
+    substitution: `it slipped to another sound`,
+    omission: "let's make sure the sound is there",
+  };
+  return `Good effort on ${symbol} — ${errHint[errorType]}. Next try with a ${cueLevel.replace(/_/g, " ")}. 💪`;
+}
+
+async function allSlpTrials(db: Db, actor: Actor, learnerId: string): Promise<s.SlpTrialRow[]> {
+  return db.select().from(s.slpTrials).where(and(eq(s.slpTrials.tenantId, actor.tenantId), eq(s.slpTrials.learnerId, learnerId))).orderBy(desc(s.slpTrials.createdAt));
 }
 
 async function slpSession(db: Db, actor: Actor, learnerId: string): Promise<SlpSession> {
-  const trials = await db.select().from(s.slpTrials).where(and(eq(s.slpTrials.tenantId, actor.tenantId), eq(s.slpTrials.learnerId, learnerId))).orderBy(desc(s.slpTrials.createdAt));
-  const last = trials[0];
+  const trials = await allSlpTrials(db, actor, learnerId);
+  const target = targetForProgress(masteredCount(trials));
+  const last = trials.find((t) => t.target === target.symbol) ?? trials[0];
   return {
-    target: "/r/", word: "rabbit", trials: trials.length, lastScore: last?.score ?? 0,
-    feedback: last ? (last.score >= 80 ? "Nice clear /r/ at the start — that was your best one yet! 🌟" : "Good effort — let's shape that /r/ a little more. You've got this. 💪") : "",
+    target: target.symbol,
+    word: target.word,
+    trials: trials.length,
+    lastScore: last?.score ?? 0,
+    feedback: last ? slpFeedback(target.symbol, last.score, last.cueLevel as CueLevel, last.errorType as ErrorType) : "",
   };
 }
 
 async function recordSlp(db: Db, actor: Actor, learnerId: string): Promise<SlpSession> {
-  const prior = await db.select().from(s.slpTrials).where(and(eq(s.slpTrials.tenantId, actor.tenantId), eq(s.slpTrials.learnerId, learnerId)));
-  const score = scoreSpeech("/r/", prior.length);
-  await db.insert(s.slpTrials).values({ tenantId: actor.tenantId, learnerId, target: "/r/", word: "rabbit", score });
+  const trials = await allSlpTrials(db, actor, learnerId);
+  const target = targetForProgress(masteredCount(trials));
+  const priorForTarget = trials.filter((t) => t.target === target.symbol).length;
+  const score = scoreSpeech(priorForTarget);
+  const cueLevel = cueLevelForScore(score);
+  const errorType = classifyError(score);
+  await db.insert(s.slpTrials).values({ tenantId: actor.tenantId, learnerId, target: target.symbol, word: target.word, score, cueLevel, errorType });
   // trial-by-trial data feeds the IEP speech goal (bump pct toward target on a good trial)
-  if (score >= 80) {
+  if (score >= MASTERY_CRITERION) {
     const goals = await db.select().from(s.iepGoals).where(and(eq(s.iepGoals.tenantId, actor.tenantId), eq(s.iepGoals.learnerId, learnerId), ilike(s.iepGoals.domain, "%speech%")));
     const goal = goals[0];
     if (goal) await db.update(s.iepGoals).set({ pct: Math.min(100, goal.pct + 2), updatedAt: new Date() }).where(eq(s.iepGoals.id, goal.id));
   }
-  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "slp_trial", resource: "learn/slp", subjectId: learnerId, details: { score } });
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "slp_trial", resource: "learn/slp", subjectId: learnerId, details: { target: target.symbol, score, cueLevel, errorType } });
   return slpSession(db, actor, learnerId);
 }
 
@@ -152,6 +188,42 @@ export async function getSpecialNeeds(db: Db, actor: Actor, learnerId: string): 
     slp: await slpSession(db, actor, learnerId),
     ef: await ensureEfPlan(db, actor, learnerId),
     sel: await selCheckin(db, actor, learnerId),
+  };
+}
+
+/** Richer SLP view (additive; the frozen SpecialNeedsData.slp shape is unchanged). */
+export interface SlpDetail {
+  target: string;
+  word: string;
+  ageOfAcquisition: number;
+  placementCue: string;
+  cueLevel: CueLevel;
+  errorType: ErrorType;
+  lastScore: number;
+  trials: number;
+  masteredCount: number;
+  inventorySize: number;
+  commonErrors: string[];
+  cueingHierarchy: readonly string[];
+  feedback: string;
+}
+
+/** The current working target with its developmental norm, cueing level, and error classification. */
+export async function getSlpDetail(db: Db, actor: Actor, learnerId: string): Promise<SlpDetail | null> {
+  if (!(await canParticipate(db, actor, learnerId))) return null;
+  const trials = await allSlpTrials(db, actor, learnerId);
+  const mc = masteredCount(trials);
+  const target = targetForProgress(mc);
+  const last = trials.find((t) => t.target === target.symbol) ?? trials[0];
+  const cueLevel = (last?.cueLevel as CueLevel) ?? "full_model";
+  const errorType = (last?.errorType as ErrorType) ?? "none";
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "view_slp_detail", resource: "learn/slp", subjectId: learnerId });
+  const phoneme = phonemeByTarget(target.symbol) ?? target;
+  return {
+    target: target.symbol, word: target.word, ageOfAcquisition: phoneme.ageOfAcquisition, placementCue: phoneme.placementCue,
+    cueLevel, errorType, lastScore: last?.score ?? 0, trials: trials.length, masteredCount: mc, inventorySize: PHONEMES.length,
+    commonErrors: phoneme.commonErrors, cueingHierarchy: CUEING_LEVELS,
+    feedback: last ? slpFeedback(target.symbol, last.score, cueLevel, errorType) : "",
   };
 }
 
