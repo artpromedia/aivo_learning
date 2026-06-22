@@ -10,18 +10,18 @@ import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
-  ChevronLeft, Brain, Search, ChevronDown, Check, Pencil, X, ShieldCheck, TrendingUp, MessageSquare, GitMerge,
+  ChevronLeft, Brain, Search, ChevronDown, Check, Pencil, X, ShieldCheck, TrendingUp, MessageSquare, GitMerge, Sparkles, Cpu,
 } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
-import type { MasterBrain, BrainClone, BrainPipeline, BrainImprovement } from "@/lib/contracts/types";
+import type { MasterBrain, BrainClone, BrainPipeline, BrainImprovement, Personalization } from "@/lib/contracts/types";
 import { cn } from "@/lib/cn";
 import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 
-const TABS = ["master", "fleet", "pipeline"] as const;
+const TABS = ["master", "fleet", "pipeline", "personalization"] as const;
 type Tab = (typeof TABS)[number];
 
 const masteryColor = (p: number) => (p >= 75 ? "text-emerald-600" : p >= 55 ? "text-sky-600" : "text-amber-600");
@@ -59,6 +59,7 @@ export function AivoBrainConsole({ backHref = "/admin" }: { backHref?: string })
         {tab === "master" && <MasterTab />}
         {tab === "fleet" && <FleetTab />}
         {tab === "pipeline" && <PipelineTab />}
+        {tab === "personalization" && <PersonalizationTab />}
       </main>
     </div>
   );
@@ -222,6 +223,180 @@ function recompute(p: BrainPipeline): BrainPipeline {
   const decided = p.queue.filter((q) => q.status !== "open").length;
   const merged = p.queue.filter((q) => q.status === "approved" || q.status === "amended").length;
   return { stages: { proposed: p.queue.length, reported: p.queue.length, decided, merged }, queue: p.queue };
+}
+
+function PersonalizationTab() {
+  const t = useTranslations("brain.console");
+  const tc = useTranslations("common");
+  const r = useResult<BrainClone[]>(() => api.listBrainClones(), []);
+  const [selected, setSelected] = React.useState<string | null>(null);
+  const [query, setQuery] = React.useState("");
+  const clones = (r.data ?? []).filter((c) => `${c.name} ${c.tenant}`.toLowerCase().includes(query.trim().toLowerCase()));
+
+  return (
+    <>
+      <div className="mb-4 flex gap-3 rounded-[18px] border border-indigo-100 bg-gradient-to-r from-primary/5 to-blue-50 px-5 py-4">
+        <Sparkles className="mt-px size-5 shrink-0 text-indigo-600" aria-hidden />
+        <div>
+          <div className="font-heading text-base font-bold text-indigo-900">{t("personalization.bannerTitle")}</div>
+          <p className="mt-0.5 max-w-[760px] text-[13px] leading-snug text-indigo-700">{t("personalization.bannerBody")}</p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[0.85fr_1.4fr]">
+        <div className="rounded-2xl border border-default bg-card p-3">
+          <div className="mb-2 flex items-center gap-2 rounded-[11px] border border-default bg-surface px-3 py-2 text-[13px] text-muted-faint">
+            <Search className="size-4 shrink-0" aria-hidden />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("personalization.pickLearner")} className="w-full bg-transparent text-ink placeholder:text-muted-faint focus:outline-none" />
+          </div>
+          {r.status === "loading" && <Loading label={tc("states.loading")} />}
+          {r.status === "error" && <ErrorState title={tc("states.errorTitle")} onRetry={r.reload} retryLabel={tc("actions.tryAgain")} />}
+          {r.status === "success" && (clones.length === 0 ? <EmptyState title={t("fleet.empty")} /> : (
+            <ul className="flex flex-col gap-1">
+              {clones.map((c) => (
+                <li key={c.learnerId}>
+                  <button type="button" onClick={() => setSelected(c.learnerId)} aria-pressed={selected === c.learnerId}
+                    className={cn("flex w-full items-center gap-2.5 rounded-[11px] px-3 py-2.5 text-left text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+                      selected === c.learnerId ? "bg-primary/10 ring-1 ring-primary/30" : "hover:bg-primary/5")}>
+                    <span className="grid size-[30px] shrink-0 place-items-center rounded-lg bg-primary/10 text-sm" aria-hidden>🧠</span>
+                    <span className="min-w-0 flex-1"><span className="block truncate font-bold text-ink">{c.name}</span><span className="block truncate text-[11px] text-muted-faint">{c.tenant}</span></span>
+                    <span className="shrink-0 rounded-md bg-surface px-2 py-0.5 text-[10.5px] font-extrabold text-muted">{c.level}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+
+        {selected ? <PersonalizationDetail key={selected} learnerId={selected} /> : (
+          <div className="grid min-h-[220px] place-items-center rounded-2xl border border-dashed border-default bg-card p-6">
+            <EmptyState title={t("personalization.selectPrompt")} />
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+function adapterTone(status: string): string {
+  switch (status) {
+    case "ready": return "bg-emerald-50 text-emerald-700";
+    case "training": return "bg-sky-50 text-sky-700";
+    case "failed": return "bg-red-50 text-red-700";
+    default: return "bg-slate-100 text-slate-500";
+  }
+}
+
+function PersonalizationDetail({ learnerId }: { learnerId: string }) {
+  const t = useTranslations("brain.console");
+  const tc = useTranslations("common");
+  const { toast } = useToast();
+  const r = useResult<Personalization>(() => api.getPersonalization(learnerId), [learnerId]);
+  const [busy, setBusy] = React.useState(false);
+
+  async function train() {
+    setBusy(true);
+    const res = await api.trainLearnerAdapter(learnerId);
+    setBusy(false);
+    if (res.status !== "success" || !res.data) { toast(t("personalization.result.error"), { tone: "error" }); return; }
+    const s = res.data.status;
+    toast(t(`personalization.result.${s}` as "personalization.result.submitted"), { tone: s === "submitted" ? "success" : s === "error" ? "error" : "default" });
+    r.reload();
+  }
+
+  if (r.status === "loading") return <Loading label={tc("states.loading")} />;
+  if (r.status === "error" || !r.data) return <ErrorState title={t("errors.load")} onRetry={r.reload} retryLabel={tc("actions.tryAgain")} />;
+
+  const p = r.data;
+  const f = p.facts;
+  const rd = p.readiness;
+  const pct = Math.min(100, Math.round((rd.accepted / Math.max(1, rd.threshold)) * 100));
+  const onAdapter = p.adapter?.status === "ready";
+
+  return (
+    <div className="flex flex-col gap-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className={cn("inline-flex items-center gap-1.5 rounded-pill px-3 py-1 text-[12px] font-extrabold", onAdapter ? "bg-violet-50 text-violet-700" : "bg-emerald-50 text-emerald-700")}>
+          {onAdapter ? <Cpu className="size-3.5" aria-hidden /> : <Sparkles className="size-3.5" aria-hidden />}
+          {onAdapter ? t("personalization.servingAdapter") : t("personalization.servingClaude")}
+        </span>
+        <span className="font-mono text-[11px] text-muted-faint">{t("personalization.profile.title")} · {t("personalization.profile.version", { version: p.version })}</span>
+      </div>
+
+      {/* Readiness + train */}
+      <section className="rounded-2xl border border-default bg-card p-5">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <div className="font-heading text-[15px] font-bold text-ink">{t("personalization.readiness.title")}</div>
+          <span className={cn("rounded-pill px-2.5 py-1 text-[11px] font-extrabold", rd.ready ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700")}>
+            {rd.ready ? t("personalization.readiness.ready") : t("personalization.readiness.collecting")}
+          </span>
+        </div>
+        <div className="mb-1.5 h-2.5 overflow-hidden rounded-pill bg-surface" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+          <div className={cn("h-full rounded-pill", rd.ready ? "bg-emerald-500" : "bg-primary")} style={{ width: `${pct}%` }} />
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-1 text-[12px] text-muted">
+          <span className="font-extrabold text-ink">{t("personalization.readiness.accepted", { accepted: rd.accepted, threshold: rd.threshold })}</span>
+          <span>{t("personalization.readiness.samples", { samples: rd.samples, minReward: rd.minReward })}</span>
+        </div>
+        <div className="mt-3.5 flex flex-wrap items-center gap-2">
+          <button type="button" onClick={train} disabled={busy || !rd.ready}
+            className="inline-flex items-center gap-1.5 rounded-[10px] bg-primary px-4 py-2 text-[12.5px] font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            <Cpu className="size-3.5" aria-hidden /> {busy ? t("personalization.train.busy") : t("personalization.train.button")}
+          </button>
+          {!rd.ready && <span className="text-[11.5px] text-muted-faint">{t("personalization.train.notReadyHint")}</span>}
+        </div>
+      </section>
+
+      {/* Adapter status */}
+      <section className="rounded-2xl border border-default bg-card p-5">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <div className="font-heading text-[15px] font-bold text-ink">{t("personalization.adapter.title")}</div>
+          {p.adapter && <span className={cn("rounded-pill px-2.5 py-1 text-[11px] font-extrabold", adapterTone(p.adapter.status))}>{t(`personalization.adapter.${p.adapter.status}` as "personalization.adapter.ready")}</span>}
+        </div>
+        {p.adapter ? (
+          <div className="flex flex-col gap-1 text-[12.5px] text-muted">
+            {p.adapter.adapterId && <span className="font-mono text-[11.5px] text-muted-faint">{t("personalization.adapter.model", { id: p.adapter.adapterId })}</span>}
+            {p.adapter.baseModel && <span>{t("personalization.adapter.base", { model: p.adapter.baseModel })}</span>}
+            <span>{t("personalization.adapter.dataset", { count: p.adapter.datasetSize })}</span>
+          </div>
+        ) : <p className="text-[12.5px] text-muted-faint">{t("personalization.adapter.none")}</p>}
+      </section>
+
+      {/* Cached context profile */}
+      <section className="rounded-2xl border border-default bg-card p-5">
+        <div className="mb-3 font-heading text-[15px] font-bold text-ink">{t("personalization.profile.title")}</div>
+        <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+          <Fact label={t("personalization.profile.functioningLevel")}>{f.functioningLevel || t("personalization.profile.none")}</Fact>
+          <Fact label={t("personalization.profile.subjects")}>{f.subjects.length ? f.subjects.join(", ") : t("personalization.profile.none")}</Fact>
+          <Fact label={t("personalization.profile.accommodations")}>{f.accommodations.length ? f.accommodations.join("; ") : t("personalization.profile.none")}</Fact>
+          <Fact label={t("personalization.profile.strategies")}>
+            {f.strategies.length ? (
+              <ul className="flex flex-col gap-0.5">{f.strategies.map((x) => <li key={x.action} className="font-mono text-[11.5px]">{t("personalization.profile.strategyItem", { action: x.action, rate: Math.round(x.successRate * 100), samples: x.samples })}</li>)}</ul>
+            ) : t("personalization.profile.none")}
+          </Fact>
+          <Fact label={t("personalization.profile.goals")} full>
+            {f.goals.length ? (
+              <ul className="flex flex-col gap-0.5">{f.goals.map((g, i) => <li key={i}>[{g.domain}] {g.text}{g.target ? ` (${g.target})` : ""}</li>)}</ul>
+            ) : t("personalization.profile.none")}
+          </Fact>
+          {f.memories.length > 0 && (
+            <Fact label={t("personalization.profile.memories")} full>
+              <ul className="flex flex-col gap-0.5">{f.memories.map((m, i) => <li key={i}>{m}</li>)}</ul>
+            </Fact>
+          )}
+        </dl>
+      </section>
+    </div>
+  );
+}
+
+function Fact({ label, children, full }: { label: string; children: React.ReactNode; full?: boolean }) {
+  return (
+    <div className={cn(full && "sm:col-span-2")}>
+      <dt className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{label}</dt>
+      <dd className="mt-0.5 text-[13px] leading-snug text-slate-700">{children}</dd>
+    </div>
+  );
 }
 
 function QueueRow({ q, onDecide }: { q: BrainImprovement; onDecide: (id: string, d: "approve" | "amend" | "deny", v?: string) => void }) {

@@ -236,6 +236,33 @@ export interface BrainPipeline {
   queue: BrainImprovement[];
 }
 
+// Per-student personalization (Phase A Claude+context / Phase B LoRA). Backs the console's
+// Personalization tab. Mirrors the server shapes in services/brain/personalization.ts.
+export interface ProfileFactsView {
+  functioningLevel: string;
+  subjects: string[];
+  accommodations: string[];
+  sensory: [string, string][];
+  tutors: string[];
+  memories: string[];
+  strategies: { action: string; successRate: number; samples: number }[];
+  goals: { domain: string; text: string; target: string }[];
+}
+export interface LoraReadiness {
+  learnerId: ID; samples: number; accepted: number; threshold: number;
+  minReward: number; ready: boolean; recommendation: string;
+}
+export type AdapterStatus = "pending" | "training" | "ready" | "failed";
+export interface LearnerAdapterView { status: AdapterStatus; adapterId: string; baseModel: string; datasetSize: number }
+export interface Personalization {
+  version: number; cacheKey: string; profileText: string;
+  facts: ProfileFactsView; readiness: LoraReadiness; adapter: LearnerAdapterView | null;
+}
+export interface LoraTrainResult {
+  status: "not_ready" | "deferred" | "submitted" | "error";
+  reason?: string; jobRef?: string; datasetSize?: number; readiness: LoraReadiness;
+}
+
 // ============================================================================
 // Special Needs interventions (S4) — dyslexia · SLP · EF · SEL. Backs SpecialNeeds.dc.html.
 // Learner-facing; attempts feed mastery + the IEP. Dignity-first, no surveillance.
