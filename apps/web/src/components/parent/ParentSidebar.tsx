@@ -62,13 +62,13 @@ export function ParentSidebar({ user }: { user: User }) {
         </div>
         <div className="mt-2 flex flex-col">
           <Link
-            href="/parent/settings"
+            href="/help"
             className="rounded-lg px-2 py-1.5 text-left text-[12.5px] font-bold text-muted-strong hover:bg-surface"
           >
             {ts("getSupport")}
           </Link>
           <Link
-            href="/parent/settings"
+            href="/parent/settings?tab=accessibility"
             className="rounded-lg px-2 py-1.5 text-left text-[12.5px] font-bold text-muted-strong hover:bg-surface"
           >
             {ts("accessibilitySettings")}

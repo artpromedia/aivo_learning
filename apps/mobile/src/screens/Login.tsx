@@ -111,7 +111,7 @@ export function Login() {
             </Pressable>
 
             <View style={s.divider}><View style={s.line} /><Text style={s.or}>or</Text><View style={s.line} /></View>
-            <Pressable style={s.sso}><Text style={s.ssoText}>Continue with your school or district SSO</Text></Pressable>
+            <Pressable onPress={() => login(role)} accessibilityRole="button" style={s.sso}><Text style={s.ssoText}>Continue with your school or district SSO</Text></Pressable>
             <Pressable onPress={() => setView("signup")} style={s.newAcct}>
               <Text style={s.newAcctText}>New to AIVO? <Text style={{ color: C.primary, fontWeight: "800" }}>Create an account</Text></Text>
             </Pressable>

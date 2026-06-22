@@ -5,6 +5,7 @@ import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { useApp } from "@mobile/AppContext";
 import { Icon } from "@mobile/icons";
 import { BackToHome } from "@mobile/components/LearnerBits";
+import { speak, stopSpeaking } from "@mobile/speak";
 
 const CLOUD = require("@assets/cloud-coach.png");
 
@@ -28,6 +29,17 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   const { setScreen } = useApp();
   const [picked, setPicked] = React.useState<number | null>(null);
   const [reply, setReply] = React.useState<string | null>(null);
+  // Real text-to-speech (expo-speech). The "playing…" chip tracks the active utterance and
+  // clears on done; a safety timeout guards against a missing onDone on some platforms.
+  const [playing, setPlaying] = React.useState<"read" | "again" | null>(null);
+  const playTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  React.useEffect(() => () => { if (playTimer.current) clearTimeout(playTimer.current); stopSpeaking(); }, []);
+  const play = (which: "read" | "again") => {
+    if (playTimer.current) clearTimeout(playTimer.current);
+    setPlaying(which);
+    speak(`${PROMPT} ${SUBPROMPT}`, { onDone: () => setPlaying(null) });
+    playTimer.current = setTimeout(() => setPlaying(null), 10000);
+  };
 
   const onChip = (key: string, r: string) => { if (key === "break") setScreen("calm"); else setReply(r); };
 
@@ -53,8 +65,16 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         <Text style={s.prompt}>{PROMPT}</Text>
         <Text style={s.subPrompt}>{SUBPROMPT}</Text>
         <View style={s.miniChips}>
-          <View style={s.miniChip}><Text style={s.miniChipText}>🔊 Read aloud</Text></View>
-          <View style={s.miniChip}><Text style={s.miniChipText}>↻ Hear again</Text></View>
+          <Pressable onPress={() => play("read")} disabled={playing !== null} accessibilityRole="button"
+            accessibilityLabel="Read aloud" accessibilityState={{ busy: playing === "read" }}
+            style={[s.miniChip, playing === "read" && s.miniChipOn]}>
+            <Text style={[s.miniChipText, playing === "read" && s.miniChipTextOn]}>{playing === "read" ? "🔊 Playing…" : "🔊 Read aloud"}</Text>
+          </Pressable>
+          <Pressable onPress={() => play("again")} disabled={playing !== null} accessibilityRole="button"
+            accessibilityLabel="Hear again" accessibilityState={{ busy: playing === "again" }}
+            style={[s.miniChip, playing === "again" && s.miniChipOn]}>
+            <Text style={[s.miniChipText, playing === "again" && s.miniChipTextOn]}>{playing === "again" ? "↻ Playing…" : "↻ Hear again"}</Text>
+          </Pressable>
         </View>
       </View>
     </View>
@@ -145,7 +165,9 @@ const s = StyleSheet.create({
   subPrompt: { fontSize: 15.5, color: C.ink2, marginTop: 6, fontFamily: FONT.body },
   miniChips: { flexDirection: "row", gap: 7, marginTop: 12 },
   miniChip: { backgroundColor: C.primaryWash2, borderRadius: RADIUS.pill, paddingHorizontal: 11, paddingVertical: 6 },
+  miniChipOn: { backgroundColor: C.primary },
   miniChipText: { fontSize: 12, fontWeight: "700", color: C.primary },
+  miniChipTextOn: { color: "#fff" },
   choice: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#fff", borderWidth: 1.5, borderColor: "#EFEAFA", borderRadius: RADIUS.md, paddingHorizontal: 16, paddingVertical: 15 },
   choiceCorrect: { borderColor: C.green, backgroundColor: "#F1FBF6" },
   choiceWrong: { backgroundColor: "#FBFAFE" },

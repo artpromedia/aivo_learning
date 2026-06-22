@@ -6,6 +6,7 @@ import type { User } from "@/lib/contracts/types";
 import { signOutAction } from "@/lib/auth/actions";
 import { roleLabelKey } from "@/lib/auth/roles";
 import { Avatar } from "@/components/primitives/Avatar";
+import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { Sidebar } from "./Sidebar";
 import type { NavGroup } from "./nav-config";
 
@@ -34,6 +35,7 @@ export async function RoleAppShell({ navGroup, user, areaLabel, children }: Role
             >
               {t("auth.shell.openDesignSystem")}
             </Link>
+            <LanguageSwitcher variant="light" />
             <div className="hidden text-right sm:block">
               <div className="text-sm font-extrabold leading-tight text-ink">{user.name}</div>
               <div className="text-xs text-muted">{roleLabel}</div>

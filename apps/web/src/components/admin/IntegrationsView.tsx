@@ -11,6 +11,7 @@ import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import type { IntegrationsData, RosterConnection, WritebackConnector, SubgroupOutcome, DataExport, EnterpriseKpi } from "@/lib/contracts/types";
 import { cn } from "@/lib/cn";
+import { Modal } from "@/components/primitives/Modal";
 import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -99,9 +100,10 @@ function RosterCard({ c }: { c: RosterConnection }) {
   const t = useTranslations("integrations");
   const { toast } = useToast();
   const [connected, setConnected] = React.useState(c.connected);
+  const [detailOpen, setDetailOpen] = React.useState(false);
   const onClick = () => {
     if (!connected) { setConnected(true); void api.connectIntegration(c.id); toast(t("toast.connected", { name: c.name }), { tone: "success" }); }
-    else toast(c.name);
+    else setDetailOpen(true);
   };
   return (
     <Card>
@@ -127,7 +129,30 @@ function RosterCard({ c }: { c: RosterConnection }) {
           <span className="flex items-center gap-1.5 font-bold text-emerald-600"><span className="size-1.5 rounded-full bg-emerald-500" />{t("healthy")}</span>
         </div>
       )}
+
+      <Modal
+        open={detailOpen}
+        onClose={() => setDetailOpen(false)}
+        title={c.name}
+        description={c.detail}
+        icon={<span className="grid size-11 place-items-center rounded-[12px] font-heading text-[15px] font-bold text-white" style={{ background: c.brand }}>{c.mark}</span>}
+      >
+        <dl className="flex flex-col gap-1.5 text-left text-[13px]">
+          <DetailRow k={t("connected")} v={connected ? t("connected") : t("notConnected")} />
+          <DetailRow k={t("recordsLabel")} v={c.records ?? "—"} />
+          {c.lastSync && <DetailRow k={t("lastSync")} v={c.lastSync} />}
+          <DetailRow k="Status" v={t("healthy")} vClass="text-emerald-600" />
+        </dl>
+      </Modal>
     </Card>
+  );
+}
+function DetailRow({ k, v, vClass }: { k: string; v: string; vClass?: string }) {
+  return (
+    <div className="flex justify-between gap-4 border-b border-[#F4F5F8] py-2 last:border-0">
+      <span className="text-[#64748B]">{k}</span>
+      <span className={cn("font-bold text-[#1E293B]", vClass)}>{v}</span>
+    </div>
   );
 }
 
@@ -150,8 +175,14 @@ function WritebackCard({ w }: { w: WritebackConnector }) {
 
 function AnalyticsTab({ d }: { d: IntegrationsData }) {
   const t = useTranslations("integrations");
+  const tc = useTranslations("common");
   const { toast } = useToast();
   const a = d.analytics;
+  const saveScheduled = async (enabled: boolean) => {
+    const r = await api.setScheduledExports(enabled);
+    if (r.status === "success") toast(tc("states.savedToast"), { tone: "success" });
+    else toast(tc("states.errorTitle"), { tone: "error" });
+  };
   return (
     <>
       <div className="mb-[18px] grid grid-cols-2 gap-3.5 sm:grid-cols-4">
@@ -194,7 +225,7 @@ function AnalyticsTab({ d }: { d: IntegrationsData }) {
                 <div className="text-[13.5px] font-extrabold text-[#1E293B]">{t("scheduledTitle")}</div>
                 <div className="text-xs text-[#94A3B8]">{t("scheduledSub")}</div>
               </div>
-              <Toggle initial label={t("scheduledTitle")} />
+              <Toggle initial label={t("scheduledTitle")} onToggle={saveScheduled} />
             </div>
           </Card>
         </div>
@@ -250,10 +281,10 @@ function Kpi({ k }: { k: EnterpriseKpi }) {
     </div>
   );
 }
-function Toggle({ initial, label }: { initial?: boolean; label: string }) {
+function Toggle({ initial, label, onToggle }: { initial?: boolean; label: string; onToggle?: (next: boolean) => void }) {
   const [on, setOn] = React.useState(!!initial);
   return (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => setOn(!on)}
+    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => { const next = !on; setOn(next); onToggle?.(next); }}
       className={cn("relative h-6 w-[42px] shrink-0 rounded-pill transition-colors", on ? "bg-primary" : "bg-[#CBD5E1]")}>
       <span className={cn("absolute top-0.5 size-5 rounded-full bg-white transition-all", on ? "right-0.5" : "left-0.5")} />
     </button>

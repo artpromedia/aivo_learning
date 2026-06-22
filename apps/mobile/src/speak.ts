@@ -1,27 +1,40 @@
-import { Platform } from "react-native";
+import * as Speech from "expo-speech";
 
 /**
- * Audio-first speech. Uses the Web Speech API on web; on native this is the seam where
- * expo-speech would be wired (kept dependency-free here). Safe no-op if unsupported.
+ * Audio-first speech via expo-speech — real text-to-speech on native iOS/Android and on web.
+ * A calmer rate/pitch suits younger learners. Safe to call anywhere; empty text is a no-op.
  */
-export function speak(text: string) {
+export interface SpeakOptions {
+  rate?: number;
+  pitch?: number;
+  language?: string;
+  onStart?: () => void;
+  /** Fires when speech finishes, is stopped, or errors — good for clearing a "playing" state. */
+  onDone?: () => void;
+}
+
+export function speak(text: string, opts: SpeakOptions = {}): void {
   if (!text) return;
-  if (Platform.OS === "web" && typeof window !== "undefined" && (window as any).speechSynthesis) {
-    try {
-      const synth = (window as any).speechSynthesis;
-      synth.cancel();
-      const u = new (window as any).SpeechSynthesisUtterance(text);
-      u.rate = 0.96;
-      u.pitch = 1.05;
-      synth.speak(u);
-    } catch {
-      /* ignore */
-    }
+  try {
+    Speech.stop(); // never overlap utterances
+    Speech.speak(text, {
+      rate: opts.rate ?? 0.96,
+      pitch: opts.pitch ?? 1.05,
+      language: opts.language,
+      onStart: opts.onStart,
+      onDone: opts.onDone,
+      onStopped: opts.onDone,
+      onError: opts.onDone,
+    });
+  } catch {
+    opts.onDone?.();
   }
 }
 
-export function stopSpeaking() {
-  if (Platform.OS === "web" && typeof window !== "undefined" && (window as any).speechSynthesis) {
-    try { (window as any).speechSynthesis.cancel(); } catch { /* ignore */ }
+export function stopSpeaking(): void {
+  try {
+    Speech.stop();
+  } catch {
+    /* ignore */
   }
 }

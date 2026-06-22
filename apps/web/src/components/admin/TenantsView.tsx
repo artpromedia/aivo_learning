@@ -21,7 +21,12 @@ export function TenantsView() {
   const tv = useTranslations("admin");
   const tc = useTranslations("common");
   const tenants = useResult(() => api.listTenants(), []);
-  const [managing, setManaging] = React.useState<AdminTenant | null>(null);
+  const [active, setActive] = React.useState<AdminTenant | null>(null);
+
+  const openTenant = (row: AdminTenant) => {
+    setActive(row);
+    void api.viewTenant(row.id);
+  };
 
   return (
     <div>
@@ -47,19 +52,38 @@ export function TenantsView() {
               <span className="text-[13.5px] font-bold text-ink">{row.learners}</span>
               <span className="text-[13.5px] font-bold text-ink">{row.mrr}</span>
               <span><span className={cn("rounded-pill px-2.5 py-1 text-[11.5px] font-extrabold", STATUS_TONE[row.status])}>{ts(row.status)}</span></span>
-              <button type="button" onClick={() => setManaging(row)} className="justify-self-end rounded-[9px] border border-default bg-card px-3.5 py-1.5 text-[12.5px] font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{tv("view")}</button>
+              <button type="button" onClick={() => openTenant(row)} className="justify-self-end rounded-[9px] border border-default bg-card px-3.5 py-1.5 text-[12.5px] font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{tv("view")}</button>
             </div>
           ))}
         </div>
       )}
 
       <Modal
-        open={managing !== null}
-        onClose={() => setManaging(null)}
-        title={managing ? tv("modals.viewTitle", { name: managing.name }) : undefined}
-        description={managing ? tv("modals.managingToast", { name: managing.name }) : undefined}
-        footer={<button type="button" onClick={() => setManaging(null)} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{tv("modals.close")}</button>}
-      />
+        open={!!active}
+        onClose={() => setActive(null)}
+        title={active ? tv("modals.viewTitle", { name: active.name }) : ""}
+        description={active?.id}
+      >
+        {active && (
+          <dl className="flex flex-col text-left text-[13.5px]">
+            <DetailRow k={tcol("type")} v={active.type} />
+            <DetailRow k={tcol("learners")} v={active.learners} />
+            <DetailRow k={tcol("mrr")} v={active.mrr} />
+            <DetailRow
+              k={tcol("status")}
+              v={<span className={cn("rounded-pill px-2.5 py-1 text-[11.5px] font-extrabold", STATUS_TONE[active.status])}>{ts(active.status)}</span>}
+            />
+          </dl>
+        )}
+      </Modal>
+    </div>
+  );
+}
+function DetailRow({ k, v }: { k: string; v: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-4 border-b border-subtle py-2.5 last:border-0">
+      <span className="text-muted">{k}</span>
+      <span className="font-bold text-ink">{v}</span>
     </div>
   );
 }

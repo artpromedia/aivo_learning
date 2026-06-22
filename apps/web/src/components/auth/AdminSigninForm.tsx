@@ -6,13 +6,11 @@ import { useTranslations } from "next-intl";
 import { Mail, Building2, ShieldCheck } from "lucide-react";
 import { signInWithRole } from "@/lib/auth/actions";
 import { Input, Label } from "@/components/primitives/Input";
-import { useToast } from "@/components/primitives/Toast";
 import { PasswordInput } from "./PasswordInput";
 import { AuthSubmitButton } from "./AuthSubmitButton";
 
 export function AdminSigninForm() {
   const t = useTranslations("auth");
-  const { toast } = useToast();
 
   return (
     <>
@@ -53,14 +51,16 @@ export function AdminSigninForm() {
         <span className="h-px flex-1 bg-slate-200" />
       </div>
 
-      <button
-        type="button"
-        onClick={() => toast(t("admin.orgSso"))}
-        className="mb-4 flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-input border-[1.5px] border-primary-light/60 bg-card px-4 font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-      >
-        <Building2 className="size-[18px]" aria-hidden />
-        {t("admin.orgSso")}
-      </button>
+      <form action={signInWithRole} className="mb-4">
+        <input type="hidden" name="role" value="platform_admin" />
+        <button
+          type="submit"
+          className="flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-input border-[1.5px] border-primary-light/60 bg-card px-4 font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        >
+          <Building2 className="size-[18px]" aria-hidden />
+          {t("admin.orgSso")}
+        </button>
+      </form>
 
       <div className="flex items-center gap-3 rounded-input border border-teal-100 bg-teal-50 px-4 py-3">
         <ShieldCheck className="size-5 shrink-0 text-teal-600" aria-hidden />

@@ -152,6 +152,33 @@
 :root[lang="hi"] { --font-heading: "Noto Sans Devanagari","Nirmala UI","Mangal",var(--font-rubik),sans-serif; --font-body: "Noto Sans Devanagari","Nirmala UI","Mangal",var(--font-nunito),sans-serif; }
 
 /* =========================================================================
+   Sensory display modes  (data-sensory on <html>; see src/lib/sensory.ts)
+   calm = default. standard = brighter/cooler. focus = low-stimulation.
+   ========================================================================= */
+:root[data-sensory="standard"] {
+  --canvas:        #FFFFFF;
+  --canvas-cool:   #FBFCFE;
+  --aivo-surface:  #F4F7FB;
+}
+:root[data-sensory="focus"] {
+  --canvas:        #F3F2EF;
+  --canvas-cool:   #F0EFF4;
+  --aivo-surface:  #ECEBE7;
+  --aivo-surface-hover: #E6E5E0;
+  /* soften depth cues */
+  --shadow-card:   0 0 0 1px rgba(15, 23, 42, 0.05);
+  --shadow-purple: 0 6px 16px -10px rgba(88, 28, 135, 0.18);
+}
+/* Focus mode quiets non-essential motion (helpful for sensory sensitivity). */
+:root[data-sensory="focus"] *,
+:root[data-sensory="focus"] *::before,
+:root[data-sensory="focus"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+/* =========================================================================
    Base
    ========================================================================= */
 @layer base {

@@ -2,11 +2,13 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import type { Session } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { weekdayShort, dayOfMonth, formatTime } from "@/lib/time";
 import { Modal } from "@/components/primitives/Modal";
+import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -19,9 +21,19 @@ const initials = (name: string) => name.split(/\s+/).slice(0, 2).map((w) => w[0]
 export default function TherapistSessionsPage() {
   const t = useTranslations("therapist.sessions");
   const tc = useTranslations("common");
+  const { toast } = useToast();
   const sessions = useResult(() => api.listTherapySessions(THERAPIST_ID), []);
   const rows = [...(sessions.data ?? [])].sort((a, b) => +new Date(b.startsAt) - +new Date(a.startsAt));
-  const [selected, setSelected] = React.useState<(typeof rows)[number] | null>(null);
+
+  const [active, setActive] = React.useState<Session | null>(null);
+  const [notes, setNotes] = React.useState("");
+  const activeUpcoming = active ? Date.parse(active.startsAt) >= REF : false;
+
+  const openSession = (s: Session) => { setActive(s); setNotes(""); };
+  const saveNote = () => {
+    setActive(null);
+    toast(tc("states.savedToast"), { tone: "success" });
+  };
 
   return (
     <div>
@@ -52,7 +64,7 @@ export default function TherapistSessionsPage() {
                   <span className={cn("hidden shrink-0 rounded-pill px-2.5 py-1 text-[11px] font-extrabold sm:inline-block", upcoming ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-600")}>
                     {upcoming ? t("upcoming") : t("done")}
                   </span>
-                  <button type="button" onClick={() => setSelected(s)} className="shrink-0 rounded-[10px] border border-subtle bg-card px-4 py-2.5 text-[13px] font-extrabold text-pink-700 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <button type="button" onClick={() => openSession(s)} className="shrink-0 rounded-[10px] border border-subtle bg-card px-4 py-2.5 text-[13px] font-extrabold text-pink-700 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                     {upcoming ? t("prep") : t("note")}
                   </button>
                 </div>
@@ -62,14 +74,26 @@ export default function TherapistSessionsPage() {
         )}
       </div>
 
-      <Modal open={selected !== null} onClose={() => setSelected(null)} title={selected?.title}
-        footer={<button type="button" onClick={() => setSelected(null)} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{tc("actions.done")}</button>}>
-        {selected && (
-          <div className="flex flex-col gap-1.5 text-[13px] text-muted">
-            <div>{formatTime(selected.startsAt)}</div>
-            <div>{selected.focus}</div>
-          </div>
-        )}
+      <Modal
+        open={active !== null}
+        onClose={() => setActive(null)}
+        title={active ? `${activeUpcoming ? t("prep") : t("note")} · ${active.title}` : undefined}
+        description={active ? `${formatTime(active.startsAt)}${active.focus ? ` · ${active.focus}` : ""}` : undefined}
+        footer={
+          <>
+            <button type="button" onClick={() => setActive(null)} className="rounded-[11px] border border-subtle bg-card px-4 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface">{tc("actions.cancel")}</button>
+            <button type="button" onClick={saveNote} className="rounded-[11px] bg-pink-700 px-4 py-2 text-[13px] font-extrabold text-white hover:brightness-105">{tc("actions.save")}</button>
+          </>
+        }
+      >
+        <label className="mb-2 block text-[13px] font-extrabold text-slate-700">{t("note")}</label>
+        <textarea
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          rows={5}
+          placeholder={activeUpcoming ? "Prep notes for this session…" : "Session notes…"}
+          className="w-full resize-none rounded-[11px] border-[1.5px] border-default bg-card px-3.5 py-2.5 text-[15px] text-ink outline-none placeholder:text-muted-faint focus-within:border-primary focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15"
+        />
       </Modal>
     </div>
   );

@@ -28,12 +28,14 @@ import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/time";
+import { downloadPdf, downloadCsv, downloadJson } from "@/lib/download";
 import { useToast } from "@/components/primitives/Toast";
+import { Modal } from "@/components/primitives/Modal";
+import { Input, Label } from "@/components/primitives/Input";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { SavedBanner, PaymentFailed } from "@/components/states/Banners";
 import { ConfirmDialog } from "@/components/states/ConfirmDialog";
-import { Modal } from "@/components/primitives/Modal";
 import { useParentLearners } from "../ParentLearnerContext";
 
 type Tab = "account" | "accessibility" | "notifications" | "privacy" | "billing" | "team" | "security";
@@ -147,12 +149,31 @@ function Panel({ children }: { children: React.ReactNode }) {
 function ProfilePanel({ user, goTab }: { user: User; goTab: (t: Tab) => void }) {
   const t = useTranslations("parent.settings.account.profile");
   const tp = useTranslations("parent.settings.account.privacyCard");
+  const tc = useTranslations("common");
   const { toast } = useToast();
-  const [editing, setEditing] = React.useState(false);
+  const [profile, setProfile] = React.useState({ name: user.name, phone: t("phoneValue"), email: user.email });
+  const [editOpen, setEditOpen] = React.useState(false);
+  const [draft, setDraft] = React.useState(profile);
+  const [saving, setSaving] = React.useState(false);
+
+  const openEdit = () => { setDraft(profile); setEditOpen(true); };
+  const save = async () => {
+    setSaving(true);
+    const r = await api.updateProfile({ name: draft.name, email: draft.email, phone: draft.phone });
+    setSaving(false);
+    if (r.status === "success") {
+      setProfile(draft);
+      setEditOpen(false);
+      toast(tc("states.savedToast"), { tone: "success" });
+    } else {
+      toast("Something went wrong", { tone: "error" });
+    }
+  };
+
   const fields = [
-    { label: t("fullName"), value: user.name },
-    { label: t("phone"), value: t("phoneValue") },
-    { label: t("email"), value: user.email },
+    { label: t("fullName"), value: profile.name },
+    { label: t("phone"), value: profile.phone },
+    { label: t("email"), value: profile.email },
     { label: t("role"), value: t("roleValue") },
   ];
   return (
@@ -163,7 +184,7 @@ function ProfilePanel({ user, goTab }: { user: User; goTab: (t: Tab) => void }) 
             <div className="font-heading text-[17px] font-bold text-ink">{t("title")}</div>
             <div className="mt-0.5 text-[13px] text-muted">{t("desc")}</div>
           </div>
-          <button type="button" onClick={() => setEditing(true)} className="inline-flex items-center gap-1.5 rounded-[11px] border border-subtle bg-card px-3.5 py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <button type="button" onClick={openEdit} className="inline-flex items-center gap-1.5 rounded-[11px] border border-subtle bg-card px-3.5 py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <Pencil className="size-[15px]" aria-hidden /> {t("edit")}
           </button>
         </div>
@@ -180,6 +201,35 @@ function ProfilePanel({ user, goTab }: { user: User; goTab: (t: Tab) => void }) 
             ))}
           </div>
         </div>
+
+        <Modal
+          open={editOpen}
+          onClose={() => setEditOpen(false)}
+          title={t("edit")}
+          description={t("desc")}
+          size="md"
+          footer={
+            <>
+              <button type="button" onClick={save} disabled={saving} className="rounded-xl bg-gradient-primary px-5 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{tc("actions.save")}</button>
+              <button type="button" onClick={() => setEditOpen(false)} className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{tc("actions.cancel")}</button>
+            </>
+          }
+        >
+          <div className="flex flex-col gap-3.5">
+            <div>
+              <Label htmlFor="profile-name">{t("fullName")}</Label>
+              <Input id="profile-name" value={draft.name} onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} />
+            </div>
+            <div>
+              <Label htmlFor="profile-phone">{t("phone")}</Label>
+              <Input id="profile-phone" type="tel" value={draft.phone} onChange={(e) => setDraft((d) => ({ ...d, phone: e.target.value }))} />
+            </div>
+            <div>
+              <Label htmlFor="profile-email">{t("email")}</Label>
+              <Input id="profile-email" type="email" value={draft.email} onChange={(e) => setDraft((d) => ({ ...d, email: e.target.value }))} />
+            </div>
+          </div>
+        </Modal>
         <div className="my-5 h-px bg-subtle" />
         <div className="mb-3.5 font-heading text-[15px] font-bold text-ink">{t("langRegionTitle")}</div>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -202,17 +252,6 @@ function ProfilePanel({ user, goTab }: { user: User; goTab: (t: Tab) => void }) 
           {tp("review")} →
         </button>
       </div>
-      <Modal open={editing} onClose={() => setEditing(false)} title={t("title")} description={t("desc")}
-        footer={<button type="button" onClick={() => { toast(t("edit"), { tone: "success" }); setEditing(false); }} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{t("edit")}</button>}>
-        <div className="flex flex-col gap-3">
-          {fields.map((f) => (
-            <label key={f.label} className="block">
-              <span className="mb-1 block text-xs font-bold text-muted-faint">{f.label}</span>
-              <input defaultValue={f.value} className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
-            </label>
-          ))}
-        </div>
-      </Modal>
     </>
   );
 }
@@ -254,14 +293,52 @@ function FamilyOverviewCard() {
   );
 }
 
+type Guardian = { initials: string; name: string; meta: string; badge: string; badgeClass: string; bg: string };
+
 function FamilyPanel() {
   const t = useTranslations("parent.settings.account.family");
+  const tc = useTranslations("common");
   const { toast } = useToast();
-  const [adding, setAdding] = React.useState(false);
-  const guardians = [
+  const [guardians, setGuardians] = React.useState<Guardian[]>([
     { initials: "SH", name: "Sarah Hamilton", meta: `${t("primaryParent")} · sarah.hamilton@email.com`, badge: t("you"), badgeClass: "bg-primary/10 text-primary-dark", bg: "bg-emerald-500" },
     { initials: "MH", name: "Michael Hamilton", meta: `${t("parent")} · m.hamilton@email.com`, badge: t("invited"), badgeClass: "bg-surface text-amber-700", bg: "bg-sky-500" },
-  ];
+  ]);
+  const [open, setOpen] = React.useState(false);
+  const [email, setEmail] = React.useState("");
+  const [role, setRole] = React.useState("parent");
+  const [sending, setSending] = React.useState(false);
+
+  const invite = async () => {
+    const value = email.trim();
+    if (!value || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      toast(tc("validation.email"), { tone: "error" });
+      return;
+    }
+    setSending(true);
+    const r = await api.inviteGuardian(value, role);
+    setSending(false);
+    if (r.status === "success") {
+      const roleLabel = role === "caregiver" ? t("parent") : t(role as "parent");
+      setGuardians((g) => [
+        ...g,
+        {
+          initials: value.slice(0, 2).toUpperCase(),
+          name: value,
+          meta: `${roleLabel} · ${value}`,
+          badge: t("invited"),
+          badgeClass: "bg-surface text-amber-700",
+          bg: "bg-violet-500",
+        },
+      ]);
+      setOpen(false);
+      setEmail("");
+      setRole("parent");
+      toast(tc("states.savedToast"), { tone: "success" });
+    } else {
+      toast("Something went wrong", { tone: "error" });
+    }
+  };
+
   return (
     <Panel>
       <div className="font-heading text-[17px] font-bold text-ink">{t("title")}</div>
@@ -279,9 +356,42 @@ function FamilyPanel() {
           </div>
         ))}
       </div>
-      <button type="button" onClick={() => setAdding(true)} className="mt-3 w-full rounded-xl border-[1.5px] border-dashed border-default bg-surface py-3 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      <button type="button" onClick={() => setOpen(true)} className="mt-3 w-full rounded-xl border-[1.5px] border-dashed border-default bg-surface py-3 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
         {t("addGuardian")}
       </button>
+
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        title={t("addGuardian")}
+        description={t("desc")}
+        size="md"
+        footer={
+          <>
+            <button type="button" onClick={invite} disabled={sending} className="rounded-xl bg-gradient-primary px-5 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{tc("actions.send")}</button>
+            <button type="button" onClick={() => setOpen(false)} className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{tc("actions.cancel")}</button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-3.5">
+          <div>
+            <Label htmlFor="guardian-email">Email</Label>
+            <Input id="guardian-email" type="email" placeholder="name@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+          </div>
+          <div>
+            <Label htmlFor="guardian-role">Role</Label>
+            <select
+              id="guardian-role"
+              value={role}
+              onChange={(e) => setRole(e.target.value)}
+              className="h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3.5 text-[15px] font-semibold text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
+            >
+              <option value="parent">{t("parent")}</option>
+              <option value="caregiver">{t("primaryParent")}</option>
+            </select>
+          </div>
+        </div>
+      </Modal>
       <div className="my-[18px] h-px bg-subtle" />
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
@@ -293,13 +403,6 @@ function FamilyPanel() {
           <div className="text-sm font-bold text-ink">{t("homeRegionValue")}</div>
         </div>
       </div>
-      <Modal open={adding} onClose={() => setAdding(false)} title={t("addGuardian")}
-        footer={<button type="button" onClick={() => { toast(t("addGuardian"), { tone: "success" }); setAdding(false); }} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{t("addGuardian")}</button>}>
-        <div className="flex flex-col gap-3">
-          <label className="block"><span className="mb-1 block text-xs font-bold text-muted-faint">{t("parent")}</span><input className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" /></label>
-          <label className="block"><span className="mb-1 block text-xs font-bold text-muted-faint">Email</span><input type="email" className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" /></label>
-        </div>
-      </Modal>
     </Panel>
   );
 }
@@ -325,15 +428,42 @@ function CommunicationPanel() {
   );
 }
 
+type ConnAccount = { key: "google" | "microsoft" | "clever"; letter: string; tint: string; connectedSub: string; connected: boolean };
+
 function ConnectedPanel() {
   const t = useTranslations("parent.settings.account.connected");
+  const tc = useTranslations("common");
   const { toast } = useToast();
-  const [disconnecting, setDisconnecting] = React.useState<string | null>(null);
-  const accounts = [
-    { key: "google", letter: "G", tint: "bg-red-50 text-red-500", sub: t("googleAccount"), connected: true },
-    { key: "microsoft", letter: "M", tint: "bg-sky-50 text-sky-600", sub: t("notConnected"), connected: false },
-    { key: "clever", letter: "C", tint: "bg-indigo-50 text-indigo-500", sub: t("cleverAccount"), connected: true },
-  ] as const;
+  const [accounts, setAccounts] = React.useState<ConnAccount[]>([
+    { key: "google", letter: "G", tint: "bg-red-50 text-red-500", connectedSub: t("googleAccount"), connected: true },
+    { key: "microsoft", letter: "M", tint: "bg-sky-50 text-sky-600", connectedSub: "outlook@hotmail.com", connected: false },
+    { key: "clever", letter: "C", tint: "bg-indigo-50 text-indigo-500", connectedSub: t("cleverAccount"), connected: true },
+  ]);
+  const [pending, setPending] = React.useState<string | null>(null);
+  const [confirmKey, setConfirmKey] = React.useState<ConnAccount["key"] | null>(null);
+
+  const connect = async (key: ConnAccount["key"]) => {
+    const r = await api.connectAccount(key);
+    if (r.status === "success") {
+      setAccounts((list) => list.map((a) => (a.key === key ? { ...a, connected: true } : a)));
+      toast(tc("states.savedToast"), { tone: "success" });
+    } else {
+      toast("Something went wrong", { tone: "error" });
+    }
+  };
+  const disconnect = async (key: ConnAccount["key"]) => {
+    setPending(key);
+    const r = await api.disconnectAccount(key);
+    setPending(null);
+    setConfirmKey(null);
+    if (r.status === "success") {
+      setAccounts((list) => list.map((a) => (a.key === key ? { ...a, connected: false } : a)));
+      toast(tc("states.savedToast"), { tone: "success" });
+    } else {
+      toast("Something went wrong", { tone: "error" });
+    }
+  };
+
   return (
     <Panel>
       <div className="font-heading text-[17px] font-bold text-ink">{t("title")}</div>
@@ -344,25 +474,30 @@ function ConnectedPanel() {
             <span className={cn("grid size-[38px] shrink-0 place-items-center rounded-[10px] text-base font-extrabold", a.tint)}>{a.letter}</span>
             <div className="min-w-0 flex-1">
               <div className="text-[13.5px] font-extrabold text-ink">{t(a.key)}</div>
-              <div className="text-xs text-muted-faint">{a.sub}</div>
+              <div className="text-xs text-muted-faint">{a.connected ? a.connectedSub : t("notConnected")}</div>
             </div>
             {a.connected ? (
               <>
                 <span className="rounded-pill bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-600">{t("connected")}</span>
-                <button type="button" onClick={() => setDisconnecting(a.key)} className="text-[12.5px] font-extrabold text-error hover:underline">{t("disconnect")}</button>
+                <button type="button" onClick={() => setConfirmKey(a.key)} className="text-[12.5px] font-extrabold text-error hover:underline">{t("disconnect")}</button>
               </>
             ) : (
-              <button type="button" onClick={() => api.connectIntegration(a.key).then(() => toast(t("connected"), { tone: "success" }))} className="rounded-[10px] border border-subtle bg-card px-4 py-2 text-[12.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("connect")}</button>
+              <button type="button" onClick={() => connect(a.key)} className="rounded-[10px] border border-subtle bg-card px-4 py-2 text-[12.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("connect")}</button>
             )}
           </div>
         ))}
       </div>
+
       <ConfirmDialog
-        open={disconnecting !== null}
-        onClose={() => setDisconnecting(null)}
-        onConfirm={() => { toast(t("disconnect"), { tone: "success" }); setDisconnecting(null); }}
+        open={confirmKey !== null}
+        onClose={() => setConfirmKey(null)}
+        onConfirm={() => confirmKey && disconnect(confirmKey)}
         title={t("disconnect")}
+        body={confirmKey ? `${t("disconnect")} ${t(confirmKey)}?` : undefined}
         confirmLabel={t("disconnect")}
+        cancelLabel={tc("actions.cancel")}
+        tone="danger"
+        loading={pending !== null}
       />
     </Panel>
   );
@@ -373,6 +508,24 @@ function ExportPanel({ email }: { email: string }) {
   const [requested, setRequested] = React.useState(false);
   const [include, setInclude] = React.useState<Record<string, boolean>>({ reports: true, iep: true, messages: true, history: false });
   const includeKeys = ["reports", "iep", "messages", "history"] as const;
+  const formats = ["PDF", "CSV", "JSON"] as const;
+  const [format, setFormat] = React.useState(0);
+
+  const requestExport = async () => {
+    setRequested(true);
+    await api.requestDataExport({
+      include: includeKeys.filter((k) => include[k]),
+      format: formats[format],
+    });
+  };
+
+  const downloadRecent = () =>
+    downloadJson("aivo-export.json", {
+      account: email,
+      exportedAt: new Date().toISOString(),
+      include: includeKeys.filter((k) => include[k]),
+    });
+
   return (
     <Panel>
       <div className="font-heading text-[17px] font-bold text-ink">{t("title")}</div>
@@ -403,8 +556,26 @@ function ExportPanel({ email }: { email: string }) {
             })}
           </div>
           <div className="mb-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{t("format")}</div>
-          <div className="mb-4"><Segmented options={["PDF", "CSV", "JSON"]} initial={0} /></div>
-          <button type="button" onClick={() => setRequested(true)} className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-[22px] py-3 font-heading text-[14.5px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <div className="mb-4" role="radiogroup">
+            <div className="inline-flex rounded-[10px] bg-primary/10 p-[3px]">
+              {formats.map((o, i) => (
+                <button
+                  key={o}
+                  type="button"
+                  role="radio"
+                  aria-checked={format === i}
+                  onClick={() => setFormat(i)}
+                  className={cn(
+                    "rounded-lg px-3.5 py-1.5 text-[12.5px] font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                    format === i ? "bg-primary text-white" : "text-primary",
+                  )}
+                >
+                  {o}
+                </button>
+              ))}
+            </div>
+          </div>
+          <button type="button" onClick={requestExport} className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-[22px] py-3 font-heading text-[14.5px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
             <Download className="size-4" aria-hidden /> {t("requestExport")}
           </button>
         </>
@@ -415,7 +586,7 @@ function ExportPanel({ email }: { email: string }) {
         <div className="text-[13px] font-bold text-ink">{t("export1")}</div>
         <div className="flex items-center gap-3">
           <span className="rounded-pill bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-600">{t("ready")}</span>
-          <button type="button" className="text-[12.5px] font-extrabold text-primary hover:underline">{t("download")}</button>
+          <button type="button" onClick={downloadRecent} className="text-[12.5px] font-extrabold text-primary hover:underline">{t("download")}</button>
         </div>
       </div>
       <div className="flex items-center justify-between py-2.5">
@@ -470,7 +641,6 @@ function DeletePanel({ goTab }: { goTab: (t: Tab) => void }) {
 
 function AccountRail({ name, goTab }: { name: string; goTab: (t: Tab) => void }) {
   const t = useTranslations("parent.settings.account.rail");
-  const { toast } = useToast();
   const rows = [
     { label: t("textSize"), value: t("textSizeValue") },
     { label: t("textSpacing"), value: t("textSpacingValue") },
@@ -707,7 +877,7 @@ function BillingOverview({ b, name, go, tenantId }: { b: BillingState; name: str
             <div className="text-[13px] font-bold text-ink">{d} · {t("planName")}</div>
             <div className="flex items-center gap-3">
               <span className="text-[13px] font-extrabold text-ink">$19.00</span>
-              <button type="button" onClick={() => api.exportData("receipt").then((r) => { if (r.status === "success" && r.data?.url) window.open(r.data.url, "_blank", "noopener"); else toast(t("receipt")); })} className="text-[12.5px] font-extrabold text-primary hover:underline">{t("receipt")}</button>
+              <button type="button" onClick={() => downloadPdf(`receipt-${d}.pdf`, "AIVO Receipt", [d, "AIVO Family Plan", "$19.00"])} className="text-[12.5px] font-extrabold text-primary hover:underline">{t("receipt")}</button>
             </div>
           </div>
         ))}
@@ -790,15 +960,20 @@ function ManagePlan({ back }: { back: () => void }) {
 function InvoicesView({ tenantId, back }: { tenantId: string; back: () => void }) {
   const t = useTranslations("parent.settings.billing");
   const tc = useTranslations("common");
-  const { toast } = useToast();
   const invoices = useResult(() => api.listInvoices(tenantId), [tenantId]);
+  const desc = t("invoiceDesc");
+  const paidLabel = t("paid");
+  const downloadAll = () => {
+    const rows = (invoices.data ?? []).map((inv) => [formatDate(inv.date), desc, inv.amount, paidLabel]);
+    downloadCsv("invoices.csv", [t("colDate"), t("colDesc"), t("colAmount"), t("colStatus")], rows);
+  };
   return (
     <>
       <BackBtn label={t("backToBilling")} onClick={back} />
       <Panel>
         <div className="mb-1.5 flex items-center justify-between gap-3">
           <div className="font-heading text-[17px] font-bold text-ink">{t("invoicesTitle")}</div>
-          <button type="button" onClick={() => api.exportData("invoices").then((r) => { if (r.status === "success" && r.data?.url) window.open(r.data.url, "_blank", "noopener"); else toast(t("downloadAll")); })} className="inline-flex items-center gap-1.5 rounded-[10px] border border-subtle bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <button type="button" onClick={downloadAll} disabled={invoices.status !== "success"} className="inline-flex items-center gap-1.5 rounded-[10px] border border-subtle bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-muted-strong hover:bg-surface disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <Download className="size-3.5" aria-hidden /> {t("downloadAll")}
           </button>
         </div>
@@ -813,7 +988,7 @@ function InvoicesView({ tenantId, back }: { tenantId: string; back: () => void }
             <span className="text-muted">{t("invoiceDesc")}</span>
             <span className="font-extrabold text-ink">{inv.amount}</span>
             <span><span className="rounded-pill bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-600">{t("paid")}</span></span>
-            <button type="button" onClick={() => { if (inv.pdfUrl) window.open(inv.pdfUrl, "_blank", "noopener"); else toast(t("pdf")); }} className="text-left text-[12.5px] font-extrabold text-primary hover:underline">{t("pdf")}</button>
+            <button type="button" onClick={() => downloadPdf(`invoice-${formatDate(inv.date)}.pdf`, "AIVO Invoice", [formatDate(inv.date), desc, inv.amount, paidLabel])} className="text-left text-[12.5px] font-extrabold text-primary hover:underline">{t("pdf")}</button>
           </div>
         ))}
       </Panel>
@@ -928,9 +1103,91 @@ function TeamTab({ learnerId, name }: { learnerId: string; name: string }) {
 /* ============================= SECURITY ============================== */
 function SecurityTab() {
   const t = useTranslations("parent.settings.security");
+  const tc = useTranslations("common");
   const { toast } = useToast();
-  const [signOut, setSignOut] = React.useState<null | "device" | "all">(null);
-  const [secModal, setSecModal] = React.useState<null | "change" | "manage">(null);
+
+  // sessions (local state so "sign out" can remove a row)
+  const [sessions, setSessions] = React.useState([
+    { id: "this-device", icon: Monitor, name: t("device1"), meta: t("device1Meta"), current: true },
+    { id: "iphone", icon: Smartphone, name: t("device2"), meta: t("device2Meta"), current: false },
+  ]);
+  const [signOutId, setSignOutId] = React.useState<string | null>(null);
+  const [signOutAllOpen, setSignOutAllOpen] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
+
+  // change password
+  const [pwOpen, setPwOpen] = React.useState(false);
+  const [pw, setPw] = React.useState({ current: "", next: "", confirm: "" });
+  const [pwError, setPwError] = React.useState("");
+  const [pwSaving, setPwSaving] = React.useState(false);
+
+  // two-factor
+  const [twoFactorOn, setTwoFactorOn] = React.useState(true);
+  const [tfOpen, setTfOpen] = React.useState(false);
+  const [tfSecret, setTfSecret] = React.useState("");
+  const [tfSaving, setTfSaving] = React.useState(false);
+
+  const openPw = () => { setPw({ current: "", next: "", confirm: "" }); setPwError(""); setPwOpen(true); };
+  const submitPw = async () => {
+    if (!pw.current || !pw.next) { setPwError(tc("validation.required")); return; }
+    if (pw.next.length < 8) { setPwError("Password must be at least 8 characters."); return; }
+    if (pw.next !== pw.confirm) { setPwError("Passwords don’t match."); return; }
+    setPwError("");
+    setPwSaving(true);
+    const r = await api.changePassword(pw.current, pw.next);
+    setPwSaving(false);
+    if (r.status === "success") {
+      setPwOpen(false);
+      toast(tc("states.savedToast"), { tone: "success" });
+    } else {
+      toast("Something went wrong", { tone: "error" });
+    }
+  };
+
+  const openTwoFactor = async () => {
+    setTfOpen(true);
+    setTfSecret("");
+    const r = await api.setupTwoFactor();
+    if (r.status === "success" && r.data) setTfSecret(r.data.secret);
+  };
+  const confirmTwoFactor = async () => {
+    setTfSaving(true);
+    const r = await api.setTwoFactor(true);
+    setTfSaving(false);
+    if (r.status === "success") {
+      setTwoFactorOn(true);
+      setTfOpen(false);
+      toast(tc("states.savedToast"), { tone: "success" });
+    } else {
+      toast("Something went wrong", { tone: "error" });
+    }
+  };
+
+  const doSignOut = async (id: string) => {
+    setBusy(true);
+    const r = await api.signOutSession(id);
+    setBusy(false);
+    setSignOutId(null);
+    if (r.status === "success") {
+      setSessions((list) => list.filter((s) => s.id !== id));
+      toast(tc("states.savedToast"), { tone: "success" });
+    } else {
+      toast("Something went wrong", { tone: "error" });
+    }
+  };
+  const doSignOutAll = async () => {
+    setBusy(true);
+    const r = await api.signOutAllSessions();
+    setBusy(false);
+    setSignOutAllOpen(false);
+    if (r.status === "success") {
+      setSessions((list) => list.filter((s) => s.current));
+      toast(tc("states.savedToast"), { tone: "success" });
+    } else {
+      toast("Something went wrong", { tone: "error" });
+    }
+  };
+
   return (
     <div className="flex max-w-[780px] flex-col gap-4">
       <Panel>
@@ -941,7 +1198,7 @@ function SecurityTab() {
               <div className="text-sm font-extrabold text-ink">{t("passwordTitle")}</div>
               <div className="text-[12.5px] text-muted-faint">{t("passwordDesc")}</div>
             </div>
-            <button type="button" onClick={() => setSecModal("change")} className="rounded-[10px] border border-subtle bg-card px-4 py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("change")}</button>
+            <button type="button" onClick={openPw} className="rounded-[10px] border border-subtle bg-card px-4 py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("change")}</button>
           </div>
           <Divider />
           <div className="flex items-center gap-3.5">
@@ -949,52 +1206,111 @@ function SecurityTab() {
             <div className="flex-1">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-extrabold text-ink">{t("twoFactorTitle")}</span>
-                <span className="rounded-pill bg-emerald-50 px-2 py-0.5 text-[11px] font-extrabold text-emerald-600">{t("twoFactorOn")}</span>
+                {twoFactorOn && <span className="rounded-pill bg-emerald-50 px-2 py-0.5 text-[11px] font-extrabold text-emerald-600">{t("twoFactorOn")}</span>}
               </div>
               <div className="text-[12.5px] text-muted-faint">{t("twoFactorDesc")}</div>
             </div>
-            <button type="button" onClick={() => setSecModal("manage")} className="rounded-[10px] border border-subtle bg-card px-4 py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("manage")}</button>
+            <button type="button" onClick={openTwoFactor} className="rounded-[10px] border border-subtle bg-card px-4 py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("manage")}</button>
           </div>
         </div>
       </Panel>
       <Panel>
         <div className="mb-3.5 font-heading text-[15px] font-bold text-ink">{t("sessionsTitle")}</div>
-        <div className="flex items-center gap-3.5 border-b border-subtle py-2.5">
-          <Monitor className="size-5 text-primary" aria-hidden />
-          <div className="flex-1">
-            <div className="flex items-center gap-2 text-[13px] font-extrabold text-ink">{t("device1")}<span className="rounded-pill bg-emerald-50 px-2 py-0.5 text-[11px] font-extrabold text-emerald-600">{t("thisDevice")}</span></div>
-            <div className="text-xs text-muted-faint">{t("device1Meta")}</div>
-          </div>
-        </div>
-        <div className="flex items-center gap-3.5 py-2.5">
-          <Smartphone className="size-5 text-primary" aria-hidden />
-          <div className="flex-1">
-            <div className="text-[13px] font-extrabold text-ink">{t("device2")}</div>
-            <div className="text-xs text-muted-faint">{t("device2Meta")}</div>
-          </div>
-          <button type="button" onClick={() => setSignOut("device")} className="text-[12.5px] font-extrabold text-orange-600 hover:underline">{t("signOutDevice")}</button>
-        </div>
+        {sessions.map((s, i) => {
+          const Icon = s.icon;
+          return (
+            <div key={s.id} className={cn("flex items-center gap-3.5 py-2.5", i < sessions.length - 1 && "border-b border-subtle")}>
+              <Icon className="size-5 text-primary" aria-hidden />
+              <div className="flex-1">
+                <div className="flex items-center gap-2 text-[13px] font-extrabold text-ink">
+                  {s.name}
+                  {s.current && <span className="rounded-pill bg-emerald-50 px-2 py-0.5 text-[11px] font-extrabold text-emerald-600">{t("thisDevice")}</span>}
+                </div>
+                <div className="text-xs text-muted-faint">{s.meta}</div>
+              </div>
+              {!s.current && (
+                <button type="button" onClick={() => setSignOutId(s.id)} className="text-[12.5px] font-extrabold text-orange-600 hover:underline">{t("signOutDevice")}</button>
+              )}
+            </div>
+          );
+        })}
       </Panel>
-      <button type="button" onClick={() => setSignOut("all")} className="self-start rounded-[11px] border border-orange-200 bg-card px-[18px] py-3 text-[13px] font-extrabold text-orange-600 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("signOutAll")}</button>
-      <ConfirmDialog
-        open={signOut !== null}
-        onClose={() => setSignOut(null)}
-        onConfirm={() => { toast(t(signOut === "all" ? "signOutAll" : "signOutDevice"), { tone: "success" }); setSignOut(null); }}
-        title={t(signOut === "all" ? "signOutAll" : "signOutDevice")}
-        confirmLabel={t(signOut === "all" ? "signOutAll" : "signOutDevice")}
-      />
-      <Modal open={secModal !== null} onClose={() => setSecModal(null)} title={secModal === "manage" ? t("twoFactorTitle") : t("passwordTitle")}
-        footer={<button type="button" onClick={() => { toast(secModal === "manage" ? t("manage") : t("change"), { tone: "success" }); setSecModal(null); }} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{secModal === "manage" ? t("manage") : t("change")}</button>}>
-        {secModal === "change" ? (
-          <div className="flex flex-col gap-3">
-            <p className="text-[13px] text-muted">{t("passwordDesc")}</p>
-            <input type="password" autoComplete="current-password" className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
-            <input type="password" autoComplete="new-password" className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+      <button type="button" onClick={() => setSignOutAllOpen(true)} className="self-start rounded-[11px] border border-orange-200 bg-card px-[18px] py-3 text-[13px] font-extrabold text-orange-600 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("signOutAll")}</button>
+
+      {/* Change password */}
+      <Modal
+        open={pwOpen}
+        onClose={() => setPwOpen(false)}
+        title={t("passwordTitle")}
+        description="Enter your current password and choose a new one."
+        size="md"
+        footer={
+          <>
+            <button type="button" onClick={submitPw} disabled={pwSaving} className="rounded-xl bg-gradient-primary px-5 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("change")}</button>
+            <button type="button" onClick={() => setPwOpen(false)} className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{tc("actions.cancel")}</button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-3.5">
+          <div>
+            <Label htmlFor="pw-current">Current password</Label>
+            <Input id="pw-current" type="password" value={pw.current} onChange={(e) => setPw((p) => ({ ...p, current: e.target.value }))} />
           </div>
-        ) : (
-          <p className="text-[13px] leading-relaxed text-muted">{t("twoFactorDesc")}</p>
-        )}
+          <div>
+            <Label htmlFor="pw-next">New password</Label>
+            <Input id="pw-next" type="password" value={pw.next} onChange={(e) => setPw((p) => ({ ...p, next: e.target.value }))} />
+          </div>
+          <div>
+            <Label htmlFor="pw-confirm">Confirm new password</Label>
+            <Input id="pw-confirm" type="password" state={pwError ? "error" : "default"} value={pw.confirm} onChange={(e) => setPw((p) => ({ ...p, confirm: e.target.value }))} />
+          </div>
+          {pwError && <p className="text-[12.5px] font-bold text-error">{pwError}</p>}
+        </div>
       </Modal>
+
+      {/* Manage 2FA */}
+      <Modal
+        open={tfOpen}
+        onClose={() => setTfOpen(false)}
+        title={t("twoFactorTitle")}
+        description={t("twoFactorDesc")}
+        size="md"
+        footer={
+          <>
+            <button type="button" onClick={confirmTwoFactor} disabled={tfSaving || !tfSecret} className="rounded-xl bg-gradient-primary px-5 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{tc("actions.continue")}</button>
+            <button type="button" onClick={() => setTfOpen(false)} className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{tc("actions.cancel")}</button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-3">
+          <p className="text-[13px] text-muted">Scan this secret in your authenticator app, then confirm to keep two-factor enabled.</p>
+          <div className="rounded-xl border border-subtle bg-surface px-4 py-3 text-center font-mono text-[15px] font-extrabold tracking-[0.2em] text-ink">
+            {tfSecret || "…"}
+          </div>
+        </div>
+      </Modal>
+
+      <ConfirmDialog
+        open={signOutId !== null}
+        onClose={() => setSignOutId(null)}
+        onConfirm={() => signOutId && doSignOut(signOutId)}
+        title={t("signOutDevice")}
+        body={t("device2Meta")}
+        confirmLabel={t("signOutDevice")}
+        cancelLabel={tc("actions.cancel")}
+        tone="danger"
+        loading={busy}
+      />
+      <ConfirmDialog
+        open={signOutAllOpen}
+        onClose={() => setSignOutAllOpen(false)}
+        onConfirm={doSignOutAll}
+        title={t("signOutAll")}
+        confirmLabel={t("signOutAll")}
+        cancelLabel={tc("actions.cancel")}
+        tone="danger"
+        loading={busy}
+      />
     </div>
   );
 }

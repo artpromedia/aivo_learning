@@ -497,3 +497,30 @@ export const reviewLessonCheck = (id: ID, reviewer: "curriculum" | "accessibilit
   call<{ saved: true }>(`/api/content/lesson/${encodeURIComponent(id)}/review`, { method: "POST", body: JSON.stringify({ reviewer, ok }) });
 export const publishLesson = (id: ID) =>
   call<{ published: boolean; blocked?: string }>(`/api/content/lesson/${encodeURIComponent(id)}/publish`, { method: "POST", body: "{}" });
+
+// ---------- Bucket B mutations (mock — settle successfully after LATENCY) ----------
+// account / security
+export const updateProfile = (_patch: { name?: string; email?: string; phone?: string }) => ok<{ updated: true }>({ updated: true });
+export const changePassword = (_current: string, _next: string) => ok<{ changed: true }>({ changed: true });
+export const setupTwoFactor = () => ok<{ secret: string; otpauthUrl: string }>({ secret: "JBSWY3DPEHPK3PXP", otpauthUrl: "otpauth://totp/AIVO?secret=JBSWY3DPEHPK3PXP&issuer=AIVO" });
+export const setTwoFactor = (enabled: boolean) => ok<{ enabled: boolean }>({ enabled });
+export const signOutSession = (_sessionId: ID) => ok<{ signedOut: true }>({ signedOut: true });
+export const signOutAllSessions = () => ok<{ signedOut: true }>({ signedOut: true });
+export const connectAccount = (provider: string) => ok<{ connected: true; provider: string }>({ connected: true, provider });
+export const disconnectAccount = (provider: string) => ok<{ disconnected: true; provider: string }>({ disconnected: true, provider });
+export const inviteGuardian = (_email: string, _role: string) => ok<{ sent: true }>({ sent: true });
+export const requestDataExport = (_opts: { include: string[]; format: string }) => ok<{ requested: true }>({ requested: true });
+// calendar
+export const createCalendarEvent = (evt: { title: string; date: string; kind?: string }) => ok<{ id: ID } & typeof evt>({ id: `evt-${Date.now()}`, ...evt });
+// admin
+export const runReports = (_tid: ID) => ok<{ started: true }>({ started: true });
+export const setAuditLogging = (enabled: boolean) => ok<{ enabled: boolean }>({ enabled });
+export const setScheduledExports = (enabled: boolean) => ok<{ enabled: boolean }>({ enabled });
+export const inviteRole = (role: string, _email?: string) => ok<{ sent: true; role: string }>({ sent: true, role });
+export const escalateIncident = (_id: ID) => ok<{ escalated: true }>({ escalated: true });
+export const viewTenant = (id: ID) => ok<{ id: ID; opened: true }>({ id, opened: true });
+export const addActivityStep = (_lessonId: ID) => ok<{ id: ID }>({ id: `step-${Date.now()}` });
+export const addStandard = (code: string) => ok<{ added: true; code: string }>({ added: true, code });
+// onboarding brain review
+export const sendContextToAivo = (_text: string) => ok<{ sent: true }>({ sent: true });
+export const submitChangeRequest = (_text: string) => ok<{ submitted: true }>({ submitted: true });

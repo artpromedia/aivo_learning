@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Globe } from "lucide-react";
+import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 
 export interface AppShellProps {
   /** right-aligned topbar slot (switchers, bell, user menu in later steps) */
@@ -21,13 +21,7 @@ export function AppShell({ right, children, tone = "warm" }: AppShellProps) {
           <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-8 w-auto" />
           <div className="ml-auto flex items-center gap-2">
             {right}
-            <button
-              type="button"
-              className="inline-flex items-center gap-1.5 rounded-pill border border-default bg-card px-3 py-1.5 text-xs font-extrabold text-muted-strong hover:bg-surface"
-            >
-              <Globe className="size-4" aria-hidden />
-              EN
-            </button>
+            <LanguageSwitcher variant="light" />
           </div>
         </div>
       </header>

@@ -36,8 +36,8 @@ import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { weekdayNarrow, relativeTime } from "@/lib/time";
 import { cn } from "@/lib/cn";
+import { downloadPdf } from "@/lib/download";
 import { Button } from "@/components/primitives/Button";
-import { useToast } from "@/components/primitives/Toast";
 import { Skeleton } from "@/components/states/Skeleton";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -298,10 +298,20 @@ const GOAL_TEXT = ["text-emerald-500", "text-sky-500", "text-violet-500"];
 
 function IepCard({ learner, iep, mastery }: { learner: Learner; iep: IEP; mastery: MasteryMap }) {
   const t = useTranslations("parent.home");
-  const tc = useTranslations("common");
-  const { toast } = useToast();
   const lessonsDone = iep.goals.reduce((a, g) => a + g.sessionsDone, 0);
   const deltaStr = `${mastery.deltaPct >= 0 ? "↑" : "↓"} ${Math.abs(mastery.deltaPct)}%`;
+
+  const downloadIep = () =>
+    downloadPdf(
+      `${learner.firstName.toLowerCase()}-iep-report.pdf`,
+      `${learner.firstName} ${learner.lastName} — ${t("iepReports")}`,
+      [
+        `${t("iep.overallMastery")}: ${mastery.overallPct}%`,
+        `${t("iep.lessonsDone")}: ${lessonsDone}`,
+        `${t("iep.supports")}: ${iep.acceptedAccommodations.length}`,
+        ...iep.goals.slice(0, 3).map((g) => `${g.title} — ${g.progressPct}%`),
+      ],
+    );
 
   const stats = [
     { label: t("iep.overallMastery"), value: `${mastery.overallPct}%`, sub: t("iep.delta30d", { delta: deltaStr }), subClass: "text-emerald-500", valueClass: "text-teal-600" },
@@ -320,7 +330,7 @@ function IepCard({ learner, iep, mastery }: { learner: Learner; iep: IEP; master
         </div>
         <button
           type="button"
-          onClick={() => api.exportData("summary").then((res) => { if (res.status === "success" && res.data?.url) window.open(res.data.url, "_blank", "noopener"); else toast(tc("states.downloadToast")); })}
+          onClick={downloadIep}
           className="flex items-center gap-1.5 rounded-xl border-[1.5px] border-primary-light/60 bg-card px-3.5 py-2 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Download className="size-[15px]" aria-hidden />

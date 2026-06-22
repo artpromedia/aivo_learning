@@ -9,6 +9,8 @@ import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { weekdayShort, dayOfMonth, formatTimeRange, monthDayShort } from "@/lib/time";
 import { useToast } from "@/components/primitives/Toast";
+import { Modal } from "@/components/primitives/Modal";
+import { Input, Label } from "@/components/primitives/Input";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -38,6 +40,45 @@ export function CalendarView() {
   const events = useResult(() => api.listCalendarEvents(id, "current"), [id]);
   const sessions = useResult(() => api.listSessions(id), [id]);
 
+  // Locally-created events (appended to the fetched list after a successful create).
+  const [addedEvents, setAddedEvents] = React.useState<CalendarEvent[]>([]);
+  React.useEffect(() => { setAddedEvents([]); }, [id]);
+  const allEvents = React.useMemo(
+    () => [...(events.data ?? []), ...addedEvents],
+    [events.data, addedEvents],
+  );
+
+  const [addOpen, setAddOpen] = React.useState(false);
+  const [newTitle, setNewTitle] = React.useState("");
+  const [newDate, setNewDate] = React.useState("");
+  const [creating, setCreating] = React.useState(false);
+
+  const createEvent = async () => {
+    const title = newTitle.trim();
+    if (!title || !newDate) {
+      toast(tc("validation.required"), { tone: "error" });
+      return;
+    }
+    setCreating(true);
+    const r = await api.createCalendarEvent({ title, date: newDate, kind: "meeting" });
+    setCreating(false);
+    if (r.status === "success") {
+      const startsAt = new Date(`${newDate}T09:00:00Z`).toISOString();
+      const endsAt = new Date(`${newDate}T10:00:00Z`).toISOString();
+      const evtId = r.data?.id ?? `evt-${Date.now()}`;
+      setAddedEvents((list) => [
+        ...list,
+        { id: evtId, learnerId: id, title, kind: "meeting", startsAt, endsAt, color: KIND_COLOR.meeting },
+      ]);
+      setAddOpen(false);
+      setNewTitle("");
+      setNewDate("");
+      toast(t("added"), { tone: "success" });
+    } else {
+      toast("Something went wrong", { tone: "error" });
+    }
+  };
+
   // Display the month of the earliest event so the schedule is visible.
   const [cursor, setCursor] = React.useState<{ y: number; m: number } | null>(null);
   React.useEffect(() => {
@@ -63,7 +104,7 @@ export function CalendarView() {
   while (cells.length % 7 !== 0) cells.push(null);
 
   const eventsByDay = (day: number) =>
-    (events.data ?? []).filter((e) => {
+    allEvents.filter((e) => {
       const d = ymd(e.startsAt);
       return d.y === view.y && d.m === view.m && d.d === day;
     });
@@ -86,12 +127,36 @@ export function CalendarView() {
         </div>
         <button
           type="button"
-          onClick={() => toast(t("added"), { tone: "success" })}
+          onClick={() => setAddOpen(true)}
           className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-[18px] py-2.5 text-[13.5px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           <CalendarPlus className="size-4" aria-hidden /> {t("addToCalendar")}
         </button>
       </div>
+
+      <Modal
+        open={addOpen}
+        onClose={() => setAddOpen(false)}
+        title={t("addToCalendar")}
+        size="md"
+        footer={
+          <>
+            <button type="button" onClick={createEvent} disabled={creating} className="rounded-xl bg-gradient-primary px-5 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{tc("actions.add")}</button>
+            <button type="button" onClick={() => setAddOpen(false)} className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{tc("actions.cancel")}</button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-3.5">
+          <div>
+            <Label htmlFor="event-title">Title</Label>
+            <Input id="event-title" value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder={t("addToCalendar")} />
+          </div>
+          <div>
+            <Label htmlFor="event-date">Date</Label>
+            <Input id="event-date" type="date" value={newDate} onChange={(e) => setNewDate(e.target.value)} />
+          </div>
+        </div>
+      </Modal>
 
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         {/* month grid */}

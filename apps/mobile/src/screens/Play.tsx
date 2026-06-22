@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View, Text, Pressable, ScrollView, Alert, StyleSheet } from "react-native";
+import { View, Text, Pressable, ScrollView, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { useApp } from "@mobile/AppContext";
@@ -14,7 +14,8 @@ const TABS: { id: TabId; label: string; emoji: string }[] = [
   { id: "shop", label: "Shop", emoji: "🛍️" },
   { id: "leaderboard", label: "Stars", emoji: "🏆" },
 ];
-const STARS = 285;
+const START_STARS = 285;
+type ShopItem = { emoji: string; name: string; cost: number; owned?: boolean };
 
 const WORLDS = [
   { name: "Reading Forest", emoji: "🌳", grad: ["#34D399", "#0D9488"] as const, done: 4, total: 6 },
@@ -27,7 +28,7 @@ const CHALLENGES = [
   { title: "Try a new tutor", done: 0, total: 1, reward: 20 },
   { title: "Keep a 5-day streak", done: 5, total: 5, reward: 25 },
 ];
-const SHOP = [
+const SHOP: ShopItem[] = [
   { emoji: "🎩", name: "Cloud hat", cost: 50, owned: true },
   { emoji: "🌈", name: "Rainbow theme", cost: 120 },
   { emoji: "✨", name: "Sparkle trail", cost: 80 },
@@ -46,8 +47,27 @@ export function Play({ tablet }: { tablet?: boolean }) {
   const { setScreen } = useApp();
   const { theme } = useLearnerProfile();
   const [tab, setTab] = React.useState<TabId>("quests");
+  const [stars, setStars] = React.useState(START_STARS);
+  const [shop, setShop] = React.useState<ShopItem[]>(SHOP);
+  const [banner, setBanner] = React.useState<{ text: string; tone: "ok" | "warn" } | null>(null);
+  const bannerTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const card = { backgroundColor: theme.card, borderColor: theme.cardBorder };
   const cols = tablet ? 3 : 2;
+
+  const flash = (text: string, tone: "ok" | "warn") => {
+    setBanner({ text, tone });
+    if (bannerTimer.current) clearTimeout(bannerTimer.current);
+    bannerTimer.current = setTimeout(() => setBanner(null), 2200);
+  };
+  React.useEffect(() => () => { if (bannerTimer.current) clearTimeout(bannerTimer.current); }, []);
+
+  const buy = (item: ShopItem) => {
+    if (item.owned) return;
+    if (stars < item.cost) { flash(`Not enough stars for ${item.name} — keep earning!`, "warn"); return; }
+    setStars((n) => n - item.cost);
+    setShop((list) => list.map((it) => (it.name === item.name ? { ...it, owned: true } : it)));
+    flash(`You bought ${item.name}! ⭐ ${stars - item.cost} left`, "ok");
+  };
   const Bar = ({ v }: { v: number }) => (
     <View style={[s.track, { backgroundColor: theme.surface }]}><View style={[s.fill, { width: `${v}%`, backgroundColor: theme.accent }]} /></View>
   );
@@ -56,9 +76,15 @@ export function Play({ tablet }: { tablet?: boolean }) {
     <View>
       <View style={s.topRow}>
         <BackToHome />
-        <View style={[s.starPill, card]}><Text style={{ fontSize: 15 }}>⭐</Text><Text style={[s.starText, { color: theme.text }]}>{STARS}</Text></View>
+        <View style={[s.starPill, card]}><Text style={{ fontSize: 15 }}>⭐</Text><Text style={[s.starText, { color: theme.text }]}>{stars}</Text></View>
       </View>
       <Text style={[s.title, { color: theme.text }]}>Play & earn</Text>
+
+      {banner ? (
+        <View style={[s.banner, banner.tone === "ok" ? s.bannerOk : s.bannerWarn]} accessibilityLiveRegion="polite">
+          <Text style={[s.bannerText, { color: banner.tone === "ok" ? C.teal : "#B45309" }]}>{banner.text}</Text>
+        </View>
+      ) : null}
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 14 }}>
         {TABS.map((tb) => (
@@ -108,13 +134,14 @@ export function Play({ tablet }: { tablet?: boolean }) {
 
       {tab === "shop" && (
         <View style={s.grid}>
-          {SHOP.map((it) => {
-            const afford = STARS >= it.cost;
+          {shop.map((it) => {
+            const afford = stars >= it.cost;
             return (
               <View key={it.name} style={[s.shopItem, card, { width: `${100 / cols - 3}%` }]}>
                 <View style={[s.shopEmoji, { backgroundColor: theme.surface }]}><Text style={{ fontSize: 30 }}>{it.emoji}</Text></View>
                 <Text style={[s.shopName, { color: theme.text }]} numberOfLines={1}>{it.name}</Text>
-                <Pressable onPress={() => Alert.alert(it.owned ? "Owned" : afford ? "Buy item" : "Not enough stars", it.owned ? `You own ${it.name}.` : `${it.name} costs ${it.cost} stars.`)}
+                <Pressable onPress={() => buy(it)} disabled={it.owned}
+                  accessibilityRole="button" accessibilityLabel={it.owned ? `${it.name}, owned` : `Buy ${it.name} for ${it.cost} stars`}
                   style={[s.buyBtn, { backgroundColor: it.owned ? theme.surface : afford ? theme.accent : theme.surface }]}>
                   <Text style={[s.buyText, { color: it.owned || !afford ? theme.textMuted : "#fff" }]}>{it.owned ? "Owned" : `${it.cost} ⭐`}</Text>
                 </Pressable>
@@ -147,6 +174,10 @@ const s = StyleSheet.create({
   starPill: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderRadius: RADIUS.pill, paddingHorizontal: 13, paddingVertical: 8, marginBottom: 14 },
   starText: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 16 },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24 },
+  banner: { borderRadius: RADIUS.md, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 11, marginTop: 12 },
+  bannerOk: { backgroundColor: "#ECFDF5", borderColor: "#C7F0DF" },
+  bannerWarn: { backgroundColor: "#FEF7E6", borderColor: "#F6E6BE" },
+  bannerText: { fontWeight: "800", fontSize: 13.5 },
   tab: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: RADIUS.pill, borderWidth: 1 },
   tabText: { fontWeight: "800", fontSize: 13 },
   world: { flexDirection: "row", alignItems: "center", gap: 13, borderWidth: 1, borderRadius: RADIUS.card, padding: 12, ...shadow(2) },

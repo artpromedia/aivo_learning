@@ -7,13 +7,22 @@ import { ChevronLeft, ChevronDown, Search, Plus, GripVertical, Check, Clock, X }
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import type {
-  ContentStudioData, ContentLesson, ContentEditor, ActivityStep, ReviewItem, ReviewCheck, ContentStatusKind, StepKind, EnterpriseKpi,
+  ContentStudioData, ContentLesson, ContentEditor, ActivityStep, ContentStandardTag, ReviewItem, ReviewCheck, ContentStatusKind, StepKind, EnterpriseKpi,
 } from "@/lib/contracts/types";
 import { cn } from "@/lib/cn";
-import { useToast } from "@/components/primitives/Toast";
 import { Modal } from "@/components/primitives/Modal";
+import { Input, Label } from "@/components/primitives/Input";
+import { Button } from "@/components/primitives/Button";
+import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
+
+const LESSON_ID = "lesson";
+/** Activity-step kinds cycle as new steps are appended, so each added row gets a sensible type. */
+const STEP_CYCLE: { kind: StepKind; type: string }[] = [
+  { kind: "warmup", type: "Warm-up" }, { kind: "teach", type: "Teach" },
+  { kind: "practice", type: "Practice" }, { kind: "check", type: "Check" },
+];
 
 const TABS = ["library", "editor", "review"] as const;
 type Tab = (typeof TABS)[number];
@@ -103,21 +112,15 @@ function LibraryTab({ d, onOpen }: { d: ContentStudioData; onOpen: () => void })
   );
 }
 function LessonRow({ l, onOpen }: { l: ContentLesson; onOpen: () => void }) {
-  const t = useTranslations("content");
-  const { toast } = useToast();
   return (
-    <div className="grid w-full grid-cols-[2fr_1fr_1.1fr_0.9fr_0.8fr] items-center gap-3 border-b border-[#F4F5F8] py-3.5 text-[13px] last:border-0 hover:bg-[#F8FAFC]">
-      <button type="button" onClick={onOpen} className="rounded text-left font-bold text-[#1E293B] hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{l.title}</button>
+    <button type="button" onClick={onOpen}
+      className="grid w-full grid-cols-[2fr_1fr_1.1fr_0.9fr_0.8fr] items-center gap-3 border-b border-[#F4F5F8] py-3.5 text-left text-[13px] last:border-0 hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      <span className="font-bold text-[#1E293B]">{l.title}</span>
       <span className="text-[#64748B]"><span className="font-bold" style={{ color: l.tutorColor }}>{l.tutor}</span> · {l.subject}</span>
       <span className="font-mono text-xs text-primary">{l.standard}</span>
       <span><span className="rounded-[6px] bg-[#F1F5F9] px-2 py-0.5 text-[10.5px] font-extrabold text-[#475569]">{l.level}</span></span>
-      <span className="flex items-center gap-2">
-        <span className={cn("rounded-pill px-2.5 py-0.5 text-[10.5px] font-extrabold", STATUS_BADGE[l.statusKind])}>{l.status}</span>
-        <button type="button" title={t("genItems")} aria-label={t("genItems")}
-          onClick={async () => { const res = await api.generateItems(l.id); if (res.status === "success" && res.data) toast(t("toast.itemsGenerated", { count: res.data.created }), { tone: "success" }); }}
-          className="rounded-[7px] border border-[#DDD6FE] px-2 py-1 text-[11px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">✨</button>
-      </span>
-    </div>
+      <span><span className={cn("rounded-pill px-2.5 py-0.5 text-[10.5px] font-extrabold", STATUS_BADGE[l.statusKind])}>{l.status}</span></span>
+    </button>
   );
 }
 
@@ -125,13 +128,39 @@ function LessonRow({ l, onOpen }: { l: ContentLesson; onOpen: () => void }) {
 function EditorTab({ editor }: { editor: ContentEditor }) {
   const t = useTranslations("content.editor");
   const tt = useTranslations("content.toast");
+  const tc = useTranslations("common");
   const { toast } = useToast();
   const [title, setTitle] = React.useState(editor.title);
   const [objective, setObjective] = React.useState(editor.objective);
   const [item, setItem] = React.useState<(typeof ITEM_TYPES)[number]>("match");
-  const [addingStep, setAddingStep] = React.useState(false);
+  const [steps, setSteps] = React.useState<ActivityStep[]>(editor.steps);
+  const [standards, setStandards] = React.useState<ContentStandardTag[]>(editor.standards);
   const [addingStandard, setAddingStandard] = React.useState(false);
-  const [previewing, setPreviewing] = React.useState(false);
+
+  const addStep = async () => {
+    const r = await api.addActivityStep(LESSON_ID);
+    if (r.status !== "success") { toast(tc("states.errorTitle"), { tone: "error" }); return; }
+    const id = r.data!.id;
+    setSteps((prev) => {
+      const slot = STEP_CYCLE[prev.length % STEP_CYCLE.length];
+      return [...prev, { id, n: prev.length + 1, type: slot.type, kind: slot.kind, text: t("addStep") }];
+    });
+    toast(tt("stepAdded"), { tone: "success" });
+  };
+
+  const addStandard = async (code: string) => {
+    const r = await api.addStandard(code);
+    if (r.status !== "success") { toast(tc("states.errorTitle"), { tone: "error" }); return; }
+    setStandards((prev) => [...prev, { label: code, kind: "standard" }]);
+    toast(tt("standardAdded"), { tone: "success" });
+    setAddingStandard(false);
+  };
+
+  const submit = async () => {
+    const r = await api.submitLessonForReview(LESSON_ID);
+    if (r.status === "success") toast(t("submit"), { tone: "success" });
+    else toast(tc("states.errorTitle"), { tone: "error" });
+  };
 
   return (
     <div className="grid items-start gap-[18px] lg:grid-cols-[minmax(0,1fr)_330px]">
@@ -148,11 +177,11 @@ function EditorTab({ editor }: { editor: ContentEditor }) {
         <Card className="p-[22px]">
           <div className="mb-3.5 flex items-center justify-between">
             <div className="font-heading text-[15px] font-bold text-[#0F172A]">{t("activitySteps")}</div>
-            <button type="button" onClick={() => setAddingStep(true)} className="inline-flex items-center gap-1.5 rounded-[9px] border border-[#EEF0F4] bg-[#F8FAFC] px-3 py-1.5 text-xs font-extrabold text-[#475569] hover:bg-[#F1F5F9]">
+            <button type="button" onClick={addStep} className="inline-flex items-center gap-1.5 rounded-[9px] border border-[#EEF0F4] bg-[#F8FAFC] px-3 py-1.5 text-xs font-extrabold text-[#475569] hover:bg-[#F1F5F9]">
               <Plus className="size-3.5" aria-hidden /> {t("addStep")}
             </button>
           </div>
-          {editor.steps.map((s) => <StepRow key={s.id} s={s} />)}
+          {steps.map((s) => <StepRow key={s.id} s={s} />)}
         </Card>
 
         <Card className="p-[22px]">
@@ -190,7 +219,7 @@ function EditorTab({ editor }: { editor: ContentEditor }) {
           <div className="font-heading text-sm font-bold text-[#0F172A]">{t("standardsTitle")}</div>
           <p className="mb-2.5 mt-1 text-[11.5px] text-[#94A3B8]">{t("standardsSub")}</p>
           <div className="mb-2.5 flex flex-wrap gap-1.5">
-            {editor.standards.map((sd) => (
+            {standards.map((sd) => (
               <span key={sd.label} className={cn("inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-[11px] font-extrabold",
                 sd.kind === "iep" ? "bg-[#E6F7F4] text-[#0D7E72]" : "bg-[#F3EEFE] font-mono text-primary")}>
                 {sd.label}<X className="size-[11px]" aria-hidden />
@@ -212,26 +241,13 @@ function EditorTab({ editor }: { editor: ContentEditor }) {
         </Card>
 
         <div className="flex flex-col gap-2">
-          <button type="button" onClick={() => { void api.submitLessonForReview("lesson"); toast(t("submit"), { tone: "success" }); }}
+          <button type="button" onClick={submit}
             className="w-full rounded-[12px] bg-gradient-primary py-3 font-heading text-[15px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("submit")}</button>
-          <button type="button" onClick={() => setPreviewing(true)} className="w-full rounded-[12px] border border-[#E2E8F0] bg-white py-3 text-sm font-extrabold text-[#475569] hover:bg-[#F8FAFC]">{t("preview")}</button>
+          <button type="button" onClick={() => toast(tt("previewing"))} className="w-full rounded-[12px] border border-[#E2E8F0] bg-white py-3 text-sm font-extrabold text-[#475569] hover:bg-[#F8FAFC]">{t("preview")}</button>
         </div>
       </div>
 
-      <Modal open={addingStep} onClose={() => setAddingStep(false)} title={t("addStep")}
-        footer={<button type="button" onClick={() => { toast(t("addStep"), { tone: "success" }); setAddingStep(false); }} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{t("addStep")}</button>}>
-        <label className="block"><span className="mb-1 block text-xs font-bold text-muted-faint">{t("activitySteps")}</span><input className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" /></label>
-      </Modal>
-      <Modal open={addingStandard} onClose={() => setAddingStandard(false)} title={t("standardsTitle")}
-        footer={<button type="button" onClick={() => { toast(t("standardsTitle"), { tone: "success" }); setAddingStandard(false); }} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{t("addStandard")}</button>}>
-        <label className="block"><span className="mb-1 block text-xs font-bold text-muted-faint">{t("standardsTitle")}</span><input className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" /></label>
-      </Modal>
-      <Modal open={previewing} onClose={() => setPreviewing(false)} title={t("preview")} description={tt("previewing")}>
-        <div className="flex flex-col gap-2 rounded-[12px] border border-subtle bg-surface p-4">
-          <div className="font-heading text-[17px] font-bold text-ink">{title}</div>
-          <p className="text-sm text-muted">{objective}</p>
-        </div>
-      </Modal>
+      {addingStandard && <AddStandardModal onClose={() => setAddingStandard(false)} onAdd={addStandard} />}
     </div>
   );
 }
@@ -245,6 +261,41 @@ function StepRow({ s }: { s: ActivityStep }) {
       </div>
       <GripVertical className="mt-1 size-4 shrink-0 cursor-grab text-[#CBD5E1]" aria-hidden />
     </div>
+  );
+}
+function AddStandardModal({ onClose, onAdd }: { onClose: () => void; onAdd: (code: string) => void | Promise<void> }) {
+  const t = useTranslations("content.editor");
+  const tc = useTranslations("common");
+  const [code, setCode] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+
+  const submit = async () => {
+    const trimmed = code.trim();
+    if (!trimmed) return;
+    setBusy(true);
+    await onAdd(trimmed);
+    setBusy(false);
+  };
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title={t("addStandard").replace(/^\+\s*/, "")}
+      description={t("standardsSub")}
+      footer={
+        <>
+          <Button variant="primary" shape="rounded" fullWidth onClick={submit} disabled={busy || !code.trim()}>{tc("actions.add")}</Button>
+          <Button variant="ghost" shape="rounded" fullWidth onClick={onClose}>{tc("actions.cancel")}</Button>
+        </>
+      }
+    >
+      <div className="text-left">
+        <Label htmlFor="standard-code">{t("standardsTitle")}</Label>
+        <Input id="standard-code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="e.g. CCSS.MATH.3.NBT.A.2" autoFocus
+          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void submit(); } }} />
+      </div>
+    </Modal>
   );
 }
 
@@ -268,7 +319,28 @@ function ReviewCard({ r }: { r: ReviewItem }) {
   const tc = useTranslations("common");
   const { toast } = useToast();
   const [published, setPublished] = React.useState(false);
+  const [checks, setChecks] = React.useState<ReviewCheck[]>(r.checks);
   const [reviewing, setReviewing] = React.useState(false);
+
+  /** Reviewer sign-off: register the submission, then pass each pending curriculum/a11y check. */
+  const runReview = async () => {
+    setReviewing(true);
+    const sub = await api.submitLessonForReview(r.id);
+    const map: Record<string, "curriculum" | "accessibility"> = {};
+    checks.forEach((c) => {
+      const label = c.label.toLowerCase();
+      map[c.label] = label.includes("access") || label.includes("a11y") || label.includes("aac") || label.includes("symbol") ? "accessibility" : "curriculum";
+    });
+    const results = await Promise.all(checks.map((c) => api.reviewLessonCheck(r.id, map[c.label], true)));
+    setReviewing(false);
+    if (sub.status === "success" && results.every((x) => x.status === "success")) {
+      setChecks((prev) => prev.map((c) => ({ ...c, ok: true })));
+      toast(t("review"), { tone: "success" });
+    } else {
+      toast(tc("states.errorTitle"), { tone: "error" });
+    }
+  };
+
   return (
     <div className="rounded-[16px] border border-[#EEF0F4] bg-white p-[18px] shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -282,23 +354,15 @@ function ReviewCard({ r }: { r: ReviewItem }) {
         </div>
         <div className="flex items-center gap-2">
           <div className="mr-1.5 flex flex-col gap-1.5">
-            {r.checks.map((c) => <CheckRow key={c.label} c={c} />)}
+            {checks.map((c) => <CheckRow key={c.label} c={c} />)}
           </div>
-          <button type="button" onClick={() => setReviewing(true)} className="self-center rounded-[10px] border border-[#E2E8F0] bg-white px-3.5 py-2 text-[12.5px] font-extrabold text-[#475569] hover:bg-[#F8FAFC]">{t("review")}</button>
+          <button type="button" disabled={reviewing} onClick={runReview} className="self-center rounded-[10px] border border-[#E2E8F0] bg-white px-3.5 py-2 text-[12.5px] font-extrabold text-[#475569] hover:bg-[#F8FAFC] disabled:opacity-60">{t("review")}</button>
           <button type="button" disabled={published} onClick={() => { setPublished(true); void api.publishLesson(r.id); void api.auditLog({ action: "publish_lesson", subjectId: r.id, resource: "content" }); toast(t("published")); }}
             className={cn("self-center rounded-[10px] px-4 py-2 text-[12.5px] font-extrabold text-white", published ? "bg-emerald-600" : "bg-emerald-500 hover:bg-emerald-600")}>
             {published ? t("published") : t("publish")}
           </button>
         </div>
       </div>
-
-      <Modal open={reviewing} onClose={() => setReviewing(false)} title={t("review")}
-        footer={<button type="button" onClick={() => setReviewing(false)} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{tc("actions.done")}</button>}>
-        <div className="flex flex-col gap-1.5">
-          <div className="text-sm font-extrabold text-ink">{r.title}</div>
-          <div className="text-xs text-muted">{t("submittedBy", { author: r.author, when: r.when })}</div>
-        </div>
-      </Modal>
     </div>
   );
 }

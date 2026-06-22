@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View, Text, Pressable, Alert, StyleSheet } from "react-native";
+import { View, Text, Pressable, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT, RADIUS, shadowPurple } from "@mobile/theme";
 import { useApp } from "@mobile/AppContext";
@@ -28,7 +28,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
             <Text style={s.primaryText}>Take a photo</Text>
           </LinearGradient>
         </Pressable>
-        <Pressable onPress={() => Alert.alert("Upload from device")} accessibilityRole="button" style={secStyle}>
+        <Pressable onPress={() => setScreen("stage")} accessibilityRole="button" style={secStyle}>
           <Icon name="resources" size={17} color={theme.accent} />
           <Text style={[s.secondaryText, { color: theme.accent }]}>Upload from device</Text>
         </Pressable>

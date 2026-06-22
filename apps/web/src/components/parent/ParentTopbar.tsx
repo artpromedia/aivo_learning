@@ -2,15 +2,15 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useTranslations, useLocale } from "next-intl";
-import { useRouter, usePathname } from "next/navigation";
-import { Bell, ChevronDown, Check, Sun, Globe, User as UserIcon, Settings, Accessibility, LogOut, UserPlus, Users } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Bell, ChevronDown, Check, Sun, User as UserIcon, Settings, Accessibility, LogOut, UserPlus, Users } from "lucide-react";
 import type { User } from "@/lib/contracts/types";
 import { signOutAction } from "@/lib/auth/actions";
 import { Popover } from "@/components/primitives/Popover";
 import { Avatar } from "@/components/primitives/Avatar";
+import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
+import { applySensory, readSensory, SENSORY_MODES, type SensoryMode } from "@/lib/sensory";
 import { cn } from "@/lib/cn";
-import { locales, localeNames, localePath, stripLocalePrefix, LOCALE_COOKIE, type Locale } from "@/i18n/config";
 import { useParentLearners } from "./ParentLearnerContext";
 
 const menuItem =
@@ -23,24 +23,13 @@ const iconBtn =
 export function ParentTopbar({ user }: { user: User }) {
   const t = useTranslations("parent.shell");
   const { learners, activeLearner, setActiveLearnerId } = useParentLearners();
-  const [sensory, setSensory] = React.useState("calm");
-  const activeLocale = useLocale();
-  const router = useRouter();
-  const pathname = usePathname();
+  const [sensory, setSensory] = React.useState<SensoryMode>("calm");
 
-  const sensoryOptions = [
-    { id: "calm", label: t("sensoryOptions.calm") },
-    { id: "standard", label: t("sensoryOptions.standard") },
-    { id: "focus", label: t("sensoryOptions.focus") },
-  ];
-  // Switch the whole app to the chosen locale: pin the cookie, then navigate to the
-  // "/<locale>" URL (middleware rewrites it back to the unprefixed route in-language).
-  function chooseLocale(l: Locale) {
-    document.cookie = `${LOCALE_COOKIE}=${l}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
-    if (l === activeLocale) return;
-    const { path: logical } = stripLocalePrefix(pathname || "/");
-    router.push(localePath(l, logical));
-  }
+  // Reflect the mode the FOUC guard already applied to <html>, then keep it in sync.
+  React.useEffect(() => setSensory(readSensory()), []);
+  const chooseSensory = (m: SensoryMode) => { applySensory(m); setSensory(m); };
+
+  const sensoryOptions = SENSORY_MODES.map((id) => ({ id, label: t(`sensoryOptions.${id}`) }));
 
   return (
     <header className="sticky top-0 z-40 border-b border-default bg-canvas/85 backdrop-blur">
@@ -124,7 +113,7 @@ export function ParentTopbar({ user }: { user: User }) {
                     aria-checked={sensory === o.id}
                     className={menuItem}
                     onClick={() => {
-                      setSensory(o.id);
+                      chooseSensory(o.id);
                       close();
                     }}
                   >
@@ -137,39 +126,7 @@ export function ParentTopbar({ user }: { user: User }) {
           </Popover>
 
           {/* Language */}
-          <Popover
-            buttonClassName="flex h-10 items-center gap-1.5 rounded-pill border border-default bg-card px-3 text-[13px] font-bold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            buttonAriaLabel={t("language")}
-            button={
-              <>
-                <Globe className="size-4" aria-hidden />
-                {activeLocale.toUpperCase()}
-              </>
-            }
-            className="max-h-[60vh] w-[200px] overflow-auto"
-          >
-            {({ close }) => (
-              <>
-                <div className={menuHeader}>{t("language")}</div>
-                {locales.map((l) => (
-                  <button
-                    key={l}
-                    role="menuitemradio"
-                    aria-checked={l === activeLocale}
-                    className={menuItem}
-                    onClick={() => {
-                      chooseLocale(l);
-                      close();
-                    }}
-                  >
-                    <span className="w-6 text-[11px] font-extrabold uppercase text-muted-faint">{l}</span>
-                    <span className="flex-1">{localeNames[l]}</span>
-                    {l === activeLocale && <Check className="size-4 text-primary" aria-hidden />}
-                  </button>
-                ))}
-              </>
-            )}
-          </Popover>
+          <LanguageSwitcher variant="light" />
 
           {/* User menu */}
           <Popover
@@ -203,7 +160,7 @@ export function ParentTopbar({ user }: { user: User }) {
                   <Settings className="size-4 text-primary" aria-hidden />
                   {t("settings")}
                 </Link>
-                <Link href="/parent/settings" className={menuItem} onClick={close}>
+                <Link href="/parent/settings?tab=accessibility" className={menuItem} onClick={close}>
                   <Accessibility className="size-4 text-primary" aria-hidden />
                   {t("accessibility")}
                 </Link>

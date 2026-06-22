@@ -27,10 +27,11 @@ export function SessionsView() {
   const { activeLearner } = useParentLearners();
   const id = activeLearner?.id ?? "";
   const name = activeLearner?.firstName ?? tc("aLearner");
-  const [selected, setSelected] = React.useState<Session | null>(null);
 
   const sessions = useResult(() => api.listSessions(id), [id]);
   const runs = useResult(() => api.listLessonRuns(id), [id]);
+
+  const [selected, setSelected] = React.useState<Session | null>(null);
 
   const ready = runs.data?.find((r) => r.status === "ready");
   const tutorName = ready ? ready.tutorId.charAt(0).toUpperCase() + ready.tutorId.slice(1) : "";
@@ -117,13 +118,31 @@ export function SessionsView() {
         )}
       </div>
 
-      <Modal open={selected !== null} onClose={() => setSelected(null)} title={selected?.title}
-        footer={<button type="button" onClick={() => setSelected(null)} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{tc("actions.done")}</button>}>
+      <Modal
+        open={selected !== null}
+        onClose={() => setSelected(null)}
+        title={selected?.title}
+        description={selected ? t(`tag.${selected.kind}`) : undefined}
+        size="md"
+        footer={
+          <button type="button" onClick={() => setSelected(null)} className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">Close</button>
+        }
+      >
         {selected && (
-          <div className="flex flex-col gap-1.5 text-[13px] text-muted">
-            <div>{formatTimeRange(selected.startsAt, selected.endsAt)}</div>
-            {selected.focus && <div>{selected.focus}</div>}
-          </div>
+          <dl className="flex flex-col gap-3">
+            <div className="flex justify-between gap-4 border-b border-subtle pb-3">
+              <dt className="text-[13px] font-bold text-muted-faint">Time</dt>
+              <dd className="text-[13.5px] font-extrabold text-ink">{formatTimeRange(selected.startsAt, selected.endsAt)}</dd>
+            </div>
+            <div className="flex justify-between gap-4 border-b border-subtle pb-3">
+              <dt className="text-[13px] font-bold text-muted-faint">Focus</dt>
+              <dd className="text-[13.5px] font-extrabold text-ink">{selected.focus ?? t(`tag.${selected.kind}`)}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-[13px] font-bold text-muted-faint">Provider</dt>
+              <dd className="text-[13.5px] font-extrabold text-ink">{selected.provider ?? (selected.tutorId ? selected.tutorId.charAt(0).toUpperCase() + selected.tutorId.slice(1) : "AIVO")}</dd>
+            </div>
+          </dl>
         )}
       </Modal>
     </div>

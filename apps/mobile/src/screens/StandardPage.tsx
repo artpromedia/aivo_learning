@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View, Text, Alert, StyleSheet } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 import { C, FONT } from "@mobile/theme";
 import { useApp } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
@@ -15,12 +15,39 @@ import { GradientButton } from "@mobile/components/ui";
  * renders loading / empty / error per the scenario toggle. Responsive: on tablet the action button
  * moves to the header and KPIs/sections become multi-column (per MobileAppTablet.dc.html).
  */
+/** Map a page's action label to a real destination screen, or null to handle it as a local confirmation. */
+function actionTarget(label: string): string | null {
+  const l = label.toLowerCase();
+  if (/open learning/.test(l)) return "stages";
+  if (/iep/.test(l)) return "iep"; // "Develop an IEP" / "New IEP"
+  if (/\bgoal\b/.test(l)) return "goals"; // "Add goal"
+  if (/note/.test(l)) return "notes"; // "Log session note" / "New note"
+  if (/message|encourag/.test(l)) return "messages"; // "New message" / "Send encouragement"
+  if (/report|export/.test(l)) return "reports"; // "Request report" / "Export"
+  if (/syllabus|upload/.test(l)) return "resources"; // "Upload syllabus"
+  return null; // "Add learner" / "Add student" / "Add client" → no dedicated screen; confirm in-app
+}
+
 export function StandardPage({ tablet }: { tablet?: boolean }) {
   const { role, screen, setScreen, setDetail } = useApp();
   const t = useTranslations("mobile");
   const key = `pages.${role}.${screen}`;
   const page = t.raw<StandardPageData | undefined>(key);
   const r = useData<StandardPageData | null>(() => present<StandardPageData | null>(page ?? null), [key], null);
+
+  const [banner, setBanner] = React.useState<string | null>(null);
+  const bannerTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  React.useEffect(() => () => { if (bannerTimer.current) clearTimeout(bannerTimer.current); }, []);
+  // Reset any open confirmation when navigating to a different page.
+  React.useEffect(() => { setBanner(null); }, [key]);
+
+  const onAction = (label: string) => {
+    const target = actionTarget(label);
+    if (target) { setScreen(target); return; }
+    setBanner(label);
+    if (bannerTimer.current) clearTimeout(bannerTimer.current);
+    bannerTimer.current = setTimeout(() => setBanner(null), 2600);
+  };
 
   // Roster screens open a detail when a row is tapped (parity with web learner/student/client pages).
   const rosterDetail = ["learners", "students"].includes(screen)
@@ -38,7 +65,7 @@ export function StandardPage({ tablet }: { tablet?: boolean }) {
 
   return (
     <DataState<StandardPageData | null> r={r} isEmpty={(d) => !d || ((d.kpis?.length ?? 0) === 0 && d.sections.length === 0)}>
-      {(d) => <Body data={d as StandardPageData} screen={screen} tablet={tablet} onItemPress={rosterDetail} />}
+      {(d) => <Body data={d as StandardPageData} screen={screen} tablet={tablet} onItemPress={rosterDetail} onAction={onAction} banner={banner} />}
     </DataState>
   );
 }
@@ -57,8 +84,8 @@ function ScreenBody({ screen, data, tablet, onItemPress }: { screen: string; dat
   }
 }
 
-function Body({ data, screen, tablet, onItemPress }: { data: StandardPageData; screen: string; tablet?: boolean; onItemPress?: (item: { title: string }) => void }) {
-  const action = data.action ? <GradientButton label={data.action} onPress={() => Alert.alert(data.action as string)} /> : null;
+function Body({ data, screen, tablet, onItemPress, onAction, banner }: { data: StandardPageData; screen: string; tablet?: boolean; onItemPress?: (item: { title: string }) => void; onAction?: (label: string) => void; banner?: string | null }) {
+  const action = data.action ? <GradientButton label={data.action} onPress={() => onAction?.(data.action as string)} /> : null;
   return (
     <View>
       <View style={[s.headRow, tablet && { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between" }]}>
@@ -68,6 +95,10 @@ function Body({ data, screen, tablet, onItemPress }: { data: StandardPageData; s
         </View>
         {tablet && action ? <View style={{ marginLeft: 14 }}>{action}</View> : null}
       </View>
+
+      {banner ? (
+        <View style={s.banner} accessibilityLiveRegion="polite"><Text style={s.bannerText}>✓ {banner} — done.</Text></View>
+      ) : null}
 
       {data.kpis?.length ? <KpiGrid kpis={data.kpis} tablet={tablet} /> : null}
       <ScreenBody screen={screen} data={data} tablet={tablet} onItemPress={onItemPress} />
@@ -81,4 +112,6 @@ const s = StyleSheet.create({
   headRow: { marginBottom: 16 },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
   sub: { fontSize: 13.5, color: C.muted },
+  banner: { backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#C7F0DF", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 16 },
+  bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
 });

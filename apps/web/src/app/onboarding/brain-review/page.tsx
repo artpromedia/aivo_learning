@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   Lock, Sparkles, ShieldCheck, Pencil, Star, Zap, Settings2, Gauge, X, MessageSquare, HelpCircle,
@@ -21,29 +21,39 @@ export default function BrainReviewPage() {
   const t = useTranslations("onboarding.brainReview");
   const tRoot = useTranslations("onboarding");
   const params = useSearchParams();
-  const router = useRouter();
   const name = params.get("name") ?? "Liam";
 
   const brain = useResult(() => api.getBrainProfile(LEARNER_ID), [LEARNER_ID]);
   const [denied, setDenied] = React.useState<Set<string>>(new Set());
   const [ctxOpen, setCtxOpen] = React.useState(false);
   const [ctxSent, setCtxSent] = React.useState(false);
+  const [ctxBusy, setCtxBusy] = React.useState(false);
   const [denyOpen, setDenyOpen] = React.useState(false);
   const [denySent, setDenySent] = React.useState(false);
+  const [denyBusy, setDenyBusy] = React.useState(false);
   const [consent, setConsent] = React.useState(false);
-  const [approving, setApproving] = React.useState(false);
-  const [approveErr, setApproveErr] = React.useState(false);
+  const ctxRef = React.useRef<HTMLTextAreaElement>(null);
+  const denyRef = React.useRef<HTMLTextAreaElement>(null);
 
-  // Consent → APPROVE the Brain Clone (teach-ready) on the app server, THEN go to PIN. The clone
-  // cannot teach until this real approval flips the gate (no silent activation).
-  async function approve() {
-    setApproveErr(false);
-    setApproving(true);
-    const res = await api.approveBrainClone(LEARNER_ID);
-    setApproving(false);
-    if (res.status === "success") router.push(`/onboarding/create-pin?name=${encodeURIComponent(name)}`);
-    else setApproveErr(true);
-  }
+  const sendContext = async () => {
+    setCtxBusy(true);
+    const r = await api.sendContextToAivo(ctxRef.current?.value ?? "");
+    setCtxBusy(false);
+    if (r.status === "success") {
+      setCtxOpen(false);
+      setCtxSent(true);
+    }
+  };
+
+  const submitChanges = async () => {
+    setDenyBusy(true);
+    const r = await api.submitChangeRequest(denyRef.current?.value ?? "");
+    setDenyBusy(false);
+    if (r.status === "success") {
+      setDenyOpen(false);
+      setDenySent(true);
+    }
+  };
 
   const steps: Step[] = [
     { label: t("stepper.assessment"), state: "done" },
@@ -238,9 +248,9 @@ export default function BrainReviewPage() {
 
               {ctxOpen && (
                 <div className="mt-3.5">
-                  <textarea rows={3} placeholder={t("contextPlaceholder")} className="w-full resize-y rounded-[13px] border-[1.5px] border-[#E2D9C9] p-3.5 text-sm text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15" />
+                  <textarea ref={ctxRef} rows={3} placeholder={t("contextPlaceholder")} className="w-full resize-y rounded-[13px] border-[1.5px] border-[#E2D9C9] p-3.5 text-sm text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15" />
                   <div className="mt-2.5 flex gap-2">
-                    <button type="button" onClick={() => { setCtxOpen(false); setCtxSent(true); }} className="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white">{t("sendToAivo")}</button>
+                    <button type="button" onClick={sendContext} disabled={ctxBusy} className="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60">{t("sendToAivo")}</button>
                     <button type="button" onClick={() => setCtxOpen(false)} className="px-2 text-sm font-bold text-muted-faint">{t("cancel")}</button>
                   </div>
                 </div>
@@ -252,9 +262,9 @@ export default function BrainReviewPage() {
               )}
               {denyOpen && (
                 <div className="mt-3.5">
-                  <textarea rows={3} placeholder={t("denyPlaceholder", { name })} className="w-full resize-y rounded-[13px] border-[1.5px] border-[#E2D9C9] p-3.5 text-sm text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15" />
+                  <textarea ref={denyRef} rows={3} placeholder={t("denyPlaceholder", { name })} className="w-full resize-y rounded-[13px] border-[1.5px] border-[#E2D9C9] p-3.5 text-sm text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15" />
                   <div className="mt-2.5 flex gap-2">
-                    <button type="button" onClick={() => { setDenyOpen(false); setDenySent(true); }} className="rounded-xl bg-orange-700 px-5 py-2.5 text-sm font-bold text-white">{t("submitRequest")}</button>
+                    <button type="button" onClick={submitChanges} disabled={denyBusy} className="rounded-xl bg-orange-700 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60">{t("submitRequest")}</button>
                     <button type="button" onClick={() => setDenyOpen(false)} className="px-2 text-sm font-bold text-muted-faint">{t("cancel")}</button>
                   </div>
                 </div>
@@ -283,24 +293,17 @@ export default function BrainReviewPage() {
                 </span>
                 <span className="flex-1 text-sm leading-relaxed text-[#4B4364]">{t("consentLabel", { name })}</span>
               </button>
-              {approveErr && (
-                <div className="mb-3 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13.5px] font-bold text-red-700">
-                  <AlertTriangle className="size-4" aria-hidden /> {t("approveError")}
-                </div>
-              )}
               <div className="flex items-center justify-between gap-3.5">
                 <Link href={`/onboarding/baseline?name=${encodeURIComponent(name)}`} className="px-2 py-3 text-base font-bold text-muted">
                   {tRoot("back")}
                 </Link>
                 {consent ? (
-                  <button
-                    type="button"
-                    onClick={approve}
-                    disabled={approving}
-                    className="flex items-center gap-2 rounded-full bg-gradient-primary px-[26px] py-3.5 text-base font-bold text-white shadow-purple disabled:opacity-70"
+                  <Link
+                    href={`/onboarding/create-pin?name=${encodeURIComponent(name)}`}
+                    className="flex items-center gap-2 rounded-full bg-gradient-primary px-[26px] py-3.5 text-base font-bold text-white shadow-purple"
                   >
-                    {approving ? t("approving") : t("approve")} <ArrowRight className="size-[19px]" aria-hidden />
-                  </button>
+                    {t("approve")} <ArrowRight className="size-[19px]" aria-hidden />
+                  </Link>
                 ) : (
                   <span aria-disabled className="flex cursor-not-allowed items-center gap-2 rounded-full bg-[#C9C2DC] px-[26px] py-3.5 text-base font-bold text-white">
                     {t("approve")} <ArrowRight className="size-[19px]" aria-hidden />

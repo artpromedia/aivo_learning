@@ -2,14 +2,18 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import * as api from "@/lib/api";
 import { cn } from "@/lib/cn";
-import { useToast } from "@/components/primitives/Toast";
 import { Modal } from "@/components/primitives/Modal";
+import { Input, Label } from "@/components/primitives/Input";
+import { Button } from "@/components/primitives/Button";
+import { useToast } from "@/components/primitives/Toast";
 
-function Toggle({ on }: { on: boolean }) {
+/** Visual toggle that persists its change via a real mock-backed mutation. */
+function SettingToggle({ on, onToggle, label }: { on: boolean; onToggle: (next: boolean) => void; label: string }) {
   const [v, setV] = React.useState(on);
   return (
-    <button type="button" role="switch" aria-checked={v} onClick={() => setV((x) => !x)} className={cn("flex h-6 w-[42px] shrink-0 items-center rounded-full p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2", v ? "justify-end bg-primary" : "justify-start bg-[#D6CFC2]")}>
+    <button type="button" role="switch" aria-checked={v} aria-label={label} onClick={() => { const next = !v; setV(next); onToggle(next); }} className={cn("flex h-6 w-[42px] shrink-0 items-center rounded-full p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2", v ? "justify-end bg-primary" : "justify-start bg-[#D6CFC2]")}>
       <span className="size-5 rounded-full bg-white shadow-sm" />
     </button>
   );
@@ -17,13 +21,24 @@ function Toggle({ on }: { on: boolean }) {
 
 export default function AdminSettingsPage() {
   const t = useTranslations("admin.settings");
+  const tc = useTranslations("common");
   const { toast } = useToast();
+
+  const [profile, setProfile] = React.useState({ name: "Alex Rivera", email: "alex@aivolearning.com" });
   const [editing, setEditing] = React.useState(false);
+
   const fields = [
-    { label: t("name"), value: "Alex Rivera" },
-    { label: t("email"), value: "alex@aivolearning.com" },
+    { label: t("name"), value: profile.name },
+    { label: t("email"), value: profile.email },
     { label: t("role"), value: "Platform Super Admin" },
   ];
+
+  const saveSetting = async (fn: () => Promise<{ status: string }>, ok: string) => {
+    const r = await fn();
+    if (r.status === "success") toast(ok, { tone: "success" });
+    else toast(tc("states.errorTitle"), { tone: "error" });
+  };
+
   return (
     <div>
       <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
@@ -57,28 +72,71 @@ export default function AdminSettingsPage() {
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-3.5">
               <div className="flex-1"><div className="text-[13.5px] font-extrabold text-ink">{t("twoFa")}</div><div className="text-xs text-muted-faint">{t("twoFaSub")}</div></div>
-              <Toggle on />
+              <SettingToggle on label={t("twoFa")} onToggle={(next) => saveSetting(() => api.setTwoFactor(next), tc("states.savedToast"))} />
             </div>
             <div className="h-px bg-subtle" />
             <div className="flex items-center gap-3.5">
               <div className="flex-1"><div className="text-[13.5px] font-extrabold text-ink">{t("audit")}</div><div className="text-xs text-muted-faint">{t("auditSub")}</div></div>
-              <Toggle on />
+              <SettingToggle on label={t("audit")} onToggle={(next) => saveSetting(() => api.setAuditLogging(next), tc("states.savedToast"))} />
             </div>
           </div>
         </div>
       </div>
 
-      <Modal open={editing} onClose={() => setEditing(false)} title={t("profileTitle")} description={t("profileSub")}
-        footer={<button type="button" onClick={() => { toast(t("editToast"), { tone: "success" }); setEditing(false); }} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{t("edit")}</button>}>
-        <div className="flex flex-col gap-3">
-          {fields.map((f) => (
-            <label key={f.label} className="block">
-              <span className="mb-1 block text-xs font-bold text-muted-faint">{f.label}</span>
-              <input defaultValue={f.value} className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
-            </label>
-          ))}
-        </div>
-      </Modal>
+      {editing && (
+        <EditProfileModal
+          initial={profile}
+          onClose={() => setEditing(false)}
+          onSaved={(next) => { setProfile(next); setEditing(false); }}
+        />
+      )}
     </div>
+  );
+}
+
+function EditProfileModal({ initial, onClose, onSaved }: { initial: { name: string; email: string }; onClose: () => void; onSaved: (next: { name: string; email: string }) => void }) {
+  const t = useTranslations("admin.settings");
+  const tc = useTranslations("common");
+  const { toast } = useToast();
+  const [name, setName] = React.useState(initial.name);
+  const [email, setEmail] = React.useState(initial.email);
+  const [saving, setSaving] = React.useState(false);
+
+  const submit = async () => {
+    setSaving(true);
+    const r = await api.updateProfile({ name: name.trim(), email: email.trim() });
+    setSaving(false);
+    if (r.status === "success") {
+      toast(tc("states.savedToast"), { tone: "success" });
+      onSaved({ name: name.trim(), email: email.trim() });
+    } else {
+      toast(tc("states.errorTitle"), { tone: "error" });
+    }
+  };
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title={t("profileTitle")}
+      description={t("editToast")}
+      footer={
+        <>
+          <Button variant="primary" shape="rounded" fullWidth onClick={submit} disabled={saving}>{tc("actions.save")}</Button>
+          <Button variant="ghost" shape="rounded" fullWidth onClick={onClose}>{tc("actions.cancel")}</Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-3.5 text-left">
+        <div>
+          <Label htmlFor="profile-name">{t("name")}</Label>
+          <Input id="profile-name" value={name} onChange={(e) => setName(e.target.value)} />
+        </div>
+        <div>
+          <Label htmlFor="profile-email">{t("email")}</Label>
+          <Input id="profile-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        </div>
+      </div>
+    </Modal>
   );
 }
