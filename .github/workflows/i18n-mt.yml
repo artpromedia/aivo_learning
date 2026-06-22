@@ -1,0 +1,84 @@
+name: i18n Machine Translation
+
+# Claude machine-translation backfill. Additive-only: fills keys that are missing from a
+# locale catalog (including any a Crowdin merge left untranslated) and opens a PR for review.
+# Inert until ANTHROPIC_API_KEY is set, so it can land on main with no effect until then.
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/web/messages/en.json"]
+  workflow_dispatch:
+    inputs:
+      locales:
+        description: "Comma-separated locales (default: all targets)"
+        required: false
+      namespaces:
+        description: "Comma-separated namespaces (default: all)"
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  mt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check Anthropic credentials
+        id: guard
+        env:
+          KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::ANTHROPIC_API_KEY not set — skipping MT backfill (config is inert until the secret is added)."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: pnpm/action-setup@v4
+        if: steps.guard.outputs.configured == 'true'
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        if: steps.guard.outputs.configured == 'true'
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install (clean, lockfile-pinned)
+        if: steps.guard.outputs.configured == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Backfill machine translations
+        if: steps.guard.outputs.configured == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          LOCALES: ${{ github.event.inputs.locales }}
+          NAMESPACES: ${{ github.event.inputs.namespaces }}
+        run: |
+          ARGS=""
+          [ -n "$LOCALES" ] && ARGS="$ARGS --locales $LOCALES"
+          [ -n "$NAMESPACES" ] && ARGS="$ARGS --namespaces $NAMESPACES"
+          pnpm --filter @aivo/web i18n:mt -- $ARGS
+
+      - name: Open a backfill PR
+        if: steps.guard.outputs.configured == 'true'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: "l10n/machine-translation"
+          base: "main"
+          title: "i18n: Claude machine-translation backfill"
+          commit-message: "i18n: backfill machine translations"
+          body: |
+            Automated Claude machine-translation backfill (additive-only).
+
+            Every key was validated for ICU-placeholder parity and glossary survival; any key
+            that failed was left untranslated and renders in English via next-intl fallback.
+            Human-reviewed keys (from Crowdin) are never overwritten.
+          labels: "i18n, automated"

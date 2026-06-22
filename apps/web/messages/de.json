@@ -62,7 +62,7 @@
       "learner": "Lernende:r",
       "email": "E-Mail",
       "password": "Passwort",
-      "emailHelp": "Verwende die E-Mail-Adresse deines AIVO-Learning-Kontos.",
+      "emailHelp": "Verwende die E-Mail-Adresse deines AIVO Learning-Kontos.",
       "passwordError": "Das Passwort scheint nicht zu stimmen. Bitte versuche es erneut.",
       "sso": "Mit dem SSO deiner Schule oder deines Bezirks fortfahren",
       "secure": "Sichere Anmeldung von AIVO. Deine Daten sind verschlüsselt und stets geschützt.",

@@ -86,7 +86,7 @@ export default async function TutorsPage() {
             <div className="relative">
               <img src="/assets/cloud-coach.png" alt="" aria-hidden className="absolute -right-3 -top-12 z-10 size-[84px] drop-shadow-[0_14px_22px_rgba(124,58,237,0.28)] sm:-right-6" />
               <div className="rounded-[26px] border border-[#EFE7DB] bg-white/95 p-6 shadow-[0_24px_60px_-28px_rgba(124,58,237,0.34)] backdrop-blur">
-                <p className="mb-4 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#A8A2BC]">Your learner's tutor team</p>
+                <p className="mb-4 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#A8A2BC]">Your learner&apos;s tutor team</p>
                 <div className="grid grid-cols-5 gap-2.5 sm:grid-cols-7">
                   {TUTORS.map((tu) => (
                     <span key={tu.slug} title={`${tu.name} · ${tu.subject}`} className="grid aspect-square place-items-center rounded-[12px] text-xl" style={{ background: tu.bg }}>

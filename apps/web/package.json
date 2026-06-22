@@ -2,7 +2,7 @@
   "name": "@aivo/web",
   "version": "0.1.0",
   "private": true,
-  "description": "AIVO Learning \u2014 neurodiverse-first AI-tutoring LMS frontend (Phase 1, mock-backed).",
+  "description": "AIVO Learning — neurodiverse-first AI-tutoring LMS frontend (Phase 1, mock-backed).",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -11,7 +11,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "i18n:mt": "tsx scripts/i18n-mt.ts",
+    "i18n:check": "tsx scripts/i18n-mt.ts --check"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.39.0",
@@ -27,6 +29,7 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@formatjs/icu-messageformat-parser": "^3.5.11",
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",

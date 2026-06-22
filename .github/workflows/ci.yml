@@ -42,5 +42,12 @@ jobs:
       - name: Test (vitest — unit, contract, e2e, route)
         run: pnpm turbo test
 
+      # Advisory (non-blocking, matching the deep-merge no-parity-gate design): reports any
+      # translation whose ICU placeholders or do-not-translate terms drifted from English.
+      # Untranslated keys are fine — they fall back to English.
+      - name: i18n ICU + glossary parity (advisory)
+        continue-on-error: true
+        run: pnpm --filter @aivo/web i18n:check
+
       - name: Build (compiles all /api route handlers)
         run: pnpm turbo build

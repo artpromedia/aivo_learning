@@ -1,0 +1,40 @@
+# Crowdin configuration — human-reviewed translations for AIVO Learning.
+#
+# Source of truth: apps/web/messages/en.json (next-intl, ICU MessageFormat).
+#
+# Pipeline boundary (see apps/web/scripts/i18n/README.md):
+#   • Crowdin holds HUMAN-reviewed translations and is the authority for any key it has.
+#   • The Claude machine-translation pass (apps/web/scripts/i18n-mt.ts) is additive-only —
+#     it backfills only keys Crowdin has NOT delivered yet, so the two never fight.
+#   • Disable Crowdin's automatic MT pre-translation: Claude is the only machine engine, so
+#     the glossary- and ICU-validated output is never silently overwritten by a weaker one.
+#
+# Credentials come from CI secrets, never this file:
+#   CROWDIN_PROJECT_ID, CROWDIN_PERSONAL_TOKEN
+"project_id_env": "CROWDIN_PROJECT_ID"
+"api_token_env": "CROWDIN_PERSONAL_TOKEN"
+"base_path": "."
+"base_url": "https://api.crowdin.com"
+
+"preserve_hierarchy": true
+
+files:
+  - source: "/apps/web/messages/en.json"
+    translation: "/apps/web/messages/%two_letters_code%.json"
+    # next-intl stores ICU MessageFormat inside plain-JSON values.
+    type: "json"
+    # Crowdin's Chinese/Portuguese use region codes; map them onto our two-letter filenames.
+    # The other targets (de, es, fr, ja, ko, ar, hi) map 1:1.
+    languages_mapping:
+      two_letters_code:
+        "zh-CN": "zh"
+        "pt-BR": "pt"
+#
+# Crowdin project setup (one-time, in the Crowdin UI):
+#   • Target languages: German, Spanish, French, Portuguese (Brazil), Chinese Simplified,
+#     Japanese, Korean, Arabic, Hindi.
+#   • Settings → Import: treat the JSON as ICU MessageFormat (preserves {placeholders} & plurals).
+#   • Settings → uncheck "Auto-translate" / MT pre-translation (Claude is the only MT engine).
+#   • Add a glossary marking AIVO, AIVO Learning, AIVO Admin, IEP, 504, SSO, PIN, and the tutor
+#     names (Cloud, Nova, Sage) as "Do Not Translate" — mirrors apps/web/scripts/i18n/glossary.ts.
+#   • The `_meta` note in en.json is internal; hide it from translators in Crowdin if desired.
