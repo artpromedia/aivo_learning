@@ -398,13 +398,13 @@
       "platformEyebrow": "A plataforma"
     },
     "homeMeta": {
-      "title": "AIVO Learning — Aprendizagem adaptativa com IA para K-8 neurodivergente",
+      "title": "AIVO Learning — Aprendizagem adaptativa com IA para K-12 neurodivergente",
       "description": "A AIVO cria um Cérebro Virtual privado para cada aluno e 14 tutores de IA que se adaptam em tempo real, com progresso alinhado ao IEP para famílias, professores e escolas. Comece grátis.",
-      "keywords": "aprendizagem adaptativa, educação neurodivergente, tutor de IA, software de educação especial, acompanhamento de metas IEP, COPPA, FERPA, WCAG 2.2 AA, plataforma de aprendizagem K-8"
+      "keywords": "aprendizagem adaptativa, educação neurodivergente, tutor de IA, software de educação especial, acompanhamento de metas IEP, COPPA, FERPA, WCAG 2.2 AA, plataforma de aprendizagem K-12"
     },
     "how": {
       "meta": {
-        "title": "Como a AIVO funciona — Aprendizagem adaptativa com IA para K-8 neurodivergente",
+        "title": "Como a AIVO funciona — Aprendizagem adaptativa com IA para K-12 neurodivergente",
         "description": "Veja como a AIVO transforma uma breve avaliação em um Cérebro Virtual privado, adapta 14 tutores de IA em tempo real e mantém famílias, professores e redes de ensino alinhados com um progresso pronto para o IEP, de forma privada e segura.",
         "keywords": "plataforma de aprendizagem adaptativa, educação neurodivergente, tutor de IA, Cérebro Virtual, acompanhamento de metas IEP, software de educação especial, COPPA, FERPA, WCAG 2.2 AA, SOC 2"
       },
@@ -447,9 +447,9 @@
       "answer": {
         "eyebrow": "Em resumo",
         "q": "O que é a AIVO e como ela funciona?",
-        "a": "A AIVO é uma plataforma de aprendizagem adaptativa com IA criada para alunos neurodivergentes do K-8. Um pai, mãe ou professor preenche uma avaliação breve e tranquila. A AIVO a utiliza para criar um Cérebro Virtual — um modelo vivo de como uma criança aprende melhor — e 14 tutores por matéria adaptam ritmo, exemplos e apresentação sensorial a esse perfil em tempo real. O progresso é mapeado para metas no estilo IEP e compartilhado com famílias, professores e escolas. Os dados dos alunos nunca são usados para treinar modelos de IA de terceiros.",
+        "a": "A AIVO é uma plataforma de aprendizagem adaptativa com IA criada para alunos neurodivergentes do K-12. Um pai, mãe ou professor preenche uma avaliação breve e tranquila. A AIVO a utiliza para criar um Cérebro Virtual — um modelo vivo de como uma criança aprende melhor — e 14 tutores por matéria adaptam ritmo, exemplos e apresentação sensorial a esse perfil em tempo real. O progresso é mapeado para metas no estilo IEP e compartilhado com famílias, professores e escolas. Os dados dos alunos nunca são usados para treinar modelos de IA de terceiros.",
         "facts": [
-          "Criada para alunos neurodivergentes do K-8",
+          "Criada para alunos neurodivergentes do K-12",
           "14 tutores por matéria mais um Cloud Coach",
           "Adapta ritmo, modalidade e carga sensorial ao vivo",
           "Metas alinhadas ao IEP e acompanhamento do progresso",
@@ -639,7 +639,7 @@
           },
           {
             "q": "A AIVO é adequada para alunos neurodivergentes?",
-            "a": "Sim. A AIVO foi desenvolvida para alunos neurodivergentes do K-8, com design tranquilo e com poucas distrações, controles sensoriais e metas alinhadas ao IEP para que a aprendizagem se ajuste ao plano que a criança já possui."
+            "a": "Sim. A AIVO foi desenvolvida para alunos neurodivergentes do K-12, com design tranquilo e com poucas distrações, controles sensoriais e metas alinhadas ao IEP para que a aprendizagem se ajuste ao plano que a criança já possui."
           },
           {
             "q": "A AIVO usa os dados do meu filho para treinar modelos de IA?",
@@ -816,9 +816,9 @@
     },
     "tutorsPage": {
       "meta": {
-        "title": "Conheça os tutores de IA da AIVO — 14 guias de matéria adaptativos para K-8",
+        "title": "Conheça os tutores de IA da AIVO — 14 guias de matéria adaptativos para K-12",
         "description": "Explore os 14 tutores de IA da AIVO — do Nova para matemática ao Sage para leitura. Cada um ensina com base no Cérebro Virtual do seu filho, adaptando ritmo, exemplos e carga sensorial, com um progresso alinhado ao IEP.",
-        "keywords": "tutores de IA, tutoria adaptativa, tutor de matemática, tutor de leitura, tutor de ciências, educação especial, aprendizagem neurodivergente, tutoria K-8"
+        "keywords": "tutores de IA, tutoria adaptativa, tutor de matemática, tutor de leitura, tutor de ciências, educação especial, aprendizagem neurodivergente, tutoria K-12"
       },
       "breadcrumb": "Tutores de IA",
       "hero": {
@@ -829,7 +829,7 @@
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Como a AIVO funciona",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Criada para alunos neurodivergentes do K-8 · Alinhada à COPPA e à FERPA"
+        "trust": "Criada para alunos neurodivergentes do K-12 · Alinhada à COPPA e à FERPA"
       },
       "answer": {
         "eyebrow": "Em resumo",
@@ -915,8 +915,8 @@
       "focusTitle": "Áreas de foco",
       "teamTitle": "Conheça o restante da equipe",
       "teamSub": "Todos os {count} tutores compartilham o Cérebro Virtual privado do seu aluno.",
-      "metaTitle": "{name} — O tutor de IA de {subject} da AIVO para K-8",
-      "metaDescription": "{summary} Criado para alunos neurodivergentes do K-8, com um progresso alinhado ao IEP.",
+      "metaTitle": "{name} — O tutor de IA de {subject} da AIVO para K-12",
+      "metaDescription": "{summary} Criado para alunos neurodivergentes do K-12, com um progresso alinhado ao IEP.",
       "ctaTitle": "Comece a aprender com {name}",
       "ctaBody": "Crie uma conta familiar grátis, ou fale com a nossa equipe sobre como levar a AIVO à sua escola.",
       "ctaPrimary": "Teste grátis",
@@ -928,7 +928,7 @@
       "meta": {
         "title": "AIVO para Famílias — Apoio de aprendizagem adaptativa para crianças neurodivergentes",
         "description": "Veja como a AIVO ajuda o seu filho a aprender com um Cérebro Virtual privado, 14 tutores de IA pacientes, um espaço de calma e um progresso alinhado ao IEP que você pode acompanhar. Comece um teste grátis de 30 dias.",
-        "keywords": "app de aprendizagem para crianças neurodivergentes, ajuda com a lição de casa, educação especial em casa, acompanhamento de IEP para pais, aprendizagem autismo TDAH, K-8"
+        "keywords": "app de aprendizagem para crianças neurodivergentes, ajuda com a lição de casa, educação especial em casa, acompanhamento de IEP para pais, aprendizagem autismo TDAH, K-12"
       },
       "breadcrumb": "Para famílias",
       "hero": {
@@ -1037,7 +1037,7 @@
         "items": [
           {
             "q": "Para quais idades é a AIVO?",
-            "a": "A AIVO foi projetada para alunos do K-8, com foco especial em crianças neurodivergentes que se beneficiam de uma aprendizagem tranquila, adaptativa e consciente do sensorial."
+            "a": "A AIVO foi projetada para alunos do K-12, com foco especial em crianças neurodivergentes que se beneficiam de uma aprendizagem tranquila, adaptativa e consciente do sensorial."
           },
           {
             "q": "Preciso de um diagnóstico ou IEP para usar a AIVO?",
@@ -1074,7 +1074,7 @@
       "meta": {
         "title": "AIVO para Escolas e Redes de Ensino — Software de educação especial em escala",
         "description": "A AIVO ajuda as redes de ensino a oferecer uma aprendizagem neuroafirmativa e alinhada ao IEP em escala — com SSO e gestão de turmas, administração baseada em funções, alinhamento à COPPA/FERPA e um programa SOC 2 em andamento.",
-        "keywords": "software de educação especial, edtech para redes de ensino, software de IEP, plataforma de aprendizagem em conformidade com a FERPA, SSO gestão de turmas, MTSS, redes de ensino K-8"
+        "keywords": "software de educação especial, edtech para redes de ensino, software de IEP, plataforma de aprendizagem em conformidade com a FERPA, SSO gestão de turmas, MTSS, redes de ensino K-12"
       },
       "breadcrumb": "Para escolas",
       "hero": {
@@ -1691,9 +1691,9 @@
     },
     "features": {
       "meta": {
-        "title": "Recursos da AIVO — A plataforma de aprendizagem adaptativa para K-8 neurodivergente",
+        "title": "Recursos da AIVO — A plataforma de aprendizagem adaptativa para K-12 neurodivergente",
         "description": "Explore a plataforma da AIVO: um Cérebro Virtual privado por aluno, 14 tutores de IA adaptativos, design consciente do sensorial, metas alinhadas ao IEP, painéis de insights e IA com supervisão humana.",
-        "keywords": "recursos de aprendizagem adaptativa, plataforma de tutor de IA, acompanhamento de metas de IEP, aprendizagem sensorialmente acolhedora, plataforma de educação especial, K-8 neurodivergente"
+        "keywords": "recursos de aprendizagem adaptativa, plataforma de tutor de IA, acompanhamento de metas de IEP, aprendizagem sensorialmente acolhedora, plataforma de educação especial, K-12 neurodivergente"
       },
       "breadcrumb": "Recursos",
       "hero": {
@@ -1704,7 +1704,7 @@
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Como a AIVO funciona",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Feita para K-8 neurodivergente · Alinhada à COPPA e à FERPA · WCAG 2.2 AA",
+        "trust": "Feita para K-12 neurodivergente · Alinhada à COPPA e à FERPA · WCAG 2.2 AA",
         "panelTitle": "O que há dentro da AIVO",
         "highlights": [
           {
@@ -1724,7 +1724,7 @@
       "answer": {
         "eyebrow": "Em resumo",
         "q": "O que é a plataforma AIVO?",
-        "a": "A AIVO é uma plataforma de aprendizagem adaptativa com IA para alunos neurodivergentes do K-8. Ela cria um Cérebro Virtual privado para cada criança e, então, permite que 14 tutores por matéria ensinem com base nele — adaptando ritmo, exemplos, modalidade e carga sensorial em tempo real. A aprendizagem é mapeada para metas no estilo IEP com painéis em linguagem simples para famílias e educadores, e a IA funciona com supervisão humana e sem treinamento de modelos de terceiros.",
+        "a": "A AIVO é uma plataforma de aprendizagem adaptativa com IA para alunos neurodivergentes do K-12. Ela cria um Cérebro Virtual privado para cada criança e, então, permite que 14 tutores por matéria ensinem com base nele — adaptando ritmo, exemplos, modalidade e carga sensorial em tempo real. A aprendizagem é mapeada para metas no estilo IEP com painéis em linguagem simples para famílias e educadores, e a IA funciona com supervisão humana e sem treinamento de modelos de terceiros.",
         "facts": [
           "Um Cérebro Virtual privado por aluno",
           "14 tutores adaptativos por matéria",
@@ -1811,7 +1811,7 @@
           },
           {
             "q": "Para quem é a AIVO?",
-            "a": "A AIVO foi feita para alunos neurodivergentes do K-8 e para as famílias, os professores, as escolas e as redes de ensino que os apoiam — embora qualquer aluno que se beneficie de uma abordagem mais tranquila e personalizada possa usá-la."
+            "a": "A AIVO foi feita para alunos neurodivergentes do K-12 e para as famílias, os professores, as escolas e as redes de ensino que os apoiam — embora qualquer aluno que se beneficie de uma abordagem mais tranquila e personalizada possa usá-la."
           },
           {
             "q": "A AIVO substitui os professores?",
@@ -2158,7 +2158,7 @@
         "answer": {
           "eyebrow": "Em resumo",
           "q": "O que é a AIVO Learning?",
-          "a": "A AIVO Learning é uma plataforma de aprendizagem adaptativa com IA criada para alunos neurodivergentes do K-8. Ela cria um Cérebro Virtual privado — um modelo de como cada aluno aprende melhor — e o combina com tutores de IA pacientes e painéis claros para famílias e educadores. A AIVO é liderada por uma equipe de líderes da saúde, da educação, dos negócios e do serviço público, e foi projetada para ser inclusiva, comprovadamente eficaz e alegre, para que nenhum aluno fique para trás.",
+          "a": "A AIVO Learning é uma plataforma de aprendizagem adaptativa com IA criada para alunos neurodivergentes do K-12. Ela cria um Cérebro Virtual privado — um modelo de como cada aluno aprende melhor — e o combina com tutores de IA pacientes e painéis claros para famílias e educadores. A AIVO é liderada por uma equipe de líderes da saúde, da educação, dos negócios e do serviço público, e foi projetada para ser inclusiva, comprovadamente eficaz e alegre, para que nenhum aluno fique para trás.",
           "facts": [
             "Fundada para não deixar nenhum aluno para trás",
             "Um Cérebro Virtual privado para cada aluno",

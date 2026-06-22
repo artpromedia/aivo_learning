@@ -2871,9 +2871,9 @@
       "platformEyebrow": "The platform"
     },
     "homeMeta": {
-      "title": "AIVO Learning — Adaptive AI Learning for Neurodiverse K–8",
+      "title": "AIVO Learning — Adaptive AI Learning for Neurodiverse K–12",
       "description": "AIVO builds a private Virtual Brain for every learner and 14 AI tutors that adapt in real time — with IEP-aligned progress for families, teachers, and schools. Start free.",
-      "keywords": "adaptive learning, neurodiverse education, AI tutor, special education software, IEP goal tracking, COPPA, FERPA, WCAG 2.2 AA, K-8 learning platform"
+      "keywords": "adaptive learning, neurodiverse education, AI tutor, special education software, IEP goal tracking, COPPA, FERPA, WCAG 2.2 AA, K-12 learning platform"
     },
     "nav": {
       "howItWorks": "How it works",
@@ -3156,7 +3156,7 @@
     ],
     "how": {
       "meta": {
-        "title": "How AIVO Works — Adaptive AI Learning for Neurodiverse K–8",
+        "title": "How AIVO Works — Adaptive AI Learning for Neurodiverse K–12",
         "description": "See how AIVO turns one short assessment into a private Virtual Brain, adapts 14 AI tutors in real time, and keeps families, teachers, and districts aligned with IEP-ready progress — privately and securely.",
         "keywords": "adaptive learning platform, neurodiverse education, AI tutor, Virtual Brain, IEP goal tracking, special education software, COPPA, FERPA, WCAG 2.2 AA, SOC 2"
       },
@@ -3199,9 +3199,9 @@
       "answer": {
         "eyebrow": "In short",
         "q": "What is AIVO and how does it work?",
-        "a": "AIVO is an adaptive AI learning platform built for neurodiverse K–8 learners. A parent or teacher completes a short, calm assessment. AIVO uses it to build a Virtual Brain — a living model of how a child learns best — and 14 subject tutors adapt their pacing, examples, and sensory presentation to that profile in real time. Progress is mapped to IEP-style goals and shared with families, teachers, and schools. Learner data is never used to train third-party AI models.",
+        "a": "AIVO is an adaptive AI learning platform built for neurodiverse K–12 learners. A parent or teacher completes a short, calm assessment. AIVO uses it to build a Virtual Brain — a living model of how a child learns best — and 14 subject tutors adapt their pacing, examples, and sensory presentation to that profile in real time. Progress is mapped to IEP-style goals and shared with families, teachers, and schools. Learner data is never used to train third-party AI models.",
         "facts": [
-          "Built for neurodiverse K–8 learners",
+          "Built for neurodiverse K–12 learners",
           "14 subject tutors plus a Cloud Coach",
           "Adapts pace, modality, and sensory load live",
           "IEP-aligned goals and progress monitoring",
@@ -3391,7 +3391,7 @@
           },
           {
             "q": "Is AIVO suitable for neurodiverse learners?",
-            "a": "Yes. AIVO is engineered for neurodiverse K–8 learners, with calm, low-distraction design, sensory controls, and IEP-aligned goals so learning fits the plan a child already has."
+            "a": "Yes. AIVO is engineered for neurodiverse K–12 learners, with calm, low-distraction design, sensory controls, and IEP-aligned goals so learning fits the plan a child already has."
           },
           {
             "q": "Does AIVO use my child's data to train AI models?",
@@ -3426,9 +3426,9 @@
     },
     "tutorsPage": {
       "meta": {
-        "title": "Meet the AIVO AI Tutors — 14 Adaptive Subject Guides for K–8",
+        "title": "Meet the AIVO AI Tutors — 14 Adaptive Subject Guides for K–12",
         "description": "Explore AIVO's 14 AI tutors — from Nova for math to Sage for reading. Each teaches to your child's Virtual Brain, adapting pace, examples, and sensory load, with IEP-aligned progress.",
-        "keywords": "AI tutors, adaptive tutoring, math tutor, reading tutor, science tutor, special education, neurodiverse learning, K-8 tutoring"
+        "keywords": "AI tutors, adaptive tutoring, math tutor, reading tutor, science tutor, special education, neurodiverse learning, K-12 tutoring"
       },
       "breadcrumb": "AI tutors",
       "hero": {
@@ -3439,7 +3439,7 @@
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "How AIVO works",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Built for neurodiverse K–8 learners · COPPA- and FERPA-aligned"
+        "trust": "Built for neurodiverse K–12 learners · COPPA- and FERPA-aligned"
       },
       "answer": {
         "eyebrow": "In short",
@@ -3525,8 +3525,8 @@
       "focusTitle": "Focus areas",
       "teamTitle": "Meet the rest of the team",
       "teamSub": "All {count} tutors share your learner's private Virtual Brain.",
-      "metaTitle": "{name} — AIVO's {subject} AI Tutor for K–8",
-      "metaDescription": "{summary} Built for neurodiverse K–8 learners, with IEP-aligned progress.",
+      "metaTitle": "{name} — AIVO's {subject} AI Tutor for K–12",
+      "metaDescription": "{summary} Built for neurodiverse K–12 learners, with IEP-aligned progress.",
       "ctaTitle": "Start learning with {name}",
       "ctaBody": "Create a free family account, or talk to our team about bringing AIVO to your school.",
       "ctaPrimary": "Start free",
@@ -3538,7 +3538,7 @@
       "meta": {
         "title": "AIVO for Families — Adaptive Learning Support for Neurodiverse Kids",
         "description": "See how AIVO helps your child learn with a private Virtual Brain, 14 patient AI tutors, a calm space, and IEP-aligned progress you can follow. Start a 30-day free trial.",
-        "keywords": "learning app for neurodiverse kids, homework help, special education at home, IEP tracking for parents, autism ADHD learning, K-8"
+        "keywords": "learning app for neurodiverse kids, homework help, special education at home, IEP tracking for parents, autism ADHD learning, K-12"
       },
       "breadcrumb": "For families",
       "hero": {
@@ -3647,7 +3647,7 @@
         "items": [
           {
             "q": "What ages is AIVO for?",
-            "a": "AIVO is designed for K–8 learners, with a special focus on neurodiverse children who benefit from calm, adaptive, sensory-aware learning."
+            "a": "AIVO is designed for K–12 learners, with a special focus on neurodiverse children who benefit from calm, adaptive, sensory-aware learning."
           },
           {
             "q": "Do I need a diagnosis or IEP to use AIVO?",
@@ -3684,7 +3684,7 @@
       "meta": {
         "title": "AIVO for Schools & Districts — Special Education Software at Scale",
         "description": "AIVO helps districts deliver IEP-aligned, neuro-affirming learning at scale — with SSO and rostering, role-based admin, COPPA/FERPA alignment, and a SOC 2 program in progress.",
-        "keywords": "special education software, district edtech, IEP software, FERPA compliant learning platform, SSO rostering, MTSS, K-8 districts"
+        "keywords": "special education software, district edtech, IEP software, FERPA compliant learning platform, SSO rostering, MTSS, K-12 districts"
       },
       "breadcrumb": "For schools",
       "hero": {
@@ -4301,9 +4301,9 @@
     },
     "features": {
       "meta": {
-        "title": "AIVO Features — The Adaptive Learning Platform for Neurodiverse K–8",
+        "title": "AIVO Features — The Adaptive Learning Platform for Neurodiverse K–12",
         "description": "Explore AIVO's platform: a private Virtual Brain per learner, 14 adaptive AI tutors, sensory-aware design, IEP-aligned goals, insight dashboards, and human-in-the-loop AI.",
-        "keywords": "adaptive learning features, AI tutor platform, IEP goal tracking, sensory-friendly learning, special education platform, neurodiverse K-8"
+        "keywords": "adaptive learning features, AI tutor platform, IEP goal tracking, sensory-friendly learning, special education platform, neurodiverse K-12"
       },
       "breadcrumb": "Features",
       "hero": {
@@ -4314,7 +4314,7 @@
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "How AIVO works",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Built for neurodiverse K–8 · COPPA- and FERPA-aligned · WCAG 2.2 AA",
+        "trust": "Built for neurodiverse K–12 · COPPA- and FERPA-aligned · WCAG 2.2 AA",
         "panelTitle": "What's inside AIVO",
         "highlights": [
           {
@@ -4334,7 +4334,7 @@
       "answer": {
         "eyebrow": "In short",
         "q": "What is the AIVO platform?",
-        "a": "AIVO is an adaptive AI learning platform for neurodiverse K–8 learners. It builds a private Virtual Brain for each child, then lets 14 subject tutors teach to it — adapting pace, examples, modality, and sensory load in real time. Learning maps to IEP-style goals with plain-language dashboards for families and educators, and the AI runs with human oversight and no third-party model training.",
+        "a": "AIVO is an adaptive AI learning platform for neurodiverse K–12 learners. It builds a private Virtual Brain for each child, then lets 14 subject tutors teach to it — adapting pace, examples, modality, and sensory load in real time. Learning maps to IEP-style goals with plain-language dashboards for families and educators, and the AI runs with human oversight and no third-party model training.",
         "facts": [
           "A private Virtual Brain per learner",
           "14 adaptive subject tutors",
@@ -4421,7 +4421,7 @@
           },
           {
             "q": "Who is AIVO for?",
-            "a": "AIVO is built for neurodiverse K–8 learners and the families, teachers, schools, and districts who support them — though any learner who benefits from a calmer, more personalized approach can use it."
+            "a": "AIVO is built for neurodiverse K–12 learners and the families, teachers, schools, and districts who support them — though any learner who benefits from a calmer, more personalized approach can use it."
           },
           {
             "q": "Does AIVO replace teachers?",
@@ -4894,7 +4894,7 @@
         "answer": {
           "eyebrow": "In short",
           "q": "What is AIVO Learning?",
-          "a": "AIVO Learning is an AI-powered adaptive learning platform built for neurodiverse K–8 learners. It creates a private Virtual Brain — a model of how each student learns best — and pairs it with patient AI tutors and clear dashboards for families and educators. AIVO is led by a team of healthcare, education, business, and public-service leaders, and is designed to be inclusive, measurably effective, and joyful, so no learner is left behind.",
+          "a": "AIVO Learning is an AI-powered adaptive learning platform built for neurodiverse K–12 learners. It creates a private Virtual Brain — a model of how each student learns best — and pairs it with patient AI tutors and clear dashboards for families and educators. AIVO is led by a team of healthcare, education, business, and public-service leaders, and is designed to be inclusive, measurably effective, and joyful, so no learner is left behind.",
           "facts": [
             "Founded to leave no learner behind",
             "A private Virtual Brain for every student",

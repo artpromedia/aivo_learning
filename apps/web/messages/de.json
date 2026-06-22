@@ -476,13 +476,13 @@
       "platformEyebrow": "Die Plattform"
     },
     "homeMeta": {
-      "title": "AIVO Learning — Adaptives KI-Lernen für neurodivergente K-8-Kinder",
+      "title": "AIVO Learning — Adaptives KI-Lernen für neurodivergente K-12-Kinder",
       "description": "AIVO baut für jedes Kind ein privates Virtuelles Gehirn und 14 KI-Tutoren, die sich in Echtzeit anpassen — mit IEP-konformem Fortschritt für Familien, Lehrkräfte und Schulen. Kostenlos starten.",
-      "keywords": "adaptives Lernen, neurodivergente Bildung, KI-Tutor, Sonderpädagogik-Software, IEP-Zielverfolgung, COPPA, FERPA, WCAG 2.2 AA, K-8-Lernplattform"
+      "keywords": "adaptives Lernen, neurodivergente Bildung, KI-Tutor, Sonderpädagogik-Software, IEP-Zielverfolgung, COPPA, FERPA, WCAG 2.2 AA, K-12-Lernplattform"
     },
     "how": {
       "meta": {
-        "title": "So funktioniert AIVO — Adaptives KI-Lernen für neurodivergente K-8-Kinder",
+        "title": "So funktioniert AIVO — Adaptives KI-Lernen für neurodivergente K-12-Kinder",
         "description": "Sehen Sie, wie AIVO aus einer kurzen Einschätzung ein privates Virtuelles Gehirn macht, 14 KI-Tutoren in Echtzeit anpasst und Familien, Lehrkräfte und Schulbezirke mit IEP-fähigem Fortschritt im Einklang hält — privat und sicher.",
         "keywords": "adaptive Lernplattform, neurodivergente Bildung, KI-Tutor, Virtuelles Gehirn, IEP-Zielverfolgung, Sonderpädagogik-Software, COPPA, FERPA, WCAG 2.2 AA, SOC 2"
       },
@@ -525,9 +525,9 @@
       "answer": {
         "eyebrow": "Kurz gesagt",
         "q": "Was ist AIVO und wie funktioniert es?",
-        "a": "AIVO ist eine adaptive KI-Lernplattform für neurodivergente K-8-Kinder. Ein Elternteil oder eine Lehrkraft füllt eine kurze, ruhige Einschätzung aus. AIVO nutzt sie, um ein Virtuelles Gehirn zu bauen — ein lebendiges Modell davon, wie ein Kind am besten lernt — und 14 Fachtutoren passen Tempo, Beispiele und sensorische Darstellung in Echtzeit an dieses Profil an. Der Fortschritt wird auf IEP-artige Ziele abgebildet und mit Familien, Lehrkräften und Schulen geteilt. Schülerdaten werden niemals zum Training von Drittanbieter-KI-Modellen verwendet.",
+        "a": "AIVO ist eine adaptive KI-Lernplattform für neurodivergente K-12-Kinder. Ein Elternteil oder eine Lehrkraft füllt eine kurze, ruhige Einschätzung aus. AIVO nutzt sie, um ein Virtuelles Gehirn zu bauen — ein lebendiges Modell davon, wie ein Kind am besten lernt — und 14 Fachtutoren passen Tempo, Beispiele und sensorische Darstellung in Echtzeit an dieses Profil an. Der Fortschritt wird auf IEP-artige Ziele abgebildet und mit Familien, Lehrkräften und Schulen geteilt. Schülerdaten werden niemals zum Training von Drittanbieter-KI-Modellen verwendet.",
         "facts": [
-          "Für neurodivergente K-8-Kinder entwickelt",
+          "Für neurodivergente K-12-Kinder entwickelt",
           "14 Fachtutoren plus ein Cloud Coach",
           "Passt Tempo, Modalität und sensorische Belastung live an",
           "IEP-konforme Ziele und Fortschrittsüberwachung",
@@ -717,7 +717,7 @@
           },
           {
             "q": "Ist AIVO für neurodivergente Lernende geeignet?",
-            "a": "Ja. AIVO ist für neurodivergente K-8-Kinder entwickelt, mit ruhigem, ablenkungsarmem Design, sensorischer Steuerung und IEP-konformen Zielen, damit das Lernen zum Plan passt, den ein Kind bereits hat."
+            "a": "Ja. AIVO ist für neurodivergente K-12-Kinder entwickelt, mit ruhigem, ablenkungsarmem Design, sensorischer Steuerung und IEP-konformen Zielen, damit das Lernen zum Plan passt, den ein Kind bereits hat."
           },
           {
             "q": "Verwendet AIVO die Daten meines Kindes, um KI-Modelle zu trainieren?",
@@ -894,9 +894,9 @@
     },
     "tutorsPage": {
       "meta": {
-        "title": "Lernen Sie die AIVO-KI-Tutoren kennen — 14 adaptive Fachbegleiter für K-8",
+        "title": "Lernen Sie die AIVO-KI-Tutoren kennen — 14 adaptive Fachbegleiter für K-12",
         "description": "Entdecken Sie AIVOs 14 KI-Tutoren — von Nova für Mathe bis Sage für Lesen. Jeder unterrichtet das Virtuelle Gehirn Ihres Kindes und passt Tempo, Beispiele und sensorische Belastung an, mit IEP-konformem Fortschritt.",
-        "keywords": "KI-Tutoren, adaptives Tutoring, Mathe-Tutor, Lese-Tutor, Naturwissenschafts-Tutor, Sonderpädagogik, neurodivergentes Lernen, K-8-Tutoring"
+        "keywords": "KI-Tutoren, adaptives Tutoring, Mathe-Tutor, Lese-Tutor, Naturwissenschafts-Tutor, Sonderpädagogik, neurodivergentes Lernen, K-12-Tutoring"
       },
       "breadcrumb": "KI-Tutoren",
       "hero": {
@@ -907,7 +907,7 @@
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "So funktioniert AIVO",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Für neurodivergente K-8-Kinder entwickelt · COPPA- und FERPA-konform"
+        "trust": "Für neurodivergente K-12-Kinder entwickelt · COPPA- und FERPA-konform"
       },
       "answer": {
         "eyebrow": "Kurz gesagt",
@@ -993,8 +993,8 @@
       "focusTitle": "Schwerpunkte",
       "teamTitle": "Lernen Sie den Rest des Teams kennen",
       "teamSub": "Alle {count} Tutoren teilen sich das private Virtuelle Gehirn Ihres Kindes.",
-      "metaTitle": "{name} — AIVOs {subject}-KI-Tutor für K-8",
-      "metaDescription": "{summary} Für neurodivergente K-8-Kinder entwickelt, mit IEP-konformem Fortschritt.",
+      "metaTitle": "{name} — AIVOs {subject}-KI-Tutor für K-12",
+      "metaDescription": "{summary} Für neurodivergente K-12-Kinder entwickelt, mit IEP-konformem Fortschritt.",
       "ctaTitle": "Beginnen Sie mit {name} zu lernen",
       "ctaBody": "Erstellen Sie ein kostenloses Familienkonto oder sprechen Sie mit unserem Team, um AIVO an Ihre Schule zu bringen.",
       "ctaPrimary": "Kostenlos testen",
@@ -1006,7 +1006,7 @@
       "meta": {
         "title": "AIVO für Familien — Adaptive Lernbegleitung für neurodivergente Kinder",
         "description": "Sehen Sie, wie AIVO Ihrem Kind beim Lernen hilft — mit einem privaten Virtuellen Gehirn, 14 geduldigen KI-Tutoren, einem Ruheraum und IEP-konformem Fortschritt, den Sie nachvollziehen können. Starten Sie eine 30-tägige kostenlose Testphase.",
-        "keywords": "Lern-App für neurodivergente Kinder, Hausaufgabenhilfe, Sonderpädagogik zu Hause, IEP-Verfolgung für Eltern, Lernen bei Autismus und ADHS, K-8"
+        "keywords": "Lern-App für neurodivergente Kinder, Hausaufgabenhilfe, Sonderpädagogik zu Hause, IEP-Verfolgung für Eltern, Lernen bei Autismus und ADHS, K-12"
       },
       "breadcrumb": "Für Familien",
       "hero": {
@@ -1115,7 +1115,7 @@
         "items": [
           {
             "q": "Für welche Altersgruppen ist AIVO?",
-            "a": "AIVO ist für Lernende der Klassen K-8 entwickelt, mit besonderem Fokus auf neurodivergente Kinder, die von ruhigem, adaptivem und sensorisch bewusstem Lernen profitieren."
+            "a": "AIVO ist für Lernende der Klassen K-12 entwickelt, mit besonderem Fokus auf neurodivergente Kinder, die von ruhigem, adaptivem und sensorisch bewusstem Lernen profitieren."
           },
           {
             "q": "Brauche ich eine Diagnose oder ein IEP, um AIVO zu nutzen?",
@@ -1152,7 +1152,7 @@
       "meta": {
         "title": "AIVO für Schulen und Schulbezirke — Sonderpädagogik-Software im großen Maßstab",
         "description": "AIVO hilft Schulbezirken, IEP-konformes, neuro-affirmatives Lernen im großen Maßstab anzubieten — mit SSO und Rostering, rollenbasierter Administration, COPPA-/FERPA-Konformität und einem laufenden SOC-2-Programm.",
-        "keywords": "Sonderpädagogik-Software, EdTech für Schulbezirke, IEP-Software, FERPA-konforme Lernplattform, SSO-Rostering, MTSS, K-8-Schulbezirke"
+        "keywords": "Sonderpädagogik-Software, EdTech für Schulbezirke, IEP-Software, FERPA-konforme Lernplattform, SSO-Rostering, MTSS, K-12-Schulbezirke"
       },
       "breadcrumb": "Für Schulen",
       "hero": {
@@ -1769,9 +1769,9 @@
     },
     "features": {
       "meta": {
-        "title": "AIVO-Funktionen — Die adaptive Lernplattform für neurodivergente K-8-Kinder",
+        "title": "AIVO-Funktionen — Die adaptive Lernplattform für neurodivergente K-12-Kinder",
         "description": "Entdecken Sie die AIVO-Plattform: ein privates Virtuelles Gehirn pro Lernendem, 14 adaptive KI-Tutoren, sensorisch bewusstes Design, IEP-konforme Ziele, aufschlussreiche Dashboards und KI mit menschlicher Aufsicht.",
-        "keywords": "Funktionen für adaptives Lernen, KI-Tutor-Plattform, IEP-Zielverfolgung, sensorisch freundliches Lernen, Sonderpädagogik-Plattform, neurodivergente K-8"
+        "keywords": "Funktionen für adaptives Lernen, KI-Tutor-Plattform, IEP-Zielverfolgung, sensorisch freundliches Lernen, Sonderpädagogik-Plattform, neurodivergente K-12"
       },
       "breadcrumb": "Funktionen",
       "hero": {
@@ -1782,7 +1782,7 @@
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "So funktioniert AIVO",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Für neurodivergente K-8-Kinder gebaut · COPPA- und FERPA-konform · WCAG 2.2 AA",
+        "trust": "Für neurodivergente K-12-Kinder gebaut · COPPA- und FERPA-konform · WCAG 2.2 AA",
         "panelTitle": "Was in AIVO steckt",
         "highlights": [
           {
@@ -1802,7 +1802,7 @@
       "answer": {
         "eyebrow": "Kurz gesagt",
         "q": "Was ist die AIVO-Plattform?",
-        "a": "AIVO ist eine adaptive KI-Lernplattform für neurodivergente K-8-Lernende. Sie baut für jedes Kind ein privates Virtuelles Gehirn und lässt dann 14 Fachtutoren darauf abgestimmt unterrichten — sie passen Tempo, Beispiele, Modalität und sensorische Belastung in Echtzeit an. Das Lernen wird auf IEP-artige Ziele abgebildet, mit Dashboards in klarer Sprache für Familien und Lehrkräfte, und die KI arbeitet mit menschlicher Aufsicht und ohne Training von Drittanbieter-Modellen.",
+        "a": "AIVO ist eine adaptive KI-Lernplattform für neurodivergente K-12-Lernende. Sie baut für jedes Kind ein privates Virtuelles Gehirn und lässt dann 14 Fachtutoren darauf abgestimmt unterrichten — sie passen Tempo, Beispiele, Modalität und sensorische Belastung in Echtzeit an. Das Lernen wird auf IEP-artige Ziele abgebildet, mit Dashboards in klarer Sprache für Familien und Lehrkräfte, und die KI arbeitet mit menschlicher Aufsicht und ohne Training von Drittanbieter-Modellen.",
         "facts": [
           "Ein privates Virtuelles Gehirn pro Lernendem",
           "14 adaptive Fachtutoren",
@@ -1889,7 +1889,7 @@
           },
           {
             "q": "Für wen ist AIVO gedacht?",
-            "a": "AIVO ist für neurodivergente K-8-Lernende und die Familien, Lehrkräfte, Schulen und Schulbezirke gebaut, die sie unterstützen — obwohl jeder Lernende, der von einem ruhigeren, persönlicheren Ansatz profitiert, es nutzen kann."
+            "a": "AIVO ist für neurodivergente K-12-Lernende und die Familien, Lehrkräfte, Schulen und Schulbezirke gebaut, die sie unterstützen — obwohl jeder Lernende, der von einem ruhigeren, persönlicheren Ansatz profitiert, es nutzen kann."
           },
           {
             "q": "Ersetzt AIVO Lehrkräfte?",
@@ -2236,7 +2236,7 @@
         "answer": {
           "eyebrow": "Kurz gesagt",
           "q": "Was ist AIVO Learning?",
-          "a": "AIVO Learning ist eine KI-gestützte adaptive Lernplattform, gebaut für neurodivergente K-8-Lernende. Sie erstellt ein privates Virtuelles Gehirn — ein Modell davon, wie jeder Schüler am besten lernt — und verbindet es mit geduldigen KI-Tutoren und klaren Dashboards für Familien und Lehrkräfte. AIVO wird von einem Team aus Führungskräften aus Gesundheitswesen, Bildung, Wirtschaft und öffentlichem Dienst geleitet und ist so konzipiert, dass es inklusiv, messbar wirksam und freudvoll ist, damit kein Lernender zurückbleibt.",
+          "a": "AIVO Learning ist eine KI-gestützte adaptive Lernplattform, gebaut für neurodivergente K-12-Lernende. Sie erstellt ein privates Virtuelles Gehirn — ein Modell davon, wie jeder Schüler am besten lernt — und verbindet es mit geduldigen KI-Tutoren und klaren Dashboards für Familien und Lehrkräfte. AIVO wird von einem Team aus Führungskräften aus Gesundheitswesen, Bildung, Wirtschaft und öffentlichem Dienst geleitet und ist so konzipiert, dass es inklusiv, messbar wirksam und freudvoll ist, damit kein Lernender zurückbleibt.",
           "facts": [
             "Gegründet, damit kein Lernender zurückbleibt",
             "Ein privates Virtuelles Gehirn für jeden Schüler",

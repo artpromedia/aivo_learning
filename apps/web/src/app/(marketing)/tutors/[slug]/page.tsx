@@ -70,7 +70,7 @@ export default async function TutorDetailPage({ params }: { params: Promise<{ sl
       name: `${tutor.subject} with ${tutor.name}`,
       description: tutor.summary,
       subject: tutor.subject,
-      level: "K–8",
+      level: "K–12",
       path,
       inLanguage: hreflang[locale as keyof typeof hreflang] ?? "en",
     }),

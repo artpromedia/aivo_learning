@@ -2,7 +2,7 @@
 
 **Version:** 2.0 · **Last updated:** [Date]
 
-Welcome to the AIVO Trust Center — the single place to find Aivo AI Learning Technologies Inc.'s ("**AIVO**," "**we**," "**us**") privacy, security, accessibility, and compliance commitments, our approach to responsible AI, and the documentation that families, schools, and districts need to evaluate AIVO. AIVO builds an AI‑powered adaptive learning platform for neurodiverse K‑8 learners, and trust is earned.
+Welcome to the AIVO Trust Center — the single place to find Aivo AI Learning Technologies Inc.'s ("**AIVO**," "**we**," "**us**") privacy, security, accessibility, and compliance commitments, our approach to responsible AI, and the documentation that families, schools, and districts need to evaluate AIVO. AIVO builds an AI‑powered adaptive learning platform for neurodiverse K‑12 learners, and trust is earned.
 
 > **Our promise in one line:** We protect learners by collecting only what we need, never selling learner or family data, never advertising to children, never using personally identifiable learner data to train third‑party AI models, and giving parents and schools real control.
 

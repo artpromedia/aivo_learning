@@ -56,7 +56,7 @@ export function organizationSchema() {
     url: SITE_URL,
     logo: abs("/assets/aivo-logo-purple.png"),
     description:
-      "AIVO Learning is an adaptive AI learning platform built for neurodiverse K–8 learners, with a personalized Virtual Brain, 14 AI tutors, and IEP-aligned progress.",
+      "AIVO Learning is an adaptive AI learning platform built for neurodiverse K–12 learners, with a personalized Virtual Brain, 14 AI tutors, and IEP-aligned progress.",
   };
 }
 
@@ -79,7 +79,7 @@ export function softwareApplicationSchema() {
     applicationCategory: "EducationalApplication",
     operatingSystem: "Web, iOS, Android",
     description:
-      "Adaptive AI learning for neurodiverse K–8 learners: a personalized Virtual Brain, 14 AI tutors, and IEP-aligned progress for families, teachers, and districts.",
+      "Adaptive AI learning for neurodiverse K–12 learners: a personalized Virtual Brain, 14 AI tutors, and IEP-aligned progress for families, teachers, and districts.",
     offers: {
       "@type": "Offer",
       price: "0",

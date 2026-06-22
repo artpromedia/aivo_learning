@@ -398,13 +398,13 @@
       "platformEyebrow": "La plateforme"
     },
     "homeMeta": {
-      "title": "AIVO Learning — Apprentissage par IA adaptatif pour le K-8 neurodivergent",
+      "title": "AIVO Learning — Apprentissage par IA adaptatif pour le K-12 neurodivergent",
       "description": "AIVO crée un Cerveau Virtuel privé pour chaque élève et 14 tuteurs IA qui s’adaptent en temps réel, avec un suivi aligné sur le PEI pour les familles, les enseignants et les écoles. Essai gratuit.",
-      "keywords": "apprentissage adaptatif, éducation neurodivergente, tuteur IA, logiciel d’éducation spécialisée, suivi des objectifs PEI, COPPA, FERPA, WCAG 2.2 AA, plateforme d’apprentissage K-8"
+      "keywords": "apprentissage adaptatif, éducation neurodivergente, tuteur IA, logiciel d’éducation spécialisée, suivi des objectifs PEI, COPPA, FERPA, WCAG 2.2 AA, plateforme d’apprentissage K-12"
     },
     "how": {
       "meta": {
-        "title": "Comment fonctionne AIVO — Apprentissage par IA adaptatif pour le K-8 neurodivergent",
+        "title": "Comment fonctionne AIVO — Apprentissage par IA adaptatif pour le K-12 neurodivergent",
         "description": "Découvrez comment AIVO transforme une courte évaluation en un Cerveau Virtuel privé, adapte 14 tuteurs IA en temps réel et garde les familles, les enseignants et les districts alignés grâce à un suivi des progrès prêt pour le PEI — en toute confidentialité et sécurité.",
         "keywords": "plateforme d’apprentissage adaptatif, éducation neurodivergente, tuteur IA, Cerveau Virtuel, suivi des objectifs PEI, logiciel d’éducation spécialisée, COPPA, FERPA, WCAG 2.2 AA, SOC 2"
       },
@@ -447,9 +447,9 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Qu’est-ce qu’AIVO et comment ça fonctionne ?",
-        "a": "AIVO est une plateforme d’apprentissage par IA adaptatif conçue pour les apprenants neurodivergents du K-8. Un parent ou un enseignant remplit une courte évaluation sereine. AIVO s’en sert pour construire un Cerveau Virtuel — un modèle vivant de la meilleure façon d’apprendre d’un enfant — et 14 tuteurs par matière adaptent leur rythme, leurs exemples et leur présentation sensorielle à ce profil en temps réel. Les progrès sont reliés à des objectifs de type PEI et partagés avec les familles, les enseignants et les écoles. Les données des apprenants ne sont jamais utilisées pour entraîner des modèles d’IA tiers.",
+        "a": "AIVO est une plateforme d’apprentissage par IA adaptatif conçue pour les apprenants neurodivergents du K-12. Un parent ou un enseignant remplit une courte évaluation sereine. AIVO s’en sert pour construire un Cerveau Virtuel — un modèle vivant de la meilleure façon d’apprendre d’un enfant — et 14 tuteurs par matière adaptent leur rythme, leurs exemples et leur présentation sensorielle à ce profil en temps réel. Les progrès sont reliés à des objectifs de type PEI et partagés avec les familles, les enseignants et les écoles. Les données des apprenants ne sont jamais utilisées pour entraîner des modèles d’IA tiers.",
         "facts": [
-          "Conçu pour les apprenants neurodivergents du K-8",
+          "Conçu pour les apprenants neurodivergents du K-12",
           "14 tuteurs par matière, plus un Cloud Coach",
           "Adapte le rythme, la modalité et la charge sensorielle en direct",
           "Objectifs alignés sur le PEI et suivi des progrès",
@@ -639,7 +639,7 @@
           },
           {
             "q": "AIVO convient-il aux apprenants neurodivergents ?",
-            "a": "Oui. AIVO est conçu pour les apprenants neurodivergents du K-8, avec une conception apaisée et peu distrayante, des contrôles sensoriels et des objectifs alignés sur le PEI pour que l’apprentissage corresponde au plan dont l’enfant dispose déjà."
+            "a": "Oui. AIVO est conçu pour les apprenants neurodivergents du K-12, avec une conception apaisée et peu distrayante, des contrôles sensoriels et des objectifs alignés sur le PEI pour que l’apprentissage corresponde au plan dont l’enfant dispose déjà."
           },
           {
             "q": "AIVO utilise-t-il les données de mon enfant pour entraîner des modèles d’IA ?",
@@ -816,9 +816,9 @@
     },
     "tutorsPage": {
       "meta": {
-        "title": "Rencontrez les tuteurs IA d’AIVO — 14 guides de matière adaptatifs pour le K-8",
+        "title": "Rencontrez les tuteurs IA d’AIVO — 14 guides de matière adaptatifs pour le K-12",
         "description": "Explorez les 14 tuteurs IA d’AIVO — de Nova pour les maths à Sage pour la lecture. Chacun enseigne au Cerveau Virtuel de votre enfant, en adaptant le rythme, les exemples et la charge sensorielle, avec des progrès alignés sur le PEI.",
-        "keywords": "tuteurs IA, tutorat adaptatif, tuteur de maths, tuteur de lecture, tuteur de sciences, éducation spécialisée, apprentissage neurodivergent, tutorat K-8"
+        "keywords": "tuteurs IA, tutorat adaptatif, tuteur de maths, tuteur de lecture, tuteur de sciences, éducation spécialisée, apprentissage neurodivergent, tutorat K-12"
       },
       "breadcrumb": "Tuteurs IA",
       "hero": {
@@ -829,7 +829,7 @@
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Comment AIVO fonctionne",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Conçu pour les apprenants neurodivergents du K-8 · Aligné COPPA et FERPA"
+        "trust": "Conçu pour les apprenants neurodivergents du K-12 · Aligné COPPA et FERPA"
       },
       "answer": {
         "eyebrow": "En bref",
@@ -915,8 +915,8 @@
       "focusTitle": "Domaines clés",
       "teamTitle": "Rencontrez le reste de l’équipe",
       "teamSub": "Les {count} tuteurs partagent tous le Cerveau Virtuel privé de votre apprenant.",
-      "metaTitle": "{name} — Le tuteur IA de {subject} d’AIVO pour le K-8",
-      "metaDescription": "{summary} Conçu pour les apprenants neurodivergents du K-8, avec des progrès alignés sur le PEI.",
+      "metaTitle": "{name} — Le tuteur IA de {subject} d’AIVO pour le K-12",
+      "metaDescription": "{summary} Conçu pour les apprenants neurodivergents du K-12, avec des progrès alignés sur le PEI.",
       "ctaTitle": "Commencez à apprendre avec {name}",
       "ctaBody": "Créez un compte famille gratuit, ou parlez à notre équipe pour amener AIVO dans votre école.",
       "ctaPrimary": "Essai gratuit",
@@ -928,7 +928,7 @@
       "meta": {
         "title": "AIVO pour les familles — Un accompagnement de l’apprentissage adaptatif pour les enfants neurodivergents",
         "description": "Découvrez comment AIVO aide votre enfant à apprendre grâce à un Cerveau Virtuel privé, 14 tuteurs IA patients, un espace calme et des progrès alignés sur le PEI que vous pouvez suivre. Démarrez un essai gratuit de 30 jours.",
-        "keywords": "application d’apprentissage pour enfants neurodivergents, aide aux devoirs, éducation spécialisée à la maison, suivi du PEI pour les parents, apprentissage autisme TDAH, K-8"
+        "keywords": "application d’apprentissage pour enfants neurodivergents, aide aux devoirs, éducation spécialisée à la maison, suivi du PEI pour les parents, apprentissage autisme TDAH, K-12"
       },
       "breadcrumb": "Pour les familles",
       "hero": {
@@ -1037,7 +1037,7 @@
         "items": [
           {
             "q": "À quels âges AIVO s’adresse-t-il ?",
-            "a": "AIVO est conçu pour les apprenants du K-8, avec une attention particulière pour les enfants neurodivergents qui bénéficient d’un apprentissage calme, adaptatif et attentif aux sens."
+            "a": "AIVO est conçu pour les apprenants du K-12, avec une attention particulière pour les enfants neurodivergents qui bénéficient d’un apprentissage calme, adaptatif et attentif aux sens."
           },
           {
             "q": "Ai-je besoin d’un diagnostic ou d’un PEI pour utiliser AIVO ?",
@@ -1074,7 +1074,7 @@
       "meta": {
         "title": "AIVO pour les écoles et les districts — Logiciel d’éducation spécialisée à grande échelle",
         "description": "AIVO aide les districts à proposer un apprentissage neuro-affirmatif et aligné sur le PEI à grande échelle — avec SSO et gestion des effectifs, administration basée sur les rôles, alignement COPPA/FERPA et un programme SOC 2 en cours.",
-        "keywords": "logiciel d’éducation spécialisée, edtech district, logiciel PEI, plateforme d’apprentissage conforme FERPA, SSO gestion des effectifs, MTSS, districts K-8"
+        "keywords": "logiciel d’éducation spécialisée, edtech district, logiciel PEI, plateforme d’apprentissage conforme FERPA, SSO gestion des effectifs, MTSS, districts K-12"
       },
       "breadcrumb": "Pour les écoles",
       "hero": {
@@ -1691,9 +1691,9 @@
     },
     "features": {
       "meta": {
-        "title": "Fonctionnalités d’AIVO — La plateforme d’apprentissage adaptatif pour le K-8 neurodivergent",
+        "title": "Fonctionnalités d’AIVO — La plateforme d’apprentissage adaptatif pour le K-12 neurodivergent",
         "description": "Explorez la plateforme AIVO : un Cerveau Virtuel privé par apprenant, 14 tuteurs IA adaptatifs, une conception attentive aux sens, des objectifs alignés sur le PEI, des tableaux de bord éclairants et une IA avec supervision humaine.",
-        "keywords": "fonctionnalités d’apprentissage adaptatif, plateforme de tuteurs IA, suivi des objectifs PEI, apprentissage adapté aux sens, plateforme d’éducation spécialisée, K-8 neurodivergent"
+        "keywords": "fonctionnalités d’apprentissage adaptatif, plateforme de tuteurs IA, suivi des objectifs PEI, apprentissage adapté aux sens, plateforme d’éducation spécialisée, K-12 neurodivergent"
       },
       "breadcrumb": "Fonctionnalités",
       "hero": {
@@ -1704,7 +1704,7 @@
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Comment AIVO fonctionne",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Conçu pour le K-8 neurodivergent · Aligné COPPA et FERPA · WCAG 2.2 AA",
+        "trust": "Conçu pour le K-12 neurodivergent · Aligné COPPA et FERPA · WCAG 2.2 AA",
         "panelTitle": "Ce que contient AIVO",
         "highlights": [
           {
@@ -1724,7 +1724,7 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Qu’est-ce que la plateforme AIVO ?",
-        "a": "AIVO est une plateforme d’apprentissage par IA adaptatif pour les apprenants neurodivergents du K-8. Elle construit un Cerveau Virtuel privé pour chaque enfant, puis laisse 14 tuteurs par matière enseigner à ce modèle — en adaptant le rythme, les exemples, la modalité et la charge sensorielle en temps réel. L’apprentissage se relie à des objectifs de type PEI avec des tableaux de bord en langage clair pour les familles et les éducateurs, et l’IA fonctionne avec une supervision humaine et aucun entraînement de modèles tiers.",
+        "a": "AIVO est une plateforme d’apprentissage par IA adaptatif pour les apprenants neurodivergents du K-12. Elle construit un Cerveau Virtuel privé pour chaque enfant, puis laisse 14 tuteurs par matière enseigner à ce modèle — en adaptant le rythme, les exemples, la modalité et la charge sensorielle en temps réel. L’apprentissage se relie à des objectifs de type PEI avec des tableaux de bord en langage clair pour les familles et les éducateurs, et l’IA fonctionne avec une supervision humaine et aucun entraînement de modèles tiers.",
         "facts": [
           "Un Cerveau Virtuel privé par apprenant",
           "14 tuteurs par matière adaptatifs",
@@ -1811,7 +1811,7 @@
           },
           {
             "q": "À qui s’adresse AIVO ?",
-            "a": "AIVO est conçu pour les apprenants neurodivergents du K-8 et pour les familles, les enseignants, les écoles et les districts qui les accompagnent — même si tout apprenant qui profite d’une approche plus sereine et plus personnalisée peut l’utiliser."
+            "a": "AIVO est conçu pour les apprenants neurodivergents du K-12 et pour les familles, les enseignants, les écoles et les districts qui les accompagnent — même si tout apprenant qui profite d’une approche plus sereine et plus personnalisée peut l’utiliser."
           },
           {
             "q": "AIVO remplace-t-il les enseignants ?",
@@ -2158,7 +2158,7 @@
         "answer": {
           "eyebrow": "En bref",
           "q": "Qu’est-ce qu’AIVO Learning ?",
-          "a": "AIVO Learning est une plateforme d’apprentissage adaptatif par IA conçue pour les apprenants neurodivergents du K-8. Elle crée un Cerveau Virtuel privé — un modèle de la meilleure façon d’apprendre de chaque élève — et l’associe à des tuteurs IA patients et à des tableaux de bord clairs pour les familles et les éducateurs. AIVO est dirigé par une équipe de responsables issus de la santé, de l’éducation, des affaires et du service public, et est conçu pour être inclusif, mesurablement efficace et joyeux, afin qu’aucun apprenant ne soit laissé pour compte.",
+          "a": "AIVO Learning est une plateforme d’apprentissage adaptatif par IA conçue pour les apprenants neurodivergents du K-12. Elle crée un Cerveau Virtuel privé — un modèle de la meilleure façon d’apprendre de chaque élève — et l’associe à des tuteurs IA patients et à des tableaux de bord clairs pour les familles et les éducateurs. AIVO est dirigé par une équipe de responsables issus de la santé, de l’éducation, des affaires et du service public, et est conçu pour être inclusif, mesurablement efficace et joyeux, afin qu’aucun apprenant ne soit laissé pour compte.",
           "facts": [
             "Fondé pour ne laisser aucun apprenant pour compte",
             "Un Cerveau Virtuel privé pour chaque élève",

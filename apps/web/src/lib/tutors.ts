@@ -18,7 +18,7 @@ export interface Tutor {
   example: { prompt: string; reply: string };
 }
 
-export const GRADES = "K–8";
+export const GRADES = "K–12";
 
 export const TUTORS: Tutor[] = [
   {

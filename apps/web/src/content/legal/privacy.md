@@ -2,7 +2,7 @@
 
 **Version:** 2.0 · **Last updated:** [Date] · **Effective date:** [Date]
 
-Aivo AI Learning Technologies Inc. ("**AIVO**," "**we**," "**us**," or "**our**") provides an AI‑powered adaptive learning platform engineered for neurodiverse K‑8 learners. This Privacy Policy is the primary, comprehensive description of how we collect, use, disclose, retain, secure, and otherwise process personal information, and of the rights and choices available to learners, parents, teachers, schools, and districts.
+Aivo AI Learning Technologies Inc. ("**AIVO**," "**we**," "**us**," or "**our**") provides an AI‑powered adaptive learning platform engineered for neurodiverse K‑12 learners. This Privacy Policy is the primary, comprehensive description of how we collect, use, disclose, retain, secure, and otherwise process personal information, and of the rights and choices available to learners, parents, teachers, schools, and districts.
 
 **Documents that form part of this Policy.** Read this Policy together with the **[Children's Privacy / COPPA Compliance Notice](/coppa-compliance)**, the **[FERPA Compliance Notice](/ferpa-compliance)**, and the **[Cookie Policy](/cookie-policy)**. Each is incorporated by reference. Where a more specific rule in those notices is more protective of children or students, that rule controls.
 
