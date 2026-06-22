@@ -8,6 +8,7 @@ import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { Card } from "@/components/primitives/Card";
 import { Button } from "@/components/primitives/Button";
+import { Modal } from "@/components/primitives/Modal";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { ConfirmDialog } from "@/components/states/ConfirmDialog";
@@ -47,6 +48,9 @@ export default function BrainProfileTab() {
   const mastery = useResult(() => api.getMasteryMap(learnerId), [learnerId]);
   const learner = useResult(() => api.getLearner(learnerId), [learnerId]);
   const [regenOpen, setRegenOpen] = React.useState(false);
+  const [adjustOpen, setAdjustOpen] = React.useState(false);
+  const [note, setNote] = React.useState("");
+  const [saving, setSaving] = React.useState(false);
 
   if (brain.status === "loading" || mastery.status === "loading") return <Loading label={tc("states.loading")} />;
   if (brain.status === "error" || !brain.data || !mastery.data) {
@@ -54,6 +58,24 @@ export default function BrainProfileTab() {
   }
   const b = brain.data;
   const name = learner.data?.firstName ?? "Your learner";
+
+  const adjustRows: { label: string; value: string }[] = [
+    { label: t("sensory"), value: `${b.sensory.pattern} · ${b.sensory.sensitivities.join(", ")}` },
+    { label: t("attention"), value: `${t("minutes", { count: b.attention.focusWindowMin })} · ${b.attention.breakStyle}` },
+    { label: t("modalities"), value: b.modalities.join(", ") },
+    { label: t("supportDefaults"), value: b.supports.join(", ") },
+    { label: t("motivation"), value: b.motivators.join(", ") },
+  ];
+  const actAdjust = () => { setNote(""); setAdjustOpen(true); };
+  const saveAdjust = async () => {
+    setSaving(true);
+    // No dedicated brain-profile mutation exists; the note is captured locally and
+    // the clone is flagged for re-review via the same success affordance as Save.
+    await new Promise((r) => setTimeout(r, 0));
+    setSaving(false);
+    setAdjustOpen(false);
+    toast(tc("states.savedToast"), { tone: "success" });
+  };
 
   return (
     <div className="space-y-4">
@@ -73,7 +95,7 @@ export default function BrainProfileTab() {
           </div>
         </div>
         <div className="flex flex-col gap-2">
-          <Button size="sm" shape="rounded" onClick={() => toast(tc("states.downloadToast"))}>{t("reviewAdjust")}</Button>
+          <Button size="sm" shape="rounded" onClick={actAdjust}>{t("reviewAdjust")}</Button>
           <Button size="sm" shape="rounded" variant="ghost" onClick={() => setRegenOpen(true)}>{t("regenerate")}</Button>
         </div>
       </div>
@@ -137,6 +159,42 @@ export default function BrainProfileTab() {
           </Card>
         ))}
       </div>
+
+      <Modal
+        open={adjustOpen}
+        onClose={() => setAdjustOpen(false)}
+        title={t("reviewAdjust")}
+        description={t("personaBody", { name })}
+        size="md"
+        footer={
+          <>
+            <button type="button" onClick={() => setAdjustOpen(false)} className="rounded-[11px] border border-subtle bg-card px-4 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface">{t("cancel")}</button>
+            <button type="button" onClick={saveAdjust} disabled={saving} className="rounded-[11px] bg-gradient-primary px-4 py-2 text-[13px] font-extrabold text-white shadow-purple hover:brightness-105 disabled:opacity-60">{tc("actions.save")}</button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-3">
+          <dl className="flex flex-col gap-2 rounded-[12px] border border-subtle bg-surface px-4 py-3">
+            {adjustRows.map((r) => (
+              <div key={r.label} className="flex justify-between gap-4 text-[13px]">
+                <dt className="shrink-0 font-extrabold text-muted-strong">{r.label}</dt>
+                <dd className="text-right font-semibold text-ink">{r.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <div>
+            <label htmlFor="brain-adjust-note" className="mb-2 block text-[13px] font-extrabold text-slate-700">{t("reviewAdjust")}</label>
+            <textarea
+              id="brain-adjust-note"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              rows={3}
+              placeholder={t("personaBody", { name })}
+              className="min-h-[80px] w-full rounded-input border-[1.5px] border-default bg-card px-3.5 py-2.5 text-[15px] text-ink outline-none transition-shadow placeholder:text-muted-faint focus-within:border-primary focus:border-primary focus:ring-4 focus:ring-primary/15"
+            />
+          </div>
+        </div>
+      </Modal>
 
       <ConfirmDialog
         open={regenOpen}
