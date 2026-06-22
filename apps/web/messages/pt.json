@@ -134,5 +134,17 @@
       "replyExplain": "Claro! Vamos ver de outro jeito. Quer tentar a primeira parte juntos?",
       "replyTry": "Adoro essa energia! 🌟 Use o espaço abaixo e toque na sua resposta — estou bem aqui."
     }
+  },
+  "parent": {
+    "nav": {
+      "home": "Início", "learners": "Alunos", "sessions": "Sessões", "calendar": "Calendário", "messages": "Mensagens",
+      "reports": "Relatórios", "resources": "Recursos", "privacy": "Privacidade", "notifications": "Notificações", "settings": "Configurações"
+    }
+  },
+  "teacher": {
+    "nav": {
+      "home": "Início", "students": "Alunos", "iep": "IEP", "syllabus": "Currículo", "calendar": "Calendário",
+      "messages": "Mensagens", "reports": "Relatórios", "settings": "Configurações"
+    }
   }
 }

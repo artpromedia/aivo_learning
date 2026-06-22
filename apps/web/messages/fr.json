@@ -134,5 +134,17 @@
       "replyExplain": "Bien sûr ! Voyons cela autrement. On essaie la première partie ensemble ?",
       "replyTry": "J'adore cette énergie ! 🌟 Utilise l'espace ci-dessous et touche ta réponse — je suis juste là."
     }
+  },
+  "parent": {
+    "nav": {
+      "home": "Accueil", "learners": "Élèves", "sessions": "Séances", "calendar": "Calendrier", "messages": "Messages",
+      "reports": "Rapports", "resources": "Ressources", "privacy": "Confidentialité", "notifications": "Notifications", "settings": "Paramètres"
+    }
+  },
+  "teacher": {
+    "nav": {
+      "home": "Accueil", "students": "Élèves", "iep": "IEP", "syllabus": "Programme", "calendar": "Calendrier",
+      "messages": "Messages", "reports": "Rapports", "settings": "Paramètres"
+    }
   }
 }

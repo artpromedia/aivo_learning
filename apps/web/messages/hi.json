@@ -134,5 +134,17 @@
       "replyExplain": "ज़रूर! इसे एक अलग तरीके से देखते हैं। क्या हम पहला भाग साथ में करें?",
       "replyTry": "मुझे यह जोश बहुत पसंद है! 🌟 नीचे दिए स्थान का उपयोग करो और अपना उत्तर टैप करो — मैं यहीं हूँ।"
     }
+  },
+  "parent": {
+    "nav": {
+      "home": "होम", "learners": "शिक्षार्थी", "sessions": "सत्र", "calendar": "कैलेंडर", "messages": "संदेश",
+      "reports": "रिपोर्ट", "resources": "संसाधन", "privacy": "गोपनीयता", "notifications": "सूचनाएँ", "settings": "सेटिंग्स"
+    }
+  },
+  "teacher": {
+    "nav": {
+      "home": "होम", "students": "छात्र", "iep": "IEP", "syllabus": "पाठ्यक्रम", "calendar": "कैलेंडर",
+      "messages": "संदेश", "reports": "रिपोर्ट", "settings": "सेटिंग्स"
+    }
   }
 }

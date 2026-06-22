@@ -134,5 +134,17 @@
       "replyExplain": "当然！我们换个方式看看。要不要一起试试第一部分？",
       "replyTry": "我喜欢你的劲头！🌟 用下面的区域，点出你的答案——我就在这里。"
     }
+  },
+  "parent": {
+    "nav": {
+      "home": "首页", "learners": "学习者", "sessions": "课程", "calendar": "日历", "messages": "消息",
+      "reports": "报告", "resources": "资源", "privacy": "隐私", "notifications": "通知", "settings": "设置"
+    }
+  },
+  "teacher": {
+    "nav": {
+      "home": "首页", "students": "学生", "iep": "IEP", "syllabus": "教学大纲", "calendar": "日历",
+      "messages": "消息", "reports": "报告", "settings": "设置"
+    }
   }
 }

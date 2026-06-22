@@ -134,5 +134,17 @@
       "replyExplain": "물론이죠! 다른 방식으로 봐요. 첫 부분을 같이 해볼까요?",
       "replyTry": "그 에너지 정말 좋아요! 🌟 아래 공간을 사용해 답을 눌러 보세요 — 바로 여기 있을게요."
     }
+  },
+  "parent": {
+    "nav": {
+      "home": "홈", "learners": "학습자", "sessions": "세션", "calendar": "캘린더", "messages": "메시지",
+      "reports": "보고서", "resources": "자료", "privacy": "개인정보", "notifications": "알림", "settings": "설정"
+    }
+  },
+  "teacher": {
+    "nav": {
+      "home": "홈", "students": "학생", "iep": "IEP", "syllabus": "강의 계획", "calendar": "캘린더",
+      "messages": "메시지", "reports": "보고서", "settings": "설정"
+    }
   }
 }

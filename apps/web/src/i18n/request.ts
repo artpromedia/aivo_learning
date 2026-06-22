@@ -23,6 +23,16 @@ export function negotiateLocale(raw: string | undefined | null): AppLocale {
   return (locales as readonly string[]).includes(base) ? (base as AppLocale) : defaultLocale;
 }
 
+/** Right-to-left scripts. Arabic ships today; the rest are future-proofing. */
+const RTL_BASE = new Set(["ar", "he", "fa", "ur"]);
+
+/** Writing direction for a locale — "rtl" for Arabic/Hebrew/Persian/Urdu, else "ltr".
+ * Drives <html dir> so RTL languages lay out and mirror correctly. */
+export function localeDirection(locale: string | undefined | null): "rtl" | "ltr" {
+  const base = (locale ?? "").trim().toLowerCase().replace(/_/g, "-").split("-")[0];
+  return RTL_BASE.has(base) ? "rtl" : "ltr";
+}
+
 type Messages = Record<string, unknown>;
 
 /** Deep-merge `over` onto `base`; skips empty/nullish overrides so untranslated

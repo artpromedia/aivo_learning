@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { negotiateLocale, deepMerge, loadMessages, locales, defaultLocale } from "../../i18n/request";
+import { negotiateLocale, deepMerge, loadMessages, localeDirection, locales, defaultLocale } from "../../i18n/request";
 
 describe("i18n — locale negotiation", () => {
   it("accepts supported locales (base code) and rejects the rest", () => {
@@ -14,6 +14,14 @@ describe("i18n — locale negotiation", () => {
 
   it("ships all 10 supported chrome locales", () => {
     expect([...locales].sort()).toEqual(["ar", "de", "en", "es", "fr", "hi", "ja", "ko", "pt", "zh"]);
+  });
+
+  it("reports RTL only for right-to-left scripts (Arabic today)", () => {
+    expect(localeDirection("ar")).toBe("rtl");
+    expect(localeDirection("ar-EG")).toBe("rtl");
+    expect(localeDirection("en")).toBe("ltr");
+    expect(localeDirection("ja")).toBe("ltr");
+    expect(localeDirection(undefined)).toBe("ltr");
   });
 });
 
@@ -59,7 +67,9 @@ describe("i18n — real German catalog", () => {
       expect((m as any).common.actions.save).not.toBe("Save");      // common is localized
       expect((m as any).auth.signin.title).not.toBe("Welcome back"); // sign-in is localized
       expect((m as any).onboarding.steps.assessment).not.toBe("Assessment"); // onboarding is localized
-      expect(typeof (m as any).parent).toBe("object");              // untranslated → English fallback
+      expect((m as any).parent.nav.home).not.toBe("Home");          // parent dashboard nav localized
+      expect((m as any).teacher.nav.settings).not.toBe("Settings"); // teacher dashboard nav localized
+      expect(typeof (m as any).parent.home).toBe("object");         // deeper body → English fallback
     }
   });
 });

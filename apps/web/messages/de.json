@@ -220,5 +220,53 @@
         }
       }
     }
+  },
+  "parent": {
+    "nav": {
+      "home": "Startseite", "learners": "Lernende", "sessions": "Sitzungen", "calendar": "Kalender", "messages": "Nachrichten",
+      "reports": "Berichte", "resources": "Ressourcen", "privacy": "Datenschutz", "notifications": "Benachrichtigungen", "settings": "Einstellungen"
+    },
+    "home": {
+      "greeting": "Hallo, {name}.",
+      "subgreeting": "{learner} ist bereit für die heutige Mission.",
+      "subtitle": "Ein freundlicher Überblick darüber, wie es deinem Kind geht — und der nächste hilfreiche Schritt.",
+      "openLearning": "Lernen für {learner} öffnen",
+      "addLearner": "Weitere:n Lernende:n hinzufügen",
+      "streak": "{count}-Tage-Lernserie",
+      "ageGrade": "Alter {age} · Klasse {grade}",
+      "thisWeek": "Diese Woche",
+      "glance": "Heute auf einen Blick",
+      "metrics": { "dayStreak": "Tagesserie", "lessonsToday": "Lektionen heute", "timeToday": "Zeit heute", "skillsMastered": "Beherrschte Fähigkeiten" },
+      "metricDesc": { "dayStreak": "Halte den Schwung aufrecht", "lessonsToday": "Heute abgeschlossen", "timeToday": "Konzentriertes Lernen", "skillsMastered": "Auf oder über Klassenniveau" },
+      "minutes": "{count} Min.",
+      "iepReports": "IEP-Berichte",
+      "downloadPdf": "PDF herunterladen",
+      "iep": { "overallMastery": "Gesamtbeherrschung", "lessonsDone": "Erledigte Lektionen", "supports": "IEP-Unterstützungen", "supportsValue": "{count} aktiv", "active": "Aktiv", "delta30d": "{delta} · 30 T." },
+      "liveUpdates": "Live-Updates",
+      "live": "Live",
+      "liveSubtitle": "Echtzeit-Aktivität aus dem Lernen von {learner}.",
+      "liveEmpty": "Noch keine neue Aktivität.",
+      "nextSession": "Nächste Sitzung",
+      "nextSessionMeta": "KI-Lektion mit {tutor} · {status}",
+      "readyNow": "jetzt bereit",
+      "continue": "Fortsetzen",
+      "noNextSession": "Gerade nichts geplant.",
+      "recentActivity": "Letzte Aktivität",
+      "noRecentActivity": "Noch keine kürzlichen Lektionen.",
+      "quickActions": "Schnellaktionen",
+      "qa": { "viewReports": "Berichte ansehen", "schedule": "Termin planen", "messageTeam": "Team benachrichtigen", "careTeam": "Betreuungsteam" },
+      "viewFullIep": "Vollständigen IEP-Bericht ansehen",
+      "switchLearner": "Lernende:n wechseln",
+      "manageLearners": "Lernende verwalten",
+      "errorTitle": "Wir konnten das Dashboard von {learner} nicht laden",
+      "emptyTitle": "Noch keine Lernenden",
+      "emptyBody": "Füge dein erstes Kind hinzu und AIVO erstellt seinen persönlichen Brain Clone."
+    }
+  },
+  "teacher": {
+    "nav": {
+      "home": "Startseite", "students": "Schüler", "iep": "IEP", "syllabus": "Lehrplan", "calendar": "Kalender",
+      "messages": "Nachrichten", "reports": "Berichte", "settings": "Einstellungen"
+    }
   }
 }

@@ -134,5 +134,17 @@
       "replyExplain": "もちろん！別の見方をしてみよう。最初の部分を一緒にやってみる？",
       "replyTry": "その意気込みいいね！🌟 下のエリアを使って、答えをタップしてね——すぐそばにいるよ。"
     }
+  },
+  "parent": {
+    "nav": {
+      "home": "ホーム", "learners": "学習者", "sessions": "セッション", "calendar": "カレンダー", "messages": "メッセージ",
+      "reports": "レポート", "resources": "リソース", "privacy": "プライバシー", "notifications": "通知", "settings": "設定"
+    }
+  },
+  "teacher": {
+    "nav": {
+      "home": "ホーム", "students": "生徒", "iep": "IEP", "syllabus": "シラバス", "calendar": "カレンダー",
+      "messages": "メッセージ", "reports": "レポート", "settings": "設定"
+    }
   }
 }
