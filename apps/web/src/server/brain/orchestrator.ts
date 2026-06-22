@@ -18,6 +18,7 @@ import { planNextStep, type Observation, type SessionGoal } from "./planner";
 import { generate, hasModelAccess } from "./llm";
 import { screen } from "./guardrails";
 import { crisisMessage } from "./crisisResources";
+import { recordPrediction } from "../services/monitoring/drift";
 import { writeTrace } from "./trace";
 import { getSubjectContext, invokeSubjectTool } from "./subjectBrain";
 import { actionEfficacy, adjustedConfidence } from "./learningLoop";
@@ -119,6 +120,14 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
     .where(eq(brainStates.id, state.id));
   if (after !== before) {
     await publish(db, { type: EVENTS.MASTERY_UPDATED, tenantId: input.tenantId, subjectId: input.learnerId, source: "brain", payload: { learnerId: input.learnerId, subject: input.goal.subject, skill: input.goal.skillId, before, after } });
+  }
+
+  // Model-monitoring telemetry (best-effort): log the predicted-mastery → actual-outcome pair so
+  // drift detection can audit whether the per-learner model still tracks reality. Never breaks a turn.
+  try {
+    await recordPrediction(db, { tenantId: input.tenantId, learnerId: input.learnerId, subject: input.goal.subject, predicted: before, actual: input.observation.isCorrect, action: step.action });
+  } catch (err) {
+    console.error("[monitoring] recordPrediction failed:", err);
   }
 
   // Close the learning loop (IMPROVEMENT #3): blend the rule's prior confidence with this action's

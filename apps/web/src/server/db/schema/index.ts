@@ -11,3 +11,4 @@ export * from "./content";
 export * from "./compliance";
 export * from "./learn";
 export * from "./devices";
+export * from "./monitoring";
