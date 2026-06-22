@@ -1,10 +1,10 @@
 import { getRequestConfig } from "next-intl/server";
 import type { AbstractIntlMessages } from "next-intl";
 import { cookies, headers } from "next/headers";
-import { defaultLocale, isValidLocale, LOCALE_COOKIE, locales, dirForLocale, type Locale } from "./config";
+import { defaultLocale, isValidLocale, LOCALE_COOKIE, dirForLocale, type Locale } from "./config";
 
 // Re-export the locale API that server code and tests import from this module.
-export { locales, defaultLocale, LOCALE_COOKIE };
+export { locales, defaultLocale, LOCALE_COOKIE } from "./config";
 export type AppLocale = Locale;
 
 /** Writing direction for a locale ("rtl" for Arabic/Hebrew/Persian/Urdu, else "ltr").
@@ -15,7 +15,7 @@ export function localeDirection(locale: string | undefined | null): "rtl" | "ltr
 
 /** Validate a raw cookie/header value against supported locales (base code, case-insensitive). */
 export function negotiateLocale(raw: string | undefined | null): Locale {
-  const base = (raw ?? "").trim().toLowerCase().replace(/_/g, "-").split("-")[0] ?? "";
+  const base = (raw ?? "").trim().toLowerCase().replaceAll("_", "-").split("-")[0] ?? "";
   return isValidLocale(base) ? base : defaultLocale;
 }
 

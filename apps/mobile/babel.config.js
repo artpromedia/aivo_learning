@@ -1,7 +1,7 @@
 // Expo + module-resolver so the mobile app reuses the repo's single source of
 // truth: @/* -> ../../apps/web/src/* (lib/api, contracts), @messages -> the i18n
 // catalog, @assets -> shared images, @mobile -> this app's own src.
-module.exports = function (api) {
+module.exports = function babelConfig(api) {
   api.cache(true);
   return {
     presets: ["babel-preset-expo"],

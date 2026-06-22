@@ -10,8 +10,8 @@ export const API_BASE: string = (() => {
   try {
     // Direct member access is required — Expo (babel-preset-expo) and Next inline `process.env.*`
     // statically at build time; aliasing process.env to a local defeats that replacement.
-    const expo = typeof process !== "undefined" ? process.env.EXPO_PUBLIC_API_URL : undefined;
-    const next = typeof process !== "undefined" ? process.env.NEXT_PUBLIC_API_URL : undefined;
+    const expo = typeof process !== "undefined" && process.env.EXPO_PUBLIC_API_URL;
+    const next = typeof process !== "undefined" && process.env.NEXT_PUBLIC_API_URL;
     return String(expo || next || "").replace(/\/+$/, "");
   } catch {
     return "";

@@ -19,7 +19,7 @@ function format(str: string, vals?: Record<string, string | number>): string {
   if (!vals) return str;
   let out = str.replace(/\{(\w+),\s*plural,\s*one\s*\{([^}]*)\}\s*other\s*\{([^}]*)\}\}/g, (_, k, one, other) => {
     const n = Number(vals[k]);
-    return (n === 1 ? one : other).replace(/#/g, String(vals[k]));
+    return (n === 1 ? one : other).replaceAll("#", String(vals[k]));
   });
   out = out.replace(/\{(\w+)\}/g, (_, k) => (k in vals ? String(vals[k]) : `{${k}}`));
   return out;

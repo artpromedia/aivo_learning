@@ -26,6 +26,18 @@ const PILLAR_TINTS = [
 ];
 const AVATARS = ["/assets/avatar-ava.png", "/assets/avatar-jay.png", "/assets/avatar-maya.png", "/assets/avatar-noah.png"];
 
+/** A single "how it works" pillar tile (icon + title + body), keyed by pillar index. */
+function PillarTile({ i, item }: Readonly<{ i: number; item: { title: string; body: string } }>) {
+  const Icon = PILLAR_ICONS[i] ?? PILLAR_ICONS[0];
+  return (
+    <>
+      <span className={`grid size-12 place-items-center rounded-2xl ${PILLAR_TINTS[i % PILLAR_TINTS.length]}`}><Icon className="size-6" aria-hidden /></span>
+      <h3 className="mt-4 font-heading text-lg font-bold text-ink">{item.title}</h3>
+      <p className="mt-2 text-[14px] leading-relaxed text-muted">{item.body}</p>
+    </>
+  );
+}
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("marketing.homeMeta");
   const locale = await getLocale();
@@ -75,18 +87,6 @@ export default async function MarketingLandingPage() {
     { Icon: Calculator, tint: "bg-[#FEF7E6]", fg: "text-amber-600" },
     { Icon: GraduationCap, tint: "bg-[#FCE7F3]", fg: "text-pink-600" },
   ];
-
-  const PillarTile = ({ i }: { i: number }) => {
-    const p = pillars.items[i];
-    const Icon = PILLAR_ICONS[i] ?? PILLAR_ICONS[0];
-    return (
-      <>
-        <span className={`grid size-12 place-items-center rounded-2xl ${PILLAR_TINTS[i % PILLAR_TINTS.length]}`}><Icon className="size-6" aria-hidden /></span>
-        <h3 className="mt-4 font-heading text-lg font-bold text-ink">{p.title}</h3>
-        <p className="mt-2 text-[14px] leading-relaxed text-muted">{p.body}</p>
-      </>
-    );
-  };
 
   return (
     <>
@@ -210,7 +210,7 @@ export default async function MarketingLandingPage() {
           <div className="mt-10 grid gap-4 lg:grid-cols-6">
             {/* Virtual Brain — featured */}
             <div className="rounded-[22px] border border-[#EFEAF8] bg-gradient-to-br from-white to-[#FBFAFE] p-7 shadow-card lg:col-span-4">
-              <PillarTile i={0} />
+              <PillarTile i={0} item={pillars.items[0]} />
               <div className="mt-5 space-y-2.5">
                 {([["Pace", "78%", "bg-primary"], ["Modality", "90%", "bg-teal-500"], ["Sensory", "64%", "bg-pink-500"]] as const).map(([label, w, c]) => (
                   <div key={label} className="flex items-center gap-3">
@@ -222,20 +222,20 @@ export default async function MarketingLandingPage() {
             </div>
             {/* 14 tutors */}
             <div className="rounded-[22px] border border-[#EFEAF8] bg-white p-7 shadow-card lg:col-span-2">
-              <PillarTile i={1} />
+              <PillarTile i={1} item={pillars.items[1]} />
               <div className="mt-4 flex flex-wrap gap-1.5">
                 {tutors.slice(0, 6).map((tu) => <span key={tu.slug} className="grid size-8 place-items-center rounded-lg text-base" style={{ background: tu.bg }} aria-hidden>{tu.emoji}</span>)}
                 <span className="grid size-8 place-items-center rounded-lg bg-[#F4F1FB] text-[11px] font-extrabold text-[#6B5E9E]">+{tutors.length - 6}</span>
               </div>
             </div>
             {/* sensory + IEP */}
-            <div className="rounded-[22px] border border-[#EFEAF8] bg-white p-7 shadow-card lg:col-span-2"><PillarTile i={2} /></div>
-            <div className="rounded-[22px] border border-[#EFEAF8] bg-white p-7 shadow-card lg:col-span-2"><PillarTile i={3} /></div>
+            <div className="rounded-[22px] border border-[#EFEAF8] bg-white p-7 shadow-card lg:col-span-2"><PillarTile i={2} item={pillars.items[2]} /></div>
+            <div className="rounded-[22px] border border-[#EFEAF8] bg-white p-7 shadow-card lg:col-span-2"><PillarTile i={3} item={pillars.items[3]} /></div>
             {/* dashboards */}
             <div className="rounded-[22px] border border-[#EFEAF8] bg-white p-7 shadow-card lg:col-span-2">
-              <PillarTile i={4} />
+              <PillarTile i={4} item={pillars.items[4]} />
               <div className="mt-4 flex h-14 items-end gap-1.5">
-                {[40, 62, 52, 80, 68, 92].map((h, idx) => <span key={idx} className="flex-1 rounded-t-md bg-gradient-to-t from-primary/25 to-primary" style={{ height: `${h}%` }} />)}
+                {[40, 62, 52, 80, 68, 92].map((h) => <span key={h} className="flex-1 rounded-t-md bg-gradient-to-t from-primary/25 to-primary" style={{ height: `${h}%` }} />)}
               </div>
             </div>
             {/* privacy — full width */}
@@ -434,7 +434,7 @@ export default async function MarketingLandingPage() {
   );
 }
 
-function Section({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
+function Section({ title, sub, children }: Readonly<{ title: string; sub: string; children: React.ReactNode }>) {
   return (
     <section className="bg-white">
       <div className="mx-auto max-w-[1100px] px-6 py-16">

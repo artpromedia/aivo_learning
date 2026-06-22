@@ -11,7 +11,6 @@ import {
   Settings,
   ClipboardList,
   Target,
-  NotebookPen,
   TrendingUp,
   Lightbulb,
   LayoutDashboard,

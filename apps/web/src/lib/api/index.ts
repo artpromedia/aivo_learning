@@ -52,7 +52,7 @@ function resolve<T>(data: T, emptyVal: T): Promise<Result<T>> {
  */
 async function call<T>(path: string, init?: RequestInit): Promise<Result<T>> {
   try {
-    const res = await fetch(apiUrl(path), init?.body ? { method: "POST", ...init, headers: { "content-type": "application/json", ...(init?.headers ?? {}) } } : init);
+    const res = await fetch(apiUrl(path), init?.body ? { method: "POST", ...init, headers: { "content-type": "application/json", ...init?.headers } } : init);
     const json = (await res.json()) as Result<T>;
     if (json && (json.status === "success" || json.status === "error")) return json;
     return { status: "error", error: { code: "BAD_ENVELOPE", message: "Unexpected response", ref: "AIVO-ENV" } };
@@ -214,14 +214,13 @@ export const respondToRecommendation = (
   action: "applied" | "amended" | "context_added" | "declined",
   detail?: string,
 ) => {
-  const body =
-    action === "applied"
-      ? { action: "APPROVED" }
-      : action === "amended"
-        ? { action: "ADJUSTED", amendedPayload: { amendedTo: detail }, notes: detail }
-        : action === "context_added"
-          ? { action: "ADJUSTED", notes: detail }
-          : { action: "DECLINED", notes: detail };
+  let body: { action: string; amendedPayload?: { amendedTo?: string }; notes?: string };
+  switch (action) {
+    case "applied": body = { action: "APPROVED" }; break;
+    case "amended": body = { action: "ADJUSTED", amendedPayload: { amendedTo: detail }, notes: detail }; break;
+    case "context_added": body = { action: "ADJUSTED", notes: detail }; break;
+    default: body = { action: "DECLINED", notes: detail }; break;
+  }
   return viaServiceWrite<{ status?: string } | null, { id: ID; status: string }>(
     "family",
     `/api/family/recommendations/${encodeURIComponent(learnerId)}/${encodeURIComponent(rid)}/respond`,
@@ -376,7 +375,10 @@ export const getAdminActivity = () =>
 // ---------- Living IEP (IEPLifecycle.dc.html) — REAL backend ----------
 // Staff + read-scoped parent. null = no access / no IEP on file → PermissionDenied.
 export const getLivingIep = (id: ID) => call<LivingIEP | null>(`/api/iep/${encodeURIComponent(id)}`);
-export const listGoalBank = (query?: string) => call<GoalBankItem[]>(`/api/goal-bank${query ? `?q=${encodeURIComponent(query)}` : ""}`);
+export const listGoalBank = (query?: string) => {
+  const qs = query ? `?q=${encodeURIComponent(query)}` : "";
+  return call<GoalBankItem[]>(`/api/goal-bank${qs}`);
+};
 /** Record an N-of-M team agreement on an AIVO-proposed update; applies at N (server-enforced). */
 export const agreeProposal = (iepId: ID, proposalId: ID) =>
   call<{ agreed: number; needed: number; status: string; applied: boolean }>(`/api/iep/${encodeURIComponent(iepId)}/proposal/${encodeURIComponent(proposalId)}/agree`, { method: "POST", body: "{}" });

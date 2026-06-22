@@ -8,7 +8,7 @@ import { TutorCard } from "@/components/marketing/TutorCard";
 import { TUTOR_COUNT } from "@/lib/tutors";
 import { localizedTutors } from "@/lib/tutors-i18n";
 import {
-  SITE_URL, SITE_NAME, abs, organizationSchema, websiteSchema,
+  SITE_URL, abs, organizationSchema, websiteSchema,
   softwareApplicationSchema, breadcrumbSchema, faqSchema, itemListSchema,
   localizedAlternates, marketingOpenGraph,
 } from "@/lib/seo";
@@ -185,7 +185,7 @@ export default async function TutorsPage() {
   );
 }
 
-function SectionHead({ id, title, sub }: { id: string; title: string; sub: string }) {
+function SectionHead({ id, title, sub }: Readonly<{ id: string; title: string; sub: string }>) {
   return (
     <div className="text-center">
       <h2 id={id} className="font-heading text-[30px] font-bold text-ink sm:text-[34px]">{title}</h2>
