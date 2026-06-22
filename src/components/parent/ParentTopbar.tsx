@@ -3,11 +3,13 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Bell, ChevronDown, Check, Sun, Globe, User as UserIcon, Settings, Accessibility, LogOut, UserPlus, Users } from "lucide-react";
+import { Bell, ChevronDown, Check, Sun, User as UserIcon, Settings, Accessibility, LogOut, UserPlus, Users } from "lucide-react";
 import type { User } from "@/lib/contracts/types";
 import { signOutAction } from "@/lib/auth/actions";
 import { Popover } from "@/components/primitives/Popover";
 import { Avatar } from "@/components/primitives/Avatar";
+import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
+import { applySensory, readSensory, SENSORY_MODES, type SensoryMode } from "@/lib/sensory";
 import { cn } from "@/lib/cn";
 import { useParentLearners } from "./ParentLearnerContext";
 
@@ -21,20 +23,13 @@ const iconBtn =
 export function ParentTopbar({ user }: { user: User }) {
   const t = useTranslations("parent.shell");
   const { learners, activeLearner, setActiveLearnerId } = useParentLearners();
-  const [sensory, setSensory] = React.useState("calm");
-  const [lang, setLang] = React.useState("en");
+  const [sensory, setSensory] = React.useState<SensoryMode>("calm");
 
-  const sensoryOptions = [
-    { id: "calm", label: t("sensoryOptions.calm") },
-    { id: "standard", label: t("sensoryOptions.standard") },
-    { id: "focus", label: t("sensoryOptions.focus") },
-  ];
-  const langOptions = [
-    { id: "en", label: "English" },
-    { id: "es", label: "Español" },
-    { id: "fr", label: "Français" },
-    { id: "zh", label: "中文" },
-  ];
+  // Reflect the mode the FOUC guard already applied to <html>, then keep it in sync.
+  React.useEffect(() => setSensory(readSensory()), []);
+  const chooseSensory = (m: SensoryMode) => { applySensory(m); setSensory(m); };
+
+  const sensoryOptions = SENSORY_MODES.map((id) => ({ id, label: t(`sensoryOptions.${id}`) }));
 
   return (
     <header className="sticky top-0 z-40 border-b border-default bg-canvas/85 backdrop-blur">
@@ -118,7 +113,7 @@ export function ParentTopbar({ user }: { user: User }) {
                     aria-checked={sensory === o.id}
                     className={menuItem}
                     onClick={() => {
-                      setSensory(o.id);
+                      chooseSensory(o.id);
                       close();
                     }}
                   >
@@ -131,38 +126,7 @@ export function ParentTopbar({ user }: { user: User }) {
           </Popover>
 
           {/* Language */}
-          <Popover
-            buttonClassName="flex h-10 items-center gap-1.5 rounded-pill border border-default bg-card px-3 text-[13px] font-bold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            buttonAriaLabel={t("language")}
-            button={
-              <>
-                <Globe className="size-4" aria-hidden />
-                {lang.toUpperCase()}
-              </>
-            }
-            className="w-[180px]"
-          >
-            {({ close }) => (
-              <>
-                <div className={menuHeader}>{t("language")}</div>
-                {langOptions.map((o) => (
-                  <button
-                    key={o.id}
-                    role="menuitemradio"
-                    aria-checked={lang === o.id}
-                    className={menuItem}
-                    onClick={() => {
-                      setLang(o.id);
-                      close();
-                    }}
-                  >
-                    <span className="flex-1">{o.label}</span>
-                    {lang === o.id && <Check className="size-4 text-primary" aria-hidden />}
-                  </button>
-                ))}
-              </>
-            )}
-          </Popover>
+          <LanguageSwitcher variant="light" />
 
           {/* User menu */}
           <Popover
@@ -196,7 +160,7 @@ export function ParentTopbar({ user }: { user: User }) {
                   <Settings className="size-4 text-primary" aria-hidden />
                   {t("settings")}
                 </Link>
-                <Link href="/parent/settings" className={menuItem} onClick={close}>
+                <Link href="/parent/settings?tab=accessibility" className={menuItem} onClick={close}>
                   <Accessibility className="size-4 text-primary" aria-hidden />
                   {t("accessibility")}
                 </Link>

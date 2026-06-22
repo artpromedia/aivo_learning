@@ -54,6 +54,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       className={`${rubik.variable} ${nunito.variable} ${quicksand.variable} ${jetbrains.variable}`}
     >
       <body>
+        {/* Apply the saved sensory mode before paint to avoid a flash (see src/lib/sensory.ts). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var m=localStorage.getItem('aivo_sensory');if(m==='calm'||m==='standard'||m==='focus')document.documentElement.dataset.sensory=m;}catch(e){}})();`,
+          }}
+        />
         <NextIntlClientProvider locale={locale} messages={messages}>
           <ToastProvider>{children}</ToastProvider>
         </NextIntlClientProvider>
