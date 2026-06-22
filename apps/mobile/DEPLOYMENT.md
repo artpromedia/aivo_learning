@@ -24,35 +24,44 @@ Store / Play Store review, no reinstall.
 > layer — adding/upgrading a native dependency, bumping the Expo SDK, or editing
 > native app config (icons, splash, permissions, `plugins`, bundle id) — **cannot**
 > go out over the air. It needs a new native build (`build` job) and a store
-> release. If you OTA JS that requires newer native code, `runtimeVersion`
-> (below) is what stops it from landing on an incompatible binary.
+> release. You don't have to police this by hand: the `fingerprint`
+> `runtimeVersion` policy (below) makes EAS detect it and withhold an incompatible
+> OTA on its own, and the workflow prints a warning when a push touches
+> native-affecting files.
 
 ## Versioning & version tags
 
-Three independent "versions" — keep them straight:
+`runtimeVersion` is the **OTA compatibility key** — EAS only serves an update to a
+binary whose `runtimeVersion` matches the update's. This repo uses the
+**`fingerprint`** policy (`app.json`), so that key is a hash of the *native layer*
+(native deps + native app config), computed automatically:
 
-| What | Where | Who bumps it | Purpose |
+- **JS / asset fix** → fingerprint unchanged → the update reaches **every**
+  installed app. Just merge to `main`. No version edits, no ceremony.
+- **Native change** (native dep, SDK bump, icon/permission/plugin/bundle-id) →
+  fingerprint changes → EAS **won't** serve the OTA to old binaries (they'd crash
+  on it). You build a new binary and ship it through the stores; once installed it
+  carries the new fingerprint and resumes receiving OTAs.
+
+So there's **no "don't bump the version" rule** to remember (that was the trap
+with the older `appVersion` policy): `version` is now purely the human/store label
+and you can change it whenever you cut a release. Build numbers stay automatic
+(`autoIncrement` + `appVersionSource: "remote"` in `eas.json`) — you never
+hand-edit `buildNumber` / `versionCode`.
+
+| "Version" | Where | Who sets it | Purpose |
 | --- | --- | --- | --- |
-| `runtimeVersion` | `app.json` → policy `appVersion` | derived from `version` | The OTA compatibility key. An update only lands on binaries with a **matching** runtimeVersion. |
-| build number (`buildNumber` / `versionCode`) | managed by EAS | auto (`autoIncrement` + `appVersionSource: "remote"` in `eas.json`) | Unique per store upload. You never hand-edit these. |
-| `version` (e.g. `1.0.0`) | `app.json` + `package.json` | you, per native release | The human/store version. |
+| `runtimeVersion` (fingerprint) | computed by EAS | automatic | OTA compatibility — native-layer hash |
+| build number | EAS (remote) | automatic | unique per store upload |
+| `version` (e.g. `1.0.0`) | `app.json` + `package.json` | you, per store release | human/store label |
 
-**The one rule that makes OTA work:** because `runtimeVersion` is the
-`appVersion` policy, it equals `version`. So:
-
-- **JS-only fix → do NOT bump `version`.** Same runtimeVersion ⇒ the OTA reaches
-  every installed app. Just merge to `main`.
-- **Native change → bump `version`** (e.g. `1.0.0` → `1.1.0`), run a native
-  `build`, and submit to the stores. The new runtimeVersion means old installs
-  keep getting `1.0.x` OTAs while new installs get `1.1.x`.
-
-### Do we need version tags? Yes — for native releases.
+### Do we need version tags? Yes — for native (store) releases.
 
 OTA updates are **auto-versioned by EAS** (each `eas update` gets an update group
-ID, visible at expo.dev → Updates), so individual JS pushes don't need a git tag.
+ID at expo.dev → Updates), so individual JS pushes don't need a git tag.
 
-**Native binaries do** warrant a tag, because that's the artifact people install
-from the stores. Convention:
+**Native binaries do** warrant a tag — that's the artifact people install from the
+stores. Convention:
 
 ```bash
 # When you cut a native build for the stores:
@@ -60,16 +69,8 @@ git tag -a mobile-v1.1.0 -m "Mobile 1.1.0 — <SDK bump / native change summary>
 git push origin mobile-v1.1.0
 ```
 
-Tags are intentionally **not** auto-pushed by CI (a tag is an outward release
-marker — it should be a deliberate act). The `build` job is also manual for the
-same reason.
-
-> Tip: if you'd rather decouple the store version string from OTA compatibility
-> (so you can rev `version` freely without orphaning installs from OTA), switch
-> `runtimeVersion` to `{ "policy": "fingerprint" }`. It derives the key from a
-> hash of the native layer, so JS-only changes keep the same runtimeVersion
-> automatically. `appVersion` is the simpler, more predictable default and is
-> what this repo ships with.
+Tags are intentionally **not** auto-pushed by CI, and the `build` job is manual —
+a store release should be a deliberate act.
 
 ## One-time setup
 
@@ -122,10 +123,13 @@ GitHub → Actions → **Mobile** → Run workflow → set **build** = true and 
 
 ## Troubleshooting
 
-- **`publish-update` fails with a project/owner error** → the `app.json`
-  placeholder isn't replaced, or `EXPO_TOKEN` is missing/expired.
+- **`publish-update` fails fast in "Preflight"** → exactly what the error says:
+  either `EXPO_TOKEN` isn't set as a repo secret, or `app.json` still has the
+  `REPLACE_WITH_EAS_PROJECT_ID` placeholder (run `eas init` and commit).
 - **Update published but devices don't get it** → the installed binary's
-  `runtimeVersion` doesn't match (a `version` was bumped), or it was built on a
-  different channel. Check expo.dev → Updates and the build's channel.
-- **A fix won't take over OTA** → it's a native change; it needs a `build` +
+  fingerprint doesn't match the update's (its native layer differs, so it needs a
+  fresh build), or it was built on a different channel. Check expo.dev → Updates
+  and the build's channel / runtimeVersion.
+- **A fix won't take over OTA** → it's a native change; the workflow's
+  "Flag native-affecting changes" step will have warned. It needs a `build` +
   store release, not an update.

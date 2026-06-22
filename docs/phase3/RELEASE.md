@@ -34,7 +34,8 @@ over-the-air, not blue/green. Pipeline: [`.github/workflows/mobile.yml`](../../.
 - **CI gate** — every push/PR typechecks `apps/mobile` and runs a real Metro
   export (the same bundling `eas update` does), so a green run is a publishable payload.
 - **Promote (OTA)** — push to `main` publishes an **EAS Update** to the `production`
-  channel; installed apps apply it on next launch. JS + assets only.
+  channel; installed apps apply it on next launch. JS + assets only; the
+  `fingerprint` runtimeVersion policy keeps incompatible updates off mismatched binaries.
 - **Native releases** — native/SDK/app-config changes can't ship OTA; they need a
   manual `eas build` + store submission, marked with a `mobile-vX.Y.Z` git tag.
 - **Rollback** — `eas update --branch production` re-points to a prior update, or

@@ -12,6 +12,10 @@ name: Mobile
 #                     touches native code / native deps / the Expo SDK / app config (icons, perms,
 #                     plugins) — those cannot ship OTA and need a new store binary.
 #
+# Safety: runtimeVersion uses the `fingerprint` policy, so EAS computes native compatibility
+# automatically and won't serve an OTA to a binary whose native layer doesn't match — no manual
+# version bookkeeping. Every job preflights EXPO_TOKEN + the EAS project id and fails fast.
+#
 # Setup required once (see apps/mobile/DEPLOYMENT.md):
 #   - Repo secret   EXPO_TOKEN            (expo.dev -> Account -> Access tokens)
 #   - Repo variable EXPO_PUBLIC_API_URL   (backend base URL baked into the bundle; optional)
@@ -93,6 +97,24 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          # full history so the post-publish step can diff this push for native-affecting changes
+          fetch-depth: 0
+
+      - name: Preflight — fail fast (with a fix) if not configured
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          fail=0
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error title=EXPO_TOKEN missing::Add it in repo Settings -> Secrets and variables -> Actions -> Secrets (value from expo.dev -> Account -> Access tokens)."
+            fail=1
+          fi
+          if grep -q "REPLACE_WITH_EAS_PROJECT_ID" app.json; then
+            echo "::error title=EAS project not linked::app.json still has the projectId placeholder. Run 'eas init' in apps/mobile and commit the result."
+            fail=1
+          fi
+          [ "$fail" -eq 0 ] || exit 1
 
       - uses: actions/setup-node@v4
         with:
@@ -115,7 +137,24 @@ jobs:
           EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
           # Passed via env (not inlined) so commit messages can't break/inject into the command.
           UPDATE_MESSAGE: ${{ github.event.head_commit.message }}
+        # Publishes to the `production` branch; the fingerprint runtimeVersion means EAS only
+        # serves this to binaries whose native layer matches, so an incompatible OTA can't land.
         run: eas update --branch production --message "$UPDATE_MESSAGE" --non-interactive
+
+      - name: Flag native-affecting changes (OTA can't carry these)
+        working-directory: ${{ github.workspace }}
+        run: |
+          base="${{ github.event.before }}"
+          case "$base" in ""|0000000000000000000000000000000000000000) base="${{ github.sha }}^" ;; esac
+          changed=$(git diff --name-only "$base" "${{ github.sha }}" -- \
+            apps/mobile/package.json apps/mobile/package-lock.json \
+            apps/mobile/app.json apps/mobile/app.config.js apps/mobile/app.config.ts \
+            apps/mobile/eas.json 2>/dev/null || true)
+          if [ -n "$changed" ]; then
+            echo "::warning title=Native build may be required::Native-affecting files changed, so this OTA carried JS/assets only. The fingerprint runtimeVersion policy means EAS will withhold it from existing binaries if the native layer truly changed -- run Actions -> Mobile -> 'build' and submit to the stores. Changed: $(echo $changed | tr '\n' ' ')"
+          else
+            echo "JS/asset-only change -- OTA covers every installed app. OK"
+          fi
 
   build:
     needs: validate
@@ -125,6 +164,21 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+
+      - name: Preflight — fail fast (with a fix) if not configured
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          fail=0
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error title=EXPO_TOKEN missing::Add it in repo Settings -> Secrets and variables -> Actions -> Secrets."
+            fail=1
+          fi
+          if grep -q "REPLACE_WITH_EAS_PROJECT_ID" app.json; then
+            echo "::error title=EAS project not linked::Run 'eas init' in apps/mobile and commit the result."
+            fail=1
+          fi
+          [ "$fail" -eq 0 ] || exit 1
 
       - uses: actions/setup-node@v4
         with:
