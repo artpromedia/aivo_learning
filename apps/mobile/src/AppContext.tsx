@@ -22,6 +22,9 @@ interface AppState {
   setScreen: (s: string) => void;
   detail: DetailRef | null;
   setDetail: (d: DetailRef | null) => void;
+  /** Tutor key for the next TutorStage open (set when a learner taps a tutor). */
+  stageTutor: string;
+  setStageTutor: (t: string) => void;
   scenario: Scenario;
   setScenario: (s: Scenario) => void;
 }
@@ -33,6 +36,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [currentUser, setCurrentUser] = React.useState<AuthUser | null>(null);
   const [screen, setScreen] = React.useState("home");
   const [detail, setDetail] = React.useState<DetailRef | null>(null);
+  const [stageTutor, setStageTutor] = React.useState("sage");
   const [scenario, setScenario] = React.useState<Scenario>("populated");
 
   // Rehydrate a persisted token on cold start (the Splash covers this latency).
@@ -54,8 +58,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const logout = React.useCallback(() => { void authSignOut(); setCurrentUser(null); setAuthRole(null); setScreen("home"); }, []);
 
   const value = React.useMemo<AppState>(
-    () => ({ authRole, currentUser, signIn, login, logout, role: authRole ?? "learner", screen, setScreen, detail, setDetail, scenario, setScenario }),
-    [authRole, currentUser, signIn, login, logout, screen, detail, scenario],
+    () => ({ authRole, currentUser, signIn, login, logout, role: authRole ?? "learner", screen, setScreen, detail, setDetail, stageTutor, setStageTutor, scenario, setScenario }),
+    [authRole, currentUser, signIn, login, logout, screen, detail, stageTutor, scenario],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
