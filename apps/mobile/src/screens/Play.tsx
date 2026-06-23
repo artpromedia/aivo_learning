@@ -21,8 +21,14 @@ const TABS: { id: TabId; label: string; emoji: string }[] = [
 const WORLD_GRAD: Record<string, readonly [string, string]> = {
   nova: ["#818CF8", "#6366F1"], sage: ["#34D399", "#0D9488"], spark: ["#F472B6", "#DB2777"],
   chrono: ["#FBBF24", "#D97706"], pixel: ["#22D3EE", "#0891B2"],
+  echo: ["#2DD4BF", "#0D9488"], harmony: ["#C084FC", "#9333EA"], atlas: ["#34D399", "#059669"],
+  cadence: ["#F472B6", "#DB2777"], vigor: ["#FB7185", "#E11D48"], lingua: ["#60A5FA", "#2563EB"],
+  forge: ["#94A3B8", "#475569"], compass: ["#FBBF24", "#D97706"], muse: ["#F0ABFC", "#C026D3"],
 };
-const WORLD_EMOJI: Record<string, string> = { nova: "🚀", sage: "🌳", spark: "🔬", chrono: "🏛️", pixel: "💡" };
+const WORLD_EMOJI: Record<string, string> = {
+  nova: "🚀", sage: "🌳", spark: "🔬", chrono: "🏛️", pixel: "💡",
+  echo: "🗣️", harmony: "💜", atlas: "🌍", cadence: "🎵", vigor: "🏃", lingua: "🌐", forge: "⚙️", compass: "🧭", muse: "🎨",
+};
 const SHOP_EMOJI: Record<string, string> = { hat: "🎩", theme: "🌈", trail: "✨", pet: "🐉", sound: "🎵", background: "🏰", avatar: "🧒", accessory: "🎀" };
 const shopEmoji = (it: ShopItem) => SHOP_EMOJI[(it.category ?? "").toLowerCase()] ?? "🎁";
 
