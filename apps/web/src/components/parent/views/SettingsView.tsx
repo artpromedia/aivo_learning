@@ -1125,6 +1125,8 @@ function SecurityTab() {
   const [twoFactorOn, setTwoFactorOn] = React.useState(true);
   const [tfOpen, setTfOpen] = React.useState(false);
   const [tfSecret, setTfSecret] = React.useState("");
+  const [tfToken, setTfToken] = React.useState("");
+  const [tfCode, setTfCode] = React.useState("");
   const [tfSaving, setTfSaving] = React.useState(false);
 
   const openPw = () => { setPw({ current: "", next: "", confirm: "" }); setPwError(""); setPwOpen(true); };
@@ -1146,20 +1148,20 @@ function SecurityTab() {
 
   const openTwoFactor = async () => {
     setTfOpen(true);
-    setTfSecret("");
+    setTfSecret(""); setTfToken(""); setTfCode("");
     const r = await api.setupTwoFactor();
-    if (r.status === "success" && r.data) setTfSecret(r.data.secret);
+    if (r.status === "success" && r.data) { setTfSecret(r.data.secret); setTfToken(r.data.enrollToken); }
   };
   const confirmTwoFactor = async () => {
     setTfSaving(true);
-    const r = await api.setTwoFactor(true);
+    const r = await api.confirmTwoFactor(tfToken, tfCode);
     setTfSaving(false);
     if (r.status === "success") {
       setTwoFactorOn(true);
       setTfOpen(false);
       toast(tc("states.savedToast"), { tone: "success" });
     } else {
-      toast("Something went wrong", { tone: "error" });
+      toast("Invalid code — please try again", { tone: "error" });
     }
   };
 
@@ -1277,7 +1279,7 @@ function SecurityTab() {
         size="md"
         footer={
           <>
-            <button type="button" onClick={confirmTwoFactor} disabled={tfSaving || !tfSecret} className="rounded-xl bg-gradient-primary px-5 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{tc("actions.continue")}</button>
+            <button type="button" onClick={confirmTwoFactor} disabled={tfSaving || tfCode.length < 6} className="rounded-xl bg-gradient-primary px-5 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{tc("actions.continue")}</button>
             <button type="button" onClick={() => setTfOpen(false)} className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{tc("actions.cancel")}</button>
           </>
         }
@@ -1286,6 +1288,10 @@ function SecurityTab() {
           <p className="text-[13px] text-muted">Scan this secret in your authenticator app, then confirm to keep two-factor enabled.</p>
           <div className="rounded-xl border border-subtle bg-surface px-4 py-3 text-center font-mono text-[15px] font-extrabold tracking-[0.2em] text-ink">
             {tfSecret || "…"}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="tf-code">Enter the 6-digit code from your authenticator</Label>
+            <Input id="tf-code" inputMode="numeric" maxLength={6} placeholder="123456" value={tfCode} onChange={(e) => setTfCode(e.target.value.replace(/\D/g, ""))} />
           </div>
         </div>
       </Modal>

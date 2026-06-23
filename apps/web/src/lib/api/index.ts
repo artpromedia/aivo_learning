@@ -539,11 +539,16 @@ export const changePassword = (current: string, next: string) =>
     "identity", "/api/auth/password", { method: "PUT", body: { currentPassword: current, newPassword: next } },
     () => ({ changed: true }), () => ok<{ changed: true }>({ changed: true }));
 export const setupTwoFactor = () =>
-  viaServiceWrite<{ base32Secret: string; otpauthUrl: string }, { secret: string; otpauthUrl: string }>(
+  viaServiceWrite<{ base32Secret: string; otpauthUrl: string; enrollToken: string }, { secret: string; otpauthUrl: string; enrollToken: string }>(
     "identity", "/api/auth/mfa/totp/enroll", { method: "POST", body: {} },
-    (w) => ({ secret: w.base32Secret, otpauthUrl: w.otpauthUrl }),
-    () => ok<{ secret: string; otpauthUrl: string }>({ secret: "JBSWY3DPEHPK3PXP", otpauthUrl: "otpauth://totp/AIVO?secret=JBSWY3DPEHPK3PXP&issuer=AIVO" }));
+    (w) => ({ secret: w.base32Secret, otpauthUrl: w.otpauthUrl, enrollToken: w.enrollToken }),
+    () => ok<{ secret: string; otpauthUrl: string; enrollToken: string }>({ secret: "JBSWY3DPEHPK3PXP", otpauthUrl: "otpauth://totp/AIVO?secret=JBSWY3DPEHPK3PXP&issuer=AIVO", enrollToken: "" }));
 export const setTwoFactor = (enabled: boolean) => ok<{ enabled: boolean }>({ enabled });
+/** Confirm TOTP enrollment with the 6-digit code → identity-svc enables MFA. */
+export const confirmTwoFactor = (enrollToken: string, code: string) =>
+  viaServiceWrite<{ success?: boolean }, { enabled: true }>(
+    "identity", "/api/auth/mfa/totp/confirm", { method: "POST", body: { enrollToken, code } },
+    () => ({ enabled: true }), () => ok<{ enabled: true }>({ enabled: true }));
 export const signOutSession = (sessionId: ID) =>
   viaServiceWrite<{ revoked: true }, { signedOut: true }>(
     "identity", `/api/auth/sessions/${encodeURIComponent(sessionId)}`, { method: "DELETE" },
