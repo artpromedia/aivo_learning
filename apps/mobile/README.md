@@ -19,14 +19,15 @@ app uses:
 
 | alias        | resolves to            | purpose                                  |
 | ------------ | ---------------------- | ---------------------------------------- |
-| `@/*`        | `../../src/*`          | `lib/api`, `lib/contracts`, `useResult`  |
-| `@messages`  | `../../messages`       | the `en.json` i18n catalog               |
-| `@assets`    | `../../public/assets`  | shared mascot / logo images              |
+| `@/*`        | `../../apps/web/src/*` | `lib/api`, `lib/contracts`, `useResult`  |
+| `@messages`  | `../../apps/web/messages` | the `en.json` i18n catalog            |
+| `@assets`    | `../../apps/web/public/assets` | shared mascot / logo images       |
 | `@mobile/*`  | `./src/*`              | this app's own code                      |
 
 `src/shared.ts` is the single choke-point re-exporting `@/lib/api`, `useResult`
-and the contract types. When Phase 3 swaps the mock bodies for real fetches,
-this app changes nothing.
+and the contract types. Learner tutoring also imports the shared
+`@/lib/tutor-stage/useBeatRunner`, so web and mobile submit to the same lesson
+session, beat telemetry, completion, and brain-turn APIs.
 
 `next-intl` is web-only, so `src/i18n.tsx` is a tiny ICU-lite shim with the same
 surface the components rely on — `useTranslations(ns)` → `t(key, vals)` +
@@ -42,9 +43,10 @@ caregiver's parent-only areas render `PermissionDenied`. The mascot `Bob`
 animation honors the OS "reduce motion" setting (WCAG 2.2).
 
 Wired to real `lib/api`: learner **Stages** (`listTutorsForLearner`, locked
-entitlements) and the **invitation** accept flow (`getInvite` /
-`respondToInvite`). Adult role pages are driven by the shared `mobile.pages.*`
-catalog through the same stateful pipeline.
+entitlements), **TutorStage** (`startLessonSession`, `advanceBeat`,
+`completeLessonStageSession`, `tutorTurn`), and the **invitation** accept flow
+(`getInvite` / `respondToInvite`). Adult role pages are driven by the shared
+`mobile.pages.*` catalog through the same stateful pipeline.
 
 ## Run
 

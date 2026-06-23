@@ -102,9 +102,14 @@ export const getMasteryMap = (id: ID) =>
 // Flipped → family-svc: real IEP goals (progress endpoint) + accommodations (profile endpoint).
 export const getIEPForLearner = async (id: ID): Promise<Result<IEP>> => {
   try {
+    const auth = authHeaders();
     const [pr, pf] = await Promise.all([
-      fetch(`/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress`, { headers: { accept: "application/json" } }),
-      fetch(`/api/bff/family/api/family/iep/${encodeURIComponent(id)}/profile`, { headers: { accept: "application/json" } }),
+      fetch(apiUrl(`/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress`), {
+        headers: { accept: "application/json", ...auth },
+      }),
+      fetch(apiUrl(`/api/bff/family/api/family/iep/${encodeURIComponent(id)}/profile`), {
+        headers: { accept: "application/json", ...auth },
+      }),
     ]);
     if (pr.status === 503) return resolve<IEP>(fx.iep(id), fx.iepEmpty(id)); // unconfigured → fixture
     if (!pr.ok) return { status: "error", error: { code: `SVC_${pr.status}`, message: "family IEP request failed", ref: `AIVO-SVC-${pr.status}` } };
@@ -222,9 +227,9 @@ export async function tutorTurn(
   },
 ): Promise<Result<{ utterance: string; action: string }>> {
   try {
-    const res = await fetch(`/api/brain/${encodeURIComponent(learnerId)}/turn`, {
+    const res = await fetch(apiUrl(`/api/brain/${encodeURIComponent(learnerId)}/turn`), {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", ...authHeaders() },
       body: JSON.stringify({
         ...body,
         signal: normalizeTurnSignal(body.signal, body.correct),

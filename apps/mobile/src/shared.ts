@@ -1,8 +1,8 @@
 /**
  * Single choke-point for the shared, framework-agnostic data layer.
- * The whole mobile app imports the SAME lib/api contract + types + useResult
- * that the web app uses (via the @/ alias → repo /src). Phase 3 swaps the mock
- * bodies for real fetches and this app changes nothing.
+ * The whole mobile app imports the same lib/api contract, types, and useResult
+ * that the web app uses via the @/ alias to apps/web/src. Web and mobile keep
+ * endpoint parity by sharing this API surface.
  */
 export * as api from "@/lib/api";
 export { useResult } from "@/lib/api/useResult";

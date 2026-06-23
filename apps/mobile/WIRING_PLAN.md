@@ -37,9 +37,9 @@ end-to-end, real login → real data) is **~1.5–2 weeks**.
 |---|---|
 | Screen source files (`screens/` + `components/` + `invite/`) | 31 |
 | Reachable views (role × screen) | ~53 |
-| Screens that already call `api.*` | **5** (`Tutors`, `LearnerDetail`, `CareTeam`, `CaregiverHome`, `invite/InviteSheet`) |
+| Screens that already call shared API paths | **6** (`Tutors`, `TutorStage`, `LearnerDetail`, `CareTeam`, `CaregiverHome`, `invite/InviteSheet`) |
 | Adult role-screens that are **static i18n catalog** (`StandardPage`) | **31** |
-| Learner screens that are **fully local** (no api, no catalog) | **8** (`LearnerHome`, `Play`, `Calm`, `Homework`, `TutorStage`, `Complete`, `Rewards`, `Badges`, `Gradebook`) |
+| Learner screens that are **fully local** (no api, no catalog) | **8** (`LearnerHome`, `Play`, `Calm`, `Homework`, `Complete`, `Rewards`, `Badges`, `Gradebook`) |
 | Interactive mutations | **26** — only **2** issue a real write (`sendInvite`, in-app `respondToInvite`), and both ignore the response / use demo ids |
 
 **Backend reality of the data layer** (from `lib/api/index.ts`):
@@ -162,8 +162,10 @@ function + mobile wiring:
 - **Create learner / onboarding:** the whole onboarding wizard discards its data — needs
   a `createLearner` endpoint + virtual-brain creation. Also the roster "Add learner/
   student/client" action.
-- **Learner learning loop (`TutorStage`):** real prompts, answer submission + grading,
-  progress writes. `tutorTurn` (ROUTE) exists but is unused; needs a session/grade API.
+- **Learner learning-loop hardening:** `TutorStage` now shares the web
+  `useBeatRunner` path (`startLessonSession`, `advanceBeat`,
+  `completeLessonStageSession`, `tutorTurn`). Remaining work is production
+  service coverage and offline/resume behavior, not a separate mobile API path.
 - **Gamification (`Play`, `Rewards`, `Badges`):** stars balance, shop purchase, quests,
   leaderboard, badges.
 - **Homework (`Homework`):** camera/upload capture + ingest endpoint.
