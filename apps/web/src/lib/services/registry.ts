@@ -23,6 +23,7 @@ export const SERVICE_ENV: Record<string, string> = {
   i18n: "I18N_SVC_URL",
   research: "RESEARCH_SVC_URL",
   status: "STATUS_PAGE_SVC_URL",
+  reports: "REPORTS_SVC_URL",
 };
 
 export type ServiceKey = keyof typeof SERVICE_ENV;

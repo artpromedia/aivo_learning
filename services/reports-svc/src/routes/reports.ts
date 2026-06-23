@@ -127,6 +127,115 @@ export function registerReportRoutes(app: FastifyInstance): void {
     return reply.code(202).send({ runId: run.id, status: run.status, cached: run.cached });
   });
 
+  // ── Request a report for a learner by type ──────────────────────────────
+  // Web `requestReport(learnerId, type)`. `type` selects the report definition
+  // (by id); `learnerId` is forwarded as a resolver param (the engine keeps
+  // only params the definition declares, so it is a no-op for reports that do
+  // not consume it). Mirrors POST /:id/run: validate + authorize + charge quota
+  // + execute + audit, then report the recorded run.
+  app.post<{
+    Body: { learnerId?: string; type?: string };
+  }>("/api/reports/request", async (request, reply) => {
+    const caller = resolveCallerScope(request);
+    if (!caller.scope) return reply.code(403).send({ error: "No reporting scope" });
+
+    const body = request.body ?? {};
+    if (!body.learnerId || !body.type) {
+      return reply.code(400).send({ error: "learnerId and type are required" });
+    }
+    const def = getReport(body.type);
+    if (!def) return reply.code(404).send({ error: "Report not found" });
+
+    const input = {
+      def,
+      rawParams: { learnerId: body.learnerId } as Record<string, unknown>,
+      tenantId: caller.tenantId ?? null,
+      allowedTenantIds: caller.allowedTenantIds,
+      callerScope: caller.scope,
+      requestedBy: caller.actorId ?? "unknown",
+    };
+
+    const prepared = prepareRun(input);
+    if (!prepared.ok) {
+      return reply.code(prepared.status).send({ error: prepared.code, errors: prepared.errors });
+    }
+
+    // Charge quota only for a request that will actually run.
+    const quota = incrementQuota(store, caller.tenantId ?? null);
+    if (!quota.ok) {
+      return reply
+        .code(429)
+        .send({ error: "QUOTA_EXCEEDED", limit: quota.limit, used: quota.count });
+    }
+
+    const run = await executeRun(input, prepared);
+
+    emitReportAudit({
+      action: "report.run",
+      actorId: caller.actorId,
+      tenantId: caller.tenantId ?? null,
+      reportId: def.id,
+      resourceId: run.id,
+      details: { learnerId: body.learnerId, type: body.type, format: prepared.format },
+    });
+
+    if (run.status === "failed") {
+      return reply.code(500).send({ requested: false, runId: run.id, error: run.error });
+    }
+    return reply.code(202).send({ requested: true, runId: run.id });
+  });
+
+  // ── Batch run across a tenant's report definitions ──────────────────────
+  // Web `runReports(tenantId)`. Triggers a run of every report the caller's
+  // scope may execute, scoped to the requested tenant. Mirrors the per-report
+  // run logic; reports that fail validation/authorization or hit quota are
+  // skipped so a single bad definition does not abort the batch.
+  app.post<{
+    Body: { tenantId?: string };
+  }>("/api/reports/run-all", async (request, reply) => {
+    const caller = resolveCallerScope(request);
+    if (!caller.scope) return reply.code(403).send({ error: "No reporting scope" });
+
+    const body = request.body ?? {};
+    const tenantId = body.tenantId ?? caller.tenantId ?? null;
+    // A caller may only batch-run for a tenant within their allow-list
+    // (platform admins span every tenant and pass this check implicitly).
+    if (tenantId && caller.scope !== "platform" && !caller.allowedTenantIds.includes(tenantId)) {
+      return reply.code(403).send({ error: "TENANT_FORBIDDEN" });
+    }
+
+    const defs = catalogForScope(caller.scope);
+    let count = 0;
+    for (const def of defs) {
+      const input = {
+        def,
+        rawParams: {} as Record<string, unknown>,
+        tenantId,
+        allowedTenantIds: caller.allowedTenantIds,
+        callerScope: caller.scope,
+        requestedBy: caller.actorId ?? "unknown",
+      };
+      const prepared = prepareRun(input);
+      if (!prepared.ok) continue;
+
+      const quota = incrementQuota(store, tenantId);
+      if (!quota.ok) break; // tenant daily quota exhausted — stop the batch.
+
+      const run = await executeRun(input, prepared);
+      emitReportAudit({
+        action: "report.run",
+        actorId: caller.actorId,
+        tenantId,
+        reportId: def.id,
+        resourceId: run.id,
+        details: { batch: true, format: prepared.format },
+      });
+      count += 1;
+    }
+
+    return reply.code(202).send({ started: true, count });
+  });
+
   // ── Run status ──────────────────────────────────────────────────────────
   app.get<{ Params: { runId: string } }>("/api/reports/runs/:runId", async (request, reply) => {
     const caller = resolveCallerScope(request);

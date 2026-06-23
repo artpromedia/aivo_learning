@@ -5,17 +5,24 @@
  *   GET   /api/statuspage/incidents/:id
  *   POST  /api/statuspage/incidents              (platform only)
  *   PATCH /api/statuspage/incidents/:id          (platform only — lifecycle/postmortem)
+ *   POST  /api/statuspage/incidents/:id/escalate (platform only — bump impact/lifecycle)
  *
  * Creating an incident records an opening update; PATCHing the lifecycle
  * appends an update so the feed always mirrors state transitions.
  */
 import type { FastifyInstance } from "fastify";
 import { getStatusStore, spId } from "../statuspage/store.js";
-import type { IncidentLifecycle, IncidentUpdate, StatusIncident } from "../statuspage/types.js";
+import type {
+  IncidentImpact,
+  IncidentLifecycle,
+  IncidentUpdate,
+  StatusIncident,
+} from "../statuspage/types.js";
 import { requirePlatformAdmin } from "../statuspage/rbac.js";
 import { emitStatusAudit } from "../statuspage/audit.js";
 
 const LIFECYCLE: IncidentLifecycle[] = ["investigating", "identified", "monitoring", "resolved"];
+const IMPACT_LADDER: IncidentImpact[] = ["none", "minor", "major", "critical"];
 
 export function appendUpdate(
   incidentId: string,
@@ -143,4 +150,52 @@ export function registerStatusIncidentRoutes(app: FastifyInstance): void {
     });
     return { incident, update };
   });
+
+  // Escalate: bump impact one tier and, if still investigating, advance the
+  // lifecycle toward "identified" as the escalation signal. Persisted and
+  // audited exactly like a PATCH transition.
+  app.post<{ Params: { id: string }; Body?: { message?: string } }>(
+    `${base}/:id/escalate`,
+    { preHandler: requirePlatformAdmin() },
+    async (request, reply) => {
+      const store = getStatusStore();
+      const incident = store.incidents.get(request.params.id);
+      if (!incident) return reply.code(404).send({ error: "Incident not found" });
+      const now = new Date().toISOString();
+
+      const prevImpact = incident.impact;
+      const idx = IMPACT_LADDER.indexOf(incident.impact);
+      const nextImpact = IMPACT_LADDER[Math.min(idx + 1, IMPACT_LADDER.length - 1)] ?? incident.impact;
+      incident.impact = nextImpact;
+
+      // Advance an open incident one lifecycle step toward identified, but
+      // never regress monitoring/resolved incidents.
+      if (incident.lifecycle === "investigating") incident.lifecycle = "identified";
+
+      // Reflect the heightened impact on affected components for the public page.
+      for (const cid of incident.affectedComponentIds) {
+        const c = store.components.get(cid);
+        if (c && c.status !== "major_outage") {
+          c.status = incident.impact === "critical" ? "major_outage" : "degraded_performance";
+          c.updatedAt = now;
+        }
+      }
+
+      incident.updatedAt = now;
+      store.incidents.set(incident.id, incident);
+
+      appendUpdate(
+        incident.id,
+        incident.lifecycle,
+        request.body?.message ?? `Escalated: impact ${prevImpact} → ${incident.impact}`,
+        (request as any).actorRole ?? "platform_admin",
+      );
+      await emitStatusAudit(request, "STATUS_INCIDENT_UPDATED", incident.id, {
+        escalated: true,
+        impact: incident.impact,
+        lifecycle: incident.lifecycle,
+      });
+      return reply.send({ escalated: true });
+    },
+  );
 }

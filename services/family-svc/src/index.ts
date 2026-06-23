@@ -27,6 +27,7 @@ import { registerInterestRoutes } from "./routes/interests.js";
 import { registerFamilyGoalsRoutes } from "./routes/family-goals.js";
 import { registerConsentRoutes } from "./routes/consent.js";
 import { registerComplianceRoutes } from "./routes/compliance.js";
+import { registerFamilyCalendarTutorsRoutes } from "./routes/family-calendar-tutors.js";
 
 const logger = createLogger("family-svc");
 const PORT = parseInt(process.env.FAMILY_PORT || "3007", 10);
@@ -89,6 +90,7 @@ export async function buildApp() {
   await registerFamilyGoalsRoutes(app);
   await registerConsentRoutes(app);
   await registerComplianceRoutes(app);
+  await registerFamilyCalendarTutorsRoutes(app);
 
   return app;
 }

@@ -137,7 +137,10 @@ export const listLessonRuns = (id: ID) =>
     (w) => w, () => resolve<LessonRun[]>(fx.lessonRuns(id), []));
 
 // ---------- tutors ----------
-export const listTutorsForLearner = (_id: ID) => ok<Tutor[]>(fx.tutors);
+export const listTutorsForLearner = (id: ID) =>
+  viaService<Tutor[], Tutor[]>(
+    "family", `/api/family/learners/${encodeURIComponent(id)}/tutors`,
+    (w) => w, () => ok<Tutor[]>(fx.tutors));
 
 /** One agentic tutor turn → POST /api/brain/{learnerId}/turn. Real call (not a
  * fixture): the returned utterance is generated in the learner's chosen language.
@@ -184,7 +187,10 @@ export const sendMessage = (cid: ID, body: string) =>
 // Flipped → family-svc (reports derived from the learner's real data domains).
 export const listReports = (id: ID) =>
   viaService<Report[], Report[]>("family", `/api/family/learners/${encodeURIComponent(id)}/reports`, (w) => w, () => resolve<Report[]>(fx.reports(id), []));
-export const requestReport = (_id: ID, _type: string) => ok<{ requested: true }>({ requested: true });
+export const requestReport = (id: ID, type: string) =>
+  viaServiceWrite<{ requested: boolean; runId?: string }, { requested: true }>(
+    "reports", "/api/reports/request", { method: "POST", body: { learnerId: id, type } },
+    () => ({ requested: true }), () => ok<{ requested: true }>({ requested: true }));
 
 // ---------- recommendations ----------
 // Flipped → family-svc (recommendations derived from real mastery signals).
@@ -533,13 +539,23 @@ export const disconnectAccount = (provider: string) => ok<{ disconnected: true; 
 export const inviteGuardian = (_email: string, _role: string) => ok<{ sent: true }>({ sent: true });
 export const requestDataExport = (_opts: { include: string[]; format: string }) => ok<{ requested: true }>({ requested: true });
 // calendar
-export const createCalendarEvent = (evt: { title: string; date: string; kind?: string }) => ok<{ id: ID } & typeof evt>({ id: `evt-${Date.now()}`, ...evt });
+export const createCalendarEvent = (evt: { title: string; date: string; kind?: string }) =>
+  viaServiceWrite<{ id: ID; title: string; date: string; kind: string }, { id: ID } & typeof evt>(
+    "family", "/api/family/calendar", { method: "POST", body: evt },
+    (w) => ({ id: w.id, title: w.title, date: w.date, kind: w.kind }),
+    () => ok<{ id: ID } & typeof evt>({ id: `evt-${Date.now()}`, ...evt }));
 // admin
-export const runReports = (_tid: ID) => ok<{ started: true }>({ started: true });
+export const runReports = (tid: ID) =>
+  viaServiceWrite<{ started: boolean; count?: number }, { started: true }>(
+    "reports", "/api/reports/run-all", { method: "POST", body: { tenantId: tid } },
+    () => ({ started: true }), () => ok<{ started: true }>({ started: true }));
 export const setAuditLogging = (enabled: boolean) => ok<{ enabled: boolean }>({ enabled });
 export const setScheduledExports = (enabled: boolean) => ok<{ enabled: boolean }>({ enabled });
 export const inviteRole = (role: string, _email?: string) => ok<{ sent: true; role: string }>({ sent: true, role });
-export const escalateIncident = (_id: ID) => ok<{ escalated: true }>({ escalated: true });
+export const escalateIncident = (id: ID) =>
+  viaServiceWrite<{ escalated: true }, { escalated: true }>(
+    "status", `/api/statuspage/incidents/${encodeURIComponent(id)}/escalate`, { method: "POST" },
+    () => ({ escalated: true }), () => ok<{ escalated: true }>({ escalated: true }));
 export const viewTenant = (id: ID) => ok<{ id: ID; opened: true }>({ id, opened: true });
 export const addActivityStep = (_lessonId: ID) => ok<{ id: ID }>({ id: `step-${Date.now()}` });
 export const addStandard = (code: string) => ok<{ added: true; code: string }>({ added: true, code });
