@@ -3,11 +3,12 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Search } from "lucide-react";
-import type { AdminTenant } from "@/lib/api/fixtures";
+import type { AdminTenant } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { Modal } from "@/components/primitives/Modal";
+import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -20,12 +21,20 @@ export function TenantsView() {
   const tcol = useTranslations("admin.cols");
   const tv = useTranslations("admin");
   const tc = useTranslations("common");
+  const { toast } = useToast();
   const tenants = useResult(() => api.listTenants(), []);
   const [active, setActive] = React.useState<AdminTenant | null>(null);
+  const [openingTenantId, setOpeningTenantId] = React.useState<string | null>(null);
 
-  const openTenant = (row: AdminTenant) => {
+  const openTenant = async (row: AdminTenant) => {
+    setOpeningTenantId(row.id);
+    const result = await api.viewTenant(row.id);
+    setOpeningTenantId(null);
+    if (result.status !== "success") {
+      toast(tc("states.errorTitle"), { tone: "error" });
+      return;
+    }
     setActive(row);
-    void api.viewTenant(row.id);
   };
 
   return (
@@ -52,7 +61,7 @@ export function TenantsView() {
               <span className="text-[13.5px] font-bold text-ink">{row.learners}</span>
               <span className="text-[13.5px] font-bold text-ink">{row.mrr}</span>
               <span><span className={cn("rounded-pill px-2.5 py-1 text-[11.5px] font-extrabold", STATUS_TONE[row.status])}>{ts(row.status)}</span></span>
-              <button type="button" onClick={() => openTenant(row)} className="justify-self-end rounded-[9px] border border-default bg-card px-3.5 py-1.5 text-[12.5px] font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{tv("view")}</button>
+              <button type="button" onClick={() => openTenant(row)} disabled={openingTenantId === row.id} className="justify-self-end rounded-[9px] border border-default bg-card px-3.5 py-1.5 text-[12.5px] font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60">{tv("view")}</button>
             </div>
           ))}
         </div>

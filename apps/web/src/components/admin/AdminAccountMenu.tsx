@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { UserCircle2, ArrowLeftRight, Check, Building2 } from "lucide-react";
-import type { AdminTenant } from "@/lib/api/fixtures";
+import type { AdminTenant } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";

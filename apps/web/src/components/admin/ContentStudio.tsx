@@ -84,7 +84,20 @@ export function ContentStudio() {
 function LibraryTab({ d, onOpen }: { d: ContentStudioData; onOpen: () => void }) {
   const t = useTranslations("content");
   const tl = useTranslations("content.library");
+  const tc = useTranslations("common");
   const { toast } = useToast();
+  const [creating, setCreating] = React.useState(false);
+  const createLesson = async () => {
+    setCreating(true);
+    const result = await api.createLesson();
+    setCreating(false);
+    if (result.status !== "success") {
+      toast(tc("states.errorTitle"), { tone: "error" });
+      return;
+    }
+    toast(t("toast.created"), { tone: "success" });
+    onOpen();
+  };
   return (
     <>
       <div className="mb-[18px] grid grid-cols-2 gap-3.5 sm:grid-cols-4">
@@ -97,8 +110,8 @@ function LibraryTab({ d, onOpen }: { d: ContentStudioData; onOpen: () => void })
         <span className="inline-flex items-center gap-2 rounded-[11px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[13px] font-bold text-[#475569]">
           {tl("allTutors")} <ChevronDown className="size-3.5 text-[#94A3B8]" aria-hidden />
         </span>
-        <button type="button" onClick={() => { void api.createLesson(); toast(t("toast.created")); onOpen(); }}
-          className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-[18px] py-2.5 text-[13px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+        <button type="button" onClick={createLesson} disabled={creating}
+          className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-[18px] py-2.5 text-[13px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60">
           <Plus className="size-[15px]" aria-hidden /> {tl("newLesson")}
         </button>
       </div>
@@ -321,6 +334,7 @@ function ReviewCard({ r }: { r: ReviewItem }) {
   const [published, setPublished] = React.useState(false);
   const [checks, setChecks] = React.useState<ReviewCheck[]>(r.checks);
   const [reviewing, setReviewing] = React.useState(false);
+  const [publishing, setPublishing] = React.useState(false);
 
   /** Reviewer sign-off: register the submission, then pass each pending curriculum/a11y check. */
   const runReview = async () => {
@@ -341,6 +355,24 @@ function ReviewCard({ r }: { r: ReviewItem }) {
     }
   };
 
+  const publish = async () => {
+    setPublishing(true);
+    const result = await api.publishLesson(r.id);
+    if (result.status !== "success" || result.data?.published === false) {
+      setPublishing(false);
+      toast(tc("states.errorTitle"), { tone: "error" });
+      return;
+    }
+    const audit = await api.auditLog({ action: "publish_lesson", subjectId: r.id, resource: "content" });
+    setPublishing(false);
+    if (audit.status !== "success") {
+      toast(tc("states.errorTitle"), { tone: "error" });
+      return;
+    }
+    setPublished(true);
+    toast(t("published"), { tone: "success" });
+  };
+
   return (
     <div className="rounded-[16px] border border-[#EEF0F4] bg-white p-[18px] shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -357,7 +389,7 @@ function ReviewCard({ r }: { r: ReviewItem }) {
             {checks.map((c) => <CheckRow key={c.label} c={c} />)}
           </div>
           <button type="button" disabled={reviewing} onClick={runReview} className="self-center rounded-[10px] border border-[#E2E8F0] bg-white px-3.5 py-2 text-[12.5px] font-extrabold text-[#475569] hover:bg-[#F8FAFC] disabled:opacity-60">{t("review")}</button>
-          <button type="button" disabled={published} onClick={() => { setPublished(true); void api.publishLesson(r.id); void api.auditLog({ action: "publish_lesson", subjectId: r.id, resource: "content" }); toast(t("published")); }}
+          <button type="button" disabled={published || publishing} onClick={publish}
             className={cn("self-center rounded-[10px] px-4 py-2 text-[12.5px] font-extrabold text-white", published ? "bg-emerald-600" : "bg-emerald-500 hover:bg-emerald-600")}>
             {published ? t("published") : t("publish")}
           </button>

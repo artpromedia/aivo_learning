@@ -10,6 +10,7 @@ import type {
   Message, Report, Recommendation, TeamMember, Invite, Session, CalendarEvent,
   BillingState, BillingPlan, Invoice, Tutor, LessonRun, Notification,
   ActivityEvent, ParentAssessment, Kpi, AdminUser, DistrictRow, RosterStudent, ID,
+  AdminTenant, AdminPilot, AdminLearnerRow, AdminBillingRow, AdminService, AdminTeamMember, AdminRoleCard, AdminFlag,
   LivingIEP, GoalBankItem, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
 } from "../contracts/types";
 
@@ -258,16 +259,6 @@ export const adminKpis: Kpi[] = [
   { label: "learners", value: "1,584", delta: "+25", trend: [1400, 1450, 1500, 1540, 1560, 1575, 1584] },
   { label: "aiCost", value: "$412", delta: "+$38", trend: [280, 300, 330, 360, 380, 400, 412] },
 ];
-
-// ---------- admin consoles (Step 10; presentational row types kept local) ----------
-export interface AdminTenant { id: ID; name: string; type: "District" | "School" | "Family"; learners: string; mrr: string; status: "live" | "pilot" | "trial" }
-export interface AdminPilot { id: ID; name: string; seats: string; parents: string; therapists: string; learners: string; expires: string }
-export interface AdminLearnerRow { id: ID; name: string; initials: string; avatarColor: string; tenant: string; level: number; mastery: string }
-export interface AdminBillingRow { id: ID; name: string; plan: string; mrr: string; renewal: string }
-export interface AdminService { name: string; detail: string; status: string; tone: "ok" | "warn" | "down" }
-export interface AdminTeamMember { id: ID; name: string; email: string; initials: string; avatarColor: string; role: string; status: "active" | "invited" }
-export interface AdminRoleCard { id: string; name: string; count: string; perms: string; color: string }
-export interface AdminFlag { id: string; name: string; desc: string; on: boolean }
 
 export const adminTenants: AdminTenant[] = [
   { id: "t_oak", name: "Oakland Unified", type: "District", learners: "8,900", mrr: "$72k", status: "live" },

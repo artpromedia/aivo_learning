@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { AdminLearnerRow } from "@/lib/api/fixtures";
+import type { AdminLearnerRow } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { Loading } from "@/components/states/Loading";

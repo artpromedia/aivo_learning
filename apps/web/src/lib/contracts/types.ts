@@ -421,6 +421,33 @@ export interface RosterStudent {
 export interface Kpi { label: string; value: string; delta?: string; trend?: number[] }
 export interface AdminUser { id: ID; name: string; email: string; role: Role; tenant: string; lastActive: ISODate; status: "active" | "invited" | "suspended" }
 export interface DistrictRow { id: ID; name: string; schools: number; learners: number; plan: PlanId; status: "live" | "pilot" | "trial" }
+export interface AdminTenant { id: ID; name: string; type: "District" | "School" | "Family"; learners: string; mrr: string; status: "live" | "pilot" | "trial" }
+export interface AdminPilot { id: ID; name: string; seats: string; parents: string; therapists: string; learners: string; expires: string }
+export interface AdminLearnerRow { id: ID; name: string; initials: string; avatarColor: string; tenant: string; level: number; mastery: string }
+export interface AdminBillingRow { id: ID; name: string; plan: string; mrr: string; renewal: string }
+export interface AdminService { name: string; detail: string; status: string; tone: "ok" | "warn" | "down" }
+export interface AdminTeamMember { id: ID; name: string; email: string; initials: string; avatarColor: string; role: string; status: "active" | "invited" | "suspended" }
+export interface AdminRoleCard { id: string; name: string; count: string; perms: string; color: string }
+export interface AdminFlag { id: string; name: string; desc: string; on: boolean }
+export interface AdminSettings {
+  adminMfaRequired: boolean;
+  auditLogging: boolean;
+  scheduledExports: boolean;
+}
+export interface AdminPlatformHealth {
+  tenantCounts: { district: number; school: number; family: number; unknown: number };
+  tenantsTotal: number;
+  usersTotal: number;
+  learnersTotal: number;
+  lessonRunsTotal: number;
+  lessonRunsCompleted: number;
+  aiRequests24h: number;
+  aiModelsActive24h: number;
+  aiAvgLatencyMs24h: number;
+  aiEstimatedCostUsd24h: number;
+  degraded: boolean;
+  issues: { source: string; error: string }[];
+}
 
 // ---------- engagement / gamification (engagement-svc) ----------
 export interface EngagementBadge { id: ID; type: string; name: string; rarity: string; earnedAt?: ISODate }

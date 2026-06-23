@@ -147,9 +147,12 @@ function ConnectSisModal({ open, onClose, onConnected }: { open: boolean; onClos
 
   const connect = async () => {
     setBusy(true);
-    // Optimistic connect; record the choice via the mock account-connect mutation.
-    void api.connectAccount(provider.id);
+    const result = await api.connectIntegration(provider.id);
     setBusy(false);
+    if (result.status !== "success") {
+      toast("Could not connect SIS", { tone: "error" });
+      return;
+    }
     toast(`Connected to ${provider.name}`, { tone: "success" });
     onConnected(provider.name);
   };
@@ -197,9 +200,12 @@ function ImportRosterModal({ open, onClose, onStarted }: { open: boolean; onClos
 
   const start = async () => {
     setBusy(true);
-    // Kick a roster sync against the chosen source (mock-backed; optimistic state on the page).
-    void api.runRosterSync(source.id);
+    const result = await api.runRosterSync(source.id);
     setBusy(false);
+    if (result.status !== "success") {
+      toast("Could not start import", { tone: "error" });
+      return;
+    }
     toast(`Import started from ${source.name}`, { tone: "success" });
     onStarted();
   };

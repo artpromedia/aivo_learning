@@ -3,11 +3,9 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { LogIn } from "lucide-react";
-import type { AdminTeamMember, AdminRoleCard } from "@/lib/api/fixtures";
-import type { AdminUser } from "@/lib/contracts/types";
+import type { AdminTeamMember, AdminRoleCard, AdminUser } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
-import { impersonateAction } from "@/lib/auth/actions";
 import { cn } from "@/lib/cn";
 import { Modal } from "@/components/primitives/Modal";
 import { Input, Label } from "@/components/primitives/Input";
@@ -15,6 +13,7 @@ import { Button } from "@/components/primitives/Button";
 import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
+import { StepUpImpersonateModal, type ImpersonateTarget } from "./StepUpImpersonateModal";
 
 const ROLE_TONE: Record<string, string> = {
   superAdmin: "bg-primary/10 text-primary-dark", sales: "bg-teal-50 text-teal-700",
@@ -24,30 +23,22 @@ const ROLE_TONE: Record<string, string> = {
 };
 const STATUS_TONE: Record<string, string> = { active: "bg-emerald-50 text-emerald-600", invited: "bg-amber-50 text-amber-700", suspended: "bg-red-50 text-error" };
 
-/**
- * Map a platform-team member to a real mock-session user id so "Log in as" actually swaps the
- * session cookie (impersonateAction no-ops on unknown ids). Platform staff become the platform
- * admin session; any future role rows fall back to their natural mock identity.
- */
-const TEAM_IMPERSONATE_ID: Record<string, string> = {
-  superAdmin: "admin-root", sales: "admin-root", support: "admin-root", finance: "admin-root", devops: "admin-root",
-  district_admin: "dist-okafor", school_admin: "school-lee", teacher: "ms-johnson", therapist: "david-reyes",
-  parent: "sarah", caregiver: "grandma-lee",
-};
-
 export function PlatformUsers() {
   const t = useTranslations("admin.users");
   const trole = useTranslations("admin.roles");
   const tstatus = useTranslations("admin.status");
   const tcol = useTranslations("admin.cols");
   const tc = useTranslations("common");
+  const { toast } = useToast();
 
   const roleCards = useResult(() => api.listRoleCards(), []);
   const team = useResult(() => api.listAdminTeam(), []);
   const users = useResult(() => api.listAdminUsers(), []);
+  const canInvite = roleCards.status === "success" && (roleCards.data?.length ?? 0) > 0;
 
   // null = closed; "" = generic "Invite admin"; otherwise the pre-selected role id from a role card.
   const [inviteRole, setInviteRole] = React.useState<string | null>(null);
+  const [impersonateTarget, setImpersonateTarget] = React.useState<ImpersonateTarget | null>(null);
 
   return (
     <div>
@@ -72,7 +63,7 @@ export function PlatformUsers() {
         </div>
       )}
       <div className="mb-6 mt-3.5 flex justify-end">
-        <button type="button" onClick={() => setInviteRole("")} className="rounded-[11px] bg-primary px-4 py-2.5 text-[13px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("inviteAdmin")}</button>
+        <button type="button" disabled={!canInvite} onClick={() => setInviteRole("")} className="rounded-[11px] bg-primary px-4 py-2.5 text-[13px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60">{t("inviteAdmin")}</button>
       </div>
 
       {/* platform team */}
@@ -91,15 +82,15 @@ export function PlatformUsers() {
             </div>
             <span><span className={cn("rounded-pill px-2.5 py-1 text-[11.5px] font-extrabold", ROLE_TONE[u.role])}>{trole(u.role)}</span></span>
             <span><span className={cn("rounded-pill px-2.5 py-1 text-[11.5px] font-extrabold", STATUS_TONE[u.status])}>{tstatus(u.status)}</span></span>
-            <form action={impersonateAction} className="justify-self-end">
-              <input type="hidden" name="userId" value={TEAM_IMPERSONATE_ID[u.role] ?? "admin-root"} />
+            <div className="justify-self-end">
               <button
-                type="submit"
+                type="button"
+                onClick={() => setImpersonateTarget({ id: u.id, name: u.name })}
                 className="inline-flex items-center gap-1.5 rounded-[9px] border border-default bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <LogIn className="size-3.5" aria-hidden /> {t("loginAs")}
               </button>
-            </form>
+            </div>
           </div>
         ))}
       </div>
@@ -126,13 +117,22 @@ export function PlatformUsers() {
         ))}
       </div>
 
-      {inviteRole !== null && (
+      {inviteRole !== null && canInvite && (
         <InviteAdminModal
           roleId={inviteRole || undefined}
-          roleCards={roleCards.status === "success" ? roleCards.data! : []}
+          roleCards={roleCards.data!}
           onClose={() => setInviteRole(null)}
         />
       )}
+      <StepUpImpersonateModal
+        open={!!impersonateTarget}
+        target={impersonateTarget}
+        onClose={() => setImpersonateTarget(null)}
+        onSuccess={(name) => {
+          toast(t("loginAs") + ` ${name}`, { tone: "success" });
+          setImpersonateTarget(null);
+        }}
+      />
     </div>
   );
 }
@@ -142,8 +142,8 @@ function InviteAdminModal({ roleId, roleCards, onClose }: { roleId?: string; rol
   const tcol = useTranslations("admin.cols");
   const tc = useTranslations("common");
   const { toast } = useToast();
-  const options = roleCards.length ? roleCards : [{ id: "superAdmin", name: "Platform Super Admin" } as AdminRoleCard];
-  const [role, setRole] = React.useState(roleId ?? options[0]?.id ?? "superAdmin");
+  const options = roleCards;
+  const [role, setRole] = React.useState(roleId ?? options[0]?.id ?? "");
   const [email, setEmail] = React.useState("");
   const [sending, setSending] = React.useState(false);
 
@@ -167,7 +167,7 @@ function InviteAdminModal({ roleId, roleCards, onClose }: { roleId?: string; rol
       description={t("rbacSub")}
       footer={
         <>
-          <Button variant="primary" shape="rounded" fullWidth onClick={submit} disabled={sending}>{tc("actions.send")}</Button>
+          <Button variant="primary" shape="rounded" fullWidth onClick={submit} disabled={sending || !role}>{tc("actions.send")}</Button>
           <Button variant="ghost" shape="rounded" fullWidth onClick={onClose}>{tc("actions.cancel")}</Button>
         </>
       }

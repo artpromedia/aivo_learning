@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Activity, ChevronDown, Check } from "lucide-react";
-import type { AdminTenant, AdminService, AdminPilot } from "@/lib/api/fixtures";
+import type { AdminTenant, AdminService, AdminPilot } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
@@ -261,18 +261,32 @@ function MiniCard({ title, sub, children }: { title: string; sub: string; childr
 
 function ProvisionModal({ kind, onClose, onDone }: { kind: "pilot" | "district"; onClose: () => void; onDone: (msg: string) => void }) {
   const t = useTranslations("admin.modals");
+  const tc = useTranslations("common");
+  const { toast } = useToast();
   const [name, setName] = React.useState("");
   const [extra, setExtra] = React.useState("");
   const [plan, setPlan] = React.useState<"pilot" | "school" | "district">("pilot");
+  const [saving, setSaving] = React.useState(false);
   const isPilot = kind === "pilot";
 
-  const submit = () => {
+  const submit = async () => {
     const label = name.trim() || (isPilot ? t("districtPh") : t("districtName"));
+    setSaving(true);
     if (isPilot) {
-      api.provisionPilot({ district: label, seats: extra, plan });
+      const result = await api.provisionPilot({ district: label, seats: extra, plan });
+      setSaving(false);
+      if (result.status !== "success") {
+        toast(tc("states.errorTitle"), { tone: "error" });
+        return;
+      }
       onDone(t("provisionedToast", { name: label }));
     } else {
-      api.onboardEnterprise({ name: label, adminEmail: extra });
+      const result = await api.onboardEnterprise({ name: label, adminEmail: extra });
+      setSaving(false);
+      if (result.status !== "success") {
+        toast(tc("states.errorTitle"), { tone: "error" });
+        return;
+      }
       onDone(t("onboardedToast", { name: label }));
     }
   };
@@ -285,8 +299,8 @@ function ProvisionModal({ kind, onClose, onDone }: { kind: "pilot" | "district";
       description={isPilot ? t("provisionSub") : t("onboardSub")}
       footer={
         <>
-          <Button variant="primary" shape="rounded" fullWidth onClick={submit}>{isPilot ? t("provisionConfirm") : t("onboardConfirm")}</Button>
-          <Button variant="ghost" shape="rounded" fullWidth onClick={onClose}>{t("cancel")}</Button>
+          <Button variant="primary" shape="rounded" fullWidth onClick={submit} loading={saving}>{isPilot ? t("provisionConfirm") : t("onboardConfirm")}</Button>
+          <Button variant="ghost" shape="rounded" fullWidth onClick={onClose} disabled={saving}>{t("cancel")}</Button>
         </>
       }
     >

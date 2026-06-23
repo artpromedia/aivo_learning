@@ -4,6 +4,7 @@
  * Backs six web data-layer calls that previously returned in-memory stubs:
  *
  *   POST /api/admin-svc/standards                    addStandard
+ *   POST /api/admin-svc/settings/admin-mfa-required  setAdminMfaRequired
  *   POST /api/admin-svc/settings/audit-logging       setAuditLogging
  *   POST /api/admin-svc/settings/scheduled-exports   setScheduledExports
  *   POST /api/admin-svc/invites                       inviteRole
@@ -106,6 +107,14 @@ async function mergeTenantSetting(
   return next;
 }
 
+function adminSettingsFrom(data: Record<string, unknown> | undefined) {
+  return {
+    adminMfaRequired: data?.adminMfaRequired !== false,
+    auditLogging: data?.auditLogging !== false,
+    scheduledExports: data?.scheduledExports === true,
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Static platform service-status catalog (listServices). No live ops source is
 // wired into admin-svc today, so this returns a sensible static list shaped for
@@ -126,6 +135,24 @@ const PLATFORM_SERVICES: ReadonlyArray<{
 ];
 
 export function registerContentPlatformRoutes(app: FastifyInstance, db: any): void {
+  app.get(
+    "/api/admin-svc/settings/platform",
+    { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] } },
+    async (req, reply) => {
+      const actor = await requirePlatformAdmin(req, reply);
+      if (!actor) return;
+
+      const tenantId = settingsKey(actor);
+      const [existing] = await db
+        .select()
+        .from(webTenantSettings)
+        .where(eq(webTenantSettings.tenantId, tenantId))
+        .limit(1);
+
+      return adminSettingsFrom(existing?.data as Record<string, unknown> | undefined);
+    },
+  );
+
   // ── 1) addStandard ──────────────────────────────────────────────────────
   // POST /api/admin-svc/standards  { code, frameworkId?, title?, gradeBand? }
   app.post<{
@@ -225,6 +252,43 @@ export function registerContentPlatformRoutes(app: FastifyInstance, db: any): vo
         resourceType: "tenant_settings",
         resourceId: tenantId,
         details: { auditLogging: enabled },
+        tenantId: asUuid(actor.tenantId) ?? undefined,
+      }).catch(() => {});
+
+      return { enabled };
+    },
+  );
+
+  app.post<{ Body: { enabled?: boolean } }>(
+    "/api/admin-svc/settings/admin-mfa-required",
+    {
+      schema: {
+        tags: ["settings"],
+        security: [{ bearerAuth: [] }],
+        body: {
+          type: "object",
+          required: ["enabled"],
+          properties: { enabled: { type: "boolean" } },
+        },
+      },
+    },
+    async (req, reply) => {
+      const actor = await requirePlatformAdmin(req, reply);
+      if (!actor) return;
+
+      const enabled = Boolean(req.body?.enabled);
+      const tenantId = settingsKey(actor);
+      await mergeTenantSetting(db, tenantId, { adminMfaRequired: enabled });
+
+      void logAuditEvent(db, {
+        action: "admin_mfa_required_setting_updated",
+        actorId: actor.impersonatedBy || actor.sub,
+        actorEmail: actor.email ?? "unknown",
+        actorRole: actor.role,
+        onBehalfOfId: actor.impersonatedBy ? actor.sub : null,
+        resourceType: "tenant_settings",
+        resourceId: tenantId,
+        details: { adminMfaRequired: enabled },
         tenantId: asUuid(actor.tenantId) ?? undefined,
       }).catch(() => {});
 

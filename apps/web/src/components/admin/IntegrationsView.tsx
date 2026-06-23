@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
-import type { IntegrationsData, RosterConnection, WritebackConnector, SubgroupOutcome, DataExport, EnterpriseKpi } from "@/lib/contracts/types";
+import type { IntegrationsData, RosterConnection, WritebackConnector, SubgroupOutcome, DataExport, EnterpriseKpi, ID } from "@/lib/contracts/types";
 import { cn } from "@/lib/cn";
 import { Modal } from "@/components/primitives/Modal";
 import { useToast } from "@/components/primitives/Toast";
@@ -98,12 +98,25 @@ function IntegrationsTab({ d }: { d: IntegrationsData }) {
 
 function RosterCard({ c }: { c: RosterConnection }) {
   const t = useTranslations("integrations");
+  const tc = useTranslations("common");
   const { toast } = useToast();
   const [connected, setConnected] = React.useState(c.connected);
+  const [busy, setBusy] = React.useState(false);
   const [detailOpen, setDetailOpen] = React.useState(false);
-  const onClick = () => {
-    if (!connected) { setConnected(true); void api.connectIntegration(c.id); toast(t("toast.connected", { name: c.name }), { tone: "success" }); }
-    else setDetailOpen(true);
+  const onClick = async () => {
+    if (connected) {
+      setDetailOpen(true);
+      return;
+    }
+    setBusy(true);
+    const result = await api.connectIntegration(c.id);
+    setBusy(false);
+    if (result.status !== "success") {
+      toast(tc("states.errorTitle"), { tone: "error" });
+      return;
+    }
+    setConnected(true);
+    toast(t("toast.connected", { name: c.name }), { tone: "success" });
   };
   return (
     <Card>
@@ -116,7 +129,7 @@ function RosterCard({ c }: { c: RosterConnection }) {
           </div>
           <div className="mt-0.5 text-[12.5px] text-[#94A3B8]">{c.detail}</div>
         </div>
-        <button type="button" onClick={onClick}
+        <button type="button" onClick={onClick} disabled={busy}
           className={cn("shrink-0 rounded-[10px] px-3.5 py-2 text-xs font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
             connected ? "border border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC]" : "bg-primary text-white")}>
           {connected ? t("manage") : t("connect")}
@@ -180,7 +193,16 @@ function AnalyticsTab({ d }: { d: IntegrationsData }) {
   const a = d.analytics;
   const saveScheduled = async (enabled: boolean) => {
     const r = await api.setScheduledExports(enabled);
-    if (r.status === "success") toast(tc("states.savedToast"), { tone: "success" });
+    if (r.status === "success") {
+      toast(tc("states.savedToast"), { tone: "success" });
+      return true;
+    }
+    toast(tc("states.errorTitle"), { tone: "error" });
+    return false;
+  };
+  const exportReport = async (kind: ID, name: string) => {
+    const r = await api.exportData(kind);
+    if (r.status === "success") toast(t("toast.exporting", { name }), { tone: "success" });
     else toast(tc("states.errorTitle"), { tone: "error" });
   };
   return (
@@ -198,7 +220,7 @@ function AnalyticsTab({ d }: { d: IntegrationsData }) {
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <div className="mb-3 font-heading text-[15px] font-bold text-[#0F172A]">{t("reportsTitle")}</div>
-          {a.exports.map((e) => <ExportRow key={e.id} e={e} onExport={() => { void api.exportData(e.id); toast(t("toast.exporting", { name: e.name })); }} />)}
+          {a.exports.map((e) => <ExportRow key={e.id} e={e} onExport={() => exportReport(e.id, e.name)} />)}
         </Card>
         <div className="flex flex-col gap-3.5">
           <div className="rounded-[16px] bg-[#0F172A] p-5 text-white">
@@ -214,7 +236,11 @@ function AnalyticsTab({ d }: { d: IntegrationsData }) {
             <div className="mt-3.5 flex flex-wrap gap-2">
               {(["caliper", "xapi"] as const).map((fmt) => (
                 <button key={fmt} type="button"
-                  onClick={async () => { const res = await api.emitAnalytics(fmt); if (res.status === "success" && res.data) toast(t("toast.emitted", { format: fmt, count: res.data.count })); }}
+                  onClick={async () => {
+                    const res = await api.emitAnalytics(fmt);
+                    if (res.status === "success" && res.data) toast(t("toast.emitted", { format: fmt, count: res.data.count }), { tone: "success" });
+                    else toast(tc("states.errorTitle"), { tone: "error" });
+                  }}
                   className="rounded-[9px] bg-white/12 px-3 py-1.5 text-[12px] font-extrabold text-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F172A]">{t(fmt === "caliper" ? "emitCaliper" : "emitXapi")}</button>
               ))}
             </div>
@@ -248,8 +274,14 @@ function SubgroupBar({ g }: { g: SubgroupOutcome }) {
   );
 }
 
-function ExportRow({ e, onExport }: { e: DataExport; onExport: () => void }) {
+function ExportRow({ e, onExport }: { e: DataExport; onExport: () => void | Promise<void> }) {
   const { Icon, color } = EXPORT_ICON[e.icon] ?? EXPORT_ICON.idea;
+  const [busy, setBusy] = React.useState(false);
+  const runExport = async () => {
+    setBusy(true);
+    await onExport();
+    setBusy(false);
+  };
   return (
     <div className="flex items-center gap-3 border-b border-[#F4F5F8] py-2.5 last:border-0">
       <span className="grid size-[34px] shrink-0 place-items-center rounded-[9px] bg-[#F3EEFE]"><Icon className="size-4" style={{ color }} /></span>
@@ -257,7 +289,7 @@ function ExportRow({ e, onExport }: { e: DataExport; onExport: () => void }) {
         <div className="text-[13px] font-extrabold text-[#1E293B]">{e.name}</div>
         <div className="text-[11.5px] text-[#94A3B8]">{e.detail}</div>
       </div>
-      <button type="button" onClick={onExport} className="rounded-[9px] border border-[#EEF0F4] bg-[#F8FAFC] px-3.5 py-1.5 text-xs font-extrabold text-[#475569] hover:bg-[#F1F5F9]">{e.cta}</button>
+      <button type="button" onClick={runExport} disabled={busy} className="rounded-[9px] border border-[#EEF0F4] bg-[#F8FAFC] px-3.5 py-1.5 text-xs font-extrabold text-[#475569] hover:bg-[#F1F5F9] disabled:opacity-60">{e.cta}</button>
     </div>
   );
 }
@@ -281,11 +313,21 @@ function Kpi({ k }: { k: EnterpriseKpi }) {
     </div>
   );
 }
-function Toggle({ initial, label, onToggle }: { initial?: boolean; label: string; onToggle?: (next: boolean) => void }) {
+function Toggle({ initial, label, onToggle }: { initial?: boolean; label: string; onToggle?: (next: boolean) => void | boolean | Promise<void | boolean> }) {
   const [on, setOn] = React.useState(!!initial);
+  const [busy, setBusy] = React.useState(false);
+  const toggle = async () => {
+    const previous = on;
+    const next = !on;
+    setOn(next);
+    setBusy(true);
+    const accepted = await onToggle?.(next);
+    setBusy(false);
+    if (accepted === false) setOn(previous);
+  };
   return (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => { const next = !on; setOn(next); onToggle?.(next); }}
-      className={cn("relative h-6 w-[42px] shrink-0 rounded-pill transition-colors", on ? "bg-primary" : "bg-[#CBD5E1]")}>
+    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={toggle} disabled={busy}
+      className={cn("relative h-6 w-[42px] shrink-0 rounded-pill transition-colors disabled:opacity-60", on ? "bg-primary" : "bg-[#CBD5E1]")}>
       <span className={cn("absolute top-0.5 size-5 rounded-full bg-white transition-all", on ? "right-0.5" : "left-0.5")} />
     </button>
   );

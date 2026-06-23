@@ -15,6 +15,8 @@ import type {
   Tutor, TutorId, ISODate, LessonRun, Notification, ActivityEvent, ParentAssessment, EngagementState,
   HomeworkAssignment, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
   Kpi, AdminUser, DistrictRow, RosterStudent, ID,
+  AdminTenant, AdminPilot, AdminLearnerRow, AdminBillingRow, AdminService, AdminTeamMember, AdminRoleCard, AdminFlag,
+  AdminSettings, AdminPlatformHealth,
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
   Personalization, LoraTrainResult,
   SpecialNeedsData, LearnerSurfacesData, SurfaceCaptureResult, WorkSurfaceKind,
@@ -53,6 +55,18 @@ function resolve<T>(data: T, emptyVal: T): Promise<Result<T>> {
 
 function unavailable<T>(code: string, message: string, ref: string): Promise<Result<T>> {
   return Promise.resolve({ status: "error", error: { code, message, ref } });
+}
+
+function adminBackendUnavailable<T>(): Promise<Result<T>> {
+  return unavailable<T>("ADMIN_BACKEND_UNAVAILABLE", "Admin backend is unavailable.", "AIVO-ADMIN-503");
+}
+
+function reportsBackendUnavailable<T>(): Promise<Result<T>> {
+  return unavailable<T>("REPORTS_BACKEND_UNAVAILABLE", "Reports backend is unavailable.", "AIVO-REPORTS-503");
+}
+
+function statusBackendUnavailable<T>(): Promise<Result<T>> {
+  return unavailable<T>("STATUS_BACKEND_UNAVAILABLE", "Status backend is unavailable.", "AIVO-STATUS-503");
 }
 
 /**
@@ -570,46 +584,108 @@ export const contributeToIep = (clientId: ID) =>
     () => ({ contributed: true }), () => ok<{ contributed: true }>({ contributed: true }));
 
 // ---------- admin ----------
-// Flipped → admin-svc platform-overview composite (shared tenants/users/learners, admin-gated).
+function adaptAdminSystemHealth(w: AdminPlatformHealth): AdminService[] {
+  const issues = new Map((w.issues ?? []).map((i) => [i.source, i.error]));
+  const toneFor = (source: string): AdminService["tone"] => (issues.has(source) ? "warn" : "ok");
+  const statusFor = (source: string) => (issues.has(source) ? "Degraded" : "Operational");
+  return [
+    { name: "Tenants", detail: `${w.tenantsTotal} total`, status: statusFor("tenants"), tone: toneFor("tenants") },
+    { name: "Identity", detail: `${w.usersTotal} users`, status: statusFor("users"), tone: toneFor("users") },
+    { name: "Learners", detail: `${w.learnersTotal} records`, status: statusFor("learners"), tone: toneFor("learners") },
+    { name: "Learning sessions", detail: `${w.lessonRunsCompleted}/${w.lessonRunsTotal} completed`, status: statusFor("lesson_runs"), tone: toneFor("lesson_runs") },
+    { name: "AI usage", detail: `${w.aiRequests24h} requests in 24h`, status: statusFor("ai_usage"), tone: toneFor("ai_usage") },
+  ];
+}
+
+function adaptAdminKpis(rows: Kpi[]): Kpi[] {
+  const labels: Record<string, string> = {
+    tenants: "tenants",
+    users: "users",
+    learners: "learners",
+    "active today": "active",
+  };
+  return rows.map((kpi) => ({ ...kpi, label: labels[kpi.label.toLowerCase()] ?? kpi.label }));
+}
+
+// Admin-svc platform composite (shared tenants/users/learners, admin-gated). No fixture fallback.
 export const getAdminKpis = () =>
-  viaService<Kpi[], Kpi[]>("admin", "/api/admin/overview/kpis", (w) => w, () => ok<Kpi[]>(fx.adminKpis));
+  viaService<Kpi[], Kpi[]>("admin", "/api/admin/overview/kpis", adaptAdminKpis, adminBackendUnavailable);
 export const listAdminUsers = () =>
-  viaService<AdminUser[], AdminUser[]>("admin", "/api/admin/overview/users", (w) => w, () => resolve<AdminUser[]>(fx.adminUsers, []));
+  viaService<AdminUser[], AdminUser[]>("admin", "/api/admin/overview/users", (w) => w, adminBackendUnavailable);
 export const listDistricts = () =>
-  viaService<DistrictRow[], DistrictRow[]>("admin", "/api/admin/overview/districts", (w) => w, () => resolve<DistrictRow[]>(fx.districts, []));
-// Flipped → admin-svc write actions (create real tenants/users, admin-gated).
+  viaService<DistrictRow[], DistrictRow[]>("admin", "/api/admin/overview/districts", (w) => w, adminBackendUnavailable);
+// Admin-svc write actions (create real tenants/users, admin-gated). No optimistic local success.
 export const provisionPilot = (d: unknown) =>
-  viaServiceWrite<unknown, { provisioned: true }>("admin", "/api/admin/overview/pilots", { method: "POST", body: d ?? {} }, () => ({ provisioned: true }), () => ok<{ provisioned: true }>({ provisioned: true }));
+  viaServiceWrite<unknown, { provisioned: true }>("admin", "/api/admin/overview/pilots", { method: "POST", body: d ?? {} }, () => ({ provisioned: true }), adminBackendUnavailable);
 export const onboardEnterprise = (d: unknown) =>
-  viaServiceWrite<unknown, { onboarded: true }>("admin", "/api/admin/overview/enterprises", { method: "POST", body: d ?? {} }, () => ({ onboarded: true }), () => ok<{ onboarded: true }>({ onboarded: true }));
+  viaServiceWrite<unknown, { onboarded: true }>("admin", "/api/admin/overview/enterprises", { method: "POST", body: d ?? {} }, () => ({ onboarded: true }), adminBackendUnavailable);
 // Real impersonation is driven by the step-up dialog (components/admin/StepUpImpersonateModal),
 // not a single api call: it runs identity-svc step-up initiate → verify → impersonation start
 // (enforcing step-up MFA + the RBAC matrix + consent) via lib/api/stepup.ts. There is deliberately
 // no `impersonateUser()` shortcut here — a one-shot stub would bypass that security gate.
 export const addSchool = (d: unknown) =>
-  viaServiceWrite<unknown, { added: true }>("admin", "/api/admin/overview/schools", { method: "POST", body: d ?? {} }, () => ({ added: true }), () => ok<{ added: true }>({ added: true }));
+  viaServiceWrite<unknown, { added: true }>("admin", "/api/admin/overview/schools", { method: "POST", body: d ?? {} }, () => ({ added: true }), adminBackendUnavailable);
 export const addTeacher = (d: unknown) =>
-  viaServiceWrite<unknown, { added: true }>("admin", "/api/admin/overview/teachers", { method: "POST", body: d ?? {} }, () => ({ added: true }), () => ok<{ added: true }>({ added: true }));
-// Step 10 — additional admin console data (presentational row types from fixtures).
+  viaServiceWrite<unknown, { added: true }>("admin", "/api/admin/overview/teachers", { method: "POST", body: d ?? {} }, () => ({ added: true }), adminBackendUnavailable);
 export const listTenants = () =>
-  viaService<typeof fx.adminTenants, typeof fx.adminTenants>("admin", "/api/admin/overview/tenants", (w) => w, () => resolve(fx.adminTenants, []));
+  viaService<AdminTenant[], AdminTenant[]>("admin", "/api/admin/overview/tenants", (w) => w, adminBackendUnavailable);
 export const listPilots = () =>
-  viaService<typeof fx.adminPilots, typeof fx.adminPilots>("admin", "/api/admin/overview/pilots-list", (w) => w, () => resolve(fx.adminPilots, []));
+  viaService<AdminPilot[], AdminPilot[]>("admin", "/api/admin/overview/pilots-list", (w) => w, adminBackendUnavailable);
 export const listAdminLearners = () =>
-  viaService<typeof fx.adminLearners, typeof fx.adminLearners>("admin", "/api/admin/overview/learners", (w) => w, () => resolve(fx.adminLearners, []));
+  viaService<AdminLearnerRow[], AdminLearnerRow[]>("admin", "/api/admin/overview/learners", (w) => w, adminBackendUnavailable);
 export const listAdminBilling = () =>
-  viaService<typeof fx.adminBilling, typeof fx.adminBilling>("admin", "/api/admin/overview/billing", (w) => w, () => resolve(fx.adminBilling, []));
+  viaService<AdminBillingRow[], AdminBillingRow[]>("admin", "/api/admin/overview/billing", (w) => w, adminBackendUnavailable);
 export const listServices = () =>
-  viaService<typeof fx.adminServices, typeof fx.adminServices>(
-    "admin", "/api/admin-svc/services", (w) => w, () => resolve(fx.adminServices, []));
+  viaService<AdminPlatformHealth, AdminService[]>(
+    "admin", "/api/admin-svc/platform/system-health", adaptAdminSystemHealth, adminBackendUnavailable);
 export const listAdminTeam = () =>
-  viaService<typeof fx.adminTeam, typeof fx.adminTeam>("admin", "/api/admin/overview/team", (w) => w, () => resolve(fx.adminTeam, []));
+  viaService<AdminTeamMember[], AdminTeamMember[]>("admin", "/api/admin/overview/team", (w) => w, adminBackendUnavailable);
 export const listRoleCards = () =>
-  viaService<typeof fx.adminRoleCards, typeof fx.adminRoleCards>("admin", "/api/admin/overview/role-cards", (w) => w, () => ok(fx.adminRoleCards));
+  viaService<AdminRoleCard[], AdminRoleCard[]>("admin", "/api/admin/overview/role-cards", (w) => w, adminBackendUnavailable);
 export const listFeatureFlags = () =>
-  viaService<typeof fx.adminFlags, typeof fx.adminFlags>("admin", "/api/admin/overview/flags", (w) => w, () => ok(fx.adminFlags));
+  viaService<AdminFlag[], AdminFlag[]>("admin", "/api/admin/overview/flags", (w) => w, adminBackendUnavailable);
 export const getAdminActivity = () =>
-  viaService<typeof fx.adminActivity, typeof fx.adminActivity>("admin", "/api/admin/overview/activity", (w) => w, () => ok(fx.adminActivity));
+  viaService<number[], number[]>("admin", "/api/admin/overview/activity", (w) => w, adminBackendUnavailable);
+export const runReports = (tid: ID) =>
+  viaServiceWrite<{ started: boolean; count?: number }, { started: true }>(
+    "reports", "/api/reports/run-all", { method: "POST", body: { tenantId: tid } },
+    () => ({ started: true }), reportsBackendUnavailable);
+export const getAdminSettings = () =>
+  viaService<AdminSettings, AdminSettings>(
+    "admin", "/api/admin-svc/settings/platform", (w) => w, adminBackendUnavailable);
+export const setAuditLogging = (enabled: boolean) =>
+  viaServiceWrite<{ enabled: boolean }, { enabled: boolean }>(
+    "admin", "/api/admin-svc/settings/audit-logging", { method: "POST", body: { enabled } },
+    (w) => w, adminBackendUnavailable);
+export const setAdminMfaRequired = (enabled: boolean) =>
+  viaServiceWrite<{ enabled: boolean }, { enabled: boolean }>(
+    "admin", "/api/admin-svc/settings/admin-mfa-required", { method: "POST", body: { enabled } },
+    (w) => w, adminBackendUnavailable);
+export const setScheduledExports = (enabled: boolean) =>
+  viaServiceWrite<{ enabled: boolean }, { enabled: boolean }>(
+    "admin", "/api/admin-svc/settings/scheduled-exports", { method: "POST", body: { enabled } },
+    (w) => w, adminBackendUnavailable);
+export const inviteRole = (role: string, email?: string) =>
+  viaServiceWrite<{ sent: true; role: string }, { sent: true; role: string }>(
+    "admin", "/api/admin-svc/invites", { method: "POST", body: { role, email } },
+    (w) => w, adminBackendUnavailable);
+export const escalateIncident = (id: ID) =>
+  viaServiceWrite<{ escalated: true }, { escalated: true }>(
+    "status", `/api/statuspage/incidents/${encodeURIComponent(id)}/escalate`, { method: "POST" },
+    () => ({ escalated: true }), statusBackendUnavailable);
+export const viewTenant = (id: ID) =>
+  viaService<unknown, { id: ID; opened: true }>(
+    "admin", `/api/admin-svc/tenants/${encodeURIComponent(id)}`,
+    () => ({ id, opened: true }),
+    adminBackendUnavailable);
+export const addActivityStep = (lessonId: ID) =>
+  viaServiceWrite<{ id: ID }, { id: ID }>(
+    "admin", `/api/admin-svc/lessons/${encodeURIComponent(lessonId)}/steps`, { method: "POST", body: {} },
+    (w) => w, adminBackendUnavailable);
+export const addStandard = (code: string) =>
+  viaServiceWrite<{ added: true; code: string }, { added: true; code: string }>(
+    "admin", "/api/admin-svc/standards", { method: "POST", body: { code } },
+    (w) => w, adminBackendUnavailable);
 
 // ---------- Living IEP (IEPLifecycle.dc.html) — REAL backend ----------
 // Staff + read-scoped parent. null = no access / no IEP on file → PermissionDenied.
@@ -820,36 +896,6 @@ export const createCalendarEvent = (evt: { title: string; date: string; kind?: s
     "family", "/api/family/calendar", { method: "POST", body: evt },
     (w) => ({ id: w.id, title: w.title, date: w.date, kind: w.kind }),
     () => ok<{ id: ID } & typeof evt>({ id: `evt-${Date.now()}`, ...evt }));
-// admin
-export const runReports = (tid: ID) =>
-  viaServiceWrite<{ started: boolean; count?: number }, { started: true }>(
-    "reports", "/api/reports/run-all", { method: "POST", body: { tenantId: tid } },
-    () => ({ started: true }), () => ok<{ started: true }>({ started: true }));
-export const setAuditLogging = (enabled: boolean) =>
-  viaServiceWrite<{ enabled: boolean }, { enabled: boolean }>(
-    "admin", "/api/admin-svc/settings/audit-logging", { method: "POST", body: { enabled } },
-    (w) => w, () => ok<{ enabled: boolean }>({ enabled }));
-export const setScheduledExports = (enabled: boolean) =>
-  viaServiceWrite<{ enabled: boolean }, { enabled: boolean }>(
-    "admin", "/api/admin-svc/settings/scheduled-exports", { method: "POST", body: { enabled } },
-    (w) => w, () => ok<{ enabled: boolean }>({ enabled }));
-export const inviteRole = (role: string, email?: string) =>
-  viaServiceWrite<{ sent: true; role: string }, { sent: true; role: string }>(
-    "admin", "/api/admin-svc/invites", { method: "POST", body: { role, email } },
-    (w) => w, () => ok<{ sent: true; role: string }>({ sent: true, role }));
-export const escalateIncident = (id: ID) =>
-  viaServiceWrite<{ escalated: true }, { escalated: true }>(
-    "status", `/api/statuspage/incidents/${encodeURIComponent(id)}/escalate`, { method: "POST" },
-    () => ({ escalated: true }), () => ok<{ escalated: true }>({ escalated: true }));
-export const viewTenant = (id: ID) => ok<{ id: ID; opened: true }>({ id, opened: true });
-export const addActivityStep = (lessonId: ID) =>
-  viaServiceWrite<{ id: ID }, { id: ID }>(
-    "admin", `/api/admin-svc/lessons/${encodeURIComponent(lessonId)}/steps`, { method: "POST", body: {} },
-    (w) => w, () => ok<{ id: ID }>({ id: `step-${Date.now()}` }));
-export const addStandard = (code: string) =>
-  viaServiceWrite<{ added: true; code: string }, { added: true; code: string }>(
-    "admin", "/api/admin-svc/standards", { method: "POST", body: { code } },
-    (w) => w, () => ok<{ added: true; code: string }>({ added: true, code }));
 // onboarding brain review
 export const sendContextToAivo = (text: string) =>
   viaServiceWrite<{ sent: true }, { sent: true }>(
