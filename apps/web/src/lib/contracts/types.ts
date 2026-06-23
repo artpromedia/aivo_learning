@@ -348,6 +348,16 @@ export interface Kpi { label: string; value: string; delta?: string; trend?: num
 export interface AdminUser { id: ID; name: string; email: string; role: Role; tenant: string; lastActive: ISODate; status: "active" | "invited" | "suspended" }
 export interface DistrictRow { id: ID; name: string; schools: number; learners: number; plan: PlanId; status: "live" | "pilot" | "trial" }
 
+// ---------- engagement / gamification (engagement-svc) ----------
+export interface EngagementBadge { id: ID; type: string; name: string; rarity: string; earnedAt?: ISODate }
+export interface EngagementState {
+  streakDays: number;
+  xp: number;
+  level: number;
+  badges: EngagementBadge[];
+  currency: { coins: number; gems: number };
+}
+
 // ---------- notifications ----------
 export interface Notification {
   id: ID; kind: "message" | "report" | "session" | "system" | "recommendation";

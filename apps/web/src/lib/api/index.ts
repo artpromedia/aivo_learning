@@ -12,7 +12,7 @@ import type {
   Result, Learner, LearnerEngagement, MasteryMap, IEP, IEPGoal, BrainProfile,
   Conversation, Message, Report, Recommendation, TeamMember, Invite,
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
-  Tutor, LessonRun, Notification, ActivityEvent, ParentAssessment,
+  Tutor, LessonRun, Notification, ActivityEvent, ParentAssessment, EngagementState,
   Kpi, AdminUser, DistrictRow, RosterStudent, ID,
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
   Personalization, LoraTrainResult,
@@ -141,6 +141,12 @@ export const listTutorsForLearner = (id: ID) =>
   viaService<Tutor[], Tutor[]>(
     "family", `/api/family/learners/${encodeURIComponent(id)}/tutors`,
     (w) => w, () => ok<Tutor[]>(fx.tutors));
+
+// ---------- engagement / gamification (engagement-svc) ----------
+export const getEngagementState = (id: ID) =>
+  viaService<EngagementState, EngagementState>(
+    "engagement", `/api/engagement/learners/${encodeURIComponent(id)}/state`,
+    (w) => w, () => ok<EngagementState>({ streakDays: 0, xp: 0, level: 1, badges: [], currency: { coins: 0, gems: 0 } }));
 
 /** One agentic tutor turn → POST /api/brain/{learnerId}/turn. Real call (not a
  * fixture): the returned utterance is generated in the learner's chosen language.
