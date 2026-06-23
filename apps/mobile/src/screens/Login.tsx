@@ -20,10 +20,8 @@ const ADULT_ROLES: { role: Role; label: string; icon: string }[] = [
   { role: "therapist", label: "Therapist", icon: "notes" },
 ];
 const PROFILES = [
-  { name: "Ava", bg: "#7C3AED", img: require("@assets/avatar-ava.png") },
-  { name: "Jay", bg: "#0EA5E9", img: require("@assets/avatar-jay.png") },
-  { name: "Noah", bg: "#0D9488", img: require("@assets/avatar-noah.png") },
-  { name: "Maya", bg: "#D946EF", img: require("@assets/avatar-maya.png") },
+  { name: "Liam", learnerId: "liam", bg: "#0D9488", img: require("@assets/avatar-noah.png") },
+  { name: "Maya", learnerId: "maya", bg: "#D946EF", img: require("@assets/avatar-maya.png") },
 ];
 
 /**
@@ -32,7 +30,7 @@ const PROFILES = [
  * from Auth.dc.html.
  */
 export function Login() {
-  const { login, signIn } = useApp();
+  const { login, loginLearner, signIn } = useApp();
   const [mode, setMode] = React.useState<"adult" | "learner">("adult");
   const [role, setRole] = React.useState<Role>("parent");
   const [view, setView] = React.useState<"signin" | "onboarding" | "pin" | "invite" | "mfa" | "forgot" | "reset" | "signup">("signin");
@@ -55,7 +53,7 @@ export function Login() {
   }, [email, password, submitting, signIn]);
 
   if (view === "onboarding") return <Onboarding onDone={() => login("parent")} onCancel={() => setView("signin")} />;
-  if (view === "pin") return <PinGate name={profile.name} bg={profile.bg} img={profile.img} onUnlock={() => login("learner")} onExit={() => setView("signin")} />;
+  if (view === "pin") return <PinGate name={profile.name} bg={profile.bg} img={profile.img} onUnlock={() => loginLearner(profile.learnerId)} onExit={() => setView("signin")} />;
   if (view === "invite") return <AcceptInvite onAccept={(r) => login(r)} onCancel={() => setView("signin")} />;
   if (view === "mfa") return <MfaVerify onVerify={() => login(role)} onBack={() => setView("signin")} />;
   if (view === "forgot") return <ForgotPassword onNext={() => setView("reset")} onBack={() => setView("signin")} />;

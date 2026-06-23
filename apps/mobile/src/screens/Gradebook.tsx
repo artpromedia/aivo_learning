@@ -31,7 +31,7 @@ const whenLabel = (iso?: string) => {
 export function Gradebook({ tablet }: { tablet?: boolean }) {
   const { theme } = useLearnerProfile();
   const { currentUser } = useApp();
-  const learnerId = currentUser?.userId ?? "ava";
+  const learnerId = currentUser?.userId ?? "liam";
   const mastery = useData<MasteryMap | undefined>(() => api.getMasteryMap(learnerId), [learnerId], undefined as never);
   const runs = useData<LessonRun[]>(() => api.listLessonRuns(learnerId), [learnerId], []);
   const card = { backgroundColor: theme.card, borderColor: theme.cardBorder };

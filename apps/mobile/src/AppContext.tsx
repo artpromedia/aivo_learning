@@ -14,8 +14,11 @@ interface AppState {
   currentUser: AuthUser | null;
   /** Real sign-in (adult email/password). Resolves the Result so the screen can surface errors. */
   signIn: (email: string, password: string) => Promise<SignInResult>;
-  /** Demo/dev role entry (SSO, learner PIN, invite preview) — no real session or token. */
+  /** Demo/dev role entry (SSO, invite preview) — no real session or token. */
   login: (r: Role) => void;
+  /** Learner entry: sets the chosen learner's id as currentUser (role=learner) so every learner
+   *  screen reads real per-learner data. (Demo PIN flow; real PIN verification is a follow-up.) */
+  loginLearner: (learnerId: string) => void;
   logout: () => void;
   role: Role; // convenience: authRole ?? "learner" (never read before login)
   screen: string;
@@ -55,11 +58,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const login = React.useCallback((r: Role) => { setCurrentUser(null); setAuthRole(r); setScreen("home"); }, []);
+  const loginLearner = React.useCallback((learnerId: string) => {
+    setCurrentUser({ userId: learnerId, role: "learner" });
+    setAuthRole("learner");
+    setScreen("home");
+  }, []);
   const logout = React.useCallback(() => { void authSignOut(); setCurrentUser(null); setAuthRole(null); setScreen("home"); }, []);
 
   const value = React.useMemo<AppState>(
-    () => ({ authRole, currentUser, signIn, login, logout, role: authRole ?? "learner", screen, setScreen, detail, setDetail, stageTutor, setStageTutor, scenario, setScenario }),
-    [authRole, currentUser, signIn, login, logout, screen, detail, stageTutor, scenario],
+    () => ({ authRole, currentUser, signIn, login, loginLearner, logout, role: authRole ?? "learner", screen, setScreen, detail, setDetail, stageTutor, setStageTutor, scenario, setScenario }),
+    [authRole, currentUser, signIn, login, loginLearner, logout, screen, detail, stageTutor, scenario],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

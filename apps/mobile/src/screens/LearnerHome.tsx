@@ -23,7 +23,7 @@ const TRIO = [
 export function LearnerHome({ tablet }: { tablet?: boolean }) {
   const { setScreen, currentUser } = useApp();
   const { theme, a11y, audioFirst } = useLearnerProfile();
-  const learnerId = currentUser?.userId ?? "ava";
+  const learnerId = currentUser?.userId ?? "liam";
   const learner = useData<Learner | undefined>(() => api.getLearner(learnerId), [learnerId], undefined as never);
   const name = learner.data?.firstName ?? "friend";
   const hit = a11y.hitTarget;

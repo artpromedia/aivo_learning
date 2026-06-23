@@ -20,7 +20,7 @@ const RARITY: Record<string, { emoji: string; bg: string }> = {
 export function Badges({ tablet }: { tablet?: boolean }) {
   const { theme } = useLearnerProfile();
   const { currentUser } = useApp();
-  const learnerId = currentUser?.userId ?? "ava";
+  const learnerId = currentUser?.userId ?? "liam";
   const r = useData<EngagementState | undefined>(() => api.getEngagementState(learnerId), [learnerId], undefined as never);
   const cols = tablet ? 4 : 2;
 

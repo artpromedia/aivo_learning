@@ -33,7 +33,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
   const { setScreen, setStageTutor, currentUser } = useApp();
   // Roster + lock state come from the shared backend (@/lib/api) for the signed-in learner.
   const { theme } = useLearnerProfile();
-  const learnerId = currentUser?.userId ?? "ava";
+  const learnerId = currentUser?.userId ?? "liam";
   const r = useData<Tutor[]>(() => api.listTutorsForLearner(learnerId), [learnerId], []);
   const cols = tablet ? 4 : 2;
 

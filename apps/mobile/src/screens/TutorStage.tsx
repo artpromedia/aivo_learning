@@ -29,7 +29,7 @@ const FALLBACK_REPLY = "Great effort! Read the sentence once more — how do you
 
 export function TutorStage({ tablet }: { tablet?: boolean }) {
   const { setScreen, currentUser, stageTutor } = useApp();
-  const learnerId = currentUser?.userId ?? "ava";
+  const learnerId = currentUser?.userId ?? "liam";
   const tutorLabel = stageTutor.charAt(0).toUpperCase() + stageTutor.slice(1);
   const [picked, setPicked] = React.useState<number | null>(null);
   const [reply, setReply] = React.useState<string | null>(null);
