@@ -8,6 +8,7 @@ import {
   getSubjectForTutor,
   fetchPersonalizedTopics,
 } from "../services/content-generator.js";
+import { buildStagePlan } from "../services/stageplan-builder.js";
 import {
   computeLessonXp,
   computeCompletionQuality,
@@ -622,15 +623,25 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         });
       }
 
+      // Structure the generated content into the renderable beat sequence the
+      // Tutor Stage runtime needs, and persist it under sessionData.stagePlan so
+      // GET /sessions/:id returns real beats (no more EMPTY_STAGE_PLAN fail-close).
+      const stagePlan = buildStagePlan(generated.content, {
+        subject,
+        topic: topic || `Introduction to ${subject}`,
+        functioningLevel,
+      });
+
       await db
         .update(lessonSessions)
-        .set({ status: "CONTENT_READY" })
+        .set({ status: "CONTENT_READY", sessionData: { stagePlan } })
         .where(eq(lessonSessions.id, session.id));
 
       return {
         sessionId: session.id,
         status: "CONTENT_READY",
         content: generated.content,
+        stagePlan,
         qualityScore: generated.qualityScore,
         ...(tracker.isDegraded()
           ? { degraded: true as const, degradedSubsystems: tracker.snapshot() }
