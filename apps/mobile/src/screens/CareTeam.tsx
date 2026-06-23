@@ -39,14 +39,29 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
   };
   React.useEffect(() => () => { if (bannerTimer.current) clearTimeout(bannerTimer.current); }, []);
 
-  const send = () => {
-    if (!email.trim()) return;
-    api.sendInvite({ learnerId: id, role, inviteeEmail: email.trim() });
-    flash(`Sent a ${role} invite to ${email.trim()}.`);
+  const send = async () => {
+    const to = email.trim();
+    if (!to) return;
+    const res = await api.sendInvite({ learnerId: id, role, inviteeEmail: to });
+    if (res.status === "error") { flash(`Couldn't send the invite — try again.`); return; }
+    flash(`Sent a ${role} invite to ${to}.`);
     setEmail("");
+    r.reload(); // show the new "invited" member
   };
-  const remind = (m: TeamMember) => { setReminded((s) => new Set(s).add(m.id)); flash(`We nudged ${m.name}.`); };
-  const remove = (m: TeamMember) => { setRemoved((s) => new Set(s).add(m.id)); flash(`Removed ${m.name} from the team.`); };
+  const remind = async (m: TeamMember) => {
+    setReminded((s) => new Set(s).add(m.id)); // optimistic
+    const res = await api.remindTeamMember(id, m.teamRole, m.id);
+    if (res.status === "error") {
+      setReminded((s) => { const n = new Set(s); n.delete(m.id); return n; });
+      flash(`Couldn't remind ${m.name}.`);
+    } else flash(`We nudged ${m.name}.`);
+  };
+  const remove = async (m: TeamMember) => {
+    const res = await api.revokeTeamMember(id, m.teamRole, m.id);
+    if (res.status === "error") { flash(`Couldn't remove ${m.name}.`); return; }
+    setRemoved((s) => new Set(s).add(m.id));
+    flash(`Removed ${m.name} from the team.`);
+  };
 
   return (
     <View>

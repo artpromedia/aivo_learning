@@ -12,4 +12,5 @@ export type {
   LearnerEngagement, IEP, IEPGoal, MasteryMap, BrainProfile, TeamMember,
   // enterprise reads backed by real /api/** endpoints (shared with the web app)
   LearnerProgress, StandardAlignmentRow, LivingIEP, GoalBankItem,
+  BillingState, BillingPlan, PlanId,
 } from "@/lib/contracts/types";
