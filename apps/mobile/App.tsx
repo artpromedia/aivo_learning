@@ -31,6 +31,9 @@ import { LearnerDetail } from "@mobile/screens/LearnerDetail";
 import { CareTeam } from "@mobile/screens/CareTeam";
 import { CaregiverHome } from "@mobile/screens/CaregiverHome";
 import { ParentHome } from "@mobile/screens/ParentHome";
+import { ParentMessages } from "@mobile/screens/ParentMessages";
+import { ParentCalendar } from "@mobile/screens/ParentCalendar";
+import { ParentReports } from "@mobile/screens/ParentReports";
 import { Billing } from "@mobile/screens/Billing";
 import { ChangePassword } from "@mobile/screens/ChangePassword";
 
@@ -95,6 +98,9 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     screen === "change-password" ? <ChangePassword tablet={tablet} /> :
     role === "caregiver" && screen === "home" ? <CaregiverHome tablet={tablet} /> :
     role === "parent" && (screen === "home" || screen === "learners") ? <ParentHome tablet={tablet} /> :
+    role === "parent" && screen === "messages" ? <ParentMessages /> :
+    role === "parent" && screen === "calendar" ? <ParentCalendar /> :
+    role === "parent" && screen === "reports" ? <ParentReports /> :
     <StandardPage tablet={tablet} />;
   const header = (
     <View style={s.adultBar}>
