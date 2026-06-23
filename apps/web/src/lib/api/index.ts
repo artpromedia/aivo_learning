@@ -357,7 +357,9 @@ export const listAdminLearners = () =>
   viaService<typeof fx.adminLearners, typeof fx.adminLearners>("admin", "/api/admin/overview/learners", (w) => w, () => resolve(fx.adminLearners, []));
 export const listAdminBilling = () =>
   viaService<typeof fx.adminBilling, typeof fx.adminBilling>("admin", "/api/admin/overview/billing", (w) => w, () => resolve(fx.adminBilling, []));
-export const listServices = () => resolve(fx.adminServices, []);
+export const listServices = () =>
+  viaService<typeof fx.adminServices, typeof fx.adminServices>(
+    "admin", "/api/admin-svc/services", (w) => w, () => resolve(fx.adminServices, []));
 export const listAdminTeam = () =>
   viaService<typeof fx.adminTeam, typeof fx.adminTeam>("admin", "/api/admin/overview/team", (w) => w, () => resolve(fx.adminTeam, []));
 export const listRoleCards = () =>
@@ -549,16 +551,37 @@ export const runReports = (tid: ID) =>
   viaServiceWrite<{ started: boolean; count?: number }, { started: true }>(
     "reports", "/api/reports/run-all", { method: "POST", body: { tenantId: tid } },
     () => ({ started: true }), () => ok<{ started: true }>({ started: true }));
-export const setAuditLogging = (enabled: boolean) => ok<{ enabled: boolean }>({ enabled });
-export const setScheduledExports = (enabled: boolean) => ok<{ enabled: boolean }>({ enabled });
-export const inviteRole = (role: string, _email?: string) => ok<{ sent: true; role: string }>({ sent: true, role });
+export const setAuditLogging = (enabled: boolean) =>
+  viaServiceWrite<{ enabled: boolean }, { enabled: boolean }>(
+    "admin", "/api/admin-svc/settings/audit-logging", { method: "POST", body: { enabled } },
+    (w) => w, () => ok<{ enabled: boolean }>({ enabled }));
+export const setScheduledExports = (enabled: boolean) =>
+  viaServiceWrite<{ enabled: boolean }, { enabled: boolean }>(
+    "admin", "/api/admin-svc/settings/scheduled-exports", { method: "POST", body: { enabled } },
+    (w) => w, () => ok<{ enabled: boolean }>({ enabled }));
+export const inviteRole = (role: string, email?: string) =>
+  viaServiceWrite<{ sent: true; role: string }, { sent: true; role: string }>(
+    "admin", "/api/admin-svc/invites", { method: "POST", body: { role, email } },
+    (w) => w, () => ok<{ sent: true; role: string }>({ sent: true, role }));
 export const escalateIncident = (id: ID) =>
   viaServiceWrite<{ escalated: true }, { escalated: true }>(
     "status", `/api/statuspage/incidents/${encodeURIComponent(id)}/escalate`, { method: "POST" },
     () => ({ escalated: true }), () => ok<{ escalated: true }>({ escalated: true }));
 export const viewTenant = (id: ID) => ok<{ id: ID; opened: true }>({ id, opened: true });
-export const addActivityStep = (_lessonId: ID) => ok<{ id: ID }>({ id: `step-${Date.now()}` });
-export const addStandard = (code: string) => ok<{ added: true; code: string }>({ added: true, code });
+export const addActivityStep = (lessonId: ID) =>
+  viaServiceWrite<{ id: ID }, { id: ID }>(
+    "admin", `/api/admin-svc/lessons/${encodeURIComponent(lessonId)}/steps`, { method: "POST", body: {} },
+    (w) => w, () => ok<{ id: ID }>({ id: `step-${Date.now()}` }));
+export const addStandard = (code: string) =>
+  viaServiceWrite<{ added: true; code: string }, { added: true; code: string }>(
+    "admin", "/api/admin-svc/standards", { method: "POST", body: { code } },
+    (w) => w, () => ok<{ added: true; code: string }>({ added: true, code }));
 // onboarding brain review
-export const sendContextToAivo = (_text: string) => ok<{ sent: true }>({ sent: true });
-export const submitChangeRequest = (_text: string) => ok<{ submitted: true }>({ submitted: true });
+export const sendContextToAivo = (text: string) =>
+  viaServiceWrite<{ sent: true }, { sent: true }>(
+    "family", "/api/family/aivo-context", { method: "POST", body: { text } },
+    () => ({ sent: true }), () => ok<{ sent: true }>({ sent: true }));
+export const submitChangeRequest = (text: string) =>
+  viaServiceWrite<{ submitted: true }, { submitted: true }>(
+    "family", "/api/family/change-request", { method: "POST", body: { text } },
+    () => ({ submitted: true }), () => ok<{ submitted: true }>({ submitted: true }));
