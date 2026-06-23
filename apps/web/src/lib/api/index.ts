@@ -96,11 +96,14 @@ async function call<T>(path: string, init?: RequestInit): Promise<Result<T>> {
 // Parent-scoped: only returns learners the parent guards (no cross-parent leakage).
 // Flipped → family-svc: the parent's own learners (real names + grade bands). Falls back to
 // fixtures when FAMILY_SVC_URL is unset (BFF 503) or on SSR.
-export const listLearnersForParent = (parentId: ID) =>
-  viaService<ParentDashboardWire, Learner[]>(
+export const listLearnersForParent = async (parentId: ID) => {
+  const local = await call<Learner[]>("/api/parent/learners");
+  if (local.status === "success") return local;
+  return viaService<ParentDashboardWire, Learner[]>(
     "family", `/api/family/activity-feed/${encodeURIComponent(parentId)}`,
     (w) => adaptLearners(w, parentId),
     () => resolve<Learner[]>(fx.learners.filter((l) => l.guardianIds.includes(parentId)), []));
+};
 // Flipped → family-svc learner detail (real learner record).
 export const getLearner = (id: ID) =>
   viaService<Learner, Learner | undefined>("family", `/api/family/learners/${encodeURIComponent(id)}/detail`, (w) => w, () => ok<Learner | undefined>(fx.learners.find((l) => l.id === id)));
