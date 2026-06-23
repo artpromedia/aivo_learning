@@ -74,7 +74,11 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
       const normalized = normalizeStageBeats(result.data.stagePlan.beats);
       setSession(result.data);
       setBeats(normalized);
-      setStatus(normalized.length ? "render" : "complete");
+      // Resume from the persisted beat cursor: continue at the first not-yet-completed beat.
+      const completed = result.data.beatProgress?.completedBeatIds?.length ?? 0;
+      const resumeIndex = Math.min(Math.max(completed, 0), normalized.length);
+      setBeatIndex(Math.min(resumeIndex, Math.max(normalized.length - 1, 0)));
+      setStatus(normalized.length === 0 || resumeIndex >= normalized.length ? "complete" : "render");
     });
 
     return () => {

@@ -341,6 +341,13 @@ export interface TutorStageBeat {
   interaction?: Record<string, unknown>;
   [key: string]: unknown;
 }
+export interface BeatProgress {
+  lastBeatIndex: number;
+  completedBeatIds: string[];
+  captures: number;
+  correctCount: number;
+  updatedAt: string;
+}
 export interface LessonStageSession {
   sessionId: string;
   learnerId: ID;
@@ -352,6 +359,8 @@ export interface LessonStageSession {
   completedAt?: string | null;
   xpEarned?: number | null;
   stagePlan: { beats: TutorStageBeat[] };
+  /** Durable beat cursor — lets a resumed session continue where the learner left off. */
+  beatProgress?: BeatProgress | null;
 }
 export interface BeatAdvanceInput {
   learnerId: ID;

@@ -9,6 +9,7 @@ import {
   fetchPersonalizedTopics,
 } from "../services/content-generator.js";
 import { buildStagePlan } from "../services/stageplan-builder.js";
+import { mergeBeatProgress, type BeatProgress } from "../services/beat-progress.js";
 import {
   computeLessonXp,
   computeCompletionQuality,
@@ -967,6 +968,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         completedAt: row.completedAt?.toISOString?.() ?? null,
         xpEarned: row.xpEarned ?? 0,
         stagePlan: { beats },
+        beatProgress: (sessionData.beatProgress as Record<string, unknown> | undefined) ?? null,
       };
     },
   );
@@ -1248,9 +1250,6 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
   // adapter recorded) and appends the event there. Flag-gated; no-op when
   // the ledger flag is off.
   app.post("/api/learning/surface-telemetry", async (request, reply) => {
-    if (!problemSessionLedgerEnabled()) {
-      return reply.code(204).send();
-    }
     const body = request.body as {
       learnerId?: string;
       sessionId?: string;
@@ -1260,13 +1259,44 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     if (!body?.learnerId || !body?.eventType) {
       return reply.code(400).send({ error: "learnerId and eventType are required" });
     }
+
+    // Persist the beat cursor on every capture (resume + analytics), independent
+    // of the problem-session ledger flag below.
+    let beatProgress: BeatProgress | undefined;
+    if (body.eventType === "beat_capture" && body.sessionId) {
+      const [row] = await db
+        .select({ sessionData: lessonSessions.sessionData })
+        .from(lessonSessions)
+        .where(eq(lessonSessions.id, body.sessionId));
+      if (row) {
+        const sessionData = (row.sessionData as Record<string, unknown> | null) ?? {};
+        beatProgress = mergeBeatProgress(
+          sessionData.beatProgress as BeatProgress | undefined,
+          body.payload as { beatId?: unknown; beatIndex?: unknown; correct?: unknown } | undefined,
+          new Date().toISOString(),
+        );
+        await db
+          .update(lessonSessions)
+          .set({ sessionData: { ...sessionData, beatProgress } })
+          .where(eq(lessonSessions.id, body.sessionId));
+      }
+    }
+
+    // Beat progress is already persisted above; the ledger relay is additive.
+    const finish = () =>
+      beatProgress ? reply.code(200).send({ accepted: true, beatProgress }) : reply.code(204).send();
+
+    // Sprint 02/03 relay → problem-session ledger (flag-gated, best-effort).
+    if (!problemSessionLedgerEnabled()) {
+      return finish();
+    }
     try {
       const recentRes = await fetch(
         `${PROBLEM_SESSION_SVC_URL}/api/problem-sessions/learner/${encodeURIComponent(
           body.learnerId,
         )}/recent?limit=5`,
       );
-      if (!recentRes.ok) return reply.code(204).send();
+      if (!recentRes.ok) return finish();
       const { sessions = [] } = (await recentRes.json()) as {
         sessions: Array<{ id: string; sourceSessionId?: string; status: string }>;
       };
@@ -1275,7 +1305,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       const match =
         sessions.find((s) => body.sessionId && s.sourceSessionId === body.sessionId) ??
         sessions.find((s) => s.status === "active");
-      if (!match) return reply.code(204).send();
+      if (!match) return finish();
       await fetch(
         `${PROBLEM_SESSION_SVC_URL}/api/problem-sessions/${encodeURIComponent(match.id)}/events`,
         {
@@ -1287,10 +1317,10 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
           }),
         },
       );
-      return reply.code(204).send();
+      return finish();
     } catch {
       // Telemetry is best-effort.
-      return reply.code(204).send();
+      return finish();
     }
   });
 }
