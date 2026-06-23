@@ -12,9 +12,13 @@ export const NAV: Partial<Record<Role, NavItem[]>> = {
   learner: [
     { id: "home", labelKey: "home", icon: "home" },
     { id: "tutors", labelKey: "stages", icon: "stages" },
+    { id: "homework", labelKey: "homework", icon: "notes" },
     { id: "play", labelKey: "play", icon: "tutor" },
+    { id: "surfaces", labelKey: "surfaces", icon: "resources" },
+    { id: "special-needs", labelKey: "supports", icon: "calm" },
     { id: "calm", labelKey: "calm", icon: "calm" },
     { id: "rewards", labelKey: "rewards", icon: "rewards" },
+    { id: "settings", labelKey: "settings", icon: "settings" },
   ],
   parent: [
     { id: "home", labelKey: "home", icon: "home" },
@@ -47,8 +51,8 @@ export const NAV: Partial<Record<Role, NavItem[]>> = {
   ],
   therapist: [
     { id: "home", labelKey: "home", icon: "home" },
-    { id: "students", labelKey: "clients", icon: "students" },
-    { id: "iep", labelKey: "goals", icon: "iep" },
+    { id: "clients", labelKey: "clients", icon: "students" },
+    { id: "goals", labelKey: "goals", icon: "iep" },
     { id: "sessions", labelKey: "sessions", icon: "sessions" },
     { id: "notes", labelKey: "notes", icon: "notes" },
     { id: "calendar", labelKey: "calendar", icon: "calendar" },

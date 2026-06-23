@@ -1,0 +1,129 @@
+import * as React from "react";
+import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
+import { C, FONT, RADIUS } from "@mobile/theme";
+import { api } from "@mobile/shared";
+import { useApp } from "@mobile/AppContext";
+import { useData } from "@mobile/useData";
+import { DataState } from "@mobile/components/StateKit";
+import { BackToHome } from "@mobile/components/LearnerBits";
+import { Card, Tag } from "@mobile/components/ui";
+import type { LearnerSurfacesData, WorkSurfaceKind } from "@/lib/contracts/types";
+
+const SURFACES: { id: WorkSurfaceKind; label: string }[] = [
+  { id: "ink", label: "Ink" },
+  { id: "geometry", label: "Geometry" },
+  { id: "math", label: "Math" },
+  { id: "scratchpad", label: "Scratchpad" },
+];
+
+export function LearnerSurfaces({ tablet }: { tablet?: boolean }) {
+  const { currentUser } = useApp();
+  const learnerId = currentUser?.userId ?? "liam";
+  const r = useData<LearnerSurfacesData | null>(() => api.getLearnerSurfaces(learnerId), [learnerId], null);
+  const [surface, setSurface] = React.useState<WorkSurfaceKind>("ink");
+  const [draft, setDraft] = React.useState("");
+  const [selectedTick, setSelectedTick] = React.useState<string | null>(null);
+  const [banner, setBanner] = React.useState<string | null>(null);
+
+  const capture = async (payload: Record<string, unknown>) => {
+    const res = await api.captureSurface(learnerId, surface, payload);
+    if (res.status === "success" && res.data) {
+      const outcome = res.data.correct === 1 ? " Correct." : res.data.correct === 0 ? " Try again." : "";
+      setBanner(`${res.data.description}${outcome}`);
+      setDraft("");
+    } else {
+      setBanner(res.error?.message ?? "Work could not be saved.");
+    }
+  };
+
+  return (
+    <View>
+      <BackToHome />
+      <Text style={[s.title, tablet && { fontSize: 28 }]}>Work surfaces</Text>
+      <Text style={s.sub}>Input parity for touch, keyboard, switch, eye-gaze, and voice capture.</Text>
+      {banner ? <View style={s.banner} accessibilityLiveRegion="polite"><Text style={s.bannerText}>{banner}</Text></View> : null}
+      <View style={s.tabs}>
+        {SURFACES.map((m) => (
+          <Pressable key={m.id} onPress={() => setSurface(m.id)} accessibilityRole="button" style={[s.tab, surface === m.id && s.tabOn]}>
+            <Text style={[s.tabText, surface === m.id && s.tabTextOn]}>{m.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <DataState<LearnerSurfacesData | null> r={r} isEmpty={(d) => !d}>
+        {(data) => (
+          <View style={tablet ? s.twoCol : undefined}>
+            <Card style={tablet ? { flex: 1.3 } : undefined}>
+              <Text style={s.cardTitle}>{SURFACES.find((m) => m.id === surface)?.label} capture</Text>
+              <Text style={s.cardSub}>Saved through `/api/learn/surfaces/{learnerId}`.</Text>
+              {surface === "math" ? (
+                <View>
+                  <Text style={s.label}>Number line</Text>
+                  <View style={s.tickRow}>
+                    {(data!.ticks ?? []).map((tick) => (
+                      <Pressable key={tick} onPress={() => { setSelectedTick(tick); void capture({ tickLabel: tick }); }} style={[s.tick, selectedTick === tick && s.tickOn]}>
+                        <Text style={[s.tickText, selectedTick === tick && s.tickTextOn]}>{tick}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                  <Text style={[s.label, { marginTop: 14 }]}>Expression</Text>
+                  <TextInput value={draft} onChangeText={setDraft} style={s.input} placeholder="1/2 + 1/4" placeholderTextColor={C.slateMutedLight} />
+                </View>
+              ) : (
+                <View>
+                  <Text style={s.label}>{surface === "scratchpad" ? "Scratchpad note" : "Describe the work"}</Text>
+                  <TextInput value={draft} onChangeText={setDraft} style={[s.input, s.multiline]} placeholder="Type what you made or tried." placeholderTextColor={C.slateMutedLight} multiline />
+                </View>
+              )}
+              <Pressable
+                onPress={() => void capture(surface === "math" ? { expr: draft.trim(), tickLabel: selectedTick } : { text: draft.trim(), chars: draft.trim().length })}
+                disabled={!draft.trim() && surface !== "math"}
+                accessibilityRole="button"
+                style={[s.save, (!draft.trim() && surface !== "math") && { opacity: 0.45 }]}
+              >
+                <Text style={s.saveText}>Save work</Text>
+              </Pressable>
+            </Card>
+
+            <Card style={tablet ? { flex: 1 } : { marginTop: 14 }}>
+              <Text style={s.cardTitle}>Input methods</Text>
+              <Text style={s.cardSub}>Methods enabled for this learner.</Text>
+              <View style={s.methodWrap}>
+                {data!.inputMethods.map((method) => (
+                  <Tag key={method.label} label={`${method.icon} ${method.label}`} tone="info" />
+                ))}
+              </View>
+              <Text style={s.note}>Each save returns an accessibility description and scoring signal when the backend can evaluate it.</Text>
+            </Card>
+          </View>
+        )}
+      </DataState>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.ink },
+  sub: { fontSize: 13.5, color: C.muted, marginTop: 3, marginBottom: 14, lineHeight: 19 },
+  banner: { backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#C7F0DF", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 12 },
+  bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
+  tabs: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
+  tab: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: "#fff" },
+  tabOn: { backgroundColor: C.primary, borderColor: C.primary },
+  tabText: { color: C.muted, fontWeight: "800", fontSize: 13 },
+  tabTextOn: { color: "#fff" },
+  twoCol: { flexDirection: "row", gap: 14, alignItems: "flex-start" },
+  cardTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 18, color: C.ink },
+  cardSub: { fontSize: 12.5, color: C.muted, marginTop: 2, marginBottom: 14, lineHeight: 18 },
+  label: { fontWeight: "800", fontSize: 13, color: C.ink2, marginBottom: 8 },
+  tickRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  tick: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 13, paddingVertical: 10, backgroundColor: "#fff" },
+  tickOn: { backgroundColor: C.teal, borderColor: C.teal },
+  tickText: { color: C.ink, fontWeight: "800" },
+  tickTextOn: { color: "#fff" },
+  input: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 14, minHeight: 48, fontSize: 14.5, color: C.ink, fontWeight: "600" },
+  multiline: { minHeight: 110, paddingTop: 12, textAlignVertical: "top" },
+  save: { marginTop: 14, borderRadius: RADIUS.md, backgroundColor: C.primary, padding: 14, alignItems: "center" },
+  saveText: { color: "#fff", fontWeight: "800", fontSize: 14 },
+  methodWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  note: { marginTop: 14, color: C.muted, fontSize: 12.5, lineHeight: 18, fontWeight: "600" },
+});

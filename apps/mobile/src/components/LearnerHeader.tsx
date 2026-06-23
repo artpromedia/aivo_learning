@@ -11,9 +11,13 @@ const LOGO = require("@assets/aivo-logo-purple.png");
 const NAV = [
   { id: "home", label: "Home", icon: "home" },
   { id: "tutors", label: "Tutors", icon: "tutor" },
+  { id: "homework", label: "Homework", icon: "notes" },
   { id: "play", label: "Play & earn", icon: "stages" },
+  { id: "surfaces", label: "Work surfaces", icon: "resources" },
+  { id: "special-needs", label: "Supports", icon: "calm" },
   { id: "rewards", label: "Rewards", icon: "rewards" },
   { id: "calm", label: "Calm Space", icon: "calm" },
+  { id: "settings", label: "Settings", icon: "settings" },
 ];
 
 /** Learner top header: hamburger (nav + sign-out), logo, Safe Space badge, Jordan avatar.

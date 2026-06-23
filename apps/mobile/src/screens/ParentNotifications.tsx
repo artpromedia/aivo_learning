@@ -1,0 +1,149 @@
+import * as React from "react";
+import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
+import { C, FONT, RADIUS } from "@mobile/theme";
+import { api } from "@mobile/shared";
+import type { Learner, Notification } from "@mobile/shared";
+import { useApp } from "@mobile/AppContext";
+import { useData, present } from "@mobile/useData";
+import { DataState } from "@mobile/components/StateKit";
+import { Card, Tag } from "@mobile/components/ui";
+import type { Recommendation } from "@/lib/contracts/types";
+
+type Mode = "open" | "amend" | "context" | "decline" | "done";
+
+const relative = (iso: string) => {
+  const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (mins < 60) return `${mins || 1}m ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.round(hours / 24)}d ago`;
+};
+
+export function ParentNotifications() {
+  const { currentUser } = useApp();
+  const parentId = currentUser?.userId ?? "sarah";
+  const learners = useData<Learner[]>(() => api.listLearnersForParent(parentId), [parentId], []);
+  const learner = learners.data?.[0];
+  const recs = useData<Recommendation[]>(() => (learner ? api.listRecommendations(learner.id) : present<Recommendation[]>([])), [learner?.id], []);
+  const notifications = useData<Notification[]>(() => api.listNotifications(), [], []);
+
+  return (
+    <View>
+      <Text style={s.title}>Notifications</Text>
+      <Text style={s.sub}>{learner ? `Recommendations and team updates for ${learner.firstName}.` : "Recommendations and team updates."}</Text>
+      <Text style={s.section}>Recommendations</Text>
+      <DataState<Recommendation[]> r={recs} isEmpty={(d) => !d || d.length === 0}>
+        {(list) => <View style={{ gap: 12 }}>{list.map((rec) => <RecCard key={rec.id} rec={rec} />)}</View>}
+      </DataState>
+      <Text style={[s.section, { marginTop: 18 }]}>Other updates</Text>
+      <DataState<Notification[]> r={notifications} isEmpty={(d) => !d || d.length === 0}>
+        {(list) => (
+          <View style={{ gap: 10 }}>
+            {list.map((n) => (
+              <Card key={n.id}>
+                <View style={s.notifRow}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={s.rowTitle}>{n.text}</Text>
+                    <Text style={s.rowSub}>{relative(n.at)}</Text>
+                  </View>
+                  {!n.read ? <Tag label="Unread" tone="warn" /> : null}
+                </View>
+              </Card>
+            ))}
+          </View>
+        )}
+      </DataState>
+    </View>
+  );
+}
+
+function RecCard({ rec }: { rec: Recommendation }) {
+  const [mode, setMode] = React.useState<Mode>("open");
+  const [value, setValue] = React.useState(rec.proposedChange.to);
+  const [context, setContext] = React.useState("");
+  const [status, setStatus] = React.useState<string | null>(null);
+
+  const respond = async (decision: "applied" | "amended" | "context_added" | "declined", amended?: string) => {
+    const res = await api.respondToRecommendation(rec.learnerId, rec.id, decision, amended);
+    if (res.status === "success") {
+      setStatus(decision.replace("_", " "));
+      setMode("done");
+    } else {
+      setStatus(res.error?.message ?? "Could not save recommendation response.");
+    }
+  };
+
+  return (
+    <Card>
+      <View style={s.recHead}>
+        <Tag label={rec.category} tone="info" />
+        <Text style={s.evidence}>{rec.evidence}</Text>
+      </View>
+      <Text style={s.cardTitle}>{rec.title}</Text>
+      <Text style={s.body}>{rec.summary}</Text>
+      <View style={s.change}>
+        <Text style={s.changeLabel}>Change</Text>
+        <Text style={s.changeText}>{`${rec.proposedChange.from} -> ${rec.proposedChange.to}`}</Text>
+      </View>
+
+      {mode === "open" ? (
+        <View style={s.actions}>
+          <Pressable onPress={() => void respond("applied")} style={[s.action, s.primary]}><Text style={s.primaryText}>Accept</Text></Pressable>
+          <Pressable onPress={() => setMode("amend")} style={s.action}><Text style={s.actionText}>Amend</Text></Pressable>
+          <Pressable onPress={() => setMode("context")} style={s.action}><Text style={s.actionText}>Context</Text></Pressable>
+          <Pressable onPress={() => setMode("decline")} style={s.action}><Text style={s.actionText}>Decline</Text></Pressable>
+        </View>
+      ) : null}
+
+      {mode === "amend" ? (
+        <View style={{ marginTop: 12 }}>
+          <TextInput value={value} onChangeText={setValue} style={s.input} />
+          <Pressable onPress={() => void respond("amended", value.trim())} style={[s.action, s.primary, { marginTop: 10 }]}><Text style={s.primaryText}>Save amendment</Text></Pressable>
+        </View>
+      ) : null}
+
+      {mode === "context" ? (
+        <View style={{ marginTop: 12 }}>
+          <TextInput value={context} onChangeText={setContext} style={[s.input, s.multiline]} multiline placeholder="Add context for AIVO" placeholderTextColor={C.slateMutedLight} />
+          <Pressable onPress={() => void respond("context_added", context.trim() || undefined)} style={[s.action, s.primary, { marginTop: 10 }]}><Text style={s.primaryText}>Send context</Text></Pressable>
+        </View>
+      ) : null}
+
+      {mode === "decline" ? (
+        <View style={s.actions}>
+          <Pressable onPress={() => void respond("declined")} style={[s.action, s.danger]}><Text style={s.dangerText}>Confirm decline</Text></Pressable>
+          <Pressable onPress={() => setMode("open")} style={s.action}><Text style={s.actionText}>Cancel</Text></Pressable>
+        </View>
+      ) : null}
+
+      {status ? <Text style={mode === "done" ? s.saved : s.error}>{mode === "done" ? `Saved: ${status}` : status}</Text> : null}
+    </Card>
+  );
+}
+
+const s = StyleSheet.create({
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
+  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14, lineHeight: 19 },
+  section: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16, color: C.ink, marginBottom: 10 },
+  notifRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  rowTitle: { fontWeight: "800", color: C.ink, fontSize: 14 },
+  rowSub: { color: C.muted, fontSize: 12, marginTop: 2 },
+  recHead: { flexDirection: "row", alignItems: "center", gap: 8, justifyContent: "space-between" },
+  evidence: { flex: 1, color: C.muted, fontSize: 11.5, textAlign: "right", fontWeight: "600" },
+  cardTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 17, color: C.ink, marginTop: 10 },
+  body: { color: C.muted, fontSize: 13, lineHeight: 18, marginTop: 4 },
+  change: { flexDirection: "row", gap: 10, alignItems: "center", backgroundColor: C.slateBorderSoft, borderRadius: RADIUS.md, padding: 11, marginTop: 12 },
+  changeLabel: { color: C.muted, fontWeight: "800", fontSize: 12 },
+  changeText: { flex: 1, color: C.ink, fontWeight: "800", textAlign: "right" },
+  actions: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
+  action: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 13, paddingVertical: 10, backgroundColor: "#fff" },
+  primary: { backgroundColor: C.primary, borderColor: C.primary },
+  danger: { borderColor: "#FECACA", backgroundColor: "#FEF2F2" },
+  actionText: { color: C.ink, fontWeight: "800" },
+  primaryText: { color: "#fff", fontWeight: "800" },
+  dangerText: { color: "#DC2626", fontWeight: "800" },
+  input: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 13, minHeight: 46, color: C.ink, fontWeight: "700" },
+  multiline: { minHeight: 82, paddingTop: 12, textAlignVertical: "top" },
+  saved: { color: C.teal, fontWeight: "800", marginTop: 10 },
+  error: { color: "#DC2626", fontWeight: "800", marginTop: 10 },
+});

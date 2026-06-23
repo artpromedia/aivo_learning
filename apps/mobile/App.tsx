@@ -43,12 +43,20 @@ import { TeacherSyllabus } from "@mobile/screens/TeacherSyllabus";
 import { GuardianProgress } from "@mobile/screens/GuardianProgress";
 import { Billing } from "@mobile/screens/Billing";
 import { ChangePassword } from "@mobile/screens/ChangePassword";
+import { Settings } from "@mobile/screens/Settings";
+import { SpecialNeeds } from "@mobile/screens/SpecialNeeds";
+import { LearnerSurfaces } from "@mobile/screens/LearnerSurfaces";
+import { ParentSessions } from "@mobile/screens/ParentSessions";
+import { ParentNotifications } from "@mobile/screens/ParentNotifications";
+import { Resources } from "@mobile/screens/Resources";
+import { Privacy } from "@mobile/screens/Privacy";
+import { TeacherIep } from "@mobile/screens/TeacherIep";
 
 /** Tablet content caps per the spec: grids/dashboards stay wide (1040), reading/detail/list
  *  screens cap at 760 so content doesn't stretch across empty gutters. */
 const WIDE_SCREENS = new Set([
   "home", "tutors", "stages", "rewards", "badges", "play", "learners", "students",
-  "learner-detail", "care-team", "gradebook", "calm", // detail screens with 2-column tablet layouts
+  "learner-detail", "care-team", "gradebook", "calm", "surfaces", "special-needs", // detail screens with 2-column tablet layouts
 ]);
 const contentWidth = (screen: string) => (WIDE_SCREENS.has(screen) ? 1040 : 760);
 
@@ -66,6 +74,9 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
     case "badges": body = <Badges tablet={tablet} />; break;
     case "gradebook": body = <Gradebook tablet={tablet} />; break;
     case "homework": body = <Homework tablet={tablet} />; break;
+    case "settings": body = <Settings tablet={tablet} />; break;
+    case "special-needs": body = <SpecialNeeds tablet={tablet} />; break;
+    case "surfaces": body = <LearnerSurfaces tablet={tablet} />; break;
     case "stage": case "tutor": body = <TutorStage tablet={tablet} />; break;
     case "complete": case "tasks": body = <Complete tablet={tablet} />; break;
     default: body = <LearnerHome tablet={tablet} />;
@@ -103,18 +114,24 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     screen === "care-team" ? <CareTeam tablet={tablet} /> :
     screen === "billing" ? <Billing tablet={tablet} /> :
     screen === "change-password" ? <ChangePassword tablet={tablet} /> :
+    screen === "settings" ? <Settings tablet={tablet} /> :
     screen === "messages" ? <Messages /> :
+    screen === "resources" ? <Resources tablet={tablet} /> :
+    role === "parent" && screen === "sessions" ? <ParentSessions /> :
+    role === "parent" && screen === "notifications" ? <ParentNotifications /> :
+    role === "parent" && screen === "privacy" ? <Privacy tablet={tablet} /> :
     (role === "parent" || role === "caregiver") && screen === "progress" ? <GuardianProgress /> :
     (role === "parent" || role === "caregiver") && screen === "calendar" ? <ParentCalendar /> :
     role === "caregiver" && screen === "home" ? <CaregiverHome tablet={tablet} /> :
     role === "parent" && (screen === "home" || screen === "learners") ? <ParentHome tablet={tablet} /> :
     role === "parent" && screen === "reports" ? <ParentReports /> :
     role === "teacher" && (screen === "home" || screen === "students") ? <TeacherHome /> :
+    role === "teacher" && screen === "iep" ? <TeacherIep /> :
     role === "teacher" && screen === "syllabus" ? <TeacherSyllabus /> :
     role === "teacher" && screen === "reports" ? <RoleReports /> :
-    role === "therapist" && (screen === "home" || screen === "students") ? <TherapistHome /> :
+    role === "therapist" && (screen === "home" || screen === "students" || screen === "clients") ? <TherapistHome /> :
     role === "therapist" && screen === "sessions" ? <TherapistSessions /> :
-    role === "therapist" && screen === "iep" ? <TherapistGoals /> :
+    role === "therapist" && (screen === "iep" || screen === "goals") ? <TherapistGoals /> :
     role === "therapist" && screen === "reports" ? <RoleReports /> :
     <StandardPage tablet={tablet} />;
   const header = (

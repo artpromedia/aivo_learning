@@ -32,8 +32,8 @@ const WORLD_EMOJI: Record<string, string> = {
 const SHOP_EMOJI: Record<string, string> = { hat: "🎩", theme: "🌈", trail: "✨", pet: "🐉", sound: "🎵", background: "🏰", avatar: "🧒", accessory: "🎀" };
 const shopEmoji = (it: ShopItem) => SHOP_EMOJI[(it.category ?? "").toLowerCase()] ?? "🎁";
 
-/** Games hub — REAL: quests (engagement-svc worlds), shop (items + purchase), currency + personal
- *  stats. Co-op challenges + a global leaderboard have no read endpoint yet (honest placeholders). */
+/** Games hub - REAL: quests, shop, challenges, leaderboard, currency, and personal stats
+ *  are all read through engagement-svc endpoints from the shared API layer. */
 export function Play({ tablet }: { tablet?: boolean }) {
   const { setScreen, setStageTutor, currentUser } = useApp();
   const { theme } = useLearnerProfile();

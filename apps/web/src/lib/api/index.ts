@@ -545,8 +545,8 @@ export const listTeacherReports = (_tid: ID) =>
   viaService<Report[], Report[]>("family", "/api/family/teacher/reports", (w) => w, () => resolve<Report[]>(fx.teacherReports, []));
 // Flipped → family-svc syllabus upload (real S3/Hetzner when configured, local dir in dev).
 // The call site passes (tid, name); a small follow-up has the component read the File → contentBase64.
-export const uploadSyllabus = (_tid: ID, name: string, contentBase64 = "JVBERi0xLjQK") =>
-  viaServiceWrite<unknown, { uploaded: true }>("family", "/api/family/teacher/syllabus", { method: "POST", body: { filename: name, contentBase64, contentType: "application/pdf" } }, () => ({ uploaded: true }), () => ok<{ uploaded: true }>({ uploaded: true }));
+export const uploadSyllabus = (_tid: ID, name: string, contentBase64 = "JVBERi0xLjQK", contentType = "application/pdf") =>
+  viaServiceWrite<unknown, { uploaded: true }>("family", "/api/family/teacher/syllabus", { method: "POST", body: { filename: name, contentBase64, contentType } }, () => ({ uploaded: true }), () => ok<{ uploaded: true }>({ uploaded: true }));
 
 // ---------- therapist (Step 9) ----------
 // Flipped → family-svc therapist composite (learnerTherapists + mastery + IEP).

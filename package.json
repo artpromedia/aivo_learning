@@ -16,6 +16,7 @@
     "web:dev": "pnpm --filter @aivo/web dev",
     "web:build": "pnpm --filter @aivo/web build",
     "web:test": "pnpm --filter @aivo/web test",
+    "check:mobile-web-parity": "node scripts/check-mobile-web-parity.mjs",
     "setup:hooks": "bash scripts/setup-hooks.sh"
   },
   "devDependencies": {

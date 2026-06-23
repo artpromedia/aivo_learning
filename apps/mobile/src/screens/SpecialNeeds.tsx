@@ -1,0 +1,171 @@
+import * as React from "react";
+import { View, Text, Pressable, StyleSheet } from "react-native";
+import { C, FONT, RADIUS } from "@mobile/theme";
+import { api } from "@mobile/shared";
+import { useApp } from "@mobile/AppContext";
+import { useData } from "@mobile/useData";
+import { DataState } from "@mobile/components/StateKit";
+import { BackToHome } from "@mobile/components/LearnerBits";
+import { Card, Tag } from "@mobile/components/ui";
+import type { SpecialNeedsData } from "@/lib/contracts/types";
+
+type Mode = "dyslexia" | "slp" | "ef" | "sel";
+
+const MODES: { id: Mode; label: string }[] = [
+  { id: "dyslexia", label: "Reading" },
+  { id: "slp", label: "Speech" },
+  { id: "ef", label: "Focus" },
+  { id: "sel", label: "Feelings" },
+];
+
+export function SpecialNeeds({ tablet }: { tablet?: boolean }) {
+  const { currentUser } = useApp();
+  const learnerId = currentUser?.userId ?? "liam";
+  const result = useData<SpecialNeedsData | null>(() => api.getSpecialNeeds(learnerId), [learnerId], null);
+  const [data, setData] = React.useState<SpecialNeedsData | null>(null);
+  const [mode, setMode] = React.useState<Mode>("dyslexia");
+  const [banner, setBanner] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (result.status === "success" && result.data) setData(result.data);
+  }, [result.status, result.data]);
+
+  const record = async (payload: Parameters<typeof api.recordSpecialNeeds>[1], message: string) => {
+    const res = await api.recordSpecialNeeds(learnerId, payload);
+    if (res.status === "success" && res.data) {
+      setData((prev) => (prev ? { ...prev, ...res.data } : prev));
+      setBanner(message);
+    } else {
+      setBanner(res.error?.message ?? "Could not save that support attempt.");
+    }
+  };
+
+  return (
+    <View>
+      <BackToHome />
+      <Text style={[s.title, tablet && { fontSize: 28 }]}>Learning supports</Text>
+      <Text style={s.sub}>Dyslexia, speech, focus, and SEL supports sync with the learning backend.</Text>
+      {banner ? <View style={s.banner} accessibilityLiveRegion="polite"><Text style={s.bannerText}>{banner}</Text></View> : null}
+      <View style={s.tabs}>
+        {MODES.map((m) => (
+          <Pressable key={m.id} onPress={() => setMode(m.id)} accessibilityRole="button" style={[s.tab, mode === m.id && s.tabOn]}>
+            <Text style={[s.tabText, mode === m.id && s.tabTextOn]}>{m.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <DataState<SpecialNeedsData | null> r={{ ...result, data }} isEmpty={(d) => !d}>
+        {(d) => (
+          <View style={tablet ? s.twoCol : undefined}>
+            {mode === "dyslexia" ? <Dyslexia data={d!.dyslexia} onRecord={(correct) => void record({ mode: "dyslexia", correct }, correct ? "Reading attempt saved." : "Practice attempt saved.")} /> : null}
+            {mode === "slp" ? <Slp data={d!.slp} onRecord={() => void record({ mode: "slp" }, "Speech trial saved.")} /> : null}
+            {mode === "ef" ? <Ef data={d!.ef} onRecord={(step) => void record({ mode: "ef", step }, "Focus step updated.")} /> : null}
+            {mode === "sel" ? <Sel data={d!.sel} onRecord={(emotion) => void record({ mode: "sel", emotion }, `${emotion} check-in saved.`)} /> : null}
+          </View>
+        )}
+      </DataState>
+    </View>
+  );
+}
+
+function Dyslexia({ data, onRecord }: { data: SpecialNeedsData["dyslexia"]; onRecord: (correct: boolean) => void }) {
+  return (
+    <Card>
+      <View style={s.rowBetween}>
+        <Tag label={data.skillLabel} tone="info" />
+        <Text style={s.meta}>{data.masteryPct}% to gate {data.gate}</Text>
+      </View>
+      <Text style={s.cardTitle}>Blend {data.sound}</Text>
+      <View style={s.soundRow}>
+        {data.letters.map((letter, index) => <View key={`${letter}-${index}`} style={s.soundBox}><Text style={s.soundText}>{letter}</Text></View>)}
+      </View>
+      <Text style={s.word}>{data.word}</Text>
+      <View style={s.actions}>
+        <Pressable onPress={() => onRecord(true)} style={[s.action, s.primary]}><Text style={s.primaryText}>Got it</Text></Pressable>
+        <Pressable onPress={() => onRecord(false)} style={s.action}><Text style={s.actionText}>Practice again</Text></Pressable>
+      </View>
+    </Card>
+  );
+}
+
+function Slp({ data, onRecord }: { data: SpecialNeedsData["slp"]; onRecord: () => void }) {
+  return (
+    <Card>
+      <Tag label={`Target ${data.target}`} tone="warn" />
+      <Text style={s.cardTitle}>{data.word}</Text>
+      <Text style={s.meta}>{data.trials} trials recorded</Text>
+      {data.feedback ? <Text style={s.feedback}>{data.feedback}</Text> : null}
+      <Pressable onPress={onRecord} style={[s.action, s.primary, { marginTop: 14 }]}><Text style={s.primaryText}>Record trial</Text></Pressable>
+    </Card>
+  );
+}
+
+function Ef({ data, onRecord }: { data: SpecialNeedsData["ef"]; onRecord: (step: number) => void }) {
+  return (
+    <Card>
+      <Text style={s.cardTitle}>{data.title}</Text>
+      <Text style={s.meta}>{data.dueLabel}</Text>
+      {data.steps.map((step) => (
+        <Pressable key={step.n} onPress={() => onRecord(step.n)} style={s.stepRow} accessibilityRole="button">
+          <View style={[s.check, step.done && s.checkOn]}><Text style={s.checkText}>{step.done ? "OK" : step.n}</Text></View>
+          <View style={{ flex: 1 }}>
+            <Text style={s.stepTitle}>{step.title}</Text>
+            <Text style={s.meta}>{step.time} - {step.energy}</Text>
+          </View>
+        </Pressable>
+      ))}
+    </Card>
+  );
+}
+
+function Sel({ data, onRecord }: { data: SpecialNeedsData["sel"]; onRecord: (emotion: string) => void }) {
+  return (
+    <Card>
+      <Text style={s.cardTitle}>How are you feeling?</Text>
+      <View style={s.feelings}>
+        {data.options.map((o) => (
+          <Pressable key={o.label} onPress={() => onRecord(o.label)} style={[s.feeling, data.picked === o.label && s.feelingOn]} accessibilityRole="button">
+            <Text style={s.feelingEmoji}>{o.emoji}</Text>
+            <Text style={s.feelingText}>{o.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+      {data.message ? <Text style={s.feedback}>{data.message}</Text> : null}
+    </Card>
+  );
+}
+
+const s = StyleSheet.create({
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.ink },
+  sub: { fontSize: 13.5, color: C.muted, marginTop: 3, marginBottom: 14, lineHeight: 19 },
+  banner: { backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#C7F0DF", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 12 },
+  bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
+  tabs: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
+  tab: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: "#fff" },
+  tabOn: { backgroundColor: C.primary, borderColor: C.primary },
+  tabText: { color: C.muted, fontWeight: "800", fontSize: 13 },
+  tabTextOn: { color: "#fff" },
+  twoCol: { maxWidth: 760 },
+  rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
+  cardTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 21, color: C.ink, marginTop: 12 },
+  meta: { fontSize: 12.5, color: C.muted, fontWeight: "600", marginTop: 3 },
+  soundRow: { flexDirection: "row", gap: 10, marginTop: 16 },
+  soundBox: { width: 54, height: 54, borderRadius: RADIUS.md, borderWidth: 2, borderColor: C.primary, alignItems: "center", justifyContent: "center" },
+  soundText: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.primary },
+  word: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 32, color: C.ink, letterSpacing: 2, marginTop: 14 },
+  actions: { flexDirection: "row", gap: 10, marginTop: 16 },
+  action: { flex: 1, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 13, alignItems: "center", backgroundColor: "#fff" },
+  primary: { backgroundColor: C.primary, borderColor: C.primary },
+  actionText: { color: C.ink, fontWeight: "800" },
+  primaryText: { color: "#fff", fontWeight: "800" },
+  feedback: { marginTop: 12, color: C.teal, fontWeight: "700", lineHeight: 19 },
+  stepRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.divider },
+  check: { width: 28, height: 28, borderRadius: 9, borderWidth: 1.5, borderColor: C.border, alignItems: "center", justifyContent: "center" },
+  checkOn: { backgroundColor: C.teal, borderColor: C.teal },
+  checkText: { color: C.ink, fontWeight: "800" },
+  stepTitle: { color: C.ink, fontWeight: "800", fontSize: 14 },
+  feelings: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 14 },
+  feeling: { flexGrow: 1, flexBasis: "30%", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, alignItems: "center", padding: 14 },
+  feelingOn: { borderColor: C.primary, backgroundColor: C.primaryWash },
+  feelingEmoji: { fontSize: 28 },
+  feelingText: { marginTop: 5, color: C.ink, fontWeight: "800" },
+});
