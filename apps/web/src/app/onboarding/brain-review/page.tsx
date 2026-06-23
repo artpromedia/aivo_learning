@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   Lock, Sparkles, ShieldCheck, Pencil, Star, Zap, Settings2, Gauge, X, MessageSquare, HelpCircle,
@@ -15,15 +15,17 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { StepperLine, type Step } from "@/components/onboarding/Stepper";
 
-const LEARNER_ID = "liam";
-
 export default function BrainReviewPage() {
   const t = useTranslations("onboarding.brainReview");
   const tRoot = useTranslations("onboarding");
+  const router = useRouter();
   const params = useSearchParams();
-  const name = params.get("name") ?? "Liam";
+  const learnerId = params.get("learnerId") ?? "";
+  const name = params.get("name") ?? "your child";
+  const qs = `learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`;
 
-  const brain = useResult(() => api.getBrainProfile(LEARNER_ID), [LEARNER_ID]);
+  const brain = useResult(() => api.getBrainProfile(learnerId), [learnerId]);
+  const [approving, setApproving] = React.useState(false);
   const [denied, setDenied] = React.useState<Set<string>>(new Set());
   const [ctxOpen, setCtxOpen] = React.useState(false);
   const [ctxSent, setCtxSent] = React.useState(false);
@@ -37,7 +39,7 @@ export default function BrainReviewPage() {
 
   const sendContext = async () => {
     setCtxBusy(true);
-    const r = await api.sendContextToAivo(ctxRef.current?.value ?? "");
+    const r = await api.sendContextToAivo(learnerId, ctxRef.current?.value ?? "");
     setCtxBusy(false);
     if (r.status === "success") {
       setCtxOpen(false);
@@ -47,12 +49,24 @@ export default function BrainReviewPage() {
 
   const submitChanges = async () => {
     setDenyBusy(true);
-    const r = await api.submitChangeRequest(denyRef.current?.value ?? "");
+    const r = await api.submitChangeRequest(learnerId, denyRef.current?.value ?? "");
     setDenyBusy(false);
     if (r.status === "success") {
       setDenyOpen(false);
       setDenySent(true);
     }
+  };
+
+  /** Consent → record the parent's approval (real, audited teach-gate flip) then continue. */
+  const approve = async () => {
+    if (approving) return;
+    setApproving(true);
+    // Carry any chips the parent removed as a change request so the clone is revised before it teaches.
+    if (denied.size > 0) {
+      await api.submitChangeRequest(learnerId, `Remove from profile: ${Array.from(denied).join(", ")}`);
+    }
+    await api.approveBrainClone(learnerId);
+    router.push(`/onboarding/create-pin?${qs}`);
   };
 
   const steps: Step[] = [
@@ -160,7 +174,7 @@ export default function BrainReviewPage() {
                 <div className="flex items-center gap-2.5 font-heading text-[21px] font-bold text-ink">
                   <Sparkles className="size-[22px] text-primary" aria-hidden /> {t("preClone")}
                 </div>
-                <Link href="/onboarding/assessment" className="flex items-center gap-1.5 rounded-xl bg-[#F4F1FB] px-3.5 py-2 text-[13.5px] font-bold text-primary hover:bg-primary/10">
+                <Link href={`/onboarding/assessment?${qs}`} className="flex items-center gap-1.5 rounded-xl bg-[#F4F1FB] px-3.5 py-2 text-[13.5px] font-bold text-primary hover:bg-primary/10">
                   <Pencil className="size-[15px]" aria-hidden /> {t("editProfile")}
                 </Link>
               </div>
@@ -294,16 +308,18 @@ export default function BrainReviewPage() {
                 <span className="flex-1 text-sm leading-relaxed text-[#4B4364]">{t("consentLabel", { name })}</span>
               </button>
               <div className="flex items-center justify-between gap-3.5">
-                <Link href={`/onboarding/baseline?name=${encodeURIComponent(name)}`} className="px-2 py-3 text-base font-bold text-muted">
+                <Link href={`/onboarding/baseline?${qs}`} className="px-2 py-3 text-base font-bold text-muted">
                   {tRoot("back")}
                 </Link>
                 {consent ? (
-                  <Link
-                    href={`/onboarding/create-pin?name=${encodeURIComponent(name)}`}
-                    className="flex items-center gap-2 rounded-full bg-gradient-primary px-[26px] py-3.5 text-base font-bold text-white shadow-purple"
+                  <button
+                    type="button"
+                    onClick={approve}
+                    disabled={approving}
+                    className="flex items-center gap-2 rounded-full bg-gradient-primary px-[26px] py-3.5 text-base font-bold text-white shadow-purple disabled:opacity-70"
                   >
-                    {t("approve")} <ArrowRight className="size-[19px]" aria-hidden />
-                  </Link>
+                    {approving ? t("approving") : t("approve")} <ArrowRight className="size-[19px]" aria-hidden />
+                  </button>
                 ) : (
                   <span aria-disabled className="flex cursor-not-allowed items-center gap-2 rounded-full bg-[#C9C2DC] px-[26px] py-3.5 text-base font-bold text-white">
                     {t("approve")} <ArrowRight className="size-[19px]" aria-hidden />

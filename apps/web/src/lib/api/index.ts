@@ -107,6 +107,15 @@ export const listLearnersForParent = async (parentId: ID) => {
 // Flipped → family-svc learner detail (real learner record).
 export const getLearner = (id: ID) =>
   viaService<Learner, Learner | undefined>("family", `/api/family/learners/${encodeURIComponent(id)}/detail`, (w) => w, () => ok<Learner | undefined>(fx.learners.find((l) => l.id === id)));
+/** Onboarding "Add learner" → creates a real, guardian-scoped learner record (web BFF/PGlite). */
+export const createLearner = (input: { firstName: string; lastName?: string; grade?: string; iep?: string }) =>
+  call<Learner>("/api/parent/learners", { method: "POST", body: JSON.stringify(input) });
+/** Persist the learner's kid-safe stage PIN (hashed server-side). Parent/guardian only. */
+export const setLearnerPin = (learnerId: ID, pin: string) =>
+  call<{ saved: true }>(`/api/parent/learners/${encodeURIComponent(learnerId)}/pin`, { method: "POST", body: JSON.stringify({ pin }) });
+/** Persist the learner's baseline ("discovery") quiz result so it isn't discarded. */
+export const submitBaseline = (learnerId: ID, result: { score: number; total: number; responses: unknown[] }) =>
+  call<{ saved: true }>(`/api/learners/${encodeURIComponent(learnerId)}/baseline`, { method: "POST", body: JSON.stringify(result) });
 /** Access-control predicate enforced before any learner-scoped read. */
 export const parentCanAccessLearner = (parentId: ID, learnerId: ID) =>
   ok<boolean>(fx.learners.some((l) => l.id === learnerId && l.guardianIds.includes(parentId)));
@@ -145,11 +154,11 @@ export const getIEPForLearner = async (id: ID): Promise<Result<IEP>> => {
     return unavailable<IEP>("SERVICE_UNREACHABLE", "Family IEP service is unreachable.", "AIVO-SVC-502");
   }
 };
-// Flipped → family-svc composite brain endpoint (brain_states → BrainProfile).
+// Web BFF/PGlite: BrainProfile derived from the learner's brain_states (when an
+// AI brain exists) + their saved parent assessment — so Brain Review renders a
+// real, learner-specific profile even for a brand-new web-DB learner.
 export const getBrainProfile = (id: ID) =>
-  viaService<BrainProfile, BrainProfile>(
-    "family", `/api/family/learners/${encodeURIComponent(id)}/brain`,
-    (w) => w, () => ok<BrainProfile>(fx.brain(id)));
+  call<BrainProfile>(`/api/brain/${encodeURIComponent(id)}/profile`);
 
 // ---------- Brain-Clone review gate (brain handoff PROMPT 3) → app server /api/brain/** ----------
 // The teach gate: only an approved|amended clone may teach. Regenerate RETURNS the clone to review
@@ -394,12 +403,15 @@ export async function completeLessonStageSession(
 }
 
 // ---------- assessment ----------
-// Flipped → family-svc (parent_assessments.responses).
+// The single shared learner instrument, served to whichever role is signed in:
+// the parent (onboarding) and an invited teacher / caregiver / therapist all read
+// and write the SAME assessment for the same child. The web route keys each row by
+// the caller's id + role (server-side), so AIVO builds the brain from consistent,
+// comparable multi-rater input. (Replaces the parent-only family-svc blob.)
 export const getOrCreateParentAssessment = (id: ID) =>
-  viaService<ParentAssessment, ParentAssessment>("family", `/api/family/learners/${encodeURIComponent(id)}/assessment`, (w) => w, () => ok<ParentAssessment>(fx.assessment(id)));
-// Flipped → family-svc (saves the section's answers).
+  call<ParentAssessment>(`/api/assessments/${encodeURIComponent(id)}`);
 export const patchAssessmentSection = (id: ID, section: string, data: unknown) =>
-  viaServiceWrite<unknown, { saved: true }>("family", `/api/family/learners/${encodeURIComponent(id)}/assessment/${encodeURIComponent(section)}`, { method: "PATCH", body: data }, () => ({ saved: true }), () => ok<{ saved: true }>({ saved: true }));
+  call<{ saved: true }>(`/api/assessments/${encodeURIComponent(id)}/${encodeURIComponent(section)}`, { method: "PATCH", body: JSON.stringify(data) });
 
 // ---------- messaging ---------- (flipped → comms-svc)
 export const listConversations = () =>
@@ -905,12 +917,13 @@ export const createCalendarEvent = (evt: { title: string; date: string; kind?: s
     "family", "/api/family/calendar", { method: "POST", body: evt },
     (w) => ({ id: w.id, title: w.title, date: w.date, kind: w.kind }),
     () => ok<{ id: ID } & typeof evt>({ id: `evt-${Date.now()}`, ...evt }));
-// onboarding brain review
-export const sendContextToAivo = (text: string) =>
+// onboarding brain review — both writes carry the learner id so the context /
+// change-request is attributable to the learner whose brain is under review.
+export const sendContextToAivo = (learnerId: ID, text: string) =>
   viaServiceWrite<{ sent: true }, { sent: true }>(
-    "family", "/api/family/aivo-context", { method: "POST", body: { text } },
+    "family", "/api/family/aivo-context", { method: "POST", body: { learnerId, text } },
     () => ({ sent: true }), () => ok<{ sent: true }>({ sent: true }));
-export const submitChangeRequest = (text: string) =>
+export const submitChangeRequest = (learnerId: ID, text: string) =>
   viaServiceWrite<{ submitted: true }, { submitted: true }>(
-    "family", "/api/family/change-request", { method: "POST", body: { text } },
+    "family", "/api/family/change-request", { method: "POST", body: { learnerId, text } },
     () => ({ submitted: true }), () => ok<{ submitted: true }>({ submitted: true }));

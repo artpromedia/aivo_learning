@@ -7,6 +7,7 @@ import {
   Smile, Moon, Zap, Clock, VolumeX, ArrowDown, Maximize2, Leaf, Shield, AlertTriangle, Star,
   TreePine, Pause, Sparkles, Check, X, ArrowRight, type LucideIcon,
 } from "lucide-react";
+import * as api from "@/lib/api";
 import { cn } from "@/lib/cn";
 
 interface Opt { id: string; correct: boolean; icon: LucideIcon; color: string }
@@ -40,12 +41,14 @@ export default function BaselinePage() {
   const t = useTranslations("onboarding.baseline");
   const router = useRouter();
   const params = useSearchParams();
-  const name = params.get("name") ?? "Liam";
+  const learnerId = params.get("learnerId") ?? "";
+  const name = params.get("name") ?? "your child";
 
   const [qi, setQi] = React.useState(0);
   const [stars, setStars] = React.useState(12);
   const [picked, setPicked] = React.useState<number | null>(null);
   const [done, setDone] = React.useState(false);
+  const responsesRef = React.useRef<Array<{ q: string; picked: string; correct: boolean }>>([]);
 
   const q = QUESTIONS[Math.min(qi, TOTAL - 1)];
   const correctNow = picked !== null && q.opts[picked].correct;
@@ -55,9 +58,14 @@ export default function BaselinePage() {
     const correct = q.opts[i].correct;
     setPicked(i);
     if (correct) setStars((s) => s + 1);
+    responsesRef.current.push({ q: q.keyKey, picked: q.opts[i].id, correct });
     window.setTimeout(() => {
-      if (qi + 1 >= TOTAL) setDone(true);
-      else {
+      if (qi + 1 >= TOTAL) {
+        // Persist the baseline result (real score = correct answers) — no longer discarded.
+        const score = responsesRef.current.filter((r) => r.correct).length;
+        if (learnerId) void api.submitBaseline(learnerId, { score, total: TOTAL, responses: responsesRef.current });
+        setDone(true);
+      } else {
         setQi((n) => n + 1);
         setPicked(null);
       }
@@ -78,7 +86,7 @@ export default function BaselinePage() {
           </p>
           <button
             type="button"
-            onClick={() => router.push(`/onboarding/brain-review?name=${encodeURIComponent(name)}`)}
+            onClick={() => router.push(`/onboarding/brain-review?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`)}
             className="inline-flex items-center gap-2.5 rounded-full bg-gradient-primary px-8 py-4 text-lg font-bold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             {t("cta")} <ArrowRight className="size-5" aria-hidden />

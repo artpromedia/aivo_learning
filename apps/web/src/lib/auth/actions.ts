@@ -2,10 +2,17 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { and, eq } from "drizzle-orm";
 import type { Role } from "@/lib/contracts/types";
 import { MOCK_USERS, ROLE_DEFAULT_USER } from "./users";
 import { roleHome } from "./roles";
 import { SESSION_COOKIE, writeSession } from "./session";
+import { loginWithIdentity } from "./identity";
+import { demoLoginForRole } from "./demo-login";
+import { getDb } from "@/server/db/client";
+import { learners } from "@/server/db/schema";
+import { DEFAULT_TENANT_ID } from "@/server/core/rbac";
+import { normalizePin, verifyPin } from "@/server/core/learner-pin";
 
 const IMPERSONATOR_COOKIE = "aivo_impersonator";
 
@@ -24,18 +31,63 @@ async function setSession(userId: string, role: Role) {
   await writeSession({ userId, role });
 }
 
-/** Sign in as a role (adult grid + admin) → that role's app. */
+/**
+ * Sign in as a role (adult grid + admin) → that role's app.
+ *
+ * When identity-svc is configured AND demo credentials exist for the role, this
+ * performs a REAL login (storing the real access token + tenant UUID the BFF
+ * forwards to services). Otherwise it falls back to the Phase-1 demo session so
+ * local dev keeps working with zero auth infra.
+ */
 export async function signInWithRole(formData: FormData) {
   const requested = String(formData.get("role") ?? "") as Role;
   const role: Role = VALID_ROLES.has(requested) ? requested : "parent";
+
+  const baseUrl = typeof process !== "undefined" ? process.env.IDENTITY_SVC_URL : undefined;
+  const creds = demoLoginForRole(role);
+  if (baseUrl && creds) {
+    const result = await loginWithIdentity(baseUrl, creds.email, creds.password);
+    if (result.ok) {
+      await writeSession({ userId: result.userId, role: result.role, tenantId: result.tenantId, accessToken: result.accessToken });
+      redirect(roleHome(result.role));
+    }
+    // Login failed (bad creds / MFA / unreachable) → fall back to the demo session.
+  }
   await setSession(ROLE_DEFAULT_USER[role], role);
   redirect(roleHome(role));
 }
 
-/** Learner profile + PIN sign-in → the learner stage. */
-export async function signInLearner(formData: FormData) {
-  const profileId = String(formData.get("profileId") ?? "noah");
-  const userId = MOCK_USERS[profileId] ? profileId : "noah";
+/**
+ * Learner PIN sign-in → the learner stage.
+ *
+ * PIN-gated path (real): given a `learnerId` + `pin`, the PIN is verified against
+ * the learner's stored scrypt hash before a learner session is minted — so the kid
+ * signs in as their OWN real record, not a hardcoded demo profile. Returns
+ * `{ ok: false }` on a bad/missing PIN so the gate can show its error state.
+ *
+ * Legacy dev path: the demo profile chooser passes a `profileId` with no PIN; that
+ * still maps to a MOCK_USERS profile (dev-only chooser, gated in production).
+ */
+export async function signInLearner(formData: FormData): Promise<{ ok: false; error: string } | void> {
+  const learnerId = String(formData.get("learnerId") ?? formData.get("profileId") ?? "").trim();
+  const rawPin = formData.get("pin");
+
+  if (rawPin != null) {
+    const pin = normalizePin(rawPin);
+    if (!learnerId || !pin) return { ok: false, error: "bad_pin" };
+    const db = await getDb();
+    const [row] = await db
+      .select({ id: learners.id, pinHash: learners.pinHash })
+      .from(learners)
+      .where(and(eq(learners.id, learnerId), eq(learners.tenantId, DEFAULT_TENANT_ID)));
+    if (!row || !(await verifyPin(pin, row.pinHash))) return { ok: false, error: "bad_pin" };
+    await setSession(row.id, "learner");
+    redirect("/learner");
+    return;
+  }
+
+  // Legacy/dev demo chooser (no PIN) — MOCK_USERS profiles only.
+  const userId = MOCK_USERS[learnerId] ? learnerId : "noah";
   await setSession(userId, "learner");
   redirect("/learner");
 }

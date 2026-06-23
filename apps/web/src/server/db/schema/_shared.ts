@@ -45,6 +45,10 @@ export const learners = pgTable("learners", {
   // A per-learner override: when true, a family-wide cascade will NOT overwrite
   // this learner's language (e.g. one child in an immersion program).
   languageLocked: boolean("language_locked").notNull().default(false),
+  // Learner stage PIN (scrypt hash, never the raw PIN). Set during onboarding's
+  // Create-PIN step; verified by the kid-safe PIN gate before signing the learner
+  // into the stage. Null = no PIN set yet (gate denies until one exists).
+  pinHash: text("pin_hash"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });

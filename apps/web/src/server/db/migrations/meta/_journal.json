@@ -162,6 +162,27 @@
                         "when":  1782082623450,
                         "tag":  "0022_learner_adapters",
                         "breakpoints":  true
+                    },
+                    {
+                        "idx":  23,
+                        "version":  "7",
+                        "when":  1782082624450,
+                        "tag":  "0023_learner_pin",
+                        "breakpoints":  true
+                    },
+                    {
+                        "idx":  24,
+                        "version":  "7",
+                        "when":  1782082625450,
+                        "tag":  "0024_learner_assessments",
+                        "breakpoints":  true
+                    },
+                    {
+                        "idx":  25,
+                        "version":  "7",
+                        "when":  1782082626450,
+                        "tag":  "0025_learner_baselines",
+                        "breakpoints":  true
                     }
                 ]
 }
