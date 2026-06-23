@@ -13,10 +13,10 @@
       "fallbackToCacheTimeout": 0
     },
     "orientation": "default",
-    "icon": "../../apps/web/public/assets/aivo-logo-purple.png",
+    "icon": "./assets/aivo-logo-purple.png",
     "userInterfaceStyle": "light",
     "splash": {
-      "image": "../../apps/web/public/assets/cloud-coach.png",
+      "image": "./assets/cloud-coach.png",
       "resizeMode": "contain",
       "backgroundColor": "#FBFAFE"
     },
@@ -32,7 +32,7 @@
     "web": {
       "bundler": "metro",
       "output": "single",
-      "favicon": "../../apps/web/public/assets/aivo-logo-purple.png"
+      "favicon": "./assets/aivo-logo-purple.png"
     },
     "newArchEnabled": false,
     "plugins": [
