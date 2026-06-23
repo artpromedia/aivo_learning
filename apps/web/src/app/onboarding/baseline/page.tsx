@@ -7,6 +7,7 @@ import {
   Smile, Moon, Zap, Clock, VolumeX, ArrowDown, Maximize2, Leaf, Shield, AlertTriangle, Star,
   TreePine, Pause, Sparkles, Check, X, ArrowRight, type LucideIcon,
 } from "lucide-react";
+import * as api from "@/lib/api";
 import { cn } from "@/lib/cn";
 
 interface Opt { id: string; correct: boolean; icon: LucideIcon; color: string }
@@ -47,6 +48,7 @@ export default function BaselinePage() {
   const [stars, setStars] = React.useState(12);
   const [picked, setPicked] = React.useState<number | null>(null);
   const [done, setDone] = React.useState(false);
+  const responsesRef = React.useRef<Array<{ q: string; picked: string; correct: boolean }>>([]);
 
   const q = QUESTIONS[Math.min(qi, TOTAL - 1)];
   const correctNow = picked !== null && q.opts[picked].correct;
@@ -56,9 +58,14 @@ export default function BaselinePage() {
     const correct = q.opts[i].correct;
     setPicked(i);
     if (correct) setStars((s) => s + 1);
+    responsesRef.current.push({ q: q.keyKey, picked: q.opts[i].id, correct });
     window.setTimeout(() => {
-      if (qi + 1 >= TOTAL) setDone(true);
-      else {
+      if (qi + 1 >= TOTAL) {
+        // Persist the baseline result (real score = correct answers) — no longer discarded.
+        const score = responsesRef.current.filter((r) => r.correct).length;
+        if (learnerId) void api.submitBaseline(learnerId, { score, total: TOTAL, responses: responsesRef.current });
+        setDone(true);
+      } else {
         setQi((n) => n + 1);
         setPicked(null);
       }

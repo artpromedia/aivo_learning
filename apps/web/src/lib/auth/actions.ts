@@ -7,6 +7,8 @@ import type { Role } from "@/lib/contracts/types";
 import { MOCK_USERS, ROLE_DEFAULT_USER } from "./users";
 import { roleHome } from "./roles";
 import { SESSION_COOKIE, writeSession } from "./session";
+import { loginWithIdentity } from "./identity";
+import { demoLoginForRole } from "./demo-login";
 import { getDb } from "@/server/db/client";
 import { learners } from "@/server/db/schema";
 import { DEFAULT_TENANT_ID } from "@/server/core/rbac";
@@ -29,10 +31,28 @@ async function setSession(userId: string, role: Role) {
   await writeSession({ userId, role });
 }
 
-/** Sign in as a role (adult grid + admin) → that role's app. */
+/**
+ * Sign in as a role (adult grid + admin) → that role's app.
+ *
+ * When identity-svc is configured AND demo credentials exist for the role, this
+ * performs a REAL login (storing the real access token + tenant UUID the BFF
+ * forwards to services). Otherwise it falls back to the Phase-1 demo session so
+ * local dev keeps working with zero auth infra.
+ */
 export async function signInWithRole(formData: FormData) {
   const requested = String(formData.get("role") ?? "") as Role;
   const role: Role = VALID_ROLES.has(requested) ? requested : "parent";
+
+  const baseUrl = typeof process !== "undefined" ? process.env.IDENTITY_SVC_URL : undefined;
+  const creds = demoLoginForRole(role);
+  if (baseUrl && creds) {
+    const result = await loginWithIdentity(baseUrl, creds.email, creds.password);
+    if (result.ok) {
+      await writeSession({ userId: result.userId, role: result.role, tenantId: result.tenantId, accessToken: result.accessToken });
+      redirect(roleHome(result.role));
+    }
+    // Login failed (bad creds / MFA / unreachable) → fall back to the demo session.
+  }
   await setSession(ROLE_DEFAULT_USER[role], role);
   redirect(roleHome(role));
 }

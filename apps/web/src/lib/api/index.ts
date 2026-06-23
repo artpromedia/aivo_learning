@@ -113,6 +113,9 @@ export const createLearner = (input: { firstName: string; lastName?: string; gra
 /** Persist the learner's kid-safe stage PIN (hashed server-side). Parent/guardian only. */
 export const setLearnerPin = (learnerId: ID, pin: string) =>
   call<{ saved: true }>(`/api/parent/learners/${encodeURIComponent(learnerId)}/pin`, { method: "POST", body: JSON.stringify({ pin }) });
+/** Persist the learner's baseline ("discovery") quiz result so it isn't discarded. */
+export const submitBaseline = (learnerId: ID, result: { score: number; total: number; responses: unknown[] }) =>
+  call<{ saved: true }>(`/api/learners/${encodeURIComponent(learnerId)}/baseline`, { method: "POST", body: JSON.stringify(result) });
 /** Access-control predicate enforced before any learner-scoped read. */
 export const parentCanAccessLearner = (parentId: ID, learnerId: ID) =>
   ok<boolean>(fx.learners.some((l) => l.id === learnerId && l.guardianIds.includes(parentId)));
@@ -151,11 +154,11 @@ export const getIEPForLearner = async (id: ID): Promise<Result<IEP>> => {
     return unavailable<IEP>("SERVICE_UNREACHABLE", "Family IEP service is unreachable.", "AIVO-SVC-502");
   }
 };
-// Flipped → family-svc composite brain endpoint (brain_states → BrainProfile).
+// Web BFF/PGlite: BrainProfile derived from the learner's brain_states (when an
+// AI brain exists) + their saved parent assessment — so Brain Review renders a
+// real, learner-specific profile even for a brand-new web-DB learner.
 export const getBrainProfile = (id: ID) =>
-  viaService<BrainProfile, BrainProfile>(
-    "family", `/api/family/learners/${encodeURIComponent(id)}/brain`,
-    (w) => w, () => ok<BrainProfile>(fx.brain(id)));
+  call<BrainProfile>(`/api/brain/${encodeURIComponent(id)}/profile`);
 
 // ---------- Brain-Clone review gate (brain handoff PROMPT 3) → app server /api/brain/** ----------
 // The teach gate: only an approved|amended clone may teach. Regenerate RETURNS the clone to review

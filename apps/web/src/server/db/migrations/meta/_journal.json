@@ -176,6 +176,13 @@
                         "when":  1782082625450,
                         "tag":  "0024_learner_assessments",
                         "breakpoints":  true
+                    },
+                    {
+                        "idx":  25,
+                        "version":  "7",
+                        "when":  1782082626450,
+                        "tag":  "0025_learner_baselines",
+                        "breakpoints":  true
                     }
                 ]
 }
