@@ -30,10 +30,11 @@ const PRESENT: Record<string, { subject: string; surface: string }> = {
 };
 
 export function Tutors({ tablet }: { tablet?: boolean }) {
-  const { setScreen } = useApp();
-  // Roster + lock state come from the shared backend (@/lib/api) — same source as the web app.
+  const { setScreen, currentUser } = useApp();
+  // Roster + lock state come from the shared backend (@/lib/api) for the signed-in learner.
   const { theme } = useLearnerProfile();
-  const r = useData<Tutor[]>(() => api.listTutorsForLearner("ava"), [], []);
+  const learnerId = currentUser?.userId ?? "ava";
+  const r = useData<Tutor[]>(() => api.listTutorsForLearner(learnerId), [learnerId], []);
   const cols = tablet ? 4 : 2;
 
   return (

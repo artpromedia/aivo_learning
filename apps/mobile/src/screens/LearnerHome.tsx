@@ -3,6 +3,9 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT, RADIUS, HERO_WASH, HOMEWORK_WASH, JOURNEY_WASH, shadow, shadowPurple } from "@mobile/theme";
 import { useApp } from "@mobile/AppContext";
+import { api } from "@mobile/shared";
+import type { Learner } from "@mobile/shared";
+import { useData } from "@mobile/useData";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { speak } from "@mobile/speak";
@@ -18,11 +21,14 @@ const TRIO = [
 ];
 
 export function LearnerHome({ tablet }: { tablet?: boolean }) {
-  const { setScreen } = useApp();
+  const { setScreen, currentUser } = useApp();
   const { theme, a11y, audioFirst } = useLearnerProfile();
+  const learnerId = currentUser?.userId ?? "ava";
+  const learner = useData<Learner | undefined>(() => api.getLearner(learnerId), [learnerId], undefined as never);
+  const name = learner.data?.firstName ?? "friend";
   const hit = a11y.hitTarget;
   const cardStyle = { backgroundColor: theme.card, borderColor: theme.cardBorder };
-  const GREETING = "Hi Jordan! I'm Cloud. I'm so happy to see you. Tap a card to start learning.";
+  const GREETING = `Hi ${name}! I'm Cloud. I'm so happy to see you. Tap a card to start learning.`;
 
   // Audio-first: read the greeting aloud when the home opens.
   React.useEffect(() => { if (audioFirst) speak(GREETING); }, [audioFirst]);
@@ -30,7 +36,7 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
   const greeting = (
     <View style={[s.greetRow, tablet && { marginBottom: 20 }]}>
       <View style={{ flex: 1 }}>
-        <Text style={[s.hi, { color: theme.text }, tablet && { fontSize: 40 }]}>Hi Jordan! ☁️</Text>
+        <Text style={[s.hi, { color: theme.text }, tablet && { fontSize: 40 }]}>Hi {name}! ☁️</Text>
         <Text style={[s.hiSub, { color: theme.textMuted }]}>I'm Cloud. I'm so happy to see you!</Text>
         <Pressable onPress={() => speak(GREETING)} accessibilityRole="button"
           style={[s.speak, cardStyle, audioFirst && { backgroundColor: theme.accent, borderColor: theme.accent }, { minHeight: Math.min(hit, 52) }]}>
