@@ -8,8 +8,11 @@ import { DataState } from "@mobile/components/StateKit";
 import { Avatar } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
 
-/** Parent messages — REAL: thread list (listConversations) → a thread (listMessages) + send (sendMessage). */
-export function ParentMessages() {
+/**
+ * Shared messages for every adult role — listConversations is user-scoped, so the same screen
+ * serves parent / teacher / caregiver / therapist. Thread → listMessages + sendMessage (compose).
+ */
+export function Messages() {
   const threads = useData<Conversation[]>(() => api.listConversations(), [], []);
   const [open, setOpen] = React.useState<{ id: string; name: string } | null>(null);
 
