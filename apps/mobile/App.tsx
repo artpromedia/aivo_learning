@@ -30,6 +30,7 @@ import { StandardPage } from "@mobile/screens/StandardPage";
 import { LearnerDetail } from "@mobile/screens/LearnerDetail";
 import { CareTeam } from "@mobile/screens/CareTeam";
 import { CaregiverHome } from "@mobile/screens/CaregiverHome";
+import { ParentHome } from "@mobile/screens/ParentHome";
 import { Billing } from "@mobile/screens/Billing";
 import { ChangePassword } from "@mobile/screens/ChangePassword";
 
@@ -93,6 +94,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     screen === "billing" ? <Billing tablet={tablet} /> :
     screen === "change-password" ? <ChangePassword tablet={tablet} /> :
     role === "caregiver" && screen === "home" ? <CaregiverHome tablet={tablet} /> :
+    role === "parent" && (screen === "home" || screen === "learners") ? <ParentHome tablet={tablet} /> :
     <StandardPage tablet={tablet} />;
   const header = (
     <View style={s.adultBar}>
