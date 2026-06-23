@@ -504,14 +504,30 @@ export const reviewLessonCheck = (id: ID, reviewer: "curriculum" | "accessibilit
 export const publishLesson = (id: ID) =>
   call<{ published: boolean; blocked?: string }>(`/api/content/lesson/${encodeURIComponent(id)}/publish`, { method: "POST", body: "{}" });
 
-// ---------- Bucket B mutations (mock — settle successfully after LATENCY) ----------
-// account / security
-export const updateProfile = (_patch: { name?: string; email?: string; phone?: string }) => ok<{ updated: true }>({ updated: true });
-export const changePassword = (_current: string, _next: string) => ok<{ changed: true }>({ changed: true });
-export const setupTwoFactor = () => ok<{ secret: string; otpauthUrl: string }>({ secret: "JBSWY3DPEHPK3PXP", otpauthUrl: "otpauth://totp/AIVO?secret=JBSWY3DPEHPK3PXP&issuer=AIVO" });
+// ---------- Bucket B mutations ----------
+// account / security — flipped → identity-svc (real argon2 / TOTP / session store)
+export const updateProfile = (patch: { name?: string; email?: string; phone?: string }) =>
+  viaServiceWrite<{ user: { id: string; name: string; email: string; role: string } }, { updated: true }>(
+    "identity", "/api/auth/profile", { method: "PUT", body: { name: patch.name, email: patch.email } },
+    () => ({ updated: true }), () => ok<{ updated: true }>({ updated: true }));
+export const changePassword = (current: string, next: string) =>
+  viaServiceWrite<{ success: true }, { changed: true }>(
+    "identity", "/api/auth/password", { method: "PUT", body: { currentPassword: current, newPassword: next } },
+    () => ({ changed: true }), () => ok<{ changed: true }>({ changed: true }));
+export const setupTwoFactor = () =>
+  viaServiceWrite<{ base32Secret: string; otpauthUrl: string }, { secret: string; otpauthUrl: string }>(
+    "identity", "/api/auth/mfa/totp/enroll", { method: "POST", body: {} },
+    (w) => ({ secret: w.base32Secret, otpauthUrl: w.otpauthUrl }),
+    () => ok<{ secret: string; otpauthUrl: string }>({ secret: "JBSWY3DPEHPK3PXP", otpauthUrl: "otpauth://totp/AIVO?secret=JBSWY3DPEHPK3PXP&issuer=AIVO" }));
 export const setTwoFactor = (enabled: boolean) => ok<{ enabled: boolean }>({ enabled });
-export const signOutSession = (_sessionId: ID) => ok<{ signedOut: true }>({ signedOut: true });
-export const signOutAllSessions = () => ok<{ signedOut: true }>({ signedOut: true });
+export const signOutSession = (sessionId: ID) =>
+  viaServiceWrite<{ revoked: true }, { signedOut: true }>(
+    "identity", `/api/auth/sessions/${encodeURIComponent(sessionId)}`, { method: "DELETE" },
+    () => ({ signedOut: true }), () => ok<{ signedOut: true }>({ signedOut: true }));
+export const signOutAllSessions = () =>
+  viaServiceWrite<{ revoked: true }, { signedOut: true }>(
+    "identity", "/api/auth/sessions/revoke-all", { method: "POST", body: {} },
+    () => ({ signedOut: true }), () => ok<{ signedOut: true }>({ signedOut: true }));
 export const connectAccount = (provider: string) => ok<{ connected: true; provider: string }>({ connected: true, provider });
 export const disconnectAccount = (provider: string) => ok<{ disconnected: true; provider: string }>({ disconnected: true, provider });
 export const inviteGuardian = (_email: string, _role: string) => ok<{ sent: true }>({ sent: true });
