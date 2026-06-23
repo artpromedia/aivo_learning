@@ -32,12 +32,27 @@ const PROFILES = [
  * from Auth.dc.html.
  */
 export function Login() {
-  const { login } = useApp();
+  const { login, signIn } = useApp();
   const [mode, setMode] = React.useState<"adult" | "learner">("adult");
   const [role, setRole] = React.useState<Role>("parent");
   const [view, setView] = React.useState<"signin" | "onboarding" | "pin" | "invite" | "mfa" | "forgot" | "reset" | "signup">("signin");
   const [profile, setProfile] = React.useState(PROFILES[0]);
+  const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
+  const [submitting, setSubmitting] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
   const label = ADULT_ROLES.find((r) => r.role === role)?.label ?? "Parent";
+
+  // Real sign-in: POST email/password → token. The server decides the role (the picker above is
+  // only a cosmetic label + the SSO-demo fallback). On success the context flips authRole and this
+  // screen unmounts.
+  const onSignIn = React.useCallback(async () => {
+    if (submitting) return;
+    setError(null);
+    setSubmitting(true);
+    const res = await signIn(email.trim(), password);
+    if (!res.ok) { setError(res.message); setSubmitting(false); }
+  }, [email, password, submitting, signIn]);
 
   if (view === "onboarding") return <Onboarding onDone={() => login("parent")} onCancel={() => setView("signin")} />;
   if (view === "pin") return <PinGate name={profile.name} bg={profile.bg} img={profile.img} onUnlock={() => login("learner")} onExit={() => setView("signin")} />;
@@ -97,16 +112,17 @@ export function Login() {
             </View>
 
             <Text style={s.fieldLabel}>Email</Text>
-            <TextInput defaultValue="parent@example.com" autoCapitalize="none" keyboardType="email-address" placeholderTextColor={C.slateMutedLight} style={s.input} />
+            <TextInput value={email} onChangeText={setEmail} editable={!submitting} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" placeholder="you@example.com" placeholderTextColor={C.slateMutedLight} style={s.input} />
             <Text style={s.helper}>Use the email address associated with your AIVO Learning account.</Text>
 
             <Text style={[s.fieldLabel, { marginTop: 12 }]}>Password</Text>
-            <TextInput defaultValue="supersecret123" secureTextEntry style={s.input} />
+            <TextInput value={password} onChangeText={setPassword} editable={!submitting} secureTextEntry textContentType="password" placeholder="Your password" placeholderTextColor={C.slateMutedLight} style={s.input} />
             <Pressable hitSlop={8} onPress={() => setView("forgot")}><Text style={s.forgot}>Forgot password?</Text></Pressable>
 
-            <Pressable onPress={() => setView("mfa")} accessibilityRole="button" style={[s.cta, shadowPurple(12)]}>
+            {error ? <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text> : null}
+            <Pressable onPress={onSignIn} disabled={submitting} accessibilityRole="button" style={[s.cta, shadowPurple(12), submitting && { opacity: 0.7 }]}>
               <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
-                <Text style={s.ctaText}>Sign in as {label}</Text>
+                <Text style={s.ctaText}>{submitting ? "Signing in…" : `Sign in as ${label}`}</Text>
               </LinearGradient>
             </Pressable>
 
@@ -166,6 +182,7 @@ const s = StyleSheet.create({
   input: { borderWidth: 1, borderColor: C.slateBorderSoft, backgroundColor: C.slateSurface, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 48, fontSize: 15, color: C.slateInk, fontWeight: "600" },
   helper: { fontSize: 12, color: C.slateMutedLight, marginTop: 6 },
   forgot: { color: C.primary, fontWeight: "800", fontSize: 14, marginTop: 10 },
+  error: { color: "#DC2626", fontWeight: "700", fontSize: 13.5, marginTop: 12, textAlign: "center" },
   cta: { borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 18 },
   ctaGrad: { height: 54, alignItems: "center", justifyContent: "center" },
   ctaText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 18 },
