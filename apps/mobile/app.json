@@ -23,7 +23,8 @@
       "**/*"
     ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.aivo.mobile"
     },
     "android": {
       "package": "com.aivo.mobile"
@@ -42,7 +43,15 @@
             "kotlinVersion": "1.9.25"
           }
         }
-      ]
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "AIVO uses your photos so you can upload homework to work through together.",
+          "cameraPermission": "AIVO uses the camera so you can snap a photo of your homework."
+        }
+      ],
+      "expo-secure-store"
     ],
     "extra": {
       "eas": {

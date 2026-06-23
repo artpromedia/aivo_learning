@@ -5,8 +5,9 @@ import { PinPad } from "@mobile/components/PinPad";
 
 const CLOUD = require("@assets/cloud-coach.png");
 
-/** Kid-safe PIN entry shown after a learner profile is chosen. Any 4 digits unlock (demo). */
-export function PinGate({ name, bg, img, onUnlock, onExit }: { name: string; bg: string; img?: number; onUnlock: () => void; onExit: () => void }) {
+/** Kid-safe PIN entry. The entered code is passed to onUnlock for real verification (identity-svc);
+ *  errors (wrong/locked PIN) surface via the `error` prop. */
+export function PinGate({ name, bg, img, onUnlock, error, onExit }: { name: string; bg: string; img?: number; onUnlock: (pin: string) => void; error?: string; onExit: () => void }) {
   return (
     <View style={s.wrap}>
       <View style={s.top}>
@@ -23,6 +24,7 @@ export function PinGate({ name, bg, img, onUnlock, onExit }: { name: string; bg:
         <Text style={s.sub}>Type your 4 numbers to open your learning space.</Text>
         <View style={{ height: 18 }} />
         <PinPad onComplete={onUnlock} />
+        {error ? <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text> : null}
         <Text style={s.forgot}>Forgot your PIN? <Text style={{ color: C.primary }}>Ask a grown-up</Text></Text>
       </View>
     </View>
@@ -46,4 +48,5 @@ const s = StyleSheet.create({
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 28, color: C.ink, marginTop: 6 },
   sub: { fontSize: 14, color: C.muted, textAlign: "center", marginTop: 4, fontFamily: FONT.body },
   forgot: { fontSize: 13, color: C.muted, fontWeight: "700", marginTop: 22 },
+  error: { color: "#DC2626", fontWeight: "800", fontSize: 13.5, marginTop: 14, textAlign: "center" },
 });

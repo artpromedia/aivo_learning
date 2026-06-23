@@ -1,6 +1,6 @@
 import * as React from "react";
 import type { Role } from "@mobile/shared";
-import { signIn as authSignIn, signOut as authSignOut, restoreSession, type AuthUser, type SignInResult } from "@mobile/auth";
+import { signIn as authSignIn, pinLogin as authPinLogin, signOut as authSignOut, restoreSession, type AuthUser, type SignInResult } from "@mobile/auth";
 
 export type Scenario = "populated" | "empty" | "error";
 
@@ -16,9 +16,10 @@ interface AppState {
   signIn: (email: string, password: string) => Promise<SignInResult>;
   /** Demo/dev role entry (SSO, invite preview) — no real session or token. */
   login: (r: Role) => void;
-  /** Learner entry: sets the chosen learner's id as currentUser (role=learner) so every learner
-   *  screen reads real per-learner data. (Demo PIN flow; real PIN verification is a follow-up.) */
+  /** Learner entry (demo fallback): sets the chosen learner's id as currentUser (role=learner). */
   loginLearner: (learnerId: string) => void;
+  /** Real learner PIN sign-in (identity-svc via BFF); falls back to demo entry when unconfigured. */
+  signInLearner: (parentId: string, learnerId: string, pin: string) => Promise<SignInResult>;
   logout: () => void;
   role: Role; // convenience: authRole ?? "learner" (never read before login)
   screen: string;
@@ -63,11 +64,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setAuthRole("learner");
     setScreen("home");
   }, []);
+  const signInLearner = React.useCallback(async (parentId: string, learnerId: string, pin: string) => {
+    const res = await authPinLogin(parentId, learnerId, pin);
+    if (res.ok) { setCurrentUser(res.user); setAuthRole("learner"); setScreen("home"); return res; }
+    // Demo fallback: identity-svc unconfigured (network/503) → enter as the picked learner.
+    if (res.status === 0 || res.status === 503) {
+      const user: AuthUser = { userId: learnerId, role: "learner" };
+      setCurrentUser(user); setAuthRole("learner"); setScreen("home");
+      return { ok: true, user } as SignInResult;
+    }
+    return res; // real failure (wrong PIN, locked) → surface to the screen
+  }, []);
   const logout = React.useCallback(() => { void authSignOut(); setCurrentUser(null); setAuthRole(null); setScreen("home"); }, []);
 
   const value = React.useMemo<AppState>(
-    () => ({ authRole, currentUser, signIn, login, loginLearner, logout, role: authRole ?? "learner", screen, setScreen, detail, setDetail, stageTutor, setStageTutor, scenario, setScenario }),
-    [authRole, currentUser, signIn, login, loginLearner, logout, screen, detail, stageTutor, scenario],
+    () => ({ authRole, currentUser, signIn, login, loginLearner, signInLearner, logout, role: authRole ?? "learner", screen, setScreen, detail, setDetail, stageTutor, setStageTutor, scenario, setScenario }),
+    [authRole, currentUser, signIn, login, loginLearner, signInLearner, logout, screen, detail, stageTutor, scenario],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

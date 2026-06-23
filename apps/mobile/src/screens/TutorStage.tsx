@@ -51,7 +51,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   const ask = async (signal: string) => {
     if (!signal.trim() || thinking) return;
     setThinking(true);
-    const res = await api.tutorTurn(learnerId, { tutorId: stageTutor, subject: "ela", signal });
+    const res = await api.tutorTurn(learnerId, { tutorId: stageTutor, signal });
     setThinking(false);
     setReply(res.status === "success" && res.data?.utterance ? res.data.utterance : FALLBACK_REPLY);
   };

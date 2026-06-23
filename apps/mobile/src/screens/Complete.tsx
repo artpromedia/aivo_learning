@@ -6,13 +6,17 @@ import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { XpAwardResult } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
-import { useData } from "@mobile/useData";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { useTranslations } from "@mobile/i18n";
 import { Bob } from "@mobile/components/Bob";
 import { Card, GradientButton, HeadingText } from "@mobile/components/ui";
 
 const CLOUD = require("@assets/cloud-coach.png");
+
+// Idempotency guard: award a lesson's XP at most once per learner+tutor within an app session
+// (a per-lessonRun key on the backend is the robust fix).
+const awardedThisSession = new Set<string>();
+const awardedResults = new Map<string, XpAwardResult>();
 
 /** Growth ring (the tablet panel), drawn with an SVG stroke arc. */
 function GrowthRing({ pct }: { pct: number }) {
@@ -37,14 +41,21 @@ function GrowthRing({ pct }: { pct: number }) {
  * totals — a per-lessonRun idempotency key is a follow-up.)
  */
 export function Complete({ tablet }: { tablet?: boolean }) {
-  const { setScreen, currentUser } = useApp();
+  const { setScreen, currentUser, stageTutor } = useApp();
   const { theme } = useLearnerProfile();
   const t = useTranslations("mobile.learner.complete");
   const recap = t.raw<string[]>("recap") || [];
   const learnerId = currentUser?.userId ?? "liam";
-  const award = useData<XpAwardResult | undefined>(() => api.awardXp(learnerId, "lesson_completed", 12), [learnerId], undefined as never);
-
-  const xp = award.data;
+  // Award XP once per lesson completion; guarded so returning to this screen doesn't re-award.
+  const [xp, setXp] = React.useState<XpAwardResult | null>(() => awardedResults.get(`${learnerId}:${stageTutor}`) ?? null);
+  React.useEffect(() => {
+    const key = `${learnerId}:${stageTutor}`;
+    if (awardedThisSession.has(key)) { setXp(awardedResults.get(key) ?? null); return; }
+    awardedThisSession.add(key);
+    api.awardXp(learnerId, "lesson_completed", 12).then((r) => {
+      if (r.status === "success" && r.data) { setXp(r.data); awardedResults.set(key, r.data); }
+    });
+  }, [learnerId, stageTutor]);
   const stars = xp?.xpAwarded ?? 12;
   const level = xp?.level;
   const newBadges = xp?.newBadges ?? [];

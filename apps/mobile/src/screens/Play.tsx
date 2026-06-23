@@ -3,7 +3,7 @@ import { View, Text, Pressable, ScrollView, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { QuestWorld, QuestProgress, ShopItem, EngagementState } from "@mobile/shared";
+import type { QuestWorld, QuestProgress, ShopItem, EngagementState, Challenge, LeaderboardEntry } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
@@ -37,6 +37,8 @@ export function Play({ tablet }: { tablet?: boolean }) {
   const worlds = useData<QuestWorld[]>(() => api.listQuestWorlds(), [], []);
   const progress = useData<QuestProgress[]>(() => api.listQuestProgress(learnerId), [learnerId], []);
   const shop = useData<ShopItem[]>(() => api.listShopItems(), [], []);
+  const challenges = useData<Challenge[]>(() => api.listChallenges(learnerId), [learnerId], []);
+  const leaderboard = useData<LeaderboardEntry[]>(() => api.getLeaderboard(learnerId), [learnerId], []);
   const [owned, setOwned] = React.useState<Set<string>>(new Set());
   const [banner, setBanner] = React.useState<{ text: string; tone: "ok" | "warn" } | null>(null);
   const bannerTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -129,32 +131,67 @@ export function Play({ tablet }: { tablet?: boolean }) {
       )}
 
       {tab === "challenges" && (
-        <View style={[s.emptyCard, card]}>
-          <Text style={{ fontSize: 34 }}>⚡</Text>
-          <Text style={[s.emptyTitle, { color: theme.text }]}>Challenges are coming soon!</Text>
-          <Text style={[s.emptyBody, { color: theme.textMuted }]}>Team up with friends to solve puzzles together. Check back soon. 💜</Text>
-        </View>
+        <DataState<Challenge[]> r={challenges}>
+          {(list) => list.length ? (
+            <View style={{ gap: 12 }}>
+              {list.map((c) => (
+                <View key={c.id} style={[s.world, card]}>
+                  <LinearGradient colors={["#F59E0B", "#D97706"] as const} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.worldBanner}>
+                    <Text style={{ fontSize: 30 }}>⚡</Text>
+                  </LinearGradient>
+                  <View style={{ flex: 1, justifyContent: "center" }}>
+                    <Text style={[s.worldName, { color: theme.text }]} numberOfLines={1}>{c.title}</Text>
+                    <Text style={[s.worldSub, { color: theme.textMuted }]} numberOfLines={1}>
+                      {c.challengeType}{c.subject ? ` · ${c.subject}` : ""}{c.status ? ` · ${c.status}` : ""}
+                    </Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          ) : (
+            <View style={[s.emptyCard, card]}>
+              <Text style={{ fontSize: 34 }}>⚡</Text>
+              <Text style={[s.emptyTitle, { color: theme.text }]}>No challenges yet</Text>
+              <Text style={[s.emptyBody, { color: theme.textMuted }]}>Ask a grown-up to start a challenge with a friend or sibling! 💜</Text>
+            </View>
+          )}
+        </DataState>
       )}
 
       {tab === "leaderboard" && (
-        <View style={{ gap: 12 }}>
-          <View style={[s.statRow, card]}>
-            <Text style={s.statRank}>⭐</Text>
-            <Text style={[s.statName, { color: theme.text }]}>Your stars</Text>
-            <Text style={[s.statVal, { color: theme.accent }]}>{state.data?.xp ?? 0} XP</Text>
-          </View>
-          <View style={[s.statRow, card]}>
-            <Text style={s.statRank}>🗺️</Text>
-            <Text style={[s.statName, { color: theme.text }]}>Quests completed</Text>
-            <Text style={[s.statVal, { color: theme.accent }]}>{questsDone}</Text>
-          </View>
-          <View style={[s.statRow, card]}>
-            <Text style={s.statRank}>🔥</Text>
-            <Text style={[s.statName, { color: theme.text }]}>Day streak</Text>
-            <Text style={[s.statVal, { color: theme.accent }]}>{state.data?.streakDays ?? 0}</Text>
-          </View>
-          <Text style={[s.lbNote, { color: theme.textMuted }]}>It's not about winning — keep growing at your own pace! 💜</Text>
-        </View>
+        <DataState<LeaderboardEntry[]> r={leaderboard}>
+          {(list) => list.length ? (
+            <View style={{ gap: 10 }}>
+              {list.map((e, i) => (
+                <View key={e.learnerId} style={[s.statRow, card, e.learnerId === learnerId && { borderColor: theme.accent, borderWidth: 2 }]}>
+                  <Text style={s.statRank}>{["🥇", "🥈", "🥉"][i] ?? `${i + 1}`}</Text>
+                  <Text style={[s.statName, { color: theme.text }]} numberOfLines={1}>{e.name || (e.learnerId === learnerId ? "You" : "Learner")}</Text>
+                  <Text style={[s.statVal, { color: theme.accent }]}>{e.totalXp} XP</Text>
+                </View>
+              ))}
+              <Text style={[s.lbNote, { color: theme.textMuted }]}>It's not about winning — cheer each other on! 💜</Text>
+            </View>
+          ) : (
+            <View style={{ gap: 12 }}>
+              <View style={[s.statRow, card]}>
+                <Text style={s.statRank}>⭐</Text>
+                <Text style={[s.statName, { color: theme.text }]}>Your stars</Text>
+                <Text style={[s.statVal, { color: theme.accent }]}>{state.data?.xp ?? 0} XP</Text>
+              </View>
+              <View style={[s.statRow, card]}>
+                <Text style={s.statRank}>🗺️</Text>
+                <Text style={[s.statName, { color: theme.text }]}>Quests completed</Text>
+                <Text style={[s.statVal, { color: theme.accent }]}>{questsDone}</Text>
+              </View>
+              <View style={[s.statRow, card]}>
+                <Text style={s.statRank}>🔥</Text>
+                <Text style={[s.statName, { color: theme.text }]}>Day streak</Text>
+                <Text style={[s.statVal, { color: theme.accent }]}>{state.data?.streakDays ?? 0}</Text>
+              </View>
+              <Text style={[s.lbNote, { color: theme.textMuted }]}>It's not about winning — keep growing at your own pace! 💜</Text>
+            </View>
+          )}
+        </DataState>
       )}
     </View>
   );

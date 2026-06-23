@@ -13,7 +13,7 @@ import type {
   Conversation, Message, Report, Recommendation, TeamMember, Invite,
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
   Tutor, LessonRun, Notification, ActivityEvent, ParentAssessment, EngagementState,
-  HomeworkAssignment, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult,
+  HomeworkAssignment, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
   Kpi, AdminUser, DistrictRow, RosterStudent, ID,
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
   Personalization, LoraTrainResult,
@@ -185,6 +185,13 @@ export const awardXp = (learnerId: ID, eventType: string, xpAmount: number) =>
   viaServiceWrite<XpAwardResult, XpAwardResult>(
     "engagement", "/api/engagement/xp/award", { method: "POST", body: { learnerId, eventType, xpAmount } },
     (w) => w, () => ok<XpAwardResult>({ xpAwarded: xpAmount, totalXp: xpAmount, level: 1, newBadges: [] }));
+export const listChallenges = (learnerId: ID) =>
+  viaService<Challenge[], Challenge[]>("engagement", `/api/engagement/challenges/learner/${encodeURIComponent(learnerId)}`, (w) => (Array.isArray(w) ? w : []), () => ok<Challenge[]>([]));
+/** Family (siblings) leaderboard — XP per sibling, ranked. */
+export const getLeaderboard = (learnerId: ID) =>
+  viaService<LeaderboardEntry[] | { leaderboard?: LeaderboardEntry[] }, LeaderboardEntry[]>(
+    "engagement", `/api/engagement/siblings/${encodeURIComponent(learnerId)}/leaderboard`,
+    (w) => (Array.isArray(w) ? w : (w?.leaderboard ?? [])), () => ok<LeaderboardEntry[]>([]));
 
 /** One agentic tutor turn → POST /api/brain/{learnerId}/turn. Real call (not a
  * fixture): the returned utterance is generated in the learner's chosen language.

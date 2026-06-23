@@ -70,6 +70,18 @@ const SUBJECT_TO_TUTOR: Record<string, string> = {
   coding: "pixel",
   speech: "echo",
   sel: "harmony",
+  geography: "atlas",
+  music: "cadence",
+  pe: "vigor",
+  pe_health: "vigor",
+  languages: "lingua",
+  world_languages: "lingua",
+  stem: "forge",
+  stem_engineering: "forge",
+  life_skills: "compass",
+  executive_function: "compass",
+  creative: "muse",
+  creative_arts: "muse",
 };
 
 interface CalendarEventBody {

@@ -83,6 +83,43 @@ export async function signIn(email: string, password: string): Promise<SignInRes
   return { ok: true, user };
 }
 
+/** Learner PIN sign-in: verify the kid's PIN (identity-svc /api/auth/pin-login via the BFF) and
+ *  persist the learner session token. parentId = the family's parent user id. */
+export async function pinLogin(parentId: string, learnerId: string, pin: string): Promise<SignInResult> {
+  let res: Response;
+  try {
+    res = await fetch(apiUrl("/api/bff/identity/api/auth/pin-login"), {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ parentId, learnerId, pin }),
+    });
+  } catch {
+    return { ok: false, status: 0, message: "Network error — check your connection." };
+  }
+  const body = (await res.json().catch(() => null)) as
+    | { user?: { id: string; learnerId?: string; name?: string; tenantId?: string }; accessToken?: string; error?: string }
+    | null;
+  if (!res.ok || !body?.accessToken || !body.user) {
+    const message =
+      res.status === 401 ? "That PIN didn't match — try again."
+      : res.status === 429 ? "Too many tries — take a short break, then try again."
+      : res.status === 404 ? "No PIN set yet — ask a grown-up to set one up."
+      : "Couldn't sign in — try again.";
+    return { ok: false, status: res.status, message };
+  }
+  accessToken = body.accessToken;
+  const user: AuthUser = { userId: body.user.learnerId ?? body.user.id, role: "learner", tenantId: body.user.tenantId };
+  try {
+    await Promise.all([
+      SecureStore.setItemAsync(TOKEN_KEY, accessToken),
+      SecureStore.setItemAsync(USER_KEY, JSON.stringify(user)),
+    ]);
+  } catch {
+    /* keep the token in memory for this session */
+  }
+  return { ok: true, user };
+}
+
 /** Clear the session token from memory + secure storage. */
 export async function signOut(): Promise<void> {
   accessToken = null;

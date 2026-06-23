@@ -365,6 +365,8 @@ export interface QuestProgress { id: ID; learnerId: ID; questId: ID; status: "LO
 export interface ShopItem { id: ID; name: string; category: string; coinPrice: number; gemPrice: number; levelRequired: number; isFree: boolean }
 export interface BreakActivity { type: string; name: string; description: string; durationSeconds: number; trigger?: string }
 export interface XpAwardResult { xpAwarded: number; totalXp: number; level: number; xpForNext?: number; coinsAwarded?: number; gemsAwarded?: number; newBadges: string[] }
+export interface Challenge { id: ID; title: string; challengeType: string; subject?: string; status?: string; inviteCode?: string }
+export interface LeaderboardEntry { learnerId: ID; name?: string; totalXp: number; rank?: number }
 
 // ---------- notifications ----------
 export interface Notification {
