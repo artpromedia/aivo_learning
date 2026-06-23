@@ -847,7 +847,12 @@ export const listAccountSessions = () =>
   viaService<{ sessions: AccountSession[] }, AccountSession[]>(
     "identity", "/api/auth/sessions",
     (w) => w.sessions ?? [],
-    () => unavailable<AccountSession[]>("IDENTITY_SERVICE_UNCONFIGURED", "Account sessions are unavailable.", "AIVO-IDENTITY-503"));
+    // Reached only in local demo/dev (viaService gates the fallback on NEXT_PUBLIC_ALLOW_FIXTURE_FALLBACK);
+    // prod still surfaces a real error when identity-svc is down.
+    () => ok<AccountSession[]>([
+      { id: "sess-this-device", createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), expiresAt: new Date(Date.now() + 22 * 60 * 60 * 1000).toISOString(), current: true },
+      { id: "sess-phone", createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(), expiresAt: new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toISOString() },
+    ]));
 
 export const updateProfile = (patch: { name?: string; email?: string; phone?: string }) =>
   viaServiceWrite<{ user: { id: string; name: string; email: string; role: string } }, { updated: true }>(
