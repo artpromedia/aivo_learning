@@ -107,6 +107,12 @@ export const listLearnersForParent = async (parentId: ID) => {
 // Flipped → family-svc learner detail (real learner record).
 export const getLearner = (id: ID) =>
   viaService<Learner, Learner | undefined>("family", `/api/family/learners/${encodeURIComponent(id)}/detail`, (w) => w, () => ok<Learner | undefined>(fx.learners.find((l) => l.id === id)));
+/** Onboarding "Add learner" → creates a real, guardian-scoped learner record (web BFF/PGlite). */
+export const createLearner = (input: { firstName: string; lastName?: string; grade?: string; iep?: string }) =>
+  call<Learner>("/api/parent/learners", { method: "POST", body: JSON.stringify(input) });
+/** Persist the learner's kid-safe stage PIN (hashed server-side). Parent/guardian only. */
+export const setLearnerPin = (learnerId: ID, pin: string) =>
+  call<{ saved: true }>(`/api/parent/learners/${encodeURIComponent(learnerId)}/pin`, { method: "POST", body: JSON.stringify({ pin }) });
 /** Access-control predicate enforced before any learner-scoped read. */
 export const parentCanAccessLearner = (parentId: ID, learnerId: ID) =>
   ok<boolean>(fx.learners.some((l) => l.id === learnerId && l.guardianIds.includes(parentId)));
@@ -905,12 +911,13 @@ export const createCalendarEvent = (evt: { title: string; date: string; kind?: s
     "family", "/api/family/calendar", { method: "POST", body: evt },
     (w) => ({ id: w.id, title: w.title, date: w.date, kind: w.kind }),
     () => ok<{ id: ID } & typeof evt>({ id: `evt-${Date.now()}`, ...evt }));
-// onboarding brain review
-export const sendContextToAivo = (text: string) =>
+// onboarding brain review — both writes carry the learner id so the context /
+// change-request is attributable to the learner whose brain is under review.
+export const sendContextToAivo = (learnerId: ID, text: string) =>
   viaServiceWrite<{ sent: true }, { sent: true }>(
-    "family", "/api/family/aivo-context", { method: "POST", body: { text } },
+    "family", "/api/family/aivo-context", { method: "POST", body: { learnerId, text } },
     () => ({ sent: true }), () => ok<{ sent: true }>({ sent: true }));
-export const submitChangeRequest = (text: string) =>
+export const submitChangeRequest = (learnerId: ID, text: string) =>
   viaServiceWrite<{ submitted: true }, { submitted: true }>(
-    "family", "/api/family/change-request", { method: "POST", body: { text } },
+    "family", "/api/family/change-request", { method: "POST", body: { learnerId, text } },
     () => ({ submitted: true }), () => ok<{ submitted: true }>({ submitted: true }));

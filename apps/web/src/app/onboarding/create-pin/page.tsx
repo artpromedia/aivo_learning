@@ -5,19 +5,37 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Lock, Check, ArrowRight } from "lucide-react";
+import * as api from "@/lib/api";
 import { PinDots, PinKeypad } from "@/components/onboarding/PinPad";
 
 export default function CreatePinPage() {
   const t = useTranslations("onboarding.createPin");
   const params = useSearchParams();
-  const name = params.get("name") ?? "Liam";
+  const learnerId = params.get("learnerId") ?? "";
+  const name = params.get("name") ?? "your child";
+  const qs = `learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`;
 
   const [stage, setStage] = React.useState<"create" | "confirm" | "done">("create");
   const [pin, setPin] = React.useState("");
   const [confirm, setConfirm] = React.useState("");
   const [err, setErr] = React.useState(false);
+  const [saveErr, setSaveErr] = React.useState(false);
 
   const cur = stage === "confirm" ? confirm : pin;
+
+  const confirmPin = async (v: string) => {
+    setConfirm(v);
+    setSaveErr(false);
+    const res = await api.setLearnerPin(learnerId, v);
+    if (res.status === "success") {
+      setStage("done");
+    } else {
+      setConfirm("");
+      setPin("");
+      setStage("create");
+      setSaveErr(true);
+    }
+  };
 
   const press = (d: string) => {
     if (stage === "create") {
@@ -33,8 +51,7 @@ export default function CreatePinPage() {
       const v = confirm + d;
       if (v.length === 4) {
         if (v === pin) {
-          setConfirm(v);
-          setStage("done");
+          void confirmPin(v);
         } else {
           setConfirm("");
           setPin("");
@@ -70,8 +87,9 @@ export default function CreatePinPage() {
             <p className="mx-auto mb-[26px] mt-2 max-w-sm text-[15px] leading-relaxed text-muted">
               {stage === "confirm" ? t("confirmSubtitle") : t("createSubtitle", { name })}
             </p>
-            <PinDots filled={cur.length} shake={err && stage === "create"} />
+            <PinDots filled={cur.length} shake={(err || saveErr) && stage === "create"} />
             {err && <div className="mb-4 text-[13.5px] font-bold text-red-600">{t("mismatch")}</div>}
+            {saveErr && <div className="mb-4 text-[13.5px] font-bold text-red-600">{t("saveError")}</div>}
             <PinKeypad onPress={press} onDelete={del} />
           </div>
         ) : (
@@ -87,7 +105,7 @@ export default function CreatePinPage() {
             </div>
             <div className="flex flex-col gap-2.5">
               <Link
-                href={`/onboarding/pin-gate?name=${encodeURIComponent(name)}`}
+                href={`/onboarding/pin-gate?${qs}`}
                 className="flex items-center justify-center gap-2.5 rounded-full bg-gradient-primary px-6 py-4 text-lg font-bold text-white shadow-purple"
               >
                 {t("enterStage")} <ArrowRight className="size-5" aria-hidden />

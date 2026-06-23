@@ -8,12 +8,11 @@ import { ChevronLeft, Lock } from "lucide-react";
 import { signInLearner } from "@/lib/auth/actions";
 import { PinDots, PinKeypad } from "@/components/onboarding/PinPad";
 
-const CORRECT = "1234";
-
 export default function PinGatePage() {
   const t = useTranslations("onboarding.pinGate");
   const params = useSearchParams();
-  const name = params.get("name") ?? "Liam";
+  const learnerId = params.get("learnerId") ?? "";
+  const name = params.get("name") ?? "your child";
 
   const [pin, setPin] = React.useState("");
   const [err, setErr] = React.useState(false);
@@ -22,23 +21,25 @@ export default function PinGatePage() {
   const press = (d: string) => {
     if (pin.length >= 4 || pending) return;
     const v = pin + d;
-    if (v.length === 4) {
-      if (v === CORRECT) {
-        setPin(v);
-        setErr(false);
-        const fd = new FormData();
-        fd.set("profileId", "noah");
-        startTransition(() => {
-          void signInLearner(fd);
-        });
-      } else {
+    if (v.length < 4) {
+      setPin(v);
+      setErr(false);
+      return;
+    }
+    // Full PIN entered → verify against the learner's stored hash. signInLearner
+    // redirects to the stage on success, or returns { ok:false } on a wrong PIN.
+    setPin(v);
+    setErr(false);
+    const fd = new FormData();
+    fd.set("learnerId", learnerId);
+    fd.set("pin", v);
+    startTransition(async () => {
+      const res = await signInLearner(fd);
+      if (res && res.ok === false) {
         setPin("");
         setErr(true);
       }
-    } else {
-      setPin(v);
-      setErr(false);
-    }
+    });
   };
   const del = () => setPin((p) => p.slice(0, -1));
 
@@ -61,7 +62,6 @@ export default function PinGatePage() {
         <div className="w-[420px] max-w-full text-center">
           <img src="/assets/cloud-coach.png" alt="" className="mx-auto h-[130px] w-auto animate-floaty" aria-hidden />
           <div className="mt-1.5 flex items-center justify-center gap-2.5">
-            <img src="/assets/avatar-noah.png" alt="" className="size-[34px] rounded-full object-cover" />
             <span className="font-heading text-lg font-semibold text-muted">{t("hi", { name })}</span>
           </div>
           <h1 className="mb-1.5 mt-2 font-heading text-[30px] font-bold text-ink">{t("title")}</h1>

@@ -1,5 +1,5 @@
 import { and, arrayContains, eq, inArray } from "drizzle-orm";
-import { authorize, guard, ok } from "@/server/core/http";
+import { authorize, fail, guard, ok } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { learners, iepProfiles } from "@/server/db/schema";
 import type { FunctioningLevel, Learner } from "@/lib/contracts/types";
@@ -32,6 +32,37 @@ function gradeBand(grade: string): string {
   return "9-12";
 }
 
+/** AddLearner grade-band choice → a representative `grade` string the readers understand. */
+const GRADE_FROM_BAND: Record<string, string> = {
+  preK: "PreK",
+  k2: "Grade 1",
+  g35: "Grade 4",
+  g68: "Grade 7",
+  g912: "Grade 10",
+};
+
+function toLearnerDto(row: {
+  id: string;
+  firstName: string;
+  lastName: string;
+  grade: string;
+  functioningLevel: string;
+  guardianIds: string[];
+}, hasIep: boolean): Learner {
+  return {
+    id: row.id,
+    firstName: row.firstName,
+    lastName: row.lastName,
+    age: gradeAge(row.grade),
+    gradeBand: gradeBand(row.grade),
+    functioningLevel: LEVEL[row.functioningLevel] ?? 1,
+    status: hasIep ? "active" : "setup_needed",
+    streakDays: 0,
+    hasIep,
+    guardianIds: row.guardianIds,
+  };
+}
+
 /** GET /api/parent/learners - signed-in parent's scoped learner roster. */
 export async function GET() {
   return guard(async () => {
@@ -59,19 +90,43 @@ export async function GET() {
       : [];
     const learnersWithIep = new Set(ieps.map((row) => row.learnerId));
 
-    const data: Learner[] = rows.map((row) => ({
-      id: row.id,
-      firstName: row.firstName,
-      lastName: row.lastName,
-      age: gradeAge(row.grade),
-      gradeBand: gradeBand(row.grade),
-      functioningLevel: LEVEL[row.functioningLevel] ?? 1,
-      status: learnersWithIep.has(row.id) ? "active" : "setup_needed",
-      streakDays: 0,
-      hasIep: learnersWithIep.has(row.id),
-      guardianIds: row.guardianIds,
-    }));
+    const data: Learner[] = rows.map((row) => toLearnerDto(row, learnersWithIep.has(row.id)));
 
     return ok(data);
+  });
+}
+
+/**
+ * POST /api/parent/learners — create a learner under the signed-in guardian.
+ *
+ * The onboarding "Add learner" step calls this so the child is a real, persisted
+ * record (scoped to the actor's tenant + guardianIds) that the rest of the flow —
+ * assessment, brain review, PIN, the learner stage — threads by id. No fixture.
+ */
+export async function POST(req: Request) {
+  return guard(async () => {
+    const auth = await authorize("brain:write");
+    if (auth instanceof NextResponse) return auth;
+
+    const body = (await req.json().catch(() => null)) as
+      | { firstName?: string; lastName?: string; grade?: string; iep?: string }
+      | null;
+    const firstName = String(body?.firstName ?? "").trim();
+    if (!firstName) return fail("INVALID_NAME", "A first name is required", 400);
+
+    const grade = GRADE_FROM_BAND[String(body?.grade ?? "")] ?? "Grade 3";
+    const db = await getDb();
+    const [row] = await db
+      .insert(learners)
+      .values({
+        tenantId: auth.actor.tenantId,
+        firstName,
+        lastName: String(body?.lastName ?? "").trim(),
+        grade,
+        guardianIds: [auth.actor.id],
+      })
+      .returning();
+
+    return ok(toLearnerDto(row, false));
   });
 }

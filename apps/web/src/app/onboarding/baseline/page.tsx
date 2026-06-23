@@ -40,7 +40,8 @@ export default function BaselinePage() {
   const t = useTranslations("onboarding.baseline");
   const router = useRouter();
   const params = useSearchParams();
-  const name = params.get("name") ?? "Liam";
+  const learnerId = params.get("learnerId") ?? "";
+  const name = params.get("name") ?? "your child";
 
   const [qi, setQi] = React.useState(0);
   const [stars, setStars] = React.useState(12);
@@ -78,7 +79,7 @@ export default function BaselinePage() {
           </p>
           <button
             type="button"
-            onClick={() => router.push(`/onboarding/brain-review?name=${encodeURIComponent(name)}`)}
+            onClick={() => router.push(`/onboarding/brain-review?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`)}
             className="inline-flex items-center gap-2.5 rounded-full bg-gradient-primary px-8 py-4 text-lg font-bold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             {t("cta")} <ArrowRight className="size-5" aria-hidden />

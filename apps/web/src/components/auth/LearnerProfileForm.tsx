@@ -62,7 +62,7 @@ export function LearnerProfileForm() {
         </span>
       </div>
 
-      <form action={signInLearner} className="mt-6 flex flex-col items-center">
+      <form action={async (fd) => { await signInLearner(fd); }} className="mt-6 flex flex-col items-center">
         <input type="hidden" name="profileId" value={profile} />
         <p className="mb-3 font-heading text-[15px] font-semibold text-slate-700">{t("enterPin")}</p>
         <div className="mb-4 flex items-center gap-4" aria-hidden>

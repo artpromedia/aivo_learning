@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Sparkles, Lock, ArrowRight } from "lucide-react";
+import * as api from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/primitives/Button";
 import { FieldError } from "@/components/states/FieldError";
@@ -23,9 +24,27 @@ export default function AddLearnerPage() {
   const [grade, setGrade] = React.useState<string>("");
   const [iep, setIep] = React.useState<string>("");
   const [touched, setTouched] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
+  const [learnerId, setLearnerId] = React.useState<string | null>(null);
+  const [submitError, setSubmitError] = React.useState(false);
 
   const canSubmit = name.trim().length > 0;
   const nameError = touched && !canSubmit;
+
+  const submit = async () => {
+    setTouched(true);
+    if (!canSubmit || busy) return;
+    setBusy(true);
+    setSubmitError(false);
+    const res = await api.createLearner({ firstName: name.trim(), grade, iep });
+    setBusy(false);
+    if (res.status === "success" && res.data) {
+      setLearnerId(res.data.id);
+      setPhase("done");
+    } else {
+      setSubmitError(true);
+    }
+  };
 
   const steps: Step[] = [
     { label: t("steps.aboutYou"), state: "done" },
@@ -141,15 +160,13 @@ export default function AddLearnerPage() {
             <Button
               shape="rounded"
               fullWidth
-              disabled={!canSubmit}
+              disabled={!canSubmit || busy}
               rightIcon={<ArrowRight className="size-[18px]" aria-hidden />}
-              onClick={() => {
-                setTouched(true);
-                if (canSubmit) setPhase("done");
-              }}
+              onClick={submit}
             >
-              {ta("cta")}
+              {busy ? ta("creating") : ta("cta")}
             </Button>
+            {submitError && <FieldError>{ta("createError")}</FieldError>}
             <p className="mt-3.5 text-center text-[13px]">
               <Link href="/parent/home" className="font-bold text-muted">
                 {t("back")}
@@ -169,7 +186,9 @@ export default function AddLearnerPage() {
               shape="rounded"
               rightIcon={<ArrowRight className="size-[18px]" aria-hidden />}
               onClick={() =>
-                router.push(`/onboarding/assessment?name=${encodeURIComponent(name.trim())}`)
+                router.push(
+                  `/onboarding/assessment?learnerId=${encodeURIComponent(learnerId ?? "")}&name=${encodeURIComponent(name.trim())}`,
+                )
               }
             >
               {ta("startAssessment")}

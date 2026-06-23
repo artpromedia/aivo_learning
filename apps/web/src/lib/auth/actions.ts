@@ -2,10 +2,15 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { and, eq } from "drizzle-orm";
 import type { Role } from "@/lib/contracts/types";
 import { MOCK_USERS, ROLE_DEFAULT_USER } from "./users";
 import { roleHome } from "./roles";
 import { SESSION_COOKIE, writeSession } from "./session";
+import { getDb } from "@/server/db/client";
+import { learners } from "@/server/db/schema";
+import { DEFAULT_TENANT_ID } from "@/server/core/rbac";
+import { normalizePin, verifyPin } from "@/server/core/learner-pin";
 
 const IMPERSONATOR_COOKIE = "aivo_impersonator";
 
@@ -32,10 +37,37 @@ export async function signInWithRole(formData: FormData) {
   redirect(roleHome(role));
 }
 
-/** Learner profile + PIN sign-in → the learner stage. */
-export async function signInLearner(formData: FormData) {
-  const profileId = String(formData.get("profileId") ?? "noah");
-  const userId = MOCK_USERS[profileId] ? profileId : "noah";
+/**
+ * Learner PIN sign-in → the learner stage.
+ *
+ * PIN-gated path (real): given a `learnerId` + `pin`, the PIN is verified against
+ * the learner's stored scrypt hash before a learner session is minted — so the kid
+ * signs in as their OWN real record, not a hardcoded demo profile. Returns
+ * `{ ok: false }` on a bad/missing PIN so the gate can show its error state.
+ *
+ * Legacy dev path: the demo profile chooser passes a `profileId` with no PIN; that
+ * still maps to a MOCK_USERS profile (dev-only chooser, gated in production).
+ */
+export async function signInLearner(formData: FormData): Promise<{ ok: false; error: string } | void> {
+  const learnerId = String(formData.get("learnerId") ?? formData.get("profileId") ?? "").trim();
+  const rawPin = formData.get("pin");
+
+  if (rawPin != null) {
+    const pin = normalizePin(rawPin);
+    if (!learnerId || !pin) return { ok: false, error: "bad_pin" };
+    const db = await getDb();
+    const [row] = await db
+      .select({ id: learners.id, pinHash: learners.pinHash })
+      .from(learners)
+      .where(and(eq(learners.id, learnerId), eq(learners.tenantId, DEFAULT_TENANT_ID)));
+    if (!row || !(await verifyPin(pin, row.pinHash))) return { ok: false, error: "bad_pin" };
+    await setSession(row.id, "learner");
+    redirect("/learner");
+    return;
+  }
+
+  // Legacy/dev demo chooser (no PIN) — MOCK_USERS profiles only.
+  const userId = MOCK_USERS[learnerId] ? learnerId : "noah";
   await setSession(userId, "learner");
   redirect("/learner");
 }

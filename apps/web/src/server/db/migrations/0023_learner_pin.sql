@@ -1,0 +1,1 @@
+ALTER TABLE "learners" ADD COLUMN "pin_hash" text;

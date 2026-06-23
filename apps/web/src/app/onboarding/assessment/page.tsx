@@ -17,8 +17,6 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { FieldError } from "@/components/states/FieldError";
 
-const LEARNER_ID = "liam";
-
 const ICONS: Record<string, LucideIcon> = {
   math: Calculator, reading: BookOpen, writing: PenLine, science: FlaskConical, social: Users, coding: Code2,
   booksStories: BookOpen, building: Blocks, artDrawing: Palette, music: Music, space: Rocket, sports: Trophy,
@@ -53,10 +51,11 @@ export default function AssessmentPage() {
   const tRoot = useTranslations("onboarding");
   const router = useRouter();
   const params = useSearchParams();
-  const name = params.get("name") ?? "Liam";
+  const learnerId = params.get("learnerId") ?? "";
+  const name = params.get("name") ?? "your child";
   const urlStep = Math.min(Math.max(parseInt(params.get("step") ?? "1", 10) || 1, 1), TOTAL);
 
-  const loaded = useResult(() => api.getOrCreateParentAssessment(LEARNER_ID), [LEARNER_ID]);
+  const loaded = useResult(() => api.getOrCreateParentAssessment(learnerId), [learnerId]);
   const [answers, setAnswers] = React.useState<Answers>({});
   const [step, setStep] = React.useState(urlStep);
   const [errors, setErrors] = React.useState<Set<string>>(new Set());
@@ -72,6 +71,21 @@ export default function AssessmentPage() {
     router.replace(`/onboarding/assessment?${sp.toString()}`, { scroll: false });
   };
 
+  if (!learnerId) {
+    return (
+      <div className="theme-cool font-rounded grid min-h-screen place-items-center bg-canvas-cool px-6">
+        <div className="w-full max-w-md">
+          <ErrorState
+            title={t("noLearnerTitle")}
+            body={t("noLearnerBody")}
+            onRetry={() => router.push("/onboarding/learner/new")}
+            retryLabel={t("noLearnerCta")}
+            onGetHelp={() => undefined}
+          />
+        </div>
+      </div>
+    );
+  }
   if (loaded.status === "loading") {
     return (
       <div className="theme-cool font-rounded grid min-h-screen place-items-center bg-canvas-cool px-6">
@@ -120,7 +134,7 @@ export default function AssessmentPage() {
     setSaveState("saving");
     const sectionData: Answers = {};
     section.questions.forEach((q) => (sectionData[q.id] = answers[q.id]));
-    const res = await api.patchAssessmentSection(LEARNER_ID, section.key, sectionData);
+    const res = await api.patchAssessmentSection(learnerId, section.key, sectionData);
     setSaveState(res.status === "success" ? "saved" : "error");
     if (res.status !== "success") return;
     if (step < TOTAL) {
@@ -129,7 +143,7 @@ export default function AssessmentPage() {
       setUrlStep(next);
       window.scrollTo({ top: 0 });
     } else {
-      router.push(`/onboarding/baseline?name=${encodeURIComponent(name)}`);
+      router.push(`/onboarding/baseline?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`);
     }
   };
 
