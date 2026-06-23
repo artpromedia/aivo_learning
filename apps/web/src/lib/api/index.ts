@@ -400,12 +400,15 @@ export async function completeLessonStageSession(
 }
 
 // ---------- assessment ----------
-// Flipped → family-svc (parent_assessments.responses).
+// The single shared learner instrument, served to whichever role is signed in:
+// the parent (onboarding) and an invited teacher / caregiver / therapist all read
+// and write the SAME assessment for the same child. The web route keys each row by
+// the caller's id + role (server-side), so AIVO builds the brain from consistent,
+// comparable multi-rater input. (Replaces the parent-only family-svc blob.)
 export const getOrCreateParentAssessment = (id: ID) =>
-  viaService<ParentAssessment, ParentAssessment>("family", `/api/family/learners/${encodeURIComponent(id)}/assessment`, (w) => w, () => ok<ParentAssessment>(fx.assessment(id)));
-// Flipped → family-svc (saves the section's answers).
+  call<ParentAssessment>(`/api/assessments/${encodeURIComponent(id)}`);
 export const patchAssessmentSection = (id: ID, section: string, data: unknown) =>
-  viaServiceWrite<unknown, { saved: true }>("family", `/api/family/learners/${encodeURIComponent(id)}/assessment/${encodeURIComponent(section)}`, { method: "PATCH", body: data }, () => ({ saved: true }), () => ok<{ saved: true }>({ saved: true }));
+  call<{ saved: true }>(`/api/assessments/${encodeURIComponent(id)}/${encodeURIComponent(section)}`, { method: "PATCH", body: JSON.stringify(data) });
 
 // ---------- messaging ---------- (flipped → comms-svc)
 export const listConversations = () =>

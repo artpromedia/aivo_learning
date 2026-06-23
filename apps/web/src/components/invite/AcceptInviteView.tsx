@@ -141,12 +141,12 @@ function InviteBody({
   const roleLabel = tr(shownRole);
   const needsAccount = shownRole === "parent" || shownRole === "caregiver";
 
-  const accept = () => {
-    api.respondToInvite(token, true);
+  const accept = async () => {
+    await api.respondToInvite(token, true);
     setScreen("accepted");
   };
-  const confirmDecline = () => {
-    api.respondToInvite(token, false);
+  const confirmDecline = async () => {
+    await api.respondToInvite(token, false);
     setScreen("declined");
   };
 
@@ -181,6 +181,17 @@ function InviteBody({
   }
 
   if (screen === "accepted") {
+    // Teacher / caregiver / therapist were invited to support the child — route
+    // them to provide their assessment (the SAME shared instrument the parent
+    // filled out), so AIVO gets consistent multi-rater input. The teacher→parent
+    // account-claim flow keeps its account-setup CTA.
+    const canAssess = (shownRole === "teacher" || shownRole === "therapist" || shownRole === "caregiver") && !!invite.learnerId;
+    const primaryHref = canAssess
+      ? `/assessment/${encodeURIComponent(invite.learnerId)}?name=${encodeURIComponent(invite.learnerName)}`
+      : needsAccount
+        ? "/signup"
+        : roleHome(shownRole);
+    const primaryLabel = canAssess ? t("provideAssessmentCta") : needsAccount ? t("setupCta") : t("dashboardCta");
     return (
       <div className="w-full max-w-[480px] animate-pop-in rounded-[26px] bg-white px-8 py-9 text-center shadow-[0_24px_60px_-28px_rgba(124,58,237,0.3)]">
         <div className="mx-auto mb-3.5 grid size-[74px] place-items-center rounded-full bg-emerald-50">
@@ -191,14 +202,19 @@ function InviteBody({
           {t("acceptedBody", { learner: invite.learnerName, role: roleLabel.toLowerCase(), inviter: invite.inviterName })}
         </p>
         <p className="mx-auto mt-2 max-w-sm text-[13.5px] leading-relaxed text-muted-faint">
-          {needsAccount ? t("needsAccountNote") : t("hasAccountNote")}
+          {canAssess ? t("assessNote", { learner: invite.learnerName }) : needsAccount ? t("needsAccountNote") : t("hasAccountNote")}
         </p>
         <Link
-          href={needsAccount ? "/signup" : roleHome(shownRole)}
+          href={primaryHref}
           className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-[16px] bg-gradient-primary font-heading text-[17px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
-          {needsAccount ? t("setupCta") : t("dashboardCta")} <ArrowRight className="size-[18px]" aria-hidden />
+          {primaryLabel} <ArrowRight className="size-[18px]" aria-hidden />
         </Link>
+        {canAssess && (
+          <Link href={roleHome(shownRole)} className="mt-2.5 inline-block text-[14px] font-extrabold text-muted">
+            {t("skipToDashboard")}
+          </Link>
+        )}
       </div>
     );
   }

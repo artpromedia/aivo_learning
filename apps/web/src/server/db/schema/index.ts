@@ -17,3 +17,4 @@ export * from "./billing";
 export * from "./transition";
 export * from "./residency";
 export * from "./personalization";
+export * from "./assessments";

@@ -169,6 +169,13 @@
                         "when":  1782082624450,
                         "tag":  "0023_learner_pin",
                         "breakpoints":  true
+                    },
+                    {
+                        "idx":  24,
+                        "version":  "7",
+                        "when":  1782082625450,
+                        "tag":  "0024_learner_assessments",
+                        "breakpoints":  true
                     }
                 ]
 }
