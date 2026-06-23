@@ -37,6 +37,10 @@ import { Messages } from "@mobile/screens/Messages";
 import { TeacherHome } from "@mobile/screens/TeacherHome";
 import { TherapistHome } from "@mobile/screens/TherapistHome";
 import { RoleReports } from "@mobile/screens/RoleReports";
+import { TherapistSessions } from "@mobile/screens/TherapistSessions";
+import { TherapistGoals } from "@mobile/screens/TherapistGoals";
+import { TeacherSyllabus } from "@mobile/screens/TeacherSyllabus";
+import { GuardianProgress } from "@mobile/screens/GuardianProgress";
 import { Billing } from "@mobile/screens/Billing";
 import { ChangePassword } from "@mobile/screens/ChangePassword";
 
@@ -100,13 +104,17 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     screen === "billing" ? <Billing tablet={tablet} /> :
     screen === "change-password" ? <ChangePassword tablet={tablet} /> :
     screen === "messages" ? <Messages /> :
+    (role === "parent" || role === "caregiver") && screen === "progress" ? <GuardianProgress /> :
+    (role === "parent" || role === "caregiver") && screen === "calendar" ? <ParentCalendar /> :
     role === "caregiver" && screen === "home" ? <CaregiverHome tablet={tablet} /> :
     role === "parent" && (screen === "home" || screen === "learners") ? <ParentHome tablet={tablet} /> :
-    role === "parent" && screen === "calendar" ? <ParentCalendar /> :
     role === "parent" && screen === "reports" ? <ParentReports /> :
     role === "teacher" && (screen === "home" || screen === "students") ? <TeacherHome /> :
+    role === "teacher" && screen === "syllabus" ? <TeacherSyllabus /> :
     role === "teacher" && screen === "reports" ? <RoleReports /> :
     role === "therapist" && (screen === "home" || screen === "students") ? <TherapistHome /> :
+    role === "therapist" && screen === "sessions" ? <TherapistSessions /> :
+    role === "therapist" && screen === "iep" ? <TherapistGoals /> :
     role === "therapist" && screen === "reports" ? <RoleReports /> :
     <StandardPage tablet={tablet} />;
   const header = (

@@ -1,9 +1,18 @@
 import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
-import type { Kpi, RosterStudent, Report } from "@mobile/shared";
+import type { Kpi, RosterStudent, Report, Session, IEPGoal, MasteryMap } from "@mobile/shared";
 import { Avatar, Tag, Card } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
+
+const barColor = (v: number) => (v >= 75 ? C.teal : v >= 60 ? C.blue : v >= 40 ? C.amber : C.pink);
+const time = (iso: string) => {
+  const d = new Date(iso);
+  const h = d.getHours();
+  const ap = h >= 12 ? "PM" : "AM";
+  return `${((h + 11) % 12) + 1}:${String(d.getMinutes()).padStart(2, "0")} ${ap}`;
+};
+const day = (iso: string) => new Date(iso).toDateString();
 
 /** KPI cards (teacher/therapist dashboards). */
 export function KpiStrip({ kpis }: { kpis: Kpi[] }) {
@@ -37,9 +46,7 @@ export function RosterList({ students, onOpen }: { students: RosterStudent[]; on
                   <Text style={s.name} numberOfLines={1}>{st.name}</Text>
                   {st.hasIep ? <Tag label="IEP" tone="info" /> : null}
                 </View>
-                <Text style={s.meta} numberOfLines={1}>
-                  {st.focus} · {st.nextSession ? st.nextSession : st.lastActive}
-                </Text>
+                <Text style={s.meta} numberOfLines={1}>{st.focus} · {st.nextSession ? st.nextSession : st.lastActive}</Text>
               </View>
               <Tag label={`${st.masteryPct}%`} tone={masteryTone(st.masteryPct)} />
               <Icon name="chevron" size={16} color={C.muted} />
@@ -53,7 +60,6 @@ export function RosterList({ students, onOpen }: { students: RosterStudent[]; on
 
 const reportTone: Record<Report["type"], "ok" | "warn" | "info"> = { progress: "ok", iep: "info", subject: "info", therapy: "ok", assessment: "warn" };
 const reportLabel: Record<Report["type"], string> = { progress: "Progress", iep: "IEP", subject: "Subject", therapy: "Therapy", assessment: "Assessment" };
-const fmtDate = (iso: string) => new Date(iso).toDateString();
 
 /** Generated-report cards (shared by teacher/therapist reports). */
 export function ReportList({ reports }: { reports: Report[] }) {
@@ -64,12 +70,89 @@ export function ReportList({ reports }: { reports: Report[] }) {
           <View style={s.row}>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={s.name} numberOfLines={2}>{r.title}</Text>
-              <Text style={s.meta}>Generated {fmtDate(r.generatedAt)}</Text>
+              <Text style={s.meta}>Generated {day(r.generatedAt)}</Text>
             </View>
             <Tag label={reportLabel[r.type]} tone={reportTone[r.type]} />
           </View>
         </Card>
       ))}
+    </View>
+  );
+}
+
+const kindTone: Record<string, "ok" | "warn" | "info"> = { ai_lesson: "info", therapy: "ok", meeting: "warn", assessment: "warn" };
+
+/** Session/agenda cards (therapist sessions). */
+export function SessionList({ sessions }: { sessions: Session[] }) {
+  return (
+    <View style={{ gap: 10 }}>
+      {sessions.map((e) => (
+        <Card key={e.id}>
+          <View style={s.row}>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={s.name} numberOfLines={1}>{e.title}</Text>
+              <Text style={s.meta} numberOfLines={1}>
+                {day(e.startsAt)} · {time(e.startsAt)}–{time(e.endsAt)}{e.focus ? ` · ${e.focus}` : ""}
+              </Text>
+            </View>
+            <Tag label={e.kind.replace("_", " ")} tone={kindTone[e.kind] ?? "info"} />
+          </View>
+        </Card>
+      ))}
+    </View>
+  );
+}
+
+const goalTone: Record<IEPGoal["status"], "ok" | "warn" | "info"> = { on_track: "ok", review_due: "warn", completed: "info" };
+
+/** IEP/therapy goal cards with a progress bar. */
+export function GoalList({ goals }: { goals: IEPGoal[] }) {
+  return (
+    <View style={{ gap: 12 }}>
+      {goals.map((g) => (
+        <Card key={g.id}>
+          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+            <Text style={s.goalTitle} numberOfLines={2}>{g.title}</Text>
+            <Tag label={g.status.replace("_", " ")} tone={goalTone[g.status]} />
+          </View>
+          <Text style={s.meta}>{g.description}</Text>
+          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 10, marginBottom: 6 }}>
+            <Text style={[s.pct, { color: barColor(g.progressPct) }]}>{g.progressPct}%</Text>
+            <Text style={s.meta}>{g.sessionsDone}/{g.sessionsTotal} sessions · review {g.nextReview}</Text>
+          </View>
+          <View style={s.track}><View style={[s.fill, { width: `${g.progressPct}%`, backgroundColor: barColor(g.progressPct) }]} /></View>
+        </Card>
+      ))}
+    </View>
+  );
+}
+
+const masteryLabel: Record<string, string> = { new: "Emerging", building: "Building", on_grade: "On grade", advanced: "Advanced" };
+
+/** Overall + per-subject mastery (guardian progress). */
+export function MasteryView({ mastery }: { mastery: MasteryMap }) {
+  return (
+    <View style={{ gap: 14 }}>
+      <Card>
+        <Text style={s.cardHead}>Overall mastery</Text>
+        <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 10, marginVertical: 6 }}>
+          <Text style={s.bigPct}>{mastery.overallPct}%</Text>
+          <Text style={s.delta}>▲ {mastery.deltaPct}% vs last period</Text>
+        </View>
+        <View style={s.track}><View style={[s.fill, { width: `${mastery.overallPct}%`, backgroundColor: C.teal }]} /></View>
+      </Card>
+      <Card>
+        <Text style={s.cardHead}>By subject</Text>
+        {mastery.bySubject.map((b, i) => (
+          <View key={b.subject} style={{ paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: C.divider }}>
+            <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 7 }}>
+              <Text style={s.subjName}>{b.subject.toUpperCase()} · {masteryLabel[b.level] ?? b.level}</Text>
+              <Text style={[s.pct, { color: barColor(b.pct) }]}>{b.pct}%</Text>
+            </View>
+            <View style={s.track}><View style={[s.fill, { width: `${b.pct}%`, backgroundColor: barColor(b.pct) }]} /></View>
+          </View>
+        ))}
+      </Card>
     </View>
   );
 }
@@ -83,4 +166,12 @@ const s = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 11 },
   name: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 15, color: C.ink },
   meta: { fontSize: 12.5, color: C.muted, marginTop: 2 },
+  goalTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 15, color: C.ink, flex: 1 },
+  pct: { fontWeight: "800", fontSize: 14 },
+  track: { height: 8, borderRadius: 999, backgroundColor: C.slateBorderSoft, overflow: "hidden" },
+  fill: { height: 8, borderRadius: 999 },
+  cardHead: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16, color: C.ink, marginBottom: 6 },
+  bigPct: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 34, color: C.ink },
+  delta: { fontSize: 12.5, color: C.teal, fontWeight: "800", marginBottom: 6 },
+  subjName: { fontWeight: "800", fontSize: 13, color: C.ink2 },
 });
