@@ -6,7 +6,7 @@
     "scheme": "aivo",
     "version": "1.0.0",
     "runtimeVersion": {
-      "policy": "fingerprint"
+      "policy": "appVersion"
     },
     "updates": {
       "url": "https://u.expo.dev/6e49f707-4aec-471a-ad49-9039f277963f",
