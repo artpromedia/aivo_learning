@@ -26,7 +26,7 @@ import type {
   AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
 } from "../contracts/types";
 import * as fx from "./fixtures";
-import { viaService, viaServiceWrite } from "./wire/transport";
+import { viaService, viaServiceWrite, fixtureFallbackEnabled } from "./wire/transport";
 import { apiUrl, authHeaders } from "./wire/base";
 import { adaptPlans, adaptSubscription, type PlanCatalogWire, type SubscriptionWire } from "./wire/billing";
 import { adaptConversations, adaptMessages, adaptNotifications, type ThreadsWire, type MessagesWire, type NotificationsWire } from "./wire/comms";
@@ -133,9 +133,10 @@ export const getIEPForLearner = async (id: ID): Promise<Result<IEP>> => {
       }),
     ]);
     if (pr.status === 503) {
-      return unavailable<IEP>("SERVICE_UNCONFIGURED", "Family IEP service is not configured.", "AIVO-SVC-503");
+      return fixtureFallbackEnabled()
+        ? resolve<IEP>(fx.iep(id), fx.iepEmpty(id)) // local demo/dev → fixture
+        : unavailable<IEP>("SERVICE_UNCONFIGURED", "Family IEP service is not configured.", "AIVO-SVC-503");
     }
-    if (pr.status === 503) return resolve<IEP>(fx.iep(id), fx.iepEmpty(id)); // unconfigured → fixture
     if (!pr.ok) return { status: "error", error: { code: `SVC_${pr.status}`, message: "family IEP request failed", ref: `AIVO-SVC-${pr.status}` } };
     const progress = (await pr.json()) as IepProgressWire;
     const profile = pf.ok ? ((await pf.json()) as IepProfileWire) : null;

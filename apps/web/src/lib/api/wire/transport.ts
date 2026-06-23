@@ -6,7 +6,7 @@
 import type { Result } from "@/lib/contracts/types";
 import { apiUrl, authHeaders } from "./base";
 
-function fixtureFallbackEnabled(): boolean {
+export function fixtureFallbackEnabled(): boolean {
   try {
     const next = typeof process !== "undefined" && process.env.NEXT_PUBLIC_ALLOW_FIXTURE_FALLBACK;
     const expo = typeof process !== "undefined" && process.env.EXPO_PUBLIC_ALLOW_FIXTURE_FALLBACK;
