@@ -1,11 +1,31 @@
 /**
- * Surface-flip transport (M4). Calls the migrated service through the BFF and adapts its native
- * response into the frontend's Result<T> envelope. When the service is unconfigured (BFF 503) or
- * unreachable from this context (SSR/relative fetch), it falls back to the supplied fixture — so a
- * flipped surface degrades to its mock instead of breaking, and the env gate stays in one place.
+ * Service transport. Calls a migrated service through the BFF and adapts its native response into
+ * the frontend Result<T> envelope. Fixture fallback is opt-in only for local demo/dev runs via
+ * NEXT_PUBLIC_ALLOW_FIXTURE_FALLBACK or EXPO_PUBLIC_ALLOW_FIXTURE_FALLBACK.
  */
 import type { Result } from "@/lib/contracts/types";
 import { apiUrl, authHeaders } from "./base";
+
+function fixtureFallbackEnabled(): boolean {
+  try {
+    const next = typeof process !== "undefined" && process.env.NEXT_PUBLIC_ALLOW_FIXTURE_FALLBACK;
+    const expo = typeof process !== "undefined" && process.env.EXPO_PUBLIC_ALLOW_FIXTURE_FALLBACK;
+    return ["1", "true", "yes"].includes(String(next || expo || "").toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
+function serviceError<T>(svc: string, status: number, code: string, message?: string): Result<T> {
+  return {
+    status: "error",
+    error: {
+      code,
+      message: message || `${svc} request failed`,
+      ref: `AIVO-SVC-${status}`,
+    },
+  };
+}
 
 export async function viaService<W, T>(
   svc: string,
@@ -17,17 +37,19 @@ export async function viaService<W, T>(
   try {
     res = await fetch(apiUrl(`/api/bff/${svc}${path}`), { headers: { accept: "application/json", ...authHeaders() } });
   } catch {
-    return fallback();
+    if (fixtureFallbackEnabled()) return fallback();
+    return serviceError<T>(svc, 502, "SERVICE_UNREACHABLE", `Could not reach "${svc}"`);
   }
-  if (res.status === 503) {
-    const body = (await res.json().catch(() => null)) as { error?: { code?: string } } | null;
-    if (body?.error?.code === "SERVICE_UNCONFIGURED") return fallback();
+  if (res.status === 502 || res.status === 503) {
+    const body = (await res.json().catch(() => null)) as { error?: { code?: string; message?: string } } | null;
+    const code = body?.error?.code;
+    if (fixtureFallbackEnabled() && (code === "SERVICE_UNCONFIGURED" || code === "SERVICE_UNREACHABLE")) return fallback();
+    if (code === "SERVICE_UNCONFIGURED" || code === "SERVICE_UNREACHABLE") {
+      return serviceError<T>(svc, res.status, code, body?.error?.message);
+    }
   }
   if (!res.ok) {
-    return {
-      status: "error",
-      error: { code: `SVC_${res.status}`, message: `${svc} request failed`, ref: `AIVO-SVC-${res.status}` },
-    };
+    return serviceError<T>(svc, res.status, `SVC_${res.status}`);
   }
   try {
     const wire = (await res.json()) as W;
@@ -37,11 +59,6 @@ export async function viaService<W, T>(
   }
 }
 
-/**
- * Write variant of {@link viaService} — POST/PATCH/DELETE a body through the BFF. Same env-gated
- * fallback (503/unreachable → the fixture stub), so flipped mutations stay safe. 2xx with no JSON
- * body (e.g. 204) adapts `null`.
- */
 export async function viaServiceWrite<W, T>(
   svc: string,
   path: string,
@@ -57,14 +74,19 @@ export async function viaServiceWrite<W, T>(
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
     });
   } catch {
-    return fallback();
+    if (fixtureFallbackEnabled()) return fallback();
+    return serviceError<T>(svc, 502, "SERVICE_UNREACHABLE", `Could not reach "${svc}"`);
   }
-  if (res.status === 503) {
-    const body = (await res.json().catch(() => null)) as { error?: { code?: string } } | null;
-    if (body?.error?.code === "SERVICE_UNCONFIGURED") return fallback();
+  if (res.status === 502 || res.status === 503) {
+    const body = (await res.json().catch(() => null)) as { error?: { code?: string; message?: string } } | null;
+    const code = body?.error?.code;
+    if (fixtureFallbackEnabled() && (code === "SERVICE_UNCONFIGURED" || code === "SERVICE_UNREACHABLE")) return fallback();
+    if (code === "SERVICE_UNCONFIGURED" || code === "SERVICE_UNREACHABLE") {
+      return serviceError<T>(svc, res.status, code, body?.error?.message);
+    }
   }
   if (!res.ok) {
-    return { status: "error", error: { code: `SVC_${res.status}`, message: `${svc} request failed`, ref: `AIVO-SVC-${res.status}` } };
+    return serviceError<T>(svc, res.status, `SVC_${res.status}`);
   }
   const wire = (await res.json().catch(() => null)) as W;
   return { status: "success", data: adapt(wire) };

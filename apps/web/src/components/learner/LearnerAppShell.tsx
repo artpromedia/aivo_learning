@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Menu, ShieldCheck, LogOut } from "lucide-react";
+import { Menu, ShieldCheck, LogOut, Settings } from "lucide-react";
 import type { User } from "@/lib/contracts/types";
 import { signOutAction } from "@/lib/auth/actions";
 import { Avatar } from "@/components/primitives/Avatar";
@@ -43,6 +43,12 @@ export function LearnerAppShell({ user, children }: { user: User; children: Reac
             }
             className="w-[180px]"
           >
+            <Link
+              href="/learner/settings"
+              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-bold text-primary hover:bg-surface"
+            >
+              <Settings className="size-4" aria-hidden /> Settings
+            </Link>
             <form action={signOutAction}>
               <button
                 type="submit"

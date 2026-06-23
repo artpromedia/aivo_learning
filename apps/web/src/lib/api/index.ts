@@ -12,7 +12,7 @@ import type {
   Result, Learner, LearnerEngagement, MasteryMap, IEP, IEPGoal, BrainProfile,
   Conversation, Message, Report, Recommendation, TeamMember, Invite,
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
-  Tutor, LessonRun, Notification, ActivityEvent, ParentAssessment, EngagementState,
+  Tutor, TutorId, ISODate, LessonRun, Notification, ActivityEvent, ParentAssessment, EngagementState,
   HomeworkAssignment, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
   Kpi, AdminUser, DistrictRow, RosterStudent, ID,
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
@@ -49,6 +49,10 @@ function resolve<T>(data: T, emptyVal: T): Promise<Result<T>> {
   if (SCENARIO === "error") return fail<T>();
   if (SCENARIO === "empty") return ok(emptyVal);
   return ok(data);
+}
+
+function unavailable<T>(code: string, message: string, ref: string): Promise<Result<T>> {
+  return Promise.resolve({ status: "error", error: { code, message, ref } });
 }
 
 /**
@@ -111,13 +115,16 @@ export const getIEPForLearner = async (id: ID): Promise<Result<IEP>> => {
         headers: { accept: "application/json", ...auth },
       }),
     ]);
+    if (pr.status === 503) {
+      return unavailable<IEP>("SERVICE_UNCONFIGURED", "Family IEP service is not configured.", "AIVO-SVC-503");
+    }
     if (pr.status === 503) return resolve<IEP>(fx.iep(id), fx.iepEmpty(id)); // unconfigured → fixture
     if (!pr.ok) return { status: "error", error: { code: `SVC_${pr.status}`, message: "family IEP request failed", ref: `AIVO-SVC-${pr.status}` } };
     const progress = (await pr.json()) as IepProgressWire;
     const profile = pf.ok ? ((await pf.json()) as IepProfileWire) : null;
     return { status: "success", data: buildIep(id, progress, profile) };
   } catch {
-    return resolve<IEP>(fx.iep(id), fx.iepEmpty(id));
+    return unavailable<IEP>("SERVICE_UNREACHABLE", "Family IEP service is unreachable.", "AIVO-SVC-502");
   }
 };
 // Flipped → family-svc composite brain endpoint (brain_states → BrainProfile).
@@ -144,10 +151,50 @@ export const listLessonRuns = (id: ID) =>
     (w) => w, () => resolve<LessonRun[]>(fx.lessonRuns(id), []));
 
 // ---------- tutors ----------
+type LearnerEntitlementWire = {
+  learnerId: ID;
+  tenantId: ID;
+  effectiveTutors?: string[];
+  lockedTutors?: string[];
+};
+
+const TUTOR_ORDER: TutorId[] = [
+  "nova", "sage", "spark", "chrono", "pixel", "echo", "harmony",
+  "atlas", "cadence", "vigor", "lingua", "forge", "compass", "muse",
+];
+
+const TUTOR_UI_META: Record<TutorId, Omit<Tutor, "id" | "unlocked">> = {
+  nova: { name: "Nova", subject: "math", emoji: "🔢", color: "var(--tutor-nova)", tier: "core", surface: "number_line" },
+  sage: { name: "Sage", subject: "ela", emoji: "📚", color: "var(--tutor-sage)", tier: "core", surface: "text" },
+  spark: { name: "Spark", subject: "science", emoji: "🔬", color: "var(--tutor-spark)", tier: "core", surface: "diagram" },
+  chrono: { name: "Chrono", subject: "history", emoji: "🏛️", color: "var(--tutor-chrono)", tier: "core", surface: "text" },
+  pixel: { name: "Pixel", subject: "coding", emoji: "💻", color: "var(--tutor-pixel)", tier: "core", surface: "choice" },
+  echo: { name: "Echo", subject: "speech", emoji: "🗣️", color: "var(--tutor-echo)", tier: "core", surface: "word_match" },
+  harmony: { name: "Harmony", subject: "sel", emoji: "💚", color: "var(--tutor-harmony)", tier: "core", surface: "emotion" },
+  atlas: { name: "Atlas", subject: "geography", emoji: "🌎", color: "var(--tutor-atlas)", tier: "expansion", surface: "diagram" },
+  cadence: { name: "Cadence", subject: "music", emoji: "🎵", color: "var(--tutor-cadence)", tier: "expansion", surface: "choice" },
+  vigor: { name: "Vigor", subject: "pe", emoji: "🏃", color: "var(--tutor-vigor)", tier: "expansion", surface: "choice" },
+  lingua: { name: "Lingua", subject: "languages", emoji: "🌐", color: "var(--tutor-lingua)", tier: "expansion", surface: "word_match" },
+  forge: { name: "Forge", subject: "stem", emoji: "🛠️", color: "var(--tutor-forge)", tier: "expansion", surface: "diagram" },
+  compass: { name: "Compass", subject: "life_skills", emoji: "🧭", color: "var(--tutor-compass)", tier: "expansion", surface: "choice" },
+  muse: { name: "Muse", subject: "creative", emoji: "✍️", color: "var(--tutor-muse)", tier: "expansion", surface: "text" },
+};
+
+function isTutorId(value: string): value is TutorId {
+  return Object.prototype.hasOwnProperty.call(TUTOR_UI_META, value);
+}
+
+function adaptTutorEntitlements(w: LearnerEntitlementWire): Tutor[] {
+  const effective = new Set((w.effectiveTutors ?? []).filter(isTutorId));
+  const locked = new Set((w.lockedTutors ?? []).filter(isTutorId));
+  return TUTOR_ORDER.map((id) => ({ id, ...TUTOR_UI_META[id], unlocked: effective.has(id) && !locked.has(id) }));
+}
+
 export const listTutorsForLearner = (id: ID) =>
-  viaService<Tutor[], Tutor[]>(
-    "family", `/api/family/learners/${encodeURIComponent(id)}/tutors`,
-    (w) => w, () => ok<Tutor[]>(fx.tutors));
+  viaService<LearnerEntitlementWire, Tutor[]>(
+    "tutor", `/api/tutors/entitlements/${encodeURIComponent(id)}`,
+    adaptTutorEntitlements,
+    () => unavailable<Tutor[]>("TUTOR_SERVICE_UNCONFIGURED", "Tutor entitlements are unavailable.", "AIVO-TUTOR-503"));
 
 // ---------- engagement / gamification (engagement-svc) ----------
 export const getEngagementState = (id: ID) =>
@@ -264,92 +311,12 @@ function tutorSkuFor(idOrSku: string): string {
   return TUTOR_TO_SKU[idOrSku] ?? idOrSku;
 }
 
-function fallbackStageSession(learnerId: ID, lessonId: string, sessionId = `local-${Date.now()}`): LessonStageSession {
-  const tutorSku = tutorSkuFor(lessonId);
-  if (lessonId === "nova" || tutorSku === "ADDON_TUTOR_MATH") {
-    return {
-      sessionId,
-      learnerId,
-      tutorSku,
-      subject: "math",
-      status: "LOCAL_FALLBACK",
-      stagePlan: {
-        beats: [
-          { id: "intro", type: "narration", narration: "Let's warm up with a number line." },
-          {
-            id: "place-half",
-            type: "interaction",
-            surface: {
-              id: "surface-half",
-              type: "number_line",
-              prompt: "Place one half on the number line.",
-              numberLine: { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1] },
-              accessibility: {
-                altText: "Number line from zero to one with fourths marked.",
-                reduceMotionSafe: true,
-                keyboardAlternative: true,
-              },
-              scoring: { correctAnswer: "0.5" },
-            },
-          },
-          {
-            id: "write-half",
-            type: "interaction",
-            surface: {
-              id: "surface-expression",
-              type: "math_expression",
-              prompt: "Write another way to show one half.",
-              accessibility: {
-                altText: "Math expression entry for an equivalent fraction.",
-                reduceMotionSafe: true,
-                keyboardAlternative: true,
-              },
-              scoring: { correctAnswer: "2/4" },
-            },
-          },
-        ],
-      },
-    };
-  }
-  return {
-    sessionId,
-    learnerId,
-    tutorSku,
-    subject: lessonId,
-    status: "LOCAL_FALLBACK",
-    stagePlan: {
-      beats: [
-        { id: "intro", type: "narration", narration: "Let's look closely and answer one step at a time." },
-        {
-          id: "choice",
-          type: "interaction",
-          surface: {
-            id: "surface-choice",
-            type: "choice_grid",
-            prompt: "Which answer best matches the prompt?",
-            choices: [
-              { id: "a", label: "The main idea", correct: true },
-              { id: "b", label: "An unrelated detail" },
-              { id: "c", label: "A new question" },
-            ],
-            accessibility: {
-              altText: "Three answer choices arranged in a grid.",
-              reduceMotionSafe: true,
-              keyboardAlternative: true,
-            },
-          },
-        },
-      ],
-    },
-  };
-}
-
 export async function getLessonStageSession(sessionId: ID): Promise<Result<LessonStageSession>> {
   return viaService<LessonStageSession, LessonStageSession>(
     "learning",
     `/api/learning/sessions/${encodeURIComponent(sessionId)}`,
     (w) => w,
-    () => ok(fallbackStageSession("local", "nova", sessionId)),
+    () => unavailable<LessonStageSession>("LEARNING_SERVICE_UNCONFIGURED", "Learning sessions are unavailable.", "AIVO-LEARNING-503"),
   );
 }
 
@@ -364,13 +331,14 @@ export async function startLessonSession(
     "/api/learning/sessions",
     { method: "POST", body: { learnerId, tutorSku, topic: opts.topic, contentType: opts.contentType } },
     (w) => w,
-    () => ok({ sessionId: `local-${Date.now()}`, status: "LOCAL_FALLBACK" }),
+    () => unavailable<{ sessionId: string; status: string }>("LEARNING_SERVICE_UNCONFIGURED", "Learning sessions are unavailable.", "AIVO-LEARNING-503"),
   );
   if (created.status !== "success" || !created.data) return created as Result<LessonStageSession>;
 
   const fetched = await getLessonStageSession(created.data.sessionId);
   if (fetched.status === "success" && fetched.data?.stagePlan?.beats?.length) return fetched;
-  return ok(fallbackStageSession(learnerId, lessonId, created.data.sessionId));
+  if (fetched.status === "error") return fetched;
+  return unavailable<LessonStageSession>("EMPTY_STAGE_PLAN", "Learning session returned no stage beats.", "AIVO-LEARNING-EMPTY");
 }
 
 export async function advanceBeat(
@@ -390,7 +358,7 @@ export async function advanceBeat(
       },
     },
     () => ({ accepted: true }),
-    () => ok<BeatAdvanceResult>({ accepted: true }),
+    () => unavailable<BeatAdvanceResult>("LEARNING_SERVICE_UNCONFIGURED", "Learning telemetry is unavailable.", "AIVO-LEARNING-503"),
   );
 }
 
@@ -403,7 +371,7 @@ export async function completeLessonStageSession(
     `/api/learning/sessions/${encodeURIComponent(sessionId)}/complete`,
     { method: "POST", body: stats },
     (w) => ({ sessionId: w.sessionId, status: w.status }),
-    () => ok({ sessionId, status: "LOCAL_COMPLETE" }),
+    () => unavailable<{ sessionId: string; status: string }>("LEARNING_SERVICE_UNCONFIGURED", "Learning session completion is unavailable.", "AIVO-LEARNING-503"),
   );
 }
 
@@ -539,6 +507,26 @@ export const updatePaymentMethod = (tid: ID) =>
 // ---------- notifications / live ----------
 export const listNotifications = () =>
   viaService<NotificationsWire, Notification[]>("comms", "/api/comms/in-app-notifications", adaptNotifications, () => resolve<Notification[]>(fx.notifications, []));
+
+export interface NotificationPreferences {
+  email?: { enabled?: boolean; digest?: string; marketing?: boolean };
+  push?: { enabled?: boolean; sessionReminders?: boolean; progressUpdates?: boolean };
+  sms?: { enabled?: boolean; available?: boolean };
+  [key: string]: unknown;
+}
+
+export const getNotificationPreferences = (userId: ID) =>
+  viaService<NotificationPreferences, NotificationPreferences>(
+    "comms", `/api/comms/preferences/${encodeURIComponent(userId)}`,
+    (w) => w,
+    () => unavailable<NotificationPreferences>("COMMS_SERVICE_UNCONFIGURED", "Notification preferences are unavailable.", "AIVO-COMMS-503"));
+
+export const updateNotificationPreferences = (userId: ID, preferences: NotificationPreferences) =>
+  viaServiceWrite<{ status: string; preferences?: NotificationPreferences }, { updated: true }>(
+    "comms", `/api/comms/preferences/${encodeURIComponent(userId)}`,
+    { method: "PUT", body: preferences },
+    () => ({ updated: true }),
+    () => unavailable<{ updated: true }>("COMMS_SERVICE_UNCONFIGURED", "Notification preferences are unavailable.", "AIVO-COMMS-503"));
 // Flipped → family-svc (learner activity from milestones).
 export const getActivityFeed = (id: ID, _cursor?: string) =>
   viaService<ActivityEvent[], ActivityEvent[]>("family", `/api/family/learners/${encodeURIComponent(id)}/activity`, (w) => w, () => resolve<ActivityEvent[]>(fx.activity(id), []));
@@ -768,37 +756,64 @@ export const publishLesson = (id: ID) =>
 
 // ---------- Bucket B mutations ----------
 // account / security — flipped → identity-svc (real argon2 / TOTP / session store)
+export interface AccountSession {
+  id: ID;
+  createdAt: ISODate;
+  expiresAt: ISODate;
+  current?: boolean;
+}
+
+export const listAccountSessions = () =>
+  viaService<{ sessions: AccountSession[] }, AccountSession[]>(
+    "identity", "/api/auth/sessions",
+    (w) => w.sessions ?? [],
+    () => unavailable<AccountSession[]>("IDENTITY_SERVICE_UNCONFIGURED", "Account sessions are unavailable.", "AIVO-IDENTITY-503"));
+
 export const updateProfile = (patch: { name?: string; email?: string; phone?: string }) =>
   viaServiceWrite<{ user: { id: string; name: string; email: string; role: string } }, { updated: true }>(
     "identity", "/api/auth/profile", { method: "PUT", body: { name: patch.name, email: patch.email } },
-    () => ({ updated: true }), () => ok<{ updated: true }>({ updated: true }));
+    () => ({ updated: true }),
+    () => unavailable<{ updated: true }>("IDENTITY_SERVICE_UNCONFIGURED", "Profile updates are unavailable.", "AIVO-IDENTITY-503"));
 export const changePassword = (current: string, next: string) =>
   viaServiceWrite<{ success: true }, { changed: true }>(
     "identity", "/api/auth/password", { method: "PUT", body: { currentPassword: current, newPassword: next } },
-    () => ({ changed: true }), () => ok<{ changed: true }>({ changed: true }));
+    () => ({ changed: true }),
+    () => unavailable<{ changed: true }>("IDENTITY_SERVICE_UNCONFIGURED", "Password changes are unavailable.", "AIVO-IDENTITY-503"));
 export const setupTwoFactor = () =>
   viaServiceWrite<{ base32Secret: string; otpauthUrl: string; enrollToken: string }, { secret: string; otpauthUrl: string; enrollToken: string }>(
     "identity", "/api/auth/mfa/totp/enroll", { method: "POST", body: {} },
     (w) => ({ secret: w.base32Secret, otpauthUrl: w.otpauthUrl, enrollToken: w.enrollToken }),
-    () => ok<{ secret: string; otpauthUrl: string; enrollToken: string }>({ secret: "JBSWY3DPEHPK3PXP", otpauthUrl: "otpauth://totp/AIVO?secret=JBSWY3DPEHPK3PXP&issuer=AIVO", enrollToken: "" }));
-export const setTwoFactor = (enabled: boolean) => ok<{ enabled: boolean }>({ enabled });
+    () => unavailable<{ secret: string; otpauthUrl: string; enrollToken: string }>("IDENTITY_SERVICE_UNCONFIGURED", "Two-factor enrollment is unavailable.", "AIVO-IDENTITY-503"));
+export const setTwoFactor = (enabled: boolean) =>
+  unavailable<{ enabled: boolean }>(
+    enabled ? "MFA_ENROLLMENT_REQUIRED" : "MFA_DISABLE_REQUIRES_PASSWORD",
+    enabled ? "Use the two-factor enrollment flow before enabling MFA." : "Disabling MFA requires password confirmation.",
+    "AIVO-MFA-CONTRACT",
+  );
 /** Confirm TOTP enrollment with the 6-digit code → identity-svc enables MFA. */
 export const confirmTwoFactor = (enrollToken: string, code: string) =>
   viaServiceWrite<{ success?: boolean }, { enabled: true }>(
     "identity", "/api/auth/mfa/totp/confirm", { method: "POST", body: { enrollToken, code } },
-    () => ({ enabled: true }), () => ok<{ enabled: true }>({ enabled: true }));
+    () => ({ enabled: true }),
+    () => unavailable<{ enabled: true }>("IDENTITY_SERVICE_UNCONFIGURED", "Two-factor confirmation is unavailable.", "AIVO-IDENTITY-503"));
 export const signOutSession = (sessionId: ID) =>
   viaServiceWrite<{ revoked: true }, { signedOut: true }>(
     "identity", `/api/auth/sessions/${encodeURIComponent(sessionId)}`, { method: "DELETE" },
-    () => ({ signedOut: true }), () => ok<{ signedOut: true }>({ signedOut: true }));
+    () => ({ signedOut: true }),
+    () => unavailable<{ signedOut: true }>("IDENTITY_SERVICE_UNCONFIGURED", "Session revocation is unavailable.", "AIVO-IDENTITY-503"));
 export const signOutAllSessions = () =>
   viaServiceWrite<{ revoked: true }, { signedOut: true }>(
     "identity", "/api/auth/sessions/revoke-all", { method: "POST", body: {} },
-    () => ({ signedOut: true }), () => ok<{ signedOut: true }>({ signedOut: true }));
-export const connectAccount = (provider: string) => ok<{ connected: true; provider: string }>({ connected: true, provider });
-export const disconnectAccount = (provider: string) => ok<{ disconnected: true; provider: string }>({ disconnected: true, provider });
-export const inviteGuardian = (_email: string, _role: string) => ok<{ sent: true }>({ sent: true });
-export const requestDataExport = (_opts: { include: string[]; format: string }) => ok<{ requested: true }>({ requested: true });
+    () => ({ signedOut: true }),
+    () => unavailable<{ signedOut: true }>("IDENTITY_SERVICE_UNCONFIGURED", "Session revocation is unavailable.", "AIVO-IDENTITY-503"));
+export const connectAccount = (provider: string) =>
+  unavailable<{ connected: true; provider: string }>("ACCOUNT_LINK_NOT_WIRED", `No account-link backend is wired for ${provider}.`, "AIVO-ACCOUNT-LINK");
+export const disconnectAccount = (provider: string) =>
+  unavailable<{ disconnected: true; provider: string }>("ACCOUNT_LINK_NOT_WIRED", `No account-link backend is wired for ${provider}.`, "AIVO-ACCOUNT-LINK");
+export const inviteGuardian = (_email: string, _role: string) =>
+  unavailable<{ sent: true }>("GUARDIAN_INVITE_NOT_WIRED", "Guardian invites require a learner-scoped collaboration backend call.", "AIVO-FAMILY-INVITE");
+export const requestDataExport = (_opts: { include: string[]; format: string }) =>
+  unavailable<{ requested: true }>("DATA_EXPORT_REQUIRES_LEARNER", "Data export is learner-scoped and must use /api/family/data-export/:learnerId.", "AIVO-DATA-EXPORT");
 // calendar
 export const createCalendarEvent = (evt: { title: string; date: string; kind?: string }) =>
   viaServiceWrite<{ id: ID; title: string; date: string; kind: string }, { id: ID } & typeof evt>(

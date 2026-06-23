@@ -2,7 +2,7 @@
   "name": "@aivo/web",
   "version": "0.1.0",
   "private": true,
-  "description": "AIVO Learning — neurodiverse-first AI-tutoring LMS frontend (Phase 1, mock-backed).",
+  "description": "AIVO Learning web frontend for the neurodiverse-first AI-tutoring LMS.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

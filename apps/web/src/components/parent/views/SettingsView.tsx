@@ -1106,11 +1106,15 @@ function SecurityTab() {
   const tc = useTranslations("common");
   const { toast } = useToast();
 
-  // sessions (local state so "sign out" can remove a row)
-  const [sessions, setSessions] = React.useState([
-    { id: "this-device", icon: Monitor, name: t("device1"), meta: t("device1Meta"), current: true },
-    { id: "iphone", icon: Smartphone, name: t("device2"), meta: t("device2Meta"), current: false },
-  ]);
+  const sessionsResult = useResult(() => api.listAccountSessions(), []);
+  const [hiddenSessionIds, setHiddenSessionIds] = React.useState<Set<string>>(() => new Set());
+  const sessions = React.useMemo(
+    () =>
+      sessionsResult.status === "success"
+        ? (sessionsResult.data ?? []).filter((s) => !hiddenSessionIds.has(s.id)).map((s, index) => ({ ...s, current: index === 0 }))
+        : [],
+    [hiddenSessionIds, sessionsResult.data, sessionsResult.status],
+  );
   const [signOutId, setSignOutId] = React.useState<string | null>(null);
   const [signOutAllOpen, setSignOutAllOpen] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
@@ -1171,7 +1175,8 @@ function SecurityTab() {
     setBusy(false);
     setSignOutId(null);
     if (r.status === "success") {
-      setSessions((list) => list.filter((s) => s.id !== id));
+      setHiddenSessionIds((prev) => new Set(prev).add(id));
+      sessionsResult.reload();
       toast(tc("states.savedToast"), { tone: "success" });
     } else {
       toast("Something went wrong", { tone: "error" });
@@ -1183,7 +1188,12 @@ function SecurityTab() {
     setBusy(false);
     setSignOutAllOpen(false);
     if (r.status === "success") {
-      setSessions((list) => list.filter((s) => s.current));
+      setHiddenSessionIds((prev) => {
+        const next = new Set(prev);
+        sessions.filter((s) => !s.current).forEach((s) => next.add(s.id));
+        return next;
+      });
+      sessionsResult.reload();
       toast(tc("states.savedToast"), { tone: "success" });
     } else {
       toast("Something went wrong", { tone: "error" });
@@ -1218,17 +1228,28 @@ function SecurityTab() {
       </Panel>
       <Panel>
         <div className="mb-3.5 font-heading text-[15px] font-bold text-ink">{t("sessionsTitle")}</div>
-        {sessions.map((s, i) => {
-          const Icon = s.icon;
+        {sessionsResult.status === "loading" && <Loading label={tc("states.loading")} />}
+        {sessionsResult.status === "error" && (
+          <ErrorState onRetry={sessionsResult.reload} retryLabel={tc("actions.tryAgain")} />
+        )}
+        {sessionsResult.status === "success" && sessions.length === 0 && (
+          <p className="text-[13px] text-muted-faint">{tc("states.emptyTitle")}</p>
+        )}
+        {sessionsResult.status === "success" && sessions.map((s, i) => {
+          const Icon = s.current ? Monitor : Smartphone;
+          const meta = [
+            s.createdAt ? `Created ${formatDate(s.createdAt)}` : null,
+            s.expiresAt ? `Expires ${formatDate(s.expiresAt)}` : null,
+          ].filter(Boolean).join(" - ") || "Session metadata unavailable";
           return (
             <div key={s.id} className={cn("flex items-center gap-3.5 py-2.5", i < sessions.length - 1 && "border-b border-subtle")}>
               <Icon className="size-5 text-primary" aria-hidden />
               <div className="flex-1">
                 <div className="flex items-center gap-2 text-[13px] font-extrabold text-ink">
-                  {s.name}
+                  {s.current ? t("device1") : t("device2")}
                   {s.current && <span className="rounded-pill bg-emerald-50 px-2 py-0.5 text-[11px] font-extrabold text-emerald-600">{t("thisDevice")}</span>}
                 </div>
-                <div className="text-xs text-muted-faint">{s.meta}</div>
+                <div className="text-xs text-muted-faint">{meta}</div>
               </div>
               {!s.current && (
                 <button type="button" onClick={() => setSignOutId(s.id)} className="text-[12.5px] font-extrabold text-orange-600 hover:underline">{t("signOutDevice")}</button>

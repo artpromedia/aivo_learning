@@ -30,15 +30,33 @@ describe("billing adapters (billing-svc → frontend)", () => {
 });
 
 describe("viaService transport", () => {
-  afterEach(() => vi.unstubAllGlobals());
+  const originalFixtureFallback = process.env.NEXT_PUBLIC_ALLOW_FIXTURE_FALLBACK;
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    if (originalFixtureFallback === undefined) {
+      delete process.env.NEXT_PUBLIC_ALLOW_FIXTURE_FALLBACK;
+    } else {
+      process.env.NEXT_PUBLIC_ALLOW_FIXTURE_FALLBACK = originalFixtureFallback;
+    }
+  });
   const fb = () => Promise.resolve({ status: "success" as const, data: ["FIXTURE"] });
 
-  it("falls back to the fixture when the BFF reports the service unconfigured (503)", async () => {
+  it("surfaces service-unconfigured errors by default", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: { code: "SERVICE_UNCONFIGURED" } }), { status: 503 })));
-    expect(await viaService("billing", "/x", (w: string[]) => w, fb)).toEqual({ status: "success", data: ["FIXTURE"] });
+    const r = await viaService("billing", "/x", (w: string[]) => w, fb);
+    expect(r.status).toBe("error");
+    expect(r.error?.code).toBe("SERVICE_UNCONFIGURED");
   });
-  it("falls back to the fixture on network failure (SSR/offline)", async () => {
+  it("surfaces network failures by default", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("ECONNREFUSED")));
+    const r = await viaService("billing", "/x", (w: string[]) => w, fb);
+    expect(r.status).toBe("error");
+    expect(r.error?.code).toBe("SERVICE_UNREACHABLE");
+  });
+  it("falls back to the fixture only when explicitly enabled", async () => {
+    process.env.NEXT_PUBLIC_ALLOW_FIXTURE_FALLBACK = "true";
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: { code: "SERVICE_UNCONFIGURED" } }), { status: 503 })));
     expect(await viaService("billing", "/x", (w: string[]) => w, fb)).toEqual({ status: "success", data: ["FIXTURE"] });
   });
   it("adapts a successful service response", async () => {
