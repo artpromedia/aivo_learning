@@ -1,7 +1,7 @@
 import * as React from "react";
 import { View, Text, Image, Pressable, TextInput, StyleSheet } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
+import { C, FONT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
+import { api } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { Icon } from "@mobile/icons";
 import { BackToHome } from "@mobile/components/LearnerBits";
@@ -9,31 +9,36 @@ import { speak, stopSpeaking } from "@mobile/speak";
 
 const CLOUD = require("@assets/cloud-coach.png");
 
-// Default stage: Sage · English Language Arts (per LearnerApp.dc.html goReading).
-const TUTOR = { name: "Sage", subject: "English Language Arts", color: "#10B981" };
+// Local lesson "beat" (content stays local pending a curriculum source); the tutor's REPLIES are
+// real — every chip / choice / typed message is sent to the AI tutor via api.tutorTurn.
 const PROMPT = "The little frog feels joyful today!";
 const SUBPROMPT = "Which word means joyful?";
+const TUTOR_COLOR = "#10B981";
 const CHOICES = [
   { label: "Glad", correct: true },
   { label: "Tired", correct: false },
   { label: "Fast", correct: false },
 ];
 const CHIPS = [
-  { key: "unsure", label: "🤔 I'm not sure", bg: "#FEF7E6", color: "#9A6A1F", reply: "That's totally okay! Let's break it into small steps. Read the sentence again — how do you think the frog feels? 💜" },
-  { key: "explain", label: "❓ Can you explain?", bg: "#EAF4FE", color: "#2563EB", reply: "Sure! \"Joyful\" means very happy. Which of the words also means happy? Take your time." },
-  { key: "try", label: "👍 Yes, let's try", bg: "#EAF7EF", color: "#0D9488", reply: "Love that energy! 🌟 Tap the word that means the same as joyful — I'll be right here." },
-  { key: "break", label: "😌 I need a break", bg: "#F4F1FB", color: "#7C3AED", reply: "" },
+  { key: "unsure", label: "🤔 I'm not sure", bg: "#FEF7E6", color: "#9A6A1F", signal: "I'm not sure what joyful means." },
+  { key: "explain", label: "❓ Can you explain?", bg: "#EAF4FE", color: "#2563EB", signal: "Can you explain what joyful means?" },
+  { key: "try", label: "👍 Yes, let's try", bg: "#EAF7EF", color: "#0D9488", signal: "Yes, let's try this question." },
+  { key: "break", label: "😌 I need a break", bg: "#F4F1FB", color: "#7C3AED", signal: "" },
 ];
+const FALLBACK_REPLY = "Great effort! Read the sentence once more — how do you think the frog feels? 💜";
 
 export function TutorStage({ tablet }: { tablet?: boolean }) {
-  const { setScreen } = useApp();
+  const { setScreen, currentUser, stageTutor } = useApp();
+  const learnerId = currentUser?.userId ?? "liam";
+  const tutorLabel = stageTutor.charAt(0).toUpperCase() + stageTutor.slice(1);
   const [picked, setPicked] = React.useState<number | null>(null);
   const [reply, setReply] = React.useState<string | null>(null);
-  // Real text-to-speech (expo-speech). The "playing…" chip tracks the active utterance and
-  // clears on done; a safety timeout guards against a missing onDone on some platforms.
+  const [thinking, setThinking] = React.useState(false);
+  const [draft, setDraft] = React.useState("");
   const [playing, setPlaying] = React.useState<"read" | "again" | null>(null);
   const playTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   React.useEffect(() => () => { if (playTimer.current) clearTimeout(playTimer.current); stopSpeaking(); }, []);
+
   const play = (which: "read" | "again") => {
     if (playTimer.current) clearTimeout(playTimer.current);
     setPlaying(which);
@@ -41,12 +46,24 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     playTimer.current = setTimeout(() => setPlaying(null), 10000);
   };
 
-  const onChip = (key: string, r: string) => { if (key === "break") setScreen("calm"); else setReply(r); };
+  // Real AI tutor turn → POST /api/brain/:learnerId/turn (via the shared data layer); falls back to
+  // an encouraging static line if the brain service isn't configured or errors.
+  const ask = async (signal: string) => {
+    if (!signal.trim() || thinking) return;
+    setThinking(true);
+    const res = await api.tutorTurn(learnerId, { tutorId: stageTutor, signal });
+    setThinking(false);
+    setReply(res.status === "success" && res.data?.utterance ? res.data.utterance : FALLBACK_REPLY);
+  };
+
+  const onChip = (key: string, signal: string) => { if (key === "break") setScreen("calm"); else void ask(signal); };
+  const onPick = (i: number) => { setPicked(i); void ask(`I think the answer is "${CHOICES[i].label}".`); };
+  const onSend = () => { const t = draft.trim(); if (t) { void ask(t); setDraft(""); } else { setScreen("complete"); } };
 
   const sprint = (
     <View style={s.sprint}>
       <View style={{ flex: 1 }}>
-        <Text style={[s.sprintTutor, { color: TUTOR.color }]}>{TUTOR.name} · {TUTOR.subject}</Text>
+        <Text style={[s.sprintTutor, { color: TUTOR_COLOR }]}>{tutorLabel}</Text>
         <Text style={s.sprintStep}>Sprint HW-2 · Step 3 of 4</Text>
       </View>
       <View style={s.steps}>
@@ -87,7 +104,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         const isCorrect = revealed && c.correct;
         const isWrongPick = revealed && i === picked && !c.correct;
         return (
-          <Pressable key={c.label} onPress={() => setPicked(i)} accessibilityRole="button"
+          <Pressable key={c.label} onPress={() => onPick(i)} accessibilityRole="button"
             style={[s.choice, isCorrect && s.choiceCorrect, isWrongPick && s.choiceWrong]}>
             <Text style={s.choiceText}>{c.label}</Text>
             {isCorrect ? <View style={s.choiceCheck}><Icon name="check" size={14} color="#fff" strokeWidth={2.6} /></View> : null}
@@ -100,18 +117,18 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   const chips = (
     <View style={s.chipWrap}>
       {CHIPS.map((c) => (
-        <Pressable key={c.key} onPress={() => onChip(c.key, c.reply)} accessibilityRole="button" style={[s.chip, { backgroundColor: c.bg }]}>
+        <Pressable key={c.key} onPress={() => onChip(c.key, c.signal)} accessibilityRole="button" style={[s.chip, { backgroundColor: c.bg }]}>
           <Text style={{ fontWeight: "700", fontSize: 13, color: c.color }}>{c.label}</Text>
         </Pressable>
       ))}
     </View>
   );
 
-  const replyBubble = reply ? (
+  const replyBubble = (thinking || reply) ? (
     <View style={s.coachRow}>
       <Image source={CLOUD} style={[s.coachImg, { width: 34, height: 34 }]} />
       <View style={[s.bubble, { backgroundColor: "#F6F1FE", borderColor: "#E6DFF6" }]}>
-        <Text style={s.replyText}>{reply}</Text>
+        <Text style={s.replyText}>{thinking ? "…" : reply}</Text>
       </View>
     </View>
   ) : null;
@@ -119,8 +136,8 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   const composer = (
     <View style={s.composer}>
       <View style={s.circleBtn}><Icon name="mic" size={17} color="#fff" /></View>
-      <TextInput placeholder="Type your answer or ask anything…" placeholderTextColor={C.muted} style={s.input} />
-      <Pressable onPress={() => setScreen("complete")} accessibilityRole="button" accessibilityLabel="Send" style={s.circleBtn}>
+      <TextInput value={draft} onChangeText={setDraft} editable={!thinking} placeholder="Type your answer or ask anything…" placeholderTextColor={C.muted} style={s.input} onSubmitEditing={onSend} returnKeyType="send" />
+      <Pressable onPress={onSend} accessibilityRole="button" accessibilityLabel="Send" style={s.circleBtn}>
         <Icon name="send" size={17} color="#fff" />
       </Pressable>
     </View>

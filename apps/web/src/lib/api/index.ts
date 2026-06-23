@@ -12,7 +12,8 @@ import type {
   Result, Learner, LearnerEngagement, MasteryMap, IEP, IEPGoal, BrainProfile,
   Conversation, Message, Report, Recommendation, TeamMember, Invite,
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
-  Tutor, LessonRun, Notification, ActivityEvent, ParentAssessment,
+  Tutor, LessonRun, Notification, ActivityEvent, ParentAssessment, EngagementState,
+  HomeworkAssignment, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
   Kpi, AdminUser, DistrictRow, RosterStudent, ID,
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
   Personalization, LoraTrainResult,
@@ -23,7 +24,7 @@ import type {
 } from "../contracts/types";
 import * as fx from "./fixtures";
 import { viaService, viaServiceWrite } from "./wire/transport";
-import { apiUrl } from "./wire/base";
+import { apiUrl, authHeaders } from "./wire/base";
 import { adaptPlans, adaptSubscription, type PlanCatalogWire, type SubscriptionWire } from "./wire/billing";
 import { adaptConversations, adaptMessages, adaptNotifications, type ThreadsWire, type MessagesWire, type NotificationsWire } from "./wire/comms";
 import { adaptLearners, buildIep, adaptTeamMembers, type ParentDashboardWire, type IepProgressWire, type IepProfileWire, type MembersWire } from "./wire/family";
@@ -57,7 +58,13 @@ function resolve<T>(data: T, emptyVal: T): Promise<Result<T>> {
  */
 async function call<T>(path: string, init?: RequestInit): Promise<Result<T>> {
   try {
-    const res = await fetch(apiUrl(path), init?.body ? { method: "POST", ...init, headers: { "content-type": "application/json", ...init?.headers } } : init);
+    const auth = authHeaders();
+    const res = await fetch(
+      apiUrl(path),
+      init?.body
+        ? { method: "POST", ...init, headers: { "content-type": "application/json", ...auth, ...init?.headers } }
+        : { ...init, headers: { ...auth, ...init?.headers } },
+    );
     const json = (await res.json()) as Result<T>;
     if (json && (json.status === "success" || json.status === "error")) return json;
     return { status: "error", error: { code: "BAD_ENVELOPE", message: "Unexpected response", ref: "AIVO-ENV" } };
@@ -131,7 +138,60 @@ export const listLessonRuns = (id: ID) =>
     (w) => w, () => resolve<LessonRun[]>(fx.lessonRuns(id), []));
 
 // ---------- tutors ----------
-export const listTutorsForLearner = (_id: ID) => ok<Tutor[]>(fx.tutors);
+export const listTutorsForLearner = (id: ID) =>
+  viaService<Tutor[], Tutor[]>(
+    "family", `/api/family/learners/${encodeURIComponent(id)}/tutors`,
+    (w) => w, () => ok<Tutor[]>(fx.tutors));
+
+// ---------- engagement / gamification (engagement-svc) ----------
+export const getEngagementState = (id: ID) =>
+  viaService<EngagementState, EngagementState>(
+    "engagement", `/api/engagement/learners/${encodeURIComponent(id)}/state`,
+    (w) => w, () => ok<EngagementState>({ streakDays: 0, xp: 0, level: 1, badges: [], currency: { coins: 0, gems: 0 } }));
+
+// ---------- learner experience (homework=tutor-svc; quests/shop/breaks/xp=engagement-svc) ----------
+export const listHomework = (learnerId: ID) =>
+  viaService<{ assignments: HomeworkAssignment[] }, HomeworkAssignment[]>(
+    "tutor", `/api/tutors/homework/learner/${encodeURIComponent(learnerId)}`,
+    (w) => w.assignments ?? [], () => ok<HomeworkAssignment[]>([]));
+/** Create a homework assignment from a photo (base64) or typed text → tutor-svc OCR/adapt. */
+export const uploadHomework = (learnerId: ID, input: { imageBase64?: string; textInput?: string; mimeType?: string }) =>
+  viaServiceWrite<{ assignment: HomeworkAssignment }, HomeworkAssignment>(
+    "tutor", "/api/tutors/homework/upload", { method: "POST", body: { learnerId, ...input } },
+    (w) => w.assignment,
+    () => ok<HomeworkAssignment>({ id: `hw-${Date.now()}`, subject: "general", status: "READY", problemCount: 1, createdAt: new Date().toISOString() }));
+
+export const listQuestWorlds = () =>
+  viaService<QuestWorld[], QuestWorld[]>("engagement", "/api/engagement/quests/worlds", (w) => (Array.isArray(w) ? w : []), () => ok<QuestWorld[]>([]));
+export const listQuestProgress = (learnerId: ID) =>
+  viaService<QuestProgress[], QuestProgress[]>("engagement", `/api/engagement/quests/progress/${encodeURIComponent(learnerId)}`, (w) => (Array.isArray(w) ? w : []), () => ok<QuestProgress[]>([]));
+
+export const listShopItems = () =>
+  viaService<ShopItem[], ShopItem[]>("engagement", "/api/engagement/shop/items", (w) => (Array.isArray(w) ? w : []), () => ok<ShopItem[]>([]));
+export const purchaseShopItem = (learnerId: ID, itemId: ID, currencyType: "coins" | "gems" = "coins") =>
+  viaServiceWrite<{ purchased?: boolean }, { purchased: true }>(
+    "engagement", "/api/engagement/shop/purchase", { method: "POST", body: { learnerId, itemId, currencyType } },
+    () => ({ purchased: true }), () => ok<{ purchased: true }>({ purchased: true }));
+
+export const listBreakCatalog = () =>
+  viaService<BreakActivity[], BreakActivity[]>("engagement", "/api/engagement/breaks/catalog", (w) => (Array.isArray(w) ? w : []), () => ok<BreakActivity[]>([]));
+export const logBreak = (learnerId: ID, activityType: string, durationSeconds?: number) =>
+  viaServiceWrite<{ id?: ID }, { logged: true }>(
+    "engagement", "/api/engagement/break/log", { method: "POST", body: { learnerId, activityType, durationSeconds } },
+    () => ({ logged: true }), () => ok<{ logged: true }>({ logged: true }));
+
+/** Award XP for an event (e.g. "lesson_completed") → totals + any new badges, in one call. */
+export const awardXp = (learnerId: ID, eventType: string, xpAmount: number) =>
+  viaServiceWrite<XpAwardResult, XpAwardResult>(
+    "engagement", "/api/engagement/xp/award", { method: "POST", body: { learnerId, eventType, xpAmount } },
+    (w) => w, () => ok<XpAwardResult>({ xpAwarded: xpAmount, totalXp: xpAmount, level: 1, newBadges: [] }));
+export const listChallenges = (learnerId: ID) =>
+  viaService<Challenge[], Challenge[]>("engagement", `/api/engagement/challenges/learner/${encodeURIComponent(learnerId)}`, (w) => (Array.isArray(w) ? w : []), () => ok<Challenge[]>([]));
+/** Family (siblings) leaderboard — XP per sibling, ranked. */
+export const getLeaderboard = (learnerId: ID) =>
+  viaService<LeaderboardEntry[] | { leaderboard?: LeaderboardEntry[] }, LeaderboardEntry[]>(
+    "engagement", `/api/engagement/siblings/${encodeURIComponent(learnerId)}/leaderboard`,
+    (w) => (Array.isArray(w) ? w : (w?.leaderboard ?? [])), () => ok<LeaderboardEntry[]>([]));
 
 /** One agentic tutor turn → POST /api/brain/{learnerId}/turn. Real call (not a
  * fixture): the returned utterance is generated in the learner's chosen language.
@@ -178,7 +238,10 @@ export const sendMessage = (cid: ID, body: string) =>
 // Flipped → family-svc (reports derived from the learner's real data domains).
 export const listReports = (id: ID) =>
   viaService<Report[], Report[]>("family", `/api/family/learners/${encodeURIComponent(id)}/reports`, (w) => w, () => resolve<Report[]>(fx.reports(id), []));
-export const requestReport = (_id: ID, _type: string) => ok<{ requested: true }>({ requested: true });
+export const requestReport = (id: ID, type: string) =>
+  viaServiceWrite<{ requested: boolean; runId?: string }, { requested: true }>(
+    "reports", "/api/reports/request", { method: "POST", body: { learnerId: id, type } },
+    () => ({ requested: true }), () => ok<{ requested: true }>({ requested: true }));
 
 // ---------- recommendations ----------
 // Flipped → family-svc (recommendations derived from real mastery signals).
@@ -256,7 +319,17 @@ export const getBilling = (tid: ID) =>
 export const listPlans = () =>
   viaService<PlanCatalogWire, BillingPlan[]>(
     "billing", "/api/billing/plans", (w) => adaptPlans(w), () => ok<BillingPlan[]>(fx.plans));
-export const listInvoices = (_tid: ID) => resolve<Invoice[]>(fx.invoices, []);
+export const listInvoices = (tid: ID) =>
+  viaService<{ invoices: { id: string; status: string; amount: number; date: string | null; pdf?: string; url?: string }[] }, Invoice[]>(
+    "billing", `/api/billing/invoices/${encodeURIComponent(tid)}`,
+    (w) => (w.invoices ?? []).map((iv) => ({
+      id: iv.id,
+      date: (iv.date ?? "").slice(0, 10),
+      amount: `$${(iv.amount ?? 0).toFixed(2)}`,
+      status: iv.status === "paid" ? "paid" : iv.status === "void" || iv.status === "uncollectible" ? "failed" : "open",
+      pdfUrl: iv.pdf ?? iv.url ?? undefined,
+    })),
+    () => resolve<Invoice[]>(fx.invoices, []));
 // Flipped → billing-svc writes (cancel is real/no-Stripe; plan change is demo-mode, see service).
 export const changePlan = (tid: ID, plan: string) =>
   viaServiceWrite<unknown, { changed: true }>(
@@ -345,7 +418,9 @@ export const listAdminLearners = () =>
   viaService<typeof fx.adminLearners, typeof fx.adminLearners>("admin", "/api/admin/overview/learners", (w) => w, () => resolve(fx.adminLearners, []));
 export const listAdminBilling = () =>
   viaService<typeof fx.adminBilling, typeof fx.adminBilling>("admin", "/api/admin/overview/billing", (w) => w, () => resolve(fx.adminBilling, []));
-export const listServices = () => resolve(fx.adminServices, []);
+export const listServices = () =>
+  viaService<typeof fx.adminServices, typeof fx.adminServices>(
+    "admin", "/api/admin-svc/services", (w) => w, () => resolve(fx.adminServices, []));
 export const listAdminTeam = () =>
   viaService<typeof fx.adminTeam, typeof fx.adminTeam>("admin", "/api/admin/overview/team", (w) => w, () => resolve(fx.adminTeam, []));
 export const listRoleCards = () =>
@@ -498,29 +573,81 @@ export const reviewLessonCheck = (id: ID, reviewer: "curriculum" | "accessibilit
 export const publishLesson = (id: ID) =>
   call<{ published: boolean; blocked?: string }>(`/api/content/lesson/${encodeURIComponent(id)}/publish`, { method: "POST", body: "{}" });
 
-// ---------- Bucket B mutations (mock — settle successfully after LATENCY) ----------
-// account / security
-export const updateProfile = (_patch: { name?: string; email?: string; phone?: string }) => ok<{ updated: true }>({ updated: true });
-export const changePassword = (_current: string, _next: string) => ok<{ changed: true }>({ changed: true });
-export const setupTwoFactor = () => ok<{ secret: string; otpauthUrl: string }>({ secret: "JBSWY3DPEHPK3PXP", otpauthUrl: "otpauth://totp/AIVO?secret=JBSWY3DPEHPK3PXP&issuer=AIVO" });
+// ---------- Bucket B mutations ----------
+// account / security — flipped → identity-svc (real argon2 / TOTP / session store)
+export const updateProfile = (patch: { name?: string; email?: string; phone?: string }) =>
+  viaServiceWrite<{ user: { id: string; name: string; email: string; role: string } }, { updated: true }>(
+    "identity", "/api/auth/profile", { method: "PUT", body: { name: patch.name, email: patch.email } },
+    () => ({ updated: true }), () => ok<{ updated: true }>({ updated: true }));
+export const changePassword = (current: string, next: string) =>
+  viaServiceWrite<{ success: true }, { changed: true }>(
+    "identity", "/api/auth/password", { method: "PUT", body: { currentPassword: current, newPassword: next } },
+    () => ({ changed: true }), () => ok<{ changed: true }>({ changed: true }));
+export const setupTwoFactor = () =>
+  viaServiceWrite<{ base32Secret: string; otpauthUrl: string; enrollToken: string }, { secret: string; otpauthUrl: string; enrollToken: string }>(
+    "identity", "/api/auth/mfa/totp/enroll", { method: "POST", body: {} },
+    (w) => ({ secret: w.base32Secret, otpauthUrl: w.otpauthUrl, enrollToken: w.enrollToken }),
+    () => ok<{ secret: string; otpauthUrl: string; enrollToken: string }>({ secret: "JBSWY3DPEHPK3PXP", otpauthUrl: "otpauth://totp/AIVO?secret=JBSWY3DPEHPK3PXP&issuer=AIVO", enrollToken: "" }));
 export const setTwoFactor = (enabled: boolean) => ok<{ enabled: boolean }>({ enabled });
-export const signOutSession = (_sessionId: ID) => ok<{ signedOut: true }>({ signedOut: true });
-export const signOutAllSessions = () => ok<{ signedOut: true }>({ signedOut: true });
+/** Confirm TOTP enrollment with the 6-digit code → identity-svc enables MFA. */
+export const confirmTwoFactor = (enrollToken: string, code: string) =>
+  viaServiceWrite<{ success?: boolean }, { enabled: true }>(
+    "identity", "/api/auth/mfa/totp/confirm", { method: "POST", body: { enrollToken, code } },
+    () => ({ enabled: true }), () => ok<{ enabled: true }>({ enabled: true }));
+export const signOutSession = (sessionId: ID) =>
+  viaServiceWrite<{ revoked: true }, { signedOut: true }>(
+    "identity", `/api/auth/sessions/${encodeURIComponent(sessionId)}`, { method: "DELETE" },
+    () => ({ signedOut: true }), () => ok<{ signedOut: true }>({ signedOut: true }));
+export const signOutAllSessions = () =>
+  viaServiceWrite<{ revoked: true }, { signedOut: true }>(
+    "identity", "/api/auth/sessions/revoke-all", { method: "POST", body: {} },
+    () => ({ signedOut: true }), () => ok<{ signedOut: true }>({ signedOut: true }));
 export const connectAccount = (provider: string) => ok<{ connected: true; provider: string }>({ connected: true, provider });
 export const disconnectAccount = (provider: string) => ok<{ disconnected: true; provider: string }>({ disconnected: true, provider });
 export const inviteGuardian = (_email: string, _role: string) => ok<{ sent: true }>({ sent: true });
 export const requestDataExport = (_opts: { include: string[]; format: string }) => ok<{ requested: true }>({ requested: true });
 // calendar
-export const createCalendarEvent = (evt: { title: string; date: string; kind?: string }) => ok<{ id: ID } & typeof evt>({ id: `evt-${Date.now()}`, ...evt });
+export const createCalendarEvent = (evt: { title: string; date: string; kind?: string }) =>
+  viaServiceWrite<{ id: ID; title: string; date: string; kind: string }, { id: ID } & typeof evt>(
+    "family", "/api/family/calendar", { method: "POST", body: evt },
+    (w) => ({ id: w.id, title: w.title, date: w.date, kind: w.kind }),
+    () => ok<{ id: ID } & typeof evt>({ id: `evt-${Date.now()}`, ...evt }));
 // admin
-export const runReports = (_tid: ID) => ok<{ started: true }>({ started: true });
-export const setAuditLogging = (enabled: boolean) => ok<{ enabled: boolean }>({ enabled });
-export const setScheduledExports = (enabled: boolean) => ok<{ enabled: boolean }>({ enabled });
-export const inviteRole = (role: string, _email?: string) => ok<{ sent: true; role: string }>({ sent: true, role });
-export const escalateIncident = (_id: ID) => ok<{ escalated: true }>({ escalated: true });
+export const runReports = (tid: ID) =>
+  viaServiceWrite<{ started: boolean; count?: number }, { started: true }>(
+    "reports", "/api/reports/run-all", { method: "POST", body: { tenantId: tid } },
+    () => ({ started: true }), () => ok<{ started: true }>({ started: true }));
+export const setAuditLogging = (enabled: boolean) =>
+  viaServiceWrite<{ enabled: boolean }, { enabled: boolean }>(
+    "admin", "/api/admin-svc/settings/audit-logging", { method: "POST", body: { enabled } },
+    (w) => w, () => ok<{ enabled: boolean }>({ enabled }));
+export const setScheduledExports = (enabled: boolean) =>
+  viaServiceWrite<{ enabled: boolean }, { enabled: boolean }>(
+    "admin", "/api/admin-svc/settings/scheduled-exports", { method: "POST", body: { enabled } },
+    (w) => w, () => ok<{ enabled: boolean }>({ enabled }));
+export const inviteRole = (role: string, email?: string) =>
+  viaServiceWrite<{ sent: true; role: string }, { sent: true; role: string }>(
+    "admin", "/api/admin-svc/invites", { method: "POST", body: { role, email } },
+    (w) => w, () => ok<{ sent: true; role: string }>({ sent: true, role }));
+export const escalateIncident = (id: ID) =>
+  viaServiceWrite<{ escalated: true }, { escalated: true }>(
+    "status", `/api/statuspage/incidents/${encodeURIComponent(id)}/escalate`, { method: "POST" },
+    () => ({ escalated: true }), () => ok<{ escalated: true }>({ escalated: true }));
 export const viewTenant = (id: ID) => ok<{ id: ID; opened: true }>({ id, opened: true });
-export const addActivityStep = (_lessonId: ID) => ok<{ id: ID }>({ id: `step-${Date.now()}` });
-export const addStandard = (code: string) => ok<{ added: true; code: string }>({ added: true, code });
+export const addActivityStep = (lessonId: ID) =>
+  viaServiceWrite<{ id: ID }, { id: ID }>(
+    "admin", `/api/admin-svc/lessons/${encodeURIComponent(lessonId)}/steps`, { method: "POST", body: {} },
+    (w) => w, () => ok<{ id: ID }>({ id: `step-${Date.now()}` }));
+export const addStandard = (code: string) =>
+  viaServiceWrite<{ added: true; code: string }, { added: true; code: string }>(
+    "admin", "/api/admin-svc/standards", { method: "POST", body: { code } },
+    (w) => w, () => ok<{ added: true; code: string }>({ added: true, code }));
 // onboarding brain review
-export const sendContextToAivo = (_text: string) => ok<{ sent: true }>({ sent: true });
-export const submitChangeRequest = (_text: string) => ok<{ submitted: true }>({ submitted: true });
+export const sendContextToAivo = (text: string) =>
+  viaServiceWrite<{ sent: true }, { sent: true }>(
+    "family", "/api/family/aivo-context", { method: "POST", body: { text } },
+    () => ({ sent: true }), () => ok<{ sent: true }>({ sent: true }));
+export const submitChangeRequest = (text: string) =>
+  viaServiceWrite<{ submitted: true }, { submitted: true }>(
+    "family", "/api/family/change-request", { method: "POST", body: { text } },
+    () => ({ submitted: true }), () => ok<{ submitted: true }>({ submitted: true }));

@@ -3,6 +3,9 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT, RADIUS, HERO_WASH, HOMEWORK_WASH, JOURNEY_WASH, shadow, shadowPurple } from "@mobile/theme";
 import { useApp } from "@mobile/AppContext";
+import { api } from "@mobile/shared";
+import type { Learner, LessonRun } from "@mobile/shared";
+import { useData } from "@mobile/useData";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { speak } from "@mobile/speak";
@@ -18,11 +21,21 @@ const TRIO = [
 ];
 
 export function LearnerHome({ tablet }: { tablet?: boolean }) {
-  const { setScreen } = useApp();
+  const { setScreen, setStageTutor, currentUser } = useApp();
   const { theme, a11y, audioFirst } = useLearnerProfile();
+  const learnerId = currentUser?.userId ?? "liam";
+  const learner = useData<Learner | undefined>(() => api.getLearner(learnerId), [learnerId], undefined as never);
+  const runs = useData<LessonRun[]>(() => api.listLessonRuns(learnerId), [learnerId], []);
+  const name = learner.data?.firstName ?? "friend";
+  // Continue Quest = the in-progress lesson (else the next "ready"); journey = the lesson sequence.
+  const lessons = runs.data ?? [];
+  const continueLesson = lessons.find((l) => l.status === "in_progress") ?? lessons.find((l) => l.status === "ready");
+  const journeyLessons = lessons.slice(0, 4);
+  const doneCount = lessons.filter((l) => l.status === "completed").length;
+  const startLesson = (l?: LessonRun) => { if (l) { setStageTutor(l.tutorId); setScreen("stage"); } else { setScreen("tutors"); } };
   const hit = a11y.hitTarget;
   const cardStyle = { backgroundColor: theme.card, borderColor: theme.cardBorder };
-  const GREETING = "Hi Jordan! I'm Cloud. I'm so happy to see you. Tap a card to start learning.";
+  const GREETING = `Hi ${name}! I'm Cloud. I'm so happy to see you. Tap a card to start learning.`;
 
   // Audio-first: read the greeting aloud when the home opens.
   React.useEffect(() => { if (audioFirst) speak(GREETING); }, [audioFirst]);
@@ -30,7 +43,7 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
   const greeting = (
     <View style={[s.greetRow, tablet && { marginBottom: 20 }]}>
       <View style={{ flex: 1 }}>
-        <Text style={[s.hi, { color: theme.text }, tablet && { fontSize: 40 }]}>Hi Jordan! ☁️</Text>
+        <Text style={[s.hi, { color: theme.text }, tablet && { fontSize: 40 }]}>Hi {name}! ☁️</Text>
         <Text style={[s.hiSub, { color: theme.textMuted }]}>I'm Cloud. I'm so happy to see you!</Text>
         <Pressable onPress={() => speak(GREETING)} accessibilityRole="button"
           style={[s.speak, cardStyle, audioFirst && { backgroundColor: theme.accent, borderColor: theme.accent }, { minHeight: Math.min(hit, 52) }]}>
@@ -46,12 +59,12 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
     <LinearGradient colors={HERO_WASH} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[s.hero, { borderColor: theme.cardBorder }]}>
       <View style={{ flex: 1 }}>
         <Text style={s.eyebrow}>TODAY'S NEXT STEP</Text>
-        <Text style={[s.heroTitle, tablet && { fontSize: 32 }]}>Continue Reading Quest</Text>
-        <Text style={s.heroBody}>You're on a roll! Let's keep your story going.</Text>
-        <ScanTarget onActivate={() => setScreen("stage")} label="Continue Reading Quest" radius={14} style={{ alignSelf: "flex-start" }}>
-          <Pressable onPress={() => setScreen("stage")} accessibilityRole="button" style={[s.heroBtn, shadowPurple(10)]}>
+        <Text style={[s.heroTitle, tablet && { fontSize: 32 }]}>{continueLesson ? continueLesson.title : "Start a new lesson"}</Text>
+        <Text style={s.heroBody}>{continueLesson ? "You're on a roll! Let's keep your story going." : "Pick a tutor and begin a fresh quest."}</Text>
+        <ScanTarget onActivate={() => startLesson(continueLesson)} label="Continue your lesson" radius={14} style={{ alignSelf: "flex-start" }}>
+          <Pressable onPress={() => startLesson(continueLesson)} accessibilityRole="button" style={[s.heroBtn, shadowPurple(10)]}>
             <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.heroBtnGrad, { minHeight: hit }]}>
-              <Text style={s.heroBtnText}>Continue Quest  →</Text>
+              <Text style={s.heroBtnText}>{continueLesson ? "Continue Quest  →" : "Browse tutors  →"}</Text>
             </LinearGradient>
           </Pressable>
         </ScanTarget>
@@ -99,20 +112,19 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
       <LinearGradient colors={JOURNEY_WASH} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.map}>
         <Text style={{ fontSize: 40, textAlign: "center", marginBottom: 14 }}>🏔️</Text>
         <View style={s.steps}>
-          <Step kind="done" />
-          <View style={[s.conn, { backgroundColor: "#C9E8DD" }]} />
-          <Step kind="done" />
-          <View style={[s.conn, { backgroundColor: "#E0DAEE" }]} />
-          <Step kind="current" />
-          <View style={[s.conn, { backgroundColor: "#E0DAEE" }]} />
-          <Step kind="todo" />
+          {journeyLessons.map((l, i) => (
+            <React.Fragment key={l.id}>
+              {i > 0 ? <View style={[s.conn, { backgroundColor: "#E0DAEE" }]} /> : null}
+              <Step kind={l.status === "completed" ? "done" : l.status === "in_progress" ? "current" : "todo"} />
+            </React.Fragment>
+          ))}
         </View>
       </LinearGradient>
       <View style={[s.progress, { backgroundColor: theme.surface }]}>
         <View style={s.progressChip}><Text style={{ fontSize: 16 }}>⭐</Text></View>
         <View style={{ flex: 1 }}>
           <Text style={[s.progressTitle, { color: theme.text }]}>You're making progress!</Text>
-          <Text style={[s.progressBody, { color: theme.textMuted }]}>2 more steps to your next big achievement.</Text>
+          <Text style={[s.progressBody, { color: theme.textMuted }]}>{lessons.length ? `${doneCount} of ${lessons.length} lessons done — keep going!` : "Let's start your first lesson!"}</Text>
         </View>
       </View>
     </View>

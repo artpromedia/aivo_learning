@@ -2,57 +2,56 @@ import * as React from "react";
 import { View, Text, Pressable, ScrollView, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { api } from "@mobile/shared";
+import type { QuestWorld, QuestProgress, ShopItem, EngagementState, Challenge, LeaderboardEntry } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
+import { useData } from "@mobile/useData";
+import { DataState } from "@mobile/components/StateKit";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { Icon } from "@mobile/icons";
 import { BackToHome } from "@mobile/components/LearnerBits";
 
-type TabId = "quests" | "challenges" | "shop" | "leaderboard";
+type TabId = "quests" | "shop" | "challenges" | "leaderboard";
 const TABS: { id: TabId; label: string; emoji: string }[] = [
   { id: "quests", label: "Quests", emoji: "🗺️" },
-  { id: "challenges", label: "Challenges", emoji: "⚡" },
   { id: "shop", label: "Shop", emoji: "🛍️" },
+  { id: "challenges", label: "Challenges", emoji: "⚡" },
   { id: "leaderboard", label: "Stars", emoji: "🏆" },
 ];
-const START_STARS = 285;
-type ShopItem = { emoji: string; name: string; cost: number; owned?: boolean };
+const WORLD_GRAD: Record<string, readonly [string, string]> = {
+  nova: ["#818CF8", "#6366F1"], sage: ["#34D399", "#0D9488"], spark: ["#F472B6", "#DB2777"],
+  chrono: ["#FBBF24", "#D97706"], pixel: ["#22D3EE", "#0891B2"],
+  echo: ["#2DD4BF", "#0D9488"], harmony: ["#C084FC", "#9333EA"], atlas: ["#34D399", "#059669"],
+  cadence: ["#F472B6", "#DB2777"], vigor: ["#FB7185", "#E11D48"], lingua: ["#60A5FA", "#2563EB"],
+  forge: ["#94A3B8", "#475569"], compass: ["#FBBF24", "#D97706"], muse: ["#F0ABFC", "#C026D3"],
+};
+const WORLD_EMOJI: Record<string, string> = {
+  nova: "🚀", sage: "🌳", spark: "🔬", chrono: "🏛️", pixel: "💡",
+  echo: "🗣️", harmony: "💜", atlas: "🌍", cadence: "🎵", vigor: "🏃", lingua: "🌐", forge: "⚙️", compass: "🧭", muse: "🎨",
+};
+const SHOP_EMOJI: Record<string, string> = { hat: "🎩", theme: "🌈", trail: "✨", pet: "🐉", sound: "🎵", background: "🏰", avatar: "🧒", accessory: "🎀" };
+const shopEmoji = (it: ShopItem) => SHOP_EMOJI[(it.category ?? "").toLowerCase()] ?? "🎁";
 
-const WORLDS = [
-  { name: "Reading Forest", emoji: "🌳", grad: ["#34D399", "#0D9488"] as const, done: 4, total: 6 },
-  { name: "Number Galaxy", emoji: "🚀", grad: ["#818CF8", "#6366F1"] as const, done: 3, total: 5 },
-  { name: "Science Lab", emoji: "🔬", grad: ["#F472B6", "#DB2777"] as const, done: 1, total: 4 },
-];
-const CHALLENGES = [
-  { title: "Read 3 stories", done: 2, total: 3, reward: 15 },
-  { title: "Practice math 10 min", done: 1, total: 1, reward: 10 },
-  { title: "Try a new tutor", done: 0, total: 1, reward: 20 },
-  { title: "Keep a 5-day streak", done: 5, total: 5, reward: 25 },
-];
-const SHOP: ShopItem[] = [
-  { emoji: "🎩", name: "Cloud hat", cost: 50, owned: true },
-  { emoji: "🌈", name: "Rainbow theme", cost: 120 },
-  { emoji: "✨", name: "Sparkle trail", cost: 80 },
-  { emoji: "🐉", name: "Pet dragon", cost: 200 },
-  { emoji: "🎵", name: "Sound pack", cost: 60 },
-  { emoji: "🏰", name: "Castle background", cost: 150 },
-];
-const LEADERS = [
-  { rank: "🥇", name: "Maya", stars: 340 },
-  { rank: "🥈", name: "You (Jordan)", stars: 285, you: true },
-  { rank: "🥉", name: "Noah", stars: 210 },
-  { rank: "4", name: "Ava", stars: 180 },
-];
-
+/** Games hub — REAL: quests (engagement-svc worlds), shop (items + purchase), currency + personal
+ *  stats. Co-op challenges + a global leaderboard have no read endpoint yet (honest placeholders). */
 export function Play({ tablet }: { tablet?: boolean }) {
-  const { setScreen } = useApp();
+  const { setScreen, setStageTutor, currentUser } = useApp();
   const { theme } = useLearnerProfile();
+  const learnerId = currentUser?.userId ?? "liam";
   const [tab, setTab] = React.useState<TabId>("quests");
-  const [stars, setStars] = React.useState(START_STARS);
-  const [shop, setShop] = React.useState<ShopItem[]>(SHOP);
+  const state = useData<EngagementState | undefined>(() => api.getEngagementState(learnerId), [learnerId], undefined as never);
+  const worlds = useData<QuestWorld[]>(() => api.listQuestWorlds(), [], []);
+  const progress = useData<QuestProgress[]>(() => api.listQuestProgress(learnerId), [learnerId], []);
+  const shop = useData<ShopItem[]>(() => api.listShopItems(), [], []);
+  const challenges = useData<Challenge[]>(() => api.listChallenges(learnerId), [learnerId], []);
+  const leaderboard = useData<LeaderboardEntry[]>(() => api.getLeaderboard(learnerId), [learnerId], []);
+  const [owned, setOwned] = React.useState<Set<string>>(new Set());
   const [banner, setBanner] = React.useState<{ text: string; tone: "ok" | "warn" } | null>(null);
   const bannerTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const card = { backgroundColor: theme.card, borderColor: theme.cardBorder };
   const cols = tablet ? 3 : 2;
+  const coins = state.data?.currency.coins ?? 0;
+  const questsDone = (progress.data ?? []).filter((p) => p.status === "COMPLETED").length;
 
   const flash = (text: string, tone: "ok" | "warn") => {
     setBanner({ text, tone });
@@ -61,22 +60,20 @@ export function Play({ tablet }: { tablet?: boolean }) {
   };
   React.useEffect(() => () => { if (bannerTimer.current) clearTimeout(bannerTimer.current); }, []);
 
-  const buy = (item: ShopItem) => {
-    if (item.owned) return;
-    if (stars < item.cost) { flash(`Not enough stars for ${item.name} — keep earning!`, "warn"); return; }
-    setStars((n) => n - item.cost);
-    setShop((list) => list.map((it) => (it.name === item.name ? { ...it, owned: true } : it)));
-    flash(`You bought ${item.name}! ⭐ ${stars - item.cost} left`, "ok");
+  const buy = async (it: ShopItem) => {
+    if (it.isFree || owned.has(it.id)) return;
+    if (coins < it.coinPrice) { flash(`Not enough coins for ${it.name} — keep earning!`, "warn"); return; }
+    const r = await api.purchaseShopItem(learnerId, it.id, "coins");
+    if (r.status === "success") { setOwned((sx) => new Set(sx).add(it.id)); flash(`You got ${it.name}! 🎉`, "ok"); state.reload(); }
+    else flash(`Couldn't buy ${it.name} — try again.`, "warn");
   };
-  const Bar = ({ v }: { v: number }) => (
-    <View style={[s.track, { backgroundColor: theme.surface }]}><View style={[s.fill, { width: `${v}%`, backgroundColor: theme.accent }]} /></View>
-  );
+  const playWorld = (w: QuestWorld) => { setStageTutor(w.tutorKey); setScreen("stage"); };
 
   return (
     <View>
       <View style={s.topRow}>
         <BackToHome />
-        <View style={[s.starPill, card]}><Text style={{ fontSize: 15 }}>⭐</Text><Text style={[s.starText, { color: theme.text }]}>{stars}</Text></View>
+        <View style={[s.starPill, card]}><Text style={{ fontSize: 15 }}>🪙</Text><Text style={[s.starText, { color: theme.text }]}>{coins}</Text></View>
       </View>
       <Text style={[s.title, { color: theme.text }]}>Play & earn</Text>
 
@@ -95,75 +92,112 @@ export function Play({ tablet }: { tablet?: boolean }) {
       </ScrollView>
 
       {tab === "quests" && (
-        <View style={{ gap: 12 }}>
-          {WORLDS.map((w) => (
-            <Pressable key={w.name} onPress={() => setScreen("stage")} accessibilityRole="button" style={[s.world, card]}>
-              <LinearGradient colors={w.grad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.worldBanner}>
-                <Text style={{ fontSize: 34 }}>{w.emoji}</Text>
-              </LinearGradient>
-              <View style={{ flex: 1, justifyContent: "center" }}>
-                <Text style={[s.worldName, { color: theme.text }]}>{w.name}</Text>
-                <Text style={[s.worldSub, { color: theme.textMuted }]}>{w.done}/{w.total} quests complete</Text>
-                <View style={{ marginTop: 8 }}><Bar v={(w.done / w.total) * 100} /></View>
-              </View>
-              <Icon name="chevron" size={18} color={theme.textMuted} />
-            </Pressable>
-          ))}
-        </View>
-      )}
-
-      {tab === "challenges" && (
-        <View style={[s.listCard, card]}>
-          {CHALLENGES.map((c, i) => {
-            const done = c.done >= c.total;
-            return (
-              <View key={c.title} style={[s.chRow, i < CHALLENGES.length - 1 && { borderBottomWidth: 1, borderBottomColor: theme.cardBorder }]}>
-                <View style={[s.chCheck, { borderColor: done ? C.teal : theme.cardBorder, backgroundColor: done ? C.teal : "transparent" }]}>
-                  {done ? <Icon name="check" size={13} color="#fff" strokeWidth={2.6} /> : null}
-                </View>
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={[s.chTitle, { color: theme.text }]}>{c.title}</Text>
-                  <Text style={[s.chSub, { color: theme.textMuted }]}>{done ? "Complete!" : `${c.done}/${c.total}`}</Text>
-                </View>
-                <View style={[s.rewardChip, { backgroundColor: theme.surface }]}><Text style={[s.rewardText, { color: theme.accent }]}>+{c.reward} ⭐</Text></View>
-              </View>
-            );
-          })}
-        </View>
+        <DataState<QuestWorld[]> r={worlds} isEmpty={(d) => !d || d.length === 0}>
+          {(list) => (
+            <View style={{ gap: 12 }}>
+              {list.map((w) => (
+                <Pressable key={w.key} onPress={() => playWorld(w)} accessibilityRole="button" style={[s.world, card]}>
+                  <LinearGradient colors={WORLD_GRAD[w.tutorKey] ?? (["#A78BFA", "#7C3AED"] as const)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.worldBanner}>
+                    <Text style={{ fontSize: 34 }}>{WORLD_EMOJI[w.tutorKey] ?? "🎮"}</Text>
+                  </LinearGradient>
+                  <View style={{ flex: 1, justifyContent: "center" }}>
+                    <Text style={[s.worldName, { color: theme.text }]}>{w.name}</Text>
+                    <Text style={[s.worldSub, { color: theme.textMuted }]} numberOfLines={2}>{w.description || `${w.chapters} chapters`}</Text>
+                  </View>
+                  <Icon name="chevron" size={18} color={theme.textMuted} />
+                </Pressable>
+              ))}
+            </View>
+          )}
+        </DataState>
       )}
 
       {tab === "shop" && (
-        <View style={s.grid}>
-          {shop.map((it) => {
-            const afford = stars >= it.cost;
-            return (
-              <View key={it.name} style={[s.shopItem, card, { width: `${100 / cols - 3}%` }]}>
-                <View style={[s.shopEmoji, { backgroundColor: theme.surface }]}><Text style={{ fontSize: 30 }}>{it.emoji}</Text></View>
-                <Text style={[s.shopName, { color: theme.text }]} numberOfLines={1}>{it.name}</Text>
-                <Pressable onPress={() => buy(it)} disabled={it.owned}
-                  accessibilityRole="button" accessibilityLabel={it.owned ? `${it.name}, owned` : `Buy ${it.name} for ${it.cost} stars`}
-                  style={[s.buyBtn, { backgroundColor: it.owned ? theme.surface : afford ? theme.accent : theme.surface }]}>
-                  <Text style={[s.buyText, { color: it.owned || !afford ? theme.textMuted : "#fff" }]}>{it.owned ? "Owned" : `${it.cost} ⭐`}</Text>
-                </Pressable>
-              </View>
-            );
-          })}
-        </View>
+        <DataState<ShopItem[]> r={shop} isEmpty={(d) => !d || d.length === 0}>
+          {(list) => (
+            <View style={s.grid}>
+              {list.map((it) => {
+                const isOwned = owned.has(it.id);
+                const afford = it.isFree || coins >= it.coinPrice;
+                return (
+                  <View key={it.id} style={[s.shopItem, card, { width: `${100 / cols - 3}%` }]}>
+                    <View style={[s.shopEmoji, { backgroundColor: theme.surface }]}><Text style={{ fontSize: 30 }}>{shopEmoji(it)}</Text></View>
+                    <Text style={[s.shopName, { color: theme.text }]} numberOfLines={1}>{it.name}</Text>
+                    <Pressable onPress={() => buy(it)} disabled={isOwned || it.isFree}
+                      accessibilityRole="button" accessibilityLabel={isOwned ? `${it.name}, owned` : `Buy ${it.name}`}
+                      style={[s.buyBtn, { backgroundColor: isOwned ? theme.surface : afford ? theme.accent : theme.surface }]}>
+                      <Text style={[s.buyText, { color: isOwned || !afford ? theme.textMuted : "#fff" }]}>{isOwned ? "Owned" : it.isFree ? "Free" : `${it.coinPrice} 🪙`}</Text>
+                    </Pressable>
+                  </View>
+                );
+              })}
+            </View>
+          )}
+        </DataState>
+      )}
+
+      {tab === "challenges" && (
+        <DataState<Challenge[]> r={challenges}>
+          {(list) => list.length ? (
+            <View style={{ gap: 12 }}>
+              {list.map((c) => (
+                <View key={c.id} style={[s.world, card]}>
+                  <LinearGradient colors={["#F59E0B", "#D97706"] as const} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.worldBanner}>
+                    <Text style={{ fontSize: 30 }}>⚡</Text>
+                  </LinearGradient>
+                  <View style={{ flex: 1, justifyContent: "center" }}>
+                    <Text style={[s.worldName, { color: theme.text }]} numberOfLines={1}>{c.title}</Text>
+                    <Text style={[s.worldSub, { color: theme.textMuted }]} numberOfLines={1}>
+                      {c.challengeType}{c.subject ? ` · ${c.subject}` : ""}{c.status ? ` · ${c.status}` : ""}
+                    </Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          ) : (
+            <View style={[s.emptyCard, card]}>
+              <Text style={{ fontSize: 34 }}>⚡</Text>
+              <Text style={[s.emptyTitle, { color: theme.text }]}>No challenges yet</Text>
+              <Text style={[s.emptyBody, { color: theme.textMuted }]}>Ask a grown-up to start a challenge with a friend or sibling! 💜</Text>
+            </View>
+          )}
+        </DataState>
       )}
 
       {tab === "leaderboard" && (
-        <View style={{ gap: 12 }}>
-          <View style={[s.listCard, card]}>
-            {LEADERS.map((l, i) => (
-              <View key={l.name} style={[s.lbRow, i < LEADERS.length - 1 && { borderBottomWidth: 1, borderBottomColor: theme.cardBorder }, l.you && { backgroundColor: theme.surface, borderRadius: RADIUS.md }]}>
-                <Text style={s.lbRank}>{l.rank}</Text>
-                <Text style={[s.lbName, { color: theme.text }]}>{l.name}</Text>
-                <Text style={[s.lbStars, { color: theme.accent }]}>{l.stars} ⭐</Text>
+        <DataState<LeaderboardEntry[]> r={leaderboard}>
+          {(list) => list.length ? (
+            <View style={{ gap: 10 }}>
+              {list.map((e, i) => (
+                <View key={e.learnerId} style={[s.statRow, card, e.learnerId === learnerId && { borderColor: theme.accent, borderWidth: 2 }]}>
+                  <Text style={s.statRank}>{["🥇", "🥈", "🥉"][i] ?? `${i + 1}`}</Text>
+                  <Text style={[s.statName, { color: theme.text }]} numberOfLines={1}>{e.name || (e.learnerId === learnerId ? "You" : "Learner")}</Text>
+                  <Text style={[s.statVal, { color: theme.accent }]}>{e.totalXp} XP</Text>
+                </View>
+              ))}
+              <Text style={[s.lbNote, { color: theme.textMuted }]}>It's not about winning — cheer each other on! 💜</Text>
+            </View>
+          ) : (
+            <View style={{ gap: 12 }}>
+              <View style={[s.statRow, card]}>
+                <Text style={s.statRank}>⭐</Text>
+                <Text style={[s.statName, { color: theme.text }]}>Your stars</Text>
+                <Text style={[s.statVal, { color: theme.accent }]}>{state.data?.xp ?? 0} XP</Text>
               </View>
-            ))}
-          </View>
-          <Text style={[s.lbNote, { color: theme.textMuted }]}>It's not about winning — cheer each other on! 💜</Text>
-        </View>
+              <View style={[s.statRow, card]}>
+                <Text style={s.statRank}>🗺️</Text>
+                <Text style={[s.statName, { color: theme.text }]}>Quests completed</Text>
+                <Text style={[s.statVal, { color: theme.accent }]}>{questsDone}</Text>
+              </View>
+              <View style={[s.statRow, card]}>
+                <Text style={s.statRank}>🔥</Text>
+                <Text style={[s.statName, { color: theme.text }]}>Day streak</Text>
+                <Text style={[s.statVal, { color: theme.accent }]}>{state.data?.streakDays ?? 0}</Text>
+              </View>
+              <Text style={[s.lbNote, { color: theme.textMuted }]}>It's not about winning — keep growing at your own pace! 💜</Text>
+            </View>
+          )}
+        </DataState>
       )}
     </View>
   );
@@ -184,24 +218,18 @@ const s = StyleSheet.create({
   worldBanner: { width: 64, height: 64, borderRadius: RADIUS.md, alignItems: "center", justifyContent: "center" },
   worldName: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16 },
   worldSub: { fontSize: 12.5, marginTop: 2, fontWeight: "600" },
-  track: { height: 8, borderRadius: 999, overflow: "hidden" },
-  fill: { height: 8, borderRadius: 999 },
-  listCard: { borderWidth: 1, borderRadius: RADIUS.card, padding: 6, paddingHorizontal: 14, ...shadow(2) },
-  chRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 13 },
-  chCheck: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, alignItems: "center", justifyContent: "center" },
-  chTitle: { fontWeight: "800", fontSize: 14.5 },
-  chSub: { fontSize: 12, marginTop: 1, fontWeight: "600" },
-  rewardChip: { borderRadius: RADIUS.pill, paddingHorizontal: 11, paddingVertical: 6 },
-  rewardText: { fontWeight: "800", fontSize: 12.5 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 11 },
   shopItem: { flexGrow: 1, alignItems: "center", borderWidth: 1, borderRadius: RADIUS.tile, padding: 12, ...shadow(2) },
   shopEmoji: { width: 60, height: 60, borderRadius: 16, alignItems: "center", justifyContent: "center", marginBottom: 8 },
   shopName: { fontWeight: "800", fontSize: 13, textAlign: "center", marginBottom: 8 },
   buyBtn: { borderRadius: RADIUS.pill, paddingHorizontal: 16, paddingVertical: 8, minWidth: 80, alignItems: "center" },
   buyText: { fontWeight: "800", fontSize: 13 },
-  lbRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 13, paddingHorizontal: 8 },
-  lbRank: { fontSize: 18, width: 28, textAlign: "center", fontWeight: "800" },
-  lbName: { flex: 1, fontWeight: "800", fontSize: 15 },
-  lbStars: { fontWeight: "800", fontSize: 14 },
-  lbNote: { fontSize: 13, textAlign: "center", fontWeight: "600", fontFamily: FONT.body },
+  emptyCard: { alignItems: "center", borderWidth: 1, borderRadius: RADIUS.card, padding: 28, gap: 8, ...shadow(2) },
+  emptyTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 17, textAlign: "center" },
+  emptyBody: { fontSize: 13.5, textAlign: "center", lineHeight: 19, fontFamily: FONT.body },
+  statRow: { flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1, borderRadius: RADIUS.card, paddingVertical: 14, paddingHorizontal: 16, ...shadow(2) },
+  statRank: { fontSize: 20, width: 28, textAlign: "center" },
+  statName: { flex: 1, fontWeight: "800", fontSize: 15 },
+  statVal: { fontWeight: "800", fontSize: 15 },
+  lbNote: { fontSize: 13, textAlign: "center", fontWeight: "600", fontFamily: FONT.body, marginTop: 4 },
 });

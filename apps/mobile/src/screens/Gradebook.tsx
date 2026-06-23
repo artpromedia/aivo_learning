@@ -1,58 +1,88 @@
 import * as React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { api } from "@mobile/shared";
+import type { MasteryMap, LessonRun } from "@mobile/shared";
+import { useApp } from "@mobile/AppContext";
+import { useData } from "@mobile/useData";
+import { DataState } from "@mobile/components/StateKit";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { BackToHome } from "@mobile/components/LearnerBits";
 
-const SUBJECTS = [
-  { emoji: "📖", name: "Reading", level: "Building", pct: 65 },
-  { emoji: "🔢", name: "Math", level: "On grade", pct: 78 },
-  { emoji: "✏️", name: "Writing", level: "Emerging", pct: 52 },
-  { emoji: "🔬", name: "Science", level: "On grade", pct: 80 },
-];
-const RECENT = [
-  { emoji: "📖", title: "Main Idea quiz", score: "9/10", when: "Today" },
-  { emoji: "🔢", title: "Addition facts", score: "8/10", when: "Yesterday" },
-  { emoji: "🔬", title: "Life cycles", score: "10/10", when: "2 days ago" },
-];
+const SUBJECT_META: Record<string, { emoji: string; name: string }> = {
+  math: { emoji: "🔢", name: "Math" },
+  ela: { emoji: "📖", name: "Reading & Writing" },
+  science: { emoji: "🔬", name: "Science" },
+  history: { emoji: "🗺️", name: "History" },
+  coding: { emoji: "💻", name: "Coding" },
+  speech: { emoji: "💬", name: "Speech" },
+};
+const LEVEL_LABEL: Record<string, string> = { new: "Emerging", building: "Building", on_grade: "On grade", advanced: "Advanced" };
+const STATUS_LABEL: Record<string, string> = { completed: "Done", in_progress: "In progress", ready: "Ready" };
 const color = (v: number) => (v >= 75 ? C.teal : v >= 60 ? C.blue : v >= 40 ? C.amber : C.pink);
+const subjEmoji = (sub: string) => SUBJECT_META[sub]?.emoji ?? "📚";
+const whenLabel = (iso?: string) => {
+  if (!iso) return "";
+  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
+  return days <= 0 ? "Today" : days === 1 ? "Yesterday" : `${days} days ago`;
+};
 
+/** Learner gradebook — REAL: mastery (getMasteryMap) + recent lessons (listLessonRuns). */
 export function Gradebook({ tablet }: { tablet?: boolean }) {
   const { theme } = useLearnerProfile();
+  const { currentUser } = useApp();
+  const learnerId = currentUser?.userId ?? "liam";
+  const mastery = useData<MasteryMap | undefined>(() => api.getMasteryMap(learnerId), [learnerId], undefined as never);
+  const runs = useData<LessonRun[]>(() => api.listLessonRuns(learnerId), [learnerId], []);
   const card = { backgroundColor: theme.card, borderColor: theme.cardBorder };
 
   const masteryCard = (
-    <View style={[s.listCard, card]}>
-      <Text style={[s.head, { color: theme.text }]}>Mastery by subject</Text>
-      {SUBJECTS.map((sub, i) => (
-        <View key={sub.name} style={[s.row, i < SUBJECTS.length - 1 && { borderBottomWidth: 1, borderBottomColor: theme.cardBorder }]}>
-          <Text style={{ fontSize: 22 }}>{sub.emoji}</Text>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-              <Text style={[s.name, { color: theme.text }]}>{sub.name}</Text>
-              <Text style={[s.pct, { color: color(sub.pct) }]}>{sub.pct}%</Text>
+    <DataState<MasteryMap | undefined> r={mastery} isEmpty={(d) => !d || d.bySubject.length === 0}>
+      {(m) => (
+        <View style={[s.listCard, card]}>
+          <Text style={[s.head, { color: theme.text }]}>Mastery by subject</Text>
+          {m!.bySubject.map((sub, i) => (
+            <View key={sub.subject} style={[s.row, i < m!.bySubject.length - 1 && { borderBottomWidth: 1, borderBottomColor: theme.cardBorder }]}>
+              <Text style={{ fontSize: 22 }}>{subjEmoji(sub.subject)}</Text>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                  <Text style={[s.name, { color: theme.text }]}>{SUBJECT_META[sub.subject]?.name ?? sub.subject}</Text>
+                  <Text style={[s.pct, { color: color(sub.pct) }]}>{sub.pct}%</Text>
+                </View>
+                <Text style={[s.level, { color: theme.textMuted }]}>{LEVEL_LABEL[sub.level] ?? sub.level}</Text>
+                <View style={[s.track, { backgroundColor: theme.surface }]}><View style={[s.fill, { width: `${sub.pct}%`, backgroundColor: color(sub.pct) }]} /></View>
+              </View>
             </View>
-            <Text style={[s.level, { color: theme.textMuted }]}>{sub.level}</Text>
-            <View style={[s.track, { backgroundColor: theme.surface }]}><View style={[s.fill, { width: `${sub.pct}%`, backgroundColor: color(sub.pct) }]} /></View>
-          </View>
+          ))}
         </View>
-      ))}
-    </View>
+      )}
+    </DataState>
   );
+
   const recentCard = (
-    <View style={[s.listCard, card]}>
-      <Text style={[s.head, { color: theme.text }]}>Recent work</Text>
-      {RECENT.map((r, i) => (
-        <View key={i} style={[s.recentRow, i < RECENT.length - 1 && { borderBottomWidth: 1, borderBottomColor: theme.cardBorder }]}>
-          <Text style={{ fontSize: 20 }}>{r.emoji}</Text>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={[s.name, { color: theme.text }]} numberOfLines={1}>{r.title}</Text>
-            <Text style={[s.level, { color: theme.textMuted }]}>{r.when}</Text>
+    <DataState<LessonRun[]> r={runs} isEmpty={(d) => !d || d.length === 0}>
+      {(list) => {
+        const recent = [...list]
+          .filter((lr) => lr.status !== "ready")
+          .sort((a, b) => (b.completedAt ?? b.startedAt ?? "").localeCompare(a.completedAt ?? a.startedAt ?? ""))
+          .slice(0, 5);
+        return (
+          <View style={[s.listCard, card]}>
+            <Text style={[s.head, { color: theme.text }]}>Recent work</Text>
+            {recent.map((lr, i) => (
+              <View key={lr.id} style={[s.recentRow, i < recent.length - 1 && { borderBottomWidth: 1, borderBottomColor: theme.cardBorder }]}>
+                <Text style={{ fontSize: 20 }}>{subjEmoji(lr.subject)}</Text>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={[s.name, { color: theme.text }]} numberOfLines={1}>{lr.title}</Text>
+                  <Text style={[s.level, { color: theme.textMuted }]}>{whenLabel(lr.completedAt ?? lr.startedAt)}</Text>
+                </View>
+                <View style={[s.scorePill, { backgroundColor: theme.surface }]}><Text style={[s.scoreText, { color: theme.accent }]}>{STATUS_LABEL[lr.status] ?? lr.status}</Text></View>
+              </View>
+            ))}
           </View>
-          <View style={[s.scorePill, { backgroundColor: theme.surface }]}><Text style={[s.scoreText, { color: theme.accent }]}>{r.score}</Text></View>
-        </View>
-      ))}
-    </View>
+        );
+      }}
+    </DataState>
   );
 
   return (

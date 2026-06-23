@@ -2086,6 +2086,53 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     },
   );
 
+  // ---- Session management: list / revoke the current user's refresh sessions ----
+  app.get("/api/auth/sessions", { schema: { tags: ["Auth"] } }, async (req, reply) => {
+    const auth = req.headers.authorization;
+    if (!auth?.startsWith("Bearer ")) return reply.status(401).send({ error: "Missing authorization" });
+    let payload: any;
+    try {
+      payload = await verifyJWT(auth.slice(7));
+    } catch {
+      return reply.status(401).send({ error: "Invalid token" });
+    }
+    const db = (app as any).db;
+    const rows = await db
+      .select({ id: sessions.id, createdAt: sessions.createdAt, expiresAt: sessions.expiresAt })
+      .from(sessions)
+      .where(eq(sessions.userId, payload.sub))
+      .orderBy(sql`${sessions.createdAt} DESC`);
+    return { sessions: rows };
+  });
+
+  app.delete<{ Params: { id: string } }>("/api/auth/sessions/:id", { schema: { tags: ["Auth"] } }, async (req, reply) => {
+    const auth = req.headers.authorization;
+    if (!auth?.startsWith("Bearer ")) return reply.status(401).send({ error: "Missing authorization" });
+    let payload: any;
+    try {
+      payload = await verifyJWT(auth.slice(7));
+    } catch {
+      return reply.status(401).send({ error: "Invalid token" });
+    }
+    const db = (app as any).db;
+    await db.delete(sessions).where(and(eq(sessions.id, req.params.id), eq(sessions.userId, payload.sub)));
+    return { revoked: true };
+  });
+
+  app.post("/api/auth/sessions/revoke-all", { schema: { tags: ["Auth"] } }, async (req, reply) => {
+    const auth = req.headers.authorization;
+    if (!auth?.startsWith("Bearer ")) return reply.status(401).send({ error: "Missing authorization" });
+    let payload: any;
+    try {
+      payload = await verifyJWT(auth.slice(7));
+    } catch {
+      return reply.status(401).send({ error: "Invalid token" });
+    }
+    const db = (app as any).db;
+    await db.delete(sessions).where(eq(sessions.userId, payload.sub));
+    return { revoked: true };
+  });
+
   app.put(
     "/api/auth/profile",
     {

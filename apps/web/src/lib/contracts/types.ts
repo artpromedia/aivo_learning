@@ -348,6 +348,26 @@ export interface Kpi { label: string; value: string; delta?: string; trend?: num
 export interface AdminUser { id: ID; name: string; email: string; role: Role; tenant: string; lastActive: ISODate; status: "active" | "invited" | "suspended" }
 export interface DistrictRow { id: ID; name: string; schools: number; learners: number; plan: PlanId; status: "live" | "pilot" | "trial" }
 
+// ---------- engagement / gamification (engagement-svc) ----------
+export interface EngagementBadge { id: ID; type: string; name: string; rarity: string; earnedAt?: ISODate }
+export interface EngagementState {
+  streakDays: number;
+  xp: number;
+  level: number;
+  badges: EngagementBadge[];
+  currency: { coins: number; gems: number };
+}
+
+// ---------- learner experience: homework / quests / shop / breaks / xp ----------
+export interface HomeworkAssignment { id: ID; subject: string; status: string; problemCount: number; adaptedCount?: number; detectedSubject?: string; createdAt: ISODate }
+export interface QuestWorld { key: string; name: string; tutorKey: string; subject: string; description: string; chapters: number }
+export interface QuestProgress { id: ID; learnerId: ID; questId: ID; status: "LOCKED" | "IN_PROGRESS" | "COMPLETED"; score?: number; completedAt?: ISODate }
+export interface ShopItem { id: ID; name: string; category: string; coinPrice: number; gemPrice: number; levelRequired: number; isFree: boolean }
+export interface BreakActivity { type: string; name: string; description: string; durationSeconds: number; trigger?: string }
+export interface XpAwardResult { xpAwarded: number; totalXp: number; level: number; xpForNext?: number; coinsAwarded?: number; gemsAwarded?: number; newBadges: string[] }
+export interface Challenge { id: ID; title: string; challengeType: string; subject?: string; status?: string; inviteCode?: string }
+export interface LeaderboardEntry { learnerId: ID; name?: string; totalXp: number; rank?: number }
+
 // ---------- notifications ----------
 export interface Notification {
   id: ID; kind: "message" | "report" | "session" | "system" | "recommendation";

@@ -1,5 +1,6 @@
 import * as React from "react";
 import type { Role } from "@mobile/shared";
+import { signIn as authSignIn, pinLogin as authPinLogin, signOut as authSignOut, restoreSession, type AuthUser, type SignInResult } from "@mobile/auth";
 
 export type Scenario = "populated" | "empty" | "error";
 
@@ -9,13 +10,25 @@ export interface DetailRef { kind: "learner"; id: string; title: string }
 interface AppState {
   /** The signed-in role, or null when on the login screen. The app is gated to this one role. */
   authRole: Role | null;
+  /** Real authenticated user (id / role / tenant) after a password sign-in; null for demo logins. */
+  currentUser: AuthUser | null;
+  /** Real sign-in (adult email/password). Resolves the Result so the screen can surface errors. */
+  signIn: (email: string, password: string) => Promise<SignInResult>;
+  /** Demo/dev role entry (SSO, invite preview) — no real session or token. */
   login: (r: Role) => void;
+  /** Learner entry (demo fallback): sets the chosen learner's id as currentUser (role=learner). */
+  loginLearner: (learnerId: string) => void;
+  /** Real learner PIN sign-in (identity-svc via BFF); falls back to demo entry when unconfigured. */
+  signInLearner: (parentId: string, learnerId: string, pin: string) => Promise<SignInResult>;
   logout: () => void;
   role: Role; // convenience: authRole ?? "learner" (never read before login)
   screen: string;
   setScreen: (s: string) => void;
   detail: DetailRef | null;
   setDetail: (d: DetailRef | null) => void;
+  /** Tutor key for the next TutorStage open (set when a learner taps a tutor). */
+  stageTutor: string;
+  setStageTutor: (t: string) => void;
   scenario: Scenario;
   setScenario: (s: Scenario) => void;
 }
@@ -24,16 +37,49 @@ const Ctx = React.createContext<AppState | null>(null);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [authRole, setAuthRole] = React.useState<Role | null>(null);
+  const [currentUser, setCurrentUser] = React.useState<AuthUser | null>(null);
   const [screen, setScreen] = React.useState("home");
   const [detail, setDetail] = React.useState<DetailRef | null>(null);
+  const [stageTutor, setStageTutor] = React.useState("sage");
   const [scenario, setScenario] = React.useState<Scenario>("populated");
 
-  const login = React.useCallback((r: Role) => { setAuthRole(r); setScreen("home"); }, []);
-  const logout = React.useCallback(() => { setAuthRole(null); setScreen("home"); }, []);
+  // Rehydrate a persisted token on cold start (the Splash covers this latency).
+  React.useEffect(() => {
+    let alive = true;
+    restoreSession().then((u) => {
+      if (alive && u) { setCurrentUser(u); setAuthRole(u.role); }
+    });
+    return () => { alive = false; };
+  }, []);
+
+  const signIn = React.useCallback(async (email: string, password: string) => {
+    const res = await authSignIn(email, password);
+    if (res.ok) { setCurrentUser(res.user); setAuthRole(res.user.role); setScreen("home"); }
+    return res;
+  }, []);
+
+  const login = React.useCallback((r: Role) => { setCurrentUser(null); setAuthRole(r); setScreen("home"); }, []);
+  const loginLearner = React.useCallback((learnerId: string) => {
+    setCurrentUser({ userId: learnerId, role: "learner" });
+    setAuthRole("learner");
+    setScreen("home");
+  }, []);
+  const signInLearner = React.useCallback(async (parentId: string, learnerId: string, pin: string) => {
+    const res = await authPinLogin(parentId, learnerId, pin);
+    if (res.ok) { setCurrentUser(res.user); setAuthRole("learner"); setScreen("home"); return res; }
+    // Demo fallback: identity-svc unconfigured (network/503) → enter as the picked learner.
+    if (res.status === 0 || res.status === 503) {
+      const user: AuthUser = { userId: learnerId, role: "learner" };
+      setCurrentUser(user); setAuthRole("learner"); setScreen("home");
+      return { ok: true, user } as SignInResult;
+    }
+    return res; // real failure (wrong PIN, locked) → surface to the screen
+  }, []);
+  const logout = React.useCallback(() => { void authSignOut(); setCurrentUser(null); setAuthRole(null); setScreen("home"); }, []);
 
   const value = React.useMemo<AppState>(
-    () => ({ authRole, login, logout, role: authRole ?? "learner", screen, setScreen, detail, setDetail, scenario, setScenario }),
-    [authRole, login, logout, screen, detail, scenario],
+    () => ({ authRole, currentUser, signIn, login, loginLearner, signInLearner, logout, role: authRole ?? "learner", screen, setScreen, detail, setDetail, stageTutor, setStageTutor, scenario, setScenario }),
+    [authRole, currentUser, signIn, login, loginLearner, signInLearner, logout, screen, detail, stageTutor, scenario],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

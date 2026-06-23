@@ -14,6 +14,7 @@
     "db:seed:demo": "tsx src/seed-demo.ts",
     "db:seed:pilots": "tsx src/seed-pilots.ts",
     "db:seed:district": "tsx src/seed-district-overview.ts",
+    "db:seed:quests": "tsx src/seed-quests.ts",
     "db:studio": "drizzle-kit studio",
     "check:schema-drift": "tsx scripts/check-schema-drift.ts"
   },

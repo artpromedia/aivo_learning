@@ -8,8 +8,10 @@ export * as api from "@/lib/api";
 export { useResult } from "@/lib/api/useResult";
 export type {
   Result, Role, User, Tutor, TutorId, Kpi, RosterStudent, Invite, ID,
-  Learner, Conversation, Report, Session, CalendarEvent, Notification,
-  LearnerEngagement, IEP, IEPGoal, MasteryMap, BrainProfile, TeamMember,
+  Learner, Conversation, Message, Report, Session, CalendarEvent, Notification,
+  LearnerEngagement, LessonRun, EngagementState, EngagementBadge, IEP, IEPGoal, MasteryMap, BrainProfile, TeamMember,
+  HomeworkAssignment, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
   // enterprise reads backed by real /api/** endpoints (shared with the web app)
   LearnerProgress, StandardAlignmentRow, LivingIEP, GoalBankItem,
+  BillingState, BillingPlan, PlanId,
 } from "@/lib/contracts/types";

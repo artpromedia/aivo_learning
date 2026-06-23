@@ -2,6 +2,8 @@ import * as React from "react";
 import { View, Text, Pressable, Animated, Easing, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
+import { api } from "@mobile/shared";
+import { useApp } from "@mobile/AppContext";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { Bob } from "@mobile/components/Bob";
 import { BackToHome } from "@mobile/components/LearnerBits";
@@ -25,6 +27,9 @@ const PHASES = [
 
 export function Calm({ tablet }: { tablet?: boolean }) {
   const { theme, a11y } = useLearnerProfile();
+  const { currentUser } = useApp();
+  const learnerId = currentUser?.userId ?? "liam";
+  const startRef = React.useRef<number>(0);
   const [profile, setProfile] = React.useState<Record<string, number>>({ mood: 0, spacing: 0, font: 0, sound: 0 });
   const cycle = (key: string, len: number) => setProfile((p) => ({ ...p, [key]: ((p[key] ?? 0) + 1) % len }));
 
@@ -50,7 +55,12 @@ export function Calm({ tablet }: { tablet?: boolean }) {
     return () => { cancelled = true; loopRef.current?.stop(); };
   }, [breathingOn, progress]);
 
-  const stop = () => { loopRef.current?.stop(); progress.stopAnimation(); progress.setValue(0); setPhase(0); setBreathingOn(false); };
+  const stop = () => {
+    loopRef.current?.stop(); progress.stopAnimation(); progress.setValue(0); setPhase(0); setBreathingOn(false);
+    // Log the regulation session to engagement-svc (best-effort; awards a little XP server-side).
+    const secs = startRef.current ? Math.round((Date.now() - startRef.current) / 1000) : 0;
+    if (secs > 0) void api.logBreak(learnerId, "breathing", secs);
+  };
   const scale = progress.interpolate({ inputRange: [0, 1], outputRange: [1, 1.6] });
   const phaseColor = (c: string) => (c === "tealDot" ? C.tealDot : theme.accent);
 
@@ -75,7 +85,7 @@ export function Calm({ tablet }: { tablet?: boolean }) {
           <Text style={[s.breath, { color: theme.text }]}>
             Breathe <Text style={{ color: theme.accent }}>in…</Text> <Text style={{ color: C.tealDot }}>hold…</Text> breathe <Text style={{ color: theme.accent }}>out…</Text>
           </Text>
-          <Pressable onPress={() => setBreathingOn(true)} accessibilityRole="button" style={[s.btn, shadowPurple(12)]}>
+          <Pressable onPress={() => { startRef.current = Date.now(); setBreathingOn(true); }} accessibilityRole="button" style={[s.btn, shadowPurple(12)]}>
             <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.btnGrad}>
               <Text style={s.btnText}>≋  Start breathing</Text>
             </LinearGradient>

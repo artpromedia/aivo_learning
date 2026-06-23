@@ -30,10 +30,11 @@ const PRESENT: Record<string, { subject: string; surface: string }> = {
 };
 
 export function Tutors({ tablet }: { tablet?: boolean }) {
-  const { setScreen } = useApp();
-  // Roster + lock state come from the shared backend (@/lib/api) — same source as the web app.
+  const { setScreen, setStageTutor, currentUser } = useApp();
+  // Roster + lock state come from the shared backend (@/lib/api) for the signed-in learner.
   const { theme } = useLearnerProfile();
-  const r = useData<Tutor[]>(() => api.listTutorsForLearner("ava"), [], []);
+  const learnerId = currentUser?.userId ?? "liam";
+  const r = useData<Tutor[]>(() => api.listTutorsForLearner(learnerId), [learnerId], []);
   const cols = tablet ? 4 : 2;
 
   return (
@@ -53,7 +54,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
               return (
                 <Pressable
                   key={t.id}
-                  onPress={() => t.unlocked && setScreen("stage")}
+                  onPress={() => { if (t.unlocked) { setStageTutor(t.id); setScreen("stage"); } }}
                   accessibilityRole="button"
                   style={[s.card, { backgroundColor: theme.card, borderColor: theme.cardBorder, width: `${100 / cols - 3}%` }, !t.unlocked && { opacity: 0.92 }]}
                 >

@@ -2,8 +2,10 @@ import * as React from "react";
 import { View, Text, Pressable, TextInput, Image, ScrollView, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
-import type { Role } from "@mobile/shared";
+import type { Role, Learner } from "@mobile/shared";
+import { api } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
+import { useData } from "@mobile/useData";
 import { Icon } from "@mobile/icons";
 import { Onboarding } from "@mobile/screens/Onboarding";
 import { PinGate } from "@mobile/screens/PinGate";
@@ -19,12 +21,8 @@ const ADULT_ROLES: { role: Role; label: string; icon: string }[] = [
   { role: "teacher", label: "Teacher", icon: "students" },
   { role: "therapist", label: "Therapist", icon: "notes" },
 ];
-const PROFILES = [
-  { name: "Ava", bg: "#7C3AED", img: require("@assets/avatar-ava.png") },
-  { name: "Jay", bg: "#0EA5E9", img: require("@assets/avatar-jay.png") },
-  { name: "Noah", bg: "#0D9488", img: require("@assets/avatar-noah.png") },
-  { name: "Maya", bg: "#D946EF", img: require("@assets/avatar-maya.png") },
-];
+const KID_PALETTE = ["#7C3AED", "#0EA5E9", "#0D9488", "#D946EF", "#F59E0B"];
+const kidColor = (name: string) => KID_PALETTE[(name.charCodeAt(0) || 0) % KID_PALETTE.length];
 
 /**
  * Sign-in gate. Any superapp user can sign in; once in, the app is gated to that single role
@@ -32,15 +30,41 @@ const PROFILES = [
  * from Auth.dc.html.
  */
 export function Login() {
-  const { login } = useApp();
+  const { login, signInLearner, signIn, currentUser } = useApp();
   const [mode, setMode] = React.useState<"adult" | "learner">("adult");
   const [role, setRole] = React.useState<Role>("parent");
   const [view, setView] = React.useState<"signin" | "onboarding" | "pin" | "invite" | "mfa" | "forgot" | "reset" | "signup">("signin");
-  const [profile, setProfile] = React.useState(PROFILES[0]);
+  const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
+  const [submitting, setSubmitting] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
   const label = ADULT_ROLES.find((r) => r.role === role)?.label ?? "Parent";
 
+  // Learner picker — the family's real learners (fetched), then a real PIN sign-in per kid.
+  const parentId = currentUser?.userId ?? "sarah";
+  const learners = useData<Learner[]>(() => api.listLearnersForParent(parentId), [parentId], []);
+  const [selectedLearner, setSelectedLearner] = React.useState<Learner | null>(null);
+  const [pinError, setPinError] = React.useState<string | null>(null);
+  const onPin = React.useCallback(async (pin: string) => {
+    if (!selectedLearner) return;
+    setPinError(null);
+    const r = await signInLearner(parentId, selectedLearner.id, pin);
+    if (!r.ok) setPinError(r.message);
+  }, [selectedLearner, parentId, signInLearner]);
+
+  // Real sign-in: POST email/password → token. The server decides the role (the picker above is
+  // only a cosmetic label + the SSO-demo fallback). On success the context flips authRole and this
+  // screen unmounts.
+  const onSignIn = React.useCallback(async () => {
+    if (submitting) return;
+    setError(null);
+    setSubmitting(true);
+    const res = await signIn(email.trim(), password);
+    if (!res.ok) { setError(res.message); setSubmitting(false); }
+  }, [email, password, submitting, signIn]);
+
   if (view === "onboarding") return <Onboarding onDone={() => login("parent")} onCancel={() => setView("signin")} />;
-  if (view === "pin") return <PinGate name={profile.name} bg={profile.bg} img={profile.img} onUnlock={() => login("learner")} onExit={() => setView("signin")} />;
+  if (view === "pin" && selectedLearner) return <PinGate name={selectedLearner.firstName} bg={kidColor(selectedLearner.firstName)} onUnlock={onPin} error={pinError ?? undefined} onExit={() => { setSelectedLearner(null); setPinError(null); setView("signin"); }} />;
   if (view === "invite") return <AcceptInvite onAccept={(r) => login(r)} onCancel={() => setView("signin")} />;
   if (view === "mfa") return <MfaVerify onVerify={() => login(role)} onBack={() => setView("signin")} />;
   if (view === "forgot") return <ForgotPassword onNext={() => setView("reset")} onBack={() => setView("signin")} />;
@@ -97,16 +121,17 @@ export function Login() {
             </View>
 
             <Text style={s.fieldLabel}>Email</Text>
-            <TextInput defaultValue="parent@example.com" autoCapitalize="none" keyboardType="email-address" placeholderTextColor={C.slateMutedLight} style={s.input} />
+            <TextInput value={email} onChangeText={setEmail} editable={!submitting} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" placeholder="you@example.com" placeholderTextColor={C.slateMutedLight} style={s.input} />
             <Text style={s.helper}>Use the email address associated with your AIVO Learning account.</Text>
 
             <Text style={[s.fieldLabel, { marginTop: 12 }]}>Password</Text>
-            <TextInput defaultValue="supersecret123" secureTextEntry style={s.input} />
+            <TextInput value={password} onChangeText={setPassword} editable={!submitting} secureTextEntry textContentType="password" placeholder="Your password" placeholderTextColor={C.slateMutedLight} style={s.input} />
             <Pressable hitSlop={8} onPress={() => setView("forgot")}><Text style={s.forgot}>Forgot password?</Text></Pressable>
 
-            <Pressable onPress={() => setView("mfa")} accessibilityRole="button" style={[s.cta, shadowPurple(12)]}>
+            {error ? <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text> : null}
+            <Pressable onPress={onSignIn} disabled={submitting} accessibilityRole="button" style={[s.cta, shadowPurple(12), submitting && { opacity: 0.7 }]}>
               <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
-                <Text style={s.ctaText}>Sign in as {label}</Text>
+                <Text style={s.ctaText}>{submitting ? "Signing in…" : `Sign in as ${label}`}</Text>
               </LinearGradient>
             </Pressable>
 
@@ -125,12 +150,15 @@ export function Login() {
             <Text style={s.subtitle}>Tap your face to start learning!</Text>
             <Image source={CLOUD} style={s.cloud} />
             <View style={s.profileGrid}>
-              {PROFILES.map((p) => (
-                <Pressable key={p.name} onPress={() => { setProfile(p); setView("pin"); }} accessibilityRole="button" style={s.profile}>
-                  <Image source={p.img} style={s.profileAvatar} />
-                  <Text style={s.profileName}>{p.name}</Text>
+              {(learners.data ?? []).map((l) => (
+                <Pressable key={l.id} onPress={() => { setSelectedLearner(l); setPinError(null); setView("pin"); }} accessibilityRole="button" style={s.profile}>
+                  <View style={[s.profileAvatar, { backgroundColor: kidColor(l.firstName), alignItems: "center", justifyContent: "center" }]}>
+                    <Text style={{ color: "#fff", fontWeight: "800", fontSize: 26 }}>{l.firstName[0]}</Text>
+                  </View>
+                  <Text style={s.profileName}>{l.firstName}</Text>
                 </Pressable>
               ))}
+              {!learners.data?.length ? <Text style={s.subtitle}>Ask a grown-up to add a learner.</Text> : null}
             </View>
           </>
         )}
@@ -166,6 +194,7 @@ const s = StyleSheet.create({
   input: { borderWidth: 1, borderColor: C.slateBorderSoft, backgroundColor: C.slateSurface, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 48, fontSize: 15, color: C.slateInk, fontWeight: "600" },
   helper: { fontSize: 12, color: C.slateMutedLight, marginTop: 6 },
   forgot: { color: C.primary, fontWeight: "800", fontSize: 14, marginTop: 10 },
+  error: { color: "#DC2626", fontWeight: "700", fontSize: 13.5, marginTop: 12, textAlign: "center" },
   cta: { borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 18 },
   ctaGrad: { height: 54, alignItems: "center", justifyContent: "center" },
   ctaText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 18 },

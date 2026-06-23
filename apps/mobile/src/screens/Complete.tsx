@@ -3,6 +3,8 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle } from "react-native-svg";
 import { C, FONT, RADIUS } from "@mobile/theme";
+import { api } from "@mobile/shared";
+import type { XpAwardResult } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { useTranslations } from "@mobile/i18n";
@@ -11,8 +13,13 @@ import { Card, GradientButton, HeadingText } from "@mobile/components/ui";
 
 const CLOUD = require("@assets/cloud-coach.png");
 
-/** 80% growth ring (the tablet Homework panel), drawn with an SVG stroke arc. */
-function GrowthRing({ pct = 80 }: { pct?: number }) {
+// Idempotency guard: award a lesson's XP at most once per learner+tutor within an app session
+// (a per-lessonRun key on the backend is the robust fix).
+const awardedThisSession = new Set<string>();
+const awardedResults = new Map<string, XpAwardResult>();
+
+/** Growth ring (the tablet panel), drawn with an SVG stroke arc. */
+function GrowthRing({ pct }: { pct: number }) {
   const size = 150, stroke = 19, r = (size - stroke) / 2, circ = 2 * Math.PI * r;
   return (
     <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
@@ -28,11 +35,42 @@ function GrowthRing({ pct = 80 }: { pct?: number }) {
   );
 }
 
+/**
+ * Lesson celebration — REAL: awards XP for "lesson_completed" on mount (engagement-svc) and shows
+ * the actual stars earned, level, and any new badges. (Re-awards on remount; the backend tracks
+ * totals — a per-lessonRun idempotency key is a follow-up.)
+ */
 export function Complete({ tablet }: { tablet?: boolean }) {
-  const { setScreen } = useApp();
+  const { setScreen, currentUser, stageTutor } = useApp();
   const { theme } = useLearnerProfile();
   const t = useTranslations("mobile.learner.complete");
   const recap = t.raw<string[]>("recap") || [];
+  const learnerId = currentUser?.userId ?? "liam";
+  // Award XP once per lesson completion; guarded so returning to this screen doesn't re-award.
+  const [xp, setXp] = React.useState<XpAwardResult | null>(() => awardedResults.get(`${learnerId}:${stageTutor}`) ?? null);
+  React.useEffect(() => {
+    const key = `${learnerId}:${stageTutor}`;
+    if (awardedThisSession.has(key)) { setXp(awardedResults.get(key) ?? null); return; }
+    awardedThisSession.add(key);
+    api.awardXp(learnerId, "lesson_completed", 12).then((r) => {
+      if (r.status === "success" && r.data) { setXp(r.data); awardedResults.set(key, r.data); }
+    });
+  }, [learnerId, stageTutor]);
+  const stars = xp?.xpAwarded ?? 12;
+  const level = xp?.level;
+  const newBadges = xp?.newBadges ?? [];
+  const ringPct = xp ? Math.min(100, Math.max(8, xp.totalXp % 100)) : 80;
+
+  const rewardLine = (
+    <Text style={{ fontWeight: "700", fontSize: 15, color: theme.text, marginTop: 8, textAlign: "center" }}>
+      +{stars} stars earned ⭐{level ? `  ·  Level ${level}` : ""}
+    </Text>
+  );
+  const badgesLine = newBadges.length ? (
+    <Text style={{ fontWeight: "800", fontSize: 13.5, color: C.teal, marginTop: 4, textAlign: "center" }}>
+      🏅 New badge{newBadges.length > 1 ? "s" : ""}: {newBadges.join(", ")}
+    </Text>
+  ) : null;
 
   const recapCard = (
     <Card style={{ width: "100%", marginBottom: 14 }}>
@@ -54,8 +92,9 @@ export function Complete({ tablet }: { tablet?: boolean }) {
         <View style={s.row}>
           <View style={{ flex: 1 }}>{recapCard}</View>
           <LinearGradient colors={["#F1ECFD", "#EDE7FB"]} style={s.ringPanel}>
-            <GrowthRing pct={80} />
-            <Text style={{ fontWeight: "700", fontSize: 16, color: C.ink, marginTop: 12 }}>+12 stars earned today ⭐</Text>
+            <GrowthRing pct={ringPct} />
+            {rewardLine}
+            {badgesLine}
             <GradientButton label={`🎁 ${t("seeRewards")}`} onPress={() => setScreen("rewards")} style={{ marginTop: 14, width: "100%" }} />
           </LinearGradient>
         </View>
@@ -68,6 +107,9 @@ export function Complete({ tablet }: { tablet?: boolean }) {
       <Bob source={CLOUD} size={140} />
       <HeadingText style={{ fontSize: 25, textAlign: "center", marginTop: 6, lineHeight: 30, color: theme.text }}>{t("title")}</HeadingText>
       <Text style={{ fontSize: 14, color: theme.textMuted, marginVertical: 8, textAlign: "center" }}>{t("sub")}</Text>
+      {rewardLine}
+      {badgesLine}
+      <View style={{ height: 14 }} />
       {recapCard}
       <GradientButton label={`🎁 ${t("seeRewards")}`} onPress={() => setScreen("rewards")} style={{ width: "100%", marginBottom: 10 }} />
       <Pressable onPress={() => setScreen("calm")} accessibilityRole="button">

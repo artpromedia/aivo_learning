@@ -48,6 +48,7 @@ import { registerSupportRoutes } from "./routes/support.js";
 import { registerBaselineRoutes } from "./routes/baseline.js";
 import { registerIepRoutes } from "./routes/iep.js";
 import { registerSettingsRoutes } from "./routes/settings.js";
+import { registerContentPlatformRoutes } from "./routes/content-platform.js";
 import { registerAdminTestHelperRoutes } from "./routes/test-helpers.js";
 import { startEvidenceCron } from "./lib/soc2-evidence.js";
 import { startWatchdog, configureWatchdogAlerts } from "./lib/watchdog.js";
@@ -126,6 +127,7 @@ export async function buildApp(
   registerBaselineRoutes(app, db);
   registerIepRoutes(app, db);
   registerSettingsRoutes(app, db);
+  registerContentPlatformRoutes(app, db);
   // Wire the internal-jobs route up with a handle map that is mutated
   // by `start()` once the schedulers are running. The dump path leaves
   // it empty, which is safe because the route reads `handles[jobName]`
