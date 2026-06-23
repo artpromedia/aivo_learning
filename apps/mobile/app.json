@@ -2,13 +2,14 @@
   "expo": {
     "name": "AIVO Learning",
     "slug": "aivo-mobile",
+    "owner": "aivolearning-ai",
     "scheme": "aivo",
     "version": "1.0.0",
     "runtimeVersion": {
       "policy": "fingerprint"
     },
     "updates": {
-      "url": "https://u.expo.dev/REPLACE_WITH_EAS_PROJECT_ID",
+      "url": "https://u.expo.dev/6e49f707-4aec-471a-ad49-9039f277963f",
       "fallbackToCacheTimeout": 0
     },
     "orientation": "default",
@@ -46,7 +47,7 @@
     ],
     "extra": {
       "eas": {
-        "projectId": "REPLACE_WITH_EAS_PROJECT_ID"
+        "projectId": "6e49f707-4aec-471a-ad49-9039f277963f"
       }
     }
   }
