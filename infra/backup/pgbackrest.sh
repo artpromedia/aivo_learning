@@ -8,8 +8,11 @@ set -euo pipefail
 
 STANZA="${PGBACKREST_STANZA:-aivo}"
 REPO_S3_BUCKET="${BACKUP_BUCKET:-aivo-backup-postgres}"
-REPO_S3_REGION="${AWS_REGION:-eu-central-1}"
-KMS_KEY_ID="${KMS_KEY_ID:?KMS_KEY_ID required}"
+REPO_S3_REGION="${AWS_REGION:-hel1}"
+# Backups are encrypted with pgBackRest's client-side cipher (repo1-cipher-type/-pass, set in the
+# backup-dr-secrets secret) — provider-agnostic, so it works on Hetzner Object Storage. Hetzner has
+# no AWS KMS, so KMS_KEY_ID is optional/legacy here (kept only for AWS-S3 backward compatibility).
+KMS_KEY_ID="${KMS_KEY_ID:-}"
 RETENTION_FULL="${RETENTION_FULL:-4}"   # keep 4 full backups (~1 month at weekly)
 
 log() { echo "[$(date +'%F %T')] $*" >&2; }
