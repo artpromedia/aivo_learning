@@ -358,6 +358,14 @@ export interface EngagementState {
   currency: { coins: number; gems: number };
 }
 
+// ---------- learner experience: homework / quests / shop / breaks / xp ----------
+export interface HomeworkAssignment { id: ID; subject: string; status: string; problemCount: number; adaptedCount?: number; detectedSubject?: string; createdAt: ISODate }
+export interface QuestWorld { key: string; name: string; tutorKey: string; subject: string; description: string; chapters: number }
+export interface QuestProgress { id: ID; learnerId: ID; questId: ID; status: "LOCKED" | "IN_PROGRESS" | "COMPLETED"; score?: number; completedAt?: ISODate }
+export interface ShopItem { id: ID; name: string; category: string; coinPrice: number; gemPrice: number; levelRequired: number; isFree: boolean }
+export interface BreakActivity { type: string; name: string; description: string; durationSeconds: number; trigger?: string }
+export interface XpAwardResult { xpAwarded: number; totalXp: number; level: number; xpForNext?: number; coinsAwarded?: number; gemsAwarded?: number; newBadges: string[] }
+
 // ---------- notifications ----------
 export interface Notification {
   id: ID; kind: "message" | "report" | "session" | "system" | "recommendation";

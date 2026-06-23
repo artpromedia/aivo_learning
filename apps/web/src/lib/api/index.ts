@@ -13,6 +13,7 @@ import type {
   Conversation, Message, Report, Recommendation, TeamMember, Invite,
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
   Tutor, LessonRun, Notification, ActivityEvent, ParentAssessment, EngagementState,
+  HomeworkAssignment, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult,
   Kpi, AdminUser, DistrictRow, RosterStudent, ID,
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
   Personalization, LoraTrainResult,
@@ -147,6 +148,43 @@ export const getEngagementState = (id: ID) =>
   viaService<EngagementState, EngagementState>(
     "engagement", `/api/engagement/learners/${encodeURIComponent(id)}/state`,
     (w) => w, () => ok<EngagementState>({ streakDays: 0, xp: 0, level: 1, badges: [], currency: { coins: 0, gems: 0 } }));
+
+// ---------- learner experience (homework=tutor-svc; quests/shop/breaks/xp=engagement-svc) ----------
+export const listHomework = (learnerId: ID) =>
+  viaService<{ assignments: HomeworkAssignment[] }, HomeworkAssignment[]>(
+    "tutor", `/api/tutors/homework/learner/${encodeURIComponent(learnerId)}`,
+    (w) => w.assignments ?? [], () => ok<HomeworkAssignment[]>([]));
+/** Create a homework assignment from a photo (base64) or typed text → tutor-svc OCR/adapt. */
+export const uploadHomework = (learnerId: ID, input: { imageBase64?: string; textInput?: string; mimeType?: string }) =>
+  viaServiceWrite<{ assignment: HomeworkAssignment }, HomeworkAssignment>(
+    "tutor", "/api/tutors/homework/upload", { method: "POST", body: { learnerId, ...input } },
+    (w) => w.assignment,
+    () => ok<HomeworkAssignment>({ id: `hw-${Date.now()}`, subject: "general", status: "READY", problemCount: 1, createdAt: new Date().toISOString() }));
+
+export const listQuestWorlds = () =>
+  viaService<QuestWorld[], QuestWorld[]>("engagement", "/api/engagement/quests/worlds", (w) => (Array.isArray(w) ? w : []), () => ok<QuestWorld[]>([]));
+export const listQuestProgress = (learnerId: ID) =>
+  viaService<QuestProgress[], QuestProgress[]>("engagement", `/api/engagement/quests/progress/${encodeURIComponent(learnerId)}`, (w) => (Array.isArray(w) ? w : []), () => ok<QuestProgress[]>([]));
+
+export const listShopItems = () =>
+  viaService<ShopItem[], ShopItem[]>("engagement", "/api/engagement/shop/items", (w) => (Array.isArray(w) ? w : []), () => ok<ShopItem[]>([]));
+export const purchaseShopItem = (learnerId: ID, itemId: ID, currencyType: "coins" | "gems" = "coins") =>
+  viaServiceWrite<{ purchased?: boolean }, { purchased: true }>(
+    "engagement", "/api/engagement/shop/purchase", { method: "POST", body: { learnerId, itemId, currencyType } },
+    () => ({ purchased: true }), () => ok<{ purchased: true }>({ purchased: true }));
+
+export const listBreakCatalog = () =>
+  viaService<BreakActivity[], BreakActivity[]>("engagement", "/api/engagement/breaks/catalog", (w) => (Array.isArray(w) ? w : []), () => ok<BreakActivity[]>([]));
+export const logBreak = (learnerId: ID, activityType: string, durationSeconds?: number) =>
+  viaServiceWrite<{ id?: ID }, { logged: true }>(
+    "engagement", "/api/engagement/break/log", { method: "POST", body: { learnerId, activityType, durationSeconds } },
+    () => ({ logged: true }), () => ok<{ logged: true }>({ logged: true }));
+
+/** Award XP for an event (e.g. "lesson_completed") → totals + any new badges, in one call. */
+export const awardXp = (learnerId: ID, eventType: string, xpAmount: number) =>
+  viaServiceWrite<XpAwardResult, XpAwardResult>(
+    "engagement", "/api/engagement/xp/award", { method: "POST", body: { learnerId, eventType, xpAmount } },
+    (w) => w, () => ok<XpAwardResult>({ xpAwarded: xpAmount, totalXp: xpAmount, level: 1, newBadges: [] }));
 
 /** One agentic tutor turn → POST /api/brain/{learnerId}/turn. Real call (not a
  * fixture): the returned utterance is generated in the learner's chosen language.
