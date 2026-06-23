@@ -14,7 +14,7 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
 import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
-import { mintServiceToken } from "@/lib/services/auth";
+import { mintServiceToken, verifyServiceToken } from "@/lib/services/auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,7 +36,17 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
   // Forward most headers; drop hop-by-hop. Inject identity hints from the session.
   const headers = new Headers();
   req.headers.forEach((v, k) => { if (!HOP_BY_HOP.has(k.toLowerCase())) headers.set(k, v); });
-  const session = await getSession();
+  let session = await getSession();
+  // Cookieless native clients (mobile) present the identity token as a Bearer header instead of the
+  // httpOnly session cookie. Verify it with the shared key and treat it as a session, so the same
+  // identity injection applies below. An unverified/expired token falls through and is stripped.
+  if (!session) {
+    const presented = headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
+    if (presented) {
+      const claims = await verifyServiceToken(presented);
+      if (claims) session = { userId: claims.userId, role: claims.role, tenantId: claims.tenantId, accessToken: presented };
+    }
+  }
   if (session) {
     headers.set("x-aivo-user", session.userId);
     headers.set("x-aivo-active-role", session.role);
@@ -46,7 +56,7 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
     if (token) headers.set("authorization", `Bearer ${token}`);
     else headers.delete("authorization");
   } else {
-    headers.delete("authorization"); // never forward a browser-supplied token unauthenticated
+    headers.delete("authorization"); // never forward an unverified client token
   }
 
   const init: RequestInit = { method: req.method, headers, redirect: "manual" };

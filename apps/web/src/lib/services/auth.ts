@@ -16,6 +16,7 @@
 import * as jose from "jose";
 import { MOCK_USERS } from "@/lib/auth/users";
 import type { SessionData } from "@/lib/auth/session";
+import type { Role } from "@/lib/contracts/types";
 
 let cachedKey: jose.CryptoKey | Uint8Array | null | undefined;
 
@@ -42,4 +43,41 @@ export async function mintServiceToken(session: SessionData): Promise<string | n
     .setExpirationTime("15m")
     .setIssuer("aivo:identity-svc")
     .sign(key);
+}
+
+let cachedPublicKey: jose.CryptoKey | Uint8Array | null | undefined;
+
+async function loadPublicKey(): Promise<jose.CryptoKey | Uint8Array | null> {
+  if (cachedPublicKey !== undefined) return cachedPublicKey;
+  const pem = process.env.JWT_PUBLIC_KEY;
+  cachedPublicKey = pem ? await jose.importSPKI(pem, "RS256") : null;
+  return cachedPublicKey;
+}
+
+export interface VerifiedToken {
+  userId: string;
+  role: Role;
+  tenantId?: string;
+}
+
+/**
+ * Verify a client-presented Bearer token (mobile/native clients, which can't carry the httpOnly
+ * session cookie). Uses the SAME shared public key + issuer the migrated services verify with, so a
+ * token good enough for a service is good enough here. Returns null on any failure → callers fail
+ * closed (the BFF then forwards no authorization).
+ */
+export async function verifyServiceToken(token: string): Promise<VerifiedToken | null> {
+  const key = await loadPublicKey();
+  if (!key) return null;
+  try {
+    const { payload } = await jose.jwtVerify(token, key, { issuer: "aivo:identity-svc" });
+    if (typeof payload.sub !== "string" || typeof payload.role !== "string") return null;
+    return {
+      userId: payload.sub,
+      role: payload.role as Role,
+      tenantId: typeof payload.tenantId === "string" ? payload.tenantId : undefined,
+    };
+  } catch {
+    return null;
+  }
 }

@@ -1,0 +1,43 @@
+/**
+ * Native (mobile) login — M4 auth, cookieless variant of /api/auth/login.
+ *
+ * Runs the same identity-svc email/password exchange, but RETURNS the access token + tenant in the
+ * JSON body for secure on-device storage (expo-secure-store) instead of setting an httpOnly cookie
+ * (React Native has no usable cookie jar). The mobile app then sends `Authorization: Bearer <token>`
+ * on every request; the BFF verifies it for cookieless clients (see api/bff/[svc]/[...path]/route).
+ *
+ * Env-gated on IDENTITY_SVC_URL: unset → 503, same as the web login route.
+ */
+import { NextResponse } from "next/server";
+import { loginWithIdentity } from "@/lib/auth/identity";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function POST(req: Request) {
+  const baseUrl = process.env.IDENTITY_SVC_URL;
+  if (!baseUrl) {
+    return NextResponse.json(
+      { status: "error", error: { code: "IDENTITY_UNCONFIGURED", message: "IDENTITY_SVC_URL not set", ref: "AIVO-AUTH-503" } },
+      { status: 503 },
+    );
+  }
+  const { email, password } = (await req.json().catch(() => ({}))) as { email?: string; password?: string };
+  if (!email || !password) {
+    return NextResponse.json(
+      { status: "error", error: { code: "BAD_REQUEST", message: "email and password required", ref: "AIVO-AUTH-400" } },
+      { status: 400 },
+    );
+  }
+  const result = await loginWithIdentity(baseUrl, email, password);
+  if (!result.ok) {
+    return NextResponse.json(
+      { status: "error", error: { code: "LOGIN_FAILED", message: result.error, ref: "AIVO-AUTH" } },
+      { status: result.status },
+    );
+  }
+  return NextResponse.json({
+    status: "success",
+    data: { userId: result.userId, role: result.role, tenantId: result.tenantId, accessToken: result.accessToken },
+  });
+}

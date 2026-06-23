@@ -21,3 +21,18 @@ export const API_BASE: string = (() => {
 /** Prefix a relative API path with API_BASE; absolute URLs pass through unchanged. */
 export const apiUrl = (path: string): string =>
   /^https?:\/\//.test(path) ? path : API_BASE + path;
+
+/**
+ * Injectable auth-header provider. Web leaves this unset and authenticates via the httpOnly
+ * `aivo_session` cookie (same-origin). React Native has no cookie jar, so the mobile app calls
+ * `setAuthHeaderProvider` after login to attach `Authorization: Bearer <token>` to every BFF /
+ * route call; the BFF verifies and accepts that token for cookieless clients.
+ */
+export type AuthHeaders = Record<string, string>;
+let authHeaderProvider: () => AuthHeaders = () => ({});
+export function setAuthHeaderProvider(provider: () => AuthHeaders): void {
+  authHeaderProvider = provider;
+}
+export function authHeaders(): AuthHeaders {
+  return authHeaderProvider();
+}
