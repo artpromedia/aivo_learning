@@ -12,9 +12,9 @@ name: Mobile
 #                     touches native code / native deps / the Expo SDK / app config (icons, perms,
 #                     plugins) — those cannot ship OTA and need a new store binary.
 #
-# Safety: runtimeVersion uses the `fingerprint` policy, so EAS computes native compatibility
-# automatically and won't serve an OTA to a binary whose native layer doesn't match — no manual
-# version bookkeeping. Every job preflights EXPO_TOKEN + the EAS project id and fails fast.
+# Safety: runtimeVersion uses the `appVersion` policy, so an OTA only reaches binaries built from
+# the same app version — bump `version` in app.json when you change native code/deps so an
+# incompatible OTA can't land. Every job preflights EXPO_TOKEN + the EAS project id and fails fast.
 #
 # Setup required once (see apps/mobile/DEPLOYMENT.md):
 #   - Repo secret   EXPO_TOKEN            (expo.dev -> Account -> Access tokens)
@@ -137,8 +137,8 @@ jobs:
           EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
           # Passed via env (not inlined) so commit messages can't break/inject into the command.
           UPDATE_MESSAGE: ${{ github.event.head_commit.message }}
-        # Publishes to the `production` branch; the fingerprint runtimeVersion means EAS only
-        # serves this to binaries whose native layer matches, so an incompatible OTA can't land.
+        # Publishes to the `production` branch; the appVersion runtimeVersion means EAS only
+        # serves this to binaries built from the same app version, so an incompatible OTA can't land.
         run: eas update --branch production --message "$UPDATE_MESSAGE" --non-interactive
 
       - name: Flag native-affecting changes (OTA can't carry these)
@@ -151,7 +151,7 @@ jobs:
             apps/mobile/app.json apps/mobile/app.config.js apps/mobile/app.config.ts \
             apps/mobile/eas.json 2>/dev/null || true)
           if [ -n "$changed" ]; then
-            echo "::warning title=Native build may be required::Native-affecting files changed, so this OTA carried JS/assets only. The fingerprint runtimeVersion policy means EAS will withhold it from existing binaries if the native layer truly changed -- run Actions -> Mobile -> 'build' and submit to the stores. Changed: $(echo $changed | tr '\n' ' ')"
+            echo "::warning title=Native build may be required::Native-affecting files changed, so this OTA carried JS/assets only. Bump app.json version so EAS withholds it from binaries on the old runtimeVersion -- run Actions -> Mobile -> 'build' and submit to the stores. Changed: $(echo $changed | tr '\n' ' ')"
           else
             echo "JS/asset-only change -- OTA covers every installed app. OK"
           fi
