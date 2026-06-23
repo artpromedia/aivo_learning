@@ -289,6 +289,80 @@ export interface InputMethod { icon: string; label: string }
 export interface LearnerSurfacesData { problem: string; ticks: string[]; answerLabel: string; inputMethods: InputMethod[] }
 export interface SurfaceCaptureResult { surface: WorkSurfaceKind; description: string; correct: number } // -1 n/a · 0 no · 1 yes
 
+// StagePlan-driven tutor surfaces. These mirror the learning-svc
+// `stagePlan.beats` envelope while keeping the client tolerant of generator
+// drift: individual beats remain passthrough records until the renderer
+// normalizes them.
+export type TutorStageSurfaceType =
+  | "scratchpad"
+  | "geometry_workspace"
+  | "graph"
+  | "number_line"
+  | "drag_manipulative"
+  | "reading_annotation"
+  | "science_diagram"
+  | "choice_grid"
+  | "math_expression"
+  | "voice_response"
+  | "multi_step_workspace";
+export interface TutorStageSurfaceAccessibility {
+  altText: string;
+  audioPrompt?: string;
+  reduceMotionSafe: boolean;
+  keyboardAlternative: boolean;
+  screenReaderSummary?: string;
+}
+export interface TutorStageChoice {
+  id: string;
+  label: string;
+  correct?: boolean;
+}
+export interface TutorStageSurfaceSpec {
+  id: string;
+  type: TutorStageSurfaceType | "free_text";
+  prompt: string;
+  instructions?: string;
+  accessibility: TutorStageSurfaceAccessibility;
+  choices?: TutorStageChoice[];
+  correctAnswer?: string;
+  numberLine?: { min: number; max: number; step?: number; ticks?: Array<string | number> };
+  diagram?: { shapes?: Array<Record<string, unknown>> };
+  scratchpad?: { enabled: boolean };
+  capture?: Record<string, unknown>;
+  scoring?: Record<string, unknown>;
+}
+export interface TutorStageBeat {
+  id: string;
+  type?: string;
+  narration?: string;
+  prompt?: string;
+  surfaceId?: string;
+  surface?: Record<string, unknown>;
+  interaction?: Record<string, unknown>;
+  [key: string]: unknown;
+}
+export interface LessonStageSession {
+  sessionId: string;
+  learnerId: ID;
+  tutorSku: string;
+  subject?: string;
+  functioningLevel?: string | null;
+  status?: string | null;
+  startedAt?: string | null;
+  completedAt?: string | null;
+  xpEarned?: number | null;
+  stagePlan: { beats: TutorStageBeat[] };
+}
+export interface BeatAdvanceInput {
+  learnerId: ID;
+  beatId: string;
+  beatIndex: number;
+  surfaceType: string;
+  response: Record<string, unknown>;
+  correct?: boolean;
+}
+export interface BeatAdvanceResult { accepted: true }
+
 // ============================================================================
 // Device fleet + international billing (S6) — backs DeviceBilling.dc.html.
 // ============================================================================

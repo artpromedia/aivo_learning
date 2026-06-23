@@ -28,6 +28,7 @@ export const ICON_PATHS: Record<string, string> = {
   chevron: "m9 6 6 6-6 6",
   send: "m22 2-7 20-4-9-9-4ZM22 2 11 13",
   mic: "M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3",
+  hash: "M4 9h16M4 15h16M10 3 8 21M16 3l-2 18",
   lock: "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4",
   mail: "M4 4h16v16H4zM4 6l8 6 8-6",
   refresh: "M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5",

@@ -18,6 +18,7 @@ import type {
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
   Personalization, LoraTrainResult,
   SpecialNeedsData, LearnerSurfacesData, SurfaceCaptureResult, WorkSurfaceKind,
+  LessonStageSession, BeatAdvanceInput, BeatAdvanceResult,
   DeviceFleet, DeviceRowView, CheckoutOption, CheckoutResult,
   BktSeries, AnalyticsEmitResult, GenerateItemsResult,
   AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
@@ -196,15 +197,38 @@ export const getLeaderboard = (learnerId: ID) =>
 /** One agentic tutor turn → POST /api/brain/{learnerId}/turn. Real call (not a
  * fixture): the returned utterance is generated in the learner's chosen language.
  * Resolves to a Result so callers can fall back to a static prompt on error. */
+type TutorTurnSignal = "correct" | "incorrect" | "unsure" | "explain" | "retry" | "stuck";
+const TURN_SIGNALS = new Set<TutorTurnSignal>(["correct", "incorrect", "unsure", "explain", "retry", "stuck"]);
+
+function normalizeTurnSignal(signal: string, correct?: boolean): TutorTurnSignal {
+  if (TURN_SIGNALS.has(signal as TutorTurnSignal)) return signal as TutorTurnSignal;
+  if (correct === true) return "correct";
+  if (correct === false) return "incorrect";
+  if (/stuck|break|frustrat/i.test(signal)) return "stuck";
+  if (/explain|why|help/i.test(signal)) return "explain";
+  if (/unsure|not sure|guess/i.test(signal)) return "unsure";
+  return "retry";
+}
+
 export async function tutorTurn(
   learnerId: ID,
-  body: { tutorId?: string; subject?: string; signal: string; locale?: string },
+  body: {
+    tutorId?: string;
+    subject?: string;
+    signal: string;
+    locale?: string;
+    correct?: boolean;
+    context?: Record<string, unknown>;
+  },
 ): Promise<Result<{ utterance: string; action: string }>> {
   try {
     const res = await fetch(`/api/brain/${encodeURIComponent(learnerId)}/turn`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
+      body: JSON.stringify({
+        ...body,
+        signal: normalizeTurnSignal(body.signal, body.correct),
+      }),
     });
     const json = (await res.json()) as Result<{ utterance: string; action: string }>;
     if (json?.status === "success") return json;
@@ -212,6 +236,170 @@ export async function tutorTurn(
   } catch {
     return { status: "error", error: { code: "TURN", message: "Network error", ref: "AIVO-5XX-turn" } };
   }
+}
+
+const TUTOR_TO_SKU: Record<string, string> = {
+  nova: "ADDON_TUTOR_MATH",
+  sage: "ADDON_TUTOR_ELA",
+  spark: "ADDON_TUTOR_SCIENCE",
+  chrono: "ADDON_TUTOR_HISTORY",
+  pixel: "ADDON_TUTOR_CODING",
+  echo: "ADDON_TUTOR_SPEECH",
+  harmony: "ADDON_TUTOR_SEL",
+  atlas: "ADDON_TUTOR_SOCIAL_STUDIES",
+  cadence: "ADDON_TUTOR_ARTS",
+  vigor: "ADDON_TUTOR_PE_HEALTH",
+  lingua: "ADDON_TUTOR_LANGUAGES",
+  forge: "ADDON_TUTOR_STEM_DESIGN",
+  compass: "ADDON_TUTOR_LIFE_SKILLS",
+  muse: "ADDON_TUTOR_CREATIVE_WRITING",
+};
+
+function tutorSkuFor(idOrSku: string): string {
+  return TUTOR_TO_SKU[idOrSku] ?? idOrSku;
+}
+
+function fallbackStageSession(learnerId: ID, lessonId: string, sessionId = `local-${Date.now()}`): LessonStageSession {
+  const tutorSku = tutorSkuFor(lessonId);
+  if (lessonId === "nova" || tutorSku === "ADDON_TUTOR_MATH") {
+    return {
+      sessionId,
+      learnerId,
+      tutorSku,
+      subject: "math",
+      status: "LOCAL_FALLBACK",
+      stagePlan: {
+        beats: [
+          { id: "intro", type: "narration", narration: "Let's warm up with a number line." },
+          {
+            id: "place-half",
+            type: "interaction",
+            surface: {
+              id: "surface-half",
+              type: "number_line",
+              prompt: "Place one half on the number line.",
+              numberLine: { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1] },
+              accessibility: {
+                altText: "Number line from zero to one with fourths marked.",
+                reduceMotionSafe: true,
+                keyboardAlternative: true,
+              },
+              scoring: { correctAnswer: "0.5" },
+            },
+          },
+          {
+            id: "write-half",
+            type: "interaction",
+            surface: {
+              id: "surface-expression",
+              type: "math_expression",
+              prompt: "Write another way to show one half.",
+              accessibility: {
+                altText: "Math expression entry for an equivalent fraction.",
+                reduceMotionSafe: true,
+                keyboardAlternative: true,
+              },
+              scoring: { correctAnswer: "2/4" },
+            },
+          },
+        ],
+      },
+    };
+  }
+  return {
+    sessionId,
+    learnerId,
+    tutorSku,
+    subject: lessonId,
+    status: "LOCAL_FALLBACK",
+    stagePlan: {
+      beats: [
+        { id: "intro", type: "narration", narration: "Let's look closely and answer one step at a time." },
+        {
+          id: "choice",
+          type: "interaction",
+          surface: {
+            id: "surface-choice",
+            type: "choice_grid",
+            prompt: "Which answer best matches the prompt?",
+            choices: [
+              { id: "a", label: "The main idea", correct: true },
+              { id: "b", label: "An unrelated detail" },
+              { id: "c", label: "A new question" },
+            ],
+            accessibility: {
+              altText: "Three answer choices arranged in a grid.",
+              reduceMotionSafe: true,
+              keyboardAlternative: true,
+            },
+          },
+        },
+      ],
+    },
+  };
+}
+
+export async function getLessonStageSession(sessionId: ID): Promise<Result<LessonStageSession>> {
+  return viaService<LessonStageSession, LessonStageSession>(
+    "learning",
+    `/api/learning/sessions/${encodeURIComponent(sessionId)}`,
+    (w) => w,
+    () => ok(fallbackStageSession("local", "nova", sessionId)),
+  );
+}
+
+export async function startLessonSession(
+  learnerId: ID,
+  lessonId: ID,
+  opts: { topic?: string; contentType?: string } = {},
+): Promise<Result<LessonStageSession>> {
+  const tutorSku = tutorSkuFor(lessonId);
+  const created = await viaServiceWrite<{ sessionId: string; status: string }, { sessionId: string; status: string }>(
+    "learning",
+    "/api/learning/sessions",
+    { method: "POST", body: { learnerId, tutorSku, topic: opts.topic, contentType: opts.contentType } },
+    (w) => w,
+    () => ok({ sessionId: `local-${Date.now()}`, status: "LOCAL_FALLBACK" }),
+  );
+  if (created.status !== "success" || !created.data) return created as Result<LessonStageSession>;
+
+  const fetched = await getLessonStageSession(created.data.sessionId);
+  if (fetched.status === "success" && fetched.data?.stagePlan?.beats?.length) return fetched;
+  return ok(fallbackStageSession(learnerId, lessonId, created.data.sessionId));
+}
+
+export async function advanceBeat(
+  sessionId: ID,
+  input: BeatAdvanceInput,
+): Promise<Result<BeatAdvanceResult>> {
+  return viaServiceWrite<null, BeatAdvanceResult>(
+    "learning",
+    "/api/learning/surface-telemetry",
+    {
+      method: "POST",
+      body: {
+        sessionId,
+        learnerId: input.learnerId,
+        eventType: "beat_capture",
+        payload: input,
+      },
+    },
+    () => ({ accepted: true }),
+    () => ok<BeatAdvanceResult>({ accepted: true }),
+  );
+}
+
+export async function completeLessonStageSession(
+  sessionId: ID,
+  stats: { beatsCompleted: number; beatsTotal: number; correctAnswers?: number; attemptedAnswers?: number },
+): Promise<Result<{ sessionId: string; status: string }>> {
+  return viaServiceWrite<{ sessionId: string; status: string }, { sessionId: string; status: string }>(
+    "learning",
+    `/api/learning/sessions/${encodeURIComponent(sessionId)}/complete`,
+    { method: "POST", body: stats },
+    (w) => ({ sessionId: w.sessionId, status: w.status }),
+    () => ok({ sessionId, status: "LOCAL_COMPLETE" }),
+  );
 }
 
 // ---------- assessment ----------
