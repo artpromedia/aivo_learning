@@ -11,6 +11,7 @@ export type {
   Learner, Conversation, Message, Report, Session, CalendarEvent, Notification,
   LearnerEngagement, LessonRun, EngagementState, EngagementBadge, IEP, IEPGoal, MasteryMap, BrainProfile, TeamMember,
   HomeworkAssignment, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
+  LessonStage, LessonBeat, LessonChoice,
   // enterprise reads backed by real /api/** endpoints (shared with the web app)
   LearnerProgress, StandardAlignmentRow, LivingIEP, GoalBankItem,
   BillingState, BillingPlan, PlanId,

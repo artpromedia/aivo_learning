@@ -14,6 +14,7 @@ import type {
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
   Tutor, LessonRun, Notification, ActivityEvent, ParentAssessment, EngagementState,
   HomeworkAssignment, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
+  LessonStage, LessonBeat,
   Kpi, AdminUser, DistrictRow, RosterStudent, ID,
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
   Personalization, LoraTrainResult,
@@ -192,6 +193,76 @@ export const getLeaderboard = (learnerId: ID) =>
   viaService<LeaderboardEntry[] | { leaderboard?: LeaderboardEntry[] }, LeaderboardEntry[]>(
     "engagement", `/api/engagement/siblings/${encodeURIComponent(learnerId)}/leaderboard`,
     (w) => (Array.isArray(w) ? w : (w?.leaderboard ?? [])), () => ok<LeaderboardEntry[]>([]));
+
+// ---------- lesson stage (learning-svc): real generated lesson beats for TutorStage ----------
+const TUTOR_KEY_TO_SKU: Record<string, string> = {
+  nova: "ADDON_TUTOR_MATH", sage: "ADDON_TUTOR_ELA", spark: "ADDON_TUTOR_SCIENCE",
+  chrono: "ADDON_TUTOR_HISTORY", pixel: "ADDON_TUTOR_CODING", echo: "ADDON_TUTOR_SPEECH",
+  harmony: "ADDON_TUTOR_SEL", atlas: "ADDON_TUTOR_SOCIAL_STUDIES", cadence: "ADDON_TUTOR_ARTS",
+  vigor: "ADDON_TUTOR_PE_HEALTH", lingua: "ADDON_TUTOR_LANGUAGES", forge: "ADDON_TUTOR_STEM_DESIGN",
+  compass: "ADDON_TUTOR_LIFE_SKILLS", muse: "ADDON_TUTOR_CREATIVE_WRITING",
+};
+
+const demoLessonStage = (): LessonStage => ({
+  sessionId: `local-${Date.now()}`,
+  title: "Today's lesson",
+  beats: [
+    { id: "b1", narration: "Let's warm up together! 🌟", prompt: "The little frog feels joyful today! Which word means joyful?", choices: [{ label: "Glad", correct: true }, { label: "Tired", correct: false }, { label: "Fast", correct: false }] },
+    { id: "b2", prompt: "Nice work! Which word means the opposite of happy?", choices: [{ label: "Sad", correct: true }, { label: "Big", correct: false }, { label: "Loud", correct: false }] },
+    { id: "b3", narration: "You're doing great — last one!", prompt: "Which word is a feeling?", choices: [{ label: "Excited", correct: true }, { label: "Table", correct: false }, { label: "Run", correct: false }] },
+  ],
+});
+
+/** Best-effort: pull narration/prompt/choices out of a generated beat (legacy interaction or a
+ *  choice-style surface). Rich interactive surfaces fall back to conversational (no choices). */
+function adaptLessonBeat(raw: unknown, surfaces: Record<string, unknown>, i: number): LessonBeat {
+  const b = (raw ?? {}) as Record<string, any>;
+  const surface = (b.surface ?? (b.surfaceId ? surfaces[b.surfaceId] : undefined)) as Record<string, any> | undefined;
+  const prompt = (b.interaction?.prompt ?? surface?.prompt) as string | undefined;
+  const rawChoices = (b.interaction?.choices ?? surface?.choices ?? surface?.options) as any[] | undefined;
+  const choices = Array.isArray(rawChoices)
+    ? rawChoices.map((c) => ({ label: String(c?.label ?? c?.text ?? c ?? ""), correct: Boolean(c?.isCorrect ?? c?.correct) })).filter((c) => c.label)
+    : undefined;
+  return {
+    id: String(b.id ?? `beat-${i}`),
+    narration: typeof b.narration === "string" ? b.narration : undefined,
+    prompt,
+    choices: choices && choices.length ? choices : undefined,
+  };
+}
+
+/** Open a real learning session for the tutor and return its generated lesson beats. Falls back to
+ *  a short demo lesson when learning-svc is unconfigured or the learner isn't entitled. */
+export async function getLessonStage(learnerId: ID, tutorKey: string, topic?: string): Promise<Result<LessonStage>> {
+  const tutorSku = TUTOR_KEY_TO_SKU[tutorKey] ?? "ADDON_TUTOR_MATH";
+  try {
+    const auth = authHeaders();
+    const created = await fetch(apiUrl("/api/bff/learning/api/learning/sessions"), {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json", ...auth },
+      body: JSON.stringify({ learnerId, tutorSku, topic }),
+    });
+    if (!created.ok) return { status: "success", data: demoLessonStage() };
+    const createdBody = (await created.json().catch(() => null)) as { sessionId?: string } | null;
+    const sessionId = createdBody?.sessionId;
+    if (!sessionId) return { status: "success", data: demoLessonStage() };
+    const stageRes = await fetch(apiUrl(`/api/bff/learning/api/learning/sessions/${encodeURIComponent(sessionId)}`), {
+      headers: { accept: "application/json", ...auth },
+    });
+    const stage = (await stageRes.json().catch(() => null)) as
+      | { stagePlan?: { title?: string; beats?: unknown[]; surfaces?: Record<string, unknown> } }
+      | null;
+    const rawBeats = Array.isArray(stage?.stagePlan?.beats) ? stage!.stagePlan!.beats! : [];
+    const surfaces = (stage?.stagePlan?.surfaces ?? {}) as Record<string, unknown>;
+    const beats = rawBeats
+      .map((b, i) => adaptLessonBeat(b, surfaces, i))
+      .filter((b) => b.narration || b.prompt || (b.choices && b.choices.length));
+    if (!beats.length) return { status: "success", data: demoLessonStage() };
+    return { status: "success", data: { sessionId, title: stage?.stagePlan?.title, beats } };
+  } catch {
+    return { status: "success", data: demoLessonStage() };
+  }
+}
 
 /** One agentic tutor turn → POST /api/brain/{learnerId}/turn. Real call (not a
  * fixture): the returned utterance is generated in the learner's chosen language.

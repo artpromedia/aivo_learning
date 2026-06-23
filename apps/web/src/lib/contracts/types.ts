@@ -367,6 +367,10 @@ export interface BreakActivity { type: string; name: string; description: string
 export interface XpAwardResult { xpAwarded: number; totalXp: number; level: number; xpForNext?: number; coinsAwarded?: number; gemsAwarded?: number; newBadges: string[] }
 export interface Challenge { id: ID; title: string; challengeType: string; subject?: string; status?: string; inviteCode?: string }
 export interface LeaderboardEntry { learnerId: ID; name?: string; totalXp: number; rank?: number }
+// A learner lesson "stage" — generated beats (learning-svc), simplified for the mobile renderer.
+export interface LessonChoice { label: string; correct: boolean }
+export interface LessonBeat { id: string; narration?: string; prompt?: string; choices?: LessonChoice[] }
+export interface LessonStage { sessionId: string; title?: string; beats: LessonBeat[] }
 
 // ---------- notifications ----------
 export interface Notification {
