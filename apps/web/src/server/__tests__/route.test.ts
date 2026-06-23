@@ -8,16 +8,21 @@ import os from "node:os";
 import path from "node:path";
 import type { Role } from "@/lib/contracts/types";
 
-// Mock the session cookie source; `currentCookie` is swapped per test.
+// Mock the session cookie + header sources; swapped per test. `currentBearer` exercises the
+// cookieless native-client (mobile) path that getActor now also accepts.
 let currentCookie: string | undefined;
+let currentBearer: string | undefined;
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: (_name: string) => (currentCookie ? { value: currentCookie } : undefined) }),
+  headers: async () => ({
+    get: (name: string) => (name.toLowerCase() === "authorization" && currentBearer ? `Bearer ${currentBearer}` : null),
+  }),
 }));
 
 function signIn(userId: string, role: Role): void {
   currentCookie = Buffer.from(JSON.stringify({ userId, role })).toString("base64");
 }
-function signOut(): void { currentCookie = undefined; }
+function signOut(): void { currentCookie = undefined; currentBearer = undefined; }
 
 const params = <T extends Record<string, string>>(p: T) => ({ params: Promise.resolve(p) });
 const req = (body?: unknown) => new Request("http://localhost/api", body ? { method: "POST", body: JSON.stringify(body) } : undefined);
@@ -47,6 +52,16 @@ describe("deny-by-default authZ on the HTTP boundary", () => {
     const body = await json(res);
     expect(body.status).toBe("success");
     expect((body.data as { learnerName: string }).learnerName).toBe("Liam Hill");
+  });
+
+  it("cookieless client with an invalid Bearer token → 401 (mobile path is reached, rejects cleanly)", async () => {
+    const { GET } = await import("../../app/api/iep/[learnerId]/route");
+    signOut();
+    currentBearer = "not.a.valid.jwt";
+    const res = await GET(req(), params({ learnerId: "liam" }));
+    expect(res.status).toBe(401);
+    expect((await json(res)).error?.code).toBe("UNAUTHENTICATED");
+    currentBearer = undefined;
   });
 
   it("GET /api/trust: 403 for staff (admin-only) → 200 for admin", async () => {

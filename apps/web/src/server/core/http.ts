@@ -2,27 +2,44 @@
  * Route-handler helpers: actor resolution from the session cookie, the {status,data} Result
  * envelope (identical to src/lib/contracts/types Result<T>), permission gating, and error capture.
  */
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { NextResponse } from "next/server";
 import type { Role } from "@/lib/contracts/types";
 import { type Actor, type Permission, can, DEFAULT_TENANT_ID } from "./rbac";
+import { verifyServiceToken } from "@/lib/services/auth";
 import { checkRateLimit, DEFAULT_LIMIT, DEFAULT_WINDOW_MS } from "./ratelimit";
 import { newCorrelationId, recordRequest, logEvent } from "./observability";
 
 const SESSION_COOKIE = "aivo_session";
 
-/** Resolve the signed-in actor from the mock session cookie. tenant defaults to the demo tenant. */
+/**
+ * Resolve the signed-in actor. Web is same-origin and authenticates via the httpOnly
+ * `aivo_session` cookie. React Native / native clients have no cookie jar, so they
+ * present the identity token as a `Authorization: Bearer <token>` header instead —
+ * verified with the shared key, exactly like the BFF. Tenant is pinned to the demo
+ * tenant for both paths so direct routes and the BFF resolve the same scope.
+ */
 export async function getActor(): Promise<Actor | null> {
   const store = await cookies();
   const raw = store.get(SESSION_COOKIE)?.value;
-  if (!raw) return null;
+  if (raw) {
+    try {
+      const parsed = JSON.parse(Buffer.from(raw, "base64").toString("utf8")) as { userId: string; role: Role };
+      if (parsed && typeof parsed.userId === "string" && typeof parsed.role === "string") {
+        return { id: parsed.userId, role: parsed.role, tenantId: DEFAULT_TENANT_ID };
+      }
+    } catch {
+      /* malformed cookie → fall through to a bearer token */
+    }
+  }
   try {
-    const parsed = JSON.parse(Buffer.from(raw, "base64").toString("utf8")) as { userId: string; role: Role };
-    if (parsed && typeof parsed.userId === "string" && typeof parsed.role === "string") {
-      return { id: parsed.userId, role: parsed.role, tenantId: DEFAULT_TENANT_ID };
+    const presented = (await headers()).get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
+    if (presented) {
+      const claims = await verifyServiceToken(presented);
+      if (claims) return { id: claims.userId, role: claims.role, tenantId: DEFAULT_TENANT_ID };
     }
   } catch {
-    /* malformed cookie → unauthenticated */
+    /* no header context → unauthenticated */
   }
   return null;
 }
