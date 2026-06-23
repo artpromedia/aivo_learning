@@ -268,7 +268,17 @@ export const getBilling = (tid: ID) =>
 export const listPlans = () =>
   viaService<PlanCatalogWire, BillingPlan[]>(
     "billing", "/api/billing/plans", (w) => adaptPlans(w), () => ok<BillingPlan[]>(fx.plans));
-export const listInvoices = (_tid: ID) => resolve<Invoice[]>(fx.invoices, []);
+export const listInvoices = (tid: ID) =>
+  viaService<{ invoices: { id: string; status: string; amount: number; date: string | null; pdf?: string; url?: string }[] }, Invoice[]>(
+    "billing", `/api/billing/invoices/${encodeURIComponent(tid)}`,
+    (w) => (w.invoices ?? []).map((iv) => ({
+      id: iv.id,
+      date: (iv.date ?? "").slice(0, 10),
+      amount: `$${(iv.amount ?? 0).toFixed(2)}`,
+      status: iv.status === "paid" ? "paid" : iv.status === "void" || iv.status === "uncollectible" ? "failed" : "open",
+      pdfUrl: iv.pdf ?? iv.url ?? undefined,
+    })),
+    () => resolve<Invoice[]>(fx.invoices, []));
 // Flipped → billing-svc writes (cancel is real/no-Stripe; plan change is demo-mode, see service).
 export const changePlan = (tid: ID, plan: string) =>
   viaServiceWrite<unknown, { changed: true }>(
