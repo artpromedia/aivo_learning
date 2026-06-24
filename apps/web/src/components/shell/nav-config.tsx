@@ -118,6 +118,7 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.schools", href: "/admin/district/schools", icon: Building2, roles: ["district_admin"] },
     { key: "admin.nav.learners", href: "/admin/district/learners", icon: GraduationCap, roles: ["district_admin"] },
     { key: "admin.nav.staff", href: "/admin/district/staff", icon: Users, roles: ["district_admin"] },
+    { key: "admin.nav.schoolAdmins", href: "/admin/district/admins", icon: UserCog, roles: ["district_admin"] },
     { key: "admin.nav.activity", href: "/admin/district/activity", icon: ClipboardList, roles: ["district_admin"] },
     { key: "admin.nav.analytics", href: "/admin/district/analytics", icon: TrendingUp, roles: ["district_admin"] },
     { key: "admin.nav.compliance", href: "/admin/district/iep", icon: ClipboardCheck, roles: ["district_admin"] },

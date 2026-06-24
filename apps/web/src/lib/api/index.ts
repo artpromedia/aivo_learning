@@ -1056,6 +1056,80 @@ export const listDistrictActivity = (params: { page?: number; pageSize?: number;
     identityBackendUnavailable,
   );
 
+// ----------------------------------------------------------------------
+// School-admin / SPED-lead assignment management (ADMIN-SCOPE-001 / Inc 28).
+// District-scoped CRUD over the durable `school_admin_assignments` table.
+// See services/identity-svc/src/routes/district-school-assignments.ts for
+// the backend contract.
+// ----------------------------------------------------------------------
+
+/**
+ * One active assignment row, joined to the user's name + email and the
+ * school's name so the UI can render names without a separate lookup.
+ */
+export interface SchoolAssignmentRow {
+  id: string;
+  userId: string;
+  userName: string | null;
+  userEmail: string | null;
+  /** The user's primary `users.role` — for display ("which seat is this?"). */
+  userRole: string;
+  schoolId: string;
+  schoolName: string;
+  /** The role the assignment scopes — SCHOOL_ADMIN or SPED_LEAD. */
+  role: string;
+  assignedAt: string;
+  assignedBy: string | null;
+}
+
+export const listSchoolAssignments = (params: { schoolId?: string } = {}) =>
+  viaService<{ assignments: SchoolAssignmentRow[] }, SchoolAssignmentRow[]>(
+    "identity",
+    `/api/district/school-assignments${districtQs(params)}`,
+    (w) => w.assignments ?? [],
+    identityBackendUnavailable,
+  );
+
+/**
+ * Mint a new active assignment. Returns the created (or pre-existing —
+ * the endpoint is idempotent against the partial-unique index) row.
+ * Identity-svc requires a step-up token; the BFF forwards whatever the
+ * client sends, so a step-up flow must complete in the caller before
+ * this is invoked.
+ */
+export const createSchoolAssignment = (input: {
+  userId: string;
+  schoolId: string;
+  role: "SCHOOL_ADMIN" | "SPED_LEAD";
+}) =>
+  viaServiceWrite<
+    { assignment: SchoolAssignmentRow },
+    SchoolAssignmentRow
+  >(
+    "identity",
+    `/api/district/school-assignments`,
+    { method: "POST", body: input },
+    (w) => w.assignment,
+    identityBackendUnavailable,
+  );
+
+/**
+ * Soft-revoke an assignment. Identity-svc requires a step-up token.
+ * Idempotent — replaying on an already-revoked row returns 200 with the
+ * existing state.
+ */
+export const revokeSchoolAssignment = (id: string) =>
+  viaServiceWrite<
+    { assignment: SchoolAssignmentRow },
+    SchoolAssignmentRow
+  >(
+    "identity",
+    `/api/district/school-assignments/${encodeURIComponent(id)}/revoke`,
+    { method: "POST" },
+    (w) => w.assignment,
+    identityBackendUnavailable,
+  );
+
 export interface DistrictSchoolDetail {
   school: {
     id: string;
