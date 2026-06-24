@@ -31,6 +31,7 @@ RBAC/permissions, analytics, audit/compliance, and operational tooling.
 | [`07-IMPLEMENTATION-ROADMAP.md`](./07-IMPLEMENTATION-ROADMAP.md) | Phased E2E roadmap with acceptance criteria, risks, dependencies |
 | [`08-TESTING-QA-CHECKLIST.md`](./08-TESTING-QA-CHECKLIST.md) | Testing & QA checklist (unit → e2e → security → a11y) |
 | [`09-PRIORITIZED-BACKLOG.md`](./09-PRIORITIZED-BACKLOG.md) | Ticket-level backlog, prioritized by phase |
+| [`10-IMPLEMENTATION-STATUS.md`](./10-IMPLEMENTATION-STATUS.md) | **As-built** status — what has actually shipped vs. deferred |
 
 ## Maturity legend (used throughout)
 
