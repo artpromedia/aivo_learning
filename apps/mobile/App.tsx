@@ -37,6 +37,7 @@ import { Messages } from "@mobile/screens/Messages";
 import { TeacherHome } from "@mobile/screens/TeacherHome";
 import { TeacherCalendar } from "@mobile/screens/TeacherCalendar";
 import { TeacherGradebook } from "@mobile/screens/TeacherGradebook";
+import { TeacherQuizzes } from "@mobile/screens/TeacherQuizzes";
 import { TherapistHome } from "@mobile/screens/TherapistHome";
 import { RoleReports } from "@mobile/screens/RoleReports";
 import { TherapistSessions } from "@mobile/screens/TherapistSessions";
@@ -137,6 +138,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     role === "parent" && screen === "reports" ? <ParentReports /> :
     role === "teacher" && (screen === "home" || screen === "students") ? <TeacherHome /> :
     role === "teacher" && screen === "gradebook" ? <TeacherGradebook /> :
+    role === "teacher" && screen === "quizzes" ? <TeacherQuizzes /> :
     role === "teacher" && screen === "iep" ? <TeacherIep /> :
     role === "teacher" && screen === "syllabus" ? <TeacherSyllabus /> :
     role === "teacher" && screen === "calendar" ? <TeacherCalendar /> :

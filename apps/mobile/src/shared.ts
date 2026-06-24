@@ -17,4 +17,5 @@ export type {
   // teacher onboarding tracks + instruction depth (shared with the web app)
   TeacherRosterEntry, PendingInvite, TeacherCalendarEvent, TeacherReportData,
   TeacherGradebook, TeacherGradebookLearner, TeacherGradebookEntry,
+  PointsGradebook, PointsGradebookLearner, TeacherQuiz, QuizResultRow,
 } from "@/lib/contracts/types";

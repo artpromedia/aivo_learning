@@ -2,7 +2,7 @@ import * as React from "react";
 import { View, Text, Pressable, Modal, ScrollView, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { TeacherGradebook as Gradebook, TeacherGradebookLearner } from "@mobile/shared";
+import type { TeacherGradebook as Gradebook, TeacherGradebookLearner, PointsGradebook } from "@mobile/shared";
 import { masteryColor, masteryBand, trendArrow } from "@/lib/grade";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
@@ -10,37 +10,70 @@ import { Card } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
 
 const EMPTY: Gradebook = { subjects: [], learners: [] };
+const EMPTY_POINTS: PointsGradebook = { categories: [], learners: [] };
 
-/** Teacher gradebook — REAL: per-learner skill mastery (getTeacherGradebook). Tap a student
- *  for the per-skill breakdown. Mirrors the web gradebook; shares lib/grade helpers. */
+/** Teacher gradebook — Mastery (skill mastery) and Grades (points/letter) tabs, both read-only
+ *  on mobile (authoring is web). Shares lib/grade helpers with the web. */
 export function TeacherGradebook() {
-  const r = useData<Gradebook>(() => api.getTeacherGradebook(), [], EMPTY);
+  const [tab, setTab] = React.useState<"mastery" | "grades">("mastery");
+  const mastery = useData<Gradebook>(() => api.getTeacherGradebook(), [], EMPTY);
+  const points = useData<PointsGradebook>(() => api.getPointsGradebook(), [], EMPTY_POINTS);
   const [sel, setSel] = React.useState<TeacherGradebookLearner | null>(null);
 
   return (
     <View>
       <Text style={s.title}>Gradebook</Text>
-      <Text style={s.sub}>Skill mastery across your class — tap a student for details.</Text>
-      <DataState<Gradebook> r={r} isEmpty={(d) => !d || d.learners.length === 0}>
-        {(gb) => (
-          <View style={{ gap: 10 }}>
-            {gb.learners.map((l) => (
-              <Pressable key={l.learnerId} onPress={() => setSel(l)} accessibilityRole="button">
-                <Card>
-                  <View style={s.row}>
-                    <View style={{ flex: 1, minWidth: 0 }}>
-                      <Text style={s.name} numberOfLines={1}>{l.name}</Text>
-                      <Text style={s.meta}>{masteryBand(l.avgMastery)} · {l.entries.length} skills</Text>
+      <Text style={s.sub}>Skill mastery and points grades across your class.</Text>
+
+      <View style={s.segment}>
+        {(["mastery", "grades"] as const).map((k) => (
+          <Pressable key={k} onPress={() => setTab(k)} style={[s.segBtn, tab === k && s.segBtnActive]}>
+            <Text style={[s.segText, tab === k && s.segTextActive]}>{k === "mastery" ? "Mastery" : "Grades"}</Text>
+          </Pressable>
+        ))}
+      </View>
+
+      {tab === "mastery" ? (
+        <DataState<Gradebook> r={mastery} isEmpty={(d) => !d || d.learners.length === 0}>
+          {(gb) => (
+            <View style={{ gap: 10 }}>
+              {gb.learners.map((l) => (
+                <Pressable key={l.learnerId} onPress={() => setSel(l)} accessibilityRole="button">
+                  <Card>
+                    <View style={s.row}>
+                      <View style={{ flex: 1, minWidth: 0 }}>
+                        <Text style={s.name} numberOfLines={1}>{l.name}</Text>
+                        <Text style={s.meta}>{masteryBand(l.avgMastery)} · {l.entries.length} skills</Text>
+                      </View>
+                      <Text style={[s.pct, { color: masteryColor(l.avgMastery) }]}>{l.avgMastery}%</Text>
+                      <Icon name="chevron" size={16} color={C.slateMutedLight} />
                     </View>
-                    <Text style={[s.pct, { color: masteryColor(l.avgMastery) }]}>{l.avgMastery}%</Text>
-                    <Icon name="chevron" size={16} color={C.slateMutedLight} />
+                  </Card>
+                </Pressable>
+              ))}
+            </View>
+          )}
+        </DataState>
+      ) : (
+        <DataState<PointsGradebook> r={points} isEmpty={(d) => !d || d.learners.length === 0 || !d.learners.some((l) => l.scoredCount > 0)}>
+          {(pg) => (
+            <View style={{ gap: 10 }}>
+              {pg.learners.map((l) => (
+                <Card key={l.learnerId}>
+                  <View style={s.row}>
+                    <Text style={[s.name, { flex: 1 }]} numberOfLines={1}>{l.name}</Text>
+                    {l.scoredCount > 0 ? (
+                      <Text style={[s.pct, { color: masteryColor(l.weightedGrade) }]}>{l.weightedGrade}% {l.letterGrade}</Text>
+                    ) : (
+                      <Text style={s.meta}>—</Text>
+                    )}
                   </View>
                 </Card>
-              </Pressable>
-            ))}
-          </View>
-        )}
-      </DataState>
+              ))}
+            </View>
+          )}
+        </DataState>
+      )}
 
       <Modal visible={sel !== null} transparent animationType="slide" onRequestClose={() => setSel(null)}>
         <View style={s.backdrop}>
@@ -73,7 +106,12 @@ export function TeacherGradebook() {
 
 const s = StyleSheet.create({
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
-  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14, lineHeight: 19 },
+  sub: { fontSize: 13.5, color: C.muted, marginBottom: 12, lineHeight: 19 },
+  segment: { flexDirection: "row", backgroundColor: C.slateSurface, borderRadius: RADIUS.pill, padding: 3, marginBottom: 14 },
+  segBtn: { flex: 1, alignItems: "center", paddingVertical: 8, borderRadius: RADIUS.pill },
+  segBtnActive: { backgroundColor: "#fff" },
+  segText: { fontWeight: "800", fontSize: 13, color: C.muted },
+  segTextActive: { color: C.ink },
   row: { flexDirection: "row", alignItems: "center", gap: 11 },
   name: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 15, color: C.ink },
   meta: { fontSize: 12.5, color: C.muted, marginTop: 2 },
