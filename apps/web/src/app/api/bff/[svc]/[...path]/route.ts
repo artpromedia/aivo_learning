@@ -74,11 +74,18 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
     );
   }
 
-  // Pass the upstream response straight through (status + body + content-type).
+  // Pass the upstream response straight through (status + body). Forward content-type plus the
+  // cache-related headers: this lets per-user reads that explicitly opt in (e.g.
+  // `cache-control: private, max-age=30`) be cached by the browser, while validators
+  // (`etag`/`last-modified`) enable conditional revalidation and `vary` keeps per-identity
+  // responses correct. Endpoints that don't set `cache-control` upstream stay uncached, so this is
+  // additive — caching is opt-in at the service, not a blanket proxy default.
   const body = await upstream.arrayBuffer();
   const resHeaders = new Headers();
-  const ct = upstream.headers.get("content-type");
-  if (ct) resHeaders.set("content-type", ct);
+  for (const h of ["content-type", "cache-control", "etag", "last-modified", "vary", "age", "expires"]) {
+    const v = upstream.headers.get(h);
+    if (v) resHeaders.set(h, v);
+  }
   return new NextResponse(body, { status: upstream.status, headers: resHeaders });
 }
 

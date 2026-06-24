@@ -2,6 +2,16 @@ import { FastifyInstance } from "fastify";
 import { eq, and, desc } from "drizzle-orm";
 import { iepGoals, brainStates, learnerTherapists, lessonSessions, learnerMilestones, learners, learnerStreaks, parentAssessments, learnerCaregivers } from "@aivo/db";
 import { authenticateRequest, verifyParentOwnership } from "../auth.js";
+import {
+  getLearnersByLearnerIdReportsSchema,
+  getLearnersByLearnerIdRecommendationsSchema,
+  getLearnersByLearnerIdSessionsSchema,
+  getLearnersByLearnerIdDetailSchema,
+  getLearnersByLearnerIdCalendarSchema,
+  getLearnersByLearnerIdAssessmentSchema,
+  patchLearnersByLearnerIdAssessmentSectionSchema,
+  getLearnersByLearnerIdActivitySchema,
+} from "./schemas.js";
 
 const SKU_TO_TUTOR: Record<string, string> = { ADDON_TUTOR_MATH: "nova", ADDON_TUTOR_ELA: "sage", ADDON_TUTOR_SCIENCE: "spark" };
 const SUBJECT_NORM: Record<string, string> = { Mathematics: "math", "English Language Arts": "ela", Science: "science" };
@@ -31,7 +41,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
   const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
 
   // Report list — one entry per data domain the learner actually has.
-  app.get("/api/family/learners/:learnerId/reports", async (request, reply) => {
+  app.get("/api/family/learners/:learnerId/reports", { schema: getLearnersByLearnerIdReportsSchema }, async (request, reply) => {
     const learnerId = await authLearner(request, reply);
     if (!learnerId) return;
     const reports: { id: string; learnerId: string; title: string; type: string; generatedAt: string }[] = [];
@@ -45,7 +55,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
   });
 
   // Recommendations — derived from the weakest real mastery signals.
-  app.get("/api/family/learners/:learnerId/recommendations", async (request, reply) => {
+  app.get("/api/family/learners/:learnerId/recommendations", { schema: getLearnersByLearnerIdRecommendationsSchema }, async (request, reply) => {
     const learnerId = await authLearner(request, reply);
     if (!learnerId) return;
     const [brain] = await db.select({ masteryLevels: brainStates.masteryLevels }).from(brainStates).where(eq(brainStates.learnerId, learnerId)).limit(1);
@@ -72,7 +82,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
   });
 
   // Sessions — the learner's lesson sessions, shaped as the calendar/session list.
-  app.get("/api/family/learners/:learnerId/sessions", async (request, reply) => {
+  app.get("/api/family/learners/:learnerId/sessions", { schema: getLearnersByLearnerIdSessionsSchema }, async (request, reply) => {
     const learnerId = await authLearner(request, reply);
     if (!learnerId) return;
     const rows = await db.select().from(lessonSessions).where(eq(lessonSessions.learnerId, learnerId)).orderBy(desc(lessonSessions.startedAt)).limit(20);
@@ -88,7 +98,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
   });
 
   // Learner detail → frontend Learner (getLearner).
-  app.get("/api/family/learners/:learnerId/detail", async (request, reply) => {
+  app.get("/api/family/learners/:learnerId/detail", { schema: getLearnersByLearnerIdDetailSchema }, async (request, reply) => {
     const learnerId = await authLearner(request, reply);
     if (!learnerId) return;
     const [lr] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
@@ -107,7 +117,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
   });
 
   // Calendar — the learner's sessions as calendar events (Session + colour).
-  app.get("/api/family/learners/:learnerId/calendar", async (request, reply) => {
+  app.get("/api/family/learners/:learnerId/calendar", { schema: getLearnersByLearnerIdCalendarSchema }, async (request, reply) => {
     const learnerId = await authLearner(request, reply);
     if (!learnerId) return;
     const rows = await db.select().from(lessonSessions).where(eq(lessonSessions.learnerId, learnerId)).orderBy(desc(lessonSessions.startedAt)).limit(20);
@@ -123,7 +133,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
   });
 
   // Parent intake questionnaire (getOrCreateParentAssessment) — backed by parent_assessments.responses.
-  app.get("/api/family/learners/:learnerId/assessment", async (request, reply) => {
+  app.get("/api/family/learners/:learnerId/assessment", { schema: getLearnersByLearnerIdAssessmentSchema }, async (request, reply) => {
     const learnerId = await authLearner(request, reply);
     if (!learnerId) return;
     const [row] = await db.select().from(parentAssessments).where(eq(parentAssessments.learnerId, learnerId)).limit(1);
@@ -135,7 +145,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
   });
 
   // Save a section's answers (patchAssessmentSection) — upserts the row, merges answers, tracks sections.
-  app.patch("/api/family/learners/:learnerId/assessment/:sectionId", async (request, reply) => {
+  app.patch("/api/family/learners/:learnerId/assessment/:sectionId", { schema: patchLearnersByLearnerIdAssessmentSectionSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { learnerId, sectionId } = request.params as { learnerId: string; sectionId: string };
@@ -190,7 +200,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
   });
 
   // Activity feed — the learner's milestones as activity events.
-  app.get("/api/family/learners/:learnerId/activity", async (request, reply) => {
+  app.get("/api/family/learners/:learnerId/activity", { schema: getLearnersByLearnerIdActivitySchema }, async (request, reply) => {
     const learnerId = await authLearner(request, reply);
     if (!learnerId) return;
     const rows = await db.select().from(learnerMilestones).where(eq(learnerMilestones.learnerId, learnerId)).orderBy(desc(learnerMilestones.createdAt)).limit(20);

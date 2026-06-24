@@ -2,6 +2,13 @@ import { FastifyInstance } from "fastify";
 import { eq, and, gte, desc } from "drizzle-orm";
 import { learnerStreaks, learnerBadges, learnerMilestones, brainStates, lessonSessions } from "@aivo/db";
 import { authenticateRequest, verifyParentOwnership } from "../auth.js";
+import {
+  getLearnersByLearnerIdEngagementSchema,
+  getLearnersByLearnerIdMasterySchema,
+  getLearnersByLearnerIdBrainSchema,
+  getLearnersByLearnerIdLessonRunsSchema,
+  getLearnersByLearnerIdDashboardSchema,
+} from "./schemas.js";
 
 const SKU_TO_TUTOR: Record<string, string> = {
   ADDON_TUTOR_MATH: "nova", ADDON_TUTOR_ELA: "sage", ADDON_TUTOR_SCIENCE: "spark",
@@ -143,7 +150,7 @@ async function loadLessonRuns(db: EngDb, learnerId: string) {
 export async function registerEngagementRoutes(app: FastifyInstance) {
   const db = (app as unknown as { db: ReturnType<typeof import("@aivo/db").createDb> }).db;
 
-  app.get("/api/family/learners/:learnerId/engagement", async (request, reply) => {
+  app.get("/api/family/learners/:learnerId/engagement", { schema: getLearnersByLearnerIdEngagementSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { learnerId } = request.params as { learnerId: string };
@@ -155,7 +162,7 @@ export async function registerEngagementRoutes(app: FastifyInstance) {
   });
 
   // Composite mastery map: brain_states.mastery_levels (subject → skill → %) → frontend MasteryMap.
-  app.get("/api/family/learners/:learnerId/mastery", async (request, reply) => {
+  app.get("/api/family/learners/:learnerId/mastery", { schema: getLearnersByLearnerIdMasterySchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
 
@@ -170,7 +177,7 @@ export async function registerEngagementRoutes(app: FastifyInstance) {
 
   // Composite brain profile: derive comfort + status from real brain state, read the narrative
   // fields (sensory/attention/motivators/…) stored on the brain state → frontend BrainProfile.
-  app.get("/api/family/learners/:learnerId/brain", async (request, reply) => {
+  app.get("/api/family/learners/:learnerId/brain", { schema: getLearnersByLearnerIdBrainSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
 
@@ -224,7 +231,7 @@ export async function registerEngagementRoutes(app: FastifyInstance) {
   });
 
   // Lesson history: lesson_sessions → frontend LessonRun[].
-  app.get("/api/family/learners/:learnerId/lesson-runs", async (request, reply) => {
+  app.get("/api/family/learners/:learnerId/lesson-runs", { schema: getLearnersByLearnerIdLessonRunsSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
 
@@ -241,7 +248,7 @@ export async function registerEngagementRoutes(app: FastifyInstance) {
   // round-trip (and one auth + ownership check), so the parent home no longer
   // fans out three separate calls. Delegates to the same loaders as the
   // individual endpoints — the shapes stay identical by construction.
-  app.get("/api/family/learners/:learnerId/dashboard", async (request, reply) => {
+  app.get("/api/family/learners/:learnerId/dashboard", { schema: getLearnersByLearnerIdDashboardSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { learnerId } = request.params as { learnerId: string };

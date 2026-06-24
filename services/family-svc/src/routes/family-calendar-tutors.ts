@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import crypto from "node:crypto";
 import { webCalendarEvents, lessonSessions, brainStates } from "@aivo/db";
 import { authenticateRequest, verifyParentOwnership } from "../auth.js";
+import { getLearnersByLearnerIdTutorsSchema } from "./schemas.js";
 
 /**
  * Family calendar + tutors (web surface-flip).
@@ -128,7 +129,7 @@ export async function registerFamilyCalendarTutorsRoutes(app: FastifyInstance) {
   // authoritative Tutor[] shape; `unlocked` is derived from REAL signals:
   // every tutor the learner has actually run a lesson_session with, plus any
   // id listed in brain_states.activeTutors, is marked unlocked.
-  app.get("/api/family/learners/:learnerId/tutors", async (request, reply) => {
+  app.get("/api/family/learners/:learnerId/tutors", { schema: getLearnersByLearnerIdTutorsSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
 

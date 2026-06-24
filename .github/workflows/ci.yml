@@ -51,3 +51,9 @@ jobs:
 
       - name: Build (compiles all /api route handlers)
         run: pnpm turbo build
+
+      # OpenAPI coverage ratchet (mirrors the DB schema-drift guard): boots family-svc in-process,
+      # reads the generated spec, and fails if any parent-flow route regresses below the committed
+      # response-schema baseline. Blocking — new routes must ship a typed envelope.
+      - name: OpenAPI coverage gate (family-svc)
+        run: pnpm --filter @aivo/family-svc run check:openapi-coverage

@@ -1030,3 +1030,125 @@ export const whatsWorkingByLearnerIdSchema = {
   body: passthroughObject,
   response: { 200: passthroughObject, 403: errorResponse, 413: errorResponse, 429: errorResponse },
 } as const;
+
+// ---------- parent-flow learner reads (engagement.ts + reports-recs.ts) ----------
+// Phase 2/3 OpenAPI completeness: these dashboard/mastery/brain/report reads were registered
+// without a `schema`, so they were under-described in the generated spec. Passthrough responses
+// match the rest of this file (handlers return varying drizzle row shapes).
+export const getLearnersByLearnerIdEngagementSchema = {
+  tags: ["Family"],
+  operationId: "getLearnersByLearnerIdEngagement",
+  summary: "GET /api/family/learners/:learnerId/engagement",
+  params: learnerIdParam,
+  response: { 200: passthroughObject, 403: errorResponse },
+} as const;
+
+export const getLearnersByLearnerIdMasterySchema = {
+  tags: ["Family"],
+  operationId: "getLearnersByLearnerIdMastery",
+  summary: "GET /api/family/learners/:learnerId/mastery",
+  params: learnerIdParam,
+  response: { 200: passthroughObject, 403: errorResponse },
+} as const;
+
+export const getLearnersByLearnerIdBrainSchema = {
+  tags: ["Family"],
+  operationId: "getLearnersByLearnerIdBrain",
+  summary: "GET /api/family/learners/:learnerId/brain",
+  params: learnerIdParam,
+  response: { 200: passthroughObject, 403: errorResponse },
+} as const;
+
+export const getLearnersByLearnerIdReportsSchema = {
+  tags: ["Family"],
+  operationId: "getLearnersByLearnerIdReports",
+  summary: "GET /api/family/learners/:learnerId/reports",
+  params: learnerIdParam,
+  response: { 200: passthroughArray, 403: errorResponse },
+} as const;
+
+export const getLearnersByLearnerIdRecommendationsSchema = {
+  tags: ["Family"],
+  operationId: "getLearnersByLearnerIdRecommendations",
+  summary: "GET /api/family/learners/:learnerId/recommendations",
+  params: learnerIdParam,
+  response: { 200: passthroughArray, 403: errorResponse },
+} as const;
+
+export const getLearnersByLearnerIdSessionsSchema = {
+  tags: ["Family"],
+  operationId: "getLearnersByLearnerIdSessions",
+  summary: "GET /api/family/learners/:learnerId/sessions",
+  params: learnerIdParam,
+  response: { 200: passthroughArray, 403: errorResponse },
+} as const;
+
+export const getLearnersByLearnerIdDetailSchema = {
+  tags: ["Family"],
+  operationId: "getLearnersByLearnerIdDetail",
+  summary: "GET /api/family/learners/:learnerId/detail",
+  params: learnerIdParam,
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const getLearnersByLearnerIdLessonRunsSchema = {
+  tags: ["Family"],
+  operationId: "getLearnersByLearnerIdLessonRuns",
+  summary: "GET /api/family/learners/:learnerId/lesson-runs",
+  params: learnerIdParam,
+  response: { 200: passthroughArray, 403: errorResponse },
+} as const;
+
+export const getLearnersByLearnerIdDashboardSchema = {
+  tags: ["Family"],
+  operationId: "getLearnersByLearnerIdDashboard",
+  summary: "GET /api/family/learners/:learnerId/dashboard",
+  params: learnerIdParam,
+  response: { 200: passthroughObject, 403: errorResponse },
+} as const;
+
+export const getLearnersByLearnerIdCalendarSchema = {
+  tags: ["Family"],
+  operationId: "getLearnersByLearnerIdCalendar",
+  summary: "GET /api/family/learners/:learnerId/calendar",
+  params: learnerIdParam,
+  response: { 200: passthroughArray, 403: errorResponse },
+} as const;
+
+export const getLearnersByLearnerIdAssessmentSchema = {
+  tags: ["Family"],
+  operationId: "getLearnersByLearnerIdAssessment",
+  summary: "GET /api/family/learners/:learnerId/assessment",
+  params: learnerIdParam,
+  response: { 200: passthroughObject, 403: errorResponse },
+} as const;
+
+export const patchLearnersByLearnerIdAssessmentSectionSchema = {
+  tags: ["Family"],
+  operationId: "patchLearnersByLearnerIdAssessmentSection",
+  summary: "PATCH /api/family/learners/:learnerId/assessment/:sectionId",
+  params: {
+    type: "object",
+    required: ["learnerId", "sectionId"],
+    additionalProperties: true,
+    properties: { learnerId: { type: "string" }, sectionId: { type: "string" } },
+  },
+  body: passthroughObject,
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const getLearnersByLearnerIdActivitySchema = {
+  tags: ["Family"],
+  operationId: "getLearnersByLearnerIdActivity",
+  summary: "GET /api/family/learners/:learnerId/activity",
+  params: learnerIdParam,
+  response: { 200: passthroughArray, 403: errorResponse },
+} as const;
+
+export const getLearnersByLearnerIdTutorsSchema = {
+  tags: ["Family"],
+  operationId: "getLearnersByLearnerIdTutors",
+  summary: "GET /api/family/learners/:learnerId/tutors",
+  params: learnerIdParam,
+  response: { 200: passthroughArray, 403: errorResponse },
+} as const;
