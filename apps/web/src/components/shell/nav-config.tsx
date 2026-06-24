@@ -12,6 +12,7 @@ import {
   ClipboardList,
   ClipboardCheck,
   LifeBuoy,
+  Upload,
   Target,
   TrendingUp,
   Lightbulb,
@@ -112,6 +113,7 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.classes", href: "/admin/school/classes", icon: NotebookPen, roles: ["school_admin"] },
     { key: "admin.nav.reports", href: "/admin/school/reports", icon: FileBarChart, roles: ["school_admin"] },
     { key: "admin.nav.notifications", href: "/admin/school/notifications", icon: Bell, roles: ["school_admin"] },
+    { key: "admin.nav.learnerImport", href: "/admin/school/import", icon: Upload, roles: ["school_admin"] },
   ],
 };
 

@@ -1261,6 +1261,69 @@ export const saveSchoolNotifications = (schoolId: string, matrix: NotificationMa
     (w) => ({ ok: Boolean(w.ok) }),
     adminBackendUnavailable,
   );
+
+// School learner bulk-import (admin-svc) — validate a CSV, then run a resumable
+// chunked import that creates/updates learners and emits a WORM audit event.
+export interface LearnerImportIssue {
+  rowNumber: number;
+  lineNumber: number;
+  field: string;
+  level: "error" | "warning";
+  code: string;
+  message: string;
+}
+export interface LearnerImportSummary {
+  totalRows: number;
+  validRows: number;
+  errorRows: number;
+  warningRows: number;
+}
+export interface LearnerImportValidation {
+  summary: LearnerImportSummary;
+  mapping: Record<string, number>;
+  missingColumns: string[];
+  issues: LearnerImportIssue[];
+  errorReportCsv: string;
+}
+export const validateLearnerImport = (schoolId: string, csvText: string) =>
+  viaServiceWrite<LearnerImportValidation, LearnerImportValidation>(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/learners/import/validate`,
+    { method: "POST", body: { csvText } },
+    (w) => w,
+    adminBackendUnavailable,
+  );
+
+export interface LearnerImportProgress {
+  cursor: number;
+  total: number;
+  created: number;
+  updated: number;
+  skipped: number;
+  done: number;
+}
+export interface LearnerImportJob {
+  jobId: string;
+  status: string;
+  progress: LearnerImportProgress;
+  summary?: { total: number; created: number; updated: number; skipped: number; done: number };
+  errors?: string[] | null;
+}
+export const runLearnerImport = (schoolId: string, csvText: string) =>
+  viaServiceWrite<LearnerImportJob, LearnerImportJob>(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/learners/import/run`,
+    { method: "POST", body: { csvText } },
+    (w) => w,
+    adminBackendUnavailable,
+  );
+export const getLearnerImportJob = (schoolId: string, jobId: string) =>
+  viaService<LearnerImportJob, LearnerImportJob>(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/learners/import/${encodeURIComponent(jobId)}`,
+    (w) => w,
+    adminBackendUnavailable,
+  );
 export const runReports = (tid: ID) =>
   viaServiceWrite<{ started: boolean; count?: number }, { started: true }>(
     "reports", "/api/reports/run-all", { method: "POST", body: { tenantId: tid } },
