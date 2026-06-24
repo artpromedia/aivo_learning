@@ -984,6 +984,33 @@ export const listDistrictActivity = (params: { page?: number; pageSize?: number;
     identityBackendUnavailable,
   );
 
+export interface DistrictSchoolDetail {
+  school: {
+    id: string;
+    name: string;
+    address: string | null;
+    city: string | null;
+    state: string | null;
+    zip: string | null;
+    phone: string | null;
+    principalName: string | null;
+    principalEmail: string | null;
+    enrollmentCapacity: number | null;
+    status: string | null;
+  };
+  learners: Array<{ id: string; name: string; gradeLevel: string | null; functioningLevel: string | null }>;
+  staff: Array<{ id: string; name: string; email: string; role: string; roleAtSchool: string | null }>;
+  classrooms: Array<{ id: string; name: string; gradeLevel: string | null; subject: string | null }>;
+  learnerCount: number;
+}
+export const getDistrictSchool = (id: string) =>
+  viaService<DistrictSchoolDetail, DistrictSchoolDetail>(
+    "identity",
+    `/api/district/schools/${encodeURIComponent(id)}`,
+    (w) => w,
+    identityBackendUnavailable,
+  );
+
 // ---------- school console (admin-svc /admin/schools/:id/*, school-scoped) ----------
 export interface SchoolClassroomRow {
   id: string;
