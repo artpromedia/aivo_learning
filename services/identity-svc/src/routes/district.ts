@@ -685,10 +685,23 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       const page = safePage(pageStr);
       const pageSize = safePageSize(pageSizeStr);
 
-      const staffRoles = ["TEACHER", "THERAPIST", "CAREGIVER", "DISTRICT_ADMIN"];
+      // Staff = every non-platform-admin user in the district tenant. We
+      // include SCHOOL_ADMIN and SPED_LEAD as of Inc 30 so the
+      // /admin/district/admins picker (Inc 28-29) can resolve existing
+      // principals for multi-school assignment — they ARE district staff
+      // and were the only gap. PARENT/CAREGIVER aren't staff per se but
+      // CAREGIVER was already in the list and we don't churn it now.
+      const staffRoles = [
+        "TEACHER",
+        "THERAPIST",
+        "CAREGIVER",
+        "DISTRICT_ADMIN",
+        "SCHOOL_ADMIN",
+        "SPED_LEAD",
+      ];
       const conditions: any[] = [
         eq(users.tenantId, tid),
-        sql`${users.role} = ANY(ARRAY['TEACHER','THERAPIST','CAREGIVER','DISTRICT_ADMIN']::user_role[])`,
+        sql`${users.role} = ANY(ARRAY['TEACHER','THERAPIST','CAREGIVER','DISTRICT_ADMIN','SCHOOL_ADMIN','SPED_LEAD']::user_role[])`,
         isNull(users.deactivatedAt),
       ];
       if (search)

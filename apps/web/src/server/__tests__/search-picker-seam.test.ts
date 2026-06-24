@@ -50,18 +50,19 @@ describe("SearchPicker BFF fetcher contracts (consumed by Inc 28 page)", () => {
     expect(typeof (result as Promise<unknown>).then).toBe("function");
   });
 
-  it("the picker integrations support the multi-school caveat in the help text", () => {
-    // listDistrictStaff filters to TEACHER/THERAPIST/CAREGIVER/
-    // DISTRICT_ADMIN — it doesn't return existing SCHOOL_ADMIN or
-    // SPED_LEAD users. The i18n string `schoolAdminsFieldUserMulti`
-    // documents this caveat so a district admin trying to assign a
-    // principal to a second school isn't left guessing.
+  it("the user-picker help text mentions every assignable-staff role (Inc 30)", () => {
+    // listDistrictStaff returns TEACHER / THERAPIST / CAREGIVER /
+    // DISTRICT_ADMIN / SCHOOL_ADMIN / SPED_LEAD as of Inc 30 — existing
+    // principals are now visible in the picker so multi-school
+    // assignments work without a SQL fallback. The help-text contract
+    // is pinned here so a future copy edit that omits "school admins"
+    // doesn't silently regress the discoverability of that case.
     const messages = JSON.parse(
       fs.readFileSync(path.join(REPO_ROOT, "messages/en.json"), "utf8"),
     ) as Record<string, unknown>;
     const admin = (messages as { admin?: { district?: { pages?: Record<string, string> } } }).admin;
     const pages = admin?.district?.pages;
-    expect(pages?.schoolAdminsFieldUserMulti).toBeTruthy();
-    expect(pages?.schoolAdminsFieldUserMulti).toContain("API");
+    expect(pages?.schoolAdminsFieldUserHelp).toBeTruthy();
+    expect(pages?.schoolAdminsFieldUserHelp).toMatch(/school admin/i);
   });
 });

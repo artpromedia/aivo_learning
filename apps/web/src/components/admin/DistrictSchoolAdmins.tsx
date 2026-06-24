@@ -266,9 +266,6 @@ export function DistrictSchoolAdmins() {
             <p className="mt-1 text-xs text-muted-faint">
               {t("schoolAdminsFieldUserHelp")}
             </p>
-            <p className="mt-1 text-[11px] text-muted-faint">
-              {t("schoolAdminsFieldUserMulti")}
-            </p>
           </div>
           <div>
             <label className="block text-[13px] font-bold text-ink">
