@@ -10,7 +10,7 @@ import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { NAV, navItemsForRole } from "@/components/shell/nav-config";
-import type { SchoolOverview } from "@/lib/api";
+import type { SchoolOverview, SchoolTherapistCaseload } from "@/lib/api";
 
 const REPO_ROOT = path.resolve(__dirname, "../../..");
 
@@ -108,6 +108,91 @@ describe("SPED workspace page surface", () => {
     // Sample is preview-only; activeLearnerCount can exceed it.
     expect(sample[0].sampleLearners.length).toBeLessThanOrEqual(sample[0].activeLearnerCount);
     expect(sample[1].therapistName).toBeNull();
+  });
+
+  it("typed SchoolOverview contract includes parentAcknowledgmentsSummary (Inc 34a)", () => {
+    // The page reads `data.parentAcknowledgmentsSummary` for the
+    // active/revoked tally + per-type histogram + recent list. Sample
+    // exercises both active and revoked rows (revokedAt is a real
+    // nullable date), and nullable parent name/email (a system-created
+    // user can lack a display name).
+    const sample: SchoolOverview["parentAcknowledgmentsSummary"] = {
+      activeTotal: 12,
+      revokedTotal: 1,
+      byType: [
+        { consentType: "COPPA_PARENTAL", count: 9 },
+        { consentType: "MEDIA_RELEASE", count: 4 },
+      ],
+      recent: [
+        {
+          id: "ack-1",
+          consentType: "COPPA_PARENTAL",
+          version: "v2",
+          learnerId: "l1",
+          learnerName: "Sample Learner",
+          parentId: "p1",
+          parentName: "Sample Parent",
+          parentEmail: "parent@aivo.test",
+          grantedAt: "2026-04-01T00:00:00.000Z",
+          revokedAt: null,
+        },
+        {
+          id: "ack-2",
+          consentType: "MEDIA_RELEASE",
+          version: "v1",
+          learnerId: "l2",
+          learnerName: "Other Learner",
+          parentId: "p2",
+          parentName: null,
+          parentEmail: null,
+          grantedAt: "2026-03-01T00:00:00.000Z",
+          revokedAt: "2026-05-01T00:00:00.000Z",
+        },
+      ],
+    };
+    // Per-type histogram sums match the active+revoked total when the
+    // backend hasn't truncated. (200-row cap means the bytype histogram
+    // can be smaller than the lifetime total — this assertion holds for
+    // the sample where it isn't.)
+    expect(sample.byType.reduce((a, b) => a + b.count, 0)).toBe(
+      sample.activeTotal + sample.revokedTotal,
+    );
+    expect(sample.recent[0].revokedAt).toBeNull();
+    expect(sample.recent[1].revokedAt).not.toBeNull();
+    expect(sample.recent[1].parentName).toBeNull();
+  });
+
+  it("typed SchoolTherapistCaseload contract (Inc 34c drilldown)", () => {
+    // The drilldown modal reads getSchoolTherapistCaseload(...) which
+    // returns the therapist's name + email and the full active learner
+    // roster (assignmentId, learnerId, learnerName, gradeLevel
+    // (nullable), assignedAt ISO).
+    const sample: SchoolTherapistCaseload = {
+      schoolId: "school-1",
+      therapist: {
+        id: "therapist-1",
+        name: "Sample OT",
+        email: "ot@aivo.test",
+      },
+      learners: [
+        {
+          assignmentId: "ca-1",
+          learnerId: "l1",
+          learnerName: "Alpha Learner",
+          gradeLevel: "K",
+          assignedAt: "2026-04-01T00:00:00.000Z",
+        },
+        {
+          assignmentId: "ca-2",
+          learnerId: "l2",
+          learnerName: "Beta Learner",
+          gradeLevel: null,
+          assignedAt: "2026-05-01T00:00:00.000Z",
+        },
+      ],
+    };
+    expect(sample.therapist.id).toBe("therapist-1");
+    expect(sample.learners[1].gradeLevel).toBeNull();
   });
 
   it("typed SchoolOverview contract includes interventionsSummary (Inc 32)", () => {

@@ -134,6 +134,10 @@ export function registerDistrictOverviewRoutes(app: FastifyInstance, db: any) {
         [spedActiveCaseloadRow],
         [spedUpcomingReviewsRow],
         [spedActiveInterventionsRow],
+        spedIepGoalsBySchoolRows,
+        spedCaseloadBySchoolRows,
+        spedReviewsBySchoolRows,
+        spedInterventionsBySchoolRows,
       ] = await Promise.all([
         db.select({ name: tenants.name }).from(tenants).where(eq(tenants.id, tid)),
         db
@@ -256,6 +260,62 @@ export function registerDistrictOverviewRoutes(app: FastifyInstance, db: any) {
               eq(interventions.status, "active"),
             ),
           ),
+        // Per-school SPED breakdown (Inc 34b). Same 4 metrics as the
+        // top-level spedSummary but GROUPed BY learners.school_id so
+        // the district console can render a school-by-school table.
+        // Schools with NULL school_id (learners not yet rostered to a
+        // school) are dropped from the rollup — they show on the
+        // top-level totals but can't anchor a per-school row.
+        db
+          .select({ schoolId: learners.schoolId, count: count() })
+          .from(iepGoals)
+          .innerJoin(learners, eq(iepGoals.learnerId, learners.id))
+          .where(
+            and(
+              eq(learners.tenantId, tid),
+              eq(iepGoals.status, "active"),
+              isNotNull(learners.schoolId),
+            ),
+          )
+          .groupBy(learners.schoolId),
+        db
+          .select({ schoolId: caseloadAssignments.schoolId, count: count() })
+          .from(caseloadAssignments)
+          .where(
+            and(
+              eq(caseloadAssignments.tenantId, tid),
+              eq(caseloadAssignments.status, "active"),
+              isNotNull(caseloadAssignments.schoolId),
+            ),
+          )
+          .groupBy(caseloadAssignments.schoolId),
+        db
+          .select({ schoolId: learners.schoolId, count: count() })
+          .from(iepProfiles)
+          .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
+          .where(
+            and(
+              eq(learners.tenantId, tid),
+              isNotNull(iepProfiles.reviewDate),
+              eq(iepProfiles.lifecycleState, "finalised"),
+              gte(iepProfiles.reviewDate, oneYearAgo),
+              lt(iepProfiles.reviewDate, spedReviewWindowEnd),
+              isNotNull(learners.schoolId),
+            ),
+          )
+          .groupBy(learners.schoolId),
+        db
+          .select({ schoolId: learners.schoolId, count: count() })
+          .from(interventions)
+          .innerJoin(learners, eq(interventions.learnerId, learners.id))
+          .where(
+            and(
+              eq(learners.tenantId, tid),
+              eq(interventions.status, "active"),
+              isNotNull(learners.schoolId),
+            ),
+          )
+          .groupBy(learners.schoolId),
       ]);
 
       const schoolNameById = new Map<string, string>(
@@ -415,14 +475,76 @@ export function registerDistrictOverviewRoutes(app: FastifyInstance, db: any) {
         trend,
         hasTrend,
         learnersBySchool: { total: learnersBySchoolTotal, slices },
-        // SPED roll-up (Inc 33). Every value is a real count; absent
-        // values default to 0 so the page can render uniformly.
+        // SPED roll-up (Inc 33-34b). Top-level totals are district-wide
+        // counts; `bySchool` is the per-school breakdown so the
+        // district console can render a school-by-school table. Schools
+        // with NO SPED workload across all four metrics are dropped
+        // from the breakdown (the metric-collapsed empty row would be
+        // noise). A school missing from `bySchool` may still appear in
+        // `learnersBySchool` — they aren't constrained to match.
         spedSummary: {
           activeIepGoals: Number(spedActiveIepGoalsRow?.count ?? 0),
           activeCaseloadAssignments: Number(spedActiveCaseloadRow?.count ?? 0),
           upcomingIepReviews: Number(spedUpcomingReviewsRow?.count ?? 0),
           activeInterventions: Number(spedActiveInterventionsRow?.count ?? 0),
           reviewWindowDays: SPED_REVIEW_WINDOW_DAYS,
+          bySchool: (() => {
+            type Counts = {
+              activeIepGoals: number;
+              activeCaseloadAssignments: number;
+              upcomingIepReviews: number;
+              activeInterventions: number;
+            };
+            const bySchoolId = new Map<string, Counts>();
+            const ensure = (id: string): Counts => {
+              let c = bySchoolId.get(id);
+              if (!c) {
+                c = {
+                  activeIepGoals: 0,
+                  activeCaseloadAssignments: 0,
+                  upcomingIepReviews: 0,
+                  activeInterventions: 0,
+                };
+                bySchoolId.set(id, c);
+              }
+              return c;
+            };
+            for (const r of spedIepGoalsBySchoolRows as Array<{
+              schoolId: string | null;
+              count: number;
+            }>) {
+              if (r.schoolId) ensure(r.schoolId).activeIepGoals = Number(r.count);
+            }
+            for (const r of spedCaseloadBySchoolRows as Array<{
+              schoolId: string | null;
+              count: number;
+            }>) {
+              if (r.schoolId) ensure(r.schoolId).activeCaseloadAssignments = Number(r.count);
+            }
+            for (const r of spedReviewsBySchoolRows as Array<{
+              schoolId: string | null;
+              count: number;
+            }>) {
+              if (r.schoolId) ensure(r.schoolId).upcomingIepReviews = Number(r.count);
+            }
+            for (const r of spedInterventionsBySchoolRows as Array<{
+              schoolId: string | null;
+              count: number;
+            }>) {
+              if (r.schoolId) ensure(r.schoolId).activeInterventions = Number(r.count);
+            }
+            return [...bySchoolId.entries()]
+              .map(([schoolId, c]) => ({
+                schoolId,
+                schoolName: schoolNameById.get(schoolId) ?? "Unknown",
+                ...c,
+              }))
+              .sort(
+                (a, b) =>
+                  b.activeIepGoals - a.activeIepGoals
+                  || b.activeCaseloadAssignments - a.activeCaseloadAssignments,
+              );
+          })(),
         },
         recentActivity,
         schoolsNotRostered,

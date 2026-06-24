@@ -17,9 +17,10 @@ import {
   users,
   caseloadAssignments,
   interventions,
+  consentRecords,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
-import { and, count, desc, eq, gte, inArray, isNotNull, isNull, asc, lt } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNotNull, isNull, asc, lt, or } from "drizzle-orm";
 import { utcDayKey } from "../lib/usage-trends.js";
 
 /** Window used for the term-progress trend + completion rate. */
@@ -42,6 +43,10 @@ const CASELOAD_SAMPLE_LEARNER_LIMIT = 5;
 const INTERVENTION_ROW_LIMIT = 200;
 /** Cap on the number of recent interventions surfaced in the preview list. */
 const INTERVENTION_RECENT_LIMIT = 10;
+/** Cap on the consent rows we scan for the parent-acknowledgments rollup. */
+const CONSENT_ROW_LIMIT = 200;
+/** Cap on the number of recent acknowledgments surfaced in the preview list. */
+const CONSENT_RECENT_LIMIT = 10;
 
 const ALLOWED_ROLES = new Set([
   "SCHOOL_ADMIN",
@@ -145,6 +150,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         upcomingReviewRows,
         caseloadRows,
         interventionRows,
+        consentRows,
       ] = await Promise.all([
         db
           .select({
@@ -317,6 +323,31 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
           )
           .orderBy(desc(interventions.startDate))
           .limit(INTERVENTION_ROW_LIMIT),
+        // Parent acknowledgments / consent (SCHOOL-SPED-002 / Inc 34a).
+        // consent_records has no tenant_id column — scoping is via the
+        // double join `consent_records.child_id (uuid → users.id) →
+        // learners.user_id → learners.tenant_id`. The parent_id join is
+        // deferred to a follow-up query in JS to avoid aliasing the
+        // users table twice (drizzle's TS API for aliasing is verbose;
+        // a second indexed-by-id lookup is simpler and just as fast for
+        // 200-row windows).
+        db
+          .select({
+            id: consentRecords.id,
+            consentType: consentRecords.consentType,
+            version: consentRecords.version,
+            grantedAt: consentRecords.grantedAt,
+            revokedAt: consentRecords.revokedAt,
+            parentId: consentRecords.parentId,
+            learnerId: learners.id,
+            learnerName: learners.name,
+          })
+          .from(consentRecords)
+          .innerJoin(users, eq(consentRecords.childId, users.id))
+          .innerJoin(learners, eq(learners.userId, users.id))
+          .where(eq(learners.tenantId, schoolId))
+          .orderBy(desc(consentRecords.grantedAt))
+          .limit(CONSENT_ROW_LIMIT),
       ]);
 
       const teacherMap = new Map<string, string>(
@@ -613,6 +644,70 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
           })),
       };
 
+      // Parent acknowledgments aggregation (SCHOOL-SPED-002 / Inc 34a).
+      // Roll up active vs revoked + a per-type histogram, then load
+      // parent display names for the recent slice so the SPED page can
+      // render "Granted by <parent>" without each row triggering a
+      // round trip.
+      const consentRowsTyped = consentRows as Array<{
+        id: string;
+        consentType: string;
+        version: string;
+        grantedAt: Date | string;
+        revokedAt: Date | string | null;
+        parentId: string;
+        learnerId: string;
+        learnerName: string;
+      }>;
+      let activeAck = 0;
+      let revokedAck = 0;
+      const byType = new Map<string, number>();
+      for (const r of consentRowsTyped) {
+        if (r.revokedAt) revokedAck += 1;
+        else activeAck += 1;
+        byType.set(r.consentType, (byType.get(r.consentType) ?? 0) + 1);
+      }
+      // Resolve parent display names for the recent slice only — the
+      // histogram/count metrics don't need them.
+      const recentSlice = consentRowsTyped.slice(0, CONSENT_RECENT_LIMIT);
+      const parentNameById = new Map<string, { name: string; email: string | null }>();
+      if (recentSlice.length > 0) {
+        const parentIds = [...new Set(recentSlice.map((r) => r.parentId))];
+        const parentRows = await db
+          .select({ id: users.id, name: users.name, email: users.email })
+          .from(users)
+          .where(inArray(users.id, parentIds));
+        for (const p of parentRows as Array<{ id: string; name: string; email: string | null }>) {
+          parentNameById.set(p.id, { name: p.name, email: p.email });
+        }
+      }
+      const parentAcknowledgmentsSummary = {
+        activeTotal: activeAck,
+        revokedTotal: revokedAck,
+        byType: [...byType.entries()]
+          .sort((a, b) => b[1] - a[1])
+          .map(([consentType, count]) => ({ consentType, count })),
+        recent: recentSlice.map((r) => ({
+          id: r.id,
+          consentType: r.consentType,
+          version: r.version,
+          learnerId: r.learnerId,
+          learnerName: r.learnerName,
+          parentId: r.parentId,
+          parentName: parentNameById.get(r.parentId)?.name ?? null,
+          parentEmail: parentNameById.get(r.parentId)?.email ?? null,
+          grantedAt:
+            r.grantedAt instanceof Date
+              ? r.grantedAt.toISOString()
+              : new Date(r.grantedAt).toISOString(),
+          revokedAt: r.revokedAt
+            ? (r.revokedAt instanceof Date
+                ? r.revokedAt.toISOString()
+                : new Date(r.revokedAt).toISOString())
+            : null,
+        })),
+      };
+
       return {
         schoolId,
         generatedAt: now.toISOString(),
@@ -634,6 +729,89 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         upcomingIepReviews,
         caseloadByTherapist,
         interventionsSummary,
+        parentAcknowledgmentsSummary,
+      };
+    },
+  );
+
+  // --------------------------------------------------------------------
+  // Per-therapist caseload drilldown (SCHOOL-SPED-002 / Inc 34c). The
+  // SPED workspace's caseload table caps the per-therapist preview at
+  // 5 learners; this endpoint returns the full active roster for a
+  // single therapist, scoped to the same school's tenant. Same auth
+  // gate as the school-overview parent route — SCHOOL_ADMIN / SPED_LEAD
+  // / DISTRICT / PLATFORM.
+  // --------------------------------------------------------------------
+  app.get<{ Params: { schoolId: string; therapistId: string } }>(
+    "/admin/schools/:schoolId/caseload/:therapistId",
+    async (req, reply) => {
+      const { schoolId, therapistId } = req.params;
+      const actor = await requireSchoolAdmin(req, reply, schoolId);
+      if (!actor) return;
+      const [therapistRow] = await db
+        .select({ id: users.id, name: users.name, email: users.email })
+        .from(users)
+        .where(
+          and(
+            eq(users.id, therapistId),
+            // The therapist must belong to the same tenant — a SPED
+            // lead in tenant A can't peek at tenant B's therapist
+            // roster even if they correctly guess a uuid.
+            eq(users.tenantId, schoolId),
+            isNull(users.deactivatedAt),
+          ),
+        )
+        .limit(1);
+      if (!therapistRow) {
+        return reply.code(404).send({ error: "Therapist not found in your scope" });
+      }
+      const learnerRows = await db
+        .select({
+          assignmentId: caseloadAssignments.id,
+          learnerId: learners.id,
+          learnerName: learners.name,
+          gradeLevel: learners.gradeLevel,
+          assignedAt: caseloadAssignments.assignedAt,
+        })
+        .from(caseloadAssignments)
+        .innerJoin(learners, eq(caseloadAssignments.learnerId, learners.id))
+        .where(
+          and(
+            eq(caseloadAssignments.tenantId, schoolId),
+            eq(caseloadAssignments.therapistUserId, therapistId),
+            eq(caseloadAssignments.status, "active"),
+            eq(learners.tenantId, schoolId),
+          ),
+        )
+        .orderBy(asc(learners.name))
+        // Bound the roster size — a single therapist shouldn't carry
+        // hundreds of learners; a higher count is almost always a data-
+        // entry error and we shouldn't return an unbounded result.
+        .limit(500);
+
+      return {
+        schoolId,
+        therapist: {
+          id: therapistRow.id,
+          name: therapistRow.name,
+          email: therapistRow.email,
+        },
+        learners: (learnerRows as Array<{
+          assignmentId: string;
+          learnerId: string;
+          learnerName: string;
+          gradeLevel: string | null;
+          assignedAt: Date | string;
+        }>).map((r) => ({
+          assignmentId: r.assignmentId,
+          learnerId: r.learnerId,
+          learnerName: r.learnerName,
+          gradeLevel: r.gradeLevel,
+          assignedAt:
+            r.assignedAt instanceof Date
+              ? r.assignedAt.toISOString()
+              : new Date(r.assignedAt).toISOString(),
+        })),
       };
     },
   );

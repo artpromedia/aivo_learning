@@ -912,6 +912,23 @@ export interface DistrictOverview {
     activeInterventions: number;
     /** Mirrors the school-overview review window so the metrics align. */
     reviewWindowDays: number;
+    /**
+     * Per-school breakdown (SCHOOL-SPED-002 / Inc 34b). Same four
+     * metrics, GROUPed BY learners.school_id. Schools with zero SPED
+     * workload across ALL four metrics are excluded — they'd render
+     * as an all-zero row of noise. A school can appear in the parent
+     * `learnersBySchool` list but be absent here (no SPED workload).
+     * Sorted by `activeIepGoals` DESC, with `activeCaseloadAssignments`
+     * as the tiebreaker.
+     */
+    bySchool: Array<{
+      schoolId: string;
+      schoolName: string;
+      activeIepGoals: number;
+      activeCaseloadAssignments: number;
+      upcomingIepReviews: number;
+      activeInterventions: number;
+    }>;
   };
 }
 
@@ -997,6 +1014,33 @@ export interface SchoolOverview {
       startDate: string | null;
     }>;
   };
+  /**
+   * Parent acknowledgments / consent (SCHOOL-SPED-002 / Inc 34a). Active
+   * vs revoked tallies, a per-consent-type histogram, and the most-
+   * recent N records as a preview. Scoping path:
+   * `consent_records.child_id → users.id → learners.user_id →
+   * learners.tenant_id`. Backend hard-limits the scan to 200 rows so
+   * `activeTotal + revokedTotal` may be less than the schoolwide
+   * lifetime total; the page labels this honestly.
+   */
+  parentAcknowledgmentsSummary: {
+    activeTotal: number;
+    revokedTotal: number;
+    byType: Array<{ consentType: string; count: number }>;
+    recent: Array<{
+      id: string;
+      consentType: string;
+      version: string;
+      learnerId: string;
+      learnerName: string;
+      parentId: string;
+      parentName: string | null;
+      parentEmail: string | null;
+      grantedAt: string;
+      /** ISO-8601 when revoked, null when still active. */
+      revokedAt: string | null;
+    }>;
+  };
 }
 
 export const getDistrictOverview = (districtId: string) =>
@@ -1006,6 +1050,36 @@ export const getDistrictOverview = (districtId: string) =>
     (w) => w,
     adminBackendUnavailable,
   );
+/**
+ * Per-therapist caseload drilldown (SCHOOL-SPED-002 / Inc 34c). Full
+ * active learner roster for one therapist in one school's tenant. The
+ * caller's role is re-verified server-side; a SPED lead in tenant A
+ * cannot reach a therapist roster in tenant B even with a guessed uuid.
+ */
+export interface SchoolTherapistCaseload {
+  schoolId: string;
+  therapist: {
+    id: string;
+    name: string;
+    email: string | null;
+  };
+  learners: Array<{
+    assignmentId: string;
+    learnerId: string;
+    learnerName: string;
+    gradeLevel: string | null;
+    assignedAt: string;
+  }>;
+}
+
+export const getSchoolTherapistCaseload = (schoolId: string, therapistId: string) =>
+  viaService<SchoolTherapistCaseload, SchoolTherapistCaseload>(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/caseload/${encodeURIComponent(therapistId)}`,
+    (w) => w,
+    adminBackendUnavailable,
+  );
+
 export const getSchoolOverview = (schoolId: string) =>
   viaService<SchoolOverview, SchoolOverview>(
     "admin",

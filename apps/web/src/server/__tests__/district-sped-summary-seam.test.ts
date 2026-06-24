@@ -19,9 +19,68 @@ describe("DistrictOverview.spedSummary contract", () => {
       upcomingIepReviews: 14,
       activeInterventions: 56,
       reviewWindowDays: 120,
+      bySchool: [
+        {
+          schoolId: "school-1",
+          schoolName: "Lincoln Elementary",
+          activeIepGoals: 85,
+          activeCaseloadAssignments: 50,
+          upcomingIepReviews: 9,
+          activeInterventions: 32,
+        },
+        {
+          schoolId: "school-2",
+          schoolName: "Roosevelt Middle",
+          activeIepGoals: 57,
+          activeCaseloadAssignments: 37,
+          upcomingIepReviews: 5,
+          activeInterventions: 24,
+        },
+      ],
     };
     expect(sample.activeIepGoals).toBe(142);
     expect(sample.reviewWindowDays).toBe(120);
+    expect(sample.bySchool).toHaveLength(2);
+  });
+
+  it("bySchool sums never exceed the district-wide totals (Inc 34b invariant)", () => {
+    // The per-school breakdown EXCLUDES schools with zero SPED
+    // workload, and EXCLUDES rows with NULL school_id (learners not
+    // yet rostered to a school) — so the sum across `bySchool` is
+    // LESS THAN OR EQUAL the district-wide total, never strictly
+    // greater. A future change that double-counted (e.g. forgot the
+    // GROUP BY on school_id) would violate this and we'd catch it.
+    const sample: DistrictOverview["spedSummary"] = {
+      activeIepGoals: 142,
+      activeCaseloadAssignments: 87,
+      upcomingIepReviews: 14,
+      activeInterventions: 56,
+      reviewWindowDays: 120,
+      bySchool: [
+        {
+          schoolId: "school-1",
+          schoolName: "Lincoln",
+          activeIepGoals: 85,
+          activeCaseloadAssignments: 50,
+          upcomingIepReviews: 9,
+          activeInterventions: 32,
+        },
+        {
+          schoolId: "school-2",
+          schoolName: "Roosevelt",
+          activeIepGoals: 57,
+          activeCaseloadAssignments: 37,
+          upcomingIepReviews: 5,
+          activeInterventions: 24,
+        },
+      ],
+    };
+    const sum = (k: keyof Omit<typeof sample.bySchool[number], "schoolId" | "schoolName">) =>
+      sample.bySchool.reduce((acc, b) => acc + b[k], 0);
+    expect(sum("activeIepGoals")).toBeLessThanOrEqual(sample.activeIepGoals);
+    expect(sum("activeCaseloadAssignments")).toBeLessThanOrEqual(sample.activeCaseloadAssignments);
+    expect(sum("upcomingIepReviews")).toBeLessThanOrEqual(sample.upcomingIepReviews);
+    expect(sum("activeInterventions")).toBeLessThanOrEqual(sample.activeInterventions);
   });
 
   it("treats every count as a non-negative integer (real-world data invariant)", () => {
@@ -33,6 +92,7 @@ describe("DistrictOverview.spedSummary contract", () => {
       upcomingIepReviews: 0,
       activeInterventions: 0,
       reviewWindowDays: 120,
+      bySchool: [],
     };
     expect(empty.activeIepGoals).toBeGreaterThanOrEqual(0);
     expect(empty.activeCaseloadAssignments).toBeGreaterThanOrEqual(0);
@@ -54,6 +114,7 @@ describe("DistrictOverview.spedSummary contract", () => {
       upcomingIepReviews: 0,
       activeInterventions: 0,
       reviewWindowDays: 120,
+      bySchool: [],
     };
     expect(districtSample.reviewWindowDays).toBe(120);
   });

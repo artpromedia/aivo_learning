@@ -264,6 +264,62 @@ export function DistrictOverview({ districtId }: { districtId: string | null }) 
             </div>
           </div>
         </div>
+
+        {/* Per-school SPED breakdown (Inc 34b). Schools with zero SPED
+            workload across all four metrics are dropped server-side —
+            the empty table reflects "no school in this district has
+            recorded any SPED work yet". */}
+        <div className="mt-5">
+          <div className="mb-1 font-heading text-base font-bold text-ink">
+            {t("spedSummaryBySchoolTitle")}
+          </div>
+          <p className="mb-3 text-xs text-muted-faint">
+            {t("spedSummaryBySchoolSub")}
+          </p>
+          {d.spedSummary.bySchool.length === 0 ? (
+            <EmptyState title={t("spedSummaryBySchoolEmpty")} />
+          ) : (
+            <div className="overflow-hidden rounded-[14px] border border-subtle bg-surface">
+              <div className="grid grid-cols-[2fr_repeat(4,1fr)] gap-2.5 border-b border-subtle px-3.5 py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+                <span>{t("spedSummaryBySchoolColSchool")}</span>
+                <span className="text-right">
+                  {t("spedSummaryBySchoolColIepGoals")}
+                </span>
+                <span className="text-right">
+                  {t("spedSummaryBySchoolColCaseload")}
+                </span>
+                <span className="text-right">
+                  {t("spedSummaryBySchoolColReviews")}
+                </span>
+                <span className="text-right">
+                  {t("spedSummaryBySchoolColInterventions")}
+                </span>
+              </div>
+              {d.spedSummary.bySchool.map((row) => (
+                <div
+                  key={row.schoolId}
+                  className="grid grid-cols-[2fr_repeat(4,1fr)] items-center gap-2.5 border-b border-subtle px-3.5 py-2.5 last:border-0"
+                >
+                  <span className="truncate text-[13.5px] font-extrabold text-ink">
+                    {row.schoolName}
+                  </span>
+                  <span className="text-right tabular-nums text-[13px] text-ink">
+                    {fmt(row.activeIepGoals)}
+                  </span>
+                  <span className="text-right tabular-nums text-[13px] text-ink">
+                    {fmt(row.activeCaseloadAssignments)}
+                  </span>
+                  <span className="text-right tabular-nums text-[13px] text-ink">
+                    {fmt(row.upcomingIepReviews)}
+                  </span>
+                  <span className="text-right tabular-nums text-[13px] text-ink">
+                    {fmt(row.activeInterventions)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* learners by school — real */}
