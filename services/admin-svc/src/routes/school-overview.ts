@@ -15,9 +15,10 @@ import {
   lessonSessions,
   teacherLessonAssignments,
   users,
+  caseloadAssignments,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
-import { and, count, desc, eq, gte, isNotNull, isNull, asc, lt } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNotNull, isNull, asc, lt } from "drizzle-orm";
 import { utcDayKey } from "../lib/usage-trends.js";
 
 /** Window used for the term-progress trend + completion rate. */
@@ -32,6 +33,10 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const UPCOMING_REVIEW_WINDOW_DAYS = 120;
 /** Cap on the number of upcoming reviews returned per request. */
 const UPCOMING_REVIEW_LIMIT = 10;
+/** Cap on the number of therapists surfaced in the SPED caseload section. */
+const CASELOAD_THERAPIST_LIMIT = 10;
+/** Sample of learner names returned per therapist (preview, not the full list). */
+const CASELOAD_SAMPLE_LEARNER_LIMIT = 5;
 
 const ALLOWED_ROLES = new Set([
   "SCHOOL_ADMIN",
@@ -133,6 +138,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         assignmentRows,
         importRows,
         upcomingReviewRows,
+        caseloadRows,
       ] = await Promise.all([
         db
           .select({
@@ -245,6 +251,37 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
           )
           .orderBy(asc(iepProfiles.reviewDate))
           .limit(UPCOMING_REVIEW_LIMIT * 2),
+        // SPED caseload (SCHOOL-SPED-002 / Inc 31). Active therapist↔
+        // learner assignments scoped to the school's tenant, joined to
+        // user (therapist name/email) and learner (name). Grouped in JS
+        // because Drizzle's TS API doesn't ergonomically express
+        // array_agg + group-by. Hard-limited to 200 rows so a huge
+        // tenant doesn't blow up — covers 20 therapists × 10 learners
+        // each, well over typical school caseload size. Schools with
+        // more caseload than this surface only the top therapists by
+        // learner count; the per-therapist drill-down (later increment)
+        // will paginate.
+        db
+          .select({
+            therapistUserId: caseloadAssignments.therapistUserId,
+            therapistName: users.name,
+            therapistEmail: users.email,
+            learnerId: caseloadAssignments.learnerId,
+            learnerName: learners.name,
+          })
+          .from(caseloadAssignments)
+          .innerJoin(users, eq(caseloadAssignments.therapistUserId, users.id))
+          .innerJoin(learners, eq(caseloadAssignments.learnerId, learners.id))
+          .where(
+            and(
+              eq(caseloadAssignments.tenantId, schoolId),
+              eq(caseloadAssignments.status, "active"),
+              isNull(users.deactivatedAt),
+              eq(learners.tenantId, schoolId),
+            ),
+          )
+          .orderBy(asc(users.name), asc(learners.name))
+          .limit(200),
       ]);
 
       const teacherMap = new Map<string, string>(
@@ -456,6 +493,50 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         )
         .slice(0, UPCOMING_REVIEW_LIMIT);
 
+      // SPED caseload aggregation (SCHOOL-SPED-002 / Inc 31). Group the
+      // flat (therapist, learner) row stream by therapist, count active
+      // learners, and keep the first CASELOAD_SAMPLE_LEARNER_LIMIT
+      // learner names as a preview. Sorted by learner count descending
+      // so the heaviest caseloads land at the top of the SPED workspace.
+      const caseloadByTherapist = (() => {
+        const byTherapist = new Map<
+          string,
+          {
+            therapistUserId: string;
+            therapistName: string | null;
+            therapistEmail: string | null;
+            activeLearnerCount: number;
+            sampleLearners: Array<{ id: string; name: string }>;
+          }
+        >();
+        for (const r of caseloadRows as Array<{
+          therapistUserId: string;
+          therapistName: string | null;
+          therapistEmail: string | null;
+          learnerId: string;
+          learnerName: string;
+        }>) {
+          let entry = byTherapist.get(r.therapistUserId);
+          if (!entry) {
+            entry = {
+              therapistUserId: r.therapistUserId,
+              therapistName: r.therapistName,
+              therapistEmail: r.therapistEmail,
+              activeLearnerCount: 0,
+              sampleLearners: [],
+            };
+            byTherapist.set(r.therapistUserId, entry);
+          }
+          entry.activeLearnerCount += 1;
+          if (entry.sampleLearners.length < CASELOAD_SAMPLE_LEARNER_LIMIT) {
+            entry.sampleLearners.push({ id: r.learnerId, name: r.learnerName });
+          }
+        }
+        return [...byTherapist.values()]
+          .sort((a, b) => b.activeLearnerCount - a.activeLearnerCount)
+          .slice(0, CASELOAD_THERAPIST_LIMIT);
+      })();
+
       return {
         schoolId,
         generatedAt: now.toISOString(),
@@ -475,6 +556,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         rostering,
         recentImports,
         upcomingIepReviews,
+        caseloadByTherapist,
       };
     },
   );

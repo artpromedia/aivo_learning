@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AlertTriangle, CalendarClock, ClipboardCheck, GraduationCap, Sparkles, TrendingUp } from "lucide-react";
+import { AlertTriangle, CalendarClock, ClipboardCheck, GraduationCap, Sparkles, TrendingUp, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import * as api from "@/lib/api";
@@ -201,6 +201,76 @@ export function SchoolSpedWorkspace({ schoolId }: { schoolId: string | null }) {
         )}
       </section>
 
+      {/* SPED caseload by therapist (SCHOOL-SPED-002 / Inc 31). Real
+          rows from caseload_assignments grouped server-side; honestly
+          empty when no active assignments exist. The top 10 therapists
+          surface; per-therapist drill-down is tracked as a follow-up. */}
+      <section className="space-y-3">
+        <div>
+          <h2 className="flex items-center gap-2 text-xl font-semibold text-foreground">
+            <Users className="size-5 text-primary" aria-hidden />
+            {t("spedCaseloadTitle")}
+          </h2>
+          <p className="text-sm text-muted">
+            {t("spedCaseloadSub", { limit: 10 })}
+          </p>
+        </div>
+        {data.caseloadByTherapist.length === 0 ? (
+          <EmptyState title={t("spedCaseloadEmpty")} />
+        ) : (
+          <div className="overflow-hidden rounded-lg border border-border bg-card">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-muted/30 text-xs uppercase tracking-wide text-muted">
+                <tr>
+                  <th className="px-4 py-3 font-medium">
+                    {t("spedCaseloadTherapistCol")}
+                  </th>
+                  <th className="px-4 py-3 text-right font-medium">
+                    {t("spedCaseloadLearnersCol")}
+                  </th>
+                  <th className="px-4 py-3 font-medium">
+                    {t("spedCaseloadSampleCol")}
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {data.caseloadByTherapist.map((t1) => {
+                  const overflow =
+                    t1.activeLearnerCount - t1.sampleLearners.length;
+                  return (
+                    <tr key={t1.therapistUserId} className="hover:bg-muted/10">
+                      <td className="px-4 py-3">
+                        <div className="font-medium text-foreground">
+                          {t1.therapistName ?? t1.therapistUserId}
+                        </div>
+                        {t1.therapistEmail && (
+                          <div className="text-xs text-muted">
+                            {t1.therapistEmail}
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-right tabular-nums font-semibold text-foreground">
+                        {t1.activeLearnerCount.toLocaleString()}
+                      </td>
+                      <td className="px-4 py-3 text-muted">
+                        <span className="break-words">
+                          {t1.sampleLearners.map((l) => l.name).join(", ")}
+                          {overflow > 0 && (
+                            <span className="ml-1 text-xs text-muted-faint">
+                              {t("spedCaseloadSampleMore", { count: overflow })}
+                            </span>
+                          )}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
       {/* Support-category breakdown. Real aggregates from the school
           overview; suppressed when empty (don't render an empty list). */}
       {data.supportBreakdown.length > 0 ? (
@@ -236,7 +306,6 @@ export function SchoolSpedWorkspace({ schoolId }: { schoolId: string | null }) {
         </h2>
         <p className="mt-1 text-sm text-muted">{t("spedRoadmapSub")}</p>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted">
-          <li>{t("spedRoadmapCaseload")}</li>
           <li>{t("spedRoadmapInterventions")}</li>
           <li>{t("spedRoadmapParent")}</li>
         </ul>

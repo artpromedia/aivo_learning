@@ -76,4 +76,37 @@ describe("SPED workspace page surface", () => {
     expect(sample[1].overdue).toBe(true);
     expect(sample[1].daysUntilReview).toBeLessThan(0);
   });
+
+  it("typed SchoolOverview contract includes caseloadByTherapist (Inc 31)", () => {
+    // The page reads `data.caseloadByTherapist` to render the per-
+    // therapist caseload table. Sample includes the nullable fields
+    // (therapistName/email — a backfilled or system-created user can
+    // have neither) and exercises the sampleLearners preview cap.
+    const sample: SchoolOverview["caseloadByTherapist"] = [
+      {
+        therapistUserId: "00000000-0000-0000-0000-000000000001",
+        therapistName: "Sample Therapist",
+        therapistEmail: "ot@aivo.test",
+        activeLearnerCount: 7,
+        sampleLearners: [
+          { id: "l1", name: "Learner A" },
+          { id: "l2", name: "Learner B" },
+          { id: "l3", name: "Learner C" },
+          { id: "l4", name: "Learner D" },
+          { id: "l5", name: "Learner E" },
+        ],
+      },
+      {
+        therapistUserId: "00000000-0000-0000-0000-000000000002",
+        therapistName: null,
+        therapistEmail: null,
+        activeLearnerCount: 0,
+        sampleLearners: [],
+      },
+    ];
+    expect(sample[0].activeLearnerCount).toBe(7);
+    // Sample is preview-only; activeLearnerCount can exceed it.
+    expect(sample[0].sampleLearners.length).toBeLessThanOrEqual(sample[0].activeLearnerCount);
+    expect(sample[1].therapistName).toBeNull();
+  });
 });

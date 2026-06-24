@@ -940,6 +940,23 @@ export interface SchoolOverview {
     daysUntilReview: number;
     overdue: boolean;
   }>;
+  /**
+   * SPED caseload rolled up by therapist (SCHOOL-SPED-002 / Inc 31).
+   * Derived from active `caseload_assignments` rows joined to users +
+   * learners. Sorted by `activeLearnerCount` descending so the heaviest
+   * caseloads land at the top of the SPED workspace. Capped at 10
+   * therapists; `sampleLearners` is the first 5 learners per therapist
+   * (preview only — the full per-therapist roster is a drill-down for
+   * a future increment). Absent (or `[]`) when no active caseload row
+   * exists in the school's tenant.
+   */
+  caseloadByTherapist: Array<{
+    therapistUserId: string;
+    therapistName: string | null;
+    therapistEmail: string | null;
+    activeLearnerCount: number;
+    sampleLearners: Array<{ id: string; name: string }>;
+  }>;
 }
 
 export const getDistrictOverview = (districtId: string) =>
