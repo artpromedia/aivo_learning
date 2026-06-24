@@ -924,6 +924,22 @@ export interface SchoolOverview {
   }>;
   rostering: { total: number; complete: number; unassigned: number };
   recentImports: Array<{ jobId: string; status: string; total: number; errors: number; createdAt: string }>;
+  /**
+   * Upcoming IEP annual reviews for the school's active learners
+   * (SCHOOL-SPED-001 / Inc 26). Sorted earliest-first so overdue reviews
+   * land at the top of the SPED workspace. `daysUntilReview` is signed —
+   * negative values are overdue. Capped at 10 per request; the per-
+   * learner IEP view is the full list. Absent (or `[]`) when no learner
+   * in the school has a finalised IEP with a reviewDate set.
+   */
+  upcomingIepReviews: Array<{
+    learnerId: string;
+    learnerName: string;
+    /** ISO-8601 timestamp from the iep_profiles.review_date column. */
+    reviewDate: string;
+    daysUntilReview: number;
+    overdue: boolean;
+  }>;
 }
 
 export const getDistrictOverview = (districtId: string) =>

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ClipboardCheck, GraduationCap, Sparkles, TrendingUp } from "lucide-react";
+import { AlertTriangle, CalendarClock, ClipboardCheck, GraduationCap, Sparkles, TrendingUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import * as api from "@/lib/api";
@@ -146,6 +146,61 @@ export function SchoolSpedWorkspace({ schoolId }: { schoolId: string | null }) {
         )}
       </section>
 
+      {/* Upcoming IEP reviews (SCHOOL-SPED-001 / Inc 26). Real data from
+          iep_profiles.review_date joined to learner names; overdue rows
+          surface visually so the SPED lead can triage. Empty state is
+          honest — we don't render placeholder learners. */}
+      <section className="space-y-3">
+        <div>
+          <h2 className="flex items-center gap-2 text-xl font-semibold text-foreground">
+            <CalendarClock className="size-5 text-primary" aria-hidden />
+            {t("spedReviewsTitle")}
+          </h2>
+          <p className="text-sm text-muted">{t("spedReviewsSub")}</p>
+        </div>
+        {data.upcomingIepReviews.length === 0 ? (
+          <EmptyState title={t("spedReviewsEmpty")} />
+        ) : (
+          <div className="overflow-hidden rounded-lg border border-border bg-card">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-muted/30 text-xs uppercase tracking-wide text-muted">
+                <tr>
+                  <th className="px-4 py-3 font-medium">{t("spedReviewsLearnerCol")}</th>
+                  <th className="px-4 py-3 font-medium">{t("spedReviewsDueCol")}</th>
+                  <th className="px-4 py-3 font-medium">{t("spedReviewsStatusCol")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {data.upcomingIepReviews.map((r) => (
+                  <tr key={r.learnerId} className="hover:bg-muted/10">
+                    <td className="px-4 py-3 font-medium text-foreground">{r.learnerName}</td>
+                    <td className="px-4 py-3 tabular-nums text-muted">
+                      {formatReviewDate(r.reviewDate)}
+                    </td>
+                    <td className="px-4 py-3">
+                      {r.overdue ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-error">
+                          <AlertTriangle className="size-3.5" aria-hidden />
+                          {t("spedReviewsOverdue", { days: Math.abs(r.daysUntilReview) })}
+                        </span>
+                      ) : r.daysUntilReview === 0 ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
+                          {t("spedReviewsDueToday")}
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">
+                          {t("spedReviewsDueIn", { days: r.daysUntilReview })}
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
       {/* Support-category breakdown. Real aggregates from the school
           overview; suppressed when empty (don't render an empty list). */}
       {data.supportBreakdown.length > 0 ? (
@@ -181,7 +236,6 @@ export function SchoolSpedWorkspace({ schoolId }: { schoolId: string | null }) {
         </h2>
         <p className="mt-1 text-sm text-muted">{t("spedRoadmapSub")}</p>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted">
-          <li>{t("spedRoadmapEvalQueue")}</li>
           <li>{t("spedRoadmapCaseload")}</li>
           <li>{t("spedRoadmapInterventions")}</li>
           <li>{t("spedRoadmapParent")}</li>
@@ -189,6 +243,17 @@ export function SchoolSpedWorkspace({ schoolId }: { schoolId: string | null }) {
       </section>
     </div>
   );
+}
+
+/**
+ * Format an ISO review date as a short, locale-neutral string. The page
+ * separately badges "overdue" / "due in N days", so the date itself just
+ * needs to be readable at a glance.
+ */
+function formatReviewDate(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 }
 
 function MetricCard({

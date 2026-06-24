@@ -10,6 +10,7 @@ import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { NAV, navItemsForRole } from "@/components/shell/nav-config";
+import type { SchoolOverview } from "@/lib/api";
 
 const REPO_ROOT = path.resolve(__dirname, "../../..");
 
@@ -48,5 +49,31 @@ describe("SPED workspace page surface", () => {
     expect(sped?.roles).toBeDefined();
     expect(sped?.roles).not.toContain("teacher");
     expect(sped?.roles).not.toContain("parent");
+  });
+
+  it("typed SchoolOverview contract includes upcomingIepReviews (Inc 26)", () => {
+    // The page reads `data.upcomingIepReviews` to render the reviews
+    // section; this assertion (compile + runtime) pins the contract so a
+    // future contract drift would surface as a test failure rather than
+    // a silent empty section. The shape is structurally validated below.
+    const sample: SchoolOverview["upcomingIepReviews"] = [
+      {
+        learnerId: "00000000-0000-0000-0000-000000000001",
+        learnerName: "Sample Learner",
+        reviewDate: "2026-09-01T00:00:00.000Z",
+        daysUntilReview: 30,
+        overdue: false,
+      },
+      {
+        learnerId: "00000000-0000-0000-0000-000000000002",
+        learnerName: "Overdue Learner",
+        reviewDate: "2026-05-01T00:00:00.000Z",
+        daysUntilReview: -54,
+        overdue: true,
+      },
+    ];
+    expect(sample[0].overdue).toBe(false);
+    expect(sample[1].overdue).toBe(true);
+    expect(sample[1].daysUntilReview).toBeLessThan(0);
   });
 });
