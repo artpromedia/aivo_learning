@@ -29,6 +29,15 @@ The **platform console** gains an impersonation audit view (the
 previously-unconsumed history endpoint), and admin RBAC is now proven
 end-to-end by a deny-by-default spec in the API E2E harness.
 
+The **SPED_LEAD role** is now integrated end-to-end through the admin-auth
+seam (role union, login mapping, layout gates, overview router, RBAC,
+impersonate route, settings gate, school overview adaptations, and shell
+nav), unblocking school-scoped special-education administrators. A new
+**`/admin/school/staff`** page surfaces the previously-unconsumed
+identity-svc teacher list / invite / revoke endpoints (principal-only by
+design — staff management is gated to `SCHOOL_ADMIN`, not `SPED_LEAD`,
+per section 5 of the plan).
+
 ## Phase 1 — Security hardening — DONE (`9dbf5ea`)
 
 | Ticket | What shipped |
@@ -90,6 +99,13 @@ admin-svc endpoint is now surfaced.
 | 16 (`4a6a748`) | **Classroom roster** — new admin-svc endpoint resolves a classroom's learner/teacher IDs to names (school-pinned, IDOR-safe); classes list rows now link to a detail page. DB-free roster test added. |
 | 17 (`cfcbfcd`) | **Impersonation audit console** (platform admin) — surfaces the previously-unconsumed `GET /api/impersonation/history`: who acted as whom, reason + justification ticket, read-only vs read-write access, timing, and active/ended status. `PlatformGate`-protected. *(Actor/subject are IDs; resolving to names needs a backend join — a documented follow-up.)* |
 | 18 (`c1e45a0`) | **Admin RBAC E2E** — extends the black-box API E2E harness (`e2e/`, no browser) with a deny-by-default spec over the district + impersonation surfaces: an unauthenticated request never returns 2xx. Verified passing in-environment (8 pass; 15 full-stack assertions env-gated behind `E2E_ADMIN_FULL_STACK=1`). |
+
+## RBAC + school staff — Increments 19–20
+
+| Increment | What shipped |
+| --- | --- |
+| 19 | **SPED_LEAD admin-auth seam** (ADMIN-SPED-001 / section 2.4 of the plan) — the role now flows end-to-end through the UX layer: `Role` union, `identity.mapIdentityRole`, `isAdminRole`/`isSchoolScopedAdminRole`/`roleHome`/`roleSettings`/`roleLabelKey`, the `/admin` and `/admin/school` layout gates, the admin overview router (SPED leads land on the SchoolOverview), the impersonate adopt route, the admin settings gate, `ROLE_PERMS` (IEP/progress/audit allowed; billing/devices/integrations/trust/content denied), and the school overview itself (SPED-specific scopeName/title/sub, principal-only SIS-connect / roster-import / import-success banner hidden). Sidebar nav includes SPED leads on classes + reports but not on staff / notifications / learner-import. New focused unit test (`sped-lead-seam.test.ts`, 6 assertions) pins the seam. Backend `requireSchoolAdmin` continues to reject SPED_LEAD (intentional — staff management remains principal-only). |
+| 20 | **School staff page** (SCHOOL-STAFF-001) — new `/admin/school/staff` exposes the previously-unconsumed identity-svc `/api/school/teachers` surface: active teachers (name / email / status / last seen), pending invitations with expiry, invite (single-use token-hashed flow; recipient sets their own password on accept) and revoke. Adds typed `listSchoolTeachers` / `inviteSchoolTeacher` / `revokeSchoolTeacherInvite` to the admin-api layer. Page-level guard sends SPED leads to the permission-denied state instead of letting them hit a 403; the backend already rejects SPED_LEAD via `requireSchoolAdmin`. Anti-mock guardrail still green; tsc clean. |
 
 ## Deferred / not done (with rationale)
 

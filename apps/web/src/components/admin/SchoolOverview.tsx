@@ -5,7 +5,7 @@ import { Upload, Link2, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import type { SchoolOverview as SchoolOverviewData } from "@/lib/api";
-import type { Result } from "@/lib/contracts/types";
+import type { Result, Role } from "@/lib/contracts/types";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { Modal } from "@/components/primitives/Modal";
@@ -48,12 +48,27 @@ const masteryLabel = (m: number | null) => (m === null ? "—" : `${m}% mastery`
  * School admin landing console. Every figure is REAL, fetched from the
  * school-scoped `GET /admin/schools/:id/overview` endpoint (admin-svc
  * school-overview) for the caller's own school id. SIS connect + roster import
- * remain live actions. No mock/i18n fixture data.
+ * remain live actions for principals. No mock/i18n fixture data.
+ *
+ * Renders for two roles:
+ * - `school_admin` (principal / general school administrator) — full surface.
+ * - `sped_lead` (school-scoped SPED administrator) — SPED-relevant cards only.
+ *   SIS connect, roster import, and the all-classes drill-down are hidden so a
+ *   SPED lead doesn't surface a principal-only action they cannot authorize.
+ *   The backend remains the security boundary — this is a UX-layer narrowing
+ *   (section 2.4 of the admin-review plan).
  */
-export function SchoolOverview({ schoolId }: { schoolId: string | null }) {
+export function SchoolOverview({
+  schoolId,
+  role = "school_admin",
+}: {
+  schoolId: string | null;
+  role?: Role;
+}) {
   const t = useTranslations("admin.school");
   const tcol = useTranslations("admin.cols");
   const tc = useTranslations("common");
+  const isSped = role === "sped_lead";
 
   const overview = useResult<SchoolOverviewData>(
     () =>
@@ -77,33 +92,41 @@ export function SchoolOverview({ schoolId }: { schoolId: string | null }) {
     return m.key ? t(`classStatus.${m.key}`) : "No data";
   };
 
+  const scopeName = isSped ? t("scopeNameSped") : t("scopeName");
+  const headerTitle = isSped ? t("titleSped") : t("title");
+  const headerSub = isSped ? t("subSped") : t("sub");
+
   const header = (
     <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
       <div>
-        <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-primary">{t("scopeName")}</div>
-        <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
-        <div className="text-sm text-muted-faint">{t("sub")}</div>
+        <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-primary">{scopeName}</div>
+        <h1 className="font-heading text-[28px] font-bold text-ink">{headerTitle}</h1>
+        <div className="text-sm text-muted-faint">{headerSub}</div>
       </div>
       <div className="flex flex-wrap items-center gap-2.5">
-        <button
-          type="button"
-          onClick={() => setSisOpen(true)}
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-[11px] border px-4 py-2.5 text-[13px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-            sisConnected ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-default bg-card text-primary hover:bg-surface",
-          )}
-        >
-          {sisConnected ? <Check className="size-4" aria-hidden /> : <Link2 className="size-4" aria-hidden />}
-          {sisConnected ? `Connected · ${sisConnected}` : "Connect SIS"}
-        </button>
-        <button
-          type="button"
-          onClick={() => setImportOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-[11px] bg-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-        >
-          <Upload className="size-4" aria-hidden /> Import roster
-        </button>
-        <AdminAccountMenu defaultWorkspace={t("scopeName")} />
+        {!isSped && (
+          <>
+            <button
+              type="button"
+              onClick={() => setSisOpen(true)}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-[11px] border px-4 py-2.5 text-[13px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                sisConnected ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-default bg-card text-primary hover:bg-surface",
+              )}
+            >
+              {sisConnected ? <Check className="size-4" aria-hidden /> : <Link2 className="size-4" aria-hidden />}
+              {sisConnected ? `Connected · ${sisConnected}` : "Connect SIS"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setImportOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-[11px] bg-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            >
+              <Upload className="size-4" aria-hidden /> Import roster
+            </button>
+          </>
+        )}
+        <AdminAccountMenu defaultWorkspace={scopeName} />
       </div>
     </div>
   );
@@ -123,10 +146,14 @@ export function SchoolOverview({ schoolId }: { schoolId: string | null }) {
             helpLabel={tc("actions.getHelp")}
           />
         ) : (
-          <EmptyState title={t("title")} body={t("sub")} />
+          <EmptyState title={headerTitle} body={headerSub} />
         )}
-        <ConnectSisModal open={sisOpen} onClose={() => setSisOpen(false)} onConnected={(name) => { setSisConnected(name); setSisOpen(false); }} />
-        <ImportRosterModal open={importOpen} onClose={() => setImportOpen(false)} onStarted={() => { setImportQueued(true); setImportOpen(false); }} />
+        {!isSped && (
+          <>
+            <ConnectSisModal open={sisOpen} onClose={() => setSisOpen(false)} onConnected={(name) => { setSisConnected(name); setSisOpen(false); }} />
+            <ImportRosterModal open={importOpen} onClose={() => setImportOpen(false)} onStarted={() => { setImportQueued(true); setImportOpen(false); }} />
+          </>
+        )}
       </div>
     );
   }
@@ -158,7 +185,7 @@ export function SchoolOverview({ schoolId }: { schoolId: string | null }) {
     <div>
       {header}
 
-      {importQueued && (
+      {!isSped && importQueued && (
         <div className="mb-5 flex items-center gap-2 rounded-[12px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-[13px] font-bold text-emerald-700" role="status">
           <Check className="size-4" aria-hidden /> Import started — students will appear as the roster sync completes.
         </div>
@@ -228,8 +255,12 @@ export function SchoolOverview({ schoolId }: { schoolId: string | null }) {
         </div>
       </div>
 
-      <ConnectSisModal open={sisOpen} onClose={() => setSisOpen(false)} onConnected={(name) => { setSisConnected(name); setSisOpen(false); }} />
-      <ImportRosterModal open={importOpen} onClose={() => setImportOpen(false)} onStarted={() => { setImportQueued(true); setImportOpen(false); }} />
+      {!isSped && (
+        <>
+          <ConnectSisModal open={sisOpen} onClose={() => setSisOpen(false)} onConnected={(name) => { setSisConnected(name); setSisOpen(false); }} />
+          <ImportRosterModal open={importOpen} onClose={() => setImportOpen(false)} onStarted={() => { setImportQueued(true); setImportOpen(false); }} />
+        </>
+      )}
       <AllClassesModal open={classesOpen} onClose={() => setClassesOpen(false)} classes={d.classes} t={t} tcol={tcol} statusLabel={statusLabel} />
     </div>
   );

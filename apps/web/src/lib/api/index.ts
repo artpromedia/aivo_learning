@@ -1423,6 +1423,71 @@ export const getLearnerImportJob = (schoolId: string, jobId: string) =>
     (w) => w,
     adminBackendUnavailable,
   );
+
+// School staff (teachers) — real identity-svc /api/school/teachers. The
+// SCHOOL_ADMIN's school id is pinned from their JWT (no schoolId in URL); the
+// optional schoolId query param is for platform admins inspecting a specific
+// school. Returns active teachers and pending invitations together — the
+// invitation lifecycle (invite / revoke) uses the same token-hashed,
+// single-use, recipient-sets-password flow as district staff invitations.
+export interface SchoolTeacherRow {
+  id: string;
+  email: string | null;
+  name: string | null;
+  deactivatedAt: string | null;
+  lastLoginAt: string | null;
+  createdAt: string;
+}
+export interface SchoolPendingInvite {
+  id: string;
+  email: string;
+  name: string | null;
+  expiresAt: string;
+  createdAt: string;
+}
+export interface SchoolStaffResponse {
+  school: { id: string; name: string };
+  teachers: SchoolTeacherRow[];
+  pendingInvites: SchoolPendingInvite[];
+}
+function schoolStaffQs(schoolId?: string | null): string {
+  return schoolId ? `?schoolId=${encodeURIComponent(schoolId)}` : "";
+}
+export const listSchoolTeachers = (schoolId?: string | null) =>
+  viaService<SchoolStaffResponse, SchoolStaffResponse>(
+    "identity",
+    `/api/school/teachers${schoolStaffQs(schoolId)}`,
+    (w) => w,
+    identityBackendUnavailable,
+  );
+export interface SchoolTeacherInvite {
+  invite: {
+    id: string;
+    email: string;
+    name: string;
+    role: "TEACHER";
+    schoolId: string;
+    expiresAt: string;
+  };
+}
+export const inviteSchoolTeacher = (
+  input: { email: string; name: string; schoolId?: string | null },
+) =>
+  viaServiceWrite<SchoolTeacherInvite, SchoolTeacherInvite>(
+    "identity",
+    `/api/school/teachers${schoolStaffQs(input.schoolId)}`,
+    { method: "POST", body: { email: input.email, name: input.name } },
+    (w) => w,
+    identityBackendUnavailable,
+  );
+export const revokeSchoolTeacherInvite = (inviteId: string, schoolId?: string | null) =>
+  viaServiceWrite<{ success: boolean }, { success: boolean }>(
+    "identity",
+    `/api/school/teachers/invites/${encodeURIComponent(inviteId)}${schoolStaffQs(schoolId)}`,
+    { method: "DELETE" },
+    (w) => ({ success: Boolean(w.success) }),
+    identityBackendUnavailable,
+  );
 export const runReports = (tid: ID) =>
   viaServiceWrite<{ started: boolean; count?: number }, { started: true }>(
     "reports", "/api/reports/run-all", { method: "POST", body: { tenantId: tid } },

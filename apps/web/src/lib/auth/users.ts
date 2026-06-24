@@ -13,6 +13,7 @@ export const MOCK_USERS: Record<string, User> = {
   "admin-root": { id: "admin-root", name: "Alex Rivera", email: "alex@aivolearning.com", role: "platform_admin", initials: "AR", tenantId: "aivo", locale: "en" },
   "dist-okafor": { id: "dist-okafor", name: "Dr. Okafor", email: "okafor@oakland.k12", role: "district_admin", initials: "DO", tenantId: "oakland", locale: "en" },
   "school-lee": { id: "school-lee", name: "James Lee", email: "j.lee@lincoln.edu", role: "school_admin", initials: "JL", tenantId: "lincoln", locale: "en" },
+  "sped-park": { id: "sped-park", name: "Dr. Park", email: "park@lincoln.edu", role: "sped_lead", initials: "DP", tenantId: "lincoln", locale: "en" },
   // learner profiles (PIN sign-in)
   ava: { id: "ava", name: "Ava", email: "", role: "learner", initials: "A", avatarUrl: "/assets/avatar-ava.png", tenantId: "family", locale: "en" },
   jay: { id: "jay", name: "Jay", email: "", role: "learner", initials: "J", avatarUrl: "/assets/avatar-jay.png", tenantId: "family", locale: "en" },
@@ -30,6 +31,7 @@ export const ROLE_DEFAULT_USER: Record<Role, string> = {
   platform_admin: "admin-root",
   district_admin: "dist-okafor",
   school_admin: "school-lee",
+  sped_lead: "sped-park",
 };
 
 // Demo learner profiles for the PIN sign-in chooser. These are MOCKS and must NOT ship to

@@ -29,6 +29,12 @@ const ALL: Permission[] = [
 // `brain:write` gates the Brain-Clone review gate (regenerate / approve). The parent is the
 // consent authority for their own learner; staff who own the IEP may also regenerate. Learner-scope
 // (own learner) is enforced separately via assertCanReadLearner at the call site.
+//
+// `sped_lead` is a school-scoped SPED administrator: write access to IEP/progress
+// (their core domain) and learner participation, but denied billing, device, and
+// integration management — those are principal/district powers (section 5 of
+// admin-review). The owning backend service re-enforces school scope; this is
+// the UX-layer default.
 const ROLE_PERMS: Record<Role, Permission[]> = {
   teacher: ["iep:read", "iep:write", "progress:read", "progress:write", "brain:read", "brain:write", "learn:participate", "audit:write"],
   therapist: ["iep:read", "iep:write", "progress:read", "progress:write", "brain:read", "brain:write", "learn:participate", "audit:write"],
@@ -38,6 +44,7 @@ const ROLE_PERMS: Record<Role, Permission[]> = {
   platform_admin: ALL,
   district_admin: ALL,
   school_admin: ALL,
+  sped_lead: ["iep:read", "iep:write", "progress:read", "progress:write", "brain:read", "audit:read", "audit:write"],
 };
 
 export interface Actor {
@@ -51,7 +58,10 @@ export function can(actor: Actor, perm: Permission): boolean {
 }
 
 export function isAdmin(role: Role): boolean {
-  return role === "platform_admin" || role === "district_admin" || role === "school_admin";
+  return role === "platform_admin"
+    || role === "district_admin"
+    || role === "school_admin"
+    || role === "sped_lead";
 }
 
 /** Parent/caregiver are scoped to learners they guard; staff/admin are tenant-scoped. */

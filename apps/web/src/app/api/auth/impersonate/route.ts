@@ -21,7 +21,7 @@ export const dynamic = "force-dynamic";
 
 const ROLES: readonly Role[] = [
   "learner", "parent", "caregiver", "teacher", "therapist",
-  "platform_admin", "district_admin", "school_admin",
+  "platform_admin", "district_admin", "school_admin", "sped_lead",
 ];
 
 /** Decode a JWT payload WITHOUT verifying — used only to read display/role claims from a token we

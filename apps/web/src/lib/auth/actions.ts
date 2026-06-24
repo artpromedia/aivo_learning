@@ -25,6 +25,7 @@ const VALID_ROLES = new Set<Role>([
   "platform_admin",
   "district_admin",
   "school_admin",
+  "sped_lead",
 ]);
 
 async function setSession(userId: string, role: Role) {

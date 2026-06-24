@@ -323,6 +323,7 @@ export const adminUsers: AdminUser[] = [
   { id: "u4", name: "Dr. Okafor", email: "okafor@oakland.k12", role: "district_admin", tenant: "Oakland Unified", lastActive: "2026-05-12", status: "active" },
   { id: "u5", name: "James Lee", email: "j.lee@lincoln.edu", role: "school_admin", tenant: "Lincoln Elementary", lastActive: "2026-05-10", status: "active" },
   { id: "u6", name: "Grandma Lee", email: "lee.family@email.com", role: "caregiver", tenant: "Hill Family", lastActive: "2026-05-09", status: "invited" },
+  { id: "u7", name: "Dr. Park", email: "park@lincoln.edu", role: "sped_lead", tenant: "Lincoln Elementary", lastActive: "2026-05-12", status: "active" },
 ];
 export const districts: DistrictRow[] = [
   { id: "d1", name: "Oakland Unified", schools: 12, learners: 840, plan: "district", status: "live" },

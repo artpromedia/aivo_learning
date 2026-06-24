@@ -16,6 +16,7 @@ const ROLE_MAP: Record<string, Role> = {
   PLATFORM_ADMIN: "platform_admin",
   DISTRICT_ADMIN: "district_admin",
   SCHOOL_ADMIN: "school_admin",
+  SPED_LEAD: "sped_lead",
 };
 
 export function mapIdentityRole(role: string): Role {
