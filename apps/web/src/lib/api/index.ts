@@ -1092,6 +1092,21 @@ export const getDistrictEngagement = () =>
     identityBackendUnavailable,
   );
 
+export interface DistrictMastery {
+  bySubject: Array<{ subject: string; mastery: number; sessions: number }>;
+  byGrade: Array<{ grade: string; mastery: number; sessions: number }>;
+  bySchool: Array<{ schoolId: string; schoolName: string; mastery: number; sessions: number }>;
+  windowDays: number;
+  totalSessions: number;
+}
+export const getDistrictMastery = () =>
+  viaService<DistrictMastery, DistrictMastery>(
+    "identity",
+    "/api/district/analytics/mastery",
+    (w) => w,
+    identityBackendUnavailable,
+  );
+
 // ---------- district IEP / compliance (identity-svc, tenant-scoped) ----------
 export interface DistrictIepSummary {
   active: number;

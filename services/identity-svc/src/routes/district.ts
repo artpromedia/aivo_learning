@@ -29,6 +29,7 @@ import crypto from "crypto";
 import { requireDistrictAdmin } from "../hooks/require-district-admin.js";
 import { requireStepUp } from "./step-up.js";
 import { delegatedAdminRbacV2Enabled, requestHasPermission } from "../lib/permissions.js";
+import { aggregateMastery, MASTERY_WINDOW_DAYS } from "../lib/mastery.js";
 import { parseLogoDataUrl } from "../lib/branding-validation.js";
 import { evaluateBrandPalette } from "@aivo/brand";
 import {
@@ -1560,10 +1561,36 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     "/api/district/analytics/mastery",
     { schema: getDistrictAnalyticsMasterySchema, preHandler: requireDistrictAdmin },
     async (req: any) => {
+      const tid = req.tenantId;
+      // Real mastery roll-up over completed sessions that recorded post-session
+      // mastery in the last MASTERY_WINDOW_DAYS, joined to learner grade/school.
+      const since = new Date(Date.now() - MASTERY_WINDOW_DAYS * 24 * 60 * 60 * 1000);
+      const rows = await db
+        .select({
+          subject: lessonSessions.subject,
+          masteryAfter: lessonSessions.masteryAfter,
+          gradeLevel: learners.gradeLevel,
+          schoolId: learners.schoolId,
+          schoolName: schools.name,
+        })
+        .from(lessonSessions)
+        .innerJoin(learners, eq(lessonSessions.learnerId, learners.id))
+        .leftJoin(schools, eq(learners.schoolId, schools.id))
+        .where(
+          and(
+            eq(lessonSessions.tenantId, tid),
+            eq(lessonSessions.status, "COMPLETED"),
+            gte(lessonSessions.completedAt, since),
+          ),
+        );
+
+      const rollup = aggregateMastery(rows as any);
       return {
-        bySubject: [],
-        byGrade: [],
-        bySchool: [],
+        bySubject: rollup.bySubject,
+        byGrade: rollup.byGrade,
+        bySchool: rollup.bySchool,
+        windowDays: MASTERY_WINDOW_DAYS,
+        totalSessions: rollup.totalSessions,
       };
     },
   );

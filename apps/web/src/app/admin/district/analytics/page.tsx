@@ -13,6 +13,9 @@ const fmt = (n: number) => n.toLocaleString();
 const KPI_COLOR = ["text-teal-600", "text-amber-600", "text-sky-600"];
 const LEVEL_COLORS = ["#7C3AED", "#0EA5E9", "#F59E0B", "#10B981", "#EF4444"];
 
+/** Mastery band → bar color: ≥70 strong, ≥40 developing, else needs support. */
+const masteryColor = (pct: number) => (pct >= 70 ? "#10B981" : pct >= 40 ? "#F59E0B" : "#EF4444");
+
 const levelLabel = (l: string | null) =>
   l ? l.toLowerCase().replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : "—";
 
@@ -30,9 +33,11 @@ export default function DistrictAnalyticsPage() {
   const tc = useTranslations("common");
   const eng = useResult(() => api.getDistrictEngagement(), []);
   const coh = useResult(() => api.getDistrictCohorts(), []);
+  const mas = useResult(() => api.getDistrictMastery(), []);
 
   const e = eng.status === "success" ? eng.data : undefined;
   const c = coh.status === "success" ? coh.data : undefined;
+  const m = mas.status === "success" ? mas.data : undefined;
 
   const kpis = e
     ? [
@@ -106,6 +111,84 @@ export default function DistrictAnalyticsPage() {
             </div>
           ))}
       </div>
+
+      {/* mastery roll-up — real, by subject / grade / school */}
+      <div className="mt-5 rounded-[18px] border border-default bg-card p-5 shadow-card">
+        <div className="font-heading text-base font-bold text-ink">{t("masteryTitle")}</div>
+        {m && <p className="mb-3.5 mt-0.5 text-[13px] text-muted">{t("masterySub", { days: m.windowDays })}</p>}
+        {mas.status === "loading" && <Loading label={tc("states.loading")} card={false} />}
+        {mas.status === "error" && (
+          <ErrorState
+            onRetry={mas.reload}
+            retryLabel={tc("actions.tryAgain")}
+            onGetHelp={() => undefined}
+            helpLabel={tc("actions.getHelp")}
+          />
+        )}
+        {m &&
+          (m.totalSessions === 0 ? (
+            <EmptyState title={t("masteryTitle")} body={t("noMastery")} />
+          ) : (
+            <div className="grid gap-6 lg:grid-cols-3">
+              <MasteryGroup
+                title={t("bySubject")}
+                sessionsLabel={t("sessionsLabel")}
+                rows={m.bySubject.map((r) => ({ label: levelLabel(r.subject), mastery: r.mastery, sessions: r.sessions }))}
+              />
+              <MasteryGroup
+                title={t("byGrade")}
+                sessionsLabel={t("sessionsLabel")}
+                rows={m.byGrade.map((r) => ({ label: r.grade, mastery: r.mastery, sessions: r.sessions }))}
+              />
+              <MasteryGroup
+                title={t("bySchool")}
+                sessionsLabel={t("sessionsLabel")}
+                rows={m.bySchool.map((r) => ({ label: r.schoolName, mastery: r.mastery, sessions: r.sessions }))}
+              />
+            </div>
+          ))}
+      </div>
+    </div>
+  );
+}
+
+function MasteryGroup({
+  title,
+  rows,
+  sessionsLabel,
+}: {
+  title: string;
+  rows: Array<{ label: string; mastery: number; sessions: number }>;
+  sessionsLabel: string;
+}) {
+  return (
+    <div>
+      <div className="mb-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{title}</div>
+      {rows.length === 0 ? (
+        <div className="text-[13px] text-muted-faint">—</div>
+      ) : (
+        <div className="flex flex-col gap-3">
+          {rows.map((r) => {
+            const color = masteryColor(r.mastery);
+            return (
+              <div key={r.label}>
+                <div className="mb-1 flex items-baseline justify-between gap-2 text-[12.5px]">
+                  <span className="truncate font-bold text-ink">{r.label}</span>
+                  <span className="shrink-0 font-extrabold" style={{ color }}>
+                    {r.mastery}%
+                  </span>
+                </div>
+                <div className="h-2 overflow-hidden rounded-full bg-[#F1ECE2]">
+                  <div className="h-full rounded-full" style={{ width: `${r.mastery}%`, background: color }} />
+                </div>
+                <div className="mt-0.5 text-[11px] text-muted-faint">
+                  {fmt(r.sessions)} {sessionsLabel}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
