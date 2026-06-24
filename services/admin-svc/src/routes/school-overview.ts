@@ -24,7 +24,16 @@ import { utcDayKey } from "../lib/usage-trends.js";
 const TERM_WINDOW_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const ALLOWED_ROLES = new Set(["SCHOOL_ADMIN", "DISTRICT_ADMIN", "PLATFORM_ADMIN"]);
+const ALLOWED_ROLES = new Set([
+  "SCHOOL_ADMIN",
+  // SPED leads (school-scoped special-education administrators) consume the
+  // same school-overview read model to power the SPED workspace
+  // (`/admin/school/sped`, SCHOOL-SPED-001). Read-only — every mutation
+  // route in admin-svc still admits SCHOOL_ADMIN-only.
+  "SPED_LEAD",
+  "DISTRICT_ADMIN",
+  "PLATFORM_ADMIN",
+]);
 
 /**
  * Functioning level → display label + stable ordering. This is the real,

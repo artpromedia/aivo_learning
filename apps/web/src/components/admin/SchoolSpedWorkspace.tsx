@@ -1,0 +1,215 @@
+"use client";
+
+import * as React from "react";
+import { ClipboardCheck, GraduationCap, Sparkles, TrendingUp } from "lucide-react";
+import { useTranslations } from "next-intl";
+import Link from "next/link";
+import * as api from "@/lib/api";
+import type { SchoolOverview as SchoolOverviewData } from "@/lib/api";
+import type { Result } from "@/lib/contracts/types";
+import { useResult } from "@/lib/api/useResult";
+import { Loading } from "@/components/states/Loading";
+import { ErrorState } from "@/components/states/ErrorState";
+import { EmptyState } from "@/components/states/EmptyState";
+
+/**
+ * SPED workspace landing (SCHOOL-SPED-001).
+ *
+ * Reuses the real `/admin/schools/:schoolId/overview` admin-svc read model
+ * (which the SCHOOL_ADMIN console already consumes — admin-svc admits
+ * SPED_LEAD on this route too as of Inc 25) and frames it around the SPED
+ * workload. No fabricated data: every figure is derived from real
+ * aggregates, and roadmap-only sections are explicitly labelled and
+ * empty rather than padded with placeholders.
+ *
+ * Visible to SCHOOL_ADMIN (principals) and SPED_LEAD (school-scoped
+ * special-education administrators). The school layout already gates
+ * `/admin/school/*`; backend re-checks role and tenant.
+ */
+export function SchoolSpedWorkspace({ schoolId }: { schoolId: string | null }) {
+  const t = useTranslations("admin.school.pages");
+  const tcommon = useTranslations("common");
+
+  const overview = useResult<SchoolOverviewData>(
+    () =>
+      schoolId
+        ? api.getSchoolOverview(schoolId)
+        : Promise.resolve({
+            status: "error",
+            error: { code: "NO_TENANT", message: "No school context", ref: "AIVO-NO-TENANT" },
+          } satisfies Result<SchoolOverviewData>),
+    [schoolId],
+  );
+
+  if (overview.status === "loading") return <Loading label={tcommon("states.loading")} />;
+  if (overview.status === "error") {
+    return <ErrorState body={overview.error?.message} />;
+  }
+  if (!overview.data) return <EmptyState title={tcommon("states.empty")} />;
+
+  const data = overview.data;
+  const totalLearners = data.counts.learners;
+  const learnersWithIeps = data.classes.reduce((acc, c) => acc + (c.iepLearners ?? 0), 0);
+  const completionPct = Math.round(data.completionRate * 100);
+
+  const classesWithIeps = data.classes
+    .filter((c) => (c.iepLearners ?? 0) > 0)
+    .sort((a, b) => (b.iepLearners ?? 0) - (a.iepLearners ?? 0));
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-8 py-6">
+      <header className="space-y-1">
+        <p className="text-xs font-medium uppercase tracking-wider text-muted">
+          {t("spedScopeYour")}
+        </p>
+        <h1 className="flex items-center gap-3 text-3xl font-semibold text-foreground">
+          <ClipboardCheck className="size-7 text-primary" aria-hidden />
+          {t("spedTitle")}
+        </h1>
+        <p className="max-w-3xl text-sm text-muted">{t("spedSub")}</p>
+      </header>
+
+      {/* Real-data metric cards. Every value comes from the school-overview
+          aggregate; nothing fabricated. */}
+      <section
+        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+        aria-label={t("spedTitle")}
+      >
+        <MetricCard
+          icon={<Sparkles className="size-5 text-primary" aria-hidden />}
+          label={t("metricActiveGoals")}
+          value={data.activeIepGoals.toLocaleString()}
+          desc={t("metricActiveGoalsDesc")}
+        />
+        <MetricCard
+          icon={<GraduationCap className="size-5 text-teal-600" aria-hidden />}
+          label={t("metricLearnersWithIeps")}
+          value={learnersWithIeps.toLocaleString()}
+          desc={t("metricLearnersWithIepsDesc", { total: totalLearners.toLocaleString() })}
+        />
+        <MetricCard
+          icon={<TrendingUp className="size-5 text-sky-500" aria-hidden />}
+          label={t("metricNewLearners30d")}
+          value={data.newLearners30d.toLocaleString()}
+          desc={t("metricNewLearners30dDesc")}
+        />
+        <MetricCard
+          icon={<TrendingUp className="size-5 text-amber-600" aria-hidden />}
+          label={t("metricCompletion")}
+          value={`${completionPct}%`}
+          desc={t("metricCompletionDesc")}
+        />
+      </section>
+
+      {/* Classes-with-IEP distribution. Drives the SPED lead's per-class
+          drill-down. Empty when no class records IEP learners. */}
+      <section className="space-y-3">
+        <div>
+          <h2 className="text-xl font-semibold text-foreground">{t("spedClassesTitle")}</h2>
+          <p className="text-sm text-muted">{t("spedClassesSub")}</p>
+        </div>
+        {classesWithIeps.length === 0 ? (
+          <EmptyState title={t("spedClassesEmpty")} />
+        ) : (
+          <div className="overflow-hidden rounded-lg border border-border bg-card">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-muted/30 text-xs uppercase tracking-wide text-muted">
+                <tr>
+                  <th className="px-4 py-3 font-medium">{t("classNameCol")}</th>
+                  <th className="px-4 py-3 font-medium">{t("teacherCol")}</th>
+                  <th className="px-4 py-3 text-right font-medium">{t("iepLearnerCol")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {classesWithIeps.map((c) => (
+                  <tr key={c.id} className="hover:bg-muted/10">
+                    <td className="px-4 py-3 font-medium text-foreground">
+                      <Link
+                        href={`/admin/school/classes/${c.id}`}
+                        className="hover:underline focus:outline-none focus:ring-2 focus:ring-primary/40"
+                      >
+                        {c.name}
+                      </Link>
+                      {c.grade ? (
+                        <span className="ml-2 text-xs text-muted">{c.grade}</span>
+                      ) : null}
+                    </td>
+                    <td className="px-4 py-3 text-muted">{c.teacherName ?? "—"}</td>
+                    <td className="px-4 py-3 text-right tabular-nums text-foreground">
+                      {(c.iepLearners ?? 0).toLocaleString()}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {/* Support-category breakdown. Real aggregates from the school
+          overview; suppressed when empty (don't render an empty list). */}
+      {data.supportBreakdown.length > 0 ? (
+        <section className="space-y-3">
+          <div>
+            <h2 className="text-xl font-semibold text-foreground">
+              {t("supportCategoriesTitle")}
+            </h2>
+            <p className="text-sm text-muted">{t("supportCategoriesSub")}</p>
+          </div>
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {data.supportBreakdown.map((b) => (
+              <li
+                key={b.label}
+                className="flex items-center justify-between rounded-md border border-border bg-card px-4 py-3"
+              >
+                <span className="text-sm text-foreground">{b.label}</span>
+                <span className="tabular-nums text-sm font-medium text-foreground">
+                  {b.count.toLocaleString()}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {/* Roadmap section — explicit "not implemented yet" rather than fake
+          counts or stub queues. Tracks SCHOOL-SPED-002 in the admin-review
+          plan; remove items here as they ship. */}
+      <section className="rounded-lg border border-dashed border-border bg-muted/10 p-5">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
+          {t("spedRoadmapTitle")}
+        </h2>
+        <p className="mt-1 text-sm text-muted">{t("spedRoadmapSub")}</p>
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted">
+          <li>{t("spedRoadmapEvalQueue")}</li>
+          <li>{t("spedRoadmapCaseload")}</li>
+          <li>{t("spedRoadmapInterventions")}</li>
+          <li>{t("spedRoadmapParent")}</li>
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+function MetricCard({
+  icon,
+  label,
+  value,
+  desc,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+  desc: string;
+}) {
+  return (
+    <div className="rounded-lg border border-border bg-card p-4">
+      <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted">
+        {icon}
+        {label}
+      </div>
+      <div className="mt-2 text-2xl font-semibold tabular-nums text-foreground">{value}</div>
+      <p className="mt-1 text-xs text-muted">{desc}</p>
+    </div>
+  );
+}
