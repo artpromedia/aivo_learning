@@ -30,6 +30,11 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
       <Text style={s.title}>{rosterView ? "Your learners" : "Welcome back"}</Text>
       <Text style={s.sub}>Tap a learner to see progress, goals, and their care team.</Text>
 
+      <Pressable onPress={() => setScreen("onboarding")} accessibilityRole="button" style={s.addBtn}>
+        <Text style={s.addPlus}>＋</Text>
+        <Text style={s.addText}>Add a learner</Text>
+      </Pressable>
+
       <DataState<Learner[]> r={r} isEmpty={(d) => !d || d.length === 0}>
         {(learners) => (
           <View style={[{ gap: 12, marginTop: 4 }, tablet && { flexDirection: "row", flexWrap: "wrap" }]}>
@@ -70,4 +75,8 @@ const s = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 12 },
   name: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16, color: C.ink },
   meta: { fontSize: 12.5, color: C.muted, marginTop: 2 },
+  addBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderWidth: 1.5, borderColor: C.primaryLight, borderStyle: "dashed", borderRadius: 14, paddingVertical: 13, marginBottom: 14 },
+  addPlus: { color: C.primary, fontWeight: "800", fontSize: 18, lineHeight: 20 },
+  addText: { color: C.primary, fontWeight: "800", fontSize: 14.5 },
 });
+

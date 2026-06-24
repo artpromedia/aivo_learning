@@ -51,6 +51,8 @@ import { ParentNotifications } from "@mobile/screens/ParentNotifications";
 import { Resources } from "@mobile/screens/Resources";
 import { Privacy } from "@mobile/screens/Privacy";
 import { TeacherIep } from "@mobile/screens/TeacherIep";
+import { Onboarding } from "@mobile/screens/Onboarding";
+import { Assessment } from "@mobile/screens/Assessment";
 
 /** Tablet content caps per the spec: grids/dashboards stay wide (1040), reading/detail/list
  *  screens cap at 760 so content doesn't stretch across empty gutters. */
@@ -106,9 +108,15 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
 
 /** Adult roles — professional dashboard baseline (header + content), gated to the signed-in role. */
 function AdultApp({ tablet }: { tablet: boolean }) {
-  const { role, screen, logout } = useApp();
+  const { role, screen, logout, setScreen } = useApp();
   const [menu, setMenu] = React.useState(false);
   const nav = navFor(role);
+
+  // Focused full-screen flows (own chrome, no dashboard header/tabs/scroll wrapper).
+  if (screen === "assessment") return <Assessment />;
+  if (role === "parent" && screen === "onboarding") {
+    return <Onboarding onDone={() => setScreen("home")} onCancel={() => setScreen("home")} />;
+  }
   const body =
     screen === "learner-detail" ? <LearnerDetail tablet={tablet} /> :
     screen === "care-team" ? <CareTeam tablet={tablet} /> :

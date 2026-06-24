@@ -19,13 +19,13 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { FieldError } from "@/components/states/FieldError";
 import {
-  ASSESSMENT_ICONS as ICONS,
   ASSESSMENT_SECTIONS as SECTIONS,
   ASSESSMENT_TOTAL as TOTAL,
   isQuestionAnswered,
   type AssessmentAnswers,
   type AssessmentQuestion as Q,
 } from "@/lib/assessment/instrument";
+import { ASSESSMENT_ICONS as ICONS } from "@/lib/assessment/instrument-icons";
 
 export interface AssessmentRunnerProps {
   learnerId: string;

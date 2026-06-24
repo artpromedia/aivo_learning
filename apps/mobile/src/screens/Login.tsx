@@ -30,7 +30,7 @@ const kidColor = (name: string) => KID_PALETTE[(name.charCodeAt(0) || 0) % KID_P
  * from Auth.dc.html.
  */
 export function Login() {
-  const { login, signInLearner, signIn, currentUser } = useApp();
+  const { login, signInLearner, signIn, currentUser, setDetail, setScreen } = useApp();
   const [mode, setMode] = React.useState<"adult" | "learner">("adult");
   const [role, setRole] = React.useState<Role>("parent");
   const [view, setView] = React.useState<"signin" | "onboarding" | "pin" | "invite" | "mfa" | "forgot" | "reset" | "signup">("signin");
@@ -65,7 +65,7 @@ export function Login() {
 
   if (view === "onboarding") return <Onboarding onDone={() => login("parent")} onCancel={() => setView("signin")} />;
   if (view === "pin" && selectedLearner) return <PinGate name={selectedLearner.firstName} bg={kidColor(selectedLearner.firstName)} onUnlock={onPin} error={pinError ?? undefined} onExit={() => { setSelectedLearner(null); setPinError(null); setView("signin"); }} />;
-  if (view === "invite") return <AcceptInvite onAccept={(r) => login(r)} onCancel={() => setView("signin")} />;
+  if (view === "invite") return <AcceptInvite onAccept={(r, learner) => { login(r); setDetail({ kind: "learner", id: learner.id, title: learner.name }); setScreen("assessment"); }} onCancel={() => setView("signin")} />;
   if (view === "mfa") return <MfaVerify onVerify={() => login(role)} onBack={() => setView("signin")} />;
   if (view === "forgot") return <ForgotPassword onNext={() => setView("reset")} onBack={() => setView("signin")} />;
   if (view === "reset") return <ResetPassword onDone={() => setView("signin")} onBack={() => setView("signin")} />;

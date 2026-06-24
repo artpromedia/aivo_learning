@@ -1,136 +1,194 @@
 import * as React from "react";
-import { View, Text, Pressable, TextInput, Image, ScrollView, StyleSheet } from "react-native";
+import { View, Text, Pressable, TextInput, Image, ScrollView, ActivityIndicator, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 import { PinPad } from "@mobile/components/PinPad";
+import { AssessmentForm } from "@mobile/components/AssessmentForm";
+import { api, useResult } from "@mobile/shared";
+import type { BrainProfile } from "@mobile/shared";
 
 const CLOUD = require("@assets/cloud-coach.png");
-const STEPS = ["About you", "Add learner", "Assessment", "Ready"];
-const GRADES = ["Pre-K (3–4)", "K–2 (5–7)", "3–5 (8–10)", "6–8 (11–13)", "9–12 (14–18)"];
-const IEP = ["Yes", "No", "Not sure"];
-const FOCUS = ["📖 Reading", "🔢 Math", "✏️ Writing", "🔬 Science", "💬 Speech", "💜 Feelings"];
-const INTERESTS = ["🦖 Dinosaurs", "🚀 Space", "🎨 Art", "🎮 Games", "🐾 Animals", "🎵 Music"];
+const GRADES: { key: string; label: string }[] = [
+  { key: "preK", label: "Pre-K (3–4)" }, { key: "k2", label: "K–2 (5–7)" }, { key: "g35", label: "3–5 (8–10)" },
+  { key: "g68", label: "6–8 (11–13)" }, { key: "g912", label: "9–12 (14–18)" },
+];
+const IEPS: { key: string; label: string }[] = [
+  { key: "yes", label: "Yes" }, { key: "no", label: "No" }, { key: "unsure", label: "Not sure" },
+];
 
-/** First-run onboarding wizard: add learner → quick assessment → virtual-brain review → PIN. */
+type Phase = "addLearner" | "assessment" | "review" | "pin";
+
+/**
+ * First-run onboarding — now a REAL, persisted flow (web parity): creates a
+ * guardian-scoped learner, threads its id through the SHARED assessment, shows the
+ * derived Brain profile for consent (records approveBrainClone), and persists the
+ * stage PIN. Requires an authenticated parent session (token); there is no mock
+ * fallback — a 401/echo surfaces as an error rather than fake success.
+ */
 export function Onboarding({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
-  const [step, setStep] = React.useState(0);
+  const [phase, setPhase] = React.useState<Phase>("addLearner");
   const [name, setName] = React.useState("");
   const [grade, setGrade] = React.useState<string | null>(null);
   const [iep, setIep] = React.useState<string | null>(null);
-  const [focus, setFocus] = React.useState<string[]>([]);
-  const [interests, setInterests] = React.useState<string[]>([]);
-  const [consent, setConsent] = React.useState(false);
-  const who = name.trim() || "Liam";
-  const toggle = (arr: string[], set: (v: string[]) => void, v: string) =>
-    set(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
+  const [learnerId, setLearnerId] = React.useState<string>("");
+  const [busy, setBusy] = React.useState(false);
+  const [err, setErr] = React.useState(false);
+  const who = name.trim() || "your learner";
 
-  const indicator = (
-    <View style={s.steps}>
-      {STEPS.map((label, i) => {
-        const active = i === step + 1 || (step >= 2 && i === 3);
-        const done = i < step + 1 && !(step >= 2 && i === 3);
-        return (
-          <View key={label} style={s.stepItem}>
-            <View style={[s.stepDot, done && { backgroundColor: C.teal }, active && { backgroundColor: C.primary }]}>
-              {done ? <Icon name="check" size={12} color="#fff" /> : <Text style={s.stepNum}>{i === 0 ? "✓" : i + 1}</Text>}
-            </View>
-            <Text style={[s.stepLabel, (active || done) && { color: C.slateInk2 }]} numberOfLines={1}>{label}</Text>
-          </View>
-        );
-      })}
-    </View>
-  );
+  const createLearner = async () => {
+    if (!name.trim() || busy) return;
+    setBusy(true);
+    setErr(false);
+    const res = await api.createLearner({ firstName: name.trim(), grade: grade ?? undefined, iep: iep ?? undefined });
+    setBusy(false);
+    if (res.status === "success" && res.data) { setLearnerId(res.data.id); setPhase("assessment"); }
+    else setErr(true);
+  };
 
+  if (phase === "assessment") {
+    return (
+      <View style={{ flex: 1, backgroundColor: "#fff" }}>
+        <Header onCancel={onCancel} />
+        <AssessmentForm learnerId={learnerId} finalLabel="Start discovery" onComplete={() => setPhase("review")} />
+      </View>
+    );
+  }
+  if (phase === "review") {
+    return <ReviewStep learnerId={learnerId} who={who} onBack={() => setPhase("assessment")} onApproved={() => setPhase("pin")} />;
+  }
+  if (phase === "pin") {
+    return <PinStep learnerId={learnerId} who={who} onDone={onDone} onBack={() => setPhase("review")} />;
+  }
+
+  // Phase: add learner
   return (
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
       <View style={s.top}>
         <Text style={s.brand}>AIVO Learning</Text>
         <Pressable onPress={onCancel}><Text style={s.later}>Maybe later</Text></Pressable>
       </View>
-      {indicator}
-
       <View style={s.card}>
-        {step === 0 && (
-          <>
-            <View style={s.iconChip}><Icon name="learners" size={18} color={C.primary} /></View>
-            <Text style={s.eyebrow}>ADD A LEARNER</Text>
-            <Text style={s.title}>Who are we supporting?</Text>
-            <Text style={s.sub}>Just the basics to start. You'll shape the details together in the next step.</Text>
+        <View style={s.iconChip}><Icon name="learners" size={18} color={C.primary} /></View>
+        <Text style={s.eyebrow}>ADD A LEARNER</Text>
+        <Text style={s.title}>Who are we supporting?</Text>
+        <Text style={s.sub}>Just the basics to start. You’ll shape the details together in the next step.</Text>
 
-            <Text style={s.label}>Learner's first name</Text>
-            <TextInput value={name} onChangeText={setName} placeholder="e.g. Liam" placeholderTextColor={C.slateMutedLight} style={s.input} />
+        <Text style={s.label}>Learner’s first name</Text>
+        <TextInput value={name} onChangeText={setName} placeholder="e.g. Liam" placeholderTextColor={C.slateMutedLight} style={s.input} />
 
-            <Text style={s.label}>Grade band</Text>
-            <View style={s.wrap}>
-              {GRADES.map((g) => <Chip key={g} label={g} active={grade === g} onPress={() => setGrade(g)} />)}
-            </View>
+        <Text style={s.label}>Grade band</Text>
+        <View style={s.wrap}>{GRADES.map((g) => <Chip key={g.key} label={g.label} active={grade === g.key} onPress={() => setGrade(g.key)} />)}</View>
 
-            <Text style={s.label}>Does your learner have an IEP or 504 plan?</Text>
-            <View style={s.wrap}>
-              {IEP.map((o) => <Chip key={o} label={o} active={iep === o} onPress={() => setIep(o)} />)}
-            </View>
+        <Text style={s.label}>Does your learner have an IEP or 504 plan?</Text>
+        <View style={s.wrap}>{IEPS.map((o) => <Chip key={o.key} label={o.label} active={iep === o.key} onPress={() => setIep(o.key)} />)}</View>
 
-            <View style={s.privacy}>
-              <Icon name="lock" size={14} color={C.teal} />
-              <Text style={s.privacyText}>Your learner's information is private to your family and the team you invite.</Text>
-            </View>
-            <Cta label="Continue to assessment  →" disabled={!name.trim()} onPress={() => setStep(1)} />
-          </>
-        )}
-
-        {step === 1 && (
-          <>
-            <Text style={s.eyebrow}>DISCOVERY</Text>
-            <Text style={s.title}>Where should we begin?</Text>
-            <Text style={s.sub}>Pick what feels right for {who} — there are no wrong answers.</Text>
-            <Text style={s.label}>What should we focus on?</Text>
-            <View style={s.wrap}>{FOCUS.map((f) => <Chip key={f} label={f} active={focus.includes(f)} onPress={() => toggle(focus, setFocus, f)} />)}</View>
-            <Text style={s.label}>What lights {who} up?</Text>
-            <View style={s.wrap}>{INTERESTS.map((f) => <Chip key={f} label={f} active={interests.includes(f)} onPress={() => toggle(interests, setInterests, f)} />)}</View>
-            <Cta label="Save & continue  →" onPress={() => setStep(2)} />
-            <Back onPress={() => setStep(0)} />
-          </>
-        )}
-
-        {step === 2 && (
-          <>
-            <Image source={CLOUD} style={s.brain} />
-            <Text style={[s.title, { textAlign: "center" }]}>Meet {who}'s Virtual Brain</Text>
-            <Text style={[s.sub, { textAlign: "center" }]}>A starting point — AIVO keeps learning and adjusts as you go.</Text>
-            <View style={s.brainGrid}>
-              <View style={[s.brainCol, { backgroundColor: "#ECFDF5", borderColor: "#C7F0DF" }]}>
-                <Text style={[s.brainHead, { color: C.teal }]}>✦ Superpowers</Text>
-                {(focus.length ? focus : ["Visual thinking", "Puzzle & logic"]).slice(0, 3).map((x) => <Text key={x} style={s.brainItem}>• {x}</Text>)}
-              </View>
-              <View style={[s.brainCol, { backgroundColor: "#FEF7E6", borderColor: "#F6E6BE" }]}>
-                <Text style={[s.brainHead, { color: "#B45309" }]}>◇ Support areas</Text>
-                {["Reading stamina", "Transitions"].map((x) => <Text key={x} style={s.brainItem}>• {x}</Text>)}
-              </View>
-            </View>
-            <Pressable onPress={() => setConsent((c) => !c)} style={s.consent}>
-              <View style={[s.check, consent && { backgroundColor: C.primary, borderColor: C.primary }]}>{consent ? <Icon name="check" size={13} color="#fff" strokeWidth={2.6} /> : null}</View>
-              <Text style={s.consentText}>I am {who}'s parent or legal guardian and I consent.</Text>
-            </Pressable>
-            <Cta label="Approve & Create Virtual Brain" disabled={!consent} onPress={() => setStep(3)} />
-            <Back onPress={() => setStep(1)} />
-          </>
-        )}
-
-        {step === 3 && (
-          <>
-            <Image source={CLOUD} style={[s.brain, { width: 86, height: 86 }]} />
-            <Text style={[s.title, { textAlign: "center" }]}>Create a PIN for {who}</Text>
-            <Text style={[s.sub, { textAlign: "center", marginBottom: 18 }]}>A 4-digit PIN keeps {who}'s learning space safe. They'll use it to start each session.</Text>
-            <PinPad onComplete={onDone} />
-            <Back onPress={() => setStep(2)} />
-          </>
-        )}
+        <View style={s.privacy}>
+          <Icon name="lock" size={14} color={C.teal} />
+          <Text style={s.privacyText}>Your learner’s information is private to your family and the team you invite.</Text>
+        </View>
+        {err ? <Text style={s.error}>Couldn’t add the learner — please try again.</Text> : null}
+        <Cta label={busy ? "Adding…" : "Continue to assessment  →"} disabled={!name.trim() || busy} onPress={createLearner} />
       </View>
     </ScrollView>
   );
 }
 
+/** Brain review — loads the REAL derived profile, records consent via approveBrainClone. */
+function ReviewStep({ learnerId, who, onBack, onApproved }: { learnerId: string; who: string; onBack: () => void; onApproved: () => void }) {
+  const brain = useResult(() => api.getBrainProfile(learnerId), [learnerId]);
+  const [consent, setConsent] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
+  const [err, setErr] = React.useState(false);
+
+  const approve = async () => {
+    if (!consent || busy) return;
+    setBusy(true);
+    setErr(false);
+    const res = await api.approveBrainClone(learnerId);
+    setBusy(false);
+    if (res.status === "success") onApproved();
+    else setErr(true);
+  };
+
+  const b: BrainProfile | undefined = brain.status === "success" ? brain.data : undefined;
+  const superpowers = b?.superpowers?.length ? b.superpowers : b?.motivators ?? [];
+  const supportAreas = b?.supportAreas ?? [];
+
+  return (
+    <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
+      <View style={s.card}>
+        <Image source={CLOUD} style={s.brain} />
+        <Text style={[s.title, { textAlign: "center" }]}>Meet {who}’s Virtual Brain</Text>
+        <Text style={[s.sub, { textAlign: "center" }]}>Built from your answers — AIVO keeps learning and adjusts as you go.</Text>
+
+        {brain.status === "loading" ? (
+          <View style={{ padding: 24 }}><ActivityIndicator color={C.primary} /></View>
+        ) : brain.status === "error" ? (
+          <Text style={s.error}>We couldn’t build the profile yet. Please try again.</Text>
+        ) : (
+          <View style={s.brainGrid}>
+            <View style={[s.brainCol, { backgroundColor: "#ECFDF5", borderColor: "#C7F0DF" }]}>
+              <Text style={[s.brainHead, { color: C.teal }]}>✦ Superpowers</Text>
+              {(superpowers.length ? superpowers : ["We’ll discover these together"]).slice(0, 4).map((x, i) => <Text key={`${x}-${i}`} style={s.brainItem}>• {x}</Text>)}
+            </View>
+            <View style={[s.brainCol, { backgroundColor: "#FEF7E6", borderColor: "#F6E6BE" }]}>
+              <Text style={[s.brainHead, { color: "#B45309" }]}>◇ Support areas</Text>
+              {(supportAreas.length ? supportAreas : ["Set during the first lessons"]).slice(0, 4).map((x, i) => <Text key={`${x}-${i}`} style={s.brainItem}>• {x}</Text>)}
+            </View>
+          </View>
+        )}
+
+        <Pressable onPress={() => setConsent((c) => !c)} style={s.consent}>
+          <View style={[s.check, consent && { backgroundColor: C.primary, borderColor: C.primary }]}>{consent ? <Icon name="check" size={13} color="#fff" strokeWidth={2.6} /> : null}</View>
+          <Text style={s.consentText}>I am {who}’s parent or legal guardian and I consent.</Text>
+        </Pressable>
+        {err ? <Text style={s.error}>Couldn’t record approval — please try again.</Text> : null}
+        <Cta label={busy ? "Creating…" : "Approve & Create Virtual Brain"} disabled={!consent || busy} onPress={approve} />
+        <Back onPress={onBack} />
+      </View>
+    </ScrollView>
+  );
+}
+
+/** Create PIN — persists the learner's stage PIN, then completes onboarding. */
+function PinStep({ learnerId, who, onDone, onBack }: { learnerId: string; who: string; onDone: () => void; onBack: () => void }) {
+  const [busy, setBusy] = React.useState(false);
+  const [err, setErr] = React.useState(false);
+
+  const savePin = async (pin: string) => {
+    if (busy) return;
+    setBusy(true);
+    setErr(false);
+    const res = await api.setLearnerPin(learnerId, pin);
+    setBusy(false);
+    if (res.status === "success") onDone();
+    else setErr(true);
+  };
+
+  return (
+    <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
+      <View style={s.card}>
+        <Image source={CLOUD} style={[s.brain, { width: 86, height: 86 }]} />
+        <Text style={[s.title, { textAlign: "center" }]}>Create a PIN for {who}</Text>
+        <Text style={[s.sub, { textAlign: "center", marginBottom: 18 }]}>A 4-digit PIN keeps {who}’s learning space safe. They’ll use it to start each session.</Text>
+        <PinPad onComplete={savePin} />
+        {busy ? <View style={{ marginTop: 12 }}><ActivityIndicator color={C.primary} /></View> : null}
+        {err ? <Text style={s.error}>Couldn’t save the PIN — please try again.</Text> : null}
+        <Back onPress={onBack} />
+      </View>
+    </ScrollView>
+  );
+}
+
+function Header({ onCancel }: { onCancel: () => void }) {
+  return (
+    <View style={[s.top, { paddingHorizontal: 18, paddingTop: 14 }]}>
+      <Text style={s.brand}>AIVO Learning</Text>
+      <Pressable onPress={onCancel}><Text style={s.later}>Save & exit</Text></Pressable>
+    </View>
+  );
+}
 function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={[s.chip, active && { borderColor: C.primary, backgroundColor: C.primaryWash }]}>
@@ -146,7 +204,7 @@ function Cta({ label, onPress, disabled }: { label: string; onPress: () => void;
   );
 }
 function Back({ onPress }: { onPress: () => void }) {
-  return <Pressable onPress={onPress} style={s.back}><Text style={s.backText}>Back</Text></Pressable>;
+  return <Pressable onPress={onPress} style={s.backWrap}><Text style={s.backText}>Back</Text></Pressable>;
 }
 
 const s = StyleSheet.create({
@@ -154,11 +212,6 @@ const s = StyleSheet.create({
   top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 },
   brand: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 18, color: C.primary },
   later: { fontWeight: "800", fontSize: 13.5, color: C.slateMuted },
-  steps: { flexDirection: "row", justifyContent: "space-between", marginBottom: 16 },
-  stepItem: { alignItems: "center", flex: 1, gap: 5 },
-  stepDot: { width: 26, height: 26, borderRadius: 13, backgroundColor: "#DAD3E8", alignItems: "center", justifyContent: "center" },
-  stepNum: { color: "#fff", fontWeight: "800", fontSize: 12 },
-  stepLabel: { fontSize: 10.5, fontWeight: "800", color: C.slateMutedLight },
   card: { backgroundColor: "#fff", borderRadius: RADIUS.card, padding: 20, ...shadow(10) },
   iconChip: { width: 44, height: 44, borderRadius: RADIUS.md, backgroundColor: C.primaryWash, alignItems: "center", justifyContent: "center", marginBottom: 12 },
   eyebrow: { fontWeight: "800", fontSize: 11, color: C.slateMutedLight, letterSpacing: 1, marginBottom: 5 },
@@ -171,10 +224,11 @@ const s = StyleSheet.create({
   chipText: { fontWeight: "800", fontSize: 13.5, color: C.slateInk2 },
   privacy: { flexDirection: "row", alignItems: "center", gap: 9, backgroundColor: C.tealWash, borderRadius: RADIUS.md, padding: 12, marginTop: 18 },
   privacyText: { flex: 1, fontSize: 12.5, color: C.teal, fontWeight: "600" },
+  error: { color: "#DC2626", fontWeight: "700", fontSize: 13.5, marginTop: 12, textAlign: "center" },
   cta: { borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 18 },
   ctaGrad: { height: 52, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 },
   ctaText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
-  back: { alignItems: "center", padding: 14 },
+  backWrap: { alignItems: "center", padding: 14 },
   backText: { fontWeight: "800", fontSize: 14, color: C.slateMuted },
   brain: { width: 110, height: 110, resizeMode: "contain", alignSelf: "center", marginBottom: 6 },
   brainGrid: { flexDirection: "row", gap: 12, marginTop: 14 },
