@@ -15,7 +15,8 @@ import type {
   Tutor, TutorId, ISODate, LessonRun, Notification, ActivityEvent, ParentAssessment, EngagementState,
   HomeworkAssignment, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
   Kpi, AdminUser, DistrictRow, RosterStudent, TeacherRosterEntry, PendingInvite, TeacherCalendarEvent, TeacherReportData, TeacherGradebook,
-  GradeCategory, GradeAssignment, GradeScoreRow, PointsGradebook, ID,
+  GradeCategory, GradeAssignment, GradeScoreRow, PointsGradebook,
+  TeacherQuiz, QuizQuestion, QuizForTaking, QuizSubmissionResult, QuizResultRow, ID,
   AdminTenant, AdminPilot, AdminLearnerRow, AdminBillingRow, AdminService, AdminTeamMember, AdminRoleCard, AdminFlag,
   AdminSettings, AdminPlatformHealth,
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
@@ -628,6 +629,29 @@ export const enrollLearner = (input: { learnerName: string; gradeLevel?: string;
     (w) => w,
     () => ok({ learner: { id: "demo", name: input.learnerName }, invite: { id: "demo", parentEmail: input.parentEmail } }),
   );
+// ---------- teacher quizzes + auto-grading ----------
+export const createQuiz = (input: { title: string; subject?: string; description?: string }) =>
+  viaServiceWrite<{ quiz: TeacherQuiz }, TeacherQuiz>("family", "/api/family/teacher/quizzes", { method: "POST", body: input }, (w) => w.quiz, () => ok<TeacherQuiz>({ id: "demo", title: input.title, status: "draft" }));
+export const listQuizzes = () =>
+  viaService<{ quizzes: TeacherQuiz[] }, TeacherQuiz[]>("family", "/api/family/teacher/quizzes", (w) => w?.quizzes ?? [], () => ok<TeacherQuiz[]>([]));
+export const getQuiz = (id: ID) =>
+  viaService<{ quiz: TeacherQuiz; questions: QuizQuestion[] }, { quiz: TeacherQuiz; questions: QuizQuestion[] }>("family", `/api/family/teacher/quizzes/${encodeURIComponent(id)}`, (w) => w, () => ok({ quiz: { id, title: "", status: "draft" as const }, questions: [] as QuizQuestion[] }));
+export const updateQuiz = (id: ID, patch: { title?: string; subject?: string; description?: string; status?: string }) =>
+  viaServiceWrite<{ quiz: TeacherQuiz }, TeacherQuiz>("family", `/api/family/teacher/quizzes/${encodeURIComponent(id)}`, { method: "PATCH", body: patch }, (w) => w.quiz, () => ok<TeacherQuiz>({ id, title: "", status: (patch.status as TeacherQuiz["status"]) ?? "draft" }));
+export const deleteQuiz = (id: ID) =>
+  viaServiceWrite<unknown, { deleted: true }>("family", `/api/family/teacher/quizzes/${encodeURIComponent(id)}`, { method: "DELETE" }, () => ({ deleted: true }), () => ok<{ deleted: true }>({ deleted: true }));
+export const addQuizQuestion = (quizId: ID, q: { type: string; prompt: string; options?: string[]; correctAnswer: string; points?: number }) =>
+  viaServiceWrite<{ question: QuizQuestion }, QuizQuestion>("family", `/api/family/teacher/quizzes/${encodeURIComponent(quizId)}/questions`, { method: "POST", body: q }, (w) => w.question, () => ok<QuizQuestion>({ id: "demo", type: q.type as QuizQuestion["type"], prompt: q.prompt, points: q.points ?? 1 }));
+export const deleteQuizQuestion = (quizId: ID, id: ID) =>
+  viaServiceWrite<unknown, { deleted: true }>("family", `/api/family/teacher/quizzes/${encodeURIComponent(quizId)}/questions/${encodeURIComponent(id)}`, { method: "DELETE" }, () => ({ deleted: true }), () => ok<{ deleted: true }>({ deleted: true }));
+export const getQuizResults = (id: ID) =>
+  viaService<{ submissions: QuizResultRow[] }, QuizResultRow[]>("family", `/api/family/teacher/quizzes/${encodeURIComponent(id)}/results`, (w) => w?.submissions ?? [], () => ok<QuizResultRow[]>([]));
+// learner-facing
+export const getQuizForTaking = (id: ID) =>
+  viaService<QuizForTaking, QuizForTaking>("family", `/api/family/quizzes/${encodeURIComponent(id)}`, (w) => w, () => ok<QuizForTaking>({ quiz: { id, title: "" }, questions: [] }));
+export const submitQuiz = (id: ID, input: { learnerId?: ID; answers: { questionId: ID; response: string | null }[] }) =>
+  viaServiceWrite<QuizSubmissionResult, QuizSubmissionResult>("family", `/api/family/quizzes/${encodeURIComponent(id)}/submit`, { method: "POST", body: input }, (w) => w, () => ok<QuizSubmissionResult>({ submissionId: "demo", score: 0, maxScore: 0, pctCorrect: 0, results: [] }));
+
 // ---------- points/letter-grade gradebook (assignments) ----------
 export const listGradeCategories = () =>
   viaService<{ categories: GradeCategory[] }, GradeCategory[]>("family", "/api/family/teacher/grade-categories", (w) => w?.categories ?? [], () => ok<GradeCategory[]>([]));
