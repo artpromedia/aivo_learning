@@ -158,3 +158,40 @@ Each row: design source → backend it wires to → work.
 5. Stand up `/api/teacher/roster` consumption with `source="both"` dedup + per‑learner capability badges.
 
 *Backend you can rely on today:* `family-svc` (collaboration + teacher roster/KPIs/reports/syllabus), `identity-svc` (district/school/staff/seats/SSO/accept‑invite), `tenant-svc` (SIS roster import), `billing-svc` (pilots/subscription), `comms-svc` (invite emails/reminders) — all already in the target repo with passing tests.
+
+---
+
+## 9. Implementation status — DELIVERED ✅
+
+The full roadmap above shipped on `claude/affectionate-franklin-lcpkit` (web + mobile), each
+layer tested.
+
+| Phase | What shipped | Verified by |
+|---|---|---|
+| **0/1 Foundations** | Session‑derived teacher identity (killed `ms-johnson`), real tenant scope in `getActor`, `learner_teachers` + `teacherCanAccessLearner` guard, real `inviteParent` wiring | web typecheck + 404 tests; family‑svc invite tests |
+| **2 Both tracks** | Unified roster (`source` badges), real email‑keyed accept‑invite, token `email` claim | web tests; family‑svc invite/full‑chain |
+| **3 Core workflows** | Track‑1 **enroll‑learner** (creates learner + pending parent + classroom + invite), real **calendar** (derived events), **messages** teacher framing, **report PDF** real data, syllabus file picker | `teacher-enroll.test.ts` vs Postgres |
+| **4 Instruction depth** | **Mastery gradebook**; **assignment gradebook** (weighted categories → letter grades); **quiz builder + server‑side auto‑grading** (MC/TF/short‑answer); **Google Classroom** canonical roster connector (LTI 1.3 was already production‑ready) | `teacher-gradebook`, `teacher-quizzes`, `google-classroom-connector` tests |
+| **5 Mobile parity** | RN screens: accept‑invite, add‑student, calendar, gradebook (Mastery/Grades), quizzes | standalone Expo `tsc` |
+| **6 Productionization** | FERPA **audit logging** on every child‑record mutation (enroll/grade/quiz), cross‑teacher **isolation tests** | family‑svc tests assert audit rows + 404 isolation |
+| **7 Launch readiness** | SessionStart hook auto‑provisions Postgres for backend tests; **E2E** (`teacher-e2e.test.ts`) enroll→roster→grade→quiz→audit; this doc | hook validated; E2E passes |
+
+### New backend surfaces (family‑svc unless noted)
+- `POST /api/teacher/enroll` · `GET /api/teacher/roster`
+- `GET /api/family/teacher/{calendar,gradebook,grades}` · `…/reports/:id/data`
+- `…/grade-categories`, `…/grade-assignments`, `…/grade-assignments/:id/scores` (CRUD + computed `/grades`)
+- `…/teacher/quizzes` (+ questions/publish/results), `…/quizzes/:id` + `…/quizzes/:id/submit` (auto‑graded)
+- `integration-svc` `connectors/google_classroom` (canonical, paginated, deduped)
+- New `@aivo/db` tables: `learner_teachers` (web mirror), `grade_categories/assignments/scores` (mig 0125), `teacher_quizzes/quiz_questions/quiz_submissions/quiz_responses` (mig 0126)
+
+### Running the backend (Postgres) tests
+family‑svc + integration‑svc tests need a real Postgres and **skip** without `DATABASE_URL`.
+The SessionStart hook (`.claude/hooks/session-start.sh`) provisions a local Postgres 16 and
+exports `DATABASE_URL` automatically in web sessions. Manually:
+
+```bash
+export DATABASE_URL=postgres://postgres@127.0.0.1:55432/aivo_test
+pnpm --filter @aivo/db build && yes | pnpm --filter @aivo/db db:push   # fresh DB only
+pnpm --filter @aivo/family-svc test
+pnpm --filter @aivo/integration-svc test
+```
