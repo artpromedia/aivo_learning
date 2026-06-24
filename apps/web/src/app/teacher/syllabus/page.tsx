@@ -7,8 +7,6 @@ import * as api from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { useToast } from "@/components/primitives/Toast";
 
-const TEACHER_ID = "ms-johnson";
-
 export default function TeacherSyllabusPage() {
   const t = useTranslations("teacher.syllabus");
   const { toast } = useToast();
@@ -29,7 +27,7 @@ export default function TeacherSyllabusPage() {
             <p className="mb-4 mt-1 text-[13.5px] text-muted">{t("formats")}</p>
             <button
               type="button"
-              onClick={() => api.uploadSyllabus(TEACHER_ID, "syllabus.pdf").then(() => toast(t("uploadedToast"), { tone: "success" }))}
+              onClick={() => api.uploadSyllabus("syllabus.pdf").then(() => toast(t("uploadedToast"), { tone: "success" }))}
               className="rounded-xl bg-gradient-primary px-6 py-3 text-sm font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               {t("choose")}

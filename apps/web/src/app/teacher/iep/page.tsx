@@ -12,12 +12,10 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 
-const TEACHER_ID = "ms-johnson";
-
 export default function TeacherIepCaseloadPage() {
   const t = useTranslations("iep.caseload");
   const tc = useTranslations("common");
-  const r = useResult(() => api.listStudentsForTeacher(TEACHER_ID), []);
+  const r = useResult(() => api.listStudentsForTeacher(), []);
 
   return (
     <div>

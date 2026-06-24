@@ -10,9 +10,8 @@ import { Avatar, Card, Tag } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
 
 export function TeacherIep() {
-  const { currentUser, setDetail, setScreen } = useApp();
-  const tenantId = currentUser?.tenantId ?? "family";
-  const students = useData<RosterStudent[]>(() => api.listStudentsForTeacher(tenantId), [tenantId], []);
+  const { setDetail, setScreen } = useApp();
+  const students = useData<RosterStudent[]>(() => api.listStudentsForTeacher(), [], []);
 
   const open = (student: RosterStudent) => {
     setDetail({ kind: "learner", id: student.id, title: student.name });

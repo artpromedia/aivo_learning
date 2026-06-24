@@ -14,7 +14,6 @@ import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 
-const TEACHER_ID = "ms-johnson";
 const KPI_COLOR = ["text-teal-600", "text-primary", "text-amber-600", "text-sky-500"];
 const FLAG_TONE: Record<string, string> = {
   warn: "bg-amber-50 text-amber-700",
@@ -25,8 +24,8 @@ const FLAG_TONE: Record<string, string> = {
 export function TeacherHome({ name }: { name: string }) {
   const t = useTranslations("teacher.home");
   const tc = useTranslations("common");
-  const kpis = useResult(() => api.getTeacherKpis(TEACHER_ID), []);
-  const students = useResult(() => api.listStudentsForTeacher(TEACHER_ID), []);
+  const kpis = useResult(() => api.getTeacherKpis(), []);
+  const students = useResult(() => api.listStudentsForTeacher(), []);
   const [inviteOpen, setInviteOpen] = React.useState(false);
 
   const attention = (students.data ?? []).filter((s) => s.flag);
@@ -144,8 +143,17 @@ function InviteParentModal({
       toast(tc("validation.email"), { tone: "error" });
       return;
     }
+    // family-svc invite-parent is learner-scoped: the teacher must say whose parent this is.
+    if (!learnerId) {
+      toast(tc("validation.required"), { tone: "error" });
+      return;
+    }
     setSending(true);
-    const r = await api.inviteGuardian(value, "parent");
+    const r = await api.inviteParent({
+      learnerId,
+      parentEmail: value,
+      notes: parentName.trim() ? `Parent name: ${parentName.trim()}` : undefined,
+    });
     setSending(false);
     if (r.status === "success") {
       toast(t("sent", { email: value }), { tone: "success" });
