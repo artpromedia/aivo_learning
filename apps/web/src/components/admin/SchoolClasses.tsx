@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import type { SchoolClassroomRow } from "@/lib/api";
@@ -61,17 +62,18 @@ export function SchoolClasses({ schoolId }: { schoolId: string | null }) {
                 <span>{tcol("learners")}</span>
               </div>
               {rows.map((c) => (
-                <div
+                <Link
                   key={c.id}
-                  className="grid grid-cols-[2fr_0.8fr_1fr_1fr] items-center gap-2.5 border-b border-subtle py-3 last:border-0"
+                  href={`/admin/school/classes/${c.id}`}
+                  className="grid grid-cols-[2fr_0.8fr_1fr_1fr] items-center gap-2.5 border-b border-subtle py-3 last:border-0 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  <span className="text-[13.5px] font-extrabold text-ink">{c.name}</span>
+                  <span className="text-[13.5px] font-extrabold text-primary">{c.name}</span>
                   <span className="text-[13px] text-muted-strong">{c.grade ?? "—"}</span>
                   <span className="text-[13px] font-bold text-ink">
                     {fmt((c.teacherIds?.length ?? 0) + (c.coTeacherIds?.length ?? 0))}
                   </span>
                   <span className="text-[13px] font-bold text-ink">{fmt(c.learnerIds?.length ?? 0)}</span>
-                </div>
+                </Link>
               ))}
             </>
           ))}

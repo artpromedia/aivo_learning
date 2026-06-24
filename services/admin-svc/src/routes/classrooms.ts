@@ -13,6 +13,8 @@
  */
 import type { FastifyInstance } from "fastify";
 import { verifyJWT } from "@aivo/security";
+import { learners, users } from "@aivo/db";
+import { and, eq, inArray } from "drizzle-orm";
 import { logAuditEvent } from "./audit.js";
 import {
   type Classroom,
@@ -26,6 +28,7 @@ import {
   getAdminSchoolsClassroomByIdSchema,
   patchAdminSchoolsClassroomByIdSchema,
   deleteAdminSchoolsClassroomByIdSchema,
+  getAdminSchoolsClassroomRosterSchema,
   postAdminSchoolsClassroomRosterSchema,
 } from "./schemas.js";
 
@@ -176,6 +179,69 @@ export function registerClassroomRoutes(
         return reply.code(404).send({ error: "classroom_not_found", id });
       }
       return classroom;
+    },
+  );
+
+  // ------------------------------------------------------------------
+  // GET /admin/schools/:schoolId/classrooms/:id/roster
+  // Read-only classroom roster with learner + teacher IDs resolved to names.
+  // ------------------------------------------------------------------
+  app.get<{ Params: { schoolId: string; id: string } }>(
+    "/admin/schools/:schoolId/classrooms/:id/roster",
+    { schema: getAdminSchoolsClassroomRosterSchema },
+    async (req, reply) => {
+      const actor = await requireSchoolAdmin(req, reply);
+      if (!actor) return;
+
+      const { schoolId, id } = req.params;
+      const classroom = await store.get(id);
+      if (!classroom || classroom.schoolId !== schoolId) {
+        return reply.code(404).send({ error: "classroom_not_found", id });
+      }
+
+      // Resolve learner names, pinned to this school (defence in depth).
+      const learnerRows: Array<{ id: string; name: string | null; gradeLevel: string | null }> =
+        classroom.learnerIds.length
+          ? await db
+              .select({ id: learners.id, name: learners.name, gradeLevel: learners.gradeLevel })
+              .from(learners)
+              .where(and(inArray(learners.id, classroom.learnerIds), eq(learners.schoolId, schoolId)))
+          : [];
+      const learnerById = new Map(learnerRows.map((l) => [l.id, l]));
+
+      // Resolve teacher + co-teacher names by id.
+      const staffIds = [...classroom.teacherIds, ...classroom.coTeacherIds];
+      const staffRows: Array<{ id: string; name: string | null; email: string | null }> =
+        staffIds.length
+          ? await db
+              .select({ id: users.id, name: users.name, email: users.email })
+              .from(users)
+              .where(inArray(users.id, staffIds))
+          : [];
+      const staffById = new Map(staffRows.map((u) => [u.id, u]));
+      const resolveStaff = (sid: string, role: string) => ({
+        id: sid,
+        name: staffById.get(sid)?.name ?? null,
+        email: staffById.get(sid)?.email ?? null,
+        role,
+      });
+
+      return {
+        id: classroom.id,
+        name: classroom.name,
+        grade: classroom.grade,
+        teachers: classroom.teacherIds.map((sid) => resolveStaff(sid, "teacher")),
+        coTeachers: classroom.coTeacherIds.map((sid) => resolveStaff(sid, "co_teacher")),
+        learners: classroom.learnerIds.map((lid) => ({
+          id: lid,
+          name: learnerById.get(lid)?.name ?? null,
+          gradeLevel: learnerById.get(lid)?.gradeLevel ?? null,
+        })),
+        counts: {
+          learners: classroom.learnerIds.length,
+          teachers: classroom.teacherIds.length + classroom.coTeacherIds.length,
+        },
+      };
     },
   );
 

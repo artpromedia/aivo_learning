@@ -1203,6 +1203,34 @@ export const listSchoolClassrooms = (schoolId: string, params: { grade?: string 
     adminBackendUnavailable,
   );
 
+export interface ClassroomStaffMember {
+  id: string;
+  name: string | null;
+  email: string | null;
+  role: string;
+}
+export interface ClassroomLearnerMember {
+  id: string;
+  name: string | null;
+  gradeLevel: string | null;
+}
+export interface SchoolClassroomRoster {
+  id: string;
+  name: string;
+  grade: string | null;
+  teachers: ClassroomStaffMember[];
+  coTeachers: ClassroomStaffMember[];
+  learners: ClassroomLearnerMember[];
+  counts: { learners: number; teachers: number };
+}
+export const getSchoolClassroomRoster = (schoolId: string, id: string) =>
+  viaService<SchoolClassroomRoster, SchoolClassroomRoster>(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/classrooms/${encodeURIComponent(id)}/roster`,
+    (w) => w,
+    adminBackendUnavailable,
+  );
+
 // School reports catalog + parameterized run (admin-svc). NOTE: the backend
 // tags every report `estimated: true` until source-of-record tables land — the
 // UI must surface that flag, never present these rows as authoritative.

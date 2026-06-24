@@ -673,6 +673,18 @@ export const deleteAdminSchoolsClassroomByIdSchema = {
   response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse },
 } as const;
 
+export const getAdminSchoolsClassroomRosterSchema = {
+  tags: ["Classrooms"],
+  operationId: "getAdminSchoolsClassroomRoster",
+  summary: "GET /admin/schools/:schoolId/classrooms/:id/roster",
+  params: {
+    type: "object",
+    required: ["schoolId", "id"],
+    additionalProperties: true,
+    properties: { schoolId: { type: "string" }, id: { type: "string" } },
+  },
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse },
+} as const;
 export const postAdminSchoolsClassroomRosterSchema = {
   tags: ["Classrooms"],
   operationId: "postAdminSchoolsClassroomRoster",

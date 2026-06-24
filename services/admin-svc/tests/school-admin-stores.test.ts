@@ -92,6 +92,68 @@ test("classroom CRUD + roster persists through the injected store", async () => 
   }
 });
 
+test("classroom roster GET resolves names + counts (empty roster, no db)", async () => {
+  const store = new InMemoryClassroomStore();
+  await store.insert({
+    id: "cls_r",
+    schoolId: SCHOOL,
+    name: "Room R",
+    grade: "3",
+    teacherIds: [],
+    coTeacherIds: [],
+    learnerIds: [],
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  });
+  const app = Fastify({ logger: false });
+  registerClassroomRoutes(app, noopDb, store);
+  await app.ready();
+  const headers = await adminAuth();
+  try {
+    const res = await app.inject({
+      method: "GET",
+      url: `/admin/schools/${SCHOOL}/classrooms/cls_r/roster`,
+      headers,
+    });
+    assert.equal(res.statusCode, 200);
+    const body = res.json() as {
+      name: string;
+      grade: string | null;
+      teachers: unknown[];
+      coTeachers: unknown[];
+      learners: unknown[];
+      counts: { learners: number; teachers: number };
+    };
+    assert.equal(body.name, "Room R");
+    assert.equal(body.grade, "3");
+    assert.deepEqual(body.teachers, []);
+    assert.deepEqual(body.coTeachers, []);
+    assert.deepEqual(body.learners, []);
+    assert.deepEqual(body.counts, { learners: 0, teachers: 0 });
+
+    // A classroom that is not in the caller's school is 404 on the roster too.
+    await store.insert({
+      id: "cls_other",
+      schoolId: "other-school",
+      name: "Elsewhere",
+      grade: null,
+      teacherIds: [],
+      coTeacherIds: [],
+      learnerIds: [],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
+    const notFound = await app.inject({
+      method: "GET",
+      url: `/admin/schools/${SCHOOL}/classrooms/cls_other/roster`,
+      headers,
+    });
+    assert.equal(notFound.statusCode, 404);
+  } finally {
+    await app.close();
+  }
+});
+
 test("classroom routes reject a cross-school id with 404", async () => {
   const store = new InMemoryClassroomStore();
   await store.insert({
