@@ -31,6 +31,8 @@ import type {
   MasteryMap,
   IEP,
   LessonRun,
+  Recommendation,
+  HomeworkAssignment,
 } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -133,8 +135,81 @@ function ParentHomeContent({ parentName, learner }: { parentName: string; learne
           onRetry={feed.reload}
         />
       </div>
+      <RecommendationsCard learnerId={id} />
+      <HomeworkCard learnerId={id} />
       <DetailsGrid learner={learner} lessons={lessons.data ?? []} />
     </div>
+  );
+}
+
+/* ---------------------------- Homework ---------------------------- */
+function HomeworkCard({ learnerId }: { learnerId: string }) {
+  const t = useTranslations("parent.home");
+  const hw = useResult(() => api.listHomework(learnerId), [learnerId]);
+  if (hw.status !== "success") return null; // non-critical: stay quiet otherwise
+  const items: HomeworkAssignment[] = (hw.data ?? []).slice(0, 4);
+
+  return (
+    <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+      <div className="mb-2.5 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 font-heading text-[15px] font-bold text-ink">
+          <BookCheck className="size-[17px] text-teal-600" aria-hidden />
+          {t("homework")}
+        </div>
+        <Link
+          href={`/parent/learners/${learnerId}/homework`}
+          className="text-[13px] font-extrabold text-primary hover:underline"
+        >
+          {t("homeworkViewAll")} →
+        </Link>
+      </div>
+      {items.length === 0 ? (
+        <p className="text-[13px] text-muted">{t("homeworkEmpty")}</p>
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {items.map((h) => (
+            <li key={h.id} className="flex justify-between gap-2.5 text-[13px]">
+              <span className="font-semibold capitalize text-ink">{h.subject}</span>
+              <span className="text-xs text-muted">{t("homeworkMeta", { count: h.problemCount })}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/* ------------------------- Recommendations ------------------------ */
+function RecommendationsCard({ learnerId }: { learnerId: string }) {
+  const t = useTranslations("parent.home");
+  const recs = useResult(() => api.listRecommendations(learnerId), [learnerId]);
+  // Non-critical surface: stay quiet while loading and on error rather than
+  // disrupting the dashboard.
+  if (recs.status !== "success") return null;
+  const pending = (recs.data ?? []).filter((r: Recommendation) => r.status === "pending");
+
+  return (
+    <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+      <div className="mb-2.5 flex items-center gap-2.5 font-heading text-[15px] font-bold text-ink">
+        <Sparkles className="size-[17px] text-primary" aria-hidden />
+        {t("recommendations")}
+      </div>
+      {pending.length === 0 ? (
+        <p className="text-[13px] text-muted">{t("recommendationsEmpty")}</p>
+      ) : (
+        <ul className="flex flex-col gap-2.5">
+          {pending.map((r) => (
+            <li key={r.id} className="rounded-xl border border-default bg-surface px-3.5 py-2.5">
+              <div className="text-[13.5px] font-extrabold text-ink">{r.title}</div>
+              <div className="mt-0.5 text-[13px] text-muted">{r.summary}</div>
+              <div className="mt-1 text-xs font-semibold text-primary">
+                {t("recommendationsProposed", { from: r.proposedChange.from, to: r.proposedChange.to })}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

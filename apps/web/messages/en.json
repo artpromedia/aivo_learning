@@ -571,6 +571,13 @@
       "noNextSession": "Nothing scheduled right now.",
       "recentActivity": "Recent activity",
       "noRecentActivity": "No recent lessons yet.",
+      "recommendations": "Recommendations",
+      "recommendationsEmpty": "No new recommendations right now.",
+      "recommendationsProposed": "Suggested: {from} → {to}",
+      "homework": "Homework",
+      "homeworkViewAll": "View all",
+      "homeworkEmpty": "No homework yet.",
+      "homeworkMeta": "{count, plural, one {# problem} other {# problems}}",
       "quickActions": "Quick actions",
       "qa": {
         "viewReports": "View reports",
