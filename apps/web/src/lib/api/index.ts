@@ -801,6 +801,85 @@ export const listFeatureFlags = () =>
   viaService<AdminFlag[], AdminFlag[]>("admin", "/api/admin/overview/flags", (w) => w, adminBackendUnavailable);
 export const getAdminActivity = () =>
   viaService<number[], number[]>("admin", "/api/admin/overview/activity", (w) => w, adminBackendUnavailable);
+
+// Role-scoped overview read models (admin-svc district-overview/school-overview).
+// These are REAL, tenant-scoped aggregates — the backend pins a non-platform
+// admin to their own tenant, so the caller passes their OWN tenant/school id
+// (the BFF forwards the caller's identity token; a mismatched id is refused).
+export interface DistrictOverview {
+  districtId: string;
+  districtName: string;
+  generatedAt: string;
+  windowDays: number;
+  schools: { total: number; delta30d: number };
+  learners: { total: number; delta30d: number };
+  pilots: {
+    activeTotal: number;
+    delta30d: number;
+    list: Array<{
+      id: string;
+      name: string;
+      status: string;
+      learners: number;
+      leadSchool: string | null;
+      extraSchools: number;
+    }>;
+  };
+  compliance: { score: number; band: string };
+  setupSignals: {
+    schoolsCount: number;
+    adminsCount: number;
+    rosteringCount: number;
+    brandingDone: boolean;
+  };
+  trend: Array<{ day: string; mastery: number; onTrack: number; atRisk: number; needsSupport: number }>;
+  hasTrend: boolean;
+  learnersBySchool: { total: number; slices: Array<{ schoolId: string; name: string; learners: number }> };
+  recentActivity: Array<{ id: string; title: string; icon: string; subtitle: string | null; createdAt: string }>;
+  schoolsNotRostered: number;
+}
+
+export interface SchoolOverview {
+  schoolId: string;
+  generatedAt: string;
+  windowDays: number;
+  counts: { learners: number; teachers: number; classes: number };
+  completionRate: number;
+  activeIepGoals: number;
+  newLearners30d: number;
+  newClasses30d: number;
+  supportBreakdown: Array<{ label: string; count: number }>;
+  termTrend: Array<{ day: string; completionRate: number }>;
+  classes: Array<{
+    id: string;
+    name: string;
+    grade: string | null;
+    teacherName: string | null;
+    learners: number;
+    avgMastery: number | null;
+    assignmentsDue: number;
+    iepLearners: number;
+    completionRate: number | null;
+    status: "on_track" | "at_risk" | "needs_support" | "no_data";
+  }>;
+  rostering: { total: number; complete: number; unassigned: number };
+  recentImports: Array<{ jobId: string; status: string; total: number; errors: number; createdAt: string }>;
+}
+
+export const getDistrictOverview = (districtId: string) =>
+  viaService<DistrictOverview, DistrictOverview>(
+    "admin",
+    `/admin/districts/${encodeURIComponent(districtId)}/overview`,
+    (w) => w,
+    adminBackendUnavailable,
+  );
+export const getSchoolOverview = (schoolId: string) =>
+  viaService<SchoolOverview, SchoolOverview>(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/overview`,
+    (w) => w,
+    adminBackendUnavailable,
+  );
 export const runReports = (tid: ID) =>
   viaServiceWrite<{ started: boolean; count?: number }, { started: true }>(
     "reports", "/api/reports/run-all", { method: "POST", body: { tenantId: tid } },

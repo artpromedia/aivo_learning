@@ -4,17 +4,27 @@ import * as React from "react";
 import { Upload, Link2, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as api from "@/lib/api";
+import type { SchoolOverview as SchoolOverviewData } from "@/lib/api";
+import type { Result } from "@/lib/contracts/types";
+import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { Modal } from "@/components/primitives/Modal";
 import { Button } from "@/components/primitives/Button";
 import { useToast } from "@/components/primitives/Toast";
+import { Loading } from "@/components/states/Loading";
+import { ErrorState } from "@/components/states/ErrorState";
+import { EmptyState } from "@/components/states/EmptyState";
 import { AdminAccountMenu } from "./AdminAccountMenu";
 
 const KPI_COLOR = ["text-primary", "text-teal-600", "text-sky-500", "text-amber-600"];
-const CLASS_STATUS: Record<string, string> = {
-  onTrack: "bg-emerald-50 text-emerald-600",
-  atRisk: "bg-amber-50 text-amber-700",
-  needsSupport: "bg-red-50 text-error",
+const SUPPORT_COLORS = ["#7C3AED", "#0EA5E9", "#F59E0B", "#10B981", "#EF4444"];
+
+// Backend class status (snake_case) → localized classStatus key (camelCase) + tone.
+const STATUS_MAP: Record<string, { key: string | null; cls: string }> = {
+  on_track: { key: "onTrack", cls: "bg-emerald-50 text-emerald-600" },
+  at_risk: { key: "atRisk", cls: "bg-amber-50 text-amber-700" },
+  needs_support: { key: "needsSupport", cls: "bg-red-50 text-error" },
+  no_data: { key: null, cls: "bg-slate-50 text-muted" },
 };
 
 const SIS_PROVIDERS = [
@@ -29,16 +39,32 @@ const IMPORT_SOURCES = [
   { id: "sftp", name: "SFTP drop" },
 ] as const;
 
-type SchoolClass = { name: string; teacher: string; learners: string; mastery: string; iep: string; status: string };
+type SchoolClass = SchoolOverviewData["classes"][number];
 
-export function SchoolOverview() {
+const fmt = (n: number) => n.toLocaleString();
+const masteryLabel = (m: number | null) => (m === null ? "—" : `${m}% mastery`);
+
+/**
+ * School admin landing console. Every figure is REAL, fetched from the
+ * school-scoped `GET /admin/schools/:id/overview` endpoint (admin-svc
+ * school-overview) for the caller's own school id. SIS connect + roster import
+ * remain live actions. No mock/i18n fixture data.
+ */
+export function SchoolOverview({ schoolId }: { schoolId: string | null }) {
   const t = useTranslations("admin.school");
   const tcol = useTranslations("admin.cols");
+  const tc = useTranslations("common");
 
-  const kpiKeys = ["learners", "classes", "completion", "iep"] as const;
-  const kpiValues: Record<string, string> = { learners: "1,240", classes: "52", completion: "78%", iep: "142" };
-  const support = t.raw("support") as { label: string; count: string; color: string; pct: number }[];
-  const classes = t.raw("classes") as SchoolClass[];
+  const overview = useResult<SchoolOverviewData>(
+    () =>
+      schoolId
+        ? api.getSchoolOverview(schoolId)
+        : Promise.resolve({
+            status: "error",
+            error: { code: "NO_TENANT", message: "No school context", ref: "AIVO-NO-TENANT" },
+          } satisfies Result<SchoolOverviewData>),
+    [schoolId],
+  );
 
   const [sisOpen, setSisOpen] = React.useState(false);
   const [sisConnected, setSisConnected] = React.useState<string | null>(null);
@@ -46,96 +72,165 @@ export function SchoolOverview() {
   const [importQueued, setImportQueued] = React.useState(false);
   const [classesOpen, setClassesOpen] = React.useState(false);
 
+  const statusLabel = (status: string): string => {
+    const m = STATUS_MAP[status] ?? STATUS_MAP.no_data;
+    return m.key ? t(`classStatus.${m.key}`) : "No data";
+  };
+
+  const header = (
+    <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-primary">{t("scopeName")}</div>
+        <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
+        <div className="text-sm text-muted-faint">{t("sub")}</div>
+      </div>
+      <div className="flex flex-wrap items-center gap-2.5">
+        <button
+          type="button"
+          onClick={() => setSisOpen(true)}
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-[11px] border px-4 py-2.5 text-[13px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+            sisConnected ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-default bg-card text-primary hover:bg-surface",
+          )}
+        >
+          {sisConnected ? <Check className="size-4" aria-hidden /> : <Link2 className="size-4" aria-hidden />}
+          {sisConnected ? `Connected · ${sisConnected}` : "Connect SIS"}
+        </button>
+        <button
+          type="button"
+          onClick={() => setImportOpen(true)}
+          className="inline-flex items-center gap-1.5 rounded-[11px] bg-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        >
+          <Upload className="size-4" aria-hidden /> Import roster
+        </button>
+        <AdminAccountMenu defaultWorkspace={t("scopeName")} />
+      </div>
+    </div>
+  );
+
+  if (overview.status === "loading") {
+    return <div>{header}<Loading label={tc("states.loading")} /></div>;
+  }
+  if (overview.status === "error") {
+    return (
+      <div>
+        {header}
+        {schoolId ? (
+          <ErrorState
+            onRetry={overview.reload}
+            retryLabel={tc("actions.tryAgain")}
+            onGetHelp={() => undefined}
+            helpLabel={tc("actions.getHelp")}
+          />
+        ) : (
+          <EmptyState title={t("title")} body={t("sub")} />
+        )}
+        <ConnectSisModal open={sisOpen} onClose={() => setSisOpen(false)} onConnected={(name) => { setSisConnected(name); setSisOpen(false); }} />
+        <ImportRosterModal open={importOpen} onClose={() => setImportOpen(false)} onStarted={() => { setImportQueued(true); setImportOpen(false); }} />
+      </div>
+    );
+  }
+
+  const d = overview.data;
+  if (!d) {
+    return (
+      <div>
+        {header}
+        <ErrorState onRetry={overview.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />
+      </div>
+    );
+  }
+  const support = d.supportBreakdown.map((s, i) => ({
+    label: s.label,
+    count: s.count,
+    color: SUPPORT_COLORS[i % SUPPORT_COLORS.length],
+    pct: Math.round((s.count / Math.max(1, d.counts.learners)) * 100),
+  }));
+  const kpis = [
+    { label: t("kpi.learners"), value: fmt(d.counts.learners), sub: d.newLearners30d > 0 ? `+${fmt(d.newLearners30d)}` : null },
+    { label: t("kpi.classes"), value: fmt(d.counts.classes), sub: d.newClasses30d > 0 ? `+${fmt(d.newClasses30d)}` : null },
+    { label: t("kpi.completion"), value: `${d.completionRate}%`, sub: null },
+    { label: t("kpi.iep"), value: fmt(d.activeIepGoals), sub: null },
+  ];
+  const topClasses = d.classes.slice(0, 6);
+
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-primary">{t("scopeName")}</div>
-          <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
-          <div className="text-sm text-muted-faint">{t("sub")}</div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setSisOpen(true)}
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-[11px] border px-4 py-2.5 text-[13px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-              sisConnected ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-default bg-card text-primary hover:bg-surface",
-            )}
-          >
-            {sisConnected ? <Check className="size-4" aria-hidden /> : <Link2 className="size-4" aria-hidden />}
-            {sisConnected ? `Connected · ${sisConnected}` : "Connect SIS"}
-          </button>
-          <button
-            type="button"
-            onClick={() => setImportOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-[11px] bg-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-          >
-            <Upload className="size-4" aria-hidden /> Import roster
-          </button>
-          <AdminAccountMenu defaultWorkspace={t("scopeName")} />
-        </div>
-      </div>
+      {header}
 
       {importQueued && (
         <div className="mb-5 flex items-center gap-2 rounded-[12px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-[13px] font-bold text-emerald-700" role="status">
-          <Check className="size-4" aria-hidden /> Import started · {kpiValues.learners} students queued.
+          <Check className="size-4" aria-hidden /> Import started — students will appear as the roster sync completes.
         </div>
       )}
 
       <div className="mb-5 grid grid-cols-2 gap-3.5 xl:grid-cols-4">
-        {kpiKeys.map((k, i) => (
-          <div key={k} className="rounded-[16px] border border-default bg-card p-[18px]">
-            <div className="text-xs font-extrabold text-muted">{t(`kpi.${k}`)}</div>
-            <div className={cn("mt-1 font-heading text-[26px] font-bold", KPI_COLOR[i])}>{kpiValues[k]}</div>
-            <div className="text-[11.5px] font-bold text-muted-faint">{t(`kpiDelta.${k}`)}</div>
+        {kpis.map((k, i) => (
+          <div key={k.label} className="rounded-[16px] border border-default bg-card p-[18px]">
+            <div className="text-xs font-extrabold text-muted">{k.label}</div>
+            <div className={cn("mt-1 font-heading text-[26px] font-bold", KPI_COLOR[i])}>{k.value}</div>
+            {k.sub && <div className="text-[11.5px] font-bold text-emerald-600">{k.sub}</div>}
           </div>
         ))}
       </div>
 
       <div className="mb-5 grid gap-5 lg:grid-cols-[1fr_1fr]">
+        {/* support breakdown — real functioning-level distribution */}
         <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
           <div className="font-heading text-base font-bold text-ink">{t("supportTitle")}</div>
           <p className="mb-3.5 text-[13px] text-muted-faint">{t("supportSub")}</p>
-          <div className="flex flex-col gap-3.5">
-            {support.map((s) => (
-              <div key={s.label}>
-                <div className="mb-1 flex justify-between text-[13px]"><span className="font-bold text-ink">{s.label}</span><span className="font-extrabold" style={{ color: s.color }}>{s.count}</span></div>
-                <div className="h-2 overflow-hidden rounded-full bg-[#F1ECE2]"><div className="h-full rounded-full" style={{ width: `${s.pct}%`, background: s.color }} /></div>
-              </div>
-            ))}
-          </div>
+          {support.length === 0 ? (
+            <p className="py-6 text-center text-[13px] text-muted-faint">—</p>
+          ) : (
+            <div className="flex flex-col gap-3.5">
+              {support.map((s) => (
+                <div key={s.label}>
+                  <div className="mb-1 flex justify-between text-[13px]">
+                    <span className="font-bold text-ink">{s.label}</span>
+                    <span className="font-extrabold" style={{ color: s.color }}>{fmt(s.count)}</span>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-[#F1ECE2]"><div className="h-full rounded-full" style={{ width: `${s.pct}%`, background: s.color }} /></div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
+        {/* classes — real */}
         <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
           <div className="mb-3 flex items-center justify-between gap-3">
             <div className="font-heading text-base font-bold text-ink">{t("classesTitle")}</div>
-            <button type="button" onClick={() => setClassesOpen(true)} className="text-[13px] font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("viewAllClasses")}</button>
+            {d.classes.length > topClasses.length && (
+              <button type="button" onClick={() => setClassesOpen(true)} className="text-[13px] font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                {t("viewAllClasses")}
+              </button>
+            )}
           </div>
-          <div className="grid grid-cols-[1.4fr_1fr_0.7fr] gap-2 border-b border-subtle py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
-            <span>{tcol("classCol")}</span><span>{tcol("teacher")}</span><span>{tcol("status")}</span>
-          </div>
-          {classes.map((c) => (
-            <div key={c.name} className="grid grid-cols-[1.4fr_1fr_0.7fr] items-center gap-2 border-b border-subtle py-2.5 last:border-0">
-              <div><div className="text-[13px] font-extrabold text-ink">{c.name}</div><div className="text-[11px] text-muted-faint">{c.learners} · {c.mastery}</div></div>
-              <span className="truncate text-[12.5px] text-muted-strong">{c.teacher}</span>
-              <span className={cn("justify-self-start rounded-pill px-2 py-0.5 text-[10.5px] font-extrabold", CLASS_STATUS[c.status])}>{t(`classStatus.${c.status}`)}</span>
-            </div>
-          ))}
+          {topClasses.length === 0 ? (
+            <p className="py-6 text-center text-[13px] text-muted-faint">—</p>
+          ) : (
+            <>
+              <div className="grid grid-cols-[1.4fr_1fr_0.7fr] gap-2 border-b border-subtle py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+                <span>{tcol("classCol")}</span><span>{tcol("teacher")}</span><span>{tcol("status")}</span>
+              </div>
+              {topClasses.map((c) => (
+                <div key={c.id} className="grid grid-cols-[1.4fr_1fr_0.7fr] items-center gap-2 border-b border-subtle py-2.5 last:border-0">
+                  <div>
+                    <div className="text-[13px] font-extrabold text-ink">{c.name}</div>
+                    <div className="text-[11px] text-muted-faint">{fmt(c.learners)} · {masteryLabel(c.avgMastery)}</div>
+                  </div>
+                  <span className="truncate text-[12.5px] text-muted-strong">{c.teacherName ?? "—"}</span>
+                  <span className={cn("justify-self-start rounded-pill px-2 py-0.5 text-[10.5px] font-extrabold", (STATUS_MAP[c.status] ?? STATUS_MAP.no_data).cls)}>{statusLabel(c.status)}</span>
+                </div>
+              ))}
+            </>
+          )}
         </div>
       </div>
 
-      <ConnectSisModal
-        open={sisOpen}
-        onClose={() => setSisOpen(false)}
-        onConnected={(name) => { setSisConnected(name); setSisOpen(false); }}
-      />
-      <ImportRosterModal
-        open={importOpen}
-        onClose={() => setImportOpen(false)}
-        onStarted={() => { setImportQueued(true); setImportOpen(false); }}
-      />
-      <AllClassesModal open={classesOpen} onClose={() => setClassesOpen(false)} classes={classes} t={t} tcol={tcol} />
+      <ConnectSisModal open={sisOpen} onClose={() => setSisOpen(false)} onConnected={(name) => { setSisConnected(name); setSisOpen(false); }} />
+      <ImportRosterModal open={importOpen} onClose={() => setImportOpen(false)} onStarted={() => { setImportQueued(true); setImportOpen(false); }} />
+      <AllClassesModal open={classesOpen} onClose={() => setClassesOpen(false)} classes={d.classes} t={t} tcol={tcol} statusLabel={statusLabel} />
     </div>
   );
 }
@@ -249,13 +344,14 @@ function ImportRosterModal({ open, onClose, onStarted }: { open: boolean; onClos
 }
 
 function AllClassesModal({
-  open, onClose, classes, t, tcol,
+  open, onClose, classes, t, tcol, statusLabel,
 }: {
   open: boolean;
   onClose: () => void;
   classes: SchoolClass[];
   t: ReturnType<typeof useTranslations>;
   tcol: ReturnType<typeof useTranslations>;
+  statusLabel: (status: string) => string;
 }) {
   return (
     <Modal open={open} onClose={onClose} size="lg" title={t("classesTitle")} description={t("sub")}>
@@ -264,12 +360,15 @@ function AllClassesModal({
       </div>
       <div className="max-h-[52vh] overflow-y-auto">
         {classes.map((c) => (
-          <div key={c.name} className="grid grid-cols-[1.4fr_1fr_0.6fr_0.6fr_0.8fr] items-center gap-2 border-b border-subtle py-2.5 last:border-0">
-            <div><div className="text-[13px] font-extrabold text-ink">{c.name}</div><div className="text-[11px] text-muted-faint">{c.mastery}</div></div>
-            <span className="truncate text-[12.5px] text-muted-strong">{c.teacher}</span>
-            <span className="text-[12.5px] font-bold text-ink">{c.learners}</span>
-            <span className="text-[12.5px] text-muted-strong">{c.iep}</span>
-            <span className={cn("justify-self-start rounded-pill px-2 py-0.5 text-[10.5px] font-extrabold", CLASS_STATUS[c.status])}>{t(`classStatus.${c.status}`)}</span>
+          <div key={c.id} className="grid grid-cols-[1.4fr_1fr_0.6fr_0.6fr_0.8fr] items-center gap-2 border-b border-subtle py-2.5 last:border-0">
+            <div>
+              <div className="text-[13px] font-extrabold text-ink">{c.name}</div>
+              <div className="text-[11px] text-muted-faint">{masteryLabel(c.avgMastery)}</div>
+            </div>
+            <span className="truncate text-[12.5px] text-muted-strong">{c.teacherName ?? "—"}</span>
+            <span className="text-[12.5px] font-bold text-ink">{fmt(c.learners)}</span>
+            <span className="text-[12.5px] text-muted-strong">{fmt(c.iepLearners)}</span>
+            <span className={cn("justify-self-start rounded-pill px-2 py-0.5 text-[10.5px] font-extrabold", (STATUS_MAP[c.status] ?? STATUS_MAP.no_data).cls)}>{statusLabel(c.status)}</span>
           </div>
         ))}
       </div>
