@@ -103,6 +103,8 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.learners", href: "/admin/district/learners", icon: GraduationCap, roles: ["district_admin"] },
     { key: "admin.nav.staff", href: "/admin/district/staff", icon: Users, roles: ["district_admin"] },
     { key: "admin.nav.activity", href: "/admin/district/activity", icon: ClipboardList, roles: ["district_admin"] },
+    // School-admin console (scoped to the caller's school by the backend).
+    { key: "admin.nav.classes", href: "/admin/school/classes", icon: NotebookPen, roles: ["school_admin"] },
   ],
 };
 

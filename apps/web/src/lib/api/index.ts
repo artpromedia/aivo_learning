@@ -983,6 +983,24 @@ export const listDistrictActivity = (params: { page?: number; pageSize?: number;
     (w) => ({ items: w.activities ?? [], total: w.total ?? 0, page: w.page ?? 1, pageSize: w.pageSize ?? 30 }),
     identityBackendUnavailable,
   );
+
+// ---------- school console (admin-svc /admin/schools/:id/*, school-scoped) ----------
+export interface SchoolClassroomRow {
+  id: string;
+  schoolId: string;
+  name: string;
+  grade: string | null;
+  teacherIds: string[];
+  coTeacherIds: string[];
+  learnerIds: string[];
+}
+export const listSchoolClassrooms = (schoolId: string, params: { grade?: string } = {}) =>
+  viaService<{ classrooms: SchoolClassroomRow[]; total: number }, SchoolClassroomRow[]>(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/classrooms${districtQs(params)}`,
+    (w) => w.classrooms ?? [],
+    adminBackendUnavailable,
+  );
 export const runReports = (tid: ID) =>
   viaServiceWrite<{ started: boolean; count?: number }, { started: true }>(
     "reports", "/api/reports/run-all", { method: "POST", body: { tenantId: tid } },

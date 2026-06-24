@@ -2362,6 +2362,7 @@
       "schools": "Schools",
       "staff": "Staff & teachers",
       "activity": "Activity log",
+      "classes": "Classes",
       "billing": "Billing",
       "devices": "Devices",
       "integrations": "Integrations",
@@ -2775,6 +2776,13 @@
       ]
     },
     "school": {
+      "pages": {
+        "classesTitle": "Classes",
+        "classesSub": "Classes and sections in your school, with teacher and learner counts.",
+        "grade": "Grade",
+        "teachers": "Teachers",
+        "search": "Search…"
+      },
       "scopeName": "Lincoln Elementary",
       "title": "School Overview",
       "sub": "Classes, teachers, and learners at your school.",
