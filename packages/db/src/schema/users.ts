@@ -11,6 +11,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { userRoleEnum } from "./enums.js";
 import { tenants } from "./tenants.js";
+import { schools } from "./district.js";
 
 export const users = pgTable("users", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -32,7 +33,7 @@ export const users = pgTable("users", {
   deactivatedAt: timestamp("deactivated_at"),
   lastLoginAt: timestamp("last_login_at"),
   lastLoginIp: varchar("last_login_ip", { length: 45 }),
-  schoolId: uuid("school_id"),
+  schoolId: uuid("school_id").references(() => schools.id, { onDelete: "set null" }),
   lastDashboardVisit: timestamp("last_dashboard_visit"),
   /** Sprint 7: drives 365-day rotation enforcement for internal roles. */
   passwordChangedAt: timestamp("password_changed_at").defaultNow(),

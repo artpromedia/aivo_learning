@@ -26,7 +26,9 @@ async function adminAuth() {
     sub: "00000000-0000-0000-0000-000000000001",
     role: "SCHOOL_ADMIN",
     email: "admin@aivo.dev",
-    tenantId: null,
+    // A school admin's tenantId IS their school id; the school-scoped routes
+    // pin SCHOOL_ADMIN to their own school (IDOR guard, S-04).
+    tenantId: SCHOOL,
     name: "Test Admin",
   } as any);
   return { Authorization: `Bearer ${token}` };
@@ -90,6 +92,68 @@ test("classroom CRUD + roster persists through the injected store", async () => 
   }
 });
 
+test("classroom roster GET resolves names + counts (empty roster, no db)", async () => {
+  const store = new InMemoryClassroomStore();
+  await store.insert({
+    id: "cls_r",
+    schoolId: SCHOOL,
+    name: "Room R",
+    grade: "3",
+    teacherIds: [],
+    coTeacherIds: [],
+    learnerIds: [],
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  });
+  const app = Fastify({ logger: false });
+  registerClassroomRoutes(app, noopDb, store);
+  await app.ready();
+  const headers = await adminAuth();
+  try {
+    const res = await app.inject({
+      method: "GET",
+      url: `/admin/schools/${SCHOOL}/classrooms/cls_r/roster`,
+      headers,
+    });
+    assert.equal(res.statusCode, 200);
+    const body = res.json() as {
+      name: string;
+      grade: string | null;
+      teachers: unknown[];
+      coTeachers: unknown[];
+      learners: unknown[];
+      counts: { learners: number; teachers: number };
+    };
+    assert.equal(body.name, "Room R");
+    assert.equal(body.grade, "3");
+    assert.deepEqual(body.teachers, []);
+    assert.deepEqual(body.coTeachers, []);
+    assert.deepEqual(body.learners, []);
+    assert.deepEqual(body.counts, { learners: 0, teachers: 0 });
+
+    // A classroom that is not in the caller's school is 404 on the roster too.
+    await store.insert({
+      id: "cls_other",
+      schoolId: "other-school",
+      name: "Elsewhere",
+      grade: null,
+      teacherIds: [],
+      coTeacherIds: [],
+      learnerIds: [],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
+    const notFound = await app.inject({
+      method: "GET",
+      url: `/admin/schools/${SCHOOL}/classrooms/cls_other/roster`,
+      headers,
+    });
+    assert.equal(notFound.statusCode, 404);
+  } finally {
+    await app.close();
+  }
+});
+
 test("classroom routes reject a cross-school id with 404", async () => {
   const store = new InMemoryClassroomStore();
   await store.insert({
@@ -114,6 +178,31 @@ test("classroom routes reject a cross-school id with 404", async () => {
       headers,
     });
     assert.equal(res.statusCode, 404);
+  } finally {
+    await app.close();
+  }
+});
+
+test("classroom routes refuse a SCHOOL_ADMIN from another school (403 IDOR guard, S-04)", async () => {
+  const store = new InMemoryClassroomStore();
+  const app = Fastify({ logger: false });
+  registerClassroomRoutes(app, noopDb, store);
+  await app.ready();
+  // Token scoped to a DIFFERENT school than the one in the URL.
+  const otherToken = await signJWT({
+    sub: "00000000-0000-0000-0000-000000000002",
+    role: "SCHOOL_ADMIN",
+    email: "other@aivo.dev",
+    tenantId: "other-school",
+  } as any);
+  try {
+    const res = await app.inject({
+      method: "GET",
+      url: `/admin/schools/${SCHOOL}/classrooms`,
+      headers: { Authorization: `Bearer ${otherToken}` },
+    });
+    assert.equal(res.statusCode, 403);
+    assert.equal((res.json() as any).error, "forbidden_cross_tenant");
   } finally {
     await app.close();
   }

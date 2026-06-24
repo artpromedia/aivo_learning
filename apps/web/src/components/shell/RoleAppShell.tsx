@@ -8,7 +8,7 @@ import { roleLabelKey, roleSettings } from "@/lib/auth/roles";
 import { Avatar } from "@/components/primitives/Avatar";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { Sidebar } from "./Sidebar";
-import type { NavGroup } from "./nav-config";
+import { navItemsForRole, type NavGroup } from "./nav-config";
 
 export interface RoleAppShellProps {
   navGroup: NavGroup;
@@ -24,7 +24,7 @@ export async function RoleAppShell({ navGroup, user, areaLabel, children }: Role
 
   return (
     <div className="min-h-screen bg-canvas lg:flex">
-      <Sidebar navGroup={navGroup} />
+      <Sidebar navGroup={navGroup} items={navItemsForRole(navGroup, user.role)} />
       <div className="flex min-h-screen flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-default bg-card/85 px-5 backdrop-blur sm:px-6">
           <span className="font-heading text-lg font-bold text-ink">{areaLabel}</span>

@@ -1,106 +1,235 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
-import type { AdminTenant } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
+import type { DistrictOverview as DistrictOverviewData, DistrictIepSummary } from "@/lib/api";
+import type { Result } from "@/lib/contracts/types";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
+import { EmptyState } from "@/components/states/EmptyState";
 import { AdminAccountMenu } from "./AdminAccountMenu";
 
-const KPI_COLOR = ["text-teal-600", "text-teal-600", "text-amber-600", "text-indigo-500", "text-sky-600"];
+const KPI_COLOR = ["text-teal-600", "text-teal-600", "text-amber-600", "text-sky-600"];
 
-export function DistrictOverview() {
+const fmt = (n: number) => n.toLocaleString();
+
+function relTime(iso: string): string {
+  const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.round(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  return `${Math.round(hrs / 24)}d ago`;
+}
+
+/**
+ * District admin landing console. Every figure is REAL, fetched from the
+ * tenant-scoped `GET /admin/districts/:id/overview` endpoint (admin-svc
+ * district-overview) for the caller's own district id. No mock/i18n fixtures.
+ */
+export function DistrictOverview({ districtId }: { districtId: string | null }) {
   const t = useTranslations("admin.district");
-  const ts = useTranslations("admin.status");
-  const tcol = useTranslations("admin.cols");
+  const tp = useTranslations("admin.district.pages");
   const tc = useTranslations("common");
-  const tenants = useResult(() => api.listTenants(), []);
+  const tcol = useTranslations("admin.cols");
 
-  const kpiKeys = ["schools", "learners", "pilots", "setup", "compliance"] as const;
-  const kpiValues: Record<string, string> = { schools: "24", learners: "8,900", pilots: "3", setup: "80%", compliance: "96%" };
-  const steps = t.raw("steps") as { title: string; desc: string; detail: string; done: boolean }[];
-  const activity = t.raw("activity") as { emoji: string; text: string; time: string }[];
-  const schools = (tenants.data ?? []).filter((x: AdminTenant) => x.type === "School");
+  const overview = useResult<DistrictOverviewData>(
+    () =>
+      districtId
+        ? api.getDistrictOverview(districtId)
+        : Promise.resolve({
+            status: "error",
+            error: { code: "NO_TENANT", message: "No district context", ref: "AIVO-NO-TENANT" },
+          } satisfies Result<DistrictOverviewData>),
+    [districtId],
+  );
+
+  // IEP compliance posture for the at-a-glance card. Tenant-scoped by the
+  // caller's token; independent of the overview fetch so a failure here never
+  // blocks the landing page (the card simply collapses to its header + link).
+  const iep = useResult<DistrictIepSummary>(
+    () =>
+      districtId
+        ? api.getDistrictIepSummary()
+        : Promise.resolve({
+            status: "error",
+            error: { code: "NO_TENANT", message: "No district context", ref: "AIVO-NO-TENANT" },
+          } satisfies Result<DistrictIepSummary>),
+    [districtId],
+  );
+
+  const header = (
+    <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-teal-600">{t("scopeName")}</div>
+        <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
+        <div className="text-sm text-muted-faint">{t("sub")}</div>
+      </div>
+      <AdminAccountMenu defaultWorkspace={t("scopeName")} />
+    </div>
+  );
+
+  if (overview.status === "loading") {
+    return <div>{header}<Loading label={tc("states.loading")} /></div>;
+  }
+  if (overview.status === "error") {
+    return (
+      <div>
+        {header}
+        {districtId ? (
+          <ErrorState
+            onRetry={overview.reload}
+            retryLabel={tc("actions.tryAgain")}
+            onGetHelp={() => undefined}
+            helpLabel={tc("actions.getHelp")}
+          />
+        ) : (
+          <EmptyState title={t("title")} body={t("sub")} />
+        )}
+      </div>
+    );
+  }
+
+  const d = overview.data;
+  if (!d) {
+    return (
+      <div>
+        {header}
+        <ErrorState onRetry={overview.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />
+      </div>
+    );
+  }
+  const ieps = iep.status === "success" ? iep.data : undefined;
+  const stepLabels = (t.raw("steps") as Array<{ title: string; desc: string }>) ?? [];
+  // Reuse the localized step copy, but bind done-state/detail to REAL signals.
+  const setupReal = [
+    { done: d.setupSignals.schoolsCount > 0, detail: fmt(d.setupSignals.schoolsCount) },
+    { done: d.setupSignals.adminsCount > 0, detail: fmt(d.setupSignals.adminsCount) },
+    { done: d.setupSignals.rosteringCount > 0, detail: fmt(d.setupSignals.rosteringCount) },
+    { done: d.setupSignals.brandingDone, detail: d.setupSignals.brandingDone ? "✓" : "—" },
+  ];
+  const setupDone = setupReal.filter((s) => s.done).length;
+  const setupPct = Math.round((setupDone / setupReal.length) * 100);
+
+  const kpis = [
+    { label: t("kpi.schools"), value: fmt(d.schools.total), sub: d.schools.delta30d > 0 ? `+${fmt(d.schools.delta30d)}` : null },
+    { label: t("kpi.learners"), value: fmt(d.learners.total), sub: d.learners.delta30d > 0 ? `+${fmt(d.learners.delta30d)}` : null },
+    { label: t("kpi.pilots"), value: fmt(d.pilots.activeTotal), sub: d.pilots.delta30d > 0 ? `+${fmt(d.pilots.delta30d)}` : null },
+    { label: t("kpi.compliance"), value: `${d.compliance.score}%`, sub: d.compliance.band },
+  ];
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-teal-600">{t("scopeName")}</div>
-          <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
-          <div className="text-sm text-muted-faint">{t("sub")}</div>
-        </div>
-        <AdminAccountMenu defaultWorkspace={t("scopeName")} />
-      </div>
+      {header}
 
-      <div className="mb-5 grid gap-3.5 sm:grid-cols-3 xl:grid-cols-5">
-        {kpiKeys.map((k, i) => (
-          <div key={k} className="rounded-[16px] border border-default bg-card p-[18px]">
-            <div className="text-xs font-extrabold text-muted">{t(`kpi.${k}`)}</div>
-            <div className={cn("mt-1 font-heading text-[26px] font-bold", KPI_COLOR[i])}>{kpiValues[k]}</div>
-            <div className="text-[11.5px] font-bold text-emerald-600">{t(`kpiDelta.${k}`)}</div>
+      <div className="mb-5 grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+        {kpis.map((k, i) => (
+          <div key={k.label} className="rounded-[16px] border border-default bg-card p-[18px]">
+            <div className="text-xs font-extrabold text-muted">{k.label}</div>
+            <div className={cn("mt-1 font-heading text-[26px] font-bold", KPI_COLOR[i])}>{k.value}</div>
+            {k.sub && <div className="text-[11.5px] font-bold text-emerald-600">{k.sub}</div>}
           </div>
         ))}
       </div>
 
+      {/* IEP compliance — real posture, links to the full console */}
+      <div className="mb-5 rounded-[18px] border border-default bg-card p-5 shadow-card">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <div className="font-heading text-base font-bold text-ink">{t("iepCardTitle")}</div>
+          <Link
+            href="/admin/district/iep"
+            className="shrink-0 text-[13px] font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            {t("iepCardLink")} →
+          </Link>
+        </div>
+        {iep.status === "loading" && <Loading label={tc("states.loading")} card={false} />}
+        {ieps && (
+          <div className="grid gap-3.5 sm:grid-cols-3">
+            {[
+              { label: tp("activeIeps"), value: ieps.active, tone: "text-ink" },
+              { label: tp("dueIn30"), value: ieps.reviewsDueIn30Days, tone: "text-amber-600" },
+              { label: tp("overdueReviews"), value: ieps.overdue, tone: "text-red-600" },
+            ].map((s) => (
+              <div key={s.label} className="rounded-[14px] border border-subtle bg-surface p-3.5">
+                <div className="text-xs font-extrabold text-muted">{s.label}</div>
+                <div className={cn("mt-0.5 font-heading text-[22px] font-bold", s.tone)}>{fmt(s.value)}</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
       <div className="grid gap-5 lg:grid-cols-2">
-        {/* setup progress */}
+        {/* setup progress — real signals */}
         <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
           <div className="mb-1 flex items-center justify-between">
             <div className="font-heading text-base font-bold text-ink">{t("setupTitle")}</div>
-            <span className="text-[13px] font-bold text-muted">{t("setupCount")}</span>
+            <span className="text-[13px] font-bold text-muted">{setupDone}/{setupReal.length}</span>
           </div>
           <p className="mb-3 text-[13px] text-muted">{t("setupSub")}</p>
-          <div className="mb-4 h-2 overflow-hidden rounded-full bg-[#F1ECE2]"><div className="h-full rounded-full bg-teal-500" style={{ width: "80%" }} /></div>
+          <div className="mb-4 h-2 overflow-hidden rounded-full bg-[#F1ECE2]">
+            <div className="h-full rounded-full bg-teal-500" style={{ width: `${setupPct}%` }} />
+          </div>
           <div className="flex flex-col gap-2.5">
-            {steps.map((s) => (
-              <div key={s.title} className="flex items-center gap-3">
-                <span className={cn("grid size-6 shrink-0 place-items-center rounded-full", s.done ? "bg-emerald-100" : "bg-slate-100")}>
-                  {s.done ? <Check className="size-3.5 text-emerald-600" strokeWidth={2.6} aria-hidden /> : <span className="size-2 rounded-full bg-slate-300" />}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="text-[13px] font-extrabold text-ink">{s.title}</div>
-                  <div className="text-xs text-muted-faint">{s.desc}</div>
+            {stepLabels.map((s, i) => {
+              const real = setupReal[i] ?? { done: false, detail: "" };
+              return (
+                <div key={s.title} className="flex items-center gap-3">
+                  <span className={cn("grid size-6 shrink-0 place-items-center rounded-full", real.done ? "bg-emerald-100" : "bg-slate-100")}>
+                    {real.done ? <Check className="size-3.5 text-emerald-600" strokeWidth={2.6} aria-hidden /> : <span className="size-2 rounded-full bg-slate-300" />}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[13px] font-extrabold text-ink">{s.title}</div>
+                    <div className="text-xs text-muted-faint">{s.desc}</div>
+                  </div>
+                  <span className="text-xs font-bold text-muted-strong">{real.detail}</span>
                 </div>
-                <span className="text-xs font-bold text-muted-strong">{s.detail}</span>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
-        {/* recent activity */}
+        {/* recent activity — real */}
         <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
           <div className="mb-3 font-heading text-base font-bold text-ink">{t("activityTitle")}</div>
-          <div className="flex flex-col gap-2.5">
-            {activity.map((a) => (
-              <div key={a.text} className="flex items-start gap-3 border-b border-subtle py-2.5 last:border-0">
-                <span className="text-lg">{a.emoji}</span>
-                <div className="min-w-0 flex-1"><div className="text-[13px] font-semibold text-ink">{a.text}</div><div className="text-xs text-muted-faint">{a.time}</div></div>
-              </div>
-            ))}
-          </div>
+          {d.recentActivity.length === 0 ? (
+            <p className="py-6 text-center text-[13px] text-muted-faint">—</p>
+          ) : (
+            <div className="flex flex-col gap-2.5">
+              {d.recentActivity.map((a) => (
+                <div key={a.id} className="flex items-start gap-3 border-b border-subtle py-2.5 last:border-0">
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[13px] font-semibold text-ink">{a.title}</div>
+                    {a.subtitle && <div className="text-xs text-muted-faint">{a.subtitle}</div>}
+                  </div>
+                  <span className="shrink-0 text-xs text-muted-faint">{relTime(a.createdAt)}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* schools table */}
+      {/* learners by school — real */}
       <div className="mt-5 rounded-[18px] border border-default bg-card p-5 shadow-card">
         <div className="mb-3 font-heading text-base font-bold text-ink">{t("schoolsTitle")}</div>
-        {tenants.status === "loading" && <Loading label={tc("states.loading")} card={false} />}
-        {tenants.status === "error" && <ErrorState onRetry={tenants.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />}
-        {tenants.status === "success" && (
+        {d.learnersBySchool.slices.length === 0 ? (
+          <EmptyState title={t("schoolsTitle")} body={t("schoolsSub")} />
+        ) : (
           <>
-            <div className="grid grid-cols-[2fr_1fr_1fr] gap-2.5 border-b border-subtle py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
-              <span>{tcol("school")}</span><span>{tcol("learners")}</span><span>{tcol("status")}</span>
+            <div className="grid grid-cols-[2fr_1fr] gap-2.5 border-b border-subtle py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+              <span>{tcol("school")}</span>
+              <span>{tcol("learners")}</span>
             </div>
-            {schools.map((s) => (
-              <div key={s.id} className="grid grid-cols-[2fr_1fr_1fr] items-center gap-2.5 border-b border-subtle py-3 last:border-0">
+            {d.learnersBySchool.slices.map((s) => (
+              <div key={s.schoolId} className="grid grid-cols-[2fr_1fr] items-center gap-2.5 border-b border-subtle py-3 last:border-0">
                 <span className="text-[13.5px] font-extrabold text-ink">{s.name}</span>
-                <span className="text-[13px] font-bold text-ink">{s.learners}</span>
-                <span className={cn("text-[12px] font-extrabold", s.status === "live" ? "text-emerald-600" : "text-amber-600")}>{ts(s.status)}</span>
+                <span className="text-[13px] font-bold text-ink">{fmt(s.learners)}</span>
               </div>
             ))}
           </>

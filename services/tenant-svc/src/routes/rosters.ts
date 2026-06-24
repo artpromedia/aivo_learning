@@ -7,6 +7,8 @@ import {
   type RosterImporterStores,
 } from "../services/roster-importer.js";
 import { importRosterPersistent } from "../persistence.js";
+import { enforceTenantPolicy } from "../lib/enforce-tenant-policy.js";
+import { decideRosterAccess } from "../services/tenant-policy.js";
 
 const STORES: RosterImporterStores = createRosterImporterStores();
 
@@ -26,6 +28,8 @@ export function getRosterStoresForTest(): RosterImporterStores {
 
 export function registerRosterRoutes(app: FastifyInstance, db?: any): void {
   app.post<{ Body: ImportPayload }>("/api/rosters/import", async (request, reply) => {
+    // Per-route role authorization (school/district/platform admin or service).
+    if (!enforceTenantPolicy(request, reply, decideRosterAccess)) return;
     if (!request.body?.districtId) {
       return reply.code(400).send({ error: "districtId is required" });
     }

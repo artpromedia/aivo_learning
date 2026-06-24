@@ -55,9 +55,19 @@ async function requireSchoolAdmin(
       sub: string;
       role: string;
       email?: string;
+      tenantId?: string;
     };
     if (!ALLOWED_ROLES.has(payload.role)) {
       reply.code(403).send({ error: "forbidden", required_roles: [...ALLOWED_ROLES] });
+      return null;
+    }
+    // Tenant/school scoping (closes IDOR S-04): non-PLATFORM admins are pinned
+    // to their own school — the `:schoolId` path param must equal the caller's
+    // tenantId. PLATFORM_ADMIN is intentionally allowed cross-tenant. Mirrors
+    // school-overview.ts so every school-scoped admin route enforces the same.
+    const scopedSchoolId = (req.params as { schoolId?: string } | undefined)?.schoolId;
+    if (payload.role !== "PLATFORM_ADMIN" && scopedSchoolId && payload.tenantId !== scopedSchoolId) {
+      reply.code(403).send({ error: "forbidden_cross_tenant" });
       return null;
     }
     return payload;

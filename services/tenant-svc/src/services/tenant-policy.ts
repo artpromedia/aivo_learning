@@ -23,6 +23,25 @@ export function decideRosterAccess(role: TenantRole | undefined): TenantPolicyDe
   }
 }
 
+/**
+ * Provisioning the tenant hierarchy (create district / school / class) is an
+ * administrative action. School admins are intentionally NOT permitted here
+ * (they manage rosters within their own school via `decideRosterAccess`, not
+ * the district/school topology). The `service` principal is allowed for
+ * SIS/roster automation.
+ */
+export function decideTenantProvisioning(role: TenantRole | undefined): TenantPolicyDecision {
+  if (!role) return { allowed: false, reason: "missing_role" };
+  switch (role) {
+    case "district_admin":
+    case "platform_admin":
+    case "service":
+      return { allowed: true, reason: "ok" };
+    default:
+      return { allowed: false, reason: `role_${role}_cannot_provision_tenant` };
+  }
+}
+
 export function decideDistrictAnalyticsAccess(role: TenantRole | undefined): TenantPolicyDecision {
   if (canViewDistrictAnalytics(role)) {
     return { allowed: true, reason: "ok" };

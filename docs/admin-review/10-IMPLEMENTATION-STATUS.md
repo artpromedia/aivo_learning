@@ -1,0 +1,113 @@
+# Implementation Status — As Built
+
+This doc records what has actually shipped against the plan in
+[`07-IMPLEMENTATION-ROADMAP.md`](./07-IMPLEMENTATION-ROADMAP.md) and
+[`09-PRIORITIZED-BACKLOG.md`](./09-PRIORITIZED-BACKLOG.md). It is the source of
+truth for "what's done vs. deferred"; the other docs describe the plan, this
+one describes reality.
+
+All work landed on branch `claude/jolly-rubin-332lda`. Maturity terms use the
+legend from the [README](./README.md).
+
+## Headline
+
+The **district admin console is now FULLY-WIRED end-to-end** — every page reads
+real, tenant-scoped data through the BFF → identity-svc / admin-svc → Postgres,
+with loading / error / empty states and graceful degradation when a backend is
+unavailable. Security gaps called out in the gap analysis (unauthenticated
+content-CMS, cross-tenant IDOR, missing tenant-svc RBAC, prod step-up guards)
+are closed. No admin landing renders mock/fixture data — a lint guardrail
+enforces it.
+
+The **school admin console** now surfaces every real school-scoped admin-svc
+endpoint — classes (with a roster detail that resolves names), reports,
+notifications, and a learner-import wizard — on top of the wired school
+overview; the one data source that is estimated (reports) is surfaced honestly
+with a disclosure banner and per-result badge.
+
+The **platform console** gains an impersonation audit view (the
+previously-unconsumed history endpoint), and admin RBAC is now proven
+end-to-end by a deny-by-default spec in the API E2E harness.
+
+## Phase 1 — Security hardening — DONE (`9dbf5ea`)
+
+| Ticket | What shipped |
+| --- | --- |
+| P1-01 | `admin-svc` content-cms routes (5) now require `PLATFORM_ADMIN`; added a prod auth safety-net assertion |
+| P1-02 | `tenant-svc` rosters/districts/schools/classes now role-gated via `enforceTenantPolicy` (reads `enterpriseContext.actorRole`) |
+| P1-04 | Closed cross-tenant **IDOR** on school-scoped admin-svc routes — non-platform admins are pinned to their own `schoolId` (classrooms, learner-import, notifications, reports) |
+| P1-05 | `assertAdminEnterpriseProdGuards` logs CRITICAL (and can hard-fail) when STEP_UP_AUTH / DELEGATED_ADMIN_RBAC_V2 are off in prod; wired into admin-svc + identity-svc boot |
+| P1-13 | **Anti-mock lint guardrail** (`check-admin-no-mock.mjs`, wired into `pnpm lint`) — fails CI if a guarded admin landing reintroduces hardcoded metric literals or `t.raw()` data |
+
+## Phase 2 — Overview wiring — DONE (`aa3ee7c`)
+
+| Ticket | What shipped |
+| --- | --- |
+| P2-01 | `DistrictOverview` reads real `GET /admin/districts/:id/overview` (KPIs, setup signals, recent activity, learners-by-school) — was hardcoded |
+| P2-07 | `SchoolOverview` reads real `GET /admin/schools/:id/overview` — was hardcoded |
+
+## District console — DONE (Increments 1, 3, 5, 6, 7, 8, 9, 10, 11)
+
+Routes under `apps/web/src/app/admin/district/*`, gated to `district_admin` /
+`platform_admin` by the district `layout.tsx`; every backend route re-checks
+role + tenant scope.
+
+| Increment | Page(s) | Real source (identity-svc, tenant-scoped) | Status |
+| --- | --- | --- | --- |
+| 1 (`65685c7`) | schools / learners / staff / activity **lists** (search, pagination) | `/api/district/{schools,learners,staff,activity}` | FULLY-WIRED |
+| 3 (`9f2e19b`) | school **detail** | `/api/district/schools/:id` | FULLY-WIRED |
+| 5 (`03d7912`) | learner **detail** | `/api/district/learners/:id` | FULLY-WIRED |
+| 6 (`b13de4d`) | staff **detail** (school assignments) | `/api/district/staff/:id` | FULLY-WIRED |
+| 4 (`c3cccf0`) | — (backend) de-stubbed engagement analytics | `/api/district/analytics/engagement` over `lessonSessions` (30d) | FULLY-WIRED |
+| 7 (`67e8e8f`) | **analytics** (engagement KPIs + functioning-level cohorts) | `/api/district/analytics/{engagement,cohorts}` | FULLY-WIRED |
+| 8 (`26187df`) | **IEP & compliance** (summary tiles + learner roster) | `/api/district/iep/{summary,learners}` | FULLY-WIRED |
+| 11 (`78082b7`) | IEP **evaluations-in-progress** drill-down | `/api/district/iep/evaluations-in-progress` | FULLY-WIRED |
+| 9 (`e56c38e`) | **interventions** (MTSS/RTI tiers + status filter) | `/api/district/interventions` | FULLY-WIRED |
+| 10 (`12eb71e`) | district landing **IEP compliance card** (links to console) | `/api/district/iep/summary` | FULLY-WIRED |
+
+Route-auth coverage for the newly-surfaced IEP + interventions endpoints was
+added to the district smoke test (`b1dc6f1`).
+
+## School console — Increments 2, 12, 13, 14
+
+Routes under `apps/web/src/app/admin/school/*`, gated to `school_admin` /
+`platform_admin` by the school `layout.tsx`; the backend pins non-platform
+admins to their own school (the Phase-1 IDOR fix). Every real school-scoped
+admin-svc endpoint is now surfaced.
+
+| Increment | Page | Real source (admin-svc, school-scoped) | Status |
+| --- | --- | --- | --- |
+| 2 (`930fd40`) | **classes** | `GET /admin/schools/:id/classrooms` | FULLY-WIRED |
+| 12 (`06740fe`) | **reports** (catalog + parameterized run) | `GET /admin/schools/:id/reports`, `POST .../run` | FULLY-WIRED *(results are backend-tagged `estimated`; surfaced with a disclosure banner + per-result badge, never presented as authoritative)* |
+| 13 (`18587b5`) | **notifications** (event × role → email matrix) | `GET`/`PUT /admin/schools/:id/notifications` (Postgres, audited) | FULLY-WIRED |
+| 14 (`895cd87`) | **learner import** (validate → preview → run → poll) | `POST .../learners/import/{validate,run}`, `GET .../import/:jobId` | FULLY-WIRED |
+| 16 (`4a6a748`) | **classroom roster** (detail with resolved names) | new `GET /admin/schools/:id/classrooms/:id/roster` (resolves learner/teacher IDs → names) | FULLY-WIRED |
+
+## Platform console & QA — Increments 16–18
+
+| Increment | What shipped |
+| --- | --- |
+| 16 (`4a6a748`) | **Classroom roster** — new admin-svc endpoint resolves a classroom's learner/teacher IDs to names (school-pinned, IDOR-safe); classes list rows now link to a detail page. DB-free roster test added. |
+| 17 (`cfcbfcd`) | **Impersonation audit console** (platform admin) — surfaces the previously-unconsumed `GET /api/impersonation/history`: who acted as whom, reason + justification ticket, read-only vs read-write access, timing, and active/ended status. `PlatformGate`-protected. *(Actor/subject are IDs; resolving to names needs a backend join — a documented follow-up.)* |
+| 18 (`c1e45a0`) | **Admin RBAC E2E** — extends the black-box API E2E harness (`e2e/`, no browser) with a deny-by-default spec over the district + impersonation surfaces: an unauthenticated request never returns 2xx. Verified passing in-environment (8 pass; 15 full-stack assertions env-gated behind `E2E_ADMIN_FULL_STACK=1`). |
+
+## Deferred / not done (with rationale)
+
+| Item | Why deferred |
+| --- | --- |
+| **Impersonation actor/subject name resolution** | The audit console (Inc 17) shows actor/subject UUIDs; resolving them to names means a `users` join inside the security-sensitive `/api/impersonation/history` handler. Additive and low-risk, but left as a follow-up to keep that endpoint change reviewable on its own. |
+| **Shared `@aivo/admin-*` package extraction** | The district/school pages share row/detail/table patterns; extracting them is a refactor with no user-visible change. Worth doing now the surface has stopped growing. |
+
+## Backend de-stubs & migrations — Increment 15 + DB
+
+| Item | What shipped |
+| --- | --- |
+| **`analytics/mastery` de-stub** (`b2ae353`) | Defined the v1 mastery metric (mean of each completed session's `masteryAfter` skill scores, 0–1 scale, rolled up by subject / grade / school over a 90-day window) in a pure, unit-tested `aggregateMastery` helper; the handler joins `lessonSessions → learners → schools` and aggregates in JS. Surfaced on the district analytics page (mastery bars banded by level). The unit test caught a real `Number(null)===0` bug. |
+| **Canonical schools FK migration** | Authored `drizzle/0129_canonical_schools_fk.sql` (journaled) + added `.references(() => schools.id, { onDelete: "set null" })` to `learners.school_id` and `users.school_id`. The migration is **safe and idempotent**: it NULLs orphaned `school_id` values, then adds the FK as `NOT VALID` (fast, no full scan; enforces all new writes immediately). **DBA follow-up:** run `ALTER TABLE … VALIDATE CONSTRAINT …` once in a low-traffic window (commands in the migration header) to validate existing rows — orphans are already cleaned, so it will succeed. `packages/db` type-checks with the new FK; the cyclic schema import is handled by Drizzle's reference thunks. |
+
+## Verification run on every increment
+
+- `pnpm exec tsc --noEmit` — 0 errors across `apps/web`
+- `node scripts/check-admin-no-mock.mjs` — anti-mock guardrail
+- i18n key-resolution (all `t(...)` keys resolve in `en.json`); new keys added
+  to `en.json` only (locales fall back), so the i18n coverage test stays green

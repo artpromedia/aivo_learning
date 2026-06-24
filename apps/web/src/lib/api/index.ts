@@ -71,6 +71,10 @@ function statusBackendUnavailable<T>(): Promise<Result<T>> {
   return unavailable<T>("STATUS_BACKEND_UNAVAILABLE", "Status backend is unavailable.", "AIVO-STATUS-503");
 }
 
+function identityBackendUnavailable<T>(): Promise<Result<T>> {
+  return unavailable<T>("IDENTITY_BACKEND_UNAVAILABLE", "Identity backend is unavailable.", "AIVO-IDENTITY-503");
+}
+
 /**
  * Phase-3 real-backend call. The enterprise surfaces (IEP, progress, integrations, trust,
  * content) are wired to the Next route handlers under /api/**; the server returns the same
@@ -809,6 +813,31 @@ export const onboardEnterprise = (d: unknown) =>
 // not a single api call: it runs identity-svc step-up initiate → verify → impersonation start
 // (enforcing step-up MFA + the RBAC matrix + consent) via lib/api/stepup.ts. There is deliberately
 // no `impersonateUser()` shortcut here — a one-shot stub would bypass that security gate.
+//
+// Read-only audit of all impersonation sessions (platform_admin sees every
+// session; the backend scopes others to their own). Powers the audit console.
+export interface ImpersonationSessionRecord {
+  id: string;
+  actorId: string;
+  subjectId: string;
+  tenantId: string;
+  startedAt: string;
+  endsAt: string;
+  endedAt: string | null;
+  reason: string;
+  allowWrites: boolean;
+  consentBasis: string | null;
+  ip: string | null;
+  ua: string | null;
+  justificationTicketId: string | null;
+}
+export const getImpersonationHistory = () =>
+  viaService<{ sessions: ImpersonationSessionRecord[] }, { sessions: ImpersonationSessionRecord[] }>(
+    "identity",
+    "/api/impersonation/history",
+    (w) => w,
+    identityBackendUnavailable,
+  );
 export const addSchool = (d: unknown) =>
   viaServiceWrite<unknown, { added: true }>("admin", "/api/admin/overview/schools", { method: "POST", body: d ?? {} }, () => ({ added: true }), adminBackendUnavailable);
 export const addTeacher = (d: unknown) =>
@@ -832,6 +861,568 @@ export const listFeatureFlags = () =>
   viaService<AdminFlag[], AdminFlag[]>("admin", "/api/admin/overview/flags", (w) => w, adminBackendUnavailable);
 export const getAdminActivity = () =>
   viaService<number[], number[]>("admin", "/api/admin/overview/activity", (w) => w, adminBackendUnavailable);
+
+// Role-scoped overview read models (admin-svc district-overview/school-overview).
+// These are REAL, tenant-scoped aggregates — the backend pins a non-platform
+// admin to their own tenant, so the caller passes their OWN tenant/school id
+// (the BFF forwards the caller's identity token; a mismatched id is refused).
+export interface DistrictOverview {
+  districtId: string;
+  districtName: string;
+  generatedAt: string;
+  windowDays: number;
+  schools: { total: number; delta30d: number };
+  learners: { total: number; delta30d: number };
+  pilots: {
+    activeTotal: number;
+    delta30d: number;
+    list: Array<{
+      id: string;
+      name: string;
+      status: string;
+      learners: number;
+      leadSchool: string | null;
+      extraSchools: number;
+    }>;
+  };
+  compliance: { score: number; band: string };
+  setupSignals: {
+    schoolsCount: number;
+    adminsCount: number;
+    rosteringCount: number;
+    brandingDone: boolean;
+  };
+  trend: Array<{ day: string; mastery: number; onTrack: number; atRisk: number; needsSupport: number }>;
+  hasTrend: boolean;
+  learnersBySchool: { total: number; slices: Array<{ schoolId: string; name: string; learners: number }> };
+  recentActivity: Array<{ id: string; title: string; icon: string; subtitle: string | null; createdAt: string }>;
+  schoolsNotRostered: number;
+}
+
+export interface SchoolOverview {
+  schoolId: string;
+  generatedAt: string;
+  windowDays: number;
+  counts: { learners: number; teachers: number; classes: number };
+  completionRate: number;
+  activeIepGoals: number;
+  newLearners30d: number;
+  newClasses30d: number;
+  supportBreakdown: Array<{ label: string; count: number }>;
+  termTrend: Array<{ day: string; completionRate: number }>;
+  classes: Array<{
+    id: string;
+    name: string;
+    grade: string | null;
+    teacherName: string | null;
+    learners: number;
+    avgMastery: number | null;
+    assignmentsDue: number;
+    iepLearners: number;
+    completionRate: number | null;
+    status: "on_track" | "at_risk" | "needs_support" | "no_data";
+  }>;
+  rostering: { total: number; complete: number; unassigned: number };
+  recentImports: Array<{ jobId: string; status: string; total: number; errors: number; createdAt: string }>;
+}
+
+export const getDistrictOverview = (districtId: string) =>
+  viaService<DistrictOverview, DistrictOverview>(
+    "admin",
+    `/admin/districts/${encodeURIComponent(districtId)}/overview`,
+    (w) => w,
+    adminBackendUnavailable,
+  );
+export const getSchoolOverview = (schoolId: string) =>
+  viaService<SchoolOverview, SchoolOverview>(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/overview`,
+    (w) => w,
+    adminBackendUnavailable,
+  );
+
+// ---------- district console (identity-svc /api/district/*, tenant-scoped) ----------
+export interface DistrictSchoolRow {
+  id: string;
+  name: string;
+  city: string | null;
+  state: string | null;
+  status: string | null;
+  learnerCount: number;
+  staffCount: number;
+}
+export interface DistrictLearnerRow {
+  id: string;
+  name: string;
+  gradeLevel: string | null;
+  functioningLevel: string | null;
+  schoolId: string | null;
+  createdAt: string;
+  parent: { id: string; name: string; email: string } | null;
+  school: { id: string; name: string } | null;
+}
+export interface DistrictStaffRow {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  schoolId: string | null;
+  lastLoginAt: string | null;
+  schoolAssignments: Array<{ schoolId: string; roleAtSchool: string; schoolName: string }>;
+}
+export interface DistrictActivityRow {
+  id: string;
+  action: string;
+  actorName: string | null;
+  resourceType: string | null;
+  resourceId: string | null;
+  details: Record<string, unknown> | null;
+  createdAt: string;
+}
+export interface Paged<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+function districtQs(params: Record<string, string | number | undefined>): string {
+  const sp = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null && v !== "") sp.set(k, String(v));
+  }
+  const s = sp.toString();
+  return s ? `?${s}` : "";
+}
+
+export const listDistrictSchools = (search?: string) =>
+  viaService<{ schools: DistrictSchoolRow[] }, DistrictSchoolRow[]>(
+    "identity",
+    `/api/district/schools${districtQs({ search })}`,
+    (w) => w.schools ?? [],
+    identityBackendUnavailable,
+  );
+
+export const listDistrictLearners = (
+  params: { page?: number; pageSize?: number; search?: string; school?: string; grade?: string; fl?: string } = {},
+) =>
+  viaService<
+    { learners: DistrictLearnerRow[]; total: number; page: number; pageSize: number },
+    Paged<DistrictLearnerRow>
+  >(
+    "identity",
+    `/api/district/learners${districtQs(params)}`,
+    (w) => ({ items: w.learners ?? [], total: w.total ?? 0, page: w.page ?? 1, pageSize: w.pageSize ?? 15 }),
+    identityBackendUnavailable,
+  );
+
+export const listDistrictStaff = (
+  params: { page?: number; pageSize?: number; search?: string; role?: string; school?: string } = {},
+) =>
+  viaService<
+    { staff: DistrictStaffRow[]; total: number; page: number; pageSize: number },
+    Paged<DistrictStaffRow>
+  >(
+    "identity",
+    `/api/district/staff${districtQs(params)}`,
+    (w) => ({ items: w.staff ?? [], total: w.total ?? 0, page: w.page ?? 1, pageSize: w.pageSize ?? 15 }),
+    identityBackendUnavailable,
+  );
+
+export const listDistrictActivity = (params: { page?: number; pageSize?: number; q?: string } = {}) =>
+  viaService<
+    { activities: DistrictActivityRow[]; total: number; page: number; pageSize: number },
+    Paged<DistrictActivityRow>
+  >(
+    "identity",
+    `/api/district/activity${districtQs(params)}`,
+    (w) => ({ items: w.activities ?? [], total: w.total ?? 0, page: w.page ?? 1, pageSize: w.pageSize ?? 30 }),
+    identityBackendUnavailable,
+  );
+
+export interface DistrictSchoolDetail {
+  school: {
+    id: string;
+    name: string;
+    address: string | null;
+    city: string | null;
+    state: string | null;
+    zip: string | null;
+    phone: string | null;
+    principalName: string | null;
+    principalEmail: string | null;
+    enrollmentCapacity: number | null;
+    status: string | null;
+  };
+  learners: Array<{ id: string; name: string; gradeLevel: string | null; functioningLevel: string | null }>;
+  staff: Array<{ id: string; name: string; email: string; role: string; roleAtSchool: string | null }>;
+  classrooms: Array<{ id: string; name: string; gradeLevel: string | null; subject: string | null }>;
+  learnerCount: number;
+}
+export const getDistrictSchool = (id: string) =>
+  viaService<DistrictSchoolDetail, DistrictSchoolDetail>(
+    "identity",
+    `/api/district/schools/${encodeURIComponent(id)}`,
+    (w) => w,
+    identityBackendUnavailable,
+  );
+
+export interface DistrictLearnerDetail {
+  learner: { id: string; name: string; gradeLevel: string | null; functioningLevel: string | null };
+  parent: { id: string; name: string; email: string } | null;
+  school: { id: string; name: string } | null;
+  sensoryProfile: { id: string; name?: string | null; presetId?: string | null } | null;
+  ieps: Array<{
+    id: string;
+    status: string | null;
+    disabilityCategory: string | null;
+    placement: string | null;
+    reviewDate: string | null;
+  }>;
+  interventions: Array<{
+    id: string;
+    type: string | null;
+    tier: number | null;
+    status: string | null;
+    startDate: string | null;
+    endDate: string | null;
+  }>;
+}
+export const getDistrictLearner = (id: string) =>
+  viaService<DistrictLearnerDetail, DistrictLearnerDetail>(
+    "identity",
+    `/api/district/learners/${encodeURIComponent(id)}`,
+    (w) => w,
+    identityBackendUnavailable,
+  );
+
+export interface DistrictStaffDetail {
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    role: string;
+    lastLoginAt: string | null;
+    deactivatedAt: string | null;
+  };
+  schoolAssignments: Array<{
+    schoolId: string;
+    roleAtSchool: string | null;
+    schoolName: string;
+    assignedAt: string | null;
+  }>;
+}
+export const getDistrictStaffMember = (id: string) =>
+  viaService<DistrictStaffDetail, DistrictStaffDetail>(
+    "identity",
+    `/api/district/staff/${encodeURIComponent(id)}`,
+    (w) => w,
+    identityBackendUnavailable,
+  );
+
+export interface DistrictCohort {
+  level: string | null;
+  count: number;
+  pct: number;
+}
+export const getDistrictCohorts = () =>
+  viaService<{ cohorts: DistrictCohort[]; total: number }, { cohorts: DistrictCohort[]; total: number }>(
+    "identity",
+    "/api/district/analytics/cohorts",
+    (w) => w,
+    identityBackendUnavailable,
+  );
+
+export interface DistrictEngagement {
+  totalLearners: number;
+  activeLearners: number;
+  avgSessionDuration: number;
+  completionRate: number;
+  windowDays: number;
+}
+export const getDistrictEngagement = () =>
+  viaService<DistrictEngagement, DistrictEngagement>(
+    "identity",
+    "/api/district/analytics/engagement",
+    (w) => w,
+    identityBackendUnavailable,
+  );
+
+export interface DistrictMastery {
+  bySubject: Array<{ subject: string; mastery: number; sessions: number }>;
+  byGrade: Array<{ grade: string; mastery: number; sessions: number }>;
+  bySchool: Array<{ schoolId: string; schoolName: string; mastery: number; sessions: number }>;
+  windowDays: number;
+  totalSessions: number;
+}
+export const getDistrictMastery = () =>
+  viaService<DistrictMastery, DistrictMastery>(
+    "identity",
+    "/api/district/analytics/mastery",
+    (w) => w,
+    identityBackendUnavailable,
+  );
+
+// ---------- district IEP / compliance (identity-svc, tenant-scoped) ----------
+export interface DistrictIepSummary {
+  active: number;
+  /** Active IEPs whose annual review falls within the next 30 days. */
+  reviewsDueIn30Days: number;
+  dueForReview: number;
+  overdue: number;
+  evaluationsInProgress: number;
+  drafts: number;
+  awaitingSignatures: number;
+  finalisedThisMonth: number;
+  unreadParentUpdates: number;
+}
+export const getDistrictIepSummary = () =>
+  viaService<DistrictIepSummary, DistrictIepSummary>(
+    "identity",
+    "/api/district/iep/summary",
+    (w) => w,
+    identityBackendUnavailable,
+  );
+
+export interface DistrictIepLearner {
+  iepId: string;
+  status: string;
+  startDate: string | null;
+  reviewDate: string | null;
+  disabilityCategory: string | null;
+  placement: string | null;
+  learnerId: string;
+  learnerName: string;
+  gradeLevel: string | null;
+  functioningLevel: string | null;
+}
+export const getDistrictIepLearners = () =>
+  viaService<{ iepLearners: DistrictIepLearner[] }, { iepLearners: DistrictIepLearner[] }>(
+    "identity",
+    "/api/district/iep/learners",
+    (w) => w,
+    identityBackendUnavailable,
+  );
+
+export interface DistrictIepEvaluation {
+  id: string;
+  status: string;
+  createdAt: string | null;
+  submittedAt: string | null;
+  learnerId: string;
+  learnerName: string;
+  gradeLevel: string | null;
+}
+export const getDistrictIepEvaluations = () =>
+  viaService<{ evaluations: DistrictIepEvaluation[] }, { evaluations: DistrictIepEvaluation[] }>(
+    "identity",
+    "/api/district/iep/evaluations-in-progress",
+    (w) => w,
+    identityBackendUnavailable,
+  );
+
+export interface DistrictIntervention {
+  id: string;
+  type: string;
+  /** MTSS / RTI tier (1 universal, 2 targeted, 3 intensive). */
+  tier: number;
+  description: string | null;
+  startDate: string | null;
+  endDate: string | null;
+  status: string;
+  learnerId: string;
+  learnerName: string;
+}
+export const getDistrictInterventions = () =>
+  viaService<{ interventions: DistrictIntervention[] }, { interventions: DistrictIntervention[] }>(
+    "identity",
+    "/api/district/interventions",
+    (w) => w,
+    identityBackendUnavailable,
+  );
+
+// ---------- school console (admin-svc /admin/schools/:id/*, school-scoped) ----------
+export interface SchoolClassroomRow {
+  id: string;
+  schoolId: string;
+  name: string;
+  grade: string | null;
+  teacherIds: string[];
+  coTeacherIds: string[];
+  learnerIds: string[];
+}
+export const listSchoolClassrooms = (schoolId: string, params: { grade?: string } = {}) =>
+  viaService<{ classrooms: SchoolClassroomRow[]; total: number }, SchoolClassroomRow[]>(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/classrooms${districtQs(params)}`,
+    (w) => w.classrooms ?? [],
+    adminBackendUnavailable,
+  );
+
+export interface ClassroomStaffMember {
+  id: string;
+  name: string | null;
+  email: string | null;
+  role: string;
+}
+export interface ClassroomLearnerMember {
+  id: string;
+  name: string | null;
+  gradeLevel: string | null;
+}
+export interface SchoolClassroomRoster {
+  id: string;
+  name: string;
+  grade: string | null;
+  teachers: ClassroomStaffMember[];
+  coTeachers: ClassroomStaffMember[];
+  learners: ClassroomLearnerMember[];
+  counts: { learners: number; teachers: number };
+}
+export const getSchoolClassroomRoster = (schoolId: string, id: string) =>
+  viaService<SchoolClassroomRoster, SchoolClassroomRoster>(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/classrooms/${encodeURIComponent(id)}/roster`,
+    (w) => w,
+    adminBackendUnavailable,
+  );
+
+// School reports catalog + parameterized run (admin-svc). NOTE: the backend
+// tags every report `estimated: true` until source-of-record tables land — the
+// UI must surface that flag, never present these rows as authoritative.
+export interface SchoolReportParam {
+  name: string;
+  type: "string" | "date" | "integer" | "boolean";
+  required: boolean;
+  description: string;
+}
+export interface SchoolReportDef {
+  id: string;
+  name: string;
+  description: string;
+  estimated: boolean;
+  params: SchoolReportParam[];
+}
+export const getSchoolReports = (schoolId: string) =>
+  viaService<{ reports: SchoolReportDef[] }, { reports: SchoolReportDef[] }>(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/reports`,
+    (w) => w,
+    adminBackendUnavailable,
+  );
+
+export interface SchoolReportResult {
+  reportId: string;
+  schoolId: string;
+  generatedAt: string;
+  /** "estimated" until a report reads from a source-of-record table. */
+  dataSource: string;
+  estimated: boolean;
+  params: Record<string, unknown>;
+  columns: string[];
+  rows: Record<string, unknown>[];
+  total: number;
+}
+export const runSchoolReport = (
+  schoolId: string,
+  reportId: string,
+  params: Record<string, unknown>,
+) =>
+  viaServiceWrite<SchoolReportResult, SchoolReportResult>(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/reports/${encodeURIComponent(reportId)}/run`,
+    { method: "POST", body: params },
+    (w) => w,
+    adminBackendUnavailable,
+  );
+
+// School notification-preference matrix (admin-svc) — per-school event×role →
+// email on/off, persisted in Postgres and audited on every change.
+export type NotificationMatrix = Record<string, Record<string, boolean>>;
+export interface SchoolNotifications {
+  schoolId: string;
+  matrix: NotificationMatrix;
+  eventTypes: string[];
+  staffRoles: string[];
+}
+export const getSchoolNotifications = (schoolId: string) =>
+  viaService<SchoolNotifications, SchoolNotifications>(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/notifications`,
+    (w) => w,
+    adminBackendUnavailable,
+  );
+export const saveSchoolNotifications = (schoolId: string, matrix: NotificationMatrix) =>
+  viaServiceWrite<{ ok: boolean; schoolId: string; matrix: NotificationMatrix }, { ok: boolean }>(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/notifications`,
+    { method: "PUT", body: { matrix } },
+    (w) => ({ ok: Boolean(w.ok) }),
+    adminBackendUnavailable,
+  );
+
+// School learner bulk-import (admin-svc) — validate a CSV, then run a resumable
+// chunked import that creates/updates learners and emits a WORM audit event.
+export interface LearnerImportIssue {
+  rowNumber: number;
+  lineNumber: number;
+  field: string;
+  level: "error" | "warning";
+  code: string;
+  message: string;
+}
+export interface LearnerImportSummary {
+  totalRows: number;
+  validRows: number;
+  errorRows: number;
+  warningRows: number;
+}
+export interface LearnerImportValidation {
+  summary: LearnerImportSummary;
+  mapping: Record<string, number>;
+  missingColumns: string[];
+  issues: LearnerImportIssue[];
+  errorReportCsv: string;
+}
+export const validateLearnerImport = (schoolId: string, csvText: string) =>
+  viaServiceWrite<LearnerImportValidation, LearnerImportValidation>(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/learners/import/validate`,
+    { method: "POST", body: { csvText } },
+    (w) => w,
+    adminBackendUnavailable,
+  );
+
+export interface LearnerImportProgress {
+  cursor: number;
+  total: number;
+  created: number;
+  updated: number;
+  skipped: number;
+  done: number;
+}
+export interface LearnerImportJob {
+  jobId: string;
+  status: string;
+  progress: LearnerImportProgress;
+  summary?: { total: number; created: number; updated: number; skipped: number; done: number };
+  errors?: string[] | null;
+}
+export const runLearnerImport = (schoolId: string, csvText: string) =>
+  viaServiceWrite<LearnerImportJob, LearnerImportJob>(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/learners/import/run`,
+    { method: "POST", body: { csvText } },
+    (w) => w,
+    adminBackendUnavailable,
+  );
+export const getLearnerImportJob = (schoolId: string, jobId: string) =>
+  viaService<LearnerImportJob, LearnerImportJob>(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/learners/import/${encodeURIComponent(jobId)}`,
+    (w) => w,
+    adminBackendUnavailable,
+  );
 export const runReports = (tid: ID) =>
   viaServiceWrite<{ started: boolean; count?: number }, { started: true }>(
     "reports", "/api/reports/run-all", { method: "POST", body: { tenantId: tid } },

@@ -7,6 +7,7 @@ import { installAuditing } from "@aivo/audit-client";
 import { createDb } from "@aivo/db";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
 import {
+  assertAdminEnterpriseProdGuards,
   logAdminEnterpriseFlags,
   registerAdminIpAllowlist,
   registerActiveRoleHook,
@@ -68,6 +69,10 @@ export async function buildApp(
   db = createDb(process.env.DATABASE_URL ?? ""),
 ) {
   logAdminEnterpriseFlags(logger);
+  // Surface (or, with ADMIN_ENTERPRISE_ENFORCE_PROD_GUARDS=1, reject) a
+  // production boot where step-up / delegated-admin RBAC are still off — those
+  // flags default OFF, which leaves destructive admin ops un-gated.
+  assertAdminEnterpriseProdGuards(logger);
   const app = Fastify({ logger: false });
 
   // Structured request logging + /metrics for Prometheus scrape (Supp A).

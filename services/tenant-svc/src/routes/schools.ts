@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { eq } from "drizzle-orm";
 import { tenantServiceSchools } from "../persistence.js";
+import { enforceTenantPolicy } from "../lib/enforce-tenant-policy.js";
+import { decideTenantProvisioning } from "../services/tenant-policy.js";
 
 interface SchoolRecord {
   id: string;
@@ -21,6 +23,7 @@ export function registerSchoolRoutes(app: FastifyInstance, db?: any): void {
     Params: { districtId: string };
     Body: { name: string; externalId?: string };
   }>("/api/districts/:districtId/schools", async (request, reply) => {
+    if (!enforceTenantPolicy(request, reply, decideTenantProvisioning)) return;
     if (!request.body?.name) {
       return reply.code(400).send({ error: "name is required" });
     }
