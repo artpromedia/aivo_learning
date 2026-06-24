@@ -12,6 +12,7 @@ import {
 import { functioningLevelEnum } from "./enums.js";
 import { users } from "./users.js";
 import { tenants } from "./tenants.js";
+import { schools } from "./district.js";
 
 export const learners = pgTable("learners", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -37,7 +38,7 @@ export const learners = pgTable("learners", {
   districtName: varchar("district_name", { length: 255 }),
   curriculumFramework: varchar("curriculum_framework", { length: 100 }),
   curriculumAlignment: jsonb("curriculum_alignment").default({}),
-  schoolId: uuid("school_id"),
+  schoolId: uuid("school_id").references(() => schools.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

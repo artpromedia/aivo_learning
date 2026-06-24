@@ -81,12 +81,17 @@ admin-svc endpoint is now surfaced.
 
 | Item | Why deferred |
 | --- | --- |
-| **Canonical schools table + FK migration** (backlog #10) | Requires a real database to run the migration; adding an FK over potentially-orphaned data is unsafe to land unrun. Needs a DBA-supervised migration window. |
-| **`analytics/mastery` de-stub** | `lessonSessions.masteryAfter` is `Record<string,number>` with variable keys; the "mastery" metric is ambiguous and jsonb aggregation across rows is fragile. Needs a data-source/metric decision before it's surfaced. |
 | **School classroom roster (with names)** | Classroom detail returns learner/teacher *IDs* only; there is no school-scoped roster endpoint to resolve them to names, so a detail page would show opaque UUIDs. Needs a resolve-names endpoint. |
 | **Shared `@aivo/admin-*` package extraction** | The district pages share row/detail patterns; extracting them is a refactor with no user-visible change. Worth doing once the surface stops growing. |
 | **Impersonation console** | Net-new, security-sensitive (step-up + WORM audit); larger than an increment. |
 | **Playwright E2E** | `apps/web` has vitest but no React Testing Library / Playwright harness; standing one up is its own task. Pages are type-checked + i18n-covered today. |
+
+## Backend de-stubs & migrations — Increment 15 + DB
+
+| Item | What shipped |
+| --- | --- |
+| **`analytics/mastery` de-stub** (`b2ae353`) | Defined the v1 mastery metric (mean of each completed session's `masteryAfter` skill scores, 0–1 scale, rolled up by subject / grade / school over a 90-day window) in a pure, unit-tested `aggregateMastery` helper; the handler joins `lessonSessions → learners → schools` and aggregates in JS. Surfaced on the district analytics page (mastery bars banded by level). The unit test caught a real `Number(null)===0` bug. |
+| **Canonical schools FK migration** | Authored `drizzle/0127_canonical_schools_fk.sql` (journaled) + added `.references(() => schools.id, { onDelete: "set null" })` to `learners.school_id` and `users.school_id`. The migration is **safe and idempotent**: it NULLs orphaned `school_id` values, then adds the FK as `NOT VALID` (fast, no full scan; enforces all new writes immediately). **DBA follow-up:** run `ALTER TABLE … VALIDATE CONSTRAINT …` once in a low-traffic window (commands in the migration header) to validate existing rows — orphans are already cleaned, so it will succeed. `packages/db` type-checks with the new FK; the cyclic schema import is handled by Drizzle's reference thunks. |
 
 ## Verification run on every increment
 
