@@ -26,7 +26,9 @@ async function adminAuth() {
     sub: "00000000-0000-0000-0000-000000000001",
     role: "SCHOOL_ADMIN",
     email: "admin@aivo.dev",
-    tenantId: null,
+    // A school admin's tenantId IS their school id; the school-scoped routes
+    // pin SCHOOL_ADMIN to their own school (IDOR guard, S-04).
+    tenantId: SCHOOL,
     name: "Test Admin",
   } as any);
   return { Authorization: `Bearer ${token}` };
@@ -114,6 +116,31 @@ test("classroom routes reject a cross-school id with 404", async () => {
       headers,
     });
     assert.equal(res.statusCode, 404);
+  } finally {
+    await app.close();
+  }
+});
+
+test("classroom routes refuse a SCHOOL_ADMIN from another school (403 IDOR guard, S-04)", async () => {
+  const store = new InMemoryClassroomStore();
+  const app = Fastify({ logger: false });
+  registerClassroomRoutes(app, noopDb, store);
+  await app.ready();
+  // Token scoped to a DIFFERENT school than the one in the URL.
+  const otherToken = await signJWT({
+    sub: "00000000-0000-0000-0000-000000000002",
+    role: "SCHOOL_ADMIN",
+    email: "other@aivo.dev",
+    tenantId: "other-school",
+  } as any);
+  try {
+    const res = await app.inject({
+      method: "GET",
+      url: `/admin/schools/${SCHOOL}/classrooms`,
+      headers: { Authorization: `Bearer ${otherToken}` },
+    });
+    assert.equal(res.statusCode, 403);
+    assert.equal((res.json() as any).error, "forbidden_cross_tenant");
   } finally {
     await app.close();
   }

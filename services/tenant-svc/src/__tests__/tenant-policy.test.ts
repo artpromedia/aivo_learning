@@ -4,6 +4,7 @@ import {
   decideDistrictAnalyticsAccess,
   decideParentPrivateNoteAccess,
   decideRosterAccess,
+  decideTenantProvisioning,
 } from "../services/tenant-policy.js";
 
 describe("tenant policy", () => {
@@ -39,9 +40,26 @@ describe("tenant policy", () => {
     expect(decideRosterAccess("district_admin").allowed).toBe(true);
   });
 
+  it("school admin can import its roster but cannot provision the hierarchy", () => {
+    expect(decideRosterAccess("school_admin").allowed).toBe(true);
+    expect(decideTenantProvisioning("school_admin").allowed).toBe(false);
+  });
+
+  it("district/platform/service may provision districts, schools, classes", () => {
+    expect(decideTenantProvisioning("district_admin").allowed).toBe(true);
+    expect(decideTenantProvisioning("platform_admin").allowed).toBe(true);
+    expect(decideTenantProvisioning("service").allowed).toBe(true);
+  });
+
+  it("teacher/parent cannot provision the tenant hierarchy", () => {
+    expect(decideTenantProvisioning("teacher").allowed).toBe(false);
+    expect(decideTenantProvisioning("parent").allowed).toBe(false);
+  });
+
   it("missing role rejects everything", () => {
     expect(decideRosterAccess(undefined).allowed).toBe(false);
     expect(decideDistrictAnalyticsAccess(undefined).allowed).toBe(false);
     expect(decideBrainMutationAccess(undefined).allowed).toBe(false);
+    expect(decideTenantProvisioning(undefined).allowed).toBe(false);
   });
 });

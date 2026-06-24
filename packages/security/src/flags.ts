@@ -160,3 +160,49 @@ export function logAdminEnterpriseFlags(
 ): void {
   logger.info("admin enterprise feature flags", { adminEnterpriseFlags: flags });
 }
+
+/**
+ * Production safety guard. The admin-hardening flags default OFF, which means
+ * `requireStepUp(...)` and delegated-admin RBAC v2 are inert no-ops until
+ * enabled — so destructive admin operations are NOT MFA/step-up gated. In
+ * production that is almost never intended. Call once during service bootstrap
+ * (right after `logAdminEnterpriseFlags`).
+ *
+ * Severity is opt-in to avoid surprise boot failures on existing deploys:
+ *   - default: logs a CRITICAL line when a guard flag is off in production.
+ *   - `ADMIN_ENTERPRISE_ENFORCE_PROD_GUARDS=1`: throws instead (fail-closed
+ *     boot), so a misconfigured deploy is rejected rather than silently
+ *     insecure. Recommended rollout: set the guard flags on, verify, then turn
+ *     enforcement on.
+ *
+ * No-op outside production.
+ */
+export function assertAdminEnterpriseProdGuards(
+  logger: BootstrapLogger,
+  opts: { flags?: AdminEnterpriseFlags; env?: NodeJS.ProcessEnv } = {},
+): void {
+  const flags = opts.flags ?? ADMIN_ENTERPRISE;
+  const env = opts.env ?? process.env;
+  if (env.NODE_ENV !== "production") return;
+
+  const missing: string[] = [];
+  if (!flags.STEP_UP_AUTH) missing.push(`${PREFIX}STEP_UP_AUTH`);
+  if (!flags.DELEGATED_ADMIN_RBAC_V2) missing.push(`${PREFIX}DELEGATED_ADMIN_RBAC_V2`);
+  if (missing.length === 0) return;
+
+  const enforce = parseBoolFlag(env[`${PREFIX}ENFORCE_PROD_GUARDS`], false);
+  logger.info("ADMIN ENTERPRISE PROD GUARD: insecure flag configuration", {
+    severity: "critical",
+    missingFlags: missing,
+    impact:
+      "step-up / delegated-admin authorization is inert; destructive admin ops are not MFA-gated",
+    remediation: `set ${missing.join(", ")} to 'true' in production`,
+    enforce,
+  });
+  if (enforce) {
+    throw new Error(
+      `admin enterprise prod guards: required security flags are off (${missing.join(", ")}); ` +
+        `enable them or unset ${PREFIX}ENFORCE_PROD_GUARDS`,
+    );
+  }
+}

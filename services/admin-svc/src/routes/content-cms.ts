@@ -15,6 +15,7 @@
  * postgres table. This file is HTTP glue only.
  */
 import type { FastifyInstance } from "fastify";
+import { requirePlatformAdmin } from "../lib/auth.js";
 import {
   createPackStore,
   seedDbIfDevEmpty,
@@ -34,7 +35,8 @@ export function registerContentCmsRoutes(app: FastifyInstance, db?: Db): void {
   app.get(
     "/api/admin/content-cms/packs",
     { schema: { tags: ["content-cms"], security: [{ bearerAuth: [] }] } },
-    async () => {
+    async (req, reply) => {
+      if (!(await requirePlatformAdmin(req, reply))) return;
       const packs = await store.list();
       return { packs, count: packs.length };
     },
@@ -44,6 +46,7 @@ export function registerContentCmsRoutes(app: FastifyInstance, db?: Db): void {
     "/api/admin/content-cms/packs/:id",
     { schema: { tags: ["content-cms"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
+      if (!(await requirePlatformAdmin(req, reply))) return;
       const r = await store.get(req.params.id);
       if (!r) return reply.status(404).send({ error: "Pack not found" });
       return r;
@@ -60,6 +63,7 @@ export function registerContentCmsRoutes(app: FastifyInstance, db?: Db): void {
       },
     },
     async (req, reply) => {
+      if (!(await requirePlatformAdmin(req, reply))) return;
       const body = req.body ?? {};
       const candidate = body.pack;
       if (!candidate || typeof candidate !== "object") {
@@ -88,6 +92,7 @@ export function registerContentCmsRoutes(app: FastifyInstance, db?: Db): void {
       },
     },
     async (req, reply) => {
+      if (!(await requirePlatformAdmin(req, reply))) return;
       const candidate = (req.body ?? {}).pack;
       if (!candidate || typeof candidate !== "object") {
         return reply.status(400).send({ error: "Body must include a `pack` object." });
@@ -111,6 +116,7 @@ export function registerContentCmsRoutes(app: FastifyInstance, db?: Db): void {
     "/api/admin/content-cms/packs/:id/publish",
     { schema: { tags: ["content-cms"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
+      if (!(await requirePlatformAdmin(req, reply))) return;
       const r = await store.get(req.params.id);
       if (!r) return reply.status(404).send({ error: "Pack not found" });
 

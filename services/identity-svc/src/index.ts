@@ -14,6 +14,7 @@ import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
 import {
   initKeys,
   logAdminEnterpriseFlags,
+  assertAdminEnterpriseProdGuards,
   assertMfaKeyConfigured,
   registerAdminIpAllowlist,
 } from "@aivo/security";
@@ -142,6 +143,10 @@ export async function buildApp() {
     throw e;
   }
   logAdminEnterpriseFlags(logger);
+  // Step-up enforcement (requireStepUp) is a no-op while ADMIN_ENTERPRISE_
+  // STEP_UP_AUTH is off — surface that at boot in production (throws when
+  // ADMIN_ENTERPRISE_ENFORCE_PROD_GUARDS=1).
+  assertAdminEnterpriseProdGuards(logger);
 
   const dbUrl = process.env.DATABASE_URL || "";
   if (

@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { audited } from "@aivo/audit-client";
 import { tenantServiceDistricts } from "../persistence.js";
+import { enforceTenantPolicy } from "../lib/enforce-tenant-policy.js";
+import { decideTenantProvisioning } from "../services/tenant-policy.js";
 
 interface DistrictRecord {
   id: string;
@@ -30,6 +32,7 @@ export function registerDistrictRoutes(app: FastifyInstance, db?: any): void {
       }),
     },
     async (request, reply) => {
+      if (!enforceTenantPolicy(request, reply, decideTenantProvisioning)) return;
       if (!request.body?.name) {
         return reply.code(400).send({ error: "name is required" });
       }

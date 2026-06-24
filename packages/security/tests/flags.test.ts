@@ -1,11 +1,26 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
+  assertAdminEnterpriseProdGuards,
   loadAdminEnterpriseFlags,
   logAdminEnterpriseFlags,
   parseBoolFlag,
   parseIntFlag,
 } from "../src/flags.js";
+
+function captureLogger() {
+  const calls: Array<{ obj: Record<string, unknown>; msg?: string }> = [];
+  const logger = {
+    info: ((a: string | Record<string, unknown>, b?: string | Record<string, unknown>) => {
+      if (typeof a === "string") calls.push({ obj: (b as Record<string, unknown>) ?? {}, msg: a });
+      else calls.push({ obj: a, msg: b as string | undefined });
+    }) as {
+      (message: string, data?: Record<string, unknown>): void;
+      (data: Record<string, unknown>, message?: string): void;
+    },
+  };
+  return { logger, calls };
+}
 
 describe("parseBoolFlag", () => {
   it("returns the default when undefined or empty", () => {
@@ -121,5 +136,54 @@ describe("logAdminEnterpriseFlags", () => {
     assert.equal(calls.length, 1);
     assert.equal(calls[0].msg, "admin enterprise feature flags");
     assert.deepEqual(calls[0].obj.adminEnterpriseFlags, flags);
+  });
+});
+
+describe("assertAdminEnterpriseProdGuards", () => {
+  const flagsOff = loadAdminEnterpriseFlags({});
+  const flagsOn = loadAdminEnterpriseFlags({
+    ADMIN_ENTERPRISE_STEP_UP_AUTH: "1",
+    ADMIN_ENTERPRISE_DELEGATED_ADMIN_RBAC_V2: "1",
+  });
+
+  it("is a no-op outside production", () => {
+    const { logger, calls } = captureLogger();
+    assert.doesNotThrow(() =>
+      assertAdminEnterpriseProdGuards(logger, { flags: flagsOff, env: { NODE_ENV: "development" } }),
+    );
+    assert.equal(calls.length, 0);
+  });
+
+  it("logs a critical warning (no throw) in production when guard flags are off", () => {
+    const { logger, calls } = captureLogger();
+    assert.doesNotThrow(() =>
+      assertAdminEnterpriseProdGuards(logger, { flags: flagsOff, env: { NODE_ENV: "production" } }),
+    );
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].obj.severity, "critical");
+    assert.deepEqual(calls[0].obj.missingFlags, [
+      "ADMIN_ENTERPRISE_STEP_UP_AUTH",
+      "ADMIN_ENTERPRISE_DELEGATED_ADMIN_RBAC_V2",
+    ]);
+  });
+
+  it("throws in production when enforcement is on and guard flags are off", () => {
+    const { logger } = captureLogger();
+    assert.throws(
+      () =>
+        assertAdminEnterpriseProdGuards(logger, {
+          flags: flagsOff,
+          env: { NODE_ENV: "production", ADMIN_ENTERPRISE_ENFORCE_PROD_GUARDS: "1" },
+        }),
+      /required security flags are off/,
+    );
+  });
+
+  it("passes silently in production when the guard flags are on", () => {
+    const { logger, calls } = captureLogger();
+    assert.doesNotThrow(() =>
+      assertAdminEnterpriseProdGuards(logger, { flags: flagsOn, env: { NODE_ENV: "production" } }),
+    );
+    assert.equal(calls.length, 0);
   });
 });

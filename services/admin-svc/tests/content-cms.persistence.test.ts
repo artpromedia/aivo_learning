@@ -51,11 +51,18 @@ function makePack(id: string): unknown {
 async function bootReplica() {
   const { registerContentCmsRoutes } = await import("../src/routes/content-cms.js");
   const { createDb, closeDb } = await import("@aivo/db");
+  const { signJWT } = await import("@aivo/security");
   const db = createDb(process.env.DATABASE_URL!);
   const app = Fastify({ logger: false });
   registerContentCmsRoutes(app, db);
   await app.ready();
-  return { app, db, closeDb };
+  // content-cms is PLATFORM_ADMIN-gated (S-01); every call carries a token.
+  const token = await signJWT({
+    sub: "00000000-0000-0000-0000-0000000000aa",
+    role: "PLATFORM_ADMIN",
+    email: "platform-admin@aivo.dev",
+  } as any);
+  return { app, db, closeDb, auth: { Authorization: `Bearer ${token}` } };
 }
 
 test(
@@ -69,6 +76,7 @@ test(
       const createRes = await a.app.inject({
         method: "POST",
         url: "/api/admin/content-cms/packs",
+        headers: a.auth,
         payload: { pack: makePack(PACK_ID) },
       });
       assert.equal(createRes.statusCode, 201, createRes.body);
@@ -76,6 +84,7 @@ test(
       const pubRes = await a.app.inject({
         method: "POST",
         url: `/api/admin/content-cms/packs/${PACK_ID}/publish`,
+        headers: a.auth,
       });
       assert.equal(pubRes.statusCode, 200, pubRes.body);
       assert.equal((pubRes.json() as { status: string }).status, "published");
@@ -84,6 +93,7 @@ test(
       const listRes = await b.app.inject({
         method: "GET",
         url: "/api/admin/content-cms/packs",
+        headers: b.auth,
       });
       assert.equal(listRes.statusCode, 200);
       const list = listRes.json() as { packs: Array<{ id: string; status: string }> };
@@ -95,6 +105,7 @@ test(
       const detailRes = await b.app.inject({
         method: "GET",
         url: `/api/admin/content-cms/packs/${PACK_ID}`,
+        headers: b.auth,
       });
       assert.equal(detailRes.statusCode, 200);
       const detail = detailRes.json() as { id: string; pack: { id: string } };
@@ -127,6 +138,7 @@ test(
       const r = await a.app.inject({
         method: "POST",
         url: "/api/admin/content-cms/packs",
+        headers: a.auth,
         payload: { pack: makePack(restartId) },
       });
       assert.equal(r.statusCode, 201, r.body);
@@ -142,6 +154,7 @@ test(
       const detailRes = await b.app.inject({
         method: "GET",
         url: `/api/admin/content-cms/packs/${restartId}`,
+        headers: b.auth,
       });
       assert.equal(detailRes.statusCode, 200, "pack must survive replica A shutdown");
     } finally {
