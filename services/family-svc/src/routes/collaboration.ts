@@ -21,6 +21,7 @@ import {
   schools,
   tenants,
   subscriptions,
+  parentNotifications,
   withTenantContext,
   withoutTenantContext,
   type TenantTransaction,
@@ -84,16 +85,15 @@ interface RateBucket {
   dayCount: number;
 }
 const inviteRateBuckets = new Map<string, RateBucket>();
+// Phase 3 (per-tenant quota): a second set of buckets keyed by tenant. The
+// ceilings sit above the per-user limits, so a single account still trips the
+// per-user guard first — but a tenant with many accounts (or a compromised
+// org blasting from several users) can't collectively exceed these.
+const TENANT_INVITE_RATE_HOUR_LIMIT = 30;
+const TENANT_INVITE_RATE_DAY_LIMIT = 200;
+const tenantInviteRateBuckets = new Map<string, RateBucket>();
 
-export function checkInviteRateLimit(
-  inviterId: string,
-  now = Date.now(),
-): { ok: true } | { ok: false; window: "hour" | "day"; retryAfterMs: number } {
-  let b = inviteRateBuckets.get(inviterId);
-  if (!b) {
-    b = { hourStart: now, hourCount: 0, dayStart: now, dayCount: 0 };
-    inviteRateBuckets.set(inviterId, b);
-  }
+function rollRateWindows(b: RateBucket, now: number) {
   if (now - b.hourStart >= HOUR_MS) {
     b.hourStart = now;
     b.hourCount = 0;
@@ -102,20 +102,56 @@ export function checkInviteRateLimit(
     b.dayStart = now;
     b.dayCount = 0;
   }
-  if (b.hourCount >= INVITE_RATE_HOUR_LIMIT) {
-    return { ok: false, window: "hour", retryAfterMs: HOUR_MS - (now - b.hourStart) };
+}
+function getRateBucket(map: Map<string, RateBucket>, key: string, now: number): RateBucket {
+  let b = map.get(key);
+  if (!b) {
+    b = { hourStart: now, hourCount: 0, dayStart: now, dayCount: 0 };
+    map.set(key, b);
   }
-  if (b.dayCount >= INVITE_RATE_DAY_LIMIT) {
-    return { ok: false, window: "day", retryAfterMs: DAY_MS - (now - b.dayStart) };
+  rollRateWindows(b, now);
+  return b;
+}
+
+export function checkInviteRateLimit(
+  inviterId: string,
+  tenantId?: string | null,
+  now = Date.now(),
+):
+  | { ok: true }
+  | { ok: false; window: "hour" | "day"; scope: "user" | "tenant"; retryAfterMs: number } {
+  // Per-user guard first.
+  const user = getRateBucket(inviteRateBuckets, inviterId, now);
+  if (user.hourCount >= INVITE_RATE_HOUR_LIMIT) {
+    return { ok: false, window: "hour", scope: "user", retryAfterMs: HOUR_MS - (now - user.hourStart) };
   }
-  b.hourCount += 1;
-  b.dayCount += 1;
+  if (user.dayCount >= INVITE_RATE_DAY_LIMIT) {
+    return { ok: false, window: "day", scope: "user", retryAfterMs: DAY_MS - (now - user.dayStart) };
+  }
+  // Then the tenant-wide ceiling (when we know the tenant).
+  const tenant = tenantId ? getRateBucket(tenantInviteRateBuckets, tenantId, now) : null;
+  if (tenant) {
+    if (tenant.hourCount >= TENANT_INVITE_RATE_HOUR_LIMIT) {
+      return { ok: false, window: "hour", scope: "tenant", retryAfterMs: HOUR_MS - (now - tenant.hourStart) };
+    }
+    if (tenant.dayCount >= TENANT_INVITE_RATE_DAY_LIMIT) {
+      return { ok: false, window: "day", scope: "tenant", retryAfterMs: DAY_MS - (now - tenant.dayStart) };
+    }
+  }
+  // Both passed → count against both.
+  user.hourCount += 1;
+  user.dayCount += 1;
+  if (tenant) {
+    tenant.hourCount += 1;
+    tenant.dayCount += 1;
+  }
   return { ok: true };
 }
 
 // Exposed for tests.
 export function resetInviteRateLimitsForTest() {
   inviteRateBuckets.clear();
+  tenantInviteRateBuckets.clear();
 }
 
 const IS_PROD = process.env.NODE_ENV === "production";
@@ -197,6 +233,37 @@ async function sendTeacherParentInviteEmail(
     app.log.warn(
       { to: payload.to, err: err?.message },
       "teacher-invite-parent email dispatch failed",
+    );
+  }
+}
+
+// Phase 2 (invite-flows): when an invitee accepts or declines, drop a
+// notification into the inviting parent's inbox so they see the outcome
+// without polling the care-team page. Best-effort — never blocks the
+// response. parent_notifications is not RLS-scoped, so the cross-tenant
+// write (invitee tenant → parent tenant) is intentional and safe here.
+async function notifyParentOfInviteResponse(
+  db: ReturnType<typeof import("@aivo/db").createDb>,
+  app: FastifyInstance,
+  args: { parentId: string; learnerId: string; outcome: "accepted" | "declined"; role: string },
+) {
+  if (!args.parentId) return;
+  try {
+    await db.insert(parentNotifications).values({
+      parentId: args.parentId,
+      learnerId: args.learnerId,
+      type: args.outcome === "accepted" ? "team_invite_accepted" : "team_invite_declined",
+      title:
+        args.outcome === "accepted"
+          ? `Your invited ${args.role} joined the care team`
+          : `Your invited ${args.role} declined the invitation`,
+      actionUrl: `/parent/learners/${args.learnerId}/team`,
+      urgency: "normal",
+    } as any);
+  } catch (err: any) {
+    app.log.warn(
+      { err: err?.message, parentId: args.parentId },
+      "parent invite-response notification failed",
     );
   }
 }
@@ -591,7 +658,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           .send({ error: "An active AIVO subscription is required to invite team members." });
       }
 
-      const rl = checkInviteRateLimit(claims.sub);
+      const rl = checkInviteRateLimit(claims.sub, claims.tenantId);
       if (!rl.ok) {
         return reply
           .code(429)
@@ -699,7 +766,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           .send({ error: "An active AIVO subscription is required to invite team members." });
       }
 
-      const rl = checkInviteRateLimit(claims.sub);
+      const rl = checkInviteRateLimit(claims.sub, claims.tenantId);
       if (!rl.ok) {
         return reply
           .code(429)
@@ -804,7 +871,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           .send({ error: "An active AIVO subscription is required to invite team members." });
       }
 
-      const rl = checkInviteRateLimit(claims.sub);
+      const rl = checkInviteRateLimit(claims.sub, claims.tenantId);
       if (!rl.ok) {
         return reply
           .code(429)
@@ -1367,6 +1434,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           })
           .where(eq(learnerTeachers.id, row.id));
         accepted.push({ role: "teacher", learnerId: row.learnerId });
+        void notifyParentOfInviteResponse(db, app, {
+          parentId: row.invitedBy,
+          learnerId: row.learnerId,
+          outcome: "accepted",
+          role: "teacher",
+        });
       }
 
       const pendingCaregiver = await db
@@ -1396,6 +1469,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           })
           .where(eq(learnerCaregivers.id, row.id));
         accepted.push({ role: "caregiver", learnerId: row.learnerId });
+        void notifyParentOfInviteResponse(db, app, {
+          parentId: row.invitedBy,
+          learnerId: row.learnerId,
+          outcome: "accepted",
+          role: "caregiver",
+        });
       }
 
       const pendingTherapist = await db
@@ -1425,6 +1504,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           })
           .where(eq(learnerTherapists.id, row.id));
         accepted.push({ role: "therapist", learnerId: row.learnerId });
+        void notifyParentOfInviteResponse(db, app, {
+          parentId: row.invitedBy,
+          learnerId: row.learnerId,
+          outcome: "accepted",
+          role: "therapist",
+        });
       }
 
       // Sprint 3 (invite-flows): teacher → parent invites. We only accept
@@ -1527,6 +1612,9 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
               status: "ACCEPTED",
               acceptedAt: now,
               classroomId,
+              // A backfilled classroom means the teacher legitimately has
+              // district scope to this learner too; reflect it on the link.
+              ...(classroomId ? { source: "district" } : {}),
               updatedAt: now,
             })
             .where(eq(learnerTeachers.id, existingLink.id));
@@ -1539,6 +1627,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
             invitedBy: row.teacherUserId,
             status: "ACCEPTED",
             classroomId,
+            source: classroomId ? "district" : "parent_invited",
             acceptedAt: now,
           } as any);
         }
@@ -1604,6 +1693,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           .set({ status: "DECLINED", updatedAt: now })
           .where(eq(learnerTeachers.id, row.id));
         declined.push({ role: "teacher", learnerId: row.learnerId });
+        void notifyParentOfInviteResponse(db, app, {
+          parentId: row.invitedBy,
+          learnerId: row.learnerId,
+          outcome: "declined",
+          role: "teacher",
+        });
       }
 
       const pendingCaregiver = await db
@@ -1622,6 +1717,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           .set({ status: "DECLINED", updatedAt: now })
           .where(eq(learnerCaregivers.id, row.id));
         declined.push({ role: "caregiver", learnerId: row.learnerId });
+        void notifyParentOfInviteResponse(db, app, {
+          parentId: row.invitedBy,
+          learnerId: row.learnerId,
+          outcome: "declined",
+          role: "caregiver",
+        });
       }
 
       const pendingTherapist = await db
@@ -1640,6 +1741,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           .set({ status: "DECLINED", updatedAt: now })
           .where(eq(learnerTherapists.id, row.id));
         declined.push({ role: "therapist", learnerId: row.learnerId });
+        void notifyParentOfInviteResponse(db, app, {
+          parentId: row.invitedBy,
+          learnerId: row.learnerId,
+          outcome: "declined",
+          role: "therapist",
+        });
       }
 
       // teacher → parent invites: only the targeted parent may decline.
@@ -1759,7 +1866,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       if (!claims) return;
       const { kind, id } = request.params as { kind: string; id: string };
 
-      const rl = checkInviteRateLimit(claims.sub);
+      const rl = checkInviteRateLimit(claims.sub, claims.tenantId);
       if (!rl.ok) {
         return reply
           .code(429)
@@ -1981,7 +2088,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         return reply.code(400).send({ error: "teacherUserId required" });
       }
 
-      const rl = checkInviteRateLimit(claims.sub);
+      const rl = checkInviteRateLimit(claims.sub, claims.tenantId);
       if (!rl.ok) {
         return reply
           .code(429)
@@ -2458,7 +2565,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       return reply.code(400).send({ error: "learnerName and parentEmail are required" });
     }
 
-    const rl = checkInviteRateLimit(claims.sub);
+    const rl = checkInviteRateLimit(claims.sub, claims.tenantId);
     if (!rl.ok) {
       return reply
         .code(429)
