@@ -27,6 +27,12 @@ export function roleHome(role: Role): string {
   }
 }
 
+/** Settings/account route for a signed-in role. */
+export function roleSettings(role: Role): string {
+  if (isAdminRole(role)) return "/admin/settings";
+  return `/${role}/settings`;
+}
+
 /** i18n key (in messages/en.json) for a role's display label. */
 export function roleLabelKey(role: Role): string {
   switch (role) {
