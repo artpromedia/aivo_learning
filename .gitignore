@@ -55,3 +55,6 @@ services/*/data/
 
 # Local dev-stack runtime state (keys, pids, logs)
 .local/
+
+# Platform-wide audit sweep working state (deliverables go to docs/platform-clean-sweep.*)
+.sweep/
