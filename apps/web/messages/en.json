@@ -1795,12 +1795,24 @@
     "nav": {
       "home": "Home",
       "students": "Students",
+      "gradebook": "Gradebook",
       "iep": "IEP",
       "syllabus": "Syllabus",
       "calendar": "Calendar",
       "messages": "Messages",
       "reports": "Reports",
       "settings": "Settings"
+    },
+    "gradebook": {
+      "title": "Gradebook",
+      "subtitle": "Skill mastery across your class — color-coded by progress band.",
+      "colStudent": "Student",
+      "colAverage": "Average",
+      "classAverage": "Class average",
+      "empty": "No mastery data yet",
+      "emptyBody": "As your students work with AIVO tutors, their skill mastery will appear here.",
+      "skillsTitle": "Skills",
+      "noSkills": "No skills assessed yet for this student."
     },
     "schoolBadge": "SCHOOL · Lincoln Elementary",
     "districtFunded": "District-funded",

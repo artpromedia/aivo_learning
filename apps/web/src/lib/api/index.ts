@@ -14,7 +14,7 @@ import type {
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
   Tutor, TutorId, ISODate, LessonRun, Notification, ActivityEvent, ParentAssessment, EngagementState,
   HomeworkAssignment, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
-  Kpi, AdminUser, DistrictRow, RosterStudent, TeacherRosterEntry, PendingInvite, TeacherCalendarEvent, TeacherReportData, ID,
+  Kpi, AdminUser, DistrictRow, RosterStudent, TeacherRosterEntry, PendingInvite, TeacherCalendarEvent, TeacherReportData, TeacherGradebook, ID,
   AdminTenant, AdminPilot, AdminLearnerRow, AdminBillingRow, AdminService, AdminTeamMember, AdminRoleCard, AdminFlag,
   AdminSettings, AdminPlatformHealth,
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
@@ -626,6 +626,14 @@ export const enrollLearner = (input: { learnerName: string; gradeLevel?: string;
     { method: "POST", body: input },
     (w) => w,
     () => ok({ learner: { id: "demo", name: input.learnerName }, invite: { id: "demo", parentEmail: input.parentEmail } }),
+  );
+// Mastery gradebook across the roster (per-learner skill mastery pivoted by subject).
+export const getTeacherGradebook = () =>
+  viaService<TeacherGradebook, TeacherGradebook>(
+    "family",
+    "/api/family/teacher/gradebook",
+    (w) => w,
+    () => ok<TeacherGradebook>({ subjects: [], learners: [] }),
   );
 // Real report content for one learner (overall mastery + per-goal IEP progress) — the teacher
 // reports page renders this into a downloadable PDF instead of synthesising title/date strings.
