@@ -26,6 +26,7 @@ import {
   BrainCircuit,
   Newspaper,
   TabletSmartphone,
+  UserCog,
   type LucideIcon,
 } from "lucide-react";
 import type { Role } from "@/lib/contracts/types";
@@ -97,6 +98,7 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.devices", href: "/admin/devices", icon: TabletSmartphone, roles: ["platform_admin"] },
     { key: "admin.nav.integrations", href: "/admin/integrations", icon: Plug, roles: ["platform_admin"] },
     { key: "admin.nav.trust", href: "/admin/trust", icon: ShieldCheck, roles: ["platform_admin"] },
+    { key: "admin.nav.impersonation", href: "/admin/impersonation", icon: UserCog, roles: ["platform_admin"] },
     { key: "admin.nav.content", href: "/admin/content", icon: BookOpen, roles: ["platform_admin"] },
     { key: "admin.nav.blog", href: "/admin/blog", icon: Newspaper, roles: ["platform_admin"] },
     { key: "admin.nav.reports", href: "/admin/reports", icon: FileBarChart, roles: ["platform_admin"] },

@@ -782,6 +782,31 @@ export const onboardEnterprise = (d: unknown) =>
 // not a single api call: it runs identity-svc step-up initiate → verify → impersonation start
 // (enforcing step-up MFA + the RBAC matrix + consent) via lib/api/stepup.ts. There is deliberately
 // no `impersonateUser()` shortcut here — a one-shot stub would bypass that security gate.
+//
+// Read-only audit of all impersonation sessions (platform_admin sees every
+// session; the backend scopes others to their own). Powers the audit console.
+export interface ImpersonationSessionRecord {
+  id: string;
+  actorId: string;
+  subjectId: string;
+  tenantId: string;
+  startedAt: string;
+  endsAt: string;
+  endedAt: string | null;
+  reason: string;
+  allowWrites: boolean;
+  consentBasis: string | null;
+  ip: string | null;
+  ua: string | null;
+  justificationTicketId: string | null;
+}
+export const getImpersonationHistory = () =>
+  viaService<{ sessions: ImpersonationSessionRecord[] }, { sessions: ImpersonationSessionRecord[] }>(
+    "identity",
+    "/api/impersonation/history",
+    (w) => w,
+    identityBackendUnavailable,
+  );
 export const addSchool = (d: unknown) =>
   viaServiceWrite<unknown, { added: true }>("admin", "/api/admin/overview/schools", { method: "POST", body: d ?? {} }, () => ({ added: true }), adminBackendUnavailable);
 export const addTeacher = (d: unknown) =>
