@@ -20,6 +20,12 @@ export const learnerTeachers = pgTable("learner_teachers", {
   status: varchar("status", { length: 20 }).default("PENDING").notNull(),
   role: varchar("role", { length: 50 }).default("teacher").notNull(),
   permissions: jsonb("permissions").default(["read_brain", "submit_insights"]),
+  // SEC (invite hardening): single-use invite token (sha256 hash; the raw
+  // token is emailed, never stored) + TTL. Nullable so pre-existing rows and
+  // the auto-accept path (existing user ⇒ immediately ACCEPTED, no token) stay
+  // valid; populated for every new pending invite.
+  tokenHash: varchar("token_hash", { length: 128 }),
+  expiresAt: timestamp("expires_at"),
   // Sprint 4 (invite-flows): set when the same teacher also runs a
   // classroom where this learner is enrolled. Lets the unified roster
   // dedupe district-roster and parent-invite paths to a single entry
@@ -51,6 +57,9 @@ export const learnerCaregivers = pgTable("learner_caregivers", {
   relationship: varchar("relationship", { length: 100 }),
   status: varchar("status", { length: 20 }).default("PENDING").notNull(),
   permissions: jsonb("permissions").default(["read_summary", "submit_observations"]),
+  // SEC (invite hardening): see learner_teachers.
+  tokenHash: varchar("token_hash", { length: 128 }),
+  expiresAt: timestamp("expires_at"),
   invitedAt: timestamp("invited_at").defaultNow().notNull(),
   acceptedAt: timestamp("accepted_at"),
   // Sprint C-08: invite-reminder latch + opt-out (see learner_teachers).
@@ -81,6 +90,9 @@ export const learnerTherapists = pgTable("learner_therapists", {
     "therapy_goals",
     "submit_insights",
   ]),
+  // SEC (invite hardening): see learner_teachers.
+  tokenHash: varchar("token_hash", { length: 128 }),
+  expiresAt: timestamp("expires_at"),
   invitedAt: timestamp("invited_at").defaultNow().notNull(),
   acceptedAt: timestamp("accepted_at"),
   // Sprint C-08: invite-reminder latch + opt-out (see learner_teachers).

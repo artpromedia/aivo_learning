@@ -571,6 +571,13 @@
       "noNextSession": "Nothing scheduled right now.",
       "recentActivity": "Recent activity",
       "noRecentActivity": "No recent lessons yet.",
+      "recommendations": "Recommendations",
+      "recommendationsEmpty": "No new recommendations right now.",
+      "recommendationsProposed": "Suggested: {from} → {to}",
+      "homework": "Homework",
+      "homeworkViewAll": "View all",
+      "homeworkEmpty": "No homework yet.",
+      "homeworkMeta": "{count, plural, one {# problem} other {# problems}}",
       "quickActions": "Quick actions",
       "qa": {
         "viewReports": "View reports",
@@ -614,6 +621,17 @@
       "activeLearning": "Active learning",
       "meta": "Age {age} · Grade {grade} · {streak}-day streak · Reading & Math focus",
       "openLearning": "Open learning →",
+      "editProfile": "Edit profile",
+      "edit": {
+        "title": "Edit profile",
+        "subtitle": "Update your learner’s name or grade band.",
+        "nameLabel": "First name",
+        "nameRequired": "Please enter a name.",
+        "gradeLabel": "Grade band",
+        "save": "Save changes",
+        "saving": "Saving…",
+        "error": "Couldn’t save — please try again."
+      },
       "notFound": "We couldn’t find that learner.",
       "tabs": {
         "overview": "Overview",
@@ -1103,7 +1121,10 @@
         "status": {
           "contributed": "Contributed",
           "accepted": "On the team",
-          "invited": "Invited"
+          "invited": "Invited",
+          "expired": "Expired",
+          "revoked": "Removed",
+          "declined": "Declined"
         },
         "role": {
           "teacher": "Teacher",
@@ -2296,6 +2317,9 @@
       "stageContributed": "Shared input · {date}",
       "stageAccepted": "Joined · {date}",
       "stageInvited": "Invitation sent · waiting to join",
+      "stageExpired": "Invitation expired · resend to try again",
+      "stageRevoked": "Access removed",
+      "stageDeclined": "Invitation declined",
       "emptyTitle": "No teammates yet",
       "emptyBody": "Invite a teacher, caregiver, or therapist to support {learner} together.",
       "removeTitle": "Remove {name}?",

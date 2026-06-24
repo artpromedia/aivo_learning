@@ -62,6 +62,12 @@ export default async function LearnerProfileLayout({
             {t("meta", { age: learner.age, grade: learner.gradeBand, streak: learner.streakDays })}
           </div>
         </div>
+        <Link
+          href={`/parent/learners/${learnerId}/edit`}
+          className="inline-flex items-center rounded-full border border-default bg-card px-4 py-2 text-[13px] font-extrabold text-ink-2 hover:bg-surface"
+        >
+          {t("editProfile")}
+        </Link>
         <Button shape="rounded" size="sm" href="/onboarding/pin-gate">
           {t("openLearning")}
         </Button>

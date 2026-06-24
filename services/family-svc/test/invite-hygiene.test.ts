@@ -50,7 +50,7 @@ interface Fixture {
 }
 
 async function seed(db: any): Promise<Fixture> {
-  const { tenants, users, learners } = await import("@aivo/db");
+  const { tenants, users, learners, subscriptions } = await import("@aivo/db");
   const stamp = Date.now();
   const [t] = await db
     .insert(tenants)
@@ -79,6 +79,10 @@ async function seed(db: any): Promise<Fixture> {
       name: "Hyg Learner",
     } as any)
     .returning();
+  // A B2C family needs an active subscription to invite team members.
+  await db
+    .insert(subscriptions)
+    .values({ tenantId: t.id, userId: parent.id, plan: "family", stripeStatus: "active" } as any);
   return {
     tenantId: t.id,
     parentId: parent.id,
@@ -89,8 +93,9 @@ async function seed(db: any): Promise<Fixture> {
 
 async function cleanup(db: any, f: Fixture) {
   const { eq } = await import("drizzle-orm");
-  const { tenants, users, learners, learnerTeachers, learnerCaregivers, learnerTherapists } =
+  const { tenants, users, learners, learnerTeachers, learnerCaregivers, learnerTherapists, subscriptions } =
     await import("@aivo/db");
+  await db.delete(subscriptions).where(eq(subscriptions.tenantId, f.tenantId));
   await db.delete(learnerTeachers).where(eq(learnerTeachers.tenantId, f.tenantId));
   await db.delete(learnerCaregivers).where(eq(learnerCaregivers.tenantId, f.tenantId));
   await db.delete(learnerTherapists).where(eq(learnerTherapists.tenantId, f.tenantId));
@@ -287,3 +292,35 @@ test("invite resend: non-parent caller is rejected with 403", { skip: SKIP }, as
     await teardown(app, db);
   }
 });
+
+test(
+  "invite gate: a B2C family with no active subscription is refused with 402",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const f = await seed(db);
+    try {
+      const { subscriptions } = await import("@aivo/db");
+      const { eq } = await import("drizzle-orm");
+      // Remove the seeded subscription to simulate an unsubscribed family.
+      await db.delete(subscriptions).where(eq(subscriptions.tenantId, f.tenantId));
+
+      const parentToken = await tokenFor({
+        sub: f.parentId,
+        role: "PARENT",
+        tenantId: f.tenantId,
+        email: f.parentEmail,
+      });
+      const r = await app.inject({
+        method: "POST",
+        url: `/api/family/collaboration/${f.learnerId}/invite/teacher`,
+        headers: { authorization: `Bearer ${parentToken}` },
+        payload: { email: "no-sub-teacher@test.local" },
+      });
+      assert.equal(r.statusCode, 402, r.body);
+    } finally {
+      await cleanup(db, f);
+      await teardown(app, db);
+    }
+  },
+);

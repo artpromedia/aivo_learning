@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { GraduationCap, HeartHandshake, Brain, Send, Check, Bell, UserCheck, Clock, type LucideIcon } from "lucide-react";
+import { GraduationCap, HeartHandshake, Brain, Send, Check, Bell, UserCheck, Clock, Ban, X, type LucideIcon } from "lucide-react";
 import type { TeamMember } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -24,7 +24,12 @@ const STAGE_META: Record<TeamMember["status"], { icon: LucideIcon; tint: string 
   contributed: { icon: Check, tint: "bg-emerald-50 text-emerald-700" },
   accepted: { icon: UserCheck, tint: "bg-primary/10 text-primary-dark" },
   invited: { icon: Clock, tint: "bg-amber-50 text-amber-700" },
+  expired: { icon: Clock, tint: "bg-surface text-muted" },
+  revoked: { icon: Ban, tint: "bg-surface text-muted" },
+  declined: { icon: X, tint: "bg-orange-50 text-orange-700" },
 };
+const ACTIVE_STATUS: TeamMember["status"][] = ["invited", "accepted", "contributed"];
+const isActiveStatus = (s: TeamMember["status"]) => ACTIVE_STATUS.includes(s);
 
 export default function TeamHubPage() {
   const { learnerId } = useParams<{ learnerId: string }>();
@@ -66,7 +71,9 @@ export default function TeamHubPage() {
   const confirmRemove = () => {
     if (!removing) return;
     api.revokeTeamMember(learnerId, removing.teamRole, removing.id);
-    setMembers((m) => (m ?? []).filter((x) => x.id !== removing.id));
+    // Mark revoked (don't drop the row) so the parent sees a definitive state
+    // and it stays consistent with what the server returns on reload.
+    setMembers((m) => (m ?? []).map((x) => (x.id === removing.id ? { ...x, status: "revoked" } : x)));
     setRemoving(null);
   };
 
@@ -145,7 +152,7 @@ export default function TeamHubPage() {
       {/* team list */}
       <div className="mb-3.5 mt-7 flex items-center justify-between">
         <div className="font-heading text-[18px] font-bold text-ink">{t("onTeam")}</div>
-        {team.status === "success" && <span className="text-[13px] font-bold text-muted">{t("count", { count: list.length })}</span>}
+        {team.status === "success" && <span className="text-[13px] font-bold text-muted">{t("count", { count: list.filter((m) => isActiveStatus(m.status)).length })}</span>}
       </div>
 
       {team.status === "loading" && <Loading label={tc("states.loading")} />}
@@ -171,7 +178,13 @@ export default function TeamHubPage() {
                 ? t("stageContributed", { date: m.contributedAt ? formatDate(m.contributedAt) : "" })
                 : m.status === "accepted"
                   ? t("stageAccepted", { date: m.acceptedAt ? formatDate(m.acceptedAt) : "" })
-                  : t("stageInvited");
+                  : m.status === "expired"
+                    ? t("stageExpired")
+                    : m.status === "revoked"
+                      ? t("stageRevoked")
+                      : m.status === "declined"
+                        ? t("stageDeclined")
+                        : t("stageInvited");
             return (
               <div key={m.id} className="flex flex-col gap-3 rounded-[18px] border border-default bg-card p-[18px] shadow-card">
                 <div className="flex flex-wrap items-center gap-2">
@@ -188,7 +201,7 @@ export default function TeamHubPage() {
                   <div className="mt-1.5 text-xs text-muted">{stageLine}</div>
                 </div>
                 <div className="mt-auto flex gap-2 pt-0.5">
-                  {m.status === "invited" && (
+                  {(m.status === "invited" || m.status === "expired") && (
                     <button
                       type="button"
                       onClick={() => remind(m)}
@@ -198,13 +211,15 @@ export default function TeamHubPage() {
                       <Bell className="size-3.5" aria-hidden /> {reminded[m.id] ? t("reminded") : t("remind")}
                     </button>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => setRemoving(m)}
-                    className="rounded-[10px] px-2.5 py-2 text-[12.5px] font-extrabold text-orange-600 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                  >
-                    {t("remove")}
-                  </button>
+                  {isActiveStatus(m.status) && (
+                    <button
+                      type="button"
+                      onClick={() => setRemoving(m)}
+                      className="rounded-[10px] px-2.5 py-2 text-[12.5px] font-extrabold text-orange-600 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    >
+                      {t("remove")}
+                    </button>
+                  )}
                 </div>
               </div>
             );

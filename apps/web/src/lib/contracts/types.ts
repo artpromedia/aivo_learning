@@ -161,7 +161,9 @@ export interface ParentAssessment {
 export interface TeamMember {
   id: ID; name: string; email: string;
   teamRole: "teacher" | "caregiver" | "therapist";
-  status: "invited" | "accepted" | "contributed";
+  // invited/accepted/contributed are active; expired/revoked/declined are
+  // terminal states surfaced so the parent sees a definitive outcome.
+  status: "invited" | "accepted" | "contributed" | "expired" | "revoked" | "declined";
   provisioning?: "district" | "parent";
   invitedAt?: ISODate; acceptedAt?: ISODate; contributedAt?: ISODate;
 }

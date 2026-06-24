@@ -29,7 +29,7 @@ async function tokenFor(claims: Record<string, unknown>) {
 test("teacher quiz: build → publish → learner submit → server auto-grade", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
   const { eq, and } = await import("drizzle-orm");
-  const { tenants, users, learners, teacherQuizzes, quizQuestions, quizSubmissions, quizResponses, auditEvents } = await import("@aivo/db");
+  const { tenants, users, learners, learnerTeachers, teacherQuizzes, quizQuestions, quizSubmissions, quizResponses, auditEvents } = await import("@aivo/db");
   const stamp = Date.now();
 
   const [t] = await db.insert(tenants).values({ name: `qz-${stamp}`, type: "B2B_DISTRICT" } as any).returning();
@@ -37,6 +37,9 @@ test("teacher quiz: build → publish → learner submit → server auto-grade",
   const [parent] = await db.insert(users).values({ tenantId: t.id, name: "P", role: "PARENT", email: `qz-parent-${stamp}@test.local` } as any).returning();
   const [luser] = await db.insert(users).values({ tenantId: t.id, name: "Q Learner", role: "LEARNER" } as any).returning();
   const [learner] = await db.insert(learners).values({ tenantId: t.id, userId: luser.id, parentId: parent.id, name: "Q Learner" } as any).returning();
+  // The authoring teacher has an ACCEPTED link to this learner — the
+  // precondition for recording a submission on their behalf.
+  await db.insert(learnerTeachers).values({ tenantId: t.id, learnerId: learner.id, teacherEmail: teacher.email, teacherUserId: teacher.id, invitedBy: parent.id, status: "ACCEPTED", acceptedAt: new Date() } as any);
 
   try {
     const auth = { authorization: `Bearer ${await tokenFor({ sub: teacher.id, role: "TEACHER", tenantId: t.id, email: teacher.email })}` };
@@ -112,12 +115,23 @@ test("teacher quiz: build → publish → learner submit → server auto-grade",
     const authB = { authorization: `Bearer ${await tokenFor({ sub: teacherB.id, role: "TEACHER", tenantId: t.id, email: teacherB.email })}` };
     const iso = await app.inject({ method: "GET", url: `/api/family/teacher/quizzes/${quizId}`, headers: authB });
     assert.equal(iso.statusCode, 404, "another teacher cannot open this quiz");
+
+    // 10. Isolation (FERPA write): a teacher with no link to the learner
+    // cannot record a submission for them, even on a published quiz.
+    const isoSubmit = await app.inject({
+      method: "POST",
+      url: `/api/family/quizzes/${quizId}/submit`,
+      headers: authB,
+      payload: { learnerId: learner.id, answers: [{ questionId: q1.question.id, response: "Paris" }] },
+    });
+    assert.equal(isoSubmit.statusCode, 403, "an unlinked teacher cannot submit for this learner");
   } finally {
     const subs = await db.select({ id: quizSubmissions.id }).from(quizSubmissions).where(eq(quizSubmissions.tenantId, t.id));
     if (subs.length) await db.delete(quizResponses).where(eq(quizResponses.tenantId, t.id));
     await db.delete(quizSubmissions).where(eq(quizSubmissions.tenantId, t.id));
     await db.delete(quizQuestions).where(eq(quizQuestions.tenantId, t.id));
     await db.delete(teacherQuizzes).where(eq(teacherQuizzes.tenantId, t.id));
+    await db.delete(learnerTeachers).where(eq(learnerTeachers.tenantId, t.id));
     await db.delete(learners).where(eq(learners.tenantId, t.id));
     await db.delete(users).where(eq(users.tenantId, t.id));
     await db.delete(tenants).where(eq(tenants.id, t.id));

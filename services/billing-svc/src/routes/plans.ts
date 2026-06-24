@@ -495,6 +495,12 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
     "/api/billing/subscription/:tenantId/plan",
     { preHandler: requireAuth },
     async (request, reply) => {
+      // Demo-only: blocked in production, where a plan change must go through
+      // Stripe Checkout (POST /api/billing/checkout/session). Without this, an
+      // authenticated parent could self-upgrade their plan without paying.
+      if (process.env.NODE_ENV === "production") {
+        return reply.code(404).send({ error: "Not found" });
+      }
       const { tenantId } = request.params as { tenantId: string };
       const user = (request as any).user as JWTPayload;
       if (!ensureTenantAccess(user, tenantId, reply)) return;
@@ -517,6 +523,11 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
     "/api/billing/subscription/:tenantId/payment-method",
     { preHandler: requireAuth },
     async (request, reply) => {
+      // Demo-only: blocked in production, where the card brand/last4 are set
+      // from Stripe via the SetupIntent webhook, never by the client.
+      if (process.env.NODE_ENV === "production") {
+        return reply.code(404).send({ error: "Not found" });
+      }
       const { tenantId } = request.params as { tenantId: string };
       const user = (request as any).user as JWTPayload;
       if (!ensureTenantAccess(user, tenantId, reply)) return;

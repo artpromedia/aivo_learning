@@ -98,6 +98,7 @@ export const collaborationByLearnerIdInviteTeacherSchema = {
     200: passthroughObject,
     201: passthroughObject,
     400: errorResponse,
+    402: errorResponse,
     403: errorResponse,
     404: errorResponse,
     409: errorResponse,
@@ -120,6 +121,7 @@ export const collaborationByLearnerIdInviteCaregiverSchema = {
     200: passthroughObject,
     201: passthroughObject,
     400: errorResponse,
+    402: errorResponse,
     403: errorResponse,
     404: errorResponse,
     409: errorResponse,
@@ -142,6 +144,7 @@ export const collaborationByLearnerIdInviteTherapistSchema = {
     200: passthroughObject,
     201: passthroughObject,
     400: errorResponse,
+    402: errorResponse,
     403: errorResponse,
     404: errorResponse,
     409: errorResponse,
@@ -232,14 +235,26 @@ export const collaborationAcceptInviteSchema = {
   tags: ["Family"],
   operationId: "collaborationAcceptInvite",
   summary: "POST /api/family/collaboration/accept-invite",
-  response: { 200: passthroughObject, 400: errorResponse },
+  // Optional single-use token from the emailed accept link; absent ⇒ claim all
+  // still-valid pending invites for the caller's verified address. Body is not
+  // required (the discovery flow POSTs none), so it is intentionally loose.
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse },
 } as const;
 
 export const getCollaborationPendingInvitesSchema = {
   tags: ["Family"],
   operationId: "getCollaborationPendingInvites",
   summary: "GET /api/family/collaboration/pending-invites",
-  response: { 200: passthroughObject, 400: errorResponse },
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse },
+} as const;
+
+export const collaborationDeclineInviteSchema = {
+  tags: ["Family"],
+  operationId: "collaborationDeclineInvite",
+  summary: "POST /api/family/collaboration/decline-invite",
+  // Optional single-use token (decline one invite); absent ⇒ decline every
+  // pending invite for the caller's verified address. Body is not required.
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse },
 } as const;
 
 // Sprint 3 (invite-flows): teacher → parent invites.
@@ -252,6 +267,7 @@ export const collaborationInviteParentSchema = {
     200: passthroughObject,
     201: passthroughObject,
     400: errorResponse,
+    402: errorResponse,
     403: errorResponse,
     404: errorResponse,
     409: errorResponse,
