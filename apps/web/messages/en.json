@@ -2806,6 +2806,8 @@
       "schoolsTitle": "Schools",
       "schoolsSub": "All schools in {name}.",
       "pilotStatus": "Pilot status",
+      "iepCardTitle": "IEP compliance",
+      "iepCardLink": "Open IEP console",
       "activityTitle": "Recent activity",
       "activity": [
         {

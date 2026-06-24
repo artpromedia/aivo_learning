@@ -1,10 +1,11 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
 import * as api from "@/lib/api";
-import type { DistrictOverview as DistrictOverviewData } from "@/lib/api";
+import type { DistrictOverview as DistrictOverviewData, DistrictIepSummary } from "@/lib/api";
 import type { Result } from "@/lib/contracts/types";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
@@ -32,6 +33,7 @@ function relTime(iso: string): string {
  */
 export function DistrictOverview({ districtId }: { districtId: string | null }) {
   const t = useTranslations("admin.district");
+  const tp = useTranslations("admin.district.pages");
   const tc = useTranslations("common");
   const tcol = useTranslations("admin.cols");
 
@@ -43,6 +45,20 @@ export function DistrictOverview({ districtId }: { districtId: string | null }) 
             status: "error",
             error: { code: "NO_TENANT", message: "No district context", ref: "AIVO-NO-TENANT" },
           } satisfies Result<DistrictOverviewData>),
+    [districtId],
+  );
+
+  // IEP compliance posture for the at-a-glance card. Tenant-scoped by the
+  // caller's token; independent of the overview fetch so a failure here never
+  // blocks the landing page (the card simply collapses to its header + link).
+  const iep = useResult<DistrictIepSummary>(
+    () =>
+      districtId
+        ? api.getDistrictIepSummary()
+        : Promise.resolve({
+            status: "error",
+            error: { code: "NO_TENANT", message: "No district context", ref: "AIVO-NO-TENANT" },
+          } satisfies Result<DistrictIepSummary>),
     [districtId],
   );
 
@@ -87,6 +103,7 @@ export function DistrictOverview({ districtId }: { districtId: string | null }) 
       </div>
     );
   }
+  const ieps = iep.status === "success" ? iep.data : undefined;
   const stepLabels = (t.raw("steps") as Array<{ title: string; desc: string }>) ?? [];
   // Reuse the localized step copy, but bind done-state/detail to REAL signals.
   const setupReal = [
@@ -117,6 +134,34 @@ export function DistrictOverview({ districtId }: { districtId: string | null }) 
             {k.sub && <div className="text-[11.5px] font-bold text-emerald-600">{k.sub}</div>}
           </div>
         ))}
+      </div>
+
+      {/* IEP compliance — real posture, links to the full console */}
+      <div className="mb-5 rounded-[18px] border border-default bg-card p-5 shadow-card">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <div className="font-heading text-base font-bold text-ink">{t("iepCardTitle")}</div>
+          <Link
+            href="/admin/district/iep"
+            className="shrink-0 text-[13px] font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            {t("iepCardLink")} →
+          </Link>
+        </div>
+        {iep.status === "loading" && <Loading label={tc("states.loading")} card={false} />}
+        {ieps && (
+          <div className="grid gap-3.5 sm:grid-cols-3">
+            {[
+              { label: tp("activeIeps"), value: ieps.active, tone: "text-ink" },
+              { label: tp("dueIn30"), value: ieps.reviewsDueIn30Days, tone: "text-amber-600" },
+              { label: tp("overdueReviews"), value: ieps.overdue, tone: "text-red-600" },
+            ].map((s) => (
+              <div key={s.label} className="rounded-[14px] border border-subtle bg-surface p-3.5">
+                <div className="text-xs font-extrabold text-muted">{s.label}</div>
+                <div className={cn("mt-0.5 font-heading text-[22px] font-bold", s.tone)}>{fmt(s.value)}</div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
