@@ -3,7 +3,7 @@
 ## New tables
 
 All defined in `packages/db/src/schema/learner-access-grants.ts` and created
-by migration `packages/db/drizzle/0129_learner_access_grants.sql`.
+by migration `packages/db/drizzle/0130_learner_access_grants.sql`.
 
 ### `learner_access_grants`
 - `id` (uuid PK)

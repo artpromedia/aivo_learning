@@ -46,7 +46,7 @@ when all rows pass on staging.
 - [ ] List endpoints filter by accessible-learners at the SQL layer (not in app code).
 - [ ] All access-grant state changes write `relationship_status_history` and `access_revocations` rows where appropriate.
 - [ ] Unknown permission keys deny.
-- [ ] Migration `0129_learner_access_grants.sql` runs cleanly and is idempotent.
+- [ ] Migration `0130_learner_access_grants.sql` runs cleanly and is idempotent.
 
 ## Tests
 

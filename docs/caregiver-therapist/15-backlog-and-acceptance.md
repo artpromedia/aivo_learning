@@ -11,7 +11,7 @@
 2. **Access-grant tables + migrations** — `learner_access_grants`,
    `access_grant_permissions`, `access_invitations`, `caseload_assignments`,
    `relationship_status_history`, `access_revocations`. Drizzle migration
-   `0129_learner_access_grants.sql`.
+   `0130_learner_access_grants.sql`.
    **AC:** migration runs cleanly on a fresh DB and is idempotent against
    existing rows. Unique indexes prevent duplicate active grants.
 3. **Family-svc policy resolver** — `resolveLearnerAccess`,
