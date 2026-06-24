@@ -22,6 +22,8 @@ import {
   schools,
   securityControls,
   tenants,
+  adminAuditLog,
+  appendAudit,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { and, count, desc, eq, gte, isNotNull, isNull, lt } from "drizzle-orm";
@@ -54,6 +56,8 @@ async function requireDistrictAdmin(req: any, reply: any, districtId: string) {
       sub: string;
       role: string;
       tenantId: string;
+      email?: string;
+      impersonatedBy?: string;
     };
     if (!ALLOWED_ROLES.has(payload.role)) {
       reply.code(403).send({ error: "forbidden", required_roles: [...ALLOWED_ROLES] });
@@ -95,6 +99,47 @@ function activityPresentation(action: string): { title: string; icon: string } {
     .join(" ")
     .replace(/^\w/, (c) => c.toUpperCase());
   return { title, icon: "default" };
+}
+
+/**
+ * Sensitive-read audit (Phase 5 hardening, mirror of school-overview's
+ * auditSpedRead helper from Inc 35). The DistrictOverview response
+ * carries learner-count data (learnersBySchool, spedSummary.bySchool
+ * per-school breakdown) and recent activity rows that reference
+ * district staff and learners; each fetch is a sensitive read that
+ * should leave an audit trail. Best-effort: a failed audit write must
+ * NOT block the response — district admins viewing their overview
+ * must never get a 500 because the audit table briefly went sideways.
+ */
+async function auditDistrictRead(
+  db: any,
+  actor: {
+    sub: string;
+    role: string;
+    tenantId: string;
+    email?: string;
+    impersonatedBy?: string;
+  },
+  districtId: string,
+  details: Record<string, unknown>,
+): Promise<void> {
+  try {
+    await appendAudit(db, "admin_audit_log", adminAuditLog, {
+      action: "district_overview_view",
+      actorId: actor.impersonatedBy || actor.sub,
+      actorEmail: actor.email || "",
+      actorRole: actor.role,
+      onBehalfOfId: actor.impersonatedBy ? actor.sub : null,
+      resourceType: "district",
+      resourceId: districtId,
+      details,
+      ipAddress: null,
+      userAgent: null,
+      tenantId: actor.tenantId ?? null,
+    });
+  } catch {
+    /* best-effort — read continues even when audit write fails */
+  }
 }
 
 export function registerDistrictOverviewRoutes(app: FastifyInstance, db: any) {
@@ -455,6 +500,24 @@ export function registerDistrictOverviewRoutes(app: FastifyInstance, db: any) {
           subtitle,
           createdAt: r.createdAt instanceof Date ? r.createdAt.toISOString() : String(r.createdAt),
         };
+      });
+
+      // Sensitive-read audit (Inc 38). The DistrictOverview includes
+      // learner-count rollups (learnersBySchool slices) and the per-
+      // school SPED breakdown (bySchool) that names schools alongside
+      // their workload; both are read-side sensitive even though no
+      // individual learner identity is in the payload. Details carry
+      // counts only — never per-row identifiers — to keep the audit
+      // row compact.
+      await auditDistrictRead(db, actor, tid, {
+        surface: "district_overview",
+        schools: (schoolRows as unknown[]).length,
+        learners: (learnerRows as unknown[]).length,
+        activePilots,
+        spedActiveIepGoals: Number(spedActiveIepGoalsRow?.count ?? 0),
+        spedActiveCaseload: Number(spedActiveCaseloadRow?.count ?? 0),
+        spedUpcomingReviews: Number(spedUpcomingReviewsRow?.count ?? 0),
+        spedActiveInterventions: Number(spedActiveInterventionsRow?.count ?? 0),
       });
 
       return {
