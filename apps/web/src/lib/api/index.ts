@@ -1040,6 +1040,30 @@ export const getDistrictLearner = (id: string) =>
     identityBackendUnavailable,
   );
 
+export interface DistrictStaffDetail {
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    role: string;
+    lastLoginAt: string | null;
+    deactivatedAt: string | null;
+  };
+  schoolAssignments: Array<{
+    schoolId: string;
+    roleAtSchool: string | null;
+    schoolName: string;
+    assignedAt: string | null;
+  }>;
+}
+export const getDistrictStaffMember = (id: string) =>
+  viaService<DistrictStaffDetail, DistrictStaffDetail>(
+    "identity",
+    `/api/district/staff/${encodeURIComponent(id)}`,
+    (w) => w,
+    identityBackendUnavailable,
+  );
+
 // ---------- school console (admin-svc /admin/schools/:id/*, school-scoped) ----------
 export interface SchoolClassroomRow {
   id: string;
