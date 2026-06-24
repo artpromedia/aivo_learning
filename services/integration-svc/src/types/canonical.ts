@@ -12,7 +12,7 @@
  * inactive + effective date) downstream.
  */
 
-export type Provider = "oneroster" | "clever" | "classlink";
+export type Provider = "oneroster" | "clever" | "classlink" | "google_classroom";
 
 /** OneRoster status verb. `tobedeleted` => soft-delete downstream. */
 export type EntityStatus = "active" | "tobedeleted";

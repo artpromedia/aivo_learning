@@ -7,6 +7,7 @@ import { DEFAULT_TENANT_ID as T, type Actor } from "../core/rbac";
 import { getIntegrations, connectIntegration, runSync, postLtiScore, exportData } from "../services/integrations/service";
 import { parseOneRosterCsv, mapOneRosterUser } from "../services/integrations/connectors/oneroster";
 import { mapCleverUser, mapScimUser } from "../services/integrations/connectors/clever";
+import { mapGoogleClassroomMember } from "../services/integrations/connectors/google-classroom";
 import { buildAgsScore, agsScoresUrl, buildLineItem } from "../services/integrations/connectors/lti";
 import { buildSpMetadata, oidcDiscoveryUrl } from "../services/integrations/connectors/sso";
 
@@ -30,6 +31,10 @@ describe("connector mapping (spec-shaped)", () => {
   it("Clever + SCIM users → records", () => {
     expect(mapCleverUser({ id: "c1", name: { first: "Ava", last: "Singh" }, roles: { student: { grade: "2" } }, email: "ava@x.edu", schools: ["s1"] })).toMatchObject({ externalId: "c1", role: "student", grade: "2" });
     expect(mapScimUser({ id: "sc1", userName: "noah@x.edu", name: { givenName: "Noah", familyName: "Park" }, emails: [{ value: "noah@x.edu", primary: true }], active: true })).toMatchObject({ externalId: "sc1", firstName: "Noah", email: "noah@x.edu" });
+  });
+  it("Google Classroom members → records (given/family + fullName split)", () => {
+    expect(mapGoogleClassroomMember({ userId: "g1", profile: { name: { givenName: "Zoe", familyName: "Diaz" }, emailAddress: "zoe@x.edu" } }, "student")).toMatchObject({ externalId: "g1", firstName: "Zoe", lastName: "Diaz", role: "student", email: "zoe@x.edu" });
+    expect(mapGoogleClassroomMember({ userId: "g2", profile: { name: { fullName: "Grace Hopper" } } }, "teacher")).toMatchObject({ externalId: "g2", firstName: "Grace", lastName: "Hopper", role: "teacher" });
   });
   it("LTI 1.3 AGS Score payload + scores URL + line item are spec-shaped", () => {
     const score = buildAgsScore({ userId: "lti-sub-9", scoreGiven: 88, scoreMaximum: 100 });
