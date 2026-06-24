@@ -16,6 +16,7 @@ import {
   iepEvaluations,
   iepProfiles,
   interventions,
+  lessonSessions,
   seatRequests,
   appendAudit,
   adminAuditLog,
@@ -1511,15 +1512,46 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     { schema: getDistrictAnalyticsEngagementSchema, preHandler: requireDistrictAdmin },
     async (req: any) => {
       const tid = req.tenantId;
+      // Real engagement over a 30-day window from lesson sessions (tenant-scoped).
+      const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
       const [learnerCount] = await db
         .select({ count: count() })
         .from(learners)
         .where(eq(learners.tenantId, tid));
+      const sessionRows = await db
+        .select({
+          learnerId: lessonSessions.learnerId,
+          status: lessonSessions.status,
+          durationSeconds: lessonSessions.durationSeconds,
+        })
+        .from(lessonSessions)
+        .where(and(eq(lessonSessions.tenantId, tid), gte(lessonSessions.startedAt, since)));
+
+      const active = new Set<string>();
+      let completed = 0;
+      let total = 0;
+      let durSum = 0;
+      let durCount = 0;
+      for (const s of sessionRows as Array<{
+        learnerId: string;
+        status: string | null;
+        durationSeconds: number | null;
+      }>) {
+        active.add(s.learnerId);
+        total += 1;
+        if (s.status === "COMPLETED") completed += 1;
+        if (s.durationSeconds && s.durationSeconds > 0) {
+          durSum += s.durationSeconds;
+          durCount += 1;
+        }
+      }
+
       return {
         totalLearners: learnerCount.count,
-        activeLearners: 0,
-        avgSessionDuration: 0,
-        completionRate: 0,
+        activeLearners: active.size,
+        avgSessionDuration: durCount > 0 ? Math.round(durSum / durCount) : 0,
+        completionRate: total > 0 ? Math.round((completed / total) * 100) : 0,
+        windowDays: 30,
       };
     },
   );

@@ -32,6 +32,9 @@ const DISTRICT_ROUTES: Array<[string, string]> = [
   ["POST", "/api/district/admins/00000000-0000-0000-0000-000000000000/reset-password"],
   ["GET", "/api/district/admins/mfa-stats"],
   ["PUT", "/api/district/admins/force-mfa"],
+  ["GET", "/api/district/analytics/cohorts"],
+  ["GET", "/api/district/analytics/engagement"],
+  ["GET", "/api/district/analytics/mastery"],
 ];
 
 async function reachable(): Promise<boolean> {
