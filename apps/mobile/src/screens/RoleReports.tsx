@@ -13,8 +13,8 @@ export function RoleReports() {
   const { role, currentUser } = useApp();
   const tid = currentUser?.tenantId ?? "family";
   const isTeacher = role === "teacher";
-  const kpis = useData<Kpi[]>(() => (isTeacher ? api.getTeacherReportKpis(tid) : present<Kpi[]>([])), [tid, isTeacher], []);
-  const reports = useData<Report[]>(() => (isTeacher ? api.listTeacherReports(tid) : api.listTherapistReports(tid)), [tid, isTeacher], []);
+  const kpis = useData<Kpi[]>(() => (isTeacher ? api.getTeacherReportKpis() : present<Kpi[]>([])), [isTeacher], []);
+  const reports = useData<Report[]>(() => (isTeacher ? api.listTeacherReports() : api.listTherapistReports(tid)), [tid, isTeacher], []);
 
   return (
     <View>

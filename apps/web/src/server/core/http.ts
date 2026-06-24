@@ -16,17 +16,19 @@ const SESSION_COOKIE = "aivo_session";
  * Resolve the signed-in actor. Web is same-origin and authenticates via the httpOnly
  * `aivo_session` cookie. React Native / native clients have no cookie jar, so they
  * present the identity token as a `Authorization: Bearer <token>` header instead —
- * verified with the shared key, exactly like the BFF. Tenant is pinned to the demo
- * tenant for both paths so direct routes and the BFF resolve the same scope.
+ * verified with the shared key, exactly like the BFF. Tenant comes from the session /
+ * token (real multi-tenant scope) and falls back to the demo tenant only when the
+ * session predates real tenant resolution (mock/dev) — so production sessions are
+ * isolated by their actual tenant, not collapsed onto one shared demo tenant.
  */
 export async function getActor(): Promise<Actor | null> {
   const store = await cookies();
   const raw = store.get(SESSION_COOKIE)?.value;
   if (raw) {
     try {
-      const parsed = JSON.parse(Buffer.from(raw, "base64").toString("utf8")) as { userId: string; role: Role };
+      const parsed = JSON.parse(Buffer.from(raw, "base64").toString("utf8")) as { userId: string; role: Role; tenantId?: string };
       if (parsed && typeof parsed.userId === "string" && typeof parsed.role === "string") {
-        return { id: parsed.userId, role: parsed.role, tenantId: DEFAULT_TENANT_ID };
+        return { id: parsed.userId, role: parsed.role, tenantId: parsed.tenantId ?? DEFAULT_TENANT_ID };
       }
     } catch {
       /* malformed cookie → fall through to a bearer token */
@@ -36,7 +38,7 @@ export async function getActor(): Promise<Actor | null> {
     const presented = (await headers()).get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
     if (presented) {
       const claims = await verifyServiceToken(presented);
-      if (claims) return { id: claims.userId, role: claims.role, tenantId: DEFAULT_TENANT_ID };
+      if (claims) return { id: claims.userId, role: claims.role, tenantId: claims.tenantId ?? DEFAULT_TENANT_ID };
     }
   } catch {
     /* no header context → unauthenticated */

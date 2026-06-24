@@ -10,10 +10,10 @@ import { KpiStrip, RosterList } from "@mobile/components/RoleBits";
 
 /** Teacher home / class roster — REAL: getTeacherKpis + listStudentsForTeacher → LearnerDetail. */
 export function TeacherHome() {
-  const { currentUser, screen, setScreen, setDetail } = useApp();
-  const tid = currentUser?.tenantId ?? "family";
-  const kpis = useData<Kpi[]>(() => api.getTeacherKpis(tid), [tid], []);
-  const students = useData<RosterStudent[]>(() => api.listStudentsForTeacher(tid), [tid], []);
+  const { screen, setScreen, setDetail } = useApp();
+  // The signed-in teacher is resolved from the Bearer token server-side; no id is passed.
+  const kpis = useData<Kpi[]>(() => api.getTeacherKpis(), [], []);
+  const students = useData<RosterStudent[]>(() => api.listStudentsForTeacher(), [], []);
   const rosterView = screen === "students";
   const open = (st: RosterStudent) => { setDetail({ kind: "learner", id: st.id, title: st.name }); setScreen("learner-detail"); };
 

@@ -1,5 +1,6 @@
 /** Schema barrel — single import surface for tables + inferred types. */
 export * from "./_shared";
+export * from "./collaboration";
 export * from "./audit";
 export * from "./events";
 export * from "./brain";

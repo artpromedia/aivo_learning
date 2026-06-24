@@ -2,12 +2,9 @@ import * as React from "react";
 import { View, Text, TextInput, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import { useApp } from "@mobile/AppContext";
 import { Card, GradientButton } from "@mobile/components/ui";
 
 export function TeacherSyllabus() {
-  const { currentUser } = useApp();
-  const tenantId = currentUser?.tenantId ?? "family";
   const [name, setName] = React.useState("");
   const [content, setContent] = React.useState("");
   const [busy, setBusy] = React.useState(false);
@@ -18,7 +15,7 @@ export function TeacherSyllabus() {
     if (busy || !text) return;
     const fileName = name.trim() || "syllabus.txt";
     setBusy(true);
-    const res = await api.uploadSyllabus(tenantId, fileName, toBase64Utf8(text), "text/plain");
+    const res = await api.uploadSyllabus(fileName, toBase64Utf8(text), "text/plain");
     setBusy(false);
     setBanner(res.status === "success" ? `Uploaded ${fileName}.` : (res.error?.message ?? "Upload failed - try again."));
     if (res.status === "success") {

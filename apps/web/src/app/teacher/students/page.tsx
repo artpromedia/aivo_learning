@@ -11,8 +11,6 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 
-const TEACHER_ID = "ms-johnson";
-
 function masteryColor(pct: number) {
   if (pct >= 80) return "#10B981";
   if (pct >= 65) return "#0EA5E9";
@@ -22,7 +20,7 @@ function masteryColor(pct: number) {
 export default function TeacherStudentsPage() {
   const t = useTranslations("teacher.students");
   const tc = useTranslations("common");
-  const students = useResult(() => api.listStudentsForTeacher(TEACHER_ID), []);
+  const students = useResult(() => api.listStudentsForTeacher(), []);
   const rows = students.data ?? [];
   const [selected, setSelected] = React.useState<RosterStudent | null>(null);
 

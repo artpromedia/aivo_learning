@@ -13,15 +13,14 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 
-const TEACHER_ID = "ms-johnson";
 const KPI_COLOR = ["text-teal-600", "text-primary", "text-sky-500", "text-amber-600"];
 
 export default function TeacherReportsPage() {
   const t = useTranslations("teacher.reports");
   const tc = useTranslations("common");
   const { toast } = useToast();
-  const kpis = useResult(() => api.getTeacherReportKpis(TEACHER_ID), []);
-  const reports = useResult(() => api.listTeacherReports(TEACHER_ID), []);
+  const kpis = useResult(() => api.getTeacherReportKpis(), []);
+  const reports = useResult(() => api.listTeacherReports(), []);
 
   return (
     <div>

@@ -563,20 +563,35 @@ export const getActivityFeed = (id: ID, _cursor?: string) =>
 // PHASE-3: replace getActivityFeed polling with SSE/WebSocket subscription.
 
 // ---------- teacher (Step 9) ----------
+// The signed-in teacher is resolved server-side from the session (httpOnly cookie on web,
+// Bearer token on native) at the BFF / route layer — family-svc scopes the roster, KPIs and
+// reports to that teacher's ACCEPTED learner_teachers links. The frontend therefore passes NO
+// teacher id (an earlier `_tid` arg was vestigial and is removed; do not reintroduce it).
 // Flipped → family-svc teacher composite (learnerTeachers + mastery + IEP).
-export const getTeacherKpis = (_tid: ID) =>
+export const getTeacherKpis = () =>
   viaService<Kpi[], Kpi[]>("family", "/api/family/teacher/kpis", (w) => w, () => ok<Kpi[]>(fx.teacherKpis));
-export const listStudentsForTeacher = (_tid: ID) =>
+export const listStudentsForTeacher = () =>
   viaService<RosterStudent[], RosterStudent[]>("family", "/api/family/teacher/students", (w) => w, () => resolve<RosterStudent[]>(fx.students, []));
 // Flipped → family-svc teacher report composites (from the roster).
-export const getTeacherReportKpis = (_tid: ID) =>
+export const getTeacherReportKpis = () =>
   viaService<Kpi[], Kpi[]>("family", "/api/family/teacher/report-kpis", (w) => w, () => ok<Kpi[]>(fx.teacherReportKpis));
-export const listTeacherReports = (_tid: ID) =>
+export const listTeacherReports = () =>
   viaService<Report[], Report[]>("family", "/api/family/teacher/reports", (w) => w, () => resolve<Report[]>(fx.teacherReports, []));
 // Flipped → family-svc syllabus upload (real S3/Hetzner when configured, local dir in dev).
-// The call site passes (tid, name); a small follow-up has the component read the File → contentBase64.
-export const uploadSyllabus = (_tid: ID, name: string, contentBase64 = "JVBERi0xLjQK", contentType = "application/pdf") =>
+export const uploadSyllabus = (name: string, contentBase64 = "JVBERi0xLjQK", contentType = "application/pdf") =>
   viaServiceWrite<unknown, { uploaded: true }>("family", "/api/family/teacher/syllabus", { method: "POST", body: { filename: name, contentBase64, contentType } }, () => ({ uploaded: true }), () => ok<{ uploaded: true }>({ uploaded: true }));
+// Track 1 (district): a teacher invites the parent/guardian of one of their enrolled learners.
+// Wires the real, rate-limited, audited POST /api/family/collaboration/invite-parent — the teacher
+// is resolved from the session; family-svc verifies the teacher is linked to `learnerId` and emails
+// the parent an accept link via comms-svc. (Replaces the old GUARDIAN_INVITE_NOT_WIRED stub.)
+export const inviteParent = (input: { learnerId: string; parentEmail: string; notes?: string }) =>
+  viaServiceWrite<unknown, { sent: true }>(
+    "family",
+    "/api/family/collaboration/invite-parent",
+    { method: "POST", body: { learnerId: input.learnerId, parentEmail: input.parentEmail, notes: input.notes } },
+    () => ({ sent: true }),
+    () => ok<{ sent: true }>({ sent: true }),
+  );
 
 // ---------- therapist (Step 9) ----------
 // Flipped → family-svc therapist composite (learnerTherapists + mastery + IEP).

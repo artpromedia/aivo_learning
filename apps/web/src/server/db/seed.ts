@@ -91,6 +91,19 @@ export async function seed(db: Db): Promise<void> {
     { id: "eli", tenantId: T, firstName: "Eli", lastName: "Brooks", grade: "Grade 4", caseManager: "", functioningLevel: "STANDARD", avatarColor: "#F59E0B", guardianIds: guardians, preferredLanguage: "hi" },
   ]);
 
+  // Teacher ↔ learner links — Ms. Alvarez's class (Track-1 district enrollment). The
+  // scoping spine the teacher roster + invite-parent flows resolve against
+  // (teacherCanAccessLearner). noah/eli are unassigned, so they stay out of her caseload.
+  await db.insert(s.learnerTeachers).values(
+    ["liam", "maya", "ava", "zoe"].map((learnerId) => ({
+      tenantId: T,
+      learnerId,
+      teacherId: "ppl-alvarez",
+      status: "ACCEPTED",
+      source: "district",
+    })),
+  );
+
   // Brain Clone state for liam (approved → may teach)
   await db.insert(s.brainStates).values({
     tenantId: T, learnerId: "liam", version: 1, functioningLevel: "SUPPORTED",
