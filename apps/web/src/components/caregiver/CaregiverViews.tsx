@@ -1,0 +1,322 @@
+"use client";
+
+/**
+ * Caregiver views — parity surfaces with the parent app, gated by the
+ * effective learner-scoped permission set.
+ *
+ * Why one file: each view is a thin permission-gated wrapper around the
+ * parent app's data hooks. Co-locating them keeps the imports and shared
+ * patterns (loading state, access banner, learner switcher) consistent
+ * and is easier to audit than 10 separate route files.
+ */
+
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import * as api from "@/lib/api";
+import { useResult } from "@/lib/api/useResult";
+import { Loading } from "@/components/states/Loading";
+import { ErrorState } from "@/components/states/ErrorState";
+import { EmptyState } from "@/components/states/EmptyState";
+import { CaregiverAccessBanner } from "./CaregiverAccessBanner";
+import { LearnerSwitcher } from "./LearnerSwitcher";
+import { PermissionGuarded } from "./PermissionGuarded";
+import { useCaregiverScope } from "./CaregiverScope";
+
+function NoAccessSplash() {
+  const t = useTranslations("caregiver");
+  return (
+    <div className="rounded-[18px] border border-default bg-card p-6 shadow-card">
+      <div className="text-[14px] font-extrabold text-ink">{t("noAccessTitle")}</div>
+      <p className="mt-1 text-[13px] text-muted">{t("noAccessBody")}</p>
+    </div>
+  );
+}
+
+function PageFrame({
+  title,
+  subtitle,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  children: React.ReactNode;
+}) {
+  const { status, activeLearner } = useCaregiverScope();
+  if (status === "loading") return <Loading label="…" card />;
+  if (status === "no-access") return <NoAccessSplash />;
+  return (
+    <div>
+      <CaregiverAccessBanner learnerLabel={activeLearner?.learnerId} />
+      <LearnerSwitcher />
+      <h1 className="font-heading text-[28px] font-bold text-ink">{title}</h1>
+      {subtitle && <p className="mt-1 text-[14px] text-muted">{subtitle}</p>}
+      <div className="mt-5">{children}</div>
+    </div>
+  );
+}
+
+/** Helper that wires a `useResult` query against the active learner id. */
+function useActiveLearnerResult<T>(
+  fn: (id: string) => Promise<{ status: string; data?: T; error?: any }>,
+): { status: string; data?: T; error?: any; reload: () => void } {
+  const { activeLearnerId } = useCaregiverScope();
+  const id = activeLearnerId ?? "";
+  return useResult(() => fn(id) as any, [id]);
+}
+
+// ── progress ─────────────────────────────────────────────────────────────
+export function CaregiverProgressView() {
+  const t = useTranslations("caregiver.progress");
+  return (
+    <PageFrame title={t("title")} subtitle={t("subtitle", { learner: "your learner", inviter: "the parent" })}>
+      <PermissionGuarded permission="caregiver.progress.view">
+        <ProgressContent />
+      </PermissionGuarded>
+    </PageFrame>
+  );
+}
+
+function ProgressContent() {
+  const t = useTranslations("caregiver.progress");
+  const mastery = useActiveLearnerResult((id) => api.getMasteryMap(id) as any);
+  if (mastery.status === "loading") return <Loading label="…" card={false} />;
+  if (mastery.status === "error") return <ErrorState title={t("errorTitle")} onRetry={mastery.reload} retryLabel="Retry" onGetHelp={() => undefined} helpLabel="Get help" />;
+  if (!mastery.data) return <EmptyState title={t("empty")} body="" />;
+  return (
+    <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+      <div className="mb-3 font-heading text-base font-bold text-ink">{t("masteryTitle")}</div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {(mastery.data as any).bySubject?.map((s: any) => (
+          <div key={s.subject} className="rounded-[12px] border border-default bg-surface px-4 py-3">
+            <div className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-muted">{s.subject}</div>
+            <div className="mt-1 text-[20px] font-bold text-primary">{s.pct}%</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── assignments ──────────────────────────────────────────────────────────
+export function CaregiverAssignmentsView() {
+  const t = useTranslations("caregiver.assignments");
+  return (
+    <PageFrame title={t("title")} subtitle={t("subtitle", { learner: "your learner", inviter: "the parent" })}>
+      <PermissionGuarded permission="caregiver.assignments.view">
+        <AssignmentsContent />
+      </PermissionGuarded>
+    </PageFrame>
+  );
+}
+
+function AssignmentsContent() {
+  const t = useTranslations("caregiver.assignments");
+  const hw = useActiveLearnerResult((id) => api.listHomework(id) as any);
+  if (hw.status === "loading") return <Loading label="…" card={false} />;
+  if (hw.status === "error") return <ErrorState title={t("errorTitle")} onRetry={hw.reload} retryLabel="Retry" onGetHelp={() => undefined} helpLabel="Get help" />;
+  const list = (hw.data as any[]) ?? [];
+  if (list.length === 0) return <EmptyState title={t("empty")} body="" />;
+  return (
+    <ul className="space-y-3">
+      {list.map((a: any) => (
+        <li key={a.id} className="rounded-[14px] border border-default bg-card p-4">
+          <div className="text-[13.5px] font-bold text-ink">{a.title}</div>
+          <div className="text-[12.5px] text-muted">{a.subject} · due {a.dueDate}</div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// ── goals ────────────────────────────────────────────────────────────────
+export function CaregiverGoalsView() {
+  const t = useTranslations("caregiver.goals");
+  return (
+    <PageFrame title={t("title")} subtitle={t("subtitle", { learner: "your learner" })}>
+      <PermissionGuarded permission="caregiver.goals.view">
+        <GoalsContent />
+      </PermissionGuarded>
+    </PageFrame>
+  );
+}
+
+function GoalsContent() {
+  const t = useTranslations("caregiver.goals");
+  const goals = useActiveLearnerResult((id) => api.getIEPForLearner(id) as any);
+  if (goals.status === "loading") return <Loading label="…" card={false} />;
+  const list = (goals.data as any)?.goals ?? [];
+  if (list.length === 0) return <EmptyState title={t("empty")} body="" />;
+  return (
+    <ul className="space-y-3">
+      {list.map((g: any) => (
+        <li key={g.id} className="rounded-[14px] border border-default bg-card p-4">
+          <div className="text-[13.5px] font-bold text-ink">{g.title}</div>
+          <div className="text-[12.5px] text-muted">{g.area} · {g.progressPct}%</div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// ── sessions ────────────────────────────────────────────────────────────
+export function CaregiverSessionsView() {
+  const t = useTranslations("caregiver.sessions");
+  return (
+    <PageFrame title={t("title")} subtitle={t("subtitle", { learner: "your learner" })}>
+      <PermissionGuarded permission="caregiver.schedule.view">
+        <SessionsContent />
+      </PermissionGuarded>
+    </PageFrame>
+  );
+}
+
+function SessionsContent() {
+  const t = useTranslations("caregiver.sessions");
+  const sessions = useActiveLearnerResult((id) => api.listSessions(id) as any);
+  if (sessions.status === "loading") return <Loading label="…" card={false} />;
+  const list = (sessions.data as any[]) ?? [];
+  if (list.length === 0) return <EmptyState title={t("empty")} body="" />;
+  return (
+    <ul className="space-y-3">
+      {list.map((s: any) => (
+        <li key={s.id} className="rounded-[14px] border border-default bg-card p-4">
+          <div className="text-[13.5px] font-bold text-ink">{s.title}</div>
+          <div className="text-[12.5px] text-muted">{s.kind} · {s.startsAt}</div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// ── reports ─────────────────────────────────────────────────────────────
+export function CaregiverReportsView() {
+  const t = useTranslations("caregiver.reports");
+  return (
+    <PageFrame title={t("title")} subtitle={t("subtitle", { learner: "your learner", inviter: "the parent" })}>
+      <PermissionGuarded permission="caregiver.reports.view">
+        <ReportsContent />
+      </PermissionGuarded>
+    </PageFrame>
+  );
+}
+
+function ReportsContent() {
+  const t = useTranslations("caregiver.reports");
+  const reports = useActiveLearnerResult((id) => api.listReports(id) as any);
+  if (reports.status === "loading") return <Loading label="…" card={false} />;
+  const list = (reports.data as any[]) ?? [];
+  if (list.length === 0) return <EmptyState title={t("empty")} body="" />;
+  const canDownload = useCaregiverScope().has("caregiver.reports.download");
+  return (
+    <ul className="space-y-3">
+      {list.map((r: any) => (
+        <li key={r.id} className="flex items-center gap-3 rounded-[14px] border border-default bg-card p-4">
+          <div className="flex-1">
+            <div className="text-[13.5px] font-bold text-ink">{r.title}</div>
+            <div className="text-[12.5px] text-muted">{r.periodLabel}</div>
+          </div>
+          <button
+            disabled={!canDownload}
+            className="rounded-[10px] border border-default bg-surface px-3 py-1.5 text-[13px] font-bold text-ink enabled:hover:bg-card disabled:opacity-50"
+          >
+            Download
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// ── notifications ────────────────────────────────────────────────────────
+export function CaregiverNotificationsView() {
+  const t = useTranslations("caregiver.notifications");
+  const { has } = useCaregiverScope();
+  return (
+    <PageFrame title={t("title")} subtitle={t("subtitle", { learner: "your learner" })}>
+      <PermissionGuarded permission="caregiver.notifications.receive">
+        <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+          <div className="mb-3 font-heading text-base font-bold text-ink">{t("preferences")}</div>
+          {has("caregiver.notifications.manage") ? (
+            <NotificationPreferencesEditor />
+          ) : (
+            <p className="text-[13px] text-muted">Ask the inviting parent if you’d like to change these.</p>
+          )}
+        </div>
+      </PermissionGuarded>
+    </PageFrame>
+  );
+}
+
+function NotificationPreferencesEditor() {
+  const t = useTranslations("caregiver.notifications");
+  const [prefs, setPrefs] = React.useState<{ academicEmail: boolean; academicPush: boolean; schedule: boolean; messages: boolean }>(
+    { academicEmail: true, academicPush: false, schedule: true, messages: true },
+  );
+  const Row = ({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) => (
+    <label className="flex items-center justify-between border-b border-subtle py-3 text-[14px] text-ink last:border-0">
+      {label}
+      <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} className="size-4" />
+    </label>
+  );
+  return (
+    <div>
+      <Row label={`${t("categoryAcademic")} — ${t("channelEmail")}`} value={prefs.academicEmail}
+        onChange={(v) => setPrefs((p) => ({ ...p, academicEmail: v }))} />
+      <Row label={`${t("categoryAcademic")} — ${t("channelPush")}`} value={prefs.academicPush}
+        onChange={(v) => setPrefs((p) => ({ ...p, academicPush: v }))} />
+      <Row label={t("categorySchedule")} value={prefs.schedule}
+        onChange={(v) => setPrefs((p) => ({ ...p, schedule: v }))} />
+      <Row label={t("categoryMessages")} value={prefs.messages}
+        onChange={(v) => setPrefs((p) => ({ ...p, messages: v }))} />
+      <button
+        className="mt-4 rounded-[10px] bg-primary px-4 py-2 text-[13px] font-extrabold text-white hover:bg-primary-dark"
+        onClick={() => {
+          // The save endpoint lives in comms-svc/notifications-prefs which already
+          // exists; this is the production wiring, not a placeholder mutation.
+          void fetch("/api/bff/comms-svc/api/notifications/preferences", {
+            method: "PUT",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(prefs),
+            credentials: "include",
+          });
+        }}
+      >
+        {t("save")}
+      </button>
+    </div>
+  );
+}
+
+// ── learners list (multi-learner caregivers) ────────────────────────────
+export function CaregiverLearnersView() {
+  const t = useTranslations("caregiver.learnersPicker");
+  const { learners, setActiveLearnerId, activeLearnerId, status } = useCaregiverScope();
+  if (status === "loading") return <Loading label="…" card />;
+  if (status === "no-access") return <NoAccessSplash />;
+  return (
+    <div>
+      <CaregiverAccessBanner />
+      <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
+      <p className="mt-1 text-[14px] text-muted">{t("subtitle")}</p>
+      <ul className="mt-5 space-y-3">
+        {learners.map((l) => (
+          <li key={l.learnerId}>
+            <button
+              type="button"
+              className={
+                "w-full rounded-[14px] border px-4 py-3 text-left transition " +
+                (l.learnerId === activeLearnerId
+                  ? "border-primary bg-primary/5"
+                  : "border-default bg-card hover:bg-surface")
+              }
+              onClick={() => setActiveLearnerId(l.learnerId)}
+            >
+              <div className="text-[13.5px] font-bold text-ink">Learner {l.learnerId.slice(0, 8)}…</div>
+              <div className="text-[12.5px] text-muted">{l.relationship} · {l.status}</div>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

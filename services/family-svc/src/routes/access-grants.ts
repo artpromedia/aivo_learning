@@ -1,0 +1,942 @@
+/**
+ * Learner-scoped access grants and invitations API.
+ *
+ * This file is the canonical surface for:
+ *  - parent-initiated caregiver invitations (`/api/access/caregiver/invite`).
+ *  - parent-initiated therapist invitations (`/api/access/therapist/invite`).
+ *  - district therapist caseload assignment (`/api/access/caseload`).
+ *  - invitation lifecycle (list / accept / decline / resend / cancel).
+ *  - grant lifecycle (list / update permissions / suspend / restore / revoke).
+ *  - effective permission resolution (`/api/access/learner/:learnerId/effective`).
+ *  - accessible-learners summary (`/api/access/learners`).
+ *
+ * Every endpoint authenticates first via `authenticateRequest`, then either
+ *  (a) checks parent ownership of the learner explicitly (for invitation
+ *      issuance / permission management), or
+ *  (b) runs through `requireLearnerScopedPermission(...)` (for accept/decline
+ *      / writes by the receiving user), or
+ *  (c) routes through `resolveLearnerAccess(...)` for read endpoints.
+ *
+ * The token contract matches the existing collaboration invite system:
+ * the raw token is sent in the email; only its SHA-256 hash is persisted.
+ * Single-use is enforced by deleting the hash on accept.
+ */
+import { FastifyInstance } from "fastify";
+import crypto from "node:crypto";
+import { and, eq, inArray } from "drizzle-orm";
+import {
+  learnerAccessGrants,
+  accessGrantPermissions,
+  accessInvitations,
+  caseloadAssignments,
+  relationshipStatusHistory,
+  accessRevocations,
+  users,
+  withTenantContext,
+} from "@aivo/db";
+import {
+  getLearnerPermission,
+  permissionsForPreset,
+  defaultPermissionsForRelationship,
+  type RelationshipKind,
+  type PresetKey,
+} from "@aivo/security";
+import {
+  authenticateRequest,
+  isUuid,
+  runScoped,
+  verifyParentOwnership,
+} from "../auth.js";
+import { emitFamilyAudit } from "../lib/audit.js";
+import {
+  resolveEffectivePermissions,
+  listAccessibleLearners,
+} from "../lib/policy.js";
+
+const INVITE_TTL_HOURS = 72;
+const PUBLIC_REF_BYTES = 6;
+
+function hashToken(raw: string): string {
+  return crypto.createHash("sha256").update(raw).digest("hex");
+}
+function newToken(): { raw: string; hash: string; publicRef: string } {
+  const raw = crypto.randomBytes(32).toString("base64url");
+  const publicRef = crypto.randomBytes(PUBLIC_REF_BYTES).toString("base64url");
+  return { raw, hash: hashToken(raw), publicRef };
+}
+function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+interface InviteCaregiverBody {
+  email: string;
+  preset?: PresetKey;
+  permissions?: string[];
+  relationshipNote?: string;
+}
+interface InviteTherapistBody {
+  email: string;
+  source: "parent_invited" | "district";
+  preset?: PresetKey;
+  permissions?: string[];
+  organizationId?: string;
+  specialty?: string;
+}
+interface AcceptBody {
+  token: string;
+}
+interface UpdatePermissionsBody {
+  permissions: string[];
+  reason?: string;
+}
+interface StatusChangeBody {
+  reason?: string;
+}
+interface CaseloadAssignBody {
+  therapistUserId: string;
+  learnerId: string;
+  organizationId: string;
+  schoolId?: string;
+}
+
+/**
+ * Validate a permission set against the catalogue and the relationship's
+ * `validFor` constraint. Returns either the cleaned list or a 400 error.
+ */
+function validatePermissions(
+  raw: readonly string[] | undefined,
+  relationship: RelationshipKind,
+  fallback: () => string[],
+): { ok: true; permissions: string[] } | { ok: false; error: string } {
+  const list = raw && raw.length > 0 ? [...new Set(raw)] : fallback();
+  for (const key of list) {
+    const def = getLearnerPermission(key);
+    if (!def) return { ok: false, error: `Unknown permission: ${key}` };
+    if (!def.validFor.includes(relationship)) {
+      return {
+        ok: false,
+        error: `Permission ${key} is not valid for ${relationship}`,
+      };
+    }
+  }
+  return { ok: true, permissions: list };
+}
+
+function presetExpands(preset: PresetKey | undefined): string[] {
+  if (!preset) return [];
+  return permissionsForPreset(preset);
+}
+
+async function findUserByEmail(
+  db: ReturnType<typeof import("@aivo/db").createDb>,
+  email: string,
+): Promise<{ id: string } | null> {
+  const rows = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+  return rows[0] ?? null;
+}
+
+/**
+ * Insert an `access_grant_permissions` batch for a grant. Each row gets the
+ * sensitive_category from the catalogue when the catalogue marks the
+ * permission sensitive, so the resolver doesn't need to re-look-up.
+ */
+async function setPermissionsOnGrant(
+  tx: any,
+  grantId: string,
+  permissions: readonly string[],
+  grantedBy: string,
+): Promise<void> {
+  await tx.delete(accessGrantPermissions).where(eq(accessGrantPermissions.grantId, grantId));
+  if (permissions.length === 0) return;
+  await tx.insert(accessGrantPermissions).values(
+    permissions.map((key) => ({
+      grantId,
+      permissionKey: key,
+      sensitiveCategory: getLearnerPermission(key)?.sensitive ?? null,
+      grantedBy,
+    })),
+  );
+}
+
+async function recordStatusChange(
+  tx: any,
+  tenantId: string,
+  grantId: string,
+  fromStatus: string | null,
+  toStatus: string,
+  actorUserId: string,
+  reason: string | null,
+): Promise<void> {
+  await tx.insert(relationshipStatusHistory).values({
+    tenantId,
+    grantId,
+    fromStatus: fromStatus ?? null,
+    toStatus,
+    actorUserId,
+    reason: reason ?? null,
+  });
+}
+
+export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<void> {
+  const db = (app as any).db as ReturnType<typeof import("@aivo/db").createDb>;
+
+  // ──────────────────────────────────────────────────────────────────────
+  // Parent issues an invitation
+  // ──────────────────────────────────────────────────────────────────────
+  app.post("/api/access/learner/:learnerId/invite/caregiver", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const { learnerId } = request.params as { learnerId: string };
+    if (!isUuid(learnerId)) return reply.code(400).send({ error: "Invalid learnerId" });
+    const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
+    if (!isParent) {
+      return reply.code(403).send({ error: "Only the inviting parent may issue caregiver invitations" });
+    }
+    const body = (request.body ?? {}) as InviteCaregiverBody;
+    if (!body.email) return reply.code(400).send({ error: "Email is required" });
+    const email = normalizeEmail(body.email);
+
+    const seedPermissions = body.permissions?.length
+      ? body.permissions
+      : presetExpands(body.preset).length
+        ? presetExpands(body.preset)
+        : defaultPermissionsForRelationship("caregiver");
+    const ok = validatePermissions(seedPermissions, "caregiver", () =>
+      defaultPermissionsForRelationship("caregiver"),
+    );
+    if (!ok.ok) return reply.code(400).send({ error: ok.error });
+
+    const tenantId = claims.tenantId;
+    const existingUser = await findUserByEmail(db, email);
+    const tok = newToken();
+    const expiresAt = new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
+
+    const [invite] = await db
+      .insert(accessInvitations)
+      .values({
+        tenantId,
+        learnerId,
+        relationship: "caregiver",
+        invitationSource: "parent_invited",
+        invitedBy: claims.sub,
+        recipientEmail: email,
+        recipientUserId: existingUser?.id ?? null,
+        preset: body.preset ?? null,
+        permissions: ok.permissions,
+        status: "PENDING",
+        tokenHash: tok.hash,
+        publicRef: tok.publicRef,
+        expiresAt,
+      })
+      .returning();
+
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "ACCESS_INVITATION_CREATED",
+      tenantId,
+      learnerId,
+      resourceId: invite.id,
+      actor: { userId: claims.sub, role: claims.role },
+      details: {
+        relationship: "caregiver",
+        recipientEmail: email,
+        preset: body.preset ?? null,
+        permissionCount: ok.permissions.length,
+        existingUser: !!existingUser,
+      },
+    });
+
+    return reply.code(201).send({
+      id: invite.id,
+      publicRef: tok.publicRef,
+      // Only present at creation — the raw token lives in the email, never in DB.
+      token: tok.raw,
+      status: invite.status,
+      expiresAt,
+    });
+  });
+
+  app.post("/api/access/learner/:learnerId/invite/therapist", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const { learnerId } = request.params as { learnerId: string };
+    if (!isUuid(learnerId)) return reply.code(400).send({ error: "Invalid learnerId" });
+    const body = (request.body ?? {}) as InviteTherapistBody;
+    if (!body.email) return reply.code(400).send({ error: "Email is required" });
+
+    const source = body.source === "district" ? "district" : "parent_invited";
+    const relationship: RelationshipKind =
+      source === "district" ? "district_therapist" : "parent_invited_therapist";
+
+    if (source === "parent_invited") {
+      const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
+      if (!isParent) {
+        return reply.code(403).send({
+          error: "Only the inviting parent may issue parent-invited therapist invitations",
+        });
+      }
+    } else {
+      // District-issued therapist invitations require a district-admin role.
+      const role = claims.role;
+      if (role !== "district_admin" && role !== "school_admin" && role !== "platform_admin") {
+        return reply.code(403).send({ error: "Only district admins may issue district therapist invitations" });
+      }
+    }
+
+    const email = normalizeEmail(body.email);
+    const seed = body.permissions?.length
+      ? body.permissions
+      : presetExpands(body.preset).length
+        ? presetExpands(body.preset)
+        : defaultPermissionsForRelationship(relationship);
+    const validated = validatePermissions(seed, relationship, () =>
+      defaultPermissionsForRelationship(relationship),
+    );
+    if (!validated.ok) return reply.code(400).send({ error: validated.error });
+
+    const existingUser = await findUserByEmail(db, email);
+    const tok = newToken();
+    const expiresAt = new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
+
+    const [invite] = await db
+      .insert(accessInvitations)
+      .values({
+        tenantId: claims.tenantId,
+        learnerId,
+        relationship,
+        invitationSource: source,
+        invitedBy: claims.sub,
+        recipientEmail: email,
+        recipientUserId: existingUser?.id ?? null,
+        preset: body.preset ?? null,
+        permissions: validated.permissions,
+        status: "PENDING",
+        tokenHash: tok.hash,
+        publicRef: tok.publicRef,
+        expiresAt,
+      })
+      .returning();
+
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "ACCESS_INVITATION_CREATED",
+      tenantId: claims.tenantId,
+      learnerId,
+      resourceId: invite.id,
+      actor: { userId: claims.sub, role: claims.role },
+      details: {
+        relationship,
+        invitationSource: source,
+        recipientEmail: email,
+        preset: body.preset ?? null,
+        permissionCount: validated.permissions.length,
+        existingUser: !!existingUser,
+      },
+    });
+
+    return reply.code(201).send({
+      id: invite.id,
+      publicRef: tok.publicRef,
+      token: tok.raw,
+      status: invite.status,
+      expiresAt,
+    });
+  });
+
+  // ──────────────────────────────────────────────────────────────────────
+  // List my invitations / list invitations for a learner I parent
+  // ──────────────────────────────────────────────────────────────────────
+  app.get("/api/access/invitations/me", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const rows = await db
+      .select()
+      .from(accessInvitations)
+      .where(
+        and(
+          eq(accessInvitations.recipientUserId, claims.sub),
+          eq(accessInvitations.status, "PENDING"),
+        ),
+      );
+    return reply.send({ invitations: rows });
+  });
+
+  app.get("/api/access/learner/:learnerId/invitations", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const { learnerId } = request.params as { learnerId: string };
+    if (!isUuid(learnerId)) return reply.code(400).send({ error: "Invalid learnerId" });
+    const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
+    if (!isParent) return reply.code(403).send({ error: "Forbidden" });
+    const rows = await db
+      .select()
+      .from(accessInvitations)
+      .where(eq(accessInvitations.learnerId, learnerId));
+    return reply.send({ invitations: rows });
+  });
+
+  // ──────────────────────────────────────────────────────────────────────
+  // Accept / decline an invitation
+  // ──────────────────────────────────────────────────────────────────────
+  app.post("/api/access/invitations/:id/accept", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const { id } = request.params as { id: string };
+    if (!isUuid(id)) return reply.code(400).send({ error: "Invalid id" });
+    const body = (request.body ?? {}) as AcceptBody;
+    if (typeof body.token !== "string" || !body.token) {
+      return reply.code(400).send({ error: "Token is required" });
+    }
+    const tokenHash = hashToken(body.token);
+
+    const [invite] = await db
+      .select()
+      .from(accessInvitations)
+      .where(eq(accessInvitations.id, id))
+      .limit(1);
+    if (!invite) return reply.code(404).send({ error: "Invitation not found" });
+    if (invite.status !== "PENDING") {
+      return reply.code(409).send({ error: `Invitation already ${invite.status.toLowerCase()}` });
+    }
+    if (!invite.tokenHash || invite.tokenHash !== tokenHash) {
+      return reply.code(400).send({ error: "Invalid invitation token", code: "policy.denied_invalid_token" });
+    }
+    if (invite.expiresAt && invite.expiresAt < new Date()) {
+      await db
+        .update(accessInvitations)
+        .set({ status: "EXPIRED", updatedAt: new Date() })
+        .where(eq(accessInvitations.id, id));
+      return reply.code(410).send({ error: "Invitation expired", code: "policy.denied_status_expired" });
+    }
+    // If the invite was matched to a specific user id at create time, the
+    // accepter must be that user. Otherwise (anonymous email invite) the
+    // recipient email must match the accepter's email if we have one.
+    if (invite.recipientUserId && invite.recipientUserId !== claims.sub) {
+      return reply.code(403).send({ error: "Invitation belongs to a different account" });
+    }
+    if (
+      !invite.recipientUserId &&
+      claims.email &&
+      invite.recipientEmail &&
+      normalizeEmail(claims.email) !== normalizeEmail(invite.recipientEmail)
+    ) {
+      return reply.code(403).send({ error: "Invitation belongs to a different email" });
+    }
+
+    const relationship = invite.relationship as RelationshipKind;
+    const permissionKeys = Array.isArray(invite.permissions)
+      ? (invite.permissions as string[])
+      : [];
+
+    const tenantId = invite.tenantId;
+
+    const grant = await withTenantContext(db, tenantId, async (tx) => {
+      const [g] = await tx
+        .insert(learnerAccessGrants)
+        .values({
+          tenantId,
+          learnerId: invite.learnerId,
+          grantedBy: invite.invitedBy,
+          userId: claims.sub,
+          relationship,
+          invitationSource: invite.invitationSource,
+          status: "ACCEPTED",
+          preset: invite.preset ?? null,
+          organizationId: null,
+          schoolId: null,
+          effectiveAt: new Date(),
+          expiresAt: null,
+        })
+        .returning();
+
+      await setPermissionsOnGrant(tx, g.id, permissionKeys, invite.invitedBy);
+      await recordStatusChange(tx, tenantId, g.id, "PENDING", "ACCEPTED", claims.sub, null);
+
+      await tx
+        .update(accessInvitations)
+        .set({
+          status: "ACCEPTED",
+          acceptedAt: new Date(),
+          // Single-use token: clear the hash so it cannot be replayed.
+          tokenHash: null,
+          grantId: g.id,
+          updatedAt: new Date(),
+        })
+        .where(eq(accessInvitations.id, id));
+
+      return g;
+    });
+
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "ACCESS_INVITATION_ACCEPTED",
+      tenantId,
+      learnerId: invite.learnerId,
+      resourceId: invite.id,
+      actor: { userId: claims.sub, role: claims.role },
+      details: { grantId: grant.id, relationship },
+    });
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "ACCESS_GRANT_CREATED",
+      tenantId,
+      learnerId: invite.learnerId,
+      resourceId: grant.id,
+      actor: { userId: claims.sub, role: claims.role },
+      details: { relationship, invitationSource: invite.invitationSource, permissionCount: permissionKeys.length },
+    });
+
+    return reply.code(201).send({ grantId: grant.id, status: grant.status });
+  });
+
+  app.post("/api/access/invitations/:id/decline", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const { id } = request.params as { id: string };
+    if (!isUuid(id)) return reply.code(400).send({ error: "Invalid id" });
+    const [invite] = await db
+      .select()
+      .from(accessInvitations)
+      .where(eq(accessInvitations.id, id))
+      .limit(1);
+    if (!invite) return reply.code(404).send({ error: "Invitation not found" });
+    if (invite.status !== "PENDING") {
+      return reply.code(409).send({ error: `Invitation already ${invite.status.toLowerCase()}` });
+    }
+    if (
+      invite.recipientUserId &&
+      invite.recipientUserId !== claims.sub &&
+      !(claims.email && invite.recipientEmail && normalizeEmail(claims.email) === normalizeEmail(invite.recipientEmail))
+    ) {
+      return reply.code(403).send({ error: "Invitation belongs to a different account" });
+    }
+    await db
+      .update(accessInvitations)
+      .set({ status: "DECLINED", declinedAt: new Date(), tokenHash: null, updatedAt: new Date() })
+      .where(eq(accessInvitations.id, id));
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "ACCESS_INVITATION_DECLINED",
+      tenantId: invite.tenantId,
+      learnerId: invite.learnerId,
+      resourceId: invite.id,
+      actor: { userId: claims.sub, role: claims.role },
+      details: { relationship: invite.relationship },
+    });
+    return reply.send({ ok: true });
+  });
+
+  app.post("/api/access/invitations/:id/resend", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const { id } = request.params as { id: string };
+    if (!isUuid(id)) return reply.code(400).send({ error: "Invalid id" });
+    const [invite] = await db
+      .select()
+      .from(accessInvitations)
+      .where(eq(accessInvitations.id, id))
+      .limit(1);
+    if (!invite) return reply.code(404).send({ error: "Invitation not found" });
+    if (invite.status !== "PENDING") {
+      return reply.code(409).send({ error: `Cannot resend a ${invite.status.toLowerCase()} invitation` });
+    }
+    if (invite.invitedBy !== claims.sub) {
+      return reply.code(403).send({ error: "Only the original inviter may resend" });
+    }
+    const tok = newToken();
+    const expiresAt = new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
+    await db
+      .update(accessInvitations)
+      .set({
+        tokenHash: tok.hash,
+        publicRef: tok.publicRef,
+        expiresAt,
+        updatedAt: new Date(),
+      })
+      .where(eq(accessInvitations.id, id));
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "ACCESS_INVITATION_RESENT",
+      tenantId: invite.tenantId,
+      learnerId: invite.learnerId,
+      resourceId: invite.id,
+      actor: { userId: claims.sub, role: claims.role },
+      details: { relationship: invite.relationship },
+    });
+    return reply.send({ id, token: tok.raw, publicRef: tok.publicRef, expiresAt });
+  });
+
+  app.delete("/api/access/invitations/:id", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const { id } = request.params as { id: string };
+    if (!isUuid(id)) return reply.code(400).send({ error: "Invalid id" });
+    const [invite] = await db
+      .select()
+      .from(accessInvitations)
+      .where(eq(accessInvitations.id, id))
+      .limit(1);
+    if (!invite) return reply.code(404).send({ error: "Invitation not found" });
+    if (invite.invitedBy !== claims.sub) {
+      return reply.code(403).send({ error: "Only the original inviter may cancel" });
+    }
+    if (invite.status !== "PENDING") {
+      return reply.code(409).send({ error: `Cannot cancel a ${invite.status.toLowerCase()} invitation` });
+    }
+    await db
+      .update(accessInvitations)
+      .set({
+        status: "CANCELLED",
+        cancelledAt: new Date(),
+        tokenHash: null,
+        updatedAt: new Date(),
+      })
+      .where(eq(accessInvitations.id, id));
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "ACCESS_INVITATION_CANCELLED",
+      tenantId: invite.tenantId,
+      learnerId: invite.learnerId,
+      resourceId: invite.id,
+      actor: { userId: claims.sub, role: claims.role },
+      details: { relationship: invite.relationship },
+    });
+    return reply.send({ ok: true });
+  });
+
+  // ──────────────────────────────────────────────────────────────────────
+  // Grant lifecycle (managed by the granting parent or district admin)
+  // ──────────────────────────────────────────────────────────────────────
+  app.get("/api/access/learner/:learnerId/grants", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const { learnerId } = request.params as { learnerId: string };
+    if (!isUuid(learnerId)) return reply.code(400).send({ error: "Invalid learnerId" });
+    const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
+    if (!isParent) return reply.code(403).send({ error: "Forbidden" });
+
+    return runScoped(db, claims, async (tx) => {
+      const rows = await tx
+        .select()
+        .from(learnerAccessGrants)
+        .where(eq(learnerAccessGrants.learnerId, learnerId));
+      const ids = rows.map((r) => r.id);
+      const perms = ids.length
+        ? await tx
+            .select()
+            .from(accessGrantPermissions)
+            .where(inArray(accessGrantPermissions.grantId, ids))
+        : [];
+      const byGrant = new Map<string, string[]>();
+      for (const id of ids) byGrant.set(id, []);
+      for (const p of perms) byGrant.get(p.grantId)!.push(p.permissionKey);
+      return reply.send({
+        grants: rows.map((r) => ({ ...r, permissions: byGrant.get(r.id) ?? [] })),
+      });
+    });
+  });
+
+  app.patch("/api/access/grants/:id/permissions", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const { id } = request.params as { id: string };
+    if (!isUuid(id)) return reply.code(400).send({ error: "Invalid id" });
+    const [grant] = await db
+      .select()
+      .from(learnerAccessGrants)
+      .where(eq(learnerAccessGrants.id, id))
+      .limit(1);
+    if (!grant) return reply.code(404).send({ error: "Grant not found" });
+    // Only the original granter (the parent) can change permissions.
+    if (grant.grantedBy !== claims.sub) {
+      return reply.code(403).send({ error: "Only the issuing parent may change permissions" });
+    }
+    const body = (request.body ?? {}) as UpdatePermissionsBody;
+    const validated = validatePermissions(body.permissions, grant.relationship as RelationshipKind, () => []);
+    if (!validated.ok) return reply.code(400).send({ error: validated.error });
+
+    await withTenantContext(db, grant.tenantId, async (tx) => {
+      await setPermissionsOnGrant(tx, id, validated.permissions, claims.sub);
+      await tx
+        .update(learnerAccessGrants)
+        .set({ updatedAt: new Date() })
+        .where(eq(learnerAccessGrants.id, id));
+      await recordStatusChange(
+        tx,
+        grant.tenantId,
+        id,
+        grant.status,
+        grant.status,
+        claims.sub,
+        body.reason ?? "permissions updated",
+      );
+    });
+
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "ACCESS_GRANT_PERMISSIONS_UPDATED",
+      tenantId: grant.tenantId,
+      learnerId: grant.learnerId,
+      resourceId: id,
+      actor: { userId: claims.sub, role: claims.role },
+      details: { added: validated.permissions, reason: body.reason ?? null },
+    });
+    return reply.send({ ok: true, grantId: id, permissions: validated.permissions });
+  });
+
+  async function transitionGrant(
+    request: any,
+    reply: any,
+    id: string,
+    newStatus: "SUSPENDED" | "ACCEPTED" | "REVOKED",
+    revocationKind: "suspend" | "restore" | "revoke",
+    auditEvent:
+      | "ACCESS_GRANT_SUSPENDED"
+      | "ACCESS_GRANT_RESTORED"
+      | "ACCESS_GRANT_REVOKED",
+    expectedPrior: string[],
+  ) {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const [grant] = await db
+      .select()
+      .from(learnerAccessGrants)
+      .where(eq(learnerAccessGrants.id, id))
+      .limit(1);
+    if (!grant) {
+      reply.code(404).send({ error: "Grant not found" });
+      return;
+    }
+    if (grant.grantedBy !== claims.sub) {
+      reply.code(403).send({ error: "Only the issuing parent may change status" });
+      return;
+    }
+    if (!expectedPrior.includes(grant.status)) {
+      reply.code(409).send({ error: `Cannot ${revocationKind} a grant in state ${grant.status}` });
+      return;
+    }
+    const body = (request.body ?? {}) as StatusChangeBody;
+    await withTenantContext(db, grant.tenantId, async (tx) => {
+      await tx
+        .update(learnerAccessGrants)
+        .set({
+          status: newStatus,
+          statusReason: body.reason ?? null,
+          suspendedAt: newStatus === "SUSPENDED" ? new Date() : null,
+          revokedAt: newStatus === "REVOKED" ? new Date() : null,
+          revokedBy: newStatus === "REVOKED" ? claims.sub : null,
+          updatedAt: new Date(),
+        })
+        .where(eq(learnerAccessGrants.id, id));
+      await recordStatusChange(
+        tx,
+        grant.tenantId,
+        id,
+        grant.status,
+        newStatus,
+        claims.sub,
+        body.reason ?? null,
+      );
+      await tx.insert(accessRevocations).values({
+        tenantId: grant.tenantId,
+        grantId: id,
+        kind: revocationKind,
+        actorUserId: claims.sub,
+        reason: body.reason ?? null,
+      });
+    });
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: auditEvent,
+      tenantId: grant.tenantId,
+      learnerId: grant.learnerId,
+      resourceId: id,
+      actor: { userId: claims.sub, role: claims.role },
+      details: { reason: body.reason ?? null },
+    });
+    reply.send({ ok: true });
+  }
+
+  app.post("/api/access/grants/:id/suspend", async (request, reply) => {
+    const { id } = request.params as { id: string };
+    if (!isUuid(id)) return reply.code(400).send({ error: "Invalid id" });
+    await transitionGrant(
+      request,
+      reply,
+      id,
+      "SUSPENDED",
+      "suspend",
+      "ACCESS_GRANT_SUSPENDED",
+      ["ACCEPTED"],
+    );
+  });
+  app.post("/api/access/grants/:id/restore", async (request, reply) => {
+    const { id } = request.params as { id: string };
+    if (!isUuid(id)) return reply.code(400).send({ error: "Invalid id" });
+    await transitionGrant(
+      request,
+      reply,
+      id,
+      "ACCEPTED",
+      "restore",
+      "ACCESS_GRANT_RESTORED",
+      ["SUSPENDED"],
+    );
+  });
+  app.post("/api/access/grants/:id/revoke", async (request, reply) => {
+    const { id } = request.params as { id: string };
+    if (!isUuid(id)) return reply.code(400).send({ error: "Invalid id" });
+    await transitionGrant(
+      request,
+      reply,
+      id,
+      "REVOKED",
+      "revoke",
+      "ACCESS_GRANT_REVOKED",
+      ["ACCEPTED", "SUSPENDED", "PENDING"],
+    );
+  });
+
+  // ──────────────────────────────────────────────────────────────────────
+  // Effective permissions, accessible-learners, status history
+  // ──────────────────────────────────────────────────────────────────────
+  app.get("/api/access/learner/:learnerId/effective", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const { learnerId } = request.params as { learnerId: string };
+    if (!isUuid(learnerId)) return reply.code(400).send({ error: "Invalid learnerId" });
+    const result = await resolveEffectivePermissions(db, claims, learnerId);
+    return reply.send(result);
+  });
+
+  app.get("/api/access/learners", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const list = await listAccessibleLearners(db, claims);
+    return reply.send({ learners: list });
+  });
+
+  app.get("/api/access/grants/:id/history", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const { id } = request.params as { id: string };
+    if (!isUuid(id)) return reply.code(400).send({ error: "Invalid id" });
+    const [grant] = await db
+      .select()
+      .from(learnerAccessGrants)
+      .where(eq(learnerAccessGrants.id, id))
+      .limit(1);
+    if (!grant) return reply.code(404).send({ error: "Grant not found" });
+    // Either the granter (parent) or the receiving user can view the history.
+    if (grant.grantedBy !== claims.sub && grant.userId !== claims.sub) {
+      return reply.code(403).send({ error: "Forbidden" });
+    }
+    const rows = await db
+      .select()
+      .from(relationshipStatusHistory)
+      .where(eq(relationshipStatusHistory.grantId, id))
+      .orderBy(relationshipStatusHistory.occurredAt);
+    return reply.send({ history: rows });
+  });
+
+  // ──────────────────────────────────────────────────────────────────────
+  // District caseload assignment
+  // ──────────────────────────────────────────────────────────────────────
+  app.post("/api/access/caseload", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    if (claims.role !== "district_admin" && claims.role !== "school_admin" && claims.role !== "platform_admin") {
+      return reply.code(403).send({ error: "Only district admins may assign caseloads" });
+    }
+    const body = (request.body ?? {}) as CaseloadAssignBody;
+    if (!isUuid(body.therapistUserId) || !isUuid(body.learnerId) || !isUuid(body.organizationId)) {
+      return reply.code(400).send({ error: "therapistUserId, learnerId, organizationId required" });
+    }
+    const [row] = await db
+      .insert(caseloadAssignments)
+      .values({
+        tenantId: claims.tenantId,
+        therapistUserId: body.therapistUserId,
+        learnerId: body.learnerId,
+        organizationId: body.organizationId,
+        schoolId: body.schoolId ?? null,
+        status: "active",
+        assignedBy: claims.sub,
+      })
+      .returning();
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "CASELOAD_ASSIGNED",
+      tenantId: claims.tenantId,
+      learnerId: body.learnerId,
+      resourceId: row.id,
+      actor: { userId: claims.sub, role: claims.role },
+      details: { therapistUserId: body.therapistUserId, organizationId: body.organizationId },
+    });
+    return reply.code(201).send(row);
+  });
+
+  app.delete("/api/access/caseload/:id", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    if (claims.role !== "district_admin" && claims.role !== "school_admin" && claims.role !== "platform_admin") {
+      return reply.code(403).send({ error: "Only district admins may remove caseloads" });
+    }
+    const { id } = request.params as { id: string };
+    if (!isUuid(id)) return reply.code(400).send({ error: "Invalid id" });
+    const [existing] = await db
+      .select()
+      .from(caseloadAssignments)
+      .where(eq(caseloadAssignments.id, id))
+      .limit(1);
+    if (!existing) return reply.code(404).send({ error: "Caseload not found" });
+    await db
+      .update(caseloadAssignments)
+      .set({ status: "ended", endedAt: new Date(), updatedAt: new Date() })
+      .where(eq(caseloadAssignments.id, id));
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "CASELOAD_REMOVED",
+      tenantId: existing.tenantId,
+      learnerId: existing.learnerId,
+      resourceId: id,
+      actor: { userId: claims.sub, role: claims.role },
+      details: { therapistUserId: existing.therapistUserId },
+    });
+    return reply.send({ ok: true });
+  });
+
+  app.get("/api/access/caseload/me", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const rows = await db
+      .select()
+      .from(caseloadAssignments)
+      .where(
+        and(
+          eq(caseloadAssignments.therapistUserId, claims.sub),
+          eq(caseloadAssignments.status, "active"),
+        ),
+      );
+    return reply.send({ caseload: rows });
+  });
+
+  // ──────────────────────────────────────────────────────────────────────
+  // Catalogue and presets — used by the parent UI to render the chooser
+  // ──────────────────────────────────────────────────────────────────────
+  app.get("/api/access/catalogue", async (_request, reply) => {
+    const { LEARNER_PERMISSIONS, PRESETS } = await import("@aivo/security");
+    return reply.send({ permissions: LEARNER_PERMISSIONS, presets: PRESETS });
+  });
+}

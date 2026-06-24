@@ -1,0 +1,233 @@
+"use client";
+
+/**
+ * TherapistScope — the therapist app's authoritative source of:
+ *   - the set of organizational contexts the therapist operates in
+ *     (one per district / school / "parent-granted" pseudo-context),
+ *   - the currently active context,
+ *   - the learners available in the active context,
+ *   - the active learner,
+ *   - and the effective permission set for that learner under the active
+ *     context.
+ *
+ * Dual-context handling: a therapist who is both a district therapist for
+ * learners A/B and a parent-invited therapist for learner C sees a context
+ * selector. The selector flips the "active context" claim that gets sent
+ * upstream — the backend re-resolves permissions for the (learner, context)
+ * pair, so switching contexts NEVER widens access.
+ */
+
+import * as React from "react";
+import {
+  listAccessibleLearners,
+  listMyCaseload,
+  getEffectivePermissions,
+} from "@/lib/api/wire/access";
+import type {
+  AccessGrantSummary,
+  EffectivePermissionResult,
+  RelationshipKind,
+} from "@/lib/contracts/learner-permissions";
+import { hasPermission as catalogueHasPermission } from "@/lib/contracts/learner-permissions";
+
+export type TherapistContextId =
+  | { kind: "district"; organizationId: string; label: string }
+  | { kind: "parent_invited"; label: string };
+
+export interface TherapistAccessibleLearner {
+  learnerId: string;
+  relationship: RelationshipKind;
+  organizationId?: string | null;
+  status: string;
+}
+
+interface TherapistScopeValue {
+  status: "loading" | "ready" | "no-access" | "error";
+  contexts: TherapistContextId[];
+  activeContextIdx: number;
+  setActiveContextIdx: (i: number) => void;
+  /** Learners available in the active context. */
+  learners: TherapistAccessibleLearner[];
+  activeLearner: TherapistAccessibleLearner | null;
+  activeLearnerId: string | null;
+  setActiveLearnerId: (id: string) => void;
+  effective: EffectivePermissionResult | null;
+  has: (key: string) => boolean;
+  reload: () => void;
+}
+
+const Ctx = React.createContext<TherapistScopeValue | null>(null);
+
+export function useTherapistScope(): TherapistScopeValue {
+  const v = React.useContext(Ctx);
+  if (!v) throw new Error("useTherapistScope must be used within <TherapistScopeProvider>");
+  return v;
+}
+
+export function useTherapistGate(key: string): boolean {
+  return useTherapistScope().has(key);
+}
+
+export function TherapistScopeProvider({ children }: { children: React.ReactNode }) {
+  const [allLearners, setAllLearners] = React.useState<TherapistAccessibleLearner[]>([]);
+  const [contexts, setContexts] = React.useState<TherapistContextId[]>([]);
+  const [activeContextIdx, setActiveContextIdx] = React.useState(0);
+  const [activeLearnerId, setActiveLearnerId] = React.useState<string | null>(null);
+  const [effective, setEffective] = React.useState<EffectivePermissionResult | null>(null);
+  const [status, setStatus] = React.useState<TherapistScopeValue["status"]>("loading");
+  const [version, setVersion] = React.useState(0);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    setStatus("loading");
+    Promise.all([listAccessibleLearners(), listMyCaseload()])
+      .then(([learnersRes, caseloadRes]) => {
+        if (cancelled) return;
+        // Build the (district + parent-invited) context list from the learners
+        // and caseload responses.
+        const onlyTherapist = learnersRes.learners.filter(
+          (l) => l.relationship === "district_therapist" || l.relationship === "parent_invited_therapist",
+        );
+
+        const caseloadByOrg = new Map<string, TherapistAccessibleLearner[]>();
+        for (const c of caseloadRes.caseload) {
+          const arr = caseloadByOrg.get(c.organizationId ?? "") ?? [];
+          arr.push({
+            learnerId: c.learnerId,
+            relationship: "district_therapist",
+            organizationId: c.organizationId,
+            status: c.status,
+          });
+          caseloadByOrg.set(c.organizationId ?? "", arr);
+        }
+
+        const districtContexts: TherapistContextId[] = [...caseloadByOrg.keys()].map((orgId) => ({
+          kind: "district",
+          organizationId: orgId,
+          label: `District ${orgId.slice(0, 6)}…`,
+        }));
+        const piContext: TherapistContextId | null = onlyTherapist.some(
+          (l) => l.relationship === "parent_invited_therapist",
+        )
+          ? { kind: "parent_invited", label: "Parent-invited learners" }
+          : null;
+
+        const allContexts: TherapistContextId[] = [
+          ...districtContexts,
+          ...(piContext ? [piContext] : []),
+        ];
+
+        if (allContexts.length === 0) {
+          setStatus("no-access");
+          return;
+        }
+
+        // Aggregate all learners (with their org id annotation) so the active
+        // filter below can pick the right subset cheaply.
+        const aggregated = new Map<string, TherapistAccessibleLearner>();
+        for (const l of onlyTherapist) {
+          if (l.relationship === "district_therapist") {
+            // Caseload table is the source of truth for district learners.
+          } else {
+            aggregated.set(l.learnerId, l as TherapistAccessibleLearner);
+          }
+        }
+        for (const c of caseloadRes.caseload) {
+          aggregated.set(c.learnerId, {
+            learnerId: c.learnerId,
+            relationship: "district_therapist",
+            organizationId: c.organizationId,
+            status: c.status,
+          });
+        }
+        setAllLearners([...aggregated.values()]);
+        setContexts(allContexts);
+        setActiveContextIdx((i) => (i < allContexts.length ? i : 0));
+      })
+      .catch(() => !cancelled && setStatus("error"));
+    return () => {
+      cancelled = true;
+    };
+  }, [version]);
+
+  // Filter learners by the active context.
+  const activeContext = contexts[activeContextIdx];
+  const learners = React.useMemo(() => {
+    if (!activeContext) return [];
+    if (activeContext.kind === "district") {
+      return allLearners.filter(
+        (l) =>
+          l.relationship === "district_therapist" &&
+          l.organizationId === activeContext.organizationId,
+      );
+    }
+    return allLearners.filter((l) => l.relationship === "parent_invited_therapist");
+  }, [allLearners, activeContext]);
+
+  React.useEffect(() => {
+    if (learners.length === 0) {
+      setActiveLearnerId(null);
+      return;
+    }
+    if (!activeLearnerId || !learners.some((l) => l.learnerId === activeLearnerId)) {
+      setActiveLearnerId(learners[0].learnerId);
+    }
+  }, [learners, activeLearnerId]);
+
+  React.useEffect(() => {
+    if (!activeLearnerId) return;
+    let cancelled = false;
+    getEffectivePermissions(activeLearnerId)
+      .then((res) => {
+        if (cancelled) return;
+        setEffective(res);
+        setStatus("ready");
+      })
+      .catch(() => !cancelled && setStatus("error"));
+    return () => {
+      cancelled = true;
+    };
+  }, [activeLearnerId, version]);
+
+  const activeLearner = React.useMemo(
+    () => learners.find((l) => l.learnerId === activeLearnerId) ?? null,
+    [learners, activeLearnerId],
+  );
+
+  const value = React.useMemo<TherapistScopeValue>(
+    () => ({
+      status,
+      contexts,
+      activeContextIdx,
+      setActiveContextIdx: (i: number) => setActiveContextIdx(i),
+      learners,
+      activeLearner,
+      activeLearnerId,
+      setActiveLearnerId: (id: string) => setActiveLearnerId(id),
+      effective,
+      has: (key: string) => {
+        if (!effective) return false;
+        // For dual-context users, only count grants/caseload that match the
+        // active context. The backend is the source of truth — this is UX.
+        const matching = effective.grants.filter((g) => {
+          if (!activeContext) return false;
+          if (activeContext.kind === "district") {
+            return (
+              g.relationship === "district_therapist" &&
+              g.organizationId === activeContext.organizationId &&
+              g.status === "ACCEPTED"
+            );
+          }
+          return (
+            g.relationship === "parent_invited_therapist" && g.status === "ACCEPTED"
+          );
+        });
+        return matching.some((g) => g.permissions.includes(key));
+      },
+      reload: () => setVersion((v) => v + 1),
+    }),
+    [status, contexts, activeContextIdx, learners, activeLearner, activeLearnerId, effective, activeContext],
+  );
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}

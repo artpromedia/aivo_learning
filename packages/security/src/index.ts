@@ -77,6 +77,7 @@ export * from "./password-policy.js";
 export * from "./flags.js";
 export * from "./roles.js";
 export * from "./permissions.js";
+export * from "./learner-permissions.js";
 
 export const STEP_UP_SCOPES: readonly StepUpScope[] = [
   "tenant:delete",
