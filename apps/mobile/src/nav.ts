@@ -34,6 +34,8 @@ export const NAV: Partial<Record<Role, NavItem[]>> = {
   teacher: [
     { id: "home", labelKey: "home", icon: "home" },
     { id: "students", labelKey: "myClass", icon: "students" },
+    { id: "gradebook", labelKey: "gradebook", icon: "progress" },
+    { id: "quizzes", labelKey: "quizzes", icon: "notes" },
     { id: "iep", labelKey: "ieps", icon: "iep" },
     { id: "syllabus", labelKey: "syllabus", icon: "syllabus" },
     { id: "calendar", labelKey: "calendar", icon: "calendar" },

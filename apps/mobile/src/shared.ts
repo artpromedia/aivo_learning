@@ -14,4 +14,8 @@ export type {
   // enterprise reads backed by real /api/** endpoints (shared with the web app)
   LearnerProgress, StandardAlignmentRow, LivingIEP, GoalBankItem,
   BillingState, BillingPlan, PlanId,
+  // teacher onboarding tracks + instruction depth (shared with the web app)
+  TeacherRosterEntry, PendingInvite, TeacherCalendarEvent, TeacherReportData,
+  TeacherGradebook, TeacherGradebookLearner, TeacherGradebookEntry,
+  PointsGradebook, PointsGradebookLearner, TeacherQuiz, QuizResultRow,
 } from "@/lib/contracts/types";

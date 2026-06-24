@@ -3,6 +3,7 @@ import { verifyJWT } from "@aivo/security";
 import { audited } from "@aivo/audit-client";
 import { eq, and, desc } from "drizzle-orm";
 import { integrationConnections, integrationSyncLogs, integrationRosterMappings } from "@aivo/db";
+import { extractGoogleClassroom } from "../connectors/google_classroom/index.js";
 import {
   listConnectorsSchema,
   getConnectorSchema,
@@ -740,116 +741,47 @@ async function syncGoogleClassroom(db: any, connection: any, creds: any) {
   const result = { synced: 0, failed: 0, skipped: 0, errors: [] as any[] };
 
   try {
-    const coursesRes = await fetch(
-      "https://classroom.googleapis.com/v1/courses?courseStates=ACTIVE",
-      {
-        headers: { Authorization: `Bearer ${creds.accessToken}` },
-      },
-    );
+    // Canonical extract — paginates courses + per-course teachers/students and dedups users
+    // across courses (see connectors/google_classroom). 401 → re-auth message via thrown error.
+    const snapshot = await extractGoogleClassroom({ accessToken: creds.accessToken });
 
-    if (!coursesRes.ok) {
-      if (coursesRes.status === 401) {
-        result.errors.push({
-          message: "Google Classroom access token expired. Re-authorize the connection.",
-        });
-        return result;
-      }
-      result.errors.push({ message: `Failed to fetch courses: ${coursesRes.status}` });
-      return result;
-    }
-
-    const coursesData = (await coursesRes.json()) as any;
-    const courses = coursesData.courses || [];
-
-    for (const course of courses) {
+    // Classes → class roster mappings.
+    for (const klass of snapshot.classes) {
       try {
         await db
           .insert(integrationRosterMappings)
           .values({
             connectionId: connection.id,
-            externalId: course.id,
+            externalId: klass.sourcedId,
             externalType: "class",
             aivoType: "class",
-            externalData: {
-              name: course.name,
-              section: course.section,
-              descriptionHeading: course.descriptionHeading,
-              courseState: course.courseState,
-            },
+            externalData: { name: klass.title, classCode: klass.classCode },
             lastSyncedAt: new Date(),
           })
           .onConflictDoNothing();
         result.synced++;
+      } catch {
+        result.failed++;
+      }
+    }
 
-        const studentsRes = await fetch(
-          `https://classroom.googleapis.com/v1/courses/${course.id}/students`,
-          {
-            headers: { Authorization: `Bearer ${creds.accessToken}` },
-          },
-        );
-
-        if (studentsRes.ok) {
-          const studentsData = (await studentsRes.json()) as any;
-          for (const student of studentsData.students || []) {
-            try {
-              await db
-                .insert(integrationRosterMappings)
-                .values({
-                  connectionId: connection.id,
-                  externalId: student.userId,
-                  externalType: "student",
-                  aivoType: "learner",
-                  externalData: {
-                    name: student.profile?.name?.fullName,
-                    email: student.profile?.emailAddress,
-                    courseId: course.id,
-                    courseName: course.name,
-                  },
-                  lastSyncedAt: new Date(),
-                })
-                .onConflictDoNothing();
-              result.synced++;
-            } catch {
-              result.failed++;
-            }
-          }
-        }
-
-        const teachersRes = await fetch(
-          `https://classroom.googleapis.com/v1/courses/${course.id}/teachers`,
-          {
-            headers: { Authorization: `Bearer ${creds.accessToken}` },
-          },
-        );
-
-        if (teachersRes.ok) {
-          const teachersData = (await teachersRes.json()) as any;
-          for (const teacher of teachersData.teachers || []) {
-            try {
-              await db
-                .insert(integrationRosterMappings)
-                .values({
-                  connectionId: connection.id,
-                  externalId: teacher.userId,
-                  externalType: "teacher",
-                  aivoType: "teacher",
-                  externalData: {
-                    name: teacher.profile?.name?.fullName,
-                    email: teacher.profile?.emailAddress,
-                    courseId: course.id,
-                    courseName: course.name,
-                  },
-                  lastSyncedAt: new Date(),
-                })
-                .onConflictDoNothing();
-              result.synced++;
-            } catch {
-              result.failed++;
-            }
-          }
-        }
-      } catch (err: any) {
-        result.errors.push({ message: `Error syncing course ${course.id}: ${err.message}` });
+    // Users → learner/teacher roster mappings (deduped; primaryRole decides the AIVO type).
+    for (const user of snapshot.users) {
+      try {
+        const isTeacher = user.primaryRole === "teacher";
+        await db
+          .insert(integrationRosterMappings)
+          .values({
+            connectionId: connection.id,
+            externalId: user.sourcedId,
+            externalType: isTeacher ? "teacher" : "student",
+            aivoType: isTeacher ? "teacher" : "learner",
+            externalData: { name: `${user.givenName} ${user.familyName}`.trim(), email: user.email, roles: user.roles },
+            lastSyncedAt: new Date(),
+          })
+          .onConflictDoNothing();
+        result.synced++;
+      } catch {
         result.failed++;
       }
     }

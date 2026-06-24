@@ -16,6 +16,8 @@ import {
   LayoutDashboard,
   Building2,
   GraduationCap,
+  NotebookPen,
+  ListChecks,
   CreditCard,
   Plug,
   BrainCircuit,
@@ -57,6 +59,9 @@ export const NAV: Record<NavGroup, NavItem[]> = {
   teacher: [
     { key: "teacher.nav.home", href: "/teacher", icon: Home },
     { key: "teacher.nav.students", href: "/teacher/students", icon: Users },
+    { key: "teacher.nav.gradebook", href: "/teacher/gradebook", icon: GraduationCap },
+    { key: "teacher.nav.assignments", href: "/teacher/assignments", icon: NotebookPen },
+    { key: "teacher.nav.quizzes", href: "/teacher/quizzes", icon: ListChecks },
     { key: "teacher.nav.iep", href: "/teacher/iep", icon: ClipboardList },
     { key: "teacher.nav.syllabus", href: "/teacher/syllabus", icon: BookOpen },
     { key: "teacher.nav.calendar", href: "/teacher/calendar", icon: CalendarDays },

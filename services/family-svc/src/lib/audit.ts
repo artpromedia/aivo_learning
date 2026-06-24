@@ -30,6 +30,10 @@ export type FamilyAuditEventType =
   | "SPEECH_BUDDY_CONSENT_CHANGED"
   | "TRANSITION_PLAN_UPDATED"
   | "FAMILY_GOAL_DECIDED"
+  // Instruction depth (teacher gradebook / quizzes) — child-record mutations.
+  | "LEARNER_ENROLLED"
+  | "GRADE_RECORDED"
+  | "QUIZ_SUBMITTED"
   // Sprint C-12 (ADR 0042) — FERPA cross-role read of a child's profile.
   | "CHILD_PROFILE_DISCLOSED";
 

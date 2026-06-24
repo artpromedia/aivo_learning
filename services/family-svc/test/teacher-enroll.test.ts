@@ -148,6 +148,21 @@ test("teacher → enroll learner: creates learner + pending parent + classroom +
     assert.equal(report.learnerName, "Robin Vega");
     assert.ok(Array.isArray(report.goals), "report includes a goals array");
     assert.ok(!Number.isNaN(Date.parse(report.generatedAt)), "report has a valid generatedAt");
+
+    // 8. Mastery gradebook surfaces seeded skill entries for the enrolled learner.
+    const { gradebookEntries } = await import("@aivo/db");
+    await db.insert(gradebookEntries).values({ tenantId: t.id, learnerId: body.learner.id, subject: "Math", skill: "Addition", masteryScore: 0.8, trend: "up" } as any);
+    const gbRes = await app.inject({
+      method: "GET",
+      url: "/api/family/teacher/gradebook",
+      headers: { authorization: `Bearer ${teacherToken}` },
+    });
+    assert.equal(gbRes.statusCode, 200, gbRes.body);
+    const gb = gbRes.json() as { subjects: string[]; learners: any[] };
+    assert.ok(gb.subjects.includes("Math"), "gradebook lists the seeded subject");
+    const gbLearner = gb.learners.find((l) => l.learnerId === body.learner.id);
+    assert.ok(gbLearner, "enrolled learner appears in the gradebook");
+    assert.equal(gbLearner.subjectAvgs.Math, 80, "0.8 mastery normalised to 80%");
   } finally {
     // Cleanup in FK order: enrollments + invites → classrooms → learners → schools → users → tenant.
     const teacherClassrooms = await db.select({ id: classrooms.id }).from(classrooms).where(eq(classrooms.teacherId, teacher.id));
@@ -155,6 +170,8 @@ test("teacher → enroll learner: creates learner + pending parent + classroom +
       await db.delete(classroomEnrollments).where(eq(classroomEnrollments.classroomId, c.id));
     }
     await db.delete(teacherParentInvites).where(eq(teacherParentInvites.tenantId, t.id));
+    const { gradebookEntries } = await import("@aivo/db");
+    await db.delete(gradebookEntries).where(eq(gradebookEntries.tenantId, t.id));
     await db.delete(classrooms).where(eq(classrooms.teacherId, teacher.id));
     await db.delete(learners).where(eq(learners.tenantId, t.id));
     await db.delete(schools).where(eq(schools.tenantId, t.id));

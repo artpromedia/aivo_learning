@@ -15,6 +15,7 @@ import type { Actor } from "../../core/rbac";
 import { appendAudit } from "../../core/audit";
 import { parseOneRosterCsv, mapOneRosterUser, type RosterRecord } from "./connectors/oneroster";
 import { mapCleverUser } from "./connectors/clever";
+import { mapGoogleClassroomMember } from "./connectors/google-classroom";
 import { buildAgsScore, agsScoresUrl } from "./connectors/lti";
 import type { IntegrationsData, EnterpriseKpi, DataExport } from "@/lib/contracts/types";
 
@@ -104,7 +105,7 @@ export async function connectIntegration(db: Db, actor: Actor, id: string): Prom
   return { connected: true };
 }
 
-export interface SyncPayload { csv?: string; cleverUsers?: Record<string, unknown>[]; oneRosterUsers?: Record<string, unknown>[]; }
+export interface SyncPayload { csv?: string; cleverUsers?: Record<string, unknown>[]; oneRosterUsers?: Record<string, unknown>[]; googleClassroomStudents?: Record<string, unknown>[]; googleClassroomTeachers?: Record<string, unknown>[]; }
 
 /** Run a roster sync: map the provider payload through the connectors, record sync health. */
 export async function runSync(db: Db, actor: Actor, connectionId: string, payload: SyncPayload = {}): Promise<{ added: number; updated: number; errors: number }> {
@@ -117,11 +118,17 @@ export async function runSync(db: Db, actor: Actor, connectionId: string, payloa
     if (payload.csv) records = parseOneRosterCsv(payload.csv);
     else if (payload.oneRosterUsers) records = payload.oneRosterUsers.map(mapOneRosterUser);
     else if (payload.cleverUsers) records = payload.cleverUsers.map(mapCleverUser);
+    else if (payload.googleClassroomStudents || payload.googleClassroomTeachers)
+      records = [
+        ...(payload.googleClassroomTeachers ?? []).map((m) => mapGoogleClassroomMember(m, "teacher")),
+        ...(payload.googleClassroomStudents ?? []).map((m) => mapGoogleClassroomMember(m, "student")),
+      ];
   } catch { errors = 1; }
   const valid = records.filter((r) => r.externalId && r.status === "active");
   const added = valid.length;
 
-  await db.insert(s.syncRuns).values({ tenantId: actor.tenantId, connectionId, type: payload.csv || payload.cleverUsers || payload.oneRosterUsers ? "delta" : "full", status: errors ? "failed" : "success", added, updated: 0, errors, finishedAt: new Date() });
+  const hasPayload = payload.csv || payload.cleverUsers || payload.oneRosterUsers || payload.googleClassroomStudents || payload.googleClassroomTeachers;
+  await db.insert(s.syncRuns).values({ tenantId: actor.tenantId, connectionId, type: hasPayload ? "delta" : "full", status: errors ? "failed" : "success", added, updated: 0, errors, finishedAt: new Date() });
   await db.update(s.rosterConnections).set({ connected: true, lastSyncAt: new Date(), records: conn.records + added }).where(eq(s.rosterConnections.id, connectionId));
   await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "run_sync", resource: `integration/${connectionId}`, details: { added, errors } });
   return { added, updated: 0, errors };

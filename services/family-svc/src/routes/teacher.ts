@@ -9,6 +9,7 @@ import {
   classroomEnrollments,
   teacherParentInvites,
   lessonSessions,
+  gradebookEntries,
 } from "@aivo/db";
 import { authenticateRequest } from "../auth.js";
 import { storeSyllabus } from "../lib/syllabus-storage.js";
@@ -116,6 +117,60 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
       id: `rpt-teacher-${s.id}`, learnerId: s.id, title: `${s.name} — Progress Report`,
       type: "progress", generatedAt: new Date(Date.now() - (i + 1) * 86_400_000).toISOString(),
     }));
+  });
+
+  // Mastery gradebook (getTeacherGradebook) — AIVO's native, mastery-driven gradebook: each
+  // roster learner's per-skill mastery (gradebook_entries), pivoted by subject for the grid.
+  // masteryScore is normalised to a 0–100 percentage.
+  app.get("/api/family/teacher/gradebook", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const students = await roster(claims.sub);
+    const toPct = (v: number | null) => {
+      const n = v ?? 0;
+      return n <= 1 ? Math.round(n * 100) : Math.round(n);
+    };
+    const subjects = new Set<string>();
+    const learnersOut = [];
+    for (const s of students) {
+      const entries = await db
+        .select({
+          subject: gradebookEntries.subject,
+          skill: gradebookEntries.skill,
+          masteryScore: gradebookEntries.masteryScore,
+          trend: gradebookEntries.trend,
+          lastAssessedAt: gradebookEntries.lastAssessedAt,
+        })
+        .from(gradebookEntries)
+        .where(eq(gradebookEntries.learnerId, s.id));
+      const mapped = entries.map((e) => ({
+        subject: e.subject,
+        skill: e.skill,
+        mastery: toPct(e.masteryScore),
+        trend: e.trend ?? "stable",
+        lastAssessedAt: e.lastAssessedAt ? new Date(e.lastAssessedAt).toISOString() : null,
+      }));
+      mapped.forEach((e) => subjects.add(e.subject));
+      const bySubject: Record<string, number[]> = {};
+      for (const e of mapped) (bySubject[e.subject] ??= []).push(e.mastery);
+      const subjectAvgs: Record<string, number> = {};
+      for (const [subj, arr] of Object.entries(bySubject)) {
+        subjectAvgs[subj] = Math.round(arr.reduce((a, b) => a + b, 0) / arr.length);
+      }
+      // Fall back to the brain-state mastery (roster avg) when no skill rows exist yet.
+      const avgMastery = mapped.length
+        ? Math.round(mapped.reduce((a, e) => a + e.mastery, 0) / mapped.length)
+        : s.masteryPct;
+      learnersOut.push({
+        learnerId: s.id,
+        name: s.name,
+        hasIep: s.hasIep,
+        avgMastery,
+        subjectAvgs,
+        entries: mapped,
+      });
+    }
+    return { subjects: Array.from(subjects).sort(), learners: learnersOut };
   });
 
   // Report data for a single learner (getTeacherReportData) → the real content the web renders
