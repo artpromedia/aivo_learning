@@ -19,7 +19,7 @@ const ROLES: { id: AdultRole; icon: LucideIcon }[] = [
   { id: "therapist", icon: Brain },
 ];
 
-export function SigninForm() {
+export function SigninForm({ returnTo }: { returnTo?: string }) {
   const t = useTranslations("auth");
   const [role, setRole] = React.useState<AdultRole>("parent");
 
@@ -30,6 +30,7 @@ export function SigninForm() {
 
       <form action={signInWithRole} className="mt-5">
         <input type="hidden" name="role" value={role} />
+        {returnTo ? <input type="hidden" name="returnTo" value={returnTo} /> : null}
 
         <Label>{t("signin.roleLabel")}</Label>
         <div className="mb-5 grid grid-cols-2 gap-2">
@@ -96,6 +97,7 @@ export function SigninForm() {
 
       <form action={signInWithRole}>
         <input type="hidden" name="role" value="parent" />
+        {returnTo ? <input type="hidden" name="returnTo" value={returnTo} /> : null}
         <button
           type="submit"
           className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-input border-[1.5px] border-primary-light/60 bg-card px-4 font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"

@@ -727,15 +727,25 @@ export const listPendingInvites = () =>
     (w) => w?.invites ?? [],
     () => ok<PendingInvite[]>([]),
   );
-// Accept every pending invite for the signed-in user's email (teacher/caregiver/therapist).
-// family-svc matches by the authenticated email and flips the learner_* links to ACCEPTED.
-export const acceptInvite = () =>
+// Accept pending invite(s) for the signed-in user's verified email. With a
+// `token` (from the emailed deep link) family-svc accepts ONLY that invite;
+// without one it claims every still-valid pending invite for the address.
+export const acceptInvite = (token?: string) =>
   viaServiceWrite<{ accepted: { role: string; learnerId: string }[] }, { accepted: { role: string; learnerId: string }[] }>(
     "family",
     "/api/family/collaboration/accept-invite",
-    { method: "POST", body: {} },
+    { method: "POST", body: token ? { token } : {} },
     (w) => w ?? { accepted: [] },
     () => ok<{ accepted: { role: string; learnerId: string }[] }>({ accepted: [] }),
+  );
+// Decline pending invite(s) — token-scoped when provided, else all for the address.
+export const declineInvite = (token?: string) =>
+  viaServiceWrite<{ declined: { role: string; learnerId: string }[] }, { declined: { role: string; learnerId: string }[] }>(
+    "family",
+    "/api/family/collaboration/decline-invite",
+    { method: "POST", body: token ? { token } : {} },
+    (w) => w ?? { declined: [] },
+    () => ok<{ declined: { role: string; learnerId: string }[] }>({ declined: [] }),
   );
 
 // ---------- therapist (Step 9) ----------
