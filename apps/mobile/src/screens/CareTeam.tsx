@@ -14,8 +14,9 @@ const ROLES: { id: TeamMember["teamRole"]; label: string; sub: string; icon: str
   { id: "caregiver", label: "Caregiver", sub: "Family member or aide", icon: "shield" },
   { id: "therapist", label: "Therapist", sub: "Speech, OT, counseling", icon: "notes" },
 ];
-const tones: Record<string, "ok" | "warn" | "info"> = { contributed: "ok", accepted: "info", invited: "warn" };
-const statusLine: Record<string, string> = { contributed: "Shared input", accepted: "Joined", invited: "Invitation sent · waiting to join" };
+const tones: Record<string, "ok" | "warn" | "info"> = { contributed: "ok", accepted: "info", invited: "warn", expired: "warn", revoked: "info", declined: "warn" };
+const statusLine: Record<string, string> = { contributed: "Shared input", accepted: "Joined", invited: "Invitation sent · waiting to join", expired: "Invitation expired · resend to try again", revoked: "Access removed", declined: "Invitation declined" };
+const ACTIVE_STATUS = ["invited", "accepted", "contributed"];
 
 /** Care-team hub: invite teammates + manage the team. Wired to @/lib/api (TeamHub.dc.html). */
 export function CareTeam({ tablet }: { tablet?: boolean }) {
@@ -132,7 +133,7 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
                       </View>
                       <Text style={s.statusLine}>{statusLine[m.status] ?? m.status}</Text>
                       <View style={s.actions}>
-                        {m.status === "invited" ? (
+                        {m.status === "invited" || m.status === "expired" ? (
                           reminded.has(m.id) ? (
                             <View style={[s.remind, s.remindDone]} accessibilityRole="text">
                               <Icon name="check" size={13} color={C.teal} strokeWidth={2.6} /><Text style={[s.remindText, { color: C.teal }]}>Reminded</Text>
@@ -143,9 +144,11 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
                             </Pressable>
                           )
                         ) : null}
-                        <Pressable onPress={() => remove(m)} accessibilityRole="button" accessibilityLabel={`Remove ${m.name}`}>
-                          <Text style={s.remove}>Remove</Text>
-                        </Pressable>
+                        {ACTIVE_STATUS.includes(m.status) ? (
+                          <Pressable onPress={() => remove(m)} accessibilityRole="button" accessibilityLabel={`Remove ${m.name}`}>
+                            <Text style={s.remove}>Remove</Text>
+                          </Pressable>
+                        ) : null}
                       </View>
                     </Card>
                   ))}
