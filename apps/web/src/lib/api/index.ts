@@ -71,6 +71,10 @@ function statusBackendUnavailable<T>(): Promise<Result<T>> {
   return unavailable<T>("STATUS_BACKEND_UNAVAILABLE", "Status backend is unavailable.", "AIVO-STATUS-503");
 }
 
+function identityBackendUnavailable<T>(): Promise<Result<T>> {
+  return unavailable<T>("IDENTITY_BACKEND_UNAVAILABLE", "Identity backend is unavailable.", "AIVO-IDENTITY-503");
+}
+
 /**
  * Phase-3 real-backend call. The enterprise surfaces (IEP, progress, integrations, trust,
  * content) are wired to the Next route handlers under /api/**; the server returns the same
@@ -879,6 +883,105 @@ export const getSchoolOverview = (schoolId: string) =>
     `/admin/schools/${encodeURIComponent(schoolId)}/overview`,
     (w) => w,
     adminBackendUnavailable,
+  );
+
+// ---------- district console (identity-svc /api/district/*, tenant-scoped) ----------
+export interface DistrictSchoolRow {
+  id: string;
+  name: string;
+  city: string | null;
+  state: string | null;
+  status: string | null;
+  learnerCount: number;
+  staffCount: number;
+}
+export interface DistrictLearnerRow {
+  id: string;
+  name: string;
+  gradeLevel: string | null;
+  functioningLevel: string | null;
+  schoolId: string | null;
+  createdAt: string;
+  parent: { id: string; name: string; email: string } | null;
+  school: { id: string; name: string } | null;
+}
+export interface DistrictStaffRow {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  schoolId: string | null;
+  lastLoginAt: string | null;
+  schoolAssignments: Array<{ schoolId: string; roleAtSchool: string; schoolName: string }>;
+}
+export interface DistrictActivityRow {
+  id: string;
+  action: string;
+  actorName: string | null;
+  resourceType: string | null;
+  resourceId: string | null;
+  details: Record<string, unknown> | null;
+  createdAt: string;
+}
+export interface Paged<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+function districtQs(params: Record<string, string | number | undefined>): string {
+  const sp = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null && v !== "") sp.set(k, String(v));
+  }
+  const s = sp.toString();
+  return s ? `?${s}` : "";
+}
+
+export const listDistrictSchools = (search?: string) =>
+  viaService<{ schools: DistrictSchoolRow[] }, DistrictSchoolRow[]>(
+    "identity",
+    `/api/district/schools${districtQs({ search })}`,
+    (w) => w.schools ?? [],
+    identityBackendUnavailable,
+  );
+
+export const listDistrictLearners = (
+  params: { page?: number; pageSize?: number; search?: string; school?: string; grade?: string; fl?: string } = {},
+) =>
+  viaService<
+    { learners: DistrictLearnerRow[]; total: number; page: number; pageSize: number },
+    Paged<DistrictLearnerRow>
+  >(
+    "identity",
+    `/api/district/learners${districtQs(params)}`,
+    (w) => ({ items: w.learners ?? [], total: w.total ?? 0, page: w.page ?? 1, pageSize: w.pageSize ?? 15 }),
+    identityBackendUnavailable,
+  );
+
+export const listDistrictStaff = (
+  params: { page?: number; pageSize?: number; search?: string; role?: string; school?: string } = {},
+) =>
+  viaService<
+    { staff: DistrictStaffRow[]; total: number; page: number; pageSize: number },
+    Paged<DistrictStaffRow>
+  >(
+    "identity",
+    `/api/district/staff${districtQs(params)}`,
+    (w) => ({ items: w.staff ?? [], total: w.total ?? 0, page: w.page ?? 1, pageSize: w.pageSize ?? 15 }),
+    identityBackendUnavailable,
+  );
+
+export const listDistrictActivity = (params: { page?: number; pageSize?: number; q?: string } = {}) =>
+  viaService<
+    { activities: DistrictActivityRow[]; total: number; page: number; pageSize: number },
+    Paged<DistrictActivityRow>
+  >(
+    "identity",
+    `/api/district/activity${districtQs(params)}`,
+    (w) => ({ items: w.activities ?? [], total: w.total ?? 0, page: w.page ?? 1, pageSize: w.pageSize ?? 30 }),
+    identityBackendUnavailable,
   );
 export const runReports = (tid: ID) =>
   viaServiceWrite<{ started: boolean; count?: number }, { started: true }>(
