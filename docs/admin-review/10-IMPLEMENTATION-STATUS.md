@@ -19,6 +19,11 @@ content-CMS, cross-tenant IDOR, missing tenant-svc RBAC, prod step-up guards)
 are closed. No admin landing renders mock/fixture data — a lint guardrail
 enforces it.
 
+The **school admin console** now has three real, school-scoped workspaces
+(classes, reports, notifications) on top of the wired school overview; the one
+data source that is estimated (reports) is surfaced honestly with a disclosure
+banner and per-result badge.
+
 ## Phase 1 — Security hardening — DONE (`9dbf5ea`)
 
 | Ticket | What shipped |
@@ -60,12 +65,20 @@ added to the district smoke test (`b1dc6f1`).
 
 ## School console — PARTIAL (Increment 2, `930fd40`)
 
-| Page | Real source (admin-svc, school-scoped) | Status |
-| --- | --- | --- |
-| classes | `GET /admin/schools/:id/classrooms` | FULLY-WIRED |
+## School console — Increments 2, 12, 13
 
-The school admin still only has the classes view. Expanding it (roster, reports,
-notifications) is **deferred** — see below.
+Routes under `apps/web/src/app/admin/school/*`, gated to `school_admin` /
+`platform_admin` by the school `layout.tsx`; the backend pins non-platform
+admins to their own school (the Phase-1 IDOR fix).
+
+| Increment | Page | Real source (admin-svc, school-scoped) | Status |
+| --- | --- | --- | --- |
+| 2 (`930fd40`) | **classes** | `GET /admin/schools/:id/classrooms` | FULLY-WIRED |
+| 12 (`06740fe`) | **reports** (catalog + parameterized run) | `GET /admin/schools/:id/reports`, `POST .../run` | FULLY-WIRED *(results are backend-tagged `estimated`; surfaced with a disclosure banner + per-result badge, never presented as authoritative)* |
+| 13 (`18587b5`) | **notifications** (event × role → email matrix) | `GET`/`PUT /admin/schools/:id/notifications` (Postgres, audited) | FULLY-WIRED |
+
+Remaining school surface (learner-import wizard, classroom roster with resolved
+names) is deferred — see below.
 
 ## Deferred / not done (with rationale)
 
@@ -73,7 +86,8 @@ notifications) is **deferred** — see below.
 | --- | --- |
 | **Canonical schools table + FK migration** (backlog #10) | Requires a real database to run the migration; adding an FK over potentially-orphaned data is unsafe to land unrun. Needs a DBA-supervised migration window. |
 | **`analytics/mastery` de-stub** | `lessonSessions.masteryAfter` is `Record<string,number>` with variable keys; the "mastery" metric is ambiguous and jsonb aggregation across rows is fragile. Needs a data-source/metric decision before it's surfaced. |
-| **School console expansion** (roster, reports, notifications) | School-scoped reports are *estimated* data (honestly tagged by the backend); a real school learner-roster endpoint does not yet exist. Needs new backend endpoints before it can be wired to real data. |
+| **School learner-import wizard** | The backend import flow exists (`POST .../learners/import/validate` → `/run`), but a CSV-upload + validation-preview UI is a substantial feature on its own. Reports + notifications shipped (Inc 12–13); import is the remaining school surface. |
+| **School classroom roster (with names)** | Classroom detail returns learner/teacher *IDs* only; there is no school-scoped roster endpoint to resolve them to names, so a detail page would show opaque UUIDs. Needs a resolve-names endpoint. |
 | **Shared `@aivo/admin-*` package extraction** | The district pages share row/detail patterns; extracting them is a refactor with no user-visible change. Worth doing once the surface stops growing. |
 | **Impersonation console** | Net-new, security-sensitive (step-up + WORM audit); larger than an increment. |
 | **Playwright E2E** | `apps/web` has vitest but no React Testing Library / Playwright harness; standing one up is its own task. Pages are type-checked + i18n-covered today. |
