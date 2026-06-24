@@ -7,15 +7,19 @@ import { Icon } from "@mobile/icons";
 
 const CLOUD = require("@assets/cloud-coach.png");
 
-type Variant = { role: Role; label: string; inviter: string; learner: string; sees: string[] };
+type Variant = { role: Role; label: string; inviter: string; learner: string; learnerId: string; sees: string[] };
 const VARIANTS: Variant[] = [
-  { role: "teacher", label: "Teacher", inviter: "Sarah Hill", learner: "Liam", sees: ["Liam's progress & mastery", "IEP goals and reviews", "Messages with the family"] },
-  { role: "therapist", label: "Therapist", inviter: "Sarah Hill", learner: "Liam", sees: ["Therapy goals & sessions", "Progress evidence", "Messages with the family"] },
-  { role: "caregiver", label: "Caregiver", inviter: "Sarah Hill", learner: "Liam", sees: ["Liam's progress to cheer on", "Calendar & reminders", "Messages with the family"] },
+  { role: "teacher", label: "Teacher", inviter: "Sarah Hill", learner: "Liam", learnerId: "liam", sees: ["Liam's progress & mastery", "IEP goals and reviews", "Messages with the family"] },
+  { role: "therapist", label: "Therapist", inviter: "Sarah Hill", learner: "Liam", learnerId: "liam", sees: ["Therapy goals & sessions", "Progress evidence", "Messages with the family"] },
+  { role: "caregiver", label: "Caregiver", inviter: "Sarah Hill", learner: "Liam", learnerId: "liam", sees: ["Liam's progress to cheer on", "Calendar & reminders", "Messages with the family"] },
 ];
 
-/** Care-team invitation acceptance (AcceptInvite.dc.html). Accept signs in as the invited role. */
-export function AcceptInvite({ onAccept, onCancel }: { onAccept: (role: Role) => void; onCancel: () => void }) {
+/**
+ * Care-team invitation acceptance (AcceptInvite.dc.html). Accepting signs in as the
+ * invited role and hands off to the shared assessment for the child, so the
+ * teacher / caregiver / therapist provides the SAME instrument the parent did.
+ */
+export function AcceptInvite({ onAccept, onCancel }: { onAccept: (role: Role, learner: { id: string; name: string }) => void; onCancel: () => void }) {
   const [vi, setVi] = React.useState(0);
   const v = VARIANTS[vi];
   return (
@@ -49,9 +53,9 @@ export function AcceptInvite({ onAccept, onCancel }: { onAccept: (role: Role) =>
           </View>
         </View>
 
-        <Pressable onPress={() => onAccept(v.role)} accessibilityRole="button" style={[s.cta, shadowPurple(10)]}>
+        <Pressable onPress={() => onAccept(v.role, { id: v.learnerId, name: v.learner })} accessibilityRole="button" style={[s.cta, shadowPurple(10)]}>
           <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
-            <Text style={s.ctaText}>Accept & join the team</Text>
+            <Text style={s.ctaText}>Accept &amp; provide assessment</Text>
           </LinearGradient>
         </Pressable>
         <Pressable onPress={onCancel} style={s.decline}><Text style={s.declineText}>Decline invitation</Text></Pressable>

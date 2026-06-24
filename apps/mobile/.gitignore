@@ -5,6 +5,9 @@ web-build/
 *.log
 .DS_Store
 
+# Generated store-listing uploads (regenerate with `npm run export:store`)
+store/out/
+
 # CNG-generated native projects (expo prebuild) — ephemeral, not committed
 /android
 /ios

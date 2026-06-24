@@ -13,7 +13,7 @@
       "fallbackToCacheTimeout": 0
     },
     "orientation": "default",
-    "icon": "./assets/aivo-logo-purple.png",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "splash": {
       "image": "./assets/cloud-coach.png",
@@ -28,12 +28,16 @@
       "bundleIdentifier": "com.aivo.mobile"
     },
     "android": {
-      "package": "com.aivo.mobile"
+      "package": "com.aivo.mobile",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#F3EEFE"
+      }
     },
     "web": {
       "bundler": "metro",
       "output": "single",
-      "favicon": "./assets/aivo-logo-purple.png"
+      "favicon": "./assets/favicon.png"
     },
     "newArchEnabled": false,
     "plugins": [
