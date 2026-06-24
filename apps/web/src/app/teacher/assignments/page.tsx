@@ -69,7 +69,7 @@ export default function TeacherAssignmentsPage() {
             {cats.length === 0 && <p className="text-[13px] text-muted">Add categories (e.g. Homework, Exams) with weights.</p>}
           </div>
           <div className="mt-3 flex items-end gap-2">
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
               <Label htmlFor="cat-name">{t("addCategory")}</Label>
               <Input id="cat-name" value={catName2} onChange={(e) => setCatName(e.target.value)} placeholder="Exams" />
             </div>
