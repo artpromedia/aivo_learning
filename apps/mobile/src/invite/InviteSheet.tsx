@@ -27,7 +27,10 @@ export function InviteSheet({ role, open, onClose, tablet }: { role: Role; open:
 
   React.useEffect(() => { if (!open) setDone(false); }, [open]);
 
-  const accept = async () => { await api.respondToInvite("invite-demo", true); setDone(true); };
+  // Real Track-2 accept: family-svc matches the signed-in user's PENDING invites by email
+  // (the bearer token carries it) and flips them to ACCEPTED. Falls back to the fixture in
+  // the unauthenticated demo. `getInvite` above only drives the preview card.
+  const accept = async () => { await api.acceptInvite(); setDone(true); };
 
   const primaryBtn = (label: string, onPress: () => void) => (
     <Pressable onPress={onPress} style={{ borderRadius: RADIUS.md, overflow: "hidden", marginBottom: 9 }}>
