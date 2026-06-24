@@ -14,7 +14,7 @@ import type {
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
   Tutor, TutorId, ISODate, LessonRun, Notification, ActivityEvent, ParentAssessment, EngagementState,
   HomeworkAssignment, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
-  Kpi, AdminUser, DistrictRow, RosterStudent, TeacherRosterEntry, PendingInvite, TeacherCalendarEvent, ID,
+  Kpi, AdminUser, DistrictRow, RosterStudent, TeacherRosterEntry, PendingInvite, TeacherCalendarEvent, TeacherReportData, ID,
   AdminTenant, AdminPilot, AdminLearnerRow, AdminBillingRow, AdminService, AdminTeamMember, AdminRoleCard, AdminFlag,
   AdminSettings, AdminPlatformHealth,
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
@@ -626,6 +626,15 @@ export const enrollLearner = (input: { learnerName: string; gradeLevel?: string;
     { method: "POST", body: input },
     (w) => w,
     () => ok({ learner: { id: "demo", name: input.learnerName }, invite: { id: "demo", parentEmail: input.parentEmail } }),
+  );
+// Real report content for one learner (overall mastery + per-goal IEP progress) — the teacher
+// reports page renders this into a downloadable PDF instead of synthesising title/date strings.
+export const getTeacherReportData = (learnerId: ID) =>
+  viaService<TeacherReportData, TeacherReportData>(
+    "family",
+    `/api/family/teacher/reports/${encodeURIComponent(learnerId)}/data`,
+    (w) => w,
+    () => ok<TeacherReportData>({ learnerId, learnerName: "Student", masteryPct: 0, hasIep: false, generatedAt: new Date().toISOString(), goals: [] }),
   );
 // Derived teacher calendar (IEP reviews + invite expiries + recent lessons across the roster).
 export const listTeacherCalendar = () =>

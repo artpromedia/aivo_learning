@@ -461,6 +461,18 @@ export interface TeacherCalendarEvent {
   learnerId?: ID;
 }
 
+// Real per-learner report content (family-svc GET /api/family/teacher/reports/:id/data) that the
+// teacher reports page renders into a downloadable PDF — overall mastery + per-goal IEP progress.
+export interface TeacherReportData {
+  learnerId: ID;
+  learnerName: string;
+  gradeLevel?: string | null;
+  masteryPct: number;
+  hasIep: boolean;
+  generatedAt: ISODate;
+  goals: { domain: string; goal: string; progress: number; status: string; target?: string | null }[];
+}
+
 // ---------- admin ----------
 export interface Kpi { label: string; value: string; delta?: string; trend?: number[] }
 export interface AdminUser { id: ID; name: string; email: string; role: Role; tenant: string; lastActive: ISODate; status: "active" | "invited" | "suspended" }

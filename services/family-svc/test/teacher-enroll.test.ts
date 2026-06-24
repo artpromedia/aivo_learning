@@ -136,6 +136,18 @@ test("teacher → enroll learner: creates learner + pending parent + classroom +
     const meeting = cal.events.find((e) => e.kind === "meetings" && e.learnerId === body.learner.id);
     assert.ok(meeting, "invite expiry shows on the teacher calendar");
     assert.ok(!Number.isNaN(Date.parse(meeting.date)), "calendar event has a valid ISO date");
+
+    // 7. Report data for the enrolled learner is teacher-scoped and well-formed.
+    const reportRes = await app.inject({
+      method: "GET",
+      url: `/api/family/teacher/reports/${body.learner.id}/data`,
+      headers: { authorization: `Bearer ${teacherToken}` },
+    });
+    assert.equal(reportRes.statusCode, 200, reportRes.body);
+    const report = reportRes.json() as any;
+    assert.equal(report.learnerName, "Robin Vega");
+    assert.ok(Array.isArray(report.goals), "report includes a goals array");
+    assert.ok(!Number.isNaN(Date.parse(report.generatedAt)), "report has a valid generatedAt");
   } finally {
     // Cleanup in FK order: enrollments + invites → classrooms → learners → schools → users → tenant.
     const teacherClassrooms = await db.select({ id: classrooms.id }).from(classrooms).where(eq(classrooms.teacherId, teacher.id));

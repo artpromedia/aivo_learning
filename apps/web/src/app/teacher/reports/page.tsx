@@ -57,12 +57,25 @@ export default function TeacherReportsPage() {
                 <div className="hidden text-[12.5px] font-bold text-muted-strong sm:block">{formatDate(r.generatedAt)}</div>
                 <button
                   type="button"
-                  onClick={() => {
-                    downloadPdf(`${r.title.replace(/\s+/g, "-").toLowerCase()}.pdf`, r.title, [
-                      t(`reportType.${r.type}`),
-                      t(`reportDesc.${r.type}`),
-                      `Generated ${formatDate(r.generatedAt)}`,
-                    ]);
+                  onClick={async () => {
+                    // Pull the real report content (mastery + per-goal IEP progress) and render
+                    // it into the PDF, instead of synthesising title/date strings.
+                    const res = await api.getTeacherReportData(r.learnerId);
+                    if (res.status !== "success" || !res.data) {
+                      toast(tc("validation.saveFailed"), { tone: "error" });
+                      return;
+                    }
+                    const d = res.data;
+                    const lines = [
+                      `Student: ${d.learnerName}`,
+                      d.gradeLevel ? `Grade: ${d.gradeLevel}` : "",
+                      `Overall mastery: ${d.masteryPct}%`,
+                      `Generated: ${formatDate(d.generatedAt)}`,
+                      "",
+                      d.goals.length > 0 ? "IEP goals:" : "No IEP goals on file.",
+                      ...d.goals.map((g) => `- [${g.domain}] ${g.goal} - ${g.progress}% (${g.status})`),
+                    ].filter(Boolean);
+                    downloadPdf(`${r.title.replace(/\s+/g, "-").toLowerCase()}.pdf`, r.title, lines);
                     toast(tc("states.downloadToast"));
                   }}
                   className="shrink-0 rounded-[10px] border border-subtle bg-card px-4 py-2.5 text-[13px] font-extrabold text-teal-600 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"

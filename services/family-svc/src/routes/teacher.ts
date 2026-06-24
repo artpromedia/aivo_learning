@@ -118,6 +118,44 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
     }));
   });
 
+  // Report data for a single learner (getTeacherReportData) → the real content the web renders
+  // into a downloadable PDF (overall mastery + per-goal IEP progress). Authorized to the
+  // teacher's own roster. Replaces the previous title/date-only client synthesis.
+  app.get("/api/family/teacher/reports/:learnerId/data", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const { learnerId } = request.params as { learnerId: string };
+    const students = await roster(claims.sub);
+    const onRoster = students.find((s) => s.id === learnerId);
+    if (!onRoster) return reply.code(403).send({ error: "Learner is not on your roster" });
+    const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
+    const goals = await db
+      .select({
+        domain: iepGoals.domain,
+        goalText: iepGoals.goalText,
+        currentProgress: iepGoals.currentProgress,
+        status: iepGoals.status,
+        targetCriteria: iepGoals.targetCriteria,
+      })
+      .from(iepGoals)
+      .where(eq(iepGoals.learnerId, learnerId));
+    return {
+      learnerId,
+      learnerName: onRoster.name,
+      gradeLevel: learner?.gradeLevel ?? null,
+      masteryPct: onRoster.masteryPct,
+      hasIep: goals.length > 0,
+      generatedAt: new Date().toISOString(),
+      goals: goals.map((g) => ({
+        domain: g.domain ?? "General",
+        goal: g.goalText,
+        progress: g.currentProgress ?? 0,
+        status: g.status ?? "active",
+        target: g.targetCriteria ?? null,
+      })),
+    };
+  });
+
   // Teacher calendar (listTeacherCalendar) — real, derived events across the roster:
   //  • iep      — annual IEP review due (latest goal update + 1 year) for learners on an IEP
   //  • meetings — pending parent-invite expiries (actionable deadlines)
