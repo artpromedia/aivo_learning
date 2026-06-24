@@ -32,6 +32,17 @@ async function setSession(userId: string, role: Role) {
 }
 
 /**
+ * Validate a post-login `returnTo`: only same-site absolute paths are allowed,
+ * so a crafted invite/deep link can't turn the login redirect into an
+ * open-redirect to an external origin.
+ */
+function safeReturnTo(formData: FormData): string | null {
+  const raw = String(formData.get("returnTo") ?? "").trim();
+  if (!raw.startsWith("/") || raw.startsWith("//")) return null;
+  return raw;
+}
+
+/**
  * Sign in as a role (adult grid + admin) → that role's app.
  *
  * When identity-svc is configured AND demo credentials exist for the role, this
@@ -43,18 +54,19 @@ export async function signInWithRole(formData: FormData) {
   const requested = String(formData.get("role") ?? "") as Role;
   const role: Role = VALID_ROLES.has(requested) ? requested : "parent";
 
+  const returnTo = safeReturnTo(formData);
   const baseUrl = typeof process !== "undefined" ? process.env.IDENTITY_SVC_URL : undefined;
   const creds = demoLoginForRole(role);
   if (baseUrl && creds) {
     const result = await loginWithIdentity(baseUrl, creds.email, creds.password);
     if (result.ok) {
       await writeSession({ userId: result.userId, role: result.role, tenantId: result.tenantId, accessToken: result.accessToken });
-      redirect(roleHome(result.role));
+      redirect(returnTo ?? roleHome(result.role));
     }
     // Login failed (bad creds / MFA / unreachable) → fall back to the demo session.
   }
   await setSession(ROLE_DEFAULT_USER[role], role);
-  redirect(roleHome(role));
+  redirect(returnTo ?? roleHome(role));
 }
 
 /**

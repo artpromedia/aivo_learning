@@ -19,6 +19,12 @@ export const learnerTeachers = pgTable("learner_teachers", {
     .notNull(),
   status: varchar("status", { length: 20 }).default("PENDING").notNull(),
   role: varchar("role", { length: 50 }).default("teacher").notNull(),
+  // SEC (RBAC invariant): how this teacher↔learner link was created.
+  // 'parent_invited' grants single-learner scope only; 'district' is backfilled
+  // when the teacher also runs a classroom the learner is enrolled in. Makes
+  // "a parent-invited teacher never gains classroom/district scope" an explicit,
+  // testable property rather than a convention.
+  source: varchar("source", { length: 20 }).default("parent_invited").notNull(),
   permissions: jsonb("permissions").default(["read_brain", "submit_insights"]),
   // SEC (invite hardening): single-use invite token (sha256 hash; the raw
   // token is emailed, never stored) + TTL. Nullable so pre-existing rows and

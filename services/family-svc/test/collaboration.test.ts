@@ -383,3 +383,97 @@ test(
     }
   },
 );
+
+test(
+  "parent-invited teacher is single-learner scoped: source=parent_invited, roster excludes other learners",
+  { skip: SKIP },
+  async () => {
+    const { app, db, teardown } = await bootstrap();
+    const { tenants, users, learners, learnerTeachers, subscriptions } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const stamp = Date.now();
+
+    const [tenant] = await db
+      .insert(tenants)
+      .values({ name: `src-${stamp}`, type: "B2C_FAMILY" } as any)
+      .returning();
+    const [parent] = await db
+      .insert(users)
+      .values({ tenantId: tenant.id, name: "src-parent", role: "PARENT", email: `src-parent-${stamp}@test.local`, emailVerified: true } as any)
+      .returning();
+    const [luserA] = await db
+      .insert(users)
+      .values({ tenantId: tenant.id, name: "src-luA", role: "LEARNER" } as any)
+      .returning();
+    const [luserB] = await db
+      .insert(users)
+      .values({ tenantId: tenant.id, name: "src-luB", role: "LEARNER" } as any)
+      .returning();
+    const [learnerA] = await db
+      .insert(learners)
+      .values({ tenantId: tenant.id, userId: luserA.id, parentId: parent.id, name: "Ada" } as any)
+      .returning();
+    const [learnerB] = await db
+      .insert(learners)
+      .values({ tenantId: tenant.id, userId: luserB.id, parentId: parent.id, name: "Ben" } as any)
+      .returning();
+    await db
+      .insert(subscriptions)
+      .values({ tenantId: tenant.id, userId: parent.id, plan: "family", stripeStatus: "active" } as any);
+
+    const teacherEmail = `src-teacher-${stamp}@test.local`;
+    try {
+      const parentToken = await tokenFor({ sub: parent.id, role: "PARENT", tenantId: tenant.id, email: parent.email });
+
+      // Parent invites a teacher for learner A only.
+      const inv = await app.inject({
+        method: "POST",
+        url: `/api/family/collaboration/${learnerA.id}/invite/teacher`,
+        headers: { authorization: `Bearer ${parentToken}` },
+        payload: { email: teacherEmail },
+      });
+      assert.equal(inv.statusCode, 201, inv.body);
+
+      // Teacher signs up (verified) and accepts.
+      const [teacher] = await db
+        .insert(users)
+        .values({ tenantId: tenant.id, name: "src-teacher", role: "TEACHER", email: teacherEmail, emailVerified: true } as any)
+        .returning();
+      const teacherToken = await tokenFor({ sub: teacher.id, role: "TEACHER", tenantId: tenant.id, email: teacherEmail });
+      const acc = await app.inject({
+        method: "POST",
+        url: "/api/family/collaboration/accept-invite",
+        headers: { authorization: `Bearer ${teacherToken}` },
+      });
+      assert.equal(acc.statusCode, 200, acc.body);
+
+      // The link records the parent-invite provenance and carries no classroom.
+      const [link] = await db
+        .select()
+        .from(learnerTeachers)
+        .where(eq(learnerTeachers.learnerId, learnerA.id));
+      assert.equal(link.status, "ACCEPTED");
+      assert.equal(link.source, "parent_invited", "source records the parent-invite provenance");
+      assert.equal(link.classroomId, null, "a parent-invited teacher gets no classroom/district scope");
+
+      // Invariant: the teacher's roster contains learner A only — never B.
+      const rosterRes = await app.inject({
+        method: "GET",
+        url: "/api/teacher/roster",
+        headers: { authorization: `Bearer ${teacherToken}` },
+      });
+      assert.equal(rosterRes.statusCode, 200, rosterRes.body);
+      const ids = (rosterRes.json() as Array<{ learnerId: string }>).map((r) => r.learnerId);
+      assert.ok(ids.includes(learnerA.id), "roster includes the invited learner");
+      assert.ok(!ids.includes(learnerB.id), "roster must NOT include a learner the teacher was never invited to");
+    } finally {
+      await db.delete(learnerTeachers).where(eq(learnerTeachers.tenantId, tenant.id));
+      await db.delete(subscriptions).where(eq(subscriptions.tenantId, tenant.id));
+      await db.delete(learners).where(eq(learners.tenantId, tenant.id));
+      await db.delete(users).where(eq(users.tenantId, tenant.id));
+      await db.delete(tenants).where(eq(tenants.id, tenant.id));
+      await app.close();
+      await teardown();
+    }
+  },
+);
