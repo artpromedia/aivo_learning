@@ -14,7 +14,7 @@ import type {
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
   Tutor, TutorId, ISODate, LessonRun, Notification, ActivityEvent, ParentAssessment, EngagementState,
   HomeworkAssignment, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
-  Kpi, AdminUser, DistrictRow, RosterStudent, TeacherRosterEntry, PendingInvite, ID,
+  Kpi, AdminUser, DistrictRow, RosterStudent, TeacherRosterEntry, PendingInvite, TeacherCalendarEvent, ID,
   AdminTenant, AdminPilot, AdminLearnerRow, AdminBillingRow, AdminService, AdminTeamMember, AdminRoleCard, AdminFlag,
   AdminSettings, AdminPlatformHealth,
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
@@ -626,6 +626,14 @@ export const enrollLearner = (input: { learnerName: string; gradeLevel?: string;
     { method: "POST", body: input },
     (w) => w,
     () => ok({ learner: { id: "demo", name: input.learnerName }, invite: { id: "demo", parentEmail: input.parentEmail } }),
+  );
+// Derived teacher calendar (IEP reviews + invite expiries + recent lessons across the roster).
+export const listTeacherCalendar = () =>
+  viaService<{ events: TeacherCalendarEvent[] }, TeacherCalendarEvent[]>(
+    "family",
+    "/api/family/teacher/calendar",
+    (w) => w?.events ?? [],
+    () => ok<TeacherCalendarEvent[]>([]),
   );
 // Track 2 entry point: invites addressed to the signed-in user's email (by family-svc).
 export const listPendingInvites = () =>

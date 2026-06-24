@@ -451,6 +451,16 @@ export interface PendingInvite {
   invitedAt?: ISODate;
 }
 
+// Derived teacher calendar event (family-svc GET /api/family/teacher/calendar):
+// IEP reviews, parent-invite expiries (meetings), and recent lessons across the roster.
+export interface TeacherCalendarEvent {
+  id: ID;
+  title: string;
+  date: ISODate;
+  kind: "iep" | "lessons" | "meetings";
+  learnerId?: ID;
+}
+
 // ---------- admin ----------
 export interface Kpi { label: string; value: string; delta?: string; trend?: number[] }
 export interface AdminUser { id: ID; name: string; email: string; role: Role; tenant: string; lastActive: ISODate; status: "active" | "invited" | "suspended" }

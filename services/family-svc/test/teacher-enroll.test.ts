@@ -124,6 +124,18 @@ test("teacher → enroll learner: creates learner + pending parent + classroom +
     assert.equal(studentsRes.statusCode, 200, studentsRes.body);
     const students = studentsRes.json() as any[];
     assert.ok(students.find((s) => s.id === body.learner.id), "enrolled learner appears in /students");
+
+    // 6. The teacher calendar surfaces the pending parent-invite expiry as a "meetings" event.
+    const calRes = await app.inject({
+      method: "GET",
+      url: "/api/family/teacher/calendar",
+      headers: { authorization: `Bearer ${teacherToken}` },
+    });
+    assert.equal(calRes.statusCode, 200, calRes.body);
+    const cal = calRes.json() as { events: any[] };
+    const meeting = cal.events.find((e) => e.kind === "meetings" && e.learnerId === body.learner.id);
+    assert.ok(meeting, "invite expiry shows on the teacher calendar");
+    assert.ok(!Number.isNaN(Date.parse(meeting.date)), "calendar event has a valid ISO date");
   } finally {
     // Cleanup in FK order: enrollments + invites → classrooms → learners → schools → users → tenant.
     const teacherClassrooms = await db.select({ id: classrooms.id }).from(classrooms).where(eq(classrooms.teacherId, teacher.id));

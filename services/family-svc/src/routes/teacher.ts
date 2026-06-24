@@ -1,6 +1,15 @@
 import { FastifyInstance } from "fastify";
-import { eq, and, isNull } from "drizzle-orm";
-import { learnerTeachers, learners, brainStates, iepGoals, classrooms, classroomEnrollments } from "@aivo/db";
+import { eq, and, isNull, desc, inArray } from "drizzle-orm";
+import {
+  learnerTeachers,
+  learners,
+  brainStates,
+  iepGoals,
+  classrooms,
+  classroomEnrollments,
+  teacherParentInvites,
+  lessonSessions,
+} from "@aivo/db";
 import { authenticateRequest } from "../auth.js";
 import { storeSyllabus } from "../lib/syllabus-storage.js";
 
@@ -107,6 +116,78 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
       id: `rpt-teacher-${s.id}`, learnerId: s.id, title: `${s.name} — Progress Report`,
       type: "progress", generatedAt: new Date(Date.now() - (i + 1) * 86_400_000).toISOString(),
     }));
+  });
+
+  // Teacher calendar (listTeacherCalendar) — real, derived events across the roster:
+  //  • iep      — annual IEP review due (latest goal update + 1 year) for learners on an IEP
+  //  • meetings — pending parent-invite expiries (actionable deadlines)
+  //  • lessons  — recent lesson sessions
+  // Returns ISO-dated events; the frontend buckets them by day for the month grid + an
+  // upcoming list. Replaces the previously hardcoded calendar.
+  app.get("/api/family/teacher/calendar", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const students = await roster(claims.sub);
+    const nameById = new Map(students.map((s) => [s.id, s.name]));
+    const events: { id: string; title: string; date: string; kind: "iep" | "lessons" | "meetings"; learnerId?: string }[] = [];
+
+    // IEP reviews — annual cadence from the most recent goal update.
+    for (const s of students) {
+      if (!s.hasIep) continue;
+      const [g] = await db
+        .select({ updatedAt: iepGoals.updatedAt })
+        .from(iepGoals)
+        .where(eq(iepGoals.learnerId, s.id))
+        .orderBy(desc(iepGoals.updatedAt))
+        .limit(1);
+      if (g?.updatedAt) {
+        const due = new Date(g.updatedAt);
+        due.setFullYear(due.getFullYear() + 1);
+        events.push({ id: `iep-${s.id}`, title: `IEP review — ${s.name}`, date: due.toISOString(), kind: "iep", learnerId: s.id });
+      }
+    }
+
+    // Meetings — pending parent invites expire (the teacher should follow up).
+    const invites = await db
+      .select({
+        id: teacherParentInvites.id,
+        parentEmail: teacherParentInvites.parentEmail,
+        expiresAt: teacherParentInvites.expiresAt,
+        learnerId: teacherParentInvites.learnerId,
+      })
+      .from(teacherParentInvites)
+      .where(and(eq(teacherParentInvites.teacherUserId, claims.sub), eq(teacherParentInvites.status, "PENDING")));
+    for (const inv of invites) {
+      events.push({
+        id: `invite-${inv.id}`,
+        title: `Parent invite expires — ${inv.parentEmail}`,
+        date: new Date(inv.expiresAt).toISOString(),
+        kind: "meetings",
+        learnerId: inv.learnerId ?? undefined,
+      });
+    }
+
+    // Lessons — recent sessions across the roster.
+    const learnerIds = students.map((s) => s.id);
+    if (learnerIds.length) {
+      const sessions = await db
+        .select({ id: lessonSessions.id, learnerId: lessonSessions.learnerId, startedAt: lessonSessions.startedAt })
+        .from(lessonSessions)
+        .where(inArray(lessonSessions.learnerId, learnerIds))
+        .orderBy(desc(lessonSessions.startedAt))
+        .limit(20);
+      for (const ses of sessions) {
+        events.push({
+          id: `lesson-${ses.id}`,
+          title: `Lesson — ${nameById.get(ses.learnerId) ?? "Learner"}`,
+          date: new Date(ses.startedAt).toISOString(),
+          kind: "lessons",
+          learnerId: ses.learnerId,
+        });
+      }
+    }
+
+    return { events };
   });
 
   // Syllabus upload (uploadSyllabus) → real S3 (Hetzner) when configured, local dir otherwise.
