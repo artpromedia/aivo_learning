@@ -1236,6 +1236,31 @@ export const runSchoolReport = (
     (w) => w,
     adminBackendUnavailable,
   );
+
+// School notification-preference matrix (admin-svc) — per-school event×role →
+// email on/off, persisted in Postgres and audited on every change.
+export type NotificationMatrix = Record<string, Record<string, boolean>>;
+export interface SchoolNotifications {
+  schoolId: string;
+  matrix: NotificationMatrix;
+  eventTypes: string[];
+  staffRoles: string[];
+}
+export const getSchoolNotifications = (schoolId: string) =>
+  viaService<SchoolNotifications, SchoolNotifications>(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/notifications`,
+    (w) => w,
+    adminBackendUnavailable,
+  );
+export const saveSchoolNotifications = (schoolId: string, matrix: NotificationMatrix) =>
+  viaServiceWrite<{ ok: boolean; schoolId: string; matrix: NotificationMatrix }, { ok: boolean }>(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/notifications`,
+    { method: "PUT", body: { matrix } },
+    (w) => ({ ok: Boolean(w.ok) }),
+    adminBackendUnavailable,
+  );
 export const runReports = (tid: ID) =>
   viaServiceWrite<{ started: boolean; count?: number }, { started: true }>(
     "reports", "/api/reports/run-all", { method: "POST", body: { tenantId: tid } },

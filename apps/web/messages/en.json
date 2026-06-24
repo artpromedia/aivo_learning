@@ -2373,6 +2373,7 @@
       "content": "Content Studio",
       "blog": "Blog",
       "reports": "Reports",
+      "notifications": "Notifications",
       "settings": "Settings"
     },
     "scope": {
@@ -2853,7 +2854,15 @@
         "generatedAt": "Generated",
         "rowsUnit": "rows",
         "noReportRows": "No rows for these parameters.",
-        "requiredHint": "required"
+        "requiredHint": "required",
+        "notificationsTitle": "Notifications",
+        "notificationsSub": "Choose which staff roles get emailed for each school event.",
+        "eventCol": "Event",
+        "saveChanges": "Save changes",
+        "saving": "Saving…",
+        "savedOk": "Saved",
+        "saveFailed": "Couldn’t save. Try again.",
+        "unsaved": "Unsaved changes"
       },
       "scopeName": "Lincoln Elementary",
       "title": "School Overview",
