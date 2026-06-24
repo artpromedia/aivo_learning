@@ -187,6 +187,18 @@ export const listLessonRuns = (id: ID) =>
   viaService<LessonRun[], LessonRun[]>(
     "family", `/api/family/learners/${encodeURIComponent(id)}/lesson-runs`,
     (w) => w, () => resolve<LessonRun[]>(fx.lessonRuns(id), []));
+// Composite dashboard read: engagement + mastery + lesson history in ONE call
+// (family-svc /dashboard), so the parent home makes a single round-trip instead
+// of three. Fallback composes the same fixtures the individual reads use.
+export interface LearnerDashboard { engagement: LearnerEngagement; mastery: MasteryMap; lessonRuns: LessonRun[] }
+export const getLearnerDashboard = (id: ID) =>
+  viaService<LearnerDashboard, LearnerDashboard>(
+    "family", `/api/family/learners/${encodeURIComponent(id)}/dashboard`,
+    (w) => w,
+    () => resolve<LearnerDashboard>(
+      { engagement: fx.engagement(id), mastery: fx.mastery(id), lessonRuns: fx.lessonRuns(id) },
+      { engagement: fx.engagementEmpty(id), mastery: fx.masteryEmpty(id), lessonRuns: [] },
+    ));
 
 // ---------- tutors ----------
 type LearnerEntitlementWire = {

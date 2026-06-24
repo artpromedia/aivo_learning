@@ -90,25 +90,23 @@ function ParentHomeContent({ parentName, learner }: { parentName: string; learne
   const tc = useTranslations("common");
   const id = learner.id;
 
-  const engagement = useResult(() => api.getLearnerEngagement(id), [id]);
-  const mastery = useResult(() => api.getMasteryMap(id), [id]);
+  // One aggregated round-trip for the core dashboard (engagement + mastery +
+  // lesson history); IEP and the live feed remain their own reads.
+  const dash = useResult(() => api.getLearnerDashboard(id), [id]);
   const iep = useResult(() => api.getIEPForLearner(id), [id]);
   const feed = useResult(() => api.getActivityFeed(id), [id]);
-  const lessons = useResult(() => api.listLessonRuns(id), [id]);
 
-  const core = [engagement, mastery, iep];
+  const core = [dash, iep];
   const coreLoading = core.some((r) => r.status === "loading");
   const coreError = core.some((r) => r.status === "error");
   const reloadAll = () => {
-    engagement.reload();
-    mastery.reload();
+    dash.reload();
     iep.reload();
     feed.reload();
-    lessons.reload();
   };
 
   if (coreLoading) return <HomeSkeleton />;
-  if (coreError || !engagement.data || !mastery.data || !iep.data) {
+  if (coreError || !dash.data || !iep.data) {
     return (
       <ErrorState
         title={t("errorTitle", { learner: learner.firstName })}
@@ -122,12 +120,16 @@ function ParentHomeContent({ parentName, learner }: { parentName: string; learne
     );
   }
 
+  const engagement = dash.data.engagement;
+  const mastery = dash.data.mastery;
+  const lessons = dash.data.lessonRuns;
+
   return (
     <div className="space-y-[22px]">
-      <Hero parentName={parentName} learner={learner} engagement={engagement.data} />
-      <GlanceMetrics engagement={engagement.data} mastery={mastery.data} />
+      <Hero parentName={parentName} learner={learner} engagement={engagement} />
+      <GlanceMetrics engagement={engagement} mastery={mastery} />
       <div className="grid gap-4 lg:grid-cols-[1.45fr_1fr]">
-        <IepCard learner={learner} iep={iep.data} mastery={mastery.data} />
+        <IepCard learner={learner} iep={iep.data} mastery={mastery} />
         <LiveCard
           learner={learner}
           status={feed.status}
@@ -137,7 +139,7 @@ function ParentHomeContent({ parentName, learner }: { parentName: string; learne
       </div>
       <RecommendationsCard learnerId={id} />
       <HomeworkCard learnerId={id} />
-      <DetailsGrid learner={learner} lessons={lessons.data ?? []} />
+      <DetailsGrid learner={learner} lessons={lessons ?? []} />
     </div>
   );
 }
