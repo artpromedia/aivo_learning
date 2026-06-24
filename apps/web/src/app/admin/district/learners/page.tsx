@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -65,9 +66,10 @@ export default function DistrictLearnersPage() {
                 <span>{t("parent")}</span>
               </div>
               {data.items.map((l) => (
-                <div
+                <Link
                   key={l.id}
-                  className="grid grid-cols-[2fr_0.8fr_1.2fr_1.2fr] items-center gap-2.5 border-b border-subtle py-3 last:border-0"
+                  href={`/admin/district/learners/${l.id}`}
+                  className="grid grid-cols-[2fr_0.8fr_1.2fr_1.2fr] items-center gap-2.5 rounded-lg border-b border-subtle py-3 transition-colors last:border-0 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <div>
                     <div className="text-[13.5px] font-extrabold text-ink">{l.name}</div>
@@ -78,7 +80,7 @@ export default function DistrictLearnersPage() {
                   <span className="text-[13px] text-muted-strong">{l.gradeLevel ?? "—"}</span>
                   <span className="truncate text-[13px] text-muted-strong">{l.school?.name ?? "—"}</span>
                   <span className="truncate text-[13px] text-muted-strong">{l.parent?.name ?? "—"}</span>
-                </div>
+                </Link>
               ))}
               <Pager page={data.page} total={data.total} pageSize={data.pageSize} onPage={setPage} />
             </>

@@ -1011,6 +1011,35 @@ export const getDistrictSchool = (id: string) =>
     identityBackendUnavailable,
   );
 
+export interface DistrictLearnerDetail {
+  learner: { id: string; name: string; gradeLevel: string | null; functioningLevel: string | null };
+  parent: { id: string; name: string; email: string } | null;
+  school: { id: string; name: string } | null;
+  sensoryProfile: { id: string; name?: string | null; presetId?: string | null } | null;
+  ieps: Array<{
+    id: string;
+    status: string | null;
+    disabilityCategory: string | null;
+    placement: string | null;
+    reviewDate: string | null;
+  }>;
+  interventions: Array<{
+    id: string;
+    type: string | null;
+    tier: number | null;
+    status: string | null;
+    startDate: string | null;
+    endDate: string | null;
+  }>;
+}
+export const getDistrictLearner = (id: string) =>
+  viaService<DistrictLearnerDetail, DistrictLearnerDetail>(
+    "identity",
+    `/api/district/learners/${encodeURIComponent(id)}`,
+    (w) => w,
+    identityBackendUnavailable,
+  );
+
 // ---------- school console (admin-svc /admin/schools/:id/*, school-scoped) ----------
 export interface SchoolClassroomRow {
   id: string;
