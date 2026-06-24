@@ -18,6 +18,8 @@ import {
   caseloadAssignments,
   interventions,
   consentRecords,
+  adminAuditLog,
+  appendAudit,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { and, count, desc, eq, gte, inArray, isNotNull, isNull, asc, lt, or } from "drizzle-orm";
@@ -91,6 +93,9 @@ async function requireSchoolAdmin(req: any, reply: any, schoolId: string) {
       sub: string;
       role: string;
       tenantId: string;
+      email?: string;
+      /** Set when this token is an impersonation token (Sprint 9). */
+      impersonatedBy?: string;
     };
     if (!ALLOWED_ROLES.has(payload.role)) {
       reply.code(403).send({ error: "forbidden", required_roles: [...ALLOWED_ROLES] });
@@ -118,6 +123,46 @@ function classStatus(metric: number | null): "on_track" | "at_risk" | "needs_sup
 /** Gradebook mastery is stored 0..1; tolerate already-scaled 0..100 values. */
 function toPct(score: number): number {
   return score <= 1 ? score * 100 : score;
+}
+
+/**
+ * Sensitive-read audit (Phase 5 hardening from the admin-review plan).
+ * Best-effort: a failed audit write must NOT block the read it's
+ * tracking — admins viewing learner data should never get a 500 when
+ * the audit table is briefly unavailable. Each event records the actor
+ * (real and on-behalf-of for impersonation), the school in scope, and
+ * an action string the audit consumer can filter on.
+ */
+async function auditSpedRead(
+  db: any,
+  action: "school_sped_overview_view" | "school_caseload_drilldown_view",
+  actor: {
+    sub: string;
+    role: string;
+    tenantId: string;
+    email?: string;
+    impersonatedBy?: string;
+  },
+  resource: { type: "school" | "school_caseload"; id: string },
+  details: Record<string, unknown>,
+): Promise<void> {
+  try {
+    await appendAudit(db, "admin_audit_log", adminAuditLog, {
+      action,
+      actorId: actor.impersonatedBy || actor.sub,
+      actorEmail: actor.email || "",
+      actorRole: actor.role,
+      onBehalfOfId: actor.impersonatedBy ? actor.sub : null,
+      resourceType: resource.type,
+      resourceId: resource.id,
+      details,
+      ipAddress: null,
+      userAgent: null,
+      tenantId: actor.tenantId ?? null,
+    });
+  } catch {
+    /* best-effort — read continues even when audit write fails */
+  }
 }
 
 export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
@@ -708,6 +753,31 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         })),
       };
 
+      // Sensitive-read audit (Inc 35). The SchoolOverview surface
+      // includes learner names (upcoming reviews, caseload preview,
+      // interventions, parent acks), so each fetch is a sensitive read
+      // that should leave an audit trail. Details record what was in
+      // scope (counts) without copying learner-identifiable rows into
+      // the audit row — the underlying data is recoverable from the
+      // database if it's needed later.
+      await auditSpedRead(
+        db,
+        "school_sped_overview_view",
+        actor,
+        { type: "school", id: schoolId },
+        {
+          surface: "sped_workspace",
+          learners: totalLearners,
+          activeIepGoals: Number(iepGoalRow?.count ?? 0),
+          upcomingReviews: upcomingIepReviews.length,
+          caseloadTherapists: caseloadByTherapist.length,
+          activeInterventions: interventionsSummary.activeTotal,
+          parentAcknowledgments:
+            parentAcknowledgmentsSummary.activeTotal
+            + parentAcknowledgmentsSummary.revokedTotal,
+        },
+      );
+
       return {
         schoolId,
         generatedAt: now.toISOString(),
@@ -788,6 +858,24 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         // hundreds of learners; a higher count is almost always a data-
         // entry error and we shouldn't return an unbounded result.
         .limit(500);
+
+      // Sensitive-read audit (Inc 35). The drilldown returns the FULL
+      // active learner roster for one therapist — a tighter sensitive
+      // read than the SPED workspace's 5-learner preview. Audit the
+      // call with the therapist id + roster size so a compliance
+      // review can answer "who looked at this therapist's roster
+      // and when".
+      await auditSpedRead(
+        db,
+        "school_caseload_drilldown_view",
+        actor,
+        { type: "school_caseload", id: therapistRow.id },
+        {
+          schoolId,
+          therapistEmail: therapistRow.email ?? null,
+          activeLearnerCount: (learnerRows as unknown[]).length,
+        },
+      );
 
       return {
         schoolId,
