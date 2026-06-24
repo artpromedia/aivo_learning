@@ -4,7 +4,15 @@ export const ADULT_ROLES = ["parent", "caregiver", "teacher", "therapist"] as co
 export type AdultRole = (typeof ADULT_ROLES)[number];
 
 export function isAdminRole(role: Role): boolean {
-  return role === "platform_admin" || role === "district_admin" || role === "school_admin";
+  return role === "platform_admin"
+    || role === "district_admin"
+    || role === "school_admin"
+    || role === "sped_lead";
+}
+
+/** A school-scoped admin role — pinned to one or more assigned schools. */
+export function isSchoolScopedAdminRole(role: Role): boolean {
+  return role === "school_admin" || role === "sped_lead";
 }
 
 /** Landing route for a signed-in role. */
@@ -23,6 +31,7 @@ export function roleHome(role: Role): string {
     case "platform_admin":
     case "district_admin":
     case "school_admin":
+    case "sped_lead":
       return "/admin";
   }
 }
@@ -42,6 +51,8 @@ export function roleLabelKey(role: Role): string {
     case "therapist":
     case "learner":
       return `auth.roles.${role}`;
+    case "sped_lead":
+      return "auth.admin.spedBadge";
     default:
       return "auth.admin.badge";
   }

@@ -37,6 +37,9 @@ export async function POST() {
     role: admin.role,
     accessToken: admin.accessToken,
     tenantId: admin.tenantId,
+    ...(admin.permissions && admin.permissions.length > 0
+      ? { permissions: admin.permissions }
+      : {}),
   });
 
   return NextResponse.json({ status: "success", data: { stopped: true } });

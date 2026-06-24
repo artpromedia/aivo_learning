@@ -123,8 +123,12 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.compliance", href: "/admin/district/iep", icon: ClipboardCheck, roles: ["district_admin"] },
     { key: "admin.nav.interventions", href: "/admin/district/interventions", icon: LifeBuoy, roles: ["district_admin"] },
     // School-admin console (scoped to the caller's school by the backend).
-    { key: "admin.nav.classes", href: "/admin/school/classes", icon: NotebookPen, roles: ["school_admin"] },
-    { key: "admin.nav.reports", href: "/admin/school/reports", icon: FileBarChart, roles: ["school_admin"] },
+    // Items shared by school_admin + sped_lead surface the SPED workspace too;
+    // principal-only items (notifications, learner import) remain school_admin-
+    // only so a SPED lead doesn't see actions they cannot authorize.
+    { key: "admin.nav.classes", href: "/admin/school/classes", icon: NotebookPen, roles: ["school_admin", "sped_lead"] },
+    { key: "admin.nav.staff", href: "/admin/school/staff", icon: Users, roles: ["school_admin"] },
+    { key: "admin.nav.reports", href: "/admin/school/reports", icon: FileBarChart, roles: ["school_admin", "sped_lead"] },
     { key: "admin.nav.notifications", href: "/admin/school/notifications", icon: Bell, roles: ["school_admin"] },
     { key: "admin.nav.learnerImport", href: "/admin/school/import", icon: Upload, roles: ["school_admin"] },
   ],

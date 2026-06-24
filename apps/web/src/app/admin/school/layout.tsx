@@ -4,14 +4,20 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { PermissionDenied } from "@/components/states/PermissionDenied";
 
 /**
- * School-admin console gate. Only school_admin (and platform_admin, who may
- * inspect any school) may reach `/admin/school/*`. The backend is the real
- * authority — every `/admin/schools/:id/*` route re-checks role + pins the
- * caller to their own school — this is the UX-layer gate.
+ * School-admin console gate. Both school_admin (principals / general school
+ * administrators) and sped_lead (school-scoped special-education
+ * administrators) reach `/admin/school/*`; platform_admin may inspect any
+ * school. The backend is the real authority — every `/admin/schools/:id/*`
+ * route re-checks role + pins the caller to their own school — this is the
+ * UX-layer gate.
  */
 export default async function SchoolAdminLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
-  if (user?.role !== "school_admin" && user?.role !== "platform_admin") {
+  if (
+    user?.role !== "school_admin"
+    && user?.role !== "sped_lead"
+    && user?.role !== "platform_admin"
+  ) {
     const t = await getTranslations("admin");
     return (
       <div className="mx-auto max-w-md py-10">

@@ -12,7 +12,10 @@ export default async function AdminOverviewPage() {
   // the session and is passed to the real, tenant-scoped overview endpoint.
   if (session.role === "district_admin")
     return <DistrictOverview districtId={session.tenantId ?? null} />;
-  if (session.role === "school_admin")
-    return <SchoolOverview schoolId={session.tenantId ?? null} />;
+  // school_admin (principals) and sped_lead (school-scoped SPED administrators)
+  // both land on the school overview; the overview itself adapts permission-
+  // sensitive cards to the role (section 2.4 of the admin-review plan).
+  if (session.role === "school_admin" || session.role === "sped_lead")
+    return <SchoolOverview schoolId={session.tenantId ?? null} role={session.role} />;
   return <PlatformOverview />;
 }

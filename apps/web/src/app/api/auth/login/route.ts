@@ -32,6 +32,14 @@ export async function POST(req: Request) {
       { status: result.status },
     );
   }
-  await writeSession({ userId: result.userId, role: result.role, tenantId: result.tenantId, accessToken: result.accessToken });
+  await writeSession({
+    userId: result.userId,
+    role: result.role,
+    tenantId: result.tenantId,
+    accessToken: result.accessToken,
+    ...(result.permissions && result.permissions.length > 0
+      ? { permissions: result.permissions }
+      : {}),
+  });
   return NextResponse.json({ status: "success", data: { userId: result.userId, role: result.role, tenantId: result.tenantId } });
 }

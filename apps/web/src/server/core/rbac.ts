@@ -2,56 +2,138 @@
  * RBAC + tenant context. Roles match the frontend contract (src/lib/contracts/types Role).
  * Every enterprise capability is permission-gated; parent/caregiver are read-scoped to their
  * own learners (enforced in the IEP/progress services via guardianIds).
+ *
+ * Permission identifiers are derived from the canonical `@aivo/security`
+ * registry (ADMIN-RBAC-001 / section 2.5 of the admin-review plan) — adding a
+ * new permission to identity-svc + apps/web is a single edit. We import the
+ * slim `@aivo/security/permissions` entry-point so the AWS SDK / jose graph
+ * stays out of the web bundle; the `Permission` enum it exports is pure data.
  */
 import type { Role } from "@/lib/contracts/types";
+import { Permission as CanonicalPermission } from "@aivo/security/permissions";
 
 /** Single-tenant demo scope. All seeded enterprise data lives here; tests use distinct ids. */
 export const DEFAULT_TENANT_ID = "tenant-demo";
 
+/**
+ * The subset of the canonical Permission registry this app's BFF route
+ * handlers gate on — IEP/progress/brain/integrations/trust/content/device/
+ * billing/audit/learn-participate. Service-side permissions (StaffRead,
+ * SchoolWrite, etc.) come over the wire on the actor's session permissions
+ * and pass through `can()` as opaque strings.
+ *
+ * Defined as the string-literal value of each canonical enum member via
+ * `${CanonicalPermission.X}` template-literal types so existing call-sites
+ * that pass a raw literal (`authorize("iep:read")`) keep type-checking
+ * while ROLE_PERMS can still assign canonical enum members. The strings
+ * are by definition identical to `@aivo/security` — there's no second
+ * source of truth.
+ */
 export type Permission =
-  | "iep:read" | "iep:write"
-  | "progress:read" | "progress:write"
-  | "brain:read" | "brain:write"
-  | "integrations:manage"
-  | "trust:manage"
-  | "content:manage"
-  | "brain:read" | "brain:manage"
-  | "learn:participate"
-  | "device:manage" | "billing:manage"
-  | "audit:read" | "audit:write";
+  | `${CanonicalPermission.IepRead}`
+  | `${CanonicalPermission.IepWrite}`
+  | `${CanonicalPermission.ProgressRead}`
+  | `${CanonicalPermission.ProgressWrite}`
+  | `${CanonicalPermission.BrainRead}`
+  | `${CanonicalPermission.BrainWrite}`
+  | `${CanonicalPermission.BrainManage}`
+  | `${CanonicalPermission.IntegrationsManage}`
+  | `${CanonicalPermission.TrustManage}`
+  | `${CanonicalPermission.ContentManage}`
+  | `${CanonicalPermission.LearnParticipate}`
+  | `${CanonicalPermission.DeviceManage}`
+  | `${CanonicalPermission.BillingManage}`
+  | `${CanonicalPermission.AuditRead}`
+  | `${CanonicalPermission.AuditWrite}`;
 
 const ALL: Permission[] = [
-  "iep:read", "iep:write", "progress:read", "progress:write", "brain:read", "brain:write", "brain:manage",
-  "integrations:manage", "trust:manage", "content:manage",
-  "learn:participate", "device:manage", "billing:manage", "audit:read", "audit:write",
+  CanonicalPermission.IepRead,
+  CanonicalPermission.IepWrite,
+  CanonicalPermission.ProgressRead,
+  CanonicalPermission.ProgressWrite,
+  CanonicalPermission.BrainRead,
+  CanonicalPermission.BrainWrite,
+  CanonicalPermission.BrainManage,
+  CanonicalPermission.IntegrationsManage,
+  CanonicalPermission.TrustManage,
+  CanonicalPermission.ContentManage,
+  CanonicalPermission.LearnParticipate,
+  CanonicalPermission.DeviceManage,
+  CanonicalPermission.BillingManage,
+  CanonicalPermission.AuditRead,
+  CanonicalPermission.AuditWrite,
 ];
 
 // `brain:write` gates the Brain-Clone review gate (regenerate / approve). The parent is the
 // consent authority for their own learner; staff who own the IEP may also regenerate. Learner-scope
 // (own learner) is enforced separately via assertCanReadLearner at the call site.
+//
+// `sped_lead` is a school-scoped SPED administrator: write access to IEP/progress
+// (their core domain) and learner participation, but denied billing, device, and
+// integration management — those are principal/district powers (section 5 of
+// admin-review). The owning backend service re-enforces school scope; this is
+// the UX-layer default.
+const P = CanonicalPermission;
 const ROLE_PERMS: Record<Role, Permission[]> = {
-  teacher: ["iep:read", "iep:write", "progress:read", "progress:write", "brain:read", "brain:write", "learn:participate", "audit:write"],
-  therapist: ["iep:read", "iep:write", "progress:read", "progress:write", "brain:read", "brain:write", "learn:participate", "audit:write"],
-  caregiver: ["iep:read", "progress:read", "brain:read", "learn:participate", "audit:write"],
-  parent: ["iep:read", "progress:read", "brain:read", "brain:write", "learn:participate", "audit:write"],
-  learner: ["learn:participate"],
+  teacher: [P.IepRead, P.IepWrite, P.ProgressRead, P.ProgressWrite, P.BrainRead, P.BrainWrite, P.LearnParticipate, P.AuditWrite],
+  therapist: [P.IepRead, P.IepWrite, P.ProgressRead, P.ProgressWrite, P.BrainRead, P.BrainWrite, P.LearnParticipate, P.AuditWrite],
+  caregiver: [P.IepRead, P.ProgressRead, P.BrainRead, P.LearnParticipate, P.AuditWrite],
+  parent: [P.IepRead, P.ProgressRead, P.BrainRead, P.BrainWrite, P.LearnParticipate, P.AuditWrite],
+  learner: [P.LearnParticipate],
   platform_admin: ALL,
   district_admin: ALL,
   school_admin: ALL,
+  sped_lead: [P.IepRead, P.IepWrite, P.ProgressRead, P.ProgressWrite, P.BrainRead, P.AuditRead, P.AuditWrite],
 };
 
 export interface Actor {
   id: string;
   role: Role;
   tenantId: string;
+  /**
+   * Effective permissions resolved from the session — overrides the static
+   * role default when present. Carried as opaque strings so JWT-issued
+   * permission identifiers (e.g. the `@aivo/security` Permission enum values
+   * like "iep:read", "school:write") interoperate with our local Permission
+   * union. When absent, `can()` falls back to ROLE_PERMS[role].
+   * (ADMIN-RBAC-002 / section 2.5 of the admin-review plan.)
+   */
+  permissions?: readonly string[];
+  /**
+   * Explicit denials that override grants and role defaults. Same opaque-
+   * string representation as `permissions`. A permission listed here is
+   * always denied, even if it's present in `permissions` or the role default.
+   */
+  denies?: readonly string[];
 }
 
+/**
+ * Decide whether the actor may perform `perm`.
+ *
+ * Resolution order (deny-by-default, denies win):
+ *   1. `denies` — if listed, deny outright.
+ *   2. `permissions` — if set, allow only when listed.
+ *   3. role default (`ROLE_PERMS[role]`) — legacy path when neither is set.
+ *
+ * The wildcard "*" in `permissions` grants everything; denies still win.
+ * This keeps legacy call-sites (actor with only id/role/tenantId) on the
+ * role-default path untouched while letting session-supplied grants from
+ * identity-svc override the static map.
+ */
 export function can(actor: Actor, perm: Permission): boolean {
+  const target = perm as string;
+  if (actor.denies?.includes(target)) return false;
+  if (actor.permissions) {
+    return actor.permissions.includes("*") || actor.permissions.includes(target);
+  }
   return (ROLE_PERMS[actor.role] ?? []).includes(perm);
 }
 
 export function isAdmin(role: Role): boolean {
-  return role === "platform_admin" || role === "district_admin" || role === "school_admin";
+  return role === "platform_admin"
+    || role === "district_admin"
+    || role === "school_admin"
+    || role === "sped_lead";
 }
 
 /** Parent/caregiver are scoped to learners they guard; staff/admin are tenant-scoped. */

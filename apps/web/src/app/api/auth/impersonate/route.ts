@@ -21,7 +21,7 @@ export const dynamic = "force-dynamic";
 
 const ROLES: readonly Role[] = [
   "learner", "parent", "caregiver", "teacher", "therapist",
-  "platform_admin", "district_admin", "school_admin",
+  "platform_admin", "district_admin", "school_admin", "sped_lead",
 ];
 
 /** Decode a JWT payload WITHOUT verifying — used only to read display/role claims from a token we
@@ -96,12 +96,26 @@ export async function POST(req: Request) {
   }
 
   const claims = decodeClaims(body.token);
+  const subjectPermissions = Array.isArray((claims as { permissions?: unknown }).permissions)
+    ? ((claims as { permissions: unknown[] }).permissions).filter((p): p is string => typeof p === "string")
+    : undefined;
   await writeSession({
     userId: String(claims.sub ?? subjectUserId),
     role: mapRole(claims.role),
     accessToken: body.token,
     tenantId: typeof claims.tenantId === "string" ? claims.tenantId : session.tenantId,
-    impersonator: { userId: session.userId, role: session.role, accessToken: session.accessToken, tenantId: session.tenantId },
+    ...(subjectPermissions && subjectPermissions.length > 0
+      ? { permissions: subjectPermissions }
+      : {}),
+    impersonator: {
+      userId: session.userId,
+      role: session.role,
+      accessToken: session.accessToken,
+      tenantId: session.tenantId,
+      ...(session.permissions && session.permissions.length > 0
+        ? { permissions: session.permissions }
+        : {}),
+    },
     impSessionId: body.session?.id,
   });
 

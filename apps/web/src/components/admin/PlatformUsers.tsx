@@ -20,6 +20,7 @@ const ROLE_TONE: Record<string, string> = {
   support: "bg-sky-50 text-sky-700", finance: "bg-amber-50 text-amber-700", devops: "bg-indigo-50 text-indigo-600",
   parent: "bg-emerald-50 text-emerald-700", teacher: "bg-teal-50 text-teal-700", therapist: "bg-pink-50 text-pink-700",
   caregiver: "bg-amber-50 text-amber-700", district_admin: "bg-primary/10 text-primary-dark", school_admin: "bg-indigo-50 text-indigo-600",
+  sped_lead: "bg-violet-50 text-violet-700",
 };
 const STATUS_TONE: Record<string, string> = { active: "bg-emerald-50 text-emerald-600", invited: "bg-amber-50 text-amber-700", suspended: "bg-red-50 text-error" };
 

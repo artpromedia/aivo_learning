@@ -25,6 +25,7 @@ const VALID_ROLES = new Set<Role>([
   "platform_admin",
   "district_admin",
   "school_admin",
+  "sped_lead",
 ]);
 
 async function setSession(userId: string, role: Role) {
@@ -60,7 +61,15 @@ export async function signInWithRole(formData: FormData) {
   if (baseUrl && creds) {
     const result = await loginWithIdentity(baseUrl, creds.email, creds.password);
     if (result.ok) {
-      await writeSession({ userId: result.userId, role: result.role, tenantId: result.tenantId, accessToken: result.accessToken });
+      await writeSession({
+        userId: result.userId,
+        role: result.role,
+        tenantId: result.tenantId,
+        accessToken: result.accessToken,
+        ...(result.permissions && result.permissions.length > 0
+          ? { permissions: result.permissions }
+          : {}),
+      });
       redirect(returnTo ?? roleHome(result.role));
     }
     // Login failed (bad creds / MFA / unreachable) → fall back to the demo session.
