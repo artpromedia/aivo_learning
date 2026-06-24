@@ -163,7 +163,7 @@ export const LEARNER_PERMISSIONS: readonly LearnerPermissionDef[] = [
     presets: ["therapist.clinical_full", "therapist.coaching_only", "therapist.district_default"] },
   { key: "therapist.message.staff", validFor: DT,
     defaults: { district_therapist: "grant" },
-    presets: ["therapist.clinical_full", "therapist.district_default"] },
+    presets: ["therapist.district_default"] },
   { key: "therapist.delegate_invite", validFor: THERAPIST_BOTH,
     defaults: { district_therapist: "deny", parent_invited_therapist: "deny" } },
 

@@ -19,6 +19,7 @@ import {
   index,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { learners } from "./learners.js";
 import { users } from "./users.js";
 import { tenants } from "./tenants.js";
@@ -93,7 +94,7 @@ export const learnerAccessGrants = pgTable(
     // mutation from inserting two ACCEPTED grants of the same relationship.
     uniqueIndex("uniq_lag_active_relationship")
       .on(table.userId, table.learnerId, table.relationship, table.invitationSource)
-      .where(`status IN ('PENDING','ACCEPTED','SUSPENDED')`),
+      .where(sql`status IN ('PENDING','ACCEPTED','SUSPENDED')`),
   ],
 );
 
@@ -217,7 +218,7 @@ export const caseloadAssignments = pgTable(
   (table) => [
     uniqueIndex("uniq_caseload_active")
       .on(table.therapistUserId, table.learnerId, table.organizationId)
-      .where(`status = 'active'`),
+      .where(sql`status = 'active'`),
     index("idx_caseload_therapist").on(table.therapistUserId, table.status),
     index("idx_caseload_learner").on(table.learnerId, table.status),
   ],

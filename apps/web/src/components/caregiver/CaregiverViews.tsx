@@ -203,10 +203,10 @@ export function CaregiverReportsView() {
 function ReportsContent() {
   const t = useTranslations("caregiver.reports");
   const reports = useActiveLearnerResult((id) => api.listReports(id) as any);
+  const canDownload = useCaregiverScope().has("caregiver.reports.download");
   if (reports.status === "loading") return <Loading label="…" card={false} />;
   const list = (reports.data as any[]) ?? [];
   if (list.length === 0) return <EmptyState title={t("empty")} body="" />;
-  const canDownload = useCaregiverScope().has("caregiver.reports.download");
   return (
     <ul className="space-y-3">
       {list.map((r: any) => (
