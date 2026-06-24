@@ -335,6 +335,20 @@ export const getTeacherRosterSchema = {
   response: { 200: passthroughArray, 403: errorResponse },
 } as const;
 
+export const enrollLearnerSchema = {
+  tags: ["Family"],
+  operationId: "teacherEnrollLearner",
+  summary: "POST /api/teacher/enroll",
+  body: passthroughObject,
+  response: {
+    201: passthroughObject,
+    400: errorResponse,
+    403: errorResponse,
+    409: errorResponse,
+    429: errorResponse,
+  },
+} as const;
+
 export const getDataExportByLearnerIdSchema = {
   tags: ["Family"],
   operationId: "getDataExportByLearnerId",

@@ -14,7 +14,7 @@ import type {
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
   Tutor, TutorId, ISODate, LessonRun, Notification, ActivityEvent, ParentAssessment, EngagementState,
   HomeworkAssignment, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
-  Kpi, AdminUser, DistrictRow, RosterStudent, ID,
+  Kpi, AdminUser, DistrictRow, RosterStudent, TeacherRosterEntry, PendingInvite, TeacherCalendarEvent, TeacherReportData, ID,
   AdminTenant, AdminPilot, AdminLearnerRow, AdminBillingRow, AdminService, AdminTeamMember, AdminRoleCard, AdminFlag,
   AdminSettings, AdminPlatformHealth,
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
@@ -591,6 +591,76 @@ export const inviteParent = (input: { learnerId: string; parentEmail: string; no
     { method: "POST", body: { learnerId: input.learnerId, parentEmail: input.parentEmail, notes: input.notes } },
     () => ({ sent: true }),
     () => ok<{ sent: true }>({ sent: true }),
+  );
+
+// Unified roster — district classroom enrollments + parent-invited learners, merged and
+// deduplicated by family-svc (source: classroom | parent_invite | both). This is the view
+// where the two onboarding tracks converge. Demo fallback derives source from the fixtures.
+export const listTeacherRoster = () =>
+  viaService<TeacherRosterEntry[], TeacherRosterEntry[]>(
+    "family",
+    "/api/teacher/roster",
+    (w) => w ?? [],
+    () =>
+      ok<TeacherRosterEntry[]>(
+        fx.students.map((s) => ({
+          learnerId: s.id,
+          learnerName: s.name,
+          source: s.provisioning === "parent" ? "parent_invite" : "classroom",
+          parentName: null,
+          parentEmail: null,
+        })),
+      ),
+  );
+// Track 1 (district): a teacher adds a NEW student to their class and invites the parent in
+// one action → family-svc creates the learner (with a pending parent from parentEmail),
+// enrolls it in the teacher's classroom, and emails the parent. The learner then appears on
+// listTeacherRoster() with source "classroom".
+export const enrollLearner = (input: { learnerName: string; gradeLevel?: string; parentEmail: string }) =>
+  viaServiceWrite<
+    { learner: { id: string; name: string }; invite: { id: string; parentEmail: string } },
+    { learner: { id: string; name: string }; invite: { id: string; parentEmail: string } }
+  >(
+    "family",
+    "/api/teacher/enroll",
+    { method: "POST", body: input },
+    (w) => w,
+    () => ok({ learner: { id: "demo", name: input.learnerName }, invite: { id: "demo", parentEmail: input.parentEmail } }),
+  );
+// Real report content for one learner (overall mastery + per-goal IEP progress) — the teacher
+// reports page renders this into a downloadable PDF instead of synthesising title/date strings.
+export const getTeacherReportData = (learnerId: ID) =>
+  viaService<TeacherReportData, TeacherReportData>(
+    "family",
+    `/api/family/teacher/reports/${encodeURIComponent(learnerId)}/data`,
+    (w) => w,
+    () => ok<TeacherReportData>({ learnerId, learnerName: "Student", masteryPct: 0, hasIep: false, generatedAt: new Date().toISOString(), goals: [] }),
+  );
+// Derived teacher calendar (IEP reviews + invite expiries + recent lessons across the roster).
+export const listTeacherCalendar = () =>
+  viaService<{ events: TeacherCalendarEvent[] }, TeacherCalendarEvent[]>(
+    "family",
+    "/api/family/teacher/calendar",
+    (w) => w?.events ?? [],
+    () => ok<TeacherCalendarEvent[]>([]),
+  );
+// Track 2 entry point: invites addressed to the signed-in user's email (by family-svc).
+export const listPendingInvites = () =>
+  viaService<{ invites: PendingInvite[] }, PendingInvite[]>(
+    "family",
+    "/api/family/collaboration/pending-invites",
+    (w) => w?.invites ?? [],
+    () => ok<PendingInvite[]>([]),
+  );
+// Accept every pending invite for the signed-in user's email (teacher/caregiver/therapist).
+// family-svc matches by the authenticated email and flips the learner_* links to ACCEPTED.
+export const acceptInvite = () =>
+  viaServiceWrite<{ accepted: { role: string; learnerId: string }[] }, { accepted: { role: string; learnerId: string }[] }>(
+    "family",
+    "/api/family/collaboration/accept-invite",
+    { method: "POST", body: {} },
+    (w) => w ?? { accepted: [] },
+    () => ok<{ accepted: { role: string; learnerId: string }[] }>({ accepted: [] }),
   );
 
 // ---------- therapist (Step 9) ----------

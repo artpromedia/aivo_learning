@@ -52,6 +52,7 @@ import {
   collaborationInviteParentRevokeSchema,
   getCollaborationInviteParentByTeacherSchema,
   getTeacherRosterSchema,
+  enrollLearnerSchema,
   collaborationInviteResendSchema,
   collaborationInviteRevokeSchema,
 } from "./schemas.js";
@@ -2119,6 +2120,172 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         parentName: parent?.name ?? null,
         parentEmail: parent?.email ?? null,
       };
+    });
+  });
+
+  // ─── Sprint 6 (invite-flows): Track 1 — teacher enrolls a learner ────
+  //
+  // POST /api/teacher/enroll
+  // The district-track counterpart to invite-parent: a teacher adds a NEW
+  // student to their class and invites the parent in one action. Because
+  // `learners.parent_id` is NOT NULL, we materialise a PENDING parent user
+  // from `parentEmail` (reconciled when the parent accepts) so the FK holds
+  // before the parent is on the platform. The learner is enrolled in the
+  // teacher's classroom, so it appears in GET /api/teacher/roster with
+  // source "classroom"; the parent receives the standard accept-link email.
+  app.post("/api/teacher/enroll", { schema: enrollLearnerSchema }, async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const role = claims.role;
+    if (
+      role !== "TEACHER" &&
+      role !== "SCHOOL_ADMIN" &&
+      role !== "DISTRICT_ADMIN" &&
+      role !== "PLATFORM_ADMIN"
+    ) {
+      return reply.code(403).send({ error: "Only teachers and school staff can enroll learners" });
+    }
+    if (!isUuid(claims.tenantId)) {
+      return reply.code(400).send({ error: "A tenant-scoped teacher is required to enroll" });
+    }
+    const body = (request.body || {}) as {
+      learnerName?: string;
+      gradeLevel?: string;
+      parentEmail?: string;
+      teacherUserId?: string;
+    };
+    const teacherUserId = role === "TEACHER" ? claims.sub : body.teacherUserId || claims.sub;
+    const learnerName = (body.learnerName || "").trim();
+    const parentEmail = (body.parentEmail || "").trim().toLowerCase();
+    const gradeLevel = body.gradeLevel?.trim() || null;
+    if (!learnerName || !parentEmail) {
+      return reply.code(400).send({ error: "learnerName and parentEmail are required" });
+    }
+
+    const rl = checkInviteRateLimit(claims.sub);
+    if (!rl.ok) {
+      return reply
+        .code(429)
+        .header("Retry-After", Math.ceil(rl.retryAfterMs / 1000))
+        .send({ error: `Invite rate limit exceeded (${rl.window}). Try again later.` });
+    }
+
+    const created = await scoped(claims, async (tx) => {
+      // 1. Resolve the teacher's school (assigned → any in tenant → create one).
+      const [teacherRow] = await tx
+        .select({ schoolId: users.schoolId, name: users.name })
+        .from(users)
+        .where(eq(users.id, teacherUserId))
+        .limit(1);
+      let schoolId: string | null = teacherRow?.schoolId ?? null;
+      if (!schoolId) {
+        const [anySchool] = await tx.select({ id: schools.id }).from(schools).limit(1);
+        schoolId = anySchool?.id ?? null;
+      }
+      if (!schoolId) {
+        const [s] = await tx
+          .insert(schools)
+          .values({ tenantId: claims.tenantId, name: "My School" } as any)
+          .returning({ id: schools.id });
+        schoolId = s.id;
+      }
+      // 2. Find-or-create the teacher's classroom.
+      let [classroom] = await tx
+        .select({ id: classrooms.id })
+        .from(classrooms)
+        .where(eq(classrooms.teacherId, teacherUserId))
+        .limit(1);
+      if (!classroom) {
+        [classroom] = await tx
+          .insert(classrooms)
+          .values({ schoolId, name: "My Class", teacherId: teacherUserId, gradeLevel } as any)
+          .returning({ id: classrooms.id });
+      }
+      // 3. Find-or-create the PENDING parent user keyed by email.
+      let [parentUser] = await tx
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.email, parentEmail))
+        .limit(1);
+      if (!parentUser) {
+        [parentUser] = await tx
+          .insert(users)
+          .values({
+            tenantId: claims.tenantId,
+            email: parentEmail,
+            name: parentEmail,
+            role: "PARENT",
+            emailVerified: false,
+          } as any)
+          .returning({ id: users.id });
+      }
+      // 4. Create the learner's user record + the learner.
+      const [learnerUser] = await tx
+        .insert(users)
+        .values({ tenantId: claims.tenantId, name: learnerName, role: "LEARNER" } as any)
+        .returning({ id: users.id });
+      const [learner] = await tx
+        .insert(learners)
+        .values({
+          tenantId: claims.tenantId,
+          userId: learnerUser.id,
+          parentId: parentUser.id,
+          name: learnerName,
+          gradeLevel,
+          schoolId,
+        } as any)
+        .returning({ id: learners.id, name: learners.name, gradeLevel: learners.gradeLevel });
+      // 5. Enroll into the teacher's classroom → roster source "classroom".
+      await tx
+        .insert(classroomEnrollments)
+        .values({ classroomId: classroom.id, learnerId: learner.id } as any);
+      return { learner, classroomId: classroom.id, teacherName: teacherRow?.name, schoolId };
+    });
+
+    // 6. Issue the parent invite (token + email), mirroring invite-parent.
+    const rawToken = crypto.randomBytes(32).toString("base64url");
+    const tokenHash = hashInviteToken(rawToken);
+    const expiresAt = new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
+    const parts = learnerName.split(/\s+/);
+    const [invite] = await db
+      .insert(teacherParentInvites)
+      .values({
+        tenantId: claims.tenantId,
+        teacherUserId,
+        classroomId: created.classroomId,
+        learnerId: created.learner.id,
+        parentEmail,
+        childFirstName: parts[0] || learnerName,
+        childLastName: parts.length > 1 ? parts.slice(1).join(" ") : null,
+        tokenHash,
+        expiresAt,
+      } as any)
+      .returning();
+
+    let schoolName: string | undefined;
+    if (created.schoolId) {
+      const [sc] = await scoped(claims, (tx) =>
+        tx.select({ name: schools.name }).from(schools).where(eq(schools.id, created.schoolId!)).limit(1),
+      );
+      schoolName = sc?.name;
+    }
+    void sendTeacherParentInviteEmail(app, {
+      to: parentEmail,
+      teacherName: created.teacherName || "Your child's teacher",
+      schoolName: schoolName || "the school",
+      childName: learnerName,
+      notes: null,
+      token: rawToken,
+    });
+
+    return reply.code(201).send({
+      learner: {
+        id: created.learner.id,
+        name: created.learner.name,
+        gradeLevel: created.learner.gradeLevel,
+      },
+      classroomId: created.classroomId,
+      invite: { id: invite.id, parentEmail: invite.parentEmail, status: invite.status },
     });
   });
 }

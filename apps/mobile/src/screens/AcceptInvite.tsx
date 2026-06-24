@@ -2,6 +2,7 @@ import * as React from "react";
 import { View, Text, Pressable, Image, ScrollView, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
+import { api } from "@mobile/shared";
 import type { Role } from "@mobile/shared";
 import { Icon } from "@mobile/icons";
 
@@ -53,7 +54,7 @@ export function AcceptInvite({ onAccept, onCancel }: { onAccept: (role: Role, le
           </View>
         </View>
 
-        <Pressable onPress={() => onAccept(v.role, { id: v.learnerId, name: v.learner })} accessibilityRole="button" style={[s.cta, shadowPurple(10)]}>
+        <Pressable onPress={async () => { await api.acceptInvite(); onAccept(v.role, { id: v.learnerId, name: v.learner }); }} accessibilityRole="button" style={[s.cta, shadowPurple(10)]}>
           <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
             <Text style={s.ctaText}>Accept &amp; provide assessment</Text>
           </LinearGradient>

@@ -1,6 +1,15 @@
 import { FastifyInstance } from "fastify";
-import { eq, and } from "drizzle-orm";
-import { learnerTeachers, learners, brainStates, iepGoals } from "@aivo/db";
+import { eq, and, isNull, desc, inArray } from "drizzle-orm";
+import {
+  learnerTeachers,
+  learners,
+  brainStates,
+  iepGoals,
+  classrooms,
+  classroomEnrollments,
+  teacherParentInvites,
+  lessonSessions,
+} from "@aivo/db";
 import { authenticateRequest } from "../auth.js";
 import { storeSyllabus } from "../lib/syllabus-storage.js";
 
@@ -32,12 +41,22 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
   const db = (app as unknown as { db: ReturnType<typeof import("@aivo/db").createDb> }).db;
 
   async function roster(teacherSub: string) {
+    // Unified set: parent-invited links (learner_teachers ACCEPTED) + district classroom
+    // enrollments (classroom_enrollments for the teacher's classrooms), deduped — same
+    // sources as GET /api/teacher/roster, so a learner enrolled via /api/teacher/enroll
+    // appears here too, not only in the source-badge roster.
     const links = await db
       .select({ learnerId: learnerTeachers.learnerId })
       .from(learnerTeachers)
       .where(and(eq(learnerTeachers.teacherUserId, teacherSub), eq(learnerTeachers.status, "ACCEPTED")));
+    const enrolled = await db
+      .select({ learnerId: classroomEnrollments.learnerId })
+      .from(classroomEnrollments)
+      .innerJoin(classrooms, eq(classroomEnrollments.classroomId, classrooms.id))
+      .where(and(eq(classrooms.teacherId, teacherSub), isNull(classroomEnrollments.removedAt)));
+    const learnerIds = Array.from(new Set([...links, ...enrolled].map((r) => r.learnerId)));
     const out = [];
-    for (const { learnerId } of links) {
+    for (const learnerId of learnerIds) {
       const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
       if (!learner) continue;
       const [brain] = await db.select({ masteryLevels: brainStates.masteryLevels }).from(brainStates).where(eq(brainStates.learnerId, learnerId)).limit(1);
@@ -97,6 +116,116 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
       id: `rpt-teacher-${s.id}`, learnerId: s.id, title: `${s.name} — Progress Report`,
       type: "progress", generatedAt: new Date(Date.now() - (i + 1) * 86_400_000).toISOString(),
     }));
+  });
+
+  // Report data for a single learner (getTeacherReportData) → the real content the web renders
+  // into a downloadable PDF (overall mastery + per-goal IEP progress). Authorized to the
+  // teacher's own roster. Replaces the previous title/date-only client synthesis.
+  app.get("/api/family/teacher/reports/:learnerId/data", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const { learnerId } = request.params as { learnerId: string };
+    const students = await roster(claims.sub);
+    const onRoster = students.find((s) => s.id === learnerId);
+    if (!onRoster) return reply.code(403).send({ error: "Learner is not on your roster" });
+    const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
+    const goals = await db
+      .select({
+        domain: iepGoals.domain,
+        goalText: iepGoals.goalText,
+        currentProgress: iepGoals.currentProgress,
+        status: iepGoals.status,
+        targetCriteria: iepGoals.targetCriteria,
+      })
+      .from(iepGoals)
+      .where(eq(iepGoals.learnerId, learnerId));
+    return {
+      learnerId,
+      learnerName: onRoster.name,
+      gradeLevel: learner?.gradeLevel ?? null,
+      masteryPct: onRoster.masteryPct,
+      hasIep: goals.length > 0,
+      generatedAt: new Date().toISOString(),
+      goals: goals.map((g) => ({
+        domain: g.domain ?? "General",
+        goal: g.goalText,
+        progress: g.currentProgress ?? 0,
+        status: g.status ?? "active",
+        target: g.targetCriteria ?? null,
+      })),
+    };
+  });
+
+  // Teacher calendar (listTeacherCalendar) — real, derived events across the roster:
+  //  • iep      — annual IEP review due (latest goal update + 1 year) for learners on an IEP
+  //  • meetings — pending parent-invite expiries (actionable deadlines)
+  //  • lessons  — recent lesson sessions
+  // Returns ISO-dated events; the frontend buckets them by day for the month grid + an
+  // upcoming list. Replaces the previously hardcoded calendar.
+  app.get("/api/family/teacher/calendar", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const students = await roster(claims.sub);
+    const nameById = new Map(students.map((s) => [s.id, s.name]));
+    const events: { id: string; title: string; date: string; kind: "iep" | "lessons" | "meetings"; learnerId?: string }[] = [];
+
+    // IEP reviews — annual cadence from the most recent goal update.
+    for (const s of students) {
+      if (!s.hasIep) continue;
+      const [g] = await db
+        .select({ updatedAt: iepGoals.updatedAt })
+        .from(iepGoals)
+        .where(eq(iepGoals.learnerId, s.id))
+        .orderBy(desc(iepGoals.updatedAt))
+        .limit(1);
+      if (g?.updatedAt) {
+        const due = new Date(g.updatedAt);
+        due.setFullYear(due.getFullYear() + 1);
+        events.push({ id: `iep-${s.id}`, title: `IEP review — ${s.name}`, date: due.toISOString(), kind: "iep", learnerId: s.id });
+      }
+    }
+
+    // Meetings — pending parent invites expire (the teacher should follow up).
+    const invites = await db
+      .select({
+        id: teacherParentInvites.id,
+        parentEmail: teacherParentInvites.parentEmail,
+        expiresAt: teacherParentInvites.expiresAt,
+        learnerId: teacherParentInvites.learnerId,
+      })
+      .from(teacherParentInvites)
+      .where(and(eq(teacherParentInvites.teacherUserId, claims.sub), eq(teacherParentInvites.status, "PENDING")));
+    for (const inv of invites) {
+      events.push({
+        id: `invite-${inv.id}`,
+        title: `Parent invite expires — ${inv.parentEmail}`,
+        date: new Date(inv.expiresAt).toISOString(),
+        kind: "meetings",
+        learnerId: inv.learnerId ?? undefined,
+      });
+    }
+
+    // Lessons — recent sessions across the roster.
+    const learnerIds = students.map((s) => s.id);
+    if (learnerIds.length) {
+      const sessions = await db
+        .select({ id: lessonSessions.id, learnerId: lessonSessions.learnerId, startedAt: lessonSessions.startedAt })
+        .from(lessonSessions)
+        .where(inArray(lessonSessions.learnerId, learnerIds))
+        .orderBy(desc(lessonSessions.startedAt))
+        .limit(20);
+      for (const ses of sessions) {
+        events.push({
+          id: `lesson-${ses.id}`,
+          title: `Lesson — ${nameById.get(ses.learnerId) ?? "Learner"}`,
+          date: new Date(ses.startedAt).toISOString(),
+          kind: "lessons",
+          learnerId: ses.learnerId,
+        });
+      }
+    }
+
+    return { events };
   });
 
   // Syllabus upload (uploadSyllabus) → real S3 (Hetzner) when configured, local dir otherwise.

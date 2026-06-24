@@ -142,7 +142,11 @@ function InviteBody({
   const needsAccount = shownRole === "parent" || shownRole === "caregiver";
 
   const accept = async () => {
-    await api.respondToInvite(token, true);
+    // Real path for a signed-in invitee: family-svc matches their PENDING teacher/
+    // caregiver/therapist links by the authenticated email and flips them to ACCEPTED
+    // (Track 2). The demo/preview path (no session) keeps the fixture respond-by-token.
+    if (currentEmail) await api.acceptInvite();
+    else await api.respondToInvite(token, true);
     setScreen("accepted");
   };
   const confirmDecline = async () => {

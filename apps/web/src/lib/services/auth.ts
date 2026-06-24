@@ -37,6 +37,10 @@ export async function mintServiceToken(session: SessionData): Promise<string | n
     tenantId,
     role: session.role,
     availableRoles: [session.role],
+    // Email is required by the email-keyed collaboration endpoints (accept-invite,
+    // pending-invites): family-svc matches a pending teacher/caregiver/therapist invite
+    // to the signed-in user by email. Mirrors @aivo/security's optional `email` claim.
+    ...(user?.email ? { email: user.email } : {}),
   })
     .setProtectedHeader({ alg: "RS256" })
     .setIssuedAt()
@@ -58,6 +62,7 @@ export interface VerifiedToken {
   userId: string;
   role: Role;
   tenantId?: string;
+  email?: string;
 }
 
 /**
@@ -76,6 +81,7 @@ export async function verifyServiceToken(token: string): Promise<VerifiedToken |
       userId: payload.sub,
       role: payload.role as Role,
       tenantId: typeof payload.tenantId === "string" ? payload.tenantId : undefined,
+      email: typeof payload.email === "string" ? payload.email : undefined,
     };
   } catch {
     return null;
