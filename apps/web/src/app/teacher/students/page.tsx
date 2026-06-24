@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { RosterStudent } from "@/lib/contracts/types";
+import type { RosterStudent, TeacherRosterEntry } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
@@ -17,12 +17,33 @@ function masteryColor(pct: number) {
   return "#D97706";
 }
 
+// How each learner reached this teacher's roster — the two onboarding tracks converging
+// (family-svc /api/teacher/roster `source`). Labels are English source-of-truth; lift to
+// next-intl keys when the rest of teacher.students copy is translated.
+const SOURCE_META: Record<TeacherRosterEntry["source"], { label: string; cls: string }> = {
+  classroom: { label: "District", cls: "bg-sky-50 text-sky-600" },
+  parent_invite: { label: "Parent invite", cls: "bg-primary/10 text-primary-dark" },
+  both: { label: "District + Parent", cls: "bg-teal-50 text-teal-600" },
+};
+
+function SourceChip({ source }: { source: TeacherRosterEntry["source"] }) {
+  const m = SOURCE_META[source];
+  if (!m) return null;
+  return <span className={cn("rounded-pill px-2 py-0.5 text-[10.5px] font-extrabold", m.cls)}>{m.label}</span>;
+}
+
 export default function TeacherStudentsPage() {
   const t = useTranslations("teacher.students");
   const tc = useTranslations("common");
   const students = useResult(() => api.listStudentsForTeacher(), []);
+  const roster = useResult(() => api.listTeacherRoster(), []);
   const rows = students.data ?? [];
+  const enrollmentById = React.useMemo(
+    () => new Map((roster.data ?? []).map((e) => [e.learnerId, e])),
+    [roster.data],
+  );
   const [selected, setSelected] = React.useState<RosterStudent | null>(null);
+  const selectedEnrollment = selected ? enrollmentById.get(selected.id) : undefined;
 
   return (
     <div>
@@ -45,7 +66,10 @@ export default function TeacherStudentsPage() {
                 <div className="flex items-center gap-3">
                   <span className="grid size-9 shrink-0 place-items-center rounded-full text-[12px] font-extrabold text-white" style={{ background: r.avatarColor }}>{r.initials}</span>
                   <div className="min-w-0">
-                    <div className="truncate text-[13.5px] font-extrabold text-ink">{r.name}</div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="truncate text-[13.5px] font-extrabold text-ink">{r.name}</span>
+                      {enrollmentById.get(r.id) && <SourceChip source={enrollmentById.get(r.id)!.source} />}
+                    </div>
                     <div className="text-xs text-muted">{r.focus}</div>
                   </div>
                 </div>
@@ -92,6 +116,19 @@ export default function TeacherStudentsPage() {
               <div>
                 <dt className="mb-1 text-xs font-bold text-muted-faint">Goals</dt>
                 <dd className="text-[14.5px] font-extrabold text-ink">{selected.goalsCount}</dd>
+              </div>
+            )}
+            {selectedEnrollment && (
+              <div>
+                <dt className="mb-1 text-xs font-bold text-muted-faint">Enrollment</dt>
+                <dd className="mt-0.5"><SourceChip source={selectedEnrollment.source} /></dd>
+              </div>
+            )}
+            {selectedEnrollment?.parentEmail && (
+              <div>
+                <dt className="mb-1 text-xs font-bold text-muted-faint">Parent</dt>
+                <dd className="text-[14.5px] font-extrabold text-ink">{selectedEnrollment.parentName ?? selectedEnrollment.parentEmail}</dd>
+                {selectedEnrollment.parentName && <dd className="text-xs text-muted">{selectedEnrollment.parentEmail}</dd>}
               </div>
             )}
             <div className="col-span-2">

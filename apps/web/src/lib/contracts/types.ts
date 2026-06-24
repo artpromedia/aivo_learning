@@ -426,6 +426,31 @@ export interface RosterStudent {
   flag?: { note: string; tag: string; tone: "warn" | "info" | "ok" };
 }
 
+// Unified teacher roster (family-svc GET /api/teacher/roster): district classroom
+// enrollments + parent-invited learners, deduplicated by learnerId. `source` tells the
+// teacher HOW each learner reached their roster — the two onboarding tracks converging.
+export type TeacherRosterSource = "classroom" | "parent_invite" | "both";
+export interface TeacherRosterEntry {
+  learnerId: ID;
+  learnerName: string;
+  gradeLevel?: string | null;
+  functioningLevel?: string | null;
+  source: TeacherRosterSource;
+  classroomId?: string | null;
+  classroomName?: string | null;
+  parentName?: string | null;
+  parentEmail?: string | null;
+}
+
+// A pending invite addressed to the signed-in user's email (family-svc
+// GET /api/family/collaboration/pending-invites) — the entry point for an
+// invited teacher/caregiver/therapist to come on board (Track 2).
+export interface PendingInvite {
+  role: "teacher" | "caregiver" | "therapist";
+  learnerId: ID;
+  invitedAt?: ISODate;
+}
+
 // ---------- admin ----------
 export interface Kpi { label: string; value: string; delta?: string; trend?: number[] }
 export interface AdminUser { id: ID; name: string; email: string; role: Role; tenant: string; lastActive: ISODate; status: "active" | "invited" | "suspended" }
