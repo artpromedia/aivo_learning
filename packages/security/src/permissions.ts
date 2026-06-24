@@ -1,5 +1,15 @@
 import { Role, isRole } from "./roles.js";
 
+/**
+ * Canonical permission identifier registry — single source of truth across
+ * services and the web admin (ADMIN-RBAC-001 / section 2.5 of the
+ * admin-review plan). New permissions are added HERE first; apps/web
+ * derives its local Permission union from these strings via the slim
+ * `@aivo/security/permissions` entry-point (no AWS SDK / jose in the web
+ * bundle). The strings are also stable on the wire — JWTs and audit logs
+ * carry them — so the values are part of the public contract and must not
+ * be renamed.
+ */
 export enum Permission {
   All = "*",
   SelfRead = "self:read",
@@ -29,6 +39,24 @@ export enum Permission {
   SupportRead = "support:read",
   CurriculumRead = "curriculum:read",
   AiRead = "ai:read",
+  // --- Product-feature permissions consumed by apps/web's BFF route
+  // handlers (the previously-local apps/web Permission union). Adding them
+  // here makes the registry exhaustive and gives identity-svc a single
+  // place to define grants that the web layer can also enforce.
+  IepRead = "iep:read",
+  IepWrite = "iep:write",
+  ProgressRead = "progress:read",
+  ProgressWrite = "progress:write",
+  BrainRead = "brain:read",
+  BrainWrite = "brain:write",
+  BrainManage = "brain:manage",
+  IntegrationsManage = "integrations:manage",
+  TrustManage = "trust:manage",
+  ContentManage = "content:manage",
+  LearnParticipate = "learn:participate",
+  DeviceManage = "device:manage",
+  BillingManage = "billing:manage",
+  AuditWrite = "audit:write",
 }
 
 export const rolePermissions: Record<Role, readonly Permission[]> = {

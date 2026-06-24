@@ -2,28 +2,66 @@
  * RBAC + tenant context. Roles match the frontend contract (src/lib/contracts/types Role).
  * Every enterprise capability is permission-gated; parent/caregiver are read-scoped to their
  * own learners (enforced in the IEP/progress services via guardianIds).
+ *
+ * Permission identifiers are derived from the canonical `@aivo/security`
+ * registry (ADMIN-RBAC-001 / section 2.5 of the admin-review plan) — adding a
+ * new permission to identity-svc + apps/web is a single edit. We import the
+ * slim `@aivo/security/permissions` entry-point so the AWS SDK / jose graph
+ * stays out of the web bundle; the `Permission` enum it exports is pure data.
  */
 import type { Role } from "@/lib/contracts/types";
+import { Permission as CanonicalPermission } from "@aivo/security/permissions";
 
 /** Single-tenant demo scope. All seeded enterprise data lives here; tests use distinct ids. */
 export const DEFAULT_TENANT_ID = "tenant-demo";
 
+/**
+ * The subset of the canonical Permission registry this app's BFF route
+ * handlers gate on — IEP/progress/brain/integrations/trust/content/device/
+ * billing/audit/learn-participate. Service-side permissions (StaffRead,
+ * SchoolWrite, etc.) come over the wire on the actor's session permissions
+ * and pass through `can()` as opaque strings.
+ *
+ * Defined as the string-literal value of each canonical enum member via
+ * `${CanonicalPermission.X}` template-literal types so existing call-sites
+ * that pass a raw literal (`authorize("iep:read")`) keep type-checking
+ * while ROLE_PERMS can still assign canonical enum members. The strings
+ * are by definition identical to `@aivo/security` — there's no second
+ * source of truth.
+ */
 export type Permission =
-  | "iep:read" | "iep:write"
-  | "progress:read" | "progress:write"
-  | "brain:read" | "brain:write"
-  | "integrations:manage"
-  | "trust:manage"
-  | "content:manage"
-  | "brain:read" | "brain:manage"
-  | "learn:participate"
-  | "device:manage" | "billing:manage"
-  | "audit:read" | "audit:write";
+  | `${CanonicalPermission.IepRead}`
+  | `${CanonicalPermission.IepWrite}`
+  | `${CanonicalPermission.ProgressRead}`
+  | `${CanonicalPermission.ProgressWrite}`
+  | `${CanonicalPermission.BrainRead}`
+  | `${CanonicalPermission.BrainWrite}`
+  | `${CanonicalPermission.BrainManage}`
+  | `${CanonicalPermission.IntegrationsManage}`
+  | `${CanonicalPermission.TrustManage}`
+  | `${CanonicalPermission.ContentManage}`
+  | `${CanonicalPermission.LearnParticipate}`
+  | `${CanonicalPermission.DeviceManage}`
+  | `${CanonicalPermission.BillingManage}`
+  | `${CanonicalPermission.AuditRead}`
+  | `${CanonicalPermission.AuditWrite}`;
 
 const ALL: Permission[] = [
-  "iep:read", "iep:write", "progress:read", "progress:write", "brain:read", "brain:write", "brain:manage",
-  "integrations:manage", "trust:manage", "content:manage",
-  "learn:participate", "device:manage", "billing:manage", "audit:read", "audit:write",
+  CanonicalPermission.IepRead,
+  CanonicalPermission.IepWrite,
+  CanonicalPermission.ProgressRead,
+  CanonicalPermission.ProgressWrite,
+  CanonicalPermission.BrainRead,
+  CanonicalPermission.BrainWrite,
+  CanonicalPermission.BrainManage,
+  CanonicalPermission.IntegrationsManage,
+  CanonicalPermission.TrustManage,
+  CanonicalPermission.ContentManage,
+  CanonicalPermission.LearnParticipate,
+  CanonicalPermission.DeviceManage,
+  CanonicalPermission.BillingManage,
+  CanonicalPermission.AuditRead,
+  CanonicalPermission.AuditWrite,
 ];
 
 // `brain:write` gates the Brain-Clone review gate (regenerate / approve). The parent is the
@@ -35,16 +73,17 @@ const ALL: Permission[] = [
 // integration management — those are principal/district powers (section 5 of
 // admin-review). The owning backend service re-enforces school scope; this is
 // the UX-layer default.
+const P = CanonicalPermission;
 const ROLE_PERMS: Record<Role, Permission[]> = {
-  teacher: ["iep:read", "iep:write", "progress:read", "progress:write", "brain:read", "brain:write", "learn:participate", "audit:write"],
-  therapist: ["iep:read", "iep:write", "progress:read", "progress:write", "brain:read", "brain:write", "learn:participate", "audit:write"],
-  caregiver: ["iep:read", "progress:read", "brain:read", "learn:participate", "audit:write"],
-  parent: ["iep:read", "progress:read", "brain:read", "brain:write", "learn:participate", "audit:write"],
-  learner: ["learn:participate"],
+  teacher: [P.IepRead, P.IepWrite, P.ProgressRead, P.ProgressWrite, P.BrainRead, P.BrainWrite, P.LearnParticipate, P.AuditWrite],
+  therapist: [P.IepRead, P.IepWrite, P.ProgressRead, P.ProgressWrite, P.BrainRead, P.BrainWrite, P.LearnParticipate, P.AuditWrite],
+  caregiver: [P.IepRead, P.ProgressRead, P.BrainRead, P.LearnParticipate, P.AuditWrite],
+  parent: [P.IepRead, P.ProgressRead, P.BrainRead, P.BrainWrite, P.LearnParticipate, P.AuditWrite],
+  learner: [P.LearnParticipate],
   platform_admin: ALL,
   district_admin: ALL,
   school_admin: ALL,
-  sped_lead: ["iep:read", "iep:write", "progress:read", "progress:write", "brain:read", "audit:read", "audit:write"],
+  sped_lead: [P.IepRead, P.IepWrite, P.ProgressRead, P.ProgressWrite, P.BrainRead, P.AuditRead, P.AuditWrite],
 };
 
 export interface Actor {
