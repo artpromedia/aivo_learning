@@ -1064,6 +1064,34 @@ export const getDistrictStaffMember = (id: string) =>
     identityBackendUnavailable,
   );
 
+export interface DistrictCohort {
+  level: string | null;
+  count: number;
+  pct: number;
+}
+export const getDistrictCohorts = () =>
+  viaService<{ cohorts: DistrictCohort[]; total: number }, { cohorts: DistrictCohort[]; total: number }>(
+    "identity",
+    "/api/district/analytics/cohorts",
+    (w) => w,
+    identityBackendUnavailable,
+  );
+
+export interface DistrictEngagement {
+  totalLearners: number;
+  activeLearners: number;
+  avgSessionDuration: number;
+  completionRate: number;
+  windowDays: number;
+}
+export const getDistrictEngagement = () =>
+  viaService<DistrictEngagement, DistrictEngagement>(
+    "identity",
+    "/api/district/analytics/engagement",
+    (w) => w,
+    identityBackendUnavailable,
+  );
+
 // ---------- school console (admin-svc /admin/schools/:id/*, school-scoped) ----------
 export interface SchoolClassroomRow {
   id: string;

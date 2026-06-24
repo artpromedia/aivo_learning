@@ -1,0 +1,111 @@
+"use client";
+
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import * as api from "@/lib/api";
+import { useResult } from "@/lib/api/useResult";
+import { cn } from "@/lib/cn";
+import { Loading } from "@/components/states/Loading";
+import { ErrorState } from "@/components/states/ErrorState";
+import { EmptyState } from "@/components/states/EmptyState";
+
+const fmt = (n: number) => n.toLocaleString();
+const KPI_COLOR = ["text-teal-600", "text-amber-600", "text-sky-600"];
+const LEVEL_COLORS = ["#7C3AED", "#0EA5E9", "#F59E0B", "#10B981", "#EF4444"];
+
+const levelLabel = (l: string | null) =>
+  l ? l.toLowerCase().replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : "—";
+
+function fmtDuration(sec: number): string {
+  if (!sec || sec <= 0) return "—";
+  return sec < 60 ? `${sec}s` : `${Math.round(sec / 60)}m`;
+}
+
+/**
+ * District analytics — real, tenant-scoped engagement (GET /api/district/
+ * analytics/engagement) + functioning-level cohorts (GET .../cohorts).
+ */
+export default function DistrictAnalyticsPage() {
+  const t = useTranslations("admin.district.pages");
+  const tc = useTranslations("common");
+  const eng = useResult(() => api.getDistrictEngagement(), []);
+  const coh = useResult(() => api.getDistrictCohorts(), []);
+
+  const e = eng.status === "success" ? eng.data : undefined;
+  const c = coh.status === "success" ? coh.data : undefined;
+
+  const kpis = e
+    ? [
+        { label: t("activeLearners"), value: `${fmt(e.activeLearners)} / ${fmt(e.totalLearners)}` },
+        { label: t("completionRate"), value: `${e.completionRate}%` },
+        { label: t("avgSession"), value: fmtDuration(e.avgSessionDuration) },
+      ]
+    : [];
+
+  return (
+    <div>
+      <h1 className="font-heading text-[28px] font-bold text-ink">{t("analyticsTitle")}</h1>
+      <p className="mb-5 text-sm text-muted-faint">
+        {t("analyticsSub")} · {t("last30d")}
+      </p>
+
+      {/* engagement KPIs */}
+      {eng.status === "loading" && <Loading label={tc("states.loading")} />}
+      {eng.status === "error" && (
+        <ErrorState
+          onRetry={eng.reload}
+          retryLabel={tc("actions.tryAgain")}
+          onGetHelp={() => undefined}
+          helpLabel={tc("actions.getHelp")}
+        />
+      )}
+      {e && (
+        <div className="mb-5 grid gap-3.5 sm:grid-cols-3">
+          {kpis.map((k, i) => (
+            <div key={k.label} className="rounded-[16px] border border-default bg-card p-[18px]">
+              <div className="text-xs font-extrabold text-muted">{k.label}</div>
+              <div className={cn("mt-1 font-heading text-[26px] font-bold", KPI_COLOR[i])}>{k.value}</div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* functioning-level cohorts */}
+      <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+        <div className="mb-3.5 font-heading text-base font-bold text-ink">{t("functioningLevels")}</div>
+        {coh.status === "loading" && <Loading label={tc("states.loading")} card={false} />}
+        {coh.status === "error" && (
+          <ErrorState
+            onRetry={coh.reload}
+            retryLabel={tc("actions.tryAgain")}
+            onGetHelp={() => undefined}
+            helpLabel={tc("actions.getHelp")}
+          />
+        )}
+        {c &&
+          (c.cohorts.length === 0 ? (
+            <EmptyState title={t("functioningLevels")} body={t("noneRecorded")} />
+          ) : (
+            <div className="flex flex-col gap-3.5">
+              {c.cohorts.map((row, i) => {
+                const color = LEVEL_COLORS[i % LEVEL_COLORS.length];
+                return (
+                  <div key={row.level ?? `lvl-${i}`}>
+                    <div className="mb-1 flex justify-between text-[13px]">
+                      <span className="font-bold text-ink">{levelLabel(row.level)}</span>
+                      <span className="font-extrabold" style={{ color }}>
+                        {fmt(row.count)} · {row.pct}%
+                      </span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-[#F1ECE2]">
+                      <div className="h-full rounded-full" style={{ width: `${row.pct}%`, background: color }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+      </div>
+    </div>
+  );
+}
