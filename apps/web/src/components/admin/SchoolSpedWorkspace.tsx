@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AlertTriangle, CalendarClock, ClipboardCheck, GraduationCap, Sparkles, TrendingUp, Users } from "lucide-react";
+import { Activity, AlertTriangle, CalendarClock, ClipboardCheck, GraduationCap, Sparkles, TrendingUp, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import * as api from "@/lib/api";
@@ -271,6 +271,87 @@ export function SchoolSpedWorkspace({ schoolId }: { schoolId: string | null }) {
         )}
       </section>
 
+      {/* SPED intervention monitoring (SCHOOL-SPED-002 / Inc 32). Tier
+          histogram + the most-recent N rows from a real
+          `interventions` table query. Honest empty state when no
+          active interventions exist for the school. */}
+      <section className="space-y-3">
+        <div>
+          <h2 className="flex items-center gap-2 text-xl font-semibold text-foreground">
+            <Activity className="size-5 text-primary" aria-hidden />
+            {t("spedInterventionsTitle")}
+          </h2>
+          <p className="text-sm text-muted">
+            {t("spedInterventionsSub", { limit: 10 })}
+          </p>
+        </div>
+        {data.interventionsSummary.activeTotal === 0 ? (
+          <EmptyState title={t("spedInterventionsEmpty")} />
+        ) : (
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
+              <span className="rounded-full bg-primary/10 px-3 py-1 font-semibold text-primary">
+                {t("spedInterventionsTotal", {
+                  count: data.interventionsSummary.activeTotal,
+                })}
+              </span>
+              {data.interventionsSummary.byTier.map((b) => (
+                <span
+                  key={b.tier}
+                  className="rounded-full bg-card px-3 py-1 text-foreground"
+                >
+                  {t("spedInterventionsTierLabel", { tier: b.tier })}:{" "}
+                  <span className="font-semibold tabular-nums">
+                    {b.count.toLocaleString()}
+                  </span>
+                </span>
+              ))}
+            </div>
+            {data.interventionsSummary.recent.length > 0 && (
+              <div className="overflow-hidden rounded-lg border border-border bg-card">
+                <h3 className="border-b border-border bg-muted/30 px-4 py-2 text-xs font-medium uppercase tracking-wide text-muted">
+                  {t("spedInterventionsRecentTitle")}
+                </h3>
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-muted/20 text-xs uppercase tracking-wide text-muted">
+                    <tr>
+                      <th className="px-4 py-2 font-medium">
+                        {t("spedInterventionsLearnerCol")}
+                      </th>
+                      <th className="px-4 py-2 font-medium">
+                        {t("spedInterventionsTypeCol")}
+                      </th>
+                      <th className="px-4 py-2 font-medium">
+                        {t("spedInterventionsTierCol")}
+                      </th>
+                      <th className="px-4 py-2 font-medium">
+                        {t("spedInterventionsStartCol")}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {data.interventionsSummary.recent.map((iv) => (
+                      <tr key={iv.id} className="hover:bg-muted/10">
+                        <td className="px-4 py-3 font-medium text-foreground">
+                          {iv.learnerName}
+                        </td>
+                        <td className="px-4 py-3 text-muted">{iv.type}</td>
+                        <td className="px-4 py-3 tabular-nums text-muted">
+                          {t("spedInterventionsTierLabel", { tier: iv.tier })}
+                        </td>
+                        <td className="px-4 py-3 tabular-nums text-muted">
+                          {iv.startDate ? formatReviewDate(iv.startDate) : "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+
       {/* Support-category breakdown. Real aggregates from the school
           overview; suppressed when empty (don't render an empty list). */}
       {data.supportBreakdown.length > 0 ? (
@@ -306,7 +387,6 @@ export function SchoolSpedWorkspace({ schoolId }: { schoolId: string | null }) {
         </h2>
         <p className="mt-1 text-sm text-muted">{t("spedRoadmapSub")}</p>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted">
-          <li>{t("spedRoadmapInterventions")}</li>
           <li>{t("spedRoadmapParent")}</li>
         </ul>
       </section>

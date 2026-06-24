@@ -16,6 +16,7 @@ import {
   teacherLessonAssignments,
   users,
   caseloadAssignments,
+  interventions,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { and, count, desc, eq, gte, inArray, isNotNull, isNull, asc, lt } from "drizzle-orm";
@@ -37,6 +38,10 @@ const UPCOMING_REVIEW_LIMIT = 10;
 const CASELOAD_THERAPIST_LIMIT = 10;
 /** Sample of learner names returned per therapist (preview, not the full list). */
 const CASELOAD_SAMPLE_LEARNER_LIMIT = 5;
+/** Cap on the per-tier intervention rows we scan for the SPED workspace. */
+const INTERVENTION_ROW_LIMIT = 200;
+/** Cap on the number of recent interventions surfaced in the preview list. */
+const INTERVENTION_RECENT_LIMIT = 10;
 
 const ALLOWED_ROLES = new Set([
   "SCHOOL_ADMIN",
@@ -139,6 +144,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         importRows,
         upcomingReviewRows,
         caseloadRows,
+        interventionRows,
       ] = await Promise.all([
         db
           .select({
@@ -282,6 +288,35 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
           )
           .orderBy(asc(users.name), asc(learners.name))
           .limit(200),
+        // SPED interventions (SCHOOL-SPED-002 / Inc 32). Active
+        // interventions for learners in this school's tenant. The
+        // interventions table has no tenant_id column — scope is
+        // enforced via the learners.tenant_id join. `progress_notes`
+        // and `description` are excluded from this rollup (they can be
+        // large/free-form); the per-learner intervention detail is a
+        // future drill-down. Hard-limit at INTERVENTION_ROW_LIMIT to
+        // keep this read O(1) for very large schools.
+        db
+          .select({
+            id: interventions.id,
+            learnerId: interventions.learnerId,
+            learnerName: learners.name,
+            type: interventions.type,
+            tier: interventions.tier,
+            status: interventions.status,
+            startDate: interventions.startDate,
+            endDate: interventions.endDate,
+          })
+          .from(interventions)
+          .innerJoin(learners, eq(interventions.learnerId, learners.id))
+          .where(
+            and(
+              eq(learners.tenantId, schoolId),
+              eq(interventions.status, "active"),
+            ),
+          )
+          .orderBy(desc(interventions.startDate))
+          .limit(INTERVENTION_ROW_LIMIT),
       ]);
 
       const teacherMap = new Map<string, string>(
@@ -537,6 +572,47 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
           .slice(0, CASELOAD_THERAPIST_LIMIT);
       })();
 
+      // SPED interventions aggregation (SCHOOL-SPED-002 / Inc 32).
+      // Count active interventions by tier (the MTSS standard: tier 1 =
+      // universal, tier 2 = targeted, tier 3 = intensive) and surface
+      // the most-recent INTERVENTION_RECENT_LIMIT rows as a preview.
+      // The tier histogram drives the SPED workspace's intensity-mix
+      // metric; the recent list shows what's just been added.
+      const interventionRowsTyped = interventionRows as Array<{
+        id: string;
+        learnerId: string;
+        learnerName: string;
+        type: string;
+        tier: number;
+        status: string | null;
+        startDate: Date | string | null;
+        endDate: Date | string | null;
+      }>;
+      const interventionsByTier = new Map<number, number>();
+      for (const r of interventionRowsTyped) {
+        interventionsByTier.set(r.tier, (interventionsByTier.get(r.tier) ?? 0) + 1);
+      }
+      const interventionsSummary = {
+        activeTotal: interventionRowsTyped.length,
+        byTier: [...interventionsByTier.entries()]
+          .sort((a, b) => a[0] - b[0])
+          .map(([tier, count]) => ({ tier, count })),
+        recent: interventionRowsTyped
+          .slice(0, INTERVENTION_RECENT_LIMIT)
+          .map((r) => ({
+            id: r.id,
+            learnerId: r.learnerId,
+            learnerName: r.learnerName,
+            type: r.type,
+            tier: r.tier,
+            startDate: r.startDate
+              ? (r.startDate instanceof Date
+                  ? r.startDate.toISOString()
+                  : new Date(r.startDate).toISOString())
+              : null,
+          })),
+      };
+
       return {
         schoolId,
         generatedAt: now.toISOString(),
@@ -557,6 +633,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         recentImports,
         upcomingIepReviews,
         caseloadByTherapist,
+        interventionsSummary,
       };
     },
   );

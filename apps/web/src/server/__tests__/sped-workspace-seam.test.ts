@@ -109,4 +109,42 @@ describe("SPED workspace page surface", () => {
     expect(sample[0].sampleLearners.length).toBeLessThanOrEqual(sample[0].activeLearnerCount);
     expect(sample[1].therapistName).toBeNull();
   });
+
+  it("typed SchoolOverview contract includes interventionsSummary (Inc 32)", () => {
+    // The page reads `data.interventionsSummary` to render the tier
+    // histogram + recent-interventions table. Sample exercises the
+    // MTSS tier range (1 = universal, 2 = targeted, 3 = intensive),
+    // the nullable startDate (rows lacking a start_date are real in
+    // the schema), and the activeTotal-bounded-by-cap invariant.
+    const sample: SchoolOverview["interventionsSummary"] = {
+      activeTotal: 12,
+      byTier: [
+        { tier: 1, count: 2 },
+        { tier: 2, count: 7 },
+        { tier: 3, count: 3 },
+      ],
+      recent: [
+        {
+          id: "iv-1",
+          learnerId: "l1",
+          learnerName: "Sample Learner",
+          type: "phonics_targeted",
+          tier: 2,
+          startDate: "2026-04-01T00:00:00.000Z",
+        },
+        {
+          id: "iv-2",
+          learnerId: "l2",
+          learnerName: "Other Learner",
+          type: "reading_intensive",
+          tier: 3,
+          startDate: null,
+        },
+      ],
+    };
+    expect(sample.activeTotal).toBe(12);
+    // Tier histogram sums match the active total.
+    expect(sample.byTier.reduce((a, b) => a + b.count, 0)).toBe(sample.activeTotal);
+    expect(sample.recent[1].startDate).toBeNull();
+  });
 });

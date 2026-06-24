@@ -897,6 +897,22 @@ export interface DistrictOverview {
   learnersBySchool: { total: number; slices: Array<{ schoolId: string; name: string; learners: number }> };
   recentActivity: Array<{ id: string; title: string; icon: string; subtitle: string | null; createdAt: string }>;
   schoolsNotRostered: number;
+  /**
+   * District-wide SPED roll-up (SCHOOL-SPED-002 / Inc 33). Every value
+   * is a real count aggregated from the same tables that drive the
+   * school-level SPED workspace (Inc 25/26/31/32) — district admins
+   * see the same "due in the next ~4 months" boundary their SPED leads
+   * see. Absent / 0 when the district has no learners with the relevant
+   * records.
+   */
+  spedSummary: {
+    activeIepGoals: number;
+    activeCaseloadAssignments: number;
+    upcomingIepReviews: number;
+    activeInterventions: number;
+    /** Mirrors the school-overview review window so the metrics align. */
+    reviewWindowDays: number;
+  };
 }
 
 export interface SchoolOverview {
@@ -957,6 +973,30 @@ export interface SchoolOverview {
     activeLearnerCount: number;
     sampleLearners: Array<{ id: string; name: string }>;
   }>;
+  /**
+   * SPED intervention monitoring (SCHOOL-SPED-002 / Inc 32). Active
+   * interventions for learners in the school's tenant, with a tier
+   * histogram (MTSS: 1 = universal, 2 = targeted, 3 = intensive) and
+   * the most-recent N as a preview list. Hard-limited at the backend
+   * to INTERVENTION_ROW_LIMIT (200) — schools exceeding the cap
+   * surface only the most-recent rows; the per-learner intervention
+   * detail page is a future drill-down. `activeTotal` is the count
+   * actually returned (bounded by the cap), not the unconstrained
+   * district-wide total.
+   */
+  interventionsSummary: {
+    activeTotal: number;
+    byTier: Array<{ tier: number; count: number }>;
+    recent: Array<{
+      id: string;
+      learnerId: string;
+      learnerName: string;
+      type: string;
+      tier: number;
+      /** ISO-8601 or null when the row had no start_date. */
+      startDate: string | null;
+    }>;
+  };
 }
 
 export const getDistrictOverview = (districtId: string) =>

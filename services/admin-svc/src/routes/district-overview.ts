@@ -7,11 +7,15 @@
  */
 import type { FastifyInstance } from "fastify";
 import {
+  caseloadAssignments,
   districtActivityLog,
   districtAdminInvites,
   districtMasteryDaily,
   districtSettings,
   integrationConnections,
+  interventions,
+  iepGoals,
+  iepProfiles,
   learners,
   pilotProgramSchools,
   pilotPrograms,
@@ -20,11 +24,21 @@ import {
   tenants,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
-import { and, desc, eq, gte, isNull } from "drizzle-orm";
+import { and, count, desc, eq, gte, isNotNull, isNull, lt } from "drizzle-orm";
 
 const TREND_WINDOW_DAYS = 90;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const ALLOWED_ROLES = new Set(["DISTRICT_ADMIN", "PLATFORM_ADMIN"]);
+
+/**
+ * Same early-warning window as the SPED workspace
+ * (services/admin-svc/src/routes/school-overview.ts UPCOMING_REVIEW_WINDOW_DAYS).
+ * Kept duplicated rather than shared because the school-overview module
+ * doesn't export it; the district roll-up reuses the convention so a
+ * district admin's "due in the next ~4 months" matches what a SPED
+ * lead sees in their own workspace.
+ */
+const SPED_REVIEW_WINDOW_DAYS = 120;
 
 /** SIS connection states that count as "rostering connected". */
 const CONNECTED_SIS_STATUSES = new Set(["authorized", "active", "syncing"]);
@@ -96,6 +110,14 @@ export function registerDistrictOverviewRoutes(app: FastifyInstance, db: any) {
       trendSince.setUTCHours(0, 0, 0, 0);
       const trendSinceKey = trendSince.toISOString().slice(0, 10);
 
+      // SPED roll-up window (Inc 33): same as the school-overview SPED
+      // workspace so a district admin sees the same "due in the next ~4
+      // months" boundary their SPED leads do.
+      const spedReviewWindowEnd = new Date(
+        now.getTime() + SPED_REVIEW_WINDOW_DAYS * DAY_MS,
+      );
+      const oneYearAgo = new Date(now.getTime() - 365 * DAY_MS);
+
       const [
         tenantRow,
         schoolRows,
@@ -108,6 +130,10 @@ export function registerDistrictOverviewRoutes(app: FastifyInstance, db: any) {
         inviteRows,
         controlRows,
         [settingsRow],
+        [spedActiveIepGoalsRow],
+        [spedActiveCaseloadRow],
+        [spedUpcomingReviewsRow],
+        [spedActiveInterventionsRow],
       ] = await Promise.all([
         db.select({ name: tenants.name }).from(tenants).where(eq(tenants.id, tid)),
         db
@@ -176,6 +202,60 @@ export function registerDistrictOverviewRoutes(app: FastifyInstance, db: any) {
           .where(and(eq(districtAdminInvites.tenantId, tid), isNull(districtAdminInvites.revokedAt))),
         db.select({ status: securityControls.status }).from(securityControls),
         db.select({ branding: districtSettings.branding }).from(districtSettings).where(eq(districtSettings.tenantId, tid)),
+        // SPED roll-up (Inc 33). Active IEP goals across the district —
+        // mirrors the school-overview equivalent but unscoped from any
+        // single school. JOIN through learners.tenant_id because
+        // iep_goals has no direct tenant column.
+        db
+          .select({ count: count() })
+          .from(iepGoals)
+          .innerJoin(learners, eq(iepGoals.learnerId, learners.id))
+          .where(
+            and(
+              eq(learners.tenantId, tid),
+              eq(iepGoals.status, "active"),
+            ),
+          ),
+        // Active caseload assignments across the district. The
+        // caseload_assignments.tenantId column already lives at the
+        // district tenant level so no join needed for the count.
+        db
+          .select({ count: count() })
+          .from(caseloadAssignments)
+          .where(
+            and(
+              eq(caseloadAssignments.tenantId, tid),
+              eq(caseloadAssignments.status, "active"),
+            ),
+          ),
+        // Upcoming + overdue IEP reviews (same 365-day-back / 120-day-
+        // forward window as the school workspace so a district admin's
+        // metric matches what their SPED leads see).
+        db
+          .select({ count: count() })
+          .from(iepProfiles)
+          .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
+          .where(
+            and(
+              eq(learners.tenantId, tid),
+              isNotNull(iepProfiles.reviewDate),
+              eq(iepProfiles.lifecycleState, "finalised"),
+              gte(iepProfiles.reviewDate, oneYearAgo),
+              lt(iepProfiles.reviewDate, spedReviewWindowEnd),
+            ),
+          ),
+        // Active interventions across the district. interventions has
+        // no tenant column — scope via learners.
+        db
+          .select({ count: count() })
+          .from(interventions)
+          .innerJoin(learners, eq(interventions.learnerId, learners.id))
+          .where(
+            and(
+              eq(learners.tenantId, tid),
+              eq(interventions.status, "active"),
+            ),
+          ),
       ]);
 
       const schoolNameById = new Map<string, string>(
@@ -335,6 +415,15 @@ export function registerDistrictOverviewRoutes(app: FastifyInstance, db: any) {
         trend,
         hasTrend,
         learnersBySchool: { total: learnersBySchoolTotal, slices },
+        // SPED roll-up (Inc 33). Every value is a real count; absent
+        // values default to 0 so the page can render uniformly.
+        spedSummary: {
+          activeIepGoals: Number(spedActiveIepGoalsRow?.count ?? 0),
+          activeCaseloadAssignments: Number(spedActiveCaseloadRow?.count ?? 0),
+          upcomingIepReviews: Number(spedUpcomingReviewsRow?.count ?? 0),
+          activeInterventions: Number(spedActiveInterventionsRow?.count ?? 0),
+          reviewWindowDays: SPED_REVIEW_WINDOW_DAYS,
+        },
         recentActivity,
         schoolsNotRostered,
       };
