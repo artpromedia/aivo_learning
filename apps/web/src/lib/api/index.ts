@@ -112,6 +112,15 @@ export const getLearner = (id: ID) =>
 /** Onboarding "Add learner" → creates a real, guardian-scoped learner record (web BFF/PGlite). */
 export const createLearner = (input: { firstName: string; lastName?: string; grade?: string; iep?: string }) =>
   call<Learner>("/api/parent/learners", { method: "POST", body: JSON.stringify(input) });
+/** Edit a learner's profile (name / grade band). Parent-owned; identity-svc enforces ownership. */
+export const updateLearner = (id: ID, input: { name?: string; gradeLevel?: string }) =>
+  viaServiceWrite<{ success?: boolean }, { success: boolean }>(
+    "identity",
+    `/api/users/learners/${encodeURIComponent(id)}`,
+    { method: "PUT", body: input },
+    (w) => ({ success: w?.success ?? true }),
+    () => ok<{ success: boolean }>({ success: true }),
+  );
 /** Persist the learner's kid-safe stage PIN (hashed server-side). Parent/guardian only. */
 export const setLearnerPin = (learnerId: ID, pin: string) =>
   call<{ saved: true }>(`/api/parent/learners/${encodeURIComponent(learnerId)}/pin`, { method: "POST", body: JSON.stringify({ pin }) });

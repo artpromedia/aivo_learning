@@ -614,6 +614,17 @@
       "activeLearning": "Active learning",
       "meta": "Age {age} · Grade {grade} · {streak}-day streak · Reading & Math focus",
       "openLearning": "Open learning →",
+      "editProfile": "Edit profile",
+      "edit": {
+        "title": "Edit profile",
+        "subtitle": "Update your learner’s name or grade band.",
+        "nameLabel": "First name",
+        "nameRequired": "Please enter a name.",
+        "gradeLabel": "Grade band",
+        "save": "Save changes",
+        "saving": "Saving…",
+        "error": "Couldn’t save — please try again."
+      },
       "notFound": "We couldn’t find that learner.",
       "tabs": {
         "overview": "Overview",
