@@ -91,6 +91,8 @@ test(
           name,
           role,
           email: `${name}-${stamp}@test.local`,
+          // Accept-invite requires a verified email; test users start verified.
+          emailVerified: true,
         } as any)
         .returning();
       return u as { id: string; email: string; name: string };

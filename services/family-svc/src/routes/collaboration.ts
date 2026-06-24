@@ -132,10 +132,14 @@ const INTERNAL_KEY = process.env.INTERNAL_SERVICE_KEY || (IS_PROD ? "" : "aivo-i
 // invite by signing up with the same email.
 async function sendTeamInviteEmail(
   app: FastifyInstance,
-  payload: { to: string; inviterName: string; learnerName: string; role: string },
+  payload: { to: string; inviterName: string; learnerName: string; role: string; token?: string },
 ) {
   try {
-    const acceptUrl = `${APP_URL}/accept-invite?email=${encodeURIComponent(payload.to)}`;
+    // Carry the single-use token so the accept link resolves to exactly this
+    // invite. Older links (no token) still work via verified-email matching.
+    const acceptUrl = payload.token
+      ? `${APP_URL}/accept-invite?token=${encodeURIComponent(payload.token)}&email=${encodeURIComponent(payload.to)}`
+      : `${APP_URL}/accept-invite?email=${encodeURIComponent(payload.to)}`;
     const res = await fetch(`${COMMS_URL}/api/comms/internal/team-invite`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-internal-key": INTERNAL_KEY },
@@ -310,6 +314,23 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       : withoutTenantContext(db, `platform-scoped caller (${claims.role})`, fn);
 
   const db = (app as unknown as { db: ReturnType<typeof import("@aivo/db").createDb> }).db;
+
+  // SEC (invite hardening): a caller may only view/accept invitations for an
+  // email they have VERIFIED control of. Registration mints a usable token
+  // before the address is verified, so this gate is what stops an attacker
+  // registering as the invited address and claiming the invite. Reads the
+  // caller's own user row in their tenant context; fails closed.
+  const callerEmailVerified = async (claims: AuthUser): Promise<boolean> => {
+    if (!isUuid(claims.sub)) return false;
+    return scoped(claims, async (tx) => {
+      const [u] = await tx
+        .select({ v: users.emailVerified })
+        .from(users)
+        .where(eq(users.id, claims.sub))
+        .limit(1);
+      return u?.v === true;
+    }).catch(() => false);
+  };
 
   app.get(
     "/api/family/collaboration/:learnerId/members",
@@ -571,6 +592,10 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
 
       const existingUser = await findExistingUser(db, normalizedEmail);
       const autoAccept = !!existingUser;
+      // A pending invite carries a single-use token (hash stored, raw emailed)
+      // and a TTL; an auto-accepted invite (existing user) needs neither.
+      const rawToken = autoAccept ? null : crypto.randomBytes(32).toString("base64url");
+      const expiresAt = autoAccept ? null : new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
 
       const [record] = await db
         .insert(learnerTeachers)
@@ -582,6 +607,8 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           invitedBy: claims.sub,
           status: autoAccept ? "ACCEPTED" : "PENDING",
           acceptedAt: autoAccept ? new Date() : null,
+          tokenHash: rawToken ? hashInviteToken(rawToken) : null,
+          expiresAt,
         })
         .returning();
 
@@ -595,7 +622,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         resourceId: record.id,
         details: { role: "teacher", autoAccept },
       });
-      void sendTeamInviteEmail(app, { to: normalizedEmail, role: "teacher", ...ctx });
+      void sendTeamInviteEmail(app, {
+        to: normalizedEmail,
+        role: "teacher",
+        token: rawToken ?? undefined,
+        ...ctx,
+      });
 
       return reply.code(201).send(record);
     },
@@ -653,6 +685,8 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
 
       const existingUser = await findExistingUser(db, normalizedEmail);
       const autoAccept = !!existingUser;
+      const rawToken = autoAccept ? null : crypto.randomBytes(32).toString("base64url");
+      const expiresAt = autoAccept ? null : new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
 
       const [record] = await db
         .insert(learnerCaregivers)
@@ -665,6 +699,8 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           relationship: body.relationship || null,
           status: autoAccept ? "ACCEPTED" : "PENDING",
           acceptedAt: autoAccept ? new Date() : null,
+          tokenHash: rawToken ? hashInviteToken(rawToken) : null,
+          expiresAt,
         })
         .returning();
 
@@ -681,6 +717,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       void sendTeamInviteEmail(app, {
         to: normalizedEmail,
         role: body.relationship || "co-parent / caregiver",
+        token: rawToken ?? undefined,
         ...ctx,
       });
 
@@ -740,6 +777,8 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
 
       const existingUser = await findExistingUser(db, normalizedEmail);
       const autoAccept = !!existingUser;
+      const rawToken = autoAccept ? null : crypto.randomBytes(32).toString("base64url");
+      const expiresAt = autoAccept ? null : new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
 
       const [record] = await db
         .insert(learnerTherapists)
@@ -753,6 +792,8 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           credentials: body.credentials || null,
           status: autoAccept ? "ACCEPTED" : "PENDING",
           acceptedAt: autoAccept ? new Date() : null,
+          tokenHash: rawToken ? hashInviteToken(rawToken) : null,
+          expiresAt,
         })
         .returning();
 
@@ -769,6 +810,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       void sendTeamInviteEmail(app, {
         to: normalizedEmail,
         role: body.specialty || "therapist",
+        token: rawToken ?? undefined,
         ...ctx,
       });
 
@@ -1204,16 +1246,43 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const userEmail = (claims.email || "").trim().toLowerCase();
       if (!userEmail) return reply.code(400).send({ error: "User email not found in token" });
 
+      // SEC: only a caller who has VERIFIED control of this email may accept
+      // invitations addressed to it (see callerEmailVerified).
+      if (!(await callerEmailVerified(claims))) {
+        return reply
+          .code(403)
+          .send({ error: "Verify your email address before accepting invitations." });
+      }
+
+      // Optional single-use token from the emailed accept link. When present we
+      // accept ONLY the invite that token addresses; absent, we fall back to
+      // claiming every still-valid PENDING invite for this verified address.
+      const rawToken = ((request.body as { token?: string } | null)?.token || "").trim();
+      const tokenHash = rawToken ? hashInviteToken(rawToken) : null;
+
       const accepted: { role: string; learnerId: string }[] = [];
       const now = new Date();
+      // A null expiry means a legacy invite (pre-TTL) — treat as non-expiring.
+      const notExpired = (expiresAt: Date | null) => !expiresAt || expiresAt > now;
 
       const pendingTeacher = await db
         .select()
         .from(learnerTeachers)
         .where(
-          and(eq(learnerTeachers.teacherEmail, userEmail), eq(learnerTeachers.status, "PENDING")),
+          and(
+            eq(learnerTeachers.teacherEmail, userEmail),
+            eq(learnerTeachers.status, "PENDING"),
+            ...(tokenHash ? [eq(learnerTeachers.tokenHash, tokenHash)] : []),
+          ),
         );
       for (const row of pendingTeacher) {
+        if (!notExpired(row.expiresAt)) {
+          await db
+            .update(learnerTeachers)
+            .set({ status: "EXPIRED", updatedAt: now })
+            .where(eq(learnerTeachers.id, row.id));
+          continue;
+        }
         await db
           .update(learnerTeachers)
           .set({
@@ -1232,9 +1301,17 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           and(
             eq(learnerCaregivers.caregiverEmail, userEmail),
             eq(learnerCaregivers.status, "PENDING"),
+            ...(tokenHash ? [eq(learnerCaregivers.tokenHash, tokenHash)] : []),
           ),
         );
       for (const row of pendingCaregiver) {
+        if (!notExpired(row.expiresAt)) {
+          await db
+            .update(learnerCaregivers)
+            .set({ status: "EXPIRED", updatedAt: now })
+            .where(eq(learnerCaregivers.id, row.id));
+          continue;
+        }
         await db
           .update(learnerCaregivers)
           .set({
@@ -1253,9 +1330,17 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           and(
             eq(learnerTherapists.therapistEmail, userEmail),
             eq(learnerTherapists.status, "PENDING"),
+            ...(tokenHash ? [eq(learnerTherapists.tokenHash, tokenHash)] : []),
           ),
         );
       for (const row of pendingTherapist) {
+        if (!notExpired(row.expiresAt)) {
+          await db
+            .update(learnerTherapists)
+            .set({ status: "EXPIRED", updatedAt: now })
+            .where(eq(learnerTherapists.id, row.id));
+          continue;
+        }
         await db
           .update(learnerTherapists)
           .set({
@@ -1281,6 +1366,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           and(
             eq(teacherParentInvites.parentEmail, userEmail),
             eq(teacherParentInvites.status, "PENDING"),
+            ...(tokenHash ? [eq(teacherParentInvites.tokenHash, tokenHash)] : []),
           ),
         );
       for (const row of pendingTeacherParent) {
@@ -1410,8 +1496,21 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const claims = await authenticateRequest(request, reply);
       if (!claims) return;
 
-      const userEmail = claims.email;
+      const userEmail = (claims.email || "").trim().toLowerCase();
       if (!userEmail) return reply.code(400).send({ error: "User email not found in token" });
+
+      // Same verified-email gate as accept-invite: don't reveal pending
+      // invitations to an unverified caller.
+      if (!(await callerEmailVerified(claims))) {
+        return reply
+          .code(403)
+          .send({ error: "Verify your email address before viewing invitations." });
+      }
+
+      const now = new Date();
+      // Expired-but-still-PENDING rows are not real pending invites.
+      const fresh = <T extends { expiresAt: Date | null }>(rows: T[]) =>
+        rows.filter((r) => !r.expiresAt || r.expiresAt > now);
 
       const teachers = await db
         .select()
@@ -1439,17 +1538,17 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         );
 
       const pendingInvites = [
-        ...teachers.map((t) => ({
+        ...fresh(teachers).map((t) => ({
           role: "teacher",
           learnerId: t.learnerId,
           invitedAt: t.createdAt,
         })),
-        ...caregivers.map((c) => ({
+        ...fresh(caregivers).map((c) => ({
           role: "caregiver",
           learnerId: c.learnerId,
           invitedAt: c.createdAt,
         })),
-        ...therapists.map((t) => ({
+        ...fresh(therapists).map((t) => ({
           role: "therapist",
           learnerId: t.learnerId,
           invitedAt: t.createdAt,
@@ -1503,9 +1602,19 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           return reply.code(400).send({ error: "Invite already accepted" });
         if (row.status === "REVOKED") return reply.code(400).send({ error: "Invite was revoked" });
 
+        // Rotate a fresh single-use token and reset the TTL on every resend so
+        // the new link is the only valid one and the clock restarts.
+        const rawToken = crypto.randomBytes(32).toString("base64url");
+        const expiresAt = new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
         await db
           .update(table)
-          .set({ status: "PENDING", invitedAt: new Date(), updatedAt: new Date() } as any)
+          .set({
+            status: "PENDING",
+            invitedAt: new Date(),
+            updatedAt: new Date(),
+            tokenHash: hashInviteToken(rawToken),
+            expiresAt,
+          } as any)
           .where(eq(table.id, id));
 
         const inviteEmail =
@@ -1518,6 +1627,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         void sendTeamInviteEmail(app, {
           to: inviteEmail,
           role: kind,
+          token: rawToken,
           ...ctx,
         });
         return { success: true };

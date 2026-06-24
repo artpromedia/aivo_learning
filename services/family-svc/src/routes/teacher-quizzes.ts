@@ -1,7 +1,7 @@
 import { FastifyInstance } from "fastify";
 import { eq, and, inArray, desc } from "drizzle-orm";
 import { teacherQuizzes, quizQuestions, quizSubmissions, quizResponses, learners } from "@aivo/db";
-import { authenticateRequest, isUuid } from "../auth.js";
+import { authenticateRequest, isUuid, verifyTeacherAccess, verifyParentOwnership } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 
 const QUESTION_TYPES = new Set(["multiple_choice", "true_false", "short_answer"]);
@@ -185,8 +185,24 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     const [quiz] = await db.select().from(teacherQuizzes).where(eq(teacherQuizzes.id, id)).limit(1);
     if (!quiz || quiz.status !== "published") return reply.code(404).send({ error: "Quiz not available" });
     const body = (request.body || {}) as { learnerId?: string; answers?: { questionId: string; response: string | null }[] };
+    // A LEARNER always submits for themselves; staff/parents must name a
+    // learnerId. We authorize that pairing below — the client-supplied
+    // learnerId is never trusted on its own.
     const learnerId = body.learnerId && isUuid(body.learnerId) ? body.learnerId : claims.role === "LEARNER" ? claims.sub : null;
     if (!learnerId) return reply.code(400).send({ error: "learnerId required" });
+
+    // FERPA: a teacher/caregiver/parent may only record a submission for a
+    // learner they are actually linked to (an ACCEPTED learner_teachers row
+    // or parent ownership). Without this, any tenant user could write a
+    // graded submission — and a mis-attributed audit row — for any learner.
+    if (claims.role !== "LEARNER" && claims.role !== "PLATFORM_ADMIN") {
+      const allowed =
+        (await verifyTeacherAccess(db, claims.tenantId, claims.sub, learnerId)) ||
+        (await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId));
+      if (!allowed) {
+        return reply.code(403).send({ error: "Not authorized to submit for this learner" });
+      }
+    }
 
     const questions = await db.select().from(quizQuestions).where(eq(quizQuestions.quizId, id));
     const qById = new Map(questions.map((q) => [q.id, q]));

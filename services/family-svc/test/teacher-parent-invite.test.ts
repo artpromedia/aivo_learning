@@ -69,6 +69,8 @@ async function seed(db: any): Promise<Fixture> {
         name,
         role,
         email: `${name}-${stamp}@test.local`,
+        // Accept-invite requires a verified email; test users start verified.
+        emailVerified: true,
       } as any)
       .returning();
     return u as { id: string; email: string };
@@ -294,13 +296,25 @@ test(
         payload: { learnerId: f.learnerId, parentEmail: f.parentEmail },
       });
 
-      // Signed in as someone OTHER than the listed parent — the wrong
-      // email simply yields zero accepted rows, the invite stays PENDING.
+      // Signed in as a DIFFERENT, fully-verified user who is not the learner's
+      // parent: the verified-email gate passes, but the parent-ownership check
+      // still rejects them — zero accepted rows, the invite stays PENDING.
+      const { users } = await import("@aivo/db");
+      const [intruder] = await db
+        .insert(users)
+        .values({
+          tenantId: f.tenantId,
+          name: "tp-intruder",
+          role: "PARENT",
+          email: `tp-intruder-${Date.now()}@test.local`,
+          emailVerified: true,
+        } as any)
+        .returning();
       const intruderToken = await tokenFor({
-        sub: "11111111-1111-1111-1111-111111111111",
+        sub: intruder.id,
         role: "PARENT",
         tenantId: f.tenantId,
-        email: "intruder@test.local",
+        email: intruder.email,
       });
       const res = await app.inject({
         method: "POST",

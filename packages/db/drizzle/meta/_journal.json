@@ -876,6 +876,13 @@
       "when": 1786149900000,
       "tag": "0126_teacher_quizzes",
       "breakpoints": true
+    },
+    {
+      "idx": 123,
+      "version": "7",
+      "when": 1786150000000,
+      "tag": "0127_invite_token_expiry",
+      "breakpoints": true
     }
   ]
 }

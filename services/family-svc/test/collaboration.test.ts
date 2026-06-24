@@ -156,8 +156,12 @@ test(
       // 4. Accept-invite links the pending teacher invite to a real user.
       const teacherUser = await mkUser(tenantA.id, "TEACHER", "collab-teacher-real");
       // The invited email and the accepting user's email must match; rewrite
-      // the user's email to the invited address.
-      await db.update(users).set({ email: teacherEmail }).where(eq(users.id, teacherUser.id));
+      // the user's email to the invited address. The accepting user must also
+      // have a VERIFIED email — accept-invite refuses unverified callers.
+      await db
+        .update(users)
+        .set({ email: teacherEmail, emailVerified: true })
+        .where(eq(users.id, teacherUser.id));
       const teacherToken = await tokenFor({
         sub: teacherUser.id,
         role: "TEACHER",
@@ -259,6 +263,113 @@ test(
         await app.close();
         await teardown();
       }
+    }
+  },
+);
+
+test(
+  "accept-invite refuses an unverified caller, then succeeds once verified (SEC-1)",
+  { skip: SKIP },
+  async () => {
+    const { app, db, teardown } = await bootstrap();
+    const { tenants, users, learners, learnerTeachers } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const stamp = Date.now();
+
+    const [tenant] = await db
+      .insert(tenants)
+      .values({ name: `sec1-${stamp}`, type: "B2C_FAMILY" } as any)
+      .returning();
+    const [parent] = await db
+      .insert(users)
+      .values({
+        tenantId: tenant.id,
+        name: "sec1-parent",
+        role: "PARENT",
+        email: `sec1-parent-${stamp}@test.local`,
+        emailVerified: true,
+      } as any)
+      .returning();
+    const [learnerUser] = await db
+      .insert(users)
+      .values({ tenantId: tenant.id, name: "sec1-lu", role: "LEARNER" } as any)
+      .returning();
+    const [learner] = await db
+      .insert(learners)
+      .values({ tenantId: tenant.id, userId: learnerUser.id, parentId: parent.id, name: "Sky Birch" } as any)
+      .returning();
+
+    const teacherEmail = `sec1-teacher-${stamp}@test.local`;
+    try {
+      const parentToken = await tokenFor({
+        sub: parent.id,
+        role: "PARENT",
+        tenantId: tenant.id,
+        email: parent.email,
+      });
+
+      // Parent invites a teacher who has no account yet ⇒ PENDING.
+      const inv = await app.inject({
+        method: "POST",
+        url: `/api/family/collaboration/${learner.id}/invite/teacher`,
+        headers: { authorization: `Bearer ${parentToken}` },
+        payload: { email: teacherEmail },
+      });
+      assert.equal(inv.statusCode, 201, inv.body);
+
+      // An attacker registers with the invited address but does NOT verify it.
+      const [attacker] = await db
+        .insert(users)
+        .values({
+          tenantId: tenant.id,
+          name: "sec1-attacker",
+          role: "TEACHER",
+          email: teacherEmail,
+          emailVerified: false,
+        } as any)
+        .returning();
+      const attackerToken = await tokenFor({
+        sub: attacker.id,
+        role: "TEACHER",
+        tenantId: tenant.id,
+        email: teacherEmail,
+      });
+
+      // accept-invite must REFUSE the unverified caller (403) and leave the
+      // invite PENDING — this is the SEC-1 invitation-hijack fix.
+      const denied = await app.inject({
+        method: "POST",
+        url: "/api/family/collaboration/accept-invite",
+        headers: { authorization: `Bearer ${attackerToken}` },
+      });
+      assert.equal(denied.statusCode, 403, denied.body);
+      let rows = await db
+        .select()
+        .from(learnerTeachers)
+        .where(eq(learnerTeachers.learnerId, learner.id));
+      assert.equal(rows[0].status, "PENDING", "invite stays PENDING for an unverified caller");
+
+      // Once the address is verified, the same user can accept.
+      await db.update(users).set({ emailVerified: true }).where(eq(users.id, attacker.id));
+      const ok = await app.inject({
+        method: "POST",
+        url: "/api/family/collaboration/accept-invite",
+        headers: { authorization: `Bearer ${attackerToken}` },
+      });
+      assert.equal(ok.statusCode, 200, ok.body);
+      rows = await db
+        .select()
+        .from(learnerTeachers)
+        .where(eq(learnerTeachers.learnerId, learner.id));
+      assert.equal(rows[0].status, "ACCEPTED");
+      assert.equal(rows[0].teacherUserId, attacker.id);
+    } finally {
+      await db.delete(learnerTeachers).where(eq(learnerTeachers.tenantId, tenant.id));
+      await db.delete(learners).where(eq(learners.tenantId, tenant.id));
+      await db.delete(users).where(eq(users.tenantId, tenant.id));
+      await db.delete(tenants).where(eq(tenants.id, tenant.id));
+      await app.close();
+      await teardown();
     }
   },
 );
