@@ -38,6 +38,14 @@ identity-svc teacher list / invite / revoke endpoints (principal-only by
 design — staff management is gated to `SCHOOL_ADMIN`, not `SPED_LEAD`,
 per section 5 of the plan).
 
+`Server.core.rbac.can()` is now **grant-aware**: session-supplied
+permissions and explicit denials override the static `ROLE_PERMS[role]`
+default, with denies always winning and `"*"` granting everything. Legacy
+actors keep the role-default path untouched — no rewrite for the 25+
+services that take an `Actor`. Permissions flow end-to-end from the
+identity-svc access token through `SessionData` to `Actor.permissions`, and
+the BFF-minted token re-signs them so they survive the boundary.
+
 ## Phase 1 — Security hardening — DONE (`9dbf5ea`)
 
 | Ticket | What shipped |
@@ -100,12 +108,13 @@ admin-svc endpoint is now surfaced.
 | 17 (`cfcbfcd`) | **Impersonation audit console** (platform admin) — surfaces the previously-unconsumed `GET /api/impersonation/history`: who acted as whom, reason + justification ticket, read-only vs read-write access, timing, and active/ended status. `PlatformGate`-protected. *(Actor/subject are IDs; resolving to names needs a backend join — a documented follow-up.)* |
 | 18 (`c1e45a0`) | **Admin RBAC E2E** — extends the black-box API E2E harness (`e2e/`, no browser) with a deny-by-default spec over the district + impersonation surfaces: an unauthenticated request never returns 2xx. Verified passing in-environment (8 pass; 15 full-stack assertions env-gated behind `E2E_ADMIN_FULL_STACK=1`). |
 
-## RBAC + school staff — Increments 19–20
+## RBAC + school staff — Increments 19–21
 
 | Increment | What shipped |
 | --- | --- |
 | 19 | **SPED_LEAD admin-auth seam** (ADMIN-SPED-001 / section 2.4 of the plan) — the role now flows end-to-end through the UX layer: `Role` union, `identity.mapIdentityRole`, `isAdminRole`/`isSchoolScopedAdminRole`/`roleHome`/`roleSettings`/`roleLabelKey`, the `/admin` and `/admin/school` layout gates, the admin overview router (SPED leads land on the SchoolOverview), the impersonate adopt route, the admin settings gate, `ROLE_PERMS` (IEP/progress/audit allowed; billing/devices/integrations/trust/content denied), and the school overview itself (SPED-specific scopeName/title/sub, principal-only SIS-connect / roster-import / import-success banner hidden). Sidebar nav includes SPED leads on classes + reports but not on staff / notifications / learner-import. New focused unit test (`sped-lead-seam.test.ts`, 6 assertions) pins the seam. Backend `requireSchoolAdmin` continues to reject SPED_LEAD (intentional — staff management remains principal-only). |
 | 20 | **School staff page** (SCHOOL-STAFF-001) — new `/admin/school/staff` exposes the previously-unconsumed identity-svc `/api/school/teachers` surface: active teachers (name / email / status / last seen), pending invitations with expiry, invite (single-use token-hashed flow; recipient sets their own password on accept) and revoke. Adds typed `listSchoolTeachers` / `inviteSchoolTeacher` / `revokeSchoolTeacherInvite` to the admin-api layer. Page-level guard sends SPED leads to the permission-denied state instead of letting them hit a 403; the backend already rejects SPED_LEAD via `requireSchoolAdmin`. Anti-mock guardrail still green; tsc clean. |
+| 21 | **Grant-aware `can()`** (ADMIN-RBAC-002 / section 2.5 of the plan) — `apps/web/src/server/core/rbac.ts` `Actor` and `can()` now respect session-supplied `permissions` and `denies` instead of always recomputing the static `ROLE_PERMS[role]` default. Resolution order: `denies` > `permissions` (wildcard `"*"` allowed) > role default. Legacy actors with only `id/role/tenantId` keep the role-default path untouched (no migration needed for the 25+ services that take an `Actor`). Plumbing: `SessionData.permissions` carries the claim, `loginWithIdentity` extracts it from the access-token payload (unsigned decode — verified again wherever actually used), the real-login route and `signInWithRole` action persist it, the cookie-based and bearer-token branches of `getActor` forward it, `mintServiceToken` re-signs it into BFF tokens, `verifyServiceToken` re-extracts it from inbound bearer tokens, the impersonate adopt route snapshots admin permissions so `/impersonate/stop` can restore them, and the SCHOOL_ADMIN session payload also lifts the subject's permissions out of the impersonation token. Two focused tests: `rbac-grant-aware.test.ts` (9 assertions across role-default fallback, grant override, explicit-revoke, wildcard, deny-wins, opaque-string interop) and an extension of `identity-login.test.ts` for the JWT-claim extraction. All 348 server-side tests still pass. |
 
 ## Deferred / not done (with rationale)
 

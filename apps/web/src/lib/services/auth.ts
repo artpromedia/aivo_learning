@@ -41,6 +41,12 @@ export async function mintServiceToken(session: SessionData): Promise<string | n
     // pending-invites): family-svc matches a pending teacher/caregiver/therapist invite
     // to the signed-in user by email. Mirrors @aivo/security's optional `email` claim.
     ...(user?.email ? { email: user.email } : {}),
+    // Forward session-supplied permissions into the minted token so the
+    // grant-aware `can()` path works across the BFF boundary too. Mirrors
+    // identity-svc's `buildAccessTokenClaims` (ADMIN-RBAC-002).
+    ...(session.permissions && session.permissions.length > 0
+      ? { permissions: session.permissions }
+      : {}),
   })
     .setProtectedHeader({ alg: "RS256" })
     .setIssuedAt()
@@ -63,6 +69,14 @@ export interface VerifiedToken {
   role: Role;
   tenantId?: string;
   email?: string;
+  /**
+   * Effective permissions decoded from the access-token claims. When present
+   * (identity-svc puts the role's effective permission set in every minted
+   * token), `getActor` forwards them to `Actor.permissions` so `can()` can
+   * resolve grant-aware authorization instead of recomputing the static
+   * role default.
+   */
+  permissions?: readonly string[];
 }
 
 /**
@@ -77,11 +91,16 @@ export async function verifyServiceToken(token: string): Promise<VerifiedToken |
   try {
     const { payload } = await jose.jwtVerify(token, key, { issuer: "aivo:identity-svc" });
     if (typeof payload.sub !== "string" || typeof payload.role !== "string") return null;
+    const rawPerms = (payload as { permissions?: unknown }).permissions;
+    const permissions = Array.isArray(rawPerms)
+      ? rawPerms.filter((p): p is string => typeof p === "string")
+      : undefined;
     return {
       userId: payload.sub,
       role: payload.role as Role,
       tenantId: typeof payload.tenantId === "string" ? payload.tenantId : undefined,
       email: typeof payload.email === "string" ? payload.email : undefined,
+      ...(permissions && permissions.length > 0 ? { permissions } : {}),
     };
   } catch {
     return null;

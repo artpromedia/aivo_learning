@@ -17,12 +17,30 @@ export interface SessionData {
   /** Real tenant UUID from identity-svc (matches the services' `tenant_id`). */
   tenantId?: string;
   /**
+   * Effective permissions decoded from the access-token claims (or supplied
+   * by a custom flow). When present, the BFF's `getActor` forwards them to
+   * `Actor.permissions`, making `can()` grant-aware (ADMIN-RBAC-002 /
+   * section 2.5 of the admin-review plan). When absent, callers fall back
+   * to the role default. Stored as opaque strings to interoperate with the
+   * `@aivo/security` Permission enum values.
+   */
+  permissions?: readonly string[];
+  /**
    * Set while this admin is impersonating another user ("View As", M4). `accessToken`/`role`/
    * `userId`/`tenantId` above describe the SUBJECT (so the BFF forwards the impersonation token and
    * the UI renders as them); `impersonator` snapshots the admin's own session so /impersonate/stop
    * can restore it. `impSessionId` is the identity-svc session id for the stop call.
+   * `permissions` snapshots the admin's grant-aware permission set too — without it, restoring an
+   * admin who had session-supplied grants would lose those grants and fall back to the role default
+   * (ADMIN-RBAC-002).
    */
-  impersonator?: { userId: string; role: Role; accessToken?: string; tenantId?: string };
+  impersonator?: {
+    userId: string;
+    role: Role;
+    accessToken?: string;
+    tenantId?: string;
+    permissions?: readonly string[];
+  };
   impSessionId?: string;
 }
 

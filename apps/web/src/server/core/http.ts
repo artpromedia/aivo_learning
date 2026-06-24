@@ -26,9 +26,22 @@ export async function getActor(): Promise<Actor | null> {
   const raw = store.get(SESSION_COOKIE)?.value;
   if (raw) {
     try {
-      const parsed = JSON.parse(Buffer.from(raw, "base64").toString("utf8")) as { userId: string; role: Role; tenantId?: string };
+      const parsed = JSON.parse(Buffer.from(raw, "base64").toString("utf8")) as {
+        userId: string;
+        role: Role;
+        tenantId?: string;
+        permissions?: unknown;
+      };
       if (parsed && typeof parsed.userId === "string" && typeof parsed.role === "string") {
-        return { id: parsed.userId, role: parsed.role, tenantId: parsed.tenantId ?? DEFAULT_TENANT_ID };
+        const permissions = Array.isArray(parsed.permissions)
+          ? parsed.permissions.filter((p): p is string => typeof p === "string")
+          : undefined;
+        return {
+          id: parsed.userId,
+          role: parsed.role,
+          tenantId: parsed.tenantId ?? DEFAULT_TENANT_ID,
+          ...(permissions && permissions.length > 0 ? { permissions } : {}),
+        };
       }
     } catch {
       /* malformed cookie → fall through to a bearer token */
@@ -38,7 +51,16 @@ export async function getActor(): Promise<Actor | null> {
     const presented = (await headers()).get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
     if (presented) {
       const claims = await verifyServiceToken(presented);
-      if (claims) return { id: claims.userId, role: claims.role, tenantId: claims.tenantId ?? DEFAULT_TENANT_ID };
+      if (claims) {
+        return {
+          id: claims.userId,
+          role: claims.role,
+          tenantId: claims.tenantId ?? DEFAULT_TENANT_ID,
+          ...(claims.permissions && claims.permissions.length > 0
+            ? { permissions: claims.permissions }
+            : {}),
+        };
+      }
     }
   } catch {
     /* no header context → unauthenticated */

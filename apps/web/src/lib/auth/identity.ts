@@ -29,6 +29,13 @@ export interface IdentityLoginOk {
   role: Role;
   tenantId: string;
   accessToken: string;
+  /**
+   * Effective permissions decoded from the access-token claims. identity-svc
+   * mints every token with `permissions: permissionsForCurrentRole(role)`; we
+   * extract them here so the session cookie can carry them without forcing
+   * every request handler to decode the JWT (ADMIN-RBAC-002).
+   */
+  permissions?: readonly string[];
 }
 export interface IdentityLoginErr {
   ok: false;
@@ -65,11 +72,38 @@ export async function loginWithIdentity(
   if (!body.user || !body.accessToken) {
     return { ok: false, status: 502, error: "identity-svc returned an unexpected response" };
   }
+  const permissions = extractTokenPermissions(body.accessToken);
   return {
     ok: true,
     userId: body.user.id,
     role: mapIdentityRole(body.user.role),
     tenantId: body.user.tenantId,
     accessToken: body.accessToken,
+    ...(permissions && permissions.length > 0 ? { permissions } : {}),
   };
+}
+
+/**
+ * Decode the unverified payload of a JWT to peek at its `permissions` claim.
+ * No signature check — we just received the token over a trusted call to
+ * identity-svc (which we authenticated by URL), and we re-verify the token
+ * proper anywhere it's actually USED (BFF forward, `verifyServiceToken`,
+ * service-side `verifyJWT`). Returns undefined on any decode failure or
+ * when the claim is missing/malformed.
+ */
+function extractTokenPermissions(token: string): readonly string[] | undefined {
+  try {
+    const part = token.split(".")[1];
+    if (!part) return undefined;
+    const padded = part.replace(/-/g, "+").replace(/_/g, "/");
+    const json = typeof Buffer !== "undefined"
+      ? Buffer.from(padded, "base64").toString("utf8")
+      : atob(padded);
+    const payload = JSON.parse(json) as { permissions?: unknown };
+    if (!Array.isArray(payload.permissions)) return undefined;
+    const strings = payload.permissions.filter((p): p is string => typeof p === "string");
+    return strings.length > 0 ? strings : undefined;
+  } catch {
+    return undefined;
+  }
 }

@@ -51,9 +51,42 @@ export interface Actor {
   id: string;
   role: Role;
   tenantId: string;
+  /**
+   * Effective permissions resolved from the session — overrides the static
+   * role default when present. Carried as opaque strings so JWT-issued
+   * permission identifiers (e.g. the `@aivo/security` Permission enum values
+   * like "iep:read", "school:write") interoperate with our local Permission
+   * union. When absent, `can()` falls back to ROLE_PERMS[role].
+   * (ADMIN-RBAC-002 / section 2.5 of the admin-review plan.)
+   */
+  permissions?: readonly string[];
+  /**
+   * Explicit denials that override grants and role defaults. Same opaque-
+   * string representation as `permissions`. A permission listed here is
+   * always denied, even if it's present in `permissions` or the role default.
+   */
+  denies?: readonly string[];
 }
 
+/**
+ * Decide whether the actor may perform `perm`.
+ *
+ * Resolution order (deny-by-default, denies win):
+ *   1. `denies` — if listed, deny outright.
+ *   2. `permissions` — if set, allow only when listed.
+ *   3. role default (`ROLE_PERMS[role]`) — legacy path when neither is set.
+ *
+ * The wildcard "*" in `permissions` grants everything; denies still win.
+ * This keeps legacy call-sites (actor with only id/role/tenantId) on the
+ * role-default path untouched while letting session-supplied grants from
+ * identity-svc override the static map.
+ */
 export function can(actor: Actor, perm: Permission): boolean {
+  const target = perm as string;
+  if (actor.denies?.includes(target)) return false;
+  if (actor.permissions) {
+    return actor.permissions.includes("*") || actor.permissions.includes(target);
+  }
   return (ROLE_PERMS[actor.role] ?? []).includes(perm);
 }
 
