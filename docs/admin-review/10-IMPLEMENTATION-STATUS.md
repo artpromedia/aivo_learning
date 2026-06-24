@@ -20,9 +20,14 @@ are closed. No admin landing renders mock/fixture data — a lint guardrail
 enforces it.
 
 The **school admin console** now surfaces every real school-scoped admin-svc
-endpoint — classes, reports, notifications, and a learner-import wizard — on top
-of the wired school overview; the one data source that is estimated (reports) is
-surfaced honestly with a disclosure banner and per-result badge.
+endpoint — classes (with a roster detail that resolves names), reports,
+notifications, and a learner-import wizard — on top of the wired school
+overview; the one data source that is estimated (reports) is surfaced honestly
+with a disclosure banner and per-result badge.
+
+The **platform console** gains an impersonation audit view (the
+previously-unconsumed history endpoint), and admin RBAC is now proven
+end-to-end by a deny-by-default spec in the API E2E harness.
 
 ## Phase 1 — Security hardening — DONE (`9dbf5ea`)
 
@@ -76,15 +81,22 @@ admin-svc endpoint is now surfaced.
 | 12 (`06740fe`) | **reports** (catalog + parameterized run) | `GET /admin/schools/:id/reports`, `POST .../run` | FULLY-WIRED *(results are backend-tagged `estimated`; surfaced with a disclosure banner + per-result badge, never presented as authoritative)* |
 | 13 (`18587b5`) | **notifications** (event × role → email matrix) | `GET`/`PUT /admin/schools/:id/notifications` (Postgres, audited) | FULLY-WIRED |
 | 14 (`895cd87`) | **learner import** (validate → preview → run → poll) | `POST .../learners/import/{validate,run}`, `GET .../import/:jobId` | FULLY-WIRED |
+| 16 (`4a6a748`) | **classroom roster** (detail with resolved names) | new `GET /admin/schools/:id/classrooms/:id/roster` (resolves learner/teacher IDs → names) | FULLY-WIRED |
+
+## Platform console & QA — Increments 16–18
+
+| Increment | What shipped |
+| --- | --- |
+| 16 (`4a6a748`) | **Classroom roster** — new admin-svc endpoint resolves a classroom's learner/teacher IDs to names (school-pinned, IDOR-safe); classes list rows now link to a detail page. DB-free roster test added. |
+| 17 (`cfcbfcd`) | **Impersonation audit console** (platform admin) — surfaces the previously-unconsumed `GET /api/impersonation/history`: who acted as whom, reason + justification ticket, read-only vs read-write access, timing, and active/ended status. `PlatformGate`-protected. *(Actor/subject are IDs; resolving to names needs a backend join — a documented follow-up.)* |
+| 18 (`c1e45a0`) | **Admin RBAC E2E** — extends the black-box API E2E harness (`e2e/`, no browser) with a deny-by-default spec over the district + impersonation surfaces: an unauthenticated request never returns 2xx. Verified passing in-environment (8 pass; 15 full-stack assertions env-gated behind `E2E_ADMIN_FULL_STACK=1`). |
 
 ## Deferred / not done (with rationale)
 
 | Item | Why deferred |
 | --- | --- |
-| **School classroom roster (with names)** | Classroom detail returns learner/teacher *IDs* only; there is no school-scoped roster endpoint to resolve them to names, so a detail page would show opaque UUIDs. Needs a resolve-names endpoint. |
-| **Shared `@aivo/admin-*` package extraction** | The district pages share row/detail patterns; extracting them is a refactor with no user-visible change. Worth doing once the surface stops growing. |
-| **Impersonation console** | Net-new, security-sensitive (step-up + WORM audit); larger than an increment. |
-| **Playwright E2E** | `apps/web` has vitest but no React Testing Library / Playwright harness; standing one up is its own task. Pages are type-checked + i18n-covered today. |
+| **Impersonation actor/subject name resolution** | The audit console (Inc 17) shows actor/subject UUIDs; resolving them to names means a `users` join inside the security-sensitive `/api/impersonation/history` handler. Additive and low-risk, but left as a follow-up to keep that endpoint change reviewable on its own. |
+| **Shared `@aivo/admin-*` package extraction** | The district/school pages share row/detail/table patterns; extracting them is a refactor with no user-visible change. Worth doing now the surface has stopped growing. |
 
 ## Backend de-stubs & migrations — Increment 15 + DB
 
