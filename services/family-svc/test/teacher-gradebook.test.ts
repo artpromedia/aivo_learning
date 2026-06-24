@@ -28,8 +28,8 @@ async function tokenFor(claims: Record<string, unknown>) {
 
 test("teacher gradebook: category + assignment + score → weighted grade", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
-  const { eq } = await import("drizzle-orm");
-  const { tenants, users, learners, schools, classrooms, classroomEnrollments, gradeCategories, gradeAssignments, gradeScores } =
+  const { eq, and } = await import("drizzle-orm");
+  const { tenants, users, learners, schools, classrooms, classroomEnrollments, gradeCategories, gradeAssignments, gradeScores, auditEvents } =
     await import("@aivo/db");
   const stamp = Date.now();
 
@@ -81,6 +81,20 @@ test("teacher gradebook: category + assignment + score → weighted grade", { sk
     const putBad = await app.inject({ method: "PUT", url: `/api/family/teacher/grade-assignments/${assignmentId}/scores`, headers: auth, payload: { scores: [{ learnerId: "00000000-0000-0000-0000-000000000000", pointsEarned: 50 }] } });
     assert.equal(putBad.statusCode, 200);
     assert.equal((putBad.json() as any).saved, 0, "off-roster learner score ignored");
+
+    // 7. FERPA: each grade change is audited.
+    const audits = await db.select().from(auditEvents).where(and(eq(auditEvents.tenantId, t.id), eq(auditEvents.eventType, "GRADE_RECORDED")));
+    assert.ok(audits.length >= 1, "grade change is audited");
+    assert.equal((audits[0].details as any)?.assignmentId, assignmentId);
+
+    // 8. Isolation: a different teacher in the tenant cannot read this teacher's assignment/grades.
+    const teacherB = (await db.insert(users).values({ tenantId: t.id, name: "Mr. Other", role: "TEACHER", email: `gb-other-${stamp}@test.local` } as any).returning())[0];
+    const authB = { authorization: `Bearer ${await tokenFor({ sub: teacherB.id, role: "TEACHER", tenantId: t.id, email: teacherB.email })}` };
+    const isoScores = await app.inject({ method: "GET", url: `/api/family/teacher/grade-assignments/${assignmentId}/scores`, headers: authB });
+    assert.equal(isoScores.statusCode, 404, "another teacher cannot read this assignment's scores");
+    const isoGrades = await app.inject({ method: "GET", url: "/api/family/teacher/grades", headers: authB });
+    assert.equal(isoGrades.statusCode, 200);
+    assert.equal((isoGrades.json() as any).learners.length, 0, "another teacher sees none of this teacher's gradebook");
   } finally {
     await db.delete(gradeScores).where(eq(gradeScores.tenantId, t.id));
     await db.delete(gradeAssignments).where(eq(gradeAssignments.tenantId, t.id));

@@ -10,6 +10,7 @@ import {
   learners,
 } from "@aivo/db";
 import { authenticateRequest, isUuid } from "../auth.js";
+import { emitFamilyAudit } from "../lib/audit.js";
 
 /** Standard +/- letter scale from a 0–100 percentage. */
 function letterGrade(pct: number): string {
@@ -261,6 +262,17 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
           .insert(gradeScores)
           .values({ tenantId: claims.tenantId, assignmentId: id, learnerId: s.learnerId, pointsEarned: points, notes: s.notes ?? null } as any);
       }
+      // FERPA: audit each child's grade change individually.
+      await emitFamilyAudit({
+        db,
+        request,
+        eventType: "GRADE_RECORDED",
+        tenantId: claims.tenantId,
+        learnerId: s.learnerId,
+        resourceId: id,
+        details: { assignmentId: id, pointsEarned: points },
+        actor: { userId: claims.sub, role: claims.role },
+      });
       saved += 1;
     }
     return { saved };

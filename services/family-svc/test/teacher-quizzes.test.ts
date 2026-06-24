@@ -28,8 +28,8 @@ async function tokenFor(claims: Record<string, unknown>) {
 
 test("teacher quiz: build → publish → learner submit → server auto-grade", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
-  const { eq } = await import("drizzle-orm");
-  const { tenants, users, learners, teacherQuizzes, quizQuestions, quizSubmissions, quizResponses } = await import("@aivo/db");
+  const { eq, and } = await import("drizzle-orm");
+  const { tenants, users, learners, teacherQuizzes, quizQuestions, quizSubmissions, quizResponses, auditEvents } = await import("@aivo/db");
   const stamp = Date.now();
 
   const [t] = await db.insert(tenants).values({ name: `qz-${stamp}`, type: "B2B_DISTRICT" } as any).returning();
@@ -102,6 +102,16 @@ test("teacher quiz: build → publish → learner submit → server auto-grade",
     const results = resRes.json() as any;
     assert.equal(results.submissions.length, 2);
     assert.ok(results.submissions.every((r: any) => r.name === "Q Learner"));
+
+    // 8. FERPA: each submission is audited.
+    const audits = await db.select().from(auditEvents).where(and(eq(auditEvents.tenantId, t.id), eq(auditEvents.eventType, "QUIZ_SUBMITTED")));
+    assert.ok(audits.length >= 2, "each quiz submission is audited");
+
+    // 9. Isolation: a different teacher cannot open this teacher's quiz.
+    const teacherB = (await db.insert(users).values({ tenantId: t.id, name: "Mr. Other", role: "TEACHER", email: `qz-other-${stamp}@test.local` } as any).returning())[0];
+    const authB = { authorization: `Bearer ${await tokenFor({ sub: teacherB.id, role: "TEACHER", tenantId: t.id, email: teacherB.email })}` };
+    const iso = await app.inject({ method: "GET", url: `/api/family/teacher/quizzes/${quizId}`, headers: authB });
+    assert.equal(iso.statusCode, 404, "another teacher cannot open this quiz");
   } finally {
     const subs = await db.select({ id: quizSubmissions.id }).from(quizSubmissions).where(eq(quizSubmissions.tenantId, t.id));
     if (subs.length) await db.delete(quizResponses).where(eq(quizResponses.tenantId, t.id));

@@ -2,6 +2,7 @@ import { FastifyInstance } from "fastify";
 import { eq, and, inArray, desc } from "drizzle-orm";
 import { teacherQuizzes, quizQuestions, quizSubmissions, quizResponses, learners } from "@aivo/db";
 import { authenticateRequest, isUuid } from "../auth.js";
+import { emitFamilyAudit } from "../lib/audit.js";
 
 const QUESTION_TYPES = new Set(["multiple_choice", "true_false", "short_answer"]);
 
@@ -212,6 +213,17 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
 
     const pctCorrect = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
     await db.update(quizSubmissions).set({ score, pctCorrect } as any).where(eq(quizSubmissions.id, submission.id));
+
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "QUIZ_SUBMITTED",
+      tenantId: claims.tenantId,
+      learnerId,
+      resourceId: submission.id,
+      details: { quizId: id, score, maxScore, pctCorrect },
+      actor: { userId: claims.sub, role: claims.role },
+    });
 
     return reply.code(201).send({ submissionId: submission.id, score, maxScore, pctCorrect, results: graded });
   });

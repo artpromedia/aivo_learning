@@ -2278,6 +2278,17 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       token: rawToken,
     });
 
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "LEARNER_ENROLLED",
+      tenantId: claims.tenantId,
+      learnerId: created.learner.id,
+      resourceId: created.classroomId,
+      details: { via: "teacher_enroll", parentEmail, inviteId: invite.id },
+      actor: { userId: claims.sub, role: claims.role },
+    });
+
     return reply.code(201).send({
       learner: {
         id: created.learner.id,
