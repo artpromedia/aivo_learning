@@ -523,9 +523,58 @@
       "messages": "Messages",
       "reports": "Reports",
       "resources": "Resources",
+      "team": "Team & access",
       "privacy": "Privacy",
       "notifications": "Notifications",
       "settings": "Settings"
+    },
+    "team": {
+      "title": "Team & access",
+      "subtitle": "Manage caregivers and therapists you've invited for {learner}.",
+      "selectLearner": "Choose a learner",
+      "noLearners": "Add a learner first to start inviting caregivers and therapists.",
+      "tabs": {
+        "caregivers": "Caregivers",
+        "therapists": "Therapists",
+        "invitations": "Invitations",
+        "activity": "Recent activity"
+      },
+      "actions": {
+        "invite": "Invite",
+        "resend": "Resend",
+        "cancel": "Cancel",
+        "suspend": "Pause",
+        "restore": "Restore",
+        "revoke": "Revoke",
+        "editPermissions": "Edit permissions"
+      },
+      "invite": {
+        "caregiverTitle": "Invite a caregiver",
+        "therapistTitle": "Invite a therapist",
+        "email": "Email",
+        "preset": "Permission preset",
+        "customize": "Customize permissions",
+        "consentTitle": "What this caregiver will see",
+        "consentBody": "By inviting this person, you confirm you have the authority to share these details with them. You can pause or end the access at any time.",
+        "send": "Send invitation",
+        "sending": "Sending…",
+        "success": "Invitation sent.",
+        "error": "We couldn’t send the invitation. Try again."
+      },
+      "states": {
+        "PENDING": "Invitation sent",
+        "ACCEPTED": "Active",
+        "SUSPENDED": "Paused",
+        "REVOKED": "Ended",
+        "EXPIRED": "Expired",
+        "DECLINED": "Declined",
+        "CANCELLED": "Cancelled"
+      },
+      "empty": {
+        "caregivers": "No caregivers yet. Invite one to help support this learner.",
+        "therapists": "No therapists yet. You can invite a therapist or accept a district provider.",
+        "invitations": "No pending invitations."
+      }
     },
     "home": {
       "greeting": "Hi, {name}.",
@@ -2170,10 +2219,17 @@
   "caregiver": {
     "nav": {
       "home": "Home",
+      "learners": "Learners",
       "progress": "Progress",
+      "assignments": "Assignments",
+      "goals": "Goals",
+      "sessions": "Sessions",
       "messages": "Messages",
       "calendar": "Calendar",
+      "reports": "Reports",
       "resources": "Tips",
+      "notifications": "Notifications",
+      "access": "Your access",
       "settings": "Settings"
     },
     "badge": "CAREGIVER · Invited by {inviter}",
@@ -2182,6 +2238,66 @@
     "trustedCaregiver": "Trusted caregiver",
     "accessTitle": "Caregiver access",
     "accessBody": "{inviter} shares {learner}’s progress and messages with you. Account & billing stay with the parent.",
+    "accessSuspendedTitle": "Your access is paused",
+    "accessSuspendedBody": "{inviter} has temporarily paused your caregiver access. They can restore it from the team management screen.",
+    "accessRevokedTitle": "Your access has ended",
+    "accessRevokedBody": "{inviter} has ended your caregiver access. Reach out to them if you need to be re-invited.",
+    "noAccessTitle": "You don’t have any caregiver invitations yet",
+    "noAccessBody": "Ask the inviting parent to send you an invitation, then come back here.",
+    "denied": {
+      "title": "This isn’t shared with you",
+      "body": "The parent who invited you hasn’t granted you access to this. Reach out if you think you should have it."
+    },
+    "learnersPicker": {
+      "title": "Your learners",
+      "subtitle": "Switch between learners you’ve been invited to support."
+    },
+    "assignments": {
+      "title": "Assignments",
+      "subtitle": "Today’s and upcoming homework for {learner}. Shared by {inviter}.",
+      "empty": "No assignments to show",
+      "errorTitle": "We couldn’t load assignments"
+    },
+    "goals": {
+      "title": "Goals",
+      "subtitle": "{learner}’s learning goals. Read only — only the parent and care team can edit.",
+      "empty": "No goals to show"
+    },
+    "sessions": {
+      "title": "Sessions",
+      "subtitle": "Upcoming and recent learning sessions for {learner}.",
+      "empty": "No sessions scheduled"
+    },
+    "reports": {
+      "title": "Reports",
+      "subtitle": "Read-only reports for {learner}, shared by {inviter}.",
+      "empty": "No reports yet"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "subtitle": "Updates from {learner}’s care team and notification preferences.",
+      "preferences": "Notification preferences",
+      "channelEmail": "Email",
+      "channelPush": "Push",
+      "categoryAcademic": "Academic updates",
+      "categorySchedule": "Schedule and reminders",
+      "categoryMessages": "Messages from the team",
+      "save": "Save preferences"
+    },
+    "access": {
+      "title": "Your access",
+      "subtitle": "What the inviting parent has shared with you.",
+      "sectionGrants": "Active relationships",
+      "sectionInvitations": "Pending invitations",
+      "noActive": "No active caregiver relationships yet.",
+      "permissionsTitle": "Permissions",
+      "noPermissions": "No permissions granted.",
+      "invitedBy": "Invited by",
+      "since": "Active since",
+      "history": "View history",
+      "leaveTitle": "Leave this relationship",
+      "leaveBody": "If you no longer want caregiver access, the inviting parent must revoke it from their side."
+    },
     "home": {
       "greeting": "Hi, {name} 💛",
       "subtitle": "Here’s how {learner} is doing.",

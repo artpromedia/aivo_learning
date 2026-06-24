@@ -1,0 +1,145 @@
+"use client";
+
+import * as React from "react";
+import { ShieldCheck } from "lucide-react";
+import { listMyInvitations, acceptInvitation, declineInvitation } from "@/lib/api/wire/access";
+import type { AccessInvitationSummary } from "@/lib/contracts/learner-permissions";
+import { useTherapistScope } from "@/components/therapist/TherapistScope";
+import { Loading } from "@/components/states/Loading";
+
+export default function TherapistAccessPage() {
+  const { effective, status, reload } = useTherapistScope();
+  const [invitations, setInvitations] = React.useState<AccessInvitationSummary[]>([]);
+  const [loadingInvites, setLoadingInvites] = React.useState(true);
+  const [busy, setBusy] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    setLoadingInvites(true);
+    listMyInvitations()
+      .then((res) => setInvitations(res.invitations))
+      .finally(() => setLoadingInvites(false));
+  }, []);
+
+  if (status === "loading") return <Loading label="…" card />;
+
+  const grants = (effective?.grants ?? []).filter(
+    (g) =>
+      g.relationship === "district_therapist" || g.relationship === "parent_invited_therapist",
+  );
+
+  return (
+    <div>
+      <h1 className="font-heading text-[28px] font-bold text-ink">Your access</h1>
+      <p className="mt-1 text-[14px] text-muted">
+        How you came to see each learner, and which permissions apply.
+      </p>
+
+      <section className="mt-6">
+        <div className="mb-3 flex items-center gap-2 text-[12.5px] font-extrabold uppercase tracking-[0.08em] text-muted">
+          <ShieldCheck className="size-4" aria-hidden /> Active relationships
+        </div>
+        {grants.length === 0 ? (
+          <div className="rounded-[14px] border border-default bg-card p-4 text-[13.5px] text-muted">
+            None — invitations awaiting acceptance appear below.
+          </div>
+        ) : (
+          <ul className="space-y-3">
+            {grants.map((g) => (
+              <li key={g.id} className="rounded-[14px] border border-default bg-card p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-[13.5px] font-bold text-ink">
+                      Learner {g.learnerId.slice(0, 8)}…
+                    </div>
+                    <div className="text-[12.5px] text-muted">
+                      {g.relationship.replace(/_/g, " ")} ·{" "}
+                      {g.invitationSource.replace(/_/g, " ")}
+                    </div>
+                  </div>
+                  <span
+                    className={
+                      "rounded-full px-2 py-0.5 text-[11.5px] font-extrabold uppercase " +
+                      (g.status === "ACCEPTED"
+                        ? "bg-emerald-50 text-emerald-700"
+                        : g.status === "SUSPENDED"
+                          ? "bg-amber-50 text-amber-700"
+                          : "bg-rose-50 text-rose-700")
+                    }
+                  >
+                    {g.status}
+                  </span>
+                </div>
+                <ul className="mt-2 grid grid-cols-2 gap-2 text-[12.5px] text-muted">
+                  {g.permissions.map((p) => (
+                    <li key={p}>· {p}</li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="mt-8">
+        <div className="mb-3 text-[12.5px] font-extrabold uppercase tracking-[0.08em] text-muted">
+          Pending invitations
+        </div>
+        {loadingInvites ? (
+          <Loading label="…" card={false} />
+        ) : invitations.length === 0 ? (
+          <div className="rounded-[14px] border border-default bg-card p-4 text-[13.5px] text-muted">
+            None.
+          </div>
+        ) : (
+          <ul className="space-y-3">
+            {invitations.map((inv) => (
+              <li key={inv.id} className="rounded-[14px] border border-default bg-card p-4">
+                <div className="text-[13.5px] font-bold text-ink">
+                  {inv.relationship.replace(/_/g, " ")}
+                </div>
+                <div className="text-[12.5px] text-muted">
+                  Learner {inv.learnerId.slice(0, 8)}… · expires {inv.expiresAt?.slice(0, 10) ?? ""}
+                </div>
+                <div className="mt-3 flex gap-2">
+                  <button
+                    disabled={busy === inv.id}
+                    className="rounded-[10px] bg-primary px-3 py-1.5 text-[12.5px] font-extrabold text-white"
+                    onClick={async () => {
+                      const token = window.prompt("Paste the invitation token from your email");
+                      if (!token) return;
+                      setBusy(inv.id);
+                      try {
+                        await acceptInvitation(inv.id, token);
+                        setInvitations((xs) => xs.filter((x) => x.id !== inv.id));
+                        reload();
+                      } finally {
+                        setBusy(null);
+                      }
+                    }}
+                  >
+                    Accept
+                  </button>
+                  <button
+                    disabled={busy === inv.id}
+                    className="rounded-[10px] border border-default bg-surface px-3 py-1.5 text-[12.5px] font-extrabold text-ink"
+                    onClick={async () => {
+                      setBusy(inv.id);
+                      try {
+                        await declineInvitation(inv.id);
+                        setInvitations((xs) => xs.filter((x) => x.id !== inv.id));
+                      } finally {
+                        setBusy(null);
+                      }
+                    }}
+                  >
+                    Decline
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}

@@ -31,6 +31,7 @@ import { registerConsentRoutes } from "./routes/consent.js";
 import { registerComplianceRoutes } from "./routes/compliance.js";
 import { registerFamilyCalendarTutorsRoutes } from "./routes/family-calendar-tutors.js";
 import { registerAivoContextRoutes } from "./routes/aivo-context.js";
+import { registerAccessGrantRoutes } from "./routes/access-grants.js";
 
 const logger = createLogger("family-svc");
 const PORT = parseInt(process.env.FAMILY_PORT || "3007", 10);
@@ -97,6 +98,7 @@ export async function buildApp() {
   await registerComplianceRoutes(app);
   await registerFamilyCalendarTutorsRoutes(app);
   await registerAivoContextRoutes(app);
+  await registerAccessGrantRoutes(app);
 
   return app;
 }

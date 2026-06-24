@@ -32,6 +32,7 @@ export * from "./web-standards.js";
 export * from "./homework.js";
 export * from "./idempotency.js";
 export * from "./collaboration.js";
+export * from "./learner-access-grants.js";
 export * from "./integrations.js";
 export * from "./admin.js";
 export * from "./district.js";
