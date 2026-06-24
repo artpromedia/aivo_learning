@@ -42,7 +42,7 @@ const APPS_WEB_PERMISSIONS = [
 describe("apps/web Permission registry ⊆ @aivo/security canonical", () => {
   it("every string in apps/web's Permission union exists in the canonical enum", () => {
     const canonicalValues = new Set<string>(
-      Object.values(CanonicalPermission).filter((v): v is string => typeof v === "string"),
+      (Object.values(CanonicalPermission) as string[]).filter((v) => typeof v === "string"),
     );
     for (const p of APPS_WEB_PERMISSIONS) {
       expect(canonicalValues.has(p)).toBe(true);
@@ -81,8 +81,8 @@ describe("apps/web Permission registry ⊆ @aivo/security canonical", () => {
     // Defends the can() implementation: only "*" should be treated as
     // grant-all. Any future "**:read" or similar would be ambiguous; the
     // registry should stay single-wildcard.
-    const wildcards = Object.values(CanonicalPermission)
-      .filter((v): v is string => typeof v === "string")
+    const wildcards = (Object.values(CanonicalPermission) as string[])
+      .filter((v) => typeof v === "string")
       .filter((v) => v.includes("*"));
     expect(wildcards).toEqual(["*"]);
   });

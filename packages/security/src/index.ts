@@ -13,6 +13,15 @@ export interface JWTPayload {
    * validates the active-role header against this set; absent ⇒ `[role]`.
    */
   availableRoles?: string[];
+  /**
+   * Every school this user is actively assigned to via the
+   * `school_admin_assignments` table (ADMIN-SCOPE-001 / sections 5 + 7 of
+   * the admin-review plan). The legacy `schoolId` claim remains the
+   * "primary" school for wire-compat; `availableSchoolIds` carries the
+   * FULL set so a multi-school SCHOOL_ADMIN / SPED_LEAD can switch
+   * scope. Absent / empty for users with no school assignments.
+   */
+  availableSchoolIds?: string[];
   email?: string;
   name?: string;
   impersonatedBy?: string;

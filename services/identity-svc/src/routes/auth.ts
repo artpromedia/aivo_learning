@@ -42,6 +42,7 @@ import { audited } from "@aivo/audit-client";
 import { setSurfaceCookie, clearSurfaceCookie } from "../lib/surface-cookie.js";
 import { loadAvailableRoles } from "../lib/available-roles.js";
 import { permissionsForCurrentRole } from "../lib/permissions.js";
+import { loadSchoolAssignments } from "../lib/school-assignments.js";
 import {
   isInternalRole,
   refreshTtlMs,
@@ -479,6 +480,23 @@ type AccessTokenUser = {
 };
 
 async function buildAccessTokenClaims(db: any, user: AccessTokenUser) {
+  // School-scoped admins (SCHOOL_ADMIN, SPED_LEAD) get the FULL set of their
+  // active assignments in `availableSchoolIds` (ADMIN-SCOPE-001). Legacy
+  // `schoolId` continues to be the primary school so nothing on the wire
+  // breaks; the new claim is purely additive and absent for everyone else.
+  const SCHOOL_SCOPED_ROLES = ["SCHOOL_ADMIN", "SPED_LEAD"];
+  let availableSchoolIds: string[] | undefined;
+  if (user.tenantId && SCHOOL_SCOPED_ROLES.includes(user.role)) {
+    const assignments = await loadSchoolAssignments(
+      db,
+      user.id,
+      user.tenantId,
+      SCHOOL_SCOPED_ROLES,
+    );
+    if (assignments.length > 0) {
+      availableSchoolIds = assignments.map((a) => a.schoolId);
+    }
+  }
   return {
     sub: user.id,
     tenantId: user.tenantId,
@@ -488,6 +506,9 @@ async function buildAccessTokenClaims(db: any, user: AccessTokenUser) {
     email: user.email || undefined,
     name: user.name || undefined,
     ...(user.schoolId ? { schoolId: user.schoolId } : {}),
+    ...(availableSchoolIds && availableSchoolIds.length > 0
+      ? { availableSchoolIds }
+      : {}),
     ...(user.learnerId ? { learnerId: user.learnerId } : {}),
   };
 }
