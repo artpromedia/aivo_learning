@@ -388,14 +388,18 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         .from(learnerTherapists)
         .where(eq(learnerTherapists.learnerId, learnerId));
 
+      // Only active invites occupy a seat; REVOKED/DECLINED/EXPIRED rows are
+      // returned (for history/UI) but do not count against the cap.
+      const activeUsed = (rows: { status: string }[]) =>
+        rows.filter((r) => r.status === "PENDING" || r.status === "ACCEPTED").length;
       return {
         teachers: teachers.map((t) => ({ ...t, memberType: "teacher" })),
         caregivers: caregivers.map((c) => ({ ...c, memberType: "caregiver" })),
         therapists: therapists.map((t) => ({ ...t, memberType: "therapist" })),
         seats: {
-          teacher: { used: teachers.length, max: 1 },
-          caregiver: { used: caregivers.length, max: 2 },
-          therapist: { used: therapists.length, max: 1 },
+          teacher: { used: activeUsed(teachers), max: 1 },
+          caregiver: { used: activeUsed(caregivers), max: 2 },
+          therapist: { used: activeUsed(therapists), max: 1 },
         },
       };
     },
@@ -601,6 +605,9 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       if (!body.email) return reply.code(400).send({ error: "Email is required" });
       const normalizedEmail = body.email.trim().toLowerCase();
 
+      // Only active invites (PENDING/ACCEPTED) occupy a seat or count as a
+      // duplicate — a REVOKED/DECLINED/EXPIRED row frees the slot and lets the
+      // parent re-invite (a fresh row preserves the prior one as history).
       const existing = await db
         .select()
         .from(learnerTeachers)
@@ -608,6 +615,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           and(
             eq(learnerTeachers.learnerId, learnerId),
             eq(learnerTeachers.teacherEmail, normalizedEmail),
+            inArray(learnerTeachers.status, ["PENDING", "ACCEPTED"]),
           ),
         );
       if (existing.length > 0) return reply.code(409).send({ error: "Teacher already invited" });
@@ -615,7 +623,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const existingCount = await db
         .select()
         .from(learnerTeachers)
-        .where(eq(learnerTeachers.learnerId, learnerId));
+        .where(
+          and(
+            eq(learnerTeachers.learnerId, learnerId),
+            inArray(learnerTeachers.status, ["PENDING", "ACCEPTED"]),
+          ),
+        );
       if (existingCount.length >= 1) {
         return reply.code(400).send({ error: "B2C plan allows 1 teacher slot. Upgrade for more." });
       }
@@ -700,6 +713,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       if (!body.email) return reply.code(400).send({ error: "Email is required" });
       const normalizedEmail = body.email.trim().toLowerCase();
 
+      // Only active invites (PENDING/ACCEPTED) occupy a seat / count as a dup.
       const existing = await db
         .select()
         .from(learnerCaregivers)
@@ -707,6 +721,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           and(
             eq(learnerCaregivers.learnerId, learnerId),
             eq(learnerCaregivers.caregiverEmail, normalizedEmail),
+            inArray(learnerCaregivers.status, ["PENDING", "ACCEPTED"]),
           ),
         );
       if (existing.length > 0) return reply.code(409).send({ error: "Caregiver already invited" });
@@ -714,7 +729,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const existingCount = await db
         .select()
         .from(learnerCaregivers)
-        .where(eq(learnerCaregivers.learnerId, learnerId));
+        .where(
+          and(
+            eq(learnerCaregivers.learnerId, learnerId),
+            inArray(learnerCaregivers.status, ["PENDING", "ACCEPTED"]),
+          ),
+        );
       if (existingCount.length >= 2) {
         return reply.code(400).send({ error: "Maximum 2 caregivers allowed" });
       }
@@ -798,6 +818,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       if (!body.email) return reply.code(400).send({ error: "Email is required" });
       const normalizedEmail = body.email.trim().toLowerCase();
 
+      // Only active invites (PENDING/ACCEPTED) occupy a seat / count as a dup.
       const existing = await db
         .select()
         .from(learnerTherapists)
@@ -805,6 +826,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           and(
             eq(learnerTherapists.learnerId, learnerId),
             eq(learnerTherapists.therapistEmail, normalizedEmail),
+            inArray(learnerTherapists.status, ["PENDING", "ACCEPTED"]),
           ),
         );
       if (existing.length > 0) return reply.code(409).send({ error: "Therapist already invited" });
@@ -812,7 +834,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const existingCount = await db
         .select()
         .from(learnerTherapists)
-        .where(eq(learnerTherapists.learnerId, learnerId));
+        .where(
+          and(
+            eq(learnerTherapists.learnerId, learnerId),
+            inArray(learnerTherapists.status, ["PENDING", "ACCEPTED"]),
+          ),
+        );
       if (existingCount.length >= 1) {
         return reply.code(400).send({ error: "Maximum 1 therapist allowed per learner" });
       }
