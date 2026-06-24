@@ -1188,6 +1188,104 @@ export const listDistrictActivity = (params: { page?: number; pageSize?: number;
   );
 
 // ----------------------------------------------------------------------
+// District operational pages — Phase 2 of the admin-review plan (Inc 37).
+// Families / Classrooms / Usage / Settings.
+// ----------------------------------------------------------------------
+
+/** One row in /api/district/families: a parent with their learner roster. */
+export interface DistrictFamilyRow {
+  id: string;
+  name: string;
+  email: string | null;
+  createdAt: string;
+  lastLoginAt: string | null;
+  learners: Array<{ id: string; name: string }>;
+  learnerCount: number;
+}
+
+export const listDistrictFamilies = (search?: string) =>
+  viaService<{ families: DistrictFamilyRow[] }, DistrictFamilyRow[]>(
+    "identity",
+    `/api/district/families${districtQs({ search })}`,
+    (w) => w.families ?? [],
+    identityBackendUnavailable,
+  );
+
+/** One row in /api/district/classrooms: a classroom with its school context. */
+export interface DistrictClassroomRow {
+  id: string;
+  name: string;
+  gradeLevel: string | null;
+  subject: string | null;
+  teacherId: string | null;
+  capacity: number | null;
+  schoolId: string;
+  /** Joined from schools.name when no school filter is applied. */
+  schoolName?: string;
+  createdAt: string;
+}
+
+export const listDistrictClassrooms = (schoolId?: string) =>
+  viaService<{ classrooms: DistrictClassroomRow[] }, DistrictClassroomRow[]>(
+    "identity",
+    `/api/district/classrooms${districtQs({ schoolId })}`,
+    (w) => w.classrooms ?? [],
+    identityBackendUnavailable,
+  );
+
+/**
+ * District quota usage. Each metric carries `used` + `limit`; `aiCalls`
+ * and `tutorSessions` are monthly-windowed (period: "monthly"); storage
+ * is in megabytes. `plan` is the subscription label from
+ * `tenants.settings.subscription.plan` (defaults to "Enterprise" when
+ * unset on the tenant row).
+ */
+export interface DistrictUsage {
+  users: { used: number; limit: number };
+  learners: { used: number; limit: number };
+  teachers: { used: number; limit: number };
+  schools: { used: number; limit: number };
+  aiCalls: { used: number; limit: number; period: string };
+  tutorSessions: { used: number; limit: number; period: string };
+  storage: { usedMb: number; limitMb: number };
+  plan: string;
+}
+
+export const getDistrictUsage = () =>
+  viaService<DistrictUsage, DistrictUsage>(
+    "identity",
+    `/api/district/usage`,
+    (w) => w,
+    identityBackendUnavailable,
+  );
+
+/**
+ * District settings. Every key is an opaque object — the backend returns
+ * `notificationPrefs`, `ssoConfig`, `branding`, and `featureOverrides` as
+ * arbitrary jsonb. The page renders the high-level keys + a JSON-style
+ * preview rather than parsing every variant.
+ */
+export interface DistrictSettings {
+  notificationPrefs: Record<string, unknown>;
+  ssoConfig: Record<string, unknown>;
+  branding: Record<string, unknown>;
+  featureOverrides: Record<string, unknown>;
+}
+
+export const getDistrictSettings = () =>
+  viaService<DistrictSettings, DistrictSettings>(
+    "identity",
+    `/api/district/settings`,
+    (w) => ({
+      notificationPrefs: (w as { notificationPrefs?: Record<string, unknown> }).notificationPrefs ?? {},
+      ssoConfig: (w as { ssoConfig?: Record<string, unknown> }).ssoConfig ?? {},
+      branding: (w as { branding?: Record<string, unknown> }).branding ?? {},
+      featureOverrides: (w as { featureOverrides?: Record<string, unknown> }).featureOverrides ?? {},
+    }),
+    identityBackendUnavailable,
+  );
+
+// ----------------------------------------------------------------------
 // School-admin / SPED-lead assignment management (ADMIN-SCOPE-001 / Inc 28).
 // District-scoped CRUD over the durable `school_admin_assignments` table.
 // See services/identity-svc/src/routes/district-school-assignments.ts for
