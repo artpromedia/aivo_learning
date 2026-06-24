@@ -1,0 +1,169 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import * as api from "@/lib/api";
+import { useResult } from "@/lib/api/useResult";
+import { cn } from "@/lib/cn";
+import { Loading } from "@/components/states/Loading";
+import { ErrorState } from "@/components/states/ErrorState";
+import { EmptyState } from "@/components/states/EmptyState";
+
+const fmt = (n: number) => n.toLocaleString();
+
+const titleCase = (s: string | null) =>
+  s ? s.toLowerCase().replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : "—";
+
+function fmtDate(s: string | null): string {
+  if (!s) return "—";
+  const d = new Date(s);
+  return isNaN(d.getTime()) ? "—" : d.toLocaleDateString();
+}
+
+/** Review status relative to today: overdue (past), due (≤30d out), or ok. */
+type ReviewStatus = "overdue" | "due" | "ok";
+function reviewStatus(reviewDate: string | null): ReviewStatus {
+  if (!reviewDate) return "ok";
+  const d = new Date(reviewDate);
+  if (isNaN(d.getTime())) return "ok";
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const day = d.getTime();
+  if (day < today) return "overdue";
+  if (day <= today + 30 * 24 * 60 * 60 * 1000) return "due";
+  return "ok";
+}
+
+const TONE: Record<string, string> = {
+  neutral: "text-ink",
+  amber: "text-amber-600",
+  red: "text-red-600",
+  green: "text-emerald-600",
+};
+
+/**
+ * District IEP & Compliance — real, tenant-scoped compliance counts
+ * (GET /api/district/iep/summary) over a learners-with-IEPs roster
+ * (GET /api/district/iep/learners), sorted by review date so the most
+ * urgent reviews surface first. Overdue / due-soon are computed against
+ * today's date and badged inline.
+ */
+export default function DistrictIepPage() {
+  const t = useTranslations("admin.district.pages");
+  const tcol = useTranslations("admin.cols");
+  const tc = useTranslations("common");
+  const sum = useResult(() => api.getDistrictIepSummary(), []);
+  const lrn = useResult(() => api.getDistrictIepLearners(), []);
+
+  const s = sum.status === "success" ? sum.data : undefined;
+  const learners = lrn.status === "success" ? lrn.data?.iepLearners ?? [] : [];
+
+  const tiles = s
+    ? [
+        { label: t("activeIeps"), value: s.active, tone: "neutral" },
+        { label: t("dueIn30"), value: s.reviewsDueIn30Days, tone: "amber" },
+        { label: t("overdueReviews"), value: s.overdue, tone: "red" },
+        { label: t("evalsInProgress"), value: s.evaluationsInProgress, tone: "neutral" },
+        { label: t("drafts"), value: s.drafts, tone: "neutral" },
+        { label: t("awaitingSignatures"), value: s.awaitingSignatures, tone: "amber" },
+        { label: t("finalisedThisMonth"), value: s.finalisedThisMonth, tone: "green" },
+      ]
+    : [];
+
+  const COLS = "grid min-w-[820px] grid-cols-[1.6fr_0.7fr_1fr_1.2fr_1.1fr_1.1fr] gap-2.5";
+
+  return (
+    <div>
+      <h1 className="font-heading text-[28px] font-bold text-ink">{t("iepTitle")}</h1>
+      <p className="mb-5 text-sm text-muted-faint">{t("iepSub")}</p>
+
+      {/* compliance summary tiles */}
+      {sum.status === "loading" && <Loading label={tc("states.loading")} />}
+      {sum.status === "error" && (
+        <ErrorState
+          onRetry={sum.reload}
+          retryLabel={tc("actions.tryAgain")}
+          onGetHelp={() => undefined}
+          helpLabel={tc("actions.getHelp")}
+        />
+      )}
+      {s && (
+        <div className="mb-5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          {tiles.map((tile) => (
+            <div key={tile.label} className="rounded-[16px] border border-default bg-card p-[18px]">
+              <div className="text-xs font-extrabold text-muted">{tile.label}</div>
+              <div className={cn("mt-1 font-heading text-[26px] font-bold", TONE[tile.tone])}>
+                {fmt(tile.value)}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* learners with IEPs, soonest review first */}
+      <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+        <div className="mb-3.5 font-heading text-base font-bold text-ink">{t("iepLearnersTitle")}</div>
+        {lrn.status === "loading" && <Loading label={tc("states.loading")} card={false} />}
+        {lrn.status === "error" && (
+          <ErrorState
+            onRetry={lrn.reload}
+            retryLabel={tc("actions.tryAgain")}
+            onGetHelp={() => undefined}
+            helpLabel={tc("actions.getHelp")}
+          />
+        )}
+        {lrn.status === "success" &&
+          (learners.length === 0 ? (
+            <EmptyState title={t("iepLearnersTitle")} body={t("noIeps")} />
+          ) : (
+            <div className="overflow-x-auto">
+              <div
+                className={cn(
+                  COLS,
+                  "border-b border-subtle py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint",
+                )}
+              >
+                <span>{t("learnerCol")}</span>
+                <span>{t("grade")}</span>
+                <span>{tcol("status")}</span>
+                <span>{t("disability")}</span>
+                <span>{t("placement")}</span>
+                <span>{t("reviewDate")}</span>
+              </div>
+              {learners.map((row) => {
+                const rs = reviewStatus(row.reviewDate);
+                return (
+                  <div key={row.iepId} className={cn(COLS, "items-center border-b border-subtle py-3 last:border-0")}>
+                    <Link
+                      href={`/admin/district/learners/${row.learnerId}`}
+                      className="truncate text-[13.5px] font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    >
+                      {row.learnerName}
+                    </Link>
+                    <span className="text-[13px] text-muted-strong">{row.gradeLevel ?? "—"}</span>
+                    <span className="text-[13px] text-muted-strong">{titleCase(row.status)}</span>
+                    <span className="truncate text-[13px] text-muted-strong">{titleCase(row.disabilityCategory)}</span>
+                    <span className="truncate text-[13px] text-muted-strong">{titleCase(row.placement)}</span>
+                    <span className="flex items-center gap-2 text-[13px] text-muted-strong">
+                      {fmtDate(row.reviewDate)}
+                      {rs === "overdue" && (
+                        <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-extrabold text-red-700">
+                          {t("overdueBadge")}
+                        </span>
+                      )}
+                      {rs === "due" && (
+                        <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-extrabold text-amber-700">
+                          {t("dueSoonBadge")}
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+      </div>
+    </div>
+  );
+}

@@ -1092,6 +1092,47 @@ export const getDistrictEngagement = () =>
     identityBackendUnavailable,
   );
 
+// ---------- district IEP / compliance (identity-svc, tenant-scoped) ----------
+export interface DistrictIepSummary {
+  active: number;
+  /** Active IEPs whose annual review falls within the next 30 days. */
+  reviewsDueIn30Days: number;
+  dueForReview: number;
+  overdue: number;
+  evaluationsInProgress: number;
+  drafts: number;
+  awaitingSignatures: number;
+  finalisedThisMonth: number;
+  unreadParentUpdates: number;
+}
+export const getDistrictIepSummary = () =>
+  viaService<DistrictIepSummary, DistrictIepSummary>(
+    "identity",
+    "/api/district/iep/summary",
+    (w) => w,
+    identityBackendUnavailable,
+  );
+
+export interface DistrictIepLearner {
+  iepId: string;
+  status: string;
+  startDate: string | null;
+  reviewDate: string | null;
+  disabilityCategory: string | null;
+  placement: string | null;
+  learnerId: string;
+  learnerName: string;
+  gradeLevel: string | null;
+  functioningLevel: string | null;
+}
+export const getDistrictIepLearners = () =>
+  viaService<{ iepLearners: DistrictIepLearner[] }, { iepLearners: DistrictIepLearner[] }>(
+    "identity",
+    "/api/district/iep/learners",
+    (w) => w,
+    identityBackendUnavailable,
+  );
+
 // ---------- school console (admin-svc /admin/schools/:id/*, school-scoped) ----------
 export interface SchoolClassroomRow {
   id: string;
