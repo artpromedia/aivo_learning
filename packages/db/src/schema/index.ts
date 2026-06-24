@@ -2,6 +2,7 @@ export * from "./enums.js";
 export * from "./tenants.js";
 export * from "./users.js";
 export * from "./learners.js";
+export * from "./teacher-gradebook.js";
 export * from "./assessments.js";
 export * from "./brain.js";
 export * from "./learner-skill-mastery.js";

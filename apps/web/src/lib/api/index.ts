@@ -14,7 +14,8 @@ import type {
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
   Tutor, TutorId, ISODate, LessonRun, Notification, ActivityEvent, ParentAssessment, EngagementState,
   HomeworkAssignment, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
-  Kpi, AdminUser, DistrictRow, RosterStudent, TeacherRosterEntry, PendingInvite, TeacherCalendarEvent, TeacherReportData, TeacherGradebook, ID,
+  Kpi, AdminUser, DistrictRow, RosterStudent, TeacherRosterEntry, PendingInvite, TeacherCalendarEvent, TeacherReportData, TeacherGradebook,
+  GradeCategory, GradeAssignment, GradeScoreRow, PointsGradebook, ID,
   AdminTenant, AdminPilot, AdminLearnerRow, AdminBillingRow, AdminService, AdminTeamMember, AdminRoleCard, AdminFlag,
   AdminSettings, AdminPlatformHealth,
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
@@ -627,6 +628,27 @@ export const enrollLearner = (input: { learnerName: string; gradeLevel?: string;
     (w) => w,
     () => ok({ learner: { id: "demo", name: input.learnerName }, invite: { id: "demo", parentEmail: input.parentEmail } }),
   );
+// ---------- points/letter-grade gradebook (assignments) ----------
+export const listGradeCategories = () =>
+  viaService<{ categories: GradeCategory[] }, GradeCategory[]>("family", "/api/family/teacher/grade-categories", (w) => w?.categories ?? [], () => ok<GradeCategory[]>([]));
+export const createGradeCategory = (input: { name: string; weight: number }) =>
+  viaServiceWrite<{ category: GradeCategory }, GradeCategory>("family", "/api/family/teacher/grade-categories", { method: "POST", body: input }, (w) => w.category, () => ok<GradeCategory>({ id: "demo", name: input.name, weight: input.weight }));
+export const deleteGradeCategory = (id: ID) =>
+  viaServiceWrite<unknown, { deleted: true }>("family", `/api/family/teacher/grade-categories/${encodeURIComponent(id)}`, { method: "DELETE" }, () => ({ deleted: true }), () => ok<{ deleted: true }>({ deleted: true }));
+export const listGradeAssignments = () =>
+  viaService<{ assignments: GradeAssignment[] }, GradeAssignment[]>("family", "/api/family/teacher/grade-assignments", (w) => w?.assignments ?? [], () => ok<GradeAssignment[]>([]));
+export const createGradeAssignment = (input: { title: string; categoryId?: ID | null; maxPoints?: number; dueDate?: string | null }) =>
+  viaServiceWrite<{ assignment: GradeAssignment }, GradeAssignment>("family", "/api/family/teacher/grade-assignments", { method: "POST", body: input }, (w) => w.assignment, () => ok<GradeAssignment>({ id: "demo", title: input.title, maxPoints: input.maxPoints ?? 100, status: "published" }));
+export const deleteGradeAssignment = (id: ID) =>
+  viaServiceWrite<unknown, { deleted: true }>("family", `/api/family/teacher/grade-assignments/${encodeURIComponent(id)}`, { method: "DELETE" }, () => ({ deleted: true }), () => ok<{ deleted: true }>({ deleted: true }));
+export const getAssignmentScores = (id: ID) =>
+  viaService<{ assignment: { id: ID; title: string; maxPoints: number }; scores: GradeScoreRow[] }, { assignment: { id: ID; title: string; maxPoints: number }; scores: GradeScoreRow[] }>(
+    "family", `/api/family/teacher/grade-assignments/${encodeURIComponent(id)}/scores`, (w) => w, () => ok({ assignment: { id, title: "", maxPoints: 100 }, scores: [] as GradeScoreRow[] }));
+export const saveAssignmentScores = (id: ID, scores: { learnerId: ID; pointsEarned: number | null; notes?: string }[]) =>
+  viaServiceWrite<{ saved: number }, { saved: number }>("family", `/api/family/teacher/grade-assignments/${encodeURIComponent(id)}/scores`, { method: "PUT", body: { scores } }, (w) => w, () => ok<{ saved: number }>({ saved: scores.length }));
+export const getPointsGradebook = () =>
+  viaService<PointsGradebook, PointsGradebook>("family", "/api/family/teacher/grades", (w) => w, () => ok<PointsGradebook>({ categories: [], learners: [] }));
+
 // Mastery gradebook across the roster (per-learner skill mastery pivoted by subject).
 export const getTeacherGradebook = () =>
   viaService<TeacherGradebook, TeacherGradebook>(

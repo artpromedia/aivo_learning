@@ -495,6 +495,31 @@ export interface TeacherGradebook {
   learners: TeacherGradebookLearner[];
 }
 
+// Points/letter-grade gradebook (family-svc /api/family/teacher/grade-* + /grades).
+export interface GradeCategory { id: ID; name: string; weight: number; sortOrder?: number }
+export interface GradeAssignment {
+  id: ID;
+  title: string;
+  categoryId?: ID | null;
+  maxPoints: number;
+  dueDate?: ISODate | null;
+  status: string;
+  scoredCount?: number;
+}
+export interface GradeScoreRow { learnerId: ID; name: string; pointsEarned: number | null; notes?: string | null }
+export interface PointsGradebookLearner {
+  learnerId: ID;
+  name: string;
+  categoryAverages: Record<string, number>;
+  weightedGrade: number;
+  letterGrade: string;
+  scoredCount: number;
+}
+export interface PointsGradebook {
+  categories: { id: ID; name: string; weight: number }[];
+  learners: PointsGradebookLearner[];
+}
+
 // ---------- admin ----------
 export interface Kpi { label: string; value: string; delta?: string; trend?: number[] }
 export interface AdminUser { id: ID; name: string; email: string; role: Role; tenant: string; lastActive: ISODate; status: "active" | "invited" | "suspended" }

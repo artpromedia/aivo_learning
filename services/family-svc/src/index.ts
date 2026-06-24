@@ -13,6 +13,7 @@ import { registerRecommendationRoutes } from "./routes/recommendations.js";
 import { registerIepRoutes } from "./routes/iep.js";
 import { registerEngagementRoutes } from "./routes/engagement.js";
 import { registerTeacherRoutes } from "./routes/teacher.js";
+import { registerTeacherGradebookRoutes } from "./routes/teacher-gradebook.js";
 import { registerTherapistRoutes } from "./routes/therapist.js";
 import { registerReportsRecsRoutes } from "./routes/reports-recs.js";
 import { registerTransitionRoutes } from "./routes/transition.js";
@@ -77,6 +78,7 @@ export async function buildApp() {
   await registerIepRoutes(app);
   await registerEngagementRoutes(app);
   await registerTeacherRoutes(app);
+  await registerTeacherGradebookRoutes(app);
   await registerTherapistRoutes(app);
   await registerReportsRecsRoutes(app);
   await registerTransitionRoutes(app);
