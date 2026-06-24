@@ -1133,6 +1133,23 @@ export const getDistrictIepLearners = () =>
     identityBackendUnavailable,
   );
 
+export interface DistrictIepEvaluation {
+  id: string;
+  status: string;
+  createdAt: string | null;
+  submittedAt: string | null;
+  learnerId: string;
+  learnerName: string;
+  gradeLevel: string | null;
+}
+export const getDistrictIepEvaluations = () =>
+  viaService<{ evaluations: DistrictIepEvaluation[] }, { evaluations: DistrictIepEvaluation[] }>(
+    "identity",
+    "/api/district/iep/evaluations-in-progress",
+    (w) => w,
+    identityBackendUnavailable,
+  );
+
 export interface DistrictIntervention {
   id: string;
   type: string;

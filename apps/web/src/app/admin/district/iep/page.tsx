@@ -55,9 +55,11 @@ export default function DistrictIepPage() {
   const tc = useTranslations("common");
   const sum = useResult(() => api.getDistrictIepSummary(), []);
   const lrn = useResult(() => api.getDistrictIepLearners(), []);
+  const ev = useResult(() => api.getDistrictIepEvaluations(), []);
 
   const s = sum.status === "success" ? sum.data : undefined;
   const learners = lrn.status === "success" ? lrn.data?.iepLearners ?? [] : [];
+  const evals = ev.status === "success" ? ev.data?.evaluations ?? [] : [];
 
   const tiles = s
     ? [
@@ -72,6 +74,7 @@ export default function DistrictIepPage() {
     : [];
 
   const COLS = "grid min-w-[820px] grid-cols-[1.6fr_0.7fr_1fr_1.2fr_1.1fr_1.1fr] gap-2.5";
+  const EVAL_COLS = "grid min-w-[640px] grid-cols-[1.8fr_0.7fr_1fr_1fr] gap-2.5";
 
   return (
     <div>
@@ -161,6 +164,51 @@ export default function DistrictIepPage() {
                   </div>
                 );
               })}
+            </div>
+          ))}
+      </div>
+
+      {/* evaluations in progress — the pipeline that precedes an IEP */}
+      <div className="mt-5 rounded-[18px] border border-default bg-card p-5 shadow-card">
+        <div className="mb-3.5 font-heading text-base font-bold text-ink">{t("evaluationsTitle")}</div>
+        {ev.status === "loading" && <Loading label={tc("states.loading")} card={false} />}
+        {ev.status === "error" && (
+          <ErrorState
+            onRetry={ev.reload}
+            retryLabel={tc("actions.tryAgain")}
+            onGetHelp={() => undefined}
+            helpLabel={tc("actions.getHelp")}
+          />
+        )}
+        {ev.status === "success" &&
+          (evals.length === 0 ? (
+            <EmptyState title={t("evaluationsTitle")} body={t("noEvaluations")} />
+          ) : (
+            <div className="overflow-x-auto">
+              <div
+                className={cn(
+                  EVAL_COLS,
+                  "border-b border-subtle py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint",
+                )}
+              >
+                <span>{t("learnerCol")}</span>
+                <span>{t("grade")}</span>
+                <span>{tcol("status")}</span>
+                <span>{t("submitted")}</span>
+              </div>
+              {evals.map((row) => (
+                <div key={row.id} className={cn(EVAL_COLS, "items-center border-b border-subtle py-3 last:border-0")}>
+                  <Link
+                    href={`/admin/district/learners/${row.learnerId}`}
+                    className="truncate text-[13.5px] font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    {row.learnerName}
+                  </Link>
+                  <span className="text-[13px] text-muted-strong">{row.gradeLevel ?? "—"}</span>
+                  <span className="text-[13px] text-muted-strong">{titleCase(row.status)}</span>
+                  <span className="text-[13px] text-muted-strong">{fmtDate(row.submittedAt ?? row.createdAt)}</span>
+                </div>
+              ))}
             </div>
           ))}
       </div>
