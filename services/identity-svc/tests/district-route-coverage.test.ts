@@ -35,6 +35,10 @@ const DISTRICT_ROUTES: Array<[string, string]> = [
   ["GET", "/api/district/analytics/cohorts"],
   ["GET", "/api/district/analytics/engagement"],
   ["GET", "/api/district/analytics/mastery"],
+  ["GET", "/api/district/iep/summary"],
+  ["GET", "/api/district/iep/learners"],
+  ["GET", "/api/district/iep/evaluations-in-progress"],
+  ["GET", "/api/district/interventions"],
 ];
 
 async function reachable(): Promise<boolean> {
