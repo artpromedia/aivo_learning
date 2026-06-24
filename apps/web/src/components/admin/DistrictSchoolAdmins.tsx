@@ -4,7 +4,11 @@ import * as React from "react";
 import { UserCog, AlertTriangle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as api from "@/lib/api";
-import type { SchoolAssignmentRow } from "@/lib/api";
+import type {
+  SchoolAssignmentRow,
+  DistrictStaffRow,
+  DistrictSchoolRow,
+} from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -12,6 +16,7 @@ import { EmptyState } from "@/components/states/EmptyState";
 import { Button } from "@/components/primitives/Button";
 import { Modal } from "@/components/primitives/Modal";
 import { useToast } from "@/components/primitives/Toast";
+import { SearchPicker } from "@/components/admin/SearchPicker";
 
 /**
  * District school-admin / SPED-lead assignment management page
@@ -59,25 +64,46 @@ export function DistrictSchoolAdmins() {
   }, [assignments]);
 
   const [addOpen, setAddOpen] = React.useState(false);
-  const [userId, setUserId] = React.useState("");
-  const [schoolId, setSchoolId] = React.useState("");
+  const [userPick, setUserPick] = React.useState<DistrictStaffRow | null>(null);
+  const [schoolPick, setSchoolPick] = React.useState<DistrictSchoolRow | null>(null);
   const [role, setRole] = React.useState<AssignableRole>("SCHOOL_ADMIN");
   const [adding, setAdding] = React.useState(false);
 
+  // Search fetchers wrap the existing district BFF endpoints. They're
+  // memoised so the SearchPicker's effect dependency stays stable
+  // across re-renders — otherwise it'd re-trigger debounce on every
+  // keystroke (loop).
+  const userSearch = React.useCallback(
+    async (q: string): Promise<import("@/lib/contracts/types").Result<DistrictStaffRow[]>> => {
+      const r = await api.listDistrictStaff({ page: 1, pageSize: 10, search: q });
+      if (r.status === "success") {
+        return { status: "success", data: r.data?.items ?? [] };
+      }
+      // Forward error envelope; only the generic param differs (Paged →
+      // bare array), the error shape is identical.
+      return { status: "error", error: r.error };
+    },
+    [],
+  );
+  const schoolSearch = React.useCallback(
+    (q: string) => api.listDistrictSchools(q),
+    [],
+  );
+
   const submitAdd = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (adding || !userId.trim() || !schoolId.trim()) return;
+    if (adding || !userPick || !schoolPick) return;
     setAdding(true);
     try {
       const r = await api.createSchoolAssignment({
-        userId: userId.trim(),
-        schoolId: schoolId.trim(),
+        userId: userPick.id,
+        schoolId: schoolPick.id,
         role,
       });
       if (r.status === "success") {
         toast(t("schoolAdminsAdded"), { tone: "success" });
-        setUserId("");
-        setSchoolId("");
+        setUserPick(null);
+        setSchoolPick(null);
         setAddOpen(false);
         res.reload();
       } else {
@@ -210,26 +236,75 @@ export function DistrictSchoolAdmins() {
             <label className="block text-[13px] font-bold text-ink">
               {t("schoolAdminsFieldUser")}
             </label>
-            <input
-              value={userId}
-              onChange={(e) => setUserId(e.target.value)}
-              required
-              className="mt-1 w-full rounded-[11px] border border-default bg-card px-3.5 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            />
+            <div className="mt-1">
+              <SearchPicker<DistrictStaffRow>
+                value={userPick}
+                onChange={setUserPick}
+                fetcher={userSearch}
+                rowKey={(u) => u.id}
+                renderRow={(u) => (
+                  <div className="flex flex-col">
+                    <span className="truncate font-bold text-ink">{u.name}</span>
+                    <span className="truncate text-xs text-muted-faint">
+                      {u.email} · {u.role.toLowerCase().replace(/_/g, " ")}
+                    </span>
+                  </div>
+                )}
+                renderSelected={(u) => (
+                  <span className="truncate">
+                    <span className="font-bold">{u.name}</span>
+                    <span className="ml-2 text-xs text-muted-faint">{u.email}</span>
+                  </span>
+                )}
+                placeholder={t("schoolAdminsFieldUserSearch")}
+                noResultsLabel={t("schoolAdminsPickerNoResults")}
+                searchingLabel={t("schoolAdminsPickerSearching")}
+                clearLabel={t("schoolAdminsPickerClear")}
+                required
+              />
+            </div>
             <p className="mt-1 text-xs text-muted-faint">
               {t("schoolAdminsFieldUserHelp")}
+            </p>
+            <p className="mt-1 text-[11px] text-muted-faint">
+              {t("schoolAdminsFieldUserMulti")}
             </p>
           </div>
           <div>
             <label className="block text-[13px] font-bold text-ink">
               {t("schoolAdminsFieldSchool")}
             </label>
-            <input
-              value={schoolId}
-              onChange={(e) => setSchoolId(e.target.value)}
-              required
-              className="mt-1 w-full rounded-[11px] border border-default bg-card px-3.5 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            />
+            <div className="mt-1">
+              <SearchPicker<DistrictSchoolRow>
+                value={schoolPick}
+                onChange={setSchoolPick}
+                fetcher={schoolSearch}
+                rowKey={(s) => s.id}
+                renderRow={(s) => (
+                  <div className="flex flex-col">
+                    <span className="truncate font-bold text-ink">{s.name}</span>
+                    <span className="truncate text-xs text-muted-faint">
+                      {[s.city, s.state].filter(Boolean).join(", ") || "—"}
+                    </span>
+                  </div>
+                )}
+                renderSelected={(s) => (
+                  <span className="truncate">
+                    <span className="font-bold">{s.name}</span>
+                    {(s.city || s.state) && (
+                      <span className="ml-2 text-xs text-muted-faint">
+                        {[s.city, s.state].filter(Boolean).join(", ")}
+                      </span>
+                    )}
+                  </span>
+                )}
+                placeholder={t("schoolAdminsFieldSchoolSearch")}
+                noResultsLabel={t("schoolAdminsPickerNoResults")}
+                searchingLabel={t("schoolAdminsPickerSearching")}
+                clearLabel={t("schoolAdminsPickerClear")}
+                required
+              />
+            </div>
             <p className="mt-1 text-xs text-muted-faint">
               {t("schoolAdminsFieldSchoolHelp")}
             </p>
@@ -256,7 +331,12 @@ export function DistrictSchoolAdmins() {
             >
               {tcommon("actions.cancel")}
             </Button>
-            <Button type="submit" variant="dark" size="sm" disabled={adding}>
+            <Button
+              type="submit"
+              variant="dark"
+              size="sm"
+              disabled={adding || !userPick || !schoolPick}
+            >
               {adding ? t("schoolAdminsAdding") : t("schoolAdminsAdd")}
             </Button>
           </div>
