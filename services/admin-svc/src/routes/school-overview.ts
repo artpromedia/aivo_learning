@@ -17,14 +17,32 @@ import {
   users,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
-import { and, count, desc, eq, gte, isNull } from "drizzle-orm";
+import { and, count, desc, eq, gte, isNotNull, isNull, asc, lt } from "drizzle-orm";
 import { utcDayKey } from "../lib/usage-trends.js";
 
 /** Window used for the term-progress trend + completion rate. */
 const TERM_WINDOW_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
+/**
+ * SPED workspace (SCHOOL-SPED-001/002): early-warning window for annual IEP
+ * reviews. Any review due within this many days — plus anything already
+ * overdue (negative days-until) — is surfaced so a SPED lead can schedule
+ * meetings before the legal deadline lapses.
+ */
+const UPCOMING_REVIEW_WINDOW_DAYS = 120;
+/** Cap on the number of upcoming reviews returned per request. */
+const UPCOMING_REVIEW_LIMIT = 10;
 
-const ALLOWED_ROLES = new Set(["SCHOOL_ADMIN", "DISTRICT_ADMIN", "PLATFORM_ADMIN"]);
+const ALLOWED_ROLES = new Set([
+  "SCHOOL_ADMIN",
+  // SPED leads (school-scoped special-education administrators) consume the
+  // same school-overview read model to power the SPED workspace
+  // (`/admin/school/sped`, SCHOOL-SPED-001). Read-only — every mutation
+  // route in admin-svc still admits SCHOOL_ADMIN-only.
+  "SPED_LEAD",
+  "DISTRICT_ADMIN",
+  "PLATFORM_ADMIN",
+]);
 
 /**
  * Functioning level → display label + stable ordering. This is the real,
@@ -99,6 +117,10 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
       termSince.setUTCHours(0, 0, 0, 0);
       const thirtyDaysAgo = new Date(now.getTime() - 30 * DAY_MS);
       const todayKey = utcDayKey(now);
+      // Upcoming IEP review window: surface anything in the next 120 days
+      // PLUS anything already overdue. 120 ≈ 4 months which is the early-
+      // warning window most SPED teams plan annual reviews against.
+      const reviewWindowEnd = new Date(now.getTime() + UPCOMING_REVIEW_WINDOW_DAYS * DAY_MS);
 
       const [
         learnerRows,
@@ -110,6 +132,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         [iepGoalRow],
         assignmentRows,
         importRows,
+        upcomingReviewRows,
       ] = await Promise.all([
         db
           .select({
@@ -186,6 +209,42 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
           .where(eq(learnerImportJobs.schoolId, schoolId))
           .orderBy(desc(learnerImportJobs.createdAt))
           .limit(6),
+        // Upcoming IEP review deadlines (SCHOOL-SPED-001 / Inc 26):
+        // every learner in this tenant whose IEP profile has a real
+        // reviewDate within the early-warning window (or overdue). Joined
+        // to learners so we can show the name; ordered earliest-first so
+        // overdue reviews land at the top of the SPED workspace. Cap to
+        // UPCOMING_REVIEW_LIMIT — the SPED workspace surface, not a
+        // search interface; the full list lives in the per-learner IEP
+        // view.
+        db
+          .select({
+            learnerId: iepProfiles.learnerId,
+            learnerName: learners.name,
+            reviewDate: iepProfiles.reviewDate,
+            lifecycleState: iepProfiles.lifecycleState,
+          })
+          .from(iepProfiles)
+          .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
+          .where(
+            and(
+              eq(learners.tenantId, schoolId),
+              isNotNull(iepProfiles.reviewDate),
+              // Active IEPs only — archived/draft don't have legal
+              // review obligations.
+              eq(iepProfiles.lifecycleState, "finalised"),
+              // Anything due in the next N days OR already overdue
+              // (the < condition catches the upper bound; overdue rows
+              // are naturally below `now`).
+              gte(iepProfiles.reviewDate, new Date(now.getTime() - 365 * DAY_MS)),
+              // Upper bound: stop fetching reviews more than ~4 months
+              // out so the planner doesn't scan a year of future rows
+              // when only the imminent ones matter.
+              lt(iepProfiles.reviewDate, reviewWindowEnd),
+            ),
+          )
+          .orderBy(asc(iepProfiles.reviewDate))
+          .limit(UPCOMING_REVIEW_LIMIT * 2),
       ]);
 
       const teacherMap = new Map<string, string>(
@@ -357,6 +416,46 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         };
       });
 
+      // Upcoming IEP reviews (SCHOOL-SPED-001 / Inc 26). Compute
+      // `daysUntilReview` server-side so the client doesn't have to
+      // re-implement timezone handling; negative values are overdue.
+      const upcomingIepReviews = (
+        upcomingReviewRows as Array<{
+          learnerId: string;
+          learnerName: string;
+          reviewDate: Date | string | null;
+          lifecycleState: string;
+        }>
+      )
+        .map((r) => {
+          const reviewDate = r.reviewDate instanceof Date
+            ? r.reviewDate
+            : r.reviewDate
+              ? new Date(r.reviewDate)
+              : null;
+          if (!reviewDate) return null;
+          const daysUntilReview = Math.round(
+            (reviewDate.getTime() - now.getTime()) / DAY_MS,
+          );
+          return {
+            learnerId: r.learnerId,
+            learnerName: r.learnerName,
+            reviewDate: reviewDate.toISOString(),
+            daysUntilReview,
+            overdue: daysUntilReview < 0,
+          };
+        })
+        .filter(
+          (r): r is {
+            learnerId: string;
+            learnerName: string;
+            reviewDate: string;
+            daysUntilReview: number;
+            overdue: boolean;
+          } => r !== null,
+        )
+        .slice(0, UPCOMING_REVIEW_LIMIT);
+
       return {
         schoolId,
         generatedAt: now.toISOString(),
@@ -375,6 +474,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         classes,
         rostering,
         recentImports,
+        upcomingIepReviews,
       };
     },
   );

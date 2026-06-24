@@ -127,6 +127,7 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     // principal-only items (notifications, learner import) remain school_admin-
     // only so a SPED lead doesn't see actions they cannot authorize.
     { key: "admin.nav.classes", href: "/admin/school/classes", icon: NotebookPen, roles: ["school_admin", "sped_lead"] },
+    { key: "admin.nav.sped", href: "/admin/school/sped", icon: ClipboardCheck, roles: ["school_admin", "sped_lead"] },
     { key: "admin.nav.staff", href: "/admin/school/staff", icon: Users, roles: ["school_admin"] },
     { key: "admin.nav.reports", href: "/admin/school/reports", icon: FileBarChart, roles: ["school_admin", "sped_lead"] },
     { key: "admin.nav.notifications", href: "/admin/school/notifications", icon: Bell, roles: ["school_admin"] },
