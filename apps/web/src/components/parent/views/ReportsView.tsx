@@ -13,7 +13,7 @@ import {
   Mail,
   type LucideIcon,
 } from "lucide-react";
-import type { Report } from "@/lib/contracts/types";
+import type { Report, MasteryMap, IEP, LessonRun } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
@@ -39,6 +39,79 @@ function tabOf(type: Report["type"]): Tab {
   if (type === "progress") return "progress";
   if (type === "iep") return "iep";
   return "custom";
+}
+
+/**
+ * Build the downloadable report body from the learner's REAL data domains the
+ * page already loads (mastery / IEP / lessons), tailored to the report type —
+ * so "View" produces an actual report instead of a title-and-date stub.
+ */
+function buildReportLines(
+  r: Report,
+  ctx: {
+    name: string;
+    typeLabel: string;
+    typeDesc: string;
+    generatedLabel: string;
+    mastery?: MasteryMap;
+    iep?: IEP;
+    lessons?: LessonRun[];
+  },
+): string[] {
+  const lines: string[] = [
+    `${ctx.typeLabel} — ${ctx.name}`,
+    ctx.typeDesc,
+    `${ctx.generatedLabel}: ${formatDate(r.generatedAt)}`,
+    "",
+  ];
+
+  const showsMastery = r.type === "progress" || r.type === "subject" || r.type === "assessment";
+  if (showsMastery) {
+    if (ctx.mastery) {
+      const m = ctx.mastery;
+      const delta = `${m.deltaPct >= 0 ? "+" : ""}${m.deltaPct}%`;
+      lines.push(
+        `Overall mastery: ${m.overallPct}% (${delta} vs prior period)`,
+        `Skills tracked: ${m.skills.length}`,
+        "",
+        "By subject:",
+        ...(m.bySubject.length
+          ? m.bySubject.map((s) => `  - ${s.subject}: ${s.pct}% (${s.level})`)
+          : ["  (no subject data yet)"]),
+      );
+    } else {
+      lines.push("Mastery data is not available yet.");
+    }
+  }
+
+  if (r.type === "progress" && ctx.lessons) {
+    const done = ctx.lessons.filter((l) => l.status === "completed").length;
+    lines.push("", `Lessons completed: ${done} of ${ctx.lessons.length}`);
+    const recent = ctx.lessons.slice(0, 5).map((l) => `  - ${l.title} (${l.status.replace(/_/g, " ")})`);
+    if (recent.length) lines.push("Recent lessons:", ...recent);
+  }
+
+  if (r.type === "iep" || r.type === "therapy") {
+    if (ctx.iep) {
+      const iep = ctx.iep;
+      lines.push(
+        `Active accommodations: ${iep.acceptedAccommodations.length}`,
+        ...iep.acceptedAccommodations.map((a) => `  - ${a}`),
+        "",
+        "Goals:",
+        ...(iep.goals.length
+          ? iep.goals.map(
+              (g) =>
+                `  - ${g.title}: ${g.progressPct}% (${g.status.replace(/_/g, " ")}), ${g.sessionsDone}/${g.sessionsTotal} sessions`,
+            )
+          : ["  (no goals on file)"]),
+      );
+    } else {
+      lines.push("IEP data is not available yet.");
+    }
+  }
+
+  return lines;
 }
 
 export function ReportsView() {
@@ -182,11 +255,15 @@ export function ReportsView() {
                         downloadPdf(
                           `${r.title.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.pdf`,
                           r.title,
-                          [
-                            `${t(`reportType.${r.type}`)} — ${name}`,
-                            t(`reportDesc.${r.type}`),
-                            `${t("generated")}: ${formatDate(r.generatedAt)}`,
-                          ],
+                          buildReportLines(r, {
+                            name,
+                            typeLabel: t(`reportType.${r.type}`),
+                            typeDesc: t(`reportDesc.${r.type}`),
+                            generatedLabel: t("generated"),
+                            mastery: mastery.data,
+                            iep: iep.data,
+                            lessons: lessons.data,
+                          }),
                         )
                       }
                       className="shrink-0 rounded-[10px] border border-subtle bg-card px-[18px] py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
