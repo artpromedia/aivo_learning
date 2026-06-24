@@ -1103,7 +1103,10 @@
         "status": {
           "contributed": "Contributed",
           "accepted": "On the team",
-          "invited": "Invited"
+          "invited": "Invited",
+          "expired": "Expired",
+          "revoked": "Removed",
+          "declined": "Declined"
         },
         "role": {
           "teacher": "Teacher",
@@ -2296,6 +2299,9 @@
       "stageContributed": "Shared input · {date}",
       "stageAccepted": "Joined · {date}",
       "stageInvited": "Invitation sent · waiting to join",
+      "stageExpired": "Invitation expired · resend to try again",
+      "stageRevoked": "Access removed",
+      "stageDeclined": "Invitation declined",
       "emptyTitle": "No teammates yet",
       "emptyBody": "Invite a teacher, caregiver, or therapist to support {learner} together.",
       "removeTitle": "Remove {name}?",

@@ -85,7 +85,18 @@ export interface MembersWire {
   therapists?: (MemberRow & { therapistEmail?: string })[];
 }
 function memberStatus(s?: string): TeamMember["status"] {
-  return s === "ACCEPTED" ? "accepted" : "invited";
+  switch (s) {
+    case "ACCEPTED":
+      return "accepted";
+    case "REVOKED":
+      return "revoked";
+    case "DECLINED":
+      return "declined";
+    case "EXPIRED":
+      return "expired";
+    default:
+      return "invited"; // PENDING (and any unknown) reads as a pending invite
+  }
 }
 function nameFromEmail(email: string): string {
   return email.split("@")[0] || "Member";
