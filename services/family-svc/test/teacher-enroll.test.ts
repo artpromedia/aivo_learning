@@ -21,11 +21,13 @@ async function bootstrap() {
   const { createDb } = await import("@aivo/db");
   const { initKeys } = await import("@aivo/security");
   const { registerCollaborationRoutes } = await import("../src/routes/collaboration.js");
+  const { registerTeacherRoutes } = await import("../src/routes/teacher.js");
   await initKeys();
   const db = createDb(process.env.DATABASE_URL!);
   const app = Fastify({ logger: false });
   (app as any).db = db;
   await registerCollaborationRoutes(app);
+  await registerTeacherRoutes(app);
   await app.ready();
   return { app, db };
 }
@@ -111,6 +113,17 @@ test("teacher → enroll learner: creates learner + pending parent + classroom +
     const entry = roster.find((r) => r.learnerId === body.learner.id);
     assert.ok(entry, "enrolled learner appears on the roster");
     assert.equal(entry.source, "classroom");
+
+    // 5. The learner also appears in the main students composite (which now unifies
+    //    classroom enrollments with parent-invite links).
+    const studentsRes = await app.inject({
+      method: "GET",
+      url: "/api/family/teacher/students",
+      headers: { authorization: `Bearer ${teacherToken}` },
+    });
+    assert.equal(studentsRes.statusCode, 200, studentsRes.body);
+    const students = studentsRes.json() as any[];
+    assert.ok(students.find((s) => s.id === body.learner.id), "enrolled learner appears in /students");
   } finally {
     // Cleanup in FK order: enrollments + invites → classrooms → learners → schools → users → tenant.
     const teacherClassrooms = await db.select({ id: classrooms.id }).from(classrooms).where(eq(classrooms.teacherId, teacher.id));

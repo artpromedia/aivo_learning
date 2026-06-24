@@ -1,6 +1,6 @@
 import { FastifyInstance } from "fastify";
-import { eq, and } from "drizzle-orm";
-import { learnerTeachers, learners, brainStates, iepGoals } from "@aivo/db";
+import { eq, and, isNull } from "drizzle-orm";
+import { learnerTeachers, learners, brainStates, iepGoals, classrooms, classroomEnrollments } from "@aivo/db";
 import { authenticateRequest } from "../auth.js";
 import { storeSyllabus } from "../lib/syllabus-storage.js";
 
@@ -32,12 +32,22 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
   const db = (app as unknown as { db: ReturnType<typeof import("@aivo/db").createDb> }).db;
 
   async function roster(teacherSub: string) {
+    // Unified set: parent-invited links (learner_teachers ACCEPTED) + district classroom
+    // enrollments (classroom_enrollments for the teacher's classrooms), deduped — same
+    // sources as GET /api/teacher/roster, so a learner enrolled via /api/teacher/enroll
+    // appears here too, not only in the source-badge roster.
     const links = await db
       .select({ learnerId: learnerTeachers.learnerId })
       .from(learnerTeachers)
       .where(and(eq(learnerTeachers.teacherUserId, teacherSub), eq(learnerTeachers.status, "ACCEPTED")));
+    const enrolled = await db
+      .select({ learnerId: classroomEnrollments.learnerId })
+      .from(classroomEnrollments)
+      .innerJoin(classrooms, eq(classroomEnrollments.classroomId, classrooms.id))
+      .where(and(eq(classrooms.teacherId, teacherSub), isNull(classroomEnrollments.removedAt)));
+    const learnerIds = Array.from(new Set([...links, ...enrolled].map((r) => r.learnerId)));
     const out = [];
-    for (const { learnerId } of links) {
+    for (const learnerId of learnerIds) {
       const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
       if (!learner) continue;
       const [brain] = await db.select({ masteryLevels: brainStates.masteryLevels }).from(brainStates).where(eq(brainStates.learnerId, learnerId)).limit(1);
