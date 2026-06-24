@@ -98,6 +98,7 @@ export const collaborationByLearnerIdInviteTeacherSchema = {
     200: passthroughObject,
     201: passthroughObject,
     400: errorResponse,
+    402: errorResponse,
     403: errorResponse,
     404: errorResponse,
     409: errorResponse,
@@ -120,6 +121,7 @@ export const collaborationByLearnerIdInviteCaregiverSchema = {
     200: passthroughObject,
     201: passthroughObject,
     400: errorResponse,
+    402: errorResponse,
     403: errorResponse,
     404: errorResponse,
     409: errorResponse,
@@ -142,6 +144,7 @@ export const collaborationByLearnerIdInviteTherapistSchema = {
     200: passthroughObject,
     201: passthroughObject,
     400: errorResponse,
+    402: errorResponse,
     403: errorResponse,
     404: errorResponse,
     409: errorResponse,
@@ -245,6 +248,15 @@ export const getCollaborationPendingInvitesSchema = {
   response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse },
 } as const;
 
+export const collaborationDeclineInviteSchema = {
+  tags: ["Family"],
+  operationId: "collaborationDeclineInvite",
+  summary: "POST /api/family/collaboration/decline-invite",
+  // Optional single-use token (decline one invite); absent ⇒ decline every
+  // pending invite for the caller's verified address. Body is not required.
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse },
+} as const;
+
 // Sprint 3 (invite-flows): teacher → parent invites.
 export const collaborationInviteParentSchema = {
   tags: ["Family"],
@@ -255,6 +267,7 @@ export const collaborationInviteParentSchema = {
     200: passthroughObject,
     201: passthroughObject,
     400: errorResponse,
+    402: errorResponse,
     403: errorResponse,
     404: errorResponse,
     409: errorResponse,

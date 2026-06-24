@@ -19,6 +19,8 @@ import {
   classrooms,
   classroomEnrollments,
   schools,
+  tenants,
+  subscriptions,
   withTenantContext,
   withoutTenantContext,
   type TenantTransaction,
@@ -46,6 +48,7 @@ import {
   getCollaborationByLearnerIdBrainTherapistSchema,
   getCollaborationConnectedLearnersSchema,
   collaborationAcceptInviteSchema,
+  collaborationDeclineInviteSchema,
   getCollaborationPendingInvitesSchema,
   collaborationInviteParentSchema,
   collaborationInviteParentResendSchema,
@@ -332,6 +335,33 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
     }).catch(() => false);
   };
 
+  // Phase 1 (BIZ-1): a B2C family must hold an active/trialing subscription to
+  // bring a teacher/caregiver/therapist onto a learner's team (the parent-led
+  // flow is: subscribe, then invite). B2B tenants are entitled via their
+  // district/school contract — never gated here. Reads in tenant context.
+  const b2cTenantEntitledToInvite = async (claims: AuthUser): Promise<boolean> => {
+    if (!isUuid(claims.tenantId)) return false;
+    return scoped(claims, async (tx) => {
+      const [t] = await tx
+        .select({ type: tenants.type })
+        .from(tenants)
+        .where(eq(tenants.id, claims.tenantId))
+        .limit(1);
+      if (!t) return false;
+      if (t.type !== "B2C_FAMILY") return true; // contract-entitled
+      const subs = await tx
+        .select({ stripeStatus: subscriptions.stripeStatus, status: subscriptions.status })
+        .from(subscriptions)
+        .where(eq(subscriptions.tenantId, claims.tenantId));
+      return subs.some((s) => {
+        const ss = (s.stripeStatus || "").toLowerCase();
+        // trialing/active are always entitled; past_due keeps grace access.
+        if (ss) return ss === "trialing" || ss === "active" || ss === "past_due";
+        return s.status === "ACTIVE"; // legacy pre-Stripe rows
+      });
+    }).catch(() => false);
+  };
+
   app.get(
     "/api/family/collaboration/:learnerId/members",
     { schema: getCollaborationByLearnerIdMembersSchema },
@@ -551,6 +581,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
       if (!isParent) return reply.code(403).send({ error: "Only parents can invite team members" });
 
+      if (!(await b2cTenantEntitledToInvite(claims))) {
+        return reply
+          .code(402)
+          .send({ error: "An active AIVO subscription is required to invite team members." });
+      }
+
       const rl = checkInviteRateLimit(claims.sub);
       if (!rl.ok) {
         return reply
@@ -644,6 +680,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
       if (!isParent) return reply.code(403).send({ error: "Only parents can invite team members" });
 
+      if (!(await b2cTenantEntitledToInvite(claims))) {
+        return reply
+          .code(402)
+          .send({ error: "An active AIVO subscription is required to invite team members." });
+      }
+
       const rl = checkInviteRateLimit(claims.sub);
       if (!rl.ok) {
         return reply
@@ -735,6 +777,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const { learnerId } = request.params as LearnerId;
       const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
       if (!isParent) return reply.code(403).send({ error: "Only parents can invite team members" });
+
+      if (!(await b2cTenantEntitledToInvite(claims))) {
+        return reply
+          .code(402)
+          .send({ error: "An active AIVO subscription is required to invite team members." });
+      }
 
       const rl = checkInviteRateLimit(claims.sub);
       if (!rl.ok) {
@@ -1486,6 +1534,117 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         });
       }
       return { accepted, count: accepted.length };
+    },
+  );
+
+  // Decline an invitation — symmetric to accept-invite. Only a caller who has
+  // VERIFIED the invited address may decline it; with a token we decline just
+  // that invite, otherwise every pending invite for the address. Lets a parent
+  // see a definitive "declined" instead of a stuck "pending".
+  app.post(
+    "/api/family/collaboration/decline-invite",
+    { schema: collaborationDeclineInviteSchema },
+    async (request, reply) => {
+      const claims = await authenticateRequest(request, reply);
+      if (!claims) return;
+
+      const userEmail = (claims.email || "").trim().toLowerCase();
+      if (!userEmail) return reply.code(400).send({ error: "User email not found in token" });
+      if (!(await callerEmailVerified(claims))) {
+        return reply
+          .code(403)
+          .send({ error: "Verify your email address before responding to invitations." });
+      }
+
+      const rawToken = ((request.body as { token?: string } | null)?.token || "").trim();
+      const tokenHash = rawToken ? hashInviteToken(rawToken) : null;
+      const declined: { role: string; learnerId: string }[] = [];
+      const now = new Date();
+
+      const pendingTeacher = await db
+        .select()
+        .from(learnerTeachers)
+        .where(
+          and(
+            eq(learnerTeachers.teacherEmail, userEmail),
+            eq(learnerTeachers.status, "PENDING"),
+            ...(tokenHash ? [eq(learnerTeachers.tokenHash, tokenHash)] : []),
+          ),
+        );
+      for (const row of pendingTeacher) {
+        await db
+          .update(learnerTeachers)
+          .set({ status: "DECLINED", updatedAt: now })
+          .where(eq(learnerTeachers.id, row.id));
+        declined.push({ role: "teacher", learnerId: row.learnerId });
+      }
+
+      const pendingCaregiver = await db
+        .select()
+        .from(learnerCaregivers)
+        .where(
+          and(
+            eq(learnerCaregivers.caregiverEmail, userEmail),
+            eq(learnerCaregivers.status, "PENDING"),
+            ...(tokenHash ? [eq(learnerCaregivers.tokenHash, tokenHash)] : []),
+          ),
+        );
+      for (const row of pendingCaregiver) {
+        await db
+          .update(learnerCaregivers)
+          .set({ status: "DECLINED", updatedAt: now })
+          .where(eq(learnerCaregivers.id, row.id));
+        declined.push({ role: "caregiver", learnerId: row.learnerId });
+      }
+
+      const pendingTherapist = await db
+        .select()
+        .from(learnerTherapists)
+        .where(
+          and(
+            eq(learnerTherapists.therapistEmail, userEmail),
+            eq(learnerTherapists.status, "PENDING"),
+            ...(tokenHash ? [eq(learnerTherapists.tokenHash, tokenHash)] : []),
+          ),
+        );
+      for (const row of pendingTherapist) {
+        await db
+          .update(learnerTherapists)
+          .set({ status: "DECLINED", updatedAt: now })
+          .where(eq(learnerTherapists.id, row.id));
+        declined.push({ role: "therapist", learnerId: row.learnerId });
+      }
+
+      // teacher → parent invites: only the targeted parent may decline.
+      const pendingTeacherParent = await db
+        .select()
+        .from(teacherParentInvites)
+        .where(
+          and(
+            eq(teacherParentInvites.parentEmail, userEmail),
+            eq(teacherParentInvites.status, "PENDING"),
+            ...(tokenHash ? [eq(teacherParentInvites.tokenHash, tokenHash)] : []),
+          ),
+        );
+      for (const row of pendingTeacherParent) {
+        await db
+          .update(teacherParentInvites)
+          .set({ status: "DECLINED" })
+          .where(eq(teacherParentInvites.id, row.id));
+        declined.push({ role: "teacher_parent", learnerId: row.learnerId });
+      }
+
+      if (declined.length > 0) {
+        await emitFamilyAudit({
+          db,
+          request,
+          eventType: "TEAM_INVITE_DECLINED",
+          tenantId: claims.tenantId || null,
+          learnerId: declined[0].learnerId,
+          details: { declined },
+        });
+      }
+      return { declined, count: declined.length };
     },
   );
 

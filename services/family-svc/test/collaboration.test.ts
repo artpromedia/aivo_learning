@@ -51,7 +51,7 @@ test(
   { skip: SKIP },
   async () => {
     const { app, db, teardown } = await bootstrap();
-    const { tenants, users, learners, learnerTeachers, learnerCaregivers, learnerTherapists, brainInsights } =
+    const { tenants, users, learners, learnerTeachers, learnerCaregivers, learnerTherapists, brainInsights, subscriptions } =
       await import("@aivo/db");
     const { eq } = await import("drizzle-orm");
     const stamp = Date.now();
@@ -86,6 +86,11 @@ test(
         name: "Robin Cedar",
       } as any)
       .returning();
+
+    // A B2C family must hold an active subscription to invite team members.
+    await db
+      .insert(subscriptions)
+      .values({ tenantId: tenantA.id, userId: parentA.id, plan: "family", stripeStatus: "active" } as any);
 
     try {
       const parentAToken = await tokenFor({
@@ -250,6 +255,7 @@ test(
       try {
         const { teacherAssessments } = await import("@aivo/db");
         await db.delete(teacherAssessments).where(eq(teacherAssessments.learnerId, learner.id));
+        await db.delete(subscriptions).where(eq(subscriptions.tenantId, tenantA.id));
         await db.delete(brainInsights).where(eq(brainInsights.learnerId, learner.id));
         await db.delete(learnerTherapists).where(eq(learnerTherapists.tenantId, tenantA.id));
         await db.delete(learnerCaregivers).where(eq(learnerCaregivers.tenantId, tenantA.id));
@@ -272,7 +278,7 @@ test(
   { skip: SKIP },
   async () => {
     const { app, db, teardown } = await bootstrap();
-    const { tenants, users, learners, learnerTeachers } = await import("@aivo/db");
+    const { tenants, users, learners, learnerTeachers, subscriptions } = await import("@aivo/db");
     const { eq } = await import("drizzle-orm");
     const stamp = Date.now();
 
@@ -298,6 +304,9 @@ test(
       .insert(learners)
       .values({ tenantId: tenant.id, userId: learnerUser.id, parentId: parent.id, name: "Sky Birch" } as any)
       .returning();
+    await db
+      .insert(subscriptions)
+      .values({ tenantId: tenant.id, userId: parent.id, plan: "family", stripeStatus: "active" } as any);
 
     const teacherEmail = `sec1-teacher-${stamp}@test.local`;
     try {
@@ -365,6 +374,7 @@ test(
       assert.equal(rows[0].teacherUserId, attacker.id);
     } finally {
       await db.delete(learnerTeachers).where(eq(learnerTeachers.tenantId, tenant.id));
+      await db.delete(subscriptions).where(eq(subscriptions.tenantId, tenant.id));
       await db.delete(learners).where(eq(learners.tenantId, tenant.id));
       await db.delete(users).where(eq(users.tenantId, tenant.id));
       await db.delete(tenants).where(eq(tenants.id, tenant.id));
