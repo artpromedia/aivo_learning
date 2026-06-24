@@ -1187,6 +1187,55 @@ export const listSchoolClassrooms = (schoolId: string, params: { grade?: string 
     (w) => w.classrooms ?? [],
     adminBackendUnavailable,
   );
+
+// School reports catalog + parameterized run (admin-svc). NOTE: the backend
+// tags every report `estimated: true` until source-of-record tables land — the
+// UI must surface that flag, never present these rows as authoritative.
+export interface SchoolReportParam {
+  name: string;
+  type: "string" | "date" | "integer" | "boolean";
+  required: boolean;
+  description: string;
+}
+export interface SchoolReportDef {
+  id: string;
+  name: string;
+  description: string;
+  estimated: boolean;
+  params: SchoolReportParam[];
+}
+export const getSchoolReports = (schoolId: string) =>
+  viaService<{ reports: SchoolReportDef[] }, { reports: SchoolReportDef[] }>(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/reports`,
+    (w) => w,
+    adminBackendUnavailable,
+  );
+
+export interface SchoolReportResult {
+  reportId: string;
+  schoolId: string;
+  generatedAt: string;
+  /** "estimated" until a report reads from a source-of-record table. */
+  dataSource: string;
+  estimated: boolean;
+  params: Record<string, unknown>;
+  columns: string[];
+  rows: Record<string, unknown>[];
+  total: number;
+}
+export const runSchoolReport = (
+  schoolId: string,
+  reportId: string,
+  params: Record<string, unknown>,
+) =>
+  viaServiceWrite<SchoolReportResult, SchoolReportResult>(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/reports/${encodeURIComponent(reportId)}/run`,
+    { method: "POST", body: params },
+    (w) => w,
+    adminBackendUnavailable,
+  );
 export const runReports = (tid: ID) =>
   viaServiceWrite<{ started: boolean; count?: number }, { started: true }>(
     "reports", "/api/reports/run-all", { method: "POST", body: { tenantId: tid } },
