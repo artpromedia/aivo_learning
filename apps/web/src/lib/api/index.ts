@@ -1133,6 +1133,26 @@ export const getDistrictIepLearners = () =>
     identityBackendUnavailable,
   );
 
+export interface DistrictIntervention {
+  id: string;
+  type: string;
+  /** MTSS / RTI tier (1 universal, 2 targeted, 3 intensive). */
+  tier: number;
+  description: string | null;
+  startDate: string | null;
+  endDate: string | null;
+  status: string;
+  learnerId: string;
+  learnerName: string;
+}
+export const getDistrictInterventions = () =>
+  viaService<{ interventions: DistrictIntervention[] }, { interventions: DistrictIntervention[] }>(
+    "identity",
+    "/api/district/interventions",
+    (w) => w,
+    identityBackendUnavailable,
+  );
+
 // ---------- school console (admin-svc /admin/schools/:id/*, school-scoped) ----------
 export interface SchoolClassroomRow {
   id: string;

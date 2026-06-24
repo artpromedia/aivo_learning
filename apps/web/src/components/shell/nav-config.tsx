@@ -11,6 +11,7 @@ import {
   Settings,
   ClipboardList,
   ClipboardCheck,
+  LifeBuoy,
   Target,
   TrendingUp,
   Lightbulb,
@@ -106,6 +107,7 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.activity", href: "/admin/district/activity", icon: ClipboardList, roles: ["district_admin"] },
     { key: "admin.nav.analytics", href: "/admin/district/analytics", icon: TrendingUp, roles: ["district_admin"] },
     { key: "admin.nav.compliance", href: "/admin/district/iep", icon: ClipboardCheck, roles: ["district_admin"] },
+    { key: "admin.nav.interventions", href: "/admin/district/interventions", icon: LifeBuoy, roles: ["district_admin"] },
     // School-admin console (scoped to the caller's school by the backend).
     { key: "admin.nav.classes", href: "/admin/school/classes", icon: NotebookPen, roles: ["school_admin"] },
   ],
