@@ -5,12 +5,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
-import { NAV, type NavGroup, type NavItem } from "./nav-config";
+import type { Role } from "@/lib/contracts/types";
+import { navItemsForRole, type NavGroup } from "./nav-config";
 
-export function Sidebar({ navGroup, items: itemsProp }: { navGroup: NavGroup; items?: NavItem[] }) {
+export function Sidebar({ navGroup, role }: { navGroup: NavGroup; role: Role }) {
   const t = useTranslations();
   const pathname = usePathname();
-  const items = itemsProp ?? NAV[navGroup];
+  const items = navItemsForRole(navGroup, role);
 
   return (
     <aside className="hidden w-[256px] shrink-0 flex-col border-r border-default bg-card lg:flex">
