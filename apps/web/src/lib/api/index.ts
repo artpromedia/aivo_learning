@@ -612,6 +612,21 @@ export const listTeacherRoster = () =>
         })),
       ),
   );
+// Track 1 (district): a teacher adds a NEW student to their class and invites the parent in
+// one action → family-svc creates the learner (with a pending parent from parentEmail),
+// enrolls it in the teacher's classroom, and emails the parent. The learner then appears on
+// listTeacherRoster() with source "classroom".
+export const enrollLearner = (input: { learnerName: string; gradeLevel?: string; parentEmail: string }) =>
+  viaServiceWrite<
+    { learner: { id: string; name: string }; invite: { id: string; parentEmail: string } },
+    { learner: { id: string; name: string }; invite: { id: string; parentEmail: string } }
+  >(
+    "family",
+    "/api/teacher/enroll",
+    { method: "POST", body: input },
+    (w) => w,
+    () => ok({ learner: { id: "demo", name: input.learnerName }, invite: { id: "demo", parentEmail: input.parentEmail } }),
+  );
 // Track 2 entry point: invites addressed to the signed-in user's email (by family-svc).
 export const listPendingInvites = () =>
   viaService<{ invites: PendingInvite[] }, PendingInvite[]>(

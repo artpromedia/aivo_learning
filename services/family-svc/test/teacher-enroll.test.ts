@@ -1,0 +1,128 @@
+/**
+ * Sprint 6 (invite-flows) — Track 1: teacher enrolls a learner.
+ *
+ * Exercises POST /api/teacher/enroll end-to-end against a real Postgres:
+ *   1. A district teacher (no pre-existing learner) enrolls a new student,
+ *      supplying the parent's email.
+ *   2. The learner + a PENDING parent user are created, the learner is enrolled
+ *      in the teacher's (auto-created) classroom, and a teacher_parent_invite is
+ *      issued.
+ *   3. GET /api/teacher/roster returns the new learner with source "classroom".
+ *
+ * Skips when DATABASE_URL is not set — matches the sibling invite-flow tests.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+const SKIP = !process.env.DATABASE_URL;
+
+async function bootstrap() {
+  const Fastify = (await import("fastify")).default;
+  const { createDb } = await import("@aivo/db");
+  const { initKeys } = await import("@aivo/security");
+  const { registerCollaborationRoutes } = await import("../src/routes/collaboration.js");
+  await initKeys();
+  const db = createDb(process.env.DATABASE_URL!);
+  const app = Fastify({ logger: false });
+  (app as any).db = db;
+  await registerCollaborationRoutes(app);
+  await app.ready();
+  return { app, db };
+}
+
+async function teardown(app: any, db: any) {
+  await app.close();
+  try {
+    await (db as any).$client?.end?.({ timeout: 2 });
+  } catch {
+    /* ignore */
+  }
+}
+
+async function tokenFor(claims: Record<string, unknown>) {
+  const { signJWT } = await import("@aivo/security");
+  return signJWT(claims, "5m");
+}
+
+test("teacher → enroll learner: creates learner + pending parent + classroom + invite, shows on roster", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const { eq } = await import("drizzle-orm");
+  const { tenants, users, learners, schools, classrooms, classroomEnrollments, teacherParentInvites } =
+    await import("@aivo/db");
+  const stamp = Date.now();
+
+  const [t] = await db
+    .insert(tenants)
+    .values({ name: `enroll-${stamp}`, type: "B2B_DISTRICT" } as any)
+    .returning();
+  const [teacher] = await db
+    .insert(users)
+    .values({ tenantId: t.id, name: "Ms. Enroll", role: "TEACHER", email: `enroll-teacher-${stamp}@test.local` } as any)
+    .returning();
+
+  const parentEmail = `enroll-parent-${stamp}@test.local`;
+
+  try {
+    const teacherToken = await tokenFor({
+      sub: teacher.id,
+      role: "TEACHER",
+      tenantId: t.id,
+      email: teacher.email,
+      name: "Ms. Enroll",
+    });
+
+    // 1. Enroll a brand-new student.
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/teacher/enroll",
+      headers: { authorization: `Bearer ${teacherToken}` },
+      payload: { learnerName: "Robin Vega", gradeLevel: "Grade 3", parentEmail },
+    });
+    assert.equal(res.statusCode, 201, res.body);
+    const body = res.json() as any;
+    assert.ok(body.learner?.id, "returns the created learner id");
+    assert.equal(body.learner.name, "Robin Vega");
+    assert.equal(body.invite.parentEmail, parentEmail);
+
+    // 2. A PENDING parent user was materialised with that email.
+    const [parentUser] = await db.select().from(users).where(eq(users.email, parentEmail));
+    assert.ok(parentUser, "pending parent user created");
+    assert.equal(parentUser.role, "PARENT");
+    // 2b. The learner points at that parent (FK satisfied before the parent joins).
+    const [learnerRow] = await db.select().from(learners).where(eq(learners.id, body.learner.id));
+    assert.equal(learnerRow.parentId, parentUser.id);
+
+    // 3. A pending teacher→parent invite exists.
+    const invites = await db
+      .select()
+      .from(teacherParentInvites)
+      .where(eq(teacherParentInvites.learnerId, body.learner.id));
+    assert.equal(invites.length, 1);
+    assert.equal(invites[0].status, "PENDING");
+
+    // 4. The learner now shows on the teacher's unified roster as a classroom enrollment.
+    const rosterRes = await app.inject({
+      method: "GET",
+      url: "/api/teacher/roster",
+      headers: { authorization: `Bearer ${teacherToken}` },
+    });
+    assert.equal(rosterRes.statusCode, 200, rosterRes.body);
+    const roster = rosterRes.json() as any[];
+    const entry = roster.find((r) => r.learnerId === body.learner.id);
+    assert.ok(entry, "enrolled learner appears on the roster");
+    assert.equal(entry.source, "classroom");
+  } finally {
+    // Cleanup in FK order: enrollments + invites → classrooms → learners → schools → users → tenant.
+    const teacherClassrooms = await db.select({ id: classrooms.id }).from(classrooms).where(eq(classrooms.teacherId, teacher.id));
+    for (const c of teacherClassrooms) {
+      await db.delete(classroomEnrollments).where(eq(classroomEnrollments.classroomId, c.id));
+    }
+    await db.delete(teacherParentInvites).where(eq(teacherParentInvites.tenantId, t.id));
+    await db.delete(classrooms).where(eq(classrooms.teacherId, teacher.id));
+    await db.delete(learners).where(eq(learners.tenantId, t.id));
+    await db.delete(schools).where(eq(schools.tenantId, t.id));
+    await db.delete(users).where(eq(users.tenantId, t.id));
+    await db.delete(tenants).where(eq(tenants.id, t.id));
+    await teardown(app, db);
+  }
+});
