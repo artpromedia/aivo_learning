@@ -2,7 +2,7 @@ import { eq, and, desc } from "drizzle-orm";
 import { subscriptions, tutorSubscriptions, users } from "@aivo/db";
 import {
   evaluateTutorEntitlement,
-  isPlanId,
+  normalizeStoredPlan,
   isTutorSku,
   type EntitlementResult,
   type PastDueGracePolicy,
@@ -40,9 +40,10 @@ async function loadSubscriptionForTenant(
     .limit(1);
   const row = rows[0];
   if (!row) return null;
-  // Legacy rows (single/district/free) fall back to the all-access Family
-  // tier so no existing subscriber is locked out by the tier collapse.
-  const plan: PlanId = isPlanId(row.plan) ? row.plan : "family";
+  // Legacy rows (family/single/district) normalize to a canonical plan;
+  // grandfathered paid customers map to premium-equivalent all-access so
+  // the tier collapse never locks out an existing subscriber.
+  const plan: PlanId = normalizeStoredPlan(row.plan).planId;
   const status: SubscriptionStatus = normalizeStatus(row.stripeStatus, row.status);
   return {
     plan,

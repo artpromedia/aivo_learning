@@ -918,6 +918,13 @@
       "when": 1786150500000,
       "tag": "0132_curriculum_mode_canonical",
       "breakpoints": true
+    },
+    {
+      "idx": 129,
+      "version": "7",
+      "when": 1786150600000,
+      "tag": "0133_learner_subscriptions_usage",
+      "breakpoints": true
     }
   ]
 }

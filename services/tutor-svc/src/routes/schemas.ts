@@ -494,6 +494,7 @@ export const agentSessionOpenSchema = {
   response: {
     200: passthroughObject,
     400: errorResponse,
+    403: errorResponse,
     404: errorResponse,
     409: errorResponse,
   },

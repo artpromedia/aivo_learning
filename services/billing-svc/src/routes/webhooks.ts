@@ -8,7 +8,7 @@ import {
   invoicesCache,
   stripeWebhookEvents,
 } from "@aivo/db";
-import { isPlanId, isTutorSku, type PlanId, type TutorSku } from "@aivo/billing-entitlements";
+import { isStoredPlanId, isTutorSku, type StoredPlanId, type TutorSku } from "@aivo/billing-entitlements";
 import {
   getStripe,
   getWebhookSecret,
@@ -198,9 +198,13 @@ export function readTenantFromMetadata(
   return (metadata?.[STRIPE_METADATA_TENANT_KEY] as string | undefined) ?? null;
 }
 
-export function readPlanFromMetadata(metadata: Stripe.Metadata | null | undefined): PlanId | null {
+export function readPlanFromMetadata(
+  metadata: Stripe.Metadata | null | undefined,
+): StoredPlanId | null {
   const v = metadata?.[STRIPE_METADATA_PLAN_KEY];
-  return typeof v === "string" && isPlanId(v) ? v : null;
+  // Accept canonical (pro/premium/free/enterprise) AND legacy (family/…)
+  // values so grandfathered subscriptions keep their stored plan verbatim.
+  return typeof v === "string" && isStoredPlanId(v) ? v : null;
 }
 
 export function readTutorSkuFromMetadata(
