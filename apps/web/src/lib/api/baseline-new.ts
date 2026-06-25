@@ -1,0 +1,84 @@
+/**
+ * Client API for the server-authoritative adaptive baseline
+ * (assessment-svc `/api/baseline/:learnerId/{start,respond,finalize}`), reached
+ * through the BFF proxy `/api/bff/assessment/...` which mints the learner/parent
+ * JWT. The client sends ONLY a raw choice — never the item bank, item
+ * parameters, or a correctness flag. Gated by `adaptiveBaselineV2`.
+ */
+import type { ID, Result } from "../contracts/types";
+import { viaServiceWrite } from "./wire/transport";
+
+function unavailable<T>(): Promise<Result<T>> {
+  return Promise.resolve({
+    status: "error",
+    error: {
+      code: "ADAPTIVE_BASELINE_UNAVAILABLE",
+      message: "The adaptive baseline service is not available.",
+      ref: "AIVO-AB-503",
+    },
+  } as Result<T>);
+}
+
+export interface RenderChoice {
+  id: string;
+  label: string;
+}
+/** Exactly what the server allows the client to render — no key/params. */
+export interface RenderItem {
+  servedActivityId: string;
+  prompt: string;
+  choices: RenderChoice[];
+  surface: string;
+  modalities: string[];
+  lightReading: boolean;
+}
+export interface StartBaselineResult {
+  sessionId: string;
+  bank: { bankId: string; bankVersion: string };
+  item: RenderItem | null;
+  done: boolean;
+}
+export interface RespondBaselineResult {
+  item: RenderItem | null;
+  done: boolean;
+  itemsAnswered: number;
+}
+export interface FinalizeBaselineResult {
+  learnerId: string;
+  thetaPlacement: number;
+  subjectThetas: Record<string, number> | null;
+  itemsAdministered: number;
+}
+
+export const startAdaptiveBaseline = (learnerId: ID, input?: { gradeBand?: string; readingDifficulty?: boolean }) =>
+  viaServiceWrite<StartBaselineResult, StartBaselineResult>(
+    "assessment",
+    `/api/baseline/${encodeURIComponent(learnerId)}/start`,
+    { method: "POST", body: input ?? {} },
+    (w) => w,
+    () => unavailable<StartBaselineResult>(),
+  );
+
+export const respondAdaptiveBaseline = (
+  learnerId: ID,
+  sessionId: string,
+  servedActivityId: string,
+  response: unknown,
+  responseTimeMs?: number,
+) =>
+  viaServiceWrite<RespondBaselineResult, RespondBaselineResult>(
+    "assessment",
+    `/api/baseline/${encodeURIComponent(learnerId)}/respond`,
+    { method: "POST", body: { sessionId, servedActivityId, response, responseTimeMs } },
+    (w) => w,
+    () => unavailable<RespondBaselineResult>(),
+  );
+
+export const finalizeAdaptiveBaseline = (learnerId: ID, sessionId: string) =>
+  viaServiceWrite<FinalizeBaselineResult, FinalizeBaselineResult>(
+    "assessment",
+    `/api/baseline/${encodeURIComponent(learnerId)}/finalize`,
+    { method: "POST", body: { sessionId } },
+    (w) => w,
+    () => unavailable<FinalizeBaselineResult>(),
+  );

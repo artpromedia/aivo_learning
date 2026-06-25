@@ -301,13 +301,33 @@ pure and unit-tested; the routes are typechecked against the real module types.
 `tsc --strict` clean for every module + the wired routes/provider; the instrument + mobile copy
 typecheck and the i18n coverage gate passes (verified by running its own logic over all 10 locales).
 
-**Still required (app-layer / cross-service — needs the running app to verify):** point the
-production web/mobile baseline runners at `/api/baseline/*` behind a feature flag (server API is
-done); add the web→assessment-svc persistence bridge so the new instrument answers reach
-`parent_assessments`; populate authored IRT params in the item-bank seeds + add the
-recalibration/quarantine loop; retire the duplicate `web_parent_assessments` store + run the
-backfill; promote the canonical contracts to a shared `@aivo/assessment-contracts` package;
-surface the insight/baseline profile in the parent/teacher/learner UIs.
+### Client cutover + bridge (item 1 client side + item 2 bridge)
+
+- **Feature flag** `adaptiveBaselineV2` (`packages/feature-flags`) gates the cutover (env
+  `AIVO_FEATURE_ADAPTIVE_BASELINE_V2`, tenant-overridable, defaults OFF). All four flag sites +
+  the meta entry + the flag test literal updated; verified the resolver returns it (OFF by
+  default, ON when set) and the package typechecks (the only `tsc` notes are pre-existing
+  `process`/`@types/node` ones).
+- **Web client API** `apps/web/src/lib/api/baseline-new.ts` —
+  `start/respond/finalize` via the BFF proxy (`/api/bff/assessment/api/baseline/*`, which mints the
+  learner JWT); the client sends only a raw choice, never the bank/params/correctness. Typechecks
+  against the real `viaServiceWrite`/`Result` shapes.
+- **Adaptive runner page** `apps/web/src/app/onboarding/baseline-adaptive/page.tsx` — one
+  render-safe item at a time, server-scored; completion → brain-review. *(React/Next — written to
+  match the existing baseline page; compile-only here, needs `pnpm web:build`/E2E to verify.)*
+- **Web→assessment-svc bridge** `apps/web/src/server/services/assessment/sync.ts`, wired into the
+  section-save route: best-effort push of the web instrument answers to assessment-svc's parent
+  endpoint (which normalizes them into the canonical envelope). No-op in PGlite mode or until the
+  required canonical fields exist; never blocks the save. Typechecks against the real token-mint +
+  service-URL shapes.
+
+**Still required (needs the running app / data to verify):** route the onboarding flow to
+`/onboarding/baseline-adaptive` when the flag is on (the page + flag + client API are ready);
+runtime/E2E verification of the runner page + bridge; populate authored IRT params in the
+item-bank seeds + add the recalibration/quarantine loop; retire the duplicate
+`web_parent_assessments` store + run the backfill; promote the canonical contracts to a shared
+`@aivo/assessment-contracts` package; surface the insight/baseline profile in the
+parent/teacher/learner UIs.
 
 ---
 

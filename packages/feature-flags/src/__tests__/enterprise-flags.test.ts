@@ -45,6 +45,7 @@ describe("resolveEnterpriseFlags", () => {
       advancedContentGenerators: false,
       selfRegulationHub: false,
       tutorAgenticMode: false,
+      adaptiveBaselineV2: false,
     });
   });
 

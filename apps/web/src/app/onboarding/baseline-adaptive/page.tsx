@@ -1,0 +1,183 @@
+"use client";
+
+/**
+ * Server-authoritative adaptive baseline runner (adaptiveBaselineV2).
+ *
+ * Unlike the legacy `/onboarding/baseline` page — which holds a fixed question
+ * list and computes `correct` client-side — this runner asks the server for one
+ * render-safe item at a time and submits ONLY the chosen option. The server
+ * (assessment-svc `/api/baseline/*`) owns the bank, the answer key, the item
+ * parameters, item selection, scoring, and the stopping rule. Reached via the
+ * BFF proxy with the learner/parent JWT.
+ *
+ * The onboarding flow should route here instead of `/onboarding/baseline` when
+ * `adaptiveBaselineV2` is enabled (a server-resolved flag).
+ */
+import * as React from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowRight } from "lucide-react";
+import { cn } from "@/lib/cn";
+import {
+  startAdaptiveBaseline,
+  respondAdaptiveBaseline,
+  finalizeAdaptiveBaseline,
+  type RenderItem,
+} from "@/lib/api/baseline-new";
+
+const SHELL = "font-rounded flex min-h-screen flex-col bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] text-[#1C1733]";
+
+export default function AdaptiveBaselinePage() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const learnerId = params.get("learnerId") ?? "";
+  const name = params.get("name") ?? "your child";
+
+  const [item, setItem] = React.useState<RenderItem | null>(null);
+  const [sessionId, setSessionId] = React.useState<string | null>(null);
+  const [answered, setAnswered] = React.useState(0);
+  const [phase, setPhase] = React.useState<"loading" | "item" | "finalizing" | "done" | "error">("loading");
+  const [busy, setBusy] = React.useState(false);
+  const shownAt = React.useRef<number>(0);
+
+  // Start the session on mount.
+  React.useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      if (!learnerId) {
+        setPhase("error");
+        return;
+      }
+      const r = await startAdaptiveBaseline(learnerId);
+      if (cancelled) return;
+      if (r.status === "success") {
+        setSessionId(r.data.sessionId);
+        if (r.data.done || !r.data.item) {
+          await finish(r.data.sessionId);
+        } else {
+          setItem(r.data.item);
+          shownAt.current = Date.now();
+          setPhase("item");
+        }
+      } else {
+        setPhase("error");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [learnerId]);
+
+  async function finish(sid: string) {
+    setPhase("finalizing");
+    await finalizeAdaptiveBaseline(learnerId, sid);
+    setPhase("done");
+  }
+
+  async function pick(choiceId: string) {
+    if (busy || !item || !sessionId) return;
+    setBusy(true);
+    const r = await respondAdaptiveBaseline(
+      learnerId,
+      sessionId,
+      item.servedActivityId,
+      choiceId,
+      Math.max(0, Date.now() - shownAt.current),
+    );
+    setBusy(false);
+    if (r.status !== "success") {
+      setPhase("error");
+      return;
+    }
+    setAnswered(r.data.itemsAnswered);
+    if (r.data.done || !r.data.item) {
+      await finish(sessionId);
+    } else {
+      setItem(r.data.item);
+      shownAt.current = Date.now();
+    }
+  }
+
+  if (phase === "loading" || phase === "finalizing") {
+    return (
+      <div className={cn(SHELL, "items-center justify-center")}>
+        <p className="text-lg font-semibold text-[#5B5470]">
+          {phase === "loading" ? "Setting up the activities…" : "Building the learning profile…"}
+        </p>
+      </div>
+    );
+  }
+
+  if (phase === "error") {
+    return (
+      <div className={cn(SHELL, "items-center justify-center px-6 text-center")}>
+        <div className="max-w-[480px] rounded-[24px] bg-white px-8 py-10 shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
+          <h1 className="font-heading text-2xl font-bold">We couldn’t start the baseline</h1>
+          <p className="mt-2 text-[#5B5470]">Please try again in a moment.</p>
+          <button
+            type="button"
+            onClick={() => router.push("/parent/home")}
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-primary px-7 py-3.5 font-bold text-white shadow-purple"
+          >
+            Back home
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (phase === "done") {
+    return (
+      <div className={cn(SHELL, "place-items-center grid px-6")}>
+        <div className="max-w-[520px] rounded-[28px] bg-white px-9 py-11 text-center shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
+          <h1 className="font-heading text-[32px] font-bold">All done!</h1>
+          <p className="mx-auto mb-5 mt-2 max-w-md text-base leading-relaxed text-[#5B5470]">
+            We adapted {answered} activities to find the right starting point for {name}.
+          </p>
+          <button
+            type="button"
+            onClick={() => router.push(`/onboarding/brain-review?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`)}
+            className="inline-flex items-center gap-2.5 rounded-full bg-gradient-primary px-8 py-4 text-lg font-bold text-white shadow-purple"
+          >
+            See the plan <ArrowRight className="size-5" aria-hidden />
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // phase === "item"
+  return (
+    <div className={SHELL}>
+      <header className="flex items-center justify-between px-6 py-5 sm:px-8">
+        <span className="rounded-full bg-white px-4 py-2 text-sm font-bold text-teal-600 shadow-[0_6px_18px_rgba(60,40,110,0.08)]">
+          Discovery
+        </span>
+        <span className="rounded-full bg-white px-4 py-2 text-sm font-bold text-primary shadow-[0_6px_18px_rgba(60,40,110,0.08)]">
+          {answered} answered
+        </span>
+      </header>
+      <main className="flex flex-1 items-center justify-center px-6 pb-16 sm:px-10">
+        <div className="w-full max-w-[680px]">
+          <div className="rounded-[22px] bg-white px-7 py-6 shadow-[0_16px_40px_rgba(60,40,110,0.12)]">
+            <div className="font-heading text-[23px] font-semibold leading-snug">{item?.prompt}</div>
+          </div>
+          <div className="mt-5 flex flex-col gap-4">
+            {item?.choices.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                disabled={busy}
+                onClick={() => pick(c.id)}
+                className="flex w-full items-center rounded-[22px] border-2 border-[#EFEAFA] bg-white p-5 text-left text-2xl font-semibold shadow-[0_8px_22px_rgba(60,40,110,0.07)] transition-all hover:border-primary-light disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                style={{ minHeight: 80 }}
+              >
+                {c.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
