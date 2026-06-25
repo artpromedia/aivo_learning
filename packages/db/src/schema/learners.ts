@@ -39,6 +39,22 @@ export const learners = pgTable("learners", {
   curriculumFramework: varchar("curriculum_framework", { length: 100 }),
   curriculumAlignment: jsonb("curriculum_alignment").default({}),
   schoolId: uuid("school_id").references(() => schools.id, { onDelete: "set null" }),
+  // ---- Curriculum-Mode E2E (migration 0132): canonical education context ----
+  // The ONE persisted source of truth for how a learner is schooled. NULL means
+  // "needs review" (no school assignment + no explicit choice) — the shared
+  // resolver routes NULL to the independent adaptive path with a degradation
+  // reason rather than silently treating the learner as enrolled.
+  schoolingMode: varchar("schooling_mode", { length: 20 }), // in_school | homeschool | hybrid | not_in_school
+  upcomingGrade: varchar("upcoming_grade", { length: 20 }),
+  academicYear: varchar("academic_year", { length: 20 }),
+  curriculumSource: varchar("curriculum_source", { length: 40 }),
+  jurisdiction: varchar("jurisdiction", { length: 120 }),
+  // Hybrid per-subject source: { "<subject>": "school" | "home" }. A single
+  // global hybrid flag is insufficient when subjects come from different
+  // programs (math at school, reading at home).
+  subjectSourcePolicies: jsonb("subject_source_policies").default({}),
+  // optional | enabled | disabled — controls summer-bridge participation.
+  summerBridgePreference: varchar("summer_bridge_preference", { length: 20 }).default("optional"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

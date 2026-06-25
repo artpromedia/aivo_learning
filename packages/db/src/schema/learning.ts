@@ -7,6 +7,7 @@ import {
   jsonb,
   text,
   real,
+  date,
   pgEnum,
 } from "drizzle-orm/pg-core";
 import { learners } from "./learners.js";
@@ -45,6 +46,17 @@ export const lessonSessions = pgTable("lesson_sessions", {
   functioningLevel: varchar("functioning_level", { length: 30 }),
   deliveryLevel: varchar("delivery_level", { length: 30 }),
   brainContextSnapshot: jsonb("brain_context_snapshot").default({}),
+  // ---- Curriculum-Mode E2E (migration 0132): curriculum provenance ----
+  // Resolved from the shared curriculum resolver at generation time so this
+  // run records WHY it was selected and WHICH authority supplied it. Typed
+  // columns for the high-value query dimensions + a full provenance blob.
+  schoolingMode: varchar("schooling_mode", { length: 20 }),
+  deliveryMode: varchar("delivery_mode", { length: 30 }), // school_sync | holiday_prep | summer_bridge | homeschool_adaptive | independent_adaptive | hybrid_school | hybrid_home | degraded_fallback
+  curriculumSource: varchar("curriculum_source", { length: 40 }),
+  curriculumProvenance: jsonb("curriculum_provenance").default({}),
+  pacingPlanId: uuid("pacing_plan_id"),
+  pacingWeekId: uuid("pacing_week_id"),
+  effectiveDate: date("effective_date"),
   sessionData: jsonb("session_data").default({}),
   masteryBefore: jsonb("mastery_before").default({}),
   masteryAfter: jsonb("mastery_after").default({}),

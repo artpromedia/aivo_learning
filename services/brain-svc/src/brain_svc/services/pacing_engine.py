@@ -147,27 +147,99 @@ def build_pacing_weeks(
     return weeks
 
 
-_GRADE_LADDER = ["K", "1", "2", "3", "4", "5", "6", "7", "8"]
+# Full K-12 ladder. The bridge/transition logic must work across every
+# supported boundary (K→1, elementary→middle, middle→high, and the terminal
+# grade-12 → post-secondary/transition path) — NOT cap at grade 8. Catalogue
+# coverage is a separate concern: a resolvable next grade whose jurisdiction
+# has no seeded catalogue units still degrades to plain holiday prep (because
+# ``fetch_next_grade_units`` returns ``[]``), so extending the ladder never
+# fabricates content — it only stops silently mis-classifying secondary
+# learners as "terminal".
+_GRADE_LADDER = ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]
+
+# US-typical grade-band groupings, used to label which boundary a promotion
+# crosses (so the summer bridge / next-grade prep can name it correctly).
+_ELEMENTARY = {"K", "1", "2", "3", "4", "5"}
+_MIDDLE = {"6", "7", "8"}
+_HIGH = {"9", "10", "11", "12"}
+
+#: Sentinel "grade" for the post-12 transition / maintenance path. Grade 12 has
+#: no next academic grade; instead of returning None (which is ambiguous with
+#: "unparseable"), ``grade_transition`` marks it terminal so callers can route
+#: to the configured post-secondary / transition / maintenance experience.
+GRADE_TERMINAL = "transition"
+
+
+def normalize_grade(grade: str | None) -> str | None:
+    """Canonicalise a free-form grade ("K", "kindergarten", "Grade 3", "12")
+    to a ladder token, or None when unparseable / out of range."""
+    raw = str(grade or "").strip().lower()
+    if raw in ("k", "kindergarten", "0", "pre-k", "prek", "pk", "tk"):
+        return "K"
+    m = re.search(r"(\d{1,2})", raw)
+    if not m:
+        return None
+    g = m.group(1)
+    return g if g in _GRADE_LADDER else None
+
+
+def grade_band_of(grade: str | None) -> str | None:
+    """elementary | middle | high for a free-form grade, or None."""
+    g = normalize_grade(grade)
+    if g is None:
+        return None
+    if g in _ELEMENTARY:
+        return "elementary"
+    if g in _MIDDLE:
+        return "middle"
+    return "high"
 
 
 def next_grade_band(grade: str | None) -> str | None:
-    """Next K-8 band after a free-form grade value ("K", "3", "Grade 3").
-    None when the grade is unparseable or already at the catalogue ceiling
-    (grade 8) — callers fall back to plain holiday prep, never guess."""
-    raw = str(grade or "").strip().lower()
-    if raw in ("k", "kindergarten", "0"):
-        current = "K"
-    else:
-        m = re.search(r"(\d{1,2})", raw)
-        if not m:
-            return None
-        current = m.group(1)
-    if current not in _GRADE_LADDER:
+    """Next grade after a free-form grade value ("K", "3", "Grade 7", "12").
+
+    Walks the full K→1→…→12 ladder. Returns None at the terminal boundary
+    (grade 12 has no next academic grade — use :func:`grade_transition` to
+    detect the post-secondary path) or when the grade is unparseable. Callers
+    fall back to plain holiday prep, never guess.
+    """
+    current = normalize_grade(grade)
+    if current is None:
         return None
     idx = _GRADE_LADDER.index(current)
     if idx + 1 >= len(_GRADE_LADDER):
         return None
     return _GRADE_LADDER[idx + 1]
+
+
+def grade_transition(grade: str | None) -> dict:
+    """Classify a learner's grade → upcoming-grade transition across every
+    supported boundary.
+
+    Returns ``{current, upcoming, boundary, terminal}`` where ``boundary`` is
+    one of ``k_to_1``, ``elementary_to_middle``, ``middle_to_high``,
+    ``within_band``, ``terminal`` (grade 12 → post-secondary/transition), or
+    ``unknown`` (unparseable). ``upcoming`` is the next grade token, or
+    :data:`GRADE_TERMINAL` for the terminal boundary, or None when unknown.
+    """
+    current = normalize_grade(grade)
+    if current is None:
+        return {"current": None, "upcoming": None, "boundary": "unknown", "terminal": False}
+    if current == "12":
+        return {
+            "current": "12",
+            "upcoming": GRADE_TERMINAL,
+            "boundary": "terminal",
+            "terminal": True,
+        }
+    upcoming = next_grade_band(current)
+    if current == "K":
+        boundary = "k_to_1"
+    elif grade_band_of(current) != grade_band_of(upcoming):
+        boundary = f"{grade_band_of(current)}_to_{grade_band_of(upcoming)}"
+    else:
+        boundary = "within_band"
+    return {"current": current, "upcoming": upcoming, "boundary": boundary, "terminal": False}
 
 
 def build_summer_bridge(
