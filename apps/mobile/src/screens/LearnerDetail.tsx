@@ -252,9 +252,11 @@ function ProgressStandards({ prog }: { prog: LearnerProgress }) {
 }
 
 function Brain({ brain, name }: { brain?: BrainProfile; name: string }) {
+  const { setScreen } = useApp();
   if (!brain) return null;
   return (
     <View style={{ gap: 14 }}>
+      <GradientButton label={`Watch how AIVO built ${name}'s brain`} onPress={() => setScreen("brain-clone-watch")} />
       <View style={s.brainGrid}>
         <View style={[s.brainCol, { backgroundColor: "#ECFDF5", borderColor: "#C7F0DF" }]}>
           <Text style={[s.brainHead, { color: C.teal }]}>✦ Superpowers</Text>
