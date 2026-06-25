@@ -49,7 +49,7 @@ export default function AdaptiveBaselinePage() {
       }
       const r = await startAdaptiveBaseline(learnerId);
       if (cancelled) return;
-      if (r.status === "success") {
+      if (r.status === "success" && r.data) {
         setSessionId(r.data.sessionId);
         if (r.data.done || !r.data.item) {
           await finish(r.data.sessionId);
@@ -85,7 +85,7 @@ export default function AdaptiveBaselinePage() {
       Math.max(0, Date.now() - shownAt.current),
     );
     setBusy(false);
-    if (r.status !== "success") {
+    if (r.status !== "success" || !r.data) {
       setPhase("error");
       return;
     }
