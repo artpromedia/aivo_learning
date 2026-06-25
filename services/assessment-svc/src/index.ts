@@ -9,6 +9,7 @@ import { registerActiveRoleHook } from "@aivo/security";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerParentAssessmentRoutes } from "./routes/parent-assessment.js";
+import { registerParentInsightRoutes } from "./routes/parent-insights.js";
 import { registerTeacherAssessmentRoutes } from "./routes/teacher-assessment.js";
 import { registerTherapistAssessmentRoutes } from "./routes/therapist-assessment.js";
 import { registerAssessmentRoutes } from "./routes/assessments.js";
@@ -92,6 +93,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
 
   await registerHealthRoutes(app);
   await registerParentAssessmentRoutes(app);
+  await registerParentInsightRoutes(app);
   await registerTeacherAssessmentRoutes(app);
   await registerTherapistAssessmentRoutes(app);
   await registerAssessmentRoutes(app);

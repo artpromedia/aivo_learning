@@ -17,6 +17,7 @@ import { auditEvents, appendAudit } from "@aivo/db";
 export type AssessmentAuditEventType =
   | "PARENT_ASSESSMENT_SUBMITTED"
   | "PARENT_ASSESSMENT_UPDATED"
+  | "PARENT_INSIGHT_GENERATED"
   | "BASELINE_ASSESSMENT_STARTED"
   | "BASELINE_ASSESSMENT_COMPLETED"
   | "IEP_UPLOADED"
