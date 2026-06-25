@@ -307,7 +307,7 @@ entitlement from form submission.
 | Web learner shelf (Free minutes + Ask-my-parent) | **Done** — `StagesClient.tsx`; web typecheck green |
 | Web/mobile shared per-learner data layer | **Done** — `apps/web/src/lib/api` (mobile consumes via `@/*` alias) |
 | Mobile learner shelf (Ask-my-parent) | **Done** — `apps/mobile/src/screens/Tutors.tsx` (mobile toolchain not installed here; shares the typechecked data layer) |
-| Parent subject-management + plan-picker UI | **Pending** — API client ready (`getLearnerSubjects`/`setLearnerSubjects`); parent settings screen wiring remains |
+| Parent subject-management + plan-picker UI | **Done** — `LearnerPlanManager.tsx` + `/parent/billing/upgrade` page (plan, Free usage, Pro 2-subject picker, per-learner checkout); web typecheck green. This is the upgrade-email deep-link destination. |
 | Live Stripe Pro/Premium SKUs | **Env-driven** (`STRIPE_PRICE_PRO` / `STRIPE_PRICE_PREMIUM`); SKUs to be provisioned |
 
 ---

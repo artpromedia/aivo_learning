@@ -628,6 +628,18 @@ export const submitEnterpriseLead = (lead: { organization: string; email: string
     "billing", `/api/sales/enterprise-leads`, { method: "POST", body: lead },
     (w) => w, () => ok({ ok: true, duplicate: false }));
 
+// Per-learner Stripe checkout (Pro/Premium). Returns the Stripe Checkout URL
+// the caller redirects to. The subscription item maps to the learner.
+export const startLearnerCheckout = (
+  tenantId: ID,
+  args: { planId: "pro" | "premium"; learnerId: ID; selectedSubjects?: string[] },
+) =>
+  viaServiceWrite<{ checkoutUrl?: string; sessionId?: string }, { checkoutUrl?: string }>(
+    "billing", `/api/billing/checkout/session`,
+    { method: "POST", body: { tenantId, planId: args.planId, learnerId: args.learnerId, selectedSubjects: args.selectedSubjects ?? [], termsAccepted: true } },
+    (w) => ({ checkoutUrl: w.checkoutUrl }),
+    () => ok<{ checkoutUrl?: string }>({ checkoutUrl: undefined }));
+
 // ---------- notifications / live ----------
 export const listNotifications = () =>
   viaService<NotificationsWire, Notification[]>("comms", "/api/comms/in-app-notifications", adaptNotifications, () => resolve<Notification[]>([], []));
