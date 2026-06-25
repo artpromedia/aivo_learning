@@ -1,0 +1,213 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =========================================================================
+   AIVO Help Center — Design Tokens
+   Mirrors apps/web/src/app/globals.css so help.aivolearning.com is visually
+   identical to the marketing site. Fonts are loaded via next/font in layout.tsx
+   and exposed as --font-rubik / --font-nunito / --font-quicksand / --font-jetbrains.
+   ========================================================================= */
+:root {
+  /* ----- Brand color palette ----- */
+  --aivo-primary:        #7C3AED;
+  --aivo-primary-light:  #A78BFA;
+  --aivo-primary-dark:   #5B21B6;
+  --aivo-secondary:      #06B6D4;
+  --aivo-accent:         #F59E0B;
+  --aivo-success:        #10B981;
+  --aivo-warning:        #F59E0B;
+  --aivo-error:          #EF4444;
+  --aivo-info:           #3B82F6;
+
+  /* ----- Surfaces ----- */
+  --aivo-bg:             #FFFFFF;
+  --aivo-surface:        #F8FAFC;
+  --aivo-surface-hover:  #F1F5F9;
+  --aivo-surface-dark:   #0F172A;
+
+  /* ----- Neutrals (slate) ----- */
+  --slate-50:  #F8FAFC;
+  --slate-100: #F1F5F9;
+  --slate-200: #E2E8F0;
+  --slate-300: #CBD5E1;
+  --slate-400: #94A3B8;
+  --slate-500: #64748B;
+  --slate-600: #475569;
+  --slate-700: #334155;
+  --slate-800: #1E293B;
+  --slate-900: #0F172A;
+
+  /* ----- Semantic foreground / border ----- */
+  --fg-1: var(--slate-900);
+  --fg-2: var(--slate-800);
+  --fg-3: var(--slate-500);
+  --fg-4: var(--slate-400);
+  --fg-inverse: #FFFFFF;
+  --border-subtle: var(--slate-100);
+  --border-default: var(--slate-200);
+
+  /* ----- Tutor colors (14) ----- */
+  --tutor-nova:    #7C3AED;
+  --tutor-sage:    #10B981;
+  --tutor-spark:   #F59E0B;
+  --tutor-chrono:  #6366F1;
+  --tutor-pixel:   #06B6D4;
+  --tutor-echo:    #EC4899;
+  --tutor-harmony: #8B5CF6;
+  --tutor-atlas:   #14B8A6;
+  --tutor-cadence: #D946EF;
+  --tutor-vigor:   #22C55E;
+  --tutor-lingua:  #0EA5E9;
+  --tutor-forge:   #EF4444;
+  --tutor-compass: #F97316;
+  --tutor-muse:    #A855F7;
+
+  /* ----- Typography ----- */
+  --font-heading: var(--font-rubik), 'Rubik', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-body:    var(--font-nunito), 'Nunito', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-rounded: var(--font-quicksand), 'Quicksand', ui-rounded, system-ui, -apple-system, sans-serif;
+  --font-mono:    var(--font-jetbrains), 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+
+  /* ----- Type scale ----- */
+  --fs-xs:    0.75rem;
+  --fs-sm:    0.875rem;
+  --fs-base:  1rem;
+  --fs-lg:    1.125rem;
+  --fs-xl:    1.25rem;
+  --fs-2xl:   1.5rem;
+  --fs-3xl:   1.875rem;
+  --fs-4xl:   2.25rem;
+  --fs-5xl:   3rem;
+  --fs-6xl:   3.75rem;
+
+  /* ----- Radii ----- */
+  --radius-sm:   0.375rem;
+  --radius-md:   0.5rem;
+  --radius-lg:   0.75rem;
+  --radius-xl:   1rem;
+  --radius-2xl:  1.5rem;
+  --radius-3xl:  1.5rem;
+  --radius-full: 9999px;
+
+  /* ----- Spacing ----- */
+  --s-xs:   0.25rem;
+  --s-sm:   0.5rem;
+  --s-md:   1rem;
+  --s-lg:   1.5rem;
+  --s-xl:   2rem;
+  --s-2xl:  3rem;
+  --s-3xl:  4rem;
+  --s-4xl:  6rem;
+
+  /* ----- Shadows ----- */
+  --shadow-sm:       0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md:       0 4px 6px -1px rgba(15, 23, 42, 0.1), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+  --shadow-lg:       0 10px 15px -3px rgba(15, 23, 42, 0.1), 0 4px 6px -4px rgba(15, 23, 42, 0.05);
+  --shadow-xl:       0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+  --shadow-2xl:      0 25px 50px -12px rgba(15, 23, 42, 0.25);
+  --shadow-purple:   0 25px 50px -12px rgba(88, 28, 135, 0.40);
+  --shadow-purple-lg:0 25px 50px -12px rgba(107, 33, 168, 0.50);
+  --shadow-card:     0 1px 3px rgba(15, 23, 42, 0.08);
+  --shadow-modal:    0 25px 50px -12px rgba(15, 23, 42, 0.25);
+  --shadow-auth:     0 30px 70px -24px rgba(124, 58, 237, 0.30);
+
+  /* ----- Motion ----- */
+  --ease-out:    cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ----- Extended surfaces ----- */
+  --card:               #FFFFFF;
+  --canvas:             #FBF8F2;
+  --canvas-cool:        #F4F1FA;
+  --grad-primary-from:  #7C3AED;
+  --grad-primary-to:    #6D28D9;
+}
+
+/* Per-locale typography fallbacks for non-Latin scripts. */
+:root[lang="zh"] { --font-heading: "Noto Sans SC","PingFang SC","Microsoft YaHei",var(--font-rubik),sans-serif; --font-body: "Noto Sans SC","PingFang SC","Microsoft YaHei",var(--font-nunito),sans-serif; }
+:root[lang="ja"] { --font-heading: "Noto Sans JP","Hiragino Sans","Yu Gothic","Meiryo",var(--font-rubik),sans-serif; --font-body: "Noto Sans JP","Hiragino Sans","Yu Gothic","Meiryo",var(--font-nunito),sans-serif; }
+:root[lang="ko"] { --font-heading: "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",var(--font-rubik),sans-serif; --font-body: "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",var(--font-nunito),sans-serif; }
+:root[lang="ar"] { --font-heading: "Noto Sans Arabic","Geeza Pro","Segoe UI",var(--font-rubik),sans-serif; --font-body: "Noto Sans Arabic","Geeza Pro","Segoe UI",var(--font-nunito),sans-serif; }
+:root[lang="hi"] { --font-heading: "Noto Sans Devanagari","Nirmala UI","Mangal",var(--font-rubik),sans-serif; --font-body: "Noto Sans Devanagari","Nirmala UI","Mangal",var(--font-nunito),sans-serif; }
+
+/* =========================================================================
+   Base
+   ========================================================================= */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    /* offset anchored headings below the sticky header */
+    scroll-padding-top: 90px;
+  }
+  body {
+    font-family: var(--font-body);
+    color: var(--fg-2);
+    background: var(--aivo-bg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1, h2, h3, h4, h5 {
+    font-family: var(--font-heading);
+    color: var(--fg-1);
+  }
+
+  /* WCAG 2.2 — visible focus on keyboard nav across all interactive elements */
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--aivo-primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-md);
+  }
+}
+
+@layer components {
+  .skeleton {
+    background: linear-gradient(90deg, var(--slate-100) 25%, var(--slate-200) 37%, var(--slate-100) 63%);
+    background-size: 800px 100%;
+    animation: shimmer 1.4s linear infinite;
+    border-radius: var(--radius-full);
+  }
+  /* generous, neurodiverse-friendly hit target (WCAG 2.5.8) */
+  .hit-target { min-height: 44px; min-width: 44px; }
+
+  /* Long-form article body — readable measure, spacing, and callout-friendly. */
+  .prose-help { color: var(--fg-2); font-size: 1.0625rem; line-height: 1.75; }
+  .prose-help h2 { font-size: var(--fs-2xl); margin-top: 2.2rem; margin-bottom: 0.7rem; color: var(--fg-1); scroll-margin-top: 90px; }
+  .prose-help h3 { font-size: var(--fs-xl); margin-top: 1.6rem; margin-bottom: 0.5rem; color: var(--fg-1); scroll-margin-top: 90px; }
+  .prose-help p { margin-bottom: 1rem; }
+  .prose-help ul, .prose-help ol { margin: 0.5rem 0 1.2rem; padding-inline-start: 1.4rem; }
+  .prose-help ul { list-style: disc; }
+  .prose-help ol { list-style: decimal; }
+  .prose-help li { margin-bottom: 0.45rem; }
+  .prose-help a { color: var(--aivo-primary-dark); text-decoration: underline; text-underline-offset: 2px; }
+  .prose-help a:hover { color: var(--aivo-primary); }
+  .prose-help code { font-family: var(--font-mono); font-size: 0.9em; background: var(--slate-100); padding: 0.1rem 0.35rem; border-radius: 6px; }
+  .prose-help pre { font-family: var(--font-mono); font-size: 0.85rem; background: var(--slate-900); color: #E2E8F0; padding: 1rem 1.1rem; border-radius: 14px; overflow-x: auto; margin: 0.6rem 0 1.3rem; }
+  .prose-help pre code { background: transparent; padding: 0; color: inherit; }
+  .prose-help table { width: 100%; border-collapse: collapse; margin: 0.6rem 0 1.4rem; font-size: 0.95rem; }
+  .prose-help th, .prose-help td { border: 1px solid var(--border-default); padding: 0.55rem 0.75rem; text-align: start; }
+  .prose-help th { background: #FBFAFE; font-weight: 800; color: var(--fg-1); }
+  .prose-help strong { color: var(--fg-1); font-weight: 800; }
+}
+
+/* =========================================================================
+   Reduced motion — calm by default (neurodiverse-first, WCAG 2.3.3)
+   ========================================================================= */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print-friendly article rendering. */
+@media print {
+  header, footer, .no-print { display: none !important; }
+  body { color: #000; background: #fff; }
+  .prose-help a { color: #000; text-decoration: underline; }
+  main { max-width: 100% !important; }
+}

@@ -2555,66 +2555,6 @@
           }
         ]
       },
-      "help": {
-        "title": "Hilfecenter",
-        "sub": "Wie können wir helfen?",
-        "categories": [
-          {
-            "emoji": "🚀",
-            "title": "Erste Schritte",
-            "body": "Richten Sie Ihr Konto ein, fügen Sie einen Lernenden hinzu und schließen Sie die Einschätzung ab."
-          },
-          {
-            "emoji": "🧠",
-            "title": "Virtuelles Gehirn und Tutoren",
-            "body": "Wie Profile, Tutoren und adaptives Tempo funktionieren."
-          },
-          {
-            "emoji": "👪",
-            "title": "Familien und Betreuungsteams",
-            "body": "Laden Sie Bezugspersonen, Lehrkräfte und Therapeut:innen ein."
-          },
-          {
-            "emoji": "🏫",
-            "title": "Schulen und Schulbezirke",
-            "body": "Rostering, SSO, Abrechnung und Administrationseinrichtung."
-          },
-          {
-            "emoji": "🔒",
-            "title": "Datenschutz und Daten",
-            "body": "Einwilligung, Exporte und Löschanfragen."
-          },
-          {
-            "emoji": "💳",
-            "title": "Abrechnung und Tarife",
-            "body": "Testphasen, Upgrades, Rechnungen und Kündigung."
-          }
-        ],
-        "popular": "Häufige Fragen",
-        "faqs": [
-          {
-            "q": "Ist AIVO wirklich kostenlos zum Start?",
-            "a": "Ja — jeder Tarif enthält eine 30-tägige kostenlose Testphase ohne Kreditkarte."
-          },
-          {
-            "q": "Für welche Altersgruppen ist AIVO?",
-            "a": "AIVO unterstützt Lernende der Klassen K-12 (5 bis 17 Jahre), mit Funktionsniveaus von altersgemäßen Lerninhalten bis zur vorsymbolischen Interaktion."
-          },
-          {
-            "q": "Wie werden die Daten meines Kindes geschützt?",
-            "a": "AIVO ist auf COPPA-bewusste, FERPA-bewusste und SOC-2-konforme Praktiken ausgelegt. Sie besitzen Ihre Daten und können sie jederzeit exportieren oder löschen."
-          },
-          {
-            "q": "Können Lehrkräfte und Eltern sich einen Lernenden teilen?",
-            "a": "Ja. Das Elternteil besitzt das Konto und kann Lehrkräfte, Therapeut:innen und Bezugspersonen mit eingegrenztem Zugriff einladen."
-          },
-          {
-            "q": "Ersetzt AIVO das IEP oder die Therapeut:in meines Kindes?",
-            "a": "Nein. AIVO arbeitet ergänzend zu den Hilfen, die Ihr Kind bereits erhält — es ersetzt sie niemals."
-          }
-        ],
-        "support": "Kommen Sie nicht weiter? support@aivolearning.com — wir antworten in der Regel innerhalb weniger Stunden."
-      },
       "accessibility": {
         "title": "Barrierefreiheit",
         "sub": "Für jede Art zu lernen gemacht",

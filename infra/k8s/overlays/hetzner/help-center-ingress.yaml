@@ -1,0 +1,37 @@
+# =============================================================================
+# AIVO Help Center Ingress — help.aivolearning.com
+# Dedicated Ingress so the help center deploys/rolls back independently of the
+# shared web ingress. TLS via the Cloudflare origin certificate ("Full" SSL).
+# Secure headers + CSP are set by the Next.js app (apps/help-center/src/middleware.ts).
+# =============================================================================
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: aivo-help-center-ingress
+  namespace: aivo-prod
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/use-forwarded-headers: "true"
+    # Contact-support attachments up to 10 MB.
+    nginx.ingress.kubernetes.io/proxy-body-size: "12m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "10"
+    nginx.ingress.kubernetes.io/proxy-buffering: "on"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - help.aivolearning.com
+      secretName: cloudflare-origin-tls
+  rules:
+    - host: help.aivolearning.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web-help-center
+                port:
+                  number: 3100

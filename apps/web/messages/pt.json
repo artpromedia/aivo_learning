@@ -2477,66 +2477,6 @@
           }
         ]
       },
-      "help": {
-        "title": "Central de Ajuda",
-        "sub": "Como podemos ajudar?",
-        "categories": [
-          {
-            "emoji": "🚀",
-            "title": "Primeiros passos",
-            "body": "Configure a sua conta, adicione um aluno e conclua a avaliação."
-          },
-          {
-            "emoji": "🧠",
-            "title": "Cérebro Virtual e tutores",
-            "body": "Como funcionam os perfis, os tutores e o ritmo adaptativo."
-          },
-          {
-            "emoji": "👪",
-            "title": "Famílias e equipes de apoio",
-            "body": "Convide cuidadores, professores e terapeutas."
-          },
-          {
-            "emoji": "🏫",
-            "title": "Escolas e redes de ensino",
-            "body": "Gestão de turmas, SSO, cobrança e configuração de administração."
-          },
-          {
-            "emoji": "🔒",
-            "title": "Privacidade e dados",
-            "body": "Consentimento, exportações e solicitações de exclusão."
-          },
-          {
-            "emoji": "💳",
-            "title": "Cobrança e planos",
-            "body": "Testes, upgrades, faturas e cancelamento."
-          }
-        ],
-        "popular": "Perguntas frequentes",
-        "faqs": [
-          {
-            "q": "A AIVO é mesmo grátis para começar?",
-            "a": "Sim — todos os planos incluem um teste grátis de 30 dias, sem necessidade de cartão de crédito."
-          },
-          {
-            "q": "Para quais idades é a AIVO?",
-            "a": "A AIVO atende alunos do K-12 (de 5 a 17 anos), com níveis de funcionamento que vão de conteúdos acadêmicos da série à interação pré-simbólica."
-          },
-          {
-            "q": "Como os dados do meu filho são protegidos?",
-            "a": "A AIVO foi projetada para práticas alinhadas à COPPA, à FERPA e ao SOC 2. Você é dono dos seus dados e pode exportá-los ou excluí-los quando quiser."
-          },
-          {
-            "q": "Professores e pais podem compartilhar um aluno?",
-            "a": "Sim. O pai ou a mãe é dono da conta e pode convidar professores, terapeutas e cuidadores com acesso delimitado."
-          },
-          {
-            "q": "A AIVO substitui o IEP ou o terapeuta do meu filho?",
-            "a": "Não. A AIVO trabalha ao lado dos apoios que o seu filho já recebe — ela nunca os substitui."
-          }
-        ],
-        "support": "Ainda com dúvidas? support@aivolearning.com — normalmente respondemos em poucas horas."
-      },
       "accessibility": {
         "title": "Acessibilidade",
         "sub": "Feita para todas as formas de aprender",

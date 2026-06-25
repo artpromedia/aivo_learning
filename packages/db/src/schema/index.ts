@@ -70,3 +70,4 @@ export * from "./responsible-ai.js";
 export * from "./audio.js";
 export * from "./support.js";
 export * from "./pilots.js";
+export * from "./help-center.js";

@@ -1,0 +1,40 @@
+{
+  "name": "@aivo/help-center",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AIVO Learning Help Center — the production support site served at help.aivolearning.com.",
+  "scripts": {
+    "dev": "next dev --port 3100",
+    "build": "next build",
+    "start": "next start --port 3100",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "content:check": "vitest run src/content/__tests__/integrity.test.ts src/content/__tests__/registry.drift.test.ts"
+  },
+  "dependencies": {
+    "lucide-react": "^0.469.0",
+    "next": "^15.5.0",
+    "next-intl": "^3.26.0",
+    "postgres": "^3.4.9",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.1",
+    "@playwright/test": "^1.49.1",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "autoprefixer": "^10.4.20",
+    "eslint": "^8.57.1",
+    "eslint-config-next": "^15.5.0",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "tsx": "^4.22.4",
+    "typescript": "^5.7.0",
+    "vitest": "^2.1.9"
+  }
+}
