@@ -991,6 +991,17 @@ export interface SchoolOverview {
     sampleLearners: Array<{ id: string; name: string }>;
   }>;
   /**
+   * Truncation metadata for the caseload aggregate (SCHOOL-SPED-002 /
+   * Inc 40b). The per-therapist preview is computed over a bounded
+   * 200-row scan; when a school has more active assignments than that,
+   * `caseloadTruncated` is `true` and `caseloadTotalActive` carries the
+   * real total so the UI can render "showing top N of M (truncated)".
+   * For schools under the cap, `caseloadTruncated === false` and the
+   * top-N rollup IS the full set.
+   */
+  caseloadTotalActive: number;
+  caseloadTruncated: boolean;
+  /**
    * SPED intervention monitoring (SCHOOL-SPED-002 / Inc 32). Active
    * interventions for learners in the school's tenant, with a tier
    * histogram (MTSS: 1 = universal, 2 = targeted, 3 = intensive) and
@@ -1002,7 +1013,21 @@ export interface SchoolOverview {
    * district-wide total.
    */
   interventionsSummary: {
+    /**
+     * Real unbounded count from the DB. The tier histogram below may
+     * cover fewer than this — see `inHistogram` + `truncated`.
+     */
     activeTotal: number;
+    /**
+     * Number of active intervention rows the `byTier` histogram and
+     * `recent` preview were computed from (bounded by the backend's
+     * INTERVENTION_ROW_LIMIT = 200). `activeTotal === inHistogram`
+     * means the histogram is the full picture; otherwise the tier
+     * mix is biased toward the most-recent rows and `truncated` is
+     * true.
+     */
+    inHistogram: number;
+    truncated: boolean;
     byTier: Array<{ tier: number; count: number }>;
     recent: Array<{
       id: string;

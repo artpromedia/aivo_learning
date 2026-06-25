@@ -1638,7 +1638,18 @@ export async function registerAuthRoutes(app: FastifyInstance) {
   // PARENT is accepted here (Sprint 2): a district/school admin invites a parent
   // INTO the district tenant; acceptance creates the PARENT users row under the
   // invite's tenantId (the district), with a self-chosen password.
-  const INVITE_ACCEPT_ROLES = ["DISTRICT_ADMIN", "SCHOOL_ADMIN", "TEACHER", "PARENT"] as const;
+  // Inc 41 (DIST-INVITE-001) extends the list to THERAPIST / CAREGIVER /
+  // SPED_LEAD so the district-staff onboarding can swap its old temp-password
+  // path for the same token-hashed invitation flow.
+  const INVITE_ACCEPT_ROLES = [
+    "DISTRICT_ADMIN",
+    "SCHOOL_ADMIN",
+    "TEACHER",
+    "PARENT",
+    "THERAPIST",
+    "CAREGIVER",
+    "SPED_LEAD",
+  ] as const;
 
   function hashInviteToken(raw: string): string {
     return crypto.createHash("sha256").update(raw).digest("hex");

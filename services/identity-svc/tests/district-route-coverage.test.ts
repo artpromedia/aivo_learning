@@ -39,6 +39,10 @@ const DISTRICT_ROUTES: Array<[string, string]> = [
   ["GET", "/api/district/iep/learners"],
   ["GET", "/api/district/iep/evaluations-in-progress"],
   ["GET", "/api/district/interventions"],
+  // Inc 41 (DIST-INVITE-001) — token-hashed staff invitation surface.
+  ["POST", "/api/district/staff"],
+  ["GET", "/api/district/staff/invites"],
+  ["DELETE", "/api/district/staff/invites/00000000-0000-0000-0000-000000000000"],
 ];
 
 async function reachable(): Promise<boolean> {
