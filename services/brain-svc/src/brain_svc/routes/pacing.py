@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from brain_svc.audit import emit_brain_audit
 from brain_svc.auth import AuthClaims, require_auth
 from brain_svc.models.database import get_db
 from brain_svc.services.access_control import safe_json_parse, verify_learner_access
@@ -237,6 +238,21 @@ async def put_school_calendar(
         len(calendar.terms),
         len(calendar.breaks),
     )
+    await emit_brain_audit(
+        event_type="PACING_CALENDAR_SAVED",
+        tenant_id=str(learner.get("tenant_id")) if learner.get("tenant_id") else None,
+        learner_id=learner_id,
+        resource_id=(saved or {}).get("id"),
+        actor_user_id=getattr(auth, "user_id", None) or getattr(auth, "sub", None),
+        actor_role=getattr(auth, "role", None),
+        details={
+            "academicYear": calendar.academic_year,
+            "timezone": calendar.timezone,
+            "termCount": len(calendar.terms),
+            "breakCount": len(calendar.breaks),
+            "breakKinds": sorted({b.kind for b in calendar.breaks}),
+        },
+    )
     return {"learnerId": learner_id, "calendar": saved}
 
 
@@ -413,6 +429,23 @@ async def generate_pacing_plan(
     db.commit()
 
     instruction_weeks = sum(1 for w in weeks if w["kind"] == "instruction")
+    await emit_brain_audit(
+        event_type="PACING_PLAN_REGENERATED",
+        tenant_id=str(tenant_id) if tenant_id else None,
+        learner_id=learner_id,
+        resource_id=str(plan_id),
+        actor_user_id=getattr(auth, "user_id", None) or getattr(auth, "sub", None),
+        actor_role=getattr(auth, "role", None),
+        details={
+            "subject": request.subject,
+            "framework": framework,
+            "gradeLevel": grade_level,
+            "scopeSource": scope.get("source") if isinstance(scope, dict) else None,
+            "weekCount": len(weeks),
+            "instructionWeeks": instruction_weeks,
+            "calendarId": str(calendar_id) if calendar_id else None,
+        },
+    )
     return {
         "learnerId": learner_id,
         "subject": request.subject,
@@ -635,6 +668,15 @@ async def set_summer_bridge_opt_in(
         learner_id,
         body.optIn,
         result.rowcount,
+    )
+    await emit_brain_audit(
+        event_type="PACING_SUMMER_BRIDGE_PREFERENCE_SET",
+        tenant_id=None,
+        learner_id=learner_id,
+        resource_id=learner_id,
+        actor_user_id=getattr(auth, "user_id", None) or getattr(auth, "sub", None),
+        actor_role=getattr(auth, "role", None),
+        details={"optIn": body.optIn, "plansUpdated": result.rowcount},
     )
     return {"learnerId": learner_id, "optIn": body.optIn, "plansUpdated": result.rowcount}
 

@@ -1,27 +1,66 @@
 """Wave D (G6) — summer-bridge engine rules.
 
-Pinned behaviors: the K-8 grade ladder (8 has no bridge — never guess),
-catalogue-unit grouping into opening preview units, and the pure bridge
-payload (closing-grade review + next-grade preview; NO units → None so
-the route falls back to plain holiday prep instead of inventing content).
+Pinned behaviors: the full K-12 grade ladder (every promotion boundary works;
+only grade 12 is terminal — never guess), catalogue-unit grouping into opening
+preview units, and the pure bridge payload (closing-grade review + next-grade
+preview; NO units → None so the route falls back to plain holiday prep instead
+of inventing content).
 
 Run with:  PYTHONPATH=services/brain-svc/src pytest services/brain-svc/tests/test_summer_bridge.py -v
 """
 from __future__ import annotations
 
 from brain_svc.services.next_grade import catalogue_subject, group_skills_into_units
-from brain_svc.services.pacing_engine import build_summer_bridge, next_grade_band
+from brain_svc.services.pacing_engine import (
+    GRADE_TERMINAL,
+    build_summer_bridge,
+    grade_band_of,
+    grade_transition,
+    next_grade_band,
+)
 
 
-def test_next_grade_band_walks_the_k8_ladder_and_stops_at_8():
+def test_next_grade_band_walks_the_full_k12_ladder():
+    # The ladder must NOT cap at grade 8 — secondary learners promote too.
     assert next_grade_band("K") == "1"
     assert next_grade_band("k") == "1"
     assert next_grade_band("3") == "4"
     assert next_grade_band("Grade 7") == "8"
-    assert next_grade_band("8") is None  # catalogue ceiling — no invention
-    assert next_grade_band("12") is None
+    assert next_grade_band("8") == "9"  # middle → high, NOT a dead end
+    assert next_grade_band("Grade 11") == "12"
+    assert next_grade_band("12") is None  # terminal — see grade_transition
     assert next_grade_band(None) is None
     assert next_grade_band("unknown") is None
+
+
+def test_grade_band_of_groups_into_elementary_middle_high():
+    assert grade_band_of("K") == "elementary"
+    assert grade_band_of("5") == "elementary"
+    assert grade_band_of("6") == "middle"
+    assert grade_band_of("8") == "middle"
+    assert grade_band_of("9") == "high"
+    assert grade_band_of("12") == "high"
+    assert grade_band_of("nonsense") is None
+
+
+def test_grade_transition_classifies_every_supported_boundary():
+    assert grade_transition("K")["boundary"] == "k_to_1"
+    assert grade_transition("K")["upcoming"] == "1"
+    # within a band
+    assert grade_transition("2")["boundary"] == "within_band"
+    # elementary → middle (grade 5 → 6)
+    t56 = grade_transition("5")
+    assert t56["boundary"] == "elementary_to_middle" and t56["upcoming"] == "6"
+    # middle → high (grade 8 → 9): the boundary the old K-8 cap silently dropped
+    t89 = grade_transition("8")
+    assert t89["boundary"] == "middle_to_high" and t89["upcoming"] == "9"
+    # terminal: grade 12 → configured post-secondary / transition path
+    t12 = grade_transition("12")
+    assert t12["terminal"] is True
+    assert t12["boundary"] == "terminal"
+    assert t12["upcoming"] == GRADE_TERMINAL
+    # unparseable
+    assert grade_transition("???")["boundary"] == "unknown"
 
 
 def test_catalogue_subject_maps_pacing_names():

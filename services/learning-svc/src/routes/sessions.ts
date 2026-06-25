@@ -84,6 +84,92 @@ async function fetchBrainContext(
   return {};
 }
 
+// ---- Curriculum-Mode E2E: shared curriculum-context resolver -----------
+// Every lesson run resolves its curriculum context from the ONE server-side
+// resolver in brain-svc (schooling mode × calendar state × source precedence)
+// instead of this service re-deriving curriculum on its own. The resolved
+// context is persisted as provenance on the lesson_sessions row so "why this
+// lesson / which curriculum / grade+term / mode" is answerable later. Failure
+// is non-fatal: the lesson still generates, but provenance records the gap.
+async function fetchCurriculumContext(
+  learnerId: string,
+  subject: string,
+  ctx: DowntreamCallContext = {},
+): Promise<Record<string, unknown> | null> {
+  const endpoint = "GET /api/brain/:learnerId/curriculum-context";
+  const token = process.env.INTERNAL_SERVICE_TOKEN;
+  const headers: Record<string, string> = {};
+  if (token) headers["X-Service-Token"] = token;
+  try {
+    const res = await fetch(
+      `${BRAIN_SVC_URL}/api/brain/${encodeURIComponent(learnerId)}/curriculum-context?subject=${encodeURIComponent(subject)}`,
+      { headers },
+    );
+    if (res.ok) {
+      return (await res.json()) as Record<string, unknown>;
+    }
+    reportDownstreamFailure({
+      service: "brain-svc",
+      endpoint,
+      statusCode: res.status,
+      correlationId: ctx.correlationId,
+      learnerId: ctx.learnerId ?? learnerId,
+      tracker: ctx.tracker,
+    });
+  } catch (err) {
+    reportDownstreamFailure({
+      service: "brain-svc",
+      endpoint,
+      correlationId: ctx.correlationId,
+      learnerId: ctx.learnerId ?? learnerId,
+      err,
+      tracker: ctx.tracker,
+    });
+  }
+  return null;
+}
+
+/**
+ * Map a resolved curriculum context onto the lesson_sessions provenance
+ * columns. Always returns a writable object — when the resolver is
+ * unreachable we still stamp a `degraded_fallback`/`resolver_unavailable`
+ * provenance so the run is never silently un-attributed.
+ */
+function curriculumProvenanceValues(
+  context: Record<string, unknown> | null,
+): {
+  schoolingMode: string | null;
+  deliveryMode: string;
+  curriculumSource: string | null;
+  curriculumProvenance: Record<string, unknown>;
+  pacingPlanId: string | null;
+  pacingWeekId: string | null;
+  effectiveDate: string | null;
+} {
+  if (!context) {
+    return {
+      schoolingMode: null,
+      deliveryMode: "degraded_fallback",
+      curriculumSource: "grade_level_fallback",
+      curriculumProvenance: { degradationReason: "resolver_unavailable" },
+      pacingPlanId: null,
+      pacingWeekId: null,
+      effectiveDate: null,
+    };
+  }
+  const prov = (context.provenance as Record<string, unknown> | undefined) ?? {};
+  const asStr = (v: unknown): string | null => (typeof v === "string" && v ? v : null);
+  return {
+    schoolingMode: asStr(context.schoolingMode),
+    deliveryMode: asStr(context.deliveryMode) ?? "degraded_fallback",
+    curriculumSource: asStr(context.curriculumSource),
+    curriculumProvenance: prov,
+    pacingPlanId: asStr(prov.pacingPlanId),
+    pacingWeekId: asStr(prov.pacingWeekId),
+    effectiveDate: asStr(prov.effectiveDate),
+  };
+}
+
 // ---- Sprint 02 adapter: problem-session ledger -------------------------
 // When `AIVO_FEATURE_PROBLEM_SESSION_LEDGER` is on, fire-and-forget create
 // a problem session for each generated lesson session. Errors are
@@ -515,6 +601,23 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       ? { ...brainContext, subjectBrain: subjectBrainContext }
       : brainContext;
 
+    // Curriculum-Mode E2E: resolve the effective curriculum context from the
+    // shared brain-svc resolver and persist it as provenance on the run.
+    const curriculumContext = await fetchCurriculumContext(learnerId, subject, downstreamCtx);
+    const provenance = curriculumProvenanceValues(curriculumContext);
+    request.log.info(
+      {
+        event: "curriculum_context.resolved",
+        learnerId,
+        subject,
+        deliveryMode: provenance.deliveryMode,
+        curriculumSource: provenance.curriculumSource,
+        degradationReason: (provenance.curriculumProvenance as Record<string, unknown>)
+          ?.degradationReason,
+      },
+      "resolved curriculum context for lesson run",
+    );
+
     const [session] = await db
       .insert(lessonSessions)
       .values({
@@ -525,7 +628,15 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         status: "CONTENT_GENERATING",
         contentType: contentType || "LESSON",
         functioningLevel,
+        deliveryLevel: effectiveDeliveryLevel,
         brainContextSnapshot: enrichedBrainContext,
+        schoolingMode: provenance.schoolingMode,
+        deliveryMode: provenance.deliveryMode,
+        curriculumSource: provenance.curriculumSource,
+        curriculumProvenance: provenance.curriculumProvenance,
+        pacingPlanId: provenance.pacingPlanId,
+        pacingWeekId: provenance.pacingWeekId,
+        effectiveDate: provenance.effectiveDate,
         ...(startedAt ? { startedAt } : {}),
         ...(durationSeconds > 0 ? { durationSeconds } : {}),
       })

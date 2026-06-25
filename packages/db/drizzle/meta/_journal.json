@@ -911,6 +911,13 @@
       "when": 1786150400000,
       "tag": "0131_school_admin_assignments",
       "breakpoints": true
+    },
+    {
+      "idx": 128,
+      "version": "7",
+      "when": 1786150500000,
+      "tag": "0132_curriculum_mode_canonical",
+      "breakpoints": true
     }
   ]
 }
