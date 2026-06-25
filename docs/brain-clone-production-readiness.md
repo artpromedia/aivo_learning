@@ -41,16 +41,14 @@ The honest status of every item below reflects this.
 | Parent route | `app/parent/learners/[learnerId]/brain-clone-watch/page.tsx` |
 | Readiness API + service (scoped + audited) | `app/api/brain/[learnerId]/readiness/route.ts`, `server/services/brain/readiness.ts` |
 | `getBrainCloneReadiness` client | `lib/api/index.ts` |
+| **Mobile** watch screen (two brains, stages, provenance, approval, reduced motion, TTS, failure recovery) | `apps/mobile/src/screens/BrainCloneWatch.tsx`, `apps/mobile/src/components/BrainCloneVisual.tsx`, route in `App.tsx`, entry in `LearnerDetail.tsx` |
 
 ## Partial / follow-up (not done in this pass)
 
 1. **Durable async pipeline + SSE.** Schema is in place (`0134`); the `brain-svc` worker that advances
    the job through the in-flight states and emits events, plus `GET …/jobs/:jobId` and `GET …/events`,
-   are not implemented. The UI already advances only on backend status, so this is additive.
-2. **Mobile.** The shared `lib/brain-clone` core is isomorphic and ready to consume; the React Native
-   watch screen (two brains, stages, provenance, approval, reduced motion) is **not** built. Target
-   mobile remains text-only. This is the single largest remaining user-facing gap.
-3. **14-tutor consumption audit.** `tutor-svc` reads functioning level / accommodations today, but the
+   are not implemented. The UI (web + mobile) already advances only on backend status, so this is additive.
+2. **14-tutor consumption audit.** `tutor-svc` reads functioning level / accommodations today, but the
    end-to-end proof that every authorized tutor consumes the *approved revision* and that lessons
    demonstrably change — with persisted lesson→revision provenance — is not closed. No `lesson-plan`
    equivalent of the LMS module exists in the target yet.
@@ -83,15 +81,17 @@ The honest status of every item below reflects this.
 | Approval versioned, consented, persisted, audited | **Done** (existing endpoint) / ceremony **Partial** |
 | Late evidence creates a reviewable revision | **Partial** — `superseded` state + corrections table defined; build wiring is a follow-up |
 | All 14 tutors consume the approved revision; lessons change | **Not closed** — audit + provenance wiring remains |
-| Web/mobile/tablet/reduced-motion equivalent | **Partial** — web + reduced-motion done; **mobile not built** |
+| Web/mobile/tablet/reduced-motion equivalent | **Done (pending CI)** — web + mobile watch screens share one core; reduced-motion on both; tablet uses the wide layout |
 | Tenant/learner/role boundaries enforced | **Done** (readiness scoped + audited, mirrors clone.ts) |
 | Visual states it is an educational model, not a biological/medical copy | **Done** (disclosure + guard) |
 | All required tests + production gates pass | **Partial** — logic core verified; full matrix + CI run remain |
 
 ## Recommended next order
 
-1. CI typecheck/lint the new web files; add jsdom + RTL and a Playwright/axe pass for the watch route.
-2. Build the `brain-svc` durable worker + events (move from "mostly replay" to true live).
-3. Port the mobile watch screen on top of the shared `lib/brain-clone` core.
-4. Close the 14-tutor consumption audit with persisted lesson→revision provenance.
-5. Parent correction UI + timeline; full RAI approval ceremony; i18n localization.
+1. CI typecheck/lint the new web **and mobile** files; add jsdom + RTL (web) and a Playwright/axe pass
+   for the watch route; smoke the mobile screen in Expo.
+2. Build the `brain-svc` durable worker + events (move from "mostly replay" to true live) — both the
+   web and mobile watch screens already advance only on backend status, so this is additive.
+3. Close the 14-tutor consumption audit with persisted lesson→revision provenance.
+4. Parent correction UI + timeline; full RAI approval ceremony; i18n localization (incl. the mobile
+   strings, which are English-inline today).

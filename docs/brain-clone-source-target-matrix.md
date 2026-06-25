@@ -43,16 +43,24 @@ This matrix is the result of a full audit of both repositories. Status legend:
 
 ## 2. Mobile
 
-| Capability | LMS path | Target before | Status |
-|---|---|---|---|
-| Mobile stack | Expo + expo-router (RN 0.81) | Expo, custom `App.tsx` routing (RN 0.76) | differs |
-| Two-brain visual | `src/components/brain/BrainCloneInteractive.tsx` | text-only (`Onboarding`, `LearnerDetail`) | Missing |
-| Watch / stage timeline | `app/(parent)/brain-clone-watch/[childId].tsx` | — | Missing |
-| Review + approval | watch + web handoff | single onboarding checkbox | Partial |
-| Reduced motion | `useReducedMotion()` | — | Missing |
+| Capability | LMS path | Target before | Status | This pass |
+|---|---|---|---|---|
+| Mobile stack | Expo + expo-router (RN 0.81) | Expo, custom `App.tsx` routing (RN 0.76) | differs | — |
+| Two-brain visual | `src/components/brain/BrainCloneInteractive.tsx` | text-only | Missing | **Closed** — `components/BrainCloneVisual.tsx` (react-native-svg) |
+| Watch / stage timeline | `app/(parent)/brain-clone-watch/[childId].tsx` | — | Missing | **Closed** — `screens/BrainCloneWatch.tsx` |
+| Live vs replay, no fake % | — | — | Missing | **Closed** — same `lib/brain-clone` core as web |
+| Evidence provenance + confidence + conflicts | partial | — | Missing | **Closed** |
+| Review + approval | watch + web handoff | single onboarding checkbox | Partial | **Closed** — in-app approve wired to audited endpoint |
+| Readiness "built from N sources" | — | — | Missing | **Closed** |
+| Failure recovery | — | — | Missing | **Closed** |
+| Reduced motion | `useReducedMotion()` | — | Missing | **Closed** — `AccessibilityInfo` reduce-motion |
+| SR narration / read-aloud | partial | — | Missing | **Closed** — live region + TTS (`speak()`) |
+| Entry point | parent dashboard card | — | Missing | **Closed** — `LearnerDetail` brain tab → `brain-clone-watch` |
 
-Mobile parity is **documented and scoped** in the production-readiness report; the shared
-`lib/brain-clone` core is deliberately isomorphic so the RN screen can consume the same storyboard.
+The mobile screen reuses the **same `api` and the same isomorphic `lib/brain-clone` core as web**
+(mobile tsconfig maps `@/*` → `apps/web/src/*`), so web and mobile stay truthful in lockstep. Native
+SVG has no SMIL, so the reveal advances by re-render as stages progress (and renders the end state
+under reduced motion).
 
 ## 3. Backend (`services/brain-svc`)
 

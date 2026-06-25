@@ -56,6 +56,7 @@ import { Privacy } from "@mobile/screens/Privacy";
 import { TeacherIep } from "@mobile/screens/TeacherIep";
 import { Onboarding } from "@mobile/screens/Onboarding";
 import { Assessment } from "@mobile/screens/Assessment";
+import { BrainCloneWatch } from "@mobile/screens/BrainCloneWatch";
 
 /** Tablet content caps per the spec: grids/dashboards stay wide (1040), reading/detail/list
  *  screens cap at 760 so content doesn't stretch across empty gutters. */
@@ -122,6 +123,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
   }
   const body =
     screen === "learner-detail" ? <LearnerDetail tablet={tablet} /> :
+    screen === "brain-clone-watch" ? <BrainCloneWatch tablet={tablet} /> :
     screen === "care-team" ? <CareTeam tablet={tablet} /> :
     screen === "billing" ? <Billing tablet={tablet} /> :
     screen === "change-password" ? <ChangePassword tablet={tablet} /> :
