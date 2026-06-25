@@ -45,6 +45,13 @@ const CASELOAD_SAMPLE_LEARNER_LIMIT = 5;
 const INTERVENTION_ROW_LIMIT = 200;
 /** Cap on the number of recent interventions surfaced in the preview list. */
 const INTERVENTION_RECENT_LIMIT = 10;
+/**
+ * Cap on the caseload rows we scan for the per-therapist preview.
+ * Mirrors INTERVENTION_ROW_LIMIT so the two SPED-workspace previews
+ * share a window; if more rows exist, `caseloadByTherapist.truncated`
+ * surfaces it honestly instead of silently dropping them.
+ */
+const CASELOAD_SCAN_LIMIT = 200;
 /** Cap on the consent rows we scan for the parent-acknowledgments rollup. */
 const CONSENT_ROW_LIMIT = 200;
 /**
@@ -203,7 +210,9 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         importRows,
         upcomingReviewRows,
         caseloadRows,
+        [caseloadTotalRow],
         interventionRows,
+        [interventionTotalRow],
         consentRows,
       ] = await Promise.all([
         db
@@ -347,7 +356,20 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
             ),
           )
           .orderBy(asc(users.name), asc(learners.name))
-          .limit(200),
+          .limit(CASELOAD_SCAN_LIMIT),
+        // Total active caseload assignments for honest truncation
+        // labelling (Inc 40b). Without this, the SPED workspace shows
+        // "top 10 therapists" silently truncated when a school has
+        // more than CASELOAD_SCAN_LIMIT active rows.
+        db
+          .select({ count: count() })
+          .from(caseloadAssignments)
+          .where(
+            and(
+              eq(caseloadAssignments.tenantId, schoolId),
+              eq(caseloadAssignments.status, "active"),
+            ),
+          ),
         // SPED interventions (SCHOOL-SPED-002 / Inc 32). Active
         // interventions for learners in this school's tenant. The
         // interventions table has no tenant_id column — scope is
@@ -377,6 +399,21 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
           )
           .orderBy(desc(interventions.startDate))
           .limit(INTERVENTION_ROW_LIMIT),
+        // Total active interventions for honest truncation labelling
+        // (Inc 40b). When more than INTERVENTION_ROW_LIMIT exist, the
+        // tier histogram is undercounted relative to this total — the
+        // UI surfaces `truncated: true` so the SPED lead knows the
+        // histogram only reflects the most-recent N rows.
+        db
+          .select({ count: count() })
+          .from(interventions)
+          .innerJoin(learners, eq(interventions.learnerId, learners.id))
+          .where(
+            and(
+              eq(learners.tenantId, schoolId),
+              eq(interventions.status, "active"),
+            ),
+          ),
         // Parent acknowledgments / consent (SCHOOL-SPED-002 / Inc 34a).
         // consent_records has no tenant_id column — scoping is via the
         // double join `consent_records.child_id (uuid → users.id) →
@@ -656,6 +693,15 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
           .sort((a, b) => b.activeLearnerCount - a.activeLearnerCount)
           .slice(0, CASELOAD_THERAPIST_LIMIT);
       })();
+      // Truncation metadata (Inc 40b). The aggregation is computed
+      // over the bounded CASELOAD_SCAN_LIMIT rows; when the school's
+      // total active caseload exceeds the scan window, the SPED
+      // workspace needs to know — otherwise a school with 250 active
+      // assignments shows "top 10 therapists out of … unknown" with
+      // no indication that 50 rows were dropped from the rollup.
+      const caseloadTotalActive = Number(caseloadTotalRow?.count ?? 0);
+      const caseloadTruncated =
+        caseloadTotalActive > (caseloadRows as unknown[]).length;
 
       // SPED interventions aggregation (SCHOOL-SPED-002 / Inc 32).
       // Count active interventions by tier (the MTSS standard: tier 1 =
@@ -677,8 +723,18 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
       for (const r of interventionRowsTyped) {
         interventionsByTier.set(r.tier, (interventionsByTier.get(r.tier) ?? 0) + 1);
       }
+      // Truncation metadata (Inc 40b). `activeTotal` is the real
+      // unbounded COUNT from the DB; `inHistogram` is the bounded
+      // count the tier histogram covers. When activeTotal > inHistogram
+      // the UI surfaces `truncated: true` so the SPED lead knows the
+      // histogram only reflects the most-recent INTERVENTION_ROW_LIMIT
+      // rows. The `recent` list is always a true preview (≤ 10).
+      const interventionsRealTotal = Number(interventionTotalRow?.count ?? 0);
+      const interventionsInHistogram = interventionRowsTyped.length;
       const interventionsSummary = {
-        activeTotal: interventionRowsTyped.length,
+        activeTotal: interventionsRealTotal,
+        inHistogram: interventionsInHistogram,
+        truncated: interventionsRealTotal > interventionsInHistogram,
         byTier: [...interventionsByTier.entries()]
           .sort((a, b) => a[0] - b[0])
           .map(([tier, count]) => ({ tier, count })),
@@ -807,6 +863,8 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         recentImports,
         upcomingIepReviews,
         caseloadByTherapist,
+        caseloadTotalActive,
+        caseloadTruncated,
         interventionsSummary,
         parentAcknowledgmentsSummary,
       };

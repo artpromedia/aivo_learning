@@ -3115,6 +3115,8 @@
         "supportEmpty": "No support categories recorded yet.",
         "spedCaseloadTitle": "Caseload by therapist",
         "spedCaseloadSub": "Active therapist↔learner assignments scoped to your school, sorted by learner count. The top {limit} therapists are shown; a per-therapist drill-down is tracked as a follow-up.",
+        "spedCaseloadTruncated": "Showing top {limit} therapists from the first 200 active assignments; your school has {total} total. The full rollup is tracked under SCHOOL-SPED-003.",
+        "spedInterventionsTruncated": "Tier histogram covers {inHistogram} of {total} active interventions (most-recent first). The full mix is tracked under SCHOOL-SPED-003.",
         "spedCaseloadEmpty": "No active caseload assignments yet for your school.",
         "spedCaseloadTherapistCol": "Therapist",
         "spedCaseloadLearnersCol": "Active learners",

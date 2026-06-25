@@ -246,6 +246,15 @@ export function SchoolSpedWorkspace({ schoolId }: { schoolId: string | null }) {
           <p className="text-sm text-muted">
             {t("spedCaseloadSub", { limit: 10 })}
           </p>
+          {data.caseloadTruncated && (
+            <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700">
+              <AlertTriangle className="size-3.5" aria-hidden />
+              {t("spedCaseloadTruncated", {
+                limit: 10,
+                total: data.caseloadTotalActive,
+              })}
+            </p>
+          )}
         </div>
         {data.caseloadByTherapist.length === 0 ? (
           <EmptyState title={t("spedCaseloadEmpty")} />
@@ -338,6 +347,15 @@ export function SchoolSpedWorkspace({ schoolId }: { schoolId: string | null }) {
           <p className="text-sm text-muted">
             {t("spedInterventionsSub", { limit: 10 })}
           </p>
+          {data.interventionsSummary.truncated && (
+            <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700">
+              <AlertTriangle className="size-3.5" aria-hidden />
+              {t("spedInterventionsTruncated", {
+                inHistogram: data.interventionsSummary.inHistogram,
+                total: data.interventionsSummary.activeTotal,
+              })}
+            </p>
+          )}
         </div>
         {data.interventionsSummary.activeTotal === 0 ? (
           <EmptyState title={t("spedInterventionsEmpty")} />

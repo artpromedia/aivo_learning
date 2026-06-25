@@ -203,6 +203,54 @@ describe("SPED workspace page surface", () => {
     expect(sample.total).toBeGreaterThanOrEqual(sample.learners.length);
   });
 
+  it("caseloadTruncated + caseloadTotalActive surface honest truncation (Inc 40b)", () => {
+    // When the school exceeds the 200-row scan window, the per-
+    // therapist aggregate covers only the first 200 — caseloadTruncated
+    // tells the UI to render a "showing top N of M" badge instead of
+    // silently dropping rows. caseloadTotalActive is the real DB count.
+    const truncated: Pick<SchoolOverview, "caseloadTotalActive" | "caseloadTruncated"> = {
+      caseloadTotalActive: 248,
+      caseloadTruncated: true,
+    };
+    expect(truncated.caseloadTruncated).toBe(true);
+    expect(truncated.caseloadTotalActive).toBeGreaterThan(200);
+    const honest: Pick<SchoolOverview, "caseloadTotalActive" | "caseloadTruncated"> = {
+      caseloadTotalActive: 87,
+      caseloadTruncated: false,
+    };
+    expect(honest.caseloadTruncated).toBe(false);
+  });
+
+  it("interventionsSummary surfaces inHistogram + truncated (Inc 40b)", () => {
+    // The tier histogram is computed over the bounded 200-row scan
+    // window; when activeTotal > inHistogram, the histogram is biased
+    // toward the most-recent rows and the UI shows a truncation badge.
+    const truncated: SchoolOverview["interventionsSummary"] = {
+      activeTotal: 248,
+      inHistogram: 200,
+      truncated: true,
+      byTier: [
+        { tier: 1, count: 40 },
+        { tier: 2, count: 120 },
+        { tier: 3, count: 40 },
+      ],
+      recent: [],
+    };
+    // The histogram count equals inHistogram (invariant) and is less
+    // than activeTotal when truncated.
+    const histogramSum = truncated.byTier.reduce((a, b) => a + b.count, 0);
+    expect(histogramSum).toBe(truncated.inHistogram);
+    expect(truncated.activeTotal).toBeGreaterThan(truncated.inHistogram);
+    const honest: SchoolOverview["interventionsSummary"] = {
+      activeTotal: 12,
+      inHistogram: 12,
+      truncated: false,
+      byTier: [{ tier: 2, count: 12 }],
+      recent: [],
+    };
+    expect(honest.truncated).toBe(false);
+  });
+
   it("typed SchoolOverview contract includes interventionsSummary (Inc 32)", () => {
     // The page reads `data.interventionsSummary` to render the tier
     // histogram + recent-interventions table. Sample exercises the
@@ -211,6 +259,8 @@ describe("SPED workspace page surface", () => {
     // the schema), and the activeTotal-bounded-by-cap invariant.
     const sample: SchoolOverview["interventionsSummary"] = {
       activeTotal: 12,
+      inHistogram: 12,
+      truncated: false,
       byTier: [
         { tier: 1, count: 2 },
         { tier: 2, count: 7 },

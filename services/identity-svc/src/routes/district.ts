@@ -146,7 +146,12 @@ async function auditDistrictRead(
     | "district_families_view"
     | "district_classrooms_view"
     | "district_usage_view"
-    | "district_settings_view",
+    | "district_settings_view"
+    // Inc 40a: extend to the remaining Phase 2 reads.
+    | "district_staff_view"
+    | "district_learners_view"
+    | "district_schools_view"
+    | "district_activity_view",
   req: any,
   resource: { type: string; id: string },
   details: Record<string, unknown>,
@@ -429,6 +434,15 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         }),
       );
 
+      // Sensitive-read audit (Inc 40a). Schools roster includes admin
+      // names + addresses; count-only audit details.
+      await auditDistrictRead(db, "district_schools_view", req, {
+        type: "district",
+        id: req.tenantId,
+      }, {
+        schools: enriched.length,
+      });
+
       return { schools: enriched };
     },
   );
@@ -658,6 +672,22 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         }),
       );
 
+      // Sensitive-read audit (Inc 40a). Learners list exposes name,
+      // grade, parent linkage. Audit row records the page slice +
+      // search filter so a paginated exfil pattern is recoverable.
+      await auditDistrictRead(db, "district_learners_view", req, {
+        type: "district",
+        id: req.tenantId,
+      }, {
+        page,
+        pageSize,
+        total: Number(totalRow.count),
+        rowsReturned: enriched.length,
+        filterSearch: typeof (req.query as any)?.search === "string" && (req.query as any).search ? true : false,
+        filterSchool: (req.query as any)?.school ?? null,
+        filterGrade: (req.query as any)?.grade ?? null,
+      });
+
       return { learners: enriched, total: totalRow.count, page, pageSize };
     },
   );
@@ -801,6 +831,22 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           u.schoolAssignments.some((a: any) => a.schoolId === schoolId),
         );
       }
+
+      // Sensitive-read audit (Inc 40a). Staff list exposes name +
+      // email + role + school assignments. Audit row records the page
+      // slice + filters so a paginated exfil pattern is recoverable.
+      await auditDistrictRead(db, "district_staff_view", req, {
+        type: "district",
+        id: req.tenantId,
+      }, {
+        page,
+        pageSize,
+        total: Number(totalRow.count),
+        rowsReturned: result.length,
+        filterSearch: typeof (req.query as any)?.search === "string" && (req.query as any).search ? true : false,
+        filterRole: (req.query as any)?.role ?? null,
+        filterSchool: (req.query as any)?.school ?? null,
+      });
 
       return { staff: result, total: totalRow.count, page, pageSize };
     },
@@ -1588,6 +1634,19 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .orderBy(desc(districtActivityLog.createdAt))
         .limit(pageSize)
         .offset((page - 1) * pageSize);
+
+      // Sensitive-read audit (Inc 40a). Activity log exposes actor
+      // names and resource ids. Counts + filter values only.
+      await auditDistrictRead(db, "district_activity_view", req, {
+        type: "district",
+        id: req.tenantId,
+      }, {
+        page,
+        pageSize,
+        total: Number(totalRow.count),
+        rowsReturned: (rows as unknown[]).length,
+        filterQ: typeof (req.query as any)?.q === "string" && (req.query as any).q ? true : false,
+      });
 
       return { activities: rows, total: totalRow.count, page, pageSize };
     },
