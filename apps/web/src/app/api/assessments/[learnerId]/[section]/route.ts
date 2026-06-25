@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { authorize, fail, guard, ok } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { canAssess, saveSection } from "@/server/services/assessment/store";
+import { syncParentAssessmentToService } from "@/server/services/assessment/sync";
+import { getSession } from "@/lib/auth/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,7 +30,19 @@ export async function PATCH(
     if (!(await canAssess(db, auth.actor, learnerId))) {
       return fail("FORBIDDEN", "You can’t provide an assessment for this learner.", 403);
     }
-    await saveSection(db, auth.actor, learnerId, section, body);
+    const saved = await saveSection(db, auth.actor, learnerId, section, body);
+
+    // Best-effort bridge to the canonical assessment-svc store so the insight
+    // engine + baseline see these answers. No-op in PGlite mode or until the
+    // canonical communication fields are present; never blocks the save.
+    try {
+      const session = await getSession();
+      if (session) {
+        await syncParentAssessmentToService({ session, learnerId, answers: saved.answers });
+      }
+    } catch {
+      /* best-effort — a sync failure must not fail the learner's save */
+    }
     return ok({ saved: true });
   });
 }

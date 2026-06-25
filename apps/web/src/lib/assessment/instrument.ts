@@ -40,6 +40,45 @@ export const ASSESSMENT_SECTIONS: AssessmentSection[] = [
     { id: "math_comfort", labelKey: "qMath", helper: "pickClosest", multi: false, icons: false, opts: ["new", "buildingLevel", "ongrade", "loves"] },
   ] },
   { key: "goals", questions: [{ id: "goals", labelKey: "q", helper: "selectAll", multi: true, icons: true, opts: ["readingConfidence", "stayingFocused", "enjoyingMath", "writingSpelling", "makingFriends", "independence"] }] },
+
+  // --- Extended intake (audit §2 port). Option ids are the canonical enum
+  // values consumed by assessment-svc `normalizeToCanonical` via the
+  // `${section}.${field}` key convention, so these answers flow straight into
+  // the canonical model + parent-insight engine. Chips only (no renderer
+  // change); icons:false so no icon-map entries are required.
+  { key: "communicationMode", questions: [
+    { id: "mode", labelKey: "q", helper: "pickClosest", multi: false, icons: false, opts: ["verbal", "aac_device", "sign_language", "limited_verbal", "non_verbal", "pre_symbolic"] },
+  ] },
+  { key: "deviceInteraction", questions: [
+    { id: "mode", labelKey: "q", helper: "pickClosest", multi: false, icons: false, opts: ["independent", "with_prompts", "guided", "switch_access", "eye_gaze", "partner_assisted", "hand_over_hand"] },
+  ] },
+  { key: "responseMethod", questions: [
+    { id: "method", labelKey: "q", helper: "pickClosest", multi: false, icons: false, opts: ["typing", "voice", "touch_select", "switch_scan", "eye_gaze", "partner_response"] },
+  ] },
+  { key: "diagnoses", questions: [
+    { id: "list", labelKey: "q", helper: "selectAll", multi: true, icons: false, opts: ["autism_spectrum", "adhd", "dyslexia", "dyscalculia", "dysgraphia", "speech_language", "sensory_processing", "intellectual_disability", "anxiety", "other"] },
+  ] },
+  { key: "services", questions: [
+    { id: "current", labelKey: "q", helper: "selectAll", multi: true, icons: false, opts: ["speech_therapy", "occupational_therapy", "physical_therapy", "counseling", "aba", "tutoring", "rti_mtss"] },
+  ] },
+  { key: "writing", questions: [
+    { id: "comfort", labelKey: "q", helper: "pickClosest", multi: false, icons: false, opts: ["new", "buildingLevel", "ongrade", "loves"] },
+  ] },
+  { key: "motorAccess", questions: [
+    { id: "rating", labelKey: "q", helper: "pickClosest", multi: false, icons: false, opts: ["independent", "emerging", "with_support", "significant_support"] },
+  ] },
+  { key: "frustration", questions: [
+    { id: "triggers", labelKey: "q", helper: "selectAll", multi: true, icons: false, opts: ["transitions", "unexpected_change", "hard_tasks", "loud_environments", "time_pressure", "social_demands", "sensory_overload"] },
+  ] },
+  { key: "accommodations", questions: [
+    { id: "known", labelKey: "q", helper: "selectAll", multi: true, icons: false, opts: ["extended_time", "read_aloud", "speech_to_text", "large_print", "movement_breaks", "quiet_space", "visual_supports"] },
+  ] },
+  { key: "pace", questions: [
+    { id: "preferred", labelKey: "q", helper: "pickClosest", multi: false, icons: false, opts: ["slow", "steady", "fast"] },
+  ] },
+  { key: "parentConcerns", questions: [
+    { id: "areas", labelKey: "q", helper: "selectAll", multi: true, icons: false, opts: ["academicProgress", "socialInteraction", "behavior", "anxiety", "motivation", "frustration", "independence"] },
+  ] },
 ];
 
 export const ASSESSMENT_TOTAL = ASSESSMENT_SECTIONS.length;

@@ -394,6 +394,83 @@
           "info": "One more step, then AIVO builds your child’s starting plan. You can edit any answer later.",
           "say": "Almost there! Then I’ll build their plan.",
           "q": "What would you love help with?"
+        },
+        "communicationMode": {
+          "eyebrow": "Communication",
+          "title": "How they share ideas.",
+          "sub": "Knowing how your child communicates lets every activity meet them there.",
+          "say": "Knowing how your child communicates lets every activity meet them there.",
+          "q": "How does your child communicate most often?"
+        },
+        "deviceInteraction": {
+          "eyebrow": "Access",
+          "title": "How they reach the screen.",
+          "sub": "We adapt the controls so the activity tests understanding, not dexterity.",
+          "say": "We adapt the controls so the activity tests understanding, not dexterity.",
+          "q": "How do they interact with a device or screen?"
+        },
+        "responseMethod": {
+          "eyebrow": "Responding",
+          "title": "How they answer.",
+          "sub": "We accept answers in the way that works for them.",
+          "say": "We accept answers in the way that works for them.",
+          "q": "How do they prefer to respond or make choices?"
+        },
+        "diagnoses": {
+          "eyebrow": "Background",
+          "title": "What you’d like us to know.",
+          "sub": "Documented background context — used to personalize supports, never to limit expectations.",
+          "say": "Documented background context — used to personalize supports, never to limit expectations.",
+          "q": "Any diagnoses you’d like to share? (optional — it’s helpful background, never a label we apply)"
+        },
+        "services": {
+          "eyebrow": "Supports",
+          "title": "Who’s already helping.",
+          "sub": "Knowing the team helps us complement, not duplicate, their work.",
+          "say": "Knowing the team helps us complement, not duplicate, their work.",
+          "q": "Are they getting any of these supports or therapies?"
+        },
+        "writing": {
+          "eyebrow": "Writing",
+          "title": "How writing feels.",
+          "sub": "A gut sense is perfect — we fine-tune from real work.",
+          "say": "A gut sense is perfect — we fine-tune from real work.",
+          "q": "How does writing feel right now?"
+        },
+        "motorAccess": {
+          "eyebrow": "Hands-on access",
+          "title": "Using the materials.",
+          "sub": "Hands-on support needs never imply anything about understanding.",
+          "say": "Hands-on support needs never imply anything about understanding.",
+          "q": "How much hands-on support do they need to use materials?"
+        },
+        "frustration": {
+          "eyebrow": "Frustration",
+          "title": "What makes it hard.",
+          "sub": "Knowing the triggers lets us design calmer activities and recovery.",
+          "say": "Knowing the triggers lets us design calmer activities and recovery.",
+          "q": "What tends to lead to frustration?"
+        },
+        "accommodations": {
+          "eyebrow": "Supports that help",
+          "title": "What already works.",
+          "sub": "We carry forward what already helps.",
+          "say": "We carry forward what already helps.",
+          "q": "Which supports already help them?"
+        },
+        "pace": {
+          "eyebrow": "Pace",
+          "title": "The right speed.",
+          "sub": "We keep the pace comfortable and adjust as we learn.",
+          "say": "We keep the pace comfortable and adjust as we learn.",
+          "q": "What learning pace feels best?"
+        },
+        "parentConcerns": {
+          "eyebrow": "Your priorities",
+          "title": "What to watch.",
+          "sub": "These guide what we look at — they’re questions to explore, not conclusions.",
+          "say": "These guide what we look at — they’re questions to explore, not conclusions.",
+          "q": "What would you most like us to keep an eye on?"
         }
       },
       "options": {
@@ -434,7 +511,67 @@
         "enjoyingMath": "Enjoying math",
         "writingSpelling": "Writing & spelling",
         "makingFriends": "Making friends",
-        "independence": "Independence"
+        "independence": "Independence",
+        "verbal": "Speaks in words/sentences",
+        "aac_device": "Uses an AAC device",
+        "sign_language": "Uses sign language",
+        "limited_verbal": "A few words",
+        "non_verbal": "Communicates without speech",
+        "pre_symbolic": "Pre-symbolic (gestures, reactions)",
+        "with_prompts": "Independent with prompts",
+        "guided": "Guided/hand-steadied",
+        "switch_access": "Switch access",
+        "eye_gaze": "Eye-gaze",
+        "partner_assisted": "Partner-assisted",
+        "hand_over_hand": "Hand-over-hand",
+        "typing": "Typing",
+        "voice": "Voice",
+        "touch_select": "Touch/tap to choose",
+        "switch_scan": "Switch scanning",
+        "partner_response": "Tells a partner",
+        "autism_spectrum": "Autism spectrum",
+        "adhd": "ADHD",
+        "dyslexia": "Dyslexia",
+        "dyscalculia": "Dyscalculia",
+        "dysgraphia": "Dysgraphia",
+        "speech_language": "Speech/language",
+        "sensory_processing": "Sensory processing",
+        "intellectual_disability": "Intellectual disability",
+        "other": "Something else",
+        "speech_therapy": "Speech therapy",
+        "occupational_therapy": "Occupational therapy",
+        "physical_therapy": "Physical therapy",
+        "counseling": "Counseling",
+        "aba": "ABA",
+        "tutoring": "Tutoring",
+        "rti_mtss": "RTI/MTSS",
+        "emerging": "Emerging",
+        "with_support": "With support",
+        "significant_support": "Significant support",
+        "transitions": "Transitions",
+        "unexpected_change": "Unexpected change",
+        "hard_tasks": "Tasks that feel too hard",
+        "loud_environments": "Loud environments",
+        "time_pressure": "Time pressure",
+        "social_demands": "Social demands",
+        "sensory_overload": "Sensory overload",
+        "extended_time": "Extended time",
+        "read_aloud": "Read-aloud",
+        "speech_to_text": "Speech-to-text",
+        "large_print": "Large print",
+        "movement_breaks": "Movement breaks",
+        "quiet_space": "Quiet space",
+        "visual_supports": "Visual supports",
+        "slow": "Slow and steady",
+        "steady": "Steady",
+        "fast": "Quick",
+        "academicProgress": "Academic progress",
+        "socialInteraction": "Social interaction",
+        "behavior": "Behavior",
+        "anxiety": "Anxiety",
+        "motivation": "Motivation",
+        "frustration": "Frustration",
+        "independent": "Independent"
       }
     },
     "baseline": {

@@ -1,0 +1,80 @@
+/**
+ * Server-side baseline bank provider.
+ *
+ * Builds an immutable `BankSnapshot` from the curated `@aivo/item-bank` so the
+ * server — never the client — owns the item pool, the IRT parameters, and the
+ * answer keys. `pickFallbackBaseline` is deterministic for a given
+ * (learnerId, gradeBand, countPerSubject), so rebuilding the snapshot on every
+ * request yields the SAME content hash; the session pins that hash and
+ * `verifySnapshot` rejects any drift.
+ *
+ * NOTE (calibration, audit P1): the curated fallback bank currently exposes a
+ * uniform difficulty per item. That makes the run server-authoritative and
+ * correctly scored, but item-by-item difficulty adaptation is only as strong
+ * as the bank's calibration. Wiring authored IRT `b`/`a` parameters
+ * (`@aivo/item-bank` AuthoredItem.irt) into `ScoredBankItem.baseline` is the
+ * remaining calibration step and is tracked in the matrix.
+ */
+import { pickFallbackBaseline } from "@aivo/item-bank";
+import { makeSnapshot, type BankSnapshot, type ScoredBankItem } from "./baseline-bank.js";
+import { difficultyForItem } from "./baseline-difficulty.js";
+
+export interface BuildSnapshotParams {
+  learnerId: string;
+  gradeBand?: string | null;
+  countPerSubject?: number;
+}
+
+/** Reading-heavy subjects render through the reading modality (and are not light-reading). */
+const READING_SUBJECTS = new Set(["ela", "speech"]);
+
+interface FallbackQuestion {
+  id: string;
+  subject: string;
+  questionText: string;
+  options: { value: string; label: string }[];
+  correctAnswer: string;
+  difficulty: number;
+  skillId: string;
+}
+
+function toScored(q: FallbackQuestion, learnerGradeBand: string | null): ScoredBankItem {
+  const reading = READING_SUBJECTS.has(q.subject);
+  // Calibrated difficulty: authored IRT when present, else a grade-band proxy
+  // relative to the learner — never the bank's uniform placeholder.
+  const { difficulty, discrimination } = difficultyForItem({
+    skillId: q.skillId,
+    learnerGradeBand,
+  });
+  return {
+    baseline: {
+      id: q.id,
+      skillId: q.skillId,
+      difficulty,
+      modalities: reading ? ["reading"] : ["visual"],
+      lightReading: !reading,
+      discrimination,
+      subjectId: q.subject,
+    },
+    prompt: q.questionText,
+    choices: q.options.map((o) => ({ id: o.value, label: o.label })),
+    surface: "multiple_choice",
+    answerKey: q.correctAnswer,
+  };
+}
+
+export function buildBaselineSnapshot(params: BuildSnapshotParams): BankSnapshot {
+  const gradeBand = params.gradeBand ?? null;
+  const { questions } = pickFallbackBaseline({
+    learnerId: params.learnerId,
+    gradeBand,
+    countPerSubject: params.countPerSubject ?? 6,
+  });
+  const items: ScoredBankItem[] = (questions as FallbackQuestion[]).map((q) => toScored(q, gradeBand));
+  return makeSnapshot({
+    bankId: "baseline-fallback",
+    bankVersion: "itembank-v1",
+    contentLanguage: "en",
+    items,
+  });
+}

@@ -38,6 +38,7 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   advancedContentGenerators: "AIVO_FEATURE_ADVANCED_CONTENT_GENERATORS",
   selfRegulationHub: "AIVO_FEATURE_SELF_REGULATION_HUB",
   tutorAgenticMode: "AIVO_FEATURE_TUTOR_AGENTIC_MODE",
+  adaptiveBaselineV2: "AIVO_FEATURE_ADAPTIVE_BASELINE_V2",
 } as const;
 
 export type EnterpriseFlagKey = keyof typeof ENTERPRISE_FLAG_ENV_VARS;
@@ -102,6 +103,11 @@ export function resolveEnterpriseFlags(
       ENTERPRISE_FLAG_ENV_VARS.tutorAgenticMode,
       false,
     ),
+    adaptiveBaselineV2: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.adaptiveBaselineV2,
+      false,
+    ),
   };
 }
 
@@ -124,6 +130,7 @@ export const enterpriseFeatureFlags: EnterpriseFeatureFlags = {
   ),
   selfRegulationHub: booleanFromEnv(ENTERPRISE_FLAG_ENV_VARS.selfRegulationHub, false),
   tutorAgenticMode: booleanFromEnv(ENTERPRISE_FLAG_ENV_VARS.tutorAgenticMode, false),
+  adaptiveBaselineV2: booleanFromEnv(ENTERPRISE_FLAG_ENV_VARS.adaptiveBaselineV2, false),
 };
 
 // ---------------------------------------------------------------------------
@@ -260,6 +267,16 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     label: "Agentic tutor mode (eval-gated, all subjects)",
     description:
       "In-lesson tutor agent loop: the tutor observes each answer and may insert scaffolds, remediation, or breaks. Available for all 14 tutors via the runtime roster (apps/web-v2/lib/bff/agent-pilot.ts); deterministic player when off. Defaults OFF and must stay OFF for a tutor until that tutor passes the real-model eval gate — the all-14 tutor:behavior gate proves guard/ladder plumbing with a scripted model, not live decision quality.",
+    surface: "ai",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  adaptiveBaselineV2: {
+    key: "adaptiveBaselineV2",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.adaptiveBaselineV2,
+    label: "Adaptive baseline v2 (server-authoritative)",
+    description:
+      "Routes the learner baseline through the server-authoritative adaptive session (assessment-svc /api/baseline/*): no client-owned item bank, render-safe items, server-side scoring, immutable bank snapshot, item-by-item selection. Replaces the fixed LLM-batch flow. Requires ASSESSMENT_SVC_URL. Defaults OFF; compare against the legacy flow before removing the fallback.",
     surface: "ai",
     riskBand: "medium",
     defaultValue: false,
