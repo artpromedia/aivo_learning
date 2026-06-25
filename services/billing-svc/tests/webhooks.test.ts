@@ -82,8 +82,11 @@ test("readPlanFromMetadata only accepts known plans", () => {
     readPlanFromMetadata({ aivo_plan_id: "enterprise" } as Stripe.Metadata),
     "enterprise",
   );
-  // Legacy tiers are no longer valid plan ids.
-  assert.equal(readPlanFromMetadata({ aivo_plan_id: "single" } as Stripe.Metadata), null);
+  // Legacy stored plans are kept VERBATIM (grandfathered) — normalization to a
+  // canonical plan (single/family → premium) happens downstream, not here. See
+  // docs/tutor-plan-entitlement-audit.md (single → premium, grandfathered: yes).
+  assert.equal(readPlanFromMetadata({ aivo_plan_id: "single" } as Stripe.Metadata), "single");
+  // Genuinely unknown ids are rejected.
   assert.equal(readPlanFromMetadata({ aivo_plan_id: "bogus" } as Stripe.Metadata), null);
 });
 

@@ -445,8 +445,13 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     // Service-to-service callers (homework generation, prefetch jobs)
     // bypass the entitlement gate; user-initiated session starts must
     // pass through it. Therapy session logs are not tutor-gated.
+    // AIVO_ALLOW_UNGATED_TUTORS disables tutor gating entirely (dev/test +
+    // grandfathered envs) — honoured here so the per-learner gate matches the
+    // legacy checkLearnerTutorAccess pass-through it replaced.
     const callerRole = (request as any).auth?.role;
-    if (callerRole !== "service" && contentType !== "THERAPY_SESSION") {
+    const allowUngatedTutors =
+      String(process.env.AIVO_ALLOW_UNGATED_TUTORS ?? "").toLowerCase() === "true";
+    if (callerRole !== "service" && contentType !== "THERAPY_SESSION" && !allowUngatedTutors) {
       // Per-learner, subject-aware gate: resolves Free (ELA+Math with the
       // weekly pooled quota), Pro selections, Premium/Enterprise, and
       // grandfathered tenants identically to tutor-svc. Falls back to the
