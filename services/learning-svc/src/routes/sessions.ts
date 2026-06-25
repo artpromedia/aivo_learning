@@ -22,6 +22,13 @@ import { resolveModelDelivery } from "../services/mastery-model-client.js";
 import { writeMasteryToWebStore } from "../services/web-mastery-writer.js";
 import { resolveTenantId, requireLearnerAccess } from "../lib/tenant.js";
 import { checkLearnerTutorAccess } from "../lib/entitlements.js";
+import { resolveSessionAccess } from "../lib/learner-usage.js";
+import {
+  getTutorKeyForTutorSku,
+  getSubjectsForTutor,
+  isTutorSku,
+  isSubjectId,
+} from "@aivo/billing-entitlements";
 import { getRealtimeBus, subjects as busSubjects } from "../realtime/bus.js";
 import {
   DegradationTracker,
@@ -440,14 +447,50 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     // pass through it. Therapy session logs are not tutor-gated.
     const callerRole = (request as any).auth?.role;
     if (callerRole !== "service" && contentType !== "THERAPY_SESSION") {
-      const decision = await checkLearnerTutorAccess(db, tenantId, tutorSku);
-      if (!decision.entitled) {
-        return (reply as any).code(403).send({
-          error: "Tutor not included in current subscription",
-          requiredSku: decision.requiredSku,
-          upgradePath: decision.upgradePath,
-          reason: decision.reason,
+      // Per-learner, subject-aware gate: resolves Free (ELA+Math with the
+      // weekly pooled quota), Pro selections, Premium/Enterprise, and
+      // grandfathered tenants identically to tutor-svc. Falls back to the
+      // legacy SKU gate only if the (tutor, subject) can't be resolved.
+      const tutorKey = isTutorSku(tutorSku) ? getTutorKeyForTutorSku(tutorSku) : null;
+      const bodySubject = (body as { subjectId?: string }).subjectId;
+      const subjectId =
+        typeof bodySubject === "string" && isSubjectId(bodySubject)
+          ? bodySubject
+          : tutorKey
+            ? (getSubjectsForTutor(tutorKey)[0] ?? null)
+            : null;
+      if (tutorKey && subjectId) {
+        const { access } = await resolveSessionAccess(db, {
+          learnerId,
+          tenantId,
+          tutorKey,
+          subjectId,
+          requestedAt: new Date(),
         });
+        if (!access.allowed) {
+          return (reply as any).code(403).send({
+            error:
+              access.denialReason === "quota_exhausted"
+                ? "Weekly learning time reached"
+                : "Tutor not included in current subscription",
+            reason: access.denialReason,
+            planId: access.planId,
+            remainingSeconds: access.remainingSeconds,
+            resetsAt: access.resetsAt,
+            recommendedPlanId: access.recommendedPlanId,
+            upgradeAction: access.upgradeAction,
+          });
+        }
+      } else {
+        const decision = await checkLearnerTutorAccess(db, tenantId, tutorSku);
+        if (!decision.entitled) {
+          return (reply as any).code(403).send({
+            error: "Tutor not included in current subscription",
+            requiredSku: decision.requiredSku,
+            upgradePath: decision.upgradePath,
+            reason: decision.reason,
+          });
+        }
       }
     }
 
