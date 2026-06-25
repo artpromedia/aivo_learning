@@ -1,0 +1,344 @@
+/**
+ * Per-learner billing & entitlement API (canonical 4-plan model).
+ *
+ *   GET  /api/billing/learners/:learnerId/plan
+ *   GET  /api/billing/learners/:learnerId/entitlements
+ *   GET  /api/billing/learners/:learnerId/subjects
+ *   PUT  /api/billing/learners/:learnerId/subjects
+ *   GET  /api/billing/learners/:learnerId/usage
+ *   POST /api/billing/learners/:learnerId/upgrade-requests
+ *
+ * Every mutation is authenticated, learner-scoped, validated, transactional,
+ * and emits an audit event (+ outbox event where a notification is required).
+ */
+
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import {
+  verifyJWT,
+  type JWTPayload,
+  checkActiveRole,
+  ACTIVE_ROLE_HEADER,
+  FORBIDDEN_ROLE_CODE,
+} from "@aivo/security";
+import {
+  getPlanDefinition,
+  getDisplayPrice,
+  getSubjectMeta,
+  getTutorKeyForSubject,
+  getSubjectsForTutor,
+  isSubjectId,
+  isProSelectableSubject,
+  PRO_SELECTABLE_SUBJECT_IDS,
+  remainingProSelections,
+  weeklyAllowanceSeconds,
+  usageWeekKey,
+  usageWeekResetsAt,
+  remainingSeconds,
+  type SubjectId,
+} from "@aivo/billing-entitlements";
+import { createLogger } from "@aivo/observability";
+import { emitBillingAudit } from "../lib/audit.js";
+import {
+  loadLearnerRow,
+  loadLearnerEffectivePlan,
+  loadActiveSelections,
+  applyLearnerSubjectSelections,
+} from "../lib/learner-assignments.js";
+import {
+  resolveAccess,
+  resolveLearnerEntitlementSnapshot,
+  loadWeeklyUsage,
+} from "../lib/learner-access.js";
+import { createUpgradeRequest } from "../lib/upgrade-requests.js";
+
+const log = createLogger("billing-svc.learner-billing");
+const PRIVILEGED = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN"]);
+
+type ScopeRole = "admin" | "tenant" | "parent" | "learner";
+
+async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<JWTPayload | null> {
+  const auth = req.headers.authorization;
+  if (!auth?.startsWith("Bearer ")) {
+    reply.status(401).send({ error: "Missing authorization header" });
+    return null;
+  }
+  let user: JWTPayload;
+  try {
+    user = await verifyJWT(auth.slice(7));
+  } catch {
+    reply.status(401).send({ error: "Invalid token" });
+    return null;
+  }
+  const activeRole = checkActiveRole(user.role, req.headers[ACTIVE_ROLE_HEADER], {
+    availableRoles: user.availableRoles,
+  });
+  if (!activeRole.ok) {
+    reply.status(403).send({ error: "Forbidden role", code: FORBIDDEN_ROLE_CODE });
+    return null;
+  }
+  return user;
+}
+
+interface Scope {
+  user: JWTPayload;
+  learner: { id: string; tenantId: string | null; parentId: string | null; userId: string | null; name: string | null };
+  role: ScopeRole;
+}
+
+/** Resolve + authorize the caller against a learner. */
+async function scopeLearner(
+  db: any,
+  req: FastifyRequest,
+  reply: FastifyReply,
+  learnerId: string,
+): Promise<Scope | null> {
+  const user = await requireAuth(req, reply);
+  if (!user) return null;
+  const learner = await loadLearnerRow(db, learnerId);
+  if (!learner) {
+    reply.status(404).send({ error: "Learner not found" });
+    return null;
+  }
+  let role: ScopeRole | null = null;
+  if (PRIVILEGED.has(user.role)) role = "admin";
+  else if (user.sub && user.sub === learner.parentId) role = "parent";
+  else if (user.sub && user.sub === learner.userId) role = "learner";
+  else if (user.tenantId && user.tenantId === learner.tenantId) role = "tenant";
+  if (!role) {
+    reply.status(403).send({ error: "Access denied" });
+    return null;
+  }
+  return { user, learner, role };
+}
+
+function canManagePlan(role: ScopeRole): boolean {
+  // A learner can never change their own paid plan or selections.
+  return role === "admin" || role === "parent" || role === "tenant";
+}
+
+export function registerLearnerBillingRoutes(app: FastifyInstance, db: any): void {
+  // GET plan ----------------------------------------------------------------
+  app.get<{ Params: { learnerId: string } }>(
+    "/api/billing/learners/:learnerId/plan",
+    async (req, reply) => {
+      const scope = await scopeLearner(db, req, reply, req.params.learnerId);
+      if (!scope) return;
+      const eff = await loadLearnerEffectivePlan(db, scope.learner.id, scope.learner.tenantId);
+      const def = getPlanDefinition(eff.planId);
+      return {
+        learnerId: eff.learnerId,
+        planId: eff.planId,
+        planVersion: eff.planVersion,
+        displayName: def.displayName,
+        priceLabel: getDisplayPrice(eff.planId),
+        sponsorshipType: eff.sponsorshipType,
+        status: eff.status,
+        source: eff.source,
+        cancelAtPeriodEnd: eff.cancelAtPeriodEnd,
+        currentPeriodEnd: eff.currentPeriodEnd?.toISOString?.() ?? null,
+        selectedSubjects: eff.selectedSubjects,
+        selectableSubjectLimit: def.selectableSubjectLimit,
+      };
+    },
+  );
+
+  // GET entitlements (per-subject lock state) -------------------------------
+  app.get<{ Params: { learnerId: string } }>(
+    "/api/billing/learners/:learnerId/entitlements",
+    async (req, reply) => {
+      const scope = await scopeLearner(db, req, reply, req.params.learnerId);
+      if (!scope) return;
+      const { effective, subjects } = await resolveLearnerEntitlementSnapshot(
+        db,
+        scope.learner.id,
+        scope.learner.tenantId,
+        new Date(),
+      );
+      return {
+        learnerId: effective.learnerId,
+        planId: effective.planId,
+        sponsorshipType: effective.sponsorshipType,
+        subjects: subjects.map((s) => ({
+          subjectId: s.subjectId,
+          subjectName: getSubjectMeta(s.subjectId).name,
+          tutorKey: s.tutorKey,
+          allowed: s.access.allowed,
+          entitlementSource: s.access.entitlementSource,
+          denialReason: s.access.denialReason,
+          usageLimited: s.access.usageLimited,
+          remainingSeconds: s.access.remainingSeconds,
+          resetsAt: s.access.resetsAt,
+          recommendedPlanId: s.access.recommendedPlanId,
+          upgradeAction: s.access.upgradeAction,
+        })),
+      };
+    },
+  );
+
+  // GET subjects (Pro selections) -------------------------------------------
+  app.get<{ Params: { learnerId: string } }>(
+    "/api/billing/learners/:learnerId/subjects",
+    async (req, reply) => {
+      const scope = await scopeLearner(db, req, reply, req.params.learnerId);
+      if (!scope) return;
+      const eff = await loadLearnerEffectivePlan(db, scope.learner.id, scope.learner.tenantId);
+      const active = await loadActiveSelections(db, scope.learner.id);
+      return {
+        learnerId: scope.learner.id,
+        planId: eff.planId,
+        selectableSubjectLimit: getPlanDefinition(eff.planId).selectableSubjectLimit,
+        selectedSubjects: active.map((id) => ({ id, name: getSubjectMeta(id).name })),
+        remainingSelections: remainingProSelections(active.length),
+        eligibleSubjects: PRO_SELECTABLE_SUBJECT_IDS.map((id) => ({
+          id,
+          name: getSubjectMeta(id).name,
+        })),
+      };
+    },
+  );
+
+  // PUT subjects (set Pro selections; parent only) --------------------------
+  app.put<{ Params: { learnerId: string }; Body: { subjects?: unknown } }>(
+    "/api/billing/learners/:learnerId/subjects",
+    async (req, reply) => {
+      const scope = await scopeLearner(db, req, reply, req.params.learnerId);
+      if (!scope) return;
+      if (!canManagePlan(scope.role)) {
+        return reply.status(403).send({ error: "Only a parent or admin may change subjects" });
+      }
+      const raw = Array.isArray((req.body as any)?.subjects) ? (req.body as any).subjects : [];
+      const subjectIds: SubjectId[] = [];
+      for (const v of raw) {
+        if (typeof v === "string" && isSubjectId(v) && isProSelectableSubject(v)) {
+          subjectIds.push(v);
+        } else {
+          return reply
+            .status(400)
+            .send({ error: `Invalid or non-selectable subject: ${String(v)}` });
+        }
+      }
+      const eff = await loadLearnerEffectivePlan(db, scope.learner.id, scope.learner.tenantId);
+      if (eff.planId !== "pro") {
+        return reply
+          .status(409)
+          .send({ error: "Additional subject selection is only available on the Pro plan" });
+      }
+      const result = await applyLearnerSubjectSelections(db, {
+        learnerId: scope.learner.id,
+        subjectIds,
+        selectedBy: scope.user.sub,
+      });
+      if (!result.ok) {
+        return reply.status(422).send({ error: `Invalid selection: ${result.error}` });
+      }
+      await emitBillingAudit(db, log, {
+        eventType: "learner.subject_selected",
+        tenantId: scope.learner.tenantId,
+        userId: scope.user.sub,
+        resourceId: scope.learner.id,
+        details: { subjects: result.active },
+      });
+      return { learnerId: scope.learner.id, selectedSubjects: result.active };
+    },
+  );
+
+  // GET usage (weekly Free metering) ----------------------------------------
+  app.get<{ Params: { learnerId: string } }>(
+    "/api/billing/learners/:learnerId/usage",
+    async (req, reply) => {
+      const scope = await scopeLearner(db, req, reply, req.params.learnerId);
+      if (!scope) return;
+      const eff = await loadLearnerEffectivePlan(db, scope.learner.id, scope.learner.tenantId);
+      const now = new Date();
+      const week = usageWeekKey(now);
+      const usage = await loadWeeklyUsage(db, scope.learner.id, week);
+      const limit = weeklyAllowanceSeconds(eff.planId);
+      return {
+        learnerId: scope.learner.id,
+        planId: eff.planId,
+        usageWeek: week,
+        usageLimited: limit != null,
+        weeklyLimitSeconds: limit,
+        usedSeconds: usage.committedSeconds,
+        reservedSeconds: usage.reservedSeconds,
+        remainingSeconds: remainingSeconds(limit, usage),
+        resetsAt: usageWeekResetsAt(now),
+      };
+    },
+  );
+
+  // POST upgrade-request -----------------------------------------------------
+  app.post<{
+    Params: { learnerId: string };
+    Body: { subjectId?: string; tutorKey?: string; activityType?: string };
+  }>("/api/billing/learners/:learnerId/upgrade-requests", async (req, reply) => {
+    const scope = await scopeLearner(db, req, reply, req.params.learnerId);
+    if (!scope) return;
+    const body = req.body ?? {};
+
+    // Resolve the (tutor, subject) the gate is about.
+    let subjectId: SubjectId | null = null;
+    if (typeof body.subjectId === "string" && isSubjectId(body.subjectId)) {
+      subjectId = body.subjectId;
+    } else if (typeof body.tutorKey === "string") {
+      const subs = getSubjectsForTutor(body.tutorKey as any);
+      subjectId = subs[0] ?? null;
+    }
+    if (!subjectId) {
+      return reply.status(400).send({ error: "subjectId or tutorKey is required" });
+    }
+    const tutorKey = getTutorKeyForSubject(subjectId);
+
+    const { access } = await resolveAccess(db, {
+      learnerId: scope.learner.id,
+      tenantId: scope.learner.tenantId,
+      tutorKey,
+      subjectId,
+      requestedAt: new Date(),
+    });
+
+    if (access.allowed) {
+      return reply.send({ allowed: true, message: "Already entitled; no upgrade needed" });
+    }
+
+    const result = await createUpgradeRequest(db, {
+      learner: {
+        id: scope.learner.id,
+        tenantId: scope.learner.tenantId,
+        parentId: scope.learner.parentId,
+        name: scope.learner.name,
+      },
+      requestedByUserId: scope.user.sub,
+      requestedSubjectId: subjectId,
+      requestedTutorKey: tutorKey,
+      access,
+    });
+
+    await emitBillingAudit(db, log, {
+      eventType: "learner.upgrade_requested",
+      tenantId: scope.learner.tenantId,
+      userId: scope.user.sub,
+      resourceId: scope.learner.id,
+      details: { reason: result.reason, recommendedPlanId: result.recommendedPlanId },
+    });
+    if (result.created) {
+      await emitBillingAudit(db, log, {
+        eventType: "parent.upgrade_email_enqueued",
+        tenantId: scope.learner.tenantId,
+        resourceId: result.id,
+        details: { reason: result.reason },
+      });
+    }
+
+    return reply.send({
+      allowed: false,
+      requestId: result.id,
+      status: result.status,
+      created: result.created,
+      reason: result.reason,
+      recommendedPlanId: result.recommendedPlanId,
+      upgradeAction: access.upgradeAction,
+      confirmationRoute: result.confirmationRoute,
+    });
+  });
+}

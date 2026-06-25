@@ -16,7 +16,10 @@ import {
   STRIPE_METADATA_TENANT_KEY,
   STRIPE_METADATA_PLAN_KEY,
   STRIPE_METADATA_TUTOR_SKU_KEY,
+  STRIPE_METADATA_LEARNER_KEY,
+  STRIPE_METADATA_SUBJECTS_KEY,
 } from "../lib/stripe.js";
+import { reconcileLearnerAssignment } from "../lib/learner-assignments.js";
 import {
   webhookEventsReceived,
   webhookEventsDuplicate,
@@ -416,6 +419,43 @@ async function handleSubscriptionUpsert(
       tenantId,
       existing[0]?.userId ?? (sub.metadata?.userId as string | undefined),
     );
+  }
+
+  // Per-learner subscription model: when the checkout carried
+  // `aivo_learner_id`, attach/refresh the learner's plan assignment (and
+  // Pro subject selections) so the subscription item maps to a learner.
+  const learnerId = (sub.metadata?.[STRIPE_METADATA_LEARNER_KEY] as string | undefined) ?? null;
+  if (learnerId) {
+    try {
+      const result = await reconcileLearnerAssignment(db, {
+        learnerId,
+        tenantId: tenantId ?? existing[0]?.tenantId ?? null,
+        accountOwnerId:
+          (sub.metadata?.userId as string | undefined) ?? existing[0]?.userId ?? null,
+        plan,
+        stripeStatus,
+        subscriptionItemId: sub.items.data[0]?.id ?? null,
+        currentPeriodStart,
+        currentPeriodEnd,
+        cancelAtPeriodEnd,
+        selectedSubjects:
+          (sub.metadata?.[STRIPE_METADATA_SUBJECTS_KEY] as string | undefined) ?? null,
+      });
+      if (result) {
+        await emitBillingAudit(db, log, {
+          eventType: "learner.plan_assigned",
+          tenantId: tenantId ?? existing[0]?.tenantId ?? null,
+          resourceId: learnerId,
+          details: { plan: result.planId, subId: sub.id },
+        });
+      }
+    } catch (err: any) {
+      log.warn("learner assignment reconcile failed", {
+        learnerId,
+        subId: sub.id,
+        err: err?.message ?? String(err),
+      });
+    }
   }
 }
 

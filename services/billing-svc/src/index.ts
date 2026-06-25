@@ -25,6 +25,8 @@ import { registerInternalJobRoutes } from "./routes/internal-jobs.js";
 import { registerBillingTestHelperRoutes } from "./routes/test-helpers.js";
 import { registerSeatRoutes } from "./routes/seats.js";
 import { registerGovernanceRoutes } from "./routes/governance.js";
+import { registerLearnerBillingRoutes } from "./routes/learner-billing.js";
+import { registerSalesLeadRoutes } from "./routes/sales-leads.js";
 import { runExpiryBatchForScheduler } from "./lib/expiryReminderService.js";
 import { runTrialEndingBatchForScheduler } from "./lib/trialEndingReminderService.js";
 import { runReconciliationForScheduler } from "./lib/reconciliationService.js";
@@ -82,6 +84,8 @@ export async function buildApp(
   registerPilotProvisioningRoutes(app, db);
   registerPilotStatusRoutes(app, db);
   registerSeatRoutes(app, db);
+  registerLearnerBillingRoutes(app, db);
+  registerSalesLeadRoutes(app, db);
   registerInternalJobRoutes(app, handles);
   registerBillingTestHelperRoutes(app, db);
   registerGovernanceRoutes(app, db);
