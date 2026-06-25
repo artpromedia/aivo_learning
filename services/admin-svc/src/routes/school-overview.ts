@@ -47,6 +47,15 @@ const INTERVENTION_ROW_LIMIT = 200;
 const INTERVENTION_RECENT_LIMIT = 10;
 /** Cap on the consent rows we scan for the parent-acknowledgments rollup. */
 const CONSENT_ROW_LIMIT = 200;
+/**
+ * Pagination bounds for the per-therapist caseload drilldown
+ * (Inc 39c / Phase 5 hardening). The hard cap stays at 500 — a single
+ * therapist shouldn't carry that many learners — but the response is
+ * now sliced into pages so a "view all" doesn't blow the modal up.
+ */
+const CASELOAD_PAGE_SIZE_DEFAULT = 25;
+const CASELOAD_PAGE_SIZE_MAX = 100;
+const CASELOAD_HARD_CAP = 500;
 /** Cap on the number of recent acknowledgments surfaced in the preview list. */
 const CONSENT_RECENT_LIMIT = 10;
 
@@ -812,12 +821,32 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
   // gate as the school-overview parent route — SCHOOL_ADMIN / SPED_LEAD
   // / DISTRICT / PLATFORM.
   // --------------------------------------------------------------------
-  app.get<{ Params: { schoolId: string; therapistId: string } }>(
+  app.get<{
+    Params: { schoolId: string; therapistId: string };
+    Querystring: { page?: string; pageSize?: string };
+  }>(
     "/admin/schools/:schoolId/caseload/:therapistId",
     async (req, reply) => {
       const { schoolId, therapistId } = req.params;
       const actor = await requireSchoolAdmin(req, reply, schoolId);
       if (!actor) return;
+      // Pagination (Inc 39c / Phase 5 hardening). Default page=1 with
+      // a 25-row window keeps the modal fast; the client can request
+      // a larger page (capped) for an "export-style" view. Bounds:
+      //   page     ≥ 1 (clamped)
+      //   pageSize ∈ [1, CASELOAD_PAGE_SIZE_MAX] (clamped)
+      // Hard ceiling: the legacy 500-row cap stays as the absolute
+      // upper bound; this just slices it server-side instead of
+      // returning the whole slab unconditionally.
+      const page = Math.max(1, Number.parseInt(req.query.page ?? "1", 10) || 1);
+      const pageSize = Math.min(
+        CASELOAD_PAGE_SIZE_MAX,
+        Math.max(
+          1,
+          Number.parseInt(req.query.pageSize ?? String(CASELOAD_PAGE_SIZE_DEFAULT), 10)
+            || CASELOAD_PAGE_SIZE_DEFAULT,
+        ),
+      );
       const [therapistRow] = await db
         .select({ id: users.id, name: users.name, email: users.email })
         .from(users)
@@ -835,6 +864,24 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
       if (!therapistRow) {
         return reply.code(404).send({ error: "Therapist not found in your scope" });
       }
+
+      // Total active assignments for this therapist — drives the
+      // "showing N of M" UI and lets the client know whether there
+      // are more pages. Single COUNT query is cheap vs. fetching the
+      // bounded list separately for the count.
+      const baseConditions = and(
+        eq(caseloadAssignments.tenantId, schoolId),
+        eq(caseloadAssignments.therapistUserId, therapistId),
+        eq(caseloadAssignments.status, "active"),
+        eq(learners.tenantId, schoolId),
+      );
+      const [totalRow] = await db
+        .select({ count: count() })
+        .from(caseloadAssignments)
+        .innerJoin(learners, eq(caseloadAssignments.learnerId, learners.id))
+        .where(baseConditions);
+      const total = Math.min(Number(totalRow?.count ?? 0), CASELOAD_HARD_CAP);
+
       const learnerRows = await db
         .select({
           assignmentId: caseloadAssignments.id,
@@ -845,26 +892,18 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         })
         .from(caseloadAssignments)
         .innerJoin(learners, eq(caseloadAssignments.learnerId, learners.id))
-        .where(
-          and(
-            eq(caseloadAssignments.tenantId, schoolId),
-            eq(caseloadAssignments.therapistUserId, therapistId),
-            eq(caseloadAssignments.status, "active"),
-            eq(learners.tenantId, schoolId),
-          ),
-        )
+        .where(baseConditions)
         .orderBy(asc(learners.name))
-        // Bound the roster size — a single therapist shouldn't carry
-        // hundreds of learners; a higher count is almost always a data-
-        // entry error and we shouldn't return an unbounded result.
-        .limit(500);
+        .limit(pageSize)
+        .offset((page - 1) * pageSize);
 
       // Sensitive-read audit (Inc 35). The drilldown returns the FULL
       // active learner roster for one therapist — a tighter sensitive
       // read than the SPED workspace's 5-learner preview. Audit the
       // call with the therapist id + roster size so a compliance
       // review can answer "who looked at this therapist's roster
-      // and when".
+      // and when". Audit row now also records the page slice so a
+      // pagination-based exfil pattern is recoverable.
       await auditSpedRead(
         db,
         "school_caseload_drilldown_view",
@@ -873,7 +912,10 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         {
           schoolId,
           therapistEmail: therapistRow.email ?? null,
-          activeLearnerCount: (learnerRows as unknown[]).length,
+          page,
+          pageSize,
+          rowsReturned: (learnerRows as unknown[]).length,
+          total,
         },
       );
 
@@ -900,6 +942,13 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               ? r.assignedAt.toISOString()
               : new Date(r.assignedAt).toISOString(),
         })),
+        // Pagination metadata (Inc 39c). `total` is bounded by the
+        // CASELOAD_HARD_CAP so a runaway data-entry caseload doesn't
+        // overflow the page-count math; the UI's "showing N of M"
+        // label is honest under that ceiling.
+        page,
+        pageSize,
+        total,
       };
     },
   );

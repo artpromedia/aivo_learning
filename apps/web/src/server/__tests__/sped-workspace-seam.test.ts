@@ -190,9 +190,17 @@ describe("SPED workspace page surface", () => {
           assignedAt: "2026-05-01T00:00:00.000Z",
         },
       ],
+      page: 1,
+      pageSize: 25,
+      total: 42,
     };
     expect(sample.therapist.id).toBe("therapist-1");
     expect(sample.learners[1].gradeLevel).toBeNull();
+    // Inc 39c pagination contract: page is 1-indexed, the returned
+    // slice never exceeds pageSize, and total ≥ slice size.
+    expect(sample.page).toBeGreaterThanOrEqual(1);
+    expect(sample.learners.length).toBeLessThanOrEqual(sample.pageSize);
+    expect(sample.total).toBeGreaterThanOrEqual(sample.learners.length);
   });
 
   it("typed SchoolOverview contract includes interventionsSummary (Inc 32)", () => {

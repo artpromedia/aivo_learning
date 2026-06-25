@@ -13,7 +13,10 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseMintBody } from "../src/routes/district-school-assignments.js";
+import {
+  parseMintBody,
+  ASSIGNMENT_STEP_UP_SCOPE,
+} from "../src/routes/district-school-assignments.js";
 
 const SKIP_DB = !process.env.DATABASE_URL;
 
@@ -74,6 +77,29 @@ test("parseMintBody accepts SCHOOL_ADMIN and SPED_LEAD", () => {
       assert.equal(r.schoolId, "s1");
     }
   }
+});
+
+// ---------- Step-up scope verification (Inc 39b / Phase 5 hardening) ----------
+
+test("ASSIGNMENT_STEP_UP_SCOPE is exactly 'role:change' — canonical scope", () => {
+  // The Inc 27 mint/revoke routes wire requireStepUp(ASSIGNMENT_STEP_UP_SCOPE)
+  // as their preHandler. A future rename to a less-strict scope (or
+  // accidentally dropping the `as const` so the literal type widens
+  // to `string`) would silently weaken the authorization model — the
+  // gate would still fire, but the step-up token's `scope` claim
+  // wouldn't match and the configured scope would no longer be one of
+  // the canonical @aivo/security STEP_UP_SCOPES values.
+  assert.equal(ASSIGNMENT_STEP_UP_SCOPE, "role:change");
+});
+
+test("ASSIGNMENT_STEP_UP_SCOPE is one of the @aivo/security canonical scopes", async () => {
+  const { STEP_UP_SCOPES } = await import("@aivo/security");
+  assert.ok(
+    (STEP_UP_SCOPES as readonly string[]).includes(ASSIGNMENT_STEP_UP_SCOPE),
+    `${ASSIGNMENT_STEP_UP_SCOPE} must be a canonical STEP_UP_SCOPE; got ${[
+      ...STEP_UP_SCOPES,
+    ].join(", ")}`,
+  );
 });
 
 // ---------- 2. Route registration ----------

@@ -129,6 +129,53 @@ function ensureDistrictPermission(req: any, reply: any, permission: Permission):
   return false;
 }
 
+/**
+ * Sensitive-read audit for the district read endpoints (Inc 39a / Phase
+ * 5 hardening, identity-svc mirror of admin-svc's auditDistrictRead
+ * from Inc 38). The Phase 2 endpoints (families, classrooms, usage,
+ * settings) return personally-identifying district data — parent names,
+ * teacher ids, quota usage, branding configuration — so each fetch is
+ * a sensitive read that should leave a hash-chained `admin_audit_log`
+ * row. Best-effort: a failed audit write must NOT block the read.
+ * Details record what was in scope (counts, optional filters) without
+ * copying per-row identifiers into the audit row.
+ */
+async function auditDistrictRead(
+  db: any,
+  action:
+    | "district_families_view"
+    | "district_classrooms_view"
+    | "district_usage_view"
+    | "district_settings_view",
+  req: any,
+  resource: { type: string; id: string },
+  details: Record<string, unknown>,
+): Promise<void> {
+  try {
+    const actor = req.user as {
+      sub: string;
+      role: string;
+      email?: string;
+      impersonatedBy?: string;
+    };
+    await appendAudit(db, "admin_audit_log", adminAuditLog, {
+      action,
+      actorId: actor.impersonatedBy || actor.sub,
+      actorEmail: actor.email || "",
+      actorRole: actor.role,
+      onBehalfOfId: actor.impersonatedBy ? actor.sub : null,
+      resourceType: resource.type,
+      resourceId: resource.id,
+      details,
+      ipAddress: null,
+      userAgent: null,
+      tenantId: req.tenantId ?? null,
+    });
+  } catch {
+    /* best-effort — read continues even when audit write fails */
+  }
+}
+
 export async function registerDistrictRoutes(app: FastifyInstance) {
   const db = (app as any).db;
 
@@ -998,6 +1045,21 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         }),
       );
 
+      // Sensitive-read audit (Inc 39a). Family rows include parent
+      // names + emails + their children's names — count-only audit
+      // details, never the rows themselves.
+      await auditDistrictRead(db, "district_families_view", req, {
+        type: "district",
+        id: tid,
+      }, {
+        filterSearch: typeof search === "string" && search ? true : false,
+        families: enriched.length,
+        learnersInScope: enriched.reduce(
+          (sum: number, f: { learnerCount?: number }) => sum + (f.learnerCount ?? 0),
+          0,
+        ),
+      });
+
       return { families: enriched };
     },
   );
@@ -1040,6 +1102,15 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           .where(eq(schools.tenantId, tid))
           .orderBy(asc(classrooms.name));
       }
+
+      // Sensitive-read audit (Inc 39a).
+      await auditDistrictRead(db, "district_classrooms_view", req, {
+        type: "district",
+        id: req.tenantId,
+      }, {
+        schoolFilter: schoolId ?? null,
+        classrooms: (rows as unknown[]).length,
+      });
 
       return { classrooms: rows };
     },
@@ -1105,6 +1176,20 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .from(schools)
         .where(eq(schools.tenantId, tid));
 
+      // Sensitive-read audit (Inc 39a). Usage exposes subscription
+      // plan + per-quota counts that surface district size to the
+      // viewer; counts only, no per-row data.
+      await auditDistrictRead(db, "district_usage_view", req, {
+        type: "district",
+        id: tid,
+      }, {
+        users: userCount.count,
+        learners: learnerCount.count,
+        teachers: teacherCount.count,
+        schools: schoolCount.count,
+        plan: (tenant?.settings as any)?.subscription?.plan || "Enterprise",
+      });
+
       return {
         users: { used: userCount.count, limit: limits.users || 500 },
         learners: { used: learnerCount.count, limit: limits.learners || 200 },
@@ -1127,9 +1212,27 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .from(districtSettings)
         .where(eq(districtSettings.tenantId, req.tenantId))
         .limit(1);
-      return (
-        settings || { notificationPrefs: {}, ssoConfig: {}, branding: {}, featureOverrides: {} }
-      );
+      // Sensitive-read audit (Inc 39a). Settings include SSO config
+      // and branding — sensitive enough that read access should be
+      // logged. Details record which sections are configured (count
+      // of top-level keys) without copying the values themselves.
+      const settingsForAudit = settings || {
+        notificationPrefs: {},
+        ssoConfig: {},
+        branding: {},
+        featureOverrides: {},
+      };
+      await auditDistrictRead(db, "district_settings_view", req, {
+        type: "district",
+        id: req.tenantId,
+      }, {
+        notificationPrefsKeys: Object.keys(settingsForAudit.notificationPrefs ?? {}).length,
+        ssoConfigKeys: Object.keys(settingsForAudit.ssoConfig ?? {}).length,
+        brandingKeys: Object.keys(settingsForAudit.branding ?? {}).length,
+        featureOverridesKeys: Object.keys(settingsForAudit.featureOverrides ?? {}).length,
+      });
+
+      return settingsForAudit;
     },
   );
 

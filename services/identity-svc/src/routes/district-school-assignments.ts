@@ -46,7 +46,20 @@ import {
 import { requestHasPermission } from "../lib/permissions.js";
 import { requireStepUp } from "./step-up.js";
 
-const STEP_UP_SCOPE = "role:change" as const;
+/**
+ * Step-up scope required for assignment mutations (Inc 27 + Inc 39b).
+ * Exported so the verification test can pin the constant — a future
+ * rename to a less-strict scope (or accidentally dropping the
+ * `as const` so it widens to `string`) would silently weaken the
+ * authorization model and the test catches it.
+ *
+ * `role:change` is one of the canonical scopes declared by
+ * `@aivo/security/STEP_UP_SCOPES`; verifyStepUp checks the presented
+ * x-step-up-token matches both `purpose: "step-up"` and this scope
+ * within the 5-minute single-use window.
+ */
+export const ASSIGNMENT_STEP_UP_SCOPE = "role:change" as const;
+const STEP_UP_SCOPE = ASSIGNMENT_STEP_UP_SCOPE;
 
 const ASSIGNABLE_ROLES = new Set(["SCHOOL_ADMIN", "SPED_LEAD"]);
 

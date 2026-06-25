@@ -1070,15 +1070,35 @@ export interface SchoolTherapistCaseload {
     gradeLevel: string | null;
     assignedAt: string;
   }>;
+  /**
+   * Pagination metadata (Inc 39c / Phase 5 hardening). `total` is the
+   * count of active assignments under the hard 500-row ceiling — a
+   * higher-count caseload would be a data-entry anomaly we won't surface
+   * unbounded. `page` is 1-indexed; `pageSize` is the slice the backend
+   * actually returned (it may differ from the requested value when the
+   * caller exceeds CASELOAD_PAGE_SIZE_MAX).
+   */
+  page: number;
+  pageSize: number;
+  total: number;
 }
 
-export const getSchoolTherapistCaseload = (schoolId: string, therapistId: string) =>
-  viaService<SchoolTherapistCaseload, SchoolTherapistCaseload>(
+export const getSchoolTherapistCaseload = (
+  schoolId: string,
+  therapistId: string,
+  params: { page?: number; pageSize?: number } = {},
+) => {
+  const qs = new URLSearchParams();
+  if (params.page) qs.set("page", String(params.page));
+  if (params.pageSize) qs.set("pageSize", String(params.pageSize));
+  const suffix = qs.toString();
+  return viaService<SchoolTherapistCaseload, SchoolTherapistCaseload>(
     "admin",
-    `/admin/schools/${encodeURIComponent(schoolId)}/caseload/${encodeURIComponent(therapistId)}`,
+    `/admin/schools/${encodeURIComponent(schoolId)}/caseload/${encodeURIComponent(therapistId)}${suffix ? `?${suffix}` : ""}`,
     (w) => w,
     adminBackendUnavailable,
   );
+};
 
 export const getSchoolOverview = (schoolId: string) =>
   viaService<SchoolOverview, SchoolOverview>(

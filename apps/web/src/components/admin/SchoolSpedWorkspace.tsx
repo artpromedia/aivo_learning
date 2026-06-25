@@ -52,15 +52,25 @@ export function SchoolSpedWorkspace({ schoolId }: { schoolId: string | null }) {
     id: string;
     name: string;
   } | null>(null);
+  // Drilldown pagination (Inc 39c). Page resets to 1 whenever the
+  // therapist changes — opening a different therapist should never
+  // open mid-roster on page 3.
+  const [drilldownPage, setDrilldownPage] = React.useState(1);
+  React.useEffect(() => {
+    setDrilldownPage(1);
+  }, [drilldownTherapist?.id]);
   const drilldown = useResult<SchoolTherapistCaseload>(
     () =>
       schoolId && drilldownTherapist
-        ? api.getSchoolTherapistCaseload(schoolId, drilldownTherapist.id)
+        ? api.getSchoolTherapistCaseload(schoolId, drilldownTherapist.id, {
+            page: drilldownPage,
+            pageSize: 25,
+          })
         : Promise.resolve({
             status: "error",
             error: { code: "IDLE", message: "Pick a therapist", ref: "AIVO-IDLE" },
           } satisfies Result<SchoolTherapistCaseload>),
-    [schoolId, drilldownTherapist?.id],
+    [schoolId, drilldownTherapist?.id, drilldownPage],
   );
 
   if (overview.status === "loading") return <Loading label={tcommon("states.loading")} />;
@@ -598,6 +608,48 @@ export function SchoolSpedWorkspace({ schoolId }: { schoolId: string | null }) {
                   ))}
                 </tbody>
               </table>
+              {/* Pagination footer (Inc 39c). "Showing N–M of T" plus
+                  prev/next buttons. The buttons disable at the ends of
+                  the range so a user can't request page 0 or beyond. */}
+              {drilldown.data.total > drilldown.data.pageSize && (
+                <div className="flex items-center justify-between border-t border-border bg-muted/20 px-4 py-2 text-xs text-muted">
+                  <span>
+                    {t("spedCaseloadRosterShowing", {
+                      from: (drilldown.data.page - 1) * drilldown.data.pageSize + 1,
+                      to: Math.min(
+                        drilldown.data.page * drilldown.data.pageSize,
+                        drilldown.data.total,
+                      ),
+                      total: drilldown.data.total,
+                    })}
+                  </span>
+                  <div className="flex gap-1.5">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      disabled={drilldown.data.page <= 1}
+                      onClick={() =>
+                        setDrilldownPage((p) => Math.max(1, p - 1))
+                      }
+                    >
+                      {t("spedCaseloadRosterPrev")}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      disabled={
+                        drilldown.data.page * drilldown.data.pageSize
+                        >= drilldown.data.total
+                      }
+                      onClick={() => setDrilldownPage((p) => p + 1)}
+                    >
+                      {t("spedCaseloadRosterNext")}
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
           )
         )}
