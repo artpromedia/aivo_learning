@@ -21,6 +21,7 @@ import { registerIepUpdatesRoutes, checkReviewReminders } from "./routes/iep-upd
 import { registerIepParentShareRoutes } from "./routes/iep-parent-share.js";
 import { registerLearnerBaselineRoutes } from "./routes/learner-baseline.js";
 import { registerLearnerProfileRoutes } from "./routes/learner-profile.js";
+import { registerBaselineRunRoutes } from "./routes/baseline-run.js";
 import { registerSensoryProfileRoutes } from "./routes/sensory-profile.js";
 import { registerAccessibilityPreferencesRoutes } from "./routes/accessibility-preferences.js";
 
@@ -105,6 +106,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   await registerIepParentShareRoutes(app);
   await registerLearnerBaselineRoutes(app);
   await registerLearnerProfileRoutes(app);
+  await registerBaselineRunRoutes(app);
   await registerSensoryProfileRoutes(app);
   await registerAccessibilityPreferencesRoutes(app);
 

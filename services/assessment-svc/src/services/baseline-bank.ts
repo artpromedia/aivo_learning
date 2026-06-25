@@ -1,0 +1,217 @@
+/**
+ * Server-authoritative baseline item bank.
+ *
+ * The audit found the adaptive-baseline routes accepted the item `bank`
+ * *from the client* on every request and returned the full `BaselineItem`
+ * (difficulty + discrimination + skill/subject tags) for rendering, while the
+ * client computed `correct`. That hands the client the psychometric authority
+ * the brief (§6) says it must never have.
+ *
+ * This module makes the bank server-authoritative:
+ *   - `ScoredBankItem` carries the psychometrics AND the answer key, both of
+ *     which stay on the server.
+ *   - `toRenderSafeItem` projects an item down to ONLY what a client needs to
+ *     render the current activity (id, prompt, choices, modalities,
+ *     lightReading) — never difficulty, discrimination, skill/subject tags, or
+ *     the answer key. `assertRenderSafe` is a defense-in-depth guard.
+ *   - `scoreResponse` scores a raw learner response against the server-held
+ *     answer key. The client never sends `correct`.
+ *   - `BankSnapshot` is immutable and content-addressed (`itemPoolSnapshotHash`)
+ *     so a session can pin one bank version and detect drift on every request.
+ *
+ * Pure: depends only on the `@aivo/adaptive-baseline` *types*. No DB, no IO.
+ */
+import type { BaselineItem, Modality } from "@aivo/adaptive-baseline";
+
+export interface RenderChoice {
+  id: string;
+  label: string;
+}
+
+/**
+ * A fully-specified, server-side baseline item: the psychometric parameters
+ * (`baseline`), the render content (`prompt`/`choices`/`surface`), and the
+ * scoring key (`answerKey`). The last two groups are split by
+ * `toRenderSafeItem` so the key/params never reach the client.
+ */
+export interface ScoredBankItem {
+  baseline: BaselineItem;
+  prompt: string;
+  choices: RenderChoice[];
+  surface: string; // e.g. "multiple_choice", "picture_choice"
+  /** id of the correct choice (server-only). */
+  answerKey: string;
+}
+
+export interface BankSnapshotRef {
+  bankId: string;
+  bankVersion: string;
+  itemPoolSnapshotHash: string;
+}
+
+export interface BankSnapshot extends BankSnapshotRef {
+  contentLanguage: string;
+  items: ScoredBankItem[];
+}
+
+export interface RenderSafeItem {
+  servedActivityId: string;
+  prompt: string;
+  choices: RenderChoice[];
+  surface: string;
+  modalities: Modality[];
+  lightReading: boolean;
+}
+
+/** Keys that must NEVER appear on a payload sent to the client. */
+export const FORBIDDEN_RENDER_KEYS = [
+  "difficulty",
+  "discrimination",
+  "answerKey",
+  "skillId",
+  "subjectId",
+  "baseline",
+  "correct",
+] as const;
+
+/**
+ * Deterministic 64-bit FNV-1a content hash (hex). Not a cryptographic MAC —
+ * the bank lives server-side, so this exists to detect *drift* (a bank whose
+ * content changed under a stable version between a session's requests), not to
+ * resist a forging adversary. Stable across runs and processes.
+ */
+export function computeSnapshotHash(items: ScoredBankItem[]): string {
+  // Canonical, order-independent serialization: sort item fingerprints so a
+  // reordered-but-equal bank hashes identically.
+  const fingerprints = items
+    .map((it) =>
+      [
+        it.baseline.id,
+        it.baseline.skillId,
+        it.baseline.subjectId ?? "",
+        it.baseline.difficulty.toFixed(4),
+        (it.baseline.discrimination ?? 1).toFixed(4),
+        it.baseline.lightReading ? "1" : "0",
+        [...it.baseline.modalities].sort().join(","),
+        it.answerKey,
+        it.choices.map((c) => c.id).join(","),
+      ].join("|"),
+    )
+    .sort();
+  let h = 0xcbf29ce484222325n;
+  const prime = 0x100000001b3n;
+  const mask = 0xffffffffffffffffn;
+  for (const ch of fingerprints.join("\n")) {
+    h ^= BigInt(ch.codePointAt(0) ?? 0);
+    h = (h * prime) & mask;
+  }
+  return h.toString(16).padStart(16, "0");
+}
+
+export interface MakeSnapshotInput {
+  bankId: string;
+  bankVersion: string;
+  contentLanguage?: string;
+  items: ScoredBankItem[];
+}
+
+export function makeSnapshot(input: MakeSnapshotInput): BankSnapshot {
+  return {
+    bankId: input.bankId,
+    bankVersion: input.bankVersion,
+    contentLanguage: input.contentLanguage ?? "en",
+    itemPoolSnapshotHash: computeSnapshotHash(input.items),
+    items: input.items,
+  };
+}
+
+export function snapshotRef(s: BankSnapshot): BankSnapshotRef {
+  return {
+    bankId: s.bankId,
+    bankVersion: s.bankVersion,
+    itemPoolSnapshotHash: s.itemPoolSnapshotHash,
+  };
+}
+
+/**
+ * Re-pin a session to its bank. Throws if the rebuilt snapshot's id/version
+ * differs or its content hash drifted — so a server can never silently score
+ * a learner against a different bank than the one the session started on.
+ */
+export function verifySnapshot(snapshot: BankSnapshot, ref: BankSnapshotRef): void {
+  if (snapshot.bankId !== ref.bankId || snapshot.bankVersion !== ref.bankVersion) {
+    throw new Error(
+      `bank_snapshot_mismatch: session pinned ${ref.bankId}@${ref.bankVersion}, got ${snapshot.bankId}@${snapshot.bankVersion}`,
+    );
+  }
+  const fresh = computeSnapshotHash(snapshot.items);
+  if (fresh !== ref.itemPoolSnapshotHash) {
+    throw new Error(
+      `bank_snapshot_drift: ${ref.bankId}@${ref.bankVersion} hash ${ref.itemPoolSnapshotHash} != ${fresh}`,
+    );
+  }
+}
+
+export function resolveItem(snapshot: BankSnapshot, id: string): ScoredBankItem | undefined {
+  return snapshot.items.find((it) => it.baseline.id === id);
+}
+
+/** The psychometric view the adaptive engine consumes. */
+export function bankBaselineItems(snapshot: BankSnapshot): BaselineItem[] {
+  return snapshot.items.map((it) => it.baseline);
+}
+
+/** Project to render-safe content. No psychometrics, no answer key. */
+export function toRenderSafeItem(item: ScoredBankItem): RenderSafeItem {
+  return {
+    servedActivityId: item.baseline.id,
+    prompt: item.prompt,
+    choices: item.choices.map((c) => ({ id: c.id, label: c.label })),
+    surface: item.surface,
+    modalities: [...item.baseline.modalities],
+    lightReading: item.baseline.lightReading,
+  };
+}
+
+/** Throws if a payload bound for the client carries a forbidden key. */
+export function assertRenderSafe(payload: unknown): void {
+  const seen: string[] = [];
+  const visit = (v: unknown, path: string, depth: number) => {
+    if (v === null || typeof v !== "object" || depth > 6) return;
+    if (Array.isArray(v)) {
+      v.forEach((x, i) => visit(x, `${path}[${i}]`, depth + 1));
+      return;
+    }
+    for (const k of Object.keys(v as Record<string, unknown>)) {
+      if ((FORBIDDEN_RENDER_KEYS as readonly string[]).includes(k)) {
+        seen.push(`${path}.${k}`);
+      }
+      visit((v as Record<string, unknown>)[k], `${path}.${k}`, depth + 1);
+    }
+  };
+  visit(payload, "$", 0);
+  if (seen.length) {
+    throw new Error(`render_safety_violation: forbidden key(s) in client payload — ${seen.join(", ")}`);
+  }
+}
+
+/**
+ * Normalize whatever the client sent into a comparable choice token. Accepts a
+ * bare string or `{ choiceId }` / `{ id }` / `{ value }`.
+ */
+export function normalizeResponse(response: unknown): string | null {
+  if (typeof response === "string") return response.trim().toLowerCase();
+  if (response && typeof response === "object") {
+    const r = response as Record<string, unknown>;
+    const v = r.choiceId ?? r.id ?? r.value ?? r.selected;
+    if (typeof v === "string") return v.trim().toLowerCase();
+  }
+  return null;
+}
+
+/** Server-side scoring against the held answer key. Client never sends correctness. */
+export function scoreResponse(item: ScoredBankItem, response: unknown): boolean {
+  const got = normalizeResponse(response);
+  if (got === null) return false;
+  return got === item.answerKey.trim().toLowerCase();
+}

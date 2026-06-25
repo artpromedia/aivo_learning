@@ -4,6 +4,11 @@ import { verifyJWT } from "@aivo/security";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { determineFunctioningLevel } from "../services/level-router.js";
 import { emitAssessmentAudit } from "../lib/audit.js";
+import {
+  normalizeToCanonical,
+  canonicalToSections,
+  validateCanonicalAssessment,
+} from "../services/canonical-assessment.js";
 
 // True when `userId` is either the learner's primary parent or an
 // ACCEPTED caregiver/co-parent on that learner. Co-parents need to take
@@ -143,12 +148,15 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
             },
             diagnoses: { type: "array", items: { type: "string" } },
             additionalResponses: { type: "object" },
+            // Optional already-canonical section payload (web/mobile parity).
+            sections: { type: "object" },
+            sourcePlatform: { type: "string" },
           },
         },
       },
       preHandler: authenticate,
     },
-    async (req) => {
+    async (req, reply) => {
       const db = (app as any).db;
       const user = (req as any).user;
       const body = req.body as any;
@@ -171,6 +179,32 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
         .limit(1);
       const learnerTenantId = learnerRow?.tenantId || user.tenantId;
 
+      // Normalize the submission into the ONE canonical model and validate it.
+      // Persistence stores the flat legacy keys AND the versioned canonical
+      // envelope side-by-side, so legacy readers are unaffected while the
+      // insight pipeline reads the canonical sections.
+      const canonical = normalizeToCanonical({
+        sourcePlatform: body.sourcePlatform ?? "service",
+        communicationMode: body.communicationMode,
+        deviceInteraction: body.deviceInteraction,
+        responseMethod: body.responseMethod,
+        attentionSpan: body.attentionSpan,
+        diagnoses: body.diagnoses,
+        responses: body.additionalResponses,
+        sections: body.sections,
+      });
+      const validation = validateCanonicalAssessment(canonical);
+      if (!validation.valid) {
+        return reply.status(400).send({ error: "invalid_assessment", details: validation.errors });
+      }
+      const envelope = canonicalToSections(canonical, body.sourcePlatform ?? "service");
+      const responsesToStore = {
+        ...(body.additionalResponses || {}),
+        schemaVersion: envelope.schemaVersion,
+        sourcePlatform: envelope.sourcePlatform,
+        sections: envelope.sections,
+      };
+
       const [assessment] = await db
         .insert(parentAssessments)
         .values({
@@ -182,7 +216,7 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
           responseMethod: body.responseMethod,
           attentionSpan: body.attentionSpan,
           diagnoses: body.diagnoses || [],
-          responses: body.additionalResponses || {},
+          responses: responsesToStore,
           completedAt: new Date(),
         })
         .returning();

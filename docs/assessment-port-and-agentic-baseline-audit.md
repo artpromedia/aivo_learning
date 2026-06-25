@@ -222,39 +222,66 @@ The full per-capability breakdown (15 columns × 49 rows) is in the matrix JSON.
 
 ## 8. What this change implements (verified)
 
-**New files**
-- `services/assessment-svc/src/services/parent-insight.ts` — pure, deterministic,
-  dependency-free insight engine + canonical contracts + clinical-boundary guard.
+Three coherent slices landed across the audit's Phase 2 (insights), Phase 1
+(canonicalization), and Phase 3 (server-authoritative adaptive baseline). All logic is
+pure and unit-tested; the routes are typechecked against the real module types.
+
+### Phase 2 — evidence-backed parent insights
+- `services/assessment-svc/src/services/parent-insight.ts` — pure, deterministic insight
+  engine + clinical-boundary guard. Produces a `ParentAssessmentInsightProfile`:
+  evidence-backed strengths/interests; `DomainInsight`s for communication, social
+  interaction, sensory, executive function, emotional regulation, adaptive skills, motor
+  access, attention & endurance; `AcademicDomainPrior`s (reported comfort → **hypothesis to
+  test**, never a placement); modality hypotheses; access requirements; accommodation
+  evidence; planning constraints; documented conditions; contradictions; missing evidence;
+  referral indicators; confidence-by-domain. `assertNoDiagnosticClaims()` fails closed.
 - `services/assessment-svc/src/routes/parent-insights.ts` —
-  `GET /api/assessments/parent/:learnerId/insights`; loads the canonical parent row +
-  teacher/therapist informants, normalizes both repos' response-key conventions into the
-  canonical model, runs the engine, fails closed on any boundary violation, and emits a
-  `PARENT_INSIGHT_GENERATED` sensitive-read audit event.
-- `services/assessment-svc/test/parent-insight.test.ts` — 16 unit tests.
+  `GET /api/assessments/parent/:learnerId/insights`.
 
-**Edited**
-- `services/assessment-svc/src/lib/audit.ts` — added the `PARENT_INSIGHT_GENERATED` event
-  type.
-- `services/assessment-svc/src/index.ts` — registered the new route.
+### Phase 1 — one canonical parent-assessment model
+- `services/assessment-svc/src/services/canonical-assessment.ts` — the single schema:
+  `CANONICAL_SCHEMA_VERSION` + `CANONICAL_SECTIONS`, an **idempotent** `normalizeToCanonical`
+  (maps both the web `${section}.${field}` and the legacy validator keys + scalar columns
+  into one model), `validateCanonicalAssessment`, `canonicalToSections` (versioned JSONB
+  envelope), `backfillLegacyParentRow`, and `normalizeInformants`.
+- Wiring: `routes/parent-assessment.ts` (POST) now normalizes + validates + persists a
+  versioned canonical envelope alongside the legacy keys; `routes/parent-insights.ts`
+  reads it via `backfillLegacyParentRow` (so the route and POST share one normalizer).
 
-**The engine produces** (`ParentAssessmentInsightProfile`): evidence-backed strengths &
-interests; `DomainInsight`s for communication, social interaction, sensory processing,
-executive function, emotional regulation, adaptive skills, motor access, attention &
-endurance; `AcademicDomainPrior`s for reading/writing/math/language (reported comfort →
-**hypothesis to test**, never a placement); modality hypotheses; access requirements;
-accommodation evidence; assessment-planning constraints; documented conditions;
-contradictions; missing evidence; referral indicators; and confidence-by-domain.
+### Phase 3 — server-authoritative adaptive baseline
+- `services/assessment-svc/src/services/baseline-bank.ts` — server-authoritative bank:
+  `ScoredBankItem` (psychometrics + answer key), immutable content-hashed `BankSnapshot`,
+  `toRenderSafeItem` (strips difficulty/discrimination/skill/subject/key) + `assertRenderSafe`,
+  server-side `scoreResponse`, and `verifySnapshot` drift detection.
+- `services/assessment-svc/src/services/baseline-session.ts` — orchestrator wrapping the
+  real `@aivo/adaptive-baseline` engine + runner; the client sends only
+  `{ servedActivityId, response, responseTimeMs }`, never the bank or `correct`.
+- `services/assessment-svc/src/services/baseline-bank-provider.ts` — builds the snapshot
+  from `@aivo/item-bank` (deterministic per learner → stable hash).
+- `services/assessment-svc/src/routes/baseline-run.ts` —
+  `POST /api/baseline/:learnerId/{start,respond,finalize}`; persists `adaptive_baseline_sessions`
+  per item and upserts the multidimensional `learner_profiles` on finalize.
+
+**Edited:** `lib/audit.ts` (+`PARENT_INSIGHT_GENERATED`), `index.ts` (route registration).
 
 **Verification**
-- `node --test` on the engine: **16/16 passing** (insight validity, missing-evidence →
-  lower confidence, contradiction surfacing, diagnosis-does-not-set-ability, concerns
-  treated as hypotheses, AAC/hand-over-hand do not lower ability, referral uncertainty
-  language, the safety guard catching a planted diagnostic claim, determinism).
-- `tsc --strict` (ES2022 + bundler + the service's settings): engine clean; route clean
-  against the real engine types (external workspace deps stubbed for the isolated check).
-- Tests are runtime-verified via Node's native type-stripping since the workspace has no
-  installed `node_modules`; the committed test uses the repo's standard `tsx --test`
-  convention and runs under CI unchanged.
+- `node --test`: **39/39 passing** — parent-insight (17), canonical-assessment (9),
+  baseline-session (13: psychometric simulations + §6 security invariants — higher ability ⇒
+  harder items + higher θ, struggle ⇒ easier, reading difficulty does not suppress math,
+  per-subject θ can differ, the selector spans domains; render-safety, server scoring,
+  unserved/stale/duplicate rejection, snapshot-drift rejection, resume).
+- `tsc --strict` (the service's ES2022 + bundler settings): every new module clean; both
+  wired routes clean against the real module types (external workspace deps stubbed for the
+  isolated check).
+- Runtime-verified via Node's native type-stripping (the workspace has no installed
+  `node_modules`); the committed tests use the repo's standard `tsx --test` convention and
+  run under CI unchanged.
+
+**Still required to fully close these phases:** point the production web/mobile baseline
+runners at `/api/baseline/*` (retiring the fixed 42-MCQ batch behind a flag); calibrate
+authored IRT `b`/`a` params into the snapshot; retire the duplicate `web_parent_assessments`
+store + run the backfill; promote the canonical contracts to a shared `@aivo/assessment-contracts`
+package for web/mobile; surface insights/profile in the parent/teacher/learner UIs.
 
 ---
 
@@ -262,22 +289,22 @@ contradictions; missing evidence; referral indicators; and confidence-by-domain.
 
 | Brief DoD item | Status |
 |---|---|
-| Complete parent assessment ported & verified (web+mobile) | ❌ open (P0 capture + Phase 1) |
-| One canonical, versioned parent-assessment source of truth | ◑ contracts landed; persistence open |
+| Complete parent assessment ported & verified (web+mobile) | ◑ canonical model + persistence landed; web/mobile capture UI open |
+| One canonical, versioned parent-assessment source of truth | ◑ **schema + idempotent normalizer + validation + backfill + POST persistence landed**; retire duplicate stores open |
 | Parent responses → evidence-backed, domain-specific insights | ✅ **implemented + tested** |
-| Live baseline uses server-authoritative adaptive session | ❌ open (P0, Phase 3) |
-| Next activity selected on accumulated evidence | ❌ open (engine exists, unwired) |
-| Academic item banks calibrated & versioned | ◑ table exists; loop open |
-| Coverage across academic/communication/EF/sensory/motor/SEL/adaptive | ◑ insight side covered; baseline side open |
-| Nonverbal/AAC/switch/eye-gaze/pre-symbolic valid paths | ◑ flagged from intake; runner open |
-| Rich activities rendered, not reduced to MCQ | ◑ normalizer exists; render/score open |
-| Completion gated by evidence sufficiency | ❌ open (P1, Phase 4) |
-| Result includes confidence, contradictions, missing evidence, provenance | ✅ on the insight profile |
-| Results produce concrete lesson/support changes | ❌ open (P0, Phase 6) |
+| Live baseline uses server-authoritative adaptive session | ◑ **server API implemented + tested**; client cutover open |
+| Next activity selected on accumulated evidence | ✅ **server-side selection + simulations passing**; client cutover open |
+| Academic item banks calibrated & versioned | ◑ versioned immutable snapshot + hash landed; IRT calibration loop open |
+| Coverage across academic/communication/EF/sensory/motor/SEL/adaptive | ◑ insight side covered; baseline domain breadth via bank open |
+| Nonverbal/AAC/switch/eye-gaze/pre-symbolic valid paths | ◑ flagged from intake + access requirements emitted; runner surfaces open |
+| Rich activities rendered, not reduced to MCQ | ◑ render-safe surface contract landed; non-MCQ surfaces open |
+| Completion gated by evidence sufficiency | ◑ SE + MIN/MAX stop wired; per-domain requirements open (Phase 4) |
+| Result includes confidence, contradictions, missing evidence, provenance | ✅ insight profile + baseline snapshot ref/provenance |
+| Results produce concrete lesson/support changes | ◑ finalize **writes the multidimensional learner_profiles**; lesson consumption open (Phase 6) |
 | AIVO never presents output as a diagnosis | ✅ **guarded in code + tested** |
 | Professional referral recommended w/o diagnostic certainty | ✅ **implemented + tested** |
-| All P0/P1 gaps implemented | ❌ one P0 slice done; rest backlogged |
-| Unit/integration/sim/security/a11y/E2E pass | ◑ engine unit tests added; broader suites open |
+| All P0/P1 gaps implemented | ◑ 8 P0/P1 core slices landed (see matrix `DONE(core)`); rest backlogged |
+| Unit/integration/sim/security/a11y/E2E pass | ◑ 39 unit + simulation + security tests added; integration/a11y/E2E open |
 
 ✅ done · ◑ partial · ❌ open
 
@@ -285,7 +312,19 @@ contradictions; missing evidence; referral indicators; and confidence-by-domain.
 
 ## 10. Recommended next step
 
-Land Phase 1 capture+persistence so the engine runs on real, complete data, then Phase 3
-(route the baseline through the server-authoritative adaptive session). Those two unlock the
-majority of the remaining DoD items and make the insight profile fed by — and feeding —
-genuinely adaptive evidence.
+The Phase 1 canonical model and the Phase 3 server-authoritative baseline API are now
+landed and tested server-side. The remaining critical-path work is **client cutover and
+calibration**:
+
+1. Point the production web + mobile baseline runners at `POST /api/baseline/*` and retire
+   the ai-svc fixed 42-MCQ batch behind a tenant-scoped flag (compare adaptive vs. legacy
+   before removing the fallback).
+2. Add the missing parent-intake sections to web/mobile (diagnoses, communication mode,
+   device/response method, developmental history, writing/language, motor access,
+   accommodations, concerns) — the canonical model and insight engine already consume them.
+3. Calibrate authored IRT `b`/`a` parameters into the bank snapshot so item-by-item
+   difficulty adaptation is psychometrically grounded, and add the recalibration/quarantine
+   loop (Phase 7).
+4. Consume the `learner_profiles` artifact in lesson selection/pacing with decision
+   provenance (Phase 6), and surface insights/profile in the parent/teacher/learner views
+   (Phase 5).

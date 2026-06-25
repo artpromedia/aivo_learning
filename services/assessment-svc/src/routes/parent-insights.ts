@@ -8,15 +8,14 @@
  * mutate `learners.functioningLevel`, and a reported diagnosis is surfaced as
  * documented context only — never as an ability/difficulty adjustment.
  *
- * The route is read-only and emits a `PARENT_INSIGHT_GENERATED` audit event so
- * sensitive-read access to protected learner information is traceable
- * (audit brief §18).
+ * Normalization (both response-key conventions → one canonical model) is
+ * delegated to the shared `../services/canonical-assessment.js` so the route,
+ * the parent-assessment POST, and the web/mobile clients all converge on one
+ * schema. The clinical-safety guard and rules live in the pure
+ * `../services/parent-insight.js` engine (unit-tested without DB).
  *
- * The heavy lifting (rules, confidence, contradictions, clinical-boundary
- * guard) lives in the pure `../services/parent-insight.js` engine, which is
- * unit-tested without DB. This route only loads rows and normalizes both the
- * web (`${section}.${field}`) and legacy response-key conventions into the
- * canonical input shape.
+ * Read-only; emits `PARENT_INSIGHT_GENERATED` so sensitive-read access to
+ * protected learner information is auditable (audit brief §18).
  */
 import { FastifyInstance } from "fastify";
 import {
@@ -29,15 +28,8 @@ import {
 import { verifyJWT } from "@aivo/security";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { emitAssessmentAudit } from "../lib/audit.js";
-import {
-  generateParentInsightProfile,
-  type CanonicalParentAssessment,
-  type InformantSubmission,
-  type ComfortBand,
-  type CommunicationMode,
-  type DeviceInteraction,
-  type ResponseMethod,
-} from "../services/parent-insight.js";
+import { generateParentInsightProfile } from "../services/parent-insight.js";
+import { backfillLegacyParentRow, normalizeInformants } from "../services/canonical-assessment.js";
 
 async function isParentOrAcceptedCaregiver(
   db: any,
@@ -73,120 +65,6 @@ async function authenticate(req: any, reply: any) {
   } catch {
     return reply.status(401).send({ error: "Invalid token" });
   }
-}
-
-// --- response-bag readers (tolerant of both key conventions) ----------------
-
-type Bag = Record<string, unknown>;
-
-function readKey(bag: Bag, ...keys: string[]): unknown {
-  for (const k of keys) {
-    if (bag[k] !== undefined && bag[k] !== null) return bag[k];
-  }
-  return undefined;
-}
-function asString(v: unknown): string | undefined {
-  return typeof v === "string" && v.trim() ? v : undefined;
-}
-function asStringArray(v: unknown): string[] | undefined {
-  if (Array.isArray(v)) return v.filter((x): x is string => typeof x === "string");
-  return undefined;
-}
-function asBool(v: unknown): boolean | undefined {
-  return typeof v === "boolean" ? v : undefined;
-}
-function asNumber(v: unknown): number | undefined {
-  return typeof v === "number" && Number.isFinite(v) ? v : undefined;
-}
-function orUndef<T>(v: T | null | undefined): T | undefined {
-  return v == null ? undefined : v;
-}
-
-/** attentionSpan enum (typical|short|very_short|variable|task_dependent) → endurance bucket. */
-function endurance(span?: string | null): "short" | "moderate" | "long" | undefined {
-  switch (span) {
-    case "short":
-    case "very_short":
-      return "short";
-    case "typical":
-      return "moderate";
-    default:
-      return undefined;
-  }
-}
-
-function toCanonical(row: any): CanonicalParentAssessment {
-  const bag: Bag = (row?.responses ?? {}) as Bag;
-  const a: CanonicalParentAssessment = {
-    submitterRelationship: "parent",
-    diagnoses: asStringArray(row?.diagnoses) ?? [],
-    communication: {
-      mode: orUndef(row?.communicationMode) as CommunicationMode | undefined,
-      aacUsed: row?.communicationMode === "aac_device" ? true : asBool(readKey(bag, "communication.aacUsed")),
-    },
-    deviceInteraction: orUndef(row?.deviceInteraction) as DeviceInteraction | undefined,
-    responseMethod: orUndef(row?.responseMethod) as ResponseMethod | undefined,
-    attention: {
-      sustained: endurance(row?.attentionSpan),
-      focusWindowMinutes: asNumber(readKey(bag, "attention.focusWindowMinutes")),
-      movementHelps: asBool(readKey(bag, "attention.movementHelps")),
-    },
-    reading: { comfort: asString(readKey(bag, "comfort.reading_comfort", "reading.comfort", "reading_comfort")) as ComfortBand | undefined, notes: asString(readKey(bag, "reading.notes")) },
-    writing: { comfort: asString(readKey(bag, "writing.comfort", "comfort.writing_comfort")) as ComfortBand | undefined },
-    math: { comfort: asString(readKey(bag, "comfort.math_comfort", "math.comfort", "math_comfort")) as ComfortBand | undefined, notes: asString(readKey(bag, "math.notes")) },
-    interests: asStringArray(readKey(bag, "interests.interests", "interests")),
-    strengths: {
-      loves: asString(readKey(bag, "strengths.loves")),
-      goodAt: asStringArray(readKey(bag, "strengths.goodAt")),
-      motivates: asString(readKey(bag, "strengths.motivates")),
-    },
-    sensory: {
-      sensitivities: asStringArray(readKey(bag, "sensory.sensory", "sensory.sensitivities")),
-      seekingOrAvoiding: asString(readKey(bag, "sensory.seekingOrAvoiding")),
-    },
-    frustration: {
-      triggers: asStringArray(readKey(bag, "frustration.triggers")),
-      calmingStrategies: asStringArray(readKey(bag, "frustration.calmingStrategies")),
-    },
-    motivation: {
-      rewardsThatHelp: asStringArray(readKey(bag, "motivation.rewardsThatHelp")),
-      avoidanceFactors: asStringArray(readKey(bag, "motivation.avoidanceFactors")),
-    },
-    accommodations: {
-      known: asStringArray(readKey(bag, "accommodations.known")),
-      extendedTime: asBool(readKey(bag, "accommodations.extendedTime")),
-      readAloud: asBool(readKey(bag, "accommodations.readAloud")),
-      speechToText: asBool(readKey(bag, "accommodations.speechToText")),
-    },
-    goals: asStringArray(readKey(bag, "goals.goals", "goals")),
-    services: asStringArray(readKey(bag, "background.services", "services")),
-    concerns: asString(readKey(bag, "concerns.concerns", "concerns")),
-  };
-  return a;
-}
-
-function toInformants(teacherRows: any[], therapistRows: any[]): InformantSubmission[] {
-  const out: InformantSubmission[] = [];
-  for (const t of teacherRows) {
-    out.push({
-      relationship: "teacher",
-      submittedByUserId: orUndef(t?.submittedBy),
-      strengths: asStringArray(t?.strengths),
-      challenges: asStringArray(t?.challenges),
-      observations: asString(t?.observations),
-    });
-  }
-  for (const t of therapistRows) {
-    out.push({
-      relationship: "therapist",
-      submittedByUserId: orUndef(t?.submittedBy),
-      discipline: orUndef(t?.therapyDiscipline),
-      strengths: asStringArray(t?.strengths),
-      challenges: asStringArray(t?.challenges),
-      observations: asString(t?.observations ?? t?.communicationNotes),
-    });
-  }
-  return out;
 }
 
 export async function registerParentInsightRoutes(app: FastifyInstance) {
@@ -265,8 +143,8 @@ export async function registerParentInsightRoutes(app: FastifyInstance) {
           learnerId,
           assessmentId: row.id,
           tenantId: learner.tenantId,
-          primary: toCanonical(row),
-          informants: toInformants(teacherRows, therapistRows),
+          primary: backfillLegacyParentRow(row),
+          informants: normalizeInformants(teacherRows, therapistRows),
         });
       } catch (err: any) {
         // A clinical-boundary violation must never ship. Fail closed.
