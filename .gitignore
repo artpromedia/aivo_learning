@@ -58,3 +58,6 @@ services/*/data/
 
 # Platform-wide audit sweep working state (deliverables go to docs/platform-clean-sweep.*)
 .sweep/
+
+# local dev secrets/keys for adaptive-baseline wiring (never commit)
+.localdev/
