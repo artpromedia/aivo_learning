@@ -1,0 +1,611 @@
+#!/usr/bin/env node
+/**
+ * check-mobile-parity-strict.mjs
+ *
+ * Strict version of check-mobile-web-parity.mjs. Goes beyond the loose
+ * "every web route has a parity entry" check and verifies that each parity
+ * entry is actually consistent end-to-end:
+ *
+ *   P1 missing_dynamic_route   — A web route with a [param] segment exists but
+ *                                the parity table doesn't carry the literal
+ *                                "[param]" form. (The looser check accepted
+ *                                covering "" only.)
+ *
+ *   P1 component_file_missing  — Parity entry's component cannot be found in
+ *                                any apps/mobile/src/screens/* or
+ *                                apps/mobile/src/components/* file.
+ *
+ *   P1 no_default_export       — Component file exists but does not export
+ *                                the symbol as a function/const that returns
+ *                                JSX (best-effort heuristic: `export function`
+ *                                or `export const X = ` followed by JSX).
+ *
+ *   P2 title_drift             — Web page's <h1>/<title>/page-title constant
+ *                                doesn't textually overlap the mobile
+ *                                screen's first <Text style={...title…}>...
+ *                                Best-effort token compare; flagged when
+ *                                neither side shares a content token of 4+
+ *                                letters with the other.
+ *
+ *   P2 api_drift               — Web page uses api.<method>(...) that the
+ *                                mobile screen does NOT call, and vice versa.
+ *                                Flagged only for the SUBSET of api.* methods
+ *                                that look read-shaped (list*, get*, fetch*) —
+ *                                divergence on a primary fetch is a defect.
+ *                                Mutating api.* methods may legitimately
+ *                                differ (web uses server actions; mobile
+ *                                uses the same wrapper — but the divergence
+ *                                allow-list below documents the exceptions).
+ *
+ * Flags / output / exit semantics match the rest of the audit harness:
+ *   --json, --quiet, exit 1 on P0/P1, writes
+ *   .sweep/findings-check-mobile-parity-strict.json.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT = path.resolve(__dirname, "..");
+
+const args = new Set(process.argv.slice(2));
+const JSON_OUT = args.has("--json");
+const QUIET = args.has("--quiet");
+
+const SCRIPT_NAME = "check-mobile-parity-strict";
+const FINDINGS_FILE = path.join(ROOT, ".sweep", `findings-${SCRIPT_NAME}.json`);
+
+const ROLES = ["learner", "parent", "caregiver", "teacher", "therapist"];
+
+// ---------------------------------------------------------------------------
+// Allowlist — keep tight. Each entry needs a comment justifying why.
+// ---------------------------------------------------------------------------
+
+// Title-drift exceptions: web/mobile pages whose visible heading differs
+// intentionally. Document the rationale per entry.
+const ALLOW_TITLE_DRIFT = new Set([
+  // Mobile home screens use first-name greetings ("Hi Liam!"), web uses
+  // generic "Dashboard" / "Welcome back" — that's an intentional voice
+  // difference between the portrait phone UX and the desktop layout.
+  "learner/",
+  "parent/",
+  "parent/home",
+  "caregiver/",
+  "teacher/",
+  "therapist/",
+]);
+
+// API divergence: a method that lives on web only or mobile only is OK
+// when the other platform doesn't need it. Each entry MUST cite the reason.
+const ALLOW_API_DIVERGENCE = new Set([
+  // The mobile shell has a tier-aware learner header which fetches the
+  // learner profile through useApp() context, not directly — so the
+  // learner/home web page's api.getLearner is mirrored via context.
+  "api.getLearner",
+  // listAssignments is a teacher-only web table not yet ported to mobile;
+  // see WIRING_PLAN.md for the mobile teacher assignments roadmap.
+  "api.listAssignments",
+]);
+
+// ---------------------------------------------------------------------------
+// Paths.
+// ---------------------------------------------------------------------------
+const PARITY_PATH = path.join(ROOT, "apps", "mobile", "src", "routeParity.ts");
+const APP_TSX_PATH = path.join(ROOT, "apps", "mobile", "App.tsx");
+const SCREENS_DIR = path.join(ROOT, "apps", "mobile", "src", "screens");
+const COMPONENTS_DIR = path.join(ROOT, "apps", "mobile", "src", "components");
+const WEB_APP_DIR = path.join(ROOT, "apps", "web", "src", "app");
+
+// ---------------------------------------------------------------------------
+// Utilities.
+// ---------------------------------------------------------------------------
+function relativize(file) {
+  return path.relative(ROOT, file).split(path.sep).join("/");
+}
+
+const fileCache = new Map();
+function readFile(file) {
+  if (fileCache.has(file)) return fileCache.get(file);
+  let text = "";
+  try { text = fs.readFileSync(file, "utf8"); } catch { text = ""; }
+  fileCache.set(file, text);
+  return text;
+}
+
+function lineOf(text, idx) {
+  let line = 1;
+  for (let i = 0; i < idx && i < text.length; i++) if (text[i] === "\n") line++;
+  return line;
+}
+
+function existsSafe(p) {
+  try { return fs.existsSync(p); } catch { return false; }
+}
+
+function walkPages(dir) {
+  const out = [];
+  let entries;
+  try { entries = fs.readdirSync(dir, { withFileTypes: true }); }
+  catch { return out; }
+  for (const e of entries) {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) out.push(...walkPages(full));
+    else if (e.name === "page.tsx") out.push(full);
+  }
+  return out;
+}
+
+function webRouteKey(file, roleDir) {
+  const rel = path.relative(roleDir, path.dirname(file)).split(path.sep).join("/");
+  return rel === "" ? "" : rel;
+}
+
+// ---------------------------------------------------------------------------
+// Build a catalog of every exported component name → file path (screens +
+// components). Used for component existence + JSX-default-export check.
+// ---------------------------------------------------------------------------
+const componentToFile = new Map();
+function indexExports(dir) {
+  if (!existsSafe(dir)) return;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) { indexExports(full); continue; }
+    if (!entry.isFile() || !/\.(tsx|ts)$/.test(entry.name)) continue;
+    const text = readFile(full);
+    for (const m of text.matchAll(/\bexport\s+(?:async\s+)?function\s+([A-Z][\w$]*)\b/g)) {
+      if (!componentToFile.has(m[1])) componentToFile.set(m[1], full);
+    }
+    for (const m of text.matchAll(/\bexport\s+const\s+([A-Z][\w$]*)\s*[:=]/g)) {
+      if (!componentToFile.has(m[1])) componentToFile.set(m[1], full);
+    }
+    for (const m of text.matchAll(/\bexport\s+\{\s*([^}]+)\s*\}/g)) {
+      for (const piece of m[1].split(",")) {
+        const name = piece.trim().split(/\s+as\s+/).pop();
+        if (/^[A-Z][\w$]*$/.test(name) && !componentToFile.has(name)) {
+          componentToFile.set(name, full);
+        }
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Parse routeParity.ts — same shape as the role-audit script.
+// ---------------------------------------------------------------------------
+function parseParity(text) {
+  const out = {};
+  for (const role of ROLES) {
+    const startMarker = new RegExp(`^\\s{2}${role}:\\s*\\{`, "m");
+    const startMatch = startMarker.exec(text);
+    if (!startMatch) { out[role] = []; continue; }
+    const start = startMatch.index;
+    const otherRoleStarts = ROLES
+      .filter((r) => r !== role)
+      .map((r) => {
+        const re = new RegExp(`^\\s{2}${r}:\\s*\\{`, "m");
+        const idx = text.slice(start + startMatch[0].length).search(re);
+        return idx === -1 ? -1 : idx + start + startMatch[0].length;
+      })
+      .filter((idx) => idx !== -1);
+    const closing = text.indexOf("};", start);
+    const end = otherRoleStarts.length ? Math.min(...otherRoleStarts) : (closing === -1 ? text.length : closing);
+    const block = text.slice(start, end);
+    const entryRe = /^\s{4}(?:"([^"]*)"|([A-Za-z0-9_/[\]-]+)):\s*\{\s*mobileScreen:\s*"([^"]+)"\s*,\s*component:\s*"([^"]+)"\s*\}/gm;
+    const entries = [];
+    let em;
+    while ((em = entryRe.exec(block)) !== null) {
+      entries.push({
+        route: em[1] ?? em[2],
+        mobileScreen: em[3],
+        component: em[4],
+        line: lineOf(text, start + em.index),
+      });
+    }
+    out[role] = entries;
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Web routes per role — collected once.
+// ---------------------------------------------------------------------------
+function webRoutesForRole(role) {
+  const roleDir = path.join(WEB_APP_DIR, role);
+  if (!existsSafe(roleDir)) return [];
+  const out = [];
+  for (const file of walkPages(roleDir)) {
+    out.push({ route: webRouteKey(file, roleDir), file });
+  }
+  out.sort((a, b) => a.route.localeCompare(b.route));
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Web page → primary "page title". We try in order:
+//   1. <h1>…</h1>     — first textual <h1> child (anchor inside the page or
+//                       inside a same-file view component)
+//   2. export const PAGE_TITLE = "…"
+//   3. <title>…</title>
+//   4. The component name (PascalCase split → lower) as a last resort.
+// We also follow a `<RoleView ... />` JSX call back to its source file once,
+// since most role pages are thin shells that delegate to a View.
+// ---------------------------------------------------------------------------
+function readTitleSignal(file) {
+  const text = readFile(file);
+  // Direct title in this file.
+  const inFile = extractTitleSignal(text);
+  if (inFile) return inFile;
+  // Follow the imported View component once (e.g. ParentHomeView).
+  const importedView = text.match(/\bimport\s+\{\s*([A-Z][\w$]*View)\s*\}\s+from\s+["']([^"']+)["']/);
+  if (importedView) {
+    const importPath = importedView[2];
+    const resolved = resolveImport(file, importPath);
+    if (resolved) {
+      const t2 = readFile(resolved);
+      const fromView = extractTitleSignal(t2);
+      if (fromView) return fromView;
+    }
+  }
+  return null;
+}
+
+function extractTitleSignal(text) {
+  // <h1 ...> CHILD </h1>
+  const h1 = text.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/);
+  if (h1) {
+    const inner = stripJsx(h1[1]).trim();
+    if (inner) return inner;
+  }
+  // const PAGE_TITLE = "..." or const title = "..."
+  const c1 = text.match(/\bconst\s+(?:PAGE_TITLE|pageTitle|title)\s*=\s*["']([^"']+)["']/);
+  if (c1) return c1[1].trim();
+  // <title>...</title>
+  const tg = text.match(/<title[^>]*>([^<]+)<\/title>/);
+  if (tg) return tg[1].trim();
+  // metadata: { title: "..." }
+  const md = text.match(/\btitle\s*:\s*["']([^"']+)["']/);
+  if (md) return md[1].trim();
+  return null;
+}
+
+function stripJsx(s) {
+  return s
+    .replace(/<[^>]+>/g, " ")  // strip tags
+    .replace(/\{[^}]*\}/g, " ") // strip expressions
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function resolveImport(fromFile, importPath) {
+  if (importPath.startsWith(".")) {
+    const base = path.resolve(path.dirname(fromFile), importPath);
+    const cands = [
+      base + ".tsx", base + ".ts",
+      path.join(base, "index.tsx"), path.join(base, "index.ts"),
+    ];
+    for (const c of cands) if (existsSafe(c)) return c;
+    return null;
+  }
+  if (importPath.startsWith("@/")) {
+    const base = path.resolve(path.join(ROOT, "apps", "web", "src"), importPath.slice(2));
+    const cands = [
+      base + ".tsx", base + ".ts",
+      path.join(base, "index.tsx"), path.join(base, "index.ts"),
+    ];
+    for (const c of cands) if (existsSafe(c)) return c;
+    return null;
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+// Mobile screen → primary heading signal.
+//   1. <Text style={[s.title*, ...]}>...</Text>
+//   2. <Text style={s.h1}>...</Text>
+//   3. <Text style={s.brand}>...</Text>
+//   4. First static-string <Text>…</Text>
+// ---------------------------------------------------------------------------
+function readMobileTitleSignal(file) {
+  const text = readFile(file);
+  // <Text style={... title-shaped ...}>STATIC</Text>
+  const m1 = text.match(/<Text[^>]*style\s*=\s*\{[^}]*\b(?:title|h1|heading|brand)\b[^}]*\}[^>]*>([^<{]+)<\/Text>/i);
+  if (m1) return m1[1].trim();
+  // First static <Text>…</Text>
+  const m2 = text.match(/<Text[^>]*>([A-Za-z][^<{]{2,60})<\/Text>/);
+  if (m2) return m2[1].trim();
+  return null;
+}
+
+// Tokenize a heading into 4+ letter words for overlap comparison.
+function tokens(s) {
+  return new Set(
+    (s ?? "")
+      .toLowerCase()
+      .replace(/[^a-z0-9 ]+/g, " ")
+      .split(/\s+/)
+      .filter((w) => w.length >= 4 && !STOPWORDS.has(w))
+  );
+}
+const STOPWORDS = new Set([
+  "page", "view", "tab", "open", "show", "your", "from", "with", "into",
+  "back", "next", "more", "less", "this", "that", "have", "been", "will",
+  "tablet", "mobile",
+]);
+
+function overlaps(a, b) {
+  for (const t of a) if (b.has(t)) return true;
+  return false;
+}
+
+// ---------------------------------------------------------------------------
+// api.* call extraction.
+// ---------------------------------------------------------------------------
+function apiCalls(text) {
+  const out = new Set();
+  for (const m of text.matchAll(/\bapi\.([a-zA-Z_$]\w*)\s*\(/g)) {
+    out.add("api." + m[1]);
+  }
+  return out;
+}
+
+// Read-shaped calls: list*, get*, fetch*, load*, search*, count*.
+function isReadShaped(method) {
+  const m = method.replace(/^api\./, "");
+  return /^(list|get|fetch|load|search|count|read|find)/i.test(m);
+}
+
+// ---------------------------------------------------------------------------
+// Findings collector.
+// ---------------------------------------------------------------------------
+const findings = [];
+function pushFinding(severity, file, line, message, evidence) {
+  findings.push({
+    severity,
+    file: relativize(file),
+    line: line || 1,
+    message,
+    evidence: (evidence || "").replace(/\s+/g, " ").trim().slice(0, 220),
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Heuristic: does this exported symbol look like a React component?
+// (i.e. its body returns JSX). Cheap: check the function body for `<` start
+// or `React.createElement` inside the first 1200 chars after the opening.
+// ---------------------------------------------------------------------------
+function exportLooksLikeComponent(file, name) {
+  const text = readFile(file);
+  // `export function Name(...)` — locate the body opening `{` (walking past
+  // destructured args and the type annotation) and scan for JSX inside the
+  // matching braces.
+  const fnRe = new RegExp(`\\bexport\\s+(?:default\\s+)?(?:async\\s+)?function\\s+${name}\\b`);
+  const fm = fnRe.exec(text);
+  if (fm) {
+    let i = fm.index + fm[0].length;
+    // Skip whitespace, then the args (...). Walk balanced parens.
+    while (i < text.length && /\s/.test(text[i])) i++;
+    if (text[i] === "(") {
+      let depth = 1; i++;
+      while (i < text.length && depth > 0) {
+        const ch = text[i];
+        if (ch === "(") depth++;
+        else if (ch === ")") depth--;
+        i++;
+      }
+    }
+    // Walk to the function body `{`.
+    while (i < text.length && text[i] !== "{") i++;
+    if (text[i] === "{") {
+      // Walk matching braces to find the body end (brace-only — strings
+      // skipped to avoid `{` in template literals breaking the count).
+      const bodyStart = i;
+      let depth = 1; i++;
+      let inStr = null;
+      while (i < text.length && depth > 0) {
+        const ch = text[i];
+        if (inStr) {
+          if (ch === "\\") { i += 2; continue; }
+          if (ch === inStr) inStr = null;
+          i++;
+          continue;
+        }
+        if (ch === '"' || ch === "'" || ch === "`") { inStr = ch; i++; continue; }
+        if (ch === "{") depth++;
+        else if (ch === "}") depth--;
+        i++;
+      }
+      const body = text.slice(bodyStart, i);
+      if (/\breturn\b[\s\S]*?</.test(body)) return true;
+      if (/React\.createElement/.test(body)) return true;
+    }
+  }
+  // `export const Name = (args) => ...` arrow form.
+  const arrowRe = new RegExp(`\\bexport\\s+const\\s+${name}\\b[\\s\\S]{0,600}?=>`);
+  const am = arrowRe.exec(text);
+  if (am) {
+    const slice = text.slice(am.index + am[0].length, am.index + am[0].length + 2500);
+    if (/[(<]/.test(slice)) return true;
+  }
+  // Re-export form — accept by name (the upstream definition was already
+  // catalogued in `componentToFile`).
+  const reExport = new RegExp(`\\bexport\\s+\\{[^}]*\\b${name}\\b`);
+  if (reExport.test(text)) return true;
+  return false;
+}
+
+// ---------------------------------------------------------------------------
+// Run.
+// ---------------------------------------------------------------------------
+function run() {
+  const parityText = readFile(PARITY_PATH);
+  const parity = parseParity(parityText);
+  indexExports(SCREENS_DIR);
+  indexExports(COMPONENTS_DIR);
+
+  for (const role of ROLES) {
+    const entries = parity[role] ?? [];
+    const parityRoutes = new Set(entries.map((e) => e.route));
+    const webRoutes = webRoutesForRole(role);
+
+    // 1. missing_dynamic_route — every web route that includes "[" is dynamic.
+    //    Mobile parity MUST carry the literal "[param]" form.
+    for (const { route, file } of webRoutes) {
+      if (!route.includes("[")) continue;
+      if (parityRoutes.has(route)) continue;
+      pushFinding(
+        "P1",
+        PARITY_PATH,
+        1,
+        `dynamic web route /${role}/${route} has no literal "${route}" parity entry — mobile deep link drift`,
+        `web page: ${relativize(file)}`,
+      );
+    }
+
+    // 2. component_file_missing  +  3. no_default_export
+    for (const entry of entries) {
+      const file = componentToFile.get(entry.component);
+      if (!file) {
+        pushFinding(
+          "P1",
+          PARITY_PATH,
+          entry.line,
+          `parity entry ${role}/"${entry.route}" references component "${entry.component}" but no file exports it`,
+          `component: "${entry.component}"`,
+        );
+        continue;
+      }
+      if (!exportLooksLikeComponent(file, entry.component)) {
+        pushFinding(
+          "P1",
+          PARITY_PATH,
+          entry.line,
+          `component "${entry.component}" is exported from ${relativize(file)} but doesn't look like a React component (no JSX return)`,
+          `expected: export function ${entry.component}(): JSX.Element`,
+        );
+      }
+    }
+
+    // 4. title_drift  +  5. api_drift — collected per route then deduped.
+    // The same mobile component (e.g. ParentHome) appears under several
+    // parity routes (parent/"", parent/home, parent/learners). We dedupe
+    // by (component, api-method) so we only flag each divergence once.
+    const seenDrift = new Set();
+    for (const entry of entries) {
+      const driftKey = `${role}/${entry.route}`;
+      const webPage = webRoutes.find((r) => r.route === entry.route)?.file;
+      const compFile = componentToFile.get(entry.component);
+      if (!webPage || !compFile) continue;
+
+      // ---- Title drift ----
+      const webTitle = readTitleSignal(webPage);
+      const mobileTitle = readMobileTitleSignal(compFile);
+      if (!ALLOW_TITLE_DRIFT.has(driftKey) && webTitle && mobileTitle) {
+        const wt = tokens(webTitle);
+        const mt = tokens(mobileTitle);
+        if (wt.size && mt.size && !overlaps(wt, mt)) {
+          const k = `title:${entry.component}:${driftKey}`;
+          if (!seenDrift.has(k)) {
+            seenDrift.add(k);
+            pushFinding(
+              "P2",
+              compFile,
+              1,
+              `mobile heading "${mobileTitle.slice(0, 60)}" doesn't share any content tokens with web title "${webTitle.slice(0, 60)}" at /${role}/${entry.route} — visual heading drift`,
+              `web: ${webTitle.slice(0, 80)} | mobile: ${mobileTitle.slice(0, 80)}`,
+            );
+          }
+        }
+      }
+
+      // ---- API drift (read-shaped only) ----
+      const webText = readFile(webPage);
+      const importedView = webText.match(/\bimport\s+\{\s*([A-Z][\w$]*(?:View|Client|Page))\s*\}\s+from\s+["']([^"']+)["']/);
+      let webCombinedText = webText;
+      if (importedView) {
+        const resolved = resolveImport(webPage, importedView[2]);
+        if (resolved) webCombinedText += "\n" + readFile(resolved);
+      }
+      const webApi = apiCalls(webCombinedText);
+      const mobileApi = apiCalls(readFile(compFile));
+      const webReadOnly = new Set([...webApi].filter(isReadShaped));
+      const mobileReadOnly = new Set([...mobileApi].filter(isReadShaped));
+
+      for (const m of webReadOnly) {
+        if (mobileReadOnly.has(m)) continue;
+        if (ALLOW_API_DIVERGENCE.has(m)) continue;
+        const k = `web-only:${entry.component}:${m}`;
+        if (seenDrift.has(k)) continue;
+        seenDrift.add(k);
+        pushFinding(
+          "P2",
+          compFile,
+          1,
+          `web /${role}/${entry.route} calls ${m}(...) for its read but the mobile screen "${entry.component}" never does — read divergence`,
+          `web: ${m}(); mobile: (none)`,
+        );
+      }
+      for (const m of mobileReadOnly) {
+        if (webReadOnly.has(m)) continue;
+        if (ALLOW_API_DIVERGENCE.has(m)) continue;
+        const k = `mobile-only:${entry.component}:${m}`;
+        if (seenDrift.has(k)) continue;
+        seenDrift.add(k);
+        pushFinding(
+          "P2",
+          webPage,
+          1,
+          `mobile "${entry.component}" calls ${m}(...) but the web /${role}/${entry.route} page never does — read divergence`,
+          `mobile: ${m}(); web: (none)`,
+        );
+      }
+    }
+  }
+
+  // Dedupe.
+  const seen = new Set();
+  const deduped = [];
+  for (const f of findings) {
+    const key = `${f.file}:${f.line}:${f.severity}:${f.message}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    deduped.push(f);
+  }
+
+  const summary = { total: deduped.length, p0: 0, p1: 0, p2: 0, p3: 0 };
+  for (const f of deduped) summary[f.severity.toLowerCase()]++;
+
+  const report = {
+    script: SCRIPT_NAME,
+    ran_at: null,
+    findings: deduped.sort((a, b) => {
+      if (a.severity !== b.severity) return a.severity.localeCompare(b.severity);
+      if (a.file !== b.file) return a.file.localeCompare(b.file);
+      return a.line - b.line;
+    }),
+    summary,
+  };
+
+  try { fs.mkdirSync(path.dirname(FINDINGS_FILE), { recursive: true }); } catch {}
+  fs.writeFileSync(FINDINGS_FILE, JSON.stringify(report, null, 2) + "\n", "utf8");
+
+  if (JSON_OUT) {
+    process.stdout.write(JSON.stringify(report, null, 2) + "\n");
+  } else {
+    if (!QUIET) {
+      const total = Object.values(parity).reduce((n, e) => n + (e?.length ?? 0), 0);
+      console.log(`check-mobile-parity-strict — ${ROLES.length} roles × ${total} parity entries`);
+    }
+    for (const f of report.findings) {
+      console.log(`[${f.severity}] ${f.file}:${f.line}  ${f.message}`);
+      if (f.evidence) console.log(`    > ${f.evidence}`);
+    }
+    const fail = summary.p0 + summary.p1 > 0;
+    const verdict = fail ? "FAIL" : "PASS";
+    console.log(`${verdict}: total=${summary.total} P0=${summary.p0} P1=${summary.p1} P2=${summary.p2} P3=${summary.p3}`);
+  }
+
+  process.exit(summary.p0 + summary.p1 > 0 ? 1 : 0);
+}
+
+run();
