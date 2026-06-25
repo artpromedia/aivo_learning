@@ -24,7 +24,6 @@ import {
 } from "@aivo/db";
 import { Permission, verifyJWT } from "@aivo/security";
 import { eq, and, sql, ilike, or, count, desc, asc, isNull, gte, gt, lte, between } from "drizzle-orm";
-import argon2 from "argon2";
 import crypto from "crypto";
 import { requireDistrictAdmin } from "../hooks/require-district-admin.js";
 import { requireStepUp } from "./step-up.js";
@@ -84,6 +83,17 @@ function requireUrl(name: string, devDefault: string): string {
 const ASSESSMENT_SVC_URL = requireUrl("ASSESSMENT_SVC_URL", "http://localhost:3012");
 const COMMS_SVC_URL = requireUrl("COMMS_SVC_URL", "http://localhost:3003");
 const DEV_INTERNAL_KEY = IS_PROD ? "" : "aivo-internal-dev-key";
+
+// Inc 41 (DIST-INVITE-001). District staff onboarding is invitation-based:
+// the admin issues a single-use, expiring invite; the invitee sets their own
+// password via /accept-invite. 72h matches the existing teacher-invite TTL
+// in services/identity-svc/src/routes/school.ts so the two flows behave the
+// same from the recipient's perspective.
+const STAFF_INVITE_TTL_HOURS = 72;
+
+function hashStaffInviteToken(raw: string): string {
+  return crypto.createHash("sha256").update(raw).digest("hex");
+}
 
 function safePage(val: any): number {
   const n = parseInt(val || "1", 10);
@@ -852,6 +862,15 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     },
   );
 
+  // Inc 41 (DIST-INVITE-001). District staff onboarding moved from a
+  // server-minted temp password (mailed to the recipient) to a
+  // token-hashed, single-use, expiring invitation. Acceptance lives at
+  // `POST /api/auth/accept-invite` where the invitee sets their own
+  // password and the user row is created in one go — the admin never
+  // sees or handles credentials. Mirrors the school teacher invite flow
+  // in services/identity-svc/src/routes/school.ts (Sprint 1). Replaces
+  // the legacy POST that wrote argon2.hash(tempPassword) +
+  // mustChangePassword=true into users.
   app.post(
     "/api/district/staff",
     { schema: districtStaffSchema, preHandler: requireDistrictAdmin },
@@ -862,70 +881,134 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       if (!name || !email || !role)
         return reply.status(400).send({ error: "Name, email, and role are required" });
 
+      const lowerEmail = String(email).trim().toLowerCase();
+      const displayName = String(name).trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lowerEmail))
+        return reply.status(400).send({ error: "A valid email is required" });
+      if (!displayName)
+        return reply.status(400).send({ error: "Name is required" });
+
       const allowedRoles = ["TEACHER", "THERAPIST", "CAREGIVER"];
       if (!allowedRoles.includes(role))
         return reply
           .status(400)
           .send({ error: `Invalid role. Allowed: ${allowedRoles.join(", ")}` });
 
-      const [existing] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+      // Reject if a user already exists in this tenant for the email —
+      // the invite flow MUST NOT silently overwrite an existing identity.
+      // Scoping the lookup to the tenant lets the same address exist in
+      // another district (legacy temp-password code didn't enforce this).
+      const [existing] = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(and(eq(users.tenantId, tid), eq(users.email, lowerEmail)))
+        .limit(1);
       if (existing) return reply.status(409).send({ error: "Email already in use" });
 
-      const tempPassword = crypto.randomBytes(12).toString("base64url");
-      const [user] = await db
-        .insert(users)
-        .values({
-          tenantId: tid,
-          name,
-          email,
-          role,
-          passwordHash: await argon2.hash(tempPassword),
-          mustChangePassword: true,
-          schoolId: assignSchoolId || null,
-        } as any)
-        .returning();
+      // Reject if there's already an OPEN (not accepted, not revoked,
+      // not expired) invite for this email in this tenant. Prevents an
+      // admin from spamming a recipient with multiple competing tokens.
+      const [openInvite] = await db
+        .select({ id: districtAdminInvites.id })
+        .from(districtAdminInvites)
+        .where(
+          and(
+            eq(districtAdminInvites.tenantId, tid),
+            eq(districtAdminInvites.email, lowerEmail),
+            isNull(districtAdminInvites.acceptedAt),
+            isNull(districtAdminInvites.revokedAt),
+            gt(districtAdminInvites.expiresAt, new Date()),
+          ),
+        )
+        .limit(1);
+      if (openInvite)
+        return reply
+          .status(409)
+          .send({ error: "An invite is already pending for this email." });
 
+      // Resolve school name early so the email body can name the school
+      // and the audit row can record an honest (tenant-scoped) schoolId.
+      // A bogus schoolId from another tenant is silently dropped (we
+      // record null) — the cross-tenant case shouldn't 500, and the
+      // tenant guard in the WHERE clause is what's authoritative.
+      let resolvedSchoolId: string | null = null;
       let schoolName: string | undefined;
       if (assignSchoolId) {
         const [schoolExists] = await db
-          .select()
+          .select({ id: schools.id, name: schools.name })
           .from(schools)
           .where(and(eq(schools.id, assignSchoolId), eq(schools.tenantId, tid)))
           .limit(1);
         if (schoolExists) {
+          resolvedSchoolId = schoolExists.id;
           schoolName = schoolExists.name;
-          await db
-            .insert(staffAssignments)
-            .values({ userId: user.id, schoolId: assignSchoolId })
-            .onConflictDoNothing();
         }
       }
 
-      // Email the temporary password — never return it in the HTTP
-      // response. The admin used to copy-paste from the API result and
-      // hand it over out-of-band; now the staff member gets it directly
-      // in their inbox and is forced to rotate it on first sign-in.
+      const rawToken = crypto.randomBytes(32).toString("base64url");
+      const tokenHash = hashStaffInviteToken(rawToken);
+      const expiresAt = new Date(Date.now() + STAFF_INVITE_TTL_HOURS * 3600 * 1000);
+
+      const [invite] = await db
+        .insert(districtAdminInvites)
+        .values({
+          tenantId: tid,
+          email: lowerEmail,
+          name: displayName,
+          role,
+          schoolId: resolvedSchoolId,
+          invitedBy: req.user.sub,
+          tokenHash,
+          expiresAt,
+        })
+        .returning();
+
+      // Email the invite link (NEVER the raw token in any persisted log).
+      // Failure to send is non-fatal: the invite row is durable and an
+      // admin can issue a "resend" later by mailing the same URL again.
+      // The raw token is only in this in-memory variable; we never log it.
       const internalKey = process.env.INTERNAL_SERVICE_KEY || DEV_INTERNAL_KEY;
-      const loginUrl = `${process.env.WEB_BASE_URL || "https://app.aivolearning.com"}/login`;
-      const roleLabel =
-        role === "TEACHER" ? "teacher" : role === "THERAPIST" ? "therapist" : "caregiver";
+      const inviteUrl = `${process.env.WEB_BASE_URL || "https://app.aivolearning.com"}/accept-invite?token=${rawToken}`;
       try {
-        await fetch(`${COMMS_SVC_URL}/api/comms/internal/staff-credentials`, {
+        await fetch(`${COMMS_SVC_URL}/api/comms/internal/teacher-invite`, {
           method: "POST",
           headers: { "content-type": "application/json", "x-internal-key": internalKey },
           body: JSON.stringify({
-            to: email,
-            name,
-            roleLabel,
+            to: lowerEmail,
+            name: displayName,
             schoolName,
-            tempPassword,
-            loginUrl,
+            inviteUrl,
           }),
         });
       } catch (err) {
-        // Fail-soft: the account exists; an admin can issue a password
-        // reset to re-deliver credentials.
-        req.log?.warn?.({ err: String(err) }, "staff credentials email enqueue failed");
+        req.log?.warn?.({ err: String(err) }, "staff invite email enqueue failed");
+      }
+
+      // Hash-chained audit row for the invitation lifecycle event. This
+      // is what compliance reviewers walk to prove staff onboarding was
+      // gated on a real admin action — separate from the cosmetic
+      // `district_activity_log` row we also write for the UI feed.
+      try {
+        await appendAudit(db, "admin_audit_log", adminAuditLog, {
+          tenantId: tid,
+          action: "staff.invited",
+          actorId: req.user.sub,
+          actorEmail: req.user.email,
+          actorRole: req.user.role,
+          onBehalfOfId: null,
+          resourceType: "district_admin_invite",
+          resourceId: invite.id,
+          details: {
+            email: lowerEmail,
+            name: displayName,
+            role,
+            schoolId: resolvedSchoolId,
+          },
+          ipAddress: req.ip ?? null,
+          userAgent: (req.headers["user-agent"] as string) ?? null,
+        });
+      } catch (err) {
+        req.log?.warn?.({ err: String(err) }, "staff invite audit append failed");
       }
 
       await logActivity(
@@ -934,14 +1017,134 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         "staff.invited",
         req.user.sub,
         req.user.name || req.user.email,
-        "user",
-        user.id,
-        { name, email, role, schoolId: assignSchoolId || null },
+        "district_admin_invite",
+        invite.id,
+        { name: displayName, email: lowerEmail, role, schoolId: resolvedSchoolId },
       );
 
+      // Return the INVITE — not a user row, no tempPassword. The user
+      // doesn't exist until acceptance.
       return {
-        user: { id: user.id, name: user.name, email: user.email, role: user.role },
+        invite: {
+          id: invite.id,
+          email: lowerEmail,
+          name: displayName,
+          role,
+          schoolId: resolvedSchoolId,
+          expiresAt,
+        },
       };
+    },
+  );
+
+  // List pending district-staff invites (TEACHER / THERAPIST / CAREGIVER)
+  // for the caller's tenant. Driven by the district staff page so the
+  // admin can see invites mid-flight and revoke if needed. Mirrors the
+  // school-side endpoint that also reads from districtAdminInvites.
+  app.get(
+    "/api/district/staff/invites",
+    { preHandler: requireDistrictAdmin },
+    async (req: any, reply: any) => {
+      if (!ensureDistrictPermission(req, reply, Permission.StaffRead)) return;
+      const tid = req.tenantId;
+      const pendingInvites = await db
+        .select({
+          id: districtAdminInvites.id,
+          email: districtAdminInvites.email,
+          name: districtAdminInvites.name,
+          role: districtAdminInvites.role,
+          schoolId: districtAdminInvites.schoolId,
+          expiresAt: districtAdminInvites.expiresAt,
+          createdAt: districtAdminInvites.createdAt,
+        })
+        .from(districtAdminInvites)
+        .where(
+          and(
+            eq(districtAdminInvites.tenantId, tid),
+            sql`${districtAdminInvites.role} = ANY(ARRAY['TEACHER','THERAPIST','CAREGIVER']::varchar[])`,
+            isNull(districtAdminInvites.acceptedAt),
+            isNull(districtAdminInvites.revokedAt),
+          ),
+        )
+        .orderBy(districtAdminInvites.createdAt);
+
+      // Best-effort sensitive-read audit — the list exposes email + name
+      // and is paginated implicitly (open invites only). Counts only.
+      await auditDistrictRead(
+        db,
+        "district_staff_view",
+        req,
+        { type: "district", id: tid },
+        { invitesReturned: pendingInvites.length, mode: "pending_staff_invites" },
+      );
+
+      return { pendingInvites };
+    },
+  );
+
+  // Revoke a pending district-staff invite. Honours invite-state semantics:
+  //   - not found in this tenant → 404
+  //   - already accepted        → 400 (we don't unwind an accepted account)
+  //   - already revoked         → idempotent 200 with success=false hint
+  app.delete(
+    "/api/district/staff/invites/:id",
+    { preHandler: requireDistrictAdmin },
+    async (req: any, reply: any) => {
+      if (!ensureDistrictPermission(req, reply, Permission.UserManage)) return;
+      const tid = req.tenantId;
+      const { id } = req.params as { id: string };
+
+      const [invite] = await db
+        .select()
+        .from(districtAdminInvites)
+        .where(
+          and(
+            eq(districtAdminInvites.id, id),
+            eq(districtAdminInvites.tenantId, tid),
+            sql`${districtAdminInvites.role} = ANY(ARRAY['TEACHER','THERAPIST','CAREGIVER']::varchar[])`,
+          ),
+        )
+        .limit(1);
+      if (!invite) return reply.status(404).send({ error: "Invite not found" });
+      if (invite.acceptedAt)
+        return reply.status(400).send({ error: "Cannot revoke an accepted invite" });
+      if (invite.revokedAt) return { success: true, alreadyRevoked: true };
+
+      await db
+        .update(districtAdminInvites)
+        .set({ revokedAt: new Date() })
+        .where(eq(districtAdminInvites.id, id));
+
+      try {
+        await appendAudit(db, "admin_audit_log", adminAuditLog, {
+          tenantId: tid,
+          action: "staff.invite_revoked",
+          actorId: req.user.sub,
+          actorEmail: req.user.email,
+          actorRole: req.user.role,
+          onBehalfOfId: null,
+          resourceType: "district_admin_invite",
+          resourceId: id,
+          details: { email: invite.email, role: invite.role, schoolId: invite.schoolId ?? null },
+          ipAddress: req.ip ?? null,
+          userAgent: (req.headers["user-agent"] as string) ?? null,
+        });
+      } catch (err) {
+        req.log?.warn?.({ err: String(err) }, "staff invite revoke audit append failed");
+      }
+
+      await logActivity(
+        db,
+        tid,
+        "staff.invite_revoked",
+        req.user.sub,
+        req.user.name || req.user.email,
+        "district_admin_invite",
+        id,
+        { email: invite.email, role: invite.role, schoolId: invite.schoolId ?? null },
+      );
+
+      return { success: true };
     },
   );
 
