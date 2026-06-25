@@ -296,11 +296,16 @@ entitlement from form submission.
 | Per-learner Stripe checkout metadata | **Done** (compiles) |
 | Closed server-enforcement gaps (agent/plan routes) | **Done** (compiles) |
 | DB schema + migration `0133` | **Done** (schema builds; migration journaled, not yet run against a live DB) |
-| Per-learner assignment write path (webhook → `learner_plan_assignments`) | **Designed; schema in place — wiring pending** |
-| Usage `authorize`/`heartbeat`/`complete` endpoints | **Designed; ledger schema in place — wiring pending** |
-| Upgrade-request endpoint + outbox worker + comms email | **Designed; schema/contract in place — wiring pending** |
-| Web / mobile parent + learner UI | **Contracts defined; UI build pending** |
-| Live Stripe Pro/Premium SKUs | **Env-driven; SKUs to be provisioned** |
+| Per-learner assignment write path (webhook → `learner_plan_assignments`) | **Done** (compiles) — `lib/learner-assignments.ts`, wired in webhooks |
+| Per-learner read API (plan/entitlements/subjects/usage) | **Done** (compiles) — `routes/learner-billing.ts` |
+| Pro subject selection API (transactional 2-cap) | **Done** (compiles) — `PUT …/subjects` + `applyLearnerSubjectSelections` |
+| Usage `authorize`/`heartbeat`/`complete` endpoints | **Done** (compiles) — `learning-svc routes/usage.ts`, `lib/learner-usage.ts` |
+| Session-start free-quota gate (per-learner resolver) | **Done** (compiles) — `learning-svc sessions.ts` |
+| Upgrade-request endpoint + outbox + audit | **Done** (compiles) — `routes/learner-billing.ts`, `lib/upgrade-requests.ts`, `lib/outbox.ts` (1-min drain cron) |
+| Contact-Sales lead endpoint | **Done** (compiles) — `routes/sales-leads.ts` |
+| comms-svc delivery of the outbox email | **Pending** — outbox POSTs `/api/comms/internal/billing-notification` (route to be added in comms-svc) |
+| Web / mobile parent + learner UI | **In progress** — API client + key surfaces |
+| Live Stripe Pro/Premium SKUs | **Env-driven** (`STRIPE_PRICE_PRO` / `STRIPE_PRICE_PREMIUM`); SKUs to be provisioned |
 
 ---
 
