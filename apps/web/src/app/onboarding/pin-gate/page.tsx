@@ -1,15 +1,16 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ChevronLeft, Lock } from "lucide-react";
 import { signInLearner } from "@/lib/auth/actions";
+import * as api from "@/lib/api";
 import { PinDots, PinKeypad } from "@/components/onboarding/PinPad";
 
 export default function PinGatePage() {
   const t = useTranslations("onboarding.pinGate");
+  const router = useRouter();
   const params = useSearchParams();
   const learnerId = params.get("learnerId") ?? "";
   const name = params.get("name") ?? "your child";
@@ -17,6 +18,17 @@ export default function PinGatePage() {
   const [pin, setPin] = React.useState("");
   const [err, setErr] = React.useState(false);
   const [pending, startTransition] = React.useTransition();
+  const [askingHelp, setAskingHelp] = React.useState(false);
+
+  const askGrownup = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (askingHelp) return;
+    setAskingHelp(true);
+    // Tell the parent the kid is stuck — preserves the typed-PIN attempts the
+    // server tracks for rate-limiting and triggers a parent-side notification.
+    if (learnerId) await api.requestPinHelp(learnerId);
+    router.push("/parent/home");
+  };
 
   const press = (d: string) => {
     if (pin.length >= 4 || pending) return;
@@ -46,12 +58,14 @@ export default function PinGatePage() {
   return (
     <div className="theme-cool font-rounded flex min-h-screen flex-col bg-[radial-gradient(ellipse_80%_50%_at_50%_0%,#ECE7FB_0%,transparent_60%)] text-ink">
       <header className="flex items-center justify-between px-6 py-4 sm:px-8">
-        <Link
-          href="/parent/home"
-          className="flex items-center gap-1.5 rounded-full border border-subtle bg-white px-4 py-2.5 text-sm font-bold text-primary"
+        <button
+          type="button"
+          onClick={askGrownup}
+          disabled={askingHelp}
+          className="flex items-center gap-1.5 rounded-full border border-subtle bg-white px-4 py-2.5 text-sm font-bold text-primary disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <ChevronLeft className="size-4" aria-hidden /> {t("exitToParent")}
-        </Link>
+        </button>
         <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-7 w-auto" />
         <span className="flex items-center gap-1.5 text-sm font-bold text-muted">
           <Lock className="size-4" aria-hidden /> {t("kidSafe")}
@@ -71,9 +85,14 @@ export default function PinGatePage() {
           <PinKeypad onPress={press} onDelete={del} disabled={pending} />
           <p className="mt-[22px] text-[13px] text-muted-faint">
             {t("forgot")}{" "}
-            <Link href="/parent/home" className="font-bold text-primary">
+            <button
+              type="button"
+              onClick={askGrownup}
+              disabled={askingHelp}
+              className="font-bold text-primary underline-offset-2 hover:underline disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
               {t("askGrownup")}
-            </Link>
+            </button>
           </p>
         </div>
       </main>

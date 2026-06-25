@@ -25,7 +25,7 @@ export default function ProgressTab() {
 
   if (mastery.status === "loading") return <Loading label={tc("states.loading")} />;
   if (mastery.status === "error" || !mastery.data) {
-    return <ErrorState onRetry={mastery.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />;
+    return <ErrorState onRetry={mastery.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
   }
   const m = mastery.data;
   if (m.bySubject.length === 0) {

@@ -25,6 +25,7 @@ import type {
 import type { RecommendationStore } from "../services/recommendation-store.js";
 import { notifyGuardianOfPending } from "../services/recommendation-notifier.js";
 import { defaultStore } from "./recommendations.js";
+import { requireServiceToken } from "./require-service-token.js";
 
 /** Types a tutor agent may propose. Widening this list is a policy change
  *  reviewed with the safety team, not a tutor-authoring change. */
@@ -61,9 +62,15 @@ export function registerProposeRoute(app: FastifyInstance, deps: ProposeRouteDep
   const store = deps.store ?? defaultStore;
   const now = deps.now ?? Date.now;
 
-  app.post<{ Body: ProposeBody }>("/api/recommendations/propose", async (request, reply) => {
+  app.post<{ Body: ProposeBody }>(
+    "/api/recommendations/propose",
+    { preHandler: requireServiceToken },
+    async (request, reply) => {
     const body = request.body ?? ({} as ProposeBody);
-    const tenantId = (request as { auth?: { tenantId?: string } }).auth?.tenantId ?? body.tenantId;
+    const tenantId =
+      request.enterpriseContext?.tenant?.tenantId ??
+      (request as { auth?: { tenantId?: string } }).auth?.tenantId ??
+      body.tenantId;
     if (!body.learnerId || !body.tutorKey) {
       return reply.code(400).send({ error: "learnerId and tutorKey are required" });
     }
@@ -156,5 +163,6 @@ export function registerProposeRoute(app: FastifyInstance, deps: ProposeRouteDep
     }
 
     return reply.code(201).send({ recommendation, tenantId });
-  });
+    },
+  );
 }

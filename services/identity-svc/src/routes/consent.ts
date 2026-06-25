@@ -1,5 +1,6 @@
 import { FastifyInstance } from "fastify";
-import { consentRecords, learners } from "@aivo/db";
+import crypto from "crypto";
+import { consentRecords, learners, auditEvents, appendAudit } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { eq, and, isNull } from "drizzle-orm";
 
@@ -11,6 +12,15 @@ async function authenticate(req: any, reply: any) {
   } catch {
     return reply.status(401).send({ error: "Invalid token" });
   }
+}
+
+function clientIp(req: any): string | null {
+  return req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
+}
+
+function ipHash(ip: string | null): string | null {
+  if (!ip) return null;
+  return crypto.createHash("sha256").update(ip).digest("hex");
 }
 
 export async function registerConsentRoutes(app: FastifyInstance) {
@@ -74,6 +84,23 @@ export async function registerConsentRoutes(app: FastifyInstance) {
         })
         .returning();
 
+      const ip = clientIp(req);
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: user.tenantId || null,
+        userId: user.sub,
+        eventType: "CONSENT_GRANTED",
+        resourceType: "consent_record",
+        resourceId: record.id,
+        details: {
+          consentType: body.consentType,
+          childId: body.childId,
+          version: body.version,
+          ipHash: ipHash(ip),
+        },
+        ipAddress: ip,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+
       return record;
     },
   );
@@ -102,6 +129,24 @@ export async function registerConsentRoutes(app: FastifyInstance) {
       if (!record) {
         return reply.status(404).send({ error: "Consent record not found" });
       }
+
+      const ip = clientIp(req);
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: user.tenantId || null,
+        userId: user.sub,
+        eventType: "CONSENT_REVOKED",
+        resourceType: "consent_record",
+        resourceId: record.id,
+        details: {
+          consentType: record.consentType,
+          childId: record.childId,
+          version: record.version,
+          ipHash: ipHash(ip),
+        },
+        ipAddress: ip,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+
       return record;
     },
   );

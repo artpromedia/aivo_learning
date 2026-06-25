@@ -47,6 +47,8 @@ export default function TeamHubPage() {
   const [role, setRole] = React.useState<TeamRole>("teacher");
   const [email, setEmail] = React.useState("");
   const [sentMsg, setSentMsg] = React.useState<string | null>(null);
+  const [sendErr, setSendErr] = React.useState<string | null>(null);
+  const [sending, setSending] = React.useState(false);
   const [reminded, setReminded] = React.useState<Record<string, boolean>>({});
   const [removing, setRemoving] = React.useState<TeamMember | null>(null);
 
@@ -54,9 +56,22 @@ export default function TeamHubPage() {
     if (team.status === "success") setMembers(team.data ?? []);
   }, [team.status, team.data]);
 
-  const send = () => {
-    const addr = email.trim() || t("emailPlaceholder");
-    api.sendInvite({ learnerId, inviteeEmail: addr, role });
+  const send = async () => {
+    if (sending) return;
+    const addr = email.trim();
+    if (!addr || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr)) {
+      setSendErr(t("invalidEmail"));
+      return;
+    }
+    setSendErr(null);
+    setSentMsg(null);
+    setSending(true);
+    const res = await api.sendInvite({ learnerId, inviteeEmail: addr, role });
+    setSending(false);
+    if (res.status !== "success") {
+      setSendErr(res.error?.message ?? tc("states.errorTitle"));
+      return;
+    }
     setMembers((m) => [
       { id: "new-" + Date.now(), name: addr.split("@")[0], email: addr, teamRole: role, status: "invited", invitedAt: new Date().toISOString() },
       ...(m ?? []),
@@ -136,7 +151,8 @@ export default function TeamHubPage() {
           <button
             type="button"
             onClick={send}
-            className="inline-flex h-12 items-center gap-2 rounded-xl bg-gradient-primary px-[22px] font-heading text-[15px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            disabled={sending}
+            className="inline-flex h-12 items-center gap-2 rounded-xl bg-gradient-primary px-[22px] font-heading text-[15px] font-semibold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             <Send className="size-[17px]" aria-hidden /> {t("send")}
           </button>
@@ -145,6 +161,11 @@ export default function TeamHubPage() {
         {sentMsg && (
           <div className="mt-3 flex animate-slide-in-up items-center gap-2 rounded-[11px] border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[13px] font-bold text-teal-700">
             <Check className="size-4" strokeWidth={2.4} aria-hidden /> {sentMsg}
+          </div>
+        )}
+        {sendErr && (
+          <div role="alert" className="mt-3 rounded-[11px] border border-red-200 bg-red-50 px-3.5 py-2.5 text-[13px] font-bold text-red-700">
+            {sendErr}
           </div>
         )}
       </div>
@@ -157,7 +178,7 @@ export default function TeamHubPage() {
 
       {team.status === "loading" && <Loading label={tc("states.loading")} />}
       {team.status === "error" && (
-        <ErrorState title={t("errorTitle")} onRetry={team.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />
+        <ErrorState title={t("errorTitle")} onRetry={team.reload} retryLabel={tc("actions.tryAgain")} />
       )}
       {team.status === "success" && list.length === 0 && (
         <div className="rounded-[18px] border border-dashed border-subtle bg-card px-5 py-10 text-center">

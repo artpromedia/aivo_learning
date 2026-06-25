@@ -2,6 +2,7 @@ import { FastifyInstance } from "fastify";
 import { eq, and, or, desc, isNull } from "drizzle-orm";
 import { iepEvaluations, learners, learnerTeachers, users } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
+import { emitAssessmentAudit } from "../lib/audit.js";
 import {
   getIepEvaluationsLearnerByLearnerIdSchema,
   getIepEvaluationsByIdSchema,
@@ -222,6 +223,15 @@ export async function registerIepEvaluationRoutes(app: FastifyInstance) {
           parentInput: body.parentInput || null,
         })
         .returning();
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_EVALUATION_CREATED",
+        tenantId: learner.tenantId,
+        learnerId: body.learnerId,
+        resourceId: row.id,
+        resourceType: "iep_evaluation",
+      });
       return row;
     },
   );
@@ -313,6 +323,16 @@ export async function registerIepEvaluationRoutes(app: FastifyInstance) {
       if (updated.length === 0) {
         return reply.code(409).send({ error: "Evaluation status changed; please reload" });
       }
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_EVALUATION_UPDATED",
+        tenantId: existing.tenantId,
+        learnerId: existing.learnerId,
+        resourceId: id,
+        resourceType: "iep_evaluation",
+        details: { changedFields: Object.keys(update).filter((k) => k !== "updatedAt") },
+      });
       return updated[0];
     },
   );
@@ -356,6 +376,16 @@ export async function registerIepEvaluationRoutes(app: FastifyInstance) {
         .set({ aiSuggestion: suggestion, updatedAt: new Date() })
         .where(eq(iepEvaluations.id, id))
         .returning();
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_EVALUATION_AI_SUGGESTED",
+        tenantId: evalRow.tenantId,
+        learnerId: evalRow.learnerId,
+        resourceId: id,
+        resourceType: "iep_evaluation",
+        details: { hasSuggestion: !!suggestion },
+      });
       return row;
     },
   );
@@ -390,6 +420,15 @@ export async function registerIepEvaluationRoutes(app: FastifyInstance) {
       if (!row) {
         return reply.code(409).send({ error: "Evaluation status changed; please reload" });
       }
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_EVALUATION_SUBMITTED",
+        tenantId: row.tenantId,
+        learnerId: row.learnerId,
+        resourceId: id,
+        resourceType: "iep_evaluation",
+      });
       // Idempotent notification dispatch: claim the latch atomically and
       // only fan out if the UPDATE wins. Concurrent submit retries see
       // `notified.length === 0` and skip dispatch entirely.
@@ -504,6 +543,16 @@ export async function registerIepEvaluationRoutes(app: FastifyInstance) {
       if (updated.length === 0) {
         return reply.code(409).send({ error: "Evaluation status changed; please reload" });
       }
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_EVALUATION_DECISION_RECORDED",
+        tenantId: existing.tenantId,
+        learnerId: existing.learnerId,
+        resourceId: id,
+        resourceType: "iep_evaluation",
+        details: { decision, categories: cleanCategories },
+      });
       // Notify the parent that the eligibility decision has been recorded —
       // exactly once per evaluation via the decision_notified_at latch.
       void (async () => {

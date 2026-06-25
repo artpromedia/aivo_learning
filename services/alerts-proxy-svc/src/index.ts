@@ -2,6 +2,7 @@ import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import cors from "@fastify/cors";
 import { createLogger } from "@aivo/observability";
 import { registerOtelPlugin } from "@aivo/otel-bootstrap";
+import { createDb } from "@aivo/db";
 import {
   loadChannels,
   publicView,
@@ -15,6 +16,7 @@ import {
   registerAlertIntakeRoutes,
   registerTenantHealthRoutes,
 } from "./routes.js";
+import { hydrateSloStore, persistSloStore } from "./slo/persistence.js";
 
 const logger = createLogger("alerts-proxy-svc");
 const PORT = parseInt(process.env.ALERTS_PROXY_SVC_PORT || "3016", 10);
@@ -48,6 +50,8 @@ function requireServiceToken(req: FastifyRequest, reply: FastifyReply): boolean 
 export interface BuildServerOptions {
   channels?: ChannelConfig[];
   forwarderDeps?: ForwarderDeps;
+  /** Inject a drizzle client; defaults to DATABASE_URL-backed Postgres. */
+  db?: unknown | null;
 }
 
 export async function buildServer(opts: BuildServerOptions | ChannelConfig[] = {}) {
@@ -59,6 +63,28 @@ export async function buildServer(opts: BuildServerOptions | ChannelConfig[] = {
   // W3C trace context + tenant_id baggage + structured logs (Sprint 8).
   registerOtelPlugin(app, "alerts-proxy-svc");
   await app.register(cors, { origin: true, credentials: true });
+
+  // SLO definitions, observed event counters survive restarts via Postgres
+  // (service_runtime_state row). The in-memory map remains the canonical
+  // runtime view; hydrate-on-request / persist-on-write keeps it durable.
+  const db =
+    options.db ?? (process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : null);
+  if (!db && IS_PROD) {
+    throw new Error(
+      "alerts-proxy-svc: DATABASE_URL is required in production; SLO config and " +
+        "observed-event counters cannot live in process-local memory.",
+    );
+  }
+  if (db) {
+    app.addHook("onRequest", async () => {
+      await hydrateSloStore(db);
+    });
+    app.addHook("onSend", async (request) => {
+      if (!["GET", "HEAD", "OPTIONS"].includes(request.method)) {
+        await persistSloStore(db);
+      }
+    });
+  }
 
   app.get("/api/alerts/health", async () => {
     const configured = channels.filter((c) => c.configured).map((c) => c.id);

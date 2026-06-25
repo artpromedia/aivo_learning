@@ -36,7 +36,7 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
 
       {tutors.status === "loading" && <Loading label={tc("states.loading")} />}
       {tutors.status === "error" && (
-        <ErrorState onRetry={tutors.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />
+        <ErrorState onRetry={tutors.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
       )}
       {tutors.status === "success" && (tutors.data?.length ?? 0) === 0 && (
         <EmptyState title={t("empty")} body={t("emptyBody")} illustration="coach" />

@@ -50,7 +50,6 @@ export function ImpersonationAudit() {
           <ErrorState
             onRetry={res.reload}
             retryLabel={tc("actions.tryAgain")}
-            onGetHelp={() => undefined}
             helpLabel={tc("actions.getHelp")}
           />
         )}

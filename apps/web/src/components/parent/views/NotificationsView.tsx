@@ -87,7 +87,6 @@ export function NotificationsView() {
             title={t("errorTitle")}
             onRetry={recs.reload}
             retryLabel={tc("actions.tryAgain")}
-            onGetHelp={() => undefined}
             helpLabel={tc("actions.getHelp")}
           />
         )}
@@ -106,7 +105,7 @@ export function NotificationsView() {
         <div className="mb-3 font-heading text-base font-bold text-ink">{t("otherUpdates")}</div>
         {notifs.status === "loading" && <Loading label={tc("states.loading")} />}
         {notifs.status === "error" && (
-          <ErrorState onRetry={notifs.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />
+          <ErrorState onRetry={notifs.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
         )}
         {notifs.status === "success" && (notifs.data?.length ?? 0) === 0 && (
           <p className="rounded-[14px] border border-default bg-card px-4 py-5 text-[13px] text-muted">{t("empty")}</p>

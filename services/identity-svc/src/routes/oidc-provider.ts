@@ -26,7 +26,7 @@ import type { FastifyInstance } from "fastify";
 import { eq, desc } from "drizzle-orm";
 import { createHash, randomBytes } from "node:crypto";
 import * as jose from "jose";
-import { oidcSigningKeys, users } from "@aivo/db";
+import { oidcSigningKeys, users, auditEvents, appendAudit } from "@aivo/db";
 import { OidcStore } from "../services/oidc-store.js";
 
 const AUTH_CODE_TTL_MS = 60_000;
@@ -202,6 +202,17 @@ export async function registerOidcProviderRoutes(app: FastifyInstance) {
         clientId: rec.clientId,
         scope: rec.scope,
       });
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: user.tenantId || null,
+        userId: user.id,
+        eventType: "OIDC_TOKEN_ISSUED",
+        resourceType: "oidc_client",
+        resourceId: rec.clientId,
+        details: { grantType: "authorization_code", clientId: rec.clientId, scope: rec.scope },
+        ipAddress:
+          req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
       return reply.send({
         access_token: accessToken,
         token_type: "Bearer",
@@ -221,6 +232,17 @@ export async function registerOidcProviderRoutes(app: FastifyInstance) {
         { userId: rec.userId, clientId: rec.clientId, scope: rec.scope },
         ACCESS_TOKEN_TTL_MS,
       );
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: null,
+        userId: rec.userId,
+        eventType: "OIDC_TOKEN_ISSUED",
+        resourceType: "oidc_client",
+        resourceId: rec.clientId,
+        details: { grantType: "refresh_token", clientId: rec.clientId, scope: rec.scope },
+        ipAddress:
+          req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
       return reply.send({
         access_token: accessToken,
         token_type: "Bearer",
@@ -266,11 +288,28 @@ export async function registerOidcProviderRoutes(app: FastifyInstance) {
     if (req.headers["x-service-token"] !== process.env.INTERNAL_SERVICE_TOKEN) {
       return reply.code(401).send({ error: "unauthorized" });
     }
+    const [previousActive] = await db
+      .select({ kid: oidcSigningKeys.kid })
+      .from(oidcSigningKeys)
+      .where(eq(oidcSigningKeys.active, true))
+      .orderBy(desc(oidcSigningKeys.createdAt))
+      .limit(1);
     await db
       .update(oidcSigningKeys)
       .set({ active: false, rotatedAt: new Date() })
       .where(eq(oidcSigningKeys.active, true));
     const fresh = await ensureActiveSigningKey(db);
+    await appendAudit(db, "audit_events", auditEvents, {
+      tenantId: null,
+      userId: null,
+      eventType: "OIDC_SIGNING_KEY_ROTATED",
+      resourceType: "oidc_signing_key",
+      resourceId: fresh.kid,
+      details: { previousActiveKid: previousActive?.kid ?? null, newKid: fresh.kid },
+      ipAddress:
+        req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+      userAgent: (req.headers["user-agent"] as string) || null,
+    });
     reply.send({ ok: true, kid: fresh.kid });
   });
 }

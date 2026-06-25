@@ -66,7 +66,12 @@
       "passwordError": "비밀번호가 올바르지 않은 것 같아요. 다시 시도해 주세요.",
       "sso": "학교 또는 교육청 SSO로 계속하기",
       "secure": "AIVO가 제공하는 안전한 로그인. 정보는 암호화되어 항상 보호됩니다.",
-      "adminLink": "교직원 또는 관리자이신가요? AIVO Admin에 로그인하세요"
+      "adminLink": "교직원 또는 관리자이신가요? AIVO Admin에 로그인하세요",
+      "errors": {
+        "login_failed": "Sign in didn't work. Check your email or password and try again.",
+        "missing_credentials": "Please enter your email and password.",
+        "identity_unconfigured": "Sign in is temporarily unavailable. Please try again later."
+      }
     },
     "roles": {
       "parent": "부모",
@@ -83,7 +88,8 @@
       "addProfile": "프로필 추가",
       "encourage": "넌 할 수 있어! 🌟",
       "encourageBody": "천천히 해도 돼. 네가 배우고 자라도록 우리가 함께할게.",
-      "clear": "지우기"
+      "clear": "지우기",
+      "badPin": "That PIN didn't work. Try again."
     },
     "pin": {
       "createTitle": "{name}의 PIN 만들기",
@@ -93,6 +99,51 @@
       "mismatch": "일치하지 않아요 — 다시 해봐요.",
       "doneTitle": "{name}, 준비 완료! 🎉",
       "enterStage": "학습 무대로 들어가기"
+    },
+    "forgot": {
+      "error": "We couldn't send that reset email. Please try again."
+    },
+    "signup": {
+      "incomplete": "Please fill in your name, email, and a password (at least 8 characters).",
+      "error": "We couldn't create your account. Please try again.",
+      "teacherRole": "Teacher",
+      "teacherRoleSub": "For classroom teachers and instructors.",
+      "schoolAdminRole": "School admin",
+      "schoolAdminRoleSub": "For principals and school leadership.",
+      "districtAdminRole": "District admin",
+      "districtAdminRoleSub": "For district-level administrators."
+    },
+    "verify": {
+      "checkInboxTitle": "Check your inbox",
+      "checkInboxBody": "We sent a verification link to your email. Click it to finish setting up your account.",
+      "checkInboxBodyWith": "We sent a verification link to {email}. Click it to finish setting up your account.",
+      "resend": "Resend the email",
+      "resent": "Email sent — check your inbox",
+      "verifyingTitle": "Verifying…",
+      "verifyingBody": "Hang on — we're confirming your email.",
+      "successTitle": "You're verified!",
+      "successBody": "Your email is confirmed. You can sign in now.",
+      "signinCta": "Go to sign in",
+      "errorTitle": "That link didn't work",
+      "invalid": "The verification link is invalid or expired.",
+      "network": "Could not reach the verification service. Please try again.",
+      "back": "Back to sign in"
+    },
+    "reset": {
+      "title": "Set a new password",
+      "subtitle": "Choose a strong password you don't use anywhere else.",
+      "password": "New password",
+      "confirm": "Confirm new password",
+      "mismatch": "Those passwords don't match.",
+      "weak": "Choose at least 8 characters.",
+      "submit": "Update password",
+      "successTitle": "Password updated",
+      "successBody": "Your password has been changed. Sign in with your new password.",
+      "signinCta": "Go to sign in",
+      "invalid": "The reset link is invalid or expired. Request a new one.",
+      "noToken": "This page needs a reset link from your email.",
+      "error": "We couldn't update your password. Please try again.",
+      "back": "Back to sign in"
     }
   },
   "onboarding": {
@@ -2992,6 +3043,14 @@
           "reply": "그림에는 틀린 방법이란 없습니다 — 예술은 당신의 생각에 관한 것이니까요. 당신이 좋아하는 모양과 색부터 시작해서, 그것이 우리를 어디로 데려가는지 함께 살펴봅시다."
         }
       }
+    }
+  },
+  "team": {
+    "accept": {
+      "actionError": "We couldn't complete that. Please try again."
+    },
+    "hub": {
+      "invalidEmail": "Please enter a valid email address."
     }
   }
 }

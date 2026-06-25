@@ -1,7 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Role, User } from "@/lib/contracts/types";
-import { MOCK_USERS } from "./users";
 
 export const SESSION_COOKIE = "aivo_session";
 
@@ -16,6 +15,10 @@ export interface SessionData {
   accessToken?: string;
   /** Real tenant UUID from identity-svc (matches the services' `tenant_id`). */
   tenantId?: string;
+  /** Identity-svc email claim — used by services for email-keyed lookups (invite acceptance, etc.). */
+  email?: string;
+  /** Display name from identity-svc, when available. */
+  name?: string;
   /**
    * Effective permissions decoded from the access-token claims (or supplied
    * by a custom flow). When present, the BFF's `getActor` forwards them to
@@ -74,15 +77,15 @@ export async function getSession(): Promise<SessionData | null> {
 export async function getCurrentUser(): Promise<User | null> {
   const session = await getSession();
   if (!session) return null;
-  const known = MOCK_USERS[session.userId];
-  if (known) return known;
-  // Synthesize for ad-hoc ids (keeps the contract shape intact)
+  const name = session.name ?? session.email ?? session.userId;
+  const initialsSource = (name || session.userId).trim();
   return {
     id: session.userId,
-    name: session.userId,
-    email: "",
+    name,
+    email: session.email ?? "",
     role: session.role,
-    initials: session.userId.slice(0, 1).toUpperCase(),
+    initials: initialsSource.slice(0, 1).toUpperCase(),
+    tenantId: session.tenantId,
     locale: "en",
   };
 }

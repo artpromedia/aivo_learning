@@ -37,6 +37,6 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   }
 
   registerHomeworkSessionRoutes(app, db);
-  registerUploadRoutes(app, options.ocrProvider ?? defaultHomeworkOcrProvider);
+  registerUploadRoutes(app, options.ocrProvider ?? defaultHomeworkOcrProvider, db);
   return app;
 }

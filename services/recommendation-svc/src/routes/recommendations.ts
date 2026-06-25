@@ -1,4 +1,6 @@
 import type { FastifyInstance } from "fastify";
+import { eq } from "drizzle-orm";
+import { learners } from "@aivo/db";
 import type { TenantRole } from "@aivo/enterprise-core";
 import { emitAuditEvent } from "@aivo/audit-svc";
 import {
@@ -94,12 +96,37 @@ export function registerRecommendationRoutes(
   });
 
   // List a learner's recommendations, newest first, optionally filtered by
-  // status (e.g. ?status=PENDING for the parent approval panel). The BFF
-  // enforces the parent/learner scope; tenant scoping mirrors the candidate
-  // route (enterprise auth hook or explicit caller context).
+  // status (e.g. ?status=PENDING for the parent approval panel). Scope:
+  // the caller must be platform_admin, the learner's parent, or in the
+  // learner's tenant. The DB-backed check runs only when a db handle is
+  // wired (production); tests register routes directly and rely on the
+  // store-level filter (in-memory dev mode).
   app.get<{ Params: { learnerId: string }; Querystring: { status?: string } }>(
     "/api/recommendations/learner/:learnerId",
-    async (request) => {
+    async (request, reply) => {
+      const ctx = request.enterpriseContext;
+      const role = ctx?.actorRole;
+      const callerId = ctx?.actorId;
+      const callerTenant = ctx?.tenant?.tenantId;
+      // platform_admin (or the internal-service-token bearer the auth hook
+      // maps to platform_admin) sees everything.
+      if (db && role && role !== "platform_admin") {
+        const [learner] = (await (db as any)
+          .select({ tenantId: learners.tenantId, parentId: learners.parentId })
+          .from(learners)
+          .where(eq(learners.id, request.params.learnerId))) as Array<{
+          tenantId: string;
+          parentId: string;
+        }>;
+        if (!learner) {
+          return reply.code(404).send({ error: "Learner not found" });
+        }
+        const isParent = callerId && learner.parentId === callerId;
+        const isSameTenant = callerTenant && learner.tenantId === callerTenant;
+        if (!isParent && !isSameTenant) {
+          return reply.code(403).send({ error: "Forbidden" });
+        }
+      }
       const all = await store.listByLearner(request.params.learnerId);
       const status = request.query?.status;
       const filtered = status ? all.filter((r) => r.status === status) : all;

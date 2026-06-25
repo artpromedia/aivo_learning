@@ -147,7 +147,12 @@
       "passwordError": "That password doesn’t look right. Please try again.",
       "sso": "Continue with your school or district SSO",
       "secure": "Secure sign-in powered by AIVO. Your information is encrypted and always protected.",
-      "adminLink": "Staff or administrator? Sign in to AIVO Admin"
+      "adminLink": "Staff or administrator? Sign in to AIVO Admin",
+      "errors": {
+        "login_failed": "Sign in didn't work. Check your email or password and try again.",
+        "missing_credentials": "Please enter your email and password.",
+        "identity_unconfigured": "Sign in is temporarily unavailable. Please try again later."
+      }
     },
     "roles": {
       "parent": "Parent",
@@ -169,7 +174,8 @@
       "addProfile": "Add profile",
       "encourage": "You can do it! 🌟",
       "encourageBody": "Take your time. We’re here to help you learn and grow.",
-      "clear": "Clear"
+      "clear": "Clear",
+      "badPin": "That PIN didn't work. Try again."
     },
     "admin": {
       "title": "Sign in to AIVO Admin",
@@ -199,7 +205,15 @@
       "parentRoleSub": "I’ll be supporting a learner",
       "create": "Create account",
       "haveAccount": "Already have an account?",
-      "signin": "Sign in"
+      "signin": "Sign in",
+      "incomplete": "Please fill in your name, email, and a password (at least 8 characters).",
+      "error": "We couldn't create your account. Please try again.",
+      "teacherRole": "Teacher",
+      "teacherRoleSub": "For classroom teachers and instructors.",
+      "schoolAdminRole": "School admin",
+      "schoolAdminRoleSub": "For principals and school leadership.",
+      "districtAdminRole": "District admin",
+      "districtAdminRoleSub": "For district-level administrators."
     },
     "forgot": {
       "title": "Forgot your password?",
@@ -209,7 +223,8 @@
       "send": "Send reset link",
       "back": "Back to sign in",
       "sentTitle": "Check your email",
-      "sentBody": "If an account matches the email you entered, we’ve sent a password reset link with next steps. Be sure to check your inbox and spam folder."
+      "sentBody": "If an account matches the email you entered, we’ve sent a password reset link with next steps. Be sure to check your inbox and spam folder.",
+      "error": "We couldn't send that reset email. Please try again."
     },
     "denied": {
       "title": "You don’t have access to this area",
@@ -219,8 +234,6 @@
     },
     "shell": {
       "signedInAs": "Signed in as {name}",
-      "comingSoonTitle": "{area} — routing is live",
-      "comingSoonBody": "You’re signed in and the role shell is wired. The full {area} experience lands in an upcoming build step.",
       "signOut": "Sign out",
       "openDesignSystem": "Design system"
     },
@@ -232,6 +245,38 @@
       "mismatch": "Those didn’t match — let’s try again.",
       "doneTitle": "{name}’s all set! 🎉",
       "enterStage": "Enter the learning stage"
+    },
+    "verify": {
+      "checkInboxTitle": "Check your inbox",
+      "checkInboxBody": "We sent a verification link to your email. Click it to finish setting up your account.",
+      "checkInboxBodyWith": "We sent a verification link to {email}. Click it to finish setting up your account.",
+      "resend": "Resend the email",
+      "resent": "Email sent — check your inbox",
+      "verifyingTitle": "Verifying…",
+      "verifyingBody": "Hang on — we're confirming your email.",
+      "successTitle": "You're verified!",
+      "successBody": "Your email is confirmed. You can sign in now.",
+      "signinCta": "Go to sign in",
+      "errorTitle": "That link didn't work",
+      "invalid": "The verification link is invalid or expired.",
+      "network": "Could not reach the verification service. Please try again.",
+      "back": "Back to sign in"
+    },
+    "reset": {
+      "title": "Set a new password",
+      "subtitle": "Choose a strong password you don't use anywhere else.",
+      "password": "New password",
+      "confirm": "Confirm new password",
+      "mismatch": "Those passwords don't match.",
+      "weak": "Choose at least 8 characters.",
+      "submit": "Update password",
+      "successTitle": "Password updated",
+      "successBody": "Your password has been changed. Sign in with your new password.",
+      "signinCta": "Go to sign in",
+      "invalid": "The reset link is invalid or expired. Request a new one.",
+      "noToken": "This page needs a reset link from your email.",
+      "error": "We couldn't update your password. Please try again.",
+      "back": "Back to sign in"
     }
   },
   "onboarding": {
@@ -883,7 +928,11 @@
       "requested": "Request received — we’ll email you when your custom report is ready.",
       "empty": "No reports yet",
       "emptyBody": "When AIVO generates a report for {learner}, it’ll appear here.",
-      "errorTitle": "We couldn’t load reports"
+      "errorTitle": "We couldn’t load reports",
+      "pdf": {
+        "masteryUnavailable": "Mastery data has not been collected yet for this learner.",
+        "iepUnavailable": "No IEP goals or accommodations are on file for this learner yet."
+      }
     },
     "settings": {
       "title": "Settings",
@@ -1375,7 +1424,20 @@
           "desc": "Transactional email · US region"
         }
       ],
-      "active": "active"
+      "active": "active",
+      "noLearners": "You don’t have any learners on file yet.",
+      "grant": "Grant",
+      "revoke": "Revoke",
+      "consentSaved": "Consent updated.",
+      "exportNow": "Export now",
+      "exporting": "Preparing…",
+      "exportReady": "Your data export has been downloaded.",
+      "deleteData": "Delete data",
+      "deleteWarning": "Deletion is permanent and removes every record we keep for this learner. This action cannot be undone.",
+      "confirmDelete": "Yes, delete",
+      "deleting": "Deleting…",
+      "deleteRequested": "Deletion request received.",
+      "cancel": "Cancel"
     },
     "notifications": {
       "title": "Notifications",
@@ -1770,6 +1832,13 @@
       "upload": "Upload from device",
       "type": "Type it instead"
     },
+    "uploadError": "Hmm, that didn’t work — let’s try again.",
+    "working": "Working on it…",
+    "typePlaceholder": "Type your homework question here…",
+    "workOnIt": "Let’s work on it →",
+    "recentTitle": "Recent homework",
+    "problemSingular": "problem",
+    "problemPlural": "problems",
     "capture": {
       "title": "Line up your worksheet",
       "body": "Fit the whole page in the frame, then tap capture.",
@@ -2283,7 +2352,9 @@
       "categoryAcademic": "Academic updates",
       "categorySchedule": "Schedule and reminders",
       "categoryMessages": "Messages from the team",
-      "save": "Save preferences"
+      "save": "Save preferences",
+      "saving": "Saving…",
+      "saved": "Notification preferences saved."
     },
     "access": {
       "title": "Your access",
@@ -2442,7 +2513,8 @@
       "removeTitle": "Remove {name}?",
       "removeBody": "They’ll lose access to {learner} right away. You can re-invite them later.",
       "removeConfirm": "Remove",
-      "errorTitle": "We couldn’t load the care team"
+      "errorTitle": "We couldn’t load the care team",
+      "invalidEmail": "Please enter a valid email address."
     },
     "accept": {
       "secure": "Secure invitation",
@@ -2490,7 +2562,8 @@
         "therapist": "{inviter} invited you to support {learner}’s speech goals. You’ll be able to contribute therapy goals that feed into their IEP.",
         "caregiver": "{inviter} wants you to help cheer {learner} on. You’ll see their progress and send encouragement — billing and privacy stay with {inviter}.",
         "parent": "{inviter} set up {learner} in AIVO at school and invited you to join as their parent — so you can follow their learning and shape their plan at home."
-      }
+      },
+      "actionError": "We couldn't complete that. Please try again."
     }
   },
   "admin": {
@@ -2750,9 +2823,6 @@
         "arr": "ARR",
         "retention": "Net retention"
       },
-      "mrrDelta": "↑ 8% MoM",
-      "arrDelta": "↑ 14% YoY",
-      "retentionSub": "Trailing 12mo",
       "errorTitle": "We couldn’t load billing"
     },
     "integrations": {

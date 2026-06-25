@@ -11,10 +11,11 @@
  * or a common JWT_KEY_DIR. With no signing key configured we mint nothing — public routes still
  * work and authenticated ones get a clean 401, exactly as before.
  *
- * Until real login lands (identity-svc/sso), tenantId is resolved from the mock user directory.
+ * Tenant/email come from the real session (identity-svc populates them at login). If the session
+ * has no resolved tenantId we refuse to mint — a token without a tenant claim cannot be
+ * authoritatively scoped downstream, so failing closed is safer than guessing.
  */
 import * as jose from "jose";
-import { MOCK_USERS } from "@/lib/auth/users";
 import type { SessionData } from "@/lib/auth/session";
 import type { Role } from "@/lib/contracts/types";
 
@@ -30,8 +31,8 @@ async function loadPrivateKey(): Promise<jose.CryptoKey | Uint8Array | null> {
 export async function mintServiceToken(session: SessionData): Promise<string | null> {
   const key = await loadPrivateKey();
   if (!key) return null;
-  const user = MOCK_USERS[session.userId];
-  const tenantId = user?.tenantId ?? process.env.AIVO_DEFAULT_TENANT ?? "family";
+  const tenantId = session.tenantId;
+  if (!tenantId) return null;
   return new jose.SignJWT({
     sub: session.userId,
     tenantId,
@@ -40,7 +41,7 @@ export async function mintServiceToken(session: SessionData): Promise<string | n
     // Email is required by the email-keyed collaboration endpoints (accept-invite,
     // pending-invites): family-svc matches a pending teacher/caregiver/therapist invite
     // to the signed-in user by email. Mirrors @aivo/security's optional `email` claim.
-    ...(user?.email ? { email: user.email } : {}),
+    ...(session.email ? { email: session.email } : {}),
     // Forward session-supplied permissions into the minted token so the
     // grant-aware `can()` path works across the BFF boundary too. Mirrors
     // identity-svc's `buildAccessTokenClaims` (ADMIN-RBAC-002).

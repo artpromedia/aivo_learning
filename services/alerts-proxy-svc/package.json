@@ -11,9 +11,11 @@
     "test": "node --import tsx --test src/*.test.ts"
   },
   "dependencies": {
+    "@aivo/db": "workspace:*",
     "@aivo/observability": "workspace:*",
     "@aivo/otel-bootstrap": "workspace:*",
     "@fastify/cors": "^11.0.0",
+    "drizzle-orm": "^0.45.2",
     "fastify": "^5.3.3"
   },
   "devDependencies": {

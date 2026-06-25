@@ -111,7 +111,7 @@ export default function BrainReviewPage() {
     return (
       <Shell>
         <div className="mx-auto max-w-md px-6 py-16">
-          <ErrorState onRetry={brain.reload} onGetHelp={() => undefined} />
+          <ErrorState onRetry={brain.reload} onGetHelp={() => router.push("/help/onboarding")} />
         </div>
       </Shell>
     );

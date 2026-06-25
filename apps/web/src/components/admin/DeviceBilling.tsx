@@ -153,8 +153,15 @@ function BillingTab() {
 
   async function pay() {
     const res = await api.createCheckout(country);
-    if (res.status === "success" && res.data) toast(t("toast.checkout", { gateway: res.data.gateway }), { tone: "success" });
-    else toast(tc("states.errorTitle"), { tone: "error" });
+    if (res.status === "success" && res.data) {
+      if (res.data.redirectUrl) {
+        window.location.assign(res.data.redirectUrl);
+        return;
+      }
+      toast(t("toast.checkout", { gateway: res.data.gateway }), { tone: "success" });
+    } else {
+      toast(tc("states.errorTitle"), { tone: "error" });
+    }
   }
 
   if (r.status === "loading" && !r.data) return <Loading label={tc("states.loading")} />;

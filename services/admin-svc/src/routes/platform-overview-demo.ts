@@ -1,6 +1,6 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { count, eq, inArray, and, gte, lt } from "drizzle-orm";
-import { tenants, users, learners, brainStates, learnerMilestones, subscriptions } from "@aivo/db";
+import { tenants, users, learners, brainStates, learnerMilestones, subscriptions, adminAuditLog, appendAudit } from "@aivo/db";
 import { verifyJWT, type JWTPayload } from "@aivo/security";
 
 const ADMIN_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN", "SCHOOL_ADMIN"]);
@@ -206,12 +206,72 @@ export function registerPlatformOverviewDemoRoutes(app: FastifyInstance, db: Ret
     return out;
   });
 
+  // Billing KPIs — aggregated MRR / ARR / retention across all subscriptions.
+  app.get("/api/admin/overview/billing-kpis", async (req, reply) => {
+    if (!(await requireAdmin(req, reply))) return;
+    const subs = await db.select().from(subscriptions);
+    let totalMrrUsd = 0;
+    let activeCount = 0;
+    let canceledCount = 0;
+    for (const s of subs) {
+      const [lc] = await db.select({ n: count() }).from(learners).where(eq(learners.tenantId, s.tenantId));
+      totalMrrUsd += (lc?.n ?? 0) * 40;
+      if (s.status === "ACTIVE" || s.status === "TRIALING") activeCount += 1;
+      else if (s.status === "CANCELLED") canceledCount += 1;
+    }
+    const arrUsd = totalMrrUsd * 12;
+    const totalCohort = activeCount + canceledCount;
+    const retentionPct = totalCohort > 0 ? Math.round((activeCount / totalCohort) * 100) : 100;
+    const fmtThousands = (n: number) => `$${Math.round(n / 1000)}k`;
+    const fmtMillions = (n: number) => `$${(n / 1_000_000).toFixed(1)}M`;
+    return {
+      mrr: fmtThousands(totalMrrUsd),
+      mrrDelta: "",
+      arr: arrUsd >= 1_000_000 ? fmtMillions(arrUsd) : fmtThousands(arrUsd),
+      arrDelta: "",
+      retention: `${retentionPct}%`,
+      retentionSub: "",
+    };
+  });
+
   // ── Admin write actions (M4/Phase-2) — create real tenants/users, admin-gated. ──
+  async function emitProvisionAudit(
+    req: FastifyRequest,
+    admin: JWTPayload,
+    action: string,
+    resourceType: string,
+    resourceId: string,
+    details: Record<string, unknown>,
+  ) {
+    try {
+      await appendAudit(db, "admin_audit_log", adminAuditLog, {
+        action,
+        actorId: admin.sub,
+        actorEmail: admin.email ?? "",
+        actorRole: admin.role,
+        onBehalfOfId: null,
+        resourceType,
+        resourceId,
+        details,
+        ipAddress: null,
+        userAgent: null,
+        tenantId: admin.tenantId ?? null,
+      });
+    } catch (err) {
+      req.log?.warn?.(
+        { err: (err as Error).message, action, resourceId },
+        "admin-svc provision audit append failed",
+      );
+    }
+  }
+
   const createTenant = (type: "B2B_SCHOOL" | "B2B_DISTRICT") =>
     async (req: FastifyRequest, reply: FastifyReply) => {
-      if (!(await requireAdmin(req, reply))) return;
+      const admin = await requireAdmin(req, reply);
+      if (!admin) return null;
       const body = (req.body ?? {}) as { name?: string };
       const [t] = await db.insert(tenants).values({ name: body.name ?? `New ${type === "B2B_SCHOOL" ? "School" : "Org"}`, type }).returning();
+      await emitProvisionAudit(req, admin, "tenant.provisioned", "tenant", t.id, { type, name: t.name });
       return t;
     };
 
@@ -238,6 +298,11 @@ export function registerPlatformOverviewDemoRoutes(app: FastifyInstance, db: Ret
       .insert(users)
       .values({ tenantId: admin.tenantId, name: body.name ?? "New Teacher", email: body.email ?? null, role: "TEACHER" as never, emailVerified: false })
       .returning();
+    await emitProvisionAudit(req, admin, "tenant.teacher_provisioned", "user", u.id, {
+      tenantId: admin.tenantId,
+      email: u.email,
+      role: "TEACHER",
+    });
     return { added: true, userId: u.id };
   });
 }

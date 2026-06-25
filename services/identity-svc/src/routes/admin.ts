@@ -332,7 +332,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
       schema: updateAdminUsersByIdSchema,
       preHandler: [requirePlatformAdmin, requireStepUp("role:change")],
     },
-    async (req, reply) => {
+    async (req: any, reply) => {
       const { id } = req.params as { id: string };
       const body = req.body as any;
 
@@ -361,6 +361,21 @@ export async function registerAdminRoutes(app: FastifyInstance) {
         .set(allowedFields)
         .where(eq(users.id, id))
         .returning();
+
+      await appendAudit(db, "admin_audit_log", adminAuditLog, {
+        action: "user.updated",
+        actorId: req.user.sub,
+        actorEmail: req.user.email || "",
+        actorRole: req.user.role,
+        onBehalfOfId: null,
+        resourceType: "user",
+        resourceId: id,
+        details: { changed: Object.keys(allowedFields).filter((k) => k !== "updatedAt") },
+        ipAddress: clientIp(req),
+        userAgent: (req.headers["user-agent"] as string) || null,
+        tenantId: updated.tenantId || null,
+      });
+
       return { user: updated };
     },
   );
@@ -399,6 +414,20 @@ export async function registerAdminRoutes(app: FastifyInstance) {
         .where(eq(users.id, id))
         .returning();
 
+      await appendAudit(db, "admin_audit_log", adminAuditLog, {
+        action: "user.deactivated",
+        actorId: adminUser.sub,
+        actorEmail: adminUser.email || "",
+        actorRole: adminUser.role,
+        onBehalfOfId: null,
+        resourceType: "user",
+        resourceId: id,
+        details: { deactivatedAt: updated.deactivatedAt },
+        ipAddress: clientIp(req),
+        userAgent: (req.headers["user-agent"] as string) || null,
+        tenantId: updated.tenantId || null,
+      });
+
       return { user: { id: updated.id, deactivatedAt: updated.deactivatedAt } };
     },
   );
@@ -406,7 +435,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
   app.post(
     "/api/admin/users/:id/reactivate",
     { schema: adminUsersByIdReactivateSchema, preHandler: requirePlatformAdmin },
-    async (req, reply) => {
+    async (req: any, reply) => {
       const { id } = req.params as { id: string };
 
       const [existing] = await db
@@ -427,6 +456,20 @@ export async function registerAdminRoutes(app: FastifyInstance) {
         .where(eq(users.id, id))
         .returning();
 
+      await appendAudit(db, "admin_audit_log", adminAuditLog, {
+        action: "user.reactivated",
+        actorId: req.user.sub,
+        actorEmail: req.user.email || "",
+        actorRole: req.user.role,
+        onBehalfOfId: null,
+        resourceType: "user",
+        resourceId: id,
+        details: {},
+        ipAddress: clientIp(req),
+        userAgent: (req.headers["user-agent"] as string) || null,
+        tenantId: updated.tenantId || null,
+      });
+
       return { user: { id: updated.id, deactivatedAt: updated.deactivatedAt } };
     },
   );
@@ -437,11 +480,11 @@ export async function registerAdminRoutes(app: FastifyInstance) {
       schema: adminUsersByIdResetPasswordSchema,
       preHandler: [requirePlatformAdmin, requireStepUp("config:update")],
     },
-    async (req, reply) => {
+    async (req: any, reply) => {
       const { id } = req.params as { id: string };
 
       const [existing] = await db
-        .select({ id: users.id, email: users.email })
+        .select({ id: users.id, email: users.email, tenantId: users.tenantId })
         .from(users)
         .where(eq(users.id, id))
         .limit(1);
@@ -456,6 +499,20 @@ export async function registerAdminRoutes(app: FastifyInstance) {
           updatedAt: new Date(),
         })
         .where(eq(users.id, id));
+
+      await appendAudit(db, "admin_audit_log", adminAuditLog, {
+        action: "user.password_reset_by_admin",
+        actorId: req.user.sub,
+        actorEmail: req.user.email || "",
+        actorRole: req.user.role,
+        onBehalfOfId: null,
+        resourceType: "user",
+        resourceId: id,
+        details: { email: existing.email },
+        ipAddress: clientIp(req),
+        userAgent: (req.headers["user-agent"] as string) || null,
+        tenantId: existing.tenantId || null,
+      });
 
       return { temporaryPassword: tempPassword, email: existing.email };
     },
@@ -665,7 +722,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
       schema: updateAdminTenantsByIdSchema,
       preHandler: [requirePlatformAdmin, requireStepUp("tenant:suspend")],
     },
-    async (req, reply) => {
+    async (req: any, reply) => {
       const { id } = req.params as { id: string };
       const body = req.body as any;
 
@@ -701,6 +758,30 @@ export async function registerAdminRoutes(app: FastifyInstance) {
         .set(allowedFields)
         .where(eq(tenants.id, id))
         .returning();
+
+      const action =
+        body.status === "suspended"
+          ? "tenant.suspended"
+          : body.status === "active" && allowedFields.suspendedAt === null
+            ? "tenant.unsuspended"
+            : "tenant.updated";
+      await appendAudit(db, "admin_audit_log", adminAuditLog, {
+        action,
+        actorId: req.user.sub,
+        actorEmail: req.user.email || "",
+        actorRole: req.user.role,
+        onBehalfOfId: null,
+        resourceType: "tenant",
+        resourceId: id,
+        details: {
+          changed: Object.keys(allowedFields).filter((k) => k !== "updatedAt"),
+          suspensionReason: body.suspensionReason ?? null,
+        },
+        ipAddress: clientIp(req),
+        userAgent: (req.headers["user-agent"] as string) || null,
+        tenantId: id,
+      });
+
       return { tenant: updated };
     },
   );
@@ -899,7 +980,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
         },
       },
     },
-    async (req, reply) => {
+    async (req: any, reply) => {
       const { name, email, role, tenantId } = req.body as any;
 
       const existing = await db.select().from(users).where(eq(users.email, email)).limit(1);
@@ -945,6 +1026,20 @@ export async function registerAdminRoutes(app: FastifyInstance) {
           ...(needsTenant && tenantId ? { tenantId } : {}),
         })
         .returning();
+
+      await appendAudit(db, "admin_audit_log", adminAuditLog, {
+        action: "user.created_by_admin",
+        actorId: req.user.sub,
+        actorEmail: req.user.email || "",
+        actorRole: req.user.role,
+        onBehalfOfId: null,
+        resourceType: "user",
+        resourceId: member.id,
+        details: { email, role, tenantId: member.tenantId || null },
+        ipAddress: clientIp(req),
+        userAgent: (req.headers["user-agent"] as string) || null,
+        tenantId: member.tenantId || null,
+      });
 
       return {
         user: {

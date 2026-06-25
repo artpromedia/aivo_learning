@@ -637,6 +637,16 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         .update(table)
         .set({ contributionNudgeOptOut: true, updatedAt: new Date() } as any)
         .where(eq(table.id, id));
+      await emitFamilyAudit({
+        db,
+        request,
+        eventType: "COLLABORATION_INVITE_CONTRIBUTION_OPT_OUT",
+        tenantId: row.tenantId ?? null,
+        learnerId: row.learnerId,
+        resourceId: row.id,
+        details: { kind },
+        actor: { userId: null, role: "service" },
+      });
       return { success: true };
     },
   );

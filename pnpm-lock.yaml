@@ -684,6 +684,9 @@ importers:
 
   services/alerts-proxy-svc:
     dependencies:
+      '@aivo/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       '@aivo/observability':
         specifier: workspace:*
         version: link:../../packages/observability
@@ -693,6 +696,9 @@ importers:
       '@fastify/cors':
         specifier: ^11.0.0
         version: 11.2.0
+      drizzle-orm:
+        specifier: ^0.45.2
+        version: 0.45.2(@electric-sql/pglite@0.2.17)(gel@2.2.0)(postgres@3.4.9)
       fastify:
         specifier: ^5.3.3
         version: 5.8.5
@@ -1504,6 +1510,9 @@ importers:
 
   services/reports-svc:
     dependencies:
+      '@aivo/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       '@aivo/enterprise-core':
         specifier: workspace:*
         version: link:../../packages/enterprise-core
@@ -1519,6 +1528,9 @@ importers:
       '@fastify/cors':
         specifier: ^11.0.0
         version: 11.2.0
+      drizzle-orm:
+        specifier: ^0.45.2
+        version: 0.45.2(@electric-sql/pglite@0.2.17)(gel@2.2.0)(postgres@3.4.9)
       fastify:
         specifier: ^5.3.3
         version: 5.8.5

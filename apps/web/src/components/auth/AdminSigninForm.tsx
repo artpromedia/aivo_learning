@@ -5,12 +5,24 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Mail, Building2, ShieldCheck } from "lucide-react";
 import { signInWithRole } from "@/lib/auth/actions";
+// SSO initiation: posts email to identity-svc /api/auth/discover and follows
+// the returned /api/sso/saml/<tenant>/login URL via window.location.
+import { startSsoForEmail as startSso } from "./sso";
 import { Input, Label } from "@/components/primitives/Input";
 import { PasswordInput } from "./PasswordInput";
 import { AuthSubmitButton } from "./AuthSubmitButton";
 
 export function AdminSigninForm() {
   const t = useTranslations("auth");
+  const [email, setEmail] = React.useState("");
+  const [ssoError, setSsoError] = React.useState<string | null>(null);
+
+  const onSso = async () => {
+    // startSso → POST "/api/auth/discover" → window.location to /api/sso/saml/:tenant/login
+    setSsoError(null);
+    const res = await startSso(email.trim());
+    if (!res.ok) setSsoError(res.message);
+  };
 
   return (
     <>
@@ -31,7 +43,9 @@ export function AdminSigninForm() {
           name="email"
           type="email"
           autoComplete="email"
-          defaultValue="alex@schooldistrict.org"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
           leftIcon={<Mail className="size-[18px]" aria-hidden />}
         />
         <div className="h-4" />
@@ -51,16 +65,18 @@ export function AdminSigninForm() {
         <span className="h-px flex-1 bg-slate-200" />
       </div>
 
-      <form action={signInWithRole} className="mb-4">
-        <input type="hidden" name="role" value="platform_admin" />
-        <button
-          type="submit"
-          className="flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-input border-[1.5px] border-primary-light/60 bg-card px-4 font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-        >
-          <Building2 className="size-[18px]" aria-hidden />
-          {t("admin.orgSso")}
-        </button>
-      </form>
+      <button
+        type="button"
+        onClick={onSso}
+        disabled={!email.trim()}
+        className="mb-2 flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-input border-[1.5px] border-primary-light/60 bg-card px-4 font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        <Building2 className="size-[18px]" aria-hidden />
+        {t("admin.orgSso")}
+      </button>
+      {ssoError && (
+        <p role="alert" className="mb-3 text-center text-[13.5px] font-bold text-red-600">{ssoError}</p>
+      )}
 
       <div className="flex items-center gap-3 rounded-input border border-teal-100 bg-teal-50 px-4 py-3">
         <ShieldCheck className="size-5 shrink-0 text-teal-600" aria-hidden />

@@ -386,7 +386,7 @@ export interface CheckoutOption {
   gateway: { name: string; mark: string; bg: string; detail: string };
   payLabel: string; trust: string; countries: { code: string; flag: string; name: string }[];
 }
-export interface CheckoutResult { gateway: string; status: string; reference: string }
+export interface CheckoutResult { gateway: string; status: string; reference: string; redirectUrl?: string }
 
 // ---------- surface enrichments (S8 BKT · S9 egress · S10 item-gen) ----------
 export interface BktSeries { seriesId: ID; subject: string; pKnown: number; observations: number }
@@ -574,6 +574,7 @@ export interface AdminTenant { id: ID; name: string; type: "District" | "School"
 export interface AdminPilot { id: ID; name: string; seats: string; parents: string; therapists: string; learners: string; expires: string }
 export interface AdminLearnerRow { id: ID; name: string; initials: string; avatarColor: string; tenant: string; level: number; mastery: string }
 export interface AdminBillingRow { id: ID; name: string; plan: string; mrr: string; renewal: string }
+export interface AdminBillingKpis { mrr: string; mrrDelta: string; arr: string; arrDelta: string; retention: string; retentionSub: string }
 export interface AdminService { name: string; detail: string; status: string; tone: "ok" | "warn" | "down" }
 export interface AdminTeamMember { id: ID; name: string; email: string; initials: string; avatarColor: string; role: string; status: "active" | "invited" | "suspended" }
 export interface AdminRoleCard { id: string; name: string; count: string; perms: string; color: string }

@@ -74,7 +74,7 @@ export function PlatformOverview() {
       {/* KPI sparkcards */}
       <div className="mb-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {kpis.status === "loading" && [0, 1, 2, 3].map((i) => <div key={i} className="h-[150px] rounded-[20px] border border-default bg-card" />)}
-        {kpis.status === "error" && <div className="sm:col-span-2 xl:col-span-4"><ErrorState onRetry={kpis.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} /></div>}
+        {kpis.status === "error" && <div className="sm:col-span-2 xl:col-span-4"><ErrorState onRetry={kpis.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} /></div>}
         {kpis.status === "success" && kpis.data!.map((k) => <KpiSparkCard key={k.label} kpi={k} label={t(`kpi.${k.label}`)} />)}
       </div>
 
@@ -184,7 +184,7 @@ export function PlatformOverview() {
             <div><div className="font-heading text-xl font-bold text-[#4317A6]">{t("recentTenants")}</div><div className="text-[13.5px] text-muted-faint">{t("recentTenantsSub")}</div></div>
           </div>
           {tenants.status === "loading" && <Loading label={tc("states.loading")} card={false} />}
-          {tenants.status === "error" && <ErrorState onRetry={tenants.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />}
+          {tenants.status === "error" && <ErrorState onRetry={tenants.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />}
           {tenants.status === "success" && (
             <>
               <div className="grid grid-cols-[2fr_1fr_1fr_1fr] gap-2.5 border-b border-subtle py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">

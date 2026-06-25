@@ -34,7 +34,7 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
     return <div className="grid place-items-center py-24"><Loading label={tc("states.loading")} /></div>;
   }
   if (tutors.status === "error") {
-    return <div className="mx-auto max-w-md py-16"><ErrorState onRetry={tutors.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} /></div>;
+    return <div className="mx-auto max-w-md py-16"><ErrorState onRetry={tutors.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} /></div>;
   }
   if (!tutor || !tutor.unlocked) {
     return (

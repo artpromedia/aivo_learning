@@ -16,6 +16,7 @@ import {
 import { verifyJWT } from "@aivo/security";
 import { and, eq, desc, asc, isNull } from "drizzle-orm";
 import crypto from "crypto";
+import { emitAssessmentAudit } from "../lib/audit.js";
 import {
   getIepDraftsByIdTeamSchema,
   deleteIepDraftsByIdTeamByMemberIdSchema,
@@ -272,6 +273,16 @@ export async function registerIepCollabRoutes(app: FastifyInstance) {
             addedBy: claims.sub,
           })
           .returning();
+        await emitAssessmentAudit({
+          db,
+          request: req as any,
+          eventType: "IEP_TEAM_MEMBER_ADDED",
+          tenantId: learner?.tenantId ?? null,
+          learnerId: profile.learnerId,
+          resourceId: row.id,
+          resourceType: "iep_team_member",
+          details: { iepProfileId: id, userId, role },
+        });
         return row;
       } catch (e: any) {
         if (String(e?.code) === "23505") {
@@ -309,6 +320,16 @@ export async function registerIepCollabRoutes(app: FastifyInstance) {
       await db
         .delete(iepTeamMembers)
         .where(and(eq(iepTeamMembers.id, memberId), eq(iepTeamMembers.iepProfileId, id)));
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_TEAM_MEMBER_REMOVED",
+        tenantId: claims.tenantId || null,
+        learnerId: profile.learnerId,
+        resourceId: memberId,
+        resourceType: "iep_team_member",
+        details: { iepProfileId: id },
+      });
       return { ok: true };
     },
   );
@@ -411,6 +432,21 @@ export async function registerIepCollabRoutes(app: FastifyInstance) {
           parentCommentId: parentCommentId && isUuid(parentCommentId) ? parentCommentId : null,
         })
         .returning();
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_COMMENT_POSTED",
+        tenantId: claims.tenantId || null,
+        learnerId: profile.learnerId,
+        resourceId: row.id,
+        resourceType: "iep_comment",
+        details: {
+          iepProfileId: id,
+          section,
+          mentionCount: mentioned.length,
+          isReply: parentCommentId && isUuid(parentCommentId) ? true : false,
+        },
+      });
       // Fire @-mention emails (best-effort).
       for (const m of mentioned) {
         void bestEffortSendEmail("iep_comment_mention", m.email, {
@@ -456,6 +492,16 @@ export async function registerIepCollabRoutes(app: FastifyInstance) {
         .where(and(eq(iepComments.id, cid), eq(iepComments.iepProfileId, id)))
         .returning();
       if (!u) return reply.code(404).send({ error: "Comment not found" });
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_COMMENT_RESOLVED",
+        tenantId: claims.tenantId || null,
+        learnerId: profile.learnerId,
+        resourceId: cid,
+        resourceType: "iep_comment",
+        details: { iepProfileId: id, resolved: resolved === true },
+      });
       return u;
     },
   );
@@ -525,6 +571,16 @@ export async function registerIepCollabRoutes(app: FastifyInstance) {
           authorId: claims.sub,
         })
         .returning();
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_REVISION_RECORDED",
+        tenantId: claims.tenantId || null,
+        learnerId: profile.learnerId,
+        resourceId: row.id,
+        resourceType: "iep_revision",
+        details: { iepProfileId: id, section },
+      });
       return row;
     },
   );
@@ -646,6 +702,17 @@ export async function registerIepCollabRoutes(app: FastifyInstance) {
       // parent. The conditional UPDATE (where lifecycleState='in_review') means
       // only one racing finaliser can flip the state and trigger the email.
       const [learner] = await db.select().from(learners).where(eq(learners.id, profile.learnerId));
+      // Audit the signature event (IDEA/special-ed compliance). Best-effort.
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_SIGNATURE_ADDED",
+        tenantId: learner?.tenantId ?? null,
+        learnerId: profile.learnerId,
+        resourceId: sig.id,
+        resourceType: "iep_profile",
+        details: { iepProfileId: id, signerRole: role, typedName, ipHash },
+      });
       const required = await getDistrictRequiredSignerRoles(db, learner.tenantId);
       const sigs = await db
         .select({ signerRole: iepSignatures.signerRole, status: iepSignatures.status })
@@ -665,6 +732,17 @@ export async function registerIepCollabRoutes(app: FastifyInstance) {
           .returning({ id: iepProfiles.id });
         if (updated.length > 0) {
           await notifyTeamOnEvent(db, profile, "iep_finalised_parent", {});
+          // Audit the lifecycle transition to finalised.
+          await emitAssessmentAudit({
+            db,
+            request: req as any,
+            eventType: "IEP_FINALISED",
+            tenantId: learner?.tenantId ?? null,
+            learnerId: profile.learnerId,
+            resourceId: id,
+            resourceType: "iep_profile",
+            details: { signerRolesSatisfied: Array.from(signed) },
+          });
         }
       }
       return { signature: sig, complete: allSigned };
@@ -709,6 +787,15 @@ export async function registerIepCollabRoutes(app: FastifyInstance) {
         .returning({ id: iepProfiles.id });
       if (claimed.length === 1) {
         await notifyTeamOnEvent(db, profile, "iep_in_review_parent", {});
+        await emitAssessmentAudit({
+          db,
+          request: req as any,
+          eventType: "IEP_REVIEW_NOTIFIED",
+          tenantId: claims.tenantId || null,
+          learnerId: profile.learnerId,
+          resourceId: id,
+          resourceType: "iep_profile",
+        });
         return { ok: true, sent: true };
       }
       return { ok: true, sent: false };

@@ -138,6 +138,7 @@ export const sendPushSchema = {
     400: errorResponse,
     401: errorResponse,
     403: errorResponse,
+    404: errorResponse,
   },
 } as const;
 
@@ -256,6 +257,7 @@ function internalSchema(operationId: string, summary: string) {
       400: errorResponse,
       401: errorResponse,
       500: errorResponse,
+      503: errorResponse,
     },
   } as const;
 }

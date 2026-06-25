@@ -77,6 +77,9 @@ describe("POST /api/tutor/session/:id/complete → ef_session_outcomes ledger", 
   before(async () => {
     captured = { updates: [], inserts: [] };
     app = Fastify({ logger: false });
+    app.addHook("onRequest", async (req) => {
+      (req as any).auth = { sub: "service", role: "service", tenantId: "" };
+    });
     registerChatRoutes(app, makeFakeDb(session, captured));
     await app.ready();
   });
@@ -118,6 +121,9 @@ describe("POST /api/tutor/session/:id/complete → ef_session_outcomes ledger", 
   it("returns 404 (and writes nothing) for an unknown session", async () => {
     const localCaptured: Captured = { updates: [], inserts: [] };
     const localApp = Fastify({ logger: false });
+    localApp.addHook("onRequest", async (req) => {
+      (req as any).auth = { sub: "service", role: "service", tenantId: "" };
+    });
     registerChatRoutes(localApp, makeFakeDb(null, localCaptured));
     await localApp.ready();
 

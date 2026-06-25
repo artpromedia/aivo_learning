@@ -509,10 +509,18 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       if (!planId) return reply.code(400).send({ error: "planId required" });
       const row = await loadSubscriptionRow(db, tenantId);
       if (!row) return reply.code(404).send({ error: "No active subscription" });
+      const previousPlan = row.plan ?? null;
       await db
         .update(subscriptions)
         .set({ plan: planId, updatedAt: new Date() })
         .where(eq(subscriptions.id, row.id));
+      await emitBillingAudit(db, auditLog, {
+        eventType: "billing.subscription.plan_changed_demo",
+        tenantId,
+        userId: user.sub,
+        resourceId: row.stripeSubscriptionId ?? row.id,
+        details: { previousPlan, plan: planId },
+      });
       return { status: "changed", tenantId, plan: planId };
     },
   );
@@ -534,10 +542,19 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       const body = (request.body ?? {}) as { brand?: string; last4?: string };
       const row = await loadSubscriptionRow(db, tenantId);
       if (!row) return reply.code(404).send({ error: "No active subscription" });
+      const brand = body.brand ?? "visa";
+      const last4 = body.last4 ?? "4242";
       await db
         .update(subscriptions)
-        .set({ defaultPaymentMethodBrand: body.brand ?? "visa", defaultPaymentMethodLast4: body.last4 ?? "4242", updatedAt: new Date() })
+        .set({ defaultPaymentMethodBrand: brand, defaultPaymentMethodLast4: last4, updatedAt: new Date() })
         .where(eq(subscriptions.id, row.id));
+      await emitBillingAudit(db, auditLog, {
+        eventType: "billing.subscription.payment_method_updated_demo",
+        tenantId,
+        userId: user.sub,
+        resourceId: row.stripeSubscriptionId ?? row.id,
+        details: { brand, last4 },
+      });
       return { status: "updated", tenantId };
     },
   );

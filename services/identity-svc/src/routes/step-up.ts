@@ -512,7 +512,34 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
     { schema: authStepUpVerifyInternalSchema },
     async (req: any, reply) => {
       const internalKey = req.headers["x-internal-key"];
+      const ipAddress =
+        req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
+      const userAgent = (req.headers["user-agent"] as string) || null;
+      const db = (app as any).db;
+
+      const emitVerifyInternal = async (
+        outcome: "success" | "failure",
+        userId: string | null,
+        details: Record<string, unknown>,
+      ) => {
+        try {
+          await appendAudit(db, "audit_events", auditEvents, {
+            tenantId: null,
+            userId,
+            eventType: "STEP_UP_VERIFY_INTERNAL",
+            resourceType: "step_up_token",
+            resourceId: (details.jti as string) || null,
+            details: { outcome, ...details },
+            ipAddress,
+            userAgent,
+          });
+        } catch {
+          // best-effort audit
+        }
+      };
+
       if (!INTERNAL_KEY || internalKey !== INTERNAL_KEY) {
+        await emitVerifyInternal("failure", null, { reason: "internal-key-mismatch" });
         return reply.status(401).send({ valid: false, reason: "internal-key-mismatch" });
       }
       if (!ADMIN_ENTERPRISE.STEP_UP_AUTH) {
@@ -526,24 +553,48 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
         callerSub?: string;
       };
       if (!token || !scope || !callerSub) {
+        await emitVerifyInternal("failure", callerSub ?? null, {
+          reason: "missing-fields",
+          scope: scope ?? null,
+        });
         return reply.status(400).send({ valid: false, reason: "missing-fields" });
       }
       let claims: StepUpJWT;
       try {
         claims = await verifyJWT<StepUpJWT>(token);
       } catch {
+        await emitVerifyInternal("failure", callerSub, { reason: "invalid-or-expired", scope });
         return reply.status(403).send({ valid: false, reason: "invalid-or-expired" });
       }
-      if (claims.purpose !== "step-up")
+      if (claims.purpose !== "step-up") {
+        await emitVerifyInternal("failure", callerSub, { reason: "wrong-purpose", scope });
         return reply.status(403).send({ valid: false, reason: "wrong-purpose" });
-      if (claims.sub !== callerSub)
+      }
+      if (claims.sub !== callerSub) {
+        await emitVerifyInternal("failure", callerSub, { reason: "sub-mismatch", scope });
         return reply.status(403).send({ valid: false, reason: "sub-mismatch" });
-      if (claims.scope !== scope)
+      }
+      if (claims.scope !== scope) {
+        await emitVerifyInternal("failure", callerSub, {
+          reason: "scope-mismatch",
+          scope,
+          claimScope: claims.scope,
+        });
         return reply.status(403).send({ valid: false, reason: "scope-mismatch" });
-      if (!claims.jti) return reply.status(403).send({ valid: false, reason: "missing-jti" });
+      }
+      if (!claims.jti) {
+        await emitVerifyInternal("failure", callerSub, { reason: "missing-jti", scope });
+        return reply.status(403).send({ valid: false, reason: "missing-jti" });
+      }
       if (checkAndConsumeJti(claims.jti)) {
+        await emitVerifyInternal("failure", callerSub, {
+          reason: "already-used",
+          scope,
+          jti: claims.jti,
+        });
         return reply.status(403).send({ valid: false, reason: "already-used" });
       }
+      await emitVerifyInternal("success", callerSub, { scope, jti: claims.jti });
       return { valid: true, jti: claims.jti, scope: claims.scope };
     },
   );

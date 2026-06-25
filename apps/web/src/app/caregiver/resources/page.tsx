@@ -3,21 +3,29 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useCaregiverScope } from "@/components/caregiver/CaregiverScope";
 
-const LEARNER_NAME = "Liam";
 const CARD_BG = ["bg-primary/5", "bg-amber-50", "bg-teal-50", "bg-sky-50"];
+
+function slugify(title: string): string {
+  return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+}
 
 export default function CaregiverResourcesPage() {
   const t = useTranslations("caregiver.resources");
+  const tc = useTranslations("common");
+  const { activeLearner, invitingParentName } = useCaregiverScope();
+  const learnerName = activeLearner ? `Learner ${activeLearner.learnerId.slice(0, 8)}…` : tc("aLearner");
+  const inviterName = invitingParentName ?? tc("aLearner");
   const cards = (t.raw("cards") as { emoji: string; title: string; body: string; cta: string }[]).map((c) => ({
     ...c,
-    body: c.body.replace(/\{learner\}/g, LEARNER_NAME),
+    body: c.body.replace(/\{learner\}/g, learnerName),
   }));
 
   return (
     <div>
       <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
-      <p className="mt-1 text-[15px] text-muted">{t("subtitle", { learner: LEARNER_NAME, inviter: "Sarah" })}</p>
+      <p className="mt-1 text-[15px] text-muted">{t("subtitle", { learner: learnerName, inviter: inviterName })}</p>
 
       <div className="mt-5 grid gap-3.5 sm:grid-cols-2">
         {cards.map((c, i) => (
@@ -25,7 +33,7 @@ export default function CaregiverResourcesPage() {
             <div className="grid size-11 place-items-center rounded-[12px] bg-white text-xl">{c.emoji}</div>
             <div className="mt-3 font-heading text-base font-bold text-ink">{c.title}</div>
             <p className="mt-1 text-[13px] leading-relaxed text-muted">{c.body}</p>
-            <Link href="/caregiver/resources" className="mt-2.5 inline-block text-[12.5px] font-extrabold text-primary hover:underline">{c.cta} →</Link>
+            <Link href={`/caregiver/resources/${slugify(c.title)}`} className="mt-2.5 inline-block text-[12.5px] font-extrabold text-primary hover:underline">{c.cta} →</Link>
           </div>
         ))}
       </div>
@@ -34,7 +42,7 @@ export default function CaregiverResourcesPage() {
         <span className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-white text-xl">💬</span>
         <div className="min-w-0 flex-1">
           <div className="text-sm font-extrabold text-amber-800">{t("helpTitle")}</div>
-          <div className="text-[12.5px] text-amber-900/80">{t("helpBody", { inviter: "Sarah" })}</div>
+          <div className="text-[12.5px] text-amber-900/80">{t("helpBody", { inviter: inviterName })}</div>
         </div>
         <Link href="/caregiver/messages" className="rounded-[11px] border border-amber-300 bg-card px-4 py-2.5 text-[13px] font-extrabold text-amber-800 hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           {t("openMessages")}

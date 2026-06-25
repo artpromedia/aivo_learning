@@ -1,12 +1,14 @@
 import * as React from "react";
 import { AlertTriangle, RotateCcw, WifiOff } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { openHelp } from "@/lib/help";
 import { Button } from "@/components/primitives/Button";
 
 export interface ErrorStateProps {
   title?: string;
   body?: string;
   onRetry?: () => void;
+  /** Override the default /help navigation, e.g. to route to a topic-specific help page. */
   onGetHelp?: () => void;
   retryLabel?: string;
   helpLabel?: string;
@@ -25,6 +27,7 @@ export function ErrorState({
   refText,
   className,
 }: ErrorStateProps) {
+  const handleGetHelp = onGetHelp ?? openHelp;
   return (
     <div
       role="alert"
@@ -38,25 +41,21 @@ export function ErrorState({
       </div>
       <h3 className="font-heading text-xl font-bold text-ink">{title}</h3>
       <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">{body}</p>
-      {(onRetry || onGetHelp) && (
-        <div className="mt-5 flex justify-center gap-2.5">
-          {onRetry && (
-            <Button
-              variant="dark"
-              size="sm"
-              onClick={onRetry}
-              leftIcon={<RotateCcw className="size-4" aria-hidden />}
-            >
-              {retryLabel}
-            </Button>
-          )}
-          {onGetHelp && (
-            <Button variant="ghost" size="sm" onClick={onGetHelp}>
-              {helpLabel}
-            </Button>
-          )}
-        </div>
-      )}
+      <div className="mt-5 flex justify-center gap-2.5">
+        {onRetry && (
+          <Button
+            variant="dark"
+            size="sm"
+            onClick={onRetry}
+            leftIcon={<RotateCcw className="size-4" aria-hidden />}
+          >
+            {retryLabel}
+          </Button>
+        )}
+        <Button variant="ghost" size="sm" onClick={handleGetHelp}>
+          {helpLabel}
+        </Button>
+      </div>
       {refText && <p className="mt-4 font-mono text-[11px] text-muted-faint">{refText}</p>}
     </div>
   );

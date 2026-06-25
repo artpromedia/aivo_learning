@@ -73,11 +73,11 @@ export async function buildApp() {
   registerHomeworkRoutes(app, db);
   registerCurriculumRoutes(app, db);
   registerEfRoutes(app, db);
-  registerTutorSessionRoutes(app);
+  registerTutorSessionRoutes(app, db);
   registerAgentSessionRoutes(app, db);
-  registerTutorSurfaceRoutes(app);
-  registerTutorSurfaceSubmitRoute(app);
-  registerTutorRecommendationCandidatesRoute(app);
+  registerTutorSurfaceRoutes(app, db);
+  registerTutorSurfaceSubmitRoute(app, db);
+  registerTutorRecommendationCandidatesRoute(app, db);
   await registerSpeechBuddyRoutes(app);
 
   return app;

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   Lock,
@@ -37,8 +38,11 @@ const SCENARIOS = ["teacher", "therapist", "caregiver", "parent"] as const;
 export function AcceptInviteView({ token, currentEmail }: { token: string; currentEmail: string | null }) {
   const t = useTranslations("team.accept");
   const tc = useTranslations("common");
+  const router = useRouter();
   const invite = useResult(() => api.getInvite(token), [token]);
   const [screen, setScreen] = React.useState<Screen>("landing");
+  const helpHref = "/help/invite";
+  const openHelp = () => router.push(helpHref);
 
   // reset to landing whenever the previewed invite changes
   React.useEffect(() => setScreen("landing"), [token]);
@@ -56,7 +60,7 @@ export function AcceptInviteView({ token, currentEmail }: { token: string; curre
         {invite.status === "loading" && <Loading label={tc("states.loading")} />}
         {invite.status === "error" && (
           <div className="w-full max-w-md">
-            <ErrorState title={t("errorTitle")} onRetry={invite.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />
+            <ErrorState title={t("errorTitle")} onRetry={invite.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={openHelp} helpLabel={tc("actions.getHelp")} />
           </div>
         )}
         {invite.status === "success" && invite.data && (
@@ -66,6 +70,7 @@ export function AcceptInviteView({ token, currentEmail }: { token: string; curre
             screen={screen}
             setScreen={setScreen}
             token={token}
+            helpHref={helpHref}
           />
         )}
       </main>
@@ -95,29 +100,35 @@ function InviteBody({
   screen,
   setScreen,
   token,
+  helpHref,
 }: {
   invite: Invite;
   currentEmail: string | null;
   screen: Screen;
   setScreen: (s: Screen) => void;
   token: string;
+  helpHref: string;
 }) {
   const t = useTranslations("team.accept");
   const tr = useTranslations("team.roles");
   const tc = useTranslations("common");
+  const router = useRouter();
+  const openHelp = () => router.push(helpHref);
+  const [busy, setBusy] = React.useState(false);
+  const [actionErr, setActionErr] = React.useState<string | null>(null);
 
   // edge: expired / already-used invite
   if (invite.status === "expired") {
     return (
       <div className="w-full max-w-md">
-        <ErrorState title={t("expiredTitle")} body={t("expiredBody", { inviter: invite.inviterName })} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />
+        <ErrorState title={t("expiredTitle")} body={t("expiredBody", { inviter: invite.inviterName })} onGetHelp={openHelp} helpLabel={tc("actions.getHelp")} />
       </div>
     );
   }
   if (invite.status === "accepted" || invite.status === "declined") {
     return (
       <div className="w-full max-w-md">
-        <ErrorState title={t("usedTitle")} body={t("usedBody", { inviter: invite.inviterName })} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />
+        <ErrorState title={t("usedTitle")} body={t("usedBody", { inviter: invite.inviterName })} onGetHelp={openHelp} helpLabel={tc("actions.getHelp")} />
       </div>
     );
   }
@@ -129,7 +140,7 @@ function InviteBody({
           title={t("wrongAccountTitle")}
           body={t("wrongAccountBody", { invited: invite.inviteeEmail, current: currentEmail })}
           actionLabel={t("wrongAccountCta")}
-          actionHref="/signin"
+          actionHref={`/signin?returnTo=${encodeURIComponent(`/invite/${token}`)}`}
         />
       </div>
     );
@@ -142,15 +153,30 @@ function InviteBody({
   const needsAccount = shownRole === "parent" || shownRole === "caregiver";
 
   const accept = async () => {
+    if (busy) return;
+    setBusy(true);
+    setActionErr(null);
     // Real path for a signed-in invitee: family-svc matches their PENDING teacher/
     // caregiver/therapist links by the authenticated email and flips them to ACCEPTED
     // (Track 2). The demo/preview path (no session) keeps the fixture respond-by-token.
-    if (currentEmail) await api.acceptInvite();
-    else await api.respondToInvite(token, true);
+    const res = currentEmail ? await api.acceptInvite() : await api.respondToInvite(token, true);
+    setBusy(false);
+    if (res.status !== "success") {
+      setActionErr(res.error?.message ?? t("actionError"));
+      return;
+    }
     setScreen("accepted");
   };
   const confirmDecline = async () => {
-    await api.respondToInvite(token, false);
+    if (busy) return;
+    setBusy(true);
+    setActionErr(null);
+    const res = await api.respondToInvite(token, false);
+    setBusy(false);
+    if (res.status !== "success") {
+      setActionErr(res.error?.message ?? t("actionError"));
+      return;
+    }
     setScreen("declined");
   };
 
@@ -162,7 +188,10 @@ function InviteBody({
         </div>
         <h1 className="font-heading text-[23px] font-bold text-ink">{t("declineTitle")}</h1>
         <p className="mx-auto mt-2 max-w-sm text-[14.5px] leading-relaxed text-muted">{t("declineBody", { inviter: invite.inviterName })}</p>
-        <button type="button" onClick={confirmDecline} className="mt-5 h-[50px] w-full rounded-[14px] bg-red-100 text-[15px] font-extrabold text-red-700 hover:bg-red-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error focus-visible:ring-offset-2">
+        {actionErr && (
+          <p role="alert" className="mt-3 rounded-input border border-red-200 bg-red-50 px-3.5 py-2.5 text-[13.5px] font-bold text-red-700">{actionErr}</p>
+        )}
+        <button type="button" onClick={confirmDecline} disabled={busy} className="mt-5 h-[50px] w-full rounded-[14px] bg-red-100 text-[15px] font-extrabold text-red-700 hover:bg-red-200 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error focus-visible:ring-offset-2">
           {t("declineConfirm")}
         </button>
         <button type="button" onClick={() => setScreen("landing")} className="mt-2 h-[46px] w-full text-[14.5px] font-extrabold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
@@ -262,17 +291,22 @@ function InviteBody({
         </div>
       </div>
 
+      {actionErr && (
+        <p role="alert" className="mt-4 rounded-input border border-red-200 bg-red-50 px-3.5 py-2.5 text-[13.5px] font-bold text-red-700">{actionErr}</p>
+      )}
       <button
         type="button"
         onClick={accept}
-        className="mt-5 h-[54px] w-full rounded-[16px] bg-gradient-primary font-heading text-[18px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        disabled={busy}
+        className="mt-5 h-[54px] w-full rounded-[16px] bg-gradient-primary font-heading text-[18px] font-semibold text-white shadow-purple disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
         {t("acceptCta")}
       </button>
       <button
         type="button"
         onClick={() => setScreen("decline")}
-        className="mt-2.5 h-12 w-full text-[14.5px] font-extrabold text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        disabled={busy}
+        className="mt-2.5 h-12 w-full text-[14.5px] font-extrabold text-muted disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         {t("decline")}
       </button>

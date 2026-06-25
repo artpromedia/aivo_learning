@@ -54,7 +54,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         skipPaths: ["/healthz", "/metrics", "/api/lti/validate", "/api/lti/launch"],
       });
     }
-    registerSisRoutes(secured);
+    registerSisRoutes(secured, { db });
     registerLtiRoutes(secured, db ?? undefined);
   });
 

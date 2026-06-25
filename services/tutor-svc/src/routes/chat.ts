@@ -8,6 +8,7 @@ import { checkTutorAccess } from "../lib/entitlements.js";
 import { computeTutorXp, computeTutorQuality, type TutorSignals } from "../services/scoring.js";
 import { recordEfSessionOutcome } from "../lib/efOutcome.js";
 import { emitTutorAudit } from "../lib/audit.js";
+import { loadAuthorizedLearner } from "../lib/scope.js";
 import { getActiveCurriculumFocus } from "./curriculum.js";
 import { loadDapeProfile } from "../lib/dape.js";
 import { getTutorDefinition } from "../modes/registry.js";
@@ -233,6 +234,11 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
     }
     const learnerId = await resolveLearnerId(rawLearnerId);
 
+    // Ownership gate: a learner/parent caller can only start a session on
+    // their own learner; service tokens, teachers, and admins still pass.
+    const authedLearner = await loadAuthorizedLearner(db, request, reply, learnerId);
+    if (!authedLearner) return;
+
     const tutorKey = TUTOR_SKU_TO_KEY[tutorSku];
     const tutorDefinition = tutorKey ? getTutorDefinition(tutorKey) : undefined;
     if (!tutorDefinition || !tutorDefinition.capabilities.includes("agentic_guidance")) {
@@ -338,6 +344,11 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
         .where(eq(tutorSessions.id, sessionId));
       if (!session) return reply.code(404).send({ error: "Session not found" });
 
+      // Re-anchor to learner ownership: the session row carries the learnerId,
+      // but the caller must still own it (parent/learner/teacher/admin/service).
+      const authedLearner = await loadAuthorizedLearner(db, request, reply, session.learnerId);
+      if (!authedLearner) return;
+
       const existingMessages = (session.messages as any[]) || [];
       existingMessages.push({
         role: "user",
@@ -426,6 +437,16 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
           })
           .where(eq(tutorSessions.id, sessionId));
 
+        await emitTutorAudit({
+          db,
+          request,
+          eventType: "TUTOR_MESSAGE_SENT",
+          tenantId: session.tenantId,
+          learnerId: session.learnerId,
+          sessionId,
+          details: { messageCount: existingMessages.length, model: data.model },
+        });
+
         return {
           response: data.response,
           model: data.model,
@@ -450,6 +471,9 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
         .from(tutorSessions)
         .where(eq(tutorSessions.id, sessionId));
       if (!session) return reply.code(404).send({ error: "Session not found" });
+
+      const authedLearner = await loadAuthorizedLearner(db, request, reply, session.learnerId);
+      if (!authedLearner) return;
 
       const messages = (session.messages as any[]) || [];
       const durationSeconds = Math.floor((Date.now() - session.startedAt.getTime()) / 1000);
@@ -540,6 +564,21 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
         );
       }
 
+      await emitTutorAudit({
+        db,
+        request,
+        eventType: "TUTOR_SESSION_COMPLETED",
+        tenantId: session.tenantId,
+        learnerId: session.learnerId,
+        sessionId,
+        details: {
+          durationSeconds,
+          xpEarned: finalXp,
+          completionQuality,
+          masteryDelta,
+        },
+      });
+
       return {
         status: "completed",
         sessionId,
@@ -553,8 +592,10 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
   app.get(
     "/api/tutor/sessions/:learnerId",
     { schema: getSessionsByLearnerIdSchema },
-    async (request) => {
+    async (request, reply) => {
       const { learnerId } = request.params as any;
+      const authedLearner = await loadAuthorizedLearner(db, request, reply, learnerId);
+      if (!authedLearner) return;
       const sessions = await db
         .select()
         .from(tutorSessions)
@@ -575,6 +616,8 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
         .from(tutorSessions)
         .where(eq(tutorSessions.id, sessionId));
       if (!session) return reply.code(404).send({ error: "Session not found" });
+      const authedLearner = await loadAuthorizedLearner(db, request, reply, session.learnerId);
+      if (!authedLearner) return;
       return session;
     },
   );
@@ -593,6 +636,9 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
         .where(eq(tutorSessions.id, sessionId));
       if (!session) return reply.code(404).send({ error: "Session not found" });
 
+      const authedLearner = await loadAuthorizedLearner(db, request, reply, session.learnerId);
+      if (!authedLearner) return;
+
       await db
         .update(tutorSessions)
         .set({
@@ -607,6 +653,16 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
           },
         })
         .where(eq(tutorSessions.id, sessionId));
+
+      await emitTutorAudit({
+        db,
+        request,
+        eventType: "TUTOR_SESSION_CO_LEARN_ACTIVATED",
+        tenantId: session.tenantId,
+        learnerId: session.learnerId,
+        sessionId,
+        details: { parentId },
+      });
 
       return {
         status: "co-learning_activated",

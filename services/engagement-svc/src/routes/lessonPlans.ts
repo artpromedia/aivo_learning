@@ -2,6 +2,8 @@ import { FastifyInstance } from "fastify";
 import { eq, and, desc } from "drizzle-orm";
 import { lessonPlans } from "@aivo/db";
 import { authenticateRequest, requireRole } from "../auth.js";
+import { requireLearnerAccess } from "../lib/learner-access.js";
+import { emitEngagementAudit } from "../lib/audit.js";
 import {
   lessonPlansCreateSchema,
   lessonPlansGenerateSchema,
@@ -65,6 +67,17 @@ export function registerLessonPlanRoutes(
           status: "DRAFT",
         })
         .returning();
+
+      await emitEngagementAudit({
+        db,
+        request,
+        eventType: "LESSON_PLAN_CREATED",
+        tenantId,
+        learnerId: body.learnerId,
+        resourceId: plan.id,
+        resourceType: "lesson_plan",
+        details: { subject: body.subject, gradeLevel: body.gradeLevel ?? null },
+      });
 
       return plan;
     },
@@ -176,6 +189,17 @@ export function registerLessonPlanRoutes(
         })
         .returning();
 
+      await emitEngagementAudit({
+        db,
+        request,
+        eventType: "LESSON_PLAN_GENERATED",
+        tenantId,
+        learnerId: body.learnerId,
+        resourceId: plan.id,
+        resourceType: "lesson_plan",
+        details: { subject: body.subject, gradeLevel: body.gradeLevel, topic: body.topic ?? null },
+      });
+
       return plan;
     },
   );
@@ -204,11 +228,13 @@ export function registerLessonPlanRoutes(
       const claims = await authenticateRequest(request, reply);
       if (!claims) return;
 
-      const { learnerId } = request.params as { learnerId: string };
+      const { learnerId: rawLearnerId } = request.params as { learnerId: string };
+      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId);
+      if (!ownership) return;
       const plans = await db
         .select()
         .from(lessonPlans)
-        .where(eq(lessonPlans.learnerId, learnerId))
+        .where(eq(lessonPlans.learnerId, ownership.learnerId))
         .orderBy(desc(lessonPlans.createdAt));
 
       return plans;
@@ -267,6 +293,19 @@ export function registerLessonPlanRoutes(
         .set(updateFields)
         .where(eq(lessonPlans.id, planId))
         .returning();
+
+      await emitEngagementAudit({
+        db,
+        request,
+        eventType: "LESSON_PLAN_UPDATED",
+        tenantId: existing.tenantId ?? claims.tenantId ?? null,
+        learnerId: existing.learnerId ?? null,
+        resourceId: planId,
+        resourceType: "lesson_plan",
+        details: {
+          changedFields: Object.keys(updateFields).filter((k) => k !== "updatedAt"),
+        },
+      });
 
       return updated;
     },

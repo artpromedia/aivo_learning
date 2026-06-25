@@ -130,7 +130,13 @@ function SlpPanel({ d, onTry }: { d: SlpSession; onTry: () => void }) {
       <div className="font-heading text-[46px] font-bold text-ink">{d.word}</div>
       <p className="mb-5 text-[15px] text-muted-faint">{t("slp.cue")}</p>
       <div className="mb-4 flex flex-wrap justify-center gap-3">
-        <button type="button" onClick={() => { /* audio model: announced via aria-live in production */ }} className="inline-flex items-center gap-2 rounded-[14px] bg-primary/5 px-5 py-3.5 text-[15px] font-bold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><Volume2 className="size-5" aria-hidden /> {t("slp.hear")}</button>
+        <button type="button" onClick={() => {
+          if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(d.word);
+          utter.rate = 0.85;
+          window.speechSynthesis.speak(utter);
+        }} className="inline-flex items-center gap-2 rounded-[14px] bg-primary/5 px-5 py-3.5 text-[15px] font-bold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><Volume2 className="size-5" aria-hidden /> {t("slp.hear")}</button>
         <button type="button" onClick={onTry} className="inline-flex items-center gap-2 rounded-[14px] bg-gradient-to-r from-pink-500 to-pink-700 px-5 py-3.5 text-[15px] font-bold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><Mic className="size-5" aria-hidden /> {t("slp.myTurn")}</button>
       </div>
       {d.feedback && <div aria-live="polite" className="rounded-[14px] border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-sm font-semibold leading-relaxed text-teal-700">{d.feedback}</div>}

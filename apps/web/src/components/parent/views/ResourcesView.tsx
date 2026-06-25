@@ -12,6 +12,10 @@ import { useParentLearners } from "../ParentLearnerContext";
 // lib/api — every visible string is still translated.
 type Item = { title: string; desc: string; cat: string };
 
+function slugify(title: string): string {
+  return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+}
+
 const CATS = ["all", "learningTips", "iepSupport", "homeStrategies", "communication", "downloads"] as const;
 const CAT_TINT: Record<string, string> = {
   learningTips: "bg-primary/10 text-primary-dark",
@@ -59,7 +63,7 @@ export function ResourcesView() {
                   </span>
                   <div className="mt-2.5 text-sm font-extrabold text-ink">{r.title}</div>
                   <p className="mt-1 text-[12.5px] leading-relaxed text-muted">{r.desc}</p>
-                  <Link href="/parent/resources" className="mt-2.5 inline-block text-[12.5px] font-extrabold text-primary hover:underline">
+                  <Link href={`/parent/resources/${slugify(r.title)}`} className="mt-2.5 inline-block text-[12.5px] font-extrabold text-primary hover:underline">
                     {t("readGuide")} →
                   </Link>
                 </div>

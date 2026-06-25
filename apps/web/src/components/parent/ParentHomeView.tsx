@@ -62,7 +62,6 @@ export function ParentHomeView({ parentName }: { parentName: string }) {
         retryLabel={tc("actions.tryAgain")}
         helpLabel={tc("actions.getHelp")}
         onRetry={reload}
-        onGetHelp={() => undefined}
       />
     );
   }
@@ -115,7 +114,6 @@ function ParentHomeContent({ parentName, learner }: { parentName: string; learne
         helpLabel={tc("actions.getHelp")}
         refText={tc("states.errorRef", { ref: "AIVO-5XX-home" })}
         onRetry={reloadAll}
-        onGetHelp={() => undefined}
       />
     );
   }

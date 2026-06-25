@@ -24,7 +24,47 @@ export type AssessmentAuditEventType =
   | "IEP_SHARED_WITH_PARENT"
   | "IEP_ACCOMMODATION_UPDATED"
   | "TEACHER_ASSESSMENT_SUBMITTED"
-  | "SENSORY_PROFILE_UPDATED";
+  | "SENSORY_PROFILE_UPDATED"
+  // IEP authoring/lifecycle (audit-trail-35)
+  | "IEP_DRAFT_CREATED"
+  | "IEP_DRAFT_UPDATED"
+  | "IEP_DRAFT_DELETED"
+  | "IEP_PRESENT_LEVELS_UPDATED"
+  | "IEP_GOAL_CREATED"
+  | "IEP_GOAL_UPDATED"
+  | "IEP_GOAL_DELETED"
+  | "IEP_SERVICE_CREATED"
+  | "IEP_SERVICE_UPDATED"
+  | "IEP_SERVICE_DELETED"
+  | "IEP_LIFECYCLE_TRANSITIONED"
+  // IEP collaboration (audit-trail-36, audit-trail-05)
+  | "IEP_TEAM_MEMBER_ADDED"
+  | "IEP_TEAM_MEMBER_REMOVED"
+  | "IEP_COMMENT_POSTED"
+  | "IEP_COMMENT_RESOLVED"
+  | "IEP_REVISION_RECORDED"
+  | "IEP_REVIEW_NOTIFIED"
+  | "IEP_SIGNATURE_ADDED"
+  | "IEP_FINALISED"
+  // IEP evaluations (audit-trail-37)
+  | "IEP_EVALUATION_CREATED"
+  | "IEP_EVALUATION_UPDATED"
+  | "IEP_EVALUATION_AI_SUGGESTED"
+  | "IEP_EVALUATION_SUBMITTED"
+  | "IEP_EVALUATION_DECISION_RECORDED"
+  // IEP parent-share (audit-trail-38)
+  | "IEP_SHARE_LINK_CREATED"
+  | "IEP_SHARE_LINK_REVOKED"
+  // IEP updates: notes/reports/amendments/preferences (audit-trail-39)
+  | "IEP_PROGRESS_NOTE_POSTED"
+  | "IEP_PROGRESS_REPORT_CREATED"
+  | "IEP_PROGRESS_REPORT_UPDATED"
+  | "IEP_PROGRESS_REPORT_SENT"
+  | "IEP_AMENDMENT_PROPOSED"
+  | "IEP_AMENDMENT_ACKNOWLEDGED"
+  | "IEP_AMENDMENT_OBJECTED"
+  | "IEP_AMENDMENT_MERGED"
+  | "IEP_NOTIFICATION_PREFERENCES_UPDATED";
 
 export interface EmitAssessmentAuditInput {
   db: any;
@@ -33,18 +73,25 @@ export interface EmitAssessmentAuditInput {
   tenantId: string | null;
   learnerId: string;
   resourceId?: string | null;
+  resourceType?: string;
   details?: Record<string, unknown>;
 }
 
 export async function emitAssessmentAudit(input: EmitAssessmentAuditInput): Promise<void> {
-  const auth = (input.request as any).auth ?? {};
+  // Routes in this service authenticate by setting either `req.auth` (the
+  // shared pattern) or `req.user` (the legacy IEP route pattern). Read both
+  // so the actor id and role land in the audit row regardless.
+  const auth =
+    (input.request as any).auth ??
+    (input.request as any).user ??
+    {};
   try {
     await appendAudit(input.db, "audit_events", auditEvents, {
       tenantId: input.tenantId || null,
       userId: typeof auth.sub === "string" && auth.sub !== "service" ? auth.sub : null,
       onBehalfOfId: null,
       eventType: input.eventType,
-      resourceType: "assessment",
+      resourceType: input.resourceType ?? "assessment",
       resourceId: input.resourceId ?? null,
       details: {
         learnerId: input.learnerId,

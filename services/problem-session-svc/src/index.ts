@@ -25,10 +25,9 @@ async function start() {
         "and not shared across replicas).",
     );
   }
-  const store = databaseUrl
-    ? new DrizzleProblemSessionStore(createDb(databaseUrl))
-    : new InMemoryProblemSessionStore();
-  const app = await buildApp({ store });
+  const db = databaseUrl ? createDb(databaseUrl) : null;
+  const store = db ? new DrizzleProblemSessionStore(db) : new InMemoryProblemSessionStore();
+  const app = await buildApp({ store, db });
   await app.listen({ port: PORT, host: "0.0.0.0" });
 
   console.log(

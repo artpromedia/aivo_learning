@@ -6,6 +6,7 @@ import {
   type DpaAcceptanceInput,
   type DpaStore,
 } from "../services/dpa-store.js";
+import { actorOf, isPlatformAdmin } from "./context.js";
 
 // Default store: in-memory for tests / local dev. Production replaces
 // this via `setDpaStore(...)` at boot with a PostgresDpaStore wrapping
@@ -60,6 +61,22 @@ export function registerDpaRoutes(app: FastifyInstance): void {
   app.get<{ Params: { districtId: string } }>(
     "/api/dpa/:districtId/latest",
     async (request, reply) => {
+      // Mirror the POST handler: a DPA is tenant-scoped, so the caller's
+      // tenantId must be present and (unless platform_admin) must match the
+      // requested district. Without this guard, any authenticated principal
+      // could read another district's DPA acceptance (tenant_idor_risk).
+      const actor = actorOf(request);
+      const isOwnDistrict = actor.tenantId === request.params.districtId;
+      if (!isPlatformAdmin(actor)) {
+        if (!actor.tenantId) {
+          return reply.code(401).send({ error: "tenantId is required (auth context)" });
+        }
+        if (!isOwnDistrict) {
+          // Same-shape 404 to avoid leaking whether the record exists for
+          // another tenant.
+          return reply.code(404).send({ error: "No DPA acceptance found" });
+        }
+      }
       const record = await Promise.resolve(STORE.latestForDistrict(request.params.districtId));
       if (!record) return reply.code(404).send({ error: "No DPA acceptance found" });
       return record;

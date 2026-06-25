@@ -76,7 +76,7 @@ export function MessagesView() {
             )}
             {convos.status === "error" && (
               <div className="p-4">
-                <ErrorState onRetry={convos.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />
+                <ErrorState onRetry={convos.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
               </div>
             )}
             {convos.status === "success" && visible.length === 0 && (
@@ -184,7 +184,7 @@ function Thread({ convo, name }: { convo: Conversation; name: string }) {
       <div className="flex-1 overflow-y-auto px-[18px] py-4">
         {messages.status === "loading" && <div className="grid h-full place-items-center"><Spinner /></div>}
         {messages.status === "error" && (
-          <ErrorState title={t("errorTitle")} onRetry={messages.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />
+          <ErrorState title={t("errorTitle")} onRetry={messages.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
         )}
         {messages.status === "success" && (
           <div className="flex flex-col gap-3">

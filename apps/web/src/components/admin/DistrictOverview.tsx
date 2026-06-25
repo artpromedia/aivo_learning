@@ -84,7 +84,6 @@ export function DistrictOverview({ districtId }: { districtId: string | null }) 
           <ErrorState
             onRetry={overview.reload}
             retryLabel={tc("actions.tryAgain")}
-            onGetHelp={() => undefined}
             helpLabel={tc("actions.getHelp")}
           />
         ) : (
@@ -99,7 +98,7 @@ export function DistrictOverview({ districtId }: { districtId: string | null }) 
     return (
       <div>
         {header}
-        <ErrorState onRetry={overview.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />
+        <ErrorState onRetry={overview.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
       </div>
     );
   }

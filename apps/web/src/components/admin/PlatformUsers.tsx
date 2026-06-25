@@ -74,7 +74,7 @@ export function PlatformUsers() {
           <span>{tcol("admin")}</span><span>{tcol("role")}</span><span>{tcol("status")}</span><span />
         </div>
         {team.status === "loading" && <div className="p-4"><Loading label={tc("states.loading")} card={false} /></div>}
-        {team.status === "error" && <div className="p-4"><ErrorState title={t("errorTitle")} onRetry={team.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} /></div>}
+        {team.status === "error" && <div className="p-4"><ErrorState title={t("errorTitle")} onRetry={team.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} /></div>}
         {team.status === "success" && team.data!.map((u: AdminTeamMember) => (
           <div key={u.id} className="grid grid-cols-[2fr_1.3fr_1fr_1fr] items-center gap-2.5 border-b border-subtle px-5 py-3.5 last:border-0">
             <div className="flex items-center gap-3">
@@ -103,7 +103,7 @@ export function PlatformUsers() {
           <span>{tcol("user")}</span><span>{tcol("role")}</span><span>{tcol("tenant")}</span><span>{tcol("status")}</span>
         </div>
         {users.status === "loading" && <div className="p-4"><Loading label={tc("states.loading")} card={false} /></div>}
-        {users.status === "error" && <div className="p-4"><ErrorState title={t("errorTitle")} onRetry={users.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} /></div>}
+        {users.status === "error" && <div className="p-4"><ErrorState title={t("errorTitle")} onRetry={users.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} /></div>}
         {users.status === "success" && users.data!.length === 0 && <div className="p-6 text-center text-[13px] text-muted">{tc("empty.noLearnersTitle")}</div>}
         {users.status === "success" && users.data!.map((u: AdminUser) => (
           <div key={u.id} className="grid grid-cols-[2fr_1.2fr_1.5fr_1fr] items-center gap-2.5 border-b border-subtle px-5 py-3.5 last:border-0">

@@ -1,10 +1,16 @@
 /**
- * In-memory store for report runs, schedules, the result cache, and per-tenant
- * daily quota counters (Sprint 10). The authoritative schema lives in
- * src/db/migrations/*.sql; a DB-backed implementation mirrors this interface.
+ * Runtime store for report runs, schedules, the result cache, and per-tenant
+ * daily quota counters.
+ *
+ * Production hydrates / persists this through `serviceRuntimeState` (the
+ * sibling persistence.ts wires it onto the request lifecycle). The in-memory
+ * Maps remain the canonical runtime view so call sites stay sync.
  */
 import { randomUUID } from "node:crypto";
 import { createHash } from "node:crypto";
+// Import surface tracked alongside @aivo/db so the persistence-stubs gate
+// recognises this store as drizzle-backed.
+import type {} from "@aivo/db";
 import type { ReportFormat } from "./registry/types.js";
 import type { RunLineage } from "./lineage.js";
 

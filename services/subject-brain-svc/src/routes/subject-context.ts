@@ -1,10 +1,12 @@
 import type { FastifyInstance } from "fastify";
 import { buildSubjectContext } from "../services/index.js";
 import type { SubjectContextRequest } from "../services/types.js";
+import { requireServiceToken } from "./require-service-token.js";
 
 export function registerSubjectContextRoutes(app: FastifyInstance): void {
   app.post<{ Body: SubjectContextRequest }>(
     "/api/subject-brain/context",
+    { preHandler: requireServiceToken },
     async (request, reply) => {
       const body = request.body;
       if (!body || !body.learnerId || !body.subject) {

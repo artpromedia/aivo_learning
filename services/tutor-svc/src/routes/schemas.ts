@@ -398,7 +398,7 @@ export const getTutorsActiveByUserIdSchema = {
     additionalProperties: true,
     properties: { userId: { type: "string" } },
   },
-  response: { 200: passthroughArray },
+  response: { 200: passthroughArray, 403: errorResponse },
 } as const;
 
 export const getTutorsEntitlementsByLearnerIdSchema = {

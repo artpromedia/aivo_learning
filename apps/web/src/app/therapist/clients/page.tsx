@@ -28,7 +28,7 @@ export default function TherapistClientsPage() {
       <div className="mt-4">
         {clients.status === "loading" && <Loading label={tc("states.loading")} />}
         {clients.status === "error" && (
-          <ErrorState title={t("errorTitle")} onRetry={clients.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />
+          <ErrorState title={t("errorTitle")} onRetry={clients.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
         )}
         {clients.status === "success" && rows.length === 0 && <EmptyState title={t("empty")} variant="compact" />}
         {clients.status === "success" && rows.length > 0 && (

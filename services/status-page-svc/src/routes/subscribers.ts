@@ -8,6 +8,7 @@
 import type { FastifyInstance } from "fastify";
 import { getStatusStore, spId } from "../statuspage/store.js";
 import type { Subscriber, SubscriberChannel } from "../statuspage/types.js";
+import { requirePlatformAdmin } from "../statuspage/rbac.js";
 
 const CHANNELS: SubscriberChannel[] = ["email", "webhook", "rss"];
 
@@ -50,13 +51,17 @@ export function registerSubscriberRoutes(app: FastifyInstance): void {
     return reply.code(201).send({ subscriber: { ...subscriber } });
   });
 
-  app.delete<{ Params: { id: string } }>(`${base}/:id`, async (request, reply) => {
-    const store = getStatusStore();
-    if (!store.subscribers.delete(request.params.id)) {
-      return reply.code(404).send({ error: "Subscriber not found" });
-    }
-    return { removed: true };
-  });
+  app.delete<{ Params: { id: string } }>(
+    `${base}/:id`,
+    { preHandler: requirePlatformAdmin() },
+    async (request, reply) => {
+      const store = getStatusStore();
+      if (!store.subscribers.delete(request.params.id)) {
+        return reply.code(404).send({ error: "Subscriber not found" });
+      }
+      return { removed: true };
+    },
+  );
 
   // Public RSS feed (no auth) of recent incidents.
   app.get("/api/statuspage/rss", async (_request, reply) => {

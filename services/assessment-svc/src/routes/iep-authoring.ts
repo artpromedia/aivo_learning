@@ -14,6 +14,7 @@ import {
   users,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
+import { emitAssessmentAudit } from "../lib/audit.js";
 
 interface AuthClaims {
   sub: string;
@@ -353,6 +354,16 @@ export async function registerIepAuthoringRoutes(app: FastifyInstance) {
       } catch (e: any) {
         if (String(e?.code) !== "23505") throw e;
       }
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_DRAFT_CREATED",
+        tenantId: learner?.tenantId ?? null,
+        learnerId: body.learnerId,
+        resourceId: profile.id,
+        resourceType: "iep_draft",
+        details: { fromEvaluationId: evalRow?.id ?? null },
+      });
       return reply.code(201).send(profile);
     },
   );
@@ -513,6 +524,16 @@ export async function registerIepAuthoringRoutes(app: FastifyInstance) {
         await buildSectionSnapshot(db, id, "profile"),
         claims.sub,
       );
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_DRAFT_UPDATED",
+        tenantId: claims.tenantId || null,
+        learnerId: profile.learnerId,
+        resourceId: id,
+        resourceType: "iep_draft",
+        details: { changedFields: Object.keys(patch).filter((k) => k !== "updatedAt") },
+      });
       return updated;
     },
   );
@@ -541,6 +562,15 @@ export async function registerIepAuthoringRoutes(app: FastifyInstance) {
       // CASCADE (migration 0013), so a single DELETE on the parent profile
       // sweeps the children atomically.
       await db.delete(iepProfiles).where(eq(iepProfiles.id, id));
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_DRAFT_DELETED",
+        tenantId: claims.tenantId || null,
+        learnerId: profile.learnerId,
+        resourceId: id,
+        resourceType: "iep_draft",
+      });
       return reply.code(204).send();
     },
   );
@@ -593,6 +623,16 @@ export async function registerIepAuthoringRoutes(app: FastifyInstance) {
           await buildSectionSnapshot(db, id, "plop"),
           claims.sub,
         );
+        await emitAssessmentAudit({
+          db,
+          request: req as any,
+          eventType: "IEP_PRESENT_LEVELS_UPDATED",
+          tenantId: claims.tenantId || null,
+          learnerId: profile.learnerId,
+          resourceId: u.id,
+          resourceType: "iep_present_levels",
+          details: { iepProfileId: id, area },
+        });
         return u;
       }
       const [u] = await db
@@ -604,6 +644,16 @@ export async function registerIepAuthoringRoutes(app: FastifyInstance) {
         })
         .returning();
       void snapshotSection(db, id, "plop", await buildSectionSnapshot(db, id, "plop"), claims.sub);
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_PRESENT_LEVELS_UPDATED",
+        tenantId: claims.tenantId || null,
+        learnerId: profile.learnerId,
+        resourceId: u.id,
+        resourceType: "iep_present_levels",
+        details: { iepProfileId: id, area, created: true },
+      });
       return reply.code(201).send(u);
     },
   );
@@ -659,6 +709,16 @@ export async function registerIepAuthoringRoutes(app: FastifyInstance) {
         await buildSectionSnapshot(db, id, "goals"),
         claims.sub,
       );
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_GOAL_CREATED",
+        tenantId: claims.tenantId || null,
+        learnerId: profile.learnerId,
+        resourceId: g.id,
+        resourceType: "iep_goal",
+        details: { iepProfileId: id, domain: body.domain ?? null },
+      });
       return reply.code(201).send(g);
     },
   );
@@ -699,6 +759,19 @@ export async function registerIepAuthoringRoutes(app: FastifyInstance) {
         await buildSectionSnapshot(db, id, "goals"),
         claims.sub,
       );
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_GOAL_UPDATED",
+        tenantId: claims.tenantId || null,
+        learnerId: profile.learnerId,
+        resourceId: goalId,
+        resourceType: "iep_goal",
+        details: {
+          iepProfileId: id,
+          changedFields: Object.keys(patch).filter((k) => k !== "updatedAt"),
+        },
+      });
       return u;
     },
   );
@@ -729,6 +802,16 @@ export async function registerIepAuthoringRoutes(app: FastifyInstance) {
         await buildSectionSnapshot(db, id, "goals"),
         claims.sub,
       );
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_GOAL_DELETED",
+        tenantId: claims.tenantId || null,
+        learnerId: profile.learnerId,
+        resourceId: goalId,
+        resourceType: "iep_goal",
+        details: { iepProfileId: id },
+      });
       return reply.code(204).send();
     },
   );
@@ -787,6 +870,16 @@ export async function registerIepAuthoringRoutes(app: FastifyInstance) {
         await buildSectionSnapshot(db, id, "services"),
         claims.sub,
       );
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_SERVICE_CREATED",
+        tenantId: claims.tenantId || null,
+        learnerId: profile.learnerId,
+        resourceId: s.id,
+        resourceType: "iep_service",
+        details: { iepProfileId: id, serviceType: body.serviceType },
+      });
       return reply.code(201).send(s);
     },
   );
@@ -830,6 +923,19 @@ export async function registerIepAuthoringRoutes(app: FastifyInstance) {
         await buildSectionSnapshot(db, id, "services"),
         claims.sub,
       );
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_SERVICE_UPDATED",
+        tenantId: claims.tenantId || null,
+        learnerId: profile.learnerId,
+        resourceId: serviceId,
+        resourceType: "iep_service",
+        details: {
+          iepProfileId: id,
+          changedFields: Object.keys(patch).filter((k) => k !== "updatedAt"),
+        },
+      });
       return u;
     },
   );
@@ -862,6 +968,16 @@ export async function registerIepAuthoringRoutes(app: FastifyInstance) {
         await buildSectionSnapshot(db, id, "services"),
         claims.sub,
       );
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_SERVICE_DELETED",
+        tenantId: claims.tenantId || null,
+        learnerId: profile.learnerId,
+        resourceId: serviceId,
+        resourceType: "iep_service",
+        details: { iepProfileId: id },
+      });
       return reply.code(204).send();
     },
   );
@@ -945,6 +1061,16 @@ export async function registerIepAuthoringRoutes(app: FastifyInstance) {
           }
         }
       }
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_LIFECYCLE_TRANSITIONED",
+        tenantId: claims.tenantId || null,
+        learnerId: profile.learnerId,
+        resourceId: id,
+        resourceType: "iep_draft",
+        details: { from: profile.lifecycleState, to },
+      });
       return u;
     },
   );

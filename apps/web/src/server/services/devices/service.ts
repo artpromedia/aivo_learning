@@ -90,5 +90,5 @@ export async function createCheckout(db: Db, actor: Actor, country: string, plan
   // Real persisted lifecycle (intent → charge → webhook → dunning); initiateCheckout audits + persists.
   const res = await initiateCheckout(db, actor, country, plan);
   // Preserve the display gateway name for the S6 surface; status/reference now reflect the real intent.
-  return { gateway: getCheckout(country).gateway.name, status: res.status, reference: res.reference };
+  return { gateway: getCheckout(country).gateway.name, status: res.status, reference: res.reference, redirectUrl: res.redirectUrl };
 }

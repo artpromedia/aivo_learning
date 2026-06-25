@@ -8,7 +8,7 @@ import type { FastifyInstance } from "fastify";
 import { getRegistryRepository } from "../registry/repository.js";
 import type { PolicyRecord } from "../registry/types.js";
 import { resolveEffectivePolicy } from "../registry/policy-resolution.js";
-import { actorOf, canEditPolicies, deny } from "../registry/rbac.js";
+import { actorOf, canEditPolicies, deny, isPlatform } from "../registry/rbac.js";
 import { emitRegistryAudit } from "../lib/registry-audit.js";
 
 export function registerPolicyRegistryRoutes(app: FastifyInstance): void {
@@ -25,6 +25,14 @@ export function registerPolicyRegistryRoutes(app: FastifyInstance): void {
       const { tenantId, modelId, feature } = request.query;
       if (!tenantId || !modelId) {
         return reply.code(400).send({ error: "tenantId and modelId are required" });
+      }
+      // Cross-tenant policy reads are platform-only — a district/school
+      // admin may only query their own tenant. Without this, any
+      // authenticated caller could enumerate other tenants' resolved
+      // safety policies.
+      const actor = actorOf(request);
+      if (!isPlatform(actor) && actor.tenantId !== tenantId) {
+        return reply.code(403).send({ error: "Tenant scope required" });
       }
       const repo = getRegistryRepository();
       const snapshot = await repo.policyResolutionSnapshot();

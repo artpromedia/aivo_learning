@@ -163,7 +163,7 @@ export function CalendarView() {
         <div className="rounded-[18px] border border-default bg-card p-[18px] shadow-card">
           {events.status === "loading" && <Loading label={tc("states.loading")} />}
           {events.status === "error" && (
-            <ErrorState title={t("errorTitle")} onRetry={events.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />
+            <ErrorState title={t("errorTitle")} onRetry={events.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
           )}
           {events.status === "success" && (
             <>

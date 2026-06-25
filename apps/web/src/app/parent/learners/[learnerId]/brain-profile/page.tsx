@@ -54,7 +54,7 @@ export default function BrainProfileTab() {
 
   if (brain.status === "loading" || mastery.status === "loading") return <Loading label={tc("states.loading")} />;
   if (brain.status === "error" || !brain.data || !mastery.data) {
-    return <ErrorState onRetry={() => { brain.reload(); mastery.reload(); }} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />;
+    return <ErrorState onRetry={() => { brain.reload(); mastery.reload(); }} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
   }
   const b = brain.data;
   const name = learner.data?.firstName ?? "Your learner";

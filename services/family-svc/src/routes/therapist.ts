@@ -1,7 +1,7 @@
 import { FastifyInstance } from "fastify";
 import { eq, and, inArray, desc } from "drizzle-orm";
-import { learnerTherapists, learners, brainStates, iepGoals, therapyGoals, therapySessions } from "@aivo/db";
-import { authenticateRequest } from "../auth.js";
+import { learnerTherapists, learnerTeachers, learners, brainStates, iepGoals, therapyGoals, therapySessions } from "@aivo/db";
+import { authenticateRequest, verifyParentOwnership } from "../auth.js";
 
 function level(pct: number): "new" | "building" | "on_grade" | "advanced" {
   if (pct >= 85) return "advanced";
@@ -77,7 +77,14 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { learnerId } = request.params as { learnerId: string };
-    const rows = await db.select().from(therapyGoals).where(eq(therapyGoals.learnerId, learnerId)).orderBy(desc(therapyGoals.createdAt));
+    const ids = await caseloadIds(claims.sub);
+    if (!ids.includes(learnerId) && claims.role !== "PLATFORM_ADMIN") {
+      return reply.code(403).send({ error: "Access denied" });
+    }
+    const goalWhere = claims.role === "PLATFORM_ADMIN"
+      ? eq(therapyGoals.learnerId, learnerId)
+      : and(eq(therapyGoals.learnerId, learnerId), eq(therapyGoals.tenantId, claims.tenantId));
+    const rows = await db.select().from(therapyGoals).where(goalWhere).orderBy(desc(therapyGoals.createdAt));
     return rows.map((g) => ({
       id: g.id, learnerId, title: g.goalText, description: g.goalText, area: "Therapy",
       progressPct: 0, sessionsDone: 0, sessionsTotal: 0, nextReview: "",
@@ -112,6 +119,45 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { learnerId } = request.params as { learnerId: string };
+
+    // Caller must be the learner's parent, an ACCEPTED teacher, or an ACCEPTED
+    // therapist on the care team. PLATFORM_ADMIN bypasses for support flows.
+    if (claims.role !== "PLATFORM_ADMIN") {
+      const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
+      let isOnTeam = isParent;
+      if (!isOnTeam) {
+        const [teacherLink] = await db
+          .select({ id: learnerTeachers.id })
+          .from(learnerTeachers)
+          .where(
+            and(
+              eq(learnerTeachers.learnerId, learnerId),
+              eq(learnerTeachers.teacherUserId, claims.sub),
+              eq(learnerTeachers.status, "ACCEPTED"),
+            ),
+          )
+          .limit(1);
+        isOnTeam = !!teacherLink;
+      }
+      if (!isOnTeam) {
+        const [therapistLink] = await db
+          .select({ id: learnerTherapists.id })
+          .from(learnerTherapists)
+          .where(
+            and(
+              eq(learnerTherapists.learnerId, learnerId),
+              eq(learnerTherapists.therapistUserId, claims.sub),
+              eq(learnerTherapists.status, "ACCEPTED"),
+            ),
+          )
+          .limit(1);
+        isOnTeam = !!therapistLink;
+      }
+      if (!isOnTeam) {
+        return reply.code(403).send({ error: "Access denied" });
+      }
+    }
+
     const body = (request.body ?? {}) as { goalText?: string; domain?: string };
     await db.insert(iepGoals).values({
       learnerId,

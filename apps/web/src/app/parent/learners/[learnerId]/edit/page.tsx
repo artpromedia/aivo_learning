@@ -43,7 +43,7 @@ export default function EditLearnerPage() {
 
   if (learner.status === "loading") return <Loading label={tc("states.loading")} />;
   if (learner.status === "error" || !learner.data) {
-    return <ErrorState onRetry={learner.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />;
+    return <ErrorState onRetry={learner.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
   }
 
   const canSubmit = name.trim().length > 0;

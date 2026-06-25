@@ -1,6 +1,7 @@
 import { and, arrayContains, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { authorize, fail, guard, ok } from "@/server/core/http";
+import { appendAudit } from "@/server/core/audit";
 import { getDb } from "@/server/db/client";
 import { learners } from "@/server/db/schema";
 import { hashPin, normalizePin } from "@/server/core/learner-pin";
@@ -40,6 +41,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
       .update(learners)
       .set({ pinHash: await hashPin(pin), updatedAt: new Date() })
       .where(eq(learners.id, learnerId));
+
+    await appendAudit(db, {
+      tenantId: auth.actor.tenantId,
+      actorId: auth.actor.id,
+      actorRole: auth.actor.role,
+      action: "learner_pin_set",
+      resource: `learner/${learnerId}/pin`,
+      subjectId: learnerId,
+    });
 
     return ok({ saved: true });
   });

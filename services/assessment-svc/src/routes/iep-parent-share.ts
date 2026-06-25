@@ -28,6 +28,7 @@ import {
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import crypto from "crypto";
+import { emitAssessmentAudit } from "../lib/audit.js";
 
 interface AuthClaims {
   sub: string;
@@ -198,6 +199,21 @@ export async function registerIepParentShareRoutes(app: FastifyInstance) {
           expiresAt,
         })
         .returning();
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_SHARE_LINK_CREATED",
+        tenantId: claims.tenantId || null,
+        learnerId: profile.learnerId,
+        resourceId: row.id,
+        resourceType: "iep_share_link",
+        details: {
+          iepProfileId: profile.id,
+          label: row.label,
+          expiresAt: row.expiresAt,
+          ttlDays,
+        },
+      });
       // The plaintext token is returned exactly once. The hash is what
       // lands in the DB — leaking the table doesn't leak the URL.
       return reply.code(201).send({
@@ -269,6 +285,16 @@ export async function registerIepParentShareRoutes(app: FastifyInstance) {
         .where(and(eq(iepParentShareLinks.id, linkId), eq(iepParentShareLinks.iepProfileId, id)))
         .returning();
       if (!updated) return reply.code(404).send({ error: "Link not found" });
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_SHARE_LINK_REVOKED",
+        tenantId: claims.tenantId || null,
+        learnerId: profile.learnerId,
+        resourceId: linkId,
+        resourceType: "iep_share_link",
+        details: { iepProfileId: id },
+      });
       return updated;
     },
   );

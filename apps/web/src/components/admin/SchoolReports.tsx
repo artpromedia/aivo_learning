@@ -105,7 +105,6 @@ export function SchoolReports({ schoolId }: { schoolId: string | null }) {
           <ErrorState
             onRetry={cat.reload}
             retryLabel={tc("actions.tryAgain")}
-            onGetHelp={() => undefined}
             helpLabel={tc("actions.getHelp")}
           />
         ) : (
@@ -188,7 +187,6 @@ export function SchoolReports({ schoolId }: { schoolId: string | null }) {
               <ErrorState
                 onRetry={run}
                 retryLabel={tc("actions.tryAgain")}
-                onGetHelp={() => undefined}
                 helpLabel={tc("actions.getHelp")}
               />
             </div>

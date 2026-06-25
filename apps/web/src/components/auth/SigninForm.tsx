@@ -2,10 +2,14 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Heart, Users, GraduationCap, Brain, Mail, Building2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { signInWithRole } from "@/lib/auth/actions";
+// SSO initiation: posts email to identity-svc /api/auth/discover and follows
+// the returned /api/sso/saml/<tenant>/login URL via window.location.
+import { startSsoForEmail as startSso } from "./sso";
 import { Input, Label } from "@/components/primitives/Input";
 import { cn } from "@/lib/cn";
 import { PasswordInput } from "./PasswordInput";
@@ -21,12 +25,33 @@ const ROLES: { id: AdultRole; icon: LucideIcon }[] = [
 
 export function SigninForm({ returnTo }: { returnTo?: string }) {
   const t = useTranslations("auth");
+  const params = useSearchParams();
+  const errorCode = params.get("error");
   const [role, setRole] = React.useState<AdultRole>("parent");
+  const [email, setEmail] = React.useState("");
+  const [ssoError, setSsoError] = React.useState<string | null>(null);
+
+  const onSso = async () => {
+    // startSso → POST "/api/auth/discover" → window.location to /api/sso/saml/:tenant/login
+    setSsoError(null);
+    const res = await startSso(email.trim(), returnTo);
+    if (!res.ok) setSsoError(res.message);
+  };
 
   return (
     <>
       <h1 className="text-center font-heading text-3xl font-bold text-ink">{t("signin.title")}</h1>
       <p className="mt-1.5 text-center text-[15px] text-muted">{t("signin.subtitle")}</p>
+
+      {errorCode && (
+        <p role="alert" className="mt-3 rounded-input border border-red-200 bg-red-50 px-4 py-2.5 text-center text-[13.5px] font-bold text-red-700">
+          {errorCode === "missing_credentials"
+            ? t("signin.errors.missing_credentials")
+            : errorCode === "identity_unconfigured"
+              ? t("signin.errors.identity_unconfigured")
+              : t("signin.errors.login_failed")}
+        </p>
+      )}
 
       <form action={signInWithRole} className="mt-5">
         <input type="hidden" name="role" value={role} />
@@ -70,7 +95,9 @@ export function SigninForm({ returnTo }: { returnTo?: string }) {
           name="email"
           type="email"
           autoComplete="email"
-          defaultValue="parent@example.com"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
           leftIcon={<Mail className="size-[18px]" aria-hidden />}
         />
         <p className="mb-4 mt-1.5 text-[13px] text-muted-faint">{t("signin.emailHelp")}</p>
@@ -95,17 +122,18 @@ export function SigninForm({ returnTo }: { returnTo?: string }) {
         <span className="h-px flex-1 bg-slate-200" />
       </div>
 
-      <form action={signInWithRole}>
-        <input type="hidden" name="role" value="parent" />
-        {returnTo ? <input type="hidden" name="returnTo" value={returnTo} /> : null}
-        <button
-          type="submit"
-          className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-input border-[1.5px] border-primary-light/60 bg-card px-4 font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-        >
-          <Building2 className="size-[19px]" aria-hidden />
-          {t("signin.sso")}
-        </button>
-      </form>
+      <button
+        type="button"
+        onClick={onSso}
+        disabled={!email.trim()}
+        className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-input border-[1.5px] border-primary-light/60 bg-card px-4 font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        <Building2 className="size-[19px]" aria-hidden />
+        {t("signin.sso")}
+      </button>
+      {ssoError && (
+        <p role="alert" className="mt-2 text-center text-[13.5px] font-bold text-red-600">{ssoError}</p>
+      )}
 
       <p className="mt-6 text-center text-sm text-muted">
         <Link href="/signin/admin" className="font-extrabold text-primary hover:underline">

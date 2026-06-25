@@ -66,7 +66,12 @@
       "passwordError": "密码似乎不正确。请重试。",
       "sso": "使用学校或学区的 SSO 继续",
       "secure": "由 AIVO 提供的安全登录。您的信息已加密并始终受到保护。",
-      "adminLink": "教职员工或管理员？登录 AIVO Admin"
+      "adminLink": "教职员工或管理员？登录 AIVO Admin",
+      "errors": {
+        "login_failed": "Sign in didn't work. Check your email or password and try again.",
+        "missing_credentials": "Please enter your email and password.",
+        "identity_unconfigured": "Sign in is temporarily unavailable. Please try again later."
+      }
     },
     "roles": {
       "parent": "家长",
@@ -83,7 +88,8 @@
       "addProfile": "添加资料",
       "encourage": "你可以的！🌟",
       "encourageBody": "慢慢来。我们在这里帮助你学习和成长。",
-      "clear": "清除"
+      "clear": "清除",
+      "badPin": "That PIN didn't work. Try again."
     },
     "pin": {
       "createTitle": "为 {name} 创建 PIN",
@@ -93,6 +99,51 @@
       "mismatch": "不一致——我们再试一次。",
       "doneTitle": "{name} 准备好了！🎉",
       "enterStage": "进入学习舞台"
+    },
+    "forgot": {
+      "error": "We couldn't send that reset email. Please try again."
+    },
+    "signup": {
+      "incomplete": "Please fill in your name, email, and a password (at least 8 characters).",
+      "error": "We couldn't create your account. Please try again.",
+      "teacherRole": "Teacher",
+      "teacherRoleSub": "For classroom teachers and instructors.",
+      "schoolAdminRole": "School admin",
+      "schoolAdminRoleSub": "For principals and school leadership.",
+      "districtAdminRole": "District admin",
+      "districtAdminRoleSub": "For district-level administrators."
+    },
+    "verify": {
+      "checkInboxTitle": "Check your inbox",
+      "checkInboxBody": "We sent a verification link to your email. Click it to finish setting up your account.",
+      "checkInboxBodyWith": "We sent a verification link to {email}. Click it to finish setting up your account.",
+      "resend": "Resend the email",
+      "resent": "Email sent — check your inbox",
+      "verifyingTitle": "Verifying…",
+      "verifyingBody": "Hang on — we're confirming your email.",
+      "successTitle": "You're verified!",
+      "successBody": "Your email is confirmed. You can sign in now.",
+      "signinCta": "Go to sign in",
+      "errorTitle": "That link didn't work",
+      "invalid": "The verification link is invalid or expired.",
+      "network": "Could not reach the verification service. Please try again.",
+      "back": "Back to sign in"
+    },
+    "reset": {
+      "title": "Set a new password",
+      "subtitle": "Choose a strong password you don't use anywhere else.",
+      "password": "New password",
+      "confirm": "Confirm new password",
+      "mismatch": "Those passwords don't match.",
+      "weak": "Choose at least 8 characters.",
+      "submit": "Update password",
+      "successTitle": "Password updated",
+      "successBody": "Your password has been changed. Sign in with your new password.",
+      "signinCta": "Go to sign in",
+      "invalid": "The reset link is invalid or expired. Request a new one.",
+      "noToken": "This page needs a reset link from your email.",
+      "error": "We couldn't update your password. Please try again.",
+      "back": "Back to sign in"
     }
   },
   "onboarding": {
@@ -2992,6 +3043,14 @@
           "reply": "根本没有“画错”这回事——艺术表达的是你的想法。我们先从你喜欢的形状和颜色开始，看看它们会把我们带到哪里。"
         }
       }
+    }
+  },
+  "team": {
+    "accept": {
+      "actionError": "We couldn't complete that. Please try again."
+    },
+    "hub": {
+      "invalidEmail": "Please enter a valid email address."
     }
   }
 }

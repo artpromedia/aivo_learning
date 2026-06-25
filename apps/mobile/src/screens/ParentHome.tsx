@@ -27,7 +27,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
 
   return (
     <View>
-      <Text style={s.title}>{rosterView ? "Your learners" : "Welcome back"}</Text>
+      <Text style={s.title}>{rosterView ? "Your learners" : `Hi, ${currentUser?.firstName ?? "there"}.`}</Text>
       <Text style={s.sub}>Tap a learner to see progress, goals, and their care team.</Text>
 
       <Pressable onPress={() => setScreen("onboarding")} accessibilityRole="button" style={s.addBtn}>

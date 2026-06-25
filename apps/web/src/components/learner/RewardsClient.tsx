@@ -40,7 +40,7 @@ export function RewardsClient({ learnerId }: { learnerId: string }) {
 
       {engagement.status === "loading" && <Loading label={tc("states.loading")} />}
       {engagement.status === "error" && (
-        <ErrorState onRetry={engagement.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />
+        <ErrorState onRetry={engagement.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
       )}
       {engagement.status === "success" && engagement.data && (
         <>

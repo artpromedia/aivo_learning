@@ -2,6 +2,8 @@ import { FastifyInstance } from "fastify";
 import { eq, and, desc } from "drizzle-orm";
 import { challenges, challengeParticipants } from "@aivo/db";
 import { authenticateRequest } from "../auth.js";
+import { requireLearnerAccess } from "../lib/learner-access.js";
+import { emitEngagementAudit } from "../lib/audit.js";
 import {
   challengesCreateSchema,
   challengesJoinSchema,
@@ -58,6 +60,17 @@ export function registerChallengeRoutes(
         learnerId: body.createdBy,
       });
 
+      await emitEngagementAudit({
+        db,
+        request,
+        eventType: "CHALLENGE_CREATED",
+        tenantId,
+        learnerId: body.createdBy,
+        resourceId: challenge.id,
+        resourceType: "challenge",
+        details: { challengeType: body.challengeType, subject: body.subject ?? null },
+      });
+
       return challenge;
     },
   );
@@ -73,6 +86,9 @@ export function registerChallengeRoutes(
         inviteCode: string;
         learnerId: string;
       };
+
+      const ownership = await requireLearnerAccess(db, reply, claims, learnerId);
+      if (!ownership) return;
 
       const [challenge] = await db
         .select()
@@ -93,12 +109,12 @@ export function registerChallengeRoutes(
         return reply.status(400).send({ error: "Challenge is full" });
       }
 
-      const alreadyJoined = participants.find((p) => p.learnerId === learnerId);
+      const alreadyJoined = participants.find((p) => p.learnerId === ownership.learnerId);
       if (alreadyJoined) return reply.status(400).send({ error: "Already joined" });
 
       await db.insert(challengeParticipants).values({
         challengeId: challenge.id,
-        learnerId,
+        learnerId: ownership.learnerId,
       });
 
       if (participants.length + 1 >= (challenge.maxParticipants || 2)) {
@@ -107,6 +123,17 @@ export function registerChallengeRoutes(
           .set({ status: "ACTIVE", startsAt: new Date() })
           .where(eq(challenges.id, challenge.id));
       }
+
+      await emitEngagementAudit({
+        db,
+        request,
+        eventType: "CHALLENGE_JOINED",
+        tenantId: ownership.tenantId,
+        learnerId: ownership.learnerId,
+        resourceId: challenge.id,
+        resourceType: "challenge",
+        details: { participantCount: participants.length + 1 },
+      });
 
       return { joined: true, challengeId: challenge.id };
     },
@@ -120,10 +147,14 @@ export function registerChallengeRoutes(
       if (!claims) return;
 
       const { challengeId } = request.params as { challengeId: string };
-      const { learnerId, correct } = request.body as {
+      const { learnerId: rawLearnerId, correct } = request.body as {
         learnerId: string;
         correct: boolean;
       };
+
+      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId);
+      if (!ownership) return;
+      const learnerId = ownership.learnerId;
 
       const points = correct ? 10 : 0;
 
@@ -179,6 +210,22 @@ export function registerChallengeRoutes(
           .where(eq(challenges.id, challengeId));
       }
 
+      await emitEngagementAudit({
+        db,
+        request,
+        eventType: "CHALLENGE_ANSWER_SUBMITTED",
+        tenantId: ownership.tenantId,
+        learnerId,
+        resourceId: challengeId,
+        resourceType: "challenge",
+        details: {
+          correct,
+          points,
+          newScore: updateData.score,
+          challengeCompleted: allDone,
+        },
+      });
+
       return { scored: points, newScore: updateData.score, challengeCompleted: allDone };
     },
   );
@@ -212,11 +259,13 @@ export function registerChallengeRoutes(
       const claims = await authenticateRequest(request, reply);
       if (!claims) return;
 
-      const { learnerId } = request.params as { learnerId: string };
+      const { learnerId: rawLearnerId } = request.params as { learnerId: string };
+      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId);
+      if (!ownership) return;
       const participations = await db
         .select()
         .from(challengeParticipants)
-        .where(eq(challengeParticipants.learnerId, learnerId));
+        .where(eq(challengeParticipants.learnerId, ownership.learnerId));
 
       const challengeIds = participations.map((p) => p.challengeId);
       if (challengeIds.length === 0) return [];

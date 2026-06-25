@@ -17,6 +17,10 @@ export interface AuthUser {
   userId: string;
   role: Role;
   tenantId?: string;
+  /** Best-effort full name from /api/users/me; used for personalized greetings. */
+  name?: string;
+  /** First token of `name`. Cached so screens render without an extra fetch. */
+  firstName?: string;
 }
 
 let accessToken: string | null = null;
@@ -71,7 +75,14 @@ export async function signIn(email: string, password: string): Promise<SignInRes
     return { ok: false, status: res.status, message };
   }
   accessToken = body.data.accessToken;
-  const user: AuthUser = { userId: body.data.userId, role: body.data.role, tenantId: body.data.tenantId };
+  const profile = await fetchProfileName();
+  const user: AuthUser = {
+    userId: body.data.userId,
+    role: body.data.role,
+    tenantId: body.data.tenantId,
+    name: profile?.name,
+    firstName: profile?.firstName,
+  };
   try {
     await Promise.all([
       SecureStore.setItemAsync(TOKEN_KEY, accessToken),
@@ -81,6 +92,27 @@ export async function signIn(email: string, password: string): Promise<SignInRes
     /* keep the token in memory for this session even if the secure-storage write fails */
   }
   return { ok: true, user };
+}
+
+/**
+ * Best-effort fetch of the signed-in user's display name from identity-svc
+ * (via the BFF). Used to populate `AuthUser.firstName` for personalized
+ * greetings; absence is non-fatal — the UI falls back to a generic salutation.
+ */
+async function fetchProfileName(): Promise<{ name?: string; firstName?: string } | null> {
+  if (!accessToken) return null;
+  try {
+    const res = await fetch(apiUrl("/api/bff/identity/api/users/me"), {
+      headers: { accept: "application/json", Authorization: `Bearer ${accessToken}` },
+    });
+    if (!res.ok) return null;
+    const body = (await res.json().catch(() => null)) as { name?: string } | null;
+    if (!body?.name) return null;
+    const first = body.name.trim().split(/\s+/)[0];
+    return { name: body.name, firstName: first || undefined };
+  } catch {
+    return null;
+  }
 }
 
 /** Learner PIN sign-in: verify the kid's PIN (identity-svc /api/auth/pin-login via the BFF) and

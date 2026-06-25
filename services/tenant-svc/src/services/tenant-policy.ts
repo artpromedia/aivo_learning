@@ -42,6 +42,26 @@ export function decideTenantProvisioning(role: TenantRole | undefined): TenantPo
   }
 }
 
+/**
+ * Reading the tenant topology (district school list, etc.) is broader than
+ * provisioning — school admins legitimately need to enumerate the schools in
+ * their district. Per-row tenant scope is enforced in the handler against
+ * `enterpriseContext.tenantId`; this gate only filters out roles that have no
+ * business reading the tenant hierarchy at all (parents, learners).
+ */
+export function decideTenantRead(role: TenantRole | undefined): TenantPolicyDecision {
+  if (!role) return { allowed: false, reason: "missing_role" };
+  switch (role) {
+    case "school_admin":
+    case "district_admin":
+    case "platform_admin":
+    case "service":
+      return { allowed: true, reason: "ok" };
+    default:
+      return { allowed: false, reason: `role_${role}_cannot_read_tenant` };
+  }
+}
+
 export function decideDistrictAnalyticsAccess(role: TenantRole | undefined): TenantPolicyDecision {
   if (canViewDistrictAnalytics(role)) {
     return { allowed: true, reason: "ok" };

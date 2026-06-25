@@ -11,6 +11,7 @@ import {
 import { observeFocus, type FocusSignals } from "../services/focus-monitor.js";
 import { recommendSelfRegulationPrompt } from "../services/self-regulation-recommender.js";
 import { emitHomeworkAudit } from "../lib/audit.js";
+import { requireLearnerAccess } from "../lib/learner-access.js";
 import {
   listHomeworkSessionStates,
   loadHomeworkSessionState,
@@ -42,16 +43,24 @@ export function registerHomeworkSessionRoutes(
   app.post<{
     Body: {
       learnerId: string;
-      tenantId: string;
+      // tenantId is read from the authenticated caller, NOT trusted from the
+      // body. Kept here only so existing clients can keep sending it without a
+      // 400 — it is ignored.
+      tenantId?: string;
       subject: string;
       topic?: string;
       profile?: HomeworkProfile;
     };
   }>("/api/homework-sessions", async (request, reply) => {
     const body = request.body;
-    if (!body?.learnerId || !body?.tenantId || !body?.subject) {
-      return reply.code(400).send({ error: "learnerId, tenantId, subject are required" });
+    if (!body?.learnerId || !body?.subject) {
+      return reply.code(400).send({ error: "learnerId, subject are required" });
     }
+    // Caller must own (or teach/care for) this learner; tenantId comes from
+    // the resolved learner row so a body.tenantId spoof is irrelevant.
+    const ownership = await requireLearnerAccess(db, request, reply, body.learnerId);
+    if (!ownership) return;
+
     const adaptation = body.profile
       ? adaptHomeworkForProfile(body.subject, body.topic, body.profile)
       : undefined;
@@ -63,7 +72,7 @@ export function registerHomeworkSessionRoutes(
     // limitation. The server boot refuses production startup without
     // a database, so this path is only ever reached in test/dev.
     const persisted = await persistHomeworkSessionStart(db, request, {
-      learnerId: body.learnerId,
+      learnerId: ownership.learnerId,
       subject: body.subject,
       topic: body.topic,
     });
@@ -75,8 +84,8 @@ export function registerHomeworkSessionRoutes(
     const session: HomeworkSessionRecord = {
       id: sessionId,
       assignmentId: persisted?.assignmentId,
-      learnerId: body.learnerId,
-      tenantId: body.tenantId,
+      learnerId: ownership.learnerId,
+      tenantId: ownership.tenantId,
       subject: body.subject,
       topic: body.topic,
       profile: body.profile,
@@ -90,8 +99,8 @@ export function registerHomeworkSessionRoutes(
     await emitHomeworkAudit({
       request,
       eventType: "HOMEWORK_SESSION_STARTED",
-      tenantId: body.tenantId,
-      learnerId: body.learnerId,
+      tenantId: ownership.tenantId,
+      learnerId: ownership.learnerId,
       resourceId: session.id,
       details: {
         subject: body.subject,
@@ -160,10 +169,12 @@ export function registerHomeworkSessionRoutes(
 
   app.get<{ Params: { learnerId: string } }>(
     "/api/homework-sessions/learner/:learnerId/recent",
-    async (request) => {
+    async (request, reply) => {
+      const ownership = await requireLearnerAccess(db, request, reply, request.params.learnerId);
+      if (!ownership) return;
       const sessions = db
-        ? await listHomeworkSessionStates(db, request.params.learnerId)
-        : Array.from(SESSIONS.values()).filter((s) => s.learnerId === request.params.learnerId);
+        ? await listHomeworkSessionStates(db, ownership.learnerId)
+        : Array.from(SESSIONS.values()).filter((s) => s.learnerId === ownership.learnerId);
       return { sessions };
     },
   );

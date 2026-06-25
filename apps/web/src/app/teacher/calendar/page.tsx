@@ -86,7 +86,7 @@ export default function TeacherCalendarPage() {
 
         {events.status === "loading" && <Loading label={tc("states.loading")} card={false} />}
         {events.status === "error" && (
-          <ErrorState onRetry={events.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />
+          <ErrorState onRetry={events.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
         )}
         {events.status === "success" && (
           <>

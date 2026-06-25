@@ -1,4 +1,6 @@
 import type { FastifyInstance } from "fastify";
+import { eq } from "drizzle-orm";
+import { learners } from "@aivo/db";
 import {
   generateRecommendations,
   type GenerateCandidatesInput,
@@ -36,9 +38,29 @@ export function registerCandidateRoutes(app: FastifyInstance, deps: CandidateRou
       // service-to-service callers (tutor-svc, learning-svc) forward the
       // learner's tenantId via the same path. If we see neither, refuse —
       // recommendation generation must never happen without a tenant.
-      const tenantId = (request as any).auth?.tenantId ?? (body as any).tenantId ?? null;
+      const ctx = request.enterpriseContext;
+      const tenantId =
+        ctx?.tenant?.tenantId ?? (request as any).auth?.tenantId ?? (body as any).tenantId ?? null;
       if (!tenantId) {
         return reply.code(400).send({ error: "tenantId is required (auth context or body)" });
+      }
+      // Tenant ownership: a recommendation request must target a learner in
+      // the caller's tenant unless the caller is platform_admin (which the
+      // internal-service-token resolves to). Without this, a teacher in
+      // tenant A could mint pending recommendations against any learner in
+      // tenant B and notify the wrong guardian.
+      const isPlatform = ctx?.actorRole === "platform_admin";
+      if (deps.db && !isPlatform) {
+        const [row] = (await (deps.db as any)
+          .select({ tenantId: learners.tenantId })
+          .from(learners)
+          .where(eq(learners.id, body.learnerId))) as Array<{ tenantId: string }>;
+        if (!row) {
+          return reply.code(404).send({ error: "Learner not found" });
+        }
+        if (row.tenantId !== tenantId) {
+          return reply.code(403).send({ error: "Learner does not belong to caller tenant" });
+        }
       }
       // Static support candidates + dynamic progression candidates
       // (upward delivery-level change, rebaseline). Progression candidates

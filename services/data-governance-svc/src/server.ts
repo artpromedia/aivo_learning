@@ -5,7 +5,7 @@ import { installAuditing } from "@aivo/audit-client";
 import { registerEnterpriseAuthHook } from "@aivo/enterprise-core";
 import { registerObservabilityPlugin } from "@aivo/observability";
 import { registerExportRoutes } from "./routes/exports.js";
-import { registerDeletionRoutes } from "./routes/deletion-requests.js";
+import { initDeletionStoreFromDb, registerDeletionRoutes } from "./routes/deletion-requests.js";
 import { initDpaStoreFromDb, registerDpaRoutes } from "./routes/dpa.js";
 import { initDsarStoreFromDb } from "./services/dsar-store.js";
 import { initCatalogStoreFromDb } from "./services/catalog-store.js";
@@ -43,9 +43,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   initDpaStoreFromDb(db);
   initDsarStoreFromDb(db);
   initCatalogStoreFromDb(db);
+  initDeletionStoreFromDb(db);
 
-  registerExportRoutes(app);
-  registerDeletionRoutes(app);
+  registerExportRoutes(app, db);
+  registerDeletionRoutes(app, db);
   registerDpaRoutes(app);
   registerRetentionRoutes(app);
   // Sprint 5 — Compliance Console.

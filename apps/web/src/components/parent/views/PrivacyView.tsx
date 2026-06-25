@@ -10,9 +10,9 @@ export function PrivacyView() {
   const t = useTranslations("parent.privacy");
 
   const cards = [
-    { key: "consent", icon: ShieldCheck, tint: "bg-primary/10 text-primary" },
-    { key: "export", icon: Download, tint: "bg-sky-50 text-sky-600" },
-    { key: "delete", icon: Trash2, tint: "bg-red-50 text-error" },
+    { key: "consent", icon: ShieldCheck, tint: "bg-primary/10 text-primary", href: "/parent/privacy/consent" },
+    { key: "export", icon: Download, tint: "bg-sky-50 text-sky-600", href: "/parent/privacy/export" },
+    { key: "delete", icon: Trash2, tint: "bg-red-50 text-error", href: "/parent/privacy/delete" },
   ] as const;
 
   const policies = t.raw("policies") as { name: string; desc: string; version: string }[];
@@ -24,10 +24,10 @@ export function PrivacyView() {
       <p className="mt-1 text-[15px] text-muted">{t("subtitle")}</p>
 
       <div className="mt-5 grid gap-3.5 md:grid-cols-3">
-        {cards.map(({ key, icon: Icon, tint }) => (
+        {cards.map(({ key, icon: Icon, tint, href }) => (
           <Link
             key={key}
-            href="/parent/privacy"
+            href={href}
             className="block rounded-[16px] border border-default bg-card p-[18px] text-left shadow-card transition-shadow hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <div className="mb-2.5 flex items-center gap-2.5">

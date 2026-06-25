@@ -11,10 +11,7 @@ import { relativeTime } from "@/lib/time";
 import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
-
-const LEARNER = "liam";
-const LEARNER_NAME = "Liam";
-const INVITER = "Sarah";
+import { useCaregiverScope } from "./CaregiverScope";
 
 const FEED_EMOJI: Record<ActivityEvent["kind"], { emoji: string; bg: string }> = {
   lesson: { emoji: "📚", bg: "bg-emerald-50" },
@@ -31,9 +28,13 @@ export function CaregiverHome({ name }: { name: string }) {
   const tca = useTranslations("caregiver");
   const tc = useTranslations("common");
   const { toast } = useToast();
-  const engagement = useResult(() => api.getLearnerEngagement(LEARNER), []);
-  const mastery = useResult(() => api.getMasteryMap(LEARNER), []);
-  const feed = useResult(() => api.getActivityFeed(LEARNER), []);
+  const { activeLearnerId, activeLearner, invitingParentName } = useCaregiverScope();
+  const learnerId = activeLearnerId ?? "";
+  const learnerName = activeLearner ? `Learner ${activeLearner.learnerId.slice(0, 8)}…` : tc("aLearner");
+  const inviterName = invitingParentName ?? tc("aLearner");
+  const engagement = useResult(() => api.getLearnerEngagement(learnerId), [learnerId]);
+  const mastery = useResult(() => api.getMasteryMap(learnerId), [learnerId]);
+  const feed = useResult(() => api.getActivityFeed(learnerId), [learnerId]);
 
   const [cheerSent, setCheerSent] = React.useState(false);
   const cheers = t.raw("cheers") as string[];
@@ -41,7 +42,7 @@ export function CaregiverHome({ name }: { name: string }) {
   const sendCheer = (cheer: string) => {
     setLastCheer(cheer);
     setCheerSent(true);
-    toast(t("cheerSent", { learner: LEARNER_NAME }), { tone: "success" });
+    toast(t("cheerSent", { learner: learnerName }), { tone: "success" });
     window.setTimeout(() => setCheerSent(false), 2600);
   };
 
@@ -59,15 +60,15 @@ export function CaregiverHome({ name }: { name: string }) {
         <ShieldCheck className="mt-0.5 size-[18px] shrink-0 text-amber-700" aria-hidden />
         <div>
           <div className="text-[13px] font-extrabold text-amber-800">{tca("accessTitle")}</div>
-          <div className="text-[12.5px] text-amber-900/80">{tca("accessBody", { inviter: INVITER, learner: LEARNER_NAME })}</div>
+          <div className="text-[12.5px] text-amber-900/80">{tca("accessBody", { inviter: inviterName, learner: learnerName })}</div>
         </div>
       </div>
 
       <h1 className="font-heading text-[30px] font-bold text-ink">{t("greeting", { name })}</h1>
-      <p className="mt-1 text-[15px] text-muted">{t("subtitle", { learner: LEARNER_NAME })}</p>
-      <p className="mt-1.5 max-w-2xl text-[14px] leading-relaxed text-muted">{t("intro", { learner: LEARNER_NAME, inviter: INVITER })}</p>
+      <p className="mt-1 text-[15px] text-muted">{t("subtitle", { learner: learnerName })}</p>
+      <p className="mt-1.5 max-w-2xl text-[14px] leading-relaxed text-muted">{t("intro", { learner: learnerName, inviter: inviterName })}</p>
 
-      <h2 className="mb-3 mt-6 text-xs font-extrabold uppercase tracking-[0.1em] text-muted-faint">{t("glance", { learner: LEARNER_NAME })}</h2>
+      <h2 className="mb-3 mt-6 text-xs font-extrabold uppercase tracking-[0.1em] text-muted-faint">{t("glance", { learner: learnerName })}</h2>
       <div className="grid grid-cols-2 gap-3.5 xl:grid-cols-4">
         {kpis.map((k, i) => (
           <div key={k.key} className="rounded-[16px] border border-default bg-card p-[18px]">
@@ -86,10 +87,10 @@ export function CaregiverHome({ name }: { name: string }) {
               <span className="size-2 animate-pulse-soft rounded-full bg-emerald-500" /> {t("live")}
             </span>
           </div>
-          <p className="mb-2 text-[12.5px] text-muted">{t("liveSubtitle", { learner: LEARNER_NAME })}</p>
+          <p className="mb-2 text-[12.5px] text-muted">{t("liveSubtitle", { learner: learnerName })}</p>
           {feed.status === "loading" && <Loading label={tc("states.loading")} card={false} />}
           {feed.status === "error" && (
-            <ErrorState title={t("errorTitle", { learner: LEARNER_NAME })} onRetry={feed.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />
+            <ErrorState title={t("errorTitle", { learner: learnerName })} onRetry={feed.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
           )}
           {feed.status === "success" && (feed.data?.length ?? 0) === 0 && <p className="py-4 text-[13px] text-muted">{t("liveEmpty")}</p>}
           {feed.status === "success" && feed.data!.map((f) => {
@@ -125,7 +126,7 @@ export function CaregiverHome({ name }: { name: string }) {
           {cheerSent && (
             <div className="mt-3 flex animate-slide-in-up items-center gap-2 rounded-[11px] border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[13px] font-extrabold text-teal-700">
               <Check className="size-4" strokeWidth={2.4} aria-hidden />
-              {lastCheer ? `${lastCheer} · ${t("cheerSent", { learner: LEARNER_NAME })}` : t("cheerSent", { learner: LEARNER_NAME })}
+              {lastCheer ? `${lastCheer} · ${t("cheerSent", { learner: learnerName })}` : t("cheerSent", { learner: learnerName })}
             </div>
           )}
         </div>

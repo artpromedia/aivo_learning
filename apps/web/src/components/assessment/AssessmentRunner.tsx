@@ -74,7 +74,7 @@ export function AssessmentRunner({
     return (
       <div className="grid min-h-[60vh] place-items-center px-6">
         <div className="w-full max-w-md">
-          <ErrorState title={t("noLearnerTitle")} body={t("noLearnerBody")} onGetHelp={() => undefined} />
+          <ErrorState title={t("noLearnerTitle")} body={t("noLearnerBody")} />
         </div>
       </div>
     );
@@ -90,7 +90,7 @@ export function AssessmentRunner({
     return (
       <div className="grid min-h-[60vh] place-items-center px-6">
         <div className="w-full max-w-md">
-          <ErrorState onRetry={loaded.reload} onGetHelp={() => undefined} />
+          <ErrorState onRetry={loaded.reload} />
         </div>
       </div>
     );

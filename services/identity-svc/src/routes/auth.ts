@@ -635,6 +635,18 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       });
       await setSurfaceCookie(reply, user.role);
 
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: tenant.id,
+        userId: user.id,
+        eventType: "REGISTER",
+        resourceType: "user",
+        resourceId: user.id,
+        details: { role, email, tenantType: tenantSpec.type },
+        ipAddress:
+          req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+
       return {
         user: {
           id: user.id,
@@ -928,22 +940,50 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const db = (app as any).db;
 
       const genericError = "Invalid credentials";
+      const failureIp =
+        req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
+      const failureUa = (req.headers["user-agent"] as string) || null;
+
+      const emitDistrictLoginFailure = async (
+        userIdForRow: string | null,
+        tenantIdForRow: string | null,
+        reason: string,
+      ) => {
+        try {
+          await appendAudit(db, "audit_events", auditEvents, {
+            tenantId: tenantIdForRow,
+            userId: userIdForRow,
+            eventType: "ADMIN_LOGIN_FAILURE",
+            resourceType: "user",
+            resourceId: userIdForRow,
+            details: { email, reason },
+            ipAddress: failureIp,
+            userAgent: failureUa,
+          });
+        } catch {
+          // best-effort audit; never block login response on audit write
+        }
+      };
 
       const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
       if (!user || !user.passwordHash) {
+        await emitDistrictLoginFailure(null, null, "unknown_user");
         return reply.status(401).send({ error: genericError });
       }
 
       const validPw = await verifyPassword(user.passwordHash, password);
       if (!validPw) {
+        await emitDistrictLoginFailure(user.id, user.tenantId || null, "bad_password");
         return reply.status(401).send({ error: genericError });
       }
 
       if (!DISTRICT_ROLES.includes(user.role)) {
+        await emitDistrictLoginFailure(user.id, user.tenantId || null, "not_district_role");
         return reply.status(401).send({ error: genericError });
       }
 
       if (user.deactivatedAt) {
+        await emitDistrictLoginFailure(user.id, user.tenantId || null, "deactivated");
         return reply.status(401).send({ error: genericError });
       }
 
@@ -1003,6 +1043,17 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       });
       await setSurfaceCookie(reply, user.role);
 
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: user.tenantId || null,
+        userId: user.id,
+        eventType: "ADMIN_LOGIN_SUCCESS",
+        resourceType: "user",
+        resourceId: user.id,
+        details: { role: user.role, email: user.email },
+        ipAddress: clientIp,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+
       return {
         user: {
           id: user.id,
@@ -1048,6 +1099,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         .limit(1);
 
       let user;
+      let isNewGoogleRegistration = false;
       if (existingByGoogleId) {
         user = existingByGoogleId;
       } else {
@@ -1097,6 +1149,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
             })
             .returning();
           user = newUser;
+          isNewGoogleRegistration = true;
         }
       }
 
@@ -1145,6 +1198,18 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         maxAge: Math.floor(ttlMs / 1000),
       });
       await setSurfaceCookie(reply, user.role);
+
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: user.tenantId || null,
+        userId: user.id,
+        eventType: isNewGoogleRegistration ? "GOOGLE_REGISTER" : "GOOGLE_LOGIN",
+        resourceType: "user",
+        resourceId: user.id,
+        details: { email: user.email, role: user.role },
+        ipAddress:
+          req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
 
       return {
         user: {
@@ -1217,6 +1282,18 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         maxAge: Math.floor(ttlMs / 1000),
       });
       await setSurfaceCookie(reply, "LEARNER");
+
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: verified.learnerUser.tenantId || verified.learner.tenantId || null,
+        userId: verified.learnerUser.id,
+        eventType: "PIN_LOGIN_SUCCESS",
+        resourceType: "learner",
+        resourceId: verified.learner.id,
+        details: { parentId, learnerId },
+        ipAddress:
+          req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
 
       return {
         user: {
@@ -1525,6 +1602,21 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         .set({ usedAt: new Date() })
         .where(eq(passwordResetTokens.id, record.id));
       await db.delete(sessions).where(eq(sessions.userId, record.userId));
+
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: user.tenantId || null,
+        userId: user.id,
+        eventType: "PASSWORD_RESET_COMPLETED",
+        resourceType: "user",
+        resourceId: user.id,
+        details: { email: user.email },
+        ipAddress:
+          request.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() ||
+          request.ip ||
+          null,
+        userAgent: (request.headers["user-agent"] as string) || null,
+      });
+
       return { ok: true };
     },
   );
@@ -1568,6 +1660,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       // Idempotent: flip the flag (no-op if already true) and burn the token so
       // the link can't be replayed. Both updates are safe to repeat.
+      const wasAlreadyVerified = !!user.emailVerified;
       if (!user.emailVerified) {
         await db
           .update(users)
@@ -1578,6 +1671,22 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         .update(emailVerificationTokens)
         .set({ usedAt: new Date() })
         .where(eq(emailVerificationTokens.id, record.id));
+
+      if (!wasAlreadyVerified) {
+        await appendAudit(db, "audit_events", auditEvents, {
+          tenantId: user.tenantId || null,
+          userId: user.id,
+          eventType: "EMAIL_VERIFIED",
+          resourceType: "user",
+          resourceId: user.id,
+          details: { email: user.email },
+          ipAddress:
+            request.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() ||
+            request.ip ||
+            null,
+          userAgent: (request.headers["user-agent"] as string) || null,
+        });
+      }
 
       return { ok: true, email: user.email };
     },
@@ -2114,6 +2223,19 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         )
     `);
       await db.delete(sessions).where(eq(sessions.userId, payload.sub));
+
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: user.tenantId || null,
+        userId: user.id,
+        eventType: "PASSWORD_CHANGED",
+        resourceType: "user",
+        resourceId: user.id,
+        details: {},
+        ipAddress:
+          req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+
       return { success: true };
     },
   );
@@ -2148,6 +2270,19 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     }
     const db = (app as any).db;
     await db.delete(sessions).where(and(eq(sessions.id, req.params.id), eq(sessions.userId, payload.sub)));
+
+    await appendAudit(db, "audit_events", auditEvents, {
+      tenantId: payload.tenantId || null,
+      userId: payload.sub,
+      eventType: "SESSION_REVOKED",
+      resourceType: "session",
+      resourceId: req.params.id,
+      details: { scope: "single" },
+      ipAddress:
+        req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+      userAgent: (req.headers["user-agent"] as string) || null,
+    });
+
     return { revoked: true };
   });
 
@@ -2162,6 +2297,19 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     }
     const db = (app as any).db;
     await db.delete(sessions).where(eq(sessions.userId, payload.sub));
+
+    await appendAudit(db, "audit_events", auditEvents, {
+      tenantId: payload.tenantId || null,
+      userId: payload.sub,
+      eventType: "SESSION_REVOKED",
+      resourceType: "session",
+      resourceId: payload.sub,
+      details: { scope: "all" },
+      ipAddress:
+        req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+      userAgent: (req.headers["user-agent"] as string) || null,
+    });
+
     return { revoked: true };
   });
 
@@ -2207,6 +2355,19 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       await db.update(users).set(updates).where(eq(users.id, payload.sub));
       const [updated] = await db.select().from(users).where(eq(users.id, payload.sub)).limit(1);
+
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: updated.tenantId || null,
+        userId: updated.id,
+        eventType: "PROFILE_UPDATED",
+        resourceType: "user",
+        resourceId: updated.id,
+        details: { changed: Object.keys(updates) },
+        ipAddress:
+          req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+
       return {
         user: { id: updated.id, name: updated.name, email: updated.email, role: updated.role },
       };
@@ -2262,6 +2423,19 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       reply.clearCookie("refreshToken", { path: "/" });
       clearSurfaceCookie(reply);
+
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: user.tenantId || null,
+        userId: user.id,
+        eventType: "ACCOUNT_DELETED",
+        resourceType: "user",
+        resourceId: user.id,
+        details: { email: user.email, cascadedLearners: userLearners.length },
+        ipAddress:
+          req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+
       return { success: true, deleted: true };
     },
   );
@@ -2300,6 +2474,18 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         app.log.error({ err: err.message, learnerId }, "Failed to delete learner");
         return reply.status(500).send({ error: "Failed to delete learner", detail: err.message });
       }
+
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: learner.tenantId || null,
+        userId: payload.sub,
+        eventType: "LEARNER_DELETED",
+        resourceType: "learner",
+        resourceId: learnerId,
+        details: { parentId: payload.sub },
+        ipAddress:
+          req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
 
       return { success: true, deletedLearnerId: learnerId };
     },
@@ -2569,6 +2755,21 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           .send({ error: "Failed to send verification code. Please try again." });
       }
 
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: user.tenantId || null,
+        userId: user.id,
+        eventType: "MFA_CODE_RESENT",
+        resourceType: "user",
+        resourceId: user.id,
+        details: {
+          resendCount: (existing?.resends ?? 0) + 1,
+          purpose: existing?.purpose || "login",
+        },
+        ipAddress:
+          req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+
       return { success: true, resendsRemaining: 2 - (existing?.resends ?? 0) };
     },
   );
@@ -2616,6 +2817,19 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           .send({ error: "Failed to send verification code. Please try again." });
       }
       const mfaToken = await signMfaToken(user.id, user.email!);
+
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: user.tenantId || null,
+        userId: user.id,
+        eventType: "MFA_ENABLE_INITIATED",
+        resourceType: "user",
+        resourceId: user.id,
+        details: { method: "email" },
+        ipAddress:
+          req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+
       return { success: true, mfaPending: true, mfaToken };
     },
   );
@@ -2686,6 +2900,24 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         .update(users)
         .set({ mfaEnabled: true, mfaMethod: "email" })
         .where(eq(users.id, payload.sub));
+
+      const [confirmedUser] = await db
+        .select({ id: users.id, tenantId: users.tenantId })
+        .from(users)
+        .where(eq(users.id, payload.sub))
+        .limit(1);
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: confirmedUser?.tenantId || null,
+        userId: payload.sub,
+        eventType: "MFA_ENABLED",
+        resourceType: "user",
+        resourceId: payload.sub,
+        details: { method: "email" },
+        ipAddress:
+          req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+
       return { success: true, mfaEnabled: true };
     },
   );
@@ -2730,6 +2962,19 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       if (!valid) return reply.status(400).send({ error: "Incorrect password" });
 
       await db.update(users).set({ mfaEnabled: false }).where(eq(users.id, user.id));
+
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: user.tenantId || null,
+        userId: user.id,
+        eventType: "MFA_DISABLED",
+        resourceType: "user",
+        resourceId: user.id,
+        details: { previousMethod: user.mfaMethod || null },
+        ipAddress:
+          req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+
       return { success: true, mfaEnabled: false };
     },
   );
@@ -3135,6 +3380,19 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         .where(and(eq(webauthnCredentials.id, id), eq(webauthnCredentials.userId, user.id)))
         .returning({ id: webauthnCredentials.id });
       if (!result.length) return reply.status(404).send({ error: "Credential not found" });
+
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: user.tenantId || null,
+        userId: user.id,
+        eventType: "MFA_WEBAUTHN_RELABELED",
+        resourceType: "webauthn_credential",
+        resourceId: id,
+        details: { label: String(label).slice(0, 120) },
+        ipAddress:
+          req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+
       return { success: true };
     },
   );

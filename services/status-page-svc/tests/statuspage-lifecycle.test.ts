@@ -132,4 +132,30 @@ describe("status-page incident lifecycle + public summary", () => {
     const identity = components.components.find((c: any) => c.id === "comp-identity");
     expect(identity.status).toBe("under_maintenance");
   });
+
+  it("refuses subscriber delete without platform-admin role and accepts with it", async () => {
+    // Create a subscriber (POST is self-serve / unauthenticated by design).
+    const created = await app.inject({
+      method: "POST",
+      url: "/api/statuspage/subscribers",
+      payload: { channel: "email", target: "ops@example.com" },
+    });
+    expect(created.statusCode).toBe(201);
+    const id = created.json().subscriber.id;
+
+    // Unauthenticated delete is refused.
+    const denied = await app.inject({
+      method: "DELETE",
+      url: `/api/statuspage/subscribers/${id}`,
+    });
+    expect(denied.statusCode).toBe(403);
+
+    // Platform admin succeeds.
+    const allowed = await app.inject({
+      method: "DELETE",
+      url: `/api/statuspage/subscribers/${id}`,
+      headers: ADMIN,
+    });
+    expect(allowed.statusCode).toBe(200);
+  });
 });

@@ -48,7 +48,19 @@ export default function BaselinePage() {
   const [stars, setStars] = React.useState(12);
   const [picked, setPicked] = React.useState<number | null>(null);
   const [done, setDone] = React.useState(false);
+  const [breaking, setBreaking] = React.useState(false);
   const responsesRef = React.useRef<Array<{ q: string; picked: string; correct: boolean }>>([]);
+
+  const takeBreak = async () => {
+    if (breaking) return;
+    setBreaking(true);
+    // Persist whatever the learner has answered so far so a "break" doesn't
+    // silently throw away their progress.
+    const responses = responsesRef.current;
+    const score = responses.filter((r) => r.correct).length;
+    if (learnerId && responses.length > 0) await api.submitBaseline(learnerId, { score, total: TOTAL, responses });
+    router.push("/parent/home");
+  };
 
   const q = QUESTIONS[Math.min(qi, TOTAL - 1)];
   const correctNow = picked !== null && q.opts[picked].correct;
@@ -116,8 +128,9 @@ export default function BaselinePage() {
           </div>
           <button
             type="button"
-            onClick={() => router.push("/parent/home")}
-            className="flex items-center gap-2 rounded-full bg-white px-[18px] py-2.5 text-[15px] font-bold text-primary shadow-[0_6px_18px_rgba(60,40,110,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            onClick={takeBreak}
+            disabled={breaking}
+            className="flex items-center gap-2 rounded-full bg-white px-[18px] py-2.5 text-[15px] font-bold text-primary shadow-[0_6px_18px_rgba(60,40,110,0.08)] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <Pause className="size-[17px]" aria-hidden /> {t("takeBreak")}
           </button>

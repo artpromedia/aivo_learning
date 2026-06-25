@@ -72,8 +72,18 @@ export function registerStoreRoutes(
   app.get(
     "/api/tutors/active/:userId",
     { schema: getTutorsActiveByUserIdSchema },
-    async (request) => {
+    async (request, reply) => {
       const { userId } = request.params as { userId: string };
+      const auth = (request as any).auth as { sub?: string; role?: string } | undefined;
+      // Prevent cross-user subscription enumeration: only the user
+      // themselves, platform/district admins, or trusted service callers
+      // may list someone's active tutor subscriptions.
+      const isOwner = auth?.sub === userId;
+      const isAdmin = auth?.role === "PLATFORM_ADMIN" || auth?.role === "DISTRICT_ADMIN";
+      const isService = auth?.role === "service";
+      if (!isOwner && !isAdmin && !isService) {
+        return reply.code(403).send({ error: "Forbidden" });
+      }
       const subs = await db
         .select()
         .from(tutorSubscriptions)

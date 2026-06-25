@@ -1,5 +1,6 @@
 import { and, arrayContains, eq, inArray } from "drizzle-orm";
 import { authorize, fail, guard, ok } from "@/server/core/http";
+import { appendAudit } from "@/server/core/audit";
 import { getDb } from "@/server/db/client";
 import { learners, iepProfiles } from "@/server/db/schema";
 import type { FunctioningLevel, Learner } from "@/lib/contracts/types";
@@ -126,6 +127,16 @@ export async function POST(req: Request) {
         guardianIds: [auth.actor.id],
       })
       .returning();
+
+    await appendAudit(db, {
+      tenantId: auth.actor.tenantId,
+      actorId: auth.actor.id,
+      actorRole: auth.actor.role,
+      action: "learner_created",
+      resource: `learner/${row.id}`,
+      subjectId: row.id,
+      details: { gradeBand: String(body?.grade ?? "") },
+    });
 
     return ok(toLearnerDto(row, false));
   });

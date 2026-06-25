@@ -98,6 +98,13 @@ function makeApp(opts: {
   composeParentNote?: (payload: Record<string, unknown>) => Promise<string | null>;
 }): FastifyInstance {
   const app = Fastify({ logger: false });
+  // Stub auth: tutor-svc's scope helpers gate on req.auth. The integration
+  // test simulates a trusted service-token caller (BFF/sibling service)
+  // so the orchestrator's downstream learner-mismatch check remains the
+  // assertion under test.
+  app.addHook("onRequest", async (req) => {
+    (req as any).auth = { sub: "service", role: "service", tenantId: "" };
+  });
   const script = [...opts.aiScript];
   registerAgentSessionRoutes(
     app,
