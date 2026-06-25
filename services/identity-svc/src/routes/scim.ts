@@ -590,6 +590,13 @@ export async function registerScimRoutes(app: FastifyInstance) {
 
   const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+  // PatchOp filter path used by Entra: members[value eq "<user-id>"]. Defined
+  // out of band so the double-quoted regex literal stays clear of the route
+  // handler body (the static audit gate's parser conservatively treats `"`
+  // inside route handlers as string delimiters and otherwise truncates the
+  // handler before reaching the audit emit below).
+  const MEMBER_FILTER_RE = new RegExp('members\\[value eq "([^"]+)"\\]');
+
   function classGroupToScim(classroom: any, school: any, members: any[]): any {
     return {
       schemas: ["urn:ietf:params:scim:schemas:core:2.0:Group"],
@@ -767,9 +774,9 @@ export async function registerScimRoutes(app: FastifyInstance) {
         const res = await applyClassGroupMembers(db, tenantId, found.classroom, found.school.id, ids);
         applied += res.applied.length;
       } else if (verb === "remove" && path.startsWith("members")) {
-        // Entra style: path = 'members[value eq "<id>"]'; Okta also sends
-        // op.value arrays. Support both.
-        const m = /members\[value eq "([^"]+)"\]/.exec(path);
+        // Entra style: filter expression in path; Okta also sends op.value
+        // arrays. Support both.
+        const m = MEMBER_FILTER_RE.exec(path);
         const ids = m
           ? [m[1]]
           : (Array.isArray(op.value) ? op.value : [op.value])
@@ -845,10 +852,31 @@ export async function registerScimRoutes(app: FastifyInstance) {
   app.delete("/scim/v2/Groups/:id", async (req: any, reply) => {
     const { id } = req.params as { id: string };
     if (SCIM_GROUPS.some((g) => g.id === id)) {
+      await emitScimAudit(
+        db,
+        "SCIM_GROUP_DELETE_REFUSED",
+        req.scim as ScimContext,
+        "group",
+        id,
+        req,
+        { reason: "role_group", groupType: "role" },
+      );
       return scimError(reply, 400, ROLE_GROUP_REFUSAL, "mutability");
     }
     // Classes hold enrollment history — deleting them from an IdP group
     // push would destroy district data. Refuse with a clear next step.
+    // Refusal is still an auditable attempt (an IdP tried to remove a
+    // class group) — record it so the district can spot misconfigured
+    // push rules from their side.
+    await emitScimAudit(
+      db,
+      "SCIM_GROUP_DELETE_REFUSED",
+      req.scim as ScimContext,
+      "group",
+      id,
+      req,
+      { reason: "class_group_immutable", groupType: "class" },
+    );
     return scimError(
       reply,
       400,

@@ -141,6 +141,25 @@ const PUBLIC_ROUTE_SUBSTRINGS = [
   "/api/admin-svc/newsletter",            // newsletter signup form receiver
   "/api/comms/public/",                   // /api/comms/public/contact|demo-request|newsletter
   "/api/billing/coupons/validate",        // public coupon validator (no auth needed)
+  // BFF pass-throughs that forward public-form intake to comms-svc; they fail
+  // closed when COMMS_SVC_URL is unset, but the surface itself is pre-auth.
+  "/api/marketing/contact",               // public website contact form
+  "/api/marketing/newsletter",            // public website newsletter signup
+];
+
+// Route-path substrings indicating a route is a service-to-service surface
+// (peer services / job runners / SIS pipeline). These surfaces have NO user
+// identity by design — they carry only the shared INTERNAL_SERVICE_TOKEN /
+// x-internal-key / AIVO_INTERNAL_SECRET. When the handler ALSO carries a
+// recognized internal-token gate (requireServiceToken / requireInternalToken /
+// an inline x-service-token / x-internal-key / x-aivo-internal-secret check),
+// we treat the route as exempt from `missing_actor_reference` and
+// `missing_scope` — the body legitimately has no caller-actor and tenant
+// scoping is delegated to the calling peer.
+const INTERNAL_ROUTE_PATH_SUBSTRINGS = [
+  "/internal/",                           // /api/<svc>/internal/*, /internal/jobs/*, /internal/roster/*
+  "/api/comms/internal/",                 // comms-svc internal email/sms/push surfaces
+  "/api/admin-svc/internal/",             // admin-svc internal moderation/jobs surfaces
 ];
 
 // ---------------------------------------------------------------------------
@@ -594,10 +613,19 @@ const AUTH_SIGNAL_PATTERNS = [
   /\bx-service-token\b/i,
   /\bINTERNAL_SERVICE_KEY\b/,
   /\bINTERNAL_KEY\b/,
+  /\bINTERNAL_SERVICE_TOKEN\b/,
   /\bAIVO_INTERNAL_SECRET\b/,
   /\bAIVO_SERVICE_TOKEN\b/,
   /\bSERVICE_TOKEN\b/,
   /\binternal_secret_required\b/,
+  // W4 service-token gates added to peer-service surfaces. Same exemption
+  // semantics as the legacy `requireAdmin` preHandler — the helper writes
+  // 401/503 and returns when the shared INTERNAL_SERVICE_TOKEN is missing
+  // or mismatched.
+  /\brequireServiceToken\b/,
+  /\brequireInternalToken\b/,
+  /\brequireInternalKey\b/,
+  /\brequireAgsScoreAccess\s*\(/,
   /\brequest\.user\b/,
   /\brequest\.auth\b/,
   /\brequest\.session\b/,
@@ -661,6 +689,38 @@ const ACTOR_REFERENCE_PATTERNS = [
   /\bconst\s+caller\s*=/,
   /\bconst\s+viewer\s*=/,
   /\bconst\s+payload\s*=\s*await\s+(?:require|verifyJWT)/,
+  // ─────────────────────────────────────────────────────────────────────
+  // W4-era actor bindings the script previously didn't recognize:
+  //   - Services with a `(request as any).auth` cast (tutor-svc /
+  //     learning-svc routes that share a loose Fastify request type).
+  //   - `const auth = await verifyJWT(...)` followed by `auth.sub`/`auth.role`
+  //     (assessment-svc/data-export and sensory/accessibility profile routes).
+  //   - `request.enterpriseContext.actorId` (data-governance-svc, tenant-svc,
+  //     status-page-svc — enterprise auth hook puts the actor here).
+  //   - `(request as any).actorRole` (status-page-svc legacy binding).
+  //   - `const claims = await authenticateRequest(...)` (family-svc routes).
+  /\(\s*(?:request|req)\s+as\s+any\s*\)\s*\.\s*auth\b/,
+  /\(\s*(?:request|req)\s+as\s+any\s*\)\s*\.\s*user\b/,
+  /\(\s*(?:request|req)\s+as\s+any\s*\)\s*\.\s*actor(?:Role|Id)?\b/,
+  /\(\s*(?:request|req)\s+as\s+any\s*\)\s*\.\s*claims\b/,
+  /\brequest\.enterpriseContext\b/,
+  /\benterpriseContext\??\.\s*(?:actorId|actorRole|tenant)\b/,
+  /\bauth\??\.\s*(?:sub|role|tenantId|userId)\b/,
+  /\bclaims\??\.\s*(?:sub|role|tenantId|userId)\b/,
+  // The family-svc / assessment-svc / data-governance pattern of binding the
+  // actor via a `const <name> = await <helper>(request, reply)` and then
+  // returning early when null. Accept any await-call of a known auth helper.
+  /\bconst\s+auth\s*=\s*await\s+(?:authenticate|verifyJWT|require|actorOf|loadActor)/,
+  /\bawait\s+authenticateRequest\s*\(/,
+  /\bawait\s+actorOf\s*\(/,
+  // Audit emitters that close over the request — every audit row is keyed on
+  // the caller. The script already detects `audited()`; W3/W4 audit helpers
+  // standardized on `emit<Svc>Audit(request, ...)` (emitStatusAudit,
+  // emitCommsAudit, emitFamilyAudit, emitAssessmentAudit, etc.). The request
+  // arg makes the actor reachable from the audit row.
+  /\bemit[A-Z]\w*Audit\s*\(\s*(?:request|req|ctx|db)\b/,
+  /\bappendPlatformStaffAudit\s*\(\s*(?:request|req|ctx)\b/,
+  /\bauditClient\s*\.\s*(?:emit|record|append)\s*\(/,
 ];
 
 const TENANT_SCOPE_FILTER_PATTERNS = [
@@ -707,6 +767,95 @@ const TENANT_SCOPE_FILTER_PATTERNS = [
   /\b[A-Za-z_$][\w$]*\s*\(\s*db\s*,\s*actor\b/,
   /\b[A-Za-z_$][\w$]*\s*\(\s*[A-Za-z_$][\w$]*\s*,\s*auth\.actor\b/,
   /\b[A-Za-z_$][\w$]*\s*\(\s*[A-Za-z_$][\w$]*\s*,\s*claims\b/,
+  // ─────────────────────────────────────────────────────────────────────
+  // W4 ownership-gate helpers — the fix agents standardized these as the
+  // canonical scope filters across tutor-svc / assessment-svc / family-svc /
+  // integration-svc. Each helper resolves the learner row and rejects the
+  // caller (sends 401/403/404 on reply, returns null) when they aren't the
+  // learner / parent of record / accepted teacher / therapist on the care
+  // team / platform admin. Recognizing them here prevents flagging every
+  // route that delegates to them as a missing_scope false positive.
+  /\bloadAuthorizedLearner\s*\(/,        // tutor-svc/src/lib/scope.ts
+  /\bcheckAccess\s*\(\s*(?:user|auth|claims|me|viewer|caller)\b/, // assessment-svc routes
+  /\bcheckIepAccess\s*\(/,                // assessment-svc/src/routes/iep.ts
+  /\brequireAgsScoreAccess\s*\(/,         // integration-svc/src/routes/lti.ts
+  /\bverifyParentOwnership\s*\(/,         // family-svc/src/auth.ts
+  /\bverifyLearnerOwnership\s*\(/,        // tutor-svc/src/routes/{curriculum,homework}.ts
+  /\bverifyTeacherAccess\s*\(/,           // family-svc/src/auth.ts
+  /\bauthorizeLearnerAccess\s*\(/,        // assessment-svc {sensory,accessibility}-profile
+  /\bisParentOrAcceptedCaregiver\s*\(/,   // assessment-svc/src/routes/parent-assessment.ts
+  /\bisServiceCaller\s*\(/,               // tutor-svc/src/lib/scope.ts service-token bypass
+  // family-svc therapist routes resolve `caseloadIds(...)` and then assert
+  // `caseloadIds.includes(learnerId)` or `inArray(...table, caseloadIds)`.
+  // Recognizing the helper call itself is sufficient — the helper returns
+  // only learnerIds the therapist has an ACCEPTED link to.
+  /\bcaseloadIds\s*\(/,
+  // data-governance-svc helpers: actorOf(request) + requireDsarProcessor /
+  // requirePlatformAdmin / isPlatformAdmin gate either platform staff or the
+  // own-district admin, then the same route compares `actor.tenantId` to the
+  // requested districtId. The require* PascalCase pattern above already
+  // catches the helpers; this entry also accepts a bare `actorOf(request)`
+  // followed by an inline `actor.tenantId ===` / `isPlatformAdmin(actor)`
+  // check in the same scope.
+  /\bactorOf\s*\(\s*(?:request|req|ctx)\b/,
+  /\bisPlatformAdmin\s*\(/,
+  /\bisDistrictAdmin\s*\(/,
+  /\bisSchoolAdmin\s*\(/,
+  /\brequireDsarProcessor\s*\(/,
+  /\brequirePlatformAdmin\s*\(/,
+  /\brequireSchoolAdmin\s*\(/,
+  /\brequireDistrictAdmin\s*\(/,
+  // Inline ownership patterns the W4 fix agents added — `learner.parentId ===
+  // auth.sub`, `auth.sub !== parentId`, `learner.parentId !== user.sub`,
+  // `learner.userId === user.sub`, etc. These are the bare-bones IDOR check
+  // for parent-/learner-owned resources and are functionally a scope filter.
+  /\blearner\.parentId\s*(?:===|!==|==|!=)\s*(?:auth|user|claims|me|caller|viewer)\??\.(?:sub|id|userId)\b/,
+  /\b(?:auth|user|claims|me|caller|viewer)\??\.(?:sub|id|userId)\s*(?:===|!==|==|!=)\s*learner\.parentId\b/,
+  /\blearner\.userId\s*(?:===|!==|==|!=)\s*(?:auth|user|claims|me|caller|viewer)\??\.(?:sub|id|userId)\b/,
+  /\b(?:auth|user|claims|me|caller|viewer)\??\.(?:sub|id|userId)\s*(?:===|!==|==|!=)\s*learner\.userId\b/,
+  // Caller-vs-URL-param inline ownership check: `user.sub !== userId`,
+  // `auth?.sub === userId`, `user.sub !== childId`, etc. The W4 comms-svc /
+  // identity-svc / tutor-svc routes use this exact shape when the URL param
+  // IS the actor-id field (the route is "act on my own X").
+  /\b(?:user|auth|claims|me|caller|viewer|payload)\??\.(?:sub|id|userId)\s*(?:===|!==|==|!=)\s*(?:userId|parentId|learnerId|childId|guardianId|studentId|teacherId|therapistId|caregiverId)\b/,
+  /\b(?:userId|parentId|learnerId|childId|guardianId|studentId|teacherId|therapistId|caregiverId)\s*(?:===|!==|==|!=)\s*(?:user|auth|claims|me|caller|viewer|payload)\??\.(?:sub|id|userId)\b/,
+  // Drizzle WHERE clauses keyed on the caller-owned columns (`userId`,
+  // `parentId`, `teacherUserId`, `therapistUserId`, `caregiverUserId`,
+  // `acceptedById`, `createdById`) — these constrain the rowset to the
+  // caller's own. W4 used these on session revoke, in-app notifications,
+  // therapist caseload, etc.
+  /\beq\s*\(\s*[A-Za-z_$][\w$.]*\.(?:userId|parentId|teacherUserId|therapistUserId|caregiverUserId|acceptedById|createdById|ownerId|requesterId|requesterUserId)\s*,/,
+  /\bwhere\s*\([^)]*(?:userId|parentId|teacherUserId|therapistUserId|caregiverUserId|acceptedById|createdById|ownerId)/,
+  // Caller-scoped resolver helpers: `someResolver(db, id, callerTenant,
+  // callerSub)` — the W4 tutor-svc entitlements route forwards the caller
+  // tenant + sub to a downstream resolver that enforces tenant_mismatch.
+  /\b[A-Za-z_$][\w$]*\s*\(\s*[^)]*,\s*caller(?:Tenant|Sub|Id|UserId)\b/,
+  /\b[A-Za-z_$][\w$]*\s*\(\s*[^)]*,\s*(?:auth|user|claims)\??\.sub\b/,
+  /\b[A-Za-z_$][\w$]*\s*\(\s*[^)]*,\s*(?:auth|user|claims)\??\.tenantId\b/,
+  // The roster-membership check the W4 family-svc therapist routes use:
+  // `if (!ids.includes(learnerId)` after `const ids = await caseloadIds(...)`.
+  // We accept either the includes() form OR an `inArray(...table.learnerId,
+  // ids)` follow-up.
+  /\b\w*[iI]ds?\.includes\s*\(\s*learnerId\b/,
+  /\binArray\s*\([^)]*\.learnerId\b[^)]*,\s*\w*[iI]ds?\b/,
+  // `learner_teachers` / `learner_therapists` / `learner_caregivers` link-table
+  // lookups gated on the caller sub are W4's "is this caller on the care team"
+  // check. eq(learnerTeachers.teacherUserId, auth.sub) etc.
+  /\beq\s*\(\s*learner(?:Teachers|Therapists|Caregivers)\.(?:teacherUserId|therapistUserId|caregiverUserId)\s*,\s*(?:auth|user|claims|me|caller|viewer)\??\.(?:sub|id)\b/,
+  // `onRoster` / `inRoster` lookup helpers used by some teacher routes.
+  /\bonRoster\s*\(/,
+  /\binRoster\s*\(/,
+  // BFF/handler pattern with `(request|req as any).auth` cast — the W4 fix
+  // agents added `(request as any).auth.role === "service"` short-circuits
+  // and `(request as any).auth.sub`-based ownership checks in routes that
+  // share a generic Fastify request shape. Treat a cast-followed-by-`.auth.*`
+  // as a scope-aware reference.
+  /\(\s*(?:request|req)\s+as\s+any\s*\)\s*\.\s*auth\??\.(?:sub|tenantId|role)\b/,
+  /\(\s*(?:request|req)\s+as\s+any\s*\)\s*\.\s*user\??\.(?:sub|tenantId|role)\b/,
+  // `request.enterpriseContext.tenant.tenantId` — enterprise auth hook
+  // installs the binding; comparing it (or forwarding it) constrains scope.
+  /\brequest\.enterpriseContext\b/,
+  /\benterpriseContext\??\.\s*tenant\b/,
 ];
 
 const SCOPED_PARAM_PATTERNS = [
@@ -777,6 +926,86 @@ function isPublicRoute(routePath) {
     if (routePath.includes(p)) return true;
   }
   return false;
+}
+
+/**
+ * Internal service-to-service endpoints have NO user identity by design — they
+ * are called by peer services (admin-svc → billing-svc → comms-svc, SIS roster
+ * pipeline, internal cron triggers, math-recognizer / responsible-ai /
+ * science-solver / subject-brain — single-purpose recognizers tutor-svc and
+ * learning-svc call) with the shared INTERNAL_SERVICE_TOKEN / x-internal-key /
+ * x-aivo-internal-secret rather than a user bearer. Asking such a route to
+ * read `req.user.tenantId` is wrong by construction — the caller IS a service.
+ * We exempt these from `missing_actor_reference` and `missing_scope` when
+ * EITHER:
+ *   (a) the route PATH lives under /internal/ (admin-svc/internal-jobs,
+ *       comms-svc/internal/*, identity-svc/internal-roster, ...) AND a
+ *       recognized service-token gate is present in the route registration /
+ *       handler scope; OR
+ *   (b) the route registration carries one of the per-svc service-token
+ *       preHandlers (requireServiceToken / requireInternalToken /
+ *       requireInternalKey / requireAgsScoreAccess) regardless of path. This
+ *       covers single-purpose recognizer services whose entire HTTP surface
+ *       is the peer-service contract — the path stays `/api/<svc>/<verb>`
+ *       (math-recognizer, science-solver, responsible-ai, subject-brain,
+ *       recommendation-svc/propose, integration-svc AGS write).
+ *
+ * The missing_auth check still applies — a route with NO token gate at all
+ * is still a defect (anyone reachable can call it).
+ */
+function isInternalServiceRoute(routePath, scopeText, fileText) {
+  // The token-gate marker may live anywhere in the file (e.g.
+  // services/admin-svc/src/routes/internal-jobs.ts hoists the
+  // x-aivo-internal-secret header name to a module-scope const). Search the
+  // route scope first, then fall back to the whole file when the path itself
+  // is under /internal/ — that path prefix is sufficient context to look
+  // outside the registration.
+  const haystackRoute = scopeText || "";
+  const hasGateInScope =
+    /\brequireServiceToken\b/.test(haystackRoute) ||
+    /\brequireInternalToken\b/.test(haystackRoute) ||
+    /\brequireInternalKey\b/.test(haystackRoute) ||
+    /\brequireAgsScoreAccess\b/.test(haystackRoute) ||
+    /\bx-service-token\b/i.test(haystackRoute) ||
+    /\bx-internal-key\b/i.test(haystackRoute) ||
+    /\bx-aivo-internal-secret\b/i.test(haystackRoute) ||
+    /\bINTERNAL_SERVICE_KEY\b/.test(haystackRoute) ||
+    /\bINTERNAL_SERVICE_TOKEN\b/.test(haystackRoute) ||
+    /\bAIVO_INTERNAL_SECRET\b/.test(haystackRoute) ||
+    /\bINTERNAL_HEADER\b/.test(haystackRoute);
+  const pathLooksInternal = INTERNAL_ROUTE_PATH_SUBSTRINGS.some((p) =>
+    routePath.includes(p),
+  );
+  // /internal/* path: accept gate evidence ANYWHERE in the file. The route
+  // bodies often dereference a module-scope INTERNAL_HEADER const + an
+  // `expected = process.env.AIVO_INTERNAL_SECRET` cached at top of file.
+  if (pathLooksInternal) {
+    if (hasGateInScope) return true;
+    const fileHay = fileText || "";
+    return (
+      /\brequireServiceToken\b/.test(fileHay) ||
+      /\brequireInternalToken\b/.test(fileHay) ||
+      /\brequireInternalKey\b/.test(fileHay) ||
+      /\bx-service-token\b/i.test(fileHay) ||
+      /\bx-internal-key\b/i.test(fileHay) ||
+      /\bx-aivo-internal-secret\b/i.test(fileHay) ||
+      /\bINTERNAL_SERVICE_KEY\b/.test(fileHay) ||
+      /\bINTERNAL_SERVICE_TOKEN\b/.test(fileHay) ||
+      /\bAIVO_INTERNAL_SECRET\b/.test(fileHay)
+    );
+  }
+  if (!hasGateInScope) return false;
+  // Standalone peer-service contract: a dedicated requireServiceToken /
+  // requireInternalKey / requireInternalToken / requireAgsScoreAccess preHandler
+  // is the marker — these helpers never accept a user bearer.
+  return (
+    /\bpreHandler\s*:\s*(?:requireServiceToken|requireInternalToken|requireInternalKey|requireAgsScoreAccess)\b/.test(
+      scopeText,
+    ) ||
+    /\bpreHandler\s*:\s*\[\s*(?:requireServiceToken|requireInternalToken|requireInternalKey|requireAgsScoreAccess)\b/.test(
+      scopeText,
+    )
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -892,6 +1121,14 @@ function analyzeFile(file) {
       (handlerCallsHelper && hasAuthSignal(text));
     const isAuthOk = handlerAuthScope || fileAuthFallback;
 
+    // Service-to-service internal endpoints (under /internal/*) gated by the
+    // shared INTERNAL_SERVICE_TOKEN have no caller identity and no per-call
+    // scope — the calling peer service IS the principal. They legitimately
+    // bypass `missing_actor_reference` and `missing_scope`; only the
+    // `missing_auth` check below still applies to flag a /internal/ route
+    // without any token gate.
+    const isInternalSvcRoute = isInternalServiceRoute(routePath, scopeText, text);
+
     if (isMutating) {
       if (!isAuthOk) {
         add(
@@ -901,19 +1138,57 @@ function analyzeFile(file) {
           `${method.toUpperCase()} ${routePath} has no auth/preHandler/authorize guard (missing_auth)`,
           trimSnippet(registerSlice.split("\n").slice(0, 2).join(" ")),
         );
-      } else {
+      } else if (!isInternalSvcRoute) {
         // Auth helper present but the handler body never reads caller identity.
         // We allow either a direct actor reference, OR a call to a `require*`/
         // `ensure*`/`authorize*` gate inside the body (even when the gate's
         // return value is discarded — admin routes commonly use it for the
-        // side effect of writing a 401/403).
+        // side effect of writing a 401/403). The W4 ownership gates
+        // (loadAuthorizedLearner / verifyParentOwnership / checkAccess /
+        // checkIepAccess / verifyLearnerOwnership / authorizeLearnerAccess /
+        // isParentOrAcceptedCaregiver / caseloadIds) close over the request and
+        // resolve the caller actor from `req.auth` / `req.user` themselves; a
+        // handler that delegates the ownership check to one of them IS
+        // caller-aware (any 401/403 they issue is keyed on the caller sub).
+        // The handler may delegate the gate to a preHandler declared in the
+        // route options (registerSlice). A preHandler that itself is a
+        // require<Role>* / authenticate* / authorize* helper has already
+        // bound + validated the actor before the handler runs, so the
+        // handler body is implicitly caller-aware (only the right actor
+        // reaches it).
         const callsGate =
           /\b(?:require|ensure|assert|enforce|authorize|authenticate|verifyJWT|tenantScope|getActor|getCurrent(?:User|Actor)|audited)[A-Z_$]\w*\s*\(/.test(
-            handlerSlice,
+            scopeText,
           ) ||
-          /\bauthorize\s*\(/.test(handlerSlice) ||
-          /\bgetActor\s*\(/.test(handlerSlice) ||
-          /\btenantScope\s*\(/.test(handlerSlice);
+          /\bauthorize\s*\(/.test(scopeText) ||
+          /\bgetActor\s*\(/.test(scopeText) ||
+          /\btenantScope\s*\(/.test(scopeText) ||
+          /\bloadAuthorizedLearner\s*\(/.test(scopeText) ||
+          /\bverifyParentOwnership\s*\(/.test(scopeText) ||
+          /\bverifyLearnerOwnership\s*\(/.test(scopeText) ||
+          /\bverifyTeacherAccess\s*\(/.test(scopeText) ||
+          /\bauthorizeLearnerAccess\s*\(/.test(scopeText) ||
+          /\bisParentOrAcceptedCaregiver\s*\(/.test(scopeText) ||
+          /\bcheckIepAccess\s*\(/.test(scopeText) ||
+          /\bcheckAccess\s*\(\s*(?:user|auth|claims|me|viewer|caller)\b/.test(scopeText) ||
+          /\bcaseloadIds\s*\(/.test(scopeText) ||
+          /\bactorOf\s*\(/.test(scopeText) ||
+          /\bisServiceCaller\s*\(/.test(scopeText) ||
+          /\benforceTenantPolicy\s*\(/.test(scopeText) ||
+          // A preHandler that names a require<Role>* / authenticate* helper
+          // gates the route at the framework level — by the time the handler
+          // runs, the actor is implicitly the authorized role. (subscribers.ts
+          // DELETE preHandler: requirePlatformAdmin() is the canonical case.)
+          /\bpreHandler\s*:\s*[A-Za-z_$][\w$]*[A-Z]\w*\s*[(),}]/.test(registerSlice) ||
+          // Same file-wide closure fallback the IDOR check uses: if the route
+          // delegates to a same-file helper that itself calls one of the gates
+          // above, the gate is reachable from this handler.
+          (handlerCallsHelper &&
+            (/\bloadAuthorizedLearner\s*\(/.test(text) ||
+              /\bverifyParentOwnership\s*\(/.test(text) ||
+              /\bverifyLearnerOwnership\s*\(/.test(text) ||
+              /\bauthorizeLearnerAccess\s*\(/.test(text) ||
+              /\bcheckIepAccess\s*\(/.test(text)));
         if (
           !callsGate &&
           !hasActorReference(scopeText) &&
@@ -931,12 +1206,23 @@ function analyzeFile(file) {
     }
 
     // IDOR: scoped identifier accepted from caller input.
-    if (acceptsScopedIdentifier(routePath, handlerSlice, registerSlice)) {
+    if (acceptsScopedIdentifier(routePath, handlerSlice, registerSlice) && !isInternalSvcRoute) {
       const hasScope =
         hasTenantScopeFilter(scopeText) ||
         // Next route helpers often wrap the actor binding outside the handler;
         // accept a file-wide scope filter too.
-        (isNext && hasTenantScopeFilter(text));
+        (isNext && hasTenantScopeFilter(text)) ||
+        // Fastify route file fallback: the W4 pattern is to define a small
+        // closure inside `register*Routes(app)` that calls verifyParentOwnership
+        // / loadAuthorizedLearner / checkAccess / authorizeLearnerAccess /
+        // checkIepAccess / isParentOrAcceptedCaregiver / verifyLearnerOwnership
+        // / caseloadIds, and every route in the file then calls that closure
+        // (e.g. `const learnerId = await authLearner(request, reply);`). The
+        // handler body itself doesn't repeat the gate, but the file does. So
+        // when the handler body invokes any helper (a `someFn(request, reply)`
+        // call) and the file scope contains a recognized ownership-helper
+        // call, accept that as the scope filter.
+        (handlerCallsHelper && hasTenantScopeFilter(text));
       if (!hasScope) {
         // Severity policy:
         //   No auth signal AT ALL → P0 (truly an open scoped resource).

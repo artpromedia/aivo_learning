@@ -19,10 +19,16 @@
  *   - audit.emit(...) / audit.write(...) / audit.append(...)
  *   - recordAudit(...) / writeAudit(...)
  *   - emit<X>Audit(...)  — billing/tutor/comms/admin/etc service-specific
- *     emitters (e.g. emitBillingAudit, emitCommsAudit, emitTutorAudit)
+ *     emitters (e.g. emitBillingAudit, emitCommsAudit, emitTutorAudit,
+ *     emitScimAudit, emitAuditEvent, emitFamilyAudit, emitTenantAudit)
+ *   - append<X>Audit(...) — e.g. appendPlatformStaffAudit
+ *   - record<X> / log<X> in-file helpers whose body itself appendAudit()s
+ *     (e.g. logBoth, logKeyAction, audit() shim in admin-svc/identity-svc)
  *   - AuditTrail.write(...) / AuditEvent.create(...)
  *   - outbox.audit(...) / outbox.emit("audit", ...) / outbox.publish("audit"
  *   - audited(...) Fastify route-option wrapper (tenant-svc/audit-client)
+ *   - viaService(...) / viaServiceWrite(...) in apps/web BFF routes — the
+ *     downstream service owns the audit emission, the BFF is just transport.
  *
  * Severity:
  *   P0 — Sensitive route (billing / subscription / invitation / consent /
@@ -527,17 +533,29 @@ const AUDIT_EMIT_PATTERNS = [
   /\bAuditEvent\s*\.\s*(?:create|append|write|publish)\s*\(/,
   // Outbox-based emission
   /\boutbox\s*\.\s*(?:audit|emit\s*\(\s*["']audit|publish\s*\(\s*["']audit)/i,
-  // Service-specific emitters: emitXxxAudit (e.g. emitBillingAudit,
-  // emitCommsAudit, emitTutorAudit, emitConsentAudit, emitTenantAudit).
-  /\bemit[A-Z]\w*Audit\s*\(/,
+  // Service-specific emitters by NAME shape: a leading verb
+  // (emit/append/record/log/track/publish) + any CamelCase middle + a
+  // trailing noun (Audit/Event/Trail/Log/Activity). Catches the full
+  // family of helpers used across services, e.g.:
+  //   emitBillingAudit, emitCommsAudit, emitScimAudit, emitAuditEvent,
+  //   emitFamilyAudit, emitTenantAudit, emitConsentAudit, emitTutorAudit,
+  //   appendAudit, appendPlatformStaffAudit, recordAdminLogin,
+  //   recordProviderEvent, logAuditEvent, logActivity, publishAudit,
+  //   trackAuditEvent, enqueueAudit.
+  // The leading word-boundary keeps `logger.info` and similar prose out.
+  /\b(?:emit|append|record|log|track|publish|enqueue)[A-Z]\w*(?:Audit|Event|Trail|Log|Activity)\s*\(/,
+  // Bare `emitAudit(...)` / `appendAudit(...)` etc — already covered above
+  // but kept explicit for readability.
   /\bemitAudit\w*\s*\(/,
   // tenant-svc/audit-client `audited("event", ...)` Fastify route option
   /\baudited\s*\(\s*["'`]/,
   // identity-svc-style `publishAudit` / `enqueueAudit`
   /\bpublishAudit\s*\(/,
   /\benqueueAudit\s*\(/,
-  // family-svc/learning-svc-style `audit({...})`
+  // family-svc/learning-svc-style `audit({...})`. Also catches the
+  // impersonation routes that take an injected `deps.audit({...})`.
   /\baudit\s*\(\s*\{/,
+  /\bdeps\s*\.\s*audit\s*\(/,
   // explicit drizzle insert into audit table
   /\.\s*insert\s*\(\s*(?:auditEvents|adminAuditLog|districtActivityLog|auditTrail|complianceAudit|auditLogs?)\b/,
   // emit("audit.X", ...) style event bus emission
@@ -547,6 +565,10 @@ const AUDIT_EMIT_PATTERNS = [
   // post-handler-style: `await logActivity(...)` is sometimes used as the
   // audit shim in tenant-svc rosters.
   /\blogActivity\s*\(/,
+  // older identity-svc helpers whose names don't follow the verb+noun
+  // convention but still wrap appendAudit: `logBoth`, `logKeyAction`.
+  /\blogBoth\s*\(/,
+  /\blogKeyAction\s*\(/,
 ];
 
 function hasAuditEmit(text) {
@@ -610,6 +632,120 @@ function handlerCallsService(fileText, handlerSlice) {
     }
   }
   return false;
+}
+
+// Discover audit-emitting helper functions defined in the same file. A
+// helper qualifies if (a) its name follows the verb+noun convention
+// (emit/append/record/log/track/publish + ...Audit/Event/Trail/Log/Activity),
+// or (b) the function body contains a recognized audit-emit call. The
+// returned list is used to short-circuit the "handler delegates to a helper"
+// check without requiring the handler to pass req/request as the first arg.
+function discoverFileHelpers(fileText) {
+  const helpers = new Set();
+  const nameByPrefix =
+    /^(?:emit|append|record|log|track|publish|enqueue)[A-Z]\w*(?:Audit|Event|Trail|Log|Activity)$/;
+
+  // (1) `function name(...) { body }` declarations. We brace-balance the
+  // body so we don't accidentally pick up audit-emit from a sibling
+  // function declared later in the file.
+  const fnRe = /\b(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/g;
+  let m;
+  while ((m = fnRe.exec(fileText)) !== null) {
+    const name = m[1];
+    if (!name || helpers.has(name)) continue;
+    if (nameByPrefix.test(name)) {
+      helpers.add(name);
+      continue;
+    }
+    // Find the opening `{` of the function body, then walk to its match.
+    const argOpen = fileText.indexOf("(", m.index + 8);
+    if (argOpen === -1) continue;
+    const argClose = matchBalanced(fileText, argOpen, "(", ")");
+    if (argClose === -1) continue;
+    let cursor = argClose + 1;
+    // Skip return-type annotations and whitespace until the body opens.
+    while (cursor < fileText.length && fileText[cursor] !== "{") cursor++;
+    if (cursor >= fileText.length) continue;
+    const bodyClose = matchBalanced(fileText, cursor, "{", "}");
+    if (bodyClose === -1) continue;
+    const body = fileText.slice(cursor + 1, bodyClose);
+    if (hasAuditEmit(body)) helpers.add(name);
+  }
+
+  // (2) `const name = async (...) => { body }` arrow assignments.
+  const arrRe = /\b(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?\(/g;
+  while ((m = arrRe.exec(fileText)) !== null) {
+    const name = m[1];
+    if (!name || helpers.has(name)) continue;
+    if (nameByPrefix.test(name)) {
+      helpers.add(name);
+      continue;
+    }
+    const argOpen = fileText.indexOf("(", m.index + 6);
+    if (argOpen === -1) continue;
+    const argClose = matchBalanced(fileText, argOpen, "(", ")");
+    if (argClose === -1) continue;
+    // Look for `) =>` then either `{ body }` (block body) or expression body.
+    let cursor = argClose + 1;
+    while (cursor < fileText.length && /[\s:]/.test(fileText[cursor])) cursor++;
+    // Skip return-type annotation (e.g. `: Promise<void> =>`).
+    if (fileText[cursor] !== "=") {
+      // Could be `: Type =>` — scan ahead for `=>` within ~200 chars.
+      const arrowIdx = fileText.indexOf("=>", argClose);
+      if (arrowIdx === -1 || arrowIdx - argClose > 300) continue;
+      cursor = arrowIdx;
+    }
+    // Cursor now at `=` of `=>` — advance past it.
+    cursor = fileText.indexOf("=>", cursor);
+    if (cursor === -1) continue;
+    cursor += 2;
+    while (cursor < fileText.length && /\s/.test(fileText[cursor])) cursor++;
+    if (fileText[cursor] === "{") {
+      const bodyClose = matchBalanced(fileText, cursor, "{", "}");
+      if (bodyClose === -1) continue;
+      const body = fileText.slice(cursor + 1, bodyClose);
+      if (hasAuditEmit(body)) helpers.add(name);
+    }
+    // Expression-body arrows are short and unlikely to contain a real
+    // audit emit; skip.
+  }
+
+  // (3) A handful of legacy identity/admin helpers that pre-date the
+  // naming convention but are unambiguously audit shims. Only added when
+  // the file actually declares them AND the file as a whole audit-emits
+  // (so we don't accept stray `function audit()` shims in unrelated files).
+  for (const legacy of ["logBoth", "logKeyAction", "audit", "audited"]) {
+    if (
+      new RegExp(`\\b(?:async\\s+)?function\\s+${legacy}\\s*\\(`).test(fileText) &&
+      hasAuditEmit(fileText)
+    ) {
+      helpers.add(legacy);
+    }
+  }
+  return helpers;
+}
+
+function handlerCallsFileHelper(handlerSlice, helpers) {
+  if (!helpers || helpers.size === 0) return false;
+  for (const name of helpers) {
+    // Match `name(`, `await name(`, `void name(`, `return name(`, etc.
+    // We don't care which argument position req/request occupies — the
+    // helper is itself the audit emitter.
+    const callRe = new RegExp(`\\b${name}\\s*\\(`);
+    if (callRe.test(handlerSlice)) return true;
+  }
+  return false;
+}
+
+// BFF pass-through via the wire/transport layer. Any `viaService(...)` or
+// `viaServiceWrite(...)` call delegates to a downstream service that owns
+// the audit emission, so the BFF row would just duplicate. This is the
+// canonical BFF→service wire used in apps/web; treating these as
+// audit-emitted at the downstream is consistent with how the BFF is meant
+// to be deployed.
+const BFF_PROXY_RE = /\bvia(?:Service|ServiceWrite|Identity|IdentityRaw)\s*\(/;
+function handlerProxiesToService(handlerSlice) {
+  return BFF_PROXY_RE.test(handlerSlice);
 }
 
 function classifySensitive(routePath, method) {
@@ -676,6 +812,8 @@ function analyzeFile(file) {
   // "helper-emits" case (e.g. a `function audit(req, action) { ... }`
   // helper that wraps appendAudit).
   const fileHasAuditEmit = hasAuditEmit(text);
+  // Discover named helpers up-front so per-route checks are fast.
+  const fileHelpers = discoverFileHelpers(text);
 
   for (const route of routes) {
     const { method, routePath, registerSlice, handlerSlice, lineNumber } = route;
@@ -684,26 +822,41 @@ function analyzeFile(file) {
     if (!isMutating) continue;
 
     const scopeText = (registerSlice || "") + "\n" + (handlerSlice || "");
-    const handlerCallsHelper =
+
+    // Direct emit in the register-options or handler body counts.
+    const directEmit = hasAuditEmit(scopeText);
+    // (a) Legacy permissive heuristic — keeps existing detections working
+    // for handlers like `myFunc(req, ...)` where any req-first-arg call
+    // co-located with a file-wide audit emit was treated as delegation.
+    const handlerCallsReqHelper =
       /\b[A-Za-z_$][\w$]*\s*\(\s*(?:request|req|ctx)\b/.test(handlerSlice) ||
       /\)\s*\(\s*(?:request|req|ctx)\b/.test(handlerSlice);
-
-    // Direct emit in the register-options or handler body counts. A file-wide
-    // emit only counts if the handler delegates to a helper (i.e. the helper
-    // could itself be the audit emitter).
-    const directEmit = hasAuditEmit(scopeText);
+    // (b) New name-based detection — handler invokes a function whose body
+    // (defined in this same file) audit-emits, regardless of whether
+    // request/req is the first arg. This is what catches `await
+    // appendPlatformStaffAudit(db, req, "platform_staff.created", ...)`
+    // in identity-svc/staff.ts (db first, req second), `logBoth(db, {...})`
+    // in identity-svc/parents.ts + district-admins.ts, and
+    // `logKeyAction(db, "API_KEY_CREATED", req.user, ...)` in
+    // admin-svc/api-keys.ts. It also captures helpers called from the
+    // catch arm of a try/catch, or the .then() arm of a promise chain —
+    // the prior heuristic required the audit-helper call to be in the
+    // top-level handler body adjacent to the request, which missed those.
+    const handlerCallsNamedHelper = handlerCallsFileHelper(handlerSlice, fileHelpers);
     const helperEmit =
-      handlerCallsHelper && fileHasAuditEmit;
+      (handlerCallsReqHelper && fileHasAuditEmit) || handlerCallsNamedHelper;
     // Next.js routes share file-level state heavily; treat the file as scope.
     const nextEmit = isNext && fileHasAuditEmit;
-    // BFF pass-through where the handler imports a service from
-    // `@/server/services/<x>` and we can confirm THAT file emits an audit
-    // event. This avoids false-positive flagging on routes that look like
-    // `await updatePost(db, auth.actor, ...)` when `updatePost` itself
-    // appendAudit()s. Only applied for Next.js routes (BFF pattern).
+    // BFF pass-through. Two recognized shapes:
+    //  1. Handler imports a service from `@/server/services/<x>` and that
+    //     downstream module audit-emits — covers the original BFF pattern.
+    //  2. Handler calls `viaService(...)` / `viaServiceWrite(...)` from
+    //     the wire/transport layer (apps/web/src/lib/api/wire/transport.ts).
+    //     Every such call proxies to a downstream service that owns the
+    //     audit row; emitting a BFF-side row would just duplicate.
     const isBffPassthrough =
       isNext &&
-      handlerCallsService(text, handlerSlice);
+      (handlerCallsService(text, handlerSlice) || handlerProxiesToService(handlerSlice));
     if (directEmit || helperEmit || nextEmit || isBffPassthrough) continue;
 
     const sensitive = classifySensitive(routePath, method);

@@ -3622,9 +3622,11 @@
       "body": "Monthly, practical tips on neurodiverse learning, sensory-friendly routines, and AIVO updates. No spam — unsubscribe anytime.",
       "placeholder": "you@email.com",
       "subscribe": "Subscribe",
+      "subscribing": "Subscribing…",
       "success": "You’re in! Welcome to the calm corner.",
       "privacy": "We care about your privacy. Read our Privacy Policy.",
-      "invalid": "Please enter a valid email address."
+      "invalid": "Please enter a valid email address.",
+      "errSubscribe": "We couldn’t subscribe you. Please try again."
     },
     "footer": {
       "tagline": "Empowering neurodiverse minds through calm, adaptive, and deeply personal AI learning experiences.",
@@ -5742,6 +5744,8 @@
         "errEmail": "Please enter a valid email address.",
         "errMessage": "Please add a short message.",
         "send": "Send message",
+        "sending": "Sending…",
+        "errSend": "We couldn’t send your message. Please try again.",
         "meta": {
           "title": "Contact AIVO Learning — Inquiries, Demos & Support",
           "description": "Contact AIVO Learning for general inquiries, school and district partnerships, demos, support, or privacy questions. We typically reply within one business day.",

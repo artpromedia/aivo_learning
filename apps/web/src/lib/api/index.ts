@@ -27,7 +27,6 @@ import type {
   BktSeries, AnalyticsEmitResult, GenerateItemsResult,
   AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
 } from "../contracts/types";
-import * as fx from "./fixtures";
 import { viaService, viaServiceWrite, fixtureFallbackEnabled } from "./wire/transport";
 import { apiUrl, authHeaders } from "./wire/base";
 import { adaptPlans, adaptSubscription, type PlanCatalogWire, type SubscriptionWire } from "./wire/billing";
@@ -108,11 +107,11 @@ export const listLearnersForParent = async (parentId: ID) => {
   return viaService<ParentDashboardWire, Learner[]>(
     "family", `/api/family/activity-feed/${encodeURIComponent(parentId)}`,
     (w) => adaptLearners(w, parentId),
-    () => resolve<Learner[]>(fx.learners.filter((l) => l.guardianIds.includes(parentId)), []));
+    () => resolve<Learner[]>([], []));
 };
 // Flipped → family-svc learner detail (real learner record).
 export const getLearner = (id: ID) =>
-  viaService<Learner, Learner | undefined>("family", `/api/family/learners/${encodeURIComponent(id)}/detail`, (w) => w, () => ok<Learner | undefined>(fx.learners.find((l) => l.id === id)));
+  viaService<Learner, Learner | undefined>("family", `/api/family/learners/${encodeURIComponent(id)}/detail`, (w) => w, () => ok<Learner | undefined>(undefined));
 /** Onboarding "Add learner" → creates a real, guardian-scoped learner record (web BFF/PGlite). */
 export const createLearner = (input: { firstName: string; lastName?: string; grade?: string; iep?: string }) =>
   call<Learner>("/api/parent/learners", { method: "POST", body: JSON.stringify(input) });
@@ -146,15 +145,17 @@ export const parentCanAccessLearner = async (parentId: ID, learnerId: ID): Promi
   return res;
 };
 // Flipped → family-svc composite engagement endpoint (exact shape match).
+const emptyEngagement = (id: ID): LearnerEngagement => ({ learnerId: id, currentStreakDays: 0, stars: 0, minutesToday: 0, lessonsToday: 0, week: [] });
+const emptyMastery = (id: ID): MasteryMap => ({ learnerId: id, overallPct: 0, deltaPct: 0, skills: [], bySubject: [] });
 export const getLearnerEngagement = (id: ID) =>
   viaService<LearnerEngagement, LearnerEngagement>(
     "family", `/api/family/learners/${encodeURIComponent(id)}/engagement`,
-    (w) => w, () => resolve<LearnerEngagement>(fx.engagement(id), fx.engagementEmpty(id)));
+    (w) => w, () => resolve<LearnerEngagement>(emptyEngagement(id), emptyEngagement(id)));
 // Flipped → family-svc composite mastery endpoint (brain_states.mastery_levels → MasteryMap).
 export const getMasteryMap = (id: ID) =>
   viaService<MasteryMap, MasteryMap>(
     "family", `/api/family/learners/${encodeURIComponent(id)}/mastery`,
-    (w) => w, () => resolve<MasteryMap>(fx.mastery(id), fx.masteryEmpty(id)));
+    (w) => w, () => resolve<MasteryMap>(emptyMastery(id), emptyMastery(id)));
 // Flipped → family-svc: real IEP goals (progress endpoint) + accommodations (profile endpoint).
 export const getIEPForLearner = async (id: ID): Promise<Result<IEP>> => {
   try {
@@ -169,7 +170,7 @@ export const getIEPForLearner = async (id: ID): Promise<Result<IEP>> => {
     ]);
     if (pr.status === 503) {
       return fixtureFallbackEnabled()
-        ? resolve<IEP>(fx.iep(id), fx.iepEmpty(id)) // local demo/dev → fixture
+        ? resolve<IEP>({ learnerId: id, updatedAt: "", goals: [], accommodations: [], acceptedAccommodations: [] }, { learnerId: id, updatedAt: "", goals: [], accommodations: [], acceptedAccommodations: [] }) // local demo/dev → empty shape
         : unavailable<IEP>("SERVICE_UNCONFIGURED", "Family IEP service is not configured.", "AIVO-SVC-503");
     }
     if (!pr.ok) return { status: "error", error: { code: `SVC_${pr.status}`, message: "family IEP request failed", ref: `AIVO-SVC-${pr.status}` } };
@@ -201,7 +202,7 @@ export const approveBrainClone = (id: ID) =>
 export const listLessonRuns = (id: ID) =>
   viaService<LessonRun[], LessonRun[]>(
     "family", `/api/family/learners/${encodeURIComponent(id)}/lesson-runs`,
-    (w) => w, () => resolve<LessonRun[]>(fx.lessonRuns(id), []));
+    (w) => w, () => resolve<LessonRun[]>([], []));
 // Composite dashboard read: engagement + mastery + lesson history in ONE call
 // (family-svc /dashboard), so the parent home makes a single round-trip instead
 // of three. Fallback composes the same fixtures the individual reads use.
@@ -211,8 +212,8 @@ export const getLearnerDashboard = (id: ID) =>
     "family", `/api/family/learners/${encodeURIComponent(id)}/dashboard`,
     (w) => w,
     () => resolve<LearnerDashboard>(
-      { engagement: fx.engagement(id), mastery: fx.mastery(id), lessonRuns: fx.lessonRuns(id) },
-      { engagement: fx.engagementEmpty(id), mastery: fx.masteryEmpty(id), lessonRuns: [] },
+      { engagement: emptyEngagement(id), mastery: emptyMastery(id), lessonRuns: [] },
+      { engagement: emptyEngagement(id), mastery: emptyMastery(id), lessonRuns: [] },
     ));
 
 // ---------- tutors ----------
@@ -453,9 +454,9 @@ export const patchAssessmentSection = (id: ID, section: string, data: unknown) =
 
 // ---------- messaging ---------- (flipped → comms-svc)
 export const listConversations = () =>
-  viaService<ThreadsWire, Conversation[]>("comms", "/api/comms/threads", adaptConversations, () => resolve<Conversation[]>(fx.conversations, []));
+  viaService<ThreadsWire, Conversation[]>("comms", "/api/comms/threads", adaptConversations, () => resolve<Conversation[]>([], []));
 export const listMessages = (cid: ID) =>
-  viaService<MessagesWire, Message[]>("comms", `/api/comms/threads/${encodeURIComponent(cid)}/messages`, adaptMessages, () => resolve<Message[]>(fx.messages(cid), []));
+  viaService<MessagesWire, Message[]>("comms", `/api/comms/threads/${encodeURIComponent(cid)}/messages`, adaptMessages, () => resolve<Message[]>([], []));
 // Flipped → comms-svc POST (real message persisted + returned).
 export const sendMessage = (cid: ID, body: string) =>
   viaServiceWrite<{ message: { id: string; senderUserId: string; body: string; createdAt: string } }, Message>(
@@ -466,7 +467,7 @@ export const sendMessage = (cid: ID, body: string) =>
 // ---------- reports ----------
 // Flipped → family-svc (reports derived from the learner's real data domains).
 export const listReports = (id: ID) =>
-  viaService<Report[], Report[]>("family", `/api/family/learners/${encodeURIComponent(id)}/reports`, (w) => w, () => resolve<Report[]>(fx.reports(id), []));
+  viaService<Report[], Report[]>("family", `/api/family/learners/${encodeURIComponent(id)}/reports`, (w) => w, () => resolve<Report[]>([], []));
 export const requestReport = (id: ID, type: string) =>
   viaServiceWrite<{ requested: boolean; runId?: string }, { requested: true }>(
     "reports", "/api/reports/request", { method: "POST", body: { learnerId: id, type } },
@@ -475,7 +476,7 @@ export const requestReport = (id: ID, type: string) =>
 // ---------- recommendations ----------
 // Flipped → family-svc (recommendations derived from real mastery signals).
 export const listRecommendations = (id: ID) =>
-  viaService<Recommendation[], Recommendation[]>("family", `/api/family/learners/${encodeURIComponent(id)}/recommendations`, (w) => w, () => resolve<Recommendation[]>(fx.recommendations(id), []));
+  viaService<Recommendation[], Recommendation[]>("family", `/api/family/learners/${encodeURIComponent(id)}/recommendations`, (w) => w, () => resolve<Recommendation[]>([], []));
 // Flipped → family-svc respond (parent-gated): APPROVED applies the effect to brain_states/learners
 // and flips the recommendation to APPLIED; DECLINED/ADJUSTED record the parent's decision. The
 // fail-closed teach gate (learning-svc canTeach) then reflects the new state. No longer a no-op.
@@ -508,7 +509,7 @@ export const respondToRecommendation = (
 // ---------- team & invites ----------
 // Flipped → family-svc collaboration (real care team + invite).
 export const listTeamMembers = (id: ID) =>
-  viaService<MembersWire, TeamMember[]>("family", `/api/family/collaboration/${encodeURIComponent(id)}/members`, adaptTeamMembers, () => resolve<TeamMember[]>(fx.team(id), []));
+  viaService<MembersWire, TeamMember[]>("family", `/api/family/collaboration/${encodeURIComponent(id)}/members`, adaptTeamMembers, () => resolve<TeamMember[]>([], []));
 export const sendInvite = (i: Partial<Invite>) =>
   viaServiceWrite<unknown, { sent: true }>(
     "family", `/api/family/collaboration/${encodeURIComponent(i.learnerId ?? "")}/invite/${i.role ?? "caregiver"}`,
@@ -525,7 +526,13 @@ export const revokeTeamMember = (learnerId: ID, kind: TeamMember["teamRole"], me
   viaServiceWrite<unknown, { revoked: true }>("family", `/api/family/collaboration/${encodeURIComponent(learnerId)}/member/${encodeURIComponent(memberId)}?memberType=${kind}`, { method: "DELETE" }, () => ({ revoked: true }), () => ok<{ revoked: true }>({ revoked: true }));
 // Flipped → family-svc invite-by-token.
 export const getInvite = (token: ID) =>
-  viaService<Invite, Invite>("family", `/api/family/collaboration/invite/${encodeURIComponent(token)}`, (w) => w, () => ok<Invite>(fx.invite(token)));
+  viaService<Invite, Invite>("family", `/api/family/collaboration/invite/${encodeURIComponent(token)}`, (w) => w, () => ok<Invite>({
+    id: token, learnerId: "", learnerName: "",
+    inviterName: "", inviterRole: "parent",
+    inviteeEmail: "", role: "caregiver",
+    permissions: [], status: "pending",
+    sentAt: "", expiresAt: "",
+  }));
 // Flipped → family-svc respond-by-token.
 export const respondToInvite = (token: ID, accept: boolean) =>
   viaServiceWrite<{ accepted: boolean }, { accepted: boolean }>("family", `/api/family/collaboration/invite/${encodeURIComponent(token)}/respond`, { method: "POST", body: { accept } }, (w) => w ?? { accepted: accept }, () => ok<{ accepted: boolean }>({ accepted: accept }));
@@ -533,10 +540,10 @@ export const respondToInvite = (token: ID, accept: boolean) =>
 // ---------- sessions / calendar ----------
 // Flipped → family-svc (learner sessions from lesson_sessions).
 export const listSessions = (id: ID) =>
-  viaService<Session[], Session[]>("family", `/api/family/learners/${encodeURIComponent(id)}/sessions`, (w) => w, () => resolve<Session[]>(fx.sessions(id), []));
+  viaService<Session[], Session[]>("family", `/api/family/learners/${encodeURIComponent(id)}/sessions`, (w) => w, () => resolve<Session[]>([], []));
 // Flipped → family-svc (learner sessions as calendar events).
 export const listCalendarEvents = (id: ID, _month: string) =>
-  viaService<CalendarEvent[], CalendarEvent[]>("family", `/api/family/learners/${encodeURIComponent(id)}/calendar`, (w) => w, () => resolve<CalendarEvent[]>(fx.calendar(id), []));
+  viaService<CalendarEvent[], CalendarEvent[]>("family", `/api/family/learners/${encodeURIComponent(id)}/calendar`, (w) => w, () => resolve<CalendarEvent[]>([], []));
 
 // ---------- billing ----------
 // Flipped to billing-svc via the BFF (M4 template). Falls back to fixtures when BILLING_SVC_URL is
@@ -544,10 +551,10 @@ export const listCalendarEvents = (id: ID, _month: string) =>
 export const getBilling = (tid: ID) =>
   viaService<SubscriptionWire, BillingState>(
     "billing", `/api/billing/subscription/${encodeURIComponent(tid)}`,
-    adaptSubscription, () => ok<BillingState>(fx.billing(tid)));
+    adaptSubscription, () => ok<BillingState>({ tenantId: tid, plan: "family", status: "active", renewsAt: "" }));
 export const listPlans = () =>
   viaService<PlanCatalogWire, BillingPlan[]>(
-    "billing", "/api/billing/plans", (w) => adaptPlans(w), () => ok<BillingPlan[]>(fx.plans));
+    "billing", "/api/billing/plans", (w) => adaptPlans(w), () => ok<BillingPlan[]>([]));
 export const listInvoices = (tid: ID) =>
   viaService<{ invoices: { id: string; status: string; amount: number; date: string | null; pdf?: string; url?: string }[] }, Invoice[]>(
     "billing", `/api/billing/invoices/${encodeURIComponent(tid)}`,
@@ -558,7 +565,7 @@ export const listInvoices = (tid: ID) =>
       status: iv.status === "paid" ? "paid" : iv.status === "void" || iv.status === "uncollectible" ? "failed" : "open",
       pdfUrl: iv.pdf ?? iv.url ?? undefined,
     })),
-    () => resolve<Invoice[]>(fx.invoices, []));
+    () => resolve<Invoice[]>([], []));
 // Flipped → billing-svc writes (cancel is real/no-Stripe; plan change is demo-mode, see service).
 export const changePlan = (tid: ID, plan: string) =>
   viaServiceWrite<unknown, { changed: true }>(
@@ -578,7 +585,7 @@ export const updatePaymentMethod = (tid: ID) =>
 
 // ---------- notifications / live ----------
 export const listNotifications = () =>
-  viaService<NotificationsWire, Notification[]>("comms", "/api/comms/in-app-notifications", adaptNotifications, () => resolve<Notification[]>(fx.notifications, []));
+  viaService<NotificationsWire, Notification[]>("comms", "/api/comms/in-app-notifications", adaptNotifications, () => resolve<Notification[]>([], []));
 
 export interface NotificationPreferences {
   email?: { enabled?: boolean; digest?: string; marketing?: boolean };
@@ -601,7 +608,7 @@ export const updateNotificationPreferences = (userId: ID, preferences: Notificat
     () => unavailable<{ updated: true }>("COMMS_SERVICE_UNCONFIGURED", "Notification preferences are unavailable.", "AIVO-COMMS-503"));
 // Flipped → family-svc (learner activity from milestones).
 export const getActivityFeed = (id: ID, _cursor?: string) =>
-  viaService<ActivityEvent[], ActivityEvent[]>("family", `/api/family/learners/${encodeURIComponent(id)}/activity`, (w) => w, () => resolve<ActivityEvent[]>(fx.activity(id), []));
+  viaService<ActivityEvent[], ActivityEvent[]>("family", `/api/family/learners/${encodeURIComponent(id)}/activity`, (w) => w, () => resolve<ActivityEvent[]>([], []));
 // PHASE-3: replace getActivityFeed polling with SSE/WebSocket subscription.
 
 // ---------- teacher (Step 9) ----------
@@ -611,14 +618,14 @@ export const getActivityFeed = (id: ID, _cursor?: string) =>
 // teacher id (an earlier `_tid` arg was vestigial and is removed; do not reintroduce it).
 // Flipped → family-svc teacher composite (learnerTeachers + mastery + IEP).
 export const getTeacherKpis = () =>
-  viaService<Kpi[], Kpi[]>("family", "/api/family/teacher/kpis", (w) => w, () => ok<Kpi[]>(fx.teacherKpis));
+  viaService<Kpi[], Kpi[]>("family", "/api/family/teacher/kpis", (w) => w, () => ok<Kpi[]>([]));
 export const listStudentsForTeacher = () =>
-  viaService<RosterStudent[], RosterStudent[]>("family", "/api/family/teacher/students", (w) => w, () => resolve<RosterStudent[]>(fx.students, []));
+  viaService<RosterStudent[], RosterStudent[]>("family", "/api/family/teacher/students", (w) => w, () => resolve<RosterStudent[]>([], []));
 // Flipped → family-svc teacher report composites (from the roster).
 export const getTeacherReportKpis = () =>
-  viaService<Kpi[], Kpi[]>("family", "/api/family/teacher/report-kpis", (w) => w, () => ok<Kpi[]>(fx.teacherReportKpis));
+  viaService<Kpi[], Kpi[]>("family", "/api/family/teacher/report-kpis", (w) => w, () => ok<Kpi[]>([]));
 export const listTeacherReports = () =>
-  viaService<Report[], Report[]>("family", "/api/family/teacher/reports", (w) => w, () => resolve<Report[]>(fx.teacherReports, []));
+  viaService<Report[], Report[]>("family", "/api/family/teacher/reports", (w) => w, () => resolve<Report[]>([], []));
 // Flipped → family-svc syllabus upload (real S3/Hetzner when configured, local dir in dev).
 export const uploadSyllabus = (name: string, contentBase64 = "JVBERi0xLjQK", contentType = "application/pdf") =>
   viaServiceWrite<unknown, { uploaded: true }>("family", "/api/family/teacher/syllabus", { method: "POST", body: { filename: name, contentBase64, contentType } }, () => ({ uploaded: true }), () => ok<{ uploaded: true }>({ uploaded: true }));
@@ -637,22 +644,13 @@ export const inviteParent = (input: { learnerId: string; parentEmail: string; no
 
 // Unified roster — district classroom enrollments + parent-invited learners, merged and
 // deduplicated by family-svc (source: classroom | parent_invite | both). This is the view
-// where the two onboarding tracks converge. Demo fallback derives source from the fixtures.
+// where the two onboarding tracks converge.
 export const listTeacherRoster = () =>
   viaService<TeacherRosterEntry[], TeacherRosterEntry[]>(
     "family",
     "/api/teacher/roster",
     (w) => w ?? [],
-    () =>
-      ok<TeacherRosterEntry[]>(
-        fx.students.map((s) => ({
-          learnerId: s.id,
-          learnerName: s.name,
-          source: s.provisioning === "parent" ? "parent_invite" : "classroom",
-          parentName: null,
-          parentEmail: null,
-        })),
-      ),
+    () => ok<TeacherRosterEntry[]>([]),
   );
 // Track 1 (district): a teacher adds a NEW student to their class and invites the parent in
 // one action → family-svc creates the learner (with a pending parent from parentEmail),
@@ -770,18 +768,18 @@ export const declineInvite = (token?: string) =>
 // ---------- therapist (Step 9) ----------
 // Flipped → family-svc therapist composite (learnerTherapists + mastery + IEP).
 export const getTherapistKpis = (_tid: ID) =>
-  viaService<Kpi[], Kpi[]>("family", "/api/family/therapist/kpis", (w) => w, () => ok<Kpi[]>(fx.therapistKpis));
+  viaService<Kpi[], Kpi[]>("family", "/api/family/therapist/kpis", (w) => w, () => ok<Kpi[]>([]));
 export const listTodaySessions = (_tid: ID) =>
-  viaService<RosterStudent[], RosterStudent[]>("family", "/api/family/therapist/caseload", (w) => w, () => resolve<RosterStudent[]>(fx.todaySessions, []));
+  viaService<RosterStudent[], RosterStudent[]>("family", "/api/family/therapist/caseload", (w) => w, () => resolve<RosterStudent[]>([], []));
 export const listCaseload = (_tid: ID) =>
-  viaService<RosterStudent[], RosterStudent[]>("family", "/api/family/therapist/caseload", (w) => w, () => resolve<RosterStudent[]>(fx.caseload, []));
+  viaService<RosterStudent[], RosterStudent[]>("family", "/api/family/therapist/caseload", (w) => w, () => resolve<RosterStudent[]>([], []));
 // Flipped → family-svc therapist composites (therapy_goals / therapy_sessions / caseload reports).
 export const listTherapyGoals = (clientId: ID) =>
-  viaService<IEPGoal[], IEPGoal[]>("family", `/api/family/therapist/goals/${encodeURIComponent(clientId)}`, (w) => w, () => resolve<IEPGoal[]>(fx.therapyGoals(clientId), []));
+  viaService<IEPGoal[], IEPGoal[]>("family", `/api/family/therapist/goals/${encodeURIComponent(clientId)}`, (w) => w, () => resolve<IEPGoal[]>([], []));
 export const listTherapySessions = (_tid: ID) =>
-  viaService<Session[], Session[]>("family", "/api/family/therapist/sessions", (w) => w, () => resolve<Session[]>(fx.therapySessions, []));
+  viaService<Session[], Session[]>("family", "/api/family/therapist/sessions", (w) => w, () => resolve<Session[]>([], []));
 export const listTherapistReports = (_tid: ID) =>
-  viaService<Report[], Report[]>("family", "/api/family/therapist/reports", (w) => w, () => resolve<Report[]>(fx.therapistReports, []));
+  viaService<Report[], Report[]>("family", "/api/family/therapist/reports", (w) => w, () => resolve<Report[]>([], []));
 // Flipped → family-svc write (adds a real IEP goal contribution).
 export const contributeToIep = (clientId: ID) =>
   viaServiceWrite<unknown, { contributed: true }>(
@@ -2149,3 +2147,12 @@ export const requestPinHelp = (learnerId: ID) =>
     "family", "/api/family/pin-gate/help-requested", { method: "POST", body: { learnerId } },
     () => ({ notified: true }),
     () => ok<{ notified: true }>({ notified: true }));
+
+// ---------- marketing (public website lead capture) ----------
+// Both routes are public (no session). The BFF forwards to comms-svc public endpoints which
+// persist the lead to contact_submissions; fails closed (503) in production when COMMS_SVC_URL
+// is unset so visitors aren't shown a fake "Sent" while the lead disappears.
+export const submitContactForm = (input: { name?: string; email: string; message: string; source?: string; hp?: string }) =>
+  call<{ success: boolean }>("/api/marketing/contact", { method: "POST", body: JSON.stringify(input) });
+export const submitNewsletterSignup = (input: { email: string; source?: string; hp?: string }) =>
+  call<{ success: boolean }>("/api/marketing/newsletter", { method: "POST", body: JSON.stringify(input) });

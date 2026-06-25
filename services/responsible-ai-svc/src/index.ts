@@ -13,7 +13,7 @@ export * from "./services/escalation-policy.js";
 export * from "./registry/types.js";
 export { resolveEffectivePolicy } from "./registry/policy-resolution.js";
 export { runEvalHarness } from "./registry/eval-harness.js";
-export { createSeededStore, getStore, resetStore } from "./registry/store.js";
+export { createSeededStore } from "./registry/store.js";
 export { createRaiGateway } from "./lib/rai-gateway.js";
 export type { RaiGateway, RaiGatewayOptions, RaiDecision } from "./lib/rai-gateway.js";
 

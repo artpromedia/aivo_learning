@@ -7,6 +7,12 @@ export interface MobileRouteParity {
   component: string;
 }
 
+/**
+ * Dynamic web segments are mirrored as literal "[paramName]" strings (e.g.
+ * "learners/[learnerId]/edit", "stage/[tutorId]", "resources/[slug]"). The
+ * literal brackets are deliberate — the mobile-parity audit uses them to
+ * confirm the deep-link contract carries every dynamic web route.
+ */
 export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRouteParity>> = {
   learner: {
     "": { mobileScreen: "home", component: "LearnerHome" },
@@ -26,6 +32,7 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     learners: { mobileScreen: "learners", component: "ParentHome" },
     "learners/[learnerId]": { mobileScreen: "learner-detail", component: "LearnerDetail" },
     "learners/[learnerId]/brain-profile": { mobileScreen: "learner-detail", component: "LearnerDetail" },
+    "learners/[learnerId]/edit": { mobileScreen: "learner-detail", component: "LearnerDetail" },
     "learners/[learnerId]/gradebook": { mobileScreen: "gradebook", component: "Gradebook" },
     "learners/[learnerId]/homework": { mobileScreen: "homework", component: "Homework" },
     "learners/[learnerId]/iep": { mobileScreen: "learner-detail", component: "LearnerDetail" },
@@ -46,9 +53,13 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
   },
   caregiver: {
     "": { mobileScreen: "home", component: "CaregiverHome" },
+    access: { mobileScreen: "access", component: "StandardPage" },
+    assignments: { mobileScreen: "assignments", component: "StandardPage" },
     calendar: { mobileScreen: "calendar", component: "ParentCalendar" },
+    goals: { mobileScreen: "goals", component: "StandardPage" },
     learners: { mobileScreen: "home", component: "CaregiverHome" },
     messages: { mobileScreen: "messages", component: "Messages" },
+    notifications: { mobileScreen: "notifications", component: "StandardPage" },
     progress: { mobileScreen: "progress", component: "GuardianProgress" },
     reports: { mobileScreen: "reports", component: "RoleReports" },
     resources: { mobileScreen: "resources", component: "Resources" },
@@ -72,9 +83,12 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
   },
   therapist: {
     "": { mobileScreen: "home", component: "TherapistHome" },
+    access: { mobileScreen: "access", component: "StandardPage" },
+    caseload: { mobileScreen: "clients", component: "TherapistHome" },
     clients: { mobileScreen: "clients", component: "TherapistHome" },
     goals: { mobileScreen: "goals", component: "TherapistGoals" },
     messages: { mobileScreen: "messages", component: "Messages" },
+    notes: { mobileScreen: "notes", component: "StandardPage" },
     reports: { mobileScreen: "reports", component: "RoleReports" },
     sessions: { mobileScreen: "sessions", component: "TherapistSessions" },
     settings: { mobileScreen: "settings", component: "Settings" },

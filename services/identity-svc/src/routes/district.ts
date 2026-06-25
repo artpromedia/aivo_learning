@@ -1626,6 +1626,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     "/api/district/sso/oidc/test",
     { schema: testDistrictSsoOidcSchema, preHandler: requireDistrictAdmin },
     async (req: any, reply: any) => {
+      const tid = req.tenantId;
       const body = (req.body || {}) as { issuer?: string; discoveryUrl?: string };
       if (!body.issuer && !body.discoveryUrl) {
         return reply.status(400).send({ error: "issuer or discoveryUrl is required" });
@@ -1638,6 +1639,34 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           clientId: "dry-run",
           enabled: true,
         } as any);
+        await appendAudit(db, "admin_audit_log", adminAuditLog, {
+          tenantId: tid,
+          action: "sso.oidc_discovery_test",
+          actorId: req.user.sub,
+          actorEmail: req.user.email,
+          actorRole: req.user.role,
+          onBehalfOfId: null,
+          resourceType: "sso_config",
+          resourceId: tid,
+          details: {
+            ok: true,
+            issuer: doc.issuer,
+            discoveryUrl: body.discoveryUrl || null,
+            requestedIssuer: body.issuer || null,
+          },
+          ipAddress: (req.headers["x-forwarded-for"] as string) || req.ip || null,
+          userAgent: req.headers["user-agent"] || null,
+        });
+        await logActivity(
+          db,
+          tid,
+          "sso.oidc_discovery_test",
+          req.user.sub,
+          req.user.name || req.user.email,
+          "sso_config",
+          tid,
+          { ok: true, issuer: doc.issuer },
+        );
         return {
           ok: true,
           issuer: doc.issuer,
@@ -1646,7 +1675,36 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           jwksUri: doc.jwks_uri,
         };
       } catch (err: any) {
-        return reply.status(422).send({ ok: false, error: String(err?.message ?? err) });
+        const detail = String(err?.message ?? err);
+        await appendAudit(db, "admin_audit_log", adminAuditLog, {
+          tenantId: tid,
+          action: "sso.oidc_discovery_test",
+          actorId: req.user.sub,
+          actorEmail: req.user.email,
+          actorRole: req.user.role,
+          onBehalfOfId: null,
+          resourceType: "sso_config",
+          resourceId: tid,
+          details: {
+            ok: false,
+            error: detail,
+            discoveryUrl: body.discoveryUrl || null,
+            requestedIssuer: body.issuer || null,
+          },
+          ipAddress: (req.headers["x-forwarded-for"] as string) || req.ip || null,
+          userAgent: req.headers["user-agent"] || null,
+        });
+        await logActivity(
+          db,
+          tid,
+          "sso.oidc_discovery_test",
+          req.user.sub,
+          req.user.name || req.user.email,
+          "sso_config",
+          tid,
+          { ok: false, error: detail },
+        );
+        return reply.status(422).send({ ok: false, error: detail });
       }
     },
   );

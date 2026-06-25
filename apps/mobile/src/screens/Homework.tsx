@@ -14,13 +14,36 @@ import { BackToHome } from "@mobile/components/LearnerBits";
 
 const CLOUD = require("@assets/cloud-coach.png");
 
+// Subject → default tutor sku — mirrors apps/web/src/components/learner/HomeworkHelperClient.tsx
+// so the mobile homework flow opens the same kind of learning-svc session per detected subject.
+const SUBJECT_TUTOR: Record<string, string> = {
+  math: "nova",
+  ela: "sage",
+  reading: "sage",
+  writing: "muse",
+  science: "spark",
+  history: "chrono",
+  coding: "pixel",
+  social_studies: "atlas",
+  arts: "cadence",
+  speech: "echo",
+  general: "nova",
+};
+function tutorForSubject(subject?: string): string {
+  if (!subject) return "nova";
+  return SUBJECT_TUTOR[subject.toLowerCase()] ?? "nova";
+}
+
 /**
  * Homework Helper — REAL: a photo (camera/library, base64) or typed text is sent to
- * api.uploadHomework (tutor-svc OCR→adapt), which creates an assignment; we then hand off to the
- * tutor stage to work through it together. Recent assignments come from api.listHomework.
+ * api.uploadHomework (tutor-svc OCR→adapt), which creates an assignment. We then open a
+ * real learning-svc session via api.startLessonSession (mirrors the web flow's
+ * tutor-stage handoff: web routes to /learner/stage/[tutorId] where useBeatRunner starts
+ * the session; mobile shares the same shell so we open the session here before navigating
+ * to the TutorStage screen). Recent assignments come from api.listHomework.
  */
 export function Homework({ tablet }: { tablet?: boolean }) {
-  const { setScreen, currentUser } = useApp();
+  const { setScreen, setStageTutor, currentUser } = useApp();
   const { theme, a11y } = useLearnerProfile();
   const learnerId = currentUser?.userId ?? "liam";
   const past = useData<HomeworkAssignment[]>(() => api.listHomework(learnerId), [learnerId], []);
@@ -30,17 +53,35 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   const [error, setError] = React.useState<string | null>(null);
   const secStyle = [s.secondary, { backgroundColor: theme.card, borderColor: theme.cardBorder, minHeight: a11y.hitTarget }];
 
-  const finish = (ok: boolean) => {
+  // Open a real learning-svc session bound to the assignment's subject, then hand off
+  // to the tutor stage. The session-id is persisted server-side; the stage's
+  // useBeatRunner picks up the next beat from there.
+  const handoff = async (assignment: HomeworkAssignment | undefined) => {
+    const tutorId = tutorForSubject(assignment?.detectedSubject ?? assignment?.subject);
+    setStageTutor(tutorId);
+    const session = await api.startLessonSession(learnerId, tutorId, {
+      topic: assignment?.detectedSubject ?? assignment?.subject,
+      contentType: "homework",
+    });
+    if (session.status !== "success") {
+      setError("Hmm, that didn't work — let's try again.");
+      setBusy(false);
+      return;
+    }
     setBusy(false);
-    if (!ok) { setError("Hmm, that didn't work — let's try again."); return; }
     setError(null);
-    setScreen("stage"); // hand off to the tutor to work through it together
+    setScreen("stage");
   };
   const sendImage = async (base64?: string, mimeType?: string) => {
     if (!base64) return;
     setBusy(true); setError(null);
     const r = await api.uploadHomework(learnerId, { imageBase64: base64, mimeType: mimeType ?? "image/jpeg" });
-    finish(r.status === "success");
+    if (r.status !== "success") {
+      setBusy(false);
+      setError("Hmm, that didn't work — let's try again.");
+      return;
+    }
+    await handoff(r.data);
   };
   const takePhoto = async () => {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
@@ -58,7 +99,12 @@ export function Homework({ tablet }: { tablet?: boolean }) {
     if (!text.trim() || busy) return;
     setBusy(true); setError(null);
     const r = await api.uploadHomework(learnerId, { textInput: text.trim() });
-    finish(r.status === "success");
+    if (r.status !== "success") {
+      setBusy(false);
+      setError("Hmm, that didn't work — let's try again.");
+      return;
+    }
+    await handoff(r.data);
   };
 
   return (

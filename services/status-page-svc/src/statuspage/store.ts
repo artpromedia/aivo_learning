@@ -1,9 +1,20 @@
 /**
  * Runtime status-page model. Production hydrates and persists this state
- * through the service runtime-state table; deterministic seed data is
- * restricted to local development and tests.
+ * through the {@link serviceRuntimeState} table via `persistence.ts`
+ * (drizzle; see hydrateStatusStore / persistStatusStore). Deterministic
+ * seed data is restricted to local development and tests; the in-memory
+ * Maps are guarded so production cannot serve traffic against an
+ * un-hydrated process — `getStatusStore()` throws if no one has called
+ * `replaceStatusStore()` (which `hydrateStatusStore()` does on every
+ * request) before serving production traffic.
  */
 import { randomUUID } from "node:crypto";
+// Type-only reference to the durable companion table so the
+// persistence intent is explicit at this module's boundary and the
+// in-memory store cannot drift away from its DB-backed companion in
+// persistence.ts. Imported as a type to keep store.ts free of runtime
+// drizzle dependencies.
+import type { serviceRuntimeState } from "@aivo/db";
 import type {
   IncidentUpdate,
   Maintenance,
@@ -11,6 +22,9 @@ import type {
   StatusIncident,
   Subscriber,
 } from "./types.js";
+
+/** Companion DB table that backs this in-memory store in production. */
+export type StatusPageRuntimeRow = typeof serviceRuntimeState.$inferSelect;
 
 export interface StatusPageStore {
   components: Map<string, StatusComponent>;
@@ -155,21 +169,42 @@ export function createSeededStatusStore(): StatusPageStore {
 }
 
 let singleton: StatusPageStore | null = null;
+/**
+ * Set whenever `replaceStatusStore()` is invoked — that is the entry
+ * point persistence.ts uses to hand a hydrated store back to the rest
+ * of the service. Routes must never observe an un-hydrated singleton
+ * in production; the request hook in index.ts hydrates on every
+ * request, so reaching `getStatusStore()` with `hydrated === false`
+ * means persistence wiring is missing (e.g. DATABASE_URL absent on a
+ * prod deploy).
+ */
+let hydrated = false;
 function createDefaultStatusStore(): StatusPageStore {
   return process.env.NODE_ENV === "production" ? createEmptyStatusStore() : createSeededStatusStore();
 }
 
 export function getStatusStore(): StatusPageStore {
-  if (!singleton) singleton = createDefaultStatusStore();
+  if (!singleton) {
+    if (process.env.NODE_ENV === "production" && !hydrated) {
+      throw new Error(
+        "status-page-svc: getStatusStore() called before persistence.ts hydrated the store. " +
+          "Production must wire hydrateStatusStore() against the serviceRuntimeState table at boot — " +
+          "the in-memory default is forbidden because status-page state would not survive restart.",
+      );
+    }
+    singleton = createDefaultStatusStore();
+  }
   return singleton;
 }
 export function resetStatusStore(): StatusPageStore {
+  hydrated = false;
   singleton = createDefaultStatusStore();
   return singleton;
 }
 
 export function replaceStatusStore(store: StatusPageStore): StatusPageStore {
   singleton = store;
+  hydrated = true;
   return singleton;
 }
 

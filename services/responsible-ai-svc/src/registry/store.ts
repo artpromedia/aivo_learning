@@ -1,12 +1,15 @@
 /**
- * In-memory registry store for responsible-ai-svc.
+ * Seed factory + types for the responsible-ai-svc registry. The
+ * authoritative persistence layer is `repository.ts` (Postgres in prod
+ * via @aivo/db; seeded in-memory wrapper in dev/tests). This module
+ * only ships the deterministic seed fixtures (so evals, policy
+ * resolution and the admin console are demoable / unit-testable
+ * without a DB) plus shared shapes consumed by both repositories.
  *
- * responsible-ai-svc has no DB connection of its own (audit is emitted
- * over HTTP). The registry data lives in this process-local store; the
- * authoritative schema is documented in `src/db/migrations/*.sql` and
- * is what a future Postgres-backed implementation will mirror. The
- * store ships deterministic seed fixtures so evals, policy resolution
- * and the admin console are demoable and unit-testable without a DB.
+ * No singleton lives here — see `getRegistryRepository()` in
+ * repository.ts which selects Postgres in production (and throws if
+ * DATABASE_URL is missing) and the seeded in-memory implementation
+ * otherwise. Routes import the repository accessor directly.
  */
 import { randomUUID } from "node:crypto";
 import type {
@@ -253,15 +256,4 @@ export function createSeededStore(): RegistryStore {
   }
 
   return store;
-}
-
-let singleton: RegistryStore | null = null;
-export function getStore(): RegistryStore {
-  if (!singleton) singleton = createSeededStore();
-  return singleton;
-}
-/** Test helper: reset the singleton to a fresh seeded store. */
-export function resetStore(): RegistryStore {
-  singleton = createSeededStore();
-  return singleton;
 }

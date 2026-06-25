@@ -110,7 +110,7 @@ export async function buildApp(
   registerAuditVerifyRoutes(app, db);
   registerSearchRoutes(app, db);
   registerLeadRoutes(app, db);
-  registerBillingCouponRoutes(app);
+  registerBillingCouponRoutes(app, db);
   registerModerationRoutes(app, db);
   registerComplianceRoutes(app, db);
   registerApiKeyRoutes(app, db);

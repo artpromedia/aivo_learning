@@ -207,16 +207,53 @@ export function registerCouponRoutes(app: FastifyInstance, db: any) {
     async (req, reply) => {
       const body = (req.body ?? {}) as Record<string, unknown>;
       const code = typeof body.code === "string" ? body.code.trim() : "";
+      // Public route — no JWT actor. Best-effort attribution from the tenant
+      // hint the signup widget sends so we can correlate brute-force probing
+      // by tenant during incident review.
+      const tenantId =
+        typeof body.tenantId === "string" && body.tenantId.trim() ? body.tenantId.trim() : null;
+
+      const emitValidateAudit = async (
+        result: "invalid_input" | "not_found" | "rejected" | "valid",
+        reason?: string,
+      ) => {
+        await emitBillingAudit(db, auditLog, {
+          // billing.coupon.validated lands on `audit_events` as a billing
+          // sub-event; `details.action` keeps the lifecycle distinct from
+          // redeemed/created/disabled when filtering the platform audit page.
+          eventType: "billing.coupon.validated" as any,
+          tenantId,
+          userId: null,
+          resourceId: code || null,
+          details: {
+            action: "validate",
+            code: code || null,
+            result,
+            reason: reason ?? null,
+            ipAddress: (req.headers["x-forwarded-for"] as string) || req.ip || null,
+            userAgent: (req.headers["user-agent"] as string) || null,
+          },
+        });
+      };
+
       if (!code) {
+        await emitValidateAudit("invalid_input", "missing_code");
         return reply.code(400).send({ valid: false, reason: "missing_code" });
       }
 
       const row = await lookupCoupon(db, code);
-      if (!row) return { valid: false, reason: "not_found" };
+      if (!row) {
+        await emitValidateAudit("not_found");
+        return { valid: false, reason: "not_found" };
+      }
 
       const check = validateCouponRow(row);
-      if (!check.valid) return check;
+      if (!check.valid) {
+        await emitValidateAudit("rejected", check.reason);
+        return check;
+      }
 
+      await emitValidateAudit("valid");
       return {
         valid: true,
         couponType: row.coupon_type ?? "DISCOUNT",

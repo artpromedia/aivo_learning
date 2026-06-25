@@ -14,6 +14,7 @@
 import { FastifyInstance } from "fastify";
 import type { MultipartFile } from "@fastify/multipart";
 import { getAsrProvider, type AsrTranscript } from "../services/asr-provider.js";
+import { requireAuth } from "./require-auth.js";
 
 export interface EvaluateResult {
   transcript: string;
@@ -30,11 +31,31 @@ export interface EvaluateResult {
 
 // ── Mock scorer ──────────────────────────────────────────────────────────────
 
-/** Deterministic-ish per-word score derived from word length so the mock
- *  looks plausible across different prompts. */
-function mockWordScore(word: string): number {
+/**
+ * Deterministic FNV-1a 32-bit hash. Used to derive stable per-word jitter for
+ * the dev-mode mock scorer so two requests with the same targetText return
+ * identical scores. Production never reaches this code — `isMockMode()` is
+ * gated to non-production and a separate fail-closed guard refuses to serve
+ * mock scores in production even if the env is misconfigured.
+ */
+function fnv1a32(input: string): number {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i);
+    // Equivalent to hash *= 16777619 in 32-bit space.
+    hash = (hash + ((hash << 1) + (hash << 4) + (hash << 7) + (hash << 8) + (hash << 24))) >>> 0;
+  }
+  return hash >>> 0;
+}
+
+/** Deterministic per-word score derived from the (targetText, word) pair so
+ *  the mock looks plausible across different prompts while remaining
+ *  reproducible — useful for snapshot tests and screencast demos. Never
+ *  rolls dice. */
+function mockWordScore(word: string, targetText: string): number {
   const base = 60 + (word.length % 5) * 7;
-  return Math.min(100, base + Math.floor(Math.random() * 12));
+  const jitter = fnv1a32(`${targetText}|${word}`) % 12;
+  return Math.min(100, base + jitter);
 }
 
 function buildMockResult(targetText: string, language: string): EvaluateResult {
@@ -44,12 +65,16 @@ function buildMockResult(targetText: string, language: string): EvaluateResult {
     .split(/\s+/)
     .filter(Boolean);
 
-  const perWord = words.map((w) => ({ word: w, score: mockWordScore(w) }));
+  const perWord = words.map((w) => ({ word: w, score: mockWordScore(w, targetText) }));
   const pronunciation =
     perWord.length > 0
       ? Math.round(perWord.reduce((s, pw) => s + pw.score, 0) / perWord.length)
       : 72;
-  const fluency = Math.min(100, pronunciation + Math.floor(Math.random() * 10) - 3);
+  // Deterministic fluency offset in the range [-3, +6] derived from the
+  // prompt hash so repeat calls are stable. Replaces a Math.random() jitter
+  // that produced non-deterministic clinical scores.
+  const fluencyOffset = (fnv1a32(`${targetText}|fluency`) % 10) - 3;
+  const fluency = Math.min(100, Math.max(0, pronunciation + fluencyOffset));
 
   return {
     transcript: targetText, // echo back the target as the mock transcript
@@ -70,6 +95,7 @@ export function registerEvaluateRoute(app: FastifyInstance) {
   app.post(
     "/api/speech-eval/evaluate",
     {
+      preHandler: requireAuth,
       schema: {
         tags: ["SpeechEval"],
         operationId: "speechEvalEvaluate",
@@ -117,6 +143,12 @@ export function registerEvaluateRoute(app: FastifyInstance) {
             additionalProperties: true,
             properties: { error: { type: "string" } },
           },
+          401: {
+            type: "object",
+            required: ["error"],
+            additionalProperties: true,
+            properties: { error: { type: "string" } },
+          },
           503: {
             type: "object",
             required: ["error"],
@@ -127,6 +159,17 @@ export function registerEvaluateRoute(app: FastifyInstance) {
       },
     },
     async (request, reply) => {
+      // Principal is populated by the requireAuth preHandler (Bearer JWT or
+      // x-service-token). Captured into a local so the handler explicitly
+      // reads caller identity for audit/log purposes.
+      const auth = request.auth;
+      if (!auth) {
+        // Defence in depth — should be unreachable because requireAuth would
+        // have already sent a 401. Refuse rather than silently treat as
+        // anonymous.
+        return reply.code(401).send({ error: "authentication required" });
+      }
+
       // Parse multipart parts
       let audioPart: MultipartFile | undefined;
       let targetText = "";
@@ -164,6 +207,20 @@ export function registerEvaluateRoute(app: FastifyInstance) {
       }
 
       if (isMockMode()) {
+        // Defence in depth: the start() bootstrap in index.ts refuses to
+        // launch in production without SPEECH_EVAL_MODE=live, but if the
+        // route is ever mounted in a prod context (custom embed, tests
+        // promoted) we still refuse to serve placeholder scores.
+        if (process.env.NODE_ENV === "production") {
+          request.log.error(
+            { caller: auth.sub, role: auth.role },
+            "speech-eval mock mode reached in production; refusing to fabricate scores",
+          );
+          return reply.code(503).send({
+            error: "Speech evaluation is temporarily unavailable",
+            degraded: true,
+          });
+        }
         const result = buildMockResult(targetText, language);
         return reply.send(result);
       }
@@ -188,7 +245,7 @@ export function registerEvaluateRoute(app: FastifyInstance) {
       // Never convert an infrastructure failure into fabricated assessment
       // scores. The client can retry or offer a non-scored activity.
       request.log.warn(
-        { provider: asrResult.provider, reason: asrResult.reason },
+        { provider: asrResult.provider, reason: asrResult.reason, caller: auth.sub },
         "ASR provider unavailable; speech evaluation refused",
       );
       return reply.code(503).send({

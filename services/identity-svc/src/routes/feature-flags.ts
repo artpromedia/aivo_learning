@@ -82,10 +82,16 @@ export async function registerFeatureFlagRoutes(app: FastifyInstance) {
     "/api/admin/tenants/:tenantId/flags",
     {
       schema: { tags: ["FeatureFlags"], security: [{ bearerAuth: [] }], response: { 200: passthrough } },
-      preHandler: requirePlatformAdmin,
+      preHandler: authenticate,
     },
-    async (req: any) => {
+    async (req: any, reply: any) => {
       const { tenantId } = req.params as { tenantId: string };
+      // PLATFORM_ADMIN may view any tenant's flag matrix; everyone else may
+      // only view their OWN tenant. Without this check any authenticated
+      // caller could read another district's override state (IDOR).
+      if (req.user?.role !== "PLATFORM_ADMIN" && req.user?.tenantId !== tenantId) {
+        return reply.status(403).send({ error: "Forbidden" });
+      }
       const defaults = resolveEnterpriseFlags();
       const overrides = await loadOverrides(tenantId);
       const env = process.env as Record<string, string | undefined>;

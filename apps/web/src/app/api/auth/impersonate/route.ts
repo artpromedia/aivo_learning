@@ -14,6 +14,8 @@
 import { NextResponse } from "next/server";
 import { serviceBaseUrl } from "@/lib/services/registry";
 import { getSession, writeSession } from "@/lib/auth/session";
+import { appendAudit } from "@/server/core/audit";
+import { getDb } from "@/server/db/client";
 import type { Role } from "@/lib/contracts/types";
 
 export const runtime = "nodejs";
@@ -91,7 +93,31 @@ export async function POST(req: Request) {
   const body = (await res.json().catch(() => null)) as
     | { token?: string; session?: { id?: string; endsAt?: string }; error?: string; code?: string }
     | null;
+
+  // Append to the admin's tenant chain so /admin/impersonation audit views are complete regardless
+  // of outcome. Best-effort: a DB hiccup here must NOT block a successful adopt (cookie was about
+  // to be swapped anyway) or mask the identity-svc error code.
+  const auditAdminAction = async (outcome: "OK" | "Blocked", details: Record<string, unknown>) => {
+    if (!session.tenantId) return;
+    try {
+      const db = await getDb();
+      await appendAudit(db, {
+        tenantId: session.tenantId,
+        actorId: session.userId,
+        actorRole: session.role,
+        action: "impersonate.start",
+        resource: `user/${subjectUserId}`,
+        subjectId: subjectUserId,
+        outcome,
+        details,
+      });
+    } catch {
+      /* audit append must never break the adopt/deny path */
+    }
+  };
+
   if (!res.ok || !body?.token) {
+    await auditAdminAction("Blocked", { code: body?.code ?? "IMPERSONATION_DENIED", httpStatus: res.status });
     return err(body?.code ?? "IMPERSONATION_DENIED", body?.error ?? "Impersonation was refused", res.status === 201 ? 502 : res.status);
   }
 
@@ -118,6 +144,8 @@ export async function POST(req: Request) {
     },
     impSessionId: body.session?.id,
   });
+
+  await auditAdminAction("OK", { impSessionId: body.session?.id ?? "", subjectRole: mapRole(claims.role) });
 
   return NextResponse.json({
     status: "success",
