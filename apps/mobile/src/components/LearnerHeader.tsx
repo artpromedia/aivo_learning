@@ -48,7 +48,8 @@ export function LearnerHeader({ name = "Jordan", tablet }: { name?: string; tabl
 
       <Modal visible={menu} transparent animationType="fade" onRequestClose={() => setMenu(false)}>
         <Pressable style={s.scrim} onPress={() => setMenu(false)}>
-          <Pressable style={s.sheet} onPress={() => {}}>
+          {/* Sheet absorbs the press so taps inside don't trigger the scrim's close. */}
+          <Pressable style={s.sheet} onPress={undefined}>
             <Text style={s.sheetName}>Hi {name}! 👋</Text>
             {NAV.map((it) => {
               const active = screen === it.id;

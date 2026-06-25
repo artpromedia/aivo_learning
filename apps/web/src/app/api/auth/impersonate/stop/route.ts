@@ -7,6 +7,8 @@
 import { NextResponse } from "next/server";
 import { serviceBaseUrl } from "@/lib/services/registry";
 import { getSession, writeSession } from "@/lib/auth/session";
+import { appendAudit } from "@/server/core/audit";
+import { getDb } from "@/server/db/client";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,12 +34,36 @@ export async function POST() {
   }
 
   const admin = session.impersonator;
+  // Snapshot the subject before swapping the cookie back to the admin so the audit row records
+  // who the admin had been viewing as.
+  const subjectUserId = session.userId;
+  const impSessionId = session.impSessionId;
   await writeSession({
     userId: admin.userId,
     role: admin.role,
     accessToken: admin.accessToken,
     tenantId: admin.tenantId,
   });
+
+  // Append to the admin's tenant chain so the stop event sits alongside the matching start. Best-
+  // effort: an audit-write failure must not strand the admin in the subject session.
+  if (admin.tenantId) {
+    try {
+      const db = await getDb();
+      await appendAudit(db, {
+        tenantId: admin.tenantId,
+        actorId: admin.userId,
+        actorRole: admin.role,
+        action: "impersonate.stop",
+        resource: `user/${subjectUserId}`,
+        subjectId: subjectUserId,
+        outcome: "OK",
+        details: { impSessionId: impSessionId ?? "" },
+      });
+    } catch {
+      /* audit append must never break session restoration */
+    }
+  }
 
   return NextResponse.json({ status: "success", data: { stopped: true } });
 }

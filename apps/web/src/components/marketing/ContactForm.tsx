@@ -3,7 +3,8 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
-import { FieldError } from "@/components/states/FieldError";
+import { FieldError, FormErrorBanner } from "@/components/states/FieldError";
+import * as api from "@/lib/api";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const INPUT =
@@ -14,13 +15,18 @@ export function ContactForm() {
   const [name, setName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [message, setMessage] = React.useState("");
+  // Bot honeypot — humans never fill `hp`. The BFF accepts the request when set but never
+  // forwards it to comms-svc, so spam never lands in contact_submissions.
+  const [hp, setHp] = React.useState("");
   const [errors, setErrors] = React.useState({ name: false, email: false, message: false });
+  const [submitError, setSubmitError] = React.useState<string | null>(null);
+  const [busy, setBusy] = React.useState(false);
   const [sent, setSent] = React.useState(false);
 
   const clear = (k: keyof typeof errors) =>
     setErrors((p) => (p[k] ? { ...p, [k]: false } : p));
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const next = {
       name: name.trim().length === 0,
@@ -29,7 +35,21 @@ export function ContactForm() {
     };
     setErrors(next);
     if (next.name || next.email || next.message) return;
-    setSent(true);
+    setBusy(true);
+    setSubmitError(null);
+    const res = await api.submitContactForm({
+      name: name.trim(),
+      email: email.trim(),
+      message: message.trim(),
+      source: "contact_page",
+      hp,
+    });
+    setBusy(false);
+    if (res.status === "success") {
+      setSent(true);
+      return;
+    }
+    setSubmitError(t("errSend"));
   };
 
   return (
@@ -50,6 +70,7 @@ export function ContactForm() {
               onChange={(e) => { setName(e.target.value); clear("name"); }}
               placeholder={t("name")}
               aria-invalid={errors.name}
+              disabled={busy}
               className={INPUT}
             />
             {errors.name && <FieldError>{t("errName")}</FieldError>}
@@ -63,6 +84,7 @@ export function ContactForm() {
               onChange={(e) => { setEmail(e.target.value); clear("email"); }}
               placeholder={t("email")}
               aria-invalid={errors.email}
+              disabled={busy}
               className={INPUT}
             />
             {errors.email && <FieldError>{t("errEmail")}</FieldError>}
@@ -76,15 +98,24 @@ export function ContactForm() {
               onChange={(e) => { setMessage(e.target.value); clear("message"); }}
               placeholder={t("message")}
               aria-invalid={errors.message}
+              disabled={busy}
               className="w-full resize-y rounded-input border border-[#E2DBF0] bg-white px-3.5 py-3 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
             />
             {errors.message && <FieldError>{t("errMessage")}</FieldError>}
           </div>
+          {/* Honeypot — hidden from sighted users + screen readers; bots fill every input. */}
+          <div aria-hidden className="hidden" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+            <label htmlFor="ct-hp">Leave blank</label>
+            <input id="ct-hp" name="company_url" type="text" tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)} />
+          </div>
+          {submitError && <FormErrorBanner>{submitError}</FormErrorBanner>}
           <button
             type="submit"
-            className="h-12 rounded-input bg-gradient-primary font-heading text-base font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            disabled={busy}
+            aria-busy={busy}
+            className="h-12 rounded-input bg-gradient-primary font-heading text-base font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-70"
           >
-            {t("send")}
+            {busy ? t("sending") : t("send")}
           </button>
         </form>
       )}

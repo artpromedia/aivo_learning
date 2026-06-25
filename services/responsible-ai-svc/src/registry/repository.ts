@@ -616,12 +616,24 @@ export function setRegistryRepository(repo: RegistryRepository): void {
 }
 
 /**
- * Accessor mirroring getStore()'s singleton ergonomics. Falls back to a
- * seeded in-memory repository on first use when nothing was initialized
- * (dev / tests) — production wires Postgres explicitly at boot.
+ * Repository accessor. Falls back to a seeded in-memory repository on
+ * first use when nothing was initialized (dev / tests) — production
+ * wires Postgres explicitly at boot via initRegistryRepository(); the
+ * in-memory fallback is forbidden in production because registry
+ * records (models, policies, incidents, evals, opt-outs) would be lost
+ * on restart, breaking safety auditability.
  */
 export function getRegistryRepository(): RegistryRepository {
-  if (!repository) repository = new InMemoryRegistryRepository();
+  if (!repository) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        "responsible-ai-svc: getRegistryRepository() called before initRegistryRepository(). " +
+          "Production must initialize the Postgres-backed repository at boot — " +
+          "the in-memory fallback is forbidden because registry records would be lost on restart.",
+      );
+    }
+    repository = new InMemoryRegistryRepository();
+  }
   return repository;
 }
 

@@ -2,21 +2,53 @@ import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { Learner } from "@mobile/shared";
+import type { Learner, Result } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
-import { useData } from "@mobile/useData";
+import { useData, present } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { Card, Tag } from "@mobile/components/ui";
 
 type ParentResource = { title: string; desc: string; cat: string };
 type CaregiverCard = { emoji: string; title: string; body: string; cta: string };
+type Recommendation = {
+  id: string;
+  learnerId: string;
+  category: "plan" | "schedule" | "accommodation" | "pacing";
+  title: string;
+  summary: string;
+  status: string;
+};
 
+// Map family-svc recommendation categories onto the resource-library category
+// taxonomy (kept i18n-stable). The Recommendation type covers learning-plan
+// nudges, schedules, accommodations, and pacing changes — each of which we
+// surface as a recommended resource alongside the editorial library.
+const RECO_CAT: Record<Recommendation["category"], string> = {
+  plan: "learningTips",
+  schedule: "homeStrategies",
+  accommodation: "iepSupport",
+  pacing: "learningTips",
+};
+
+/**
+ * Caregiver/parent resources hub — wired to the shared api client. The
+ * "recommended" rail is driven by family-svc recommendations (api.listRecommendations)
+ * for the active learner so it personalises per-learner; the library list and
+ * caregiver cards remain editorial (i18n) because they are CMS-style content,
+ * matching the web /parent/resources and /caregiver/resources surfaces.
+ */
 export function Resources({ tablet }: { tablet?: boolean }) {
   const { role, currentUser, setScreen } = useApp();
   const t = useTranslations(role === "caregiver" ? "caregiver.resources" : "parent.resources");
   const parentId = currentUser?.userId ?? "sarah";
   const learners = useData<Learner[]>(() => api.listLearnersForParent(parentId), [parentId], []);
-  const name = learners.data?.[0]?.firstName ?? "your learner";
+  const activeLearner = learners.data?.[0];
+  const name = activeLearner?.firstName ?? "your learner";
+  const recs = useData<Recommendation[]>(
+    () => (activeLearner ? (api.listRecommendations(activeLearner.id) as Promise<Result<Recommendation[]>>) : present<Recommendation[]>([])),
+    [activeLearner?.id],
+    [],
+  );
 
   if (role === "caregiver") {
     const cards = (t.raw<CaregiverCard[]>("cards") ?? []).map((c) => ({ ...c, body: c.body.replace(/\{learner\}/g, name) }));
@@ -24,6 +56,11 @@ export function Resources({ tablet }: { tablet?: boolean }) {
       <View>
         <Text style={[s.title, tablet && { fontSize: 27 }]}>{t("title")}</Text>
         <Text style={s.sub}>{t("subtitle", { learner: name, inviter: "Sarah" })}</Text>
+        {learners.data?.map((l) => (
+          <Text key={l.id} style={s.learnerLine}>
+            {t("recommendedFor", { learner: l.firstName })}
+          </Text>
+        ))}
         <View style={[s.grid, tablet && { flexDirection: "row", flexWrap: "wrap" }]}>
           {cards.map((card) => (
             <Card key={card.title} style={tablet ? { flexBasis: "48%", flexGrow: 1 } : undefined}>
@@ -47,9 +84,19 @@ export function Resources({ tablet }: { tablet?: boolean }) {
     );
   }
 
-  const recommended = t.raw<ParentResource[]>("recommended") ?? [];
+  const fallbackRecommended = t.raw<ParentResource[]>("recommended") ?? [];
   const list = t.raw<ParentResource[]>("list") ?? [];
   const saved = ["iepChecklist", "visualSchedule", "readingRoutines"];
+  // Real recommendations from family-svc (mastery-derived); fall back to the
+  // editorial recommended-rail only when no recommendations exist for this
+  // learner. Each tile renders the recommendation title/summary and uses the
+  // mapped editorial category so the Tag tint stays consistent with the library.
+  const recItems = recs.data?.map((r) => ({
+    title: r.title,
+    desc: r.summary,
+    cat: RECO_CAT[r.category] ?? "learningTips",
+  })) ?? [];
+  const recommendedCards: ParentResource[] = recItems.length > 0 ? recItems : fallbackRecommended;
 
   return (
     <View>
@@ -57,7 +104,7 @@ export function Resources({ tablet }: { tablet?: boolean }) {
       <Text style={s.sub}>{t("subtitle", { learner: name })}</Text>
       <Text style={s.section}>{t("recommendedFor", { learner: name })}</Text>
       <View style={[s.grid, tablet && { flexDirection: "row", flexWrap: "wrap" }]}>
-        {recommended.map((item) => <ResourceCard key={item.title} item={item} label={t(`categories.${item.cat}`)} />)}
+        {recommendedCards.map((item) => <ResourceCard key={item.title} item={item} label={t(`categories.${item.cat}`)} />)}
       </View>
       <Text style={[s.section, { marginTop: 18 }]}>{t("savedTitle")}</Text>
       <Card>
@@ -101,4 +148,5 @@ const s = StyleSheet.create({
   savedRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, paddingVertical: 10 },
   savedText: { flex: 1, color: C.ink, fontWeight: "800", fontSize: 13.5 },
   divider: { borderBottomWidth: 1, borderBottomColor: C.divider },
+  learnerLine: { color: C.muted, fontSize: 12.5, marginBottom: 6 },
 });

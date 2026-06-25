@@ -79,7 +79,8 @@ export function InviteSheet({ role, open, onClose, tablet }: { role: Role; open:
     return (
       <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
         <Pressable style={s.centerScrim} onPress={onClose}>
-          <Pressable style={s.centerCard} onPress={() => {}}>
+          {/* Center card absorbs the press so taps inside don't trigger the scrim's close. */}
+          <Pressable style={s.centerCard} onPress={undefined}>
             <ScrollView showsVerticalScrollIndicator={false}>{inner}</ScrollView>
           </Pressable>
         </Pressable>

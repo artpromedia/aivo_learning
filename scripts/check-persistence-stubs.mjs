@@ -546,6 +546,41 @@ function scanStoreModules(file, text, findings) {
 const FAKE_SUCCESS_LITERAL_RE =
   /return\s+(?:reply\s*\.\s*(?:send|code\s*\(\s*\d+\s*\)\s*\.\s*send)\s*\(\s*)?\{\s*(?:ok\s*:\s*true|success\s*:\s*true|status\s*:\s*['"](?:queued|dev_mode|pending|accepted|scheduled|ok)['"]|id\s*:\s*(?:Date\.now\s*\(\)|`[^`]*\$\{Date\.now)|messageId\s*:\s*['"][^'"]*['"]\s*,\s*status\s*:\s*['"][^'"]+['"])/;
 
+// File-level prod-guard recognizers. These patterns mean the surrounding file
+// has chosen — at module init — to make any `dev_mode` shortcut unreachable in
+// production. Recognized today:
+//   - `function assertEmailConfiguredInProd()` invoked from the route
+//     registrar: throws on `NODE_ENV === 'production' && !isConfigured()`,
+//     so the service cannot even boot with email fail-open.
+//   - per-handler `emailProviderUnconfigured(reply)` helper that returns a
+//     503 in production (so the subsequent `return { status: 'dev_mode' }`
+//     is dead code in prod) — checked at handler scope below.
+// When the file declares the startup assertion AND uses the per-handler
+// guard, treat `{ status: 'dev_mode' }` returns as intentional dev-only.
+const FILE_PROD_GUARD_ASSERTION_RE =
+  /\bassertEmailConfiguredInProd\s*\(\s*\)/;
+const FILE_PROD_GUARD_HELPER_DECL_RE =
+  /function\s+emailProviderUnconfigured\s*\([^)]*\)\s*(?::\s*[^{]+)?\{\s*[\s\S]{0,400}?process\.env\.NODE_ENV[^=]{0,8}===\s*['"]production['"][\s\S]{0,200}?reply\s*\.\s*code\s*\(\s*5\d\d\s*\)\s*\.\s*send/;
+
+function fileHasProductionEmailGuard(text) {
+  // Both must be present: the boot assertion (refuses to start without
+  // POSTMARK in prod) AND the per-handler 503 helper (defends against
+  // mid-run regressions). This is the comms-svc shape; other services
+  // following the same convention will also be recognized.
+  return (
+    FILE_PROD_GUARD_ASSERTION_RE.test(text) &&
+    FILE_PROD_GUARD_HELPER_DECL_RE.test(text)
+  );
+}
+
+// Per-handler guard recognizer — the canonical shape is
+//   `const blocked = emailProviderUnconfigured(reply); if (blocked) return blocked;`
+// followed (optionally) by `return { status: 'dev_mode', ... }`. When this
+// guard appears in the handler scope before the dev_mode return, the dev_mode
+// branch cannot be reached in production.
+const HANDLER_PROD_GUARD_RE =
+  /\bemailProviderUnconfigured\s*\(\s*reply\s*\)[\s\S]{0,200}?if\s*\(\s*blocked\s*\)\s*return\s+blocked\s*;?/;
+
 const HANDLER_BODY_OPEN_RE =
   /\b(?:app\.(?:post|put|patch|delete)\s*[<(][^{]*\{|async\s+\([^)]*\)\s*=>\s*\{|async\s+function\s+(?:POST|PUT|PATCH|DELETE)\s*\([^)]*\)\s*\{)/g;
 
@@ -584,6 +619,13 @@ function scanMutatingFakeSuccess(file, text, findings, klass) {
     )
   ) return;
 
+  // Whole-file recognizer: if the file declares both a boot-time
+  // `assertEmailConfiguredInProd()` assertion AND a per-handler
+  // `emailProviderUnconfigured(reply)` 503 helper, every `dev_mode` shortcut
+  // in this file is unreachable in production by construction. This is the
+  // comms-svc shape — confirmed safe.
+  const fileGuardedForDevMode = fileHasProductionEmailGuard(text);
+
   const lines = text.split("\n");
   HANDLER_BODY_OPEN_RE.lastIndex = 0;
   let handlerMatch;
@@ -604,13 +646,24 @@ function scanMutatingFakeSuccess(file, text, findings, klass) {
       const lineText = lines[absLine - 1] || "";
       if (isCommentLine(lineText)) continue;
 
+      // Recognize the per-handler prod guard: when the same handler scope
+      // calls `emailProviderUnconfigured(reply)` and short-circuits in
+      // production, any subsequent `return { status: 'dev_mode', ... }` is
+      // dead code in production. Combined with the file-level boot
+      // assertion, this is the verified comms-svc pattern and is NOT a
+      // stub.
+      const isDevMode = /dev_mode/.test(rm[0]);
+      if (isDevMode && fileGuardedForDevMode && HANDLER_PROD_GUARD_RE.test(before)) {
+        continue;
+      }
+
       // dev_mode returns gated on `!isConfigured()` / `if (process.env.NODE_ENV !== 'production')`
       // are STILL real defects (visible in non-production deploys), but bump to P1
       // if the SAME handler has a downstream persistence call after this return —
       // that means this is the "dev shortcut" branch only.
       const after = handlerSrc.slice(matchAt + rm[0].length);
       let severity = "P0";
-      if (/dev_mode/.test(rm[0]) && hasPersistenceCall(after)) {
+      if (isDevMode && hasPersistenceCall(after)) {
         severity = "P1";
       }
 

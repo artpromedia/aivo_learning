@@ -605,6 +605,23 @@ export async function registerParentRoutes(app: FastifyInstance) {
         seatGuard: true,
       });
       if (!outcome.ok) return reply.status(outcome.status).send({ error: outcome.error });
+      // School-context audit row — distinct from the `parent.invited` row that
+      // `createOneParentInvite` writes, so the school admin's initiating
+      // action is visible in the school's own audit feed alongside the
+      // district-tenant audit chain.
+      await appendAudit(db, "admin_audit_log", adminAuditLog, {
+        tenantId: tid,
+        action: "school.parent_invited",
+        actorId: req.user.sub,
+        actorEmail: req.user.email,
+        actorRole: req.user.role,
+        onBehalfOfId: null,
+        resourceType: "parent_invite",
+        resourceId: outcome.invite.id,
+        details: { email: outcome.invite.email, schoolId: sid, schoolName: school.name },
+        ipAddress: (req.headers["x-forwarded-for"] as string) || req.ip || null,
+        userAgent: req.headers["user-agent"] || null,
+      });
       return { invite: outcome.invite };
     },
   );

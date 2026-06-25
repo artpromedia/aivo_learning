@@ -18,6 +18,7 @@
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { requirePlatformAdmin } from "../lib/auth.js";
+import { logAuditEvent } from "./audit.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 
@@ -66,7 +67,7 @@ async function proxyToBilling(
   return reply.send(await res.text());
 }
 
-export function registerBillingCouponRoutes(app: FastifyInstance): void {
+export function registerBillingCouponRoutes(app: FastifyInstance, db: any): void {
   app.get("/api/admin-svc/billing/coupons", async (req, reply) => {
     if (!(await requirePlatformAdmin(req, reply))) return;
     return proxyToBilling(req, reply, "/api/billing/admin/coupons", "GET");
@@ -84,18 +85,54 @@ export function registerBillingCouponRoutes(app: FastifyInstance): void {
   });
 
   app.post("/api/admin-svc/billing/coupons", async (req, reply) => {
-    if (!(await requirePlatformAdmin(req, reply))) return;
-    return proxyToBilling(req, reply, "/api/billing/admin/coupons", "POST", req.body ?? {});
+    const me = await requirePlatformAdmin(req, reply);
+    if (!me) return;
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const code = typeof body.code === "string" ? body.code.trim() : null;
+    await proxyToBilling(req, reply, "/api/billing/admin/coupons", "POST", body);
+    // BFF audit row: billing-svc itself emits the canonical
+    // billing.coupon.created event on its own audit stream; this row records
+    // the admin-app actor on admin_audit_log so the platform-admin trail also
+    // shows "who created which coupon" (SOC2 evidence).
+    await logAuditEvent(db, {
+      action: "billing.coupon.created",
+      actorId: me.sub,
+      actorEmail: me.email ?? "",
+      actorRole: me.role,
+      resourceType: "billing_coupon",
+      resourceId: code ?? undefined,
+      details: {
+        code,
+        upstreamStatus: reply.statusCode,
+        upstreamOk: reply.statusCode >= 200 && reply.statusCode < 300,
+      },
+    });
   });
 
   app.delete("/api/admin-svc/billing/coupons/:code", async (req, reply) => {
-    if (!(await requirePlatformAdmin(req, reply))) return;
+    const me = await requirePlatformAdmin(req, reply);
+    if (!me) return;
     const { code } = req.params as { code: string };
-    return proxyToBilling(
+    await proxyToBilling(
       req,
       reply,
       `/api/billing/admin/coupons/${encodeURIComponent(code)}`,
       "DELETE",
     );
+    // BFF audit row paired with billing-svc's billing.coupon.disabled emit —
+    // see the POST handler comment above.
+    await logAuditEvent(db, {
+      action: "billing.coupon.disabled",
+      actorId: me.sub,
+      actorEmail: me.email ?? "",
+      actorRole: me.role,
+      resourceType: "billing_coupon",
+      resourceId: code,
+      details: {
+        code,
+        upstreamStatus: reply.statusCode,
+        upstreamOk: reply.statusCode >= 200 && reply.statusCode < 300,
+      },
+    });
   });
 }

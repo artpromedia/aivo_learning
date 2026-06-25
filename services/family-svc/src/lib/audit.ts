@@ -63,7 +63,14 @@ export type FamilyAuditEventType =
   | "GRADE_RECORDED"
   | "QUIZ_SUBMITTED"
   // Sprint C-12 (ADR 0042) — FERPA cross-role read of a child's profile.
-  | "CHILD_PROFILE_DISCLOSED";
+  | "CHILD_PROFILE_DISCLOSED"
+  // Parent-issued guardian/co-parent invite (the per-parent shortcut surfaced
+  // from /settings → "Invite a co-parent / caregiver" rather than the
+  // learner-scoped access-grants flow).
+  | "GUARDIAN_INVITED"
+  // Learner-stage PIN gate "Ask a grown-up" — the kid asked for help, the
+  // parent's inbox gets the request so the call site has context.
+  | "PIN_GATE_HELP_REQUESTED";
 
 export interface EmitFamilyAuditInput {
   db: any;
