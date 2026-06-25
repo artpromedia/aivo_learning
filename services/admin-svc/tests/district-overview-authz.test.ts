@@ -76,10 +76,37 @@ test("district overview: admin reads their OWN district (200)", { skip: SKIP }, 
       headers: authA,
     });
     assert.equal(res.statusCode, 200, res.body);
+    // Inc 33-34b: spedSummary must round-trip with bySchool array
+    // present (even when empty). A future contract drift on these
+    // fields would silently break the district console.
+    const body = res.json() as {
+      districtId: string;
+      spedSummary: { reviewWindowDays: number; bySchool: unknown[] };
+    };
+    assert.equal(body.districtId, tenantA.id);
+    assert.equal(body.spedSummary.reviewWindowDays, 120);
+    assert.ok(Array.isArray(body.spedSummary.bySchool));
   } finally {
     await teardown(app, db);
   }
 });
+
+test(
+  "district overview: missing bearer token is rejected (401, Inc 38 hardening)",
+  { skip: SKIP },
+  async () => {
+    const { app, db, tenantA } = await bootstrap();
+    try {
+      const res = await app.inject({
+        method: "GET",
+        url: `/admin/districts/${tenantA.id}/overview`,
+      });
+      assert.equal(res.statusCode, 401, res.body);
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);
 
 test("district overview: admin requesting ANOTHER district is refused (403)", { skip: SKIP }, async () => {
   const { app, db, tenantB, authA } = await bootstrap();

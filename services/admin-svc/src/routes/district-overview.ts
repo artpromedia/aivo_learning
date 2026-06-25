@@ -7,24 +7,40 @@
  */
 import type { FastifyInstance } from "fastify";
 import {
+  caseloadAssignments,
   districtActivityLog,
   districtAdminInvites,
   districtMasteryDaily,
   districtSettings,
   integrationConnections,
+  interventions,
+  iepGoals,
+  iepProfiles,
   learners,
   pilotProgramSchools,
   pilotPrograms,
   schools,
   securityControls,
   tenants,
+  adminAuditLog,
+  appendAudit,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
-import { and, desc, eq, gte, isNull } from "drizzle-orm";
+import { and, count, desc, eq, gte, isNotNull, isNull, lt } from "drizzle-orm";
 
 const TREND_WINDOW_DAYS = 90;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const ALLOWED_ROLES = new Set(["DISTRICT_ADMIN", "PLATFORM_ADMIN"]);
+
+/**
+ * Same early-warning window as the SPED workspace
+ * (services/admin-svc/src/routes/school-overview.ts UPCOMING_REVIEW_WINDOW_DAYS).
+ * Kept duplicated rather than shared because the school-overview module
+ * doesn't export it; the district roll-up reuses the convention so a
+ * district admin's "due in the next ~4 months" matches what a SPED
+ * lead sees in their own workspace.
+ */
+const SPED_REVIEW_WINDOW_DAYS = 120;
 
 /** SIS connection states that count as "rostering connected". */
 const CONNECTED_SIS_STATUSES = new Set(["authorized", "active", "syncing"]);
@@ -40,6 +56,8 @@ async function requireDistrictAdmin(req: any, reply: any, districtId: string) {
       sub: string;
       role: string;
       tenantId: string;
+      email?: string;
+      impersonatedBy?: string;
     };
     if (!ALLOWED_ROLES.has(payload.role)) {
       reply.code(403).send({ error: "forbidden", required_roles: [...ALLOWED_ROLES] });
@@ -83,6 +101,47 @@ function activityPresentation(action: string): { title: string; icon: string } {
   return { title, icon: "default" };
 }
 
+/**
+ * Sensitive-read audit (Phase 5 hardening, mirror of school-overview's
+ * auditSpedRead helper from Inc 35). The DistrictOverview response
+ * carries learner-count data (learnersBySchool, spedSummary.bySchool
+ * per-school breakdown) and recent activity rows that reference
+ * district staff and learners; each fetch is a sensitive read that
+ * should leave an audit trail. Best-effort: a failed audit write must
+ * NOT block the response — district admins viewing their overview
+ * must never get a 500 because the audit table briefly went sideways.
+ */
+async function auditDistrictRead(
+  db: any,
+  actor: {
+    sub: string;
+    role: string;
+    tenantId: string;
+    email?: string;
+    impersonatedBy?: string;
+  },
+  districtId: string,
+  details: Record<string, unknown>,
+): Promise<void> {
+  try {
+    await appendAudit(db, "admin_audit_log", adminAuditLog, {
+      action: "district_overview_view",
+      actorId: actor.impersonatedBy || actor.sub,
+      actorEmail: actor.email || "",
+      actorRole: actor.role,
+      onBehalfOfId: actor.impersonatedBy ? actor.sub : null,
+      resourceType: "district",
+      resourceId: districtId,
+      details,
+      ipAddress: null,
+      userAgent: null,
+      tenantId: actor.tenantId ?? null,
+    });
+  } catch {
+    /* best-effort — read continues even when audit write fails */
+  }
+}
+
 export function registerDistrictOverviewRoutes(app: FastifyInstance, db: any) {
   app.get<{ Params: { districtId: string } }>(
     "/admin/districts/:districtId/overview",
@@ -96,6 +155,14 @@ export function registerDistrictOverviewRoutes(app: FastifyInstance, db: any) {
       trendSince.setUTCHours(0, 0, 0, 0);
       const trendSinceKey = trendSince.toISOString().slice(0, 10);
 
+      // SPED roll-up window (Inc 33): same as the school-overview SPED
+      // workspace so a district admin sees the same "due in the next ~4
+      // months" boundary their SPED leads do.
+      const spedReviewWindowEnd = new Date(
+        now.getTime() + SPED_REVIEW_WINDOW_DAYS * DAY_MS,
+      );
+      const oneYearAgo = new Date(now.getTime() - 365 * DAY_MS);
+
       const [
         tenantRow,
         schoolRows,
@@ -108,6 +175,14 @@ export function registerDistrictOverviewRoutes(app: FastifyInstance, db: any) {
         inviteRows,
         controlRows,
         [settingsRow],
+        [spedActiveIepGoalsRow],
+        [spedActiveCaseloadRow],
+        [spedUpcomingReviewsRow],
+        [spedActiveInterventionsRow],
+        spedIepGoalsBySchoolRows,
+        spedCaseloadBySchoolRows,
+        spedReviewsBySchoolRows,
+        spedInterventionsBySchoolRows,
       ] = await Promise.all([
         db.select({ name: tenants.name }).from(tenants).where(eq(tenants.id, tid)),
         db
@@ -176,6 +251,116 @@ export function registerDistrictOverviewRoutes(app: FastifyInstance, db: any) {
           .where(and(eq(districtAdminInvites.tenantId, tid), isNull(districtAdminInvites.revokedAt))),
         db.select({ status: securityControls.status }).from(securityControls),
         db.select({ branding: districtSettings.branding }).from(districtSettings).where(eq(districtSettings.tenantId, tid)),
+        // SPED roll-up (Inc 33). Active IEP goals across the district —
+        // mirrors the school-overview equivalent but unscoped from any
+        // single school. JOIN through learners.tenant_id because
+        // iep_goals has no direct tenant column.
+        db
+          .select({ count: count() })
+          .from(iepGoals)
+          .innerJoin(learners, eq(iepGoals.learnerId, learners.id))
+          .where(
+            and(
+              eq(learners.tenantId, tid),
+              eq(iepGoals.status, "active"),
+            ),
+          ),
+        // Active caseload assignments across the district. The
+        // caseload_assignments.tenantId column already lives at the
+        // district tenant level so no join needed for the count.
+        db
+          .select({ count: count() })
+          .from(caseloadAssignments)
+          .where(
+            and(
+              eq(caseloadAssignments.tenantId, tid),
+              eq(caseloadAssignments.status, "active"),
+            ),
+          ),
+        // Upcoming + overdue IEP reviews (same 365-day-back / 120-day-
+        // forward window as the school workspace so a district admin's
+        // metric matches what their SPED leads see).
+        db
+          .select({ count: count() })
+          .from(iepProfiles)
+          .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
+          .where(
+            and(
+              eq(learners.tenantId, tid),
+              isNotNull(iepProfiles.reviewDate),
+              eq(iepProfiles.lifecycleState, "finalised"),
+              gte(iepProfiles.reviewDate, oneYearAgo),
+              lt(iepProfiles.reviewDate, spedReviewWindowEnd),
+            ),
+          ),
+        // Active interventions across the district. interventions has
+        // no tenant column — scope via learners.
+        db
+          .select({ count: count() })
+          .from(interventions)
+          .innerJoin(learners, eq(interventions.learnerId, learners.id))
+          .where(
+            and(
+              eq(learners.tenantId, tid),
+              eq(interventions.status, "active"),
+            ),
+          ),
+        // Per-school SPED breakdown (Inc 34b). Same 4 metrics as the
+        // top-level spedSummary but GROUPed BY learners.school_id so
+        // the district console can render a school-by-school table.
+        // Schools with NULL school_id (learners not yet rostered to a
+        // school) are dropped from the rollup — they show on the
+        // top-level totals but can't anchor a per-school row.
+        db
+          .select({ schoolId: learners.schoolId, count: count() })
+          .from(iepGoals)
+          .innerJoin(learners, eq(iepGoals.learnerId, learners.id))
+          .where(
+            and(
+              eq(learners.tenantId, tid),
+              eq(iepGoals.status, "active"),
+              isNotNull(learners.schoolId),
+            ),
+          )
+          .groupBy(learners.schoolId),
+        db
+          .select({ schoolId: caseloadAssignments.schoolId, count: count() })
+          .from(caseloadAssignments)
+          .where(
+            and(
+              eq(caseloadAssignments.tenantId, tid),
+              eq(caseloadAssignments.status, "active"),
+              isNotNull(caseloadAssignments.schoolId),
+            ),
+          )
+          .groupBy(caseloadAssignments.schoolId),
+        db
+          .select({ schoolId: learners.schoolId, count: count() })
+          .from(iepProfiles)
+          .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
+          .where(
+            and(
+              eq(learners.tenantId, tid),
+              isNotNull(iepProfiles.reviewDate),
+              eq(iepProfiles.lifecycleState, "finalised"),
+              gte(iepProfiles.reviewDate, oneYearAgo),
+              lt(iepProfiles.reviewDate, spedReviewWindowEnd),
+              isNotNull(learners.schoolId),
+            ),
+          )
+          .groupBy(learners.schoolId),
+        db
+          .select({ schoolId: learners.schoolId, count: count() })
+          .from(interventions)
+          .innerJoin(learners, eq(interventions.learnerId, learners.id))
+          .where(
+            and(
+              eq(learners.tenantId, tid),
+              eq(interventions.status, "active"),
+              isNotNull(learners.schoolId),
+            ),
+          )
+          .groupBy(learners.schoolId),
       ]);
 
       const schoolNameById = new Map<string, string>(
@@ -317,6 +502,24 @@ export function registerDistrictOverviewRoutes(app: FastifyInstance, db: any) {
         };
       });
 
+      // Sensitive-read audit (Inc 38). The DistrictOverview includes
+      // learner-count rollups (learnersBySchool slices) and the per-
+      // school SPED breakdown (bySchool) that names schools alongside
+      // their workload; both are read-side sensitive even though no
+      // individual learner identity is in the payload. Details carry
+      // counts only — never per-row identifiers — to keep the audit
+      // row compact.
+      await auditDistrictRead(db, actor, tid, {
+        surface: "district_overview",
+        schools: (schoolRows as unknown[]).length,
+        learners: (learnerRows as unknown[]).length,
+        activePilots,
+        spedActiveIepGoals: Number(spedActiveIepGoalsRow?.count ?? 0),
+        spedActiveCaseload: Number(spedActiveCaseloadRow?.count ?? 0),
+        spedUpcomingReviews: Number(spedUpcomingReviewsRow?.count ?? 0),
+        spedActiveInterventions: Number(spedActiveInterventionsRow?.count ?? 0),
+      });
+
       return {
         districtId: tid,
         districtName: tenantRow[0]?.name ?? "District",
@@ -335,6 +538,77 @@ export function registerDistrictOverviewRoutes(app: FastifyInstance, db: any) {
         trend,
         hasTrend,
         learnersBySchool: { total: learnersBySchoolTotal, slices },
+        // SPED roll-up (Inc 33-34b). Top-level totals are district-wide
+        // counts; `bySchool` is the per-school breakdown so the
+        // district console can render a school-by-school table. Schools
+        // with NO SPED workload across all four metrics are dropped
+        // from the breakdown (the metric-collapsed empty row would be
+        // noise). A school missing from `bySchool` may still appear in
+        // `learnersBySchool` — they aren't constrained to match.
+        spedSummary: {
+          activeIepGoals: Number(spedActiveIepGoalsRow?.count ?? 0),
+          activeCaseloadAssignments: Number(spedActiveCaseloadRow?.count ?? 0),
+          upcomingIepReviews: Number(spedUpcomingReviewsRow?.count ?? 0),
+          activeInterventions: Number(spedActiveInterventionsRow?.count ?? 0),
+          reviewWindowDays: SPED_REVIEW_WINDOW_DAYS,
+          bySchool: (() => {
+            type Counts = {
+              activeIepGoals: number;
+              activeCaseloadAssignments: number;
+              upcomingIepReviews: number;
+              activeInterventions: number;
+            };
+            const bySchoolId = new Map<string, Counts>();
+            const ensure = (id: string): Counts => {
+              let c = bySchoolId.get(id);
+              if (!c) {
+                c = {
+                  activeIepGoals: 0,
+                  activeCaseloadAssignments: 0,
+                  upcomingIepReviews: 0,
+                  activeInterventions: 0,
+                };
+                bySchoolId.set(id, c);
+              }
+              return c;
+            };
+            for (const r of spedIepGoalsBySchoolRows as Array<{
+              schoolId: string | null;
+              count: number;
+            }>) {
+              if (r.schoolId) ensure(r.schoolId).activeIepGoals = Number(r.count);
+            }
+            for (const r of spedCaseloadBySchoolRows as Array<{
+              schoolId: string | null;
+              count: number;
+            }>) {
+              if (r.schoolId) ensure(r.schoolId).activeCaseloadAssignments = Number(r.count);
+            }
+            for (const r of spedReviewsBySchoolRows as Array<{
+              schoolId: string | null;
+              count: number;
+            }>) {
+              if (r.schoolId) ensure(r.schoolId).upcomingIepReviews = Number(r.count);
+            }
+            for (const r of spedInterventionsBySchoolRows as Array<{
+              schoolId: string | null;
+              count: number;
+            }>) {
+              if (r.schoolId) ensure(r.schoolId).activeInterventions = Number(r.count);
+            }
+            return [...bySchoolId.entries()]
+              .map(([schoolId, c]) => ({
+                schoolId,
+                schoolName: schoolNameById.get(schoolId) ?? "Unknown",
+                ...c,
+              }))
+              .sort(
+                (a, b) =>
+                  b.activeIepGoals - a.activeIepGoals
+                  || b.activeCaseloadAssignments - a.activeCaseloadAssignments,
+              );
+          })(),
+        },
         recentActivity,
         schoolsNotRostered,
       };

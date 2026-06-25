@@ -897,6 +897,39 @@ export interface DistrictOverview {
   learnersBySchool: { total: number; slices: Array<{ schoolId: string; name: string; learners: number }> };
   recentActivity: Array<{ id: string; title: string; icon: string; subtitle: string | null; createdAt: string }>;
   schoolsNotRostered: number;
+  /**
+   * District-wide SPED roll-up (SCHOOL-SPED-002 / Inc 33). Every value
+   * is a real count aggregated from the same tables that drive the
+   * school-level SPED workspace (Inc 25/26/31/32) — district admins
+   * see the same "due in the next ~4 months" boundary their SPED leads
+   * see. Absent / 0 when the district has no learners with the relevant
+   * records.
+   */
+  spedSummary: {
+    activeIepGoals: number;
+    activeCaseloadAssignments: number;
+    upcomingIepReviews: number;
+    activeInterventions: number;
+    /** Mirrors the school-overview review window so the metrics align. */
+    reviewWindowDays: number;
+    /**
+     * Per-school breakdown (SCHOOL-SPED-002 / Inc 34b). Same four
+     * metrics, GROUPed BY learners.school_id. Schools with zero SPED
+     * workload across ALL four metrics are excluded — they'd render
+     * as an all-zero row of noise. A school can appear in the parent
+     * `learnersBySchool` list but be absent here (no SPED workload).
+     * Sorted by `activeIepGoals` DESC, with `activeCaseloadAssignments`
+     * as the tiebreaker.
+     */
+    bySchool: Array<{
+      schoolId: string;
+      schoolName: string;
+      activeIepGoals: number;
+      activeCaseloadAssignments: number;
+      upcomingIepReviews: number;
+      activeInterventions: number;
+    }>;
+  };
 }
 
 export interface SchoolOverview {
@@ -940,6 +973,74 @@ export interface SchoolOverview {
     daysUntilReview: number;
     overdue: boolean;
   }>;
+  /**
+   * SPED caseload rolled up by therapist (SCHOOL-SPED-002 / Inc 31).
+   * Derived from active `caseload_assignments` rows joined to users +
+   * learners. Sorted by `activeLearnerCount` descending so the heaviest
+   * caseloads land at the top of the SPED workspace. Capped at 10
+   * therapists; `sampleLearners` is the first 5 learners per therapist
+   * (preview only — the full per-therapist roster is a drill-down for
+   * a future increment). Absent (or `[]`) when no active caseload row
+   * exists in the school's tenant.
+   */
+  caseloadByTherapist: Array<{
+    therapistUserId: string;
+    therapistName: string | null;
+    therapistEmail: string | null;
+    activeLearnerCount: number;
+    sampleLearners: Array<{ id: string; name: string }>;
+  }>;
+  /**
+   * SPED intervention monitoring (SCHOOL-SPED-002 / Inc 32). Active
+   * interventions for learners in the school's tenant, with a tier
+   * histogram (MTSS: 1 = universal, 2 = targeted, 3 = intensive) and
+   * the most-recent N as a preview list. Hard-limited at the backend
+   * to INTERVENTION_ROW_LIMIT (200) — schools exceeding the cap
+   * surface only the most-recent rows; the per-learner intervention
+   * detail page is a future drill-down. `activeTotal` is the count
+   * actually returned (bounded by the cap), not the unconstrained
+   * district-wide total.
+   */
+  interventionsSummary: {
+    activeTotal: number;
+    byTier: Array<{ tier: number; count: number }>;
+    recent: Array<{
+      id: string;
+      learnerId: string;
+      learnerName: string;
+      type: string;
+      tier: number;
+      /** ISO-8601 or null when the row had no start_date. */
+      startDate: string | null;
+    }>;
+  };
+  /**
+   * Parent acknowledgments / consent (SCHOOL-SPED-002 / Inc 34a). Active
+   * vs revoked tallies, a per-consent-type histogram, and the most-
+   * recent N records as a preview. Scoping path:
+   * `consent_records.child_id → users.id → learners.user_id →
+   * learners.tenant_id`. Backend hard-limits the scan to 200 rows so
+   * `activeTotal + revokedTotal` may be less than the schoolwide
+   * lifetime total; the page labels this honestly.
+   */
+  parentAcknowledgmentsSummary: {
+    activeTotal: number;
+    revokedTotal: number;
+    byType: Array<{ consentType: string; count: number }>;
+    recent: Array<{
+      id: string;
+      consentType: string;
+      version: string;
+      learnerId: string;
+      learnerName: string;
+      parentId: string;
+      parentName: string | null;
+      parentEmail: string | null;
+      grantedAt: string;
+      /** ISO-8601 when revoked, null when still active. */
+      revokedAt: string | null;
+    }>;
+  };
 }
 
 export const getDistrictOverview = (districtId: string) =>
@@ -949,6 +1050,56 @@ export const getDistrictOverview = (districtId: string) =>
     (w) => w,
     adminBackendUnavailable,
   );
+/**
+ * Per-therapist caseload drilldown (SCHOOL-SPED-002 / Inc 34c). Full
+ * active learner roster for one therapist in one school's tenant. The
+ * caller's role is re-verified server-side; a SPED lead in tenant A
+ * cannot reach a therapist roster in tenant B even with a guessed uuid.
+ */
+export interface SchoolTherapistCaseload {
+  schoolId: string;
+  therapist: {
+    id: string;
+    name: string;
+    email: string | null;
+  };
+  learners: Array<{
+    assignmentId: string;
+    learnerId: string;
+    learnerName: string;
+    gradeLevel: string | null;
+    assignedAt: string;
+  }>;
+  /**
+   * Pagination metadata (Inc 39c / Phase 5 hardening). `total` is the
+   * count of active assignments under the hard 500-row ceiling — a
+   * higher-count caseload would be a data-entry anomaly we won't surface
+   * unbounded. `page` is 1-indexed; `pageSize` is the slice the backend
+   * actually returned (it may differ from the requested value when the
+   * caller exceeds CASELOAD_PAGE_SIZE_MAX).
+   */
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+export const getSchoolTherapistCaseload = (
+  schoolId: string,
+  therapistId: string,
+  params: { page?: number; pageSize?: number } = {},
+) => {
+  const qs = new URLSearchParams();
+  if (params.page) qs.set("page", String(params.page));
+  if (params.pageSize) qs.set("pageSize", String(params.pageSize));
+  const suffix = qs.toString();
+  return viaService<SchoolTherapistCaseload, SchoolTherapistCaseload>(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/caseload/${encodeURIComponent(therapistId)}${suffix ? `?${suffix}` : ""}`,
+    (w) => w,
+    adminBackendUnavailable,
+  );
+};
+
 export const getSchoolOverview = (schoolId: string) =>
   viaService<SchoolOverview, SchoolOverview>(
     "admin",
@@ -1053,6 +1204,178 @@ export const listDistrictActivity = (params: { page?: number; pageSize?: number;
     "identity",
     `/api/district/activity${districtQs(params)}`,
     (w) => ({ items: w.activities ?? [], total: w.total ?? 0, page: w.page ?? 1, pageSize: w.pageSize ?? 30 }),
+    identityBackendUnavailable,
+  );
+
+// ----------------------------------------------------------------------
+// District operational pages — Phase 2 of the admin-review plan (Inc 37).
+// Families / Classrooms / Usage / Settings.
+// ----------------------------------------------------------------------
+
+/** One row in /api/district/families: a parent with their learner roster. */
+export interface DistrictFamilyRow {
+  id: string;
+  name: string;
+  email: string | null;
+  createdAt: string;
+  lastLoginAt: string | null;
+  learners: Array<{ id: string; name: string }>;
+  learnerCount: number;
+}
+
+export const listDistrictFamilies = (search?: string) =>
+  viaService<{ families: DistrictFamilyRow[] }, DistrictFamilyRow[]>(
+    "identity",
+    `/api/district/families${districtQs({ search })}`,
+    (w) => w.families ?? [],
+    identityBackendUnavailable,
+  );
+
+/** One row in /api/district/classrooms: a classroom with its school context. */
+export interface DistrictClassroomRow {
+  id: string;
+  name: string;
+  gradeLevel: string | null;
+  subject: string | null;
+  teacherId: string | null;
+  capacity: number | null;
+  schoolId: string;
+  /** Joined from schools.name when no school filter is applied. */
+  schoolName?: string;
+  createdAt: string;
+}
+
+export const listDistrictClassrooms = (schoolId?: string) =>
+  viaService<{ classrooms: DistrictClassroomRow[] }, DistrictClassroomRow[]>(
+    "identity",
+    `/api/district/classrooms${districtQs({ schoolId })}`,
+    (w) => w.classrooms ?? [],
+    identityBackendUnavailable,
+  );
+
+/**
+ * District quota usage. Each metric carries `used` + `limit`; `aiCalls`
+ * and `tutorSessions` are monthly-windowed (period: "monthly"); storage
+ * is in megabytes. `plan` is the subscription label from
+ * `tenants.settings.subscription.plan` (defaults to "Enterprise" when
+ * unset on the tenant row).
+ */
+export interface DistrictUsage {
+  users: { used: number; limit: number };
+  learners: { used: number; limit: number };
+  teachers: { used: number; limit: number };
+  schools: { used: number; limit: number };
+  aiCalls: { used: number; limit: number; period: string };
+  tutorSessions: { used: number; limit: number; period: string };
+  storage: { usedMb: number; limitMb: number };
+  plan: string;
+}
+
+export const getDistrictUsage = () =>
+  viaService<DistrictUsage, DistrictUsage>(
+    "identity",
+    `/api/district/usage`,
+    (w) => w,
+    identityBackendUnavailable,
+  );
+
+/**
+ * District settings. Every key is an opaque object — the backend returns
+ * `notificationPrefs`, `ssoConfig`, `branding`, and `featureOverrides` as
+ * arbitrary jsonb. The page renders the high-level keys + a JSON-style
+ * preview rather than parsing every variant.
+ */
+export interface DistrictSettings {
+  notificationPrefs: Record<string, unknown>;
+  ssoConfig: Record<string, unknown>;
+  branding: Record<string, unknown>;
+  featureOverrides: Record<string, unknown>;
+}
+
+export const getDistrictSettings = () =>
+  viaService<DistrictSettings, DistrictSettings>(
+    "identity",
+    `/api/district/settings`,
+    (w) => ({
+      notificationPrefs: (w as { notificationPrefs?: Record<string, unknown> }).notificationPrefs ?? {},
+      ssoConfig: (w as { ssoConfig?: Record<string, unknown> }).ssoConfig ?? {},
+      branding: (w as { branding?: Record<string, unknown> }).branding ?? {},
+      featureOverrides: (w as { featureOverrides?: Record<string, unknown> }).featureOverrides ?? {},
+    }),
+    identityBackendUnavailable,
+  );
+
+// ----------------------------------------------------------------------
+// School-admin / SPED-lead assignment management (ADMIN-SCOPE-001 / Inc 28).
+// District-scoped CRUD over the durable `school_admin_assignments` table.
+// See services/identity-svc/src/routes/district-school-assignments.ts for
+// the backend contract.
+// ----------------------------------------------------------------------
+
+/**
+ * One active assignment row, joined to the user's name + email and the
+ * school's name so the UI can render names without a separate lookup.
+ */
+export interface SchoolAssignmentRow {
+  id: string;
+  userId: string;
+  userName: string | null;
+  userEmail: string | null;
+  /** The user's primary `users.role` — for display ("which seat is this?"). */
+  userRole: string;
+  schoolId: string;
+  schoolName: string;
+  /** The role the assignment scopes — SCHOOL_ADMIN or SPED_LEAD. */
+  role: string;
+  assignedAt: string;
+  assignedBy: string | null;
+}
+
+export const listSchoolAssignments = (params: { schoolId?: string } = {}) =>
+  viaService<{ assignments: SchoolAssignmentRow[] }, SchoolAssignmentRow[]>(
+    "identity",
+    `/api/district/school-assignments${districtQs(params)}`,
+    (w) => w.assignments ?? [],
+    identityBackendUnavailable,
+  );
+
+/**
+ * Mint a new active assignment. Returns the created (or pre-existing —
+ * the endpoint is idempotent against the partial-unique index) row.
+ * Identity-svc requires a step-up token; the BFF forwards whatever the
+ * client sends, so a step-up flow must complete in the caller before
+ * this is invoked.
+ */
+export const createSchoolAssignment = (input: {
+  userId: string;
+  schoolId: string;
+  role: "SCHOOL_ADMIN" | "SPED_LEAD";
+}) =>
+  viaServiceWrite<
+    { assignment: SchoolAssignmentRow },
+    SchoolAssignmentRow
+  >(
+    "identity",
+    `/api/district/school-assignments`,
+    { method: "POST", body: input },
+    (w) => w.assignment,
+    identityBackendUnavailable,
+  );
+
+/**
+ * Soft-revoke an assignment. Identity-svc requires a step-up token.
+ * Idempotent — replaying on an already-revoked row returns 200 with the
+ * existing state.
+ */
+export const revokeSchoolAssignment = (id: string) =>
+  viaServiceWrite<
+    { assignment: SchoolAssignmentRow },
+    SchoolAssignmentRow
+  >(
+    "identity",
+    `/api/district/school-assignments/${encodeURIComponent(id)}/revoke`,
+    { method: "POST" },
+    (w) => w.assignment,
     identityBackendUnavailable,
   );
 

@@ -10,7 +10,7 @@ import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { NAV, navItemsForRole } from "@/components/shell/nav-config";
-import type { SchoolOverview } from "@/lib/api";
+import type { SchoolOverview, SchoolTherapistCaseload } from "@/lib/api";
 
 const REPO_ROOT = path.resolve(__dirname, "../../..");
 
@@ -75,5 +75,169 @@ describe("SPED workspace page surface", () => {
     expect(sample[0].overdue).toBe(false);
     expect(sample[1].overdue).toBe(true);
     expect(sample[1].daysUntilReview).toBeLessThan(0);
+  });
+
+  it("typed SchoolOverview contract includes caseloadByTherapist (Inc 31)", () => {
+    // The page reads `data.caseloadByTherapist` to render the per-
+    // therapist caseload table. Sample includes the nullable fields
+    // (therapistName/email — a backfilled or system-created user can
+    // have neither) and exercises the sampleLearners preview cap.
+    const sample: SchoolOverview["caseloadByTherapist"] = [
+      {
+        therapistUserId: "00000000-0000-0000-0000-000000000001",
+        therapistName: "Sample Therapist",
+        therapistEmail: "ot@aivo.test",
+        activeLearnerCount: 7,
+        sampleLearners: [
+          { id: "l1", name: "Learner A" },
+          { id: "l2", name: "Learner B" },
+          { id: "l3", name: "Learner C" },
+          { id: "l4", name: "Learner D" },
+          { id: "l5", name: "Learner E" },
+        ],
+      },
+      {
+        therapistUserId: "00000000-0000-0000-0000-000000000002",
+        therapistName: null,
+        therapistEmail: null,
+        activeLearnerCount: 0,
+        sampleLearners: [],
+      },
+    ];
+    expect(sample[0].activeLearnerCount).toBe(7);
+    // Sample is preview-only; activeLearnerCount can exceed it.
+    expect(sample[0].sampleLearners.length).toBeLessThanOrEqual(sample[0].activeLearnerCount);
+    expect(sample[1].therapistName).toBeNull();
+  });
+
+  it("typed SchoolOverview contract includes parentAcknowledgmentsSummary (Inc 34a)", () => {
+    // The page reads `data.parentAcknowledgmentsSummary` for the
+    // active/revoked tally + per-type histogram + recent list. Sample
+    // exercises both active and revoked rows (revokedAt is a real
+    // nullable date), and nullable parent name/email (a system-created
+    // user can lack a display name).
+    const sample: SchoolOverview["parentAcknowledgmentsSummary"] = {
+      activeTotal: 12,
+      revokedTotal: 1,
+      byType: [
+        { consentType: "COPPA_PARENTAL", count: 9 },
+        { consentType: "MEDIA_RELEASE", count: 4 },
+      ],
+      recent: [
+        {
+          id: "ack-1",
+          consentType: "COPPA_PARENTAL",
+          version: "v2",
+          learnerId: "l1",
+          learnerName: "Sample Learner",
+          parentId: "p1",
+          parentName: "Sample Parent",
+          parentEmail: "parent@aivo.test",
+          grantedAt: "2026-04-01T00:00:00.000Z",
+          revokedAt: null,
+        },
+        {
+          id: "ack-2",
+          consentType: "MEDIA_RELEASE",
+          version: "v1",
+          learnerId: "l2",
+          learnerName: "Other Learner",
+          parentId: "p2",
+          parentName: null,
+          parentEmail: null,
+          grantedAt: "2026-03-01T00:00:00.000Z",
+          revokedAt: "2026-05-01T00:00:00.000Z",
+        },
+      ],
+    };
+    // Per-type histogram sums match the active+revoked total when the
+    // backend hasn't truncated. (200-row cap means the bytype histogram
+    // can be smaller than the lifetime total — this assertion holds for
+    // the sample where it isn't.)
+    expect(sample.byType.reduce((a, b) => a + b.count, 0)).toBe(
+      sample.activeTotal + sample.revokedTotal,
+    );
+    expect(sample.recent[0].revokedAt).toBeNull();
+    expect(sample.recent[1].revokedAt).not.toBeNull();
+    expect(sample.recent[1].parentName).toBeNull();
+  });
+
+  it("typed SchoolTherapistCaseload contract (Inc 34c drilldown)", () => {
+    // The drilldown modal reads getSchoolTherapistCaseload(...) which
+    // returns the therapist's name + email and the full active learner
+    // roster (assignmentId, learnerId, learnerName, gradeLevel
+    // (nullable), assignedAt ISO).
+    const sample: SchoolTherapistCaseload = {
+      schoolId: "school-1",
+      therapist: {
+        id: "therapist-1",
+        name: "Sample OT",
+        email: "ot@aivo.test",
+      },
+      learners: [
+        {
+          assignmentId: "ca-1",
+          learnerId: "l1",
+          learnerName: "Alpha Learner",
+          gradeLevel: "K",
+          assignedAt: "2026-04-01T00:00:00.000Z",
+        },
+        {
+          assignmentId: "ca-2",
+          learnerId: "l2",
+          learnerName: "Beta Learner",
+          gradeLevel: null,
+          assignedAt: "2026-05-01T00:00:00.000Z",
+        },
+      ],
+      page: 1,
+      pageSize: 25,
+      total: 42,
+    };
+    expect(sample.therapist.id).toBe("therapist-1");
+    expect(sample.learners[1].gradeLevel).toBeNull();
+    // Inc 39c pagination contract: page is 1-indexed, the returned
+    // slice never exceeds pageSize, and total ≥ slice size.
+    expect(sample.page).toBeGreaterThanOrEqual(1);
+    expect(sample.learners.length).toBeLessThanOrEqual(sample.pageSize);
+    expect(sample.total).toBeGreaterThanOrEqual(sample.learners.length);
+  });
+
+  it("typed SchoolOverview contract includes interventionsSummary (Inc 32)", () => {
+    // The page reads `data.interventionsSummary` to render the tier
+    // histogram + recent-interventions table. Sample exercises the
+    // MTSS tier range (1 = universal, 2 = targeted, 3 = intensive),
+    // the nullable startDate (rows lacking a start_date are real in
+    // the schema), and the activeTotal-bounded-by-cap invariant.
+    const sample: SchoolOverview["interventionsSummary"] = {
+      activeTotal: 12,
+      byTier: [
+        { tier: 1, count: 2 },
+        { tier: 2, count: 7 },
+        { tier: 3, count: 3 },
+      ],
+      recent: [
+        {
+          id: "iv-1",
+          learnerId: "l1",
+          learnerName: "Sample Learner",
+          type: "phonics_targeted",
+          tier: 2,
+          startDate: "2026-04-01T00:00:00.000Z",
+        },
+        {
+          id: "iv-2",
+          learnerId: "l2",
+          learnerName: "Other Learner",
+          type: "reading_intensive",
+          tier: 3,
+          startDate: null,
+        },
+      ],
+    };
+    expect(sample.activeTotal).toBe(12);
+    // Tier histogram sums match the active total.
+    expect(sample.byTier.reduce((a, b) => a + b.count, 0)).toBe(sample.activeTotal);
+    expect(sample.recent[1].startDate).toBeNull();
   });
 });

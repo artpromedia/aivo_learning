@@ -215,6 +215,113 @@ export function DistrictOverview({ districtId }: { districtId: string | null }) 
         </div>
       </div>
 
+      {/* District SPED roll-up (SCHOOL-SPED-002 / Inc 33). Real
+          counts from the same tables that drive the school-level SPED
+          workspace, aggregated across every school in the district.
+          The "review window" matches the school workspace's 120-day
+          early-warning so district admins see the same boundary their
+          SPED leads see. Entirely-zero districts get a zero row — we
+          don't hide the section because a district CAN legitimately
+          have no SPED workload yet (newly provisioned). */}
+      <div className="mt-5 rounded-[18px] border border-default bg-card p-5 shadow-card">
+        <div className="mb-3 font-heading text-base font-bold text-ink">
+          {t("spedSummaryTitle")}
+        </div>
+        <p className="mb-3 text-xs text-muted-faint">
+          {t("spedSummarySub", { days: d.spedSummary.reviewWindowDays })}
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-[14px] border border-subtle bg-surface p-3.5">
+            <div className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+              {t("spedSummaryIepGoals")}
+            </div>
+            <div className="mt-1 text-2xl font-bold tabular-nums text-ink">
+              {fmt(d.spedSummary.activeIepGoals)}
+            </div>
+          </div>
+          <div className="rounded-[14px] border border-subtle bg-surface p-3.5">
+            <div className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+              {t("spedSummaryCaseload")}
+            </div>
+            <div className="mt-1 text-2xl font-bold tabular-nums text-ink">
+              {fmt(d.spedSummary.activeCaseloadAssignments)}
+            </div>
+          </div>
+          <div className="rounded-[14px] border border-subtle bg-surface p-3.5">
+            <div className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+              {t("spedSummaryReviews")}
+            </div>
+            <div className="mt-1 text-2xl font-bold tabular-nums text-ink">
+              {fmt(d.spedSummary.upcomingIepReviews)}
+            </div>
+          </div>
+          <div className="rounded-[14px] border border-subtle bg-surface p-3.5">
+            <div className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+              {t("spedSummaryInterventions")}
+            </div>
+            <div className="mt-1 text-2xl font-bold tabular-nums text-ink">
+              {fmt(d.spedSummary.activeInterventions)}
+            </div>
+          </div>
+        </div>
+
+        {/* Per-school SPED breakdown (Inc 34b). Schools with zero SPED
+            workload across all four metrics are dropped server-side —
+            the empty table reflects "no school in this district has
+            recorded any SPED work yet". */}
+        <div className="mt-5">
+          <div className="mb-1 font-heading text-base font-bold text-ink">
+            {t("spedSummaryBySchoolTitle")}
+          </div>
+          <p className="mb-3 text-xs text-muted-faint">
+            {t("spedSummaryBySchoolSub")}
+          </p>
+          {d.spedSummary.bySchool.length === 0 ? (
+            <EmptyState title={t("spedSummaryBySchoolEmpty")} />
+          ) : (
+            <div className="overflow-hidden rounded-[14px] border border-subtle bg-surface">
+              <div className="grid grid-cols-[2fr_repeat(4,1fr)] gap-2.5 border-b border-subtle px-3.5 py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+                <span>{t("spedSummaryBySchoolColSchool")}</span>
+                <span className="text-right">
+                  {t("spedSummaryBySchoolColIepGoals")}
+                </span>
+                <span className="text-right">
+                  {t("spedSummaryBySchoolColCaseload")}
+                </span>
+                <span className="text-right">
+                  {t("spedSummaryBySchoolColReviews")}
+                </span>
+                <span className="text-right">
+                  {t("spedSummaryBySchoolColInterventions")}
+                </span>
+              </div>
+              {d.spedSummary.bySchool.map((row) => (
+                <div
+                  key={row.schoolId}
+                  className="grid grid-cols-[2fr_repeat(4,1fr)] items-center gap-2.5 border-b border-subtle px-3.5 py-2.5 last:border-0"
+                >
+                  <span className="truncate text-[13.5px] font-extrabold text-ink">
+                    {row.schoolName}
+                  </span>
+                  <span className="text-right tabular-nums text-[13px] text-ink">
+                    {fmt(row.activeIepGoals)}
+                  </span>
+                  <span className="text-right tabular-nums text-[13px] text-ink">
+                    {fmt(row.activeCaseloadAssignments)}
+                  </span>
+                  <span className="text-right tabular-nums text-[13px] text-ink">
+                    {fmt(row.upcomingIepReviews)}
+                  </span>
+                  <span className="text-right tabular-nums text-[13px] text-ink">
+                    {fmt(row.activeInterventions)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
       {/* learners by school — real */}
       <div className="mt-5 rounded-[18px] border border-default bg-card p-5 shadow-card">
         <div className="mb-3 font-heading text-base font-bold text-ink">{t("schoolsTitle")}</div>

@@ -15,9 +15,14 @@ import {
   lessonSessions,
   teacherLessonAssignments,
   users,
+  caseloadAssignments,
+  interventions,
+  consentRecords,
+  adminAuditLog,
+  appendAudit,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
-import { and, count, desc, eq, gte, isNotNull, isNull, asc, lt } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNotNull, isNull, asc, lt, or } from "drizzle-orm";
 import { utcDayKey } from "../lib/usage-trends.js";
 
 /** Window used for the term-progress trend + completion rate. */
@@ -32,6 +37,27 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const UPCOMING_REVIEW_WINDOW_DAYS = 120;
 /** Cap on the number of upcoming reviews returned per request. */
 const UPCOMING_REVIEW_LIMIT = 10;
+/** Cap on the number of therapists surfaced in the SPED caseload section. */
+const CASELOAD_THERAPIST_LIMIT = 10;
+/** Sample of learner names returned per therapist (preview, not the full list). */
+const CASELOAD_SAMPLE_LEARNER_LIMIT = 5;
+/** Cap on the per-tier intervention rows we scan for the SPED workspace. */
+const INTERVENTION_ROW_LIMIT = 200;
+/** Cap on the number of recent interventions surfaced in the preview list. */
+const INTERVENTION_RECENT_LIMIT = 10;
+/** Cap on the consent rows we scan for the parent-acknowledgments rollup. */
+const CONSENT_ROW_LIMIT = 200;
+/**
+ * Pagination bounds for the per-therapist caseload drilldown
+ * (Inc 39c / Phase 5 hardening). The hard cap stays at 500 — a single
+ * therapist shouldn't carry that many learners — but the response is
+ * now sliced into pages so a "view all" doesn't blow the modal up.
+ */
+const CASELOAD_PAGE_SIZE_DEFAULT = 25;
+const CASELOAD_PAGE_SIZE_MAX = 100;
+const CASELOAD_HARD_CAP = 500;
+/** Cap on the number of recent acknowledgments surfaced in the preview list. */
+const CONSENT_RECENT_LIMIT = 10;
 
 const ALLOWED_ROLES = new Set([
   "SCHOOL_ADMIN",
@@ -76,6 +102,9 @@ async function requireSchoolAdmin(req: any, reply: any, schoolId: string) {
       sub: string;
       role: string;
       tenantId: string;
+      email?: string;
+      /** Set when this token is an impersonation token (Sprint 9). */
+      impersonatedBy?: string;
     };
     if (!ALLOWED_ROLES.has(payload.role)) {
       reply.code(403).send({ error: "forbidden", required_roles: [...ALLOWED_ROLES] });
@@ -103,6 +132,46 @@ function classStatus(metric: number | null): "on_track" | "at_risk" | "needs_sup
 /** Gradebook mastery is stored 0..1; tolerate already-scaled 0..100 values. */
 function toPct(score: number): number {
   return score <= 1 ? score * 100 : score;
+}
+
+/**
+ * Sensitive-read audit (Phase 5 hardening from the admin-review plan).
+ * Best-effort: a failed audit write must NOT block the read it's
+ * tracking — admins viewing learner data should never get a 500 when
+ * the audit table is briefly unavailable. Each event records the actor
+ * (real and on-behalf-of for impersonation), the school in scope, and
+ * an action string the audit consumer can filter on.
+ */
+async function auditSpedRead(
+  db: any,
+  action: "school_sped_overview_view" | "school_caseload_drilldown_view",
+  actor: {
+    sub: string;
+    role: string;
+    tenantId: string;
+    email?: string;
+    impersonatedBy?: string;
+  },
+  resource: { type: "school" | "school_caseload"; id: string },
+  details: Record<string, unknown>,
+): Promise<void> {
+  try {
+    await appendAudit(db, "admin_audit_log", adminAuditLog, {
+      action,
+      actorId: actor.impersonatedBy || actor.sub,
+      actorEmail: actor.email || "",
+      actorRole: actor.role,
+      onBehalfOfId: actor.impersonatedBy ? actor.sub : null,
+      resourceType: resource.type,
+      resourceId: resource.id,
+      details,
+      ipAddress: null,
+      userAgent: null,
+      tenantId: actor.tenantId ?? null,
+    });
+  } catch {
+    /* best-effort — read continues even when audit write fails */
+  }
 }
 
 export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
@@ -133,6 +202,9 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         assignmentRows,
         importRows,
         upcomingReviewRows,
+        caseloadRows,
+        interventionRows,
+        consentRows,
       ] = await Promise.all([
         db
           .select({
@@ -245,6 +317,91 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
           )
           .orderBy(asc(iepProfiles.reviewDate))
           .limit(UPCOMING_REVIEW_LIMIT * 2),
+        // SPED caseload (SCHOOL-SPED-002 / Inc 31). Active therapist↔
+        // learner assignments scoped to the school's tenant, joined to
+        // user (therapist name/email) and learner (name). Grouped in JS
+        // because Drizzle's TS API doesn't ergonomically express
+        // array_agg + group-by. Hard-limited to 200 rows so a huge
+        // tenant doesn't blow up — covers 20 therapists × 10 learners
+        // each, well over typical school caseload size. Schools with
+        // more caseload than this surface only the top therapists by
+        // learner count; the per-therapist drill-down (later increment)
+        // will paginate.
+        db
+          .select({
+            therapistUserId: caseloadAssignments.therapistUserId,
+            therapistName: users.name,
+            therapistEmail: users.email,
+            learnerId: caseloadAssignments.learnerId,
+            learnerName: learners.name,
+          })
+          .from(caseloadAssignments)
+          .innerJoin(users, eq(caseloadAssignments.therapistUserId, users.id))
+          .innerJoin(learners, eq(caseloadAssignments.learnerId, learners.id))
+          .where(
+            and(
+              eq(caseloadAssignments.tenantId, schoolId),
+              eq(caseloadAssignments.status, "active"),
+              isNull(users.deactivatedAt),
+              eq(learners.tenantId, schoolId),
+            ),
+          )
+          .orderBy(asc(users.name), asc(learners.name))
+          .limit(200),
+        // SPED interventions (SCHOOL-SPED-002 / Inc 32). Active
+        // interventions for learners in this school's tenant. The
+        // interventions table has no tenant_id column — scope is
+        // enforced via the learners.tenant_id join. `progress_notes`
+        // and `description` are excluded from this rollup (they can be
+        // large/free-form); the per-learner intervention detail is a
+        // future drill-down. Hard-limit at INTERVENTION_ROW_LIMIT to
+        // keep this read O(1) for very large schools.
+        db
+          .select({
+            id: interventions.id,
+            learnerId: interventions.learnerId,
+            learnerName: learners.name,
+            type: interventions.type,
+            tier: interventions.tier,
+            status: interventions.status,
+            startDate: interventions.startDate,
+            endDate: interventions.endDate,
+          })
+          .from(interventions)
+          .innerJoin(learners, eq(interventions.learnerId, learners.id))
+          .where(
+            and(
+              eq(learners.tenantId, schoolId),
+              eq(interventions.status, "active"),
+            ),
+          )
+          .orderBy(desc(interventions.startDate))
+          .limit(INTERVENTION_ROW_LIMIT),
+        // Parent acknowledgments / consent (SCHOOL-SPED-002 / Inc 34a).
+        // consent_records has no tenant_id column — scoping is via the
+        // double join `consent_records.child_id (uuid → users.id) →
+        // learners.user_id → learners.tenant_id`. The parent_id join is
+        // deferred to a follow-up query in JS to avoid aliasing the
+        // users table twice (drizzle's TS API for aliasing is verbose;
+        // a second indexed-by-id lookup is simpler and just as fast for
+        // 200-row windows).
+        db
+          .select({
+            id: consentRecords.id,
+            consentType: consentRecords.consentType,
+            version: consentRecords.version,
+            grantedAt: consentRecords.grantedAt,
+            revokedAt: consentRecords.revokedAt,
+            parentId: consentRecords.parentId,
+            learnerId: learners.id,
+            learnerName: learners.name,
+          })
+          .from(consentRecords)
+          .innerJoin(users, eq(consentRecords.childId, users.id))
+          .innerJoin(learners, eq(learners.userId, users.id))
+          .where(eq(learners.tenantId, schoolId))
+          .orderBy(desc(consentRecords.grantedAt))
+          .limit(CONSENT_ROW_LIMIT),
       ]);
 
       const teacherMap = new Map<string, string>(
@@ -456,6 +613,180 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         )
         .slice(0, UPCOMING_REVIEW_LIMIT);
 
+      // SPED caseload aggregation (SCHOOL-SPED-002 / Inc 31). Group the
+      // flat (therapist, learner) row stream by therapist, count active
+      // learners, and keep the first CASELOAD_SAMPLE_LEARNER_LIMIT
+      // learner names as a preview. Sorted by learner count descending
+      // so the heaviest caseloads land at the top of the SPED workspace.
+      const caseloadByTherapist = (() => {
+        const byTherapist = new Map<
+          string,
+          {
+            therapistUserId: string;
+            therapistName: string | null;
+            therapistEmail: string | null;
+            activeLearnerCount: number;
+            sampleLearners: Array<{ id: string; name: string }>;
+          }
+        >();
+        for (const r of caseloadRows as Array<{
+          therapistUserId: string;
+          therapistName: string | null;
+          therapistEmail: string | null;
+          learnerId: string;
+          learnerName: string;
+        }>) {
+          let entry = byTherapist.get(r.therapistUserId);
+          if (!entry) {
+            entry = {
+              therapistUserId: r.therapistUserId,
+              therapistName: r.therapistName,
+              therapistEmail: r.therapistEmail,
+              activeLearnerCount: 0,
+              sampleLearners: [],
+            };
+            byTherapist.set(r.therapistUserId, entry);
+          }
+          entry.activeLearnerCount += 1;
+          if (entry.sampleLearners.length < CASELOAD_SAMPLE_LEARNER_LIMIT) {
+            entry.sampleLearners.push({ id: r.learnerId, name: r.learnerName });
+          }
+        }
+        return [...byTherapist.values()]
+          .sort((a, b) => b.activeLearnerCount - a.activeLearnerCount)
+          .slice(0, CASELOAD_THERAPIST_LIMIT);
+      })();
+
+      // SPED interventions aggregation (SCHOOL-SPED-002 / Inc 32).
+      // Count active interventions by tier (the MTSS standard: tier 1 =
+      // universal, tier 2 = targeted, tier 3 = intensive) and surface
+      // the most-recent INTERVENTION_RECENT_LIMIT rows as a preview.
+      // The tier histogram drives the SPED workspace's intensity-mix
+      // metric; the recent list shows what's just been added.
+      const interventionRowsTyped = interventionRows as Array<{
+        id: string;
+        learnerId: string;
+        learnerName: string;
+        type: string;
+        tier: number;
+        status: string | null;
+        startDate: Date | string | null;
+        endDate: Date | string | null;
+      }>;
+      const interventionsByTier = new Map<number, number>();
+      for (const r of interventionRowsTyped) {
+        interventionsByTier.set(r.tier, (interventionsByTier.get(r.tier) ?? 0) + 1);
+      }
+      const interventionsSummary = {
+        activeTotal: interventionRowsTyped.length,
+        byTier: [...interventionsByTier.entries()]
+          .sort((a, b) => a[0] - b[0])
+          .map(([tier, count]) => ({ tier, count })),
+        recent: interventionRowsTyped
+          .slice(0, INTERVENTION_RECENT_LIMIT)
+          .map((r) => ({
+            id: r.id,
+            learnerId: r.learnerId,
+            learnerName: r.learnerName,
+            type: r.type,
+            tier: r.tier,
+            startDate: r.startDate
+              ? (r.startDate instanceof Date
+                  ? r.startDate.toISOString()
+                  : new Date(r.startDate).toISOString())
+              : null,
+          })),
+      };
+
+      // Parent acknowledgments aggregation (SCHOOL-SPED-002 / Inc 34a).
+      // Roll up active vs revoked + a per-type histogram, then load
+      // parent display names for the recent slice so the SPED page can
+      // render "Granted by <parent>" without each row triggering a
+      // round trip.
+      const consentRowsTyped = consentRows as Array<{
+        id: string;
+        consentType: string;
+        version: string;
+        grantedAt: Date | string;
+        revokedAt: Date | string | null;
+        parentId: string;
+        learnerId: string;
+        learnerName: string;
+      }>;
+      let activeAck = 0;
+      let revokedAck = 0;
+      const byType = new Map<string, number>();
+      for (const r of consentRowsTyped) {
+        if (r.revokedAt) revokedAck += 1;
+        else activeAck += 1;
+        byType.set(r.consentType, (byType.get(r.consentType) ?? 0) + 1);
+      }
+      // Resolve parent display names for the recent slice only — the
+      // histogram/count metrics don't need them.
+      const recentSlice = consentRowsTyped.slice(0, CONSENT_RECENT_LIMIT);
+      const parentNameById = new Map<string, { name: string; email: string | null }>();
+      if (recentSlice.length > 0) {
+        const parentIds = [...new Set(recentSlice.map((r) => r.parentId))];
+        const parentRows = await db
+          .select({ id: users.id, name: users.name, email: users.email })
+          .from(users)
+          .where(inArray(users.id, parentIds));
+        for (const p of parentRows as Array<{ id: string; name: string; email: string | null }>) {
+          parentNameById.set(p.id, { name: p.name, email: p.email });
+        }
+      }
+      const parentAcknowledgmentsSummary = {
+        activeTotal: activeAck,
+        revokedTotal: revokedAck,
+        byType: [...byType.entries()]
+          .sort((a, b) => b[1] - a[1])
+          .map(([consentType, count]) => ({ consentType, count })),
+        recent: recentSlice.map((r) => ({
+          id: r.id,
+          consentType: r.consentType,
+          version: r.version,
+          learnerId: r.learnerId,
+          learnerName: r.learnerName,
+          parentId: r.parentId,
+          parentName: parentNameById.get(r.parentId)?.name ?? null,
+          parentEmail: parentNameById.get(r.parentId)?.email ?? null,
+          grantedAt:
+            r.grantedAt instanceof Date
+              ? r.grantedAt.toISOString()
+              : new Date(r.grantedAt).toISOString(),
+          revokedAt: r.revokedAt
+            ? (r.revokedAt instanceof Date
+                ? r.revokedAt.toISOString()
+                : new Date(r.revokedAt).toISOString())
+            : null,
+        })),
+      };
+
+      // Sensitive-read audit (Inc 35). The SchoolOverview surface
+      // includes learner names (upcoming reviews, caseload preview,
+      // interventions, parent acks), so each fetch is a sensitive read
+      // that should leave an audit trail. Details record what was in
+      // scope (counts) without copying learner-identifiable rows into
+      // the audit row — the underlying data is recoverable from the
+      // database if it's needed later.
+      await auditSpedRead(
+        db,
+        "school_sped_overview_view",
+        actor,
+        { type: "school", id: schoolId },
+        {
+          surface: "sped_workspace",
+          learners: totalLearners,
+          activeIepGoals: Number(iepGoalRow?.count ?? 0),
+          upcomingReviews: upcomingIepReviews.length,
+          caseloadTherapists: caseloadByTherapist.length,
+          activeInterventions: interventionsSummary.activeTotal,
+          parentAcknowledgments:
+            parentAcknowledgmentsSummary.activeTotal
+            + parentAcknowledgmentsSummary.revokedTotal,
+        },
+      );
+
       return {
         schoolId,
         generatedAt: now.toISOString(),
@@ -475,6 +806,149 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         rostering,
         recentImports,
         upcomingIepReviews,
+        caseloadByTherapist,
+        interventionsSummary,
+        parentAcknowledgmentsSummary,
+      };
+    },
+  );
+
+  // --------------------------------------------------------------------
+  // Per-therapist caseload drilldown (SCHOOL-SPED-002 / Inc 34c). The
+  // SPED workspace's caseload table caps the per-therapist preview at
+  // 5 learners; this endpoint returns the full active roster for a
+  // single therapist, scoped to the same school's tenant. Same auth
+  // gate as the school-overview parent route — SCHOOL_ADMIN / SPED_LEAD
+  // / DISTRICT / PLATFORM.
+  // --------------------------------------------------------------------
+  app.get<{
+    Params: { schoolId: string; therapistId: string };
+    Querystring: { page?: string; pageSize?: string };
+  }>(
+    "/admin/schools/:schoolId/caseload/:therapistId",
+    async (req, reply) => {
+      const { schoolId, therapistId } = req.params;
+      const actor = await requireSchoolAdmin(req, reply, schoolId);
+      if (!actor) return;
+      // Pagination (Inc 39c / Phase 5 hardening). Default page=1 with
+      // a 25-row window keeps the modal fast; the client can request
+      // a larger page (capped) for an "export-style" view. Bounds:
+      //   page     ≥ 1 (clamped)
+      //   pageSize ∈ [1, CASELOAD_PAGE_SIZE_MAX] (clamped)
+      // Hard ceiling: the legacy 500-row cap stays as the absolute
+      // upper bound; this just slices it server-side instead of
+      // returning the whole slab unconditionally.
+      const page = Math.max(1, Number.parseInt(req.query.page ?? "1", 10) || 1);
+      const pageSize = Math.min(
+        CASELOAD_PAGE_SIZE_MAX,
+        Math.max(
+          1,
+          Number.parseInt(req.query.pageSize ?? String(CASELOAD_PAGE_SIZE_DEFAULT), 10)
+            || CASELOAD_PAGE_SIZE_DEFAULT,
+        ),
+      );
+      const [therapistRow] = await db
+        .select({ id: users.id, name: users.name, email: users.email })
+        .from(users)
+        .where(
+          and(
+            eq(users.id, therapistId),
+            // The therapist must belong to the same tenant — a SPED
+            // lead in tenant A can't peek at tenant B's therapist
+            // roster even if they correctly guess a uuid.
+            eq(users.tenantId, schoolId),
+            isNull(users.deactivatedAt),
+          ),
+        )
+        .limit(1);
+      if (!therapistRow) {
+        return reply.code(404).send({ error: "Therapist not found in your scope" });
+      }
+
+      // Total active assignments for this therapist — drives the
+      // "showing N of M" UI and lets the client know whether there
+      // are more pages. Single COUNT query is cheap vs. fetching the
+      // bounded list separately for the count.
+      const baseConditions = and(
+        eq(caseloadAssignments.tenantId, schoolId),
+        eq(caseloadAssignments.therapistUserId, therapistId),
+        eq(caseloadAssignments.status, "active"),
+        eq(learners.tenantId, schoolId),
+      );
+      const [totalRow] = await db
+        .select({ count: count() })
+        .from(caseloadAssignments)
+        .innerJoin(learners, eq(caseloadAssignments.learnerId, learners.id))
+        .where(baseConditions);
+      const total = Math.min(Number(totalRow?.count ?? 0), CASELOAD_HARD_CAP);
+
+      const learnerRows = await db
+        .select({
+          assignmentId: caseloadAssignments.id,
+          learnerId: learners.id,
+          learnerName: learners.name,
+          gradeLevel: learners.gradeLevel,
+          assignedAt: caseloadAssignments.assignedAt,
+        })
+        .from(caseloadAssignments)
+        .innerJoin(learners, eq(caseloadAssignments.learnerId, learners.id))
+        .where(baseConditions)
+        .orderBy(asc(learners.name))
+        .limit(pageSize)
+        .offset((page - 1) * pageSize);
+
+      // Sensitive-read audit (Inc 35). The drilldown returns the FULL
+      // active learner roster for one therapist — a tighter sensitive
+      // read than the SPED workspace's 5-learner preview. Audit the
+      // call with the therapist id + roster size so a compliance
+      // review can answer "who looked at this therapist's roster
+      // and when". Audit row now also records the page slice so a
+      // pagination-based exfil pattern is recoverable.
+      await auditSpedRead(
+        db,
+        "school_caseload_drilldown_view",
+        actor,
+        { type: "school_caseload", id: therapistRow.id },
+        {
+          schoolId,
+          therapistEmail: therapistRow.email ?? null,
+          page,
+          pageSize,
+          rowsReturned: (learnerRows as unknown[]).length,
+          total,
+        },
+      );
+
+      return {
+        schoolId,
+        therapist: {
+          id: therapistRow.id,
+          name: therapistRow.name,
+          email: therapistRow.email,
+        },
+        learners: (learnerRows as Array<{
+          assignmentId: string;
+          learnerId: string;
+          learnerName: string;
+          gradeLevel: string | null;
+          assignedAt: Date | string;
+        }>).map((r) => ({
+          assignmentId: r.assignmentId,
+          learnerId: r.learnerId,
+          learnerName: r.learnerName,
+          gradeLevel: r.gradeLevel,
+          assignedAt:
+            r.assignedAt instanceof Date
+              ? r.assignedAt.toISOString()
+              : new Date(r.assignedAt).toISOString(),
+        })),
+        // Pagination metadata (Inc 39c). `total` is bounded by the
+        // CASELOAD_HARD_CAP so a runaway data-entry caseload doesn't
+        // overflow the page-count math; the UI's "showing N of M"
+        // label is honest under that ceiling.
+        page,
+        pageSize,
+        total,
       };
     },
   );

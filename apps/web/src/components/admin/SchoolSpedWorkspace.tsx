@@ -1,16 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { AlertTriangle, CalendarClock, ClipboardCheck, GraduationCap, Sparkles, TrendingUp } from "lucide-react";
+import { Activity, AlertTriangle, CalendarClock, ClipboardCheck, GraduationCap, HeartHandshake, Sparkles, TrendingUp, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import * as api from "@/lib/api";
-import type { SchoolOverview as SchoolOverviewData } from "@/lib/api";
+import type { SchoolOverview as SchoolOverviewData, SchoolTherapistCaseload } from "@/lib/api";
 import type { Result } from "@/lib/contracts/types";
 import { useResult } from "@/lib/api/useResult";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
+import { Modal } from "@/components/primitives/Modal";
+import { Button } from "@/components/primitives/Button";
 
 /**
  * SPED workspace landing (SCHOOL-SPED-001).
@@ -39,6 +41,36 @@ export function SchoolSpedWorkspace({ schoolId }: { schoolId: string | null }) {
             error: { code: "NO_TENANT", message: "No school context", ref: "AIVO-NO-TENANT" },
           } satisfies Result<SchoolOverviewData>),
     [schoolId],
+  );
+
+  // Caseload drilldown (Inc 34c). Setting `drilldownTherapistId` opens
+  // a modal that fetches the full active learner roster for that
+  // therapist via the new /admin/schools/:id/caseload/:therapistId
+  // endpoint. The fetched roster is cached only as long as the modal
+  // is open; closing it resets state so a re-open re-fetches fresh data.
+  const [drilldownTherapist, setDrilldownTherapist] = React.useState<{
+    id: string;
+    name: string;
+  } | null>(null);
+  // Drilldown pagination (Inc 39c). Page resets to 1 whenever the
+  // therapist changes — opening a different therapist should never
+  // open mid-roster on page 3.
+  const [drilldownPage, setDrilldownPage] = React.useState(1);
+  React.useEffect(() => {
+    setDrilldownPage(1);
+  }, [drilldownTherapist?.id]);
+  const drilldown = useResult<SchoolTherapistCaseload>(
+    () =>
+      schoolId && drilldownTherapist
+        ? api.getSchoolTherapistCaseload(schoolId, drilldownTherapist.id, {
+            page: drilldownPage,
+            pageSize: 25,
+          })
+        : Promise.resolve({
+            status: "error",
+            error: { code: "IDLE", message: "Pick a therapist", ref: "AIVO-IDLE" },
+          } satisfies Result<SchoolTherapistCaseload>),
+    [schoolId, drilldownTherapist?.id, drilldownPage],
   );
 
   if (overview.status === "loading") return <Loading label={tcommon("states.loading")} />;
@@ -201,6 +233,291 @@ export function SchoolSpedWorkspace({ schoolId }: { schoolId: string | null }) {
         )}
       </section>
 
+      {/* SPED caseload by therapist (SCHOOL-SPED-002 / Inc 31). Real
+          rows from caseload_assignments grouped server-side; honestly
+          empty when no active assignments exist. The top 10 therapists
+          surface; per-therapist drill-down is tracked as a follow-up. */}
+      <section className="space-y-3">
+        <div>
+          <h2 className="flex items-center gap-2 text-xl font-semibold text-foreground">
+            <Users className="size-5 text-primary" aria-hidden />
+            {t("spedCaseloadTitle")}
+          </h2>
+          <p className="text-sm text-muted">
+            {t("spedCaseloadSub", { limit: 10 })}
+          </p>
+        </div>
+        {data.caseloadByTherapist.length === 0 ? (
+          <EmptyState title={t("spedCaseloadEmpty")} />
+        ) : (
+          <div className="overflow-hidden rounded-lg border border-border bg-card">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-muted/30 text-xs uppercase tracking-wide text-muted">
+                <tr>
+                  <th className="px-4 py-3 font-medium">
+                    {t("spedCaseloadTherapistCol")}
+                  </th>
+                  <th className="px-4 py-3 text-right font-medium">
+                    {t("spedCaseloadLearnersCol")}
+                  </th>
+                  <th className="px-4 py-3 font-medium">
+                    {t("spedCaseloadSampleCol")}
+                  </th>
+                  <th className="px-4 py-3 text-right font-medium" aria-hidden="true">
+                    {" "}
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {data.caseloadByTherapist.map((t1) => {
+                  const overflow =
+                    t1.activeLearnerCount - t1.sampleLearners.length;
+                  return (
+                    <tr key={t1.therapistUserId} className="hover:bg-muted/10">
+                      <td className="px-4 py-3">
+                        <div className="font-medium text-foreground">
+                          {t1.therapistName ?? t1.therapistUserId}
+                        </div>
+                        {t1.therapistEmail && (
+                          <div className="text-xs text-muted">
+                            {t1.therapistEmail}
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-right tabular-nums font-semibold text-foreground">
+                        {t1.activeLearnerCount.toLocaleString()}
+                      </td>
+                      <td className="px-4 py-3 text-muted">
+                        <span className="break-words">
+                          {t1.sampleLearners.map((l) => l.name).join(", ")}
+                          {overflow > 0 && (
+                            <span className="ml-1 text-xs text-muted-faint">
+                              {t("spedCaseloadSampleMore", { count: overflow })}
+                            </span>
+                          )}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        {/* Drilldown trigger (Inc 34c). The button is
+                            disabled when the therapist has no learners
+                            in the preview to avoid a "View full roster"
+                            that returns nothing. */}
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() =>
+                            setDrilldownTherapist({
+                              id: t1.therapistUserId,
+                              name: t1.therapistName ?? t1.therapistUserId,
+                            })
+                          }
+                          disabled={t1.activeLearnerCount === 0}
+                        >
+                          {t("spedCaseloadViewAll")}
+                        </Button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {/* SPED intervention monitoring (SCHOOL-SPED-002 / Inc 32). Tier
+          histogram + the most-recent N rows from a real
+          `interventions` table query. Honest empty state when no
+          active interventions exist for the school. */}
+      <section className="space-y-3">
+        <div>
+          <h2 className="flex items-center gap-2 text-xl font-semibold text-foreground">
+            <Activity className="size-5 text-primary" aria-hidden />
+            {t("spedInterventionsTitle")}
+          </h2>
+          <p className="text-sm text-muted">
+            {t("spedInterventionsSub", { limit: 10 })}
+          </p>
+        </div>
+        {data.interventionsSummary.activeTotal === 0 ? (
+          <EmptyState title={t("spedInterventionsEmpty")} />
+        ) : (
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
+              <span className="rounded-full bg-primary/10 px-3 py-1 font-semibold text-primary">
+                {t("spedInterventionsTotal", {
+                  count: data.interventionsSummary.activeTotal,
+                })}
+              </span>
+              {data.interventionsSummary.byTier.map((b) => (
+                <span
+                  key={b.tier}
+                  className="rounded-full bg-card px-3 py-1 text-foreground"
+                >
+                  {t("spedInterventionsTierLabel", { tier: b.tier })}:{" "}
+                  <span className="font-semibold tabular-nums">
+                    {b.count.toLocaleString()}
+                  </span>
+                </span>
+              ))}
+            </div>
+            {data.interventionsSummary.recent.length > 0 && (
+              <div className="overflow-hidden rounded-lg border border-border bg-card">
+                <h3 className="border-b border-border bg-muted/30 px-4 py-2 text-xs font-medium uppercase tracking-wide text-muted">
+                  {t("spedInterventionsRecentTitle")}
+                </h3>
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-muted/20 text-xs uppercase tracking-wide text-muted">
+                    <tr>
+                      <th className="px-4 py-2 font-medium">
+                        {t("spedInterventionsLearnerCol")}
+                      </th>
+                      <th className="px-4 py-2 font-medium">
+                        {t("spedInterventionsTypeCol")}
+                      </th>
+                      <th className="px-4 py-2 font-medium">
+                        {t("spedInterventionsTierCol")}
+                      </th>
+                      <th className="px-4 py-2 font-medium">
+                        {t("spedInterventionsStartCol")}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {data.interventionsSummary.recent.map((iv) => (
+                      <tr key={iv.id} className="hover:bg-muted/10">
+                        <td className="px-4 py-3 font-medium text-foreground">
+                          {iv.learnerName}
+                        </td>
+                        <td className="px-4 py-3 text-muted">{iv.type}</td>
+                        <td className="px-4 py-3 tabular-nums text-muted">
+                          {t("spedInterventionsTierLabel", { tier: iv.tier })}
+                        </td>
+                        <td className="px-4 py-3 tabular-nums text-muted">
+                          {iv.startDate ? formatReviewDate(iv.startDate) : "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* Parent acknowledgments / consent (SCHOOL-SPED-002 / Inc 34a).
+          Real consent_records joined through learners.tenant_id.
+          Active/revoked tally + per-type histogram + recent list.
+          Empty state honest when no acknowledgments exist. */}
+      <section className="space-y-3">
+        <div>
+          <h2 className="flex items-center gap-2 text-xl font-semibold text-foreground">
+            <HeartHandshake className="size-5 text-primary" aria-hidden />
+            {t("spedAcknowledgmentsTitle")}
+          </h2>
+          <p className="text-sm text-muted">
+            {t("spedAcknowledgmentsSub", { limit: 200 })}
+          </p>
+        </div>
+        {data.parentAcknowledgmentsSummary.activeTotal === 0
+        && data.parentAcknowledgmentsSummary.revokedTotal === 0 ? (
+          <EmptyState title={t("spedAcknowledgmentsEmpty")} />
+        ) : (
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
+              <span className="rounded-full bg-emerald-50 px-3 py-1 font-semibold text-emerald-700">
+                {t("spedAcknowledgmentsActive", {
+                  count: data.parentAcknowledgmentsSummary.activeTotal,
+                })}
+              </span>
+              {data.parentAcknowledgmentsSummary.revokedTotal > 0 && (
+                <span className="rounded-full bg-red-50 px-3 py-1 font-semibold text-error">
+                  {t("spedAcknowledgmentsRevoked", {
+                    count: data.parentAcknowledgmentsSummary.revokedTotal,
+                  })}
+                </span>
+              )}
+              {data.parentAcknowledgmentsSummary.byType.map((bt) => (
+                <span
+                  key={bt.consentType}
+                  className="rounded-full bg-card px-3 py-1 text-foreground"
+                >
+                  {t("spedAcknowledgmentsTypeLabel", {
+                    type: bt.consentType,
+                    count: bt.count,
+                  })}
+                </span>
+              ))}
+            </div>
+            {data.parentAcknowledgmentsSummary.recent.length > 0 && (
+              <div className="overflow-hidden rounded-lg border border-border bg-card">
+                <h3 className="border-b border-border bg-muted/30 px-4 py-2 text-xs font-medium uppercase tracking-wide text-muted">
+                  {t("spedAcknowledgmentsRecentTitle")}
+                </h3>
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-muted/20 text-xs uppercase tracking-wide text-muted">
+                    <tr>
+                      <th className="px-4 py-2 font-medium">
+                        {t("spedAcknowledgmentsLearnerCol")}
+                      </th>
+                      <th className="px-4 py-2 font-medium">
+                        {t("spedAcknowledgmentsTypeCol")}
+                      </th>
+                      <th className="px-4 py-2 font-medium">
+                        {t("spedAcknowledgmentsParentCol")}
+                      </th>
+                      <th className="px-4 py-2 font-medium">
+                        {t("spedAcknowledgmentsStatusCol")}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {data.parentAcknowledgmentsSummary.recent.map((ack) => (
+                      <tr key={ack.id} className="hover:bg-muted/10">
+                        <td className="px-4 py-3 font-medium text-foreground">
+                          {ack.learnerName}
+                        </td>
+                        <td className="px-4 py-3 text-muted">
+                          {ack.consentType}
+                        </td>
+                        <td className="px-4 py-3 text-muted">
+                          <div className="font-medium text-foreground">
+                            {ack.parentName ?? ack.parentId}
+                          </div>
+                          {ack.parentEmail && (
+                            <div className="text-xs">{ack.parentEmail}</div>
+                          )}
+                        </td>
+                        <td className="px-4 py-3">
+                          {ack.revokedAt ? (
+                            <span className="inline-flex items-center gap-1 text-xs text-error">
+                              <AlertTriangle
+                                className="size-3.5"
+                                aria-hidden
+                              />
+                              {t("spedAcknowledgmentsRevokedAt", {
+                                date: formatReviewDate(ack.revokedAt),
+                              })}
+                            </span>
+                          ) : (
+                            <span className="text-xs text-emerald-700">
+                              {t("spedAcknowledgmentsGrantedAt", {
+                                date: formatReviewDate(ack.grantedAt),
+                              })}
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+
       {/* Support-category breakdown. Real aggregates from the school
           overview; suppressed when empty (don't render an empty list). */}
       {data.supportBreakdown.length > 0 ? (
@@ -235,12 +552,108 @@ export function SchoolSpedWorkspace({ schoolId }: { schoolId: string | null }) {
           {t("spedRoadmapTitle")}
         </h2>
         <p className="mt-1 text-sm text-muted">{t("spedRoadmapSub")}</p>
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted">
-          <li>{t("spedRoadmapCaseload")}</li>
-          <li>{t("spedRoadmapInterventions")}</li>
-          <li>{t("spedRoadmapParent")}</li>
-        </ul>
       </section>
+
+      {/* Per-therapist caseload drilldown (Inc 34c). Real fetch to
+          /admin/schools/:id/caseload/:therapistId; the modal stays
+          mounted with the previous data until a fresh fetch resolves
+          so a re-open doesn't flash empty. */}
+      <Modal
+        open={drilldownTherapist !== null}
+        onClose={() => setDrilldownTherapist(null)}
+        title={
+          drilldownTherapist
+            ? t("spedCaseloadRosterTitle", { therapist: drilldownTherapist.name })
+            : ""
+        }
+      >
+        {drilldown.status === "loading" && (
+          <Loading label={tcommon("states.loading")} />
+        )}
+        {drilldown.status === "error" && drilldown.error?.code !== "IDLE" && (
+          <ErrorState body={drilldown.error?.message} />
+        )}
+        {drilldown.status === "success" && drilldown.data && (
+          drilldown.data.learners.length === 0 ? (
+            <EmptyState title={t("spedCaseloadRosterEmpty")} />
+          ) : (
+            <div className="overflow-hidden rounded-lg border border-border bg-card">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-muted/30 text-xs uppercase tracking-wide text-muted">
+                  <tr>
+                    <th className="px-4 py-3 font-medium">
+                      {t("spedCaseloadRosterLearnerCol")}
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      {t("spedCaseloadRosterGradeCol")}
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      {t("spedCaseloadRosterAssignedCol")}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {drilldown.data.learners.map((l) => (
+                    <tr key={l.assignmentId}>
+                      <td className="px-4 py-3 font-medium text-foreground">
+                        {l.learnerName}
+                      </td>
+                      <td className="px-4 py-3 text-muted">
+                        {l.gradeLevel ?? "—"}
+                      </td>
+                      <td className="px-4 py-3 tabular-nums text-muted">
+                        {formatReviewDate(l.assignedAt)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {/* Pagination footer (Inc 39c). "Showing N–M of T" plus
+                  prev/next buttons. The buttons disable at the ends of
+                  the range so a user can't request page 0 or beyond. */}
+              {drilldown.data.total > drilldown.data.pageSize && (
+                <div className="flex items-center justify-between border-t border-border bg-muted/20 px-4 py-2 text-xs text-muted">
+                  <span>
+                    {t("spedCaseloadRosterShowing", {
+                      from: (drilldown.data.page - 1) * drilldown.data.pageSize + 1,
+                      to: Math.min(
+                        drilldown.data.page * drilldown.data.pageSize,
+                        drilldown.data.total,
+                      ),
+                      total: drilldown.data.total,
+                    })}
+                  </span>
+                  <div className="flex gap-1.5">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      disabled={drilldown.data.page <= 1}
+                      onClick={() =>
+                        setDrilldownPage((p) => Math.max(1, p - 1))
+                      }
+                    >
+                      {t("spedCaseloadRosterPrev")}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      disabled={
+                        drilldown.data.page * drilldown.data.pageSize
+                        >= drilldown.data.total
+                      }
+                      onClick={() => setDrilldownPage((p) => p + 1)}
+                    >
+                      {t("spedCaseloadRosterNext")}
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )
+        )}
+      </Modal>
     </div>
   );
 }
