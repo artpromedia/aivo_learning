@@ -1,0 +1,124 @@
+# =============================================================================
+# AIVO Help Center — Deployment + Service (help.aivolearning.com)
+# Independently deployable. Image: ghcr.io/artpromedia/aivo-help-center
+# Health: GET /api/health on :3100. Renders the public help surface with no
+# external infra; DATABASE_URL (optional) switches to the managed Postgres store.
+# =============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-help-center
+  namespace: aivo-prod
+  labels:
+    app.kubernetes.io/name: web-help-center
+    app.kubernetes.io/part-of: aivo-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: web-help-center
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: web-help-center
+        app.kubernetes.io/part-of: aivo-web
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: help-center
+          image: ghcr.io/artpromedia/aivo-help-center:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3100
+              name: http
+          env:
+            - name: PORT
+              value: "3100"
+            - name: NEXT_PUBLIC_SITE_URL
+              value: "https://help.aivolearning.com"
+            - name: HELP_CANONICAL_HOST
+              value: "help.aivolearning.com"
+            - name: NEXT_PUBLIC_MAIN_SITE_URL
+              value: "https://aivolearning.com"
+            - name: NEXT_PUBLIC_APP_SIGNIN_URL
+              value: "https://app.aivolearning.com/signin"
+            - name: NEXT_PUBLIC_STATUS_URL
+              value: "https://status.aivolearning.com"
+            # Optional integrations (uncomment + wire to secrets to enable):
+            # - name: DATABASE_URL
+            #   valueFrom: { secretKeyRef: { name: help-center-secrets, key: database-url } }
+            # - name: SUPPORT_SVC_URL
+            #   value: "http://admin-svc.aivo-prod.svc.cluster.local:3005"
+            # - name: COMMS_SVC_URL
+            #   value: "http://comms-svc.aivo-prod.svc.cluster.local:3008"
+            # - name: AUDIT_SVC_URL
+            #   value: "http://audit-svc.aivo-prod.svc.cluster.local:3069"
+            # - name: INTERNAL_SERVICE_TOKEN
+            #   valueFrom: { secretKeyRef: { name: help-center-secrets, key: internal-service-token } }
+          readinessProbe:
+            httpGet: { path: /api/health, port: 3100 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /api/health, port: 3100 }
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          startupProbe:
+            httpGet: { path: /api/health, port: 3100 }
+            failureThreshold: 30
+            periodSeconds: 2
+          resources:
+            requests: { cpu: "100m", memory: "256Mi" }
+            limits: { cpu: "1", memory: "1Gi" }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        # Local store for support requests / feedback / drafts when no DATABASE_URL.
+        - name: data
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-help-center
+  namespace: aivo-prod
+  labels:
+    app.kubernetes.io/name: web-help-center
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: web-help-center
+  ports:
+    - name: http
+      port: 3100
+      targetPort: 3100
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: web-help-center
+  namespace: aivo-prod
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: web-help-center
+  minReplicas: 2
+  maxReplicas: 8
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } }
+    - type: Resource
+      resource: { name: memory, target: { type: Utilization, averageUtilization: 80 } }

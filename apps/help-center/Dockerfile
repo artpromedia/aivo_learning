@@ -1,0 +1,54 @@
+# syntax=docker/dockerfile:1
+# =============================================================================
+# apps/help-center — production image → ghcr.io/artpromedia/aivo-help-center
+# -----------------------------------------------------------------------------
+# Build context MUST be the repo root (monorepo lockfile + workspace manifests):
+#   docker build -f apps/help-center/Dockerfile -t aivo-help-center .
+#
+# The public help surface renders from a file-backed seed catalog and needs zero
+# external infra to be healthy. Set DATABASE_URL to use the managed Postgres
+# content/feedback/support store; the writable /data volume backs the local store
+# (support requests, feedback, editorial drafts) when no database is configured.
+# Listens on :3100 and serves the probe at /api/health.
+# =============================================================================
+
+FROM node:22-bookworm-slim AS base
+ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH
+RUN corepack enable && corepack prepare pnpm@10.26.1 --activate
+WORKDIR /app
+
+# --- build -------------------------------------------------------------------
+FROM base AS builder
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY . .
+# The help-center has no @aivo/* workspace runtime deps, so only its own
+# dependency closure is installed — no other packages' native modules are built.
+RUN pnpm install --frozen-lockfile --filter @aivo/help-center...
+ENV NODE_ENV=production
+RUN pnpm --filter @aivo/help-center build
+
+# --- runtime -----------------------------------------------------------------
+FROM node:22-bookworm-slim AS runner
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    PORT=3100 \
+    HOSTNAME=0.0.0.0 \
+    HELP_DATA_DIR=/data
+WORKDIR /app
+
+COPY --from=builder /app/apps/help-center/.next/standalone ./
+COPY --from=builder /app/apps/help-center/.next/static     ./apps/help-center/.next/static
+COPY --from=builder /app/apps/help-center/public           ./apps/help-center/public
+# SQL migration applied against the managed Postgres store when DATABASE_URL is set.
+COPY --from=builder /app/apps/help-center/src/server/db/migrations ./apps/help-center/src/server/db/migrations
+
+RUN mkdir -p /data && chown node:node /data
+USER node
+
+EXPOSE 3100
+VOLUME ["/data"]
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3100)+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+
+CMD ["node", "apps/help-center/server.js"]

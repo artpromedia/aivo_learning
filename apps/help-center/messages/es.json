@@ -1,0 +1,81 @@
+{
+  "help": {
+    "meta": {
+      "title": "Centro de ayuda de AIVO",
+      "homeTitle": "Centro de ayuda de AIVO — ¿Cómo podemos ayudarte?",
+      "description": "Guías y respuestas para AIVO Learning: primeros pasos, tutores de IA, familias y equipos de apoyo, escuelas y distritos, privacidad, facturación, accesibilidad y resolución de problemas."
+    },
+    "common": {
+      "skipToContent": "Saltar al contenido",
+      "helpCenter": "Centro de ayuda",
+      "helpHome": "Inicio de ayuda",
+      "articles": "artículos",
+      "backToHome": "Volver al inicio de ayuda",
+      "contactSupport": "Contactar con soporte",
+      "signIn": "Iniciar sesión"
+    },
+    "nav": {
+      "home": "Inicio de ayuda",
+      "aiTutors": "Tutores de IA",
+      "families": "Familias",
+      "educators": "Educadores",
+      "schools": "Escuelas y distritos",
+      "billing": "Facturación",
+      "mainSite": "Sitio de AIVO",
+      "status": "Estado del sistema",
+      "helpCenter": "Centro de ayuda",
+      "signIn": "Iniciar sesión",
+      "contact": "Contactar con soporte",
+      "homeAria": "Inicio del Centro de ayuda de AIVO",
+      "primaryAria": "Principal"
+    },
+    "search": {
+      "label": "Buscar en el centro de ayuda",
+      "placeholder": "Busca configuración, tutores, facturación, administración escolar y más",
+      "suggestions": "Sugerencias",
+      "seeAll": "Buscar “{q}”"
+    },
+    "home": {
+      "heroTitle": "¿Cómo podemos ayudarte?",
+      "heroSubtitle": "Busca guías y respuestas para familias, estudiantes, educadores, terapeutas y escuelas.",
+      "popularLabel": "Populares:",
+      "browseTitle": "Explorar por categoría",
+      "browseSubtitle": "Empieza por lo esencial: configuración, tutores, familias, escuelas, privacidad y facturación.",
+      "moreTitle": "Más temas",
+      "moreSubtitle": "Ayuda para cada rol y parte de la plataforma.",
+      "statusTitle": "Estado del sistema",
+      "statusDesc": "Consulta el estado de los servicios de AIVO e informa de incidencias.",
+      "statusCta": "Ver estado",
+      "popularTitle": "Preguntas frecuentes",
+      "popularSubtitle": "Las respuestas que más buscan familias y educadores.",
+      "rolesTitle": "Encuentra ayuda para tu rol",
+      "rolesSubtitle": "Ve directamente a los temas que te importan.",
+      "recentTitle": "Actualizado recientemente",
+      "recentSubtitle": "Los últimos artículos revisados.",
+      "helpfulLinks": "Enlaces útiles:",
+      "privacyLink": "Privacidad y datos",
+      "accessibilityLink": "Accesibilidad",
+      "contactLink": "Contactar con soporte"
+    },
+    "footer": {
+      "tagline": "Ayuda y guías para AIVO Learning: tutoría con IA adaptativa para estudiantes neurodivergentes de K-12.",
+      "rights": "AIVO Learning. Todos los derechos reservados.",
+      "cols": {
+        "help": "Ayuda",
+        "categories": "Categorías populares",
+        "product": "Producto",
+        "legal": "Legal y confianza"
+      }
+    },
+    "contact": {
+      "title": "Contactar con soporte",
+      "intro": "Cuéntanos qué ocurre y te ayudaremos. Solo pedimos lo necesario, nunca tu contraseña, números de tarjeta ni datos médicos sensibles.",
+      "submit": "Enviar solicitud"
+    },
+    "notFound": {
+      "title": "No encontramos esa página",
+      "body": "Puede que la página se haya movido o que el enlace esté desactualizado. Prueba a buscar o explora una categoría.",
+      "browse": "Explorar categorías populares"
+    }
+  }
+}

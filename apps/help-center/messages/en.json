@@ -1,0 +1,214 @@
+{
+  "help": {
+    "meta": {
+      "title": "AIVO Help Center",
+      "homeTitle": "AIVO Help Center — How can we help?",
+      "description": "Guides and answers for AIVO Learning: getting started, AI tutors, families and care teams, schools and districts, privacy, billing, accessibility, and troubleshooting."
+    },
+    "common": {
+      "skipToContent": "Skip to content",
+      "helpCenter": "Help Center",
+      "helpHome": "Help Home",
+      "articles": "articles",
+      "backToHome": "Back to Help Home",
+      "contactSupport": "Contact Support",
+      "signIn": "Sign in"
+    },
+    "nav": {
+      "home": "Help Home",
+      "aiTutors": "AI Tutors",
+      "families": "Families",
+      "educators": "Educators",
+      "schools": "Schools & Districts",
+      "billing": "Billing",
+      "mainSite": "AIVO website",
+      "status": "System status",
+      "helpCenter": "Help Center",
+      "signIn": "Sign in",
+      "contact": "Contact Support",
+      "homeAria": "AIVO Help Center home",
+      "primaryAria": "Primary"
+    },
+    "search": {
+      "label": "Search the help center",
+      "placeholder": "Search for setup, tutors, billing, school administration, and more",
+      "suggestions": "Suggestions",
+      "seeAll": "Search for “{q}”"
+    },
+    "home": {
+      "heroTitle": "How can we help?",
+      "heroSubtitle": "Search guides and answers for families, learners, educators, therapists, and schools.",
+      "popularLabel": "Popular:",
+      "browseTitle": "Browse by category",
+      "browseSubtitle": "Start with the essentials — setup, tutors, families, schools, privacy, and billing.",
+      "moreTitle": "More topics",
+      "moreSubtitle": "Help for every role and part of the platform.",
+      "statusTitle": "System Status",
+      "statusDesc": "Check the live status of AIVO services and report outages.",
+      "statusCta": "View status",
+      "popularTitle": "Popular questions",
+      "popularSubtitle": "The answers families and educators look for most.",
+      "rolesTitle": "Find help for your role",
+      "rolesSubtitle": "Jump straight to the topics that matter for you.",
+      "recentTitle": "Recently updated",
+      "recentSubtitle": "The latest reviewed articles.",
+      "helpfulLinks": "Helpful links:",
+      "privacyLink": "Privacy & Data",
+      "accessibilityLink": "Accessibility",
+      "contactLink": "Contact Support"
+    },
+    "category": {
+      "filterByAudience": "Filter by audience:",
+      "allAudiences": "All",
+      "featured": "Featured articles",
+      "noArticlesForFilter": "No articles match this filter yet. Try a different audience or browse all.",
+      "recentlyUpdated": "Recently updated",
+      "relatedCategories": "Related categories",
+      "needMoreHelp": "Need more help?",
+      "escalateText": "Can't find your answer here? Our support team is happy to help.",
+      "contactSupport": "Contact Support"
+    },
+    "article": {
+      "readingTime": "{minutes} min read",
+      "updated": "Updated",
+      "reviewed": "Reviewed",
+      "onThisPage": "On this page",
+      "moreInCategory": "More in this category",
+      "previous": "Previous",
+      "next": "Next",
+      "related": "Related articles",
+      "stillStuck": "Still need help?",
+      "contactSupport": "Contact Support",
+      "copyLink": "Copy link",
+      "copied": "Copied!",
+      "print": "Print"
+    },
+    "feedback": {
+      "question": "Was this article helpful?",
+      "yes": "Yes",
+      "no": "No",
+      "thanks": "Thanks for your feedback!",
+      "reasonPrompt": "What went wrong? (optional)",
+      "reasons": {
+        "unclear": "Information was unclear",
+        "didntWork": "Steps did not work",
+        "outdated": "Article was outdated",
+        "notFound": "I couldn't find what I needed",
+        "other": "Other"
+      },
+      "noteLabel": "Tell us more (optional)",
+      "notePlaceholder": "Add any details that would help us improve this article (please don't include personal information).",
+      "submit": "Send feedback"
+    },
+    "consent": {
+      "label": "Analytics consent",
+      "text": "We use privacy-respecting analytics to improve the help center. We never collect form contents or learner data. Is that okay?",
+      "accept": "Accept",
+      "decline": "Decline"
+    },
+    "footer": {
+      "tagline": "Help and guides for AIVO Learning — adaptive AI tutoring built for neurodiverse K–12 learners.",
+      "rights": "AIVO Learning. All rights reserved.",
+      "cols": {
+        "help": "Help",
+        "categories": "Popular categories",
+        "product": "Product",
+        "legal": "Legal & Trust"
+      },
+      "links": {
+        "helpHome": "Help Home",
+        "contact": "Contact Support",
+        "status": "System Status",
+        "accessibility": "Accessibility",
+        "features": "Features",
+        "pricing": "Pricing",
+        "tutors": "AI Tutors",
+        "forFamilies": "For Families",
+        "forSchools": "For Schools",
+        "privacy": "Privacy",
+        "terms": "Terms",
+        "security": "Security",
+        "trust": "Trust Center",
+        "compliance": "Compliance resources"
+      }
+    },
+    "searchPage": {
+      "title": "Search",
+      "resultsCount": "{count, plural, one {# result} other {# results}} for “{query}”",
+      "popular": "Popular questions",
+      "noResultsTitle": "No results for “{query}”",
+      "noResultsBody": "Try different or more general words. You can also browse a category below, or contact support.",
+      "tryCategories": "Try these categories",
+      "stillNeedHelp": "Still need help?"
+    },
+    "contact": {
+      "title": "Contact Support",
+      "metaDescription": "Contact the AIVO support team. We usually reply within a few hours.",
+      "intro": "Tell us what's going on and we'll help. We only ask for what we need — never your password, payment card numbers, or sensitive medical details.",
+      "name": "Your name",
+      "email": "Email",
+      "role": "Your role",
+      "topic": "Topic",
+      "subject": "Subject",
+      "description": "How can we help?",
+      "descriptionHint": "Include what happened, what you expected, and any error message — but please don't include passwords or payment details.",
+      "orgId": "Account or organization ID",
+      "optional": "(optional)",
+      "attachment": "Attachment",
+      "attachmentHint": "Optional. PNG, JPG, GIF, WEBP, PDF, or TXT, up to 10 MB. Please redact any personal information.",
+      "consent": "I understand AIVO will use the information above to respond to my request, and I haven't included passwords, payment details, or sensitive personal data.",
+      "submit": "Send request",
+      "submitting": "Sending…",
+      "fixErrors": "Please fix the highlighted fields and try again.",
+      "rateLimited": "You've sent several requests recently. Please wait a few minutes and try again.",
+      "genericError": "Something went wrong submitting your request. Please try again.",
+      "responseTitle": "Response time",
+      "responseText": "We usually reply within a few hours. You'll get a confirmation email with your request ID.",
+      "beforeTitle": "Before you write",
+      "beforeText": "Many questions are answered in our guides — a quick search might get you there faster.",
+      "searchHelp": "Search the help center",
+      "privacyTitle": "Your privacy",
+      "privacyText": "We collect only what's needed to help you. We never ask for passwords, card numbers, or sensitive disability details."
+    },
+    "contactSuccess": {
+      "title": "Your request was received",
+      "body": "Thanks for reaching out. Our support team has your request and will get back to you by email.",
+      "requestId": "Request ID",
+      "emailNote": "We've sent a confirmation to your email. Keep your request ID handy for reference.",
+      "backHome": "Back to Help Home",
+      "viewStatus": "View request status"
+    },
+    "requestStatus": {
+      "title": "Request status",
+      "authTitle": "Sign in to view this request",
+      "authBody": "For your privacy, you need to be signed in with the email used to submit this request.",
+      "forbiddenTitle": "You can't view this request",
+      "forbiddenBody": "This request belongs to a different account. You can only view requests you submitted.",
+      "statusTicket": "In progress",
+      "statusReceived": "Received",
+      "subject": "Subject",
+      "submitted": "Submitted",
+      "message": "Message",
+      "note": "We'll reply by email. You can reply to that email to add more details."
+    },
+    "status": {
+      "title": "System Status",
+      "description": "Current status of AIVO services. For incident history and subscriptions, see the full status page.",
+      "allOperational": "All systems operational",
+      "operational": "Operational",
+      "viewFull": "View the full status page",
+      "components": {
+        "app": "Learning app & tutors",
+        "tutors": "AI tutor responses",
+        "billing": "Billing & checkout",
+        "auth": "Sign-in & accounts",
+        "comms": "Email & notifications"
+      }
+    },
+    "notFound": {
+      "title": "We couldn't find that page",
+      "body": "The page may have moved or the link may be out of date. Try searching or browse a category.",
+      "browse": "Browse popular categories"
+    }
+  }
+}

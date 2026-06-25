@@ -6,6 +6,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
+// Legacy help paths move to the dedicated help center (help.aivolearning.com).
+// Paths and query strings are preserved (Next forwards the query automatically).
+// Redirects start temporary (308) and flip to permanent (301) once launch route
+// parity is verified — set HELP_REDIRECTS_PERMANENT=true. See docs/help-center-route-map.json.
+const HELP_CENTER_URL = (process.env.NEXT_PUBLIC_HELP_CENTER_URL ?? "https://help.aivolearning.com").replace(/\/$/, "");
+const HELP_REDIRECTS_PERMANENT = process.env.HELP_REDIRECTS_PERMANENT === "true";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -17,6 +24,14 @@ const nextConfig = {
   // PGlite ships WASM and must not be bundled — it runs in the Node server runtime
   // (route handlers). Swapping to managed Postgres is a DATABASE_URL change only.
   serverExternalPackages: ["@electric-sql/pglite"],
+  async redirects() {
+    return [
+      // The onboarding help landing maps to the new Getting Started category.
+      { source: "/help/onboarding", destination: `${HELP_CENTER_URL}/getting-started`, permanent: HELP_REDIRECTS_PERMANENT },
+      // Everything else under /help (including /help itself) maps 1:1 to the help center.
+      { source: "/help/:path*", destination: `${HELP_CENTER_URL}/:path*`, permanent: HELP_REDIRECTS_PERMANENT },
+    ];
+  },
 };
 
 export default withNextIntl(nextConfig);

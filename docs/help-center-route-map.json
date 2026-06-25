@@ -1,0 +1,73 @@
+{
+  "$comment": "AIVO Help Center route + redirect map. Canonical host: help.aivolearning.com. Generated to mirror apps/help-center. Used by the launch link-crawl and the redirect verification.",
+  "host": "help.aivolearning.com",
+  "localePrefixing": {
+    "default": "en (served unprefixed, canonical)",
+    "others": ["es", "fr", "de", "pt", "zh", "ja", "ko", "ar", "hi"],
+    "pattern": "/<locale>/<path> rewritten to /<path>; /en/* 308-redirects to /*"
+  },
+  "publicRoutes": [
+    { "path": "/", "type": "dynamic", "indexed": true, "desc": "Homepage — hero, search, all category cards, popular questions, role shortcuts, recently updated" },
+    { "path": "/search", "type": "dynamic", "indexed": false, "desc": "Search results + no-result recovery" },
+    { "path": "/contact", "type": "dynamic", "indexed": true, "desc": "Contact Support form" },
+    { "path": "/contact/success", "type": "dynamic", "indexed": false, "desc": "Submission confirmation (request ID)" },
+    { "path": "/requests/[requestId]", "type": "dynamic", "indexed": false, "auth": "required", "desc": "Own support request status" },
+    { "path": "/status", "type": "dynamic", "indexed": true, "desc": "System status (in-app fallback; links to status-page-svc)" }
+  ],
+  "categoryRoutes": [
+    { "path": "/getting-started", "id": "getting-started", "featured": true, "articles": 14 },
+    { "path": "/ai-tutors", "id": "ai-tutors", "featured": true, "articles": 19 },
+    { "path": "/families-care-teams", "id": "families-care-teams", "featured": true, "articles": 17 },
+    { "path": "/schools-districts", "id": "schools-districts", "featured": true, "articles": 20 },
+    { "path": "/privacy-data", "id": "privacy-data", "featured": true, "articles": 16 },
+    { "path": "/billing-plans", "id": "billing-plans", "featured": true, "articles": 18 },
+    { "path": "/learner-experience", "id": "learner-experience", "featured": false, "articles": 4 },
+    { "path": "/teachers", "id": "teachers", "featured": false, "articles": 14 },
+    { "path": "/therapists", "id": "therapists", "featured": false, "articles": 10 },
+    { "path": "/caregivers", "id": "caregivers", "featured": false, "articles": 8 },
+    { "path": "/accessibility", "id": "accessibility", "featured": false, "articles": 15 },
+    { "path": "/account-security", "id": "account-security", "featured": false, "articles": 3 },
+    { "path": "/curriculum-assessments", "id": "curriculum-assessments", "featured": false, "articles": 5 },
+    { "path": "/integrations-rostering", "id": "integrations-rostering", "featured": false, "articles": 5 },
+    { "path": "/troubleshooting", "id": "troubleshooting", "featured": false, "articles": 19 },
+    { "path": "/mobile-tablet", "id": "mobile-tablet", "featured": false, "articles": 5 }
+  ],
+  "articleRoutes": { "pattern": "/articles/[slug]", "type": "SSG", "count": 192, "indexed": true, "note": "Only published + public articles are statically generated; drafts/internal never render (dynamicParams=false)." },
+  "adminRoutes": [
+    { "path": "/admin", "auth": "PLATFORM_ADMIN|SUPPORT|MARKETING", "indexed": false },
+    { "path": "/admin/articles", "auth": "PLATFORM_ADMIN|SUPPORT|MARKETING", "indexed": false },
+    { "path": "/admin/articles/new", "auth": "help.article.create", "indexed": false },
+    { "path": "/admin/drafts/[id]", "auth": "PLATFORM_ADMIN|SUPPORT|MARKETING", "indexed": false },
+    { "path": "/admin/reports", "auth": "help.analytics.read", "indexed": false }
+  ],
+  "apiRoutes": [
+    { "path": "/api/health", "method": "GET", "desc": "Liveness/readiness probe" },
+    { "path": "/api/search", "method": "GET", "desc": "Search + suggestions (public viewer only)" },
+    { "path": "/api/support/requests", "method": "POST", "desc": "Create durable support request + ticket (validated, rate-limited, attachment-checked, audited)" },
+    { "path": "/api/feedback", "method": "POST", "desc": "Article helpful/not-helpful feedback" },
+    { "path": "/api/search/failure", "method": "POST", "desc": "Log no-result search (no PII)" }
+  ],
+  "seo": [
+    { "path": "/sitemap.xml", "desc": "Public published pages + categories + articles, with hreflang alternates" },
+    { "path": "/robots.txt", "desc": "Allows public; disallows /api, /admin, /search, /contact/success, /requests" }
+  ],
+  "legacyRedirects": {
+    "$comment": "Configured in apps/web (marketing app) next.config redirects(). Path + query string preserved. Temporary (308) until launch route-parity is verified, then HELP_REDIRECTS_PERMANENT=true flips to 301.",
+    "rules": [
+      { "from": "aivolearning.com/help/onboarding", "to": "help.aivolearning.com/getting-started" },
+      { "from": "aivolearning.com/help", "to": "help.aivolearning.com/" },
+      { "from": "aivolearning.com/help/:path*", "to": "help.aivolearning.com/:path*" }
+    ]
+  },
+  "articleRedirects": {
+    "$comment": "In-app permanent redirects for renamed/consolidated articles (apps/help-center src/content/redirects.ts). Verified to resolve by the broken-link gate.",
+    "rules": [
+      { "from": "/articles/free-plan", "to": "/articles/plans-and-entitlements", "permanent": true },
+      { "from": "/articles/pro-plan", "to": "/articles/plans-and-entitlements", "permanent": true },
+      { "from": "/articles/premium-plan", "to": "/articles/plans-and-entitlements", "permanent": true },
+      { "from": "/articles/cancel-subscription", "to": "/articles/cancellation", "permanent": true },
+      { "from": "/articles/how-to-contact-support", "to": "/articles/contact-support", "permanent": true },
+      { "from": "/articles/forgot-password", "to": "/articles/reset-a-password", "permanent": true }
+    ]
+  }
+}
