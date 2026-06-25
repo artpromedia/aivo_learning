@@ -12,6 +12,7 @@ import type {
   Result, Learner, LearnerEngagement, MasteryMap, IEP, IEPGoal, BrainProfile,
   Conversation, Message, Report, Recommendation, TeamMember, Invite,
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
+  LearnerPlanInfo, LearnerUsageInfo, LearnerSubjectsInfo, LearnerEntitlementSnapshot, UpgradeRequestResult,
   Tutor, TutorId, ISODate, LessonRun, Notification, ActivityEvent, ParentAssessment, EngagementState,
   HomeworkAssignment, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
   Kpi, AdminUser, DistrictRow, RosterStudent, TeacherRosterEntry, PendingInvite, TeacherCalendarEvent, TeacherReportData, TeacherGradebook,
@@ -582,6 +583,50 @@ export const reactivateSubscription = (tid: ID) =>
 // Flipped → billing-svc demo-mode payment method (stores card brand/last4; real Stripe in prod).
 export const updatePaymentMethod = (tid: ID) =>
   viaServiceWrite<unknown, { updated: true }>("billing", `/api/billing/subscription/${encodeURIComponent(tid)}/payment-method`, { method: "POST", body: { brand: "visa", last4: "4242" } }, () => ({ updated: true }), () => ok<{ updated: true }>({ updated: true }));
+
+// ---------- per-learner billing (canonical 4-plan model) ----------
+// Shared by web + mobile. The backend (billing-svc) returns these shapes
+// directly, so the adapters are identity. Reads degrade to a Free default;
+// entitlements degrade to an explicit "unavailable" so the UI can show a
+// neutral state rather than a misleading all-unlocked shelf.
+export const getLearnerPlan = (learnerId: ID) =>
+  viaService<LearnerPlanInfo, LearnerPlanInfo>(
+    "billing", `/api/billing/learners/${encodeURIComponent(learnerId)}/plan`,
+    (w) => w,
+    () => ok<LearnerPlanInfo>({ learnerId, planId: "free", planVersion: "", displayName: "AIVO Free", priceLabel: "$0", sponsorshipType: "free", status: "active", source: "none", cancelAtPeriodEnd: false, currentPeriodEnd: null, selectedSubjects: [], selectableSubjectLimit: 0 }));
+
+export const getLearnerEntitlements = (learnerId: ID) =>
+  viaService<LearnerEntitlementSnapshot, LearnerEntitlementSnapshot>(
+    "billing", `/api/billing/learners/${encodeURIComponent(learnerId)}/entitlements`,
+    (w) => w,
+    () => unavailable<LearnerEntitlementSnapshot>("BILLING_SERVICE_UNCONFIGURED", "Entitlements are unavailable.", "AIVO-BILLING-503"));
+
+export const getLearnerUsage = (learnerId: ID) =>
+  viaService<LearnerUsageInfo, LearnerUsageInfo>(
+    "billing", `/api/billing/learners/${encodeURIComponent(learnerId)}/usage`,
+    (w) => w,
+    () => ok<LearnerUsageInfo>({ learnerId, planId: "free", usageWeek: "", usageLimited: true, weeklyLimitSeconds: 3600, usedSeconds: 0, reservedSeconds: 0, remainingSeconds: 3600, resetsAt: null }));
+
+export const getLearnerSubjects = (learnerId: ID) =>
+  viaService<LearnerSubjectsInfo, LearnerSubjectsInfo>(
+    "billing", `/api/billing/learners/${encodeURIComponent(learnerId)}/subjects`,
+    (w) => w,
+    () => ok<LearnerSubjectsInfo>({ learnerId, planId: "free", selectableSubjectLimit: 0, selectedSubjects: [], remainingSelections: 0, eligibleSubjects: [] }));
+
+export const setLearnerSubjects = (learnerId: ID, subjects: string[]) =>
+  viaServiceWrite<{ learnerId: string; selectedSubjects: string[] }, { learnerId: string; selectedSubjects: string[] }>(
+    "billing", `/api/billing/learners/${encodeURIComponent(learnerId)}/subjects`, { method: "PUT", body: { subjects } },
+    (w) => w, () => ok({ learnerId, selectedSubjects: subjects }));
+
+export const requestParentUpgrade = (learnerId: ID, req: { subjectId?: string; tutorKey?: string }) =>
+  viaServiceWrite<UpgradeRequestResult, UpgradeRequestResult>(
+    "billing", `/api/billing/learners/${encodeURIComponent(learnerId)}/upgrade-requests`, { method: "POST", body: req },
+    (w) => w, () => ok<UpgradeRequestResult>({ allowed: false, created: true, status: "pending", confirmationRoute: `/learner/upgrade-requested?learnerId=${learnerId}` }));
+
+export const submitEnterpriseLead = (lead: { organization: string; email: string; contactName?: string; role?: string; phone?: string; learnerCount?: number; schoolCount?: number; district?: string; notes?: string; requestedPackage?: string }) =>
+  viaServiceWrite<{ ok: boolean; leadId?: string; duplicate?: boolean }, { ok: boolean; leadId?: string; duplicate?: boolean }>(
+    "billing", `/api/sales/enterprise-leads`, { method: "POST", body: lead },
+    (w) => w, () => ok({ ok: true, duplicate: false }));
 
 // ---------- notifications / live ----------
 export const listNotifications = () =>

@@ -18,7 +18,28 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
   const tt = useTranslations("tutors");
   const tc = useTranslations("common");
   const tutors = useResult(() => api.listTutorsForLearner(learnerId), [learnerId]);
+  const usage = useResult(() => api.getLearnerUsage(learnerId), [learnerId]);
   const [locked, setLocked] = React.useState<Tutor | null>(null);
+  const [askState, setAskState] = React.useState<"idle" | "sending" | "sent">("idle");
+
+  const remainingMinutes =
+    usage.status === "success" && usage.data?.usageLimited && usage.data.remainingSeconds != null
+      ? Math.max(0, Math.floor(usage.data.remainingSeconds / 60))
+      : null;
+
+  function openLocked(tutor: Tutor) {
+    setAskState("idle");
+    setLocked(tutor);
+  }
+
+  async function askParentToUpgrade() {
+    if (!locked || askState === "sending") return;
+    setAskState("sending");
+    // Server resolves the reason + recommended plan and emails the parent
+    // (idempotently). The learner only ever sees a safe confirmation.
+    await api.requestParentUpgrade(learnerId, { tutorKey: locked.id });
+    setAskState("sent");
+  }
 
   return (
     <div className="mx-auto max-w-[1200px] px-6 pb-14 pt-2 sm:px-8">
@@ -33,6 +54,24 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
           </div>
         </div>
       </div>
+
+      {remainingMinutes != null && (
+        <div
+          className="mb-4 flex items-center justify-between rounded-2xl border border-subtle bg-white px-4 py-3 text-sm"
+          role="status"
+        >
+          <span className="font-semibold text-ink">
+            {remainingMinutes > 0
+              ? `${remainingMinutes} min of learning time left this week`
+              : "Weekly learning time reached"}
+          </span>
+          {usage.data?.resetsAt && (
+            <span className="text-[12.5px] text-muted-faint">
+              Resets {new Date(usage.data.resetsAt).toLocaleDateString()}
+            </span>
+          )}
+        </div>
+      )}
 
       {tutors.status === "loading" && <Loading label={tc("states.loading")} />}
       {tutors.status === "error" && (
@@ -85,7 +124,7 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
               );
               const cls = "overflow-hidden rounded-[20px] bg-white text-left shadow-[0_8px_22px_rgba(60,40,110,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
               return isLocked ? (
-                <button key={tutor.id} type="button" onClick={() => setLocked(tutor)} className={`${cls} opacity-95`}>
+                <button key={tutor.id} type="button" onClick={() => openLocked(tutor)} className={`${cls} opacity-95`}>
                   {card}
                 </button>
               ) : (
@@ -107,12 +146,35 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
             <Lock className="size-6 text-primary" aria-hidden />
           </div>
         }
-        title={locked ? t("lockedTitle", { tutor: tt(locked.id) }) : ""}
-        description={locked ? t("lockedBody", { tutor: tt(locked.id) }) : ""}
+        title={
+          askState === "sent"
+            ? "We told your grown-up!"
+            : locked
+              ? t("lockedTitle", { tutor: tt(locked.id) })
+              : ""
+        }
+        description={
+          askState === "sent"
+            ? "We sent your grown-up a note. They can add this for you. Great job asking!"
+            : locked
+              ? t("lockedBody", { tutor: tt(locked.id) })
+              : ""
+        }
         footer={
-          <Button fullWidth onClick={() => setLocked(null)}>
-            {t("lockedOk")}
-          </Button>
+          askState === "sent" ? (
+            <Button fullWidth onClick={() => setLocked(null)}>
+              {t("lockedOk")}
+            </Button>
+          ) : (
+            <div className="flex w-full flex-col gap-2">
+              <Button fullWidth onClick={askParentToUpgrade} disabled={askState === "sending"}>
+                {askState === "sending" ? "Asking…" : "Ask my parent to upgrade"}
+              </Button>
+              <Button variant="ghost" fullWidth onClick={() => setLocked(null)}>
+                {t("lockedOk")}
+              </Button>
+            </div>
+          )
         }
       />
     </div>
