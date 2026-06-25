@@ -25,6 +25,9 @@ import { registerInternalJobRoutes } from "./routes/internal-jobs.js";
 import { registerBillingTestHelperRoutes } from "./routes/test-helpers.js";
 import { registerSeatRoutes } from "./routes/seats.js";
 import { registerGovernanceRoutes } from "./routes/governance.js";
+import { registerLearnerBillingRoutes } from "./routes/learner-billing.js";
+import { registerSalesLeadRoutes } from "./routes/sales-leads.js";
+import { drainOutboxOnce } from "./lib/outbox.js";
 import { runExpiryBatchForScheduler } from "./lib/expiryReminderService.js";
 import { runTrialEndingBatchForScheduler } from "./lib/trialEndingReminderService.js";
 import { runReconciliationForScheduler } from "./lib/reconciliationService.js";
@@ -82,6 +85,8 @@ export async function buildApp(
   registerPilotProvisioningRoutes(app, db);
   registerPilotStatusRoutes(app, db);
   registerSeatRoutes(app, db);
+  registerLearnerBillingRoutes(app, db);
+  registerSalesLeadRoutes(app, db);
   registerInternalJobRoutes(app, handles);
   registerBillingTestHelperRoutes(app, db);
   registerGovernanceRoutes(app, db);
@@ -143,6 +148,23 @@ async function start() {
     run: () => runUtilizationForScheduler(db),
   });
   handles["billing.nightly-seat-utilization"] = utilizationHandle;
+
+  // Drain the notification outbox (~every minute): parent upgrade emails and
+  // sales-lead notifications are written transactionally with the request and
+  // delivered here with at-least-once semantics + backoff.
+  const outboxHandle = startSafeCron({
+    jobName: "billing.outbox-drain",
+    periodMs: 60_000,
+    tickIntervalMs: 60_000,
+    ledger,
+    lock,
+    log: logger,
+    run: async () => {
+      const r = await drainOutboxOnce(db);
+      return { status: "ok" as const, sent: r.processed, failed: r.failed };
+    },
+  });
+  handles["billing.outbox-drain"] = outboxHandle;
 
   let sharedSql: ReturnType<typeof postgres> | null = null;
   const opsAlerts = await bootstrapOpsAlerts({

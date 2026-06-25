@@ -8,7 +8,7 @@ const TENANT = "22222222-2222-4222-8222-222222222222";
 
 function withSub(overrides: Partial<SubscriptionRecord>): SubscriptionRecord {
   return {
-    plan: "single",
+    plan: "free",
     status: "active",
     cancelAtPeriodEnd: false,
     currentPeriodEnd: null,
@@ -17,42 +17,43 @@ function withSub(overrides: Partial<SubscriptionRecord>): SubscriptionRecord {
 }
 
 describe("projectLearnerEntitlements", () => {
-  it("free plan only unlocks Sage (ELA)", () => {
+  it("free plan unlocks the ELA + Math core (sage, nova)", () => {
     const payload = projectLearnerEntitlements({
       learnerId: LEARNER,
       tenantId: TENANT,
       subscription: withSub({ plan: "free" }),
       tutorSubscriptions: [],
     });
-    assert.deepEqual(payload.includedTutors, ["sage"]);
+    assert.deepEqual(payload.includedTutors.sort(), ["nova", "sage"]);
     assert.deepEqual(payload.addonTutors, []);
     assert.deepEqual(payload.graceTutors, []);
-    assert.deepEqual(payload.effectiveTutors.sort(), ["sage"]);
-    assert.ok(payload.lockedTutors.includes("nova"));
+    assert.deepEqual(payload.effectiveTutors.sort(), ["nova", "sage"]);
     assert.ok(payload.lockedTutors.includes("pixel"));
+    assert.ok(payload.lockedTutors.includes("spark"));
     assert.equal(payload.subscriptionStatus, "active");
   });
 
-  it("single plan unlocks core 4 (nova, sage, spark, chrono)", () => {
+  it("premium plan unlocks all 14 tutors", () => {
     const payload = projectLearnerEntitlements({
       learnerId: LEARNER,
       tenantId: TENANT,
-      subscription: withSub({ plan: "single" }),
+      subscription: withSub({ plan: "premium" }),
       tutorSubscriptions: [],
     });
-    assert.deepEqual(payload.effectiveTutors.sort(), ["chrono", "nova", "sage", "spark"]);
+    assert.equal(payload.effectiveTutors.length, 14);
+    assert.equal(payload.lockedTutors.length, 0);
   });
 
-  it("active add-on unlocks the corresponding tutor key (nova → ADDON_TUTOR_MATH bug)", () => {
+  it("active add-on unlocks the corresponding non-core tutor (pixel ← ADDON_TUTOR_CODING)", () => {
     const payload = projectLearnerEntitlements({
       learnerId: LEARNER,
       tenantId: TENANT,
       subscription: withSub({ plan: "free" }),
-      tutorSubscriptions: [{ tutorSku: "ADDON_TUTOR_MATH", status: "active" }],
+      tutorSubscriptions: [{ tutorSku: "ADDON_TUTOR_CODING", status: "active" }],
     });
-    assert.ok(payload.effectiveTutors.includes("nova"), "nova should unlock from ADDON_TUTOR_MATH");
-    assert.ok(payload.addonTutors.includes("nova"));
-    assert.equal(payload.lockedTutors.includes("nova"), false);
+    assert.ok(payload.effectiveTutors.includes("pixel"), "pixel should unlock from ADDON_TUTOR_CODING");
+    assert.ok(payload.addonTutors.includes("pixel"));
+    assert.equal(payload.lockedTutors.includes("pixel"), false);
   });
 
   it("grace-period add-on still unlocks the tutor and is flagged as grace", () => {
@@ -74,22 +75,11 @@ describe("projectLearnerEntitlements", () => {
       subscription: withSub({ plan: "free" }),
       tutorSubscriptions: [
         { tutorSku: "ADDON_TUTOR_CODING", status: "inactive" },
-        { tutorSku: "ADDON_TUTOR_MATH", status: "canceled" },
+        { tutorSku: "ADDON_TUTOR_SCIENCE", status: "canceled" },
       ],
     });
     assert.equal(payload.effectiveTutors.includes("pixel"), false);
-    assert.equal(payload.effectiveTutors.includes("nova"), false);
-  });
-
-  it("district plan unlocks all 14 tutors", () => {
-    const payload = projectLearnerEntitlements({
-      learnerId: LEARNER,
-      tenantId: TENANT,
-      subscription: withSub({ plan: "district" }),
-      tutorSubscriptions: [],
-    });
-    assert.equal(payload.effectiveTutors.length, 14);
-    assert.equal(payload.lockedTutors.length, 0);
+    assert.equal(payload.effectiveTutors.includes("spark"), false);
   });
 
   it("missing subscription locks everything", () => {
@@ -109,7 +99,7 @@ describe("projectLearnerEntitlements", () => {
     const payload = projectLearnerEntitlements({
       learnerId: LEARNER,
       tenantId: TENANT,
-      subscription: withSub({ plan: "single", status: "canceled" }),
+      subscription: withSub({ plan: "premium", status: "canceled" }),
       tutorSubscriptions: [{ tutorSku: "ADDON_TUTOR_MATH", status: "active" }],
     });
     assert.equal(payload.effectiveTutors.length, 0);
@@ -124,6 +114,6 @@ describe("projectLearnerEntitlements", () => {
       // @ts-expect-error intentionally bad SKU
       tutorSubscriptions: [{ tutorSku: "NOT_A_REAL_SKU", status: "active" }],
     });
-    assert.deepEqual(payload.effectiveTutors.sort(), ["sage"]);
+    assert.deepEqual(payload.effectiveTutors.sort(), ["nova", "sage"]);
   });
 });

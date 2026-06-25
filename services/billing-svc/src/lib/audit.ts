@@ -42,7 +42,17 @@ export type BillingAuditEventType =
   | "billing.coupon.redeemed"
   | "billing.pilot.provisioned"
   | "billing.subscription.plan_changed_demo"
-  | "billing.subscription.payment_method_updated_demo";
+  | "billing.subscription.payment_method_updated_demo"
+  // Per-learner subscription model (canonical 4-plan).
+  | "learner.plan_assigned"
+  | "learner.plan_upgraded"
+  | "learner.plan_downgrade_scheduled"
+  | "learner.subject_selected"
+  | "learner.subject_removed"
+  | "learner.upgrade_requested"
+  | "parent.upgrade_email_enqueued"
+  | "enterprise.lead_created"
+  | "enterprise.entitlement_assigned";
 
 export interface EmitArgs {
   eventType: BillingAuditEventType;

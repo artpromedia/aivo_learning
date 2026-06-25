@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Text, Pressable, StyleSheet, Alert } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, RADIUS, TUTOR_COLOR, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
@@ -36,6 +36,18 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
   const learnerId = currentUser?.userId ?? "liam";
   const r = useData<Tutor[]>(() => api.listTutorsForLearner(learnerId), [learnerId], []);
   const cols = tablet ? 4 : 2;
+  const [asking, setAsking] = React.useState<string | null>(null);
+
+  // Locked tutor → ask the parent to upgrade. The server resolves the reason
+  // + recommended plan and emails the parent idempotently; the learner only
+  // sees a safe confirmation (no billing detail).
+  async function askParent(tutor: Tutor) {
+    if (asking) return;
+    setAsking(tutor.id);
+    await api.requestParentUpgrade(learnerId, { tutorKey: tutor.id });
+    setAsking(null);
+    Alert.alert("We told your grown-up!", `We sent a note so they can add ${tutor.name} for you. Great job asking!`);
+  }
 
   return (
     <View>
@@ -54,7 +66,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
               return (
                 <Pressable
                   key={t.id}
-                  onPress={() => { if (t.unlocked) { setStageTutor(t.id); setScreen("stage"); } }}
+                  onPress={() => { if (t.unlocked) { setStageTutor(t.id); setScreen("stage"); } else { void askParent(t); } }}
                   accessibilityRole="button"
                   style={[s.card, { backgroundColor: theme.card, borderColor: theme.cardBorder, width: `${100 / cols - 3}%` }, !t.unlocked && { opacity: 0.92 }]}
                 >
@@ -69,7 +81,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                     <Text style={[s.name, { color: theme.text }]}>{t.name}</Text>
                     <Text style={[s.subject, { color: theme.textMuted }]} numberOfLines={1}>{meta.subject}</Text>
                     <View style={s.meta}>
-                      <Text style={[s.metaText, { color: t.unlocked ? color : C.slateMutedLight }]}>{t.unlocked ? "Start" : "Ask a grown-up"}</Text>
+                      <Text style={[s.metaText, { color: t.unlocked ? color : C.slateMutedLight }]}>{t.unlocked ? "Start" : asking === t.id ? "Asking…" : "Ask a grown-up"}</Text>
                       <View style={[s.metaBtn, { backgroundColor: t.unlocked ? color : "#EEF1F5" }]}>
                         <Icon name={t.unlocked ? "chevron" : "lock"} size={13} color={t.unlocked ? "#fff" : C.slateMutedLight} />
                       </View>

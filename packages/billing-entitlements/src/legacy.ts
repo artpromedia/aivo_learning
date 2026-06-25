@@ -1,0 +1,164 @@
+/**
+ * Backwards-compatible SKU-level entitlement helpers.
+ *
+ * These predate the per-learner, subject-aware resolver
+ * (`resolveLearnerTutorAccess`) and remain the tenant-level path used by
+ * `tutor-svc`/`learning-svc` `checkTutorAccess`. They operate on a tutor
+ * SKU + a normalized plan, so they cannot express Pro per-subject
+ * selection — premium/enterprise (and grandfathered family→premium) are
+ * all-access; free/pro expose only the ELA + Math core. New per-subject
+ * decisions must use `resolveLearnerTutorAccess`.
+ */
+
+import { ALL_TUTOR_SKUS, type TutorSku, getTutorSkuForTutorKey } from "./tutors.js";
+import { ALL_PLAN_IDS, type PlanId } from "./plans.js";
+import {
+  ACTIVE_TUTOR_SUB_STATUSES,
+  DEFAULT_PAST_DUE_GRACE,
+  isSubscriptionActive,
+  type PastDueGracePolicy,
+  type SubscriptionStatus,
+  type TutorSubscriptionStatus,
+} from "./status.js";
+
+/** ELA (Sage) + Mathematics (Nova) — the free/Pro core tutors. */
+const CORE_TUTOR_SKUS: readonly TutorSku[] = [
+  getTutorSkuForTutorKey("sage"),
+  getTutorSkuForTutorKey("nova"),
+];
+
+const ALL_SKUS: readonly TutorSku[] = ALL_TUTOR_SKUS;
+
+/**
+ * Tutor SKUs a plan structurally includes. Premium/Enterprise are
+ * all-access; Free/Pro include only the ELA + Math core at this (non
+ * subject-aware) layer. Pro's additional subjects are granted per-learner
+ * by the resolver, not here.
+ */
+export const PLAN_INCLUDED_TUTOR_SKUS: Record<PlanId, readonly TutorSku[]> = {
+  free: CORE_TUTOR_SKUS,
+  pro: CORE_TUTOR_SKUS,
+  premium: ALL_SKUS,
+  enterprise: ALL_SKUS,
+};
+
+export function getIncludedTutorSkusForPlan(plan: PlanId): readonly TutorSku[] {
+  return PLAN_INCLUDED_TUTOR_SKUS[plan];
+}
+
+export function isTutorIncludedInPlan(plan: PlanId, sku: TutorSku): boolean {
+  return PLAN_INCLUDED_TUTOR_SKUS[plan].includes(sku);
+}
+
+export interface SubscriptionRecord {
+  plan: PlanId;
+  status: SubscriptionStatus;
+  cancelAtPeriodEnd?: boolean;
+  currentPeriodEnd?: Date | string | null;
+}
+
+export interface TutorSubscriptionRecord {
+  tutorSku: TutorSku;
+  status: TutorSubscriptionStatus;
+  graceEndsAt?: Date | string | null;
+}
+
+export interface EntitlementResult {
+  entitled: boolean;
+  reason: "included" | "purchased" | "grace_period" | "not_entitled" | "subscription_inactive";
+  requiredSku: TutorSku;
+  upgradePath: "purchase_addon" | "upgrade_plan" | "renew_subscription";
+}
+
+export function evaluateTutorEntitlement(args: {
+  subscription: SubscriptionRecord | null;
+  tutorSubscriptions: readonly TutorSubscriptionRecord[];
+  tutorSku: TutorSku;
+  pastDueGracePolicy?: PastDueGracePolicy;
+}): EntitlementResult {
+  const { subscription, tutorSubscriptions, tutorSku } = args;
+  const policy = args.pastDueGracePolicy ?? DEFAULT_PAST_DUE_GRACE;
+
+  if (!subscription || !isSubscriptionActive(subscription.status, policy)) {
+    return {
+      entitled: false,
+      reason: "subscription_inactive",
+      requiredSku: tutorSku,
+      upgradePath: "renew_subscription",
+    };
+  }
+
+  if (isTutorIncludedInPlan(subscription.plan, tutorSku)) {
+    return {
+      entitled: true,
+      reason: "included",
+      requiredSku: tutorSku,
+      upgradePath: "upgrade_plan",
+    };
+  }
+
+  const addon = tutorSubscriptions.find(
+    (t) => t.tutorSku === tutorSku && ACTIVE_TUTOR_SUB_STATUSES.has(t.status),
+  );
+  if (addon) {
+    return {
+      entitled: true,
+      reason: addon.status === "grace_period" ? "grace_period" : "purchased",
+      requiredSku: tutorSku,
+      upgradePath: "purchase_addon",
+    };
+  }
+
+  return {
+    entitled: false,
+    reason: "not_entitled",
+    requiredSku: tutorSku,
+    upgradePath: "upgrade_plan",
+  };
+}
+
+export function computeEffectiveTutorSkus(args: {
+  subscription: SubscriptionRecord | null;
+  tutorSubscriptions: readonly TutorSubscriptionRecord[];
+  pastDueGracePolicy?: PastDueGracePolicy;
+}): TutorSku[] {
+  const { subscription, tutorSubscriptions } = args;
+  const policy = args.pastDueGracePolicy ?? DEFAULT_PAST_DUE_GRACE;
+  if (!subscription || !isSubscriptionActive(subscription.status, policy)) {
+    return [];
+  }
+  const included = new Set<TutorSku>(getIncludedTutorSkusForPlan(subscription.plan));
+  for (const t of tutorSubscriptions) {
+    if (ACTIVE_TUTOR_SUB_STATUSES.has(t.status)) included.add(t.tutorSku);
+  }
+  return Array.from(included);
+}
+
+/** Validate the catalog wiring at boot (used by billing-svc). */
+export function assertPlanCatalogConsistent(): void {
+  for (const plan of ALL_PLAN_IDS) {
+    if (!PLAN_INCLUDED_TUTOR_SKUS[plan]) {
+      throw new Error(`missing PLAN_INCLUDED_TUTOR_SKUS for plan ${plan}`);
+    }
+  }
+}
+
+/**
+ * Learner-scoped entitlement snapshot returned by
+ * `GET /api/tutors/entitlements/:learnerId` (tutor-svc), consumed by web
+ * and mobile tutor cards. `effectiveTutors` is the only set learner
+ * surfaces check for "Active vs Locked".
+ */
+export interface LearnerEntitlementPayload {
+  learnerId: string;
+  tenantId: string;
+  plan: PlanId | "unknown";
+  subscriptionStatus: SubscriptionStatus | "missing";
+  cancelAtPeriodEnd: boolean;
+  currentPeriodEnd: string | null;
+  includedTutors: import("./tutors.js").TutorKey[];
+  addonTutors: import("./tutors.js").TutorKey[];
+  graceTutors: import("./tutors.js").TutorKey[];
+  effectiveTutors: import("./tutors.js").TutorKey[];
+  lockedTutors: import("./tutors.js").TutorKey[];
+}

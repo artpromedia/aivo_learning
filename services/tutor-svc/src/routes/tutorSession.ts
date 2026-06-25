@@ -52,6 +52,8 @@ import {
 import { getStarterContentPack } from "../content-packs/index.js";
 import { ConsentError, verifyTutorConsent } from "../lib/familyConsent.js";
 import { isServiceCaller, loadAuthorizedLearner } from "../lib/scope.js";
+import { checkTutorAccess } from "../lib/entitlements.js";
+import { getTutorSkuForTutorKey, isTutorKey } from "@aivo/billing-entitlements";
 import {
   getTutorsSchema,
   getTutorsByTutorKeySchema,
@@ -178,6 +180,23 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
         const authedLearner = await loadAuthorizedLearner(db, req, reply, body.learnerId);
         if (!authedLearner) return;
         body.tenantId = authedLearner.tenantId;
+
+        // Server-side entitlement enforcement: planning a session for a
+        // locked tutor must be denied even though the client may hide it.
+        // Service-token callers are pre-authorized upstream and skip this.
+        const access = await checkTutorAccess({
+          db,
+          tenantId: authedLearner.tenantId,
+          tutorSku: isTutorKey(tutorKey) ? getTutorSkuForTutorKey(tutorKey) : "",
+        });
+        if (!access.entitled) {
+          return reply.code(403).send({
+            error: "Tutor not included in current subscription",
+            requiredSku: access.requiredSku,
+            upgradePath: access.upgradePath,
+            reason: access.reason,
+          });
+        }
       }
 
       // Remediation Sprint 05: the tutor's AUTHORED seeded pack

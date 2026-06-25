@@ -1,201 +1,491 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  evaluateTutorEntitlement,
-  computeEffectiveTutorSkus,
-  isTutorIncludedInPlan,
+  // catalog
+  ALL_TUTOR_KEYS,
+  ALL_TUTOR_SKUS,
+  ALL_PLAN_IDS,
+  ALL_SUBJECT_IDS,
   getTutorSkuForTutorKey,
   getTutorKeyForTutorSku,
+  getSubjectsForTutor,
+  tutorBacksSubject,
   isPlanId,
-  ALL_PLAN_IDS,
-  TUTOR_KEY_TO_SKU,
-  ALL_TUTOR_SKUS,
-  ALL_TUTOR_KEYS,
+  isStoredPlanId,
+  PLAN_CATALOG,
+  getDisplayPrice,
+  normalizeStoredPlan,
+  // legacy
+  evaluateTutorEntitlement,
+  computeEffectiveTutorSkus,
+  // resolver
+  resolveLearnerTutorAccess,
+  // recommend
+  recommendUpgrade,
+  denialToUpgradeReason,
+  // usage
+  FREE_WEEKLY_SECONDS,
+  usageWeekKey,
+  usageWeekResetsAt,
+  remainingSeconds,
+  reservableSeconds,
+  quotaWarningLevel,
+  weeklyAllowanceSeconds,
+  // selection
+  validateProSubjectSelections,
 } from "../src/index.js";
 
-test("tutor key <-> sku round-trips for every tutor", () => {
+const NOW = new Date("2026-06-25T12:00:00.000Z");
+
+function freeCall(subjectId: any, usage?: { committedSeconds: number; reservedSeconds: number }) {
+  return resolveLearnerTutorAccess({
+    tutorKey: tutorKeyForSubject(subjectId),
+    subjectId,
+    requestedAt: NOW,
+    storedPlan: null,
+    subscriptionStatus: "missing",
+    selectedSubjects: [],
+    usage,
+  });
+}
+
+function tutorKeyForSubject(subjectId: any): any {
+  // small local lookup mirroring the catalog for test ergonomics
+  const map: Record<string, string> = {
+    reading: "sage",
+    writing: "sage",
+    math: "nova",
+    science: "spark",
+    social: "harmony",
+    speech: "echo",
+    "executive-function": "compass",
+    life: "compass",
+    art: "muse",
+    "social-studies": "chrono",
+    "world-languages": "lingua",
+    coding: "pixel",
+    geography: "atlas",
+    music: "cadence",
+    "physical-education": "vigor",
+    engineering: "forge",
+  };
+  return map[subjectId];
+}
+
+// ── canonical catalog ───────────────────────────────────────────────────────
+
+test("there are exactly 14 tutors with round-tripping SKUs", () => {
+  assert.equal(ALL_TUTOR_KEYS.length, 14);
+  assert.equal(ALL_TUTOR_SKUS.length, 14);
   for (const key of ALL_TUTOR_KEYS) {
-    const sku = getTutorSkuForTutorKey(key);
-    assert.equal(getTutorKeyForTutorSku(sku), key);
-  }
-  assert.equal(ALL_TUTOR_SKUS.length, ALL_TUTOR_KEYS.length);
-});
-
-test("there are exactly two plans: family and enterprise", () => {
-  assert.deepEqual([...ALL_PLAN_IDS].sort(), ["enterprise", "family"]);
-  assert.ok(isPlanId("family"));
-  assert.ok(isPlanId("enterprise"));
-  assert.ok(!isPlanId("free"));
-  assert.ok(!isPlanId("single"));
-  assert.ok(!isPlanId("district"));
-});
-
-test("both tiers are all-access — every tutor is included", () => {
-  for (const plan of ALL_PLAN_IDS) {
-    for (const sku of ALL_TUTOR_SKUS) {
-      assert.ok(isTutorIncludedInPlan(plan, sku), `${plan} should include ${sku}`);
-    }
+    assert.equal(getTutorKeyForTutorSku(getTutorSkuForTutorKey(key)), key);
   }
 });
 
-test("inactive subscription denies entitlement to an included tutor", () => {
-  const result = evaluateTutorEntitlement({
-    subscription: { plan: "family", status: "canceled" },
-    tutorSubscriptions: [],
-    tutorSku: "ADDON_TUTOR_ELA",
-  });
-  assert.equal(result.entitled, false);
-  assert.equal(result.reason, "subscription_inactive");
-  assert.equal(result.upgradePath, "renew_subscription");
+test("there are exactly four plans: free, pro, premium, enterprise", () => {
+  assert.deepEqual([...ALL_PLAN_IDS].sort(), ["enterprise", "free", "premium", "pro"]);
+  for (const p of ["free", "pro", "premium", "enterprise"]) assert.ok(isPlanId(p));
+  assert.ok(!isPlanId("family"));
+  assert.ok(isStoredPlanId("family"));
 });
 
-test("missing subscription denies entitlement", () => {
-  const result = evaluateTutorEntitlement({
-    subscription: null,
-    tutorSubscriptions: [],
-    tutorSku: "ADDON_TUTOR_ELA",
-  });
-  assert.equal(result.entitled, false);
-  assert.equal(result.reason, "subscription_inactive");
+test("prices come from the catalog, never hardcoded strings", () => {
+  assert.equal(PLAN_CATALOG.pro.amountCents, 3999);
+  assert.equal(PLAN_CATALOG.premium.amountCents, 5999);
+  assert.equal(PLAN_CATALOG.free.amountCents, 0);
+  assert.equal(PLAN_CATALOG.enterprise.amountCents, null);
+  assert.equal(getDisplayPrice("pro"), "$39.99/learner/month");
+  assert.equal(getDisplayPrice("premium"), "$59.99/learner/month");
+  assert.equal(getDisplayPrice("enterprise"), "Contact sales");
 });
 
-test("active family plan grants any tutor (all-access)", () => {
+test("subject↔tutor matrix is multi-domain aware", () => {
+  assert.equal(ALL_SUBJECT_IDS.length, 16);
+  assert.deepEqual(getSubjectsForTutor("sage").sort(), ["reading", "writing"]);
+  assert.deepEqual(getSubjectsForTutor("compass").sort(), ["executive-function", "life"]);
+  assert.ok(tutorBacksSubject("sage", "reading"));
+  assert.ok(!tutorBacksSubject("nova", "reading"));
+});
+
+// ── existing-customer grandfathering ────────────────────────────────────────
+
+test("legacy family normalizes to grandfathered premium (no silent downgrade)", () => {
+  const n = normalizeStoredPlan("family");
+  assert.equal(n.planId, "premium");
+  assert.equal(n.grandfathered, true);
+  assert.equal(n.sponsorshipType, "consumer");
+});
+
+test("legacy district normalizes to enterprise", () => {
+  assert.equal(normalizeStoredPlan("district").planId, "enterprise");
+});
+
+test("an active grandfathered family subscriber keeps every tutor", () => {
+  for (const subjectId of ALL_SUBJECT_IDS) {
+    const r = resolveLearnerTutorAccess({
+      tutorKey: tutorKeyForSubject(subjectId),
+      subjectId,
+      requestedAt: NOW,
+      storedPlan: "family",
+      subscriptionStatus: "active",
+      selectedSubjects: [],
+    });
+    assert.equal(r.allowed, true, `family should grant ${subjectId}`);
+  }
+});
+
+// ── Free plan ───────────────────────────────────────────────────────────────
+
+test("Free can access Nova for Mathematics", () => {
+  const r = freeCall("math");
+  assert.equal(r.allowed, true);
+  assert.equal(r.entitlementSource, "free_core");
+  assert.equal(r.usageLimited, true);
+  assert.equal(r.weeklyLimitSeconds, FREE_WEEKLY_SECONDS);
+});
+
+test("Free can access Sage for ELA (reading and writing)", () => {
+  assert.equal(freeCall("reading").allowed, true);
+  assert.equal(freeCall("writing").allowed, true);
+});
+
+test("Free cannot access an additional subject (Science) → recommend Pro", () => {
+  const r = freeCall("science");
+  assert.equal(r.allowed, false);
+  assert.equal(r.denialReason, "subject_not_selected");
+  assert.equal(r.recommendedPlanId, "pro");
+  assert.equal(r.upgradeAction, "request_parent_upgrade");
+});
+
+test("Free cannot access Speech or SEL → recommend Premium", () => {
+  for (const subjectId of ["speech", "social"]) {
+    const r = freeCall(subjectId);
+    assert.equal(r.allowed, false);
+    assert.equal(r.denialReason, "premium_only");
+    assert.equal(r.recommendedPlanId, "premium");
+  }
+});
+
+test("Free learner can spend the first second of the allowance", () => {
+  const r = freeCall("math", { committedSeconds: 0, reservedSeconds: 0 });
+  assert.equal(r.allowed, true);
+  assert.equal(r.remainingSeconds, FREE_WEEKLY_SECONDS);
+});
+
+test("Free ELA + Math usage is pooled into one allowance", () => {
+  // 3000s already spent on math; reading sees the same depleted pool.
+  const r = freeCall("reading", { committedSeconds: 3000, reservedSeconds: 0 });
+  assert.equal(r.allowed, true);
+  assert.equal(r.remainingSeconds, 600);
+});
+
+test("Free quota exhaustion denies new sessions and recommends Pro, offering Premium", () => {
+  const r = freeCall("math", { committedSeconds: FREE_WEEKLY_SECONDS, reservedSeconds: 0 });
+  assert.equal(r.allowed, false);
+  assert.equal(r.denialReason, "quota_exhausted");
+  assert.equal(r.recommendedPlanId, "pro");
+  assert.equal(r.alsoOfferPlanId, "premium");
+  assert.equal(r.resetsAt !== null, true);
+});
+
+test("a reservation on another device counts against the pool (no concurrent overspend)", () => {
+  const r = freeCall("math", { committedSeconds: 3500, reservedSeconds: 100 });
+  assert.equal(r.allowed, false); // 3500 + 100 reserved = 3600, nothing left
+  assert.equal(r.denialReason, "quota_exhausted");
+});
+
+// ── Pro plan ────────────────────────────────────────────────────────────────
+
+function proCall(subjectId: any, selected: any[] = []) {
+  return resolveLearnerTutorAccess({
+    tutorKey: tutorKeyForSubject(subjectId),
+    subjectId,
+    requestedAt: NOW,
+    storedPlan: "pro",
+    subscriptionStatus: "active",
+    selectedSubjects: selected,
+  });
+}
+
+test("Pro has unlimited ELA and Mathematics", () => {
+  for (const subjectId of ["reading", "writing", "math"]) {
+    const r = proCall(subjectId);
+    assert.equal(r.allowed, true, subjectId);
+    assert.equal(r.entitlementSource, "pro_core");
+    assert.equal(r.usageLimited, false);
+    assert.equal(r.remainingSeconds, null);
+  }
+});
+
+test("Pro can access exactly the two selected additional subjects", () => {
+  const selected = ["science", "coding"];
+  assert.equal(proCall("science", selected).allowed, true);
+  assert.equal(proCall("coding", selected).allowed, true);
+  assert.equal(proCall("science", selected).entitlementSource, "pro_selected_subject");
+});
+
+test("Pro cannot access a third, unselected subject → replace or Premium", () => {
+  const selected = ["science", "coding"];
+  const r = proCall("music", selected);
+  assert.equal(r.allowed, false);
+  assert.equal(r.denialReason, "subject_not_selected");
+  assert.equal(r.upgradeAction, "replace_pro_subject");
+});
+
+test("Pro with a free slot just needs a selection (no upgrade)", () => {
+  const r = proCall("music", ["science"]); // 1 of 2 used
+  assert.equal(r.allowed, false);
+  assert.equal(r.upgradeAction, "select_pro_subject");
+  assert.equal(r.recommendedPlanId, null);
+});
+
+test("Pro cannot access Speech or SEL by default → Premium", () => {
+  for (const subjectId of ["speech", "social"]) {
+    const r = proCall(subjectId, ["science", "coding"]);
+    assert.equal(r.allowed, false);
+    assert.equal(r.denialReason, "premium_only");
+    assert.equal(r.recommendedPlanId, "premium");
+    assert.equal(r.upgradeAction, "upgrade_to_premium");
+  }
+});
+
+test("selecting one subject of a multi-domain tutor does not unlock the other", () => {
+  // Compass backs both executive-function and life; select only EF.
+  assert.equal(proCall("executive-function", ["executive-function"]).allowed, true);
+  assert.equal(proCall("life", ["executive-function"]).allowed, false);
+});
+
+test("two siblings resolve independently from their own selections", () => {
+  const a = proCall("science", ["science", "coding"]);
+  const b = proCall("science", ["music", "art"]);
+  assert.equal(a.allowed, true);
+  assert.equal(b.allowed, false); // sibling B did not select science
+});
+
+// ── Premium plan ────────────────────────────────────────────────────────────
+
+test("Premium can access all 14 tutors / every subject including Speech and SEL", () => {
+  for (const subjectId of ALL_SUBJECT_IDS) {
+    const r = resolveLearnerTutorAccess({
+      tutorKey: tutorKeyForSubject(subjectId),
+      subjectId,
+      requestedAt: NOW,
+      storedPlan: "premium",
+      subscriptionStatus: "active",
+      selectedSubjects: [],
+    });
+    assert.equal(r.allowed, true, subjectId);
+    assert.equal(r.entitlementSource, "premium_all_access");
+  }
+  const premiumTutors = new Set(ALL_SUBJECT_IDS.map((s) => tutorKeyForSubject(s)));
+  assert.equal(premiumTutors.size, 14);
+});
+
+// ── Enterprise ──────────────────────────────────────────────────────────────
+
+test("Enterprise default contract is all-access", () => {
+  const r = resolveLearnerTutorAccess({
+    tutorKey: "echo",
+    subjectId: "speech",
+    requestedAt: NOW,
+    storedPlan: "enterprise",
+    subscriptionStatus: "active",
+    selectedSubjects: [],
+    enterpriseContract: {
+      contractId: "c1",
+      status: "active",
+      allowedSubjects: null,
+      allowedTutors: null,
+    },
+  });
+  assert.equal(r.allowed, true);
+  assert.equal(r.entitlementSource, "enterprise_contract");
+});
+
+test("Enterprise contract restriction denies out-of-package tutors and routes to admin", () => {
+  const r = resolveLearnerTutorAccess({
+    tutorKey: "echo",
+    subjectId: "speech",
+    requestedAt: NOW,
+    storedPlan: "enterprise",
+    subscriptionStatus: "active",
+    selectedSubjects: [],
+    enterpriseContract: {
+      contractId: "c1",
+      status: "active",
+      allowedSubjects: ["math", "reading"],
+      allowedTutors: null,
+    },
+  });
+  assert.equal(r.allowed, false);
+  assert.equal(r.denialReason, "enterprise_contract_restriction");
+  assert.equal(r.upgradeAction, "contact_organization_admin");
+  assert.equal(r.recommendedPlanId, null); // never consumer checkout
+});
+
+test("expired enterprise contract denies access", () => {
+  const r = resolveLearnerTutorAccess({
+    tutorKey: "nova",
+    subjectId: "math",
+    requestedAt: NOW,
+    storedPlan: "enterprise",
+    subscriptionStatus: "active",
+    selectedSubjects: [],
+    enterpriseContract: {
+      contractId: "c1",
+      status: "expired",
+      allowedSubjects: null,
+      allowedTutors: null,
+    },
+  });
+  assert.equal(r.allowed, false);
+});
+
+// ── inactive subscription ───────────────────────────────────────────────────
+
+test("an inactive paid subscription blocks entitlement", () => {
+  const r = resolveLearnerTutorAccess({
+    tutorKey: "nova",
+    subjectId: "math",
+    requestedAt: NOW,
+    storedPlan: "pro",
+    subscriptionStatus: "canceled",
+    selectedSubjects: [],
+  });
+  assert.equal(r.allowed, false);
+  assert.equal(r.denialReason, "subscription_inactive");
+});
+
+test("past_due keeps access under the default allow policy", () => {
+  const r = resolveLearnerTutorAccess({
+    tutorKey: "nova",
+    subjectId: "math",
+    requestedAt: NOW,
+    storedPlan: "premium",
+    subscriptionStatus: "past_due",
+    selectedSubjects: [],
+  });
+  assert.equal(r.allowed, true);
+});
+
+// ── Pro selection validation ────────────────────────────────────────────────
+
+test("Pro selection validator accepts two eligible subjects", () => {
+  assert.equal(validateProSubjectSelections(["science", "coding"]).valid, true);
+});
+
+test("Pro selection validator rejects a third selection", () => {
+  const v = validateProSubjectSelections(["science", "coding", "music"]);
+  assert.equal(v.valid, false);
+  assert.equal(v.error, "too_many");
+});
+
+test("Pro selection validator excludes Speech and SEL from the pool", () => {
+  assert.equal(validateProSubjectSelections(["speech"]).valid, false);
+  assert.equal(validateProSubjectSelections(["social"]).valid, false);
+  assert.equal(validateProSubjectSelections(["math"]).valid, false); // core not selectable
+});
+
+test("Pro selection validator rejects duplicates", () => {
+  assert.equal(validateProSubjectSelections(["science", "science"]).error, "duplicate");
+});
+
+// ── recommendation engine (§8) ──────────────────────────────────────────────
+
+test("recommendation never over-recommends Premium when Pro satisfies", () => {
+  assert.equal(
+    recommendUpgrade({ planId: "free", sponsorshipType: "free", denialReason: "subject_not_selected", selectedCount: 0 }).recommendedPlanId,
+    "pro",
+  );
+});
+
+test("premium learner needs no consumer upgrade", () => {
+  const r = recommendUpgrade({ planId: "premium", sponsorshipType: "consumer", denialReason: "none", selectedCount: 0 });
+  assert.equal(r.recommendedPlanId, null);
+  assert.equal(r.upgradeAction, "none");
+});
+
+test("enterprise always routes to the org admin, never consumer checkout", () => {
+  const r = recommendUpgrade({ planId: "enterprise", sponsorshipType: "enterprise", denialReason: "premium_only", selectedCount: 0 });
+  assert.equal(r.recommendedPlanId, null);
+  assert.equal(r.upgradeAction, "contact_organization_admin");
+});
+
+test("denial → upgrade-request reason mapping", () => {
+  assert.equal(denialToUpgradeReason("quota_exhausted", "free", false), "weekly_minutes_exhausted");
+  assert.equal(denialToUpgradeReason("premium_only", "pro", true), "premium_specialist_requested");
+  assert.equal(denialToUpgradeReason("subject_not_selected", "free", false), "subject_locked");
+  assert.equal(denialToUpgradeReason("subject_not_selected", "pro", true), "pro_subject_limit_reached");
+  assert.equal(denialToUpgradeReason("subscription_inactive", "pro", false), "subscription_inactive");
+});
+
+// ── usage math ──────────────────────────────────────────────────────────────
+
+test("weekly allowance: free is limited, paid plans are unlimited", () => {
+  assert.equal(weeklyAllowanceSeconds("free"), FREE_WEEKLY_SECONDS);
+  assert.equal(weeklyAllowanceSeconds("pro"), null);
+  assert.equal(weeklyAllowanceSeconds("premium"), null);
+});
+
+test("remaining/reservable seconds clamp and account for reservations", () => {
+  assert.equal(remainingSeconds(3600, { committedSeconds: 3000, reservedSeconds: 200 }), 400);
+  assert.equal(remainingSeconds(null, { committedSeconds: 9999, reservedSeconds: 0 }), null);
+  assert.equal(reservableSeconds(3600, { committedSeconds: 3500, reservedSeconds: 0 }, 600), 100);
+});
+
+test("quota warning thresholds", () => {
+  assert.equal(quotaWarningLevel(3600), "none");
+  assert.equal(quotaWarningLevel(15 * 60), "fifteen_minutes");
+  assert.equal(quotaWarningLevel(5 * 60), "five_minutes");
+  assert.equal(quotaWarningLevel(0), "exhausted");
+  assert.equal(quotaWarningLevel(null), "none");
+});
+
+test("usage week is stable within a week and rolls at the boundary (UTC, Monday)", () => {
+  const mon = new Date("2026-06-22T00:00:00Z");
+  const sun = new Date("2026-06-28T23:59:59Z");
+  const nextMon = new Date("2026-06-29T00:00:00Z");
+  assert.equal(usageWeekKey(mon), usageWeekKey(sun));
+  assert.notEqual(usageWeekKey(sun), usageWeekKey(nextMon));
+  assert.equal(usageWeekKey(mon), "2026-06-22");
+  assert.equal(usageWeekResetsAt(mon), "2026-06-29T00:00:00.000Z");
+});
+
+test("usage week respects the learner timezone", () => {
+  // 2026-06-22T03:00Z is still Sunday 2026-06-21 in America/Los_Angeles,
+  // which belongs to the prior (Mon 2026-06-15) week.
+  const at = new Date("2026-06-22T03:00:00Z");
+  assert.equal(usageWeekKey(at, "UTC"), "2026-06-22");
+  assert.equal(usageWeekKey(at, "America/Los_Angeles"), "2026-06-15");
+});
+
+// ── legacy SKU-level path (back-compat for checkTutorAccess) ─────────────────
+
+test("legacy evaluateTutorEntitlement: premium is all-access", () => {
   for (const sku of ALL_TUTOR_SKUS) {
-    const result = evaluateTutorEntitlement({
-      subscription: { plan: "family", status: "active" },
+    const r = evaluateTutorEntitlement({
+      subscription: { plan: "premium", status: "active" },
       tutorSubscriptions: [],
       tutorSku: sku,
     });
-    assert.equal(result.entitled, true, `family should grant ${sku}`);
-    assert.equal(result.reason, "included");
+    assert.equal(r.entitled, true, sku);
   }
 });
 
-test("active enterprise plan grants any tutor (all-access)", () => {
-  for (const sku of ALL_TUTOR_SKUS) {
-    const result = evaluateTutorEntitlement({
-      subscription: { plan: "enterprise", status: "active" },
-      tutorSubscriptions: [],
-      tutorSku: sku,
-    });
-    assert.equal(result.entitled, true, `enterprise should grant ${sku}`);
-    assert.equal(result.reason, "included");
-  }
-});
-
-test("past_due subscription keeps access during retry window", () => {
-  const result = evaluateTutorEntitlement({
-    subscription: { plan: "family", status: "past_due" },
-    tutorSubscriptions: [],
-    tutorSku: "ADDON_TUTOR_ELA",
-  });
-  assert.equal(result.entitled, true);
-});
-
-test("trialing subscription grants access (card-on-file 30-day trial)", () => {
-  const result = evaluateTutorEntitlement({
-    subscription: { plan: "family", status: "trialing" },
-    tutorSubscriptions: [],
-    tutorSku: "ADDON_TUTOR_ELA",
-  });
-  assert.equal(result.entitled, true);
-});
-
-test("computeEffectiveTutorSkus returns every tutor for an active tier", () => {
-  for (const plan of ALL_PLAN_IDS) {
-    const skus = computeEffectiveTutorSkus({
-      subscription: { plan, status: "active" },
-      tutorSubscriptions: [],
-    });
-    assert.equal(skus.length, Object.keys(TUTOR_KEY_TO_SKU).length);
-  }
-});
-
-test("computeEffectiveTutorSkus empty when subscription inactive", () => {
-  const skus = computeEffectiveTutorSkus({
-    subscription: { plan: "family", status: "canceled" },
-    tutorSubscriptions: [],
-  });
-  assert.equal(skus.length, 0);
-});
-
-// ── lock-decision contract for tutor-card UI ────────────────────────────────
-//
-// The web/mobile tutor cards compute `effectiveTutorSkus` once and render a
-// lock badge for any tutor key whose SKU isn't in that set. Under the
-// two-tier all-access model an active subscriber sees zero locks; a
-// canceled subscriber sees everything locked.
-
-test("active family subscriber sees zero locked tutors", () => {
-  const skus = new Set(
-    computeEffectiveTutorSkus({
-      subscription: { plan: "family", status: "active" },
-      tutorSubscriptions: [],
-    }),
+test("legacy evaluateTutorEntitlement: free includes only ELA + Math core", () => {
+  assert.equal(
+    evaluateTutorEntitlement({ subscription: { plan: "free", status: "active" }, tutorSubscriptions: [], tutorSku: getTutorSkuForTutorKey("sage") }).entitled,
+    true,
   );
-  for (const sku of ALL_TUTOR_SKUS) {
-    assert.ok(skus.has(sku), `expected ${sku} unlocked`);
-  }
-});
-
-test("canceled subscription locks every tutor", () => {
-  const skus = new Set(
-    computeEffectiveTutorSkus({
-      subscription: { plan: "family", status: "canceled" },
-      tutorSubscriptions: [],
-    }),
+  assert.equal(
+    evaluateTutorEntitlement({ subscription: { plan: "free", status: "active" }, tutorSubscriptions: [], tutorSku: getTutorSkuForTutorKey("spark") }).entitled,
+    false,
   );
-  assert.equal(skus.size, 0);
 });
 
-test("past_due subscription keeps tutors visible during Stripe retry", () => {
-  const skus = new Set(
-    computeEffectiveTutorSkus({
-      subscription: { plan: "family", status: "past_due" },
-      tutorSubscriptions: [],
-    }),
+test("legacy computeEffectiveTutorSkus: inactive subscription yields nothing", () => {
+  assert.equal(
+    computeEffectiveTutorSkus({ subscription: { plan: "premium", status: "canceled" }, tutorSubscriptions: [] }).length,
+    0,
   );
-  assert.equal(skus.size, ALL_TUTOR_SKUS.length);
-});
-
-// ── configurable past_due grace policy ─────────────────────────────────────
-
-test("past_due with default (allow) policy keeps tutor access", () => {
-  const r = evaluateTutorEntitlement({
-    subscription: { plan: "family", status: "past_due" },
-    tutorSubscriptions: [],
-    tutorSku: "ADDON_TUTOR_ELA",
-  });
-  assert.equal(r.entitled, true);
-});
-
-test("past_due with deny policy blocks tutor access", () => {
-  const r = evaluateTutorEntitlement({
-    subscription: { plan: "family", status: "past_due" },
-    tutorSubscriptions: [],
-    tutorSku: "ADDON_TUTOR_ELA",
-    pastDueGracePolicy: "deny",
-  });
-  assert.equal(r.entitled, false);
-  assert.equal(r.reason, "subscription_inactive");
-});
-
-test("past_due with deny policy empties the effective tutor set", () => {
-  const skus = computeEffectiveTutorSkus({
-    subscription: { plan: "family", status: "past_due" },
-    tutorSubscriptions: [],
-    pastDueGracePolicy: "deny",
-  });
-  assert.equal(skus.length, 0);
-});
-
-test("past_due with allow policy still respects active subscription requirement", () => {
-  // canceled never gets a grace period, even under allow policy.
-  const r = evaluateTutorEntitlement({
-    subscription: { plan: "family", status: "canceled" },
-    tutorSubscriptions: [],
-    tutorSku: "ADDON_TUTOR_ELA",
-    pastDueGracePolicy: "allow",
-  });
-  assert.equal(r.entitled, false);
 });

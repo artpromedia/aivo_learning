@@ -10,6 +10,7 @@ import { registerActiveRoleHook } from "@aivo/security";
 import { startSafeCron, createDrizzleAdvisoryLock, createDrizzleLedger } from "@aivo/scheduling";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerNotificationRoutes } from "./routes/notifications.js";
+import { registerBillingNotificationRoutes } from "./routes/billing-notifications.js";
 import { registerMessageRoutes } from "./routes/messages.js";
 import { registerInboxStreamRoutes } from "./routes/inbox-stream.js";
 import { registerEmailEventsRoutes } from "./routes/webhook-email-events.js";
@@ -57,6 +58,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
 
   registerHealthRoutes(app);
   registerNotificationRoutes(app, db);
+  registerBillingNotificationRoutes(app, db);
   registerMessageRoutes(app, db);
   registerInboxStreamRoutes(app, db);
   registerEmailEventsRoutes(app, {

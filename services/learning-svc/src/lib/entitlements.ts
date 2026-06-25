@@ -2,7 +2,7 @@ import { eq, desc } from "drizzle-orm";
 import { subscriptions, tutorSubscriptions } from "@aivo/db";
 import {
   evaluateTutorEntitlement,
-  isPlanId,
+  normalizeStoredPlan,
   isTutorSku,
   type EntitlementResult,
   type PastDueGracePolicy,
@@ -62,8 +62,9 @@ async function loadSubscription(db: any, tenantId: string): Promise<Subscription
     .limit(1);
   const row = rows[0];
   if (!row) return null;
-  // Legacy rows fall back to the all-access Family tier (see tutor-svc).
-  const plan: PlanId = isPlanId(row.plan) ? row.plan : "family";
+  // Legacy rows normalize to a canonical plan; grandfathered paid
+  // customers map to premium-equivalent all-access (see tutor-svc).
+  const plan: PlanId = normalizeStoredPlan(row.plan).planId;
   return {
     plan,
     status: normalizeStatus(row.stripeStatus, row.status),

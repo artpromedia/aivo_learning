@@ -407,6 +407,80 @@ export interface BillingState {
 }
 export interface Invoice { id: ID; date: ISODate; amount: string; status: "paid" | "open" | "failed"; pdfUrl?: string }
 
+// ---------- per-learner billing (canonical 4-plan model) ----------
+// Distinct from the tenant-level `PlanId`/`BillingState` above: these carry
+// the canonical Free/Pro/Premium/Enterprise plan ids and per-learner state.
+export type LearnerPlanId = "free" | "pro" | "premium" | "enterprise";
+
+export interface LearnerPlanInfo {
+  learnerId: ID;
+  planId: LearnerPlanId;
+  planVersion: string;
+  displayName: string;
+  priceLabel: string;
+  sponsorshipType: "free" | "consumer" | "enterprise";
+  status: string;
+  source: "assignment" | "tenant" | "none";
+  cancelAtPeriodEnd: boolean;
+  currentPeriodEnd: string | null;
+  selectedSubjects: string[];
+  selectableSubjectLimit: number;
+}
+
+export interface LearnerUsageInfo {
+  learnerId: ID;
+  planId: LearnerPlanId;
+  usageWeek: string;
+  usageLimited: boolean;
+  weeklyLimitSeconds: number | null;
+  usedSeconds: number;
+  reservedSeconds: number;
+  remainingSeconds: number | null;
+  resetsAt: string | null;
+}
+
+export interface LearnerSubjectOption { id: string; name: string }
+export interface LearnerSubjectsInfo {
+  learnerId: ID;
+  planId: LearnerPlanId;
+  selectableSubjectLimit: number;
+  selectedSubjects: LearnerSubjectOption[];
+  remainingSelections: number;
+  eligibleSubjects: LearnerSubjectOption[];
+}
+
+export interface LearnerEntitlementSubject {
+  subjectId: string;
+  subjectName: string;
+  tutorKey: string;
+  allowed: boolean;
+  entitlementSource: string;
+  denialReason: string;
+  usageLimited: boolean;
+  remainingSeconds: number | null;
+  resetsAt: string | null;
+  recommendedPlanId: LearnerPlanId | null;
+  upgradeAction: string;
+}
+export interface LearnerEntitlementSnapshot {
+  learnerId: ID;
+  planId: LearnerPlanId;
+  sponsorshipType: "free" | "consumer" | "enterprise";
+  subjects: LearnerEntitlementSubject[];
+}
+
+export interface UpgradeRequestResult {
+  allowed: boolean;
+  requestId?: string;
+  status?: string;
+  created?: boolean;
+  reason?: string;
+  recommendedPlanId?: LearnerPlanId | null;
+  upgradeAction?: string;
+  confirmationRoute?: string;
+  message?: string;
+}
+
 // ---------- classroom / caseload (Step 9, flagged NET-NEW) ----------
 // One row type serving the teacher roster and the therapist caseload. Optional
 // fields carry role-specific columns (provisioning + goal counts for therapists;

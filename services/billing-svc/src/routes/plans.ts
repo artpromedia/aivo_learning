@@ -22,7 +22,11 @@ import {
   computeEffectiveTutorSkus,
   getIncludedTutorSkusForPlan,
   isPlanId,
+  isSelfServePlan,
   isTutorSku,
+  normalizeStoredPlan,
+  getDisplayPrice,
+  PLAN_CATALOG as CANONICAL_PLANS,
   type PlanId,
   type SubscriptionRecord,
   type SubscriptionStatus,
@@ -50,9 +54,6 @@ import {
   resumeSubscriptionSchema,
   getEntitlementsSchema,
 } from "./schemas.js";
-
-/** Per-child monthly price for the self-serve Family plan, in USD. */
-const FAMILY_PRICE_PER_CHILD = 39.99;
 
 const PRIVILEGED_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN"]);
 const auditLog = createLogger("billing-svc.plans");
@@ -142,9 +143,10 @@ async function loadTutorSubsForTenant(db: any, tenantId: string) {
 
 function toSubscriptionRecord(row: any): SubscriptionRecord | null {
   if (!row) return null;
-  // Legacy rows (single/district/free) and any unrecognized plan resolve
-  // to the all-access Family tier so no existing subscriber loses access.
-  const plan: PlanId = isPlanId(row.plan) ? row.plan : "family";
+  // Legacy rows (family/single/district) and any unrecognized plan
+  // normalize to a canonical plan; grandfathered paid customers map to
+  // premium-equivalent all-access so no existing subscriber loses access.
+  const plan: PlanId = normalizeStoredPlan(row.plan).planId;
   return {
     plan,
     status: normalizeStatus(row.stripeStatus ?? null, row.status ?? null),
@@ -162,50 +164,59 @@ function toTutorSubRecords(rows: any[]): TutorSubscriptionRecord[] {
   return out;
 }
 
-// Two customer-facing tiers (two-path business model):
-//   • Family    — B2C self-serve, $39.99/mo per child, all tutors, 30-day
-//                 card-required trial. Billed as one subscription whose
-//                 quantity is the number of children.
-//   • Enterprise — B2B/district, contact sales; schools invite parents and
-//                 provision children, billed via contract.
-const PLAN_CATALOG = [
-  {
-    id: "family",
-    name: "Family",
-    price: FAMILY_PRICE_PER_CHILD,
-    interval: "month",
-    priceLabel: `$${FAMILY_PRICE_PER_CHILD.toFixed(2)}/mo per child`,
-    perChild: true,
-    trialDays: 30,
+// Four canonical, per-learner plans. Prices, inclusions, and the
+// selectable-subject pool come from @aivo/billing-entitlements (the single
+// source of truth) — never hardcode an amount here. The response stays
+// backward-compatible (id, name, price, interval, priceLabel, features)
+// and adds amountCents + per-learner selection metadata.
+const PLAN_FEATURES: Record<PlanId, string[]> = {
+  free: [
+    "English Language Arts and Mathematics",
+    "60 pooled instructional minutes per learner per week",
+    "Same personalization, accessibility, and curriculum as paid plans",
+  ],
+  pro: [
+    "Unlimited English Language Arts and Mathematics",
+    "Two additional subjects you choose per learner",
+    "Every tutor serving your included subjects",
+    "30-day free trial (card required, not charged until the trial ends)",
+  ],
+  premium: [
+    "Unlimited access to all supported subjects",
+    "All 14 AI tutors, including Speech and SEL",
+    "30-day free trial (card required, not charged until the trial ends)",
+  ],
+  enterprise: [
+    "Contract-defined school and district access",
+    "All 14 tutors by default; custom tutor/subject packages available",
+    "Seat-based or learner-based billing",
+    "Schools invite parents and provision children",
+  ],
+};
+
+const PLAN_CATALOG = ALL_PLAN_IDS.map((id) => {
+  const def = CANONICAL_PLANS[id];
+  return {
+    id: def.id,
+    name: def.displayName,
+    version: def.version,
+    price: def.amountCents == null ? 0 : def.amountCents / 100,
+    amountCents: def.amountCents,
+    currency: def.currency,
+    interval: def.billingInterval ?? "none",
+    priceLabel: getDisplayPrice(id),
+    pricingModel: def.pricingModel,
+    perLearner: def.pricingModel === "per_learner",
+    selectableSubjectLimit: def.selectableSubjectLimit,
+    selectableSubjects: def.selectableSubjects,
+    coreSubjects: def.coreSubjects,
+    premiumOnlySubjects: def.premiumOnlySubjects,
+    weeklyInstructionMinutes: def.weeklyInstructionMinutes,
+    selfServeCheckout: def.selfServeCheckout,
     learnerLimit: -1,
-    features: [
-      "$39.99/mo per child",
-      "30-day free trial (card required, not charged until trial ends)",
-      "All 14 AI tutors included",
-      "Full brain clone",
-      "Parent dashboard",
-      "Cancel anytime",
-    ],
-  },
-  {
-    id: "enterprise",
-    name: "Enterprise",
-    price: 0,
-    interval: "month",
-    priceLabel: "Contact Sales",
-    learnerLimit: -1,
-    features: [
-      "Unlimited learners",
-      "All 14 AI tutors included",
-      "Schools invite parents & provision children",
-      "Admin dashboard",
-      "IEP tracking & reporting",
-      "Research access",
-      "Priority support",
-      "Dedicated onboarding",
-    ],
-  },
-] as const;
+    features: PLAN_FEATURES[id],
+  };
+});
 
 // Add-ons were removed: both tiers are all-access. The catalog endpoint
 // keeps returning an (empty) `addons` array for backward compatibility.
@@ -331,6 +342,8 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       const body = request.body as {
         tenantId: string;
         planId: PlanId;
+        learnerId?: string;
+        selectedSubjects?: string[];
         successUrl?: string;
         cancelUrl?: string;
         learnerCount?: number;
@@ -341,14 +354,16 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
         utmCampaign?: string;
       };
       if (!ensureTenantAccess(user, body.tenantId, reply)) return;
-      if (body.planId !== "family") {
-        return reply
-          .code(400)
-          .send({ error: "Only the 'family' plan is self-serve; enterprise is contact-sales" });
+      if (!isSelfServePlan(body.planId)) {
+        return reply.code(400).send({
+          error:
+            "Only Pro and Premium are self-serve; Free needs no subscription and Enterprise is contact-sales",
+        });
       }
-      // Per-child subscription terms must be explicitly accepted before we
-      // start a paid (trialing) subscription — the parent agrees to pay
-      // $39.99/mo per child once the 30-day trial ends.
+      const selfServePlan = body.planId;
+      // Per-learner subscription terms must be explicitly accepted before we
+      // start a paid (trialing) subscription — the parent agrees to the
+      // per-learner monthly price once the 30-day trial ends.
       if (body.termsAccepted !== true) {
         return reply
           .code(400)
@@ -361,7 +376,9 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
           userId: user.sub,
           customerId: existing?.stripeCustomerId ?? null,
           customerEmail: user.email ?? null,
-          plan: body.planId,
+          plan: selfServePlan,
+          learnerId: body.learnerId ?? null,
+          selectedSubjects: body.selectedSubjects ?? [],
           successUrl: body.successUrl,
           cancelUrl: body.cancelUrl,
           learnerCount: body.learnerCount,

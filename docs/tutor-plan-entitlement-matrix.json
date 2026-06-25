@@ -1,0 +1,548 @@
+{
+  "$schema": "tutor-plan-entitlement-matrix",
+  "generatedFrom": "@aivo/billing-entitlements",
+  "catalogVersion": "2026-06-25.1",
+  "note": "Generated from the canonical entitlement package. Do not hand-edit; re-run scripts/gen-entitlement-matrix.mjs.",
+  "plans": [
+    {
+      "id": "free",
+      "displayName": "AIVO Free",
+      "audience": "consumer",
+      "version": "2026-06-25.1",
+      "amountCents": 0,
+      "currency": "USD",
+      "billingInterval": null,
+      "priceLabel": "$0",
+      "pricingModel": "per_learner",
+      "coreSubjects": [
+        "reading",
+        "math",
+        "writing"
+      ],
+      "selectableSubjectLimit": 0,
+      "selectableSubjects": [],
+      "premiumOnlySubjects": [
+        "social",
+        "speech"
+      ],
+      "includedTutors": [
+        "sage",
+        "nova"
+      ],
+      "weeklyInstructionMinutes": 60,
+      "usagePooling": "all_included_subjects",
+      "selfServeCheckout": false
+    },
+    {
+      "id": "pro",
+      "displayName": "AIVO Pro",
+      "audience": "consumer",
+      "version": "2026-06-25.1",
+      "amountCents": 3999,
+      "currency": "USD",
+      "billingInterval": "month",
+      "priceLabel": "$39.99/learner/month",
+      "pricingModel": "per_learner",
+      "coreSubjects": [
+        "reading",
+        "math",
+        "writing"
+      ],
+      "selectableSubjectLimit": 2,
+      "selectableSubjects": [
+        "science",
+        "executive-function",
+        "life",
+        "art",
+        "social-studies",
+        "world-languages",
+        "coding",
+        "geography",
+        "music",
+        "physical-education",
+        "engineering"
+      ],
+      "premiumOnlySubjects": [
+        "social",
+        "speech"
+      ],
+      "includedTutors": [
+        "sage",
+        "nova"
+      ],
+      "weeklyInstructionMinutes": null,
+      "usagePooling": null,
+      "selfServeCheckout": true
+    },
+    {
+      "id": "premium",
+      "displayName": "AIVO Premium",
+      "audience": "consumer",
+      "version": "2026-06-25.1",
+      "amountCents": 5999,
+      "currency": "USD",
+      "billingInterval": "month",
+      "priceLabel": "$59.99/learner/month",
+      "pricingModel": "per_learner",
+      "coreSubjects": [
+        "reading",
+        "math",
+        "science",
+        "social",
+        "speech",
+        "executive-function",
+        "writing",
+        "life",
+        "art",
+        "social-studies",
+        "world-languages",
+        "coding",
+        "geography",
+        "music",
+        "physical-education",
+        "engineering"
+      ],
+      "selectableSubjectLimit": 0,
+      "selectableSubjects": [],
+      "premiumOnlySubjects": [],
+      "includedTutors": [
+        "nova",
+        "sage",
+        "spark",
+        "chrono",
+        "pixel",
+        "echo",
+        "harmony",
+        "atlas",
+        "cadence",
+        "vigor",
+        "lingua",
+        "forge",
+        "compass",
+        "muse"
+      ],
+      "weeklyInstructionMinutes": null,
+      "usagePooling": null,
+      "selfServeCheckout": true
+    },
+    {
+      "id": "enterprise",
+      "displayName": "AIVO Enterprise",
+      "audience": "enterprise",
+      "version": "2026-06-25.1",
+      "amountCents": null,
+      "currency": null,
+      "billingInterval": null,
+      "priceLabel": "Contact sales",
+      "pricingModel": "contract",
+      "coreSubjects": [
+        "reading",
+        "math",
+        "science",
+        "social",
+        "speech",
+        "executive-function",
+        "writing",
+        "life",
+        "art",
+        "social-studies",
+        "world-languages",
+        "coding",
+        "geography",
+        "music",
+        "physical-education",
+        "engineering"
+      ],
+      "selectableSubjectLimit": 0,
+      "selectableSubjects": [],
+      "premiumOnlySubjects": [],
+      "includedTutors": [
+        "nova",
+        "sage",
+        "spark",
+        "chrono",
+        "pixel",
+        "echo",
+        "harmony",
+        "atlas",
+        "cadence",
+        "vigor",
+        "lingua",
+        "forge",
+        "compass",
+        "muse"
+      ],
+      "weeklyInstructionMinutes": null,
+      "usagePooling": null,
+      "selfServeCheckout": false
+    }
+  ],
+  "tutors": [
+    {
+      "tutorKey": "nova",
+      "sku": "ADDON_TUTOR_MATH",
+      "displayName": "Nova",
+      "primaryDomain": "Mathematics",
+      "subjects": [
+        "math"
+      ]
+    },
+    {
+      "tutorKey": "sage",
+      "sku": "ADDON_TUTOR_ELA",
+      "displayName": "Sage",
+      "primaryDomain": "English Language Arts",
+      "subjects": [
+        "reading",
+        "writing"
+      ]
+    },
+    {
+      "tutorKey": "spark",
+      "sku": "ADDON_TUTOR_SCIENCE",
+      "displayName": "Spark",
+      "primaryDomain": "Science",
+      "subjects": [
+        "science"
+      ]
+    },
+    {
+      "tutorKey": "chrono",
+      "sku": "ADDON_TUTOR_HISTORY",
+      "displayName": "Chrono",
+      "primaryDomain": "History and Social Studies",
+      "subjects": [
+        "social-studies"
+      ]
+    },
+    {
+      "tutorKey": "pixel",
+      "sku": "ADDON_TUTOR_CODING",
+      "displayName": "Pixel",
+      "primaryDomain": "Coding and Computational Thinking",
+      "subjects": [
+        "coding"
+      ]
+    },
+    {
+      "tutorKey": "echo",
+      "sku": "ADDON_TUTOR_SPEECH",
+      "displayName": "Echo",
+      "primaryDomain": "Speech and Language",
+      "subjects": [
+        "speech"
+      ]
+    },
+    {
+      "tutorKey": "harmony",
+      "sku": "ADDON_TUTOR_SEL",
+      "displayName": "Harmony",
+      "primaryDomain": "Social-Emotional Learning",
+      "subjects": [
+        "social"
+      ]
+    },
+    {
+      "tutorKey": "atlas",
+      "sku": "ADDON_TUTOR_SOCIAL_STUDIES",
+      "displayName": "Atlas",
+      "primaryDomain": "Geography and World Cultures",
+      "subjects": [
+        "geography"
+      ]
+    },
+    {
+      "tutorKey": "cadence",
+      "sku": "ADDON_TUTOR_ARTS",
+      "displayName": "Cadence",
+      "primaryDomain": "Music and Rhythm",
+      "subjects": [
+        "music"
+      ]
+    },
+    {
+      "tutorKey": "vigor",
+      "sku": "ADDON_TUTOR_PE_HEALTH",
+      "displayName": "Vigor",
+      "primaryDomain": "Physical Education and Health",
+      "subjects": [
+        "physical-education"
+      ]
+    },
+    {
+      "tutorKey": "lingua",
+      "sku": "ADDON_TUTOR_LANGUAGES",
+      "displayName": "Lingua",
+      "primaryDomain": "World Languages",
+      "subjects": [
+        "world-languages"
+      ]
+    },
+    {
+      "tutorKey": "forge",
+      "sku": "ADDON_TUTOR_STEM_DESIGN",
+      "displayName": "Forge",
+      "primaryDomain": "STEM and Engineering",
+      "subjects": [
+        "engineering"
+      ]
+    },
+    {
+      "tutorKey": "compass",
+      "sku": "ADDON_TUTOR_LIFE_SKILLS",
+      "displayName": "Compass",
+      "primaryDomain": "Life Skills and Executive Function",
+      "subjects": [
+        "executive-function",
+        "life"
+      ]
+    },
+    {
+      "tutorKey": "muse",
+      "sku": "ADDON_TUTOR_CREATIVE_WRITING",
+      "displayName": "Muse",
+      "primaryDomain": "Creative Arts and Expression",
+      "subjects": [
+        "art"
+      ]
+    }
+  ],
+  "subjects": [
+    {
+      "subjectId": "reading",
+      "name": "Reading & Language",
+      "domain": "English Language Arts",
+      "tutorKey": "sage",
+      "tier": "core",
+      "planAccess": {
+        "free": "included",
+        "pro": "included",
+        "premium": "included",
+        "enterprise": "contract_default_all"
+      }
+    },
+    {
+      "subjectId": "math",
+      "name": "Math",
+      "domain": "Mathematics",
+      "tutorKey": "nova",
+      "tier": "core",
+      "planAccess": {
+        "free": "included",
+        "pro": "included",
+        "premium": "included",
+        "enterprise": "contract_default_all"
+      }
+    },
+    {
+      "subjectId": "science",
+      "name": "Science",
+      "domain": "Science",
+      "tutorKey": "spark",
+      "tier": "selectable",
+      "planAccess": {
+        "free": "locked_upgrade_pro",
+        "pro": "selectable_additional",
+        "premium": "included",
+        "enterprise": "contract_default_all"
+      }
+    },
+    {
+      "subjectId": "social",
+      "name": "Social-Emotional",
+      "domain": "Social-Emotional Learning",
+      "tutorKey": "harmony",
+      "tier": "premium_only",
+      "planAccess": {
+        "free": "premium_only_locked",
+        "pro": "premium_only_locked",
+        "premium": "included",
+        "enterprise": "contract_default_all"
+      }
+    },
+    {
+      "subjectId": "speech",
+      "name": "Speech & Language",
+      "domain": "Speech and Language",
+      "tutorKey": "echo",
+      "tier": "premium_only",
+      "planAccess": {
+        "free": "premium_only_locked",
+        "pro": "premium_only_locked",
+        "premium": "included",
+        "enterprise": "contract_default_all"
+      }
+    },
+    {
+      "subjectId": "executive-function",
+      "name": "Executive Function",
+      "domain": "Life Skills and Executive Function",
+      "tutorKey": "compass",
+      "tier": "selectable",
+      "planAccess": {
+        "free": "locked_upgrade_pro",
+        "pro": "selectable_additional",
+        "premium": "included",
+        "enterprise": "contract_default_all"
+      }
+    },
+    {
+      "subjectId": "writing",
+      "name": "Writing",
+      "domain": "English Language Arts",
+      "tutorKey": "sage",
+      "tier": "core",
+      "planAccess": {
+        "free": "included",
+        "pro": "included",
+        "premium": "included",
+        "enterprise": "contract_default_all"
+      }
+    },
+    {
+      "subjectId": "life",
+      "name": "Life Skills",
+      "domain": "Life Skills and Executive Function",
+      "tutorKey": "compass",
+      "tier": "selectable",
+      "planAccess": {
+        "free": "locked_upgrade_pro",
+        "pro": "selectable_additional",
+        "premium": "included",
+        "enterprise": "contract_default_all"
+      }
+    },
+    {
+      "subjectId": "art",
+      "name": "Art",
+      "domain": "Creative Arts and Expression",
+      "tutorKey": "muse",
+      "tier": "selectable",
+      "planAccess": {
+        "free": "locked_upgrade_pro",
+        "pro": "selectable_additional",
+        "premium": "included",
+        "enterprise": "contract_default_all"
+      }
+    },
+    {
+      "subjectId": "social-studies",
+      "name": "Social Studies",
+      "domain": "History and Social Studies",
+      "tutorKey": "chrono",
+      "tier": "selectable",
+      "planAccess": {
+        "free": "locked_upgrade_pro",
+        "pro": "selectable_additional",
+        "premium": "included",
+        "enterprise": "contract_default_all"
+      }
+    },
+    {
+      "subjectId": "world-languages",
+      "name": "World Languages",
+      "domain": "World Languages",
+      "tutorKey": "lingua",
+      "tier": "selectable",
+      "planAccess": {
+        "free": "locked_upgrade_pro",
+        "pro": "selectable_additional",
+        "premium": "included",
+        "enterprise": "contract_default_all"
+      }
+    },
+    {
+      "subjectId": "coding",
+      "name": "Coding",
+      "domain": "Coding and Computational Thinking",
+      "tutorKey": "pixel",
+      "tier": "selectable",
+      "planAccess": {
+        "free": "locked_upgrade_pro",
+        "pro": "selectable_additional",
+        "premium": "included",
+        "enterprise": "contract_default_all"
+      }
+    },
+    {
+      "subjectId": "geography",
+      "name": "Geography",
+      "domain": "Geography and World Cultures",
+      "tutorKey": "atlas",
+      "tier": "selectable",
+      "planAccess": {
+        "free": "locked_upgrade_pro",
+        "pro": "selectable_additional",
+        "premium": "included",
+        "enterprise": "contract_default_all"
+      }
+    },
+    {
+      "subjectId": "music",
+      "name": "Music",
+      "domain": "Music and Rhythm",
+      "tutorKey": "cadence",
+      "tier": "selectable",
+      "planAccess": {
+        "free": "locked_upgrade_pro",
+        "pro": "selectable_additional",
+        "premium": "included",
+        "enterprise": "contract_default_all"
+      }
+    },
+    {
+      "subjectId": "physical-education",
+      "name": "PE & Health",
+      "domain": "Physical Education and Health",
+      "tutorKey": "vigor",
+      "tier": "selectable",
+      "planAccess": {
+        "free": "locked_upgrade_pro",
+        "pro": "selectable_additional",
+        "premium": "included",
+        "enterprise": "contract_default_all"
+      }
+    },
+    {
+      "subjectId": "engineering",
+      "name": "STEM & Engineering",
+      "domain": "STEM and Engineering",
+      "tutorKey": "forge",
+      "tier": "selectable",
+      "planAccess": {
+        "free": "locked_upgrade_pro",
+        "pro": "selectable_additional",
+        "premium": "included",
+        "enterprise": "contract_default_all"
+      }
+    }
+  ],
+  "proSelectableSubjects": [
+    "science",
+    "executive-function",
+    "life",
+    "art",
+    "social-studies",
+    "world-languages",
+    "coding",
+    "geography",
+    "music",
+    "physical-education",
+    "engineering"
+  ],
+  "premiumOnlySubjects": [
+    "social",
+    "speech"
+  ],
+  "freeCoreSubjects": [
+    "reading",
+    "math",
+    "writing"
+  ],
+  "usage": {
+    "freeWeeklySeconds": 3600,
+    "pooling": "all_included_subjects",
+    "weekStart": "monday",
+    "timezoneAware": true
+  }
+}

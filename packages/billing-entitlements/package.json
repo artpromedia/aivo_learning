@@ -10,6 +10,7 @@
     "test": "tsc -p tsconfig.test.json && node --test dist-test/tests/*.test.js"
   },
   "devDependencies": {
+    "@aivo/brand": "workspace:*",
     "@types/node": "^22.0.0",
     "typescript": "^5.7.3"
   }

@@ -9,6 +9,7 @@ import { registerHealthRoutes } from "./routes/health.js";
 import { registerSessionRoutes } from "./routes/sessions.js";
 import { registerSessionCoviewStreamRoutes } from "./routes/session-coview-stream.js";
 import { registerAssignmentRoutes } from "./routes/assignments.js";
+import { registerUsageRoutes } from "./routes/usage.js";
 import { registerAuthHook } from "./lib/tenant.js";
 import { registerGovernanceRoutes } from "./routes/governance.js";
 
@@ -49,6 +50,7 @@ export async function buildApp() {
   registerSessionRoutes(app, db);
   registerSessionCoviewStreamRoutes(app, db);
   registerAssignmentRoutes(app, db);
+  registerUsageRoutes(app, db);
   registerGovernanceRoutes(app, db);
 
   return app;

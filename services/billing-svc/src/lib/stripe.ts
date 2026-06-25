@@ -46,24 +46,41 @@ export function getReturnUrl(kind: "billing_success" | "billing_cancel" | "porta
   return v;
 }
 
+/** Plans that have a self-serve Stripe recurring price. */
+export type SelfServePlan = Extract<PlanId, "pro" | "premium">;
+
+const SELF_SERVE_PRICE_ENV: Record<SelfServePlan, string> = {
+  pro: "STRIPE_PRICE_PRO",
+  premium: "STRIPE_PRICE_PREMIUM",
+};
+
 /**
- * Stripe Price ID for the only self-serve plan: Family, billed at
- * $39.99/mo per child (one subscription, quantity = number of children).
- * Enterprise is a contract sale and has no self-serve checkout price.
+ * Stripe Price ID for a self-serve consumer plan, sourced from env (never
+ * a hardcoded amount). Pro is $39.99 and Premium is $59.99 per learner per
+ * month — the displayed prices come from the canonical plan catalog and
+ * must match the configured Stripe Price. Free needs no subscription and
+ * Enterprise is a contract sale, so neither has a self-serve price.
+ *
+ * Legacy `family` subscriptions keep their existing Stripe price
+ * (`STRIPE_PRICE_FAMILY`) for grandfathered all-access; new checkouts use
+ * the Pro/Premium prices.
  */
 export function getPriceIdForPlan(plan: PlanId): string {
-  if (plan !== "family") {
+  const envName = (SELF_SERVE_PRICE_ENV as Record<string, string>)[plan];
+  if (!envName) {
     throw new StripeNotConfiguredError(
-      `no self-serve Stripe price for plan "${plan}" (only "family" is purchasable; enterprise is contact-sales)`,
+      `no self-serve Stripe price for plan "${plan}" (only Pro and Premium are purchasable; Free needs no subscription and Enterprise is contact-sales)`,
     );
   }
-  const v = process.env.STRIPE_PRICE_FAMILY;
-  if (!v) throw new StripeNotConfiguredError("STRIPE_PRICE_FAMILY");
+  const v = process.env[envName];
+  if (!v) throw new StripeNotConfiguredError(envName);
   return v;
 }
 
-/** Length of the card-required free trial offered on the Family plan. */
-export const FAMILY_TRIAL_PERIOD_DAYS = 30;
+/** Length of the card-required free trial offered on consumer plans. */
+export const CONSUMER_TRIAL_PERIOD_DAYS = 30;
+/** @deprecated alias retained for compatibility. */
+export const FAMILY_TRIAL_PERIOD_DAYS = CONSUMER_TRIAL_PERIOD_DAYS;
 
 /**
  * Best-effort tenant identifier for Stripe API objects so we can map
@@ -71,6 +88,10 @@ export const FAMILY_TRIAL_PERIOD_DAYS = 30;
  */
 export const STRIPE_METADATA_TENANT_KEY = "aivo_tenant_id";
 export const STRIPE_METADATA_PLAN_KEY = "aivo_plan_id";
+/** Learner the subscription item is for (per-learner subscription model). */
+export const STRIPE_METADATA_LEARNER_KEY = "aivo_learner_id";
+/** Comma-separated Pro additional-subject selections captured at checkout. */
+export const STRIPE_METADATA_SUBJECTS_KEY = "aivo_selected_subjects";
 /**
  * Retained for reconciliation/webhook sync of pre-existing tutor add-on
  * line items. Add-ons are no longer sold (both tiers are all-access), but
@@ -83,8 +104,12 @@ export interface CheckoutForPlanArgs {
   userId: string;
   customerId?: string | null;
   customerEmail?: string | null;
-  /** Family is the only self-serve plan; enterprise is contact-sales. */
-  plan: Extract<PlanId, "family">;
+  /** Pro and Premium are self-serve; Free needs none, Enterprise is contact-sales. */
+  plan: SelfServePlan;
+  /** Learner this subscription is for (per-learner subscription model). */
+  learnerId?: string | null;
+  /** Pro additional-subject selections captured at checkout. */
+  selectedSubjects?: readonly string[];
   successUrl?: string;
   cancelUrl?: string;
   learnerCount?: number;
@@ -102,6 +127,21 @@ function attributionMetadata(args: CheckoutForPlanArgs): Record<string, string> 
   if (args.utmSource) out.utmSource = args.utmSource;
   if (args.utmMedium) out.utmMedium = args.utmMedium;
   if (args.utmCampaign) out.utmCampaign = args.utmCampaign;
+  return out;
+}
+
+/** Canonical metadata applied to both the session and the subscription. */
+function checkoutMetadata(args: CheckoutForPlanArgs): Record<string, string> {
+  const out: Record<string, string> = {
+    [STRIPE_METADATA_TENANT_KEY]: args.tenantId,
+    [STRIPE_METADATA_PLAN_KEY]: args.plan,
+    userId: args.userId,
+    ...attributionMetadata(args),
+  };
+  if (args.learnerId) out[STRIPE_METADATA_LEARNER_KEY] = args.learnerId;
+  if (args.selectedSubjects && args.selectedSubjects.length > 0) {
+    out[STRIPE_METADATA_SUBJECTS_KEY] = args.selectedSubjects.join(",");
+  }
   return out;
 }
 
@@ -123,28 +163,18 @@ export async function createPlanCheckoutSession(
         },
       ],
       client_reference_id: args.tenantId,
-      metadata: {
-        [STRIPE_METADATA_TENANT_KEY]: args.tenantId,
-        [STRIPE_METADATA_PLAN_KEY]: args.plan,
-        userId: args.userId,
-        ...attributionMetadata(args),
-      },
+      metadata: checkoutMetadata(args),
       // Require a card up front, then start a 30-day free trial. Stripe
       // collects the payment method during Checkout but does not charge
       // until the trial ends; if no card is on file at trial end the
       // subscription is paused rather than silently lapsing.
       payment_method_collection: "always",
       subscription_data: {
-        trial_period_days: FAMILY_TRIAL_PERIOD_DAYS,
+        trial_period_days: CONSUMER_TRIAL_PERIOD_DAYS,
         trial_settings: {
           end_behavior: { missing_payment_method: "pause" },
         },
-        metadata: {
-          [STRIPE_METADATA_TENANT_KEY]: args.tenantId,
-          [STRIPE_METADATA_PLAN_KEY]: args.plan,
-          userId: args.userId,
-          ...attributionMetadata(args),
-        },
+        metadata: checkoutMetadata(args),
       },
       allow_promotion_codes: true,
     },

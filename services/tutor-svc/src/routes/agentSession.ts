@@ -39,6 +39,7 @@ import { negotiateFunctioningLevel } from "../lib/learnerContext.js";
 import { resolveTenantIdForLearner } from "../lib/tenant.js";
 import { emitTutorAudit } from "../lib/audit.js";
 import { loadAuthorizedLearner } from "../lib/scope.js";
+import { checkTutorAccess } from "../lib/entitlements.js";
 import { loadDapeProfile } from "../lib/dape.js";
 import { getActiveCurriculumFocus } from "./curriculum.js";
 import { TUTOR_SKU_TO_KEY } from "./chat.js";
@@ -387,6 +388,23 @@ export function registerAgentSessionRoutes(
     const tenantId = await resolveTenantIdForLearner(request, db, learnerId);
     if (!tenantId) {
       return reply.code(400).send({ error: "Unable to resolve tenantId for learner" });
+    }
+
+    // Server-side entitlement enforcement. A frontend lock badge is not a
+    // security control: opening an agent session must verify the tutor is
+    // included in the learner's plan. Service-token callers (BFF prefetch)
+    // are pre-authorized upstream and bypass, matching the chat path.
+    if ((request as { auth?: { role?: string } }).auth?.role !== "service") {
+      const tutorSku = TUTOR_KEY_TO_SKU[tutorKey] ?? "";
+      const access = await checkTutorAccess({ db, tenantId, tutorSku });
+      if (!access.entitled) {
+        return reply.code(403).send({
+          error: "Tutor not included in current subscription",
+          requiredSku: access.requiredSku,
+          upgradePath: access.upgradePath,
+          reason: access.reason,
+        });
+      }
     }
 
     const brainContext = await deps.fetchBrainContext(learnerId);
