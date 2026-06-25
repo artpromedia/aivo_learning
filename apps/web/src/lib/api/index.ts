@@ -28,6 +28,7 @@ import type {
   BktSeries, AnalyticsEmitResult, GenerateItemsResult,
   AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
 } from "../contracts/types";
+import type { ReadinessReport } from "../brain-clone";
 import { viaService, viaServiceWrite, fixtureFallbackEnabled } from "./wire/transport";
 import { apiUrl, authHeaders } from "./wire/base";
 import { adaptPlans, adaptSubscription, type PlanCatalogWire, type SubscriptionWire } from "./wire/billing";
@@ -198,6 +199,10 @@ export const regenerateBrainClone = (id: ID) =>
   call<BrainCloneState>(`/api/brain/${encodeURIComponent(id)}/regenerate`, { method: "POST", body: "{}" });
 export const approveBrainClone = (id: ID) =>
   call<BrainCloneState>(`/api/brain/${encodeURIComponent(id)}/approve`, { method: "POST", body: "{}" });
+// Authoritative Brain Clone readiness (status on the durable state machine + evidence sources) →
+// drives the parent watch experience (truthful live vs. explanatory replay). See lib/brain-clone.
+export const getBrainCloneReadiness = (id: ID) =>
+  call<ReadinessReport | null>(`/api/brain/${encodeURIComponent(id)}/readiness`);
 
 // Flipped → family-svc lesson history (lesson_sessions → LessonRun[]).
 export const listLessonRuns = (id: ID) =>
