@@ -45,12 +45,14 @@ export type OutboxSender = (event: {
 /** Default sender: POST to comms-svc's internal notification route. */
 export const commsSender: OutboxSender = async (event) => {
   const url = process.env.COMMS_SVC_URL ?? "http://comms-svc:3010";
-  const token = process.env.INTERNAL_SERVICE_TOKEN ?? process.env.INTERNAL_AI_TOKEN ?? "";
+  const internalKey =
+    process.env.INTERNAL_SERVICE_KEY ??
+    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key");
   const res = await fetch(`${url}/api/comms/internal/billing-notification`, {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      ...(token ? { "x-service-token": token } : {}),
+      ...(internalKey ? { "x-internal-key": internalKey } : {}),
     },
     body: JSON.stringify({
       eventType: event.eventType,

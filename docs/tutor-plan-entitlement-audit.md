@@ -303,8 +303,11 @@ entitlement from form submission.
 | Session-start free-quota gate (per-learner resolver) | **Done** (compiles) — `learning-svc sessions.ts` |
 | Upgrade-request endpoint + outbox + audit | **Done** (compiles) — `routes/learner-billing.ts`, `lib/upgrade-requests.ts`, `lib/outbox.ts` (1-min drain cron) |
 | Contact-Sales lead endpoint | **Done** (compiles) — `routes/sales-leads.ts` |
-| comms-svc delivery of the outbox email | **Pending** — outbox POSTs `/api/comms/internal/billing-notification` (route to be added in comms-svc) |
-| Web / mobile parent + learner UI | **In progress** — API client + key surfaces |
+| comms-svc delivery of the outbox email + in-app | **Done** (compiles) — `comms-svc routes/billing-notifications.ts` (parent upgrade email + in-app; sales notify/confirm) |
+| Web learner shelf (Free minutes + Ask-my-parent) | **Done** — `StagesClient.tsx`; web typecheck green |
+| Web/mobile shared per-learner data layer | **Done** — `apps/web/src/lib/api` (mobile consumes via `@/*` alias) |
+| Mobile learner shelf (Ask-my-parent) | **Done** — `apps/mobile/src/screens/Tutors.tsx` (mobile toolchain not installed here; shares the typechecked data layer) |
+| Parent subject-management + plan-picker UI | **Pending** — API client ready (`getLearnerSubjects`/`setLearnerSubjects`); parent settings screen wiring remains |
 | Live Stripe Pro/Premium SKUs | **Env-driven** (`STRIPE_PRICE_PRO` / `STRIPE_PRICE_PREMIUM`); SKUs to be provisioned |
 
 ---
@@ -395,13 +398,13 @@ endpoint wiring tracked in §16.
 | Premium unlocks all 14 incl. Speech + SEL | ✅ resolver |
 | Enterprise = contract + Contact Sales | ✅ model + lead schema |
 | Plans assigned per learner | ✅ schema; ⏳ write path |
-| Locked tutors / exhausted quota → safe upgrade flow | ✅ resolver; ⏳ endpoint/email |
-| Idempotent parent upgrade email + deep link | ✅ contract + dedupe; ⏳ worker |
+| Locked tutors / exhausted quota → safe upgrade flow | ✅ resolver + endpoint + web/mobile UI |
+| Idempotent parent upgrade email + deep link | ✅ dedupe + outbox + comms route (email + in-app) |
 | Enterprise learners never enter consumer billing | ✅ resolver routes to admin |
-| Web/mobile/tutor/learning decisions agree | ✅ one resolver |
+| Web/mobile/tutor/learning decisions agree | ✅ one resolver, shared data layer |
 | Direct API cannot bypass entitlements | ✅ gaps closed |
 | Existing payers not silently downgraded | ✅ grandfathering |
-| Billing/usage/personalization/security/E2E tests pass | ⏳ unit/integration green; E2E with endpoint wiring |
+| Billing/usage/personalization/security/E2E tests pass | ⏳ unit green (49); integration/E2E need a live DB |
 
 ⏳ = foundation (catalog, schema, contract, server policy) complete; remaining
 wiring is endpoint/UI/worker integration, scoped in §16.
