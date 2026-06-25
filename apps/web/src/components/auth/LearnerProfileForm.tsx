@@ -1,22 +1,42 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Check, Delete, Plus } from "lucide-react";
 import { signInLearner } from "@/lib/auth/actions";
-import { MOCK_USERS, LEARNER_PROFILES } from "@/lib/auth/users";
 import { Button } from "@/components/primitives/Button";
 import { cn } from "@/lib/cn";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
 
-export function LearnerProfileForm() {
+export interface LearnerProfileSummary {
+  id: string;
+  name: string;
+  avatarUrl?: string;
+  initials?: string;
+}
+
+export function LearnerProfileForm({ profiles = [] }: { profiles?: readonly LearnerProfileSummary[] }) {
   const t = useTranslations("auth.profile");
-  const [profile, setProfile] = React.useState<string>(LEARNER_PROFILES[0] ?? "");
+  const [profile, setProfile] = React.useState<string>(profiles[0]?.id ?? "");
   const [pin, setPin] = React.useState("");
+  const [err, setErr] = React.useState<string | null>(null);
+  const [pending, startTransition] = React.useTransition();
 
   const press = (d: string) => setPin((p) => (p + d).slice(0, 4));
   const back = () => setPin((p) => p.slice(0, -1));
+
+  const submit = (fd: FormData) => {
+    setErr(null);
+    startTransition(async () => {
+      const res = await signInLearner(fd);
+      if (res && res.ok === false) {
+        setPin("");
+        setErr(t("badPin"));
+      }
+    });
+  };
 
   return (
     <>
@@ -24,16 +44,14 @@ export function LearnerProfileForm() {
       <p className="mt-1.5 text-center text-[15px] text-muted">{t("subtitle")}</p>
 
       <div className="mt-6 flex flex-wrap justify-center gap-3">
-        {LEARNER_PROFILES.map((id) => {
-          const u = MOCK_USERS[id];
-          if (!u) return null;
-          const on = profile === id;
+        {profiles.map((u) => {
+          const on = profile === u.id;
           return (
             <button
-              key={id}
+              key={u.id}
               type="button"
               aria-pressed={on}
-              onClick={() => setProfile(id)}
+              onClick={() => setProfile(u.id)}
               className={cn(
                 "relative flex w-[96px] flex-col items-center gap-2 rounded-[18px] border-[1.5px] p-3 transition-all",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
@@ -41,7 +59,13 @@ export function LearnerProfileForm() {
               )}
             >
               <span className="relative block">
-                <img src={u.avatarUrl} alt="" className="size-[72px] rounded-xl object-cover" />
+                {u.avatarUrl ? (
+                  <img src={u.avatarUrl} alt="" className="size-[72px] rounded-xl object-cover" />
+                ) : (
+                  <span className="grid size-[72px] place-items-center rounded-xl bg-primary/10 font-heading text-2xl font-bold text-primary">
+                    {u.initials ?? u.name.slice(0, 1).toUpperCase()}
+                  </span>
+                )}
                 {on && (
                   <span className="absolute -right-2 -top-2 grid size-6 place-items-center rounded-full border-2 border-white bg-primary">
                     <Check className="size-3.5 text-white" strokeWidth={3} aria-hidden />
@@ -54,16 +78,15 @@ export function LearnerProfileForm() {
             </button>
           );
         })}
-        <span className="flex w-[96px] flex-col items-center justify-center gap-2 rounded-[18px] border-[1.5px] border-dashed border-slate-300 text-muted-faint">
-          <span className="grid size-9 place-items-center rounded-full bg-primary/10 text-primary">
-            <Plus className="size-5" aria-hidden />
-          </span>
+        <Link href="/onboarding/create-pin" className="flex w-[96px] flex-col items-center justify-center gap-2 rounded-[18px] border-[1.5px] border-dashed border-slate-300 text-muted-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <span className="grid size-9 place-items-center rounded-full bg-primary/10 text-primary"><Plus className="size-5" aria-hidden /></span>
           <span className="text-[13px] font-bold">{t("addProfile")}</span>
-        </span>
+        </Link>
       </div>
 
-      <form action={async (fd) => { await signInLearner(fd); }} className="mt-6 flex flex-col items-center">
-        <input type="hidden" name="profileId" value={profile} />
+      <form action={submit} className="mt-6 flex flex-col items-center">
+        <input type="hidden" name="learnerId" value={profile} />
+        <input type="hidden" name="pin" value={pin} />
         <p className="mb-3 font-heading text-[15px] font-semibold text-slate-700">{t("enterPin")}</p>
         <div className="mb-4 flex items-center gap-4" aria-hidden>
           {[0, 1, 2, 3].map((i) => (
@@ -77,6 +100,9 @@ export function LearnerProfileForm() {
             />
           ))}
         </div>
+        {err && (
+          <p role="alert" className="mb-3 text-[13.5px] font-bold text-red-600">{err}</p>
+        )}
 
         <div className="grid w-full max-w-[280px] grid-cols-3 gap-2.5">
           {KEYS.map((k) => (
@@ -117,7 +143,8 @@ export function LearnerProfileForm() {
           type="submit"
           size="lg"
           fullWidth
-          disabled={pin.length !== 4}
+          disabled={pin.length !== 4 || !profile || pending}
+          loading={pending}
           className="mt-5 max-w-[430px]"
           leftIcon={<Check className="size-5" aria-hidden />}
         >

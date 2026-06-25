@@ -42,7 +42,7 @@ export function RoleMessages({ title, subtitle, accent }: { title: string; subti
           <div className="flex-1 overflow-y-auto">
             {convos.status === "loading" && <div className="grid h-full place-items-center"><Spinner /></div>}
             {convos.status === "error" && (
-              <div className="p-4"><ErrorState onRetry={convos.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} /></div>
+              <div className="p-4"><ErrorState onRetry={convos.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} /></div>
             )}
             {convos.status === "success" && list.length === 0 && (
               <div className="p-4"><EmptyState title={t("emptyTitle")} body={t("emptyBody")} variant="compact" /></div>
@@ -137,7 +137,7 @@ function Thread({ convo, accent }: { convo: Conversation; accent: string }) {
       <div className="flex-1 overflow-y-auto px-[18px] py-4">
         {messages.status === "loading" && <div className="grid h-full place-items-center"><Spinner /></div>}
         {messages.status === "error" && (
-          <ErrorState title={t("errorTitle")} onRetry={messages.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />
+          <ErrorState title={t("errorTitle")} onRetry={messages.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
         )}
         {messages.status === "success" && (
           <div className="flex flex-col gap-3">

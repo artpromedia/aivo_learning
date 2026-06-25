@@ -47,7 +47,15 @@ describe("tutor-svc generic plan route", () => {
   let app: FastifyInstance;
   before(async () => {
     app = Fastify({ logger: false });
-    registerTutorSessionRoutes(app);
+    // Stub auth: the route's scope helper gates on req.auth. Test uses a
+    // service-token caller so body.tenantId is passed through unchanged
+    // and existing assertions on plan output remain valid.
+    app.addHook("onRequest", async (req) => {
+      (req as any).auth = { sub: "service", role: "service", tenantId: "" };
+    });
+    // db is unused for service-token callers (loadAuthorizedLearner is
+    // skipped); pass {} so the loadAuthorizedLearner import stays unused.
+    registerTutorSessionRoutes(app, {} as any);
     await app.ready();
   });
 

@@ -44,7 +44,7 @@ export default function TeacherGradebookPage() {
       <div className="mt-4">
         {gb.status === "loading" && <Loading label={tc("states.loading")} />}
         {gb.status === "error" && (
-          <ErrorState onRetry={gb.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />
+          <ErrorState onRetry={gb.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
         )}
         {gb.status === "success" && !hasData && (
           <EmptyState title={t("empty")} body={t("emptyBody")} variant="compact" />

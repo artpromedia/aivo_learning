@@ -39,7 +39,7 @@ export default function TherapistGoalsPage() {
 
       {goals.status === "loading" && <Loading label={tc("states.loading")} />}
       {goals.status === "error" && (
-        <ErrorState title={t("errorTitle")} onRetry={goals.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />
+        <ErrorState title={t("errorTitle")} onRetry={goals.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
       )}
       {goals.status === "success" && (goals.data?.length ?? 0) === 0 && <EmptyState title={t("empty")} variant="compact" />}
       {goals.status === "success" && (goals.data?.length ?? 0) > 0 && (

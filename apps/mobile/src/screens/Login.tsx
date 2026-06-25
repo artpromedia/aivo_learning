@@ -11,6 +11,7 @@ import { Onboarding } from "@mobile/screens/Onboarding";
 import { PinGate } from "@mobile/screens/PinGate";
 import { AcceptInvite } from "@mobile/screens/AcceptInvite";
 import { MfaVerify, ForgotPassword, ResetPassword, Signup } from "@mobile/screens/AuthScreens";
+import { startSsoForEmail } from "@mobile/sso";
 
 const LOGO = require("@assets/aivo-logo-purple.png");
 const CLOUD = require("@assets/cloud-coach.png");
@@ -62,6 +63,17 @@ export function Login() {
     const res = await signIn(email.trim(), password);
     if (!res.ok) { setError(res.message); setSubmitting(false); }
   }, [email, password, submitting, signIn]);
+
+  // School / district SSO: discover the user's IdP from their email-domain via
+  // identity-svc and hand the OS browser the SAML/OIDC initiate URL. No local
+  // session is created until the IdP redirects back to the configured ACS.
+  // startSsoForEmail → POST "/api/auth/discover" → Linking.openURL to /api/sso/saml/:tenant/login
+  const onSso = React.useCallback(async () => {
+    if (submitting) return;
+    setError(null);
+    const res = await startSsoForEmail(email.trim());
+    if (!res.ok) setError(res.message);
+  }, [email, submitting]);
 
   if (view === "onboarding") return <Onboarding onDone={() => login("parent")} onCancel={() => setView("signin")} />;
   if (view === "pin" && selectedLearner) return <PinGate name={selectedLearner.firstName} bg={kidColor(selectedLearner.firstName)} onUnlock={onPin} error={pinError ?? undefined} onExit={() => { setSelectedLearner(null); setPinError(null); setView("signin"); }} />;
@@ -136,7 +148,7 @@ export function Login() {
             </Pressable>
 
             <View style={s.divider}><View style={s.line} /><Text style={s.or}>or</Text><View style={s.line} /></View>
-            <Pressable onPress={() => login(role)} accessibilityRole="button" style={s.sso}><Text style={s.ssoText}>Continue with your school or district SSO</Text></Pressable>
+            <Pressable onPress={onSso} disabled={!email.trim()} accessibilityRole="button" style={[s.sso, !email.trim() && { opacity: 0.5 }]}><Text style={s.ssoText}>Continue with your school or district SSO</Text></Pressable>
             <Pressable onPress={() => setView("signup")} style={s.newAcct}>
               <Text style={s.newAcctText}>New to AIVO? <Text style={{ color: C.primary, fontWeight: "800" }}>Create an account</Text></Text>
             </Pressable>

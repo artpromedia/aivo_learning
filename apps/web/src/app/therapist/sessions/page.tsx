@@ -43,7 +43,7 @@ export default function TherapistSessionsPage() {
       <div className="mt-4">
         {sessions.status === "loading" && <Loading label={tc("states.loading")} />}
         {sessions.status === "error" && (
-          <ErrorState title={t("errorTitle")} onRetry={sessions.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />
+          <ErrorState title={t("errorTitle")} onRetry={sessions.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
         )}
         {sessions.status === "success" && rows.length === 0 && <EmptyState title={t("empty")} variant="compact" />}
         {sessions.status === "success" && rows.length > 0 && (

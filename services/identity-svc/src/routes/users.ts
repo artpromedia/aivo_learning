@@ -1,4 +1,5 @@
 import { FastifyInstance } from "fastify";
+import crypto from "crypto";
 import {
   users,
   learners,
@@ -8,6 +9,8 @@ import {
   learnerCaregivers,
   learnerTeachers,
   learnerTherapists,
+  auditEvents,
+  appendAudit,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { and, eq, inArray } from "drizzle-orm";
@@ -17,6 +20,15 @@ import {
   alignmentWithEnrolledGrade,
 } from "../services/enrollment-alignment.js";
 import { setLearnerPin } from "../services/learner-pin.js";
+
+function clientIpOf(req: any): string | null {
+  return req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
+}
+
+function ipHashOf(ip: string | null): string | null {
+  if (!ip) return null;
+  return crypto.createHash("sha256").update(ip).digest("hex");
+}
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -438,15 +450,20 @@ export async function registerUserRoutes(app: FastifyInstance) {
           await setLearnerPin(db, learnerUser.id, body.pin);
         }
 
-        await db
-          .insert(consentRecords)
-          .values({
-            parentId: parentUserId,
-            childId: learnerUser.id,
-            consentType: "COPPA_PARENTAL",
-            version: "1.0",
-          })
-          .catch(() => {});
+        let consentRecord: any = null;
+        try {
+          [consentRecord] = await db
+            .insert(consentRecords)
+            .values({
+              parentId: parentUserId,
+              childId: learnerUser.id,
+              consentType: "COPPA_PARENTAL",
+              version: "1.0",
+            })
+            .returning();
+        } catch {
+          // best-effort: consent insert failure should not fail the create
+        }
 
         // Sprint A6 — derive the consent regime from the birth date and
         // return it so clients gate the learner surface deterministically.
@@ -458,6 +475,51 @@ export async function registerUserRoutes(app: FastifyInstance) {
           const ageYears = (Date.now() - dob.getTime()) / (365.25 * 24 * 60 * 60 * 1000);
           return ageYears < 13;
         })();
+
+        const learnerAgeYears = body.dateOfBirth
+          ? (() => {
+              const dob = new Date(body.dateOfBirth);
+              if (Number.isNaN(dob.getTime())) return null;
+              return Math.floor(
+                (Date.now() - dob.getTime()) / (365.25 * 24 * 60 * 60 * 1000),
+              );
+            })()
+          : null;
+
+        const ip = clientIpOf(req);
+        const ua = (req.headers["user-agent"] as string) || null;
+        await appendAudit(db, "audit_events", auditEvents, {
+          tenantId,
+          userId: parentUserId,
+          eventType: "LEARNER_CREATED",
+          resourceType: "learner",
+          resourceId: learner.id,
+          details: {
+            age: learnerAgeYears,
+            requiresParentConsent,
+            hasPin: !!body.pin,
+            hasIep: false,
+          },
+          ipAddress: ip,
+          userAgent: ua,
+        });
+        if (consentRecord) {
+          await appendAudit(db, "audit_events", auditEvents, {
+            tenantId,
+            userId: parentUserId,
+            eventType: "CONSENT_GRANTED",
+            resourceType: "consent_record",
+            resourceId: consentRecord.id,
+            details: {
+              consentType: "COPPA_PARENTAL",
+              childId: learnerUser.id,
+              version: "1.0",
+              ipHash: ipHashOf(ip),
+            },
+            ipAddress: ip,
+            userAgent: ua,
+          });
+        }
 
         return {
           learner,
@@ -534,6 +596,20 @@ export async function registerUserRoutes(app: FastifyInstance) {
 
       if (Object.keys(updateFields).length > 0) {
         await db.update(learners).set(updateFields).where(eq(learners.id, learnerId));
+      }
+
+      const changedKeys = Object.keys(body).filter((k) => (body as any)[k] !== undefined);
+      if (changedKeys.length > 0) {
+        await appendAudit(db, "audit_events", auditEvents, {
+          tenantId: learner.tenantId || null,
+          userId: user.sub,
+          eventType: "LEARNER_UPDATED",
+          resourceType: "learner",
+          resourceId: learnerId,
+          details: { changed: changedKeys },
+          ipAddress: clientIpOf(req),
+          userAgent: (req.headers["user-agent"] as string) || null,
+        });
       }
 
       return { success: true, learnerId };

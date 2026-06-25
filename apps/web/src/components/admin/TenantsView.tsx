@@ -47,7 +47,7 @@ export function TenantsView() {
       </div>
 
       {tenants.status === "loading" && <Loading label={tc("states.loading")} />}
-      {tenants.status === "error" && <ErrorState title={t("errorTitle")} onRetry={tenants.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />}
+      {tenants.status === "error" && <ErrorState title={t("errorTitle")} onRetry={tenants.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />}
       {tenants.status === "success" && tenants.data!.length === 0 && <EmptyState title={tv("empty")} variant="compact" />}
       {tenants.status === "success" && tenants.data!.length > 0 && (
         <div className="overflow-hidden rounded-[18px] border border-default bg-card">

@@ -38,6 +38,7 @@ import { getTutorDefinition } from "../modes/registry.js";
 import { negotiateFunctioningLevel } from "../lib/learnerContext.js";
 import { resolveTenantIdForLearner } from "../lib/tenant.js";
 import { emitTutorAudit } from "../lib/audit.js";
+import { loadAuthorizedLearner } from "../lib/scope.js";
 import { loadDapeProfile } from "../lib/dape.js";
 import { getActiveCurriculumFocus } from "./curriculum.js";
 import { TUTOR_SKU_TO_KEY } from "./chat.js";
@@ -378,6 +379,11 @@ export function registerAgentSessionRoutes(
       return reply.code(409).send({ error: `tutor "${tutorKey}" has no agent policy` });
     }
 
+    // Ownership gate: the BFF previously enforced this upstream, but the
+    // route must not rely on the caller alone — re-anchor learner scope here.
+    const authedLearner = await loadAuthorizedLearner(db, request, reply, learnerId);
+    if (!authedLearner) return;
+
     const tenantId = await resolveTenantIdForLearner(request, db, learnerId);
     if (!tenantId) {
       return reply.code(400).send({ error: "Unable to resolve tenantId for learner" });
@@ -480,6 +486,9 @@ export function registerAgentSessionRoutes(
       return reply.code(400).send({ error: "learnerId and a valid observation are required" });
     }
 
+    const authedLearner = await loadAuthorizedLearner(db, request, reply, learnerId);
+    if (!authedLearner) return;
+
     const result = await orchestrator.runTurn({
       sessionId,
       learnerId,
@@ -501,6 +510,10 @@ export function registerAgentSessionRoutes(
       .from(tutorSessions)
       .where(and(eq(tutorSessions.id, sessionId), eq(tutorSessions.sessionType, "agent_lesson")));
     if (!session) return reply.code(404).send({ error: "Agent session not found" });
+
+    const authedLearner = await loadAuthorizedLearner(db, request, reply, session.learnerId);
+    if (!authedLearner) return;
+
     if (session.completedAt) {
       return { status: "closed", sessionId, alreadyClosed: true };
     }
@@ -582,6 +595,21 @@ export function registerAgentSessionRoutes(
       reason: typeof body.reason === "string" ? body.reason : "player_done",
       parentNote: parentNote ? "composed" : "none",
     });
+
+    await emitTutorAudit({
+      db,
+      request,
+      eventType: "TUTOR_AGENT_SESSION_CLOSED",
+      tenantId: session.tenantId,
+      learnerId: session.learnerId,
+      sessionId,
+      details: {
+        durationSeconds,
+        reason: typeof body.reason === "string" ? body.reason : "player_done",
+        parentNote: parentNote ? "composed" : "none",
+      },
+    });
+
     return { status: "closed", sessionId, durationSeconds, parentNote };
   });
 
@@ -591,8 +619,10 @@ export function registerAgentSessionRoutes(
   app.get(
     "/api/tutor/agent/memories/:learnerId",
     { schema: agentMemoriesListSchema },
-    async (request) => {
+    async (request, reply) => {
       const { learnerId } = request.params as { learnerId: string };
+      const authedLearner = await loadAuthorizedLearner(db, request, reply, learnerId);
+      if (!authedLearner) return;
       const rows = await db
         .select()
         .from(tutorMemories)
@@ -622,6 +652,8 @@ export function registerAgentSessionRoutes(
         learnerId: string;
         memoryId: string;
       };
+      const authedLearner = await loadAuthorizedLearner(db, request, reply, learnerId);
+      if (!authedLearner) return;
       const deleted = await db
         .delete(tutorMemories)
         .where(and(eq(tutorMemories.id, memoryId), eq(tutorMemories.learnerId, learnerId)))

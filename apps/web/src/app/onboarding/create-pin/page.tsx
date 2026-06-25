@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Lock, Check, ArrowRight } from "lucide-react";
 import * as api from "@/lib/api";
@@ -10,6 +10,7 @@ import { PinDots, PinKeypad } from "@/components/onboarding/PinPad";
 
 export default function CreatePinPage() {
   const t = useTranslations("onboarding.createPin");
+  const router = useRouter();
   const params = useSearchParams();
   const learnerId = params.get("learnerId") ?? "";
   const name = params.get("name") ?? "your child";
@@ -20,6 +21,17 @@ export default function CreatePinPage() {
   const [confirm, setConfirm] = React.useState("");
   const [err, setErr] = React.useState(false);
   const [saveErr, setSaveErr] = React.useState(false);
+  const [exiting, setExiting] = React.useState(false);
+
+  const backToDashboard = async () => {
+    if (exiting) return;
+    setExiting(true);
+    // Re-confirm PIN persisted (we're in done stage so it should be saved)
+    // before navigating — branch on Result so we surface upstream hiccups.
+    const res = learnerId && pin.length === 4 ? await api.setLearnerPin(learnerId, pin) : { status: "success" as const };
+    if (res.status !== "success") { setSaveErr(true); setStage("create"); setPin(""); setConfirm(""); setExiting(false); return; }
+    router.push("/parent/home");
+  };
 
   const cur = stage === "confirm" ? confirm : pin;
 
@@ -110,9 +122,9 @@ export default function CreatePinPage() {
               >
                 {t("enterStage")} <ArrowRight className="size-5" aria-hidden />
               </Link>
-              <Link href="/parent/home" className="py-2 text-[14.5px] font-bold text-muted-faint">
+              <button type="button" onClick={backToDashboard} disabled={exiting} className="py-2 text-[14.5px] font-bold text-muted-faint disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 {t("backToDashboard")}
-              </Link>
+              </button>
             </div>
           </div>
         )}

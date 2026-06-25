@@ -22,7 +22,7 @@
  */
 import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { eq, and, desc } from "drizzle-orm";
-import { efTaskBreakdowns, efTaskStepProgress, efSessionOutcomes, learners } from "@aivo/db";
+import { efTaskBreakdowns, efTaskStepProgress, efSessionOutcomes } from "@aivo/db";
 import {
   breakDownTask,
   TimeOfDayMemory,
@@ -34,6 +34,8 @@ import {
 } from "@aivo/executive-function";
 import { createLogger } from "@aivo/observability";
 import { recordEfSessionOutcome } from "../lib/efOutcome.js";
+import { loadAuthorizedLearner as sharedLoadAuthorizedLearner } from "../lib/scope.js";
+import { emitTutorAudit } from "../lib/audit.js";
 
 const logger = createLogger("tutor-svc.ef");
 
@@ -66,24 +68,7 @@ async function loadAuthorizedLearner(
   reply: FastifyReply,
   learnerId: string,
 ) {
-  const auth = (req as any).auth;
-  if (!auth?.sub) {
-    reply.code(401).send({ error: "Unauthorized" });
-    return null;
-  }
-  const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
-  if (!learner) {
-    reply.code(404).send({ error: "Learner not found" });
-    return null;
-  }
-  // Service tokens, learners reading their own data, and parents on
-  // their kid's data are all allowed.
-  if (auth.role === "service") return learner;
-  if (auth.role === "LEARNER" && auth.sub === learner.userId) return learner;
-  if (auth.role === "PARENT" && learner.parentId === auth.sub) return learner;
-  if (auth.role === "TEACHER" || auth.role === "ADMIN") return learner;
-  reply.code(403).send({ error: "Forbidden" });
-  return null;
+  return sharedLoadAuthorizedLearner(db, req, reply, learnerId);
 }
 
 export function registerEfRoutes(app: FastifyInstance, db: any): void {
@@ -169,6 +154,20 @@ export function registerEfRoutes(app: FastifyInstance, db: any): void {
           updatedAt: new Date(),
         })
         .returning();
+
+      await emitTutorAudit({
+        db,
+        request: req,
+        eventType: "TUTOR_EF_BREAKDOWN_REQUESTED",
+        tenantId: learner.tenantId,
+        learnerId: learner.id,
+        sessionId: null,
+        details: {
+          taskId: body.taskId,
+          title: body.title,
+          stepCount: breakdown.steps.length,
+        },
+      });
 
       return reply.code(201).send({
         id: row.id,
@@ -303,6 +302,15 @@ export function registerEfRoutes(app: FastifyInstance, db: any): void {
           return reply.code(500).send({ error: "Internal" });
         }
       }
+      await emitTutorAudit({
+        db,
+        request: req,
+        eventType: "TUTOR_EF_STEP_COMPLETED",
+        tenantId: learner.tenantId,
+        learnerId: learner.id,
+        sessionId: null,
+        details: { breakdownId: id, stepId, dwellMs: body.dwellMs ?? null },
+      });
       return reply.code(204).send();
     },
   );

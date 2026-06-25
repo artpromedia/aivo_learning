@@ -77,7 +77,10 @@ describe("Echo certification — the say floor holds at every layer", () => {
 describe("Echo certification — voice delegation is preserved", () => {
   it("the plan route still hands the live audio loop to Speech Buddy", async () => {
     const app = Fastify({ logger: false });
-    registerTutorSessionRoutes(app);
+    app.addHook("onRequest", async (req) => {
+      (req as any).auth = { sub: "service", role: "service", tenantId: "" };
+    });
+    registerTutorSessionRoutes(app, {} as any);
     await app.ready();
     const res = await app.inject({
       method: "POST",

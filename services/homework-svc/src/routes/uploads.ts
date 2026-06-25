@@ -4,10 +4,13 @@ import {
   type HomeworkOcrProvider,
   type OcrExtractInput,
 } from "../services/homework-ocr.js";
+import { loadHomeworkSessionState } from "../lib/session-store.js";
+import { requireLearnerAccess, readClaims } from "../lib/learner-access.js";
 
 export function registerUploadRoutes(
   app: FastifyInstance,
   provider: HomeworkOcrProvider = defaultHomeworkOcrProvider,
+  db: any | null | undefined = null,
 ): void {
   app.post<{ Params: { id: string }; Body: OcrExtractInput }>(
     "/api/homework-sessions/:id/upload",
@@ -15,6 +18,19 @@ export function registerUploadRoutes(
       const body = request.body;
       if (!body || !body.mimeType || !body.learnerId) {
         return reply.code(400).send({ error: "mimeType and learnerId are required" });
+      }
+      // Verify the caller may act on this learner AND the session belongs to
+      // that learner. Without both, an authenticated user could attach OCR
+      // payloads to someone else's homework session.
+      const ownership = await requireLearnerAccess(db, request, reply, body.learnerId);
+      if (!ownership) return;
+      const session = await loadHomeworkSessionState(db, request.params.id);
+      if (!session) return reply.code(404).send({ error: "Not found" });
+      if (
+        session.learnerId !== ownership.learnerId ||
+        (session.tenantId && session.tenantId !== ownership.tenantId)
+      ) {
+        return reply.code(403).send({ error: "Forbidden" });
       }
       const result = await provider.extract(body);
       return reply.send(result);
@@ -27,6 +43,19 @@ export function registerUploadRoutes(
       const body = request.body;
       if (!body) {
         return reply.code(400).send({ error: "Missing body" });
+      }
+      // /extract may be called without a learnerId in the body when the
+      // session itself is the access anchor. Look up the session and require
+      // the caller to be the learner, parent, or in-tenant care-team for it.
+      const claims = readClaims(request);
+      if (!claims.sub) return reply.code(401).send({ error: "Authentication required" });
+      const session = await loadHomeworkSessionState(db, request.params.id);
+      if (!session) return reply.code(404).send({ error: "Not found" });
+      // Re-use requireLearnerAccess for the role checks against the session's learner.
+      const ownership = await requireLearnerAccess(db, request, reply, session.learnerId);
+      if (!ownership) return;
+      if (body.learnerId && body.learnerId !== session.learnerId && body.learnerId !== ownership.learnerId) {
+        return reply.code(403).send({ error: "Forbidden" });
       }
       const result = await provider.extract(body);
       return reply.send(result);

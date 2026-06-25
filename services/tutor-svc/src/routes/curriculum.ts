@@ -2,6 +2,7 @@ import { FastifyInstance, FastifyRequest } from "fastify";
 import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { curriculumUploads, learners, learnerTeachers } from "@aivo/db";
 import { verifyJWT, JWTPayload } from "@aivo/security";
+import { emitTutorAudit } from "../lib/audit.js";
 import {
   tutorsCurriculumParsePreviewSchema,
   tutorsCurriculumUploadSchema,
@@ -515,6 +516,24 @@ export function registerCurriculumRoutes(app: FastifyInstance, db: any) {
         return tx.insert(curriculumUploads).values(inserts).returning();
       });
 
+      for (const row of created as any[]) {
+        await emitTutorAudit({
+          db,
+          request,
+          eventType: "TUTOR_CURRICULUM_UPLOADED",
+          tenantId: row.tenantId ?? null,
+          learnerId: row.learnerId,
+          sessionId: null,
+          details: {
+            uploadId: row.id,
+            subject: row.subject,
+            title: row.title,
+            classGroupId,
+            uploaderRole,
+          },
+        });
+      }
+
       return reply.code(201).send({
         uploads: created.map((row: any) => ({
           id: row.id,
@@ -648,6 +667,17 @@ export function registerCurriculumRoutes(app: FastifyInstance, db: any) {
       }
 
       await db.delete(curriculumUploads).where(eq(curriculumUploads.id, id));
+
+      await emitTutorAudit({
+        db,
+        request,
+        eventType: "TUTOR_CURRICULUM_DELETED",
+        tenantId: (row as any).tenantId ?? null,
+        learnerId: (row as any).learnerId,
+        sessionId: null,
+        details: { uploadId: id, subject: (row as any).subject, title: (row as any).title },
+      });
+
       return { ok: true, id };
     },
   );

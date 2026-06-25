@@ -28,7 +28,7 @@ export default function IepTab() {
 
   if (iep.status === "loading") return <Loading label={tc("states.loading")} />;
   if (iep.status === "error" || !iep.data) {
-    return <ErrorState onRetry={iep.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />;
+    return <ErrorState onRetry={iep.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
   }
   const data = iep.data;
   if (data.goals.length === 0) {

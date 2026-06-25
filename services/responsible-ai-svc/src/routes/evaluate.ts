@@ -10,6 +10,7 @@ import {
 } from "../services/surface-requirement-evaluator.js";
 import { decideEvaluateOutput } from "../services/escalation-policy.js";
 import { emitResponsibleAiAudit } from "../lib/audit.js";
+import { requireServiceToken } from "./require-service-token.js";
 
 export function evaluateAll(input: EvaluateInput): EvaluateOutput {
   const text = typeof input.output === "string" ? input.output : JSON.stringify(input.output);
@@ -26,7 +27,10 @@ export function evaluateAll(input: EvaluateInput): EvaluateOutput {
 }
 
 export function registerEvaluateRoutes(app: FastifyInstance): void {
-  app.post<{ Body: EvaluateInput }>("/api/responsible-ai/evaluate", async (request, reply) => {
+  app.post<{ Body: EvaluateInput }>(
+    "/api/responsible-ai/evaluate",
+    { preHandler: requireServiceToken },
+    async (request, reply) => {
     const body = request.body;
     if (
       !body ||
@@ -71,5 +75,6 @@ export function registerEvaluateRoutes(app: FastifyInstance): void {
       }
     }
     return result;
-  });
+    },
+  );
 }

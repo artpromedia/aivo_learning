@@ -4,9 +4,12 @@ import type { ProblemSessionStore } from "../services/problem-session-store.js";
 import { ProblemSessionNotFoundError } from "../services/problem-session-store.js";
 import { countEventTypes, summarizeAttempts } from "../services/problem-session-scoring.js";
 import { maybeEmitRecommendationSignals } from "../services/recommendation-signal-emitter.js";
+import { requireLearnerAccess, requireSessionAccess } from "../lib/learner-access.js";
 
 interface CreateSessionBody {
-  tenantId: string;
+  // tenantId is read from the authenticated caller, NOT trusted from the
+  // body — kept here so existing clients can keep sending it without a 400.
+  tenantId?: string;
   learnerId: string;
   subject: string;
   skillCode?: string;
@@ -36,13 +39,16 @@ interface AppendSnapshotBody {
 }
 
 const REQUIRED_CREATE_FIELDS: (keyof CreateSessionBody)[] = [
-  "tenantId",
   "learnerId",
   "subject",
   "source",
 ];
 
-export function registerSessionRoutes(app: FastifyInstance, store: ProblemSessionStore): void {
+export function registerSessionRoutes(
+  app: FastifyInstance,
+  store: ProblemSessionStore,
+  db: any | null | undefined = null,
+): void {
   app.post<{ Body: CreateSessionBody }>("/api/problem-sessions", async (request, reply) => {
     const body = request.body ?? ({} as CreateSessionBody);
     for (const field of REQUIRED_CREATE_FIELDS) {
@@ -50,9 +56,15 @@ export function registerSessionRoutes(app: FastifyInstance, store: ProblemSessio
         return reply.code(400).send({ error: `Missing required field: ${field}` });
       }
     }
+    // Caller must own (or teach/care for) this learner. body.tenantId is
+    // ignored — we use the tenant the learner actually belongs to so a
+    // body.tenantId spoof cannot create a session attributed to another
+    // tenant.
+    const ownership = await requireLearnerAccess(db, request, reply, body.learnerId);
+    if (!ownership) return;
     const session = await store.createSession({
-      tenantId: body.tenantId,
-      learnerId: body.learnerId,
+      tenantId: ownership.tenantId,
+      learnerId: ownership.learnerId,
       subject: body.subject,
       skillCode: body.skillCode,
       standardCode: body.standardCode,
@@ -66,11 +78,12 @@ export function registerSessionRoutes(app: FastifyInstance, store: ProblemSessio
 
   app.get<{ Params: { id: string } }>("/api/problem-sessions/:id", async (request, reply) => {
     const session = await store.getSession(request.params.id);
-    if (!session) return reply.code(404).send({ error: "Not found" });
+    const ownership = await requireSessionAccess(db, request, reply, session);
+    if (!ownership) return;
     const [events, attempts, snapshots] = await Promise.all([
-      store.listEventsForSession(session.id),
-      store.listAttemptsForSession(session.id),
-      store.listSnapshotsForSession(session.id),
+      store.listEventsForSession(session!.id),
+      store.listAttemptsForSession(session!.id),
+      store.listSnapshotsForSession(session!.id),
     ]);
     return {
       session,
@@ -88,6 +101,9 @@ export function registerSessionRoutes(app: FastifyInstance, store: ProblemSessio
     Params: { id: string };
     Body: AppendAttemptBody;
   }>("/api/problem-sessions/:id/attempts", async (request, reply) => {
+    const session = await store.getSession(request.params.id);
+    const ownership = await requireSessionAccess(db, request, reply, session);
+    if (!ownership) return;
     try {
       const attempt = await store.appendAttempt({
         problemSessionId: request.params.id,
@@ -115,6 +131,9 @@ export function registerSessionRoutes(app: FastifyInstance, store: ProblemSessio
     if (!request.body?.surfaceId || !request.body?.snapshotType) {
       return reply.code(400).send({ error: "surfaceId and snapshotType are required" });
     }
+    const session = await store.getSession(request.params.id);
+    const ownership = await requireSessionAccess(db, request, reply, session);
+    if (!ownership) return;
     try {
       const snapshot = await store.appendSnapshot({
         problemSessionId: request.params.id,
@@ -149,6 +168,9 @@ export function registerSessionRoutes(app: FastifyInstance, store: ProblemSessio
   app.post<{ Params: { id: string } }>(
     "/api/problem-sessions/:id/complete",
     async (request, reply) => {
+      const existing = await store.getSession(request.params.id);
+      const ownership = await requireSessionAccess(db, request, reply, existing);
+      if (!ownership) return;
       const session = await store.completeSession(request.params.id);
       if (!session) return reply.code(404).send({ error: "Not found" });
       // Sprint 07: trigger recommendation candidate generation from
@@ -160,9 +182,11 @@ export function registerSessionRoutes(app: FastifyInstance, store: ProblemSessio
 
   app.get<{ Params: { learnerId: string }; Querystring: { limit?: string } }>(
     "/api/problem-sessions/learner/:learnerId/recent",
-    async (request) => {
+    async (request, reply) => {
+      const ownership = await requireLearnerAccess(db, request, reply, request.params.learnerId);
+      if (!ownership) return;
       const limit = request.query?.limit ? Math.min(Number(request.query.limit), 100) : 20;
-      const sessions = await store.listRecentForLearner(request.params.learnerId, limit);
+      const sessions = await store.listRecentForLearner(ownership.learnerId, limit);
       return { sessions };
     },
   );

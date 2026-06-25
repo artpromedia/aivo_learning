@@ -38,7 +38,7 @@ export default function AdminLearnersPage() {
       </div>
 
       {learners.status === "loading" && <Loading label={tc("states.loading")} />}
-      {learners.status === "error" && <ErrorState title={t("errorTitle")} onRetry={learners.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />}
+      {learners.status === "error" && <ErrorState title={t("errorTitle")} onRetry={learners.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />}
       {learners.status === "success" && learners.data!.length === 0 && <EmptyState title={tv("empty")} variant="compact" />}
       {learners.status === "success" && learners.data!.length > 0 && (
         <div className="overflow-hidden rounded-[18px] border border-default bg-card">

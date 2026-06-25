@@ -25,7 +25,7 @@ export default function OverviewTab() {
   const all = [mastery, iep, lessons, team, brain];
   if (all.some((r) => r.status === "loading")) return <Loading label={tc("states.loading")} />;
   if (all.some((r) => r.status === "error") || !mastery.data || !iep.data || !brain.data) {
-    return <ErrorState onRetry={() => all.forEach((r) => r.reload())} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />;
+    return <ErrorState onRetry={() => all.forEach((r) => r.reload())} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
   }
 
   const kpis = [

@@ -15,6 +15,7 @@
  * postgres table. This file is HTTP glue only.
  */
 import type { FastifyInstance } from "fastify";
+import { adminAuditLog, appendAudit } from "@aivo/db";
 import { requirePlatformAdmin } from "../lib/auth.js";
 import {
   createPackStore,
@@ -116,7 +117,8 @@ export function registerContentCmsRoutes(app: FastifyInstance, db?: Db): void {
     "/api/admin/content-cms/packs/:id/publish",
     { schema: { tags: ["content-cms"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      const user = await requirePlatformAdmin(req, reply);
+      if (!user) return;
       const r = await store.get(req.params.id);
       if (!r) return reply.status(404).send({ error: "Pack not found" });
 
@@ -136,6 +138,28 @@ export function registerContentCmsRoutes(app: FastifyInstance, db?: Db): void {
         });
       }
       const published = await store.publish(r.id, ranAt);
+      if (db) {
+        try {
+          await appendAudit(db, "admin_audit_log", adminAuditLog, {
+            action: "content_pack.published",
+            actorId: user.sub,
+            actorEmail: user.email ?? "",
+            actorRole: user.role,
+            onBehalfOfId: null,
+            resourceType: "content_pack",
+            resourceId: r.id,
+            details: { version: r.version, title: r.title, subject: r.subject, gradeBand: r.gradeBand },
+            ipAddress: null,
+            userAgent: null,
+            tenantId: null,
+          });
+        } catch (err) {
+          req.log?.warn?.(
+            { err: (err as Error).message, packId: r.id },
+            "admin-svc content_pack.published audit append failed",
+          );
+        }
+      }
       return { id: r.id, status: published?.status ?? "published", publishedAt: ranAt };
     },
   );

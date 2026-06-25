@@ -2,6 +2,7 @@ import { FastifyInstance } from "fastify";
 import { eq, sql, desc } from "drizzle-orm";
 import { xpEvents, streaks, badges, virtualCurrency } from "@aivo/db";
 import { authenticateRequest, requireSelfOrRole } from "../auth.js";
+import { emitEngagementAudit } from "../lib/audit.js";
 
 /**
  * Sprint 6.1 (Gap #8) — canonical event ingestion + learner-state read.
@@ -215,6 +216,16 @@ export function registerEventRoutes(
       xpAmount,
       payload: body.payload ?? {},
       ts: new Date().toISOString(),
+    });
+
+    await emitEngagementAudit({
+      db,
+      request,
+      eventType: "ENGAGEMENT_EVENT_INGESTED",
+      tenantId,
+      learnerId: body.learnerId,
+      resourceType: "engagement_event",
+      details: { type: body.type, xpAmount, skillCode: body.payload?.skillCode ?? null },
     });
 
     return { ok: true, xpAwarded: xpAmount };

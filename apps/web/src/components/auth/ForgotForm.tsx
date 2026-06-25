@@ -9,7 +9,34 @@ import { Button } from "@/components/primitives/Button";
 
 export function ForgotForm() {
   const t = useTranslations("auth.forgot");
+  const [email, setEmail] = React.useState("");
   const [sent, setSent] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
+  const [err, setErr] = React.useState<string | null>(null);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = email.trim();
+    if (!trimmed) return;
+    setBusy(true);
+    setErr(null);
+    try {
+      const res = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: trimmed }),
+      });
+      if (!res.ok) {
+        setErr(t("error"));
+        return;
+      }
+      setSent(true);
+    } catch {
+      setErr(t("error"));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <>
@@ -31,22 +58,22 @@ export function ForgotForm() {
           <p className="mb-6 mt-1.5 text-center text-[15px] leading-relaxed text-muted">
             {t("subtitle")}
           </p>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setSent(true);
-            }}
-          >
+          <form onSubmit={submit}>
             <Label htmlFor="fp-email">{t("email")}</Label>
             <Input
               id="fp-email"
               name="email"
               type="email"
-              defaultValue="parent@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
               leftIcon={<Mail className="size-[18px]" aria-hidden />}
             />
             <p className="mb-5 mt-1.5 text-[13px] text-muted-faint">{t("emailHelp")}</p>
-            <Button type="submit" size="lg" shape="rounded" fullWidth>
+            {err && (
+              <p role="alert" className="mb-3 rounded-input border border-red-200 bg-red-50 px-3.5 py-2.5 text-[13.5px] font-bold text-red-700">{err}</p>
+            )}
+            <Button type="submit" size="lg" shape="rounded" fullWidth disabled={busy || !email.trim()} loading={busy}>
               {t("send")}
             </Button>
           </form>

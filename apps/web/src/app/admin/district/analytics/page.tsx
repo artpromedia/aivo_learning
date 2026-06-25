@@ -60,7 +60,6 @@ export default function DistrictAnalyticsPage() {
         <ErrorState
           onRetry={eng.reload}
           retryLabel={tc("actions.tryAgain")}
-          onGetHelp={() => undefined}
           helpLabel={tc("actions.getHelp")}
         />
       )}
@@ -83,7 +82,6 @@ export default function DistrictAnalyticsPage() {
           <ErrorState
             onRetry={coh.reload}
             retryLabel={tc("actions.tryAgain")}
-            onGetHelp={() => undefined}
             helpLabel={tc("actions.getHelp")}
           />
         )}
@@ -121,7 +119,6 @@ export default function DistrictAnalyticsPage() {
           <ErrorState
             onRetry={mas.reload}
             retryLabel={tc("actions.tryAgain")}
-            onGetHelp={() => undefined}
             helpLabel={tc("actions.getHelp")}
           />
         )}

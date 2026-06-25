@@ -22,7 +22,7 @@ export default function GradebookTab() {
 
   if (runs.status === "loading") return <Loading label={tc("states.loading")} />;
   if (runs.status === "error") {
-    return <ErrorState onRetry={runs.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />;
+    return <ErrorState onRetry={runs.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
   }
   const rows = runs.data ?? [];
 

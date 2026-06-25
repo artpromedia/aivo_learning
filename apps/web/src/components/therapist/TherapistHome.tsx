@@ -48,7 +48,7 @@ export function TherapistHome({ name }: { name: string }) {
           </div>
           {today.status === "loading" && <Loading label={tc("states.loading")} card={false} />}
           {today.status === "error" && (
-            <ErrorState title={t("errorTitle")} onRetry={today.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />
+            <ErrorState title={t("errorTitle")} onRetry={today.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
           )}
           {today.status === "success" && (today.data?.length ?? 0) === 0 && <p className="py-6 text-center text-[14px] text-muted">{t("emptyToday")}</p>}
           {today.status === "success" && (today.data?.length ?? 0) > 0 && (

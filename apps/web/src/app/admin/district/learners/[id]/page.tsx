@@ -46,7 +46,6 @@ export default function DistrictLearnerDetailPage() {
         <ErrorState
           onRetry={res.reload}
           retryLabel={tc("actions.tryAgain")}
-          onGetHelp={() => undefined}
           helpLabel={tc("actions.getHelp")}
         />
       </div>

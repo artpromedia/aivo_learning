@@ -14,6 +14,7 @@
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { analyzeRecommendationSignals, type RecommendationSignalSample } from "@aivo/scoring";
+import { isServiceCaller, loadAuthorizedLearner } from "../lib/scope.js";
 
 interface RecommendationCandidatesBody {
   learnerId: string;
@@ -39,13 +40,19 @@ function isValidSample(value: unknown): value is RecommendationSignalSample {
   return true;
 }
 
-export function registerTutorRecommendationCandidatesRoute(app: FastifyInstance): void {
+export function registerTutorRecommendationCandidatesRoute(app: FastifyInstance, db: any): void {
   app.post<{ Body: RecommendationCandidatesBody }>(
     "/api/tutor/recommendation-candidates",
     async (req: FastifyRequest<{ Body: RecommendationCandidatesBody }>, reply: FastifyReply) => {
       const body = req.body ?? ({} as RecommendationCandidatesBody);
       if (!body.learnerId) {
         return reply.code(400).send({ error: "learnerId is required" });
+      }
+      // Scope gate: BFF / sibling services pass with x-service-token;
+      // human callers must own the learner.
+      if (!isServiceCaller(req)) {
+        const authedLearner = await loadAuthorizedLearner(db, req, reply, body.learnerId);
+        if (!authedLearner) return;
       }
       if (!Array.isArray(body.samples)) {
         return reply.code(400).send({ error: "samples must be an array" });

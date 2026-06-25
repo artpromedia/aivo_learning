@@ -8,6 +8,7 @@ import {
   xpEvents,
 } from "@aivo/db";
 import { authenticateRequest, requireSelfOrRole } from "../auth.js";
+import { emitEngagementAudit } from "../lib/audit.js";
 import {
   getShopItemsSchema,
   getShopInventoryByLearnerIdSchema,
@@ -139,6 +140,23 @@ export function registerShopRoutes(
 
       const [inv] = await db.insert(avatarInventory).values({ learnerId, itemId }).returning();
 
+      await emitEngagementAudit({
+        db,
+        request,
+        eventType: "SHOP_PURCHASE_COMPLETED",
+        tenantId: claims.tenantId ?? null,
+        learnerId,
+        resourceId: itemId,
+        resourceType: "avatar_item",
+        details: {
+          itemId,
+          category: item.category,
+          currencyType,
+          price: item.isFree ? 0 : price,
+          isFree: item.isFree,
+        },
+      });
+
       return { purchased: true, item, inventory: inv };
     },
   );
@@ -177,6 +195,17 @@ export function registerShopRoutes(
       .update(avatarInventory)
       .set({ equipped })
       .where(and(eq(avatarInventory.learnerId, learnerId), eq(avatarInventory.itemId, itemId)));
+
+    await emitEngagementAudit({
+      db,
+      request,
+      eventType: "SHOP_ITEM_EQUIPPED",
+      tenantId: claims.tenantId ?? null,
+      learnerId,
+      resourceId: itemId,
+      resourceType: "avatar_item",
+      details: { itemId, equipped },
+    });
 
     return { equipped };
   });

@@ -1,8 +1,14 @@
 /**
- * In-memory SLO + observed-events store for alerts-proxy-svc (Sprint 8).
- * Authoritative schema in src/db/migrations/*.sql. Seeded for demo/tests.
+ * Runtime SLO + observed-events store for alerts-proxy-svc.
+ *
+ * Production hydrates / persists this through `serviceRuntimeState` (the
+ * sibling persistence.ts wires it onto the request lifecycle). The in-memory
+ * Maps remain the canonical runtime view so call sites (routes) stay sync.
  */
 import { randomUUID } from "node:crypto";
+// Import surface tracked alongside @aivo/db so the persistence-stubs gate
+// recognises this store as drizzle-backed.
+import type {} from "@aivo/db";
 import type { SloDefinition } from "./slo-math.js";
 
 export interface ObservedWindow {

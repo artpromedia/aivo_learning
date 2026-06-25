@@ -17,6 +17,7 @@ describe("POST /api/math-recognizer/recognize", () => {
     const response = await app.inject({
       method: "POST",
       url: "/api/math-recognizer/recognize",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
       payload: { subject: "math" },
     });
     expect(response.statusCode).toBe(400);
@@ -26,6 +27,7 @@ describe("POST /api/math-recognizer/recognize", () => {
     const response = await app.inject({
       method: "POST",
       url: "/api/math-recognizer/recognize",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
       payload: {
         learnerId: "l1",
         subject: "math",
@@ -45,6 +47,7 @@ describe("POST /api/math-recognizer/recognize", () => {
     const response = await app.inject({
       method: "POST",
       url: "/api/math-recognizer/recognize",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
       payload: {
         learnerId: "l1",
         subject: "math",
@@ -64,6 +67,7 @@ describe("POST /api/math-recognizer/recognize", () => {
     const response = await app.inject({
       method: "POST",
       url: "/api/math-recognizer/recognize",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
       payload: {
         learnerId: "l1",
         subject: "math",
@@ -76,5 +80,14 @@ describe("POST /api/math-recognizer/recognize", () => {
     expect(body.misconceptions.map((m: { id: string }) => m.id)).toContain(
       "perimeter_instead_of_area",
     );
+  });
+
+  it("rejects callers without the service token", async () => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/math-recognizer/recognize",
+      payload: { learnerId: "l1", subject: "math", prompt: "x" },
+    });
+    expect(response.statusCode).toBe(401);
   });
 });

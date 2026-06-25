@@ -63,7 +63,7 @@ export function TeacherHome({ name }: { name: string }) {
           </div>
           {students.status === "loading" && <Loading label={tc("states.loading")} card={false} />}
           {students.status === "error" && (
-            <ErrorState title={t("errorTitle")} onRetry={students.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />
+            <ErrorState title={t("errorTitle")} onRetry={students.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
           )}
           {students.status === "success" && attention.length === 0 && <p className="py-6 text-center text-[14px] text-muted">{t("emptyAttention")}</p>}
           {students.status === "success" && attention.length > 0 && (

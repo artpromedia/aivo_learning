@@ -8,9 +8,8 @@ import { useResult } from "@/lib/api/useResult";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
+import { useCaregiverScope } from "@/components/caregiver/CaregiverScope";
 
-const LEARNER = "liam";
-const LEARNER_NAME = "Liam";
 const SUBJECT_COLOR: Record<string, string> = {
   ela: "#0EA5E9", math: "#10B981", science: "#10B981", creative: "#D97706",
 };
@@ -19,17 +18,21 @@ export default function CaregiverProgressPage() {
   const t = useTranslations("caregiver.progress");
   const ts = useTranslations("tutors.subjects");
   const tc = useTranslations("common");
-  const mastery = useResult(() => api.getMasteryMap(LEARNER), []);
+  const { activeLearnerId, activeLearner, invitingParentName } = useCaregiverScope();
+  const learnerId = activeLearnerId ?? "";
+  const learnerName = activeLearner ? `Learner ${activeLearner.learnerId.slice(0, 8)}…` : tc("aLearner");
+  const inviterName = invitingParentName ?? tc("aLearner");
+  const mastery = useResult(() => api.getMasteryMap(learnerId), [learnerId]);
 
   return (
     <div>
       <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
-      <p className="mt-1 text-[15px] text-muted">{t("subtitle", { learner: LEARNER_NAME, inviter: "Sarah" })}</p>
+      <p className="mt-1 text-[15px] text-muted">{t("subtitle", { learner: learnerName, inviter: inviterName })}</p>
 
       <div className="mt-4">
         {mastery.status === "loading" && <Loading label={tc("states.loading")} />}
         {mastery.status === "error" && (
-          <ErrorState title={t("errorTitle")} onRetry={mastery.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />
+          <ErrorState title={t("errorTitle")} onRetry={mastery.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
         )}
         {mastery.status === "success" && (mastery.data?.bySubject.length ?? 0) === 0 && <EmptyState title={t("empty")} variant="compact" />}
         {mastery.status === "success" && (mastery.data?.bySubject.length ?? 0) > 0 && (
@@ -58,7 +61,7 @@ export default function CaregiverProgressPage() {
               <div className="mb-1.5 flex items-center gap-2 font-heading text-[15px] font-bold text-teal-700">
                 <TrendingUp className="size-[18px]" aria-hidden /> {t("winTitle")}
               </div>
-              <p className="text-sm leading-relaxed text-ink-2">{t("winBody", { learner: LEARNER_NAME })}</p>
+              <p className="text-sm leading-relaxed text-ink-2">{t("winBody", { learner: learnerName })}</p>
             </div>
           </>
         )}

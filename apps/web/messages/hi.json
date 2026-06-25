@@ -66,7 +66,12 @@
       "passwordError": "यह पासवर्ड सही नहीं लगता। कृपया फिर से प्रयास करें।",
       "sso": "अपने स्कूल या ज़िले के SSO से जारी रखें",
       "secure": "AIVO द्वारा सुरक्षित साइन-इन। आपकी जानकारी एन्क्रिप्टेड और हमेशा सुरक्षित रहती है।",
-      "adminLink": "स्टाफ़ या प्रशासक? AIVO Admin में साइन इन करें"
+      "adminLink": "स्टाफ़ या प्रशासक? AIVO Admin में साइन इन करें",
+      "errors": {
+        "login_failed": "Sign in didn't work. Check your email or password and try again.",
+        "missing_credentials": "Please enter your email and password.",
+        "identity_unconfigured": "Sign in is temporarily unavailable. Please try again later."
+      }
     },
     "roles": {
       "parent": "अभिभावक",
@@ -83,7 +88,8 @@
       "addProfile": "प्रोफ़ाइल जोड़ें",
       "encourage": "तुम कर सकते हो! 🌟",
       "encourageBody": "आराम से करो। हम तुम्हें सीखने और बढ़ने में मदद के लिए यहाँ हैं।",
-      "clear": "साफ़ करें"
+      "clear": "साफ़ करें",
+      "badPin": "That PIN didn't work. Try again."
     },
     "pin": {
       "createTitle": "{name} के लिए PIN बनाएँ",
@@ -93,6 +99,51 @@
       "mismatch": "ये मेल नहीं खाए — चलो फिर कोशिश करते हैं।",
       "doneTitle": "{name} तैयार है! 🎉",
       "enterStage": "लर्निंग स्टेज में प्रवेश करें"
+    },
+    "forgot": {
+      "error": "We couldn't send that reset email. Please try again."
+    },
+    "signup": {
+      "incomplete": "Please fill in your name, email, and a password (at least 8 characters).",
+      "error": "We couldn't create your account. Please try again.",
+      "teacherRole": "Teacher",
+      "teacherRoleSub": "For classroom teachers and instructors.",
+      "schoolAdminRole": "School admin",
+      "schoolAdminRoleSub": "For principals and school leadership.",
+      "districtAdminRole": "District admin",
+      "districtAdminRoleSub": "For district-level administrators."
+    },
+    "verify": {
+      "checkInboxTitle": "Check your inbox",
+      "checkInboxBody": "We sent a verification link to your email. Click it to finish setting up your account.",
+      "checkInboxBodyWith": "We sent a verification link to {email}. Click it to finish setting up your account.",
+      "resend": "Resend the email",
+      "resent": "Email sent — check your inbox",
+      "verifyingTitle": "Verifying…",
+      "verifyingBody": "Hang on — we're confirming your email.",
+      "successTitle": "You're verified!",
+      "successBody": "Your email is confirmed. You can sign in now.",
+      "signinCta": "Go to sign in",
+      "errorTitle": "That link didn't work",
+      "invalid": "The verification link is invalid or expired.",
+      "network": "Could not reach the verification service. Please try again.",
+      "back": "Back to sign in"
+    },
+    "reset": {
+      "title": "Set a new password",
+      "subtitle": "Choose a strong password you don't use anywhere else.",
+      "password": "New password",
+      "confirm": "Confirm new password",
+      "mismatch": "Those passwords don't match.",
+      "weak": "Choose at least 8 characters.",
+      "submit": "Update password",
+      "successTitle": "Password updated",
+      "successBody": "Your password has been changed. Sign in with your new password.",
+      "signinCta": "Go to sign in",
+      "invalid": "The reset link is invalid or expired. Request a new one.",
+      "noToken": "This page needs a reset link from your email.",
+      "error": "We couldn't update your password. Please try again.",
+      "back": "Back to sign in"
     }
   },
   "onboarding": {
@@ -2992,6 +3043,14 @@
           "reply": "चित्र को ग़लत बनाने जैसी कोई चीज़ नहीं होती — कला तो आपके विचारों के बारे में है। चलिए उन आकारों और रंगों से शुरू करते हैं जो आपको पसंद हैं, और देखते हैं कि वे हमें कहाँ ले जाते हैं।"
         }
       }
+    }
+  },
+  "team": {
+    "accept": {
+      "actionError": "We couldn't complete that. Please try again."
+    },
+    "hub": {
+      "invalidEmail": "Please enter a valid email address."
     }
   }
 }

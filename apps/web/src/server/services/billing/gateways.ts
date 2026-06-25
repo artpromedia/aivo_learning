@@ -62,6 +62,11 @@ function sandboxRef(name: string): string {
   return `sbx_${name}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 }
 
+/** Sandbox is allowed only outside of production. Production must use live gateway credentials. */
+function sandboxAllowed(): boolean {
+  return process.env.NODE_ENV !== "production";
+}
+
 /**
  * Stripe — immediate card charge. Real when STRIPE_SECRET_KEY is set (optional `stripe` dep), else a
  * deterministic sandbox "succeeded".
@@ -81,8 +86,13 @@ class StripeGateway implements PaymentGateway {
         );
         return { status: pi.status === "succeeded" ? "succeeded" : "pending", gatewayRef: pi.id, sandbox: false };
       } catch (err) {
-        console.error("[billing] stripe charge failed; sandbox fallback:", err);
+        console.error("[billing] stripe charge failed:", err);
+        if (!sandboxAllowed()) {
+          return { status: "failed", gatewayRef: `failed_${Date.now().toString(36)}`, sandbox: false };
+        }
       }
+    } else if (!sandboxAllowed()) {
+      throw new Error("STRIPE_SECRET_KEY is required in production");
     }
     return { status: "succeeded", gatewayRef: sandboxRef("stripe"), sandbox: true };
   }
@@ -95,9 +105,10 @@ class StripeGateway implements PaymentGateway {
 class RazorpayGateway implements PaymentGateway {
   readonly name = "razorpay";
   async charge(input: ChargeInput): Promise<ChargeResult> {
+    if (!process.env.RAZORPAY_KEY_ID && !sandboxAllowed()) {
+      throw new Error("RAZORPAY_KEY_ID is required in production");
+    }
     const ref = process.env.RAZORPAY_KEY_ID ? `order_${input.idempotencyKey.slice(0, 18)}` : sandboxRef("razorpay");
-    // Real Razorpay order creation (POST /v1/orders) plugs in here when keys are present; the hosted
-    // checkout then completes async via the webhook below.
     return { status: "pending", gatewayRef: ref, redirectUrl: `https://checkout.razorpay.com/v1/checkout.js#${ref}`, sandbox: !process.env.RAZORPAY_KEY_ID };
   }
   verifyWebhook(rawBody: string, signature: string): WebhookEvent | null {
@@ -109,8 +120,10 @@ class RazorpayGateway implements PaymentGateway {
 class MpesaGateway implements PaymentGateway {
   readonly name = "mpesa";
   async charge(input: ChargeInput): Promise<ChargeResult> {
+    if (!process.env.MPESA_CONSUMER_KEY && !sandboxAllowed()) {
+      throw new Error("MPESA_CONSUMER_KEY is required in production");
+    }
     const ref = process.env.MPESA_CONSUMER_KEY ? `ws_CO_${input.idempotencyKey.slice(0, 16)}` : sandboxRef("mpesa");
-    // Real Daraja OAuth + STK push plugs in here; the customer approves on-device, Daraja calls back.
     return { status: "pending", gatewayRef: ref, sandbox: !process.env.MPESA_CONSUMER_KEY };
   }
   verifyWebhook(rawBody: string, signature: string): WebhookEvent | null {

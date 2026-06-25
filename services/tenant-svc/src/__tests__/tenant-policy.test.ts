@@ -5,6 +5,7 @@ import {
   decideParentPrivateNoteAccess,
   decideRosterAccess,
   decideTenantProvisioning,
+  decideTenantRead,
 } from "../services/tenant-policy.js";
 
 describe("tenant policy", () => {
@@ -61,5 +62,16 @@ describe("tenant policy", () => {
     expect(decideDistrictAnalyticsAccess(undefined).allowed).toBe(false);
     expect(decideBrainMutationAccess(undefined).allowed).toBe(false);
     expect(decideTenantProvisioning(undefined).allowed).toBe(false);
+    expect(decideTenantRead(undefined).allowed).toBe(false);
+  });
+
+  it("tenant-read admits admins (incl. school) but excludes parents/learners", () => {
+    expect(decideTenantRead("school_admin").allowed).toBe(true);
+    expect(decideTenantRead("district_admin").allowed).toBe(true);
+    expect(decideTenantRead("platform_admin").allowed).toBe(true);
+    expect(decideTenantRead("service").allowed).toBe(true);
+    expect(decideTenantRead("parent").allowed).toBe(false);
+    expect(decideTenantRead("learner").allowed).toBe(false);
+    expect(decideTenantRead("teacher").allowed).toBe(false);
   });
 });

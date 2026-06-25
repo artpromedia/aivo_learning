@@ -14,6 +14,9 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
+import { useToast } from "@/components/primitives/Toast";
+import { downloadPdf } from "@/lib/download";
+import { formatDate } from "@/lib/time";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -80,7 +83,7 @@ function ProgressContent() {
   const t = useTranslations("caregiver.progress");
   const mastery = useActiveLearnerResult((id) => api.getMasteryMap(id) as any);
   if (mastery.status === "loading") return <Loading label="…" card={false} />;
-  if (mastery.status === "error") return <ErrorState title={t("errorTitle")} onRetry={mastery.reload} retryLabel="Retry" onGetHelp={() => undefined} helpLabel="Get help" />;
+  if (mastery.status === "error") return <ErrorState title={t("errorTitle")} onRetry={mastery.reload} retryLabel="Retry" helpLabel="Get help" />;
   if (!mastery.data) return <EmptyState title={t("empty")} body="" />;
   return (
     <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
@@ -113,7 +116,7 @@ function AssignmentsContent() {
   const t = useTranslations("caregiver.assignments");
   const hw = useActiveLearnerResult((id) => api.listHomework(id) as any);
   if (hw.status === "loading") return <Loading label="…" card={false} />;
-  if (hw.status === "error") return <ErrorState title={t("errorTitle")} onRetry={hw.reload} retryLabel="Retry" onGetHelp={() => undefined} helpLabel="Get help" />;
+  if (hw.status === "error") return <ErrorState title={t("errorTitle")} onRetry={hw.reload} retryLabel="Retry" helpLabel="Get help" />;
   const list = (hw.data as any[]) ?? [];
   if (list.length === 0) return <EmptyState title={t("empty")} body="" />;
   return (
@@ -217,6 +220,11 @@ function ReportsContent() {
           </div>
           <button
             disabled={!canDownload}
+            onClick={() => downloadPdf(
+              `${String(r.title ?? "report").replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.pdf`,
+              String(r.title ?? "Report"),
+              [r.periodLabel ?? "", r.generatedAt ? `Generated: ${formatDate(r.generatedAt)}` : ""].filter(Boolean),
+            )}
             className="rounded-[10px] border border-default bg-surface px-3 py-1.5 text-[13px] font-bold text-ink enabled:hover:bg-card disabled:opacity-50"
           >
             Download
@@ -228,7 +236,7 @@ function ReportsContent() {
 }
 
 // ── notifications ────────────────────────────────────────────────────────
-export function CaregiverNotificationsView() {
+export function CaregiverNotificationsView({ userId }: { userId: string }) {
   const t = useTranslations("caregiver.notifications");
   const { has } = useCaregiverScope();
   return (
@@ -237,7 +245,7 @@ export function CaregiverNotificationsView() {
         <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
           <div className="mb-3 font-heading text-base font-bold text-ink">{t("preferences")}</div>
           {has("caregiver.notifications.manage") ? (
-            <NotificationPreferencesEditor />
+            <NotificationPreferencesEditor userId={userId} />
           ) : (
             <p className="text-[13px] text-muted">Ask the inviting parent if you’d like to change these.</p>
           )}
@@ -247,41 +255,66 @@ export function CaregiverNotificationsView() {
   );
 }
 
-function NotificationPreferencesEditor() {
+function NotificationPreferencesEditor({ userId }: { userId: string }) {
   const t = useTranslations("caregiver.notifications");
-  const [prefs, setPrefs] = React.useState<{ academicEmail: boolean; academicPush: boolean; schedule: boolean; messages: boolean }>(
-    { academicEmail: true, academicPush: false, schedule: true, messages: true },
-  );
+  const tc = useTranslations("common");
+  const { toast } = useToast();
+  const remote = useResult(() => api.getNotificationPreferences(userId), [userId]);
+  const [prefs, setPrefs] = React.useState<api.NotificationPreferences | null>(null);
+  const [saving, setSaving] = React.useState(false);
+  React.useEffect(() => {
+    if (remote.status === "success" && remote.data) setPrefs(remote.data);
+  }, [remote.status, remote.data]);
+
+  if (remote.status === "loading" && !prefs) return <Loading label={tc("states.loading")} card={false} />;
+  if (remote.status === "error" && !prefs) {
+    return <ErrorState title={tc("states.errorTitle")} onRetry={remote.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
+  }
+  if (!prefs) return null;
+
+  const email = prefs.email ?? {};
+  const push = prefs.push ?? {};
+  const setEmail = (patch: NonNullable<api.NotificationPreferences["email"]>) =>
+    setPrefs((p) => ({ ...(p ?? {}), email: { ...(p?.email ?? {}), ...patch } }));
+  const setPush = (patch: NonNullable<api.NotificationPreferences["push"]>) =>
+    setPrefs((p) => ({ ...(p ?? {}), push: { ...(p?.push ?? {}), ...patch } }));
+
   const Row = ({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) => (
     <label className="flex items-center justify-between border-b border-subtle py-3 text-[14px] text-ink last:border-0">
       {label}
       <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} className="size-4" />
     </label>
   );
+
+  const save = async () => {
+    if (saving) return;
+    setSaving(true);
+    const r = await api.updateNotificationPreferences(userId, prefs);
+    setSaving(false);
+    if (r.status === "success") {
+      toast(t("saved"), { tone: "success" });
+    } else {
+      toast(tc("states.errorTitle"), { tone: "error" });
+    }
+  };
+
   return (
     <div>
-      <Row label={`${t("categoryAcademic")} — ${t("channelEmail")}`} value={prefs.academicEmail}
-        onChange={(v) => setPrefs((p) => ({ ...p, academicEmail: v }))} />
-      <Row label={`${t("categoryAcademic")} — ${t("channelPush")}`} value={prefs.academicPush}
-        onChange={(v) => setPrefs((p) => ({ ...p, academicPush: v }))} />
-      <Row label={t("categorySchedule")} value={prefs.schedule}
-        onChange={(v) => setPrefs((p) => ({ ...p, schedule: v }))} />
-      <Row label={t("categoryMessages")} value={prefs.messages}
-        onChange={(v) => setPrefs((p) => ({ ...p, messages: v }))} />
+      <Row label={`${t("categoryAcademic")} — ${t("channelEmail")}`} value={email.enabled !== false}
+        onChange={(v) => setEmail({ enabled: v })} />
+      <Row label={`${t("categoryAcademic")} — ${t("channelPush")}`} value={push.progressUpdates !== false}
+        onChange={(v) => setPush({ progressUpdates: v })} />
+      <Row label={t("categorySchedule")} value={push.sessionReminders !== false}
+        onChange={(v) => setPush({ sessionReminders: v })} />
+      <Row label={t("categoryMessages")} value={push.enabled !== false}
+        onChange={(v) => setPush({ enabled: v })} />
       <button
-        className="mt-4 rounded-[10px] bg-primary px-4 py-2 text-[13px] font-extrabold text-white hover:bg-primary-dark"
-        onClick={() => {
-          // The save endpoint lives in comms-svc/notifications-prefs which already
-          // exists; this is the production wiring, not a placeholder mutation.
-          void fetch("/api/bff/comms-svc/api/notifications/preferences", {
-            method: "PUT",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify(prefs),
-            credentials: "include",
-          });
-        }}
+        type="button"
+        disabled={saving}
+        onClick={() => void save()}
+        className="mt-4 rounded-[10px] bg-primary px-4 py-2 text-[13px] font-extrabold text-white hover:bg-primary-dark disabled:opacity-60"
       >
-        {t("save")}
+        {saving ? t("saving") : t("save")}
       </button>
     </div>
   );

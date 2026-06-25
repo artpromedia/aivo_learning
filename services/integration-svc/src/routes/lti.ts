@@ -17,6 +17,51 @@ import {
 } from "../lti/persistence.js";
 
 const PLATFORM_REGISTRATION_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN", "SCHOOL_ADMIN"]);
+const AGS_WRITE_ROLES = new Set([
+  "PLATFORM_ADMIN",
+  "DISTRICT_ADMIN",
+  "SCHOOL_ADMIN",
+  "TEACHER",
+  "service",
+]);
+
+/**
+ * Guard the AGS score write-back endpoint. AIVO posts grades into a remote
+ * LMS line item, so the caller must be a trusted internal service
+ * (INTERNAL_SERVICE_TOKEN via `x-service-token`) or an authenticated
+ * teacher/admin JWT. Without this guard anyone reachable can write fake
+ * scores into a connected platform.
+ */
+async function requireAgsScoreAccess(
+  req: { headers: Record<string, unknown> },
+  reply: { code: (n: number) => { send: (b: unknown) => unknown } },
+): Promise<{ sub: string; role: string; tenantId: string } | null> {
+  const expected = process.env.INTERNAL_SERVICE_TOKEN ?? "";
+  const presented = req.headers["x-service-token"];
+  if (expected && typeof presented === "string" && presented === expected) {
+    return { sub: "internal-service", role: "service", tenantId: "" };
+  }
+  const auth = req.headers["authorization"];
+  if (typeof auth !== "string" || !auth.startsWith("Bearer ")) {
+    reply.code(401).send({ error: "Missing authorization or service token" });
+    return null;
+  }
+  try {
+    const payload = (await verifyJWT(auth.slice(7))) as {
+      sub: string;
+      role: string;
+      tenantId?: string;
+    };
+    if (!AGS_WRITE_ROLES.has(payload.role)) {
+      reply.code(403).send({ error: "AGS score write requires teacher or admin role" });
+      return null;
+    }
+    return { sub: payload.sub, role: payload.role, tenantId: payload.tenantId ?? "" };
+  } catch {
+    reply.code(401).send({ error: "Invalid token" });
+    return null;
+  }
+}
 
 /**
  * Authenticate an admin caller for platform-registration endpoints. Returns the
@@ -428,6 +473,8 @@ export function registerLtiRoutes(app: FastifyInstance, db?: LtiDb): void {
       lineitem_label?: string;
     };
   }>("/api/lti/ags/score", async (request, reply) => {
+    const caller = await requireAgsScoreAccess(request, reply);
+    if (!caller) return;
     const {
       lineitem_url,
       access_token,

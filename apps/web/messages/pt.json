@@ -66,7 +66,12 @@
       "passwordError": "Essa senha não parece certa. Tente novamente.",
       "sso": "Continuar com o SSO da sua escola ou distrito",
       "secure": "Login seguro com tecnologia AIVO. Suas informações são criptografadas e sempre protegidas.",
-      "adminLink": "Equipe ou administrador? Entre no AIVO Admin"
+      "adminLink": "Equipe ou administrador? Entre no AIVO Admin",
+      "errors": {
+        "login_failed": "Sign in didn't work. Check your email or password and try again.",
+        "missing_credentials": "Please enter your email and password.",
+        "identity_unconfigured": "Sign in is temporarily unavailable. Please try again later."
+      }
     },
     "roles": {
       "parent": "Responsável",
@@ -83,7 +88,8 @@
       "addProfile": "Adicionar perfil",
       "encourage": "Você consegue! 🌟",
       "encourageBody": "Vá com calma. Estamos aqui para ajudar você a aprender e crescer.",
-      "clear": "Limpar"
+      "clear": "Limpar",
+      "badPin": "That PIN didn't work. Try again."
     },
     "pin": {
       "createTitle": "Crie um PIN para {name}",
@@ -93,6 +99,51 @@
       "mismatch": "Eles não coincidem — vamos tentar de novo.",
       "doneTitle": "{name} está pronto! 🎉",
       "enterStage": "Entrar no palco de aprendizagem"
+    },
+    "forgot": {
+      "error": "We couldn't send that reset email. Please try again."
+    },
+    "signup": {
+      "incomplete": "Please fill in your name, email, and a password (at least 8 characters).",
+      "error": "We couldn't create your account. Please try again.",
+      "teacherRole": "Teacher",
+      "teacherRoleSub": "For classroom teachers and instructors.",
+      "schoolAdminRole": "School admin",
+      "schoolAdminRoleSub": "For principals and school leadership.",
+      "districtAdminRole": "District admin",
+      "districtAdminRoleSub": "For district-level administrators."
+    },
+    "verify": {
+      "checkInboxTitle": "Check your inbox",
+      "checkInboxBody": "We sent a verification link to your email. Click it to finish setting up your account.",
+      "checkInboxBodyWith": "We sent a verification link to {email}. Click it to finish setting up your account.",
+      "resend": "Resend the email",
+      "resent": "Email sent — check your inbox",
+      "verifyingTitle": "Verifying…",
+      "verifyingBody": "Hang on — we're confirming your email.",
+      "successTitle": "You're verified!",
+      "successBody": "Your email is confirmed. You can sign in now.",
+      "signinCta": "Go to sign in",
+      "errorTitle": "That link didn't work",
+      "invalid": "The verification link is invalid or expired.",
+      "network": "Could not reach the verification service. Please try again.",
+      "back": "Back to sign in"
+    },
+    "reset": {
+      "title": "Set a new password",
+      "subtitle": "Choose a strong password you don't use anywhere else.",
+      "password": "New password",
+      "confirm": "Confirm new password",
+      "mismatch": "Those passwords don't match.",
+      "weak": "Choose at least 8 characters.",
+      "submit": "Update password",
+      "successTitle": "Password updated",
+      "successBody": "Your password has been changed. Sign in with your new password.",
+      "signinCta": "Go to sign in",
+      "invalid": "The reset link is invalid or expired. Request a new one.",
+      "noToken": "This page needs a reset link from your email.",
+      "error": "We couldn't update your password. Please try again.",
+      "back": "Back to sign in"
     }
   },
   "onboarding": {
@@ -2992,6 +3043,14 @@
           "reply": "Não existe desenhar errado — a arte é sobre as suas ideias. Vamos começar com formas e cores de que você gosta, e ver aonde elas nos levam."
         }
       }
+    }
+  },
+  "team": {
+    "accept": {
+      "actionError": "We couldn't complete that. Please try again."
+    },
+    "hub": {
+      "invalidEmail": "Please enter a valid email address."
     }
   }
 }

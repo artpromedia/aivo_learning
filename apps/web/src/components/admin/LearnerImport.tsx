@@ -139,7 +139,6 @@ export function LearnerImport({ schoolId }: { schoolId: string | null }) {
           <ErrorState
             onRetry={validate}
             retryLabel={tc("actions.tryAgain")}
-            onGetHelp={() => undefined}
             helpLabel={tc("actions.getHelp")}
           />
         </div>

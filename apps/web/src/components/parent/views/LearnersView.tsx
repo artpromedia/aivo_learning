@@ -44,7 +44,6 @@ export function LearnersView() {
             title={t("errorTitle")}
             onRetry={reload}
             retryLabel={tc("actions.tryAgain")}
-            onGetHelp={() => undefined}
             helpLabel={tc("actions.getHelp")}
           />
         )}

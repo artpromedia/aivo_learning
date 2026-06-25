@@ -13,6 +13,7 @@
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { scoreSurfaceResponse, type SurfaceScoringSpec } from "@aivo/scoring";
+import { isServiceCaller, loadAuthorizedLearner } from "../lib/scope.js";
 
 interface SurfaceSubmitBody {
   learnerId: string;
@@ -40,13 +41,20 @@ function isValidScoringSpec(spec: unknown): spec is SurfaceScoringSpec {
   return mode === "exact" || mode === "rubric" || mode === "process" || mode === "hybrid";
 }
 
-export function registerTutorSurfaceSubmitRoute(app: FastifyInstance): void {
+export function registerTutorSurfaceSubmitRoute(app: FastifyInstance, db: any): void {
   app.post<{ Body: SurfaceSubmitBody }>(
     "/api/tutor/surface-submit",
     async (req: FastifyRequest<{ Body: SurfaceSubmitBody }>, reply: FastifyReply) => {
       const body = req.body ?? ({} as SurfaceSubmitBody);
       if (!body.learnerId) {
         return reply.code(400).send({ error: "learnerId is required" });
+      }
+      // Scope gate: BFF/service callers pass with x-service-token; human
+      // callers must own the learner. Without this any authenticated user
+      // could submit + grade a surface response for any learnerId.
+      if (!isServiceCaller(req)) {
+        const authedLearner = await loadAuthorizedLearner(db, req, reply, body.learnerId);
+        if (!authedLearner) return;
       }
       if (!body.surface || typeof body.surface !== "object" || !body.surface.id) {
         return reply.code(400).send({ error: "surface is required" });

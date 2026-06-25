@@ -19,6 +19,7 @@ import {
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
+import { emitAssessmentAudit } from "../lib/audit.js";
 import { and, eq, desc, asc, inArray, sql } from "drizzle-orm";
 import {
   getIepDraftsByIdNotesSchema,
@@ -458,6 +459,20 @@ export async function registerIepUpdatesRoutes(app: FastifyInstance) {
           attachmentUrl: safeAttachment,
         })
         .returning();
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_PROGRESS_NOTE_POSTED",
+        tenantId: claims.tenantId || null,
+        learnerId: profile.learnerId,
+        resourceId: row.id,
+        resourceType: "iep_progress_note",
+        details: {
+          iepProfileId: id,
+          visibility: vis,
+          goalId: goalId && isUuid(goalId) ? goalId : null,
+        },
+      });
       if (vis === "parent") {
         await notifyParentIfOptedIn(db, profile.learnerId, "progress_notes", "iep_progress_note", {
           snippet: body.slice(0, 280),
@@ -525,6 +540,16 @@ export async function registerIepUpdatesRoutes(app: FastifyInstance) {
           createdBy: claims.sub,
         })
         .returning();
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_PROGRESS_REPORT_CREATED",
+        tenantId: claims.tenantId || null,
+        learnerId: profile.learnerId,
+        resourceId: row.id,
+        resourceType: "iep_progress_report",
+        details: { iepProfileId: id, period },
+      });
       return row;
     },
   );
@@ -570,6 +595,19 @@ export async function registerIepUpdatesRoutes(app: FastifyInstance) {
         .set(patch)
         .where(eq(iepProgressReports.id, rid))
         .returning();
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_PROGRESS_REPORT_UPDATED",
+        tenantId: claims.tenantId || null,
+        learnerId: profile.learnerId,
+        resourceId: rid,
+        resourceType: "iep_progress_report",
+        details: {
+          iepProfileId: id,
+          changedFields: Object.keys(patch).filter((k) => k !== "updatedAt"),
+        },
+      });
       return row;
     },
   );
@@ -610,6 +648,16 @@ export async function registerIepUpdatesRoutes(app: FastifyInstance) {
       }
       await notifyParentIfOptedIn(db, profile.learnerId, "reports", "iep_progress_report_sent", {
         period: row.period,
+      });
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_PROGRESS_REPORT_SENT",
+        tenantId: claims.tenantId || null,
+        learnerId: profile.learnerId,
+        resourceId: rid,
+        resourceType: "iep_progress_report",
+        details: { iepProfileId: id, period: row.period },
       });
       return row;
     },
@@ -701,6 +749,16 @@ export async function registerIepUpdatesRoutes(app: FastifyInstance) {
           proposedBy: claims.sub,
         })
         .returning();
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_AMENDMENT_PROPOSED",
+        tenantId: claims.tenantId || null,
+        learnerId: profile.learnerId,
+        resourceId: row.id,
+        resourceType: "iep_amendment",
+        details: { iepProfileId: id, affectedSections: sections },
+      });
       await notifyParentIfOptedIn(db, profile.learnerId, "amendments", "iep_amendment_proposed", {
         summary,
       });
@@ -752,6 +810,19 @@ export async function registerIepUpdatesRoutes(app: FastifyInstance) {
         .where(and(eq(iepAmendments.id, aid), eq(iepAmendments.status, "proposed")))
         .returning();
       if (!row) return reply.code(409).send({ error: "Amendment already responded to" });
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType:
+          response === "acknowledged"
+            ? "IEP_AMENDMENT_ACKNOWLEDGED"
+            : "IEP_AMENDMENT_OBJECTED",
+        tenantId: claims.tenantId || null,
+        learnerId: a.learnerId,
+        resourceId: aid,
+        resourceType: "iep_amendment",
+        details: { iepProfileId: a.iepProfileId, note: note ? "[present]" : null },
+      });
 
       // ───── Merge step (only on parent acknowledgement) ─────
       // Acknowledgement is the legal trigger that lets the proposed
@@ -892,6 +963,16 @@ export async function registerIepUpdatesRoutes(app: FastifyInstance) {
             .set({ status: "merged", updatedAt: new Date() })
             .where(and(eq(iepAmendments.id, row.id), eq(iepAmendments.status, "acknowledged")));
           row.status = "merged";
+          await emitAssessmentAudit({
+            db,
+            request: req as any,
+            eventType: "IEP_AMENDMENT_MERGED",
+            tenantId: claims.tenantId || null,
+            learnerId: a.learnerId,
+            resourceId: row.id,
+            resourceType: "iep_amendment",
+            details: { iepProfileId: a.iepProfileId, affectedSections: sections },
+          });
         } catch {
           /* best-effort */
         }
@@ -1121,6 +1202,16 @@ export async function registerIepUpdatesRoutes(app: FastifyInstance) {
           .set({ prefs: sanitised, updatedAt: new Date() })
           .where(eq(parentNotificationPreferences.parentId, claims.sub));
       }
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "IEP_NOTIFICATION_PREFERENCES_UPDATED",
+        tenantId: claims.tenantId || null,
+        learnerId: claims.sub,
+        resourceId: claims.sub,
+        resourceType: "parent_notification_preferences",
+        details: { categories: Object.keys(sanitised) },
+      });
       return sanitised;
     },
   );

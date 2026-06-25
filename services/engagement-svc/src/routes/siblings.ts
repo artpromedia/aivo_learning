@@ -2,6 +2,7 @@ import { FastifyInstance } from "fastify";
 import { eq, or, and, desc, sql } from "drizzle-orm";
 import { siblingLinks, leaderboardEntries, xpEvents } from "@aivo/db";
 import { authenticateRequest, requireSelfOrRole } from "../auth.js";
+import { emitEngagementAudit } from "../lib/audit.js";
 import {
   siblingsLinkSchema,
   getSiblingsByLearnerIdSchema,
@@ -52,6 +53,17 @@ export function registerSiblingRoutes(
           familyLeaderboard: familyLeaderboard ?? true,
         })
         .returning();
+
+      await emitEngagementAudit({
+        db,
+        request,
+        eventType: "SIBLING_LINK_CREATED",
+        tenantId: claims.tenantId ?? null,
+        learnerId: learnerAId,
+        resourceId: link.id,
+        resourceType: "sibling_link",
+        details: { learnerAId, learnerBId, familyLeaderboard: familyLeaderboard ?? true },
+      });
 
       return link;
     },
@@ -148,6 +160,16 @@ export function registerSiblingRoutes(
             and(eq(siblingLinks.learnerAId, learnerBId), eq(siblingLinks.learnerBId, learnerAId)),
           ),
         );
+
+      await emitEngagementAudit({
+        db,
+        request,
+        eventType: "SIBLING_LINK_REMOVED",
+        tenantId: claims.tenantId ?? null,
+        learnerId: learnerAId,
+        resourceType: "sibling_link",
+        details: { learnerAId, learnerBId },
+      });
 
       return { unlinked: true };
     },

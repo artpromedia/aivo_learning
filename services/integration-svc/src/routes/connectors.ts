@@ -265,7 +265,21 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any) {
     { schema: oauthAuthorizeSchema, preHandler: requireAdmin },
     async (request, reply) => {
       const { connectorId } = request.params as any;
-      const { tenantId, redirectUri } = request.query as any;
+      const { tenantId: queryTenantId, redirectUri } = request.query as any;
+      const user = (request as any).user;
+      // Only PLATFORM_ADMIN may authorize a connector for a tenant other than
+      // their own. District/school admins are pinned to their own tenant so a
+      // cross-tenant OAuth grant cannot be smuggled in via the query string.
+      const tenantId =
+        user.role === "PLATFORM_ADMIN" ? queryTenantId || user.tenantId : user.tenantId;
+      if (user.role !== "PLATFORM_ADMIN" && queryTenantId && queryTenantId !== user.tenantId) {
+        return reply
+          .code(403)
+          .send({ error: "Cannot authorize OAuth flow for another tenant" });
+      }
+      if (!tenantId) {
+        return reply.code(400).send({ error: "tenantId is required" });
+      }
       const config = getOAuthConfig(connectorId);
       if (!config) return reply.code(400).send({ error: "OAuth not supported for this connector" });
       if (!config.clientId)

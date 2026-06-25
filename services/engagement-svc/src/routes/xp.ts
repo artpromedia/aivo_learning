@@ -9,6 +9,8 @@ import {
   leaderboardEntries,
 } from "@aivo/db";
 import { authenticateRequest, requireSelfOrRole } from "../auth.js";
+import { requireLearnerAccess } from "../lib/learner-access.js";
+import { emitEngagementAudit } from "../lib/audit.js";
 import {
   xpAwardSchema,
   getProfileByLearnerIdSchema,
@@ -308,6 +310,23 @@ export function registerXpRoutes(
       request.headers.authorization || "",
     );
 
+    await emitEngagementAudit({
+      db,
+      request,
+      eventType: "XP_AWARDED",
+      tenantId,
+      learnerId: body.learnerId,
+      resourceId: body.learnerId,
+      resourceType: "xp_award",
+      details: {
+        eventType: body.eventType,
+        xpAmount: body.xpAmount,
+        coinReward: body.coinReward ?? 0,
+        gemReward: body.gemReward ?? 0,
+        newBadges,
+      },
+    });
+
     return {
       xpAwarded: body.xpAmount,
       totalXp,
@@ -406,8 +425,10 @@ export function registerXpRoutes(
       const claims = await authenticateRequest(request, reply);
       if (!claims) return;
 
-      const { learnerId } = request.body as { learnerId: string };
-      if (!learnerId) return reply.status(400).send({ error: "learnerId required" });
+      const { learnerId: rawLearnerId } = request.body as { learnerId: string };
+      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId);
+      if (!ownership) return;
+      const learnerId = ownership.learnerId;
 
       const today = new Date();
       today.setHours(0, 0, 0, 0);
@@ -421,6 +442,15 @@ export function registerXpRoutes(
           longestStreak: 1,
           lastActivityDate: new Date(),
           streakTier: "grey",
+        });
+        await emitEngagementAudit({
+          db,
+          request,
+          eventType: "STREAK_UPDATED",
+          tenantId: ownership.tenantId,
+          learnerId,
+          resourceType: "streak",
+          details: { currentStreak: 1, tier: "grey", initial: true },
         });
         return { currentStreak: 1, tier: "grey", frozen: false };
       }
@@ -456,6 +486,16 @@ export function registerXpRoutes(
         })
         .where(eq(streaks.learnerId, learnerId));
 
+      await emitEngagementAudit({
+        db,
+        request,
+        eventType: "STREAK_UPDATED",
+        tenantId: ownership.tenantId,
+        learnerId,
+        resourceType: "streak",
+        details: { currentStreak: newStreak, longest: newLongest, tier },
+      });
+
       return { currentStreak: newStreak, longest: newLongest, tier, frozen: false };
     },
   );
@@ -467,7 +507,10 @@ export function registerXpRoutes(
       const claims = await authenticateRequest(request, reply);
       if (!claims) return;
 
-      const { learnerId } = request.body as { learnerId: string };
+      const { learnerId: rawLearnerId } = request.body as { learnerId: string };
+      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId);
+      if (!ownership) return;
+      const learnerId = ownership.learnerId;
       const [existing] = await db.select().from(streaks).where(eq(streaks.learnerId, learnerId));
 
       if (!existing) return reply.status(404).send({ error: "No streak found" });
@@ -483,6 +526,16 @@ export function registerXpRoutes(
           updatedAt: new Date(),
         })
         .where(eq(streaks.learnerId, learnerId));
+
+      await emitEngagementAudit({
+        db,
+        request,
+        eventType: "STREAK_FROZEN",
+        tenantId: ownership.tenantId,
+        learnerId,
+        resourceType: "streak",
+        details: { freezesUsed: (existing.freezesUsed || 0) + 1 },
+      });
 
       return { frozen: true, freezesRemaining: 2 - (existing.freezesUsed || 0) - 1 };
     },
@@ -520,6 +573,17 @@ export function registerXpRoutes(
         rarity: body.rarity || "common",
       })
       .returning();
+
+    await emitEngagementAudit({
+      db,
+      request,
+      eventType: "BADGE_AWARDED",
+      tenantId,
+      learnerId: body.learnerId,
+      resourceId: badge.id,
+      resourceType: "badge",
+      details: { badgeType: body.badgeType, name: body.name, rarity: body.rarity || "common" },
+    });
 
     return { awarded: true, badge };
   });

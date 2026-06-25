@@ -17,7 +17,7 @@ import type {
   Kpi, AdminUser, DistrictRow, RosterStudent, TeacherRosterEntry, PendingInvite, TeacherCalendarEvent, TeacherReportData, TeacherGradebook,
   GradeCategory, GradeAssignment, GradeScoreRow, PointsGradebook,
   TeacherQuiz, QuizQuestion, QuizForTaking, QuizSubmissionResult, QuizResultRow, ID,
-  AdminTenant, AdminPilot, AdminLearnerRow, AdminBillingRow, AdminService, AdminTeamMember, AdminRoleCard, AdminFlag,
+  AdminTenant, AdminPilot, AdminLearnerRow, AdminBillingRow, AdminBillingKpis, AdminService, AdminTeamMember, AdminRoleCard, AdminFlag,
   AdminSettings, AdminPlatformHealth,
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
   Personalization, LoraTrainResult,
@@ -131,9 +131,20 @@ export const setLearnerPin = (learnerId: ID, pin: string) =>
 /** Persist the learner's baseline ("discovery") quiz result so it isn't discarded. */
 export const submitBaseline = (learnerId: ID, result: { score: number; total: number; responses: unknown[] }) =>
   call<{ saved: true }>(`/api/learners/${encodeURIComponent(learnerId)}/baseline`, { method: "POST", body: JSON.stringify(result) });
-/** Access-control predicate enforced before any learner-scoped read. */
-export const parentCanAccessLearner = (parentId: ID, learnerId: ID) =>
-  ok<boolean>(fx.learners.some((l) => l.id === learnerId && l.guardianIds.includes(parentId)));
+/** Access-control predicate enforced before any learner-scoped read. Calls family-svc
+ * effective-permission resolver and fail-closed on any non-success result. */
+export const parentCanAccessLearner = async (parentId: ID, learnerId: ID): Promise<Result<boolean>> => {
+  const res = await viaService<{ grants: Array<{ relationship: string; status: string }> }, boolean>(
+    "family",
+    `/api/access/learner/${encodeURIComponent(learnerId)}/effective`,
+    (w) => Array.isArray(w?.grants) && w.grants.some(
+      (g) => g.relationship === "guardian" && g.status === "ACCEPTED",
+    ),
+    () => ok<boolean>(false),
+  );
+  if (res.status !== "success") return ok<boolean>(false);
+  return res;
+};
 // Flipped → family-svc composite engagement endpoint (exact shape match).
 export const getLearnerEngagement = (id: ID) =>
   viaService<LearnerEngagement, LearnerEngagement>(
@@ -557,6 +568,10 @@ export const cancelSubscription = (tid: ID, _reason: string) =>
   viaServiceWrite<unknown, { cancelled: true }>(
     "billing", `/api/billing/subscription/${encodeURIComponent(tid)}/cancel`, { method: "POST", body: {} },
     () => ({ cancelled: true }), () => ok<{ cancelled: true }>({ cancelled: true }));
+export const reactivateSubscription = (tid: ID) =>
+  viaServiceWrite<unknown, { reactivated: true }>(
+    "billing", `/api/billing/subscription/${encodeURIComponent(tid)}/resume`, { method: "POST", body: {} },
+    () => ({ reactivated: true }), () => ok<{ reactivated: true }>({ reactivated: true }));
 // Flipped → billing-svc demo-mode payment method (stores card brand/last4; real Stripe in prod).
 export const updatePaymentMethod = (tid: ID) =>
   viaServiceWrite<unknown, { updated: true }>("billing", `/api/billing/subscription/${encodeURIComponent(tid)}/payment-method`, { method: "POST", body: { brand: "visa", last4: "4242" } }, () => ({ updated: true }), () => ok<{ updated: true }>({ updated: true }));
@@ -850,6 +865,8 @@ export const listAdminLearners = () =>
   viaService<AdminLearnerRow[], AdminLearnerRow[]>("admin", "/api/admin/overview/learners", (w) => w, adminBackendUnavailable);
 export const listAdminBilling = () =>
   viaService<AdminBillingRow[], AdminBillingRow[]>("admin", "/api/admin/overview/billing", (w) => w, adminBackendUnavailable);
+export const getAdminBillingKpis = () =>
+  viaService<AdminBillingKpis, AdminBillingKpis>("admin", "/api/admin/overview/billing-kpis", (w) => w, adminBackendUnavailable);
 export const listServices = () =>
   viaService<AdminPlatformHealth, AdminService[]>(
     "admin", "/api/admin-svc/platform/system-health", adaptAdminSystemHealth, adminBackendUnavailable);
@@ -1668,8 +1685,16 @@ export const connectAccount = (provider: string) =>
   unavailable<{ connected: true; provider: string }>("ACCOUNT_LINK_NOT_WIRED", `No account-link backend is wired for ${provider}.`, "AIVO-ACCOUNT-LINK");
 export const disconnectAccount = (provider: string) =>
   unavailable<{ disconnected: true; provider: string }>("ACCOUNT_LINK_NOT_WIRED", `No account-link backend is wired for ${provider}.`, "AIVO-ACCOUNT-LINK");
-export const inviteGuardian = (_email: string, _role: string) =>
-  unavailable<{ sent: true }>("GUARDIAN_INVITE_NOT_WIRED", "Guardian invites require a learner-scoped collaboration backend call.", "AIVO-FAMILY-INVITE");
+// Guardian/co-parent invite → family-svc invite-guardian (per-parent, not learner-bound). Falls
+// back to a clear unavailable Result so the calling UI can surface a real error instead of
+// silently flipping its "invited" state.
+export const inviteGuardian = (email: string, role: string) =>
+  viaServiceWrite<unknown, { sent: true }>(
+    "family",
+    "/api/family/invite-guardian",
+    { method: "POST", body: { email, role } },
+    () => ({ sent: true }),
+    () => unavailable<{ sent: true }>("FAMILY_SERVICE_UNAVAILABLE", "Guardian invite service is unavailable.", "AIVO-FAMILY-503"));
 export const requestDataExport = (_opts: { include: string[]; format: string }) =>
   unavailable<{ requested: true }>("DATA_EXPORT_REQUIRES_LEARNER", "Data export is learner-scoped and must use /api/family/data-export/:learnerId.", "AIVO-DATA-EXPORT");
 // calendar
@@ -1688,3 +1713,10 @@ export const submitChangeRequest = (learnerId: ID, text: string) =>
   viaServiceWrite<{ submitted: true }, { submitted: true }>(
     "family", "/api/family/change-request", { method: "POST", body: { learnerId, text } },
     () => ({ submitted: true }), () => ok<{ submitted: true }>({ submitted: true }));
+// Learner stage PIN-gate "Ask a grown-up" → emits a help-requested event so the parent
+// gets a notification (and the rate-limit counter is preserved server-side rather than discarded).
+export const requestPinHelp = (learnerId: ID) =>
+  viaServiceWrite<{ notified: true }, { notified: true }>(
+    "family", "/api/family/pin-gate/help-requested", { method: "POST", body: { learnerId } },
+    () => ({ notified: true }),
+    () => ok<{ notified: true }>({ notified: true }));

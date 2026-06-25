@@ -40,7 +40,9 @@ export type BillingAuditEventType =
   | "billing.coupon.created"
   | "billing.coupon.disabled"
   | "billing.coupon.redeemed"
-  | "billing.pilot.provisioned";
+  | "billing.pilot.provisioned"
+  | "billing.subscription.plan_changed_demo"
+  | "billing.subscription.payment_method_updated_demo";
 
 export interface EmitArgs {
   eventType: BillingAuditEventType;

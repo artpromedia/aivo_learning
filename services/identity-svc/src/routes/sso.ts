@@ -20,7 +20,14 @@
 import { FastifyInstance } from "fastify";
 import { eq, and, sql } from "drizzle-orm";
 import crypto from "crypto";
-import { tenants, districtSettings, users, sessions } from "@aivo/db";
+import {
+  tenants,
+  districtSettings,
+  users,
+  sessions,
+  auditEvents,
+  appendAudit,
+} from "@aivo/db";
 import { signAccessToken } from "../lib/jwt.js";
 import {
   decryptSsoConfig,
@@ -281,6 +288,7 @@ export async function registerSsoRoutes(app: FastifyInstance) {
         });
       }
     }
+    let provisioned = false;
     if (!user) {
       const [created] = await db
         .insert(users)
@@ -295,6 +303,7 @@ export async function registerSsoRoutes(app: FastifyInstance) {
         } as any)
         .returning();
       user = created;
+      provisioned = true;
     } else if (user.deactivatedAt) {
       return reply.status(403).send({ error: "Account has been deactivated. Contact support." });
     } else {
@@ -309,6 +318,17 @@ export async function registerSsoRoutes(app: FastifyInstance) {
         } as any)
         .where(eq(users.id, user.id));
     }
+
+    await appendAudit(db, "audit_events", auditEvents, {
+      tenantId: tenant.id,
+      userId: user.id,
+      eventType: provisioned ? "SAML_JIT_PROVISIONED" : "SAML_LOGIN",
+      resourceType: "user",
+      resourceId: user.id,
+      details: { slug, email, role: user.role, externalId },
+      ipAddress: clientIp(req),
+      userAgent: (req.headers["user-agent"] as string) || null,
+    });
 
     // SAML federated login is single-factor from AIVO's perspective; attach
     // the assurance-context claims (amr=["pwd"], acr="aal1") via the shared
@@ -374,8 +394,31 @@ export async function registerSsoRoutes(app: FastifyInstance) {
       req.log.warn({ err: err.message, slug }, "SAML SLO validation failed");
     }
     reply.clearCookie("refreshToken", { path: "/" });
+    await appendAudit(db, "audit_events", auditEvents, {
+      tenantId: loaded.tenant.id,
+      userId: null,
+      eventType: "SAML_SLO",
+      resourceType: "tenant",
+      resourceId: loaded.tenant.id,
+      details: { slug, binding: req.method === "POST" ? "POST" : "Redirect" },
+      ipAddress: clientIp(req),
+      userAgent: (req.headers["user-agent"] as string) || null,
+    });
     reply.redirect(process.env.WEB_DISTRICT_LOGIN_URL || "https://district.aivolearning.com/login");
   };
-  app.get("/api/sso/saml/:slug/slo", { schema: getSsoSamlBySlugSloSchema }, sloHandler);
-  app.post("/api/sso/saml/:slug/slo", { schema: ssoSamlBySlugSloSchema }, sloHandler);
+  app.get(
+    "/api/sso/saml/:slug/slo",
+    { schema: getSsoSamlBySlugSloSchema },
+    async (req: any, reply: any) => {
+      // Audit emit lives in sloHandler so this wrapper just delegates.
+      await sloHandler(req, reply);
+    },
+  );
+  app.post(
+    "/api/sso/saml/:slug/slo",
+    { schema: ssoSamlBySlugSloSchema },
+    async (req: any, reply: any) => {
+      await sloHandler(req, reply);
+    },
+  );
 }

@@ -60,6 +60,7 @@ describe("agent propose → parent approve journey", () => {
     const proposed = await app.inject({
       method: "POST",
       url: "/api/recommendations/propose",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
       payload: proposeBody(),
     });
     expect(proposed.statusCode).toBe(201);
@@ -103,6 +104,7 @@ describe("agent propose → parent approve journey", () => {
     const res = await app.inject({
       method: "POST",
       url: "/api/recommendations/propose",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
       payload: proposeBody({ type: "functioning_level_change", proposedValue: "SUPPORTED" }),
     });
     expect(res.statusCode).toBe(403);
@@ -115,12 +117,14 @@ describe("agent propose → parent approve journey", () => {
     const first = await app.inject({
       method: "POST",
       url: "/api/recommendations/propose",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
       payload: proposeBody(),
     });
     expect(first.statusCode).toBe(201);
     const dup = await app.inject({
       method: "POST",
       url: "/api/recommendations/propose",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
       payload: proposeBody({ title: "Slightly different wording, same ask" }),
     });
     expect(dup.statusCode).toBe(409);
@@ -138,6 +142,7 @@ describe("agent propose → parent approve journey", () => {
     const first = await clockApp.inject({
       method: "POST",
       url: "/api/recommendations/propose",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
       payload: proposeBody(),
     });
     expect(first.statusCode).toBe(201);
@@ -155,6 +160,7 @@ describe("agent propose → parent approve journey", () => {
     const tooSoon = await clockApp.inject({
       method: "POST",
       url: "/api/recommendations/propose",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
       payload: proposeBody(),
     });
     expect(tooSoon.statusCode).toBe(429);
@@ -167,6 +173,7 @@ describe("agent propose → parent approve journey", () => {
     const afterWindow = await clockApp.inject({
       method: "POST",
       url: "/api/recommendations/propose",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
       payload: proposeBody(),
     });
     expect(afterWindow.statusCode).toBe(201);
@@ -177,6 +184,7 @@ describe("agent propose → parent approve journey", () => {
     const res = await app.inject({
       method: "POST",
       url: "/api/recommendations/propose",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
       payload: proposeBody({ parentSummary: "do it" }),
     });
     expect(res.statusCode).toBe(422);

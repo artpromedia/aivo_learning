@@ -1260,6 +1260,25 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       return reply.code(400).send({ error: "learnerId and eventType are required" });
     }
 
+    // Ownership scope: only the learner (or parent/teacher/therapist/admin in
+    // the learner's tenant) can post telemetry for this learnerId. Without
+    // this, any authenticated user could fabricate telemetry against any
+    // learner. requireLearnerAccess refuses on tenant mismatch.
+    const access = await requireLearnerAccess(request, reply, db, body.learnerId);
+    if (!access) return;
+    // When a sessionId is supplied, double-check it belongs to the same
+    // learner — otherwise an attacker in the same tenant could attribute
+    // events to another learner's session.
+    if (body.sessionId) {
+      const [sessionRow] = await db
+        .select({ learnerId: lessonSessions.learnerId })
+        .from(lessonSessions)
+        .where(eq(lessonSessions.id, body.sessionId));
+      if (sessionRow && sessionRow.learnerId !== body.learnerId) {
+        return reply.code(403).send({ error: "Session does not belong to learner" });
+      }
+    }
+
     // Persist the beat cursor on every capture (resume + analytics), independent
     // of the problem-session ledger flag below.
     let beatProgress: BeatProgress | undefined;

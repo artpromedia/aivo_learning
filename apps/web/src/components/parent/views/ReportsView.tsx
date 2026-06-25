@@ -53,6 +53,8 @@ function buildReportLines(
     typeLabel: string;
     typeDesc: string;
     generatedLabel: string;
+    masteryUnavailableLabel: string;
+    iepUnavailableLabel: string;
     mastery?: MasteryMap;
     iep?: IEP;
     lessons?: LessonRun[];
@@ -80,7 +82,7 @@ function buildReportLines(
           : ["  (no subject data yet)"]),
       );
     } else {
-      lines.push("Mastery data is not available yet.");
+      lines.push(ctx.masteryUnavailableLabel);
     }
   }
 
@@ -107,7 +109,7 @@ function buildReportLines(
           : ["  (no goals on file)"]),
       );
     } else {
-      lines.push("IEP data is not available yet.");
+      lines.push(ctx.iepUnavailableLabel);
     }
   }
 
@@ -217,7 +219,6 @@ export function ReportsView() {
             title={t("errorTitle")}
             onRetry={reports.reload}
             retryLabel={tc("actions.tryAgain")}
-            onGetHelp={() => undefined}
             helpLabel={tc("actions.getHelp")}
           />
         )}
@@ -260,6 +261,8 @@ export function ReportsView() {
                             typeLabel: t(`reportType.${r.type}`),
                             typeDesc: t(`reportDesc.${r.type}`),
                             generatedLabel: t("generated"),
+                            masteryUnavailableLabel: t("pdf.masteryUnavailable"),
+                            iepUnavailableLabel: t("pdf.iepUnavailable"),
                             mastery: mastery.data,
                             iep: iep.data,
                             lessons: lessons.data,

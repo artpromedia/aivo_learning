@@ -9,6 +9,8 @@ import {
   learners,
 } from "@aivo/db";
 import { authenticateRequest } from "../auth.js";
+import { requireLearnerAccess } from "../lib/learner-access.js";
+import { emitEngagementAudit } from "../lib/audit.js";
 
 /**
  * Resolve the canonical `learners.id` for a request.
@@ -120,15 +122,12 @@ export function registerQuestRoutes(
       if (!claims) return;
 
       const { learnerId: rawLearnerId } = request.params as { learnerId: string };
-      const resolvedLearnerId = await resolveLearnerId(db, rawLearnerId, claims.sub);
-      if (!resolvedLearnerId) {
-        // No learner record yet (e.g., parent viewing before learner is created)
-        return [];
-      }
+      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId);
+      if (!ownership) return;
       const progress = await db
         .select()
         .from(questProgress)
-        .where(eq(questProgress.learnerId, resolvedLearnerId));
+        .where(eq(questProgress.learnerId, ownership.learnerId));
 
       return progress;
     },
@@ -149,10 +148,9 @@ export function registerQuestRoutes(
         return (reply as any).status(400).send({ error: "learnerId and questId required" });
       }
 
-      const learnerId = await resolveLearnerId(db, rawLearnerId, claims.sub);
-      if (!learnerId) {
-        return (reply as any).status(404).send({ error: "learner_not_found" });
-      }
+      const ownership = await requireLearnerAccess(db, reply, claims, rawLearnerId);
+      if (!ownership) return;
+      const learnerId = ownership.learnerId;
 
       const [quest] = await db.select().from(quests).where(eq(quests.id, questId));
       if (!quest) {
@@ -175,6 +173,17 @@ export function registerQuestRoutes(
         .insert(questProgress)
         .values({ learnerId, questId, status: "IN_PROGRESS" })
         .returning();
+
+      await emitEngagementAudit({
+        db,
+        request,
+        eventType: "QUEST_STARTED",
+        tenantId: ownership.tenantId,
+        learnerId,
+        resourceId: progress.id,
+        resourceType: "quest_progress",
+        details: { questId, worldKey: quest.worldKey, chapterNumber: quest.chapterNumber },
+      });
 
       return { progress, quest };
     },
@@ -286,6 +295,24 @@ export function registerQuestRoutes(
           referenceId: questId,
         });
       }
+
+      await emitEngagementAudit({
+        db,
+        request,
+        eventType: "QUEST_COMPLETED",
+        tenantId,
+        learnerId,
+        resourceId: questId,
+        resourceType: "quest_progress",
+        details: {
+          questId,
+          worldKey: quest.worldKey,
+          chapterNumber: quest.chapterNumber,
+          score,
+          xpAwarded: xpAmount,
+          coinAwarded: coinAmount,
+        },
+      });
 
       return {
         completed: true,

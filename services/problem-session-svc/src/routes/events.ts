@@ -4,13 +4,18 @@ import {
   type ProblemSessionStore,
 } from "../services/problem-session-store.js";
 import { isLearningEventType } from "@aivo/events";
+import { requireSessionAccess } from "../lib/learner-access.js";
 
 interface AppendEventBody {
   eventType: string;
   payload?: Record<string, unknown>;
 }
 
-export function registerEventRoutes(app: FastifyInstance, store: ProblemSessionStore): void {
+export function registerEventRoutes(
+  app: FastifyInstance,
+  store: ProblemSessionStore,
+  db: any | null | undefined = null,
+): void {
   app.post<{
     Params: { id: string };
     Body: AppendEventBody;
@@ -22,6 +27,12 @@ export function registerEventRoutes(app: FastifyInstance, store: ProblemSessionS
     if (!isLearningEventType(body.eventType)) {
       return reply.code(400).send({ error: `Unknown eventType: ${body.eventType}` });
     }
+    // Resolve the session first so we know which learner/tenant it belongs to,
+    // then assert the caller is permitted to write to it. A 401/403/404/503 is
+    // emitted by the helper as appropriate.
+    const session = await store.getSession(request.params.id);
+    const ownership = await requireSessionAccess(db, request, reply, session);
+    if (!ownership) return;
     try {
       const event = await store.appendEvent({
         problemSessionId: request.params.id,

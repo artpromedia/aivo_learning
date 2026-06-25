@@ -459,9 +459,9 @@ export function pickActivity(
 }
 
 /** Suggest a regulation break activity based on dysregulation profile. */
-export function suggestRegulationBreak(profile: SensoryProfileType): DapeActivity {
+export function suggestRegulationBreak(profile: SensoryProfileType, seed = Date.now()): DapeActivity {
   const candidates = DAPE_LIBRARY.filter(
     (a) => a.regulationFor === profile || a.regulationFor === "any",
   );
-  return candidates[Math.floor(Math.random() * candidates.length)];
+  return candidates[Math.abs(seed) % candidates.length];
 }

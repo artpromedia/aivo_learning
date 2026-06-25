@@ -13,6 +13,8 @@
  * daily quota (429 on exceedance) and are audited.
  */
 import type { FastifyInstance } from "fastify";
+import { eq } from "drizzle-orm";
+import { learners } from "@aivo/db";
 import { catalogForScope, getReport, scopeAllows } from "../registry/index.js";
 import { resolveCallerScope } from "../scope.js";
 import { prepareRun, executeRun } from "../runners/engine.js";
@@ -34,7 +36,12 @@ function isVerifiedRecipient(email: string, allowedDomainsKnown: Set<string>): b
   return allowedDomainsKnown.has(email.toLowerCase());
 }
 
-export function registerReportRoutes(app: FastifyInstance): void {
+export interface ReportRouteDeps {
+  /** Drizzle handle for learner-tenant ownership lookup on /api/reports/request. */
+  db?: { select: (...args: never[]) => unknown };
+}
+
+export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps = {}): void {
   const store = getStore();
 
   // ── Catalog ───────────────────────────────────────────────────────────
@@ -145,6 +152,23 @@ export function registerReportRoutes(app: FastifyInstance): void {
     }
     const def = getReport(body.type);
     if (!def) return reply.code(404).send({ error: "Report not found" });
+
+    // Cross-scope guard: the learner the report targets must belong to a
+    // tenant in caller.allowedTenantIds (platform admins span everything).
+    // Without this a district admin could request a learner-scoped report
+    // for a learner in another district by passing the id in the body.
+    if (deps.db && caller.scope !== "platform") {
+      const [learner] = (await (deps.db as any)
+        .select({ tenantId: learners.tenantId })
+        .from(learners)
+        .where(eq(learners.id, body.learnerId))) as Array<{ tenantId: string }>;
+      if (!learner) {
+        return reply.code(404).send({ error: "Learner not found" });
+      }
+      if (!caller.allowedTenantIds.includes(learner.tenantId)) {
+        return reply.code(403).send({ error: "Learner outside caller scope" });
+      }
+    }
 
     const input = {
       def,

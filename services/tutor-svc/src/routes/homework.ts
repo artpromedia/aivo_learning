@@ -4,6 +4,7 @@ import { homeworkAssignments, homeworkSessions, tutorSubscriptions, learners } f
 import { verifyJWT, JWTPayload } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
 import { getActiveCurriculumFocus } from "./curriculum.js";
+import { emitTutorAudit } from "../lib/audit.js";
 import {
   tutorsHomeworkUploadSchema,
   getTutorsHomeworkLearnerByLearnerIdSchema,
@@ -398,6 +399,26 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           })
           .returning();
 
+        const [learnerTenantRow] = await db
+          .select({ tenantId: learners.tenantId })
+          .from(learners)
+          .where(eq(learners.id, learnerId));
+        await emitTutorAudit({
+          db,
+          request,
+          eventType: "TUTOR_HOMEWORK_SUBMITTED",
+          tenantId: learnerTenantRow?.tenantId ?? null,
+          learnerId,
+          sessionId: null,
+          details: {
+            assignmentId: assignment.id,
+            subject: assignment.subject,
+            detectedSubject,
+            problemCount: rawProblems.length,
+            status: finalStatus,
+          },
+        });
+
         return {
           assignment: {
             id: assignment.id,
@@ -527,21 +548,29 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         .where(eq(homeworkAssignments.id, assignmentId));
 
       // Sprint 02: fire-and-forget problem-session ledger record (flag-gated).
-      if (problemSessionLedgerEnabled()) {
-        const [tenantRow] = await db
-          .select({ tenantId: learners.tenantId })
-          .from(learners)
-          .where(eq(learners.id, learnerId));
-        if (tenantRow?.tenantId) {
-          void recordHomeworkProblemSession({
-            tenantId: tenantRow.tenantId,
-            learnerId,
-            sessionId: session.id,
-            subject: assignment.subject,
-            tutorSku,
-          });
-        }
+      const [learnerTenantRow] = await db
+        .select({ tenantId: learners.tenantId })
+        .from(learners)
+        .where(eq(learners.id, learnerId));
+      if (problemSessionLedgerEnabled() && learnerTenantRow?.tenantId) {
+        void recordHomeworkProblemSession({
+          tenantId: learnerTenantRow.tenantId,
+          learnerId,
+          sessionId: session.id,
+          subject: assignment.subject,
+          tutorSku,
+        });
       }
+
+      await emitTutorAudit({
+        db,
+        request,
+        eventType: "TUTOR_HOMEWORK_SESSION_STARTED",
+        tenantId: learnerTenantRow?.tenantId ?? null,
+        learnerId,
+        sessionId: session.id,
+        details: { assignmentId, tutorSku, subject: assignment.subject },
+      });
 
       return {
         sessionId: session.id,
@@ -729,6 +758,20 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           .set({ messages: existingMessages })
           .where(eq(homeworkSessions.id, sessionId));
 
+        const [hwLearnerTenant] = await db
+          .select({ tenantId: learners.tenantId })
+          .from(learners)
+          .where(eq(learners.id, session.learnerId));
+        await emitTutorAudit({
+          db,
+          request,
+          eventType: "TUTOR_HOMEWORK_HINT_REQUESTED",
+          tenantId: hwLearnerTenant?.tenantId ?? null,
+          learnerId: session.learnerId,
+          sessionId,
+          details: { messageCount: existingMessages.length, model: data.model },
+        });
+
         return {
           response: data.response,
           model: data.model,
@@ -794,6 +837,26 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
 
       const subject = assignment?.subject || "general";
       await writeMasteryUpdate(session.learnerId, subject, quality, completed);
+
+      const [hwCompleteTenant] = await db
+        .select({ tenantId: learners.tenantId })
+        .from(learners)
+        .where(eq(learners.id, session.learnerId));
+      await emitTutorAudit({
+        db,
+        request,
+        eventType: "TUTOR_HOMEWORK_SESSION_COMPLETED",
+        tenantId: hwCompleteTenant?.tenantId ?? null,
+        learnerId: session.learnerId,
+        sessionId,
+        details: {
+          assignmentId: session.homeworkAssignmentId,
+          durationSeconds,
+          problemsAttempted: attempted,
+          problemsCompleted: completed,
+          completionQuality,
+        },
+      });
 
       return {
         status: "completed",

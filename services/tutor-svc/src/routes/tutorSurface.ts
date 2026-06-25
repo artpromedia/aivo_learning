@@ -22,6 +22,7 @@ import { planSession, TutorPolicyError, type LearnerContext } from "@aivo/tutor-
 import { getTutorDefinition } from "../modes/registry.js";
 import { getStarterContentPack } from "../content-packs/index.js";
 import { buildTutorSurfaceBeats } from "../lib/tutorSurfaceResponseNormalizer.js";
+import { isServiceCaller, loadAuthorizedLearner } from "../lib/scope.js";
 
 interface SurfaceBeatsBody {
   learnerId: string;
@@ -36,7 +37,7 @@ interface SurfaceBeatsBody {
   gradeBand?: string;
 }
 
-export function registerTutorSurfaceRoutes(app: FastifyInstance): void {
+export function registerTutorSurfaceRoutes(app: FastifyInstance, db: any): void {
   app.post<{ Params: { tutorKey: string }; Body: SurfaceBeatsBody }>(
     "/api/tutor/:tutorKey/surface-beats",
     async (
@@ -51,6 +52,14 @@ export function registerTutorSurfaceRoutes(app: FastifyInstance): void {
       const body = req.body ?? ({} as SurfaceBeatsBody);
       if (!body.learnerId) {
         return reply.code(400).send({ error: "learnerId is required" });
+      }
+
+      // Scope gate: service-token callers (BFF) pass; human callers must own
+      // the learner. Without this, any authenticated user could request a
+      // personalized plan for any learnerId.
+      if (!isServiceCaller(req)) {
+        const authedLearner = await loadAuthorizedLearner(db, req, reply, body.learnerId);
+        if (!authedLearner) return;
       }
 
       const contentPack = body.contentPack ?? getStarterContentPack(tutorKey);

@@ -73,7 +73,7 @@ export default function TeacherStudentsPage() {
       <div className="mt-4">
         {students.status === "loading" && <Loading label={tc("states.loading")} />}
         {students.status === "error" && (
-          <ErrorState title={t("errorTitle")} onRetry={students.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />
+          <ErrorState title={t("errorTitle")} onRetry={students.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
         )}
         {students.status === "success" && rows.length === 0 && <EmptyState title={t("empty")} body={t("emptyBody")} variant="compact" />}
         {students.status === "success" && rows.length > 0 && (

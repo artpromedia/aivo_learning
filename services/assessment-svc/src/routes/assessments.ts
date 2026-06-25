@@ -1,5 +1,5 @@
 import { FastifyInstance } from "fastify";
-import { assessmentAttempts, assessmentResponses } from "@aivo/db";
+import { assessmentAttempts, assessmentResponses, learners } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { eq } from "drizzle-orm";
 
@@ -11,6 +11,30 @@ async function authenticate(req: any, reply: any) {
   } catch {
     return reply.status(401).send({ error: "Invalid token" });
   }
+}
+
+async function loadLearner(db: any, learnerId: string) {
+  let [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
+  if (!learner) {
+    [learner] = await db.select().from(learners).where(eq(learners.userId, learnerId)).limit(1);
+  }
+  return learner ?? null;
+}
+
+// Mirrors learner-profile.ts:62-66 — caller is authorized for the learner when
+// they are the learner themselves, the parent of record, in the learner's
+// tenant as teacher/therapist/admin, or a platform admin.
+function checkAccess(user: any, learner: any): boolean {
+  if (!user || !learner) return false;
+  if (user.role === "PLATFORM_ADMIN") return true;
+  if (user.role === "LEARNER") return user.sub === learner.userId;
+  if (user.role === "PARENT") return learner.parentId === user.sub;
+  if (user.tenantId && learner.tenantId && user.tenantId === learner.tenantId) {
+    return ["TEACHER", "THERAPIST", "CAREGIVER", "DISTRICT_ADMIN", "SPED_LEAD"].includes(
+      String(user.role),
+    );
+  }
+  return false;
 }
 
 export async function registerAssessmentRoutes(app: FastifyInstance) {
@@ -149,13 +173,19 @@ export async function registerAssessmentRoutes(app: FastifyInstance) {
       schema: { tags: ["Assessments"], security: [{ bearerAuth: [] }] },
       preHandler: authenticate,
     },
-    async (req) => {
+    async (req, reply) => {
       const db = (app as any).db;
+      const user = (req as any).user;
       const { learnerId } = req.params as any;
+      const learner = await loadLearner(db, learnerId);
+      if (!learner) return reply.status(404).send({ error: "Learner not found" });
+      if (!checkAccess(user, learner)) {
+        return reply.status(403).send({ error: "Access denied" });
+      }
       return db
         .select()
         .from(assessmentAttempts)
-        .where(eq(assessmentAttempts.learnerId, learnerId));
+        .where(eq(assessmentAttempts.learnerId, learner.id));
     },
   );
 }

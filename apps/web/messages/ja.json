@@ -66,7 +66,12 @@
       "passwordError": "パスワードが正しくないようです。もう一度お試しください。",
       "sso": "学校または学区の SSO で続行",
       "secure": "AIVO による安全なサインイン。情報は暗号化され、常に保護されています。",
-      "adminLink": "教職員または管理者の方は AIVO Admin にサインイン"
+      "adminLink": "教職員または管理者の方は AIVO Admin にサインイン",
+      "errors": {
+        "login_failed": "Sign in didn't work. Check your email or password and try again.",
+        "missing_credentials": "Please enter your email and password.",
+        "identity_unconfigured": "Sign in is temporarily unavailable. Please try again later."
+      }
     },
     "roles": {
       "parent": "保護者",
@@ -83,7 +88,8 @@
       "addProfile": "プロフィールを追加",
       "encourage": "きみならできる！🌟",
       "encourageBody": "あせらなくて大丈夫。きみの学びと成長をここで応援しているよ。",
-      "clear": "消す"
+      "clear": "消す",
+      "badPin": "That PIN didn't work. Try again."
     },
     "pin": {
       "createTitle": "{name} の PIN を作成",
@@ -93,6 +99,51 @@
       "mismatch": "一致しませんでした——もう一度試そう。",
       "doneTitle": "{name}、準備完了！🎉",
       "enterStage": "学習ステージに入る"
+    },
+    "forgot": {
+      "error": "We couldn't send that reset email. Please try again."
+    },
+    "signup": {
+      "incomplete": "Please fill in your name, email, and a password (at least 8 characters).",
+      "error": "We couldn't create your account. Please try again.",
+      "teacherRole": "Teacher",
+      "teacherRoleSub": "For classroom teachers and instructors.",
+      "schoolAdminRole": "School admin",
+      "schoolAdminRoleSub": "For principals and school leadership.",
+      "districtAdminRole": "District admin",
+      "districtAdminRoleSub": "For district-level administrators."
+    },
+    "verify": {
+      "checkInboxTitle": "Check your inbox",
+      "checkInboxBody": "We sent a verification link to your email. Click it to finish setting up your account.",
+      "checkInboxBodyWith": "We sent a verification link to {email}. Click it to finish setting up your account.",
+      "resend": "Resend the email",
+      "resent": "Email sent — check your inbox",
+      "verifyingTitle": "Verifying…",
+      "verifyingBody": "Hang on — we're confirming your email.",
+      "successTitle": "You're verified!",
+      "successBody": "Your email is confirmed. You can sign in now.",
+      "signinCta": "Go to sign in",
+      "errorTitle": "That link didn't work",
+      "invalid": "The verification link is invalid or expired.",
+      "network": "Could not reach the verification service. Please try again.",
+      "back": "Back to sign in"
+    },
+    "reset": {
+      "title": "Set a new password",
+      "subtitle": "Choose a strong password you don't use anywhere else.",
+      "password": "New password",
+      "confirm": "Confirm new password",
+      "mismatch": "Those passwords don't match.",
+      "weak": "Choose at least 8 characters.",
+      "submit": "Update password",
+      "successTitle": "Password updated",
+      "successBody": "Your password has been changed. Sign in with your new password.",
+      "signinCta": "Go to sign in",
+      "invalid": "The reset link is invalid or expired. Request a new one.",
+      "noToken": "This page needs a reset link from your email.",
+      "error": "We couldn't update your password. Please try again.",
+      "back": "Back to sign in"
     }
   },
   "onboarding": {
@@ -2992,6 +3043,14 @@
           "reply": "絵に「まちがい」なんてありませんよ——アートはあなたのアイデアそのものです。好きな形と色から始めて、それがどこへ連れて行ってくれるか見てみましょう。"
         }
       }
+    }
+  },
+  "team": {
+    "accept": {
+      "actionError": "We couldn't complete that. Please try again."
+    },
+    "hub": {
+      "invalidEmail": "Please enter a valid email address."
     }
   }
 }

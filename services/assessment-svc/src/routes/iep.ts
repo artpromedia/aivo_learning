@@ -1,7 +1,15 @@
 import { FastifyInstance } from "fastify";
-import { iepDocuments, iepProfiles, iepGoals, learners, learnerFunctioningLevels } from "@aivo/db";
+import {
+  iepDocuments,
+  iepProfiles,
+  iepGoals,
+  learners,
+  learnerFunctioningLevels,
+  learnerTeachers,
+  learnerTherapists,
+} from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { scanUploadOrReject } from "../lib/av-scan.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
@@ -98,6 +106,57 @@ async function authenticate(req: any, reply: any) {
   }
 }
 
+async function loadLearner(db: any, learnerId: string) {
+  if (typeof learnerId !== "string") return null;
+  let [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
+  if (!learner) {
+    [learner] = await db.select().from(learners).where(eq(learners.userId, learnerId)).limit(1);
+  }
+  return learner ?? null;
+}
+
+// IEP data is FERPA/IDEA-protected. Allow read/write only by the learner's
+// parent of record, accepted teachers/therapists for that learner, district
+// admins / SPED leads in the learner's tenant, or platform admin.
+async function checkIepAccess(db: any, user: any, learner: any): Promise<boolean> {
+  if (!user || !learner) return false;
+  if (user.role === "PLATFORM_ADMIN") return true;
+  if (user.role === "PARENT") return learner.parentId === user.sub;
+  if (user.role === "LEARNER") return learner.userId === user.sub;
+  if (user.tenantId && user.tenantId === learner.tenantId) {
+    if (user.role === "DISTRICT_ADMIN" || user.role === "SPED_LEAD") return true;
+    if (user.role === "TEACHER") {
+      const rows = await db
+        .select({ id: learnerTeachers.id })
+        .from(learnerTeachers)
+        .where(
+          and(
+            eq(learnerTeachers.learnerId, learner.id),
+            eq(learnerTeachers.teacherUserId, user.sub),
+            eq(learnerTeachers.status, "ACCEPTED"),
+          ),
+        )
+        .limit(1);
+      return rows.length > 0;
+    }
+    if (user.role === "THERAPIST") {
+      const rows = await db
+        .select({ id: learnerTherapists.id })
+        .from(learnerTherapists)
+        .where(
+          and(
+            eq(learnerTherapists.learnerId, learner.id),
+            eq(learnerTherapists.therapistUserId, user.sub),
+            eq(learnerTherapists.status, "ACCEPTED"),
+          ),
+        )
+        .limit(1);
+      return rows.length > 0;
+    }
+  }
+  return false;
+}
+
 export async function registerIepRoutes(app: FastifyInstance) {
   app.post(
     "/api/iep/upload",
@@ -118,9 +177,15 @@ export async function registerIepRoutes(app: FastifyInstance) {
       },
       preHandler: authenticate,
     },
-    async (req) => {
+    async (req, reply) => {
       const db = (app as any).db;
+      const user = (req as any).user;
       const body = req.body as any;
+      const learner = await loadLearner(db, body.learnerId);
+      if (!learner) return reply.status(404).send({ error: "Learner not found" });
+      if (!(await checkIepAccess(db, user, learner))) {
+        return reply.status(403).send({ error: "Access denied" });
+      }
 
       const [doc] = await db
         .insert(iepDocuments)
@@ -206,9 +271,15 @@ export async function registerIepRoutes(app: FastifyInstance) {
       },
       preHandler: authenticate,
     },
-    async (req) => {
+    async (req, reply) => {
       const db = (app as any).db;
+      const user = (req as any).user;
       const body = req.body as { learnerId: string; documentText: string; fileName?: string };
+      const learner = await loadLearner(db, body.learnerId);
+      if (!learner) return reply.status(404).send({ error: "Learner not found" });
+      if (!(await checkIepAccess(db, user, learner))) {
+        return reply.status(403).send({ error: "Access denied" });
+      }
 
       let parsedData: any;
       try {
@@ -305,19 +376,25 @@ export async function registerIepRoutes(app: FastifyInstance) {
       schema: { tags: ["IEP"], security: [{ bearerAuth: [] }] },
       preHandler: authenticate,
     },
-    async (req) => {
+    async (req, reply) => {
       const db = (app as any).db;
+      const user = (req as any).user;
       const { learnerId } = req.params as any;
+      const learner = await loadLearner(db, learnerId);
+      if (!learner) return reply.status(404).send({ error: "Learner not found" });
+      if (!(await checkIepAccess(db, user, learner))) {
+        return reply.status(403).send({ error: "Access denied" });
+      }
 
       const profiles = await db
         .select()
         .from(iepProfiles)
-        .where(eq(iepProfiles.learnerId, learnerId));
-      const goals = await db.select().from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
+        .where(eq(iepProfiles.learnerId, learner.id));
+      const goals = await db.select().from(iepGoals).where(eq(iepGoals.learnerId, learner.id));
       const documents = await db
         .select()
         .from(iepDocuments)
-        .where(eq(iepDocuments.learnerId, learnerId));
+        .where(eq(iepDocuments.learnerId, learner.id));
 
       return { profiles, goals, documents };
     },
@@ -354,11 +431,15 @@ export async function registerIepRoutes(app: FastifyInstance) {
     },
     async (req, reply) => {
       const db = (app as any).db;
+      const user = (req as any).user;
       const { learnerId } = req.params as { learnerId: string };
       const { format = "json" } = (req.query as { format?: "json" | "md" | "html" }) ?? {};
 
       const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId));
       if (!learner) return reply.status(404).send({ error: "Learner not found" });
+      if (!(await checkIepAccess(db, user, learner))) {
+        return reply.status(403).send({ error: "Access denied" });
+      }
 
       const profilesRows = await db
         .select()
@@ -509,6 +590,12 @@ export async function registerIepRoutes(app: FastifyInstance) {
       }
       if (fileBuffer.length === 0) {
         return reply.status(400).send({ error: "Empty PDF." });
+      }
+
+      const learner = await loadLearner(db, learnerId);
+      if (!learner) return reply.status(404).send({ error: "Learner not found" });
+      if (!(await checkIepAccess(db, (req as any).user, learner))) {
+        return reply.status(403).send({ error: "Access denied" });
       }
 
       // ── Upload hardening (Sprint C-10, Decision D6) ───────────────────────

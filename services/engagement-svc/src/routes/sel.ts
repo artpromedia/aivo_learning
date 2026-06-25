@@ -2,6 +2,7 @@ import { FastifyInstance } from "fastify";
 import { eq, desc } from "drizzle-orm";
 import { selCheckins, breakActivities } from "@aivo/db";
 import { authenticateRequest, requireSelfOrRole } from "../auth.js";
+import { emitEngagementAudit } from "../lib/audit.js";
 import {
   selCheckinSchema,
   getSelCheckinsByLearnerIdSchema,
@@ -236,6 +237,17 @@ export function registerSelRoutes(
       })
       .returning();
 
+    await emitEngagementAudit({
+      db,
+      request,
+      eventType: "SEL_CHECKIN_RECORDED",
+      tenantId: claims.tenantId ?? null,
+      learnerId: body.learnerId,
+      resourceId: checkin.id,
+      resourceType: "sel_checkin",
+      details: { emotion: body.emotion, intensity: body.intensity ?? 3 },
+    });
+
     const exercises = GUIDED_EXERCISES[body.emotion] || GUIDED_EXERCISES["okay"];
 
     return { checkin, suggestedExercises: exercises };
@@ -327,6 +339,21 @@ export function registerSelRoutes(
         xpAwarded: 5,
       })
       .returning();
+
+    await emitEngagementAudit({
+      db,
+      request,
+      eventType: "BREAK_LOGGED",
+      tenantId: claims.tenantId ?? null,
+      learnerId: body.learnerId,
+      resourceId: activity.id,
+      resourceType: "break_activity",
+      details: {
+        activityType: body.activityType,
+        durationSeconds: body.durationSeconds ?? 0,
+        trigger: body.trigger ?? null,
+      },
+    });
 
     return activity;
   });

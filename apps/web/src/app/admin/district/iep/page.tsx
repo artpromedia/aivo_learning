@@ -87,7 +87,6 @@ export default function DistrictIepPage() {
         <ErrorState
           onRetry={sum.reload}
           retryLabel={tc("actions.tryAgain")}
-          onGetHelp={() => undefined}
           helpLabel={tc("actions.getHelp")}
         />
       )}
@@ -112,7 +111,6 @@ export default function DistrictIepPage() {
           <ErrorState
             onRetry={lrn.reload}
             retryLabel={tc("actions.tryAgain")}
-            onGetHelp={() => undefined}
             helpLabel={tc("actions.getHelp")}
           />
         )}
@@ -176,7 +174,6 @@ export default function DistrictIepPage() {
           <ErrorState
             onRetry={ev.reload}
             retryLabel={tc("actions.tryAgain")}
-            onGetHelp={() => undefined}
             helpLabel={tc("actions.getHelp")}
           />
         )}

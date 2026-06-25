@@ -51,6 +51,7 @@ import {
 } from "../lib/learnerContext.js";
 import { getStarterContentPack } from "../content-packs/index.js";
 import { ConsentError, verifyTutorConsent } from "../lib/familyConsent.js";
+import { isServiceCaller, loadAuthorizedLearner } from "../lib/scope.js";
 import {
   getTutorsSchema,
   getTutorsByTutorKeySchema,
@@ -114,7 +115,7 @@ interface PlanResponse extends SessionPlan {
   contentPackSource: "request" | "authored" | "starter";
 }
 
-export function registerTutorSessionRoutes(app: FastifyInstance): void {
+export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void {
   // ── GET /api/tutors ────────────────────────────────────────────────
   // Lightweight catalog endpoint so the UI / admin can verify which
   // tutors the runtime knows about and what they support.
@@ -166,6 +167,17 @@ export function registerTutorSessionRoutes(app: FastifyInstance): void {
       const body: PlanBody = req.body ?? {};
       if (!body.learnerId) {
         return reply.code(400).send({ error: "learnerId is required" });
+      }
+
+      // Scope gate: service-token callers (BFF, ai-svc) pass through with
+      // their declared body.tenantId. Human callers must own the learner;
+      // we ignore body.tenantId in their case and use the learner's own
+      // tenantId so a caller cannot smuggle a foreign tenant into
+      // verifyTutorConsent below.
+      if (!isServiceCaller(req)) {
+        const authedLearner = await loadAuthorizedLearner(db, req, reply, body.learnerId);
+        if (!authedLearner) return;
+        body.tenantId = authedLearner.tenantId;
       }
 
       // Remediation Sprint 05: the tutor's AUTHORED seeded pack

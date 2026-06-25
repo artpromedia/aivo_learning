@@ -2,6 +2,7 @@ import { FastifyInstance } from "fastify";
 import { eq, and, desc } from "drizzle-orm";
 import { iepGoals, brainStates, learnerTherapists, lessonSessions, learnerMilestones, learners, learnerStreaks, parentAssessments, learnerCaregivers } from "@aivo/db";
 import { authenticateRequest, verifyParentOwnership } from "../auth.js";
+import { emitFamilyAudit } from "../lib/audit.js";
 import {
   getLearnersByLearnerIdReportsSchema,
   getLearnersByLearnerIdRecommendationsSchema,
@@ -196,6 +197,16 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     await db.update(learnerCaregivers)
       .set({ status: accept ? "ACCEPTED" : "DECLINED", acceptedAt: accept ? new Date() : null, caregiverUserId: accept ? claims.sub : null })
       .where(eq(learnerCaregivers.id, inv.id));
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "CAREGIVER_INVITE_RESPONDED",
+      tenantId: inv.tenantId ?? claims.tenantId ?? null,
+      learnerId: inv.learnerId,
+      resourceId: inv.id,
+      details: { accepted: accept, role: "caregiver" },
+      actor: { userId: claims.sub, role: claims.role ?? null },
+    });
     return { accepted: accept };
   });
 

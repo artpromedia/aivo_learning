@@ -800,26 +800,28 @@ function BillingTab({ tenantId, name }: { tenantId: string; name: string }) {
 
   if (billing.status === "loading") return <div className="max-w-[780px]"><Loading label={tc("states.loading")} /></div>;
   if (billing.status === "error" || !billing.data) {
-    return <div className="max-w-[780px]"><ErrorState onRetry={billing.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} /></div>;
+    return <div className="max-w-[780px]"><ErrorState onRetry={billing.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} /></div>;
   }
   const b = billing.data;
 
   return (
     <div className="flex max-w-[780px] flex-col gap-4">
       {view === "overview" && <BillingOverview b={b} name={name} go={setView} tenantId={tenantId} />}
-      {view === "manage" && <ManagePlan back={() => setView("overview")} />}
+      {view === "manage" && <ManagePlan tenantId={tenantId} back={() => setView("overview")} />}
       {view === "invoices" && <InvoicesView tenantId={tenantId} back={() => setView("overview")} />}
       {view === "cancel" && <CancelFlow name={name} tenantId={tenantId} back={() => setView("overview")} onCancelled={() => setView("cancelled")} />}
-      {view === "cancelled" && <CancelledCard b={b} name={name} onReactivate={() => setView("overview")} />}
+      {view === "cancelled" && <CancelledCard b={b} name={name} tenantId={tenantId} onReactivate={() => setView("overview")} />}
     </div>
   );
 }
 
 function BillingOverview({ b, name, go, tenantId }: { b: BillingState; name: string; go: (v: BillingView) => void; tenantId: string }) {
   const t = useTranslations("parent.settings.billing");
+  const tc = useTranslations("common");
   const { toast } = useToast();
   const pm = b.paymentMethod;
   const pastDue = b.status === "past_due" || (pm ? !pm.valid : false);
+  const recent = useResult(() => api.listInvoices(tenantId), [tenantId]);
 
   return (
     <>
@@ -872,15 +874,20 @@ function BillingOverview({ b, name, go, tenantId }: { b: BillingState; name: str
       {/* billing history */}
       <Panel>
         <div className="mb-1 font-heading text-[15px] font-bold text-ink">{t("historyTitle")}</div>
-        {["May 1, 2025", "Apr 1, 2025", "Mar 1, 2025"].map((d, i) => (
-          <div key={d} className={cn("flex items-center justify-between py-2.5", i < 2 && "border-b border-subtle")}>
-            <div className="text-[13px] font-bold text-ink">{d} · {t("planName")}</div>
-            <div className="flex items-center gap-3">
-              <span className="text-[13px] font-extrabold text-ink">$19.00</span>
-              <button type="button" onClick={() => downloadPdf(`receipt-${d}.pdf`, "AIVO Receipt", [d, "AIVO Family Plan", "$19.00"])} className="text-[12.5px] font-extrabold text-primary hover:underline">{t("receipt")}</button>
+        {recent.status === "loading" && <div className="py-3"><Loading label={tc("states.loading")} card={false} /></div>}
+        {recent.status === "error" && <div className="py-3"><ErrorState onRetry={recent.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} /></div>}
+        {recent.status === "success" && recent.data!.slice(0, 3).map((inv, i, arr) => {
+          const d = formatDate(inv.date);
+          return (
+            <div key={inv.id} className={cn("flex items-center justify-between py-2.5", i < arr.length - 1 && "border-b border-subtle")}>
+              <div className="text-[13px] font-bold text-ink">{d} · {t("planName")}</div>
+              <div className="flex items-center gap-3">
+                <span className="text-[13px] font-extrabold text-ink">{inv.amount}</span>
+                <button type="button" onClick={() => downloadPdf(`receipt-${d}.pdf`, "AIVO Receipt", [d, "AIVO Family Plan", inv.amount])} className="text-[12.5px] font-extrabold text-primary hover:underline">{t("receipt")}</button>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </Panel>
 
       {/* cancel */}
@@ -897,7 +904,7 @@ function BillingOverview({ b, name, go, tenantId }: { b: BillingState; name: str
   );
 }
 
-function ManagePlan({ back }: { back: () => void }) {
+function ManagePlan({ tenantId, back }: { tenantId: string; back: () => void }) {
   const t = useTranslations("parent.settings.billing");
   const tc = useTranslations("common");
   const { toast } = useToast();
@@ -919,7 +926,7 @@ function ManagePlan({ back }: { back: () => void }) {
       </div>
 
       {plans.status === "loading" && <Loading label={tc("states.loading")} />}
-      {plans.status === "error" && <ErrorState onRetry={plans.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />}
+      {plans.status === "error" && <ErrorState onRetry={plans.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />}
       {plans.status === "success" && (
         <div className="grid gap-3 md:grid-cols-3">
           {plans.data!.map((p) => {
@@ -940,7 +947,7 @@ function ManagePlan({ back }: { back: () => void }) {
                 <button
                   type="button"
                   disabled={p.current}
-                  onClick={() => api.changePlan("family", p.id).then(() => toast(t("planChanged"), { tone: "success" }))}
+                  onClick={() => api.changePlan(tenantId, p.id).then(() => toast(t("planChanged"), { tone: "success" }))}
                   className={cn(
                     "w-full rounded-[11px] px-4 py-2.5 text-[13px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
                     p.current ? "cursor-default bg-surface text-muted-faint" : "bg-gradient-primary text-white shadow-purple",
@@ -981,7 +988,7 @@ function InvoicesView({ tenantId, back }: { tenantId: string; back: () => void }
           <span>{t("colDate")}</span><span>{t("colDesc")}</span><span>{t("colAmount")}</span><span>{t("colStatus")}</span><span />
         </div>
         {invoices.status === "loading" && <div className="py-3"><Loading label={tc("states.loading")} card={false} /></div>}
-        {invoices.status === "error" && <div className="py-3"><ErrorState onRetry={invoices.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} /></div>}
+        {invoices.status === "error" && <div className="py-3"><ErrorState onRetry={invoices.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} /></div>}
         {invoices.status === "success" && invoices.data!.map((inv) => (
           <div key={inv.id} className="grid grid-cols-[1.4fr_1.6fr_1fr_0.9fr_0.6fr] items-center gap-2.5 border-b border-subtle py-3 text-[13px] last:border-0">
             <span className="font-bold text-ink">{formatDate(inv.date)}</span>
@@ -1036,9 +1043,19 @@ function CancelFlow({ name, tenantId, back, onCancelled }: { name: string; tenan
   );
 }
 
-function CancelledCard({ b, name, onReactivate }: { b: BillingState; name: string; onReactivate: () => void }) {
+function CancelledCard({ b, name, tenantId, onReactivate }: { b: BillingState; name: string; tenantId: string; onReactivate: () => void }) {
   const t = useTranslations("parent.settings.billing");
+  const tc = useTranslations("common");
   const { toast } = useToast();
+  async function reactivate() {
+    const res = await api.reactivateSubscription(tenantId);
+    if (res.status === "success") {
+      toast(t("reactivatedToast"), { tone: "success" });
+      onReactivate();
+    } else {
+      toast(tc("states.errorTitle"), { tone: "error" });
+    }
+  }
   return (
     <div className="flex items-start gap-4 rounded-[18px] border-[1.5px] border-amber-200 bg-amber-50/60 p-[22px]">
       <span className="grid size-[42px] shrink-0 place-items-center rounded-xl bg-white">
@@ -1047,7 +1064,7 @@ function CancelledCard({ b, name, onReactivate }: { b: BillingState; name: strin
       <div className="flex-1">
         <div className="font-heading text-base font-bold text-ink">{t("cancelledTitle")}</div>
         <p className="mb-3.5 mt-1 text-[13px] leading-relaxed text-muted">{t("cancelledBody", { learner: name, date: formatDate(b.renewsAt) })}</p>
-        <button type="button" onClick={() => { toast(t("reactivatedToast"), { tone: "success" }); onReactivate(); }} className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-5 py-2.5 font-heading text-sm font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("reactivate")}</button>
+        <button type="button" onClick={reactivate} className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-5 py-2.5 font-heading text-sm font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("reactivate")}</button>
       </div>
     </div>
   );
@@ -1077,7 +1094,7 @@ function TeamTab({ learnerId, name }: { learnerId: string; name: string }) {
           </Link>
         </div>
         {team.status === "loading" && <Loading label={tc("states.loading")} />}
-        {team.status === "error" && <ErrorState onRetry={team.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />}
+        {team.status === "error" && <ErrorState onRetry={team.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />}
         {team.status === "success" && (
           <div className="flex flex-col gap-2.5">
             {team.data!.map((m, i) => {

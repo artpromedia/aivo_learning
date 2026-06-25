@@ -15,11 +15,12 @@ export default function AdminBillingPage() {
   const tv = useTranslations("admin");
   const tc = useTranslations("common");
   const rows = useResult(() => api.listAdminBilling(), []);
+  const kpiRes = useResult(() => api.getAdminBillingKpis(), []);
 
-  const kpis = [
-    { key: "mrr", value: "$428k", sub: t("mrrDelta"), color: "text-[#4317A6]", subColor: "text-emerald-600" },
-    { key: "arr", value: "$5.1M", sub: t("arrDelta"), color: "text-primary", subColor: "text-emerald-600" },
-    { key: "retention", value: "112%", sub: t("retentionSub"), color: "text-emerald-600", subColor: "text-muted-faint" },
+  const kpiMeta = [
+    { key: "mrr" as const, color: "text-[#4317A6]", subColor: "text-emerald-600" },
+    { key: "arr" as const, color: "text-primary", subColor: "text-emerald-600" },
+    { key: "retention" as const, color: "text-emerald-600", subColor: "text-muted-faint" },
   ];
 
   return (
@@ -28,17 +29,25 @@ export default function AdminBillingPage() {
       <p className="mb-5 text-sm text-muted-faint">{t("sub")}</p>
 
       <div className="mb-5 grid gap-4 sm:grid-cols-3">
-        {kpis.map((k) => (
-          <div key={k.key} className="rounded-[18px] border border-default bg-card p-[22px]">
-            <div className="text-[13px] font-bold text-muted-strong">{t(`kpi.${k.key}`)}</div>
-            <div className={`mt-1 font-heading text-[30px] font-bold ${k.color}`}>{k.value}</div>
-            <div className={`text-[12px] font-bold ${k.subColor}`}>{k.sub}</div>
-          </div>
-        ))}
+        {kpiMeta.map((k) => {
+          const value = kpiRes.status === "success" ? kpiRes.data![k.key] : kpiRes.status === "loading" ? "…" : "—";
+          const sub =
+            k.key === "mrr" && kpiRes.status === "success" ? kpiRes.data!.mrrDelta
+            : k.key === "arr" && kpiRes.status === "success" ? kpiRes.data!.arrDelta
+            : k.key === "retention" && kpiRes.status === "success" ? kpiRes.data!.retentionSub
+            : "";
+          return (
+            <div key={k.key} className="rounded-[18px] border border-default bg-card p-[22px]">
+              <div className="text-[13px] font-bold text-muted-strong">{t(`kpi.${k.key}`)}</div>
+              <div className={`mt-1 font-heading text-[30px] font-bold ${k.color}`}>{value}</div>
+              <div className={`text-[12px] font-bold ${k.subColor}`}>{sub}</div>
+            </div>
+          );
+        })}
       </div>
 
       {rows.status === "loading" && <Loading label={tc("states.loading")} />}
-      {rows.status === "error" && <ErrorState title={t("errorTitle")} onRetry={rows.reload} retryLabel={tc("actions.tryAgain")} onGetHelp={() => undefined} helpLabel={tc("actions.getHelp")} />}
+      {rows.status === "error" && <ErrorState title={t("errorTitle")} onRetry={rows.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />}
       {rows.status === "success" && rows.data!.length === 0 && <EmptyState title={tv("empty")} variant="compact" />}
       {rows.status === "success" && rows.data!.length > 0 && (
         <div className="overflow-hidden rounded-[18px] border border-default bg-card">

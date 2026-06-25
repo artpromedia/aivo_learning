@@ -32,6 +32,28 @@ describe("gateway factory + pricing", () => {
     expect(priceFor("in").currency).toBe("INR");
     expect(priceFor("ke").currency).toBe("KES");
   });
+  it("fails closed in production when gateway credentials are missing", async () => {
+    const env = process.env as Record<string, string | undefined>;
+    const originalEnv = env.NODE_ENV;
+    const originalStripe = env.STRIPE_SECRET_KEY;
+    const originalRazor = env.RAZORPAY_KEY_ID;
+    const originalMpesa = env.MPESA_CONSUMER_KEY;
+    try {
+      env.NODE_ENV = "production";
+      delete env.STRIPE_SECRET_KEY;
+      delete env.RAZORPAY_KEY_ID;
+      delete env.MPESA_CONSUMER_KEY;
+      const input = { intentId: "i1", amountCents: 1900, currency: "USD", plan: "family", idempotencyKey: "k1" };
+      await expect(gatewayForCountry("us").charge(input)).rejects.toThrow(/STRIPE_SECRET_KEY/);
+      await expect(gatewayForCountry("in").charge(input)).rejects.toThrow(/RAZORPAY_KEY_ID/);
+      await expect(gatewayForCountry("ke").charge(input)).rejects.toThrow(/MPESA_CONSUMER_KEY/);
+    } finally {
+      env.NODE_ENV = originalEnv;
+      if (originalStripe !== undefined) env.STRIPE_SECRET_KEY = originalStripe;
+      if (originalRazor !== undefined) env.RAZORPAY_KEY_ID = originalRazor;
+      if (originalMpesa !== undefined) env.MPESA_CONSUMER_KEY = originalMpesa;
+    }
+  });
 });
 
 describe("initiateCheckout", () => {
