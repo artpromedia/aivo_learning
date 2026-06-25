@@ -66,9 +66,9 @@ export default async function RequestStatusPage({ params }: { params: Promise<{ 
             </span>
           </div>
           <dl className="mt-5 grid gap-3 text-[14px] sm:grid-cols-2">
-            <div><dt className="font-bold text-[#8A82A0]">{t("subject")}</dt><dd className="text-[#1C1733]">{result.subject}</dd></div>
-            <div><dt className="font-bold text-[#8A82A0]">{t("submitted")}</dt><dd className="text-[#1C1733]">{formatDate(result.createdAt)}</dd></div>
-            <div className="sm:col-span-2"><dt className="font-bold text-[#8A82A0]">{t("message")}</dt><dd className="whitespace-pre-wrap text-[#3A3553]">{result.description}</dd></div>
+            <div><dt className="font-bold text-[#6B6485]">{t("subject")}</dt><dd className="text-[#1C1733]">{result.subject}</dd></div>
+            <div><dt className="font-bold text-[#6B6485]">{t("submitted")}</dt><dd className="text-[#1C1733]">{formatDate(result.createdAt)}</dd></div>
+            <div className="sm:col-span-2"><dt className="font-bold text-[#6B6485]">{t("message")}</dt><dd className="whitespace-pre-wrap text-[#3A3553]">{result.description}</dd></div>
           </dl>
         </div>
         <p className="mt-4 text-[14px] text-[#5B5470]">{t("note")}</p>

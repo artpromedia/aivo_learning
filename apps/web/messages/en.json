@@ -5922,66 +5922,6 @@
           }
         ]
       },
-      "help": {
-        "title": "Help Center",
-        "sub": "How can we help?",
-        "categories": [
-          {
-            "emoji": "🚀",
-            "title": "Getting started",
-            "body": "Set up your account, add a learner, and finish the assessment."
-          },
-          {
-            "emoji": "🧠",
-            "title": "Virtual Brain & tutors",
-            "body": "How profiles, tutors, and adaptive pacing work."
-          },
-          {
-            "emoji": "👪",
-            "title": "Families & care teams",
-            "body": "Invite caregivers, teachers, and therapists."
-          },
-          {
-            "emoji": "🏫",
-            "title": "Schools & districts",
-            "body": "Rostering, SSO, billing, and admin setup."
-          },
-          {
-            "emoji": "🔒",
-            "title": "Privacy & data",
-            "body": "Consent, exports, and deletion requests."
-          },
-          {
-            "emoji": "💳",
-            "title": "Billing & plans",
-            "body": "Trials, upgrades, invoices, and cancellation."
-          }
-        ],
-        "popular": "Popular questions",
-        "faqs": [
-          {
-            "q": "Is AIVO really free to start?",
-            "a": "Yes — every plan includes a 30-day free trial with no credit card required."
-          },
-          {
-            "q": "What ages is AIVO for?",
-            "a": "AIVO supports K–12 learners (ages 5–17), with functioning levels from grade-level academics to pre-symbolic interaction."
-          },
-          {
-            "q": "How is my child’s data protected?",
-            "a": "AIVO is designed for COPPA-aware, FERPA-aware, and SOC 2-aligned practices. You own your data and can export or delete it anytime."
-          },
-          {
-            "q": "Can teachers and parents share a learner?",
-            "a": "Yes. The parent owns the account and can invite teachers, therapists, and caregivers with scoped access."
-          },
-          {
-            "q": "Does AIVO replace my child’s IEP or therapist?",
-            "a": "No. AIVO works alongside the supports your child already receives — it never replaces them."
-          }
-        ],
-        "support": "Still stuck? support@aivolearning.com — we usually reply within a few hours."
-      },
       "accessibility": {
         "title": "Accessibility",
         "sub": "Built for every way of learning",

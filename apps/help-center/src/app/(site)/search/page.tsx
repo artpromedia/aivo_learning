@@ -44,7 +44,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             {results.map((r) => (
               <li key={r.slug}>
                 <Link href={`/articles/${r.slug}`} className="group block rounded-[14px] border border-[#EFEAF8] bg-white p-4 transition hover:border-[#E0D6F7] hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-                  <div className="flex items-center gap-2 text-[12px] font-bold text-[#8A82A0]">
+                  <div className="flex items-center gap-2 text-[12px] font-bold text-[#6B6485]">
                     <span className="text-primary">{r.categoryTitle}</span>
                     {r.updatedAt ? <span>· {r.updatedAt.slice(0, 10)}</span> : null}
                   </div>
@@ -85,7 +85,7 @@ function NoResults({ query, t, tc }: { query: string; t: Translator; tc: Transla
   return (
     <div className="mt-8">
       <div className="flex items-start gap-3 rounded-[16px] border border-[#EFEAF8] bg-[#FBFAFE] p-6">
-        <SearchX className="mt-0.5 size-6 shrink-0 text-[#9A93B4]" aria-hidden />
+        <SearchX className="mt-0.5 size-6 shrink-0 text-[#6B6485]" aria-hidden />
         <div>
           <h2 className="font-heading text-lg font-bold text-[#1C1733]">{t("noResultsTitle", { query })}</h2>
           <p className="mt-1 text-[15px] leading-relaxed text-[#5B5470]">{t("noResultsBody")}</p>

@@ -67,7 +67,7 @@ export function LanguageSwitcher({ variant = "light" }: { variant?: "light" | "g
                   l === active ? "font-bold text-primary" : "text-[#3A3553]"
                 }`}
               >
-                <span className="w-6 text-[11px] font-extrabold uppercase text-[#A8A2BC]">{l}</span>
+                <span className="w-6 text-[11px] font-extrabold uppercase text-[#6B6485]">{l}</span>
                 <span className="flex-1">{localeNames[l]}</span>
                 {l === active ? <Check className="size-4 text-primary" aria-hidden /> : null}
               </button>

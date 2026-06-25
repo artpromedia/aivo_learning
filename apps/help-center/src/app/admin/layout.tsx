@@ -26,7 +26,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             The help-center admin is limited to platform administrators, support content editors, and marketing content editors.
           </p>
           {session ? (
-            <p className="mt-3 text-[13px] text-[#8A82A0]">Signed in as <strong>{session.role}</strong> — this role doesn't have content-management access.</p>
+            <p className="mt-3 text-[13px] text-[#6B6485]">Signed in as <strong>{session.role}</strong> — this role doesn't have content-management access.</p>
           ) : (
             <a href={SIGNIN_URL} className="mt-5 inline-block rounded-pill bg-gradient-primary px-5 py-2.5 text-sm font-semibold text-white shadow-purple">Sign in</a>
           )}
@@ -63,7 +63,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                 <Plus className="size-4" aria-hidden /> New draft
               </Link>
             ) : null}
-            <span className="hidden text-[13px] font-semibold text-[#8A82A0] sm:inline">{session!.role}</span>
+            <span className="hidden text-[13px] font-semibold text-[#6B6485] sm:inline">{session!.role}</span>
             <Link href="/" className="text-[13px] font-bold text-[#5B5470] hover:text-primary">View site</Link>
           </div>
         </div>

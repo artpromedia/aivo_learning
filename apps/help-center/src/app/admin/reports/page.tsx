@@ -3,13 +3,13 @@ import Link from "next/link";
 import { CheckCircle2, AlertTriangle } from "lucide-react";
 import { buildIntegrityReport } from "@/lib/admin/reports";
 import { ARTICLE_REDIRECTS } from "@/content/redirects";
-import { readRecords } from "@/lib/store";
+import { readFeedback, readSearchFailures } from "@/lib/admin/metrics";
 import { FEEDBACK_REASONS } from "@/lib/feedback";
 
 export default async function ReportsPage() {
   const report = buildIntegrityReport();
-  const feedback = await readRecords<{ helpful: boolean; reason?: string; slug: string }>("help_feedback");
-  const noResult = await readRecords<{ query: string }>("help_search_failures");
+  const feedback = await readFeedback();
+  const noResult = await readSearchFailures();
 
   const helpful = feedback.filter((f) => f.helpful).length;
   const notHelpful = feedback.length - helpful;
@@ -21,7 +21,7 @@ export default async function ReportsPage() {
     <div className="rounded-[14px] border border-[#EFEAF8] bg-white p-5">
       <div className="mb-2 flex items-center gap-2 font-heading text-[15px] font-bold text-[#1C1733]">
         {items.length === 0 ? <CheckCircle2 className="size-4 text-[#15803D]" aria-hidden /> : <AlertTriangle className="size-4 text-[#B45309]" aria-hidden />}
-        {title} <span className="text-[#8A82A0]">({items.length})</span>
+        {title} <span className="text-[#6B6485]">({items.length})</span>
       </div>
       {items.length === 0 ? <p className="text-[14px] text-[#15803D]">{empty}</p> : <ul className="flex flex-col gap-1 text-[14px] text-[#5B5470]">{items.map((it, i) => <li key={i}>{it}</li>)}</ul>}
     </div>
@@ -49,9 +49,9 @@ export default async function ReportsPage() {
       <section>
         <h2 className="mb-3 font-heading text-base font-bold text-[#1C1733]">Reader feedback</h2>
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-[14px] border border-[#EFEAF8] bg-white p-5"><div className="text-[13px] font-bold text-[#8A82A0]">Total</div><div className="mt-1 font-heading text-2xl font-bold text-[#1C1733]">{feedback.length}</div></div>
-          <div className="rounded-[14px] border border-[#EFEAF8] bg-white p-5"><div className="text-[13px] font-bold text-[#8A82A0]">Helpful</div><div className="mt-1 font-heading text-2xl font-bold text-[#15803D]">{helpful}</div></div>
-          <div className="rounded-[14px] border border-[#EFEAF8] bg-white p-5"><div className="text-[13px] font-bold text-[#8A82A0]">Not helpful</div><div className="mt-1 font-heading text-2xl font-bold text-[#B45309]">{notHelpful}</div></div>
+          <div className="rounded-[14px] border border-[#EFEAF8] bg-white p-5"><div className="text-[13px] font-bold text-[#6B6485]">Total</div><div className="mt-1 font-heading text-2xl font-bold text-[#1C1733]">{feedback.length}</div></div>
+          <div className="rounded-[14px] border border-[#EFEAF8] bg-white p-5"><div className="text-[13px] font-bold text-[#6B6485]">Helpful</div><div className="mt-1 font-heading text-2xl font-bold text-[#15803D]">{helpful}</div></div>
+          <div className="rounded-[14px] border border-[#EFEAF8] bg-white p-5"><div className="text-[13px] font-bold text-[#6B6485]">Not helpful</div><div className="mt-1 font-heading text-2xl font-bold text-[#B45309]">{notHelpful}</div></div>
         </div>
         {notHelpful > 0 ? (
           <ul className="mt-3 flex flex-wrap gap-2 text-[13px]">
@@ -75,13 +75,13 @@ export default async function ReportsPage() {
         <h2 className="mb-3 font-heading text-base font-bold text-[#1C1733]">Redirects</h2>
         <div className="overflow-hidden rounded-[14px] border border-[#EFEAF8] bg-white">
           <table className="w-full text-left text-[14px]">
-            <thead className="border-b border-[#EFEAF8] bg-[#FBFAFE] text-[12px] uppercase tracking-wide text-[#8A82A0]"><tr><th className="px-4 py-2.5">From</th><th className="px-4 py-2.5">To</th><th className="px-4 py-2.5">Type</th></tr></thead>
+            <thead className="border-b border-[#EFEAF8] bg-[#FBFAFE] text-[12px] uppercase tracking-wide text-[#6B6485]"><tr><th className="px-4 py-2.5">From</th><th className="px-4 py-2.5">To</th><th className="px-4 py-2.5">Type</th></tr></thead>
             <tbody>
               {ARTICLE_REDIRECTS.map((r) => (
                 <tr key={r.from} className="border-b border-[#F3F0FA] last:border-0">
                   <td className="px-4 py-2.5 font-mono text-[#5B5470]">/articles/{r.from}</td>
                   <td className="px-4 py-2.5 font-mono"><Link href={`/articles/${r.to}`} className="text-primary hover:underline">/articles/{r.to}</Link></td>
-                  <td className="px-4 py-2.5 text-[#8A82A0]">{r.permanent ? "301" : "302"}</td>
+                  <td className="px-4 py-2.5 text-[#6B6485]">{r.permanent ? "301" : "302"}</td>
                 </tr>
               ))}
             </tbody>

@@ -65,7 +65,7 @@ export async function Footer() {
         <Col title={t("cols.legal")} links={legal} />
       </div>
       <div className="border-t border-[#ECE7F6]">
-        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-6 py-5 text-[12px] text-[#8A82A0]">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-6 py-5 text-[12px] text-[#6B6485]">
           <span>© {year} {t("rights")} · COPPA · FERPA · SOC 2</span>
           <LanguageSwitcher />
         </div>

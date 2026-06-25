@@ -98,7 +98,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
               <h1 className="font-heading text-[32px] font-bold leading-tight text-[#1C1733]">{article.title}</h1>
               <p className="mt-2.5 text-[17px] leading-relaxed text-[#5B5470]">{article.summary}</p>
 
-              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-[#8A82A0]">
+              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-[#6B6485]">
                 <span className="inline-flex items-center gap-1.5"><Clock className="size-4" aria-hidden /> {t("readingTime", { minutes })}</span>
                 {article.updatedAt ? <span>{t("updated")} {formatDate(article.updatedAt)}</span> : null}
                 {article.lastReviewedAt ? <span className="inline-flex items-center gap-1.5"><CalendarCheck className="size-4" aria-hidden /> {t("reviewed")} {formatDate(article.lastReviewedAt)}</span> : null}
@@ -124,13 +124,13 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
               <nav aria-label={t("moreInCategory")} className="mt-10 grid gap-3 sm:grid-cols-2">
                 {prev ? (
                   <Link href={`/articles/${prev.slug}`} className="group rounded-[14px] border border-[#EFEAF8] p-4 hover:border-[#E0D6F7] hover:shadow-card">
-                    <span className="inline-flex items-center gap-1 text-[12px] font-bold text-[#8A82A0]"><ArrowLeft className="size-3.5" aria-hidden /> {t("previous")}</span>
+                    <span className="inline-flex items-center gap-1 text-[12px] font-bold text-[#6B6485]"><ArrowLeft className="size-3.5" aria-hidden /> {t("previous")}</span>
                     <div className="mt-1 font-bold text-[#1C1733] group-hover:text-primary">{prev.title}</div>
                   </Link>
                 ) : <span />}
                 {next ? (
                   <Link href={`/articles/${next.slug}`} className="group rounded-[14px] border border-[#EFEAF8] p-4 text-right hover:border-[#E0D6F7] hover:shadow-card">
-                    <span className="inline-flex items-center gap-1 text-[12px] font-bold text-[#8A82A0]">{t("next")} <ArrowRight className="size-3.5" aria-hidden /></span>
+                    <span className="inline-flex items-center gap-1 text-[12px] font-bold text-[#6B6485]">{t("next")} <ArrowRight className="size-3.5" aria-hidden /></span>
                     <div className="mt-1 font-bold text-[#1C1733] group-hover:text-primary">{next.title}</div>
                   </Link>
                 ) : <span />}
@@ -161,7 +161,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           {toc.length > 1 ? (
             <aside className="hidden lg:block">
               <nav aria-label={t("onThisPage")} className="sticky top-24">
-                <div className="mb-2 text-[12px] font-extrabold uppercase tracking-wide text-[#8A82A0]">{t("onThisPage")}</div>
+                <div className="mb-2 text-[12px] font-extrabold uppercase tracking-wide text-[#6B6485]">{t("onThisPage")}</div>
                 <ul className="flex flex-col gap-1.5 border-s border-[#ECE7F6] ps-3">
                   {toc.map((e) => <li key={e.id}><a href={`#${e.id}`} className="block text-[13.5px] leading-snug text-[#5B5470] hover:text-primary">{e.text}</a></li>)}
                 </ul>

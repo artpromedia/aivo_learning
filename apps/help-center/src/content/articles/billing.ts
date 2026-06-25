@@ -4,42 +4,146 @@ import { PLAN_REGISTRY, TUTOR_COUNT } from "../registry";
 
 const CAT = "billing-plans";
 
-// Plan comparison generated FROM the canonical plan registry snapshot
-// (drift-gated against @aivo/billing-entitlements + billing-svc PLAN_CATALOG).
-const planRows = PLAN_REGISTRY.map((plan) => [
-  plan.name,
-  plan.priceLabel,
-  plan.includesAllTutors ? `All ${TUTOR_COUNT} tutors` : "Some tutors",
-  plan.trialDays > 0 ? `${plan.trialDays}-day trial (card required)` : "No trial (contract)",
-]);
+// Plan comparison generated FROM the canonical plan registry snapshot.
+function tutorCell(p: (typeof PLAN_REGISTRY)[number]): string {
+  if (p.includesAllTutors) return `All ${TUTOR_COUNT} tutors`;
+  if (p.tutorAccess === "selected") return "Your chosen subjects";
+  return "Starter set";
+}
+function trialCell(p: (typeof PLAN_REGISTRY)[number]): string {
+  if (p.id === "free") return "Free to use";
+  if (p.trialDays > 0) return `${p.trialDays}-day free trial (no card)`;
+  return "By contract";
+}
+const planRows = PLAN_REGISTRY.map((p) => [p.name, p.priceLabel, tutorCell(p), trialCell(p)]);
+
+const [FREE, PRO, PREMIUM, ENTERPRISE] = PLAN_REGISTRY;
 
 export const billingArticles = [
   defineArticle({
     slug: "plans-and-entitlements",
     title: "AIVO plans and what's included",
-    summary: "AIVO has two plans — Family and Enterprise. Here's exactly what each includes.",
+    summary: "AIVO has four plans — Free, Pro, Premium, and Enterprise. Here's exactly what each includes.",
     categoryId: CAT,
     subcategoryId: "plans",
     audiences: ["parent", "district_admin", "public"],
     productAreas: ["billing"],
-    tags: ["plans", "pricing", "family", "enterprise", "free", "pro", "premium", "how do aivo free pro premium and enterprise differ", "entitlements", "what's included"],
-    related: ["per-learner-subscriptions", "start-checkout", "trial-policy", "enterprise-sponsorship"],
+    tags: ["plans", "pricing", "free", "pro", "premium", "enterprise", "how do aivo free pro premium and enterprise differ", "entitlements", "what's included"],
+    related: ["free-plan", "aivo-pro", "aivo-premium", "enterprise-sponsorship", "trial-policy"],
     blocks: [
-      p("AIVO has **two customer-facing plans**: **Family** (for parents and homeschool families) and **Enterprise** (for schools and districts). This is generated from the current plan registry, so it matches what you'll actually see at checkout."),
-      note(`There is no separate "Free", "Pro", or "Premium" tier. Both current plans include all ${TUTOR_COUNT} AI tutors and the full Virtual Brain — the difference is how you buy and manage them, not which tutors you get.`, "About “Free / Pro / Premium”"),
+      p(`AIVO has **four plans**: **${FREE.name}**, **${PRO.name}**, **${PREMIUM.name}**, and **${ENTERPRISE.name}**. This table is generated from the current plan registry, so it matches what you'll see at checkout. For current prices, see the [pricing page](pricing).`),
       table(["Plan", "Price", "Tutors", "Trial"], planRows),
-      h2("Family"),
-      ul(...PLAN_REGISTRY[0].features),
-      h2("Enterprise"),
-      ul(...PLAN_REGISTRY[1].features),
-      p("Next: [Start checkout](article:start-checkout), read the [Trial policy](article:trial-policy), or [Contact Sales](article:contact-sales) for Enterprise."),
+      note(`Paid plans (${PRO.name} and ${PREMIUM.name}) include a **${PRO.trialDays}-day free trial with no credit card required**. ${PREMIUM.name} and ${ENTERPRISE.name} include all ${TUTOR_COUNT} tutors; ${FREE.name} and ${PRO.name} include a subset.`, "Trials & tutor access"),
+      h2(FREE.name),
+      ul(...FREE.features),
+      h2(PRO.name),
+      ul(...PRO.features),
+      h2(PREMIUM.name),
+      ul(...PREMIUM.features),
+      h2(ENTERPRISE.name),
+      ul(...ENTERPRISE.features),
+      p("Next: read about the [Free plan](article:free-plan), [AIVO Pro](article:aivo-pro), [AIVO Premium](article:aivo-premium), the [Trial policy](article:trial-policy), or [Contact Sales](article:contact-sales) for Enterprise."),
+    ],
+  }),
+
+  defineArticle({
+    slug: "free-plan",
+    title: "AIVO Free",
+    summary: "Start at no cost with a weekly usage allowance and a starter set of tutors.",
+    categoryId: CAT,
+    subcategoryId: "plans",
+    audiences: ["parent", "public"],
+    productAreas: ["billing", "tutors"],
+    tags: ["free", "free plan", "no cost", "weekly usage", "starter", "free-plan weekly usage"],
+    related: ["free-plan-usage-limits", "aivo-pro", "plans-and-entitlements", "request-an-upgrade"],
+    blocks: [
+      p(`**${FREE.name}** lets you start learning at no cost — no credit card needed.`),
+      ul(...FREE.features),
+      h2("Weekly usage"),
+      p("The Free plan includes a **weekly usage allowance**. When you reach it, learning pauses until the allowance resets — or you can upgrade for more. See [Usage and weekly limits](article:free-plan-usage-limits)."),
+      tip("Ready for more tutors, subjects, or learning time? See [AIVO Pro](article:aivo-pro) and [AIVO Premium](article:aivo-premium), or [request an upgrade](article:request-an-upgrade)."),
+    ],
+  }),
+
+  defineArticle({
+    slug: "aivo-pro",
+    title: "AIVO Pro",
+    summary: "More learning time and your choice of additional subjects, with a no-card trial.",
+    categoryId: CAT,
+    subcategoryId: "plans",
+    audiences: ["parent", "public"],
+    productAreas: ["billing", "tutors"],
+    tags: ["pro", "aivo pro", "additional subjects", "pro additional-subject selection", "upgrade"],
+    related: ["aivo-premium", "free-plan", "trial-policy", "pro-additional-subject-selection"],
+    blocks: [
+      p(`**${PRO.name}** builds on Free with more usage and your **choice of additional subjects**.`),
+      ul(...PRO.features),
+      h2("Choosing your subjects"),
+      p("Pro lets you select additional subjects beyond the Free starter set — see [Choosing Pro subjects](article:pro-additional-subject-selection). Want every subject and tutor instead? See [AIVO Premium](article:aivo-premium)."),
+      note(`Pro includes a **${PRO.trialDays}-day free trial with no credit card required** — see [Trial policy](article:trial-policy).`),
+    ],
+  }),
+
+  defineArticle({
+    slug: "pro-additional-subject-selection",
+    title: "Choosing Pro subjects",
+    summary: "How to pick the additional subjects included with AIVO Pro.",
+    categoryId: CAT,
+    subcategoryId: "plans",
+    audiences: ["parent"],
+    productAreas: ["billing", "tutors"],
+    tags: ["pro subjects", "additional subject selection", "choose subjects", "pro"],
+    related: ["aivo-pro", "aivo-premium", "tutor-and-subject-mapping"],
+    blocks: [
+      p("With AIVO Pro you choose the additional subjects your learner gets beyond the Free starter set."),
+      steps(
+        { title: "Open billing", text: "From the dashboard, go to **Billing** and select **Manage subjects**." },
+        { title: "Pick your subjects", text: "Choose the subjects to include. Each maps to a tutor — see [Tutor and subject mapping](article:tutor-and-subject-mapping)." },
+        { title: "Save", text: "Your selection applies right away." },
+      ),
+      tip("Want all 14 tutors and every subject without choosing? That's [AIVO Premium](article:aivo-premium)."),
+    ],
+  }),
+
+  defineArticle({
+    slug: "aivo-premium",
+    title: "AIVO Premium",
+    summary: "Full access to all 14 tutors and every subject, with a no-card trial.",
+    categoryId: CAT,
+    subcategoryId: "plans",
+    audiences: ["parent", "public"],
+    productAreas: ["billing", "tutors"],
+    tags: ["premium", "aivo premium", "all tutors", "premium tutor access", "unlock all"],
+    related: ["aivo-pro", "plans-and-entitlements", "trial-policy", "request-an-upgrade"],
+    blocks: [
+      p(`**${PREMIUM.name}** unlocks everything: **all ${TUTOR_COUNT} tutors** and every subject (Premium tutor access).`),
+      ul(...PREMIUM.features),
+      note(`Premium includes a **${PREMIUM.trialDays}-day free trial with no credit card required** — see [Trial policy](article:trial-policy).`),
+      p(`See the full tutor lineup in [Overview of all ${TUTOR_COUNT} tutors](article:overview-of-all-14-tutors).`),
+    ],
+  }),
+
+  defineArticle({
+    slug: "what-each-plan-includes",
+    title: "What each plan includes",
+    summary: "A side-by-side of Free, Pro, Premium, and Enterprise entitlements.",
+    categoryId: CAT,
+    subcategoryId: "plans",
+    audiences: ["parent", "public"],
+    productAreas: ["billing", "tutors"],
+    tags: ["compare plans", "entitlements", "included", "free vs pro vs premium"],
+    related: ["plans-and-entitlements", "free-plan", "aivo-pro", "aivo-premium"],
+    blocks: [
+      p("Here's what each plan includes at a glance. For current prices, see the [pricing page](pricing)."),
+      table(["Plan", "Price", "Tutors", "Trial"], planRows),
+      note(`All paid plans share the personalized Virtual Brain and parent dashboard. The differences are tutor/subject access, usage, and price.`),
     ],
   }),
 
   defineArticle({
     slug: "per-learner-subscriptions",
     title: "Per-learner subscriptions",
-    summary: "How Family billing works when you have more than one child.",
+    summary: "How billing works when you have more than one child.",
     categoryId: CAT,
     subcategoryId: "plans",
     audiences: ["parent"],
@@ -47,30 +151,13 @@ export const billingArticles = [
     tags: ["per learner", "per child", "multiple children", "siblings", "billing"],
     related: ["plans-and-entitlements", "managing-multiple-learners", "upgrading"],
     blocks: [
-      p(`The Family plan is billed **per child** at ${PLAN_REGISTRY[0].priceLabel}. Each learner you add is its own subscription line, and each includes all ${TUTOR_COUNT} tutors.`),
+      p("Each learner you add has their own plan and their own progress and Virtual Brain. You can mix plans across your children — for example, one on Free and another on Premium."),
       ul(
         "Add or remove learners as your family's needs change.",
-        "Each learner has independent progress and a Virtual Brain.",
-        "Your invoice itemizes each learner line.",
+        "Each learner's plan is billed independently; your invoice itemizes each line.",
+        "For current prices, see the [pricing page](pricing).",
       ),
-      tip("Schools and districts use pooled seats instead of per-child billing — see [Enterprise sponsorship](article:enterprise-sponsorship)."),
-    ],
-  }),
-
-  defineArticle({
-    slug: "what-the-family-plan-includes",
-    title: "What the Family plan includes",
-    summary: "The full Family entitlement: all tutors, the Virtual Brain, and the parent dashboard.",
-    categoryId: CAT,
-    subcategoryId: "plans",
-    audiences: ["parent", "public"],
-    productAreas: ["billing", "tutors"],
-    tags: ["family plan", "included", "entitlements", "all tutors"],
-    related: ["plans-and-entitlements", "per-learner-subscriptions", "trial-policy"],
-    blocks: [
-      p("The Family plan is all-access for each subscribed learner."),
-      ul(...PLAN_REGISTRY[0].features),
-      note(`All ${TUTOR_COUNT} tutors are included — there are no separate tutor or subject add-ons to buy.`),
+      tip("Schools and districts use sponsored seats instead of per-child billing — see [Enterprise sponsorship](article:enterprise-sponsorship)."),
     ],
   }),
 
@@ -82,13 +169,13 @@ export const billingArticles = [
     subcategoryId: "plans",
     audiences: ["district_admin", "school_admin", "parent"],
     productAreas: ["billing", "districts"],
-    tags: ["enterprise", "sponsorship", "district", "school", "seats", "pooled"],
+    tags: ["enterprise", "sponsorship", "district", "school", "seats", "sponsored"],
     related: ["plans-and-entitlements", "seat-and-license-management", "contact-sales"],
     blocks: [
-      p("Under Enterprise, a school or district **sponsors** learners. Seats are pooled and billed by contract, and admins provision learner accounts and invite parents."),
+      p(`Under **${ENTERPRISE.name}**, a school or district **sponsors** learners. Seats are billed by contract, and admins provision learner accounts and invite parents.`),
       ul(
-        "Families invited by a sponsoring organization don't need a Family subscription.",
-        `Sponsored learners get all ${TUTOR_COUNT} tutors, just like Family.`,
+        "Families invited by a sponsoring organization don't need their own paid plan.",
+        `Sponsored learners get all ${TUTOR_COUNT} tutors, like Premium.`,
         "Admins manage seats and licenses centrally.",
       ),
       p("For pricing and setup, [Contact Sales](article:contact-sales). Admins: see [Seat and license management](article:seat-and-license-management)."),
@@ -98,41 +185,41 @@ export const billingArticles = [
   defineArticle({
     slug: "start-checkout",
     title: "Starting checkout",
-    summary: "Begin a Family subscription and start your trial.",
+    summary: "Start on Free, or begin a no-card trial of Pro or Premium.",
     categoryId: CAT,
     subcategoryId: "checkout",
     audiences: ["parent", "public"],
     productAreas: ["billing"],
-    tags: ["checkout", "subscribe", "start subscription", "buy", "payment"],
+    tags: ["checkout", "subscribe", "start", "buy", "free", "trial"],
     related: ["trial-policy", "payment-methods", "plans-and-entitlements"],
     blocks: [
+      p("You can start on **Free** with no credit card, or begin a **no-card 30-day trial** of Pro or Premium."),
       steps(
-        { title: "Choose Family", text: "From pricing or your dashboard, select the Family plan." },
-        { title: "Add your learner(s)", text: "Billing is per child; confirm who you're subscribing." },
-        { title: "Enter payment details", text: "A payment method is required to start the trial; you won't be charged until the trial ends." },
-        { title: "Confirm", text: "Start your subscription. Access unlocks immediately." },
+        { title: "Choose a plan", text: "Pick Free, Pro, or Premium — see [plans and what's included](article:plans-and-entitlements)." },
+        { title: "Add your learner(s)", text: "Confirm who you're setting up. You can mix plans across children." },
+        { title: "Start", text: "Free and trials start immediately — no card required. You only add payment when a paid plan's trial ends (we'll remind you)." },
       ),
-      note("Read the [Trial policy](article:trial-policy) before you start so you know exactly when billing begins."),
+      note("Read the [Trial policy](article:trial-policy) so you know exactly when (and whether) billing begins."),
     ],
   }),
 
   defineArticle({
     slug: "trial-policy",
     title: "Trial policy",
-    summary: "How the Family trial works — including that a payment method is required.",
+    summary: "Paid plans include a 30-day free trial with no credit card required.",
     categoryId: CAT,
     subcategoryId: "checkout",
     audiences: ["parent", "public"],
     productAreas: ["billing"],
-    tags: ["trial", "free trial", "30 day", "credit card", "card required", "no credit card"],
-    related: ["start-checkout", "cancellation", "payment-methods"],
+    tags: ["trial", "free trial", "30 day", "credit card", "no credit card", "no card required"],
+    related: ["start-checkout", "cancellation", "free-plan"],
     blocks: [
-      p(`The Family plan includes a **${PLAN_REGISTRY[0].trialDays}-day free trial**. A **payment method is required** to start it, and you are **not charged until the trial ends**.`),
-      warn("Some older materials said “no credit card required.” That is not how the current Family trial works — a card is required up front, though you won't be billed until the trial period is over.", "Correction"),
+      p(`AIVO's paid plans (${PRO.name} and ${PREMIUM.name}) include a **${PRO.trialDays}-day free trial with no credit card required**. You can explore full features before deciding to pay.`),
       ul(
-        `The trial lasts ${PLAN_REGISTRY[0].trialDays} days from when you start.`,
-        "Cancel anytime before it ends to avoid being charged — see [Cancellation](article:cancellation).",
-        "Enterprise has no self-serve trial; it's a contract sale.",
+        `The trial lasts ${PRO.trialDays} days from when you start.`,
+        "No payment method is needed to begin — you'll only be asked for one to continue after the trial.",
+        "Prefer to stay free? The [Free plan](article:free-plan) has no time limit (it has a weekly usage allowance).",
+        "Cancel anytime before the trial ends and you won't be charged — see [Cancellation](article:cancellation).",
       ),
       tip("Not sure when your trial ends? Check your subscription status on the dashboard."),
     ],
@@ -149,7 +236,7 @@ export const billingArticles = [
     tags: ["payment", "card", "payment method", "pay"],
     related: ["update-payment-information", "failed-payments", "start-checkout"],
     blocks: [
-      p("AIVO accepts major payment methods through a secure, PCI-compliant payment processor. AIVO never stores your full card number."),
+      p("When you move to a paid plan, AIVO accepts major payment methods through a secure, PCI-compliant payment processor. AIVO never stores your full card number. (Free and trials don't need a payment method.)"),
       privacy("Card details are handled by the payment processor, not stored by AIVO. We keep only what's needed to manage your subscription (such as the last four digits and billing status)."),
       p("To change your card, see [Updating payment information](article:update-payment-information)."),
     ],
@@ -186,10 +273,10 @@ export const billingArticles = [
     tags: ["invoice", "receipt", "billing history", "download invoice"],
     related: ["update-payment-information", "refund-policy"],
     blocks: [
-      p("Invoices and receipts are available in your billing area."),
+      p("Invoices and receipts for paid plans are available in your billing area."),
       ul(
         "Download a receipt for any past charge.",
-        "Invoices itemize each learner line (Family) or contract terms (Enterprise).",
+        "Invoices itemize each learner line (per-learner plans) or contract terms (Enterprise).",
       ),
       note("“Invoice” and “receipt” refer to the same billing records here — search either term to find them."),
     ],
@@ -206,7 +293,7 @@ export const billingArticles = [
     tags: ["failed payment", "declined", "past due", "payment failed", "restore access"],
     related: ["update-payment-information", "billing-status-mismatch", "resuming-a-subscription"],
     blocks: [
-      p("If a payment fails, your subscription may move to a past-due state and access can become limited until it's resolved."),
+      p("If a payment fails on a paid plan, your subscription may move to a past-due state and access can drop (often back to Free-level) until it's resolved."),
       steps(
         { title: "Update your payment method", text: "Add a valid card — see [Updating payment information](article:update-payment-information)." },
         { title: "Retry the charge", text: "AIVO retries automatically; you can also retry from billing." },
@@ -218,39 +305,40 @@ export const billingArticles = [
   defineArticle({
     slug: "upgrading",
     title: "Upgrading",
-    summary: "Add learners or move to a plan that fits a growing family.",
+    summary: "Move from Free to Pro or Premium, or add learners.",
     categoryId: CAT,
     subcategoryId: "manage",
     audiences: ["parent"],
     productAreas: ["billing"],
-    tags: ["upgrade", "how do i request an upgrade", "add learner", "more access"],
+    tags: ["upgrade", "how do i request an upgrade", "free to premium", "more access"],
     related: ["request-an-upgrade", "per-learner-subscriptions", "downgrading"],
     blocks: [
-      p("On the Family plan, “upgrading” usually means adding another learner or restoring access. Each learner already includes all tutors, so there's no higher tutor tier to buy."),
+      p("Upgrading unlocks more — from Free to Pro (more usage + chosen subjects) or Premium (all tutors), or adding another learner."),
       ul(
+        "Free → Pro or Premium for more tutors, subjects, and usage.",
+        "Pro → Premium to unlock all 14 tutors.",
         "Add a learner to extend access to another child.",
-        "Restore a paused or canceled subscription — see [Resuming a subscription](article:resuming-a-subscription).",
         "Schools/districts: talk to [Sales](article:contact-sales) about Enterprise.",
       ),
-      p("See the step-by-step in [Requesting an upgrade](article:request-an-upgrade)."),
+      p("Step-by-step in [Requesting an upgrade](article:request-an-upgrade)."),
     ],
   }),
 
   defineArticle({
     slug: "request-an-upgrade",
     title: "Requesting an upgrade",
-    summary: "Step-by-step: change your subscription to unlock more access.",
+    summary: "Step-by-step: change your plan to unlock more access.",
     categoryId: CAT,
     subcategoryId: "manage",
     audiences: ["parent"],
     productAreas: ["billing"],
     tags: ["request upgrade", "upgrade", "how do i request an upgrade", "unlock"],
-    related: ["upgrading", "ask-a-parent-to-upgrade", "per-learner-subscriptions"],
+    related: ["upgrading", "ask-a-parent-to-upgrade", "aivo-premium"],
     blocks: [
       steps(
         { title: "Open billing", text: "From the dashboard, go to **Billing**." },
-        { title: "Choose what to change", text: "Add a learner, or resume/restore a subscription." },
-        { title: "Confirm", text: "Access updates immediately after the change is processed." },
+        { title: "Choose a plan", text: "Pick Pro or Premium (or add a learner). Paid plans start with a no-card 30-day trial." },
+        { title: "Confirm", text: "Access updates immediately." },
       ),
       note("If your learner asked you to unlock something, you'll see their request here. Learners can send one via [Asking a parent to upgrade](article:ask-a-parent-to-upgrade)."),
     ],
@@ -259,51 +347,52 @@ export const billingArticles = [
   defineArticle({
     slug: "downgrading",
     title: "Downgrading",
-    summary: "Reduce your subscription — for example, remove a learner.",
+    summary: "Move to a lower plan or back to Free, or remove a learner.",
     categoryId: CAT,
     subcategoryId: "manage",
     audiences: ["parent"],
     productAreas: ["billing"],
-    tags: ["downgrade", "remove learner", "reduce", "lower plan"],
+    tags: ["downgrade", "back to free", "remove learner", "reduce", "lower plan"],
     related: ["cancellation", "per-learner-subscriptions", "refund-policy"],
     blocks: [
-      p("You can reduce your subscription, such as removing a learner you no longer need."),
+      p("You can move a learner to a lower plan (including back to Free) or remove a learner you no longer need."),
       ul(
+        "Downgrading takes effect at the end of the current billing period.",
+        "Moving to Free keeps the account active with a weekly usage allowance.",
         "Removing a learner stops future billing for that line.",
-        "The learner's access ends at the close of the current period unless you cancel immediately.",
       ),
-      note("Want to keep the data but pause? Consider [Cancellation](article:cancellation) and [Resuming a subscription](article:resuming-a-subscription) instead."),
+      note("Want to keep everything but stop paying? Consider downgrading to [Free](article:free-plan) instead of canceling."),
     ],
   }),
 
   defineArticle({
     slug: "cancellation",
     title: "Cancellation",
-    summary: "How to cancel, when access ends, and what happens to your data.",
+    summary: "How to cancel a paid plan, when access ends, and what happens to your data.",
     categoryId: CAT,
     subcategoryId: "manage",
     audiences: ["parent"],
     productAreas: ["billing", "privacy"],
     tags: ["cancel", "cancel subscription", "cancel plan", "stop billing", "end subscription"],
-    related: ["resuming-a-subscription", "refund-policy", "account-deletion"],
+    related: ["resuming-a-subscription", "refund-policy", "account-deletion", "free-plan"],
     blocks: [
       steps(
         { title: "Open billing", text: "From the dashboard, go to **Billing**." },
-        { title: "Cancel the subscription", text: "Choose **Cancel** and confirm." },
+        { title: "Cancel the paid plan", text: "Choose **Cancel** and confirm." },
       ),
       ul(
-        "You keep access until the end of the current billing period.",
+        "You keep paid access until the end of the current billing period, then move to Free.",
         "You won't be charged again after cancellation.",
         "Canceling billing is not the same as deleting data — see [Account deletion](article:account-deletion).",
       ),
-      tip("Changed your mind? You can [resume a subscription](article:resuming-a-subscription)."),
+      tip("Changed your mind? You can [resume your subscription](article:resuming-a-subscription)."),
     ],
   }),
 
   defineArticle({
     slug: "resuming-a-subscription",
     title: "Resuming a subscription",
-    summary: "Reactivate a canceled or paused subscription and restore access.",
+    summary: "Reactivate a canceled paid plan and restore access.",
     categoryId: CAT,
     subcategoryId: "manage",
     audiences: ["parent"],
@@ -313,9 +402,9 @@ export const billingArticles = [
     blocks: [
       steps(
         { title: "Open billing", text: "From the dashboard, go to **Billing**." },
-        { title: "Resume", text: "Choose **Resume** and confirm your payment method." },
+        { title: "Resume", text: "Choose **Resume** and confirm your plan and payment method." },
       ),
-      note("Your learner's profile and progress are retained while a subscription is paused or canceled, so resuming picks up where you left off."),
+      note("Your learner's profile and progress are retained on Free while a paid plan is canceled, so resuming picks up where you left off."),
     ],
   }),
 
@@ -333,7 +422,7 @@ export const billingArticles = [
       p("If you were charged in error or have a billing concern, contact support and we'll help."),
       ul(
         "Have your invoice or receipt handy — see [Invoices and receipts](article:invoices-and-receipts).",
-        "The trial is designed so you can cancel before any charge — see [Trial policy](article:trial-policy).",
+        "The no-card trial is designed so you can try paid plans before any charge — see [Trial policy](article:trial-policy).",
       ),
       note("Specific refund eligibility follows current AIVO policy and your local consumer protections. [Contact Support](contact) for your situation."),
     ],
@@ -350,9 +439,9 @@ export const billingArticles = [
     tags: ["coupon", "promo code", "discount", "promotional code"],
     related: ["start-checkout", "invoices-and-receipts"],
     blocks: [
-      p("If you have a valid coupon or promotional code, enter it during checkout."),
+      p("If you have a valid coupon or promotional code, enter it during checkout for a paid plan."),
       steps(
-        { title: "Start checkout", text: "Begin a Family subscription." },
+        { title: "Start checkout", text: "Begin a Pro or Premium subscription." },
         { title: "Enter your code", text: "Add the code in the promo field; the discount applies if it's valid and eligible." },
       ),
       note("A code may have eligibility rules or an expiry. If it won't apply, double-check the terms or [contact support](contact)."),

@@ -8,7 +8,7 @@ export interface Crumb { name: string; href?: string }
 export function Breadcrumbs({ items, label = "Breadcrumb" }: { items: Crumb[]; label?: string }) {
   return (
     <nav aria-label={label} className="text-[13px]">
-      <ol className="flex flex-wrap items-center gap-1.5 text-[#8A82A0]">
+      <ol className="flex flex-wrap items-center gap-1.5 text-[#6B6485]">
         {items.map((c, i) => {
           const last = i === items.length - 1;
           return (

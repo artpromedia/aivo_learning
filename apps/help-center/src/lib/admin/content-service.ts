@@ -10,6 +10,8 @@
  * contract is identical.
  */
 import { appendRecord, readRecords } from "@/lib/store";
+import { hasDb } from "@/lib/db/client";
+import { dbSnapshotDraft, dbListDrafts, dbGetVersions } from "@/lib/db/repos";
 import { emitAudit } from "@/lib/audit";
 import { invalidateSearchIndex } from "@/lib/search";
 import { hasHelpPermission, type HelpPermission } from "./permissions";
@@ -61,13 +63,18 @@ function requirePerm(actor: Actor, perm: HelpPermission): void {
 }
 
 async function snapshot(draft: DraftRecord, action: string, actor: Actor): Promise<void> {
-  const version: VersionRecord = {
-    articleId: draft.id, version: draft.version, status: draft.status,
-    title: draft.title, summary: draft.summary, body: draft.body,
-    action, actorId: actor.userId, actorRole: actor.role, at: actor.now,
-  };
-  await appendRecord("help_article_versions", version as unknown as Record<string, unknown>);
-  await appendRecord("help_drafts", draft as unknown as Record<string, unknown>);
+  if (hasDb()) {
+    // DB: help_article_versions is the append log (snapshot jsonb = draft state).
+    await dbSnapshotDraft(draft, action, actor);
+  } else {
+    const version: VersionRecord = {
+      articleId: draft.id, version: draft.version, status: draft.status,
+      title: draft.title, summary: draft.summary, body: draft.body,
+      action, actorId: actor.userId, actorRole: actor.role, at: actor.now,
+    };
+    await appendRecord("help_article_versions", version as unknown as Record<string, unknown>);
+    await appendRecord("help_drafts", draft as unknown as Record<string, unknown>);
+  }
   await emitAudit({
     action: `help_center.article.${action}`,
     entityType: "help_article",
@@ -82,6 +89,7 @@ async function snapshot(draft: DraftRecord, action: string, actor: Actor): Promi
 
 /** Current state of every draft (last write per id wins). */
 export async function listDrafts(): Promise<DraftRecord[]> {
+  if (hasDb()) return dbListDrafts();
   const all = await readRecords<DraftRecord>("help_drafts");
   const byId = new Map<string, DraftRecord>();
   for (const d of all) byId.set(d.id, d);
@@ -93,6 +101,7 @@ export async function getDraft(id: string): Promise<DraftRecord | undefined> {
 }
 
 export async function getVersions(id: string): Promise<VersionRecord[]> {
+  if (hasDb()) return dbGetVersions(id);
   return (await readRecords<VersionRecord>("help_article_versions"))
     .filter((v) => v.articleId === id)
     .sort((a, b) => a.version - b.version);

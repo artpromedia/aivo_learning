@@ -52,7 +52,7 @@ export default async function HomePage() {
           <div className="mx-auto mt-7 max-w-2xl">
             <SearchBox size="lg" />
           </div>
-          <p className="mt-3 text-[13px] text-[#8A82A0]">
+          <p className="mt-3 text-[13px] text-[#6B6485]">
             {t("popularLabel")}{" "}
             {popular.slice(0, 4).map((q, i) => (
               <React.Fragment key={q.slug}>

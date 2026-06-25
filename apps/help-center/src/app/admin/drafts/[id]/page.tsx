@@ -43,7 +43,7 @@ export default async function DraftDetail({ params, searchParams }: { params: Pr
       <div className="mt-4 flex items-start justify-between gap-4">
         <div>
           <h1 className="font-heading text-2xl font-bold text-[#1C1733]">{draft.title}</h1>
-          <p className="mt-1 font-mono text-[13px] text-[#8A82A0]">/{draft.slug} · v{draft.version} · {getCategoryById(draft.categoryId)?.title ?? draft.categoryId}</p>
+          <p className="mt-1 font-mono text-[13px] text-[#6B6485]">/{draft.slug} · v{draft.version} · {getCategoryById(draft.categoryId)?.title ?? draft.categoryId}</p>
         </div>
         <span className="rounded-pill bg-[#F3EEFE] px-3 py-1 text-[13px] font-bold text-primary">{draft.status.replace("_", " ")}</span>
       </div>
@@ -59,7 +59,7 @@ export default async function DraftDetail({ params, searchParams }: { params: Pr
         {can.archive ? <WorkflowButton id={id} action="archive" label="Archive" icon={Archive} /> : null}
       </div>
       {!perms.includes("help.article.publish") ? (
-        <p className="mt-2 text-[13px] text-[#8A82A0]">Your role can edit and review but not publish — a publisher (Marketing or Platform admin) completes publishing.</p>
+        <p className="mt-2 text-[13px] text-[#6B6485]">Your role can edit and review but not publish — a publisher (Marketing or Platform admin) completes publishing.</p>
       ) : null}
 
       {/* Version history */}
@@ -67,7 +67,7 @@ export default async function DraftDetail({ params, searchParams }: { params: Pr
         <h2 className="mb-3 flex items-center gap-2 font-heading text-base font-bold text-[#1C1733]"><History className="size-4" aria-hidden /> Version history</h2>
         <div className="overflow-hidden rounded-[14px] border border-[#EFEAF8] bg-white">
           <table className="w-full text-left text-[14px]">
-            <thead className="border-b border-[#EFEAF8] bg-[#FBFAFE] text-[12px] uppercase tracking-wide text-[#8A82A0]">
+            <thead className="border-b border-[#EFEAF8] bg-[#FBFAFE] text-[12px] uppercase tracking-wide text-[#6B6485]">
               <tr><th className="px-4 py-2.5">v</th><th className="px-4 py-2.5">Action</th><th className="px-4 py-2.5">Status</th><th className="px-4 py-2.5">By</th><th className="px-4 py-2.5"></th></tr>
             </thead>
             <tbody>
@@ -76,7 +76,7 @@ export default async function DraftDetail({ params, searchParams }: { params: Pr
                   <td className="px-4 py-2.5 font-mono">{v.version}</td>
                   <td className="px-4 py-2.5 text-[#3A3553]">{v.action}</td>
                   <td className="px-4 py-2.5 text-[#5B5470]">{v.status.replace("_", " ")}</td>
-                  <td className="px-4 py-2.5 text-[#8A82A0]">{v.actorRole}</td>
+                  <td className="px-4 py-2.5 text-[#6B6485]">{v.actorRole}</td>
                   <td className="px-4 py-2.5 text-right">
                     {perms.includes("help.article.update") && v.version !== draft.version ? (
                       <form action={restoreAction} className="inline">

@@ -46,6 +46,8 @@ describe("link resolution", () => {
     expect(resolveLinkHref("article:add-a-learner")).toEqual({ href: "/articles/add-a-learner", external: false });
     expect(resolveLinkHref("category:billing-plans")).toEqual({ href: "/billing-plans", external: false });
     expect(resolveLinkHref("contact")).toEqual({ href: "/contact", external: false });
+    expect(resolveLinkHref("pricing").external).toBe(true);
+    expect(resolveLinkHref("pricing").href).toMatch(/\/pricing$/);
     expect(resolveLinkHref("https://aivolearning.com")).toEqual({ href: "https://aivolearning.com", external: true });
     expect(resolveLinkHref("/status").href).toBe("/status");
   });
@@ -53,7 +55,8 @@ describe("link resolution", () => {
 
 describe("redirects + dates", () => {
   it("legacy slugs resolve to a redirect", () => {
-    expect(resolveArticleRedirect("free-plan")?.to).toBe("plans-and-entitlements");
+    expect(resolveArticleRedirect("pro-plan")?.to).toBe("aivo-pro");
+    expect(resolveArticleRedirect("what-the-family-plan-includes")?.to).toBe("what-each-plan-includes");
     expect(resolveArticleRedirect("nonexistent")).toBeUndefined();
     expect(ARTICLE_REDIRECTS.every((r) => r.from && r.to)).toBe(true);
   });

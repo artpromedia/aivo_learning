@@ -4,16 +4,16 @@ import { FileText, FileCheck2, FilePen, Archive, MessageSquare, SearchX, AlertTr
 import { listAllArticlesAdmin } from "@/content/source";
 import { listDrafts } from "@/lib/admin/content-service";
 import { buildIntegrityReport } from "@/lib/admin/reports";
-import { readRecords } from "@/lib/store";
+import { readFeedback, readSearchFailures, countSupportRequests } from "@/lib/admin/metrics";
 
 export default async function AdminDashboard({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
   const catalog = listAllArticlesAdmin();
   const drafts = await listDrafts();
   const report = buildIntegrityReport();
-  const feedback = await readRecords("help_feedback");
-  const noResult = await readRecords("help_search_failures");
-  const support = await readRecords("support_requests");
+  const feedback = await readFeedback();
+  const noResult = await readSearchFailures();
+  const supportCount = await countSupportRequests();
 
   const draftCounts = {
     draft: drafts.filter((d) => d.status === "draft").length,
@@ -25,7 +25,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
   const Stat = ({ icon: Icon, label, value, href }: { icon: React.ElementType; label: string; value: React.ReactNode; href?: string }) => {
     const inner = (
       <div className="rounded-[16px] border border-[#EFEAF8] bg-white p-5">
-        <div className="flex items-center gap-2 text-[13px] font-bold text-[#8A82A0]"><Icon className="size-4" aria-hidden /> {label}</div>
+        <div className="flex items-center gap-2 text-[13px] font-bold text-[#6B6485]"><Icon className="size-4" aria-hidden /> {label}</div>
         <div className="mt-1.5 font-heading text-2xl font-bold text-[#1C1733]">{value}</div>
       </div>
     );
@@ -51,7 +51,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
           <Stat icon={FileText} label="Published articles" value={catalog.filter((a) => a.status === "published").length} href="/admin/articles" />
           <Stat icon={MessageSquare} label="Feedback entries" value={feedback.length} href="/admin/reports" />
           <Stat icon={SearchX} label="No-result searches" value={noResult.length} href="/admin/reports" />
-          <Stat icon={FileCheck2} label="Support requests" value={support.length} />
+          <Stat icon={FileCheck2} label="Support requests" value={supportCount} />
         </div>
       </section>
 

@@ -6,6 +6,8 @@
  */
 import { z } from "zod";
 import { appendRecord } from "./store";
+import { hasDb } from "./db/client";
+import { dbInsertFeedback, dbInsertSearchFailure } from "./db/repos";
 import { emitAudit } from "./audit";
 
 export const FEEDBACK_REASONS = [
@@ -35,7 +37,8 @@ export interface FeedbackRecord extends FeedbackInput {
 
 export async function recordFeedback(input: FeedbackInput, ctx: { uuid: string; now: string }): Promise<void> {
   const record: FeedbackRecord = { id: ctx.uuid, createdAt: ctx.now, ...input };
-  await appendRecord("help_feedback", record as unknown as Record<string, unknown>);
+  if (hasDb()) await dbInsertFeedback(record);
+  else await appendRecord("help_feedback", record as unknown as Record<string, unknown>);
   await emitAudit({
     action: "help_center.feedback.recorded",
     entityType: "help_article",
@@ -55,5 +58,6 @@ export const searchFailureSchema = z.object({
 export type SearchFailureInput = z.infer<typeof searchFailureSchema>;
 
 export async function recordSearchFailure(input: SearchFailureInput, ctx: { now: string }): Promise<void> {
-  await appendRecord("help_search_failures", { ...input, createdAt: ctx.now } as Record<string, unknown>);
+  if (hasDb()) await dbInsertSearchFailure({ ...input, createdAt: ctx.now });
+  else await appendRecord("help_search_failures", { ...input, createdAt: ctx.now } as Record<string, unknown>);
 }

@@ -24,3 +24,9 @@ next-env.d.ts.bak
 
 # help-center runtime data (file-backed content/feedback store in dev/standalone)
 /.data/
+
+# Playwright e2e artifacts (reports + traces; baselines under e2e/**/*-snapshots are kept)
+/test-results/
+/playwright-report/
+/blob-report/
+/.cache/

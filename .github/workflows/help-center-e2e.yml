@@ -1,0 +1,85 @@
+name: Help Center E2E + a11y
+
+# Builds apps/help-center, starts the production server, and runs the Playwright
+# suite: functional smoke + axe accessibility (blocking) and visual-regression
+# (baseline-bootstrapping). PR correctness for unit/integrity/drift is gated by ci.yml.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/help-center/**"
+      - "packages/**"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/help-center-e2e.yml"
+  pull_request:
+    paths:
+      - "apps/help-center/**"
+  workflow_dispatch:
+
+concurrency:
+  group: help-center-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      HELP_BASE_URL: http://localhost:3100
+      NEXT_PUBLIC_SITE_URL: http://localhost:3100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 10.26.1 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+
+      - run: pnpm install --frozen-lockfile --filter @aivo/help-center...
+      - run: pnpm --filter @aivo/help-center exec playwright install --with-deps chromium
+      - run: pnpm --filter @aivo/help-center build
+
+      - name: Start server
+        run: |
+          pnpm --filter @aivo/help-center start &
+          npx --yes wait-on http://localhost:3100/api/health --timeout 120000
+
+      - name: Smoke + accessibility
+        run: pnpm --filter @aivo/help-center exec playwright test help-center.spec.ts a11y.spec.ts --config e2e/playwright.config.ts
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: help-center-playwright-report
+          path: apps/help-center/playwright-report
+          retention-days: 7
+
+  visual-baseline:
+    # Visual regression: bootstraps/refreshes baselines and uploads them as an
+    # artifact (commit them under e2e/__screenshots__ to enforce on later runs).
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    env:
+      HELP_BASE_URL: http://localhost:3100
+      NEXT_PUBLIC_SITE_URL: http://localhost:3100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 10.26.1 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile --filter @aivo/help-center...
+      - run: pnpm --filter @aivo/help-center exec playwright install --with-deps chromium
+      - run: pnpm --filter @aivo/help-center build
+      - run: |
+          pnpm --filter @aivo/help-center start &
+          npx --yes wait-on http://localhost:3100/api/health --timeout 120000
+      - name: Visual regression (update baselines)
+        run: pnpm --filter @aivo/help-center exec playwright test visual.spec.ts --config e2e/playwright.config.ts --update-snapshots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: help-center-visual-baselines
+          path: apps/help-center/e2e/**/*-snapshots/**
+          retention-days: 14

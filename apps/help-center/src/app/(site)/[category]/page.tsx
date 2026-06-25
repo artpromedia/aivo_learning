@@ -86,7 +86,7 @@ export default async function CategoryPage({
                 <h1 className="font-heading text-[30px] font-bold leading-tight text-[#1C1733]">{category.title}</h1>
               </div>
               <p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-[#5B5470]">{category.description}</p>
-              <p className="mt-1 text-[13px] font-semibold text-[#8A82A0]">{countArticlesByCategory(category.id)} {tc("articles")}</p>
+              <p className="mt-1 text-[13px] font-semibold text-[#6B6485]">{countArticlesByCategory(category.id)} {tc("articles")}</p>
             </div>
           </div>
           <div className="mt-5 max-w-xl"><SearchBox size="sm" /></div>
@@ -140,7 +140,7 @@ export default async function CategoryPage({
                 {recent.map((a) => (
                   <li key={a.slug}>
                     <Link href={`/articles/${a.slug}`} className="text-[14px] font-semibold text-[#5B5470] hover:text-primary">{a.title}</Link>
-                    <div className="text-[12px] text-[#A8A2BC]">{formatDate(a.updatedAt)}</div>
+                    <div className="text-[12px] text-[#6B6485]">{formatDate(a.updatedAt)}</div>
                   </li>
                 ))}
               </ul>

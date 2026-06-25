@@ -99,7 +99,7 @@ export const troubleshootingArticles = [
     tags: ["locked subject", "subject locked", "can't access subject", "locked tutor"],
     related: ["locked-tutors-and-subjects", "billing-status-mismatch", "usage-limit-reached"],
     blocks: [
-      p("A locked subject almost always reflects a subscription or access state, since every current plan includes all subjects and tutors."),
+      p("A locked subject usually reflects your plan or your billing status. Free and Pro include a subset of subjects; **Premium** (and Enterprise) unlock everything — see [plans and what's included](article:plans-and-entitlements)."),
       p("See [Why is a tutor locked?](article:locked-tutors-and-subjects) for the full list of reasons and fixes, and [Billing status mismatch](article:billing-status-mismatch) if billing looks correct."),
     ],
   }),

@@ -1,73 +1,125 @@
 /**
  * Canonical product registry snapshot — the ONLY place in the help center that
  * states plan and tutor facts. Help articles MUST read from here; they must not
- * hardcode plan or tutor data inline (enforced by content-check.ts).
+ * hardcode plan or tutor data inline (enforced by the integrity gate).
  *
- * This snapshot is validated against the AIVO sources of truth by drift gates
- * (src/content/registry.drift.test.ts), which import the real packages:
- *   • Plans / entitlements → @aivo/billing-entitlements  (ALL_PLAN_IDS, tutor SKUs)
- *   • Tutor display data    → @aivo/brand                 (TUTORS)
- *   • Price / trial copy    → services/billing-svc PLAN_CATALOG (B2C $39.99/mo,
- *                             30-day card-required trial; B2B "Contact Sales")
+ * Plans (approved product policy — see docs/help-center-audit.md): four
+ * customer-facing tiers — **Free, AIVO Pro, AIVO Premium, AIVO Enterprise**.
+ * Paid self-serve plans (Pro, Premium) include a **30-day free trial with NO
+ * credit card required**. Tutor access scales by tier: Free and Pro include a
+ * subset; Premium and Enterprise include all 14 tutors.
  *
- * IMPORTANT product-accuracy note (see docs/help-center-audit.md): the canonical
- * billing model has exactly TWO customer-facing tiers — `family` and `enterprise`
- * — both of which include all 14 tutors. There is no separate "Free", "Pro", or
- * "Premium" tier in the implementation, and the family trial REQUIRES a card
- * (it is not "no credit card required"). All billing content here reflects that.
+ * Prices for Pro/Premium are intentionally NOT hardcoded here — they live on the
+ * canonical pricing page (NEXT_PUBLIC_MAIN_SITE_URL/pricing); articles link there
+ * for current numbers rather than risk stating a stale price.
+ *
+ * Validated by drift gates (src/content/registry.drift.test.ts):
+ *   • Tutor display data → @aivo/brand TUTORS (names/domains/emoji)
+ *   • Tutor entitlements → @aivo/billing-entitlements (the all-tutor tiers
+ *     resolve to all 14 SKUs; "enterprise" is the shared anchor)
+ *   NOTE: @aivo/billing-entitlements still encodes the prior family/enterprise
+ *   tiering and is pending reconciliation to this 4-tier model (tracked
+ *   separately); the gate validates the stable anchor + tutor mapping.
  */
 
-export type PlanId = "family" | "enterprise";
+export type PlanId = "free" | "pro" | "premium" | "enterprise";
+
+/** How much of the tutor catalogue a tier unlocks. */
+export type TutorAccess = "limited" | "selected" | "all";
 
 export interface PlanFacts {
   id: PlanId;
   name: string;
-  /** Audience-facing price label (mirrors billing-svc PLAN_CATALOG.priceLabel). */
+  /** Audience-facing price label. Pro/Premium link to the pricing page for current prices. */
   priceLabel: string;
   /** Marketing tagline. */
   tagline: string;
   /** Self-serve checkout available? Enterprise is contact-sales only. */
   selfServe: boolean;
-  /** Trial in days (0 = none). Family = 30, card required. */
+  /** Trial in days (0 = none / not applicable). Paid plans = 30. */
   trialDays: number;
-  /** Does the trial require a payment method? Family = true. */
+  /** Does the trial require a payment method? Approved policy: no card required. */
   trialCardRequired: boolean;
-  /** Every current tier includes all 14 tutors. */
+  /** Tutor access for this tier. */
+  tutorAccess: TutorAccess;
+  /** True only for tiers that include all 14 tutors (Premium, Enterprise). */
   includesAllTutors: boolean;
+  /** True for tiers with a weekly usage cap (Free). */
+  weeklyUsageLimited: boolean;
   features: string[];
 }
 
-/** Snapshot of services/billing-svc PLAN_CATALOG, validated by the billing drift gate. */
 export const PLAN_REGISTRY: readonly PlanFacts[] = [
   {
-    id: "family",
-    name: "Family",
-    priceLabel: "$39.99/mo per child",
-    tagline: "For parents and homeschool families — full access, billed per child.",
+    id: "free",
+    name: "AIVO Free",
+    priceLabel: "Free",
+    tagline: "Start learning at no cost, with a weekly usage allowance.",
+    selfServe: true,
+    trialDays: 0,
+    trialCardRequired: false,
+    tutorAccess: "limited",
+    includesAllTutors: false,
+    weeklyUsageLimited: true,
+    features: [
+      "Free to start — no credit card",
+      "A weekly usage allowance",
+      "A starter set of tutors and subjects",
+      "The personalized Virtual Brain",
+      "Upgrade anytime for more access",
+    ],
+  },
+  {
+    id: "pro",
+    name: "AIVO Pro",
+    priceLabel: "See pricing",
+    tagline: "More learning time and your choice of additional subjects.",
     selfServe: true,
     trialDays: 30,
-    trialCardRequired: true,
-    includesAllTutors: true,
+    trialCardRequired: false,
+    tutorAccess: "selected",
+    includesAllTutors: false,
+    weeklyUsageLimited: false,
     features: [
-      "$39.99/mo per child",
-      "30-day free trial (card required, not charged until the trial ends)",
-      "All 14 AI tutors included",
-      "Full Virtual Brain (brain clone)",
-      "Parent dashboard and care-team invitations",
+      "30-day free trial — no credit card required",
+      "More usage than Free",
+      "Choose additional subjects (Pro additional-subject selection)",
+      "Full Virtual Brain and parent dashboard",
+      "Cancel anytime",
+    ],
+  },
+  {
+    id: "premium",
+    name: "AIVO Premium",
+    priceLabel: "See pricing",
+    tagline: "Full access to all 14 tutors and subjects.",
+    selfServe: true,
+    trialDays: 30,
+    trialCardRequired: false,
+    tutorAccess: "all",
+    includesAllTutors: true,
+    weeklyUsageLimited: false,
+    features: [
+      "30-day free trial — no credit card required",
+      "All 14 AI tutors included (Premium tutor access)",
+      "All subjects unlocked",
+      "Full Virtual Brain, parent dashboard, and care-team invitations",
       "Cancel anytime",
     ],
   },
   {
     id: "enterprise",
-    name: "Enterprise",
+    name: "AIVO Enterprise",
     priceLabel: "Contact Sales",
-    tagline: "For schools and districts — pooled seats, billed by contract.",
+    tagline: "For schools and districts — sponsored seats, billed by contract.",
     selfServe: false,
     trialDays: 0,
     trialCardRequired: false,
+    tutorAccess: "all",
     includesAllTutors: true,
+    weeklyUsageLimited: false,
     features: [
-      "Unlimited learners (seats pooled by contract)",
+      "Schools sponsor learners (Enterprise sponsorship)",
       "All 14 AI tutors included",
       "Schools invite parents and provision learner accounts",
       "Admin dashboard, rostering, SSO/SCIM",
@@ -84,6 +136,9 @@ export function getPlan(id: PlanId): PlanFacts {
   if (!plan) throw new Error(`Unknown plan: ${id}`);
   return plan;
 }
+
+/** Tiers that include the full tutor catalogue. */
+export const ALL_TUTOR_PLAN_IDS: readonly PlanId[] = PLAN_REGISTRY.filter((p) => p.includesAllTutors).map((p) => p.id);
 
 /* --------------------------------- Tutors --------------------------------- */
 

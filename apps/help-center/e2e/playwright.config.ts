@@ -17,7 +17,19 @@ export default defineConfig({
     baseURL: process.env.HELP_BASE_URL ?? "http://localhost:3100",
     trace: "on-first-retry",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    {
+      name: "chromium",
+      use: {
+        ...devices["Desktop Chrome"],
+        // Use a pre-installed Chromium when provided (sandbox/offline); otherwise
+        // Playwright uses the browser it downloaded via `playwright install`.
+        launchOptions: process.env.PW_CHROMIUM_EXECUTABLE
+          ? { executablePath: process.env.PW_CHROMIUM_EXECUTABLE }
+          : {},
+      },
+    },
+  ],
   webServer: process.env.HELP_BASE_URL
     ? undefined
     : {

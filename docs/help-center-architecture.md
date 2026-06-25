@@ -14,7 +14,7 @@ independently of the marketing/learner apps. It reuses, rather than forks:
 - **i18n** — the same `next-intl` setup and the **same 10-locale registry** (`en, es, fr, de, pt, zh, ja, ko, ar, hi`), default-unprefixed routing, `aivo_locale` cookie, RTL for Arabic.
 - **Roles** — reads the shared `aivo_session` cookie; role names mirror `@aivo/security` `Role` (drift-gated).
 - **Services** — Contact Support creates tickets via `admin-svc`, sends mail via `comms-svc`, audits via `audit-svc` (all optional; the app degrades gracefully when unset).
-- **DB** — canonical Drizzle schema added to `packages/db` (`help_*` tables); a self-contained SQL migration with Postgres FTS ships in the image.
+- **DB** — canonical Drizzle schema added to `packages/db` (`help_*` tables); a self-contained SQL migration with Postgres FTS ships in the image. When `DATABASE_URL` is set, support requests, feedback, search-failures, and admin drafts/versions persist to Postgres (`src/lib/db`); otherwise a durable file store under `/data` is the fallback. Published public articles always render from the file catalog (no runtime DB on the public path).
 
 ## 2. Content model
 
@@ -25,7 +25,7 @@ One canonical model (`src/content/types.ts`):
 - `ArticleBlock` union — heading / paragraph / list / **steps** / **callout** (note·tip·warning·privacy) / table / code / image / video. Inline markup is a tiny safe subset (`**bold**`, `` `code` ``, `[label](article:slug | category:slug | contact | url)`) rendered to React nodes (no `dangerouslySetInnerHTML`).
 
 **Content source abstraction** (`src/content/source.ts`) is the only data-access layer.
-It currently reads the **file-backed seed catalog** (192 reviewed articles) so published
+It currently reads the **file-backed seed catalog** (196 reviewed articles) so published
 public pages render **statically** with no runtime DB call (fast, CDN-cacheable). Swapping
 to the Postgres store is a change to this module's internals only.
 

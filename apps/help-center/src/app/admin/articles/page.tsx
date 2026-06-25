@@ -70,7 +70,7 @@ export default async function AdminArticles({ searchParams }: { searchParams: Pr
 
       <div className="overflow-x-auto rounded-[14px] border border-[#EFEAF8] bg-white">
         <table className="w-full text-left text-[14px]">
-          <thead className="border-b border-[#EFEAF8] bg-[#FBFAFE] text-[12px] uppercase tracking-wide text-[#8A82A0]">
+          <thead className="border-b border-[#EFEAF8] bg-[#FBFAFE] text-[12px] uppercase tracking-wide text-[#6B6485]">
             <tr><th className="px-4 py-3">Title</th><th className="px-4 py-3">Category</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Source</th><th className="px-4 py-3"></th></tr>
           </thead>
           <tbody>
@@ -79,7 +79,7 @@ export default async function AdminArticles({ searchParams }: { searchParams: Pr
                 <td className="px-4 py-3 font-semibold text-[#1C1733]">{r.title}</td>
                 <td className="px-4 py-3 text-[#5B5470]">{getCategoryById(r.categoryId)?.title ?? r.categoryId}</td>
                 <td className="px-4 py-3"><StatusPill status={r.status} /></td>
-                <td className="px-4 py-3 text-[#8A82A0]">{r.source}</td>
+                <td className="px-4 py-3 text-[#6B6485]">{r.source}</td>
                 <td className="px-4 py-3 text-right">
                   {r.source === "draft" ? (
                     <Link href={`/admin/drafts/${r.id}`} className="font-bold text-primary hover:underline">Manage</Link>

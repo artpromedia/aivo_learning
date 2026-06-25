@@ -9,7 +9,7 @@ test.describe("navigation", () => {
   test("homepage shows the hero, search, and category cards", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/how can we help/i);
-    await expect(page.getByRole("searchbox")).toBeVisible();
+    await expect(page.getByRole("combobox").first()).toBeVisible();
     // Featured category cards are real links.
     await expect(page.getByRole("link", { name: /Getting Started/i }).first()).toBeVisible();
   });
@@ -82,7 +82,7 @@ test.describe("SEO + errors", () => {
   });
 
   test("a renamed article slug permanently redirects", async ({ page }) => {
-    await page.goto("/articles/free-plan");
-    await expect(page).toHaveURL(/\/articles\/plans-and-entitlements$/);
+    await page.goto("/articles/pro-plan");
+    await expect(page).toHaveURL(/\/articles\/aivo-pro$/);
   });
 });

@@ -2477,66 +2477,6 @@
           }
         ]
       },
-      "help": {
-        "title": "Centre d’aide",
-        "sub": "Comment pouvons-nous vous aider ?",
-        "categories": [
-          {
-            "emoji": "🚀",
-            "title": "Premiers pas",
-            "body": "Configurez votre compte, ajoutez un apprenant et terminez l’évaluation."
-          },
-          {
-            "emoji": "🧠",
-            "title": "Cerveau Virtuel et tuteurs",
-            "body": "Comment fonctionnent les profils, les tuteurs et le rythme adaptatif."
-          },
-          {
-            "emoji": "👪",
-            "title": "Familles et équipes d’accompagnement",
-            "body": "Invitez les proches, les enseignants et les thérapeutes."
-          },
-          {
-            "emoji": "🏫",
-            "title": "Écoles et districts",
-            "body": "Gestion des effectifs, SSO, facturation et configuration de l’administration."
-          },
-          {
-            "emoji": "🔒",
-            "title": "Confidentialité et données",
-            "body": "Consentement, exports et demandes de suppression."
-          },
-          {
-            "emoji": "💳",
-            "title": "Facturation et forfaits",
-            "body": "Essais, mises à niveau, factures et résiliation."
-          }
-        ],
-        "popular": "Questions fréquentes",
-        "faqs": [
-          {
-            "q": "AIVO est-il vraiment gratuit pour commencer ?",
-            "a": "Oui — chaque forfait comprend un essai gratuit de 30 jours sans carte bancaire requise."
-          },
-          {
-            "q": "À quels âges AIVO s’adresse-t-il ?",
-            "a": "AIVO prend en charge les apprenants du K-12 (de 5 à 17 ans), avec des niveaux de fonctionnement allant des apprentissages du niveau scolaire à l’interaction présymbolique."
-          },
-          {
-            "q": "Comment les données de mon enfant sont-elles protégées ?",
-            "a": "AIVO est conçu pour des pratiques COPPA-AWARE, FERPA-AWARE et alignées SOC 2. Vous êtes propriétaire de vos données et pouvez les exporter ou les supprimer à tout moment."
-          },
-          {
-            "q": "Les enseignants et les parents peuvent-ils partager un apprenant ?",
-            "a": "Oui. Le parent est propriétaire du compte et peut inviter des enseignants, des thérapeutes et des proches avec un accès délimité."
-          },
-          {
-            "q": "AIVO remplace-t-il le PEI ou le thérapeute de mon enfant ?",
-            "a": "Non. AIVO travaille aux côtés des soutiens dont votre enfant bénéficie déjà — il ne les remplace jamais."
-          }
-        ],
-        "support": "Toujours bloqué ? support@aivolearning.com — nous répondons généralement en quelques heures."
-      },
       "accessibility": {
         "title": "Accessibilité",
         "sub": "Conçu pour chaque façon d’apprendre",

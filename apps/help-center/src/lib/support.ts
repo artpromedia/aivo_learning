@@ -7,6 +7,8 @@
  */
 import { z } from "zod";
 import { appendRecord, findRecord, hasDatabase } from "./store";
+import { hasDb } from "./db/client";
+import { dbFindSupportRequestByDedupe, dbFindSupportRequestById, dbInsertSupportRequest } from "./db/repos";
 import { emitAudit } from "./audit";
 import { SUPPORT_TOPICS, SUPPORT_ROLES, SUPPORT_TOPIC_IDS, SUPPORT_ROLE_IDS } from "./support-constants";
 
@@ -97,7 +99,9 @@ export async function createSupportRequest(
   ctx: CreateContext,
 ): Promise<{ requestId: string; status: SupportRequestRecord["status"]; duplicate: boolean }> {
   const key = dedupeKey(input);
-  const existing = await findRecord<SupportRequestRecord>("support_requests", (r) => r.dedupeKey === key);
+  const existing = hasDb()
+    ? await dbFindSupportRequestByDedupe(key)
+    : await findRecord<SupportRequestRecord>("support_requests", (r) => r.dedupeKey === key);
   if (existing) {
     return { requestId: existing.requestId, status: existing.status, duplicate: true };
   }
@@ -120,7 +124,8 @@ export async function createSupportRequest(
     attachment: ctx.attachment ?? undefined,
     createdAt: ctx.now,
   };
-  await appendRecord("support_requests", record as unknown as Record<string, unknown>);
+  if (hasDb()) await dbInsertSupportRequest(record);
+  else await appendRecord("support_requests", record as unknown as Record<string, unknown>);
 
   await sendConfirmationEmail(record);
   await emitAudit({
@@ -194,7 +199,9 @@ async function sendConfirmationEmail(record: SupportRequestRecord): Promise<void
 
 /** Fetch a request for status display. Authorization: caller must own the email. */
 export async function getOwnSupportRequest(requestId: string, viewerEmail: string | undefined): Promise<SupportRequestRecord | "forbidden" | undefined> {
-  const rec = await findRecord<SupportRequestRecord>("support_requests", (r) => r.requestId === requestId);
+  const rec = hasDb()
+    ? await dbFindSupportRequestById(requestId)
+    : await findRecord<SupportRequestRecord>("support_requests", (r) => r.requestId === requestId);
   if (!rec) return undefined;
   if (!viewerEmail || rec.email.toLowerCase() !== viewerEmail.toLowerCase()) return "forbidden";
   return rec;

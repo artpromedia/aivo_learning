@@ -1,6 +1,6 @@
 # AIVO Help Center — Content Matrix
 
-Initial reviewed catalog: **192 articles across 16 categories**. Every category landing
+Initial reviewed catalog: **196 articles across 16 categories**. Every category landing
 page is populated; every popular question links to a complete article. Plan and tutor
 content is generated from the canonical registry (drift-gated). Owner defaults to the AIVO
 Support Content Team; privacy/compliance articles are owned + reviewed by AIVO Privacy &
@@ -46,12 +46,13 @@ what-data-aivo-collects · parent-and-school-consent · learner-privacy · care-
 role-based-access-control · data-exports · data-correction · account-deletion · retention · security ·
 audit-history · coppa · ferpa · accessibility-documentation · incident-reporting · contacting-the-privacy-team
 
-### `/billing-plans` — Billing & Plans (18) · parents, district admins, public · _generated from plan registry_
-plans-and-entitlements² · per-learner-subscriptions · what-the-family-plan-includes · enterprise-sponsorship ·
-start-checkout · trial-policy² · payment-methods · update-payment-information · invoices-and-receipts ·
-failed-payments · upgrading · request-an-upgrade · downgrading · cancellation · resuming-a-subscription ·
-refund-policy · coupons-and-promotional-codes · contact-sales  
-_² corrects the legacy "Free/Pro/Premium" + "no credit card" claims; validated by the billing drift gate._
+### `/billing-plans` — Billing & Plans (22) · parents, district admins, public · _generated from the plan registry_
+plans-and-entitlements² · free-plan · aivo-pro · pro-additional-subject-selection · aivo-premium ·
+what-each-plan-includes · per-learner-subscriptions · enterprise-sponsorship · start-checkout · trial-policy² ·
+payment-methods · update-payment-information · invoices-and-receipts · failed-payments · upgrading ·
+request-an-upgrade · downgrading · cancellation · resuming-a-subscription · refund-policy ·
+coupons-and-promotional-codes · contact-sales  
+_² Free / Pro / Premium / Enterprise model with a 30-day no-credit-card trial; generated from the registry and validated by the drift gate. Pro/Premium prices link to the canonical pricing page (never hardcoded)._
 
 ## Expansion categories
 
@@ -107,7 +108,7 @@ install-on-mobile-tablet · signing-in-on-mobile · syncing-across-devices · of
 | How do I complete the parent assessment? | complete-parent-assessment |
 | What happens during the learner baseline? | the-learner-baseline-explained |
 | How do I invite a teacher, therapist, or caregiver? | invite-your-care-team |
-| How do AIVO's plans differ (Family vs. Enterprise)? | plans-and-entitlements |
+| How do AIVO Free, Pro, Premium, and Enterprise differ? | plans-and-entitlements |
 | Why is a tutor locked? | locked-tutors-and-subjects |
 | How do I request an upgrade? | request-an-upgrade |
 | How do school curriculum and holiday learning work? | school-term-and-holiday-learning |

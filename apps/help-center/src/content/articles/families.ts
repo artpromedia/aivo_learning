@@ -42,7 +42,7 @@ export const familiesArticles = [
         { title: "Add each learner", text: "Use **Add learner** for each child — see [Adding a learner](article:add-a-learner)." },
         { title: "Switch between them", text: "Use the learner switcher on the dashboard to move between children." },
       ),
-      note("On the Family plan, billing is per child. See [Per-learner subscriptions](article:per-learner-subscriptions)."),
+      note("Each learner has their own plan, and you can mix plans across children. See [Per-learner subscriptions](article:per-learner-subscriptions)."),
     ],
   }),
 

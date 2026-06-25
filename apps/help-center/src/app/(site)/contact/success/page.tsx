@@ -25,7 +25,7 @@ export default async function ContactSuccessPage({ searchParams }: { searchParam
 
         {id ? (
           <div className="mx-auto mt-6 inline-flex flex-col items-center rounded-[16px] border border-[#EFEAF8] bg-[#FBFAFE] px-6 py-4">
-            <span className="text-[13px] font-bold uppercase tracking-wide text-[#8A82A0]">{t("requestId")}</span>
+            <span className="text-[13px] font-bold uppercase tracking-wide text-[#6B6485]">{t("requestId")}</span>
             <span className="mt-1 font-mono text-lg font-bold text-[#1C1733]">{id}</span>
           </div>
         ) : null}

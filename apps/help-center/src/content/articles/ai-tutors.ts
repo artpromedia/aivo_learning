@@ -43,7 +43,7 @@ export const aiTutorsArticles = [
     tags: ["tutors", "14 tutors", "tutor list", "subjects", "nova", "sage", "spark"],
     related: ["tutor-and-subject-mapping", "how-aivo-tutors-work", "locked-tutors-and-subjects"],
     blocks: [
-      p(`AIVO includes ${TUTOR_COUNT} tutors, each focused on a subject area. Every current plan includes all ${TUTOR_COUNT} tutors.`),
+      p(`AIVO includes ${TUTOR_COUNT} tutors, each focused on a subject area. AIVO Premium and Enterprise include all ${TUTOR_COUNT} tutors; Free and Pro include a subset — see [plans and what's included](article:plans-and-entitlements).`),
       table(["Tutor", "Subject area"], tutorRows),
       tip("Want to know which tutor teaches a given subject? See [Tutor and subject mapping](article:tutor-and-subject-mapping)."),
     ],
@@ -346,8 +346,8 @@ export const aiTutorsArticles = [
     tags: ["usage", "limit", "weekly limit", "usage limit", "trial"],
     related: ["plans-and-entitlements", "usage-limit-reached", "request-an-upgrade"],
     blocks: [
-      p("Access to tutors and lessons depends on your subscription and its status. Plan details and entitlements are described in [Plans and entitlements](article:plans-and-entitlements)."),
-      note("During an active subscription or trial, the Family plan includes all 14 tutors. If access changes unexpectedly, check your billing status — see [Billing status mismatch](article:billing-status-mismatch)."),
+      p("Access to tutors and lessons depends on your plan and its status. The **Free** plan includes a weekly usage allowance; **Pro** and **Premium** lift that, and **Premium** (and Enterprise) unlock all 14 tutors. See [plans and what's included](article:plans-and-entitlements)."),
+      note("On a paid plan, access should match your plan. If a tutor you expect is locked, check your billing status — see [Billing status mismatch](article:billing-status-mismatch)."),
       p("If you hit a limit or see a tutor you can't open, see [Usage limit reached](article:usage-limit-reached) and [Why is a tutor locked?](article:locked-tutors-and-subjects)."),
     ],
   }),
@@ -363,9 +363,10 @@ export const aiTutorsArticles = [
     tags: ["locked tutor", "locked subject", "why is a tutor locked", "unlock", "access"],
     related: ["plans-and-entitlements", "billing-status-mismatch", "request-an-upgrade"],
     blocks: [
-      p("A tutor can appear locked for a few reasons. The most common is a subscription or billing-status issue rather than the plan itself, since every current plan includes all 14 tutors."),
+      p("A tutor can appear locked for a few reasons — most often your plan or your billing status."),
       h2("Common reasons"),
       ul(
+        "**Your plan doesn't include this tutor** — Free and Pro include a subset; **Premium** unlocks all 14 tutors. See [plans and what's included](article:plans-and-entitlements) and [request an upgrade](article:request-an-upgrade).",
         "**Subscription inactive, past due, or trial ended** — restore access by updating billing. See [Failed payments](article:failed-payments) and [Billing status mismatch](article:billing-status-mismatch).",
         "**Signed in to the wrong account or role** — confirm you're on the right learner/role. See [Switching between roles](article:switching-between-roles).",
         "**School-provisioned access changed** — your school or district controls provisioning; contact your admin.",
