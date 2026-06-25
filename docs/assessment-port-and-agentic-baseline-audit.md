@@ -277,11 +277,37 @@ pure and unit-tested; the routes are typechecked against the real module types.
   `node_modules`); the committed tests use the repo's standard `tsx --test` convention and
   run under CI unchanged.
 
-**Still required to fully close these phases:** point the production web/mobile baseline
-runners at `/api/baseline/*` (retiring the fixed 42-MCQ batch behind a flag); calibrate
-authored IRT `b`/`a` params into the snapshot; retire the duplicate `web_parent_assessments`
-store + run the backfill; promote the canonical contracts to a shared `@aivo/assessment-contracts`
-package for web/mobile; surface insights/profile in the parent/teacher/learner UIs.
+### Follow-up wave (items 1–4) — calibration, intake breadth, downstream effect
+
+- **Item 3 — IRT calibration.** `services/assessment-svc/src/services/baseline-difficulty.ts`
+  derives per-item difficulty (authored IRT when present, else a transparent grade-band-distance
+  proxy relative to the learner) and is wired into the bank provider — replacing the uniform
+  `difficulty:1`. 7 unit tests.
+- **Item 2 — intake breadth.** The shared instrument
+  (`apps/web/src/lib/assessment/instrument.ts`) gains 11 sections (communication mode, device
+  interaction, response method, diagnoses, services, writing, motor access, frustration,
+  accommodations, pace, parent concerns) whose option ids are the canonical enum values. They
+  auto-render on web + mobile (no renderer change), have full `en.json` + mobile copy (verified:
+  no rendering gaps, i18n coverage gate passes), and flow into the canonical model via the
+  extended `normalizeToCanonical` (new keys + enum mapping, unit-tested).
+- **Item 4 — downstream effect + provenance.** Baseline finalize
+  (`routes/baseline-run.ts`) now calls `applyBaselineDeliveryLevel` (writes
+  `learners.curriculumAlignment` → consumed by learning-svc for lesson difficulty/pacing) and
+  records an auditable decision-provenance entry in `brain_profile_changes`
+  (`baseline-decision-provenance.ts`: evidence, rule version, confidence, effective date;
+  non-diagnostic). 5 unit tests.
+
+**Verification (this wave):** `node --test` **53/53** across the five assessment-svc suites;
+`tsc --strict` clean for every module + the wired routes/provider; the instrument + mobile copy
+typecheck and the i18n coverage gate passes (verified by running its own logic over all 10 locales).
+
+**Still required (app-layer / cross-service — needs the running app to verify):** point the
+production web/mobile baseline runners at `/api/baseline/*` behind a feature flag (server API is
+done); add the web→assessment-svc persistence bridge so the new instrument answers reach
+`parent_assessments`; populate authored IRT params in the item-bank seeds + add the
+recalibration/quarantine loop; retire the duplicate `web_parent_assessments` store + run the
+backfill; promote the canonical contracts to a shared `@aivo/assessment-contracts` package;
+surface the insight/baseline profile in the parent/teacher/learner UIs.
 
 ---
 
@@ -294,13 +320,13 @@ package for web/mobile; surface insights/profile in the parent/teacher/learner U
 | Parent responses → evidence-backed, domain-specific insights | ✅ **implemented + tested** |
 | Live baseline uses server-authoritative adaptive session | ◑ **server API implemented + tested**; client cutover open |
 | Next activity selected on accumulated evidence | ✅ **server-side selection + simulations passing**; client cutover open |
-| Academic item banks calibrated & versioned | ◑ versioned immutable snapshot + hash landed; IRT calibration loop open |
-| Coverage across academic/communication/EF/sensory/motor/SEL/adaptive | ◑ insight side covered; baseline domain breadth via bank open |
+| Academic item banks calibrated & versioned | ◑ versioned immutable snapshot + hash + **derived difficulty (grade-band proxy / authored-IRT-ready)** landed; seed IRT params + recalibration loop open |
+| Coverage across academic/communication/EF/sensory/motor/SEL/adaptive | ◑ insight side covered **+ intake broadened to 17 sections (comms/device/motor/accommodations/etc.)**; baseline task breadth via bank open |
 | Nonverbal/AAC/switch/eye-gaze/pre-symbolic valid paths | ◑ flagged from intake + access requirements emitted; runner surfaces open |
 | Rich activities rendered, not reduced to MCQ | ◑ render-safe surface contract landed; non-MCQ surfaces open |
 | Completion gated by evidence sufficiency | ◑ SE + MIN/MAX stop wired; per-domain requirements open (Phase 4) |
 | Result includes confidence, contradictions, missing evidence, provenance | ✅ insight profile + baseline snapshot ref/provenance |
-| Results produce concrete lesson/support changes | ◑ finalize **writes the multidimensional learner_profiles**; lesson consumption open (Phase 6) |
+| Results produce concrete lesson/support changes | ◑ finalize writes learner_profiles **+ applies the delivery level (→ learning-svc) + records provenance**; parent-facing UI/approval open |
 | AIVO never presents output as a diagnosis | ✅ **guarded in code + tested** |
 | Professional referral recommended w/o diagnostic certainty | ✅ **implemented + tested** |
 | All P0/P1 gaps implemented | ◑ 8 P0/P1 core slices landed (see matrix `DONE(core)`); rest backlogged |

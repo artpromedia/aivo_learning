@@ -20,11 +20,16 @@
  *   POST /api/baseline/:learnerId/finalize
  */
 import { FastifyInstance } from "fastify";
-import { learners, learnerProfiles, adaptiveBaselineSessions } from "@aivo/db";
+import { learners, learnerProfiles, adaptiveBaselineSessions, brainProfileChanges } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { eq } from "drizzle-orm";
 import { emitAssessmentAudit } from "../lib/audit.js";
+import { applyBaselineDeliveryLevel } from "../services/curriculum-alignment.js";
+import { buildBaselineDecisionRecord } from "../services/baseline-decision-provenance.js";
 import { buildBaselineSnapshot } from "../services/baseline-bank-provider.js";
+
+/** Versioned identifier for the baseline placement rule, recorded in provenance. */
+const BASELINE_RULE_VERSION = "adaptive-baseline-1.0.0";
 import {
   startServerSession,
   submitServerResponse,
@@ -347,6 +352,47 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             updatedAt: new Date(),
           },
         });
+
+      // Downstream consumption: turn the placement into the learner's actual
+      // delivery level (lesson difficulty/pacing — read by learning-svc via
+      // the brain context) and record an auditable provenance entry. Best
+      // effort: a failure here must not fail the baseline finalize.
+      try {
+        const applied = await applyBaselineDeliveryLevel(db, req.log, {
+          learnerId: learner.id,
+          theta: result.finalTheta,
+          subjectThetas: hasSubjectThetas ? subjectThetas : null,
+        });
+        const patch = (applied as { patch?: { deliveryLevel?: string; gradeBand?: string } } | null)?.patch ?? null;
+        const decision = buildBaselineDecisionRecord({
+          learnerId: learner.id,
+          tenantId: learner.tenantId ?? null,
+          theta: result.finalTheta,
+          subjectThetas: hasSubjectThetas ? subjectThetas : null,
+          itemsAdministered: result.itemsAdministered,
+          frustrationRate: result.profile.frustrationRate,
+          modalityFit: result.profile.modalityFit,
+          deliveryLevel: patch?.deliveryLevel ?? null,
+          gradeBand: patch?.gradeBand ?? null,
+          ruleVersion: BASELINE_RULE_VERSION,
+          effectiveAt: new Date().toISOString(),
+        });
+        await db.insert(brainProfileChanges).values({
+          id: `baseline-${row.id}-${Date.now()}`,
+          tenantId: learner.tenantId ?? "",
+          learnerId: learner.id,
+          brainProfileId: "baseline-pending",
+          revision: 1,
+          kind: decision.kind,
+          fields: decision.fields,
+          summary: decision.summary,
+          source: decision.source,
+          requiresAck: decision.requiresAck,
+          createdAt: decision.effectiveAt,
+        });
+      } catch (err: any) {
+        req.log?.warn?.({ err_message: err?.message }, "baseline_personalization_provenance_failed");
+      }
 
       await db
         .update(adaptiveBaselineSessions)

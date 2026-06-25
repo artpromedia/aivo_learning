@@ -28,6 +28,7 @@ import type {
   InformantRelationship,
   InformantSubmission,
   ResponseMethod,
+  SupportRating,
 } from "./parent-insight.js";
 
 export const CANONICAL_SCHEMA_VERSION = "1.0.0";
@@ -133,6 +134,11 @@ function asNumber(v: unknown): number | undefined {
 function orUndef<T>(v: T | null | undefined): T | undefined {
   return v == null ? undefined : v;
 }
+/** A multi-select of concern categories → a single narrative-ish string. */
+function joinArray(v: unknown): string | undefined {
+  const arr = asStringArray(v);
+  return arr && arr.length ? arr.join(", ") : undefined;
+}
 
 /** attentionSpan enum → endurance bucket. */
 function endurance(span?: string | null): "short" | "moderate" | "long" | undefined {
@@ -177,8 +183,12 @@ export function normalizeToCanonical(raw: RawAssessmentInput): CanonicalParentAs
 
   const a: CanonicalParentAssessment = {
     submitterRelationship: raw.submitterRelationship ?? base.submitterRelationship ?? "parent",
-    diagnoses: asStringArray(raw.diagnoses) ?? base.diagnoses ?? [],
-    services: base.services ?? asStringArray(readKey(bag, "background.services", "services")),
+    diagnoses:
+      asStringArray(raw.diagnoses) ??
+      base.diagnoses ??
+      asStringArray(readKey(bag, "diagnoses.list", "diagnoses.primary", "diagnoses")) ??
+      [],
+    services: base.services ?? asStringArray(readKey(bag, "services.current", "background.services", "services")),
     goals: base.goals ?? asStringArray(readKey(bag, "goals.goals", "goals")),
     interests: base.interests ?? asStringArray(readKey(bag, "interests.interests", "interests")),
     strengths: base.strengths ?? {
@@ -204,15 +214,32 @@ export function normalizeToCanonical(raw: RawAssessmentInput): CanonicalParentAs
       notes: asString(readKey(bag, "language.notes")),
     },
     communication: base.communication ?? {
-      mode: orUndef(raw.communicationMode) as CommunicationMode | undefined,
-      aacUsed: raw.communicationMode === "aac_device" ? true : asBool(readKey(bag, "communication.aacUsed")),
+      // Scalar column first, then the web/mobile instrument key.
+      mode: (orUndef(raw.communicationMode) ??
+        asString(readKey(bag, "communicationMode.mode", "communication.mode"))) as CommunicationMode | undefined,
+      aacUsed:
+        raw.communicationMode === "aac_device" ||
+        readKey(bag, "communicationMode.mode") === "aac_device" ||
+        readKey(bag, "communication.mode") === "aac_device"
+          ? true
+          : asBool(readKey(bag, "communication.aacUsed")),
       receptive: asString(readKey(bag, "communication.receptive")),
       expressive: asString(readKey(bag, "communication.expressive")),
       pragmatic: asString(readKey(bag, "communication.pragmatic")),
       notes: asString(readKey(bag, "communication.notes")),
     },
-    deviceInteraction: (orUndef(raw.deviceInteraction) as DeviceInteraction | undefined) ?? base.deviceInteraction,
-    responseMethod: (orUndef(raw.responseMethod) as ResponseMethod | undefined) ?? base.responseMethod,
+    deviceInteraction:
+      (orUndef(raw.deviceInteraction) as DeviceInteraction | undefined) ??
+      base.deviceInteraction ??
+      (asString(readKey(bag, "deviceInteraction.mode", "deviceInteraction.interaction")) as
+        | DeviceInteraction
+        | undefined),
+    responseMethod:
+      (orUndef(raw.responseMethod) as ResponseMethod | undefined) ??
+      base.responseMethod ??
+      (asString(readKey(bag, "responseMethod.method", "responseMethod.mode")) as ResponseMethod | undefined),
+    motorAccess:
+      base.motorAccess ?? (asString(readKey(bag, "motorAccess.rating")) as SupportRating | undefined),
     attention: base.attention ?? {
       sustained: endurance(raw.attentionSpan),
       focusWindowMinutes: asNumber(readKey(bag, "attention.focusWindowMinutes")),
@@ -242,7 +269,10 @@ export function normalizeToCanonical(raw: RawAssessmentInput): CanonicalParentAs
       needsCoaching: asBool(readKey(bag, "homework.needsCoaching", "routines.needsCoaching")),
       notes: asString(readKey(bag, "homework.notes", "routines.notes")),
     },
-    concerns: base.concerns ?? asString(readKey(bag, "concerns.concerns", "concerns")),
+    concerns:
+      base.concerns ??
+      asString(readKey(bag, "concerns.concerns", "concerns")) ??
+      joinArray(readKey(bag, "concerns.areas", "parentConcerns.areas")),
   };
 
   return prune(a);

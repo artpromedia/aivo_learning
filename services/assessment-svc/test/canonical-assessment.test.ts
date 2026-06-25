@@ -121,6 +121,45 @@ test("backfill short-circuits when the row already holds a canonical envelope", 
   assert.deepEqual(restored, original);
 });
 
+test("maps the NEW web/mobile instrument sections (communication/device/response/diagnoses/motor/concerns)", () => {
+  // Shape produced by the extended instrument: ${section}.${field} keys with
+  // canonical enum values.
+  const a = normalizeToCanonical({
+    sourcePlatform: "web",
+    responses: {
+      "communicationMode.mode": "aac_device",
+      "deviceInteraction.mode": "partner_assisted",
+      "responseMethod.method": "switch_scan",
+      "diagnoses.list": ["autism spectrum"],
+      "services.current": ["Speech therapy"],
+      "motorAccess.rating": "with_support",
+      "concerns.areas": ["academicProgress", "anxiety"],
+      "writing.comfort": "new",
+      "pace.preferred": "slow",
+    },
+  });
+  assert.equal(a.communication?.mode, "aac_device");
+  assert.equal(a.communication?.aacUsed, true);
+  assert.equal(a.deviceInteraction, "partner_assisted");
+  assert.equal(a.responseMethod, "switch_scan");
+  assert.deepEqual(a.diagnoses, ["autism spectrum"]);
+  assert.deepEqual(a.services, ["Speech therapy"]);
+  assert.equal(a.motorAccess, "with_support");
+  assert.equal(a.concerns, "academicProgress, anxiety");
+  assert.equal(a.writing?.comfort, "new");
+  assert.equal(a.pace, "slow");
+  // And it still validates as a canonical model.
+  assert.equal(validateCanonicalAssessment(a).valid, true);
+});
+
+test("scalar columns still win over instrument keys when both present", () => {
+  const a = normalizeToCanonical({
+    communicationMode: "non_verbal", // scalar column
+    responses: { "communicationMode.mode": "verbal" }, // instrument key
+  });
+  assert.equal(a.communication?.mode, "non_verbal");
+});
+
 test("normalizeInformants tags teacher vs therapist and keeps challenges", () => {
   const infs = normalizeInformants(
     [{ submittedBy: "u1", challenges: ["decoding"], strengths: ["effort"], observations: "tries hard" }],

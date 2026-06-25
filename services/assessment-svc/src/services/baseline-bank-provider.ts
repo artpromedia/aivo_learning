@@ -17,6 +17,7 @@
  */
 import { pickFallbackBaseline } from "@aivo/item-bank";
 import { makeSnapshot, type BankSnapshot, type ScoredBankItem } from "./baseline-bank.js";
+import { difficultyForItem } from "./baseline-difficulty.js";
 
 export interface BuildSnapshotParams {
   learnerId: string;
@@ -37,16 +38,22 @@ interface FallbackQuestion {
   skillId: string;
 }
 
-function toScored(q: FallbackQuestion): ScoredBankItem {
+function toScored(q: FallbackQuestion, learnerGradeBand: string | null): ScoredBankItem {
   const reading = READING_SUBJECTS.has(q.subject);
+  // Calibrated difficulty: authored IRT when present, else a grade-band proxy
+  // relative to the learner — never the bank's uniform placeholder.
+  const { difficulty, discrimination } = difficultyForItem({
+    skillId: q.skillId,
+    learnerGradeBand,
+  });
   return {
     baseline: {
       id: q.id,
       skillId: q.skillId,
-      difficulty: q.difficulty,
+      difficulty,
       modalities: reading ? ["reading"] : ["visual"],
       lightReading: !reading,
-      discrimination: 1,
+      discrimination,
       subjectId: q.subject,
     },
     prompt: q.questionText,
@@ -57,12 +64,13 @@ function toScored(q: FallbackQuestion): ScoredBankItem {
 }
 
 export function buildBaselineSnapshot(params: BuildSnapshotParams): BankSnapshot {
+  const gradeBand = params.gradeBand ?? null;
   const { questions } = pickFallbackBaseline({
     learnerId: params.learnerId,
-    gradeBand: params.gradeBand ?? null,
+    gradeBand,
     countPerSubject: params.countPerSubject ?? 6,
   });
-  const items: ScoredBankItem[] = (questions as FallbackQuestion[]).map(toScored);
+  const items: ScoredBankItem[] = (questions as FallbackQuestion[]).map((q) => toScored(q, gradeBand));
   return makeSnapshot({
     bankId: "baseline-fallback",
     bankVersion: "itembank-v1",
