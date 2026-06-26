@@ -18,6 +18,7 @@ and what remains.
 | family-svc `collaboration.test.ts` (legacy routes, refactored) | ✅ **3 / 3 pass** |
 | family-svc `seed-team-fixture.test.ts` (e2e seed → authed read) | ✅ **2 / 2 pass** |
 | learning-svc + tutor-svc `relationship-consumer.test.ts` | ✅ **3 / 3 each** (revocation drops live channels) |
+| `@aivo/tutor-svc` suite (newly wired `test` script) | ✅ **180 / 180 pass** (now runs in pnpm/turbo; was previously unwired) |
 | `@aivo/admin-svc` `collaboration-limits.test.ts` | ✅ **4 / 4 pass** (provisioning) |
 | `i18n:check --strict --namespaces team` | ✅ **0 issues across 9 locales** |
 | `apps/web` `tsc --noEmit` | ✅ **0 errors** |
