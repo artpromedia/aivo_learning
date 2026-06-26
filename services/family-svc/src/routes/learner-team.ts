@@ -809,11 +809,13 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
           pre.role,
           async ({ tx }) => {
             const table = tableForRole(pre.role);
-            // Restore to ACCEPTED (the canonical "accepted & active" state the
-            // read endpoints authorize on) rather than a bespoke ACTIVE value.
+            // Restore the pre-suspension state: a member who had accepted
+            // returns to ACCEPTED (the state read endpoints authorize on); one
+            // suspended while still a pending invite returns to PENDING.
+            const restored = pre.userId ? "ACCEPTED" : "PENDING";
             await tx
               .update(table as any)
-              .set({ status: "ACCEPTED", suspendedAt: null, updatedAt: new Date() } as any)
+              .set({ status: restored, suspendedAt: null, updatedAt: new Date() } as any)
               .where(eq((table as any).id, memberId));
           },
           // Exclude the row being reactivated so the capacity check has room.

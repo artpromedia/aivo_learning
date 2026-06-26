@@ -457,3 +457,107 @@ test("Removing a member publishes a revocation event to the realtime bus", { ski
     await teardown();
   }
 });
+
+// ── end-to-end lifecycle journey ─────────────────────────────────────────────
+
+async function setPlan(db: any, learnerId: string, planId: string) {
+  const { learnerPlanAssignments } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  await db
+    .update(learnerPlanAssignments)
+    .set({ planId } as any)
+    .where(eq(learnerPlanAssignments.learnerId, learnerId));
+}
+
+test("Journey: Free→denied → Pro→1 → Premium→2 → downgrade suspends → upgrade reactivates", { skip: SKIP }, async () => {
+  const { app, db, teardown } = await bootstrap();
+  try {
+    const auth = (t: string) => ({ authorization: `Bearer ${t}` });
+    // Seed an assignment row (Pro) we can move across plans via setPlan.
+    const { learnerId, token } = await setupLearner(db, { planId: "pro" });
+
+    // On Free, a caregiver invite is denied and recommends Pro...
+    await setPlan(db, learnerId, "free");
+    const freeAttempt = await invite(app, token, learnerId, "caregiver", `${uniq("j0")}@x.local`);
+    assert.equal(freeAttempt.statusCode, 409);
+    assert.equal(freeAttempt.json().recommendedPlanId, "pro");
+
+    // ...and the denial opens a durable upgrade request.
+    const { learnerUpgradeRequests } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const reqs = await db
+      .select()
+      .from(learnerUpgradeRequests)
+      .where(eq(learnerUpgradeRequests.learnerId, learnerId));
+    assert.ok(reqs.some((r: any) => r.requestedRole === "caregiver"), "upgrade request recorded");
+
+    // Pro: one caregiver allowed; a second denied → Premium.
+    await setPlan(db, learnerId, "pro");
+    const c1 = await invite(app, token, learnerId, "caregiver", `${uniq("j1")}@x.local`);
+    assert.equal(c1.statusCode, 201);
+    const c1Id = c1.json().id;
+    const c2 = await invite(app, token, learnerId, "caregiver", `${uniq("j2")}@x.local`);
+    assert.equal(c2.statusCode, 409);
+    assert.equal(c2.json().recommendedPlanId, "premium");
+
+    // Premium: the second caregiver now fits.
+    await setPlan(db, learnerId, "premium");
+    const c2b = await invite(app, token, learnerId, "caregiver", `${uniq("j3")}@x.local`);
+    assert.equal(c2b.statusCode, 201);
+    const c2bId = c2b.json().id;
+
+    // Downgrade preview to Pro: caregiver limit 1, 2 occupying → 1 overflow.
+    const impact = await app.inject({
+      method: "GET",
+      url: `/api/learners/${learnerId}/team/downgrade-impact?targetPlan=pro`,
+      headers: auth(token),
+    });
+    assert.equal(impact.statusCode, 200);
+    assert.equal(impact.json().impact.caregiver.limit, 1);
+    assert.equal(impact.json().impact.caregiver.mustChoose, true);
+
+    // Apply selections: retain c1, suspend the rest (c2b) — never delete.
+    const applied = await app.inject({
+      method: "POST",
+      url: `/api/learners/${learnerId}/team/downgrade-selections`,
+      headers: auth(token),
+      payload: { retain: { caregiver: [c1Id] } },
+    });
+    assert.equal(applied.statusCode, 200);
+    assert.equal(applied.json().suspendedCount, 1);
+    assert.ok(applied.json().suspendedIds.includes(c2bId));
+
+    // Effective downgrade to Pro: the suspended seat still counts (1 active +
+    // 1 suspended = 2 > limit 1), so a new caregiver is denied.
+    await setPlan(db, learnerId, "pro");
+    const denyAfterDowngrade = await invite(app, token, learnerId, "caregiver", `${uniq("j4")}@x.local`);
+    assert.equal(denyAfterDowngrade.statusCode, 409);
+
+    // Upgrade back to Premium and reactivate the suspended caregiver.
+    await setPlan(db, learnerId, "premium");
+    const react = await app.inject({
+      method: "POST",
+      url: `/api/learners/${learnerId}/team/members/${c2bId}/reactivate`,
+      headers: auth(token),
+    });
+    assert.equal(react.statusCode, 200);
+
+    // Final: two active caregivers, history preserved (rows suspended, not deleted).
+    const members = await app.inject({
+      method: "GET",
+      url: `/api/learners/${learnerId}/team/members`,
+      headers: auth(token),
+    });
+    const caregivers = members.json().members.filter((m: any) => m.role === "caregiver");
+    const occupying = caregivers.filter((m: any) =>
+      ["PENDING", "ACCEPTED", "ACTIVE"].includes(m.status),
+    );
+    const stillSuspended = caregivers.filter((m: any) => m.status === "SUSPENDED");
+    // Both caregivers occupy seats again and none remain suspended; the
+    // suspended row was restored (not recreated) — history preserved.
+    assert.equal(occupying.length, 2, "both caregivers occupy seats after reactivation");
+    assert.equal(stillSuspended.length, 0, "no caregiver left suspended");
+  } finally {
+    await teardown();
+  }
+});
