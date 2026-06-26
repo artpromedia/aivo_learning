@@ -13,6 +13,7 @@
 | Name | Type | Environment | Required by (workflow) | Required by (service/frontend) | Build-time? | Runtime? | GitHub source | K8s secret source | Rotation owner | Safe staging value | Prod value required? |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | `GITHUB_TOKEN` | secret | all | ci.yml, web-image.yml, help-center-image.yml, build-artifacts.yml, deploy-staging.yml, deploy-production.yml, security.yml | n/a (GHCR push/pull, deployments API) | Yes (push/pull images) | No | Auto-injected per job (`secrets.GITHUB_TOKEN`) | n/a | GitHub (automatic) | auto | Yes (auto) |
+| `GHCR_PAT` | secret | all (CI) | build-artifacts.yml, web-image.yml, help-center-image.yml, platform-admin-image.yml, reusable-docker-build.yml, deploy-staging.yml, deploy-production.yml | n/a (GHCR push/pull for the `artpromedia` package namespace) | Yes (push/pull images) | No | repo secret (classic PAT, `write:packages` + `read:packages`, owned by `artpromedia`) | n/a | Platform/DevOps | same PAT (CI only) | Yes — required while `ghcr.io/artpromedia/aivo-*` packages are owned by the account but linked to a different repo (repo `GITHUB_TOKEN` gets 403). Login falls back to `GITHUB_TOKEN` when unset. |
 | `STAGING_KUBE_CONFIG` | secret | staging | deploy-staging.yml, reusable-deploy.yml, rollback.yml, migrations.yml | n/a (cluster access) | No | Yes (CD runner) | n/a (it IS the cluster creds) | Platform/DevOps | base64 kubeconfig scoped to `aivo-staging` | n/a |
 | `PRODUCTION_KUBE_CONFIG` | secret | production | deploy-production.yml, reusable-deploy.yml, rollback.yml, migrations.yml | n/a (cluster access) | No | Yes (CD runner) | n/a | Platform/DevOps | n/a — never put prod kubeconfig in staging | Yes — **Environment secret** scoped to `aivo-prod` |
 | `STAGING_DATABASE_URL` | secret | staging | migrations.yml, deploy-staging.yml (migrate step) | all services with a DB (identity/learning/billing/…); web BFF | No | Yes | `staging` Environment secret | External Secrets → `aivo-staging` secret | Platform/DBA | staging Postgres DSN (isolated DB) | n/a |
@@ -33,6 +34,15 @@ Notes on classification:
 - `GITHUB_TOKEN` is the build-time identity for GHCR push (build) and pull
   (deploy) and for writing GitHub Deployment records; it is auto-scoped per job
   via `permissions:`.
+- `GHCR_PAT` overrides `GITHUB_TOKEN` for GHCR login (`secrets.GHCR_PAT ||
+  secrets.GITHUB_TOKEN`). It is needed because the `ghcr.io/artpromedia/aivo-*`
+  packages already exist under the `artpromedia` account linked to another source
+  repo, so this repo's per-repo `GITHUB_TOKEN` is denied (`403 Forbidden`) on the
+  blob write even with `packages: write`. A classic PAT owned by the namespace
+  account can write every package the account owns. If the packages are instead
+  re-linked to this repo (package → Manage Actions access → add repo, Write) or
+  deleted/recreated by this repo, `GHCR_PAT` can be removed and login falls back
+  to `GITHUB_TOKEN` automatically.
 - `NEXT_PUBLIC_API_URL` is a **public build-time variable**, not a secret. It is
   compiled into the web bundle, so it differs per environment and is set on the
   build that produces the per-env image. (Today's web images use one build; under
