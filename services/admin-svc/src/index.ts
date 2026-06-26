@@ -27,6 +27,7 @@ import { registerAuditVerifyRoutes } from "./routes/audit-verify.js";
 import { registerSearchRoutes } from "./routes/search.js";
 import { registerLeadRoutes } from "./routes/leads.js";
 import { registerBillingCouponRoutes } from "./routes/billing-coupons.js";
+import { registerCollaborationLimitRoutes } from "./routes/collaboration-limits.js";
 import { registerModerationRoutes } from "./routes/moderation.js";
 import { registerComplianceRoutes } from "./routes/compliance.js";
 import { registerApiKeyRoutes } from "./routes/api-keys.js";
@@ -111,6 +112,7 @@ export async function buildApp(
   registerSearchRoutes(app, db);
   registerLeadRoutes(app, db);
   registerBillingCouponRoutes(app, db);
+  registerCollaborationLimitRoutes(app, db);
   registerModerationRoutes(app, db);
   registerComplianceRoutes(app, db);
   registerApiKeyRoutes(app, db);

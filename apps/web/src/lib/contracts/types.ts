@@ -191,6 +191,30 @@ export interface TeamEntitlements {
   sponsorshipType: "free" | "consumer" | "enterprise";
   roles: Record<CollaborationSeatRole, RoleSeatEntitlement>;
 }
+
+// Platform-admin provisioning of an Enterprise contract's per-learner
+// collaboration limits. `null` on a limit = unlimited for that role on this
+// contract (explicit choice); until provisioned the resolver fails safe.
+export interface ContractCollaborationLimits {
+  contractId: ID;
+  organizationName?: string | null;
+  collaborationLimitsProvisioned: boolean;
+  contractVersion?: string | null;
+  limits: {
+    parentsPerLearner: number | null;
+    caregiversPerLearner: number | null;
+    parentInvitedTherapistsPerLearner: number | null;
+    parentInvitedTeachersPerLearner: number | null;
+    districtAssignedTeachers?: number | null;
+    districtAssignedTherapists?: number | null;
+  };
+  allow: {
+    allowParentInvitations: boolean;
+    allowCaregiverInvitations: boolean;
+    allowTeacherInvitations: boolean;
+    allowTherapistInvitations: boolean;
+  };
+}
 export interface Invite {
   id: ID; learnerId: ID; learnerName: string;
   inviterName: string; inviterRole: Role;

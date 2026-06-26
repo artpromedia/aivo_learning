@@ -11,7 +11,7 @@
 import type {
   Result, Learner, LearnerEngagement, MasteryMap, IEP, IEPGoal, BrainProfile,
   Conversation, Message, Report, Recommendation, TeamMember, Invite,
-  TeamEntitlements, RoleSeatEntitlement, CollaborationSeatRole,
+  TeamEntitlements, RoleSeatEntitlement, CollaborationSeatRole, ContractCollaborationLimits,
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
   LearnerPlanInfo, LearnerUsageInfo, LearnerSubjectsInfo, LearnerEntitlementSnapshot, UpgradeRequestResult,
   Tutor, TutorId, ISODate, LessonRun, Notification, ActivityEvent, ParentAssessment, EngagementState,
@@ -915,6 +915,29 @@ function adaptAdminKpis(rows: Kpi[]): Kpi[] {
 // Admin-svc platform composite (shared tenants/users/learners, admin-gated). No fixture fallback.
 export const getAdminKpis = () =>
   viaService<Kpi[], Kpi[]>("admin", "/api/admin/overview/kpis", adaptAdminKpis, adminBackendUnavailable);
+// Enterprise per-learner collaboration-limit provisioning (PLATFORM_ADMIN).
+export const getContractCollaborationLimits = (contractId: ID) =>
+  viaService<ContractCollaborationLimits, ContractCollaborationLimits>(
+    "admin",
+    `/api/admin-svc/enterprise-contracts/${encodeURIComponent(contractId)}/collaboration-limits`,
+    (w) => w,
+    adminBackendUnavailable,
+  );
+export const setContractCollaborationLimits = (
+  contractId: ID,
+  body: Partial<ContractCollaborationLimits> & {
+    limits: ContractCollaborationLimits["limits"];
+    allow?: Partial<ContractCollaborationLimits["allow"]>;
+    contractVersion?: string;
+  },
+) =>
+  viaServiceWrite<ContractCollaborationLimits, ContractCollaborationLimits>(
+    "admin",
+    `/api/admin-svc/enterprise-contracts/${encodeURIComponent(contractId)}/collaboration-limits`,
+    { method: "PUT", body },
+    (w) => w,
+    adminBackendUnavailable,
+  );
 export const listAdminUsers = () =>
   viaService<AdminUser[], AdminUser[]>("admin", "/api/admin/overview/users", (w) => w, adminBackendUnavailable);
 export const listDistricts = () =>
