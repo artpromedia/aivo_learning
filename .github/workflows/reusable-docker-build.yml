@@ -1,0 +1,205 @@
+name: reusable-docker-build
+
+# Reusable, supply-chain-hardened image build for any AIVO component
+# (node-service | python-service | webapp). Mirrors web-image.yml conventions:
+# buildx, GHCR login, docker/metadata-action, build-push with SBOM + max
+# provenance, then a BLOCKING Trivy scan of the built digest.
+#
+# Contract:
+#   - Registry is ghcr.io/artpromedia. The immutable artifact is sha-<full-sha>
+#     plus the @sha256 digest emitted as a job output. `latest` is published only
+#     on the default branch as a human pointer — deploys MUST pin the digest.
+#   - GIT_COMMIT=<full sha> is always appended to build-args (busts the source
+#     layer cache; see docker/Dockerfile.service / Dockerfile.python-service).
+#   - Trivy CRITICAL / ignore-unfixed / exit-code 1 is BLOCKING for EVERY
+#     component, including platform-admin. No continue-on-error, no `|| true`.
+#   - Outputs digest, image-ref (repo@digest) and tag (sha-<commit>) for the
+#     caller to feed into a digest-pinned deploy.
+
+on:
+  workflow_call:
+    inputs:
+      component:
+        description: "Component name (for logs/summary/SARIF category), e.g. ai-svc"
+        type: string
+        required: true
+      kind:
+        description: "Component kind: node-service | python-service | webapp"
+        type: string
+        required: true
+      dockerfile:
+        description: "Path to the Dockerfile, e.g. docker/Dockerfile.service"
+        type: string
+        required: true
+      build-args:
+        description: "Additional build-args (multiline KEY=VALUE). GIT_COMMIT is added automatically."
+        type: string
+        required: false
+        default: ""
+      image:
+        description: "Image repo path under ghcr.io/artpromedia, e.g. aivo-ai-svc"
+        type: string
+        required: true
+      push:
+        description: "Push the image to GHCR (false = build only)"
+        type: boolean
+        required: false
+        default: true
+    outputs:
+      digest:
+        description: "Immutable image digest (sha256:...)"
+        value: ${{ jobs.build.outputs.digest }}
+      image-ref:
+        description: "Immutable pinned reference: <repo>@<digest>"
+        value: ${{ jobs.build.outputs.image-ref }}
+      tag:
+        description: "Immutable SHA tag: sha-<full-commit>"
+        value: ${{ jobs.build.outputs.tag }}
+
+permissions:
+  contents: read
+  packages: write # push image + attestations to GHCR
+  id-token: write # keyless provenance / OIDC
+  security-events: write # upload Trivy SARIF to the Security tab
+
+env:
+  REGISTRY: ghcr.io
+  OWNER: artpromedia
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+      image-ref: ${{ steps.refs.outputs.image-ref }}
+      tag: ${{ steps.refs.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate kind
+        shell: bash
+        env:
+          KIND: ${{ inputs.kind }}
+        run: |
+          set -euo pipefail
+          case "${KIND}" in
+            node-service|python-service|webapp) : ;; # OK
+            *) echo "::error title=Invalid kind::'${KIND}' must be node-service | python-service | webapp"; exit 1 ;;
+          esac
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Docker metadata (tags + labels)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.OWNER }}/${{ inputs.image }}
+          # The immutable artifact is sha-<full-sha> (type=sha,format=long) plus
+          # the digest emitted below — that is what deploys MUST pin to.
+          # `latest` is a default-branch-only human pointer; never deploy it.
+          tags: |
+            type=ref,event=branch
+            type=sha,format=long
+            type=semver,pattern={{version}}
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Assemble build-args (caller args + GIT_COMMIT)
+        id: args
+        shell: bash
+        env:
+          EXTRA: ${{ inputs.build-args }}
+        run: |
+          set -euo pipefail
+          # GIT_COMMIT busts the source layer cache on every commit (see Dockerfiles).
+          {
+            if [ -n "${EXTRA}" ]; then
+              printf '%s\n' "${EXTRA}"
+            fi
+            printf 'GIT_COMMIT=%s\n' "${GITHUB_SHA}"
+          } > build-args.txt
+          echo "Effective build-args:"
+          cat build-args.txt
+          {
+            echo 'value<<__BUILDARGS_EOF__'
+            cat build-args.txt
+            echo '__BUILDARGS_EOF__'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build + push (with SBOM + max provenance)
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ inputs.dockerfile }}
+          push: ${{ inputs.push }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: ${{ steps.args.outputs.value }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          # Immutable supply-chain metadata attached to the pushed image manifest.
+          sbom: true
+          provenance: mode=max
+
+      - name: Compute immutable refs
+        id: refs
+        shell: bash
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+          IMAGE: ${{ inputs.image }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DIGEST}" ]; then
+            echo "::error title=No digest::build-push produced no digest (push disabled?). Cannot emit immutable ref."
+            exit 1
+          fi
+          repo="${REGISTRY}/${OWNER}/${IMAGE}"
+          {
+            echo "digest=${DIGEST}"
+            echo "image-ref=${repo}@${DIGEST}"
+            echo "tag=sha-${GITHUB_SHA}"
+          } >> "$GITHUB_OUTPUT"
+
+      # Release-critical gate: block a publish that ships a fixable CRITICAL CVE.
+      # BLOCKING for ALL components (including platform-admin). ignore-unfixed
+      # avoids failing on vulnerabilities with no available patch.
+      - name: Scan image for CRITICAL vulnerabilities (blocking)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ steps.refs.outputs.image-ref }}
+          format: sarif
+          output: trivy-${{ inputs.component }}.sarif
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Upload Trivy SARIF
+        if: ${{ !cancelled() }}
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-${{ inputs.component }}.sarif
+          category: trivy-${{ inputs.component }}
+
+      - name: Summarize published image
+        shell: bash
+        env:
+          REF: ${{ steps.refs.outputs.image-ref }}
+          TAG: ${{ steps.refs.outputs.tag }}
+          COMP: ${{ inputs.component }}
+        run: |
+          set -euo pipefail
+          {
+            echo "### Image built: ${COMP}"
+            echo ""
+            echo "- **Immutable ref:** \`${REF}\`"
+            echo "- **SHA tag:** \`${TAG}\`"
+            echo "- Deploy this digest. Do **not** deploy \`:latest\`."
+          } >> "$GITHUB_STEP_SUMMARY"

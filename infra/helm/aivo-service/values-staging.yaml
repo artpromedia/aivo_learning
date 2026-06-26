@@ -5,7 +5,10 @@
 # =============================================================================
 
 image:
-  tag: "main-latest"
+  # No floating default. CI pins image.repository (full repo) + image.digest at
+  # deploy time from the release manifest. A mutable tag here would let staging
+  # drift off the certified artifact, so it is intentionally left empty.
+  tag: ""
 
 replicaCount: 2
 

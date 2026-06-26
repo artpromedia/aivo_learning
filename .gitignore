@@ -61,3 +61,6 @@ services/*/data/
 
 # local dev secrets/keys for adaptive-baseline wiring (never commit)
 .localdev/
+migrations-audit/
+release/
+*.rendered.yaml

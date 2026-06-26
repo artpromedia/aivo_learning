@@ -93,8 +93,106 @@ jobs:
     secrets:
       KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
 
+  # ---------------------------------------------------------------------------
+  # Backend services: promote the SAME digests staging deployed. The release
+  # manifest built for this commit by build-artifacts.yml is fetched, verified
+  # (verify-release-manifest.mjs — fail closed), and deployed by digest. NO
+  # rebuild happens. The deploy binds the `production` Environment via
+  # reusable-helm-deploy.yml, so a reviewer must approve before any prod change.
+  # ---------------------------------------------------------------------------
+  verify-manifest:
+    needs: verify-promotion
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Download the release manifest built for this commit
+        uses: actions/download-artifact@v4
+        with:
+          name: release-manifest
+          path: release
+          # The manifest is an artifact of the Build & Publish Artifacts run for
+          # this commit; pull it from there across workflows.
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.run_id }}
+        continue-on-error: true
+
+      - name: Fetch manifest from the build run if not local (fail closed)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ inputs.git_sha }}
+        run: |
+          set -euo pipefail
+          if [ -f release/release-manifest.json ]; then
+            echo "Release manifest already present."
+            exit 0
+          fi
+          # Locate the successful Build & Publish Artifacts run for this exact commit
+          # and download its release-manifest artifact. No rebuild — we reuse bytes.
+          run_id="$(gh run list --workflow "Build & Publish Artifacts" \
+            --commit "${SHA}" --status success --json databaseId --jq '.[0].databaseId')"
+          if [ -z "${run_id}" ] || [ "${run_id}" = "null" ]; then
+            echo "::error title=No build for commit::No successful Build & Publish Artifacts run found for ${SHA}."
+            exit 1
+          fi
+          mkdir -p release
+          gh run download "${run_id}" --name release-manifest --dir release
+          test -f release/release-manifest.json
+
+      - name: Verify the manifest matches this commit (fail closed)
+        env:
+          SHA: ${{ inputs.git_sha }}
+        run: |
+          set -euo pipefail
+          node scripts/ci/verify-release-manifest.mjs --manifest release/release-manifest.json
+          # The manifest commit MUST equal the promoted sha (no cross-commit promote).
+          mcommit="$(node -e "console.log(require('./release/release-manifest.json').commit)")"
+          if [ "${mcommit}" != "${SHA}" ]; then
+            echo "::error title=Commit mismatch::manifest commit ${mcommit} != promoted ${SHA}. Refusing."
+            exit 1
+          fi
+
+      - name: Re-upload verified manifest for the deploy job
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-manifest
+          path: release/release-manifest.json
+          retention-days: 90
+          if-no-files-found: error
+          overwrite: true
+
+  deploy-backend:
+    needs: [verify-promotion, deploy, verify-manifest]
+    uses: ./.github/workflows/reusable-helm-deploy.yml
+    with:
+      environment: production
+      namespace: aivo-prod
+      manifest-artifact: release-manifest
+      only: node-service,python-service
+    secrets:
+      KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
+
+  # Production smoke is read-only / non-destructive (the reusable smoke wf only
+  # exercises health/readiness probes — it never mutates data).
+  smoke-backend:
+    needs: deploy-backend
+    uses: ./.github/workflows/reusable-smoke.yml
+    with:
+      environment: production
+      namespace: aivo-prod
+    secrets:
+      KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
+
   release-metadata:
-    needs: [verify-promotion, deploy]
+    needs: [verify-promotion, deploy, deploy-backend, smoke-backend]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

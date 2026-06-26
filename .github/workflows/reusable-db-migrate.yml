@@ -1,0 +1,121 @@
+name: reusable-db-migrate
+
+# Reusable database migration gate. Delegates to the migration preflight script
+# (authored by another stream, referenced by path):
+#   - scripts/migrations/migration-preflight.sh
+# which supports status | validate | dry-run | migrate.
+#
+# Contract:
+#   - Binds the GitHub Environment so approval applies; for environment=production
+#     the production Environment reviewer must approve before any action runs.
+#   - Fail closed: a failing preflight/migration fails the job. No
+#     continue-on-error, no `|| true`.
+#   - REFUSES a forceful schema push in production (e.g. prisma db push / --force
+#     / --accept-data-loss). Production schema changes must go through versioned
+#     migrations.
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: "GitHub Environment to bind (staging | production)"
+        type: string
+        required: true
+      action:
+        description: "Migration action: status | validate | dry-run | migrate"
+        type: string
+        required: true
+      namespace:
+        description: "Target Kubernetes namespace (aivo-staging | aivo-prod)"
+        type: string
+        required: true
+    secrets:
+      KUBE_CONFIG:
+        description: "base64-encoded kubeconfig for the target cluster"
+        required: true
+      DATABASE_URL:
+        description: "Database connection string for the target environment"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Binds GitHub Environment approval; production requires a reviewer.
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate action + guard production force-push (fail closed)
+        env:
+          ACTION: ${{ inputs.action }}
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          set -euo pipefail
+          case "${ACTION}" in
+            status|validate|dry-run|migrate) : ;; # OK
+            *) echo "::error title=Invalid action::'${ACTION}' must be status | validate | dry-run | migrate"; exit 1 ;;
+          esac
+          # Defense in depth: the preflight script refuses forceful schema push in
+          # production too, but reject obviously dangerous inputs early.
+          case "${ACTION}" in
+            *push*|*force*|*accept-data-loss*)
+              if [ "${ENVIRONMENT}" = "production" ]; then
+                echo "::error title=Forceful schema push refused::'${ACTION}' is not allowed in production. Use versioned migrations."
+                exit 1
+              fi
+              ;;
+          esac
+
+      - name: Preflight — fail closed on missing config
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          fail=0
+          if [ -z "${KUBE_CONFIG}" ]; then
+            echo "::error title=No kubeconfig::secrets.KUBE_CONFIG is empty for environment '${{ inputs.environment }}'."
+            fail=1
+          fi
+          if [ -z "${DATABASE_URL}" ]; then
+            echo "::error title=No DATABASE_URL::secrets.DATABASE_URL is empty for environment '${{ inputs.environment }}'."
+            fail=1
+          fi
+          [ "${fail}" -eq 0 ] || exit 1
+
+      - name: Install kubectl + jq
+        run: |
+          set -euo pipefail
+          curl -sSfLo kubectl "https://dl.k8s.io/release/v1.30.4/bin/linux/amd64/kubectl"
+          chmod +x kubectl && sudo mv kubectl /usr/local/bin/
+          sudo apt-get update && sudo apt-get install -y jq
+          kubectl version --client
+          jq --version
+
+      - name: Write kubeconfig (fail closed if empty)
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KUBE_CONFIG}" ]; then
+            echo "::error title=No kubeconfig::secrets.KUBE_CONFIG is empty."
+            exit 1
+          fi
+          mkdir -p "$HOME/.kube"
+          echo "${KUBE_CONFIG}" | base64 -d > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+
+      - name: Run migration preflight (fail closed)
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+          ACTION: ${{ inputs.action }}
+          NAMESPACE: ${{ inputs.namespace }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          # scripts/migrations/migration-preflight.sh is authored by another stream.
+          bash scripts/migrations/migration-preflight.sh --env "${ENVIRONMENT}" --action "${ACTION}"

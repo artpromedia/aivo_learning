@@ -1,0 +1,21 @@
+# Hadolint config for the AIVO container build surface.
+# The gate (scripts/ci/validate-workflows.sh) blocks on ERROR-level findings.
+# The rules below are downgraded/ignored deliberately for the shared multi-stage
+# Dockerfiles (docker/Dockerfile.{service,python-service,webapp}):
+#   DL3008/DL3018 — apk/apt version pinning: Alpine/Debian base images are already
+#                   pinned by tag; per-package pinning churns on every base bump.
+#   DL3003        — `cd` inside RUN is used intentionally for pnpm workspace builds.
+#   DL3059        — consecutive RUN layers are kept readable; squashing hurts cache.
+#   DL4006        — pipefail: these RUN pipes are guarded and run on busybox/ash.
+#   SC2015        — A && B || C is used as a deliberate best-effort fallback.
+ignored:
+  - DL3008
+  - DL3018
+  - DL3003
+  - DL3059
+  - DL4006
+  - SC2015
+  - SC2016
+trustedRegistries:
+  - docker.io
+  - ghcr.io

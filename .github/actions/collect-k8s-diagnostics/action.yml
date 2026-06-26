@@ -1,0 +1,68 @@
+name: collect-k8s-diagnostics
+description: >
+  Best-effort Kubernetes post-mortem collector. Runs ONLY on the failure path of
+  a deploy/smoke/migrate job to capture pods, events, descriptions of unhealthy
+  pods, and recent logs, then uploads them as an artifact.
+
+  DIAGNOSTICS EXCEPTION: this is the ONE place in the reusable-workflow suite
+  where steps are intentionally allowed to keep going on error (`|| true` /
+  continue-on-error). The cluster is already in a failed state; a flaky
+  `kubectl describe` must NOT mask the real failure of the calling job. Every
+  tolerant line below is a deliberate diagnostics best-effort, not a gate.
+
+inputs:
+  namespace:
+    description: "Target Kubernetes namespace to collect diagnostics from"
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # DIAGNOSTICS (best-effort): never fail the job from here. The job has
+    # already failed; we only want artifacts. continue-on-error is correct here.
+    - name: Collect cluster diagnostics (best-effort)
+      shell: bash
+      continue-on-error: true
+      env:
+        NS: ${{ inputs.namespace }}
+      run: |
+        # NOTE: intentionally NOT `set -e` — diagnostics must run to completion
+        # even when individual kubectl calls fail. set -uo pipefail keeps
+        # unbound-var and pipe safety without aborting on command failure.
+        set -uo pipefail
+        outdir="k8s-diagnostics"
+        mkdir -p "${outdir}"
+
+        echo "Collecting diagnostics for namespace '${NS}' (best-effort)..."
+
+        kubectl get pods -n "${NS}" -o wide                > "${outdir}/pods.txt" 2>&1 || true
+        kubectl get events -n "${NS}" --sort-by=.lastTimestamp \
+                                                            > "${outdir}/events.txt" 2>&1 || true
+        kubectl get deployments,replicasets,services -n "${NS}" -o wide \
+                                                            > "${outdir}/workloads.txt" 2>&1 || true
+
+        # Describe + log every pod that is not Running/Succeeded.
+        failing=$(kubectl get pods -n "${NS}" \
+          --field-selector=status.phase!=Running,status.phase!=Succeeded \
+          -o jsonpath='{.items[*].metadata.name}' 2>/dev/null || true)
+        for pod in ${failing}; do
+          kubectl describe pod "${pod}" -n "${NS}" \
+            > "${outdir}/describe-${pod}.txt" 2>&1 || true
+          kubectl logs "${pod}" -n "${NS}" --all-containers --tail=500 \
+            > "${outdir}/logs-${pod}.txt" 2>&1 || true
+          kubectl logs "${pod}" -n "${NS}" --all-containers --previous --tail=500 \
+            > "${outdir}/logs-previous-${pod}.txt" 2>&1 || true
+        done
+
+        echo "Diagnostics written to ${outdir}/"
+        ls -la "${outdir}/" || true
+
+    - name: Upload diagnostics artifact (best-effort)
+      if: ${{ always() }}
+      continue-on-error: true
+      uses: actions/upload-artifact@v4
+      with:
+        name: k8s-diagnostics-${{ inputs.namespace }}
+        path: k8s-diagnostics
+        retention-days: 30
+        if-no-files-found: warn

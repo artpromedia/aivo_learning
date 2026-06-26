@@ -1,0 +1,90 @@
+name: reusable-smoke
+
+# Reusable post-deploy smoke gate. Runs the cross-service smoke suite and the
+# host-routing verification (which fails if an advertised host has no backing
+# deployment — see ci/components.json hostRoutingGaps). Both scripts are authored
+# by another stream and referenced by path:
+#   - scripts/smoke/smoke-all.sh
+#   - scripts/smoke/smoke-host-routing.sh
+#
+# Contract:
+#   - Fail closed: a failing smoke check fails the job. No continue-on-error,
+#     no `|| true`.
+#   - base-url is optional (external probing); KUBE_CONFIG is optional and only
+#     used for in-cluster probing.
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: "GitHub Environment to bind (staging | production)"
+        type: string
+        required: true
+      base-url:
+        description: "Optional external base URL to probe (e.g. https://app.aivolearning.com)"
+        type: string
+        required: false
+        default: ""
+      namespace:
+        description: "Target Kubernetes namespace (aivo-staging | aivo-prod)"
+        type: string
+        required: true
+    secrets:
+      KUBE_CONFIG:
+        description: "base64-encoded kubeconfig for in-cluster smoke (optional)"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install jq + kubectl
+        run: |
+          set -euo pipefail
+          curl -sSfLo kubectl "https://dl.k8s.io/release/v1.30.4/bin/linux/amd64/kubectl"
+          chmod +x kubectl && sudo mv kubectl /usr/local/bin/
+          sudo apt-get update && sudo apt-get install -y jq
+          kubectl version --client
+          jq --version
+
+      - name: Write kubeconfig (if provided)
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
+        run: |
+          set -euo pipefail
+          # Optional: in-cluster smoke only runs when a kubeconfig is supplied.
+          if [ -n "${KUBE_CONFIG:-}" ]; then
+            mkdir -p "$HOME/.kube"
+            echo "${KUBE_CONFIG}" | base64 -d > "$HOME/.kube/config"
+            chmod 600 "$HOME/.kube/config"
+            echo "kubeconfig written for in-cluster smoke."
+          else
+            echo "No KUBE_CONFIG provided — running external smoke only."
+          fi
+
+      - name: Smoke — all services (fail closed)
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+          NAMESPACE: ${{ inputs.namespace }}
+          BASE_URL: ${{ inputs.base-url }}
+        run: |
+          set -euo pipefail
+          # scripts/smoke/smoke-all.sh is authored by another stream.
+          bash scripts/smoke/smoke-all.sh
+
+      - name: Smoke — host routing (fail closed)
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+          NAMESPACE: ${{ inputs.namespace }}
+          BASE_URL: ${{ inputs.base-url }}
+        run: |
+          set -euo pipefail
+          # scripts/smoke/smoke-host-routing.sh is authored by another stream.
+          bash scripts/smoke/smoke-host-routing.sh

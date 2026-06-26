@@ -1,0 +1,30 @@
+# yamllint config for the CI/CD YAML surface. GitHub Actions and Kustomize/Helm
+# YAML use styles (long lines, "on:" truthy keys, flow maps) that the default
+# profile flags noisily, so we relax cosmetics and keep structural checks.
+extends: relaxed
+
+rules:
+  line-length: disable
+  comments: disable
+  comments-indentation: disable
+  document-start: disable
+  truthy: disable
+  indentation: disable
+  empty-lines: disable
+  trailing-spaces: disable
+  brackets: disable
+  braces: disable
+  key-duplicates: enable
+  new-line-at-end-of-file: disable
+
+ignore: |
+  node_modules/
+  **/node_modules/
+  dist/
+  **/dist/
+  .next/
+  **/.next/
+  # Helm chart templates are Go templates, not valid YAML — validated by `helm
+  # lint` + `helm template | kubeconform`, not yamllint.
+  infra/helm/*/templates/
+  **/templates/

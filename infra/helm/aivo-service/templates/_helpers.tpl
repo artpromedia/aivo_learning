@@ -62,10 +62,12 @@ Create the name of the service account to use
 
 {{/*
 Create the image reference. Prefers an immutable digest; falls back to a tag.
-Fails the render if neither is set, so a release can never deploy an unpinned image.
+image.repository is the FULL image repository (e.g. ghcr.io/artpromedia/aivo-identity-svc) —
+CI sets it per-release from ci/components.json (imagePrefix + image). It is required, and a
+digest (preferred) or tag must also be set, so a release can never deploy an unpinned image.
 */}}
 {{- define "aivo-service.image" -}}
-{{- $repo := printf "%s/%s" .Values.image.repository .Values.serviceName -}}
+{{- $repo := required "image.repository must be set to the full image repository (e.g. ghcr.io/artpromedia/aivo-identity-svc)" .Values.image.repository -}}
 {{- if .Values.image.digest -}}
 {{- printf "%s@%s" $repo .Values.image.digest -}}
 {{- else -}}

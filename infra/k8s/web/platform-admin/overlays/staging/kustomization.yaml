@@ -1,0 +1,20 @@
+# Staging overlay for platform-admin — separate namespace, single replica. The
+# deploy workflow appends an `images:` block at deploy time via
+#   kustomize edit set image aivo/web-platform-admin=<repo>@<digest>
+# It fails closed if the digest is missing, so a bare :latest never reaches a cluster.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: aivo-staging
+
+resources:
+  - ../../base
+
+labels:
+  - pairs:
+      app.kubernetes.io/environment: staging
+    includeSelectors: false
+
+patches:
+  - target: { kind: Deployment, name: web-platform-admin }
+    patch: "- { op: replace, path: /spec/replicas, value: 1 }"

@@ -1,0 +1,121 @@
+name: reusable-python-validate
+
+# Reusable green-gate for an AIVO python-service component: lint (ruff or
+# flake8) + typecheck (mypy) + tests (pytest), on the canonical Python 3.12
+# toolchain (composite action ./.github/actions/setup-python-service).
+#
+# Contract:
+#   - "If present" detection is DETERMINISTIC (test -f / test -d), never an
+#     error-swallowing `|| true`. A tool that IS configured and FAILS fails the
+#     job (blocking). A tool that is NOT configured is a clean, logged skip.
+#   - No continue-on-error on any gate.
+
+on:
+  workflow_call:
+    inputs:
+      service:
+        description: "Component name (for logs/summary), e.g. ai-svc"
+        type: string
+        required: true
+      source-path:
+        description: "Path to the service source root, e.g. services/ai-svc"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python service toolchain (canonical)
+        uses: ./.github/actions/setup-python-service
+        with:
+          source-path: ${{ inputs.source-path }}
+
+      # Lint: prefer ruff if configured, else flake8 if configured, else skip.
+      # Detection is deterministic on config files; if a linter is configured
+      # it runs and a failure is BLOCKING.
+      - name: Lint (ruff or flake8 if configured)
+        shell: bash
+        env:
+          SRC: ${{ inputs.source-path }}
+          SVC: ${{ inputs.service }}
+        run: |
+          set -euo pipefail
+          ran=0
+          ruff_configured=0
+          if [ -f "${SRC}/ruff.toml" ] || [ -f "${SRC}/.ruff.toml" ]; then
+            ruff_configured=1
+          elif [ -f "${SRC}/pyproject.toml" ] && grep -q "\[tool.ruff\]" "${SRC}/pyproject.toml" 2>/dev/null; then
+            ruff_configured=1
+          fi
+          if [ "${ruff_configured}" -eq 1 ]; then
+            echo "ruff config detected for ${SVC} — running ruff (blocking)."
+            python -m pip install ruff
+            ruff check "${SRC}"
+            ran=1
+          fi
+          if [ "${ran}" -eq 0 ]; then
+            flake8_configured=0
+            if [ -f "${SRC}/.flake8" ]; then
+              flake8_configured=1
+            elif grep -qs "\[flake8\]" "${SRC}/setup.cfg" "${SRC}/tox.ini" 2>/dev/null; then
+              flake8_configured=1
+            fi
+            if [ "${flake8_configured}" -eq 1 ]; then
+              echo "flake8 config detected for ${SVC} — running flake8 (blocking)."
+              python -m pip install flake8
+              flake8 "${SRC}"
+              ran=1
+            fi
+          fi
+          if [ "${ran}" -eq 0 ]; then
+            echo "No ruff/flake8 config under ${SRC} — skipping lint (clean skip)."
+          fi
+
+      # Typecheck: run mypy only if configured. A configured-but-failing mypy
+      # is BLOCKING.
+      - name: Typecheck (mypy if configured)
+        shell: bash
+        env:
+          SRC: ${{ inputs.source-path }}
+          SVC: ${{ inputs.service }}
+        run: |
+          set -euo pipefail
+          configured=0
+          if [ -f "${SRC}/mypy.ini" ] || [ -f "${SRC}/.mypy.ini" ]; then
+            configured=1
+          elif [ -f "${SRC}/pyproject.toml" ] && grep -q "\[tool.mypy\]" "${SRC}/pyproject.toml" 2>/dev/null; then
+            configured=1
+          elif [ -f "${SRC}/setup.cfg" ] && grep -q "\[mypy\]" "${SRC}/setup.cfg" 2>/dev/null; then
+            configured=1
+          fi
+          if [ "${configured}" -eq 1 ]; then
+            echo "mypy config detected for ${SVC} — running mypy (blocking)."
+            python -m pip install mypy
+            mypy "${SRC}"
+          else
+            echo "No mypy config under ${SRC} — skipping typecheck (clean skip)."
+          fi
+
+      # Tests: run pytest only if a tests dir / test files are present. A
+      # configured-but-failing pytest is BLOCKING.
+      - name: Unit test (pytest if tests present)
+        shell: bash
+        env:
+          SRC: ${{ inputs.source-path }}
+          SVC: ${{ inputs.service }}
+        run: |
+          set -euo pipefail
+          if [ -d "${SRC}/tests" ] || ls "${SRC}"/test_*.py >/dev/null 2>&1 || ls "${SRC}"/tests_*.py >/dev/null 2>&1; then
+            echo "Tests detected for ${SVC} — running pytest (blocking)."
+            python -m pip install pytest
+            ( cd "${SRC}" && python -m pytest -q )
+          else
+            echo "No tests under ${SRC} — skipping pytest (clean skip)."
+          fi
