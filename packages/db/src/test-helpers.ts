@@ -49,7 +49,23 @@ export async function provisionTestDatabase(
   // `packages/db/dist/` (built) or `packages/db/src/` (tsx).
   const here = path.dirname(fileURLToPath(import.meta.url));
   const migrationsFolder = path.resolve(here, "..", "drizzle");
-  await migrate(db, { migrationsFolder });
+  // node:test runs test FILES in parallel, so multiple suites can call
+  // migrate() against the same database concurrently and race on the
+  // bookkeeping (e.g. creating `drizzle.__drizzle_migrations`). Migrations are
+  // idempotent (IF NOT EXISTS), so a short bounded retry lets the loser of the
+  // race re-run after the winner finishes instead of failing the whole suite.
+  let lastErr: unknown = null;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    try {
+      await migrate(db, { migrationsFolder });
+      lastErr = null;
+      break;
+    } catch (err) {
+      lastErr = err;
+      await new Promise((r) => setTimeout(r, 120 * (attempt + 1)));
+    }
+  }
+  if (lastErr) throw lastErr;
   return {
     db,
     teardown: () => closeDb(db),

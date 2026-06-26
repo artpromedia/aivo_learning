@@ -10,12 +10,20 @@
  *
  * DB-gated: skipped without DATABASE_URL; auto-migrates via provisionTestDatabase.
  */
-import { test } from "node:test";
+import { test, after } from "node:test";
 import assert from "node:assert/strict";
 
 const SKIP = !process.env.DATABASE_URL;
 
+// Bootstrap ONCE per file (one DB pool) and reuse the app/db across all tests.
+// Provisioning a fresh pool per test exhausts Postgres connections when the
+// whole suite runs in a single `tsx --test` process; each test already isolates
+// its data with unique tenants/learners, so sharing the app is safe.
+let _shared: { app: any; db: any; teardown: () => Promise<void> } | null = null;
+let _realTeardown: (() => Promise<void>) | null = null;
+
 async function bootstrap() {
+  if (_shared) return _shared;
   const Fastify = (await import("fastify")).default;
   const { provisionTestDatabase } = await import("@aivo/db");
   const { initKeys } = await import("@aivo/security");
@@ -26,8 +34,20 @@ async function bootstrap() {
   (app as any).db = db;
   await registerLearnerTeamRoutes(app);
   await app.ready();
-  return { app, db, teardown };
+  _realTeardown = async () => {
+    await app.close();
+    await teardown();
+  };
+  // Per-test teardown is a no-op; the real teardown runs once in `after`.
+  _shared = { app, db, teardown: async () => {} };
+  return _shared;
 }
+
+after(async () => {
+  if (_realTeardown) await _realTeardown();
+  _shared = null;
+  _realTeardown = null;
+});
 
 async function tokenFor(claims: Record<string, unknown>) {
   const { signJWT } = await import("@aivo/security");

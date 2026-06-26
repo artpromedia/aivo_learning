@@ -36,6 +36,12 @@ import {
 import { type AuthUser, authenticateRequest, isUuid, verifyParentOwnership } from "../auth.js";
 import { emitFamilyAudit, emitChildProfileDisclosure } from "../lib/audit.js";
 import {
+  withSeatReservation,
+  resolveEntitlementForLearner,
+  SeatLimitError,
+} from "../lib/collaboration-seats.js";
+import { toCollaborationLimitError, type CollaborationRole } from "@aivo/billing-entitlements";
+import {
   getCollaborationByLearnerIdContributionsSchema,
   collaborationContributionOptOutSchema,
   getCollaborationByLearnerIdMembersSchema,
@@ -455,18 +461,29 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         .from(learnerTherapists)
         .where(eq(learnerTherapists.learnerId, learnerId));
 
-      // Only active invites occupy a seat; REVOKED/DECLINED/EXPIRED rows are
-      // returned (for history/UI) but do not count against the cap.
-      const activeUsed = (rows: { status: string }[]) =>
-        rows.filter((r) => r.status === "PENDING" || r.status === "ACCEPTED").length;
+      // Seat usage now comes from the CANONICAL resolver (same limits the
+      // /team/* routes enforce) instead of hardcoded caps — so the legacy
+      // members view and the new team surface can never disagree.
+      const seatFor = async (role: CollaborationRole) => {
+        const { entitlement } = await scoped(claims, (tx) =>
+          resolveEntitlementForLearner(tx, learnerId, { role }),
+        );
+        return {
+          used:
+            entitlement.activeCount +
+            entitlement.pendingReservedCount +
+            entitlement.suspendedCount,
+          max: entitlement.limit,
+        };
+      };
       return {
         teachers: teachers.map((t) => ({ ...t, memberType: "teacher" })),
         caregivers: caregivers.map((c) => ({ ...c, memberType: "caregiver" })),
         therapists: therapists.map((t) => ({ ...t, memberType: "therapist" })),
         seats: {
-          teacher: { used: activeUsed(teachers), max: 1 },
-          caregiver: { used: activeUsed(caregivers), max: 2 },
-          therapist: { used: activeUsed(therapists), max: 1 },
+          teacher: await seatFor("teacher"),
+          caregiver: await seatFor("caregiver"),
+          therapist: await seatFor("therapist"),
         },
       };
     },
@@ -697,19 +714,6 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         );
       if (existing.length > 0) return reply.code(409).send({ error: "Teacher already invited" });
 
-      const existingCount = await db
-        .select()
-        .from(learnerTeachers)
-        .where(
-          and(
-            eq(learnerTeachers.learnerId, learnerId),
-            inArray(learnerTeachers.status, ["PENDING", "ACCEPTED"]),
-          ),
-        );
-      if (existingCount.length >= 1) {
-        return reply.code(400).send({ error: "B2C plan allows 1 teacher slot. Upgrade for more." });
-      }
-
       const learnerRows = await scoped(claims, (tx) =>
         tx.select().from(learners).where(eq(learners.id, learnerId)),
       );
@@ -723,20 +727,50 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const rawToken = autoAccept ? null : crypto.randomBytes(32).toString("base64url");
       const expiresAt = autoAccept ? null : new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
 
-      const [record] = await db
-        .insert(learnerTeachers)
-        .values({
+      // Canonical, transactional seat enforcement (replaces the legacy hardcoded
+      // cap). The advisory lock + entitlement check + insert commit together, so
+      // this route now enforces the SAME plan-based limit as /team/* routes.
+      let record;
+      try {
+        record = await withSeatReservation(
+          db,
           tenantId,
           learnerId,
-          teacherEmail: normalizedEmail,
-          teacherUserId: existingUser?.id ?? null,
-          invitedBy: claims.sub,
-          status: autoAccept ? "ACCEPTED" : "PENDING",
-          acceptedAt: autoAccept ? new Date() : null,
-          tokenHash: rawToken ? hashInviteToken(rawToken) : null,
-          expiresAt,
-        })
-        .returning();
+          "teacher",
+          async ({ tx, planCtx }) => {
+            const [r] = await tx
+              .insert(learnerTeachers)
+              .values({
+                tenantId,
+                learnerId,
+                teacherEmail: normalizedEmail,
+                teacherUserId: existingUser?.id ?? null,
+                invitedBy: claims.sub,
+                status: autoAccept ? "ACCEPTED" : "PENDING",
+                acceptedAt: autoAccept ? new Date() : null,
+                source: "parent_invited",
+                countsTowardPlan: true,
+                planIdAtCreation: planCtx.planId,
+                enterpriseContractId: planCtx.enterpriseContractId,
+                tokenHash: rawToken ? hashInviteToken(rawToken) : null,
+                expiresAt,
+              })
+              .returning();
+            return r;
+          },
+          { source: "family_invitation", action: "invite", userId: claims.sub },
+        );
+      } catch (e) {
+        if (e instanceof SeatLimitError) {
+          const err = toCollaborationLimitError(e.entitlement);
+          return reply.code(400).send({
+            error: "Teacher seat limit reached for this learner's plan. Upgrade for more.",
+            ...err,
+            entitlement: e.entitlement,
+          });
+        }
+        throw e;
+      }
 
       const ctx = await loadInviteContext(db, claims.tenantId, claims.sub, learnerId);
       await emitFamilyAudit({
@@ -803,19 +837,6 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         );
       if (existing.length > 0) return reply.code(409).send({ error: "Caregiver already invited" });
 
-      const existingCount = await db
-        .select()
-        .from(learnerCaregivers)
-        .where(
-          and(
-            eq(learnerCaregivers.learnerId, learnerId),
-            inArray(learnerCaregivers.status, ["PENDING", "ACCEPTED"]),
-          ),
-        );
-      if (existingCount.length >= 2) {
-        return reply.code(400).send({ error: "Maximum 2 caregivers allowed" });
-      }
-
       const learnerRows = await scoped(claims, (tx) =>
         tx.select().from(learners).where(eq(learners.id, learnerId)),
       );
@@ -827,21 +848,49 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const rawToken = autoAccept ? null : crypto.randomBytes(32).toString("base64url");
       const expiresAt = autoAccept ? null : new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
 
-      const [record] = await db
-        .insert(learnerCaregivers)
-        .values({
+      // Canonical, transactional seat enforcement (replaces the legacy cap).
+      let record;
+      try {
+        record = await withSeatReservation(
+          db,
           tenantId,
           learnerId,
-          caregiverEmail: normalizedEmail,
-          caregiverUserId: existingUser?.id ?? null,
-          invitedBy: claims.sub,
-          relationship: body.relationship || null,
-          status: autoAccept ? "ACCEPTED" : "PENDING",
-          acceptedAt: autoAccept ? new Date() : null,
-          tokenHash: rawToken ? hashInviteToken(rawToken) : null,
-          expiresAt,
-        })
-        .returning();
+          "caregiver",
+          async ({ tx, planCtx }) => {
+            const [r] = await tx
+              .insert(learnerCaregivers)
+              .values({
+                tenantId,
+                learnerId,
+                caregiverEmail: normalizedEmail,
+                caregiverUserId: existingUser?.id ?? null,
+                invitedBy: claims.sub,
+                relationship: body.relationship || null,
+                status: autoAccept ? "ACCEPTED" : "PENDING",
+                acceptedAt: autoAccept ? new Date() : null,
+                source: "parent_invited",
+                countsTowardPlan: true,
+                planIdAtCreation: planCtx.planId,
+                enterpriseContractId: planCtx.enterpriseContractId,
+                tokenHash: rawToken ? hashInviteToken(rawToken) : null,
+                expiresAt,
+              })
+              .returning();
+            return r;
+          },
+          { source: "family_invitation", action: "invite", userId: claims.sub },
+        );
+      } catch (e) {
+        if (e instanceof SeatLimitError) {
+          const err = toCollaborationLimitError(e.entitlement);
+          return reply.code(400).send({
+            error: "Caregiver seat limit reached for this learner's plan. Upgrade for more.",
+            ...err,
+            entitlement: e.entitlement,
+          });
+        }
+        throw e;
+      }
 
       const ctx = await loadInviteContext(db, claims.tenantId, claims.sub, learnerId);
       await emitFamilyAudit({
@@ -908,19 +957,6 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         );
       if (existing.length > 0) return reply.code(409).send({ error: "Therapist already invited" });
 
-      const existingCount = await db
-        .select()
-        .from(learnerTherapists)
-        .where(
-          and(
-            eq(learnerTherapists.learnerId, learnerId),
-            inArray(learnerTherapists.status, ["PENDING", "ACCEPTED"]),
-          ),
-        );
-      if (existingCount.length >= 1) {
-        return reply.code(400).send({ error: "Maximum 1 therapist allowed per learner" });
-      }
-
       const learnerRows = await scoped(claims, (tx) =>
         tx.select().from(learners).where(eq(learners.id, learnerId)),
       );
@@ -932,22 +968,50 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const rawToken = autoAccept ? null : crypto.randomBytes(32).toString("base64url");
       const expiresAt = autoAccept ? null : new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
 
-      const [record] = await db
-        .insert(learnerTherapists)
-        .values({
+      // Canonical, transactional seat enforcement (replaces the legacy cap).
+      let record;
+      try {
+        record = await withSeatReservation(
+          db,
           tenantId,
           learnerId,
-          therapistEmail: normalizedEmail,
-          therapistUserId: existingUser?.id ?? null,
-          invitedBy: claims.sub,
-          specialty: body.specialty || null,
-          credentials: body.credentials || null,
-          status: autoAccept ? "ACCEPTED" : "PENDING",
-          acceptedAt: autoAccept ? new Date() : null,
-          tokenHash: rawToken ? hashInviteToken(rawToken) : null,
-          expiresAt,
-        })
-        .returning();
+          "therapist",
+          async ({ tx, planCtx }) => {
+            const [r] = await tx
+              .insert(learnerTherapists)
+              .values({
+                tenantId,
+                learnerId,
+                therapistEmail: normalizedEmail,
+                therapistUserId: existingUser?.id ?? null,
+                invitedBy: claims.sub,
+                specialty: body.specialty || null,
+                credentials: body.credentials || null,
+                status: autoAccept ? "ACCEPTED" : "PENDING",
+                acceptedAt: autoAccept ? new Date() : null,
+                source: "parent_invited",
+                countsTowardPlan: true,
+                planIdAtCreation: planCtx.planId,
+                enterpriseContractId: planCtx.enterpriseContractId,
+                tokenHash: rawToken ? hashInviteToken(rawToken) : null,
+                expiresAt,
+              })
+              .returning();
+            return r;
+          },
+          { source: "family_invitation", action: "invite", userId: claims.sub },
+        );
+      } catch (e) {
+        if (e instanceof SeatLimitError) {
+          const err = toCollaborationLimitError(e.entitlement);
+          return reply.code(400).send({
+            error: "Therapist seat limit reached for this learner's plan. Upgrade for more.",
+            ...err,
+            entitlement: e.entitlement,
+          });
+        }
+        throw e;
+      }
 
       const ctx = await loadInviteContext(db, claims.tenantId, claims.sub, learnerId);
       await emitFamilyAudit({
