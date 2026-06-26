@@ -10,7 +10,19 @@ import type { Result } from "./types";
 
 const FIXTURES_ENABLED = process.env.NEXT_PUBLIC_PLATFORM_FIXTURES === "true";
 
-export async function bffGet<T>(path: string, fixture: () => T): Promise<Result<T>> {
+/**
+ * Browser → platform BFF GET.
+ * @param path    `<svc>/<downstream-path>` (e.g. "admin/api/admin-svc/tenants").
+ * @param fixture dev-only fallback (rendered only when NEXT_PUBLIC_PLATFORM_FIXTURES=true).
+ * @param adapt   maps the REAL backend response (admin-svc often wraps arrays in
+ *                an object, e.g. `{ tenants: [...] }`, or returns a different field
+ *                set) into the console row shape `T`. Defaults to identity.
+ */
+export async function bffGet<T>(
+  path: string,
+  fixture: () => T,
+  adapt: (wire: unknown) => T = (w) => w as T,
+): Promise<Result<T>> {
   try {
     const res = await fetch(`/api/bff/${path}`, {
       headers: { accept: "application/json" },
@@ -23,7 +35,9 @@ export async function bffGet<T>(path: string, fixture: () => T): Promise<Result<
         : { status: "success", data };
     }
     if (!res.ok) return { status: "error", error: `HTTP_${res.status}` };
-    const data = (await res.json()) as T;
+    const wire = await res.json();
+    const data = adapt(wire);
+    if (Array.isArray(data) && data.length === 0) return { status: "empty" };
     return { status: "success", data };
   } catch {
     if (FIXTURES_ENABLED) return { status: "success", data: fixture() };

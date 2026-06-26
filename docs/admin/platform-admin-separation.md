@@ -156,6 +156,36 @@ sent to `admin.`), differently named, and would fail audience + role validation
   `/api/platform-admin/**` path-prefix rename would require coordinated client
   updates and is optional given the strong authorization boundary.
 
+**Console data wiring (real endpoints + adapters).** Each platform console calls
+a backend endpoint that *exists today*, through the platform BFF, with a
+defensive adapter in `apps/platform-admin/src/lib/platform-api/index.ts` that
+maps admin-svc's real response (it commonly wraps arrays — `{accounts:[…]}`,
+`{flags:{enterprise,sprintPipeline}}` — or returns a different field set) into the
+console row shape. Fixtures render **only** when `NEXT_PUBLIC_PLATFORM_FIXTURES=true`
+(dev). Mapping:
+
+| Console | Endpoint | Real shape → adapter |
+|---|---|---|
+| Overview KPIs / system health | `/platform/system-health`, `/services` | aggregate / `PLATFORM_SERVICES[]` |
+| Tenants | `/tenants` | identity proxy `{tenants:[…]}` |
+| Impersonation | identity `/impersonation/history` | `{sessions:[…]}` |
+| Global billing | `/billing/accounts` | `{accounts:[…]}` |
+| Feature flags | `/feature-flags` | `{flags:{enterprise,sprintPipeline}}` flattened |
+| Global audit | `/audit-log` | `{entries:[…]}` |
+| Security ops | `/security/incidents` | `{incidents:[…]}` |
+| Background jobs | `/jobs` | `{jobs:[…]}` |
+| Compliance | `/compliance/controls` | `{controls:[…]}` live probes |
+| AI governance | `/platform/ai-costs` + `/moderation` | `{tenants:[…]}` + `{items:[…]}` |
+| Platform support | `/support/tickets` | `{tickets:[…]}` |
+| Global content | `/admin/content-cms/packs` | `{packs:[…]}` |
+
+High-risk **tenant suspension** is a real wired endpoint —
+`POST /api/admin-svc/tenants/:id/suspend` (platform namespace + `tenant:write` +
+verified `x-step-up-token` for scope `tenant:suspend` + before/after audit; writes
+`tenants.status/suspendedAt/suspensionReason`). The interactive step-up modal that
+drives it from the UI is the next increment; the API surface, guard, and audit are
+real today.
+
 ## 9. Migration phases (§18) — status
 
 1. **Inventory** — ✅ `platform-admin-route-inventory.json`.

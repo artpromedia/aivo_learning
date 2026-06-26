@@ -67,6 +67,22 @@ const BRAIN_URL = requireUrl("BRAIN_SVC_URL", "http://localhost:8000");
 const INTERNAL_SERVICE_TOKEN =
   process.env.INTERNAL_SERVICE_TOKEN || process.env.INTERNAL_SERVICE_KEY || null;
 
+/**
+ * Verify a step-up assertion for a high-risk operation. The token is a signed
+ * StepUpJWT (purpose "step-up") minted by identity-svc for a specific scope and
+ * valid ~5 min. We verify the signature/issuer and require an exact scope match
+ * — the frontend never asserts the scope itself.
+ */
+async function verifyStepUpToken(token: unknown, scope: string): Promise<boolean> {
+  if (typeof token !== "string" || !token) return false;
+  try {
+    const p = (await verifyJWT(token)) as unknown as { purpose?: string; scope?: string };
+    return p?.purpose === "step-up" && p?.scope === scope;
+  } catch {
+    return false;
+  }
+}
+
 async function requireAdmin(req: any, reply: any) {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) {
@@ -776,6 +792,43 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     },
     async (req: any, reply) =>
       proxyToIdentity(req, reply, `/api/admin/tenants/${encodeURIComponent(req.params.id)}`),
+  );
+
+  // High-risk: suspend a tenant. Platform-namespace (requirePlatformActor) +
+  // tenant:write permission + a FRESH step-up token for scope `tenant:suspend`
+  // + a before/after audit event. The frontend forwards `x-step-up-token`; this
+  // verifies it independently — a missing/invalid/wrong-scope token is refused.
+  app.post(
+    "/api/admin-svc/tenants/:id/suspend",
+    { preHandler: (req, reply) => requirePermission(req, reply, Permission.TenantWrite) },
+    async (req: any, reply) => {
+      const stepUp = req.headers["x-step-up-token"];
+      if (!(await verifyStepUpToken(stepUp, "tenant:suspend"))) {
+        return reply.status(401).send({ error: "step_up_required", scope: "tenant:suspend" });
+      }
+      const id = String(req.params.id);
+      const reason = String((req.body as any)?.reason ?? "").slice(0, 500);
+      const [before] = await db.select().from(tenants).where(eq(tenants.id, id)).limit(1);
+      if (!before) return reply.status(404).send({ error: "tenant_not_found" });
+      await db
+        .update(tenants)
+        .set({ status: "suspended", suspendedAt: new Date(), suspensionReason: reason })
+        .where(eq(tenants.id, id));
+      await appendAudit(db, "admin_audit_log", adminAuditLog, {
+        action: "tenant.suspend",
+        actorId: req.user?.sub ?? "unknown",
+        actorEmail: req.user?.email ?? null,
+        actorRole: String(req.user?.role ?? "UNKNOWN"),
+        onBehalfOfId: null,
+        resourceType: "tenant",
+        resourceId: id,
+        tenantId: id,
+        details: { reason, before: before.status, after: "suspended" },
+        ipAddress: (req.headers["x-forwarded-for"] as string) || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+      return { suspended: true, tenantId: id };
+    },
   );
 
   app.get(
