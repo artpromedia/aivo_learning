@@ -92,6 +92,11 @@ services:
       DATABASE_URL: postgresql://app_runtime:${APP_RUNTIME_PASSWORD:-e2e-app-runtime-pw}@postgres:5432/aivo_e2e
       JWT_KEY_DIR: /keys
       INTERNAL_SERVICE_KEY: aivo-internal-dev-key
+      # Enables /api/__test__/seed-team-fixture (gated to NODE_ENV != production).
+      # SEED_DATABASE_URL uses the owner role so seeding bypasses the app_runtime
+      # RLS policies the service itself runs under.
+      FAMILY_TEST_MODE: "1"
+      SEED_DATABASE_URL: postgresql://aivo:aivo@postgres:5432/aivo_e2e
     depends_on:
       postgres: { condition: service_healthy }
       app-runtime-init: { condition: service_completed_successfully }

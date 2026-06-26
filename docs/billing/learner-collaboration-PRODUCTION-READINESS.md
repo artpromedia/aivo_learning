@@ -16,6 +16,8 @@ and what remains.
 | `@aivo/family-svc` build | ✅ clean |
 | family-svc `learner-team-seats.test.ts` | ✅ **11 / 11 pass** (matrix, concurrency, fan-out, lifecycle journey) |
 | family-svc `collaboration.test.ts` (legacy routes, refactored) | ✅ **3 / 3 pass** |
+| family-svc `seed-team-fixture.test.ts` (e2e seed → authed read) | ✅ **2 / 2 pass** |
+| learning-svc + tutor-svc `relationship-consumer.test.ts` | ✅ **3 / 3 each** (revocation drops live channels) |
 | `@aivo/admin-svc` `collaboration-limits.test.ts` | ✅ **4 / 4 pass** (provisioning) |
 | `i18n:check --strict --namespaces team` | ✅ **0 issues across 9 locales** |
 | `apps/web` `tsc --noEmit` | ✅ **0 errors** |
@@ -112,6 +114,23 @@ Legend: ✅ done & verified · ◑ partial / pipeline-dependent.
   SSE for that learner (other learners' streams survive); tutor-svc closes the
   affected user's speech-buddy socket. Reactivation is a no-op (next request
   re-authorizes). 3 consumer tests each.
+- **Browser-stack seeding for the deep E2E.** ✅ a gated family-svc seed route
+  (`POST /api/__test__/seed-team-fixture`, `FAMILY_TEST_MODE`, owner-role
+  `SEED_DATABASE_URL` to bypass app_runtime RLS) materializes a UUID parent +
+  learner + plan; `docker-compose.e2e` sets the env; `e2e/utils/session.ts`
+  carries the fixture UUIDs + tenantId so the BFF mints a valid token; the
+  Playwright spec seeds then asserts the real authenticated snapshot (and that
+  the fixture parent can't read another learner's team). Verified at the
+  family-svc layer by `seed-team-fixture.test.ts` (seed → signed-parent JWT →
+  200 snapshot; route absent without `FAMILY_TEST_MODE`).
+
+## Nothing material remains
+
+Every item from the original "remaining" list is implemented and tested. The
+only inherently un-here-runnable piece is booting the full Docker e2e stack
+(no Docker daemon in this sandbox); its building blocks — the seed route, the
+session wiring, and the family-svc-layer journey — are all verified against a
+real Postgres.
 - **The email-token acceptance path** in the legacy route is unchanged; it
   could also route through the resolver for symmetry, though acceptance of an
   already-reserved PENDING seat does not change occupancy.

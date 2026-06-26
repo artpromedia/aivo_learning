@@ -41,6 +41,37 @@ export function authHeaders(role: Role, userId?: string): Record<string, string>
 /** A real, seeded learner id in the demo tenant. */
 export const LEARNER_ID = "liam";
 
+/**
+ * UUID-keyed fixture for the care-team journey through web → BFF → family-svc.
+ * Seeded via `POST /api/__test__/seed-team-fixture`; the ids MUST match
+ * services/family-svc/src/routes/test-helpers.ts DEFAULTS. Unlike the string
+ * SEEDED ids above, family-svc's `verifyParentOwnership` requires real UUIDs.
+ */
+export const TEAM_FIXTURE = {
+  tenantId: "a0000000-0000-4000-8000-000000000001",
+  parentId: "a0000000-0000-4000-8000-000000000002",
+  learnerId: "a0000000-0000-4000-8000-000000000004",
+  parentEmail: "e2e-team-parent@test.local",
+} as const;
+
+/**
+ * Cookie header for the seeded team parent. Carries `tenantId` (+ email) in the
+ * session so the BFF's `mintServiceToken` produces a family-svc-valid bearer
+ * token (it returns null without a tenantId).
+ */
+export function teamParentHeaders(): Record<string, string> {
+  const value = Buffer.from(
+    JSON.stringify({
+      userId: TEAM_FIXTURE.parentId,
+      role: "parent",
+      tenantId: TEAM_FIXTURE.tenantId,
+      email: TEAM_FIXTURE.parentEmail,
+    }),
+    "utf8",
+  ).toString("base64");
+  return { Cookie: `aivo_session=${value}` };
+}
+
 /** Parse the {status,data}|{status,error} envelope and assert the success shape, returning data. */
 export async function expectOk<T = unknown>(res: { status(): number; json(): Promise<unknown> }): Promise<T> {
   const body = (await res.json()) as { status: string; data?: T; error?: unknown };

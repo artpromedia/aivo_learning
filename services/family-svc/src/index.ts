@@ -34,6 +34,7 @@ import { registerFamilyCalendarTutorsRoutes } from "./routes/family-calendar-tut
 import { registerAivoContextRoutes } from "./routes/aivo-context.js";
 import { registerAccessGrantRoutes } from "./routes/access-grants.js";
 import { registerGuardianAndPinHelpRoutes } from "./routes/guardian-and-pin-help.js";
+import { registerTestHelperRoutes } from "./routes/test-helpers.js";
 
 const logger = createLogger("family-svc");
 const PORT = parseInt(process.env.FAMILY_PORT || "3007", 10);
@@ -103,6 +104,8 @@ export async function buildApp() {
   await registerAivoContextRoutes(app);
   await registerAccessGrantRoutes(app);
   await registerGuardianAndPinHelpRoutes(app);
+  // Test-only seed helpers (no-op unless FAMILY_TEST_MODE=1 outside production).
+  registerTestHelperRoutes(app);
 
   return app;
 }

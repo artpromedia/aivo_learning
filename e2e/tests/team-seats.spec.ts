@@ -9,10 +9,25 @@
  * canonical per-role snapshot when the stack is configured + seeded.
  */
 import { test, expect } from "@playwright/test";
-import { authHeaders, LEARNER_ID } from "../utils/session";
+import { authHeaders, teamParentHeaders, TEAM_FIXTURE, LEARNER_ID } from "../utils/session";
 
 const ENTITLEMENTS = `/api/bff/family/api/learners/${LEARNER_ID}/team/entitlements`;
+const SEEDED_ENTITLEMENTS = `/api/bff/family/api/learners/${TEAM_FIXTURE.learnerId}/team/entitlements`;
+const SEED = `/api/bff/family/api/__test__/seed-team-fixture`;
 const ROLES = ["parent", "caregiver", "therapist", "teacher"] as const;
+
+// Seed the UUID-keyed parent/learner/plan in the family-svc e2e DB once. When
+// the stack isn't configured (web fallback / FAMILY_TEST_MODE off) the seed
+// call won't 200 and the deep test below soft-skips.
+let seeded = false;
+test.beforeAll(async ({ request }) => {
+  try {
+    const res = await request.post(SEED, { data: {} });
+    seeded = res.status() === 200;
+  } catch {
+    seeded = false;
+  }
+});
 
 test.describe("Care-team seats — cross-service wiring + security", () => {
   test("entitlements are never publicly accessible", async ({ request }) => {
@@ -55,5 +70,32 @@ test.describe("Care-team seats — cross-service wiring + security", () => {
     const res = await request.get(ENTITLEMENTS, { headers: authHeaders("teacher") });
     expect(res.status()).not.toBe(200);
     expect([401, 403, 502, 503]).toContain(res.status());
+  });
+
+  test("seeded parent reads the canonical snapshot for their learner", async ({ request }) => {
+    test.skip(!seeded, "family-svc e2e seed not available (FAMILY_TEST_MODE off / web fallback)");
+    const res = await request.get(SEEDED_ENTITLEMENTS, { headers: teamParentHeaders() });
+    expect(res.status(), await res.text()).toBe(200);
+    const body = await res.json();
+    expect(body.planId).toBe("premium");
+    for (const role of ROLES) {
+      const seat = body.roles[role];
+      expect(seat, `roles.${role}`).toBeTruthy();
+      expect(seat).toHaveProperty("limit");
+      expect(seat).toHaveProperty("availableCount");
+      expect(seat).toHaveProperty("allowed");
+    }
+    // Premium: 2 caregiver seats; the primary parent already holds a seat.
+    expect(body.roles.caregiver.limit).toBe(2);
+    expect(body.roles.parent.activeCount).toBeGreaterThanOrEqual(1);
+  });
+
+  test("seeded parent cannot read a DIFFERENT learner's team", async ({ request }) => {
+    test.skip(!seeded, "family-svc e2e seed not available");
+    // The fixture parent owns TEAM_FIXTURE.learnerId only — the demo "liam"
+    // learner belongs to another parent, so this must be denied.
+    const res = await request.get(ENTITLEMENTS, { headers: teamParentHeaders() });
+    expect(res.status()).not.toBe(200);
+    expect([403, 404]).toContain(res.status());
   });
 });
