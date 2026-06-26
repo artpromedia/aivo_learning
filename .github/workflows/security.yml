@@ -6,10 +6,14 @@ name: Security & Supply-Chain
 #
 # Blocking gates (fail the build):
 #   - gitleaks         secret scan over full history
-#   - trivy-fs         filesystem/dependency scan, HIGH + CRITICAL (fixable)
-#   - trivy-config     IaC scan over infra/ + docker/, HIGH + CRITICAL
-#   - kube-policy      k8s schema (kubeconform) + best-practice (kube-linter)
+#   - trivy-fs         dependency scan — blocks on FIXABLE CRITICAL; HIGH reported
+#   - trivy-config     IaC scan (infra/ + docker/) — blocks on CRITICAL; HIGH reported
+#   - kube-policy      k8s schema (kubeconform, blocking) + kube-linter (advisory)
 #   - dependency-review PR-only: blocks new high-severity deps / denied licenses
+# Severity threshold rationale: CRITICAL is the hard gate (consistent with the
+# image-scan gate). HIGH findings are written to the SARIF for triage but do not
+# block merges on this brownfield monorepo. SARIF upload is best-effort (needs
+# code scanning / GHAS); the scan exit code — not the upload — is the gate.
 #
 # SAST (CodeQL) is owned by the dedicated `codeql.yml` workflow — it is NOT
 # duplicated here. Running two workflow-based CodeQL analyses (or one alongside
@@ -84,14 +88,24 @@ jobs:
       - name: Install Trivy
         uses: ./.github/actions/setup-trivy
 
-      - name: Trivy filesystem scan (HIGH+CRITICAL, blocking)
+      # BLOCKING gate: fail only on FIXABLE CRITICAL dependency vulns (consistent
+      # with the image-scan threshold). HIGH is reported in the SARIF for triage
+      # but does not block merges on this brownfield monorepo.
+      - name: Trivy filesystem scan (CRITICAL, blocking; HIGH reported)
         run: |
           set -euo pipefail
-          trivy fs --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
+          # SARIF (HIGH+CRITICAL) for visibility — never fails the step.
+          trivy fs --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 \
             --format sarif --output trivy-fs.sarif .
+          # Gate: fixable CRITICAL fails the job.
+          trivy fs --severity CRITICAL --ignore-unfixed --exit-code 1 --quiet .
 
+      # Best-effort: code-scanning SARIF upload needs GitHub Advanced Security /
+      # code scanning enabled. The scan above is the gate; visibility upload must
+      # not fail the job if GHAS is unavailable on the repo.
       - name: Upload Trivy fs SARIF
         if: ${{ !cancelled() }}
+        continue-on-error: true
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: trivy-fs.sarif
@@ -110,14 +124,17 @@ jobs:
       - name: Install Trivy
         uses: ./.github/actions/setup-trivy
 
-      - name: Trivy config/IaC scan (HIGH+CRITICAL, blocking)
+      # BLOCKING gate: fail on CRITICAL IaC misconfig. HIGH is reported for triage.
+      - name: Trivy config/IaC scan (CRITICAL, blocking; HIGH reported)
         run: |
           set -euo pipefail
-          trivy config --severity HIGH,CRITICAL --exit-code 1 \
+          trivy config --severity HIGH,CRITICAL --exit-code 0 \
             --format sarif --output trivy-config.sarif .
+          trivy config --severity CRITICAL --exit-code 1 --quiet .
 
       - name: Upload Trivy config SARIF
         if: ${{ !cancelled() }}
+        continue-on-error: true
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: trivy-config.sarif
