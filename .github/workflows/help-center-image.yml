@@ -75,7 +75,7 @@ jobs:
           provenance: mode=max
 
       - name: Scan image for CRITICAL vulnerabilities (blocking)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.30.0
         with:
           image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.build.outputs.digest }}
           format: sarif
