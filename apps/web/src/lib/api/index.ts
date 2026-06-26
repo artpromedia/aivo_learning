@@ -628,10 +628,6 @@ export const requestParentUpgrade = (learnerId: ID, req: { subjectId?: string; t
     "billing", `/api/billing/learners/${encodeURIComponent(learnerId)}/upgrade-requests`, { method: "POST", body: req },
     (w) => w, () => ok<UpgradeRequestResult>({ allowed: false, created: true, status: "pending", confirmationRoute: `/learner/upgrade-requested?learnerId=${learnerId}` }));
 
-export const submitEnterpriseLead = (lead: { organization: string; email: string; contactName?: string; role?: string; phone?: string; learnerCount?: number; schoolCount?: number; district?: string; notes?: string; requestedPackage?: string }) =>
-  viaServiceWrite<{ ok: boolean; leadId?: string; duplicate?: boolean }, { ok: boolean; leadId?: string; duplicate?: boolean }>(
-    "billing", `/api/sales/enterprise-leads`, { method: "POST", body: lead },
-    (w) => w, () => ok({ ok: true, duplicate: false }));
 
 // Per-learner Stripe checkout (Pro/Premium). Returns the Stripe Checkout URL
 // the caller redirects to. The subscription item maps to the learner.
@@ -873,17 +869,7 @@ function adaptAdminKpis(rows: Kpi[]): Kpi[] {
 }
 
 // Admin-svc platform composite (shared tenants/users/learners, admin-gated). No fixture fallback.
-export const getAdminKpis = () =>
-  viaService<Kpi[], Kpi[]>("admin", "/api/admin/overview/kpis", adaptAdminKpis, adminBackendUnavailable);
-export const listAdminUsers = () =>
-  viaService<AdminUser[], AdminUser[]>("admin", "/api/admin/overview/users", (w) => w, adminBackendUnavailable);
-export const listDistricts = () =>
-  viaService<DistrictRow[], DistrictRow[]>("admin", "/api/admin/overview/districts", (w) => w, adminBackendUnavailable);
 // Admin-svc write actions (create real tenants/users, admin-gated). No optimistic local success.
-export const provisionPilot = (d: unknown) =>
-  viaServiceWrite<unknown, { provisioned: true }>("admin", "/api/admin/overview/pilots", { method: "POST", body: d ?? {} }, () => ({ provisioned: true }), adminBackendUnavailable);
-export const onboardEnterprise = (d: unknown) =>
-  viaServiceWrite<unknown, { onboarded: true }>("admin", "/api/admin/overview/enterprises", { method: "POST", body: d ?? {} }, () => ({ onboarded: true }), adminBackendUnavailable);
 // Real impersonation is driven by the step-up dialog (components/admin/StepUpImpersonateModal),
 // not a single api call: it runs identity-svc step-up initiate → verify → impersonation start
 // (enforcing step-up MFA + the RBAC matrix + consent) via lib/api/stepup.ts. There is deliberately
@@ -906,38 +892,8 @@ export interface ImpersonationSessionRecord {
   ua: string | null;
   justificationTicketId: string | null;
 }
-export const getImpersonationHistory = () =>
-  viaService<{ sessions: ImpersonationSessionRecord[] }, { sessions: ImpersonationSessionRecord[] }>(
-    "identity",
-    "/api/impersonation/history",
-    (w) => w,
-    identityBackendUnavailable,
-  );
-export const addSchool = (d: unknown) =>
-  viaServiceWrite<unknown, { added: true }>("admin", "/api/admin/overview/schools", { method: "POST", body: d ?? {} }, () => ({ added: true }), adminBackendUnavailable);
-export const addTeacher = (d: unknown) =>
-  viaServiceWrite<unknown, { added: true }>("admin", "/api/admin/overview/teachers", { method: "POST", body: d ?? {} }, () => ({ added: true }), adminBackendUnavailable);
 export const listTenants = () =>
   viaService<AdminTenant[], AdminTenant[]>("admin", "/api/admin/overview/tenants", (w) => w, adminBackendUnavailable);
-export const listPilots = () =>
-  viaService<AdminPilot[], AdminPilot[]>("admin", "/api/admin/overview/pilots-list", (w) => w, adminBackendUnavailable);
-export const listAdminLearners = () =>
-  viaService<AdminLearnerRow[], AdminLearnerRow[]>("admin", "/api/admin/overview/learners", (w) => w, adminBackendUnavailable);
-export const listAdminBilling = () =>
-  viaService<AdminBillingRow[], AdminBillingRow[]>("admin", "/api/admin/overview/billing", (w) => w, adminBackendUnavailable);
-export const getAdminBillingKpis = () =>
-  viaService<AdminBillingKpis, AdminBillingKpis>("admin", "/api/admin/overview/billing-kpis", (w) => w, adminBackendUnavailable);
-export const listServices = () =>
-  viaService<AdminPlatformHealth, AdminService[]>(
-    "admin", "/api/admin-svc/platform/system-health", adaptAdminSystemHealth, adminBackendUnavailable);
-export const listAdminTeam = () =>
-  viaService<AdminTeamMember[], AdminTeamMember[]>("admin", "/api/admin/overview/team", (w) => w, adminBackendUnavailable);
-export const listRoleCards = () =>
-  viaService<AdminRoleCard[], AdminRoleCard[]>("admin", "/api/admin/overview/role-cards", (w) => w, adminBackendUnavailable);
-export const listFeatureFlags = () =>
-  viaService<AdminFlag[], AdminFlag[]>("admin", "/api/admin/overview/flags", (w) => w, adminBackendUnavailable);
-export const getAdminActivity = () =>
-  viaService<number[], number[]>("admin", "/api/admin/overview/activity", (w) => w, adminBackendUnavailable);
 
 // Role-scoped overview read models (admin-svc district-overview/school-overview).
 // These are REAL, tenant-scoped aggregates — the backend pins a non-platform
@@ -1929,10 +1885,6 @@ export const revokeSchoolTeacherInvite = (inviteId: string, schoolId?: string | 
     (w) => ({ success: Boolean(w.success) }),
     identityBackendUnavailable,
   );
-export const runReports = (tid: ID) =>
-  viaServiceWrite<{ started: boolean; count?: number }, { started: true }>(
-    "reports", "/api/reports/run-all", { method: "POST", body: { tenantId: tid } },
-    () => ({ started: true }), reportsBackendUnavailable);
 export const getAdminSettings = () =>
   viaService<AdminSettings, AdminSettings>(
     "admin", "/api/admin-svc/settings/platform", (w) => w, adminBackendUnavailable);
@@ -1943,31 +1895,6 @@ export const setAuditLogging = (enabled: boolean) =>
 export const setAdminMfaRequired = (enabled: boolean) =>
   viaServiceWrite<{ enabled: boolean }, { enabled: boolean }>(
     "admin", "/api/admin-svc/settings/admin-mfa-required", { method: "POST", body: { enabled } },
-    (w) => w, adminBackendUnavailable);
-export const setScheduledExports = (enabled: boolean) =>
-  viaServiceWrite<{ enabled: boolean }, { enabled: boolean }>(
-    "admin", "/api/admin-svc/settings/scheduled-exports", { method: "POST", body: { enabled } },
-    (w) => w, adminBackendUnavailable);
-export const inviteRole = (role: string, email?: string) =>
-  viaServiceWrite<{ sent: true; role: string }, { sent: true; role: string }>(
-    "admin", "/api/admin-svc/invites", { method: "POST", body: { role, email } },
-    (w) => w, adminBackendUnavailable);
-export const escalateIncident = (id: ID) =>
-  viaServiceWrite<{ escalated: true }, { escalated: true }>(
-    "status", `/api/statuspage/incidents/${encodeURIComponent(id)}/escalate`, { method: "POST" },
-    () => ({ escalated: true }), statusBackendUnavailable);
-export const viewTenant = (id: ID) =>
-  viaService<unknown, { id: ID; opened: true }>(
-    "admin", `/api/admin-svc/tenants/${encodeURIComponent(id)}`,
-    () => ({ id, opened: true }),
-    adminBackendUnavailable);
-export const addActivityStep = (lessonId: ID) =>
-  viaServiceWrite<{ id: ID }, { id: ID }>(
-    "admin", `/api/admin-svc/lessons/${encodeURIComponent(lessonId)}/steps`, { method: "POST", body: {} },
-    (w) => w, adminBackendUnavailable);
-export const addStandard = (code: string) =>
-  viaServiceWrite<{ added: true; code: string }, { added: true; code: string }>(
-    "admin", "/api/admin-svc/standards", { method: "POST", body: { code } },
     (w) => w, adminBackendUnavailable);
 
 // ---------- Living IEP (IEPLifecycle.dc.html) — REAL backend ----------
@@ -2027,10 +1954,7 @@ export const captureSurface = (learnerId: ID, surface: WorkSurfaceKind, payload:
   call<SurfaceCaptureResult>(`/api/learn/surfaces/${encodeURIComponent(learnerId)}`, { method: "POST", body: JSON.stringify({ surface, payload }) });
 
 // ---------- Device fleet + international billing (DeviceBilling.dc.html) — REAL backend ----------
-export const getDeviceFleet = () => call<DeviceFleet>(`/api/devices`);
 /** Remote action on a managed device — high-sensitivity, confirmed client-side + audited server-side. */
-export const deviceRemoteAction = (deviceId: ID, action: "lock" | "locate" | "wipe") =>
-  call<DeviceRowView>(`/api/devices/${encodeURIComponent(deviceId)}/action`, { method: "POST", body: JSON.stringify({ action }) });
 export const getCheckout = (country: string) => call<CheckoutOption>(`/api/billing/checkout?country=${encodeURIComponent(country)}`);
 export const createCheckout = (country: string, plan = "family") =>
   call<CheckoutResult>(`/api/billing/checkout`, { method: "POST", body: JSON.stringify({ country, plan }) });
@@ -2081,8 +2005,6 @@ export const setGuardrail = (id: ID, enabled: boolean) =>
 export const exportAuditLog = () => call<{ url: string; count: number }>(`/api/trust/audit/export`, { method: "POST", body: "{}" });
 export const downloadVpat = () => call<{ url: string; markdown: string; supports: number; total: number }>(`/api/trust/vpat`, { method: "POST", body: "{}" });
 /** Resolve a human-review item — clear (close) or escalate (notify counselor + raise crisis). */
-export const resolveSafetyReview = (id: ID, decision: "clear" | "escalate") =>
-  call<{ resolved: true }>(`/api/trust/review/${encodeURIComponent(id)}/resolve`, { method: "POST", body: JSON.stringify({ decision }) });
 /** WORM tamper check on the audit chain. */
 export const verifyAuditChain = () => call<{ ok: boolean; brokenAtSeq?: number }>(`/api/trust/audit/verify`);
 
@@ -2095,8 +2017,6 @@ export const revokeConsent = (learnerId: ID) =>
 /** FERPA data-subject rights: export / correct / erase a learner's education record. */
 export const exportLearnerData = (learnerId: ID) =>
   call<unknown>(`/api/learners/${encodeURIComponent(learnerId)}/data-rights`, { method: "POST", body: JSON.stringify({ action: "export" }) });
-export const correctLearnerData = (learnerId: ID, field: string, value: string) =>
-  call<{ corrected: boolean }>(`/api/learners/${encodeURIComponent(learnerId)}/data-rights`, { method: "POST", body: JSON.stringify({ action: "correct", field, value }) });
 export const eraseLearnerData = (learnerId: ID) =>
   call<{ erased: boolean; tables: number }>(`/api/learners/${encodeURIComponent(learnerId)}/data-rights`, { method: "POST", body: JSON.stringify({ action: "erase" }) });
 
@@ -2108,8 +2028,6 @@ export const createLesson = (lesson: { title?: string; objective?: string; tutor
 export const submitLessonForReview = (id: ID) =>
   call<{ submitted: true }>(`/api/content/lesson/${encodeURIComponent(id)}/review`, { method: "POST", body: "{}" });
 /** Reviewer sign-off on a curriculum | accessibility check (both must pass to publish). */
-export const reviewLessonCheck = (id: ID, reviewer: "curriculum" | "accessibility", ok: boolean) =>
-  call<{ saved: true }>(`/api/content/lesson/${encodeURIComponent(id)}/review`, { method: "POST", body: JSON.stringify({ reviewer, ok }) });
 export const publishLesson = (id: ID) =>
   call<{ published: boolean; blocked?: string }>(`/api/content/lesson/${encodeURIComponent(id)}/publish`, { method: "POST", body: "{}" });
 

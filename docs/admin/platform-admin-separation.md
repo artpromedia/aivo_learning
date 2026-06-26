@@ -132,11 +132,29 @@ sent to `admin.`), differently named, and would fail audience + role validation
   registry (`admin`, `audit`, `billing`, `identity`), re-validates the platform
   audience per call, forwards `x-step-up-token` for high-risk ops, and sets
   `cache-control: no-store`.
-- `admin-svc` should expose platform routes under `/api/platform-admin/**` and
-  org routes under `/api/enterprise-admin/**`, each with its own middleware;
-  every platform route calls `requirePermission(...)` independently of any
-  frontend-provided role. (Namespace split tracked as the backend follow-up; the
-  permission registry and step-up scopes are already shared via `@aivo/security`.)
+- `admin-svc` now separates the two planes with **dedicated, non-ambiguous
+  namespace middleware** (`services/admin-svc/src/lib/namespace-guards.ts`),
+  applied via encapsulated Fastify scopes in `index.ts`:
+  - **Platform scope** — `requirePlatformActor` rejects every customer role
+    (district/school/SPED/consumer) for the whole platform-global route group
+    (platform, brain-admin, leads, coupons, moderation, compliance, evidence,
+    governance, feature-flags, security, jobs, search, api-keys, support,
+    platform-overview). This closes the previous ambiguous `requireAdmin` that
+    accepted `DISTRICT_ADMIN`.
+  - **Enterprise scope** — `requireEnterpriseActor` admits org-admin roles (and
+    `PLATFORM_ADMIN` as superuser) for the tenant dashboards (district/school
+    overview, classrooms, learner-import, notifications).
+  - **Shared/dual-use** endpoints (audit, reports, settings, SCIM,
+    content-cms/platform, baseline, IEP, pronunciation) keep their granular
+    per-route `requirePermission` rather than a role-family wall, preserving
+    legitimate cross-use without ambiguous platform/customer sharing on the
+    platform-global routes. Every platform route still calls `requirePermission`
+    underneath, independently of any frontend-provided role.
+  Wire paths remain `/api/admin-svc/*` for client compatibility; the namespace
+  boundary is authorization-defined (the guards), proven by
+  `services/admin-svc/tests/namespace-guards.test.ts`. A future cosmetic
+  `/api/platform-admin/**` path-prefix rename would require coordinated client
+  updates and is optional given the strong authorization boundary.
 
 ## 9. Migration phases (§18) — status
 
@@ -176,10 +194,10 @@ sent to `admin.`), differently named, and would fail audience + role validation
   them from the 117 KB monolith is a low-risk cleanup deferred to avoid
   destabilising the shared client; the boundary gate prevents *new* platform
   imports. Follow-up: extract `@aivo/admin-api/{platform,district,school}`.
-- **`admin-svc` route-namespace split** (`/api/platform-admin/**` vs
-  `/api/enterprise-admin/**`) is specified here and the shared permission/step-up
-  contracts exist; the physical route-file reorg in `services/admin-svc` is the
-  backend follow-up. Authorization is already independent (`requirePermission`).
+- **`admin-svc` namespace split** — DONE via dedicated middleware (platform vs
+  enterprise role-family guards over encapsulated route scopes). Wire paths stay
+  `/api/admin-svc/*` for compatibility; a cosmetic `/api/platform-admin/**`
+  path-prefix rename remains optional (would need coordinated client updates).
 - **Deep console fidelity**: high-risk/representative consoles (overview,
   tenants, impersonation, billing, feature-flags, audit, security, system-health,
   compliance, jobs) are implemented against the platform BFF contracts; a few

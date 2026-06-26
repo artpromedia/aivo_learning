@@ -1,0 +1,60 @@
+import type { FastifyReply, FastifyRequest } from "fastify";
+import { verifyJWT, isPlatformRole, isEnterpriseAdminRole, Role } from "@aivo/security";
+
+/**
+ * Namespace role-family guards (admin separation §13).
+ * ------------------------------------------------------------------
+ * admin-svc serves BOTH the platform control plane and customer org
+ * administration. Historically a single loose `requireAdmin` accepted
+ * PLATFORM_ADMIN *and* DISTRICT_ADMIN for platform-global endpoints — ambiguous
+ * middleware that let a district admin reach cross-tenant operations. These
+ * guards run as namespace-level preHandlers so platform and enterprise route
+ * groups have CLEARLY separated authorization, independent of (and in addition
+ * to) each route's granular `requirePermission`:
+ *
+ *   - requirePlatformActor   → only internal platform roles (isPlatformRole)
+ *   - requireEnterpriseActor → org admins (isEnterpriseAdminRole) + PLATFORM_ADMIN
+ *                              as a superuser break-glass
+ *
+ * Role family comes from the verified JWT, never a client-supplied header.
+ */
+
+interface AdminJwtPayload {
+  sub: string;
+  role: string;
+  email?: string;
+}
+
+async function verified(req: FastifyRequest, reply: FastifyReply): Promise<AdminJwtPayload | null> {
+  const auth = req.headers.authorization;
+  if (!auth?.startsWith("Bearer ")) {
+    reply.code(401).send({ error: "missing_bearer_token" });
+    return null;
+  }
+  try {
+    const payload = (await verifyJWT(auth.slice("Bearer ".length).trim())) as AdminJwtPayload;
+    (req as FastifyRequest & { user?: AdminJwtPayload }).user = payload;
+    return payload;
+  } catch {
+    reply.code(401).send({ error: "invalid_token" });
+    return null;
+  }
+}
+
+/** Platform namespace: reject any non-platform role (district/school/consumer). */
+export async function requirePlatformActor(req: FastifyRequest, reply: FastifyReply): Promise<void> {
+  const payload = await verified(req, reply);
+  if (!payload) return;
+  if (!isPlatformRole(payload.role)) {
+    reply.code(403).send({ error: "platform_namespace_forbidden", role: payload.role });
+  }
+}
+
+/** Enterprise namespace: org admins, plus PLATFORM_ADMIN as superuser. */
+export async function requireEnterpriseActor(req: FastifyRequest, reply: FastifyReply): Promise<void> {
+  const payload = await verified(req, reply);
+  if (!payload) return;
+  if (!isEnterpriseAdminRole(payload.role) && payload.role !== Role.PLATFORM_ADMIN) {
+    reply.code(403).send({ error: "enterprise_namespace_forbidden", role: payload.role });
+  }
+}
