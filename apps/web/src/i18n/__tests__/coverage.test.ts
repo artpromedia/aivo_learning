@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { locales, defaultLocale } from "../config";
+import { extractIcuTokens } from "../../../scripts/i18n/icu";
 
 /**
  * i18n quality gate (continuous-localization). Locale catalogs are intentionally PARTIAL —
@@ -25,8 +26,10 @@ function flatten(obj: Json, prefix = "", out: Record<string, string> = {}): Reco
   else if (obj && typeof obj === "object") for (const [k, v] of Object.entries(obj)) flatten(v, prefix ? `${prefix}.${k}` : k, out);
   return out;
 }
-/** Simple {var} placeholders (ICU plural/select inner `#` and selector vars are ignored). */
-const vars = (s: string) => new Set((s.match(/\{(\w+)\}/g) ?? []).sort());
+/** ICU argument + tag tokens, parsed with the same parser next-intl uses, so plural/select
+ *  option literals (e.g. `{Parent}`) and `#` are correctly ignored — only real {vars}/<tags>
+ *  count toward parity. */
+const tokens = (s: string) => [...extractIcuTokens(s)].sort();
 
 const en = flatten(read(defaultLocale));
 const targets = locales.filter((l) => l !== defaultLocale);
@@ -47,7 +50,7 @@ describe("i18n catalog coverage", () => {
     it(`${loc}: placeholder parity with the English source`, () => {
       const mismatches = Object.keys(t)
         .filter((k) => k in en)
-        .filter((k) => JSON.stringify([...vars(t[k])]) !== JSON.stringify([...vars(en[k])]))
+        .filter((k) => JSON.stringify(tokens(t[k])) !== JSON.stringify(tokens(en[k])))
         .slice(0, 10);
       expect(mismatches, `placeholder mismatch in ${loc}`).toEqual([]);
     });
