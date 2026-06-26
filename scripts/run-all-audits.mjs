@@ -27,6 +27,7 @@ const GATES = [
   { key: "prod:surface-contract",  findings: ".sweep/findings-prod-surface-contract.json" },
   { key: "persistence:stubs",      findings: ".sweep/findings-persistence-stubs.json" },
   { key: "route:audit",            findings: ".sweep/findings-check-route-audit.json" },
+  { key: "admin:separation",       findings: ".sweep/findings-admin-separation.json" },
   { key: "rbac:audit",             findings: ".sweep/findings-rbac-audit.json" },
   { key: "audit-trail:audit",      findings: ".sweep/findings-audit-trail.json" },
   { key: "forms:audit",            findings: ".sweep/findings-check-forms-audit.json" },

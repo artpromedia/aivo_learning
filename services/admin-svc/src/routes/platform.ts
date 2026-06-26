@@ -14,7 +14,7 @@
 import { FastifyInstance, FastifyReply } from "fastify";
 import { adminAuditLog, aiUsageLog, appendAudit, learners, lessonRuns, platformConfig, subscriptions, tenants, users } from "@aivo/db";
 import { createLogger } from "@aivo/observability";
-import { Permission, verifyJWT } from "@aivo/security";
+import { Permission, verifyJWT, isPlatformRole } from "@aivo/security";
 import { asc, count, desc, eq, gte, sql } from "drizzle-orm";
 import { requirePermission } from "../lib/permissions.js";
 import { computeTrialConversion } from "../lib/trial-conversion.js";
@@ -74,8 +74,11 @@ async function requireAdmin(req: any, reply: any) {
   }
   try {
     const payload = await verifyJWT(auth.slice(7));
-    if (!["PLATFORM_ADMIN", "DISTRICT_ADMIN"].includes(payload.role as string)) {
-      return reply.status(403).send({ error: "Admin access required" });
+    // Platform-global config/AI endpoints are platform-only. Previously this
+    // accepted DISTRICT_ADMIN too (ambiguous middleware); the namespace guard
+    // already blocks customer roles, and this is the defense-in-depth backstop.
+    if (!isPlatformRole(payload.role as string)) {
+      return reply.status(403).send({ error: "Platform access required" });
     }
     req.user = payload;
   } catch {

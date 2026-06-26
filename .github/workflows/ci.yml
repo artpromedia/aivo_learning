@@ -39,6 +39,12 @@ jobs:
       - name: Lint
         run: pnpm turbo lint
 
+      # Architecture boundary gate: fails if Platform Admin code (routes, nav,
+      # components, API imports) leaks back into the customer-facing enterprise
+      # app, or if the two apps import each other. See docs/admin/platform-admin-separation.md.
+      - name: Admin separation boundary
+        run: pnpm admin:separation
+
       - name: Test (vitest — unit, contract, e2e, route)
         run: pnpm turbo test
 

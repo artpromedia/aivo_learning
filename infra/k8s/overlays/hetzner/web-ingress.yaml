@@ -45,7 +45,8 @@ spec:
         - app.aivolearning.com
         - teacher.aivolearning.com
         - parent.aivolearning.com
-        - admin.aivolearning.com
+        # admin.aivolearning.com is served by the dedicated, Cloudflare-restricted
+        # platform-admin-ingress.yaml — NOT this shared public ingress (§15).
         - district.aivolearning.com
         - author.aivolearning.com
         - creator.aivolearning.com
@@ -110,20 +111,12 @@ spec:
                 port:
                   number: 3000
 
-    # Standalone admin application. Platform and district roles share the
-    # web-admin deployment and land on role-specific routes within that app.
-    - host: admin.aivolearning.com
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: web-admin
-                port:
-                  number: 3000
-
-    # District administrator dashboard
+    # District + School administration — customer-facing enterprise app.
+    # NOTE: admin.aivolearning.com is intentionally NOT served by this shared,
+    # publicly-reachable ingress. The internal Platform Admin control plane has
+    # its own dedicated, Cloudflare-Access-restricted ingress
+    # (platform-admin-ingress.yaml → web-platform-admin). The two hosts no longer
+    # point to the same service (admin separation §14/§15).
     - host: district.aivolearning.com
       http:
         paths:

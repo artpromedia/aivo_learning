@@ -18,6 +18,7 @@ import {
   createDrizzleLedger,
   type SafeCronHandle,
 } from "@aivo/scheduling";
+import { requirePlatformActor, requireEnterpriseActor } from "./lib/namespace-guards.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerPlatformRoutes } from "./routes/platform.js";
 import { registerPlatformOverviewDemoRoutes } from "./routes/platform-overview-demo.js";
@@ -96,45 +97,71 @@ export async function buildApp(
   });
   await app.register(swaggerUI, { routePrefix: "/docs" });
 
-  registerHealthRoutes(app);
-  // No-op unless ADMIN_TEST_MODE=1 outside production (e2e fault injection
-  // + deterministic platform-metrics seeds).
-  registerAdminTestHelperRoutes(app, db);
-  registerPlatformRoutes(app, db);
-  registerPlatformOverviewDemoRoutes(app, db);
-  registerBrainAdminRoutes(app, db);
+  // Global hooks FIRST so they apply to every (encapsulated) child scope below.
   registerAdminIpAllowlist(app);
   // ADR 0020 — enforce the `x-aivo-active-role` header (hint, never a grant)
   // against the caller's token. No-op when the header is absent.
   registerActiveRoleHook(app);
+
+  registerHealthRoutes(app);
+  // No-op unless ADMIN_TEST_MODE=1 outside production (e2e fault injection
+  // + deterministic platform-metrics seeds).
+  registerAdminTestHelperRoutes(app, db);
+
+  // ── PLATFORM namespace (admin separation §13) ───────────────────────────
+  // Cross-tenant / platform-global endpoints. The encapsulated `requirePlatformActor`
+  // preHandler rejects district/school/consumer roles for the WHOLE group — no
+  // single loose middleware can let a customer admin reach platform operations.
+  // Each route still enforces its granular `requirePermission` underneath.
+  await app.register(async (platform) => {
+    platform.addHook("preHandler", requirePlatformActor);
+    registerPlatformRoutes(platform, db);
+    registerPlatformOverviewDemoRoutes(platform, db);
+    registerBrainAdminRoutes(platform, db);
+    registerSearchRoutes(platform, db);
+    registerLeadRoutes(platform, db);
+    registerBillingCouponRoutes(platform, db);
+    registerCollaborationLimitRoutes(platform, db);
+    registerModerationRoutes(platform, db);
+    registerComplianceRoutes(platform, db);
+    registerApiKeyRoutes(platform, db);
+    registerEvidenceRoutes(platform, db);
+    registerJobsRoutes(platform, db);
+    registerGovernanceRoutes(platform, db);
+    registerFeatureFlagRoutes(platform);
+    registerSecurityRoutes(platform, db);
+    registerSupportRoutes(platform, db);
+  });
+
+  // ── ENTERPRISE namespace (tenant-scoped org administration) ──────────────
+  // District/school dashboards. `requireEnterpriseActor` admits org-admin roles
+  // (and PLATFORM_ADMIN as superuser); per-route logic still enforces tenant
+  // scoping + granular permissions.
+  await app.register(async (ent) => {
+    ent.addHook("preHandler", requireEnterpriseActor);
+    registerDistrictOverviewRoutes(ent, db);
+    registerSchoolOverviewRoutes(ent, db);
+    registerClassroomRoutes(ent, db);
+    registerLearnerImportRoutes(ent, db);
+    registerNotificationRoutes(ent, db);
+  });
+
+  // ── SHARED / dual-use endpoints ─────────────────────────────────────────
+  // Reached by BOTH planes depending on scope (e.g. SCIM is district-configured;
+  // audit/reports/settings are consumed by platform and org surfaces). These keep
+  // their granular per-route `requirePermission` rather than a role-family wall,
+  // so legitimate cross-use is preserved without ambiguous platform/customer
+  // sharing on the platform-global routes above.
   registerAuditRoutes(app, db);
   registerAuditVerifyRoutes(app, db);
-  registerSearchRoutes(app, db);
-  registerLeadRoutes(app, db);
-  registerBillingCouponRoutes(app, db);
-  registerCollaborationLimitRoutes(app, db);
-  registerModerationRoutes(app, db);
-  registerComplianceRoutes(app, db);
-  registerApiKeyRoutes(app, db);
   registerScimTokenRoutes(app, db);
-  registerEvidenceRoutes(app, db);
-  registerJobsRoutes(app, db);
   registerContentCmsRoutes(app, db);
-  registerGovernanceRoutes(app, db);
-  registerLearnerImportRoutes(app, db);
-  registerClassroomRoutes(app, db);
-  registerSchoolOverviewRoutes(app, db);
-  registerDistrictOverviewRoutes(app, db);
+  registerContentPlatformRoutes(app, db);
   registerReportRoutes(app, db);
-  registerNotificationRoutes(app, db);
-  registerFeatureFlagRoutes(app);
-  registerSecurityRoutes(app, db);
   registerPronunciationRoutes(app, db);
-  registerSupportRoutes(app, db);
   registerBaselineRoutes(app, db);
   registerIepRoutes(app, db);
   registerSettingsRoutes(app, db);
-  registerContentPlatformRoutes(app, db);
   // Wire the internal-jobs route up with a handle map that is mutated
   // by `start()` once the schedulers are running. The dump path leaves
   // it empty, which is safe because the route reads `handles[jobName]`

@@ -1,0 +1,54 @@
+# syntax=docker/dockerfile:1
+# =============================================================================
+# apps/platform-admin — production image → ghcr.io/artpromedia/aivo-web-platform-admin
+# -----------------------------------------------------------------------------
+# The INTERNAL Platform Admin control plane. Deployed ONLY to
+# admin.aivolearning.com behind Cloudflare Access. This is a separate build
+# output, image, and deployment from the customer-facing apps/web (§14).
+#
+# Build context MUST be the repo root (monorepo lockfile + workspace manifests):
+#   docker build -f apps/platform-admin/Dockerfile -t aivo-web-platform-admin .
+#
+# Listens on :3000 and serves the probe at /api/health.
+# =============================================================================
+
+FROM node:22-bookworm-slim AS base
+ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH
+RUN corepack enable && corepack prepare pnpm@10.26.1 --activate
+WORKDIR /app
+
+# --- build -------------------------------------------------------------------
+FROM base AS builder
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY . .
+# Install the platform-admin dependency closure (includes the @aivo/security
+# workspace package). Lifecycle scripts are skipped for reproducibility; the
+# workspace build below compiles @aivo/security's dist via turbo (^build).
+RUN pnpm install --frozen-lockfile --ignore-scripts --filter "@aivo/platform-admin..."
+ENV NODE_ENV=production
+# turbo builds @aivo/security (dependsOn ^build) before the Next.js app.
+RUN pnpm turbo build --filter=@aivo/platform-admin
+
+# --- runtime -----------------------------------------------------------------
+FROM node:22-bookworm-slim AS runner
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    PORT=3000 \
+    HOSTNAME=0.0.0.0 \
+    DEPLOYMENT_MARKER=platform-admin
+WORKDIR /app
+
+# Security: run as a non-root user.
+RUN useradd --system --uid 1001 --gid 0 nextjs
+
+COPY --from=builder /app/apps/platform-admin/.next/standalone ./
+COPY --from=builder /app/apps/platform-admin/.next/static     ./apps/platform-admin/.next/static
+COPY --from=builder /app/apps/platform-admin/public           ./apps/platform-admin/public
+
+USER 1001
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+
+CMD ["node", "apps/platform-admin/server.js"]

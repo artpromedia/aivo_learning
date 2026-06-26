@@ -13,6 +13,10 @@
     "./roles": {
       "types": "./dist/roles.d.ts",
       "import": "./dist/roles.js"
+    },
+    "./platform": {
+      "types": "./dist/platform.d.ts",
+      "import": "./dist/platform.js"
     }
   },
   "scripts": {
