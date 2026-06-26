@@ -1,0 +1,15 @@
+# kube-linter configuration for the AIVO k8s manifests.
+# The kube-policy job runs kubeconform (schema, BLOCKING) + kube-linter (best
+# practice, ADVISORY). These exclusions reflect deliberate pipeline design so the
+# advisory output is signal, not noise:
+#   latest-tag        — base manifests carry an `aivo/<x>:latest` PLACEHOLDER that
+#                       CI overwrites with an immutable @sha256 digest at deploy
+#                       (kustomize edit set image). The deployed image is never
+#                       `latest`; the static placeholder is intentional.
+#   no-anti-affinity  — backend services deploy via the aivo-service Helm chart,
+#                       which auto-injects podAntiAffinity; web frontends are
+#                       stateless and scheduled across nodes by the scheduler.
+checks:
+  exclude:
+    - latest-tag
+    - no-anti-affinity

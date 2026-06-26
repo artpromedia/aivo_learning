@@ -74,15 +74,16 @@ jobs:
           sbom: true
           provenance: mode=max
 
+      - name: Install Trivy
+        uses: ./.github/actions/setup-trivy
+
       - name: Scan image for CRITICAL vulnerabilities (blocking)
-        uses: aquasecurity/trivy-action@v0.28.0
-        with:
-          image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.build.outputs.digest }}
-          format: sarif
-          output: trivy-help-center.sarif
-          severity: CRITICAL
-          ignore-unfixed: true
-          exit-code: "1"
+        env:
+          IMAGE_REF: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 \
+            --format sarif --output trivy-help-center.sarif "${IMAGE_REF}"
 
       - name: Upload Trivy SARIF
         if: ${{ !cancelled() }}
