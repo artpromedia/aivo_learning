@@ -1,0 +1,30 @@
+# Staging overlay — a REAL gate: separate namespace, separate config, lower
+# replicas. The exact digest deployed here is the one promoted to production.
+#
+# The deploy workflow appends an `images:` block here at deploy time via
+#   kustomize edit set image aivo/web-learner=<repo>@<digest>
+# It fails closed if the digest is missing, so a bare :latest never reaches a cluster.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: aivo-staging
+
+resources:
+  - ../../base
+
+labels:
+  - pairs:
+      app.kubernetes.io/environment: staging
+    includeSelectors: false
+
+patches:
+  - target: { kind: Deployment, name: web-learner }
+    patch: "- { op: replace, path: /spec/replicas, value: 1 }"
+  - target: { kind: Deployment, name: web-help-center }
+    patch: "- { op: replace, path: /spec/replicas, value: 1 }"
+
+configMapGenerator:
+  - name: web-env
+    literals:
+      - NODE_ENV=staging
+      - LOG_LEVEL=debug

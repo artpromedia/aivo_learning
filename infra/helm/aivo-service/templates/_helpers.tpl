@@ -61,8 +61,14 @@ Create the name of the service account to use
 {{- end }}
 
 {{/*
-Create the image name
+Create the image reference. Prefers an immutable digest; falls back to a tag.
+Fails the render if neither is set, so a release can never deploy an unpinned image.
 */}}
 {{- define "aivo-service.image" -}}
-{{- printf "%s/%s:%s" .Values.image.repository .Values.serviceName .Values.image.tag }}
+{{- $repo := printf "%s/%s" .Values.image.repository .Values.serviceName -}}
+{{- if .Values.image.digest -}}
+{{- printf "%s@%s" $repo .Values.image.digest -}}
+{{- else -}}
+{{- printf "%s:%s" $repo (required "image.digest or image.tag must be set (no floating default)" .Values.image.tag) -}}
+{{- end -}}
 {{- end }}

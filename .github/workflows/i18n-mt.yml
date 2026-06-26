@@ -65,6 +65,7 @@ jobs:
           ARGS=""
           [ -n "$LOCALES" ] && ARGS="$ARGS --locales $LOCALES"
           [ -n "$NAMESPACES" ] && ARGS="$ARGS --namespaces $NAMESPACES"
+          # shellcheck disable=SC2086  # intentional word-splitting: $ARGS is a built-up flag list
           pnpm --filter @aivo/web i18n:mt -- $ARGS
 
       - name: Open a backfill PR

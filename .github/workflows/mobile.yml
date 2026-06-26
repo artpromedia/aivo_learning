@@ -151,7 +151,7 @@ jobs:
             apps/mobile/app.json apps/mobile/app.config.js apps/mobile/app.config.ts \
             apps/mobile/eas.json 2>/dev/null || true)
           if [ -n "$changed" ]; then
-            echo "::warning title=Native build may be required::Native-affecting files changed, so this OTA carried JS/assets only. Bump app.json version so EAS withholds it from binaries on the old runtimeVersion -- run Actions -> Mobile -> 'build' and submit to the stores. Changed: $(echo $changed | tr '\n' ' ')"
+            echo "::warning title=Native build may be required::Native-affecting files changed, so this OTA carried JS/assets only. Bump app.json version so EAS withholds it from binaries on the old runtimeVersion -- run Actions -> Mobile -> 'build' and submit to the stores. Changed: $(echo "$changed" | tr '\n' ' ')"
           else
             echo "JS/asset-only change -- OTA covers every installed app. OK"
           fi

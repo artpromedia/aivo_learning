@@ -1,0 +1,14 @@
+# Base for the two CI-built frontends. Overlays (staging/production) set the
+# namespace, replica counts, and — at deploy time — the immutable image digest.
+#
+# Image rewriting is intentionally NOT done here: the deploy workflow runs
+#   kustomize edit set image aivo/web-learner=<repo>@<digest>
+# at the OVERLAY layer, keyed on the placeholder names below. Rewriting the name
+# in base too would stop that overlay edit from matching (kustomize would already
+# have renamed the image before the overlay transform runs).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - web-learner.yaml
+  - web-help-center.yaml

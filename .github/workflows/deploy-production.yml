@@ -1,0 +1,132 @@
+name: Deploy — Production
+
+# Promotes the EXACT digest certified in staging to the aivo-prod namespace.
+# Fail-closed gates:
+#   1. The sha-<commit> image must exist.
+#   2. It must carry the staging-certified-<commit> marker AND that marker must
+#      resolve to the same digest (i.e. staging actually deployed this build).
+#   3. The deploy job binds to the `production` GitHub Environment, so its required
+#      reviewer must approve before any cluster change happens.
+# No rebuild occurs here — production runs the identical bytes staging verified.
+
+on:
+  workflow_dispatch:
+    inputs:
+      git_sha:
+        description: "Commit SHA to promote (must already be staging-certified)"
+        required: true
+        type: string
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  REGISTRY: ghcr.io
+  WEB_IMAGE: artpromedia/aivo-web-learner
+  HELP_IMAGE: artpromedia/aivo-help-center
+
+jobs:
+  verify-promotion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      web: ${{ steps.gate.outputs.web }}
+      help: ${{ steps.gate.outputs.help }}
+    steps:
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify staging certification (fail closed)
+        id: gate
+        env:
+          SHA: ${{ inputs.git_sha }}
+        run: |
+          set -euo pipefail
+          digest_of() {
+            docker buildx imagetools inspect "$1" --format '{{json .Manifest.Digest}}' 2>/dev/null | tr -d '"' || true
+          }
+          # For each image present for this commit, the build digest and the
+          # staging-certified marker digest must both exist and be identical.
+          gate_image() {
+            local image="$1"
+            local build certified
+            build="$(digest_of "${REGISTRY}/${image}:sha-${SHA}")"
+            [ -z "${build}" ] && { echo ""; return 0; } # image not built for this commit -> skip
+            certified="$(digest_of "${REGISTRY}/${image}:staging-certified-${SHA}")"
+            if [ -z "${certified}" ]; then
+              echo "::error title=Not staging-certified::${image}:sha-${SHA} has no staging-certified-${SHA} marker. Run Deploy — Staging first." >&2
+              exit 1
+            fi
+            if [ "${build}" != "${certified}" ]; then
+              echo "::error title=Digest mismatch::${image} build (${build}) != staging-certified (${certified}). Refusing to promote." >&2
+              exit 1
+            fi
+            echo "${REGISTRY}/${image}@${build}"
+          }
+          web="$(gate_image "${WEB_IMAGE}")"
+          help="$(gate_image "${HELP_IMAGE}")"
+          if [ -z "${web}" ] && [ -z "${help}" ]; then
+            echo "::error title=Nothing certified::No staging-certified image found for ${SHA}." >&2
+            exit 1
+          fi
+          echo "web=${web}" >> "$GITHUB_OUTPUT"
+          echo "help=${help}" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: verify-promotion
+    uses: ./.github/workflows/reusable-deploy.yml
+    with:
+      environment: production
+      namespace: aivo-prod
+      overlay_path: infra/k8s/web/overlays/production
+      web_learner_image: ${{ needs.verify-promotion.outputs.web }}
+      help_center_image: ${{ needs.verify-promotion.outputs.help }}
+    secrets:
+      KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
+
+  release-metadata:
+    needs: [verify-promotion, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - name: Record GitHub deployment marker
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const sha = context.payload.inputs.git_sha;
+            const dep = await github.rest.repos.createDeployment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              ref: sha,
+              environment: 'production',
+              required_contexts: [],
+              auto_merge: false,
+              description: 'Promoted staging-certified digests to aivo-prod',
+            });
+            await github.rest.repos.createDeploymentStatus({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              deployment_id: dep.data.id,
+              state: 'success',
+              description: 'web-learner / help-center promoted by digest',
+            });
+            core.summary
+              .addHeading('Production release')
+              .addList([
+                `commit: ${sha}`,
+                `web-learner: ${{ needs.verify-promotion.outputs.web }}`,
+                `help-center: ${{ needs.verify-promotion.outputs.help }}`,
+              ])
+              .write();

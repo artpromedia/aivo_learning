@@ -1,0 +1,129 @@
+name: Deploy — Staging
+
+# Canonical staging gate for the two CI-built frontends. Resolves the IMMUTABLE
+# digest of the sha-<commit> tag that web-image.yml / help-center-image.yml
+# published, deploys it to the aivo-staging namespace, and — only after the
+# rollout health gate passes — stamps a `staging-certified-<sha>` marker tag on
+# that exact digest. deploy-production.yml refuses to promote any digest that
+# does not carry this marker, so production can never run a build staging hasn't.
+
+on:
+  workflow_dispatch:
+    inputs:
+      git_sha:
+        description: "Commit SHA to deploy (defaults to the current ref)"
+        required: false
+        type: string
+  workflow_run:
+    workflows: ["Web image (GHCR)", "Help Center image (GHCR)"]
+    types: [completed]
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write # read digests + write the staging-certified marker tag
+
+env:
+  REGISTRY: ghcr.io
+  WEB_IMAGE: artpromedia/aivo-web-learner
+  HELP_IMAGE: artpromedia/aivo-help-center
+
+jobs:
+  resolve:
+    # Fail closed: never act on a failed upstream image build.
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      sha: ${{ steps.pick.outputs.sha }}
+      web: ${{ steps.resolve.outputs.web }}
+      help: ${{ steps.resolve.outputs.help }}
+    steps:
+      - name: Pick SHA
+        id: pick
+        env:
+          INPUT_SHA: ${{ inputs.git_sha }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          sha="${INPUT_SHA:-${RUN_SHA:-${GITHUB_SHA}}}"
+          echo "sha=${sha}" >> "$GITHUB_OUTPUT"
+          echo "Resolving images for commit ${sha}"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Resolve immutable digests for sha-<commit>
+        id: resolve
+        env:
+          SHA: ${{ steps.pick.outputs.sha }}
+        run: |
+          set -euo pipefail
+          # Resolve the digest of a tag if it exists; print empty if it does not.
+          digest_of() {
+            local ref="$1"
+            docker buildx imagetools inspect "$ref" --format '{{json .Manifest.Digest}}' 2>/dev/null | tr -d '"' || true
+          }
+          web="$(digest_of "${REGISTRY}/${WEB_IMAGE}:sha-${SHA}")"
+          help="$(digest_of "${REGISTRY}/${HELP_IMAGE}:sha-${SHA}")"
+          web_ref=""; help_ref=""
+          [ -n "${web}" ]  && web_ref="${REGISTRY}/${WEB_IMAGE}@${web}"
+          [ -n "${help}" ] && help_ref="${REGISTRY}/${HELP_IMAGE}@${help}"
+          if [ -z "${web_ref}" ] && [ -z "${help_ref}" ]; then
+            echo "::error title=No images for commit::Neither ${WEB_IMAGE}:sha-${SHA} nor ${HELP_IMAGE}:sha-${SHA} exists in GHCR."
+            exit 1
+          fi
+          echo "web=${web_ref}" >> "$GITHUB_OUTPUT"
+          echo "help=${help_ref}" >> "$GITHUB_OUTPUT"
+          echo "web=${web_ref:-<none>} help=${help_ref:-<none>}"
+
+  deploy:
+    needs: resolve
+    uses: ./.github/workflows/reusable-deploy.yml
+    with:
+      environment: staging
+      namespace: aivo-staging
+      overlay_path: infra/k8s/web/overlays/staging
+      web_learner_image: ${{ needs.resolve.outputs.web }}
+      help_center_image: ${{ needs.resolve.outputs.help }}
+    secrets:
+      KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
+
+  certify:
+    needs: [resolve, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Stamp staging-certified marker on the deployed digests
+        env:
+          SHA: ${{ needs.resolve.outputs.sha }}
+          WEB: ${{ needs.resolve.outputs.web }}
+          HELP: ${{ needs.resolve.outputs.help }}
+        run: |
+          set -euo pipefail
+          # Re-tag the EXACT digest (imagetools create is digest-preserving) with an
+          # immutable per-commit marker that production verifies before promoting.
+          if [ -n "${WEB}" ]; then
+            docker buildx imagetools create --tag "${REGISTRY}/${WEB_IMAGE}:staging-certified-${SHA}" "${WEB}"
+          fi
+          if [ -n "${HELP}" ]; then
+            docker buildx imagetools create --tag "${REGISTRY}/${HELP_IMAGE}:staging-certified-${SHA}" "${HELP}"
+          fi
+          echo "Staging-certified ${SHA}." >> "$GITHUB_STEP_SUMMARY"

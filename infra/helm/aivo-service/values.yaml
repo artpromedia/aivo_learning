@@ -10,11 +10,14 @@ serviceName: ""
 # Number of replicas
 replicaCount: 2
 
-# Image configuration
+# Image configuration.
+# Set EITHER digest (preferred, immutable) OR tag at deploy time. There is no
+# floating default — the render fails closed if neither is set.
 image:
   repository: ghcr.io/artpromedia
   pullPolicy: IfNotPresent
-  tag: "latest"
+  digest: "" # e.g. sha256:... — takes precedence over tag when set
+  tag: "" # immutable tag (e.g. sha-<commit>); never "latest" in a release
 
 # Image pull secrets for private registries
 imagePullSecrets: []

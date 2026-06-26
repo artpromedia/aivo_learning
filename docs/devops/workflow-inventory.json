@@ -1,0 +1,156 @@
+{
+  "generatedFor": "AIVO-LEARNING-ENTERPRISE-READY",
+  "branch": "claude/cicd-consolidation-audit-fdkia8",
+  "auditDate": "2026-06-26",
+  "summary": {
+    "totalWorkflows": 13,
+    "deploymentWorkflows": 0,
+    "note": "This repository has CI + image-publish + supply-chain + i18n automation only. There are NO GitHub Actions that deploy to staging or production, no rollback workflow, and no database-migration workflow. Cluster deployment is performed out-of-band against the manifests under infra/. Therefore the three release-engineering risks named in the engagement brief (Hetzner web-v2 prod-before-staging, production 3-failure tolerance, migration db:push --force) do not exist as workflows in this checkout."
+  },
+  "workflows": [
+    {
+      "file": ".github/workflows/ci.yml",
+      "name": "CI",
+      "purpose": "typecheck + lint + test + build + OpenAPI coverage gate",
+      "trigger": "push(main, claude/**), pull_request(main)",
+      "concurrency": "ci-${ref}, cancel-in-progress",
+      "environment": null,
+      "runner": "ubuntu-latest",
+      "permissions": "default (read)",
+      "secrets": [],
+      "artifactsProduced": [],
+      "deploymentTarget": null,
+      "databaseImpact": "none (in-process PGlite)",
+      "rollbackPath": null,
+      "status": "PASS (actionlint clean)",
+      "disposition": "Canonical — retained",
+      "notes": "i18n parity step is continue-on-error: acceptable (advisory; falls back to English)."
+    },
+    {
+      "file": ".github/workflows/e2e.yml",
+      "name": "E2E (API)",
+      "purpose": "Black-box HTTP E2E against apps/web (Playwright API request context)",
+      "trigger": "push(main, claude/**), pull_request(main)",
+      "concurrency": "e2e-${ref}, cancel-in-progress",
+      "runner": "ubuntu-latest",
+      "permissions": "default (read)",
+      "artifactsProduced": ["playwright-report"],
+      "status": "PASS",
+      "disposition": "Canonical — retained"
+    },
+    {
+      "file": ".github/workflows/web-image.yml",
+      "name": "Web image (GHCR)",
+      "purpose": "Build + push ghcr.io/artpromedia/aivo-web-learner",
+      "trigger": "push(main, tags v*, path-filtered), workflow_dispatch",
+      "concurrency": "web-image-${ref}, cancel-in-progress",
+      "runner": "ubuntu-latest",
+      "permissions": "contents:read, packages:write, id-token:write, security-events:write",
+      "artifactsProduced": ["image: sha-<sha>, latest", "SBOM+provenance attestations", "trivy SARIF", "release-manifest-web-learner"],
+      "deploymentTarget": "GHCR (consumed by infra/rollouts/web-learner-rollout.yaml)",
+      "status": "PASS — hardened in this audit",
+      "disposition": "Retained after repair (added SBOM/provenance/Trivy/digest manifest)"
+    },
+    {
+      "file": ".github/workflows/help-center-image.yml",
+      "name": "Help Center image (GHCR)",
+      "purpose": "Build + push ghcr.io/artpromedia/aivo-help-center",
+      "trigger": "push(main, tags v*, path-filtered), workflow_dispatch",
+      "permissions": "contents:read, packages:write, id-token:write, security-events:write",
+      "artifactsProduced": ["image: sha-<sha>, latest", "SBOM+provenance attestations", "trivy SARIF", "release-manifest-help-center"],
+      "status": "PASS — hardened in this audit",
+      "disposition": "Retained after repair"
+    },
+    {
+      "file": ".github/workflows/help-center-e2e.yml",
+      "name": "Help Center E2E + a11y",
+      "purpose": "Build help-center, start prod server, Playwright smoke + axe a11y (blocking) + visual baseline (advisory)",
+      "trigger": "push(main, path-filtered), pull_request(path-filtered), workflow_dispatch",
+      "runner": "ubuntu-latest",
+      "status": "PASS",
+      "disposition": "Canonical — retained",
+      "notes": "visual-baseline job is continue-on-error: acceptable (baseline bootstrapping, not a release gate)."
+    },
+    {
+      "file": ".github/workflows/mobile.yml",
+      "name": "Mobile",
+      "purpose": "Expo validate (Metro export) + OTA publish (main) + manual native EAS build",
+      "trigger": "push(main, claude/**, path-filtered), pull_request(path-filtered), workflow_dispatch",
+      "concurrency": "mobile-${ref}, cancel-in-progress",
+      "secrets": ["EXPO_TOKEN"],
+      "variables": ["EXPO_PUBLIC_API_URL"],
+      "status": "PASS — shell note fixed in this audit",
+      "disposition": "Canonical — retained",
+      "notes": "Preflight fails fast when EXPO_TOKEN / projectId unconfigured (no silent skip). appVersion runtimeVersion policy prevents incompatible OTA."
+    },
+    {
+      "file": ".github/workflows/sbom-sign.yml",
+      "name": "sbom-sign",
+      "purpose": "Repo SBOM (SPDX+CycloneDX) + keyless Cosign sign",
+      "trigger": "push(main), pull_request(main)",
+      "permissions": "contents:read, id-token:write",
+      "status": "PASS",
+      "disposition": "Canonical — retained",
+      "notes": "Covers source tree. Image-level SBOM/provenance now added directly in the image workflows."
+    },
+    {
+      "file": ".github/workflows/codeql.yml",
+      "name": "CodeQL",
+      "purpose": "SAST for JS/TS, SARIF to code scanning",
+      "trigger": "push(main), pull_request(main), weekly schedule",
+      "permissions": "contents:read, security-events:write",
+      "status": "NEW — added in this audit",
+      "disposition": "Canonical — retained"
+    },
+    {
+      "file": ".github/workflows/dependency-review.yml",
+      "name": "dependency-review",
+      "purpose": "Block PRs adding high-severity-vuln deps / denied licenses",
+      "trigger": "pull_request",
+      "permissions": "contents:read",
+      "status": "PASS",
+      "disposition": "Canonical — retained"
+    },
+    {
+      "file": ".github/workflows/gitleaks.yml",
+      "name": "gitleaks",
+      "purpose": "Secret scanning",
+      "trigger": "push(main, claude/**), pull_request(main)",
+      "permissions": "contents:read",
+      "secrets": ["GITLEAKS_LICENSE (optional)"],
+      "status": "PASS",
+      "disposition": "Canonical — retained"
+    },
+    {
+      "file": ".github/workflows/commitlint.yml",
+      "name": "commitlint",
+      "purpose": "Conventional Commits enforcement on PRs",
+      "trigger": "pull_request(main)",
+      "permissions": "contents:read",
+      "status": "PASS",
+      "disposition": "Canonical — retained"
+    },
+    {
+      "file": ".github/workflows/crowdin.yml",
+      "name": "Crowdin Sync",
+      "purpose": "Upload en.json sources / download human translations -> PR",
+      "trigger": "push(main, en.json), workflow_dispatch, weekly schedule",
+      "permissions": "contents:write, pull-requests:write",
+      "secrets": ["CROWDIN_PERSONAL_TOKEN", "CROWDIN_PROJECT_ID"],
+      "status": "PASS",
+      "disposition": "Scheduled operational — retained",
+      "notes": "Inert (guarded) until CROWDIN_* secrets present. Guard is on a non-release operation; acceptable."
+    },
+    {
+      "file": ".github/workflows/i18n-mt.yml",
+      "name": "i18n Machine Translation",
+      "purpose": "Claude MT backfill of missing keys -> PR",
+      "trigger": "push(main, en.json), workflow_dispatch",
+      "permissions": "contents:write, pull-requests:write",
+      "secrets": ["ANTHROPIC_API_KEY"],
+      "status": "PASS — shell note fixed in this audit",
+      "disposition": "Scheduled operational — retained",
+      "notes": "Inert (guarded) until ANTHROPIC_API_KEY present. Non-release operation; acceptable."
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+name: Rollback
+
+# Fail-closed rollback of the CI-built frontends. Reverts the selected
+# deployment(s) to their previous ReplicaSet revision and verifies the rollout.
+# If ANY requested rollback or its health verification fails, the job fails —
+# it never prints a warning and finishes green.
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment"
+        type: choice
+        options: [staging, production]
+        required: true
+      target:
+        description: "Which surface(s) to roll back"
+        type: choice
+        options: [web-learner, web-help-center, both]
+        required: true
+
+concurrency:
+  # Shares the per-environment deploy lock so a rollback cannot race a deploy.
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Select target config (fail closed)
+        id: cfg
+        env:
+          STAGING_KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
+          PRODUCTION_KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
+        run: |
+          set -euo pipefail
+          if [ "${{ inputs.environment }}" = "production" ]; then
+            ns="aivo-prod"; kc="${PRODUCTION_KUBE_CONFIG}"
+          else
+            ns="aivo-staging"; kc="${STAGING_KUBE_CONFIG}"
+          fi
+          if [ -z "${kc}" ]; then
+            echo "::error title=No kubeconfig::Missing kubeconfig secret for ${{ inputs.environment }}."
+            exit 1
+          fi
+          echo "ns=${ns}" >> "$GITHUB_OUTPUT"
+          mkdir -p "$HOME/.kube"
+          echo "${kc}" | base64 -d > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+
+      - name: Install kubectl
+        run: |
+          set -euo pipefail
+          curl -sSfLo kubectl "https://dl.k8s.io/release/v1.30.4/bin/linux/amd64/kubectl"
+          chmod +x kubectl && sudo mv kubectl /usr/local/bin/
+          kubectl version --client
+
+      - name: Roll back + verify (fail closed)
+        env:
+          NS: ${{ steps.cfg.outputs.ns }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          case "${TARGET}" in
+            both) deps="web-learner web-help-center" ;;
+            *)    deps="${TARGET}" ;;
+          esac
+          for d in ${deps}; do
+            echo "::group::Rolling back deployment/${d} in ${NS}"
+            # Record the revision we are leaving for the audit trail.
+            kubectl -n "${NS}" rollout history "deployment/${d}" | tail -n 5
+            kubectl -n "${NS}" rollout undo "deployment/${d}"
+            kubectl -n "${NS}" rollout status "deployment/${d}" --timeout=300s
+            echo "::endgroup::"
+          done
+          echo "Rolled back: ${deps} in ${NS}" >> "$GITHUB_STEP_SUMMARY"
