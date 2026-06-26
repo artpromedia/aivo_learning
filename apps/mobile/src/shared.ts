@@ -10,6 +10,7 @@ export type {
   Result, Role, User, Tutor, TutorId, Kpi, RosterStudent, Invite, ID,
   Learner, Conversation, Message, Report, Session, CalendarEvent, Notification,
   LearnerEngagement, LessonRun, EngagementState, EngagementBadge, IEP, IEPGoal, MasteryMap, BrainProfile, TeamMember,
+  TeamEntitlements, RoleSeatEntitlement, CollaborationSeatRole,
   HomeworkAssignment, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
   // enterprise reads backed by real /api/** endpoints (shared with the web app)
   LearnerProgress, StandardAlignmentRow, LivingIEP, GoalBankItem,

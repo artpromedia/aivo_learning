@@ -167,6 +167,54 @@ export interface TeamMember {
   provisioning?: "district" | "parent";
   invitedAt?: ISODate; acceptedAt?: ISODate; contributedAt?: ISODate;
 }
+// Per-learner care-team seat entitlement, mirroring the family-svc
+// /api/learners/:learnerId/team/entitlements payload (which is the canonical
+// CollaborationEntitlementResult from @aivo/billing-entitlements). Frontend
+// checks are advisory — the server is authoritative — but they drive the
+// "X of Y", upgrade/replace, and disabled-invite UI.
+export type CollaborationSeatRole = "parent" | "caregiver" | "therapist" | "teacher";
+export interface RoleSeatEntitlement {
+  role: CollaborationSeatRole;
+  limit: number | null;
+  activeCount: number;
+  pendingReservedCount: number;
+  suspendedCount: number;
+  availableCount: number | null;
+  allowed: boolean;
+  denialReason: string;
+  recommendedPlanId: "pro" | "premium" | "enterprise" | null;
+  availableActions: string[];
+}
+export interface TeamEntitlements {
+  learnerId: ID;
+  planId: "free" | "pro" | "premium" | "enterprise";
+  sponsorshipType: "free" | "consumer" | "enterprise";
+  roles: Record<CollaborationSeatRole, RoleSeatEntitlement>;
+}
+
+// Platform-admin provisioning of an Enterprise contract's per-learner
+// collaboration limits. `null` on a limit = unlimited for that role on this
+// contract (explicit choice); until provisioned the resolver fails safe.
+export interface ContractCollaborationLimits {
+  contractId: ID;
+  organizationName?: string | null;
+  collaborationLimitsProvisioned: boolean;
+  contractVersion?: string | null;
+  limits: {
+    parentsPerLearner: number | null;
+    caregiversPerLearner: number | null;
+    parentInvitedTherapistsPerLearner: number | null;
+    parentInvitedTeachersPerLearner: number | null;
+    districtAssignedTeachers?: number | null;
+    districtAssignedTherapists?: number | null;
+  };
+  allow: {
+    allowParentInvitations: boolean;
+    allowCaregiverInvitations: boolean;
+    allowTeacherInvitations: boolean;
+    allowTherapistInvitations: boolean;
+  };
+}
 export interface Invite {
   id: ID; learnerId: ID; learnerName: string;
   inviterName: string; inviterRole: Role;

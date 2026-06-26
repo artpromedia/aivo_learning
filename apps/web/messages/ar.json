@@ -2991,6 +2991,76 @@
     },
     "hub": {
       "invalidEmail": "Please enter a valid email address."
+    },
+    "seats": {
+      "title": "وصول الفريق",
+      "subtitle": "تحدد خطة كل متعلّم عدد الأشخاص لكل دور الذين يمكنهم الوصول.",
+      "roleLabel": {
+        "parent": "{count, plural, zero {ولي أمر} one {ولي أمر} two {وليّا أمر} few {أولياء أمور} many {ولي أمر} other {أولياء أمور}}",
+        "caregiver": "{count, plural, zero {مقدّم رعاية} one {مقدّم رعاية} two {مقدّما رعاية} few {مقدّمو رعاية} many {مقدّم رعاية} other {مقدّمو رعاية}}",
+        "therapist": "{count, plural, zero {معالِج} one {معالِج} two {معالِجان} few {معالِجون} many {معالِج} other {معالِجون}}",
+        "teacher": "{count, plural, zero {معلّم} one {معلّم} two {معلّمان} few {معلّمون} many {معلّم} other {معلّمون}}"
+      },
+      "usage": "{used} من {limit}",
+      "usageUnlimited": "{used} (غير محدود)",
+      "available": "{count, plural, =0 {لا توجد مقاعد {role} متاحة} one {مقعد {role} واحد متاح} two {مقعدا {role} متاحان} few {# مقاعد {role} متاحة} many {# مقعد {role} متاحًا} other {# مقعد {role} متاح}}",
+      "breakdown": "{active} نشط · {pending} قيد الانتظار · {suspended} موقوف",
+      "controlledBy": {
+        "primary_parent": "تُدار بواسطتك",
+        "organization": "تُدار بواسطة المدرسة أو المنطقة التعليمية"
+      },
+      "memberStatus": {
+        "PENDING": "تم إرسال الدعوة",
+        "ACCEPTED": "نشط",
+        "ACTIVE": "نشط",
+        "SUSPENDED": "موقوف مؤقتًا",
+        "SUSPENDED_PLAN_LIMIT": "موقوف — حدّ الخطة",
+        "REVOKED": "تمت الإزالة",
+        "EXPIRED": "انتهت صلاحية الدعوة",
+        "CANCELLED": "تم إلغاء الدعوة",
+        "DECLINED": "تم رفض الدعوة"
+      },
+      "actions": {
+        "invite": "دعوة",
+        "resend": "إعادة إرسال",
+        "cancel": "إلغاء",
+        "suspend": "إيقاف مؤقت",
+        "reactivate": "استئناف",
+        "revoke": "إزالة",
+        "replace": "استبدال شخص"
+      },
+      "full": {
+        "title": "جميع مقاعد {role} قيد الاستخدام",
+        "body": "تتضمّن خطة {plan} {limit, plural, zero {لا مقاعد {role}} one {مقعد {role} واحدًا} two {مقعدَي {role}} few {# مقاعد {role}} many {# مقعد {role}} other {# مقعد {role}}} لهذا المتعلّم.",
+        "replaceHint": "أزِل أو أوقِف {role} حاليًا لدعوة شخص جديد.",
+        "expiration": "تنتهي صلاحية الدعوة في {date}"
+      },
+      "upgrade": {
+        "toPro": "بدّل إلى Pro لإضافة {role}",
+        "toPremium": "بدّل إلى Premium لإضافة {role} آخر",
+        "secondParentPremium": "يتوفّر ولي أمر ثانٍ في Premium",
+        "cta": "عرض خيارات الترقية",
+        "requested": "تم إرسال طلب الترقية إلى مالك الحساب"
+      },
+      "enterprise": {
+        "limitReached": "لا تتوفّر مقاعد {role} في عقد هذا المتعلّم",
+        "contactAdmin": "تواصل مع مسؤول مؤسستك",
+        "noConsumerCheckout": "تُحدَّد مقاعد هذا المتعلّم بموجب عقد مؤسستك."
+      },
+      "downgrade": {
+        "title": "اختر من يحتفظ بالوصول",
+        "body": "تسمح خطتك الجديدة بـ {limit, plural, zero {لا {role}} one {{role} واحد} two {{role}ان} few {# {role}} many {# {role}} other {# {role}}}. اختر من تحتفظ بهم؛ سيتم إيقاف الباقين مؤقتًا (لا يُحذفون أبدًا) ويمكن أن يعودوا عند الترقية.",
+        "keep": "الاحتفاظ",
+        "willPause": "سيتم إيقافه مؤقتًا",
+        "confirm": "تطبيق التغييرات"
+      },
+      "errors": {
+        "LEARNER_RELATIONSHIP_LIMIT_REACHED": "لقد وصلت إلى حدّ {role} لهذا المتعلّم في خطة {plan}.",
+        "LEARNER_RELATIONSHIP_ROLE_NOT_INCLUDED": "خطة {plan} لا تتضمّن وصول {role} لهذا المتعلّم.",
+        "LEARNER_RELATIONSHIP_SUBSCRIPTION_INACTIVE": "أعِد تفعيل اشتراكك لإدارة فريق هذا المتعلّم.",
+        "LEARNER_RELATIONSHIP_CONTRACT_LIMIT_REACHED": "لا تتوفّر مقاعد {role} في عقد هذا المتعلّم.",
+        "LEARNER_RELATIONSHIP_ORG_ASSIGNMENT_REQUIRED": "اطلب من مسؤول مؤسستك إضافة هذا {role}."
+      }
     }
   }
 }

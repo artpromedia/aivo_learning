@@ -2,7 +2,7 @@ import * as React from "react";
 import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { TeamMember } from "@mobile/shared";
+import type { TeamMember, TeamEntitlements, CollaborationSeatRole } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
@@ -26,6 +26,13 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
   const [role, setRole] = React.useState<TeamMember["teamRole"]>("teacher");
   const [email, setEmail] = React.useState("");
   const r = useData<TeamMember[]>(() => api.listTeamMembers(id), [id], []);
+  // Canonical, server-authoritative per-role seat snapshot (parity with web).
+  const ent = useData<TeamEntitlements | null>(() => api.getTeamEntitlements(id), [id], null);
+  const seat = ent.data?.roles?.[role as CollaborationSeatRole] ?? null;
+  const seatBlocked = ent.status === "success" && seat ? !seat.allowed : false;
+  const SEAT_ROLES: CollaborationSeatRole[] = ["parent", "caregiver", "therapist", "teacher"];
+  const occupied = (rs: { activeCount: number; pendingReservedCount: number; suspendedCount: number }) =>
+    rs.activeCount + rs.pendingReservedCount + rs.suspendedCount;
 
   // Optimistic local overlays on top of the fetched roster.
   const [reminded, setReminded] = React.useState<Set<string>>(new Set());
@@ -48,6 +55,7 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
     flash(`Sent a ${role} invite to ${to}.`);
     setEmail("");
     r.reload(); // show the new "invited" member
+    ent.reload(); // refresh server-authoritative seat usage
   };
   const remind = async (m: TeamMember) => {
     setReminded((s) => new Set(s).add(m.id)); // optimistic
@@ -88,6 +96,25 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
           <Card>
             <Text style={s.cardHead}>Invite a teammate</Text>
             <Text style={s.cardSub}>Pick a role, add their email, and we'll send a warm invitation.</Text>
+
+            {/* Per-role seat usage (server-authoritative; parity with web). */}
+            {ent.status === "success" && ent.data ? (
+              <View style={s.seatStrip}>
+                {SEAT_ROLES.map((rk) => {
+                  const rs = ent.data!.roles?.[rk];
+                  if (!rs) return null;
+                  const full = rs.limit != null && (rs.availableCount ?? 0) <= 0;
+                  const label = rs.limit == null ? `${occupied(rs)}` : `${occupied(rs)}/${rs.limit}`;
+                  return (
+                    <View key={rk} style={[s.seatPill, full && s.seatPillFull]}>
+                      <Text style={[s.seatRole, full && { color: "#B45309" }]}>{rk}</Text>
+                      <Text style={[s.seatCount, full && { color: "#B45309" }]}>{label}</Text>
+                    </View>
+                  );
+                })}
+              </View>
+            ) : null}
+
             <Text style={s.label}>Their role</Text>
             <View style={{ gap: 9 }}>
               {ROLES.map((rr) => (
@@ -106,7 +133,19 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
             <Text style={s.label}>Email address</Text>
             <TextInput value={email} onChangeText={setEmail} placeholder="teammate@email.com" placeholderTextColor={C.slateMutedLight}
               autoCapitalize="none" keyboardType="email-address" style={s.input} />
-            <View style={{ marginTop: 12 }}><GradientButton label="Send invite" icon="messages" onPress={send} /></View>
+            {seatBlocked ? (
+              <View style={s.seatBlocked} accessibilityLiveRegion="polite">
+                <Text style={s.seatBlockedText}>
+                  {ent.data?.sponsorshipType === "enterprise"
+                    ? `No ${role} seats left on this learner's contract — contact your organization admin.`
+                    : seat?.recommendedPlanId
+                      ? `All ${role} seats are in use. Upgrade to ${seat.recommendedPlanId} to add another, or replace someone.`
+                      : `All ${role} seats are in use. Remove or pause an existing ${role} to invite someone new.`}
+                </Text>
+              </View>
+            ) : (
+              <View style={{ marginTop: 12 }}><GradientButton label="Send invite" icon="messages" onPress={send} /></View>
+            )}
           </Card>
         );
         const teamSection = (
@@ -182,6 +221,13 @@ const s = StyleSheet.create({
   bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
   cardHead: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 17, color: C.ink },
   cardSub: { fontSize: 13, color: C.muted, marginTop: 3, marginBottom: 6, fontFamily: FONT.body },
+  seatStrip: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 4, marginBottom: 4 },
+  seatPill: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.sm, paddingHorizontal: 10, paddingVertical: 6 },
+  seatPillFull: { borderColor: "#FCD9A8", backgroundColor: "#FFF7ED" },
+  seatRole: { fontSize: 11.5, fontWeight: "800", color: C.muted, textTransform: "capitalize" },
+  seatCount: { fontSize: 12, fontWeight: "800", color: C.ink },
+  seatBlocked: { marginTop: 12, borderWidth: 1, borderColor: "#FCD9A8", backgroundColor: "#FFF7ED", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11 },
+  seatBlockedText: { color: "#B45309", fontWeight: "700", fontSize: 13, lineHeight: 18 },
   label: { fontWeight: "800", fontSize: 13, color: C.ink2, marginTop: 15, marginBottom: 9 },
   role: { flexDirection: "row", alignItems: "center", gap: 11, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 12 },
   roleActive: { borderColor: C.primary, backgroundColor: C.primaryWash },

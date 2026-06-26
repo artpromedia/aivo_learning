@@ -13,6 +13,8 @@ import { registerHomeworkRoutes } from "./routes/homework.js";
 import { registerCurriculumRoutes } from "./routes/curriculum.js";
 import websocket from "@fastify/websocket";
 import { registerSpeechBuddyRoutes } from "./routes/speechBuddy.js";
+import { getRealtimeBus } from "./realtime/bus.js";
+import { subscribeRelationshipRevocations } from "./realtime/relationship-consumer.js";
 import { registerEfRoutes } from "./routes/ef.js";
 import { registerTutorSessionRoutes } from "./routes/tutorSession.js";
 import { registerAgentSessionRoutes } from "./routes/agentSession.js";
@@ -79,6 +81,18 @@ export async function buildApp() {
   registerTutorSurfaceSubmitRoute(app, db);
   registerTutorRecommendationCandidatesRoute(app, db);
   await registerSpeechBuddyRoutes(app);
+
+  // Consumer side of the care-team revocation fan-out: drop a revoked user's
+  // live channels (e.g. speech-buddy sockets) the moment family-svc publishes.
+  try {
+    const bus = await getRealtimeBus();
+    const offRevocations = await subscribeRelationshipRevocations(bus, app.log);
+    app.addHook("onClose", async () => {
+      await offRevocations();
+    });
+  } catch (err) {
+    app.log.warn({ err }, "failed to subscribe to relationship revocations");
+  }
 
   return app;
 }

@@ -35,6 +35,45 @@ export type StoredPlanId = PlanId | LegacyPlanId;
 export type SponsorshipType = "free" | "consumer" | "enterprise";
 
 /**
+ * A care-team collaboration role whose per-learner access is governed by
+ * plan seats (separate from tutor/subject entitlements). The subscribing or
+ * primary parent always occupies the first `parent` seat.
+ */
+export type CollaborationRole = "parent" | "caregiver" | "therapist" | "teacher";
+
+export const COLLABORATION_ROLES: readonly CollaborationRole[] = [
+  "parent",
+  "caregiver",
+  "therapist",
+  "teacher",
+];
+
+export function isCollaborationRole(value: string): value is CollaborationRole {
+  return (
+    value === "parent" ||
+    value === "caregiver" ||
+    value === "therapist" ||
+    value === "teacher"
+  );
+}
+
+/**
+ * Per-learner seat limits for each collaboration role.
+ *
+ * A number is a hard per-learner cap. `null` means the limit is NOT a fixed
+ * number at the catalog layer — it is either explicitly unlimited or must be
+ * resolved from a provisioned Enterprise contract. A MISSING/absent value is
+ * never interpreted as unlimited; the resolver fails safe (see
+ * `resolveLearnerCollaborationEntitlement`).
+ */
+export interface PlanCollaborationLimits {
+  parent: number | null;
+  caregiver: number | null;
+  therapist: number | null;
+  teacher: number | null;
+}
+
+/**
  * Catalog version. Bump when plan economics or inclusions change; the
  * value is stamped onto every `learner_plan_assignments` row so historical
  * assignments remain interpretable after a catalog change.
@@ -64,6 +103,12 @@ export interface PlanDefinition {
   weeklyInstructionMinutes: number | null;
   /** How the weekly allowance is pooled. */
   usagePooling: "all_included_subjects" | "per_subject" | null;
+  /**
+   * Per-learner care-team seat limits (parents, caregivers, therapists,
+   * parent-invited teachers). For Enterprise every value is `null` —
+   * "resolve from the provisioned contract", never unlimited.
+   */
+  collaborationLimits: PlanCollaborationLimits;
   selfServeCheckout: boolean;
   active: boolean;
 }
@@ -91,6 +136,9 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
     includedTutors: tutorsForSubjects(CORE_SUBJECT_IDS),
     weeklyInstructionMinutes: 60,
     usagePooling: "all_included_subjects",
+    // Free: only the one primary parent. No caregiver / parent-invited
+    // teacher / parent-invited therapist seats.
+    collaborationLimits: { parent: 1, caregiver: 0, therapist: 0, teacher: 0 },
     selfServeCheckout: false,
     active: true,
   },
@@ -111,6 +159,9 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
     includedTutors: tutorsForSubjects(CORE_SUBJECT_IDS),
     weeklyInstructionMinutes: null,
     usagePooling: null,
+    // Pro: one primary parent (no second guardian), one caregiver, one
+    // parent-invited therapist, one parent-invited teacher.
+    collaborationLimits: { parent: 1, caregiver: 1, therapist: 1, teacher: 1 },
     selfServeCheckout: true,
     active: true,
   },
@@ -130,6 +181,9 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
     includedTutors: [...ALL_TUTOR_KEYS],
     weeklyInstructionMinutes: null,
     usagePooling: null,
+    // Premium: primary parent + one additional parent/guardian, and two
+    // each of caregivers, parent-invited therapists, parent-invited teachers.
+    collaborationLimits: { parent: 2, caregiver: 2, therapist: 2, teacher: 2 },
     selfServeCheckout: true,
     active: true,
   },
@@ -151,12 +205,47 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
     includedTutors: [...ALL_TUTOR_KEYS],
     weeklyInstructionMinutes: null,
     usagePooling: null,
+    // Enterprise: every collaboration limit is contract-resolved. `null`
+    // here means "read from the provisioned contract", NOT unlimited — the
+    // resolver fails safe (deny) when no contract limit is supplied so a
+    // missing provisioning value never silently grants unlimited seats.
+    collaborationLimits: { parent: null, caregiver: null, therapist: null, teacher: null },
     selfServeCheckout: false,
     active: true,
   },
 };
 
 export const ALL_PLAN_IDS: readonly PlanId[] = ["free", "pro", "premium", "enterprise"];
+
+/**
+ * Canonical consumer collaboration limits, in ONE place. Parent web,
+ * parent mobile, family-svc, billing-svc, invitation routes, marketing,
+ * Help Center, and email templates must all read these (or
+ * `getPlanCollaborationLimit`) rather than re-declaring role caps.
+ *
+ * Enterprise is intentionally absent — its limits are resolved per active
+ * provisioned contract (see `EnterpriseCollaborationLimits`).
+ */
+export const PLAN_COLLABORATION_LIMITS: Record<
+  Exclude<PlanId, "enterprise">,
+  PlanCollaborationLimits
+> = {
+  free: PLAN_CATALOG.free.collaborationLimits,
+  pro: PLAN_CATALOG.pro.collaborationLimits,
+  premium: PLAN_CATALOG.premium.collaborationLimits,
+};
+
+/**
+ * The catalog seat limit for a (plan, role). Returns `null` for Enterprise
+ * (contract-resolved) and for any plan that genuinely models the role as
+ * unlimited. A `0` means the role is structurally excluded by the plan.
+ */
+export function getPlanCollaborationLimit(
+  planId: PlanId,
+  role: CollaborationRole,
+): number | null {
+  return PLAN_CATALOG[planId].collaborationLimits[role];
+}
 
 export function isPlanId(value: string): value is PlanId {
   return value === "free" || value === "pro" || value === "premium" || value === "enterprise";

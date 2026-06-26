@@ -8,6 +8,8 @@ import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerSessionRoutes } from "./routes/sessions.js";
 import { registerSessionCoviewStreamRoutes } from "./routes/session-coview-stream.js";
+import { getRealtimeBus } from "./realtime/bus.js";
+import { subscribeRelationshipRevocations } from "./realtime/relationship-consumer.js";
 import { registerAssignmentRoutes } from "./routes/assignments.js";
 import { registerUsageRoutes } from "./routes/usage.js";
 import { registerAuthHook } from "./lib/tenant.js";
@@ -52,6 +54,18 @@ export async function buildApp() {
   registerAssignmentRoutes(app, db);
   registerUsageRoutes(app, db);
   registerGovernanceRoutes(app, db);
+
+  // Consumer side of the care-team revocation fan-out: drop a revoked member's
+  // live co-view streams the moment family-svc publishes the event.
+  try {
+    const bus = await getRealtimeBus();
+    const offRevocations = await subscribeRelationshipRevocations(bus, app.log);
+    app.addHook("onClose", async () => {
+      await offRevocations();
+    });
+  } catch (err) {
+    app.log.warn({ err }, "failed to subscribe to relationship revocations");
+  }
 
   return app;
 }

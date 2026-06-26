@@ -2624,6 +2624,76 @@
       "accepted": "On the team",
       "contributed": "Contributed"
     },
+    "seats": {
+      "title": "Team access",
+      "subtitle": "Each learner’s plan sets how many people of each role can have access.",
+      "roleLabel": {
+        "parent": "{count, plural, one {Parent} other {Parents}}",
+        "caregiver": "{count, plural, one {Caregiver} other {Caregivers}}",
+        "therapist": "{count, plural, one {Therapist} other {Therapists}}",
+        "teacher": "{count, plural, one {Teacher} other {Teachers}}"
+      },
+      "usage": "{used} of {limit}",
+      "usageUnlimited": "{used} (unlimited)",
+      "available": "{count, plural, =0 {No {role} seats available} one {# {role} seat available} other {# {role} seats available}}",
+      "breakdown": "{active} active · {pending} pending · {suspended} suspended",
+      "controlledBy": {
+        "primary_parent": "Managed by you",
+        "organization": "Managed by the school or district"
+      },
+      "memberStatus": {
+        "PENDING": "Invitation sent",
+        "ACCEPTED": "Active",
+        "ACTIVE": "Active",
+        "SUSPENDED": "Paused",
+        "SUSPENDED_PLAN_LIMIT": "Paused — plan limit",
+        "REVOKED": "Removed",
+        "EXPIRED": "Invitation expired",
+        "CANCELLED": "Invitation cancelled",
+        "DECLINED": "Invitation declined"
+      },
+      "actions": {
+        "invite": "Invite",
+        "resend": "Resend",
+        "cancel": "Cancel",
+        "suspend": "Pause",
+        "reactivate": "Resume",
+        "revoke": "Remove",
+        "replace": "Replace someone"
+      },
+      "full": {
+        "title": "All {role} seats are in use",
+        "body": "Your {plan} plan includes {limit, plural, one {# {role} seat} other {# {role} seats}} for this learner.",
+        "replaceHint": "Remove or pause an existing {role} to invite someone new.",
+        "expiration": "Invitation expires {date}"
+      },
+      "upgrade": {
+        "toPro": "Upgrade to Pro to add a {role}",
+        "toPremium": "Upgrade to Premium to add another {role}",
+        "secondParentPremium": "A second parent is available on Premium",
+        "cta": "See upgrade options",
+        "requested": "Upgrade request sent to the account owner"
+      },
+      "enterprise": {
+        "limitReached": "This learner’s contract has no {role} seats left",
+        "contactAdmin": "Contact your organization administrator",
+        "noConsumerCheckout": "Seats for this learner are set by your organization’s contract."
+      },
+      "downgrade": {
+        "title": "Choose who keeps access",
+        "body": "Your new plan allows {limit, plural, one {# {role}} other {# {role}}}. Choose who to keep; the rest will be paused (never deleted) and can return if you upgrade.",
+        "keep": "Keep",
+        "willPause": "Will be paused",
+        "confirm": "Apply changes"
+      },
+      "errors": {
+        "LEARNER_RELATIONSHIP_LIMIT_REACHED": "You’ve reached the {role} limit for this learner on your {plan} plan.",
+        "LEARNER_RELATIONSHIP_ROLE_NOT_INCLUDED": "Your {plan} plan doesn’t include {role} access for this learner.",
+        "LEARNER_RELATIONSHIP_SUBSCRIPTION_INACTIVE": "Reactivate your subscription to manage this learner’s team.",
+        "LEARNER_RELATIONSHIP_CONTRACT_LIMIT_REACHED": "This learner’s contract has no {role} seats left.",
+        "LEARNER_RELATIONSHIP_ORG_ASSIGNMENT_REQUIRED": "Ask your organization administrator to add this {role}."
+      }
+    },
     "hub": {
       "title": "{learner}’s care team",
       "subtitle": "Invite the people who support {learner}. Everyone sees only what you allow.",

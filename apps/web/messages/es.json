@@ -2991,6 +2991,76 @@
     },
     "hub": {
       "invalidEmail": "Please enter a valid email address."
+    },
+    "seats": {
+      "title": "Acceso del equipo",
+      "subtitle": "El plan de cada estudiante define cuántas personas de cada rol pueden tener acceso.",
+      "roleLabel": {
+        "parent": "{count, plural, one {Padre/Madre} other {Padres/Madres}}",
+        "caregiver": "{count, plural, one {Cuidador} other {Cuidadores}}",
+        "therapist": "{count, plural, one {Terapeuta} other {Terapeutas}}",
+        "teacher": "{count, plural, one {Docente} other {Docentes}}"
+      },
+      "usage": "{used} de {limit}",
+      "usageUnlimited": "{used} (ilimitado)",
+      "available": "{count, plural, =0 {No hay plazas de {role} disponibles} one {# plaza de {role} disponible} other {# plazas de {role} disponibles}}",
+      "breakdown": "{active} activos · {pending} pendientes · {suspended} suspendidos",
+      "controlledBy": {
+        "primary_parent": "Gestionado por ti",
+        "organization": "Gestionado por la escuela o el distrito"
+      },
+      "memberStatus": {
+        "PENDING": "Invitación enviada",
+        "ACCEPTED": "Activo",
+        "ACTIVE": "Activo",
+        "SUSPENDED": "En pausa",
+        "SUSPENDED_PLAN_LIMIT": "En pausa — límite del plan",
+        "REVOKED": "Eliminado",
+        "EXPIRED": "Invitación caducada",
+        "CANCELLED": "Invitación cancelada",
+        "DECLINED": "Invitación rechazada"
+      },
+      "actions": {
+        "invite": "Invitar",
+        "resend": "Reenviar",
+        "cancel": "Cancelar",
+        "suspend": "Pausar",
+        "reactivate": "Reanudar",
+        "revoke": "Eliminar",
+        "replace": "Reemplazar a alguien"
+      },
+      "full": {
+        "title": "Todas las plazas de {role} están ocupadas",
+        "body": "Tu plan {plan} incluye {limit, plural, one {# plaza de {role}} other {# plazas de {role}}} para este estudiante.",
+        "replaceHint": "Elimina o pausa a un {role} existente para invitar a alguien nuevo.",
+        "expiration": "La invitación caduca el {date}"
+      },
+      "upgrade": {
+        "toPro": "Cambia a Pro para añadir un {role}",
+        "toPremium": "Cambia a Premium para añadir otro {role}",
+        "secondParentPremium": "Un segundo progenitor está disponible en Premium",
+        "cta": "Ver opciones de mejora",
+        "requested": "Solicitud de mejora enviada al titular de la cuenta"
+      },
+      "enterprise": {
+        "limitReached": "El contrato de este estudiante no tiene plazas de {role} disponibles",
+        "contactAdmin": "Contacta con el administrador de tu organización",
+        "noConsumerCheckout": "Las plazas de este estudiante las define el contrato de tu organización."
+      },
+      "downgrade": {
+        "title": "Elige quién conserva el acceso",
+        "body": "Tu nuevo plan permite {limit, plural, one {# {role}} other {# {role}}}. Elige a quién conservar; el resto quedará en pausa (nunca se elimina) y podrá volver si mejoras el plan.",
+        "keep": "Conservar",
+        "willPause": "Se pausará",
+        "confirm": "Aplicar cambios"
+      },
+      "errors": {
+        "LEARNER_RELATIONSHIP_LIMIT_REACHED": "Has alcanzado el límite de {role} para este estudiante en tu plan {plan}.",
+        "LEARNER_RELATIONSHIP_ROLE_NOT_INCLUDED": "Tu plan {plan} no incluye acceso de {role} para este estudiante.",
+        "LEARNER_RELATIONSHIP_SUBSCRIPTION_INACTIVE": "Reactiva tu suscripción para gestionar el equipo de este estudiante.",
+        "LEARNER_RELATIONSHIP_CONTRACT_LIMIT_REACHED": "El contrato de este estudiante no tiene plazas de {role} disponibles.",
+        "LEARNER_RELATIONSHIP_ORG_ASSIGNMENT_REQUIRED": "Pide al administrador de tu organización que añada este {role}."
+      }
     }
   }
 }

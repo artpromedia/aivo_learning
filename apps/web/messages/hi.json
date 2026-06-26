@@ -2991,6 +2991,76 @@
     },
     "hub": {
       "invalidEmail": "Please enter a valid email address."
+    },
+    "seats": {
+      "title": "टीम पहुँच",
+      "subtitle": "हर शिक्षार्थी की योजना तय करती है कि प्रत्येक भूमिका के कितने लोग पहुँच पा सकते हैं।",
+      "roleLabel": {
+        "parent": "{count, plural, one {अभिभावक} other {अभिभावक}}",
+        "caregiver": "{count, plural, one {देखभालकर्ता} other {देखभालकर्ता}}",
+        "therapist": "{count, plural, one {थेरेपिस्ट} other {थेरेपिस्ट}}",
+        "teacher": "{count, plural, one {शिक्षक} other {शिक्षक}}"
+      },
+      "usage": "{limit} में से {used}",
+      "usageUnlimited": "{used} (असीमित)",
+      "available": "{count, plural, =0 {कोई {role} सीट उपलब्ध नहीं} one {# {role} सीट उपलब्ध} other {# {role} सीटें उपलब्ध}}",
+      "breakdown": "{active} सक्रिय · {pending} लंबित · {suspended} निलंबित",
+      "controlledBy": {
+        "primary_parent": "आपके द्वारा प्रबंधित",
+        "organization": "स्कूल या ज़िले द्वारा प्रबंधित"
+      },
+      "memberStatus": {
+        "PENDING": "निमंत्रण भेजा गया",
+        "ACCEPTED": "सक्रिय",
+        "ACTIVE": "सक्रिय",
+        "SUSPENDED": "रोका गया",
+        "SUSPENDED_PLAN_LIMIT": "रोका गया — योजना सीमा",
+        "REVOKED": "हटाया गया",
+        "EXPIRED": "निमंत्रण समाप्त",
+        "CANCELLED": "निमंत्रण रद्द",
+        "DECLINED": "निमंत्रण अस्वीकृत"
+      },
+      "actions": {
+        "invite": "आमंत्रित करें",
+        "resend": "फिर भेजें",
+        "cancel": "रद्द करें",
+        "suspend": "रोकें",
+        "reactivate": "फिर शुरू करें",
+        "revoke": "हटाएँ",
+        "replace": "किसी को बदलें"
+      },
+      "full": {
+        "title": "सभी {role} सीटें उपयोग में हैं",
+        "body": "आपकी {plan} योजना इस शिक्षार्थी के लिए {limit, plural, one {# {role} सीट} other {# {role} सीटें}} शामिल करती है।",
+        "replaceHint": "नए व्यक्ति को आमंत्रित करने के लिए किसी मौजूदा {role} को हटाएँ या रोकें।",
+        "expiration": "निमंत्रण {date} को समाप्त होगा"
+      },
+      "upgrade": {
+        "toPro": "{role} जोड़ने के लिए Pro में अपग्रेड करें",
+        "toPremium": "एक और {role} जोड़ने के लिए Premium में अपग्रेड करें",
+        "secondParentPremium": "दूसरा अभिभावक Premium में उपलब्ध है",
+        "cta": "अपग्रेड विकल्प देखें",
+        "requested": "अपग्रेड अनुरोध खाता स्वामी को भेजा गया"
+      },
+      "enterprise": {
+        "limitReached": "इस शिक्षार्थी के अनुबंध में कोई {role} सीट शेष नहीं है",
+        "contactAdmin": "अपने संगठन के प्रशासक से संपर्क करें",
+        "noConsumerCheckout": "इस शिक्षार्थी की सीटें आपके संगठन के अनुबंध द्वारा तय होती हैं।"
+      },
+      "downgrade": {
+        "title": "चुनें कि किसकी पहुँच बनी रहे",
+        "body": "आपकी नई योजना {limit, plural, one {# {role}} other {# {role}}} की अनुमति देती है। चुनें कि किसे रखना है; बाकी रोक दिए जाएँगे (कभी हटाए नहीं जाते) और अपग्रेड करने पर लौट सकते हैं।",
+        "keep": "रखें",
+        "willPause": "रोका जाएगा",
+        "confirm": "परिवर्तन लागू करें"
+      },
+      "errors": {
+        "LEARNER_RELATIONSHIP_LIMIT_REACHED": "आपकी {plan} योजना में इस शिक्षार्थी के लिए {role} की सीमा पूरी हो गई है।",
+        "LEARNER_RELATIONSHIP_ROLE_NOT_INCLUDED": "आपकी {plan} योजना इस शिक्षार्थी के लिए {role} पहुँच शामिल नहीं करती।",
+        "LEARNER_RELATIONSHIP_SUBSCRIPTION_INACTIVE": "इस शिक्षार्थी की टीम प्रबंधित करने के लिए अपनी सदस्यता फिर सक्रिय करें।",
+        "LEARNER_RELATIONSHIP_CONTRACT_LIMIT_REACHED": "इस शिक्षार्थी के अनुबंध में कोई {role} सीट शेष नहीं है।",
+        "LEARNER_RELATIONSHIP_ORG_ASSIGNMENT_REQUIRED": "अपने संगठन के प्रशासक से इस {role} को जोड़ने के लिए कहें।"
+      }
     }
   }
 }
