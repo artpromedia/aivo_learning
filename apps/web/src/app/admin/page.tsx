@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
-import { PlatformOverview } from "@/components/admin/PlatformOverview";
 import { DistrictOverview } from "@/components/admin/DistrictOverview";
 import { SchoolOverview } from "@/components/admin/SchoolOverview";
 
@@ -17,5 +16,9 @@ export default async function AdminOverviewPage() {
   // sensitive cards to the role (section 2.4 of the admin-review plan).
   if (session.role === "school_admin" || session.role === "sped_lead")
     return <SchoolOverview schoolId={session.tenantId ?? null} role={session.role} />;
-  return <PlatformOverview />;
+  // Platform Admin is NOT a customer role and is no longer served from this app.
+  // It lives on the isolated control plane at admin.aivolearning.com. Anyone who
+  // reaches here with a platform role is sent to sign in (they cannot have a
+  // valid enterprise session) — never rendered a platform surface here.
+  redirect("/signin");
 }

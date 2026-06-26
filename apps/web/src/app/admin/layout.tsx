@@ -5,8 +5,11 @@ import { RoleDenied } from "@/components/shell/RoleDenied";
 import { ImpersonationBanner } from "@/components/admin/ImpersonationBanner";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  // Platform Admin is intentionally ABSENT: this customer-facing app serves only
+  // organization administrators. A platform role is rejected here as an ordinary
+  // customer (§9) — platform operators use the isolated control plane at
+  // admin.aivolearning.com, which has its own login, session, and RBAC.
   const { user, allowed } = await requireRole([
-    "platform_admin",
     "district_admin",
     "school_admin",
     "sped_lead",

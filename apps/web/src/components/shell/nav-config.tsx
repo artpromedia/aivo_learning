@@ -21,11 +21,6 @@ import {
   GraduationCap,
   NotebookPen,
   ListChecks,
-  CreditCard,
-  Plug,
-  BrainCircuit,
-  Newspaper,
-  TabletSmartphone,
   UserCog,
   Gauge,
   HeartHandshake,
@@ -102,20 +97,12 @@ export const NAV: Record<NavGroup, NavItem[]> = {
   admin: [
     // Shared landing — the /admin index role-switches the overview component.
     { key: "admin.nav.overview", href: "/admin", icon: LayoutDashboard },
-    // Platform-admin consoles (gated by PlatformGate at the route too).
-    { key: "admin.nav.brain", href: "/admin/brain", icon: BrainCircuit, roles: ["platform_admin"] },
-    { key: "admin.nav.districts", href: "/admin/districts", icon: Building2, roles: ["platform_admin"] },
-    { key: "admin.nav.users", href: "/admin/users", icon: Users, roles: ["platform_admin"] },
-    { key: "admin.nav.learners", href: "/admin/learners", icon: GraduationCap, roles: ["platform_admin"] },
-    { key: "admin.nav.billing", href: "/admin/billing", icon: CreditCard, roles: ["platform_admin"] },
-    { key: "admin.nav.devices", href: "/admin/devices", icon: TabletSmartphone, roles: ["platform_admin"] },
-    { key: "admin.nav.integrations", href: "/admin/integrations", icon: Plug, roles: ["platform_admin"] },
-    { key: "admin.nav.trust", href: "/admin/trust", icon: ShieldCheck, roles: ["platform_admin"] },
-    { key: "admin.nav.impersonation", href: "/admin/impersonation", icon: UserCog, roles: ["platform_admin"] },
-    { key: "admin.nav.content", href: "/admin/content", icon: BookOpen, roles: ["platform_admin"] },
-    { key: "admin.nav.blog", href: "/admin/blog", icon: Newspaper, roles: ["platform_admin"] },
-    { key: "admin.nav.reports", href: "/admin/reports", icon: FileBarChart, roles: ["platform_admin"] },
-    { key: "admin.nav.settings", href: "/admin/settings", icon: Settings, roles: ["platform_admin"] },
+    // Platform-admin consoles have been MOVED to the isolated internal control
+    // plane (apps/platform-admin, served only at admin.aivolearning.com). They
+    // are intentionally ABSENT from this customer-facing navigation registry, so
+    // platform nav data (tenants, global billing, impersonation, feature flags,
+    // AI/safety ops, system jobs, cross-tenant search, etc.) is never shipped to
+    // a district or school browser (§8). Do not re-add platform routes here.
     // District-admin console (scoped to the caller's tenant by the backend).
     { key: "admin.nav.schools", href: "/admin/district/schools", icon: Building2, roles: ["district_admin"] },
     { key: "admin.nav.learners", href: "/admin/district/learners", icon: GraduationCap, roles: ["district_admin"] },
