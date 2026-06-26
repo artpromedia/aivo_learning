@@ -1,0 +1,241 @@
+{
+  "$comment": "Platform Admin route + dependency inventory (Phase 1). Source of the extraction. Generated from the apps/web audit before the split. 'newPath' is the path in apps/platform-admin (admin.aivolearning.com); 'legacyPath' was the path in apps/web (now removed/404).",
+  "generatedFor": "Separate Platform Admin into an internal control plane",
+  "host": {
+    "platform": "admin.aivolearning.com",
+    "enterprise": "district.aivolearning.com"
+  },
+  "routes": [
+    {
+      "legacyPath": "/admin",
+      "newPath": "/platform",
+      "title": "Platform overview",
+      "type": "server+client",
+      "platformOnly": "platform-branch-only",
+      "components": ["PlatformOverview", "KpiSparkCard"],
+      "apiClients": ["getPlatformKpis", "getSystemHealth"],
+      "owningBackend": "admin-svc /api/platform-admin/overview",
+      "permission": "platform:read",
+      "auditEvents": [],
+      "notes": "Index role-switched; only the platform_admin branch (PlatformOverview) moved. District/school branches stay in apps/web."
+    },
+    {
+      "legacyPath": "/admin/districts",
+      "newPath": "/platform/tenants",
+      "title": "Tenants & districts",
+      "type": "client",
+      "platformOnly": true,
+      "components": ["PlatformGate", "TenantsView"],
+      "apiClients": ["listTenants", "viewTenant"],
+      "owningBackend": "admin-svc /api/platform-admin/tenants",
+      "permission": "tenant:read",
+      "highRisk": ["tenant:write -> tenant.suspend/tenant.delete (step-up)"],
+      "auditEvents": ["tenant.suspend", "tenant.delete", "tenant.create"]
+    },
+    {
+      "legacyPath": "/admin/users",
+      "newPath": "/platform (cross-tenant user ops, folded into tenants/support)",
+      "title": "Cross-tenant users & roles",
+      "type": "client",
+      "platformOnly": true,
+      "components": ["PlatformGate", "PlatformUsers", "StepUpImpersonateModal"],
+      "apiClients": ["listRoleCards", "listAdminTeam", "listAdminUsers", "inviteRole"],
+      "owningBackend": "admin-svc + identity-svc",
+      "permission": "user:read / user:manage / role:grant",
+      "highRisk": ["impersonation:start (step-up)", "role:change (step-up)"],
+      "auditEvents": ["impersonate.start", "role.change"]
+    },
+    {
+      "legacyPath": "/admin/impersonation",
+      "newPath": "/platform/impersonation",
+      "title": "Impersonation",
+      "type": "client",
+      "platformOnly": true,
+      "components": ["PlatformGate", "ImpersonationAudit"],
+      "apiClients": ["getImpersonationHistory"],
+      "owningBackend": "identity-svc /api/impersonation, audit-svc",
+      "permission": "platform:read (view) / impersonation:start (act)",
+      "highRisk": ["impersonation:start (step-up user:impersonate)"],
+      "auditEvents": ["impersonate.start", "impersonate.stop"]
+    },
+    {
+      "legacyPath": "/admin/billing",
+      "newPath": "/platform/billing",
+      "title": "Global billing",
+      "type": "client",
+      "platformOnly": true,
+      "components": [],
+      "apiClients": ["listAdminBilling", "getAdminBillingKpis"],
+      "owningBackend": "billing-svc /api/platform-admin/billing",
+      "permission": "billing:read / billing:manage",
+      "highRisk": ["billing:manage -> billing.mutate (step-up)"],
+      "auditEvents": ["billing.refund", "coupon.create"]
+    },
+    {
+      "legacyPath": "/admin/devices",
+      "newPath": "/platform (device fleet — platform ops)",
+      "title": "Device fleet & billing",
+      "type": "client",
+      "platformOnly": true,
+      "components": ["DeviceBilling"],
+      "apiClients": ["getDeviceFleet", "deviceRemoteAction"],
+      "owningBackend": "admin-svc devices",
+      "permission": "device:manage",
+      "auditEvents": ["device.lock", "device.wipe"]
+    },
+    {
+      "legacyPath": "/admin/integrations",
+      "newPath": "/platform (integrations/analytics — platform ops)",
+      "title": "Integrations & analytics",
+      "type": "client",
+      "platformOnly": true,
+      "components": ["IntegrationsView"],
+      "apiClients": ["getIntegrations", "connectIntegration", "setScheduledExports", "exportData"],
+      "owningBackend": "integration-svc",
+      "permission": "integrations:manage",
+      "auditEvents": ["integration.connect", "data.export"]
+    },
+    {
+      "legacyPath": "/admin/trust",
+      "newPath": "/platform/security + /platform/compliance + /platform/ai-governance",
+      "title": "Trust & safety",
+      "type": "client",
+      "platformOnly": true,
+      "components": ["PlatformGate", "TrustSafety"],
+      "apiClients": ["getTrustSafety", "setGuardrail", "escalateIncident", "exportAuditLog", "downloadVpat"],
+      "owningBackend": "admin-svc security/compliance, responsible-ai-svc",
+      "permission": "security:read/write, compliance:read/manage, ai:read",
+      "highRisk": ["security.policy.write (step-up)", "compliance.export (step-up)"],
+      "auditEvents": ["guardrail.set", "incident.escalate", "compliance.export"]
+    },
+    {
+      "legacyPath": "/admin/content",
+      "newPath": "/platform/content",
+      "title": "Global content administration",
+      "type": "client",
+      "platformOnly": true,
+      "components": ["PlatformGate", "ContentStudio"],
+      "apiClients": ["getContentStudio", "createLesson", "publishLesson", "reviewLessonCheck"],
+      "owningBackend": "content-cms / curriculum-svc",
+      "permission": "content:manage",
+      "auditEvents": ["lesson.publish", "content.review"]
+    },
+    {
+      "legacyPath": "/admin/brain",
+      "newPath": "/platform/ai-governance",
+      "title": "AIVO Brain console / model policies",
+      "type": "client",
+      "platformOnly": true,
+      "components": ["AivoBrainConsole (shared brain package — not moved; route only)"],
+      "apiClients": ["brain fleet/health/improvements"],
+      "owningBackend": "brain-svc / ai-svc",
+      "permission": "brain:manage / ai:read",
+      "highRisk": ["brain.reset (step-up)"],
+      "auditEvents": ["brain.reset", "model.policy.change"]
+    },
+    {
+      "legacyPath": "/admin/blog",
+      "newPath": "/platform/content (editorial)",
+      "title": "Blog / editorial CMS",
+      "type": "server+client",
+      "platformOnly": true,
+      "components": ["BlogEditor"],
+      "apiClients": ["POST/PATCH/DELETE /api/admin/blog"],
+      "owningBackend": "apps/web blog service (DB) — platform editorial",
+      "permission": "content:manage",
+      "auditEvents": ["blog.publish"]
+    },
+    {
+      "legacyPath": "/admin/learners",
+      "newPath": "/platform (cross-tenant learners)",
+      "title": "Cross-tenant learners",
+      "type": "client",
+      "platformOnly": true,
+      "components": [],
+      "apiClients": ["listAdminLearners"],
+      "owningBackend": "admin-svc learners (cross-tenant)",
+      "permission": "platform:read",
+      "auditEvents": []
+    },
+    {
+      "legacyPath": "/admin/reports",
+      "newPath": "/platform (cross-tenant reporting)",
+      "title": "Cross-tenant reporting",
+      "type": "client",
+      "platformOnly": true,
+      "components": [],
+      "apiClients": ["runReports"],
+      "owningBackend": "reports-svc (cross-tenant)",
+      "permission": "reports:read + platform:read",
+      "auditEvents": ["report.export"]
+    },
+    {
+      "legacyPath": "(new)",
+      "newPath": "/platform/feature-flags",
+      "title": "Platform feature flags",
+      "type": "client",
+      "platformOnly": true,
+      "apiClients": ["listFeatureFlags", "setFeatureFlag"],
+      "owningBackend": "admin-svc feature-flags",
+      "permission": "feature_flags:read / feature_flags:write",
+      "highRisk": ["feature_flags.write (step-up)"],
+      "auditEvents": ["feature_flag.change"]
+    },
+    {
+      "legacyPath": "(new)",
+      "newPath": "/platform/audit",
+      "title": "Global audit",
+      "type": "client",
+      "platformOnly": true,
+      "apiClients": ["listAudit"],
+      "owningBackend": "audit-svc",
+      "permission": "audit:read",
+      "auditEvents": []
+    },
+    {
+      "legacyPath": "(new)",
+      "newPath": "/platform/jobs",
+      "title": "Background jobs",
+      "type": "client",
+      "platformOnly": true,
+      "apiClients": ["listJobs"],
+      "owningBackend": "admin-svc jobs / internal-jobs",
+      "permission": "jobs:manage",
+      "highRisk": ["jobs.destructive (step-up)"],
+      "auditEvents": ["job.run", "job.cancel"]
+    },
+    {
+      "legacyPath": "(new)",
+      "newPath": "/platform/system-health",
+      "title": "System health",
+      "type": "client",
+      "platformOnly": true,
+      "apiClients": ["getSystemHealth"],
+      "owningBackend": "status-page-svc / admin-svc",
+      "permission": "platform:read"
+    },
+    {
+      "legacyPath": "(new)",
+      "newPath": "/platform/support",
+      "title": "Platform support",
+      "type": "server",
+      "platformOnly": true,
+      "owningBackend": "admin-svc support",
+      "permission": "support:read"
+    }
+  ],
+  "retainedInEnterpriseApp": [
+    "/admin (district/school overview)",
+    "/admin/district/**",
+    "/admin/school/**",
+    "/admin/settings (shared org-admin settings)",
+    "/login",
+    "/login/mfa"
+  ],
+  "sharedComponentsKept": ["AdminAccountMenu", "ImpersonationBanner", "DistrictOverview", "SchoolOverview"],
+  "platformComponentsRemovedFromWeb": [
+    "PlatformOverview", "PlatformGate", "TenantsView", "PlatformUsers", "TrustSafety",
+    "ContentStudio", "DeviceBilling", "IntegrationsView", "ImpersonationAudit",
+    "BlogEditor", "KpiSparkCard", "StepUpImpersonateModal"
+  ]
+}

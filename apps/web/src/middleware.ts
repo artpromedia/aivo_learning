@@ -20,6 +20,7 @@
  */
 import { NextResponse, type NextRequest } from "next/server";
 import { defaultLocale, isValidLocale, LOCALE_COOKIE } from "@/i18n/config";
+import { isPlatformSurfaceRequest, isAdminPath } from "@/lib/admin-isolation";
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
@@ -63,33 +64,21 @@ function withSecurityHeaders(res: NextResponse): NextResponse {
 
 /** Org-admin surfaces are private — never index them (§16). */
 function withAdminNoindex(res: NextResponse, pathname: string): NextResponse {
-  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+  if (isAdminPath(pathname)) {
     res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
   }
   return res;
-}
-
-/**
- * Admin separation (§4): this customer-facing app must NEVER expose the Platform
- * Admin surface. Any `/platform/**` request — or a legacy `/admin/platform/**`
- * path — is refused with a non-disclosing 404 so it cannot reveal a platform
- * login, route, page source, navigation entry, or application bundle. Platform
- * Admin lives on the isolated control plane at admin.aivolearning.com. We do NOT
- * redirect external administrators to a platform login (§17).
- */
-function isPlatformSurfaceRequest(pathname: string): boolean {
-  return (
-    pathname === "/platform" ||
-    pathname.startsWith("/platform/") ||
-    pathname === "/admin/platform" ||
-    pathname.startsWith("/admin/platform/")
-  );
 }
 
 export function middleware(req: NextRequest): NextResponse {
   const { pathname } = req.nextUrl;
   const seg = pathname.split("/")[1] ?? "";
 
+  // Admin separation (§4): this customer-facing app must NEVER expose the
+  // Platform Admin surface. Any /platform/** (or legacy /admin/platform/**)
+  // request is refused with a non-disclosing 404 — no platform login, route,
+  // source, nav entry, or bundle is revealed. We never redirect external
+  // administrators to a platform login (§17).
   if (isPlatformSurfaceRequest(pathname)) {
     return withSecurityHeaders(
       new NextResponse("Not Found", { status: 404, headers: { "content-type": "text/plain" } }),
