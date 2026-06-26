@@ -26,6 +26,7 @@
     "prod:surface-contract": "node scripts/check-prod-surface-contract.mjs",
     "persistence:stubs": "node scripts/check-persistence-stubs.mjs",
     "route:audit": "node scripts/check-route-audit.mjs",
+    "admin:separation": "node scripts/check-admin-separation.mjs",
     "rbac:audit": "node scripts/check-rbac-audit.mjs",
     "audit-trail:audit": "node scripts/check-audit-trail.mjs",
     "forms:audit": "node scripts/check-forms-audit.mjs",

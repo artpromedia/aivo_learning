@@ -1,0 +1,68 @@
+# =============================================================================
+# Platform Admin NetworkPolicy — origin-bypass protection (§6)
+# -----------------------------------------------------------------------------
+# Default-deny + explicit allow. This is the network half of "an attacker cannot
+# bypass Cloudflare Access by reaching the origin directly": even with a forged
+# Host header, no pod, NodePort, or in-cluster client other than the ingress
+# controller can open a connection to the platform-admin pods. Combined with the
+# app-level host allowlist + Cloudflare Authenticated Origin Pulls, direct-origin
+# access fails closed.
+#
+# ASSUMPTION: ingress-nginx runs in namespace `ingress-nginx`. If your cluster
+# labels it differently, update the namespaceSelector below (and document it in
+# docs/runbooks/platform-admin-deployment.md).
+# =============================================================================
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: web-platform-admin
+  namespace: aivo-prod
+  labels:
+    app.kubernetes.io/name: web-platform-admin
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: web-platform-admin
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # ONLY the ingress-nginx controller may reach the platform-admin pods on :3000.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 3000
+  egress:
+    # DNS resolution.
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # Platform-namespace backend services only (admin/audit/billing/identity).
+    - to:
+        - podSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values: ["admin-svc", "audit-svc", "billing-svc", "identity-svc"]
+      ports:
+        - protocol: TCP
+          port: 3001
+        - protocol: TCP
+          port: 3005
+        - protocol: TCP
+          port: 3007
+        - protocol: TCP
+          port: 3069
+    # Outbound HTTPS for Cloudflare Access JWKS verification (cdn-cgi/access/certs).
+    - to:
+        - ipBlock: { cidr: 0.0.0.0/0 }
+      ports:
+        - protocol: TCP
+          port: 443

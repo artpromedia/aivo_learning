@@ -1,0 +1,60 @@
+# =============================================================================
+# Platform Admin Ingress — admin.aivolearning.com → web-platform-admin
+# -----------------------------------------------------------------------------
+# DEDICATED ingress for the internal control plane, deliberately separate from
+# the shared public web-ingress. Origin-bypass protection (§6):
+#   - whitelist-source-range pins ingress to Cloudflare edge IP ranges, so the
+#     origin only accepts traffic that transited Cloudflare (and thus Access).
+#   - WAF (ModSecurity/OWASP CRS) enabled.
+#   - Authenticated control-plane HTML/API is never cached at the edge (§15);
+#     Cloudflare cache rules must also bypass this host (see access-policy doc).
+# Cloudflare Access (edge identity) is configured at the Cloudflare layer
+# (infra/cloudflare/) — this ingress is the origin it routes to.
+#
+# Keep the Cloudflare IP ranges in sync with https://www.cloudflare.com/ips/
+# (also enforce Authenticated Origin Pulls for cryptographic origin verification;
+# see docs/security/platform-admin-access-policy.md §Origin protection).
+# =============================================================================
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: aivo-platform-admin-ingress
+  namespace: aivo-prod
+  labels:
+    app.kubernetes.io/name: web-platform-admin
+    aivo.dev/surface: platform-admin
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/use-forwarded-headers: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    # Origin restriction: ONLY Cloudflare edge ranges may reach this origin.
+    # (IPv4 ranges from https://www.cloudflare.com/ips-v4 — keep current.)
+    nginx.ingress.kubernetes.io/whitelist-source-range: >-
+      173.245.48.0/20,103.21.244.0/22,103.22.200.0/22,103.31.4.0/22,
+      141.101.64.0/18,108.162.192.0/18,190.93.240.0/20,188.114.96.0/20,
+      197.234.240.0/22,198.41.128.0/17,162.158.0.0/15,104.16.0.0/13,
+      104.24.0.0/14,172.64.0.0/13,131.0.72.0/22
+    # Authenticated control-plane responses are never cached (§15).
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Cache-Control: no-store, private";
+      more_set_headers "X-Robots-Tag: noindex, nofollow, noarchive, nosnippet";
+    # WAF for the admin surface.
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/enable-owasp-core-rules: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - admin.aivolearning.com
+      secretName: cloudflare-origin-tls
+  rules:
+    - host: admin.aivolearning.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web-platform-admin
+                port:
+                  number: 3000
