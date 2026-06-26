@@ -1,0 +1,66 @@
+# =============================================================================
+# web-learner (apps/web → ghcr.io/artpromedia/aivo-web-learner) — base
+# =============================================================================
+# The learner/parent BFF + web surface (app.aivolearning.com). Health: GET
+# /api/health on :3000. The image is set by CI to an immutable digest via
+#   kustomize edit set image aivo/web-learner=<repo>@<digest>
+# Never deploy the floating :latest tag — overlays carry a placeholder that the
+# deploy workflow MUST overwrite with a digest (it fails closed if it cannot).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-learner
+  labels:
+    app.kubernetes.io/name: web-learner
+    app.kubernetes.io/part-of: aivo-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: web-learner
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: web-learner
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: app
+          image: aivo/web-learner:latest # placeholder — CI pins to <repo>@<digest>
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3000
+          readinessProbe:
+            httpGet: { path: /api/health, port: http }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /api/health, port: http }
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: "1", memory: 1Gi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-learner
+  labels:
+    app.kubernetes.io/name: web-learner
+    app.kubernetes.io/part-of: aivo-web
+spec:
+  selector:
+    app.kubernetes.io/name: web-learner
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http

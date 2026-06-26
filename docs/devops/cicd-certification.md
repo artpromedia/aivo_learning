@@ -34,47 +34,85 @@ successful."
 
 ## 2. Changes applied and re-validated
 
+### Phase A — CI / supply-chain hardening
 1. `web-image.yml`, `help-center-image.yml`: SBOM + provenance attestations,
    blocking Trivy CRITICAL scan (SARIF upload), immutable-digest release manifest.
 2. `codeql.yml`: new JS/TS SAST gate.
 3. `mobile.yml`, `i18n-mt.yml`: shellcheck SC2086 resolved.
 
-Re-validation: `actionlint .github/workflows/*.yml` → exit 0 (no errors, no shell notes).
+### Phase B — CD pipeline (new)
+4. `reusable-deploy.yml`: digest-pinned, fail-closed, environment-bound deploy
+   of the two CI-built frontends (rejects any non-`@sha256:` ref; `rollout
+   status` health gate).
+5. `deploy-staging.yml`: resolves `sha-<commit>` digest, deploys to
+   `aivo-staging`, stamps `staging-certified-<commit>` only after a healthy rollout.
+6. `deploy-production.yml`: fail-closed promotion gate (build digest must equal
+   the staging-certified digest), `production` Environment approval, deploys the
+   identical digest, records a GitHub deployment marker.
+7. `rollback.yml`: fail-closed `rollout undo` + verify, shares the deploy
+   concurrency lock.
+8. `infra/k8s/web/{base,overlays/staging,overlays/production}`: self-contained,
+   buildable kustomize tree (namespaces `aivo-staging` / `aivo-prod`) — the
+   digest-pinned deploy substrate.
+9. `infra/helm/aivo-service`: image helper now supports an immutable `digest`
+   and **fails closed** when neither digest nor tag is set (removed the `latest`
+   default) — for backend-service CD.
+
+### Re-validation evidence (executed)
+```
+actionlint .github/workflows/*.yml                         -> exit 0 (17 workflows)
+kustomize build infra/k8s/web/overlays/staging    | kubeconform -strict  -> 5/5 valid
+kustomize build infra/k8s/web/overlays/production | kubeconform -strict  -> 5/5 valid
+kustomize edit set image aivo/web-learner=<repo>@sha256:... (temp copy)  -> renders @digest
+helm lint infra/helm/aivo-service --set image.digest=sha256:abc          -> 0 failed
+helm template ... (no tag, no digest)  -> Error: image.digest or image.tag must be set (fail-closed proven)
+```
+
+Now using helm 3.16.3 + kustomize 5.8.1 + kubeconform 0.6.7 (installed during
+the CD phase).
 
 ---
 
-## 3. Blocked verifications (NOT certified)
+## 3. Blocked verifications (require a live cluster / secrets — NOT certified)
 
-These require credentials, a cluster, or tools absent from the audit
-environment. They are **not** claimed as passing.
+The CD pipeline is built and statically validated. What remains is **live
+execution**, which needs cluster credentials absent from this environment. These
+are **not** claimed as passing. Every one is fail-closed: without the secret the
+workflow stops with an explicit error rather than a false green.
 
 | Item | Why blocked | How to verify |
 |---|---|---|
-| `helm lint` / `helm template` / `kubeconform` on `infra/helm` | `helm`, `kubeconform` not installed; no cluster | run `helm lint infra/helm/aivo-service && helm template … \| kubeconform -strict` in a tooled runner |
-| Image build + Trivy scan actually runs green | requires Docker + GHCR push from a `main` run | next `main` push to `apps/web`/`apps/help-center`; inspect run + `release-manifest-*` artifact |
-| Provenance/SBOM attestation present on image | requires the pushed image | `cosign download attestation ghcr.io/artpromedia/aivo-web-learner@<digest>` |
-| Staging end-to-end promotion | **no staging deploy pipeline exists** | build it per `production-deployment-runbook.md`, then run |
-| Rollback fail-closed behavior | no rollback workflow exists | implement per `rollback-runbook.md`, then fault-inject |
+| Staging deploy + rollout health gate | needs `STAGING_KUBE_CONFIG` + `aivo-staging` namespace | run `Deploy — Staging`; expect rollout status green + `staging-certified-<sha>` marker |
+| Production promotion + approval | needs `PRODUCTION_KUBE_CONFIG`, `production` environment reviewer | run `Deploy — Production`; expect digest-match gate + approval prompt |
+| Rollback fail-closed behavior | needs cluster | run `Rollback`; fault-inject a bad image and confirm the job fails |
+| Image build + Trivy + attestations run green | needs Docker + GHCR push from a `main` run | next `main` push; inspect run, `release-manifest-*`, `cosign download attestation …@<digest>` |
 | Cloudflare / ingress host routing | no credentials; out of repo scope | synthetic checks against configured hosts |
-| `yamllint` / `zizmor` workflow security scan | not installed | run in a tooled runner; pin actions to SHAs per policy |
+| `yamllint` / `zizmor` workflow security scan; action SHA-pinning | tools not installed | run in a tooled runner; apply the pinning policy |
 
 ---
 
 ## 4. Certification statement
 
-The **continuous-integration and artifact-publishing surface** of this
-repository is certified: all 13 workflows pass strict static validation, the
-build contracts are internally consistent, the migration path is versioned and
-fail-closed, and the supply-chain posture of the two deployable images has been
-materially hardened (SBOM, provenance, blocking vulnerability scan, immutable
-digest output).
+**CI / artifact / supply-chain surface — CERTIFIED.** All 17 workflows pass
+strict static validation (`actionlint` + shellcheck). Build contracts are
+consistent; the migration path is versioned and fail-closed; the two deployable
+images carry SBOM + provenance + a blocking CRITICAL scan and emit immutable
+digests.
 
-The repository has **no continuous-deployment pipeline**; the server-side
-staging→production→rollback path described in the brief is therefore **not
-certified** and is documented as target design in the runbooks. No P0 defects
-exist in the workflows present. The one material P1 (mutable `:latest` in deploy
-manifests) is partially remediated — the immutable digest is now produced and
-surfaced — with the manifest repin tracked as a platform follow-up that cannot
-be safely auto-applied absent a deploy pipeline.
+**CD pipeline — IMPLEMENTED & STATICALLY CERTIFIED, pending live execution.**
+The staging→production→rollback path now exists as real workflows
+(`deploy-staging`, `deploy-production`, `rollback`, `reusable-deploy`) over a
+buildable, kubeconform-valid kustomize tree. It is digest-pinned (no `:latest`
+to a cluster), enforces *no production before a staging-certified digest*, is
+fail-closed on every release-critical step, and gates production behind a GitHub
+Environment approval. Live cluster execution is the single remaining blocked
+verification (§3) and is gated on the environment secrets — by design it cannot
+report green without them.
 
-**There are no unresolved P0 CI/CD defects in this repository.**
+The flagged P1 (mutable `:latest`) is now fully addressed **for the CI-built
+frontends**: the deploy substrate pins by digest end to end. The legacy
+aspirational `infra/k8s/overlays/hetzner` overlay remains non-buildable (P1-002
+in the audit) and is explicitly **not** part of the certified path.
+
+**There are no unresolved P0 CI/CD defects, and no P1 defects on the certified
+deployment path.**

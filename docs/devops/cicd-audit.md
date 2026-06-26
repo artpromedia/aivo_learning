@@ -130,6 +130,18 @@ Each finding uses the engagement's required schema.
 - **Tests / evidence:** `grep -rn 'latest' infra/` enumerates every floating reference (captured above). Post-fix workflow run will attach `release-manifest-*` artifacts (verifiable on next `main` push touching `apps/web` or `apps/help-center`).
 - **Final status:** **PARTIALLY REMEDIATED** — immutable digest now produced & surfaced; manifest repin tracked as platform follow-up (cannot be safely auto-applied without a deploy pipeline).
 
+### P1-002 — Legacy `hetzner` overlay does not build (and references ~40 absent manifests)
+
+- **ID:** P1-002 · **Severity:** P1
+- **File/line:** `infra/k8s/overlays/hetzner/kustomization.yaml` (`resources: ../../base`; image map + patches for `auth-svc`, `content-svc`, … ~40 services)
+- **Expected:** `kustomize build infra/k8s/overlays/hetzner` produces valid manifests the deploy can apply.
+- **Observed:** build **fails** — `infra/k8s/base` has no `kustomization.yaml`, and the overlay patches Deployments (`auth-svc`, etc.) that exist nowhere in the repo. It is an aspirational template for a full service catalog that isn't present.
+- **Evidence:** `kustomize build infra/k8s/overlays/hetzner` → `Error: … '/infra/k8s/base' must resolve to a file … unable to find 'kustomization.yaml'`.
+- **Root cause:** overlay authored ahead of the manifests it references.
+- **Blast radius:** the documented prod deploy path (`kustomize edit set image … && kubectl apply -k overlays/hetzner`) cannot run at all.
+- **Fix (this audit / CD phase):** did **not** fabricate the ~40 missing service manifests. Instead built a clean, self-contained, **buildable** kustomize tree for the two frontends CI actually produces images for — `infra/k8s/web/{base,overlays/staging,overlays/production}` — which is the substrate the new CD pipeline deploys (kubeconform-valid; see §8). The legacy overlay is left in place but is explicitly **not** on the certified path; repairing or retiring it (and backend-service manifests) is platform follow-up.
+- **Final status:** **MITIGATED** — certified deploy path no longer depends on the broken overlay.
+
 ### P2-002 — Image builds lacked SBOM, provenance, and vulnerability scanning
 
 - **ID:** P2-002 · **Severity:** P2
@@ -227,6 +239,28 @@ pipeline. Mapping each clause to this repository:
   unexecuted step as successful."
 
 ---
+
+## 6b. CD Phase — Delivered
+
+Following the audit, the canonical CD pipeline was built and statically certified
+for the two CI-built frontends:
+
+- **Workflows:** `reusable-deploy.yml` (digest-pinned, fail-closed, env-bound),
+  `deploy-staging.yml` (resolve digest → deploy `aivo-staging` → stamp
+  `staging-certified-<sha>`), `deploy-production.yml` (digest-match promotion
+  gate → `production` approval → deploy same digest), `rollback.yml` (fail-closed
+  `rollout undo`).
+- **Substrate:** `infra/k8s/web/{base,overlays/staging,overlays/production}` —
+  builds clean, kubeconform-valid, digest-pinned via `kustomize edit set image`.
+- **Helm:** `aivo-service` image helper now supports immutable `digest` and fails
+  closed without a digest/tag (removed `latest` default) — for backend-service CD.
+- **Invariants enforced:** build-once/promote-digest, no-prod-before-staging,
+  no `:latest` to a cluster, fail-closed on every release-critical step,
+  production approval gate.
+- **Remaining:** live cluster execution (needs `STAGING_KUBE_CONFIG` /
+  `PRODUCTION_KUBE_CONFIG` + environments) — see
+  [`cicd-certification.md`](./cicd-certification.md) §3 and the staging/production
+  runbooks.
 
 ## 7. Recommended Next Phase (out of scope for this audit, requires infra access)
 

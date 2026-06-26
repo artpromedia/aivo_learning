@@ -1,7 +1,24 @@
-# Rollback & Recovery Runbook (TARGET DESIGN — not yet implemented in CI)
+# Rollback & Recovery Runbook
 
-> **Status:** No rollback workflow exists as of 2026-06-26. This is the required
-> contract for the rollback job when the CD pipeline is built.
+> **Status (2026-06-26):** Implemented for the CI-built frontends
+> (`rollback.yml`) and statically validated. Live execution pending the
+> environment kubeconfig secrets.
+
+## Implemented workflow (`rollback.yml`)
+
+`workflow_dispatch` inputs: `environment` (staging|production), `target`
+(`web-learner` | `web-help-center` | `both`). It:
+
+- binds to the chosen GitHub **Environment** (production needs reviewer approval);
+- shares the `deploy-<environment>` **concurrency group**, so a rollback can
+  never race an in-flight deploy;
+- runs `kubectl rollout undo` then `kubectl rollout status --timeout=300s` for
+  each target — **fail closed**: if any undo or its health verification fails,
+  the job fails. It never warns-and-finishes-green.
+
+For digest-level rollback (pin a specific previous digest rather than the
+previous ReplicaSet), re-run `Deploy — Production` with an earlier
+staging-certified `git_sha`.
 
 ## Contract
 

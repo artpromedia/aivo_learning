@@ -1,0 +1,149 @@
+name: reusable-deploy
+
+# Reusable, digest-pinned, fail-closed deploy of the two CI-built frontends
+# (web-learner, web-help-center) to a Kubernetes namespace via the kustomize
+# overlays under infra/k8s/web/overlays/<env>.
+#
+# Contract:
+#   - Refuses any image reference that is not pinned by @sha256: digest (no :latest).
+#   - Refuses to run without a kubeconfig.
+#   - rollout status is the health gate: it only passes when the new pods pass
+#     their /api/health readiness probe. A timeout fails the job (no masking).
+#   - The job binds to inputs.environment, so GitHub Environment approval/branch
+#     rules apply to the caller (production requires a reviewer).
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: "GitHub Environment to bind (staging | production)"
+        type: string
+        required: true
+      namespace:
+        description: "Target Kubernetes namespace"
+        type: string
+        required: true
+      overlay_path:
+        description: "Path to the kustomize overlay"
+        type: string
+        required: true
+      web_learner_image:
+        description: "Immutable web-learner ref (repo@sha256:...). Empty = skip."
+        type: string
+        required: false
+        default: ""
+      help_center_image:
+        description: "Immutable help-center ref (repo@sha256:...). Empty = skip."
+        type: string
+        required: false
+        default: ""
+    secrets:
+      KUBE_CONFIG:
+        description: "base64-encoded kubeconfig for the target cluster"
+        required: true
+    outputs:
+      deployed:
+        description: "JSON of the digests actually deployed"
+        value: ${{ jobs.deploy.outputs.deployed }}
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ inputs.environment }}
+    outputs:
+      deployed: ${{ steps.record.outputs.deployed }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preflight — fail closed on missing config or mutable tags
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
+          WEB: ${{ inputs.web_learner_image }}
+          HELP: ${{ inputs.help_center_image }}
+        run: |
+          set -euo pipefail
+          fail=0
+          if [ -z "${KUBE_CONFIG}" ]; then
+            echo "::error title=No kubeconfig::secrets.KUBE_CONFIG is empty for environment '${{ inputs.environment }}'."
+            fail=1
+          fi
+          if [ -z "${WEB}" ] && [ -z "${HELP}" ]; then
+            echo "::error title=Nothing to deploy::Provide web_learner_image and/or help_center_image."
+            fail=1
+          fi
+          for ref in "${WEB}" "${HELP}"; do
+            [ -z "${ref}" ] && continue
+            case "${ref}" in
+              *@sha256:*) : ;; # immutable digest — OK
+              *) echo "::error title=Mutable image rejected::'${ref}' is not pinned by @sha256: digest."; fail=1 ;;
+            esac
+          done
+          [ "${fail}" -eq 0 ] || exit 1
+
+      - name: Install kubectl + kustomize
+        run: |
+          set -euo pipefail
+          curl -sSfLo kubectl "https://dl.k8s.io/release/v1.30.4/bin/linux/amd64/kubectl"
+          chmod +x kubectl && sudo mv kubectl /usr/local/bin/
+          curl -sSfL "https://raw.githubusercontent.com/kubernetes-sigs/kustomize/master/hack/install_kustomize.sh" | bash
+          sudo mv kustomize /usr/local/bin/
+          kubectl version --client
+          kustomize version
+
+      - name: Write kubeconfig
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.kube"
+          echo "${KUBE_CONFIG}" | base64 -d > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+
+      - name: Pin immutable digests into the overlay
+        env:
+          WEB: ${{ inputs.web_learner_image }}
+          HELP: ${{ inputs.help_center_image }}
+        working-directory: ${{ inputs.overlay_path }}
+        run: |
+          set -euo pipefail
+          [ -n "${WEB}" ] && kustomize edit set image "aivo/web-learner=${WEB}"
+          [ -n "${HELP}" ] && kustomize edit set image "aivo/web-help-center=${HELP}"
+          echo "--- rendered images ---"
+          kustomize build . | grep -E "image:"
+
+      - name: Apply (server-side)
+        working-directory: ${{ inputs.overlay_path }}
+        run: |
+          set -euo pipefail
+          kustomize build . | kubectl apply --server-side --field-manager=github-cd -f -
+
+      - name: Verify rollouts (health gate — fail closed)
+        env:
+          NS: ${{ inputs.namespace }}
+          WEB: ${{ inputs.web_learner_image }}
+          HELP: ${{ inputs.help_center_image }}
+        run: |
+          set -euo pipefail
+          [ -n "${WEB}" ] && kubectl -n "${NS}" rollout status deployment/web-learner --timeout=300s
+          [ -n "${HELP}" ] && kubectl -n "${NS}" rollout status deployment/web-help-center --timeout=300s
+
+      - name: Record deployed digests
+        id: record
+        env:
+          WEB: ${{ inputs.web_learner_image }}
+          HELP: ${{ inputs.help_center_image }}
+        run: |
+          set -euo pipefail
+          json=$(printf '{"web_learner":"%s","help_center":"%s","namespace":"%s","environment":"%s"}' \
+            "${WEB}" "${HELP}" "${{ inputs.namespace }}" "${{ inputs.environment }}")
+          echo "deployed=${json}" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Deployed to ${{ inputs.environment }} (namespace ${{ inputs.namespace }})"
+            echo ""
+            [ -n "${WEB}" ]  && echo "- web-learner: \`${WEB}\`"
+            [ -n "${HELP}" ] && echo "- help-center: \`${HELP}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

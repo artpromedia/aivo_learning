@@ -1,60 +1,66 @@
-# Production Deployment Runbook (TARGET DESIGN — not yet implemented in CI)
+# Production Deployment Runbook
 
-> **Status:** This describes the *intended* canonical promotion path. As of
-> 2026-06-26 there is **no GitHub Actions deployment workflow**; cluster rollout
-> is performed out-of-band against `infra/`. Treat this as the build spec for the
-> CD pipeline, not a description of current automation.
+> **Status (2026-06-26):** The canonical CD pipeline is **implemented and
+> statically validated** for the two CI-built frontends (`web-learner`,
+> `web-help-center`). It is **not yet executed against a live cluster** — that
+> requires the environment secrets and kubeconfig below and is the one remaining
+> blocked verification. Backend services are out of scope until they gain their
+> own image-build workflows.
 
-## Principles (non-negotiable)
-
-1. **Build once, promote the digest.** The exact image digest tested in staging
-   is the one deployed to production. Never rebuild between environments.
-2. **Pin by digest, never `:latest`.** Source of truth is the
-   `release-manifest-<component>.json` artifact emitted by `web-image.yml` /
-   `help-center-image.yml` (`{ repository, tag: sha-<sha>, digest }`).
-3. **Fail closed.** Any required service/frontend rollout failure fails the
-   release. No "fail after N" tolerance. No masked migration/smoke failures.
-4. **Production is gated** behind a GitHub Environment with required reviewers,
-   a verified backup, and a successful staging gate.
-
-## Promotion sequence
+## Pipeline (implemented workflows)
 
 ```
-main build ──> web-image.yml / help-center-image.yml
-   │            (sha-<sha> + digest + SBOM + provenance + Trivy CRITICAL gate)
-   ▼
-release manifest artifact (digest)
-   │
-   ▼  deploy-staging.yml  (workflow_dispatch or auto on main)
-   ├─ resolve digest from release manifest
-   ├─ db migrate (pnpm --filter @aivo/db run db:migrate) + advisory lock + backup verify
-   ├─ helm upgrade --install --atomic <release> --set image.digest=@<digest>
-   ├─ verify rollout (kubectl rollout status, fail-closed)
-   ├─ smoke + a11y + host-routing synthetic checks (fail if any required host wrong)
-   ▼
-   require production Environment approval
-   ▼  deploy-production.yml
-   ├─ verify backup readiness (fail closed)
-   ├─ apply production-compatible migrations (expand/contract)
-   ├─ deploy the SAME digest (no rebuild)
-   ├─ verify every rollout (fail closed — no N-failure tolerance)
-   ├─ non-destructive production smoke + synthetic
-   ├─ publish release metadata (SHA, digest, migration version) to Sentry/Grafana
-   └─ monitor rollback window
+web-image.yml / help-center-image.yml        (build once: sha-<commit> + digest + SBOM + provenance + Trivy gate)
+        │
+        ▼  Deploy — Staging  (deploy-staging.yml)   [auto on image build, or manual]
+        ├─ resolve immutable digest of sha-<commit>
+        ├─ reusable-deploy.yml -> kustomize pin @digest -> apply -> rollout status (health gate, fail closed)
+        └─ on success: stamp staging-certified-<commit> marker on the exact digest
+        │
+        ▼  Deploy — Production  (deploy-production.yml)   [manual, environment: production]
+        ├─ verify sha-<commit> digest == staging-certified-<commit> digest  (fail closed if missing/mismatch)
+        ├─ production Environment approval (required reviewer)
+        ├─ reusable-deploy.yml -> deploy the SAME digest to aivo-prod -> rollout status (fail closed)
+        └─ record GitHub deployment marker + release summary
 ```
 
-## Migration safety (already satisfied at code level)
+### Why this satisfies the release-engineering invariants
+
+- **Build once, promote the digest.** Production resolves the same `sha-<commit>`
+  digest staging deployed; `reusable-deploy.yml` rejects any ref not pinned by
+  `@sha256:` (no `:latest` reaches a cluster).
+- **No production before staging.** `deploy-production.yml` fails closed unless a
+  `staging-certified-<commit>` marker exists *and* resolves to the identical
+  digest — a registry-native promotion gate with no external state.
+- **Fail closed.** Every release-critical step (`rollout status`, digest gate,
+  preflight) exits non-zero on failure; there is no `|| true` / `continue-on-error`
+  on a release op.
+- **Gated.** The deploy job binds to the `production` GitHub Environment, so the
+  required reviewer approves before any cluster mutation.
+
+## One-time setup required to execute
+
+| Item | Where | Notes |
+|---|---|---|
+| `STAGING_KUBE_CONFIG` | repo or `staging` env secret | base64 kubeconfig, namespace-scoped to `aivo-staging` |
+| `PRODUCTION_KUBE_CONFIG` | **`production` environment** secret | base64 kubeconfig, scoped to `aivo-prod`; never a repo secret |
+| `production` GitHub Environment | Settings → Environments | required reviewer(s); deployment branch rule = `main` |
+| `staging` GitHub Environment | Settings → Environments | optional reviewer |
+| Namespaces | cluster | `kubectl create namespace aivo-staging aivo-prod` |
+| GHCR pull secret | both namespaces | `ghcr-pull-secret` for private image pulls |
+
+## Manual promotion
+
+1. Confirm `Deploy — Staging` succeeded for the commit (marker tag exists).
+2. Run **Actions → Deploy — Production → Run workflow**, input the `git_sha`.
+3. Approve the `production` environment prompt.
+4. Watch `reusable-deploy` rollout status; on green, the GitHub deployment marker
+   is recorded automatically.
+
+## Database migrations
 
 `packages/db/src/migrate.ts` applies **versioned, journaled Drizzle migrations**
-and exits non-zero on failure. The deploy job must call it directly (not
-`db:push`), wrap it in a Postgres advisory lock with a lock + statement timeout,
-and verify a backup exists before applying. Breaking changes use
-expand-and-contract.
-
-## Required GitHub Environment configuration
-
-- `production` environment: required reviewers, deployment branch rule = `main`,
-  environment secrets (kubeconfig, registry pull) — never repository secrets,
-  never exposed to PR jobs.
-- Concurrency group `deploy-production` to prevent overlapping rollouts and
-  rollback races.
+and exits non-zero on failure. When backend-service CD is added, the migration
+job must call it directly (never `db:push`), wrapped in a Postgres advisory lock
+with lock + statement timeouts and a backup-verify preflight, using
+expand-and-contract for breaking changes.
