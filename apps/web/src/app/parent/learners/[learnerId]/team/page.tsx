@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { GraduationCap, HeartHandshake, Brain, Send, Check, Bell, UserCheck, Clock, Ban, X, type LucideIcon } from "lucide-react";
-import type { TeamMember } from "@/lib/contracts/types";
+import type { TeamMember, CollaborationSeatRole } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
@@ -12,6 +12,7 @@ import { formatDate } from "@/lib/time";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { ConfirmDialog } from "@/components/states/ConfirmDialog";
+import { TeamSeatUsage } from "@/components/parent/TeamSeatUsage";
 
 type TeamRole = "teacher" | "caregiver" | "therapist";
 
@@ -34,14 +35,22 @@ const isActiveStatus = (s: TeamMember["status"]) => ACTIVE_STATUS.includes(s);
 export default function TeamHubPage() {
   const { learnerId } = useParams<{ learnerId: string }>();
   const t = useTranslations("team.hub");
+  const ts = useTranslations("team.seats");
   const tr = useTranslations("team.roles");
   const trd = useTranslations("team.roleDesc");
   const tst = useTranslations("team.status");
   const tc = useTranslations("common");
 
+  const router = useRouter();
   const team = useResult(() => api.listTeamMembers(learnerId), [learnerId]);
   const learner = useResult(() => api.getLearner(learnerId), [learnerId]);
+  const ent = useResult(() => api.getTeamEntitlements(learnerId), [learnerId]);
   const name = learner.data?.firstName ?? tc("aLearner");
+
+  const goUpgrade = (recommendedPlanId: string | null, _role: CollaborationSeatRole) => {
+    const plan = recommendedPlanId ?? "premium";
+    router.push(`/parent/billing/upgrade?learnerId=${encodeURIComponent(learnerId)}&plan=${plan}`);
+  };
 
   const [members, setMembers] = React.useState<TeamMember[] | null>(null);
   const [role, setRole] = React.useState<TeamRole>("teacher");
@@ -51,6 +60,12 @@ export default function TeamHubPage() {
   const [sending, setSending] = React.useState(false);
   const [reminded, setReminded] = React.useState<Record<string, boolean>>({});
   const [removing, setRemoving] = React.useState<TeamMember | null>(null);
+
+  // Server-confirmed seat snapshot for the selected role. We disable the invite
+  // ONLY once we have it (§13: never render a dead Invite button before a
+  // confirmed snapshot).
+  const seat = ent.status === "success" ? (ent.data?.roles?.[role as CollaborationSeatRole] ?? null) : null;
+  const seatBlocked = seat ? !seat.allowed : false;
 
   React.useEffect(() => {
     if (team.status === "success") setMembers(team.data ?? []);
@@ -78,6 +93,8 @@ export default function TeamHubPage() {
     ]);
     setSentMsg(t("sentMsg", { email: addr, role: tr(role).toLowerCase() }));
     setEmail("");
+    // Refresh the server-authoritative seat snapshot so usage + gating update.
+    ent.reload();
   };
   const remind = (m: TeamMember) => {
     api.remindTeamMember(learnerId, m.teamRole, m.id);
@@ -98,6 +115,11 @@ export default function TeamHubPage() {
   return (
     <div>
       <p className="mb-4 text-[14px] text-muted">{t("subtitle", { learner: name })}</p>
+
+      {/* per-role seat usage (canonical, server-authoritative) */}
+      <div className="mb-4">
+        <TeamSeatUsage entitlements={ent.data} onUpgrade={goUpgrade} />
+      </div>
 
       {/* invite card */}
       <div className="rounded-[20px] border border-default bg-card p-5 shadow-card sm:p-6">
@@ -151,12 +173,30 @@ export default function TeamHubPage() {
           <button
             type="button"
             onClick={send}
-            disabled={sending}
+            disabled={sending || seatBlocked}
             className="inline-flex h-12 items-center gap-2 rounded-xl bg-gradient-primary px-[22px] font-heading text-[15px] font-semibold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             <Send className="size-[17px]" aria-hidden /> {t("send")}
           </button>
         </div>
+
+        {/* Seat-blocked guidance — shown only after a server-confirmed snapshot
+            (never a dead button without explanation). */}
+        {seatBlocked && seat && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-[11px] border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[13px] font-semibold text-amber-800">
+            <span>{ts("full.title", { role: tr(role).toLowerCase() })}</span>
+            {ent.data?.sponsorshipType !== "enterprise" && seat.recommendedPlanId && (
+              <button
+                type="button"
+                onClick={() => goUpgrade(seat.recommendedPlanId, role)}
+                className="rounded-[8px] bg-amber-600 px-2.5 py-1 text-[12px] font-extrabold text-white hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
+              >
+                {ts("upgrade.cta")}
+              </button>
+            )}
+            {ent.data?.sponsorshipType === "enterprise" && <span>{ts("enterprise.contactAdmin")}</span>}
+          </div>
+        )}
 
         {sentMsg && (
           <div className="mt-3 flex animate-slide-in-up items-center gap-2 rounded-[11px] border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[13px] font-bold text-teal-700">

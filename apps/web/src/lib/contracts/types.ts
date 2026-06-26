@@ -167,6 +167,30 @@ export interface TeamMember {
   provisioning?: "district" | "parent";
   invitedAt?: ISODate; acceptedAt?: ISODate; contributedAt?: ISODate;
 }
+// Per-learner care-team seat entitlement, mirroring the family-svc
+// /api/learners/:learnerId/team/entitlements payload (which is the canonical
+// CollaborationEntitlementResult from @aivo/billing-entitlements). Frontend
+// checks are advisory — the server is authoritative — but they drive the
+// "X of Y", upgrade/replace, and disabled-invite UI.
+export type CollaborationSeatRole = "parent" | "caregiver" | "therapist" | "teacher";
+export interface RoleSeatEntitlement {
+  role: CollaborationSeatRole;
+  limit: number | null;
+  activeCount: number;
+  pendingReservedCount: number;
+  suspendedCount: number;
+  availableCount: number | null;
+  allowed: boolean;
+  denialReason: string;
+  recommendedPlanId: "pro" | "premium" | "enterprise" | null;
+  availableActions: string[];
+}
+export interface TeamEntitlements {
+  learnerId: ID;
+  planId: "free" | "pro" | "premium" | "enterprise";
+  sponsorshipType: "free" | "consumer" | "enterprise";
+  roles: Record<CollaborationSeatRole, RoleSeatEntitlement>;
+}
 export interface Invite {
   id: ID; learnerId: ID; learnerName: string;
   inviterName: string; inviterRole: Role;

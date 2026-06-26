@@ -11,6 +11,7 @@
 import type {
   Result, Learner, LearnerEngagement, MasteryMap, IEP, IEPGoal, BrainProfile,
   Conversation, Message, Report, Recommendation, TeamMember, Invite,
+  TeamEntitlements, RoleSeatEntitlement, CollaborationSeatRole,
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
   LearnerPlanInfo, LearnerUsageInfo, LearnerSubjectsInfo, LearnerEntitlementSnapshot, UpgradeRequestResult,
   Tutor, TutorId, ISODate, LessonRun, Notification, ActivityEvent, ParentAssessment, EngagementState,
@@ -513,13 +514,52 @@ export const respondToRecommendation = (
 };
 
 // ---------- team & invites ----------
+function emptySeat(role: CollaborationSeatRole, limit: number | null): RoleSeatEntitlement {
+  return {
+    role, limit, activeCount: 0, pendingReservedCount: 0, suspendedCount: 0,
+    availableCount: limit, allowed: limit === null || limit > 0,
+    denialReason: "none", recommendedPlanId: null, availableActions: ["invite"],
+  };
+}
+// Canonical per-learner seat entitlements (parents/caregivers/therapists/
+// teachers). Drives the "X of Y" usage UI + upgrade/replace prompts. The
+// server is authoritative; on SSR / unconfigured service we fall back to an
+// empty Free snapshot so the page still renders.
+export const getTeamEntitlements = (id: ID) =>
+  viaService<TeamEntitlements, TeamEntitlements>(
+    "family",
+    `/api/learners/${encodeURIComponent(id)}/team/entitlements`,
+    (w) => w,
+    () =>
+      ok<TeamEntitlements>({
+        learnerId: id,
+        planId: "free",
+        sponsorshipType: "free",
+        roles: {
+          parent: emptySeat("parent", 1),
+          caregiver: emptySeat("caregiver", 0),
+          therapist: emptySeat("therapist", 0),
+          teacher: emptySeat("teacher", 0),
+        },
+      }),
+  );
 // Flipped → family-svc collaboration (real care team + invite).
 export const listTeamMembers = (id: ID) =>
   viaService<MembersWire, TeamMember[]>("family", `/api/family/collaboration/${encodeURIComponent(id)}/members`, adaptTeamMembers, () => resolve<TeamMember[]>([], []));
-export const sendInvite = (i: Partial<Invite>) =>
-  viaServiceWrite<unknown, { sent: true }>(
-    "family", `/api/family/collaboration/${encodeURIComponent(i.learnerId ?? "")}/invite/${i.role ?? "caregiver"}`,
-    { method: "POST", body: { email: i.inviteeEmail } }, () => ({ sent: true }), () => ok<{ sent: true }>({ sent: true }));
+// Flipped → canonical per-learner team route (transactional seat enforcement +
+// plan-based limits). Same limits the seat-usage UI shows; web + mobile share
+// this client so both enforce identically. Role → plural path segment.
+export const sendInvite = (i: Partial<Invite>) => {
+  const role = i.role ?? "caregiver";
+  const plural = role === "teacher" ? "teachers" : role === "therapist" ? "therapists" : "caregivers";
+  return viaServiceWrite<unknown, { sent: true }>(
+    "family",
+    `/api/learners/${encodeURIComponent(i.learnerId ?? "")}/team/${plural}/invite`,
+    { method: "POST", body: { email: i.inviteeEmail } },
+    () => ({ sent: true }),
+    () => ok<{ sent: true }>({ sent: true }),
+  );
+};
 // Not flipped — genuine signature/endpoint mismatches (left on working fixtures):
 //  · remindTeamMember/revokeTeamMember: the (id) signature lacks the learnerId+kind the family-svc
 //    resend/member-delete routes need in their path.

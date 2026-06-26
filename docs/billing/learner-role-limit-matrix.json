@@ -1,0 +1,50 @@
+{
+  "$comment": "Canonical per-learner care-team seat limits. Mirror of PLAN_COLLABORATION_LIMITS in @aivo/billing-entitlements (packages/billing-entitlements/src/plans.ts). DO NOT hand-edit role caps here without changing the package; this file is the published, machine-readable projection for marketing, Help Center, and email-template tooling.",
+  "version": "2026-06-25.1",
+  "unit": "per_learner",
+  "roles": ["parent", "caregiver", "therapist", "teacher"],
+  "notes": {
+    "parentSeat": "The subscribing / primary parent always occupies the first parent seat and always counts toward the parent limit.",
+    "null": "null means the limit is NOT a fixed number at the catalog layer — it is either explicitly unlimited or must be resolved from a provisioned Enterprise contract. A missing value is never unlimited; the resolver fails safe (deny).",
+    "professionalSources": "These limits apply only to FAMILY-MANAGED relationships (primary_parent, family_invitation). District/school/enterprise-assigned teachers and therapists are governed by the contract + roster/caseload and never consume a consumer seat."
+  },
+  "plans": {
+    "free": {
+      "displayName": "AIVO Free",
+      "collaborationLimits": { "parent": 1, "caregiver": 0, "therapist": 0, "teacher": 0 }
+    },
+    "pro": {
+      "displayName": "AIVO Pro",
+      "collaborationLimits": { "parent": 1, "caregiver": 1, "therapist": 1, "teacher": 1 }
+    },
+    "premium": {
+      "displayName": "AIVO Premium",
+      "collaborationLimits": { "parent": 2, "caregiver": 2, "therapist": 2, "teacher": 2 }
+    },
+    "enterprise": {
+      "displayName": "AIVO Enterprise",
+      "collaborationLimits": { "parent": null, "caregiver": null, "therapist": null, "teacher": null },
+      "resolution": "contract",
+      "contractFields": [
+        "parentsPerLearner",
+        "caregiversPerLearner",
+        "parentInvitedTherapistsPerLearner",
+        "parentInvitedTeachersPerLearner",
+        "districtAssignedTeachers",
+        "districtAssignedTherapists",
+        "allowParentInvitations",
+        "allowCaregiverInvitations",
+        "allowTeacherInvitations",
+        "allowTherapistInvitations"
+      ]
+    }
+  },
+  "seatConsumingStatuses": ["PENDING", "ACCEPTED", "ACTIVE", "SUSPENDED"],
+  "seatReleasingStatuses": ["DECLINED", "EXPIRED", "CANCELLED", "REVOKED", "REMOVED"],
+  "upgradeRecommendations": {
+    "$comment": "Deterministic: the lowest consumer plan whose limit admits one more seat past current occupancy. A second parent needs Premium (Pro is still 1). Premium-full recommends nothing (no consumer plan above Premium) — replace or contact support.",
+    "free": { "caregiver": "pro", "therapist": "pro", "teacher": "pro", "secondParent": "premium" },
+    "pro": { "secondCaregiver": "premium", "secondTherapist": "premium", "secondTeacher": "premium", "secondParent": "premium" },
+    "premium": { "thirdAnyRole": null }
+  }
+}
