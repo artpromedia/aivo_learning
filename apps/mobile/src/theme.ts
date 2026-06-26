@@ -95,6 +95,7 @@ export const ROLE_BADGE: Record<Role, { bg: string; color: string }> = {
   platform_admin: { bg: "#EFEAFB", color: "#7C3AED" },
   district_admin: { bg: "#EFEAFB", color: "#7C3AED" },
   school_admin: { bg: "#EFEAFB", color: "#7C3AED" },
+  sped_lead: { bg: "#EFEAFB", color: "#7C3AED" },
 };
 
 /** Avatar [initials, bg] per role. */

@@ -132,12 +132,12 @@ export function AccessHub() {
 
 const s = StyleSheet.create({
   scroll: { padding: 20, gap: 12 },
-  h1: { fontFamily: FONT.heading, fontSize: 22, color: C.slate, fontWeight: "700" },
+  h1: { fontFamily: FONT.heading, fontSize: 22, color: C.slateInk, fontWeight: "700" },
   sub: { color: C.slateMuted, marginTop: 2, marginBottom: 8 },
   section: { color: C.slateMuted, fontSize: 11, fontWeight: "800", letterSpacing: 0.8, marginTop: 12 },
   muted: { color: C.slateMuted, fontSize: 13 },
   card: { backgroundColor: "#fff", padding: 14, borderRadius: RADIUS.card, ...shadow(2) },
-  cardTitle: { fontWeight: "700", color: C.slate, fontSize: 14, textTransform: "capitalize" },
+  cardTitle: { fontWeight: "700", color: C.slateInk, fontSize: 14, textTransform: "capitalize" },
   cardMeta: { color: C.slateMuted, fontSize: 12, marginTop: 2 },
   input: {
     marginTop: 10,
@@ -146,7 +146,7 @@ const s = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1,
     borderColor: "#E5E7EB",
-    color: C.slate,
+    color: C.slateInk,
     fontSize: 14,
   },
   row: { flexDirection: "row", gap: 8, marginTop: 10 },
@@ -154,6 +154,6 @@ const s = StyleSheet.create({
   primaryText: { color: "#fff", fontWeight: "800" },
   disabled: { opacity: 0.5 },
   secondary: { borderWidth: 1, borderColor: "#E5E7EB", paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10 },
-  secondaryText: { color: C.slate, fontWeight: "800" },
+  secondaryText: { color: C.slateInk, fontWeight: "800" },
   perm: { color: C.slateMuted, fontSize: 12, marginTop: 2 },
 });
