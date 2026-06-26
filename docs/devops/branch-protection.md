@@ -30,14 +30,20 @@ never reported.
 - **Require status checks to pass before merging** and **require branches up to
   date**. Required checks (names as reported):
   - `CI / verify`
-  - `CodeQL / analyze (javascript-typescript)`
   - `commitlint / <job>` (Conventional Commits)
   - `dependency-review / <job>`
   - `gitleaks / <job>`
   - `E2E (API) / <job>` (e2e.yml)
-  - When the target workflows land, also require their PR-scoped jobs, e.g.
-    `Security / <job>` (the unconditional scan jobs in `security.yml`) and
-    `CI / verify` extended sub-gates (docker/helm/k8s validation, no-stub gate,
+  - `Security & Supply-Chain / security-gate` (the single aggregate security gate)
+  - **SAST (CodeQL):** the workflow-based `codeql.yml` was removed because the
+    repo has GitHub's **default code-scanning setup** enabled — running both
+    yields "CodeQL job status was configuration error". Default setup scans on
+    push/PR and reports to the Security tab. To make CodeQL a *required status
+    check*, either keep default setup (and require its check if your plan exposes
+    one) or switch the repo to **Advanced** setup and re-add a `codeql.yml`
+    workflow. Do not run both at once.
+  - When the remaining sub-gates land, also require their PR-scoped jobs, e.g.
+    `CI / verify` extended checks (docker/helm/k8s validation, no-stub gate,
     i18n, a11y) — confirm each name matches the real reported check before adding.
   - **Do not** add `Web image (GHCR)`, `Help Center image (GHCR)`, or
     `build-artifacts` — they are not PR-scoped.

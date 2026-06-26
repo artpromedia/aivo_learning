@@ -89,8 +89,11 @@ jobs:
           trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 \
             --format sarif --output trivy-web.sarif "${IMAGE_REF}"
 
+      # Best-effort: SARIF upload needs code scanning / GHAS enabled. The CRITICAL
+      # scan above is the blocking gate; visibility upload must not fail the job.
       - name: Upload Trivy SARIF
         if: ${{ !cancelled() }}
+        continue-on-error: true
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: trivy-web.sarif

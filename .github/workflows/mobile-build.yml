@@ -45,33 +45,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
       - uses: actions/setup-node@v4
         with:
           node-version-file: ".nvmrc"
-          cache: npm
-          cache-dependency-path: apps/mobile/package-lock.json
+          cache: pnpm
 
-      - name: Install (clean, lockfile-pinned)
-        run: |
-          set -euo pipefail
-          npm ci
-
-      # Mobile typechecks apps/web source via the "@/*" path alias (it re-exports
-      # the shared api client, contracts, and hooks like useResult from
-      # apps/web/src). `tsc` therefore compiles those web files and must resolve
-      # their deps (react, @types/react, …) from apps/web/node_modules — which the
-      # mobile-only `npm ci` above does NOT provide. Install the pnpm workspace at
-      # the repo root first. Without this, CI fails with "Cannot find module
-      # 'react'" cascading into implicit-any errors across the mobile screens.
-      - name: Set up pnpm (pinned)
-        uses: pnpm/action-setup@v4
-        with:
-          version: "10.26.1"
-      - name: Install workspace deps (apps/web sources are typechecked by mobile)
+      # apps/mobile is a STANDALONE Expo project (NOT in the pnpm workspace), but
+      # its tsconfig aliases @/* -> apps/web/src, so `tsc` type-checks shared web
+      # source. That web code resolves @aivo/* workspace packages + @types/node
+      # from the ROOT install — without it, those types collapse to `any` and the
+      # mobile screens fail with cascading implicit-any errors. Install BOTH.
+      - name: Install workspace (root — provides shared web types)
         working-directory: ${{ github.workspace }}
         run: |
           set -euo pipefail
           pnpm install --frozen-lockfile
+
+      - name: Install mobile app (clean, lockfile-pinned)
+        run: |
+          set -euo pipefail
+          npm ci
 
       - name: Typecheck (blocking)
         run: |
