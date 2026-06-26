@@ -195,3 +195,24 @@ executes the full chain. See `docs/devops/staging-deployment-runbook.md`.
 3. **Enterprise manifests** under `infra/k8s/base/enterprise/` still use
    `aivo/<svc>:${IMAGE_TAG:-latest}`. The new pipeline supersedes them with the
    digest-pinned Helm path; migrate or remove to avoid drift.
+
+---
+
+## 10. First CI run (2026-06-26) — observed results
+
+The workflows were exercised on a real push to the branch.
+
+| Check | Result | Notes |
+|-------|--------|-------|
+| gitleaks | ✅ success | secret scan clean |
+| `build-artifacts` matrix | 🛠 fixed | First run failed at *Prepare all required actions*: `aquasecurity/trivy-action@0.28.0` does not exist (the action publishes `v`-prefixed tags only). Fixed: all 6 references pinned to `v0.28.0` (verified to resolve). This was a pipeline bug inherited from the pre-existing `web-image.yml`. |
+| CI (`verify`) | ⚠️ pre-existing app failure | Fails on `@aivo/integration-svc#test` — a **service unit test**, not a pipeline defect. The CI/CD work changed no service source. |
+| Mobile Build (`validate`) | ⚠️ pre-existing app failure | `apps/mobile` typecheck fails: implicit-`any` in several `src/screens/*.tsx`, and the mobile `tsconfig` compiles `../web/src/**` which cannot resolve `react`. The mobile typecheck **gate is correct** — the app source has real type errors. |
+
+**Disposition.** The one *pipeline* defect (trivy tag) is fixed. The remaining
+red checks are **pre-existing application defects** the new fail-loud gates
+correctly surface; they are intentionally **not masked**. Resolving them is
+application work (fix the integration-svc test; add the missing type annotations
+in `apps/mobile/src/screens/*` and stop the mobile `tsconfig` from including the
+web workspace) and is tracked here as a follow-up for the app owners. The CI/CD
+pipeline does not suppress them with `continue-on-error` or `|| true`.
