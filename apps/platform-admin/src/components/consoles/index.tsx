@@ -229,22 +229,22 @@ export function SystemHealthConsole() {
 }
 
 export function AiGovernanceConsole() {
-  const policies = useLoad(api.listModelPolicies);
+  const costs = useLoad(api.getAiCosts);
   const incidents = useLoad(api.listSafetyIncidents);
   return (
     <div>
-      <PageHeader title="AI governance" subtitle="Model policies, guardrails, and safety incidents." />
-      <h2 className="mb-3 text-sm font-semibold text-slate-600">Model policies</h2>
-      <DataState result={policies}>
+      <PageHeader title="AI governance" subtitle="Per-tenant AI spend, budgets, and safety incidents." />
+      <h2 className="mb-3 text-sm font-semibold text-slate-600">AI usage &amp; budgets (24h)</h2>
+      <DataState result={costs}>
         {(rows) => (
           <DataTable
-            columns={["Model", "Surface", "Policy", "Status", "Updated"]}
+            columns={["Tenant", "Type", "Requests", "Est. cost", "Budget"]}
             rows={rows.map((r) => [
-              <code key="m">{r.model}</code>,
-              r.surface,
-              r.policy,
-              <Badge key="s" tone={r.status === "enforced" ? "ok" : r.status === "monitor" ? "warn" : "danger"}>{r.status}</Badge>,
-              r.updatedAt,
+              r.tenant,
+              r.type,
+              r.requests24h.toLocaleString(),
+              `$${r.costUsd24h.toFixed(2)}`,
+              <Badge key="b" tone={r.exceeded ? "danger" : r.warned ? "warn" : "ok"}>{r.exceeded ? "over cap" : r.warned ? "warning" : "ok"}</Badge>,
             ])}
           />
         )}

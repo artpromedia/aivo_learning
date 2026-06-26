@@ -86,12 +86,13 @@ export interface ComplianceRow {
   evidence?: string;
 }
 
-export interface ModelPolicyRow {
-  model: string;
-  surface: string;
-  policy: string;
-  status: "enforced" | "monitor" | "disabled";
-  updatedAt: string;
+export interface AiCostRow {
+  tenant: string;
+  type: string;
+  requests24h: number;
+  costUsd24h: number;
+  warned: boolean;
+  exceeded: boolean;
 }
 
 export interface SafetyIncidentRow {
