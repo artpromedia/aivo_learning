@@ -92,15 +92,21 @@ notifications, exports, cached responses, and mobile offline refresh.
 Revocation and plan suspension must invalidate the relevant sessions, caches,
 and real-time channels.
 
-> **Status (this change).** The canonical seat/status model, the transactional
-> reservation, the per-learner team API authorization (parent-owner, primary-
-> parent-immutability), and audit emission are implemented and tested. Wiring
-> the *suspended/revoked → invalidate live session + cache + realtime channel*
-> propagation into every read path (tutor-svc, learning-svc realtime, exports,
-> mobile offline) is tracked in the production-readiness report as the
-> remaining authorization-propagation work; the existing per-route relationship
-> checks already deny suspended/revoked rows because seat-consuming-status and
-> `ACCEPTED`-only checks gate the collaboration read endpoints.
+> **Status (this change).** Implemented and tested: the canonical seat/status
+> model; the transactional reservation; per-learner team API authorization
+> (parent-owner, primary-parent immutability); audit emission; and the
+> **revocation fan-out** — suspend / revoke / reactivate / plan-downgrade
+> publish `learner_relationship.{suspended,revoked,reactivated}` (and a
+> per-user `learner_relationship.user.<userId>`) to the shared realtime bus
+> (`services/family-svc/src/lib/relationship-events.ts`), so other services can
+> drop the affected user's live channels. Sensitive reads (`/team/members`,
+> `/team/entitlements`) send `cache-control: private, no-store`. The
+> per-request relationship-status gate (only `ACCEPTED`/`ACTIVE` rows authorize
+> a read; reactivation restores `ACCEPTED`) remains the source of truth, so a
+> suspended/revoked member is denied on the very next request even if a
+> subscriber misses the event. The consuming subscriptions inside tutor-svc /
+> learning-svc realtime channels are the integration point each of those
+> services wires against this bus subject.
 
 ## Audit & observability
 

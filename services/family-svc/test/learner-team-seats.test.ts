@@ -417,3 +417,43 @@ test("Security: non-parent cannot manage the team; primary parent cannot be remo
     await teardown();
   }
 });
+
+// ── revocation fan-out ───────────────────────────────────────────────────────
+
+test("Removing a member publishes a revocation event to the realtime bus", { skip: SKIP }, async () => {
+  const { app, db, teardown } = await bootstrap();
+  try {
+    const { getRealtimeBus } = await import("../src/realtime/bus.js");
+    const { learnerId, token } = await setupLearner(db, { planId: "pro" });
+
+    const invited = await invite(app, token, learnerId, "caregiver", `${uniq("fanout")}@x.local`);
+    assert.equal(invited.statusCode, 201);
+    const memberId = invited.json().id;
+
+    const bus = await getRealtimeBus();
+    const events: any[] = [];
+    const unsub = await bus.subscribe("learner_relationship.revoked", (p) => events.push(p));
+
+    const removed = await app.inject({
+      method: "DELETE",
+      url: `/api/learners/${learnerId}/team/members/${memberId}`,
+      headers: { authorization: `Bearer ${token}` },
+    });
+    assert.equal(removed.statusCode, 200);
+
+    // The publish is fire-and-forget; poll briefly for the in-process event.
+    for (let i = 0; i < 20 && events.length === 0; i++) {
+      await new Promise((r) => setTimeout(r, 25));
+    }
+    await unsub();
+
+    assert.equal(events.length >= 1, true, "a revocation event should be published");
+    const ev = events.find((e) => e.memberId === memberId);
+    assert.ok(ev, "the published event targets the removed member");
+    assert.equal(ev.kind, "revoked");
+    assert.equal(ev.role, "caregiver");
+    assert.equal(ev.learnerId, learnerId);
+  } finally {
+    await teardown();
+  }
+});

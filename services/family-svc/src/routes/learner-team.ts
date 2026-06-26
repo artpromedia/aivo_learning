@@ -57,6 +57,7 @@ import {
   SeatLimitError,
   type LearnerPlanContext,
 } from "../lib/collaboration-seats.js";
+import { publishRelationshipEvent } from "../lib/relationship-events.js";
 
 const INVITE_TTL_HOURS = 72;
 const IS_PROD = process.env.NODE_ENV === "production";
@@ -435,6 +436,7 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
       const claims = await requireParentOwner(request, reply, learnerId);
       if (!claims) return;
 
+      reply.header("cache-control", "private, no-store");
       const result = await runScoped(db, claims, async (tx) => {
         const roles: Record<string, CollaborationEntitlementResult> = {};
         let planCtx: LearnerPlanContext | null = null;
@@ -465,6 +467,9 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
       const claims = await requireParentOwner(request, reply, learnerId);
       if (!claims) return;
 
+      // Member PII + seat state must never be served from a shared/edge cache,
+      // so a revocation always takes effect on the next read.
+      reply.header("cache-control", "private, no-store");
       const { members, seats } = await runScoped(db, claims, async (tx) => {
         const members = await loadAllMembers(tx, learnerId);
         const seats: Record<string, unknown> = {};
@@ -765,6 +770,16 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
         details: { role: outcome.member.role },
         actor: { userId: claims.sub, role: "parent" },
       });
+      // Fan out so other services drop the suspended member's live channels.
+      void publishRelationshipEvent({
+        kind: "suspended",
+        learnerId,
+        memberId,
+        userId: outcome.member.userId,
+        role: outcome.member.role,
+        reason: "parent_suspended",
+        tenantId: lctx.tenantId,
+      });
       return { status: "suspended" };
     },
   );
@@ -794,9 +809,11 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
           pre.role,
           async ({ tx }) => {
             const table = tableForRole(pre.role);
+            // Restore to ACCEPTED (the canonical "accepted & active" state the
+            // read endpoints authorize on) rather than a bespoke ACTIVE value.
             await tx
               .update(table as any)
-              .set({ status: "ACTIVE", suspendedAt: null, updatedAt: new Date() } as any)
+              .set({ status: "ACCEPTED", suspendedAt: null, updatedAt: new Date() } as any)
               .where(eq((table as any).id, memberId));
           },
           // Exclude the row being reactivated so the capacity check has room.
@@ -825,6 +842,15 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
         resourceId: memberId,
         details: { role: pre.role },
         actor: { userId: claims.sub, role: "parent" },
+      });
+      void publishRelationshipEvent({
+        kind: "reactivated",
+        learnerId,
+        memberId,
+        userId: pre.userId,
+        role: pre.role,
+        reason: "parent_reactivated",
+        tenantId: lctx.tenantId,
       });
       return { status: "reactivated" };
     },
@@ -869,6 +895,17 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
         resourceId: memberId,
         details: { role: outcome.member.role },
         actor: { userId: claims.sub, role: "parent" },
+      });
+      // Fan out so other services invalidate the revoked member's access
+      // (live channels, caches). The per-request status gate already denies it.
+      void publishRelationshipEvent({
+        kind: "revoked",
+        learnerId,
+        memberId,
+        userId: outcome.member.userId,
+        role: outcome.member.role,
+        reason: "parent_removed",
+        tenantId: lctx.tenantId,
       });
       return { status: "removed" };
     },
@@ -983,7 +1020,7 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
 
       const suspended = await runScoped(db, claims, async (tx) => {
         const members = await loadAllMembers(tx, learnerId);
-        const suspendedIds: string[] = [];
+        const out: { id: string; userId: string | null; role: CollaborationRole }[] = [];
         for (const role of COLLABORATION_ROLES) {
           const retainIds = new Set(retain[role] ?? []);
           for (const m of members) {
@@ -997,22 +1034,35 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
               .update(table as any)
               .set({ status: "SUSPENDED", suspendedAt: new Date(), updatedAt: new Date() } as any)
               .where(eq((table as any).id, m.id));
-            suspendedIds.push(m.id);
+            out.push({ id: m.id, userId: m.userId, role });
           }
         }
-        return suspendedIds;
+        return out;
       });
 
+      const suspendedIds = suspended.map((s) => s.id);
       await emitFamilyAudit({
         db,
         request,
         eventType: "RELATIONSHIP_SUSPENDED_PLAN_LIMIT",
         tenantId: lctx.tenantId,
         learnerId,
-        details: { suspendedCount: suspended.length, suspendedIds: suspended },
+        details: { suspendedCount: suspendedIds.length, suspendedIds },
         actor: { userId: claims.sub, role: "parent" },
       });
-      return { status: "applied", suspendedCount: suspended.length, suspendedIds: suspended };
+      // Fan out a suspension event per affected member.
+      for (const s of suspended) {
+        void publishRelationshipEvent({
+          kind: "suspended",
+          learnerId,
+          memberId: s.id,
+          userId: s.userId,
+          role: s.role,
+          reason: "plan_downgrade",
+          tenantId: lctx.tenantId,
+        });
+      }
+      return { status: "applied", suspendedCount: suspendedIds.length, suspendedIds };
     },
   );
 }
