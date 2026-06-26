@@ -56,6 +56,23 @@ jobs:
           set -euo pipefail
           npm ci
 
+      # Mobile typechecks apps/web source via the "@/*" path alias (it re-exports
+      # the shared api client, contracts, and hooks like useResult from
+      # apps/web/src). `tsc` therefore compiles those web files and must resolve
+      # their deps (react, @types/react, …) from apps/web/node_modules — which the
+      # mobile-only `npm ci` above does NOT provide. Install the pnpm workspace at
+      # the repo root first. Without this, CI fails with "Cannot find module
+      # 'react'" cascading into implicit-any errors across the mobile screens.
+      - name: Set up pnpm (pinned)
+        uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+      - name: Install workspace deps (apps/web sources are typechecked by mobile)
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          pnpm install --frozen-lockfile
+
       - name: Typecheck (blocking)
         run: |
           set -euo pipefail
