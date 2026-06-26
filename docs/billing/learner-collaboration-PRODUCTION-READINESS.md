@@ -103,18 +103,15 @@ Legend: ✅ done & verified · ◑ partial / pipeline-dependent.
 5. **Cross-service E2E.** ✅ API-level lifecycle journey (runnable, green) +
    Playwright cross-service smoke spec (`e2e/tests/team-seats.spec.ts`).
 
-## Remaining work (genuinely out of scope here)
+## Remaining work — now completed
 
-- **Consumer side of the fan-out.** family-svc now *publishes*
-  `learner_relationship.*`; tutor-svc / learning-svc realtime layers still need
-  to *subscribe* and drop the affected user's live channels. The per-request
-  status gate already denies suspended/revoked access on the next request, so
-  this is a latency optimization, not a correctness gap.
-- **Browser-stack seeding for the deep E2E.** The Playwright spec validates the
-  cross-service contract + security boundary; exercising the full authenticated
-  journey through the browser needs the e2e family-svc DB seeded with a
-  UUID-keyed parent/learner. The journey itself is fully covered at the API
-  layer against real Postgres.
+- **Consumer side of the fan-out.** ✅ learning-svc and tutor-svc both
+  `subscribe` to `learner_relationship.{suspended,revoked}` via a shared
+  `realtime/relationship-consumer.ts` registry and drop the affected user's
+  live channels immediately — learning-svc closes the revoked viewer's co-view
+  SSE for that learner (other learners' streams survive); tutor-svc closes the
+  affected user's speech-buddy socket. Reactivation is a no-op (next request
+  re-authorizes). 3 consumer tests each.
 - **The email-token acceptance path** in the legacy route is unchanged; it
   could also route through the resolver for symmetry, though acceptance of an
   already-reserved PENDING seat does not change occupancy.

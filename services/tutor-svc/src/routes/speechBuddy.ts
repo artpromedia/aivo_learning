@@ -24,6 +24,7 @@ import {
   type SpeechBuddyAgeBand,
 } from "@aivo/security";
 import { aiSvc } from "../lib/aiSvc.js";
+import { registerLiveChannel } from "../realtime/relationship-consumer.js";
 import { ConsentError, verifyConsent } from "../lib/familyConsent.js";
 import {
   speechBuddySessionsSchema,
@@ -284,6 +285,19 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance) {
         return;
       }
       send({ type: "ready", sessionId: id });
+      // Register this live socket so a care-team revocation affecting this user
+      // drops it at once (the consumer invokes the drop). Keyed by the token's
+      // subject + learner so a per-learner revocation only closes the matching
+      // stream. Unregistered when the socket closes normally.
+      const unregisterLive = registerLiveChannel(user.sub, owner.learnerId, () => {
+        try {
+          send({ type: "error", error: "access_revoked" });
+          conn.socket.close(4403, "access revoked");
+        } catch {
+          /* already closed */
+        }
+      });
+      conn.socket.on("close", () => unregisterLive());
       // Barge-in: when the child interrupts mid-buddy-TTS, the client sends
       // `{ type: "barge_in" }`. We abort the in-flight ai-svc /turn fetch
       // (cancelling planning + TTS), tell the client to stop playback, and

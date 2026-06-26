@@ -17,6 +17,7 @@
 import type { FastifyInstance } from "fastify";
 import { requireLearnerAccess } from "../lib/tenant.js";
 import { getRealtimeBus, subjects } from "../realtime/bus.js";
+import { registerLiveChannel } from "../realtime/relationship-consumer.js";
 
 export function registerSessionCoviewStreamRoutes(app: FastifyInstance, db: any): void {
   app.get<{ Params: { learnerId: string } }>(
@@ -52,9 +53,26 @@ export function registerSessionCoviewStreamRoutes(app: FastifyInstance, db: any)
         }
       }, 25_000);
 
+      // Register this stream so a care-team revocation of THIS viewer for THIS
+      // learner drops it immediately (the consumer calls the drop below).
+      const viewerId = (request.auth as { sub?: string } | undefined)?.sub ?? null;
+      const unregister = registerLiveChannel(viewerId, learnerId, () => {
+        try {
+          reply.raw.write(`event: access_revoked\ndata: {"learnerId":"${learnerId}"}\n\n`);
+        } catch {
+          /* swallow */
+        }
+        try {
+          reply.raw.end();
+        } catch {
+          /* already ended */
+        }
+      });
+
       const cleanup = () => {
         clearInterval(heartbeat);
         void unsubscribe();
+        unregister();
         try {
           reply.raw.end();
         } catch {
