@@ -9,6 +9,7 @@ import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
 import { initKeys } from "@aivo/security";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerCollaborationRoutes } from "./routes/collaboration.js";
+import { registerLearnerTeamRoutes } from "./routes/learner-team.js";
 import { registerRecommendationRoutes } from "./routes/recommendations.js";
 import { registerIepRoutes } from "./routes/iep.js";
 import { registerEngagementRoutes } from "./routes/engagement.js";
@@ -77,6 +78,7 @@ export async function buildApp() {
 
   await registerHealthRoutes(app);
   await registerCollaborationRoutes(app);
+  await registerLearnerTeamRoutes(app);
   await registerRecommendationRoutes(app);
   await registerIepRoutes(app);
   await registerEngagementRoutes(app);

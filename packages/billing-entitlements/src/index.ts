@@ -13,6 +13,9 @@
  *   - usage.ts     — weekly pooled-allowance metering math
  *   - access.ts    — resolveLearnerTutorAccess (the shared policy function)
  *   - recommend.ts — deterministic upgrade recommendations
+ *   - access.ts    — resolveLearnerTutorAccess (tutor/subject policy)
+ *   - collaboration.ts — resolveLearnerCollaborationEntitlement (per-learner
+ *                    care-team seat policy: parents/caregivers/therapists/teachers)
  *   - legacy.ts    — backwards-compatible SKU-level helpers
  */
 
@@ -24,4 +27,5 @@ export * from "./usage.js";
 export * from "./selection.js";
 export * from "./recommend.js";
 export * from "./access.js";
+export * from "./collaboration.js";
 export * from "./legacy.js";

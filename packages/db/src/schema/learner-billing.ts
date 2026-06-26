@@ -240,10 +240,24 @@ export const learnerUpgradeRequests = pgTable(
     requestedByUserId: uuid("requested_by_user_id").references(() => users.id),
     requestedSubjectId: varchar("requested_subject_id", { length: 40 }),
     requestedTutorKey: varchar("requested_tutor_key", { length: 20 }),
+    /**
+     * Relationship-limit upgrade requests (parent care-team seats) reuse this
+     * table. `requested_role` is the care-team role the parent tried to add
+     * (parent | caregiver | therapist | teacher); current_limit/current_count
+     * snapshot the seat state at request time for the parent-facing email.
+     */
+    requestedRole: varchar("requested_role", { length: 20 }),
+    requestedRelationshipSource: varchar("requested_relationship_source", { length: 24 }),
+    currentLimit: integer("current_limit"),
+    currentCount: integer("current_count"),
     currentPlanId: varchar("current_plan_id", { length: 20 }),
     recommendedPlanId: varchar("recommended_plan_id", { length: 20 }),
-    /** weekly_minutes_exhausted | subject_locked | tutor_locked | pro_subject_limit_reached | premium_specialist_requested | subscription_inactive */
-    reason: varchar("reason", { length: 40 }).notNull(),
+    /**
+     * weekly_minutes_exhausted | subject_locked | tutor_locked
+     * | pro_subject_limit_reached | premium_specialist_requested
+     * | subscription_inactive | relationship_{parent,caregiver,therapist,teacher}_limit_reached
+     */
+    reason: varchar("reason", { length: 48 }).notNull(),
     status: varchar("status", { length: 20 }).notNull().default("pending"),
     parentUserId: uuid("parent_user_id").references(() => users.id),
     notificationStatus: varchar("notification_status", { length: 20 }).notNull().default("pending"),
@@ -280,11 +294,31 @@ export const enterpriseContracts = pgTable(
     seatLimit: integer("seat_limit"),
     /** active | grace | suspended | expired | pilot. */
     status: varchar("status", { length: 20 }).notNull().default("active"),
+    /** Contract version, for audit history and amendment tracking. */
+    contractVersion: varchar("contract_version", { length: 40 }),
     startsAt: timestamp("starts_at", { withTimezone: true }),
     endsAt: timestamp("ends_at", { withTimezone: true }),
     graceEndsAt: timestamp("grace_ends_at", { withTimezone: true }),
     isPilot: boolean("is_pilot").notNull().default(false),
     usagePolicy: jsonb("usage_policy").default({}),
+    // ── per-learner collaboration (care-team) limits ──────────────────────
+    // Explicitly provisioned during contract setup. NULL on an individual
+    // field means "unlimited for this contract"; but until
+    // `collaboration_limits_provisioned` is true the resolver fails safe
+    // (denies) so a contract is never silently treated as unlimited.
+    collaborationLimitsProvisioned: boolean("collaboration_limits_provisioned")
+      .notNull()
+      .default(false),
+    parentsPerLearner: integer("parents_per_learner"),
+    caregiversPerLearner: integer("caregivers_per_learner"),
+    parentInvitedTherapistsPerLearner: integer("parent_invited_therapists_per_learner"),
+    parentInvitedTeachersPerLearner: integer("parent_invited_teachers_per_learner"),
+    districtAssignedTeachers: integer("district_assigned_teachers"),
+    districtAssignedTherapists: integer("district_assigned_therapists"),
+    allowParentInvitations: boolean("allow_parent_invitations").notNull().default(true),
+    allowCaregiverInvitations: boolean("allow_caregiver_invitations").notNull().default(true),
+    allowTeacherInvitations: boolean("allow_teacher_invitations").notNull().default(true),
+    allowTherapistInvitations: boolean("allow_therapist_invitations").notNull().default(true),
     districtId: uuid("district_id"),
     schoolId: uuid("school_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),

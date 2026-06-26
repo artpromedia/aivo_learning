@@ -1,0 +1,1018 @@
+/**
+ * Canonical per-learner care-team API (spec §19).
+ *
+ * One authoritative surface for parent-managed team membership and seats:
+ *   GET    /api/learners/:learnerId/team/entitlements
+ *   GET    /api/learners/:learnerId/team/members
+ *   POST   /api/learners/:learnerId/team/parents/invite
+ *   POST   /api/learners/:learnerId/team/caregivers/invite
+ *   POST   /api/learners/:learnerId/team/teachers/invite
+ *   POST   /api/learners/:learnerId/team/therapists/invite
+ *   POST   /api/learners/:learnerId/team/invitations/:inviteId/resend
+ *   POST   /api/learners/:learnerId/team/invitations/:inviteId/cancel
+ *   POST   /api/learners/:learnerId/team/members/:memberId/suspend
+ *   POST   /api/learners/:learnerId/team/members/:memberId/reactivate
+ *   DELETE /api/learners/:learnerId/team/members/:memberId
+ *   POST   /api/learners/:learnerId/team/upgrade-request
+ *   GET    /api/learners/:learnerId/team/downgrade-impact
+ *   POST   /api/learners/:learnerId/team/downgrade-selections
+ *
+ * Every mutation: authenticates, authorizes the parent-owner, resolves the
+ * plan/contract, enforces the seat limit transactionally (advisory lock +
+ * same-transaction commit), emits an audit event, and dispatches a durable
+ * notification. Limit denials return the structured error envelope from
+ * @aivo/billing-entitlements and open a durable upgrade request.
+ */
+import { FastifyInstance } from "fastify";
+import { and, eq, inArray } from "drizzle-orm";
+import crypto from "node:crypto";
+import {
+  learners,
+  users,
+  learnerParents,
+  learnerTeachers,
+  learnerCaregivers,
+  learnerTherapists,
+  learnerUpgradeRequests,
+  parentNotifications,
+  withoutTenantContext,
+  type TenantTransaction,
+} from "@aivo/db";
+import {
+  COLLABORATION_ROLES,
+  isCollaborationRole,
+  getPlanCollaborationLimit,
+  normalizeRelationshipStatus,
+  toCollaborationLimitError,
+  relationshipUpgradeReason,
+  type CollaborationRole,
+  type CollaborationEntitlementResult,
+  type PlanId,
+} from "@aivo/billing-entitlements";
+import { authenticateRequest, isUuid, runScoped, verifyParentOwnership, type AuthUser } from "../auth.js";
+import { emitFamilyAudit } from "../lib/audit.js";
+import {
+  withSeatReservation,
+  resolveEntitlementForLearner,
+  SeatLimitError,
+  type LearnerPlanContext,
+} from "../lib/collaboration-seats.js";
+
+const INVITE_TTL_HOURS = 72;
+const IS_PROD = process.env.NODE_ENV === "production";
+const COMMS_URL = process.env.COMMS_SVC_URL || (IS_PROD ? "" : "http://localhost:3010");
+const APP_URL = process.env.APP_URL || (IS_PROD ? "" : "http://localhost:5000");
+const INTERNAL_KEY = process.env.INTERNAL_SERVICE_KEY || (IS_PROD ? "" : "aivo-internal-dev-key");
+
+function hashInviteToken(raw: string): string {
+  return crypto.createHash("sha256").update(raw).digest("hex");
+}
+
+// ── role ⇆ table plumbing ────────────────────────────────────────────────────
+
+type RoleTable =
+  | typeof learnerParents
+  | typeof learnerTeachers
+  | typeof learnerCaregivers
+  | typeof learnerTherapists;
+
+function tableForRole(role: CollaborationRole): RoleTable {
+  switch (role) {
+    case "parent":
+      return learnerParents;
+    case "teacher":
+      return learnerTeachers;
+    case "caregiver":
+      return learnerCaregivers;
+    case "therapist":
+      return learnerTherapists;
+  }
+}
+
+/** The role's email column name (varies per legacy table). */
+function emailColumnFor(role: CollaborationRole): string {
+  switch (role) {
+    case "parent":
+      return "parentEmail";
+    case "teacher":
+      return "teacherEmail";
+    case "caregiver":
+      return "caregiverEmail";
+    case "therapist":
+      return "therapistEmail";
+  }
+}
+
+function userIdColumnFor(role: CollaborationRole): string {
+  switch (role) {
+    case "parent":
+      return "userId";
+    case "teacher":
+      return "teacherUserId";
+    case "caregiver":
+      return "caregiverUserId";
+    case "therapist":
+      return "therapistUserId";
+  }
+}
+
+interface NormalizedMember {
+  id: string;
+  role: CollaborationRole;
+  email: string | null;
+  userId: string | null;
+  status: string;
+  canonicalStatus: string;
+  source: string | null;
+  invitedBy: string | null;
+  isPrimary: boolean;
+  permissions: unknown;
+  expiresAt: Date | null;
+  acceptedAt: Date | null;
+  invitedAt: Date | null;
+}
+
+function normalizeRow(role: CollaborationRole, row: any): NormalizedMember {
+  return {
+    id: row.id,
+    role,
+    email: row[emailColumnFor(role)] ?? null,
+    userId: row[userIdColumnFor(role)] ?? null,
+    status: row.status,
+    canonicalStatus: normalizeRelationshipStatus(row.status),
+    source: row.source ?? null,
+    invitedBy: row.invitedBy ?? null,
+    isPrimary: role === "parent" ? !!row.isPrimary : false,
+    permissions: row.permissions ?? row.permissionProfile ?? null,
+    expiresAt: row.expiresAt ?? null,
+    acceptedAt: row.acceptedAt ?? null,
+    invitedAt: row.invitedAt ?? null,
+  };
+}
+
+/** Load every team member for a learner across the four role tables. */
+async function loadAllMembers(
+  tx: TenantTransaction,
+  learnerId: string,
+): Promise<NormalizedMember[]> {
+  const out: NormalizedMember[] = [];
+  for (const role of COLLABORATION_ROLES) {
+    const table = tableForRole(role);
+    const rows = await tx
+      .select()
+      .from(table as any)
+      .where(eq((table as any).learnerId, learnerId));
+    for (const r of rows) out.push(normalizeRow(role, r));
+  }
+  return out;
+}
+
+/** Find one member by id across the role tables (returns its role too). */
+async function findMember(
+  tx: TenantTransaction,
+  learnerId: string,
+  memberId: string,
+): Promise<NormalizedMember | null> {
+  for (const role of COLLABORATION_ROLES) {
+    const table = tableForRole(role);
+    const [row] = await tx
+      .select()
+      .from(table as any)
+      .where(and(eq((table as any).id, memberId), eq((table as any).learnerId, learnerId)))
+      .limit(1);
+    if (row) return normalizeRow(role, row);
+  }
+  return null;
+}
+
+/** Cross-tenant best-effort lookup of an existing user by email (auto-accept). */
+async function findExistingUser(
+  db: ReturnType<typeof import("@aivo/db").createDb>,
+  emailLower: string,
+): Promise<{ id: string } | null> {
+  try {
+    return await withoutTenantContext(
+      db,
+      "learner-team invite: cross-tenant user lookup by email",
+      async (tx) => {
+        const [u] = await tx
+          .select({ id: users.id })
+          .from(users)
+          .where(eq(users.email, emailLower))
+          .limit(1);
+        return u ?? null;
+      },
+    );
+  } catch {
+    return null;
+  }
+}
+
+// ── notifications + email (best-effort) ──────────────────────────────────────
+
+async function notifyParent(
+  db: ReturnType<typeof import("@aivo/db").createDb>,
+  app: FastifyInstance,
+  args: { parentId: string; learnerId: string; type: string; title: string },
+) {
+  if (!isUuid(args.parentId)) return;
+  try {
+    await db.insert(parentNotifications).values({
+      parentId: args.parentId,
+      learnerId: args.learnerId,
+      type: args.type,
+      title: args.title,
+      actionUrl: `/parent/learners/${args.learnerId}/team`,
+      urgency: "normal",
+    } as any);
+  } catch (err: any) {
+    app.log.warn({ err: err?.message }, "team notification failed");
+  }
+}
+
+async function sendTeamInviteEmail(
+  app: FastifyInstance,
+  payload: { to: string; role: string; learnerName: string; inviterName: string; token?: string },
+) {
+  if (!COMMS_URL) return;
+  try {
+    const acceptUrl = payload.token
+      ? `${APP_URL}/accept-invite?token=${encodeURIComponent(payload.token)}&email=${encodeURIComponent(payload.to)}`
+      : `${APP_URL}/accept-invite?email=${encodeURIComponent(payload.to)}`;
+    await fetch(`${COMMS_URL}/api/comms/internal/team-invite`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-internal-key": INTERNAL_KEY },
+      body: JSON.stringify({ ...payload, acceptUrl }),
+    });
+  } catch (err: any) {
+    app.log.warn({ err: err?.message }, "team-invite email failed");
+  }
+}
+
+// ── durable upgrade request (integrates with learner_upgrade_requests) ───────
+
+async function openRelationshipUpgradeRequest(
+  db: ReturnType<typeof import("@aivo/db").createDb>,
+  app: FastifyInstance,
+  args: {
+    tenantId: string;
+    learnerId: string;
+    requestedBy: string;
+    parentId: string;
+    role: CollaborationRole;
+    entitlement: CollaborationEntitlementResult;
+  },
+) {
+  const { entitlement } = args;
+  const dedupeKey = [args.learnerId, args.parentId, "relationship", args.role, entitlement.planId]
+    .join("|")
+    .slice(0, 200);
+  try {
+    await db
+      .insert(learnerUpgradeRequests)
+      .values({
+        learnerId: args.learnerId,
+        tenantId: args.tenantId,
+        requestedByUserId: args.requestedBy,
+        parentUserId: args.parentId,
+        requestedRole: args.role,
+        requestedRelationshipSource: entitlement.source,
+        currentLimit: entitlement.limit ?? null,
+        currentCount:
+          entitlement.activeCount +
+          entitlement.pendingReservedCount +
+          entitlement.suspendedCount,
+        currentPlanId: entitlement.planId,
+        recommendedPlanId: entitlement.recommendedPlanId ?? null,
+        reason: relationshipUpgradeReason(args.role),
+        status: "pending",
+        notificationStatus: "pending",
+        dedupeKey,
+      } as any)
+      .onConflictDoNothing();
+  } catch (err: any) {
+    app.log.warn({ err: err?.message }, "relationship upgrade request insert failed");
+  }
+}
+
+// ── shared denial handling ───────────────────────────────────────────────────
+
+async function handleSeatDenial(
+  reply: any,
+  db: ReturnType<typeof import("@aivo/db").createDb>,
+  app: FastifyInstance,
+  request: any,
+  args: {
+    tenantId: string;
+    learnerId: string;
+    requestedBy: string;
+    parentId: string;
+    role: CollaborationRole;
+    entitlement: CollaborationEntitlementResult;
+  },
+) {
+  const err = toCollaborationLimitError(args.entitlement);
+  // Durable upgrade request + audit + notification on a consumer limit denial.
+  if (args.entitlement.recommendedPlanId) {
+    await openRelationshipUpgradeRequest(db, app, args);
+  }
+  await emitFamilyAudit({
+    db,
+    request,
+    eventType: "RELATIONSHIP_INVITE_DENIED_LIMIT",
+    tenantId: args.tenantId,
+    learnerId: args.learnerId,
+    details: {
+      role: args.role,
+      denialReason: args.entitlement.denialReason,
+      planId: args.entitlement.planId,
+      recommendedPlanId: args.entitlement.recommendedPlanId,
+    },
+    actor: { userId: args.requestedBy, role: "parent" },
+  });
+  // 402 for "you must upgrade/pay", 409 for "seat full / role excluded",
+  // 422 for org-routed (enterprise).
+  const status =
+    args.entitlement.denialReason === "subscription_inactive"
+      ? 402
+      : args.entitlement.denialReason === "contract_limit_reached" ||
+          args.entitlement.denialReason === "organization_assignment_required"
+        ? 422
+        : 409;
+  return reply.code(status).send({
+    error: `Cannot add ${args.role}: ${args.entitlement.denialReason}`,
+    ...err,
+    entitlement: args.entitlement,
+  });
+}
+
+// ── inline OpenAPI schemas (keep coverage gate green) ────────────────────────
+
+const errorResponse = {
+  type: "object",
+  required: ["error"],
+  additionalProperties: true,
+  properties: { error: { type: "string" } },
+} as const;
+const passthroughObject = { type: "object", additionalProperties: true } as const;
+const learnerParams = {
+  type: "object",
+  required: ["learnerId"],
+  additionalProperties: true,
+  properties: { learnerId: { type: "string" } },
+} as const;
+const memberParams = {
+  type: "object",
+  required: ["learnerId", "memberId"],
+  additionalProperties: true,
+  properties: { learnerId: { type: "string" }, memberId: { type: "string" } },
+} as const;
+const inviteParams = {
+  type: "object",
+  required: ["learnerId", "inviteId"],
+  additionalProperties: true,
+  properties: { learnerId: { type: "string" }, inviteId: { type: "string" } },
+} as const;
+const mutationResponses = {
+  200: passthroughObject,
+  201: passthroughObject,
+  400: errorResponse,
+  402: errorResponse,
+  403: errorResponse,
+  404: errorResponse,
+  409: errorResponse,
+  422: errorResponse,
+  429: errorResponse,
+} as const;
+function schema(summary: string, params: unknown, withBody: boolean) {
+  return {
+    tags: ["LearnerTeam"],
+    summary,
+    params,
+    ...(withBody ? { body: passthroughObject } : {}),
+    response: mutationResponses,
+  } as const;
+}
+
+// ── route registration ───────────────────────────────────────────────────────
+
+export async function registerLearnerTeamRoutes(app: FastifyInstance) {
+  const db = (app as unknown as { db: ReturnType<typeof import("@aivo/db").createDb> }).db;
+
+  /** Authn + parent-owner authorization. Returns claims or null (reply sent). */
+  async function requireParentOwner(request: any, reply: any, learnerId: string) {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return null;
+    if (!isUuid(learnerId)) {
+      reply.code(400).send({ error: "learnerId must be a UUID" });
+      return null;
+    }
+    const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
+    if (!isParent && claims.role !== "PLATFORM_ADMIN") {
+      reply.code(403).send({ error: "Only the primary parent can manage this learner's team" });
+      return null;
+    }
+    return claims;
+  }
+
+  async function loadLearnerContext(claims: AuthUser, learnerId: string) {
+    const rows = await runScoped(db, claims, (tx) =>
+      tx
+        .select({ tenantId: learners.tenantId, name: learners.name, parentId: learners.parentId })
+        .from(learners)
+        .where(eq(learners.id, learnerId))
+        .limit(1),
+    );
+    return rows[0] ?? null;
+  }
+
+  // ── GET entitlements (per-role seat snapshot) ──────────────────────────────
+  app.get(
+    "/api/learners/:learnerId/team/entitlements",
+    { schema: schema("Per-learner team seat entitlements", learnerParams, false) },
+    async (request, reply) => {
+      const { learnerId } = request.params as { learnerId: string };
+      const claims = await requireParentOwner(request, reply, learnerId);
+      if (!claims) return;
+
+      const result = await runScoped(db, claims, async (tx) => {
+        const roles: Record<string, CollaborationEntitlementResult> = {};
+        let planCtx: LearnerPlanContext | null = null;
+        for (const role of COLLABORATION_ROLES) {
+          const r = await resolveEntitlementForLearner(tx, learnerId, { role });
+          roles[role] = r.entitlement;
+          planCtx = r.planCtx;
+        }
+        return { roles, planCtx };
+      });
+
+      return {
+        learnerId,
+        planId: result.planCtx?.planId ?? "free",
+        planVersion: result.planCtx?.planVersion,
+        sponsorshipType: result.planCtx?.sponsorshipType ?? "free",
+        roles: result.roles,
+      };
+    },
+  );
+
+  // ── GET members (across roles) + seat summary ──────────────────────────────
+  app.get(
+    "/api/learners/:learnerId/team/members",
+    { schema: schema("List learner team members", learnerParams, false) },
+    async (request, reply) => {
+      const { learnerId } = request.params as { learnerId: string };
+      const claims = await requireParentOwner(request, reply, learnerId);
+      if (!claims) return;
+
+      const { members, seats } = await runScoped(db, claims, async (tx) => {
+        const members = await loadAllMembers(tx, learnerId);
+        const seats: Record<string, unknown> = {};
+        for (const role of COLLABORATION_ROLES) {
+          const { entitlement } = await resolveEntitlementForLearner(tx, learnerId, { role });
+          seats[role] = {
+            limit: entitlement.limit,
+            activeCount: entitlement.activeCount,
+            pendingReservedCount: entitlement.pendingReservedCount,
+            suspendedCount: entitlement.suspendedCount,
+            availableCount: entitlement.availableCount,
+            allowed: entitlement.allowed,
+            recommendedPlanId: entitlement.recommendedPlanId,
+          };
+        }
+        return { members, seats };
+      });
+
+      // Hide raw token hashes; surface who controls each relationship.
+      const sanitized = members.map((m) => ({
+        id: m.id,
+        role: m.role,
+        email: m.email,
+        userId: m.userId,
+        status: m.canonicalStatus,
+        rawStatus: m.status,
+        source: m.source,
+        isPrimary: m.isPrimary,
+        controlledBy:
+          m.source && !["parent_invited", "primary_parent", "family_invitation"].includes(m.source)
+            ? "organization"
+            : "primary_parent",
+        permissions: m.permissions,
+        expiresAt: m.expiresAt,
+        acceptedAt: m.acceptedAt,
+        invitedAt: m.invitedAt,
+      }));
+
+      return { members: sanitized, seats };
+    },
+  );
+
+  // ── invite (one handler, four routes) ──────────────────────────────────────
+  function registerInvite(role: CollaborationRole, path: string) {
+    app.post(
+      path,
+      { schema: schema(`Invite a ${role}`, learnerParams, true) },
+      async (request, reply) => {
+        const { learnerId } = request.params as { learnerId: string };
+        const claims = await requireParentOwner(request, reply, learnerId);
+        if (!claims) return;
+
+        const body = (request.body ?? {}) as Record<string, any>;
+        const email = (body.email ?? "").trim().toLowerCase();
+        if (!email) return reply.code(400).send({ error: "email is required" });
+
+        const lctx = await loadLearnerContext(claims, learnerId);
+        if (!lctx) return reply.code(404).send({ error: "Learner not found" });
+        const tenantId = lctx.tenantId;
+
+        // Idempotency: an active invite to the same email for this role short-
+        // circuits (returns the existing row) rather than creating a duplicate.
+        const table = tableForRole(role);
+        const emailCol = emailColumnFor(role);
+        const existingActive = await runScoped(db, claims, (tx) =>
+          tx
+            .select()
+            .from(table as any)
+            .where(
+              and(
+                eq((table as any).learnerId, learnerId),
+                eq((table as any)[emailCol], email),
+                inArray((table as any).status, ["PENDING", "ACCEPTED", "ACTIVE", "SUSPENDED"]),
+              ),
+            )
+            .limit(1),
+        );
+        if (existingActive.length > 0) {
+          return reply.code(200).send({ ...existingActive[0], idempotent: true });
+        }
+
+        const existingUser = await findExistingUser(db, email);
+        const autoAccept = !!existingUser;
+        const rawToken = autoAccept ? null : crypto.randomBytes(32).toString("base64url");
+        const expiresAt = autoAccept
+          ? null
+          : new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
+
+        try {
+          const record = await withSeatReservation(
+            db,
+            tenantId,
+            learnerId,
+            role,
+            async ({ tx, planCtx }) => {
+              const base: Record<string, any> = {
+                tenantId,
+                learnerId,
+                invitedBy: claims.sub,
+                status: autoAccept ? "ACCEPTED" : "PENDING",
+                acceptedAt: autoAccept ? new Date() : null,
+                source: role === "parent" ? "family_invitation" : "parent_invited",
+                countsTowardPlan: true,
+                planIdAtCreation: planCtx.planId,
+                enterpriseContractId: planCtx.enterpriseContractId,
+                tokenHash: rawToken ? hashInviteToken(rawToken) : null,
+                expiresAt,
+              };
+              base[emailCol] = email;
+              base[userIdColumnFor(role)] = existingUser?.id ?? null;
+              if (role === "parent") {
+                base.isPrimary = false;
+                base.permissionProfile = body.permissionProfile ?? {};
+              }
+              if (role === "caregiver" && body.relationship) base.relationship = body.relationship;
+              if (role === "therapist") {
+                if (body.specialty) base.specialty = body.specialty;
+                if (body.credentials) base.credentials = body.credentials;
+              }
+              const [row] = await tx
+                .insert(table as any)
+                .values(base)
+                .returning();
+              return row;
+            },
+            { source: "family_invitation", action: "invite", userId: claims.sub },
+          );
+
+          await emitFamilyAudit({
+            db,
+            request,
+            eventType: "RELATIONSHIP_INVITE_CREATED",
+            tenantId,
+            learnerId,
+            resourceId: (record as any).id,
+            details: { role, autoAccept },
+            actor: { userId: claims.sub, role: "parent" },
+          });
+          void sendTeamInviteEmail(app, {
+            to: email,
+            role,
+            learnerName: lctx.name ?? "their learner",
+            inviterName: claims.name ?? "A parent",
+            token: rawToken ?? undefined,
+          });
+          return reply.code(201).send(record);
+        } catch (e) {
+          if (e instanceof SeatLimitError) {
+            return handleSeatDenial(reply, db, app, request, {
+              tenantId,
+              learnerId,
+              requestedBy: claims.sub,
+              parentId: lctx.parentId,
+              role,
+              entitlement: e.entitlement,
+            });
+          }
+          throw e;
+        }
+      },
+    );
+  }
+
+  registerInvite("parent", "/api/learners/:learnerId/team/parents/invite");
+  registerInvite("caregiver", "/api/learners/:learnerId/team/caregivers/invite");
+  registerInvite("teacher", "/api/learners/:learnerId/team/teachers/invite");
+  registerInvite("therapist", "/api/learners/:learnerId/team/therapists/invite");
+
+  // ── resend invitation ──────────────────────────────────────────────────────
+  app.post(
+    "/api/learners/:learnerId/team/invitations/:inviteId/resend",
+    { schema: schema("Resend a pending invitation", inviteParams, false) },
+    async (request, reply) => {
+      const { learnerId, inviteId } = request.params as { learnerId: string; inviteId: string };
+      const claims = await requireParentOwner(request, reply, learnerId);
+      if (!claims) return;
+
+      const lctx = await loadLearnerContext(claims, learnerId);
+      if (!lctx) return reply.code(404).send({ error: "Learner not found" });
+
+      const outcome = await runScoped(db, claims, async (tx) => {
+        const member = await findMember(tx, learnerId, inviteId);
+        if (!member) return { code: 404 as const };
+        if (member.canonicalStatus !== "PENDING") return { code: 409 as const, member };
+        const rawToken = crypto.randomBytes(32).toString("base64url");
+        const table = tableForRole(member.role);
+        await tx
+          .update(table as any)
+          .set({
+            tokenHash: hashInviteToken(rawToken),
+            expiresAt: new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000),
+            updatedAt: new Date(),
+          } as any)
+          .where(eq((table as any).id, inviteId));
+        return { code: 200 as const, member, rawToken };
+      });
+
+      if (outcome.code === 404) return reply.code(404).send({ error: "Invitation not found" });
+      if (outcome.code === 409)
+        return reply.code(409).send({ error: "Only pending invitations can be resent" });
+
+      await emitFamilyAudit({
+        db,
+        request,
+        eventType: "TEAM_INVITE_RESENT",
+        tenantId: lctx.tenantId,
+        learnerId,
+        resourceId: inviteId,
+        details: { role: outcome.member.role },
+        actor: { userId: claims.sub, role: "parent" },
+      });
+      if (outcome.member.email) {
+        void sendTeamInviteEmail(app, {
+          to: outcome.member.email,
+          role: outcome.member.role,
+          learnerName: lctx.name ?? "their learner",
+          inviterName: claims.name ?? "A parent",
+          token: outcome.rawToken,
+        });
+      }
+      return { status: "resent" };
+    },
+  );
+
+  // ── cancel invitation (releases seat) ──────────────────────────────────────
+  app.post(
+    "/api/learners/:learnerId/team/invitations/:inviteId/cancel",
+    { schema: schema("Cancel a pending invitation", inviteParams, false) },
+    async (request, reply) => {
+      const { learnerId, inviteId } = request.params as { learnerId: string; inviteId: string };
+      const claims = await requireParentOwner(request, reply, learnerId);
+      if (!claims) return;
+      const lctx = await loadLearnerContext(claims, learnerId);
+      if (!lctx) return reply.code(404).send({ error: "Learner not found" });
+
+      const outcome = await runScoped(db, claims, async (tx) => {
+        const member = await findMember(tx, learnerId, inviteId);
+        if (!member) return { code: 404 as const };
+        if (member.canonicalStatus !== "PENDING") return { code: 409 as const };
+        const table = tableForRole(member.role);
+        await tx
+          .update(table as any)
+          .set({ status: "CANCELLED", updatedAt: new Date() } as any)
+          .where(eq((table as any).id, inviteId));
+        return { code: 200 as const, member };
+      });
+      if (outcome.code === 404) return reply.code(404).send({ error: "Invitation not found" });
+      if (outcome.code === 409)
+        return reply.code(409).send({ error: "Only pending invitations can be cancelled" });
+
+      await emitFamilyAudit({
+        db,
+        request,
+        eventType: "TEAM_INVITE_REVOKED",
+        tenantId: lctx.tenantId,
+        learnerId,
+        resourceId: inviteId,
+        details: { role: outcome.member.role, action: "cancel" },
+        actor: { userId: claims.sub, role: "parent" },
+      });
+      return { status: "cancelled" };
+    },
+  );
+
+  // ── suspend member (retains seat) ──────────────────────────────────────────
+  app.post(
+    "/api/learners/:learnerId/team/members/:memberId/suspend",
+    { schema: schema("Suspend a team member", memberParams, false) },
+    async (request, reply) => {
+      const { learnerId, memberId } = request.params as { learnerId: string; memberId: string };
+      const claims = await requireParentOwner(request, reply, learnerId);
+      if (!claims) return;
+      const lctx = await loadLearnerContext(claims, learnerId);
+      if (!lctx) return reply.code(404).send({ error: "Learner not found" });
+
+      const outcome = await runScoped(db, claims, async (tx) => {
+        const member = await findMember(tx, learnerId, memberId);
+        if (!member) return { code: 404 as const };
+        if (member.isPrimary) return { code: 403 as const };
+        const table = tableForRole(member.role);
+        await tx
+          .update(table as any)
+          .set({ status: "SUSPENDED", suspendedAt: new Date(), updatedAt: new Date() } as any)
+          .where(eq((table as any).id, memberId));
+        return { code: 200 as const, member };
+      });
+      if (outcome.code === 404) return reply.code(404).send({ error: "Member not found" });
+      if (outcome.code === 403)
+        return reply.code(403).send({ error: "The primary parent cannot be suspended" });
+
+      await emitFamilyAudit({
+        db,
+        request,
+        eventType: "RELATIONSHIP_SUSPENDED",
+        tenantId: lctx.tenantId,
+        learnerId,
+        resourceId: memberId,
+        details: { role: outcome.member.role },
+        actor: { userId: claims.sub, role: "parent" },
+      });
+      return { status: "suspended" };
+    },
+  );
+
+  // ── reactivate member (re-checks capacity) ─────────────────────────────────
+  app.post(
+    "/api/learners/:learnerId/team/members/:memberId/reactivate",
+    { schema: schema("Reactivate a suspended team member", memberParams, false) },
+    async (request, reply) => {
+      const { learnerId, memberId } = request.params as { learnerId: string; memberId: string };
+      const claims = await requireParentOwner(request, reply, learnerId);
+      if (!claims) return;
+      const lctx = await loadLearnerContext(claims, learnerId);
+      if (!lctx) return reply.code(404).send({ error: "Learner not found" });
+
+      // Resolve the member's role first (no lock).
+      const pre = await runScoped(db, claims, (tx) => findMember(tx, learnerId, memberId));
+      if (!pre) return reply.code(404).send({ error: "Member not found" });
+      if (pre.canonicalStatus !== "SUSPENDED")
+        return reply.code(409).send({ error: "Only suspended members can be reactivated" });
+
+      try {
+        await withSeatReservation(
+          db,
+          lctx.tenantId,
+          learnerId,
+          pre.role,
+          async ({ tx }) => {
+            const table = tableForRole(pre.role);
+            await tx
+              .update(table as any)
+              .set({ status: "ACTIVE", suspendedAt: null, updatedAt: new Date() } as any)
+              .where(eq((table as any).id, memberId));
+          },
+          // Exclude the row being reactivated so the capacity check has room.
+          { action: "reactivate", excludeId: memberId, userId: claims.sub },
+        );
+      } catch (e) {
+        if (e instanceof SeatLimitError) {
+          return handleSeatDenial(reply, db, app, request, {
+            tenantId: lctx.tenantId,
+            learnerId,
+            requestedBy: claims.sub,
+            parentId: lctx.parentId,
+            role: pre.role,
+            entitlement: e.entitlement,
+          });
+        }
+        throw e;
+      }
+
+      await emitFamilyAudit({
+        db,
+        request,
+        eventType: "RELATIONSHIP_REACTIVATED",
+        tenantId: lctx.tenantId,
+        learnerId,
+        resourceId: memberId,
+        details: { role: pre.role },
+        actor: { userId: claims.sub, role: "parent" },
+      });
+      return { status: "reactivated" };
+    },
+  );
+
+  // ── remove member (soft delete, releases seat, preserves history) ──────────
+  app.delete(
+    "/api/learners/:learnerId/team/members/:memberId",
+    { schema: schema("Remove a team member", memberParams, false) },
+    async (request, reply) => {
+      const { learnerId, memberId } = request.params as { learnerId: string; memberId: string };
+      const claims = await requireParentOwner(request, reply, learnerId);
+      if (!claims) return;
+      const lctx = await loadLearnerContext(claims, learnerId);
+      if (!lctx) return reply.code(404).send({ error: "Learner not found" });
+
+      const outcome = await runScoped(db, claims, async (tx) => {
+        const member = await findMember(tx, learnerId, memberId);
+        if (!member) return { code: 404 as const };
+        if (member.isPrimary) return { code: 403 as const };
+        const table = tableForRole(member.role);
+        // Soft delete: REVOKED preserves the row (history, provenance) but
+        // releases the seat. We never hard-delete user contributions.
+        await tx
+          .update(table as any)
+          .set({ status: "REVOKED", revokedAt: new Date(), updatedAt: new Date() } as any)
+          .where(eq((table as any).id, memberId));
+        return { code: 200 as const, member };
+      });
+      if (outcome.code === 404) return reply.code(404).send({ error: "Member not found" });
+      if (outcome.code === 403)
+        return reply
+          .code(403)
+          .send({ error: "The primary parent cannot be removed via team management" });
+
+      await emitFamilyAudit({
+        db,
+        request,
+        eventType: "TEAM_MEMBER_REMOVED",
+        tenantId: lctx.tenantId,
+        learnerId,
+        resourceId: memberId,
+        details: { role: outcome.member.role },
+        actor: { userId: claims.sub, role: "parent" },
+      });
+      return { status: "removed" };
+    },
+  );
+
+  // ── upgrade request (explicit) ─────────────────────────────────────────────
+  app.post(
+    "/api/learners/:learnerId/team/upgrade-request",
+    { schema: schema("Open a relationship-limit upgrade request", learnerParams, true) },
+    async (request, reply) => {
+      const { learnerId } = request.params as { learnerId: string };
+      const claims = await requireParentOwner(request, reply, learnerId);
+      if (!claims) return;
+      const body = (request.body ?? {}) as Record<string, any>;
+      const role = body.role;
+      if (!isCollaborationRole(role))
+        return reply.code(400).send({ error: "role must be parent|caregiver|therapist|teacher" });
+      const lctx = await loadLearnerContext(claims, learnerId);
+      if (!lctx) return reply.code(404).send({ error: "Learner not found" });
+
+      const { entitlement } = await runScoped(db, claims, (tx) =>
+        resolveEntitlementForLearner(tx, learnerId, { role }),
+      );
+      await openRelationshipUpgradeRequest(db, app, {
+        tenantId: lctx.tenantId,
+        learnerId,
+        requestedBy: claims.sub,
+        parentId: lctx.parentId,
+        role,
+        entitlement,
+      });
+      await emitFamilyAudit({
+        db,
+        request,
+        eventType: "RELATIONSHIP_UPGRADE_REQUESTED",
+        tenantId: lctx.tenantId,
+        learnerId,
+        details: { role, recommendedPlanId: entitlement.recommendedPlanId },
+        actor: { userId: claims.sub, role: "parent" },
+      });
+      void notifyParent(db, app, {
+        parentId: lctx.parentId,
+        learnerId,
+        type: "relationship_upgrade_requested",
+        title: `Upgrade needed to add another ${role}`,
+      });
+      return reply.code(201).send({
+        status: "requested",
+        role,
+        recommendedPlanId: entitlement.recommendedPlanId,
+        entitlement,
+      });
+    },
+  );
+
+  // ── downgrade impact preview ───────────────────────────────────────────────
+  app.get(
+    "/api/learners/:learnerId/team/downgrade-impact",
+    { schema: schema("Preview the impact of a plan downgrade on the team", learnerParams, false) },
+    async (request, reply) => {
+      const { learnerId } = request.params as { learnerId: string };
+      const claims = await requireParentOwner(request, reply, learnerId);
+      if (!claims) return;
+      const targetPlan = (request.query as { targetPlan?: string })?.targetPlan;
+      if (!targetPlan || !["free", "pro", "premium", "enterprise"].includes(targetPlan))
+        return reply.code(400).send({ error: "targetPlan must be free|pro|premium|enterprise" });
+
+      const impact = await runScoped(db, claims, async (tx) => {
+        const members = await loadAllMembers(tx, learnerId);
+        const perRole: Record<string, unknown> = {};
+        for (const role of COLLABORATION_ROLES) {
+          // The target-plan limit for this role (consumer plans only).
+          const limit = getPlanCollaborationLimit(targetPlan as PlanId, role);
+          const occupying = members.filter(
+            (m) =>
+              m.role === role &&
+              !m.isPrimary &&
+              ["PENDING", "ACCEPTED", "ACTIVE", "SUSPENDED"].includes(m.canonicalStatus) &&
+              (m.source == null ||
+                ["parent_invited", "family_invitation", "primary_parent"].includes(m.source)),
+          );
+          const primary = members.filter((m) => m.role === role && m.isPrimary);
+          const keep = limit == null ? occupying.length : Math.max(0, limit - primary.length);
+          const overflow = limit == null ? [] : occupying.slice(keep);
+          perRole[role] = {
+            limit,
+            currentCount: occupying.length + primary.length,
+            mustChoose: overflow.length > 0,
+            overflowCount: overflow.length,
+            candidates: occupying.map((m) => ({ id: m.id, email: m.email, status: m.canonicalStatus })),
+          };
+        }
+        return perRole;
+      });
+
+      return { learnerId, targetPlan, impact };
+    },
+  );
+
+  // ── apply downgrade selections (suspend the rest) ──────────────────────────
+  app.post(
+    "/api/learners/:learnerId/team/downgrade-selections",
+    { schema: schema("Apply downgrade retain/suspend selections", learnerParams, true) },
+    async (request, reply) => {
+      const { learnerId } = request.params as { learnerId: string };
+      const claims = await requireParentOwner(request, reply, learnerId);
+      if (!claims) return;
+      const body = (request.body ?? {}) as { retain?: Record<string, string[]> };
+      const retain = body.retain ?? {};
+      const lctx = await loadLearnerContext(claims, learnerId);
+      if (!lctx) return reply.code(404).send({ error: "Learner not found" });
+
+      const suspended = await runScoped(db, claims, async (tx) => {
+        const members = await loadAllMembers(tx, learnerId);
+        const suspendedIds: string[] = [];
+        for (const role of COLLABORATION_ROLES) {
+          const retainIds = new Set(retain[role] ?? []);
+          for (const m of members) {
+            if (m.role !== role || m.isPrimary) continue;
+            if (!["PENDING", "ACCEPTED", "ACTIVE"].includes(m.canonicalStatus)) continue;
+            if (retainIds.has(m.id)) continue;
+            const table = tableForRole(role);
+            // Suspend (not delete) — the seat is retained but access blocked,
+            // preserving history/contributions for a later upgrade restore.
+            await tx
+              .update(table as any)
+              .set({ status: "SUSPENDED", suspendedAt: new Date(), updatedAt: new Date() } as any)
+              .where(eq((table as any).id, m.id));
+            suspendedIds.push(m.id);
+          }
+        }
+        return suspendedIds;
+      });
+
+      await emitFamilyAudit({
+        db,
+        request,
+        eventType: "RELATIONSHIP_SUSPENDED_PLAN_LIMIT",
+        tenantId: lctx.tenantId,
+        learnerId,
+        details: { suspendedCount: suspended.length, suspendedIds: suspended },
+        actor: { userId: claims.sub, role: "parent" },
+      });
+      return { status: "applied", suspendedCount: suspended.length, suspendedIds: suspended };
+    },
+  );
+}

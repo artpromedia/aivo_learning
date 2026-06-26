@@ -1,8 +1,90 @@
-import { pgTable, uuid, varchar, timestamp, text, jsonb, boolean, index } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  uuid,
+  varchar,
+  timestamp,
+  text,
+  jsonb,
+  boolean,
+  index,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { learners } from "./learners.js";
 import { users } from "./users.js";
 import { tenants } from "./tenants.js";
 import { classrooms } from "./district.js";
+
+/**
+ * Canonical per-learner PARENT relationship (primary + co-parents).
+ *
+ * Previously the only parent link was `learners.parent_id` (a single primary
+ * guardian), which left co-parents in a web-only model and made the parent
+ * seat uncounted. This table is the authoritative parent seat ledger: the
+ * primary parent is backfilled here (`is_primary = true`, `source =
+ * 'primary_parent'`) and always counts toward the plan's parent limit; any
+ * additional parent/guardian is a `family_invitation` row.
+ *
+ * A co-parent receiving a parent seat does NOT thereby become the Stripe
+ * customer, family-account owner, subscription owner, or gain billing /
+ * account-transfer / family-deletion rights — those are tracked separately
+ * (subscriptions / account ownership) and are never implied by a row here.
+ * `permission_profile` carries only delegated learner-management capabilities.
+ */
+export const learnerParents = pgTable(
+  "learner_parents",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id)
+      .notNull(),
+    learnerId: uuid("learner_id")
+      .references(() => learners.id)
+      .notNull(),
+    // The user this parent seat authorizes. Null until an invited co-parent
+    // accepts; always set for the backfilled primary parent.
+    userId: uuid("user_id").references(() => users.id),
+    parentEmail: varchar("parent_email", { length: 255 }),
+    // The subscribing / primary guardian occupies the first parent seat.
+    isPrimary: boolean("is_primary").default(false).notNull(),
+    // 'primary_parent' | 'family_invitation' (mirrors RelationshipSource).
+    source: varchar("source", { length: 24 }).default("family_invitation").notNull(),
+    // Canonical status: PENDING | ACCEPTED | ACTIVE | SUSPENDED | DECLINED
+    // | EXPIRED | CANCELLED | REVOKED | REMOVED.
+    status: varchar("status", { length: 24 }).default("PENDING").notNull(),
+    invitedBy: uuid("invited_by").references(() => users.id),
+    // Delegated learner-management capabilities for a co-parent. NEVER billing
+    // ownership / account transfer / family deletion (those stay explicit).
+    permissionProfile: jsonb("permission_profile").default({}),
+    // Whether this relationship counts toward the plan parent limit. Primary +
+    // co-parents do; an org-provisioned parent record would not.
+    countsTowardPlan: boolean("counts_toward_plan").default(true).notNull(),
+    planIdAtCreation: varchar("plan_id_at_creation", { length: 20 }),
+    enterpriseContractId: uuid("enterprise_contract_id"),
+    // SEC (invite hardening): single-use invite token (sha256 hash) + TTL.
+    tokenHash: varchar("token_hash", { length: 128 }),
+    invitedAt: timestamp("invited_at").defaultNow().notNull(),
+    acceptedAt: timestamp("accepted_at"),
+    suspendedAt: timestamp("suspended_at"),
+    revokedAt: timestamp("revoked_at"),
+    expiresAt: timestamp("expires_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("idx_learner_parents_learner").on(table.learnerId),
+    index("idx_learner_parents_user").on(table.userId),
+    index("idx_learner_parents_tenant_status").on(table.tenantId, table.status),
+    // Exactly one seat-holding primary parent per learner.
+    uniqueIndex("uniq_learner_parents_primary")
+      .on(table.learnerId)
+      .where(sql`is_primary = true and status in ('PENDING','ACCEPTED','ACTIVE','SUSPENDED')`),
+    // A given user holds at most one active parent seat per learner.
+    uniqueIndex("uniq_learner_parents_user_active")
+      .on(table.learnerId, table.userId)
+      .where(sql`user_id is not null and status in ('PENDING','ACCEPTED','ACTIVE','SUSPENDED')`),
+  ],
+);
 
 export const learnerTeachers = pgTable("learner_teachers", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -43,6 +125,16 @@ export const learnerTeachers = pgTable("learner_teachers", {
   // stamps last-sent on success (7-day cap) and skips opted-out members.
   contributionNudgeLastSentAt: timestamp("contribution_nudge_last_sent_at"),
   contributionNudgeOptOut: boolean("contribution_nudge_opt_out").default(false).notNull(),
+  // Per-learner seat accounting (canonical collaboration model). `counts_toward_plan`
+  // is the authoritative "does this row occupy a consumer seat" flag — a district/
+  // school relationship sets it false so it never consumes a Pro/Premium seat. The
+  // plan id is stamped at creation for historical interpretation; suspended/revoked
+  // timestamps drive the canonical status lifecycle.
+  countsTowardPlan: boolean("counts_toward_plan").default(true).notNull(),
+  planIdAtCreation: varchar("plan_id_at_creation", { length: 20 }),
+  enterpriseContractId: uuid("enterprise_contract_id"),
+  suspendedAt: timestamp("suspended_at"),
+  revokedAt: timestamp("revoked_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -71,6 +163,16 @@ export const learnerCaregivers = pgTable("learner_caregivers", {
   // Sprint C-08: invite-reminder latch + opt-out (see learner_teachers).
   contributionNudgeLastSentAt: timestamp("contribution_nudge_last_sent_at"),
   contributionNudgeOptOut: boolean("contribution_nudge_opt_out").default(false).notNull(),
+  // SEC (RBAC invariant): how this caregiver↔learner link was created.
+  // 'parent_invited' is family-managed (consumes a consumer seat); a future
+  // org-provisioned caregiver would be 'district'/'school' and not consume one.
+  source: varchar("source", { length: 24 }).default("parent_invited").notNull(),
+  // Per-learner seat accounting (see learner_teachers).
+  countsTowardPlan: boolean("counts_toward_plan").default(true).notNull(),
+  planIdAtCreation: varchar("plan_id_at_creation", { length: 20 }),
+  enterpriseContractId: uuid("enterprise_contract_id"),
+  suspendedAt: timestamp("suspended_at"),
+  revokedAt: timestamp("revoked_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -104,6 +206,17 @@ export const learnerTherapists = pgTable("learner_therapists", {
   // Sprint C-08: invite-reminder latch + opt-out (see learner_teachers).
   contributionNudgeLastSentAt: timestamp("contribution_nudge_last_sent_at"),
   contributionNudgeOptOut: boolean("contribution_nudge_opt_out").default(false).notNull(),
+  // SEC (RBAC invariant): how this therapist↔learner link was created.
+  // 'parent_invited' is a family-managed seat; a district/school caseload
+  // assignment is 'district'/'school' and is governed by the contract, never
+  // consuming a consumer therapist seat.
+  source: varchar("source", { length: 24 }).default("parent_invited").notNull(),
+  // Per-learner seat accounting (see learner_teachers).
+  countsTowardPlan: boolean("counts_toward_plan").default(true).notNull(),
+  planIdAtCreation: varchar("plan_id_at_creation", { length: 20 }),
+  enterpriseContractId: uuid("enterprise_contract_id"),
+  suspendedAt: timestamp("suspended_at"),
+  revokedAt: timestamp("revoked_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -223,3 +336,6 @@ export const collaborationInvites = pgTable("collaboration_invites", {
   expiresAt: timestamp("expires_at").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+export type LearnerParent = typeof learnerParents.$inferSelect;
+export type LearnerParentInsert = typeof learnerParents.$inferInsert;
