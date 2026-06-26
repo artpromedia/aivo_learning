@@ -182,17 +182,18 @@ jobs:
           sbom: true
           provenance: mode=max
 
+      - name: Install Trivy
+        uses: ./.github/actions/setup-trivy
+
       # Fail-closed CRITICAL gate for EVERY component. ignore-unfixed avoids
       # blocking on CVEs with no available patch; a fixable CRITICAL fails the leg.
       - name: Scan image for CRITICAL vulnerabilities (blocking)
-        uses: aquasecurity/trivy-action@v0.28.0
-        with:
-          image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/${{ matrix.component.image }}@${{ steps.build.outputs.digest }}
-          format: sarif
-          output: trivy-${{ matrix.component.name }}.sarif
-          severity: CRITICAL
-          ignore-unfixed: true
-          exit-code: "1"
+        env:
+          IMAGE_REF: ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/${{ matrix.component.image }}@${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 \
+            --format sarif --output "trivy-${{ matrix.component.name }}.sarif" "${IMAGE_REF}"
 
       - name: Upload Trivy SARIF
         if: ${{ !cancelled() }}

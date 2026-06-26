@@ -1,0 +1,30 @@
+name: setup-trivy
+description: >-
+  Install a pinned Trivy CLI directly from the official GitHub release tarball.
+  Deliberately avoids aquasecurity/trivy-action, whose releases pin an internal
+  aquasecurity/setup-trivy sub-action by tag — those tags have been deleted
+  upstream (e.g. setup-trivy@v0.2.1), which breaks action resolution at
+  "Prepare all required actions". A direct tarball install has no nested action
+  dependency and is fully reproducible.
+
+inputs:
+  version:
+    description: "Trivy CLI version (without the leading 'v')."
+    required: false
+    default: "0.71.2"
+
+runs:
+  using: composite
+  steps:
+    - name: Install Trivy ${{ inputs.version }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        ver="${{ inputs.version }}"
+        url="https://github.com/aquasecurity/trivy/releases/download/v${ver}/trivy_${ver}_Linux-64bit.tar.gz"
+        echo "Installing Trivy ${ver} from ${url}"
+        curl -sSfL "${url}" -o /tmp/trivy.tgz
+        tar -xzf /tmp/trivy.tgz -C /tmp trivy
+        sudo mv /tmp/trivy /usr/local/bin/trivy
+        rm -f /tmp/trivy.tgz
+        trivy --version
