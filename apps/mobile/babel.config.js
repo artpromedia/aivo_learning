@@ -14,6 +14,10 @@ module.exports = function babelConfig(api) {
             "@messages": "../../apps/web/messages",
             "@assets": "../../apps/web/public/assets",
             "@mobile": "./src",
+            // Canonical locale registry (zero-dependency source) — the same single source of
+            // truth the web app and backend services consume, aliased to source so Metro
+            // transpiles it like any other app file (mirrors the @messages pattern).
+            "@aivo/i18n-contract": "../../packages/i18n-contract/src/index",
           },
           extensions: [".ts", ".tsx", ".js", ".jsx", ".json", ".png", ".jpg"],
         },

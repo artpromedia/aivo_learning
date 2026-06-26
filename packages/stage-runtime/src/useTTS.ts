@@ -8,6 +8,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SensoryAdaptations } from "@aivo/stage-ui";
+import { TTS_BCP47 } from "@aivo/i18n-contract";
 
 const TUTOR_VOICE_PREFS: Record<string, { pitch: number; rate: number; lang: string }> = {
   nova: { pitch: 1.1, rate: 0.95, lang: "en-US" },
@@ -28,21 +29,11 @@ const TUTOR_VOICE_PREFS: Record<string, { pitch: number; rate: number; lang: str
 
 /**
  * Map a base locale (or full BCP-47 tag) to the BCP-47 voice locale used by
- * the browser SpeechSynthesis API. Covers the locales advertised by the
- * web app's i18n config.
+ * the browser SpeechSynthesis API. Sourced from the canonical locale registry
+ * (`@aivo/i18n-contract` `TTS_BCP47`) so the voice tags can never drift from the
+ * languages the platform actually ships.
  */
-const LOCALE_TO_BCP47: Record<string, string> = {
-  en: "en-US",
-  es: "es-ES",
-  fr: "fr-FR",
-  de: "de-DE",
-  pt: "pt-BR",
-  zh: "zh-CN",
-  ja: "ja-JP",
-  ko: "ko-KR",
-  ar: "ar-SA",
-  hi: "hi-IN",
-};
+const LOCALE_TO_BCP47: Record<string, string> = TTS_BCP47;
 
 function resolveVoiceLang(locale: string | undefined, fallback: string): string {
   if (!locale) return fallback;

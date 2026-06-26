@@ -1,0 +1,674 @@
+/**
+ * @aivo/i18n-contract — the canonical internationalization contract for AIVO Learning.
+ *
+ * This is the SINGLE SOURCE OF TRUTH for which languages the platform ships and how every
+ * app/service must reason about them. Before this package, the locale list, native names,
+ * writing direction, BCP-47 region maps, RTL set, cookie key, and language-name maps were
+ * each duplicated across apps/web, apps/help-center, the build-time translation scripts,
+ * services/i18n-svc, packages/stage-runtime, the brain directive layer, and the Python
+ * ai-svc — eight copies that silently drifted. Everything now derives from `LOCALES` below.
+ *
+ * Design rules (mirrors @aivo/accessibility-contract):
+ *   • This `index` entry is ZERO-dependency so React Native (apps/mobile) and lean Node
+ *     services can import it freely. Intl-based formatting lives in `./format`; Zod
+ *     validation lives in `./schema`; `../locales.json` mirrors this file for Python.
+ *   • Runtime adapters may differ by app (next-intl on the web, an ICU-lite shim on mobile,
+ *     Fastify handlers in services) but they all consume THIS registry and contract.
+ *   • `zh` is resolved explicitly as **Simplified Chinese** (zh-Hans / zh-CN). Regional
+ *     variants are normalized here (e.g. zh-TW → zh, pt-PT → pt, es-MX → es) rather than
+ *     silently collapsed at the call site — see `normalizeToSupported`.
+ */
+
+/* ============================================================================
+ * 1. Supported-locale registry
+ * ==========================================================================*/
+
+/** The customer-facing locales AIVO ships, base (two-letter) codes. Order is display order. */
+export const SUPPORTED_LOCALES = [
+  "en",
+  "es",
+  "fr",
+  "de",
+  "pt",
+  "zh",
+  "ja",
+  "ko",
+  "ar",
+  "hi",
+] as const;
+
+export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
+
+/** The source/fallback locale. English is the authored source of truth for every catalog. */
+export const DEFAULT_LOCALE: SupportedLocale = "en";
+
+/** Customer-availability of a locale as a product. Distinct from per-key review status
+ *  (see {@link TRANSLATION_REVIEW_STATUSES}) and per-surface completeness (the audit matrix). */
+export type LocaleAvailability = "active" | "beta" | "inactive";
+
+/** Writing direction. `ar` ships RTL today; every other supported locale is LTR. */
+export type Direction = "ltr" | "rtl";
+
+/**
+ * The canonical definition of one supported locale. This is the interface the platform
+ * brief specifies; every field is populated for all ten locales in {@link LOCALES}.
+ */
+export interface LocaleDefinition {
+  /** Base two-letter id used in URLs, cookies, filenames, and as the catalog key. */
+  id: SupportedLocale;
+  /** The language named in its own language (endonym), shown in the language switcher. */
+  nativeName: string;
+  /** The language named in English, used in AI prompts and admin tooling. */
+  englishName: string;
+  /** Writing direction for layout (`dir` attribute, I18nManager, logical CSS). */
+  direction: Direction;
+  /** Locale to fall back to when a key is missing. Every locale falls back to English. */
+  fallbackLocale: SupportedLocale;
+  /** BCP-47 tag for `Intl.DateTimeFormat` — region-qualified where the region matters. */
+  dateLocale: string;
+  /** BCP-47 tag for `Intl.NumberFormat`. */
+  numberLocale: string;
+  /** BCP-47 tag for `Intl.PluralRules` (drives ICU plural categories). */
+  pluralRulesLocale: string;
+  /** Optional default IANA time zone. Intentionally unset: time zone is a user/org property,
+   *  not a language property — a Spanish speaker may live in Madrid, Mexico City, or Manila.
+   *  Apps resolve the time zone from the user/org, never from the UI locale. */
+  defaultTimeZone?: string;
+  /** Whether the locale is offered to customers. All ten are `active` today. */
+  translationStatus: LocaleAvailability;
+}
+
+/**
+ * The registry. Keyed by {@link SupportedLocale}. Frozen so no consumer can mutate the
+ * shared truth at runtime.
+ *
+ * `dateLocale`/`numberLocale` are region-qualified (e.g. `pt-BR`, `zh-CN`, `hi-IN`) because
+ * separators, digit grouping, and calendars differ by region; `pluralRulesLocale` stays at
+ * the base code because CLDR plural categories are language-level. `ar` keeps the base code
+ * for number formatting so Eastern-Arabic vs. Western digit shaping is a deliberate per-surface
+ * choice (see `./format` `withLatinDigits`) rather than an accident of the region tag.
+ */
+export const LOCALES: Readonly<Record<SupportedLocale, LocaleDefinition>> = Object.freeze({
+  en: {
+    id: "en",
+    nativeName: "English",
+    englishName: "English",
+    direction: "ltr",
+    fallbackLocale: "en",
+    dateLocale: "en-US",
+    numberLocale: "en-US",
+    pluralRulesLocale: "en",
+    translationStatus: "active",
+  },
+  es: {
+    id: "es",
+    nativeName: "Español",
+    englishName: "Spanish",
+    direction: "ltr",
+    fallbackLocale: "en",
+    dateLocale: "es-ES",
+    numberLocale: "es-ES",
+    pluralRulesLocale: "es",
+    translationStatus: "active",
+  },
+  fr: {
+    id: "fr",
+    nativeName: "Français",
+    englishName: "French",
+    direction: "ltr",
+    fallbackLocale: "en",
+    dateLocale: "fr-FR",
+    numberLocale: "fr-FR",
+    pluralRulesLocale: "fr",
+    translationStatus: "active",
+  },
+  de: {
+    id: "de",
+    nativeName: "Deutsch",
+    englishName: "German",
+    direction: "ltr",
+    fallbackLocale: "en",
+    dateLocale: "de-DE",
+    numberLocale: "de-DE",
+    pluralRulesLocale: "de",
+    translationStatus: "active",
+  },
+  pt: {
+    id: "pt",
+    nativeName: "Português",
+    englishName: "Portuguese",
+    direction: "ltr",
+    fallbackLocale: "en",
+    dateLocale: "pt-BR",
+    numberLocale: "pt-BR",
+    pluralRulesLocale: "pt",
+    translationStatus: "active",
+  },
+  zh: {
+    // Simplified Chinese. Traditional (zh-TW/zh-Hant) is NOT a separate shipped locale today;
+    // it normalizes to `zh`. If Traditional is ever shipped it gets its own definition.
+    id: "zh",
+    nativeName: "中文",
+    englishName: "Chinese (Simplified)",
+    direction: "ltr",
+    fallbackLocale: "en",
+    dateLocale: "zh-CN",
+    numberLocale: "zh-CN",
+    pluralRulesLocale: "zh",
+    translationStatus: "active",
+  },
+  ja: {
+    id: "ja",
+    nativeName: "日本語",
+    englishName: "Japanese",
+    direction: "ltr",
+    fallbackLocale: "en",
+    dateLocale: "ja-JP",
+    numberLocale: "ja-JP",
+    pluralRulesLocale: "ja",
+    translationStatus: "active",
+  },
+  ko: {
+    id: "ko",
+    nativeName: "한국어",
+    englishName: "Korean",
+    direction: "ltr",
+    fallbackLocale: "en",
+    dateLocale: "ko-KR",
+    numberLocale: "ko-KR",
+    pluralRulesLocale: "ko",
+    translationStatus: "active",
+  },
+  ar: {
+    id: "ar",
+    nativeName: "العربية",
+    englishName: "Arabic",
+    direction: "rtl",
+    fallbackLocale: "en",
+    dateLocale: "ar",
+    numberLocale: "ar",
+    pluralRulesLocale: "ar",
+    translationStatus: "active",
+  },
+  hi: {
+    id: "hi",
+    nativeName: "हिन्दी",
+    englishName: "Hindi",
+    direction: "ltr",
+    fallbackLocale: "en",
+    dateLocale: "hi-IN",
+    numberLocale: "hi-IN",
+    pluralRulesLocale: "hi",
+    translationStatus: "active",
+  },
+});
+
+/** The registry as an ordered array (display order). */
+export const LOCALE_LIST: readonly LocaleDefinition[] = SUPPORTED_LOCALES.map((id) => LOCALES[id]);
+
+/** Endonyms (native names), keyed by id — preserves the existing `localeNames` shape. */
+export const LOCALE_NATIVE_NAMES: Readonly<Record<SupportedLocale, string>> = Object.freeze(
+  Object.fromEntries(SUPPORTED_LOCALES.map((id) => [id, LOCALES[id].nativeName])) as Record<
+    SupportedLocale,
+    string
+  >,
+);
+
+/** English names, keyed by id — preserves the existing `LANGUAGE_NAMES` shape (TS + Python). */
+export const LOCALE_ENGLISH_NAMES: Readonly<Record<SupportedLocale, string>> = Object.freeze(
+  Object.fromEntries(SUPPORTED_LOCALES.map((id) => [id, LOCALES[id].englishName])) as Record<
+    SupportedLocale,
+    string
+  >,
+);
+
+/* ============================================================================
+ * 2. Validation, direction, fallback, BCP-47 normalization
+ * ==========================================================================*/
+
+/** Type guard: is `value` exactly one of the supported base codes? */
+export function isSupportedLocale(value: unknown): value is SupportedLocale {
+  return typeof value === "string" && (SUPPORTED_LOCALES as readonly string[]).includes(value);
+}
+
+/** The definition for a supported locale, or `undefined` for anything else. */
+export function getLocaleDefinition(value: unknown): LocaleDefinition | undefined {
+  return isSupportedLocale(value) ? LOCALES[value] : undefined;
+}
+
+/**
+ * RTL scripts recognized by the platform. `ar` ships today; the rest are recognized so that
+ * an unknown/future RTL locale still lays out correctly if it ever reaches `dirForLocale`.
+ */
+export const RTL_SCRIPT_LOCALES: ReadonlySet<string> = new Set([
+  "ar",
+  "he",
+  "fa",
+  "ur",
+  "ps",
+  "sd",
+  "yi",
+  "dv",
+]);
+
+/** Is this locale (supported or not) written right-to-left? Tolerant of region suffixes. */
+export function isRTL(locale: string | null | undefined): boolean {
+  const primary = (locale ?? "").split(/[-_]/)[0]?.toLowerCase() ?? "";
+  const def = getLocaleDefinition(primary);
+  if (def) return def.direction === "rtl";
+  return RTL_SCRIPT_LOCALES.has(primary);
+}
+
+/** Writing direction for any locale string. Null-safe. */
+export function dirForLocale(locale: string | null | undefined): Direction {
+  return isRTL(locale) ? "rtl" : "ltr";
+}
+
+/**
+ * The fallback chain for a locale, most-specific first, always ending in the default.
+ * e.g. `fallbackChain("fr")` → `["fr", "en"]`. Used by message loaders to resolve a key.
+ */
+export function fallbackChain(locale: SupportedLocale): SupportedLocale[] {
+  const chain: SupportedLocale[] = [];
+  const seen = new Set<SupportedLocale>();
+  let cur: SupportedLocale | undefined = locale;
+  while (cur !== undefined && !seen.has(cur)) {
+    chain.push(cur);
+    seen.add(cur);
+    const fb: SupportedLocale = LOCALES[cur].fallbackLocale;
+    cur = fb === cur ? undefined : fb;
+  }
+  if (!chain.includes(DEFAULT_LOCALE)) chain.push(DEFAULT_LOCALE);
+  return chain;
+}
+
+/**
+ * Normalize an arbitrary BCP-47 / Accept-Language-ish tag to a supported base locale, or
+ * `null` if unsupported. Handles case, `_`/`-` separators, script + region subtags, and the
+ * regional variants the brief calls out explicitly:
+ *   zh-CN/zh-Hans → zh · zh-TW/zh-Hant → zh · pt-BR/pt-PT → pt · es-MX/es-ES/es-419 → es
+ * Returns the base code only — AIVO ships one catalog per language today.
+ */
+export function normalizeToSupported(raw: string | null | undefined): SupportedLocale | null {
+  if (!raw) return null;
+  const base = raw.trim().toLowerCase().replace(/_/g, "-").split("-")[0] ?? "";
+  return isSupportedLocale(base) ? base : null;
+}
+
+/** Like {@link normalizeToSupported} but always returns a locale ({@link DEFAULT_LOCALE} fallback). */
+export function coerceToSupported(raw: string | null | undefined): SupportedLocale {
+  return normalizeToSupported(raw) ?? DEFAULT_LOCALE;
+}
+
+/* ============================================================================
+ * 3. Persistence + negotiation
+ * ==========================================================================*/
+
+/** Cookie that stores the chosen UI locale (web). */
+export const LOCALE_COOKIE = "aivo_locale";
+/** AsyncStorage / device-storage key that stores the chosen UI locale (mobile). */
+export const LOCALE_STORAGE_KEY = "aivo_locale";
+/** Request header the web middleware sets when a `/<locale>` URL is rewritten. */
+export const LOCALE_HEADER = "x-aivo-locale";
+/** Max-age for the locale cookie: one year. */
+export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+
+/**
+ * Parse an `Accept-Language` header and return the first supported locale, honoring quality
+ * weights. Returns `null` if none of the offered languages is supported.
+ */
+export function negotiateAcceptLanguage(header: string | null | undefined): SupportedLocale | null {
+  if (!header) return null;
+  const ranked = header
+    .split(",")
+    .map((part) => {
+      const [tag, ...params] = part.trim().split(";");
+      const q = params
+        .map((p) => p.trim())
+        .find((p) => p.startsWith("q="))
+        ?.slice(2);
+      const weight = q === undefined ? 1 : Number.parseFloat(q);
+      return { tag: (tag ?? "").trim(), q: Number.isFinite(weight) ? weight : 0 };
+    })
+    .filter((r) => r.tag && r.q > 0)
+    .sort((a, b) => b.q - a.q);
+  for (const { tag } of ranked) {
+    const match = normalizeToSupported(tag);
+    if (match) return match;
+  }
+  return null;
+}
+
+/**
+ * Inputs to locale resolution, in the precedence order the brief mandates. Every field is
+ * optional; the first one that resolves to a supported locale wins.
+ */
+export interface LocaleResolutionInput {
+  /** 1. Explicit per-request choice (URL `/<locale>` → header). Highest priority. */
+  explicit?: string | null;
+  /** 2. The authenticated user's saved UI-locale preference. */
+  userPreference?: string | null;
+  /** 3. Tenant/organization default — applied only when the user has expressed no preference. */
+  orgDefault?: string | null;
+  /** 4. Locale cookie (web) or device-stored preference (mobile). */
+  cookie?: string | null;
+  /** 5. `Accept-Language` header (web) or device locale (mobile). */
+  acceptLanguage?: string | null;
+}
+
+/** Where a resolved locale came from — emit this as a metric (see the observability brief). */
+export type LocaleSource =
+  | "explicit"
+  | "userPreference"
+  | "orgDefault"
+  | "cookie"
+  | "acceptLanguage"
+  | "default";
+
+export interface ResolvedLocale {
+  locale: SupportedLocale;
+  source: LocaleSource;
+}
+
+/**
+ * Resolve the active UI locale by the canonical precedence:
+ *   explicit → user preference → org default → cookie/device → Accept-Language → English.
+ *
+ * Note an org default never overrides an explicit user preference — it only fills the gap
+ * when the user has none (the brief's governance rule).
+ */
+export function resolveLocale(input: LocaleResolutionInput): ResolvedLocale {
+  const order: Array<[LocaleSource, string | null | undefined]> = [
+    ["explicit", input.explicit],
+    ["userPreference", input.userPreference],
+    ["orgDefault", input.orgDefault],
+    ["cookie", input.cookie],
+  ];
+  for (const [source, value] of order) {
+    const match = normalizeToSupported(value);
+    if (match) return { locale: match, source };
+  }
+  const negotiated = negotiateAcceptLanguage(input.acceptLanguage);
+  if (negotiated) return { locale: negotiated, source: "acceptLanguage" };
+  return { locale: DEFAULT_LOCALE, source: "default" };
+}
+
+/* ============================================================================
+ * 4. SEO / platform locale tags (preserve existing app behavior)
+ * ==========================================================================*/
+
+/** OpenGraph `og:locale` value per locale (language_TERRITORY). */
+export const OG_LOCALE: Readonly<Record<SupportedLocale, string>> = Object.freeze({
+  en: "en_US",
+  es: "es_ES",
+  fr: "fr_FR",
+  de: "de_DE",
+  pt: "pt_BR",
+  zh: "zh_CN",
+  ja: "ja_JP",
+  ko: "ko_KR",
+  ar: "ar_AR",
+  hi: "hi_IN",
+});
+
+/** BCP-47 `hreflang` per locale (script/region-qualified where it matters for SEO). */
+export const HREFLANG: Readonly<Record<SupportedLocale, string>> = Object.freeze({
+  en: "en",
+  es: "es",
+  fr: "fr",
+  de: "de",
+  pt: "pt-BR",
+  zh: "zh-Hans",
+  ja: "ja",
+  ko: "ko",
+  ar: "ar",
+  hi: "hi",
+});
+
+/** BCP-47 voice/speech-synthesis tag per locale (Web Speech API, mobile TTS). */
+export const TTS_BCP47: Readonly<Record<SupportedLocale, string>> = Object.freeze({
+  en: "en-US",
+  es: "es-ES",
+  fr: "fr-FR",
+  de: "de-DE",
+  pt: "pt-BR",
+  zh: "zh-CN",
+  ja: "ja-JP",
+  ko: "ko-KR",
+  ar: "ar-SA",
+  hi: "hi-IN",
+});
+
+/* ============================================================================
+ * 5. Namespace manifest
+ * ==========================================================================*/
+
+/** Top-level message namespaces in the shared web catalog (apps/web/messages/*.json). */
+export const WEB_NAMESPACES = [
+  "common",
+  "auth",
+  "onboarding",
+  "parent",
+  "learner",
+  "homeworkHelper",
+  "tutors",
+  "teacher",
+  "therapist",
+  "caregiver",
+  "team",
+  "admin",
+  "marketing",
+  "mobile",
+  "iep",
+  "progress",
+  "integrations",
+  "trust",
+  "content",
+  "brain",
+  "demo",
+] as const;
+
+/** Top-level message namespaces in the help-center catalog (apps/help-center/messages/*.json). */
+export const HELP_CENTER_NAMESPACES = ["help"] as const;
+
+export type WebNamespace = (typeof WEB_NAMESPACES)[number];
+export type HelpCenterNamespace = (typeof HELP_CENTER_NAMESPACES)[number];
+
+/** Tone-critical, human-facing namespaces — read by children or the public brand voice.
+ *  The translation pipeline routes these to the strongest model and prioritizes human review. */
+export const TONE_CRITICAL_NAMESPACES: ReadonlySet<string> = new Set([
+  "learner",
+  "marketing",
+  "mobile",
+  "onboarding",
+  "auth",
+  "common",
+  "homeworkHelper",
+]);
+
+/** Which app owns which catalog + namespaces. Drives the audit inventory. */
+export const NAMESPACE_MANIFEST = Object.freeze({
+  "apps/web": { catalog: "apps/web/messages", namespaces: WEB_NAMESPACES },
+  "apps/mobile": { catalog: "apps/web/messages", namespaces: ["mobile", "common", "auth"] },
+  "apps/help-center": {
+    catalog: "apps/help-center/messages",
+    namespaces: HELP_CENTER_NAMESPACES,
+  },
+} as const);
+
+/* ============================================================================
+ * 6. Approved non-translatable terminology (glossary)
+ * ==========================================================================*/
+
+/**
+ * Low-ambiguity brand + domain tokens that MUST survive a translation verbatim. Hard-checked
+ * by the translation gate (a violation drops the key → English fallback). Keep this list
+ * narrow and reviewed — it is the "approved non-translatable terminology" the brief requires.
+ */
+export const DO_NOT_TRANSLATE: readonly string[] = [
+  "AIVO Learning",
+  "AIVO Admin",
+  "AIVO",
+  "IEP",
+  "504",
+  "SSO",
+  "SCIM",
+  "SIS",
+  "PIN",
+  "AAC",
+  "COPPA",
+  "FERPA",
+];
+
+/** Tutor + product proper names. Translate a tutor's domain/description/copy, never the name
+ *  (unless product policy explicitly localizes it). These double as ordinary words, so they
+ *  are a model hint, not a hard substring gate. */
+export const TUTOR_NAMES: readonly string[] = [
+  "Nova",
+  "Sage",
+  "Spark",
+  "Chrono",
+  "Pixel",
+  "Echo",
+  "Harmony",
+  "Atlas",
+  "Cadence",
+  "Vigor",
+  "Lingua",
+  "Forge",
+  "Compass",
+  "Muse",
+];
+
+/** Brand/character names that are also ordinary words ("Cloud" the mascot). Hint, not gate. */
+export const PROPER_NOUNS: readonly string[] = ["AIVO", "Cloud", ...TUTOR_NAMES];
+
+/** Case-sensitive, word-boundary-aware containment (so "PIN" ≠ "shipping", "AIVO" matches "AIVOに"). */
+function containsTerm(text: string, term: string): boolean {
+  if (/^[\w ]+$/.test(term)) {
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(?<!\\w)${escaped}(?!\\w)`).test(text);
+  }
+  return text.includes(term);
+}
+
+/** DO_NOT_TRANSLATE terms present in `source` but missing from `candidate`. Empty = clean. */
+export function glossaryViolations(source: string, candidate: string): string[] {
+  return DO_NOT_TRANSLATE.filter(
+    (term) => containsTerm(source, term) && !containsTerm(candidate, term),
+  );
+}
+
+/* ============================================================================
+ * 7. Distinct language contexts
+ * ==========================================================================*/
+
+/**
+ * AIVO must never model "language" as one global field. These are the distinct contexts a
+ * single session can mix — e.g. a Spanish-UI parent reads an English-instructed learner's
+ * French (Lingua) lesson and still gets their upgrade email in Spanish.
+ */
+export const LANGUAGE_CONTEXTS = [
+  "uiLocale",
+  "instructionalLanguage",
+  "curriculumLanguage",
+  "targetLanguage",
+  "parentNotificationLocale",
+  "teacherLocale",
+  "caregiverLocale",
+  "therapistLocale",
+  "organizationDefaultLocale",
+  "helpCenterLocale",
+  "documentExportLocale",
+  "originalFreeTextLocale",
+] as const;
+export type LanguageContext = (typeof LANGUAGE_CONTEXTS)[number];
+
+/** A user's own language preferences. `uiLocale` is required; the rest default to it. */
+export interface UserLanguagePreferences {
+  uiLocale: SupportedLocale;
+  /** Locale for emails/SMS/push to this user. Defaults to `uiLocale` when unset. */
+  notificationLocale?: SupportedLocale;
+  /** Preferred locale for content this user consumes (reports, articles). */
+  preferredContentLocale?: SupportedLocale;
+}
+
+/**
+ * A learner's language context. These are NOT `SupportedLocale`-constrained on purpose:
+ * a world-language lesson can target a language AIVO's UI does not ship, and instructional
+ * language is an open pedagogical value. Keep them as free language tags, validated elsewhere.
+ */
+export interface LearnerLanguageContext {
+  /** Language a subject is taught in (e.g. math taught in English to a Spanish-UI learner). */
+  instructionalLanguage: string;
+  /** Language used to communicate with the learner (hints, encouragement). */
+  communicationLanguage?: string;
+  /** Language a scored assessment is administered in. */
+  assessmentLanguage?: string;
+  /** Language of the curriculum content. */
+  curriculumLanguage?: string;
+  /** The language being taught in a world-language lesson (Lingua) — its examples stay verbatim. */
+  targetLanguage?: string;
+}
+
+/** Organization/tenant language policy. */
+export interface OrganizationLanguagePolicy {
+  defaultLocale: SupportedLocale;
+  allowedLocales: SupportedLocale[];
+  fallbackLocale: SupportedLocale;
+}
+
+/** Resolve a user's notification locale (explicit preference, else UI locale). */
+export function notificationLocaleFor(prefs: UserLanguagePreferences): SupportedLocale {
+  return prefs.notificationLocale ?? prefs.uiLocale;
+}
+
+/* ============================================================================
+ * 8. Translation-key + review-workflow types
+ * ==========================================================================*/
+
+/** Per-key translation review status (the governance workflow, §6/§16 of the brief). */
+export const TRANSLATION_REVIEW_STATUSES = [
+  "missing",
+  "machine_draft",
+  "human_review",
+  "approved",
+  "published",
+  "needs_revision",
+] as const;
+export type TranslationReviewStatus = (typeof TRANSLATION_REVIEW_STATUSES)[number];
+
+/** Content classes that REQUIRE human review before publish (the brief's sensitive list). */
+export const HUMAN_REVIEW_REQUIRED_NAMESPACES: ReadonlySet<string> = new Set([
+  "auth",
+  "trust",
+  "iep",
+  "brain",
+  "marketing",
+]);
+
+/** A flat translation key, e.g. `parentAssessment.review.submitButton`. Semantic, not generic. */
+export type TranslationKey = string;
+
+/** Provenance the AI/tutor pipeline must stamp on every generated artifact (§13). */
+export interface LanguageProvenance {
+  requestedLocale: string;
+  generatedLocale: string;
+  sourceLocale: string;
+  translationApplied: boolean;
+  model?: string;
+  promptVersion?: string;
+}
+
+/* ============================================================================
+ * 9. Back-compat aliases (so existing imports keep working during migration)
+ * ==========================================================================*/
+
+/** Alias of {@link SUPPORTED_LOCALES} — matches the legacy `locales` export shape. */
+export const locales = SUPPORTED_LOCALES;
+/** Alias of {@link DEFAULT_LOCALE} — matches the legacy `defaultLocale` export. */
+export const defaultLocale = DEFAULT_LOCALE;
+/** Alias of {@link LOCALE_NATIVE_NAMES} — matches the legacy `localeNames` export. */
+export const localeNames = LOCALE_NATIVE_NAMES;
+/** Alias type — matches the legacy `Locale` type. */
+export type Locale = SupportedLocale;

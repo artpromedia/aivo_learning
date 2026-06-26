@@ -1,0 +1,48 @@
+{
+  "$schema": "AIVO Learning translation glossary",
+  "description": "Canonical terminology for AIVO localization. `doNotTranslate` and `tutorNames` are authoritative (sourced from @aivo/i18n-contract and hard-enforced by the MT gate). `domainTerms` is the human-review scaffold: each term carries its English definition, the review requirement, and a per-locale slot that translators fill — slots are intentionally empty (status `needs_review`) so no unreviewed copy is implied as approved.",
+  "supportedLocales": ["en", "es", "fr", "de", "pt", "zh", "ja", "ko", "ar", "hi"],
+  "reviewStatuses": ["missing", "machine_draft", "human_review", "approved", "published", "needs_revision"],
+  "doNotTranslate": {
+    "note": "Hard-checked: a translation that drops one of these survives in English (gate rejects the key).",
+    "terms": ["AIVO Learning", "AIVO Admin", "AIVO", "IEP", "504", "SSO", "SCIM", "SIS", "PIN", "AAC", "COPPA", "FERPA"]
+  },
+  "tutorNames": {
+    "note": "Proper names of the 14 tutors + brand characters. Translate a tutor's domain, descriptions, instructions, and supporting copy — never the name, unless product policy explicitly localizes it.",
+    "terms": ["Nova", "Sage", "Spark", "Chrono", "Pixel", "Echo", "Harmony", "Atlas", "Cadence", "Vigor", "Lingua", "Forge", "Compass", "Muse"],
+    "brandCharacters": ["AIVO", "Cloud"]
+  },
+  "domainTerms": [
+    { "key": "learner", "en": "Learner", "definition": "A child/student using AIVO. Prefer the warm product term over 'student' or 'user'.", "humanReviewRequired": false, "translations": {} },
+    { "key": "parent", "en": "Parent", "definition": "Primary caregiver account that creates and manages learners.", "humanReviewRequired": false, "translations": {} },
+    { "key": "caregiver", "en": "Caregiver", "definition": "Non-parent adult granted scoped access to a learner.", "humanReviewRequired": false, "translations": {} },
+    { "key": "teacher", "en": "Teacher", "definition": "Classroom educator with a roster/caseload.", "humanReviewRequired": false, "translations": {} },
+    { "key": "therapist", "en": "Therapist", "definition": "Clinical/therapeutic professional. Use locale-appropriate clinical register.", "humanReviewRequired": true, "translations": {} },
+    { "key": "schoolAdmin", "en": "School administrator", "definition": "Manages a single school.", "humanReviewRequired": false, "translations": {} },
+    { "key": "districtAdmin", "en": "District administrator", "definition": "Manages multiple schools/tenants.", "humanReviewRequired": false, "translations": {} },
+    { "key": "spedLead", "en": "SPED lead", "definition": "Special-education lead. Map to the locale's special-education terminology, not a literal gloss.", "humanReviewRequired": true, "translations": {} },
+    { "key": "assessment", "en": "Assessment", "definition": "A measured evaluation of a learner. Distinct from informal 'check-in'.", "humanReviewRequired": true, "translations": {} },
+    { "key": "baseline", "en": "Baseline", "definition": "The learner's initial calibrated profile.", "humanReviewRequired": true, "translations": {} },
+    { "key": "learningProfile", "en": "Learning profile", "definition": "The model of how a learner learns.", "humanReviewRequired": false, "translations": {} },
+    { "key": "brainClone", "en": "Brain Clone", "definition": "AIVO's learner model/visualization. 'Brain' + 'Clone' may localize; review tone for child-appropriateness.", "humanReviewRequired": true, "translations": {} },
+    { "key": "tutor", "en": "Tutor", "definition": "An AIVO AI tutor. The 14 proper names stay verbatim (see tutorNames).", "humanReviewRequired": false, "translations": {} },
+    { "key": "accommodation", "en": "Accommodation", "definition": "A disability accommodation. Use the locale's special-education/legal register.", "humanReviewRequired": true, "translations": {} },
+    { "key": "accessibility", "en": "Accessibility", "definition": "Accessibility support.", "humanReviewRequired": false, "translations": {} },
+    { "key": "aac", "en": "AAC", "definition": "Augmentative and Alternative Communication. Keep the acronym (do-not-translate).", "humanReviewRequired": true, "translations": {} },
+    { "key": "sensorySupport", "en": "Sensory support", "definition": "Sensory-regulation support.", "humanReviewRequired": true, "translations": {} },
+    { "key": "iep", "en": "IEP", "definition": "Individualized Education Program. Keep the acronym; the expansion may localize on first use.", "humanReviewRequired": true, "translations": {} },
+    { "key": "learningGoal", "en": "Learning goal", "definition": "A targeted objective.", "humanReviewRequired": false, "translations": {} },
+    { "key": "progress", "en": "Progress", "definition": "Advancement toward mastery.", "humanReviewRequired": false, "translations": {} },
+    { "key": "mastery", "en": "Mastery", "definition": "Demonstrated command of a skill.", "humanReviewRequired": false, "translations": {} },
+    { "key": "schoolTerm", "en": "School term", "definition": "An academic term/semester. Map to the locale's school-calendar term.", "humanReviewRequired": false, "translations": {} },
+    { "key": "holidayPreparation", "en": "Holiday preparation", "definition": "Seasonal learning bridge before a break.", "humanReviewRequired": false, "translations": {} },
+    { "key": "summerBridge", "en": "Summer bridge", "definition": "Summer continuity program. 'Summer' may be hemisphere-relative — review.", "humanReviewRequired": true, "translations": {} },
+    { "key": "subscription", "en": "Subscription", "definition": "Recurring paid plan.", "humanReviewRequired": true, "translations": {} },
+    { "key": "upgrade", "en": "Upgrade", "definition": "Move to a higher plan.", "humanReviewRequired": true, "translations": {} },
+    { "key": "invoice", "en": "Invoice", "definition": "Billing document.", "humanReviewRequired": true, "translations": {} },
+    { "key": "seat", "en": "Seat", "definition": "A licensed user slot. Avoid the literal 'chair' gloss.", "humanReviewRequired": true, "translations": {} },
+    { "key": "consent", "en": "Consent", "definition": "Legal/privacy consent. Use the locale's legal register.", "humanReviewRequired": true, "translations": {} },
+    { "key": "dataExport", "en": "Data export", "definition": "Export of personal/learner data.", "humanReviewRequired": true, "translations": {} },
+    { "key": "accountDeletion", "en": "Account deletion", "definition": "Permanent account removal. Legal/privacy-sensitive.", "humanReviewRequired": true, "translations": {} }
+  ]
+}

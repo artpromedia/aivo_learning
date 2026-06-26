@@ -14,6 +14,7 @@
     "content:check": "vitest run src/content/__tests__/integrity.test.ts src/content/__tests__/registry.drift.test.ts"
   },
   "dependencies": {
+    "@aivo/i18n-contract": "workspace:*",
     "lucide-react": "^0.469.0",
     "next": "^15.5.0",
     "next-intl": "^3.26.0",

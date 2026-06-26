@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@aivo/db": "workspace:*",
+    "@aivo/i18n-contract": "workspace:*",
     "@aivo/observability": "workspace:*",
     "@aivo/ops-alerts": "workspace:*",
     "@aivo/security": "workspace:*",

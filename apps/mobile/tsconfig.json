@@ -8,8 +8,9 @@
       "@/*": ["../../apps/web/src/*"],
       "@messages/*": ["../../apps/web/messages/*"],
       "@assets/*": ["../../apps/web/public/assets/*"],
-      "@mobile/*": ["./src/*"]
+      "@mobile/*": ["./src/*"],
+      "@aivo/i18n-contract": ["../../packages/i18n-contract/src/index"]
     }
   },
-  "include": ["index.js", "App.tsx", "src/**/*.ts", "src/**/*.tsx"]
+  "include": ["index.js", "App.tsx", "src/**/*.ts", "src/**/*.tsx", "../../packages/i18n-contract/src/index.ts"]
 }

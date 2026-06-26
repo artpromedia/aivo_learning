@@ -22,6 +22,9 @@ importers:
 
   apps/help-center:
     dependencies:
+      '@aivo/i18n-contract':
+        specifier: workspace:*
+        version: link:../../packages/i18n-contract
       lucide-react:
         specifier: ^0.469.0
         version: 0.469.0(react@19.2.7)
@@ -86,6 +89,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@aivo/i18n-contract':
+        specifier: workspace:*
+        version: link:../../packages/i18n-contract
       '@aivo/security':
         specifier: workspace:*
         version: link:../../packages/security
@@ -379,6 +385,25 @@ importers:
         specifier: ^4.1.8
         version: 4.1.9(@types/node@22.19.21)(vite@7.3.5(@types/node@22.19.21)(jiti@1.21.7)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0))
 
+  packages/i18n-contract:
+    dependencies:
+      zod:
+        specifier: ^3.23.8
+        version: 3.25.76
+    devDependencies:
+      '@types/node':
+        specifier: ^22.0.0
+        version: 22.19.21
+      tsx:
+        specifier: ^4.19.2
+        version: 4.22.4
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+      vitest:
+        specifier: ^4.1.8
+        version: 4.1.9(@types/node@22.19.21)(vite@7.3.5(@types/node@22.19.21)(jiti@1.21.7)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0))
+
   packages/item-bank:
     dependencies:
       zod:
@@ -581,6 +606,9 @@ importers:
 
   packages/stage-runtime:
     dependencies:
+      '@aivo/i18n-contract':
+        specifier: workspace:*
+        version: link:../i18n-contract
       '@aivo/stage-ui':
         specifier: workspace:*
         version: link:../stage-ui
@@ -1201,6 +1229,9 @@ importers:
       '@aivo/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@aivo/i18n-contract':
+        specifier: workspace:*
+        version: link:../../packages/i18n-contract
       '@aivo/observability':
         specifier: workspace:*
         version: link:../../packages/observability

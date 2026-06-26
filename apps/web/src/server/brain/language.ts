@@ -15,21 +15,14 @@
  * enrolled in another language — the exact bug class this guards against.
  */
 
-export const DEFAULT_LOCALE = "en";
+import { LOCALE_ENGLISH_NAMES, DEFAULT_LOCALE as CONTRACT_DEFAULT_LOCALE } from "@aivo/i18n-contract";
 
-/** BCP-47 base locale → human-readable language name. Matches ai-svc. */
-export const LANGUAGE_NAMES: Record<string, string> = {
-  en: "English",
-  es: "Spanish",
-  fr: "French",
-  de: "German",
-  pt: "Portuguese",
-  zh: "Chinese (Simplified)",
-  ja: "Japanese",
-  ko: "Korean",
-  ar: "Arabic",
-  hi: "Hindi",
-};
+export const DEFAULT_LOCALE = CONTRACT_DEFAULT_LOCALE;
+
+/** BCP-47 base locale → human-readable language name. Sourced from the canonical
+ *  locale registry (`@aivo/i18n-contract`) so the in-app brain, ai-svc, and every
+ *  other surface agree on language names (incl. "Chinese (Simplified)"). */
+export const LANGUAGE_NAMES: Record<string, string> = { ...LOCALE_ENGLISH_NAMES };
 
 /** English name (lowercased) → base code. Reverse of LANGUAGE_NAMES plus a few
  * common aliases so a stored preference like "Mandarin" or "Deutsch" resolves. */
