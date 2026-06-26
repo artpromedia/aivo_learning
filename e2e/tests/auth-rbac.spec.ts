@@ -31,7 +31,10 @@ test.describe("RBAC — unauthenticated is 401", () => {
 test.describe("RBAC — wrong role is 403", () => {
   // (route, role that is authenticated but LACKS the required permission)
   const cases: Array<{ path: string; role: Parameters<typeof authHeaders>[0]; note: string }> = [
-    { path: "/api/brain/master", role: "teacher", note: "brain:read is admin-only" },
+    // brain:read is held by staff/parent roles per the canonical RBAC registry
+    // (apps/web/src/server/core/rbac.ts ROLE_PERMS); `learner` is the role that
+    // genuinely lacks it, so it is the correct deny case here.
+    { path: "/api/brain/master", role: "learner", note: "learner lacks brain:read" },
     { path: "/api/devices", role: "teacher", note: "device:manage is admin-only" },
     { path: `/api/progress/${LEARNER_ID}/bkt`, role: "learner", note: "learner lacks progress:read" },
   ];

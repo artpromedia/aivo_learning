@@ -65,5 +65,7 @@ describe("pipeline at scale (50k rows)", () => {
     // Pure CPU pipeline over 50k rows must be comfortably fast (the 10-min
     // DoD budget is for the DB-backed run; this pins the in-memory core).
     expect(elapsed).toBeLessThan(10_000);
-  });
+    // Per-test timeout must exceed the 10s internal budget above; vitest's 5s
+    // default would kill the ~6s in-memory run before its own assertion.
+  }, 30_000);
 });

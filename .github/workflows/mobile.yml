@@ -67,12 +67,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
       - uses: actions/setup-node@v4
         with:
           # .nvmrc and the lockfile path are resolved from the repo root, not the working-directory.
           node-version-file: ".nvmrc"
           cache: npm
           cache-dependency-path: apps/mobile/package-lock.json
+
+      # The mobile app is OUTSIDE the pnpm workspace but imports the web app's
+      # shared data layer via the `@/*` -> apps/web/src path alias. tsc and the
+      # Metro export both follow those imports, so the root workspace (apps/web +
+      # packages, incl. react and the shared types) MUST be installed first.
+      # Without this, tsc fails with "Cannot find module 'react'" + implicit-any
+      # cascades from the unresolved web modules.
+      - name: Install web workspace (shared data layer)
+        working-directory: ${{ github.workspace }}
+        run: pnpm install --frozen-lockfile
 
       - name: Install (clean, lockfile-pinned)
         run: npm ci
@@ -116,6 +130,10 @@ jobs:
           fi
           [ "$fail" -eq 0 ] || exit 1
 
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
       - uses: actions/setup-node@v4
         with:
           node-version-file: ".nvmrc"
@@ -126,6 +144,12 @@ jobs:
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
+
+      # `eas update` runs the Metro export locally, which pulls apps/web's shared
+      # data layer via the `@/*` alias — so the root workspace must be installed.
+      - name: Install web workspace (shared data layer)
+        working-directory: ${{ github.workspace }}
+        run: pnpm install --frozen-lockfile
 
       - name: Install (clean, lockfile-pinned)
         run: npm ci
