@@ -2991,6 +2991,76 @@
     },
     "hub": {
       "invalidEmail": "Please enter a valid email address."
+    },
+    "seats": {
+      "title": "팀 액세스",
+      "subtitle": "각 학습자의 요금제에 따라 역할별로 액세스할 수 있는 인원이 정해집니다.",
+      "roleLabel": {
+        "parent": "{count, plural, other {보호자}}",
+        "caregiver": "{count, plural, other {돌봄 제공자}}",
+        "therapist": "{count, plural, other {치료사}}",
+        "teacher": "{count, plural, other {교사}}"
+      },
+      "usage": "{limit}개 중 {used}개",
+      "usageUnlimited": "{used} (무제한)",
+      "available": "{count, plural, =0 {사용 가능한 {role} 자리가 없습니다} other {사용 가능한 {role} 자리 #개}}",
+      "breakdown": "활성 {active} · 대기 {pending} · 일시중지 {suspended}",
+      "controlledBy": {
+        "primary_parent": "내가 관리",
+        "organization": "학교 또는 교육청에서 관리"
+      },
+      "memberStatus": {
+        "PENDING": "초대를 보냈습니다",
+        "ACCEPTED": "활성",
+        "ACTIVE": "활성",
+        "SUSPENDED": "일시중지",
+        "SUSPENDED_PLAN_LIMIT": "일시중지 — 요금제 한도",
+        "REVOKED": "삭제됨",
+        "EXPIRED": "초대 만료됨",
+        "CANCELLED": "초대 취소됨",
+        "DECLINED": "초대 거절됨"
+      },
+      "actions": {
+        "invite": "초대",
+        "resend": "다시 보내기",
+        "cancel": "취소",
+        "suspend": "일시중지",
+        "reactivate": "다시 시작",
+        "revoke": "삭제",
+        "replace": "구성원 교체"
+      },
+      "full": {
+        "title": "모든 {role} 자리가 사용 중입니다",
+        "body": "{plan} 요금제는 이 학습자에 대해 {limit, plural, other {{role} 자리 #개}}를 포함합니다.",
+        "replaceHint": "새 사람을 초대하려면 기존 {role}을(를) 삭제하거나 일시중지하세요.",
+        "expiration": "초대는 {date}에 만료됩니다"
+      },
+      "upgrade": {
+        "toPro": "Pro로 업그레이드하여 {role} 추가",
+        "toPremium": "Premium으로 업그레이드하여 {role} 한 명 더 추가",
+        "secondParentPremium": "두 번째 보호자는 Premium에서 사용할 수 있습니다",
+        "cta": "업그레이드 옵션 보기",
+        "requested": "업그레이드 요청을 계정 소유자에게 보냈습니다"
+      },
+      "enterprise": {
+        "limitReached": "이 학습자의 계약에 남은 {role} 자리가 없습니다",
+        "contactAdmin": "조직 관리자에게 문의하세요",
+        "noConsumerCheckout": "이 학습자의 자리는 조직의 계약에 따라 정해집니다."
+      },
+      "downgrade": {
+        "title": "액세스를 유지할 사람 선택",
+        "body": "새 요금제는 {limit, plural, other {{role} #명}}을(를) 허용합니다. 유지할 사람을 선택하세요. 나머지는 일시중지되며(삭제되지 않음) 업그레이드하면 복원할 수 있습니다.",
+        "keep": "유지",
+        "willPause": "일시중지됩니다",
+        "confirm": "변경 사항 적용"
+      },
+      "errors": {
+        "LEARNER_RELATIONSHIP_LIMIT_REACHED": "{plan} 요금제에서 이 학습자의 {role} 한도에 도달했습니다.",
+        "LEARNER_RELATIONSHIP_ROLE_NOT_INCLUDED": "{plan} 요금제는 이 학습자의 {role} 액세스를 포함하지 않습니다.",
+        "LEARNER_RELATIONSHIP_SUBSCRIPTION_INACTIVE": "이 학습자의 팀을 관리하려면 구독을 다시 활성화하세요.",
+        "LEARNER_RELATIONSHIP_CONTRACT_LIMIT_REACHED": "이 학습자의 계약에 남은 {role} 자리가 없습니다.",
+        "LEARNER_RELATIONSHIP_ORG_ASSIGNMENT_REQUIRED": "조직 관리자에게 이 {role} 추가를 요청하세요."
+      }
     }
   }
 }

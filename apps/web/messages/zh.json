@@ -2991,6 +2991,76 @@
     },
     "hub": {
       "invalidEmail": "Please enter a valid email address."
+    },
+    "seats": {
+      "title": "团队访问权限",
+      "subtitle": "每位学习者的套餐决定每种角色可有多少人获得访问权限。",
+      "roleLabel": {
+        "parent": "{count, plural, other {家长}}",
+        "caregiver": "{count, plural, other {看护人}}",
+        "therapist": "{count, plural, other {治疗师}}",
+        "teacher": "{count, plural, other {教师}}"
+      },
+      "usage": "{limit} 个中的 {used} 个",
+      "usageUnlimited": "{used}（无限制）",
+      "available": "{count, plural, =0 {没有可用的{role}名额} other {有 # 个可用的{role}名额}}",
+      "breakdown": "{active} 个使用中 · {pending} 个待处理 · {suspended} 个已暂停",
+      "controlledBy": {
+        "primary_parent": "由您管理",
+        "organization": "由学校或学区管理"
+      },
+      "memberStatus": {
+        "PENDING": "邀请已发送",
+        "ACCEPTED": "已激活",
+        "ACTIVE": "已激活",
+        "SUSPENDED": "已暂停",
+        "SUSPENDED_PLAN_LIMIT": "已暂停 — 套餐上限",
+        "REVOKED": "已移除",
+        "EXPIRED": "邀请已过期",
+        "CANCELLED": "邀请已取消",
+        "DECLINED": "邀请已拒绝"
+      },
+      "actions": {
+        "invite": "邀请",
+        "resend": "重新发送",
+        "cancel": "取消",
+        "suspend": "暂停",
+        "reactivate": "恢复",
+        "revoke": "移除",
+        "replace": "替换成员"
+      },
+      "full": {
+        "title": "所有{role}名额均已占用",
+        "body": "您的 {plan} 套餐为该学习者提供 {limit, plural, other {# 个{role}名额}}。",
+        "replaceHint": "请移除或暂停现有{role}，以便邀请新成员。",
+        "expiration": "邀请将于 {date} 过期"
+      },
+      "upgrade": {
+        "toPro": "升级到 Pro 以添加{role}",
+        "toPremium": "升级到 Premium 以添加另一位{role}",
+        "secondParentPremium": "Premium 套餐可添加第二位家长",
+        "cta": "查看升级选项",
+        "requested": "升级请求已发送给账户所有者"
+      },
+      "enterprise": {
+        "limitReached": "该学习者的合同没有剩余的{role}名额",
+        "contactAdmin": "请联系您的组织管理员",
+        "noConsumerCheckout": "该学习者的名额由您组织的合同决定。"
+      },
+      "downgrade": {
+        "title": "选择保留访问权限的成员",
+        "body": "您的新套餐允许 {limit, plural, other {# 位{role}}}。请选择要保留的成员；其余成员将被暂停（绝不会删除），升级后可恢复。",
+        "keep": "保留",
+        "willPause": "将被暂停",
+        "confirm": "应用更改"
+      },
+      "errors": {
+        "LEARNER_RELATIONSHIP_LIMIT_REACHED": "在您的 {plan} 套餐中，该学习者的{role}数量已达上限。",
+        "LEARNER_RELATIONSHIP_ROLE_NOT_INCLUDED": "您的 {plan} 套餐不包含该学习者的{role}访问权限。",
+        "LEARNER_RELATIONSHIP_SUBSCRIPTION_INACTIVE": "请重新激活您的订阅以管理该学习者的团队。",
+        "LEARNER_RELATIONSHIP_CONTRACT_LIMIT_REACHED": "该学习者的合同没有剩余的{role}名额。",
+        "LEARNER_RELATIONSHIP_ORG_ASSIGNMENT_REQUIRED": "请让您的组织管理员添加该{role}。"
+      }
     }
   }
 }

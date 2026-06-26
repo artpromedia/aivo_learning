@@ -2991,6 +2991,76 @@
     },
     "hub": {
       "invalidEmail": "Please enter a valid email address."
+    },
+    "seats": {
+      "title": "Accès de l’équipe",
+      "subtitle": "Le forfait de chaque apprenant définit combien de personnes de chaque rôle peuvent avoir accès.",
+      "roleLabel": {
+        "parent": "{count, plural, one {Parent} other {Parents}}",
+        "caregiver": "{count, plural, one {Aidant} other {Aidants}}",
+        "therapist": "{count, plural, one {Thérapeute} other {Thérapeutes}}",
+        "teacher": "{count, plural, one {Enseignant} other {Enseignants}}"
+      },
+      "usage": "{used} sur {limit}",
+      "usageUnlimited": "{used} (illimité)",
+      "available": "{count, plural, =0 {Aucune place de {role} disponible} one {# place de {role} disponible} other {# places de {role} disponibles}}",
+      "breakdown": "{active} actifs · {pending} en attente · {suspended} suspendus",
+      "controlledBy": {
+        "primary_parent": "Géré par vous",
+        "organization": "Géré par l’école ou l’académie"
+      },
+      "memberStatus": {
+        "PENDING": "Invitation envoyée",
+        "ACCEPTED": "Actif",
+        "ACTIVE": "Actif",
+        "SUSPENDED": "En pause",
+        "SUSPENDED_PLAN_LIMIT": "En pause — limite du forfait",
+        "REVOKED": "Retiré",
+        "EXPIRED": "Invitation expirée",
+        "CANCELLED": "Invitation annulée",
+        "DECLINED": "Invitation refusée"
+      },
+      "actions": {
+        "invite": "Inviter",
+        "resend": "Renvoyer",
+        "cancel": "Annuler",
+        "suspend": "Mettre en pause",
+        "reactivate": "Reprendre",
+        "revoke": "Retirer",
+        "replace": "Remplacer quelqu’un"
+      },
+      "full": {
+        "title": "Toutes les places de {role} sont utilisées",
+        "body": "Votre forfait {plan} comprend {limit, plural, one {# place de {role}} other {# places de {role}}} pour cet apprenant.",
+        "replaceHint": "Retirez ou mettez en pause un {role} existant pour inviter une nouvelle personne.",
+        "expiration": "L’invitation expire le {date}"
+      },
+      "upgrade": {
+        "toPro": "Passez à Pro pour ajouter un {role}",
+        "toPremium": "Passez à Premium pour ajouter un autre {role}",
+        "secondParentPremium": "Un second parent est disponible avec Premium",
+        "cta": "Voir les options de mise à niveau",
+        "requested": "Demande de mise à niveau envoyée au titulaire du compte"
+      },
+      "enterprise": {
+        "limitReached": "Le contrat de cet apprenant n’a plus de place de {role}",
+        "contactAdmin": "Contactez l’administrateur de votre organisation",
+        "noConsumerCheckout": "Les places de cet apprenant sont définies par le contrat de votre organisation."
+      },
+      "downgrade": {
+        "title": "Choisissez qui conserve l’accès",
+        "body": "Votre nouveau forfait autorise {limit, plural, one {# {role}} other {# {role}}}. Choisissez qui conserver ; les autres seront mis en pause (jamais supprimés) et pourront revenir en cas de mise à niveau.",
+        "keep": "Conserver",
+        "willPause": "Sera mis en pause",
+        "confirm": "Appliquer les modifications"
+      },
+      "errors": {
+        "LEARNER_RELATIONSHIP_LIMIT_REACHED": "Vous avez atteint la limite de {role} pour cet apprenant avec votre forfait {plan}.",
+        "LEARNER_RELATIONSHIP_ROLE_NOT_INCLUDED": "Votre forfait {plan} n’inclut pas l’accès {role} pour cet apprenant.",
+        "LEARNER_RELATIONSHIP_SUBSCRIPTION_INACTIVE": "Réactivez votre abonnement pour gérer l’équipe de cet apprenant.",
+        "LEARNER_RELATIONSHIP_CONTRACT_LIMIT_REACHED": "Le contrat de cet apprenant n’a plus de place de {role}.",
+        "LEARNER_RELATIONSHIP_ORG_ASSIGNMENT_REQUIRED": "Demandez à l’administrateur de votre organisation d’ajouter ce {role}."
+      }
     }
   }
 }

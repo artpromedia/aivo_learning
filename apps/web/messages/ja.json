@@ -2991,6 +2991,76 @@
     },
     "hub": {
       "invalidEmail": "Please enter a valid email address."
+    },
+    "seats": {
+      "title": "チームのアクセス",
+      "subtitle": "各学習者のプランによって、役割ごとにアクセスできる人数が決まります。",
+      "roleLabel": {
+        "parent": "{count, plural, other {保護者}}",
+        "caregiver": "{count, plural, other {ケアギバー}}",
+        "therapist": "{count, plural, other {セラピスト}}",
+        "teacher": "{count, plural, other {教師}}"
+      },
+      "usage": "{limit} 件中 {used} 件",
+      "usageUnlimited": "{used}（無制限）",
+      "available": "{count, plural, =0 {利用可能な{role}の枠はありません} other {利用可能な{role}の枠が # 件}}",
+      "breakdown": "アクティブ {active} · 保留中 {pending} · 一時停止 {suspended}",
+      "controlledBy": {
+        "primary_parent": "あなたが管理",
+        "organization": "学校または地区が管理"
+      },
+      "memberStatus": {
+        "PENDING": "招待を送信しました",
+        "ACCEPTED": "アクティブ",
+        "ACTIVE": "アクティブ",
+        "SUSPENDED": "一時停止中",
+        "SUSPENDED_PLAN_LIMIT": "一時停止中 — プランの上限",
+        "REVOKED": "削除済み",
+        "EXPIRED": "招待の期限切れ",
+        "CANCELLED": "招待をキャンセルしました",
+        "DECLINED": "招待を辞退しました"
+      },
+      "actions": {
+        "invite": "招待",
+        "resend": "再送信",
+        "cancel": "キャンセル",
+        "suspend": "一時停止",
+        "reactivate": "再開",
+        "revoke": "削除",
+        "replace": "メンバーを入れ替える"
+      },
+      "full": {
+        "title": "{role}の枠はすべて使用中です",
+        "body": "{plan} プランでは、この学習者に {limit, plural, other {# 件の{role}の枠}} が含まれます。",
+        "replaceHint": "新しい人を招待するには、既存の{role}を削除または一時停止してください。",
+        "expiration": "招待は {date} に期限切れになります"
+      },
+      "upgrade": {
+        "toPro": "Pro にアップグレードして{role}を追加",
+        "toPremium": "Premium にアップグレードして{role}をもう一人追加",
+        "secondParentPremium": "2人目の保護者は Premium で利用できます",
+        "cta": "アップグレードの選択肢を見る",
+        "requested": "アップグレード申請をアカウント所有者に送信しました"
+      },
+      "enterprise": {
+        "limitReached": "この学習者の契約には{role}の枠が残っていません",
+        "contactAdmin": "組織の管理者にお問い合わせください",
+        "noConsumerCheckout": "この学習者の枠は組織の契約で定められています。"
+      },
+      "downgrade": {
+        "title": "アクセスを維持する人を選択",
+        "body": "新しいプランでは {limit, plural, other {# 人の{role}}} が許可されます。維持する人を選択してください。残りは一時停止され（削除はされません）、アップグレードすると復帰できます。",
+        "keep": "維持",
+        "willPause": "一時停止されます",
+        "confirm": "変更を適用"
+      },
+      "errors": {
+        "LEARNER_RELATIONSHIP_LIMIT_REACHED": "{plan} プランでは、この学習者の{role}の上限に達しました。",
+        "LEARNER_RELATIONSHIP_ROLE_NOT_INCLUDED": "{plan} プランには、この学習者の{role}アクセスは含まれていません。",
+        "LEARNER_RELATIONSHIP_SUBSCRIPTION_INACTIVE": "この学習者のチームを管理するには、サブスクリプションを再開してください。",
+        "LEARNER_RELATIONSHIP_CONTRACT_LIMIT_REACHED": "この学習者の契約には{role}の枠が残っていません。",
+        "LEARNER_RELATIONSHIP_ORG_ASSIGNMENT_REQUIRED": "組織の管理者にこの{role}の追加を依頼してください。"
+      }
     }
   }
 }
