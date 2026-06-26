@@ -1,6 +1,7 @@
 packages:
   - "apps/web"
   - "apps/help-center"
+  - "apps/platform-admin"
   - "packages/*"
   - "services/*"
 

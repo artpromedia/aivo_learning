@@ -1,0 +1,88 @@
+import { Role } from "./roles.js";
+import { Permission } from "./permissions.js";
+import type { StepUpScope } from "./index.js";
+
+/**
+ * Platform control-plane authority (admin.aivolearning.com).
+ * ------------------------------------------------------------------
+ * The isolated Platform Admin app (apps/platform-admin) and the
+ * `/api/platform-admin/**` namespace of admin-svc accept ONLY the roles in
+ * `PLATFORM_ADMIN_ROLES`. Every other role — including the customer-facing
+ * org roles (DISTRICT_ADMIN, SCHOOL_ADMIN, PRINCIPAL/SPED_LEAD) and all
+ * consumer roles — is rejected at the door, even with a valid session.
+ *
+ * "Do not treat every internal employee role as Platform Admin": PLATFORM_ADMIN
+ * carries `*`; the scoped internal roles carry only their granular grants
+ * (see rolePermissions in ./permissions.ts). This is the single source of
+ * truth shared by the frontend RBAC and the backend authorization layer so
+ * the two can never drift. See docs/admin/platform-admin-separation.md §11.
+ */
+export const PLATFORM_ADMIN_ROLES: readonly Role[] = [
+  Role.PLATFORM_ADMIN,
+  Role.SALES,
+  Role.MARKETING,
+  Role.CUSTOMER_CARE,
+  Role.SUPPORT,
+  Role.FINANCE,
+  Role.DEVOPS,
+  Role.ENGINEERING,
+] as const;
+
+/**
+ * Customer-facing organization roles. These are the ONLY roles permitted in
+ * the enterprise admin app (district.aivolearning.com). They must never be
+ * accepted by the platform control plane, and platform roles must never be
+ * accepted as an ordinary customer.
+ */
+export const ENTERPRISE_ADMIN_ROLES: readonly Role[] = [
+  Role.DISTRICT_ADMIN,
+  Role.SCHOOL_ADMIN,
+  Role.SPED_LEAD,
+] as const;
+
+/** True when `role` is authorized for the internal Platform Admin control plane. */
+export function isPlatformRole(role: Role | string | null | undefined): boolean {
+  return typeof role === "string" && (PLATFORM_ADMIN_ROLES as readonly string[]).includes(role);
+}
+
+/** True when `role` is a customer-facing organization administrator. */
+export function isEnterpriseAdminRole(role: Role | string | null | undefined): boolean {
+  return typeof role === "string" && (ENTERPRISE_ADMIN_ROLES as readonly string[]).includes(role);
+}
+
+/**
+ * High-risk platform operations that MUST require a fresh step-up assertion
+ * (`x-step-up-token`) in addition to the base permission. Maps each operation
+ * to the permission it gates and the step-up scope the token must carry.
+ * Enforced identically in the frontend action layer and the backend route
+ * middleware. See docs/admin/platform-admin-separation.md §12.
+ */
+export interface HighRiskOperation {
+  readonly permission: Permission;
+  readonly scope: StepUpScope;
+}
+
+export const HIGH_RISK_OPERATIONS: Record<string, HighRiskOperation> = {
+  "impersonation.start": { permission: Permission.ImpersonationStart, scope: "user:impersonate" },
+  "tenant.suspend": { permission: Permission.TenantWrite, scope: "tenant:suspend" },
+  "tenant.delete": { permission: Permission.TenantWrite, scope: "tenant:delete" },
+  "tenant.create": { permission: Permission.TenantWrite, scope: "district:create" },
+  "user.delete": { permission: Permission.UserManage, scope: "user:delete" },
+  "role.change": { permission: Permission.RoleGrant, scope: "role:change" },
+  "feature_flags.write": { permission: Permission.FeatureFlagsWrite, scope: "config:update" },
+  "billing.mutate": { permission: Permission.BillingManage, scope: "config:update" },
+  "security.policy.write": { permission: Permission.SecurityWrite, scope: "config:update" },
+  "compliance.export": { permission: Permission.ComplianceManage, scope: "data:export" },
+  "data.export": { permission: Permission.AuditRead, scope: "data:export" },
+  "jobs.destructive": { permission: Permission.JobsManage, scope: "config:update" },
+  "brain.reset": { permission: Permission.BrainManage, scope: "brain:reset" },
+} as const;
+
+export type HighRiskOperationKey = keyof typeof HIGH_RISK_OPERATIONS;
+
+/** Look up the step-up + permission requirement for a high-risk operation. */
+export function highRiskOperation(key: string): HighRiskOperation | null {
+  return Object.prototype.hasOwnProperty.call(HIGH_RISK_OPERATIONS, key)
+    ? HIGH_RISK_OPERATIONS[key]
+    : null;
+}

@@ -1,0 +1,32 @@
+/**
+ * Platform service registry (§13). The control plane may reach ONLY these
+ * backend namespaces. The `admin` key resolves to admin-svc, where the
+ * `/api/platform-admin/**` routes live; org-only services are intentionally
+ * absent so a platform page cannot call a district/school endpoint by mistake.
+ */
+const SERVICE_ENV: Record<string, string> = {
+  admin: "ADMIN_SVC_URL",
+  audit: "AUDIT_SVC_URL",
+  billing: "BILLING_SVC_URL",
+  identity: "IDENTITY_SVC_URL",
+};
+
+export function isAllowedService(svc: string): boolean {
+  return Object.prototype.hasOwnProperty.call(SERVICE_ENV, svc);
+}
+
+export function serviceBaseUrl(svc: string): string | null {
+  const key = SERVICE_ENV[svc];
+  if (!key) return null;
+  const raw = process.env[key];
+  return raw ? raw.replace(/\/$/, "") : null;
+}
+
+/** Sanitise path segments (no traversal) and rebuild a safe upstream URL. */
+export function buildUpstreamUrl(base: string, segments: string[], search: string): string {
+  const safe = segments
+    .filter((s) => s && s !== "." && s !== "..")
+    .map((s) => encodeURIComponent(s))
+    .join("/");
+  return `${base}/${safe}${search}`;
+}

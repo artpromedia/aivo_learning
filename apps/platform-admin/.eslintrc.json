@@ -1,0 +1,16 @@
+{
+  "extends": "next/core-web-vitals",
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["@aivo/web", "@aivo/web/*", "**/apps/web/*"],
+            "message": "platform-admin must not import from the customer-facing enterprise app (apps/web). Use shared workspace packages (@aivo/security, @aivo/ui) instead."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,101 @@
+import { bffGet, bffMutate } from "./client";
+import type {
+  Result,
+  PlatformKpi,
+  PlatformHealthRow,
+  TenantRow,
+  ImpersonationRow,
+  BillingRow,
+  FeatureFlagRow,
+  AuditRow,
+  SecurityIncidentRow,
+  JobRow,
+  ComplianceRow,
+} from "./types";
+
+export type {
+  Result,
+  PlatformKpi,
+  PlatformHealthRow,
+  TenantRow,
+  ImpersonationRow,
+  BillingRow,
+  FeatureFlagRow,
+  AuditRow,
+  SecurityIncidentRow,
+  JobRow,
+  ComplianceRow,
+};
+
+// --- Reads ------------------------------------------------------------------
+
+export const getPlatformKpis = (): Promise<Result<PlatformKpi[]>> =>
+  bffGet("admin/api/platform-admin/overview/kpis", () => [
+    { key: "tenants", label: "Active tenants", value: "412", trend: 3 },
+    { key: "learners", label: "Active learners", value: "186,204", trend: 5 },
+    { key: "mrr", label: "MRR", value: "$1.92M", trend: 2 },
+    { key: "incidents", label: "Open safety incidents", value: "2", trend: -1 },
+  ]);
+
+export const getSystemHealth = (): Promise<Result<PlatformHealthRow[]>> =>
+  bffGet("admin/api/platform-admin/system/health", () => [
+    { service: "identity-svc", status: "ok", latencyMs: 28, uptime: "99.99%" },
+    { service: "admin-svc", status: "ok", latencyMs: 41, uptime: "99.98%" },
+    { service: "billing-svc", status: "degraded", latencyMs: 220, uptime: "99.71%" },
+    { service: "audit-svc", status: "ok", latencyMs: 33, uptime: "99.99%" },
+  ]);
+
+export const listTenants = (): Promise<Result<TenantRow[]>> =>
+  bffGet("admin/api/platform-admin/tenants", () => [
+    { id: "t_001", name: "Riverside USD", type: "district", seats: 12400, status: "active", createdAt: "2024-08-01" },
+    { id: "t_002", name: "Lakeside Charter", type: "school", seats: 820, status: "active", createdAt: "2025-01-12" },
+    { id: "t_003", name: "Pilot — Aspen Prep", type: "pilot", seats: 60, status: "trial", createdAt: "2026-05-02" },
+  ]);
+
+export const getImpersonationHistory = (): Promise<Result<ImpersonationRow[]>> =>
+  bffGet("admin/api/platform-admin/impersonation/history", () => [
+    { id: "i_1", actor: "ops@aivo", subject: "principal@riverside", reason: "Ticket SUP-2231 — reproduce roster bug", startedAt: "2026-06-20T14:02:00Z", endedAt: "2026-06-20T14:19:00Z", status: "ended" },
+  ]);
+
+export const listBilling = (): Promise<Result<BillingRow[]>> =>
+  bffGet("billing/api/platform-admin/billing", () => [
+    { tenant: "Riverside USD", plan: "Enterprise", mrr: 41000, seats: 12400, status: "current" },
+    { tenant: "Lakeside Charter", plan: "Growth", mrr: 3200, seats: 820, status: "past_due" },
+  ]);
+
+export const listFeatureFlags = (): Promise<Result<FeatureFlagRow[]>> =>
+  bffGet("admin/api/platform-admin/feature-flags", () => [
+    { key: "brain_clone_v2", description: "Two-brain provenance clone", enabled: true, rollout: 100, scope: "global" },
+    { key: "sales_pilots", description: "Self-serve pilot provisioning", enabled: false, rollout: 0, scope: "global" },
+  ]);
+
+export const listAudit = (): Promise<Result<AuditRow[]>> =>
+  bffGet("audit/api/platform-admin/audit", () => [
+    { id: "a_1", occurredAt: "2026-06-26T09:00:00Z", actor: "ops@aivo", action: "tenant.suspend", target: "t_044", outcome: "success" },
+    { id: "a_2", occurredAt: "2026-06-26T08:41:00Z", actor: "finance@aivo", action: "billing.refund", target: "t_002", outcome: "success" },
+  ]);
+
+export const listSecurityIncidents = (): Promise<Result<SecurityIncidentRow[]>> =>
+  bffGet("admin/api/platform-admin/security/incidents", () => [
+    { id: "s_1", severity: "medium", title: "Anomalous login burst — tenant t_120", status: "investigating", openedAt: "2026-06-25T22:10:00Z" },
+  ]);
+
+export const listJobs = (): Promise<Result<JobRow[]>> =>
+  bffGet("admin/api/platform-admin/jobs", () => [
+    { id: "j_1", name: "audit-retention", schedule: "0 3 * * *", lastRun: "2026-06-26T03:00:00Z", status: "ok" },
+    { id: "j_2", name: "soc2-evidence", schedule: "0 4 * * 1", lastRun: "2026-06-22T04:00:00Z", status: "ok" },
+  ]);
+
+export const listCompliance = (): Promise<Result<ComplianceRow[]>> =>
+  bffGet("admin/api/platform-admin/compliance", () => [
+    { framework: "SOC 2", control: "CC6.1 — Logical access", status: "met", evidence: "evidence/cc6.1.pdf" },
+    { framework: "FERPA", control: "Directory information", status: "in_progress" },
+  ]);
+
+// --- High-risk mutations (require step-up; backend re-verifies) -------------
+
+export const suspendTenant = (tenantId: string, reason: string, stepUpToken: string) =>
+  bffMutate("POST", `admin/api/platform-admin/tenants/${tenantId}/suspend`, { reason }, stepUpToken);
+
+export const setFeatureFlag = (key: string, enabled: boolean, stepUpToken: string) =>
+  bffMutate("PATCH", `admin/api/platform-admin/feature-flags/${key}`, { enabled }, stepUpToken);

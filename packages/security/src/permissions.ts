@@ -57,6 +57,21 @@ export enum Permission {
   DeviceManage = "device:manage",
   BillingManage = "billing:manage",
   AuditWrite = "audit:write",
+  // --- Internal Platform-control-plane permissions (admin.aivolearning.com).
+  // These gate the isolated Platform Admin app (apps/platform-admin) and the
+  // platform namespace of admin-svc. They are deliberately NOT granted to any
+  // customer-facing org role (district/school/principal/sped); only
+  // PLATFORM_ADMIN (via `*`) and narrowly-scoped internal roles receive them.
+  // Cross-tenant or platform-wide authority lives here so it can never leak
+  // into a district/school bundle. See docs/admin/platform-admin-separation.md.
+  TenantWrite = "tenant:write",
+  SecurityWrite = "security:write",
+  ImpersonationStart = "impersonation:start",
+  FeatureFlagsRead = "feature_flags:read",
+  FeatureFlagsWrite = "feature_flags:write",
+  JobsManage = "jobs:manage",
+  ComplianceRead = "compliance:read",
+  ComplianceManage = "compliance:manage",
 }
 
 export const rolePermissions: Record<Role, readonly Permission[]> = {
@@ -108,12 +123,23 @@ export const rolePermissions: Record<Role, readonly Permission[]> = {
   [Role.MARKETING]: [Permission.PlatformRead, Permission.ReportsRead],
   [Role.CUSTOMER_CARE]: [Permission.PlatformRead, Permission.SupportRead, Permission.UserRead],
   [Role.SUPPORT]: [Permission.PlatformRead, Permission.SupportRead, Permission.UserRead],
-  [Role.FINANCE]: [Permission.PlatformRead, Permission.BillingRead, Permission.ReportsRead],
+  [Role.FINANCE]: [
+    Permission.PlatformRead,
+    Permission.BillingRead,
+    Permission.BillingManage,
+    Permission.ReportsRead,
+    Permission.ComplianceRead,
+  ],
   [Role.DEVOPS]: [
     Permission.PlatformRead,
     Permission.SecurityRead,
+    Permission.SecurityWrite,
     Permission.AuditRead,
     Permission.TenantRead,
+    Permission.FeatureFlagsRead,
+    Permission.FeatureFlagsWrite,
+    Permission.JobsManage,
+    Permission.ComplianceRead,
   ],
   [Role.ENGINEERING]: [
     Permission.PlatformRead,
@@ -121,6 +147,8 @@ export const rolePermissions: Record<Role, readonly Permission[]> = {
     Permission.AuditRead,
     Permission.AiRead,
     Permission.CurriculumRead,
+    Permission.FeatureFlagsRead,
+    Permission.JobsManage,
   ],
 };
 
