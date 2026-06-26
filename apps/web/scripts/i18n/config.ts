@@ -1,38 +1,40 @@
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import {
+  DEFAULT_LOCALE,
+  SUPPORTED_LOCALES,
+  LOCALE_NATIVE_NAMES,
+  LOCALE_ENGLISH_NAMES as CONTRACT_ENGLISH_NAMES,
+  TONE_CRITICAL_NAMESPACES as CONTRACT_TONE_CRITICAL,
+} from "@aivo/i18n-contract";
 
 /**
  * Locale + model configuration for the machine-translation pass.
  *
- * English is the source of truth (apps/web/messages/en.json). These locales mirror
- * `src/i18n/request.ts` — kept in lock-step by `config.test.ts`, which fails CI if the
- * two ever drift.
+ * The locale list, endonyms, and English names now come straight from the canonical
+ * `@aivo/i18n-contract` registry — `config.test.ts` still asserts parity with the runtime
+ * `src/i18n/request.ts`, but both sides now resolve to the same single source of truth, so
+ * they can no longer drift. English is the source; everything else is a target.
  */
-export const SOURCE_LOCALE = "en" as const;
-export const TARGET_LOCALES = ["de", "es", "fr", "pt", "zh", "ja", "ko", "ar", "hi"] as const;
-export type TargetLocale = (typeof TARGET_LOCALES)[number];
-export const ALL_LOCALES = [SOURCE_LOCALE, ...TARGET_LOCALES] as const;
+export const SOURCE_LOCALE = DEFAULT_LOCALE;
+export type TargetLocale = Exclude<(typeof SUPPORTED_LOCALES)[number], "en">;
+export const TARGET_LOCALES: TargetLocale[] = SUPPORTED_LOCALES.filter(
+  (l): l is TargetLocale => l !== DEFAULT_LOCALE,
+);
+export const ALL_LOCALES = [...SUPPORTED_LOCALES] as const;
 
 /** Native name of each language — used in the translation prompt. */
-export const LOCALE_ENDONYMS: Record<string, string> = {
-  en: "English", de: "Deutsch", es: "Español", fr: "Français", pt: "Português",
-  zh: "中文", ja: "日本語", ko: "한국어", ar: "العربية", hi: "हिन्दी",
-};
+export const LOCALE_ENDONYMS: Record<string, string> = LOCALE_NATIVE_NAMES;
 
 /** English name of each target language — the model grounds better with both. */
-export const LOCALE_ENGLISH_NAMES: Record<string, string> = {
-  de: "German", es: "Spanish", fr: "French", pt: "Portuguese", zh: "Simplified Chinese",
-  ja: "Japanese", ko: "Korean", ar: "Arabic", hi: "Hindi",
-};
+export const LOCALE_ENGLISH_NAMES: Record<string, string> = CONTRACT_ENGLISH_NAMES;
 
 /**
- * Tone-critical, human-facing surfaces. These are read by children (learner.*) or are
- * the public-facing brand voice (marketing.*), so they get the strongest model. Everything
- * else (admin, integrations, …) uses the cheaper default — quality still gated by review.
+ * Tone-critical, human-facing surfaces. Sourced from the contract so the strongest-model
+ * routing matches the platform-wide definition of which namespaces are read by children or
+ * carry the public brand voice.
  */
-export const TONE_CRITICAL_NAMESPACES = new Set([
-  "learner", "marketing", "mobile", "onboarding", "auth", "common", "homeworkHelper",
-]);
+export const TONE_CRITICAL_NAMESPACES = CONTRACT_TONE_CRITICAL;
 
 export const MODEL_TONE_CRITICAL = "claude-opus-4-8";
 export const MODEL_DEFAULT = "claude-sonnet-4-6";

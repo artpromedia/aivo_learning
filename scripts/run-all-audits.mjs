@@ -42,6 +42,7 @@ const GATES = [
   { key: "mobile:audit",           findings: ".sweep/findings-check-mobile-audit.json" },
   { key: "mobile:role-audit",      findings: ".sweep/findings-check-mobile-role-audit.json" },
   { key: "mobile:parity:strict",   findings: ".sweep/findings-check-mobile-parity-strict.json" },
+  { key: "i18n:audit",             findings: ".sweep/findings-i18n-audit.json" },
 ];
 
 function ensureSweepDir() {

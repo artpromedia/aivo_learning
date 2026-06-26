@@ -1,0 +1,221 @@
+{
+  "note": "i18n backlog ratchet — only allowed to shrink. Run `pnpm i18n:audit --update-baseline` after legitimate reductions.",
+  "counts": {
+    "apps/web:es": {
+      "present": true,
+      "missing": 3889,
+      "empty": 1,
+      "identical": 152,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/web:fr": {
+      "present": true,
+      "missing": 3889,
+      "empty": 1,
+      "identical": 168,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/web:de": {
+      "present": true,
+      "missing": 3829,
+      "empty": 1,
+      "identical": 169,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/web:pt": {
+      "present": true,
+      "missing": 3889,
+      "empty": 1,
+      "identical": 154,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/web:zh": {
+      "present": true,
+      "missing": 3889,
+      "empty": 1,
+      "identical": 140,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/web:ja": {
+      "present": true,
+      "missing": 3889,
+      "empty": 1,
+      "identical": 143,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/web:ko": {
+      "present": true,
+      "missing": 3889,
+      "empty": 1,
+      "identical": 143,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/web:ar": {
+      "present": true,
+      "missing": 3889,
+      "empty": 1,
+      "identical": 148,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/web:hi": {
+      "present": true,
+      "missing": 3889,
+      "empty": 1,
+      "identical": 143,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/help-center:es": {
+      "present": true,
+      "missing": 111,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/help-center:fr": {
+      "present": false,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/help-center:de": {
+      "present": false,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/help-center:pt": {
+      "present": false,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/help-center:zh": {
+      "present": false,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/help-center:ja": {
+      "present": false,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/help-center:ko": {
+      "present": false,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/help-center:ar": {
+      "present": false,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/help-center:hi": {
+      "present": false,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "services/i18n-svc:es": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "services/i18n-svc:fr": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 1
+    },
+    "services/i18n-svc:de": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 1
+    },
+    "services/i18n-svc:pt": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 1
+    },
+    "services/i18n-svc:zh": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 1
+    },
+    "services/i18n-svc:ja": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 1
+    },
+    "services/i18n-svc:ko": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 1
+    },
+    "services/i18n-svc:ar": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 1
+    },
+    "services/i18n-svc:hi": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 1
+    }
+  }
+}

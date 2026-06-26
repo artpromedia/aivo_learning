@@ -1,43 +1,44 @@
 /**
- * Locale configuration — the single source of truth for which languages the app ships,
- * their display names, and text direction. Mirrored by the request config, the language
- * switcher, and the (future) middleware.
+ * Web locale configuration — now a thin adapter over the canonical, platform-wide registry
+ * in `@aivo/i18n-contract`. The list of languages, their native names, writing direction,
+ * RTL set, og:locale, and hreflang values are declared ONCE in the contract and consumed
+ * here so the web app, help-center, mobile, the translation tooling, and the backend
+ * services can never drift. Only the web-routing helpers (`localePath`, `stripLocalePrefix`)
+ * remain app-specific.
  */
-export const locales = ["en", "es", "fr", "de", "pt", "zh", "ja", "ko", "ar", "hi"] as const;
-export type Locale = (typeof locales)[number];
-export const defaultLocale: Locale = "en";
+import {
+  SUPPORTED_LOCALES,
+  DEFAULT_LOCALE,
+  LOCALE_COOKIE as CONTRACT_LOCALE_COOKIE,
+  LOCALE_NATIVE_NAMES,
+  OG_LOCALE,
+  HREFLANG,
+  RTL_SCRIPT_LOCALES,
+  isSupportedLocale,
+  isRTL as contractIsRTL,
+  dirForLocale as contractDirForLocale,
+  type SupportedLocale,
+  type Direction as ContractDirection,
+} from "@aivo/i18n-contract";
 
-export const LOCALE_COOKIE = "aivo_locale";
+export const locales = SUPPORTED_LOCALES;
+export type Locale = SupportedLocale;
+export const defaultLocale: Locale = DEFAULT_LOCALE;
+
+export const LOCALE_COOKIE = CONTRACT_LOCALE_COOKIE;
 
 /** Endonyms (each language named in its own language). */
-export const localeNames: Record<Locale, string> = {
-  en: "English",
-  es: "Español",
-  fr: "Français",
-  de: "Deutsch",
-  pt: "Português",
-  zh: "中文",
-  ja: "日本語",
-  ko: "한국어",
-  ar: "العربية",
-  hi: "हिन्दी",
-};
+export const localeNames: Record<Locale, string> = LOCALE_NATIVE_NAMES;
 
 export function isValidLocale(value: string): value is Locale {
-  return (locales as readonly string[]).includes(value);
+  return isSupportedLocale(value);
 }
 
 /** OpenGraph `og:locale` value per app locale (language_TERRITORY). */
-export const ogLocale: Record<Locale, string> = {
-  en: "en_US", es: "es_ES", fr: "fr_FR", de: "de_DE", pt: "pt_BR",
-  zh: "zh_CN", ja: "ja_JP", ko: "ko_KR", ar: "ar_AR", hi: "hi_IN",
-};
+export const ogLocale: Record<Locale, string> = OG_LOCALE;
 
 /** BCP-47 `hreflang` value per app locale (script/region-qualified where it matters for SEO). */
-export const hreflang: Record<Locale, string> = {
-  en: "en", es: "es", fr: "fr", de: "de", pt: "pt-BR",
-  zh: "zh-Hans", ja: "ja", ko: "ko", ar: "ar", hi: "hi",
-};
+export const hreflang: Record<Locale, string> = HREFLANG;
 
 /**
  * Map a logical, locale-agnostic path (e.g. "/how-it-works" or "/") to the public URL
@@ -61,14 +62,13 @@ export function stripLocalePrefix(path: string): { locale: Locale | null; path: 
 }
 
 /** Right-to-left scripts. `ar` ships today; the rest are recognized for future locales. */
-export const RTL_LOCALES: ReadonlySet<string> = new Set(["ar", "he", "fa", "ur", "ps", "sd", "yi"]);
+export const RTL_LOCALES: ReadonlySet<string> = RTL_SCRIPT_LOCALES;
 
 export function isRTL(locale: string): boolean {
-  const primary = locale.split("-")[0]?.toLowerCase() ?? locale.toLowerCase();
-  return RTL_LOCALES.has(primary);
+  return contractIsRTL(locale);
 }
 
-export type Direction = "rtl" | "ltr";
+export type Direction = ContractDirection;
 export function dirForLocale(locale: string): Direction {
-  return isRTL(locale) ? "rtl" : "ltr";
+  return contractDirForLocale(locale);
 }

@@ -16,14 +16,18 @@ import {
   detectLocaleSchema,
   getLocalizedContentSchema,
 } from "./schemas.js";
+import { SUPPORTED_LOCALES as CONTRACT_LOCALES, LOCALE_NATIVE_NAMES } from "@aivo/i18n-contract";
 
-const SUPPORTED_LOCALES = ["en", "es", "fr", "de", "pt", "zh", "ja", "ko", "ar", "hi"];
+// The supported-locale list is the canonical one from @aivo/i18n-contract (copied into a
+// mutable string[] so `.includes(rawParam)` type-checks against arbitrary input).
+const SUPPORTED_LOCALES: string[] = [...CONTRACT_LOCALES];
 
-// All 10 supported locales now ship server-side translation maps. The
-// non-en/es files are en-seeded — the i18n audit tracks the untranslated
-// backlog. Frontends should still localize via their own message bundles
-// (e.g. apps/web-v2/lib/i18n/messages, apps/mobile/i18n) for full UI
-// coverage; this service is for shared/backend-rendered strings.
+// All 10 supported locales ship server-side translation maps. The non-en/es files are
+// en-seeded (each `translations/<locale>.ts` re-exports `{ ...en }`) — the platform i18n
+// audit (`pnpm i18n:audit`) tracks that untranslated backlog and the human-review queue
+// drains it. Frontends localize via their own message bundles (apps/web/messages,
+// apps/help-center/messages, apps/mobile); this service is for shared/backend-rendered
+// strings (emails, push, reports) that are not produced inside a client.
 const TRANSLATIONS: Record<string, Record<string, string>> = {
   en,
   es,
@@ -49,18 +53,7 @@ export function registerTranslationRoutes(app: FastifyInstance, db: any) {
         "server-side translation maps (non-en/es seeded from en; see " +
         "translations/<locale>.ts headers). Server translations: " +
         Object.keys(TRANSLATIONS).join(", "),
-      names: {
-        en: "English",
-        es: "Español",
-        fr: "Français",
-        de: "Deutsch",
-        pt: "Português",
-        zh: "中文",
-        ja: "日本語",
-        ko: "한국어",
-        ar: "العربية",
-        hi: "हिन्दी",
-      },
+      names: LOCALE_NATIVE_NAMES,
     };
   });
 

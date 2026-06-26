@@ -6,8 +6,11 @@ import { useFonts } from "expo-font";
 import { Fredoka_600SemiBold, Fredoka_700Bold } from "@expo-google-fonts/fredoka";
 import { Quicksand_500Medium, Quicksand_600SemiBold, Quicksand_700Bold } from "@expo-google-fonts/quicksand";
 
+import * as SecureStore from "expo-secure-store";
 import { C } from "@mobile/theme";
 import { AppProvider, useApp } from "@mobile/AppContext";
+import { LocaleProvider } from "@mobile/i18n";
+import { LOCALE_STORAGE_KEY, type SupportedLocale } from "@aivo/i18n-contract";
 import { LearnerProfileProvider, useLearnerProfile } from "@mobile/learnerProfile";
 import { SwitchScanProvider } from "@mobile/components/SwitchScan";
 import { navFor } from "@mobile/nav";
@@ -217,15 +220,23 @@ function Shell() {
   );
 }
 
+// Best-effort locale persistence via expo-secure-store (locale is not sensitive; SecureStore is
+// simply the storage primitive already bundled). The provider swallows failures (e.g. web preview).
+const getStoredLocale = () => SecureStore.getItemAsync(LOCALE_STORAGE_KEY);
+const setStoredLocale = (locale: SupportedLocale) =>
+  SecureStore.setItemAsync(LOCALE_STORAGE_KEY, locale);
+
 export default function App() {
   const [loaded] = useFonts({ Fredoka_600SemiBold, Fredoka_700Bold, Quicksand_500Medium, Quicksand_600SemiBold, Quicksand_700Bold });
   if (!loaded) return null;
   return (
     <SafeAreaProvider>
-      <AppProvider>
-        <StatusBar style="dark" />
-        <Shell />
-      </AppProvider>
+      <LocaleProvider getStoredLocale={getStoredLocale} setStoredLocale={setStoredLocale}>
+        <AppProvider>
+          <StatusBar style="dark" />
+          <Shell />
+        </AppProvider>
+      </LocaleProvider>
     </SafeAreaProvider>
   );
 }
