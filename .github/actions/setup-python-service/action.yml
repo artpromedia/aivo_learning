@@ -1,0 +1,36 @@
+name: setup-python-service
+description: >
+  Canonical Python toolchain bootstrap for AIVO python-service components.
+  Pins Python 3.12 (matching docker/Dockerfile.python-service), enables pip
+  caching, and installs the service's requirements.txt if present. Detection of
+  requirements.txt is deterministic (test -f) — a missing file is a clean skip,
+  never an error swallow.
+
+inputs:
+  source-path:
+    description: "Path to the service source root (e.g. services/ai-svc)"
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python 3.12 (pinned)
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+        cache: pip
+        cache-dependency-path: ${{ inputs.source-path }}/requirements.txt
+
+    - name: Install requirements (if present)
+      shell: bash
+      env:
+        SRC: ${{ inputs.source-path }}
+      run: |
+        set -euo pipefail
+        if [ -f "${SRC}/requirements.txt" ]; then
+          echo "Installing ${SRC}/requirements.txt"
+          python -m pip install --upgrade pip
+          pip install -r "${SRC}/requirements.txt"
+        else
+          echo "No ${SRC}/requirements.txt — skipping dependency install (clean skip)."
+        fi

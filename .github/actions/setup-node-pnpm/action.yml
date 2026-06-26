@@ -1,0 +1,36 @@
+name: setup-node-pnpm
+description: >
+  Canonical Node + pnpm toolchain bootstrap for AIVO. Pins pnpm 10.26.1, reads
+  the Node version from .nvmrc, enables pnpm-store caching, and (by default)
+  installs the workspace with a frozen lockfile. Use this everywhere instead of
+  hand-rolling pnpm/action-setup + setup-node so the toolchain stays identical
+  across CI, image builds, and reusable validators.
+
+inputs:
+  install:
+    description: "Run `pnpm install --frozen-lockfile` after toolchain setup"
+    required: false
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    # pnpm MUST be set up before setup-node so that `cache: pnpm` can resolve
+    # the pnpm store path. Version is pinned to the canonical contract value.
+    - name: Set up pnpm (pinned)
+      uses: pnpm/action-setup@v4
+      with:
+        version: "10.26.1"
+
+    - name: Set up Node (from .nvmrc)
+      uses: actions/setup-node@v4
+      with:
+        node-version-file: ".nvmrc"
+        cache: pnpm
+
+    - name: Install (clean, lockfile-pinned)
+      if: ${{ inputs.install == 'true' }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        pnpm install --frozen-lockfile

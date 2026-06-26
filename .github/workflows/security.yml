@@ -1,0 +1,284 @@
+name: Security & Supply-Chain
+
+# Consolidated security + supply-chain gate. Each blocking job below MUST reach a
+# terminal pass/fail so it can be a required branch-protection check. The single
+# aggregate check to require is "Security & Supply-Chain / security-gate".
+#
+# Blocking gates (fail the build):
+#   - codeql           SAST for JS/TS + Python (security-and-quality queries)
+#   - gitleaks         secret scan over full history
+#   - trivy-fs         filesystem/dependency scan, HIGH + CRITICAL (fixable)
+#   - dependency-review PR-only: blocks new high-severity deps / denied licenses
+#
+# Advisory/hardening jobs (best-effort; clearly logged, never green-wash a real
+# failure of a CORE gate). IaC + kube-policy + actions-security run their tools
+# when available and FAIL on findings; optional scanners are guarded with
+# `command -v` ONLY for the optional tool, never around a core gate.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1" # Monday 06:00 UTC weekly sweep
+  workflow_dispatch:
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  security-events: write # upload SARIF to code scanning
+
+jobs:
+  # --- BLOCKING: SAST ---------------------------------------------------------
+  codeql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, python]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          queries: security-and-quality
+
+      - name: Analyze (blocking)
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{ matrix.language }}"
+
+  # --- BLOCKING: secret scan --------------------------------------------------
+  gitleaks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run gitleaks (blocking)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+        with:
+          config-path: .gitleaks.toml
+
+  # --- BLOCKING: dependency review (PR only) ----------------------------------
+  dependency-review:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Dependency Review (blocking)
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+
+  # --- BLOCKING: filesystem / dependency vuln scan ----------------------------
+  trivy-fs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Trivy filesystem scan (HIGH+CRITICAL, blocking)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          format: sarif
+          output: trivy-fs.sarif
+
+      - name: Upload Trivy fs SARIF
+        if: ${{ !cancelled() }}
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-fs.sarif
+          category: trivy-fs
+
+  # --- BLOCKING: IaC scan over infra/ + docker/ -------------------------------
+  trivy-config:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Trivy config/IaC scan (HIGH+CRITICAL, blocking)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+          format: sarif
+          output: trivy-config.sarif
+
+      - name: Upload Trivy config SARIF
+        if: ${{ !cancelled() }}
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-config.sarif
+          category: trivy-config
+
+  # --- BLOCKING: Kubernetes manifest policy -----------------------------------
+  kube-policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: kubeconform — schema-validate rendered manifests (blocking)
+        run: |
+          set -euo pipefail
+          if [ ! -d infra/k8s ]; then
+            echo "::error title=No infra/k8s::Expected infra/k8s to exist for kube-policy scan."
+            exit 1
+          fi
+          curl -sSfL "https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz" \
+            | tar -xz kubeconform
+          chmod +x kubeconform && sudo mv kubeconform /usr/local/bin/
+          # Validate every static manifest. -ignore-missing-schemas tolerates CRDs;
+          # -strict rejects unknown fields. A schema violation fails the gate.
+          found=0
+          while IFS= read -r f; do
+            found=1
+            echo "::group::kubeconform ${f}"
+            kubeconform -strict -ignore-missing-schemas -summary "${f}"
+            echo "::endgroup::"
+          done < <(find infra/k8s -type f \( -name '*.yaml' -o -name '*.yml' \) ! -name 'kustomization.yaml')
+          if [ "${found}" -eq 0 ]; then
+            echo "::error title=No manifests::No k8s manifests found under infra/k8s."
+            exit 1
+          fi
+
+      - name: kube-linter — best-practice policy (optional scanner, fails on findings)
+        run: |
+          set -euo pipefail
+          # Optional scanner: install guarded. If it installs it RUNS and a finding
+          # is blocking. If install fails we report clearly (do not green-wash).
+          if curl -sSfL "https://github.com/stackrox/kube-linter/releases/download/v0.7.1/kube-linter-linux.tar.gz" -o kube-linter.tar.gz; then
+            tar -xzf kube-linter.tar.gz kube-linter
+            chmod +x kube-linter && sudo mv kube-linter /usr/local/bin/
+          fi
+          if command -v kube-linter >/dev/null 2>&1; then
+            kube-linter lint infra/k8s
+          else
+            echo "::warning title=kube-linter unavailable::Could not install kube-linter; best-practice lint SKIPPED (schema validation above still enforced)."
+          fi
+
+  # --- BLOCKING: workflow / actions hardening ---------------------------------
+  actions-security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: actionlint — workflow correctness (blocking)
+        run: |
+          set -euo pipefail
+          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
+          ./actionlint -color
+
+      - name: zizmor — workflow security audit (optional scanner, fails on findings)
+        run: |
+          set -euo pipefail
+          # Optional supply-chain auditor for workflows. Guarded install only; once
+          # present it RUNS and findings are blocking. Never green-washes.
+          if command -v pipx >/dev/null 2>&1; then
+            pipx install zizmor || python -m pip install zizmor || true
+          else
+            python -m pip install --user zizmor || true
+          fi
+          if command -v zizmor >/dev/null 2>&1; then
+            zizmor --persona regular .github/workflows
+          else
+            echo "::warning title=zizmor unavailable::Could not install zizmor; workflow security audit SKIPPED (actionlint above still enforced)."
+          fi
+
+  # --- Advisory: SBOM presence validation -------------------------------------
+  sbom-validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate + validate SBOM is non-empty (blocking)
+        run: |
+          set -euo pipefail
+          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin
+          syft version
+          cfg=""
+          [ -f .syft.yaml ] && cfg="--config .syft.yaml"
+          # shellcheck disable=SC2086
+          syft dir:. ${cfg} -o spdx-json=sbom.spdx.json
+          # A valid SBOM must enumerate at least one package, else supply-chain
+          # provenance is meaningless — fail closed.
+          pkgs="$(jq '.packages | length' sbom.spdx.json)"
+          echo "SBOM packages: ${pkgs}"
+          if [ "${pkgs}" -lt 1 ]; then
+            echo "::error title=Empty SBOM::syft produced an SBOM with no packages."
+            exit 1
+          fi
+
+  # --- Aggregate required check ----------------------------------------------
+  # A single, stable check name to require in branch protection. It fails if ANY
+  # blocking gate failed or was skipped/cancelled unexpectedly.
+  security-gate:
+    needs:
+      - codeql
+      - gitleaks
+      - dependency-review
+      - trivy-fs
+      - trivy-config
+      - kube-policy
+      - actions-security
+      - sbom-validate
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Enforce all security gates (fail closed)
+        env:
+          # dependency-review only runs on PRs; "skipped" there is acceptable.
+          RESULTS: ${{ toJson(needs) }}
+        run: |
+          set -euo pipefail
+          echo "Gate results: ${RESULTS}"
+          fail=0
+          # Iterate every needed job's result. Anything that is not 'success' is a
+          # failure, EXCEPT dependency-review which is legitimately 'skipped' off-PR.
+          while IFS=$'\t' read -r job result; do
+            if [ "${result}" = "success" ]; then
+              continue
+            fi
+            if [ "${job}" = "dependency-review" ] && [ "${result}" = "skipped" ] && [ "${{ github.event_name }}" != "pull_request" ]; then
+              echo "dependency-review skipped off-PR: OK"
+              continue
+            fi
+            echo "::error title=Security gate failed::${job} => ${result}"
+            fail=1
+          done < <(printf '%s' "${RESULTS}" | jq -r 'to_entries[] | "\(.key)\t\(.value.result)"')
+          [ "${fail}" -eq 0 ] || exit 1
+          echo "All security gates passed." >> "$GITHUB_STEP_SUMMARY"

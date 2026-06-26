@@ -15,7 +15,8 @@ on:
         required: false
         type: string
   workflow_run:
-    workflows: ["Web image (GHCR)", "Help Center image (GHCR)"]
+    workflows:
+      ["Web image (GHCR)", "Help Center image (GHCR)", "Build & Publish Artifacts"]
     types: [completed]
 
 concurrency:
@@ -127,3 +128,30 @@ jobs:
             docker buildx imagetools create --tag "${REGISTRY}/${HELP_IMAGE}:staging-certified-${SHA}" "${HELP}"
           fi
           echo "Staging-certified ${SHA}." >> "$GITHUB_STEP_SUMMARY"
+
+  # ---------------------------------------------------------------------------
+  # Backend services: deploy EVERY component in the release manifest produced by
+  # build-artifacts.yml (same immutable digests) to aivo-staging, then smoke it.
+  # The manifest is consumed from the `release-manifest` artifact. Fail-closed:
+  # if the backend deploy or smoke fails, this whole workflow fails.
+  # ---------------------------------------------------------------------------
+  deploy-backend:
+    needs: [resolve, deploy]
+    uses: ./.github/workflows/reusable-helm-deploy.yml
+    with:
+      environment: staging
+      namespace: aivo-staging
+      manifest-artifact: release-manifest
+      # Deploy node + python services here; the kustomize web flow above owns webapps.
+      only: node-service,python-service
+    secrets:
+      KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
+
+  smoke-backend:
+    needs: deploy-backend
+    uses: ./.github/workflows/reusable-smoke.yml
+    with:
+      environment: staging
+      namespace: aivo-staging
+    secrets:
+      KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}

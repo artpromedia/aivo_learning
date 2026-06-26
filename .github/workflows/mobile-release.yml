@@ -1,0 +1,124 @@
+name: Mobile Release
+
+# Operator-triggered store release for the Expo app (apps/mobile). Builds the
+# production profile and submits to the chosen store track. The `production` track
+# binds the `mobile-production` GitHub Environment, so a required reviewer must
+# approve before any store submission.
+#
+# Fail-closed: if EXPO_TOKEN (or store credentials) are missing the run REPORTS
+# the release as BLOCKED and exits non-zero — it never green-washes a release that
+# did not actually ship. Internal vs production tracks are strictly separated.
+
+on:
+  workflow_dispatch:
+    inputs:
+      track:
+        description: "Release track"
+        type: choice
+        options: [internal, production]
+        required: true
+      platform:
+        description: "Target platform(s)"
+        type: choice
+        options: [ios, android, all]
+        required: true
+
+concurrency:
+  group: mobile-release-${{ inputs.track }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: apps/mobile
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # Production track requires the `mobile-production` Environment (reviewer
+    # approval). Internal track uses a non-gated `mobile-internal` Environment.
+    environment: ${{ inputs.track == 'production' && 'mobile-production' || 'mobile-internal' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preflight — credentials (fail closed)
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          fail=0
+          if [ -z "${EXPO_TOKEN}" ]; then
+            echo "::error title=Release BLOCKED — EXPO_TOKEN missing::Add the EXPO_TOKEN secret. The release did NOT ship."
+            fail=1
+          fi
+          if grep -q "REPLACE_WITH_EAS_PROJECT_ID" app.json; then
+            echo "::error title=EAS project not linked::app.json still has the projectId placeholder. Run 'eas init' and commit."
+            fail=1
+          fi
+          # Store submission needs store creds configured in eas.json submit profiles.
+          # We cannot read them here, but a missing token already blocks; surface the
+          # requirement explicitly so a green run always means a real submission.
+          [ "${fail}" -eq 0 ] || exit 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - name: Install (clean, lockfile-pinned)
+        run: |
+          set -euo pipefail
+          npm ci
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Manage runtimeVersion / build number
+        id: ver
+        run: |
+          set -euo pipefail
+          ver="$(node -e "console.log(require('./app.json').expo.version)")"
+          echo "version=${ver}" >> "$GITHUB_OUTPUT"
+          echo "Releasing app version ${ver} (eas.json autoIncrement owns the build number)."
+
+      - name: EAS build (production profile)
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+          PLATFORM: ${{ inputs.platform }}
+        run: |
+          set -euo pipefail
+          # Synchronous build so submit consumes THIS exact binary.
+          eas build --platform "${PLATFORM}" --profile production --non-interactive
+
+      - name: EAS submit to store
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          TRACK: ${{ inputs.track }}
+          PLATFORM: ${{ inputs.platform }}
+        run: |
+          set -euo pipefail
+          # Submit the latest production build to the store. The submit profile in
+          # eas.json maps the track (internal testing vs production rollout).
+          eas submit --platform "${PLATFORM}" --profile "${TRACK}" --latest --non-interactive
+
+      - name: Release notes + rollout monitoring note
+        run: |
+          set -euo pipefail
+          {
+            echo "### Mobile release submitted"
+            echo ""
+            echo "- track: \`${{ inputs.track }}\`"
+            echo "- platform: \`${{ inputs.platform }}\`"
+            echo "- version: \`${{ steps.ver.outputs.version }}\`"
+            echo ""
+            echo "Post-release: monitor crash-free sessions + staged rollout in the"
+            echo "store consoles (App Store Connect / Play Console) and via the Expo"
+            echo "dashboard. Halt/roll back the staged rollout if crash rate regresses."
+          } >> "$GITHUB_STEP_SUMMARY"

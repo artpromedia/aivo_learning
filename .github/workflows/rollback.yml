@@ -14,10 +14,24 @@ on:
         options: [staging, production]
         required: true
       target:
-        description: "Which surface(s) to roll back"
+        description: "Which web surface(s) to roll back"
         type: choice
-        options: [web-learner, web-help-center, both]
+        options: [web-learner, web-help-center, both, none]
         required: true
+      components:
+        description: "Which backend components to roll back"
+        type: choice
+        options: [all, none]
+        default: all
+        required: true
+      to_run_id:
+        description: "Build & Publish Artifacts run id whose manifest to re-pin (optional; defaults to kubectl rollout undo)"
+        type: string
+        required: false
+      to_commit:
+        description: "Commit SHA whose release manifest to re-pin (optional; alternative to to_run_id)"
+        type: string
+        required: false
 
 concurrency:
   # Shares the per-environment deploy lock so a rollback cannot race a deploy.
@@ -26,6 +40,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read # download the target release manifest artifact for re-pin
 
 jobs:
   rollback:
@@ -61,13 +76,14 @@ jobs:
           chmod +x kubectl && sudo mv kubectl /usr/local/bin/
           kubectl version --client
 
-      - name: Roll back + verify (fail closed)
+      - name: Roll back web surfaces + verify (fail closed)
         env:
           NS: ${{ steps.cfg.outputs.ns }}
           TARGET: ${{ inputs.target }}
         run: |
           set -euo pipefail
           case "${TARGET}" in
+            none) echo "No web surface selected for rollback."; exit 0 ;;
             both) deps="web-learner web-help-center" ;;
             *)    deps="${TARGET}" ;;
           esac
@@ -79,4 +95,85 @@ jobs:
             kubectl -n "${NS}" rollout status "deployment/${d}" --timeout=300s
             echo "::endgroup::"
           done
-          echo "Rolled back: ${deps} in ${NS}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Rolled back web: ${deps} in ${NS}" >> "$GITHUB_STEP_SUMMARY"
+
+      # --- Backend services rollback (fail closed) ----------------------------
+      # Either re-pin a previous release manifest (when to_run_id/to_commit is
+      # given) or kubectl rollout undo every backend deployment. EVERY component
+      # is verified; if ANY rollback or its health check fails the job fails —
+      # never a partial green.
+      - name: Resolve target release manifest (if re-pinning)
+        id: manifest
+        if: ${{ inputs.components != 'none' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TO_RUN_ID: ${{ inputs.to_run_id }}
+          TO_COMMIT: ${{ inputs.to_commit }}
+        run: |
+          set -euo pipefail
+          have_manifest=0
+          run_id="${TO_RUN_ID}"
+          if [ -z "${run_id}" ] && [ -n "${TO_COMMIT}" ]; then
+            run_id="$(gh run list --workflow "Build & Publish Artifacts" \
+              --commit "${TO_COMMIT}" --status success --json databaseId --jq '.[0].databaseId')"
+            if [ -z "${run_id}" ] || [ "${run_id}" = "null" ]; then
+              echo "::error title=No build for commit::No successful build run for ${TO_COMMIT}."
+              exit 1
+            fi
+          fi
+          if [ -n "${run_id}" ]; then
+            mkdir -p rollback-manifest
+            gh run download "${run_id}" --name release-manifest --dir rollback-manifest
+            test -f rollback-manifest/release-manifest.json
+            have_manifest=1
+            echo "Re-pinning from run ${run_id}."
+          else
+            echo "No to_run_id/to_commit given — will use kubectl rollout undo."
+          fi
+          echo "have_manifest=${have_manifest}" >> "$GITHUB_OUTPUT"
+
+      - name: Roll back backend components + verify (fail closed)
+        if: ${{ inputs.components != 'none' }}
+        env:
+          NS: ${{ steps.cfg.outputs.ns }}
+          ENVIRONMENT: ${{ inputs.environment }}
+          HAVE_MANIFEST: ${{ steps.manifest.outputs.have_manifest }}
+        run: |
+          set -euo pipefail
+          if [ "${HAVE_MANIFEST}" = "1" ]; then
+            # Re-pin every component to the previous release's digests. The script
+            # verifies each component and exits non-zero if ANY rollback fails.
+            scripts/rollback/rollback-from-manifest.sh \
+              --environment "${ENVIRONMENT}" \
+              --namespace "${NS}" \
+              --manifest rollback-manifest/release-manifest.json
+          else
+            # No target manifest: revert every backend deployment to its previous
+            # ReplicaSet. The deployment set is derived from ci/components.json so
+            # no service list is hard-coded. Any failure fails the whole job.
+            deps="$(jq -r '.components[]
+              | select(.kind == "node-service" or .kind == "python-service")
+              | .k8sDeployment' ci/components.json)"
+            failed=""
+            for d in ${deps}; do
+              echo "::group::Rolling back deployment/${d} in ${NS}"
+              if ! kubectl -n "${NS}" get "deployment/${d}" >/dev/null 2>&1; then
+                echo "::warning title=Not deployed::deployment/${d} absent in ${NS}; skipping."
+                echo "::endgroup::"
+                continue
+              fi
+              kubectl -n "${NS}" rollout history "deployment/${d}" | tail -n 5 || true
+              if ! kubectl -n "${NS}" rollout undo "deployment/${d}"; then
+                failed="${failed} ${d}"; echo "::endgroup::"; continue
+              fi
+              if ! kubectl -n "${NS}" rollout status "deployment/${d}" --timeout=300s; then
+                failed="${failed} ${d}"
+              fi
+              echo "::endgroup::"
+            done
+            if [ -n "${failed}" ]; then
+              echo "::error title=Backend rollback failed::Components failed to roll back:${failed}"
+              exit 1
+            fi
+          fi
+          echo "Backend components rolled back in ${NS}." >> "$GITHUB_STEP_SUMMARY"

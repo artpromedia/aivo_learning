@@ -1,0 +1,170 @@
+name: Mobile Build
+
+# Build-side CI for the Expo (React Native) app in apps/mobile, complementing the
+# OTA-focused mobile.yml. Validates the app and, when an EXPO_TOKEN is present,
+# runs a native EAS build (preview/internal profile). When the token is absent the
+# job runs a non-failing PREFLIGHT that still validates config but REPORTS the live
+# build as BLOCKED — blocked steps are NOT marked as passed (no green-washing).
+#
+# Mirrors mobile.yml conventions: npm ci, Node from .nvmrc, expo/expo-github-action.
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths:
+      - "apps/mobile/**"
+      - ".github/workflows/mobile-build.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/mobile/**"
+      - ".github/workflows/mobile-build.yml"
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "EAS build profile for the native build"
+        type: choice
+        options: [preview, internal]
+        default: preview
+
+concurrency:
+  group: mobile-build-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: apps/mobile
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - name: Install (clean, lockfile-pinned)
+        run: |
+          set -euo pipefail
+          npm ci
+
+      - name: Typecheck (blocking)
+        run: |
+          set -euo pipefail
+          npm run typecheck
+
+      - name: Unit test (blocking if a test script exists)
+        run: |
+          set -euo pipefail
+          # Deterministic detection — run tests if configured, clean skip otherwise.
+          if node -e "process.exit((require('./package.json').scripts||{}).test?0:1)"; then
+            npm test
+          else
+            echo "No 'test' script in apps/mobile/package.json — skipping (clean skip)."
+          fi
+
+      - name: expo-doctor (blocking if available)
+        run: |
+          set -euo pipefail
+          # expo-doctor ships with the Expo CLI; a config problem is blocking.
+          npx --no-install expo-doctor || npx expo-doctor
+
+      - name: Bundle check (Metro export — proves the bundle builds)
+        run: |
+          set -euo pipefail
+          npx expo export --platform all --output-dir dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mobile-build-export-${{ github.sha }}
+          path: apps/mobile/dist
+          retention-days: 5
+          if-no-files-found: error
+
+  native-build-validation:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Detect EAS readiness (fail closed on partial config)
+        id: ready
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          ready=1
+          if [ -z "${EXPO_TOKEN}" ]; then
+            echo "::warning title=Live build BLOCKED::EXPO_TOKEN is not set; the native EAS build cannot run. Validating config only."
+            ready=0
+          fi
+          if grep -q "REPLACE_WITH_EAS_PROJECT_ID" app.json; then
+            # A placeholder project id is a real misconfiguration — fail closed,
+            # this is not a "blocked on a missing secret" condition.
+            echo "::error title=EAS project not linked::app.json still has the projectId placeholder. Run 'eas init' in apps/mobile and commit the result."
+            exit 1
+          fi
+          echo "ready=${ready}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - name: Install (clean, lockfile-pinned)
+        run: |
+          set -euo pipefail
+          npm ci
+
+      - name: Manage version / build number
+        run: |
+          set -euo pipefail
+          # Surface the version that a native build would carry. eas.json
+          # autoIncrement (if configured) owns the actual build-number bump.
+          ver="$(node -e "console.log(require('./app.json').expo.version)")"
+          echo "App version: ${ver}"
+          echo "- mobile version: \`${ver}\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Validate EAS config (always — even when build is blocked)
+        if: ${{ steps.ready.outputs.ready == '0' }}
+        run: |
+          set -euo pipefail
+          # Config-only validation path. We do NOT claim the build passed.
+          npx --no-install eas config --non-interactive || npx expo config --type public >/dev/null
+          {
+            echo "### Mobile native build: BLOCKED"
+            echo ""
+            echo "EXPO_TOKEN is not configured, so the live EAS build did not run."
+            echo "Config validation succeeded, but the native build is **BLOCKED**, not passed."
+            echo "Add the \`EXPO_TOKEN\` secret to enable native builds."
+          } >> "$GITHUB_STEP_SUMMARY"
+          # Surface the blocked state without failing the whole pipeline on a
+          # missing-secret precondition, while never marking the build as passed.
+          echo "::notice title=Native build blocked::Skipped live EAS build (no EXPO_TOKEN)."
+
+      - uses: expo/expo-github-action@v8
+        if: ${{ steps.ready.outputs.ready == '1' }}
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: EAS native build (preview/internal)
+        if: ${{ steps.ready.outputs.ready == '1' }}
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+          PROFILE: ${{ inputs.profile || 'preview' }}
+        run: |
+          set -euo pipefail
+          eas build --platform all --profile "${PROFILE}" --non-interactive --no-wait
+          echo "### Mobile native build: SUBMITTED to EAS (profile ${PROFILE})" >> "$GITHUB_STEP_SUMMARY"

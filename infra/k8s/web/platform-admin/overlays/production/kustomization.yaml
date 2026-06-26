@@ -1,0 +1,14 @@
+# Production overlay for platform-admin — namespace aivo-prod. Receives the SAME
+# digest certified in staging (deploy-production refuses any other digest).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: aivo-prod
+
+resources:
+  - ../../base
+
+labels:
+  - pairs:
+      app.kubernetes.io/environment: production
+    includeSelectors: false

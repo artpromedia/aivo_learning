@@ -1,0 +1,72 @@
+name: reusable-node-validate
+
+# Reusable green-gate for a Node/TypeScript workspace: typecheck + lint + unit
+# test via turbo, using the canonical pnpm 10.26.1 / Node-from-.nvmrc toolchain
+# (composite action ./.github/actions/setup-node-pnpm).
+#
+# Contract:
+#   - All three gates (typecheck, lint, test) are BLOCKING. No continue-on-error,
+#     no `|| true`. A failing gate fails the job.
+#   - `filter` is forwarded verbatim to `turbo --filter` so a caller can scope
+#     validation to one workspace (e.g. @aivo/web). Empty filter = whole repo.
+
+on:
+  workflow_call:
+    inputs:
+      working-directory:
+        description: "Directory to run the validation from"
+        type: string
+        required: false
+        default: "."
+      filter:
+        description: "turbo --filter expression (optional; empty = all packages)"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node + pnpm (canonical toolchain)
+        uses: ./.github/actions/setup-node-pnpm
+
+      - name: Resolve turbo filter args
+        id: filterargs
+        shell: bash
+        env:
+          FILTER: ${{ inputs.filter }}
+        run: |
+          set -euo pipefail
+          if [ -n "${FILTER}" ]; then
+            echo "args=--filter=${FILTER}" >> "$GITHUB_OUTPUT"
+          else
+            echo "args=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Typecheck (blocking)
+        shell: bash
+        run: |
+          set -euo pipefail
+          pnpm turbo typecheck ${{ steps.filterargs.outputs.args }}
+
+      - name: Lint (blocking)
+        shell: bash
+        run: |
+          set -euo pipefail
+          pnpm turbo lint ${{ steps.filterargs.outputs.args }}
+
+      - name: Unit test (blocking)
+        shell: bash
+        run: |
+          set -euo pipefail
+          pnpm turbo test ${{ steps.filterargs.outputs.args }}

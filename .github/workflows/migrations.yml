@@ -1,0 +1,93 @@
+name: Database Migrations
+
+# Operator-triggered, fail-closed database migration runner. This REPLACES the
+# unsafe `prisma db:push --force` flow: production uses forward-only, versioned
+# migrations executed by reusable-db-migrate.yml, which enforces (per the script
+# scripts/migrations/migration-preflight.sh + reusable-db-migrate logic):
+#   - a verified backup before any schema change,
+#   - a Postgres advisory lock so two migrations cannot race,
+#   - a drift check (DB matches the committed migration history),
+#   - a post-migration verification, and
+#   - an append-only audit record.
+#
+# Approval: when environment=production AND action=migrate the deploy binds the
+# `production` GitHub Environment via reusable-db-migrate.yml, so a required
+# reviewer must approve before the cluster/database is touched.
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment"
+        type: choice
+        options: [staging, production]
+        required: true
+      action:
+        description: "Migration action"
+        type: choice
+        options: [status, validate, dry-run, migrate]
+        required: true
+
+concurrency:
+  # One migration per environment at a time; never cancel an in-flight migration.
+  group: migrations-${{ inputs.environment }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # Resolve the per-environment namespace once, fail closed on a bad combo.
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      namespace: ${{ steps.cfg.outputs.namespace }}
+    steps:
+      - name: Resolve target (fail closed)
+        id: cfg
+        run: |
+          set -euo pipefail
+          case "${{ inputs.environment }}" in
+            staging)    ns="aivo-staging" ;;
+            production) ns="aivo-prod" ;;
+            *) echo "::error title=Bad environment::${{ inputs.environment }}"; exit 1 ;;
+          esac
+          echo "namespace=${ns}" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Database migration"
+            echo ""
+            echo "- environment: \`${{ inputs.environment }}\`"
+            echo "- action: \`${{ inputs.action }}\`"
+            echo "- namespace: \`${ns}\`"
+            if [ "${{ inputs.environment }}" = "production" ] && [ "${{ inputs.action }}" = "migrate" ]; then
+              echo "- approval: requires \`production\` Environment reviewer"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # Staging path: any action. Binds the `staging` Environment in the reusable wf.
+  migrate-staging:
+    needs: plan
+    if: ${{ inputs.environment == 'staging' }}
+    uses: ./.github/workflows/reusable-db-migrate.yml
+    with:
+      environment: staging
+      action: ${{ inputs.action }}
+      namespace: ${{ needs.plan.outputs.namespace }}
+    secrets:
+      KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
+      DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+
+  # Production path: same actions. action=migrate binds the `production`
+  # Environment inside reusable-db-migrate.yml so a reviewer must approve.
+  migrate-production:
+    needs: plan
+    if: ${{ inputs.environment == 'production' }}
+    uses: ./.github/workflows/reusable-db-migrate.yml
+    with:
+      environment: production
+      action: ${{ inputs.action }}
+      namespace: ${{ needs.plan.outputs.namespace }}
+    secrets:
+      KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
+      DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}

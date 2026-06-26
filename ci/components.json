@@ -1,0 +1,647 @@
+{
+  "$schema": "./components.schema.json",
+  "description": "Single source of truth for every deployable AIVO component. Drives the build matrix (build-artifacts.yml), the release manifest (scripts/ci/build-release-manifest.mjs), digest-pinned deploys, smoke tests, and host-routing verification. Edit this file to add/remove a deployable component — never hard-code service lists in workflows.",
+  "registry": "ghcr.io",
+  "owner": "artpromedia",
+  "imagePrefix": "ghcr.io/artpromedia",
+  "environments": {
+    "staging": {
+      "namespace": "aivo-staging",
+      "kubeconfigSecret": "STAGING_KUBE_CONFIG"
+    },
+    "production": {
+      "namespace": "aivo-prod",
+      "kubeconfigSecret": "PRODUCTION_KUBE_CONFIG"
+    }
+  },
+  "hostRouting": {
+    "app.aivolearning.com": "web-learner",
+    "help.aivolearning.com": "web-help-center",
+    "admin.aivolearning.com": "web-platform-admin"
+  },
+  "hostRoutingGaps": {
+    "_comment": "Hosts declared in infra/k8s/overlays/hetzner/web-ingress.yaml whose backend Service has NO deployable app in this repo. The host-routing smoke gate FAILS if any of these are advertised as live without a backing deployment. Tracked as a deployment-integrity finding.",
+    "aivolearning.com": "web-marketing (no app in repo)",
+    "www.aivolearning.com": "web-marketing (no app in repo)",
+    "teacher.aivolearning.com": "web-teacher (no app in repo)",
+    "parent.aivolearning.com": "web-parent (no app in repo)",
+    "district.aivolearning.com": "web-admin (no app in repo)",
+    "author.aivolearning.com": "web-author (no app in repo)",
+    "creator.aivolearning.com": "web-creator (no app in repo)",
+    "docs.aivolearning.com": "web-dev-portal (no app in repo)"
+  },
+  "components": [
+    {
+      "name": "admin-svc",
+      "kind": "node-service",
+      "required": true,
+      "image": "aivo-admin-svc",
+      "source": "services/admin-svc",
+      "workspace": "@aivo/admin-svc",
+      "dockerfile": "docker/Dockerfile.service",
+      "buildArgs": {
+        "SERVICE_NAME": "admin-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "admin-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "alerts-proxy-svc",
+      "kind": "node-service",
+      "required": true,
+      "image": "aivo-alerts-proxy-svc",
+      "source": "services/alerts-proxy-svc",
+      "workspace": "@aivo/alerts-proxy-svc",
+      "dockerfile": "docker/Dockerfile.service",
+      "buildArgs": {
+        "SERVICE_NAME": "alerts-proxy-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "alerts-proxy-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "assessment-svc",
+      "kind": "node-service",
+      "required": true,
+      "image": "aivo-assessment-svc",
+      "source": "services/assessment-svc",
+      "workspace": "@aivo/assessment-svc",
+      "dockerfile": "docker/Dockerfile.service",
+      "buildArgs": {
+        "SERVICE_NAME": "assessment-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "assessment-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "audit-svc",
+      "kind": "node-service",
+      "required": true,
+      "image": "aivo-audit-svc",
+      "source": "services/audit-svc",
+      "workspace": "@aivo/audit-svc",
+      "dockerfile": "docker/Dockerfile.service",
+      "buildArgs": {
+        "SERVICE_NAME": "audit-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "audit-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "billing-svc",
+      "kind": "node-service",
+      "required": true,
+      "image": "aivo-billing-svc",
+      "source": "services/billing-svc",
+      "workspace": "@aivo/billing-svc",
+      "dockerfile": "docker/Dockerfile.service",
+      "buildArgs": {
+        "SERVICE_NAME": "billing-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "billing-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "comms-svc",
+      "kind": "node-service",
+      "required": true,
+      "image": "aivo-comms-svc",
+      "source": "services/comms-svc",
+      "workspace": "@aivo/comms-svc",
+      "dockerfile": "docker/Dockerfile.service",
+      "buildArgs": {
+        "SERVICE_NAME": "comms-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "comms-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "data-governance-svc",
+      "kind": "node-service",
+      "required": true,
+      "image": "aivo-data-governance-svc",
+      "source": "services/data-governance-svc",
+      "workspace": "@aivo/data-governance-svc",
+      "dockerfile": "docker/Dockerfile.service",
+      "buildArgs": {
+        "SERVICE_NAME": "data-governance-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "data-governance-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "engagement-svc",
+      "kind": "node-service",
+      "required": true,
+      "image": "aivo-engagement-svc",
+      "source": "services/engagement-svc",
+      "workspace": "@aivo/engagement-svc",
+      "dockerfile": "docker/Dockerfile.service",
+      "buildArgs": {
+        "SERVICE_NAME": "engagement-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "engagement-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "family-svc",
+      "kind": "node-service",
+      "required": true,
+      "image": "aivo-family-svc",
+      "source": "services/family-svc",
+      "workspace": "@aivo/family-svc",
+      "dockerfile": "docker/Dockerfile.service",
+      "buildArgs": {
+        "SERVICE_NAME": "family-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "family-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "homework-svc",
+      "kind": "node-service",
+      "required": true,
+      "image": "aivo-homework-svc",
+      "source": "services/homework-svc",
+      "workspace": "@aivo/homework-svc",
+      "dockerfile": "docker/Dockerfile.service",
+      "buildArgs": {
+        "SERVICE_NAME": "homework-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "homework-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "i18n-svc",
+      "kind": "node-service",
+      "required": true,
+      "image": "aivo-i18n-svc",
+      "source": "services/i18n-svc",
+      "workspace": "@aivo/i18n-svc",
+      "dockerfile": "docker/Dockerfile.service",
+      "buildArgs": {
+        "SERVICE_NAME": "i18n-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "i18n-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "identity-svc",
+      "kind": "node-service",
+      "required": true,
+      "image": "aivo-identity-svc",
+      "source": "services/identity-svc",
+      "workspace": "@aivo/identity-svc",
+      "dockerfile": "docker/Dockerfile.service",
+      "buildArgs": {
+        "SERVICE_NAME": "identity-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "identity-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "integration-svc",
+      "kind": "node-service",
+      "required": true,
+      "image": "aivo-integration-svc",
+      "source": "services/integration-svc",
+      "workspace": "@aivo/integration-svc",
+      "dockerfile": "docker/Dockerfile.service",
+      "buildArgs": {
+        "SERVICE_NAME": "integration-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "integration-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "learning-svc",
+      "kind": "node-service",
+      "required": true,
+      "image": "aivo-learning-svc",
+      "source": "services/learning-svc",
+      "workspace": "@aivo/learning-svc",
+      "dockerfile": "docker/Dockerfile.service",
+      "buildArgs": {
+        "SERVICE_NAME": "learning-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "learning-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "math-recognizer-svc",
+      "kind": "node-service",
+      "required": true,
+      "image": "aivo-math-recognizer-svc",
+      "source": "services/math-recognizer-svc",
+      "workspace": "@aivo/math-recognizer-svc",
+      "dockerfile": "docker/Dockerfile.service",
+      "buildArgs": {
+        "SERVICE_NAME": "math-recognizer-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "math-recognizer-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "problem-session-svc",
+      "kind": "node-service",
+      "required": true,
+      "image": "aivo-problem-session-svc",
+      "source": "services/problem-session-svc",
+      "workspace": "@aivo/problem-session-svc",
+      "dockerfile": "docker/Dockerfile.service",
+      "buildArgs": {
+        "SERVICE_NAME": "problem-session-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "problem-session-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "recommendation-svc",
+      "kind": "node-service",
+      "required": true,
+      "image": "aivo-recommendation-svc",
+      "source": "services/recommendation-svc",
+      "workspace": "@aivo/recommendation-svc",
+      "dockerfile": "docker/Dockerfile.service",
+      "buildArgs": {
+        "SERVICE_NAME": "recommendation-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "recommendation-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "reports-svc",
+      "kind": "node-service",
+      "required": true,
+      "image": "aivo-reports-svc",
+      "source": "services/reports-svc",
+      "workspace": "@aivo/reports-svc",
+      "dockerfile": "docker/Dockerfile.service",
+      "buildArgs": {
+        "SERVICE_NAME": "reports-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "reports-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "research-svc",
+      "kind": "node-service",
+      "required": true,
+      "image": "aivo-research-svc",
+      "source": "services/research-svc",
+      "workspace": "@aivo/research-svc",
+      "dockerfile": "docker/Dockerfile.service",
+      "buildArgs": {
+        "SERVICE_NAME": "research-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "research-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "responsible-ai-svc",
+      "kind": "node-service",
+      "required": true,
+      "image": "aivo-responsible-ai-svc",
+      "source": "services/responsible-ai-svc",
+      "workspace": "@aivo/responsible-ai-svc",
+      "dockerfile": "docker/Dockerfile.service",
+      "buildArgs": {
+        "SERVICE_NAME": "responsible-ai-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "responsible-ai-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "science-solver-svc",
+      "kind": "node-service",
+      "required": true,
+      "image": "aivo-science-solver-svc",
+      "source": "services/science-solver-svc",
+      "workspace": "@aivo/science-solver-svc",
+      "dockerfile": "docker/Dockerfile.service",
+      "buildArgs": {
+        "SERVICE_NAME": "science-solver-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "science-solver-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "speech-eval-svc",
+      "kind": "node-service",
+      "required": true,
+      "image": "aivo-speech-eval-svc",
+      "source": "services/speech-eval-svc",
+      "workspace": "@aivo/speech-eval-svc",
+      "dockerfile": "docker/Dockerfile.service",
+      "buildArgs": {
+        "SERVICE_NAME": "speech-eval-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "speech-eval-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "status-page-svc",
+      "kind": "node-service",
+      "required": true,
+      "image": "aivo-status-page-svc",
+      "source": "services/status-page-svc",
+      "workspace": "@aivo/status-page-svc",
+      "dockerfile": "docker/Dockerfile.service",
+      "buildArgs": {
+        "SERVICE_NAME": "status-page-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "status-page-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "subject-brain-svc",
+      "kind": "node-service",
+      "required": true,
+      "image": "aivo-subject-brain-svc",
+      "source": "services/subject-brain-svc",
+      "workspace": "@aivo/subject-brain-svc",
+      "dockerfile": "docker/Dockerfile.service",
+      "buildArgs": {
+        "SERVICE_NAME": "subject-brain-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "subject-brain-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "tenant-svc",
+      "kind": "node-service",
+      "required": true,
+      "image": "aivo-tenant-svc",
+      "source": "services/tenant-svc",
+      "workspace": "@aivo/tenant-svc",
+      "dockerfile": "docker/Dockerfile.service",
+      "buildArgs": {
+        "SERVICE_NAME": "tenant-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "tenant-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "tutor-svc",
+      "kind": "node-service",
+      "required": true,
+      "image": "aivo-tutor-svc",
+      "source": "services/tutor-svc",
+      "workspace": "@aivo/tutor-svc",
+      "dockerfile": "docker/Dockerfile.service",
+      "buildArgs": {
+        "SERVICE_NAME": "tutor-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "tutor-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "ai-svc",
+      "kind": "python-service",
+      "required": true,
+      "image": "aivo-ai-svc",
+      "source": "services/ai-svc",
+      "workspace": null,
+      "dockerfile": "docker/Dockerfile.python-service",
+      "buildArgs": {
+        "SERVICE_NAME": "ai-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "ai-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "brain-svc",
+      "kind": "python-service",
+      "required": true,
+      "image": "aivo-brain-svc",
+      "source": "services/brain-svc",
+      "workspace": null,
+      "dockerfile": "docker/Dockerfile.python-service",
+      "buildArgs": {
+        "SERVICE_NAME": "brain-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "brain-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "curriculum-svc",
+      "kind": "python-service",
+      "required": true,
+      "image": "aivo-curriculum-svc",
+      "source": "services/curriculum-svc",
+      "workspace": null,
+      "dockerfile": "docker/Dockerfile.python-service",
+      "buildArgs": {
+        "SERVICE_NAME": "curriculum-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "curriculum-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "mastery-svc",
+      "kind": "python-service",
+      "required": true,
+      "image": "aivo-mastery-svc",
+      "source": "services/mastery-svc",
+      "workspace": null,
+      "dockerfile": "docker/Dockerfile.python-service",
+      "buildArgs": {
+        "SERVICE_NAME": "mastery-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "mastery-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "web-learner",
+      "kind": "webapp",
+      "required": true,
+      "image": "aivo-web-learner",
+      "source": "apps/web",
+      "workspace": "@aivo/web",
+      "dockerfile": "apps/web/Dockerfile",
+      "buildArgs": {
+        "APP_NAME": "web"
+      },
+      "port": 3000,
+      "health": "/api/health",
+      "deploy": "kustomize-web",
+      "overlayBase": "infra/k8s/web/overlays",
+      "kustomizeImageName": "aivo/web-learner",
+      "k8sDeployment": "web-learner",
+      "ingressHost": "app.aivolearning.com"
+    },
+    {
+      "name": "web-help-center",
+      "kind": "webapp",
+      "required": true,
+      "image": "aivo-help-center",
+      "source": "apps/help-center",
+      "workspace": "@aivo/help-center",
+      "dockerfile": "apps/help-center/Dockerfile",
+      "buildArgs": {
+        "APP_NAME": "help-center"
+      },
+      "port": 3100,
+      "health": "/api/health",
+      "deploy": "kustomize-web",
+      "overlayBase": "infra/k8s/web/overlays",
+      "kustomizeImageName": "aivo/web-help-center",
+      "k8sDeployment": "web-help-center",
+      "ingressHost": "help.aivolearning.com"
+    },
+    {
+      "name": "web-platform-admin",
+      "kind": "webapp",
+      "required": true,
+      "image": "aivo-web-platform-admin",
+      "source": "apps/platform-admin",
+      "workspace": "@aivo/platform-admin",
+      "dockerfile": "apps/platform-admin/Dockerfile",
+      "buildArgs": {
+        "APP_NAME": "platform-admin"
+      },
+      "port": 3000,
+      "health": "/api/health",
+      "deploy": "kustomize-web",
+      "overlayBase": "infra/k8s/web/platform-admin/overlays",
+      "kustomizeImageName": "aivo/web-platform-admin",
+      "k8sDeployment": "web-platform-admin",
+      "ingressHost": "admin.aivolearning.com"
+    },
+    {
+      "name": "mobile",
+      "kind": "mobile",
+      "required": false,
+      "image": null,
+      "source": "apps/mobile",
+      "workspace": "@aivo/mobile",
+      "dockerfile": null,
+      "buildArgs": {},
+      "port": null,
+      "health": null,
+      "deploy": "eas",
+      "k8sDeployment": null,
+      "ingressHost": null
+    }
+  ]
+}

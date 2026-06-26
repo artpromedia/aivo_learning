@@ -1,0 +1,124 @@
+name: Infra Apply
+
+# Operator-triggered Terraform apply, fail-closed and approval-gated. The job
+# binds the matching GitHub Environment (staging | production), so a required
+# reviewer must approve before any apply runs — that Environment binding IS the
+# approval gate. Apply happens ONLY after a successful plan in the same run.
+#
+# Hard separation: staging and production are distinct inputs and bind distinct
+# Environments and distinct backend/credential secrets. A production apply can
+# never be triggered implicitly.
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment to apply"
+        type: choice
+        options: [staging, production]
+        required: true
+      directory:
+        description: "Terraform root to apply"
+        type: choice
+        options:
+          - infra/cloudflare
+        required: true
+
+concurrency:
+  # Never run two applies against the same environment at once.
+  group: infra-apply-${{ inputs.environment }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Binding the Environment is the approval gate.
+    environment: ${{ inputs.environment }}
+    defaults:
+      run:
+        working-directory: ${{ inputs.directory }}
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      TF_VAR_cloudflare_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      TF_TOKEN_app_terraform_io: ${{ secrets.TF_API_TOKEN }}
+    steps:
+      - name: Preflight — required credentials (fail closed)
+        run: |
+          set -euo pipefail
+          fail=0
+          [ -z "${CLOUDFLARE_API_TOKEN}" ] && { echo "::error title=Missing CLOUDFLARE_API_TOKEN::Required to apply."; fail=1; }
+          [ -z "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}" ] && { echo "::error title=Missing CLOUDFLARE_ACCOUNT_ID::Required to apply."; fail=1; }
+          [ "${fail}" -eq 0 ] || exit 1
+
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+
+      - name: terraform init (real backend)
+        run: |
+          set -euo pipefail
+          terraform init -input=false
+
+      - name: terraform validate (blocking)
+        run: |
+          set -euo pipefail
+          terraform validate
+
+      - name: terraform plan (out=tfplan)
+        run: |
+          set -euo pipefail
+          terraform plan -input=false -no-color -out=tfplan
+          terraform show -no-color tfplan | tail -c 60000 >> "$GITHUB_STEP_SUMMARY"
+
+      - name: terraform apply (post-approval, fail closed)
+        run: |
+          set -euo pipefail
+          # -auto-approve consumes the saved plan ONLY; the human approval already
+          # happened at the Environment gate above. No second plan is computed.
+          terraform apply -input=false tfplan
+
+      - name: Verify outputs (Cloudflare / DNS / ingress)
+        run: |
+          set -euo pipefail
+          echo "::group::terraform outputs"
+          terraform output || true
+          echo "::endgroup::"
+          # If the module exposes the Platform Admin Access AUD, surface it. Absence
+          # is not fatal (module may not define it), but a present-but-empty value is.
+          if terraform output -raw platform_admin_access_aud >/dev/null 2>&1; then
+            aud="$(terraform output -raw platform_admin_access_aud)"
+            if [ -z "${aud}" ]; then
+              echo "::error title=Empty AUD::platform_admin_access_aud resolved empty after apply."
+              exit 1
+            fi
+            echo "platform_admin_access_aud present (set CF_ACCESS_AUD from this)."
+          fi
+
+      - name: Verify configured hosts respond (best-effort, env-separated)
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          set -euo pipefail
+          # Production-only public host check. Cloudflare Access protects admin, so a
+          # 200/302/403/401 all prove the edge is routing; only a connection failure
+          # or 5xx is a hard fail.
+          if [ "${ENVIRONMENT}" != "production" ]; then
+            echo "Non-production apply: skipping public host probe."
+            exit 0
+          fi
+          for host in app.aivolearning.com help.aivolearning.com admin.aivolearning.com; do
+            echo "::group::probe ${host}"
+            code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://${host}/" || echo 000)"
+            echo "${host} -> HTTP ${code}"
+            case "${code}" in
+              000|5*) echo "::error title=Host probe failed::${host} returned ${code}"; exit 1 ;;
+              *) echo "${host} reachable (HTTP ${code})." ;;
+            esac
+            echo "::endgroup::"
+          done

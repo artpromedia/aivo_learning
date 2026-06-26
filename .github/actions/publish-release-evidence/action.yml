@@ -1,0 +1,39 @@
+name: publish-release-evidence
+description: >
+  Publish release evidence (manifests, scan reports, deploy records) as a
+  long-retention artifact and surface a pointer to it in the job summary. Use to
+  preserve the immutable supply-chain trail (digests, SBOM, provenance, deploy
+  JSON) for audits.
+
+inputs:
+  name:
+    description: "Artifact name for the uploaded evidence"
+    required: true
+  path:
+    description: "File or directory path to upload as evidence"
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Upload release evidence (90-day retention)
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.name }}
+        path: ${{ inputs.path }}
+        retention-days: 90
+        if-no-files-found: error
+
+    - name: Append evidence pointer to job summary
+      shell: bash
+      env:
+        EV_NAME: ${{ inputs.name }}
+        EV_PATH: ${{ inputs.path }}
+      run: |
+        set -euo pipefail
+        {
+          echo "### Release evidence published"
+          echo ""
+          echo "- **Artifact:** \`${EV_NAME}\` (retention 90 days)"
+          echo "- **Source path:** \`${EV_PATH}\`"
+        } >> "$GITHUB_STEP_SUMMARY"

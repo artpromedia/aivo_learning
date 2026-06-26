@@ -1,0 +1,10 @@
+# Base for the platform-admin control plane. The overlay (staging/production)
+# sets the namespace, replicas, and — at deploy time — the immutable image digest:
+#   kustomize edit set image aivo/web-platform-admin=<repo>@<digest>
+# Image rewriting is intentionally NOT done here so the overlay edit matches the
+# placeholder name below.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - web-platform-admin.yaml

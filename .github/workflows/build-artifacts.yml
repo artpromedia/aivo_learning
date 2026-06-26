@@ -1,0 +1,315 @@
+name: Build & Publish Artifacts
+
+# Single producer of the immutable, digest-pinned release artifact for the whole
+# platform. Reads ci/components.json (the single source of truth), builds EVERY
+# deployable component (node-service | python-service | webapp) and publishes:
+#   - ghcr.io/artpromedia/<image>:sha-<full-commit>  (+ @sha256:<digest>)
+#   - release/release-manifest.json (schemaVersion 1) as artifact `release-manifest`
+#
+# Fail-closed contract:
+#   - Every component image is Trivy-scanned for CRITICAL (ignore-unfixed). A
+#     fixable CRITICAL blocks that leg. No continue-on-error, no `|| true`.
+#   - matrix fail-fast is false so we surface ALL build failures in one run, but
+#     completeness is ENFORCED by the manifest job: build-release-manifest.mjs +
+#     verify-release-manifest.mjs fail if ANY required component digest is missing.
+#     A partial build can therefore never produce a deployable manifest.
+#
+# Consumed by deploy-staging.yml / deploy-production.yml (same-digest promotion)
+# and rollback.yml. Invokable via workflow_call so deploy can (re)build a commit.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      git_sha:
+        description: "Commit SHA to build (defaults to the current ref)"
+        required: false
+        type: string
+  workflow_call:
+    inputs:
+      git_sha:
+        description: "Commit SHA to build (defaults to the calling ref)"
+        required: false
+        type: string
+
+concurrency:
+  group: build-artifacts-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write # push images to GHCR
+  id-token: write # keyless provenance / OIDC
+  security-events: write # upload Trivy SARIF to the Security tab
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_PREFIX: artpromedia
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # setup: derive the build matrix from ci/components.json (no hard-coded lists).
+  # ---------------------------------------------------------------------------
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+      count: ${{ steps.matrix.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build deployable component matrix from components.json
+        id: matrix
+        run: |
+          set -euo pipefail
+          # Select every deployable image component (mobile and non-image kinds excluded).
+          # Each leg carries everything the inline build needs: name, kind, dockerfile,
+          # image (ghcr image suffix) and the build-args as a "K=V" newline string.
+          matrix="$(jq -c '{
+            component: [
+              .components[]
+              | select(.kind == "node-service" or .kind == "python-service" or .kind == "webapp")
+              | {
+                  name: .name,
+                  kind: .kind,
+                  dockerfile: .dockerfile,
+                  image: .image,
+                  required: (.required == true),
+                  buildArgs: ([ (.buildArgs // {}) | to_entries[] | "\(.key)=\(.value)" ] | join("\n"))
+                }
+            ]
+          }' ci/components.json)"
+          count="$(printf '%s' "${matrix}" | jq '.component | length')"
+          if [ "${count}" -eq 0 ]; then
+            echo "::error title=Empty matrix::No deployable components found in ci/components.json."
+            exit 1
+          fi
+          echo "matrix=${matrix}" >> "$GITHUB_OUTPUT"
+          echo "count=${count}" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Build matrix"
+            echo ""
+            echo "Deployable components: **${count}**"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # ---------------------------------------------------------------------------
+  # matrix-build: build + scan + push EACH component, emit a per-component digest
+  # file, and upload it as artifact digest-<name>. Inlined buildx/trivy/digest
+  # capture (the canonical contract permits this over reusable-docker-build.yml
+  # because reusable-workflow outputs from a matrix cannot be aggregated).
+  # ---------------------------------------------------------------------------
+  matrix-build:
+    needs: setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        component: ${{ fromJson(needs.setup.outputs.matrix).component }}
+    steps:
+      - name: Resolve commit to build
+        id: sha
+        env:
+          INPUT_SHA: ${{ inputs.git_sha }}
+        run: |
+          set -euo pipefail
+          sha="${INPUT_SHA:-${GITHUB_SHA}}"
+          if ! printf '%s' "${sha}" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "::error title=Bad commit::'${sha}' is not a full 40-char git sha."
+            exit 1
+          fi
+          echo "sha=${sha}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.sha.outputs.sha }}
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Docker metadata (immutable sha-<commit> tag)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/${{ matrix.component.image }}
+          # ONLY the immutable artifact tag. Never latest/main/stable/rolling.
+          tags: |
+            type=raw,value=sha-${{ steps.sha.outputs.sha }}
+
+      - name: Assemble build args (from components.json + GIT_COMMIT cache-bust)
+        id: args
+        env:
+          COMPONENT_ARGS: ${{ matrix.component.buildArgs }}
+          GIT_COMMIT: ${{ steps.sha.outputs.sha }}
+        run: |
+          set -euo pipefail
+          {
+            # GIT_COMMIT busts the layer cache per commit (see Dockerfile.*).
+            printf 'GIT_COMMIT=%s\n' "${GIT_COMMIT}"
+            # Component-declared build args (SERVICE_NAME / APP_NAME / ...).
+            if [ -n "${COMPONENT_ARGS}" ]; then
+              printf '%s\n' "${COMPONENT_ARGS}"
+            fi
+          } > build-args.txt
+          echo "Build args:"
+          cat build-args.txt
+          {
+            echo 'value<<EOF'
+            cat build-args.txt
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build + push (SBOM + provenance attestations)
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.component.dockerfile }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: ${{ steps.args.outputs.value }}
+          cache-from: type=gha,scope=${{ matrix.component.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.component.name }}
+          sbom: true
+          provenance: mode=max
+
+      # Fail-closed CRITICAL gate for EVERY component. ignore-unfixed avoids
+      # blocking on CVEs with no available patch; a fixable CRITICAL fails the leg.
+      - name: Scan image for CRITICAL vulnerabilities (blocking)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/${{ matrix.component.image }}@${{ steps.build.outputs.digest }}
+          format: sarif
+          output: trivy-${{ matrix.component.name }}.sarif
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Upload Trivy SARIF
+        if: ${{ !cancelled() }}
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-${{ matrix.component.name }}.sarif
+          category: trivy-image-${{ matrix.component.name }}
+
+      - name: Write per-component digest file
+        env:
+          NAME: ${{ matrix.component.name }}
+          KIND: ${{ matrix.component.kind }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          if ! printf '%s' "${DIGEST}" | grep -Eq '^sha256:[0-9a-f]{64}$'; then
+            echo "::error title=No digest::build-push did not emit a valid sha256 digest for ${NAME}."
+            exit 1
+          fi
+          mkdir -p release/digests
+          cat > "release/digests/${NAME}.json" <<EOF
+          {
+            "name": "${NAME}",
+            "kind": "${KIND}",
+            "digest": "${DIGEST}"
+          }
+          EOF
+          cat "release/digests/${NAME}.json"
+          echo "- \`${NAME}\` -> ${DIGEST}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload digest artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: digest-${{ matrix.component.name }}
+          path: release/digests/${{ matrix.component.name }}.json
+          retention-days: 90
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # manifest: aggregate ALL per-component digests, build + verify the release
+  # manifest. This is the completeness gate — it fails if any required digest is
+  # missing (i.e. a matrix leg failed), so no partial build is ever deployable.
+  # ---------------------------------------------------------------------------
+  manifest:
+    needs: [setup, matrix-build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Resolve commit
+        id: sha
+        env:
+          INPUT_SHA: ${{ inputs.git_sha }}
+        run: |
+          set -euo pipefail
+          sha="${INPUT_SHA:-${GITHUB_SHA}}"
+          echo "sha=${sha}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.sha.outputs.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Download all per-component digest artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: digest-*
+          path: release/digests-raw
+          merge-multiple: true
+
+      - name: Collect digest files into one directory
+        run: |
+          set -euo pipefail
+          mkdir -p release/digests
+          # download-artifact with merge-multiple flattens each artifact's single
+          # file into release/digests-raw; copy them to the dir the builder reads.
+          found="$(find release/digests-raw -name '*.json' -type f | wc -l)"
+          if [ "${found}" -eq 0 ]; then
+            echo "::error title=No digests::No per-component digest files were downloaded."
+            exit 1
+          fi
+          find release/digests-raw -name '*.json' -type f -exec cp {} release/digests/ \;
+          echo "Collected ${found} digest file(s)."
+          ls -1 release/digests
+
+      - name: Build release manifest
+        run: |
+          set -euo pipefail
+          node scripts/ci/build-release-manifest.mjs \
+            --commit "${{ steps.sha.outputs.sha }}" \
+            --ref "${GITHUB_REF}" \
+            --run-id "${GITHUB_RUN_ID}" \
+            --digests release/digests \
+            --out release/release-manifest.json
+
+      - name: Verify release manifest (fail closed)
+        run: |
+          set -euo pipefail
+          node scripts/ci/verify-release-manifest.mjs --manifest release/release-manifest.json
+
+      - name: Upload release manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-manifest
+          path: release/release-manifest.json
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Summary
+        run: |
+          set -euo pipefail
+          {
+            echo "### Release manifest published"
+            echo ""
+            echo "- commit: \`${{ steps.sha.outputs.sha }}\`"
+            echo "- artifact: \`release-manifest\` (retention 90d)"
+            echo "- Deploy by digest only. Never deploy a mutable tag."
+          } >> "$GITHUB_STEP_SUMMARY"

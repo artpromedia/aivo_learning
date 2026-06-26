@@ -11,10 +11,13 @@ serviceName: ""
 replicaCount: 2
 
 # Image configuration.
+# repository is the FULL image repo (e.g. ghcr.io/artpromedia/aivo-identity-svc);
+# CI sets it per-release from ci/components.json (imagePrefix + image). Left empty
+# so the render fails closed if a caller forgets to pin it.
 # Set EITHER digest (preferred, immutable) OR tag at deploy time. There is no
 # floating default — the render fails closed if neither is set.
 image:
-  repository: ghcr.io/artpromedia
+  repository: "" # full image repo, e.g. ghcr.io/artpromedia/aivo-identity-svc
   pullPolicy: IfNotPresent
   digest: "" # e.g. sha256:... — takes precedence over tag when set
   tag: "" # immutable tag (e.g. sha-<commit>); never "latest" in a release

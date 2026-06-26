@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aivolearning.com/ci/components.schema.json",
+  "title": "AIVO deployable components manifest",
+  "description": "Schema for ci/components.json — the single source of truth for every deployable AIVO component. Consumed by build-release-manifest.mjs, verify-release-manifest.mjs, deploy/rollback/smoke scripts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "registry",
+    "owner",
+    "imagePrefix",
+    "environments",
+    "hostRouting",
+    "components"
+  ],
+  "properties": {
+    "$schema": { "type": "string" },
+    "description": { "type": "string" },
+    "registry": {
+      "type": "string",
+      "const": "ghcr.io",
+      "description": "Container registry host. Pinned to ghcr.io by contract."
+    },
+    "owner": {
+      "type": "string",
+      "const": "artpromedia",
+      "description": "Registry owner/namespace."
+    },
+    "imagePrefix": {
+      "type": "string",
+      "const": "ghcr.io/artpromedia",
+      "description": "registry + '/' + owner. Every image is <imagePrefix>/<component.image>."
+    },
+    "environments": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["staging", "production"],
+      "properties": {
+        "staging": { "$ref": "#/$defs/environment" },
+        "production": { "$ref": "#/$defs/environment" }
+      }
+    },
+    "hostRouting": {
+      "type": "object",
+      "description": "Live host -> component name. The component MUST exist in components[] and be deployable.",
+      "additionalProperties": { "type": "string" }
+    },
+    "hostRoutingGaps": {
+      "type": "object",
+      "description": "Hosts advertised in ingress whose backend has NO deployable app in this repo. The host-routing gate FAILS if any of these are reachable as live.",
+      "additionalProperties": true
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/component" }
+    }
+  },
+  "$defs": {
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["namespace", "kubeconfigSecret"],
+      "properties": {
+        "namespace": {
+          "type": "string",
+          "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+        },
+        "kubeconfigSecret": {
+          "type": "string",
+          "enum": ["STAGING_KUBE_CONFIG", "PRODUCTION_KUBE_CONFIG"]
+        }
+      }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["name", "kind", "required", "image", "source", "deploy"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["node-service", "python-service", "webapp", "mobile"]
+        },
+        "required": { "type": "boolean" },
+        "image": {
+          "type": ["string", "null"],
+          "description": "Image basename (relative to imagePrefix). Null only for kind=mobile."
+        },
+        "source": { "type": "string" },
+        "workspace": { "type": ["string", "null"] },
+        "dockerfile": { "type": ["string", "null"] },
+        "buildArgs": { "type": "object" },
+        "port": { "type": ["integer", "null"] },
+        "health": { "type": ["string", "null"] },
+        "deploy": {
+          "type": "string",
+          "enum": ["helm", "kustomize-web", "kustomize-overlay", "eas"]
+        },
+        "helmChart": { "type": "string" },
+        "overlayBase": { "type": "string" },
+        "kustomizeImageName": { "type": "string" },
+        "k8sDeployment": { "type": ["string", "null"] },
+        "ingressHost": { "type": ["string", "null"] }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "deploy": { "const": "helm" } } },
+          "then": { "required": ["helmChart", "k8sDeployment"] }
+        },
+        {
+          "if": { "properties": { "deploy": { "const": "kustomize-web" } } },
+          "then": {
+            "required": ["overlayBase", "kustomizeImageName", "k8sDeployment"]
+          }
+        },
+        {
+          "if": { "properties": { "deploy": { "const": "kustomize-overlay" } } },
+          "then": {
+            "required": ["overlayBase", "kustomizeImageName", "k8sDeployment"]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,197 @@
+name: reusable-helm-deploy
+
+# Reusable, digest-pinned, fail-closed deploy from a release manifest. Binds the
+# GitHub Environment so approval / branch rules apply to the caller (production
+# requires a reviewer). The actual apply + rollout is delegated to
+# scripts/deploy/deploy-from-manifest.sh (authored by another stream — referenced
+# by path), which pins digests, REFUSES any non-@sha256 ref, and runs
+# `kubectl rollout status` as a fail-closed health gate.
+#
+# Contract:
+#   - Refuses to run without a kubeconfig (fail closed on empty secret).
+#   - Refuses any image reference that is not pinned by @sha256: digest. The
+#     script enforces this too; this workflow rejects early.
+#   - On failure, collects best-effort K8s diagnostics via the composite action.
+#   - No continue-on-error / `|| true` on any required step.
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: "GitHub Environment to bind (staging | production)"
+        type: string
+        required: true
+      namespace:
+        description: "Target Kubernetes namespace (aivo-staging | aivo-prod)"
+        type: string
+        required: true
+      manifest-artifact:
+        description: "Name of the uploaded release-manifest artifact to download (use this OR manifest-path)"
+        type: string
+        required: false
+        default: ""
+      manifest-path:
+        description: "Path to a release manifest already in the workspace (use this OR manifest-artifact)"
+        type: string
+        required: false
+        default: ""
+      only:
+        description: "Optional component filter passed through to the deploy script"
+        type: string
+        required: false
+        default: ""
+    secrets:
+      KUBE_CONFIG:
+        description: "base64-encoded kubeconfig for the target cluster"
+        required: true
+    outputs:
+      deployed:
+        description: "JSON record of what was deployed"
+        value: ${{ jobs.deploy.outputs.deployed }}
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Binds GitHub Environment approval / branch protections to the caller.
+    environment: ${{ inputs.environment }}
+    outputs:
+      deployed: ${{ steps.record.outputs.deployed }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preflight — fail closed on missing config / manifest
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
+          ART: ${{ inputs.manifest-artifact }}
+          MPATH: ${{ inputs.manifest-path }}
+        run: |
+          set -euo pipefail
+          fail=0
+          if [ -z "${KUBE_CONFIG}" ]; then
+            echo "::error title=No kubeconfig::secrets.KUBE_CONFIG is empty for environment '${{ inputs.environment }}'."
+            fail=1
+          fi
+          if [ -z "${ART}" ] && [ -z "${MPATH}" ]; then
+            echo "::error title=No manifest::Provide manifest-artifact or manifest-path."
+            fail=1
+          fi
+          if [ -n "${ART}" ] && [ -n "${MPATH}" ]; then
+            echo "::error title=Ambiguous manifest::Provide exactly one of manifest-artifact or manifest-path."
+            fail=1
+          fi
+          [ "${fail}" -eq 0 ] || exit 1
+
+      - name: Download release manifest artifact
+        if: ${{ inputs.manifest-artifact != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.manifest-artifact }}
+          path: release-manifest
+
+      - name: Resolve manifest path (fail closed)
+        id: manifest
+        env:
+          ART: ${{ inputs.manifest-artifact }}
+          MPATH: ${{ inputs.manifest-path }}
+        run: |
+          set -euo pipefail
+          if [ -n "${MPATH}" ]; then
+            path="${MPATH}"
+          else
+            # Single JSON manifest is expected inside the downloaded artifact dir.
+            path=$(find release-manifest -maxdepth 2 -name '*.json' | head -1 || true)
+          fi
+          if [ -z "${path}" ] || [ ! -f "${path}" ]; then
+            echo "::error title=Manifest not found::Could not resolve a release manifest file."
+            exit 1
+          fi
+          echo "Resolved manifest: ${path}"
+          echo "path=${path}" >> "$GITHUB_OUTPUT"
+
+      - name: Refuse mutable (non-@sha256) refs in manifest
+        env:
+          MANIFEST: ${{ steps.manifest.outputs.path }}
+        run: |
+          set -euo pipefail
+          # Defense in depth: the deploy script also enforces digest pinning,
+          # but reject early if any string that looks like an image ref is not
+          # pinned by @sha256:.
+          if grep -E "ghcr\.io/artpromedia/[^\"[:space:]]+:" "${MANIFEST}" | grep -vq "@sha256:"; then
+            echo "::error title=Mutable image rejected::Manifest contains an image ref not pinned by @sha256: digest."
+            grep -E "ghcr\.io/artpromedia/[^\"[:space:]]+:" "${MANIFEST}" | grep -v "@sha256:" || true
+            exit 1
+          fi
+          echo "Manifest image refs are digest-pinned (or none present)."
+
+      - name: Install kubectl + kustomize + helm + jq
+        run: |
+          set -euo pipefail
+          curl -sSfLo kubectl "https://dl.k8s.io/release/v1.30.4/bin/linux/amd64/kubectl"
+          chmod +x kubectl && sudo mv kubectl /usr/local/bin/
+          curl -sSfL "https://raw.githubusercontent.com/kubernetes-sigs/kustomize/master/hack/install_kustomize.sh" | bash
+          sudo mv kustomize /usr/local/bin/
+          curl -sSfL "https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3" | bash
+          sudo apt-get update && sudo apt-get install -y jq
+          kubectl version --client
+          kustomize version
+          helm version
+          jq --version
+
+      - name: Write kubeconfig (fail closed if empty)
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KUBE_CONFIG}" ]; then
+            echo "::error title=No kubeconfig::secrets.KUBE_CONFIG is empty."
+            exit 1
+          fi
+          mkdir -p "$HOME/.kube"
+          echo "${KUBE_CONFIG}" | base64 -d > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+
+      - name: Deploy from manifest (digest-pinned, fail-closed rollout)
+        env:
+          MANIFEST: ${{ steps.manifest.outputs.path }}
+          ENVIRONMENT: ${{ inputs.environment }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          set -euo pipefail
+          # scripts/deploy/deploy-from-manifest.sh is authored by another stream.
+          # It pins digests, refuses non-@sha256 refs, and runs rollout status as
+          # a fail-closed health gate.
+          args=(--manifest "${MANIFEST}" --env "${ENVIRONMENT}")
+          if [ -n "${ONLY}" ]; then
+            args+=(--only "${ONLY}")
+          fi
+          bash scripts/deploy/deploy-from-manifest.sh "${args[@]}"
+
+      - name: Record deployment
+        id: record
+        if: ${{ success() }}
+        env:
+          MANIFEST: ${{ steps.manifest.outputs.path }}
+          ENVIRONMENT: ${{ inputs.environment }}
+          NS: ${{ inputs.namespace }}
+        run: |
+          set -euo pipefail
+          json=$(printf '{"environment":"%s","namespace":"%s","manifest":"%s","ok":true}' \
+            "${ENVIRONMENT}" "${NS}" "${MANIFEST}")
+          echo "deployed=${json}" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Deployed to ${ENVIRONMENT} (namespace ${NS})"
+            echo ""
+            echo "- **Manifest:** \`${MANIFEST}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # On failure, collect best-effort cluster diagnostics. This is the only
+      # tolerant path in the deploy job (see composite action header).
+      - name: Collect K8s diagnostics on failure
+        if: ${{ failure() }}
+        uses: ./.github/actions/collect-k8s-diagnostics
+        with:
+          namespace: ${{ inputs.namespace }}
