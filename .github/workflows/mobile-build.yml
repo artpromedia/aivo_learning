@@ -45,13 +45,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
       - uses: actions/setup-node@v4
         with:
           node-version-file: ".nvmrc"
-          cache: npm
-          cache-dependency-path: apps/mobile/package-lock.json
+          cache: pnpm
 
-      - name: Install (clean, lockfile-pinned)
+      # apps/mobile is a STANDALONE Expo project (NOT in the pnpm workspace), but
+      # its tsconfig aliases @/* -> apps/web/src, so `tsc` type-checks shared web
+      # source. That web code resolves @aivo/* workspace packages + @types/node
+      # from the ROOT install — without it, those types collapse to `any` and the
+      # mobile screens fail with cascading implicit-any errors. Install BOTH.
+      - name: Install workspace (root — provides shared web types)
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          pnpm install --frozen-lockfile
+
+      - name: Install mobile app (clean, lockfile-pinned)
         run: |
           set -euo pipefail
           npm ci
