@@ -11,6 +11,10 @@ import type {
   SecurityIncidentRow,
   JobRow,
   ComplianceRow,
+  ModelPolicyRow,
+  SafetyIncidentRow,
+  SupportTicketRow,
+  ContentItemRow,
 } from "./types";
 
 export type {
@@ -25,6 +29,10 @@ export type {
   SecurityIncidentRow,
   JobRow,
   ComplianceRow,
+  ModelPolicyRow,
+  SafetyIncidentRow,
+  SupportTicketRow,
+  ContentItemRow,
 };
 
 // --- Reads ------------------------------------------------------------------
@@ -95,6 +103,31 @@ export const listCompliance = (): Promise<Result<ComplianceRow[]>> =>
   bffGet("admin/api/admin-svc/compliance", () => [
     { framework: "SOC 2", control: "CC6.1 — Logical access", status: "met", evidence: "evidence/cc6.1.pdf" },
     { framework: "FERPA", control: "Directory information", status: "in_progress" },
+  ]);
+
+export const listModelPolicies = (): Promise<Result<ModelPolicyRow[]>> =>
+  bffGet("admin/api/admin-svc/security/model-policies", () => [
+    { model: "claude-opus-4-8", surface: "tutor", policy: "Safety guardrails v3 + COPPA filter", status: "enforced", updatedAt: "2026-06-20" },
+    { model: "claude-haiku-4-5", surface: "grading", policy: "PII redaction + bias monitor", status: "monitor", updatedAt: "2026-06-18" },
+  ]);
+
+export const listSafetyIncidents = (): Promise<Result<SafetyIncidentRow[]>> =>
+  bffGet("admin/api/admin-svc/moderation/incidents", () => [
+    { id: "si_1", severity: "high", category: "self-harm signal", summary: "Crisis phrase detected — counselor notified", tenant: "Riverside USD", status: "reviewing", openedAt: "2026-06-25T19:30:00Z" },
+    { id: "si_2", severity: "low", category: "prompt-injection", summary: "Blocked jailbreak attempt", tenant: null, status: "resolved", openedAt: "2026-06-24T11:05:00Z" },
+  ]);
+
+export const listSupportTickets = (): Promise<Result<SupportTicketRow[]>> =>
+  bffGet("admin/api/admin-svc/support/tickets", () => [
+    { id: "SUP-2231", subject: "Roster sync stuck for 2 schools", tenant: "Riverside USD", priority: "high", status: "escalated", updatedAt: "2026-06-26T08:10:00Z" },
+    { id: "SUP-2240", subject: "SSO metadata refresh", tenant: "Lakeside Charter", priority: "normal", status: "open", updatedAt: "2026-06-26T07:02:00Z" },
+  ]);
+
+export const listContentItems = (): Promise<Result<ContentItemRow[]>> =>
+  bffGet("admin/api/admin-svc/lessons", () => [
+    { id: "c_1", title: "Fractions — visual models", kind: "lesson", status: "published", owner: "content@aivo", updatedAt: "2026-06-19" },
+    { id: "c_2", title: "CCSS.MATH.4.NF.A.1", kind: "standard", status: "published", owner: "content@aivo", updatedAt: "2026-05-30" },
+    { id: "c_3", title: "Reading pack — grade 3 (review)", kind: "pack", status: "in_review", owner: "editorial@aivo", updatedAt: "2026-06-26" },
   ]);
 
 // --- High-risk mutations (require step-up; backend re-verifies) -------------

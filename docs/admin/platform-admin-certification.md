@@ -85,9 +85,23 @@ Legend: **AUTO** = automated test in this repo · **GATE** = CI/boundary gate ·
 - `pnpm admin:separation`: passing (0 violations).
 - `apps/web` isolation: `web-platform-isolation.test.ts` (middleware refuses `/platform`).
 
-## Outstanding before full production sign-off
-1. Apply `infra/cloudflare/` and enable Authenticated Origin Pulls; capture AUD into the Secret.
-2. Run the manual origin-bypass curl checks from a non-Cloudflare host (runbook §Verify).
-3. Stage the `admin-svc` `/api/platform-admin/**` vs `/api/enterprise-admin/**` route-file split (authorization already shared via `@aivo/security`).
-4. Prune dead platform mock functions from `apps/web/src/lib/api/index.ts` (tree-shaken today; boundary gate prevents new imports).
-5. Confirm Cloudflare Access logs + application audit logs flowing in staging.
+## Implemented since first cut
+- ✅ `admin-svc` namespace split via dedicated role-family middleware
+  (`namespace-guards.ts`) + `tests/namespace-guards.test.ts` (2 tests pass).
+- ✅ Dead platform mock functions pruned from `apps/web/src/lib/api/index.ts`
+  (30 functions removed; tsc + lint clean).
+- ✅ AI governance / support / content consoles are now real BFF-wired pages
+  (no longer framed placeholders); platform-admin build = 26 routes.
+- ✅ Origin-bypass + host-routing checks are now an executable script:
+  `scripts/verify-platform-origin-protection.sh`.
+- ✅ Cloudflare apply is wrapped + validated: `infra/cloudflare/apply.sh`
+  (`init` → `fmt -check` → `validate` → `plan`/`apply`).
+
+## Outstanding — operator-gated (require live Cloudflare credentials / cluster)
+These mutate external systems and must be run by an operator with credentials:
+1. `infra/cloudflare/apply.sh apply` against the live zone, then enable
+   Authenticated Origin Pulls for `admin.aivolearning.com`; copy the printed AUD
+   into `web-platform-admin-secrets`.
+2. Run `scripts/verify-platform-origin-protection.sh` (with `ORIGIN_IP`) from a
+   non-Cloudflare host post-deploy — the scripted form of the §6 checks.
+3. Confirm Cloudflare Access logs + application audit logs flowing in staging.

@@ -174,7 +174,7 @@ sent to `admin.`), differently named, and would fail audience + role validation
 | Hosts no longer share a service | ingress split (this change) |
 | Platform routes physically absent from enterprise app | deletions + `check-admin-separation.mjs` |
 | Platform nav absent | `nav-config.tsx` (entries removed) |
-| Platform API client not bundled | platform consoles/components removed; boundary gate; (legacy mock fns in `lib/api` are dead code — see §11 limitations) |
+| Platform API client not bundled | platform consoles/components removed; 30 dead platform fns pruned from `lib/api`; boundary gate |
 | District/school cannot authenticate into platform | `validatePlatformClaims` role gate + `claims.test.ts` |
 | CF Access + app RBAC | `cf-access.ts`, `requirePlatform`, infra/cloudflare |
 | Direct-origin bypass blocked | host allowlist + NetworkPolicy + CF-IP ingress allowlist + AOP |
@@ -185,21 +185,25 @@ sent to `admin.`), differently named, and would fail audience + role validation
 | Independent deploy + rollback | separate image/pipeline/Deployment; rollback runbook |
 | Backend enforces every permission | BFF + `requirePermission` in admin-svc (`@aivo/security`) |
 
-## 11. Known limitations / follow-ups (tracked honestly)
+## 11. Status of the documented follow-ups
 
-- **`apps/web/src/lib/api/index.ts` legacy mock functions**: the monolithic mock
-  client still *defines* platform functions (e.g. `getTrustSafety`). Nothing in
-  the enterprise app imports them anymore (the pages/components were deleted), so
-  they are dead exports eliminated by tree-shaking and never rendered. Pruning
-  them from the 117 KB monolith is a low-risk cleanup deferred to avoid
-  destabilising the shared client; the boundary gate prevents *new* platform
-  imports. Follow-up: extract `@aivo/admin-api/{platform,district,school}`.
-- **`admin-svc` namespace split** — DONE via dedicated middleware (platform vs
-  enterprise role-family guards over encapsulated route scopes). Wire paths stay
-  `/api/admin-svc/*` for compatibility; a cosmetic `/api/platform-admin/**`
-  path-prefix rename remains optional (would need coordinated client updates).
-- **Deep console fidelity**: high-risk/representative consoles (overview,
-  tenants, impersonation, billing, feature-flags, audit, security, system-health,
-  compliance, jobs) are implemented against the platform BFF contracts; a few
-  (AI governance, support, content) render the framed console wired to the BFF
-  and are the place to port remaining legacy UI detail.
+All four originally-deferred items are now implemented:
+
+- **`apps/web/src/lib/api/index.ts` dead platform functions — PRUNED.** 30
+  platform-only functions removed (verified zero references in the surviving
+  enterprise app + internal leaves). `apps/web` tsc + lint + anti-mock guard
+  clean. (Optional future: extract `@aivo/admin-api/{platform,district,school}`.)
+- **`admin-svc` namespace split — DONE** via dedicated middleware (platform vs
+  enterprise role-family guards over encapsulated route scopes;
+  `namespace-guards.test.ts`). Wire paths stay `/api/admin-svc/*` for
+  compatibility; a cosmetic `/api/platform-admin/**` path-prefix rename remains
+  optional (would need coordinated client updates).
+- **Deep console fidelity — DONE.** AI governance (model policies + safety
+  incidents), platform support (tickets/escalation), and global content
+  (library/review) are now real BFF-wired consoles, matching the other consoles.
+- **Cloudflare operator steps — SCRIPTED.** `infra/cloudflare/apply.sh`
+  (init→fmt→validate→plan/apply, prints AUD + AOP reminder) and
+  `scripts/verify-platform-origin-protection.sh` (executable §6 origin-bypass +
+  host-routing assertions). The actual `apply` against the live zone and enabling
+  Authenticated Origin Pulls remain operator-run with Cloudflare credentials —
+  see the certification report's operator-gated list.

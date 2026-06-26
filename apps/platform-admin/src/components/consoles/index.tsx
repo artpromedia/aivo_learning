@@ -228,17 +228,91 @@ export function SystemHealthConsole() {
   );
 }
 
-export function SimpleConsole({ title, subtitle }: { title: string; subtitle: string }) {
+export function AiGovernanceConsole() {
+  const policies = useLoad(api.listModelPolicies);
+  const incidents = useLoad(api.listSafetyIncidents);
   return (
     <div>
-      <PageHeader title={title} subtitle={subtitle} />
-      <Card>
-        <p className="text-sm text-slate-600">
-          This console is served exclusively from the internal control plane and is wired to the
-          platform namespace of admin-svc via the platform BFF. Operational data loads here for
-          authorized platform staff.
-        </p>
-      </Card>
+      <PageHeader title="AI governance" subtitle="Model policies, guardrails, and safety incidents." />
+      <h2 className="mb-3 text-sm font-semibold text-slate-600">Model policies</h2>
+      <DataState result={policies}>
+        {(rows) => (
+          <DataTable
+            columns={["Model", "Surface", "Policy", "Status", "Updated"]}
+            rows={rows.map((r) => [
+              <code key="m">{r.model}</code>,
+              r.surface,
+              r.policy,
+              <Badge key="s" tone={r.status === "enforced" ? "ok" : r.status === "monitor" ? "warn" : "danger"}>{r.status}</Badge>,
+              r.updatedAt,
+            ])}
+          />
+        )}
+      </DataState>
+      <h2 className="mb-3 mt-6 text-sm font-semibold text-slate-600">Safety incidents</h2>
+      <DataState result={incidents}>
+        {(rows) => (
+          <DataTable
+            columns={["Severity", "Category", "Summary", "Tenant", "Status", "Opened"]}
+            rows={rows.map((r) => [
+              <Badge key="s" tone={r.severity === "critical" || r.severity === "high" ? "danger" : r.severity === "medium" ? "warn" : "neutral"}>{r.severity}</Badge>,
+              r.category,
+              r.summary,
+              r.tenant ?? "platform-wide",
+              r.status,
+              r.openedAt,
+            ])}
+          />
+        )}
+      </DataState>
     </div>
   );
 }
+
+export function SupportConsole() {
+  const result = useLoad(api.listSupportTickets);
+  return (
+    <div>
+      <PageHeader title="Platform support" subtitle="Cross-tenant support tooling and escalation." />
+      <DataState result={result}>
+        {(rows) => (
+          <DataTable
+            columns={["Ticket", "Subject", "Tenant", "Priority", "Status", "Updated"]}
+            rows={rows.map((r) => [
+              <code key="t">{r.id}</code>,
+              r.subject,
+              r.tenant,
+              <Badge key="p" tone={r.priority === "urgent" || r.priority === "high" ? "danger" : r.priority === "normal" ? "neutral" : "neutral"}>{r.priority}</Badge>,
+              <Badge key="s" tone={r.status === "escalated" ? "danger" : r.status === "closed" ? "ok" : "warn"}>{r.status}</Badge>,
+              r.updatedAt,
+            ])}
+          />
+        )}
+      </DataState>
+    </div>
+  );
+}
+
+export function ContentConsole() {
+  const result = useLoad(api.listContentItems);
+  return (
+    <div>
+      <PageHeader title="Global content administration" subtitle="Platform-wide content library, review, and publishing." />
+      <DataState result={result}>
+        {(rows) => (
+          <DataTable
+            columns={["Title", "Kind", "Status", "Owner", "Updated"]}
+            rows={rows.map((r) => [
+              r.title,
+              r.kind,
+              <Badge key="s" tone={r.status === "published" ? "ok" : r.status === "in_review" ? "warn" : "neutral"}>{r.status}</Badge>,
+              r.owner,
+              r.updatedAt,
+            ])}
+          />
+        )}
+      </DataState>
+    </div>
+  );
+}
+

@@ -85,3 +85,39 @@ export interface ComplianceRow {
   status: "met" | "in_progress" | "gap";
   evidence?: string;
 }
+
+export interface ModelPolicyRow {
+  model: string;
+  surface: string;
+  policy: string;
+  status: "enforced" | "monitor" | "disabled";
+  updatedAt: string;
+}
+
+export interface SafetyIncidentRow {
+  id: string;
+  severity: "low" | "medium" | "high" | "critical";
+  category: string;
+  summary: string;
+  tenant: string | null;
+  status: "open" | "reviewing" | "resolved";
+  openedAt: string;
+}
+
+export interface SupportTicketRow {
+  id: string;
+  subject: string;
+  tenant: string;
+  priority: "low" | "normal" | "high" | "urgent";
+  status: "open" | "pending" | "escalated" | "closed";
+  updatedAt: string;
+}
+
+export interface ContentItemRow {
+  id: string;
+  title: string;
+  kind: "lesson" | "standard" | "pack";
+  status: "draft" | "in_review" | "published";
+  owner: string;
+  updatedAt: string;
+}

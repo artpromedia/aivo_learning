@@ -5,8 +5,18 @@ Independent deployment of the internal control plane. Does **not** touch
 
 ## Prerequisites (one-time)
 
-1. **Cloudflare Access** applied (`infra/cloudflare/`, see its README). Capture
-   the Access application **AUD** from `terraform output platform_admin_access_aud`.
+1. **Cloudflare Access** applied via the wrapper (operator-run, needs Cloudflare
+   credentials):
+   ```sh
+   export CLOUDFLARE_API_TOKEN=... TF_VAR_cloudflare_account_id=... \
+          TF_VAR_cloudflare_zone_id=... TF_VAR_idp_id=... \
+          TF_VAR_platform_admin_idp_group_id=...
+   infra/cloudflare/apply.sh plan    # review — nothing existing should be recreated
+   infra/cloudflare/apply.sh apply   # prints the Access AUD + the AOP reminder
+   ```
+   Capture the printed Access application **AUD** for the Secret below. Then
+   enable **Authenticated Origin Pulls** for `admin.aivolearning.com` (Cloudflare
+   → SSL/TLS → Origin Server) as the wrapper instructs.
 2. **Secrets** in `web-platform-admin-secrets` (namespace `aivo-prod`):
    - `CF_ACCESS_AUD` = the Access AUD output
    - `JWT_PUBLIC_KEY` = identity-svc token public key (RBAC + step-up verify)
@@ -57,14 +67,14 @@ kubectl -n aivo-prod exec deploy/web-platform-admin -- \
 # Expect: { app: 'platform-admin', marker: 'platform-admin' }
 
 # Through the edge (authenticated browser): https://admin.aivolearning.com → Access → /platform
-# Host-routing isolation:
-curl -sS -o /dev/null -w '%{http_code}\n' https://admin.aivolearning.com/district   # 404
-curl -sS -o /dev/null -w '%{http_code}\n' https://district.aivolearning.com/platform # 404
-curl -sS https://admin.aivolearning.com/api/health   # marker: platform-admin
-curl -sS https://district.aivolearning.com/api/health # different marker
 
-# Origin-bypass (run from a NON-Cloudflare host against the origin IP):
-curl -sS -H 'Host: admin.aivolearning.com' https://<origin-ip>/platform  # expect refused/403
+# Automated host-routing + origin-bypass checks (§4/§6/§19) — one script:
+PLATFORM_HOST=admin.aivolearning.com \
+DISTRICT_HOST=district.aivolearning.com \
+ORIGIN_IP=<origin-ip> \
+scripts/verify-platform-origin-protection.sh
+# Asserts: different deployment markers, /platform→404 on district, /district→404
+# on platform, Access-blocked /platform, forged-Host refused, direct-origin refused.
 ```
 
 ## Post-deploy checklist
