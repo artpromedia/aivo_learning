@@ -12,6 +12,7 @@ import {
   ClipboardCheck,
   LifeBuoy,
   BookOpen,
+  SlidersHorizontal,
   type LucideIcon,
 } from "lucide-react";
 import { Permission } from "@aivo/security/permissions";
@@ -39,6 +40,7 @@ export const PLATFORM_NAV: PlatformNavItem[] = [
   { key: "tenants", label: "Tenants & districts", href: "/platform/tenants", icon: Building2, permission: Permission.TenantRead },
   { key: "impersonation", label: "Impersonation", href: "/platform/impersonation", icon: UserCog, permission: Permission.PlatformRead },
   { key: "billing", label: "Global billing", href: "/platform/billing", icon: CreditCard, permission: Permission.BillingRead },
+  { key: "collaboration-limits", label: "Collaboration limits", href: "/platform/collaboration-limits", icon: SlidersHorizontal, permission: Permission.BillingManage },
   { key: "feature-flags", label: "Feature flags", href: "/platform/feature-flags", icon: Flag, permission: Permission.FeatureFlagsRead },
   { key: "security", label: "Security operations", href: "/platform/security", icon: ShieldAlert, permission: Permission.SecurityRead },
   { key: "audit", label: "Global audit", href: "/platform/audit", icon: ScrollText, permission: Permission.AuditRead },

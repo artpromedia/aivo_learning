@@ -15,6 +15,7 @@ import type {
   SafetyIncidentRow,
   SupportTicketRow,
   ContentItemRow,
+  ContractCollaborationLimits,
 } from "./types";
 
 export type {
@@ -33,6 +34,7 @@ export type {
   SafetyIncidentRow,
   SupportTicketRow,
   ContentItemRow,
+  ContractCollaborationLimits,
 };
 
 // --- Reads ------------------------------------------------------------------
@@ -137,3 +139,46 @@ export const suspendTenant = (tenantId: string, reason: string, stepUpToken: str
 
 export const setFeatureFlag = (key: string, enabled: boolean, stepUpToken: string) =>
   bffMutate("PATCH", `admin/api/admin-svc/feature-flags/${key}`, { enabled }, stepUpToken);
+
+// --- Enterprise collaboration limits (PLATFORM_ADMIN contract provisioning) --
+
+export const getContractCollaborationLimits = (
+  contractId: string,
+): Promise<Result<ContractCollaborationLimits>> =>
+  bffGet(
+    `admin/api/admin-svc/enterprise-contracts/${encodeURIComponent(contractId)}/collaboration-limits`,
+    () => ({
+      contractId,
+      organizationName: "Sample Enterprise (fixture)",
+      collaborationLimitsProvisioned: false,
+      contractVersion: null,
+      limits: {
+        parentsPerLearner: 2,
+        caregiversPerLearner: 2,
+        parentInvitedTherapistsPerLearner: 1,
+        parentInvitedTeachersPerLearner: 1,
+      },
+      allow: {
+        allowParentInvitations: true,
+        allowCaregiverInvitations: true,
+        allowTeacherInvitations: true,
+        allowTherapistInvitations: true,
+      },
+    }),
+  );
+
+export const setContractCollaborationLimits = (
+  contractId: string,
+  body: {
+    limits: ContractCollaborationLimits["limits"];
+    allow: ContractCollaborationLimits["allow"];
+    contractVersion?: string;
+  },
+  stepUpToken?: string,
+): Promise<Result<ContractCollaborationLimits>> =>
+  bffMutate(
+    "PUT",
+    `admin/api/admin-svc/enterprise-contracts/${encodeURIComponent(contractId)}/collaboration-limits`,
+    body,
+    stepUpToken,
+  );

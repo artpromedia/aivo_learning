@@ -11,7 +11,7 @@
 import type {
   Result, Learner, LearnerEngagement, MasteryMap, IEP, IEPGoal, BrainProfile,
   Conversation, Message, Report, Recommendation, TeamMember, Invite,
-  TeamEntitlements, RoleSeatEntitlement, CollaborationSeatRole, ContractCollaborationLimits,
+  TeamEntitlements, RoleSeatEntitlement, CollaborationSeatRole,
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
   LearnerPlanInfo, LearnerUsageInfo, LearnerSubjectsInfo, LearnerEntitlementSnapshot, UpgradeRequestResult,
   Tutor, TutorId, ISODate, LessonRun, Notification, ActivityEvent, ParentAssessment, EngagementState,
@@ -908,29 +908,6 @@ function adaptAdminKpis(rows: Kpi[]): Kpi[] {
   return rows.map((kpi) => ({ ...kpi, label: labels[kpi.label.toLowerCase()] ?? kpi.label }));
 }
 
-// Enterprise per-learner collaboration-limit provisioning (PLATFORM_ADMIN).
-export const getContractCollaborationLimits = (contractId: ID) =>
-  viaService<ContractCollaborationLimits, ContractCollaborationLimits>(
-    "admin",
-    `/api/admin-svc/enterprise-contracts/${encodeURIComponent(contractId)}/collaboration-limits`,
-    (w) => w,
-    adminBackendUnavailable,
-  );
-export const setContractCollaborationLimits = (
-  contractId: ID,
-  body: Partial<ContractCollaborationLimits> & {
-    limits: ContractCollaborationLimits["limits"];
-    allow?: Partial<ContractCollaborationLimits["allow"]>;
-    contractVersion?: string;
-  },
-) =>
-  viaServiceWrite<ContractCollaborationLimits, ContractCollaborationLimits>(
-    "admin",
-    `/api/admin-svc/enterprise-contracts/${encodeURIComponent(contractId)}/collaboration-limits`,
-    { method: "PUT", body },
-    (w) => w,
-    adminBackendUnavailable,
-  );
 // Admin-svc write actions (create real tenants/users, admin-gated). No optimistic local success.
 // Real impersonation is driven by the step-up dialog (components/admin/StepUpImpersonateModal),
 // not a single api call: it runs identity-svc step-up initiate → verify → impersonation start

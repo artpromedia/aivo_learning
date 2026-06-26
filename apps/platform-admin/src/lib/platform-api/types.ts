@@ -121,3 +121,30 @@ export interface ContentItemRow {
   owner: string;
   updatedAt: string;
 }
+
+/**
+ * Enterprise contract per-learner care-team seat limits (PLATFORM_ADMIN). Mirrors
+ * admin-svc's GET|PUT /api/admin-svc/enterprise-contracts/:contractId/collaboration-limits.
+ * Every role must be explicitly provisioned (a number or `null` = Unlimited) — the
+ * resolver denies parent-managed invitations until then (never silently unlimited).
+ */
+export interface ContractCollaborationLimits {
+  contractId: string;
+  organizationName?: string | null;
+  collaborationLimitsProvisioned: boolean;
+  contractVersion?: string | null;
+  limits: {
+    parentsPerLearner: number | null;
+    caregiversPerLearner: number | null;
+    parentInvitedTherapistsPerLearner: number | null;
+    parentInvitedTeachersPerLearner: number | null;
+    districtAssignedTeachers?: number | null;
+    districtAssignedTherapists?: number | null;
+  };
+  allow: {
+    allowParentInvitations: boolean;
+    allowCaregiverInvitations: boolean;
+    allowTeacherInvitations: boolean;
+    allowTherapistInvitations: boolean;
+  };
+}
