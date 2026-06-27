@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { readPlatformSession } from "@/lib/auth/session";
 import { validatePlatformClaims } from "@/lib/auth/claims";
+import { isJwtExpired, mintPlatformServiceToken } from "@/lib/auth/mint";
 import { SESSION } from "@/lib/env";
 import {
   isAllowedService,
@@ -58,7 +59,17 @@ async function proxy(req: NextRequest, ctx: { params: Promise<{ svc: string; pat
   headers.set("x-aivo-user", session.userId);
   headers.set("x-aivo-active-role", session.role);
   headers.set("x-aivo-surface", "platform-admin");
-  if (session.accessToken) headers.set("authorization", `Bearer ${session.accessToken}`);
+  // identity-svc mints 15m access tokens but the platform session cookie
+  // lives 30m. After expiry the page still renders (claim policy still
+  // passes — `mfa`/audience/issuer/role are stable) but every BFF→backend
+  // call would 401. Re-mint a token from the validated session whenever the
+  // stored one is missing or about to expire. Mirrors apps/web's BFF.
+  let bearer = session.accessToken;
+  if (isJwtExpired(bearer)) {
+    const minted = await mintPlatformServiceToken(session);
+    if (minted) bearer = minted;
+  }
+  if (bearer) headers.set("authorization", `Bearer ${bearer}`);
   // Step-up token (high-risk ops) is forwarded as-is; backend verifies it.
   const stepUp = req.headers.get("x-step-up-token");
   if (stepUp) headers.set("x-step-up-token", stepUp);
