@@ -23,6 +23,7 @@ const FOOTER: Record<string, { key: string; href: string }[]> = {
     { key: "blog", href: "/blog" },
     { key: "careers", href: "/careers" },
     { key: "contact", href: "/contact" },
+    { key: "helpCenter", href: "https://help.aivolearning.com" },
   ],
   legal: [
     { key: "privacy", href: "/privacy" },
@@ -74,7 +75,13 @@ export default async function MarketingLayout({ children }: { children: React.Re
               <ul className="flex flex-col gap-2">
                 {FOOTER[col].map((l) => (
                   <li key={l.key + l.href}>
-                    <Link href={l.href} className="text-[13px] text-[#5B5470] hover:text-primary">{tl(l.key)}</Link>
+                    {/* External links (e.g. help.aivolearning.com) open in a new tab with rel="noopener".
+                        Internal links stay as next/link for client-side routing. */}
+                    {/^https?:\/\//.test(l.href) ? (
+                      <a href={l.href} target="_blank" rel="noopener noreferrer" className="text-[13px] text-[#5B5470] hover:text-primary">{tl(l.key)}</a>
+                    ) : (
+                      <Link href={l.href} className="text-[13px] text-[#5B5470] hover:text-primary">{tl(l.key)}</Link>
+                    )}
                   </li>
                 ))}
               </ul>
