@@ -3,6 +3,7 @@ import cors from "@fastify/cors";
 import { createLogger } from "@aivo/observability";
 import { registerOtelPlugin } from "@aivo/otel-bootstrap";
 import { createDb } from "@aivo/db";
+import { registerEnterpriseHealth } from "@aivo/enterprise-core";
 import {
   loadChannels,
   publicView,
@@ -63,6 +64,11 @@ export async function buildServer(opts: BuildServerOptions | ChannelConfig[] = {
   // W3C trace context + tenant_id baggage + structured logs (Sprint 8).
   registerOtelPlugin(app, "alerts-proxy-svc");
   await app.register(cors, { origin: true, credentials: true });
+
+  // Public probe routes for k8s + ingress + uptime monitors. `/api/alerts/health`
+  // below remains the rich readiness view; `/health` + `/healthz` are the
+  // canonical container probes (matching the shared helm chart default).
+  registerEnterpriseHealth(app, "alerts-proxy-svc");
 
   // SLO definitions, observed event counters survive restarts via Postgres
   // (service_runtime_state row). The in-memory map remains the canonical

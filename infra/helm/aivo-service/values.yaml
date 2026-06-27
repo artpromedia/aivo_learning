@@ -130,6 +130,13 @@ tolerations: []
 # using the resolved serviceName. Set to {} to use only the auto-injected rules.
 affinity: {}
 
+# Probe handler selection — services whose /health is currently auth-gated
+# (returns 401) or unimplemented (returns 404) cannot use the default HTTP
+# probe. Set `useTcpProbes: true` per release to fall back to a TCP socket
+# check on the http port. This is a TEMPORARY escape hatch; the proper long-
+# term fix is to make /health public + 200 in every service.
+useTcpProbes: false
+
 # Liveness probe — uses the HTTP /health endpoint exposed by every
 # AIVO service (Fastify + FastAPI both register one). TCP-only probes
 # would pass even if the service can't reach Postgres / Redis. Services

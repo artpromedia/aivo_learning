@@ -1,7 +1,7 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
 import { createDb } from "@aivo/db";
-import { registerEnterpriseAuthHook } from "@aivo/enterprise-core";
+import { registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
 import { registerObservabilityPlugin } from "@aivo/observability";
 import { initRegistryRepository } from "./registry/repository.js";
 import { registerEvaluateRoutes } from "./routes/evaluate.js";
@@ -32,7 +32,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   const db = options.db ?? (process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : null);
   initRegistryRepository(db);
 
-  app.get("/healthz", async () => ({ status: "ok", service: "responsible-ai-svc" }));
+  registerEnterpriseHealth(app, "responsible-ai-svc");
   if (!options.skipAuth) {
     registerEnterpriseAuthHook(app, {
       sourceService: "responsible-ai-svc",

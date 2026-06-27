@@ -1,6 +1,6 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
-import { registerEnterpriseAuthHook } from "@aivo/enterprise-core";
+import { registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
 import { registerObservabilityPlugin } from "@aivo/observability";
 import { createDb } from "@aivo/db";
 import { registerRecommendationRoutes, defaultStore } from "./routes/recommendations.js";
@@ -22,7 +22,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   const app = Fastify({ logger: false });
   registerObservabilityPlugin(app, "recommendation-svc");
   await app.register(cors, { origin: true, credentials: true });
-  app.get("/healthz", async () => ({ status: "ok", service: "recommendation-svc" }));
+  registerEnterpriseHealth(app, "recommendation-svc");
   if (!options.skipAuth) {
     // Service-to-service callers (the web-v2 BFF) present the shared
     // INTERNAL_SERVICE_TOKEN as the bearer; real user JWTs still verify via

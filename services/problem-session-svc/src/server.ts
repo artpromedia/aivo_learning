@@ -1,6 +1,6 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
-import { registerEnterpriseAuthHook } from "@aivo/enterprise-core";
+import { registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
 import { registerObservabilityPlugin } from "@aivo/observability";
 import {
   InMemoryProblemSessionStore,
@@ -30,7 +30,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   registerObservabilityPlugin(app, "problem-session-svc");
   await app.register(cors, { origin: true, credentials: true });
 
-  app.get("/healthz", async () => ({ status: "ok", service: "problem-session-svc" }));
+  registerEnterpriseHealth(app, "problem-session-svc");
 
   if (!options.skipAuth) {
     registerEnterpriseAuthHook(app, { sourceService: "problem-session-svc" });

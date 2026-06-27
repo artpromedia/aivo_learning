@@ -49,6 +49,7 @@ app.add_middleware(
 )
 
 app.include_router(health.router, prefix="/api/curriculum", tags=["health"])
+app.include_router(health.root_router, tags=["health"])
 app.include_router(lookup.router, prefix="/api/curriculum", tags=["curriculum"])
 app.include_router(jurisdictions.router, prefix="/api/curriculum", tags=["curriculum"])
 app.include_router(validate.router, prefix="/api/curriculum", tags=["curriculum"])

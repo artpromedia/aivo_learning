@@ -1,6 +1,6 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
-import { registerEnterpriseAuthHook } from "@aivo/enterprise-core";
+import { registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
 import { registerObservabilityPlugin } from "@aivo/observability";
 import { InMemoryAuditStore, type AuditStore } from "./services/audit-store.js";
 import { InMemoryEventStore, type EventStore } from "./services/event-store.js";
@@ -24,11 +24,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   const db = options.db !== undefined ? options.db : null;
   registerObservabilityPlugin(app, "audit-svc");
   await app.register(cors, { origin: true, credentials: true });
-  app.get("/healthz", async () => ({ status: "ok", service: "audit-svc" }));
+  registerEnterpriseHealth(app, "audit-svc");
   if (!options.skipAuth) {
     registerEnterpriseAuthHook(app, {
       sourceService: "audit-svc",
-      skipPaths: ["/healthz", "/health", "/metrics"],
       // Producers authenticate with the static INTERNAL_SERVICE_TOKEN
       // (HttpAuditTransport sends it as the bearer). It is not a JWT, so
       // without this override the default verifier rejected every

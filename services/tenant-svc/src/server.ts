@@ -1,7 +1,7 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
 import { installAuditing } from "@aivo/audit-client";
-import { registerEnterpriseAuthHook } from "@aivo/enterprise-core";
+import { registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
 import { registerObservabilityPlugin } from "@aivo/observability";
 import { createDb } from "@aivo/db";
 import { registerDistrictRoutes } from "./routes/districts.js";
@@ -22,7 +22,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     defaultAllowlist: ["tenantId", "name", "externalId", "role"],
   });
   await app.register(cors, { origin: true, credentials: true });
-  app.get("/healthz", async () => ({ status: "ok", service: "tenant-svc" }));
+  registerEnterpriseHealth(app, "tenant-svc");
   if (!options.skipAuth) {
     registerEnterpriseAuthHook(app, { sourceService: "tenant-svc" });
   }

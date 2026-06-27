@@ -134,11 +134,25 @@ async function loadSecurityVerifier(): Promise<
   return null;
 }
 
+/**
+ * Paths that must be reachable without authentication on every service so
+ * that platform tooling (k8s probes, Prometheus scrapers, ingress health
+ * checks) works uniformly. Services may pass `skipPaths` to override, but
+ * the default covers the standard set.
+ */
+export const DEFAULT_PUBLIC_PATHS: readonly string[] = [
+  "/health",
+  "/healthz",
+  "/livez",
+  "/readyz",
+  "/metrics",
+];
+
 export function registerEnterpriseAuthHook(
   app: FastifyInstance,
   options: EnterpriseAuthOptions,
 ): void {
-  const skip = new Set(options.skipPaths ?? ["/healthz", "/metrics"]);
+  const skip = new Set(options.skipPaths ?? DEFAULT_PUBLIC_PATHS);
   let cachedVerifier: ((token: string) => Promise<Record<string, unknown> | null>) | null = null;
 
   app.addHook("onRequest", async (request: FastifyRequest, reply: FastifyReply) => {

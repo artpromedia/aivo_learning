@@ -1,7 +1,7 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
 import { createDb } from "@aivo/db";
-import { registerEnterpriseAuthHook } from "@aivo/enterprise-core";
+import { registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
 import { registerObservabilityPlugin } from "@aivo/observability";
 import { registerHomeworkSessionRoutes } from "./routes/homework-sessions.js";
 import { registerUploadRoutes } from "./routes/uploads.js";
@@ -22,7 +22,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   const app = Fastify({ logger: false });
   registerObservabilityPlugin(app, "homework-svc");
   await app.register(cors, { origin: true, credentials: true });
-  app.get("/healthz", async () => ({ status: "ok", service: "homework-svc" }));
+  registerEnterpriseHealth(app, "homework-svc");
   if (!options.skipAuth) {
     registerEnterpriseAuthHook(app, { sourceService: "homework-svc" });
   }

@@ -840,6 +840,9 @@ importers:
       '@aivo/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@aivo/enterprise-core':
+        specifier: workspace:*
+        version: link:../../packages/enterprise-core
       '@aivo/observability':
         specifier: workspace:*
         version: link:../../packages/observability
