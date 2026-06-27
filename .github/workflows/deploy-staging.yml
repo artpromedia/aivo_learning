@@ -161,24 +161,31 @@ jobs:
         with:
           node-version: 22
 
-      - name: Log in to GHCR
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GHCR_PAT || secrets.GITHUB_TOKEN }}
-
       - name: Rebuild release manifest from sha-<commit> digests
         env:
           SHA: ${{ needs.resolve.outputs.sha }}
+          OWNER: ${{ github.repository_owner }}
+          GHCR_TOKEN: ${{ secrets.GHCR_PAT || secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           mkdir -p release
-          # Resolve the immutable digest of every deployable component's sha-<commit>
-          # tag (node-service | python-service | webapp), assembling a digests map.
+          # Resolve each deployable component's sha-<commit> digest straight from the
+          # GHCR registry API (no buildx/imagetools dependency — imagetools proved
+          # unreliable in this job). Mint a per-repo pull token via basic auth, then
+          # read the Docker-Content-Digest header of the manifest.
+          digest_of() {
+            local repo="$1" tag="$2" btok
+            btok="$(curl -fsSL -u "${OWNER}:${GHCR_TOKEN}" "https://ghcr.io/token?scope=repository:${repo}:pull&service=ghcr.io" | jq -r '.token // empty')"
+            [ -n "${btok}" ] || return 0
+            curl -fsSL -I \
+              -H "Authorization: Bearer ${btok}" \
+              -H "Accept: application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.list.v2+json,application/vnd.docker.distribution.manifest.v2+json" \
+              "https://ghcr.io/v2/${repo}/manifests/${tag}" \
+              | tr -d '\r' | awk 'tolower($1)=="docker-content-digest:"{print $2}'
+          }
           digests="{}"
           while read -r name image; do
-            d="$(docker buildx imagetools inspect "${REGISTRY}/${image}:sha-${SHA}" --format '{{json .Manifest.Digest}}' 2>/dev/null | tr -d '"' || true)"
+            d="$(digest_of "${OWNER}/${image}" "sha-${SHA}" 2>/dev/null || true)"
             if [ -n "${d}" ]; then
               digests="$(printf '%s' "${digests}" | jq --arg n "${name}" --arg d "${d}" '. + {($n): $d}')"
             else
