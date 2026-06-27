@@ -41,7 +41,11 @@ export function PlatformShell({
             <div className="font-medium text-white">{user.name}</div>
             <div className="truncate">{user.email}</div>
             <div className="mt-1 uppercase tracking-wide text-plane-100/60">{user.role}</div>
-            <Link href="/api/auth/logout" className="mt-3 inline-block text-plane-100 underline">
+            <Link
+              href="/api/auth/logout"
+              prefetch={false}
+              className="mt-3 inline-block text-plane-100 underline"
+            >
               Sign out
             </Link>
           </div>
