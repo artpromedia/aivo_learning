@@ -55,7 +55,7 @@ export function NotificationsView() {
   // Stay in "loading" until the parent's active learner resolves — otherwise the URL builder
   // emits /api/family/learners//recommendations which family-svc 404s (missing :learnerId).
   const recs = useResult(
-    () => (id ? api.listRecommendations(id) : new Promise(() => undefined)),
+    () => (id ? api.listRecommendations(id) : new Promise<never>(() => {})),
     [id],
   );
   const notifs = useResult(() => api.listNotifications(), []);

@@ -32,11 +32,11 @@ export function SessionsView() {
   // with an empty learnerId and the URL would collapse to /api/family/learners/sessions, which
   // family-svc 404s because the :learnerId param is missing.
   const sessions = useResult(
-    () => (id ? api.listSessions(id) : new Promise(() => undefined)),
+    () => (id ? api.listSessions(id) : new Promise<never>(() => {})),
     [id],
   );
   const runs = useResult(
-    () => (id ? api.listLessonRuns(id) : new Promise(() => undefined)),
+    () => (id ? api.listLessonRuns(id) : new Promise<never>(() => {})),
     [id],
   );
 
