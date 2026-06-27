@@ -26,6 +26,11 @@ spec:
       labels:
         {{- include "aivo-service.selectorLabels" . | nindent 8 }}
     spec:
+      # AIVO services read explicit *_SVC_URL / *_SVC_PORT env vars; Kubernetes'
+      # service-link injection sets e.g. BILLING_SVC_PORT=tcp://10.x.x.x:3000,
+      # which collides with the app's own BILLING_SVC_PORT (a port number) and
+      # makes parseInt() return NaN. Disable service links so the app's own env wins.
+      enableServiceLinks: false
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
