@@ -5,6 +5,9 @@ import { getDb } from "@/server/db/client";
 import { learners, iepProfiles } from "@/server/db/schema";
 import type { FunctioningLevel, Learner } from "@/lib/contracts/types";
 import { NextResponse } from "next/server";
+import { getSession } from "@/lib/auth/session";
+import { mintServiceToken } from "@/lib/services/auth";
+import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -64,6 +67,66 @@ function toLearnerDto(row: {
   };
 }
 
+/**
+ * Canonical learner roster lives in family-svc (`aivo.learners`). The web BFF has its own
+ * Drizzle copy in `aivo_web.learners` for legacy/dev seed data; in production a parent's
+ * real learners exist only in family-svc. When the local roster is empty we proxy to
+ * family-svc's `/api/family/activity-feed/:parentId` (returns `{learners:[{id,name}]}`) and
+ * adapt it into the `Learner` envelope the FE expects. Failure is silent — caller still
+ * gets the local result.
+ */
+async function fetchLearnersFromFamilySvc(actor: {
+  id: string;
+  tenantId: string;
+  role: string;
+}): Promise<Learner[] | null> {
+  const base = serviceBaseUrl("family");
+  if (!base) return null;
+  const session = await getSession();
+  if (!session) return null;
+  const token = session.accessToken ?? (await mintServiceToken(session));
+  if (!token) return null;
+  const url = buildUpstreamUrl(base, ["api", "family", "activity-feed", actor.id], "");
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      headers: {
+        authorization: `Bearer ${token}`,
+        accept: "application/json",
+        "x-aivo-user": actor.id,
+        "x-aivo-active-role": actor.role,
+      },
+    });
+  } catch {
+    return null;
+  }
+  if (!res.ok) return null;
+  let wire: { learners?: Array<{ id: string; name: string }> };
+  try {
+    wire = (await res.json()) as { learners?: Array<{ id: string; name: string }> };
+  } catch {
+    return null;
+  }
+  const items = wire.learners ?? [];
+  return items.map((l) => {
+    const parts = (l.name ?? "").trim().split(/\s+/).filter(Boolean);
+    const firstName = parts[0] || "Learner";
+    const lastName = parts.slice(1).join(" ");
+    return {
+      id: l.id,
+      firstName,
+      lastName,
+      age: 0,
+      gradeBand: "",
+      functioningLevel: 1,
+      status: "active",
+      streakDays: 0,
+      hasIep: false,
+      guardianIds: [actor.id],
+    };
+  });
+}
+
 /** GET /api/parent/learners - signed-in parent's scoped learner roster. */
 export async function GET() {
   return guard(async () => {
@@ -92,6 +155,16 @@ export async function GET() {
     const learnersWithIep = new Set(ieps.map((row) => row.learnerId));
 
     const data: Learner[] = rows.map((row) => toLearnerDto(row, learnersWithIep.has(row.id)));
+
+    // When the legacy local roster is empty, fall through to family-svc — that's where a real
+    // parent's learners actually live in production. Bug repro: a learner created via the
+    // services path (identity-svc / family-svc) never lands in aivo_web.learners, so this
+    // route would otherwise return [], leaving the FE without an activeLearner and every
+    // per-learner URL collapses to `/learners//x` → 404.
+    if (data.length === 0) {
+      const fromFamily = await fetchLearnersFromFamilySvc(auth.actor);
+      if (fromFamily && fromFamily.length > 0) return ok(fromFamily);
+    }
 
     return ok(data);
   });

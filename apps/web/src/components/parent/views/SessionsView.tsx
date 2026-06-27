@@ -28,8 +28,17 @@ export function SessionsView() {
   const id = activeLearner?.id ?? "";
   const name = activeLearner?.firstName ?? tc("aLearner");
 
-  const sessions = useResult(() => api.listSessions(id), [id]);
-  const runs = useResult(() => api.listLessonRuns(id), [id]);
+  // Stay in "loading" until the parent's active learner resolves — otherwise we'd fire fetches
+  // with an empty learnerId and the URL would collapse to /api/family/learners/sessions, which
+  // family-svc 404s because the :learnerId param is missing.
+  const sessions = useResult(
+    () => (id ? api.listSessions(id) : new Promise(() => undefined)),
+    [id],
+  );
+  const runs = useResult(
+    () => (id ? api.listLessonRuns(id) : new Promise(() => undefined)),
+    [id],
+  );
 
   const [selected, setSelected] = React.useState<Session | null>(null);
 

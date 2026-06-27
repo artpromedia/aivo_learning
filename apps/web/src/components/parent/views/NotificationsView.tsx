@@ -52,7 +52,12 @@ export function NotificationsView() {
   const id = activeLearner?.id ?? "";
   const name = activeLearner?.firstName ?? tc("aLearner");
 
-  const recs = useResult(() => api.listRecommendations(id), [id]);
+  // Stay in "loading" until the parent's active learner resolves — otherwise the URL builder
+  // emits /api/family/learners//recommendations which family-svc 404s (missing :learnerId).
+  const recs = useResult(
+    () => (id ? api.listRecommendations(id) : new Promise(() => undefined)),
+    [id],
+  );
   const notifs = useResult(() => api.listNotifications(), []);
 
   const [modes, setModes] = React.useState<Record<string, Mode>>({});

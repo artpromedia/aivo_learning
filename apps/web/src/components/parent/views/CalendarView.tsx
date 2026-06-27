@@ -37,8 +37,16 @@ export function CalendarView() {
   const id = activeLearner?.id ?? "";
   const name = activeLearner?.firstName ?? tc("aLearner");
 
-  const events = useResult(() => api.listCalendarEvents(id, "current"), [id]);
-  const sessions = useResult(() => api.listSessions(id), [id]);
+  // Stay in "loading" until the parent's active learner resolves — otherwise the URL builder
+  // emits /api/family/learners//calendar which family-svc 404s (missing :learnerId param).
+  const events = useResult(
+    () => (id ? api.listCalendarEvents(id, "current") : new Promise(() => undefined)),
+    [id],
+  );
+  const sessions = useResult(
+    () => (id ? api.listSessions(id) : new Promise(() => undefined)),
+    [id],
+  );
 
   // Locally-created events (appended to the fetched list after a successful create).
   const [addedEvents, setAddedEvents] = React.useState<CalendarEvent[]>([]);

@@ -21,6 +21,24 @@ export const dynamic = "force-dynamic";
 
 const HOP_BY_HOP = new Set(["host", "connection", "content-length", "transfer-encoding"]);
 
+/**
+ * Decode the `exp` claim from a JWT (no signature verification — we just need to know if it has
+ * already expired). Returns `true` when the token is missing/malformed/expired/about-to-expire,
+ * so the caller knows to mint a fresh one. The 30s clock-skew buffer matches the same buffer
+ * the service-side jose validator allows.
+ */
+function isJwtExpired(token: string): boolean {
+  try {
+    const parts = token.split(".");
+    if (parts.length < 2) return true;
+    const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8")) as { exp?: unknown };
+    if (typeof payload.exp !== "number") return true;
+    return Date.now() / 1000 >= payload.exp - 30;
+  } catch {
+    return true;
+  }
+}
+
 async function proxy(req: Request, svc: string, segments: string[]): Promise<Response> {
   const base = serviceBaseUrl(svc);
   if (!base) {
@@ -51,8 +69,15 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
     headers.set("x-aivo-user", session.userId);
     headers.set("x-aivo-active-role", session.role);
     // Prefer the real identity-svc token from the session (it carries the tenant UUID); fall back
-    // to minting a stand-in for the mock/dev session so authenticated routes still work locally.
-    const token = session.accessToken ?? (await mintServiceToken(session));
+    // to minting a stand-in when (a) the session never had an access token (mock/dev), or (b) the
+    // token has already expired. Identity-svc tokens are short-lived (15m) and the session itself
+    // is long-lived, so without this refresh authenticated downstream calls would 401 for any user
+    // whose tab outlives the original token — exactly the comms-svc / family-svc 401s we saw in
+    // prod.
+    let token = session.accessToken;
+    if (!token || isJwtExpired(token)) {
+      token = await mintServiceToken(session);
+    }
     if (token) headers.set("authorization", `Bearer ${token}`);
     else headers.delete("authorization");
   } else {
