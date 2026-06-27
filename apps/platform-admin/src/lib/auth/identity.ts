@@ -45,7 +45,13 @@ export async function platformLogin(input: IdentityLoginInput): Promise<Identity
   if (!url) return { ok: false, status: 503, error: "IDENTITY_UNCONFIGURED" };
   let res: Response;
   try {
-    res = await fetch(`${url}/api/auth/login`, {
+    // /api/auth/admin-login is the staff-only login surface. The public
+    // /api/auth/login endpoint rejects every staff role with a 403 + "Staff
+    // accounts must sign in at admin.aivolearning.com." — even when the
+    // request originates from admin.aivolearning.com — so we MUST target the
+    // admin endpoint here. Same {email, password} body and same success shape
+    // ({ user: { id, email, name, role, tenantId }, accessToken }).
+    res = await fetch(`${url}/api/auth/admin-login`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(input),
@@ -59,28 +65,44 @@ export async function platformLogin(input: IdentityLoginInput): Promise<Identity
 
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
 
-  if (data.mfaPending === true && typeof data.challengeToken === "string") {
-    return { ok: true, mfaPending: true, challengeToken: data.challengeToken, method: String(data.mfaMethod ?? "totp") };
+  // identity-svc's admin-login emits the MFA challenge as `mfaToken` (not
+  // `challengeToken`), and the `mfaMethod` enum is one of "email" | "totp" |
+  // "webauthn". The challenge is short-lived; the platform plane stashes it
+  // in a strict-secure cookie so the /login/mfa step can redeem it.
+  if (data.mfaPending === true && typeof data.mfaToken === "string") {
+    return {
+      ok: true,
+      mfaPending: true,
+      challengeToken: data.mfaToken,
+      method: typeof data.mfaMethod === "string" ? data.mfaMethod : "email",
+    };
   }
 
   const accessToken = typeof data.accessToken === "string" ? data.accessToken : "";
-  const role = normaliseRole(data.role);
+  // identity-svc nests identity fields under `user`. Fall back to JWT claims
+  // for resilience (the access token always carries `role`/`tenantId`/`sub`),
+  // so a missing/changed wire field does not lock staff out of the console.
+  const userObj = (data.user ?? {}) as Record<string, unknown>;
+  const claims = decodeJwt(accessToken) ?? {};
+  const role = normaliseRole(userObj.role ?? claims.role);
   if (!accessToken || !role) return { ok: false, status: 500, error: "MALFORMED_LOGIN" };
 
   // Platform role gate — the door of the control plane.
   if (!isPlatformRole(role)) return { ok: false, status: 403, error: "ROLE_NOT_AUTHORIZED" };
 
-  const claims = decodeJwt(accessToken) ?? {};
   const permissions = Array.isArray(claims.permissions) ? (claims.permissions as string[]) : undefined;
+  const userIdRaw = userObj.id ?? claims.sub;
+  const tenantIdRaw = userObj.tenantId ?? claims.tenantId;
+  const nameRaw = userObj.name ?? claims.name;
   return {
     ok: true,
     mfaPending: false,
-    userId: typeof data.userId === "string" ? data.userId : String(claims.sub ?? ""),
+    userId: typeof userIdRaw === "string" ? userIdRaw : "",
     role,
-    tenantId: typeof data.tenantId === "string" ? data.tenantId : null,
+    tenantId: typeof tenantIdRaw === "string" ? tenantIdRaw : null,
     accessToken,
     permissions,
-    name: typeof data.name === "string" ? data.name : undefined,
+    name: typeof nameRaw === "string" ? nameRaw : undefined,
   };
 }
 
@@ -93,10 +115,14 @@ export async function platformVerifyMfa(challengeToken: string, code: string): P
   if (!url) return { ok: false, status: 503, error: "IDENTITY_UNCONFIGURED" };
   let res: Response;
   try {
-    res = await fetch(`${url}/api/auth/mfa/verify`, {
+    // identity-svc exposes /api/auth/verify-mfa (not /api/auth/mfa/verify) and
+    // expects `{ mfaToken, code }`. `challengeToken` here is the same opaque
+    // string returned by /api/auth/admin-login above and round-tripped via the
+    // MFA cookie set by the /api/auth/login route handler.
+    res = await fetch(`${url}/api/auth/verify-mfa`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ challengeToken, code }),
+      body: JSON.stringify({ mfaToken: challengeToken, code }),
       signal: AbortSignal.timeout(10000),
     });
   } catch {
@@ -105,18 +131,22 @@ export async function platformVerifyMfa(challengeToken: string, code: string): P
   if (!res.ok) return { ok: false, status: res.status, error: "MFA_FAILED" };
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   const accessToken = typeof data.accessToken === "string" ? data.accessToken : "";
-  const role = normaliseRole(data.role);
+  const userObj = (data.user ?? {}) as Record<string, unknown>;
+  const claims = decodeJwt(accessToken) ?? {};
+  const role = normaliseRole(userObj.role ?? claims.role);
   if (!accessToken || !role) return { ok: false, status: 500, error: "MALFORMED_MFA" };
   if (!isPlatformRole(role)) return { ok: false, status: 403, error: "ROLE_NOT_AUTHORIZED" };
-  const claims = decodeJwt(accessToken) ?? {};
   const permissions = Array.isArray(claims.permissions) ? (claims.permissions as string[]) : undefined;
+  const userIdRaw = userObj.id ?? claims.sub;
+  const tenantIdRaw = userObj.tenantId ?? claims.tenantId;
+  const nameRaw = userObj.name ?? claims.name;
   return {
     ok: true,
-    userId: typeof data.userId === "string" ? data.userId : String(claims.sub ?? ""),
+    userId: typeof userIdRaw === "string" ? userIdRaw : "",
     role,
-    tenantId: typeof data.tenantId === "string" ? data.tenantId : null,
+    tenantId: typeof tenantIdRaw === "string" ? tenantIdRaw : null,
     accessToken,
     permissions,
-    name: typeof data.name === "string" ? data.name : undefined,
+    name: typeof nameRaw === "string" ? nameRaw : undefined,
   };
 }
