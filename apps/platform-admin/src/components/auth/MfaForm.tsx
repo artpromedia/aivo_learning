@@ -27,9 +27,9 @@ export function MfaForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <form onSubmit={onSubmit} className="space-y-5">
       <div>
-        <label htmlFor="code" className="block text-sm font-medium text-slate-700">
+        <label htmlFor="code" className="block text-sm font-semibold text-slate-700">
           Verification code
         </label>
         <input
@@ -38,12 +38,17 @@ export function MfaForm() {
           inputMode="numeric"
           autoComplete="one-time-code"
           required
-          className="mt-1 w-full rounded-lg border border-plane-100 px-3 py-2 text-sm tracking-widest"
+          placeholder="123456"
+          className="mt-1.5 w-full rounded-xl border border-plane-200 bg-white px-3.5 py-2.5 text-center font-mono text-lg tracking-[0.5em] text-ink shadow-sm transition placeholder:text-slate-300 focus:border-aivo-primary focus:outline-none focus:ring-2 focus:ring-aivo-primary/30"
         />
       </div>
-      {error ? <p className="text-sm text-internal">{error}</p> : null}
-      <Button type="submit" disabled={busy}>
-        {busy ? "Verifying…" : "Verify"}
+      {error ? (
+        <div className="rounded-xl border border-red-200 bg-red-50/70 px-3.5 py-2 text-sm text-red-700">
+          {error}
+        </div>
+      ) : null}
+      <Button type="submit" disabled={busy} className="w-full">
+        {busy ? "Verifying\u2026" : "Verify"}
       </Button>
     </form>
   );

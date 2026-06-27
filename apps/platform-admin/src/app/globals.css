@@ -4,9 +4,26 @@
 
 :root {
   color-scheme: light;
+  /* AIVO Design System tokens (mirror packages/brand + colors_and_type.css).
+     `--font-fredoka` and `--font-nunito` are provided by next/font in
+     app/layout.tsx — self-hosted to satisfy the strict CSP. */
+  --aivo-primary: #7c3aed;
+  --aivo-primary-dark: #5b21b6;
+  --aivo-surface: #f8fafc;
 }
 
 html,
 body {
-  background: #f5f6fa;
+  background: var(--aivo-surface);
+  color: #0f172a; /* slate-900 — strongest body text on light surfaces */
+}
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
+    letter-spacing: -0.01em;
+  }
 }
