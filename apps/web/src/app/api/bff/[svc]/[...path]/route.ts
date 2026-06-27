@@ -76,7 +76,7 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
     // prod.
     let token = session.accessToken;
     if (!token || isJwtExpired(token)) {
-      token = await mintServiceToken(session);
+      token = (await mintServiceToken(session)) ?? undefined;
     }
     if (token) headers.set("authorization", `Bearer ${token}`);
     else headers.delete("authorization");
