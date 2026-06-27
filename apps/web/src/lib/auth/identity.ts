@@ -44,15 +44,36 @@ export interface IdentityLoginErr {
 }
 export type IdentityLoginResult = IdentityLoginOk | IdentityLoginErr;
 
+/**
+ * Which identity surface to hit.
+ *
+ * identity-svc strictly partitions login endpoints by audience: family/learner
+ * roles use `/api/auth/login`, internal staff (PLATFORM_ADMIN, SALES, SUPPORT,
+ * …) MUST use `/api/auth/admin-login`, and DISTRICT_ADMIN MUST use
+ * `/api/auth/district-login`. Posting to the wrong surface returns a 403 with
+ * "Staff accounts must sign in at admin.aivolearning.com." — even when the
+ * request originates from admin.aivolearning.com — so the web app picks the
+ * endpoint up front based on the requested role.
+ */
+export type LoginSurface = "public" | "admin" | "district";
+
+const LOGIN_PATH_BY_SURFACE: Record<LoginSurface, string> = {
+  public: "/api/auth/login",
+  admin: "/api/auth/admin-login",
+  district: "/api/auth/district-login",
+};
+
 export async function loginWithIdentity(
   baseUrl: string,
   email: string,
   password: string,
   fetchImpl: typeof fetch = fetch,
+  surface: LoginSurface = "public",
 ): Promise<IdentityLoginResult> {
+  const path = LOGIN_PATH_BY_SURFACE[surface] ?? LOGIN_PATH_BY_SURFACE.public;
   let res: Response;
   try {
-    res = await fetchImpl(`${baseUrl.replace(/\/+$/, "")}/api/auth/login`, {
+    res = await fetchImpl(`${baseUrl.replace(/\/+$/, "")}${path}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ email, password }),

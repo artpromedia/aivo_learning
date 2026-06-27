@@ -6,7 +6,7 @@ import { and, eq } from "drizzle-orm";
 import type { Role } from "@/lib/contracts/types";
 import { roleHome } from "./roles";
 import { SESSION_COOKIE, getSession, writeSession } from "./session";
-import { loginWithIdentity } from "./identity";
+import { loginWithIdentity, type LoginSurface } from "./identity";
 import { getDb } from "@/server/db/client";
 import { learners } from "@/server/db/schema";
 import { DEFAULT_TENANT_ID } from "@/server/core/rbac";
@@ -25,6 +25,21 @@ const VALID_ROLES = new Set<Role>([
   "school_admin",
   "sped_lead",
 ]);
+
+/**
+ * Pick which identity-svc login endpoint to call based on the role the
+ * sign-in form advertises.
+ *
+ * identity-svc rejects staff roles on the public `/api/auth/login` with a
+ * 403 ("Staff accounts must sign in at admin.aivolearning.com."), so the
+ * admin form must hit `/api/auth/admin-login` and the district form must
+ * hit `/api/auth/district-login` instead.
+ */
+function loginSurfaceForRole(role: Role): LoginSurface {
+  if (role === "platform_admin") return "admin";
+  if (role === "district_admin") return "district";
+  return "public";
+}
 
 async function setSession(userId: string, role: Role) {
   await writeSession({ userId, role });
@@ -62,7 +77,13 @@ export async function signInWithRole(formData: FormData) {
     redirect(`/signin?error=identity_unconfigured&role=${encodeURIComponent(fallbackRole)}`);
   }
 
-  const result = await loginWithIdentity(baseUrl, email, password);
+  const result = await loginWithIdentity(
+    baseUrl,
+    email,
+    password,
+    undefined,
+    loginSurfaceForRole(fallbackRole),
+  );
   if (!result.ok) {
     redirect(`/signin?error=login_failed&role=${encodeURIComponent(fallbackRole)}`);
   }
