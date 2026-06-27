@@ -123,7 +123,12 @@ jobs:
         working-directory: ${{ inputs.overlay_path }}
         run: |
           set -euo pipefail
-          kustomize build . | kubectl apply --server-side --field-manager=github-cd -f -
+          # --force-conflicts: the namespace's objects were first created with a client-side
+          # `kubectl apply` (field-manager kubectl-client-side-apply). On the first server-side
+          # CD apply, field ownership must be adopted or kubectl errors "Apply failed with N
+          # conflicts". Forcing conflicts transfers ownership to field-manager=github-cd; it is
+          # not data-destructive (kustomize build is the single source of truth for these objects).
+          kustomize build . | kubectl apply --server-side --field-manager=github-cd --force-conflicts -f -
 
       - name: Verify rollouts (health gate — fail closed)
         env:

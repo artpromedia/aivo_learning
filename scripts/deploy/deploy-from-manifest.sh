@@ -181,7 +181,7 @@ deploy_kustomize() { # name digest <overlay-dir>
   echo ">>> kustomize deploy ${name} (${repo}@${digest})"
   if ! ( cd "${overlay}" \
       && kustomize edit set image "${img_name}=${repo}@${digest}" \
-      && kustomize build . | kubectl apply -n "${NAMESPACE}" --server-side --field-manager=aivo-cd -f - ); then
+      && kustomize build . | kubectl apply -n "${NAMESPACE}" --server-side --field-manager=aivo-cd --force-conflicts -f - ); then
     FAILURES+=("${name}: kustomize apply failed")
     return 1
   fi
