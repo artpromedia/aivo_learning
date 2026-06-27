@@ -138,13 +138,75 @@ jobs:
           echo "Staging-certified ${SHA}." >> "$GITHUB_STEP_SUMMARY"
 
   # ---------------------------------------------------------------------------
+  # manifest: regenerate the release manifest IN THIS RUN so deploy-backend can
+  # consume it as a SAME-RUN artifact. build-artifacts.yml uploads release-manifest
+  # in ITS own run; a separately-triggered deploy (workflow_dispatch OR the
+  # workflow_run that fires after build-artifacts) cannot see another run's
+  # artifact without a cross-run fetch. We rebuild it here from the immutable
+  # sha-<commit> digests already in GHCR — identical digests, still fail-closed
+  # (build-release-manifest.mjs exits non-zero if any required component digest
+  # is missing).
+  # ---------------------------------------------------------------------------
+  manifest:
+    needs: resolve
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GHCR_PAT || secrets.GITHUB_TOKEN }}
+
+      - name: Rebuild release manifest from sha-<commit> digests
+        env:
+          SHA: ${{ needs.resolve.outputs.sha }}
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          # Resolve the immutable digest of every deployable component's sha-<commit>
+          # tag (node-service | python-service | webapp), assembling a digests map.
+          digests="{}"
+          while read -r name image; do
+            d="$(docker buildx imagetools inspect "${REGISTRY}/${image}:sha-${SHA}" --format '{{json .Manifest.Digest}}' 2>/dev/null | tr -d '"' || true)"
+            if [ -n "${d}" ]; then
+              digests="$(printf '%s' "${digests}" | jq --arg n "${name}" --arg d "${d}" '. + {($n): $d}')"
+            else
+              echo "::warning title=Missing image::${name} has no ${image}:sha-${SHA} in GHCR"
+            fi
+          done < <(jq -r '.components[] | select(.kind=="node-service" or .kind=="python-service" or .kind=="webapp") | "\(.name) \(.image)"' ci/components.json)
+          printf '%s' "${digests}" > release/digests.json
+          echo "Resolved $(jq 'length' release/digests.json) component digests for sha-${SHA}."
+          node scripts/ci/build-release-manifest.mjs --commit "${SHA}" --digests release/digests.json --out release/release-manifest.json
+          echo "### Release manifest rebuilt" >> "$GITHUB_STEP_SUMMARY"
+          echo "- components: $(jq '.images | length' release/release-manifest.json)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload release-manifest artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-manifest
+          path: release/release-manifest.json
+          retention-days: 7
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
   # Backend services: deploy EVERY component in the release manifest produced by
   # build-artifacts.yml (same immutable digests) to aivo-staging, then smoke it.
   # The manifest is consumed from the `release-manifest` artifact. Fail-closed:
   # if the backend deploy or smoke fails, this whole workflow fails.
   # ---------------------------------------------------------------------------
   deploy-backend:
-    needs: [resolve, deploy]
+    needs: [resolve, deploy, manifest]
     uses: ./.github/workflows/reusable-helm-deploy.yml
     with:
       environment: staging
