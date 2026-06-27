@@ -678,7 +678,7 @@ function AccountRail({ name, goTab }: { name: string; goTab: (t: Tab) => void })
           <MessageSquare className="size-[18px] text-primary" aria-hidden /> {t("helpTitle")}
         </div>
         <p className="mb-3.5 text-[12.5px] leading-relaxed text-primary-dark">{t("helpBody")}</p>
-        <Link href="/help" className="block w-full rounded-[11px] border border-primary-light/60 bg-card py-2.5 text-center text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("helpBtn")} →</Link>
+        <a href="https://help.aivolearning.com" target="_blank" rel="noopener noreferrer" className="block w-full rounded-[11px] border border-primary-light/60 bg-card py-2.5 text-center text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("helpBtn")} →</a>
       </div>
     </div>
   );

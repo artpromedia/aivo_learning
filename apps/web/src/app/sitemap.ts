@@ -29,7 +29,7 @@ const ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.S
   { path: "/blog", priority: 0.5, changeFrequency: "weekly" },
   { path: "/careers", priority: 0.4, changeFrequency: "weekly" },
   { path: "/contact", priority: 0.5, changeFrequency: "yearly" },
-  { path: "/help", priority: 0.4, changeFrequency: "monthly" },
+  // Help center is its own Next.js app at https://help.aivolearning.com with its own sitemap.
   { path: "/trust", priority: 0.6, changeFrequency: "monthly" },
   { path: "/security", priority: 0.6, changeFrequency: "monthly" },
   { path: "/accessibility", priority: 0.5, changeFrequency: "monthly" },

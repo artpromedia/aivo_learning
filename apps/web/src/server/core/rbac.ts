@@ -112,20 +112,21 @@ export interface Actor {
  *
  * Resolution order (deny-by-default, denies win):
  *   1. `denies` — if listed, deny outright.
- *   2. `permissions` — if set, allow only when listed.
- *   3. role default (`ROLE_PERMS[role]`) — legacy path when neither is set.
+ *   2. `permissions` wildcard "*" or explicit grant of `perm` → allow.
+ *   3. role default (`ROLE_PERMS[role]`) — allow if listed.
  *
- * The wildcard "*" in `permissions` grants everything; denies still win.
- * This keeps legacy call-sites (actor with only id/role/tenantId) on the
- * role-default path untouched while letting session-supplied grants from
- * identity-svc override the static map.
+ * Session-supplied `permissions` are ADDITIVE to the role default rather than
+ * a replacement. Required because identity-svc emits a different permission
+ * vocabulary (`learner:read`, `learner:create`, …) than the gates this app
+ * uses (`progress:read`, `brain:write`, …); without the role-default fallback
+ * every gate 403s for any user whose session carries identity-svc claims.
+ * `denies` still wins, so an admin can still strip a permission explicitly.
  */
 export function can(actor: Actor, perm: Permission): boolean {
   const target = perm as string;
   if (actor.denies?.includes(target)) return false;
-  if (actor.permissions) {
-    return actor.permissions.includes("*") || actor.permissions.includes(target);
-  }
+  if (actor.permissions?.includes("*")) return true;
+  if (actor.permissions?.includes(target)) return true;
   return (ROLE_PERMS[actor.role] ?? []).includes(perm);
 }
 

@@ -28,6 +28,11 @@ const ONE_YEAR = 60 * 60 * 24 * 365;
 // the hosted checkout JS/iframes load + call back. Mirrors aivolearning's CSP.
 const PAY_SCRIPT = "https://checkout.razorpay.com https://js.stripe.com https://checkout.flutterwave.com";
 const PAY_CONNECT = "https://api.razorpay.com https://lumberjack.razorpay.com https://api.stripe.com https://api.flutterwave.com";
+// Sibling apps that the browser may prefetch / fetch from the marketing/parent UI (the public
+// help-center, the platform-admin and district consoles, and the docs/status apexes). Listing
+// them in connect-src lets <Link> prefetch resolve to a CORS-safe RSC payload instead of being
+// blocked by the default 'self' rule — without weakening fetch isolation further.
+const SIBLING_CONNECT = "https://help.aivolearning.com https://admin.aivolearning.com https://district.aivolearning.com";
 const PAY_FRAME = "https://api.razorpay.com https://checkout.razorpay.com https://js.stripe.com https://checkout.flutterwave.com";
 
 // Next.js dev (webpack eval-source-maps + React Fast Refresh) evaluates strings as JS, which a strict
@@ -41,7 +46,7 @@ const CSP = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  `connect-src 'self' ${PAY_CONNECT}`,
+  `connect-src 'self' ${PAY_CONNECT} ${SIBLING_CONNECT}`,
   "frame-ancestors 'none'",
   `frame-src 'self' ${PAY_FRAME}`,
   "base-uri 'self'",
