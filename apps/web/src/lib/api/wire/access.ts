@@ -1,8 +1,12 @@
 /**
  * Frontend client for the learner-scoped access grant / invitation API.
  *
- * Wraps `/api/bff/family-svc/api/access/...` so callers don't repeat the
- * BFF prefix and so we keep the response shapes in one place.
+ * Wraps `/api/bff/family/api/access/...` so callers don't repeat the
+ * BFF prefix and so we keep the response shapes in one place. The BFF
+ * service key is `family` (see lib/services/registry.ts SERVICE_ENV); the
+ * earlier `family-svc` prefix was unregistered and returned 503, which
+ * silently broke every caregiver/therapist scope read (no accessible
+ * learners ⇒ "no access" splash) and every parent TeamView invitation.
  *
  * All endpoints require an authenticated session. The BFF injects the
  * identity token; this layer only handles JSON envelopes.
@@ -15,7 +19,7 @@ import type {
   RelationshipKind,
 } from "@/lib/contracts/learner-permissions";
 
-const BASE = "/api/bff/family-svc/api/access";
+const BASE = "/api/bff/family/api/access";
 
 async function asJson<T>(res: Response, opts: { allowEmpty?: boolean } = {}): Promise<T> {
   if (res.status === 204 || (opts.allowEmpty && res.status === 200)) {

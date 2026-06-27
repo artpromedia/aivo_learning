@@ -124,10 +124,25 @@ export function ReportsView() {
   const id = activeLearner?.id ?? "";
   const name = activeLearner?.firstName ?? tc("aLearner");
 
-  const reports = useResult(() => api.listReports(id), [id]);
-  const mastery = useResult(() => api.getMasteryMap(id), [id]);
-  const iep = useResult(() => api.getIEPForLearner(id), [id]);
-  const lessons = useResult(() => api.listLessonRuns(id), [id]);
+  // Stay in "loading" until the parent's active learner resolves — otherwise we'd fire fetches
+  // with an empty learnerId and the URL would collapse to /api/family/learners//reports, which
+  // family-svc 404s because the :learnerId param is missing.
+  const reports = useResult(
+    () => (id ? api.listReports(id) : new Promise<never>(() => {})),
+    [id],
+  );
+  const mastery = useResult(
+    () => (id ? api.getMasteryMap(id) : new Promise<never>(() => {})),
+    [id],
+  );
+  const iep = useResult(
+    () => (id ? api.getIEPForLearner(id) : new Promise<never>(() => {})),
+    [id],
+  );
+  const lessons = useResult(
+    () => (id ? api.listLessonRuns(id) : new Promise<never>(() => {})),
+    [id],
+  );
   const [tab, setTab] = React.useState<Tab>("all");
 
   const tabs: Tab[] = ["all", "progress", "iep", "custom"];

@@ -64,7 +64,9 @@ function useActiveLearnerResult<T>(
 ): { status: string; data?: T; error?: any; reload: () => void } {
   const { activeLearnerId } = useCaregiverScope();
   const id = activeLearnerId ?? "";
-  return useResult(() => fn(id) as any, [id]);
+  // Stay pending until scope resolves a learner — otherwise the call would fire with an empty
+  // id and family-svc would 404 (e.g. `/api/family/learners//mastery`).
+  return useResult(() => (id ? (fn(id) as any) : new Promise<never>(() => {})), [id]);
 }
 
 // ── progress ─────────────────────────────────────────────────────────────

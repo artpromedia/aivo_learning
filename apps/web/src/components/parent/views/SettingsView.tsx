@@ -1074,7 +1074,12 @@ function CancelledCard({ b, name, tenantId, onReactivate }: { b: BillingState; n
 function TeamTab({ learnerId, name }: { learnerId: string; name: string }) {
   const t = useTranslations("parent.settings.team");
   const tc = useTranslations("common");
-  const team = useResult(() => api.listTeamMembers(learnerId), [learnerId]);
+  // Stay in "loading" until the parent's active learner resolves — otherwise the URL collapses
+  // to `/api/family/collaboration//members` and family-svc 404s.
+  const team = useResult(
+    () => (learnerId ? api.listTeamMembers(learnerId) : new Promise<never>(() => {})),
+    [learnerId],
+  );
   const STATUS: Record<string, string> = {
     contributed: "bg-emerald-50 text-emerald-600",
     accepted: "bg-primary/10 text-primary-dark",

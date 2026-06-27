@@ -43,7 +43,7 @@ export default function TherapistNotesPage() {
             setFeedback(null);
             try {
               const res = await fetch(
-                `/api/bff/family-svc/api/family/collaboration/${activeLearner.learnerId}/insight`,
+                `/api/bff/family/api/family/collaboration/${activeLearner.learnerId}/insight`,
                 {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },

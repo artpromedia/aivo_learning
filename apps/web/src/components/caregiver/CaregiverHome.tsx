@@ -32,9 +32,20 @@ export function CaregiverHome({ name }: { name: string }) {
   const learnerId = activeLearnerId ?? "";
   const learnerName = activeLearner ? `Learner ${activeLearner.learnerId.slice(0, 8)}…` : tc("aLearner");
   const inviterName = invitingParentName ?? tc("aLearner");
-  const engagement = useResult(() => api.getLearnerEngagement(learnerId), [learnerId]);
-  const mastery = useResult(() => api.getMasteryMap(learnerId), [learnerId]);
-  const feed = useResult(() => api.getActivityFeed(learnerId), [learnerId]);
+  // Stay in "loading" until the caregiver scope resolves an active learner — otherwise we'd fire
+  // fetches with an empty learnerId and family-svc would 404 (`/api/family/learners//engagement`).
+  const engagement = useResult(
+    () => (learnerId ? api.getLearnerEngagement(learnerId) : new Promise<never>(() => {})),
+    [learnerId],
+  );
+  const mastery = useResult(
+    () => (learnerId ? api.getMasteryMap(learnerId) : new Promise<never>(() => {})),
+    [learnerId],
+  );
+  const feed = useResult(
+    () => (learnerId ? api.getActivityFeed(learnerId) : new Promise<never>(() => {})),
+    [learnerId],
+  );
 
   const [cheerSent, setCheerSent] = React.useState(false);
   const cheers = t.raw("cheers") as string[];
