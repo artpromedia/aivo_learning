@@ -203,8 +203,14 @@ IMAGE_PREFIX="$(jq -r '.imagePrefix' "${COMPONENTS_JSON}")"
 [ -n "${IMAGE_PREFIX}" ] && [ "${IMAGE_PREFIX}" != "null" ] || die "no imagePrefix in components.json"
 
 for name in "${IMAGE_NAMES[@]}"; do
-  if [ -n "${ONLY}" ] && [ -z "${WANT[${name}]:-}" ]; then
-    continue
+  # --only accepts component NAMES and/or KINDS (node-service | python-service |
+  # webapp). deploy-staging passes kinds ("node-service,python-service") to deploy
+  # the backend while the kustomize web flow owns the webapps; a name list still works.
+  if [ -n "${ONLY}" ]; then
+    only_kind="$(comp_field "${name}" '.kind')"
+    if [ -z "${WANT[${name}]:-}" ] && [ -z "${WANT[${only_kind}]:-}" ]; then
+      continue
+    fi
   fi
 
   digest="$(jq -r --arg n "${name}" '.images[$n].digest // empty' "${MANIFEST}")"
