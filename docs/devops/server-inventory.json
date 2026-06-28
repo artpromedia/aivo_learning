@@ -95,7 +95,7 @@
     "databaseHA": false,
     "dedicatedDatabaseNode": true,
     "dedicatedStagingCapacity": false,
-    "stagingCurrentlyConfigured": "in-cluster namespace aivo-staging (infra/helm/values/staging.yaml) — replicaCount 1, autoscaling OFF, networkPolicy OFF, serviceMonitor OFF (LESS isolated than prod)",
+    "stagingCurrentlyConfigured": "in-cluster namespace aivo-staging (infra/helm/aivo-service/values-staging.yaml) — replicaCount 2, autoscaling ON (min:1, max:3), networkPolicy ON (permissive: aivo-staging + kong namespaces), digest-pinned at deploy via release manifest; still co-resident on the prod control-plane and shares PostgreSQL/Vault/Redis/NATS with prod",
     "spareCapacity": "RAM headroom likely on app nodes (128GB each); CPU/limits heavily overcommitted under HPA load. Confirm with `kubectl top nodes`.",
     "missingRedundancy": ["k3s control-plane (single)", "PostgreSQL (single primary, no documented replica)", "ml-heavy workloads (single node, hard pin)"],
     "risksIfStagingColocated": [

@@ -114,10 +114,10 @@ Each finding uses the engagement's required schema.
 - **File and line:**
   - `infra/rollouts/web-learner-rollout.yaml:38` → `image: aivo/web-learner:latest`
   - `infra/k8s/overlays/hetzner/help-center.yaml:32` → `aivo-help-center:latest`
-  - `infra/helm/values/staging.yaml:4` → `tag: latest`
   - `infra/helm/values/hetzner.yaml` → comment: "services use the floating :latest tag"
-  - `infra/helm/aivo-service/values-staging.yaml:8` → `tag: "main-latest"`
   - `infra/helm/aivo-service/values.yaml:17` → `tag: "latest"`
+  - ~~`infra/helm/values/staging.yaml:4` → `tag: latest`~~ — file retired (was never wired into a deploy workflow); active staging values are at `infra/helm/aivo-service/values-staging.yaml` (`tag: ""`, CI pins `image.digest` per release manifest).
+  - ~~`infra/helm/aivo-service/values-staging.yaml:8` → `tag: "main-latest"`~~ — superseded; the active file now leaves `tag` empty and is digest-pinned at deploy time.
   - `infra/k8s/baseline-bank-cron.yaml:54`, `infra/k8s/base/enterprise/*.yaml` → `${IMAGE_TAG:-latest}`
   - `infra/backup/restore-verify-cronjob.yaml:27` → `aivo-pgbackrest:latest`
 - **Trigger / environment:** any rollout that pulls these manifests (Hetzner prod + staging)

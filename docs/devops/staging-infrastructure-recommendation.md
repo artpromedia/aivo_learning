@@ -52,7 +52,7 @@ so the fifth server is **strongly preferred**.
 | All 4 servers are production | `kustomization.yaml` ("3 bare-metal servers", "Database runs on Server 1 (10.0.0.1) — not in-cluster"); netplan control-plane on app1 | No idle host to absorb staging |
 | Single control-plane | netplan `--node-ip=10.0.0.2 --advertise-address=10.0.0.2` only on app1 | Staging churn (CRDs, API load) endangers the prod API server |
 | Single DB, no replica | DB on `10.0.0.1`, no replica manifest anywhere | Staging sharing the host risks the one production DB |
-| Staging is in-cluster & under-isolated | `infra/helm/values/staging.yaml`: `replicaCount 1`, `autoscaling.enabled false`, **`networkPolicy.enabled false`**, `serviceMonitor false` | Staging pods can reach prod pods/services on the flat pod network |
+| Staging is in-cluster on the prod control-plane | `infra/helm/aivo-service/values-staging.yaml`: `replicaCount 2`, `autoscaling.enabled true` (min:1, max:3), `networkPolicy.enabled true` (permissive: allows `aivo-staging` + `kong` namespaces) | Even with NetworkPolicy on, staging shares the single k3s control-plane, PostgreSQL host `10.0.0.1`, Vault, Redis, NATS, and ingress with prod |
 | Flat network, default CIDRs | vSwitch `10.0.0.0/24`; pod/service CIDRs are k3s defaults; not segmented | "Accidental prod DB access", "shared queues/secrets", "cross-env discovery" are all live |
 | restore-verify writes to a "staging DB" | `backup-dr-secrets` keys `STAGING_DB_*`; daily pgBackRest restore-verify | A real staging app pointed at that DB would test against **production data** (COPPA/FERPA/SOC2 risk) |
 | ML node is hard-pinned & full | `aivo.ai/workload=ml-heavy` nodeSelector on `aivo-ml1`; 6–8Gi pods | No ML headroom for a staging ML path |
