@@ -101,11 +101,6 @@ export function DistrictSigninForm() {
           {t("district.backToFamilies")}
         </Link>
       </p>
-      <p className="mt-2 text-center text-sm text-muted">
-        <Link href="/signin/admin" className="font-extrabold text-primary hover:underline">
-          {t("district.toInternalAdmin")}
-        </Link>
-      </p>
     </>
   );
 }

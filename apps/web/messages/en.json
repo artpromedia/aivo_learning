@@ -147,7 +147,6 @@
       "passwordError": "That password doesn’t look right. Please try again.",
       "sso": "Continue with your school or district SSO",
       "secure": "Secure sign-in powered by AIVO. Your information is encrypted and always protected.",
-      "adminLink": "Staff or administrator? Sign in to AIVO Admin",
       "districtLink": "District or school staff? Sign in here",
       "errors": {
         "login_failed": "Sign in didn't work. Check your email or password and try again.",
@@ -179,18 +178,8 @@
       "badPin": "That PIN didn't work. Try again."
     },
     "admin": {
-      "title": "Sign in to AIVO Admin",
-      "subtitle": "Access the admin platform for staff and administrators.",
       "badge": "Admin",
-      "spedBadge": "SPED Lead",
-      "signin": "Sign in",
-      "orgSso": "Continue with your organization SSO",
-      "useOrgTitle": "Use your organization account",
-      "useOrgBody": "Sign in securely with your school district or organization identity provider.",
-      "panelHeading": "Built for education. Trusted by districts.",
-      "panelBody": "AIVO Admin provides secure, scalable tools to help your team support learners, streamline operations, and drive impact.",
-      "backToFamilies": "Family or learner? Use the standard sign-in",
-      "toDistrict": "District or school staff? Sign in here"
+      "spedBadge": "SPED Lead"
     },
     "district": {
       "title": "Sign in to AIVO for Districts",
@@ -202,8 +191,7 @@
       "useOrgBody": "If your district has configured single sign-on, use your work account through your district\u2019s identity provider.",
       "panelHeading": "Tools that scale with your district.",
       "panelBody": "Manage schools, classrooms, and learners from one secure dashboard. Built for the people who run K\u201312.",
-      "backToFamilies": "Family or learner? Use the standard sign-in",
-      "toInternalAdmin": "AIVO staff? Use the internal admin sign-in"
+      "backToFamilies": "Family or learner? Use the standard sign-in"
     },
     "signup": {
       "title": "Create your account",

@@ -140,11 +140,6 @@ export function SigninForm({ returnTo }: { returnTo?: string }) {
           {t("signin.districtLink")}
         </Link>
       </p>
-      <p className="mt-2 text-center text-sm text-muted">
-        <Link href="/signin/admin" className="font-extrabold text-primary hover:underline">
-          {t("signin.adminLink")}
-        </Link>
-      </p>
     </>
   );
 }
