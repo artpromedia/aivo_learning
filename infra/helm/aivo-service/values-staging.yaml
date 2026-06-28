@@ -12,6 +12,20 @@ image:
 
 replicaCount: 2
 
+# Probe handler — staging uses a TCP-socket check on the http port instead of
+# httpGet /health. The existing staging pods were created this way (legacy
+# flow), so this matches the live state: the chart renders tcpSocket, the
+# strategic-merge patch sees no handler change, and we avoid both
+#   - "livenessProbe.tcpSocket: may not specify more than 1 handler type"
+#     (httpGet<->tcpSocket flip leaves BOTH handlers on the live Deployment), and
+#   - "context deadline exceeded" (a TCP check goes Ready as soon as the app
+#     binds its port, even on images whose /health is auth-gated/404/slow).
+# TEMPORARY: migrate back to httpGet /health per service once each service's
+# /health is verified to return a fast public 200 in-cluster (see comms-svc,
+# which now serves a shallow /health). Tracked as the long-term fix in
+# infra/helm/aivo-service/values.yaml.
+useTcpProbes: true
+
 # Staging resources (smaller than production)
 resources:
   limits:
