@@ -8,7 +8,7 @@ import { and, eq } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import { appendAudit } from "../../core/audit";
-import { subscribe } from "../../events/bus";
+import { subscribeDurable } from "../../events/durable";
 import { EVENTS } from "../../events/types";
 
 /**
@@ -91,11 +91,16 @@ export async function notifyCrisis(db: Db, input: CrisisNotifyInput): Promise<s.
 }
 
 let registered = false;
-/** Wire the crisis → notification subscriber. Idempotent; called from bootstrap. */
+/**
+ * Wire the crisis → notification subscriber. Durable + idempotent: a redelivered or replayed
+ * SAFETY_CRISIS_DETECTED never double-notifies guardians, and a transient failure (DB blip,
+ * comms outage) is retried then dead-lettered rather than silently lost — a child-safety alert
+ * is exactly the side-effect that must not be dropped. Idempotent registration; called from bootstrap.
+ */
 export function registerSafetyNotifier(): void {
   if (registered) return;
   registered = true;
-  subscribe(EVENTS.SAFETY_CRISIS_DETECTED, async (db, event) => {
+  subscribeDurable(EVENTS.SAFETY_CRISIS_DETECTED, "safety-notifier", async (db, event) => {
     const reason = String((event.payload as { reason?: string }).reason ?? "crisis language detected");
     await notifyCrisis(db, { tenantId: event.tenantId, learnerId: event.subjectId, reason });
   });

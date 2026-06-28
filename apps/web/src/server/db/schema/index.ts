@@ -3,6 +3,7 @@ export * from "./_shared";
 export * from "./collaboration";
 export * from "./audit";
 export * from "./events";
+export * from "./event_consumers";
 export * from "./brain";
 export * from "./iep";
 export * from "./progress";
