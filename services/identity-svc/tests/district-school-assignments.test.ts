@@ -257,6 +257,12 @@ test(
   "POST without a step-up token is refused (4xx)",
   { skip: SKIP_DB },
   async () => {
+    // requireStepUp() is flag-gated by ADMIN_ENTERPRISE_STEP_UP_AUTH and
+    // defaults OFF in production rollout. The flag is read DYNAMICALLY per
+    // request (see routes/step-up.ts), so we enable it just for this test
+    // case and restore the prior value in `finally`.
+    const prev = process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH;
+    process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH = "1";
     const { app, db, school, districtAdmin, auth } = await bootstrap();
     try {
       const res = await app.inject({
@@ -279,6 +285,8 @@ test(
       );
     } finally {
       await teardown(app, db);
+      if (prev === undefined) delete process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH;
+      else process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH = prev;
     }
   },
 );

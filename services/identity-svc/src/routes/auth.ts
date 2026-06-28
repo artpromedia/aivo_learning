@@ -918,6 +918,117 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     },
   );
 
+  /**
+   * Internal SSO token-exchange endpoint for the platform-admin BFF.
+   * ------------------------------------------------------------------
+   * Called server-to-server from the platform-admin OIDC callback handler
+   * AFTER the BFF has already validated the ID token end-to-end (signature
+   * against the IdP JWKS, issuer, audience, nonce, exp). This endpoint's only
+   * job is to bind the IdP-asserted `email` (and optional `externalId`/`name`)
+   * to an existing internal platform operator and return an access token plus
+   * minimal profile.
+   *
+   * SECURITY:
+   *   - Gated by the `x-internal-key` shared secret (constant-time compare).
+   *   - The user MUST already exist with a PLATFORM_ADMIN_ROLES role —
+   *     there is NO JIT provisioning on this path. Platform operators are
+   *     onboarded via the existing staff invite flow and only after that
+   *     can they sign in via SSO.
+   *   - Deactivated accounts are rejected.
+   *   - Wrong-surface (DISTRICT_ADMIN, customer-facing) accounts are
+   *     rejected with a generic error to avoid surface confirmation.
+   */
+  app.post(
+    "/api/auth/admin-sso-exchange",
+    {
+      schema: {
+        tags: ["Auth"],
+        body: {
+          type: "object",
+          required: ["email"],
+          properties: {
+            email: { type: "string", format: "email" },
+            externalId: { type: "string", maxLength: 255 },
+            name: { type: "string", maxLength: 255 },
+          },
+        },
+      },
+    },
+    async (req, reply) => {
+      // Constant-time compare on the internal-key header (defense against
+      // timing oracles). Fail closed if the env var is unset in prod.
+      const provided = (req.headers["x-internal-key"] as string | undefined) ?? "";
+      const expected = INTERNAL_KEY;
+      if (!expected) {
+        return reply.status(503).send({ error: "internal key not configured" });
+      }
+      const a = Buffer.from(provided);
+      const b = Buffer.from(expected);
+      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+        return reply.status(401).send({ error: "unauthorized" });
+      }
+
+      const { email, externalId, name } = req.body as {
+        email: string;
+        externalId?: string;
+        name?: string;
+      };
+      const db = (app as any).db;
+      const genericError = "Invalid SSO assertion";
+
+      const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+      if (!user) {
+        // Never auto-provision platform operators — they must be invited
+        // through the staff-management flow first. Return a generic error
+        // so the IdP login page can't enumerate operator emails.
+        return reply.status(403).send({ error: genericError });
+      }
+      if (!ADMIN_ROLES.includes(user.role)) {
+        return reply.status(403).send({ error: genericError });
+      }
+      if (user.deactivatedAt) {
+        return reply.status(403).send({ error: genericError });
+      }
+
+      const clientIp =
+        req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
+
+      // Stamp the SSO binding on the user record. We never overwrite an
+      // existing externalId silently — that would let an IdP rebind an
+      // account from underneath us; require a manual staff-admin reset.
+      const patch: Record<string, unknown> = {
+        lastLoginAt: new Date(),
+        lastLoginIp: clientIp,
+      };
+      if (externalId && !user.externalId) {
+        patch.externalId = externalId;
+        patch.provisionedBy = "oidc";
+      }
+      if (name && !user.name) {
+        patch.name = name;
+      }
+      await db.update(users).set(patch).where(eq(users.id, user.id));
+
+      try {
+        await recordAdminLogin(db, user.id, "sso:" + (externalId || user.id), req.headers, clientIp);
+      } catch (err) {
+        req.log.warn({ err }, "admin-sso-exchange: failed to record admin login");
+      }
+
+      const accessToken = await mintAccessToken(db, user);
+      return {
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.name ?? name ?? null,
+          role: user.role,
+          tenantId: user.tenantId,
+        },
+        accessToken,
+      };
+    },
+  );
+
   const DISTRICT_ROLES = ["DISTRICT_ADMIN", "PLATFORM_ADMIN"];
 
   app.post(

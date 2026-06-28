@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ShieldCheck, Fingerprint, AlertTriangle } from "lucide-react";
+import { startAuthentication } from "@simplewebauthn/browser";
 import { Button } from "@/components/primitives";
 import { OtpInput } from "@/components/auth/OtpInput";
 
@@ -26,13 +27,77 @@ export function StepUpDialog({
   const [error, setError] = useState<string | null>(null);
 
   async function exchange(body: Record<string, unknown>) {
-    setBusy(true); setError(null);
+    setBusy(true);
+    setError(null);
     const res = await fetch("/api/auth/step-up", {
-      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action, ...body }),
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action, ...body }),
     });
-    if (res.ok) { onElevated(); return; }
+    if (res.ok) {
+      onElevated();
+      return;
+    }
     setBusy(false);
     setError("Verification failed. Try again.");
+  }
+
+  // Passkey is a two-stage ceremony: ask the BFF for WebAuthn options, run
+  // navigator.credentials.get in the browser, then send the assertion back.
+  async function passkey() {
+    setBusy(true);
+    setError(null);
+    try {
+      const initRes = await fetch("/api/auth/step-up", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action, method: "passkey", stage: "initiate" }),
+      });
+      if (!initRes.ok) {
+        setBusy(false);
+        const json = (await initRes.json().catch(() => null)) as { error?: string } | null;
+        setError(
+          json?.error === "passkey_not_available"
+            ? "No passkey enrolled for this account — use a code below."
+            : "Couldn't start the passkey challenge.",
+        );
+        return;
+      }
+      const init = (await initRes.json()) as {
+        options: Parameters<typeof startAuthentication>[0]["optionsJSON"];
+        webauthnChallengeToken: string;
+        idChallengeToken: string;
+      };
+      const response = await startAuthentication({ optionsJSON: init.options });
+      const verifyRes = await fetch("/api/auth/step-up", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          action,
+          method: "passkey",
+          stage: "verify",
+          webauthnResponse: response,
+          webauthnChallengeToken: init.webauthnChallengeToken,
+          idChallengeToken: init.idChallengeToken,
+        }),
+      });
+      if (verifyRes.ok) {
+        onElevated();
+        return;
+      }
+      setBusy(false);
+      setError("Passkey verification failed. Try again.");
+    } catch (err) {
+      setBusy(false);
+      const name = (err as { name?: string } | null)?.name;
+      if (name === "NotAllowedError") {
+        setError("Passkey prompt was cancelled.");
+      } else if (name === "InvalidStateError") {
+        setError("This passkey is not registered with your account.");
+      } else {
+        setError("Passkey verification failed. Try again.");
+      }
+    }
   }
 
   return (
@@ -60,7 +125,7 @@ export function StepUpDialog({
           </div>
         </div>
 
-        <button onClick={() => exchange({ method: "passkey" })} disabled={busy} className="mt-[18px] flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-aivo-primary/30 bg-aivo-primary/5 text-[14.5px] font-bold text-aivo-primary-dark hover:bg-aivo-primary/10">
+        <button onClick={passkey} disabled={busy} className="mt-[18px] flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-aivo-primary/30 bg-aivo-primary/5 text-[14.5px] font-bold text-aivo-primary-dark hover:bg-aivo-primary/10">
           <Fingerprint className="h-[19px] w-[19px]" /> Verify with passkey
         </button>
 

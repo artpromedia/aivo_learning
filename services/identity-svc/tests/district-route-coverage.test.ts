@@ -1,18 +1,15 @@
 /**
  * Sprint 8 — district route coverage smoke test.
  *
- * Hits the live identity-svc HTTP surface (the same server the workflow
- * runs) and asserts that every registered `/api/district/*` endpoint
- * rejects an unauthenticated request with 401/403, proving the global
- * tenant-scope hook is in front of all of them.
+ * Asserts that every registered `/api/district/*` endpoint rejects an
+ * unauthenticated request with 401/403, proving the global tenant-scope
+ * hook is in front of all of them.
  *
- * Skips silently if the service isn't reachable so this test runs
- * cleanly in CI environments that don't boot the full stack.
+ * Uses Fastify.inject against an in-process app so it runs everywhere
+ * (no live :3001 required).
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-
-const BASE = process.env.IDENTITY_SVC_URL || "http://localhost:3001";
 
 // Minimum surface that MUST be present and tenant-gated. If any of
 // these are not behind the hook, the test fails. Add new district
@@ -45,29 +42,39 @@ const DISTRICT_ROUTES: Array<[string, string]> = [
   ["DELETE", "/api/district/staff/invites/00000000-0000-0000-0000-000000000000"],
 ];
 
-async function reachable(): Promise<boolean> {
-  try {
-    const r = await fetch(`${BASE}/health`, { signal: AbortSignal.timeout(2000) });
-    return r.ok;
-  } catch {
-    return false;
-  }
+async function bootstrapDistrictApp() {
+  const Fastify = (await import("fastify")).default;
+  const { registerDistrictTenantScope } = await import(
+    "../src/hooks/require-district-admin.js"
+  );
+  const { registerDistrictRoutes } = await import("../src/routes/district.js");
+  const app = Fastify();
+  // Tenant-scope hook short-circuits before any DB access, but the
+  // route registration still references `(app as any).db`.
+  (app as any).db = {};
+  registerDistrictTenantScope(app);
+  await registerDistrictRoutes(app);
+  await app.ready();
+  return app;
 }
 
-test("every /api/district/* route rejects unauthenticated requests via the tenant-scope hook", async (t) => {
-  if (!(await reachable())) {
-    t.skip(`identity-svc not reachable at ${BASE}; skipping coverage smoke`);
-    return;
-  }
-  for (const [method, path] of DISTRICT_ROUTES) {
-    const res = await fetch(`${BASE}${path}`, {
-      method,
-      headers: { "content-type": "application/json" },
-      body: ["POST", "PUT", "PATCH"].includes(method) ? "{}" : undefined,
-    });
-    assert.ok(
-      res.status === 401 || res.status === 403,
-      `${method} ${path} should be rejected without auth (got ${res.status})`,
-    );
+test("every /api/district/* route rejects unauthenticated requests via the tenant-scope hook", async () => {
+  const app = await bootstrapDistrictApp();
+  try {
+    for (const [method, path] of DISTRICT_ROUTES) {
+      const res = await app.inject({
+        method: method as any,
+        url: path,
+        headers: { "content-type": "application/json" },
+        payload: ["POST", "PUT", "PATCH"].includes(method) ? "{}" : undefined,
+      });
+      assert.ok(
+        res.statusCode === 401 || res.statusCode === 403,
+        `${method} ${path} should be rejected without auth (got ${res.statusCode})`,
+      );
+    }
+  } finally {
+    await app.close();
   }
 });
+

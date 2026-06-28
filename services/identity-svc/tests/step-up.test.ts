@@ -77,12 +77,10 @@ test("requireStepUp is a no-op when ADMIN_ENTERPRISE_STEP_UP_AUTH=false", async 
 });
 
 test("requireStepUp rejects when flag is on, no header is present", async () => {
-  // ADMIN_ENTERPRISE is a singleton object exported by @aivo/security and
-  // shared across all importers. Mutating it directly is the cleanest way to
-  // exercise the flag-on path without process recycling.
-  const sec = await import("@aivo/security");
-  const original = sec.ADMIN_ENTERPRISE.STEP_UP_AUTH;
-  sec.ADMIN_ENTERPRISE.STEP_UP_AUTH = true;
+  // The flag is read DYNAMICALLY per request (loadAdminEnterpriseFlags()),
+  // so flipping the env var is sufficient — no module reload required.
+  const prev = process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH;
+  process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH = "1";
   try {
     const handler = requireStepUp("user:delete");
     const captured: { status?: number; body?: any } = {};
@@ -102,14 +100,14 @@ test("requireStepUp rejects when flag is on, no header is present", async () => 
     assert.equal(captured.body?.code, "STEP_UP_REQUIRED");
     assert.equal(captured.body?.scope, "user:delete");
   } finally {
-    sec.ADMIN_ENTERPRISE.STEP_UP_AUTH = original;
+    if (prev === undefined) delete process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH;
+    else process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH = prev;
   }
 });
 
 test("requireStepUp accepts a valid step-up token with matching scope+sub", async () => {
-  const sec = await import("@aivo/security");
-  const original = sec.ADMIN_ENTERPRISE.STEP_UP_AUTH;
-  sec.ADMIN_ENTERPRISE.STEP_UP_AUTH = true;
+  const prev = process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH;
+  process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH = "1";
   try {
     const stepUpToken = await issueStepUpToken(USER, "tenant:suspend", "totp");
     const handler = requireStepUp("tenant:suspend");
@@ -131,14 +129,14 @@ test("requireStepUp accepts a valid step-up token with matching scope+sub", asyn
     assert.equal(statusCalled, false, "valid token+scope+sub must pass through");
     assert.equal(req.stepUp?.scope, "tenant:suspend");
   } finally {
-    sec.ADMIN_ENTERPRISE.STEP_UP_AUTH = original;
+    if (prev === undefined) delete process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH;
+    else process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH = prev;
   }
 });
 
 test("requireStepUp rejects token issued for a different scope", async () => {
-  const sec = await import("@aivo/security");
-  const original = sec.ADMIN_ENTERPRISE.STEP_UP_AUTH;
-  sec.ADMIN_ENTERPRISE.STEP_UP_AUTH = true;
+  const prev = process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH;
+  process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH = "1";
   try {
     const stepUpToken = await issueStepUpToken(USER, "user:delete", "totp");
     const handler = requireStepUp("tenant:suspend");
@@ -161,14 +159,14 @@ test("requireStepUp rejects token issued for a different scope", async () => {
     assert.equal(captured.status, 403);
     assert.match(captured.body?.error || "", /scope mismatch/i);
   } finally {
-    sec.ADMIN_ENTERPRISE.STEP_UP_AUTH = original;
+    if (prev === undefined) delete process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH;
+    else process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH = prev;
   }
 });
 
 test("requireStepUp rejects token issued for a different subject", async () => {
-  const sec = await import("@aivo/security");
-  const original = sec.ADMIN_ENTERPRISE.STEP_UP_AUTH;
-  sec.ADMIN_ENTERPRISE.STEP_UP_AUTH = true;
+  const prev = process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH;
+  process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH = "1";
   try {
     const stepUpToken = await issueStepUpToken(USER, "user:delete", "totp");
     const handler = requireStepUp("user:delete");
@@ -191,7 +189,8 @@ test("requireStepUp rejects token issued for a different subject", async () => {
     assert.equal(captured.status, 403);
     assert.match(captured.body?.error || "", /subject mismatch/i);
   } finally {
-    sec.ADMIN_ENTERPRISE.STEP_UP_AUTH = original;
+    if (prev === undefined) delete process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH;
+    else process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH = prev;
   }
 });
 
@@ -226,9 +225,8 @@ test("impersonationStepUpVerifier (flag off) keeps header-presence behaviour", a
 });
 
 test("impersonationStepUpVerifier (flag on) accepts a valid user:impersonate token, then rejects replay", async () => {
-  const sec = await import("@aivo/security");
-  const original = sec.ADMIN_ENTERPRISE.STEP_UP_AUTH;
-  sec.ADMIN_ENTERPRISE.STEP_UP_AUTH = true;
+  const prev = process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH;
+  process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH = "1";
   try {
     const verify = impersonationStepUpVerifier();
     const token = await issueStepUpToken(USER, "user:impersonate", "totp");
@@ -236,28 +234,28 @@ test("impersonationStepUpVerifier (flag on) accepts a valid user:impersonate tok
     assert.equal(await verify({ headers }), null, "first use of a valid token passes");
     assert.equal(await verify({ headers }), "STEP_UP_REQUIRED", "single-use jti blocks replay");
   } finally {
-    sec.ADMIN_ENTERPRISE.STEP_UP_AUTH = original;
+    if (prev === undefined) delete process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH;
+    else process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH = prev;
   }
 });
 
 test("impersonationStepUpVerifier (flag on) rejects a token minted for a different scope", async () => {
-  const sec = await import("@aivo/security");
-  const original = sec.ADMIN_ENTERPRISE.STEP_UP_AUTH;
-  sec.ADMIN_ENTERPRISE.STEP_UP_AUTH = true;
+  const prev = process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH;
+  process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH = "1";
   try {
     const verify = impersonationStepUpVerifier();
     const token = await issueStepUpToken(USER, "tenant:suspend", "totp");
     const headers = { "x-step-up-token": token, authorization: `Bearer ${await bearerFor(USER.sub)}` };
     assert.equal(await verify({ headers }), "STEP_UP_REQUIRED");
   } finally {
-    sec.ADMIN_ENTERPRISE.STEP_UP_AUTH = original;
+    if (prev === undefined) delete process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH;
+    else process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH = prev;
   }
 });
 
 test("impersonationStepUpVerifier (flag on) rejects when the token sub != caller bearer sub", async () => {
-  const sec = await import("@aivo/security");
-  const original = sec.ADMIN_ENTERPRISE.STEP_UP_AUTH;
-  sec.ADMIN_ENTERPRISE.STEP_UP_AUTH = true;
+  const prev = process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH;
+  process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH = "1";
   try {
     const verify = impersonationStepUpVerifier();
     const token = await issueStepUpToken(USER, "user:impersonate", "totp");
@@ -267,14 +265,14 @@ test("impersonationStepUpVerifier (flag on) rejects when the token sub != caller
     };
     assert.equal(await verify({ headers }), "STEP_UP_REQUIRED");
   } finally {
-    sec.ADMIN_ENTERPRISE.STEP_UP_AUTH = original;
+    if (prev === undefined) delete process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH;
+    else process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH = prev;
   }
 });
 
 test("impersonationStepUpVerifier (flag on) rejects a missing bearer or missing token", async () => {
-  const sec = await import("@aivo/security");
-  const original = sec.ADMIN_ENTERPRISE.STEP_UP_AUTH;
-  sec.ADMIN_ENTERPRISE.STEP_UP_AUTH = true;
+  const prev = process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH;
+  process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH = "1";
   try {
     const verify = impersonationStepUpVerifier();
     const token = await issueStepUpToken(USER, "user:impersonate", "totp");
@@ -286,6 +284,7 @@ test("impersonationStepUpVerifier (flag on) rejects a missing bearer or missing 
       "STEP_UP_REQUIRED",
     );
   } finally {
-    sec.ADMIN_ENTERPRISE.STEP_UP_AUTH = original;
+    if (prev === undefined) delete process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH;
+    else process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH = prev;
   }
 });

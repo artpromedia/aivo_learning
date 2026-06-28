@@ -108,13 +108,17 @@ function stubCommsFetch() {
 }
 
 async function cleanup(db: any, tenantId: string) {
-  const { districtAdminInvites, users } = await import("@aivo/db");
+  const { districtAdminInvites } = await import("@aivo/db");
   const { eq } = await import("drizzle-orm");
   // Drop mutable rows scoped to the fixture tenant. The hash-chained
   // admin_audit_log is append-only (trigger-enforced) and FK-pinned to
-  // tenant/user rows we keep, so we don't try to delete it.
+  // the seeded admin in `users` (every invite logs a staff.invited row
+  // whose actor_id = admin.id). We therefore DO NOT delete users — the
+  // FK from admin_audit_log.actor_id would block it. Each test seeds a
+  // tenant with a unique name+suffix, so the seeded admin rows are
+  // isolated per test run and accumulating them in a throwaway test DB
+  // is harmless.
   await db.delete(districtAdminInvites).where(eq(districtAdminInvites.tenantId, tenantId));
-  await db.delete(users).where(eq(users.tenantId, tenantId));
 }
 
 test(

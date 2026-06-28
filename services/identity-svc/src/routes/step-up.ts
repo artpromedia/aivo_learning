@@ -16,6 +16,7 @@ import {
   verifyJWT,
   hashOtpCode,
   ADMIN_ENTERPRISE,
+  loadAdminEnterpriseFlags,
   STEP_UP_SCOPES,
   type StepUpScope,
   type StepUpJWT,
@@ -86,7 +87,9 @@ async function requireUserFromBearer(req: any, reply: any): Promise<JWTPayload |
  */
 export function requireStepUp(scope: StepUpScope) {
   return async function stepUpPreHandler(req: any, reply: any) {
-    if (!ADMIN_ENTERPRISE.STEP_UP_AUTH) return; // flag-gated rollout
+    // Resolve the flag dynamically so operators can flip ADMIN_ENTERPRISE_STEP_UP_AUTH
+    // without restarting the process (and so tests can enable the gate per-case).
+    if (!loadAdminEnterpriseFlags().STEP_UP_AUTH) return; // flag-gated rollout
 
     const callerSub: string | undefined = req.user?.sub;
     if (!callerSub) {
@@ -154,7 +157,7 @@ export function impersonationStepUpVerifier(scope: StepUpScope = "user:impersona
   return async function verifyImpersonationStepUp(req: {
     headers?: Record<string, unknown>;
   }): Promise<string | null> {
-    if (!ADMIN_ENTERPRISE.STEP_UP_AUTH) {
+    if (!loadAdminEnterpriseFlags().STEP_UP_AUTH) {
       const t = req.headers?.["x-step-up-token"];
       return typeof t === "string" && t.length > 0 ? null : "STEP_UP_REQUIRED";
     }

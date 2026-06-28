@@ -1,41 +1,42 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+
 test("mfa_codes.code_hash never contains plaintext 6-digit OTPs", async () => {
   const url = process.env.DATABASE_URL;
   if (!url) {
     console.warn("DATABASE_URL not set — skipping OTP-at-rest regression test");
     return;
   }
-  // Dynamic import so the test file still loads when 'pg' isn't installed in
-  // certain environments (it's a transitive dep of @aivo/db).
-  let pgMod: any;
+  // The repo standardised on postgres.js (via @aivo/db.createDb) — `pg` is
+  // not installed at the workspace root. We use drizzle's sql tag to run
+  // the column-name + content checks so the test runs without extra deps.
+  const { createDb, closeDb } = await import("@aivo/db");
+  const { sql } = await import("drizzle-orm");
+  const db: any = createDb(url);
   try {
-    pgMod = await import("pg");
-  } catch {
-    console.warn("'pg' not available — skipping OTP-at-rest regression test");
-    return;
-  }
-  const Client = pgMod.default?.Client ?? pgMod.Client;
-  const client = new Client({ connectionString: url });
-  await client.connect();
-  try {
-    const cols = await client.query(
-      `SELECT column_name FROM information_schema.columns
-       WHERE table_name='mfa_codes'`,
-    );
-    const names = cols.rows.map((r: any) => r.column_name);
+    const colsRes: any = await db.execute(sql`
+      SELECT column_name FROM information_schema.columns WHERE table_name='mfa_codes'
+    `);
+    const colRows = Array.isArray(colsRes) ? colsRes : colsRes?.rows ?? colsRes;
+    const names: string[] = colRows.map((r: any) => r.column_name);
     assert.ok(names.includes("code_hash"), "code_hash column must exist");
     assert.ok(!names.includes("code"), "legacy plaintext 'code' column must be dropped");
 
-    const bad = await client.query(
-      `SELECT count(*)::int AS n FROM mfa_codes WHERE code_hash ~ '^[0-9]{6}$'`,
+    const badRes: any = await db.execute(sql`
+      SELECT count(*)::int AS n FROM mfa_codes WHERE code_hash ~ '^[0-9]{6}$'
+    `);
+    const badRows = Array.isArray(badRes) ? badRes : badRes?.rows ?? badRes;
+    assert.equal(
+      Number(badRows[0].n),
+      0,
+      "no row may store a 6-digit plaintext OTP in code_hash",
     );
-    assert.equal(bad.rows[0].n, 0, "no row may store a 6-digit plaintext OTP in code_hash");
 
-    const sample = await client.query(
-      `SELECT code_hash FROM mfa_codes ORDER BY created_at DESC LIMIT 50`,
-    );
-    for (const r of sample.rows) {
+    const sampleRes: any = await db.execute(sql`
+      SELECT code_hash FROM mfa_codes ORDER BY created_at DESC LIMIT 50
+    `);
+    const sampleRows = Array.isArray(sampleRes) ? sampleRes : sampleRes?.rows ?? sampleRes;
+    for (const r of sampleRows) {
       assert.match(
         r.code_hash,
         /^[0-9a-f]{64}$/,
@@ -43,6 +44,7 @@ test("mfa_codes.code_hash never contains plaintext 6-digit OTPs", async () => {
       );
     }
   } finally {
-    await client.end();
+    await closeDb(db);
   }
 });
+

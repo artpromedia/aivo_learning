@@ -19,7 +19,7 @@
  * TTL precedence: explicit `ttlSec` option > `STEP_UP_RECENT_MFA_TTL_SEC`
  * env var > 300 seconds.
  */
-import { verifyJWT, ADMIN_ENTERPRISE, type StepUpJWT } from "@aivo/security";
+import { verifyJWT, loadAdminEnterpriseFlags, type StepUpJWT } from "@aivo/security";
 import { AMR_MFA } from "../lib/jwt.js";
 
 export { requireStepUp } from "../routes/step-up.js";
@@ -74,7 +74,7 @@ export interface RequireRecentMfaOptions {
 export function requireRecentMfa(opts: RequireRecentMfaOptions = {}) {
   const ttlSec = resolveRecentMfaTtl(opts.ttlSec);
   return async function recentMfaPreHandler(req: any, reply: any) {
-    if (!ADMIN_ENTERPRISE.STEP_UP_AUTH) return; // flag-gated rollout
+    if (!loadAdminEnterpriseFlags().STEP_UP_AUTH) return; // flag-gated rollout
 
     const challenge = () =>
       reply

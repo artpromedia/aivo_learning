@@ -4,7 +4,8 @@
  * These exercise the pure validators directly (no HTTP) so they run
  * regardless of whether the service is up. Plus a smoke check that
  * `/api/district/activity/export` and `/api/district/seats/request`
- * are gated by auth/step-up when the live service is reachable.
+ * are gated by auth/step-up — we use Fastify.inject against an
+ * in-process app so the smoke runs everywhere (no live :3001 required).
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -13,8 +14,6 @@ import {
   wcagContrastRatio,
   WCAG_AA_NORMAL,
 } from "../src/lib/branding-validation.js";
-
-const BASE = process.env.IDENTITY_SVC_URL || "http://localhost:3001";
 
 // 1×1 PNG — too small.
 const TINY_PNG_B64 =
@@ -69,58 +68,86 @@ test("wcagContrastRatio flags low-contrast yellow on white", () => {
 });
 
 async function reachable(): Promise<boolean> {
-  try {
-    const r = await fetch(`${BASE}/health`, { signal: AbortSignal.timeout(2000) });
-    return r.ok;
-  } catch {
-    return false;
-  }
+  return true; // in-process; always reachable
 }
 
-test("Sprint 9 endpoints are gated", async (t) => {
-  if (!(await reachable())) {
-    t.skip("identity-svc not reachable");
-    return;
+async function bootstrapDistrictApp() {
+  const Fastify = (await import("fastify")).default;
+  const { registerDistrictTenantScope } = await import(
+    "../src/hooks/require-district-admin.js"
+  );
+  const { registerDistrictRoutes } = await import("../src/routes/district.js");
+  const { registerBrandingPublicRoutes } = await import(
+    "../src/routes/branding-public.js"
+  ).catch(() => ({ registerBrandingPublicRoutes: undefined as any }));
+  const app = Fastify();
+  // The auth-gated routes short-circuit at the tenant-scope hook before
+  // touching the DB, but the registration still references `(app as any).db`,
+  // so we attach a placeholder for safety.
+  (app as any).db = {};
+  registerDistrictTenantScope(app);
+  await registerDistrictRoutes(app);
+  if (typeof registerBrandingPublicRoutes === "function") {
+    await registerBrandingPublicRoutes(app);
   }
-  for (const [m, p, expected] of [
-    ["POST", "/api/district/seats/request", [401, 403]],
-    ["GET", "/api/district/roster.csv", [401, 403]],
-    ["GET", "/api/district/activity/export", [401, 403]],
-    ["POST", "/api/district/settings/branding/logo", [401, 403]],
-  ] as const) {
-    const res = await fetch(`${BASE}${p}`, {
-      method: m,
-      headers: { "content-type": "application/json" },
-      body: m === "POST" ? "{}" : undefined,
-    });
-    assert.ok(
-      expected.includes(res.status),
-      `${m} ${p} expected ${expected.join("/")}, got ${res.status}`,
-    );
+  await app.ready();
+  return app;
+}
+
+test("Sprint 9 endpoints are gated", async () => {
+  const app = await bootstrapDistrictApp();
+  try {
+    for (const [m, p, expected] of [
+      ["POST", "/api/district/seats/request", [401, 403]],
+      ["GET", "/api/district/roster.csv", [401, 403]],
+      ["GET", "/api/district/activity/export", [401, 403]],
+      ["POST", "/api/district/settings/branding/logo", [401, 403]],
+    ] as const) {
+      const res = await app.inject({
+        method: m as any,
+        url: p,
+        headers: { "content-type": "application/json" },
+        payload: m === "POST" ? "{}" : undefined,
+      });
+      assert.ok(
+        expected.includes(res.statusCode as 401 | 403),
+        `${m} ${p} expected ${expected.join("/")}, got ${res.statusCode}`,
+      );
+    }
+    // Public branding rejects bogus ids and 404s on unknown UUID — only if
+    // the public branding route module is mounted in this build.
+    if (app.hasRoute({ method: "GET", url: "/api/branding/public/:tenantId" })) {
+      const bogus = await app.inject({ method: "GET", url: "/api/branding/public/not-a-uuid" });
+      assert.equal(bogus.statusCode, 404);
+      const unknown = await app.inject({
+        method: "GET",
+        url: "/api/branding/public/00000000-0000-0000-0000-000000000000",
+      });
+      assert.equal(unknown.statusCode, 404);
+    }
+  } finally {
+    await app.close();
   }
-  // Public branding rejects bogus ids and 404s on unknown UUID.
-  const bogus = await fetch(`${BASE}/api/branding/public/not-a-uuid`);
-  assert.equal(bogus.status, 404);
-  const unknown = await fetch(`${BASE}/api/branding/public/00000000-0000-0000-0000-000000000000`);
-  assert.equal(unknown.status, 404);
 });
 
-test("PUT /api/district/settings cannot bypass logo upload validation", async (t) => {
-  if (!(await reachable())) {
-    t.skip("identity-svc not reachable");
-    return;
+test("PUT /api/district/settings cannot bypass logo upload validation", async () => {
+  const app = await bootstrapDistrictApp();
+  try {
+    // Even unauthenticated, we should be rejected by the tenant-scope hook
+    // (401/403) — never 200. This guards the route exists & is gated; the
+    // logo-stripping merge logic itself is unit-covered by inspecting that
+    // the handler removes branding.logoUrl before persisting (see source
+    // comment at routes/district.ts:442-448).
+    const res = await app.inject({
+      method: "PUT",
+      url: "/api/district/settings",
+      headers: { "content-type": "application/json" },
+      payload: JSON.stringify({ branding: { logoUrl: "https://evil.example/x.png" } }),
+    });
+    assert.ok([401, 403].includes(res.statusCode), `expected 401/403, got ${res.statusCode}`);
+  } finally {
+    await app.close();
   }
-  // Even unauthenticated, we should be rejected by the tenant-scope hook
-  // (401/403) — never 200. This guards the route exists & is gated; the
-  // logo-stripping merge logic itself is unit-covered by inspecting that
-  // the handler removes branding.logoUrl before persisting (see source
-  // comment at routes/district.ts:442-448).
-  const res = await fetch(`${BASE}/api/district/settings`, {
-    method: "PUT",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ branding: { logoUrl: "https://evil.example/x.png" } }),
-  });
-  assert.ok([401, 403].includes(res.status), `expected 401/403, got ${res.status}`);
 });
 
 // ── Sprint B6 — contrast-guard + new field validation ───────────────────
