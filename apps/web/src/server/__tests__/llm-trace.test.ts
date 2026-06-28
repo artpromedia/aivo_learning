@@ -242,3 +242,30 @@ describe("env validation — invalid caps are rejected, defaults used", () => {
     warn.mockRestore();
   });
 });
+
+describe("recordLlmTrace — self-hosted (LoRA adapter) cost override", () => {
+  let captured: LlmTrace | null = null;
+  beforeEach(() => __setTraceSink((t) => { captured = t; }));
+  afterEach(() => { __setTraceSink(null); captured = null; });
+
+  it("honors costUsd:0 for a non-tabled adapter model instead of billing DEFAULT_PRICE (Opus)", () => {
+    const adapterModel = "lora-adapter-learner-123"; // arbitrary id — NOT in COST_PER_1K
+    const t = recordLlmTrace({
+      model: adapterModel,
+      promptTokens: 1000,
+      completionTokens: 1000,
+      latencyMs: 5,
+      grounded: false,
+      cacheHit: false,
+      costUsd: 0, // self-hosted: no per-token bill
+      tenantId: "t1",
+    });
+    expect(t.costUsd).toBe(0);
+    expect(captured?.model).toBe(adapterModel); // real model id preserved for observability
+    // Without the override the SAME unknown model would fall to DEFAULT_PRICE (Opus) and over-charge:
+    expect(estimateCostUsd(adapterModel, 1000, 1000)).toBeCloseTo(
+      DEFAULT_PRICE.inputUsd + DEFAULT_PRICE.outputUsd,
+      6,
+    );
+  });
+});

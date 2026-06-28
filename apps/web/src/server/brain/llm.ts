@@ -117,7 +117,20 @@ async function generateViaAdapter(input: GenerateInput): Promise<GenerateResult 
  */
 function observe(
   input: GenerateInput,
-  args: { model: string; promptTokens: number; completionTokens: number; latencyMs: number; grounded: boolean; cacheHit: boolean },
+  args: {
+    model: string;
+    promptTokens: number;
+    completionTokens: number;
+    latencyMs: number;
+    grounded: boolean;
+    cacheHit: boolean;
+    /**
+     * Explicit USD cost override. Pass 0 for self-hosted/local serving (LoRA adapters) where there is
+     * no per-token bill — otherwise the arbitrary adapter model id falls to DEFAULT_PRICE (Opus) and
+     * over-charges the tenant budget. Omit for metered providers so cost is derived from the price table.
+     */
+    costUsd?: number;
+  },
 ): void {
   if (!input.tenantId) return;
   try {
@@ -128,6 +141,7 @@ function observe(
       latencyMs: args.latencyMs,
       grounded: args.grounded,
       cacheHit: args.cacheHit,
+      costUsd: args.costUsd,
       tenantId: input.tenantId,
       learnerId: input.learnerId,
     });
@@ -168,6 +182,9 @@ export async function generate(input: GenerateInput): Promise<GenerateResult> {
           latencyMs: Date.now() - t0,
           grounded: false,
           cacheHit: false,
+          // Self-hosted adapter on our own infra → no per-token bill. Force cost 0 so the arbitrary
+          // adapter model id doesn't fall to DEFAULT_PRICE (Opus) and over-charge the tenant budget.
+          costUsd: 0,
         });
         return r;
       }
