@@ -16,6 +16,14 @@ import type {
   SupportTicketRow,
   ContentItemRow,
   ContractCollaborationLimits,
+  LearnerRow,
+  LearnerProfile,
+  OperatorRow,
+  SessionRow,
+  ApiKeyRow,
+  WebhookRow,
+  IntegrationRow,
+  NotificationPref,
 } from "./types";
 
 export type {
@@ -35,6 +43,14 @@ export type {
   SupportTicketRow,
   ContentItemRow,
   ContractCollaborationLimits,
+  LearnerRow,
+  LearnerProfile,
+  OperatorRow,
+  SessionRow,
+  ApiKeyRow,
+  WebhookRow,
+  IntegrationRow,
+  NotificationPref,
 };
 
 // ---------------------------------------------------------------------------
@@ -347,4 +363,193 @@ export const setContractCollaborationLimits = (
     `admin/api/admin-svc/enterprise-contracts/${encodeURIComponent(contractId)}/collaboration-limits`,
     body,
     stepUpToken,
+  );
+
+// --- Learners (FERPA/COPPA Tier-1) ------------------------------------------
+// The directory is minimised (initials in bulk). The PROFILE read does NOT go
+// through the generic BFF: it goes through /api/platform/learners/:id/profile,
+// a dedicated route that emits an audit event for the PII access BEFORE
+// proxying the field-scoped aggregate from admin-svc. See that route handler.
+
+const initialsOf = (name: string): string =>
+  name.split(/\s+/).map((w) => w[0]).filter(Boolean).join("").slice(0, 2).toUpperCase();
+
+const clampLevel = (v: unknown): LearnerRow["level"] => {
+  const n = Number(v ?? 1);
+  return (n >= 1 && n <= 5 ? n : 1) as LearnerRow["level"];
+};
+
+export const getLearners = (): Promise<Result<LearnerRow[]>> =>
+  bffGet<LearnerRow[]>(
+    "admin/api/admin-svc/learners",
+    () => [
+      { id: "lr_001", name: "Jordan P.", initials: "JP", color: "#7C3AED", tenant: "Riverside USD", grade: "Grade 4", level: 2, primaryTutor: "Nova", status: "active" },
+      { id: "lr_002", name: "Sam R.", initials: "SR", color: "#0EA5E9", tenant: "Lakeside Charter", grade: "Grade 7", level: 4, primaryTutor: "Atlas", status: "review" },
+    ],
+    (w: any) =>
+      A(w, "learners", "items", "data").map((r: any) => {
+        const name = str(r.displayName ?? r.name, "Learner");
+        return {
+          id: str(r.id ?? r.learnerId),
+          name,
+          initials: initialsOf(name),
+          color: str(r.color, "#7C3AED"),
+          tenant: str(r.tenantName ?? r.tenant, "—"),
+          grade: str(r.grade, "Ungraded"),
+          level: clampLevel(r.functioningLevel ?? r.level),
+          primaryTutor: str(r.primaryTutor, "Nova"),
+          status: (r.flagged ? "review" : "active") as LearnerRow["status"],
+        };
+      }),
+  );
+
+/**
+ * Field-scoped, audited learner profile. Hits the dedicated platform route
+ * (NOT /api/bff/*) so the PII access is logged server-side before any data is
+ * returned. Falls back to a fixture only when fixtures are enabled.
+ */
+export async function getLearnerProfile(id: string): Promise<Result<LearnerProfile>> {
+  try {
+    const res = await fetch(`/api/platform/learners/${encodeURIComponent(id)}/profile`, {
+      headers: { accept: "application/json" },
+      cache: "no-store",
+    });
+    if (!res.ok) return { status: "error", error: `HTTP_${res.status}` };
+    const data = (await res.json()) as LearnerProfile;
+    return { status: "success", data };
+  } catch {
+    return { status: "error", error: "NETWORK" };
+  }
+}
+
+/**
+ * Log in to a learner account — super-admin only, reason-required, step-up
+ * gated, FERPA-logged. The backend re-verifies the permission, the step-up
+ * token, and writes the audit event independently.
+ */
+export const startLearnerImpersonation = (learnerId: string, reason: string, stepUpToken?: string) =>
+  bffMutate("POST", "identity/api/impersonation/start", { learnerId, reason }, stepUpToken);
+
+// --- Access (operator directory) --------------------------------------------
+
+export const getAccessDirectory = (): Promise<Result<OperatorRow[]>> =>
+  bffGet<OperatorRow[]>(
+    "identity/api/platform-operators",
+    () => [
+      { id: "op_1", name: "Ada Ops", email: "ada@aivolearning.com", role: "PLATFORM_ADMIN", status: "active", lastActive: "2026-06-28T07:10:00Z" },
+      { id: "op_2", name: "Devon Eng", email: "devon@aivolearning.com", role: "DEVOPS", status: "active", lastActive: "2026-06-27T22:40:00Z" },
+      { id: "op_3", name: "Fin Lee", email: "fin@aivolearning.com", role: "FINANCE", status: "invited", lastActive: "—" },
+    ],
+    (w: any) =>
+      A(w, "operators", "items", "data").map((r: any) => ({
+        id: str(r.id ?? r.userId),
+        name: str(r.name ?? r.displayName ?? r.email, "Operator"),
+        email: str(r.email),
+        role: str(r.role).toUpperCase() || "SUPPORT",
+        status: ((s) => (s.includes("invit") ? "invited" : s.includes("susp") ? "suspended" : "active"))(str(r.status, "active").toLowerCase()) as OperatorRow["status"],
+        lastActive: iso(r.lastActiveAt ?? r.lastActive) || "—",
+      })),
+  );
+
+export const inviteOperator = (input: { email: string; role: string }, stepUpToken?: string) =>
+  bffMutate("POST", "identity/api/platform-operators/invite", input, stepUpToken);
+
+export const setOperatorRole = (id: string, role: string, reason: string, stepUpToken?: string) =>
+  bffMutate("PATCH", `identity/api/platform-operators/${encodeURIComponent(id)}`, { role, reason }, stepUpToken);
+
+export const resetOperatorMfa = (id: string, reason: string, stepUpToken?: string) =>
+  bffMutate("POST", `identity/api/platform-operators/${encodeURIComponent(id)}/reset-mfa`, { reason }, stepUpToken);
+
+// --- Settings (operator self-service) ---------------------------------------
+
+export const getActiveSessions = (): Promise<Result<SessionRow[]>> =>
+  bffGet<SessionRow[]>(
+    "identity/api/me/sessions",
+    () => [
+      { id: "se_1", device: "Chrome · macOS", ip: "10.4.2.11", lastSeen: "2026-06-28T07:55:00Z", current: true },
+      { id: "se_2", device: "Safari · iPhone", ip: "10.4.2.40", lastSeen: "2026-06-27T19:02:00Z", current: false },
+    ],
+    (w: any) =>
+      A(w, "sessions", "items").map((r: any) => ({
+        id: str(r.id),
+        device: str(r.device ?? r.userAgent, "Unknown device"),
+        ip: str(r.ip ?? r.ipAddress, "—"),
+        lastSeen: iso(r.lastSeenAt ?? r.lastSeen) || "—",
+        current: Boolean(r.current),
+      })),
+  );
+
+export const revokeSession = (id: string) =>
+  bffMutate("DELETE", `identity/api/me/sessions/${encodeURIComponent(id)}`);
+
+export const getApiKeys = (): Promise<Result<ApiKeyRow[]>> =>
+  bffGet<ApiKeyRow[]>(
+    "identity/api/me/api-keys",
+    () => [{ id: "ak_1", label: "CI read-only", prefix: "aivo_pk_8f3", scope: "read-only", createdAt: "2026-05-01", lastUsed: "2026-06-27" }],
+    (w: any) =>
+      A(w, "keys", "items").map((r: any) => ({
+        id: str(r.id),
+        label: str(r.label ?? r.name, "API key"),
+        prefix: str(r.prefix, "—"),
+        scope: (str(r.scope).includes("write") ? "read-write" : "read-only") as ApiKeyRow["scope"],
+        createdAt: iso(r.createdAt).slice(0, 10),
+        lastUsed: r.lastUsedAt ? iso(r.lastUsedAt).slice(0, 10) : null,
+      })),
+  );
+
+export const createApiKey = (input: { label: string; scope: "read-only" | "read-write" }, stepUpToken?: string) =>
+  bffMutate<{ secret?: string }>("POST", "identity/api/me/api-keys", input, stepUpToken);
+
+export const revokeApiKey = (id: string, stepUpToken?: string) =>
+  bffMutate("DELETE", `identity/api/me/api-keys/${encodeURIComponent(id)}`, undefined, stepUpToken);
+
+export const getWebhooks = (): Promise<Result<WebhookRow[]>> =>
+  bffGet<WebhookRow[]>(
+    "admin/api/admin-svc/webhooks",
+    () => [{ id: "wh_1", url: "https://hooks.aivolearning.com/audit", events: "audit.*", status: "active", lastDelivery: "2026-06-28T06:00:00Z" }],
+    (w: any) =>
+      A(w, "webhooks", "items").map((r: any) => ({
+        id: str(r.id),
+        url: str(r.url),
+        events: Array.isArray(r.events) ? r.events.join(", ") : str(r.events ?? r.eventGlob, "*"),
+        status: (str(r.status).includes("paus") ? "paused" : "active") as WebhookRow["status"],
+        lastDelivery: r.lastDeliveryAt ? iso(r.lastDeliveryAt) : null,
+      })),
+  );
+
+export const createWebhook = (input: { url: string; events: string }, stepUpToken?: string) =>
+  bffMutate("POST", "admin/api/admin-svc/webhooks", input, stepUpToken);
+
+export const getIntegrations = (): Promise<Result<IntegrationRow[]>> =>
+  bffGet<IntegrationRow[]>(
+    "admin/api/admin-svc/integrations",
+    () => [
+      { provider: "Clever", kind: "rostering", status: "connected", lastSync: "2026-06-28T05:30:00Z" },
+      { provider: "Google Classroom", kind: "lms", status: "disconnected", lastSync: null },
+      { provider: "Canvas", kind: "lms", status: "error", lastSync: "2026-06-26T05:30:00Z" },
+    ],
+    (w: any) =>
+      A(w, "integrations", "items").map((r: any) => ({
+        provider: str(r.provider ?? r.name, "Provider"),
+        kind: ((k) => (["rostering", "lms", "sis", "sso"].includes(k) ? k : "lms"))(str(r.kind ?? r.type).toLowerCase()) as IntegrationRow["kind"],
+        status: ((s) => (s.includes("error") || s.includes("fail") ? "error" : s.includes("connect") && !s.includes("dis") ? "connected" : "disconnected"))(str(r.status, "disconnected").toLowerCase()) as IntegrationRow["status"],
+        lastSync: r.lastSyncAt ? iso(r.lastSyncAt) : null,
+      })),
+  );
+
+export const getNotificationPrefs = (): Promise<Result<NotificationPref[]>> =>
+  bffGet<NotificationPref[]>(
+    "identity/api/me/notification-prefs",
+    () => [
+      { key: "security_alerts", label: "Security alerts", email: true, inApp: true },
+      { key: "incident_updates", label: "Incident updates", email: true, inApp: true },
+      { key: "billing_events", label: "Billing events", email: false, inApp: true },
+    ],
+    (w: any) =>
+      A(w, "prefs", "items", "notificationPrefs").map((r: any) => ({
+        key: str(r.key),
+        label: str(r.label ?? r.key),
+        email: Boolean(r.email),
+        inApp: Boolean(r.inApp ?? r.in_app),
+      })),
   );

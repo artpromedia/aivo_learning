@@ -123,6 +123,113 @@ export interface ContentItemRow {
   updatedAt: string;
 }
 
+// --- Learners (FERPA/COPPA Tier-1 — field-scoped + audited server-side) ------
+
+/** Minimised directory row: initials in the list, never full PII in bulk. */
+export interface LearnerRow {
+  id: string;
+  name: string;
+  initials: string;
+  color: string;
+  tenant: string;
+  grade: string;
+  /** Functioning level 1 (Standard) → 5 (Pre-symbolic). */
+  level: 1 | 2 | 3 | 4 | 5;
+  primaryTutor: string;
+  status: "active" | "review";
+}
+
+export interface LearnerTutor {
+  name: string;
+  subject: string;
+  emoji: string;
+  color: string;
+  progress: number;
+}
+
+export interface LearnerIepGoal {
+  area: string;
+  description: string;
+  progress: number;
+  status: "on track" | "needs support" | "behind";
+}
+
+/** Aggregated learning profile assembled server-side from brain/learner/tutor/iep svc. */
+export interface LearnerProfile extends LearnerRow {
+  mastery: number;
+  engagement: number;
+  streak: number;
+  brainCloneSummary: string;
+  tutors: LearnerTutor[];
+  iepGoals: LearnerIepGoal[];
+}
+
+// --- Access (operator directory + capability matrix) -------------------------
+
+export interface OperatorRow {
+  id: string;
+  name: string;
+  email: string;
+  /** Wire/JWT role dialect (e.g. "DEVOPS", "FINANCE", "PLATFORM_ADMIN"). */
+  role: string;
+  status: "active" | "invited" | "suspended";
+  lastActive: string;
+}
+
+/** A row in the roles × capability-areas matrix; values mirror the server policy. */
+export interface CapabilityMatrixRow {
+  area: string;
+  description: string;
+  /** Per-role access level, keyed by the wire role. */
+  access: Record<string, "manage" | "read" | "none">;
+}
+
+export interface CapabilityMatrix {
+  roles: { key: string; label: string }[];
+  rows: CapabilityMatrixRow[];
+}
+
+// --- Settings (profile / sessions / keys / webhooks / integrations) ----------
+
+export interface SessionRow {
+  id: string;
+  device: string;
+  ip: string;
+  lastSeen: string;
+  current: boolean;
+}
+
+export interface ApiKeyRow {
+  id: string;
+  label: string;
+  prefix: string;
+  scope: "read-only" | "read-write";
+  createdAt: string;
+  lastUsed: string | null;
+}
+
+export interface WebhookRow {
+  id: string;
+  url: string;
+  events: string;
+  status: "active" | "paused";
+  lastDelivery: string | null;
+}
+
+export interface IntegrationRow {
+  provider: string;
+  kind: "rostering" | "lms" | "sis" | "sso";
+  status: "connected" | "disconnected" | "error";
+  lastSync: string | null;
+}
+
+export interface NotificationPref {
+  key: string;
+  label: string;
+  email: boolean;
+  inApp: boolean;
+}
+
 /**
  * Enterprise contract per-learner care-team seat limits (PLATFORM_ADMIN). Mirrors
  * admin-svc's GET|PUT /api/admin-svc/enterprise-contracts/:contractId/collaboration-limits.

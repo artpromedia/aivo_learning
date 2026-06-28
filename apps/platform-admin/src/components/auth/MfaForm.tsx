@@ -6,6 +6,16 @@ import { Button } from "@/components/primitives";
 export function MfaForm() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [resent, setResent] = useState(false);
+
+  async function onResend() {
+    setError(null);
+    setResent(false);
+    const res = await fetch("/api/auth/mfa/resend", { method: "POST" });
+    const data = (await res.json().catch(() => ({}))) as { error?: string; ok?: boolean };
+    if (data.ok) setResent(true);
+    else setError(data.error ?? "Could not resend code.");
+  }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -47,9 +57,22 @@ export function MfaForm() {
           {error}
         </div>
       ) : null}
+      {resent ? (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2 text-sm text-emerald-700">
+          A new code has been sent.
+        </div>
+      ) : null}
       <Button type="submit" disabled={busy} className="w-full">
         {busy ? "Verifying\u2026" : "Verify"}
       </Button>
+      <button
+        type="button"
+        onClick={onResend}
+        disabled={busy}
+        className="w-full text-center text-xs font-semibold text-slate-500 transition hover:text-aivo-primary-dark disabled:opacity-50"
+      >
+        Didn&apos;t get a code? Resend
+      </button>
     </form>
   );
 }

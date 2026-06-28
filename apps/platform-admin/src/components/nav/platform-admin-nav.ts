@@ -13,6 +13,9 @@ import {
   LifeBuoy,
   BookOpen,
   SlidersHorizontal,
+  GraduationCap,
+  Users,
+  Settings,
   type LucideIcon,
 } from "lucide-react";
 import { Permission } from "@aivo/security/permissions";
@@ -38,6 +41,7 @@ export interface PlatformNavItem {
 export const PLATFORM_NAV: PlatformNavItem[] = [
   { key: "overview", label: "Overview", href: "/platform", icon: LayoutDashboard, permission: Permission.PlatformRead },
   { key: "tenants", label: "Tenants & districts", href: "/platform/tenants", icon: Building2, permission: Permission.TenantRead },
+  { key: "learners", label: "Learners", href: "/platform/learners", icon: GraduationCap, permission: Permission.LearnerRead },
   { key: "impersonation", label: "Impersonation", href: "/platform/impersonation", icon: UserCog, permission: Permission.PlatformRead },
   { key: "billing", label: "Global billing", href: "/platform/billing", icon: CreditCard, permission: Permission.BillingRead },
   { key: "collaboration-limits", label: "Collaboration limits", href: "/platform/collaboration-limits", icon: SlidersHorizontal, permission: Permission.BillingManage },
@@ -50,6 +54,8 @@ export const PLATFORM_NAV: PlatformNavItem[] = [
   { key: "compliance", label: "Compliance", href: "/platform/compliance", icon: ClipboardCheck, permission: Permission.ComplianceRead },
   { key: "support", label: "Platform support", href: "/platform/support", icon: LifeBuoy, permission: Permission.SupportRead },
   { key: "content", label: "Global content", href: "/platform/content", icon: BookOpen, permission: Permission.ContentManage },
+  { key: "access", label: "Access & operators", href: "/platform/access", icon: Users, permission: Permission.UserRead },
+  { key: "settings", label: "Settings", href: "/platform/settings", icon: Settings, permission: Permission.PlatformRead },
 ];
 
 /** Filter the registry to the items an actor's permission set allows. */

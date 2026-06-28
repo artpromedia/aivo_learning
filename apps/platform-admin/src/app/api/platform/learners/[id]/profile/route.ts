@@ -1,0 +1,173 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { readPlatformSession } from "@/lib/auth/session";
+import { validatePlatformClaims } from "@/lib/auth/claims";
+import { actorFromSession, can, Permission } from "@/lib/auth/rbac";
+import { buildHighRiskAuditEvent, emitPlatformAudit } from "@/lib/auth/audit";
+import { isJwtExpired, mintPlatformServiceToken } from "@/lib/auth/mint";
+import { serviceBaseUrl } from "@/lib/platform-api/service-registry";
+import { SESSION } from "@/lib/env";
+import type { LearnerProfile } from "@/lib/platform-api/types";
+
+/**
+ * Field-scoped, AUDITED learner-profile read (FERPA/COPPA Tier-1).
+ * ------------------------------------------------------------------
+ * Learner PII is the most sensitive data in the control plane. Unlike the
+ * generic BFF proxy, this route exists so that EVERY profile view writes an
+ * audit event server-side — the handoff's hard requirement. It:
+ *   1. validates the platform session (audience-pinned, MFA'd),
+ *   2. re-checks the real `learner:read` permission (never the client claim),
+ *   3. fetches the aggregated, field-scoped profile from admin-svc, and
+ *   4. emits a `learner.profile.view` audit event recording actor/target/
+ *      outcome — written whether the read succeeds or fails.
+ * The view is read-only; mutations (impersonation, export) have their own
+ * step-up-gated, separately-audited paths.
+ */
+
+const str = (v: unknown, d = ""): string => (v == null ? d : String(v));
+const num = (v: unknown): number => Number(v ?? 0);
+const initialsOf = (name: string): string =>
+  name.split(/\s+/).map((w) => w[0]).filter(Boolean).join("").slice(0, 2).toUpperCase();
+
+function adaptProfile(id: string, w: any): LearnerProfile {
+  const name = str(w?.displayName ?? w?.name, "Learner");
+  const lvl = Number(w?.functioningLevel ?? w?.level ?? 1);
+  return {
+    id,
+    name,
+    initials: initialsOf(name),
+    color: str(w?.color, "#7C3AED"),
+    tenant: str(w?.tenantName ?? w?.tenant, "—"),
+    grade: str(w?.grade, "Ungraded"),
+    level: (lvl >= 1 && lvl <= 5 ? lvl : 1) as LearnerProfile["level"],
+    primaryTutor: str(w?.primaryTutor, "Nova"),
+    status: w?.flagged ? "review" : "active",
+    mastery: num(w?.brainClone?.mastery ?? w?.mastery),
+    engagement: num(w?.brainClone?.engagement ?? w?.engagement),
+    streak: num(w?.brainClone?.streak ?? w?.streak),
+    brainCloneSummary: str(
+      w?.brainClone?.summary,
+      "A living model of how this learner learns best — pace, modality, and supports tuned in real time.",
+    ),
+    tutors: Array.isArray(w?.tutors)
+      ? w.tutors.map((t: any) => ({
+          name: str(t?.name),
+          subject: str(t?.subject),
+          emoji: str(t?.emoji, "✨"),
+          color: str(t?.color, "#7C3AED"),
+          progress: num(t?.progress),
+        }))
+      : [],
+    iepGoals: Array.isArray(w?.iepGoals)
+      ? w.iepGoals.map((g: any) => ({
+          area: str(g?.area),
+          description: str(g?.description),
+          progress: num(g?.progress),
+          status: (["on track", "needs support", "behind"].includes(str(g?.status))
+            ? g.status
+            : "on track") as LearnerProfile["iepGoals"][number]["status"],
+        }))
+      : [],
+  };
+}
+
+function fixtureProfile(id: string): LearnerProfile {
+  return {
+    id,
+    name: "Jordan P.",
+    initials: "JP",
+    color: "#7C3AED",
+    tenant: "Riverside USD",
+    grade: "Grade 4",
+    level: 2,
+    primaryTutor: "Nova",
+    status: "active",
+    mastery: 68,
+    engagement: 81,
+    streak: 12,
+    brainCloneSummary:
+      "A living model of how Jordan learns best — visual-first, short bursts, frequent encouragement.",
+    tutors: [
+      { name: "Nova", subject: "Math", emoji: "🔢", color: "#7C3AED", progress: 72 },
+      { name: "Atlas", subject: "Reading", emoji: "📖", color: "#0EA5E9", progress: 64 },
+    ],
+    iepGoals: [
+      { area: "Reading fluency", description: "Read grade-2 passages at 90 wpm with 95% accuracy.", progress: 70, status: "on track" },
+      { area: "Self-regulation", description: "Use a calm-down strategy independently 4/5 opportunities.", progress: 45, status: "needs support" },
+    ],
+  };
+}
+
+export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  const { id } = await ctx.params;
+
+  const session = await readPlatformSession();
+  const verdict = validatePlatformClaims(session, { audience: SESSION.audience, issuer: SESSION.issuer });
+  if (!verdict.ok || !session) {
+    return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
+  }
+
+  // Re-check the REAL permission from the validated session — not a client claim.
+  const actor = actorFromSession(session);
+  if (!can(actor, Permission.LearnerRead)) {
+    return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
+  }
+
+  const requestId = crypto.randomUUID();
+  const auditBase = {
+    actor: session.userId,
+    role: session.role,
+    permission: Permission.LearnerRead,
+    action: "learner.profile.view",
+    reason: "console:learner-profile-view",
+    targetTenant: session.tenantId ?? null,
+    targetResource: `learner:${id}`,
+    mfaAssurance: session.assuranceLevel,
+    requestId,
+    requestContext: {
+      ip: req.headers.get("x-forwarded-for") ?? undefined,
+      userAgent: req.headers.get("user-agent") ?? undefined,
+      cfAccessEmail: req.headers.get("x-aivo-cf-access-email") ?? undefined,
+    },
+    timestamp: new Date().toISOString(),
+  } as const;
+
+  const base = serviceBaseUrl("admin");
+  if (!base) {
+    if (process.env.NEXT_PUBLIC_PLATFORM_FIXTURES === "true") {
+      await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "ok" }));
+      return NextResponse.json(fixtureProfile(id));
+    }
+    await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "error" }));
+    return NextResponse.json({ error: "SERVICE_UNCONFIGURED" }, { status: 503 });
+  }
+
+  let bearer = session.accessToken;
+  if (isJwtExpired(bearer)) {
+    const minted = await mintPlatformServiceToken(session);
+    if (minted) bearer = minted;
+  }
+
+  try {
+    const upstream = await fetch(`${base}/api/admin-svc/learners/${encodeURIComponent(id)}/profile`, {
+      headers: {
+        accept: "application/json",
+        "x-aivo-user": session.userId,
+        "x-aivo-active-role": session.role,
+        "x-aivo-surface": "platform-admin",
+        ...(bearer ? { authorization: `Bearer ${bearer}` } : {}),
+      },
+      cache: "no-store",
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!upstream.ok) {
+      await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "error" }));
+      return NextResponse.json({ error: `UPSTREAM_${upstream.status}` }, { status: upstream.status });
+    }
+    const wire = await upstream.json().catch(() => ({}));
+    await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "ok" }));
+    return NextResponse.json(adaptProfile(id, wire), { headers: { "cache-control": "no-store, private" } });
+  } catch {
+    await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "error" }));
+    return NextResponse.json({ error: "SERVICE_UNREACHABLE" }, { status: 502 });
+  }
+}

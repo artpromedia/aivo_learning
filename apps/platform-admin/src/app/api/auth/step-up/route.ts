@@ -1,0 +1,108 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { readPlatformSession } from "@/lib/auth/session";
+import { validatePlatformClaims } from "@/lib/auth/claims";
+import { actorFromSession, can } from "@/lib/auth/rbac";
+import { highRiskOperation } from "@aivo/security/platform";
+import { mintStepUpToken, isJwtExpired, mintPlatformServiceToken } from "@/lib/auth/mint";
+import { buildHighRiskAuditEvent, emitPlatformAudit } from "@/lib/auth/audit";
+import { SESSION } from "@/lib/env";
+
+/**
+ * Step-up exchange (the HANDOFF's `POST /api/auth/step-up { action }`).
+ * ------------------------------------------------------------------
+ * Called when a sensitive mutation returns 401 `step_up_required`. It:
+ *   1. validates the platform session,
+ *   2. looks up the high-risk operation's required permission + step-up scope,
+ *   3. re-checks the REAL base permission from the session,
+ *   4. verifies a FRESH factor (TOTP/passkey) against identity-svc, and
+ *   5. mints a single-purpose, 5-minute step-up grant scoped to the action.
+ * The client passes that grant as `x-step-up-token` on the retried mutation;
+ * the backend verifies the signature + scope independently. There is NO path
+ * that trusts an unverified factor — if identity-svc is unconfigured, step-up
+ * fails closed.
+ */
+export async function POST(req: NextRequest) {
+  const session = await readPlatformSession();
+  const verdict = validatePlatformClaims(session, { audience: SESSION.audience, issuer: SESSION.issuer });
+  if (!verdict.ok || !session) {
+    return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
+  }
+
+  const body = (await req.json().catch(() => ({}))) as { action?: string; code?: string; method?: string };
+  if (!body.action) return NextResponse.json({ error: "action required" }, { status: 400 });
+
+  const requirement = highRiskOperation(body.action);
+  if (!requirement) return NextResponse.json({ error: "unknown_operation" }, { status: 400 });
+
+  // Base permission must be held before a step-up can even be attempted.
+  const actor = actorFromSession(session);
+  if (!can(actor, requirement.permission)) {
+    return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
+  }
+
+  const auditBase = {
+    actor: session.userId,
+    role: session.role,
+    permission: requirement.permission,
+    action: `step_up.${body.action}`,
+    reason: "step-up:exchange",
+    targetResource: body.action,
+    mfaAssurance: session.assuranceLevel,
+    requestId: crypto.randomUUID(),
+    requestContext: {
+      ip: req.headers.get("x-forwarded-for") ?? undefined,
+      userAgent: req.headers.get("user-agent") ?? undefined,
+    },
+    timestamp: new Date().toISOString(),
+  } as const;
+
+  const url = process.env.IDENTITY_SVC_URL;
+  if (!url) {
+    // Fail closed: a step-up grant must never be minted without a verified factor.
+    await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "error" }));
+    return NextResponse.json({ error: "STEP_UP_UNCONFIGURED" }, { status: 503 });
+  }
+  if (!body.code) {
+    return NextResponse.json({ error: "code required" }, { status: 400 });
+  }
+
+  // Mint a service token so identity-svc can resolve the actor for the challenge.
+  let bearer = session.accessToken;
+  if (isJwtExpired(bearer)) {
+    const minted = await mintPlatformServiceToken(session);
+    if (minted) bearer = minted;
+  }
+
+  let verified = false;
+  try {
+    const res = await fetch(`${url.replace(/\/$/, "")}/api/auth/step-up`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        ...(bearer ? { authorization: `Bearer ${bearer}` } : {}),
+      },
+      body: JSON.stringify({ userId: session.userId, action: body.action, code: body.code, method: body.method ?? "totp" }),
+      signal: AbortSignal.timeout(10000),
+    });
+    verified = res.ok;
+  } catch {
+    await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "error" }));
+    return NextResponse.json({ error: "STEP_UP_SERVICE_UNREACHABLE" }, { status: 502 });
+  }
+
+  if (!verified) {
+    await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "blocked" }));
+    return NextResponse.json({ error: "step_up_failed" }, { status: 401 });
+  }
+
+  const token = await mintStepUpToken(session.userId, requirement.scope, body.action);
+  if (!token) {
+    await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "error" }));
+    return NextResponse.json({ error: "STEP_UP_KEY_UNCONFIGURED" }, { status: 503 });
+  }
+
+  await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "ok" }));
+  // 5-minute, single-purpose grant. The client forwards `token` as
+  // x-step-up-token on the retried mutation; the backend re-verifies it.
+  return NextResponse.json({ ok: true, token, scope: requirement.scope, expiresInSeconds: 300 });
+}
