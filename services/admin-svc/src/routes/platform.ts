@@ -12,7 +12,7 @@
  * append-only history row; `GET /config/history` returns the trail.
  */
 import { FastifyInstance, FastifyReply } from "fastify";
-import { adminAuditLog, aiUsageLog, appendAudit, learners, lessonRuns, platformConfig, subscriptions, tenants, users } from "@aivo/db";
+import { adminAuditLog, aiUsageLog, appendAudit, enterpriseSisConnections, iepGoals, learners, learnerBrainProfiles, learnerSkillMastery, learnerStreaks, lessonRuns, platformConfig, securityIncidents, subscriptions, tenants, tutorSessions, users } from "@aivo/db";
 import { createLogger } from "@aivo/observability";
 import { Permission, verifyJWT, isPlatformRole } from "@aivo/security";
 import { asc, count, desc, eq, gte, sql } from "drizzle-orm";
@@ -695,17 +695,207 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
       };
       const functioningLevel = LEVEL[String(row.functioningLevel ?? "STANDARD").toUpperCase()] ?? 1;
 
+      const pct = (v: number) => Math.max(0, Math.min(100, Math.round(v)));
+      const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
+
+      // Mastery — mean p_mastery across the learner's tracked skills (0..1 → %).
+      let mastery = 0;
+      try {
+        const skills = await db
+          .select({ p: learnerSkillMastery.pMastery })
+          .from(learnerSkillMastery)
+          .where(eq(learnerSkillMastery.learnerId, id))
+          .limit(500);
+        mastery = pct(avg(skills.map((s: any) => Number(s.p) || 0)) * 100);
+      } catch { /* table/row absent → 0 */ }
+
+      // Tutor sessions — engagement (mean completion quality) + per-tutor progress.
+      const TUTOR_STYLE: { emoji: string; color: string }[] = [
+        { emoji: "🔢", color: "#7C3AED" }, { emoji: "📖", color: "#0EA5E9" },
+        { emoji: "🔬", color: "#10B981" }, { emoji: "🎨", color: "#F59E0B" },
+        { emoji: "🌍", color: "#EC4899" }, { emoji: "✨", color: "#6366F1" },
+      ];
+      let engagement = 0;
+      let tutors: { name: string; subject: string; emoji: string; color: string; progress: number }[] = [];
+      try {
+        const sessions = await db
+          .select({
+            tutorName: tutorSessions.tutorName,
+            tutorSku: tutorSessions.tutorSku,
+            quality: tutorSessions.completionQuality,
+          })
+          .from(tutorSessions)
+          .where(eq(tutorSessions.learnerId, id))
+          .orderBy(desc(tutorSessions.startedAt))
+          .limit(500);
+        engagement = pct(avg(sessions.map((s: any) => Number(s.quality) || 0)) * 100);
+        const byTutor = new Map<string, { subject: string; qs: number[] }>();
+        for (const s of sessions as any[]) {
+          const name = String(s.tutorName || "Tutor");
+          const subject = String(s.tutorSku || "").split(/[-_]/)[0] || "general";
+          const e = byTutor.get(name) ?? { subject, qs: [] };
+          if (typeof s.quality === "number") e.qs.push(Number(s.quality));
+          byTutor.set(name, e);
+        }
+        tutors = [...byTutor.entries()].slice(0, 6).map(([name, e], i) => ({
+          name,
+          subject: e.subject,
+          emoji: TUTOR_STYLE[i % TUTOR_STYLE.length].emoji,
+          color: TUTOR_STYLE[i % TUTOR_STYLE.length].color,
+          progress: pct(avg(e.qs) * 100),
+        }));
+      } catch { /* none → 0 / [] */ }
+
+      // Streak — current consecutive-day streak.
+      let streak = 0;
+      try {
+        const [s] = await db
+          .select({ streak: learnerStreaks.currentStreak })
+          .from(learnerStreaks)
+          .where(eq(learnerStreaks.learnerId, id))
+          .limit(1);
+        streak = Number(s?.streak ?? 0);
+      } catch { /* none → 0 */ }
+
+      // Brain Clone summary — stage / approval from the learner's brain profile.
+      let summary = "Brain Clone profile is being assembled for this learner.";
+      try {
+        const [bp] = await db
+          .select({ stage: learnerBrainProfiles.cloneStage, status: learnerBrainProfiles.approvalStatus, rev: learnerBrainProfiles.revision })
+          .from(learnerBrainProfiles)
+          .where(eq(learnerBrainProfiles.learnerId, id))
+          .limit(1);
+        if (bp) {
+          summary = `Living model of how ${row.name} learns best — clone stage ${bp.stage ?? "developing"}` +
+            `${bp.status ? `, ${String(bp.status).toLowerCase()}` : ""} (revision ${bp.rev ?? 1}).`;
+        }
+      } catch { /* none → default */ }
+
+      // IEP goals.
+      let goals: { area: string; description: string; progress: number; status: string }[] = [];
+      try {
+        const rows = await db
+          .select({
+            domain: iepGoals.domain,
+            goalText: iepGoals.goalText,
+            progress: iepGoals.currentProgress,
+            status: iepGoals.status,
+          })
+          .from(iepGoals)
+          .where(eq(iepGoals.learnerId, id))
+          .limit(50);
+        goals = (rows as any[]).map((g) => {
+          const p = pct(Number(g.progress ?? 0));
+          const st = String(g.status ?? "active").toLowerCase();
+          const status = st.includes("complete") || p >= 80 ? "on track" : p >= 40 ? "needs support" : "behind";
+          return { area: String(g.domain || "Goal"), description: String(g.goalText || ""), progress: p, status };
+        });
+      } catch { /* none → [] */ }
+
       return {
         id: row.id,
         displayName: row.name,
         grade: row.gradeLevel ?? "Ungraded",
         functioningLevel,
         tenantName,
-        // Analytics pending engagement-svc / tutor-svc / iep-svc joins.
-        brainClone: { mastery: 0, engagement: 0, streak: 0, summary: "Brain Clone analytics are assembled from engagement-svc; not yet joined in this aggregate." },
-        tutors: [],
-        iepGoals: [],
+        brainClone: { mastery, engagement, streak, summary },
+        tutors,
+        iepGoals: goals,
       };
+    },
+  );
+
+  // Platform notifications feed for the control-plane bell. Derived from live
+  // signals — open security incidents + recent high-risk audit events — mapped
+  // into the notification envelope the shell renders. Read-only; "mark read" is
+  // client-local until a per-operator read-state store is added.
+  app.get(
+    "/api/admin-svc/notifications",
+    { preHandler: requireAdmin },
+    async () => {
+      const out: { id: string; tone: "danger" | "warn" | "info" | "ok"; title: string; meta: string; read: boolean }[] = [];
+      try {
+        const incidents = await db
+          .select({ id: securityIncidents.id, title: securityIncidents.title, severity: securityIncidents.severity, status: securityIncidents.status, detectedAt: securityIncidents.detectedAt })
+          .from(securityIncidents)
+          .orderBy(desc(securityIncidents.detectedAt))
+          .limit(6);
+        for (const i of incidents as any[]) {
+          const st = String(i.status).toLowerCase();
+          if (st.includes("resolv") || st.includes("post_mortem")) continue;
+          const sev = String(i.severity).toLowerCase();
+          out.push({
+            id: `inc_${i.id}`,
+            tone: sev === "sev1" || sev === "sev2" || sev === "critical" || sev === "high" ? "danger" : "warn",
+            title: `Security incident — ${i.title}`,
+            meta: `${i.severity} · security`,
+            read: false,
+          });
+        }
+      } catch { /* table absent → skip */ }
+      try {
+        const events = await db
+          .select({ id: adminAuditLog.id, action: adminAuditLog.action, actorEmail: adminAuditLog.actorEmail, resourceType: adminAuditLog.resourceType, createdAt: adminAuditLog.createdAt })
+          .from(adminAuditLog)
+          .orderBy(desc(adminAuditLog.createdAt))
+          .limit(8);
+        for (const e of events as any[]) {
+          const action = String(e.action);
+          const risky = /suspend|delete|impersonat|reactivate|feature_flag|reset/i.test(action);
+          out.push({
+            id: `aud_${e.id}`,
+            tone: risky ? "warn" : "info",
+            title: `${action} · ${e.resourceType ?? "platform"}`,
+            meta: `${e.actorEmail ?? "system"} · audit`,
+            read: true,
+          });
+        }
+      } catch { /* table absent → skip */ }
+      return { notifications: out.slice(0, 12) };
+    },
+  );
+
+  // EdTech integrations catalog — platform-wide rollup of the rostering/SIS
+  // connections (enterprise_sis_connections) across districts: one row per
+  // vendor with the freshest connection status + last sync. Read-only; the
+  // connect/sync/disconnect mutations belong to integration-svc.
+  app.get(
+    "/api/admin-svc/integrations",
+    { preHandler: requireAdmin },
+    async () => {
+      const VENDOR_KIND: Record<string, "rostering" | "lms" | "sis" | "sso"> = {
+        clever: "rostering", classlink: "rostering",
+        google: "lms", "google_classroom": "lms", canvas: "lms", schoology: "lms",
+        powerschool: "sis", infinite_campus: "sis", skyward: "sis", aeries: "sis",
+      };
+      let rows: any[] = [];
+      try {
+        rows = await db
+          .select({ vendor: enterpriseSisConnections.vendor, status: enterpriseSisConnections.status, updatedAt: enterpriseSisConnections.updatedAt })
+          .from(enterpriseSisConnections)
+          .orderBy(desc(enterpriseSisConnections.updatedAt))
+          .limit(500);
+      } catch { rows = []; }
+
+      const byVendor = new Map<string, { status: string; updatedAt: Date | null; count: number }>();
+      for (const r of rows) {
+        const v = String(r.vendor).toLowerCase();
+        const e = byVendor.get(v);
+        if (!e) byVendor.set(v, { status: String(r.status), updatedAt: r.updatedAt ?? null, count: 1 });
+        else e.count += 1;
+      }
+      const integrations = [...byVendor.entries()].map(([vendor, e]) => {
+        const s = e.status.toLowerCase();
+        const status = s.includes("error") || s.includes("fail") ? "error" : s.includes("active") || s.includes("connect") ? "connected" : "disconnected";
+        return {
+          provider: vendor.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+          kind: VENDOR_KIND[vendor] ?? "sis",
+          status,
+          lastSync: e.updatedAt ? new Date(e.updatedAt).toISOString() : null,
+          connections: e.count,
+        };
+      });
+      return { integrations };
     },
   );
 
