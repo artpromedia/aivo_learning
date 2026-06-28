@@ -54,6 +54,10 @@ export async function signDpa(
     .where(and(eq(dpaAgreements.tenantId, actor.tenantId), eq(dpaAgreements.id, input.dpaId)))
     .limit(1);
   if (!existing) return null;
+  // Only a pending DPA may be signed. Re-signing a signed agreement would overwrite the original
+  // signer/timestamp; "signing" a revoked one would leave revokedAt set (a contradictory record) —
+  // both corrupt the SOC2/FERPA evidence trail. Reject the illegal transition.
+  if (existing.status !== "pending") return null;
   const signedAt = new Date();
   const [row] = await db
     .update(dpaAgreements)
@@ -90,6 +94,8 @@ export async function revokeDpa(
     .where(and(eq(dpaAgreements.tenantId, actor.tenantId), eq(dpaAgreements.id, input.dpaId)))
     .limit(1);
   if (!existing) return null;
+  // Idempotent: an already-revoked DPA stays revoked (no second revocation timestamp/audit).
+  if (existing.status === "revoked") return existing;
   const revokedAt = new Date();
   const [row] = await db
     .update(dpaAgreements)
@@ -102,7 +108,7 @@ export async function revokeDpa(
     actorRole: actor.role,
     action: "dpa_revoked",
     resource: `dpa/${input.dpaId}`,
-    outcome: "Blocked",
+    details: { effect: "revoked", version: existing.version },
   });
   return row;
 }

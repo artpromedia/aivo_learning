@@ -94,4 +94,33 @@ describe("currentDpaStatus reflects the latest agreement", () => {
     await revokeDpa(db, fresh, { dpaId: dpa.id });
     expect(await currentDpaStatus(db, fresh)).toBe("revoked");
   });
+
+  it("rejects illegal state transitions (sign only on pending; revoke is idempotent)", async () => {
+    const t = "tenant-dpa-transitions";
+    const a: Actor = { id: "ppl-trans", role: "district_admin", tenantId: t };
+
+    // Signing a revoked DPA must be refused and leave it revoked (no contradictory signed+revokedAt).
+    const d1 = await recordDpa(db, a, { districtName: "Ogdenville", version: "v1" });
+    await revokeDpa(db, a, { dpaId: d1.id });
+    const reSign = await signDpa(db, a, { dpaId: d1.id, signedByName: "X" });
+    expect(reSign).toBeNull();
+    const [afterReSign] = await db.select().from(s.dpaAgreements).where(eq(s.dpaAgreements.id, d1.id));
+    expect(afterReSign.status).toBe("revoked");
+    expect(afterReSign.revokedAt).toBeInstanceOf(Date);
+    expect(afterReSign.signedByUserId ?? "").toBe("");
+
+    // Re-signing an already-signed DPA must be refused and preserve the original signer.
+    const d2 = await recordDpa(db, a, { districtName: "North Haverbrook", version: "v1" });
+    await signDpa(db, a, { dpaId: d2.id, signedByName: "First Signer" });
+    const reSign2 = await signDpa(db, a, { dpaId: d2.id, signedByName: "Second Signer" });
+    expect(reSign2).toBeNull();
+    const [afterReSign2] = await db.select().from(s.dpaAgreements).where(eq(s.dpaAgreements.id, d2.id));
+    expect(afterReSign2.signedByName).toBe("First Signer");
+
+    // Revoking an already-revoked DPA is idempotent (no second audit row).
+    const revAudits1 = await auditCount(t, "dpa_revoked");
+    await revokeDpa(db, a, { dpaId: d1.id });
+    const revAudits2 = await auditCount(t, "dpa_revoked");
+    expect(revAudits2).toBe(revAudits1);
+  });
 });
