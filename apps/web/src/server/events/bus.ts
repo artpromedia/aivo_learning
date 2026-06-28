@@ -41,8 +41,12 @@ export interface PublishInput<T = Record<string, unknown>> {
   payload: T;
 }
 
-/** Run the in-process subscribers for an event. Isolated per handler. */
-async function dispatchLocal(db: Db, event: AivoEvent): Promise<void> {
+/**
+ * Run the in-process subscribers for an event. Isolated per handler. Exported so the durable-consumer
+ * layer (events/durable.ts) can replay a dead-lettered event back through the same fan-out, and so
+ * cross-instance redelivery shares one code path.
+ */
+export async function dispatchLocal(db: Db, event: AivoEvent): Promise<void> {
   for (const handler of subscribers.get(event.type) ?? []) {
     try {
       await handler(db, event);

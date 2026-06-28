@@ -1,9 +1,34 @@
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { authorize, fail, guard, ok } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { learnerBaselines } from "@/server/db/schema";
 import { assertCanReadLearner } from "@/server/core/scope";
+import { publishBaselineCompleted } from "@/server/services/assessment/baselineEvents";
+
+/** Map a baseline percentage onto the brain_states functioning-level taxonomy. */
+function deriveFunctioningLevel(score: number, total: number): string {
+  if (total <= 0) return "STANDARD";
+  const pct = score / total;
+  if (pct >= 0.85) return "ADVANCED";
+  if (pct >= 0.5) return "STANDARD";
+  return "SUPPORTED";
+}
+
+/** Per-domain scores keyed by the responses' `domain` field, when present (else a single "overall"). */
+function deriveDomainScores(responses: unknown[], score: number, total: number): Record<string, number> {
+  const byDomain: Record<string, number> = {};
+  for (const r of responses) {
+    if (r && typeof r === "object" && "domain" in r) {
+      const domain = String((r as { domain?: unknown }).domain ?? "").trim();
+      if (!domain) continue;
+      const correct = (r as { correct?: unknown }).correct === true ? 1 : 0;
+      byDomain[domain] = (byDomain[domain] ?? 0) + correct;
+    }
+  }
+  if (Object.keys(byDomain).length === 0) byDomain.overall = total > 0 ? score : 0;
+  return byDomain;
+}
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,16 +61,34 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
       .from(learnerBaselines)
       .where(eq(learnerBaselines.learnerId, learnerId));
 
+    let baselineId: string;
     if (existing) {
       await db
         .update(learnerBaselines)
         .set({ score, total, responses, updatedAt: new Date() })
         .where(eq(learnerBaselines.id, existing.id));
+      baselineId = existing.id;
     } else {
-      await db
+      const [created] = await db
         .insert(learnerBaselines)
-        .values({ tenantId: auth.actor.tenantId, learnerId, score, total, responses });
+        .values({ tenantId: auth.actor.tenantId, learnerId, score, total, responses })
+        .returning({ id: learnerBaselines.id });
+      baselineId = created.id;
     }
+
+    // The discovery baseline is now FINALIZED — emit the typed completion signal on the spine. This is
+    // the last gating input for Brain-clone readiness; the durable consumer audits it and advances the
+    // learner toward a build. Best-effort: publish persists to event_log + fans out to local consumers.
+    await publishBaselineCompleted(db, {
+      tenantId: auth.actor.tenantId,
+      learnerId,
+      baselineId,
+      score,
+      total,
+      domainScores: deriveDomainScores(responses as unknown[], score, total),
+      functioningLevel: deriveFunctioningLevel(score, total),
+    });
+
     return ok({ saved: true });
   });
 }

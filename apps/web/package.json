@@ -17,9 +17,9 @@
     "i18n:check": "tsx scripts/i18n-mt.ts --check"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.39.0",
     "@aivo/i18n-contract": "workspace:*",
     "@aivo/security": "workspace:*",
+    "@anthropic-ai/sdk": "^0.39.0",
     "@electric-sql/pglite": "^0.2.17",
     "drizzle-orm": "^0.38.4",
     "jose": "^6.0.11",
@@ -36,6 +36,7 @@
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@vitest/coverage-v8": "2.1.9",
     "autoprefixer": "^10.4.20",
     "drizzle-kit": "^0.30.6",
     "eslint": "^8.57.1",

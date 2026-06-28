@@ -38,6 +38,16 @@ export const EVENTS = {
   SPEECH_BUDDY_QUEST_ASSIGNED: "speech_buddy.quest.assigned",
   CAREGIVER_OBSERVATION_CREATED: "caregiver.observation.created",
   RECOMMENDATION_SUGGESTED: "recommendation.suggested",
+  // PRD event chains (Wave 2/3): the canonical cross-service pipelines the spine carries
+  // end-to-end. Several legacy aliases already exist above (engagement.xp_earned,
+  // tutor.session.completed, learner.session.completed); these are the remaining first-class names.
+  ASSESSMENT_BASELINE_COMPLETED: "assessment.baseline.completed",
+  BRAIN_CLONED: "brain.cloned",
+  HOMEWORK_SESSION_COMPLETED: "homework.session.completed",
+  TUTOR_ADDON_ACTIVATED: "tutor.addon.activated",
+  TUTOR_ADDON_DEACTIVATED: "tutor.addon.deactivated",
+  SAFETY_CRISIS_DETECTED: "safety.crisis.detected",
+  ANALYTICS_EGRESS_EMITTED: "analytics.egress.emitted",
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];
@@ -158,6 +168,133 @@ export interface RecommendationSuggestedPayload {
   recommendationType: string;
   title: string;
   rationale: string;
+}
+
+/* ----------------------------------------------------------------------------
+ * PRD event-chain payloads
+ *
+ * The 10 canonical PRD chains the spine must carry end-to-end. Shapes mirror the
+ * runtime publish sites in apps/web/src/server/events/types.ts so producers and
+ * consumers across services agree on a single contract. Adding/changing a field
+ * here is a contract change — update both ends in lockstep.
+ * ----------------------------------------------------------------------------
+ */
+
+/** assessment.baseline.completed — discovery baseline finished; drives clone readiness + seeding. */
+export interface AssessmentBaselineCompletedPayload {
+  learnerId: string;
+  baselineId: string;
+  score: number;
+  total: number;
+  domainScores: Record<string, number>;
+  functioningLevel: string;
+}
+
+/** brain.cloned — a per-learner Brain was instantiated (pre-review); drives learning-path seeding. */
+export interface BrainClonedPayload {
+  learnerId: string;
+  brainStateId: string;
+  snapshotId: string;
+  version: number;
+  functioningLevel: string;
+  approvalStatus: string;
+}
+
+/** homework.session.completed — Socratic homework session closed; drives mastery write-back + XP. */
+export interface HomeworkSessionCompletedPayload {
+  sessionId: string;
+  learnerId: string;
+  subject: string;
+  problemsAttempted: number;
+  problemsCorrect: number;
+  masteryUpdates: Record<string, number>;
+  completionQuality: number;
+  xpEarned: number;
+  durationSeconds: number;
+}
+
+/**
+ * tutor.addon.activated / tutor.addon.deactivated — add-on tutor subscription
+ * lifecycle (provision/deprovision). Both names share one payload shape.
+ */
+export interface TutorAddonLifecyclePayload {
+  learnerId: string;
+  tutorSku: string;
+  tutorName: string;
+  subscriptionId: string;
+  tier: string;
+  effectiveAt: string;
+  gracePeriodEndsAt?: string | null;
+}
+
+/**
+ * engagement.xp_earned — XP awarded to a learner from any source (lesson, tutor,
+ * homework, quest). Aggregated by engagement-svc into streaks/badges/levels.
+ */
+export interface XpEarnedPayload {
+  learnerId: string;
+  amount: number;
+  /** Originating activity, e.g. "learner.session.completed" or "homework.session.completed". */
+  source: string;
+  /** Correlating session/attempt id, when the award came from a session. */
+  sessionId?: string;
+  /** New running XP total after this award, when known. */
+  totalXp?: number;
+}
+
+/**
+ * safety.crisis.detected — a crisis signal was screened/escalated for a learner.
+ * Consumed by the durable safety notifier to fan out counselor/guardian alerts.
+ * Never carries raw transcript text — only a redacted reason and routing ids.
+ */
+export interface SafetyCrisisDetectedPayload {
+  learnerId: string;
+  /** Redacted reason/category that tripped the screen. Audit-safe, no PII. */
+  reason: string;
+  /** Review-queue id when the crisis was escalated from the HITL queue. */
+  reviewId?: string;
+  /** Kind/category of the originating review, when escalated from the queue. */
+  kind?: string;
+}
+
+/**
+ * analytics.egress.emitted — a batch of learning-analytics statements (Caliper
+ * 1.2 / xAPI) was emitted from the event spine to an LRS/warehouse. Tenant-scoped
+ * + audited; consumed by downstream egress/observability tooling.
+ */
+export interface AnalyticsEgressEmittedPayload {
+  /** Statement format of the emitted batch. */
+  format: "caliper" | "xapi";
+  /** Number of statements (1 per domain event) in the batch. */
+  count: number;
+}
+
+/* ----------------------------------------------------------------------------
+ * Idempotency
+ * ----------------------------------------------------------------------------
+ */
+
+/**
+ * Derive a stable, collision-resistant idempotency key for a domain event.
+ *
+ * AT-LEAST-ONCE SEMANTICS: the spine guarantees at-least-once delivery, so a
+ * durable consumer can see the SAME event more than once (redelivery after a
+ * crash, retry, or replay). Consumers MUST dedupe their side effects on this
+ * key — process it once, record the key, and treat any later arrival of the
+ * same key as a no-op. The key is derived ONLY from immutable identity fields
+ * ({type, id}, scoped by tenantId), never from mutable payload contents or the
+ * delivery timestamp, so the same logical event always yields the same key
+ * regardless of how many times it is delivered.
+ *
+ * `id` is the event's unique identity (the producer's dedupe id). When two
+ * distinct events differ only by type or tenant, those fields keep their keys
+ * apart, so distinct events never collide.
+ */
+export function idempotencyKeyFor(event: Pick<AivoEvent, "type" | "id"> & { tenantId?: string }): string {
+  // Stable order: tenant scope, then type, then the unique event id. ":" cannot
+  // appear inside these slug-like identifiers, so the join is unambiguous.
+  const tenant = event.tenantId ?? "_";
+  return `${tenant}:${event.type}:${event.id}`;
 }
 
 /* ----------------------------------------------------------------------------

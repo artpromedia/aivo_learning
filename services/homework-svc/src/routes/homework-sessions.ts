@@ -19,6 +19,11 @@ import {
   persistHomeworkSessionState,
   type HomeworkSessionRecord,
 } from "../lib/session-store.js";
+import {
+  defaultHomeworkEventPublisher,
+  summarizeCompletedSession,
+  type HomeworkEventPublisher,
+} from "../lib/homework-events.js";
 
 const SESSIONS = new Map<string, HomeworkSessionRecord>();
 
@@ -39,6 +44,10 @@ async function requireSession(
 export function registerHomeworkSessionRoutes(
   app: FastifyInstance,
   db: any | null | undefined = null,
+  // Pluggable event publisher (mirrors how uploads.ts injects its OCR provider).
+  // Defaults to the network-free in-memory publisher; prod injects a NATS-backed
+  // one that publishes to aivo.events.homework.session.completed.
+  eventPublisher: HomeworkEventPublisher = defaultHomeworkEventPublisher,
 ): void {
   app.post<{
     Body: {
@@ -129,6 +138,61 @@ export function registerHomeworkSessionRoutes(
     },
   );
 
+  // Record a learner's answer outcome for one problem. This is the REAL grading
+  // seam: per-problem {skill, correct} captured here is what summarizeCompletedSession
+  // turns into mastery signals at /complete. Without it the completion event would
+  // carry no mastery (honest empty), so this closes the homework → mastery path.
+  app.post<{
+    Params: { id: string };
+    Body: { problemId: string; prompt?: string; skill?: string; subject?: string; correct: boolean };
+  }>("/api/homework-sessions/:id/answer", async (request, reply) => {
+    const body = request.body;
+    if (!body || typeof body.problemId !== "string" || typeof body.correct !== "boolean") {
+      return reply.code(400).send({ error: "problemId and correct are required" });
+    }
+    let session: HomeworkSessionRecord;
+    try {
+      session = await requireSession(request.params.id, db);
+    } catch (error) {
+      if ((error as { status?: number }).status === 404) return reply.code(404).send({ error: "Not found" });
+      throw error;
+    }
+    // The learner (or their authorized adult) must own the session's learner.
+    const ownership = await requireLearnerAccess(db, request, reply, session.learnerId);
+    if (!ownership) return;
+
+    const existing = session.problems.find((p) => p.id === body.problemId);
+    if (existing) {
+      existing.attempted = true;
+      existing.correct = body.correct;
+      if (body.skill) existing.skill = body.skill;
+      if (body.subject) existing.subject = body.subject;
+      if (body.prompt) existing.prompt = body.prompt;
+    } else {
+      session.problems.push({
+        id: body.problemId,
+        prompt: body.prompt ?? "",
+        skill: body.skill,
+        subject: body.subject,
+        attempted: true,
+        correct: body.correct,
+      });
+    }
+    session.events.push({ at: new Date().toISOString(), eventType: "answer_recorded" });
+    await persistHomeworkSessionState(db, session);
+    await emitHomeworkAudit({
+      request,
+      eventType: "HOMEWORK_ANSWER_RECORDED",
+      tenantId: ownership.tenantId,
+      learnerId: ownership.learnerId,
+      resourceId: session.id,
+      details: { problemId: body.problemId, correct: body.correct, skill: body.skill ?? null },
+    });
+    const problemsAttempted = session.problems.filter((p) => p.attempted).length;
+    const problemsCorrect = session.problems.filter((p) => p.correct === true).length;
+    return reply.send({ recorded: true, problemsAttempted, problemsCorrect });
+  });
+
   app.post<{
     Params: { id: string };
     Body: { signals: FocusSignals };
@@ -157,6 +221,20 @@ export function registerHomeworkSessionRoutes(
         session.stepState = { currentStep: "complete", history: [...session.stepState.history] };
         session.events.push({ at: new Date().toISOString(), eventType: "session_complete" });
         await persistHomeworkSessionState(db, session);
+
+        // Emit homework.session.completed (subject aivo.events.homework.session.completed)
+        // so brain-svc can write back mastery and engagement-svc can grant XP.
+        // Best-effort: a publish failure must NEVER fail the completion response.
+        try {
+          const summary = summarizeCompletedSession(session);
+          await eventPublisher.publishSessionCompleted(summary);
+        } catch (publishError) {
+          request.log.warn(
+            { sessionId: session.id, err: (publishError as Error).message },
+            "homework-svc failed to publish homework.session.completed; session still completed",
+          );
+        }
+
         return reply.send({ stepState: session.stepState });
       } catch (error) {
         if ((error as { status?: number }).status === 404) {
@@ -190,9 +268,14 @@ export function getHomeworkSessionForTest(id: string): HomeworkSessionRecord | u
 
 export function setProblemsForTest(
   id: string,
-  problems: Array<{ id: string; prompt: string }>,
+  problems: HomeworkSessionRecord["problems"],
 ): void {
   const session = SESSIONS.get(id);
   if (!session) throw new Error(`Homework session not found: ${id}`);
   session.problems = problems;
+}
+
+/** Seed a session directly into the in-memory store (tests only). */
+export function createSessionForTest(record: HomeworkSessionRecord): void {
+  SESSIONS.set(record.id, record);
 }

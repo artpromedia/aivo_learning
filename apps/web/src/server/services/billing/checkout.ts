@@ -11,6 +11,54 @@ import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
 import { appendAudit } from "../../core/audit";
 import { gatewayForCountry, gatewayByName, type WebhookEvent } from "./gateways";
+import {
+  decodeTutorAddonPlan,
+  publishTutorAddonActivated,
+  publishTutorAddonDeactivated,
+} from "./tutorAddons";
+
+/** Grace window granted to a learner after a tutor add-on subscription is cancelled. */
+const TUTOR_ADDON_GRACE_DAYS = 14;
+const DAY_MS_GRACE = 86_400_000;
+
+/**
+ * Honest publisher seam for the tutor add-on lifecycle (PRD chain #10). The webhook is where a tutor
+ * add-on subscription becomes terminal: a `succeeded` payment ACTIVATES the add-on (provision the
+ * learner's entitlement); a terminal `failed` (cancelled / final dunning) DEACTIVATES it. We recover
+ * the learner + SKU + tier from the intent's structured `plan` descriptor (set at checkout) — a real
+ * field on a real row — and announce the lifecycle event on the spine. No-op for base-plan intents.
+ */
+async function emitTutorAddonLifecycle(db: Db, intent: s.PaymentIntentRow, status: "succeeded" | "failed"): Promise<void> {
+  const descriptor = decodeTutorAddonPlan(intent.plan);
+  if (!descriptor) return; // not a tutor add-on subscription — nothing to do
+
+  const now = new Date();
+  if (status === "succeeded") {
+    await publishTutorAddonActivated(db, {
+      tenantId: intent.tenantId,
+      learnerId: descriptor.learnerId,
+      tutorSku: descriptor.tutorSku,
+      tutorName: descriptor.tutorName,
+      subscriptionId: intent.id,
+      tier: descriptor.tier,
+      effectiveAt: now.toISOString(),
+      source: "billing-webhook",
+    });
+    return;
+  }
+  // Terminal failure → cancellation: deprovision after a grace window.
+  await publishTutorAddonDeactivated(db, {
+    tenantId: intent.tenantId,
+    learnerId: descriptor.learnerId,
+    tutorSku: descriptor.tutorSku,
+    tutorName: descriptor.tutorName,
+    subscriptionId: intent.id,
+    tier: descriptor.tier,
+    effectiveAt: now.toISOString(),
+    gracePeriodEndsAt: new Date(now.getTime() + TUTOR_ADDON_GRACE_DAYS * DAY_MS_GRACE).toISOString(),
+    source: "billing-webhook",
+  });
+}
 
 /** Per-country pricing (real amounts in minor units + ISO currency). */
 export const PRICING: Record<string, { amountCents: number; currency: string }> = {
@@ -79,6 +127,12 @@ export async function handleWebhook(db: Db, gatewayName: string, rawBody: string
   const prior = await db.select().from(s.paymentAttempts).where(eq(s.paymentAttempts.intentId, intent.id));
   await db.insert(s.paymentAttempts).values({ tenantId: intent.tenantId, intentId: intent.id, attempt: prior.length + 1, status: event.status, detail: "webhook" });
   await appendAudit(db, { tenantId: intent.tenantId, actorId: "gateway-webhook", actorRole: "system", action: "payment_webhook", resource: `billing/${gatewayName}`, subjectId: intent.id, details: { status: event.status } });
+
+  // Tutor add-on lifecycle (PRD chain #10): a tutor-add-on subscription becoming terminal here
+  // provisions/deprovisions the learner's entitlement via the spine. No-op for base-plan intents.
+  // The webhook itself is already idempotent (terminal intents short-circuit above), so this fires once.
+  await emitTutorAddonLifecycle(db, intent, event.status);
+
   return { ok: true, status: event.status };
 }
 

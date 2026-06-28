@@ -190,6 +190,27 @@
       "when": 1782265850261,
       "tag": "0026_bright_swordsman",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1782265851000,
+      "tag": "0027_event_durability",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1782265852000,
+      "tag": "0028_tutor_addon_entitlements",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1782265853000,
+      "tag": "0029_dpa_agreements",
+      "breakpoints": true
     }
   ]
 }
