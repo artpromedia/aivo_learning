@@ -66,7 +66,6 @@
       "passwordError": "Essa senha não parece certa. Tente novamente.",
       "sso": "Continuar com o SSO da sua escola ou distrito",
       "secure": "Login seguro com tecnologia AIVO. Suas informações são criptografadas e sempre protegidas.",
-      "adminLink": "Equipe ou administrador? Entre no AIVO Admin",
       "errors": {
         "login_failed": "Sign in didn't work. Check your email or password and try again.",
         "missing_credentials": "Please enter your email and password.",

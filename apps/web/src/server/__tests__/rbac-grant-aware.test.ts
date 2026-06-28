@@ -1,9 +1,15 @@
 /**
  * Grant-aware rbac.can() (ADMIN-RBAC-002 / section 2.5 of the admin-review
  * plan). The legacy actor (role-only) keeps the static-role behaviour; an
- * actor that carries session-supplied `permissions` / `denies` lets the
- * session override the static map. Deny-wins, wildcard "*" grants
- * everything but denies still beat it.
+ * actor that carries session-supplied `permissions` gets those grants ADDED on
+ * top of the role default, and `denies` always win.
+ *
+ * Why additive (not replacement): identity-svc emits a different permission
+ * vocabulary (`learner:read`, `staff:read`, …) than the gates this app uses
+ * (`progress:read`, `brain:write`, …), and getActor() (server/core/http.ts)
+ * only attaches `permissions` when it is a NON-empty list. So a session list
+ * never *narrows* the role — it augments it — and an empty list is normalised
+ * to "no claim" (role default applies). `denies` is the explicit strip lever.
  */
 import { describe, it, expect } from "vitest";
 import type { Actor, Permission } from "@/server/core/rbac";
@@ -27,34 +33,29 @@ describe("can() — legacy role-default path (no session permissions)", () => {
   });
 });
 
-describe("can() — grant-aware path (session permissions override the role)", () => {
-  it("uses session permissions instead of the role default when set", () => {
-    // A custom school admin with a *narrowed* permission set (e.g. read-only).
-    const readOnlyPrincipal: Actor = {
-      ...principal,
-      permissions: ["iep:read", "progress:read"],
-    };
-    expect(can(readOnlyPrincipal, "iep:read")).toBe(true);
-    expect(can(readOnlyPrincipal, "iep:write")).toBe(false);
-    expect(can(readOnlyPrincipal, "billing:manage")).toBe(false);
+describe("can() — grant-aware path (session permissions ADD to the role)", () => {
+  it("adds a session-granted permission on top of the role default", () => {
+    // A teacher whose session carries an extra grant gains it WITHOUT losing
+    // the role's own permissions (additive, not replacement).
+    const teacherPlus: Actor = { ...teacher, permissions: ["billing:manage"] };
+    expect(can(teacherPlus, "billing:manage")).toBe(true); // the added grant
+    expect(can(teacherPlus, "iep:write")).toBe(true); // role default preserved
   });
 
-  it("treats a session-supplied empty list as a real (legacy) fallback, not a denial", () => {
-    // `permissions` undefined → falls back to role default.
-    const noClaim: Actor = { ...sped };
-    expect(can(noClaim, "iep:read")).toBe(true);
+  it("a non-empty session list never STRIPS role defaults", () => {
+    // Listing only "iep:read" must not remove the school_admin's other
+    // permissions — the list augments, it doesn't narrow.
+    const readish: Actor = { ...principal, permissions: ["iep:read"] };
+    expect(can(readish, "iep:read")).toBe(true);
+    expect(can(readish, "billing:manage")).toBe(true); // still held by role
   });
 
-  it("treats an explicitly empty session list as denying everything", () => {
-    // `permissions: []` is an explicit decision: grant nothing. Distinct from
-    // "no claim" — useful when an admin's grants are revoked but their role
-    // (e.g. school_admin) hasn't been changed yet.
-    const grantsRevoked: Actor = {
-      ...principal,
-      permissions: [],
-    };
-    expect(can(grantsRevoked, "iep:read")).toBe(false);
-    expect(can(grantsRevoked, "billing:manage")).toBe(false);
+  it("an empty/absent session list falls back to the role default", () => {
+    // getActor() normalises an empty list to "no claim", and can() treats `[]`
+    // as "no grants added" → the role default still applies. Revocation is done
+    // via `denies` (below) or by changing the role, not by an empty list.
+    expect(can({ ...sped }, "iep:read")).toBe(true);
+    expect(can({ ...sped, permissions: [] }, "iep:read")).toBe(true);
   });
 
   it("wildcard '*' in permissions grants everything (platform_admin parity)", () => {
@@ -94,6 +95,15 @@ describe("can() — denies always win", () => {
     expect(can(wildcardedButDenied, "iep:read")).toBe(true);
     expect(can(wildcardedButDenied, "trust:manage")).toBe(false);
   });
+
+  it("an explicit deny revokes a single permission while the rest of the role stands", () => {
+    // This is the production way to "revoke" one capability from an admin
+    // without changing their role — the use case an empty list can't serve.
+    const principalMinusBilling: Actor = { ...principal, denies: ["billing:manage"] };
+    expect(can(principalMinusBilling, "billing:manage")).toBe(false);
+    expect(can(principalMinusBilling, "iep:read")).toBe(true);
+    expect(can(principalMinusBilling, "iep:write")).toBe(true);
+  });
 });
 
 describe("can() — opaque-string permissions interop", () => {
@@ -102,15 +112,18 @@ describe("can() — opaque-string permissions interop", () => {
     // (e.g. "staff:read") that the local apps/web Permission union doesn't
     // include yet. The grant-aware path is opaque-string by design so adding
     // a new permission to identity-svc doesn't require an apps/web release.
+    // Use a teacher (who lacks billing:manage by role) so the negative case is
+    // a genuine "not granted", not a role default.
     const withOpaqueGrant: Actor = {
-      ...principal,
-      permissions: ["iep:read", "staff:read", "role:grant"],
+      ...teacher,
+      permissions: ["staff:read", "role:grant"],
     };
-    expect(can(withOpaqueGrant, "iep:read")).toBe(true);
-    // staff:read is not in the local Permission union but the actor can use
-    // it via type assertion at the call site — `can()` is opaque.
+    // Opaque grants the local union doesn't list are honoured via assertion.
     expect(can(withOpaqueGrant, "staff:read" as Permission)).toBe(true);
     expect(can(withOpaqueGrant, "role:grant" as Permission)).toBe(true);
+    // Role default still applies (teacher keeps iep:write)…
+    expect(can(withOpaqueGrant, "iep:write")).toBe(true);
+    // …but a capability neither granted nor in the role is denied.
     expect(can(withOpaqueGrant, "billing:manage")).toBe(false);
   });
 });

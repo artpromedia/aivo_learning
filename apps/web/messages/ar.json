@@ -66,7 +66,6 @@
       "passwordError": "يبدو أن كلمة المرور غير صحيحة. يرجى المحاولة مرة أخرى.",
       "sso": "المتابعة باستخدام الدخول الموحّد (SSO) لمدرستك أو منطقتك",
       "secure": "تسجيل دخول آمن مدعوم من AIVO. معلوماتك مشفّرة ومحمية دائمًا.",
-      "adminLink": "موظف أو مسؤول؟ سجّل الدخول إلى AIVO Admin",
       "errors": {
         "login_failed": "Sign in didn't work. Check your email or password and try again.",
         "missing_credentials": "Please enter your email and password.",

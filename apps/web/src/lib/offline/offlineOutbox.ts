@@ -1,0 +1,238 @@
+/**
+ * Offline outbox — durable, idempotent queue for learner writes made while the
+ * device is offline (or the BFF is unreachable). The mobile learner can finish
+ * a lesson on the bus with no signal; the session-complete + mastery-update
+ * writes are enqueued here and replayed in order when connectivity returns.
+ *
+ * This is the device-side mirror of the server's durable event spine
+ * (apps/web/src/server/events/durable.ts): the same exactly-once intent, made
+ * concrete for an intermittently-connected client. Lives under apps/web/src/lib
+ * (the shared lib the Expo app imports via the `@/` alias) so it is typechecked
+ * + unit-tested in CI alongside the rest of the web spine.
+ *
+ *   • Durable      — operations persist through a KeyValueStore (SecureStore on
+ *                    device), so they survive app kills / reboots.
+ *   • Idempotent   — each operation carries a stable id; enqueue de-dupes and
+ *                    the server is expected to treat the id as an idempotency
+ *                    key, so a redelivered op is harmless.
+ *   • Ordered      — flush replays in FIFO order; a transient failure stops the
+ *                    drain so later ops can't overtake an earlier one.
+ *   • Self-healing — transient failures (offline, 5xx, 408/429) are retried on
+ *                    the next flush; a permanent client error (4xx) is moved to
+ *                    a dead-letter list after maxAttempts so one poison op can
+ *                    never wedge the queue.
+ *
+ * Pure + storage-injected: no React, no native imports — unit-tested under Node.
+ */
+import { readJson, writeJson, type KeyValueStore } from "./storage";
+
+export type OutboxKind = "session.complete" | "mastery.update";
+export type OutboxMethod = "POST" | "PUT" | "PATCH";
+
+export interface OutboxOperation {
+  /** Stable idempotency key — identical logical ops share it and de-dupe. */
+  id: string;
+  kind: OutboxKind;
+  /** API path relative to the API base, e.g. "/api/learning/sessions/s1/complete". */
+  endpoint: string;
+  method: OutboxMethod;
+  body: unknown;
+  queuedAt: number;
+  attempts: number;
+}
+
+export interface DeadLetter extends OutboxOperation {
+  error: string;
+  deadLetteredAt: number;
+}
+
+export interface FlushDeps {
+  /** Fetch implementation (global fetch on device; a fake in tests). */
+  fetchFn: typeof fetch;
+  /** Absolute API origin, e.g. "https://app.aivolearning.com". */
+  apiBase: string;
+  /** Optional Authorization header value (e.g. "Bearer <token>"). */
+  authHeader?: string;
+  /** Clock (overridable in tests). */
+  now?: () => number;
+  /** Attempts before a 4xx op is dead-lettered. Default 5. */
+  maxAttempts?: number;
+}
+
+export interface FlushResult {
+  sent: number;
+  kept: number;
+  deadLettered: number;
+}
+
+const DEFAULT_OUTBOX_KEY = "@aivo/outbox";
+const DEFAULT_DLQ_KEY = "@aivo/outbox_dlq";
+const DEFAULT_MAX_ATTEMPTS = 5;
+
+/** A 4xx other than 408 (timeout) / 429 (rate-limited) is a permanent client error. */
+function isPermanentClientError(status: number): boolean {
+  return status >= 400 && status < 500 && status !== 408 && status !== 429;
+}
+
+export class OfflineOutbox {
+  constructor(
+    private readonly store: KeyValueStore,
+    private readonly outboxKey: string = DEFAULT_OUTBOX_KEY,
+    private readonly dlqKey: string = DEFAULT_DLQ_KEY,
+  ) {}
+
+  /** Append an operation, de-duplicating by id (idempotent enqueue). Returns the queued op. */
+  async enqueue(
+    op: Omit<OutboxOperation, "queuedAt" | "attempts"> & { queuedAt?: number },
+  ): Promise<OutboxOperation> {
+    const queue = await this.list();
+    const existing = queue.find((o) => o.id === op.id);
+    if (existing) return existing;
+    const full: OutboxOperation = {
+      ...op,
+      queuedAt: op.queuedAt ?? Date.now(),
+      attempts: 0,
+    };
+    queue.push(full);
+    await writeJson(this.store, this.outboxKey, queue);
+    return full;
+  }
+
+  /** All pending operations, in FIFO order. */
+  async list(): Promise<OutboxOperation[]> {
+    return readJson<OutboxOperation[]>(this.store, this.outboxKey, []);
+  }
+
+  /** Count of pending operations. */
+  async size(): Promise<number> {
+    return (await this.list()).length;
+  }
+
+  /** Dead-lettered operations (permanent failures). */
+  async deadLetters(): Promise<DeadLetter[]> {
+    return readJson<DeadLetter[]>(this.store, this.dlqKey, []);
+  }
+
+  /** Drop everything (test/util). */
+  async clear(): Promise<void> {
+    await this.store.removeItem(this.outboxKey);
+    await this.store.removeItem(this.dlqKey);
+  }
+
+  /**
+   * Replay queued operations against the API in FIFO order. Stops draining at
+   * the first transient failure so ordering is preserved and the failed op is
+   * retried (with later ops) on the next flush. Permanent 4xx ops are moved to
+   * the dead-letter list once they exceed maxAttempts.
+   */
+  async flush(deps: FlushDeps): Promise<FlushResult> {
+    const now = deps.now ?? Date.now;
+    const maxAttempts = deps.maxAttempts ?? DEFAULT_MAX_ATTEMPTS;
+    const queue = await this.list();
+    if (queue.length === 0) return { sent: 0, kept: 0, deadLettered: 0 };
+
+    const remaining: OutboxOperation[] = [];
+    const newDeadLetters: DeadLetter[] = [];
+    let sent = 0;
+    let stopped = false;
+
+    for (const op of queue) {
+      if (stopped) {
+        remaining.push(op);
+        continue;
+      }
+      const attempted: OutboxOperation = { ...op, attempts: op.attempts + 1 };
+      let status = 0;
+      let networkError = false;
+      try {
+        const res = await deps.fetchFn(`${deps.apiBase}${op.endpoint}`, {
+          method: op.method,
+          headers: {
+            "Content-Type": "application/json",
+            "Idempotency-Key": op.id,
+            ...(deps.authHeader ? { Authorization: deps.authHeader } : {}),
+          },
+          body: JSON.stringify(op.body),
+        });
+        status = res.status;
+      } catch {
+        networkError = true;
+      }
+
+      if (!networkError && status >= 200 && status < 300) {
+        sent += 1;
+        continue;
+      }
+
+      if (!networkError && isPermanentClientError(status)) {
+        if (attempted.attempts >= maxAttempts) {
+          newDeadLetters.push({
+            ...attempted,
+            error: `HTTP ${status}`,
+            deadLetteredAt: now(),
+          });
+          continue; // removed from the live queue
+        }
+        // Keep retrying a 4xx until maxAttempts, but DON'T block later ops on it.
+        remaining.push(attempted);
+        continue;
+      }
+
+      // Transient failure (offline / 5xx / 408 / 429): keep + stop draining to
+      // preserve order. Everything after this op is retried next flush.
+      remaining.push(attempted);
+      stopped = true;
+    }
+
+    await writeJson(this.store, this.outboxKey, remaining);
+    if (newDeadLetters.length > 0) {
+      const dlq = await this.deadLetters();
+      await writeJson(this.store, this.dlqKey, [...dlq, ...newDeadLetters]);
+    }
+    return { sent, kept: remaining.length, deadLettered: newDeadLetters.length };
+  }
+}
+
+// ── Convenience builders for the two learner write chains ────────────────────
+
+export interface SessionCompletePayload {
+  sessionId: string;
+  masteryUpdates: Record<string, number>;
+  xpEarned: number;
+}
+
+/** Queue a "lesson finished" write (mastery write-back + XP) for later sync. */
+export function queueSessionComplete(
+  outbox: OfflineOutbox,
+  payload: SessionCompletePayload,
+): Promise<OutboxOperation> {
+  return outbox.enqueue({
+    id: `session-complete:${payload.sessionId}`,
+    kind: "session.complete",
+    endpoint: `/api/learning/sessions/${payload.sessionId}/complete`,
+    method: "POST",
+    body: { masteryUpdates: payload.masteryUpdates, xpEarned: payload.xpEarned },
+  });
+}
+
+export interface MasteryUpdatePayload {
+  learnerId: string;
+  skill: string;
+  level: number;
+  /** Unique per observation so two updates to the same skill both sync. */
+  observationId: string;
+}
+
+/** Queue a single mastery observation for later sync. */
+export function queueMasteryUpdate(
+  outbox: OfflineOutbox,
+  payload: MasteryUpdatePayload,
+): Promise<OutboxOperation> {
+  return outbox.enqueue({
+    id: `mastery:${payload.learnerId}:${payload.skill}:${payload.observationId}`,
+    kind: "mastery.update",
+    endpoint: `/api/learning/learners/${payload.learnerId}/mastery`,
+    method: "PATCH",
+    body: { skill: payload.skill, level: payload.level, observationId: payload.observationId },
+  });
+}

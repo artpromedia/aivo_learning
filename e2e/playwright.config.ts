@@ -40,6 +40,10 @@ export default defineConfig({
     stdout: "pipe",
     stderr: "pipe",
     env: {
+      // Pass the runner's env through so the real-infra job can hand the web
+      // server NATS_URL + NATS_JETSTREAM=on (see e2e/tests/realinfra). The two
+      // pins below always win for test isolation.
+      ...(process.env as Record<string, string>),
       PORT: String(PORT),
       PGLITE_DATA_DIR: path.join(__dirname, ".aivo-e2e-data"),
     },

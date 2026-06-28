@@ -28,10 +28,17 @@ const params = <T extends Record<string, string>>(p: T) => ({ params: Promise.re
 const req = (body?: unknown) => new Request("http://localhost/api", body ? { method: "POST", body: JSON.stringify(body) } : undefined);
 async function json(res: Response): Promise<{ status: string; data?: unknown; error?: { code: string } }> { return res.json(); }
 
-beforeAll(() => {
+beforeAll(async () => {
   // isolated, ephemeral PGlite store for the route singleton (seeds once)
   process.env.PGLITE_DATA_DIR = path.join(os.tmpdir(), `aivo-route-test-${Date.now()}-${Math.random().toString(36).slice(2)}`);
-});
+  // Warm the route DB singleton (migrate + seed) here, NOT inside the first
+  // timed `it`. Cold start runs every journaled migration (incl. 0027–0029) +
+  // the demo seed on first getDb(); folding that one-time cost into beforeAll
+  // (with a generous hook timeout) keeps it off the first test's 20s budget so
+  // a slow CI runner can't flake it.
+  const { getDb } = await import("../db/client");
+  await getDb();
+}, 120_000);
 
 describe("deny-by-default authZ on the HTTP boundary", () => {
   it("GET /api/iep/[learnerId]: 401 unauth → 403 wrong role → 200 staff", async () => {

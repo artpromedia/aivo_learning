@@ -66,7 +66,6 @@
       "passwordError": "パスワードが正しくないようです。もう一度お試しください。",
       "sso": "学校または学区の SSO で続行",
       "secure": "AIVO による安全なサインイン。情報は暗号化され、常に保護されています。",
-      "adminLink": "教職員または管理者の方は AIVO Admin にサインイン",
       "errors": {
         "login_failed": "Sign in didn't work. Check your email or password and try again.",
         "missing_credentials": "Please enter your email and password.",

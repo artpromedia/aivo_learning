@@ -66,7 +66,6 @@
       "passwordError": "密码似乎不正确。请重试。",
       "sso": "使用学校或学区的 SSO 继续",
       "secure": "由 AIVO 提供的安全登录。您的信息已加密并始终受到保护。",
-      "adminLink": "教职员工或管理员？登录 AIVO Admin",
       "errors": {
         "login_failed": "Sign in didn't work. Check your email or password and try again.",
         "missing_credentials": "Please enter your email and password.",

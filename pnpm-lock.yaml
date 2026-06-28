@@ -150,6 +150,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@aivo/aac-bridge':
+        specifier: workspace:*
+        version: link:../../packages/aac-bridge
       '@aivo/i18n-contract':
         specifier: workspace:*
         version: link:../../packages/i18n-contract

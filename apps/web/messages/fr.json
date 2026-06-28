@@ -66,7 +66,6 @@
       "passwordError": "Ce mot de passe ne semble pas correct. Veuillez réessayer.",
       "sso": "Continuer avec le SSO de votre école ou district",
       "secure": "Connexion sécurisée propulsée par AIVO. Vos informations sont chiffrées et toujours protégées.",
-      "adminLink": "Personnel ou administrateur ? Connectez-vous à AIVO Admin",
       "errors": {
         "login_failed": "Sign in didn't work. Check your email or password and try again.",
         "missing_credentials": "Please enter your email and password.",

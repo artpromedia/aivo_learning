@@ -17,6 +17,7 @@
     "i18n:check": "tsx scripts/i18n-mt.ts --check"
   },
   "dependencies": {
+    "@aivo/aac-bridge": "workspace:*",
     "@aivo/i18n-contract": "workspace:*",
     "@aivo/security": "workspace:*",
     "@anthropic-ai/sdk": "^0.39.0",

@@ -32,6 +32,23 @@ services:
       timeout: 2s
       retries: 20
 
+  # Real-infra E2E (B2): NATS with JetStream enabled, so the durable event
+  # transport (apps/web/src/server/events/transport.ts → createNatsJetStreamTransport)
+  # can be exercised end-to-end. The web app opts in by setting
+  # NATS_URL=nats://nats:4222 + NATS_JETSTREAM=on. The alpine image ships busybox
+  # (wget) so the monitoring endpoint can drive the healthcheck.
+  nats:
+    image: nats:2.10-alpine
+    command: ["-js", "-m", "8222"]
+    ports:
+      - "14222:4222" # client
+      - "18222:8222" # monitoring
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8222/healthz"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+
   # One-shot generator for the stack's shared RS256 keypair. identity-svc
   # signs access tokens with it; admin-svc and web-admin verify with the
   # matching public key (JWT_KEY_DIR=/keys on all three). Throwaway e2e keys
