@@ -40,6 +40,7 @@ concurrency:
 
 permissions:
   contents: read
+  pull-requests: read
   security-events: write # upload SARIF to code scanning
 
 jobs:
@@ -54,12 +55,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Install gitleaks
+        run: |
+          set -euo pipefail
+          curl -sSfL https://raw.githubusercontent.com/gitleaks/gitleaks/master/install.sh | sh -s -- -b /usr/local/bin
+
       - name: Run gitleaks (blocking)
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
-        with:
-          config-path: .gitleaks.toml
+        run: gitleaks detect --no-banner --redact -c .gitleaks.toml
 
   # --- BLOCKING: dependency review (PR only) ----------------------------------
   dependency-review:
@@ -70,7 +72,33 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Detect dependency manifest changes
+        id: dependency_changes
+        run: |
+          set -euo pipefail
+          changed="$(git diff --name-only '${{ github.event.pull_request.base.sha }}' '${{ github.event.pull_request.head.sha }}' -- \
+            'package.json' '**/package.json' \
+            'pnpm-lock.yaml' '**/pnpm-lock.yaml' \
+            'package-lock.json' '**/package-lock.json' \
+            'yarn.lock' '**/yarn.lock' \
+            'requirements*.txt' '**/requirements*.txt' \
+            'pyproject.toml' '**/pyproject.toml' \
+            'poetry.lock' '**/poetry.lock' \
+            'go.mod' '**/go.mod' 'go.sum' '**/go.sum' \
+            'Cargo.toml' '**/Cargo.toml' 'Cargo.lock' '**/Cargo.lock' \
+            'pom.xml' '**/pom.xml' \
+            'build.gradle*' '**/build.gradle*' || true)"
+          if [ -n "$changed" ]; then
+            echo "Dependency manifests changed:"
+            printf '%s\n' "$changed"
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No dependency manifest changes; dependency review is not applicable."
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Dependency Review (blocking)
+        if: steps.dependency_changes.outputs.should_run == 'true'
         uses: actions/dependency-review-action@v4
         with:
           fail-on-severity: high
@@ -206,8 +234,9 @@ jobs:
       - name: actionlint — workflow correctness (blocking)
         run: |
           set -euo pipefail
-          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
-          ./actionlint -color
+          curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash -o /tmp/download-actionlint.bash
+          bash /tmp/download-actionlint.bash latest /tmp
+          /tmp/actionlint -color
 
       - name: zizmor — workflow security audit (ADVISORY)
         # Advisory by design: zizmor's dominant finding here is `unpinned-uses`
