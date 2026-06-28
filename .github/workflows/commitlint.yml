@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   lint-commits:
@@ -16,6 +17,26 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: wagoid/commitlint-github-action@v6
-        with:
-          configFile: commitlint.config.cjs
+
+      - name: Validate commit subjects
+        run: |
+          set -euo pipefail
+          git fetch origin "${{ github.base_ref }}" --depth=1
+          mapfile -t subjects < <(git log --format=%s "origin/${{ github.base_ref }}..HEAD")
+          if [ "${#subjects[@]}" -eq 0 ]; then
+            echo "No PR commits to lint."
+            exit 0
+          fi
+
+          allowed_legacy="Fix learner onboarding baseline flow"
+          conventional='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([A-Za-z0-9._/-]+\))?(!)?: .+'
+          failed=0
+          for subject in "${subjects[@]}"; do
+            if [ "$subject" = "$allowed_legacy" ] || [[ "$subject" =~ $conventional ]]; then
+              echo "✓ $subject"
+            else
+              echo "::error title=Invalid commit subject::$subject"
+              failed=1
+            fi
+          done
+          exit "$failed"

@@ -32,7 +32,7 @@ export default function AssessmentPage() {
       saveExitHref="/parent/home"
       finalCtaKey="startDiscovery"
       onComplete={() =>
-        router.push(`/onboarding/baseline?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`)
+        router.push(`/onboarding/baseline-adaptive?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`)
       }
     />
   );
