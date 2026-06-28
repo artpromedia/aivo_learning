@@ -204,6 +204,13 @@
       "when": 1782265852000,
       "tag": "0028_tutor_addon_entitlements",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1782265853000,
+      "tag": "0029_dpa_agreements",
+      "breakpoints": true
     }
   ]
 }

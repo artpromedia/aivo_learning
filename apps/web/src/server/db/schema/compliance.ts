@@ -7,7 +7,32 @@
  * SOC 2 evidence trail.
  */
 import { pgTable, text, timestamp, index } from "drizzle-orm/pg-core";
-import { pk, tenantCol, createdAt } from "./_shared";
+import { pk, tenantCol, createdAt, updatedAt } from "./_shared";
+
+/**
+ * Data Processing Agreement (DPA) sign-off per district/tenant (PRD gap H — enterprise compliance).
+ * Each row is a tenant's acceptance of a DPA template version: pending → signed (by a named admin,
+ * timestamped) → revoked. `evidence_ref` points to the stored counter-signed PDF / DocuSign envelope
+ * for the SOC 2 evidence trail. Every transition is appended to the audit chain.
+ */
+export const dpaAgreements = pgTable(
+  "dpa_agreements",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    districtName: text("district_name").notNull(),
+    version: text("version").notNull(), // DPA template version (e.g. "2026-v1")
+    status: text("status").notNull().default("pending"), // pending | signed | revoked
+    signedByUserId: text("signed_by_user_id").notNull().default(""),
+    signedByName: text("signed_by_name").notNull().default(""),
+    signedAt: timestamp("signed_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    evidenceRef: text("evidence_ref").notNull().default(""),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("dpa_tenant_status_idx").on(t.tenantId, t.status)],
+);
 
 export const consents = pgTable(
   "consents",
@@ -66,6 +91,7 @@ export const consentEvents = pgTable(
   (t) => [index("consent_event_idx").on(t.tenantId, t.learnerId)],
 );
 
+export type DpaAgreementRow = typeof dpaAgreements.$inferSelect;
 export type ConsentRow = typeof consents.$inferSelect;
 export type DataSubjectRequestRow = typeof dataSubjectRequests.$inferSelect;
 export type ConsentEventRow = typeof consentEvents.$inferSelect;
