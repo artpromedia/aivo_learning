@@ -91,16 +91,27 @@ export async function verifyParentOwnership(
   userSub: string,
   learnerId: string,
 ): Promise<boolean> {
-  if (!isUuid(tenantId) || !isUuid(userSub) || !isUuid(learnerId)) {
+  // The parent FK (learners.parent_id) IS the authorization for this read, so we
+  // require a real parent + learner. The tenant claim is best-effort scoping:
+  // when it is a UUID we run the check inside that tenant context; when it is
+  // NOT a UUID (e.g. the web BFF's "tenant-demo" default for sessions whose
+  // identity-svc tenant didn't resolve), ownership by parent_id is still
+  // authoritative — so we fall back to an unscoped parent_id match rather than
+  // 403'ing the parent out of their own learner's dashboard.
+  if (!isUuid(userSub) || !isUuid(learnerId)) {
     return false;
   }
-  return withTenantContext(db, tenantId, async (tx) => {
+  const checkOwnership = async (tx: TenantTransaction) => {
     const result = await tx
       .select()
       .from(learners)
       .where(and(eq(learners.id, learnerId), eq(learners.parentId, userSub)));
     return result.length > 0;
-  });
+  };
+  if (isUuid(tenantId)) {
+    return withTenantContext(db, tenantId, checkOwnership);
+  }
+  return withoutTenantContext(db, "non-uuid tenant claim: parent-ownership check", checkOwnership);
 }
 
 /**
