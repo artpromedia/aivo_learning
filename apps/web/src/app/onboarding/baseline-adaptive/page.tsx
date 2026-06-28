@@ -15,7 +15,7 @@
  */
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { cn } from "@/lib/cn";
 import {
   startAdaptiveBaseline,
@@ -35,38 +35,30 @@ export default function AdaptiveBaselinePage() {
   const [item, setItem] = React.useState<RenderItem | null>(null);
   const [sessionId, setSessionId] = React.useState<string | null>(null);
   const [answered, setAnswered] = React.useState(0);
-  const [phase, setPhase] = React.useState<"loading" | "item" | "finalizing" | "done" | "error">("loading");
+  const [phase, setPhase] = React.useState<"intro" | "loading" | "item" | "finalizing" | "done" | "error">("intro");
   const [busy, setBusy] = React.useState(false);
   const shownAt = React.useRef<number>(0);
 
-  // Start the session on mount.
-  React.useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      if (!learnerId) {
-        setPhase("error");
-        return;
-      }
-      const r = await startAdaptiveBaseline(learnerId);
-      if (cancelled) return;
-      if (r.status === "success" && r.data) {
-        setSessionId(r.data.sessionId);
-        if (r.data.done || !r.data.item) {
-          await finish(r.data.sessionId);
-        } else {
-          setItem(r.data.item);
-          shownAt.current = Date.now();
-          setPhase("item");
-        }
+  async function start() {
+    if (!learnerId) {
+      setPhase("error");
+      return;
+    }
+    setPhase("loading");
+    const r = await startAdaptiveBaseline(learnerId);
+    if (r.status === "success" && r.data) {
+      setSessionId(r.data.sessionId);
+      if (r.data.done || !r.data.item) {
+        await finish(r.data.sessionId);
       } else {
-        setPhase("error");
+        setItem(r.data.item);
+        shownAt.current = Date.now();
+        setPhase("item");
       }
-    })();
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [learnerId]);
+    } else {
+      setPhase("error");
+    }
+  }
 
   async function finish(sid: string) {
     setPhase("finalizing");
@@ -96,6 +88,38 @@ export default function AdaptiveBaselinePage() {
       setItem(r.data.item);
       shownAt.current = Date.now();
     }
+  }
+
+
+  if (phase === "intro") {
+    return (
+      <div className={cn(SHELL, "items-center justify-center px-6 text-center")}>
+        <div className="max-w-[560px] rounded-[28px] bg-white px-9 py-10 shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
+          <div className="mx-auto grid size-14 place-items-center rounded-full bg-[#F4F1FB] text-primary">
+            <Sparkles className="size-7" aria-hidden />
+          </div>
+          <p className="mt-5 text-sm font-extrabold uppercase tracking-[0.16em] text-teal-600">Parent part complete</p>
+          <h1 className="mt-2 font-heading text-[32px] font-bold text-[#1C1733]">Now it’s {name}’s turn for a gentle discovery</h1>
+          <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-[#5B5470]">
+            Take a quick stretch or hand off the device. AIVO will ask one friendly activity at a time and adapt each next question from the Brain service—no fixed worksheet and no pass/fail score.
+          </p>
+          <button
+            type="button"
+            onClick={start}
+            className="mt-7 inline-flex items-center gap-2.5 rounded-full bg-gradient-primary px-8 py-4 text-lg font-bold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          >
+            Start {name}’s discovery <ArrowRight className="size-5" aria-hidden />
+          </button>
+          <button
+            type="button"
+            onClick={() => router.push("/parent/home")}
+            className="ml-0 mt-3 block w-full text-sm font-bold text-[#7A728D] hover:underline sm:ml-4 sm:inline sm:w-auto"
+          >
+            Save and come back later
+          </button>
+        </div>
+      </div>
+    );
   }
 
   if (phase === "loading" || phase === "finalizing") {

@@ -172,9 +172,10 @@ export const getIEPForLearner = async (id: ID): Promise<Result<IEP>> => {
       }),
     ]);
     if (pr.status === 503) {
-      return fixtureFallbackEnabled()
-        ? resolve<IEP>({ learnerId: id, updatedAt: "", goals: [], accommodations: [], acceptedAccommodations: [] }, { learnerId: id, updatedAt: "", goals: [], accommodations: [], acceptedAccommodations: [] }) // local demo/dev → empty shape
-        : unavailable<IEP>("SERVICE_UNCONFIGURED", "Family IEP service is not configured.", "AIVO-SVC-503");
+      // A brand-new learner can exist in the web BFF/PGlite before family-svc has
+      // created IEP/progress rows. Keep the parent dashboard usable with the
+      // same empty learner-specific shape instead of surfacing AIVO-5XX-home.
+      return ok<IEP>({ learnerId: id, updatedAt: "", goals: [], accommodations: [], acceptedAccommodations: [] });
     }
     if (!pr.ok) return { status: "error", error: { code: `SVC_${pr.status}`, message: "family IEP request failed", ref: `AIVO-SVC-${pr.status}` } };
     const progress = (await pr.json()) as IepProgressWire;
@@ -214,14 +215,19 @@ export const listLessonRuns = (id: ID) =>
 // (family-svc /dashboard), so the parent home makes a single round-trip instead
 // of three. Fallback composes the same fixtures the individual reads use.
 export interface LearnerDashboard { engagement: LearnerEngagement; mastery: MasteryMap; lessonRuns: LessonRun[] }
-export const getLearnerDashboard = (id: ID) =>
-  viaService<LearnerDashboard, LearnerDashboard>(
+export const getLearnerDashboard = async (id: ID) => {
+  const empty = { engagement: emptyEngagement(id), mastery: emptyMastery(id), lessonRuns: [] };
+  const res = await viaService<LearnerDashboard, LearnerDashboard>(
     "family", `/api/family/learners/${encodeURIComponent(id)}/dashboard`,
     (w) => w,
-    () => resolve<LearnerDashboard>(
-      { engagement: emptyEngagement(id), mastery: emptyMastery(id), lessonRuns: [] },
-      { engagement: emptyEngagement(id), mastery: emptyMastery(id), lessonRuns: [] },
-    ));
+    () => ok<LearnerDashboard>(empty),
+  );
+  // New learner records are created by the web BFF first. If family-svc is not
+  // configured/reachable for dashboard aggregates yet, render an empty dashboard
+  // rather than blocking the entire parent home with AIVO-5XX-home.
+  if (res.status === "error" && res.error && ["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE"].includes(res.error.code)) return ok<LearnerDashboard>(empty);
+  return res;
+};
 
 // ---------- tutors ----------
 type LearnerEntitlementWire = {
