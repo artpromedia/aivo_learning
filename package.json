@@ -12,6 +12,7 @@
     "lint": "turbo lint",
     "typecheck": "turbo typecheck",
     "test": "turbo test",
+    "coverage:gate": "bash scripts/ci/coverage-gate.sh",
     "ci:validate": "bash scripts/ci/validate-workflows.sh",
     "ci:workflow-lint": "actionlint",
     "ci:docker-validate": "hadolint --failure-threshold error docker/Dockerfile.service docker/Dockerfile.python-service docker/Dockerfile.webapp apps/web/Dockerfile apps/help-center/Dockerfile apps/platform-admin/Dockerfile",

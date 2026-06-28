@@ -11,6 +11,7 @@ import { registerSafetyNotifier } from "./services/safety/notify";
 import { registerBaselineCompletedConsumer } from "./services/assessment/baselineEvents";
 import { registerBrainClonedConsumer } from "./services/brain/cloneEvents";
 import { registerHomeworkMasteryConsumer } from "./services/homework/homeworkEvents";
+import { registerTutorAddonConsumer } from "./services/billing/tutorAddons";
 import { setTransport, bridgeFromTransport } from "./events/bus";
 import { createTransportFromEnv } from "./events/transport";
 
@@ -25,6 +26,7 @@ export function bootstrapSubscribers(): void {
   registerBaselineCompletedConsumer();
   registerBrainClonedConsumer();
   registerHomeworkMasteryConsumer();
+  registerTutorAddonConsumer();
   registered = true;
 }
 

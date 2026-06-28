@@ -48,6 +48,18 @@ jobs:
       - name: Test (vitest — unit, contract, e2e, route)
         run: pnpm turbo test
 
+      # MEASURED unit-coverage gate (ratchet). `pnpm turbo test` above runs the
+      # full suite with NO coverage threshold (it passes at 0% coverage). This
+      # step additionally runs the coverage-enabled vitest for the GATED packages
+      # and fails the build if coverage regresses below a measured floor pinned in
+      # each package's vitest.config.ts. Floors are real numbers measured on
+      # 2026-06-28 and set JUST BELOW the measured coverage so they pass today and
+      # can only be raised. Gated: @aivo/events, @aivo/homework-svc. See
+      # docs/devops/coverage-gate.md for the baseline, the ratchet policy, and the
+      # packages not yet gated (apps/web — large suite, web spine owned elsewhere).
+      - name: Unit coverage gate (measured floor — events, homework-svc)
+        run: pnpm coverage:gate
+
       # Advisory (non-blocking, matching the deep-merge no-parity-gate design): reports any
       # translation whose ICU placeholders or do-not-translate terms drifted from English.
       # Untranslated keys are fine — they fall back to English.
