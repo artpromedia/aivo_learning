@@ -55,7 +55,11 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Deploys run serially over ~30 helm releases, each `helm upgrade --atomic
+    # --wait` up to HELM_TIMEOUT. A single slow/rolling-back release must not be
+    # able to starve the tail (which then fails with "another operation in
+    # progress"); 60m leaves headroom over the worst realistic serial run.
+    timeout-minutes: 60
     # Binds GitHub Environment approval / branch protections to the caller.
     environment: ${{ inputs.environment }}
     outputs:

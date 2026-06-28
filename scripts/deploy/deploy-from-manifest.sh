@@ -73,6 +73,21 @@ command -v jq >/dev/null 2>&1 || die "jq is required"
 NAMESPACE="$(jq -r --arg e "${ENVIRONMENT}" '.environments[$e].namespace // empty' "${COMPONENTS_JSON}")"
 [ -n "${NAMESPACE}" ] || die "no namespace for environment '${ENVIRONMENT}' in components.json"
 
+# Effective probe handler the chart will render. The chart default is httpGet
+# (.Values.useTcpProbes false); a values file may flip it to a tcpSocket check.
+# The helm preflight uses this to strip the *other* (stale) handler off a live
+# Deployment before upgrading, so a strategic-merge patch can't end up carrying
+# both handlers (which the API server rejects: "may not specify more than 1
+# handler type"). The deploy passes only serviceName/image via --set, so no
+# per-release override of useTcpProbes is in play here.
+USE_TCP_PROBES=false
+for _vf in "${REPO_ROOT}/infra/helm/aivo-service/values.yaml" \
+           "${REPO_ROOT}/infra/helm/aivo-service/values-${ENVIRONMENT}.yaml"; do
+  if [ -f "${_vf}" ] && grep -Eq '^[[:space:]]*useTcpProbes:[[:space:]]*true([[:space:]]|$)' "${_vf}"; then
+    USE_TCP_PROBES=true
+  fi
+done
+
 # Build the requested set.
 declare -A WANT=()
 if [ -n "${ONLY}" ]; then
@@ -101,6 +116,76 @@ mapfile -t IMAGE_NAMES < <(jq -r '.images | keys[]' "${MANIFEST}")
 FAILURES=()
 DEPLOYED=()
 SKIPPED=()
+
+# -----------------------------------------------------------------------------
+# helm_preflight: reconcile cluster state that makes `helm upgrade --install`
+# fail-closed on a namespace whose objects were created out-of-band (the legacy
+# kustomize/:latest flow). Idempotent and fail-soft — a preflight hiccup must
+# never abort the deploy; the upgrade itself stays the gate. Targets only the
+# release's own objects (chart fullname == release name == component name).
+# Addresses three failure classes seen in staging:
+#   1. "another operation (install/upgrade/rollback) is in progress" — a release
+#      left in pending-* by a previous run that was killed mid-upgrade. Roll it
+#      back (or clear it) so the next upgrade isn't blocked.
+#   2. "<obj> exists and cannot be imported ... missing key app.kubernetes.io/
+#      managed-by: must be set to Helm" — a chart-owned object exists without
+#      Helm ownership metadata. Stamp the label + annotations so --install can
+#      adopt it instead of erroring.
+#   3. "livenessProbe.tcpSocket: may not specify more than 1 handler type" — the
+#      live Deployment carries a probe handler the chart no longer renders; a
+#      strategic-merge patch keeps BOTH. Strip the stale handler first.
+# -----------------------------------------------------------------------------
+helm_preflight() { # release k8sDeployment
+  local release="$1" k8s="$2"
+
+  # (1) Clear a stuck pending-* release.
+  local status
+  status="$(helm status "${release}" -n "${NAMESPACE}" -o json 2>/dev/null \
+            | jq -r '.info.status // empty' 2>/dev/null || true)"
+  case "${status}" in
+    pending-install|pending-upgrade|pending-rollback)
+      echo "    preflight: ${release} stuck in '${status}' — clearing the lock"
+      if ! helm rollback "${release}" -n "${NAMESPACE}" --wait --timeout 90s 2>/dev/null; then
+        echo "    preflight: rollback failed; uninstalling stuck pending release"
+        helm uninstall "${release}" -n "${NAMESPACE}" --wait --timeout 90s 2>/dev/null || true
+      fi
+      ;;
+  esac
+
+  # (2) Adopt chart-managed objects created out-of-band. Metadata-only change;
+  # safe to re-run. Kinds the chart can emit, all named after the release.
+  local kind owner
+  for kind in poddisruptionbudget service configmap serviceaccount \
+              horizontalpodautoscaler servicemonitor networkpolicy deployment; do
+    kubectl -n "${NAMESPACE}" get "${kind}" "${release}" >/dev/null 2>&1 || continue
+    owner="$(kubectl -n "${NAMESPACE}" get "${kind}" "${release}" \
+             -o 'jsonpath={.metadata.labels.app\.kubernetes\.io/managed-by}' 2>/dev/null || true)"
+    [ "${owner}" = "Helm" ] && continue
+    echo "    preflight: adopting ${kind}/${release} into Helm release"
+    kubectl -n "${NAMESPACE}" label "${kind}" "${release}" \
+      "app.kubernetes.io/managed-by=Helm" --overwrite >/dev/null 2>&1 || true
+    kubectl -n "${NAMESPACE}" annotate "${kind}" "${release}" \
+      "meta.helm.sh/release-name=${release}" \
+      "meta.helm.sh/release-namespace=${NAMESPACE}" --overwrite >/dev/null 2>&1 || true
+  done
+
+  # (3) Strip the stale probe handler off the live Deployment so the upgrade's
+  # strategic-merge patch doesn't end up with two handler types.
+  local stale_handler="tcpSocket" p
+  [ "${USE_TCP_PROBES}" = "true" ] && stale_handler="httpGet"
+  if kubectl -n "${NAMESPACE}" get deployment "${k8s}" >/dev/null 2>&1; then
+    for p in livenessProbe readinessProbe startupProbe; do
+      if kubectl -n "${NAMESPACE}" get deployment "${k8s}" \
+           -o "jsonpath={.spec.template.spec.containers[0].${p}.${stale_handler}}" 2>/dev/null \
+           | grep -q .; then
+        echo "    preflight: removing stale ${p}.${stale_handler} from deployment/${k8s}"
+        kubectl -n "${NAMESPACE}" patch deployment "${k8s}" --type=json \
+          -p "[{\"op\":\"remove\",\"path\":\"/spec/template/spec/containers/0/${p}/${stale_handler}\"}]" \
+          >/dev/null 2>&1 || true
+      fi
+    done
+  fi
+}
 
 deploy_helm() { # name digest
   local name="$1" digest="$2"
@@ -140,6 +225,9 @@ deploy_helm() { # name digest
     return 0
   fi
   echo ">>> helm deploy ${name} (${repo}@${digest})"
+  # Reconcile pre-existing / out-of-band cluster state so the upgrade isn't
+  # blocked by stuck locks, un-adopted objects, or a stale probe handler.
+  helm_preflight "${name}" "${k8s}"
   if ! "${cmd[@]}"; then FAILURES+=("${name}: helm upgrade failed"); return 1; fi
   rollout_status "${k8s}" "${name}" || return 1
   return 0
