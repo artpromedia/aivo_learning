@@ -19,6 +19,11 @@ import {
   persistHomeworkSessionState,
   type HomeworkSessionRecord,
 } from "../lib/session-store.js";
+import {
+  defaultHomeworkEventPublisher,
+  summarizeCompletedSession,
+  type HomeworkEventPublisher,
+} from "../lib/homework-events.js";
 
 const SESSIONS = new Map<string, HomeworkSessionRecord>();
 
@@ -39,6 +44,10 @@ async function requireSession(
 export function registerHomeworkSessionRoutes(
   app: FastifyInstance,
   db: any | null | undefined = null,
+  // Pluggable event publisher (mirrors how uploads.ts injects its OCR provider).
+  // Defaults to the network-free in-memory publisher; prod injects a NATS-backed
+  // one that publishes to aivo.events.homework.session.completed.
+  eventPublisher: HomeworkEventPublisher = defaultHomeworkEventPublisher,
 ): void {
   app.post<{
     Body: {
@@ -157,6 +166,20 @@ export function registerHomeworkSessionRoutes(
         session.stepState = { currentStep: "complete", history: [...session.stepState.history] };
         session.events.push({ at: new Date().toISOString(), eventType: "session_complete" });
         await persistHomeworkSessionState(db, session);
+
+        // Emit homework.session.completed (subject aivo.events.homework.session.completed)
+        // so brain-svc can write back mastery and engagement-svc can grant XP.
+        // Best-effort: a publish failure must NEVER fail the completion response.
+        try {
+          const summary = summarizeCompletedSession(session);
+          await eventPublisher.publishSessionCompleted(summary);
+        } catch (publishError) {
+          request.log.warn(
+            { sessionId: session.id, err: (publishError as Error).message },
+            "homework-svc failed to publish homework.session.completed; session still completed",
+          );
+        }
+
         return reply.send({ stepState: session.stepState });
       } catch (error) {
         if ((error as { status?: number }).status === 404) {

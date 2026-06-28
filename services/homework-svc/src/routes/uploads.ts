@@ -1,15 +1,19 @@
 import type { FastifyInstance } from "fastify";
 import {
-  defaultHomeworkOcrProvider,
   type HomeworkOcrProvider,
   type OcrExtractInput,
 } from "../services/homework-ocr.js";
+import { defaultOcrOrchestrator } from "../services/ocr/orchestrator.js";
 import { loadHomeworkSessionState } from "../lib/session-store.js";
 import { requireLearnerAccess, readClaims } from "../lib/learner-access.js";
 
 export function registerUploadRoutes(
   app: FastifyInstance,
-  provider: HomeworkOcrProvider = defaultHomeworkOcrProvider,
+  // Default to the multi-provider OCR orchestrator. With no image engines
+  // registered it is behaviorally safe (text uploads get full post-processing;
+  // image uploads return a safe empty result). Register a real cloud engine via
+  // `defaultOcrOrchestrator.registerOcrEngine(...)` — see orchestrator.ts header.
+  provider: HomeworkOcrProvider = defaultOcrOrchestrator,
   db: any | null | undefined = null,
 ): void {
   app.post<{ Params: { id: string }; Body: OcrExtractInput }>(
