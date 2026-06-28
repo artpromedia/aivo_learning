@@ -29,6 +29,12 @@ export const EVENTS = {
   ANALYTICS_EMITTED: "analytics.egress.emitted",
   LESSON_PUBLISHED: "lesson.published",
   SURFACE_SUBMITTED: "learner.surface.submitted",
+  // PRD event chains (Wave 2/3): the canonical pipelines the spine must carry end-to-end.
+  ASSESSMENT_BASELINE_COMPLETED: "assessment.baseline.completed",
+  BRAIN_CLONED: "brain.cloned",
+  HOMEWORK_SESSION_COMPLETED: "homework.session.completed",
+  TUTOR_ADDON_ACTIVATED: "tutor.addon.activated",
+  TUTOR_ADDON_DEACTIVATED: "tutor.addon.deactivated",
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];
@@ -52,3 +58,44 @@ export interface ProbeRecordedPayload {
 }
 export interface DecisionTracedPayload { learnerId: string; traceId: string; subject: string; }
 export interface CloneReviewedPayload { learnerId: string; approvalStatus: string; version: number; }
+
+/** assessment.baseline.completed — discovery baseline finished; drives clone readiness + seeding. */
+export interface AssessmentBaselineCompletedPayload {
+  learnerId: string;
+  baselineId: string;
+  score: number;
+  total: number;
+  domainScores: Record<string, number>;
+  functioningLevel: string;
+}
+/** brain.cloned — a per-learner Brain was instantiated (pre-review); drives learning-path seeding. */
+export interface BrainClonedPayload {
+  learnerId: string;
+  brainStateId: string;
+  snapshotId: string;
+  version: number;
+  functioningLevel: string;
+  approvalStatus: string;
+}
+/** homework.session.completed — Socratic homework session closed; drives mastery write-back + XP. */
+export interface HomeworkSessionCompletedPayload {
+  sessionId: string;
+  learnerId: string;
+  subject: string;
+  problemsAttempted: number;
+  problemsCorrect: number;
+  masteryUpdates: Record<string, number>;
+  completionQuality: number;
+  xpEarned: number;
+  durationSeconds: number;
+}
+/** tutor.addon.activated / deactivated — add-on tutor subscription lifecycle (provision/deprovision). */
+export interface TutorAddonLifecyclePayload {
+  learnerId: string;
+  tutorSku: string;
+  tutorName: string;
+  subscriptionId: string;
+  tier: string;
+  effectiveAt: string;
+  gracePeriodEndsAt?: string | null;
+}

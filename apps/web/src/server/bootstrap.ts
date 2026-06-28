@@ -8,6 +8,8 @@ import { registerIepEngine } from "./services/iep/engine";
 import { registerProgressSync } from "./services/iep/progressSync";
 import { registerAnalyticsEgress } from "./services/integrations/egress";
 import { registerSafetyNotifier } from "./services/safety/notify";
+import { registerBaselineCompletedConsumer } from "./services/assessment/baselineEvents";
+import { registerBrainClonedConsumer } from "./services/brain/cloneEvents";
 import { setTransport, bridgeFromTransport } from "./events/bus";
 import { createTransportFromEnv } from "./events/transport";
 
@@ -19,6 +21,8 @@ export function bootstrapSubscribers(): void {
   registerProgressSync();
   registerAnalyticsEgress();
   registerSafetyNotifier();
+  registerBaselineCompletedConsumer();
+  registerBrainClonedConsumer();
   registered = true;
 }
 

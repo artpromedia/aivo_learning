@@ -1,0 +1,182 @@
+/**
+ * assessment.baseline.completed — the discovery-baseline → clone-readiness chain.
+ *
+ * When a learner FINALIZES their discovery ("baseline") quiz, that result is the last required piece of
+ * pre-build evidence for the Brain Clone (services/brain/readiness.ts treats a complete learner baseline
+ * as one of the gating inputs). This module:
+ *
+ *   • publishBaselineCompleted — emits the typed ASSESSMENT_BASELINE_COMPLETED signal on the spine at the
+ *     baseline-completion seam (the /api/learners/:id/baseline route), persisting it to event_log.
+ *   • registerBaselineCompletedConsumer — a DURABLE, idempotent consumer ("assessment-baseline-readiness")
+ *     that, on completion, (1) writes a FERPA audit entry and (2) advances the learner toward Brain-clone
+ *     readiness by recording a unified decision trace (the real existing readiness/decision seam — see
+ *     services/brain/admin.ts) and announcing a follow-on DECISION_TRACED event. It performs NO clone
+ *     build itself (the human teach-gate owns that); it produces the clone-readiness *signal* the build
+ *     pipeline and readiness surfaces consume. Side-effects are idempotent on (consumerId, eventId) via
+ *     subscribeDurable, and additionally guarded against duplicate traces so a redelivery is a true no-op.
+ */
+import { and, eq } from "drizzle-orm";
+import type { Db } from "../../db/client";
+import * as s from "../../db/schema";
+import { appendAudit } from "../../core/audit";
+import { publish } from "../../events/bus";
+import { subscribeDurable } from "../../events/durable";
+import { EVENTS, type AssessmentBaselineCompletedPayload, type AivoEvent } from "../../events/types";
+
+/** Source tag for traces/audits produced by this chain (used for the idempotency guard). */
+const READINESS_SUBJECT = "Brain Clone Readiness";
+const CONSUMER_ID = "assessment-baseline-readiness";
+
+export interface PublishBaselineCompletedInput {
+  tenantId: string;
+  learnerId: string;
+  baselineId: string;
+  score: number;
+  total: number;
+  domainScores: Record<string, number>;
+  functioningLevel: string;
+}
+
+/**
+ * Publish ASSESSMENT_BASELINE_COMPLETED. Persists to event_log and fans out to the durable consumer.
+ * Returns the built event (with its event_log id) so callers can correlate.
+ */
+export async function publishBaselineCompleted(
+  db: Db,
+  input: PublishBaselineCompletedInput,
+): Promise<AivoEvent<AssessmentBaselineCompletedPayload>> {
+  const payload: AssessmentBaselineCompletedPayload = {
+    learnerId: input.learnerId,
+    baselineId: input.baselineId,
+    score: input.score,
+    total: input.total,
+    domainScores: input.domainScores,
+    functioningLevel: input.functioningLevel,
+  };
+  const event = await publish(db, {
+    type: EVENTS.ASSESSMENT_BASELINE_COMPLETED,
+    tenantId: input.tenantId,
+    subjectId: input.learnerId,
+    source: "assessment",
+    payload: payload as unknown as Record<string, unknown>,
+  });
+  return event as unknown as AivoEvent<AssessmentBaselineCompletedPayload>;
+}
+
+/**
+ * Has this baseline-completion already been turned into a readiness decision trace? Keyed by the
+ * source event id so a redelivery that somehow bypassed the durable offset still cannot double-write.
+ */
+async function readinessTraceExists(db: Db, tenantId: string, learnerId: string, eventId: string): Promise<boolean> {
+  const rows = await db
+    .select({ ids: s.decisionTraces.sourceEventIds })
+    .from(s.decisionTraces)
+    .where(
+      and(
+        eq(s.decisionTraces.tenantId, tenantId),
+        eq(s.decisionTraces.learnerId, learnerId),
+        eq(s.decisionTraces.subject, READINESS_SUBJECT),
+      ),
+    );
+  return rows.some((r) => (r.ids ?? []).includes(eventId));
+}
+
+/**
+ * The real side-effect: audit the completion (FERPA) and advance the learner toward Brain-clone
+ * readiness by recording a unified decision trace + emitting a DECISION_TRACED follow-on event.
+ * Idempotent: a duplicate (consumerId, eventId) is short-circuited by the durable wrapper, and this
+ * extra trace guard makes a stray redelivery a no-op even off the durable path.
+ */
+export async function advanceBaselineReadiness(db: Db, event: AivoEvent): Promise<void> {
+  const p = event.payload as unknown as AssessmentBaselineCompletedPayload;
+  const learnerId = p.learnerId || event.subjectId;
+
+  if (await readinessTraceExists(db, event.tenantId, learnerId, event.id)) return;
+
+  // FERPA: every child-record action is audited.
+  await appendAudit(db, {
+    tenantId: event.tenantId,
+    actorId: "assessment-baseline-readiness",
+    actorRole: "system",
+    action: "baseline_completed",
+    resource: `assessment/baseline/${p.baselineId}`,
+    subjectId: learnerId,
+    outcome: "OK",
+    details: {
+      baselineId: p.baselineId,
+      score: p.score,
+      total: p.total,
+      functioningLevel: p.functioningLevel,
+      domains: Object.keys(p.domainScores ?? {}).length,
+    },
+  });
+
+  // Domain downstream: the clone-readiness signal. A complete learner baseline is the gating input
+  // the Brain-Clone readiness report (services/brain/readiness.ts) waits on; record that as a unified
+  // decision trace so the readiness/decision-trace surfaces can show *why* the clone became build-ready.
+  const pct = p.total > 0 ? Math.round((p.score / p.total) * 100) : 0;
+  await db.insert(s.decisionTraces).values({
+    tenantId: event.tenantId,
+    learnerId,
+    subject: READINESS_SUBJECT,
+    decision: `Discovery baseline complete → clone build-readiness signal raised (${p.functioningLevel})`,
+    signal: {
+      stage: "signal",
+      title: "Discovery baseline completed",
+      detail: `${p.score}/${p.total} (${pct}%)`,
+      kind: "signal",
+    },
+    profile: {
+      stage: "profile",
+      title: "Functioning level",
+      detail: p.functioningLevel,
+      kind: "profile",
+    },
+    rule: { name: "baseline_required_for_clone", threshold: "complete", confidence: 1 },
+    action: {
+      stage: "action",
+      title: "Clone readiness advanced",
+      detail: "Learner baseline input satisfied",
+      kind: "action",
+    },
+    outcome: { status: "ready_to_build", appliedAt: new Date().toISOString() },
+    confidence: 1,
+    sourceEventIds: [event.id],
+    flagged: false,
+    overridden: false,
+  });
+
+  // Announce the follow-on so downstream engines (clone build pipeline / analytics) react on the spine.
+  await publish(db, {
+    type: EVENTS.DECISION_TRACED,
+    tenantId: event.tenantId,
+    subjectId: learnerId,
+    source: "assessment",
+    payload: {
+      learnerId,
+      subject: READINESS_SUBJECT,
+      reason: "baseline_completed",
+      baselineId: p.baselineId,
+      functioningLevel: p.functioningLevel,
+    },
+  });
+}
+
+let registered = false;
+/**
+ * Wire the baseline-completion → clone-readiness subscriber. Durable + idempotent: a redelivered or
+ * replayed ASSESSMENT_BASELINE_COMPLETED never double-audits or double-traces, and a transient failure
+ * is retried then dead-lettered rather than silently lost. Idempotent registration; called from bootstrap.
+ */
+export function registerBaselineCompletedConsumer(): void {
+  if (registered) return;
+  registered = true;
+  subscribeDurable(EVENTS.ASSESSMENT_BASELINE_COMPLETED, CONSUMER_ID, async (db, event) => {
+    await advanceBaselineReadiness(db, event);
+  });
+}
+
+/** Test-only: allow re-registration in an isolated test process. */
+export function _resetBaselineConsumerForTests(): void {
+  registered = false;
+}
