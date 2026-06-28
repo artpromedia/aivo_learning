@@ -1,16 +1,20 @@
 import type { ReactNode } from "react";
-import { requirePlatform } from "@/lib/auth/session";
 import { PlatformShell } from "@/components/shell/PlatformShell";
+import { requirePlatformView } from "@/lib/auth/console";
+import { getPlatformNotifications } from "@/lib/platform-api/server";
 
 /**
- * Every /platform/** route is guarded here: no valid, audience-pinned, MFA'd
- * platform session → redirect to /login (or /login/mfa). This is the app-RBAC
- * link in the security chain, independent of Cloudflare Access at the edge.
+ * Server layout for every /platform route. Verifies the session (redirects to
+ * /login or /login/mfa as needed via requirePlatform), then renders the chrome
+ * with the role-filtered nav. Per-console authorization is enforced in each page
+ * via requireConsole(navKey).
  */
 export default async function PlatformLayout({ children }: { children: ReactNode }) {
-  const { user, actor } = await requirePlatform();
+  const session = await requirePlatformView();
+  const notifications = await getPlatformNotifications().catch(() => []);
+
   return (
-    <PlatformShell user={user} actor={actor}>
+    <PlatformShell session={session} title="Overview" notifications={notifications}>
       {children}
     </PlatformShell>
   );

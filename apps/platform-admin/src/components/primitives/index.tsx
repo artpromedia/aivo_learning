@@ -109,31 +109,5 @@ export function PageHeader({
   );
 }
 
-export function DataTable({ columns, rows }: { columns: string[]; rows: ReactNode[][] }) {
-  return (
-    <div className="overflow-x-auto rounded-2xl border border-plane-200 bg-white shadow-sm">
-      <table className="w-full text-left text-sm">
-        <thead className="border-b border-plane-200 bg-plane-50 text-xs uppercase tracking-wide text-slate-500">
-          <tr>
-            {columns.map((c) => (
-              <th key={c} className="px-5 py-3 font-semibold">
-                {c}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-plane-100">
-          {rows.map((cells, i) => (
-            <tr key={i} className="transition hover:bg-aivo-primary/5">
-              {cells.map((cell, j) => (
-                <td key={j} className="px-5 py-3 text-slate-700">
-                  {cell}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
+// NOTE: the rich, sortable/paginated table lives in `@/components/ui/DataTable`
+// (the design system). Primitives intentionally no longer ships a table.

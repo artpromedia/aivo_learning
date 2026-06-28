@@ -1,0 +1,462 @@
+import "server-only";
+import { readPlatformSession } from "@/lib/auth/session";
+import { validatePlatformClaims } from "@/lib/auth/claims";
+import { isJwtExpired, mintPlatformServiceToken } from "@/lib/auth/mint";
+import { serviceBaseUrl } from "./service-registry";
+import { SESSION } from "@/lib/env";
+import type {
+  PlatformKpi, PlatformHealthRow, TenantRow, BillingRow, FeatureFlagRow, AuditRow,
+  SecurityIncidentRow, JobRow, ComplianceRow, AiCostRow, SafetyIncidentRow,
+  SupportTicketRow, ContentItemRow, ImpersonationRow, LearnerRow, OperatorRow,
+  SessionRow, ApiKeyRow, WebhookRow, IntegrationRow, NotificationPref,
+} from "./types";
+import type { PlatformNotification } from "@/components/shell/NotificationsMenu";
+
+/**
+ * Server-side platform reads. The design renders consoles as Server Components,
+ * so reads happen here (one hop, no browser round-trip) — the BFF route is for
+ * browser-initiated MUTATIONS. Each getter targets a real `/api/admin-svc/...`
+ * (or identity) endpoint, attaches the server-authoritative minted token, and
+ * passes the response through a DEFENSIVE ADAPTER. On any failure we fall back to
+ * typed fixtures only when NEXT_PUBLIC_PLATFORM_FIXTURES=true (never in prod).
+ */
+
+const FIXTURES = process.env.NEXT_PUBLIC_PLATFORM_FIXTURES === "true";
+
+// Adapters receive untyped backend JSON; `any` is intentional at this boundary.
+const A = (w: any, ...keys: string[]): any[] => {
+  for (const k of keys) if (Array.isArray(w?.[k])) return w[k];
+  return Array.isArray(w) ? w : [];
+};
+const iso = (v: any): string => (typeof v === "string" ? v : v ? String(v) : "");
+const str = (v: any, d = ""): string => (v == null ? d : String(v));
+const num = (v: any): number => Number(v ?? 0);
+
+const PALETTE = ["#7C3AED", "#06B6D4", "#10B981", "#F59E0B", "#EC4899", "#EF4444", "#6366F1", "#0EA5E9"];
+const colorFor = (seed: string): string => {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+  return PALETTE[h % PALETTE.length];
+};
+const monoOf = (name: string): string =>
+  name.split(/\s+/).map((w) => w[0]).filter(Boolean).join("").slice(0, 2).toUpperCase() || "··";
+
+/** Mint server-authoritative auth headers for a downstream call (or null if no session). */
+async function authHeaders(): Promise<Record<string, string> | null> {
+  const session = await readPlatformSession();
+  const verdict = validatePlatformClaims(session, { audience: SESSION.audience, issuer: SESSION.issuer });
+  if (!verdict.ok || !session) return null;
+  let bearer = session.accessToken;
+  if (isJwtExpired(bearer)) {
+    const minted = await mintPlatformServiceToken(session);
+    if (minted) bearer = minted;
+  }
+  return {
+    accept: "application/json",
+    "x-aivo-user": session.userId,
+    "x-aivo-active-role": session.role,
+    "x-aivo-surface": "platform-admin",
+    ...(bearer ? { authorization: `Bearer ${bearer}` } : {}),
+  };
+}
+
+/** GET `<base><path>` for an allowed service, returning parsed JSON or null. */
+async function svcJson(svc: "admin" | "audit" | "billing" | "identity", path: string): Promise<unknown | null> {
+  const base = serviceBaseUrl(svc);
+  if (!base) return null;
+  const headers = await authHeaders();
+  if (!headers) return null;
+  try {
+    const res = await fetch(`${base}${path}`, { headers, cache: "no-store", signal: AbortSignal.timeout(15000) });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+/** Read helper: fetch + adapt, falling back to fixture (dev only) on any miss. */
+async function read<T>(
+  svc: "admin" | "audit" | "billing" | "identity",
+  path: string,
+  adapt: (w: any) => T,
+  fixture: () => T,
+): Promise<T> {
+  const w = await svcJson(svc, path);
+  if (w == null) return FIXTURES ? fixture() : adapt(undefined);
+  try {
+    return adapt(w);
+  } catch {
+    return FIXTURES ? fixture() : adapt(undefined);
+  }
+}
+
+// --- Overview / system health ----------------------------------------------
+
+export const getPlatformKpis = (): Promise<PlatformKpi[]> =>
+  read("admin", "/api/admin-svc/platform/system-health",
+    (w) => [
+      { key: "tenants", label: "Tenants", value: str(w?.tenantsTotal, "0") },
+      { key: "learners", label: "Active learners", value: str(w?.learnersTotal, "0") },
+      { key: "users", label: "Users", value: str(w?.usersTotal, "0") },
+      { key: "ai", label: "AI requests (24h)", value: str(w?.aiRequests24h, "0") },
+    ],
+    () => [
+      { key: "tenants", label: "Tenants", value: "412" },
+      { key: "learners", label: "Active learners", value: "186,204" },
+      { key: "users", label: "Users", value: "24,910" },
+      { key: "ai", label: "AI requests (24h)", value: "1.2M" },
+    ]);
+
+export const getPlatformHealth = (): Promise<PlatformHealthRow[]> =>
+  read("admin", "/api/admin-svc/platform/system-health",
+    (w) => A(w, "services").map((r: any) => ({
+      service: str(r.name ?? r.detail),
+      status: (r.tone === "warn" ? "degraded" : r.tone === "down" ? "down" : "ok") as PlatformHealthRow["status"],
+      latencyMs: num(r.latencyMs),
+      uptime: str(r.status, "—"),
+    })),
+    () => [
+      { service: "identity-svc", status: "ok", latencyMs: 28, uptime: "Operational" },
+      { service: "admin-svc", status: "ok", latencyMs: 41, uptime: "Operational" },
+      { service: "tutor-svc", status: "degraded", latencyMs: 220, uptime: "Elevated latency" },
+    ]);
+
+// --- Tenants ----------------------------------------------------------------
+
+const adaptTenant = (r: any): TenantRow => {
+  const name = str(r.name ?? r.displayName, "Tenant");
+  const t = str(r.type).toUpperCase();
+  return {
+    id: str(r.id),
+    name,
+    mono: monoOf(name),
+    color: colorFor(str(r.id) || name),
+    type: (t.includes("SCHOOL") ? "school" : t.includes("PILOT") || t.includes("TRIAL") ? "pilot" : "district") as TenantRow["type"],
+    plan: r.plan ? str(r.plan) : undefined,
+    seats: num(r.seats ?? r.seatCount),
+    status: ((s) => (s.startsWith("susp") ? "suspended" : s.startsWith("trial") ? "trial" : "active"))(str(r.status).toLowerCase()) as TenantRow["status"],
+    created: iso(r.createdAt ?? r.created).slice(0, 10),
+  };
+};
+
+export const getTenants = (): Promise<TenantRow[]> =>
+  read("admin", "/api/admin-svc/tenants",
+    (w) => A(w, "tenants", "items", "data").map(adaptTenant),
+    () => [
+      { id: "t_001", name: "Riverside USD", mono: "RU", color: "#7C3AED", type: "district", plan: "Enterprise", seats: 12400, status: "active", created: "2024-08-01" },
+      { id: "t_002", name: "Lakeside Charter", mono: "LC", color: "#06B6D4", type: "school", plan: "Growth", seats: 1800, status: "trial", created: "2025-02-11" },
+      { id: "t_003", name: "Northgate Pilot", mono: "NP", color: "#F59E0B", type: "pilot", plan: "Pilot", seats: 250, status: "suspended", created: "2025-09-03" },
+    ]);
+
+// --- Learners ----------------------------------------------------------------
+
+export const getLearners = (): Promise<LearnerRow[]> =>
+  read("admin", "/api/admin-svc/learners",
+    (w) => A(w, "learners", "items", "data").map((r: any) => {
+      const name = str(r.displayName ?? r.name, "Learner");
+      const lvl = num(r.functioningLevel ?? r.level) || 1;
+      return {
+        id: str(r.id ?? r.learnerId),
+        name,
+        initials: monoOf(name),
+        color: colorFor(str(r.id) || name),
+        tenant: str(r.tenantName ?? r.tenant, "—"),
+        grade: str(r.grade, "Ungraded"),
+        level: (lvl >= 1 && lvl <= 5 ? lvl : 1) as LearnerRow["level"],
+        primaryTutor: str(r.primaryTutor, "Nova"),
+        status: (r.flagged ? "review" : "active") as LearnerRow["status"],
+      };
+    }),
+    () => [
+      { id: "lr_001", name: "Jordan P.", initials: "JP", color: "#7C3AED", tenant: "Riverside USD", grade: "Grade 4", level: 2, primaryTutor: "Nova", status: "active" },
+      { id: "lr_002", name: "Sam R.", initials: "SR", color: "#0EA5E9", tenant: "Lakeside Charter", grade: "Grade 7", level: 4, primaryTutor: "Atlas", status: "review" },
+    ]);
+
+// --- Global billing ---------------------------------------------------------
+
+export const getBillingRows = (): Promise<BillingRow[]> =>
+  read("admin", "/api/admin-svc/billing/accounts",
+    (w) => A(w, "accounts", "items").map((r: any) => ({
+      tenant: str(r.tenantName ?? r.tenantId, "—"),
+      plan: str(r.plan, "—"),
+      mrr: num(r.mrr),
+      seats: num(r.seats),
+      status: ((s) => (s.includes("past") ? "past_due" : s.includes("cancel") ? "canceled" : "current"))(str(r.status).toLowerCase()) as BillingRow["status"],
+    })),
+    () => [
+      { tenant: "Riverside USD", plan: "Enterprise", mrr: 41000, seats: 12400, status: "current" },
+      { tenant: "Lakeside Charter", plan: "Growth", mrr: 5400, seats: 1800, status: "past_due" },
+    ]);
+
+// --- Feature flags ----------------------------------------------------------
+
+export const getFeatureFlags = (): Promise<FeatureFlagRow[]> =>
+  read("admin", "/api/admin-svc/feature-flags",
+    (w) => {
+      const groups = [w?.flags?.enterprise, w?.flags?.sprintPipeline].filter(Array.isArray) as any[][];
+      const flat = groups.length ? groups.flat() : A(w, "flags", "items");
+      return flat.map((r: any) => ({
+        key: str(r.key ?? r.envVar),
+        description: str(r.label ?? r.description ?? r.name, ""),
+        enabled: Boolean(r.active ?? r.enabled),
+        rollout: (r.active ?? r.enabled) ? 100 : 0,
+        scope: "global" as const,
+      }));
+    },
+    () => [
+      { key: "brain_clone_v2", description: "Two-brain provenance clone", enabled: true, rollout: 100, scope: "global" },
+      { key: "tutor_voice_beta", description: "Voice tutor (beta)", enabled: false, rollout: 0, scope: "global" },
+    ]);
+
+// --- Global audit -----------------------------------------------------------
+
+export const getAuditEvents = (): Promise<AuditRow[]> =>
+  read("admin", "/api/admin-svc/audit-log",
+    (w) => A(w, "entries", "items", "rows").map((r: any) => ({
+      id: str(r.id),
+      occurredAt: iso(r.createdAt ?? r.occurredAt),
+      actor: str(r.actorEmail ?? r.actorId ?? r.actor),
+      action: str(r.action),
+      target: str(r.resourceId ?? r.resourceType ?? r.target, "—"),
+      outcome: (str(r.outcome ?? "success").toLowerCase().startsWith("fail") ? "failure" : "success") as AuditRow["outcome"],
+    })),
+    () => [
+      { id: "a_1", occurredAt: "2026-06-26T09:00:00Z", actor: "ops@aivo", action: "tenant.suspend", target: "t_044", outcome: "success" },
+      { id: "a_2", occurredAt: "2026-06-26T08:30:00Z", actor: "sec@aivo", action: "impersonation.start", target: "lr_991", outcome: "success" },
+    ]);
+
+// --- Security operations ----------------------------------------------------
+
+export const getSecurityIncidents = (): Promise<SecurityIncidentRow[]> =>
+  read("admin", "/api/admin-svc/security/incidents",
+    (w) => A(w, "incidents", "items").map((r: any) => ({
+      id: str(r.id),
+      severity: str(r.severity ?? "low").toLowerCase() as SecurityIncidentRow["severity"],
+      title: str(r.title ?? r.summary, "incident"),
+      status: ((s) => (s.includes("resolv") || s.includes("closed") ? "resolved" : s.includes("invest") || s.includes("review") ? "investigating" : "open"))(str(r.status).toLowerCase()) as SecurityIncidentRow["status"],
+      openedAt: iso(r.detectedAt ?? r.createdAt),
+    })),
+    () => [
+      { id: "s_1", severity: "high", title: "Anomalous login burst — tenant t_120", status: "investigating", openedAt: "2026-06-25T22:10:00Z" },
+      { id: "s_2", severity: "medium", title: "Expired TLS cert — status-page", status: "open", openedAt: "2026-06-26T01:00:00Z" },
+    ]);
+
+// --- Background jobs --------------------------------------------------------
+
+export const getJobs = (): Promise<JobRow[]> =>
+  read("admin", "/api/admin-svc/jobs",
+    (w) => A(w, "jobs", "items").map((r: any) => ({
+      id: str(r.id ?? r.name),
+      name: str(r.name ?? r.jobName),
+      schedule: str(r.schedule, "—"),
+      lastRun: iso(r.lastRun ?? r.lastSeenAt ?? r.lastRunAt) || "—",
+      status: ((s) => (s.includes("fail") || s.includes("error") ? "failed" : s.includes("run") ? "running" : "ok"))(str(r.status ?? r.freshness ?? "ok").toLowerCase()) as JobRow["status"],
+    })),
+    () => [
+      { id: "j_1", name: "audit-retention", schedule: "0 3 * * *", lastRun: "2026-06-26T03:00:00Z", status: "ok" },
+      { id: "j_2", name: "roster-sync", schedule: "*/15 * * * *", lastRun: "2026-06-26T08:45:00Z", status: "failed" },
+    ]);
+
+// --- Compliance -------------------------------------------------------------
+
+export const getComplianceRows = (): Promise<ComplianceRow[]> =>
+  read<ComplianceRow[]>("admin", "/api/admin-svc/compliance/controls",
+    (w) => A(w, "controls", "items").map((r: any) => ({
+      framework: str(r.category, "Control"),
+      control: str(r.label ?? r.id),
+      status: ((s) => (["pass", "ok", "met", "green"].includes(s) ? "met" : ["fail", "gap", "red"].includes(s) ? "gap" : "in_progress"))(str(r.status).toLowerCase()) as ComplianceRow["status"],
+      evidence: r.evidence ? str(r.evidence) : undefined,
+    })),
+    () => [
+      { framework: "SOC 2", control: "CC6.1 — Logical access", status: "met", evidence: "evidence/cc6.1.pdf" },
+      { framework: "FERPA", control: "Data minimization", status: "in_progress" },
+    ]);
+
+// --- AI governance ----------------------------------------------------------
+
+export const getAiCosts = (): Promise<AiCostRow[]> =>
+  read("admin", "/api/admin-svc/platform/ai-costs",
+    (w) => A(w, "tenants").map((r: any) => ({
+      tenant: str(r.tenantName ?? r.tenantId, "—"),
+      type: str(r.tenantType, "—"),
+      requests24h: num(r.requestCount24h),
+      costUsd24h: num(r.estimatedCostUsd24h),
+      warned: Boolean(r.budget?.warned),
+      exceeded: Boolean(r.budget?.exceeded),
+    })),
+    () => [
+      { tenant: "Riverside USD", type: "district", requests24h: 41200, costUsd24h: 182.5, warned: false, exceeded: false },
+      { tenant: "Lakeside Charter", type: "school", requests24h: 9800, costUsd24h: 61.2, warned: true, exceeded: false },
+    ]);
+
+export const getSafetyIncidents = (): Promise<SafetyIncidentRow[]> =>
+  read("admin", "/api/admin-svc/moderation",
+    (w) => A(w, "items", "moderation").map((r: any) => ({
+      id: str(r.id),
+      severity: ((c) => (c >= 0.8 ? "high" : c >= 0.5 ? "medium" : "low"))(num(r.flagConfidence)) as SafetyIncidentRow["severity"],
+      category: str(r.flagReason ?? r.contentType, "flag"),
+      summary: str(r.contentType ?? r.content, ""),
+      tenant: r.tenantId ? str(r.tenantId) : null,
+      status: ((s) => (s.includes("resolv") || s.includes("clear") ? "resolved" : s.includes("review") ? "reviewing" : "open"))(str(r.status).toLowerCase()) as SafetyIncidentRow["status"],
+      openedAt: iso(r.createdAt),
+    })),
+    () => [
+      { id: "si_1", severity: "high", category: "self-harm signal", summary: "tutor-turn", tenant: "Riverside USD", status: "reviewing", openedAt: "2026-06-25T19:30:00Z" },
+    ]);
+
+// --- Support ----------------------------------------------------------------
+
+export const getSupportCases = (): Promise<SupportTicketRow[]> =>
+  read("admin", "/api/admin-svc/support/tickets",
+    (w) => A(w, "tickets", "items").map((r: any) => ({
+      id: str(r.id),
+      subject: str(r.subject),
+      tenant: str(r.tenantId, "—"),
+      priority: str(r.priority ?? "normal").toLowerCase() as SupportTicketRow["priority"],
+      status: ((s) => (s.includes("escal") ? "escalated" : s.includes("close") ? "closed" : s.includes("pend") ? "pending" : "open"))(str(r.status).toLowerCase()) as SupportTicketRow["status"],
+      updatedAt: iso(r.updatedAt ?? r.createdAt),
+    })),
+    () => [
+      { id: "SUP-2231", subject: "Roster sync stuck", tenant: "Riverside USD", priority: "high", status: "escalated", updatedAt: "2026-06-26T08:10:00Z" },
+    ]);
+
+// --- Global content ---------------------------------------------------------
+
+export const getContentRows = (): Promise<ContentItemRow[]> =>
+  read("admin", "/api/admin/content-cms/packs",
+    (w) => A(w, "packs", "items", "data").map((r: any) => ({
+      id: str(r.id),
+      title: str(r.title ?? r.name),
+      kind: "pack" as const,
+      status: ((s) => (s.includes("publish") ? "published" : s.includes("review") ? "in_review" : "draft"))(str(r.status).toLowerCase()) as ContentItemRow["status"],
+      owner: str(r.owner ?? r.createdBy, "—"),
+      updatedAt: iso(r.updatedAt ?? r.createdAt).slice(0, 10),
+    })),
+    () => [
+      { id: "c_1", title: "Fractions — visual models", kind: "pack", status: "published", owner: "content@aivo", updatedAt: "2026-06-19" },
+    ]);
+
+// --- Impersonation (identity-svc) -------------------------------------------
+
+export const getImpersonationSessions = (): Promise<ImpersonationRow[]> =>
+  read("identity", "/api/impersonation/history",
+    (w) => A(w, "sessions", "history", "items").map((r: any) => ({
+      id: str(r.id),
+      actor: str(r.actorId ?? r.actorEmail ?? r.act),
+      subject: str(r.subjectId ?? r.subjectEmail ?? r.sub),
+      reason: str(r.reason ?? r.justificationTicketId, "—"),
+      startedAt: iso(r.startedAt),
+      endedAt: r.endedAt ? iso(r.endedAt) : undefined,
+      status: (r.endedAt ? "ended" : "active") as ImpersonationRow["status"],
+    })),
+    () => [
+      { id: "i_1", actor: "ops@aivo", subject: "principal@riverside", reason: "Ticket SUP-2231", startedAt: "2026-06-20T14:02:00Z", endedAt: "2026-06-20T14:19:00Z", status: "ended" },
+    ]);
+
+// --- Access (operator directory, identity-svc) ------------------------------
+
+export const getAccessDirectory = (): Promise<OperatorRow[]> =>
+  // identity-svc's platform-staff directory (managed internal roles).
+  read("identity", "/api/admin/staff",
+    (w) => A(w, "staff", "operators", "items").map((r: any) => ({
+      id: str(r.id ?? r.userId),
+      name: str(r.name ?? r.displayName ?? r.email, "Operator"),
+      email: str(r.email),
+      role: str(r.role).toUpperCase() || "SUPPORT",
+      status: (r.deactivatedAt ? "suspended" : r.mustChangePassword && !r.lastLoginAt ? "invited" : "active") as OperatorRow["status"],
+      lastActive: iso(r.lastLoginAt ?? r.lastActiveAt) || "—",
+    })),
+    () => [
+      { id: "op_1", name: "Ada Ops", email: "ada@aivolearning.com", role: "PLATFORM_ADMIN", status: "active", lastActive: "2026-06-28T07:10:00Z" },
+      { id: "op_2", name: "Devon Eng", email: "devon@aivolearning.com", role: "DEVOPS", status: "active", lastActive: "2026-06-27T22:40:00Z" },
+      { id: "op_3", name: "Fin Lee", email: "fin@aivolearning.com", role: "FINANCE", status: "invited", lastActive: "—" },
+    ]);
+
+// --- Settings (identity self-service + admin webhooks/integrations) ---------
+
+export const getActiveSessions = (): Promise<SessionRow[]> =>
+  read("identity", "/api/auth/sessions",
+    (w) => A(w, "sessions", "items").map((r: any) => ({
+      id: str(r.id),
+      device: str(r.device ?? r.userAgent ?? r.deviceName, "Unknown device"),
+      ip: str(r.ip ?? r.ipAddress, "—"),
+      lastSeen: iso(r.lastSeenAt ?? r.lastSeen ?? r.lastUsedAt) || "—",
+      current: Boolean(r.current ?? r.isCurrent),
+    })),
+    () => [
+      { id: "se_1", device: "Chrome · macOS", ip: "10.4.2.11", lastSeen: "2026-06-28T07:55:00Z", current: true },
+      { id: "se_2", device: "Safari · iPhone", ip: "10.4.2.40", lastSeen: "2026-06-27T19:02:00Z", current: false },
+    ]);
+
+export const getApiKeys = (): Promise<ApiKeyRow[]> =>
+  read("admin", "/api/admin-svc/api-keys",
+    (w) => A(w, "keys", "items").map((r: any) => {
+      const scopes: string[] = Array.isArray(r.scopes) ? r.scopes.map(String) : [];
+      const writable = scopes.some((s) => s.includes("write")) || str(r.scope).includes("write");
+      return {
+        id: str(r.id),
+        label: str(r.name ?? r.label, "API key"),
+        prefix: str(r.keyPrefix ?? r.prefix, "—"),
+        scope: (writable ? "read-write" : "read-only") as ApiKeyRow["scope"],
+        createdAt: iso(r.createdAt).slice(0, 10),
+        lastUsed: r.lastUsedAt ? iso(r.lastUsedAt).slice(0, 10) : null,
+      };
+    }),
+    () => [{ id: "ak_1", label: "CI read-only", prefix: "aivo_pk_8f3", scope: "read-only", createdAt: "2026-05-01", lastUsed: "2026-06-27" }]);
+
+export const getWebhooks = (): Promise<WebhookRow[]> =>
+  read("admin", "/api/admin-svc/settings/webhooks",
+    (w) => A(w, "webhooks", "items").map((r: any) => ({
+      id: str(r.id),
+      url: str(r.url),
+      events: Array.isArray(r.events) ? r.events.join(", ") : str(r.events ?? r.eventGlob, "*"),
+      status: (str(r.status).includes("paus") ? "paused" : "active") as WebhookRow["status"],
+      lastDelivery: r.lastDeliveryAt ? iso(r.lastDeliveryAt) : null,
+    })),
+    () => [{ id: "wh_1", url: "https://hooks.aivolearning.com/audit", events: "audit.*", status: "active", lastDelivery: "2026-06-28T06:00:00Z" }]);
+
+export const getIntegrations = (): Promise<IntegrationRow[]> =>
+  read("admin", "/api/admin-svc/integrations",
+    (w) => A(w, "integrations", "items").map((r: any) => ({
+      provider: str(r.provider ?? r.name, "Provider"),
+      kind: ((k) => (["rostering", "lms", "sis", "sso"].includes(k) ? k : "lms"))(str(r.kind ?? r.type).toLowerCase()) as IntegrationRow["kind"],
+      status: ((s) => (s.includes("error") || s.includes("fail") ? "error" : s.includes("connect") && !s.includes("dis") ? "connected" : "disconnected"))(str(r.status, "disconnected").toLowerCase()) as IntegrationRow["status"],
+      lastSync: r.lastSyncAt ? iso(r.lastSyncAt) : null,
+    })),
+    () => [
+      { provider: "Clever", kind: "rostering", status: "connected", lastSync: "2026-06-28T05:30:00Z" },
+      { provider: "Google Classroom", kind: "lms", status: "disconnected", lastSync: null },
+      { provider: "Canvas", kind: "lms", status: "error", lastSync: "2026-06-26T05:30:00Z" },
+    ]);
+
+export const getNotificationPrefs = (): Promise<NotificationPref[]> =>
+  read("admin", "/api/admin-svc/me/notification-prefs",
+    (w) => A(w, "prefs", "items", "notificationPrefs").map((r: any) => ({
+      key: str(r.key),
+      label: str(r.label ?? r.key),
+      email: Boolean(r.email),
+      inApp: Boolean(r.inApp ?? r.in_app),
+    })),
+    () => [
+      { key: "security_alerts", label: "Security alerts", email: true, inApp: true },
+      { key: "incident_updates", label: "Incident updates", email: true, inApp: true },
+      { key: "billing_events", label: "Billing events", email: false, inApp: true },
+    ]);
+
+// --- Notifications (shell bell) ---------------------------------------------
+
+export const getPlatformNotifications = (): Promise<PlatformNotification[]> =>
+  read("admin", "/api/admin-svc/notifications",
+    (w) => A(w, "notifications", "items").map((r: any) => ({
+      id: str(r.id),
+      tone: ((t) => (["danger", "warn", "info", "ok"].includes(t) ? t : "info"))(str(r.tone ?? r.severity).toLowerCase()) as PlatformNotification["tone"],
+      title: str(r.title ?? r.message, "Notification"),
+      meta: str(r.meta ?? iso(r.createdAt), ""),
+      read: Boolean(r.read),
+    })),
+    () => [
+      { id: "n_1", tone: "danger", title: "roster-sync job failed (Riverside USD)", meta: "12m ago · jobs", read: false },
+      { id: "n_2", tone: "warn", title: "AI budget warning — Lakeside Charter", meta: "1h ago · ai-governance", read: false },
+      { id: "n_3", tone: "info", title: "New tenant trial started — Northgate", meta: "3h ago · tenants", read: true },
+    ]);

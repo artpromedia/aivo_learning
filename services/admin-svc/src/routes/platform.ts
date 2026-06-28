@@ -12,7 +12,7 @@
  * append-only history row; `GET /config/history` returns the trail.
  */
 import { FastifyInstance, FastifyReply } from "fastify";
-import { adminAuditLog, aiUsageLog, appendAudit, learners, lessonRuns, platformConfig, subscriptions, tenants, users } from "@aivo/db";
+import { adminAuditLog, aiUsageLog, appendAudit, enterpriseSisConnections, iepGoals, learners, learnerBrainProfiles, learnerSkillMastery, learnerStreaks, lessonRuns, platformConfig, platformOperatorNotificationPrefs, securityIncidents, subscriptions, tenants, tutorSessions, users } from "@aivo/db";
 import { createLogger } from "@aivo/observability";
 import { Permission, verifyJWT, isPlatformRole } from "@aivo/security";
 import { asc, count, desc, eq, gte, sql } from "drizzle-orm";
@@ -659,6 +659,337 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
       proxyToIdentity(req, reply, `/api/admin/learners/${encodeURIComponent(req.params.id)}`),
   );
 
+  // Aggregated, field-scoped learning profile (FERPA/COPPA Tier-1). Composes the
+  // learner record (name, grade, functioning level, tenant) into the profile
+  // envelope the platform-admin learner drawer renders. Brain Clone / tutor /
+  // IEP analytics default to empty until engagement-svc + iep-svc are joined in
+  // — the envelope is stable so the UI degrades gracefully. The platform-admin
+  // BFF route writes the PII-read audit event around this call.
+  app.get(
+    "/api/admin-svc/learners/:id/profile",
+    { preHandler: (req, reply) => requirePermission(req, reply, Permission.LearnerRead) },
+    async (req: any, reply) => {
+      const id = String(req.params.id);
+      const [row] = await db
+        .select({
+          id: learners.id,
+          name: learners.name,
+          gradeLevel: learners.gradeLevel,
+          functioningLevel: learners.functioningLevel,
+          tenantId: learners.tenantId,
+          districtName: learners.districtName,
+        })
+        .from(learners)
+        .where(eq(learners.id, id))
+        .limit(1);
+      if (!row) return reply.status(404).send({ error: "learner_not_found" });
+
+      let tenantName = row.districtName ?? "";
+      if (!tenantName && row.tenantId) {
+        const [t] = await db.select({ name: tenants.name }).from(tenants).where(eq(tenants.id, row.tenantId)).limit(1);
+        tenantName = t?.name ?? "";
+      }
+
+      const LEVEL: Record<string, number> = {
+        STANDARD: 1, SUPPORTED: 2, MODIFIED: 3, FOUNDATIONAL: 4, PRE_SYMBOLIC: 5, PRESYMBOLIC: 5,
+      };
+      const functioningLevel = LEVEL[String(row.functioningLevel ?? "STANDARD").toUpperCase()] ?? 1;
+
+      const pct = (v: number) => Math.max(0, Math.min(100, Math.round(v)));
+      const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
+
+      // Mastery — mean p_mastery across the learner's tracked skills (0..1 → %).
+      let mastery = 0;
+      try {
+        const skills = await db
+          .select({ p: learnerSkillMastery.pMastery })
+          .from(learnerSkillMastery)
+          .where(eq(learnerSkillMastery.learnerId, id))
+          .limit(500);
+        mastery = pct(avg(skills.map((s: any) => Number(s.p) || 0)) * 100);
+      } catch { /* table/row absent → 0 */ }
+
+      // Tutor sessions — engagement (mean completion quality) + per-tutor progress.
+      const TUTOR_STYLE: { emoji: string; color: string }[] = [
+        { emoji: "🔢", color: "#7C3AED" }, { emoji: "📖", color: "#0EA5E9" },
+        { emoji: "🔬", color: "#10B981" }, { emoji: "🎨", color: "#F59E0B" },
+        { emoji: "🌍", color: "#EC4899" }, { emoji: "✨", color: "#6366F1" },
+      ];
+      let engagement = 0;
+      let tutors: { name: string; subject: string; emoji: string; color: string; progress: number }[] = [];
+      try {
+        const sessions = await db
+          .select({
+            tutorName: tutorSessions.tutorName,
+            tutorSku: tutorSessions.tutorSku,
+            quality: tutorSessions.completionQuality,
+          })
+          .from(tutorSessions)
+          .where(eq(tutorSessions.learnerId, id))
+          .orderBy(desc(tutorSessions.startedAt))
+          .limit(500);
+        engagement = pct(avg(sessions.map((s: any) => Number(s.quality) || 0)) * 100);
+        const byTutor = new Map<string, { subject: string; qs: number[] }>();
+        for (const s of sessions as any[]) {
+          const name = String(s.tutorName || "Tutor");
+          const subject = String(s.tutorSku || "").split(/[-_]/)[0] || "general";
+          const e = byTutor.get(name) ?? { subject, qs: [] };
+          if (typeof s.quality === "number") e.qs.push(Number(s.quality));
+          byTutor.set(name, e);
+        }
+        tutors = [...byTutor.entries()].slice(0, 6).map(([name, e], i) => ({
+          name,
+          subject: e.subject,
+          emoji: TUTOR_STYLE[i % TUTOR_STYLE.length].emoji,
+          color: TUTOR_STYLE[i % TUTOR_STYLE.length].color,
+          progress: pct(avg(e.qs) * 100),
+        }));
+      } catch { /* none → 0 / [] */ }
+
+      // Streak — current consecutive-day streak.
+      let streak = 0;
+      try {
+        const [s] = await db
+          .select({ streak: learnerStreaks.currentStreak })
+          .from(learnerStreaks)
+          .where(eq(learnerStreaks.learnerId, id))
+          .limit(1);
+        streak = Number(s?.streak ?? 0);
+      } catch { /* none → 0 */ }
+
+      // Brain Clone summary — stage / approval from the learner's brain profile.
+      let summary = "Brain Clone profile is being assembled for this learner.";
+      try {
+        const [bp] = await db
+          .select({ stage: learnerBrainProfiles.cloneStage, status: learnerBrainProfiles.approvalStatus, rev: learnerBrainProfiles.revision })
+          .from(learnerBrainProfiles)
+          .where(eq(learnerBrainProfiles.learnerId, id))
+          .limit(1);
+        if (bp) {
+          summary = `Living model of how ${row.name} learns best — clone stage ${bp.stage ?? "developing"}` +
+            `${bp.status ? `, ${String(bp.status).toLowerCase()}` : ""} (revision ${bp.rev ?? 1}).`;
+        }
+      } catch { /* none → default */ }
+
+      // IEP goals.
+      let goals: { area: string; description: string; progress: number; status: string }[] = [];
+      try {
+        const rows = await db
+          .select({
+            domain: iepGoals.domain,
+            goalText: iepGoals.goalText,
+            progress: iepGoals.currentProgress,
+            status: iepGoals.status,
+          })
+          .from(iepGoals)
+          .where(eq(iepGoals.learnerId, id))
+          .limit(50);
+        goals = (rows as any[]).map((g) => {
+          const p = pct(Number(g.progress ?? 0));
+          const st = String(g.status ?? "active").toLowerCase();
+          const status = st.includes("complete") || p >= 80 ? "on track" : p >= 40 ? "needs support" : "behind";
+          return { area: String(g.domain || "Goal"), description: String(g.goalText || ""), progress: p, status };
+        });
+      } catch { /* none → [] */ }
+
+      return {
+        id: row.id,
+        displayName: row.name,
+        grade: row.gradeLevel ?? "Ungraded",
+        functioningLevel,
+        tenantName,
+        brainClone: { mastery, engagement, streak, summary },
+        tutors,
+        iepGoals: goals,
+      };
+    },
+  );
+
+  // Platform notifications feed for the control-plane bell. Derived from live
+  // signals — open security incidents + recent high-risk audit events — mapped
+  // into the notification envelope the shell renders. Read-only; "mark read" is
+  // client-local until a per-operator read-state store is added.
+  app.get(
+    "/api/admin-svc/notifications",
+    { preHandler: requireAdmin },
+    async () => {
+      const out: { id: string; tone: "danger" | "warn" | "info" | "ok"; title: string; meta: string; read: boolean }[] = [];
+      try {
+        const incidents = await db
+          .select({ id: securityIncidents.id, title: securityIncidents.title, severity: securityIncidents.severity, status: securityIncidents.status, detectedAt: securityIncidents.detectedAt })
+          .from(securityIncidents)
+          .orderBy(desc(securityIncidents.detectedAt))
+          .limit(6);
+        for (const i of incidents as any[]) {
+          const st = String(i.status).toLowerCase();
+          if (st.includes("resolv") || st.includes("post_mortem")) continue;
+          const sev = String(i.severity).toLowerCase();
+          out.push({
+            id: `inc_${i.id}`,
+            tone: sev === "sev1" || sev === "sev2" || sev === "critical" || sev === "high" ? "danger" : "warn",
+            title: `Security incident — ${i.title}`,
+            meta: `${i.severity} · security`,
+            read: false,
+          });
+        }
+      } catch { /* table absent → skip */ }
+      try {
+        const events = await db
+          .select({ id: adminAuditLog.id, action: adminAuditLog.action, actorEmail: adminAuditLog.actorEmail, resourceType: adminAuditLog.resourceType, createdAt: adminAuditLog.createdAt })
+          .from(adminAuditLog)
+          .orderBy(desc(adminAuditLog.createdAt))
+          .limit(8);
+        for (const e of events as any[]) {
+          const action = String(e.action);
+          const risky = /suspend|delete|impersonat|reactivate|feature_flag|reset/i.test(action);
+          out.push({
+            id: `aud_${e.id}`,
+            tone: risky ? "warn" : "info",
+            title: `${action} · ${e.resourceType ?? "platform"}`,
+            meta: `${e.actorEmail ?? "system"} · audit`,
+            read: true,
+          });
+        }
+      } catch { /* table absent → skip */ }
+      return { notifications: out.slice(0, 12) };
+    },
+  );
+
+  // Per-operator notification preferences (channel matrix per category). The
+  // catalog of categories is owned server-side; GET merges the operator's stored
+  // choices over the defaults so the list is always complete. PUT upserts.
+  const NOTIF_CATEGORIES: { key: string; label: string; email: boolean; inApp: boolean }[] = [
+    { key: "security_alerts", label: "Security alerts", email: true, inApp: true },
+    { key: "incident_updates", label: "Incident updates", email: true, inApp: true },
+    { key: "job_failures", label: "Background job failures", email: true, inApp: true },
+    { key: "billing_events", label: "Billing events", email: false, inApp: true },
+    { key: "ai_budget", label: "AI budget warnings", email: false, inApp: true },
+  ];
+
+  app.get(
+    "/api/admin-svc/me/notification-prefs",
+    { preHandler: requireAdmin },
+    async (req: any) => {
+      const operatorId = String(req.user?.sub ?? "");
+      let stored: Record<string, { email: boolean; inApp: boolean }> = {};
+      if (operatorId) {
+        const [row] = await db
+          .select({ prefs: platformOperatorNotificationPrefs.prefs })
+          .from(platformOperatorNotificationPrefs)
+          .where(eq(platformOperatorNotificationPrefs.operatorId, operatorId))
+          .limit(1);
+        if (row?.prefs && typeof row.prefs === "object") stored = row.prefs as any;
+      }
+      return {
+        prefs: NOTIF_CATEGORIES.map((c) => ({
+          key: c.key,
+          label: c.label,
+          email: typeof stored[c.key]?.email === "boolean" ? stored[c.key].email : c.email,
+          inApp: typeof stored[c.key]?.inApp === "boolean" ? stored[c.key].inApp : c.inApp,
+        })),
+      };
+    },
+  );
+
+  app.put<{ Body: { prefs?: unknown } }>(
+    "/api/admin-svc/me/notification-prefs",
+    { preHandler: requireAdmin },
+    async (req: any, reply) => {
+      const operatorId = String(req.user?.sub ?? "");
+      if (!operatorId) return reply.status(401).send({ error: "no_operator" });
+
+      // Accept either { prefs: [{key,email,inApp}] } or { prefs: {key:{email,inApp}} }.
+      const valid = new Set(NOTIF_CATEGORIES.map((c) => c.key));
+      const incoming = (req.body ?? {}).prefs;
+      const map: Record<string, { email: boolean; inApp: boolean }> = {};
+      const rows: any[] = Array.isArray(incoming)
+        ? incoming
+        : incoming && typeof incoming === "object"
+          ? Object.entries(incoming).map(([key, v]: any) => ({ key, ...(v as object) }))
+          : [];
+      for (const r of rows) {
+        const key = String(r?.key ?? "");
+        if (!valid.has(key)) continue;
+        map[key] = { email: Boolean(r?.email), inApp: Boolean(r?.inApp) };
+      }
+
+      await db
+        .insert(platformOperatorNotificationPrefs)
+        .values({ operatorId, prefs: map, updatedAt: new Date() })
+        .onConflictDoUpdate({
+          target: platformOperatorNotificationPrefs.operatorId,
+          set: { prefs: map, updatedAt: new Date() },
+        });
+
+      await appendAudit(db, "admin_audit_log", adminAuditLog, {
+        action: "operator.notification_prefs.update",
+        actorId: operatorId,
+        actorEmail: req.user?.email ?? null,
+        actorRole: String(req.user?.role ?? "UNKNOWN"),
+        onBehalfOfId: null,
+        resourceType: "operator_notification_prefs",
+        resourceId: operatorId,
+        tenantId: null,
+        details: { keys: Object.keys(map) },
+        ipAddress: (req.headers["x-forwarded-for"] as string) || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+
+      return {
+        prefs: NOTIF_CATEGORIES.map((c) => ({
+          key: c.key,
+          label: c.label,
+          email: typeof map[c.key]?.email === "boolean" ? map[c.key].email : c.email,
+          inApp: typeof map[c.key]?.inApp === "boolean" ? map[c.key].inApp : c.inApp,
+        })),
+      };
+    },
+  );
+
+  // EdTech integrations catalog — platform-wide rollup of the rostering/SIS
+  // connections (enterprise_sis_connections) across districts: one row per
+  // vendor with the freshest connection status + last sync. Read-only; the
+  // connect/sync/disconnect mutations belong to integration-svc.
+  app.get(
+    "/api/admin-svc/integrations",
+    { preHandler: requireAdmin },
+    async () => {
+      const VENDOR_KIND: Record<string, "rostering" | "lms" | "sis" | "sso"> = {
+        clever: "rostering", classlink: "rostering",
+        google: "lms", "google_classroom": "lms", canvas: "lms", schoology: "lms",
+        powerschool: "sis", infinite_campus: "sis", skyward: "sis", aeries: "sis",
+      };
+      let rows: any[] = [];
+      try {
+        rows = await db
+          .select({ vendor: enterpriseSisConnections.vendor, status: enterpriseSisConnections.status, updatedAt: enterpriseSisConnections.updatedAt })
+          .from(enterpriseSisConnections)
+          .orderBy(desc(enterpriseSisConnections.updatedAt))
+          .limit(500);
+      } catch { rows = []; }
+
+      const byVendor = new Map<string, { status: string; updatedAt: Date | null; count: number }>();
+      for (const r of rows) {
+        const v = String(r.vendor).toLowerCase();
+        const e = byVendor.get(v);
+        if (!e) byVendor.set(v, { status: String(r.status), updatedAt: r.updatedAt ?? null, count: 1 });
+        else e.count += 1;
+      }
+      const integrations = [...byVendor.entries()].map(([vendor, e]) => {
+        const s = e.status.toLowerCase();
+        const status = s.includes("error") || s.includes("fail") ? "error" : s.includes("active") || s.includes("connect") ? "connected" : "disconnected";
+        return {
+          provider: vendor.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+          kind: VENDOR_KIND[vendor] ?? "sis",
+          status,
+          lastSync: e.updatedAt ? new Date(e.updatedAt).toISOString() : null,
+          connections: e.count,
+        };
+      });
+      return { integrations };
+    },
+  );
+
   // ── Sprint B3 — audited CSV exports (users / learners) ────────────────
   // Streams the SAME identity-backed dataset the list endpoints serve
   // (search passthrough), capped at EXPORT_ROW_CAP, with the export event
@@ -828,6 +1159,38 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         userAgent: (req.headers["user-agent"] as string) || null,
       });
       return { suspended: true, tenantId: id };
+    },
+  );
+
+  // Reactivate a suspended tenant. Platform-namespace + tenant:write + a
+  // before/after audit event. Restoring access is reversible/low-risk, so it is
+  // NOT step-up gated (unlike suspend). Mirrors the suspend handler otherwise.
+  app.post(
+    "/api/admin-svc/tenants/:id/reactivate",
+    { preHandler: (req, reply) => requirePermission(req, reply, Permission.TenantWrite) },
+    async (req: any, reply) => {
+      const id = String(req.params.id);
+      const reason = String((req.body as any)?.reason ?? "").slice(0, 500);
+      const [before] = await db.select().from(tenants).where(eq(tenants.id, id)).limit(1);
+      if (!before) return reply.status(404).send({ error: "tenant_not_found" });
+      await db
+        .update(tenants)
+        .set({ status: "active", suspendedAt: null, suspensionReason: null })
+        .where(eq(tenants.id, id));
+      await appendAudit(db, "admin_audit_log", adminAuditLog, {
+        action: "tenant.reactivate",
+        actorId: req.user?.sub ?? "unknown",
+        actorEmail: req.user?.email ?? null,
+        actorRole: String(req.user?.role ?? "UNKNOWN"),
+        onBehalfOfId: null,
+        resourceType: "tenant",
+        resourceId: id,
+        tenantId: id,
+        details: { reason, before: before.status, after: "active" },
+        ipAddress: (req.headers["x-forwarded-for"] as string) || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+      return { reactivated: true, tenantId: id };
     },
   );
 

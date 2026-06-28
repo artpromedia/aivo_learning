@@ -1,8 +1,40 @@
-import { requirePlatform } from "@/lib/auth/session";
-import { Permission } from "@aivo/security/permissions";
-import { ImpersonationConsole } from "@/components/consoles";
+import { requireConsole, mayManage } from "@/lib/auth/console";
+import { PageHeader, Button } from "@/components/primitives";
+import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
+import { getImpersonationSessions } from "@/lib/platform-api/server";
+import { ImpersonationClient } from "./ImpersonationClient";
 
-export default async function Page() {
-  await requirePlatform([Permission.PlatformRead]);
-  return <ImpersonationConsole />;
+/**
+ * /platform/impersonation — read-only audit view of impersonation sessions.
+ * Follows the tenants template: server page (auth + fetch) → StatStrip +
+ * PageHeader → client island.
+ */
+export default async function ImpersonationPage() {
+  const session = await requireConsole("impersonation");
+  const canManage = mayManage(session, "impersonation");
+  const rows = await getImpersonationSessions();
+
+  const active = rows.filter((r) => r.status === "active").length;
+  const ended = rows.filter((r) => r.status === "ended").length;
+  const today = new Date().toISOString().slice(0, 10);
+  const todayCount = rows.filter((r) => r.startedAt.slice(0, 10) === today).length;
+
+  return (
+    <>
+      <PageHeader
+        title="Impersonation"
+        subtitle="Step-up gated. Every session is audited."
+        actions={canManage ? <Button>Start session</Button> : <ReadOnlyPill />}
+      />
+      <StatStrip
+        items={[
+          { label: "Sessions", value: String(rows.length), foot: "across the platform" },
+          { label: "Active", value: String(active), tone: "warn" },
+          { label: "Ended", value: String(ended), tone: "neutral" },
+          { label: "Today", value: String(todayCount), tone: "info" },
+        ]}
+      />
+      <ImpersonationClient rows={rows} canManage={canManage} />
+    </>
+  );
 }

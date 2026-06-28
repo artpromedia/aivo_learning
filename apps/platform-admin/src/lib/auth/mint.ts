@@ -80,3 +80,27 @@ export async function mintPlatformServiceToken(session: PlatformSession): Promis
     .setIssuer("aivo:identity-svc")
     .sign(key);
 }
+
+/**
+ * Mint a short-lived (5-minute), single-purpose step-up grant for a high-risk
+ * operation. The token carries the verified actor, the step-up `scope`, and the
+ * specific `action` it was issued for — the backend (admin-svc / identity-svc)
+ * verifies BOTH the signature and that the scope/action match the operation
+ * before allowing the mutation. The frontend never trusts a client-asserted
+ * step-up; this token is only minted AFTER a fresh factor is verified upstream.
+ * Returns null when no signing key is configured.
+ */
+export async function mintStepUpToken(
+  userId: string,
+  scope: string,
+  action: string,
+): Promise<string | null> {
+  const key = await loadPrivateKey();
+  if (!key) return null;
+  return new jose.SignJWT({ sub: userId, scope, action, purpose: "step-up" })
+    .setProtectedHeader({ alg: "RS256" })
+    .setIssuedAt()
+    .setExpirationTime("5m")
+    .setIssuer("aivo:identity-svc")
+    .sign(key);
+}

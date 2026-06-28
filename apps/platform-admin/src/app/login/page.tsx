@@ -1,42 +1,31 @@
 import { redirect } from "next/navigation";
-import { PlatformLoginForm } from "@/components/auth/PlatformLoginForm";
 import { getCurrentPlatformUser } from "@/lib/auth/session";
-import { InternalUseBanner } from "@/components/shell/InternalUseBanner";
+import { AuthBrandPanel } from "./AuthBrandPanel";
+import { SignInForm } from "./SignInForm";
 
-export default async function LoginPage() {
+/**
+ * /login — split-screen sign-in. Left brand panel (dark violet glow), right
+ * white card with SSO + work email/password. The internal-use banner is
+ * mandatory. On success the API sets the session cookie and returns { next }.
+ */
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
   const user = await getCurrentPlatformUser();
   if (user) redirect("/platform");
+  const { next, error } = await searchParams;
 
   return (
-    <div className="min-h-screen bg-aivo-surface">
-      <InternalUseBanner />
-      {/* Soft AIVO purple background wash, matching the marketing sign-in style. */}
-      <main
-        className="relative mx-auto flex min-h-[calc(100vh-32px)] max-w-md flex-col justify-center px-6"
-      >
-        <div className="rounded-3xl border border-plane-200 bg-white p-10 shadow-lg">
-          <div className="mb-7 flex items-center gap-3">
-            <span
-              aria-hidden
-              className="flex h-11 w-11 items-center justify-center rounded-2xl bg-aivo-primary text-base font-bold text-white shadow-purple"
-            >
-              A
-            </span>
-            <div>
-              <div className="font-heading text-xl font-semibold leading-tight text-ink">
-                AIVO Platform Admin
-              </div>
-              <div className="text-xs uppercase tracking-wider text-slate-500">
-                Internal control plane sign-in
-              </div>
-            </div>
-          </div>
-          <PlatformLoginForm />
+    <div className="flex min-h-screen bg-plane-100">
+      <AuthBrandPanel />
+      <div className="relative flex min-w-0 flex-1 flex-col bg-plane-100">
+        <div className="flex shrink-0 items-center gap-2 bg-internal px-5 py-[7px] text-[11.5px] font-bold text-white">
+          <span className="opacity-95">Authorized AIVO platform staff only · access is monitored and audited</span>
         </div>
-        <p className="mt-6 text-center text-xs text-slate-500">
-          Trouble signing in? Contact <span className="font-medium text-slate-700">platform-ops@aivolearning.com</span>.
-        </p>
-      </main>
+        <div className="flex flex-1 items-center justify-center px-6 py-10">
+          <div className="w-full max-w-[412px]">
+            <SignInForm next={next} initialError={error} />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

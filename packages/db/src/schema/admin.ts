@@ -57,6 +57,19 @@ export const platformConfig = pgTable("platform_config", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+/**
+ * Per-operator notification preferences for the internal Platform Admin control
+ * plane (admin.aivolearning.com). Keyed by the operator's user id; `prefs` is a
+ * channel matrix per notification category — `{ [key]: { email, inApp } }`.
+ * Platform operators are not tenant-bound, so this is intentionally NOT the
+ * school-scoped `admin_notification_prefs` table.
+ */
+export const platformOperatorNotificationPrefs = pgTable("platform_operator_notification_prefs", {
+  operatorId: uuid("operator_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  prefs: jsonb("prefs").$type<Record<string, { email: boolean; inApp: boolean }>>().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 export const dataRequests = pgTable("data_requests", {
   id: uuid("id").defaultRandom().primaryKey(),
   type: varchar("type", { length: 50 }).notNull(),

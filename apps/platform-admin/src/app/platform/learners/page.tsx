@@ -1,0 +1,38 @@
+import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
+import { PageHeader } from "@/components/primitives";
+import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
+import { getLearners } from "@/lib/platform-api/server";
+import { LearnersClient } from "./LearnersClient";
+
+/**
+ * /platform/learners — cross-tenant directory (minimised PII). Opening a profile
+ * performs an audited, field-scoped read; the record is read-only except via the
+ * gated, step-up impersonation flow (super-admin only).
+ */
+export default async function LearnersPage() {
+  const session = await requireConsole("learners");
+  const canImpersonate = mayManage(session, "learners");
+  const learners = await getLearners();
+
+  const review = learners.filter((l) => l.status === "review").length;
+  const lv45 = learners.filter((l) => l.level >= 4).length;
+
+  return (
+    <>
+      <PageHeader
+        title="Learners"
+        subtitle="Cross-tenant learner directory. PII is FERPA/COPPA Tier-1 — minimised here, field-scoped and audited on view."
+        actions={<ReadOnlyPill />}
+      />
+      <StatStrip
+        items={[
+          { label: "Learners", value: learners.length.toLocaleString() },
+          { label: "Needs review", value: String(review), tone: review ? "warn" : "ok" },
+          { label: "Level 4–5", value: String(lv45), tone: "info" },
+          { label: "Tenants", value: String(new Set(learners.map((l) => l.tenant)).size) },
+        ]}
+      />
+      <LearnersClient rows={learners} canImpersonate={canImpersonate} operator={operatorOf(session)} />
+    </>
+  );
+}
