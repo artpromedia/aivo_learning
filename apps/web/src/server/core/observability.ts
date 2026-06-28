@@ -39,3 +39,40 @@ export function getMetrics(): Metrics & { avgLatencyMs: number; errorRate: numbe
 export function _resetMetrics(): void {
   metrics.requests = 0; metrics.byStatus = {}; metrics.totalLatencyMs = 0; metrics.errors = 0;
 }
+
+/**
+ * LLM-generation metrics (PRD gap C — AI/LLM observability). A counter of generations plus
+ * cost/latency histograms (here, sum + count so an average is queryable — same lightweight
+ * Counter/Histogram shape the request metrics above use). Fed by brain/llmTrace.recordLlmTrace;
+ * surfaced via getLlmMetrics on /api/health.
+ */
+interface LlmMetrics {
+  generations: number;
+  groundedGenerations: number; // deterministic-fallback turns (no model spend)
+  byModel: Record<string, number>;
+  totalCostUsd: number;
+  totalLatencyMs: number;
+}
+const llmMetrics: LlmMetrics = { generations: 0, groundedGenerations: 0, byModel: {}, totalCostUsd: 0, totalLatencyMs: 0 };
+
+/** Record one LLM generation's cost/latency. Called best-effort from recordLlmTrace. */
+export function bumpLlmMetrics(s: { costUsd: number; latencyMs: number; model: string; grounded: boolean }): void {
+  llmMetrics.generations += 1;
+  if (s.grounded) llmMetrics.groundedGenerations += 1;
+  llmMetrics.byModel[s.model] = (llmMetrics.byModel[s.model] ?? 0) + 1;
+  llmMetrics.totalCostUsd += Math.max(0, s.costUsd) || 0;
+  llmMetrics.totalLatencyMs += Math.max(0, s.latencyMs) || 0;
+}
+
+export function getLlmMetrics(): LlmMetrics & { avgCostUsd: number; avgLatencyMs: number } {
+  return {
+    ...llmMetrics,
+    totalCostUsd: Math.round(llmMetrics.totalCostUsd * 1e6) / 1e6,
+    avgCostUsd: llmMetrics.generations > 0 ? Math.round((llmMetrics.totalCostUsd / llmMetrics.generations) * 1e6) / 1e6 : 0,
+    avgLatencyMs: llmMetrics.generations > 0 ? Math.round((llmMetrics.totalLatencyMs / llmMetrics.generations) * 100) / 100 : 0,
+  };
+}
+
+export function _resetLlmMetrics(): void {
+  llmMetrics.generations = 0; llmMetrics.groundedGenerations = 0; llmMetrics.byModel = {}; llmMetrics.totalCostUsd = 0; llmMetrics.totalLatencyMs = 0;
+}

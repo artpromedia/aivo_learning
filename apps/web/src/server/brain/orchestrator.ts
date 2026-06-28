@@ -120,7 +120,7 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
     const adapter = await resolveAdapter(db, input.tenantId, input.learnerId).catch(() => null);
     if (adapter || hasModelAccess()) {
       const cachedContext = adapter ? undefined : (await getLearnerContext(db, input.tenantId, input.learnerId).catch(() => ({ cachedPrefix: "" }))).cachedPrefix;
-      const g = await generate({ system: personaSystem, prompt: situationPrompt, maxTokens: 80, fallback: canned, cachedContext, adapter: adapter ?? undefined });
+      const g = await generate({ system: personaSystem, prompt: situationPrompt, maxTokens: 80, fallback: canned, cachedContext, adapter: adapter ?? undefined, tenantId: input.tenantId, learnerId: input.learnerId });
       utterance = g.text;
       rung = g.grounded ? "deterministic" : "full";
       genModel = g.model;

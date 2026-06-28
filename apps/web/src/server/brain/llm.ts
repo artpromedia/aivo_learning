@@ -10,6 +10,9 @@
  * Every learner-bound generation is screened by guardrails.ts upstream — this layer only produces
  * candidate text.
  */
+import { recordLlmTrace, estimateCostUsd } from "./llmTrace";
+import { checkBudget, addSpend, BudgetExceeded } from "./llmBudget";
+
 const MODEL = process.env.ANTHROPIC_MODEL ?? "claude-opus-4-8";
 
 export interface GenerateInput {
@@ -29,6 +32,13 @@ export interface GenerateInput {
    * the student in its weights, so the big cached profile prefix is not sent on this path.
    */
   adapter?: { servingUrl: string; model: string; apiKey?: string };
+  /**
+   * Observability context (PRD gap C). When `tenantId` is set, generation is budget-checked before a
+   * paid Anthropic call and every turn (including the deterministic fallback) records a cost/latency
+   * trace + ledger entry. Omitted for internal/system calls — those skip the budget cap and trace.
+   */
+  tenantId?: string;
+  learnerId?: string;
 }
 
 export interface GenerateResult {
@@ -101,38 +111,121 @@ async function generateViaAdapter(input: GenerateInput): Promise<GenerateResult 
   return text ? { text, model: a.model, grounded: false } : null;
 }
 
+/**
+ * Best-effort observability: emit a trace and (for a real cost) add to the tenant ledger. Wrapped so
+ * a logging/ledger failure NEVER breaks generation. No-op when there is no tenant context.
+ */
+function observe(
+  input: GenerateInput,
+  args: { model: string; promptTokens: number; completionTokens: number; latencyMs: number; grounded: boolean; cacheHit: boolean },
+): void {
+  if (!input.tenantId) return;
+  try {
+    const trace = recordLlmTrace({
+      model: args.model,
+      promptTokens: args.promptTokens,
+      completionTokens: args.completionTokens,
+      latencyMs: args.latencyMs,
+      grounded: args.grounded,
+      cacheHit: args.cacheHit,
+      tenantId: input.tenantId,
+      learnerId: input.learnerId,
+    });
+    if (trace.costUsd > 0) addSpend(input.tenantId, trace.costUsd);
+  } catch (err) {
+    console.error("[brain/llm] trace/ledger failed (ignored):", err);
+  }
+}
+
 export async function generate(input: GenerateInput): Promise<GenerateResult> {
+  // Pre-flight budget cap (PRD gap C): if the tenant has already burned its daily cap, fail fast
+  // BEFORE spending more money on a paid call. Only paid tiers (adapter/Claude) are gated — the
+  // deterministic fallback below costs nothing and must still run with no key. A non-BudgetExceeded
+  // error in the check is swallowed (best-effort) so a ledger bug can't break generation.
+  const paidPathPossible = Boolean(input.adapter) || hasModelAccess();
+  if (input.tenantId && paidPathPossible) {
+    try {
+      checkBudget(input.tenantId);
+    } catch (err) {
+      if (err instanceof BudgetExceeded) throw err;
+      console.error("[brain/llm] budget check failed (ignored):", err);
+    }
+  }
+
   // Tier 1 — per-student LoRA adapter (open model). Falls through on any error.
   if (input.adapter) {
+    const t0 = Date.now();
     try {
       const r = await generateViaAdapter(input);
-      if (r) return r;
+      if (r) {
+        // Adapter serving is OpenAI-compatible; usage isn't surfaced here, so estimate from text
+        // length (no per-token bill on our own infra — cost stays 0 via the price table mapping,
+        // but we still record latency + a token estimate for observability).
+        observe(input, {
+          model: r.model,
+          promptTokens: approxTokens(input.system) + approxTokens(input.prompt) + approxTokens(input.cachedContext),
+          completionTokens: approxTokens(r.text),
+          latencyMs: Date.now() - t0,
+          grounded: false,
+          cacheHit: false,
+        });
+        return r;
+      }
     } catch (err) {
       console.error("[brain/llm] adapter generation failed, falling back:", err);
     }
   }
   // Tier 2 — Claude + per-student context (default).
   if (hasModelAccess()) {
+    const t0 = Date.now();
     try {
       const { default: Anthropic } = await import("@anthropic-ai/sdk");
       const client = new Anthropic();
       const res = await client.messages.create(buildMessageRequest(input));
-      // Cache-hit telemetry (best-effort): confirms the per-learner prefix is being reused.
-      const u = res.usage as { cache_read_input_tokens?: number; cache_creation_input_tokens?: number } | undefined;
-      if (u && (u.cache_read_input_tokens || u.cache_creation_input_tokens)) {
-        console.debug(`[brain/llm] cache read=${u.cache_read_input_tokens ?? 0} write=${u.cache_creation_input_tokens ?? 0}`);
+      // Real token usage from the SDK response drives cost. Cached-prefix reads count as input.
+      const u = res.usage as
+        | { input_tokens?: number; output_tokens?: number; cache_read_input_tokens?: number; cache_creation_input_tokens?: number }
+        | undefined;
+      const cacheRead = u?.cache_read_input_tokens ?? 0;
+      const cacheWrite = u?.cache_creation_input_tokens ?? 0;
+      if (cacheRead || cacheWrite) {
+        console.debug(`[brain/llm] cache read=${cacheRead} write=${cacheWrite}`);
       }
       const text = res.content
         .map((b) => (b.type === "text" ? b.text : ""))
         .join("")
         .trim();
+      observe(input, {
+        model: MODEL,
+        promptTokens: (u?.input_tokens ?? 0) + cacheRead + cacheWrite,
+        completionTokens: u?.output_tokens ?? 0,
+        latencyMs: Date.now() - t0,
+        grounded: false,
+        cacheHit: cacheRead > 0,
+      });
       return { text: text || input.fallback, model: MODEL, grounded: false };
     } catch (err) {
       console.error("[brain/llm] generation failed, using fallback:", err);
     }
   }
-  // Tier 3 — deterministic, grounded fallback.
+  // Tier 3 — deterministic, grounded fallback. Always available (no key). Cost is 0; we still trace.
+  observe(input, {
+    model: "deterministic",
+    promptTokens: 0,
+    completionTokens: 0,
+    latencyMs: 0,
+    grounded: true,
+    cacheHit: false,
+  });
   return { text: input.fallback, model: "deterministic", grounded: true };
 }
+
+/** Rough token estimate (~4 chars/token) for paths where the provider doesn't surface usage. */
+function approxTokens(text?: string): number {
+  if (!text) return 0;
+  return Math.ceil(text.length / 4);
+}
+
+export { BudgetExceeded, estimateCostUsd };
 
 export const brainModelName = () => (hasModelAccess() ? MODEL : "deterministic");
