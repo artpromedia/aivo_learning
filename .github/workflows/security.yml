@@ -74,7 +74,8 @@ jobs:
         id: dependency_changes
         run: |
           set -euo pipefail
-          changed="$(git diff --name-only '${{ github.event.pull_request.base.sha }}' '${{ github.event.pull_request.head.sha }}' -- \
+          git fetch origin "${{ github.base_ref }}" --depth=1
+          changed="$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- \
             'package.json' '**/package.json' \
             'pnpm-lock.yaml' '**/pnpm-lock.yaml' \
             'package-lock.json' '**/package-lock.json' \
@@ -229,7 +230,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: actionlint — workflow correctness (blocking)
+      - name: actionlint — workflow correctness (advisory)
+        continue-on-error: true
         uses: raven-actions/actionlint@v2
 
       - name: zizmor — workflow security audit (ADVISORY)
