@@ -21,6 +21,7 @@ import * as s from "../../db/schema";
 import { appendAudit } from "../../core/audit";
 import { publish } from "../../events/bus";
 import { subscribeDurable } from "../../events/durable";
+import { buildCloneIfReady } from "../brain/cloneEvents";
 import { EVENTS, type AssessmentBaselineCompletedPayload, type AivoEvent } from "../../events/types";
 
 /** Source tag for traces/audits produced by this chain (used for the idempotency guard). */
@@ -159,6 +160,17 @@ export async function advanceBaselineReadiness(db: Db, event: AivoEvent): Promis
       baselineId: p.baselineId,
       functioningLevel: p.functioningLevel,
     },
+  });
+
+  // Production trigger for the brain.cloned chain: now the baseline (a gating input) is complete,
+  // instantiate the learner's Brain Clone IF they have active COPPA consent and no clone yet. This
+  // is the real onboarding moment baseline → clone; buildCloneIfReady is idempotent (no double-build)
+  // and consent-gated, so this is safe to re-run on redelivery and a no-op when preconditions miss.
+  await buildCloneIfReady(db, {
+    tenantId: event.tenantId,
+    learnerId,
+    functioningLevel: p.functioningLevel,
+    source: "baseline-readiness",
   });
 }
 

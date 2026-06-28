@@ -52,6 +52,57 @@ export interface BrainCloneCreated {
   approvalStatus: string;
 }
 
+export interface BuildCloneIfReadyInput {
+  tenantId: string;
+  learnerId: string;
+  functioningLevel?: string;
+  masteryLevels?: Record<string, number>;
+  source?: string;
+}
+
+/**
+ * The PRODUCTION trigger for clone instantiation. Called from the discovery-baseline completion flow
+ * (services/assessment/baselineEvents.ts) — the real onboarding moment a learner becomes eligible for
+ * a Brain Clone. It is the only production caller of createBrainClone, and it instantiates AT MOST one
+ * clone per learner, gated by two hard preconditions:
+ *
+ *   1. No brain_states row exists yet for the learner (idempotent — a redelivered baseline event, a
+ *      re-submitted baseline, or a clone already built by another path never double-builds).
+ *   2. An ACTIVE COPPA consent exists for the learner (db/schema/compliance.ts#consents). Per repo
+ *      policy "no child-facing AI may run without an active consent" — so we never instantiate a
+ *      Brain for a child before a guardian has consented. (The clone is still born
+ *      pending_parent_review and cannot teach until separately approved.)
+ *
+ * Returns the created clone, or null when a precondition is not met (the common, non-error case).
+ */
+export async function buildCloneIfReady(db: Db, input: BuildCloneIfReadyInput): Promise<BrainCloneCreated | null> {
+  const [existing] = await db
+    .select({ id: s.brainStates.id })
+    .from(s.brainStates)
+    .where(and(eq(s.brainStates.tenantId, input.tenantId), eq(s.brainStates.learnerId, input.learnerId)));
+  if (existing) return null; // already has a Brain — never double-build
+
+  const [consent] = await db
+    .select({ id: s.consents.id })
+    .from(s.consents)
+    .where(
+      and(
+        eq(s.consents.tenantId, input.tenantId),
+        eq(s.consents.learnerId, input.learnerId),
+        eq(s.consents.status, "active"),
+      ),
+    );
+  if (!consent) return null; // COPPA gate: no active consent → do not instantiate a child's Brain
+
+  return createBrainClone(db, {
+    tenantId: input.tenantId,
+    learnerId: input.learnerId,
+    functioningLevel: input.functioningLevel,
+    masteryLevels: input.masteryLevels,
+    source: input.source ?? "baseline-readiness",
+  });
+}
+
 /**
  * Instantiate a per-learner Brain Clone (pre parent-review). Inserts the durable brain_states row,
  * writes the append-only `initial_clone` snapshot, audits the instantiation (FERPA), and publishes

@@ -154,3 +154,52 @@ describe("assessment.baseline.completed chain", () => {
     expect(offsets).toHaveLength(1);
   });
 });
+
+describe("assessment.baseline.completed → brain.cloned (production trigger)", () => {
+  async function clones() {
+    return db
+      .select()
+      .from(s.brainStates)
+      .where(and(eq(s.brainStates.tenantId, T), eq(s.brainStates.learnerId, LEARNER)));
+  }
+  async function brainClonedEvents() {
+    return db
+      .select()
+      .from(s.eventLog)
+      .where(and(eq(s.eventLog.tenantId, T), eq(s.eventLog.type, EVENTS.BRAIN_CLONED)));
+  }
+
+  it("does NOT instantiate a clone when the learner has no active consent (COPPA gate)", async () => {
+    registerBaselineCompletedConsumer();
+    await publishBaselineCompleted(db, { ...PAYLOAD });
+    expect(await clones()).toHaveLength(0);
+    expect(await brainClonedEvents()).toHaveLength(0);
+  });
+
+  it("instantiates exactly one clone + publishes brain.cloned when consent is active", async () => {
+    await db
+      .insert(s.consents)
+      .values({ tenantId: T, learnerId: LEARNER, guardianId: "guardian-1", status: "active" });
+    registerBaselineCompletedConsumer();
+
+    const event = await publishBaselineCompleted(db, { ...PAYLOAD });
+
+    const created = await clones();
+    expect(created).toHaveLength(1);
+    expect(created[0].approvalStatus).toBe("pending_parent_review"); // born gated, cannot teach yet
+    expect(created[0].functioningLevel).toBe("ADVANCED");
+
+    const cloned = await brainClonedEvents();
+    expect(cloned).toHaveLength(1);
+    expect((cloned[0].payload as { brainStateId?: string }).brainStateId).toBe(created[0].id);
+
+    // Idempotent: redelivering the same baseline event must NOT build a second clone.
+    await dispatchLocal(db, event as unknown as AivoEvent);
+    expect(await clones()).toHaveLength(1);
+    expect(await brainClonedEvents()).toHaveLength(1);
+
+    // And a brand-new baseline completion (distinct event) still won't double-build (clone exists).
+    await publishBaselineCompleted(db, { ...PAYLOAD });
+    expect(await clones()).toHaveLength(1);
+  });
+});
