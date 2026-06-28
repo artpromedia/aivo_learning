@@ -16,6 +16,7 @@ import { moveMastery, masteryLevel } from "./pedagogy";
 import { tutorForSubject, type FunctioningLevel, type AgentTool } from "./tutors";
 import { planNextStep, type Observation, type SessionGoal } from "./planner";
 import { generate, hasModelAccess } from "./llm";
+import { applyContentQualityGate } from "./contentQualityGate";
 import { screen } from "./guardrails";
 import { effectiveLocale, buildLanguageDirective, isLanguageMismatch, LANGUAGE_NAMES, type LanguageProfile } from "./language";
 import { cannedUtterance } from "./canned";
@@ -130,6 +131,24 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
       if (!g.grounded && isLanguageMismatch(utterance, locale)) {
         utterance = canned;
         rung = "deterministic";
+        genSource = "deterministic";
+      }
+      // Content-quality gate (gap C): model output must clear the deterministic bar (no PII,
+      // template/placeholder leak, empty/truncation) before it reaches a learner. On failure the
+      // gate publishes content.quality.failed and we serve the grounded canned line — never the bad text.
+      if (genSource === "model") {
+        const gate = await applyContentQualityGate(db, {
+          text: utterance,
+          ctx: { functioningLevel: level },
+          tenantId: input.tenantId,
+          learnerId: input.learnerId,
+          source: "tutor_turn",
+        });
+        if (!gate.passed) {
+          utterance = canned;
+          rung = "deterministic";
+          genSource = "deterministic";
+        }
       }
     }
   }

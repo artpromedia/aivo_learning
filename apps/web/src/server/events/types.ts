@@ -35,6 +35,9 @@ export const EVENTS = {
   HOMEWORK_SESSION_COMPLETED: "homework.session.completed",
   TUTOR_ADDON_ACTIVATED: "tutor.addon.activated",
   TUTOR_ADDON_DEACTIVATED: "tutor.addon.deactivated",
+  // Emitted when model-generated content fails the deterministic quality gate (gap C). The unsafe
+  // content is NEVER served — generation falls back to grounded/canned content; this records why.
+  CONTENT_QUALITY_FAILED: "content.quality.failed",
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];
@@ -98,4 +101,14 @@ export interface TutorAddonLifecyclePayload {
   tier: string;
   effectiveAt: string;
   gracePeriodEndsAt?: string | null;
+}
+/** content.quality.failed — model output rejected by the quality gate; never includes the text/PII. */
+export interface ContentQualityFailedPayload {
+  learnerId?: string;
+  /** Where the content came from (e.g. "tutor_turn"). */
+  source: string;
+  /** 0..1 quality score that fell below threshold. */
+  score: number;
+  /** The failing dimensions (e.g. "pii", "placeholder", "readability") — no raw text. */
+  dimensions: string[];
 }
