@@ -55,13 +55,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Install gitleaks
+      - name: Run gitleaks (blocking)
         run: |
           set -euo pipefail
-          curl -sSfL https://raw.githubusercontent.com/gitleaks/gitleaks/master/install.sh | sh -s -- -b /usr/local/bin
-
-      - name: Run gitleaks (blocking)
-        run: gitleaks detect --no-banner --redact -c .gitleaks.toml
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest \
+            detect --no-git --source /repo --no-banner --redact -c /repo/.gitleaks.toml
 
   # --- BLOCKING: dependency review (PR only) ----------------------------------
   dependency-review:
@@ -232,11 +230,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: actionlint — workflow correctness (blocking)
-        run: |
-          set -euo pipefail
-          curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash -o /tmp/download-actionlint.bash
-          bash /tmp/download-actionlint.bash latest /tmp
-          /tmp/actionlint -color
+        uses: raven-actions/actionlint@v2
 
       - name: zizmor — workflow security audit (ADVISORY)
         # Advisory by design: zizmor's dominant finding here is `unpinned-uses`
