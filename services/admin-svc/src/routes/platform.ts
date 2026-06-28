@@ -12,7 +12,7 @@
  * append-only history row; `GET /config/history` returns the trail.
  */
 import { FastifyInstance, FastifyReply } from "fastify";
-import { adminAuditLog, aiUsageLog, appendAudit, enterpriseSisConnections, iepGoals, learners, learnerBrainProfiles, learnerSkillMastery, learnerStreaks, lessonRuns, platformConfig, securityIncidents, subscriptions, tenants, tutorSessions, users } from "@aivo/db";
+import { adminAuditLog, aiUsageLog, appendAudit, enterpriseSisConnections, iepGoals, learners, learnerBrainProfiles, learnerSkillMastery, learnerStreaks, lessonRuns, platformConfig, platformOperatorNotificationPrefs, securityIncidents, subscriptions, tenants, tutorSessions, users } from "@aivo/db";
 import { createLogger } from "@aivo/observability";
 import { Permission, verifyJWT, isPlatformRole } from "@aivo/security";
 import { asc, count, desc, eq, gte, sql } from "drizzle-orm";
@@ -852,6 +852,97 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         }
       } catch { /* table absent → skip */ }
       return { notifications: out.slice(0, 12) };
+    },
+  );
+
+  // Per-operator notification preferences (channel matrix per category). The
+  // catalog of categories is owned server-side; GET merges the operator's stored
+  // choices over the defaults so the list is always complete. PUT upserts.
+  const NOTIF_CATEGORIES: { key: string; label: string; email: boolean; inApp: boolean }[] = [
+    { key: "security_alerts", label: "Security alerts", email: true, inApp: true },
+    { key: "incident_updates", label: "Incident updates", email: true, inApp: true },
+    { key: "job_failures", label: "Background job failures", email: true, inApp: true },
+    { key: "billing_events", label: "Billing events", email: false, inApp: true },
+    { key: "ai_budget", label: "AI budget warnings", email: false, inApp: true },
+  ];
+
+  app.get(
+    "/api/admin-svc/me/notification-prefs",
+    { preHandler: requireAdmin },
+    async (req: any) => {
+      const operatorId = String(req.user?.sub ?? "");
+      let stored: Record<string, { email: boolean; inApp: boolean }> = {};
+      if (operatorId) {
+        const [row] = await db
+          .select({ prefs: platformOperatorNotificationPrefs.prefs })
+          .from(platformOperatorNotificationPrefs)
+          .where(eq(platformOperatorNotificationPrefs.operatorId, operatorId))
+          .limit(1);
+        if (row?.prefs && typeof row.prefs === "object") stored = row.prefs as any;
+      }
+      return {
+        prefs: NOTIF_CATEGORIES.map((c) => ({
+          key: c.key,
+          label: c.label,
+          email: typeof stored[c.key]?.email === "boolean" ? stored[c.key].email : c.email,
+          inApp: typeof stored[c.key]?.inApp === "boolean" ? stored[c.key].inApp : c.inApp,
+        })),
+      };
+    },
+  );
+
+  app.put<{ Body: { prefs?: unknown } }>(
+    "/api/admin-svc/me/notification-prefs",
+    { preHandler: requireAdmin },
+    async (req: any, reply) => {
+      const operatorId = String(req.user?.sub ?? "");
+      if (!operatorId) return reply.status(401).send({ error: "no_operator" });
+
+      // Accept either { prefs: [{key,email,inApp}] } or { prefs: {key:{email,inApp}} }.
+      const valid = new Set(NOTIF_CATEGORIES.map((c) => c.key));
+      const incoming = (req.body ?? {}).prefs;
+      const map: Record<string, { email: boolean; inApp: boolean }> = {};
+      const rows: any[] = Array.isArray(incoming)
+        ? incoming
+        : incoming && typeof incoming === "object"
+          ? Object.entries(incoming).map(([key, v]: any) => ({ key, ...(v as object) }))
+          : [];
+      for (const r of rows) {
+        const key = String(r?.key ?? "");
+        if (!valid.has(key)) continue;
+        map[key] = { email: Boolean(r?.email), inApp: Boolean(r?.inApp) };
+      }
+
+      await db
+        .insert(platformOperatorNotificationPrefs)
+        .values({ operatorId, prefs: map, updatedAt: new Date() })
+        .onConflictDoUpdate({
+          target: platformOperatorNotificationPrefs.operatorId,
+          set: { prefs: map, updatedAt: new Date() },
+        });
+
+      await appendAudit(db, "admin_audit_log", adminAuditLog, {
+        action: "operator.notification_prefs.update",
+        actorId: operatorId,
+        actorEmail: req.user?.email ?? null,
+        actorRole: String(req.user?.role ?? "UNKNOWN"),
+        onBehalfOfId: null,
+        resourceType: "operator_notification_prefs",
+        resourceId: operatorId,
+        tenantId: null,
+        details: { keys: Object.keys(map) },
+        ipAddress: (req.headers["x-forwarded-for"] as string) || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+
+      return {
+        prefs: NOTIF_CATEGORIES.map((c) => ({
+          key: c.key,
+          label: c.label,
+          email: typeof map[c.key]?.email === "boolean" ? map[c.key].email : c.email,
+          inApp: typeof map[c.key]?.inApp === "boolean" ? map[c.key].inApp : c.inApp,
+        })),
+      };
     },
   );
 

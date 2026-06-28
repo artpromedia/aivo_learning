@@ -431,7 +431,7 @@ export const getIntegrations = (): Promise<IntegrationRow[]> =>
     ]);
 
 export const getNotificationPrefs = (): Promise<NotificationPref[]> =>
-  read("identity", "/api/me/notification-prefs",
+  read("admin", "/api/admin-svc/me/notification-prefs",
     (w) => A(w, "prefs", "items", "notificationPrefs").map((r: any) => ({
       key: str(r.key),
       label: str(r.label ?? r.key),

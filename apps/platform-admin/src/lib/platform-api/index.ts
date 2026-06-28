@@ -87,6 +87,8 @@ export const revokeApiKey = (id: string) =>
   bffMutate("POST", `admin/api/admin-svc/api-keys/${encodeURIComponent(id)}/revoke`, {});
 export const createWebhook = (input: { url: string; events: string }) =>
   bffMutate("POST", "admin/api/admin-svc/settings/webhooks", input);
+export const updateNotificationPrefs = (prefs: { key: string; email: boolean; inApp: boolean }[]) =>
+  bffMutate("PUT", "admin/api/admin-svc/me/notification-prefs", { prefs });
 
 // --- Collaboration limits ---------------------------------------------------
 export const getContractCollaborationLimits = (contractId: string): Promise<Result<ContractCollaborationLimits>> =>

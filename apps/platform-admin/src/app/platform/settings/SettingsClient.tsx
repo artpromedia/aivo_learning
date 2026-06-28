@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Badge, Button, Card } from "@/components/primitives";
 import { cn } from "@/lib/cn";
-import { revokeSession, createApiKey, revokeApiKey } from "@/lib/platform-api";
+import { revokeSession, createApiKey, revokeApiKey, updateNotificationPrefs } from "@/lib/platform-api";
 import type { SessionRow, ApiKeyRow, WebhookRow, IntegrationRow, NotificationPref } from "@/lib/platform-api/types";
 
 const TABS = [
@@ -137,19 +137,57 @@ export function SettingsClient({
         </Card>
       ) : null}
 
-      {tab === "notifications" ? (
-        <Card className="!p-0">
-          <SimpleTable head={["Notification", "Email", "In-app"]}>
-            {prefs.map((r) => (
-              <tr key={r.key} className="border-t border-plane-100">
-                <td className="px-5 py-3 font-semibold text-ink">{r.label}</td>
-                <td className="px-4 py-3">{r.email ? "✓" : "—"}</td>
-                <td className="px-4 py-3">{r.inApp ? "✓" : "—"}</td>
-              </tr>
-            ))}
-          </SimpleTable>
-        </Card>
-      ) : null}
+      {tab === "notifications" ? <NotificationsTab prefs={prefs} /> : null}
+    </div>
+  );
+}
+
+function NotificationsTab({ prefs }: { prefs: NotificationPref[] }) {
+  const router = useRouter();
+  const [rows, setRows] = useState<NotificationPref[]>(prefs);
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  const toggle = (key: string, channel: "email" | "inApp") => {
+    setSaved(false);
+    setRows((rs) => rs.map((r) => (r.key === key ? { ...r, [channel]: !r[channel] } : r)));
+  };
+
+  async function save() {
+    setBusy(true);
+    setSaved(false);
+    const res = await updateNotificationPrefs(rows.map((r) => ({ key: r.key, email: r.email, inApp: r.inApp })));
+    setBusy(false);
+    if (res.status === "success") {
+      setSaved(true);
+      router.refresh();
+    }
+  }
+
+  return (
+    <div>
+      <div className="mb-3 flex items-center justify-between">
+        <p className="text-xs text-slate-500">Choose how you&apos;re notified for each category. Changes are saved per operator.</p>
+        <div className="flex items-center gap-2.5">
+          {saved ? <span className="text-xs font-semibold text-emerald-600">Saved</span> : null}
+          <Button onClick={save} disabled={busy}>{busy ? "Saving…" : "Save preferences"}</Button>
+        </div>
+      </div>
+      <Card className="!p-0">
+        <SimpleTable head={["Notification", "Email", "In-app"]}>
+          {rows.map((r) => (
+            <tr key={r.key} className="border-t border-plane-100">
+              <td className="px-5 py-3 font-semibold text-ink">{r.label}</td>
+              <td className="px-4 py-3">
+                <input type="checkbox" aria-label={`${r.label} email`} checked={r.email} onChange={() => toggle(r.key, "email")} className="h-4 w-4 accent-aivo-primary" />
+              </td>
+              <td className="px-4 py-3">
+                <input type="checkbox" aria-label={`${r.label} in-app`} checked={r.inApp} onChange={() => toggle(r.key, "inApp")} className="h-4 w-4 accent-aivo-primary" />
+              </td>
+            </tr>
+          ))}
+        </SimpleTable>
+      </Card>
     </div>
   );
 }
