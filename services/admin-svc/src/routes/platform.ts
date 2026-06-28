@@ -831,6 +831,38 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     },
   );
 
+  // Reactivate a suspended tenant. Platform-namespace + tenant:write + a
+  // before/after audit event. Restoring access is reversible/low-risk, so it is
+  // NOT step-up gated (unlike suspend). Mirrors the suspend handler otherwise.
+  app.post(
+    "/api/admin-svc/tenants/:id/reactivate",
+    { preHandler: (req, reply) => requirePermission(req, reply, Permission.TenantWrite) },
+    async (req: any, reply) => {
+      const id = String(req.params.id);
+      const reason = String((req.body as any)?.reason ?? "").slice(0, 500);
+      const [before] = await db.select().from(tenants).where(eq(tenants.id, id)).limit(1);
+      if (!before) return reply.status(404).send({ error: "tenant_not_found" });
+      await db
+        .update(tenants)
+        .set({ status: "active", suspendedAt: null, suspensionReason: null })
+        .where(eq(tenants.id, id));
+      await appendAudit(db, "admin_audit_log", adminAuditLog, {
+        action: "tenant.reactivate",
+        actorId: req.user?.sub ?? "unknown",
+        actorEmail: req.user?.email ?? null,
+        actorRole: String(req.user?.role ?? "UNKNOWN"),
+        onBehalfOfId: null,
+        resourceType: "tenant",
+        resourceId: id,
+        tenantId: id,
+        details: { reason, before: before.status, after: "active" },
+        ipAddress: (req.headers["x-forwarded-for"] as string) || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+      return { reactivated: true, tenantId: id };
+    },
+  );
+
   app.get(
     "/api/admin-svc/billing/accounts",
     {

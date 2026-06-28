@@ -52,7 +52,7 @@ export const toggleFlag = (key: string, on: boolean, reason: string) =>
 export const resolveIncident = (id: string, reason: string) =>
   bffMutate("POST", `admin/api/admin-svc/security/incidents/${encodeURIComponent(id)}/resolve`, { reason });
 export const runJob = (id: string, reason?: string) =>
-  bffMutate("POST", `admin/api/admin-svc/jobs/${encodeURIComponent(id)}/run`, { reason });
+  bffMutate("POST", `admin/api/admin-svc/jobs/${encodeURIComponent(id)}/run-now`, { reason });
 
 // --- Access (operators) -----------------------------------------------------
 export const inviteOperator = (input: { email: string; role: string }) =>
