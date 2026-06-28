@@ -26,6 +26,7 @@ export type HomeworkAuditEventType =
   | "HOMEWORK_STEP_SUBMITTED"
   | "HOMEWORK_HINT_REQUESTED"
   | "HOMEWORK_SESSION_COMPLETED"
+  | "HOMEWORK_ANSWER_RECORDED"
   | "HOMEWORK_UPLOAD_RECEIVED";
 
 export interface EmitHomeworkAuditInput {

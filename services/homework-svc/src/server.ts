@@ -5,7 +5,8 @@ import { registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/ente
 import { registerObservabilityPlugin } from "@aivo/observability";
 import { registerHomeworkSessionRoutes } from "./routes/homework-sessions.js";
 import { registerUploadRoutes } from "./routes/uploads.js";
-import { defaultHomeworkOcrProvider, type HomeworkOcrProvider } from "./services/homework-ocr.js";
+import { type HomeworkOcrProvider } from "./services/homework-ocr.js";
+import { defaultOcrOrchestrator } from "./services/ocr/orchestrator.js";
 
 export interface BuildAppOptions {
   ocrProvider?: HomeworkOcrProvider;
@@ -37,6 +38,9 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   }
 
   registerHomeworkSessionRoutes(app, db);
-  registerUploadRoutes(app, options.ocrProvider ?? defaultHomeworkOcrProvider, db);
+  // Default to the multi-provider OCR orchestrator (handles text today; cloud image
+  // engines — Vision/Textract/Tesseract — register against it via env, see
+  // services/ocr/orchestrator.ts). A caller may still inject any HomeworkOcrProvider.
+  registerUploadRoutes(app, options.ocrProvider ?? defaultOcrOrchestrator, db);
   return app;
 }

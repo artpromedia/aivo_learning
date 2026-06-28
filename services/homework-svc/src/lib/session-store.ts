@@ -18,7 +18,25 @@ export interface HomeworkSessionRecord {
   adaptation?: ReturnType<typeof adaptHomeworkForProfile>;
   stepState: HomeworkStepState;
   events: Array<{ at: string; eventType: string }>;
-  problems: Array<{ id: string; prompt: string }>;
+  /**
+   * Detected/worked problems for this session. `prompt` is the OCR/extracted text;
+   * the optional per-problem outcome fields are populated as the learner works
+   * (POST /api/homework-sessions/:id/answer) and are what summarizeCompletedSession
+   * reads to produce REAL mastery signals at completion. Absent outcomes → the
+   * problem is simply not counted (honest empty, never fabricated).
+   */
+  problems: Array<{
+    id: string;
+    prompt: string;
+    /** Skill/standard id this problem maps to (drives per-skill masteryUpdates). */
+    skill?: string;
+    /** Subject override when the problem differs from the session subject. */
+    subject?: string;
+    /** Set true once the learner has submitted an answer for this problem. */
+    attempted?: boolean;
+    /** Whether the learner's final answer was correct. */
+    correct?: boolean;
+  }>;
 }
 
 export interface PersistedSession {
