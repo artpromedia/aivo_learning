@@ -357,14 +357,15 @@ export const getImpersonationSessions = (): Promise<ImpersonationRow[]> =>
 // --- Access (operator directory, identity-svc) ------------------------------
 
 export const getAccessDirectory = (): Promise<OperatorRow[]> =>
-  read("identity", "/api/platform-operators",
-    (w) => A(w, "operators", "items", "data").map((r: any) => ({
+  // identity-svc's platform-staff directory (managed internal roles).
+  read("identity", "/api/admin/staff",
+    (w) => A(w, "staff", "operators", "items").map((r: any) => ({
       id: str(r.id ?? r.userId),
       name: str(r.name ?? r.displayName ?? r.email, "Operator"),
       email: str(r.email),
       role: str(r.role).toUpperCase() || "SUPPORT",
-      status: ((s) => (s.includes("invit") ? "invited" : s.includes("susp") ? "suspended" : "active"))(str(r.status, "active").toLowerCase()) as OperatorRow["status"],
-      lastActive: iso(r.lastActiveAt ?? r.lastActive) || "—",
+      status: (r.deactivatedAt ? "suspended" : r.mustChangePassword && !r.lastLoginAt ? "invited" : "active") as OperatorRow["status"],
+      lastActive: iso(r.lastLoginAt ?? r.lastActiveAt) || "—",
     })),
     () => [
       { id: "op_1", name: "Ada Ops", email: "ada@aivolearning.com", role: "PLATFORM_ADMIN", status: "active", lastActive: "2026-06-28T07:10:00Z" },
@@ -375,13 +376,13 @@ export const getAccessDirectory = (): Promise<OperatorRow[]> =>
 // --- Settings (identity self-service + admin webhooks/integrations) ---------
 
 export const getActiveSessions = (): Promise<SessionRow[]> =>
-  read("identity", "/api/me/sessions",
+  read("identity", "/api/auth/sessions",
     (w) => A(w, "sessions", "items").map((r: any) => ({
       id: str(r.id),
-      device: str(r.device ?? r.userAgent, "Unknown device"),
+      device: str(r.device ?? r.userAgent ?? r.deviceName, "Unknown device"),
       ip: str(r.ip ?? r.ipAddress, "—"),
-      lastSeen: iso(r.lastSeenAt ?? r.lastSeen) || "—",
-      current: Boolean(r.current),
+      lastSeen: iso(r.lastSeenAt ?? r.lastSeen ?? r.lastUsedAt) || "—",
+      current: Boolean(r.current ?? r.isCurrent),
     })),
     () => [
       { id: "se_1", device: "Chrome · macOS", ip: "10.4.2.11", lastSeen: "2026-06-28T07:55:00Z", current: true },
@@ -389,19 +390,23 @@ export const getActiveSessions = (): Promise<SessionRow[]> =>
     ]);
 
 export const getApiKeys = (): Promise<ApiKeyRow[]> =>
-  read("identity", "/api/me/api-keys",
-    (w) => A(w, "keys", "items").map((r: any) => ({
-      id: str(r.id),
-      label: str(r.label ?? r.name, "API key"),
-      prefix: str(r.prefix, "—"),
-      scope: (str(r.scope).includes("write") ? "read-write" : "read-only") as ApiKeyRow["scope"],
-      createdAt: iso(r.createdAt).slice(0, 10),
-      lastUsed: r.lastUsedAt ? iso(r.lastUsedAt).slice(0, 10) : null,
-    })),
+  read("admin", "/api/admin-svc/api-keys",
+    (w) => A(w, "keys", "items").map((r: any) => {
+      const scopes: string[] = Array.isArray(r.scopes) ? r.scopes.map(String) : [];
+      const writable = scopes.some((s) => s.includes("write")) || str(r.scope).includes("write");
+      return {
+        id: str(r.id),
+        label: str(r.name ?? r.label, "API key"),
+        prefix: str(r.keyPrefix ?? r.prefix, "—"),
+        scope: (writable ? "read-write" : "read-only") as ApiKeyRow["scope"],
+        createdAt: iso(r.createdAt).slice(0, 10),
+        lastUsed: r.lastUsedAt ? iso(r.lastUsedAt).slice(0, 10) : null,
+      };
+    }),
     () => [{ id: "ak_1", label: "CI read-only", prefix: "aivo_pk_8f3", scope: "read-only", createdAt: "2026-05-01", lastUsed: "2026-06-27" }]);
 
 export const getWebhooks = (): Promise<WebhookRow[]> =>
-  read("admin", "/api/admin-svc/webhooks",
+  read("admin", "/api/admin-svc/settings/webhooks",
     (w) => A(w, "webhooks", "items").map((r: any) => ({
       id: str(r.id),
       url: str(r.url),

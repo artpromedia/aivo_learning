@@ -73,18 +73,42 @@ export async function POST(req: NextRequest) {
     if (minted) bearer = minted;
   }
 
+  // identity-svc step-up is a two-step challenge flow:
+  //   1. POST /api/auth/step-up/initiate { scope, factor } → { challengeToken }
+  //   2. POST /api/auth/step-up/verify   { challengeToken, totpCode|emailCode }
+  // We support TOTP/email codes here (the OtpInput path); passkey/WebAuthn needs
+  // the browser ceremony and is not wired through this server route yet.
+  const base = url.replace(/\/$/, "");
+  const authz: Record<string, string> = { "content-type": "application/json", ...(bearer ? { authorization: `Bearer ${bearer}` } : {}) };
+  const factor = body.method === "email" ? "email" : "totp";
+  if (body.method === "passkey") {
+    return NextResponse.json({ error: "passkey_not_supported_here" }, { status: 400 });
+  }
+
   let verified = false;
   try {
-    const res = await fetch(`${url.replace(/\/$/, "")}/api/auth/step-up`, {
+    const initRes = await fetch(`${base}/api/auth/step-up/initiate`, {
       method: "POST",
-      headers: {
-        "content-type": "application/json",
-        ...(bearer ? { authorization: `Bearer ${bearer}` } : {}),
-      },
-      body: JSON.stringify({ userId: session.userId, action: body.action, code: body.code, method: body.method ?? "totp" }),
+      headers: authz,
+      body: JSON.stringify({ scope: requirement.scope, factor }),
       signal: AbortSignal.timeout(10000),
     });
-    verified = res.ok;
+    if (!initRes.ok) {
+      await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "blocked" }));
+      return NextResponse.json({ error: "step_up_init_failed" }, { status: 401 });
+    }
+    const init = (await initRes.json().catch(() => ({}))) as { challengeToken?: string };
+    if (!init.challengeToken) {
+      await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "error" }));
+      return NextResponse.json({ error: "step_up_no_challenge" }, { status: 502 });
+    }
+    const verifyRes = await fetch(`${base}/api/auth/step-up/verify`, {
+      method: "POST",
+      headers: authz,
+      body: JSON.stringify({ challengeToken: init.challengeToken, ...(factor === "email" ? { emailCode: body.code } : { totpCode: body.code }) }),
+      signal: AbortSignal.timeout(10000),
+    });
+    verified = verifyRes.ok;
   } catch {
     await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "error" }));
     return NextResponse.json({ error: "STEP_UP_SERVICE_UNREACHABLE" }, { status: 502 });

@@ -128,7 +128,7 @@ export async function buildApp(
     registerEvidenceRoutes(platform, db);
     registerJobsRoutes(platform, db);
     registerGovernanceRoutes(platform, db);
-    registerFeatureFlagRoutes(platform);
+    registerFeatureFlagRoutes(platform, db);
     registerSecurityRoutes(platform, db);
     registerSupportRoutes(platform, db);
   });

@@ -24,7 +24,7 @@ export async function POST() {
   }
 
   try {
-    const res = await fetch(`${url.replace(/\/$/, "")}/api/auth/resend-mfa`, {
+    const res = await fetch(`${url.replace(/\/$/, "")}/api/auth/mfa/resend`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ mfaToken: challengeToken }),

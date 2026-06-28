@@ -49,28 +49,44 @@ export const toggleFlag = (key: string, on: boolean, reason: string) =>
   bffMutate("PATCH", `admin/api/admin-svc/feature-flags/${encodeURIComponent(key)}`, { enabled: on, reason });
 
 // --- Security / jobs --------------------------------------------------------
+// admin-svc resolves an incident by PATCHing it to a terminal status; the
+// resolution is audited server-side. `reason` is captured in the confirm UI.
 export const resolveIncident = (id: string, reason: string) =>
-  bffMutate("POST", `admin/api/admin-svc/security/incidents/${encodeURIComponent(id)}/resolve`, { reason });
+  bffMutate("PATCH", `admin/api/admin-svc/security/incidents/${encodeURIComponent(id)}`, { status: "resolved", reason });
 export const runJob = (id: string, reason?: string) =>
   bffMutate("POST", `admin/api/admin-svc/jobs/${encodeURIComponent(id)}/run-now`, { reason });
 
-// --- Access (operators) -----------------------------------------------------
-export const inviteOperator = (input: { email: string; role: string }) =>
-  bffMutate("POST", "identity/api/platform-operators/invite", input);
-export const setOperatorRole = (id: string, role: string, reason: string) =>
-  bffMutate("PATCH", `identity/api/platform-operators/${encodeURIComponent(id)}`, { role, reason });
-export const resetOperatorMfa = (id: string, reason: string) =>
-  bffMutate("POST", `identity/api/platform-operators/${encodeURIComponent(id)}/reset-mfa`, { reason });
+// --- Access (operators = identity-svc platform staff) -----------------------
+// Invite creates a managed-staff user (step-up gated server-side; emails a
+// temp credential). `name` is derived from the email local-part when omitted.
+export const inviteOperator = (input: { email: string; role: string; name?: string }) =>
+  bffMutate("POST", "identity/api/admin/staff", {
+    email: input.email,
+    role: input.role,
+    name: input.name ?? input.email.split("@")[0].replace(/[._]/g, " "),
+  });
+export const deactivateOperator = (id: string, reason: string) =>
+  bffMutate("POST", `identity/api/admin/staff/${encodeURIComponent(id)}/deactivate`, { reason });
+export const reactivateOperator = (id: string, reason: string) =>
+  bffMutate("POST", `identity/api/admin/staff/${encodeURIComponent(id)}/reactivate`, { reason });
+export const resetOperatorPassword = (id: string, reason: string) =>
+  bffMutate("POST", `identity/api/admin/staff/${encodeURIComponent(id)}/reset-password`, { reason });
 
 // --- Settings ---------------------------------------------------------------
 export const revokeSession = (id: string) =>
-  bffMutate("DELETE", `identity/api/me/sessions/${encodeURIComponent(id)}`);
+  bffMutate("DELETE", `identity/api/auth/sessions/${encodeURIComponent(id)}`);
+
+/** admin-svc returns the plaintext secret ONCE on create; scopes are an array. */
 export const createApiKey = (input: { label: string; scope: "read-only" | "read-write" }) =>
-  bffMutate<{ secret?: string }>("POST", "identity/api/me/api-keys", input);
+  bffMutate<{ key?: { plaintext?: string }; plaintext?: string; secret?: string }>(
+    "POST",
+    "admin/api/admin-svc/api-keys",
+    { name: input.label, scopes: input.scope === "read-write" ? ["platform:read", "platform:write"] : ["platform:read"] },
+  );
 export const revokeApiKey = (id: string) =>
-  bffMutate("DELETE", `identity/api/me/api-keys/${encodeURIComponent(id)}`);
+  bffMutate("POST", `admin/api/admin-svc/api-keys/${encodeURIComponent(id)}/revoke`, {});
 export const createWebhook = (input: { url: string; events: string }) =>
-  bffMutate("POST", "admin/api/admin-svc/webhooks", input);
+  bffMutate("POST", "admin/api/admin-svc/settings/webhooks", input);
 
 // --- Collaboration limits ---------------------------------------------------
 export const getContractCollaborationLimits = (contractId: string): Promise<Result<ContractCollaborationLimits>> =>

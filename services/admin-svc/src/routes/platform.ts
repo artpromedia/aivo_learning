@@ -659,6 +659,56 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
       proxyToIdentity(req, reply, `/api/admin/learners/${encodeURIComponent(req.params.id)}`),
   );
 
+  // Aggregated, field-scoped learning profile (FERPA/COPPA Tier-1). Composes the
+  // learner record (name, grade, functioning level, tenant) into the profile
+  // envelope the platform-admin learner drawer renders. Brain Clone / tutor /
+  // IEP analytics default to empty until engagement-svc + iep-svc are joined in
+  // — the envelope is stable so the UI degrades gracefully. The platform-admin
+  // BFF route writes the PII-read audit event around this call.
+  app.get(
+    "/api/admin-svc/learners/:id/profile",
+    { preHandler: (req, reply) => requirePermission(req, reply, Permission.LearnerRead) },
+    async (req: any, reply) => {
+      const id = String(req.params.id);
+      const [row] = await db
+        .select({
+          id: learners.id,
+          name: learners.name,
+          gradeLevel: learners.gradeLevel,
+          functioningLevel: learners.functioningLevel,
+          tenantId: learners.tenantId,
+          districtName: learners.districtName,
+        })
+        .from(learners)
+        .where(eq(learners.id, id))
+        .limit(1);
+      if (!row) return reply.status(404).send({ error: "learner_not_found" });
+
+      let tenantName = row.districtName ?? "";
+      if (!tenantName && row.tenantId) {
+        const [t] = await db.select({ name: tenants.name }).from(tenants).where(eq(tenants.id, row.tenantId)).limit(1);
+        tenantName = t?.name ?? "";
+      }
+
+      const LEVEL: Record<string, number> = {
+        STANDARD: 1, SUPPORTED: 2, MODIFIED: 3, FOUNDATIONAL: 4, PRE_SYMBOLIC: 5, PRESYMBOLIC: 5,
+      };
+      const functioningLevel = LEVEL[String(row.functioningLevel ?? "STANDARD").toUpperCase()] ?? 1;
+
+      return {
+        id: row.id,
+        displayName: row.name,
+        grade: row.gradeLevel ?? "Ungraded",
+        functioningLevel,
+        tenantName,
+        // Analytics pending engagement-svc / tutor-svc / iep-svc joins.
+        brainClone: { mastery: 0, engagement: 0, streak: 0, summary: "Brain Clone analytics are assembled from engagement-svc; not yet joined in this aggregate." },
+        tutors: [],
+        iepGoals: [],
+      };
+    },
+  );
+
   // ── Sprint B3 — audited CSV exports (users / learners) ────────────────
   // Streams the SAME identity-backed dataset the list endpoints serve
   // (search passthrough), capped at EXPORT_ROW_CAP, with the export event
