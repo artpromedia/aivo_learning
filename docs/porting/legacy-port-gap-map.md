@@ -70,3 +70,35 @@ The #1 verified P0. Additive and backward-compatible (existing `subscribe()` unt
 
 ### Smallest next step
 A2: add `homework.session.completed` typed event + publisher in `homework-svc` + a `subscribeDurable` consumer in `mastery-svc` that writes mastery back, with an event-chain test — this also unblocks D2.
+
+## 5. Shipped progress (Waves 1–4)
+
+All on `claude/aivo-learning-prod-readiness-uvuazq`, each wave verified (typecheck + tests) and
+adversarially reviewed; review findings fixed forward.
+
+| Wave | Commit(s) | Delivered | Tests |
+|---|---|---|---|
+| 1 | `8c2ec97` | Durable idempotent consumers + DLQ (`events/durable.ts`: `subscribeDurable`, `event_consumer_offsets`, `event_dead_letters`, retry→dead-letter, replay); crisis-notifier converted | 9 |
+| 2 | `594baa9`,`3ee0394`,`2925c6e` | `assessment.baseline.completed` + `brain.cloned` chains (real consent-gated `buildCloneIfReady` production trigger); all 10 PRD contracts + `idempotencyKeyFor` in `@aivo/events` | 47 |
+| 3 | `8d91e38`,`465fbda` | Multi-provider homework **OCR orchestrator** (failover + LaTeX + subject-detect) as real default; `homework.session.completed` chain (publisher at `/complete` + web-spine mastery write-back consumer); real `/answer` grading seam so mastery is genuine | 56 |
+| 4 | `71fe587` | `tutor.addon.activated/deactivated` chain (10th/last) — `tutor_addon_entitlements` table, durable upsert provisioner, real `checkout.ts` webhook publisher; **measured CI coverage gate** (events 100%→95, homework-svc ~57%→55; proven fail-on-regression) | 16 |
+
+**Gap A (event-driven architecture): CLOSED.** All 10 chains exist end-to-end on the durable spine
+with idempotency keys + DLQ + retry + integration tests. **Gap B1 (coverage gate): SHIPPED** (measured ratchet).
+
+### Known follow-ups (non-blocking, reviewer-rated ship/minor)
+- `checkout.ts handleWebhook`: make `emitTutorAddonLifecycle` publish-once across multiple terminal
+  webhook statuses (`failed` then `canceled`) — consumer effect is already idempotent (upsert/set);
+  only risk is a duplicate FERPA audit row.
+- Cloud OCR engines (Google Vision / Textract / Tesseract) implement the `OcrEngine` seam + read env
+  creds (documented in `orchestrator.ts`); real image OCR needs those credentials in the deploy.
+- Cross-service NATS bridge for `homework.session.completed` (homework-svc → web spine) documented in
+  the publisher/consumer headers; needs a live NATS in the deploy.
+
+## 6. Remaining gap-map backlog (priority order)
+- **C1** AI/LLM tracing + eval suite (port `aivo-ai-learning` observability `withSpan`/`llm-traces` into the web-spine LLM path + `ai-svc`).
+- **E1** Assessment-mode UI: render MODIFIED/PICTURE_BASED/SWITCH_SCAN/PARTNER_ASSISTED/OBSERVATIONAL (enums + clone exist; UI branches + a11y tests needed).
+- **H1** DPA sign-off tracking + district analytics dashboard.
+- **I1** Mobile (Expo/RN) offline outbox + lesson cache + queued mastery sync.
+- **A3** JetStream durable streams/consumers behind `NATS_URL` (vanilla NATS fan-out today).
+- **B2/B3** Real-infra E2E (NATS/Redis/real-LLM) + k6 thresholds + OpenAPI-diff — implement + document the real-infra command (cannot fully run in CI sandbox).
