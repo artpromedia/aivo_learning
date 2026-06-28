@@ -1029,7 +1029,12 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     },
   );
 
-  const DISTRICT_ROLES = ["DISTRICT_ADMIN", "PLATFORM_ADMIN"];
+  // district.aivolearning.com is the shared district-tier surface: it admits
+  // DISTRICT_ADMIN, SCHOOL_ADMIN, and SPED_LEAD (the three tenant-scoped
+  // admin roles that operate inside a school district). PLATFORM_ADMIN is
+  // also admitted so internal staff can sign in here when impersonating /
+  // supporting a district from a single tenant context.
+  const DISTRICT_ROLES = ["DISTRICT_ADMIN", "SCHOOL_ADMIN", "SPED_LEAD", "PLATFORM_ADMIN"];
 
   app.post(
     "/api/auth/district-login",

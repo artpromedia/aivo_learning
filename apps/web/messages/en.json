@@ -148,6 +148,7 @@
       "sso": "Continue with your school or district SSO",
       "secure": "Secure sign-in powered by AIVO. Your information is encrypted and always protected.",
       "adminLink": "Staff or administrator? Sign in to AIVO Admin",
+      "districtLink": "District or school staff? Sign in here",
       "errors": {
         "login_failed": "Sign in didn't work. Check your email or password and try again.",
         "missing_credentials": "Please enter your email and password.",
@@ -188,7 +189,21 @@
       "useOrgBody": "Sign in securely with your school district or organization identity provider.",
       "panelHeading": "Built for education. Trusted by districts.",
       "panelBody": "AIVO Admin provides secure, scalable tools to help your team support learners, streamline operations, and drive impact.",
-      "backToFamilies": "Family or learner? Use the standard sign-in"
+      "backToFamilies": "Family or learner? Use the standard sign-in",
+      "toDistrict": "District or school staff? Sign in here"
+    },
+    "district": {
+      "title": "Sign in to AIVO for Districts",
+      "subtitle": "For district administrators, school administrators, and SPED leads.",
+      "badge": "District & School Staff",
+      "signin": "Sign in",
+      "orgSso": "Continue with your district SSO",
+      "useOrgTitle": "Use your district account",
+      "useOrgBody": "If your district has configured single sign-on, use your work account through your district\u2019s identity provider.",
+      "panelHeading": "Tools that scale with your district.",
+      "panelBody": "Manage schools, classrooms, and learners from one secure dashboard. Built for the people who run K\u201312.",
+      "backToFamilies": "Family or learner? Use the standard sign-in",
+      "toInternalAdmin": "AIVO staff? Use the internal admin sign-in"
     },
     "signup": {
       "title": "Create your account",

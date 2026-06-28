@@ -88,6 +88,11 @@ export function AdminSigninForm() {
       </div>
 
       <p className="mt-6 text-center text-sm text-muted">
+        <Link href="/signin/district" className="font-extrabold text-primary hover:underline">
+          {t("admin.toDistrict")}
+        </Link>
+      </p>
+      <p className="mt-2 text-center text-sm text-muted">
         <Link href="/signin" className="font-extrabold text-primary hover:underline">
           {t("admin.backToFamilies")}
         </Link>
