@@ -65,6 +65,12 @@ export async function bffMutate<T>(
       body: body === undefined ? undefined : JSON.stringify(body),
       cache: "no-store",
     });
+    if (res.status === 401) {
+      // Surface a step-up requirement so the island can open <StepUpDialog/> and
+      // retry once the session carries a fresh grant.
+      const j = (await res.json().catch(() => ({}))) as { code?: string };
+      return { status: "error", error: j.code === "step_up_required" ? "step_up_required" : "HTTP_401" };
+    }
     if (!res.ok) return { status: "error", error: `HTTP_${res.status}` };
     const data = (await res.json().catch(() => ({}))) as T;
     return { status: "success", data };

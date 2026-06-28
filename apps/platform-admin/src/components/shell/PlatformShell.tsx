@@ -1,102 +1,71 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
-import { InternalUseBanner } from "./InternalUseBanner";
+import { ShieldAlert } from "lucide-react";
 import { PlatformSidebar } from "./PlatformSidebar";
-import { PLATFORM_NAV, navForPermissions } from "@/components/nav/platform-admin-nav";
-import { can, type PlatformActor } from "@/lib/auth/rbac";
-import type { PlatformUser } from "@/lib/auth/session";
+import { PlatformTopbar } from "./PlatformTopbar";
+import { navForRole } from "@/lib/rbac/nav";
+import { canManage } from "@/lib/rbac/roles";
+import { PALETTE_ACTIONS, type SerializableNavGroup } from "@/components/nav/platform-admin-nav";
+import type { PlatformSessionView } from "@/lib/auth/console";
+import type { PlatformNotification } from "./NotificationsMenu";
 
 /**
- * Server shell. Nav items are filtered to the actor's permissions BEFORE render
- * and stripped to a serialisable subset (no React/Lucide icons cross the
- * server\u2192client boundary), so the browser never receives entries the operator
- * cannot use.
- *
- * Visual treatment follows the AIVO Learning Design System: white app shell on
- * a slate-50 background, generously rounded surfaces, AIVO purple primary,
- * Fredoka for the brand wordmark / headings. The red InternalUseBanner is kept
- * (and pinned to the very top) so the control-plane warning remains
- * unmistakable.
+ * The control-plane chrome: mandatory red internal-use banner, role-filtered
+ * sidebar, sticky topbar, scrollable main. Rendered by app/platform/layout.tsx
+ * with the verified server session so nav is filtered BEFORE it reaches the
+ * client (no "hide after render"). Icons can't cross the RSC boundary, so the
+ * sidebar/palette receive serialisable groups and resolve icons client-side.
  */
 export function PlatformShell({
-  user,
-  actor,
+  session,
+  title,
+  notifications,
   children,
 }: {
-  user: PlatformUser;
-  actor: PlatformActor;
+  session: PlatformSessionView;
+  title: string;
+  notifications: PlatformNotification[];
   children: ReactNode;
 }) {
-  const items = navForPermissions(PLATFORM_NAV, (p) => can(actor, p)).map((i) => ({
-    key: i.key,
-    label: i.label,
-    href: i.href,
+  const groups: SerializableNavGroup[] = navForRole(session.role).map((g) => ({
+    label: g.label,
+    items: g.items.map((it) => ({ navKey: it.navKey, label: it.label, href: it.href })),
   }));
+  // Palette actions are filtered to consoles the operator can manage — forbidden
+  // actions never reach the browser (the leakage fix the HANDOFF calls out).
+  const seen = new Set(groups.flatMap((g) => g.items.map((it) => it.navKey)));
+  const actions = PALETTE_ACTIONS.filter(
+    (a) => seen.has(a.navKey) && (!a.manage || canManage(session.role, a.navKey)),
+  ).map((a) => ({ label: a.label, href: a.href }));
 
-  const initials = (user.name || user.email || "?")
-    .split(/\s+/)
-    .map((s) => s[0])
-    .filter(Boolean)
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
+  const initials = session.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  const stepUpMinutes =
+    session.stepUpUntil > Date.now() ? Math.max(1, Math.round((session.stepUpUntil - Date.now()) / 60000)) : undefined;
 
   return (
-    <div className="min-h-screen bg-aivo-surface text-ink">
-      <InternalUseBanner />
-      <div className="flex">
-        <aside className="sticky top-0 flex h-screen w-72 shrink-0 flex-col border-r border-plane-200 bg-white">
-          {/* Brand block \u2014 subtle AIVO purple wash + Fredoka wordmark. */}
-          <div className="border-b border-plane-200 bg-gradient-to-br from-aivo-primary/8 via-white to-white px-5 py-5">
-            <div className="flex items-center gap-3">
-              <span
-                aria-hidden
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-aivo-primary text-sm font-bold text-white shadow-purple"
-              >
-                A
-              </span>
-              <div>
-                <div className="font-heading text-base font-semibold leading-tight text-ink">
-                  AIVO Platform
-                </div>
-                <div className="text-[11px] uppercase tracking-wider text-slate-500">
-                  Internal control plane
-                </div>
-              </div>
-            </div>
-          </div>
+    <div className="flex h-screen flex-col overflow-hidden bg-plane-100">
+      <div className="flex shrink-0 items-center gap-2 bg-internal px-[18px] py-1.5 text-[12px] font-bold tracking-[0.02em] text-white">
+        <ShieldAlert className="h-3.5 w-3.5" />
+        <span className="opacity-95">
+          AIVO INTERNAL CONTROL PLANE — authorized platform staff only. Every action is audited.
+        </span>
+        <span className="ml-auto font-semibold tracking-[0.04em] opacity-85">SOC 2 · FERPA · COPPA</span>
+      </div>
 
-          <PlatformSidebar items={items} />
-
-          {/* Operator card \u2014 avatar + name + role + sign out. */}
-          <div className="mt-auto border-t border-plane-200 p-4">
-            <div className="flex items-center gap-3">
-              <span
-                aria-hidden
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-aivo-primary/10 text-xs font-semibold text-aivo-primary-dark"
-              >
-                {initials || "?"}
-              </span>
-              <div className="min-w-0 text-xs">
-                <div className="truncate font-semibold text-ink">{user.name}</div>
-                <div className="truncate text-slate-500">{user.email}</div>
-                <div className="mt-0.5 inline-flex items-center rounded-full bg-plane-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-plane-700">
-                  {user.role}
-                </div>
-              </div>
-            </div>
-            <Link
-              href="/api/auth/logout"
-              prefetch={false}
-              className="mt-3 inline-flex w-full items-center justify-center rounded-xl border border-plane-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-aivo-primary/40 hover:bg-aivo-primary/5 hover:text-aivo-primary-dark"
-            >
-              Sign out
-            </Link>
-          </div>
-        </aside>
-
-        <main className="min-h-screen flex-1 px-10 py-8">
-          <div className="mx-auto w-full max-w-6xl">{children}</div>
+      <div className="flex min-h-0 flex-1">
+        <PlatformSidebar
+          groups={groups}
+          role={session.role}
+          operator={{ name: session.name, email: session.email, initials }}
+        />
+        <main className="min-w-0 flex-1 overflow-y-auto bg-plane-100">
+          <PlatformTopbar
+            title={title}
+            stepUpMinutes={stepUpMinutes}
+            notifications={notifications}
+            navGroups={groups}
+            actions={actions}
+          />
+          <div className="px-7 pb-12 pt-[22px]">{children}</div>
         </main>
       </div>
     </div>

@@ -22,10 +22,15 @@ export interface PlatformHealthRow {
 export interface TenantRow {
   id: string;
   name: string;
+  /** 2-letter monogram for the EntityCell avatar. */
+  mono: string;
+  /** Hex accent for the avatar chip. */
+  color: string;
   type: "district" | "school" | "pilot";
+  plan?: string;
   seats: number;
   status: "active" | "suspended" | "trial";
-  createdAt: string;
+  created: string;
 }
 
 export interface ImpersonationRow {

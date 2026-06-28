@@ -1,34 +1,30 @@
-import { MfaForm } from "@/components/auth/MfaForm";
-import { InternalUseBanner } from "@/components/shell/InternalUseBanner";
+import { redirect } from "next/navigation";
+import { getCurrentPlatformUser } from "@/lib/auth/session";
+import { AuthBrandPanel } from "../AuthBrandPanel";
+import { MfaForm } from "./MfaForm";
 
-export default function MfaPage() {
+/**
+ * /login/mfa — second factor. The password/SSO step sets a short-lived MFA
+ * challenge cookie and redirects here. If the operator already has a fully
+ * verified session, bounce to /platform.
+ */
+export default async function MfaPage() {
+  const user = await getCurrentPlatformUser();
+  if (user) redirect("/platform");
+
   return (
-    <div className="min-h-screen bg-aivo-surface">
-      <InternalUseBanner />
-      <main className="mx-auto flex min-h-[calc(100vh-32px)] max-w-md flex-col justify-center px-6">
-        <div className="rounded-3xl border border-plane-200 bg-white p-10 shadow-lg">
-          <div className="mb-7 flex items-center gap-3">
-            <span
-              aria-hidden
-              className="flex h-11 w-11 items-center justify-center rounded-2xl bg-aivo-primary text-base font-bold text-white shadow-purple"
-            >
-              A
-            </span>
-            <div>
-              <div className="font-heading text-xl font-semibold leading-tight text-ink">
-                Multi-factor verification
-              </div>
-              <div className="text-xs uppercase tracking-wider text-slate-500">
-                Step-up assurance required
-              </div>
-            </div>
-          </div>
-          <p className="mb-5 text-sm text-slate-600">
-            Enter the verification code from your authenticator to continue.
-          </p>
-          <MfaForm />
+    <div className="flex min-h-screen bg-plane-100">
+      <AuthBrandPanel />
+      <div className="relative flex min-w-0 flex-1 flex-col bg-plane-100">
+        <div className="flex shrink-0 items-center gap-2 bg-internal px-5 py-[7px] text-[11.5px] font-bold text-white">
+          <span className="opacity-95">Authorized AIVO platform staff only · access is monitored and audited</span>
         </div>
-      </main>
+        <div className="flex flex-1 items-center justify-center px-6 py-10">
+          <div className="w-full max-w-[412px]">
+            <MfaForm />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

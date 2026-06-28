@@ -32,6 +32,10 @@ export interface PlatformSession {
   /** Session assurance level; high-risk ops require aal2+. */
   assuranceLevel: AssuranceLevel;
   issuedAt: number;
+  /** Epoch ms when the current step-up grant expires (set by /api/auth/step-up). */
+  stepUpUntil?: number;
+  /** Scope the active step-up grant was minted for (single-purpose). */
+  stepUpScope?: string;
   /** Snapshot of the acting admin while impersonating (audited cross-surface flow). */
   impersonator?: {
     userId: string;

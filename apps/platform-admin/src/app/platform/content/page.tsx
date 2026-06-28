@@ -1,8 +1,38 @@
-import { requirePlatform } from "@/lib/auth/session";
-import { Permission } from "@aivo/security/permissions";
-import { ContentConsole } from "@/components/consoles";
+import { requireConsole, mayManage } from "@/lib/auth/console";
+import { PageHeader, Button } from "@/components/primitives";
+import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
+import { getContentRows } from "@/lib/platform-api/server";
+import { ContentClient } from "./ContentClient";
 
-export default async function Page() {
-  await requirePlatform([Permission.ContentManage]);
-  return <ContentConsole />;
+/**
+ * /platform/content — read-only global content console. Follows the tenants
+ * template: server page (auth + fetch) → StatStrip + PageHeader → client island.
+ */
+export default async function ContentPage() {
+  const session = await requireConsole("content");
+  const canManage = mayManage(session, "content");
+  const rows = await getContentRows();
+
+  const published = rows.filter((r) => r.status === "published").length;
+  const inReview = rows.filter((r) => r.status === "in_review").length;
+  const draft = rows.filter((r) => r.status === "draft").length;
+
+  return (
+    <>
+      <PageHeader
+        title="Global content"
+        subtitle="Platform-wide content library, review, and publishing."
+        actions={canManage ? <Button>New pack</Button> : <ReadOnlyPill />}
+      />
+      <StatStrip
+        items={[
+          { label: "Items", value: String(rows.length), foot: "across the platform" },
+          { label: "Published", value: String(published), tone: "ok" },
+          { label: "In review", value: String(inReview), tone: "warn" },
+          { label: "Draft", value: String(draft), tone: "neutral" },
+        ]}
+      />
+      <ContentClient rows={rows} canManage={canManage} />
+    </>
+  );
 }

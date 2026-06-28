@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { readPlatformSession } from "@/lib/auth/session";
 import { validatePlatformClaims } from "@/lib/auth/claims";
-import { isJwtExpired, mintPlatformServiceToken } from "@/lib/auth/mint";
+import { isJwtExpired, mintPlatformServiceToken, mintStepUpToken } from "@/lib/auth/mint";
 import { SESSION } from "@/lib/env";
 import {
   isAllowedService,
@@ -70,9 +70,18 @@ async function proxy(req: NextRequest, ctx: { params: Promise<{ svc: string; pat
     if (minted) bearer = minted;
   }
   if (bearer) headers.set("authorization", `Bearer ${bearer}`);
-  // Step-up token (high-risk ops) is forwarded as-is; backend verifies it.
+  // Step-up token (high-risk ops). A client-presented token wins; otherwise, if
+  // the session carries a live step-up grant (set by /api/auth/step-up), mint a
+  // single-purpose token scoped to that grant and forward it. The downstream
+  // service verifies the signature + scope independently — the frontend never
+  // asserts an unverified step-up.
   const stepUp = req.headers.get("x-step-up-token");
-  if (stepUp) headers.set("x-step-up-token", stepUp);
+  if (stepUp) {
+    headers.set("x-step-up-token", stepUp);
+  } else if (typeof session.stepUpUntil === "number" && session.stepUpUntil > Date.now() && session.stepUpScope) {
+    const minted = await mintStepUpToken(session.userId, session.stepUpScope, (path ?? []).join("/"));
+    if (minted) headers.set("x-step-up-token", minted);
+  }
 
   const body = req.method === "GET" || req.method === "HEAD" ? undefined : await req.arrayBuffer();
 

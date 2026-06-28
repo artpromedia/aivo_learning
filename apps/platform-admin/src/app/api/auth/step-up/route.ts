@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { readPlatformSession } from "@/lib/auth/session";
+import { readPlatformSession, writePlatformSession } from "@/lib/auth/session";
 import { validatePlatformClaims } from "@/lib/auth/claims";
 import { actorFromSession, can } from "@/lib/auth/rbac";
 import { highRiskOperation } from "@aivo/security/platform";
@@ -101,8 +101,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "STEP_UP_KEY_UNCONFIGURED" }, { status: 503 });
   }
 
+  // Stamp the 5-minute, single-purpose grant onto the session cookie so the BFF
+  // can mint+forward a step-up token on the retried mutation (and the topbar
+  // chip can show the live grant). The client simply retries after elevation.
+  const stepUpUntil = Date.now() + 300_000;
+  await writePlatformSession({ ...session, stepUpUntil, stepUpScope: requirement.scope });
+
   await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "ok" }));
-  // 5-minute, single-purpose grant. The client forwards `token` as
-  // x-step-up-token on the retried mutation; the backend re-verifies it.
   return NextResponse.json({ ok: true, token, scope: requirement.scope, expiresInSeconds: 300 });
 }

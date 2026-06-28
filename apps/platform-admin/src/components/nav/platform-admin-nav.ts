@@ -1,67 +1,121 @@
 import {
-  LayoutDashboard,
-  Building2,
-  UserCog,
-  CreditCard,
-  Flag,
-  ShieldAlert,
-  ScrollText,
-  BrainCircuit,
-  Activity,
-  ListChecks,
-  ClipboardCheck,
-  LifeBuoy,
-  BookOpen,
-  SlidersHorizontal,
-  GraduationCap,
-  Users,
-  Settings,
-  type LucideIcon,
+  LayoutDashboard, Building2, GraduationCap, UserCog, CreditCard, Flag, ShieldAlert,
+  ScrollText, BrainCircuit, Activity, ListChecks, ClipboardCheck, LifeBuoy, BookOpen,
+  SlidersHorizontal, KeyRound, Settings2, type LucideIcon,
 } from "lucide-react";
-import { Permission } from "@aivo/security/permissions";
 
 /**
- * Platform Admin navigation registry (§8).
- * ------------------------------------------------------------------
- * This registry exists ONLY in apps/platform-admin and is never bundled into
- * the customer-facing enterprise app. Each entry carries the permission the
- * actor must hold; items the actor cannot use are filtered server-side BEFORE
- * render, so a Platform Finance operator never receives the markup or hrefs for
- * tenant-suspension controls, etc. (no client-side "hide after render").
+ * Platform Admin navigation registry, grouped to mirror the design.
+ * Items are filtered by the operator's role server-side (see navForRole) BEFORE
+ * render — a Finance operator never receives the markup/hrefs for tenant
+ * suspension, etc. `navKey` is the RBAC key used by lib/rbac/roles.ts.
  */
 export interface PlatformNavItem {
-  key: string;
+  navKey: string;
   label: string;
   href: string;
   icon: LucideIcon;
-  /** Permission required to see + use this item. */
-  permission: Permission;
+}
+export interface PlatformNavGroup {
+  label: string;
+  items: PlatformNavItem[];
 }
 
-export const PLATFORM_NAV: PlatformNavItem[] = [
-  { key: "overview", label: "Overview", href: "/platform", icon: LayoutDashboard, permission: Permission.PlatformRead },
-  { key: "tenants", label: "Tenants & districts", href: "/platform/tenants", icon: Building2, permission: Permission.TenantRead },
-  { key: "learners", label: "Learners", href: "/platform/learners", icon: GraduationCap, permission: Permission.LearnerRead },
-  { key: "impersonation", label: "Impersonation", href: "/platform/impersonation", icon: UserCog, permission: Permission.PlatformRead },
-  { key: "billing", label: "Global billing", href: "/platform/billing", icon: CreditCard, permission: Permission.BillingRead },
-  { key: "collaboration-limits", label: "Collaboration limits", href: "/platform/collaboration-limits", icon: SlidersHorizontal, permission: Permission.BillingManage },
-  { key: "feature-flags", label: "Feature flags", href: "/platform/feature-flags", icon: Flag, permission: Permission.FeatureFlagsRead },
-  { key: "security", label: "Security operations", href: "/platform/security", icon: ShieldAlert, permission: Permission.SecurityRead },
-  { key: "audit", label: "Global audit", href: "/platform/audit", icon: ScrollText, permission: Permission.AuditRead },
-  { key: "ai-governance", label: "AI governance", href: "/platform/ai-governance", icon: BrainCircuit, permission: Permission.AiRead },
-  { key: "system-health", label: "System health", href: "/platform/system-health", icon: Activity, permission: Permission.PlatformRead },
-  { key: "jobs", label: "Background jobs", href: "/platform/jobs", icon: ListChecks, permission: Permission.JobsManage },
-  { key: "compliance", label: "Compliance", href: "/platform/compliance", icon: ClipboardCheck, permission: Permission.ComplianceRead },
-  { key: "support", label: "Platform support", href: "/platform/support", icon: LifeBuoy, permission: Permission.SupportRead },
-  { key: "content", label: "Global content", href: "/platform/content", icon: BookOpen, permission: Permission.ContentManage },
-  { key: "access", label: "Access & operators", href: "/platform/access", icon: Users, permission: Permission.UserRead },
-  { key: "settings", label: "Settings", href: "/platform/settings", icon: Settings, permission: Permission.PlatformRead },
+export const PLATFORM_NAV: PlatformNavGroup[] = [
+  {
+    label: "Operations",
+    items: [
+      { navKey: "overview", label: "Overview", href: "/platform", icon: LayoutDashboard },
+      { navKey: "system-health", label: "System health", href: "/platform/system-health", icon: Activity },
+      { navKey: "jobs", label: "Background jobs", href: "/platform/jobs", icon: ListChecks },
+    ],
+  },
+  {
+    label: "Tenancy & billing",
+    items: [
+      { navKey: "tenants", label: "Tenants & districts", href: "/platform/tenants", icon: Building2 },
+      { navKey: "learners", label: "Learners", href: "/platform/learners", icon: GraduationCap },
+      { navKey: "billing", label: "Global billing", href: "/platform/billing", icon: CreditCard },
+      { navKey: "collaboration-limits", label: "Collaboration limits", href: "/platform/collaboration-limits", icon: SlidersHorizontal },
+    ],
+  },
+  {
+    label: "Trust & safety",
+    items: [
+      { navKey: "security", label: "Security ops", href: "/platform/security", icon: ShieldAlert },
+      { navKey: "ai-governance", label: "AI governance", href: "/platform/ai-governance", icon: BrainCircuit },
+      { navKey: "compliance", label: "Compliance", href: "/platform/compliance", icon: ClipboardCheck },
+      { navKey: "audit", label: "Global audit", href: "/platform/audit", icon: ScrollText },
+    ],
+  },
+  {
+    label: "Platform",
+    items: [
+      { navKey: "feature-flags", label: "Feature flags", href: "/platform/feature-flags", icon: Flag },
+      { navKey: "impersonation", label: "Impersonation", href: "/platform/impersonation", icon: UserCog },
+      { navKey: "support", label: "Support", href: "/platform/support", icon: LifeBuoy },
+      { navKey: "content", label: "Global content", href: "/platform/content", icon: BookOpen },
+    ],
+  },
+  {
+    label: "Governance",
+    items: [{ navKey: "access", label: "Access & roles", href: "/platform/access", icon: KeyRound }],
+  },
+  {
+    label: "Account",
+    items: [{ navKey: "settings", label: "Settings & integrations", href: "/platform/settings", icon: Settings2 }],
+  },
 ];
 
-/** Filter the registry to the items an actor's permission set allows. */
-export function navForPermissions(
-  items: PlatformNavItem[],
-  check: (p: Permission) => boolean,
-): PlatformNavItem[] {
-  return items.filter((item) => check(item.permission));
+/** Count/severity chips shown in the sidebar (fetched live by the shell; this is the shape). */
+export const NAV_BADGES: Record<string, { value: string; tone?: "danger" | "warn" }> = {
+  tenants: { value: "412" },
+  learners: { value: "186K" },
+  billing: { value: "$2.18M" },
+  security: { value: "4", tone: "danger" },
+  "ai-governance": { value: "2", tone: "danger" },
+  jobs: { value: "1", tone: "danger" },
+  impersonation: { value: "2", tone: "warn" },
+  compliance: { value: "1", tone: "danger" },
+  "feature-flags": { value: "7" },
+  support: { value: "5" },
+  content: { value: "5" },
+  access: { value: "32" },
+};
+
+/** A serialisable nav item (no icon) for crossing the server→client boundary. */
+export interface SerializableNavItem {
+  navKey: string;
+  label: string;
+  href: string;
 }
+export interface SerializableNavGroup {
+  label: string;
+  items: SerializableNavItem[];
+}
+
+/**
+ * Client-safe navKey → icon map. Icons cannot cross the RSC boundary as props
+ * (functions aren't serialisable), so the server passes serialisable groups and
+ * the client sidebar looks the icon up here by navKey. Icons aren't secret —
+ * only forbidden hrefs/labels matter, and those are filtered server-side.
+ */
+export const NAV_ICONS: Record<string, LucideIcon> = Object.fromEntries(
+  PLATFORM_NAV.flatMap((g) => g.items.map((it) => [it.navKey, it.icon] as const)),
+);
+
+/** Quick-action launcher entries for the command palette, each tied to a console. */
+export interface PaletteAction {
+  navKey: string;
+  label: string;
+  href: string;
+  /** Requires manage access on the console to appear. */
+  manage?: boolean;
+}
+export const PALETTE_ACTIONS: PaletteAction[] = [
+  { navKey: "tenants", label: "New tenant", href: "/platform/tenants?new=tenant", manage: true },
+  { navKey: "access", label: "Invite operator", href: "/platform/access?new=operator", manage: true },
+  { navKey: "security", label: "Open security incident", href: "/platform/security?new=incident", manage: true },
+  { navKey: "feature-flags", label: "New feature flag", href: "/platform/feature-flags?new=flag", manage: true },
+  { navKey: "settings", label: "Generate API key", href: "/platform/settings?new=key" },
+];

@@ -1,8 +1,34 @@
-import { requirePlatform } from "@/lib/auth/session";
-import { Permission } from "@aivo/security/permissions";
-import { ComplianceConsole } from "@/components/consoles";
+import { requireConsole, mayManage } from "@/lib/auth/console";
+import { PageHeader, Button } from "@/components/primitives";
+import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
+import { getComplianceRows } from "@/lib/platform-api/server";
+import { ComplianceClient } from "./ComplianceClient";
 
-export default async function Page() {
-  await requirePlatform([Permission.ComplianceRead]);
-  return <ComplianceConsole />;
+export default async function CompliancePage() {
+  const session = await requireConsole("compliance");
+  const canManage = mayManage(session, "compliance");
+  const rows = await getComplianceRows();
+
+  const met = rows.filter((r) => r.status === "met").length;
+  const inProgress = rows.filter((r) => r.status === "in_progress").length;
+  const gaps = rows.filter((r) => r.status === "gap").length;
+
+  return (
+    <>
+      <PageHeader
+        title="Compliance"
+        subtitle="Frameworks, controls, and evidence."
+        actions={canManage ? <Button>Export evidence</Button> : <ReadOnlyPill />}
+      />
+      <StatStrip
+        items={[
+          { label: "Controls", value: String(rows.length) },
+          { label: "Met", value: String(met), tone: "ok" },
+          { label: "In progress", value: String(inProgress), tone: "warn" },
+          { label: "Gaps", value: String(gaps), tone: "danger" },
+        ]}
+      />
+      <ComplianceClient rows={rows} canManage={canManage} />
+    </>
+  );
 }
