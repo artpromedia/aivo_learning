@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Building2, GraduationCap, UserCog, CreditCard, Flag, ShieldAlert,
   ScrollText, BrainCircuit, Activity, ListChecks, ClipboardCheck, LifeBuoy, BookOpen,
-  SlidersHorizontal, KeyRound, Settings2, Mail, type LucideIcon,
+  SlidersHorizontal, KeyRound, Settings2, Mail, Rocket, type LucideIcon,
 } from "lucide-react";
 
 /**
@@ -34,6 +34,7 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
     label: "Tenancy & billing",
     items: [
       { navKey: "tenants", label: "Tenants & districts", href: "/platform/tenants", icon: Building2 },
+      { navKey: "pilots", label: "Pilots", href: "/platform/pilots", icon: Rocket },
       { navKey: "learners", label: "Learners", href: "/platform/learners", icon: GraduationCap },
       { navKey: "billing", label: "Global billing", href: "/platform/billing", icon: CreditCard },
       { navKey: "collaboration-limits", label: "Collaboration limits", href: "/platform/collaboration-limits", icon: SlidersHorizontal },

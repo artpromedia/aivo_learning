@@ -23,6 +23,18 @@ export const reactivateTenant = (id: string, reason?: string) =>
   bffMutate("POST", `admin/api/admin-svc/tenants/${encodeURIComponent(id)}/reactivate`, { reason });
 export const createTenant = (input: Record<string, unknown>) =>
   bffMutate("POST", "admin/api/admin-svc/tenants", input);
+
+// --- Pilots -----------------------------------------------------------------
+// Orchestrated pilot provisioning (identity-svc): atomically creates the
+// district tenant, provisions the billing entitlement + seat cap, and emails
+// the first district-admin invite. PLATFORM_ADMIN + step-up "pilot:create".
+export const createPilot = (input: {
+  districtName: string;
+  adminName: string;
+  adminEmail: string;
+  seatLimit?: number;
+  durationDays?: number;
+}) => bffMutate("POST", "identity/api/admin/pilots", input);
 export const startTenantImpersonation = (id: string, reason: string) =>
   bffMutate("POST", "identity/api/impersonation/start", { tenantId: id, reason });
 
