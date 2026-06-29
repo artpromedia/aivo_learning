@@ -6,10 +6,18 @@ import { eq } from "drizzle-orm";
 import type { Role } from "@/lib/contracts/types";
 import { roleHome } from "./roles";
 import { SESSION_COOKIE, getSession, writeSession } from "./session";
-import { loginWithIdentity, type LoginSurface } from "./identity";
+import { loginWithIdentity, acceptIdentityInvite, type LoginSurface } from "./identity";
 import { getDb } from "@/server/db/client";
 import { learners } from "@/server/db/schema";
 import { normalizePin, verifyPin } from "@/server/core/learner-pin";
+import {
+  LEARNER_PIN_LOCK_THRESHOLD,
+  LEARNER_PIN_LOCK_WINDOW_MS,
+} from "@aivo/security/learner-pin-policy";
+import { verifyLearnerPinRemote } from "./learner-pin-remote";
+import { logEvent } from "@/server/core/observability";
+import { appendAudit } from "@/server/core/audit";
+import { peekRateLimit, hitRateLimit, clearRateLimit } from "@/server/core/ratelimit";
 
 const IMPERSONATOR_COOKIE = "aivo_impersonator";
 
@@ -102,24 +110,177 @@ export async function signInWithRole(formData: FormData) {
 }
 
 /**
+ * Accept a password-based invite (district/school/sponsor staff OR a school/NGO-
+ * provisioned guardian) issued by identity-svc. Creates OR activates the account
+ * from the token + chosen password, establishes the web session, and routes the
+ * caller onward. A guardian invite bound to a learner lands on that learner's
+ * parent assessment so the guardian completes their assessment and helps the
+ * child through the baseline; everyone else lands on their role home.
+ *
+ * Returns `{ error }` on failure (the form re-renders it); on success it
+ * redirect()s (which throws NEXT_REDIRECT, never returning).
+ */
+export async function acceptInviteWithPassword(
+  _prev: { error?: string } | undefined,
+  formData: FormData,
+): Promise<{ error?: string }> {
+  const token = String(formData.get("token") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+  if (!token) return { error: "This invitation link is missing its token." };
+  if (password.length < 8) return { error: "Choose a password with at least 8 characters." };
+  if (password !== confirm) return { error: "The two passwords don't match." };
+
+  const baseUrl = process.env.IDENTITY_SVC_URL;
+  if (!baseUrl) return { error: "Account service is not configured. Please contact support." };
+
+  const result = await acceptIdentityInvite(baseUrl, token, password);
+  if (!result.ok) {
+    if (result.status === 409) {
+      return { error: "An account already exists for this email. Please sign in instead." };
+    }
+    if (result.status === 410) {
+      return { error: "This invitation has expired. Ask your administrator to resend it." };
+    }
+    return { error: result.error };
+  }
+
+  await writeSession({
+    userId: result.userId,
+    role: result.role,
+    tenantId: result.tenantId,
+    accessToken: result.accessToken,
+    email: result.email,
+    ...(result.name ? { name: result.name } : {}),
+    ...(result.permissions && result.permissions.length > 0
+      ? { permissions: result.permissions }
+      : {}),
+  });
+
+  // Guardian onboarding handoff → the parent assessment for their child.
+  if (result.onboarding?.learnerId) {
+    const qs = new URLSearchParams({ learnerId: result.onboarding.learnerId });
+    if (result.onboarding.learnerName) qs.set("name", result.onboarding.learnerName);
+    redirect(`/onboarding/assessment?${qs.toString()}`);
+  }
+  redirect(roleHome(result.role));
+}
+
+// Learner PIN brute-force guard — defense-in-depth at the BFF (identity-svc's
+// learner_pin_credentials holds the authoritative per-account lockout). A
+// 4–6 digit PIN has low intrinsic entropy, so cap failed attempts per learner
+// per window: after PIN_MAX_FAILS failures the gate is locked until the window
+// resets, and a correct guess during lockout still returns a generic error so
+// brute-force yields no signal. The threshold + window come from the SHARED
+// learner-PIN contract so this surface and identity-svc lock out identically.
+const PIN_MAX_FAILS = LEARNER_PIN_LOCK_THRESHOLD;
+const PIN_FAIL_WINDOW_MS = LEARNER_PIN_LOCK_WINDOW_MS;
+const pinLockKey = (learnerId: string) => `learner-pin:${learnerId}`;
+
+/**
  * Learner PIN sign-in → the learner stage.
  *
- * Always requires both a learnerId AND a PIN. The PIN is verified against the learner's stored
- * scrypt hash before a learner session is minted. Returns `{ ok: false }` on a bad/missing PIN so
- * the gate can show its error state.
+ * The authoritative PIN store is identity-svc's `learner_pin_credentials`
+ * (argon2 + per-account lockout). When IDENTITY_SVC_URL is configured this
+ * delegates verification there — a single store of record — and only falls back
+ * to the in-process scrypt hash when identity-svc is unconfigured (local/PGlite
+ * dev) or has no credential yet for a learner whose PIN predates consolidation
+ * (the migration bridge). A local web-side brute-force guard stays as
+ * defense-in-depth. Returns `{ ok: false }` on a bad/missing PIN; repeated
+ * failures lock out.
  */
 export async function signInLearner(formData: FormData): Promise<{ ok: false; error: string } | void> {
   const learnerId = String(formData.get("learnerId") ?? formData.get("profileId") ?? "").trim();
   const pin = normalizePin(formData.get("pin"));
-  if (!learnerId || !pin) return { ok: false, error: "bad_pin" };
+  if (!learnerId || !pin) {
+    logEvent({
+      level: "warn",
+      msg: "learner_pin_login_rejected",
+      reason: !learnerId ? "missing_learner_id" : "malformed_pin",
+    });
+    return { ok: false, error: "bad_pin" };
+  }
+  const lockKey = pinLockKey(learnerId);
   const db = await getDb();
   const [row] = await db
     .select({ id: learners.id, pinHash: learners.pinHash, tenantId: learners.tenantId, firstName: learners.firstName })
     .from(learners)
     .where(eq(learners.id, learnerId));
-  if (!row || !(await verifyPin(pin, row.pinHash))) return { ok: false, error: "bad_pin" };
-  await setSession(row.id, "learner", { tenantId: row.tenantId, name: row.firstName });
-  redirect("/learner");
+
+  // Brute-force lockout: once recent failures reach the shared threshold, stop
+  // BEFORE verifying and return a generic error regardless of PIN correctness,
+  // so an attacker can't tell when they hit the right PIN. (peek does not
+  // consume budget; locking at remaining==0 matches identity-svc exactly.)
+  if (peekRateLimit(lockKey, PIN_MAX_FAILS).remaining <= 0) {
+    logEvent({ level: "warn", msg: "learner_pin_login_locked", learnerId, ...(row ? { tenantId: row.tenantId } : {}) });
+    if (row) await safeAuditPinFailure(db, row.tenantId, learnerId, "rate_limited");
+    return { ok: false, error: "locked" };
+  }
+
+  const succeed = async (tenantId: string | null, name: string | null) => {
+    clearRateLimit(lockKey); // successful auth drops accumulated failures
+    logEvent({ level: "info", msg: "learner_pin_login_ok", learnerId, ...(tenantId ? { tenantId } : {}) });
+    await setSession(learnerId, "learner", {
+      ...(tenantId ? { tenantId } : {}),
+      ...(name ? { name } : {}),
+    });
+    redirect("/learner");
+  };
+  const fail = async (reason: string) => {
+    hitRateLimit(lockKey, PIN_MAX_FAILS, PIN_FAIL_WINDOW_MS);
+    logEvent({ level: "warn", msg: "learner_pin_login_failed", reason, learnerId, ...(row ? { tenantId: row.tenantId } : {}) });
+    if (row) await safeAuditPinFailure(db, row.tenantId, learnerId, reason);
+    return { ok: false as const, error: "bad_pin" };
+  };
+
+  // ── Authoritative path: identity-svc (when configured) ────────────────────
+  const remote = await verifyLearnerPinRemote(learnerId, pin);
+  if (remote.status === "ok") {
+    return succeed(remote.tenantId ?? row?.tenantId ?? null, remote.name ?? row?.firstName ?? null);
+  }
+  if (remote.status === "locked") {
+    logEvent({ level: "warn", msg: "learner_pin_login_locked", learnerId, source: "identity" });
+    if (row) await safeAuditPinFailure(db, row.tenantId, learnerId, "rate_limited");
+    return { ok: false, error: "locked" };
+  }
+  if (remote.status === "invalid") {
+    return fail("pin_mismatch");
+  }
+  // remote.status is "not_set" | "unconfigured" | "unreachable" → fall through to
+  // the in-process store: the only store in dev, the migration bridge for
+  // pre-consolidation PINs in prod, and resilience if identity-svc is briefly
+  // unreachable.
+  if (!row) return fail("learner_not_found");
+  if (row.pinHash == null) return fail("pin_not_set");
+  if (!(await verifyPin(pin, row.pinHash))) return fail("pin_mismatch");
+  return succeed(row.tenantId, row.firstName);
+}
+
+/**
+ * Best-effort, never-throwing audit of a failed learner PIN login. Runs only
+ * when the learner row (and therefore the tenant) is known, so the event lands
+ * on the correct per-tenant hash chain. The PIN itself is never passed in, and
+ * `appendAudit` redacts any PII, so no secret can leak into the trail.
+ */
+async function safeAuditPinFailure(
+  db: Awaited<ReturnType<typeof getDb>>,
+  tenantId: string,
+  learnerId: string,
+  reason: string,
+): Promise<void> {
+  try {
+    await appendAudit(db, {
+      tenantId,
+      actorRole: "learner",
+      action: "learner_pin_login_failed",
+      resource: `learner/${learnerId}/pin`,
+      subjectId: learnerId,
+      outcome: "Blocked",
+      details: { reason },
+    });
+  } catch {
+    /* audit is best-effort on the unauthenticated login path — never block feedback */
+  }
 }
 
 export async function signOutAction() {

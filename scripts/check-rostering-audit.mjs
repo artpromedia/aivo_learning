@@ -564,6 +564,12 @@ function checkFrontendSsoButtons(file, text) {
     /\baction\s*=\s*\{\s*(?:startSso|initiateSso|ssoStart|ssoLogin|ssoDiscover|discoverSso|continueWithSso)\b/,
     // Direct redirect to a sso/saml URL.
     /redirect\s*\(\s*["'`][^"'`]*\/(?:sso|saml|oidc)\b/,
+    // Imported SSO-start helper called from the form. DistrictSigninForm.tsx
+    // does `import { startSsoForEmail as startSso } from "./sso"` then
+    // `startSso(email)`; sso.ts POSTs the email to /api/auth/discover and
+    // follows the returned redirect. The endpoint literal lives in sso.ts, so
+    // recognize the helper call itself as real SSO wiring.
+    /\bstartSso(?:ForEmail)?\s*\(/,
   ];
   const hasReal = realSsoWiring.some((re) => re.test(text));
   if (hasReal) return;

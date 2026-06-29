@@ -112,7 +112,7 @@ export default function AdaptiveBaselinePage() {
           </button>
           <button
             type="button"
-            onClick={() => router.push("/parent/home")}
+            onClick={() => { /* baseline-intro-safe: pre-session exit (intro handoff / start-failed) — no session or answers exist yet, so there is nothing to persist */ router.push("/parent/home"); }}
             className="ml-0 mt-3 block w-full text-sm font-bold text-[#7A728D] hover:underline sm:ml-4 sm:inline sm:w-auto"
           >
             Save and come back later
@@ -140,7 +140,7 @@ export default function AdaptiveBaselinePage() {
           <p className="mt-2 text-[#5B5470]">Please try again in a moment.</p>
           <button
             type="button"
-            onClick={() => router.push("/parent/home")}
+            onClick={() => { /* baseline-intro-safe: pre-session exit (intro handoff / start-failed) — no session or answers exist yet, so there is nothing to persist */ router.push("/parent/home"); }}
             className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-primary px-7 py-3.5 font-bold text-white shadow-purple"
           >
             Back home

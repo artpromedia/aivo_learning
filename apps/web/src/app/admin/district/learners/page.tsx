@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { UserPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -33,8 +34,18 @@ export default function DistrictLearnersPage() {
 
   return (
     <div>
-      <h1 className="font-heading text-[28px] font-bold text-ink">{t("learnersTitle")}</h1>
-      <p className="mb-5 text-sm text-muted-faint">{t("learnersSub")}</p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="font-heading text-[28px] font-bold text-ink">{t("learnersTitle")}</h1>
+          <p className="mb-5 text-sm text-muted-faint">{t("learnersSub")}</p>
+        </div>
+        <Link
+          href="/admin/district/learners/provision"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-[11px] bg-gradient-primary px-4 py-2.5 font-heading text-[14px] font-semibold text-white shadow-purple"
+        >
+          <UserPlus className="size-4" aria-hidden /> Provision learner
+        </Link>
+      </div>
 
       <input
         value={input}

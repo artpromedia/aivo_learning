@@ -1,0 +1,139 @@
+/**
+ * §16 — seat-enforcement console (DB-backed).
+ *
+ * GET /api/admin-svc/seats reports live per-tenant utilization (used = learner
+ * count, the metric identity-svc enforces against). PATCH .../seat-limit adjusts
+ * the cap behind tenant:write + a fresh step-up, audited. Skipped without
+ * DATABASE_URL.
+ */
+import { test } from "node:test";
+import assert from "node:assert";
+
+const SKIP = !process.env.DATABASE_URL;
+
+async function bootstrap(db: unknown) {
+  const Fastify = (await import("fastify")).default;
+  const { signJWT } = await import("@aivo/security");
+  const { registerPlatformRoutes } = await import("../src/routes/platform.js");
+  const app = Fastify();
+  registerPlatformRoutes(app, db);
+  await app.ready();
+  const admin = await signJWT({ sub: "00000000-0000-0000-0000-0000000000a1", role: "PLATFORM_ADMIN", email: "admin@aivo.dev" } as any);
+  const stepUp = await signJWT({ sub: "00000000-0000-0000-0000-0000000000a1", purpose: "step-up", scope: "config:update" } as any);
+  return { app, admin: `Bearer ${admin}`, stepUp };
+}
+
+async function seedTenant(db: any, seatLimit: number | null): Promise<string> {
+  const { tenants } = await import("@aivo/db");
+  const [t] = await db
+    .insert(tenants)
+    .values({ name: `seat-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`, type: "B2B_DISTRICT", seatLimit } as any)
+    .returning();
+  return t.id as string;
+}
+
+async function addLearner(db: any, tenantId: string): Promise<void> {
+  const { users, learners } = await import("@aivo/db");
+  const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+  const [parent] = await db.insert(users).values({ tenantId, name: "P", role: "PARENT", email: `p-${stamp}@t.local` } as any).returning();
+  const [lu] = await db.insert(users).values({ tenantId, name: "L", role: "LEARNER", email: `l-${stamp}@t.local` } as any).returning();
+  await db.insert(learners).values({ tenantId, userId: lu.id, parentId: parent.id, name: "Learner" } as any);
+}
+
+async function seatsFor(app: any, auth: string, tenantId: string) {
+  const res = await app.inject({ method: "GET", url: "/api/admin-svc/seats", headers: { authorization: auth } });
+  assert.equal(res.statusCode, 200, res.body);
+  return res.json().seats.find((s: any) => s.tenantId === tenantId);
+}
+
+test("seats report live utilization + status thresholds", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { createDb, closeDb } = await import("@aivo/db");
+  const db = createDb(process.env.DATABASE_URL!);
+  const { app, admin } = await bootstrap(db);
+  try {
+    const tenantId = await seedTenant(db, 2);
+    await addLearner(db, tenantId);
+
+    let row = await seatsFor(app, admin, tenantId);
+    assert.equal(row.seatLimit, 2);
+    assert.equal(row.used, 1);
+    assert.equal(row.status, "ok");
+
+    await addLearner(db, tenantId); // used = 2, cap 2 → at/near capacity
+    row = await seatsFor(app, admin, tenantId);
+    assert.equal(row.used, 2);
+    assert.equal(row.status, "warn");
+
+    await addLearner(db, tenantId); // used = 3 > cap 2 → over
+    row = await seatsFor(app, admin, tenantId);
+    assert.equal(row.used, 3);
+    assert.equal(row.status, "over");
+    assert.equal(row.utilizationPct, 150);
+  } finally {
+    await app.close();
+    await closeDb(db);
+  }
+});
+
+test("seat-limit PATCH needs step-up, then adjusts the cap + audits", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { createDb, closeDb } = await import("@aivo/db");
+  const { sql } = await import("drizzle-orm");
+  const db = createDb(process.env.DATABASE_URL!);
+  const { app, admin, stepUp } = await bootstrap(db);
+  try {
+    const tenantId = await seedTenant(db, 2);
+
+    // Without a step-up token → 401 step_up_required.
+    const noStep = await app.inject({
+      method: "PATCH",
+      url: `/api/admin-svc/tenants/${tenantId}/seat-limit`,
+      headers: { authorization: admin },
+      payload: { seatLimit: 50 },
+    });
+    assert.equal(noStep.statusCode, 401);
+    assert.equal(noStep.json().error, "step_up_required");
+
+    // With a valid step-up token → applied.
+    const ok = await app.inject({
+      method: "PATCH",
+      url: `/api/admin-svc/tenants/${tenantId}/seat-limit`,
+      headers: { authorization: admin, "x-step-up-token": stepUp },
+      payload: { seatLimit: 50 },
+    });
+    assert.equal(ok.statusCode, 200, ok.body);
+    assert.equal(ok.json().seatLimit, 50);
+
+    const rows: any = await db.execute(sql`SELECT seat_limit FROM tenants WHERE id = ${tenantId}`);
+    assert.equal(Number((Array.isArray(rows) ? rows : rows.rows)[0].seat_limit), 50);
+
+    const audit: any = await db.execute(
+      sql`SELECT details FROM admin_audit_log WHERE action = 'tenant.seat_limit_changed' AND resource_id = ${tenantId}`,
+    );
+    assert.ok((Array.isArray(audit) ? audit : audit.rows).length >= 1);
+
+    // null clears the cap (unlimited).
+    const unlimited = await app.inject({
+      method: "PATCH",
+      url: `/api/admin-svc/tenants/${tenantId}/seat-limit`,
+      headers: { authorization: admin, "x-step-up-token": stepUp },
+      payload: { seatLimit: null },
+    });
+    assert.equal(unlimited.statusCode, 200);
+    const rows2: any = await db.execute(sql`SELECT seat_limit FROM tenants WHERE id = ${tenantId}`);
+    assert.equal((Array.isArray(rows2) ? rows2 : rows2.rows)[0].seat_limit, null);
+
+    // invalid value → 400.
+    const bad = await app.inject({
+      method: "PATCH",
+      url: `/api/admin-svc/tenants/${tenantId}/seat-limit`,
+      headers: { authorization: admin, "x-step-up-token": stepUp },
+      payload: { seatLimit: -5 },
+    });
+    assert.equal(bad.statusCode, 400);
+  } finally {
+    await app.close();
+    await closeDb(db);
+  }
+});

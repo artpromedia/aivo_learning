@@ -26,7 +26,7 @@ export interface TenantRow {
   mono: string;
   /** Hex accent for the avatar chip. */
   color: string;
-  type: "district" | "school" | "pilot";
+  type: "district" | "school" | "pilot" | "nonprofit" | "foundation";
   plan?: string;
   seats: number;
   status: "active" | "suspended" | "trial";
@@ -41,6 +41,18 @@ export interface ImpersonationRow {
   startedAt: string;
   endedAt?: string;
   status: "active" | "ended";
+}
+
+/** Per-tenant seat utilization for the seat-enforcement console (§16). */
+export interface SeatRow {
+  tenantId: string;
+  name: string;
+  type: string;
+  seatLimit: number | null; // null = unlimited
+  used: number; // live learner count (the metric enforcement uses)
+  allocated: number | null;
+  utilizationPct: number | null;
+  status: "ok" | "warn" | "over" | "unlimited";
 }
 
 export interface BillingRow {
@@ -66,6 +78,37 @@ export interface AuditRow {
   action: string;
   target: string;
   outcome: "success" | "failure";
+}
+
+export interface EmailEventRow {
+  id: string;
+  toEmail: string;
+  subject: string;
+  template: string;
+  status: "pending" | "sending" | "sent" | "failed" | "dead_letter" | "bounced" | "complained";
+  attempt: number;
+  maxAttempts: number;
+  lastError: string;
+  providerMessageId: string;
+  createdAt: string;
+  sentAt: string;
+  failedAt: string;
+}
+
+/**
+ * A curriculum mapping = a jurisdiction/district entry that routes a location
+ * (country + region/zip) to its governing standards framework. Owned by
+ * curriculum-svc; surfaced read-only here plus PLATFORM_ADMIN authoring.
+ */
+export interface CurriculumMappingRow {
+  id: string;
+  name: string;
+  country: string;
+  region: string;
+  state: string;
+  zipCodes: string[];
+  frameworkCode: string;
+  frameworkName: string;
 }
 
 export interface SecurityIncidentRow {

@@ -184,6 +184,78 @@
       "doneBody": "다음으로, 짧고 차분한 평가가 AIVO가 딱 맞는 시작 계획을 세우도록 도와줘요. 약 5분 걸리며 진행하는 동안 저장됩니다.",
       "startAssessment": "평가 시작하기",
       "later": "나중에 할게요"
+    },
+    "assessment": {
+      "sections": {
+        "focus": {
+          "infoLead": "여기에 틀린 답은 없습니다.",
+          "info": "이 선택은 자녀의 첫 수업이 어디에서 시작될지를 정할 뿐입니다."
+        },
+        "interests": {
+          "infoLead": "관심사는 강력합니다.",
+          "info": "로켓을 좋아하는 아이는 로켓에 대해 즐겁게 세고, 읽고, 씁니다."
+        },
+        "sensory": {
+          "infoLead": "여기에 틀린 답은 없습니다.",
+          "info": "이는 자녀의 ‘가상 두뇌’의 소리, 색상, 속도를 부드럽게 조정하는 데 사용됩니다. 나중에 언제든지 변경할 수 있습니다."
+        },
+        "energy": {
+          "infoLead": "집중하는 모습은 사람마다 다릅니다.",
+          "info": "이는 휴식 시점, 속도, 부드러운 알림을 설정하는 데 사용되며, 결코 압박을 주지 않습니다."
+        },
+        "comfort": {
+          "infoLead": "대략적인 추측으로 충분합니다.",
+          "info": "AIVO는 첫 수업이 실제로 어떻게 진행되는지 살펴보며 실제 수준을 미세 조정합니다."
+        },
+        "goals": {
+          "infoLead": "거의 다 됐어요!",
+          "info": "한 단계만 더 거치면 AIVO가 자녀의 시작 플랜을 만듭니다. 모든 답변은 나중에 수정할 수 있습니다."
+        },
+        "communicationMode": {
+          "infoLead": "모든 목소리는 소중합니다.",
+          "info": "자녀가 소통하는 방식에 맞춰 활동을 조정합니다. 어떤 방법도 다른 방법보다 낫지 않습니다."
+        },
+        "deviceInteraction": {
+          "infoLead": "우리는 장벽을 없애지, 만들지 않습니다.",
+          "info": "화면에 어떻게 접근하는지 알면, 조작이 손재주가 아니라 이해도에 맞춰집니다."
+        },
+        "responseMethod": {
+          "infoLead": "어떤 형태의 답변이든 받습니다.",
+          "info": "탭하거나, 입력하거나, 말하거나, 파트너에게 알려 주세요 — 활동은 방법이 아니라 이해도를 측정합니다."
+        },
+        "diagnoses": {
+          "infoLead": "한계가 아니라 맥락입니다.",
+          "info": "기록된 배경 정보는 지원을 개인화하는 데 도움이 됩니다. 자녀가 할 수 있는 일에 한계를 두지 않습니다."
+        },
+        "services": {
+          "infoLead": "이미 팀을 꾸리셨군요.",
+          "info": "이를 통해 AIVO는 이미 자녀를 지원하는 분들과 겹치지 않고 협력할 수 있습니다."
+        },
+        "writing": {
+          "infoLead": "직감만 있으면 충분합니다.",
+          "info": "AIVO는 처음 몇 가지 활동을 통해 실제 수준을 미세 조정합니다. 이것은 시작점일 뿐입니다."
+        },
+        "motorAccess": {
+          "infoLead": "지원 필요와 능력은 별개입니다.",
+          "info": "교구를 사용하는 데 얼마나 많은 도움이 필요한지는 이해 정도와는 무관합니다."
+        },
+        "frustration": {
+          "infoLead": "모든 아이에게는 자극 요인이 있습니다.",
+          "info": "무엇이 좌절을 유발하는지 알면 더 차분한 활동과 회복의 순간을 설계할 수 있습니다."
+        },
+        "accommodations": {
+          "infoLead": "효과가 있는 방법은 그대로 이어갑니다.",
+          "info": "학교나 치료에서 이미 도움이 되는 지원은 여기서도 도움이 될 수 있습니다. 기본적으로 켜 두겠습니다."
+        },
+        "pace": {
+          "infoLead": "여기서는 서두를 필요가 없습니다.",
+          "info": "선택하신 속도로 시작하고, 자녀의 반응을 통해 알아가며 조정합니다."
+        },
+        "parentConcerns": {
+          "infoLead": "자녀를 가장 잘 아는 사람은 바로 당신입니다.",
+          "info": "이는 결론이 아니라 함께 살펴볼 영역입니다. 언제든지 업데이트할 수 있습니다."
+        }
+      }
     }
   },
   "learner": {
@@ -3059,6 +3131,25 @@
         "LEARNER_RELATIONSHIP_SUBSCRIPTION_INACTIVE": "이 학습자의 팀을 관리하려면 구독을 다시 활성화하세요.",
         "LEARNER_RELATIONSHIP_CONTRACT_LIMIT_REACHED": "이 학습자의 계약에 남은 {role} 자리가 없습니다.",
         "LEARNER_RELATIONSHIP_ORG_ASSIGNMENT_REQUIRED": "조직 관리자에게 이 {role} 추가를 요청하세요."
+      }
+    }
+  },
+  "admin": {
+    "district": {
+      "pages": {
+        "curriculum": "교육과정",
+        "curriculumFramework": "프레임워크",
+        "districtLabel": "학군",
+        "curriculumSourceLabel": "출처",
+        "sourceManual": "수동 재정의",
+        "overrideCurriculum": "교육과정 재정의",
+        "overrideReason": "재정의 사유",
+        "overrideReasonHint": "이 교육과정을 변경하는 이유는 무엇인가요?",
+        "overrideCountry": "국가 (ISO 코드)",
+        "overrideZip": "우편번호 (선택)",
+        "overrideDistrictId": "학군 ID (선택)",
+        "overrideSaved": "교육과정이 업데이트되었습니다.",
+        "overrideFailed": "교육과정을 업데이트하지 못했습니다. 위치를 확인한 후 다시 시도하세요."
       }
     }
   }

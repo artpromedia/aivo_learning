@@ -21,10 +21,46 @@ export const suspendTenant = (id: string, reason: string) =>
   bffMutate("POST", `admin/api/admin-svc/tenants/${encodeURIComponent(id)}/suspend`, { reason });
 export const reactivateTenant = (id: string, reason?: string) =>
   bffMutate("POST", `admin/api/admin-svc/tenants/${encodeURIComponent(id)}/reactivate`, { reason });
-export const createTenant = (input: Record<string, unknown>) =>
-  bffMutate("POST", "admin/api/admin-svc/tenants", input);
+/** Edit an organization's profile (rename / settings). TenantWrite-gated +
+ *  audited server-side; reversible so not step-up gated (cf. reactivate). */
+export const updateTenant = (id: string, input: { name?: string; settings?: Record<string, unknown> }) =>
+  bffMutate("PATCH", `admin/api/admin-svc/tenants/${encodeURIComponent(id)}`, input);
+
+// --- Pilots -----------------------------------------------------------------
+// Orchestrated pilot provisioning (identity-svc): atomically creates the
+// district tenant, provisions the billing entitlement + seat cap, and emails
+// the first district-admin invite. PLATFORM_ADMIN + step-up "pilot:create".
+export const createPilot = (input: {
+  districtName: string;
+  adminName: string;
+  adminEmail: string;
+  seatLimit?: number;
+  durationDays?: number;
+  /** Sponsor-org category (§12.3). Defaults to district server-side. */
+  orgType?: "district" | "nonprofit" | "foundation";
+}) => bffMutate("POST", "identity/api/admin/pilots", input);
 export const startTenantImpersonation = (id: string, reason: string) =>
   bffMutate("POST", "identity/api/impersonation/start", { tenantId: id, reason });
+
+// --- Seats (§16) ------------------------------------------------------------
+// Adjust a tenant's seat cap (override). tenant:write + step-up "billing.mutate"
+// (scope config:update); audited tenant.seat_limit_changed. Pass null to clear
+// the cap (unlimited). Lowering never deletes learners — it blocks new ones.
+export const setTenantSeatLimit = (id: string, seatLimit: number | null) =>
+  bffMutate("PATCH", `admin/api/admin-svc/tenants/${encodeURIComponent(id)}/seat-limit`, { seatLimit });
+
+// --- Subscriptions ----------------------------------------------------------
+// Platform-admin entitlement provisioning (billing-svc). Routes through the
+// shared provisionTenantEntitlement write — sets the tenant's licensing tier +
+// seat cap and inserts an ACTIVE subscription. PLATFORM_ADMIN + step-up
+// "billing.mutate" (scope config:update); audited `billing.subscription.created`.
+export const createSubscription = (input: {
+  tenantId: string;
+  plan: string;
+  tier?: string;
+  seatLimit?: number;
+  durationDays?: number;
+}) => bffMutate("POST", "billing/api/billing/admin/subscriptions/create", input);
 
 // --- Learners ----------------------------------------------------------------
 export const startLearnerImpersonation = (learnerId: string, reason: string) =>
@@ -44,6 +80,37 @@ export async function getLearnerProfile(id: string): Promise<Result<LearnerProfi
   }
 }
 
+// --- Curriculum mappings (jurisdictions) ------------------------------------
+// curriculum-svc owns the catalogue; admin-svc proxies authoring + reload.
+// PLATFORM_ADMIN-gated server-side; writes only persist/drive resolution when
+// curriculum-svc runs with CURRICULUM_PERSISTENCE=postgres (else 503).
+export interface CurriculumMappingInput {
+  id: string;
+  name: string;
+  country?: string;
+  region?: string;
+  state?: string;
+  zipCodes?: string[];
+}
+export const createCurriculumMapping = (input: CurriculumMappingInput) =>
+  bffMutate("POST", "admin/api/admin-svc/curriculum/jurisdictions", input);
+export const updateCurriculumMapping = (id: string, input: Omit<CurriculumMappingInput, "id">) =>
+  bffMutate("PATCH", `admin/api/admin-svc/curriculum/jurisdictions/${encodeURIComponent(id)}`, input);
+export const deleteCurriculumMapping = (id: string) =>
+  bffMutate("DELETE", `admin/api/admin-svc/curriculum/jurisdictions/${encodeURIComponent(id)}`);
+/** Dry-run: resolve a location to its district + governing framework. */
+export const previewJurisdiction = (input: {
+  country: string;
+  region?: string;
+  postalCode?: string;
+  districtId?: string;
+}) =>
+  bffMutate<{ districtId?: string; districtName?: string; frameworkCode?: string; frameworkName?: string }>(
+    "POST",
+    "admin/api/admin-svc/curriculum/jurisdictions/preview",
+    input,
+  );
+
 // --- Feature flags ----------------------------------------------------------
 export const toggleFlag = (key: string, on: boolean, reason: string) =>
   bffMutate("PATCH", `admin/api/admin-svc/feature-flags/${encodeURIComponent(key)}`, { enabled: on, reason });
@@ -55,6 +122,13 @@ export const resolveIncident = (id: string, reason: string) =>
   bffMutate("PATCH", `admin/api/admin-svc/security/incidents/${encodeURIComponent(id)}`, { status: "resolved", reason });
 export const runJob = (id: string, reason?: string) =>
   bffMutate("POST", `admin/api/admin-svc/jobs/${encodeURIComponent(id)}/run-now`, { reason });
+
+// --- Email delivery ---------------------------------------------------------
+// Re-queue a failed transactional email (comms-svc outbox). admin-svc flips it
+// back to `pending`; the comms drain worker re-attempts delivery. Audited
+// server-side as `email_retried`.
+export const resendEmail = (id: string) =>
+  bffMutate("POST", `admin/api/admin-svc/settings/emails/${encodeURIComponent(id)}/retry`, {});
 
 // --- Access (operators = identity-svc platform staff) -----------------------
 // Invite creates a managed-staff user (step-up gated server-side; emails a

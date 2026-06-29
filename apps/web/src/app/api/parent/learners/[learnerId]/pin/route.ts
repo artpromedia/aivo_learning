@@ -5,6 +5,10 @@ import { appendAudit } from "@/server/core/audit";
 import { getDb } from "@/server/db/client";
 import { learners } from "@/server/db/schema";
 import { hashPin, normalizePin } from "@/server/core/learner-pin";
+import { getSession } from "@/lib/auth/session";
+import { mintServiceToken } from "@/lib/services/auth";
+import { serviceBaseUrl } from "@/lib/services/registry";
+import { setLearnerPinRemote } from "@/lib/auth/learner-pin-remote";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -37,10 +41,37 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
       ));
     if (!learner) return fail("NOT_FOUND", "Learner not found", 404);
 
-    await db
-      .update(learners)
-      .set({ pinHash: await hashPin(pin), updatedAt: new Date() })
-      .where(eq(learners.id, learnerId));
+    // Authoritative store: identity-svc's learner_pin_credentials. When
+    // IDENTITY_SVC_URL is configured, delegate the write there (guardian-scoped
+    // PUT /api/users/learners/:id) so there is one store of record. The
+    // in-process scrypt write is the fallback only when identity-svc is unset
+    // (local/PGlite dev) or briefly unreachable.
+    let storedRemotely = false;
+    if (serviceBaseUrl("identity")) {
+      const session = await getSession();
+      const token = session?.accessToken ?? (session ? await mintServiceToken(session) : null);
+      if (token) {
+        const res = await setLearnerPinRemote(learnerId, pin, token, {
+          id: auth.actor.id,
+          role: auth.actor.role,
+        });
+        if (res.ok) storedRemotely = true;
+        else if (res.status === 403 || res.status === 404) {
+          // identity-svc authoritatively refused (not this guardian's learner /
+          // unknown). Surface it rather than silently writing a local PIN that
+          // the authoritative login path would never consult.
+          return fail("NOT_FOUND", "Learner not found", 404);
+        }
+        // Other failures (5xx/unreachable) fall through to the local write so a
+        // transient identity outage doesn't block onboarding.
+      }
+    }
+    if (!storedRemotely) {
+      await db
+        .update(learners)
+        .set({ pinHash: await hashPin(pin), updatedAt: new Date() })
+        .where(eq(learners.id, learnerId));
+    }
 
     await appendAudit(db, {
       tenantId: auth.actor.tenantId,
@@ -49,6 +80,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
       action: "learner_pin_set",
       resource: `learner/${learnerId}/pin`,
       subjectId: learnerId,
+      details: { store: storedRemotely ? "identity" : "local" },
     });
 
     return ok({ saved: true });

@@ -170,6 +170,57 @@ test("rolls the district back when billing provisioning fails", async (t) => {
   );
 });
 
+for (const { orgType, tenantType, adminRole } of [
+  { orgType: "nonprofit", tenantType: "B2B_NONPROFIT", adminRole: "NONPROFIT_ADMIN" },
+  { orgType: "foundation", tenantType: "B2B_FOUNDATION", adminRole: "FOUNDATION_ADMIN" },
+] as const) {
+  test(`provisions a ${orgType} sponsor org with its own tenant type + admin role (§12.3)`, async (t) => {
+    if (SKIP) return t.skip("DATABASE_URL not set");
+    billingShouldSucceed = true;
+    const { identity, db, adminToken } = await setup();
+    const { sql } = await import("drizzle-orm");
+    const suffix = `${orgType}-${Date.now()}`;
+
+    const res = await identity.inject({
+      method: "POST",
+      url: "/api/admin/pilots",
+      headers: { authorization: `Bearer ${adminToken}` },
+      payload: { ...pilotBody(suffix), orgType },
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    const tenantId = res.json().district.id;
+
+    // Distinct tenant type (not folded into B2B_DISTRICT) + orgKind stamped.
+    const tRows: any = await db.execute(sql`SELECT type, settings FROM tenants WHERE id = ${tenantId}`);
+    const row = (Array.isArray(tRows) ? tRows : tRows.rows)[0];
+    assert.equal(row.type, tenantType);
+    const settings = typeof row.settings === "string" ? JSON.parse(row.settings) : row.settings;
+    assert.equal(settings.orgKind, orgType);
+
+    // First-admin invite carries the sponsor-org admin role (consumed on accept).
+    const inv: any = await db.execute(
+      sql`SELECT role FROM district_admin_invites WHERE tenant_id = ${tenantId} ORDER BY id DESC LIMIT 1`,
+    );
+    assert.equal((Array.isArray(inv) ? inv : inv.rows)[0].role, adminRole);
+  });
+}
+
+test("the sponsor-org enum values + admin roles are persistable (migration applied)", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { db } = await setup();
+  const { tenants, users } = await import("@aivo/db");
+  const [tenant] = await db
+    .insert(tenants)
+    .values({ name: `enum-check-${Date.now()}`, type: "B2B_FOUNDATION" } as any)
+    .returning();
+  assert.equal(tenant.type, "B2B_FOUNDATION");
+  const [user] = await db
+    .insert(users)
+    .values({ tenantId: tenant.id, name: "NP Admin", role: "NONPROFIT_ADMIN", email: `np-${Date.now()}@a.dev` } as any)
+    .returning();
+  assert.equal(user.role, "NONPROFIT_ADMIN");
+});
+
 test.after(async () => {
   if (cached) {
     const { identity, billing, comms, db } = cached;

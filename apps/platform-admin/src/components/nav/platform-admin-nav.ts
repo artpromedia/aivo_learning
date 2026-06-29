@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Building2, GraduationCap, UserCog, CreditCard, Flag, ShieldAlert,
   ScrollText, BrainCircuit, Activity, ListChecks, ClipboardCheck, LifeBuoy, BookOpen,
-  SlidersHorizontal, KeyRound, Settings2, type LucideIcon,
+  SlidersHorizontal, KeyRound, Settings2, Mail, Rocket, ReceiptText, MapPinned, Armchair, Wand2, type LucideIcon,
 } from "lucide-react";
 
 /**
@@ -34,8 +34,12 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
     label: "Tenancy & billing",
     items: [
       { navKey: "tenants", label: "Tenants & districts", href: "/platform/tenants", icon: Building2 },
+      { navKey: "provision", label: "Provision", href: "/platform/provision", icon: Wand2 },
+      { navKey: "pilots", label: "Pilots", href: "/platform/pilots", icon: Rocket },
       { navKey: "learners", label: "Learners", href: "/platform/learners", icon: GraduationCap },
       { navKey: "billing", label: "Global billing", href: "/platform/billing", icon: CreditCard },
+      { navKey: "subscriptions", label: "Subscriptions", href: "/platform/subscriptions", icon: ReceiptText },
+      { navKey: "seats", label: "Seat enforcement", href: "/platform/seats", icon: Armchair },
       { navKey: "collaboration-limits", label: "Collaboration limits", href: "/platform/collaboration-limits", icon: SlidersHorizontal },
     ],
   },
@@ -55,6 +59,8 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
       { navKey: "impersonation", label: "Impersonation", href: "/platform/impersonation", icon: UserCog },
       { navKey: "support", label: "Support", href: "/platform/support", icon: LifeBuoy },
       { navKey: "content", label: "Global content", href: "/platform/content", icon: BookOpen },
+      { navKey: "curriculum-mappings", label: "Curriculum mappings", href: "/platform/curriculum-mappings", icon: MapPinned },
+      { navKey: "emails", label: "Email delivery", href: "/platform/emails", icon: Mail },
     ],
   },
   {
@@ -113,7 +119,9 @@ export interface PaletteAction {
   manage?: boolean;
 }
 export const PALETTE_ACTIONS: PaletteAction[] = [
-  { navKey: "tenants", label: "New tenant", href: "/platform/tenants?new=tenant", manage: true },
+  // Org provisioning is the guided wizard (atomic tenant + seats + first-admin
+  // invite).
+  { navKey: "provision", label: "Provision organization", href: "/platform/provision", manage: true },
   { navKey: "access", label: "Invite operator", href: "/platform/access?new=operator", manage: true },
   { navKey: "security", label: "Open security incident", href: "/platform/security?new=incident", manage: true },
   { navKey: "feature-flags", label: "New feature flag", href: "/platform/feature-flags?new=flag", manage: true },

@@ -127,6 +127,83 @@ export const updateLearner = (id: ID, input: { name?: string; gradeLevel?: strin
     (w) => ({ success: w?.success ?? true }),
     () => ok<{ success: boolean }>({ success: true }),
   );
+/**
+ * Org provisioning (§24/§12): a district/school/NGO admin provisions a learner
+ * on a guardian's behalf. Proxies to identity-svc create-learner with the
+ * admin's token; identity creates the canonical learner (seat-enforced,
+ * curriculum-resolved, school-stamped), issues the guardian onboarding invite,
+ * and links the teacher. Returns the resolved curriculum + invite outcomes so
+ * the wizard can show exactly what happened (no fabricated UI).
+ */
+export interface ProvisionLearnerInput {
+  name: string;
+  gradeLevel?: string;
+  guardianEmail: string;
+  guardianName?: string;
+  teacherEmail?: string;
+  schoolId?: string;
+  zipCode?: string;
+  country?: string;
+  region?: string;
+}
+export interface ProvisionLearnerResult {
+  learner: {
+    id: string;
+    name: string;
+    gradeLevel?: string | null;
+    curriculumFramework?: string | null;
+    districtName?: string | null;
+    schoolId?: string | null;
+  };
+  provisioning?: {
+    guardian?: { status: string; email?: string; emailSent?: boolean; inviteUrl?: string };
+    teacher?: { status: string; email?: string; emailSent?: boolean; inviteUrl?: string };
+  };
+}
+/**
+ * Live curriculum preview for the provisioning wizard. Calls identity-svc's
+ * read-only `GET /api/curriculum/lookup` — the SAME resolver create-learner runs
+ * — so the preview is exactly what will be persisted, not an approximation.
+ */
+export interface CurriculumPreview {
+  curriculumFramework: string | null;
+  districtName: string | null;
+  country: string | null;
+  region: string | null;
+}
+export const previewCurriculum = (opts: { zipCode?: string; country?: string }) => {
+  const qs = new URLSearchParams();
+  if (opts.zipCode) qs.set("zipCode", opts.zipCode);
+  if (opts.country) qs.set("country", opts.country);
+  return viaService<
+    { curriculumFramework?: string; districtName?: string; country?: string; region?: string | null },
+    CurriculumPreview
+  >(
+    "identity",
+    `/api/curriculum/lookup?${qs.toString()}`,
+    (w) => ({
+      curriculumFramework: w?.curriculumFramework ?? null,
+      districtName: w?.districtName ?? null,
+      country: w?.country ?? null,
+      region: w?.region ?? null,
+    }),
+    () => ok<CurriculumPreview>({ curriculumFramework: null, districtName: null, country: null, region: null }),
+  );
+};
+
+export const provisionLearner = (input: ProvisionLearnerInput) =>
+  viaServiceWrite<ProvisionLearnerResult, ProvisionLearnerResult>(
+    "identity",
+    "/api/users/learners",
+    { method: "POST", body: input },
+    (w) => w as ProvisionLearnerResult,
+    () =>
+      ok<ProvisionLearnerResult>({
+        learner: { id: "dev-stub", name: input.name },
+        provisioning: { guardian: { status: "invited", email: input.guardianEmail, emailSent: false } },
+      }),
+  );
+
 /** Persist the learner's kid-safe stage PIN (hashed server-side). Parent/guardian only. */
 export const setLearnerPin = (learnerId: ID, pin: string) =>
   call<{ saved: true }>(`/api/parent/learners/${encodeURIComponent(learnerId)}/pin`, { method: "POST", body: JSON.stringify({ pin }) });
@@ -1516,7 +1593,18 @@ export const getDistrictSchool = (id: string) =>
   );
 
 export interface DistrictLearnerDetail {
-  learner: { id: string; name: string; gradeLevel: string | null; functioningLevel: string | null };
+  learner: {
+    id: string;
+    name: string;
+    gradeLevel: string | null;
+    functioningLevel: string | null;
+    // Curriculum context (returned by the district learner read model; optional
+    // so older payloads still type-check).
+    districtName?: string | null;
+    curriculumFramework?: string | null;
+    curriculumSource?: string | null;
+    country?: string | null;
+  };
   parent: { id: string; name: string; email: string } | null;
   school: { id: string; name: string } | null;
   sensoryProfile: { id: string; name?: string | null; presetId?: string | null } | null;
@@ -1541,6 +1629,35 @@ export const getDistrictLearner = (id: string) =>
     "identity",
     `/api/district/learners/${encodeURIComponent(id)}`,
     (w) => w,
+    identityBackendUnavailable,
+  );
+
+export interface CurriculumOverrideResult {
+  success: boolean;
+  learnerId?: string;
+  curriculum?: {
+    districtId: string | null;
+    districtName: string | null;
+    curriculumFramework: string;
+    curriculumSource: string;
+  };
+}
+/**
+ * Admin: manually override a learner's curriculum after enrollment (audited).
+ * Proxies to identity-svc PATCH /api/users/learners/:id/curriculum, which
+ * re-resolves the framework, stamps curriculum_source=manual_override, and
+ * writes a LEARNER_CURRICULUM_OVERRIDDEN audit event. Authorized roles
+ * (DISTRICT_ADMIN / PLATFORM_ADMIN) are enforced server-side.
+ */
+export const overrideLearnerCurriculum = (
+  learnerId: ID,
+  input: { reason: string; country?: string; zipCode?: string; districtId?: string; region?: string },
+) =>
+  viaServiceWrite<CurriculumOverrideResult, CurriculumOverrideResult>(
+    "identity",
+    `/api/users/learners/${encodeURIComponent(learnerId)}/curriculum`,
+    { method: "PATCH", body: input },
+    (w) => w ?? { success: true },
     identityBackendUnavailable,
   );
 
@@ -1872,6 +1989,80 @@ export const getLearnerImportJob = (schoolId: string, jobId: string) =>
     adminBackendUnavailable,
   );
 
+// ── School & teacher bulk CSV import (§15) — admin-svc, tenant-scoped to the
+// caller's JWT. Synchronous upsert (idempotent): schools key on name, teachers
+// on email. The same validate → run contract as learner import.
+export interface EntityImportIssue {
+  rowNumber: number;
+  lineNumber?: number;
+  field: string;
+  level: "error" | "warning";
+  code: string;
+  message: string;
+}
+export interface EntityImportValidation {
+  summary: { totalRows: number; validRows: number; errorRows: number; warningRows: number };
+  mapping: Record<string, number>;
+  missingColumns: string[];
+  issues: EntityImportIssue[];
+  valid: Array<Record<string, string>>;
+  errorReportCsv: string | null;
+}
+export interface SchoolImportResult {
+  ok: boolean;
+  created: number;
+  updated: number;
+  totalValid: number;
+}
+export interface TeacherImportResult {
+  ok: boolean;
+  /** New teachers — invite email enqueued; account created on accept. */
+  invited: number;
+  /** A pending invite already existed (idempotent re-run). */
+  alreadyInvited: number;
+  /** Existing accounts updated in place. */
+  updated: number;
+  /** Existing teachers (re)assigned to a school. */
+  assigned: number;
+  /** Invite emails successfully handed to comms. */
+  emailsSent: number;
+  totalValid: number;
+  unresolvedSchools: string[];
+}
+
+export const validateSchoolImport = (csvText: string) =>
+  viaServiceWrite<EntityImportValidation, EntityImportValidation>(
+    "admin",
+    "/api/admin-svc/schools/import/validate",
+    { method: "POST", body: { csvText } },
+    (w) => w,
+    adminBackendUnavailable,
+  );
+export const runSchoolImport = (csvText: string) =>
+  viaServiceWrite<SchoolImportResult, SchoolImportResult>(
+    "admin",
+    "/api/admin-svc/schools/import/run",
+    { method: "POST", body: { csvText } },
+    (w) => w,
+    adminBackendUnavailable,
+  );
+export const validateTeacherImport = (csvText: string) =>
+  viaServiceWrite<EntityImportValidation, EntityImportValidation>(
+    "admin",
+    "/api/admin-svc/teachers/import/validate",
+    { method: "POST", body: { csvText } },
+    (w) => w,
+    adminBackendUnavailable,
+  );
+export const runTeacherImport = (csvText: string) =>
+  viaServiceWrite<TeacherImportResult, TeacherImportResult>(
+    "admin",
+    "/api/admin-svc/teachers/import/run",
+    { method: "POST", body: { csvText } },
+    (w) => w,
+    adminBackendUnavailable,
+  );
+
 // School staff (teachers) — real identity-svc /api/school/teachers. The
 // SCHOOL_ADMIN's school id is pinned from their JWT (no schoolId in URL); the
 // optional schoolId query param is for platform admins inspecting a specific
@@ -1925,6 +2116,29 @@ export const inviteSchoolTeacher = (
     "identity",
     `/api/school/teachers${schoolStaffQs(input.schoolId)}`,
     { method: "POST", body: { email: input.email, name: input.name } },
+    (w) => w,
+    identityBackendUnavailable,
+  );
+/**
+ * District admin provisions a staff member (§24): teachers, therapists,
+ * caregivers, **and** school-leadership roles (school admin, SPED lead). Issues
+ * a single-use token-hashed invite (identity-svc `POST /api/district/staff`) +
+ * email; the recipient sets a password at /accept-invite to create the account.
+ */
+export type DistrictStaffRole = "TEACHER" | "SCHOOL_ADMIN" | "SPED_LEAD" | "THERAPIST" | "CAREGIVER";
+export interface DistrictStaffInvite {
+  invite: { id: string; email: string; name: string; role: DistrictStaffRole; schoolId: string | null; expiresAt: string };
+}
+export const inviteDistrictStaff = (input: {
+  name: string;
+  email: string;
+  role: DistrictStaffRole;
+  schoolId?: string | null;
+}) =>
+  viaServiceWrite<DistrictStaffInvite, DistrictStaffInvite>(
+    "identity",
+    "/api/district/staff",
+    { method: "POST", body: { name: input.name, email: input.email, role: input.role, schoolId: input.schoolId ?? undefined } },
     (w) => w,
     identityBackendUnavailable,
   );

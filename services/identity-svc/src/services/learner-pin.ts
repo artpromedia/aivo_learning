@@ -1,17 +1,55 @@
 import argon2 from "argon2";
+import { scryptSync, timingSafeEqual } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { learnerPinCredentials, learners, users } from "@aivo/db";
+import {
+  isValidLearnerPin,
+  detectPinHashScheme,
+  LEARNER_PIN_LOCK_THRESHOLD,
+  LEARNER_PIN_LOCK_WINDOW_MS,
+  LEARNER_PIN_LOCK_MS,
+} from "@aivo/security/learner-pin-policy";
 
-export const LEARNER_PIN_LOCK_THRESHOLD = 5;
-export const LEARNER_PIN_LOCK_WINDOW_MS = 10 * 60 * 1000;
-export const LEARNER_PIN_LOCK_MS = 15 * 60 * 1000;
+// Re-exported from the shared contract so existing importers keep working and
+// the lockout policy stays identical to the web BFF surface.
+export { LEARNER_PIN_LOCK_THRESHOLD, LEARNER_PIN_LOCK_WINDOW_MS, LEARNER_PIN_LOCK_MS };
 
 export type PinVerifyResult =
   | { ok: true; learnerUser: typeof users.$inferSelect; learner: typeof learners.$inferSelect }
   | { ok: false; status: 401 | 404 | 423 | 429; error: string; retryAfterSeconds?: number };
 
-function isValidPin(pin: unknown): pin is string {
-  return typeof pin === "string" && /^\d{4,6}$/.test(pin);
+const isValidPin = isValidLearnerPin;
+
+const SCRYPT_KEYLEN = 32;
+
+/**
+ * Verify a PIN against a legacy web-BFF scrypt hash (`scrypt$<saltHex>$<hashHex>`,
+ * keylen 32) — the format migrated verbatim by the PIN backfill. Mirrors
+ * apps/web/src/server/core/learner-pin.ts so an imported credential verifies
+ * here until it is lazily upgraded to argon2 on the learner's next login.
+ */
+function verifyScryptPin(pin: string, stored: string): boolean {
+  const [scheme, saltHex, hashHex] = stored.split("$");
+  if (scheme !== "scrypt" || !saltHex || !hashHex) return false;
+  let expected: Buffer;
+  let derived: Buffer;
+  try {
+    expected = Buffer.from(hashHex, "hex");
+    derived = scryptSync(pin, Buffer.from(saltHex, "hex"), SCRYPT_KEYLEN);
+  } catch {
+    return false;
+  }
+  return expected.length === derived.length && timingSafeEqual(expected, derived);
+}
+
+/** Verify a PIN against any stored hash scheme (argon2 native, or migrated scrypt). */
+async function verifyStoredPin(pin: string, stored: string): Promise<boolean> {
+  if (detectPinHashScheme(stored) === "scrypt") return verifyScryptPin(pin, stored);
+  try {
+    return await argon2.verify(stored, pin);
+  } catch {
+    return false;
+  }
 }
 
 function secondsUntil(date: Date): number {
@@ -75,6 +113,40 @@ export async function setLearnerPin(db: any, learnerUserId: string, rawPin: stri
   return { learnerUserId, pinSetAt: now };
 }
 
+/**
+ * One-time migration: import a learner's PIN credential whose hash was produced
+ * by another surface (the web BFF's scrypt) VERBATIM — we cannot re-hash because
+ * the raw PIN is unknown. Idempotent and non-destructive: if a credential
+ * already exists (e.g. the learner re-set their PIN in identity-svc since), the
+ * existing one is kept. The imported scrypt hash verifies via verifyStoredPin
+ * and is upgraded to argon2 on the next successful login.
+ *
+ * Returns `imported:false` when a credential was already present.
+ */
+export async function importLearnerPinCredential(
+  db: any,
+  learnerUserId: string,
+  pinHash: string,
+): Promise<{ imported: boolean }> {
+  const scheme = detectPinHashScheme(pinHash);
+  if (scheme === "unknown") throw new Error("Unrecognized PIN hash format");
+  const now = new Date();
+  const inserted = await db
+    .insert(learnerPinCredentials)
+    .values({
+      learnerUserId,
+      pinHash,
+      pinSetAt: now,
+      failedAttempts: 0,
+      failedLastAt: null,
+      lockedUntil: null,
+      updatedAt: now,
+    })
+    .onConflictDoNothing({ target: learnerPinCredentials.learnerUserId })
+    .returning({ learnerUserId: learnerPinCredentials.learnerUserId });
+  return { imported: inserted.length > 0 };
+}
+
 async function recordFailure(db: any, learnerUserId: string, current: any): Promise<{ locked: boolean; retryAfterSeconds?: number }> {
   const now = new Date();
   const last = current.failedLastAt ? new Date(current.failedLastAt) : null;
@@ -88,6 +160,65 @@ async function recordFailure(db: any, learnerUserId: string, current: any): Prom
   return lockedUntil ? { locked: true, retryAfterSeconds: secondsUntil(lockedUntil) } : { locked: false };
 }
 
+/**
+ * Verify a PIN against an already-resolved learner row. The single credential
+ * gate (lockout → argon2 verify → failure accounting → clear-on-success) shared
+ * by both the parent-mediated `verifyLearnerPin` and the learner-id-only
+ * `verifyLearnerPinByLearnerId`. `learner.userId` MUST be set.
+ */
+async function verifyAgainstLearner(
+  db: any,
+  learner: typeof learners.$inferSelect,
+  pin: string,
+): Promise<PinVerifyResult> {
+  const [learnerUser] = await db
+    .select()
+    .from(users)
+    .where(and(eq(users.id, learner.userId!), eq(users.role, "LEARNER")))
+    .limit(1);
+  if (!learnerUser) return { ok: false, status: 401, error: "Invalid learner" };
+  const credential = await findCredential(db, learner.userId!);
+  if (!credential) return { ok: false, status: 404, error: "PIN is not set for this learner" };
+  if (credential.lockedUntil && new Date(credential.lockedUntil).getTime() > Date.now()) {
+    return {
+      ok: false,
+      status: 429,
+      error: "PIN temporarily locked",
+      retryAfterSeconds: secondsUntil(new Date(credential.lockedUntil)),
+    };
+  }
+  const verified = await verifyStoredPin(pin, credential.pinHash);
+  if (!verified) {
+    const failure = await recordFailure(db, learner.userId!, credential);
+    return {
+      ok: false,
+      status: failure.locked ? 429 : 401,
+      error: failure.locked ? "PIN temporarily locked" : "Invalid PIN",
+      retryAfterSeconds: failure.retryAfterSeconds,
+    };
+  }
+  // Clear failures, and lazily upgrade a migrated scrypt hash to argon2 on this
+  // successful verify so legacy credentials converge to the canonical scheme.
+  const reset: Record<string, unknown> = {
+    failedAttempts: 0,
+    failedLastAt: null,
+    lockedUntil: null,
+    updatedAt: new Date(),
+  };
+  if (detectPinHashScheme(credential.pinHash) === "scrypt") {
+    try {
+      reset.pinHash = await argon2.hash(pin, { type: argon2.argon2id });
+    } catch {
+      /* upgrade is best-effort; the scrypt hash keeps working until next login */
+    }
+  }
+  await db
+    .update(learnerPinCredentials)
+    .set(reset)
+    .where(eq(learnerPinCredentials.learnerUserId, learner.userId!));
+  return { ok: true, learnerUser, learner };
+}
+
 export async function verifyLearnerPin(
   db: any,
   input: { parentId: string; learnerId: string; pin: string },
@@ -99,35 +230,29 @@ export async function verifyLearnerPin(
   if (!parent) return { ok: false, status: 401, error: "Invalid parent email or ID" };
   const learner = await findSelectedLearner(db, parent.id, input.learnerId);
   if (!learner?.userId) return { ok: false, status: 401, error: "Invalid learner" };
-  const [learnerUser] = await db
+  return verifyAgainstLearner(db, learner, input.pin);
+}
+
+/**
+ * Learner-id-only PIN verification for the kid-safe stage gate (where there is
+ * no parent context — the learner picks their profile and enters the PIN). The
+ * learner is resolved by id; its guardian is implicit. This is the single
+ * authoritative learner-PIN check shared with the web BFF's `signInLearner`,
+ * which delegates here so `learner_pin_credentials` is the one store of record.
+ * Same lockout semantics as the parent-mediated path.
+ */
+export async function verifyLearnerPinByLearnerId(
+  db: any,
+  input: { learnerId: string; pin: string },
+): Promise<PinVerifyResult> {
+  if (!input.learnerId || !isValidPin(input.pin)) {
+    return { ok: false, status: 401, error: "Invalid PIN" };
+  }
+  const [learner] = await db
     .select()
-    .from(users)
-    .where(and(eq(users.id, learner.userId), eq(users.role, "LEARNER")))
+    .from(learners)
+    .where(eq(learners.id, input.learnerId))
     .limit(1);
-  if (!learnerUser) return { ok: false, status: 401, error: "Invalid learner" };
-  const credential = await findCredential(db, learner.userId);
-  if (!credential) return { ok: false, status: 404, error: "PIN is not set for this learner" };
-  if (credential.lockedUntil && new Date(credential.lockedUntil).getTime() > Date.now()) {
-    return {
-      ok: false,
-      status: 429,
-      error: "PIN temporarily locked",
-      retryAfterSeconds: secondsUntil(new Date(credential.lockedUntil)),
-    };
-  }
-  const verified = await argon2.verify(credential.pinHash, input.pin);
-  if (!verified) {
-    const failure = await recordFailure(db, learner.userId, credential);
-    return {
-      ok: false,
-      status: failure.locked ? 429 : 401,
-      error: failure.locked ? "PIN temporarily locked" : "Invalid PIN",
-      retryAfterSeconds: failure.retryAfterSeconds,
-    };
-  }
-  await db
-    .update(learnerPinCredentials)
-    .set({ failedAttempts: 0, failedLastAt: null, lockedUntil: null, updatedAt: new Date() })
-    .where(eq(learnerPinCredentials.learnerUserId, learner.userId));
-  return { ok: true, learnerUser, learner };
+  if (!learner?.userId) return { ok: false, status: 401, error: "Invalid learner" };
+  return verifyAgainstLearner(db, learner, input.pin);
 }

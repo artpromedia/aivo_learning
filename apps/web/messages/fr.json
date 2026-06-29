@@ -184,6 +184,78 @@
       "doneBody": "Ensuite, une courte évaluation tout en douceur aide AIVO à créer un plan de départ idéal. Elle prend environ 5 minutes et s'enregistre au fur et à mesure.",
       "startAssessment": "Commencer l'évaluation",
       "later": "Je le ferai plus tard"
+    },
+    "assessment": {
+      "sections": {
+        "focus": {
+          "infoLead": "Il n'y a pas de mauvaise réponse ici.",
+          "info": "Ces choix déterminent simplement le point de départ des premières leçons de votre enfant."
+        },
+        "interests": {
+          "infoLead": "Les centres d'intérêt sont puissants.",
+          "info": "Un enfant qui adore les fusées comptera, lira et écrira volontiers sur les fusées."
+        },
+        "sensory": {
+          "infoLead": "Il n'y a pas de mauvaise réponse ici.",
+          "info": "Nous l'utilisons pour ajuster en douceur les sons, les couleurs et le rythme du Cerveau virtuel de votre enfant. Vous pourrez toujours le modifier plus tard."
+        },
+        "energy": {
+          "infoLead": "La concentration est différente pour chacun.",
+          "info": "Nous l'utilisons pour définir le moment des pauses, le rythme et de petits encouragements — jamais de la pression."
+        },
+        "comfort": {
+          "infoLead": "Une estimation suffit amplement.",
+          "info": "AIVO affine le niveau réel en observant le déroulement des premières leçons."
+        },
+        "goals": {
+          "infoLead": "Vous y êtes presque !",
+          "info": "Encore une étape, puis AIVO crée le plan de départ de votre enfant. Vous pourrez modifier chaque réponse plus tard."
+        },
+        "communicationMode": {
+          "infoLead": "Chaque voix est légitime.",
+          "info": "Nous adaptons les activités à la façon dont votre enfant communique — aucune méthode n'est meilleure qu'une autre."
+        },
+        "deviceInteraction": {
+          "infoLead": "Nous supprimons les obstacles, nous n'en ajoutons pas.",
+          "info": "Savoir comment il atteint l'écran permet aux commandes de s'adapter à la compréhension, et non à la dextérité."
+        },
+        "responseMethod": {
+          "infoLead": "Nous acceptons les réponses sous toutes les formes.",
+          "info": "Toucher, taper, parler ou le dire à un partenaire — l'activité mesure la compréhension, pas la méthode."
+        },
+        "diagnoses": {
+          "infoLead": "Un contexte, pas une limite.",
+          "info": "Les antécédents documentés aident à personnaliser les aides — ils ne limitent jamais ce que votre enfant peut faire."
+        },
+        "services": {
+          "infoLead": "Vous avez déjà constitué une équipe.",
+          "info": "Cela aide AIVO à travailler aux côtés des personnes qui soutiennent déjà votre enfant, sans faire double emploi."
+        },
+        "writing": {
+          "infoLead": "Votre intuition nous suffit.",
+          "info": "AIVO affine le niveau réel dès les premières activités — ce n'est qu'un point de départ."
+        },
+        "motorAccess": {
+          "infoLead": "Les besoins d'accompagnement et les capacités sont deux choses distinctes.",
+          "info": "Le niveau d'aide concrète dont il a besoin pour utiliser le matériel ne dit rien de ce qu'il comprend."
+        },
+        "frustration": {
+          "infoLead": "Chaque enfant a ses déclencheurs.",
+          "info": "Savoir ce qui tend à provoquer la frustration nous permet de concevoir des activités plus apaisées et des moments de récupération."
+        },
+        "accommodations": {
+          "infoLead": "Nous reprenons ce qui fonctionne.",
+          "info": "Les aides qui fonctionnent déjà à l'école ou en thérapie peuvent aussi aider ici — nous les activerons par défaut."
+        },
+        "pace": {
+          "infoLead": "Rien ne presse ici.",
+          "info": "Nous commençons au rythme que vous choisissez et l'ajustons à mesure que nous observons les réactions de votre enfant."
+        },
+        "parentConcerns": {
+          "infoLead": "C'est vous qui connaissez le mieux votre enfant.",
+          "info": "Ce sont des pistes à explorer ensemble, pas des conclusions — vous pouvez les modifier à tout moment."
+        }
+      }
     }
   },
   "learner": {
@@ -3059,6 +3131,25 @@
         "LEARNER_RELATIONSHIP_SUBSCRIPTION_INACTIVE": "Réactivez votre abonnement pour gérer l’équipe de cet apprenant.",
         "LEARNER_RELATIONSHIP_CONTRACT_LIMIT_REACHED": "Le contrat de cet apprenant n’a plus de place de {role}.",
         "LEARNER_RELATIONSHIP_ORG_ASSIGNMENT_REQUIRED": "Demandez à l’administrateur de votre organisation d’ajouter ce {role}."
+      }
+    }
+  },
+  "admin": {
+    "district": {
+      "pages": {
+        "curriculum": "Programme scolaire",
+        "curriculumFramework": "Référentiel",
+        "districtLabel": "Circonscription",
+        "curriculumSourceLabel": "Origine",
+        "sourceManual": "Remplacement manuel",
+        "overrideCurriculum": "Remplacer le programme",
+        "overrideReason": "Motif du remplacement",
+        "overrideReasonHint": "Pourquoi ce programme est-il modifié ?",
+        "overrideCountry": "Pays (code ISO)",
+        "overrideZip": "Code postal (facultatif)",
+        "overrideDistrictId": "ID du district (facultatif)",
+        "overrideSaved": "Programme mis à jour.",
+        "overrideFailed": "Impossible de mettre à jour le programme — vérifiez la localisation et réessayez."
       }
     }
   }

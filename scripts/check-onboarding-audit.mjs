@@ -73,7 +73,13 @@ const ALLOW_PATH_SUFFIXES = [
 
 // Substrings that, when present in evidence, suppress the finding.
 // Keep empty unless we have a true false-positive class.
-const ALLOW_EVIDENCE_SUBSTRINGS = [];
+const ALLOW_EVIDENCE_SUBSTRINGS = [
+  // baseline-adaptive intro/handoff screen: the "Save and come back later"
+  // button navigates home BEFORE the adaptive session is created (sessionId is
+  // null, no item answered yet), so there is no partial state to flush. Marked
+  // inline with this token at the call site.
+  "baseline-intro-safe",
+];
 
 // ---------------------------------------------------------------------------
 // Scope — production source trees only.

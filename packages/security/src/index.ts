@@ -87,6 +87,7 @@ export * from "./flags.js";
 export * from "./roles.js";
 export * from "./permissions.js";
 export * from "./learner-permissions.js";
+export * from "./learner-pin-policy.js";
 export * from "./platform.js";
 
 export const STEP_UP_SCOPES: readonly StepUpScope[] = [

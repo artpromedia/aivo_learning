@@ -85,7 +85,11 @@ import {
 } from "../services/mfa-webauthn.js";
 import { getAuthPublicKeySchema, updateAuthSessionHeartbeatSchema } from "./schemas.js";
 import { recordDistrictInviteAccepted } from "../lib/district-onboarding-observability.js";
-import { verifyLearnerPin } from "../services/learner-pin.js";
+import {
+  verifyLearnerPin,
+  verifyLearnerPinByLearnerId,
+  importLearnerPinCredential,
+} from "../services/learner-pin.js";
 
 async function hashPassword(password: string): Promise<string> {
   return argon2.hash(password);
@@ -1424,6 +1428,133 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     },
   );
 
+  /**
+   * Internal learner-id-only PIN verification for the kid-safe stage gate.
+   *
+   *   POST /api/auth/internal/learner-pin-login   { learnerId, pin }
+   *
+   * Service-to-service only (the web BFF's `signInLearner` calls it server-side
+   * with the shared `x-internal-key`). There is no parent context at the gate,
+   * so the learner is resolved by id and verified against the authoritative
+   * `learner_pin_credentials` store (the single source of truth). The caller
+   * mints its own session from the returned learner identity; we don't set a
+   * cookie here. Lockout is enforced exactly as on the public pin-login.
+   */
+  app.post(
+    "/api/auth/internal/learner-pin-login",
+    {
+      schema: {
+        tags: ["Auth"],
+        body: {
+          type: "object",
+          required: ["learnerId", "pin"],
+          properties: {
+            learnerId: { type: "string" },
+            pin: { type: "string", minLength: 4, maxLength: 6 },
+          },
+        },
+      },
+    },
+    async (req, reply) => {
+      const provided = (req.headers["x-internal-key"] as string | undefined) ?? "";
+      const expected = INTERNAL_KEY;
+      if (!expected) return reply.status(503).send({ error: "internal key not configured" });
+      const a = Buffer.from(provided);
+      const b = Buffer.from(expected);
+      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+        return reply.status(401).send({ error: "unauthorized" });
+      }
+
+      const { learnerId, pin } = req.body as { learnerId: string; pin: string };
+      const db = (app as any).db;
+      const verified = await verifyLearnerPinByLearnerId(db, { learnerId, pin });
+      if (!verified.ok) {
+        if (verified.retryAfterSeconds) reply.header("retry-after", String(verified.retryAfterSeconds));
+        return reply.status(verified.status).send({
+          ok: false,
+          error: verified.error,
+          retryAfterSeconds: verified.retryAfterSeconds,
+        });
+      }
+
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: verified.learnerUser.tenantId || verified.learner.tenantId || null,
+        userId: verified.learnerUser.id,
+        eventType: "PIN_LOGIN_SUCCESS",
+        resourceType: "learner",
+        resourceId: verified.learner.id,
+        details: { learnerId, via: "internal" },
+        ipAddress: req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+
+      return {
+        ok: true,
+        learner: {
+          id: verified.learner.id,
+          userId: verified.learnerUser.id,
+          name: verified.learnerUser.name ?? verified.learner.name ?? null,
+          tenantId: verified.learnerUser.tenantId ?? verified.learner.tenantId ?? null,
+        },
+      };
+    },
+  );
+
+  /**
+   * Internal one-time PIN migration: import a learner's pre-hashed credential
+   * (the web BFF's legacy scrypt hash) into the authoritative store VERBATIM.
+   *
+   *   POST /api/auth/internal/learner-pin-import  { learnerId, pinHash }
+   *
+   * Service-to-service only (x-internal-key). Non-destructive: a learner that
+   * already has a credential here is left untouched (imported:false). The
+   * imported hash verifies via the multi-scheme check and upgrades to argon2 on
+   * the learner's next login.
+   */
+  app.post(
+    "/api/auth/internal/learner-pin-import",
+    {
+      schema: {
+        tags: ["Auth"],
+        body: {
+          type: "object",
+          required: ["learnerId", "pinHash"],
+          properties: {
+            learnerId: { type: "string" },
+            pinHash: { type: "string", minLength: 8, maxLength: 512 },
+          },
+        },
+      },
+    },
+    async (req, reply) => {
+      const provided = (req.headers["x-internal-key"] as string | undefined) ?? "";
+      const expected = INTERNAL_KEY;
+      if (!expected) return reply.status(503).send({ error: "internal key not configured" });
+      const a = Buffer.from(provided);
+      const b = Buffer.from(expected);
+      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+        return reply.status(401).send({ error: "unauthorized" });
+      }
+
+      const { learnerId, pinHash } = req.body as { learnerId: string; pinHash: string };
+      const db = (app as any).db;
+      const [learner] = await db
+        .select({ id: learners.id, userId: learners.userId })
+        .from(learners)
+        .where(eq(learners.id, learnerId))
+        .limit(1);
+      if (!learner?.userId) return reply.status(404).send({ error: "learner_not_found" });
+
+      let result: { imported: boolean };
+      try {
+        result = await importLearnerPinCredential(db, learner.userId, pinHash);
+      } catch {
+        return reply.status(400).send({ error: "invalid_pin_hash" });
+      }
+      return { ok: true, imported: result.imported };
+    },
+  );
+
   app.post(
     "/api/auth/refresh",
     {
@@ -1874,6 +2005,9 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     "THERAPIST",
     "CAREGIVER",
     "SPED_LEAD",
+    // Sponsor-org first-admin invites (§12.3).
+    "NONPROFIT_ADMIN",
+    "FOUNDATION_ADMIN",
   ] as const;
 
   function hashInviteToken(raw: string): string {
@@ -1992,11 +2126,19 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       // Guard against a race where the account was created between invite
       // issuance and acceptance (e.g. SSO/SCIM just-in-time provisioning).
       const [existing] = await db
-        .select({ id: users.id })
+        .select({ id: users.id, passwordHash: users.passwordHash, name: users.name })
         .from(users)
         .where(and(eq(users.tenantId, invite.tenantId), eq(users.email, email)))
         .limit(1);
-      if (existing) {
+
+      // §24/§12 — a guardian invite (role PARENT bound to a provisioned learner)
+      // creates a PENDING parent user up front. Acceptance ACTIVATES that pending
+      // account (sets the password) rather than 409-ing, then routes the guardian
+      // into the parent assessment + learner baseline for their child.
+      const isPendingGuardianActivation =
+        !!existing && !existing.passwordHash && role === "PARENT";
+
+      if (existing && !isPendingGuardianActivation) {
         // Close the invite so it can't be reused, then point them at login.
         await db
           .update(districtAdminInvites)
@@ -2017,20 +2159,49 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       }
 
       const passwordHash = await hashPassword(password);
-      const [user] = await db
-        .insert(users)
-        .values({
-          tenantId: invite.tenantId,
-          email,
-          passwordHash,
-          name: invite.name,
-          role,
-          schoolId: invite.schoolId ?? null,
-          passwordChangedAt: new Date(),
-          mustChangePassword: false,
-        } as any)
-        .returning();
+      let user: any;
+      if (isPendingGuardianActivation) {
+        [user] = await db
+          .update(users)
+          .set({
+            passwordHash,
+            name: invite.name || existing!.name,
+            passwordChangedAt: new Date(),
+            mustChangePassword: false,
+            emailVerified: true,
+            schoolId: invite.schoolId ?? null,
+          } as any)
+          .where(eq(users.id, existing!.id))
+          .returning();
+      } else {
+        [user] = await db
+          .insert(users)
+          .values({
+            tenantId: invite.tenantId,
+            email,
+            passwordHash,
+            name: invite.name,
+            role,
+            schoolId: invite.schoolId ?? null,
+            passwordChangedAt: new Date(),
+            mustChangePassword: false,
+          } as any)
+          .returning();
+      }
       await db.insert(passwordHistory).values({ userId: user.id, passwordHash });
+
+      // Bind the provisioned learner to the accepting guardian (idempotent — it
+      // was already created with this user as parent when pending).
+      if (role === "PARENT" && invite.learnerId) {
+        try {
+          await db
+            .update(learners)
+            .set({ parentId: user.id })
+            .where(eq(learners.id, invite.learnerId));
+        } catch (err) {
+          req.log.warn({ err: String(err) }, "guardian learner link on accept failed");
+        }
+      }
 
       await db
         .update(districtAdminInvites)
@@ -2077,6 +2248,24 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         maxAge: 30 * 24 * 60 * 60,
       });
 
+      // Guardian onboarding handoff: tell the client to route the freshly
+      // activated parent into the assessment + baseline for their child.
+      let onboarding: { learnerId: string; next: string; learnerName?: string } | undefined;
+      if (role === "PARENT" && invite.learnerId) {
+        let learnerName: string | undefined;
+        try {
+          const [lr] = await db
+            .select({ name: learners.name })
+            .from(learners)
+            .where(eq(learners.id, invite.learnerId))
+            .limit(1);
+          learnerName = lr?.name ?? undefined;
+        } catch {
+          // name is decorative — routing only needs the id
+        }
+        onboarding = { learnerId: invite.learnerId, next: "parent_assessment", learnerName };
+      }
+
       return {
         ok: true,
         accessToken,
@@ -2088,6 +2277,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           tenantId: user.tenantId,
           schoolId: user.schoolId ?? null,
         },
+        ...(onboarding ? { onboarding } : {}),
       };
     },
   );

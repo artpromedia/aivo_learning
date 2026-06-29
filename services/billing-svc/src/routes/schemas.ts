@@ -621,6 +621,47 @@ export const internalProvisionPilotSchema = {
   },
 } as const;
 
+// ── admin subscription provisioning (platform admin + step-up) ───────────────
+
+export const adminCreateSubscriptionSchema = {
+  tags: ["Billing", "Plans"],
+  operationId: "adminCreateSubscription",
+  summary: "Platform admin: provision/upgrade a tenant subscription + seat cap",
+  body: {
+    type: "object",
+    required: ["tenantId", "plan"],
+    additionalProperties: true,
+    properties: {
+      tenantId: { type: "string", minLength: 1 },
+      plan: { type: "string", minLength: 1 },
+      tier: { type: "string", minLength: 1 },
+      seatLimit: { type: ["integer", "null"], minimum: 1 },
+      durationDays: { type: "integer", minimum: 1, maximum: 3650 },
+    },
+  },
+  response: {
+    200: {
+      type: "object",
+      required: ["ok", "tenantId", "plan", "tier"],
+      additionalProperties: true,
+      properties: {
+        ok: { type: "boolean" },
+        tenantId: { type: "string" },
+        plan: { type: "string" },
+        tier: { type: "string" },
+        seatLimit: { type: ["integer", "null"] },
+        expiresAt: { type: ["string", "null"], format: "date-time" },
+      },
+    },
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    500: errorResponse,
+    502: errorResponse,
+  },
+} as const;
+
 // ── checkout / portal / entitlements / resume ───────────────────────────────
 
 export const createCheckoutSessionSchema = {

@@ -185,6 +185,10 @@ export const districtAdminInvites = pgTable(
     name: varchar("name", { length: 255 }).notNull(),
     role: varchar("role", { length: 32 }).notNull().default("DISTRICT_ADMIN"),
     schoolId: uuid("school_id").references(() => schools.id),
+    // §24/§12 — set when a PARENT/guardian invite grants a specific provisioned
+    // learner. On accept the guardian is linked to this learner and routed into
+    // the parent-assessment + learner-baseline onboarding for that child.
+    learnerId: uuid("learner_id").references(() => learners.id, { onDelete: "set null" }),
     invitedBy: uuid("invited_by")
       .references(() => users.id)
       .notNull(),
@@ -199,6 +203,7 @@ export const districtAdminInvites = pgTable(
     index("idx_district_admin_invites_tenant").on(table.tenantId),
     index("idx_district_admin_invites_token").on(table.tokenHash),
     index("idx_district_admin_invites_school").on(table.schoolId),
+    index("idx_district_admin_invites_learner").on(table.learnerId),
   ],
 );
 

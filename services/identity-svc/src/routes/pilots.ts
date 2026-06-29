@@ -85,18 +85,29 @@ export async function registerPilotRoutes(app: FastifyInstance) {
             adminEmail: { type: "string", format: "email" },
             seatLimit: { type: "integer", minimum: 1 },
             durationDays: { type: "integer", minimum: 1, maximum: 3650 },
+            // Sponsor-org category (§12.3). Defaults to district for backward
+            // compatibility; nonprofit/foundation create the matching tenant
+            // type + first-admin role and share the same seat/entitlement path.
+            orgType: { type: "string", enum: ["district", "nonprofit", "foundation"] },
           },
         },
       },
     },
     async (req: any, reply) => {
-      const { districtName, adminName, adminEmail, seatLimit, durationDays } = req.body as {
+      const { districtName, adminName, adminEmail, seatLimit, durationDays, orgType } = req.body as {
         districtName: string;
         adminName: string;
         adminEmail: string;
         seatLimit?: number;
         durationDays?: number;
+        orgType?: "district" | "nonprofit" | "foundation";
       };
+      const ORG_MAP = {
+        district: { tenantType: "B2B_DISTRICT" as const, adminRole: "DISTRICT_ADMIN" },
+        nonprofit: { tenantType: "B2B_NONPROFIT" as const, adminRole: "NONPROFIT_ADMIN" },
+        foundation: { tenantType: "B2B_FOUNDATION" as const, adminRole: "FOUNDATION_ADMIN" },
+      };
+      const org = ORG_MAP[orgType ?? "district"] ?? ORG_MAP.district;
       const email = adminEmail.trim().toLowerCase();
       const seatCap =
         Number.isInteger(seatLimit) && (seatLimit as number) > 0
@@ -118,7 +129,9 @@ export async function registerPilotRoutes(app: FastifyInstance) {
       // 1) Bare tenant — no audit yet, so a compensating delete stays legal.
       const tenant = await insertDistrictTenant(db, {
         districtName,
+        tenantType: org.tenantType,
         extraSettings: {
+          orgKind: orgType ?? "district",
           pilot: {
             seatLimit: seatCap,
             durationDays: days,
@@ -183,6 +196,7 @@ export async function registerPilotRoutes(app: FastifyInstance) {
           actor,
           clientIp: ip,
           userAgent,
+          adminRole: org.adminRole,
         });
         return {
           district: {

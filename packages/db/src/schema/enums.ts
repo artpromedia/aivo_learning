@@ -18,6 +18,12 @@ export const userRoleEnum = pgEnum("user_role", [
   // managers, monitors draft pipeline, has sign-off authority below
   // the district level. Scoped via users.school_id.
   "SPED_LEAD",
+  // Sponsor-org admins (§12.3). A NONPROFIT_ADMIN / FOUNDATION_ADMIN administers
+  // a sponsoring organization's seats, sub-orgs, staff, and sponsored learners —
+  // the same scope a DISTRICT_ADMIN holds over its tenant, but for a nonprofit /
+  // foundation tenant. Scoped via the tenant.
+  "NONPROFIT_ADMIN",
+  "FOUNDATION_ADMIN",
   "SALES",
   "MARKETING",
   "CUSTOMER_CARE",
@@ -27,7 +33,15 @@ export const userRoleEnum = pgEnum("user_role", [
   "ENGINEERING",
 ]);
 
-export const tenantTypeEnum = pgEnum("tenant_type", ["B2C_FAMILY", "B2B_SCHOOL", "B2B_DISTRICT"]);
+export const tenantTypeEnum = pgEnum("tenant_type", [
+  "B2C_FAMILY",
+  "B2B_SCHOOL",
+  "B2B_DISTRICT",
+  // Sponsor orgs: same B2B seat/entitlement mechanics as a district, distinct
+  // category for provisioning, scoping, and reporting (§12.3).
+  "B2B_NONPROFIT",
+  "B2B_FOUNDATION",
+]);
 
 export const functioningLevelEnum = pgEnum("functioning_level", [
   "STANDARD",

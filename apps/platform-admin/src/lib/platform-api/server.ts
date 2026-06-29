@@ -8,7 +8,8 @@ import type {
   PlatformKpi, PlatformHealthRow, TenantRow, BillingRow, FeatureFlagRow, AuditRow,
   SecurityIncidentRow, JobRow, ComplianceRow, AiCostRow, SafetyIncidentRow,
   SupportTicketRow, ContentItemRow, ImpersonationRow, LearnerRow, OperatorRow,
-  SessionRow, ApiKeyRow, WebhookRow, IntegrationRow, NotificationPref,
+  SessionRow, ApiKeyRow, WebhookRow, IntegrationRow, NotificationPref, EmailEventRow,
+  CurriculumMappingRow, SeatRow,
 } from "./types";
 import type { PlatformNotification } from "@/components/shell/NotificationsMenu";
 
@@ -132,7 +133,15 @@ const adaptTenant = (r: any): TenantRow => {
     name,
     mono: monoOf(name),
     color: colorFor(str(r.id) || name),
-    type: (t.includes("SCHOOL") ? "school" : t.includes("PILOT") || t.includes("TRIAL") ? "pilot" : "district") as TenantRow["type"],
+    type: (t.includes("NONPROFIT")
+      ? "nonprofit"
+      : t.includes("FOUNDATION")
+        ? "foundation"
+        : t.includes("SCHOOL")
+          ? "school"
+          : t.includes("PILOT") || t.includes("TRIAL")
+            ? "pilot"
+            : "district") as TenantRow["type"],
     plan: r.plan ? str(r.plan) : undefined,
     seats: num(r.seats ?? r.seatCount),
     status: ((s) => (s.startsWith("susp") ? "suspended" : s.startsWith("trial") ? "trial" : "active"))(str(r.status).toLowerCase()) as TenantRow["status"],
@@ -189,6 +198,45 @@ export const getBillingRows = (): Promise<BillingRow[]> =>
       { tenant: "Lakeside Charter", plan: "Growth", mrr: 5400, seats: 1800, status: "past_due" },
     ]);
 
+// --- Curriculum mappings (jurisdictions) ------------------------------------
+
+export const getCurriculumMappings = (): Promise<CurriculumMappingRow[]> =>
+  read("admin", "/api/admin-svc/curriculum/jurisdictions",
+    (w) => A(w, "districts", "items").map((r: any) => ({
+      id: str(r.id),
+      name: str(r.name, "—"),
+      country: str(r.country, "US"),
+      region: str(r.region, ""),
+      state: str(r.state, ""),
+      zipCodes: Array.isArray(r.zipCodes) ? r.zipCodes.map(String) : [],
+      frameworkCode: str(r.frameworkCode, ""),
+      frameworkName: str(r.frameworkName, ""),
+    })),
+    () => [
+      { id: "us-ca-riverside", name: "Riverside USD", country: "US", region: "CA", state: "CA", zipCodes: ["92501", "92503"], frameworkCode: "US-CCSS", frameworkName: "Common Core State Standards" },
+      { id: "ke-nairobi", name: "Nairobi County", country: "KE", region: "Nairobi", state: "", zipCodes: [], frameworkCode: "KE-CBC", frameworkName: "Competency-Based Curriculum" },
+    ]);
+
+// --- Seat enforcement (§16) -------------------------------------------------
+
+export const getSeatRows = (): Promise<SeatRow[]> =>
+  read("admin", "/api/admin-svc/seats",
+    (w) => A(w, "seats").map((r: any) => ({
+      tenantId: str(r.tenantId),
+      name: str(r.name, "—"),
+      type: str(r.type, "").toLowerCase(),
+      seatLimit: r.seatLimit == null ? null : num(r.seatLimit),
+      used: num(r.used),
+      allocated: r.allocated == null ? null : num(r.allocated),
+      utilizationPct: r.utilizationPct == null ? null : num(r.utilizationPct),
+      status: (["ok", "warn", "over", "unlimited"].includes(r.status) ? r.status : "ok") as SeatRow["status"],
+    })),
+    () => [
+      { tenantId: "t_001", name: "Riverside USD", type: "district", seatLimit: 12400, used: 11890, allocated: 12000, utilizationPct: 96, status: "warn" },
+      { tenantId: "t_003", name: "Northgate Pilot", type: "pilot", seatLimit: 250, used: 263, allocated: 250, utilizationPct: 105, status: "over" },
+      { tenantId: "t_002", name: "Lakeside Charter", type: "school", seatLimit: 1800, used: 900, allocated: 1000, utilizationPct: 50, status: "ok" },
+    ]);
+
 // --- Feature flags ----------------------------------------------------------
 
 export const getFeatureFlags = (): Promise<FeatureFlagRow[]> =>
@@ -224,6 +272,32 @@ export const getAuditEvents = (): Promise<AuditRow[]> =>
     () => [
       { id: "a_1", occurredAt: "2026-06-26T09:00:00Z", actor: "ops@aivo", action: "tenant.suspend", target: "t_044", outcome: "success" },
       { id: "a_2", occurredAt: "2026-06-26T08:30:00Z", actor: "sec@aivo", action: "impersonation.start", target: "lr_991", outcome: "success" },
+    ]);
+
+// --- Email delivery (comms-svc outbox via admin-svc) ------------------------
+
+const EMAIL_STATUSES = ["pending", "sending", "sent", "failed", "dead_letter", "bounced", "complained"];
+
+export const getEmailEvents = (): Promise<EmailEventRow[]> =>
+  read("admin", "/api/admin-svc/settings/emails",
+    (w) => A(w, "emails", "items").map((r: any) => ({
+      id: str(r.id),
+      toEmail: str(r.toEmail ?? r.to, "—"),
+      subject: str(r.subject ?? r.templateAlias ?? r.tag, "—"),
+      template: str(r.templateAlias ?? r.sendKind ?? r.tag, "—"),
+      status: (EMAIL_STATUSES.includes(str(r.status).toLowerCase()) ? str(r.status).toLowerCase() : "pending") as EmailEventRow["status"],
+      attempt: num(r.attempt),
+      maxAttempts: num(r.maxAttempts),
+      lastError: str(r.lastError, ""),
+      providerMessageId: str(r.providerMessageId, ""),
+      createdAt: iso(r.createdAt),
+      sentAt: iso(r.sentAt),
+      failedAt: iso(r.failedAt),
+    })),
+    () => [
+      { id: "em_1", toEmail: "parent@example.com", subject: "parent_upgrade_request", template: "parent_upgrade_request", status: "failed", attempt: 6, maxAttempts: 6, lastError: "Postmark 422 — inactive recipient", providerMessageId: "", createdAt: "2026-06-28T06:00:00Z", sentAt: "", failedAt: "2026-06-28T06:05:00Z" },
+      { id: "em_2", toEmail: "teacher@example.com", subject: "collaboration_invite", template: "collaboration_invite", status: "sent", attempt: 1, maxAttempts: 6, lastError: "", providerMessageId: "pm_abc123", createdAt: "2026-06-28T05:00:00Z", sentAt: "2026-06-28T05:00:05Z", failedAt: "" },
+      { id: "em_3", toEmail: "newparent@example.com", subject: "district_admin_invite", template: "district_admin_invite", status: "pending", attempt: 0, maxAttempts: 6, lastError: "", providerMessageId: "", createdAt: "2026-06-28T07:00:00Z", sentAt: "", failedAt: "" },
     ]);
 
 // --- Security operations ----------------------------------------------------

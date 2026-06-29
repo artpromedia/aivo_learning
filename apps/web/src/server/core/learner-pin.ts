@@ -8,6 +8,7 @@
  * is the in-process equivalent the web BFF uses against its own Postgres/PGlite.
  */
 import { randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
+import { normalizeLearnerPin } from "@aivo/security/learner-pin-policy";
 
 const SCRYPT_KEYLEN = 32;
 
@@ -17,11 +18,14 @@ function scrypt(pin: string, salt: Buffer): Promise<Buffer> {
   });
 }
 
-/** Normalize + validate a raw PIN. Returns null when it is not exactly 4 digits. */
+/**
+ * Normalize + validate a raw PIN against the SHARED learner-PIN contract
+ * (`@aivo/security/learner-pin-policy`): 4–6 digits. Returns null when invalid.
+ * Re-exported under the legacy name so existing call sites are unchanged; the
+ * single rule keeps this surface in lockstep with identity-svc's pin-login.
+ */
 export function normalizePin(raw: unknown): string | null {
-  if (typeof raw !== "string") return null;
-  const pin = raw.trim();
-  return /^\d{4}$/.test(pin) ? pin : null;
+  return normalizeLearnerPin(raw);
 }
 
 /** Hash a PIN for storage. Caller must pass a normalized 4-digit PIN. */

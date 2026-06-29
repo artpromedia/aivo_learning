@@ -17,6 +17,10 @@
     "./platform": {
       "types": "./dist/platform.d.ts",
       "import": "./dist/platform.js"
+    },
+    "./learner-pin-policy": {
+      "types": "./dist/learner-pin-policy.d.ts",
+      "import": "./dist/learner-pin-policy.js"
     }
   },
   "scripts": {

@@ -12,7 +12,7 @@
  * append-only history row; `GET /config/history` returns the trail.
  */
 import { FastifyInstance, FastifyReply } from "fastify";
-import { adminAuditLog, aiUsageLog, appendAudit, enterpriseSisConnections, iepGoals, learners, learnerBrainProfiles, learnerSkillMastery, learnerStreaks, lessonRuns, platformConfig, platformOperatorNotificationPrefs, securityIncidents, subscriptions, tenants, tutorSessions, users } from "@aivo/db";
+import { adminAuditLog, aiUsageLog, appendAudit, enterpriseSisConnections, iepGoals, learners, learnerBrainProfiles, learnerSkillMastery, learnerStreaks, lessonRuns, platformConfig, platformOperatorNotificationPrefs, seatPools, securityIncidents, subscriptions, tenants, tutorSessions, users } from "@aivo/db";
 import { createLogger } from "@aivo/observability";
 import { Permission, verifyJWT, isPlatformRole } from "@aivo/security";
 import { asc, count, desc, eq, gte, sql } from "drizzle-orm";
@@ -1191,6 +1191,158 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         userAgent: (req.headers["user-agent"] as string) || null,
       });
       return { reactivated: true, tenantId: id };
+    },
+  );
+
+  // Edit organization profile (rename + settings). Platform-namespace +
+  // tenant:write + a before/after audit event. Editing profile fields is
+  // reversible/low-risk, so — like reactivate — it is NOT step-up gated
+  // (suspend/delete remain step-up gated). Only an allow-list of fields is
+  // writable; status changes go through the dedicated suspend/reactivate routes.
+  app.patch(
+    "/api/admin-svc/tenants/:id",
+    { preHandler: (req, reply) => requirePermission(req, reply, Permission.TenantWrite) },
+    async (req: any, reply) => {
+      const id = String(req.params.id);
+      const body = (req.body ?? {}) as { name?: unknown; settings?: unknown };
+      const [before] = await db.select().from(tenants).where(eq(tenants.id, id)).limit(1);
+      if (!before) return reply.status(404).send({ error: "tenant_not_found" });
+
+      const updates: Record<string, unknown> = {};
+      if (typeof body.name === "string") {
+        const name = body.name.trim();
+        if (name.length < 2 || name.length > 256) {
+          return reply.status(400).send({ error: "invalid_name" });
+        }
+        updates.name = name;
+      }
+      if (body.settings !== undefined && typeof body.settings === "object" && body.settings !== null) {
+        updates.settings = body.settings;
+      }
+      if (Object.keys(updates).length === 0) {
+        return reply.status(400).send({ error: "no_valid_fields" });
+      }
+      updates.updatedAt = new Date();
+
+      const [updated] = await db.update(tenants).set(updates).where(eq(tenants.id, id)).returning();
+      await appendAudit(db, "admin_audit_log", adminAuditLog, {
+        action: "tenant.updated",
+        actorId: req.user?.sub ?? "unknown",
+        actorEmail: req.user?.email ?? null,
+        actorRole: String(req.user?.role ?? "UNKNOWN"),
+        onBehalfOfId: null,
+        resourceType: "tenant",
+        resourceId: id,
+        tenantId: id,
+        details: {
+          changed: Object.keys(updates).filter((k) => k !== "updatedAt"),
+          previousName: before.name,
+          newName: updates.name ?? before.name,
+        },
+        ipAddress: (req.headers["x-forwarded-for"] as string) || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+      return { updated: true, tenant: updated };
+    },
+  );
+
+  // ── Seat enforcement console (§16) ──────────────────────────────────────────
+  // Cross-tenant seat utilization for B2B (seat-licensed) tenants. `used` is the
+  // LIVE learner count — the same metric learner-create enforcement uses
+  // (identity-svc caps creation at tenants.seat_limit) — so the console and the
+  // gate never disagree. Pool figures (allocated/total) are surfaced when a
+  // seat_pool exists. Platform-namespace + tenant:read.
+  app.get(
+    "/api/admin-svc/seats",
+    { preHandler: (req, reply) => requirePermission(req, reply, Permission.TenantRead) },
+    async () => {
+      const rows = await db.execute(sql`
+        SELECT t.id, t.name, t.type, t.licensing_tier, t.seat_limit,
+               (SELECT count(*)::int FROM learners l WHERE l.tenant_id = t.id) AS used,
+               sp.total AS pool_total, sp.allocated AS pool_allocated, sp.used AS pool_used
+        FROM tenants t
+        LEFT JOIN seat_pools sp ON sp.tenant_id = t.id
+        WHERE t.type <> 'B2C_FAMILY'
+        ORDER BY t.name ASC
+        LIMIT 1000
+      `);
+      const list = (Array.isArray(rows) ? rows : (rows as any).rows) as any[];
+      const seats = list.map((r) => {
+        const cap = r.seat_limit ?? r.pool_total ?? null;
+        const used = Number(r.used ?? 0);
+        const utilizationPct = cap && cap > 0 ? Math.round((used / cap) * 100) : null;
+        const status =
+          cap == null
+            ? "unlimited"
+            : used > cap
+              ? "over"
+              : used >= Math.ceil(cap * 0.9)
+                ? "warn"
+                : "ok";
+        return {
+          tenantId: r.id,
+          name: r.name,
+          type: r.type,
+          licensingTier: r.licensing_tier ?? null,
+          seatLimit: cap,
+          used,
+          allocated: r.pool_allocated == null ? null : Number(r.pool_allocated),
+          utilizationPct,
+          status,
+        };
+      });
+      const totals = {
+        tenants: seats.length,
+        capacity: seats.reduce((n, s) => n + (s.seatLimit ?? 0), 0),
+        used: seats.reduce((n, s) => n + s.used, 0),
+        nearCap: seats.filter((s) => s.status === "warn").length,
+        overCap: seats.filter((s) => s.status === "over").length,
+      };
+      return { seats, totals };
+    },
+  );
+
+  // Adjust a tenant's seat cap (the override §16 calls for). tenant:write + a
+  // fresh step-up (config:update) + before/after audit. Raising the cap lets
+  // provisioning continue past the old limit; lowering it never deletes existing
+  // learners (it just blocks new ones until usage drops below the new cap).
+  app.patch(
+    "/api/admin-svc/tenants/:id/seat-limit",
+    { preHandler: (req, reply) => requirePermission(req, reply, Permission.TenantWrite) },
+    async (req: any, reply) => {
+      const stepUp = req.headers["x-step-up-token"];
+      if (!(await verifyStepUpToken(stepUp, "config:update"))) {
+        return reply.status(401).send({ error: "step_up_required", scope: "config:update" });
+      }
+      const id = String(req.params.id);
+      const raw = (req.body as any)?.seatLimit;
+      const seatLimit =
+        raw === null ? null : Number.isInteger(raw) && raw >= 0 ? raw : undefined;
+      if (seatLimit === undefined) {
+        return reply.status(400).send({ error: "invalid_seat_limit" });
+      }
+      const [before] = await db
+        .select({ seatLimit: tenants.seatLimit })
+        .from(tenants)
+        .where(eq(tenants.id, id))
+        .limit(1);
+      if (!before) return reply.status(404).send({ error: "tenant_not_found" });
+
+      await db.update(tenants).set({ seatLimit, updatedAt: new Date() }).where(eq(tenants.id, id));
+      await appendAudit(db, "admin_audit_log", adminAuditLog, {
+        action: "tenant.seat_limit_changed",
+        actorId: req.user?.sub ?? "unknown",
+        actorEmail: req.user?.email ?? null,
+        actorRole: String(req.user?.role ?? "UNKNOWN"),
+        onBehalfOfId: null,
+        resourceType: "tenant",
+        resourceId: id,
+        tenantId: id,
+        details: { before: before.seatLimit ?? null, after: seatLimit },
+        ipAddress: (req.headers["x-forwarded-for"] as string) || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+      return { ok: true, tenantId: id, seatLimit };
     },
   );
 

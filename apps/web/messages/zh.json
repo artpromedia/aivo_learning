@@ -184,6 +184,78 @@
       "doneBody": "接下来，一个简短而平静的评估能帮助 AIVO 制定恰到好处的起步计划。大约需要 5 分钟，并会随时保存。",
       "startAssessment": "开始评估",
       "later": "我稍后再做"
+    },
+    "assessment": {
+      "sections": {
+        "focus": {
+          "infoLead": "这里没有错误的答案。",
+          "info": "这些选择只是决定孩子的第一批课程从哪里开始。"
+        },
+        "interests": {
+          "infoLead": "兴趣的力量很强大。",
+          "info": "热爱火箭的孩子会乐于围绕火箭来数数、阅读和写作。"
+        },
+        "sensory": {
+          "infoLead": "这里没有错误的答案。",
+          "info": "我们用它来轻柔地调整孩子“虚拟大脑”的声音、颜色和节奏。你随时可以更改。"
+        },
+        "energy": {
+          "infoLead": "每个人的专注方式都不一样。",
+          "info": "我们用它来安排休息时间、节奏和温和的提醒——绝不施加压力。"
+        },
+        "comfort": {
+          "infoLead": "大致估计一下就很好。",
+          "info": "AIVO 会通过观察前几节课的实际情况来微调真实水平。"
+        },
+        "goals": {
+          "infoLead": "就快完成了！",
+          "info": "再有一步，AIVO 就会为你的孩子制定起始计划。你之后可以修改任何回答。"
+        },
+        "communicationMode": {
+          "infoLead": "每一种表达方式都值得尊重。",
+          "info": "我们会根据孩子的沟通方式来调整活动——没有哪种方式比另一种更好。"
+        },
+        "deviceInteraction": {
+          "infoLead": "我们消除障碍，而不是制造障碍。",
+          "info": "了解孩子如何操作屏幕，能让控件适应他们的理解力，而非手部灵巧度。"
+        },
+        "responseMethod": {
+          "infoLead": "我们接受任何形式的回答。",
+          "info": "点按、打字、说出来，或告诉同伴——活动衡量的是理解力，而非方式。"
+        },
+        "diagnoses": {
+          "infoLead": "这是背景信息，而非上限。",
+          "info": "有记录的背景信息有助于个性化支持——它绝不会限制孩子能做到什么。"
+        },
+        "services": {
+          "infoLead": "你已经组建了一支团队。",
+          "info": "这有助于 AIVO 与已经在支持你孩子的人协同合作，而不是重复他们的工作。"
+        },
+        "writing": {
+          "infoLead": "凭直觉判断就足够了。",
+          "info": "AIVO 会根据前几个活动微调真实水平——这只是一个起点。"
+        },
+        "motorAccess": {
+          "infoLead": "支持需求与能力是两回事。",
+          "info": "孩子在使用材料时需要多少动手帮助，并不能说明他们理解了多少。"
+        },
+        "frustration": {
+          "infoLead": "每个孩子都有自己的“触发点”。",
+          "info": "了解什么容易引发挫败感，能让我们设计更平和的活动和缓冲时刻。"
+        },
+        "accommodations": {
+          "infoLead": "有效的做法我们会延续下去。",
+          "info": "在学校或治疗中已经有帮助的支持，在这里同样有用——我们会默认开启它们。"
+        },
+        "pace": {
+          "infoLead": "这里不用着急。",
+          "info": "我们按你选择的节奏开始，并随着对孩子反应的了解不断调整。"
+        },
+        "parentConcerns": {
+          "infoLead": "你最了解自己的孩子。",
+          "info": "这些是可以一起探索的方向，而非定论——你可以随时更新。"
+        }
+      }
     }
   },
   "learner": {
@@ -3059,6 +3131,25 @@
         "LEARNER_RELATIONSHIP_SUBSCRIPTION_INACTIVE": "请重新激活您的订阅以管理该学习者的团队。",
         "LEARNER_RELATIONSHIP_CONTRACT_LIMIT_REACHED": "该学习者的合同没有剩余的{role}名额。",
         "LEARNER_RELATIONSHIP_ORG_ASSIGNMENT_REQUIRED": "请让您的组织管理员添加该{role}。"
+      }
+    }
+  },
+  "admin": {
+    "district": {
+      "pages": {
+        "curriculum": "课程",
+        "curriculumFramework": "课程框架",
+        "districtLabel": "学区",
+        "curriculumSourceLabel": "来源",
+        "sourceManual": "手动覆盖",
+        "overrideCurriculum": "覆盖课程",
+        "overrideReason": "覆盖原因",
+        "overrideReasonHint": "为什么要更改此课程？",
+        "overrideCountry": "国家/地区（ISO 代码）",
+        "overrideZip": "邮政编码（可选）",
+        "overrideDistrictId": "学区 ID（可选）",
+        "overrideSaved": "课程已更新。",
+        "overrideFailed": "无法更新课程——请检查位置后重试。"
       }
     }
   }

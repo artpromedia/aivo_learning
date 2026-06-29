@@ -28,6 +28,7 @@ import { registerAuditVerifyRoutes } from "./routes/audit-verify.js";
 import { registerSearchRoutes } from "./routes/search.js";
 import { registerLeadRoutes } from "./routes/leads.js";
 import { registerBillingCouponRoutes } from "./routes/billing-coupons.js";
+import { registerCurriculumMappingRoutes } from "./routes/curriculum-mappings.js";
 import { registerCollaborationLimitRoutes } from "./routes/collaboration-limits.js";
 import { registerModerationRoutes } from "./routes/moderation.js";
 import { registerComplianceRoutes } from "./routes/compliance.js";
@@ -39,6 +40,7 @@ import { registerAdminInternalJobRoutes } from "./routes/internal-jobs.js";
 import { registerContentCmsRoutes } from "./routes/content-cms.js";
 import { registerGovernanceRoutes } from "./routes/governance.js";
 import { registerLearnerImportRoutes } from "./routes/learner-import.js";
+import { registerStaffSchoolImportRoutes } from "./routes/staff-school-import.js";
 import { registerClassroomRoutes } from "./routes/classrooms.js";
 import { registerSchoolOverviewRoutes } from "./routes/school-overview.js";
 import { registerDistrictOverviewRoutes } from "./routes/district-overview.js";
@@ -121,6 +123,7 @@ export async function buildApp(
     registerSearchRoutes(platform, db);
     registerLeadRoutes(platform, db);
     registerBillingCouponRoutes(platform, db);
+    registerCurriculumMappingRoutes(platform, db);
     registerCollaborationLimitRoutes(platform, db);
     registerModerationRoutes(platform, db);
     registerComplianceRoutes(platform, db);
@@ -143,6 +146,7 @@ export async function buildApp(
     registerSchoolOverviewRoutes(ent, db);
     registerClassroomRoutes(ent, db);
     registerLearnerImportRoutes(ent, db);
+    registerStaffSchoolImportRoutes(ent, db);
     registerNotificationRoutes(ent, db);
   });
 

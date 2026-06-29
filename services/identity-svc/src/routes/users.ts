@@ -4,6 +4,9 @@ import {
   users,
   learners,
   tenants,
+  schools,
+  classrooms,
+  classroomEnrollments,
   consentRecords,
   languageProfiles,
   learnerCaregivers,
@@ -14,7 +17,17 @@ import {
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { and, eq, inArray } from "drizzle-orm";
-import { lookupCurriculumAsync } from "../services/curriculum-lookup.js";
+import {
+  inviteGuardianForLearner,
+  sendTeacherProvisionInvite,
+  hashInviteToken,
+  INVITE_TTL_HOURS,
+} from "../lib/district-onboarding.js";
+import {
+  lookupCurriculumAsync,
+  resolveJurisdictionViaCurriculumSvc,
+  type CurriculumResult,
+} from "../services/curriculum-lookup.js";
 import {
   alignmentAfterGradeChange,
   alignmentWithEnrolledGrade,
@@ -277,6 +290,15 @@ export async function registerUserRoutes(app: FastifyInstance) {
             country: { type: "string" },
             region: { type: "string" },
             preferredLanguage: { type: "string" },
+            // §24/§12 — org provisioning (district/school/NGO admin actor only).
+            // The guardian is invited into the parent assessment + learner
+            // baseline onboarding for this child; the teacher is linked to its
+            // caseload. PLATFORM_ADMIN may target an explicit tenant.
+            guardianEmail: { type: "string" },
+            guardianName: { type: "string" },
+            teacherEmail: { type: "string" },
+            schoolId: { type: "string" },
+            tenantId: { type: "string" },
           },
         },
       },
@@ -286,37 +308,141 @@ export async function registerUserRoutes(app: FastifyInstance) {
       const db = (app as any).db;
       const user = (req as any).user;
       const body = req.body as any;
+      // §24/§12 — org admins (district/school/NGO/foundation/platform) may
+      // provision a learner on behalf of a guardian. PARENT keeps the original
+      // self-serve path where the caller IS the parent.
+      const ADMIN_PROVISION_ROLES = [
+        "DISTRICT_ADMIN",
+        "SCHOOL_ADMIN",
+        "SPED_LEAD",
+        "TEACHER",
+        "NONPROFIT_ADMIN",
+        "FOUNDATION_ADMIN",
+        "PLATFORM_ADMIN",
+      ];
+      const isAdminActor = ADMIN_PROVISION_ROLES.includes(String(user.role));
       try {
-        if (user.role !== "PARENT") {
-          return reply.status(403).send({ error: "Only parents can create learners" });
+        if (user.role !== "PARENT" && !isAdminActor) {
+          return reply.status(403).send({ error: "You are not allowed to create learners" });
         }
 
-        let parentUserId: string | undefined = isUuid(user.sub) ? user.sub : undefined;
-        let tenantId = user.tenantId as string | undefined;
+        let parentUserId: string | undefined;
+        let tenantId: string | undefined;
+        // Org-provisioning context — populated only for admin actors so the
+        // post-create linkage + response know who to invite.
+        let guardianEmail: string | undefined;
+        let guardianName: string | undefined;
+        let guardianIsNew = false;
+        let schoolMeta: { id: string; name: string } | null = null;
+        const adminUserId = isUuid(user.sub) ? user.sub : undefined;
 
-        if (!parentUserId || !tenantId) {
-          const selfWhere = isUuid(user.sub)
-            ? eq(users.id, user.sub)
-            : typeof user.email === "string" && user.email.length > 0
-              ? eq(users.email, user.email)
-              : undefined;
+        if (!isAdminActor) {
+          // ---- Parent self-serve (unchanged): the caller IS the parent. ----
+          parentUserId = isUuid(user.sub) ? user.sub : undefined;
+          tenantId = user.tenantId as string | undefined;
+          if (!parentUserId || !tenantId) {
+            const selfWhere = isUuid(user.sub)
+              ? eq(users.id, user.sub)
+              : typeof user.email === "string" && user.email.length > 0
+                ? eq(users.email, user.email)
+                : undefined;
+            if (selfWhere) {
+              const [self] = await db
+                .select({ id: users.id, tenantId: users.tenantId })
+                .from(users)
+                .where(selfWhere)
+                .limit(1);
+              parentUserId = parentUserId ?? self?.id ?? undefined;
+              tenantId = tenantId ?? self?.tenantId ?? undefined;
+            }
+          }
+          if (!parentUserId) {
+            return reply.status(400).send({ error: "Invalid parent identity context" });
+          }
+          if (!tenantId) {
+            return reply.status(400).send({ error: "Missing tenant context" });
+          }
+        } else {
+          // ---- Org provisioning (admin actor). ----
+          // The acting admin's own tenant scopes the learner; PLATFORM_ADMIN may
+          // target an explicit tenant via body.tenantId.
+          tenantId =
+            user.role === "PLATFORM_ADMIN"
+              ? (typeof body.tenantId === "string" && body.tenantId) || (user.tenantId as string)
+              : (user.tenantId as string);
+          if (!isUuid(tenantId)) {
+            return reply
+              .status(400)
+              .send({ error: "A tenant-scoped admin is required to provision a learner" });
+          }
+          guardianEmail =
+            typeof body.guardianEmail === "string" ? body.guardianEmail.trim().toLowerCase() : "";
+          if (!guardianEmail) {
+            return reply
+              .status(400)
+              .send({ error: "guardianEmail is required to provision a learner" });
+          }
+          guardianName =
+            (typeof body.guardianName === "string" && body.guardianName.trim()) || guardianEmail;
 
-          if (selfWhere) {
+          // Resolve the school. School admins / teachers provision into their own
+          // school, so default to the actor's school when the body omits one;
+          // district/platform admins choose explicitly. Either way the school is
+          // validated against the acting tenant (defence in depth).
+          let resolvedSchoolId: string | undefined =
+            typeof body.schoolId === "string" && body.schoolId ? body.schoolId : undefined;
+          if (!resolvedSchoolId && adminUserId) {
             const [self] = await db
-              .select({ id: users.id, tenantId: users.tenantId })
+              .select({ schoolId: users.schoolId })
               .from(users)
-              .where(selfWhere)
+              .where(eq(users.id, adminUserId))
               .limit(1);
-            parentUserId = parentUserId ?? self?.id ?? undefined;
-            tenantId = tenantId ?? self?.tenantId ?? undefined;
+            resolvedSchoolId = (self?.schoolId as string | null) ?? undefined;
+          }
+          if (resolvedSchoolId) {
+            if (!isUuid(resolvedSchoolId)) {
+              return reply.status(400).send({ error: "Invalid schoolId" });
+            }
+            const [school] = await db
+              .select({ id: schools.id, name: schools.name, tenantId: schools.tenantId })
+              .from(schools)
+              .where(eq(schools.id, resolvedSchoolId))
+              .limit(1);
+            if (!school || school.tenantId !== tenantId) {
+              return reply.status(400).send({ error: "School is not part of your organization" });
+            }
+            schoolMeta = { id: school.id, name: school.name };
+          }
+
+          // Find-or-create the guardian PARENT user (pending until they accept).
+          const [existingGuardian] = await db
+            .select({ id: users.id, passwordHash: users.passwordHash })
+            .from(users)
+            .where(and(eq(users.tenantId, tenantId), eq(users.email, guardianEmail)))
+            .limit(1);
+          if (existingGuardian) {
+            parentUserId = existingGuardian.id;
+            // A pending guardian (no password yet) still needs onboarding.
+            guardianIsNew = !existingGuardian.passwordHash;
+          } else {
+            const [createdGuardian] = await db
+              .insert(users)
+              .values({
+                tenantId,
+                email: guardianEmail,
+                name: guardianName,
+                role: "PARENT",
+                emailVerified: false,
+              } as any)
+              .returning({ id: users.id });
+            parentUserId = createdGuardian.id;
+            guardianIsNew = true;
           }
         }
 
-        if (!parentUserId) {
-          return reply.status(400).send({ error: "Invalid parent identity context" });
-        }
-        if (!tenantId) {
-          return reply.status(400).send({ error: "Missing tenant context" });
+        // Both branches must have resolved a parent + tenant by here.
+        if (!parentUserId || !tenantId) {
+          return reply.status(400).send({ error: "Could not resolve provisioning context" });
         }
 
         // Sprint task #12 — licensing seat enforcement.
@@ -394,6 +520,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
               zipCode: body.zipCode,
               country: body.country || "US",
               region: body.region,
+              schoolId: schoolMeta?.id ?? undefined,
               districtId: curriculum.districtId,
               districtName: curriculum.districtName,
               curriculumFramework: curriculum.curriculumFramework,
@@ -490,7 +617,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
         const ua = (req.headers["user-agent"] as string) || null;
         await appendAudit(db, "audit_events", auditEvents, {
           tenantId,
-          userId: parentUserId,
+          userId: isAdminActor ? (adminUserId ?? parentUserId) : parentUserId,
           eventType: "LEARNER_CREATED",
           resourceType: "learner",
           resourceId: learner.id,
@@ -499,6 +626,15 @@ export async function registerUserRoutes(app: FastifyInstance) {
             requiresParentConsent,
             hasPin: !!body.pin,
             hasIep: false,
+            ...(isAdminActor
+              ? {
+                  provisionedBy: { role: user.role, sub: user.sub },
+                  guardianEmail,
+                  teacherEmail:
+                    typeof body.teacherEmail === "string" ? body.teacherEmail : undefined,
+                  schoolId: schoolMeta?.id ?? null,
+                }
+              : {}),
           },
           ipAddress: ip,
           userAgent: ua,
@@ -521,10 +657,173 @@ export async function registerUserRoutes(app: FastifyInstance) {
           });
         }
 
+        // §24/§12 — post-create org linkage. Each step is fail-soft so a
+        // delivery hiccup never rolls back a successfully provisioned learner;
+        // every persisted invite row can be resent from an admin surface.
+        const provisioning: Record<string, unknown> = {};
+        if (isAdminActor) {
+          // Guardian onboarding: a brand-new / not-yet-activated guardian gets a
+          // single-use invite that lands them on the parent assessment + learner
+          // baseline for this child. An already-active guardian is just linked
+          // (the learner appears on their dashboard; they complete the
+          // assessment from there).
+          if (guardianIsNew) {
+            try {
+              const [tenantRow2] = await db
+                .select({ name: tenants.name })
+                .from(tenants)
+                .where(eq(tenants.id, tenantId))
+                .limit(1);
+              const g = await inviteGuardianForLearner(db, {
+                tenant: { id: tenantId, name: tenantRow2?.name ?? "your organization" },
+                learnerId: learner.id,
+                learnerName: body.name,
+                guardianEmail: guardianEmail!,
+                guardianName: guardianName!,
+                schoolId: schoolMeta?.id ?? null,
+                schoolName: schoolMeta?.name ?? null,
+                actor: { sub: user.sub, email: user.email, role: user.role },
+                clientIp: ip,
+                userAgent: ua,
+              });
+              provisioning.guardian = {
+                status: "invited",
+                email: guardianEmail,
+                emailSent: g.emailSent,
+                inviteUrl: g.inviteUrl,
+              };
+            } catch (gErr) {
+              app.log.error({ err: gErr, learnerId: learner.id }, "Guardian onboarding invite failed");
+              provisioning.guardian = { status: "invite_failed", email: guardianEmail };
+            }
+          } else {
+            provisioning.guardian = { status: "linked", email: guardianEmail };
+          }
+
+          // A teacher provisioning a learner auto-joins their own caseload — no
+          // self-invite needed (the actor is already an accepted teacher).
+          if (user.role === "TEACHER" && adminUserId) {
+            try {
+              await db.insert(learnerTeachers).values({
+                tenantId,
+                learnerId: learner.id,
+                teacherEmail: (typeof user.email === "string" && user.email.toLowerCase()) || "teacher",
+                teacherUserId: adminUserId,
+                invitedBy: adminUserId,
+                status: "ACCEPTED",
+                role: "teacher",
+                source: "district",
+                acceptedAt: new Date(),
+              } as any);
+              provisioning.teacher = { status: "linked", email: user.email };
+            } catch (selfErr) {
+              app.log.error({ err: selfErr, learnerId: learner.id }, "Teacher self-link failed");
+            }
+
+            // Also enroll into the teacher's classroom so classroom-scoped
+            // surfaces (gradebook-by-class, classroom quizzes, analytics) include
+            // the learner — parity with the lightweight "add student" enroll path.
+            if (schoolMeta?.id) {
+              try {
+                let [classroom] = await db
+                  .select({ id: classrooms.id })
+                  .from(classrooms)
+                  .where(eq(classrooms.teacherId, adminUserId))
+                  .limit(1);
+                if (!classroom) {
+                  [classroom] = await db
+                    .insert(classrooms)
+                    .values({
+                      schoolId: schoolMeta.id,
+                      name: "My Class",
+                      teacherId: adminUserId,
+                      gradeLevel: body.gradeLevel ?? null,
+                    } as any)
+                    .returning({ id: classrooms.id });
+                }
+                await db
+                  .insert(classroomEnrollments)
+                  .values({ classroomId: classroom.id, learnerId: learner.id } as any)
+                  .onConflictDoNothing();
+              } catch (enrollErr) {
+                app.log.error(
+                  { err: enrollErr, learnerId: learner.id },
+                  "Teacher classroom enrollment failed",
+                );
+              }
+            }
+          }
+
+          // Teacher linkage (optional): attach another teacher to the caseload via
+          // learner_teachers (source=district). Acceptance reuses family-svc's
+          // collaboration flow.
+          const teacherEmail =
+            typeof body.teacherEmail === "string" ? body.teacherEmail.trim().toLowerCase() : "";
+          if (teacherEmail) {
+            try {
+              const [teacherUser] = await db
+                .select({ id: users.id })
+                .from(users)
+                .where(
+                  and(
+                    eq(users.tenantId, tenantId),
+                    eq(users.email, teacherEmail),
+                    eq(users.role, "TEACHER"),
+                  ),
+                )
+                .limit(1);
+              if (teacherUser) {
+                await db.insert(learnerTeachers).values({
+                  tenantId,
+                  learnerId: learner.id,
+                  teacherEmail,
+                  teacherUserId: teacherUser.id,
+                  invitedBy: adminUserId ?? parentUserId,
+                  status: "ACCEPTED",
+                  role: "teacher",
+                  source: "district",
+                  acceptedAt: new Date(),
+                } as any);
+                provisioning.teacher = { status: "linked", email: teacherEmail };
+              } else {
+                const rawToken = crypto.randomBytes(32).toString("base64url");
+                await db.insert(learnerTeachers).values({
+                  tenantId,
+                  learnerId: learner.id,
+                  teacherEmail,
+                  invitedBy: adminUserId ?? parentUserId,
+                  status: "PENDING",
+                  role: "teacher",
+                  source: "district",
+                  tokenHash: hashInviteToken(rawToken),
+                  expiresAt: new Date(Date.now() + INVITE_TTL_HOURS * 60 * 60 * 1000),
+                } as any);
+                const inviteUrl = `${process.env.WEB_BASE_URL || "https://app.aivolearning.com"}/accept-invite?token=${rawToken}`;
+                const sent = await sendTeacherProvisionInvite({
+                  to: teacherEmail,
+                  name: teacherEmail,
+                  schoolName: schoolMeta?.name ?? null,
+                  inviteUrl,
+                });
+                provisioning.teacher = {
+                  status: "invited",
+                  email: teacherEmail,
+                  emailSent: sent,
+                  inviteUrl: process.env.NODE_ENV !== "production" ? inviteUrl : undefined,
+                };
+              }
+            } catch (tErr) {
+              app.log.error({ err: tErr, learnerId: learner.id }, "Teacher linkage failed");
+              provisioning.teacher = { status: "link_failed", email: teacherEmail };
+            }
+          }
+        }
+
         return {
           learner,
           requiresParentConsent,
           user: { id: learnerUser.id, name: learnerUser.name, role: "LEARNER" },
+          ...(isAdminActor ? { provisioning } : {}),
         };
       } catch (err: any) {
         app.log.error({ err, userSub: user?.sub, role: user?.role }, "Failed to create learner");
@@ -613,6 +912,130 @@ export async function registerUserRoutes(app: FastifyInstance) {
       }
 
       return { success: true, learnerId };
+    },
+  );
+
+  // Manual curriculum override after enrollment. Curriculum is normally
+  // resolved from the learner's location at creation time; this lets an
+  // authorized admin re-point a learner to a different jurisdiction/curriculum
+  // (e.g. a transfer, or a correction). The override:
+  //   - requires a reason,
+  //   - re-resolves the framework from curriculum-svc so we never persist a
+  //     curriculum that doesn't exist in the catalogue,
+  //   - stamps curriculum_source = "manual_override",
+  //   - is audit-logged with before/after on the learner's tenant chain.
+  // Authorized roles: PLATFORM_ADMIN (any learner) and DISTRICT_ADMIN (own
+  // tenant only). SCHOOL_ADMIN must request a change (district policy) — not
+  // granted here.
+  app.patch(
+    "/api/users/learners/:learnerId/curriculum",
+    {
+      schema: {
+        tags: ["Users"],
+        security: [{ bearerAuth: [] }],
+        body: {
+          type: "object",
+          required: ["reason"],
+          properties: {
+            reason: { type: "string", minLength: 1, maxLength: 1000 },
+            districtId: { type: "string" },
+            country: { type: "string" },
+            region: { type: "string" },
+            zipCode: { type: "string" },
+          },
+        },
+      },
+      preHandler: authenticate,
+    },
+    async (req, reply) => {
+      const db = (app as any).db;
+      const user = (req as any).user;
+      const { learnerId } = req.params as { learnerId: string };
+      const body = (req.body ?? {}) as {
+        reason?: string;
+        districtId?: string;
+        country?: string;
+        region?: string;
+        zipCode?: string;
+      };
+
+      if (!["DISTRICT_ADMIN", "PLATFORM_ADMIN"].includes(user.role)) {
+        return reply.status(403).send({ error: "Not authorized to override curriculum" });
+      }
+      const reason = typeof body.reason === "string" ? body.reason.trim() : "";
+      if (!reason) return reply.status(400).send({ error: "reason is required" });
+
+      const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId));
+      if (!learner) return reply.status(404).send({ error: "Learner not found" });
+      if (user.role !== "PLATFORM_ADMIN" && learner.tenantId !== user.tenantId) {
+        return reply.status(403).send({ error: "Not authorized" });
+      }
+
+      const country = (body.country || learner.country || "").toString().toUpperCase() || undefined;
+      const region = body.region || undefined;
+      const zipCode = body.zipCode || undefined;
+      const districtId = body.districtId || undefined;
+      if (!districtId && !zipCode && !country) {
+        return reply
+          .status(400)
+          .send({ error: "Provide a districtId, zipCode, or country to resolve curriculum" });
+      }
+
+      // Resolve via curriculum-svc (authoritative); fall back to the zip/country
+      // resolver. Never persist an unresolved curriculum.
+      let resolved: CurriculumResult | null = null;
+      if (districtId && country) {
+        resolved = await resolveJurisdictionViaCurriculumSvc({ country, region, postalCode: zipCode, districtId });
+      }
+      if (!resolved && (zipCode || country)) {
+        resolved = await lookupCurriculumAsync({ zipCode, country });
+      }
+      if (!resolved || !resolved.curriculumFramework) {
+        return reply
+          .status(422)
+          .send({ error: "Could not resolve a curriculum for the provided location" });
+      }
+
+      const before = {
+        districtId: learner.districtId ?? null,
+        districtName: learner.districtName ?? null,
+        curriculumFramework: learner.curriculumFramework ?? null,
+        curriculumSource: learner.curriculumSource ?? null,
+      };
+
+      await db
+        .update(learners)
+        .set({
+          districtId: resolved.districtId ?? learner.districtId ?? null,
+          districtName: resolved.districtName ?? learner.districtName ?? null,
+          curriculumFramework: resolved.curriculumFramework,
+          curriculumAlignment: { ...resolved.curriculumAlignment, source: "manual_override" },
+          curriculumSource: "manual_override",
+          ...(country ? { country } : {}),
+          ...(region ? { region } : {}),
+          ...(zipCode ? { zipCode } : {}),
+        })
+        .where(eq(learners.id, learnerId));
+
+      const after = {
+        districtId: resolved.districtId ?? null,
+        districtName: resolved.districtName ?? null,
+        curriculumFramework: resolved.curriculumFramework,
+        curriculumSource: "manual_override",
+      };
+
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: learner.tenantId || null,
+        userId: user.sub,
+        eventType: "LEARNER_CURRICULUM_OVERRIDDEN",
+        resourceType: "learner",
+        resourceId: learnerId,
+        details: { reason, before, after },
+        ipAddress: clientIpOf(req),
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+
+      return { success: true, learnerId, curriculum: after };
     },
   );
 }

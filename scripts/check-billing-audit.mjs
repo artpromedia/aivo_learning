@@ -920,6 +920,33 @@ const ENTITLEMENT_CALL_RES = [
   /\bgetIncludedTutorSkusForPlan\s*\(/,
   /\bgetTutorSkuForTutorKey\s*\(/,
   /\bgetTutorKeyForTutorSku\s*\(/,
+  // Plan / usage / subject catalog readers (packages/billing-entitlements):
+  // reading the plan catalog, weekly allowance, or subject metadata IS
+  // consulting the entitlement contract — same logic as isPlanId() above.
+  // (billing-svc/learner-billing.ts uses these on every per-learner route.)
+  /\bgetPlanDefinition\s*\(/,
+  /\bgetDisplayPrice\s*\(/,
+  /\bgetSubjectMeta\s*\(/,
+  /\bgetSubjectsForTutor\s*\(/,
+  /\bgetTutorKeyForSubject\s*\(/,
+  /\bisSubjectId\s*\(/,
+  /\bisProSelectableSubject\s*\(/,
+  /\bremainingProSelections\s*\(/,
+  /\bweeklyAllowanceSeconds\s*\(/,
+  /\busageWeekKey\s*\(/,
+  /\busageWeekResetsAt\s*\(/,
+  /\bremainingSeconds\s*\(/,
+  /\bPRO_SELECTABLE_SUBJECT_IDS\b/,
+  // Collaboration-seat entitlement helpers (family-svc collaboration.ts /
+  // learner-team.ts) — resolve the learner's plan + per-plan collaboration
+  // seat limit before granting a teacher/caregiver/therapist link.
+  /\bresolveEntitlementForLearner\s*\(/,
+  /\bgetPlanCollaborationLimit\s*\(/,
+  /\bisCollaborationRole\s*\(/,
+  /\bnormalizeRelationshipStatus\s*\(/,
+  /\btoCollaborationLimitError\s*\(/,
+  /\bCOLLABORATION_ROLES\b/,
+  /\bPLAN_CATALOG_VERSION\b/,
   // Catalog constants — reading them counts as consulting the contract.
   /\bTUTOR_KEY_TO_SKU\b/,
   /\bTUTOR_SKU_TO_KEY\b/,

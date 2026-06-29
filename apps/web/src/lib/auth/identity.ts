@@ -104,6 +104,99 @@ export async function loginWithIdentity(
   };
 }
 
+// ── Invite preview + acceptance (district_admin_invites; staff + guardian) ──
+// The password-based acceptance surface for invites issued by identity-svc
+// (district/school/sponsor admins AND school/NGO-provisioned guardians). Distinct
+// from the family-svc collaboration accept (already-signed-in caregiver/teacher/
+// therapist) — these create OR activate the account from the token + a password.
+
+export interface IdentityInvitePreview {
+  email: string;
+  name: string | null;
+  role: string;
+  schoolName: string | null;
+  districtName: string | null;
+  expiresAt: string;
+}
+
+export type IdentityInvitePreviewResult =
+  | { ok: true; invite: IdentityInvitePreview }
+  | { ok: false; status: number; error: string };
+
+export async function previewIdentityInvite(
+  baseUrl: string,
+  token: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<IdentityInvitePreviewResult> {
+  let res: Response;
+  try {
+    res = await fetchImpl(`${baseUrl.replace(/\/+$/, "")}/api/auth/invite/${encodeURIComponent(token)}`);
+  } catch {
+    return { ok: false, status: 502, error: "identity-svc unreachable" };
+  }
+  const body = (await res.json().catch(() => null)) as { invite?: IdentityInvitePreview; error?: string } | null;
+  if (!res.ok || !body?.invite) {
+    return { ok: false, status: res.status, error: body?.error ?? "This invitation link is invalid." };
+  }
+  return { ok: true, invite: body.invite };
+}
+
+export interface IdentityAcceptOk {
+  ok: true;
+  userId: string;
+  role: Role;
+  tenantId: string;
+  accessToken: string;
+  email: string;
+  name?: string;
+  permissions?: readonly string[];
+  /** Guardian onboarding handoff — present when the invite was bound to a learner. */
+  onboarding?: { learnerId: string; next: string; learnerName?: string };
+}
+export type IdentityAcceptResult = IdentityAcceptOk | { ok: false; status: number; error: string };
+
+export async function acceptIdentityInvite(
+  baseUrl: string,
+  token: string,
+  password: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<IdentityAcceptResult> {
+  let res: Response;
+  try {
+    res = await fetchImpl(`${baseUrl.replace(/\/+$/, "")}/api/auth/accept-invite`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ token, password }),
+    });
+  } catch {
+    return { ok: false, status: 502, error: "identity-svc unreachable" };
+  }
+  const body = (await res.json().catch(() => null)) as
+    | {
+        ok?: boolean;
+        accessToken?: string;
+        user?: { id: string; email: string; name?: string; role: string; tenantId: string };
+        onboarding?: { learnerId: string; next: string; learnerName?: string };
+        error?: string;
+      }
+    | null;
+  if (!res.ok || !body?.user || !body.accessToken) {
+    return { ok: false, status: res.status, error: body?.error ?? "Could not accept this invitation." };
+  }
+  const permissions = extractTokenPermissions(body.accessToken);
+  return {
+    ok: true,
+    userId: body.user.id,
+    role: mapIdentityRole(body.user.role),
+    tenantId: body.user.tenantId,
+    accessToken: body.accessToken,
+    email: body.user.email,
+    name: body.user.name,
+    ...(permissions && permissions.length > 0 ? { permissions } : {}),
+    ...(body.onboarding ? { onboarding: body.onboarding } : {}),
+  };
+}
+
 /**
  * Decode the unverified payload of a JWT to peek at its `permissions` claim.
  * No signature check — we just received the token over a trusted call to
