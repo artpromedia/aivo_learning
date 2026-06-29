@@ -40,8 +40,8 @@ function loginSurfaceForRole(role: Role): LoginSurface {
   return "public";
 }
 
-async function setSession(userId: string, role: Role) {
-  await writeSession({ userId, role });
+async function setSession(userId: string, role: Role, extra?: { tenantId?: string; name?: string }) {
+  await writeSession({ userId, role, ...(extra?.tenantId ? { tenantId: extra.tenantId } : {}), ...(extra?.name ? { name: extra.name } : {}) });
 }
 
 /**
@@ -114,11 +114,11 @@ export async function signInLearner(formData: FormData): Promise<{ ok: false; er
   if (!learnerId || !pin) return { ok: false, error: "bad_pin" };
   const db = await getDb();
   const [row] = await db
-    .select({ id: learners.id, pinHash: learners.pinHash })
+    .select({ id: learners.id, pinHash: learners.pinHash, tenantId: learners.tenantId, firstName: learners.firstName })
     .from(learners)
     .where(eq(learners.id, learnerId));
   if (!row || !(await verifyPin(pin, row.pinHash))) return { ok: false, error: "bad_pin" };
-  await setSession(row.id, "learner");
+  await setSession(row.id, "learner", { tenantId: row.tenantId, name: row.firstName });
   redirect("/learner");
 }
 
