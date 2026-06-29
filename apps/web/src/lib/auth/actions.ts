@@ -2,14 +2,13 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import type { Role } from "@/lib/contracts/types";
 import { roleHome } from "./roles";
 import { SESSION_COOKIE, getSession, writeSession } from "./session";
 import { loginWithIdentity, type LoginSurface } from "./identity";
 import { getDb } from "@/server/db/client";
 import { learners } from "@/server/db/schema";
-import { DEFAULT_TENANT_ID } from "@/server/core/rbac";
 import { normalizePin, verifyPin } from "@/server/core/learner-pin";
 
 const IMPERSONATOR_COOKIE = "aivo_impersonator";
@@ -117,7 +116,7 @@ export async function signInLearner(formData: FormData): Promise<{ ok: false; er
   const [row] = await db
     .select({ id: learners.id, pinHash: learners.pinHash })
     .from(learners)
-    .where(and(eq(learners.id, learnerId), eq(learners.tenantId, DEFAULT_TENANT_ID)));
+    .where(eq(learners.id, learnerId));
   if (!row || !(await verifyPin(pin, row.pinHash))) return { ok: false, error: "bad_pin" };
   await setSession(row.id, "learner");
   redirect("/learner");

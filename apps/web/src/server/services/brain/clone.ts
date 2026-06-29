@@ -80,8 +80,17 @@ export async function regenerateBrainClone(db: Db, actor: Actor, learnerId: stri
 /** Approve the clone → teach-ready (the parental-consent gate). */
 export async function approveBrainClone(db: Db, actor: Actor, learnerId: string): Promise<BrainCloneState> {
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
-  const row = await loadClone(db, actor, learnerId);
-  if (!row) throw new Error("brain_clone_not_found");
+  let row = await loadClone(db, actor, learnerId);
+  // Onboarding “Approve & create Virtual Brain”: a brand-new learner has no brain_states row
+  // yet — create it as the approved clone rather than 500'ing. Profile is filled in later.
+  if (!row) {
+    [row] = await db
+      .insert(s.brainStates)
+      .values({ tenantId: actor.tenantId, learnerId, approvalStatus: "approved" })
+      .returning();
+    await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "approve_brain_clone", resource: `brain/${learnerId}`, subjectId: learnerId });
+    return { learnerId, approvalStatus: "approved", version: row.version, inReview: false };
+  }
 
   await db
     .update(s.brainStates)
