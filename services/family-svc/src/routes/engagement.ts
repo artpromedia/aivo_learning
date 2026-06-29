@@ -1,7 +1,8 @@
 import { FastifyInstance } from "fastify";
 import { eq, and, gte, desc } from "drizzle-orm";
-import { learnerStreaks, learnerBadges, learnerMilestones, brainStates, lessonSessions } from "@aivo/db";
+import { learnerStreaks, learnerBadges, learnerMilestones, brainStates, lessonSessions, parentAssessments } from "@aivo/db";
 import { authenticateRequest, verifyParentOwnership } from "../auth.js";
+import { deriveBrainProfile } from "../lib/derive-brain-profile.js";
 import {
   getLearnersByLearnerIdEngagementSchema,
   getLearnersByLearnerIdMasterySchema,
@@ -193,41 +194,28 @@ export async function registerEngagementRoutes(app: FastifyInstance) {
       .where(eq(brainStates.learnerId, learnerId))
       .limit(1);
 
-    const subjectAvg = (levels: Record<string, Record<string, number> | number>, subject: string): number => {
-      const v = levels?.[subject];
-      if (typeof v === "number") return v;
-      if (v && typeof v === "object") {
-        const nums = Object.values(v).filter((n): n is number => typeof n === "number");
-        return nums.length ? Math.round(nums.reduce((a, b) => a + b, 0) / nums.length) : 0;
-      }
-      return 0;
-    };
-    const levels = (brain?.masteryLevels ?? {}) as Record<string, Record<string, number> | number>;
-    const flp = (brain?.functioningLevelProfile ?? {}) as Record<string, unknown>;
-    const sensory = (brain?.sensoryProfile ?? {}) as { pattern?: string; sensitivities?: string[] };
-    const attention = (flp.attention ?? {}) as { focusWindowMin?: number; breakStyle?: string; movementHelps?: boolean };
-    const status =
-      brain?.approvalStatus === "approved" ? "approved"
-      : brain?.approvalStatus === "pending_parent_review" ? "pending_review"
-      : "draft";
+    // Fill narrative gaps from the parent intake so a brand-new learner (brain
+    // not yet built) still renders a real profile — mirrors the web BFF derive.
+    const [pa] = await db
+      .select({ responses: parentAssessments.responses })
+      .from(parentAssessments)
+      .where(eq(parentAssessments.learnerId, learnerId))
+      .orderBy(desc(parentAssessments.createdAt))
+      .limit(1);
+    const answers = (pa?.responses ?? undefined) as Record<string, unknown> | undefined;
 
-    return {
-      learnerId,
-      tutorPersona: ((brain?.activeTutors ?? []) as string[])[0] ?? "Nova",
-      sensory: { pattern: sensory.pattern ?? "Balanced", sensitivities: sensory.sensitivities ?? [] },
-      attention: {
-        focusWindowMin: attention.focusWindowMin ?? 15,
-        breakStyle: attention.breakStyle ?? "Quiet break",
-        movementHelps: attention.movementHelps ?? false,
-      },
-      comfort: { reading: masteryLevel(subjectAvg(levels, "ela")), math: masteryLevel(subjectAvg(levels, "math")) },
-      modalities: (flp.modalities as string[]) ?? [],
-      supports: (brain?.activeAccommodations as string[]) ?? [],
-      motivators: (flp.motivators as string[]) ?? [],
-      superpowers: (flp.superpowers as string[]) ?? [],
-      supportAreas: (flp.supportAreas as string[]) ?? [],
-      status,
-    };
+    return deriveBrainProfile(learnerId, {
+      answers,
+      brainState: brain
+        ? {
+            masteryLevels: brain.masteryLevels as Record<string, unknown>,
+            activeAccommodations: brain.activeAccommodations,
+            activeTutors: brain.activeTutors,
+            sensoryProfile: brain.sensoryProfile as { pattern?: string; sensitivities?: string[] } | null,
+            approvalStatus: brain.approvalStatus,
+          }
+        : null,
+    });
   });
 
   // Lesson history: lesson_sessions → frontend LessonRun[].

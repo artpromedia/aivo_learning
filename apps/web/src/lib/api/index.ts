@@ -188,8 +188,14 @@ export const getIEPForLearner = async (id: ID): Promise<Result<IEP>> => {
 // Web BFF/PGlite: BrainProfile derived from the learner's brain_states (when an
 // AI brain exists) + their saved parent assessment — so Brain Review renders a
 // real, learner-specific profile even for a brand-new web-DB learner.
+// Canonical → family-svc brain profile (brain_states + parent_assessments).
+// Falls back to the web BFF derive (aivo_web) when family-svc is unconfigured/
+// unreachable, so a brand-new learner still renders Brain Review.
 export const getBrainProfile = (id: ID) =>
-  call<BrainProfile>(`/api/brain/${encodeURIComponent(id)}/profile`);
+  viaService<BrainProfile, BrainProfile>(
+    "family", `/api/family/learners/${encodeURIComponent(id)}/brain`,
+    (w) => w,
+    () => call<BrainProfile>(`/api/brain/${encodeURIComponent(id)}/profile`));
 
 // ---------- Brain-Clone review gate (brain handoff PROMPT 3) → app server /api/brain/** ----------
 // The teach gate: only an approved|amended clone may teach. Regenerate RETURNS the clone to review
