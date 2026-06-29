@@ -1912,6 +1912,73 @@ export const getLearnerImportJob = (schoolId: string, jobId: string) =>
     adminBackendUnavailable,
   );
 
+// ── School & teacher bulk CSV import (§15) — admin-svc, tenant-scoped to the
+// caller's JWT. Synchronous upsert (idempotent): schools key on name, teachers
+// on email. The same validate → run contract as learner import.
+export interface EntityImportIssue {
+  rowNumber: number;
+  lineNumber?: number;
+  field: string;
+  level: "error" | "warning";
+  code: string;
+  message: string;
+}
+export interface EntityImportValidation {
+  summary: { totalRows: number; validRows: number; errorRows: number; warningRows: number };
+  mapping: Record<string, number>;
+  missingColumns: string[];
+  issues: EntityImportIssue[];
+  valid: Array<Record<string, string>>;
+  errorReportCsv: string | null;
+}
+export interface SchoolImportResult {
+  ok: boolean;
+  created: number;
+  updated: number;
+  totalValid: number;
+}
+export interface TeacherImportResult {
+  ok: boolean;
+  created: number;
+  updated: number;
+  assigned: number;
+  totalValid: number;
+  unresolvedSchools: string[];
+}
+
+export const validateSchoolImport = (csvText: string) =>
+  viaServiceWrite<EntityImportValidation, EntityImportValidation>(
+    "admin",
+    "/api/admin-svc/schools/import/validate",
+    { method: "POST", body: { csvText } },
+    (w) => w,
+    adminBackendUnavailable,
+  );
+export const runSchoolImport = (csvText: string) =>
+  viaServiceWrite<SchoolImportResult, SchoolImportResult>(
+    "admin",
+    "/api/admin-svc/schools/import/run",
+    { method: "POST", body: { csvText } },
+    (w) => w,
+    adminBackendUnavailable,
+  );
+export const validateTeacherImport = (csvText: string) =>
+  viaServiceWrite<EntityImportValidation, EntityImportValidation>(
+    "admin",
+    "/api/admin-svc/teachers/import/validate",
+    { method: "POST", body: { csvText } },
+    (w) => w,
+    adminBackendUnavailable,
+  );
+export const runTeacherImport = (csvText: string) =>
+  viaServiceWrite<TeacherImportResult, TeacherImportResult>(
+    "admin",
+    "/api/admin-svc/teachers/import/run",
+    { method: "POST", body: { csvText } },
+    (w) => w,
+    adminBackendUnavailable,
+  );
+
 // School staff (teachers) — real identity-svc /api/school/teachers. The
 // SCHOOL_ADMIN's school id is pinned from their JWT (no schoolId in URL); the
 // optional schoolId query param is for platform admins inspecting a specific
