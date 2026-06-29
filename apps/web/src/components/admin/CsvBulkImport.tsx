@@ -32,7 +32,7 @@ const CONFIG: Record<
   teachers: {
     title: "Bulk import teachers",
     blurb:
-      "Upload a CSV of teachers to provision staff accounts. Match a teacher to a school by its name in the school_name column. Re-running updates existing teachers (matched by email).",
+      "Upload a CSV of teachers. New teachers are emailed an invite to set their password (their account is created when they accept); existing teachers are updated in place. Match a teacher to a school by its name in the school_name column. Re-running is safe — a pending invite is never duplicated.",
     columns: ["email", "first_name", "last_name", "role", "school_name"],
     sample:
       "email,first_name,last_name,role,school_name\namy@example.org,Amy,Ng,teacher,North High\nbob@example.org,Bob,Lee,sped_lead,North High",
@@ -42,9 +42,12 @@ const CONFIG: Record<
 };
 
 interface RunSummary {
-  created: number;
+  created?: number;
   updated: number;
   assigned?: number;
+  invited?: number;
+  alreadyInvited?: number;
+  emailsSent?: number;
   totalValid: number;
   unresolvedSchools?: string[];
 }
@@ -200,10 +203,23 @@ export function CsvBulkImport({ entity }: { entity: Entity }) {
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
           <p className="font-bold">Import complete</p>
           <p className="mt-1">
-            {result.created} created · {result.updated} updated
-            {typeof result.assigned === "number" ? ` · ${result.assigned} assigned to schools` : ""} ·{" "}
-            {result.totalValid} processed
+            {[
+              typeof result.invited === "number" ? `${result.invited} invited` : null,
+              typeof result.emailsSent === "number" ? `${result.emailsSent} invite emails sent` : null,
+              typeof result.created === "number" ? `${result.created} created` : null,
+              `${result.updated} updated`,
+              typeof result.assigned === "number" ? `${result.assigned} assigned to schools` : null,
+              `${result.totalValid} processed`,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
           </p>
+          {entity === "teachers" ? (
+            <p className="mt-1 text-[13px] text-emerald-700">
+              Invited teachers receive an email to set their password; their account is created when
+              they accept.
+            </p>
+          ) : null}
           {result.unresolvedSchools && result.unresolvedSchools.length ? (
             <p className="mt-1 text-amber-700">
               Unmatched school names (no assignment made): {result.unresolvedSchools.join(", ")}. Import those

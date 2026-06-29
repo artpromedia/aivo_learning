@@ -19,8 +19,9 @@
  * (tenant, name), teachers on (tenant, email); a re-run updates in place.
  */
 import type { FastifyInstance } from "fastify";
-import { and, eq, sql } from "drizzle-orm";
-import { schools, users, staffAssignments, adminAuditLog, appendAudit } from "@aivo/db";
+import crypto from "crypto";
+import { and, eq, isNull, sql } from "drizzle-orm";
+import { schools, users, staffAssignments, districtAdminInvites, adminAuditLog, appendAudit } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import {
   validateEntityCsv,
@@ -31,6 +32,39 @@ import {
 
 const ALLOWED_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN", "SCHOOL_ADMIN"]);
 const MAX_ROWS = 10_000;
+const INVITE_TTL_HOURS = 72;
+
+const IS_PROD = process.env.NODE_ENV === "production";
+const COMMS_SVC_URL = process.env.COMMS_SVC_URL || (IS_PROD ? "" : "http://localhost:3010");
+const WEB_BASE_URL = process.env.WEB_BASE_URL || "https://app.aivolearning.com";
+
+function hashInviteToken(raw: string): string {
+  return crypto.createHash("sha256").update(raw).digest("hex");
+}
+
+/** Fire the teacher-invite email (fail-soft: the invite row is already
+ *  persisted, so a comms outage just means "resend" — never lose the invite). */
+async function sendTeacherInvite(opts: {
+  to: string;
+  name: string;
+  schoolName?: string;
+  inviteUrl: string;
+}): Promise<boolean> {
+  if (!COMMS_SVC_URL) return false;
+  const internalKey =
+    process.env.INTERNAL_SERVICE_KEY || (IS_PROD ? "" : "aivo-internal-dev-key");
+  try {
+    const res = await fetch(`${COMMS_SVC_URL}/api/comms/internal/teacher-invite`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-internal-key": internalKey },
+      body: JSON.stringify(opts),
+      signal: AbortSignal.timeout(8000),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
 
 interface Caller {
   sub: string;
@@ -206,9 +240,11 @@ export function registerStaffSchoolImportRoutes(app: FastifyInstance, db: any): 
     const schoolByName = new Map<string, string>();
     for (const s of schoolRows) schoolByName.set(String(s.name).toLowerCase(), s.id);
 
-    let created = 0;
-    let updated = 0;
-    let assigned = 0;
+    let invited = 0; // new teachers — invite enqueued, account created on accept
+    let alreadyInvited = 0; // a pending invite already existed (idempotent)
+    let updated = 0; // teacher already had an account — updated in place
+    let assigned = 0; // existing teacher (re)assigned to a school
+    let emailsSent = 0;
     const unresolvedSchools = new Set<string>();
 
     for (const row of result.valid) {
@@ -224,40 +260,77 @@ export function registerStaffSchoolImportRoutes(app: FastifyInstance, db: any): 
         .where(and(eq(users.tenantId, tenantId), sql`lower(${users.email}) = ${email}`))
         .limit(1);
 
-      let userId: string;
+      // Existing account → update in place (no invite; they can already log in).
       if (existing) {
         await db
           .update(users)
           .set({ name, role, ...(schoolId ? { schoolId } : {}), updatedAt: new Date() })
           .where(eq(users.id, existing.id));
-        userId = existing.id;
         updated += 1;
-      } else {
-        const [ins] = await db
-          .insert(users)
-          .values({
-            tenantId,
-            email,
-            name,
-            role,
-            schoolId: schoolId ?? null,
-            provisionedBy: "csv_import",
-            mustChangePassword: true,
-            externalId: row.external_id || null,
-          } as any)
-          .returning({ id: users.id });
-        userId = ins.id;
-        created += 1;
+        if (schoolId) {
+          const ins = await db
+            .insert(staffAssignments)
+            .values({ userId: existing.id, schoolId, roleAtSchool: role })
+            .onConflictDoNothing({ target: [staffAssignments.userId, staffAssignments.schoolId] })
+            .returning({ id: staffAssignments.id });
+          if (ins.length) assigned += 1;
+        }
+        continue;
       }
 
-      if (schoolId) {
-        const ins = await db
-          .insert(staffAssignments)
-          .values({ userId, schoolId, roleAtSchool: role })
-          .onConflictDoNothing({ target: [staffAssignments.userId, staffAssignments.schoolId] })
-          .returning({ id: staffAssignments.id });
-        if (ins.length) assigned += 1;
+      // New teacher → reuse the canonical token-hashed invite + accept flow
+      // (district_admin_invites, role, schoolId). The account + school
+      // assignment are created when the teacher accepts and sets a password.
+      const [openInvite] = await db
+        .select({ id: districtAdminInvites.id })
+        .from(districtAdminInvites)
+        .where(
+          and(
+            eq(districtAdminInvites.tenantId, tenantId),
+            sql`lower(${districtAdminInvites.email}) = ${email}`,
+            isNull(districtAdminInvites.acceptedAt),
+            isNull(districtAdminInvites.revokedAt),
+          ),
+        )
+        .limit(1);
+      if (openInvite) {
+        alreadyInvited += 1;
+        continue;
       }
+
+      const rawToken = crypto.randomBytes(32).toString("base64url");
+      const [invite] = await db
+        .insert(districtAdminInvites)
+        .values({
+          tenantId,
+          email,
+          name,
+          role,
+          schoolId: schoolId ?? null,
+          invitedBy: caller.sub,
+          tokenHash: hashInviteToken(rawToken),
+          expiresAt: new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000),
+        })
+        .returning({ id: districtAdminInvites.id });
+      invited += 1;
+
+      const ok = await sendTeacherInvite({
+        to: email,
+        name,
+        schoolName: row.school_name || undefined,
+        inviteUrl: `${WEB_BASE_URL}/accept-invite?token=${rawToken}`,
+      });
+      if (ok) emailsSent += 1;
+      await appendAudit(db, "admin_audit_log", adminAuditLog, {
+        action: "teacher.invited",
+        actorId: caller.sub,
+        actorEmail: caller.email ?? "",
+        actorRole: caller.role,
+        resourceType: "district_admin_invite",
+        resourceId: invite.id,
+        tenantId,
+        details: { email, name, role, schoolId: schoolId ?? null, via: "csv_import" },
+      });
     }
 
     await appendAudit(db, "admin_audit_log", adminAuditLog, {
@@ -269,18 +342,22 @@ export function registerStaffSchoolImportRoutes(app: FastifyInstance, db: any): 
       resourceId: tenantId,
       tenantId,
       details: {
-        created,
+        invited,
+        alreadyInvited,
         updated,
         assigned,
+        emailsSent,
         totalValid: result.valid.length,
         unresolvedSchools: [...unresolvedSchools],
       },
     });
     return {
       ok: true,
-      created,
+      invited,
+      alreadyInvited,
       updated,
       assigned,
+      emailsSent,
       totalValid: result.valid.length,
       unresolvedSchools: [...unresolvedSchools],
       summary: result.summary,

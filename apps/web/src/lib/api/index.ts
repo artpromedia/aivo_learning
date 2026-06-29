@@ -1939,9 +1939,16 @@ export interface SchoolImportResult {
 }
 export interface TeacherImportResult {
   ok: boolean;
-  created: number;
+  /** New teachers — invite email enqueued; account created on accept. */
+  invited: number;
+  /** A pending invite already existed (idempotent re-run). */
+  alreadyInvited: number;
+  /** Existing accounts updated in place. */
   updated: number;
+  /** Existing teachers (re)assigned to a school. */
   assigned: number;
+  /** Invite emails successfully handed to comms. */
+  emailsSent: number;
   totalValid: number;
   unresolvedSchools: string[];
 }
