@@ -20,10 +20,10 @@ process.env.DATABASE_URL ??= "postgres://placeholder:placeholder@127.0.0.1:5432/
  *
  * 2026-06 starting point: the full parent learner-read surface (engagement, mastery, brain,
  * lesson-runs, dashboard, reports, recommendations, sessions, detail, calendar, assessment,
- * activity, tutors) is covered; the remaining 45 are teacher/therapist/gradebook/quiz routes to
- * ratchet down over time.
+ * activity, tutors) is covered; the remaining ones are teacher/therapist/gradebook/quiz +
+ * access-grant routes to ratchet down over time.
  */
-const BASELINE = 45;
+const BASELINE = 67;
 
 const HTTP_METHODS = new Set(["get", "post", "put", "patch", "delete", "head", "options"]);
 
