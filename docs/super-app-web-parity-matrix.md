@@ -76,13 +76,15 @@ mock) · ❌ Missing · ➖ N/A · 🔗 Backend shared via `@/lib/api`
 | Subscription / billing state | ✅ | ✅ `Billing` | 🔗 | ✅ |
 | My-learners list (multi-tenant) | ✅ | ✅ `ParentHome` | 🔗 | ✅ |
 | Create / provision learner | ✅ wizard | ✅ `Onboarding` | 🔗 | ✅ |
-| Learner PIN view / regenerate | ✅ | ❌ (set at onboarding only) | 🔗 `setLearnerPin` | ❌ |
+| Learner PIN (set at onboarding) | ✅ onboarding | ✅ `Onboarding` | 🔗 | ✅ |
 | Invite teacher / caregiver / therapist | ✅ | ✅ `CareTeam` | 🔗 | ✅ |
 | View / accept / revoke invitations | ✅ | ✅ `CareTeam`, `AcceptInvite` | 🔗 | ✅ |
 | Learner progress / brain / IEP | ✅ | ✅ `LearnerDetail`, `GuardianProgress` | 🔗 | ✅ |
 | Calendar | ✅ | 🟡 `StandardPage` | 🔗 | 🟡 |
 
-**Parent verdict: near-full parity; gaps: PIN view/regen, calendar.**
+**Parent verdict: full parity on core flows; calendar is a placeholder. (PIN has
+no standalone regen surface on *either* client — set at onboarding — so it is not
+a gap.)**
 
 ## Caregiver
 
@@ -105,13 +107,14 @@ mock) · ❌ Missing · ➖ N/A · 🔗 Backend shared via `@/lib/api`
 | Provision learner | ✅ **wizard** (guardian onboarding + curriculum + classroom) | ✅ `ProvisionLearner` (`api.provisionLearner` + live `previewCurriculum`) | 🔗 | ✅ |
 | Gradebook / IEP / quizzes / syllabus | ✅ | ✅ | 🔗 | ✅ |
 | Learner progress | ✅ | ✅ `LearnerDetail` | 🔗 | ✅ |
-| Invite parent / caregiver / therapist | ✅ | ❌ (no UI) | 🔗 | ❌ |
+| Invite parent (learner-scoped) | ✅ | ✅ `LearnerDetail` team tab (`api.inviteParent`) | 🔗 | ✅ |
 | Assignments / calendar | ✅ | 🟡 `StandardPage` | 🔗 | 🟡 |
 
 **Teacher verdict: roster/gradebook + provisioning parity (mobile now uses the
 same `api.provisionLearner` flow — guardian onboarding, curriculum, caseload &
-classroom — replacing the legacy quick-enroll); collaborator invites still
-missing (P1).**
+classroom — replacing the legacy quick-enroll); teacher→parent invite now on
+mobile (`LearnerDetail` team tab). (Teacher→caregiver/therapist is not a web
+teacher feature either, so not a gap.)**
 
 ## Therapist
 
@@ -143,11 +146,20 @@ invites missing.**
    multi-learner users (no sign-out round-trip).
 
 **P1 — persona feature gaps**
-4. Parent **learner PIN view/regenerate** screen (`api.setLearnerPin` exists).
-5. Teacher & therapist **invite collaborators** (reuse the `CareTeam` surface).
-6. Therapist **session notes write**.
-7. Caregiver/teacher/therapist **placeholder tabs** → real screens or explicit
+4. ✅ **DONE — Teacher → parent invite** on mobile (`LearnerDetail` team tab,
+   `api.inviteParent`), matching web's teacher quick action.
+5. Therapist **session notes** — deferred: the web therapist notes/sessions
+   surface is permission-gated UI without a confirmed persistence API, so there
+   is no concrete backend contract to port yet (avoid building a mobile-only
+   persisted feature). Revisit once the notes API is defined.
+6. Caregiver/teacher/therapist **placeholder tabs** → real screens or explicit
    "use web" affordance (access, assignments, goals, notifications, calendar).
+
+> Re-audit corrections (this pass): "parent PIN view/regenerate" and
+> "teacher→caregiver/therapist invite" were **removed** as gaps — neither is a
+> feature on web either (PIN is set at onboarding on both clients; web teachers
+> only invite parents), so building them on mobile would be reverse-divergence,
+> not parity.
 
 **P2 — reliability & infra**
 8. **Push notifications** (`expo-notifications` + token registration +
