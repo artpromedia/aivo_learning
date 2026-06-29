@@ -26,7 +26,7 @@ export interface TenantRow {
   mono: string;
   /** Hex accent for the avatar chip. */
   color: string;
-  type: "district" | "school" | "pilot";
+  type: "district" | "school" | "pilot" | "nonprofit" | "foundation";
   plan?: string;
   seats: number;
   status: "active" | "suspended" | "trial";

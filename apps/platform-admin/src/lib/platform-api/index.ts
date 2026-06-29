@@ -36,6 +36,8 @@ export const createPilot = (input: {
   adminEmail: string;
   seatLimit?: number;
   durationDays?: number;
+  /** Sponsor-org category (§12.3). Defaults to district server-side. */
+  orgType?: "district" | "nonprofit" | "foundation";
 }) => bffMutate("POST", "identity/api/admin/pilots", input);
 export const startTenantImpersonation = (id: string, reason: string) =>
   bffMutate("POST", "identity/api/impersonation/start", { tenantId: id, reason });

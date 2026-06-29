@@ -2005,6 +2005,9 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     "THERAPIST",
     "CAREGIVER",
     "SPED_LEAD",
+    // Sponsor-org first-admin invites (§12.3).
+    "NONPROFIT_ADMIN",
+    "FOUNDATION_ADMIN",
   ] as const;
 
   function hashInviteToken(raw: string): string {

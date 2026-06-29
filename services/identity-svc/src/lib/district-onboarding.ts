@@ -112,15 +112,18 @@ export async function ensureFirstAdminAvailable(
  * `admin_audit_log.tenant_id` FKs `tenants.id`, so a compensating delete of a
  * bare (un-audited) tenant succeeds, but a delete after the audit would not.
  */
+/** B2B sponsor-org tenant types that share the district seat/entitlement model. */
+export type SponsorTenantType = "B2B_DISTRICT" | "B2B_NONPROFIT" | "B2B_FOUNDATION";
+
 export async function insertDistrictTenant(
   db: any,
-  args: { districtName: string; extraSettings?: Record<string, unknown> },
+  args: { districtName: string; extraSettings?: Record<string, unknown>; tenantType?: SponsorTenantType },
 ): Promise<{ id: string; name: string; type: string; createdAt: Date }> {
   const [tenant] = await db
     .insert(tenants)
     .values({
       name: args.districtName,
-      type: "B2B_DISTRICT",
+      type: args.tenantType ?? "B2B_DISTRICT",
       settings: { plan: "enterprise", setupComplete: false, ...(args.extraSettings ?? {}) },
     })
     .returning();
@@ -195,6 +198,8 @@ export async function inviteFirstDistrictAdmin(
     actor: OnboardingActor;
     clientIp: string | null;
     userAgent: string | null;
+    /** First-admin role to mint on accept (default DISTRICT_ADMIN). */
+    adminRole?: string;
   },
 ): Promise<{
   invite: { id: string; email: string; expiresAt: Date };
@@ -210,7 +215,7 @@ export async function inviteFirstDistrictAdmin(
       tenantId: args.tenant.id,
       email,
       name: args.adminName,
-      role: "DISTRICT_ADMIN",
+      role: args.adminRole ?? "DISTRICT_ADMIN",
       invitedBy: args.actor.sub,
       tokenHash: hashInviteToken(rawToken),
       expiresAt,

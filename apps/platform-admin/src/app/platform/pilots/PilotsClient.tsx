@@ -14,12 +14,15 @@ const statusTone = (s: TenantRow["status"]): "ok" | "warn" | "danger" =>
 const FIELD =
   "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
 
+type OrgType = "district" | "nonprofit" | "foundation";
+
 interface PilotInput {
   districtName: string;
   adminName: string;
   adminEmail: string;
   seatLimit?: number;
   durationDays?: number;
+  orgType: OrgType;
 }
 
 function NewPilotDialog({
@@ -29,6 +32,7 @@ function NewPilotDialog({
   onCancel: () => void;
   onSubmit: (v: PilotInput) => Promise<void>;
 }) {
+  const [orgType, setOrgType] = useState<OrgType>("district");
   const [districtName, setDistrictName] = useState("");
   const [adminName, setAdminName] = useState("");
   const [adminEmail, setAdminEmail] = useState("");
@@ -50,11 +54,20 @@ function NewPilotDialog({
         className="w-[min(480px,100%)] rounded-3xl bg-white p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="font-heading text-lg font-semibold text-ink">New pilot</h2>
+        <h2 className="font-heading text-lg font-semibold text-ink">New organization / pilot</h2>
         <p className="mt-1.5 text-[13px] text-slate-500">
-          Creates the pilot tenant, allocates seats, and emails the first district-admin invite.
+          Creates the org tenant, allocates seats, and emails the first admin invite. Nonprofit and
+          foundation sponsors get their own tenant type + admin role.
         </p>
         <label className="mt-4 block text-xs font-bold text-slate-600">
+          Organization type
+          <select value={orgType} onChange={(e) => setOrgType(e.target.value as OrgType)} className={FIELD}>
+            <option value="district">District / school pilot</option>
+            <option value="nonprofit">Nonprofit</option>
+            <option value="foundation">Foundation</option>
+          </select>
+        </label>
+        <label className="mt-3 block text-xs font-bold text-slate-600">
           District / organization name
           <input autoFocus value={districtName} onChange={(e) => setDistrictName(e.target.value)} placeholder="Riverside USD" className={FIELD} />
         </label>
@@ -89,6 +102,7 @@ function NewPilotDialog({
               setErr(null);
               try {
                 await onSubmit({
+                  orgType,
                   districtName: districtName.trim(),
                   adminName: adminName.trim(),
                   adminEmail: adminEmail.trim(),
@@ -100,7 +114,7 @@ function NewPilotDialog({
               }
             }}
           >
-            {busy ? "Provisioning…" : "Create pilot"}
+            {busy ? "Provisioning…" : "Create"}
           </Button>
         </div>
       </div>

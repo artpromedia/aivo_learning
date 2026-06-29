@@ -8,6 +8,10 @@ export enum Role {
   DISTRICT_ADMIN = "DISTRICT_ADMIN",
   SCHOOL_ADMIN = "SCHOOL_ADMIN",
   SPED_LEAD = "SPED_LEAD",
+  // Sponsor-org admins (§12.3): same scope a DISTRICT_ADMIN holds over its
+  // tenant, but for a nonprofit / foundation sponsor tenant.
+  NONPROFIT_ADMIN = "NONPROFIT_ADMIN",
+  FOUNDATION_ADMIN = "FOUNDATION_ADMIN",
   SALES = "SALES",
   MARKETING = "MARKETING",
   CUSTOMER_CARE = "CUSTOMER_CARE",

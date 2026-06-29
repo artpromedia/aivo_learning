@@ -133,7 +133,15 @@ const adaptTenant = (r: any): TenantRow => {
     name,
     mono: monoOf(name),
     color: colorFor(str(r.id) || name),
-    type: (t.includes("SCHOOL") ? "school" : t.includes("PILOT") || t.includes("TRIAL") ? "pilot" : "district") as TenantRow["type"],
+    type: (t.includes("NONPROFIT")
+      ? "nonprofit"
+      : t.includes("FOUNDATION")
+        ? "foundation"
+        : t.includes("SCHOOL")
+          ? "school"
+          : t.includes("PILOT") || t.includes("TRIAL")
+            ? "pilot"
+            : "district") as TenantRow["type"],
     plan: r.plan ? str(r.plan) : undefined,
     seats: num(r.seats ?? r.seatCount),
     status: ((s) => (s.startsWith("susp") ? "suspended" : s.startsWith("trial") ? "trial" : "active"))(str(r.status).toLowerCase()) as TenantRow["status"],
