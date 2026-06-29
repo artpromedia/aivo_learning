@@ -17,12 +17,14 @@ export function TenantDrawer({
   canManage,
   onClose,
   onConfirm,
+  onEdit,
   run,
 }: {
   tenant: TenantRow | null;
   canManage: boolean;
   onClose: () => void;
   onConfirm: (c: ConfirmConfig) => void;
+  onEdit: (t: TenantRow) => void;
   run: (action: string, fn: () => Promise<Result<unknown>>) => Promise<void>;
 }) {
   if (!tenant) return <Drawer open={false} onClose={onClose}>{null}</Drawer>;
@@ -63,6 +65,14 @@ export function TenantDrawer({
           >
             Log in to account
           </button>
+          {canManage ? (
+            <button
+              onClick={() => onEdit(tenant)}
+              className="inline-flex h-[38px] items-center rounded-xl border border-plane-200 bg-white px-3.5 text-[13px] font-bold text-ink"
+            >
+              Edit organization
+            </button>
+          ) : null}
           {canManage && tenant.status !== "suspended" ? (
             <button
               onClick={() =>

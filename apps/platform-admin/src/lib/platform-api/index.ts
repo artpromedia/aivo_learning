@@ -21,8 +21,10 @@ export const suspendTenant = (id: string, reason: string) =>
   bffMutate("POST", `admin/api/admin-svc/tenants/${encodeURIComponent(id)}/suspend`, { reason });
 export const reactivateTenant = (id: string, reason?: string) =>
   bffMutate("POST", `admin/api/admin-svc/tenants/${encodeURIComponent(id)}/reactivate`, { reason });
-export const createTenant = (input: Record<string, unknown>) =>
-  bffMutate("POST", "admin/api/admin-svc/tenants", input);
+/** Edit an organization's profile (rename / settings). TenantWrite-gated +
+ *  audited server-side; reversible so not step-up gated (cf. reactivate). */
+export const updateTenant = (id: string, input: { name?: string; settings?: Record<string, unknown> }) =>
+  bffMutate("PATCH", `admin/api/admin-svc/tenants/${encodeURIComponent(id)}`, input);
 
 // --- Pilots -----------------------------------------------------------------
 // Orchestrated pilot provisioning (identity-svc): atomically creates the

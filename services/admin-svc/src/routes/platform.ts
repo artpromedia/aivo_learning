@@ -1194,6 +1194,58 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     },
   );
 
+  // Edit organization profile (rename + settings). Platform-namespace +
+  // tenant:write + a before/after audit event. Editing profile fields is
+  // reversible/low-risk, so — like reactivate — it is NOT step-up gated
+  // (suspend/delete remain step-up gated). Only an allow-list of fields is
+  // writable; status changes go through the dedicated suspend/reactivate routes.
+  app.patch(
+    "/api/admin-svc/tenants/:id",
+    { preHandler: (req, reply) => requirePermission(req, reply, Permission.TenantWrite) },
+    async (req: any, reply) => {
+      const id = String(req.params.id);
+      const body = (req.body ?? {}) as { name?: unknown; settings?: unknown };
+      const [before] = await db.select().from(tenants).where(eq(tenants.id, id)).limit(1);
+      if (!before) return reply.status(404).send({ error: "tenant_not_found" });
+
+      const updates: Record<string, unknown> = {};
+      if (typeof body.name === "string") {
+        const name = body.name.trim();
+        if (name.length < 2 || name.length > 256) {
+          return reply.status(400).send({ error: "invalid_name" });
+        }
+        updates.name = name;
+      }
+      if (body.settings !== undefined && typeof body.settings === "object" && body.settings !== null) {
+        updates.settings = body.settings;
+      }
+      if (Object.keys(updates).length === 0) {
+        return reply.status(400).send({ error: "no_valid_fields" });
+      }
+      updates.updatedAt = new Date();
+
+      const [updated] = await db.update(tenants).set(updates).where(eq(tenants.id, id)).returning();
+      await appendAudit(db, "admin_audit_log", adminAuditLog, {
+        action: "tenant.updated",
+        actorId: req.user?.sub ?? "unknown",
+        actorEmail: req.user?.email ?? null,
+        actorRole: String(req.user?.role ?? "UNKNOWN"),
+        onBehalfOfId: null,
+        resourceType: "tenant",
+        resourceId: id,
+        tenantId: id,
+        details: {
+          changed: Object.keys(updates).filter((k) => k !== "updatedAt"),
+          previousName: before.name,
+          newName: updates.name ?? before.name,
+        },
+        ipAddress: (req.headers["x-forwarded-for"] as string) || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+      return { updated: true, tenant: updated };
+    },
+  );
+
   app.get(
     "/api/admin-svc/billing/accounts",
     {

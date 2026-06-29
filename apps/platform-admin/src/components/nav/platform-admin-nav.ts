@@ -117,7 +117,10 @@ export interface PaletteAction {
   manage?: boolean;
 }
 export const PALETTE_ACTIONS: PaletteAction[] = [
-  { navKey: "tenants", label: "New tenant", href: "/platform/tenants?new=tenant", manage: true },
+  // Org provisioning happens in the Pilots console (atomic tenant + seats +
+  // first-admin invite), so the launcher deep-links there rather than to an
+  // unbacked create form.
+  { navKey: "pilots", label: "Provision organization", href: "/platform/pilots", manage: true },
   { navKey: "access", label: "Invite operator", href: "/platform/access?new=operator", manage: true },
   { navKey: "security", label: "Open security incident", href: "/platform/security?new=incident", manage: true },
   { navKey: "feature-flags", label: "New feature flag", href: "/platform/feature-flags?new=flag", manage: true },
