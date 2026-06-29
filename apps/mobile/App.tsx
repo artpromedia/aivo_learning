@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View, Text, Pressable, ScrollView, useWindowDimensions, StyleSheet } from "react-native";
+import { View, Text, Pressable, ScrollView, Modal, useWindowDimensions, StyleSheet } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
@@ -114,6 +114,46 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
   );
 }
 
+const ROLE_LABEL: Record<string, string> = {
+  parent: "Parent", caregiver: "Caregiver", teacher: "Teacher", therapist: "Therapist", learner: "Learner",
+};
+
+/** Multi-role switcher (ADR 0020). When the signed-in user can act as more than
+ *  one role, the active-role chip opens a picker; choosing a role sends the
+ *  x-aivo-active-role header and re-renders the shell for that role — no re-auth.
+ *  Single-role users just see a static RoleBadge. */
+function RoleSwitcher() {
+  const { role, availableRoles, switchRole } = useApp();
+  const [open, setOpen] = React.useState(false);
+  if (availableRoles.length <= 1) return <RoleBadge role={role} />;
+  return (
+    <>
+      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel="Switch role" style={s.roleChip}>
+        <Text style={s.roleChipText}>{ROLE_LABEL[role] ?? role}</Text>
+        <Text style={s.roleChipCaret}>⌄</Text>
+      </Pressable>
+      <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
+        <Pressable style={s.roleBackdrop} onPress={() => setOpen(false)}>
+          <View style={s.roleSheet}>
+            <Text style={s.roleSheetTitle}>Switch role</Text>
+            {availableRoles.map((r) => (
+              <Pressable
+                key={r}
+                onPress={() => { setOpen(false); void switchRole(r); }}
+                accessibilityRole="button"
+                style={[s.roleOption, r === role && s.roleOptionActive]}
+              >
+                <Text style={[s.roleOptionText, r === role && s.roleOptionTextActive]}>{ROLE_LABEL[r] ?? r}</Text>
+                {r === role ? <Text style={s.roleOptionCheck}>✓</Text> : null}
+              </Pressable>
+            ))}
+          </View>
+        </Pressable>
+      </Modal>
+    </>
+  );
+}
+
 /** Adult roles — professional dashboard baseline (header + content), gated to the signed-in role. */
 function AdultApp({ tablet }: { tablet: boolean }) {
   const { role, screen, logout, setScreen } = useApp();
@@ -159,7 +199,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     <View style={s.adultBar}>
       <Text style={s.brand}>AIVO Learning</Text>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-        <RoleBadge role={role} />
+        <RoleSwitcher />
         <Pressable onPress={logout} accessibilityRole="button" style={s.signout}><Text style={s.signoutText}>Sign out</Text></Pressable>
       </View>
     </View>
@@ -248,4 +288,15 @@ const s = StyleSheet.create({
   brand: { fontFamily: "Fredoka_700Bold", fontWeight: "700", fontSize: 18, color: C.primary },
   signout: { borderWidth: 1, borderColor: C.slateBorder, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 7 },
   signoutText: { fontWeight: "800", fontSize: 12.5, color: C.slateMuted },
+  roleChip: { flexDirection: "row", alignItems: "center", gap: 5, borderWidth: 1, borderColor: C.primary, backgroundColor: C.primaryWash2, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  roleChipText: { fontWeight: "800", fontSize: 12.5, color: C.primary },
+  roleChipCaret: { fontWeight: "800", fontSize: 12, color: C.primary, marginTop: -2 },
+  roleBackdrop: { flex: 1, backgroundColor: "rgba(20,16,40,0.35)", justifyContent: "flex-start", alignItems: "flex-end", paddingTop: 64, paddingHorizontal: 14 },
+  roleSheet: { backgroundColor: "#fff", borderRadius: 16, paddingVertical: 8, minWidth: 200, shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 8 },
+  roleSheetTitle: { fontWeight: "800", fontSize: 11.5, color: C.slateMuted, textTransform: "uppercase", letterSpacing: 0.5, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 6 },
+  roleOption: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 12 },
+  roleOptionActive: { backgroundColor: C.primaryWash2 },
+  roleOptionText: { fontWeight: "700", fontSize: 14.5, color: C.ink },
+  roleOptionTextActive: { color: C.primary, fontWeight: "800" },
+  roleOptionCheck: { fontWeight: "800", fontSize: 14, color: C.primary },
 });

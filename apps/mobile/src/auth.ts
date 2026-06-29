@@ -12,6 +12,12 @@ import type { Role } from "@mobile/shared";
 
 const TOKEN_KEY = "aivo.accessToken";
 const USER_KEY = "aivo.user";
+const ACTIVE_ROLE_KEY = "aivo.activeRole";
+
+// The header the unified app sends so the server scopes a multi-role user to the
+// role they're currently acting as (ADR 0020). Mirrors @aivo/security
+// ACTIVE_ROLE_HEADER — hardcoded here because that package is server-side.
+const ACTIVE_ROLE_HEADER = "x-aivo-active-role";
 
 export interface AuthUser {
   userId: string;
@@ -21,16 +27,58 @@ export interface AuthUser {
   name?: string;
   /** First token of `name`. Cached so screens render without an extra fetch. */
   firstName?: string;
+  /** All roles this user may act as (from the token's `availableRoles` claim). */
+  availableRoles?: Role[];
 }
 
 let accessToken: string | null = null;
+// The role the user is currently acting as (one of availableRoles). Sent as the
+// active-role header so the server validates + scopes per request — no re-auth.
+let activeRole: Role | null = null;
 
-// Install the provider once at import: every api.* call now carries the Bearer token when signed in.
-setAuthHeaderProvider((): AuthHeaders => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {}));
+// Install the provider once at import: every api.* call carries the Bearer token
+// when signed in, plus the active-role hint when the user has switched role.
+setAuthHeaderProvider((): AuthHeaders => {
+  if (!accessToken) return {};
+  return activeRole
+    ? { Authorization: `Bearer ${accessToken}`, [ACTIVE_ROLE_HEADER]: activeRole }
+    : { Authorization: `Bearer ${accessToken}` };
+});
 
 /** The current bearer token if signed in (handy for 401 checks / debugging). */
 export function currentToken(): string | null {
   return accessToken;
+}
+
+/** The role the user is currently acting as (after any role switch). */
+export function currentActiveRole(): Role | null {
+  return activeRole;
+}
+
+/** Decode the unverified `availableRoles` claim from a JWT (no signature check —
+ *  the token came from a trusted call; the server re-validates the active role). */
+function decodeAvailableRoles(token: string): Role[] {
+  try {
+    const part = token.split(".")[1];
+    if (!part) return [];
+    const json = (typeof atob === "function"
+      ? atob(part.replace(/-/g, "+").replace(/_/g, "/"))
+      : Buffer.from(part, "base64").toString("utf8"));
+    const payload = JSON.parse(json) as { availableRoles?: unknown };
+    if (!Array.isArray(payload.availableRoles)) return [];
+    return payload.availableRoles.filter((r): r is Role => typeof r === "string");
+  } catch {
+    return [];
+  }
+}
+
+/** Switch the active role (must be one the token grants). Persisted so it
+ *  survives a cold start. Returns false if the role isn't available. */
+export async function setActiveRole(role: Role, available: readonly Role[]): Promise<boolean> {
+  if (!available.includes(role)) return false;
+  activeRole = role;
+  try { await SecureStore.setItemAsync(ACTIVE_ROLE_KEY, role); } catch { /* keep in memory */ }
+  return true;
 }
 
 /** Rehydrate a persisted session on cold start. Returns the stored user, or null. */
@@ -42,7 +90,11 @@ export async function restoreSession(): Promise<AuthUser | null> {
     ]);
     if (!tok || !userJson) return null;
     accessToken = tok;
-    return JSON.parse(userJson) as AuthUser;
+    const user = JSON.parse(userJson) as AuthUser;
+    const available = user.availableRoles ?? [user.role];
+    const storedActive = (await SecureStore.getItemAsync(ACTIVE_ROLE_KEY)) as Role | null;
+    activeRole = storedActive && available.includes(storedActive) ? storedActive : user.role;
+    return user;
   } catch {
     return null;
   }
@@ -75,6 +127,8 @@ export async function signIn(email: string, password: string): Promise<SignInRes
     return { ok: false, status: res.status, message };
   }
   accessToken = body.data.accessToken;
+  const available = decodeAvailableRoles(body.data.accessToken);
+  activeRole = body.data.role; // start acting as the base role
   const profile = await fetchProfileName();
   const user: AuthUser = {
     userId: body.data.userId,
@@ -82,7 +136,9 @@ export async function signIn(email: string, password: string): Promise<SignInRes
     tenantId: body.data.tenantId,
     name: profile?.name,
     firstName: profile?.firstName,
+    availableRoles: available.length > 0 ? available : [body.data.role],
   };
+  try { await SecureStore.setItemAsync(ACTIVE_ROLE_KEY, body.data.role); } catch { /* memory only */ }
   try {
     await Promise.all([
       SecureStore.setItemAsync(TOKEN_KEY, accessToken),
@@ -155,10 +211,12 @@ export async function pinLogin(parentId: string, learnerId: string, pin: string)
 /** Clear the session token from memory + secure storage. */
 export async function signOut(): Promise<void> {
   accessToken = null;
+  activeRole = null;
   try {
     await Promise.all([
       SecureStore.deleteItemAsync(TOKEN_KEY),
       SecureStore.deleteItemAsync(USER_KEY),
+      SecureStore.deleteItemAsync(ACTIVE_ROLE_KEY),
     ]);
   } catch {
     /* ignore */

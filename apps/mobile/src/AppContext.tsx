@@ -1,6 +1,6 @@
 import * as React from "react";
 import type { Role } from "@mobile/shared";
-import { signIn as authSignIn, pinLogin as authPinLogin, signOut as authSignOut, restoreSession, type AuthUser, type SignInResult } from "@mobile/auth";
+import { signIn as authSignIn, pinLogin as authPinLogin, signOut as authSignOut, restoreSession, setActiveRole as authSetActiveRole, currentActiveRole, type AuthUser, type SignInResult } from "@mobile/auth";
 
 export type Scenario = "populated" | "empty" | "error";
 
@@ -21,6 +21,10 @@ interface AppState {
   /** Real learner PIN sign-in (identity-svc via BFF); falls back to demo entry when unconfigured. */
   signInLearner: (parentId: string, learnerId: string, pin: string) => Promise<SignInResult>;
   logout: () => void;
+  /** All roles the signed-in user may act as (ADR 0020 multi-role). One entry when single-role. */
+  availableRoles: Role[];
+  /** Switch the active role (sends the x-aivo-active-role header; server re-validates + re-scopes). */
+  switchRole: (r: Role) => Promise<void>;
   role: Role; // convenience: authRole ?? "learner" (never read before login)
   screen: string;
   setScreen: (s: string) => void;
@@ -47,7 +51,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     let alive = true;
     restoreSession().then((u) => {
-      if (alive && u) { setCurrentUser(u); setAuthRole(u.role); }
+      if (alive && u) { setCurrentUser(u); setAuthRole(currentActiveRole() ?? u.role); }
     });
     return () => { alive = false; };
   }, []);
@@ -77,9 +81,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
   const logout = React.useCallback(() => { void authSignOut(); setCurrentUser(null); setAuthRole(null); setScreen("home"); }, []);
 
+  const availableRoles = React.useMemo<Role[]>(
+    () => currentUser?.availableRoles ?? (authRole ? [authRole] : []),
+    [currentUser, authRole],
+  );
+  const switchRole = React.useCallback(async (r: Role) => {
+    if (r === authRole) return;
+    const ok = await authSetActiveRole(r, availableRoles);
+    if (ok) { setDetail(null); setAuthRole(r); setScreen("home"); }
+  }, [authRole, availableRoles]);
+
   const value = React.useMemo<AppState>(
-    () => ({ authRole, currentUser, signIn, login, loginLearner, signInLearner, logout, role: authRole ?? "learner", screen, setScreen, detail, setDetail, stageTutor, setStageTutor, scenario, setScenario }),
-    [authRole, currentUser, signIn, login, loginLearner, signInLearner, logout, screen, detail, stageTutor, scenario],
+    () => ({ authRole, currentUser, signIn, login, loginLearner, signInLearner, logout, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, detail, setDetail, stageTutor, setStageTutor, scenario, setScenario }),
+    [authRole, currentUser, signIn, login, loginLearner, signInLearner, logout, availableRoles, switchRole, screen, detail, stageTutor, scenario],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

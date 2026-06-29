@@ -46,8 +46,8 @@ mock) · ❌ Missing · ➖ N/A · 🔗 Backend shared via `@/lib/api`
 | Learner PIN login | ✅ | ✅ `auth.ts pinLogin`, `PinGate` | 🔗 `/api/bff/identity/.../pin-login` | ✅ | Rate-limit/404/401 handled |
 | Shared API client | ✅ | ✅ `@/lib/api` via alias | 🔗 | ✅ | No duplicated business logic |
 | Shared types | ✅ | ✅ `@/lib/contracts/types` | ➖ | ✅ | |
-| Tenant/learner switcher | ✅ (role homes) | ❌ | 🔗 | ❌ | Learner picker at login only; no post-login switch |
-| Role switching (multi-role user) | ✅ | ❌ | 🔗 | ❌ | Must sign out/in to change role |
+| Tenant/learner switcher | ✅ (role homes) | 🟡 | 🔗 | 🟡 | Role switch done; per-learner active-tenant picker for adult roles still pending |
+| Role switching (multi-role user) | ✅ | ✅ `RoleSwitcher` (ADR 0020 `x-aivo-active-role`) | 🔗 | ✅ | Active-role header; server re-validates vs token `availableRoles`; no re-auth |
 | Invitation **deep links** | ✅ (`/accept-invite`) | ❌ no handler | 🔗 `getInvite`/accept exist | ❌ | `aivo://` scheme defined; no `Linking` handler |
 | Push notifications | ➖ (email/in-app) | ❌ | ❌ | ❌ | No `expo-notifications`, no token registration |
 | In-app notifications center | ✅ | 🟡 parent real; others placeholder | 🔗 `listNotifications` | 🟡 | |
@@ -142,8 +142,11 @@ invites missing.**
    `api.provisionLearner` (guardian onboarding + curriculum + caseload &
    classroom) with a live `previewCurriculum`; `TeacherHome` "Add learner" routes
    to it and the legacy `enrollLearner` quick-add is retired (parity with web).
-3. **Role / learner-tenant switcher** — post-login switch for multi-role and
-   multi-learner users (no sign-out round-trip).
+3. ✅ **DONE (role half) — Role switcher** — multi-role users switch the active
+   role from the adult shell header (`RoleSwitcher`), sending `x-aivo-active-role`
+   (ADR 0020); the server re-validates against the token's `availableRoles` and
+   re-scopes — no re-auth. Remaining: a per-learner **active-tenant picker** for
+   adult roles that scope to one learner at a time (e.g. caregiver).
 
 **P1 — persona feature gaps**
 4. ✅ **DONE — Teacher → parent invite** on mobile (`LearnerDetail` team tab,
