@@ -138,6 +138,7 @@ const PUBLIC_ROUTE_SUBSTRINGS = [
   // Public marketing/sales receivers (intentional pre-auth surfaces — they
   // create a lead row; reads require auth on the same file).
   "/api/admin-svc/leads",                 // sales lead form receiver
+  "/api/sales/enterprise-leads",          // billing-svc enterprise lead-capture form (creates a lead row, validates email + dedupes; never mints an entitlement)
   "/api/admin-svc/newsletter",            // newsletter signup form receiver
   "/api/comms/public/",                   // /api/comms/public/contact|demo-request|newsletter
   "/api/billing/coupons/validate",        // public coupon validator (no auth needed)
@@ -596,6 +597,7 @@ const AUTH_SIGNAL_PATTERNS = [
   /\bverifySignedRequest\b/,
   /\baudited\s*\(/,         // tenant-svc/audit-client wrapper carries identity
   /\bauthorize\s*\(/,        // apps/web BFF authorize("scope:x")
+  /\bscopeLearner\s*\(/,     // billing-svc/learner-billing.ts: scopeLearner(db,req,reply,id) runs requireAuth→verifyJWT, then resolves+authorizes the learner
   /\bcheck(?:Permission|Role|TutorAccess|ActiveRole|Entitlement|Access|Auth)\b/,
   /\btenantScope\s*\(/,         // audit-svc helper that yields scope from request
   /\bextractTenantScope\b/,
@@ -776,6 +778,7 @@ const TENANT_SCOPE_FILTER_PATTERNS = [
   // team / platform admin. Recognizing them here prevents flagging every
   // route that delegates to them as a missing_scope false positive.
   /\bloadAuthorizedLearner\s*\(/,        // tutor-svc/src/lib/scope.ts
+  /\bscopeLearner\s*\(/,                 // billing-svc/learner-billing.ts: grants only admin / parent-of-record / the learner / same-tenant caller, else 403 (see scopeLearner def)
   /\bcheckAccess\s*\(\s*(?:user|auth|claims|me|viewer|caller)\b/, // assessment-svc routes
   /\bcheckIepAccess\s*\(/,                // assessment-svc/src/routes/iep.ts
   /\brequireAgsScoreAccess\s*\(/,         // integration-svc/src/routes/lti.ts
