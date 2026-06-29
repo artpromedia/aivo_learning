@@ -1,18 +1,22 @@
 import argon2 from "argon2";
 import { and, eq } from "drizzle-orm";
 import { learnerPinCredentials, learners, users } from "@aivo/db";
+import {
+  isValidLearnerPin,
+  LEARNER_PIN_LOCK_THRESHOLD,
+  LEARNER_PIN_LOCK_WINDOW_MS,
+  LEARNER_PIN_LOCK_MS,
+} from "@aivo/security/learner-pin-policy";
 
-export const LEARNER_PIN_LOCK_THRESHOLD = 5;
-export const LEARNER_PIN_LOCK_WINDOW_MS = 10 * 60 * 1000;
-export const LEARNER_PIN_LOCK_MS = 15 * 60 * 1000;
+// Re-exported from the shared contract so existing importers keep working and
+// the lockout policy stays identical to the web BFF surface.
+export { LEARNER_PIN_LOCK_THRESHOLD, LEARNER_PIN_LOCK_WINDOW_MS, LEARNER_PIN_LOCK_MS };
 
 export type PinVerifyResult =
   | { ok: true; learnerUser: typeof users.$inferSelect; learner: typeof learners.$inferSelect }
   | { ok: false; status: 401 | 404 | 423 | 429; error: string; retryAfterSeconds?: number };
 
-function isValidPin(pin: unknown): pin is string {
-  return typeof pin === "string" && /^\d{4,6}$/.test(pin);
-}
+const isValidPin = isValidLearnerPin;
 
 function secondsUntil(date: Date): number {
   return Math.max(1, Math.ceil((date.getTime() - Date.now()) / 1000));

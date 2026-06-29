@@ -2,18 +2,22 @@ import { describe, it, expect } from "vitest";
 import { normalizePin, hashPin, verifyPin } from "./learner-pin";
 
 describe("normalizePin", () => {
-  it("accepts exactly four digits", () => {
+  // Shared learner-PIN contract (@aivo/security/learner-pin-policy): 4–6 digits,
+  // identical on the web BFF and identity-svc pin-login surfaces.
+  it("accepts 4–6 digits", () => {
     expect(normalizePin("1234")).toBe("1234");
     expect(normalizePin("0000")).toBe("0000");
+    expect(normalizePin("12345")).toBe("12345");
+    expect(normalizePin("123456")).toBe("123456");
   });
 
   it("trims surrounding whitespace", () => {
     expect(normalizePin("  4321 ")).toBe("4321");
   });
 
-  it("rejects anything that is not exactly four digits", () => {
+  it("rejects anything that is not 4–6 digits", () => {
     expect(normalizePin("123")).toBeNull();
-    expect(normalizePin("12345")).toBeNull();
+    expect(normalizePin("1234567")).toBeNull();
     expect(normalizePin("12a4")).toBeNull();
     expect(normalizePin("12 4")).toBeNull();
     expect(normalizePin("")).toBeNull();

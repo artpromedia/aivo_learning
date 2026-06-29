@@ -10,6 +10,10 @@ import { loginWithIdentity, type LoginSurface } from "./identity";
 import { getDb } from "@/server/db/client";
 import { learners } from "@/server/db/schema";
 import { normalizePin, verifyPin } from "@/server/core/learner-pin";
+import {
+  LEARNER_PIN_LOCK_THRESHOLD,
+  LEARNER_PIN_LOCK_WINDOW_MS,
+} from "@aivo/security/learner-pin-policy";
 import { logEvent } from "@/server/core/observability";
 import { appendAudit } from "@/server/core/audit";
 import { peekRateLimit, hitRateLimit, clearRateLimit } from "@/server/core/ratelimit";
@@ -106,12 +110,13 @@ export async function signInWithRole(formData: FormData) {
 
 // Learner PIN brute-force guard — defense-in-depth at the BFF (identity-svc's
 // learner_pin_credentials holds the authoritative per-account lockout). A
-// 4-digit PIN has only 10k combinations, so cap failed attempts per learner
+// 4–6 digit PIN has low intrinsic entropy, so cap failed attempts per learner
 // per window: after PIN_MAX_FAILS failures the gate is locked until the window
 // resets, and a correct guess during lockout still returns a generic error so
-// brute-force yields no signal.
-const PIN_MAX_FAILS = 5;
-const PIN_FAIL_WINDOW_MS = 15 * 60_000;
+// brute-force yields no signal. The threshold + window come from the SHARED
+// learner-PIN contract so this surface and identity-svc lock out identically.
+const PIN_MAX_FAILS = LEARNER_PIN_LOCK_THRESHOLD;
+const PIN_FAIL_WINDOW_MS = LEARNER_PIN_LOCK_WINDOW_MS;
 const pinLockKey = (learnerId: string) => `learner-pin:${learnerId}`;
 
 /**
@@ -143,7 +148,10 @@ export async function signInLearner(formData: FormData): Promise<{ ok: false; er
   // running scrypt and return a generic error regardless of PIN correctness, so
   // an attacker can't tell when they hit the right PIN. (peek does not consume
   // budget, so checking lockout never extends it.)
-  if (!peekRateLimit(lockKey, PIN_MAX_FAILS).ok) {
+  // Lock once accumulated failures reach the shared threshold (remaining == 0),
+  // matching identity-svc's "Nth failure locks" semantics exactly rather than
+  // allowing one extra attempt (peek `ok` is count<=limit, i.e. one looser).
+  if (peekRateLimit(lockKey, PIN_MAX_FAILS).remaining <= 0) {
     logEvent({ level: "warn", msg: "learner_pin_login_locked", learnerId, ...(row ? { tenantId: row.tenantId } : {}) });
     if (row) await safeAuditPinFailure(db, row.tenantId, learnerId, "rate_limited");
     return { ok: false, error: "locked" };
