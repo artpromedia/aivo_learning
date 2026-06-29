@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import type { Role } from "@/lib/contracts/types";
 import { roleHome } from "./roles";
 import { SESSION_COOKIE, getSession, writeSession } from "./session";
-import { loginWithIdentity, type LoginSurface } from "./identity";
+import { loginWithIdentity, acceptIdentityInvite, type LoginSurface } from "./identity";
 import { getDb } from "@/server/db/client";
 import { learners } from "@/server/db/schema";
 import { normalizePin, verifyPin } from "@/server/core/learner-pin";
@@ -107,6 +107,63 @@ export async function signInWithRole(formData: FormData) {
       : {}),
   });
   redirect(returnTo ?? roleHome(result.role));
+}
+
+/**
+ * Accept a password-based invite (district/school/sponsor staff OR a school/NGO-
+ * provisioned guardian) issued by identity-svc. Creates OR activates the account
+ * from the token + chosen password, establishes the web session, and routes the
+ * caller onward. A guardian invite bound to a learner lands on that learner's
+ * parent assessment so the guardian completes their assessment and helps the
+ * child through the baseline; everyone else lands on their role home.
+ *
+ * Returns `{ error }` on failure (the form re-renders it); on success it
+ * redirect()s (which throws NEXT_REDIRECT, never returning).
+ */
+export async function acceptInviteWithPassword(
+  _prev: { error?: string } | undefined,
+  formData: FormData,
+): Promise<{ error?: string }> {
+  const token = String(formData.get("token") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+  if (!token) return { error: "This invitation link is missing its token." };
+  if (password.length < 8) return { error: "Choose a password with at least 8 characters." };
+  if (password !== confirm) return { error: "The two passwords don't match." };
+
+  const baseUrl = process.env.IDENTITY_SVC_URL;
+  if (!baseUrl) return { error: "Account service is not configured. Please contact support." };
+
+  const result = await acceptIdentityInvite(baseUrl, token, password);
+  if (!result.ok) {
+    if (result.status === 409) {
+      return { error: "An account already exists for this email. Please sign in instead." };
+    }
+    if (result.status === 410) {
+      return { error: "This invitation has expired. Ask your administrator to resend it." };
+    }
+    return { error: result.error };
+  }
+
+  await writeSession({
+    userId: result.userId,
+    role: result.role,
+    tenantId: result.tenantId,
+    accessToken: result.accessToken,
+    email: result.email,
+    ...(result.name ? { name: result.name } : {}),
+    ...(result.permissions && result.permissions.length > 0
+      ? { permissions: result.permissions }
+      : {}),
+  });
+
+  // Guardian onboarding handoff → the parent assessment for their child.
+  if (result.onboarding?.learnerId) {
+    const qs = new URLSearchParams({ learnerId: result.onboarding.learnerId });
+    if (result.onboarding.learnerName) qs.set("name", result.onboarding.learnerName);
+    redirect(`/onboarding/assessment?${qs.toString()}`);
+  }
+  redirect(roleHome(result.role));
 }
 
 // Learner PIN brute-force guard — defense-in-depth at the BFF (identity-svc's

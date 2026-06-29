@@ -11,6 +11,8 @@
  */
 
 import * as React from "react";
+import Link from "next/link";
+import { ClipboardCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -335,20 +337,31 @@ export function CaregiverLearnersView() {
       <p className="mt-1 text-[14px] text-muted">{t("subtitle")}</p>
       <ul className="mt-5 space-y-3">
         {learners.map((l) => (
-          <li key={l.learnerId}>
+          <li
+            key={l.learnerId}
+            className={
+              "rounded-[14px] border transition " +
+              (l.learnerId === activeLearnerId ? "border-primary bg-primary/5" : "border-default bg-card")
+            }
+          >
             <button
               type="button"
-              className={
-                "w-full rounded-[14px] border px-4 py-3 text-left transition " +
-                (l.learnerId === activeLearnerId
-                  ? "border-primary bg-primary/5"
-                  : "border-default bg-card hover:bg-surface")
-              }
+              className="w-full px-4 py-3 text-left"
               onClick={() => setActiveLearnerId(l.learnerId)}
             >
               <div className="text-[13.5px] font-bold text-ink">Learner {l.learnerId.slice(0, 8)}…</div>
               <div className="text-[12.5px] text-muted">{l.relationship} · {l.status}</div>
             </button>
+            {l.status === "ACCEPTED" && (
+              <div className="border-t border-default px-4 py-2.5">
+                <Link
+                  href={`/assessment/${encodeURIComponent(l.learnerId)}`}
+                  className="inline-flex items-center gap-1.5 text-[13px] font-extrabold text-primary hover:underline"
+                >
+                  <ClipboardCheck className="size-3.5" aria-hidden /> Complete assessment
+                </Link>
+              </div>
+            )}
           </li>
         ))}
       </ul>

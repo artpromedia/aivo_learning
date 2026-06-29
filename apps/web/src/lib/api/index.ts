@@ -127,6 +127,52 @@ export const updateLearner = (id: ID, input: { name?: string; gradeLevel?: strin
     (w) => ({ success: w?.success ?? true }),
     () => ok<{ success: boolean }>({ success: true }),
   );
+/**
+ * Org provisioning (§24/§12): a district/school/NGO admin provisions a learner
+ * on a guardian's behalf. Proxies to identity-svc create-learner with the
+ * admin's token; identity creates the canonical learner (seat-enforced,
+ * curriculum-resolved, school-stamped), issues the guardian onboarding invite,
+ * and links the teacher. Returns the resolved curriculum + invite outcomes so
+ * the wizard can show exactly what happened (no fabricated UI).
+ */
+export interface ProvisionLearnerInput {
+  name: string;
+  gradeLevel?: string;
+  guardianEmail: string;
+  guardianName?: string;
+  teacherEmail?: string;
+  schoolId?: string;
+  zipCode?: string;
+  country?: string;
+  region?: string;
+}
+export interface ProvisionLearnerResult {
+  learner: {
+    id: string;
+    name: string;
+    gradeLevel?: string | null;
+    curriculumFramework?: string | null;
+    districtName?: string | null;
+    schoolId?: string | null;
+  };
+  provisioning?: {
+    guardian?: { status: string; email?: string; emailSent?: boolean; inviteUrl?: string };
+    teacher?: { status: string; email?: string; emailSent?: boolean; inviteUrl?: string };
+  };
+}
+export const provisionLearner = (input: ProvisionLearnerInput) =>
+  viaServiceWrite<ProvisionLearnerResult, ProvisionLearnerResult>(
+    "identity",
+    "/api/users/learners",
+    { method: "POST", body: input },
+    (w) => w as ProvisionLearnerResult,
+    () =>
+      ok<ProvisionLearnerResult>({
+        learner: { id: "dev-stub", name: input.name },
+        provisioning: { guardian: { status: "invited", email: input.guardianEmail, emailSent: false } },
+      }),
+  );
+
 /** Persist the learner's kid-safe stage PIN (hashed server-side). Parent/guardian only. */
 export const setLearnerPin = (learnerId: ID, pin: string) =>
   call<{ saved: true }>(`/api/parent/learners/${encodeURIComponent(learnerId)}/pin`, { method: "POST", body: JSON.stringify({ pin }) });
