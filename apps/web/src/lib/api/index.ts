@@ -1516,7 +1516,18 @@ export const getDistrictSchool = (id: string) =>
   );
 
 export interface DistrictLearnerDetail {
-  learner: { id: string; name: string; gradeLevel: string | null; functioningLevel: string | null };
+  learner: {
+    id: string;
+    name: string;
+    gradeLevel: string | null;
+    functioningLevel: string | null;
+    // Curriculum context (returned by the district learner read model; optional
+    // so older payloads still type-check).
+    districtName?: string | null;
+    curriculumFramework?: string | null;
+    curriculumSource?: string | null;
+    country?: string | null;
+  };
   parent: { id: string; name: string; email: string } | null;
   school: { id: string; name: string } | null;
   sensoryProfile: { id: string; name?: string | null; presetId?: string | null } | null;
@@ -1541,6 +1552,35 @@ export const getDistrictLearner = (id: string) =>
     "identity",
     `/api/district/learners/${encodeURIComponent(id)}`,
     (w) => w,
+    identityBackendUnavailable,
+  );
+
+export interface CurriculumOverrideResult {
+  success: boolean;
+  learnerId?: string;
+  curriculum?: {
+    districtId: string | null;
+    districtName: string | null;
+    curriculumFramework: string;
+    curriculumSource: string;
+  };
+}
+/**
+ * Admin: manually override a learner's curriculum after enrollment (audited).
+ * Proxies to identity-svc PATCH /api/users/learners/:id/curriculum, which
+ * re-resolves the framework, stamps curriculum_source=manual_override, and
+ * writes a LEARNER_CURRICULUM_OVERRIDDEN audit event. Authorized roles
+ * (DISTRICT_ADMIN / PLATFORM_ADMIN) are enforced server-side.
+ */
+export const overrideLearnerCurriculum = (
+  learnerId: ID,
+  input: { reason: string; country?: string; zipCode?: string; districtId?: string; region?: string },
+) =>
+  viaServiceWrite<CurriculumOverrideResult, CurriculumOverrideResult>(
+    "identity",
+    `/api/users/learners/${encodeURIComponent(learnerId)}/curriculum`,
+    { method: "PATCH", body: input },
+    (w) => w ?? { success: true },
     identityBackendUnavailable,
   );
 

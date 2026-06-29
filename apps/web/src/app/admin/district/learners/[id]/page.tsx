@@ -10,6 +10,8 @@ import { useResult } from "@/lib/api/useResult";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
+import { Input, Label } from "@/components/primitives/Input";
+import { Button } from "@/components/primitives/Button";
 
 const roleLabel = (r: string) =>
   r.toLowerCase().replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -71,6 +73,11 @@ export default function DistrictLearnerDetailPage() {
         </div>
       </div>
 
+      {/* curriculum + manual override */}
+      <div className="mb-5">
+        <CurriculumOverride learnerId={d.learner.id} current={d.learner} onSaved={res.reload} />
+      </div>
+
       {/* IEP */}
       <Section title={t("iep")} empty={d.ieps.length === 0} emptyBody={t("noneRecorded")}>
         <TableHead cols={[tcol("status"), t("disability"), t("placement"), t("reviewDate")]} grid="grid-cols-[0.9fr_1.2fr_1fr_1fr]" />
@@ -107,6 +114,123 @@ export default function DistrictLearnerDetailPage() {
             : t("noneRecorded")}
         </p>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Manual curriculum override (spec §11.4). Shows the learner's current
+ * curriculum + a real, wired form that calls the audited identity-svc override
+ * endpoint and reloads on success. Authorization (DISTRICT_ADMIN own-tenant /
+ * PLATFORM_ADMIN) is enforced server-side; this page already sits behind the
+ * district-admin route gate.
+ */
+function CurriculumOverride({
+  learnerId,
+  current,
+  onSaved,
+}: {
+  learnerId: string;
+  current: {
+    districtName?: string | null;
+    curriculumFramework?: string | null;
+    curriculumSource?: string | null;
+    country?: string | null;
+  };
+  onSaved: () => void;
+}) {
+  const t = useTranslations("admin.district.pages");
+  const tc = useTranslations("common");
+  const [open, setOpen] = React.useState(false);
+  const [reason, setReason] = React.useState("");
+  const [country, setCountry] = React.useState(current.country ?? "US");
+  const [zipCode, setZipCode] = React.useState("");
+  const [districtId, setDistrictId] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
+
+  const submit = async () => {
+    const r = reason.trim();
+    if (!r || busy) return;
+    setBusy(true);
+    setMsg(null);
+    const result = await api.overrideLearnerCurriculum(learnerId, {
+      reason: r,
+      country: country.trim() || undefined,
+      zipCode: zipCode.trim() || undefined,
+      districtId: districtId.trim() || undefined,
+    });
+    setBusy(false);
+    if (result.status === "success" && result.data?.success !== false) {
+      setReason("");
+      setZipCode("");
+      setDistrictId("");
+      setOpen(false);
+      setMsg({ ok: true, text: t("overrideSaved") });
+      onSaved();
+    } else {
+      setMsg({ ok: false, text: t("overrideFailed") });
+    }
+  };
+
+  const sourceManual = current.curriculumSource === "manual_override";
+
+  return (
+    <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <div className="font-heading text-base font-bold text-ink">{t("curriculum")}</div>
+        {!open && (
+          <Button variant="dark" size="sm" onClick={() => { setOpen(true); setMsg(null); }}>
+            {t("overrideCurriculum")}
+          </Button>
+        )}
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Field label={t("curriculumFramework")} value={current.curriculumFramework ?? null} />
+        <Field label={t("districtLabel")} value={current.districtName ?? null} />
+        <Field
+          label={t("curriculumSourceLabel")}
+          value={current.curriculumSource ? (sourceManual ? t("sourceManual") : current.curriculumSource) : null}
+        />
+      </div>
+
+      {open && (
+        <div className="mt-4 grid gap-3 border-t border-subtle pt-4">
+          <div>
+            <Label htmlFor="ov-reason">{t("overrideReason")}</Label>
+            <Input id="ov-reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("overrideReasonHint")} required />
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div>
+              <Label htmlFor="ov-country">{t("overrideCountry")}</Label>
+              <Input id="ov-country" value={country} onChange={(e) => setCountry(e.target.value)} />
+            </div>
+            <div>
+              <Label htmlFor="ov-zip">{t("overrideZip")}</Label>
+              <Input id="ov-zip" value={zipCode} onChange={(e) => setZipCode(e.target.value)} />
+            </div>
+            <div>
+              <Label htmlFor="ov-district">{t("overrideDistrictId")}</Label>
+              <Input id="ov-district" value={districtId} onChange={(e) => setDistrictId(e.target.value)} />
+            </div>
+          </div>
+          <div className="flex gap-2.5">
+            <Button variant="dark" size="sm" onClick={submit} disabled={busy || !reason.trim()}>
+              {tc("actions.save")}
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => { setOpen(false); setMsg(null); }}>
+              {tc("actions.cancel")}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {msg && (
+        <p className={`mt-3 text-[13px] font-bold ${msg.ok ? "text-emerald-600" : "text-red-600"}`} role="status">
+          {msg.text}
+        </p>
+      )}
     </div>
   );
 }
