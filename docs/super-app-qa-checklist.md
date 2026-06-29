@@ -1,0 +1,65 @@
+# Super-app QA checklist
+
+Manual + automated checks for web↔super-app parity. Run against a backend with the
+`*_SVC_URL` services configured (otherwise mobile serves the same fixtures web
+does). Items marked **(gap)** depend on backlog work in the
+[parity matrix](./super-app-web-parity-matrix.md).
+
+## Learner
+- [ ] PIN login on mobile lands in the correct tenant.
+- [ ] Wrong PIN fails safely; lockout matches identity-svc.
+- [ ] Regenerated PIN invalidates the old one (web regen → mobile login).
+- [ ] Learner cannot reach another learner's data.
+- [ ] Baseline started on web continues on mobile, and vice-versa.
+- [ ] Inactive entitlement / missing curriculum show the correct blocked/fallback.
+
+## Parent
+- [ ] Same learners appear on web and mobile.
+- [ ] Subscription/seat state identical across clients.
+- [ ] Create learner is plan-limited identically (4th over a 3-seat plan blocked).
+- [ ] Invite teacher / caregiver / therapist from mobile; appears on web.
+- [ ] Accept/revoke reflected on both clients.
+- [ ] **(gap)** View/regenerate a learner PIN from mobile.
+
+## Caregiver
+- [ ] Accept invite (via deep link **(gap)** or web link) → sees only that learner.
+- [ ] No billing / no PIN regen / no inviting others unless granted.
+- [ ] Complete assessment as invited assessor; stored with caregiver role.
+- [ ] Revoked access removes learner visibility immediately.
+
+## Teacher
+- [ ] Caseload matches web.
+- [ ] **(gap)** Provision a learner via the same flow as web (guardian onboarding
+      + curriculum + caseload **and** classroom enrollment); guardian reaches the
+      assessment.
+- [ ] Cannot provision beyond license/seat limits.
+- [ ] Cannot see unassigned learners or a parent's other children.
+- [ ] **(gap)** Invite parent/caregiver/therapist from mobile.
+
+## Therapist
+- [ ] Assigned learners match web; no unrelated siblings.
+- [ ] Goals/sessions/assessment summaries render.
+- [ ] **(gap)** Write session notes; **(gap)** invite collaborators.
+- [ ] No billing access; revocation enforced.
+
+## Cross-client
+- [ ] Invite sent on web accepted on mobile (and vice-versa).
+- [ ] Baseline handoff both directions.
+- [ ] Curriculum assigned in one client appears in the other.
+- [ ] Subscription state identical across clients.
+- [ ] Revoked access enforced across clients.
+- [ ] **(gap)** Email/notification deep link opens the correct mobile screen.
+- [ ] **(gap)** Role / learner-tenant switch without sign-out.
+
+## Automated gates (must stay green)
+- [ ] `pnpm release:gate` (23/23) — includes `check-mobile-web-parity`,
+      `check-mobile-role-audit`, `check-mobile-parity-strict`, `check-ux-parity`.
+- [ ] Web typecheck + identity-svc typecheck clean.
+- [ ] **(gap)** Mobile unit/RN tests + shared API contract tests
+      (jest-expo / RN Testing Library) — harness to be added.
+
+## Security spot-checks
+- [ ] Bearer token in SecureStore, cleared on logout.
+- [ ] Mobile token scoped to tenant A is rejected on tenant B resources.
+- [ ] No plaintext PIN/invite token persisted or logged.
+- [ ] Admin consoles unreachable from mobile.

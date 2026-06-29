@@ -1,0 +1,164 @@
+# Super-app ↔ web parity matrix
+
+Audit of the Aivo **super-app** (`apps/mobile`, Expo 52 / React Native 0.76) against
+the **web** persona experiences (`apps/web`) for the five in-scope personas:
+**learner, parent, caregiver, teacher, therapist**.
+
+Scope note: district/school/nonprofit/**platform admin** consoles are a deliberate
+**web-only control plane** (`/platform/*`, `/admin/district/*`, `/admin/school/*`)
+and are **not** super-app personas — they are out of scope for this matrix.
+
+## How parity actually works here (important)
+
+- **One API contract, not two.** `apps/mobile` imports web's data layer verbatim
+  via the `@/*` tsconfig path alias (`apps/mobile/src/shared.ts` →
+  `export * as api from "@/lib/api"`). Every `api.*` call is the **same function**
+  web calls, hitting the **same backend** through the same `viaService` transport.
+  So endpoint/contract/permission parity is structural, not reimplemented.
+- **Auth is real.** Mobile signs in via `POST /api/auth/token` (email/password)
+  and `POST /api/bff/identity/api/auth/pin-login` (learner PIN), stores the bearer
+  token in `expo-secure-store`, and injects `Authorization: Bearer …` into every
+  shared `api.*` call (`apps/mobile/src/auth.ts`).
+- **Backend authority is shared.** RBAC, tenant scoping, seat/entitlement rules,
+  invitation validation, curriculum resolution and audit all run server-side; the
+  client cannot escalate. The same guarantees that hold for web hold for mobile.
+- **Four release gates enforce structural parity**:
+  `check-mobile-web-parity`, `check-mobile-role-audit`, `check-mobile-parity-strict`,
+  `check-ux-parity` — routes ⇆ `apps/mobile/src/routeParity.ts` ⇆ `App.tsx`
+  components ⇆ visible copy ⇆ read-shaped API calls. Currently green (23/23 in the
+  release gate).
+
+What the gates do **not** prove: that every mapped screen calls live data (some
+render shared types with fixtures until a `*_SVC_URL` is configured — same
+fixture-fallback behavior as web), nor mobile-specific infra (deep links, push).
+Those are tracked as explicit gaps below.
+
+## Legend
+
+✅ Real, wired to the shared API · 🟡 Partial / placeholder (`StandardPage` or
+mock) · ❌ Missing · ➖ N/A · 🔗 Backend shared via `@/lib/api`
+
+## Cross-cutting infrastructure
+
+| Capability | Web | Super-app | Backend | Status | Notes |
+|---|---|---|---|---|---|
+| Email/password auth | ✅ | ✅ `auth.ts signIn` | 🔗 `/api/auth/token` | ✅ | SecureStore + Bearer injection |
+| Learner PIN login | ✅ | ✅ `auth.ts pinLogin`, `PinGate` | 🔗 `/api/bff/identity/.../pin-login` | ✅ | Rate-limit/404/401 handled |
+| Shared API client | ✅ | ✅ `@/lib/api` via alias | 🔗 | ✅ | No duplicated business logic |
+| Shared types | ✅ | ✅ `@/lib/contracts/types` | ➖ | ✅ | |
+| Tenant/learner switcher | ✅ (role homes) | ❌ | 🔗 | ❌ | Learner picker at login only; no post-login switch |
+| Role switching (multi-role user) | ✅ | ❌ | 🔗 | ❌ | Must sign out/in to change role |
+| Invitation **deep links** | ✅ (`/accept-invite`) | ❌ no handler | 🔗 `getInvite`/accept exist | ❌ | `aivo://` scheme defined; no `Linking` handler |
+| Push notifications | ➖ (email/in-app) | ❌ | ❌ | ❌ | No `expo-notifications`, no token registration |
+| In-app notifications center | ✅ | 🟡 parent real; others placeholder | 🔗 `listNotifications` | 🟡 | |
+| Secure token storage | ➖ (httpOnly cookie) | ✅ `expo-secure-store` | ➖ | ✅ | |
+| Offline / poor-network | partial | 🟡 | ➖ | 🟡 | No queue for sensitive mutations (correct); needs stale-data marking |
+| Automated tests | ✅ vitest + node:test | ❌ none | ➖ | ❌ | Static parity gates only; no RN test harness |
+
+## Learner
+
+| Feature | Web | Super-app | Backend | Status |
+|---|---|---|---|---|
+| PIN login → correct tenant | ✅ | ✅ `PinGate`/`auth.pinLogin` | 🔗 | ✅ |
+| Baseline assessment (start/continue/complete) | ✅ | ✅ `Onboarding`, `Assessment` | 🔗 | ✅ |
+| Learning session / tutor stage | ✅ | ✅ `TutorStage`, `Tutors` | 🔗 | ✅ |
+| Progress / journey | ✅ | ✅ `LearnerHome` | 🔗 | ✅ |
+| Rewards / badges | ✅ | ✅ `Rewards`, `Badges` | 🔗 | ✅ |
+| Calm / homework / special-needs | ✅ | ✅ | 🔗 | ✅ |
+| Cross-tenant isolation | ✅ | ✅ (server-enforced) | 🔗 | ✅ |
+
+**Learner verdict: full parity.**
+
+## Parent
+
+| Feature | Web | Super-app | Backend | Status |
+|---|---|---|---|---|
+| Subscription / billing state | ✅ | ✅ `Billing` | 🔗 | ✅ |
+| My-learners list (multi-tenant) | ✅ | ✅ `ParentHome` | 🔗 | ✅ |
+| Create / provision learner | ✅ wizard | ✅ `Onboarding` | 🔗 | ✅ |
+| Learner PIN view / regenerate | ✅ | ❌ (set at onboarding only) | 🔗 `setLearnerPin` | ❌ |
+| Invite teacher / caregiver / therapist | ✅ | ✅ `CareTeam` | 🔗 | ✅ |
+| View / accept / revoke invitations | ✅ | ✅ `CareTeam`, `AcceptInvite` | 🔗 | ✅ |
+| Learner progress / brain / IEP | ✅ | ✅ `LearnerDetail`, `GuardianProgress` | 🔗 | ✅ |
+| Calendar | ✅ | 🟡 `StandardPage` | 🔗 | 🟡 |
+
+**Parent verdict: near-full parity; gaps: PIN view/regen, calendar.**
+
+## Caregiver
+
+| Feature | Web | Super-app | Backend | Status |
+|---|---|---|---|---|
+| Accept invitation (scoped) | ✅ | ✅ `AcceptInvite` | 🔗 | ✅ |
+| Assigned learners | ✅ | ✅ `CaregiverHome` | 🔗 | ✅ |
+| Scoped progress | ✅ | ✅ `GuardianProgress` | 🔗 | ✅ |
+| Complete assessment (invited assessor) | ✅ | ✅ `Assessment` | 🔗 | ✅ |
+| Access/permissions view | ✅ | 🟡 `StandardPage` | 🔗 | 🟡 |
+| Assignments / goals / notifications | ✅ | 🟡 `StandardPage` | 🔗 | 🟡 |
+
+**Caregiver verdict: core flows parity; secondary tabs are placeholders.**
+
+## Teacher
+
+| Feature | Web | Super-app | Backend | Status |
+|---|---|---|---|---|
+| Caseload / roster | ✅ | ✅ `TeacherHome` | 🔗 | ✅ |
+| Provision learner | ✅ **wizard** (guardian onboarding + curriculum + classroom) | 🟡 `enrollLearner` (legacy quick-add) | 🔗 | 🟡 **divergent** |
+| Gradebook / IEP / quizzes / syllabus | ✅ | ✅ | 🔗 | ✅ |
+| Learner progress | ✅ | ✅ `LearnerDetail` | 🔗 | ✅ |
+| Invite parent / caregiver / therapist | ✅ | ❌ (no UI) | 🔗 | ❌ |
+| Assignments / calendar | ✅ | 🟡 `StandardPage` | 🔗 | 🟡 |
+
+**Teacher verdict: roster/gradebook parity; provisioning is behind web (uses the
+retired quick-enroll path, no guardian-assessment onboarding/curriculum), and
+collaborator invites are missing.**
+
+## Therapist
+
+| Feature | Web | Super-app | Backend | Status |
+|---|---|---|---|---|
+| Assigned learners / caseload | ✅ | ✅ `TherapistHome` | 🔗 | ✅ |
+| Goals / support plan | ✅ | ✅ `TherapistGoals` | 🔗 | ✅ |
+| Sessions | ✅ | ✅ `TherapistSessions` | 🔗 | ✅ |
+| Session notes (write) | ✅ | 🟡 `StandardPage` | 🔗 | 🟡 |
+| Assessment summaries | ✅ | ✅ `LearnerDetail` | 🔗 | ✅ |
+| Invite collaborators | ✅ | ❌ | 🔗 | ❌ |
+| Access/permissions view | ✅ | 🟡 `StandardPage` | 🔗 | 🟡 |
+
+**Therapist verdict: caseload/goals/sessions parity; notes write + collaborator
+invites missing.**
+
+## Prioritized gap backlog
+
+**P0 — DoD-blocking, cross-cutting**
+1. **Invitation deep links** — `aivo://accept-invite?token=…` (+ universal/app
+   links) → open the invite accept screen; fall back to web if app absent.
+   (`mobile-deep-linking.md`)
+2. **Teacher provisioning parity** — replace mobile `enrollLearner` quick-add with
+   the same provisioning flow web uses (guardian onboarding + curriculum +
+   caseload/classroom), so a teacher-provisioned learner gets the guardian
+   assessment hand-off. Today `teacher/learners/provision` is a `StandardPage`.
+3. **Role / learner-tenant switcher** — post-login switch for multi-role and
+   multi-learner users (no sign-out round-trip).
+
+**P1 — persona feature gaps**
+4. Parent **learner PIN view/regenerate** screen (`api.setLearnerPin` exists).
+5. Teacher & therapist **invite collaborators** (reuse the `CareTeam` surface).
+6. Therapist **session notes write**.
+7. Caregiver/teacher/therapist **placeholder tabs** → real screens or explicit
+   "use web" affordance (access, assignments, goals, notifications, calendar).
+
+**P2 — reliability & infra**
+8. **Push notifications** (`expo-notifications` + token registration +
+   deep-link-from-push). (`mobile-notifications.md`)
+9. **Mobile test harness** (jest-expo + RN Testing Library) + API contract tests
+   shared with web.
+10. Offline/stale-data marking; complete error/empty-state parity.
+
+## Definition-of-done tracking
+
+This matrix is the source of truth. A persona row is "done" when its features are
+✅, the deep-link + switcher cross-cutting items are ✅, and the QA checklist
+(`super-app-qa-checklist.md`) passes for that persona. Current overall state:
+**learner ✅; parent, caregiver, therapist near-parity with named gaps; teacher has
+a provisioning divergence to close; deep links + push + switcher are the
+cross-cutting blockers.**
