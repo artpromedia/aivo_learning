@@ -82,7 +82,9 @@ password in `packages/db/README.md`.
 
 - Run `db:migrate` before deploying new service versions. Migration `0138`
   adds the nonprofit/foundation enum values (additive, `ADD VALUE IF NOT
-  EXISTS`, transaction-safe on PG12+).
+  EXISTS`, transaction-safe on PG12+). Migration `0139` adds
+  `district_admin_invites.learner_id` (FK, `ON DELETE SET NULL`) so a guardian
+  onboarding invite can carry the learner it grants (additive, idempotent).
 - Set `INTERNAL_SERVICE_KEY` and `POSTMARK_API_TOKEN` in production or comms-svc
   will refuse to boot (by design).
 - For curriculum authoring in production set `CURRICULUM_PERSISTENCE=postgres`.

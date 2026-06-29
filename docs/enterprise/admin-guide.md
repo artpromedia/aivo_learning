@@ -45,6 +45,12 @@ can be **resent** (re-queued for the comms drain worker). See
 Real, tenant-scoped (the admin's tenant from their JWT):
 
 - `schools`, `staff`, `learners`, `classrooms`, `analytics`, `activity` — live reads.
+- **Provision a learner**: `/admin/district/learners/provision` — guided wizard
+  (learner → guardian → teacher → school & location → review) that creates the
+  canonical learner (seat-enforced, curriculum-resolved), emails the guardian an
+  onboarding invite (→ parent assessment + learner baseline), and links a
+  teacher to the caseload. The result screen shows the resolved curriculum + real
+  invite outcomes. See [Flows → School / NGO learner provisioning](./flows.md#school--ngo-learner-provisioning--guardian-onboarding-24).
 - **Bulk CSV import**: `/admin/district/schools/import` and
   `/admin/district/teachers/import` (validate → preview per-row issues → run).
   Schools upsert by name; teachers are **invited** (token-hashed invite + email)

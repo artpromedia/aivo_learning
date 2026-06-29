@@ -89,3 +89,33 @@ audited (`LEARNER_CURRICULUM_OVERRIDDEN`) with before/after.
   teachers/admins provision learners; location resolves curriculum; PIN; login.
 - **Teacher**: created via the teacher CSV invite or individual staff invite;
   once accepted, can provision learners where role/seats allow.
+
+### School / NGO learner provisioning + guardian onboarding (§24)
+
+An org admin provisions a child on a guardian's behalf via
+`/admin/district/learners/provision` (learner → guardian → teacher → school &
+location → review). On confirm, identity-svc `POST /api/users/learners` (admin
+actor) atomically:
+
+1. Creates the canonical learner under the admin's tenant — **seat-enforced**,
+   **curriculum-resolved** from the location, school-stamped.
+2. Creates/links a **PENDING guardian** PARENT user as the learner's parent.
+3. Issues a single-use **guardian onboarding invite**
+   (`district_admin_invites`, role `PARENT`, carrying `learner_id`) emailed via
+   the durable comms `parent-invite` template.
+4. Optionally links a **teacher** to the caseload (`learner_teachers`,
+   `source=district`) — accepted immediately if they already have an account,
+   otherwise a single-use invite the family-svc collaboration flow accepts.
+
+The guardian clicks the email link → `/accept-invite?token=…` detects the
+identity invite and renders a **set-password** surface (no prior sign-in). On
+accept the pending account is **activated** and the response routes the guardian
+into **`/onboarding/assessment?learnerId=…`** → parent assessment →
+`/onboarding/baseline-adaptive` (helps the child complete the learner baseline)
+→ brain review → PIN. Every linkage step is fail-soft: a delivery failure never
+rolls back a provisioned learner, and the invite row persists for resend.
+
+Acceptance routing for collaborators: an accepted **caregiver** gets a "Complete
+assessment" link to the shared invited-assessor instrument
+(`/assessment/[learnerId]`); the same instrument serves invited teachers and
+therapists.
