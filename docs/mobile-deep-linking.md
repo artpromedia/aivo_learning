@@ -1,20 +1,33 @@
 # Mobile deep linking
 
-Status: **scheme defined, handler not yet implemented** (P0 gap). This documents
-the current state and the target design so invitation acceptance and notification
-taps open the right super-app screen.
+Status: **implemented; verify on a native build.** Invitation links (and, later,
+notification taps) open the super-app on the invite acceptance surface.
 
-## Current state
+## What's implemented
 
-- `apps/mobile/app.json` declares `"scheme": "aivo"`, iOS
-  `bundleIdentifier: com.aivo.mobile`, Android `package: com.aivo.mobile`.
-- `apps/mobile/src/routeParity.ts` already maps web routes → mobile screens for
-  all five personas (the routing table a deep-link handler will consume).
-- `api.getInvite(token)` and the accept endpoints exist and are reachable from the
-  shared client; `AcceptInvite.tsx` can render an invite.
-- **Missing**: no `expo-linking` config, no `Linking.addEventListener` /
-  `getInitialURL` handler in `App.tsx`, no universal-link (iOS) / app-link
-  (Android) association files.
+- **Native association** (`apps/mobile/app.json`): `"scheme": "aivo"`, iOS
+  `associatedDomains: ["applinks:app.aivolearning.com"]`, Android `intentFilters`
+  (autoVerify) for `https://app.aivolearning.com/accept-invite`.
+- **Parser** (`apps/mobile/src/linking.ts`): `parseDeepLink(url)` handles
+  `aivo://accept-invite?token=…`, the universal/app-link form, and the
+  `/welcome/<token>` shape; degrades to `null` on a malformed link.
+- **Handler** (`apps/mobile/App.tsx` `Shell`): `Linking.getInitialURL()` (cold
+  start) + `Linking.addEventListener("url", …)` (foregrounded) → sets
+  `pendingInviteToken` in `AppContext`.
+- **Routing**: signed-out → `Login` auto-opens the invite view; signed-in → the
+  adult shell renders `AcceptInvite` as a focused flow. Acceptance is always
+  re-validated server-side (collaboration matches the verified email; the token
+  is never trusted client-side).
+
+## Verify on build (can't be proven by the static gates / CI here)
+
+1. `pnpm --filter @aivo/mobile install` then an EAS/dev build (mobile RN/Expo deps
+   aren't linked in this repo's CI, so `tsc`/Metro don't run on mobile here).
+2. iOS: host `apple-app-site-association` at `app.aivolearning.com`; tap an email
+   invite → app opens on the invite screen. Android: confirm `assetlinks.json`
+   autoVerify; same tap test.
+3. Custom scheme fallback: `npx uri-scheme open "aivo://accept-invite?token=TEST" --ios`.
+4. App-not-installed: the universal link opens web `/accept-invite` (already works).
 
 ## Target design
 

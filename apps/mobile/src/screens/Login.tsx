@@ -31,10 +31,15 @@ const kidColor = (name: string) => KID_PALETTE[(name.charCodeAt(0) || 0) % KID_P
  * from Auth.dc.html.
  */
 export function Login() {
-  const { login, signInLearner, signIn, currentUser, setDetail, setScreen } = useApp();
+  const { login, signInLearner, signIn, currentUser, setDetail, setScreen, pendingInviteToken } = useApp();
   const [mode, setMode] = React.useState<"adult" | "learner">("adult");
   const [role, setRole] = React.useState<Role>("parent");
   const [view, setView] = React.useState<"signin" | "onboarding" | "pin" | "invite" | "mfa" | "forgot" | "reset" | "signup">("signin");
+
+  // An `accept-invite` deep link (email/push) lands an unauthenticated visitor
+  // straight on the invitation surface, which matches their verified email after
+  // they sign in.
+  React.useEffect(() => { if (pendingInviteToken) setView("invite"); }, [pendingInviteToken]);
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [submitting, setSubmitting] = React.useState(false);

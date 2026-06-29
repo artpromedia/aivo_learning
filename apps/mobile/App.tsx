@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View, Text, Pressable, ScrollView, Modal, useWindowDimensions, StyleSheet } from "react-native";
+import { View, Text, Pressable, ScrollView, Modal, Linking, useWindowDimensions, StyleSheet } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
@@ -59,6 +59,9 @@ import { Privacy } from "@mobile/screens/Privacy";
 import { TeacherIep } from "@mobile/screens/TeacherIep";
 import { Onboarding } from "@mobile/screens/Onboarding";
 import { ProvisionLearner } from "@mobile/screens/ProvisionLearner";
+import { AcceptInvite } from "@mobile/screens/AcceptInvite";
+import { parseDeepLink } from "@mobile/linking";
+import { registerForPush } from "@mobile/push";
 import { Assessment } from "@mobile/screens/Assessment";
 import { BrainCloneWatch } from "@mobile/screens/BrainCloneWatch";
 
@@ -156,9 +159,25 @@ function RoleSwitcher() {
 
 /** Adult roles — professional dashboard baseline (header + content), gated to the signed-in role. */
 function AdultApp({ tablet }: { tablet: boolean }) {
-  const { role, screen, logout, setScreen } = useApp();
+  const { role, screen, logout, setScreen, setDetail, pendingInviteToken, setPendingInviteToken } = useApp();
   const [menu, setMenu] = React.useState(false);
   const nav = navFor(role);
+
+  // A deep-linked invitation (already signed in) → the acceptance surface. The
+  // collaboration accept matches the caller's verified email; the token is
+  // re-validated server-side.
+  if (pendingInviteToken) {
+    return (
+      <AcceptInvite
+        onAccept={(_r, learner) => {
+          setPendingInviteToken(null);
+          setDetail({ kind: "learner", id: learner.id, title: learner.name });
+          setScreen("assessment");
+        }}
+        onCancel={() => setPendingInviteToken(null)}
+      />
+    );
+  }
 
   // Focused full-screen flows (own chrome, no dashboard header/tabs/scroll wrapper).
   if (screen === "assessment") return <Assessment />;
@@ -230,10 +249,29 @@ function AdultApp({ tablet }: { tablet: boolean }) {
 }
 
 function Shell() {
-  const { authRole } = useApp();
+  const { authRole, setPendingInviteToken } = useApp();
   const { width } = useWindowDimensions();
   const tablet = width >= 820;
   const [booted, setBooted] = React.useState(false);
+
+  // Deep links: an `accept-invite` link (email or push) surfaces the invitation
+  // for acceptance. Handles both the cold-start URL and links received while the
+  // app is foregrounded. A malformed link degrades to no-op.
+  React.useEffect(() => {
+    const handle = (url: string | null) => {
+      const link = parseDeepLink(url);
+      if (link?.kind === "accept-invite") setPendingInviteToken(link.token);
+    };
+    Linking.getInitialURL().then(handle).catch(() => {});
+    const sub = Linking.addEventListener("url", (e) => handle(e.url));
+    return () => sub.remove();
+  }, [setPendingInviteToken]);
+
+  // Register for push once signed in (best-effort, degrades if the native module
+  // or permission is unavailable). Notification taps deep-link via the handler above.
+  React.useEffect(() => {
+    if (authRole) void registerForPush();
+  }, [authRole]);
 
   if (!booted) {
     return (

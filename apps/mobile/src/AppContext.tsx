@@ -1,6 +1,7 @@
 import * as React from "react";
 import type { Role } from "@mobile/shared";
 import { signIn as authSignIn, pinLogin as authPinLogin, signOut as authSignOut, restoreSession, setActiveRole as authSetActiveRole, currentActiveRole, type AuthUser, type SignInResult } from "@mobile/auth";
+import { resetPushRegistration } from "@mobile/push";
 
 export type Scenario = "populated" | "empty" | "error";
 
@@ -30,6 +31,9 @@ interface AppState {
   setScreen: (s: string) => void;
   detail: DetailRef | null;
   setDetail: (d: DetailRef | null) => void;
+  /** Token from an `accept-invite` deep link, pending acceptance. Cleared after the invite surface handles it. */
+  pendingInviteToken: string | null;
+  setPendingInviteToken: (t: string | null) => void;
   /** Tutor key for the next TutorStage open (set when a learner taps a tutor). */
   stageTutor: string;
   setStageTutor: (t: string) => void;
@@ -46,6 +50,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [detail, setDetail] = React.useState<DetailRef | null>(null);
   const [stageTutor, setStageTutor] = React.useState("sage");
   const [scenario, setScenario] = React.useState<Scenario>("populated");
+  const [pendingInviteToken, setPendingInviteToken] = React.useState<string | null>(null);
 
   // Rehydrate a persisted token on cold start (the Splash covers this latency).
   React.useEffect(() => {
@@ -79,7 +84,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
     return res; // real failure (wrong PIN, locked) → surface to the screen
   }, []);
-  const logout = React.useCallback(() => { void authSignOut(); setCurrentUser(null); setAuthRole(null); setScreen("home"); }, []);
+  const logout = React.useCallback(() => { void authSignOut(); resetPushRegistration(); setCurrentUser(null); setAuthRole(null); setScreen("home"); }, []);
 
   const availableRoles = React.useMemo<Role[]>(
     () => currentUser?.availableRoles ?? (authRole ? [authRole] : []),
@@ -92,8 +97,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [authRole, availableRoles]);
 
   const value = React.useMemo<AppState>(
-    () => ({ authRole, currentUser, signIn, login, loginLearner, signInLearner, logout, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, detail, setDetail, stageTutor, setStageTutor, scenario, setScenario }),
-    [authRole, currentUser, signIn, login, loginLearner, signInLearner, logout, availableRoles, switchRole, screen, detail, stageTutor, scenario],
+    () => ({ authRole, currentUser, signIn, login, loginLearner, signInLearner, logout, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, detail, setDetail, pendingInviteToken, setPendingInviteToken, stageTutor, setStageTutor, scenario, setScenario }),
+    [authRole, currentUser, signIn, login, loginLearner, signInLearner, logout, availableRoles, switchRole, screen, detail, pendingInviteToken, stageTutor, scenario],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

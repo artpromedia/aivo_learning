@@ -1,13 +1,29 @@
 # Mobile notifications
 
-Status: **in-app list partially present; push not implemented** (P2 gap).
+Status: **in-app list partially present; push client implemented, backend
+pending.**
 
 ## Current state
 
 - `ParentNotifications` renders an in-app list from `api.listNotifications()`
   (shared client). Caregiver/teacher/therapist notification tabs map to
   `StandardPage` placeholders.
-- No `expo-notifications`; no device push token registration; no APNs/FCM config.
+- **Push client (done, ships disabled-by-default):** `apps/mobile/src/push.ts`
+  `registerForPush()` is called lazily after sign-in (`App.tsx`). It loads
+  `expo-notifications` with a **guarded require** — if the module isn't installed
+  (its current state), it is a **safe no-op**; otherwise it requests permission,
+  acquires the Expo push token, and POSTs it to `/api/push/register`. Notification
+  taps deep-link through the same handler as email links (see
+  [deep linking](./mobile-deep-linking.md)).
+- **Enablement (one step, intentionally not committed here):** add
+  `expo-notifications` to `apps/mobile/package.json` + the `expo-notifications`
+  plugin to `app.json`, then `pnpm install` and rebuild. This was left out of the
+  repo because the package could not be resolved through this environment's
+  registry proxy, and committing it would drift `pnpm-lock.yaml` and break a
+  frozen-lockfile install. The client code is already in place and guarded, so the
+  enablement is purely the dep + plugin + a native build.
+- **Pending (server-side):** a `POST /api/push/register` route (persist device
+  token per user), APNs/FCM credentials, and emitting push for the events below.
 
 ## Principles
 
