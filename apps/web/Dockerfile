@@ -43,6 +43,10 @@ COPY --from=builder /app/apps/web/public           ./apps/web/public
 # (server.js chdir's into apps/web). This is a runtime path the tracer never copies,
 # so bring it in explicitly — without it DB init and /api/health (503) fail.
 COPY --from=builder /app/apps/web/src/server/db/migrations ./apps/web/src/server/db/migrations
+# LegalPage reads src/content/legal/*.md at runtime via fs.readFile (process.cwd()).
+# The standalone tracer doesn't bundle non-JS content, so copy it explicitly —
+# otherwise /privacy, /terms, /coppa, … throw a server-side exception.
+COPY --from=builder /app/apps/web/src/content ./apps/web/src/content
 
 # Unprivileged runtime; /data holds the demo PGlite DB (ignored when DATABASE_URL is set).
 RUN mkdir -p /data && chown node:node /data
