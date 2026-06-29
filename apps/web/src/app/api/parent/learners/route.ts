@@ -250,16 +250,30 @@ export async function POST(req: Request) {
     if (!firstName) return fail("INVALID_NAME", "A first name is required", 400);
 
     const grade = GRADE_FROM_BAND[String(body?.grade ?? "")] ?? "Grade 3";
+    const db = await getDb();
 
     // Full provisioning: when identity-svc is configured, the canonical learner lives in
     // `aivo.learners` (what assessment-svc + family-svc read). Create it there so the baseline,
-    // dashboard, and IEP reads all resolve by the SAME id. Falls back to the local aivo_web
-    // record only when identity-svc is unconfigured/unreachable (dev/PGlite).
+    // dashboard, and IEP reads all resolve by the SAME id. We ALSO mirror it into the local
+    // aivo_web roster (same id + guardian) so the web BFF surfaces — assessment, brain review,
+    // local fallbacks — pass their tenant+guardian scope checks instead of 403'ing.
     const provisioned = await provisionLearnerInIdentitySvc(auth.actor, { firstName, grade });
     if (provisioned === "limit") return fail("LEARNER_LIMIT", "Your plan’s learner limit has been reached. Upgrade to add more.", 409);
-    if (provisioned) return ok(provisioned);
+    if (provisioned) {
+      await db
+        .insert(learners)
+        .values({
+          id: provisioned.id,
+          tenantId: auth.actor.tenantId,
+          firstName: provisioned.firstName,
+          lastName: provisioned.lastName ?? "",
+          grade,
+          guardianIds: [auth.actor.id],
+        })
+        .onConflictDoNothing();
+      return ok(provisioned);
+    }
 
-    const db = await getDb();
     const [row] = await db
       .insert(learners)
       .values({
