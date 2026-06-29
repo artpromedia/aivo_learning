@@ -8,13 +8,24 @@ and seat enforcement.
 
 - **[Tenancy & RBAC](./tenancy-and-rbac.md)** — the tenancy model, roles, and
   permissions, and how learner isolation is enforced.
-- **[Admin guide](./admin-guide.md)** — platform / district / school admin
+- **[Admin guide](./admin-guide.md)** — platform / district / school / teacher
   consoles: provisioning wizard, subscriptions, seats, curriculum mappings,
   CSV import, emails, audit.
+- **[Staff & collaborator invitations](./staff-invites.md)** — who invites whom,
+  the two invite systems (password-based identity vs family-svc collaboration),
+  acceptance, and the invitation lifecycle.
 - **[Flows](./flows.md)** — parent subscription onboarding, learner PIN login,
-  bidirectional invitations, curriculum auto-assignment + override.
+  bidirectional invitations, school/NGO learner provisioning + guardian
+  onboarding, curriculum auto-assignment + override.
 - **[Operations](./operations.md)** — environment variables, email setup,
   seed data, QA checklist, deployment notes, and a troubleshooting runbook.
+
+Architecture decisions: [ADR 0001 — learners as federated units](../adr/0001-learners-as-federated-units.md),
+[ADR 0002 — invitation & provisioning model](../adr/0002-invitation-and-provisioning-model.md).
+Caregiver/therapist RBAC + authorization detail: [`docs/caregiver-therapist/`](../caregiver-therapist/00-overview.md).
+
+> Section markers (§N) throughout these docs reference the external enterprise
+> product specification (the numbered requirements doc), not a file in this repo.
 
 ## The model in one paragraph
 

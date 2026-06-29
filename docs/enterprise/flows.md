@@ -100,8 +100,10 @@ audited (`LEARNER_CURRICULUM_OVERRIDDEN`) with before/after.
 
 Staff invites are single-use token-hashed invites (`POST /api/district/staff`,
 `POST /api/school/teachers`) emailed with a role-appropriate template; the
-recipient sets a password at `/accept-invite` to create the account. Learner
-provisioning uses the shared wizard below.
+recipient sets a password at `/accept-invite` to create the account. Full
+coverage — roles, lifecycle, the two invite systems, and acceptance — is in
+[Staff & collaborator invitations](./staff-invites.md). Learner provisioning uses
+the shared wizard below.
 
 ### School / NGO learner provisioning + guardian onboarding (§24)
 
@@ -122,6 +124,20 @@ actor) atomically:
    `source=district`) — accepted immediately if they already have an account,
    otherwise a single-use invite the family-svc collaboration flow accepts.
 
+When the **actor is a teacher**, they auto-join the learner's caseload (no
+self-invite) **and** the learner is enrolled in the teacher's classroom
+(find-or-create `classrooms` + `classroom_enrollments`, idempotent) — so
+classroom-scoped surfaces (gradebook-by-class, classroom quizzes, class
+analytics) include the learner. This is parity with the legacy quick-enroll path,
+which is now retired on web in favour of this single wizard.
+
+**Live curriculum preview.** The wizard's location step calls the read-only
+`GET /api/curriculum/lookup` (identity-svc) — the *same* resolver
+`create-learner` runs — debounced as the ZIP/country changes, and shows the
+matched framework + district before you submit. Because it's the same resolver,
+the preview is exactly what gets persisted; with no location it falls back to the
+country default. The resolved framework is shown again on the result screen.
+
 The guardian clicks the email link → `/accept-invite?token=…` detects the
 identity invite and renders a **set-password** surface (no prior sign-in). On
 accept the pending account is **activated** and the response routes the guardian
@@ -131,6 +147,17 @@ into **`/onboarding/assessment?learnerId=…`** → parent assessment →
 rolls back a provisioned learner, and the invite row persists for resend.
 
 Acceptance routing for collaborators: an accepted **caregiver** gets a "Complete
-assessment" link to the shared invited-assessor instrument
-(`/assessment/[learnerId]`); the same instrument serves invited teachers and
-therapists.
+assessment" link (shown only for `ACCEPTED` grants) to the shared invited-assessor
+instrument (`/assessment/[learnerId]`); the same instrument serves invited
+teachers and therapists. Access is enforced server-side by `canAssess` — parents
+and caregivers must be on the learner's guardian list, staff must be tenant-scoped
+— and answers are stored keyed by respondent role for multi-rater input. Parents
+reach the same instrument through `/onboarding/assessment`.
+
+**Caregiver & therapist provisioning** rides the family-svc collaboration /
+access-grant routes (parent-initiated, and district-initiated for therapists via
+caseload assignment), not the identity staff-invite path. The detailed RBAC,
+permission catalogue, and authorization model live in
+[`docs/caregiver-therapist/`](../caregiver-therapist/00-overview.md); the
+invitation lifecycle is summarized in
+[Staff & collaborator invitations](./staff-invites.md).

@@ -51,17 +51,37 @@ Real, tenant-scoped (the admin's tenant from their JWT):
   onboarding invite (→ parent assessment + learner baseline), and links a
   teacher to the caseload. The result screen shows the resolved curriculum + real
   invite outcomes. See [Flows → School / NGO learner provisioning](./flows.md#school--ngo-learner-provisioning--guardian-onboarding-24).
-- **Bulk CSV import**: `/admin/district/schools/import` and
+- **Invite staff**: `/admin/district/staff` → **Invite staff** issues a single
+  individual invite — **school admin, SPED lead, teacher, therapist, or
+  caregiver** — with an optional school. See
+  [Staff & collaborator invitations](./staff-invites.md#district-staff-invites-post-apidistrictstaff).
+- **Provision a learner**: `/admin/district/learners/provision` (the wizard
+  above), or **bulk CSV import** at `/admin/district/schools/import` and
   `/admin/district/teachers/import` (validate → preview per-row issues → run).
   Schools upsert by name; teachers are **invited** (token-hashed invite + email)
-  for new emails and updated in place for existing ones. See
-  [admin-svc CSV routes].
+  for new emails and updated in place for existing ones. See the
+  [CSV import contract](#csv-import-contract-15).
 
 ## School admin (`apps/web`, `/admin/school/*`)
 
 - `classes`, `staff`, `import` — school-scoped (the admin's `tenantId` is their
-  school id). Learner CSV import lives here
-  (`/admin/school/import`, `POST /admin/schools/:id/learners/import/*`).
+  school id).
+- **Invite teacher**: `/admin/school/staff` → **Invite teacher** (individual,
+  `POST /api/school/teachers`). See
+  [Staff & collaborator invitations](./staff-invites.md#school-admin-teacher-invites-post-apischoolteachers).
+- **Provision a learner**: `/admin/school/learners/provision` (the shared wizard,
+  scoped to this school) — single learner with guardian onboarding. Learner **CSV
+  import** lives at `/admin/school/import`
+  (`POST /admin/schools/:id/learners/import/*`).
+
+## Teacher (`apps/web`, `/teacher/*`)
+
+- **Add learner**: `/teacher/students` → **Add learner** opens the shared
+  provisioning wizard (`/teacher/learners/provision`). A teacher provisions into
+  their own school, auto-joins the learner's **caseload**, and the learner is
+  enrolled in the teacher's **classroom** — so it appears on the roster and in
+  classroom-scoped surfaces. The guardian is invited into onboarding. This is the
+  single learner-entry point (the legacy quick-enroll modal was retired).
 
 ## CSV import contract (§15)
 
