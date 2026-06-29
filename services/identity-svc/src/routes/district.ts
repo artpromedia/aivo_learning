@@ -888,7 +888,9 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       if (!displayName)
         return reply.status(400).send({ error: "Name is required" });
 
-      const allowedRoles = ["TEACHER", "THERAPIST", "CAREGIVER"];
+      // District admins provision school staff: teachers/therapists/caregivers
+      // AND the school-leadership roles (school admin, SPED lead). §24.
+      const allowedRoles = ["TEACHER", "THERAPIST", "CAREGIVER", "SCHOOL_ADMIN", "SPED_LEAD"];
       if (!allowedRoles.includes(role))
         return reply
           .status(400)
@@ -969,8 +971,14 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       // The raw token is only in this in-memory variable; we never log it.
       const internalKey = process.env.INTERNAL_SERVICE_KEY || DEV_INTERNAL_KEY;
       const inviteUrl = `${process.env.WEB_BASE_URL || "https://app.aivolearning.com"}/accept-invite?token=${rawToken}`;
+      // Use the role-appropriate template; both share the {to,name,schoolName,
+      // inviteUrl} shape. Acceptance is the same token-hashed accept-invite flow.
+      const commsPath =
+        role === "SCHOOL_ADMIN"
+          ? "/api/comms/internal/school-admin-invite"
+          : "/api/comms/internal/teacher-invite";
       try {
-        await fetch(`${COMMS_SVC_URL}/api/comms/internal/teacher-invite`, {
+        await fetch(`${COMMS_SVC_URL}${commsPath}`, {
           method: "POST",
           headers: { "content-type": "application/json", "x-internal-key": internalKey },
           body: JSON.stringify({

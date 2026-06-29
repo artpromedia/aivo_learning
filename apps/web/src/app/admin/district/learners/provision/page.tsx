@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { ProvisionLearnerWizard } from "./ProvisionLearnerWizard";
+import { ProvisionLearnerWizard } from "@/components/provision/ProvisionLearnerWizard";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +19,7 @@ export default function ProvisionLearnerPage() {
         Create a learner and invite their guardian to complete onboarding — the parent assessment and
         the child&apos;s first activities.
       </p>
-      <ProvisionLearnerWizard />
+      <ProvisionLearnerWizard audience="district" backHref="/admin/district/learners" />
     </div>
   );
 }

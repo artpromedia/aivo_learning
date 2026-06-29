@@ -75,6 +75,7 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     calendar: { mobileScreen: "calendar", component: "StandardPage" },
     gradebook: { mobileScreen: "gradebook", component: "TeacherGradebook" },
     iep: { mobileScreen: "iep", component: "TeacherIep" },
+    "learners/provision": { mobileScreen: "students", component: "StandardPage" },
     messages: { mobileScreen: "messages", component: "Messages" },
     quizzes: { mobileScreen: "quizzes", component: "TeacherQuizzes" },
     "quizzes/[id]": { mobileScreen: "quizzes", component: "TeacherQuizzes" },

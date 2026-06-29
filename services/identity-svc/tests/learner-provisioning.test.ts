@@ -194,6 +194,68 @@ test("provisioning enforces the tenant seat cap (409 at the limit)", { skip: SKI
   assert.equal(second.statusCode, 409, second.body);
 });
 
+test(
+  "a teacher provisions a learner; auto-linked to caseload + school defaulted from the teacher",
+  { skip: SKIP },
+  async (t) => {
+    if (SKIP) return t.skip("DATABASE_URL not set");
+    const { app, db } = await setup();
+    const { tenants, schools, users, learners, learnerTeachers } = await import("@aivo/db");
+    const { signJWT } = await import("@aivo/security");
+    const { eq, and } = await import("drizzle-orm");
+    const stamp = `${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
+    const [tenant] = await db
+      .insert(tenants)
+      .values({ name: `Teacher Prov ${stamp}`, type: "B2B_DISTRICT", licensingTier: "B2B_SEAT_LICENSED" } as any)
+      .returning();
+    const [school] = await db
+      .insert(schools)
+      .values({ tenantId: tenant.id, name: `Teacher School ${stamp}` } as any)
+      .returning();
+    const [teacher] = await db
+      .insert(users)
+      .values({
+        email: `teacher-${stamp}@example.test`,
+        name: "Ms Teacher",
+        role: "TEACHER",
+        tenantId: tenant.id,
+        schoolId: school.id,
+        passwordHash: PW,
+      } as any)
+      .returning();
+    const token = await signJWT({
+      sub: teacher.id,
+      role: "TEACHER",
+      tenantId: tenant.id,
+      email: teacher.email,
+      name: teacher.name,
+    } as any);
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/users/learners",
+      headers: { authorization: `Bearer ${token}` },
+      payload: { name: "Teacher Learner", country: "US", guardianEmail: `tg-${stamp}@example.test` },
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    const learnerId = res.json().learner.id;
+
+    // School defaulted from the teacher's own school.
+    const [row] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
+    assert.equal(row.schoolId, school.id);
+
+    // Teacher auto-linked to the caseload (ACCEPTED, district source).
+    const [link] = await db
+      .select()
+      .from(learnerTeachers)
+      .where(and(eq(learnerTeachers.learnerId, learnerId), eq(learnerTeachers.teacherUserId, teacher.id)))
+      .limit(1);
+    assert.ok(link, "teacher linked to caseload");
+    assert.equal(link.status, "ACCEPTED");
+    assert.equal(link.source, "district");
+  },
+);
+
 test("provisioning requires a guardian email for admin actors (400)", { skip: SKIP }, async (t) => {
   if (SKIP) return t.skip("DATABASE_URL not set");
   const { app, db } = await setup();

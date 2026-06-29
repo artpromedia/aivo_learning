@@ -47,21 +47,59 @@ const EMPTY: Form = {
 };
 
 /**
- * District/school learner provisioning wizard. Creates the canonical learner via
- * identity-svc (seat-enforced, curriculum-resolved), invites the guardian into
- * the parent assessment + learner baseline, and optionally links a teacher. The
- * result screen shows exactly what the backend did — resolved curriculum + real
- * invite outcomes — rather than any fabricated confirmation.
+ * Learner provisioning wizard, shared across the district, school-admin, and
+ * teacher apps. Creates the canonical learner via identity-svc (seat-enforced,
+ * curriculum-resolved), invites the guardian into the parent assessment +
+ * learner baseline, and optionally links a teacher. The result screen shows
+ * exactly what the backend did — resolved curriculum + real invite outcomes.
+ *
+ * `audience` controls scope UX: district admins pick a school explicitly; school
+ * admins and teachers provision into their own school (resolved server-side), so
+ * the picker is hidden for them.
  */
-export function ProvisionLearnerWizard() {
+export function ProvisionLearnerWizard({
+  audience = "district",
+  backHref = "/admin/district/learners",
+}: {
+  audience?: "district" | "school" | "teacher";
+  backHref?: string;
+}) {
+  const showSchoolPicker = audience === "district";
   const [step, setStep] = React.useState(0);
   const [form, setForm] = React.useState<Form>(EMPTY);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [result, setResult] = React.useState<api.ProvisionLearnerResult | null>(null);
 
-  const schools = useResult(() => api.listDistrictSchools(), []);
+  const schools = useResult(
+    () => (showSchoolPicker ? api.listDistrictSchools() : Promise.resolve({ status: "success" as const, data: [] })),
+    [showSchoolPicker],
+  );
   const set = (patch: Partial<Form>) => setForm((f) => ({ ...f, ...patch }));
+
+  // Live curriculum preview — same resolver create-learner runs, debounced.
+  const [preview, setPreview] = React.useState<api.CurriculumPreview | null>(null);
+  const [previewing, setPreviewing] = React.useState(false);
+  React.useEffect(() => {
+    const zip = form.zipCode.trim();
+    const country = form.country.trim();
+    if (!zip && !country) {
+      setPreview(null);
+      return;
+    }
+    let cancelled = false;
+    setPreviewing(true);
+    const id = setTimeout(async () => {
+      const res = await api.previewCurriculum({ zipCode: zip || undefined, country: country || undefined });
+      if (cancelled) return;
+      setPreviewing(false);
+      setPreview(res.status === "success" ? res.data ?? null : null);
+    }, 400);
+    return () => {
+      cancelled = true;
+      clearTimeout(id);
+    };
+  }, [form.zipCode, form.country]);
 
   const stepValid = (i: number): boolean => {
     if (i === 0) return form.name.trim().length > 0;
@@ -98,7 +136,7 @@ export function ProvisionLearnerWizard() {
   };
 
   if (result) {
-    return <ProvisionResult result={result} schoolName={schoolNameFor(schools.data, form.schoolId)} onAnother={() => { setResult(null); setForm(EMPTY); setStep(0); }} />;
+    return <ProvisionResult result={result} schoolName={schoolNameFor(schools.data, form.schoolId)} backHref={backHref} onAnother={() => { setResult(null); setForm(EMPTY); setStep(0); }} />;
   }
 
   return (
@@ -155,7 +193,15 @@ export function ProvisionLearnerWizard() {
         )}
 
         {step === 2 && (
-          <Section icon={<UserPlus className="size-5 text-primary" />} title="Teacher (optional)" sub="Link a teacher to this learner's caseload. If they don't have an account yet, they'll get an invite.">
+          <Section
+            icon={<UserPlus className="size-5 text-primary" />}
+            title="Teacher (optional)"
+            sub={
+              audience === "teacher"
+                ? "You'll be linked to this learner's caseload automatically. Optionally assign another teacher too."
+                : "Link a teacher to this learner's caseload. If they don't have an account yet, they'll get an invite."
+            }
+          >
             <Field label="Teacher email">
               <input className={inputCls} type="email" value={form.teacherEmail} onChange={(e) => set({ teacherEmail: e.target.value })} placeholder="teacher@example.com (optional)" />
               {form.teacherEmail && !EMAIL_RE.test(form.teacherEmail.trim()) && (
@@ -167,14 +213,20 @@ export function ProvisionLearnerWizard() {
 
         {step === 3 && (
           <Section icon={<School className="size-5 text-primary" />} title="School & location" sub="The location resolves the curriculum framework automatically; you can override it later.">
-            <Field label="School">
-              <select className={inputCls} value={form.schoolId} onChange={(e) => set({ schoolId: e.target.value })}>
-                <option value="">No specific school</option>
-                {(schools.data ?? []).map((s) => (
-                  <option key={s.id} value={s.id}>{s.name}</option>
-                ))}
-              </select>
-            </Field>
+            {showSchoolPicker ? (
+              <Field label="School">
+                <select className={inputCls} value={form.schoolId} onChange={(e) => set({ schoolId: e.target.value })}>
+                  <option value="">No specific school</option>
+                  {(schools.data ?? []).map((s) => (
+                    <option key={s.id} value={s.id}>{s.name}</option>
+                  ))}
+                </select>
+              </Field>
+            ) : (
+              <p className="rounded-[12px] bg-primary/5 px-3.5 py-2.5 text-[13px] text-muted">
+                The learner will be added to your school.
+              </p>
+            )}
             <div className="grid grid-cols-2 gap-3">
               <Field label="ZIP / postal code">
                 <input className={inputCls} value={form.zipCode} onChange={(e) => set({ zipCode: e.target.value })} placeholder="e.g. 94016" />
@@ -186,10 +238,26 @@ export function ProvisionLearnerWizard() {
             <Field label="State / region">
               <input className={inputCls} value={form.region} onChange={(e) => set({ region: e.target.value })} placeholder="Optional" />
             </Field>
-            <p className="mt-1 flex items-start gap-1.5 text-[12.5px] text-muted-faint">
-              <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-              We&apos;ll match a curriculum from this location when the learner is created.
-            </p>
+
+            {/* Live curriculum preview — the exact resolver create-learner runs. */}
+            <div className="mt-1 rounded-[12px] border border-default bg-surface px-3.5 py-3">
+              <div className="flex items-center gap-1.5 text-[12px] font-extrabold uppercase tracking-wide text-muted-faint">
+                <MapPin className="size-3.5" aria-hidden /> Curriculum preview
+              </div>
+              {previewing ? (
+                <p className="mt-1 text-[13px] text-muted">Resolving…</p>
+              ) : preview?.curriculumFramework ? (
+                <p className="mt-1 text-[13.5px] text-ink">
+                  <span className="font-bold">{preview.curriculumFramework}</span>
+                  {preview.districtName ? <span className="text-muted"> · {preview.districtName}</span> : null}
+                </p>
+              ) : (
+                <p className="mt-1 text-[13px] text-muted-faint">
+                  Enter a ZIP / country to preview the matched curriculum. Without a location we fall back to the
+                  country default.
+                </p>
+              )}
+            </div>
           </Section>
         )}
 
@@ -199,7 +267,8 @@ export function ProvisionLearnerWizard() {
               <Row k="Learner" v={form.name + (form.gradeLevel ? ` · Grade ${form.gradeLevel}` : "")} />
               <Row k="Guardian" v={`${form.guardianEmail}${form.guardianName ? ` (${form.guardianName})` : ""}`} />
               <Row k="Teacher" v={form.teacherEmail || "—"} />
-              <Row k="School" v={schoolNameFor(schools.data, form.schoolId) || "—"} />
+              <Row k="School" v={showSchoolPicker ? schoolNameFor(schools.data, form.schoolId) || "—" : "Your school"} />
+              <Row k="Curriculum" v={preview?.curriculumFramework ? preview.curriculumFramework + (preview.districtName ? ` · ${preview.districtName}` : "") : "Resolved from location"} />
               <Row k="Location" v={[form.zipCode, form.region, form.country].filter(Boolean).join(", ") || "—"} />
             </dl>
             {error && <p className="mt-3 rounded-[12px] bg-red-50 px-3.5 py-2.5 text-[13px] font-semibold text-error">{error}</p>}
@@ -212,7 +281,7 @@ export function ProvisionLearnerWizard() {
               <ArrowLeft className="size-4" aria-hidden /> Back
             </button>
           ) : (
-            <Link href="/admin/district/learners" className="text-[14px] font-extrabold text-muted hover:text-ink">Cancel</Link>
+            <Link href={backHref} className="text-[14px] font-extrabold text-muted hover:text-ink">Cancel</Link>
           )}
 
           {step < STEPS.length - 1 ? (
@@ -248,10 +317,12 @@ function schoolNameFor(rows: api.DistrictSchoolRow[] | undefined, id: string): s
 function ProvisionResult({
   result,
   schoolName,
+  backHref,
   onAnother,
 }: {
   result: api.ProvisionLearnerResult;
   schoolName: string;
+  backHref: string;
   onAnother: () => void;
 }) {
   const g = result.provisioning?.guardian;
@@ -315,7 +386,7 @@ function ProvisionResult({
           <button type="button" onClick={onAnother} className="inline-flex items-center gap-2 rounded-[12px] bg-gradient-primary px-5 py-2.5 font-heading text-[15px] font-semibold text-white shadow-purple">
             Provision another <ArrowRight className="size-4" aria-hidden />
           </button>
-          <Link href="/admin/district/learners" className="text-[14px] font-extrabold text-muted hover:text-ink">Back to learners</Link>
+          <Link href={backHref} className="text-[14px] font-extrabold text-muted hover:text-ink">Done</Link>
         </div>
       </div>
     </div>

@@ -160,6 +160,37 @@ export interface ProvisionLearnerResult {
     teacher?: { status: string; email?: string; emailSent?: boolean; inviteUrl?: string };
   };
 }
+/**
+ * Live curriculum preview for the provisioning wizard. Calls identity-svc's
+ * read-only `GET /api/curriculum/lookup` — the SAME resolver create-learner runs
+ * — so the preview is exactly what will be persisted, not an approximation.
+ */
+export interface CurriculumPreview {
+  curriculumFramework: string | null;
+  districtName: string | null;
+  country: string | null;
+  region: string | null;
+}
+export const previewCurriculum = (opts: { zipCode?: string; country?: string }) => {
+  const qs = new URLSearchParams();
+  if (opts.zipCode) qs.set("zipCode", opts.zipCode);
+  if (opts.country) qs.set("country", opts.country);
+  return viaService<
+    { curriculumFramework?: string; districtName?: string; country?: string; region?: string | null },
+    CurriculumPreview
+  >(
+    "identity",
+    `/api/curriculum/lookup?${qs.toString()}`,
+    (w) => ({
+      curriculumFramework: w?.curriculumFramework ?? null,
+      districtName: w?.districtName ?? null,
+      country: w?.country ?? null,
+      region: w?.region ?? null,
+    }),
+    () => ok<CurriculumPreview>({ curriculumFramework: null, districtName: null, country: null, region: null }),
+  );
+};
+
 export const provisionLearner = (input: ProvisionLearnerInput) =>
   viaServiceWrite<ProvisionLearnerResult, ProvisionLearnerResult>(
     "identity",
@@ -2085,6 +2116,29 @@ export const inviteSchoolTeacher = (
     "identity",
     `/api/school/teachers${schoolStaffQs(input.schoolId)}`,
     { method: "POST", body: { email: input.email, name: input.name } },
+    (w) => w,
+    identityBackendUnavailable,
+  );
+/**
+ * District admin provisions a staff member (§24): teachers, therapists,
+ * caregivers, **and** school-leadership roles (school admin, SPED lead). Issues
+ * a single-use token-hashed invite (identity-svc `POST /api/district/staff`) +
+ * email; the recipient sets a password at /accept-invite to create the account.
+ */
+export type DistrictStaffRole = "TEACHER" | "SCHOOL_ADMIN" | "SPED_LEAD" | "THERAPIST" | "CAREGIVER";
+export interface DistrictStaffInvite {
+  invite: { id: string; email: string; name: string; role: DistrictStaffRole; schoolId: string | null; expiresAt: string };
+}
+export const inviteDistrictStaff = (input: {
+  name: string;
+  email: string;
+  role: DistrictStaffRole;
+  schoolId?: string | null;
+}) =>
+  viaServiceWrite<DistrictStaffInvite, DistrictStaffInvite>(
+    "identity",
+    "/api/district/staff",
+    { method: "POST", body: { name: input.name, email: input.email, role: input.role, schoolId: input.schoolId ?? undefined } },
     (w) => w,
     identityBackendUnavailable,
   );

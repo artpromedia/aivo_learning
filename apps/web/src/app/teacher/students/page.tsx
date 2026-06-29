@@ -12,7 +12,8 @@ import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
-import { UserPlus } from "lucide-react";
+import Link from "next/link";
+import { UserPlus, ClipboardList } from "lucide-react";
 
 function masteryColor(pct: number) {
   if (pct >= 80) return "#10B981";
@@ -61,13 +62,21 @@ export default function TeacherStudentsPage() {
           <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
           <p className="mt-1 text-[15px] text-muted">{t("subtitle", { count: rows.length || 24 })}</p>
         </div>
-        <button
-          type="button"
-          onClick={() => setAddOpen(true)}
-          className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-gradient-primary px-4 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-        >
-          <UserPlus className="size-4" aria-hidden /> Add student
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <Link
+            href="/teacher/learners/provision"
+            className="inline-flex items-center gap-2 rounded-xl border border-default bg-card px-4 py-2.5 text-[13.5px] font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <ClipboardList className="size-4" aria-hidden /> Provision with onboarding
+          </Link>
+          <button
+            type="button"
+            onClick={() => setAddOpen(true)}
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-4 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          >
+            <UserPlus className="size-4" aria-hidden /> Add student
+          </button>
+        </div>
       </div>
 
       <div className="mt-4">

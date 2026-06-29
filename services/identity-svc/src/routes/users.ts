@@ -698,8 +698,30 @@ export async function registerUserRoutes(app: FastifyInstance) {
             provisioning.guardian = { status: "linked", email: guardianEmail };
           }
 
-          // Teacher linkage (optional): attach to caseload via learner_teachers
-          // (source=district). Acceptance reuses family-svc's collaboration flow.
+          // A teacher provisioning a learner auto-joins their own caseload — no
+          // self-invite needed (the actor is already an accepted teacher).
+          if (user.role === "TEACHER" && adminUserId) {
+            try {
+              await db.insert(learnerTeachers).values({
+                tenantId,
+                learnerId: learner.id,
+                teacherEmail: (typeof user.email === "string" && user.email.toLowerCase()) || "teacher",
+                teacherUserId: adminUserId,
+                invitedBy: adminUserId,
+                status: "ACCEPTED",
+                role: "teacher",
+                source: "district",
+                acceptedAt: new Date(),
+              } as any);
+              provisioning.teacher = { status: "linked", email: user.email };
+            } catch (selfErr) {
+              app.log.error({ err: selfErr, learnerId: learner.id }, "Teacher self-link failed");
+            }
+          }
+
+          // Teacher linkage (optional): attach another teacher to the caseload via
+          // learner_teachers (source=district). Acceptance reuses family-svc's
+          // collaboration flow.
           const teacherEmail =
             typeof body.teacherEmail === "string" ? body.teacherEmail.trim().toLowerCase() : "";
           if (teacherEmail) {
