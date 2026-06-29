@@ -87,13 +87,73 @@ function flatten(node, prefix, out) {
   return out;
 }
 
-/** Collect ICU/interpolation variable names from a message string. */
+/** Index of the `}` that closes the `{` at `open` (brace-depth aware). */
+function matchBrace(str, open) {
+  let depth = 0;
+  for (let k = open; k < str.length; k++) {
+    if (str[k] === "{") depth++;
+    else if (str[k] === "}") {
+      depth--;
+      if (depth === 0) return k;
+    }
+  }
+  return -1;
+}
+
+/**
+ * Collect ICU/interpolation argument names from a message string.
+ *
+ * ICU-aware: a plural/select/selectordinal branch body (e.g. `one {Parent}`)
+ * is locale-specific LITERAL text, not a placeholder — only the argument
+ * (`count`) and any args NESTED inside a branch (e.g. `{name}` in
+ * `other {# from {name}}`) count. A naive `/\{(\w+)[,}]/` regex wrongly treats
+ * `{Parent}`/`{Parents}` as variables, which then "mismatch" once a locale
+ * translates the branch word (Padre/Padres) — a false placeholder defect.
+ */
 function icuVars(s) {
   const vars = new Set();
-  const re = /\{\s*([a-zA-Z0-9_]+)\s*(?:,|\})/g;
-  let m;
-  while ((m = re.exec(s))) vars.add(m[1]);
+  collectIcuVars(String(s ?? ""), vars);
   return vars;
+}
+
+function collectIcuVars(str, vars) {
+  let i = 0;
+  while (i < str.length) {
+    if (str[i] !== "{") {
+      i++;
+      continue;
+    }
+    const close = matchBrace(str, i);
+    if (close === -1) break;
+    const inner = str.slice(i + 1, close);
+    const mm = /^\s*([a-zA-Z0-9_]+)\s*(,?)([\s\S]*)$/.exec(inner);
+    if (mm) {
+      const name = mm[1];
+      const hasType = mm[2] === ",";
+      if (hasType) {
+        vars.add(name); // {name, plural|select|number|date|...}
+        const tm = /^\s*([a-zA-Z]+)\s*,?([\s\S]*)$/.exec(mm[3]);
+        const type = tm ? tm[1] : "";
+        if (type === "plural" || type === "select" || type === "selectordinal") {
+          // Recurse into branch bodies for NESTED args only; never treat the
+          // branch {submessage} literal as a placeholder.
+          const body = tm[2];
+          let j = 0;
+          while (j < body.length) {
+            if (body[j] === "{") {
+              const c2 = matchBrace(body, j);
+              if (c2 === -1) break;
+              collectIcuVars(body.slice(j + 1, c2), vars);
+              j = c2 + 1;
+            } else j++;
+          }
+        }
+      } else {
+        vars.add(name); // simple placeholder {name}
+      }
+    }
+    i = close + 1;
+  }
 }
 
 /** Is a value-equal-to-English acceptable (not a real "untranslated")? */
