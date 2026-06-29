@@ -90,11 +90,26 @@ audited (`LEARNER_CURRICULUM_OVERRIDDEN`) with before/after.
 - **Teacher**: created via the teacher CSV invite or individual staff invite;
   once accepted, can provision learners where role/seats allow.
 
+### Who provisions whom (§24)
+
+| Actor | Provisions | Where |
+|---|---|---|
+| District admin | **staff** (school admins, SPED leads, teachers, therapists, caregivers) + learners | `/admin/district/staff` (Invite staff), `/admin/district/learners/provision` |
+| School admin | **teachers** + learners (own school) | `/admin/school/staff` (Invite teacher), `/admin/school/learners/provision` |
+| Teacher | **learners** (own school, auto-joins caseload) | `/teacher/learners/provision` |
+
+Staff invites are single-use token-hashed invites (`POST /api/district/staff`,
+`POST /api/school/teachers`) emailed with a role-appropriate template; the
+recipient sets a password at `/accept-invite` to create the account. Learner
+provisioning uses the shared wizard below.
+
 ### School / NGO learner provisioning + guardian onboarding (§24)
 
-An org admin provisions a child on a guardian's behalf via
-`/admin/district/learners/provision` (learner → guardian → teacher → school &
-location → review). On confirm, identity-svc `POST /api/users/learners` (admin
+A teacher, school admin, or district admin provisions a child on a guardian's
+behalf via the shared learner wizard (learner → guardian → teacher → school &
+location → review). School admins and teachers provision into their own school
+(resolved server-side); the location step shows a **live curriculum preview**
+from the same resolver create-learner runs. On confirm, identity-svc `POST /api/users/learners` (admin
 actor) atomically:
 
 1. Creates the canonical learner under the admin's tenant — **seat-enforced**,
