@@ -71,6 +71,157 @@ async function sendDistrictAdminInvite(input: {
 }
 
 /**
+ * Deliver the guardian onboarding invite (school/NGO provisioned a child and
+ * attached the guardian's email). Reuses the durable comms `parent-invite`
+ * template. Fail-soft: a delivery error is reported to the caller but never
+ * thrown — the invite row is already persisted so an admin can resend, and a
+ * bounced email must not roll back a successfully provisioned learner.
+ */
+async function sendParentOnboardingInvite(input: {
+  to: string;
+  name: string;
+  districtName: string;
+  schoolName?: string | null;
+  inviteUrl: string;
+}): Promise<{ ok: boolean; devInviteUrl?: string }> {
+  const internalKey =
+    process.env.INTERNAL_SERVICE_KEY ||
+    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key");
+  try {
+    const response = await fetch(`${COMMS_SVC_URL}/api/comms/internal/parent-invite`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-internal-key": internalKey },
+      body: JSON.stringify({
+        to: input.to,
+        name: input.name,
+        districtName: input.districtName,
+        schoolName: input.schoolName ?? "",
+        inviteUrl: input.inviteUrl,
+      }),
+      signal: AbortSignal.timeout(5000),
+    });
+    const payload = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!response.ok) return { ok: false };
+    if (payload.status === "dev_mode" && typeof payload.inviteUrl === "string") {
+      return { ok: true, devInviteUrl: payload.inviteUrl };
+    }
+    return { ok: true };
+  } catch {
+    return { ok: false };
+  }
+}
+
+/**
+ * Deliver a teacher invite (school/NGO attached a teacher to a provisioned
+ * learner) via the durable comms `teacher-invite` template. Fail-soft — see
+ * sendParentOnboardingInvite. The acceptance is handled by family-svc's
+ * collaboration accept-invite flow keyed on the learner_teachers token hash.
+ */
+export async function sendTeacherProvisionInvite(input: {
+  to: string;
+  name: string;
+  schoolName?: string | null;
+  inviteUrl: string;
+}): Promise<boolean> {
+  const internalKey =
+    process.env.INTERNAL_SERVICE_KEY ||
+    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key");
+  try {
+    const response = await fetch(`${COMMS_SVC_URL}/api/comms/internal/teacher-invite`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-internal-key": internalKey },
+      body: JSON.stringify({
+        to: input.to,
+        name: input.name,
+        schoolName: input.schoolName ?? "",
+        inviteUrl: input.inviteUrl,
+      }),
+      signal: AbortSignal.timeout(5000),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Issue a single-use guardian onboarding invite bound to a freshly provisioned
+ * learner. On accept the guardian account is created/activated and routed into
+ * the parent assessment + learner baseline for THIS child (the `learnerId` is
+ * carried on the invite envelope). The invite row persists even if email
+ * delivery fails so it can be resent. Returns the raw token only in non-prod so
+ * a wizard can surface a copyable link when email is unconfigured.
+ */
+export async function inviteGuardianForLearner(
+  db: any,
+  args: {
+    tenant: { id: string; name: string };
+    learnerId: string;
+    learnerName: string;
+    guardianEmail: string;
+    guardianName: string;
+    schoolId?: string | null;
+    schoolName?: string | null;
+    actor: OnboardingActor;
+    clientIp: string | null;
+    userAgent: string | null;
+  },
+): Promise<{
+  invite: { id: string; email: string; expiresAt: Date };
+  emailSent: boolean;
+  inviteUrl?: string;
+}> {
+  const email = args.guardianEmail.trim().toLowerCase();
+  const rawToken = crypto.randomBytes(32).toString("base64url");
+  const expiresAt = new Date(Date.now() + INVITE_TTL_HOURS * 60 * 60 * 1000);
+
+  const [invite] = await db
+    .insert(districtAdminInvites)
+    .values({
+      tenantId: args.tenant.id,
+      email,
+      name: args.guardianName,
+      role: "PARENT",
+      schoolId: args.schoolId ?? null,
+      learnerId: args.learnerId,
+      invitedBy: args.actor.sub,
+      tokenHash: hashInviteToken(rawToken),
+      expiresAt,
+    })
+    .returning();
+
+  await appendAudit(db, "admin_audit_log", adminAuditLog, {
+    tenantId: args.tenant.id,
+    action: "guardian.invited",
+    actorId: args.actor.sub,
+    actorEmail: args.actor.email ?? null,
+    actorRole: args.actor.role ?? null,
+    onBehalfOfId: null,
+    resourceType: "district_admin_invite",
+    resourceId: invite.id,
+    details: { email, learnerId: args.learnerId, learnerName: args.learnerName },
+    ipAddress: args.clientIp,
+    userAgent: args.userAgent,
+  });
+  recordDistrictInviteCreated({ inviteId: invite.id, tenantId: args.tenant.id, source: "district" });
+
+  const inviteUrl = `${process.env.WEB_BASE_URL || "https://app.aivolearning.com"}/accept-invite?token=${rawToken}`;
+  const delivery = await sendParentOnboardingInvite({
+    to: email,
+    name: args.guardianName,
+    districtName: args.tenant.name,
+    schoolName: args.schoolName,
+    inviteUrl,
+  });
+
+  return {
+    invite: { id: invite.id, email, expiresAt },
+    emailSent: delivery.ok,
+    inviteUrl: process.env.NODE_ENV !== "production" ? inviteUrl : undefined,
+  };
+}
+
+/**
  * Guard: refuse onboarding when the email already owns an account or has a
  * still-open invite. Returns a typed conflict instead of throwing so the caller
  * maps it to a 409.

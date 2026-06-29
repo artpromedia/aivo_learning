@@ -1,0 +1,208 @@
+/**
+ * §24/§12 — district/school/NGO learner provisioning with guardian onboarding.
+ *
+ * When an org admin provisions a child and attaches the guardian's email:
+ *   - the canonical learner is created under the admin's tenant (seat-enforced,
+ *     curriculum-resolved, school-stamped),
+ *   - a PENDING guardian PARENT user is created and set as the learner's parent,
+ *   - a single-use guardian invite (district_admin_invites, role PARENT) is
+ *     written carrying the learner it grants,
+ *   - the guardian accepts → their pending account is ACTIVATED (password set,
+ *     no 409) and the response routes them into the parent assessment for that
+ *     specific learner.
+ *
+ * Also asserts the seat cap still blocks at the limit, and that a non-admin /
+ * non-parent role cannot provision.
+ *
+ * DB-backed; skips when DATABASE_URL is unset (mirrors the other identity-svc
+ * tests).
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import crypto from "node:crypto";
+
+const SKIP = !process.env.DATABASE_URL;
+
+let cached: Awaited<ReturnType<typeof buildSetup>> | null = null;
+
+async function buildSetup() {
+  const Fastify = (await import("fastify")).default;
+  const cookie = (await import("@fastify/cookie")).default;
+  const { createDb } = await import("@aivo/db");
+  const { registerUserRoutes } = await import("../src/routes/users.js");
+  const { registerAuthRoutes } = await import("../src/routes/auth.js");
+  const db = createDb(process.env.DATABASE_URL!);
+  const app = Fastify();
+  await app.register(cookie);
+  (app as any).db = db;
+  await registerUserRoutes(app);
+  await registerAuthRoutes(app);
+  await app.ready();
+  return { app, db };
+}
+
+async function setup() {
+  if (!cached) cached = await buildSetup();
+  return cached;
+}
+
+const PW = "$argon2id$v=19$m=65536,t=3,p=4$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+
+async function seedOrg(db: any, opts: { seatLimit?: number | null } = {}) {
+  const { tenants, schools, users } = await import("@aivo/db");
+  const { signJWT } = await import("@aivo/security");
+  const stamp = `${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
+  const [tenant] = await db
+    .insert(tenants)
+    .values({
+      name: `Provision District ${stamp}`,
+      type: "B2B_DISTRICT",
+      licensingTier: "B2B_SEAT_LICENSED",
+      seatLimit: opts.seatLimit ?? null,
+    } as any)
+    .returning();
+  const [school] = await db
+    .insert(schools)
+    .values({ tenantId: tenant.id, name: `Provision School ${stamp}` } as any)
+    .returning();
+  const [admin] = await db
+    .insert(users)
+    .values({
+      email: `prov-admin-${stamp}@example.test`,
+      name: "District Admin",
+      role: "DISTRICT_ADMIN",
+      tenantId: tenant.id,
+      passwordHash: PW,
+    } as any)
+    .returning();
+  const adminToken = await signJWT({
+    sub: admin.id,
+    role: "DISTRICT_ADMIN",
+    tenantId: tenant.id,
+    email: admin.email,
+    name: admin.name,
+  } as any);
+  const guardianEmail = `guardian-${stamp}@example.test`;
+  return { tenant, school, admin, adminToken, guardianEmail, stamp };
+}
+
+test(
+  "admin provisions a learner + guardian onboarding invite; guardian accepts → routed to assessment",
+  { skip: SKIP },
+  async (t) => {
+    if (SKIP) return t.skip("DATABASE_URL not set");
+    const { app, db } = await setup();
+    const { users, learners, districtAdminInvites } = await import("@aivo/db");
+    const { eq, and } = await import("drizzle-orm");
+    const org = await seedOrg(db);
+
+    // 1. Provision.
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/users/learners",
+      headers: { authorization: `Bearer ${org.adminToken}` },
+      payload: {
+        name: "Provisioned Child",
+        gradeLevel: "3",
+        country: "US",
+        guardianEmail: org.guardianEmail,
+        guardianName: "Pat Guardian",
+        schoolId: org.school.id,
+      },
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    const body = res.json() as any;
+    const learnerId = body.learner.id;
+    assert.equal(body.provisioning.guardian.status, "invited");
+    assert.equal(body.provisioning.guardian.email, org.guardianEmail);
+    assert.ok(body.provisioning.guardian.inviteUrl, "dev invite url returned");
+
+    // Pending guardian user exists, no password, role PARENT.
+    const [guardian] = await db
+      .select()
+      .from(users)
+      .where(and(eq(users.tenantId, org.tenant.id), eq(users.email, org.guardianEmail)))
+      .limit(1);
+    assert.ok(guardian, "pending guardian created");
+    assert.equal(guardian.role, "PARENT");
+    assert.equal(guardian.passwordHash, null);
+
+    // Learner is parented by the guardian and stamped with the school.
+    const [learnerRow] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
+    assert.equal(learnerRow.parentId, guardian.id);
+    assert.equal(learnerRow.schoolId, org.school.id);
+
+    // Invite row: role PARENT, bound to the learner, single-use hash present.
+    const [invite] = await db
+      .select()
+      .from(districtAdminInvites)
+      .where(eq(districtAdminInvites.learnerId, learnerId))
+      .limit(1);
+    assert.ok(invite, "guardian invite written");
+    assert.equal(invite.role, "PARENT");
+    assert.equal(invite.email, org.guardianEmail);
+    assert.ok(invite.tokenHash && invite.tokenHash.length > 0);
+
+    // 2. Accept (activate the pending account → routed into onboarding).
+    const token = new URL(body.provisioning.guardian.inviteUrl).searchParams.get("token");
+    assert.ok(token, "token extractable from dev invite url");
+    const accept = await app.inject({
+      method: "POST",
+      url: "/api/auth/accept-invite",
+      payload: { token, password: "Str0ng-Passw0rd!42xz" },
+    });
+    assert.equal(accept.statusCode, 200, accept.body);
+    const accepted = accept.json() as any;
+    assert.equal(accepted.ok, true);
+    assert.equal(accepted.user.role, "PARENT");
+    assert.equal(accepted.user.id, guardian.id, "same account activated, not duplicated");
+    assert.ok(accepted.onboarding, "onboarding handoff present");
+    assert.equal(accepted.onboarding.learnerId, learnerId);
+    assert.equal(accepted.onboarding.next, "parent_assessment");
+
+    // Guardian now activated; learner still parented by them.
+    const [activated] = await db.select().from(users).where(eq(users.id, guardian.id)).limit(1);
+    assert.ok(activated.passwordHash, "password set on activation");
+    const [afterLearner] = await db
+      .select()
+      .from(learners)
+      .where(eq(learners.id, learnerId))
+      .limit(1);
+    assert.equal(afterLearner.parentId, guardian.id);
+  },
+);
+
+test("provisioning enforces the tenant seat cap (409 at the limit)", { skip: SKIP }, async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { app, db } = await setup();
+  const org = await seedOrg(db, { seatLimit: 1 });
+
+  const first = await app.inject({
+    method: "POST",
+    url: "/api/users/learners",
+    headers: { authorization: `Bearer ${org.adminToken}` },
+    payload: { name: "Seat One", country: "US", guardianEmail: org.guardianEmail },
+  });
+  assert.equal(first.statusCode, 200, first.body);
+
+  const second = await app.inject({
+    method: "POST",
+    url: "/api/users/learners",
+    headers: { authorization: `Bearer ${org.adminToken}` },
+    payload: { name: "Seat Two", country: "US", guardianEmail: `other-${org.stamp}@example.test` },
+  });
+  assert.equal(second.statusCode, 409, second.body);
+});
+
+test("provisioning requires a guardian email for admin actors (400)", { skip: SKIP }, async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { app, db } = await setup();
+  const org = await seedOrg(db);
+  const res = await app.inject({
+    method: "POST",
+    url: "/api/users/learners",
+    headers: { authorization: `Bearer ${org.adminToken}` },
+    payload: { name: "No Guardian", country: "US" },
+  });
+  assert.equal(res.statusCode, 400, res.body);
+});

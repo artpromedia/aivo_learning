@@ -2126,11 +2126,19 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       // Guard against a race where the account was created between invite
       // issuance and acceptance (e.g. SSO/SCIM just-in-time provisioning).
       const [existing] = await db
-        .select({ id: users.id })
+        .select({ id: users.id, passwordHash: users.passwordHash, name: users.name })
         .from(users)
         .where(and(eq(users.tenantId, invite.tenantId), eq(users.email, email)))
         .limit(1);
-      if (existing) {
+
+      // §24/§12 — a guardian invite (role PARENT bound to a provisioned learner)
+      // creates a PENDING parent user up front. Acceptance ACTIVATES that pending
+      // account (sets the password) rather than 409-ing, then routes the guardian
+      // into the parent assessment + learner baseline for their child.
+      const isPendingGuardianActivation =
+        !!existing && !existing.passwordHash && role === "PARENT";
+
+      if (existing && !isPendingGuardianActivation) {
         // Close the invite so it can't be reused, then point them at login.
         await db
           .update(districtAdminInvites)
@@ -2151,20 +2159,49 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       }
 
       const passwordHash = await hashPassword(password);
-      const [user] = await db
-        .insert(users)
-        .values({
-          tenantId: invite.tenantId,
-          email,
-          passwordHash,
-          name: invite.name,
-          role,
-          schoolId: invite.schoolId ?? null,
-          passwordChangedAt: new Date(),
-          mustChangePassword: false,
-        } as any)
-        .returning();
+      let user: any;
+      if (isPendingGuardianActivation) {
+        [user] = await db
+          .update(users)
+          .set({
+            passwordHash,
+            name: invite.name || existing!.name,
+            passwordChangedAt: new Date(),
+            mustChangePassword: false,
+            emailVerified: true,
+            schoolId: invite.schoolId ?? null,
+          } as any)
+          .where(eq(users.id, existing!.id))
+          .returning();
+      } else {
+        [user] = await db
+          .insert(users)
+          .values({
+            tenantId: invite.tenantId,
+            email,
+            passwordHash,
+            name: invite.name,
+            role,
+            schoolId: invite.schoolId ?? null,
+            passwordChangedAt: new Date(),
+            mustChangePassword: false,
+          } as any)
+          .returning();
+      }
       await db.insert(passwordHistory).values({ userId: user.id, passwordHash });
+
+      // Bind the provisioned learner to the accepting guardian (idempotent — it
+      // was already created with this user as parent when pending).
+      if (role === "PARENT" && invite.learnerId) {
+        try {
+          await db
+            .update(learners)
+            .set({ parentId: user.id })
+            .where(eq(learners.id, invite.learnerId));
+        } catch (err) {
+          req.log.warn({ err: String(err) }, "guardian learner link on accept failed");
+        }
+      }
 
       await db
         .update(districtAdminInvites)
@@ -2211,6 +2248,24 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         maxAge: 30 * 24 * 60 * 60,
       });
 
+      // Guardian onboarding handoff: tell the client to route the freshly
+      // activated parent into the assessment + baseline for their child.
+      let onboarding: { learnerId: string; next: string; learnerName?: string } | undefined;
+      if (role === "PARENT" && invite.learnerId) {
+        let learnerName: string | undefined;
+        try {
+          const [lr] = await db
+            .select({ name: learners.name })
+            .from(learners)
+            .where(eq(learners.id, invite.learnerId))
+            .limit(1);
+          learnerName = lr?.name ?? undefined;
+        } catch {
+          // name is decorative — routing only needs the id
+        }
+        onboarding = { learnerId: invite.learnerId, next: "parent_assessment", learnerName };
+      }
+
       return {
         ok: true,
         accessToken,
@@ -2222,6 +2277,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           tenantId: user.tenantId,
           schoolId: user.schoolId ?? null,
         },
+        ...(onboarding ? { onboarding } : {}),
       };
     },
   );

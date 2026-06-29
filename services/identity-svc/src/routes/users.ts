@@ -4,6 +4,7 @@ import {
   users,
   learners,
   tenants,
+  schools,
   consentRecords,
   languageProfiles,
   learnerCaregivers,
@@ -14,6 +15,12 @@ import {
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { and, eq, inArray } from "drizzle-orm";
+import {
+  inviteGuardianForLearner,
+  sendTeacherProvisionInvite,
+  hashInviteToken,
+  INVITE_TTL_HOURS,
+} from "../lib/district-onboarding.js";
 import {
   lookupCurriculumAsync,
   resolveJurisdictionViaCurriculumSvc,
@@ -281,6 +288,15 @@ export async function registerUserRoutes(app: FastifyInstance) {
             country: { type: "string" },
             region: { type: "string" },
             preferredLanguage: { type: "string" },
+            // §24/§12 — org provisioning (district/school/NGO admin actor only).
+            // The guardian is invited into the parent assessment + learner
+            // baseline onboarding for this child; the teacher is linked to its
+            // caseload. PLATFORM_ADMIN may target an explicit tenant.
+            guardianEmail: { type: "string" },
+            guardianName: { type: "string" },
+            teacherEmail: { type: "string" },
+            schoolId: { type: "string" },
+            tenantId: { type: "string" },
           },
         },
       },
@@ -290,37 +306,127 @@ export async function registerUserRoutes(app: FastifyInstance) {
       const db = (app as any).db;
       const user = (req as any).user;
       const body = req.body as any;
+      // §24/§12 — org admins (district/school/NGO/foundation/platform) may
+      // provision a learner on behalf of a guardian. PARENT keeps the original
+      // self-serve path where the caller IS the parent.
+      const ADMIN_PROVISION_ROLES = [
+        "DISTRICT_ADMIN",
+        "SCHOOL_ADMIN",
+        "SPED_LEAD",
+        "NONPROFIT_ADMIN",
+        "FOUNDATION_ADMIN",
+        "PLATFORM_ADMIN",
+      ];
+      const isAdminActor = ADMIN_PROVISION_ROLES.includes(String(user.role));
       try {
-        if (user.role !== "PARENT") {
-          return reply.status(403).send({ error: "Only parents can create learners" });
+        if (user.role !== "PARENT" && !isAdminActor) {
+          return reply.status(403).send({ error: "You are not allowed to create learners" });
         }
 
-        let parentUserId: string | undefined = isUuid(user.sub) ? user.sub : undefined;
-        let tenantId = user.tenantId as string | undefined;
+        let parentUserId: string | undefined;
+        let tenantId: string | undefined;
+        // Org-provisioning context — populated only for admin actors so the
+        // post-create linkage + response know who to invite.
+        let guardianEmail: string | undefined;
+        let guardianName: string | undefined;
+        let guardianIsNew = false;
+        let schoolMeta: { id: string; name: string } | null = null;
+        const adminUserId = isUuid(user.sub) ? user.sub : undefined;
 
-        if (!parentUserId || !tenantId) {
-          const selfWhere = isUuid(user.sub)
-            ? eq(users.id, user.sub)
-            : typeof user.email === "string" && user.email.length > 0
-              ? eq(users.email, user.email)
-              : undefined;
+        if (!isAdminActor) {
+          // ---- Parent self-serve (unchanged): the caller IS the parent. ----
+          parentUserId = isUuid(user.sub) ? user.sub : undefined;
+          tenantId = user.tenantId as string | undefined;
+          if (!parentUserId || !tenantId) {
+            const selfWhere = isUuid(user.sub)
+              ? eq(users.id, user.sub)
+              : typeof user.email === "string" && user.email.length > 0
+                ? eq(users.email, user.email)
+                : undefined;
+            if (selfWhere) {
+              const [self] = await db
+                .select({ id: users.id, tenantId: users.tenantId })
+                .from(users)
+                .where(selfWhere)
+                .limit(1);
+              parentUserId = parentUserId ?? self?.id ?? undefined;
+              tenantId = tenantId ?? self?.tenantId ?? undefined;
+            }
+          }
+          if (!parentUserId) {
+            return reply.status(400).send({ error: "Invalid parent identity context" });
+          }
+          if (!tenantId) {
+            return reply.status(400).send({ error: "Missing tenant context" });
+          }
+        } else {
+          // ---- Org provisioning (admin actor). ----
+          // The acting admin's own tenant scopes the learner; PLATFORM_ADMIN may
+          // target an explicit tenant via body.tenantId.
+          tenantId =
+            user.role === "PLATFORM_ADMIN"
+              ? (typeof body.tenantId === "string" && body.tenantId) || (user.tenantId as string)
+              : (user.tenantId as string);
+          if (!isUuid(tenantId)) {
+            return reply
+              .status(400)
+              .send({ error: "A tenant-scoped admin is required to provision a learner" });
+          }
+          guardianEmail =
+            typeof body.guardianEmail === "string" ? body.guardianEmail.trim().toLowerCase() : "";
+          if (!guardianEmail) {
+            return reply
+              .status(400)
+              .send({ error: "guardianEmail is required to provision a learner" });
+          }
+          guardianName =
+            (typeof body.guardianName === "string" && body.guardianName.trim()) || guardianEmail;
 
-          if (selfWhere) {
-            const [self] = await db
-              .select({ id: users.id, tenantId: users.tenantId })
-              .from(users)
-              .where(selfWhere)
+          // Validate the school belongs to the acting tenant (defence in depth).
+          if (typeof body.schoolId === "string" && body.schoolId) {
+            if (!isUuid(body.schoolId)) {
+              return reply.status(400).send({ error: "Invalid schoolId" });
+            }
+            const [school] = await db
+              .select({ id: schools.id, name: schools.name, tenantId: schools.tenantId })
+              .from(schools)
+              .where(eq(schools.id, body.schoolId))
               .limit(1);
-            parentUserId = parentUserId ?? self?.id ?? undefined;
-            tenantId = tenantId ?? self?.tenantId ?? undefined;
+            if (!school || school.tenantId !== tenantId) {
+              return reply.status(400).send({ error: "School is not part of your organization" });
+            }
+            schoolMeta = { id: school.id, name: school.name };
+          }
+
+          // Find-or-create the guardian PARENT user (pending until they accept).
+          const [existingGuardian] = await db
+            .select({ id: users.id, passwordHash: users.passwordHash })
+            .from(users)
+            .where(and(eq(users.tenantId, tenantId), eq(users.email, guardianEmail)))
+            .limit(1);
+          if (existingGuardian) {
+            parentUserId = existingGuardian.id;
+            // A pending guardian (no password yet) still needs onboarding.
+            guardianIsNew = !existingGuardian.passwordHash;
+          } else {
+            const [createdGuardian] = await db
+              .insert(users)
+              .values({
+                tenantId,
+                email: guardianEmail,
+                name: guardianName,
+                role: "PARENT",
+                emailVerified: false,
+              } as any)
+              .returning({ id: users.id });
+            parentUserId = createdGuardian.id;
+            guardianIsNew = true;
           }
         }
 
-        if (!parentUserId) {
-          return reply.status(400).send({ error: "Invalid parent identity context" });
-        }
-        if (!tenantId) {
-          return reply.status(400).send({ error: "Missing tenant context" });
+        // Both branches must have resolved a parent + tenant by here.
+        if (!parentUserId || !tenantId) {
+          return reply.status(400).send({ error: "Could not resolve provisioning context" });
         }
 
         // Sprint task #12 — licensing seat enforcement.
@@ -398,6 +504,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
               zipCode: body.zipCode,
               country: body.country || "US",
               region: body.region,
+              schoolId: schoolMeta?.id ?? undefined,
               districtId: curriculum.districtId,
               districtName: curriculum.districtName,
               curriculumFramework: curriculum.curriculumFramework,
@@ -494,7 +601,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
         const ua = (req.headers["user-agent"] as string) || null;
         await appendAudit(db, "audit_events", auditEvents, {
           tenantId,
-          userId: parentUserId,
+          userId: isAdminActor ? (adminUserId ?? parentUserId) : parentUserId,
           eventType: "LEARNER_CREATED",
           resourceType: "learner",
           resourceId: learner.id,
@@ -503,6 +610,15 @@ export async function registerUserRoutes(app: FastifyInstance) {
             requiresParentConsent,
             hasPin: !!body.pin,
             hasIep: false,
+            ...(isAdminActor
+              ? {
+                  provisionedBy: { role: user.role, sub: user.sub },
+                  guardianEmail,
+                  teacherEmail:
+                    typeof body.teacherEmail === "string" ? body.teacherEmail : undefined,
+                  schoolId: schoolMeta?.id ?? null,
+                }
+              : {}),
           },
           ipAddress: ip,
           userAgent: ua,
@@ -525,10 +641,118 @@ export async function registerUserRoutes(app: FastifyInstance) {
           });
         }
 
+        // §24/§12 — post-create org linkage. Each step is fail-soft so a
+        // delivery hiccup never rolls back a successfully provisioned learner;
+        // every persisted invite row can be resent from an admin surface.
+        const provisioning: Record<string, unknown> = {};
+        if (isAdminActor) {
+          // Guardian onboarding: a brand-new / not-yet-activated guardian gets a
+          // single-use invite that lands them on the parent assessment + learner
+          // baseline for this child. An already-active guardian is just linked
+          // (the learner appears on their dashboard; they complete the
+          // assessment from there).
+          if (guardianIsNew) {
+            try {
+              const [tenantRow2] = await db
+                .select({ name: tenants.name })
+                .from(tenants)
+                .where(eq(tenants.id, tenantId))
+                .limit(1);
+              const g = await inviteGuardianForLearner(db, {
+                tenant: { id: tenantId, name: tenantRow2?.name ?? "your organization" },
+                learnerId: learner.id,
+                learnerName: body.name,
+                guardianEmail: guardianEmail!,
+                guardianName: guardianName!,
+                schoolId: schoolMeta?.id ?? null,
+                schoolName: schoolMeta?.name ?? null,
+                actor: { sub: user.sub, email: user.email, role: user.role },
+                clientIp: ip,
+                userAgent: ua,
+              });
+              provisioning.guardian = {
+                status: "invited",
+                email: guardianEmail,
+                emailSent: g.emailSent,
+                inviteUrl: g.inviteUrl,
+              };
+            } catch (gErr) {
+              app.log.error({ err: gErr, learnerId: learner.id }, "Guardian onboarding invite failed");
+              provisioning.guardian = { status: "invite_failed", email: guardianEmail };
+            }
+          } else {
+            provisioning.guardian = { status: "linked", email: guardianEmail };
+          }
+
+          // Teacher linkage (optional): attach to caseload via learner_teachers
+          // (source=district). Acceptance reuses family-svc's collaboration flow.
+          const teacherEmail =
+            typeof body.teacherEmail === "string" ? body.teacherEmail.trim().toLowerCase() : "";
+          if (teacherEmail) {
+            try {
+              const [teacherUser] = await db
+                .select({ id: users.id })
+                .from(users)
+                .where(
+                  and(
+                    eq(users.tenantId, tenantId),
+                    eq(users.email, teacherEmail),
+                    eq(users.role, "TEACHER"),
+                  ),
+                )
+                .limit(1);
+              if (teacherUser) {
+                await db.insert(learnerTeachers).values({
+                  tenantId,
+                  learnerId: learner.id,
+                  teacherEmail,
+                  teacherUserId: teacherUser.id,
+                  invitedBy: adminUserId ?? parentUserId,
+                  status: "ACCEPTED",
+                  role: "teacher",
+                  source: "district",
+                  acceptedAt: new Date(),
+                } as any);
+                provisioning.teacher = { status: "linked", email: teacherEmail };
+              } else {
+                const rawToken = crypto.randomBytes(32).toString("base64url");
+                await db.insert(learnerTeachers).values({
+                  tenantId,
+                  learnerId: learner.id,
+                  teacherEmail,
+                  invitedBy: adminUserId ?? parentUserId,
+                  status: "PENDING",
+                  role: "teacher",
+                  source: "district",
+                  tokenHash: hashInviteToken(rawToken),
+                  expiresAt: new Date(Date.now() + INVITE_TTL_HOURS * 60 * 60 * 1000),
+                } as any);
+                const inviteUrl = `${process.env.WEB_BASE_URL || "https://app.aivolearning.com"}/accept-invite?token=${rawToken}`;
+                const sent = await sendTeacherProvisionInvite({
+                  to: teacherEmail,
+                  name: teacherEmail,
+                  schoolName: schoolMeta?.name ?? null,
+                  inviteUrl,
+                });
+                provisioning.teacher = {
+                  status: "invited",
+                  email: teacherEmail,
+                  emailSent: sent,
+                  inviteUrl: process.env.NODE_ENV !== "production" ? inviteUrl : undefined,
+                };
+              }
+            } catch (tErr) {
+              app.log.error({ err: tErr, learnerId: learner.id }, "Teacher linkage failed");
+              provisioning.teacher = { status: "link_failed", email: teacherEmail };
+            }
+          }
+        }
+
         return {
           learner,
           requiresParentConsent,
           user: { id: learnerUser.id, name: learnerUser.name, role: "LEARNER" },
+          ...(isAdminActor ? { provisioning } : {}),
         };
       } catch (err: any) {
         app.log.error({ err, userSub: user?.sub, role: user?.role }, "Failed to create learner");
