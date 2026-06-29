@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Building2, GraduationCap, UserCog, CreditCard, Flag, ShieldAlert,
   ScrollText, BrainCircuit, Activity, ListChecks, ClipboardCheck, LifeBuoy, BookOpen,
-  SlidersHorizontal, KeyRound, Settings2, Mail, Rocket, ReceiptText, MapPinned, Armchair, type LucideIcon,
+  SlidersHorizontal, KeyRound, Settings2, Mail, Rocket, ReceiptText, MapPinned, Armchair, Wand2, type LucideIcon,
 } from "lucide-react";
 
 /**
@@ -34,6 +34,7 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
     label: "Tenancy & billing",
     items: [
       { navKey: "tenants", label: "Tenants & districts", href: "/platform/tenants", icon: Building2 },
+      { navKey: "provision", label: "Provision", href: "/platform/provision", icon: Wand2 },
       { navKey: "pilots", label: "Pilots", href: "/platform/pilots", icon: Rocket },
       { navKey: "learners", label: "Learners", href: "/platform/learners", icon: GraduationCap },
       { navKey: "billing", label: "Global billing", href: "/platform/billing", icon: CreditCard },
@@ -118,10 +119,9 @@ export interface PaletteAction {
   manage?: boolean;
 }
 export const PALETTE_ACTIONS: PaletteAction[] = [
-  // Org provisioning happens in the Pilots console (atomic tenant + seats +
-  // first-admin invite), so the launcher deep-links there rather than to an
-  // unbacked create form.
-  { navKey: "pilots", label: "Provision organization", href: "/platform/pilots", manage: true },
+  // Org provisioning is the guided wizard (atomic tenant + seats + first-admin
+  // invite).
+  { navKey: "provision", label: "Provision organization", href: "/platform/provision", manage: true },
   { navKey: "access", label: "Invite operator", href: "/platform/access?new=operator", manage: true },
   { navKey: "security", label: "Open security incident", href: "/platform/security?new=incident", manage: true },
   { navKey: "feature-flags", label: "New feature flag", href: "/platform/feature-flags?new=flag", manage: true },

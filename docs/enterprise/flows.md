@@ -1,0 +1,91 @@
+# Core flows
+
+## Parent subscription onboarding
+
+1. Parent signs up / signs in (`apps/web` → identity-svc).
+2. Parent subscribes via Stripe checkout.
+3. Stripe webhook (`billing-svc` `/api/billing/webhooks/stripe`) on
+   `checkout.session.completed` / `customer.subscription.created` writes the
+   subscription row **and enqueues the confirmation email** (idempotent on the
+   Stripe subscription id).
+4. The billing outbox drains to comms-svc, which writes a parent in-app
+   notification and sends the **subscription confirmation** email via the durable
+   email outbox.
+5. Parent creates learners (plan-limited), enters location → curriculum resolves.
+6. Learner completes baseline → PIN provisioned → learner can log in.
+
+The confirmation email is visible + resendable in `/platform/emails`.
+
+## Learner PIN login (§5)
+
+- PIN credentials are stored in identity-svc `learner_pin_credentials` (argon2 +
+  per-account lockout) — the **single authoritative store**.
+- `apps/web` `signInLearner` verifies against identity-svc first
+  (`POST /api/auth/internal/learner-pin-login` — learner-id + PIN, no parent
+  context), mints a tenant-scoped learner session, and lands the learner in
+  their own experience. It falls back to the in-process scrypt hash only when
+  identity-svc is unconfigured (local dev) or for a pre-consolidation PIN
+  (migration bridge), and re-hashes scrypt→argon2 on next login.
+- A web-side brute-force guard (5 fails / 10 min / 15-min lock) backs up
+  identity-svc's authoritative lockout.
+- Legacy PINs migrate via `pnpm --filter @aivo/db run db:seed`-adjacent backfill:
+  `apps/web/scripts/backfill-learner-pins.ts` (`--commit`).
+
+Guarantees (tested): per-child PINs, wrong PIN rejected, **cross-learner PIN
+rejected**, disabled/unset → denied, regenerated PIN invalidates the old one,
+failed login audited without leaking secrets.
+
+## Bidirectional invitations (§10)
+
+Both directions use token-hashed, single-use, time-limited (72h), revocable
+invites scoped to a learner + email; tokens are never stored or logged in
+plaintext.
+
+- **Parent → teacher**: `family-svc` learner-team routes
+  (`POST /api/learners/:id/team/teachers/invite`, `…/resend`, `…/cancel`).
+  Seat-enforced via `@aivo/billing-entitlements`.
+- **Teacher → parent**: `family-svc` collaboration routes
+  (`POST /api/family/collaboration/invite-parent`, `…/accept-invite`,
+  `…/decline-invite`).
+
+Handled: expired, already-accepted, revoked, wrong-email, duplicate, existing vs
+new user accept. A teacher who accepts a single-learner invite cannot see the
+parent's other children unless separately invited.
+
+## Curriculum by location (§11)
+
+### Resolution
+
+On learner create/update, `identity-svc` calls `lookupCurriculumAsync({ zipCode,
+country, region, districtId })`, which resolves in priority order:
+
+1. ZIP → NCES district (DB) → 2. ZIP → major-district map → 3. country →
+curriculum-svc authoritative resolver → 4. country → static intl map →
+5. default (country framework or US CCSS).
+
+The resolved `districtId`, `districtName`, `curriculumFramework`, and
+`curriculumAlignment` are persisted on the learner row (and drive the brain).
+
+### Mappings (admin)
+
+Platform admins manage jurisdictions in `/platform/curriculum-mappings`
+(admin-svc proxies CRUD + preview to curriculum-svc and triggers a catalogue
+reload). **Writes persist + drive resolution only when curriculum-svc runs with
+`CURRICULUM_PERSISTENCE=postgres`** (the console shows a banner; otherwise
+authoring is 503 in snapshot mode). "Preview" dry-runs resolution for a given
+location.
+
+### Manual override
+
+`PATCH /api/users/learners/:id/curriculum` (DISTRICT_ADMIN/PLATFORM_ADMIN +
+tenant scope) sets `curriculumSource: "manual_override"` with a required reason,
+audited (`LEARNER_CURRICULUM_OVERRIDDEN`) with before/after.
+
+## Provisioning flows (§12)
+
+- **Family**: parent subscription (above).
+- **District / nonprofit / foundation**: platform `/platform/provision` wizard →
+  tenant + seats + first-admin invite; admin then CSV-imports schools/teachers,
+  teachers/admins provision learners; location resolves curriculum; PIN; login.
+- **Teacher**: created via the teacher CSV invite or individual staff invite;
+  once accepted, can provision learners where role/seats allow.
