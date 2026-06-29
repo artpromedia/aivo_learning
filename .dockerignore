@@ -35,3 +35,4 @@ frontend-starter
 apps/mobile
 **/*.md
 !apps/web/README.md
+!apps/web/src/content/legal/*.md
