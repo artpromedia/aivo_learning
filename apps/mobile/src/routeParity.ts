@@ -27,10 +27,12 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
   },
   parent: {
     "": { mobileScreen: "home", component: "ParentHome" },
+    "billing/upgrade": { mobileScreen: "billing", component: "Billing" },
     calendar: { mobileScreen: "calendar", component: "ParentCalendar" },
     home: { mobileScreen: "home", component: "ParentHome" },
     learners: { mobileScreen: "learners", component: "ParentHome" },
     "learners/[learnerId]": { mobileScreen: "learner-detail", component: "LearnerDetail" },
+    "learners/[learnerId]/brain-clone-watch": { mobileScreen: "brain-clone-watch", component: "BrainCloneWatch" },
     "learners/[learnerId]/brain-profile": { mobileScreen: "learner-detail", component: "LearnerDetail" },
     "learners/[learnerId]/edit": { mobileScreen: "learner-detail", component: "LearnerDetail" },
     "learners/[learnerId]/gradebook": { mobileScreen: "gradebook", component: "Gradebook" },
