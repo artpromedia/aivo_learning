@@ -3061,5 +3061,24 @@
         "LEARNER_RELATIONSHIP_ORG_ASSIGNMENT_REQUIRED": "Peça ao administrador da sua organização para adicionar este {role}."
       }
     }
+  },
+  "admin": {
+    "district": {
+      "pages": {
+        "curriculum": "Currículo",
+        "curriculumFramework": "Base curricular",
+        "districtLabel": "Distrito",
+        "curriculumSourceLabel": "Origem",
+        "sourceManual": "Substituição manual",
+        "overrideCurriculum": "Substituir currículo",
+        "overrideReason": "Motivo da substituição",
+        "overrideReasonHint": "Por que este currículo está sendo alterado?",
+        "overrideCountry": "País (código ISO)",
+        "overrideZip": "CEP / código postal (opcional)",
+        "overrideDistrictId": "ID do distrito (opcional)",
+        "overrideSaved": "Currículo atualizado.",
+        "overrideFailed": "Não foi possível atualizar o currículo — verifique a localização e tente novamente."
+      }
+    }
   }
 }

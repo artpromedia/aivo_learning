@@ -3061,5 +3061,24 @@
         "LEARNER_RELATIONSHIP_ORG_ASSIGNMENT_REQUIRED": "組織の管理者にこの{role}の追加を依頼してください。"
       }
     }
+  },
+  "admin": {
+    "district": {
+      "pages": {
+        "curriculum": "カリキュラム",
+        "curriculumFramework": "フレームワーク",
+        "districtLabel": "学区",
+        "curriculumSourceLabel": "ソース",
+        "sourceManual": "手動オーバーライド",
+        "overrideCurriculum": "カリキュラムを上書き",
+        "overrideReason": "上書きの理由",
+        "overrideReasonHint": "このカリキュラムを変更する理由は何ですか？",
+        "overrideCountry": "国（ISO コード）",
+        "overrideZip": "郵便番号（任意）",
+        "overrideDistrictId": "学区 ID（任意）",
+        "overrideSaved": "カリキュラムを更新しました。",
+        "overrideFailed": "カリキュラムを更新できませんでした。場所を確認して再試行してください。"
+      }
+    }
   }
 }

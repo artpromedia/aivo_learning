@@ -3061,5 +3061,24 @@
         "LEARNER_RELATIONSHIP_ORG_ASSIGNMENT_REQUIRED": "अपने संगठन के प्रशासक से इस {role} को जोड़ने के लिए कहें।"
       }
     }
+  },
+  "admin": {
+    "district": {
+      "pages": {
+        "curriculum": "पाठ्यक्रम",
+        "curriculumFramework": "ढाँचा",
+        "districtLabel": "ज़िला",
+        "curriculumSourceLabel": "स्रोत",
+        "sourceManual": "मैन्युअल ओवरराइड",
+        "overrideCurriculum": "पाठ्यक्रम ओवरराइड करें",
+        "overrideReason": "ओवरराइड का कारण",
+        "overrideReasonHint": "यह पाठ्यक्रम क्यों बदला जा रहा है?",
+        "overrideCountry": "देश (ISO कोड)",
+        "overrideZip": "ज़िप / पिन कोड (वैकल्पिक)",
+        "overrideDistrictId": "ज़िला आईडी (वैकल्पिक)",
+        "overrideSaved": "पाठ्यक्रम अपडेट किया गया।",
+        "overrideFailed": "पाठ्यक्रम अपडेट नहीं हो सका — स्थान जाँचें और पुनः प्रयास करें।"
+      }
+    }
   }
 }

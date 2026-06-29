@@ -3061,5 +3061,24 @@
         "LEARNER_RELATIONSHIP_ORG_ASSIGNMENT_REQUIRED": "Demandez à l’administrateur de votre organisation d’ajouter ce {role}."
       }
     }
+  },
+  "admin": {
+    "district": {
+      "pages": {
+        "curriculum": "Programme scolaire",
+        "curriculumFramework": "Référentiel",
+        "districtLabel": "Circonscription",
+        "curriculumSourceLabel": "Origine",
+        "sourceManual": "Remplacement manuel",
+        "overrideCurriculum": "Remplacer le programme",
+        "overrideReason": "Motif du remplacement",
+        "overrideReasonHint": "Pourquoi ce programme est-il modifié ?",
+        "overrideCountry": "Pays (code ISO)",
+        "overrideZip": "Code postal (facultatif)",
+        "overrideDistrictId": "ID du district (facultatif)",
+        "overrideSaved": "Programme mis à jour.",
+        "overrideFailed": "Impossible de mettre à jour le programme — vérifiez la localisation et réessayez."
+      }
+    }
   }
 }

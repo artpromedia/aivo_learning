@@ -3061,5 +3061,24 @@
         "LEARNER_RELATIONSHIP_ORG_ASSIGNMENT_REQUIRED": "اطلب من مسؤول مؤسستك إضافة هذا {role}."
       }
     }
+  },
+  "admin": {
+    "district": {
+      "pages": {
+        "curriculum": "المنهج الدراسي",
+        "curriculumFramework": "إطار المنهج",
+        "districtLabel": "المنطقة التعليمية",
+        "curriculumSourceLabel": "المصدر",
+        "sourceManual": "تجاوز يدوي",
+        "overrideCurriculum": "تجاوز المنهج",
+        "overrideReason": "سبب التجاوز",
+        "overrideReasonHint": "لماذا يتم تغيير هذا المنهج؟",
+        "overrideCountry": "الدولة (رمز ISO)",
+        "overrideZip": "الرمز البريدي (اختياري)",
+        "overrideDistrictId": "معرّف المنطقة التعليمية (اختياري)",
+        "overrideSaved": "تم تحديث المنهج.",
+        "overrideFailed": "تعذّر تحديث المنهج — تحقق من الموقع وحاول مرة أخرى."
+      }
+    }
   }
 }

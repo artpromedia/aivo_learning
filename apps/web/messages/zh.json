@@ -3061,5 +3061,24 @@
         "LEARNER_RELATIONSHIP_ORG_ASSIGNMENT_REQUIRED": "请让您的组织管理员添加该{role}。"
       }
     }
+  },
+  "admin": {
+    "district": {
+      "pages": {
+        "curriculum": "课程",
+        "curriculumFramework": "课程框架",
+        "districtLabel": "学区",
+        "curriculumSourceLabel": "来源",
+        "sourceManual": "手动覆盖",
+        "overrideCurriculum": "覆盖课程",
+        "overrideReason": "覆盖原因",
+        "overrideReasonHint": "为什么要更改此课程？",
+        "overrideCountry": "国家/地区（ISO 代码）",
+        "overrideZip": "邮政编码（可选）",
+        "overrideDistrictId": "学区 ID（可选）",
+        "overrideSaved": "课程已更新。",
+        "overrideFailed": "无法更新课程——请检查位置后重试。"
+      }
+    }
   }
 }

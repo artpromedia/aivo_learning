@@ -3139,5 +3139,24 @@
         "LEARNER_RELATIONSHIP_ORG_ASSIGNMENT_REQUIRED": "Bitte deine Organisationsadministration, diese {role} hinzuzufügen."
       }
     }
+  },
+  "admin": {
+    "district": {
+      "pages": {
+        "curriculum": "Lehrplan",
+        "curriculumFramework": "Rahmenlehrplan",
+        "districtLabel": "Bezirk",
+        "curriculumSourceLabel": "Quelle",
+        "sourceManual": "Manuelle Überschreibung",
+        "overrideCurriculum": "Lehrplan überschreiben",
+        "overrideReason": "Grund für die Überschreibung",
+        "overrideReasonHint": "Warum wird dieser Lehrplan geändert?",
+        "overrideCountry": "Land (ISO-Code)",
+        "overrideZip": "Postleitzahl (optional)",
+        "overrideDistrictId": "Bezirks-ID (optional)",
+        "overrideSaved": "Lehrplan aktualisiert.",
+        "overrideFailed": "Lehrplan konnte nicht aktualisiert werden – Standort prüfen und erneut versuchen."
+      }
+    }
   }
 }

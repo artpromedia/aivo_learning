@@ -3061,5 +3061,24 @@
         "LEARNER_RELATIONSHIP_ORG_ASSIGNMENT_REQUIRED": "조직 관리자에게 이 {role} 추가를 요청하세요."
       }
     }
+  },
+  "admin": {
+    "district": {
+      "pages": {
+        "curriculum": "교육과정",
+        "curriculumFramework": "프레임워크",
+        "districtLabel": "학군",
+        "curriculumSourceLabel": "출처",
+        "sourceManual": "수동 재정의",
+        "overrideCurriculum": "교육과정 재정의",
+        "overrideReason": "재정의 사유",
+        "overrideReasonHint": "이 교육과정을 변경하는 이유는 무엇인가요?",
+        "overrideCountry": "국가 (ISO 코드)",
+        "overrideZip": "우편번호 (선택)",
+        "overrideDistrictId": "학군 ID (선택)",
+        "overrideSaved": "교육과정이 업데이트되었습니다.",
+        "overrideFailed": "교육과정을 업데이트하지 못했습니다. 위치를 확인한 후 다시 시도하세요."
+      }
+    }
   }
 }
