@@ -27,8 +27,8 @@ export interface ProvisionTenantInput {
   durationDays: number;
   /** Source coupon code recorded on the subscription metadata. */
   couponCode: string;
-  /** Provenance tag on the subscription metadata: "coupon" | "pilot". */
-  provisionedBy: "coupon" | "pilot";
+  /** Provenance tag on the subscription metadata: "coupon" | "pilot" | "admin". */
+  provisionedBy: "coupon" | "pilot" | "admin";
   /** Optional campaign attribution merged into the subscription metadata.
    *  Typed loosely so the redeem path's `SubscriptionAttribution` (interface
    *  without an index signature) and a plain object both spread cleanly. */

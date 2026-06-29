@@ -38,6 +38,19 @@ export const createPilot = (input: {
 export const startTenantImpersonation = (id: string, reason: string) =>
   bffMutate("POST", "identity/api/impersonation/start", { tenantId: id, reason });
 
+// --- Subscriptions ----------------------------------------------------------
+// Platform-admin entitlement provisioning (billing-svc). Routes through the
+// shared provisionTenantEntitlement write — sets the tenant's licensing tier +
+// seat cap and inserts an ACTIVE subscription. PLATFORM_ADMIN + step-up
+// "billing.mutate" (scope config:update); audited `billing.subscription.created`.
+export const createSubscription = (input: {
+  tenantId: string;
+  plan: string;
+  tier?: string;
+  seatLimit?: number;
+  durationDays?: number;
+}) => bffMutate("POST", "billing/api/billing/admin/subscriptions/create", input);
+
 // --- Learners ----------------------------------------------------------------
 export const startLearnerImpersonation = (learnerId: string, reason: string) =>
   bffMutate("POST", "identity/api/impersonation/start", { learnerId, reason });

@@ -43,13 +43,13 @@ export const ROLES: Record<PlatformRole, RoleMeta> = {
 export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLevel>>> = {
   super: {
     overview: "read", "system-health": "manage", jobs: "manage", tenants: "manage", learners: "manage",
-    billing: "manage", "collaboration-limits": "manage", security: "manage", "ai-governance": "manage",
+    billing: "manage", subscriptions: "manage", "collaboration-limits": "manage", security: "manage", "ai-governance": "manage",
     compliance: "manage", audit: "manage", "feature-flags": "manage", impersonation: "manage",
     support: "manage", content: "manage", access: "manage", emails: "manage", pilots: "manage",
   },
   devops: { overview: "read", "system-health": "manage", jobs: "manage", "feature-flags": "manage", "ai-governance": "read", audit: "read" },
-  finance: { overview: "read", billing: "manage", "collaboration-limits": "manage", tenants: "read", compliance: "read" },
-  sales: { overview: "read", tenants: "manage", billing: "read", "collaboration-limits": "read" },
+  finance: { overview: "read", billing: "manage", subscriptions: "manage", "collaboration-limits": "manage", tenants: "read", compliance: "read" },
+  sales: { overview: "read", tenants: "manage", billing: "read", subscriptions: "read", "collaboration-limits": "read" },
   marketing: { overview: "read", content: "manage", tenants: "read", "ai-governance": "read" },
   security: { overview: "read", security: "manage", audit: "manage", compliance: "manage", impersonation: "manage", "ai-governance": "manage", learners: "read" },
   support: { overview: "read", support: "manage", impersonation: "manage", tenants: "read", learners: "read" },
@@ -73,7 +73,7 @@ export function canManage(role: PlatformRole, navKey: string): boolean {
 export const CAP_AREAS: { label: string; keys: string[] }[] = [
   { label: "Overview", keys: ["overview"] },
   { label: "Tenancy", keys: ["tenants", "pilots", "learners", "collaboration-limits"] },
-  { label: "Billing", keys: ["billing"] },
+  { label: "Billing", keys: ["billing", "subscriptions"] },
   { label: "Trust & safety", keys: ["security", "ai-governance", "compliance", "audit"] },
   { label: "Platform ops", keys: ["system-health", "jobs", "feature-flags", "support", "content", "impersonation", "emails"] },
   { label: "Access", keys: ["access"] },
@@ -94,6 +94,7 @@ export const NAV_PERMISSION: Record<string, Permission> = {
   pilots: Permission.TenantRead,
   learners: Permission.LearnerRead,
   billing: Permission.BillingRead,
+  subscriptions: Permission.BillingRead,
   "collaboration-limits": Permission.BillingManage,
   security: Permission.SecurityRead,
   "ai-governance": Permission.AiRead,
