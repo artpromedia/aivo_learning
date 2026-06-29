@@ -85,7 +85,7 @@ import {
 } from "../services/mfa-webauthn.js";
 import { getAuthPublicKeySchema, updateAuthSessionHeartbeatSchema } from "./schemas.js";
 import { recordDistrictInviteAccepted } from "../lib/district-onboarding-observability.js";
-import { verifyLearnerPin } from "../services/learner-pin.js";
+import { verifyLearnerPin, verifyLearnerPinByLearnerId } from "../services/learner-pin.js";
 
 async function hashPassword(password: string): Promise<string> {
   return argon2.hash(password);
@@ -1420,6 +1420,78 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           tenantId: verified.learnerUser.tenantId,
         },
         accessToken,
+      };
+    },
+  );
+
+  /**
+   * Internal learner-id-only PIN verification for the kid-safe stage gate.
+   *
+   *   POST /api/auth/internal/learner-pin-login   { learnerId, pin }
+   *
+   * Service-to-service only (the web BFF's `signInLearner` calls it server-side
+   * with the shared `x-internal-key`). There is no parent context at the gate,
+   * so the learner is resolved by id and verified against the authoritative
+   * `learner_pin_credentials` store (the single source of truth). The caller
+   * mints its own session from the returned learner identity; we don't set a
+   * cookie here. Lockout is enforced exactly as on the public pin-login.
+   */
+  app.post(
+    "/api/auth/internal/learner-pin-login",
+    {
+      schema: {
+        tags: ["Auth"],
+        body: {
+          type: "object",
+          required: ["learnerId", "pin"],
+          properties: {
+            learnerId: { type: "string" },
+            pin: { type: "string", minLength: 4, maxLength: 6 },
+          },
+        },
+      },
+    },
+    async (req, reply) => {
+      const provided = (req.headers["x-internal-key"] as string | undefined) ?? "";
+      const expected = INTERNAL_KEY;
+      if (!expected) return reply.status(503).send({ error: "internal key not configured" });
+      const a = Buffer.from(provided);
+      const b = Buffer.from(expected);
+      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+        return reply.status(401).send({ error: "unauthorized" });
+      }
+
+      const { learnerId, pin } = req.body as { learnerId: string; pin: string };
+      const db = (app as any).db;
+      const verified = await verifyLearnerPinByLearnerId(db, { learnerId, pin });
+      if (!verified.ok) {
+        if (verified.retryAfterSeconds) reply.header("retry-after", String(verified.retryAfterSeconds));
+        return reply.status(verified.status).send({
+          ok: false,
+          error: verified.error,
+          retryAfterSeconds: verified.retryAfterSeconds,
+        });
+      }
+
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: verified.learnerUser.tenantId || verified.learner.tenantId || null,
+        userId: verified.learnerUser.id,
+        eventType: "PIN_LOGIN_SUCCESS",
+        resourceType: "learner",
+        resourceId: verified.learner.id,
+        details: { learnerId, via: "internal" },
+        ipAddress: req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+
+      return {
+        ok: true,
+        learner: {
+          id: verified.learner.id,
+          userId: verified.learnerUser.id,
+          name: verified.learnerUser.name ?? verified.learner.name ?? null,
+          tenantId: verified.learnerUser.tenantId ?? verified.learner.tenantId ?? null,
+        },
       };
     },
   );

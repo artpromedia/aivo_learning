@@ -92,6 +92,50 @@ async function recordFailure(db: any, learnerUserId: string, current: any): Prom
   return lockedUntil ? { locked: true, retryAfterSeconds: secondsUntil(lockedUntil) } : { locked: false };
 }
 
+/**
+ * Verify a PIN against an already-resolved learner row. The single credential
+ * gate (lockout → argon2 verify → failure accounting → clear-on-success) shared
+ * by both the parent-mediated `verifyLearnerPin` and the learner-id-only
+ * `verifyLearnerPinByLearnerId`. `learner.userId` MUST be set.
+ */
+async function verifyAgainstLearner(
+  db: any,
+  learner: typeof learners.$inferSelect,
+  pin: string,
+): Promise<PinVerifyResult> {
+  const [learnerUser] = await db
+    .select()
+    .from(users)
+    .where(and(eq(users.id, learner.userId!), eq(users.role, "LEARNER")))
+    .limit(1);
+  if (!learnerUser) return { ok: false, status: 401, error: "Invalid learner" };
+  const credential = await findCredential(db, learner.userId!);
+  if (!credential) return { ok: false, status: 404, error: "PIN is not set for this learner" };
+  if (credential.lockedUntil && new Date(credential.lockedUntil).getTime() > Date.now()) {
+    return {
+      ok: false,
+      status: 429,
+      error: "PIN temporarily locked",
+      retryAfterSeconds: secondsUntil(new Date(credential.lockedUntil)),
+    };
+  }
+  const verified = await argon2.verify(credential.pinHash, pin);
+  if (!verified) {
+    const failure = await recordFailure(db, learner.userId!, credential);
+    return {
+      ok: false,
+      status: failure.locked ? 429 : 401,
+      error: failure.locked ? "PIN temporarily locked" : "Invalid PIN",
+      retryAfterSeconds: failure.retryAfterSeconds,
+    };
+  }
+  await db
+    .update(learnerPinCredentials)
+    .set({ failedAttempts: 0, failedLastAt: null, lockedUntil: null, updatedAt: new Date() })
+    .where(eq(learnerPinCredentials.learnerUserId, learner.userId!));
+  return { ok: true, learnerUser, learner };
+}
+
 export async function verifyLearnerPin(
   db: any,
   input: { parentId: string; learnerId: string; pin: string },
@@ -103,35 +147,29 @@ export async function verifyLearnerPin(
   if (!parent) return { ok: false, status: 401, error: "Invalid parent email or ID" };
   const learner = await findSelectedLearner(db, parent.id, input.learnerId);
   if (!learner?.userId) return { ok: false, status: 401, error: "Invalid learner" };
-  const [learnerUser] = await db
+  return verifyAgainstLearner(db, learner, input.pin);
+}
+
+/**
+ * Learner-id-only PIN verification for the kid-safe stage gate (where there is
+ * no parent context — the learner picks their profile and enters the PIN). The
+ * learner is resolved by id; its guardian is implicit. This is the single
+ * authoritative learner-PIN check shared with the web BFF's `signInLearner`,
+ * which delegates here so `learner_pin_credentials` is the one store of record.
+ * Same lockout semantics as the parent-mediated path.
+ */
+export async function verifyLearnerPinByLearnerId(
+  db: any,
+  input: { learnerId: string; pin: string },
+): Promise<PinVerifyResult> {
+  if (!input.learnerId || !isValidPin(input.pin)) {
+    return { ok: false, status: 401, error: "Invalid PIN" };
+  }
+  const [learner] = await db
     .select()
-    .from(users)
-    .where(and(eq(users.id, learner.userId), eq(users.role, "LEARNER")))
+    .from(learners)
+    .where(eq(learners.id, input.learnerId))
     .limit(1);
-  if (!learnerUser) return { ok: false, status: 401, error: "Invalid learner" };
-  const credential = await findCredential(db, learner.userId);
-  if (!credential) return { ok: false, status: 404, error: "PIN is not set for this learner" };
-  if (credential.lockedUntil && new Date(credential.lockedUntil).getTime() > Date.now()) {
-    return {
-      ok: false,
-      status: 429,
-      error: "PIN temporarily locked",
-      retryAfterSeconds: secondsUntil(new Date(credential.lockedUntil)),
-    };
-  }
-  const verified = await argon2.verify(credential.pinHash, input.pin);
-  if (!verified) {
-    const failure = await recordFailure(db, learner.userId, credential);
-    return {
-      ok: false,
-      status: failure.locked ? 429 : 401,
-      error: failure.locked ? "PIN temporarily locked" : "Invalid PIN",
-      retryAfterSeconds: failure.retryAfterSeconds,
-    };
-  }
-  await db
-    .update(learnerPinCredentials)
-    .set({ failedAttempts: 0, failedLastAt: null, lockedUntil: null, updatedAt: new Date() })
-    .where(eq(learnerPinCredentials.learnerUserId, learner.userId));
-  return { ok: true, learnerUser, learner };
+  if (!learner?.userId) return { ok: false, status: 401, error: "Invalid learner" };
+  return verifyAgainstLearner(db, learner, input.pin);
 }

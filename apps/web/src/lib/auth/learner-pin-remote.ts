@@ -1,0 +1,100 @@
+/**
+ * Learner-PIN delegation to identity-svc — the authoritative store.
+ *
+ * The platform keeps learner PIN credentials in identity-svc's
+ * `learner_pin_credentials` (argon2 + per-account lockout). The web BFF created
+ * the learner there canonically (same id; see provisionLearnerInIdentitySvc), so
+ * when IDENTITY_SVC_URL is configured PIN *set* and *verify* both delegate here
+ * — there is exactly ONE store of record in that deployment. When IDENTITY_SVC_URL
+ * is unset (local/PGlite dev) these return `unconfigured` and the caller uses the
+ * in-process scrypt fallback, which is then the only store present.
+ */
+import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
+
+function internalKey(): string {
+  return process.env.INTERNAL_SERVICE_KEY ?? "aivo-internal-dev-key";
+}
+
+export type RemoteVerifyResult =
+  | { status: "ok"; learnerId: string; tenantId: string | null; name: string | null }
+  | { status: "invalid" } // wrong PIN / unknown learner
+  | { status: "not_set" } // no credential in identity for this learner
+  | { status: "locked"; retryAfterSeconds?: number }
+  | { status: "unconfigured" } // IDENTITY_SVC_URL not set → use local fallback
+  | { status: "unreachable" };
+
+/**
+ * Verify a learner PIN against identity-svc (kid-safe gate: learner id + PIN, no
+ * parent context). Returns a typed outcome the caller maps to its session/error
+ * states. Never throws.
+ */
+export async function verifyLearnerPinRemote(
+  learnerId: string,
+  pin: string,
+): Promise<RemoteVerifyResult> {
+  const base = serviceBaseUrl("identity");
+  if (!base) return { status: "unconfigured" };
+  const url = buildUpstreamUrl(base, ["api", "auth", "internal", "learner-pin-login"], "");
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-internal-key": internalKey() },
+      body: JSON.stringify({ learnerId, pin }),
+    });
+  } catch {
+    return { status: "unreachable" };
+  }
+  if (res.ok) {
+    const body = (await res.json().catch(() => null)) as
+      | { ok?: boolean; learner?: { id: string; tenantId: string | null; name: string | null } }
+      | null;
+    if (body?.ok && body.learner) {
+      return {
+        status: "ok",
+        learnerId: body.learner.id,
+        tenantId: body.learner.tenantId ?? null,
+        name: body.learner.name ?? null,
+      };
+    }
+    return { status: "invalid" };
+  }
+  if (res.status === 404) return { status: "not_set" };
+  if (res.status === 429) {
+    const body = (await res.json().catch(() => null)) as { retryAfterSeconds?: number } | null;
+    return { status: "locked", retryAfterSeconds: body?.retryAfterSeconds };
+  }
+  if (res.status === 503) return { status: "unconfigured" }; // identity has no internal key → fall back
+  return { status: "invalid" }; // 401 etc.
+}
+
+/**
+ * Set/replace a learner's PIN in identity-svc (the authoritative store), using
+ * the guardian's own access token (the `PUT /api/users/learners/:id` route is
+ * guardian-scoped). Returns true on success. Never throws.
+ */
+export async function setLearnerPinRemote(
+  learnerId: string,
+  pin: string,
+  bearerToken: string,
+  actor: { id: string; role: string },
+): Promise<{ ok: boolean; status: number }> {
+  const base = serviceBaseUrl("identity");
+  if (!base) return { ok: false, status: 0 }; // unconfigured → caller falls back to local
+  const url = buildUpstreamUrl(base, ["api", "users", "learners", learnerId], "");
+  try {
+    const res = await fetch(url, {
+      method: "PUT",
+      headers: {
+        authorization: `Bearer ${bearerToken}`,
+        "content-type": "application/json",
+        "x-aivo-user": actor.id,
+        "x-aivo-active-role": actor.role,
+      },
+      body: JSON.stringify({ pin }),
+    });
+    return { ok: res.ok, status: res.status };
+  } catch {
+    return { ok: false, status: 502 };
+  }
+}

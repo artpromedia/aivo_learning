@@ -124,3 +124,58 @@ test("learner PINs are hashed, learner-bound, and lock out after repeated failur
   assert.equal(locked.statusCode, 429, locked.body);
   assert.ok(Number(locked.json().retryAfterSeconds) > 0);
 });
+
+test("internal learner-pin-login (kid-safe gate, learner-id only) — the web BFF's store of record", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { app, db } = await setup();
+  const { token } = await seedParent(db);
+  const KEY = "aivo-internal-dev-key"; // dev default when INTERNAL_SERVICE_KEY unset
+
+  const created = await app.inject({
+    method: "POST",
+    url: "/api/users/learners",
+    headers: { authorization: `Bearer ${token}` },
+    payload: { name: "Kid Gate", pin: "4321" },
+  });
+  assert.equal(created.statusCode, 200, created.body);
+  const learner = created.json().learner;
+
+  // No parent context — just learnerId + PIN, gated by the internal key.
+  const ok = await app.inject({
+    method: "POST",
+    url: "/api/auth/internal/learner-pin-login",
+    headers: { "x-internal-key": KEY },
+    payload: { learnerId: learner.id, pin: "4321" },
+  });
+  assert.equal(ok.statusCode, 200, ok.body);
+  assert.equal(ok.json().ok, true);
+  assert.equal(ok.json().learner.id, learner.id);
+  assert.ok(ok.json().learner.tenantId, "returns the learner's tenant for the session");
+
+  // Wrong internal key → 401 (service-to-service only).
+  const badKey = await app.inject({
+    method: "POST",
+    url: "/api/auth/internal/learner-pin-login",
+    headers: { "x-internal-key": "nope" },
+    payload: { learnerId: learner.id, pin: "4321" },
+  });
+  assert.equal(badKey.statusCode, 401);
+
+  // Wrong PIN → 401.
+  const wrong = await app.inject({
+    method: "POST",
+    url: "/api/auth/internal/learner-pin-login",
+    headers: { "x-internal-key": KEY },
+    payload: { learnerId: learner.id, pin: "0000" },
+  });
+  assert.equal(wrong.statusCode, 401);
+
+  // Unknown learner → 401 (no enumeration signal).
+  const unknown = await app.inject({
+    method: "POST",
+    url: "/api/auth/internal/learner-pin-login",
+    headers: { "x-internal-key": KEY },
+    payload: { learnerId: "00000000-0000-0000-0000-0000000000ff", pin: "4321" },
+  });
+  assert.equal(unknown.statusCode, 401);
+});

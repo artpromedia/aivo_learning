@@ -14,6 +14,7 @@ import {
   LEARNER_PIN_LOCK_THRESHOLD,
   LEARNER_PIN_LOCK_WINDOW_MS,
 } from "@aivo/security/learner-pin-policy";
+import { verifyLearnerPinRemote } from "./learner-pin-remote";
 import { logEvent } from "@/server/core/observability";
 import { appendAudit } from "@/server/core/audit";
 import { peekRateLimit, hitRateLimit, clearRateLimit } from "@/server/core/ratelimit";
@@ -122,9 +123,14 @@ const pinLockKey = (learnerId: string) => `learner-pin:${learnerId}`;
 /**
  * Learner PIN sign-in → the learner stage.
  *
- * Always requires both a learnerId AND a PIN. The PIN is verified against the learner's stored
- * scrypt hash before a learner session is minted. Returns `{ ok: false }` on a bad/missing PIN so
- * the gate can show its error state. Repeated failures lock the learner out for a window.
+ * The authoritative PIN store is identity-svc's `learner_pin_credentials`
+ * (argon2 + per-account lockout). When IDENTITY_SVC_URL is configured this
+ * delegates verification there — a single store of record — and only falls back
+ * to the in-process scrypt hash when identity-svc is unconfigured (local/PGlite
+ * dev) or has no credential yet for a learner whose PIN predates consolidation
+ * (the migration bridge). A local web-side brute-force guard stays as
+ * defense-in-depth. Returns `{ ok: false }` on a bad/missing PIN; repeated
+ * failures lock out.
  */
 export async function signInLearner(formData: FormData): Promise<{ ok: false; error: string } | void> {
   const learnerId = String(formData.get("learnerId") ?? formData.get("profileId") ?? "").trim();
@@ -144,47 +150,53 @@ export async function signInLearner(formData: FormData): Promise<{ ok: false; er
     .from(learners)
     .where(eq(learners.id, learnerId));
 
-  // Brute-force lockout: once recent failures exceed the budget, stop BEFORE
-  // running scrypt and return a generic error regardless of PIN correctness, so
-  // an attacker can't tell when they hit the right PIN. (peek does not consume
-  // budget, so checking lockout never extends it.)
-  // Lock once accumulated failures reach the shared threshold (remaining == 0),
-  // matching identity-svc's "Nth failure locks" semantics exactly rather than
-  // allowing one extra attempt (peek `ok` is count<=limit, i.e. one looser).
+  // Brute-force lockout: once recent failures reach the shared threshold, stop
+  // BEFORE verifying and return a generic error regardless of PIN correctness,
+  // so an attacker can't tell when they hit the right PIN. (peek does not
+  // consume budget; locking at remaining==0 matches identity-svc exactly.)
   if (peekRateLimit(lockKey, PIN_MAX_FAILS).remaining <= 0) {
     logEvent({ level: "warn", msg: "learner_pin_login_locked", learnerId, ...(row ? { tenantId: row.tenantId } : {}) });
     if (row) await safeAuditPinFailure(db, row.tenantId, learnerId, "rate_limited");
     return { ok: false, error: "locked" };
   }
 
-  // The client always receives the same generic `bad_pin` so the gate can't be
-  // used to enumerate learner ids, but the server distinguishes the failure
-  // modes. "learner not found" / "pin not set" are the usual root cause of the
-  // "PIN provisioning worked but login fails" report (a provisioning/sync gap),
-  // while "pin mismatch" is a real wrong-PIN attempt — telling them apart is
-  // what makes the live bug diagnosable from logs and the audit trail. Every
-  // failure consumes brute-force budget (hitRateLimit); a success clears it.
-  if (!row) {
+  const succeed = async (tenantId: string | null, name: string | null) => {
+    clearRateLimit(lockKey); // successful auth drops accumulated failures
+    logEvent({ level: "info", msg: "learner_pin_login_ok", learnerId, ...(tenantId ? { tenantId } : {}) });
+    await setSession(learnerId, "learner", {
+      ...(tenantId ? { tenantId } : {}),
+      ...(name ? { name } : {}),
+    });
+    redirect("/learner");
+  };
+  const fail = async (reason: string) => {
     hitRateLimit(lockKey, PIN_MAX_FAILS, PIN_FAIL_WINDOW_MS);
-    logEvent({ level: "warn", msg: "learner_pin_login_failed", reason: "learner_not_found", learnerId });
-    return { ok: false, error: "bad_pin" };
+    logEvent({ level: "warn", msg: "learner_pin_login_failed", reason, learnerId, ...(row ? { tenantId: row.tenantId } : {}) });
+    if (row) await safeAuditPinFailure(db, row.tenantId, learnerId, reason);
+    return { ok: false as const, error: "bad_pin" };
+  };
+
+  // ── Authoritative path: identity-svc (when configured) ────────────────────
+  const remote = await verifyLearnerPinRemote(learnerId, pin);
+  if (remote.status === "ok") {
+    return succeed(remote.tenantId ?? row?.tenantId ?? null, remote.name ?? row?.firstName ?? null);
   }
-  if (row.pinHash == null) {
-    hitRateLimit(lockKey, PIN_MAX_FAILS, PIN_FAIL_WINDOW_MS);
-    logEvent({ level: "warn", msg: "learner_pin_login_failed", reason: "pin_not_set", learnerId, tenantId: row.tenantId });
-    await safeAuditPinFailure(db, row.tenantId, learnerId, "pin_not_set");
-    return { ok: false, error: "bad_pin" };
+  if (remote.status === "locked") {
+    logEvent({ level: "warn", msg: "learner_pin_login_locked", learnerId, source: "identity" });
+    if (row) await safeAuditPinFailure(db, row.tenantId, learnerId, "rate_limited");
+    return { ok: false, error: "locked" };
   }
-  if (!(await verifyPin(pin, row.pinHash))) {
-    hitRateLimit(lockKey, PIN_MAX_FAILS, PIN_FAIL_WINDOW_MS);
-    logEvent({ level: "warn", msg: "learner_pin_login_failed", reason: "pin_mismatch", learnerId, tenantId: row.tenantId });
-    await safeAuditPinFailure(db, row.tenantId, learnerId, "pin_mismatch");
-    return { ok: false, error: "bad_pin" };
+  if (remote.status === "invalid") {
+    return fail("pin_mismatch");
   }
-  clearRateLimit(lockKey); // successful auth drops accumulated failures
-  logEvent({ level: "info", msg: "learner_pin_login_ok", learnerId, tenantId: row.tenantId });
-  await setSession(row.id, "learner", { tenantId: row.tenantId, name: row.firstName });
-  redirect("/learner");
+  // remote.status is "not_set" | "unconfigured" | "unreachable" → fall through to
+  // the in-process store: the only store in dev, the migration bridge for
+  // pre-consolidation PINs in prod, and resilience if identity-svc is briefly
+  // unreachable.
+  if (!row) return fail("learner_not_found");
+  if (row.pinHash == null) return fail("pin_not_set");
+  if (!(await verifyPin(pin, row.pinHash))) return fail("pin_mismatch");
+  return succeed(row.tenantId, row.firstName);
 }
 
 /**
