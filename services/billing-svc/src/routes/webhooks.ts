@@ -30,6 +30,7 @@ import {
 } from "../lib/metrics.js";
 import { emitBillingAudit } from "../lib/audit.js";
 import { pickAttribution } from "../lib/attribution.js";
+import { enqueueSubscriptionConfirmation } from "../lib/subscription-emails.js";
 import { stripeWebhookSchema } from "./schemas.js";
 
 /**
@@ -285,6 +286,17 @@ async function handleCheckoutCompleted(
     resourceId: stripeSubscriptionId,
     details: { plan, stripeCustomerId },
   });
+
+  // §9: enqueue the parent confirmation email exactly once (idempotent on the
+  // Stripe subscription id, so the customer.subscription.created upsert that
+  // lands moments later won't double-send).
+  await enqueueSubscriptionConfirmation(db, {
+    stripeSubscriptionId,
+    tenantId,
+    userId,
+    plan,
+    currentPeriodEnd: null,
+  });
 }
 
 async function handleSubscriptionUpsert(
@@ -351,6 +363,19 @@ async function handleSubscriptionUpsert(
       resourceId: sub.id,
       details: { plan, stripeStatus, currentPeriodEnd: currentPeriodEnd?.toISOString() },
     });
+    // §9: confirmation email on first activation. Idempotent on the Stripe
+    // subscription id, so this and the checkout.completed path collapse to one
+    // email. Skip non-live states (incomplete/past_due) — we confirm once the
+    // subscription is actually usable.
+    if (stripeStatus === "active" || stripeStatus === "trialing") {
+      await enqueueSubscriptionConfirmation(db, {
+        stripeSubscriptionId: sub.id,
+        tenantId,
+        userId,
+        plan,
+        currentPeriodEnd,
+      });
+    }
   } else {
     // Out-of-order guard: skip if this event is older than the last one
     // we already applied. Stripe re-delivers events; with retries an

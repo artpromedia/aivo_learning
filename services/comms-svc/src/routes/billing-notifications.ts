@@ -70,6 +70,8 @@ export function registerBillingNotificationRoutes(app: FastifyInstance, db: any)
       try {
         if (eventType === "parent.upgrade_email_enqueued") {
           await handleParentUpgrade(db, p);
+        } else if (eventType === "parent.subscription_confirmation") {
+          await handleSubscriptionConfirmation(db, p);
         } else if (eventType === "enterprise.lead_notify_sales") {
           await handleSalesNotify(p);
         } else if (eventType === "enterprise.lead_confirm_requester") {
@@ -162,6 +164,91 @@ async function handleParentUpgrade(db: any, p: Record<string, any>): Promise<voi
     tag: "parent_upgrade_request",
   });
   logger.info({ parentId, tag: "parent_upgrade_request" }, "parent upgrade email enqueued to outbox");
+}
+
+/**
+ * §9 — parent subscription confirmation. Resolves the account owner's email
+ * from `userId`, writes an in-app notification, and sends the confirmation
+ * email via the durable email outbox. Every skip path is logged so a "the
+ * parent never got the confirmation" report is diagnosable rather than silent
+ * (this is the exact failure mode the §9 bug exhibited). Email idempotency is
+ * carried through to the email outbox via a dedupeKey so retries never
+ * duplicate the message.
+ */
+async function handleSubscriptionConfirmation(db: any, p: Record<string, any>): Promise<void> {
+  const userId = typeof p.userId === "string" ? p.userId : null;
+  if (!userId) {
+    logger.warn("subscription confirmation skipped — payload is missing userId");
+    return;
+  }
+  const planLabel = String(p.planLabel ?? "AIVO");
+  const subId = typeof p.stripeSubscriptionId === "string" ? p.stripeSubscriptionId : null;
+  const manageLink = typeof p.manageBillingLink === "string" ? p.manageBillingLink : null;
+  const startLink = typeof p.deepLink === "string" ? p.deepLink : null;
+  const title = `Your AIVO ${planLabel} subscription is active`;
+  const body = `Your AIVO ${planLabel} subscription is active. You can now set up your learners and start their personalized learning.`;
+
+  const [user] = await db
+    .select({ email: users.email, name: users.name })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+
+  // In-app notification for the parent dashboard (always written when we know
+  // the owner), independent of email-provider availability.
+  try {
+    await db.insert(parentInAppNotifications).values({
+      parentId: userId,
+      learnerId: null,
+      category: "reminders",
+      template: "subscription_confirmation",
+      title: title.slice(0, 255),
+      body: body.slice(0, 4000),
+      link: startLink ? startLink.slice(0, 1024) : null,
+    });
+  } catch (err: any) {
+    logger.warn(
+      { err: err?.message ?? String(err), userId },
+      "in-app subscription confirmation failed",
+    );
+  }
+
+  if (!isConfigured()) {
+    // In production comms-svc refuses to boot without Postmark, so this only
+    // fires in dev/test — logged so the skip is never mistaken for a drop.
+    logger.warn({ userId }, "subscription confirmation email skipped — email provider not configured");
+    return;
+  }
+  if (!user?.email) {
+    logger.warn(
+      { userId },
+      "subscription confirmation email skipped — user not found or has no email on file",
+    );
+    return;
+  }
+
+  const cta = startLink
+    ? `<p><a href="${esc(startLink)}">Set up your learners</a></p>`
+    : "";
+  const manage = manageLink
+    ? `<p style="color:#64748b;font-size:13px">Manage your subscription anytime: <a href="${esc(manageLink)}">${esc(manageLink)}</a></p>`
+    : "";
+  const html = `
+    <p>Hi ${esc(user.name ?? "there")},</p>
+    <p>${esc(body)}</p>
+    ${cta}
+    ${manage}
+    <p>Welcome to AIVO!</p>`;
+  const text = `${body}\n\n${startLink ? `Set up your learners: ${startLink}\n` : ""}${manageLink ? `Manage your subscription: ${manageLink}` : ""}`;
+  await sendEmail({
+    to: user.email,
+    subject: title,
+    htmlBody: html,
+    textBody: text,
+    tag: "subscription_confirmation",
+    dedupeKey: subId ? `subscription_confirmation:${subId}` : undefined,
+  });
+  logger.info({ userId, tag: "subscription_confirmation" }, "subscription confirmation email enqueued to outbox");
 }
 
 async function handleSalesNotify(p: Record<string, any>): Promise<void> {
