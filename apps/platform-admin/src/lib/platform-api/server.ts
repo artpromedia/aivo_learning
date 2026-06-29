@@ -9,7 +9,7 @@ import type {
   SecurityIncidentRow, JobRow, ComplianceRow, AiCostRow, SafetyIncidentRow,
   SupportTicketRow, ContentItemRow, ImpersonationRow, LearnerRow, OperatorRow,
   SessionRow, ApiKeyRow, WebhookRow, IntegrationRow, NotificationPref, EmailEventRow,
-  CurriculumMappingRow,
+  CurriculumMappingRow, SeatRow,
 } from "./types";
 import type { PlatformNotification } from "@/components/shell/NotificationsMenu";
 
@@ -215,6 +215,26 @@ export const getCurriculumMappings = (): Promise<CurriculumMappingRow[]> =>
     () => [
       { id: "us-ca-riverside", name: "Riverside USD", country: "US", region: "CA", state: "CA", zipCodes: ["92501", "92503"], frameworkCode: "US-CCSS", frameworkName: "Common Core State Standards" },
       { id: "ke-nairobi", name: "Nairobi County", country: "KE", region: "Nairobi", state: "", zipCodes: [], frameworkCode: "KE-CBC", frameworkName: "Competency-Based Curriculum" },
+    ]);
+
+// --- Seat enforcement (§16) -------------------------------------------------
+
+export const getSeatRows = (): Promise<SeatRow[]> =>
+  read("admin", "/api/admin-svc/seats",
+    (w) => A(w, "seats").map((r: any) => ({
+      tenantId: str(r.tenantId),
+      name: str(r.name, "—"),
+      type: str(r.type, "").toLowerCase(),
+      seatLimit: r.seatLimit == null ? null : num(r.seatLimit),
+      used: num(r.used),
+      allocated: r.allocated == null ? null : num(r.allocated),
+      utilizationPct: r.utilizationPct == null ? null : num(r.utilizationPct),
+      status: (["ok", "warn", "over", "unlimited"].includes(r.status) ? r.status : "ok") as SeatRow["status"],
+    })),
+    () => [
+      { tenantId: "t_001", name: "Riverside USD", type: "district", seatLimit: 12400, used: 11890, allocated: 12000, utilizationPct: 96, status: "warn" },
+      { tenantId: "t_003", name: "Northgate Pilot", type: "pilot", seatLimit: 250, used: 263, allocated: 250, utilizationPct: 105, status: "over" },
+      { tenantId: "t_002", name: "Lakeside Charter", type: "school", seatLimit: 1800, used: 900, allocated: 1000, utilizationPct: 50, status: "ok" },
     ]);
 
 // --- Feature flags ----------------------------------------------------------

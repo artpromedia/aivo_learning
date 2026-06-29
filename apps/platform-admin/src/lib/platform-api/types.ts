@@ -43,6 +43,18 @@ export interface ImpersonationRow {
   status: "active" | "ended";
 }
 
+/** Per-tenant seat utilization for the seat-enforcement console (§16). */
+export interface SeatRow {
+  tenantId: string;
+  name: string;
+  type: string;
+  seatLimit: number | null; // null = unlimited
+  used: number; // live learner count (the metric enforcement uses)
+  allocated: number | null;
+  utilizationPct: number | null;
+  status: "ok" | "warn" | "over" | "unlimited";
+}
+
 export interface BillingRow {
   tenant: string;
   plan: string;

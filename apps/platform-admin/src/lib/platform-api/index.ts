@@ -42,6 +42,13 @@ export const createPilot = (input: {
 export const startTenantImpersonation = (id: string, reason: string) =>
   bffMutate("POST", "identity/api/impersonation/start", { tenantId: id, reason });
 
+// --- Seats (§16) ------------------------------------------------------------
+// Adjust a tenant's seat cap (override). tenant:write + step-up "billing.mutate"
+// (scope config:update); audited tenant.seat_limit_changed. Pass null to clear
+// the cap (unlimited). Lowering never deletes learners — it blocks new ones.
+export const setTenantSeatLimit = (id: string, seatLimit: number | null) =>
+  bffMutate("PATCH", `admin/api/admin-svc/tenants/${encodeURIComponent(id)}/seat-limit`, { seatLimit });
+
 // --- Subscriptions ----------------------------------------------------------
 // Platform-admin entitlement provisioning (billing-svc). Routes through the
 // shared provisionTenantEntitlement write — sets the tenant's licensing tier +
