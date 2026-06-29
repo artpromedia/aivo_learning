@@ -184,6 +184,78 @@
       "doneBody": "Em seguida, uma avaliação curta e tranquila ajuda a AIVO a criar um plano inicial ideal. Leva cerca de 5 minutos e salva conforme você avança.",
       "startAssessment": "Iniciar a avaliação",
       "later": "Farei isso mais tarde"
+    },
+    "assessment": {
+      "sections": {
+        "focus": {
+          "infoLead": "Aqui não há respostas erradas.",
+          "info": "Estas escolhas apenas definem onde começam as primeiras lições do seu filho."
+        },
+        "interests": {
+          "infoLead": "Os interesses são poderosos.",
+          "info": "Uma criança que adora foguetes vai contar, ler e escrever sobre foguetes com prazer."
+        },
+        "sensory": {
+          "infoLead": "Aqui não há respostas erradas.",
+          "info": "Usamos isto para ajustar com cuidado os sons, as cores e o ritmo do Cérebro Virtual do seu filho. Você pode alterar isto a qualquer momento."
+        },
+        "energy": {
+          "infoLead": "A concentração é diferente para cada pessoa.",
+          "info": "Usamos isto para definir o momento das pausas, o ritmo e lembretes suaves — nunca pressão."
+        },
+        "comfort": {
+          "infoLead": "Um palpite aproximado é perfeito.",
+          "info": "A AIVO ajusta o nível real observando como as primeiras lições realmente acontecem."
+        },
+        "goals": {
+          "infoLead": "Quase lá!",
+          "info": "Mais um passo e a AIVO cria o plano inicial do seu filho. Você pode editar qualquer resposta depois."
+        },
+        "communicationMode": {
+          "infoLead": "Toda voz é válida.",
+          "info": "Adaptamos as atividades à forma como o seu filho se comunica — nenhum método é melhor do que outro."
+        },
+        "deviceInteraction": {
+          "infoLead": "Removemos barreiras, não as criamos.",
+          "info": "Saber como a criança alcança a tela permite que os controles se adaptem à compreensão, não à destreza."
+        },
+        "responseMethod": {
+          "infoLead": "Aceitamos respostas em qualquer formato.",
+          "info": "Tocar, digitar, falar ou dizer a um parceiro — a atividade mede a compreensão, não o método."
+        },
+        "diagnoses": {
+          "infoLead": "Contexto, não um limite.",
+          "info": "Um histórico documentado ajuda a personalizar os apoios — nunca limita o que o seu filho pode fazer."
+        },
+        "services": {
+          "infoLead": "Você já formou uma equipe.",
+          "info": "Isto ajuda a AIVO a trabalhar junto das pessoas que já apoiam o seu filho, sem sobreposição."
+        },
+        "writing": {
+          "infoLead": "A sua intuição é tudo o que precisamos.",
+          "info": "A AIVO ajusta o nível real a partir das primeiras atividades — isto é apenas um ponto de partida."
+        },
+        "motorAccess": {
+          "infoLead": "Necessidades de apoio e capacidade são coisas distintas.",
+          "info": "A quantidade de ajuda prática de que precisa para usar os materiais não diz nada sobre o quanto compreende."
+        },
+        "frustration": {
+          "infoLead": "Toda criança tem gatilhos.",
+          "info": "Saber o que costuma gerar frustração permite-nos criar atividades mais calmas e momentos de recuperação."
+        },
+        "accommodations": {
+          "infoLead": "Mantemos o que funciona.",
+          "info": "Os apoios que já ajudam na escola ou na terapia também podem ajudar aqui — vamos mantê-los ativados por padrão."
+        },
+        "pace": {
+          "infoLead": "Aqui não há pressa.",
+          "info": "Começamos no ritmo que você escolher e ajustamos à medida que aprendemos com a forma como o seu filho responde."
+        },
+        "parentConcerns": {
+          "infoLead": "Ninguém conhece o seu filho melhor do que você.",
+          "info": "Estas são áreas para explorar em conjunto, não conclusões — você pode atualizar isto a qualquer momento."
+        }
+      }
     }
   },
   "learner": {

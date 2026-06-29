@@ -184,6 +184,78 @@
       "doneBody": "Als Nächstes hilft eine kurze, ruhige Einschätzung AIVO, einen passenden Startplan zu erstellen. Sie dauert etwa 5 Minuten und speichert automatisch.",
       "startAssessment": "Einschätzung starten",
       "later": "Das mache ich später"
+    },
+    "assessment": {
+      "sections": {
+        "focus": {
+          "infoLead": "Hier gibt es keine falschen Antworten.",
+          "info": "Diese Angaben bestimmen einfach, wo die ersten Lektionen Ihres Kindes beginnen."
+        },
+        "interests": {
+          "infoLead": "Interessen sind kraftvoll.",
+          "info": "Ein Kind, das Raketen liebt, zählt, liest und schreibt gerne über Raketen."
+        },
+        "sensory": {
+          "infoLead": "Hier gibt es keine falschen Antworten.",
+          "info": "Damit passen wir die Klänge, Farben und das Tempo des Virtuellen Gehirns Ihres Kindes behutsam an. Sie können das später jederzeit ändern."
+        },
+        "energy": {
+          "infoLead": "Konzentration sieht bei jedem anders aus.",
+          "info": "Damit legen wir Pausenzeiten, Tempo und sanfte Hinweise fest — niemals Druck."
+        },
+        "comfort": {
+          "infoLead": "Eine grobe Einschätzung ist völlig ausreichend.",
+          "info": "AIVO stimmt das tatsächliche Niveau fein ab, indem es beobachtet, wie die ersten Lektionen verlaufen."
+        },
+        "goals": {
+          "infoLead": "Fast geschafft!",
+          "info": "Noch ein Schritt, dann erstellt AIVO den Startplan Ihres Kindes. Sie können jede Antwort später bearbeiten."
+        },
+        "communicationMode": {
+          "infoLead": "Jede Stimme zählt.",
+          "info": "Wir passen die Aktivitäten an die Art an, wie Ihr Kind kommuniziert — keine Methode ist besser als eine andere."
+        },
+        "deviceInteraction": {
+          "infoLead": "Wir bauen Barrieren ab, nicht auf.",
+          "info": "Zu wissen, wie es den Bildschirm bedient, sorgt dafür, dass sich die Steuerung am Verständnis orientiert, nicht an der Geschicklichkeit."
+        },
+        "responseMethod": {
+          "infoLead": "Wir akzeptieren Antworten in jeder Form.",
+          "info": "Tippen, schreiben, sprechen oder einer Begleitperson sagen — die Aktivität misst das Verständnis, nicht die Methode."
+        },
+        "diagnoses": {
+          "infoLead": "Kontext, keine Grenze.",
+          "info": "Dokumentierte Hintergrundinformationen helfen, Unterstützung zu personalisieren — sie setzen niemals eine Grenze dafür, was Ihr Kind kann."
+        },
+        "services": {
+          "infoLead": "Sie haben bereits ein Team aufgebaut.",
+          "info": "So kann AIVO mit den Menschen zusammenarbeiten, die Ihr Kind bereits unterstützen, statt sich mit ihnen zu überschneiden."
+        },
+        "writing": {
+          "infoLead": "Ihr Bauchgefühl genügt uns.",
+          "info": "AIVO stimmt das tatsächliche Niveau anhand der ersten Aktivitäten fein ab — dies ist nur ein Ausgangspunkt."
+        },
+        "motorAccess": {
+          "infoLead": "Unterstützungsbedarf und Fähigkeit sind zwei verschiedene Dinge.",
+          "info": "Wie viel praktische Hilfe es beim Umgang mit Materialien braucht, sagt nichts darüber aus, wie viel es versteht."
+        },
+        "frustration": {
+          "infoLead": "Jedes Kind hat seine Auslöser.",
+          "info": "Zu wissen, was Frust auslöst, hilft uns, ruhigere Aktivitäten und Erholungsmomente zu gestalten."
+        },
+        "accommodations": {
+          "infoLead": "Wir übernehmen, was funktioniert.",
+          "info": "Hilfen, die in Schule oder Therapie bereits wirken, können auch hier helfen — wir lassen sie standardmäßig aktiviert."
+        },
+        "pace": {
+          "infoLead": "Hier gibt es keine Eile.",
+          "info": "Wir starten in dem Tempo, das Sie wählen, und passen es an, je mehr wir aus den Reaktionen Ihres Kindes lernen."
+        },
+        "parentConcerns": {
+          "infoLead": "Sie kennen Ihr Kind am besten.",
+          "info": "Das sind Bereiche, die wir gemeinsam erkunden, keine Schlussfolgerungen — Sie können dies jederzeit aktualisieren."
+        }
+      }
     }
   },
   "learner": {
