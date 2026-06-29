@@ -12,8 +12,28 @@ export default function PinGatePage() {
   const t = useTranslations("onboarding.pinGate");
   const router = useRouter();
   const params = useSearchParams();
-  const learnerId = params.get("learnerId") ?? "";
-  const name = params.get("name") ?? "your child";
+  const urlLearnerId = params.get("learnerId") ?? "";
+  const urlName = params.get("name") ?? "";
+
+  // The pin-gate is reached from the (signed-in) parent flow. If the deep link
+  // lost its ?learnerId/?name (bookmark, back-nav), fall back to the parent's
+  // own roster so the kid can still sign in and the greeting shows their name —
+  // otherwise an empty learnerId makes every PIN fail with "your child".
+  const [resolved, setResolved] = React.useState<{ id: string; name: string }>({ id: "", name: "" });
+  React.useEffect(() => {
+    if (urlLearnerId) return;
+    let active = true;
+    (async () => {
+      const res = await api.listLearnersForParent("");
+      if (!active || res.status !== "success" || !res.data?.length) return;
+      const first = res.data[0];
+      setResolved({ id: first.id, name: first.firstName ?? "" });
+    })();
+    return () => { active = false; };
+  }, [urlLearnerId]);
+
+  const learnerId = urlLearnerId || resolved.id;
+  const name = urlName || resolved.name || "your child";
 
   const [pin, setPin] = React.useState("");
   const [err, setErr] = React.useState(false);
