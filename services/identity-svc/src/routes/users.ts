@@ -14,7 +14,11 @@ import {
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { and, eq, inArray } from "drizzle-orm";
-import { lookupCurriculumAsync } from "../services/curriculum-lookup.js";
+import {
+  lookupCurriculumAsync,
+  resolveJurisdictionViaCurriculumSvc,
+  type CurriculumResult,
+} from "../services/curriculum-lookup.js";
 import {
   alignmentAfterGradeChange,
   alignmentWithEnrolledGrade,
@@ -613,6 +617,130 @@ export async function registerUserRoutes(app: FastifyInstance) {
       }
 
       return { success: true, learnerId };
+    },
+  );
+
+  // Manual curriculum override after enrollment. Curriculum is normally
+  // resolved from the learner's location at creation time; this lets an
+  // authorized admin re-point a learner to a different jurisdiction/curriculum
+  // (e.g. a transfer, or a correction). The override:
+  //   - requires a reason,
+  //   - re-resolves the framework from curriculum-svc so we never persist a
+  //     curriculum that doesn't exist in the catalogue,
+  //   - stamps curriculum_source = "manual_override",
+  //   - is audit-logged with before/after on the learner's tenant chain.
+  // Authorized roles: PLATFORM_ADMIN (any learner) and DISTRICT_ADMIN (own
+  // tenant only). SCHOOL_ADMIN must request a change (district policy) — not
+  // granted here.
+  app.patch(
+    "/api/users/learners/:learnerId/curriculum",
+    {
+      schema: {
+        tags: ["Users"],
+        security: [{ bearerAuth: [] }],
+        body: {
+          type: "object",
+          required: ["reason"],
+          properties: {
+            reason: { type: "string", minLength: 1, maxLength: 1000 },
+            districtId: { type: "string" },
+            country: { type: "string" },
+            region: { type: "string" },
+            zipCode: { type: "string" },
+          },
+        },
+      },
+      preHandler: authenticate,
+    },
+    async (req, reply) => {
+      const db = (app as any).db;
+      const user = (req as any).user;
+      const { learnerId } = req.params as { learnerId: string };
+      const body = (req.body ?? {}) as {
+        reason?: string;
+        districtId?: string;
+        country?: string;
+        region?: string;
+        zipCode?: string;
+      };
+
+      if (!["DISTRICT_ADMIN", "PLATFORM_ADMIN"].includes(user.role)) {
+        return reply.status(403).send({ error: "Not authorized to override curriculum" });
+      }
+      const reason = typeof body.reason === "string" ? body.reason.trim() : "";
+      if (!reason) return reply.status(400).send({ error: "reason is required" });
+
+      const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId));
+      if (!learner) return reply.status(404).send({ error: "Learner not found" });
+      if (user.role !== "PLATFORM_ADMIN" && learner.tenantId !== user.tenantId) {
+        return reply.status(403).send({ error: "Not authorized" });
+      }
+
+      const country = (body.country || learner.country || "").toString().toUpperCase() || undefined;
+      const region = body.region || undefined;
+      const zipCode = body.zipCode || undefined;
+      const districtId = body.districtId || undefined;
+      if (!districtId && !zipCode && !country) {
+        return reply
+          .status(400)
+          .send({ error: "Provide a districtId, zipCode, or country to resolve curriculum" });
+      }
+
+      // Resolve via curriculum-svc (authoritative); fall back to the zip/country
+      // resolver. Never persist an unresolved curriculum.
+      let resolved: CurriculumResult | null = null;
+      if (districtId && country) {
+        resolved = await resolveJurisdictionViaCurriculumSvc({ country, region, postalCode: zipCode, districtId });
+      }
+      if (!resolved && (zipCode || country)) {
+        resolved = await lookupCurriculumAsync({ zipCode, country });
+      }
+      if (!resolved || !resolved.curriculumFramework) {
+        return reply
+          .status(422)
+          .send({ error: "Could not resolve a curriculum for the provided location" });
+      }
+
+      const before = {
+        districtId: learner.districtId ?? null,
+        districtName: learner.districtName ?? null,
+        curriculumFramework: learner.curriculumFramework ?? null,
+        curriculumSource: learner.curriculumSource ?? null,
+      };
+
+      await db
+        .update(learners)
+        .set({
+          districtId: resolved.districtId ?? learner.districtId ?? null,
+          districtName: resolved.districtName ?? learner.districtName ?? null,
+          curriculumFramework: resolved.curriculumFramework,
+          curriculumAlignment: { ...resolved.curriculumAlignment, source: "manual_override" },
+          curriculumSource: "manual_override",
+          ...(country ? { country } : {}),
+          ...(region ? { region } : {}),
+          ...(zipCode ? { zipCode } : {}),
+        })
+        .where(eq(learners.id, learnerId));
+
+      const after = {
+        districtId: resolved.districtId ?? null,
+        districtName: resolved.districtName ?? null,
+        curriculumFramework: resolved.curriculumFramework,
+        curriculumSource: "manual_override",
+      };
+
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: learner.tenantId || null,
+        userId: user.sub,
+        eventType: "LEARNER_CURRICULUM_OVERRIDDEN",
+        resourceType: "learner",
+        resourceId: learnerId,
+        details: { reason, before, after },
+        ipAddress: clientIpOf(req),
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+
+      return { success: true, learnerId, curriculum: after };
     },
   );
 }
