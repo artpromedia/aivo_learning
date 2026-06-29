@@ -2000,9 +2000,17 @@ export const recordSpecialNeeds = (learnerId: ID, payload: SpecialNeedsRecord) =
   call<Partial<SpecialNeedsData>>(`/api/learn/special-needs/${encodeURIComponent(learnerId)}`, { method: "POST", body: JSON.stringify(payload) });
 
 // ---------- Learner work surfaces (LearnerSurfaces.dc.html) — capture + a11y description ----------
-export const getLearnerSurfaces = (learnerId: ID) => call<LearnerSurfacesData | null>(`/api/learn/surfaces/${encodeURIComponent(learnerId)}`);
+// Canonical → learning-svc; falls back to the web BFF (aivo_web) when unconfigured/unreachable.
+export const getLearnerSurfaces = (learnerId: ID) =>
+  viaService<LearnerSurfacesData, LearnerSurfacesData | null>(
+    "learning", `/api/learning/surfaces/${encodeURIComponent(learnerId)}`,
+    (w) => w,
+    () => call<LearnerSurfacesData | null>(`/api/learn/surfaces/${encodeURIComponent(learnerId)}`));
 export const captureSurface = (learnerId: ID, surface: WorkSurfaceKind, payload: Record<string, unknown>) =>
-  call<SurfaceCaptureResult>(`/api/learn/surfaces/${encodeURIComponent(learnerId)}`, { method: "POST", body: JSON.stringify({ surface, payload }) });
+  viaServiceWrite<SurfaceCaptureResult, SurfaceCaptureResult>(
+    "learning", `/api/learning/surfaces/${encodeURIComponent(learnerId)}`, { method: "POST", body: { surface, payload } },
+    (w) => w,
+    () => call<SurfaceCaptureResult>(`/api/learn/surfaces/${encodeURIComponent(learnerId)}`, { method: "POST", body: JSON.stringify({ surface, payload }) }));
 
 // ---------- Device fleet + international billing (DeviceBilling.dc.html) — REAL backend ----------
 /** Remote action on a managed device — high-sensitivity, confirmed client-side + audited server-side. */
@@ -2023,7 +2031,12 @@ export const auditLog = (entry: AuditEntry) => call<{ logged: true }>(`/api/audi
 
 // ---------- Standards & progress monitoring (StandardsProgress.dc.html) — REAL backend ----------
 // Staff + read-scoped parent. null = no access / no monitoring series on file.
-export const getLearnerProgress = (id: ID) => call<LearnerProgress | null>(`/api/progress/${encodeURIComponent(id)}`);
+// Canonical → learning-svc; falls back to the web BFF (aivo_web) when unconfigured/unreachable.
+export const getLearnerProgress = (id: ID) =>
+  viaService<LearnerProgress | null, LearnerProgress | null>(
+    "learning", `/api/learning/progress/${encodeURIComponent(id)}`,
+    (w) => w,
+    () => call<LearnerProgress | null>(`/api/progress/${encodeURIComponent(id)}`));
 export const flagDecision = (subjectId: ID, decisionId: ID) =>
   call<{ flagged: true }>(`/api/progress/${encodeURIComponent(subjectId)}/trace/${encodeURIComponent(decisionId)}/flag`, { method: "POST", body: "{}" });
 export const overrideDecision = (subjectId: ID, decisionId: ID) =>
@@ -2032,7 +2045,10 @@ export const exportTrace = (subjectId: ID) =>
   call<{ url: string }>(`/api/progress/${encodeURIComponent(subjectId)}/trace/export`, { method: "POST", body: "{}" });
 /** Record a CBM probe — drives the 4-point rule and the Living-IEP dynamic-update engine. */
 export const recordProbe = (subjectId: ID, seriesId: ID, score: number, task?: string) =>
-  call<{ week: number; score: number }>(`/api/progress/${encodeURIComponent(subjectId)}/probe`, { method: "POST", body: JSON.stringify({ seriesId, score, task }) });
+  viaServiceWrite<{ week: number; score: number }, { week: number; score: number }>(
+    "learning", `/api/learning/progress/${encodeURIComponent(subjectId)}/probe`, { method: "POST", body: { seriesId, score, task } },
+    (w) => w,
+    () => call<{ week: number; score: number }>(`/api/progress/${encodeURIComponent(subjectId)}/probe`, { method: "POST", body: JSON.stringify({ seriesId, score, task }) }));
 
 // ---------- Integrations & data (Integrations.dc.html) — REAL backend ----------
 // Admin-only. KPIs computed from synced roster + IEP service-compliance + decision-trace growth.

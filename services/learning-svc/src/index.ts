@@ -14,6 +14,8 @@ import { registerAssignmentRoutes } from "./routes/assignments.js";
 import { registerUsageRoutes } from "./routes/usage.js";
 import { registerAuthHook } from "./lib/tenant.js";
 import { registerGovernanceRoutes } from "./routes/governance.js";
+import { registerSurfaceRoutes } from "./routes/surfaces.js";
+import { registerProgressRoutes } from "./routes/progress.js";
 
 const logger = createLogger("learning-svc");
 const PORT = parseInt(process.env.LEARNING_PORT || "3005", 10);
@@ -54,6 +56,8 @@ export async function buildApp() {
   registerAssignmentRoutes(app, db);
   registerUsageRoutes(app, db);
   registerGovernanceRoutes(app, db);
+  registerSurfaceRoutes(app, db);
+  registerProgressRoutes(app, db);
 
   // Consumer side of the care-team revocation fan-out: drop a revoked member's
   // live co-view streams the moment family-svc publishes the event.
