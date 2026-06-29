@@ -19,12 +19,37 @@ import { sendEmail, isConfigured } from "../lib/postmark.js";
 
 const logger = createLogger("comms-svc:billing-notifications");
 
-function authorized(request: FastifyRequest): boolean {
+/**
+ * In production the shared internal key MUST be configured. If it is unset,
+ * `authorized()` rejects every internal call (fail-closed) — which silently
+ * strands the billing → comms upgrade email/notification outbox: billing-svc
+ * just 401s, backs off, and parents never hear about the request. We surface
+ * the misconfiguration as a loud boot failure instead, mirroring
+ * `assertEmailConfiguredInProd()` in notifications.ts, so a bad deploy is fixed
+ * before it can drop a single parent email.
+ */
+export function assertInternalKeyConfiguredInProd(): void {
+  if (process.env.NODE_ENV === "production" && !process.env.INTERNAL_SERVICE_KEY) {
+    throw new Error(
+      "INTERNAL_SERVICE_KEY is required in production — refusing to start the comms-svc billing-notification route with a fail-closed key that would silently drop parent upgrade emails",
+    );
+  }
+}
+
+export function authorized(request: Pick<FastifyRequest, "headers">): boolean {
   const key = request.headers["x-internal-key"];
   const expected =
     process.env.INTERNAL_SERVICE_KEY ||
     (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key");
-  return typeof key === "string" && !!expected && key === expected;
+  if (!expected) {
+    // Reached only if the boot assertion was bypassed. Log loudly so a 401
+    // storm is never mistaken for "wrong caller" during incident triage.
+    logger.error(
+      "INTERNAL_SERVICE_KEY is not configured — rejecting internal billing-notification; parent upgrade emails/notifications will not be delivered until it is set",
+    );
+    return false;
+  }
+  return typeof key === "string" && key === expected;
 }
 
 function learnerIdFromDeepLink(deepLink: unknown): string | null {
@@ -34,6 +59,7 @@ function learnerIdFromDeepLink(deepLink: unknown): string | null {
 }
 
 export function registerBillingNotificationRoutes(app: FastifyInstance, db: any): void {
+  assertInternalKeyConfiguredInProd();
   app.post(
     "/api/comms/internal/billing-notification",
     async (request: FastifyRequest, reply: FastifyReply) => {
@@ -62,6 +88,12 @@ export function registerBillingNotificationRoutes(app: FastifyInstance, db: any)
 
 async function handleParentUpgrade(db: any, p: Record<string, any>): Promise<void> {
   const parentId = typeof p.parentUserId === "string" ? p.parentUserId : null;
+  if (!parentId) {
+    // Nothing we can deliver without a parent to address. Logged so an
+    // upstream payload regression doesn't silently swallow the notification.
+    logger.warn("parent upgrade notification skipped — payload is missing parentUserId");
+    return;
+  }
   const learnerName = String(p.learnerFirstName ?? "Your child");
   const requested = p.requestedSubject || p.requestedTutor || "more learning";
   const recommended = p.recommendedPlan ? ` We suggest the ${p.recommendedPlan} plan.` : "";
@@ -87,14 +119,27 @@ async function handleParentUpgrade(db: any, p: Record<string, any>): Promise<voi
     }
   }
 
-  // Email the parent (best-effort).
-  if (!isConfigured() || !parentId) return;
+  // Email the parent (best-effort). Every skip is logged so a "the parent
+  // never got the email" report is diagnosable instead of vanishing silently
+  // (the in-app notification above is still surfaced on the dashboard).
+  if (!isConfigured()) {
+    // In production comms-svc refuses to boot without Postmark
+    // (assertEmailConfiguredInProd), so this only fires in dev/test.
+    logger.warn({ parentId }, "parent upgrade email skipped — email provider not configured");
+    return;
+  }
   const [parent] = await db
     .select({ email: users.email, name: users.name })
     .from(users)
     .where(eq(users.id, parentId))
     .limit(1);
-  if (!parent?.email) return;
+  if (!parent?.email) {
+    logger.warn(
+      { parentId },
+      "parent upgrade email skipped — parent user not found or has no email address on file",
+    );
+    return;
+  }
 
   const comparison = Array.isArray(p.planComparison)
     ? p.planComparison
@@ -116,6 +161,7 @@ async function handleParentUpgrade(db: any, p: Record<string, any>): Promise<voi
     textBody: text,
     tag: "parent_upgrade_request",
   });
+  logger.info({ parentId, tag: "parent_upgrade_request" }, "parent upgrade email enqueued to outbox");
 }
 
 async function handleSalesNotify(p: Record<string, any>): Promise<void> {
