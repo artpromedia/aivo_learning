@@ -1,8 +1,10 @@
 import argon2 from "argon2";
+import { scryptSync, timingSafeEqual } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { learnerPinCredentials, learners, users } from "@aivo/db";
 import {
   isValidLearnerPin,
+  detectPinHashScheme,
   LEARNER_PIN_LOCK_THRESHOLD,
   LEARNER_PIN_LOCK_WINDOW_MS,
   LEARNER_PIN_LOCK_MS,
@@ -17,6 +19,38 @@ export type PinVerifyResult =
   | { ok: false; status: 401 | 404 | 423 | 429; error: string; retryAfterSeconds?: number };
 
 const isValidPin = isValidLearnerPin;
+
+const SCRYPT_KEYLEN = 32;
+
+/**
+ * Verify a PIN against a legacy web-BFF scrypt hash (`scrypt$<saltHex>$<hashHex>`,
+ * keylen 32) — the format migrated verbatim by the PIN backfill. Mirrors
+ * apps/web/src/server/core/learner-pin.ts so an imported credential verifies
+ * here until it is lazily upgraded to argon2 on the learner's next login.
+ */
+function verifyScryptPin(pin: string, stored: string): boolean {
+  const [scheme, saltHex, hashHex] = stored.split("$");
+  if (scheme !== "scrypt" || !saltHex || !hashHex) return false;
+  let expected: Buffer;
+  let derived: Buffer;
+  try {
+    expected = Buffer.from(hashHex, "hex");
+    derived = scryptSync(pin, Buffer.from(saltHex, "hex"), SCRYPT_KEYLEN);
+  } catch {
+    return false;
+  }
+  return expected.length === derived.length && timingSafeEqual(expected, derived);
+}
+
+/** Verify a PIN against any stored hash scheme (argon2 native, or migrated scrypt). */
+async function verifyStoredPin(pin: string, stored: string): Promise<boolean> {
+  if (detectPinHashScheme(stored) === "scrypt") return verifyScryptPin(pin, stored);
+  try {
+    return await argon2.verify(stored, pin);
+  } catch {
+    return false;
+  }
+}
 
 function secondsUntil(date: Date): number {
   return Math.max(1, Math.ceil((date.getTime() - Date.now()) / 1000));
@@ -79,6 +113,40 @@ export async function setLearnerPin(db: any, learnerUserId: string, rawPin: stri
   return { learnerUserId, pinSetAt: now };
 }
 
+/**
+ * One-time migration: import a learner's PIN credential whose hash was produced
+ * by another surface (the web BFF's scrypt) VERBATIM — we cannot re-hash because
+ * the raw PIN is unknown. Idempotent and non-destructive: if a credential
+ * already exists (e.g. the learner re-set their PIN in identity-svc since), the
+ * existing one is kept. The imported scrypt hash verifies via verifyStoredPin
+ * and is upgraded to argon2 on the next successful login.
+ *
+ * Returns `imported:false` when a credential was already present.
+ */
+export async function importLearnerPinCredential(
+  db: any,
+  learnerUserId: string,
+  pinHash: string,
+): Promise<{ imported: boolean }> {
+  const scheme = detectPinHashScheme(pinHash);
+  if (scheme === "unknown") throw new Error("Unrecognized PIN hash format");
+  const now = new Date();
+  const inserted = await db
+    .insert(learnerPinCredentials)
+    .values({
+      learnerUserId,
+      pinHash,
+      pinSetAt: now,
+      failedAttempts: 0,
+      failedLastAt: null,
+      lockedUntil: null,
+      updatedAt: now,
+    })
+    .onConflictDoNothing({ target: learnerPinCredentials.learnerUserId })
+    .returning({ learnerUserId: learnerPinCredentials.learnerUserId });
+  return { imported: inserted.length > 0 };
+}
+
 async function recordFailure(db: any, learnerUserId: string, current: any): Promise<{ locked: boolean; retryAfterSeconds?: number }> {
   const now = new Date();
   const last = current.failedLastAt ? new Date(current.failedLastAt) : null;
@@ -119,7 +187,7 @@ async function verifyAgainstLearner(
       retryAfterSeconds: secondsUntil(new Date(credential.lockedUntil)),
     };
   }
-  const verified = await argon2.verify(credential.pinHash, pin);
+  const verified = await verifyStoredPin(pin, credential.pinHash);
   if (!verified) {
     const failure = await recordFailure(db, learner.userId!, credential);
     return {
@@ -129,9 +197,24 @@ async function verifyAgainstLearner(
       retryAfterSeconds: failure.retryAfterSeconds,
     };
   }
+  // Clear failures, and lazily upgrade a migrated scrypt hash to argon2 on this
+  // successful verify so legacy credentials converge to the canonical scheme.
+  const reset: Record<string, unknown> = {
+    failedAttempts: 0,
+    failedLastAt: null,
+    lockedUntil: null,
+    updatedAt: new Date(),
+  };
+  if (detectPinHashScheme(credential.pinHash) === "scrypt") {
+    try {
+      reset.pinHash = await argon2.hash(pin, { type: argon2.argon2id });
+    } catch {
+      /* upgrade is best-effort; the scrypt hash keeps working until next login */
+    }
+  }
   await db
     .update(learnerPinCredentials)
-    .set({ failedAttempts: 0, failedLastAt: null, lockedUntil: null, updatedAt: new Date() })
+    .set(reset)
     .where(eq(learnerPinCredentials.learnerUserId, learner.userId!));
   return { ok: true, learnerUser, learner };
 }

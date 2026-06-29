@@ -85,7 +85,11 @@ import {
 } from "../services/mfa-webauthn.js";
 import { getAuthPublicKeySchema, updateAuthSessionHeartbeatSchema } from "./schemas.js";
 import { recordDistrictInviteAccepted } from "../lib/district-onboarding-observability.js";
-import { verifyLearnerPin, verifyLearnerPinByLearnerId } from "../services/learner-pin.js";
+import {
+  verifyLearnerPin,
+  verifyLearnerPinByLearnerId,
+  importLearnerPinCredential,
+} from "../services/learner-pin.js";
 
 async function hashPassword(password: string): Promise<string> {
   return argon2.hash(password);
@@ -1493,6 +1497,61 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           tenantId: verified.learnerUser.tenantId ?? verified.learner.tenantId ?? null,
         },
       };
+    },
+  );
+
+  /**
+   * Internal one-time PIN migration: import a learner's pre-hashed credential
+   * (the web BFF's legacy scrypt hash) into the authoritative store VERBATIM.
+   *
+   *   POST /api/auth/internal/learner-pin-import  { learnerId, pinHash }
+   *
+   * Service-to-service only (x-internal-key). Non-destructive: a learner that
+   * already has a credential here is left untouched (imported:false). The
+   * imported hash verifies via the multi-scheme check and upgrades to argon2 on
+   * the learner's next login.
+   */
+  app.post(
+    "/api/auth/internal/learner-pin-import",
+    {
+      schema: {
+        tags: ["Auth"],
+        body: {
+          type: "object",
+          required: ["learnerId", "pinHash"],
+          properties: {
+            learnerId: { type: "string" },
+            pinHash: { type: "string", minLength: 8, maxLength: 512 },
+          },
+        },
+      },
+    },
+    async (req, reply) => {
+      const provided = (req.headers["x-internal-key"] as string | undefined) ?? "";
+      const expected = INTERNAL_KEY;
+      if (!expected) return reply.status(503).send({ error: "internal key not configured" });
+      const a = Buffer.from(provided);
+      const b = Buffer.from(expected);
+      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+        return reply.status(401).send({ error: "unauthorized" });
+      }
+
+      const { learnerId, pinHash } = req.body as { learnerId: string; pinHash: string };
+      const db = (app as any).db;
+      const [learner] = await db
+        .select({ id: learners.id, userId: learners.userId })
+        .from(learners)
+        .where(eq(learners.id, learnerId))
+        .limit(1);
+      if (!learner?.userId) return reply.status(404).send({ error: "learner_not_found" });
+
+      let result: { imported: boolean };
+      try {
+        result = await importLearnerPinCredential(db, learner.userId, pinHash);
+      } catch {
+        return reply.status(400).send({ error: "invalid_pin_hash" });
+      }
+      return { ok: true, imported: result.imported };
     },
   );
 

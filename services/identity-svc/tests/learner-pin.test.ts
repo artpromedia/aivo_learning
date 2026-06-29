@@ -179,3 +179,88 @@ test("internal learner-pin-login (kid-safe gate, learner-id only) — the web BF
   });
   assert.equal(unknown.statusCode, 401);
 });
+
+test("legacy scrypt PIN imports verbatim, verifies, then upgrades to argon2 on login", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { app, db } = await setup();
+  const { sql } = await import("drizzle-orm");
+  const { scryptSync, randomBytes } = await import("node:crypto");
+  const { token } = await seedParent(db);
+  const KEY = "aivo-internal-dev-key";
+
+  // The web BFF's scrypt format: scrypt$<saltHex>$<hashHex>, keylen 32.
+  const webScryptHash = (pin: string): string => {
+    const salt = randomBytes(16);
+    const derived = scryptSync(pin, salt, 32);
+    return `scrypt$${salt.toString("hex")}$${derived.toString("hex")}`;
+  };
+
+  // Learner created WITHOUT a PIN (clean slot for the migration import).
+  const created = await app.inject({
+    method: "POST",
+    url: "/api/users/learners",
+    headers: { authorization: `Bearer ${token}` },
+    payload: { name: "Legacy Kid" },
+  });
+  assert.equal(created.statusCode, 200, created.body);
+  const learner = created.json().learner;
+
+  // Import the legacy scrypt hash verbatim.
+  const imp = await app.inject({
+    method: "POST",
+    url: "/api/auth/internal/learner-pin-import",
+    headers: { "x-internal-key": KEY },
+    payload: { learnerId: learner.id, pinHash: webScryptHash("8765") },
+  });
+  assert.equal(imp.statusCode, 200, imp.body);
+  assert.equal(imp.json().imported, true);
+
+  // Stored verbatim as scrypt (not re-hashed — the raw PIN was never known here).
+  const before: any = await db.execute(
+    sql`SELECT pin_hash FROM learner_pin_credentials WHERE learner_user_id = ${learner.userId}`,
+  );
+  assert.ok(String((Array.isArray(before) ? before : before.rows)[0].pin_hash).startsWith("scrypt$"));
+
+  // Wrong PIN against the scrypt hash → 401.
+  const wrong = await app.inject({
+    method: "POST",
+    url: "/api/auth/internal/learner-pin-login",
+    headers: { "x-internal-key": KEY },
+    payload: { learnerId: learner.id, pin: "0000" },
+  });
+  assert.equal(wrong.statusCode, 401);
+
+  // Correct PIN verifies against the migrated scrypt hash → 200.
+  const ok = await app.inject({
+    method: "POST",
+    url: "/api/auth/internal/learner-pin-login",
+    headers: { "x-internal-key": KEY },
+    payload: { learnerId: learner.id, pin: "8765" },
+  });
+  assert.equal(ok.statusCode, 200, ok.body);
+
+  // Lazy upgrade: the successful login re-hashed it to argon2.
+  const after: any = await db.execute(
+    sql`SELECT pin_hash FROM learner_pin_credentials WHERE learner_user_id = ${learner.userId}`,
+  );
+  assert.ok(String((Array.isArray(after) ? after : after.rows)[0].pin_hash).startsWith("$argon2"));
+
+  // Re-import is non-destructive: existing credential kept (imported:false).
+  const imp2 = await app.inject({
+    method: "POST",
+    url: "/api/auth/internal/learner-pin-import",
+    headers: { "x-internal-key": KEY },
+    payload: { learnerId: learner.id, pinHash: webScryptHash("9999") },
+  });
+  assert.equal(imp2.statusCode, 200, imp2.body);
+  assert.equal(imp2.json().imported, false);
+
+  // And the original PIN still works (the re-import did not clobber it).
+  const stillOk = await app.inject({
+    method: "POST",
+    url: "/api/auth/internal/learner-pin-login",
+    headers: { "x-internal-key": KEY },
+    payload: { learnerId: learner.id, pin: "8765" },
+  });
+  assert.equal(stillOk.statusCode, 200, stillOk.body);
+});
