@@ -22,6 +22,21 @@ export function hitRateLimit(key: string, limit: number, windowMs: number): Rate
   return { ok: w.count <= limit, remaining: Math.max(0, limit - w.count), resetAt: w.resetAt };
 }
 
+/**
+ * Read the current window for `key` WITHOUT recording a hit (in-process). Used
+ * to gate an action before doing expensive work (e.g. check a learner PIN
+ * lockout before running scrypt) so the attempt itself doesn't consume budget.
+ */
+export function peekRateLimit(key: string, limit: number): RateLimitResult {
+  const now = Date.now();
+  const w = windows.get(key);
+  if (!w || now >= w.resetAt) return { ok: true, remaining: limit, resetAt: now };
+  return { ok: w.count <= limit, remaining: Math.max(0, limit - w.count), resetAt: w.resetAt };
+}
+
+/** Clear a single key's window (e.g. on a successful auth, so fails don't accrue). */
+export function clearRateLimit(key: string): void { windows.delete(key); }
+
 /** Test/maintenance helper — clear all windows. */
 export function _resetRateLimits(): void { windows.clear(); }
 

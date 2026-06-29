@@ -12,6 +12,7 @@ import { learners } from "@/server/db/schema";
 import { normalizePin, verifyPin } from "@/server/core/learner-pin";
 import { logEvent } from "@/server/core/observability";
 import { appendAudit } from "@/server/core/audit";
+import { peekRateLimit, hitRateLimit, clearRateLimit } from "@/server/core/ratelimit";
 
 const IMPERSONATOR_COOKIE = "aivo_impersonator";
 
@@ -103,12 +104,22 @@ export async function signInWithRole(formData: FormData) {
   redirect(returnTo ?? roleHome(result.role));
 }
 
+// Learner PIN brute-force guard — defense-in-depth at the BFF (identity-svc's
+// learner_pin_credentials holds the authoritative per-account lockout). A
+// 4-digit PIN has only 10k combinations, so cap failed attempts per learner
+// per window: after PIN_MAX_FAILS failures the gate is locked until the window
+// resets, and a correct guess during lockout still returns a generic error so
+// brute-force yields no signal.
+const PIN_MAX_FAILS = 5;
+const PIN_FAIL_WINDOW_MS = 15 * 60_000;
+const pinLockKey = (learnerId: string) => `learner-pin:${learnerId}`;
+
 /**
  * Learner PIN sign-in → the learner stage.
  *
  * Always requires both a learnerId AND a PIN. The PIN is verified against the learner's stored
  * scrypt hash before a learner session is minted. Returns `{ ok: false }` on a bad/missing PIN so
- * the gate can show its error state.
+ * the gate can show its error state. Repeated failures lock the learner out for a window.
  */
 export async function signInLearner(formData: FormData): Promise<{ ok: false; error: string } | void> {
   const learnerId = String(formData.get("learnerId") ?? formData.get("profileId") ?? "").trim();
@@ -121,32 +132,48 @@ export async function signInLearner(formData: FormData): Promise<{ ok: false; er
     });
     return { ok: false, error: "bad_pin" };
   }
+  const lockKey = pinLockKey(learnerId);
   const db = await getDb();
   const [row] = await db
     .select({ id: learners.id, pinHash: learners.pinHash, tenantId: learners.tenantId, firstName: learners.firstName })
     .from(learners)
     .where(eq(learners.id, learnerId));
 
+  // Brute-force lockout: once recent failures exceed the budget, stop BEFORE
+  // running scrypt and return a generic error regardless of PIN correctness, so
+  // an attacker can't tell when they hit the right PIN. (peek does not consume
+  // budget, so checking lockout never extends it.)
+  if (!peekRateLimit(lockKey, PIN_MAX_FAILS).ok) {
+    logEvent({ level: "warn", msg: "learner_pin_login_locked", learnerId, ...(row ? { tenantId: row.tenantId } : {}) });
+    if (row) await safeAuditPinFailure(db, row.tenantId, learnerId, "rate_limited");
+    return { ok: false, error: "locked" };
+  }
+
   // The client always receives the same generic `bad_pin` so the gate can't be
   // used to enumerate learner ids, but the server distinguishes the failure
   // modes. "learner not found" / "pin not set" are the usual root cause of the
   // "PIN provisioning worked but login fails" report (a provisioning/sync gap),
   // while "pin mismatch" is a real wrong-PIN attempt — telling them apart is
-  // what makes the live bug diagnosable from logs and the audit trail.
+  // what makes the live bug diagnosable from logs and the audit trail. Every
+  // failure consumes brute-force budget (hitRateLimit); a success clears it.
   if (!row) {
+    hitRateLimit(lockKey, PIN_MAX_FAILS, PIN_FAIL_WINDOW_MS);
     logEvent({ level: "warn", msg: "learner_pin_login_failed", reason: "learner_not_found", learnerId });
     return { ok: false, error: "bad_pin" };
   }
   if (row.pinHash == null) {
+    hitRateLimit(lockKey, PIN_MAX_FAILS, PIN_FAIL_WINDOW_MS);
     logEvent({ level: "warn", msg: "learner_pin_login_failed", reason: "pin_not_set", learnerId, tenantId: row.tenantId });
     await safeAuditPinFailure(db, row.tenantId, learnerId, "pin_not_set");
     return { ok: false, error: "bad_pin" };
   }
   if (!(await verifyPin(pin, row.pinHash))) {
+    hitRateLimit(lockKey, PIN_MAX_FAILS, PIN_FAIL_WINDOW_MS);
     logEvent({ level: "warn", msg: "learner_pin_login_failed", reason: "pin_mismatch", learnerId, tenantId: row.tenantId });
     await safeAuditPinFailure(db, row.tenantId, learnerId, "pin_mismatch");
     return { ok: false, error: "bad_pin" };
   }
+  clearRateLimit(lockKey); // successful auth drops accumulated failures
   logEvent({ level: "info", msg: "learner_pin_login_ok", learnerId, tenantId: row.tenantId });
   await setSession(row.id, "learner", { tenantId: row.tenantId, name: row.firstName });
   redirect("/learner");
