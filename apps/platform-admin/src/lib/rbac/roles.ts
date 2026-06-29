@@ -45,7 +45,7 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     overview: "read", "system-health": "manage", jobs: "manage", tenants: "manage", learners: "manage",
     billing: "manage", "collaboration-limits": "manage", security: "manage", "ai-governance": "manage",
     compliance: "manage", audit: "manage", "feature-flags": "manage", impersonation: "manage",
-    support: "manage", content: "manage", access: "manage",
+    support: "manage", content: "manage", access: "manage", emails: "manage",
   },
   devops: { overview: "read", "system-health": "manage", jobs: "manage", "feature-flags": "manage", "ai-governance": "read", audit: "read" },
   finance: { overview: "read", billing: "manage", "collaboration-limits": "manage", tenants: "read", compliance: "read" },
@@ -75,7 +75,7 @@ export const CAP_AREAS: { label: string; keys: string[] }[] = [
   { label: "Tenancy", keys: ["tenants", "learners", "collaboration-limits"] },
   { label: "Billing", keys: ["billing"] },
   { label: "Trust & safety", keys: ["security", "ai-governance", "compliance", "audit"] },
-  { label: "Platform ops", keys: ["system-health", "jobs", "feature-flags", "support", "content", "impersonation"] },
+  { label: "Platform ops", keys: ["system-health", "jobs", "feature-flags", "support", "content", "impersonation", "emails"] },
   { label: "Access", keys: ["access"] },
 ];
 
@@ -89,6 +89,7 @@ export const NAV_PERMISSION: Record<string, Permission> = {
   overview: Permission.PlatformRead,
   "system-health": Permission.PlatformRead,
   jobs: Permission.JobsManage,
+  emails: Permission.PlatformRead,
   tenants: Permission.TenantRead,
   learners: Permission.LearnerRead,
   billing: Permission.BillingRead,

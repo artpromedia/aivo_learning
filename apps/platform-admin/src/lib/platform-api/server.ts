@@ -8,7 +8,7 @@ import type {
   PlatformKpi, PlatformHealthRow, TenantRow, BillingRow, FeatureFlagRow, AuditRow,
   SecurityIncidentRow, JobRow, ComplianceRow, AiCostRow, SafetyIncidentRow,
   SupportTicketRow, ContentItemRow, ImpersonationRow, LearnerRow, OperatorRow,
-  SessionRow, ApiKeyRow, WebhookRow, IntegrationRow, NotificationPref,
+  SessionRow, ApiKeyRow, WebhookRow, IntegrationRow, NotificationPref, EmailEventRow,
 } from "./types";
 import type { PlatformNotification } from "@/components/shell/NotificationsMenu";
 
@@ -224,6 +224,32 @@ export const getAuditEvents = (): Promise<AuditRow[]> =>
     () => [
       { id: "a_1", occurredAt: "2026-06-26T09:00:00Z", actor: "ops@aivo", action: "tenant.suspend", target: "t_044", outcome: "success" },
       { id: "a_2", occurredAt: "2026-06-26T08:30:00Z", actor: "sec@aivo", action: "impersonation.start", target: "lr_991", outcome: "success" },
+    ]);
+
+// --- Email delivery (comms-svc outbox via admin-svc) ------------------------
+
+const EMAIL_STATUSES = ["pending", "sending", "sent", "failed", "dead_letter", "bounced", "complained"];
+
+export const getEmailEvents = (): Promise<EmailEventRow[]> =>
+  read("admin", "/api/admin-svc/settings/emails",
+    (w) => A(w, "emails", "items").map((r: any) => ({
+      id: str(r.id),
+      toEmail: str(r.toEmail ?? r.to, "—"),
+      subject: str(r.subject ?? r.templateAlias ?? r.tag, "—"),
+      template: str(r.templateAlias ?? r.sendKind ?? r.tag, "—"),
+      status: (EMAIL_STATUSES.includes(str(r.status).toLowerCase()) ? str(r.status).toLowerCase() : "pending") as EmailEventRow["status"],
+      attempt: num(r.attempt),
+      maxAttempts: num(r.maxAttempts),
+      lastError: str(r.lastError, ""),
+      providerMessageId: str(r.providerMessageId, ""),
+      createdAt: iso(r.createdAt),
+      sentAt: iso(r.sentAt),
+      failedAt: iso(r.failedAt),
+    })),
+    () => [
+      { id: "em_1", toEmail: "parent@example.com", subject: "parent_upgrade_request", template: "parent_upgrade_request", status: "failed", attempt: 6, maxAttempts: 6, lastError: "Postmark 422 — inactive recipient", providerMessageId: "", createdAt: "2026-06-28T06:00:00Z", sentAt: "", failedAt: "2026-06-28T06:05:00Z" },
+      { id: "em_2", toEmail: "teacher@example.com", subject: "collaboration_invite", template: "collaboration_invite", status: "sent", attempt: 1, maxAttempts: 6, lastError: "", providerMessageId: "pm_abc123", createdAt: "2026-06-28T05:00:00Z", sentAt: "2026-06-28T05:00:05Z", failedAt: "" },
+      { id: "em_3", toEmail: "newparent@example.com", subject: "district_admin_invite", template: "district_admin_invite", status: "pending", attempt: 0, maxAttempts: 6, lastError: "", providerMessageId: "", createdAt: "2026-06-28T07:00:00Z", sentAt: "", failedAt: "" },
     ]);
 
 // --- Security operations ----------------------------------------------------

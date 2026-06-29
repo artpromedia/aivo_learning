@@ -56,6 +56,13 @@ export const resolveIncident = (id: string, reason: string) =>
 export const runJob = (id: string, reason?: string) =>
   bffMutate("POST", `admin/api/admin-svc/jobs/${encodeURIComponent(id)}/run-now`, { reason });
 
+// --- Email delivery ---------------------------------------------------------
+// Re-queue a failed transactional email (comms-svc outbox). admin-svc flips it
+// back to `pending`; the comms drain worker re-attempts delivery. Audited
+// server-side as `email_retried`.
+export const resendEmail = (id: string) =>
+  bffMutate("POST", `admin/api/admin-svc/settings/emails/${encodeURIComponent(id)}/retry`, {});
+
 // --- Access (operators = identity-svc platform staff) -----------------------
 // Invite creates a managed-staff user (step-up gated server-side; emails a
 // temp credential). `name` is derived from the email local-part when omitted.

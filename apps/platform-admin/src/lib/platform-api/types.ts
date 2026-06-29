@@ -68,6 +68,21 @@ export interface AuditRow {
   outcome: "success" | "failure";
 }
 
+export interface EmailEventRow {
+  id: string;
+  toEmail: string;
+  subject: string;
+  template: string;
+  status: "pending" | "sending" | "sent" | "failed" | "dead_letter" | "bounced" | "complained";
+  attempt: number;
+  maxAttempts: number;
+  lastError: string;
+  providerMessageId: string;
+  createdAt: string;
+  sentAt: string;
+  failedAt: string;
+}
+
 export interface SecurityIncidentRow {
   id: string;
   severity: "low" | "medium" | "high" | "critical";
