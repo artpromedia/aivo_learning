@@ -136,6 +136,12 @@ export function SigninForm({ returnTo }: { returnTo?: string }) {
       )}
 
       <p className="mt-6 text-center text-sm text-muted">
+        {t("signin.noAccount")}{" "}
+        <Link href="/signup" className="font-extrabold text-primary hover:underline">
+          {t("signin.signup")}
+        </Link>
+      </p>
+      <p className="mt-2 text-center text-sm text-muted">
         <Link href="/signin/district" className="font-extrabold text-primary hover:underline">
           {t("signin.districtLink")}
         </Link>
