@@ -7,13 +7,11 @@ import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { Modal } from "@/components/primitives/Modal";
-import { Input, Label } from "@/components/primitives/Input";
-import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import Link from "next/link";
-import { UserPlus, ClipboardList } from "lucide-react";
+import { UserPlus } from "lucide-react";
 
 function masteryColor(pct: number) {
   if (pct >= 80) return "#10B981";
@@ -48,12 +46,6 @@ export default function TeacherStudentsPage() {
   );
   const [selected, setSelected] = React.useState<RosterStudent | null>(null);
   const selectedEnrollment = selected ? enrollmentById.get(selected.id) : undefined;
-  const [addOpen, setAddOpen] = React.useState(false);
-
-  const reloadAll = () => {
-    students.reload();
-    roster.reload();
-  };
 
   return (
     <div>
@@ -62,21 +54,12 @@ export default function TeacherStudentsPage() {
           <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
           <p className="mt-1 text-[15px] text-muted">{t("subtitle", { count: rows.length || 24 })}</p>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <Link
-            href="/teacher/learners/provision"
-            className="inline-flex items-center gap-2 rounded-xl border border-default bg-card px-4 py-2.5 text-[13.5px] font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <ClipboardList className="size-4" aria-hidden /> Provision with onboarding
-          </Link>
-          <button
-            type="button"
-            onClick={() => setAddOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-4 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-          >
-            <UserPlus className="size-4" aria-hidden /> Add student
-          </button>
-        </div>
+        <Link
+          href="/teacher/learners/provision"
+          className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-gradient-primary px-4 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        >
+          <UserPlus className="size-4" aria-hidden /> Add learner
+        </Link>
       </div>
 
       <div className="mt-4">
@@ -169,93 +152,6 @@ export default function TeacherStudentsPage() {
           </dl>
         )}
       </Modal>
-
-      <AddStudentModal open={addOpen} onClose={() => setAddOpen(false)} onAdded={reloadAll} />
     </div>
-  );
-}
-
-// Track 1 (district): a teacher adds a new student to their class and invites the parent.
-// One action → family-svc creates the learner (+ pending parent), enrolls it in the
-// teacher's classroom, and emails the parent an accept link.
-function AddStudentModal({ open, onClose, onAdded }: { open: boolean; onClose: () => void; onAdded: () => void }) {
-  const tc = useTranslations("common");
-  const { toast } = useToast();
-  const [name, setName] = React.useState("");
-  const [grade, setGrade] = React.useState("");
-  const [parentEmail, setParentEmail] = React.useState("");
-  const [saving, setSaving] = React.useState(false);
-
-  const close = () => {
-    setName("");
-    setGrade("");
-    setParentEmail("");
-    onClose();
-  };
-
-  const submit = async () => {
-    const email = parentEmail.trim();
-    if (!name.trim()) {
-      toast(tc("validation.required"), { tone: "error" });
-      return;
-    }
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      toast(tc("validation.email"), { tone: "error" });
-      return;
-    }
-    setSaving(true);
-    const r = await api.enrollLearner({ learnerName: name.trim(), gradeLevel: grade.trim() || undefined, parentEmail: email });
-    setSaving(false);
-    if (r.status === "success") {
-      toast(`${name.trim()} added — invite sent to ${email}.`, { tone: "success" });
-      onAdded();
-      close();
-    } else {
-      toast(tc("validation.saveFailed"), { tone: "error" });
-    }
-  };
-
-  return (
-    <Modal
-      open={open}
-      onClose={close}
-      title="Add a student"
-      description="Enroll a learner in your class and invite their parent to AIVO."
-      size="md"
-      footer={
-        <>
-          <button
-            type="button"
-            onClick={submit}
-            disabled={saving}
-            className="rounded-xl bg-gradient-primary px-5 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-          >
-            {saving ? tc("states.loading") : "Add & invite parent"}
-          </button>
-          <button
-            type="button"
-            onClick={close}
-            className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            {tc("actions.cancel")}
-          </button>
-        </>
-      }
-    >
-      <div className="flex flex-col gap-3.5">
-        <div>
-          <Label htmlFor="add-student-name">Student name</Label>
-          <Input id="add-student-name" type="text" placeholder="Robin Vega" value={name} onChange={(e) => setName(e.target.value)} />
-        </div>
-        <div>
-          <Label htmlFor="add-student-grade">Grade (optional)</Label>
-          <Input id="add-student-grade" type="text" placeholder="Grade 3" value={grade} onChange={(e) => setGrade(e.target.value)} />
-        </div>
-        <div>
-          <Label htmlFor="add-student-parent">Parent email</Label>
-          <Input id="add-student-parent" type="email" placeholder="parent@email.com" value={parentEmail} onChange={(e) => setParentEmail(e.target.value)} />
-        </div>
-      </div>
-    </Modal>
   );
 }

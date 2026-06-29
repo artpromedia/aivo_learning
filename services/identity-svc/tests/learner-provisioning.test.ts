@@ -200,7 +200,8 @@ test(
   async (t) => {
     if (SKIP) return t.skip("DATABASE_URL not set");
     const { app, db } = await setup();
-    const { tenants, schools, users, learners, learnerTeachers } = await import("@aivo/db");
+    const { tenants, schools, users, learners, learnerTeachers, classrooms, classroomEnrollments } =
+      await import("@aivo/db");
     const { signJWT } = await import("@aivo/security");
     const { eq, and } = await import("drizzle-orm");
     const stamp = `${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
@@ -253,6 +254,25 @@ test(
     assert.ok(link, "teacher linked to caseload");
     assert.equal(link.status, "ACCEPTED");
     assert.equal(link.source, "district");
+
+    // And enrolled into the teacher's classroom (parity with the quick-add path).
+    const [classroom] = await db
+      .select({ id: classrooms.id })
+      .from(classrooms)
+      .where(eq(classrooms.teacherId, teacher.id))
+      .limit(1);
+    assert.ok(classroom, "teacher classroom created");
+    const [enrollment] = await db
+      .select({ id: classroomEnrollments.id })
+      .from(classroomEnrollments)
+      .where(
+        and(
+          eq(classroomEnrollments.classroomId, classroom.id),
+          eq(classroomEnrollments.learnerId, learnerId),
+        ),
+      )
+      .limit(1);
+    assert.ok(enrollment, "learner enrolled in the teacher's classroom");
   },
 );
 

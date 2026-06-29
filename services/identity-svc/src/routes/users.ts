@@ -5,6 +5,8 @@ import {
   learners,
   tenants,
   schools,
+  classrooms,
+  classroomEnrollments,
   consentRecords,
   languageProfiles,
   learnerCaregivers,
@@ -716,6 +718,39 @@ export async function registerUserRoutes(app: FastifyInstance) {
               provisioning.teacher = { status: "linked", email: user.email };
             } catch (selfErr) {
               app.log.error({ err: selfErr, learnerId: learner.id }, "Teacher self-link failed");
+            }
+
+            // Also enroll into the teacher's classroom so classroom-scoped
+            // surfaces (gradebook-by-class, classroom quizzes, analytics) include
+            // the learner — parity with the lightweight "add student" enroll path.
+            if (schoolMeta?.id) {
+              try {
+                let [classroom] = await db
+                  .select({ id: classrooms.id })
+                  .from(classrooms)
+                  .where(eq(classrooms.teacherId, adminUserId))
+                  .limit(1);
+                if (!classroom) {
+                  [classroom] = await db
+                    .insert(classrooms)
+                    .values({
+                      schoolId: schoolMeta.id,
+                      name: "My Class",
+                      teacherId: adminUserId,
+                      gradeLevel: body.gradeLevel ?? null,
+                    } as any)
+                    .returning({ id: classrooms.id });
+                }
+                await db
+                  .insert(classroomEnrollments)
+                  .values({ classroomId: classroom.id, learnerId: learner.id } as any)
+                  .onConflictDoNothing();
+              } catch (enrollErr) {
+                app.log.error(
+                  { err: enrollErr, learnerId: learner.id },
+                  "Teacher classroom enrollment failed",
+                );
+              }
             }
           }
 
