@@ -119,12 +119,73 @@ async function fetchLearnersFromFamilySvc(actor: {
       age: 0,
       gradeBand: "",
       functioningLevel: 1,
-      status: "active",
+      status: "setup_needed",
       streakDays: 0,
       hasIep: false,
       guardianIds: [actor.id],
     };
   });
+}
+
+/**
+ * Provision the canonical learner in identity-svc (`aivo.learners`) so the rest of the platform —
+ * assessment-svc (adaptive baseline), family-svc (dashboard/IEP/activity) — can find it. The web
+ * BFF's local `aivo_web.learners` is dev/seed only; in production a learner created there is
+ * invisible to the services (baseline → 404 "Learner not found", family reads → 403). When
+ * IDENTITY_SVC_URL is configured we create it canonically and use the returned id everywhere.
+ * Returns null (→ caller falls back to the local insert) when identity-svc is unset/unreachable.
+ */
+async function provisionLearnerInIdentitySvc(
+  actor: { id: string; tenantId: string; role: string },
+  input: { firstName: string; grade: string },
+): Promise<Learner | "limit" | null> {
+  const base = serviceBaseUrl("identity");
+  if (!base) return null;
+  const session = await getSession();
+  if (!session) return null;
+  const token = session.accessToken ?? (await mintServiceToken(session));
+  if (!token) return null;
+  const url = buildUpstreamUrl(base, ["api", "users", "learners"], "");
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${token}`,
+        accept: "application/json",
+        "content-type": "application/json",
+        "x-aivo-user": actor.id,
+        "x-aivo-active-role": actor.role,
+      },
+      body: JSON.stringify({ name: input.firstName, gradeLevel: input.grade }),
+    });
+  } catch {
+    return null;
+  }
+  // Seat/plan limit reached — surface it, don't silently create an orphan local record.
+  if (res.status === 409) return "limit";
+  if (!res.ok) return null;
+  let wire: { learner?: { id: string; name?: string; gradeLevel?: string } };
+  try {
+    wire = (await res.json()) as { learner?: { id: string; name?: string; gradeLevel?: string } };
+  } catch {
+    return null;
+  }
+  const l = wire.learner;
+  if (!l?.id) return null;
+  const parts = (l.name ?? input.firstName).trim().split(/\s+/).filter(Boolean);
+  return {
+    id: l.id,
+    firstName: parts[0] || input.firstName,
+    lastName: parts.slice(1).join(" "),
+    age: gradeAge(l.gradeLevel ?? input.grade),
+    gradeBand: gradeBand(l.gradeLevel ?? input.grade),
+    functioningLevel: 1,
+    status: "setup_needed",
+    streakDays: 0,
+    hasIep: false,
+    guardianIds: [actor.id],
+  };
 }
 
 /** GET /api/parent/learners - signed-in parent's scoped learner roster. */
@@ -189,6 +250,15 @@ export async function POST(req: Request) {
     if (!firstName) return fail("INVALID_NAME", "A first name is required", 400);
 
     const grade = GRADE_FROM_BAND[String(body?.grade ?? "")] ?? "Grade 3";
+
+    // Full provisioning: when identity-svc is configured, the canonical learner lives in
+    // `aivo.learners` (what assessment-svc + family-svc read). Create it there so the baseline,
+    // dashboard, and IEP reads all resolve by the SAME id. Falls back to the local aivo_web
+    // record only when identity-svc is unconfigured/unreachable (dev/PGlite).
+    const provisioned = await provisionLearnerInIdentitySvc(auth.actor, { firstName, grade });
+    if (provisioned === "limit") return fail("LEARNER_LIMIT", "Your plan’s learner limit has been reached. Upgrade to add more.", 409);
+    if (provisioned) return ok(provisioned);
+
     const db = await getDb();
     const [row] = await db
       .insert(learners)

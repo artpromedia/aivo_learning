@@ -402,6 +402,8 @@
           "eyebrow": "Communication",
           "title": "How they share ideas.",
           "sub": "Knowing how your child communicates lets every activity meet them there.",
+          "infoLead": "Every voice is valid.",
+          "info": "We adapt activities to the way your child communicates — no method is better than another.",
           "say": "Knowing how your child communicates lets every activity meet them there.",
           "q": "How does your child communicate most often?"
         },
@@ -409,6 +411,8 @@
           "eyebrow": "Access",
           "title": "How they reach the screen.",
           "sub": "We adapt the controls so the activity tests understanding, not dexterity.",
+          "infoLead": "We remove barriers, not add them.",
+          "info": "Knowing how they reach the screen means controls adapt to understanding, not dexterity.",
           "say": "We adapt the controls so the activity tests understanding, not dexterity.",
           "q": "How do they interact with a device or screen?"
         },
@@ -416,6 +420,8 @@
           "eyebrow": "Responding",
           "title": "How they answer.",
           "sub": "We accept answers in the way that works for them.",
+          "infoLead": "We accept answers in any form.",
+          "info": "Tap, type, speak, or tell a partner — the activity measures understanding, not the method.",
           "say": "We accept answers in the way that works for them.",
           "q": "How do they prefer to respond or make choices?"
         },
@@ -423,6 +429,8 @@
           "eyebrow": "Background",
           "title": "What you’d like us to know.",
           "sub": "Documented background context — used to personalize supports, never to limit expectations.",
+          "infoLead": "Context, not a ceiling.",
+          "info": "Documented background helps personalize supports — it never sets a limit on what your child can do.",
           "say": "Documented background context — used to personalize supports, never to limit expectations.",
           "q": "Any diagnoses you’d like to share? (optional — it’s helpful background, never a label we apply)"
         },
@@ -430,6 +438,8 @@
           "eyebrow": "Supports",
           "title": "Who’s already helping.",
           "sub": "Knowing the team helps us complement, not duplicate, their work.",
+          "infoLead": "You’ve already built a team.",
+          "info": "This helps AIVO work alongside the people already supporting your child, not overlap them.",
           "say": "Knowing the team helps us complement, not duplicate, their work.",
           "q": "Are they getting any of these supports or therapies?"
         },
@@ -437,6 +447,8 @@
           "eyebrow": "Writing",
           "title": "How writing feels.",
           "sub": "A gut sense is perfect — we fine-tune from real work.",
+          "infoLead": "A gut sense is all we need.",
+          "info": "AIVO fine-tunes the real level from the first few activities — this is just a starting point.",
           "say": "A gut sense is perfect — we fine-tune from real work.",
           "q": "How does writing feel right now?"
         },
@@ -444,6 +456,8 @@
           "eyebrow": "Hands-on access",
           "title": "Using the materials.",
           "sub": "Hands-on support needs never imply anything about understanding.",
+          "infoLead": "Support needs and ability are separate.",
+          "info": "How much hands-on help they need to use materials tells us nothing about how much they understand.",
           "say": "Hands-on support needs never imply anything about understanding.",
           "q": "How much hands-on support do they need to use materials?"
         },
@@ -451,6 +465,8 @@
           "eyebrow": "Frustration",
           "title": "What makes it hard.",
           "sub": "Knowing the triggers lets us design calmer activities and recovery.",
+          "infoLead": "Every child has triggers.",
+          "info": "Knowing what tends to spark frustration lets us design calmer activities and recovery moments.",
           "say": "Knowing the triggers lets us design calmer activities and recovery.",
           "q": "What tends to lead to frustration?"
         },
@@ -458,6 +474,8 @@
           "eyebrow": "Supports that help",
           "title": "What already works.",
           "sub": "We carry forward what already helps.",
+          "infoLead": "We carry forward what works.",
+          "info": "Supports that already help in school or therapy can also help here — we'll keep them on by default.",
           "say": "We carry forward what already helps.",
           "q": "Which supports already help them?"
         },
@@ -465,6 +483,8 @@
           "eyebrow": "Pace",
           "title": "The right speed.",
           "sub": "We keep the pace comfortable and adjust as we learn.",
+          "infoLead": "There's no rush here.",
+          "info": "We start at the pace you choose and adjust as we learn more from how your child responds.",
           "say": "We keep the pace comfortable and adjust as we learn.",
           "q": "What learning pace feels best?"
         },
@@ -472,6 +492,8 @@
           "eyebrow": "Your priorities",
           "title": "What to watch.",
           "sub": "These guide what we look at — they’re questions to explore, not conclusions.",
+          "infoLead": "You know your child best.",
+          "info": "These are areas to explore together, not conclusions — you can update this anytime.",
           "say": "These guide what we look at — they’re questions to explore, not conclusions.",
           "q": "What would you most like us to keep an eye on?"
         }
