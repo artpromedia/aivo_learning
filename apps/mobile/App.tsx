@@ -58,6 +58,7 @@ import { Resources } from "@mobile/screens/Resources";
 import { Privacy } from "@mobile/screens/Privacy";
 import { TeacherIep } from "@mobile/screens/TeacherIep";
 import { Onboarding } from "@mobile/screens/Onboarding";
+import { ProvisionLearner } from "@mobile/screens/ProvisionLearner";
 import { Assessment } from "@mobile/screens/Assessment";
 import { BrainCloneWatch } from "@mobile/screens/BrainCloneWatch";
 
@@ -141,6 +142,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     role === "caregiver" && screen === "home" ? <CaregiverHome tablet={tablet} /> :
     role === "parent" && (screen === "home" || screen === "learners") ? <ParentHome tablet={tablet} /> :
     role === "parent" && screen === "reports" ? <ParentReports /> :
+    role === "teacher" && screen === "provision" ? <ProvisionLearner /> :
     role === "teacher" && (screen === "home" || screen === "students") ? <TeacherHome /> :
     role === "teacher" && screen === "gradebook" ? <TeacherGradebook /> :
     role === "teacher" && screen === "quizzes" ? <TeacherQuizzes /> :

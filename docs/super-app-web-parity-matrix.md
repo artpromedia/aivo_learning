@@ -102,15 +102,16 @@ mock) · ❌ Missing · ➖ N/A · 🔗 Backend shared via `@/lib/api`
 | Feature | Web | Super-app | Backend | Status |
 |---|---|---|---|---|
 | Caseload / roster | ✅ | ✅ `TeacherHome` | 🔗 | ✅ |
-| Provision learner | ✅ **wizard** (guardian onboarding + curriculum + classroom) | 🟡 `enrollLearner` (legacy quick-add) | 🔗 | 🟡 **divergent** |
+| Provision learner | ✅ **wizard** (guardian onboarding + curriculum + classroom) | ✅ `ProvisionLearner` (`api.provisionLearner` + live `previewCurriculum`) | 🔗 | ✅ |
 | Gradebook / IEP / quizzes / syllabus | ✅ | ✅ | 🔗 | ✅ |
 | Learner progress | ✅ | ✅ `LearnerDetail` | 🔗 | ✅ |
 | Invite parent / caregiver / therapist | ✅ | ❌ (no UI) | 🔗 | ❌ |
 | Assignments / calendar | ✅ | 🟡 `StandardPage` | 🔗 | 🟡 |
 
-**Teacher verdict: roster/gradebook parity; provisioning is behind web (uses the
-retired quick-enroll path, no guardian-assessment onboarding/curriculum), and
-collaborator invites are missing.**
+**Teacher verdict: roster/gradebook + provisioning parity (mobile now uses the
+same `api.provisionLearner` flow — guardian onboarding, curriculum, caseload &
+classroom — replacing the legacy quick-enroll); collaborator invites still
+missing (P1).**
 
 ## Therapist
 
@@ -133,10 +134,11 @@ invites missing.**
 1. **Invitation deep links** — `aivo://accept-invite?token=…` (+ universal/app
    links) → open the invite accept screen; fall back to web if app absent.
    (`mobile-deep-linking.md`)
-2. **Teacher provisioning parity** — replace mobile `enrollLearner` quick-add with
-   the same provisioning flow web uses (guardian onboarding + curriculum +
-   caseload/classroom), so a teacher-provisioned learner gets the guardian
-   assessment hand-off. Today `teacher/learners/provision` is a `StandardPage`.
+2. ✅ **DONE — Teacher provisioning parity** — mobile `teacher/learners/provision`
+   is now the real `ProvisionLearner` screen calling the shared
+   `api.provisionLearner` (guardian onboarding + curriculum + caseload &
+   classroom) with a live `previewCurriculum`; `TeacherHome` "Add learner" routes
+   to it and the legacy `enrollLearner` quick-add is retired (parity with web).
 3. **Role / learner-tenant switcher** — post-login switch for multi-role and
    multi-learner users (no sign-out round-trip).
 
