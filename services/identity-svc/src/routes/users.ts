@@ -313,6 +313,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
         "DISTRICT_ADMIN",
         "SCHOOL_ADMIN",
         "SPED_LEAD",
+        "TEACHER",
         "NONPROFIT_ADMIN",
         "FOUNDATION_ADMIN",
         "PLATFORM_ADMIN",
@@ -382,15 +383,28 @@ export async function registerUserRoutes(app: FastifyInstance) {
           guardianName =
             (typeof body.guardianName === "string" && body.guardianName.trim()) || guardianEmail;
 
-          // Validate the school belongs to the acting tenant (defence in depth).
-          if (typeof body.schoolId === "string" && body.schoolId) {
-            if (!isUuid(body.schoolId)) {
+          // Resolve the school. School admins / teachers provision into their own
+          // school, so default to the actor's school when the body omits one;
+          // district/platform admins choose explicitly. Either way the school is
+          // validated against the acting tenant (defence in depth).
+          let resolvedSchoolId: string | undefined =
+            typeof body.schoolId === "string" && body.schoolId ? body.schoolId : undefined;
+          if (!resolvedSchoolId && adminUserId) {
+            const [self] = await db
+              .select({ schoolId: users.schoolId })
+              .from(users)
+              .where(eq(users.id, adminUserId))
+              .limit(1);
+            resolvedSchoolId = (self?.schoolId as string | null) ?? undefined;
+          }
+          if (resolvedSchoolId) {
+            if (!isUuid(resolvedSchoolId)) {
               return reply.status(400).send({ error: "Invalid schoolId" });
             }
             const [school] = await db
               .select({ id: schools.id, name: schools.name, tenantId: schools.tenantId })
               .from(schools)
-              .where(eq(schools.id, body.schoolId))
+              .where(eq(schools.id, resolvedSchoolId))
               .limit(1);
             if (!school || school.tenantId !== tenantId) {
               return reply.status(400).send({ error: "School is not part of your organization" });
