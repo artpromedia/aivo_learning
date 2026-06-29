@@ -10,6 +10,8 @@ import { loginWithIdentity, type LoginSurface } from "./identity";
 import { getDb } from "@/server/db/client";
 import { learners } from "@/server/db/schema";
 import { normalizePin, verifyPin } from "@/server/core/learner-pin";
+import { logEvent } from "@/server/core/observability";
+import { appendAudit } from "@/server/core/audit";
 
 const IMPERSONATOR_COOKIE = "aivo_impersonator";
 
@@ -111,15 +113,70 @@ export async function signInWithRole(formData: FormData) {
 export async function signInLearner(formData: FormData): Promise<{ ok: false; error: string } | void> {
   const learnerId = String(formData.get("learnerId") ?? formData.get("profileId") ?? "").trim();
   const pin = normalizePin(formData.get("pin"));
-  if (!learnerId || !pin) return { ok: false, error: "bad_pin" };
+  if (!learnerId || !pin) {
+    logEvent({
+      level: "warn",
+      msg: "learner_pin_login_rejected",
+      reason: !learnerId ? "missing_learner_id" : "malformed_pin",
+    });
+    return { ok: false, error: "bad_pin" };
+  }
   const db = await getDb();
   const [row] = await db
     .select({ id: learners.id, pinHash: learners.pinHash, tenantId: learners.tenantId, firstName: learners.firstName })
     .from(learners)
     .where(eq(learners.id, learnerId));
-  if (!row || !(await verifyPin(pin, row.pinHash))) return { ok: false, error: "bad_pin" };
+
+  // The client always receives the same generic `bad_pin` so the gate can't be
+  // used to enumerate learner ids, but the server distinguishes the failure
+  // modes. "learner not found" / "pin not set" are the usual root cause of the
+  // "PIN provisioning worked but login fails" report (a provisioning/sync gap),
+  // while "pin mismatch" is a real wrong-PIN attempt — telling them apart is
+  // what makes the live bug diagnosable from logs and the audit trail.
+  if (!row) {
+    logEvent({ level: "warn", msg: "learner_pin_login_failed", reason: "learner_not_found", learnerId });
+    return { ok: false, error: "bad_pin" };
+  }
+  if (row.pinHash == null) {
+    logEvent({ level: "warn", msg: "learner_pin_login_failed", reason: "pin_not_set", learnerId, tenantId: row.tenantId });
+    await safeAuditPinFailure(db, row.tenantId, learnerId, "pin_not_set");
+    return { ok: false, error: "bad_pin" };
+  }
+  if (!(await verifyPin(pin, row.pinHash))) {
+    logEvent({ level: "warn", msg: "learner_pin_login_failed", reason: "pin_mismatch", learnerId, tenantId: row.tenantId });
+    await safeAuditPinFailure(db, row.tenantId, learnerId, "pin_mismatch");
+    return { ok: false, error: "bad_pin" };
+  }
+  logEvent({ level: "info", msg: "learner_pin_login_ok", learnerId, tenantId: row.tenantId });
   await setSession(row.id, "learner", { tenantId: row.tenantId, name: row.firstName });
   redirect("/learner");
+}
+
+/**
+ * Best-effort, never-throwing audit of a failed learner PIN login. Runs only
+ * when the learner row (and therefore the tenant) is known, so the event lands
+ * on the correct per-tenant hash chain. The PIN itself is never passed in, and
+ * `appendAudit` redacts any PII, so no secret can leak into the trail.
+ */
+async function safeAuditPinFailure(
+  db: Awaited<ReturnType<typeof getDb>>,
+  tenantId: string,
+  learnerId: string,
+  reason: string,
+): Promise<void> {
+  try {
+    await appendAudit(db, {
+      tenantId,
+      actorRole: "learner",
+      action: "learner_pin_login_failed",
+      resource: `learner/${learnerId}/pin`,
+      subjectId: learnerId,
+      outcome: "Blocked",
+      details: { reason },
+    });
+  } catch {
+    /* audit is best-effort on the unauthenticated login path — never block feedback */
+  }
 }
 
 export async function signOutAction() {
