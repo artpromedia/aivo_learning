@@ -69,6 +69,37 @@ export async function getLearnerProfile(id: string): Promise<Result<LearnerProfi
   }
 }
 
+// --- Curriculum mappings (jurisdictions) ------------------------------------
+// curriculum-svc owns the catalogue; admin-svc proxies authoring + reload.
+// PLATFORM_ADMIN-gated server-side; writes only persist/drive resolution when
+// curriculum-svc runs with CURRICULUM_PERSISTENCE=postgres (else 503).
+export interface CurriculumMappingInput {
+  id: string;
+  name: string;
+  country?: string;
+  region?: string;
+  state?: string;
+  zipCodes?: string[];
+}
+export const createCurriculumMapping = (input: CurriculumMappingInput) =>
+  bffMutate("POST", "admin/api/admin-svc/curriculum/jurisdictions", input);
+export const updateCurriculumMapping = (id: string, input: Omit<CurriculumMappingInput, "id">) =>
+  bffMutate("PATCH", `admin/api/admin-svc/curriculum/jurisdictions/${encodeURIComponent(id)}`, input);
+export const deleteCurriculumMapping = (id: string) =>
+  bffMutate("DELETE", `admin/api/admin-svc/curriculum/jurisdictions/${encodeURIComponent(id)}`);
+/** Dry-run: resolve a location to its district + governing framework. */
+export const previewJurisdiction = (input: {
+  country: string;
+  region?: string;
+  postalCode?: string;
+  districtId?: string;
+}) =>
+  bffMutate<{ districtId?: string; districtName?: string; frameworkCode?: string; frameworkName?: string }>(
+    "POST",
+    "admin/api/admin-svc/curriculum/jurisdictions/preview",
+    input,
+  );
+
 // --- Feature flags ----------------------------------------------------------
 export const toggleFlag = (key: string, on: boolean, reason: string) =>
   bffMutate("PATCH", `admin/api/admin-svc/feature-flags/${encodeURIComponent(key)}`, { enabled: on, reason });

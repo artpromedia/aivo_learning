@@ -9,6 +9,7 @@ import type {
   SecurityIncidentRow, JobRow, ComplianceRow, AiCostRow, SafetyIncidentRow,
   SupportTicketRow, ContentItemRow, ImpersonationRow, LearnerRow, OperatorRow,
   SessionRow, ApiKeyRow, WebhookRow, IntegrationRow, NotificationPref, EmailEventRow,
+  CurriculumMappingRow,
 } from "./types";
 import type { PlatformNotification } from "@/components/shell/NotificationsMenu";
 
@@ -187,6 +188,25 @@ export const getBillingRows = (): Promise<BillingRow[]> =>
     () => [
       { tenant: "Riverside USD", plan: "Enterprise", mrr: 41000, seats: 12400, status: "current" },
       { tenant: "Lakeside Charter", plan: "Growth", mrr: 5400, seats: 1800, status: "past_due" },
+    ]);
+
+// --- Curriculum mappings (jurisdictions) ------------------------------------
+
+export const getCurriculumMappings = (): Promise<CurriculumMappingRow[]> =>
+  read("admin", "/api/admin-svc/curriculum/jurisdictions",
+    (w) => A(w, "districts", "items").map((r: any) => ({
+      id: str(r.id),
+      name: str(r.name, "—"),
+      country: str(r.country, "US"),
+      region: str(r.region, ""),
+      state: str(r.state, ""),
+      zipCodes: Array.isArray(r.zipCodes) ? r.zipCodes.map(String) : [],
+      frameworkCode: str(r.frameworkCode, ""),
+      frameworkName: str(r.frameworkName, ""),
+    })),
+    () => [
+      { id: "us-ca-riverside", name: "Riverside USD", country: "US", region: "CA", state: "CA", zipCodes: ["92501", "92503"], frameworkCode: "US-CCSS", frameworkName: "Common Core State Standards" },
+      { id: "ke-nairobi", name: "Nairobi County", country: "KE", region: "Nairobi", state: "", zipCodes: [], frameworkCode: "KE-CBC", frameworkName: "Competency-Based Curriculum" },
     ]);
 
 // --- Feature flags ----------------------------------------------------------

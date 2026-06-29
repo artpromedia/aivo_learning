@@ -18,6 +18,8 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
 from curriculum_svc.auth import Principal, require_service_or_user
+from curriculum_svc.catalogue import get_catalogue
+from curriculum_svc.frameworks import get_framework
 from curriculum_svc.store import get_store, store_enabled
 
 logger = logging.getLogger("curriculum-svc.authoring")
@@ -120,6 +122,49 @@ def _validate_pack_references(store, pack: PackIn) -> None:
 
 
 # ── Districts ─────────────────────────────────────────────────────────
+
+
+class DistrictListItem(BaseModel):
+    id: str
+    name: str
+    state: str
+    country: str
+    region: str | None = None
+    zipCodes: list[str]
+    frameworkCode: str
+    frameworkName: str
+
+
+class DistrictListResult(BaseModel):
+    districts: list[DistrictListItem]
+
+
+@router.get("/admin/districts", response_model=DistrictListResult)
+def list_districts(_principal: Principal = Depends(require_admin)) -> DistrictListResult:
+    """List every district / jurisdiction mapping (admin console read model).
+
+    Readable in any persistence mode — snapshot mode lists the bundled
+    catalogue; memory/postgres list the live store. Each row carries the
+    governing framework resolved from its country so the console can show
+    which standards a region maps to.
+    """
+    cat = get_catalogue()
+    items: list[DistrictListItem] = []
+    for d in cat.list_districts():
+        framework = get_framework(d.country)
+        items.append(
+            DistrictListItem(
+                id=d.id,
+                name=d.name,
+                state=d.state,
+                country=d.country,
+                region=d.region,
+                zipCodes=list(d.zip_codes),
+                frameworkCode=framework.standards_code if framework else "",
+                frameworkName=framework.framework if framework else "",
+            )
+        )
+    return DistrictListResult(districts=items)
 
 
 @router.put("/admin/districts/{district_id}", response_model=WriteResult)

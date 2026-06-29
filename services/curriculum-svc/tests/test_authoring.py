@@ -107,6 +107,30 @@ def test_update_then_delete_skill():
     assert client.delete("/api/curriculum/admin/skills/x.skill.1", headers=SERVICE).status_code == 404
 
 
+# ── List (admin console read model) ───────────────────────────────────
+
+
+def test_admin_list_districts_includes_created_with_framework():
+    client.post(
+        "/api/curriculum/admin/districts",
+        headers=SERVICE,
+        json={"id": "ke-nairobi", "name": "Nairobi County", "country": "KE", "region": "Nairobi"},
+    )
+    r = client.get("/api/curriculum/admin/districts", headers=SERVICE)
+    assert r.status_code == 200
+    districts = r.json()["districts"]
+    row = next((d for d in districts if d["id"] == "ke-nairobi"), None)
+    assert row is not None
+    assert row["country"] == "KE"
+    assert row["region"] == "Nairobi"
+    # Framework is resolved from the country so the console shows the standards.
+    assert row["frameworkCode"]
+
+
+def test_admin_list_districts_requires_auth():
+    assert client.get("/api/curriculum/admin/districts").status_code == 401
+
+
 # ── RBAC ──────────────────────────────────────────────────────────────
 
 

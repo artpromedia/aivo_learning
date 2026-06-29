@@ -28,6 +28,7 @@ import { registerAuditVerifyRoutes } from "./routes/audit-verify.js";
 import { registerSearchRoutes } from "./routes/search.js";
 import { registerLeadRoutes } from "./routes/leads.js";
 import { registerBillingCouponRoutes } from "./routes/billing-coupons.js";
+import { registerCurriculumMappingRoutes } from "./routes/curriculum-mappings.js";
 import { registerCollaborationLimitRoutes } from "./routes/collaboration-limits.js";
 import { registerModerationRoutes } from "./routes/moderation.js";
 import { registerComplianceRoutes } from "./routes/compliance.js";
@@ -121,6 +122,7 @@ export async function buildApp(
     registerSearchRoutes(platform, db);
     registerLeadRoutes(platform, db);
     registerBillingCouponRoutes(platform, db);
+    registerCurriculumMappingRoutes(platform, db);
     registerCollaborationLimitRoutes(platform, db);
     registerModerationRoutes(platform, db);
     registerComplianceRoutes(platform, db);

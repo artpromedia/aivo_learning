@@ -46,6 +46,7 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     billing: "manage", subscriptions: "manage", "collaboration-limits": "manage", security: "manage", "ai-governance": "manage",
     compliance: "manage", audit: "manage", "feature-flags": "manage", impersonation: "manage",
     support: "manage", content: "manage", access: "manage", emails: "manage", pilots: "manage",
+    "curriculum-mappings": "manage",
   },
   devops: { overview: "read", "system-health": "manage", jobs: "manage", "feature-flags": "manage", "ai-governance": "read", audit: "read" },
   finance: { overview: "read", billing: "manage", subscriptions: "manage", "collaboration-limits": "manage", tenants: "read", compliance: "read" },
@@ -75,7 +76,7 @@ export const CAP_AREAS: { label: string; keys: string[] }[] = [
   { label: "Tenancy", keys: ["tenants", "pilots", "learners", "collaboration-limits"] },
   { label: "Billing", keys: ["billing", "subscriptions"] },
   { label: "Trust & safety", keys: ["security", "ai-governance", "compliance", "audit"] },
-  { label: "Platform ops", keys: ["system-health", "jobs", "feature-flags", "support", "content", "impersonation", "emails"] },
+  { label: "Platform ops", keys: ["system-health", "jobs", "feature-flags", "support", "content", "curriculum-mappings", "impersonation", "emails"] },
   { label: "Access", keys: ["access"] },
 ];
 
@@ -104,6 +105,7 @@ export const NAV_PERMISSION: Record<string, Permission> = {
   impersonation: Permission.PlatformRead,
   support: Permission.SupportRead,
   content: Permission.ContentManage,
+  "curriculum-mappings": Permission.ContentManage,
   access: Permission.UserRead,
   settings: Permission.PlatformRead,
 };

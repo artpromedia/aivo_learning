@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Building2, GraduationCap, UserCog, CreditCard, Flag, ShieldAlert,
   ScrollText, BrainCircuit, Activity, ListChecks, ClipboardCheck, LifeBuoy, BookOpen,
-  SlidersHorizontal, KeyRound, Settings2, Mail, Rocket, ReceiptText, type LucideIcon,
+  SlidersHorizontal, KeyRound, Settings2, Mail, Rocket, ReceiptText, MapPinned, type LucideIcon,
 } from "lucide-react";
 
 /**
@@ -57,6 +57,7 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
       { navKey: "impersonation", label: "Impersonation", href: "/platform/impersonation", icon: UserCog },
       { navKey: "support", label: "Support", href: "/platform/support", icon: LifeBuoy },
       { navKey: "content", label: "Global content", href: "/platform/content", icon: BookOpen },
+      { navKey: "curriculum-mappings", label: "Curriculum mappings", href: "/platform/curriculum-mappings", icon: MapPinned },
       { navKey: "emails", label: "Email delivery", href: "/platform/emails", icon: Mail },
     ],
   },

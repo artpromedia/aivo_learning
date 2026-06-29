@@ -83,6 +83,22 @@ export interface EmailEventRow {
   failedAt: string;
 }
 
+/**
+ * A curriculum mapping = a jurisdiction/district entry that routes a location
+ * (country + region/zip) to its governing standards framework. Owned by
+ * curriculum-svc; surfaced read-only here plus PLATFORM_ADMIN authoring.
+ */
+export interface CurriculumMappingRow {
+  id: string;
+  name: string;
+  country: string;
+  region: string;
+  state: string;
+  zipCodes: string[];
+  frameworkCode: string;
+  frameworkName: string;
+}
+
 export interface SecurityIncidentRow {
   id: string;
   severity: "low" | "medium" | "high" | "critical";
