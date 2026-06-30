@@ -33,11 +33,20 @@ export async function mintServiceToken(session: SessionData): Promise<string | n
   if (!key) return null;
   const tenantId = session.tenantId;
   if (!tenantId) return null;
+  // identity-svc stores roles as the UPPERCASE `user_role` enum, and every REAL
+  // access token it mints carries the uppercase role claim (e.g. DISTRICT_ADMIN).
+  // The web session normalises roles to lowercase for its own UI. This stand-in
+  // token must mirror identity-svc EXACTLY, so re-uppercase the role — otherwise
+  // role guards that match the canonical enum (e.g. identity-svc
+  // `requireDistrictAdmin`, which admits only DISTRICT_ADMIN/PLATFORM_ADMIN)
+  // reject the stand-in with a 403 the moment the real 15m token expires and the
+  // BFF falls back to minting this one. Lowercase `district_admin` !== enum.
+  const role = session.role.toUpperCase();
   return new jose.SignJWT({
     sub: session.userId,
     tenantId,
-    role: session.role,
-    availableRoles: [session.role],
+    role,
+    availableRoles: [role],
     // Email is required by the email-keyed collaboration endpoints (accept-invite,
     // pending-invites): family-svc matches a pending teacher/caregiver/therapist invite
     // to the signed-in user by email. Mirrors @aivo/security's optional `email` claim.
