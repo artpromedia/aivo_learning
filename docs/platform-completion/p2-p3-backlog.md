@@ -3,15 +3,15 @@
 _Regenerated from the live release-gate output (`.sweep/findings-*.json`).
 Machine-readable list: [`p2-p3-backlog.json`](./p2-p3-backlog.json)._
 
-**Current totals: 149 P2 · 6 P3** (down from 292 P2 at sweep start). Regenerate
-with `pnpm release:gate`.
+**Current totals: 109 P2 · 0 P3** (down from 292 P2 / 6 P3 at sweep start; i18n
+long-tail merge in progress further reduces this). Regenerate with `pnpm release:gate`.
 
 | Theme (gate) | Count | Sev | Status |
 |---|---|---|---|
-| Mobile↔web read parity (`mobile:parity:strict`) | 132 | P2 | open — needs per-screen UX work |
-| i18n long-tail (`i18n:audit`) | 11 | P2 | open — Crowdin MT pipeline |
-| Built-but-unwired surfaces (`prod:gaps`) | 6 | P2 | open — product/IA decision |
-| Reserved feature flags (`feature-flag:audit`) | 6 | P3 | open — planned features |
+| Mobile↔web read parity (`mobile:parity:strict`) | 95 | P2 | partially fixed (132→95); rest is structural IA — see B2 |
+| i18n long-tail (`i18n:audit`) | 11 | P2 | translation pass in progress (agent-translate) |
+| Built-but-unwired surfaces (`prod:gaps`) | 3 | P2 | open — 3 admin compliance/trust consoles |
+| Reserved feature flags (`feature-flag:audit`) | 0 | P3 | ✅ recorded as justified exceptions |
 
 ## Resolved this sweep (were open tickets)
 
@@ -28,15 +28,28 @@ with `pnpm release:gate`.
 
 ---
 
-## B2 — Web↔mobile read divergence (`mobile:parity:strict`, 132 P2) — OPEN
+## B2 — Web↔mobile read divergence (`mobile:parity:strict`, 132 → 95 P2) — PARTIAL
 
-**Impact:** A mobile screen and its web counterpart fetch different data.
-**Why not auto-fixed:** the gate flags any read-shaped `api.*` the mobile screen
-doesn't call; making the screen call a read it doesn't *render* passes the gate
-without delivering parity (gate-gaming). Real fixes are per-screen.
-**Fix:** per persona (caregiver, teacher, therapist, parent), for each flagged
-screen decide what it should display, then fetch + render + add loading/empty/
-error states to match web. One PR per persona; done when that persona's count → 0.
+**Done this sweep (real, not gate-gaming):**
+- Fixed a gate modeling bug: a mobile screen that consolidates several web routes
+  (e.g. CaregiverHome ↔ /caregiver + /caregiver/learners) was compared against
+  each route in isolation, so it could never satisfy both. Now compared against
+  the UNION of all its routes' reads (132 → 116).
+- Brought **CaregiverHome** to real rendered parity — homework / sessions / IEP
+  goals / reports summary cards + notification status, all fetched and displayed.
+- Exempted two structural platform patterns in `ALLOW_API_DIVERGENCE`:
+  `listLearnersForParent` (mobile's active-learner PICKER; web uses URL routing)
+  and `listAccountSessions` (mobile security screen) (116 → 95).
+
+**Remaining 95 — predominantly structural IA divergence, not data gaps:**
+The bulk are cross-cutting context reads (mastery / IEP / homework) that web's
+shared page layout fetches on every page, but mobile's focused screens
+legitimately don't replicate (e.g. a mobile Notifications or Sessions screen
+shouldn't re-fetch mastery/IEP), plus the roster→detail split (ParentHome is a
+roster; per-learner reads live on LearnerDetail). **Fix:** per-screen IA review —
+for each finding decide render (real gap, e.g. notification-prefs on the
+Notifications screen) vs. exempt (structural). Do NOT mass-add fetches; that
+gate-games without delivering parity.
 
 ## B5-residual — i18n apps/web long-tail (`i18n:audit`, 11 P2) — OPEN
 
