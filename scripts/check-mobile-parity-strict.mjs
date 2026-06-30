@@ -86,6 +86,16 @@ const ALLOW_API_DIVERGENCE = new Set([
   // listAssignments is a teacher-only web table not yet ported to mobile;
   // see WIRING_PLAN.md for the mobile teacher assignments roadmap.
   "api.listAssignments",
+  // Mobile navigation pattern, not a content read: every mobile parent/caregiver
+  // screen fetches the learner list to drive the in-screen active-learner PICKER
+  // (the phone UX has no URL routing). The web equivalents receive the active
+  // learner from the route (/parent/learners/[learnerId]) and so never call this
+  // directly. The divergence is structural (router vs. picker), not data parity.
+  "api.listLearnersForParent",
+  // Mobile-only account security surface: the phone Settings screen lists active
+  // sessions/devices so a user can sign out remotely. The web settings page
+  // manages this through a separate security route, not this read.
+  "api.listAccountSessions",
 ]);
 
 // ---------------------------------------------------------------------------
