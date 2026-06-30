@@ -16,6 +16,7 @@ import {
   districtAdminInvites,
   schools,
   adminAuditLog,
+  tenantMemberships,
 } from "@aivo/db";
 import {
   evaluatePassword,
@@ -34,7 +35,7 @@ import {
   looksLikeRecoveryCode,
   type MfaChallengeJWT,
 } from "@aivo/security";
-import { eq, and, sql, lt, isNull } from "drizzle-orm";
+import { eq, and, sql, lt, isNull, inArray } from "drizzle-orm";
 import crypto from "crypto";
 import argon2 from "argon2";
 import QRCode from "qrcode";
@@ -43,6 +44,7 @@ import { setSurfaceCookie, clearSurfaceCookie } from "../lib/surface-cookie.js";
 import { loadAvailableRoles } from "../lib/available-roles.js";
 import { permissionsForCurrentRole } from "../lib/permissions.js";
 import { loadSchoolAssignments } from "../lib/school-assignments.js";
+import { resolveSwitchRole, buildWorkspaces } from "../lib/workspace-membership.js";
 import {
   isInternalRole,
   refreshTtlMs,
@@ -2543,6 +2545,173 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       });
 
       return { success: true };
+    },
+  );
+
+  // ---- Multi-workspace membership: list the caller's workspaces + switch ----
+  //
+  // An admin's home tenant is `users.tenant_id`; any EXTRA tenants they may
+  // operate in are `tenant_memberships` rows (DISTRICT-ADMIN multi-tenant
+  // switching). The memberships read returns home + active grants so a
+  // single-tenant admin gets exactly one workspace (no switcher). Switching
+  // re-scopes the access token to the target tenant, authorized SERVER-SIDE
+  // against this table — a client can never widen its own scope.
+  const clientIpOf = (req: import("fastify").FastifyRequest): string | null =>
+    req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
+  const userAgentOf = (req: import("fastify").FastifyRequest): string | null =>
+    (req.headers["user-agent"] as string) || null;
+
+  app.get("/api/auth/memberships", { schema: { tags: ["Auth"] } }, async (req, reply) => {
+    const auth = req.headers.authorization;
+    if (!auth?.startsWith("Bearer ")) return reply.status(401).send({ error: "Missing authorization" });
+    let payload: any;
+    try {
+      payload = await verifyJWT(auth.slice(7));
+    } catch {
+      return reply.status(401).send({ error: "Invalid token" });
+    }
+    // An impersonation token reflects the SUBJECT, not the admin — never use it
+    // to enumerate (or switch) workspaces.
+    if (payload.imp === true) {
+      return reply.status(403).send({ error: "Not available while viewing as another user" });
+    }
+    const db = (app as any).db;
+
+    const [homeUser] = await db
+      .select({ tenantId: users.tenantId, role: users.role })
+      .from(users)
+      .where(eq(users.id, payload.sub))
+      .limit(1);
+    const membershipRows = await db
+      .select({ tenantId: tenantMemberships.tenantId, role: tenantMemberships.role })
+      .from(tenantMemberships)
+      .where(and(eq(tenantMemberships.userId, payload.sub), eq(tenantMemberships.status, "active")));
+
+    const homeTenantId: string | null = homeUser?.tenantId ?? payload.tenantId ?? null;
+    const ids = [
+      ...new Set(
+        [homeTenantId, ...(membershipRows as Array<{ tenantId: string }>).map((m) => m.tenantId)].filter(
+          (x): x is string => !!x,
+        ),
+      ),
+    ];
+    if (ids.length === 0) return { workspaces: [] };
+    const tRows = await db
+      .select({ id: tenants.id, name: tenants.name, type: tenants.type, status: tenants.status })
+      .from(tenants)
+      .where(inArray(tenants.id, ids));
+
+    return {
+      workspaces: buildWorkspaces({
+        homeTenantId,
+        homeRole: homeUser?.role ?? payload.role,
+        memberships: membershipRows as Array<{ tenantId: string; role: string }>,
+        tenants: tRows as Array<{ id: string; name: string; type: string; status: string | null }>,
+        currentTenantId: payload.tenantId ?? homeTenantId,
+      }),
+    };
+  });
+
+  app.post<{ Body: { tenantId?: string } }>(
+    "/api/auth/switch-workspace",
+    { schema: { tags: ["Auth"] } },
+    async (req, reply) => {
+      const auth = req.headers.authorization;
+      if (!auth?.startsWith("Bearer ")) return reply.status(401).send({ error: "Missing authorization" });
+      let payload: any;
+      try {
+        payload = await verifyJWT(auth.slice(7));
+      } catch {
+        return reply.status(401).send({ error: "Invalid token" });
+      }
+      if (payload.imp === true) {
+        return reply.status(403).send({ error: "Cannot switch workspace while viewing as another user" });
+      }
+      const targetTenantId = req.body?.tenantId;
+      if (!targetTenantId) return reply.status(400).send({ error: "tenantId is required" });
+      const db = (app as any).db;
+
+      const [user] = await db
+        .select({
+          id: users.id,
+          tenantId: users.tenantId,
+          role: users.role,
+          email: users.email,
+          name: users.name,
+          schoolId: users.schoolId,
+        })
+        .from(users)
+        .where(eq(users.id, payload.sub))
+        .limit(1);
+      if (!user) return reply.status(401).send({ error: "User not found" });
+
+      // Authorize the target SERVER-SIDE. The only tenants a user may switch
+      // into are their home tenant or a tenant where they hold an ACTIVE
+      // membership row — the token's tenantId is never trusted as authority.
+      const [membership] =
+        targetTenantId === user.tenantId
+          ? [null]
+          : await db
+              .select({ tenantId: tenantMemberships.tenantId, role: tenantMemberships.role, status: tenantMemberships.status })
+              .from(tenantMemberships)
+              .where(and(eq(tenantMemberships.userId, user.id), eq(tenantMemberships.tenantId, targetTenantId)))
+              .limit(1);
+      const decision = resolveSwitchRole({
+        homeTenantId: user.tenantId,
+        homeRole: user.role,
+        targetTenantId,
+        membership: (membership as { tenantId: string; role: string; status: string } | null) ?? null,
+      });
+      if (!decision.ok) {
+        await appendAudit(db, "audit_events", auditEvents, {
+          tenantId: payload.tenantId || null,
+          userId: user.id,
+          eventType: "WORKSPACE_SWITCH_DENIED",
+          resourceType: "tenant",
+          resourceId: targetTenantId,
+          details: { reason: decision.reason },
+          ipAddress: clientIpOf(req),
+          userAgent: userAgentOf(req),
+        });
+        return reply.status(403).send({ error: "No active membership for the requested workspace" });
+      }
+      const targetRole = decision.role;
+
+      const [tenant] = await db
+        .select({ id: tenants.id, name: tenants.name, status: tenants.status })
+        .from(tenants)
+        .where(eq(tenants.id, targetTenantId))
+        .limit(1);
+      if (!tenant) return reply.status(404).send({ error: "Workspace not found" });
+      if (tenant.status && tenant.status !== "active") {
+        return reply.status(403).send({ error: "Workspace is not active" });
+      }
+
+      // Mint a fresh access token scoped to the TARGET tenant + the role held
+      // there. The `schoolId` pin only applies in the home tenant, so it is
+      // dropped when switching away — the claims builder re-derives school
+      // scope (availableSchoolIds) for the new tenant.
+      const token = await mintAccessToken(db, {
+        id: user.id,
+        tenantId: targetTenantId,
+        role: targetRole,
+        email: user.email,
+        name: user.name,
+        schoolId: targetTenantId === user.tenantId ? user.schoolId : null,
+      });
+
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: targetTenantId,
+        userId: user.id,
+        eventType: "WORKSPACE_SWITCH",
+        resourceType: "tenant",
+        resourceId: targetTenantId,
+        details: { fromTenantId: payload.tenantId ?? null, role: targetRole },
+        ipAddress: clientIpOf(req),
+        userAgent: userAgentOf(req),
+      });
+
+      return { token, tenant: { id: tenant.id, name: tenant.name, role: targetRole } };
     },
   );
 

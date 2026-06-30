@@ -1523,6 +1523,68 @@ export const getDistrictSettings = () =>
     identityBackendUnavailable,
   );
 
+// ---------- Workspace membership (multi-tenant admin switching) ----------
+// An admin's home tenant plus any EXTRA tenants they hold an active membership
+// in. Scoped to the authenticated user by identity-svc; this is NOT the
+// platform-wide tenant directory (that is a platform-only endpoint).
+export interface Workspace {
+  tenantId: string;
+  tenantName: string;
+  type: string;
+  /** The role the user holds in this workspace (may differ per workspace). */
+  role: string;
+  /** True for the workspace the current session is scoped to. */
+  current: boolean;
+}
+
+/**
+ * The caller's workspaces (home tenant + active extra memberships). Drives the
+ * account-menu switcher; a single-tenant admin gets exactly one entry, so the
+ * switcher stays hidden.
+ */
+export const getMyWorkspaces = () =>
+  viaService<{ workspaces?: Workspace[] }, Workspace[]>(
+    "identity",
+    `/api/auth/memberships`,
+    (w) => (Array.isArray(w?.workspaces) ? w.workspaces : []),
+    identityBackendUnavailable,
+  );
+
+/**
+ * Re-scope the session to another workspace. Calls the Next route (not the BFF)
+ * because the privileged work — verifying the membership server-side, minting a
+ * token scoped to the target tenant, and swapping the httpOnly session cookie —
+ * must happen on the server. Returns the new tenant on success.
+ */
+export const switchWorkspace = async (
+  tenantId: string,
+): Promise<Result<{ id: string; name: string; role: string }>> => {
+  let res: Response;
+  try {
+    res = await fetch("/api/auth/switch-workspace", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ tenantId }),
+    });
+  } catch {
+    return { status: "error", error: { code: "NETWORK", message: "Could not switch workspace.", ref: "AIVO-WS-NET" } };
+  }
+  const body = (await res.json().catch(() => null)) as
+    | { status?: string; data?: { id: string; name: string; role: string }; error?: { code?: string; message?: string; ref?: string } }
+    | null;
+  if (!res.ok || body?.status !== "success" || !body.data) {
+    return {
+      status: "error",
+      error: {
+        code: body?.error?.code ?? "SWITCH_FAILED",
+        message: body?.error?.message ?? "Could not switch workspace.",
+        ref: body?.error?.ref ?? "AIVO-WS-ERR",
+      },
+    };
+  }
+  return { status: "success", data: body.data };
+};
+
 // ----------------------------------------------------------------------
 // School-admin / SPED-lead assignment management (ADMIN-SCOPE-001 / Inc 28).
 // District-scoped CRUD over the durable `school_admin_assignments` table.

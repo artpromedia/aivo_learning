@@ -64,24 +64,27 @@ production paths (`pnpm prod:no-demo` passes), RBAC enforced server-side
 | District settings | `/admin/district/settings` | `GET /api/district/settings` | Complete |
 | Assisted access ("View as") | shared admin shell | `ImpersonationBanner` + identity-svc impersonation; audited, reversible | Complete (see `docs/admin-review/`) |
 
+## Multi-workspace admin switching (implemented end-to-end)
+
+An admin who legitimately operates more than one organization (e.g. an NGO
+coordinator running two sponsored programs, or shared-services staff covering
+several districts) can now switch workspaces. This was the one item previously
+called out as a backend constraint; it is now built across the full stack:
+
+| Layer | Change |
+|---|---|
+| Schema | New `tenant_memberships` join table (`packages/db/src/schema/tenant-memberships.ts`) + idempotent migration `drizzle/0140_tenant_memberships.sql` (journaled). A user's home tenant stays `users.tenant_id`; this table holds the EXTRA active grants. |
+| Backend | `GET /api/auth/memberships` (lists the caller's home + active workspaces, scoped to the user) and `POST /api/auth/switch-workspace` (authorizes the move SERVER-SIDE against the table, mints a token scoped to the target tenant + the role held there, audits). Core decisions are pure (`lib/workspace-membership.ts`). |
+| Security | The switch is authorized only for the home tenant or an `active` membership row; a `suspended`/`revoked`/absent membership is denied; the client's token tenant is never trusted as authority; impersonation tokens cannot enumerate or switch; the target tenant must be `active`. Every switch + denial is audit-logged (`WORKSPACE_SWITCH` / `WORKSPACE_SWITCH_DENIED`). |
+| Web | `getMyWorkspaces()` / `switchWorkspace()` client; a Next route (`/api/auth/switch-workspace`) that re-scopes the httpOnly session cookie (role/tenant/token/permissions) without an impersonator snapshot; the `AdminAccountMenu` shows a real switcher **only when the caller has >1 membership** and re-enters `/admin` (role-aware) after a switch. |
+| Tests | Pure unit tests for the authorization rule + list assembly (`tests/workspace-membership.test.ts`, 11 cases, run without a DB). |
+
+A single-tenant admin (the common case) sees exactly one workspace and no
+switcher, identical to before.
+
 ## Known limitations (true external/backend constraints, not unfinished UI)
 
-1. **Multi-district workspace switcher.** This is a single-tenant-per-user data
-   model: `users.tenantId` is one column and there is **no** membership join
-   table (`packages/db/src/schema/users.ts`). A user — including a district admin
-   — belongs to exactly one tenant; the `school_admin_assignments` table only
-   maps a user to multiple *schools within* their district. The account menu
-   therefore shows one workspace, which is correct for every admin today. True
-   multi-district membership is not a "one endpoint" add: it requires a new
-   user↔tenant membership table + migration, identity-svc login/session changes
-   to enumerate memberships, and **JWT re-scoping on switch** (the access token
-   carries a single `tenantId`, so selecting another workspace must mint a new
-   token for that tenant) — i.e. a change to the auth security boundary. That is
-   a deliberate product/auth decision, scoped separately and not implemented here
-   precisely because it cannot be added safely without the full auth flow. The
-   removed switcher was platform-scoped/cross-tenant — never a valid customer
-   feature.
-2. **District overview 500 (deployed).** Reproduced only against deployed `main`;
+1. **District overview 500 (deployed).** Reproduced only against deployed `main`;
    the rewritten handler on this branch is null-safe for empty districts. If a
    500 recurs in an environment, capture the admin-svc log line — `viaService`
    returns a `ref` (`AIVO-…`) on the client error envelope for correlation.

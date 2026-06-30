@@ -967,6 +967,13 @@
       "when": 1786151200000,
       "tag": "0139_invite_learner_link",
       "breakpoints": true
+    },
+    {
+      "idx": 136,
+      "version": "7",
+      "when": 1786151300000,
+      "tag": "0140_tenant_memberships",
+      "breakpoints": true
     }
   ]
 }

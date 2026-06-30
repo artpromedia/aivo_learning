@@ -32,6 +32,7 @@ import {
   seatPools,
   emailOutbox,
   curriculumJurisdictions,
+  tenantMemberships,
 } from "./schema/index.js";
 import { eq } from "drizzle-orm";
 import crypto from "crypto";
@@ -186,6 +187,14 @@ async function seedEnterpriseQa() {
   await db
     .insert(users)
     .values({ tenantId: nonprofit.id, email: "qa-nonprofit-admin@aivo.dev", passwordHash: QA_PASSWORD_HASH, name: "Nadia Nonprofit", role: "NONPROFIT_ADMIN", emailVerified: true } as any);
+
+  // Multi-workspace admin (DISTRICT-ADMIN multi-tenant switching): Dana District's
+  // home tenant is "QA District"; this active membership also lets her operate the
+  // nonprofit sponsor program. Logging in as qa-district-admin@aivo.dev surfaces a
+  // workspace switcher between the two; switching re-scopes her session.
+  await db
+    .insert(tenantMemberships)
+    .values({ userId: districtAdmin.id, tenantId: nonprofit.id, role: "DISTRICT_ADMIN", status: "active", grantedBy: platformAdmin.id } as any);
 
   // ── 6) Active pilot + expiring pilot ────────────────────────────────────────
   const [activePilot] = await db

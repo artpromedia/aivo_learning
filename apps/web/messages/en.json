@@ -2813,7 +2813,9 @@
       "aria": "Account and workspace menu",
       "profile": "Your profile",
       "workspaceLabel": "Current workspace",
-      "workspaceFallback": "Your workspace"
+      "workspaceFallback": "Your workspace",
+      "switchLabel": "Switch workspace",
+      "switchFailed": "Couldn’t switch workspace"
     },
     "nav": {
       "overview": "Overview",

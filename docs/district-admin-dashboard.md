@@ -40,9 +40,25 @@ Context comes from the authenticated session, never demo data:
 - No district page falls back to a sample district, demo tenant, or
   `listTenants()` directory.
 
-If a future build needs to support an admin who belongs to **multiple**
-districts/programs, add an identity-svc "my memberships" endpoint and render a
-selector; the current single-`tenantId` session supports one workspace.
+### Multiple workspaces
+
+An admin who operates more than one organization can switch workspaces:
+
+- `users.tenant_id` is the **home** tenant; the `tenant_memberships` table holds
+  any EXTRA tenants the user holds an active grant in (`role` may differ per
+  tenant).
+- `GET /api/auth/memberships` returns the caller's home + active workspaces
+  (scoped to the user — **not** the platform tenant directory). The account menu
+  renders a switcher only when this returns more than one.
+- `POST /api/auth/switch-workspace { tenantId }` authorizes the move
+  **server-side** (home tenant or an `active` membership; the token's tenant is
+  never trusted as authority), mints a fresh access token scoped to the target
+  tenant + the role held there, and audits it (`WORKSPACE_SWITCH`). The Next
+  route `/api/auth/switch-workspace` then re-scopes the httpOnly session cookie
+  and the UI re-enters `/admin` (role-aware). Impersonation tokens cannot switch;
+  suspended/archived tenants and suspended/revoked memberships are refused.
+- A single-tenant admin (the common case) sees exactly one workspace and no
+  switcher.
 
 ## API surface (all district-scoped)
 

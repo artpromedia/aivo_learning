@@ -124,10 +124,13 @@ describe("overview headers render the real, tenant-scoped organization name (§4
     expect(src).toContain("overview.data.schoolName");
   });
 
-  it("AdminAccountMenu takes a scoped workspaceName instead of fetching a tenant list", () => {
+  it("AdminAccountMenu uses the scoped memberships endpoint, not the platform tenant list", () => {
     const src = read("components/admin/AdminAccountMenu.tsx");
     expect(src).toContain("workspaceName");
-    expect(src).not.toContain("useResult");
+    // The switcher is populated from the caller's OWN memberships (scoped), never
+    // the platform-wide tenant directory. The platform-signal scan above already
+    // asserts no listTenants / /api/admin/overview reference.
+    expect(src).toContain("getMyWorkspaces");
   });
 });
 
