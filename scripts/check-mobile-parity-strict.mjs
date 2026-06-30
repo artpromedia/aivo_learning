@@ -486,18 +486,13 @@ function run() {
       }
     }
 
-    // 4. title_drift  +  5. api_drift — collected per route then deduped.
-    // The same mobile component (e.g. ParentHome) appears under several
-    // parity routes (parent/"", parent/home, parent/learners). We dedupe
-    // by (component, api-method) so we only flag each divergence once.
+    // 4. title_drift — per route (each web page has its own heading).
     const seenDrift = new Set();
     for (const entry of entries) {
       const driftKey = `${role}/${entry.route}`;
       const webPage = webRoutes.find((r) => r.route === entry.route)?.file;
       const compFile = componentToFile.get(entry.component);
       if (!webPage || !compFile) continue;
-
-      // ---- Title drift ----
       const webTitle = readTitleSignal(webPage);
       const mobileTitle = readMobileTitleSignal(compFile);
       if (!ALLOW_TITLE_DRIFT.has(driftKey) && webTitle && mobileTitle) {
@@ -517,8 +512,23 @@ function run() {
           }
         }
       }
+    }
 
-      // ---- API drift (read-shaped only) ----
+    // 5. api_drift (read-shaped only) — UNION per mobile component.
+    // A single mobile screen often consolidates several web routes (e.g.
+    // CaregiverHome ↔ /caregiver AND /caregiver/learners; ParentHome ↔
+    // parent/"" + parent/home + parent/learners). Comparing it against each
+    // route in isolation is wrong: a read that lives on the data route would be
+    // re-flagged as "over-fetching" vs the thin index route, so the screen can
+    // never satisfy both. We therefore compare the screen against the UNION of
+    // the reads of EVERY route that maps to it.
+    const compRoutes = new Map(); // component -> { compFile, webReads:Set, firstRoute, firstWebPage }
+    for (const entry of entries) {
+      const webPage = webRoutes.find((r) => r.route === entry.route)?.file;
+      const compFile = componentToFile.get(entry.component);
+      if (!webPage || !compFile) continue;
+      let g = compRoutes.get(entry.component);
+      if (!g) { g = { compFile, webReads: new Set(), firstRoute: entry.route, firstWebPage: webPage }; compRoutes.set(entry.component, g); }
       const webText = readFile(webPage);
       const importedView = webText.match(/\bimport\s+\{\s*([A-Z][\w$]*(?:View|Client|Page))\s*\}\s+from\s+["']([^"']+)["']/);
       let webCombinedText = webText;
@@ -526,36 +536,35 @@ function run() {
         const resolved = resolveImport(webPage, importedView[2]);
         if (resolved) webCombinedText += "\n" + readFile(resolved);
       }
-      const webApi = apiCalls(webCombinedText);
-      const mobileApi = apiCalls(readFile(compFile));
-      const webReadOnly = new Set([...webApi].filter(isReadShaped));
-      const mobileReadOnly = new Set([...mobileApi].filter(isReadShaped));
-
-      for (const m of webReadOnly) {
+      for (const m of new Set([...apiCalls(webCombinedText)].filter(isReadShaped))) g.webReads.add(m);
+    }
+    for (const [component, g] of compRoutes) {
+      const mobileReadOnly = new Set([...apiCalls(readFile(g.compFile))].filter(isReadShaped));
+      for (const m of g.webReads) {
         if (mobileReadOnly.has(m)) continue;
         if (ALLOW_API_DIVERGENCE.has(m)) continue;
-        const k = `web-only:${entry.component}:${m}`;
+        const k = `web-only:${component}:${m}`;
         if (seenDrift.has(k)) continue;
         seenDrift.add(k);
         pushFinding(
           "P2",
-          compFile,
+          g.compFile,
           1,
-          `web /${role}/${entry.route} calls ${m}(...) for its read but the mobile screen "${entry.component}" never does — read divergence`,
+          `web /${role}/${g.firstRoute} calls ${m}(...) for its read but the mobile screen "${component}" never does — read divergence`,
           `web: ${m}(); mobile: (none)`,
         );
       }
       for (const m of mobileReadOnly) {
-        if (webReadOnly.has(m)) continue;
+        if (g.webReads.has(m)) continue;
         if (ALLOW_API_DIVERGENCE.has(m)) continue;
-        const k = `mobile-only:${entry.component}:${m}`;
+        const k = `mobile-only:${component}:${m}`;
         if (seenDrift.has(k)) continue;
         seenDrift.add(k);
         pushFinding(
           "P2",
-          webPage,
+          g.firstWebPage,
           1,
-          `mobile "${entry.component}" calls ${m}(...) but the web /${role}/${entry.route} page never does — read divergence`,
+          `mobile "${component}" calls ${m}(...) but the web /${role}/${g.firstRoute} page never does — read divergence`,
           `mobile: ${m}(); web: (none)`,
         );
       }

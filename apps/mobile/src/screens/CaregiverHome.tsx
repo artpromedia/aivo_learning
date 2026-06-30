@@ -4,7 +4,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, LearnerEngagement, MasteryMap } from "@mobile/shared";
-import type { ActivityEvent, Conversation } from "@/lib/contracts/types";
+import type { ActivityEvent, Conversation, HomeworkAssignment, Session, Report, IEP } from "@/lib/contracts/types";
+import type { NotificationPreferences } from "@/lib/api";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { Card } from "@mobile/components/ui";
@@ -39,6 +40,13 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
   const mastery = useData<MasteryMap>(() => api.getMasteryMap(learnerId), [learnerId], undefined as never);
   const activity = useData<ActivityEvent[]>(() => api.getActivityFeed(learnerId), [learnerId], []);
   const conversations = useData<Conversation[]>(() => api.listConversations(), [], []);
+  // Care-team parity with web /caregiver: the same homework / sessions / reports
+  // / IEP reads the web learner page shows, surfaced as compact summaries here.
+  const homework = useData<HomeworkAssignment[]>(() => api.listHomework(learnerId), [learnerId], []);
+  const sessions = useData<Session[]>(() => api.listSessions(learnerId), [learnerId], []);
+  const reports = useData<Report[]>(() => api.listReports(learnerId), [learnerId], []);
+  const iep = useData<IEP>(() => api.getIEPForLearner(learnerId), [learnerId], undefined as never);
+  const notifPrefs = useData<NotificationPreferences>(() => api.getNotificationPreferences(caregiverId), [caregiverId], undefined as never);
   const [sent, setSent] = React.useState<Set<string>>(new Set());
   const [banner, setBanner] = React.useState<string | null>(null);
   const timers = React.useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -125,6 +133,74 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
           </View>
         ))}
         {activity.status === "success" && !(activity.data ?? []).length ? <Text style={s.updateWhen}>No recent activity yet.</Text> : null}
+      </Card>
+
+      <Card style={{ marginTop: 14 }}>
+        <Text style={s.cardHead}>Homework</Text>
+        {(homework.data ?? []).length === 0 ? (
+          <Text style={s.updateWhen}>No homework right now.</Text>
+        ) : (homework.data ?? []).slice(0, 3).map((h, i, l) => (
+          <View key={h.id} style={[s.update, i < l.length - 1 && s.divider]}>
+            <View style={{ flex: 1 }}>
+              <Text style={s.updateText}>{h.subject}</Text>
+              <Text style={s.updateWhen}>{h.problemCount} problems · {h.status}</Text>
+            </View>
+          </View>
+        ))}
+      </Card>
+
+      <Card style={{ marginTop: 14 }}>
+        <Text style={s.cardHead}>Upcoming sessions</Text>
+        {(sessions.data ?? []).length === 0 ? (
+          <Text style={s.updateWhen}>No sessions scheduled.</Text>
+        ) : (sessions.data ?? []).slice(0, 3).map((ss, i, l) => (
+          <View key={ss.id} style={[s.update, i < l.length - 1 && s.divider]}>
+            <View style={{ flex: 1 }}>
+              <Text style={s.updateText}>{ss.title}</Text>
+              <Text style={s.updateWhen}>{new Date(ss.startsAt).toLocaleString()}</Text>
+            </View>
+          </View>
+        ))}
+      </Card>
+
+      <Card style={{ marginTop: 14 }}>
+        <Text style={s.cardHead}>IEP goals</Text>
+        {iep.data && iep.data.goals.length ? (
+          <>
+            <Text style={s.updateText}>
+              {iep.data.goals.filter((g) => g.status === "on_track").length} of {iep.data.goals.length} on track
+            </Text>
+            {iep.data.goals.slice(0, 2).map((g) => (
+              <View key={g.id} style={s.update}>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.updateText}>{g.title}</Text>
+                  <Text style={s.updateWhen}>{g.progressPct}% · {g.status.replace("_", " ")}</Text>
+                </View>
+              </View>
+            ))}
+          </>
+        ) : (
+          <Text style={s.updateWhen}>No IEP on file.</Text>
+        )}
+      </Card>
+
+      <Card style={{ marginTop: 14 }}>
+        <Text style={s.cardHead}>Reports</Text>
+        {(reports.data ?? []).length === 0 ? (
+          <Text style={s.updateWhen}>No reports yet.</Text>
+        ) : (reports.data ?? []).slice(0, 3).map((rp, i, l) => (
+          <View key={rp.id} style={[s.update, i < l.length - 1 && s.divider]}>
+            <View style={{ flex: 1 }}>
+              <Text style={s.updateText}>{rp.title}</Text>
+              <Text style={s.updateWhen}>{rp.type} · {new Date(rp.generatedAt).toLocaleDateString()}</Text>
+            </View>
+          </View>
+        ))}
+        {notifPrefs.data ? (
+          <Text style={[s.updateWhen, { marginTop: 8 }]}>
+            Notifications: {notifPrefs.data.email?.enabled ? "email updates on" : "email updates off"}
+          </Text>
+        ) : null}
       </Card>
 
       <Card style={{ marginTop: 14 }}>
