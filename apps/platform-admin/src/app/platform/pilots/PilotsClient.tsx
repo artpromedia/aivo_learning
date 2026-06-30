@@ -36,7 +36,25 @@ interface PilotInput {
   orgType: OrgType;
 }
 
-function NewPilotDialog({ onCancel, onSubmit }: { onCancel: () => void; onSubmit: (v: PilotInput) => Promise<void> }) {
+function NewPilotDialog({
+  onCancel,
+  onProvision,
+}: {
+  onCancel: () => void;
+  /**
+   * Mutation callback the dialog drives. Receives an `attempt` closure that
+   * (a) calls createPilot and (b) mutates dialog state for success / errors
+   * before returning the Result, then runs it through the step-up wrapper so
+   * the StepUpDialog can interpose if needed. The dialog stays open until the
+   * attempt closure decides what to do — errors anchor to the offending
+   * input, success closes the dialog via `onSuccess`.
+   */
+  onProvision: (input: PilotInput, hooks: {
+    onSuccess: () => void;
+    onFieldError: (field: "adminEmail", message: string) => void;
+    onBannerError: (message: string) => void;
+  }) => Promise<void>;
+}) {
   const [orgType, setOrgType] = useState<OrgType>("district");
   const [districtName, setDistrictName] = useState("");
   const [adminName, setAdminName] = useState("");
@@ -45,6 +63,7 @@ function NewPilotDialog({ onCancel, onSubmit }: { onCancel: () => void; onSubmit
   const [durationDays, setDurationDays] = useState("180");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [fieldErr, setFieldErr] = useState<{ adminEmail?: string }>({});
   const digits = (v: string) => v.replace(/[^0-9]/g, "");
 
   return (
@@ -73,7 +92,22 @@ function NewPilotDialog({ onCancel, onSubmit }: { onCancel: () => void; onSubmit
         </label>
         <label className="mt-3 block text-xs font-bold text-slate-600">
           First admin email
-          <input value={adminEmail} onChange={(e) => setAdminEmail(e.target.value)} placeholder="admin@district.org" className={FIELD} />
+          <input
+            value={adminEmail}
+            onChange={(e) => {
+              setAdminEmail(e.target.value);
+              if (fieldErr.adminEmail) setFieldErr((f) => ({ ...f, adminEmail: undefined }));
+            }}
+            placeholder="admin@district.org"
+            aria-invalid={fieldErr.adminEmail ? true : undefined}
+            aria-describedby={fieldErr.adminEmail ? "new-pilot-adminEmail-err" : undefined}
+            className={`${FIELD} ${fieldErr.adminEmail ? "border-internal focus:border-internal focus:ring-internal/20" : ""}`}
+          />
+          {fieldErr.adminEmail ? (
+            <p id="new-pilot-adminEmail-err" role="alert" className="mt-1.5 text-[12.5px] font-semibold text-internal">
+              {fieldErr.adminEmail}
+            </p>
+          ) : null}
         </label>
         <div className="mt-3 grid grid-cols-2 gap-3">
           <label className="block text-xs font-bold text-slate-600">
@@ -93,18 +127,29 @@ function NewPilotDialog({ onCancel, onSubmit }: { onCancel: () => void; onSubmit
             onClick={async () => {
               if (districtName.trim().length < 2) return setErr("Enter a district / organization name.");
               if (adminName.trim().length < 2) return setErr("Enter the first admin's name.");
-              if (!/.+@.+\..+/.test(adminEmail)) return setErr("Enter a valid admin email.");
+              if (!/.+@.+\..+/.test(adminEmail)) {
+                setFieldErr({ adminEmail: "Enter a valid admin email." });
+                return;
+              }
               setBusy(true);
               setErr(null);
+              setFieldErr({});
               try {
-                await onSubmit({
-                  orgType,
-                  districtName: districtName.trim(),
-                  adminName: adminName.trim(),
-                  adminEmail: adminEmail.trim(),
-                  seatLimit: seatLimit ? Number(seatLimit) : undefined,
-                  durationDays: durationDays ? Number(durationDays) : undefined,
-                });
+                await onProvision(
+                  {
+                    orgType,
+                    districtName: districtName.trim(),
+                    adminName: adminName.trim(),
+                    adminEmail: adminEmail.trim(),
+                    seatLimit: seatLimit ? Number(seatLimit) : undefined,
+                    durationDays: durationDays ? Number(durationDays) : undefined,
+                  },
+                  {
+                    onSuccess: () => { /* parent closes the dialog */ },
+                    onFieldError: (field, message) => setFieldErr({ [field]: message }),
+                    onBannerError: (message) => setErr(message),
+                  },
+                );
               } finally {
                 setBusy(false);
               }
@@ -205,9 +250,26 @@ export function PilotsClient({ rows, canManage, operator }: { rows: PilotStatusR
       {creating ? (
         <NewPilotDialog
           onCancel={() => setCreating(false)}
-          onSubmit={async (v) => {
-            setCreating(false);
-            await run("pilot.create", () => createPilot(v));
+          onProvision={async (input, hooks) => {
+            // Keep the dialog open until we know the outcome — the attempt
+            // closure (a) mutates dialog state for field-level / banner errors
+            // and (b) closes the dialog on success. Wrapped in `run` so a
+            // step-up requirement transparently opens the StepUpDialog and
+            // retries when the operator elevates.
+            const attempt = async () => {
+              const r = await createPilot(input);
+              if (r.status === "success") {
+                hooks.onSuccess();
+                setCreating(false);
+              } else if (r.status === "error" && r.error !== "step_up_required") {
+                if (r.field === "adminEmail") hooks.onFieldError("adminEmail", r.error);
+                else hooks.onBannerError(
+                  r.error === "NETWORK" ? "Network error — please retry." : `Provisioning failed (${r.error}).`,
+                );
+              }
+              return r;
+            };
+            await run("pilot.create", attempt);
           }}
         />
       ) : null}

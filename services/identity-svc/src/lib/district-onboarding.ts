@@ -224,17 +224,34 @@ export async function inviteGuardianForLearner(
 
 /**
  * Guard: refuse onboarding when the email already owns an account or has a
- * still-open invite. Returns a typed conflict instead of throwing so the caller
- * maps it to a 409.
+ * still-open invite. Returns a typed conflict (with a stable `code` + `field`
+ * the BFF can forward to the wizard for field-level error UX) instead of
+ * throwing so the caller maps it to a 409.
+ *
+ * Codes (stable contract for the platform-admin wizard):
+ *   - "email_in_use"    — `users.email` already exists. Pilot admins must be
+ *                          new accounts; reuse needs a different email.
+ *   - "invite_pending"  — an open `district_admin_invites` row is live for
+ *                          this email; accept or revoke it before retrying.
  */
+export type FirstAdminUnavailableCode = "email_in_use" | "invite_pending";
 export async function ensureFirstAdminAvailable(
   db: any,
   email: string,
-): Promise<{ ok: true } | { ok: false; error: string }> {
+): Promise<
+  | { ok: true }
+  | { ok: false; error: string; code: FirstAdminUnavailableCode; field: "adminEmail" }
+> {
   const { users } = await import("@aivo/db");
   const existing = await db.select().from(users).where(eq(users.email, email)).limit(1);
   if (existing.length > 0) {
-    return { ok: false, error: "A user with this email already exists" };
+    return {
+      ok: false,
+      code: "email_in_use",
+      field: "adminEmail",
+      error:
+        "This email already belongs to an existing account. Pilot admins must be a new email — use a different address for the district's first admin.",
+    };
   }
   const [openInvite] = await db
     .select({ id: districtAdminInvites.id })
@@ -249,7 +266,13 @@ export async function ensureFirstAdminAvailable(
     )
     .limit(1);
   if (openInvite) {
-    return { ok: false, error: "An invite is already pending for this email." };
+    return {
+      ok: false,
+      code: "invite_pending",
+      field: "adminEmail",
+      error:
+        "There's already a pending invite for this email. Accept or revoke the existing invite before retrying.",
+    };
   }
   return { ok: true };
 }

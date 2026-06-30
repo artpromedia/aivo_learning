@@ -119,7 +119,13 @@ export async function registerPilotRoutes(app: FastifyInstance) {
 
       const avail = await ensureFirstAdminAvailable(db, email);
       if (!avail.ok) {
-        return reply.status(409).send({ error: avail.error });
+        // Forward the typed { code, field } so the wizard can anchor the error
+        // next to the offending input instead of flattening it to a generic toast.
+        return reply.status(409).send({
+          error: avail.error,
+          code: avail.code,
+          field: avail.field,
+        });
       }
 
       // 1) Bare tenant — no audit yet, so a compensating delete stays legal.

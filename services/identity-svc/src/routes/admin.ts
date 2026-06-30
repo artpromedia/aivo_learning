@@ -1091,7 +1091,13 @@ export async function registerAdminRoutes(app: FastifyInstance) {
 
       const avail = await ensureFirstAdminAvailable(db, email);
       if (!avail.ok) {
-        return reply.status(409).send({ error: avail.error });
+        // Same typed conflict shape as POST /api/admin/pilots so the platform-admin
+        // wizard surfaces the error against the adminEmail field uniformly.
+        return reply.status(409).send({
+          error: avail.error,
+          code: avail.code,
+          field: avail.field,
+        });
       }
 
       const tenant = await createDistrictTenant(db, {

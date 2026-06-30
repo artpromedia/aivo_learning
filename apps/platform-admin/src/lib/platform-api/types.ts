@@ -2,7 +2,14 @@
 
 export type Result<T> =
   | { status: "success"; data: T }
-  | { status: "error"; error: string }
+  /**
+   * `error` is always a human-readable message. `code` and `field` are
+   * optional structured hints set by `bffMutate` when the backend returns
+   * a typed conflict body (e.g. identity-svc 409 `{ error, code, field }`),
+   * so callers can anchor the message against a specific input instead of
+   * showing a generic toast. Older callers that read `r.error` keep working.
+   */
+  | { status: "error"; error: string; code?: string; field?: string }
   | { status: "empty" };
 
 export interface PlatformKpi {

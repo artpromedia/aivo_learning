@@ -64,6 +64,8 @@ export function ProvisionWizard({ canManage, operator }: { canManage: boolean; o
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  // Field-level errors (e.g. 409 against adminEmail). Keys mirror Draft inputs.
+  const [fieldErr, setFieldErr] = useState<{ adminEmail?: string }>({});
   const [result, setResult] = useState<ProvisionResult | null>(null);
   const { run, node } = useStepUp(operator);
 
@@ -99,6 +101,7 @@ export function ProvisionWizard({ canManage, operator }: { canManage: boolean; o
 
   async function provision() {
     setErr(null);
+    setFieldErr({});
     setBusy(true);
     const input = {
       orgType: draft.orgType,
@@ -114,7 +117,15 @@ export function ProvisionWizard({ canManage, operator }: { canManage: boolean; o
         setResult(r.data as ProvisionResult);
         setStep(STEPS.length); // → result screen
       } else if (r.status === "error" && r.error !== "step_up_required") {
-        setErr(r.error === "NETWORK" ? "Network error — please retry." : `Provisioning failed (${r.error}).`);
+        // If the backend pinned the conflict to a specific input (e.g. 409
+        // against adminEmail), jump the operator back to that step and anchor
+        // the message under the offending field instead of a generic banner.
+        if (r.field === "adminEmail") {
+          setFieldErr({ adminEmail: r.error });
+          setStep(1);
+        } else {
+          setErr(r.error === "NETWORK" ? "Network error — please retry." : `Provisioning failed (${r.error}).`);
+        }
       }
       return r;
     };
@@ -202,7 +213,22 @@ export function ProvisionWizard({ canManage, operator }: { canManage: boolean; o
               <input value={draft.adminName} onChange={(e) => set({ adminName: e.target.value })} placeholder="Jane Okafor" className={FIELD} />
             </label>
             <label className="block text-xs font-bold text-slate-600">First admin email
-              <input value={draft.adminEmail} onChange={(e) => set({ adminEmail: e.target.value })} placeholder="admin@org.org" className={FIELD} />
+              <input
+                value={draft.adminEmail}
+                onChange={(e) => {
+                  set({ adminEmail: e.target.value });
+                  if (fieldErr.adminEmail) setFieldErr((f) => ({ ...f, adminEmail: undefined }));
+                }}
+                placeholder="admin@org.org"
+                aria-invalid={fieldErr.adminEmail ? true : undefined}
+                aria-describedby={fieldErr.adminEmail ? "adminEmail-err" : undefined}
+                className={`${FIELD} ${fieldErr.adminEmail ? "border-internal focus:border-internal focus:ring-internal/20" : ""}`}
+              />
+              {fieldErr.adminEmail ? (
+                <p id="adminEmail-err" role="alert" className="mt-1.5 text-[12.5px] font-semibold text-internal">
+                  {fieldErr.adminEmail}
+                </p>
+              ) : null}
             </label>
           </div>
           <p className="mt-2 text-[12px] text-slate-400">The admin receives a single-use invite to set their password — no temporary password is created.</p>

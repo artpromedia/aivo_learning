@@ -76,9 +76,23 @@ export async function bffMutate<T>(
       // unreachable; no district was created") instead of flattening every
       // failure to an opaque HTTP code — the operator needs the real reason to
       // act (retry, resend invite, fix config). Falls back to the status code.
-      const j = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
+      // When the backend returns a typed conflict body (e.g. identity-svc 409
+      // `{ error, code, field }`), forward the structured hints so callers can
+      // anchor the error against a specific input.
+      const j = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        message?: string;
+        code?: string;
+        field?: string;
+      };
       const detail = String(j.error ?? j.message ?? "").trim();
-      return { status: "error", error: detail || `HTTP_${res.status}` };
+      const out: { status: "error"; error: string; code?: string; field?: string } = {
+        status: "error",
+        error: detail || `HTTP_${res.status}`,
+      };
+      if (typeof j.code === "string" && j.code) out.code = j.code;
+      if (typeof j.field === "string" && j.field) out.field = j.field;
+      return out;
     }
     const data = (await res.json().catch(() => ({}))) as T;
     return { status: "success", data };
