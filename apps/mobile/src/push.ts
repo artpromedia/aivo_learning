@@ -16,10 +16,17 @@
  */
 import { apiUrl, authHeaders } from "@/lib/api/wire/base";
 
-let registered = false;
+// comms-svc owns push: POST /api/comms/devices registers a native token, DELETE
+// removes it, and /api/comms/push fans out. Mobile reaches comms through the
+// generic BFF proxy (/api/bff/<svc>/<path>), which forwards the bearer token.
+const DEVICES_PATH = "/api/bff/comms/api/comms/devices";
 
-/** Acquire + register a push token. Safe to call repeatedly; no-ops after success
- *  and on any missing-module / denied-permission / offline condition. */
+let registered = false;
+let lastToken: string | null = null;
+
+/** Acquire + register the native push token with comms-svc. Safe to call
+ *  repeatedly; no-ops after success and on any missing-module / denied-permission
+ *  / offline condition. */
 export async function registerForPush(): Promise<void> {
   if (registered) return;
   // Guarded load — never let an absent native module crash startup.
@@ -39,25 +46,34 @@ export async function registerForPush(): Promise<void> {
     }
     if (!granted) return; // user declined — never block account actions on push
 
-    const tokenResp = await Notifications.getExpoPushTokenAsync();
-    const token = tokenResp?.data;
+    // comms-svc expects a native FCM/APNs token (not an Expo push token).
+    const devToken = await Notifications.getDevicePushTokenAsync();
+    const token: string | undefined = devToken?.data;
+    const platform: "ios" | "android" = devToken?.type === "ios" ? "ios" : "android";
+    const kind: "apns" | "fcm" = platform === "ios" ? "apns" : "fcm";
     if (!token) return;
 
-    // Best-effort registration with the backend. A missing route degrades to a
-    // logged no-op (see docs/mobile-notifications.md for the server-side work).
-    const res = await fetch(apiUrl("/api/push/register"), {
+    const res = await fetch(apiUrl(DEVICES_PATH), {
       method: "POST",
       headers: { "content-type": "application/json", ...authHeaders() },
-      body: JSON.stringify({ token, platform: "expo" }),
+      body: JSON.stringify({ token, kind, platform }),
     });
-    if (res.ok) registered = true;
+    if (res.ok) { registered = true; lastToken = token; }
   } catch {
     /* permission/token/network failure → push stays off; not fatal */
   }
 }
 
-/** Clear the local "registered" flag (call on sign-out). The server-side
- *  de-registration endpoint is part of the pending push backend work. */
+/** De-register the device token (call on sign-out) and clear the local flag, so
+ *  the next signed-in user re-registers and this device stops receiving pushes. */
 export function resetPushRegistration(): void {
+  const token = lastToken;
   registered = false;
+  lastToken = null;
+  if (!token) return;
+  // Best-effort; failure is non-fatal (token also pruned server-side on invalid send).
+  void fetch(apiUrl(`${DEVICES_PATH}/${encodeURIComponent(token)}`), {
+    method: "DELETE",
+    headers: { ...authHeaders() },
+  }).catch(() => {});
 }

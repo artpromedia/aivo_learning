@@ -8,22 +8,30 @@ pending.**
 - `ParentNotifications` renders an in-app list from `api.listNotifications()`
   (shared client). Caregiver/teacher/therapist notification tabs map to
   `StandardPage` placeholders.
+- **Backend (already exists):** comms-svc owns push —
+  `POST /api/comms/devices` registers a native token (`registerDeviceToken`,
+  `schemas.registerDeviceSchema`: `{ token, kind: fcm|apns, platform }`),
+  `DELETE /api/comms/devices/:token` unregisters, and `POST /api/comms/push`
+  fans out to a user's devices (with cross-tenant scope checks). Device tokens
+  live in `services/comms-svc/src/lib/device-tokens.ts`.
 - **Push client (done, ships disabled-by-default):** `apps/mobile/src/push.ts`
   `registerForPush()` is called lazily after sign-in (`App.tsx`). It loads
   `expo-notifications` with a **guarded require** — if the module isn't installed
   (its current state), it is a **safe no-op**; otherwise it requests permission,
-  acquires the Expo push token, and POSTs it to `/api/push/register`. Notification
-  taps deep-link through the same handler as email links (see
+  acquires the **native** device token (`getDevicePushTokenAsync` → kind
+  apns/fcm), and POSTs it to comms via the BFF proxy
+  (`/api/bff/comms/api/comms/devices`). Sign-out de-registers the token.
+  Notification taps deep-link through the same handler as email links (see
   [deep linking](./mobile-deep-linking.md)).
 - **Enablement (one step, intentionally not committed here):** add
   `expo-notifications` to `apps/mobile/package.json` + the `expo-notifications`
   plugin to `app.json`, then `pnpm install` and rebuild. This was left out of the
   repo because the package could not be resolved through this environment's
   registry proxy, and committing it would drift `pnpm-lock.yaml` and break a
-  frozen-lockfile install. The client code is already in place and guarded, so the
-  enablement is purely the dep + plugin + a native build.
-- **Pending (server-side):** a `POST /api/push/register` route (persist device
-  token per user), APNs/FCM credentials, and emitting push for the events below.
+  frozen-lockfile install. The client code is in place and guarded, so enablement
+  is the dep + plugin + a native build.
+- **Remaining (ops):** APNs/FCM provider credentials, and emitting push on the
+  events below from the services that already send the matching emails.
 
 ## Principles
 

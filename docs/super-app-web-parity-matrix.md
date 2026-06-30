@@ -56,7 +56,7 @@ mock) · ❌ Missing · ➖ N/A · 🔗 Backend shared via `@/lib/api`
 | Tenant/learner switcher | ✅ (role homes) | ✅ | 🔗 | ✅ | Role switcher + caregiver active-learner picker; backend re-scopes per learner |
 | Role switching (multi-role user) | ✅ | ✅ `RoleSwitcher` (ADR 0020 `x-aivo-active-role`) | 🔗 | ✅ | Active-role header; server re-validates vs token `availableRoles`; no re-auth |
 | Invitation **deep links** | ✅ (`/accept-invite`) | ✅ `linking.ts` + `App.tsx` handler | 🔗 | ✅¹ | `aivo://accept-invite?token` + universal/app links route to the invite surface |
-| Push notifications | ➖ (email/in-app) | 🟡 client done (`push.ts`) | ❌ register route | 🟡¹ | Degrade-safe token registration; needs backend `/api/push/register` + provider creds |
+| Push notifications | ➖ (email/in-app) | 🟡 client done (`push.ts`) | ✅ `POST /api/comms/devices` + `/api/comms/push` | 🟡¹ | Client wired to existing comms backend; needs `expo-notifications` dep + APNs/FCM creds + native build |
 | In-app notifications center | ✅ | 🟡 parent real; others placeholder | 🔗 `listNotifications` | 🟡 | |
 | Secure token storage | ➖ (httpOnly cookie) | ✅ `expo-secure-store` | ➖ | ✅ | |
 | Offline / poor-network | partial | 🟡 | ➖ | 🟡 | No queue for sensitive mutations (correct); needs stale-data marking |
@@ -176,13 +176,13 @@ invites missing.**
 > not parity.
 
 **P2 — reliability & infra**
-8. 🟡 **Push notifications — client done (disabled-by-default), enablement +
-   backend pending.** `push.ts` (degrade-safe `expo-notifications` token
-   acquisition + registration) and tap→deep-link routing are in. Enablement is a
-   one-step add of the `expo-notifications` dep + `app.json` plugin (left out here
-   to avoid `pnpm-lock.yaml` drift — the package didn't resolve through this
-   env's registry proxy). Remaining server-side: a `POST /api/push/register`
-   route + APNs/FCM credentials + emitting push for the documented events.
+8. 🟡 **Push notifications — client wired to the existing comms backend
+   (disabled-by-default).** `push.ts` registers the native token with
+   `POST /api/comms/devices` (de-registers on logout) and tap→deep-link routing is
+   in. Enablement is a one-step add of the `expo-notifications` dep + `app.json`
+   plugin (left out here to avoid `pnpm-lock.yaml` drift — the package didn't
+   resolve through this env's registry proxy) + a native build. Remaining ops:
+   APNs/FCM credentials + emitting push on the documented events.
    (`mobile-notifications.md`)
 9. **Mobile test harness** (jest-expo + RN Testing Library) + API contract tests
    shared with web.
