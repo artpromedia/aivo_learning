@@ -168,3 +168,36 @@ test("push: unknown user with no devices returns no_devices", { skip: SKIP }, as
     await teardown(app, db, userId);
   }
 });
+
+test("pushToUser is a safe no-op when the user has no devices", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const { pushToUser } = await import("../src/lib/device-tokens.js");
+  const userId = crypto.randomUUID();
+  try {
+    const r = await pushToUser(db, userId, { title: "Hi", body: "There", data: { link: "/x" } });
+    assert.deepEqual(r, { sent: 0, devices: 0, pruned: 0 });
+  } finally {
+    await teardown(app, db, userId);
+  }
+});
+
+test("pushToUser resolves a registered device for fan-out (event → push chokepoint)", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const { pushToUser, registerDeviceToken } = await import("../src/lib/device-tokens.js");
+  const userId = crypto.randomUUID();
+  try {
+    await registerDeviceToken(db, {
+      userId,
+      token: `t-${crypto.randomBytes(6).toString("hex")}`,
+      kind: "fcm",
+      platform: "android",
+    });
+    // Delivery itself needs provider creds; without them the router reports a
+    // per-token failure (no network) — we assert the device was RESOLVED for
+    // fan-out, which is the wiring the in-app-notify chokepoint depends on.
+    const r = await pushToUser(db, userId, { title: "Baseline complete", data: { link: "/parent/home" } });
+    assert.equal(r.devices, 1);
+  } finally {
+    await teardown(app, db, userId);
+  }
+});

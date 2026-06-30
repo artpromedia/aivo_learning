@@ -165,6 +165,7 @@ function Field({
         placeholderTextColor={C.muted}
         autoCapitalize={email ? "none" : "sentences"}
         keyboardType={email ? "email-address" : "default"}
+        accessibilityLabel={label}
         style={s.input}
       />
     </View>

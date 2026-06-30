@@ -30,8 +30,18 @@ pending.**
   registry proxy, and committing it would drift `pnpm-lock.yaml` and break a
   frozen-lockfile install. The client code is in place and guarded, so enablement
   is the dep + plugin + a native build.
-- **Remaining (ops):** APNs/FCM provider credentials, and emitting push on the
-  events below from the services that already send the matching emails.
+- **Event → push emission (done, single chokepoint):** comms-svc's
+  `/api/comms/internal/in-app-notify` now also fans out to the user's devices via
+  `pushToUser` (`device-tokens.ts`) right after creating the in-app row. Every
+  documented event already creates an in-app notification there, so they all push
+  too — subscription, baseline complete, PIN ready, all invitation directions
+  (create/accept/revoke), learner assigned, curriculum assigned/changed,
+  seat/pilot warnings, payment failure. Best-effort + safe: a no-op when the user
+  has no registered devices (i.e. before the client dep is enabled), never blocks
+  the notification. Covered by `tests/device-tokens.test.ts`.
+- **Remaining (ops only):** APNs/FCM provider credentials + the `expo-notifications`
+  client dep + a native build. No further server code is required for push on the
+  documented events.
 
 ## Principles
 

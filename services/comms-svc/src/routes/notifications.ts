@@ -18,6 +18,7 @@ import {
   listDeviceTargets,
   deleteDeviceToken,
   deleteInvalidTokens,
+  pushToUser,
 } from "../lib/device-tokens.js";
 import {
   sendNotificationSchema,
@@ -628,6 +629,21 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
             link: link ? String(link).slice(0, 1024) : null,
           })
           .returning();
+        // Mirror the in-app notification to the user's mobile devices (best-effort,
+        // no-op when none registered). This is the single chokepoint through which
+        // the documented events (subscription, baseline, PIN ready, invitations,
+        // assignment, curriculum, seat/pilot warnings, payment failure, …) reach
+        // push — they already create the in-app row here, so they now push too.
+        void pushToUser(db, parentId, {
+          title: String(title),
+          body: body ? String(body) : undefined,
+          data: {
+            category,
+            template,
+            ...(link ? { link: String(link) } : {}),
+            ...(learnerId ? { learnerId: String(learnerId) } : {}),
+          },
+        });
         return { status: "created", id: row.id };
       } catch (err: any) {
         logger.error({ err, parentId, template }, "Failed to create in-app notification");

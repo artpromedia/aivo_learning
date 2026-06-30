@@ -56,10 +56,11 @@ mock) · ❌ Missing · ➖ N/A · 🔗 Backend shared via `@/lib/api`
 | Tenant/learner switcher | ✅ (role homes) | ✅ | 🔗 | ✅ | Role switcher + caregiver active-learner picker; backend re-scopes per learner |
 | Role switching (multi-role user) | ✅ | ✅ `RoleSwitcher` (ADR 0020 `x-aivo-active-role`) | 🔗 | ✅ | Active-role header; server re-validates vs token `availableRoles`; no re-auth |
 | Invitation **deep links** | ✅ (`/accept-invite`) | ✅ `linking.ts` + `App.tsx` handler | 🔗 | ✅¹ | `aivo://accept-invite?token` + universal/app links route to the invite surface |
-| Push notifications | ➖ (email/in-app) | 🟡 client done (`push.ts`) | ✅ `POST /api/comms/devices` + `/api/comms/push` | 🟡¹ | Client wired to existing comms backend; needs `expo-notifications` dep + APNs/FCM creds + native build |
-| In-app notifications center | ✅ | 🟡 parent real; others placeholder | 🔗 `listNotifications` | 🟡 | |
+| Push notifications | ➖ (email/in-app) | 🟡 client done (`push.ts`) | ✅ register + **event emission** (`in-app-notify` → `pushToUser`) | 🟡¹ | Backend complete — events fan out to devices (no-op without tokens); remaining is ops only (dep + APNs/FCM creds + native build) |
+| In-app notifications center | ✅ | ✅ parent + caregiver | 🔗 `listNotifications` | ✅ | |
 | Secure token storage | ➖ (httpOnly cookie) | ✅ `expo-secure-store` | ➖ | ✅ | |
-| Offline / poor-network | partial | 🟡 | ➖ | 🟡 | No queue for sensitive mutations (correct); needs stale-data marking |
+| Accessibility | ✅ | ✅ | ➖ | ✅ | controls have role+label; data screens have loading/empty/error; status conveyed by text, not colour alone |
+| Offline / poor-network | partial | ✅ | ➖ | ✅ | `DataState` gives loading/empty/error+retry on every data screen; no sensitive mutation queued offline (api error envelope surfaces failures) |
 | Automated tests | ✅ vitest + node:test | 🟡 unit+contract (run today) | ➖ | 🟡 | `pnpm --filter @aivo/mobile test` (jwt/linking/contract, 17 green); component/E2E harness committed but dep-gated |
 
 ## Learner

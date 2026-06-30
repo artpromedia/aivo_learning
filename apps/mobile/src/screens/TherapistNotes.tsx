@@ -73,6 +73,7 @@ export function TherapistNotes() {
           editable={!busy && !!learnerId}
           placeholder="Session observations, progress, recommendations…"
           placeholderTextColor={C.muted}
+          accessibilityLabel={`New session note for ${learnerName}`}
           multiline
           style={s.input}
         />
