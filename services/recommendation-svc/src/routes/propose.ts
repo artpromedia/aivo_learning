@@ -26,6 +26,7 @@ import type { RecommendationStore } from "../services/recommendation-store.js";
 import { notifyGuardianOfPending } from "../services/recommendation-notifier.js";
 import { defaultStore } from "./recommendations.js";
 import { requireServiceToken } from "./require-service-token.js";
+import { emitAuditEvent } from "@aivo/audit-svc";
 
 /** Types a tutor agent may propose. Widening this list is a policy change
  *  reviewed with the safety team, not a tutor-authoring change. */
@@ -154,6 +155,23 @@ export function registerProposeRoute(app: FastifyInstance, deps: ProposeRouteDep
       updatedAt: createdAt,
     };
     await store.create(recommendation);
+
+    // Audit emission for the agent-filed PENDING recommendation (durable
+    // state change). Fire-and-forget — never blocks the propose request.
+    void emitAuditEvent({
+      tenantId,
+      actorRole: "tutor_agent",
+      action: "profile_recommendation_proposed",
+      resourceType: "profile_recommendation",
+      resourceId: recommendation.id,
+      learnerId: recommendation.learnerId,
+      metadata: {
+        recommendationType: recommendation.type,
+        tutorKey: body.tutorKey,
+        sessionId: body.sessionId,
+        confidence,
+      },
+    });
 
     if (deps.db) {
       void notifyGuardianOfPending(deps.db, request.log, {

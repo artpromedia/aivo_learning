@@ -11,6 +11,7 @@ import {
 import { verifyJWT } from "@aivo/security";
 import { and, eq } from "drizzle-orm";
 import { scanUploadOrReject } from "../lib/av-scan.js";
+import { emitAssessmentAudit } from "../lib/audit.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 function requireUrl(name: string, devDefault: string): string {
@@ -198,6 +199,17 @@ export async function registerIepRoutes(app: FastifyInstance) {
         })
         .returning();
 
+      await emitAssessmentAudit({
+        db,
+        request: req,
+        eventType: "IEP_UPLOADED",
+        tenantId: learner.tenantId ?? null,
+        learnerId: learner.id,
+        resourceId: doc.id,
+        resourceType: "iep_document",
+        details: { fileName: body.fileName, prParsed: !!body.parsedData },
+      });
+
       if (body.parsedData) {
         const parsed = body.parsedData;
         const [profile] = await db
@@ -304,6 +316,17 @@ export async function registerIepRoutes(app: FastifyInstance) {
           status: parsedData ? "parsed" : "uploaded",
         })
         .returning();
+
+      await emitAssessmentAudit({
+        db,
+        request: req,
+        eventType: parsedData ? "IEP_EXTRACTED" : "IEP_UPLOADED",
+        tenantId: learner.tenantId ?? null,
+        learnerId: learner.id,
+        resourceId: doc.id,
+        resourceType: "iep_document",
+        details: { fileName: body.fileName ?? "pasted-iep-text", parsed: !!parsedData },
+      });
 
       if (parsedData) {
         const goals = (parsedData.goals || []).map((g: any) => ({
@@ -677,6 +700,17 @@ export async function registerIepRoutes(app: FastifyInstance) {
           status: parsedData ? "parsed" : "uploaded",
         })
         .returning();
+
+      await emitAssessmentAudit({
+        db,
+        request: req,
+        eventType: parsedData ? "IEP_EXTRACTED" : "IEP_UPLOADED",
+        tenantId: learner.tenantId ?? null,
+        learnerId: learner.id,
+        resourceId: doc.id,
+        resourceType: "iep_document",
+        details: { fileName: storedFileName, parsed: !!parsedData, source: "pdf" },
+      });
 
       if (!parsedData) {
         return { document: doc, parsed: false };

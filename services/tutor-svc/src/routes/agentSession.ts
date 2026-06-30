@@ -516,6 +516,21 @@ export function registerAgentSessionRoutes(
     if ("error" in result) {
       return reply.code(result.status).send({ error: result.error });
     }
+
+    await emitTutorAudit({
+      db,
+      request,
+      eventType: "TUTOR_AGENT_SESSION_TURN",
+      tenantId: authedLearner.tenantId,
+      learnerId,
+      sessionId,
+      details: {
+        beatKind: observation.beatKind,
+        beatIndex: observation.beatIndex,
+        totalBeats: observation.totalBeats,
+      },
+    });
+
     return result;
   });
 
@@ -680,6 +695,15 @@ export function registerAgentSessionRoutes(
         return reply.code(404).send({ error: "Memory not found" });
       }
       logger.info("tutor memory deleted by guardian surface", { learnerId, memoryId });
+      await emitTutorAudit({
+        db,
+        request,
+        eventType: "TUTOR_AGENT_MEMORY_DELETED",
+        tenantId: authedLearner.tenantId,
+        learnerId,
+        sessionId: null,
+        details: { memoryId },
+      });
       return { deleted: true, id: memoryId };
     },
   );

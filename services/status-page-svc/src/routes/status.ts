@@ -8,6 +8,7 @@ import {
   createIncidentSchema,
   uptimeSchema,
 } from "./schemas.js";
+import { emitStatusAudit } from "../statuspage/audit.js";
 
 const logger = createLogger("status-page-svc:status");
 
@@ -258,7 +259,7 @@ export function registerStatusRoutes(app: FastifyInstance) {
     { schema: createIncidentSchema, preHandler: requireAdmin },
     async (request) => {
       const { title, description, severity, affectedServices } = request.body as any;
-      return {
+      const incident = {
         id: crypto.randomUUID(),
         title,
         description,
@@ -267,6 +268,11 @@ export function registerStatusRoutes(app: FastifyInstance) {
         status: "investigating",
         createdAt: new Date().toISOString(),
       };
+      await emitStatusAudit(request, "STATUS_INCIDENT_DECLARED", incident.id, {
+        severity: incident.severity,
+        affectedServices: incident.affectedServices,
+      });
+      return incident;
     },
   );
 

@@ -22,6 +22,7 @@ import {
   type TutorKey,
 } from "@aivo/billing-entitlements";
 import { requireLearnerAccess } from "../lib/tenant.js";
+import { emitLessonAudit } from "../lib/audit.js";
 import {
   authorizeSession,
   recordHeartbeat,
@@ -103,6 +104,22 @@ export function registerUsageRoutes(app: FastifyInstance, db: any): void {
           upgradeAction: a.upgradeAction,
         });
       }
+      await emitLessonAudit({
+        db,
+        request: req,
+        eventType: "USAGE_SESSION_AUTHORIZED",
+        tenantId: access.tenantId,
+        learnerId: body.learnerId,
+        sessionId: result.reservation?.sessionId ?? null,
+        details: {
+          tutorKey: resolved.tutorKey,
+          subjectId: resolved.subjectId,
+          planId: a.planId,
+          usageWeek: result.usageWeek,
+          reservedSeconds: result.reservation?.reservedSeconds ?? 0,
+          sourcePlatform: body.sourcePlatform ?? null,
+        },
+      });
       return reply.send({
         allowed: true,
         planId: a.planId,
@@ -169,6 +186,18 @@ export function registerUsageRoutes(app: FastifyInstance, db: any): void {
           typeof body.finalActiveSeconds === "number" ? body.finalActiveSeconds : undefined,
       });
       if (!result.ok) return reply.code(404).send({ error: "Usage session not found" });
+      await emitLessonAudit({
+        db,
+        request: req,
+        eventType: "USAGE_SESSION_COMPLETED",
+        tenantId: access.tenantId,
+        learnerId: body.learnerId,
+        sessionId: body.usageSessionId,
+        details: {
+          finalActiveSeconds:
+            typeof body.finalActiveSeconds === "number" ? body.finalActiveSeconds : null,
+        },
+      });
       return reply.send(result);
     },
   );

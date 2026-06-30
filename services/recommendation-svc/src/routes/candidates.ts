@@ -13,6 +13,7 @@ import {
 import type { RecommendationStore } from "../services/recommendation-store.js";
 import { notifyGuardianOfPending } from "../services/recommendation-notifier.js";
 import { defaultStore } from "./recommendations.js";
+import { emitAuditEvent } from "@aivo/audit-svc";
 
 export interface CandidateRouteDeps {
   store?: RecommendationStore;
@@ -78,6 +79,22 @@ export function registerCandidateRoutes(app: FastifyInstance, deps: CandidateRou
       // survive a restart / are visible across replicas.
       for (const rec of recommendations) {
         await store.create(rec);
+      }
+      // Audit emission for generated PENDING recommendations (durable state
+      // change). Fire-and-forget — never blocks candidate generation.
+      if (recommendations.length > 0) {
+        void emitAuditEvent({
+          tenantId,
+          actorRole: ctx?.actorRole ?? "system",
+          action: "profile_recommendations_generated",
+          resourceType: "profile_recommendation",
+          learnerId: body.learnerId,
+          metadata: {
+            count: recommendations.length,
+            recommendationIds: recommendations.map((r) => r.id),
+            types: recommendations.map((r) => r.type),
+          },
+        });
       }
       // Sprint 5: tell the guardian (email + in-app, 24h digest-suppressed
       // by comms-svc). Fire-and-forget — never blocks candidate generation.

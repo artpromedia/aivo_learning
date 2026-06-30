@@ -8,6 +8,7 @@ import {
   brainProfileChanges,
 } from "@aivo/db";
 import { authenticateRequest, runScoped } from "../auth.js";
+import { emitFamilyAudit } from "../lib/audit.js";
 
 /**
  * Parent free-text → AIVO surface-flip. Two web data-layer functions back
@@ -73,12 +74,25 @@ export async function registerAivoContextRoutes(app: FastifyInstance) {
       return reply.code(404).send({ error: "No learner found for this account" });
     }
 
-    await db.insert(caregiverObservations).values({
+    const [obs] = await db
+      .insert(caregiverObservations)
+      .values({
+        tenantId: claims.tenantId,
+        learnerId: learner.id,
+        submittedBy: claims.sub,
+        category: "AIVO Context",
+        notes: text,
+      })
+      .returning();
+
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "PARENT_AIVO_CONTEXT_SUBMITTED",
       tenantId: claims.tenantId,
       learnerId: learner.id,
-      submittedBy: claims.sub,
-      category: "AIVO Context",
-      notes: text,
+      resourceId: obs?.id ?? null,
+      details: { category: "AIVO Context", submittedBy: claims.sub },
     });
 
     return { sent: true };
@@ -115,8 +129,9 @@ export async function registerAivoContextRoutes(app: FastifyInstance) {
       return reply.code(404).send({ error: "No brain profile found for this learner" });
     }
 
+    const changeId = `bpc-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
     await db.insert(brainProfileChanges).values({
-      id: `bpc-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`,
+      id: changeId,
       tenantId: claims.tenantId,
       learnerId: learner.id,
       brainProfileId: profile.id,
@@ -127,6 +142,16 @@ export async function registerAivoContextRoutes(app: FastifyInstance) {
       source: "amendment",
       requiresAck: true,
       createdAt: new Date().toISOString(),
+    });
+
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "PARENT_CHANGE_REQUEST_SUBMITTED",
+      tenantId: claims.tenantId,
+      learnerId: learner.id,
+      resourceId: changeId,
+      details: { brainProfileId: profile.id, revision: profile.revision },
     });
 
     return { submitted: true };

@@ -197,7 +197,15 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any) {
 
   app.post(
     "/api/integrations/waitlist",
-    { schema: joinWaitlistSchema, preHandler: requireAuth },
+    {
+      schema: joinWaitlistSchema,
+      preHandler: requireAuth,
+      ...audited("integration.waitlist.joined", {
+        entityType: "waitlist_entry",
+        entityId: (r) => (r.body as { connectorId?: string })?.connectorId ?? "",
+        detailsAllowlist: ["connectorId"],
+      }),
+    },
     async (request, reply) => {
       const user = (request as any).user;
       const { connectorId, districtId: bodyDistrictId, contactEmail } = (request.body as any) || {};

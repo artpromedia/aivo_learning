@@ -386,6 +386,21 @@ export function registerEfRoutes(app: FastifyInstance, db: any): void {
         frustrationRate: body.outcome.frustrationRate ?? 0,
         attentionMinutes: body.outcome.attentionMinutes ?? 0,
       });
+      await emitTutorAudit({
+        db,
+        request: req,
+        eventType: "TUTOR_EF_SESSION_OUTCOME_RECORDED",
+        tenantId: learner.tenantId,
+        learnerId: learner.id,
+        sessionId: null,
+        details: {
+          outcomeId: id,
+          timeOfDay,
+          accuracy: body.outcome.accuracy,
+          subject: body.outcome.subject ?? null,
+          modality: body.outcome.modality ?? null,
+        },
+      });
       return reply.code(201).send({ id, timeOfDay });
     },
   );

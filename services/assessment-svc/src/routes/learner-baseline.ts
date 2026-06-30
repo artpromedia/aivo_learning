@@ -31,6 +31,7 @@ import {
   type BaselineFallbackReason,
 } from "../services/baseline-fallback.js";
 import { applySafetyGate, persistAudits } from "../services/baseline-safety-gate.js";
+import { emitAssessmentAudit } from "../lib/audit.js";
 
 // ---- Sprint 02 adapter: problem-session ledger ----------------------------
 // Flag-gated, fire-and-forget. Records a baseline-source problem session per
@@ -935,6 +936,22 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
           .returning();
 
         app.log.info({ learnerId, attemptId: attempt.id }, "[discovery/complete] attempt inserted");
+
+        // Audit the durable baseline-completion attempt (metadata only —
+        // no per-item response content or correctness is recorded).
+        await emitAssessmentAudit({
+          db,
+          request: req,
+          eventType: "BASELINE_ASSESSMENT_COMPLETED",
+          tenantId: learner.tenantId ?? null,
+          learnerId: learner.id,
+          resourceId: attempt.id,
+          resourceType: "assessment_attempt",
+          details: {
+            type: "discovery_adventure",
+            chapterCount: (body.chapterResults || []).length,
+          },
+        });
 
         // Sprint 02: fire-and-forget problem-session ledger record (flag-gated).
         void recordBaselineProblemSession({

@@ -38,6 +38,7 @@ import {
   type SerializedRunSession,
 } from "../services/adaptive-baseline-runner.js";
 import { applyBaselineDeliveryLevel } from "../services/curriculum-alignment.js";
+import { emitAssessmentAudit } from "../lib/audit.js";
 
 async function authenticate(req: any, reply: any) {
   const auth = req.headers.authorization;
@@ -195,6 +196,17 @@ export async function registerLearnerProfileRoutes(app: FastifyInstance) {
         })
         .returning();
 
+      await emitAssessmentAudit({
+        db,
+        request: req,
+        eventType: "BASELINE_ASSESSMENT_STARTED",
+        tenantId: learner.tenantId ?? null,
+        learnerId: learner.id,
+        resourceId: row.id,
+        resourceType: "adaptive_baseline_session",
+        details: { stop },
+      });
+
       return reply.send({
         sessionId: row.id,
         learnerId: learner.id,
@@ -289,6 +301,18 @@ export async function registerLearnerProfileRoutes(app: FastifyInstance) {
         .update(adaptiveBaselineSessions)
         .set({ state: serializeSession(outcome.session), updatedAt: new Date() })
         .where(eq(adaptiveBaselineSessions.id, row.id));
+
+      // Metadata-only audit — no response content or correctness recorded.
+      await emitAssessmentAudit({
+        db,
+        request: req,
+        eventType: "BASELINE_ASSESSMENT_PROGRESS",
+        tenantId: learner.tenantId ?? null,
+        learnerId: learner.id,
+        resourceId: row.id,
+        resourceType: "adaptive_baseline_session",
+        details: { stop: outcome.stop },
+      });
 
       return reply.send({
         sessionId: row.id,
@@ -412,6 +436,20 @@ export async function registerLearnerProfileRoutes(app: FastifyInstance) {
         learnerId: learner.id,
         theta: result.profile.thetaPlacement,
         subjectThetas: hasSubjectThetas ? subjectThetas : null,
+      });
+
+      await emitAssessmentAudit({
+        db,
+        request: req,
+        eventType: "BASELINE_ASSESSMENT_COMPLETED",
+        tenantId: learner.tenantId ?? null,
+        learnerId: learner.id,
+        resourceId: row.id,
+        resourceType: "adaptive_baseline_session",
+        details: {
+          itemsAdministered: result.itemsAdministered,
+          subjectThetaCount: Object.keys(subjectThetas).length,
+        },
       });
 
       return reply.send({

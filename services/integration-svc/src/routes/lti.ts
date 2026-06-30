@@ -4,6 +4,7 @@ import { validateLtiLaunch, type LtiLaunchPayload } from "../services/lti13-laun
 import { getRemoteJwks } from "../lti/jwks-cache.js";
 import { mapLisRolesToAivoRole, type AivoRole } from "../lti/role-mapping.js";
 import { verifyJWT } from "@aivo/security";
+import { audited } from "@aivo/audit-client";
 import {
   persistLaunch,
   upsertAgsLineitem,
@@ -295,7 +296,15 @@ export function registerLtiRoutes(app: FastifyInstance, db?: LtiDb): void {
    * to deployments/contexts/resource-links/AGS line items per migration-0045.
    * Tenant-scoped: returns 404 if the row is not owned by the caller's tenant.
    */
-  app.delete<{ Params: { id: string } }>("/api/lti/platforms/:id", async (request, reply) => {
+  app.delete<{ Params: { id: string } }>(
+    "/api/lti/platforms/:id",
+    {
+      ...audited("lti.platform.deleted", {
+        entityType: "lti_platform",
+        entityId: (r) => (r.params as { id?: string })?.id ?? "",
+      }),
+    },
+    async (request, reply) => {
     const claims = await requirePlatformAdmin(request, reply);
     if (!claims) return;
     if (!db) return reply.code(503).send({ error: "LTI registry not available (no database)" });
@@ -313,7 +322,8 @@ export function registerLtiRoutes(app: FastifyInstance, db?: LtiDb): void {
       "LTI platform deleted",
     );
     return reply.code(204).send();
-  });
+    },
+  );
 
   /**
    * POST /api/lti/launch
@@ -336,7 +346,16 @@ export function registerLtiRoutes(app: FastifyInstance, db?: LtiDb): void {
       audience: string;
       target_link_uri?: string;
     };
-  }>("/api/lti/launch", async (request, reply) => {
+  }>(
+    "/api/lti/launch",
+    {
+      ...audited("lti.launch", {
+        entityType: "lti_launch",
+        entityId: (r) => (r.body as { issuer?: string })?.issuer ?? "",
+        detailsAllowlist: ["issuer"],
+      }),
+    },
+    async (request, reply) => {
     const { id_token, platform_jwks_url, issuer, audience, target_link_uri } = request.body ?? {};
     if (!id_token || !platform_jwks_url || !issuer || !audience) {
       return reply.code(400).send({ error: "missing_launch_parameters" });
@@ -408,7 +427,8 @@ export function registerLtiRoutes(app: FastifyInstance, db?: LtiDb): void {
 
     const sep = linkTarget.includes("?") ? "&" : "?";
     reply.redirect(`${linkTarget}${sep}aivo_lti_session=${encodeURIComponent(session)}`);
-  });
+    },
+  );
 
   /**
    * POST /api/lti/deeplinking/select
@@ -472,7 +492,15 @@ export function registerLtiRoutes(app: FastifyInstance, db?: LtiDb): void {
       /** human-readable line item label, stored when persisting. */
       lineitem_label?: string;
     };
-  }>("/api/lti/ags/score", async (request, reply) => {
+  }>(
+    "/api/lti/ags/score",
+    {
+      ...audited("lti.ags.score.written", {
+        entityType: "lti_ags_score",
+        entityId: (r) => (r.body as { user_id?: string })?.user_id ?? "",
+      }),
+    },
+    async (request, reply) => {
     const caller = await requireAgsScoreAccess(request, reply);
     if (!caller) return;
     const {
@@ -527,5 +555,6 @@ export function registerLtiRoutes(app: FastifyInstance, db?: LtiDb): void {
       return reply.code(res.status).send({ error: "platform_rejected_score", status: res.status });
     }
     reply.send({ ok: true });
-  });
+    },
+  );
 }

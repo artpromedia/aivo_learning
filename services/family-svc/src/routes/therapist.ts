@@ -2,6 +2,7 @@ import { FastifyInstance } from "fastify";
 import { eq, and, inArray, desc } from "drizzle-orm";
 import { learnerTherapists, learnerTeachers, learners, brainStates, iepGoals, therapyGoals, therapySessions } from "@aivo/db";
 import { authenticateRequest, verifyParentOwnership } from "../auth.js";
+import { emitFamilyAudit } from "../lib/audit.js";
 
 function level(pct: number): "new" | "building" | "on_grade" | "advanced" {
   if (pct >= 85) return "advanced";
@@ -159,12 +160,27 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     }
 
     const body = (request.body ?? {}) as { goalText?: string; domain?: string };
-    await db.insert(iepGoals).values({
+    const [goal] = await db
+      .insert(iepGoals)
+      .values({
+        learnerId,
+        goalText: body.goalText ?? "Care-team contribution: continue current supports",
+        domain: body.domain ?? "Therapy",
+        status: "active",
+      })
+      .returning();
+
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "IEP_GOAL_CONTRIBUTED",
+      tenantId: claims.tenantId || null,
       learnerId,
-      goalText: body.goalText ?? "Care-team contribution: continue current supports",
-      domain: body.domain ?? "Therapy",
-      status: "active",
+      resourceId: goal?.id ?? null,
+      actor: { userId: claims.sub, role: claims.role },
+      details: { domain: body.domain ?? "Therapy", contributorRole: claims.role },
     });
+
     return { contributed: true };
   });
 }

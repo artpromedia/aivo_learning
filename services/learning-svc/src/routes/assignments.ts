@@ -2,6 +2,7 @@ import { FastifyInstance } from "fastify";
 import { and, desc, eq } from "drizzle-orm";
 import { teacherLessonAssignments } from "@aivo/db";
 import { resolveTenantId } from "../lib/tenant.js";
+import { emitLessonAudit } from "../lib/audit.js";
 
 /**
  * Teacher assignments.
@@ -83,6 +84,21 @@ export function registerAssignmentRoutes(app: FastifyInstance, db: any) {
         learnerIds: Array.isArray(body.learnerIds) ? body.learnerIds : [],
       })
       .returning();
+    await emitLessonAudit({
+      db,
+      request,
+      eventType: "TEACHER_ASSIGNMENT_CREATED",
+      tenantId,
+      learnerId: "",
+      sessionId: inserted.id,
+      details: {
+        assignmentId: inserted.id,
+        teacherId,
+        title,
+        subject,
+        learnerCount: Array.isArray(inserted.learnerIds) ? inserted.learnerIds.length : 0,
+      },
+    });
     return reply.code(201).send(rowView(inserted));
   });
 }

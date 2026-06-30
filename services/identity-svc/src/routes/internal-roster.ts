@@ -12,6 +12,7 @@
  * enrollments, not user accounts).
  */
 import { FastifyInstance } from "fastify";
+import { auditEvents, appendAudit } from "@aivo/db";
 import {
   applyUserUpsert,
   applyUserDeactivate,
@@ -88,6 +89,17 @@ export function registerInternalRosterRoutes(app: FastifyInstance, db: any) {
         if (!result.ok) {
           return reply.status(result.error.status).send({ error: result.error.message });
         }
+        await appendAudit(db, "audit_events", auditEvents, {
+          tenantId,
+          userId: result.user.id,
+          eventType: "ROSTER_USER_DEACTIVATED",
+          resourceType: "user",
+          resourceId: result.user.id,
+          details: { externalId: record.sourcedId, provider: provider ?? null, via: "upsert" },
+          ipAddress:
+            req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+          userAgent: (req.headers["user-agent"] as string) || null,
+        });
         return { ok: true, userId: result.user.id, deactivated: true };
       }
 
@@ -102,6 +114,17 @@ export function registerInternalRosterRoutes(app: FastifyInstance, db: any) {
       if (!result.ok) {
         return reply.status(result.error.status).send({ error: result.error.message });
       }
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId,
+        userId: result.user.id,
+        eventType: result.created ? "ROSTER_USER_CREATED" : "ROSTER_USER_UPDATED",
+        resourceType: "user",
+        resourceId: result.user.id,
+        details: { externalId: record.sourcedId, role, provider: provider ?? null },
+        ipAddress:
+          req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
       return { ok: true, userId: result.user.id, created: result.created };
     },
   );
@@ -121,6 +144,17 @@ export function registerInternalRosterRoutes(app: FastifyInstance, db: any) {
       if (!result.ok) {
         return reply.status(result.error.status).send({ error: result.error.message });
       }
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId,
+        userId: result.user.id,
+        eventType: "ROSTER_USER_DEACTIVATED",
+        resourceType: "user",
+        resourceId: result.user.id,
+        details: { externalId: sourcedId, via: "deactivate" },
+        ipAddress:
+          req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
       return { ok: true, userId: result.user.id };
     },
   );

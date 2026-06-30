@@ -9,6 +9,7 @@ import {
   patchAdminSvcModerationByIdSchema,
   getAdminSvcModerationStatsSchema,
 } from "./schemas.js";
+import { logAuditEvent } from "./audit.js";
 
 const INTERNAL_KEY =
   process.env.INTERNAL_SERVICE_KEY ||
@@ -138,6 +139,20 @@ export function registerModerationRoutes(app: FastifyInstance, db: any) {
         .where(eq(contentModerationLog.id, id))
         .returning();
       if (!row) return reply.code(404).send({ error: "Not found" });
+
+      void logAuditEvent(db, {
+        action: "moderation_record_reviewed",
+        actorId: user.sub,
+        actorEmail: user.email ?? "unknown",
+        actorRole: user.role,
+        resourceType: "content_moderation_log",
+        resourceId: id,
+        details: { status: status ?? null, reviewNotesUpdated: reviewNotes !== undefined },
+        ipAddress: request.ip,
+        userAgent: request.headers["user-agent"],
+        tenantId: row.tenantId ?? undefined,
+      }).catch(() => {});
+
       return row;
     },
   );

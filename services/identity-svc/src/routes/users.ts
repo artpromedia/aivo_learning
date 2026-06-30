@@ -179,6 +179,16 @@ export async function registerUserRoutes(app: FastifyInstance) {
         .update(users)
         .set({ timezone, tzSource: source })
         .where(eq(users.id, user.sub));
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: user.tenantId || null,
+        userId: user.sub,
+        eventType: "USER_TIMEZONE_UPDATED",
+        resourceType: "user",
+        resourceId: user.sub,
+        details: { timezone, source },
+        ipAddress: clientIpOf(req),
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
       return { timezone, tzSource: source };
     },
   );

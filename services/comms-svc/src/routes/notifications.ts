@@ -430,6 +430,14 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       if (!userId) return reply.code(401).send({ error: "Missing user context" });
       const { token, kind, platform, topic } = request.body as any;
       await registerDeviceToken(db, { userId, token, kind, platform, topic });
+      await emitCommsAudit({
+        db,
+        request,
+        eventType: "PUSH_DEVICE_REGISTERED",
+        tenantId: (request as any).user?.tenantId ?? null,
+        userId,
+        details: { kind, platform, topic: topic ?? null },
+      });
       return { status: "registered" };
     },
   );
@@ -444,6 +452,13 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       const { token } = request.params as { token: string };
       const removed = await deleteDeviceToken(db, userId, token);
       if (!removed) return reply.code(404).send({ error: "Token not found for this user" });
+      await emitCommsAudit({
+        db,
+        request,
+        eventType: "PUSH_DEVICE_UNREGISTERED",
+        tenantId: (request as any).user?.tenantId ?? null,
+        userId,
+      });
       return { status: "unregistered" };
     },
   );
@@ -643,6 +658,16 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
             ...(link ? { link: String(link) } : {}),
             ...(learnerId ? { learnerId: String(learnerId) } : {}),
           },
+        });
+        await emitCommsAudit({
+          db,
+          request,
+          eventType: "IN_APP_NOTIFICATION_CREATED",
+          tenantId: null,
+          userId: parentId ?? null,
+          learnerId: learnerId ?? null,
+          resourceId: row.id,
+          details: { category, template },
         });
         return { status: "created", id: row.id };
       } catch (err: any) {
@@ -1923,6 +1948,15 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           textBody: text,
           tag: "safety_alert",
         });
+        await emitCommsAudit({
+          db,
+          request,
+          eventType: "SAFETY_ALERT_DISPATCHED",
+          tenantId: null,
+          learnerId: learnerId ?? null,
+          resourceId: result.messageId ?? null,
+          details: { kind: "admin_alert", severity: severity ?? null, flagReason, tutorSku: tutorSku ?? null, status: result.status },
+        });
         return { status: result.status, messageId: result.messageId, to };
       } catch (err: any) {
         logger.error({ err, to }, "Failed to send admin safety alert");
@@ -2043,6 +2077,20 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           results.push({ to: addr, status: "failed", error: err.message });
         }
       }
+      await emitCommsAudit({
+        db,
+        request,
+        eventType: "SAFETY_ALERT_DISPATCHED",
+        tenantId: null,
+        resourceId: correlationId,
+        details: {
+          kind: "speech_buddy_safety",
+          category,
+          severity: severity ?? null,
+          ageBand: ageBand ?? null,
+          recipientCount: recipients.length,
+        },
+      });
       return { status: "ok", results };
     },
   );
@@ -2107,6 +2155,14 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           htmlBody: html,
           textBody: text,
           tag: "billing_alert",
+        });
+        await emitCommsAudit({
+          db,
+          request,
+          eventType: "BILLING_ALERT_DISPATCHED",
+          tenantId: typeof tenantId === "string" ? tenantId : null,
+          resourceId: typeof requestId === "string" ? requestId : null,
+          details: { kind, requestedSeats: requestedSeats ?? null, currentSeats: currentSeats ?? null, status: result.status },
         });
         return { status: result.status, messageId: result.messageId, to };
       } catch (err: any) {

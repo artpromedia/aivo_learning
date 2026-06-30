@@ -73,6 +73,21 @@ export function registerSessionRoutes(
       tutorSku: body.tutorSku,
       metadata: body.metadata,
     });
+    // Audit emission for problem-session creation (mirrors snapshot saves).
+    void emitAuditEvent({
+      tenantId: session.tenantId,
+      learnerId: session.learnerId,
+      actorRole: "service",
+      action: "problem_session_created",
+      resourceType: "problem_session",
+      resourceId: session.id,
+      metadata: {
+        subject: session.subject,
+        source: session.source,
+        skillCode: session.skillCode,
+        standardCode: session.standardCode,
+      },
+    });
     return reply.code(201).send(session);
   });
 

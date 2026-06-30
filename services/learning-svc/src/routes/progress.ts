@@ -11,6 +11,7 @@ import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { cbmSeries, cbmProbes, learnerStandards, standardAlignments, decisionTraces } from "@aivo/db";
 import { requireLearnerAccess } from "../lib/tenant.js";
+import { emitLessonAudit } from "../lib/audit.js";
 import { aimLineValue, fourPointRule, leastSquaresSlope, projectGoal } from "../lib/cbm.js";
 
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -82,6 +83,15 @@ export function registerProgressRoutes(app: FastifyInstance, db: any): void {
     const existing = await db.select().from(cbmProbes).where(eq(cbmProbes.seriesId, series.id));
     const week = existing.length + 1;
     await db.insert(cbmProbes).values({ id: randomUUID(), tenantId: access.tenantId, seriesId: series.id, week, score: body.score, task: body.task ?? "CBM probe" });
+    await emitLessonAudit({
+      db,
+      request,
+      eventType: "CBM_PROBE_RECORDED",
+      tenantId: access.tenantId,
+      learnerId,
+      sessionId: series.id,
+      details: { seriesId: series.id, week, score: body.score, task: body.task ?? "CBM probe" },
+    });
     return { week, score: body.score };
   });
 }

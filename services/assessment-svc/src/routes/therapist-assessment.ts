@@ -2,6 +2,7 @@ import { FastifyInstance } from "fastify";
 import { and, desc, eq } from "drizzle-orm";
 import { therapistAssessments, learners, learnerTherapists } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
+import { emitAssessmentAudit } from "../lib/audit.js";
 
 /**
  * Therapist-led intake feeding the adaptive baseline generator
@@ -225,6 +226,20 @@ export async function registerTherapistAssessmentRoutes(app: FastifyInstance) {
           updatedAt: new Date(),
         })
         .returning();
+
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "THERAPIST_ASSESSMENT_SUBMITTED",
+        tenantId,
+        learnerId: body.learnerId,
+        resourceId: assessment.id,
+        resourceType: "therapist_assessment",
+        details: {
+          submittedBy: isUuid(claims.sub) ? claims.sub : null,
+          therapyDiscipline: body.therapyDiscipline || null,
+        },
+      });
 
       return reply.send({ assessment });
     },

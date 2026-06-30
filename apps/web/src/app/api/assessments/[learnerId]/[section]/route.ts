@@ -4,6 +4,7 @@ import { getDb } from "@/server/db/client";
 import { canAssess, saveSection } from "@/server/services/assessment/store";
 import { syncParentAssessmentToService } from "@/server/services/assessment/sync";
 import { getSession } from "@/lib/auth/session";
+import { appendAudit } from "@/server/core/audit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,6 +32,23 @@ export async function PATCH(
       return fail("FORBIDDEN", "You can’t provide an assessment for this learner.", 403);
     }
     const saved = await saveSection(db, auth.actor, learnerId, section, body);
+
+    // A role-tagged assessment contribution about a learner is auditable: it
+    // feeds baseline/insight and must be attributable. Append-only; the save
+    // already succeeded, so a failure here must not fail the request.
+    try {
+      await appendAudit(db, {
+        tenantId: auth.actor.tenantId,
+        actorId: auth.actor.id,
+        actorRole: auth.actor.role,
+        action: "assessment_section_saved",
+        resource: `assessment/${learnerId}/${section}`,
+        subjectId: learnerId,
+        details: { section },
+      });
+    } catch {
+      /* best-effort audit — never fail the learner's save on an audit hiccup */
+    }
 
     // Best-effort bridge to the canonical assessment-svc store so the insight
     // engine + baseline see these answers. No-op in PGlite mode or until the

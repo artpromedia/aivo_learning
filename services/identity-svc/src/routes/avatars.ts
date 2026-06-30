@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { eq } from "drizzle-orm";
-import { users } from "@aivo/db";
+import { users, auditEvents, appendAudit } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import {
   AVATAR_MAX_BYTES,
@@ -116,6 +116,18 @@ export async function registerAvatarRoutes(app: FastifyInstance) {
 
       await db.update(users).set({ avatarUrl: processed.url }).where(eq(users.id, user.sub));
 
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: user.tenantId || null,
+        userId: user.sub,
+        eventType: "USER_AVATAR_UPLOADED",
+        resourceType: "user",
+        resourceId: user.sub,
+        details: { replaced: !!existing?.avatarUrl },
+        ipAddress:
+          req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+
       // Best-effort: clean up the previously-stored photo so we don't leak
       // bytes on every replace. Failures are swallowed inside the helper.
       if (existing?.avatarUrl && existing.avatarUrl !== processed.url) {
@@ -142,6 +154,18 @@ export async function registerAvatarRoutes(app: FastifyInstance) {
       await db.update(users).set({ avatarUrl: null }).where(eq(users.id, user.sub));
 
       await deleteAvatarsFor(user.sub);
+
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: user.tenantId || null,
+        userId: user.sub,
+        eventType: "USER_AVATAR_DELETED",
+        resourceType: "user",
+        resourceId: user.sub,
+        details: {},
+        ipAddress:
+          req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
 
       return reply.status(204).send();
     },

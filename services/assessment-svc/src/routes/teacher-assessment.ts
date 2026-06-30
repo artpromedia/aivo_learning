@@ -2,6 +2,7 @@ import { FastifyInstance } from "fastify";
 import { and, desc, eq } from "drizzle-orm";
 import { teacherAssessments, learners, learnerTeachers } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
+import { emitAssessmentAudit } from "../lib/audit.js";
 
 /**
  * Teacher-led intake feeding the adaptive baseline generator.
@@ -210,6 +211,17 @@ export async function registerTeacherAssessmentRoutes(app: FastifyInstance) {
           updatedAt: new Date(),
         })
         .returning();
+
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "TEACHER_ASSESSMENT_SUBMITTED",
+        tenantId,
+        learnerId: body.learnerId,
+        resourceId: assessment.id,
+        resourceType: "teacher_assessment",
+        details: { submittedBy: claims.sub, teacherRole: body.teacherRole || null },
+      });
 
       return reply.send({ assessment });
     },

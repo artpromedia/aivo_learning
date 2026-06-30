@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import { emitAuditEvent } from "@aivo/audit-svc";
 import {
   ProblemSessionNotFoundError,
   type ProblemSessionStore,
@@ -38,6 +39,19 @@ export function registerEventRoutes(
         problemSessionId: request.params.id,
         eventType: body.eventType,
         payload: body.payload,
+      });
+      // Audit emission for learning event appends (mirrors snapshot saves).
+      void emitAuditEvent({
+        tenantId: event.tenantId,
+        learnerId: event.learnerId,
+        actorRole: "service",
+        action: "problem_session_event_appended",
+        resourceType: "problem_session_event",
+        resourceId: event.id,
+        metadata: {
+          problemSessionId: event.problemSessionId,
+          eventType: event.eventType,
+        },
       });
       return reply.code(201).send(event);
     } catch (error) {

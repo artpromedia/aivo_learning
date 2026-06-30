@@ -2,6 +2,7 @@ import { FastifyInstance } from "fastify";
 import { assessmentAttempts, assessmentResponses, learners } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { eq } from "drizzle-orm";
+import { emitAssessmentAudit } from "../lib/audit.js";
 
 async function authenticate(req: any, reply: any) {
   const auth = req.headers.authorization;
@@ -83,6 +84,17 @@ export async function registerAssessmentRoutes(app: FastifyInstance) {
         })
         .returning();
 
+      await emitAssessmentAudit({
+        db,
+        request: req,
+        eventType: "ASSESSMENT_ATTEMPT_STARTED",
+        tenantId: user.tenantId ?? null,
+        learnerId: body.learnerId,
+        resourceId: attempt.id,
+        resourceType: "assessment_attempt",
+        details: { type: body.type, mode: body.mode },
+      });
+
       return attempt;
     },
   );
@@ -126,6 +138,24 @@ export async function registerAssessmentRoutes(app: FastifyInstance) {
         })
         .returning();
 
+      // Resolve the owning learner for the audit row (metadata only — no
+      // response content or correctness is recorded in the trail).
+      const [attempt] = await db
+        .select({ learnerId: assessmentAttempts.learnerId, tenantId: assessmentAttempts.tenantId })
+        .from(assessmentAttempts)
+        .where(eq(assessmentAttempts.id, id))
+        .limit(1);
+      await emitAssessmentAudit({
+        db,
+        request: req,
+        eventType: "ASSESSMENT_RESPONSE_RECORDED",
+        tenantId: attempt?.tenantId ?? null,
+        learnerId: attempt?.learnerId ?? id,
+        resourceId: id,
+        resourceType: "assessment_attempt",
+        details: { questionId: body.questionId, domain: body.domain ?? null },
+      });
+
       return resp;
     },
   );
@@ -162,6 +192,17 @@ export async function registerAssessmentRoutes(app: FastifyInstance) {
         })
         .where(eq(assessmentAttempts.id, id))
         .returning();
+
+      await emitAssessmentAudit({
+        db,
+        request: req,
+        eventType: "ASSESSMENT_ATTEMPT_COMPLETED",
+        tenantId: attempt?.tenantId ?? null,
+        learnerId: attempt?.learnerId ?? id,
+        resourceId: id,
+        resourceType: "assessment_attempt",
+        details: { domains: Object.keys(domainScores), responseCount: responses.length },
+      });
 
       return { attempt, domainScores };
     },

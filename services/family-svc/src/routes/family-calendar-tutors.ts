@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import crypto from "node:crypto";
 import { webCalendarEvents, lessonSessions, brainStates } from "@aivo/db";
 import { authenticateRequest, verifyParentOwnership } from "../auth.js";
+import { emitFamilyAudit } from "../lib/audit.js";
 import { getLearnersByLearnerIdTutorsSchema } from "./schemas.js";
 
 /**
@@ -120,6 +121,18 @@ export async function registerFamilyCalendarTutorsRoutes(app: FastifyInstance) {
       tenantId: claims.tenantId,
       teacherUserId: claims.sub,
       data,
+    });
+
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "FAMILY_CALENDAR_EVENT_CREATED",
+      tenantId: claims.tenantId,
+      // Calendar events are owner-scoped (not learner-scoped); the empty
+      // learner sentinel matches the helper's required field shape.
+      learnerId: "",
+      resourceId: id,
+      details: { title: body.title, date: body.date, kind },
     });
 
     return reply.code(201).send({ id, title: body.title, date: body.date, kind });

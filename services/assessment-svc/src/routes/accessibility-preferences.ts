@@ -10,6 +10,7 @@ import {
   MAX_AAC_SCAN_DELAY_MS,
   type AccessibilityProfile,
 } from "@aivo/accessibility-contract";
+import { emitAssessmentAudit } from "../lib/audit.js";
 
 // Per-learner accessibility preferences sync. Mirrors sensory-profile.ts: a
 // LEARNER may read/write their own preferences, a PARENT those of their
@@ -125,12 +126,32 @@ export async function registerAccessibilityPreferencesRoutes(app: FastifyInstanc
         .update(learnerAccessibilityPrefs)
         .set({ prefs: next, updatedAt: new Date() })
         .where(eq(learnerAccessibilityPrefs.learnerId, canonicalLearnerId));
+      await emitAssessmentAudit({
+        db,
+        request: req,
+        eventType: "ACCESSIBILITY_PREFERENCES_UPDATED",
+        tenantId: null,
+        learnerId: canonicalLearnerId,
+        resourceId: canonicalLearnerId,
+        resourceType: "accessibility_preferences",
+        details: { action: "updated", fields: Object.keys(patch) },
+      });
       return { status: "updated", learnerId: canonicalLearnerId, prefs: next };
     }
 
     await db
       .insert(learnerAccessibilityPrefs)
       .values({ learnerId: canonicalLearnerId, prefs: next });
+    await emitAssessmentAudit({
+      db,
+      request: req,
+      eventType: "ACCESSIBILITY_PREFERENCES_UPDATED",
+      tenantId: null,
+      learnerId: canonicalLearnerId,
+      resourceId: canonicalLearnerId,
+      resourceType: "accessibility_preferences",
+      details: { action: "created", fields: Object.keys(patch) },
+    });
     return { status: "created", learnerId: canonicalLearnerId, prefs: next };
   });
 

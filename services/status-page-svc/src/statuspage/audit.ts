@@ -22,7 +22,8 @@ export type StatusAuditAction =
   | "STATUS_MAINTENANCE_SCHEDULED"
   | "STATUS_MAINTENANCE_UPDATED"
   | "STATUS_COMPONENT_CHANGED"
-  | "STATUS_SLO_CHANGED";
+  | "STATUS_SLO_CHANGED"
+  | "STATUS_SUBSCRIBER_REMOVED";
 
 export async function emitStatusAudit(
   req: FastifyRequest,

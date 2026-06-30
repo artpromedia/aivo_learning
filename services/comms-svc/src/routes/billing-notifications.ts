@@ -16,6 +16,7 @@ import { eq } from "drizzle-orm";
 import { createLogger } from "@aivo/observability";
 import { users, parentInAppNotifications } from "@aivo/db";
 import { sendEmail, isConfigured } from "../lib/postmark.js";
+import { emitCommsAudit } from "../lib/audit.js";
 
 const logger = createLogger("comms-svc:billing-notifications");
 
@@ -79,6 +80,14 @@ export function registerBillingNotificationRoutes(app: FastifyInstance, db: any)
         } else {
           logger.warn({ eventType }, "unknown billing notification eventType");
         }
+        await emitCommsAudit({
+          db,
+          request,
+          eventType: "BILLING_NOTIFICATION_DELIVERED",
+          tenantId: null,
+          userId: typeof p.userId === "string" ? p.userId : typeof p.parentUserId === "string" ? p.parentUserId : null,
+          details: { billingEventType: eventType },
+        });
         return { ok: true };
       } catch (err: any) {
         logger.error({ err: err?.message ?? String(err), eventType }, "billing notification failed");

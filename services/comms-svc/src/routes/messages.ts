@@ -22,6 +22,7 @@ import {
   ACTIVE_ROLE_SPOOFING_EVENT,
 } from "@aivo/security";
 import { getRealtimeBus, subjects } from "../realtime/bus.js";
+import { emitCommsAudit } from "../lib/audit.js";
 
 async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<void> {
   const auth = req.headers.authorization;
@@ -177,6 +178,19 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
         );
     }
 
+    await emitCommsAudit({
+      db,
+      request: req,
+      eventType: "MESSAGE_THREAD_CREATED",
+      tenantId: user.tenantId ?? null,
+      userId: user.sub,
+      learnerId,
+      resourceId: thread.id,
+      details: {
+        participantCount: members.length,
+        hasFirstMessage: Boolean(firstMessage),
+      },
+    });
     return reply.code(201).send({
       thread: {
         id: thread.id,
@@ -266,6 +280,15 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
           /* best-effort; subscribers retry via polling fallback */
         }
       })();
+      await emitCommsAudit({
+        db,
+        request: req,
+        eventType: "MESSAGE_SENT",
+        tenantId: user.tenantId ?? null,
+        userId: user.sub,
+        resourceId: message.id,
+        details: { threadId },
+      });
       return reply.code(201).send({
         message: {
           id: message.id,

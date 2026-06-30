@@ -9,6 +9,7 @@ import type { FastifyInstance } from "fastify";
 import { getStatusStore, spId } from "../statuspage/store.js";
 import type { Subscriber, SubscriberChannel } from "../statuspage/types.js";
 import { requirePlatformAdmin } from "../statuspage/rbac.js";
+import { emitStatusAudit } from "../statuspage/audit.js";
 
 const CHANNELS: SubscriberChannel[] = ["email", "webhook", "rss"];
 
@@ -59,6 +60,9 @@ export function registerSubscriberRoutes(app: FastifyInstance): void {
       if (!store.subscribers.delete(request.params.id)) {
         return reply.code(404).send({ error: "Subscriber not found" });
       }
+      await emitStatusAudit(request, "STATUS_SUBSCRIBER_REMOVED", request.params.id, {
+        op: "delete",
+      });
       return { removed: true };
     },
   );

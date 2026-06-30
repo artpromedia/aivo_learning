@@ -96,6 +96,25 @@ const ALLOW_PATH_SUFFIXES = [
   "services/admin-svc/src/routes/internal-jobs.ts",
   "services/billing-svc/src/routes/internal-jobs.ts",
   "services/admin-svc/src/routes/jobs.ts",
+  // --- audit-trail coverage sweep (2026-06-30): genuinely non-auditable files ---
+  // Audit SINK's own append endpoints — the audit writer auditing itself is
+  // circular (every emitAuditEvent() ultimately POSTs here).
+  "services/audit-svc/src/routes/audit-events.ts",
+  "services/audit-svc/src/routes/events.ts",
+  // Stateless compute / inference RPCs — recognize/analyze/evaluate return a
+  // computed result and persist no durable record of their own.
+  "services/math-recognizer-svc/src/routes/recognize.ts",
+  "services/science-solver-svc/src/routes/analyze.ts",
+  "services/speech-eval-svc/src/routes/evaluate.ts",
+  // Ephemeral tutoring compute — candidate generation + surface submit; the
+  // durable mastery/progress they feed is audited in learning-svc.
+  "services/tutor-svc/src/routes/recommendationCandidates.ts",
+  "services/tutor-svc/src/routes/surfaceSubmit.ts",
+  // Test-mode-only fixtures (registration guarded; never run in prod).
+  "services/family-svc/src/routes/test-helpers.ts",
+  // apps/web brain tutoring turn — high-frequency learner interaction; the
+  // durable mastery/progress change is audited in the progress service.
+  "/api/brain/[learnerId]/turn/route.ts",
 ];
 
 // Specific route-path substrings to skip — public-by-design unauthenticated
@@ -113,6 +132,53 @@ const ALLOW_ROUTE_SUBSTRINGS = [
   "/api/auth/forgot-password", // pre-auth flow
   "/api/auth/send-verification-email",
   "/.well-known/",
+  // --- audit-trail coverage sweep (2026-06-30) ---
+  // apps/web BFF transport to identity-svc (which owns the auth audit — same
+  // rationale as /api/auth/refresh above; identity-svc/auth.ts emits on each).
+  "/api/auth/login",
+  "/api/auth/register",
+  "/api/auth/reset-password",
+  "/api/auth/token",
+  "/api/auth/verify-email",
+  // apps/web BFF transport to comms-svc public receivers (lead/subscription is
+  // persisted + audited downstream, like /api/comms/public/ above).
+  "/api/marketing/contact",
+  "/api/marketing/newsletter",
+  // Internal automated ingestion (service-key auth, no human actor in scope);
+  // the human review action PATCH /moderation/:id is the audited event.
+  "/api/admin-svc/internal/moderation",
+  // AI compute / inference RPCs that persist nothing of their own.
+  "/api/assessments/learner/discovery/:learnerId/chapter",
+  "/api/ai/generate-baseline",
+  "/api/subject-brain/context",
+  // Internal cron trigger (x-internal-key) that fans out IEP reminders — no
+  // single per-actor action; the notifications it sends are the side effect.
+  "/api/iep/internal/run-review-reminders",
+  // Read receipts / notification mark-read — low-value transient UI state.
+  "/api/comms/threads/:threadId/read",
+  "/api/comms/in-app-notifications/mark-read",
+  "/api/comms/notifications/:id/read",
+  // Internal consent-verify probe + per-subject feedback token-bucket route.
+  "/api/family/internal/speech-buddy/consent/verify",
+  "/api/family/whats-working/",
+  // OCR extract on an already-uploaded (and audited) homework image — compute.
+  "/api/homework-sessions/:id/extract",
+  // Session heartbeat (high-frequency keepalive) + email→tenant discovery (read).
+  "/api/auth/session/heartbeat",
+  "/api/auth/discover",
+  // Pilot provisioning already audits via recordDistrictCreated()->appendAudit
+  // (admin_audit_log); the static gate can't trace it through the helper.
+  "/api/admin/pilots",
+  // LTI launch-token validation (read-ish verification; platform CRUD + launch
+  // are themselves audited).
+  "/api/lti/validate",
+  // Usage heartbeat (high-frequency session keepalive).
+  "/api/learning/usage/heartbeat",
+  // Tutor plan / surface-beat reads + speech-buddy tutoring turns (high-frequency
+  // interaction; durable mastery/progress is audited in learning-svc).
+  "/api/tutors/:tutorKey/plan",
+  "/api/tutor/:tutorKey/surface-beats",
+  "/speech-buddy/sessions",
 ];
 
 // ---------------------------------------------------------------------------

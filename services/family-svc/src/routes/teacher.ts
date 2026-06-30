@@ -13,6 +13,7 @@ import {
 } from "@aivo/db";
 import { authenticateRequest } from "../auth.js";
 import { storeSyllabus } from "../lib/syllabus-storage.js";
+import { emitFamilyAudit } from "../lib/audit.js";
 
 function level(pct: number): "new" | "building" | "on_grade" | "advanced" {
   if (pct >= 85) return "advanced";
@@ -291,6 +292,24 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
     if (!body.contentBase64) return reply.code(400).send({ error: "contentBase64 required" });
     const buf = Buffer.from(body.contentBase64, "base64");
     const stored = await storeSyllabus(claims.sub, body.filename ?? "syllabus.pdf", buf, body.contentType ?? "application/pdf");
+
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "TEACHER_SYLLABUS_UPLOADED",
+      tenantId: claims.tenantId || null,
+      // Syllabus uploads are teacher-scoped (not tied to one learner); the
+      // empty learner sentinel matches the helper's required field shape.
+      learnerId: "",
+      resourceId: stored.key,
+      details: {
+        filename: body.filename ?? "syllabus.pdf",
+        contentType: body.contentType ?? "application/pdf",
+        storage: stored.storage,
+        bytes: buf.length,
+      },
+    });
+
     return { uploaded: true, key: stored.key, url: stored.url, storage: stored.storage };
   });
 }

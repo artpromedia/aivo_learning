@@ -1015,6 +1015,20 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       }
       await db.update(users).set(patch).where(eq(users.id, user.id));
 
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: user.tenantId || null,
+        userId: user.id,
+        eventType: "ADMIN_SSO_LOGIN",
+        resourceType: "user",
+        resourceId: user.id,
+        details: {
+          via: "admin-sso-exchange",
+          ssoBound: !!(externalId && !user.externalId),
+        },
+        ipAddress: clientIp,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+
       try {
         await recordAdminLogin(db, user.id, "sso:" + (externalId || user.id), req.headers, clientIp);
       } catch (err) {
@@ -1553,6 +1567,21 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       } catch {
         return reply.status(400).send({ error: "invalid_pin_hash" });
       }
+
+      if (result.imported) {
+        await appendAudit(db, "audit_events", auditEvents, {
+          tenantId: null,
+          userId: learner.userId,
+          eventType: "LEARNER_PIN_IMPORTED",
+          resourceType: "learner",
+          resourceId: learner.id,
+          details: { learnerId, via: "internal" },
+          ipAddress:
+            req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+          userAgent: (req.headers["user-agent"] as string) || null,
+        });
+      }
+
       return { ok: true, imported: result.imported };
     },
   );

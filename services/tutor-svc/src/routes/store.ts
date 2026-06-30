@@ -3,6 +3,7 @@ import { eq, and } from "drizzle-orm";
 import { TUTORS } from "@aivo/brand";
 import { tutorSubscriptions } from "@aivo/db";
 import { resolveTenantIdForUser } from "../lib/tenant.js";
+import { emitTutorAudit } from "../lib/audit.js";
 import {
   buildLearnerEntitlementPayload,
   resolveLearnerForEntitlements,
@@ -162,6 +163,15 @@ export function registerStoreRoutes(
         .update(tutorSubscriptions)
         .set({ status: "active", activatedAt: new Date(), deactivatedAt: null, graceEndsAt: null })
         .where(eq(tutorSubscriptions.id, deactivated[0].id));
+      await emitTutorAudit({
+        db,
+        request,
+        eventType: "TUTOR_SUBSCRIPTION_ACTIVATED",
+        tenantId: deactivated[0].tenantId ?? null,
+        learnerId: userId,
+        sessionId: deactivated[0].id,
+        details: { userId, tutorSku, mode: "reactivated" },
+      });
       return { status: "reactivated", subscription: { ...deactivated[0], status: "active" } };
     }
 
@@ -179,6 +189,16 @@ export function registerStoreRoutes(
         status: "active",
       })
       .returning();
+
+    await emitTutorAudit({
+      db,
+      request,
+      eventType: "TUTOR_SUBSCRIPTION_ACTIVATED",
+      tenantId: resolvedTenantId,
+      learnerId: userId,
+      sessionId: sub.id,
+      details: { userId, tutorSku, mode: "activated" },
+    });
 
     return { status: "activated", subscription: sub };
   });
@@ -245,6 +265,23 @@ export function registerStoreRoutes(
         results.push({ sku, status: "activated", subscription: sub });
       }
 
+      await emitTutorAudit({
+        db,
+        request,
+        eventType: "TUTOR_SUBSCRIPTION_ACTIVATED",
+        tenantId: resolvedTenantId,
+        learnerId: userId,
+        sessionId: null,
+        details: {
+          userId,
+          bundleKey,
+          mode: "bundle",
+          activatedSkus: results
+            .filter((r) => r.status === "activated")
+            .map((r) => r.sku),
+        },
+      });
+
       return { bundle: bundleKey, results };
     },
   );
@@ -276,6 +313,16 @@ export function registerStoreRoutes(
             eq(tutorSubscriptions.status, "active"),
           ),
         );
+
+      await emitTutorAudit({
+        db,
+        request,
+        eventType: "TUTOR_SUBSCRIPTION_CANCELLED",
+        tenantId: null,
+        learnerId: userId,
+        sessionId: null,
+        details: { userId, tutorSku, graceEndsAt: graceEndsAt.toISOString() },
+      });
 
       return { status: "grace_period", graceEndsAt };
     },

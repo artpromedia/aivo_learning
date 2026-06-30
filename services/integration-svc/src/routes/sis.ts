@@ -3,6 +3,7 @@ import { createCleverAdapterFromExport } from "../services/clever-adapter.js";
 import { createClassLinkAdapterFromExport } from "../services/classlink-adapter.js";
 import type { NormalizedRosterExport } from "../services/sis-provider-interface.js";
 import { enqueueSisImportJob as enqueue } from "../services/sis-import-job.js";
+import { audited } from "@aivo/audit-client";
 import type { Database } from "@aivo/db";
 
 export interface SisRoutesOptions {
@@ -12,7 +13,16 @@ export interface SisRoutesOptions {
 export function registerSisRoutes(app: FastifyInstance, options: SisRoutesOptions = {}): void {
   app.post<{
     Body: { vendor: "clever" | "classlink"; export: NormalizedRosterExport };
-  }>("/api/sis/import-export", async (request, reply) => {
+  }>(
+    "/api/sis/import-export",
+    {
+      ...audited("sis.import.enqueued", {
+        entityType: "sis_import",
+        entityId: (r) => (r.body as { vendor?: string })?.vendor ?? "",
+        detailsAllowlist: ["vendor"],
+      }),
+    },
+    async (request, reply) => {
     if (!request.body?.vendor || !request.body?.export) {
       return reply.code(400).send({ error: "vendor and export are required" });
     }
@@ -86,5 +96,6 @@ export function registerSisRoutes(app: FastifyInstance, options: SisRoutesOption
       enqueuedAt: handle.enqueuedAt,
       summary,
     });
-  });
+    },
+  );
 }

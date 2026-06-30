@@ -6,6 +6,7 @@ import {
   assessmentsSensoryProfileSchema,
   getAssessmentsSensoryProfileByLearnerIdSchema,
 } from "./schemas.js";
+import { emitAssessmentAudit } from "../lib/audit.js";
 
 // JWT payload shape we care about for authz. `verifyJWT` returns a
 // looser record; we narrow to just the fields used by the ownership
@@ -152,6 +153,17 @@ export async function registerSensoryProfileRoutes(app: FastifyInstance) {
           .set(patch)
           .where(eq(sensoryProfiles.learnerId, canonicalLearnerId));
 
+        await emitAssessmentAudit({
+          db,
+          request: req,
+          eventType: "SENSORY_PROFILE_UPDATED",
+          tenantId: null,
+          learnerId: canonicalLearnerId,
+          resourceId: canonicalLearnerId,
+          resourceType: "sensory_profile",
+          details: { action: "updated", fields: Object.keys(patch).filter((k) => k !== "updatedAt") },
+        });
+
         return { status: "updated", learnerId: canonicalLearnerId };
       }
 
@@ -168,6 +180,17 @@ export async function registerSensoryProfileRoutes(app: FastifyInstance) {
           mode: mode || "standard",
         })
         .returning();
+
+      await emitAssessmentAudit({
+        db,
+        request: req,
+        eventType: "SENSORY_PROFILE_UPDATED",
+        tenantId: null,
+        learnerId: canonicalLearnerId,
+        resourceId: profile?.id ?? canonicalLearnerId,
+        resourceType: "sensory_profile",
+        details: { action: "created" },
+      });
 
       return { status: "created", profile };
     },

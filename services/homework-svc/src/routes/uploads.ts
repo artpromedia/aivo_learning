@@ -6,6 +6,7 @@ import {
 import { defaultOcrOrchestrator } from "../services/ocr/orchestrator.js";
 import { loadHomeworkSessionState } from "../lib/session-store.js";
 import { requireLearnerAccess, readClaims } from "../lib/learner-access.js";
+import { emitHomeworkAudit } from "../lib/audit.js";
 
 export function registerUploadRoutes(
   app: FastifyInstance,
@@ -37,6 +38,17 @@ export function registerUploadRoutes(
         return reply.code(403).send({ error: "Forbidden" });
       }
       const result = await provider.extract(body);
+      await emitHomeworkAudit({
+        request,
+        eventType: "HOMEWORK_UPLOAD_RECEIVED",
+        tenantId: ownership.tenantId,
+        learnerId: ownership.learnerId,
+        resourceId: request.params.id,
+        details: {
+          mimeType: body.mimeType,
+          detectedProblems: result.detectedProblems.length,
+        },
+      });
       return reply.send(result);
     },
   );

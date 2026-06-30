@@ -78,7 +78,18 @@ export type FamilyAuditEventType =
   | "GUARDIAN_INVITED"
   // Learner-stage PIN gate "Ask a grown-up" — the kid asked for help, the
   // parent's inbox gets the request so the call site has context.
-  | "PIN_GATE_HELP_REQUESTED";
+  | "PIN_GATE_HELP_REQUESTED"
+  // Parent free-text → AIVO surface-flip: context note persisted as a
+  // caregiver observation, and free-text plan/profile change requests.
+  | "PARENT_AIVO_CONTEXT_SUBMITTED"
+  | "PARENT_CHANGE_REQUEST_SUBMITTED"
+  // Parent-created family calendar event.
+  | "FAMILY_CALENDAR_EVENT_CREATED"
+  // Teacher syllabus document upload (object store).
+  | "TEACHER_SYLLABUS_UPLOADED"
+  // Care-team (teacher/therapist/parent) contribution of a goal to a
+  // learner's IEP.
+  | "IEP_GOAL_CONTRIBUTED";
 
 export interface EmitFamilyAuditInput {
   db: any;

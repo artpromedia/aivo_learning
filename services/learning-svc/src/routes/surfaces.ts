@@ -9,6 +9,7 @@ import { randomUUID } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
 import { surfaceSubmissions } from "@aivo/db";
 import { requireLearnerAccess } from "../lib/tenant.js";
+import { emitLessonAudit } from "../lib/audit.js";
 
 const MATH_PROBLEM = "What is 2/3 − 1/6?";
 const TICKS = ["0", "1/6", "1/3", "1/2", "2/3", "5/6", "1"];
@@ -53,7 +54,17 @@ export function registerSurfaceRoutes(app: FastifyInstance, db: any): void {
     const payload = body.payload ?? {};
     const description = describeSurface(surface, payload);
     const correct = surface === "math" ? gradeMath(payload) : -1;
-    await db.insert(surfaceSubmissions).values({ id: randomUUID(), tenantId: access.tenantId, learnerId, surface, payload, description, correct });
+    const submissionId = randomUUID();
+    await db.insert(surfaceSubmissions).values({ id: submissionId, tenantId: access.tenantId, learnerId, surface, payload, description, correct });
+    await emitLessonAudit({
+      db,
+      request,
+      eventType: "WORK_SURFACE_SUBMITTED",
+      tenantId: access.tenantId,
+      learnerId,
+      sessionId: submissionId,
+      details: { submissionId, surface, correct },
+    });
     return { surface, description, correct };
   });
 
