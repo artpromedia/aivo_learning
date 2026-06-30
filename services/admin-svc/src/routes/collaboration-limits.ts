@@ -11,7 +11,7 @@
  */
 import type { FastifyInstance } from "fastify";
 import { eq } from "drizzle-orm";
-import { enterpriseContracts } from "@aivo/db";
+import { enterpriseContracts, adminAuditLog, appendAudit } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 
 type Db = ReturnType<typeof import("@aivo/db").createDb>;
@@ -195,6 +195,41 @@ export function registerCollaborationLimitRoutes(app: FastifyInstance, db: Db) {
         } as any)
         .where(eq(enterpriseContracts.id, contractId))
         .returning();
+
+      // Audit the limit change (before/after-style detail). Best-effort so an
+      // audit-subsystem failure never masks a committed provisioning write.
+      const actor = (req as any).user ?? {};
+      try {
+        await appendAudit(db, "admin_audit_log", adminAuditLog, {
+          action: "collaboration_limits.provisioned",
+          actorId: actor.impersonatedBy || actor.sub || "",
+          actorEmail: actor.email || "",
+          actorRole: actor.role || "",
+          onBehalfOfId: actor.impersonatedBy ? actor.sub : null,
+          resourceType: "enterprise_contract",
+          resourceId: updated.id,
+          details: {
+            limits: {
+              parentsPerLearner: updated.parentsPerLearner,
+              caregiversPerLearner: updated.caregiversPerLearner,
+              parentInvitedTherapistsPerLearner: updated.parentInvitedTherapistsPerLearner,
+              parentInvitedTeachersPerLearner: updated.parentInvitedTeachersPerLearner,
+              districtAssignedTeachers: updated.districtAssignedTeachers,
+              districtAssignedTherapists: updated.districtAssignedTherapists,
+            },
+            allow: allowValues,
+            contractVersion: updated.contractVersion ?? null,
+          },
+          ipAddress: null,
+          userAgent: null,
+          tenantId: actor.tenantId ?? null,
+        });
+      } catch (err) {
+        (req as any).log?.error?.(
+          { err: String(err), contractId },
+          "collaboration-limits audit write failed",
+        );
+      }
 
       return {
         status: "provisioned",

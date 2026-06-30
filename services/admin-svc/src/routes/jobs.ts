@@ -39,7 +39,7 @@ import type { FastifyInstance } from "fastify";
 import { sql } from "drizzle-orm";
 import { JOB_REGISTRY, computeFreshness } from "@aivo/scheduling";
 import type { JobRegistryEntry } from "@aivo/scheduling";
-import { freshnessWatchdogDiscoveries } from "@aivo/db";
+import { freshnessWatchdogDiscoveries, adminAuditLog, appendAudit } from "@aivo/db";
 import { requirePlatformAdmin } from "../lib/auth.js";
 import { eq, lt, and, notInArray } from "drizzle-orm";
 import {
@@ -287,6 +287,32 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
         return;
       }
       const result = await runNow.request(params.jobName, owner);
+      // Audit the operator-triggered out-of-band run (a privileged action) with
+      // its outcome. Best-effort: the job has already been dispatched by this
+      // point, so an audit-subsystem failure must not 500 the (successful)
+      // dispatch — it is logged instead. A healthy DB writes the row normally.
+      try {
+        await appendAudit(db, "admin_audit_log", adminAuditLog, {
+          action: "job.run_now",
+          actorId: me.sub,
+          actorEmail: me.email ?? "",
+          actorRole: me.role,
+          onBehalfOfId: (me as any).impersonatedBy ? me.sub : null,
+          resourceType: "job",
+          resourceId: params.jobName,
+          details: {
+            service: owner.service,
+            ok: result.ok,
+            status: result.status ?? null,
+            error: result.error ?? null,
+          },
+          ipAddress: null,
+          userAgent: null,
+          tenantId: (me as any).tenantId ?? null,
+        });
+      } catch (err) {
+        req.log.error({ err: String(err), jobName: params.jobName }, "job run-now audit write failed");
+      }
       if (!result.ok) {
         reply.code(502).send({ error: "remote_failed", detail: result.error });
         return;

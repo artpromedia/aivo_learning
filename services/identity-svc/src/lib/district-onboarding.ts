@@ -10,6 +10,7 @@
  * always arrives via the hashed single-use invite + accept-invite flow.
  */
 import crypto from "crypto";
+import { internalServiceToken } from "@aivo/security";
 import { tenants, districtAdminInvites, adminAuditLog, appendAudit } from "@aivo/db";
 import { eq, and, isNull, gt } from "drizzle-orm";
 import { recordDistrictInviteCreated } from "./district-onboarding-observability.js";
@@ -46,9 +47,9 @@ async function sendDistrictAdminInvite(input: {
   districtName: string;
   inviteUrl: string;
 }): Promise<{ inviteUrl?: string }> {
-  const internalKey =
-    process.env.INTERNAL_SERVICE_KEY ||
-    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key");
+  // Shared internal secret — accepts INTERNAL_SERVICE_TOKEN or INTERNAL_SERVICE_KEY
+  // so a single configured name works for both the comms invite and billing paths.
+  const internalKey = internalServiceToken();
   const response = await fetch(`${COMMS_SVC_URL}/api/comms/internal/district-admin-invite`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-internal-key": internalKey },
@@ -84,9 +85,9 @@ async function sendParentOnboardingInvite(input: {
   schoolName?: string | null;
   inviteUrl: string;
 }): Promise<{ ok: boolean; devInviteUrl?: string }> {
-  const internalKey =
-    process.env.INTERNAL_SERVICE_KEY ||
-    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key");
+  // Shared internal secret — accepts INTERNAL_SERVICE_TOKEN or INTERNAL_SERVICE_KEY
+  // so a single configured name works for both the comms invite and billing paths.
+  const internalKey = internalServiceToken();
   try {
     const response = await fetch(`${COMMS_SVC_URL}/api/comms/internal/parent-invite`, {
       method: "POST",
@@ -123,9 +124,9 @@ export async function sendTeacherProvisionInvite(input: {
   schoolName?: string | null;
   inviteUrl: string;
 }): Promise<boolean> {
-  const internalKey =
-    process.env.INTERNAL_SERVICE_KEY ||
-    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key");
+  // Shared internal secret — accepts INTERNAL_SERVICE_TOKEN or INTERNAL_SERVICE_KEY
+  // so a single configured name works for both the comms invite and billing paths.
+  const internalKey = internalServiceToken();
   try {
     const response = await fetch(`${COMMS_SVC_URL}/api/comms/internal/teacher-invite`, {
       method: "POST",

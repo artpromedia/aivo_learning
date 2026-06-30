@@ -18,6 +18,7 @@
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { sql } from "drizzle-orm";
+import { hasInternalServiceToken, matchesInternalServiceToken } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
 import { emitBillingAudit } from "../lib/audit.js";
 import { couponsCreated, couponsRedeemed } from "../lib/metrics.js";
@@ -26,26 +27,18 @@ import { internalProvisionPilotSchema } from "./schemas.js";
 
 const log = createLogger("billing-svc.pilot-provisioning");
 
-const IS_PROD = process.env.NODE_ENV === "production";
-
-/** The shared internal-service secret admin-api / identity-svc send as
- *  `x-service-token`. Mirrors packages/admin-api/src/env.ts resolution. */
-function expectedInternalToken(): string {
-  return (
-    process.env.INTERNAL_SERVICE_TOKEN ||
-    process.env.INTERNAL_SERVICE_KEY ||
-    (IS_PROD ? "" : "aivo-internal-dev-token")
-  );
-}
-
+/**
+ * Verify the `x-service-token` admin-api / identity-svc present. Resolution is
+ * shared via @aivo/security so EITHER INTERNAL_SERVICE_TOKEN or
+ * INTERNAL_SERVICE_KEY (with the same value) authenticates — a single
+ * configured name no longer breaks one path while working on the other.
+ */
 function requireInternalToken(req: FastifyRequest, reply: FastifyReply): boolean {
-  const expected = expectedInternalToken();
-  if (!expected) {
+  if (!hasInternalServiceToken()) {
     reply.code(503).send({ error: "internal_service_token_unconfigured" });
     return false;
   }
-  const got = req.headers["x-service-token"];
-  if (got !== expected) {
+  if (!matchesInternalServiceToken(req.headers["x-service-token"])) {
     reply.code(401).send({ error: "internal_service_token_required" });
     return false;
   }

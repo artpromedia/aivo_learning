@@ -35,7 +35,7 @@ coverage. Enforced continuously by `pnpm clicks:audit` and `pnpm check-no-coming
 | `/platform/settings` | Tabs / Revoke session / Create+Revoke key / Save prefs | `revokeSession` / `createApiKey` / `revokeApiKey` / `updateNotificationPrefs` | ✅ | — |
 | `/platform/collaboration-limits` | Load / Save limits | `getContractCollaborationLimits` / `setContractCollaborationLimits` | ✅ | — |
 | `/platform/{billing,compliance,audit,content,support,ai-governance,system-health,impersonation}` | (read-only tables/status) | No row actions by design | ⚠️ read-only | `admin-separation`, `route:audit` |
-| `/platform/settings` → Webhooks | Add webhook | No CTA (no backend POST route) — read-only list | ⚠️ documented limitation | gap-audit §C/E |
+| `/platform/settings` → Webhooks | Add webhook… | Inline form → `createWebhook()` → POST `/settings/webhooks`; signing secret shown once | ✅ | gap-audit §D |
 
 ## Sidebar / route coverage
 

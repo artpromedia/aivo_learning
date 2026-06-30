@@ -13,6 +13,7 @@
  *
  * Platform admin only. Writes are hash-chained into admin_audit_log.
  */
+import { randomBytes } from "node:crypto";
 import { FastifyInstance } from "fastify";
 import { desc, eq, sql } from "drizzle-orm";
 import { emailOutbox, webhooks, webhookDeliveries, adminAuditLog, appendAudit } from "@aivo/db";
@@ -71,6 +72,16 @@ function mapEmail(r: any) {
     failedAt: iso(r.failedAt),
     nextRetryAt: iso(r.nextRetryAt),
   };
+}
+
+/** Accept `events` as an array or a comma/space-separated string; never empty. */
+function normalizeEvents(input: unknown): string[] {
+  const parts = Array.isArray(input)
+    ? input.map((s) => String(s))
+    : typeof input === "string"
+      ? input.split(/[\s,]+/)
+      : [];
+  return Array.from(new Set(parts.map((s) => s.trim()).filter(Boolean)));
 }
 
 function mapWebhook(r: any) {
@@ -180,6 +191,48 @@ export function registerSettingsRoutes(app: FastifyInstance, db: any): void {
           deliveredAt: iso(d.deliveredAt),
         })),
       };
+    },
+  );
+
+  // Create a webhook endpoint. Generates a signing secret returned ONCE (the
+  // list route never exposes it). Platform-admin only + hash-chained audit.
+  app.post<{ Body: { url?: string; events?: string | string[] } }>(
+    "/api/admin-svc/settings/webhooks",
+    { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] } },
+    async (req, reply) => {
+      if (!(await requirePlatformAdmin(req, reply))) return;
+      const url = String(req.body?.url ?? "").trim();
+      if (!/^https:\/\/.+/i.test(url)) {
+        return reply
+          .code(400)
+          .send({ error: "invalid_url", detail: "A valid https:// URL is required." });
+      }
+      const events = normalizeEvents(req.body?.events);
+      if (events.length === 0) {
+        return reply
+          .code(400)
+          .send({ error: "events_required", detail: "Provide at least one event (e.g. audit.* )." });
+      }
+      const secret = `whsec_${randomBytes(24).toString("hex")}`;
+      const actor = (req as any).user;
+      const [created] = await db
+        .insert(webhooks)
+        .values({
+          url,
+          events,
+          secret,
+          active: true,
+          // createdBy/tenantId reference users/tenants; a platform operator may
+          // not be a row in either, so keep the FK null rather than risk a
+          // constraint violation.
+          createdBy: null,
+          tenantId: null,
+        })
+        .returning();
+      await audit(db, "webhook_created", actor, created, { url, events });
+      // Return the signing secret exactly once so the operator can configure
+      // signature verification on their endpoint; it is never returned again.
+      return reply.code(201).send({ webhook: mapWebhook(created), secret });
     },
   );
 

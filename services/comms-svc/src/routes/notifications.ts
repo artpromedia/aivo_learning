@@ -1,5 +1,5 @@
 import { FastifyInstance } from "fastify";
-import { verifyJWT } from "@aivo/security";
+import { verifyJWT, matchesInternalServiceToken } from "@aivo/security";
 import { sendEmail, sendBatchEmails, isConfigured } from "../lib/postmark.js";
 import { getOutboxCounts } from "../lib/email-outbox.js";
 import { renderTemplate, AVAILABLE_TEMPLATES } from "../lib/templates.js";
@@ -1116,11 +1116,9 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
     "/api/comms/internal/district-admin-invite",
     { schema: internalDistrictAdminInviteSchema },
     async (request, reply) => {
-      const internalKey = request.headers["x-internal-key"];
-      const expectedKey =
-        process.env.INTERNAL_SERVICE_KEY ||
-        (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key");
-      if (!internalKey || !expectedKey || internalKey !== expectedKey) {
+      // Shared internal secret — accepts INTERNAL_SERVICE_TOKEN or INTERNAL_SERVICE_KEY
+      // so a single configured name authenticates every internal caller.
+      if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
         return reply.status(401).send({ error: "Unauthorized" });
       }
       const { to, name, districtName, inviteUrl } = request.body as any;
@@ -1176,11 +1174,9 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
     "/api/comms/internal/parent-invite",
     { schema: internalParentInviteSchema },
     async (request, reply) => {
-      const internalKey = request.headers["x-internal-key"];
-      const expectedKey =
-        process.env.INTERNAL_SERVICE_KEY ||
-        (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key");
-      if (!internalKey || !expectedKey || internalKey !== expectedKey) {
+      // Shared internal secret — accepts INTERNAL_SERVICE_TOKEN or INTERNAL_SERVICE_KEY
+      // so a single configured name authenticates every internal caller.
+      if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
         return reply.status(401).send({ error: "Unauthorized" });
       }
       const { to, name, districtName, schoolName, inviteUrl } = request.body as any;
@@ -1391,11 +1387,9 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
     "/api/comms/internal/teacher-invite",
     { schema: internalTeacherInviteSchema },
     async (request, reply) => {
-      const internalKey = request.headers["x-internal-key"];
-      const expectedKey =
-        process.env.INTERNAL_SERVICE_KEY ||
-        (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key");
-      if (!internalKey || !expectedKey || internalKey !== expectedKey) {
+      // Shared internal secret — accepts INTERNAL_SERVICE_TOKEN or INTERNAL_SERVICE_KEY
+      // so a single configured name authenticates every internal caller.
+      if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
         return reply.status(401).send({ error: "Unauthorized" });
       }
       const { to, name, schoolName, inviteUrl } = request.body as any;

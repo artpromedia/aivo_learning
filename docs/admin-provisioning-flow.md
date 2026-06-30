@@ -104,15 +104,17 @@ expiry. The `district.created` event appears in `/platform/audit`.
 |---|---|---|---|
 | `IDENTITY_SVC_URL` | platform-admin (BFF) | route `createPilot` | BFF 503 `SERVICE_UNCONFIGURED` |
 | `BILLING_SVC_URL` | identity-svc | internal entitlement provision | 502, tenant rolled back |
-| `INTERNAL_SERVICE_TOKEN` / `INTERNAL_SERVICE_KEY` | identity-svc, billing-svc, comms-svc | server-to-server auth | 401/503 on the billing/invite call → provisioning fails closed |
+| `INTERNAL_SERVICE_TOKEN` **or** `INTERNAL_SERVICE_KEY` | identity-svc, billing-svc, comms-svc | server-to-server auth (now unified via `@aivo/security` — either name works) | 401/503 on the billing/invite call → provisioning fails closed |
 | `COMMS_SVC_URL` / `POSTMARK_*` | comms-svc | first-admin invite email | invite 502 (entitlement preserved; resend) |
 | `STEP_UP_*` signing keys | identity-svc, platform-admin | mint/verify step-up grant | step-up fails closed (503) |
 
-> **Operational note (token split):** standardize the internal service secret across
-> identity-svc, billing-svc, and comms-svc. The provision path reads
-> `INTERNAL_SERVICE_TOKEN || INTERNAL_SERVICE_KEY`; some peer paths read only
-> `INTERNAL_SERVICE_KEY`. If the two names hold *different* values across services,
-> the billing call 401s in production and the tenant is rolled back.
+> **Internal service secret:** resolution is unified in `@aivo/security`
+> (`internalServiceToken` for senders, `matchesInternalServiceToken` for
+> receivers). The provisioning (`x-service-token`) and comms invite
+> (`x-internal-key`) paths now both accept **either** `INTERNAL_SERVICE_TOKEN`
+> or `INTERNAL_SERVICE_KEY`, so configuring a single name with the same value on
+> identity-svc, billing-svc, and comms-svc works end-to-end. (Previously the two
+> paths keyed off different names, so setting only one silently broke the other.)
 
 ## 5. Local / preview behavior
 

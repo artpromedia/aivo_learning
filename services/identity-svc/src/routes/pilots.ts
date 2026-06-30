@@ -16,6 +16,7 @@
 import { FastifyInstance } from "fastify";
 import { tenants } from "@aivo/db";
 import { eq } from "drizzle-orm";
+import { internalServiceToken } from "@aivo/security";
 import { requireStepUp } from "./step-up.js";
 import { requirePlatformAdmin } from "./admin.js";
 import {
@@ -27,7 +28,6 @@ import {
 } from "../lib/district-onboarding.js";
 
 const BILLING_SVC_URL = process.env.BILLING_SVC_URL || "http://localhost:3009";
-const IS_PROD = process.env.NODE_ENV === "production";
 
 const DEFAULT_SEAT_LIMIT = 50;
 const DEFAULT_DURATION_DAYS = 90;
@@ -38,13 +38,9 @@ const PILOT_TIER = "enterprise";
 // without relying on the legacy-row fallback.
 const PILOT_PLAN = "enterprise";
 
-function internalToken(): string {
-  return (
-    process.env.INTERNAL_SERVICE_TOKEN ||
-    process.env.INTERNAL_SERVICE_KEY ||
-    (IS_PROD ? "" : "aivo-internal-dev-token")
-  );
-}
+// Shared internal-service secret (accepts either INTERNAL_SERVICE_TOKEN or
+// INTERNAL_SERVICE_KEY). See @aivo/security/internal-service-token.
+const internalToken = internalServiceToken;
 
 function clientIp(req: any): string | null {
   return req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;

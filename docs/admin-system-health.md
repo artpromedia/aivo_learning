@@ -46,7 +46,7 @@ overview surfaces "N degraded" and the chart cards fall back to error/empty stat
 | `IDENTITY_SVC_URL` | BFF → identity-svc (provisioning, staff, step-up) | mutations 503 `SERVICE_UNCONFIGURED` |
 | `BILLING_SVC_URL` | BFF → billing-svc (subscriptions, Pilots read model) | empty Pilots/subscriptions; provisioning 502 |
 | `ADMIN_SVC_URL` | BFF/server reads → admin-svc (most consoles) | empty/error cards platform-wide |
-| `INTERNAL_SERVICE_TOKEN` / `INTERNAL_SERVICE_KEY` | server-to-server auth | provisioning/invite fail closed (401/503) — standardize the value across identity/billing/comms |
+| `INTERNAL_SERVICE_TOKEN` **or** `INTERNAL_SERVICE_KEY` | server-to-server auth (unified in `@aivo/security` — either name works) | provisioning/invite fail closed (401/503) if neither is set; set one value across identity/billing/comms |
 | `POSTMARK_*` / `COMMS_SVC_URL` | transactional email | invites/upgrades never send; visible in `/platform/emails` |
 | `CURRICULUM_PERSISTENCE` | curriculum authoring mode | curriculum writes 503 in `snapshot` mode |
 | `NEXT_PUBLIC_PLATFORM_FIXTURES` | dev/preview only | when `true`, unconfigured reads render typed fixtures (must be **unset in prod**) |

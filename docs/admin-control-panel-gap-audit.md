@@ -61,16 +61,21 @@ real DB writes + authorization for every mutation; notable points:
 | operator invite/deactivate/reactivate/reset | `identity-svc/staff.ts` | Yes | StaffProvision | `role:change` | Yes | **Working** |
 | curriculum create/update/delete | `admin-svc/curriculum-mappings.ts` → curriculum-svc | Yes when `CURRICULUM_PERSISTENCE=postgres\|memory`; else upstream **503** | platform-admin | — | Yes | **Working (env-gated)** |
 | toggleFlag / resolveIncident / api-keys | `admin-svc/*` | Yes | platform-admin | flags: `config:update` | Yes | **Working** |
-| runJob | `admin-svc/jobs.ts` | Forwards to owning service `/internal/jobs/:name/run-now`; 502 if URL unset | platform-admin | — | **No audit entry** | **Partial** |
-| setContractCollaborationLimits | `admin-svc/collaboration-limits.ts` | Yes (`UPDATE enterprise_contracts`) | platform-admin | — | **No audit entry** | **Partial** |
-| createWebhook | — | **No POST route exists** (helper orphaned, no UI call-site) | n/a | n/a | n/a | **Missing route (documented)** |
+| runJob | `admin-svc/jobs.ts` | Forwards to owning service `/internal/jobs/:name/run-now`; 502 if URL unset | platform-admin | — | Yes — `job.run_now` (best-effort, logged) | **Fixed** |
+| setContractCollaborationLimits | `admin-svc/collaboration-limits.ts` | Yes (`UPDATE enterprise_contracts`) | platform-admin | — | Yes — `collaboration_limits.provisioned` | **Fixed** |
+| createWebhook | `admin-svc/settings.ts` POST `/settings/webhooks` | Yes (`INSERT webhooks` + signing secret returned once) | platform-admin | — | Yes — `webhook_created` | **Fixed** |
 
 No mutation returns fabricated success while pretending to persist. Curriculum writes honestly
 surface 503 in snapshot mode rather than faking success.
 
-## E. Out-of-scope / known limitations (documented, not fixed this pass)
+## E. Remediated follow-ups & remaining notes
 
-1. **`runJob` and `setContractCollaborationLimits` do not write an audit-log row.** Both persist/act and enforce RBAC; only the audit trail is missing. Low risk; tracked for a follow-up.
-2. **`createWebhook` has no backend route** and no UI CTA. Webhooks are read-only in the console.
-3. **Internal service-token env split** (`INTERNAL_SERVICE_TOKEN` vs `INTERNAL_SERVICE_KEY`) is an operational config concern — see env requirements in `admin-provisioning-flow.md`.
-4. **Wizard does not create learners/schools/teachers** — deferred to CSV import + org dashboards by design.
+The three items previously documented as limitations are now fixed:
+
+1. **`runJob` and `setContractCollaborationLimits` now write audit-log rows** (`job.run_now`, `collaboration_limits.provisioned`). The job run-now audit is best-effort (the dispatch already happened, so an audit-subsystem failure is logged rather than masking a successful dispatch).
+2. **`createWebhook` now has a real backend route** (`POST /api/admin-svc/settings/webhooks`) that persists the webhook, returns a signing secret once, and audits `webhook_created`; the Settings → Webhooks tab has an **Add webhook…** CTA.
+3. **Internal service-token resolution is standardized** behind `@aivo/security` (`internalServiceToken` / `matchesInternalServiceToken`): the provisioning + invite paths now accept **either** `INTERNAL_SERVICE_TOKEN` or `INTERNAL_SERVICE_KEY` (same value), so a single configured name works end-to-end. Covered by `internal-service-token.test.ts`.
+
+Remaining by-design note:
+
+- **The provisioning wizard does not create learners/schools/teachers** — deferred to CSV import + org dashboards. The Pilots console surfaces live activation counts as they are onboarded.
