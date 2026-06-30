@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronUp, ChevronDown, ChevronsUpDown, MoreVertical, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -57,6 +57,26 @@ export function DataTable<Row extends { id: string }>({
   const [page, setPage] = useState(1);
   const [sel, setSel] = useState<Record<string, boolean>>({});
   const [menuFor, setMenuFor] = useState<string | null>(null);
+
+  // Honor a `?tab=<label>` deep-link ONCE on mount (case-insensitive), so KPI
+  // cards and command-palette links can land the operator on a pre-filtered
+  // view (e.g. /platform/emails?tab=Failed). Applied via effect (not initial
+  // state) to stay hydration-safe; the ref guard lets the operator freely
+  // switch tabs afterward.
+  const urlTabApplied = useRef(false);
+  useEffect(() => {
+    if (urlTabApplied.current || !tabs || typeof window === "undefined") return;
+    urlTabApplied.current = true;
+    const want = new URLSearchParams(window.location.search).get("tab");
+    if (!want) return;
+    const match = ["All", ...tabs.map((t) => t.label)].find(
+      (l) => l.toLowerCase() === want.trim().toLowerCase(),
+    );
+    if (match) {
+      setTab(match);
+      setPage(1);
+    }
+  }, [tabs]);
 
   const filtered = useMemo(() => {
     let r = rows;

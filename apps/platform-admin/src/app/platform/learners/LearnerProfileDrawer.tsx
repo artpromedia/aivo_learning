@@ -7,6 +7,25 @@ import type { ConfirmConfig } from "@/components/ui/ConfirmDialog";
 import { getLearnerProfile, startLearnerImpersonation } from "@/lib/platform-api";
 import type { Result, LearnerProfile } from "@/lib/platform-api/types";
 
+/**
+ * Download the already-loaded, already-authorized learner profile as JSON. The
+ * data is the exact field-scoped payload the operator is viewing (fetched
+ * through the audited /api/platform/learners/:id/profile route), so this is a
+ * real export of on-screen data — no extra fetch, no new PII surface.
+ */
+function exportLearnerRecord(p: LearnerProfile): void {
+  if (typeof window === "undefined") return;
+  const blob = new Blob([JSON.stringify(p, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `learner-${p.id}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 const LEVELS: Record<number, { name: string; tone: "ok" | "info" | "neutral" | "warn" | "danger" }> = {
   1: { name: "Standard", tone: "ok" },
   2: { name: "Supported", tone: "info" },
@@ -89,7 +108,12 @@ export function LearnerProfileDrawer({
                   >
                     Log in to learner
                   </button>
-                  <button className="inline-flex h-[38px] items-center rounded-xl border border-plane-200 bg-white px-4 text-[13px] font-bold text-slate-600">Export record</button>
+                  <button
+                    onClick={() => exportLearnerRecord(p)}
+                    className="inline-flex h-[38px] items-center rounded-xl border border-plane-200 bg-white px-4 text-[13px] font-bold text-slate-600 transition hover:border-plane-300 hover:bg-plane-50"
+                  >
+                    Export record
+                  </button>
                 </div>
 
                 <div className="rounded-2xl bg-gradient-to-br from-[#2E1065] via-[#4C1D95] to-aivo-primary p-5 text-white">

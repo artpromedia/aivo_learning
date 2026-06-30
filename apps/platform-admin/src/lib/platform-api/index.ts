@@ -1,5 +1,5 @@
 import { bffGet, bffMutate } from "./client";
-import type { Result, LearnerProfile, ContractCollaborationLimits } from "./types";
+import type { Result, LearnerProfile, ContractCollaborationLimits, WebhookRow } from "./types";
 
 /**
  * CLIENT-side platform API: mutations (browser → BFF → namespaced service) plus
@@ -159,8 +159,14 @@ export const createApiKey = (input: { label: string; scope: "read-only" | "read-
   );
 export const revokeApiKey = (id: string) =>
   bffMutate("POST", `admin/api/admin-svc/api-keys/${encodeURIComponent(id)}/revoke`, {});
+// Creates a webhook endpoint; the backend returns the signing `secret` ONCE
+// (shown to the operator on create, never persisted in cleartext to the UI).
 export const createWebhook = (input: { url: string; events: string }) =>
-  bffMutate("POST", "admin/api/admin-svc/settings/webhooks", input);
+  bffMutate<{ webhook?: WebhookRow; secret?: string }>(
+    "POST",
+    "admin/api/admin-svc/settings/webhooks",
+    input,
+  );
 export const updateNotificationPrefs = (prefs: { key: string; email: boolean; inApp: boolean }[]) =>
   bffMutate("PUT", "admin/api/admin-svc/me/notification-prefs", { prefs });
 

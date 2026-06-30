@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Badge, Button, Card } from "@/components/primitives";
 import { cn } from "@/lib/cn";
-import { revokeSession, createApiKey, revokeApiKey, updateNotificationPrefs } from "@/lib/platform-api";
+import { revokeSession, createApiKey, revokeApiKey, createWebhook, updateNotificationPrefs } from "@/lib/platform-api";
 import type { SessionRow, ApiKeyRow, WebhookRow, IntegrationRow, NotificationPref } from "@/lib/platform-api/types";
 
 const TABS = [
@@ -107,20 +107,7 @@ export function SettingsClient({
         </div>
       ) : null}
 
-      {tab === "webhooks" ? (
-        <Card className="!p-0">
-          <SimpleTable head={["URL", "Events", "Status", "Last delivery"]}>
-            {webhooks.map((r) => (
-              <tr key={r.id} className="border-t border-plane-100">
-                <td className="px-5 py-3"><code className="text-[12px]">{r.url}</code></td>
-                <td className="px-4 py-3"><code className="text-[12px]">{r.events}</code></td>
-                <td className="px-4 py-3"><Badge tone={r.status === "active" ? "ok" : "neutral"}>{r.status}</Badge></td>
-                <td className="px-4 py-3 text-slate-400">{r.lastDelivery ?? "—"}</td>
-              </tr>
-            ))}
-          </SimpleTable>
-        </Card>
-      ) : null}
+      {tab === "webhooks" ? <WebhooksTab webhooks={webhooks} /> : null}
 
       {tab === "integrations" ? (
         <Card className="!p-0">
@@ -138,6 +125,83 @@ export function SettingsClient({
       ) : null}
 
       {tab === "notifications" ? <NotificationsTab prefs={prefs} /> : null}
+    </div>
+  );
+}
+
+function WebhooksTab({ webhooks }: { webhooks: WebhookRow[] }) {
+  const router = useRouter();
+  const [adding, setAdding] = useState(false);
+  const [url, setUrl] = useState("");
+  const [events, setEvents] = useState("audit.*");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [secret, setSecret] = useState<string | null>(null);
+
+  async function create() {
+    setErr(null);
+    if (!/^https:\/\/.+/i.test(url.trim())) return setErr("Enter a valid https:// URL.");
+    if (!events.trim()) return setErr("Enter at least one event (e.g. audit.* ).");
+    setBusy(true);
+    const res = await createWebhook({ url: url.trim(), events: events.trim() });
+    setBusy(false);
+    if (res.status === "success") {
+      if (res.data?.secret) setSecret(res.data.secret);
+      setAdding(false);
+      setUrl("");
+      setEvents("audit.*");
+      router.refresh();
+    } else if (res.status === "error") {
+      setErr(res.error === "NETWORK" ? "Network error — please retry." : `Could not create webhook (${res.error}).`);
+    }
+  }
+
+  const FIELD =
+    "w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
+
+  return (
+    <div>
+      <div className="mb-3 flex items-center justify-between">
+        <p className="text-xs text-slate-500">Webhooks receive platform events. The signing secret is shown once on creation.</p>
+        {!adding ? <Button onClick={() => { setAdding(true); setErr(null); }}>Add webhook…</Button> : null}
+      </div>
+
+      {secret ? (
+        <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm text-amber-800">
+          Copy your signing secret now — it won&apos;t be shown again: <code className="font-bold">{secret}</code>
+        </div>
+      ) : null}
+
+      {adding ? (
+        <Card className="mb-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label className="block text-xs font-bold text-slate-600">Endpoint URL
+              <input autoFocus value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://hooks.example.com/aivo" className={`mt-1 ${FIELD}`} />
+            </label>
+            <label className="block text-xs font-bold text-slate-600">Events
+              <input value={events} onChange={(e) => setEvents(e.target.value)} placeholder="audit.*, tenant.*" className={`mt-1 ${FIELD}`} />
+            </label>
+          </div>
+          {err ? <div className="mt-3 rounded-xl bg-internal-soft px-3 py-2 text-[13px] font-semibold text-internal">{err}</div> : null}
+          <div className="mt-4 flex justify-end gap-2.5">
+            <Button variant="ghost" onClick={() => { setAdding(false); setErr(null); }}>Cancel</Button>
+            <Button onClick={create} disabled={busy}>{busy ? "Creating…" : "Create webhook"}</Button>
+          </div>
+        </Card>
+      ) : null}
+
+      <Card className="!p-0">
+        <SimpleTable head={["URL", "Events", "Status", "Last delivery"]}>
+          {webhooks.map((r) => (
+            <tr key={r.id} className="border-t border-plane-100">
+              <td className="px-5 py-3"><code className="text-[12px]">{r.url}</code></td>
+              <td className="px-4 py-3"><code className="text-[12px]">{r.events}</code></td>
+              <td className="px-4 py-3"><Badge tone={r.status === "active" ? "ok" : "neutral"}>{r.status}</Badge></td>
+              <td className="px-4 py-3 text-slate-400">{r.lastDelivery ?? "—"}</td>
+            </tr>
+          ))}
+        </SimpleTable>
+      </Card>
     </div>
   );
 }

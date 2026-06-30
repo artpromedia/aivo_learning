@@ -9,7 +9,7 @@ import type {
   SecurityIncidentRow, JobRow, ComplianceRow, AiCostRow, SafetyIncidentRow,
   SupportTicketRow, ContentItemRow, ImpersonationRow, LearnerRow, OperatorRow,
   SessionRow, ApiKeyRow, WebhookRow, IntegrationRow, NotificationPref, EmailEventRow,
-  CurriculumMappingRow, SeatRow,
+  CurriculumMappingRow, SeatRow, PlatformMetrics, UsageTrends, PilotStatusRow,
 } from "./types";
 import type { PlatformNotification } from "@/components/shell/NotificationsMenu";
 
@@ -121,6 +121,125 @@ export const getPlatformHealth = (): Promise<PlatformHealthRow[]> =>
       { service: "identity-svc", status: "ok", latencyMs: 28, uptime: "Operational" },
       { service: "admin-svc", status: "ok", latencyMs: 41, uptime: "Operational" },
       { service: "tutor-svc", status: "degraded", latencyMs: 220, uptime: "Elevated latency" },
+    ]);
+
+/**
+ * Full operational snapshot for the overview dashboard. Reads the same real
+ * admin-svc aggregate as the KPI strip but surfaces every field the command
+ * center charts (tenant-type split, lesson completion, AI 24h). `ok:false` marks
+ * the empty fallback so the UI can show an error/empty state instead of zeros.
+ */
+export const getPlatformMetrics = (): Promise<PlatformMetrics> =>
+  read("admin", "/api/admin-svc/platform/system-health",
+    (w) => {
+      if (w == null) return EMPTY_METRICS;
+      const tc = w.tenantCounts ?? {};
+      return {
+        tenantCounts: {
+          district: num(tc.district),
+          school: num(tc.school),
+          family: num(tc.family),
+          unknown: num(tc.unknown),
+        },
+        tenantsTotal: num(w.tenantsTotal),
+        usersTotal: num(w.usersTotal),
+        learnersTotal: num(w.learnersTotal),
+        lessonRunsTotal: num(w.lessonRunsTotal),
+        lessonRunsCompleted: num(w.lessonRunsCompleted),
+        aiRequests24h: num(w.aiRequests24h),
+        aiModelsActive24h: num(w.aiModelsActive24h),
+        aiAvgLatencyMs24h: num(w.aiAvgLatencyMs24h),
+        aiEstimatedCostUsd24h: num(w.aiEstimatedCostUsd24h),
+        degraded: Boolean(w.degraded),
+        ok: true,
+      };
+    },
+    () => ({
+      tenantCounts: { district: 318, school: 71, family: 23, unknown: 0 },
+      tenantsTotal: 412,
+      usersTotal: 24910,
+      learnersTotal: 186204,
+      lessonRunsTotal: 982440,
+      lessonRunsCompleted: 731002,
+      aiRequests24h: 1204311,
+      aiModelsActive24h: 6,
+      aiAvgLatencyMs24h: 318,
+      aiEstimatedCostUsd24h: 2841.55,
+      degraded: false,
+      ok: true,
+    }));
+
+const EMPTY_METRICS: PlatformMetrics = {
+  tenantCounts: { district: 0, school: 0, family: 0, unknown: 0 },
+  tenantsTotal: 0, usersTotal: 0, learnersTotal: 0, lessonRunsTotal: 0, lessonRunsCompleted: 0,
+  aiRequests24h: 0, aiModelsActive24h: 0, aiAvgLatencyMs24h: 0, aiEstimatedCostUsd24h: 0,
+  degraded: false, ok: false,
+};
+
+/**
+ * Daily new-users/new-learners series (last `days`) from admin-svc's real
+ * `usage-trends` aggregate. Drives the growth area chart on the overview.
+ */
+export const getUsageTrends = (days = 30): Promise<UsageTrends> => {
+  const d = Math.max(1, Math.min(90, Math.trunc(days)));
+  return read("admin", `/api/admin-svc/platform/usage-trends?days=${d}`,
+    (w) => {
+      if (w == null) return { days: d, points: [], ok: false };
+      const points = A(w, "points").map((p: any) => ({
+        day: str(p.day),
+        newUsers: num(p.newUsers),
+        newLearners: num(p.newLearners),
+      }));
+      return { days: num(w.days) || d, points, ok: true };
+    },
+    () => ({ days: d, points: syntheticTrend(d), ok: true }));
+};
+
+/** Deterministic dev-only trend (fixtures): a gentle upward ramp with weekly dips. */
+function syntheticTrend(days: number): UsageTrends["points"] {
+  const out: UsageTrends["points"] = [];
+  const base = new Date("2026-06-01T00:00:00Z").getTime();
+  for (let i = 0; i < days; i++) {
+    const t = i / Math.max(1, days - 1);
+    const weekend = i % 7 === 5 || i % 7 === 6 ? 0.45 : 1;
+    const learners = Math.round((40 + t * 160) * weekend + (i % 5) * 6);
+    const users = Math.round((6 + t * 22) * weekend + (i % 3) * 2);
+    out.push({ day: new Date(base + i * 86400000).toISOString().slice(0, 10), newUsers: users, newLearners: learners });
+  }
+  return out;
+}
+
+// --- Pilots (billing-svc operations read model) -----------------------------
+
+/**
+ * Provisioned pilots with live diagnostics, from billing-svc's real read model
+ * (ACTIVE pilot subscription ⋈ tenant ⋈ coupon redemptions + onboarded counts).
+ * This backs the Pilots console so a just-provisioned pilot appears immediately
+ * with its seats/learners/coupon/expiry — the generic tenant model can't tell a
+ * pilot district apart from a paid one.
+ */
+export const getPilots = (): Promise<PilotStatusRow[]> =>
+  read("billing", "/api/billing/admin/pilots",
+    (w) => A(w, "pilots", "items").map((r: any) => ({
+      tenantId: str(r.tenantId),
+      districtName: r.districtName ? str(r.districtName) : null,
+      plan: r.plan ? str(r.plan) : null,
+      tier: r.tier ? str(r.tier) : null,
+      seatLimit: r.seatLimit == null ? null : num(r.seatLimit),
+      seatsUsed: num(r.seatsUsed),
+      seatsRemaining: r.seatsRemaining == null ? null : num(r.seatsRemaining),
+      parentsOnboarded: num(r.parentsOnboarded),
+      therapistsOnboarded: num(r.therapistsOnboarded),
+      learnersCreated: num(r.learnersCreated),
+      couponCode: r.couponCode ? str(r.couponCode) : null,
+      redemptions: num(r.redemptions),
+      expiresAt: r.expiresAt ? iso(r.expiresAt) : null,
+      status: (["active", "expired", "none"].includes(r.status) ? r.status : "active") as PilotStatusRow["status"],
+    })),
+    () => [
+      { tenantId: "t_pilot_001", districtName: "Northgate USD (pilot)", plan: "enterprise", tier: "enterprise", seatLimit: 250, seatsUsed: 138, seatsRemaining: 112, parentsOnboarded: 96, therapistsOnboarded: 4, learnersCreated: 138, couponCode: "PILOT-NORTHGATE", redemptions: 1, expiresAt: "2026-09-01T00:00:00Z", status: "active" },
+      { tenantId: "t_pilot_002", districtName: "Riverside Charter (pilot)", plan: "enterprise", tier: "enterprise", seatLimit: 500, seatsUsed: 412, seatsRemaining: 88, parentsOnboarded: 301, therapistsOnboarded: 9, learnersCreated: 412, couponCode: "PILOT-RIVERSIDE", redemptions: 1, expiresAt: "2026-07-12T00:00:00Z", status: "active" },
+      { tenantId: "t_pilot_003", districtName: "Lakeside Foundation (sponsorship)", plan: "enterprise", tier: "enterprise", seatLimit: 120, seatsUsed: 0, seatsRemaining: 120, parentsOnboarded: 0, therapistsOnboarded: 0, learnersCreated: 0, couponCode: "PILOT-LAKESIDE", redemptions: 1, expiresAt: "2026-06-20T00:00:00Z", status: "expired" },
     ]);
 
 // --- Tenants ----------------------------------------------------------------
