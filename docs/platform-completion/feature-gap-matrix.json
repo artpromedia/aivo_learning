@@ -7,10 +7,10 @@
       "P0": 0
     },
     "check-audit-trail": {
-      "total": 97,
+      "total": 0,
       "p0": 0,
       "p1": 0,
-      "p2": 97,
+      "p2": 0,
       "p3": 0
     },
     "check-backend-parity": {
@@ -35,17 +35,17 @@
       "p3": 0
     },
     "check-feature-flag-audit": {
-      "total": 19,
+      "total": 6,
       "p0": 0,
       "p1": 0,
-      "p2": 13,
+      "p2": 0,
       "p3": 6
     },
     "check-forms-audit": {
-      "total": 3,
+      "total": 0,
       "p0": 0,
       "p1": 0,
-      "p2": 3,
+      "p2": 0,
       "p3": 0
     },
     "check-lessonrun-audit": {
@@ -56,10 +56,10 @@
       "p3": 0
     },
     "check-mobile-audit": {
-      "total": 1,
+      "total": 0,
       "p0": 0,
       "p1": 0,
-      "p2": 1,
+      "p2": 0,
       "p3": 0
     },
     "check-mobile-parity-strict": {
@@ -77,24 +77,24 @@
       "p3": 0
     },
     "check-no-coming-soon": {
-      "total": 1,
+      "total": 0,
       "p0": 0,
       "p1": 0,
-      "p2": 1,
+      "p2": 0,
       "p3": 0
     },
     "check-onboarding-audit": {
-      "total": 1,
+      "total": 0,
       "p0": 0,
       "p1": 0,
-      "p2": 1,
+      "p2": 0,
       "p3": 0
     },
     "check-prod-no-demo": {
-      "total": 7,
+      "total": 0,
       "p0": 0,
       "p1": 0,
-      "p2": 7,
+      "p2": 0,
       "p3": 0
     },
     "check-route-audit": {
@@ -112,24 +112,24 @@
       "p3": 0
     },
     "i18n-audit": {
-      "total": 26,
+      "total": 11,
       "p0": 0,
       "p1": 0,
-      "p2": 26,
+      "p2": 11,
       "p3": 0
     },
     "check-persistence-stubs": {
-      "total": 3,
+      "total": 0,
       "p0": 0,
       "p1": 0,
-      "p2": 3,
+      "p2": 0,
       "p3": 0
     },
     "check-prod-gaps": {
-      "total": 8,
+      "total": 6,
       "p0": 0,
       "p1": 0,
-      "p2": 8,
+      "p2": 6,
       "p3": 0
     },
     "check-prod-surface-contract": {
@@ -162,804 +162,6 @@
     }
   },
   "findings": [
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "apps/web/src/app/api/assessments/[learnerId]/[section]/route.ts",
-      "line": 17,
-      "message": "PATCH /api/assessments/:learnerId/:section mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "apps/web/src/app/api/auth/login/route.ts",
-      "line": 13,
-      "message": "POST /api/auth/login mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "apps/web/src/app/api/auth/register/route.ts",
-      "line": 15,
-      "message": "POST /api/auth/register mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "apps/web/src/app/api/auth/reset-password/route.ts",
-      "line": 11,
-      "message": "POST /api/auth/reset-password mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "apps/web/src/app/api/auth/token/route.ts",
-      "line": 17,
-      "message": "POST /api/auth/token mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "apps/web/src/app/api/auth/verify-email/route.ts",
-      "line": 11,
-      "message": "POST /api/auth/verify-email mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "apps/web/src/app/api/brain/[learnerId]/turn/route.ts",
-      "line": 23,
-      "message": "POST /api/brain/:learnerId/turn mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "apps/web/src/app/api/marketing/contact/route.ts",
-      "line": 35,
-      "message": "POST /api/marketing/contact mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "apps/web/src/app/api/marketing/newsletter/route.ts",
-      "line": 36,
-      "message": "POST /api/marketing/newsletter mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/admin-svc/src/routes/moderation.ts",
-      "line": 42,
-      "message": "POST /api/admin-svc/internal/moderation mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/admin-svc/src/routes/moderation.ts",
-      "line": 121,
-      "message": "PATCH /api/admin-svc/moderation/:id mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/assessment-svc/src/routes/accessibility-preferences.ts",
-      "line": 90,
-      "message": "POST /api/assessments/accessibility-preferences mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/assessment-svc/src/routes/assessments.ts",
-      "line": 41,
-      "message": "POST /api/assessments mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/assessment-svc/src/routes/assessments.ts",
-      "line": 90,
-      "message": "POST /api/assessments/:id/responses mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/assessment-svc/src/routes/assessments.ts",
-      "line": 133,
-      "message": "POST /api/assessments/:id/complete mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/assessment-svc/src/routes/iep-updates.ts",
-      "line": 1280,
-      "message": "POST /api/iep/internal/run-review-reminders mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/assessment-svc/src/routes/iep.ts",
-      "line": 161,
-      "message": "POST /api/iep/upload mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/assessment-svc/src/routes/iep.ts",
-      "line": 256,
-      "message": "POST /api/iep/parse mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/assessment-svc/src/routes/iep.ts",
-      "line": 534,
-      "message": "POST /api/iep/upload-pdf mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/assessment-svc/src/routes/learner-baseline.ts",
-      "line": 618,
-      "message": "POST /api/assessments/learner/discovery/:learnerId/chapter mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/assessment-svc/src/routes/learner-baseline.ts",
-      "line": 812,
-      "message": "POST /api/assessments/learner/discovery/:learnerId/complete mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/assessment-svc/src/routes/learner-baseline.ts",
-      "line": 1304,
-      "message": "POST /api/ai/generate-baseline mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/assessment-svc/src/routes/learner-profile.ts",
-      "line": 128,
-      "message": "POST /api/assessments/adaptive-baseline/:learnerId/start mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/assessment-svc/src/routes/learner-profile.ts",
-      "line": 210,
-      "message": "POST /api/assessments/adaptive-baseline/:learnerId/respond mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/assessment-svc/src/routes/learner-profile.ts",
-      "line": 305,
-      "message": "POST /api/assessments/adaptive-baseline/:learnerId/finalize mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/assessment-svc/src/routes/sensory-profile.ts",
-      "line": 70,
-      "message": "POST /api/assessments/sensory-profile mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/assessment-svc/src/routes/teacher-assessment.ts",
-      "line": 146,
-      "message": "POST /api/assessments/teacher mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/assessment-svc/src/routes/therapist-assessment.ts",
-      "line": 150,
-      "message": "POST /api/assessments/therapist mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/audit-svc/src/routes/audit-events.ts",
-      "line": 40,
-      "message": "POST /api/audit-events mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/audit-svc/src/routes/events.ts",
-      "line": 88,
-      "message": "POST /events mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/comms-svc/src/routes/billing-notifications.ts",
-      "line": 63,
-      "message": "POST /api/comms/internal/billing-notification mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/comms-svc/src/routes/messages.ts",
-      "line": 130,
-      "message": "POST /api/comms/threads mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/comms-svc/src/routes/messages.ts",
-      "line": 221,
-      "message": "POST /api/comms/threads/:threadId/messages mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/comms-svc/src/routes/messages.ts",
-      "line": 282,
-      "message": "POST /api/comms/threads/:threadId/read mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/comms-svc/src/routes/notifications.ts",
-      "line": 425,
-      "message": "POST /api/comms/devices mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/comms-svc/src/routes/notifications.ts",
-      "line": 438,
-      "message": "DELETE /api/comms/devices/:token mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/comms-svc/src/routes/notifications.ts",
-      "line": 600,
-      "message": "POST /api/comms/internal/in-app-notify mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/comms-svc/src/routes/notifications.ts",
-      "line": 786,
-      "message": "POST /api/comms/in-app-notifications/mark-read mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/comms-svc/src/routes/notifications.ts",
-      "line": 852,
-      "message": "POST /api/comms/notifications/:id/read mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/comms-svc/src/routes/notifications.ts",
-      "line": 1864,
-      "message": "POST /api/comms/internal/admin-alert mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/comms-svc/src/routes/notifications.ts",
-      "line": 1941,
-      "message": "POST /api/comms/internal/speech-buddy-safety mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/comms-svc/src/routes/notifications.ts",
-      "line": 2055,
-      "message": "POST /api/comms/internal/billing-alert mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/family-svc/src/routes/aivo-context.ts",
-      "line": 62,
-      "message": "POST /api/family/aivo-context mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/family-svc/src/routes/aivo-context.ts",
-      "line": 90,
-      "message": "POST /api/family/change-request mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/family-svc/src/routes/family-calendar-tutors.ts",
-      "line": 105,
-      "message": "POST /api/family/calendar mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/family-svc/src/routes/speech-buddy-consent.ts",
-      "line": 182,
-      "message": "POST /api/family/internal/speech-buddy/consent/verify mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/family-svc/src/routes/teacher.ts",
-      "line": 287,
-      "message": "POST /api/family/teacher/syllabus mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/family-svc/src/routes/test-helpers.ts",
-      "line": 46,
-      "message": "POST /api/__test__/seed-team-fixture mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/family-svc/src/routes/therapist.ts",
-      "line": 118,
-      "message": "POST /api/family/iep/:learnerId/contribute mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/family-svc/src/routes/whats-working.ts",
-      "line": 138,
-      "message": "POST /api/family/whats-working/:learnerId mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/homework-svc/src/routes/uploads.ts",
-      "line": 19,
-      "message": "POST /api/homework-sessions/:id/upload mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/homework-svc/src/routes/uploads.ts",
-      "line": 44,
-      "message": "POST /api/homework-sessions/:id/extract mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/identity-svc/src/routes/auth.ts",
-      "line": 947,
-      "message": "POST /api/auth/admin-sso-exchange mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/identity-svc/src/routes/auth.ts",
-      "line": 1516,
-      "message": "POST /api/auth/internal/learner-pin-import mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/identity-svc/src/routes/auth.ts",
-      "line": 1635,
-      "message": "PUT /api/auth/session/heartbeat mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/identity-svc/src/routes/avatars.ts",
-      "line": 53,
-      "message": "POST /api/users/me/avatar mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/identity-svc/src/routes/avatars.ts",
-      "line": 132,
-      "message": "DELETE /api/users/me/avatar mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/identity-svc/src/routes/internal-roster.ts",
-      "line": 48,
-      "message": "POST /internal/roster/users/upsert mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/identity-svc/src/routes/internal-roster.ts",
-      "line": 109,
-      "message": "POST /internal/roster/users/deactivate mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/identity-svc/src/routes/pilots.ts",
-      "line": 62,
-      "message": "POST /api/admin/pilots mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/identity-svc/src/routes/sso.ts",
-      "line": 99,
-      "message": "POST /api/auth/discover mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/identity-svc/src/routes/users.ts",
-      "line": 146,
-      "message": "PATCH /api/users/me/timezone mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/integration-svc/src/routes/connectors.ts",
-      "line": 198,
-      "message": "POST /api/integrations/waitlist mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/integration-svc/src/routes/lti.ts",
-      "line": 147,
-      "message": "POST /api/lti/validate mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/integration-svc/src/routes/lti.ts",
-      "line": 298,
-      "message": "DELETE /api/lti/platforms/:id mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/integration-svc/src/routes/lti.ts",
-      "line": 330,
-      "message": "POST /api/lti/launch mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/integration-svc/src/routes/lti.ts",
-      "line": 460,
-      "message": "POST /api/lti/ags/score mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/integration-svc/src/routes/sis.ts",
-      "line": 13,
-      "message": "POST /api/sis/import-export mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/learning-svc/src/routes/assignments.ts",
-      "line": 59,
-      "message": "POST /api/learning/assignments mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/learning-svc/src/routes/progress.ts",
-      "line": 74,
-      "message": "POST /api/learning/progress/:learnerId/probe mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/learning-svc/src/routes/surfaces.ts",
-      "line": 47,
-      "message": "POST /api/learning/surfaces/:learnerId mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/learning-svc/src/routes/usage.ts",
-      "line": 54,
-      "message": "POST /api/learning/sessions/authorize mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/learning-svc/src/routes/usage.ts",
-      "line": 121,
-      "message": "POST /api/learning/usage/heartbeat mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/learning-svc/src/routes/usage.ts",
-      "line": 152,
-      "message": "POST /api/learning/usage/complete mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/math-recognizer-svc/src/routes/recognize.ts",
-      "line": 9,
-      "message": "POST /api/math-recognizer/recognize mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/problem-session-svc/src/routes/events.ts",
-      "line": 19,
-      "message": "POST /api/problem-sessions/:id/events mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/problem-session-svc/src/routes/sessions.ts",
-      "line": 52,
-      "message": "POST /api/problem-sessions mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/recommendation-svc/src/routes/candidates.ts",
-      "line": 29,
-      "message": "POST /api/recommendations/candidates mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/recommendation-svc/src/routes/propose.ts",
-      "line": 65,
-      "message": "POST /api/recommendations/propose mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/science-solver-svc/src/routes/analyze.ts",
-      "line": 9,
-      "message": "POST /api/science-solver/analyze mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/speech-eval-svc/src/routes/evaluate.ts",
-      "line": 95,
-      "message": "POST /api/speech-eval/evaluate mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/status-page-svc/src/routes/status.ts",
-      "line": 256,
-      "message": "POST /api/status/incidents mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/status-page-svc/src/routes/subscribers.ts",
-      "line": 54,
-      "message": "DELETE ${base}/:id mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/subject-brain-svc/src/routes/subject-context.ts",
-      "line": 7,
-      "message": "POST /api/subject-brain/context mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/tutor-svc/src/routes/agentSession.ts",
-      "line": 498,
-      "message": "POST /api/tutor/agent/session/:sessionId/turn mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/tutor-svc/src/routes/agentSession.ts",
-      "line": 665,
-      "message": "DELETE /api/tutor/agent/memories/:learnerId/:memoryId mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/tutor-svc/src/routes/ef.ts",
-      "line": 321,
-      "message": "POST /api/ef/session-outcome mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/tutor-svc/src/routes/recommendationCandidates.ts",
-      "line": 44,
-      "message": "POST /api/tutor/recommendation-candidates mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/tutor-svc/src/routes/speechBuddy.ts",
-      "line": 124,
-      "message": "POST /speech-buddy/sessions mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/tutor-svc/src/routes/speechBuddy.ts",
-      "line": 173,
-      "message": "POST /speech-buddy/sessions/:id/turn mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/tutor-svc/src/routes/speechBuddy.ts",
-      "line": 204,
-      "message": "POST /speech-buddy/sessions/:id/end mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/tutor-svc/src/routes/store.ts",
-      "line": 120,
-      "message": "POST /api/tutors/subscribe mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/tutor-svc/src/routes/store.ts",
-      "line": 186,
-      "message": "POST /api/tutors/subscribe-bundle mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/tutor-svc/src/routes/store.ts",
-      "line": 252,
-      "message": "POST /api/tutors/unsubscribe mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/tutor-svc/src/routes/surfaceSubmit.ts",
-      "line": 45,
-      "message": "POST /api/tutor/surface-submit mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/tutor-svc/src/routes/tutorSession.ts",
-      "line": 156,
-      "message": "POST /api/tutors/:tutorKey/plan mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-audit-trail",
-      "severity": "P2",
-      "file": "services/tutor-svc/src/routes/tutorSurface.ts",
-      "line": 41,
-      "message": "POST /api/tutor/:tutorKey/surface-beats mutates state but emits no audit event"
-    },
-    {
-      "gate": "check-feature-flag-audit",
-      "severity": "P2",
-      "file": "packages/feature-flags/src/enterprise-flags.ts",
-      "line": 0,
-      "message": "flag \"dataGovernanceCenter\" has defaultValue: false in the manifest but the production k8s configmap sets AIVO_FEATURE_DATA_GOVERNANCE_CENTER=\"true\"; environments without the configmap will silently lock out a shipped feature"
-    },
-    {
-      "gate": "check-feature-flag-audit",
-      "severity": "P2",
-      "file": "packages/feature-flags/src/enterprise-flags.ts",
-      "line": 0,
-      "message": "flag \"responsibleAiGuardrails\" has defaultValue: false in the manifest but the production k8s configmap sets AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS=\"true\"; environments without the configmap will silently lock out a shipped feature"
-    },
-    {
-      "gate": "check-feature-flag-audit",
-      "severity": "P2",
-      "file": "packages/feature-flags/src/enterprise-flags.ts",
-      "line": 0,
-      "message": "flag \"advancedContentGenerators\" has defaultValue: false in the manifest but the production k8s configmap sets AIVO_FEATURE_ADVANCED_CONTENT_GENERATORS=\"true\"; environments without the configmap will silently lock out a shipped feature"
-    },
-    {
-      "gate": "check-feature-flag-audit",
-      "severity": "P2",
-      "file": "services/audit-svc/package.json",
-      "line": 29,
-      "message": "package.json declares @aivo/feature-flags as a dependency but no src/** file imports it — dead dep, planned flag check forgotten"
-    },
-    {
-      "gate": "check-feature-flag-audit",
-      "severity": "P2",
-      "file": "services/data-governance-svc/package.json",
-      "line": 26,
-      "message": "package.json declares @aivo/feature-flags as a dependency but no src/** file imports it — dead dep, planned flag check forgotten"
-    },
-    {
-      "gate": "check-feature-flag-audit",
-      "severity": "P2",
-      "file": "services/homework-svc/package.json",
-      "line": 24,
-      "message": "package.json declares @aivo/feature-flags as a dependency but no src/** file imports it — dead dep, planned flag check forgotten"
-    },
-    {
-      "gate": "check-feature-flag-audit",
-      "severity": "P2",
-      "file": "services/integration-svc/package.json",
-      "line": 17,
-      "message": "package.json declares @aivo/feature-flags as a dependency but no src/** file imports it — dead dep, planned flag check forgotten"
-    },
-    {
-      "gate": "check-feature-flag-audit",
-      "severity": "P2",
-      "file": "services/math-recognizer-svc/package.json",
-      "line": 15,
-      "message": "package.json declares @aivo/feature-flags as a dependency but no src/** file imports it — dead dep, planned flag check forgotten"
-    },
-    {
-      "gate": "check-feature-flag-audit",
-      "severity": "P2",
-      "file": "services/recommendation-svc/package.json",
-      "line": 26,
-      "message": "package.json declares @aivo/feature-flags as a dependency but no src/** file imports it — dead dep, planned flag check forgotten"
-    },
-    {
-      "gate": "check-feature-flag-audit",
-      "severity": "P2",
-      "file": "services/responsible-ai-svc/package.json",
-      "line": 24,
-      "message": "package.json declares @aivo/feature-flags as a dependency but no src/** file imports it — dead dep, planned flag check forgotten"
-    },
-    {
-      "gate": "check-feature-flag-audit",
-      "severity": "P2",
-      "file": "services/science-solver-svc/package.json",
-      "line": 15,
-      "message": "package.json declares @aivo/feature-flags as a dependency but no src/** file imports it — dead dep, planned flag check forgotten"
-    },
-    {
-      "gate": "check-feature-flag-audit",
-      "severity": "P2",
-      "file": "services/subject-brain-svc/package.json",
-      "line": 16,
-      "message": "package.json declares @aivo/feature-flags as a dependency but no src/** file imports it — dead dep, planned flag check forgotten"
-    },
-    {
-      "gate": "check-feature-flag-audit",
-      "severity": "P2",
-      "file": "services/tenant-svc/package.json",
-      "line": 18,
-      "message": "package.json declares @aivo/feature-flags as a dependency but no src/** file imports it — dead dep, planned flag check forgotten"
-    },
-    {
-      "gate": "check-forms-audit",
-      "severity": "P2",
-      "file": "apps/web/src/app/therapist/notes/page.tsx",
-      "line": 37,
-      "message": "form onSubmit calls api.* / fetch but has no try/catch and no error state update — failures are silently swallowed"
-    },
-    {
-      "gate": "check-forms-audit",
-      "severity": "P2",
-      "file": "apps/web/src/components/admin/DistrictSchoolAdmins.tsx",
-      "line": 234,
-      "message": "form onSubmit calls api.* / fetch but has no try/catch and no error state update — failures are silently swallowed"
-    },
-    {
-      "gate": "check-forms-audit",
-      "severity": "P2",
-      "file": "apps/web/src/components/admin/SchoolStaff.tsx",
-      "line": 278,
-      "message": "form onSubmit calls api.* / fetch but has no try/catch and no error state update — failures are silently swallowed"
-    },
-    {
-      "gate": "check-mobile-audit",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/TutorStage.tsx",
-      "line": 155,
-      "message": "<View> with btn-shaped style wraps an Icon but has no onPress — inert affordance (should be Pressable)"
-    },
     {
       "gate": "check-mobile-parity-strict",
       "severity": "P2",
@@ -1885,55 +1087,6 @@
       "message": "mobile \"Settings\" calls api.listAccountSessions(...) but the web /therapist/settings page never does — read divergence"
     },
     {
-      "gate": "check-no-coming-soon",
-      "severity": "P2",
-      "file": "apps/web/messages/en.json",
-      "line": 0,
-      "message": "locale key \"admin.school.pages.spedRoadmapTitle\" contains vaporware copy (vaporware label \"coming soon\")"
-    },
-    {
-      "gate": "check-onboarding-audit",
-      "severity": "P2",
-      "file": "apps/web/src/components/auth/",
-      "line": 1,
-      "message": "No dedicated RoleSelect component exists in components/auth — onboarding role-claim flow inlined ad-hoc per page"
-    },
-    {
-      "gate": "check-persistence-stubs",
-      "severity": "P2",
-      "file": "services/homework-svc/src/routes/homework-sessions.ts",
-      "line": 28,
-      "message": "module-level mutable collection 'SESSIONS' coexists with a real DB call — verify it is a cache, not duplicated state"
-    },
-    {
-      "gate": "check-persistence-stubs",
-      "severity": "P2",
-      "file": "services/learning-svc/src/realtime/relationship-consumer.ts",
-      "line": 22,
-      "message": "module-level mutable collection 'registry' coexists with a real DB call — verify it is a cache, not duplicated state"
-    },
-    {
-      "gate": "check-persistence-stubs",
-      "severity": "P2",
-      "file": "services/tutor-svc/src/realtime/relationship-consumer.ts",
-      "line": 22,
-      "message": "module-level mutable collection 'registry' coexists with a real DB call — verify it is a cache, not duplicated state"
-    },
-    {
-      "gate": "check-prod-gaps",
-      "severity": "P2",
-      "file": "apps/web/src/app/api/brain/health/route.ts",
-      "line": 1,
-      "message": "API route /api/brain/health is defined but no source file references \"/api/brain/health\""
-    },
-    {
-      "gate": "check-prod-gaps",
-      "severity": "P2",
-      "file": "apps/web/src/app/api/devices/ota/route.ts",
-      "line": 1,
-      "message": "API route /api/devices/ota is defined but no source file references \"/api/devices/ota\""
-    },
-    {
       "gate": "check-prod-gaps",
       "severity": "P2",
       "file": "apps/web/src/app/api/learn/slp/[learnerId]/route.ts",
@@ -1976,228 +1129,67 @@
       "message": "persona page /learner/surfaces is not referenced by any nav, link, push, or redirect"
     },
     {
-      "gate": "check-prod-no-demo",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/AuthScreens.tsx",
-      "line": 77,
-      "message": "form field placeholder hint uses an @example.com address"
-    },
-    {
-      "gate": "check-prod-no-demo",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/AuthScreens.tsx",
-      "line": 91,
-      "message": "form field placeholder hint uses an @example.com address"
-    },
-    {
-      "gate": "check-prod-no-demo",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/Login.tsx",
-      "line": 155,
-      "message": "form field placeholder hint uses an @example.com address"
-    },
-    {
-      "gate": "check-prod-no-demo",
-      "severity": "P2",
-      "file": "apps/web/src/components/auth/ForgotForm.tsx",
-      "line": 69,
-      "message": "form field placeholder hint uses an @example.com address"
-    },
-    {
-      "gate": "check-prod-no-demo",
-      "severity": "P2",
-      "file": "apps/web/src/components/auth/SigninForm.tsx",
-      "line": 98,
-      "message": "form field placeholder hint uses an @example.com address"
-    },
-    {
-      "gate": "check-prod-no-demo",
-      "severity": "P2",
-      "file": "apps/web/src/components/provision/ProvisionLearnerWizard.tsx",
-      "line": 184,
-      "message": "form field placeholder hint uses an @example.com address"
-    },
-    {
-      "gate": "check-prod-no-demo",
-      "severity": "P2",
-      "file": "apps/web/src/components/provision/ProvisionLearnerWizard.tsx",
-      "line": 206,
-      "message": "form field placeholder hint uses an @example.com address"
-    },
-    {
       "gate": "i18n-audit",
       "severity": "P2",
-      "file": "apps/help-center/messages/fr.json",
+      "file": "",
       "line": 0,
-      "message": "apps/help-center: no fr catalog — entire surface falls back to English"
-    },
-    {
-      "gate": "i18n-audit",
-      "severity": "P2",
-      "file": "apps/help-center/messages/de.json",
-      "line": 0,
-      "message": "apps/help-center: no de catalog — entire surface falls back to English"
-    },
-    {
-      "gate": "i18n-audit",
-      "severity": "P2",
-      "file": "apps/help-center/messages/pt.json",
-      "line": 0,
-      "message": "apps/help-center: no pt catalog — entire surface falls back to English"
-    },
-    {
-      "gate": "i18n-audit",
-      "severity": "P2",
-      "file": "apps/help-center/messages/zh.json",
-      "line": 0,
-      "message": "apps/help-center: no zh catalog — entire surface falls back to English"
-    },
-    {
-      "gate": "i18n-audit",
-      "severity": "P2",
-      "file": "apps/help-center/messages/ja.json",
-      "line": 0,
-      "message": "apps/help-center: no ja catalog — entire surface falls back to English"
-    },
-    {
-      "gate": "i18n-audit",
-      "severity": "P2",
-      "file": "apps/help-center/messages/ko.json",
-      "line": 0,
-      "message": "apps/help-center: no ko catalog — entire surface falls back to English"
-    },
-    {
-      "gate": "i18n-audit",
-      "severity": "P2",
-      "file": "apps/help-center/messages/ar.json",
-      "line": 0,
-      "message": "apps/help-center: no ar catalog — entire surface falls back to English"
-    },
-    {
-      "gate": "i18n-audit",
-      "severity": "P2",
-      "file": "apps/help-center/messages/hi.json",
-      "line": 0,
-      "message": "apps/help-center: no hi catalog — entire surface falls back to English"
-    },
-    {
-      "gate": "i18n-audit",
-      "severity": "P2",
-      "file": "services/i18n-svc/src/translations/fr.ts",
-      "line": 1,
-      "message": "services/i18n-svc: fr server map is English-seeded ({...en}) — backend-rendered strings (email/SMS/push/reports) are not localized for fr"
-    },
-    {
-      "gate": "i18n-audit",
-      "severity": "P2",
-      "file": "services/i18n-svc/src/translations/de.ts",
-      "line": 1,
-      "message": "services/i18n-svc: de server map is English-seeded ({...en}) — backend-rendered strings (email/SMS/push/reports) are not localized for de"
-    },
-    {
-      "gate": "i18n-audit",
-      "severity": "P2",
-      "file": "services/i18n-svc/src/translations/pt.ts",
-      "line": 1,
-      "message": "services/i18n-svc: pt server map is English-seeded ({...en}) — backend-rendered strings (email/SMS/push/reports) are not localized for pt"
-    },
-    {
-      "gate": "i18n-audit",
-      "severity": "P2",
-      "file": "services/i18n-svc/src/translations/zh.ts",
-      "line": 1,
-      "message": "services/i18n-svc: zh server map is English-seeded ({...en}) — backend-rendered strings (email/SMS/push/reports) are not localized for zh"
-    },
-    {
-      "gate": "i18n-audit",
-      "severity": "P2",
-      "file": "services/i18n-svc/src/translations/ja.ts",
-      "line": 1,
-      "message": "services/i18n-svc: ja server map is English-seeded ({...en}) — backend-rendered strings (email/SMS/push/reports) are not localized for ja"
-    },
-    {
-      "gate": "i18n-audit",
-      "severity": "P2",
-      "file": "services/i18n-svc/src/translations/ko.ts",
-      "line": 1,
-      "message": "services/i18n-svc: ko server map is English-seeded ({...en}) — backend-rendered strings (email/SMS/push/reports) are not localized for ko"
-    },
-    {
-      "gate": "i18n-audit",
-      "severity": "P2",
-      "file": "services/i18n-svc/src/translations/ar.ts",
-      "line": 1,
-      "message": "services/i18n-svc: ar server map is English-seeded ({...en}) — backend-rendered strings (email/SMS/push/reports) are not localized for ar"
-    },
-    {
-      "gate": "i18n-audit",
-      "severity": "P2",
-      "file": "services/i18n-svc/src/translations/hi.ts",
-      "line": 1,
-      "message": "services/i18n-svc: hi server map is English-seeded ({...en}) — backend-rendered strings (email/SMS/push/reports) are not localized for hi"
+      "message": "apps/web/es: untranslated backlog — 3872 missing, 1 empty, 153 English-identical"
     },
     {
       "gate": "i18n-audit",
       "severity": "P2",
       "file": "",
       "line": 0,
-      "message": "apps/web/es: untranslated backlog — 3874 missing, 1 empty, 153 English-identical"
+      "message": "apps/web/fr: untranslated backlog — 3872 missing, 1 empty, 169 English-identical"
     },
     {
       "gate": "i18n-audit",
       "severity": "P2",
       "file": "",
       "line": 0,
-      "message": "apps/web/fr: untranslated backlog — 3874 missing, 1 empty, 169 English-identical"
+      "message": "apps/web/de: untranslated backlog — 3812 missing, 1 empty, 170 English-identical"
     },
     {
       "gate": "i18n-audit",
       "severity": "P2",
       "file": "",
       "line": 0,
-      "message": "apps/web/de: untranslated backlog — 3814 missing, 1 empty, 170 English-identical"
+      "message": "apps/web/pt: untranslated backlog — 3872 missing, 1 empty, 154 English-identical"
     },
     {
       "gate": "i18n-audit",
       "severity": "P2",
       "file": "",
       "line": 0,
-      "message": "apps/web/pt: untranslated backlog — 3874 missing, 1 empty, 154 English-identical"
+      "message": "apps/web/zh: untranslated backlog — 3872 missing, 1 empty, 140 English-identical"
     },
     {
       "gate": "i18n-audit",
       "severity": "P2",
       "file": "",
       "line": 0,
-      "message": "apps/web/zh: untranslated backlog — 3874 missing, 1 empty, 140 English-identical"
+      "message": "apps/web/ja: untranslated backlog — 3872 missing, 1 empty, 143 English-identical"
     },
     {
       "gate": "i18n-audit",
       "severity": "P2",
       "file": "",
       "line": 0,
-      "message": "apps/web/ja: untranslated backlog — 3874 missing, 1 empty, 143 English-identical"
+      "message": "apps/web/ko: untranslated backlog — 3872 missing, 1 empty, 143 English-identical"
     },
     {
       "gate": "i18n-audit",
       "severity": "P2",
       "file": "",
       "line": 0,
-      "message": "apps/web/ko: untranslated backlog — 3874 missing, 1 empty, 143 English-identical"
+      "message": "apps/web/ar: untranslated backlog — 3872 missing, 1 empty, 148 English-identical"
     },
     {
       "gate": "i18n-audit",
       "severity": "P2",
       "file": "",
       "line": 0,
-      "message": "apps/web/ar: untranslated backlog — 3874 missing, 1 empty, 148 English-identical"
-    },
-    {
-      "gate": "i18n-audit",
-      "severity": "P2",
-      "file": "",
-      "line": 0,
-      "message": "apps/web/hi: untranslated backlog — 3874 missing, 1 empty, 143 English-identical"
+      "message": "apps/web/hi: untranslated backlog — 3872 missing, 1 empty, 143 English-identical"
     },
     {
       "gate": "i18n-audit",
@@ -2205,6 +1197,13 @@
       "file": "",
       "line": 0,
       "message": "apps/help-center/es: untranslated backlog — 111 missing, 0 empty, 0 English-identical"
+    },
+    {
+      "gate": "i18n-audit",
+      "severity": "P2",
+      "file": "",
+      "line": 0,
+      "message": "apps/help-center/fr: untranslated backlog — 0 missing, 0 empty, 2 English-identical"
     },
     {
       "gate": "check-feature-flag-audit",
@@ -2251,10 +1250,10 @@
   ],
   "summary": {
     "gates": 23,
-    "totalFindings": 298,
+    "totalFindings": 155,
     "P0": 0,
     "P1": 0,
-    "P2": 292,
+    "P2": 149,
     "P3": 6,
     "blocking": 0
   }
