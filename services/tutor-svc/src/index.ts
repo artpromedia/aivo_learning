@@ -29,7 +29,9 @@ const PORT = parseInt(process.env.TUTOR_PORT || "3006", 10);
 
 export async function buildApp() {
   const db = createDb(process.env.DATABASE_URL ?? "");
-  const app = Fastify({ logger: false });
+  // 25 MB body limit (default is 1 MB): homework uploads carry a base64-encoded
+  // photo of a worksheet, which routinely exceeds 1 MB → otherwise 413.
+  const app = Fastify({ logger: false, bodyLimit: 26_214_400 });
 
   // Structured request logging + /metrics for Prometheus scrape (Supp A).
   registerObservabilityPlugin(app, "tutor-svc");

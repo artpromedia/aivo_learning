@@ -156,7 +156,7 @@ export async function registerEngagementRoutes(app: FastifyInstance) {
     if (!claims) return;
     const { learnerId } = request.params as { learnerId: string };
     const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-    if (!isParent && claims.role !== "PLATFORM_ADMIN") {
+    if (!isParent && claims.role !== "PLATFORM_ADMIN" && claims.sub !== learnerId) {
       return reply.code(403).send({ error: "Access denied" });
     }
     return loadEngagement(db, learnerId);
@@ -169,7 +169,7 @@ export async function registerEngagementRoutes(app: FastifyInstance) {
 
     const { learnerId } = request.params as { learnerId: string };
     const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-    if (!isParent && claims.role !== "PLATFORM_ADMIN") {
+    if (!isParent && claims.role !== "PLATFORM_ADMIN" && claims.sub !== learnerId) {
       return reply.code(403).send({ error: "Access denied" });
     }
 
@@ -184,7 +184,7 @@ export async function registerEngagementRoutes(app: FastifyInstance) {
 
     const { learnerId } = request.params as { learnerId: string };
     const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-    if (!isParent && claims.role !== "PLATFORM_ADMIN") {
+    if (!isParent && claims.role !== "PLATFORM_ADMIN" && claims.sub !== learnerId) {
       return reply.code(403).send({ error: "Access denied" });
     }
 
@@ -225,7 +225,7 @@ export async function registerEngagementRoutes(app: FastifyInstance) {
 
     const { learnerId } = request.params as { learnerId: string };
     const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-    if (!isParent && claims.role !== "PLATFORM_ADMIN") {
+    if (!isParent && claims.role !== "PLATFORM_ADMIN" && claims.sub !== learnerId) {
       return reply.code(403).send({ error: "Access denied" });
     }
 
@@ -241,7 +241,7 @@ export async function registerEngagementRoutes(app: FastifyInstance) {
     if (!claims) return;
     const { learnerId } = request.params as { learnerId: string };
     const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-    if (!isParent && claims.role !== "PLATFORM_ADMIN") {
+    if (!isParent && claims.role !== "PLATFORM_ADMIN" && claims.sub !== learnerId) {
       return reply.code(403).send({ error: "Access denied" });
     }
     const [engagement, mastery, lessonRuns] = await Promise.all([
