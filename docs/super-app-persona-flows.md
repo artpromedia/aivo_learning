@@ -79,17 +79,18 @@ Two acceptance surfaces on mobile, mirroring web:
   therapist accepts via `AcceptInvite` (matches their verified email), then runs
   the shared assessment.
 
-Parent onboarding on mobile: `Onboarding` = add learner → **assessment**
-(`AssessmentForm`, the shared `@/lib/assessment/instrument`) → brain review +
-approve → PIN.
+Parent onboarding on mobile (full parity): `Onboarding` = add learner →
+**assessment** (`AssessmentForm`, shared `@/lib/assessment/instrument`) →
+**baseline** (`Baseline`, the server-authoritative adaptive discovery) → brain
+review + approve → PIN. The guardian hand-off resumes this same flow at the
+assessment phase for their provisioned child.
 
-> **Known gap (tracked):** the learner **baseline / discovery quiz** step that
-> web runs between the assessment and brain review (`/onboarding/baseline-adaptive`)
-> is **not** yet on mobile — the adaptive baseline is a web server-action surface
-> not exposed in the shared `@/lib/api` client, so a faithful port needs that API
-> surfaced first (rather than fabricating a quiz). Mobile-onboarded learners
-> otherwise complete assessment → brain → PIN; they show as "pending baseline" on
-> web until the baseline is run.
+The **adaptive baseline** uses the shared `@/lib/api/baseline-new` client
+(`start`/`respond`/`finalize` → assessment-svc via the BFF) — the exact client
+web's `/onboarding/baseline-adaptive` uses. The mobile runner sends only a raw
+choice; the server owns the item bank, adapts each next item, and finalizes θ
+placement (which feeds the learner's brain). If assessment-svc is unavailable the
+runner degrades to "continue for now" so onboarding is never blocked.
 
 ## Invitation directions (parity with web)
 

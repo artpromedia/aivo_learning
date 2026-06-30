@@ -68,7 +68,7 @@ mock) · ❌ Missing · ➖ N/A · 🔗 Backend shared via `@/lib/api`
 | Feature | Web | Super-app | Backend | Status |
 |---|---|---|---|---|
 | PIN login → correct tenant | ✅ | ✅ `PinGate`/`auth.pinLogin` | 🔗 | ✅ |
-| Baseline assessment (start/continue/complete) | ✅ | ✅ `Onboarding`, `Assessment` | 🔗 | ✅ |
+| Baseline assessment (adaptive discovery) | ✅ | ✅ `Baseline` (shared `@/lib/api/baseline-new` → assessment-svc) | 🔗 | ✅ |
 | Learning session / tutor stage | ✅ | ✅ `TutorStage`, `Tutors` | 🔗 | ✅ |
 | Progress / journey | ✅ | ✅ `LearnerHome` | 🔗 | ✅ |
 | Rewards / badges | ✅ | ✅ `Rewards`, `Badges` | 🔗 | ✅ |

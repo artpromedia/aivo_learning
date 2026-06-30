@@ -80,6 +80,22 @@ test("password-based invite acceptance (new staff/guardian onboarding) is wired"
   assert.match(ctx, /onboarding\?\.learnerId/);
 });
 
+test("learner adaptive baseline uses the shared assessment-svc client (parent onboarding parity)", () => {
+  const baseline = read("apps/mobile/src/screens/Baseline.tsx");
+  assert.match(baseline, /@\/lib\/api\/baseline-new/);
+  assert.match(baseline, /startAdaptiveBaseline/);
+  assert.match(baseline, /respondAdaptiveBaseline/);
+  assert.match(baseline, /finalizeAdaptiveBaseline/);
+  // Onboarding runs assessment → baseline → review (the web parent flow).
+  const onb = read("apps/mobile/src/screens/Onboarding.tsx");
+  assert.match(onb, /"baseline"/);
+  assert.match(onb, /<Baseline /);
+  // The shared client targets the assessment service (one backend, both clients).
+  const client = read("apps/web/src/lib/api/baseline-new.ts");
+  assert.match(client, /"assessment"/);
+  assert.match(client, /\/api\/baseline\//);
+});
+
 test("deep-link + provisioning glue is wired to the shared layer", () => {
   const app = read("apps/mobile/App.tsx");
   assert.match(app, /parseDeepLink/);

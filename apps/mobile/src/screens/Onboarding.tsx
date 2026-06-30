@@ -5,6 +5,7 @@ import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/the
 import { Icon } from "@mobile/icons";
 import { PinPad } from "@mobile/components/PinPad";
 import { AssessmentForm } from "@mobile/components/AssessmentForm";
+import { Baseline } from "@mobile/screens/Baseline";
 import { api, useResult } from "@mobile/shared";
 import type { BrainProfile } from "@mobile/shared";
 
@@ -17,7 +18,7 @@ const IEPS: { key: string; label: string }[] = [
   { key: "yes", label: "Yes" }, { key: "no", label: "No" }, { key: "unsure", label: "Not sure" },
 ];
 
-type Phase = "addLearner" | "assessment" | "review" | "pin";
+type Phase = "addLearner" | "assessment" | "baseline" | "review" | "pin";
 
 /**
  * First-run onboarding — now a REAL, persisted flow (web parity): creates a
@@ -52,7 +53,15 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
     return (
       <View style={{ flex: 1, backgroundColor: "#fff" }}>
         <Header onCancel={onCancel} />
-        <AssessmentForm learnerId={learnerId} finalLabel="Start discovery" onComplete={() => setPhase("review")} />
+        <AssessmentForm learnerId={learnerId} finalLabel="Start discovery" onComplete={() => setPhase("baseline")} />
+      </View>
+    );
+  }
+  if (phase === "baseline") {
+    return (
+      <View style={{ flex: 1, backgroundColor: "#fff" }}>
+        <Header onCancel={onCancel} />
+        <Baseline learnerId={learnerId} name={who} onComplete={() => setPhase("review")} />
       </View>
     );
   }
