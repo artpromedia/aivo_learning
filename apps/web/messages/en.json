@@ -1714,7 +1714,11 @@
       "journeyBody": "Keep going, you’re doing great!",
       "progressTitle": "You’re making progress!",
       "progressBody": "2 more steps to your next big achievement.",
-      "affirmation": "You’re capable, you’re learning, and you’re not alone. I’m here for you."
+      "affirmation": "You’re capable, you’re learning, and you’re not alone. I’m here for you.",
+      "surfacesTitle": "Draw & Solve",
+      "surfacesBody": "Ink, shapes, number lines, and a scratchpad.",
+      "supportTitle": "Learning Support",
+      "supportBody": "Reading help, speech practice, focus, and feelings."
     },
     "stages": {
       "back": "Home",
@@ -1917,7 +1921,9 @@
         "cue": "Listen, then try. Watch your mouth in the mirror. 🪞",
         "hear": "Hear the model",
         "myTurn": "My turn",
-        "privacy": "Recorded only for your therapist · trial-by-trial data feeds the IEP speech goal."
+        "privacy": "Recorded only for your therapist · trial-by-trial data feeds the IEP speech goal.",
+        "howToTitle": "How to make this sound",
+        "progress": "{mastered} of {total} sounds mastered"
       },
       "ef": {
         "sub": "Big tasks feel smaller in chunks. Check one off whenever youre ready — no timer.",

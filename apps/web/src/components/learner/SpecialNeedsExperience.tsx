@@ -11,7 +11,7 @@ import { useTranslations } from "next-intl";
 import { Volume2, Mic, Check, Turtle, Coffee, Sparkles } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
-import type { SpecialNeedsData, DyslexiaSession, SlpSession, EfPlan, SelCheckin } from "@/lib/contracts/types";
+import type { SpecialNeedsData, DyslexiaSession, SlpSession, SlpDetail, EfPlan, SelCheckin } from "@/lib/contracts/types";
 import { cn } from "@/lib/cn";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -49,7 +49,7 @@ export function SpecialNeedsExperience({ learnerId }: { learnerId: string }) {
       </div>
 
       {tab === "dys" && <DyslexiaPanel d={data.dyslexia} onAttempt={(correct) => record({ mode: "dyslexia", correct })} />}
-      {tab === "slp" && <SlpPanel d={data.slp} onTry={() => record({ mode: "slp" })} />}
+      {tab === "slp" && <SlpPanel d={data.slp} learnerId={learnerId} onTry={() => record({ mode: "slp" })} />}
       {tab === "ef" && <EfPanel d={data.ef} onToggle={(n) => record({ mode: "ef", step: n })} />}
       {tab === "sel" && <SelPanel d={data.sel} onPick={(emotion) => record({ mode: "sel", emotion })} />}
     </div>
@@ -118,8 +118,12 @@ function DyslexiaPanel({ d, onAttempt }: { d: DyslexiaSession; onAttempt: (corre
   );
 }
 
-function SlpPanel({ d, onTry }: { d: SlpSession; onTry: () => void }) {
+function SlpPanel({ d, learnerId, onTry }: { d: SlpSession; learnerId: string; onTry: () => void }) {
   const t = useTranslations("learner.specialNeeds");
+  // Richer ASHA articulation detail (placement cue + developmental norm + inventory
+  // progress) for the current target. Best-effort: the core practice card renders
+  // even if the detail read is still loading or unavailable.
+  const detail = useResult<SlpDetail | null>(() => api.getSlpDetail(learnerId), [learnerId, d.target]);
   return (
     <div className="mx-auto max-w-[560px] rounded-[24px] bg-card p-8 text-center shadow-sm">
       <span className="mb-2 inline-block rounded-pill bg-pink-50 px-3.5 py-1.5 text-[13px] font-bold text-pink-700">{t("slp.tag", { target: d.target })}</span>
@@ -140,6 +144,15 @@ function SlpPanel({ d, onTry }: { d: SlpSession; onTry: () => void }) {
         <button type="button" onClick={onTry} className="inline-flex items-center gap-2 rounded-[14px] bg-gradient-to-r from-pink-500 to-pink-700 px-5 py-3.5 text-[15px] font-bold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><Mic className="size-5" aria-hidden /> {t("slp.myTurn")}</button>
       </div>
       {d.feedback && <div aria-live="polite" className="rounded-[14px] border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-sm font-semibold leading-relaxed text-teal-700">{d.feedback}</div>}
+      {detail.data && (
+        <div className="mt-5 rounded-[14px] border border-pink-100 bg-pink-50/40 px-4 py-3.5 text-left">
+          <div className="mb-1 text-[12px] font-extrabold uppercase tracking-[0.06em] text-pink-700">{t("slp.howToTitle")}</div>
+          <p className="text-[14px] leading-relaxed text-ink">{detail.data.placementCue}</p>
+          <p className="mt-2 text-[12.5px] font-semibold text-muted-faint">
+            {t("slp.progress", { mastered: detail.data.masteredCount, total: detail.data.inventorySize })}
+          </p>
+        </div>
+      )}
       <p className="mt-4 text-xs text-muted-faint">{t("slp.privacy")}</p>
     </div>
   );

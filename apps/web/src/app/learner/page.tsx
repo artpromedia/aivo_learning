@@ -13,6 +13,8 @@ export default async function LearnerHomePage() {
 
   const quick = [
     { emoji: "📚", title: t("tutors"), sub: t("tutorsBody"), href: "/learner/stages" },
+    { emoji: "✏️", title: t("surfacesTitle"), sub: t("surfacesBody"), href: "/learner/surfaces" },
+    { emoji: "🧩", title: t("supportTitle"), sub: t("supportBody"), href: "/learner/special-needs" },
     { emoji: "🏆", title: t("rewards"), sub: t("rewardsBody"), href: "/learner/rewards" },
     { emoji: "🫧", title: t("calmSpace"), sub: t("calmBody"), href: "/learner/calm" },
   ];

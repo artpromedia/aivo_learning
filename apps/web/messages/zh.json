@@ -280,7 +280,11 @@
       "journeyBody": "继续加油，你做得很好！",
       "progressTitle": "你在进步！",
       "progressBody": "还有 2 步就能取得下一个大成就。",
-      "affirmation": "你很有能力，你在学习，而且你并不孤单。我在这里陪着你。"
+      "affirmation": "你很有能力，你在学习，而且你并不孤单。我在这里陪着你。",
+      "surfacesTitle": "绘图与解题",
+      "surfacesBody": "墨迹、图形、数轴和草稿板。",
+      "supportTitle": "学习支持",
+      "supportBody": "阅读帮助、说话练习、专注和情绪。"
     },
     "stages": {
       "back": "首页",
@@ -321,6 +325,12 @@
       "replyUnsure": "完全没关系！我们把它拆成小步骤。点你认为答案所在的位置。💜",
       "replyExplain": "当然！我们换个方式看看。要不要一起试试第一部分？",
       "replyTry": "我喜欢你的劲头！🌟 用下面的区域，点出你的答案——我就在这里。"
+    },
+    "specialNeeds": {
+      "slp": {
+        "howToTitle": "如何发出这个音",
+        "progress": "已掌握 {total} 个音中的 {mastered} 个"
+      }
     }
   },
   "parent": {

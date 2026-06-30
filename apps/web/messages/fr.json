@@ -280,7 +280,11 @@
       "journeyBody": "Continue, tu fais du très bon travail !",
       "progressTitle": "Tu progresses !",
       "progressBody": "Plus que 2 étapes avant ta prochaine grande réussite.",
-      "affirmation": "Tu es capable, tu apprends, et tu n'es pas seul·e. Je suis là pour toi."
+      "affirmation": "Tu es capable, tu apprends, et tu n'es pas seul·e. Je suis là pour toi.",
+      "surfacesTitle": "Dessine et résous",
+      "surfacesBody": "Encre, formes, droites numériques et un brouillon.",
+      "supportTitle": "Aide à l’apprentissage",
+      "supportBody": "Aide à la lecture, pratique de la parole, concentration et émotions."
     },
     "stages": {
       "back": "Accueil",
@@ -321,6 +325,12 @@
       "replyUnsure": "C'est tout à fait normal ! Découpons en petites étapes. Touche l'endroit où tu penses que se trouve la réponse. 💜",
       "replyExplain": "Bien sûr ! Voyons cela autrement. On essaie la première partie ensemble ?",
       "replyTry": "J'adore cette énergie ! 🌟 Utilise l'espace ci-dessous et touche ta réponse — je suis juste là."
+    },
+    "specialNeeds": {
+      "slp": {
+        "howToTitle": "Comment faire ce son",
+        "progress": "{mastered} sons sur {total} maîtrisés"
+      }
     }
   },
   "parent": {

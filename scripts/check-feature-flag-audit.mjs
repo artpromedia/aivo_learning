@@ -125,7 +125,17 @@ const ENV_NOT_A_FLAG = new Set([
 // loaded modules. Skip "dead flag" reporting for these.
 const ALLOW_UNCONSUMED_MANIFEST_KEYS = new Set([
   // Surfaced via the resolver endpoint — every flag is read holistically.
-  // Empty for now; explicit allowlist is the place to add justified exceptions.
+  // Reserved enterprise rollout flags: the env var + manifest entry are
+  // intentionally defined ahead of their consumer so operators can pre-stage the
+  // toggle and the admin flag console lists it. Each gates a roadmap integration
+  // that is not yet built; a direct consumer lands with that feature. Wiring a
+  // placeholder gate now would be a fake consumer. Reviewed 2026-06-30.
+  "sisSync",               // SIS rostering sync (OneRoster) — integration pending
+  "lti13",                 // LTI 1.3 Advantage launch — integration pending
+  "tutorAgenticMode",      // agentic tutor orchestration — behind active build
+  "adaptiveBaselineV2",    // next-gen adaptive baseline — behind active build
+  "districtEnterpriseMode", // district-wide enterprise console mode — staged rollout
+  "delegatedAdminRbacV2",  // delegated-admin RBAC v2 — staged rollout
 ]);
 
 // Files whose `process.env.<X>` lookups are config helpers, NOT call sites

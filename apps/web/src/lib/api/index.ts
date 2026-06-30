@@ -23,7 +23,7 @@ import type {
   AdminPlatformHealth,
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
   Personalization, LoraTrainResult,
-  SpecialNeedsData, LearnerSurfacesData, SurfaceCaptureResult, WorkSurfaceKind,
+  SpecialNeedsData, SlpDetail, LearnerSurfacesData, SurfaceCaptureResult, WorkSurfaceKind,
   LessonStageSession, BeatAdvanceInput, BeatAdvanceResult,
   DeviceFleet, DeviceRowView, CheckoutOption, CheckoutResult,
   BktSeries, AnalyticsEmitResult, GenerateItemsResult,
@@ -2384,6 +2384,8 @@ export const trainLearnerAdapter = (learnerId: ID) =>
 
 // ---------- Special Needs interventions (SpecialNeeds.dc.html) — learner-facing, REAL backend ----------
 export const getSpecialNeeds = (learnerId: ID) => call<SpecialNeedsData | null>(`/api/learn/special-needs/${encodeURIComponent(learnerId)}`);
+/** Richer ASHA articulation detail for the SLP target — placement cue + developmental norm + progress. */
+export const getSlpDetail = (learnerId: ID) => call<SlpDetail | null>(`/api/learn/slp/${encodeURIComponent(learnerId)}`);
 export type SpecialNeedsRecord =
   | { mode: "dyslexia"; correct: boolean }
   | { mode: "slp" }

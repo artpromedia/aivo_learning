@@ -280,7 +280,11 @@
       "journeyBody": "Mach weiter, du machst das großartig!",
       "progressTitle": "Du machst Fortschritte!",
       "progressBody": "Noch 2 Schritte bis zu deinem nächsten großen Erfolg.",
-      "affirmation": "Du bist fähig, du lernst, und du bist nicht allein. Ich bin für dich da."
+      "affirmation": "Du bist fähig, du lernst, und du bist nicht allein. Ich bin für dich da.",
+      "surfacesTitle": "Malen & Lösen",
+      "surfacesBody": "Tinte, Formen, Zahlenstrahlen und ein Notizblock.",
+      "supportTitle": "Lernunterstützung",
+      "supportBody": "Lesehilfe, Sprechübungen, Konzentration und Gefühle."
     },
     "stages": {
       "back": "Start",
@@ -340,6 +344,12 @@
           "b": "Vogel",
           "c": "Biene"
         }
+      }
+    },
+    "specialNeeds": {
+      "slp": {
+        "howToTitle": "So bildest du diesen Laut",
+        "progress": "{mastered} von {total} Lauten gemeistert"
       }
     }
   },

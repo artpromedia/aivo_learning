@@ -280,7 +280,11 @@
       "journeyBody": "계속 가자, 아주 잘하고 있어!",
       "progressTitle": "넌 발전하고 있어!",
       "progressBody": "다음 큰 성취까지 2단계 남았어.",
-      "affirmation": "넌 할 수 있고, 배우고 있고, 혼자가 아니야. 내가 곁에 있을게."
+      "affirmation": "넌 할 수 있고, 배우고 있고, 혼자가 아니야. 내가 곁에 있을게.",
+      "surfacesTitle": "그리고 풀기",
+      "surfacesBody": "잉크, 도형, 수직선, 그리고 메모장.",
+      "supportTitle": "학습 지원",
+      "supportBody": "읽기 도움, 말하기 연습, 집중, 그리고 감정."
     },
     "stages": {
       "back": "홈",
@@ -321,6 +325,12 @@
       "replyUnsure": "정말 괜찮아요! 작은 단계로 나눠 봐요. 답이 있다고 생각하는 곳을 눌러 보세요. 💜",
       "replyExplain": "물론이죠! 다른 방식으로 봐요. 첫 부분을 같이 해볼까요?",
       "replyTry": "그 에너지 정말 좋아요! 🌟 아래 공간을 사용해 답을 눌러 보세요 — 바로 여기 있을게요."
+    },
+    "specialNeeds": {
+      "slp": {
+        "howToTitle": "이 소리를 내는 방법",
+        "progress": "{total}개 소리 중 {mastered}개 완료"
+      }
     }
   },
   "parent": {

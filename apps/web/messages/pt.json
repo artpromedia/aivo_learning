@@ -280,7 +280,11 @@
       "journeyBody": "Continue, você está indo muito bem!",
       "progressTitle": "Você está progredindo!",
       "progressBody": "Mais 2 passos para a sua próxima grande conquista.",
-      "affirmation": "Você é capaz, está aprendendo e não está sozinho. Estou aqui por você."
+      "affirmation": "Você é capaz, está aprendendo e não está sozinho. Estou aqui por você.",
+      "surfacesTitle": "Desenhe e resolva",
+      "surfacesBody": "Tinta, formas, retas numéricas e um rascunho.",
+      "supportTitle": "Apoio à aprendizagem",
+      "supportBody": "Ajuda na leitura, prática da fala, concentração e emoções."
     },
     "stages": {
       "back": "Início",
@@ -321,6 +325,12 @@
       "replyUnsure": "Tudo bem! Vamos dividir em pequenos passos. Toque onde você acha que está a resposta. 💜",
       "replyExplain": "Claro! Vamos ver de outro jeito. Quer tentar a primeira parte juntos?",
       "replyTry": "Adoro essa energia! 🌟 Use o espaço abaixo e toque na sua resposta — estou bem aqui."
+    },
+    "specialNeeds": {
+      "slp": {
+        "howToTitle": "Como fazer este som",
+        "progress": "{mastered} de {total} sons dominados"
+      }
     }
   },
   "parent": {
