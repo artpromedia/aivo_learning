@@ -1,0 +1,214 @@
+{
+  "help": {
+    "meta": {
+      "title": "AIVO 帮助中心",
+      "homeTitle": "AIVO 帮助中心 — 我们能为你做些什么？",
+      "description": "AIVO Learning 的指南与解答：入门、AI 导师、家庭与支持团队、学校与学区、隐私、账单、无障碍以及故障排除。"
+    },
+    "common": {
+      "skipToContent": "跳至内容",
+      "helpCenter": "帮助中心",
+      "helpHome": "帮助首页",
+      "articles": "篇文章",
+      "backToHome": "返回帮助首页",
+      "contactSupport": "联系支持团队",
+      "signIn": "登录"
+    },
+    "nav": {
+      "home": "帮助首页",
+      "aiTutors": "AI 导师",
+      "families": "家庭",
+      "educators": "教育工作者",
+      "schools": "学校与学区",
+      "billing": "账单",
+      "mainSite": "AIVO 官网",
+      "status": "系统状态",
+      "helpCenter": "帮助中心",
+      "signIn": "登录",
+      "contact": "联系支持团队",
+      "homeAria": "AIVO 帮助中心首页",
+      "primaryAria": "主导航"
+    },
+    "search": {
+      "label": "搜索帮助中心",
+      "placeholder": "搜索设置、导师、账单、学校管理等内容",
+      "suggestions": "建议",
+      "seeAll": "搜索“{q}”"
+    },
+    "home": {
+      "heroTitle": "我们能为你做些什么？",
+      "heroSubtitle": "为家庭、学习者、教育工作者、治疗师和学校搜索指南与解答。",
+      "popularLabel": "热门：",
+      "browseTitle": "按类别浏览",
+      "browseSubtitle": "从基础内容开始 — 设置、导师、家庭、学校、隐私和账单。",
+      "moreTitle": "更多主题",
+      "moreSubtitle": "为各类角色和平台各个部分提供帮助。",
+      "statusTitle": "系统状态",
+      "statusDesc": "查看 AIVO 各项服务的实时状态并报告故障。",
+      "statusCta": "查看状态",
+      "popularTitle": "热门问题",
+      "popularSubtitle": "家庭和教育工作者最常查找的解答。",
+      "rolesTitle": "为你的角色查找帮助",
+      "rolesSubtitle": "直接跳转到对你重要的主题。",
+      "recentTitle": "最近更新",
+      "recentSubtitle": "最新审阅过的文章。",
+      "helpfulLinks": "实用链接：",
+      "privacyLink": "隐私与数据",
+      "accessibilityLink": "无障碍",
+      "contactLink": "联系支持团队"
+    },
+    "category": {
+      "filterByAudience": "按受众筛选：",
+      "allAudiences": "全部",
+      "featured": "精选文章",
+      "noArticlesForFilter": "暂无符合此筛选条件的文章。请尝试其他受众或浏览全部内容。",
+      "recentlyUpdated": "最近更新",
+      "relatedCategories": "相关类别",
+      "needMoreHelp": "需要更多帮助？",
+      "escalateText": "在这里找不到答案？我们的支持团队乐意为你提供帮助。",
+      "contactSupport": "联系支持团队"
+    },
+    "article": {
+      "readingTime": "阅读约 {minutes} 分钟",
+      "updated": "已更新",
+      "reviewed": "已审阅",
+      "onThisPage": "本页内容",
+      "moreInCategory": "此类别下的更多内容",
+      "previous": "上一篇",
+      "next": "下一篇",
+      "related": "相关文章",
+      "stillStuck": "仍需帮助？",
+      "contactSupport": "联系支持团队",
+      "copyLink": "复制链接",
+      "copied": "已复制！",
+      "print": "打印"
+    },
+    "feedback": {
+      "question": "这篇文章对你有帮助吗？",
+      "yes": "有帮助",
+      "no": "没帮助",
+      "thanks": "感谢你的反馈！",
+      "reasonPrompt": "哪里出了问题？（可选）",
+      "reasons": {
+        "unclear": "信息表述不清",
+        "didntWork": "步骤无法奏效",
+        "outdated": "文章内容过时",
+        "notFound": "找不到我需要的内容",
+        "other": "其他"
+      },
+      "noteLabel": "告诉我们更多（可选）",
+      "notePlaceholder": "请补充任何有助于我们改进这篇文章的细节（请勿包含个人信息）。",
+      "submit": "发送反馈"
+    },
+    "consent": {
+      "label": "分析统计同意",
+      "text": "我们使用尊重隐私的分析工具来改进帮助中心。我们绝不收集表单内容或学习者数据。你同意吗？",
+      "accept": "接受",
+      "decline": "拒绝"
+    },
+    "footer": {
+      "tagline": "AIVO Learning 的帮助与指南 — 为神经多样性 K-12 学习者打造的自适应 AI 辅导。",
+      "rights": "AIVO Learning。保留所有权利。",
+      "cols": {
+        "help": "帮助",
+        "categories": "热门类别",
+        "product": "产品",
+        "legal": "法律与信任"
+      },
+      "links": {
+        "helpHome": "帮助首页",
+        "contact": "联系支持团队",
+        "status": "系统状态",
+        "accessibility": "无障碍",
+        "features": "功能特性",
+        "pricing": "价格",
+        "tutors": "AI 导师",
+        "forFamilies": "面向家庭",
+        "forSchools": "面向学校",
+        "privacy": "隐私",
+        "terms": "条款",
+        "security": "安全",
+        "trust": "信任中心",
+        "compliance": "合规资源"
+      }
+    },
+    "searchPage": {
+      "title": "搜索",
+      "resultsCount": "“{query}”的{count, plural, one {# 条结果} other {# 条结果}}",
+      "popular": "热门问题",
+      "noResultsTitle": "没有找到“{query}”的相关结果",
+      "noResultsBody": "请尝试使用不同或更宽泛的词语。你也可以浏览下方的类别，或联系支持团队。",
+      "tryCategories": "试试这些类别",
+      "stillNeedHelp": "仍需帮助？"
+    },
+    "contact": {
+      "title": "联系支持团队",
+      "metaDescription": "联系 AIVO 支持团队。我们通常会在几小时内回复。",
+      "intro": "告诉我们发生了什么，我们会帮助你。我们只索取必要信息 — 绝不会索要你的密码、付款卡号或敏感的医疗信息。",
+      "name": "你的姓名",
+      "email": "邮箱",
+      "role": "你的角色",
+      "topic": "主题",
+      "subject": "标题",
+      "description": "我们能为你做些什么？",
+      "descriptionHint": "请说明发生了什么、你期望的结果以及任何错误信息 — 但请勿包含密码或付款详情。",
+      "orgId": "账户或组织 ID",
+      "optional": "（可选）",
+      "attachment": "附件",
+      "attachmentHint": "可选。支持 PNG、JPG、GIF、WEBP、PDF 或 TXT，最大 10 MB。请隐去任何个人信息。",
+      "consent": "我了解 AIVO 将使用以上信息来回复我的请求，且我未包含密码、付款详情或敏感个人数据。",
+      "submit": "发送请求",
+      "submitting": "正在发送…",
+      "fixErrors": "请修正高亮显示的字段后重试。",
+      "rateLimited": "你近期已发送多次请求。请等待几分钟后重试。",
+      "genericError": "提交请求时出错。请重试。",
+      "responseTitle": "响应时间",
+      "responseText": "我们通常会在几小时内回复。你将收到一封包含请求 ID 的确认邮件。",
+      "beforeTitle": "在你撰写之前",
+      "beforeText": "许多问题在我们的指南中都有解答 — 快速搜索一下也许能更快帮你找到答案。",
+      "searchHelp": "搜索帮助中心",
+      "privacyTitle": "你的隐私",
+      "privacyText": "我们仅收集帮助你所需的信息。我们绝不会索要密码、卡号或敏感的残障相关信息。"
+    },
+    "contactSuccess": {
+      "title": "我们已收到你的请求",
+      "body": "感谢你的联系。我们的支持团队已收到你的请求，并将通过邮件回复你。",
+      "requestId": "请求 ID",
+      "emailNote": "我们已向你的邮箱发送了一封确认邮件。请妥善保存你的请求 ID 以备查询。",
+      "backHome": "返回帮助首页",
+      "viewStatus": "查看请求状态"
+    },
+    "requestStatus": {
+      "title": "请求状态",
+      "authTitle": "登录以查看此请求",
+      "authBody": "为保护你的隐私，你需要使用提交此请求时所用的邮箱登录。",
+      "forbiddenTitle": "你无法查看此请求",
+      "forbiddenBody": "此请求属于另一个账户。你只能查看自己提交的请求。",
+      "statusTicket": "处理中",
+      "statusReceived": "已收到",
+      "subject": "标题",
+      "submitted": "已提交",
+      "message": "消息",
+      "note": "我们将通过邮件回复。你可以回复该邮件以补充更多细节。"
+    },
+    "status": {
+      "title": "系统状态",
+      "description": "AIVO 各项服务的当前状态。如需查看事件历史和订阅，请前往完整状态页面。",
+      "allOperational": "所有系统运行正常",
+      "operational": "运行正常",
+      "viewFull": "查看完整状态页面",
+      "components": {
+        "app": "学习应用与导师",
+        "tutors": "AI 导师响应",
+        "billing": "账单与结账",
+        "auth": "登录与账户",
+        "comms": "邮件与通知"
+      }
+    },
+    "notFound": {
+      "title": "我们找不到该页面",
+      "body": "该页面可能已移动，或链接已过期。请尝试搜索或浏览某个类别。",
+      "browse": "浏览热门类别"
+    }
+  }
+}

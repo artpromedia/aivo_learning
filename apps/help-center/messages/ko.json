@@ -1,0 +1,214 @@
+{
+  "help": {
+    "meta": {
+      "title": "AIVO 고객센터",
+      "homeTitle": "AIVO 고객센터 — 무엇을 도와드릴까요?",
+      "description": "AIVO Learning에 대한 가이드와 답변: 시작하기, AI 튜터, 가족 및 케어 팀, 학교 및 교육구, 개인정보 보호, 결제, 접근성, 문제 해결."
+    },
+    "common": {
+      "skipToContent": "본문으로 건너뛰기",
+      "helpCenter": "고객센터",
+      "helpHome": "고객센터 홈",
+      "articles": "개 도움말",
+      "backToHome": "고객센터 홈으로 돌아가기",
+      "contactSupport": "고객지원 문의",
+      "signIn": "로그인"
+    },
+    "nav": {
+      "home": "고객센터 홈",
+      "aiTutors": "AI 튜터",
+      "families": "가족",
+      "educators": "교육자",
+      "schools": "학교 및 교육구",
+      "billing": "결제",
+      "mainSite": "AIVO 웹사이트",
+      "status": "시스템 상태",
+      "helpCenter": "고객센터",
+      "signIn": "로그인",
+      "contact": "고객지원 문의",
+      "homeAria": "AIVO 고객센터 홈",
+      "primaryAria": "주요 메뉴"
+    },
+    "search": {
+      "label": "고객센터 검색",
+      "placeholder": "설정, 튜터, 결제, 학교 관리 등을 검색하세요",
+      "suggestions": "추천 검색어",
+      "seeAll": "“{q}” 검색"
+    },
+    "home": {
+      "heroTitle": "무엇을 도와드릴까요?",
+      "heroSubtitle": "가족, 학습자, 교육자, 치료사, 학교를 위한 가이드와 답변을 검색하세요.",
+      "popularLabel": "인기:",
+      "browseTitle": "카테고리별 둘러보기",
+      "browseSubtitle": "핵심부터 시작하세요 — 설정, 튜터, 가족, 학교, 개인정보 보호, 결제.",
+      "moreTitle": "추가 주제",
+      "moreSubtitle": "모든 역할과 플랫폼의 각 영역에 대한 도움말입니다.",
+      "statusTitle": "시스템 상태",
+      "statusDesc": "AIVO 서비스의 실시간 상태를 확인하고 장애를 신고하세요.",
+      "statusCta": "상태 보기",
+      "popularTitle": "자주 묻는 질문",
+      "popularSubtitle": "가족과 교육자가 가장 많이 찾는 답변입니다.",
+      "rolesTitle": "역할에 맞는 도움말 찾기",
+      "rolesSubtitle": "나에게 중요한 주제로 바로 이동하세요.",
+      "recentTitle": "최근 업데이트됨",
+      "recentSubtitle": "가장 최근에 검토된 문서입니다.",
+      "helpfulLinks": "유용한 링크:",
+      "privacyLink": "개인정보 및 데이터",
+      "accessibilityLink": "접근성",
+      "contactLink": "고객지원 문의"
+    },
+    "category": {
+      "filterByAudience": "대상별 필터:",
+      "allAudiences": "전체",
+      "featured": "추천 문서",
+      "noArticlesForFilter": "이 필터에 해당하는 문서가 아직 없습니다. 다른 대상을 선택하거나 전체를 둘러보세요.",
+      "recentlyUpdated": "최근 업데이트됨",
+      "relatedCategories": "관련 카테고리",
+      "needMoreHelp": "도움이 더 필요하신가요?",
+      "escalateText": "원하는 답변을 찾지 못하셨나요? 고객지원팀이 기꺼이 도와드립니다.",
+      "contactSupport": "고객지원 문의"
+    },
+    "article": {
+      "readingTime": "{minutes}분 읽기",
+      "updated": "업데이트됨",
+      "reviewed": "검토됨",
+      "onThisPage": "이 페이지의 목차",
+      "moreInCategory": "이 카테고리의 더 많은 문서",
+      "previous": "이전",
+      "next": "다음",
+      "related": "관련 문서",
+      "stillStuck": "아직 도움이 필요하신가요?",
+      "contactSupport": "고객지원 문의",
+      "copyLink": "링크 복사",
+      "copied": "복사되었습니다!",
+      "print": "인쇄"
+    },
+    "feedback": {
+      "question": "이 문서가 도움이 되었나요?",
+      "yes": "예",
+      "no": "아니요",
+      "thanks": "의견을 보내주셔서 감사합니다!",
+      "reasonPrompt": "무엇이 문제였나요? (선택 사항)",
+      "reasons": {
+        "unclear": "정보가 명확하지 않았습니다",
+        "didntWork": "안내된 단계가 작동하지 않았습니다",
+        "outdated": "문서 내용이 오래되었습니다",
+        "notFound": "필요한 내용을 찾지 못했습니다",
+        "other": "기타"
+      },
+      "noteLabel": "자세히 알려주세요 (선택 사항)",
+      "notePlaceholder": "이 문서를 개선하는 데 도움이 될 만한 세부 정보를 추가해 주세요 (개인정보는 포함하지 마세요).",
+      "submit": "의견 보내기"
+    },
+    "consent": {
+      "label": "분석 동의",
+      "text": "고객센터 개선을 위해 개인정보를 존중하는 분석 도구를 사용합니다. 양식 내용이나 학습자 데이터는 절대 수집하지 않습니다. 동의하시나요?",
+      "accept": "동의",
+      "decline": "거부"
+    },
+    "footer": {
+      "tagline": "AIVO Learning을 위한 도움말과 가이드 — 신경다양성을 지닌 K–12 학습자를 위해 만들어진 적응형 AI 튜터링.",
+      "rights": "AIVO Learning. 모든 권리 보유.",
+      "cols": {
+        "help": "도움말",
+        "categories": "인기 카테고리",
+        "product": "제품",
+        "legal": "법적 고지 및 신뢰"
+      },
+      "links": {
+        "helpHome": "고객센터 홈",
+        "contact": "고객지원 문의",
+        "status": "시스템 상태",
+        "accessibility": "접근성",
+        "features": "기능",
+        "pricing": "요금제",
+        "tutors": "AI 튜터",
+        "forFamilies": "가족용",
+        "forSchools": "학교용",
+        "privacy": "개인정보 보호",
+        "terms": "이용약관",
+        "security": "보안",
+        "trust": "신뢰 센터",
+        "compliance": "규정 준수 자료"
+      }
+    },
+    "searchPage": {
+      "title": "검색",
+      "resultsCount": "“{query}”에 대한 {count, plural, one {결과 #개} other {결과 #개}}",
+      "popular": "자주 묻는 질문",
+      "noResultsTitle": "“{query}”에 대한 결과가 없습니다",
+      "noResultsBody": "다른 단어나 더 일반적인 단어로 검색해 보세요. 아래 카테고리를 둘러보거나 고객지원에 문의하실 수도 있습니다.",
+      "tryCategories": "이 카테고리를 살펴보세요",
+      "stillNeedHelp": "아직 도움이 필요하신가요?"
+    },
+    "contact": {
+      "title": "고객지원 문의",
+      "metaDescription": "AIVO 고객지원팀에 문의하세요. 보통 몇 시간 이내에 답변드립니다.",
+      "intro": "어떤 일이 있으신지 알려주시면 도와드리겠습니다. 꼭 필요한 정보만 요청하며, 비밀번호나 결제 카드 번호, 민감한 의료 정보는 절대 요청하지 않습니다.",
+      "name": "이름",
+      "email": "이메일",
+      "role": "역할",
+      "topic": "주제",
+      "subject": "제목",
+      "description": "무엇을 도와드릴까요?",
+      "descriptionHint": "어떤 일이 있었는지, 기대했던 결과는 무엇인지, 오류 메시지가 있다면 함께 알려주세요. 단, 비밀번호나 결제 정보는 포함하지 마세요.",
+      "orgId": "계정 또는 조직 ID",
+      "optional": "(선택 사항)",
+      "attachment": "첨부 파일",
+      "attachmentHint": "선택 사항입니다. PNG, JPG, GIF, WEBP, PDF 또는 TXT, 최대 10MB. 개인정보는 가려주세요.",
+      "consent": "AIVO가 위 정보를 제 요청에 응답하기 위해 사용한다는 점을 이해하며, 비밀번호나 결제 정보, 민감한 개인정보를 포함하지 않았습니다.",
+      "submit": "요청 보내기",
+      "submitting": "보내는 중…",
+      "fixErrors": "표시된 항목을 수정한 후 다시 시도해 주세요.",
+      "rateLimited": "최근에 여러 건의 요청을 보내셨습니다. 잠시 후 다시 시도해 주세요.",
+      "genericError": "요청을 제출하는 중 문제가 발생했습니다. 다시 시도해 주세요.",
+      "responseTitle": "응답 시간",
+      "responseText": "보통 몇 시간 이내에 답변드립니다. 요청 ID가 담긴 확인 이메일을 받으시게 됩니다.",
+      "beforeTitle": "문의하기 전에",
+      "beforeText": "많은 질문에 대한 답변이 가이드에 있습니다 — 빠르게 검색하면 더 신속하게 해결할 수 있습니다.",
+      "searchHelp": "고객센터 검색",
+      "privacyTitle": "개인정보 보호",
+      "privacyText": "도움을 드리는 데 필요한 정보만 수집합니다. 비밀번호나 카드 번호, 민감한 장애 관련 정보는 절대 요청하지 않습니다."
+    },
+    "contactSuccess": {
+      "title": "요청이 접수되었습니다",
+      "body": "문의해 주셔서 감사합니다. 고객지원팀이 요청을 접수했으며 이메일로 답변드리겠습니다.",
+      "requestId": "요청 ID",
+      "emailNote": "확인 이메일을 보내드렸습니다. 참고를 위해 요청 ID를 보관해 주세요.",
+      "backHome": "고객센터 홈으로 돌아가기",
+      "viewStatus": "요청 상태 보기"
+    },
+    "requestStatus": {
+      "title": "요청 상태",
+      "authTitle": "이 요청을 보려면 로그인하세요",
+      "authBody": "개인정보 보호를 위해 이 요청을 제출할 때 사용한 이메일로 로그인해야 합니다.",
+      "forbiddenTitle": "이 요청을 볼 수 없습니다",
+      "forbiddenBody": "이 요청은 다른 계정에 속해 있습니다. 본인이 제출한 요청만 볼 수 있습니다.",
+      "statusTicket": "처리 중",
+      "statusReceived": "접수됨",
+      "subject": "제목",
+      "submitted": "제출됨",
+      "message": "메시지",
+      "note": "이메일로 답변드립니다. 해당 이메일에 회신하여 추가 정보를 보내실 수 있습니다."
+    },
+    "status": {
+      "title": "시스템 상태",
+      "description": "AIVO 서비스의 현재 상태입니다. 장애 이력과 구독은 전체 상태 페이지를 참고하세요.",
+      "allOperational": "모든 시스템 정상 작동 중",
+      "operational": "정상 작동",
+      "viewFull": "전체 상태 페이지 보기",
+      "components": {
+        "app": "학습 앱 및 튜터",
+        "tutors": "AI 튜터 응답",
+        "billing": "결제 및 결제 처리",
+        "auth": "로그인 및 계정",
+        "comms": "이메일 및 알림"
+      }
+    },
+    "notFound": {
+      "title": "해당 페이지를 찾을 수 없습니다",
+      "body": "페이지가 이동되었거나 링크가 오래되었을 수 있습니다. 검색하거나 카테고리를 둘러보세요.",
+      "browse": "인기 카테고리 둘러보기"
+    }
+  }
+}

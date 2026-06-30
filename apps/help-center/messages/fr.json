@@ -1,0 +1,214 @@
+{
+  "help": {
+    "meta": {
+      "title": "Centre d'aide AIVO",
+      "homeTitle": "Centre d'aide AIVO — Comment pouvons-nous vous aider ?",
+      "description": "Guides et réponses pour AIVO Learning : prise en main, tuteurs IA, familles et équipes de soins, écoles et districts, confidentialité, facturation, accessibilité et dépannage."
+    },
+    "common": {
+      "skipToContent": "Aller au contenu",
+      "helpCenter": "Centre d'aide",
+      "helpHome": "Accueil de l'aide",
+      "articles": "articles",
+      "backToHome": "Retour à l'accueil de l'aide",
+      "contactSupport": "Contacter le support",
+      "signIn": "Se connecter"
+    },
+    "nav": {
+      "home": "Accueil de l'aide",
+      "aiTutors": "Tuteurs IA",
+      "families": "Familles",
+      "educators": "Éducateurs",
+      "schools": "Écoles et districts",
+      "billing": "Facturation",
+      "mainSite": "Site web AIVO",
+      "status": "État du système",
+      "helpCenter": "Centre d'aide",
+      "signIn": "Se connecter",
+      "contact": "Contacter le support",
+      "homeAria": "Accueil du centre d'aide AIVO",
+      "primaryAria": "Principal"
+    },
+    "search": {
+      "label": "Rechercher dans le centre d'aide",
+      "placeholder": "Recherchez la configuration, les tuteurs, la facturation, l'administration scolaire, et plus encore",
+      "suggestions": "Propositions",
+      "seeAll": "Rechercher « {q} »"
+    },
+    "home": {
+      "heroTitle": "Comment pouvons-nous vous aider ?",
+      "heroSubtitle": "Recherchez des guides et des réponses pour les familles, les apprenants, les éducateurs, les thérapeutes et les écoles.",
+      "popularLabel": "Populaire :",
+      "browseTitle": "Parcourir par catégorie",
+      "browseSubtitle": "Commencez par l'essentiel — configuration, tuteurs, familles, écoles, confidentialité et facturation.",
+      "moreTitle": "Autres sujets",
+      "moreSubtitle": "De l'aide pour chaque rôle et chaque partie de la plateforme.",
+      "statusTitle": "État du système",
+      "statusDesc": "Consultez l'état en direct des services AIVO et signalez les pannes.",
+      "statusCta": "Voir l'état",
+      "popularTitle": "Questions fréquentes",
+      "popularSubtitle": "Les réponses les plus recherchées par les familles et les éducateurs.",
+      "rolesTitle": "Trouvez de l'aide pour votre rôle",
+      "rolesSubtitle": "Accédez directement aux sujets qui comptent pour vous.",
+      "recentTitle": "Récemment mis à jour",
+      "recentSubtitle": "Les derniers articles révisés.",
+      "helpfulLinks": "Liens utiles :",
+      "privacyLink": "Confidentialité et données",
+      "accessibilityLink": "Accessibilité",
+      "contactLink": "Contacter le support"
+    },
+    "category": {
+      "filterByAudience": "Filtrer par public :",
+      "allAudiences": "Tous",
+      "featured": "Articles à la une",
+      "noArticlesForFilter": "Aucun article ne correspond encore à ce filtre. Essayez un autre public ou parcourez tout.",
+      "recentlyUpdated": "Récemment mis à jour",
+      "relatedCategories": "Catégories connexes",
+      "needMoreHelp": "Besoin d'aide supplémentaire ?",
+      "escalateText": "Vous ne trouvez pas votre réponse ici ? Notre équipe de support se fera un plaisir de vous aider.",
+      "contactSupport": "Contacter le support"
+    },
+    "article": {
+      "readingTime": "{minutes} min de lecture",
+      "updated": "Mis à jour",
+      "reviewed": "Révisé",
+      "onThisPage": "Sur cette page",
+      "moreInCategory": "Plus dans cette catégorie",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "related": "Articles connexes",
+      "stillStuck": "Toujours besoin d'aide ?",
+      "contactSupport": "Contacter le support",
+      "copyLink": "Copier le lien",
+      "copied": "Copié !",
+      "print": "Imprimer"
+    },
+    "feedback": {
+      "question": "Cet article vous a-t-il été utile ?",
+      "yes": "Oui",
+      "no": "Non",
+      "thanks": "Merci pour votre retour !",
+      "reasonPrompt": "Qu'est-ce qui n'a pas fonctionné ? (facultatif)",
+      "reasons": {
+        "unclear": "Les informations n'étaient pas claires",
+        "didntWork": "Les étapes n'ont pas fonctionné",
+        "outdated": "L'article était obsolète",
+        "notFound": "Je n'ai pas trouvé ce dont j'avais besoin",
+        "other": "Autre"
+      },
+      "noteLabel": "Dites-nous en plus (facultatif)",
+      "notePlaceholder": "Ajoutez tout détail qui nous aiderait à améliorer cet article (veuillez ne pas inclure d'informations personnelles).",
+      "submit": "Envoyer le retour"
+    },
+    "consent": {
+      "label": "Consentement aux statistiques",
+      "text": "Nous utilisons des statistiques respectueuses de la vie privée pour améliorer le centre d'aide. Nous ne collectons jamais le contenu des formulaires ni les données des apprenants. Est-ce que cela vous convient ?",
+      "accept": "Accepter",
+      "decline": "Refuser"
+    },
+    "footer": {
+      "tagline": "Aide et guides pour AIVO Learning — tutorat IA adaptatif conçu pour les apprenants neurodivergents de la maternelle au lycée.",
+      "rights": "AIVO Learning. Tous droits réservés.",
+      "cols": {
+        "help": "Aide",
+        "categories": "Catégories populaires",
+        "product": "Produit",
+        "legal": "Mentions légales et confiance"
+      },
+      "links": {
+        "helpHome": "Accueil de l'aide",
+        "contact": "Contacter le support",
+        "status": "État du système",
+        "accessibility": "Accessibilité",
+        "features": "Fonctionnalités",
+        "pricing": "Tarifs",
+        "tutors": "Tuteurs IA",
+        "forFamilies": "Pour les familles",
+        "forSchools": "Pour les écoles",
+        "privacy": "Confidentialité",
+        "terms": "Conditions",
+        "security": "Sécurité",
+        "trust": "Centre de confiance",
+        "compliance": "Ressources de conformité"
+      }
+    },
+    "searchPage": {
+      "title": "Recherche",
+      "resultsCount": "{count, plural, one {# résultat} other {# résultats}} pour « {query} »",
+      "popular": "Questions fréquentes",
+      "noResultsTitle": "Aucun résultat pour « {query} »",
+      "noResultsBody": "Essayez des mots différents ou plus généraux. Vous pouvez aussi parcourir une catégorie ci-dessous ou contacter le support.",
+      "tryCategories": "Essayez ces catégories",
+      "stillNeedHelp": "Toujours besoin d'aide ?"
+    },
+    "contact": {
+      "title": "Contacter le support",
+      "metaDescription": "Contactez l'équipe de support AIVO. Nous répondons généralement en quelques heures.",
+      "intro": "Dites-nous ce qui se passe et nous vous aiderons. Nous ne demandons que ce dont nous avons besoin — jamais votre mot de passe, vos numéros de carte de paiement ni vos données médicales sensibles.",
+      "name": "Votre nom",
+      "email": "E-mail",
+      "role": "Votre rôle",
+      "topic": "Sujet",
+      "subject": "Objet",
+      "description": "Comment pouvons-nous vous aider ?",
+      "descriptionHint": "Indiquez ce qui s'est passé, ce que vous attendiez et tout message d'erreur — mais veuillez ne pas inclure de mots de passe ni de détails de paiement.",
+      "orgId": "Identifiant de compte ou d'organisation",
+      "optional": "(facultatif)",
+      "attachment": "Pièce jointe",
+      "attachmentHint": "Facultatif. PNG, JPG, GIF, WEBP, PDF ou TXT, jusqu'à 10 Mo. Veuillez masquer toute information personnelle.",
+      "consent": "Je comprends qu'AIVO utilisera les informations ci-dessus pour répondre à ma demande, et je n'ai inclus aucun mot de passe, détail de paiement ni donnée personnelle sensible.",
+      "submit": "Envoyer la demande",
+      "submitting": "Envoi en cours…",
+      "fixErrors": "Veuillez corriger les champs en surbrillance et réessayer.",
+      "rateLimited": "Vous avez envoyé plusieurs demandes récemment. Veuillez patienter quelques minutes et réessayer.",
+      "genericError": "Une erreur s'est produite lors de l'envoi de votre demande. Veuillez réessayer.",
+      "responseTitle": "Délai de réponse",
+      "responseText": "Nous répondons généralement en quelques heures. Vous recevrez un e-mail de confirmation avec l'identifiant de votre demande.",
+      "beforeTitle": "Avant d'écrire",
+      "beforeText": "De nombreuses questions trouvent leur réponse dans nos guides — une recherche rapide pourrait vous y mener plus vite.",
+      "searchHelp": "Rechercher dans le centre d'aide",
+      "privacyTitle": "Votre confidentialité",
+      "privacyText": "Nous ne collectons que ce qui est nécessaire pour vous aider. Nous ne demandons jamais de mots de passe, de numéros de carte ni de détails sensibles relatifs au handicap."
+    },
+    "contactSuccess": {
+      "title": "Votre demande a été reçue",
+      "body": "Merci de nous avoir contactés. Notre équipe de support a bien reçu votre demande et vous répondra par e-mail.",
+      "requestId": "Identifiant de la demande",
+      "emailNote": "Nous avons envoyé une confirmation à votre adresse e-mail. Gardez l'identifiant de votre demande à portée de main pour référence.",
+      "backHome": "Retour à l'accueil de l'aide",
+      "viewStatus": "Voir l'état de la demande"
+    },
+    "requestStatus": {
+      "title": "État de la demande",
+      "authTitle": "Connectez-vous pour voir cette demande",
+      "authBody": "Pour votre confidentialité, vous devez être connecté avec l'adresse e-mail utilisée pour soumettre cette demande.",
+      "forbiddenTitle": "Vous ne pouvez pas voir cette demande",
+      "forbiddenBody": "Cette demande appartient à un autre compte. Vous ne pouvez consulter que les demandes que vous avez soumises.",
+      "statusTicket": "En cours",
+      "statusReceived": "Reçue",
+      "subject": "Objet",
+      "submitted": "Soumise",
+      "message": "Message",
+      "note": "Nous répondrons par e-mail. Vous pouvez répondre à cet e-mail pour ajouter d'autres détails."
+    },
+    "status": {
+      "title": "État du système",
+      "description": "État actuel des services AIVO. Pour l'historique des incidents et les abonnements, consultez la page d'état complète.",
+      "allOperational": "Tous les systèmes sont opérationnels",
+      "operational": "Opérationnel",
+      "viewFull": "Voir la page d'état complète",
+      "components": {
+        "app": "Application d'apprentissage et tuteurs",
+        "tutors": "Réponses des tuteurs IA",
+        "billing": "Facturation et paiement",
+        "auth": "Connexion et comptes",
+        "comms": "E-mails et notifications"
+      }
+    },
+    "notFound": {
+      "title": "Nous n'avons pas trouvé cette page",
+      "body": "La page a peut-être été déplacée ou le lien est peut-être obsolète. Essayez de rechercher ou de parcourir une catégorie.",
+      "browse": "Parcourir les catégories populaires"
+    }
+  }
+}

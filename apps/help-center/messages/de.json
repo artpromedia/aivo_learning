@@ -1,0 +1,214 @@
+{
+  "help": {
+    "meta": {
+      "title": "AIVO Hilfecenter",
+      "homeTitle": "AIVO Hilfecenter — Wie können wir helfen?",
+      "description": "Anleitungen und Antworten für AIVO Learning: erste Schritte, KI-Tutoren, Familien und Betreuungsteams, Schulen und Bezirke, Datenschutz, Abrechnung, Barrierefreiheit und Fehlerbehebung."
+    },
+    "common": {
+      "skipToContent": "Zum Inhalt springen",
+      "helpCenter": "Hilfecenter",
+      "helpHome": "Hilfe-Startseite",
+      "articles": "Artikel",
+      "backToHome": "Zurück zur Hilfe-Startseite",
+      "contactSupport": "Support kontaktieren",
+      "signIn": "Anmelden"
+    },
+    "nav": {
+      "home": "Hilfe-Startseite",
+      "aiTutors": "KI-Tutoren",
+      "families": "Familien",
+      "educators": "Pädagogen",
+      "schools": "Schulen & Bezirke",
+      "billing": "Abrechnung",
+      "mainSite": "AIVO-Website",
+      "status": "Systemstatus",
+      "helpCenter": "Hilfecenter",
+      "signIn": "Anmelden",
+      "contact": "Support kontaktieren",
+      "homeAria": "Startseite des AIVO Hilfecenters",
+      "primaryAria": "Primär"
+    },
+    "search": {
+      "label": "Im Hilfecenter suchen",
+      "placeholder": "Suchen Sie nach Einrichtung, Tutoren, Abrechnung, Schulverwaltung und mehr",
+      "suggestions": "Vorschläge",
+      "seeAll": "Nach „{q}“ suchen"
+    },
+    "home": {
+      "heroTitle": "Wie können wir helfen?",
+      "heroSubtitle": "Durchsuchen Sie Anleitungen und Antworten für Familien, Lernende, Pädagogen, Therapeuten und Schulen.",
+      "popularLabel": "Beliebt:",
+      "browseTitle": "Nach Kategorie durchsuchen",
+      "browseSubtitle": "Beginnen Sie mit den Grundlagen — Einrichtung, Tutoren, Familien, Schulen, Datenschutz und Abrechnung.",
+      "moreTitle": "Weitere Themen",
+      "moreSubtitle": "Hilfe für jede Rolle und jeden Teil der Plattform.",
+      "statusTitle": "Systemstatus",
+      "statusDesc": "Überprüfen Sie den Live-Status der AIVO-Dienste und melden Sie Ausfälle.",
+      "statusCta": "Status anzeigen",
+      "popularTitle": "Häufige Fragen",
+      "popularSubtitle": "Die Antworten, nach denen Familien und Pädagogen am häufigsten suchen.",
+      "rolesTitle": "Hilfe für Ihre Rolle finden",
+      "rolesSubtitle": "Springen Sie direkt zu den Themen, die für Sie wichtig sind.",
+      "recentTitle": "Kürzlich aktualisiert",
+      "recentSubtitle": "Die zuletzt geprüften Artikel.",
+      "helpfulLinks": "Hilfreiche Links:",
+      "privacyLink": "Datenschutz & Daten",
+      "accessibilityLink": "Barrierefreiheit",
+      "contactLink": "Support kontaktieren"
+    },
+    "category": {
+      "filterByAudience": "Nach Zielgruppe filtern:",
+      "allAudiences": "Alle",
+      "featured": "Empfohlene Artikel",
+      "noArticlesForFilter": "Noch keine Artikel passen zu diesem Filter. Probieren Sie eine andere Zielgruppe aus oder durchsuchen Sie alle.",
+      "recentlyUpdated": "Kürzlich aktualisiert",
+      "relatedCategories": "Verwandte Kategorien",
+      "needMoreHelp": "Benötigen Sie weitere Hilfe?",
+      "escalateText": "Finden Sie hier keine Antwort? Unser Support-Team hilft Ihnen gerne weiter.",
+      "contactSupport": "Support kontaktieren"
+    },
+    "article": {
+      "readingTime": "{minutes} Min. Lesezeit",
+      "updated": "Aktualisiert",
+      "reviewed": "Geprüft",
+      "onThisPage": "Auf dieser Seite",
+      "moreInCategory": "Mehr in dieser Kategorie",
+      "previous": "Zurück",
+      "next": "Weiter",
+      "related": "Verwandte Artikel",
+      "stillStuck": "Benötigen Sie noch Hilfe?",
+      "contactSupport": "Support kontaktieren",
+      "copyLink": "Link kopieren",
+      "copied": "Kopiert!",
+      "print": "Drucken"
+    },
+    "feedback": {
+      "question": "War dieser Artikel hilfreich?",
+      "yes": "Ja",
+      "no": "Nein",
+      "thanks": "Danke für Ihr Feedback!",
+      "reasonPrompt": "Was ist schiefgelaufen? (optional)",
+      "reasons": {
+        "unclear": "Die Informationen waren unklar",
+        "didntWork": "Die Schritte haben nicht funktioniert",
+        "outdated": "Der Artikel war veraltet",
+        "notFound": "Ich konnte nicht finden, was ich brauchte",
+        "other": "Sonstiges"
+      },
+      "noteLabel": "Erzählen Sie uns mehr (optional)",
+      "notePlaceholder": "Fügen Sie alle Details hinzu, die uns helfen würden, diesen Artikel zu verbessern (bitte keine personenbezogenen Daten angeben).",
+      "submit": "Feedback senden"
+    },
+    "consent": {
+      "label": "Analyse-Einwilligung",
+      "text": "Wir verwenden datenschutzfreundliche Analysen, um das Hilfecenter zu verbessern. Wir erfassen niemals Formularinhalte oder Lernendendaten. Ist das in Ordnung?",
+      "accept": "Akzeptieren",
+      "decline": "Ablehnen"
+    },
+    "footer": {
+      "tagline": "Hilfe und Anleitungen für AIVO Learning — adaptive KI-Nachhilfe für neurodiverse Lernende der Klassen K–12.",
+      "rights": "AIVO Learning. Alle Rechte vorbehalten.",
+      "cols": {
+        "help": "Hilfe",
+        "categories": "Beliebte Kategorien",
+        "product": "Produkt",
+        "legal": "Rechtliches & Vertrauen"
+      },
+      "links": {
+        "helpHome": "Hilfe-Startseite",
+        "contact": "Support kontaktieren",
+        "status": "Systemstatus",
+        "accessibility": "Barrierefreiheit",
+        "features": "Funktionen",
+        "pricing": "Preise",
+        "tutors": "KI-Tutoren",
+        "forFamilies": "Für Familien",
+        "forSchools": "Für Schulen",
+        "privacy": "Datenschutz",
+        "terms": "Nutzungsbedingungen",
+        "security": "Sicherheit",
+        "trust": "Vertrauenscenter",
+        "compliance": "Compliance-Ressourcen"
+      }
+    },
+    "searchPage": {
+      "title": "Suche",
+      "resultsCount": "{count, plural, one {# Ergebnis} other {# Ergebnisse}} für „{query}“",
+      "popular": "Häufige Fragen",
+      "noResultsTitle": "Keine Ergebnisse für „{query}“",
+      "noResultsBody": "Versuchen Sie andere oder allgemeinere Begriffe. Sie können auch eine Kategorie unten durchsuchen oder den Support kontaktieren.",
+      "tryCategories": "Probieren Sie diese Kategorien",
+      "stillNeedHelp": "Benötigen Sie noch Hilfe?"
+    },
+    "contact": {
+      "title": "Support kontaktieren",
+      "metaDescription": "Kontaktieren Sie das AIVO-Support-Team. Wir antworten in der Regel innerhalb weniger Stunden.",
+      "intro": "Erzählen Sie uns, was los ist, und wir helfen Ihnen. Wir fragen nur nach dem, was wir benötigen — niemals nach Ihrem Passwort, Ihren Kreditkartennummern oder sensiblen medizinischen Daten.",
+      "name": "Ihr Name",
+      "email": "E-Mail",
+      "role": "Ihre Rolle",
+      "topic": "Thema",
+      "subject": "Betreff",
+      "description": "Wie können wir helfen?",
+      "descriptionHint": "Geben Sie an, was passiert ist, was Sie erwartet haben, und etwaige Fehlermeldungen — aber bitte keine Passwörter oder Zahlungsdaten angeben.",
+      "orgId": "Konto- oder Organisations-ID",
+      "optional": "(freiwillig)",
+      "attachment": "Anhang",
+      "attachmentHint": "Optional. PNG, JPG, GIF, WEBP, PDF oder TXT, bis zu 10 MB. Bitte schwärzen Sie alle personenbezogenen Daten.",
+      "consent": "Ich verstehe, dass AIVO die oben genannten Informationen verwendet, um auf meine Anfrage zu antworten, und ich habe keine Passwörter, Zahlungsdaten oder sensiblen personenbezogenen Daten angegeben.",
+      "submit": "Anfrage senden",
+      "submitting": "Wird gesendet…",
+      "fixErrors": "Bitte korrigieren Sie die hervorgehobenen Felder und versuchen Sie es erneut.",
+      "rateLimited": "Sie haben in letzter Zeit mehrere Anfragen gesendet. Bitte warten Sie einige Minuten und versuchen Sie es erneut.",
+      "genericError": "Beim Senden Ihrer Anfrage ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
+      "responseTitle": "Antwortzeit",
+      "responseText": "Wir antworten in der Regel innerhalb weniger Stunden. Sie erhalten eine Bestätigungs-E-Mail mit Ihrer Anfrage-ID.",
+      "beforeTitle": "Bevor Sie schreiben",
+      "beforeText": "Viele Fragen werden in unseren Anleitungen beantwortet — eine schnelle Suche bringt Sie womöglich schneller ans Ziel.",
+      "searchHelp": "Im Hilfecenter suchen",
+      "privacyTitle": "Ihr Datenschutz",
+      "privacyText": "Wir erfassen nur, was zur Hilfe für Sie nötig ist. Wir fragen niemals nach Passwörtern, Kartennummern oder sensiblen Angaben zu Behinderungen."
+    },
+    "contactSuccess": {
+      "title": "Ihre Anfrage wurde empfangen",
+      "body": "Vielen Dank für Ihre Kontaktaufnahme. Unser Support-Team hat Ihre Anfrage erhalten und wird sich per E-Mail bei Ihnen melden.",
+      "requestId": "Anfrage-ID",
+      "emailNote": "Wir haben eine Bestätigung an Ihre E-Mail-Adresse gesendet. Halten Sie Ihre Anfrage-ID für die Referenz bereit.",
+      "backHome": "Zurück zur Hilfe-Startseite",
+      "viewStatus": "Anfragestatus anzeigen"
+    },
+    "requestStatus": {
+      "title": "Anfragestatus",
+      "authTitle": "Melden Sie sich an, um diese Anfrage anzuzeigen",
+      "authBody": "Zu Ihrem Schutz müssen Sie mit der E-Mail-Adresse angemeldet sein, mit der diese Anfrage eingereicht wurde.",
+      "forbiddenTitle": "Sie können diese Anfrage nicht anzeigen",
+      "forbiddenBody": "Diese Anfrage gehört zu einem anderen Konto. Sie können nur Anfragen anzeigen, die Sie selbst eingereicht haben.",
+      "statusTicket": "In Bearbeitung",
+      "statusReceived": "Empfangen",
+      "subject": "Betreff",
+      "submitted": "Eingereicht",
+      "message": "Nachricht",
+      "note": "Wir antworten per E-Mail. Sie können auf diese E-Mail antworten, um weitere Details hinzuzufügen."
+    },
+    "status": {
+      "title": "Systemstatus",
+      "description": "Aktueller Status der AIVO-Dienste. Für den Vorfallverlauf und Abonnements besuchen Sie die vollständige Statusseite.",
+      "allOperational": "Alle Systeme betriebsbereit",
+      "operational": "Betriebsbereit",
+      "viewFull": "Vollständige Statusseite anzeigen",
+      "components": {
+        "app": "Lern-App & Tutoren",
+        "tutors": "KI-Tutor-Antworten",
+        "billing": "Abrechnung & Bezahlung",
+        "auth": "Anmeldung & Konten",
+        "comms": "E-Mail & Benachrichtigungen"
+      }
+    },
+    "notFound": {
+      "title": "Wir konnten diese Seite nicht finden",
+      "body": "Die Seite wurde möglicherweise verschoben oder der Link ist veraltet. Versuchen Sie zu suchen oder durchsuchen Sie eine Kategorie.",
+      "browse": "Beliebte Kategorien durchsuchen"
+    }
+  }
+}

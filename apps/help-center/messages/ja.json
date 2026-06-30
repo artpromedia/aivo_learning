@@ -1,0 +1,214 @@
+{
+  "help": {
+    "meta": {
+      "title": "AIVO ヘルプセンター",
+      "homeTitle": "AIVO ヘルプセンター — どのようなことでお困りですか？",
+      "description": "AIVO Learning のガイドと回答：はじめに、AIチューター、家族とケアチーム、学校と学区、プライバシー、請求、アクセシビリティ、トラブルシューティング。"
+    },
+    "common": {
+      "skipToContent": "コンテンツへスキップ",
+      "helpCenter": "ヘルプセンター",
+      "helpHome": "ヘルプホーム",
+      "articles": "記事",
+      "backToHome": "ヘルプホームに戻る",
+      "contactSupport": "サポートに問い合わせる",
+      "signIn": "サインイン"
+    },
+    "nav": {
+      "home": "ヘルプホーム",
+      "aiTutors": "AIチューター",
+      "families": "家族",
+      "educators": "教育者",
+      "schools": "学校・学区",
+      "billing": "請求",
+      "mainSite": "AIVO ウェブサイト",
+      "status": "システムステータス",
+      "helpCenter": "ヘルプセンター",
+      "signIn": "サインイン",
+      "contact": "サポートに問い合わせる",
+      "homeAria": "AIVO ヘルプセンターのホーム",
+      "primaryAria": "メイン"
+    },
+    "search": {
+      "label": "ヘルプセンターを検索",
+      "placeholder": "セットアップ、チューター、請求、学校管理などを検索",
+      "suggestions": "候補",
+      "seeAll": "「{q}」を検索"
+    },
+    "home": {
+      "heroTitle": "どのようなことでお困りですか？",
+      "heroSubtitle": "家族、学習者、教育者、セラピスト、学校向けのガイドと回答を検索しましょう。",
+      "popularLabel": "人気：",
+      "browseTitle": "カテゴリーから探す",
+      "browseSubtitle": "まずは基本から — セットアップ、チューター、家族、学校、プライバシー、請求。",
+      "moreTitle": "その他のトピック",
+      "moreSubtitle": "あらゆる役割とプラットフォームの各機能に関するヘルプ。",
+      "statusTitle": "システムステータス",
+      "statusDesc": "AIVO サービスのリアルタイムの稼働状況を確認し、障害を報告できます。",
+      "statusCta": "ステータスを見る",
+      "popularTitle": "よくある質問",
+      "popularSubtitle": "家族と教育者が最もよく探す回答です。",
+      "rolesTitle": "あなたの役割に合ったヘルプを探す",
+      "rolesSubtitle": "あなたに関係するトピックへ直接ジャンプできます。",
+      "recentTitle": "最近更新された記事",
+      "recentSubtitle": "最新のレビュー済み記事です。",
+      "helpfulLinks": "便利なリンク：",
+      "privacyLink": "プライバシーとデータ",
+      "accessibilityLink": "アクセシビリティ",
+      "contactLink": "サポートに問い合わせる"
+    },
+    "category": {
+      "filterByAudience": "対象者で絞り込む：",
+      "allAudiences": "すべて",
+      "featured": "注目の記事",
+      "noArticlesForFilter": "この条件に一致する記事はまだありません。別の対象者を選ぶか、すべてを表示してください。",
+      "recentlyUpdated": "最近更新された記事",
+      "relatedCategories": "関連カテゴリー",
+      "needMoreHelp": "さらにサポートが必要ですか？",
+      "escalateText": "ここで答えが見つかりませんか？サポートチームが喜んでお手伝いします。",
+      "contactSupport": "サポートに問い合わせる"
+    },
+    "article": {
+      "readingTime": "読了時間 {minutes} 分",
+      "updated": "更新日",
+      "reviewed": "レビュー日",
+      "onThisPage": "このページの内容",
+      "moreInCategory": "このカテゴリーの他の記事",
+      "previous": "前へ",
+      "next": "次へ",
+      "related": "関連記事",
+      "stillStuck": "まだ解決しませんか？",
+      "contactSupport": "サポートに問い合わせる",
+      "copyLink": "リンクをコピー",
+      "copied": "コピーしました！",
+      "print": "印刷"
+    },
+    "feedback": {
+      "question": "この記事は役に立ちましたか？",
+      "yes": "はい",
+      "no": "いいえ",
+      "thanks": "フィードバックをありがとうございます！",
+      "reasonPrompt": "どこが問題でしたか？（任意）",
+      "reasons": {
+        "unclear": "情報がわかりにくかった",
+        "didntWork": "手順がうまくいかなかった",
+        "outdated": "記事が古かった",
+        "notFound": "必要な情報が見つからなかった",
+        "other": "その他"
+      },
+      "noteLabel": "詳しく教えてください（任意）",
+      "notePlaceholder": "この記事の改善に役立つ詳細を追加してください（個人情報は含めないでください）。",
+      "submit": "フィードバックを送信"
+    },
+    "consent": {
+      "label": "分析への同意",
+      "text": "ヘルプセンターを改善するため、プライバシーに配慮した分析を使用しています。フォームの内容や学習者のデータを収集することは決してありません。よろしいですか？",
+      "accept": "同意する",
+      "decline": "同意しない"
+    },
+    "footer": {
+      "tagline": "AIVO Learning のヘルプとガイド — 神経多様性のある幼稚園から高校までの学習者のために設計された適応型AIチュータリング。",
+      "rights": "AIVO Learning. 無断転載を禁じます。",
+      "cols": {
+        "help": "ヘルプ",
+        "categories": "人気のカテゴリー",
+        "product": "製品",
+        "legal": "法務と信頼"
+      },
+      "links": {
+        "helpHome": "ヘルプホーム",
+        "contact": "サポートに問い合わせる",
+        "status": "システムステータス",
+        "accessibility": "アクセシビリティ",
+        "features": "機能",
+        "pricing": "料金",
+        "tutors": "AIチューター",
+        "forFamilies": "家族向け",
+        "forSchools": "学校向け",
+        "privacy": "プライバシー",
+        "terms": "利用規約",
+        "security": "セキュリティ",
+        "trust": "トラストセンター",
+        "compliance": "コンプライアンス資料"
+      }
+    },
+    "searchPage": {
+      "title": "検索",
+      "resultsCount": "「{query}」の{count, plural, one {# 件の結果} other {# 件の結果}}",
+      "popular": "よくある質問",
+      "noResultsTitle": "「{query}」の結果はありません",
+      "noResultsBody": "別の言葉や、より一般的な言葉でお試しください。以下のカテゴリーを見るか、サポートに問い合わせることもできます。",
+      "tryCategories": "これらのカテゴリーをお試しください",
+      "stillNeedHelp": "まだサポートが必要ですか？"
+    },
+    "contact": {
+      "title": "サポートに問い合わせる",
+      "metaDescription": "AIVO サポートチームにお問い合わせください。通常、数時間以内に返信いたします。",
+      "intro": "状況をお知らせください。お手伝いします。必要な情報のみをお伺いします — パスワード、クレジットカード番号、機微な医療情報をお尋ねすることは決してありません。",
+      "name": "お名前",
+      "email": "メールアドレス",
+      "role": "あなたの役割",
+      "topic": "トピック",
+      "subject": "件名",
+      "description": "どのようなことでお困りですか？",
+      "descriptionHint": "何が起きたか、何を期待していたか、エラーメッセージがあれば記載してください — ただし、パスワードや支払い情報は含めないでください。",
+      "orgId": "アカウントまたは組織ID",
+      "optional": "（任意）",
+      "attachment": "添付ファイル",
+      "attachmentHint": "任意。PNG、JPG、GIF、WEBP、PDF、または TXT、最大 10 MB。個人情報は伏せてください。",
+      "consent": "AIVO が上記の情報を私のリクエストへの対応に使用することを理解しており、パスワード、支払い情報、機微な個人データは含めていません。",
+      "submit": "リクエストを送信",
+      "submitting": "送信中…",
+      "fixErrors": "ハイライトされた項目を修正して、もう一度お試しください。",
+      "rateLimited": "最近、複数のリクエストが送信されています。数分待ってから、もう一度お試しください。",
+      "genericError": "リクエストの送信中に問題が発生しました。もう一度お試しください。",
+      "responseTitle": "返信時間",
+      "responseText": "通常、数時間以内に返信いたします。リクエストIDが記載された確認メールが届きます。",
+      "beforeTitle": "お問い合わせの前に",
+      "beforeText": "多くの質問はガイドで解決できます — すばやく検索すれば、より早く答えが見つかるかもしれません。",
+      "searchHelp": "ヘルプセンターを検索",
+      "privacyTitle": "あなたのプライバシー",
+      "privacyText": "お手伝いに必要な情報のみを収集します。パスワード、カード番号、機微な障害の詳細をお尋ねすることは決してありません。"
+    },
+    "contactSuccess": {
+      "title": "リクエストを受け付けました",
+      "body": "お問い合わせありがとうございます。サポートチームがリクエストを受け取り、メールでご連絡いたします。",
+      "requestId": "リクエストID",
+      "emailNote": "確認メールをお送りしました。参照用にリクエストIDを控えておいてください。",
+      "backHome": "ヘルプホームに戻る",
+      "viewStatus": "リクエストの状況を見る"
+    },
+    "requestStatus": {
+      "title": "リクエストの状況",
+      "authTitle": "このリクエストを表示するにはサインインしてください",
+      "authBody": "プライバシー保護のため、このリクエストの送信に使用したメールアドレスでサインインする必要があります。",
+      "forbiddenTitle": "このリクエストは表示できません",
+      "forbiddenBody": "このリクエストは別のアカウントに属しています。ご自身が送信したリクエストのみ表示できます。",
+      "statusTicket": "対応中",
+      "statusReceived": "受付済み",
+      "subject": "件名",
+      "submitted": "送信日",
+      "message": "メッセージ",
+      "note": "メールで返信いたします。そのメールに返信して、詳細を追加することもできます。"
+    },
+    "status": {
+      "title": "システムステータス",
+      "description": "AIVO サービスの現在の稼働状況です。障害の履歴や購読については、完全なステータスページをご覧ください。",
+      "allOperational": "すべてのシステムは正常に稼働しています",
+      "operational": "正常稼働中",
+      "viewFull": "完全なステータスページを見る",
+      "components": {
+        "app": "学習アプリとチューター",
+        "tutors": "AIチューターの応答",
+        "billing": "請求と決済",
+        "auth": "サインインとアカウント",
+        "comms": "メールと通知"
+      }
+    },
+    "notFound": {
+      "title": "ページが見つかりませんでした",
+      "body": "ページが移動したか、リンクが古くなっている可能性があります。検索するか、カテゴリーを見てみてください。",
+      "browse": "人気のカテゴリーを見る"
+    }
+  }
+}
