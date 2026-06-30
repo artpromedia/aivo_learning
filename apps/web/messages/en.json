@@ -188,9 +188,9 @@
       "signin": "Sign in",
       "orgSso": "Continue with your district SSO",
       "useOrgTitle": "Use your district account",
-      "useOrgBody": "If your district has configured single sign-on, use your work account through your district\u2019s identity provider.",
+      "useOrgBody": "If your district has configured single sign-on, use your work account through your district’s identity provider.",
       "panelHeading": "Tools that scale with your district.",
-      "panelBody": "Manage schools, classrooms, and learners from one secure dashboard. Built for the people who run K\u201312.",
+      "panelBody": "Manage schools, classrooms, and learners from one secure dashboard. Built for the people who run K–12.",
       "backToFamilies": "Family or learner? Use the standard sign-in"
     },
     "signup": {
@@ -6587,7 +6587,9 @@
       "clients": "Clients",
       "goals": "Goals",
       "notes": "Notes",
-      "play": "Play"
+      "play": "Play",
+      "access": "Access",
+      "assignments": "Assignments"
     },
     "actions": {
       "close": "Close",

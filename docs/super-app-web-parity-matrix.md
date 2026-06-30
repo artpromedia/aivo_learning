@@ -103,11 +103,12 @@ a gap.)**
 | Complete assessment (invited assessor) | ✅ | ✅ `Assessment` | 🔗 | ✅ |
 | Active-learner picker (multi-learner) | ✅ | ✅ `CaregiverHome` chips | 🔗 | ✅ |
 | Notifications | ✅ | ✅ `ParentNotifications` | 🔗 `listNotifications` | ✅ |
-| Access / assignments / goals tabs | ✅ | 🟡 `StandardPage` | 🔗 | 🟡 |
+| Access / permissions view | ✅ | ✅ `CaregiverAccess` | 🔗 `getEffectivePermissions` | ✅ |
+| Assignments | ✅ | ✅ `CaregiverAssignments` | 🔗 `listHomework` | ✅ |
+| Goals | ✅ | ✅ `CaregiverGoals` | 🔗 `getIEPForLearner` | ✅ |
 
-**Caregiver verdict: core flows + notifications parity (incl. active-learner
-switching); access/assignments/goals tabs remain placeholders pending a defined
-shared surface (not faked).**
+**Caregiver verdict: full parity — every route is a real, shared-API-backed
+screen (no placeholders), with active-learner switching and server-enforced scope.**
 
 ## Teacher
 
@@ -119,7 +120,7 @@ shared surface (not faked).**
 | Learner progress | ✅ | ✅ `LearnerDetail` | 🔗 | ✅ |
 | Invite parent (learner-scoped) | ✅ | ✅ `LearnerDetail` team tab (`api.inviteParent`) | 🔗 | ✅ |
 | Calendar | ✅ | ✅ `TeacherCalendar` | 🔗 | ✅ |
-| Assignments | ✅ | 🟡 `StandardPage` | 🔗 | 🟡 |
+| Assignments | ✅ | ✅ `TeacherAssignments` | 🔗 `listGradeAssignments` | ✅ |
 
 **Teacher verdict: roster/gradebook + provisioning parity (mobile now uses the
 same `api.provisionLearner` flow — guardian onboarding, curriculum, caseload &
@@ -137,12 +138,12 @@ teacher feature either, so not a gap.)**
 | Session notes (write) | ✅ (UI-only) | ✅ `TherapistNotes` (`api.createObservation`) | 🔗 `/api/family/observations` | ✅ |
 | Assessment summaries | ✅ | ✅ `LearnerDetail` | 🔗 | ✅ |
 | Invite collaborators | 🟡 | ❌ | 🔗 | 🟡 |
-| Access/permissions view | ✅ | 🟡 `StandardPage` | 🔗 | 🟡 |
+| Access/permissions view | ✅ | ✅ `TherapistAccess` | 🔗 `getEffectivePermissions` | ✅ |
 
-**Therapist verdict: caseload/goals/sessions/assessment-summaries + session-notes
-parity (notes now persist to family-svc observations, role-tagged + access-scoped
-— mobile is actually ahead of web's UI-only notes here). Access tab placeholder;
-collaborator-invite is not a confirmed web therapist feature.**
+**Therapist verdict: caseload/goals/sessions/assessment-summaries/session-notes/
+access parity — no placeholders. (Notes persist to family-svc observations,
+role-tagged + access-scoped — ahead of web's UI-only notes. Collaborator-invite is
+not a confirmed web therapist feature, so not a gap.)**
 
 ## Prioritized gap backlog
 
@@ -170,11 +171,13 @@ collaborator-invite is not a confirmed web therapist feature.**
    new shared `api.listObservations` / `api.createObservation` →
    `/api/family/observations` (role-tagged, `verifyLearnerAccess`-scoped). The web
    therapist notes page is UI-only, so this also gives web a real backend to adopt.
-6. 🟡 **Placeholder tabs — partially closed.** Real now: teacher `calendar`
-   (`TeacherCalendar`), caregiver `notifications` (`ParentNotifications`),
-   therapist `notes` (`TherapistNotes`). Still `StandardPage` (no fabrication —
-   pending a defined shared surface/API): caregiver `access`/`assignments`/`goals`,
-   teacher `assignments`, therapist `access`. 5 of 8 placeholders remain.
+6. ✅ **DONE — Placeholder tabs all closed (0 `StandardPage` in routeParity).**
+   All 8 now real, shared-API-backed screens: teacher `calendar`/`assignments`
+   (`TeacherAssignments` → `listGradeAssignments`), caregiver `notifications`/
+   `access` (`CaregiverAccess` → `getEffectivePermissions`)/`assignments`
+   (`listHomework`)/`goals` (`getIEPForLearner`), therapist `notes`/`access`. Each
+   wired into `nav.ts` for reachability (en `mobile.nav.access`/`assignments` keys
+   added across all 10 locales to keep the i18n backlog from regressing).
 
 > Re-audit corrections (this pass): "parent PIN view/regenerate" and
 > "teacher→caregiver/therapist invite" were **removed** as gaps — neither is a

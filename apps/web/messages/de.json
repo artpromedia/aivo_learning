@@ -3230,5 +3230,11 @@
         "overrideFailed": "Lehrplan konnte nicht aktualisiert werden – Standort prüfen und erneut versuchen."
       }
     }
+  },
+  "mobile": {
+    "nav": {
+      "access": "Zugriff",
+      "assignments": "Aufgaben"
+    }
   }
 }

@@ -46,6 +46,9 @@ import { RoleReports } from "@mobile/screens/RoleReports";
 import { TherapistSessions } from "@mobile/screens/TherapistSessions";
 import { TherapistGoals } from "@mobile/screens/TherapistGoals";
 import { TherapistNotes } from "@mobile/screens/TherapistNotes";
+import { CaregiverAccess, TherapistAccess } from "@mobile/screens/AccessScope";
+import { CaregiverAssignments, CaregiverGoals } from "@mobile/screens/CaregiverExtras";
+import { TeacherAssignments } from "@mobile/screens/TeacherAssignments";
 import { TeacherSyllabus } from "@mobile/screens/TeacherSyllabus";
 import { GuardianProgress } from "@mobile/screens/GuardianProgress";
 import { Billing } from "@mobile/screens/Billing";
@@ -199,10 +202,14 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     role === "parent" && screen === "privacy" ? <Privacy tablet={tablet} /> :
     (role === "parent" || role === "caregiver") && screen === "progress" ? <GuardianProgress /> :
     (role === "parent" || role === "caregiver") && screen === "calendar" ? <ParentCalendar /> :
+    role === "caregiver" && screen === "access" ? <CaregiverAccess /> :
+    role === "caregiver" && screen === "assignments" ? <CaregiverAssignments /> :
+    role === "caregiver" && screen === "goals" ? <CaregiverGoals /> :
     role === "caregiver" && screen === "home" ? <CaregiverHome tablet={tablet} /> :
     role === "parent" && (screen === "home" || screen === "learners") ? <ParentHome tablet={tablet} /> :
     role === "parent" && screen === "reports" ? <ParentReports /> :
     role === "teacher" && screen === "provision" ? <ProvisionLearner /> :
+    role === "teacher" && screen === "assignments" ? <TeacherAssignments /> :
     role === "teacher" && (screen === "home" || screen === "students") ? <TeacherHome /> :
     role === "teacher" && screen === "gradebook" ? <TeacherGradebook /> :
     role === "teacher" && screen === "quizzes" ? <TeacherQuizzes /> :
@@ -214,6 +221,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     role === "therapist" && screen === "sessions" ? <TherapistSessions /> :
     role === "therapist" && (screen === "iep" || screen === "goals") ? <TherapistGoals /> :
     role === "therapist" && screen === "notes" ? <TherapistNotes /> :
+    role === "therapist" && screen === "access" ? <TherapistAccess /> :
     role === "therapist" && screen === "reports" ? <RoleReports /> :
     <StandardPage tablet={tablet} />;
   const header = (

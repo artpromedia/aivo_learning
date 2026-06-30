@@ -55,10 +55,10 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
   },
   caregiver: {
     "": { mobileScreen: "home", component: "CaregiverHome" },
-    access: { mobileScreen: "access", component: "StandardPage" },
-    assignments: { mobileScreen: "assignments", component: "StandardPage" },
+    access: { mobileScreen: "access", component: "CaregiverAccess" },
+    assignments: { mobileScreen: "assignments", component: "CaregiverAssignments" },
     calendar: { mobileScreen: "calendar", component: "ParentCalendar" },
-    goals: { mobileScreen: "goals", component: "StandardPage" },
+    goals: { mobileScreen: "goals", component: "CaregiverGoals" },
     learners: { mobileScreen: "home", component: "CaregiverHome" },
     messages: { mobileScreen: "messages", component: "Messages" },
     notifications: { mobileScreen: "notifications", component: "ParentNotifications" },
@@ -71,7 +71,7 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
   },
   teacher: {
     "": { mobileScreen: "home", component: "TeacherHome" },
-    assignments: { mobileScreen: "assignments", component: "StandardPage" },
+    assignments: { mobileScreen: "assignments", component: "TeacherAssignments" },
     calendar: { mobileScreen: "calendar", component: "TeacherCalendar" },
     gradebook: { mobileScreen: "gradebook", component: "TeacherGradebook" },
     iep: { mobileScreen: "iep", component: "TeacherIep" },
@@ -86,7 +86,7 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
   },
   therapist: {
     "": { mobileScreen: "home", component: "TherapistHome" },
-    access: { mobileScreen: "access", component: "StandardPage" },
+    access: { mobileScreen: "access", component: "TherapistAccess" },
     caseload: { mobileScreen: "clients", component: "TherapistHome" },
     clients: { mobileScreen: "clients", component: "TherapistHome" },
     goals: { mobileScreen: "goals", component: "TherapistGoals" },

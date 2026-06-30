@@ -3152,5 +3152,11 @@
         "overrideFailed": "无法更新课程——请检查位置后重试。"
       }
     }
+  },
+  "mobile": {
+    "nav": {
+      "access": "访问",
+      "assignments": "作业"
+    }
   }
 }
