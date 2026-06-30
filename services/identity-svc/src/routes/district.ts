@@ -18,6 +18,8 @@ import {
   interventions,
   lessonSessions,
   seatRequests,
+  seatPools,
+  subscriptions,
   appendAudit,
   adminAuditLog,
   verifyAuditChainRange,
@@ -30,6 +32,7 @@ import { requireStepUp } from "./step-up.js";
 import { delegatedAdminRbacV2Enabled, requestHasPermission } from "../lib/permissions.js";
 import { aggregateMastery, MASTERY_WINDOW_DAYS } from "../lib/mastery.js";
 import { parseLogoDataUrl } from "../lib/branding-validation.js";
+import { buildDistrictSettings } from "../lib/district-settings.js";
 import { evaluateBrandPalette } from "@aivo/brand";
 import {
   getDistrictStatsSchema,
@@ -1464,11 +1467,24 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     "/api/district/settings",
     { schema: getDistrictSettingsSchema, preHandler: requireDistrictAdmin },
     async (req: any) => {
-      const [settings] = await db
-        .select()
-        .from(districtSettings)
-        .where(eq(districtSettings.tenantId, req.tenantId))
-        .limit(1);
+      // Aggregate the full district-settings picture from REAL rows: the tenant
+      // (profile / org-system / license tier), the district_settings jsonb row
+      // (notifications / SSO / branding / feature overrides), the seat pool, and
+      // the active subscription. The pure assembler turns these into the
+      // section-per-concern view the settings console renders — and surfaces
+      // "platform default" where a district hasn't overridden a policy.
+      const [[settings], [tenant], [seatPool], [subscription]] = await Promise.all([
+        db.select().from(districtSettings).where(eq(districtSettings.tenantId, req.tenantId)).limit(1),
+        db.select().from(tenants).where(eq(tenants.id, req.tenantId)).limit(1),
+        db.select().from(seatPools).where(eq(seatPools.tenantId, req.tenantId)).limit(1),
+        db
+          .select()
+          .from(subscriptions)
+          .where(eq(subscriptions.tenantId, req.tenantId))
+          .orderBy(desc(subscriptions.createdAt))
+          .limit(1),
+      ]);
+
       // Sensitive-read audit (Inc 39a). Settings include SSO config
       // and branding — sensitive enough that read access should be
       // logged. Details record which sections are configured (count
@@ -1489,7 +1505,24 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         featureOverridesKeys: Object.keys(settingsForAudit.featureOverrides ?? {}).length,
       });
 
-      return settingsForAudit;
+      return buildDistrictSettings({
+        tenant: tenant
+          ? {
+              name: tenant.name,
+              type: tenant.type,
+              status: tenant.status,
+              licensingTier: tenant.licensingTier,
+              seatLimit: tenant.seatLimit,
+              settings: tenant.settings as Record<string, unknown> | null,
+              createdAt: tenant.createdAt,
+            }
+          : null,
+        settingsRow: settings ?? null,
+        seatPool: seatPool ? { total: seatPool.total, allocated: seatPool.allocated, used: seatPool.used } : null,
+        subscription: subscription
+          ? { plan: subscription.plan, status: subscription.status, currentPeriodEnd: subscription.currentPeriodEnd }
+          : null,
+      });
     },
   );
 

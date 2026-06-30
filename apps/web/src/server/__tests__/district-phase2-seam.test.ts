@@ -19,6 +19,7 @@ import type {
   DistrictUsage,
   DistrictSettings,
 } from "@/lib/api";
+import { normalizeDistrictSettings } from "@/lib/api";
 
 const REPO_ROOT = path.resolve(__dirname, "../../..");
 
@@ -134,19 +135,51 @@ describe("Phase 2 BFF contract types", () => {
     expect(sample.plan).toBe("Enterprise");
   });
 
-  it("DistrictSettings normalizes all four sections to empty objects by default", () => {
-    // The BFF wrapper defaults each missing key to `{}` so the page
-    // never reads `undefined` and the "X keys set" label always has
-    // something to count.
-    const sample: DistrictSettings = {
-      notificationPrefs: {},
-      ssoConfig: {},
-      branding: {},
-      featureOverrides: {},
-    };
+  it("DistrictSettings normalizes every section to a safe default", () => {
+    // The BFF adapter fills a missing/partial payload so the settings console
+    // never reads `undefined`: the raw jsonb sections default to `{}` and the
+    // structured sections to their platform-default shapes.
+    const sample: DistrictSettings = normalizeDistrictSettings({});
     expect(Object.keys(sample.notificationPrefs)).toHaveLength(0);
     expect(Object.keys(sample.ssoConfig)).toHaveLength(0);
     expect(Object.keys(sample.branding)).toHaveLength(0);
     expect(Object.keys(sample.featureOverrides)).toHaveLength(0);
+    // Structured sections always present with safe defaults.
+    expect(sample.profile.organizationType).toBe("district");
+    expect(sample.orgSystem.kind).toBe("school_system");
+    expect(sample.curriculumPolicy.source).toBe("platform_default");
+    expect(Array.isArray(sample.notifications)).toBe(true);
+    expect(sample.sso.enabled).toBe(false);
+    expect(Array.isArray(sample.features)).toBe(true);
+    expect(sample.license.source).toBe("tenant");
+  });
+
+  it("DistrictSettings preserves a real payload through normalization", () => {
+    const sample = normalizeDistrictSettings({
+      featureOverrides: { advancedAnalytics: true },
+      profile: {
+        name: "Westside USD",
+        organizationType: "nonprofit",
+        organizationTypeLabel: "Nonprofit",
+        status: "active",
+        location: "Riverside, CA",
+        createdAt: null,
+      },
+      license: {
+        plan: "enterprise",
+        licensingTier: "B2B_SEAT_LICENSED",
+        status: "active",
+        seatsTotal: 50,
+        seatsAllocated: 30,
+        seatsUsed: 20,
+        seatsRemaining: 30,
+        utilizationPct: 40,
+        periodEnd: null,
+        source: "seat_pool",
+      },
+    });
+    expect(sample.profile.name).toBe("Westside USD");
+    expect(sample.license.utilizationPct).toBe(40);
+    expect(Object.keys(sample.featureOverrides)).toHaveLength(1);
   });
 });

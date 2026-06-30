@@ -61,7 +61,7 @@ production paths (`pnpm prod:no-demo` passes), RBAC enforced server-side
 | Classrooms | `/admin/district/classrooms` | `GET /api/district/classrooms` | Complete |
 | Families | `/admin/district/families` | `GET /api/district/families` | Complete |
 | Usage & limits | `/admin/district/usage` | `GET /api/district/usage` | Complete |
-| District settings | `/admin/district/settings` | `GET /api/district/settings` | Complete |
+| District settings | `/admin/district/settings` | `GET /api/district/settings` | Complete — rebuilt (see below) |
 | Assisted access ("View as") | shared admin shell | `ImpersonationBanner` + identity-svc impersonation; audited, reversible | Complete (see `docs/admin-review/`) |
 
 ## Multi-workspace admin switching (implemented end-to-end)
@@ -81,6 +81,20 @@ called out as a backend constraint; it is now built across the full stack:
 
 A single-tenant admin (the common case) sees exactly one workspace and no
 switcher, identical to before.
+
+## District settings console (rebuilt)
+
+The settings page previously rendered four raw jsonb blobs (notifications, SSO,
+branding, feature overrides), all showing "NOT CONFIGURED" with a JSON preview —
+the thinnest possible implementation. It is now a real, section-per-concern
+console driven by aggregated data:
+
+| Layer | Change |
+|---|---|
+| Backend | `GET /api/district/settings` now aggregates the tenant, the `district_settings` row, the seat pool, and the subscription into a structured payload via a pure assembler (`services/identity-svc/src/lib/district-settings.ts`). The raw jsonb sections are retained for back-compat. |
+| Sections | District profile (name, org type, status, location, created); organization system (school-system vs program-system, derived from tenant type); curriculum policy (mode, default, override flags, unmapped behaviour); usage & license (plan, tier, seats total/used/remaining with a utilization bar, renewal); notification preferences (per-category effective state); SSO (enabled/provider/status, no secrets); branding (display name, colour swatch, logo); feature overrides (list); provisioning policy. |
+| Honesty | Every value is REAL or a clearly-labelled **platform default** / **managed by platform admin** (via a `source` field) — no fabricated "configured" data, and no dead edit links. |
+| Tests | 11 pure assembler unit tests (`tests/district-settings.test.ts`) + web seam tests for the normalizer. |
 
 ## Known limitations (true external/backend constraints, not unfinished UI)
 
