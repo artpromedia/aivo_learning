@@ -119,7 +119,7 @@ export function ProvisionWizard({ canManage, operator }: { canManage: boolean; o
       return r;
     };
     try {
-      await run("pilot:create", attempt); // opens step-up dialog + retries if required
+      await run("pilot.create", attempt); // opens step-up dialog + retries if required
     } finally {
       setBusy(false);
     }

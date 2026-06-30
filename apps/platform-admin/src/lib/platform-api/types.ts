@@ -12,6 +12,40 @@ export interface PlatformKpi {
   trend?: number;
 }
 
+/**
+ * Full operational-metrics snapshot for the dashboard, sourced from admin-svc's
+ * `/platform/system-health` aggregate (real DB counts). `ok` is false when one
+ * or more upstream reads degraded, so the console can flag a partial snapshot.
+ */
+export interface PlatformMetrics {
+  tenantCounts: { district: number; school: number; family: number; unknown: number };
+  tenantsTotal: number;
+  usersTotal: number;
+  learnersTotal: number;
+  lessonRunsTotal: number;
+  lessonRunsCompleted: number;
+  aiRequests24h: number;
+  aiModelsActive24h: number;
+  aiAvgLatencyMs24h: number;
+  aiEstimatedCostUsd24h: number;
+  degraded: boolean;
+  /** True when the snapshot was read successfully (not the empty fallback). */
+  ok: boolean;
+}
+
+/** One day in the platform usage trend (new users/learners that UTC day). */
+export interface UsageTrendPoint {
+  day: string;
+  newUsers: number;
+  newLearners: number;
+}
+export interface UsageTrends {
+  days: number;
+  points: UsageTrendPoint[];
+  /** True when the series came from the backend (not the empty fallback). */
+  ok: boolean;
+}
+
 export interface PlatformHealthRow {
   service: string;
   status: "ok" | "degraded" | "down";
@@ -31,6 +65,31 @@ export interface TenantRow {
   seats: number;
   status: "active" | "suspended" | "trial";
   created: string;
+}
+
+/**
+ * A provisioned pilot as seen by the operations read model (billing-svc
+ * GET /api/billing/admin/pilots). This is the SOURCE OF TRUTH for the Pilots
+ * console — it joins the ACTIVE pilot subscription + tenant + coupon redemptions
+ * and counts real onboarded learners/parents/therapists, so a freshly
+ * provisioned pilot shows up immediately with live diagnostics (unlike the
+ * generic tenant read model, where a pilot is just a district tenant).
+ */
+export interface PilotStatusRow {
+  tenantId: string;
+  districtName: string | null;
+  plan: string | null;
+  tier: string | null;
+  seatLimit: number | null;
+  seatsUsed: number;
+  seatsRemaining: number | null;
+  parentsOnboarded: number;
+  therapistsOnboarded: number;
+  learnersCreated: number;
+  couponCode: string | null;
+  redemptions: number;
+  expiresAt: string | null;
+  status: "active" | "expired" | "none";
 }
 
 export interface ImpersonationRow {

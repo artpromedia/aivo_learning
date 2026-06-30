@@ -67,6 +67,11 @@ export const HIGH_RISK_OPERATIONS: Record<string, HighRiskOperation> = {
   "tenant.suspend": { permission: Permission.TenantWrite, scope: "tenant:suspend" },
   "tenant.delete": { permission: Permission.TenantWrite, scope: "tenant:delete" },
   "tenant.create": { permission: Permission.TenantWrite, scope: "district:create" },
+  // Pilot/org provisioning (identity-svc POST /api/admin/pilots enforces
+  // requireStepUp("pilot:create")). Without this entry the step-up exchange
+  // route returns 400 unknown_operation, so the grant is never minted and
+  // provisioning can never complete once STEP_UP_AUTH is enforced.
+  "pilot.create": { permission: Permission.TenantWrite, scope: "pilot:create" },
   "user.delete": { permission: Permission.UserManage, scope: "user:delete" },
   "role.change": { permission: Permission.RoleGrant, scope: "role:change" },
   "feature_flags.write": { permission: Permission.FeatureFlagsWrite, scope: "config:update" },

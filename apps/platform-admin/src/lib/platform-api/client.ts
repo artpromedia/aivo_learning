@@ -71,7 +71,15 @@ export async function bffMutate<T>(
       const j = (await res.json().catch(() => ({}))) as { code?: string };
       return { status: "error", error: j.code === "step_up_required" ? "step_up_required" : "HTTP_401" };
     }
-    if (!res.ok) return { status: "error", error: `HTTP_${res.status}` };
+    if (!res.ok) {
+      // Surface the backend's own error message (e.g. "Billing service
+      // unreachable; no district was created") instead of flattening every
+      // failure to an opaque HTTP code — the operator needs the real reason to
+      // act (retry, resend invite, fix config). Falls back to the status code.
+      const j = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
+      const detail = String(j.error ?? j.message ?? "").trim();
+      return { status: "error", error: detail || `HTTP_${res.status}` };
+    }
     const data = (await res.json().catch(() => ({}))) as T;
     return { status: "success", data };
   } catch {
