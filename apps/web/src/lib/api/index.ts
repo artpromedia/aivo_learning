@@ -1498,28 +1498,119 @@ export const getDistrictUsage = () =>
   );
 
 /**
- * District settings. Every key is an opaque object — the backend returns
- * `notificationPrefs`, `ssoConfig`, `branding`, and `featureOverrides` as
- * arbitrary jsonb. The page renders the high-level keys + a JSON-style
- * preview rather than parsing every variant.
+ * District settings — the structured, section-per-concern view the settings
+ * console renders. The backend (`GET /api/district/settings`) aggregates the
+ * tenant, the `district_settings` jsonb row, the seat pool, and the subscription
+ * into these sections; `source` fields distinguish a district override from the
+ * effective platform default. The raw jsonb (`notificationPrefs`, `ssoConfig`,
+ * `branding`, `featureOverrides`) is retained for back-compat.
  */
 export interface DistrictSettings {
   notificationPrefs: Record<string, unknown>;
   ssoConfig: Record<string, unknown>;
   branding: Record<string, unknown>;
   featureOverrides: Record<string, unknown>;
+  profile: {
+    name: string;
+    organizationType: string;
+    organizationTypeLabel: string;
+    status: string;
+    location: string | null;
+    createdAt: string | null;
+  };
+  orgSystem: { kind: "school_system" | "program_system"; label: string; displayName: string; status: string };
+  curriculumPolicy: {
+    mode: string;
+    defaultCurriculum: string | null;
+    allowSchoolOverrides: boolean;
+    allowManualOverrides: boolean;
+    unmappedLearnerBehavior: string;
+    source: "configured" | "platform_default";
+  };
+  notifications: Array<{ key: string; label: string; enabled: boolean; source: "configured" | "default" }>;
+  sso: { enabled: boolean; provider: string | null; status: string };
+  brandingSummary: { displayName: string | null; primaryColor: string | null; hasLogo: boolean; source: "custom" | "default" };
+  features: Array<{ key: string; enabled: boolean; source: "district" }>;
+  provisioningPolicy: {
+    districtLearnerProvisioning: boolean;
+    schoolLearnerProvisioning: boolean;
+    teacherLearnerProvisioning: boolean;
+    bulkImport: boolean;
+    parentConnectionRequired: boolean;
+    source: "configured" | "platform_default";
+  };
+  license: {
+    plan: string | null;
+    licensingTier: string | null;
+    status: string;
+    seatsTotal: number | null;
+    seatsAllocated: number | null;
+    seatsUsed: number | null;
+    seatsRemaining: number | null;
+    utilizationPct: number | null;
+    periodEnd: string | null;
+    source: "seat_pool" | "subscription" | "tenant";
+  };
+}
+
+/** Fill a partial wire payload with safe defaults so the page never reads
+ *  `undefined` (e.g. against an older backend that returns only the raw jsonb). */
+export function normalizeDistrictSettings(w: Partial<DistrictSettings> | null | undefined): DistrictSettings {
+  const o = (w ?? {}) as Partial<DistrictSettings>;
+  return {
+    notificationPrefs: o.notificationPrefs ?? {},
+    ssoConfig: o.ssoConfig ?? {},
+    branding: o.branding ?? {},
+    featureOverrides: o.featureOverrides ?? {},
+    profile: o.profile ?? {
+      name: "—",
+      organizationType: "district",
+      organizationTypeLabel: "School district",
+      status: "active",
+      location: null,
+      createdAt: null,
+    },
+    orgSystem: o.orgSystem ?? { kind: "school_system", label: "School system", displayName: "—", status: "active" },
+    curriculumPolicy: o.curriculumPolicy ?? {
+      mode: "location_based",
+      defaultCurriculum: null,
+      allowSchoolOverrides: true,
+      allowManualOverrides: true,
+      unmappedLearnerBehavior: "manual_review",
+      source: "platform_default",
+    },
+    notifications: o.notifications ?? [],
+    sso: o.sso ?? { enabled: false, provider: null, status: "not_configured" },
+    brandingSummary: o.brandingSummary ?? { displayName: null, primaryColor: null, hasLogo: false, source: "default" },
+    features: o.features ?? [],
+    provisioningPolicy: o.provisioningPolicy ?? {
+      districtLearnerProvisioning: false,
+      schoolLearnerProvisioning: false,
+      teacherLearnerProvisioning: false,
+      bulkImport: false,
+      parentConnectionRequired: false,
+      source: "platform_default",
+    },
+    license: o.license ?? {
+      plan: null,
+      licensingTier: null,
+      status: "active",
+      seatsTotal: null,
+      seatsAllocated: null,
+      seatsUsed: null,
+      seatsRemaining: null,
+      utilizationPct: null,
+      periodEnd: null,
+      source: "tenant",
+    },
+  };
 }
 
 export const getDistrictSettings = () =>
-  viaService<DistrictSettings, DistrictSettings>(
+  viaService<Partial<DistrictSettings>, DistrictSettings>(
     "identity",
     `/api/district/settings`,
-    (w) => ({
-      notificationPrefs: (w as { notificationPrefs?: Record<string, unknown> }).notificationPrefs ?? {},
-      ssoConfig: (w as { ssoConfig?: Record<string, unknown> }).ssoConfig ?? {},
-      branding: (w as { branding?: Record<string, unknown> }).branding ?? {},
-      featureOverrides: (w as { featureOverrides?: Record<string, unknown> }).featureOverrides ?? {},
-    }),
+    (w) => normalizeDistrictSettings(w),
     identityBackendUnavailable,
   );
 
