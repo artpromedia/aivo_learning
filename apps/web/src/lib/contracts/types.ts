@@ -15,7 +15,7 @@ export type FetchStatus = "loading" | "error" | "success";
 export interface Result<T> {
   status: FetchStatus;
   data?: T;
-  error?: { code: string; message: string; ref?: string };
+  error?: { code: string; message: string; ref?: string; details?: Record<string, unknown> };
 }
 
 export type Role = "learner" | "parent" | "caregiver" | "teacher" | "therapist"

@@ -1995,6 +1995,16 @@
       "type": "Type it instead"
     },
     "uploadError": "Hmm, that didn’t work — let’s try again.",
+    "locked": {
+      "title": "Ask a grown-up to unlock this",
+      "body": "Homework help for this subject needs its tutor. We can let your grown-up know!",
+      "ask": "Ask my parent to upgrade",
+      "asking": "Asking…",
+      "sentTitle": "We told your grown-up!",
+      "sentBody": "We sent your grown-up a note. They can add this tutor for you. Great job asking!",
+      "ok": "Okay",
+      "notNow": "Not now"
+    },
     "working": "Working on it…",
     "typePlaceholder": "Type your homework question here…",
     "workOnIt": "Let’s work on it →",

@@ -16,13 +16,20 @@ export function fixtureFallbackEnabled(): boolean {
   }
 }
 
-function serviceError<T>(svc: string, status: number, code: string, message?: string): Result<T> {
+function serviceError<T>(
+  svc: string,
+  status: number,
+  code: string,
+  message?: string,
+  details?: Record<string, unknown>,
+): Result<T> {
   return {
     status: "error",
     error: {
       code,
       message: message || `${svc} request failed`,
       ref: `AIVO-SVC-${status}`,
+      ...(details ? { details } : {}),
     },
   };
 }
@@ -86,6 +93,15 @@ export async function viaServiceWrite<W, T>(
     }
   }
   if (!res.ok) {
+    // Surface the service's structured error body (e.g. a subscription gate's
+    // { locked, requiredSku, detectedSubject }) so callers can branch on it
+    // instead of only seeing a generic SVC_<status> code.
+    const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+    if (body && typeof body === "object") {
+      const code = body.locked === true ? "SUBSCRIPTION_REQUIRED" : `SVC_${res.status}`;
+      const message = typeof body.message === "string" ? body.message : undefined;
+      return serviceError<T>(svc, res.status, code, message, body);
+    }
     return serviceError<T>(svc, res.status, `SVC_${res.status}`);
   }
   const wire = (await res.json().catch(() => null)) as W;

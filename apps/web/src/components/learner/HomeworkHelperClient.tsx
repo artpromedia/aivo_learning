@@ -12,11 +12,13 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ChevronLeft, Camera, ImageIcon, PenLine, Star } from "lucide-react";
+import { ChevronLeft, Camera, ImageIcon, PenLine, Star, Lock } from "lucide-react";
 import type { HomeworkAssignment } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
+import { Modal } from "@/components/primitives/Modal";
+import { Button } from "@/components/primitives/Button";
 
 const SUBJECT_TUTOR: Record<string, string> = {
   math: "nova",
@@ -60,10 +62,30 @@ export function HomeworkHelperClient({ learnerId }: { learnerId: string }) {
   const [error, setError] = React.useState<string | null>(null);
   const [typing, setTyping] = React.useState(false);
   const [text, setText] = React.useState("");
+  // Subscription gate: tutor-svc returns 403 { locked, requiredSku, detectedSubject }
+  // when the learner has no tutor add-on for the detected subject. Surface a
+  // friendly "ask a grown-up" prompt instead of the generic upload error.
+  const [locked, setLocked] = React.useState<{ subject?: string } | null>(null);
+  const [askState, setAskState] = React.useState<"idle" | "sending" | "sent">("idle");
 
   const handoff = (assignment: HomeworkAssignment | undefined) => {
     const tutorId = tutorForSubject(assignment?.detectedSubject ?? assignment?.subject);
     router.push(`/learner/stage/${tutorId}`);
+  };
+
+  // Opens the upgrade modal when the upload was blocked by the tutor
+  // subscription gate; returns true so the caller skips the generic error.
+  const handleLocked = (res: Awaited<ReturnType<typeof api.uploadHomework>>): boolean => {
+    if (
+      res.status === "error" &&
+      (res.error?.code === "SUBSCRIPTION_REQUIRED" || res.error?.details?.locked === true)
+    ) {
+      const detected = res.error?.details?.detectedSubject;
+      setAskState("idle");
+      setLocked({ subject: typeof detected === "string" ? detected : undefined });
+      return true;
+    }
+    return false;
   };
 
   const sendImage = async (file: File) => {
@@ -73,11 +95,8 @@ export function HomeworkHelperClient({ learnerId }: { learnerId: string }) {
       const { base64, mimeType } = await readAsBase64(file);
       const res = await api.uploadHomework(learnerId, { imageBase64: base64, mimeType });
       setBusy(false);
-      if (res.status === "success") {
-        handoff(res.data);
-      } else {
-        setError(t("uploadError"));
-      }
+      if (res.status === "success") handoff(res.data);
+      else if (!handleLocked(res)) setError(t("uploadError"));
     } catch {
       setBusy(false);
       setError(t("uploadError"));
@@ -91,7 +110,19 @@ export function HomeworkHelperClient({ learnerId }: { learnerId: string }) {
     const res = await api.uploadHomework(learnerId, { textInput: text.trim() });
     setBusy(false);
     if (res.status === "success") handoff(res.data);
-    else setError(t("uploadError"));
+    else if (!handleLocked(res)) setError(t("uploadError"));
+  };
+
+  const askParentToUpgrade = async () => {
+    if (askState === "sending") return;
+    setAskState("sending");
+    // Server resolves the recommended plan and notifies the parent
+    // (idempotently). The learner only ever sees a safe confirmation.
+    await api.requestParentUpgrade(learnerId, {
+      subjectId: locked?.subject?.toLowerCase(),
+      tutorKey: tutorForSubject(locked?.subject),
+    });
+    setAskState("sent");
   };
 
   return (
@@ -208,6 +239,34 @@ export function HomeworkHelperClient({ learnerId }: { learnerId: string }) {
           )}
         </div>
       </main>
+
+      <Modal
+        open={!!locked}
+        onClose={() => setLocked(null)}
+        icon={
+          <div className="grid size-12 place-items-center rounded-2xl bg-primary/10">
+            <Lock className="size-6 text-primary" aria-hidden />
+          </div>
+        }
+        title={askState === "sent" ? t("locked.sentTitle") : t("locked.title")}
+        description={askState === "sent" ? t("locked.sentBody") : t("locked.body")}
+        footer={
+          askState === "sent" ? (
+            <Button fullWidth onClick={() => setLocked(null)}>
+              {t("locked.ok")}
+            </Button>
+          ) : (
+            <div className="flex w-full flex-col gap-2">
+              <Button fullWidth onClick={() => void askParentToUpgrade()} disabled={askState === "sending"}>
+                {askState === "sending" ? t("locked.asking") : t("locked.ask")}
+              </Button>
+              <Button variant="ghost" fullWidth onClick={() => setLocked(null)}>
+                {t("locked.notNow")}
+              </Button>
+            </div>
+          )
+        }
+      />
     </div>
   );
 }
