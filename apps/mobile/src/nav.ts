@@ -37,6 +37,7 @@ export const NAV: Partial<Record<Role, NavItem[]>> = {
     { id: "gradebook", labelKey: "gradebook", icon: "progress" },
     { id: "quizzes", labelKey: "quizzes", icon: "notes" },
     { id: "iep", labelKey: "ieps", icon: "iep" },
+    { id: "assignments", labelKey: "assignments", icon: "notes" },
     { id: "syllabus", labelKey: "syllabus", icon: "syllabus" },
     { id: "calendar", labelKey: "calendar", icon: "calendar" },
     { id: "messages", labelKey: "messages", icon: "messages" },
@@ -46,8 +47,11 @@ export const NAV: Partial<Record<Role, NavItem[]>> = {
   caregiver: [
     { id: "home", labelKey: "home", icon: "home" },
     { id: "progress", labelKey: "progress", icon: "progress" },
+    { id: "assignments", labelKey: "assignments", icon: "notes" },
+    { id: "goals", labelKey: "goals", icon: "iep" },
     { id: "calendar", labelKey: "calendar", icon: "calendar" },
     { id: "messages", labelKey: "messages", icon: "messages" },
+    { id: "access", labelKey: "access", icon: "shield" },
     { id: "resources", labelKey: "tips", icon: "resources" },
     { id: "settings", labelKey: "settings", icon: "settings" },
   ],
@@ -59,6 +63,7 @@ export const NAV: Partial<Record<Role, NavItem[]>> = {
     { id: "notes", labelKey: "notes", icon: "notes" },
     { id: "calendar", labelKey: "calendar", icon: "calendar" },
     { id: "messages", labelKey: "messages", icon: "messages" },
+    { id: "access", labelKey: "access", icon: "shield" },
     { id: "settings", labelKey: "settings", icon: "settings" },
   ],
 };

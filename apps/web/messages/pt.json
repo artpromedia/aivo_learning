@@ -3152,5 +3152,11 @@
         "overrideFailed": "Não foi possível atualizar o currículo — verifique a localização e tente novamente."
       }
     }
+  },
+  "mobile": {
+    "nav": {
+      "access": "Acesso",
+      "assignments": "Tarefas"
+    }
   }
 }

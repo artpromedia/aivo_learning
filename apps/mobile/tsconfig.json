@@ -12,5 +12,6 @@
       "@aivo/i18n-contract": ["../../packages/i18n-contract/src/index"]
     }
   },
-  "include": ["index.js", "App.tsx", "src/**/*.ts", "src/**/*.tsx", "../../packages/i18n-contract/src/index.ts"]
+  "include": ["index.js", "App.tsx", "src/**/*.ts", "src/**/*.tsx", "../../packages/i18n-contract/src/index.ts"],
+  "exclude": ["src/**/__tests__/**"]
 }

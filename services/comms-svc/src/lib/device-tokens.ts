@@ -65,3 +65,40 @@ export async function deleteInvalidTokens(db: any, tokens: string[]): Promise<vo
   if (tokens.length === 0) return;
   await db.delete(deviceTokens).where(inArray(deviceTokens.token, tokens));
 }
+
+export interface PushMessage {
+  title: string;
+  body?: string;
+  /** String-valued payload (push providers require string data). Used for the
+   *  deep-link target + event metadata on tap. */
+  data?: Record<string, string>;
+}
+
+/**
+ * Fan a notification out to all of a user's registered devices, pruning any
+ * tokens the provider reports invalid. Best-effort + safe: returns `{sent:0,
+ * devices:0}` when the user has no devices (e.g. push not yet enabled on the
+ * client), and never throws — callers (e.g. the in-app-notify chokepoint) push
+ * alongside email/in-app as an enhancement, never a dependency.
+ */
+export async function pushToUser(
+  db: any,
+  userId: string,
+  msg: PushMessage,
+): Promise<{ sent: number; devices: number; pruned: number }> {
+  try {
+    const targets = await listDeviceTargets(db, userId);
+    if (targets.length === 0) return { sent: 0, devices: 0, pruned: 0 };
+    const { defaultPushRouter } = await import("../providers/push-router.js");
+    const results = await defaultPushRouter.send(targets, {
+      title: msg.title,
+      body: msg.body,
+      data: msg.data,
+    });
+    const invalid = results.filter((r) => r.invalidToken).map((r) => r.token);
+    if (invalid.length) await deleteInvalidTokens(db, invalid);
+    return { sent: results.filter((r) => r.ok).length, devices: targets.length, pruned: invalid.length };
+  } catch {
+    return { sent: 0, devices: 0, pruned: 0 };
+  }
+}

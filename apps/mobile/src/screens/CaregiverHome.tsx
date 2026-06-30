@@ -28,7 +28,12 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
   const { currentUser } = useApp();
   const caregiverId = currentUser?.userId ?? "sarah";
   const learners = useData<Learner[]>(() => api.listLearnersForParent(caregiverId), [caregiverId], []);
-  const learnerId = learners.data?.[0]?.id ?? "liam";
+  // Active-learner (tenant) selection for caregivers who support more than one
+  // learner. The list is already access-scoped server-side; per-learner reads are
+  // re-authorized by the backend, so switching is purely which learner is in view.
+  const [activeId, setActiveId] = React.useState<string | null>(null);
+  const list = learners.data ?? [];
+  const learnerId = activeId ?? list[0]?.id ?? "liam";
   const learner = useData<Learner | undefined>(() => api.getLearner(learnerId), [learnerId], undefined);
   const engagement = useData<LearnerEngagement>(() => api.getLearnerEngagement(learnerId), [learnerId], undefined as never);
   const mastery = useData<MasteryMap>(() => api.getMasteryMap(learnerId), [learnerId], undefined as never);
@@ -73,6 +78,25 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
         <Text style={s.heroTitle}>Here's how {name} is doing.</Text>
         <Text style={s.heroSub}>You can follow {name}'s progress and cheer them on. Shared access is enforced by the backend.</Text>
       </LinearGradient>
+
+      {list.length > 1 ? (
+        <View style={s.switchRow} accessibilityRole="tablist">
+          {list.map((l) => {
+            const active = l.id === learnerId;
+            return (
+              <Pressable
+                key={l.id}
+                onPress={() => setActiveId(l.id)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+                style={[s.switchChip, active && s.switchChipActive]}
+              >
+                <Text style={[s.switchChipText, active && s.switchChipTextActive]}>{l.firstName ?? "Learner"}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : null}
 
       {banner ? <View style={s.banner} accessibilityLiveRegion="polite"><Text style={s.bannerText}>{banner}</Text></View> : null}
 
@@ -138,6 +162,11 @@ const s = StyleSheet.create({
   hi: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 15, color: C.ink2 },
   heroTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.ink, marginTop: 4 },
   heroSub: { fontSize: 13.5, color: C.muted, marginTop: 6, lineHeight: 19, fontFamily: FONT.body },
+  switchRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
+  switchChip: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  switchChipActive: { borderColor: C.primary, backgroundColor: C.primaryWash2 },
+  switchChipText: { fontWeight: "800", fontSize: 13, color: C.muted },
+  switchChipTextActive: { color: C.primary },
   banner: { backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#C7F0DF", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
   bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
   section: { fontSize: 11, fontWeight: "800", color: C.slateMutedLight, letterSpacing: 0.8, marginBottom: 10 },

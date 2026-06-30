@@ -25,14 +25,25 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.aivo.mobile"
+      "bundleIdentifier": "com.aivo.mobile",
+      "associatedDomains": ["applinks:app.aivolearning.com"]
     },
     "android": {
       "package": "com.aivo.mobile",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#F3EEFE"
-      }
+      },
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            { "scheme": "https", "host": "app.aivolearning.com", "pathPrefix": "/accept-invite" }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
     },
     "web": {
       "bundler": "metro",

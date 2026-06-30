@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View, Text, Pressable, ScrollView, useWindowDimensions, StyleSheet } from "react-native";
+import { View, Text, Pressable, ScrollView, Modal, Linking, useWindowDimensions, StyleSheet } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
@@ -45,6 +45,10 @@ import { TherapistHome } from "@mobile/screens/TherapistHome";
 import { RoleReports } from "@mobile/screens/RoleReports";
 import { TherapistSessions } from "@mobile/screens/TherapistSessions";
 import { TherapistGoals } from "@mobile/screens/TherapistGoals";
+import { TherapistNotes } from "@mobile/screens/TherapistNotes";
+import { CaregiverAccess, TherapistAccess } from "@mobile/screens/AccessScope";
+import { CaregiverAssignments, CaregiverGoals } from "@mobile/screens/CaregiverExtras";
+import { TeacherAssignments } from "@mobile/screens/TeacherAssignments";
 import { TeacherSyllabus } from "@mobile/screens/TeacherSyllabus";
 import { GuardianProgress } from "@mobile/screens/GuardianProgress";
 import { Billing } from "@mobile/screens/Billing";
@@ -58,6 +62,10 @@ import { Resources } from "@mobile/screens/Resources";
 import { Privacy } from "@mobile/screens/Privacy";
 import { TeacherIep } from "@mobile/screens/TeacherIep";
 import { Onboarding } from "@mobile/screens/Onboarding";
+import { ProvisionLearner } from "@mobile/screens/ProvisionLearner";
+import { AcceptInvite } from "@mobile/screens/AcceptInvite";
+import { parseDeepLink } from "@mobile/linking";
+import { registerForPush } from "@mobile/push";
 import { Assessment } from "@mobile/screens/Assessment";
 import { BrainCloneWatch } from "@mobile/screens/BrainCloneWatch";
 
@@ -113,16 +121,79 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
   );
 }
 
+const ROLE_LABEL: Record<string, string> = {
+  parent: "Parent", caregiver: "Caregiver", teacher: "Teacher", therapist: "Therapist", learner: "Learner",
+};
+
+/** Multi-role switcher (ADR 0020). When the signed-in user can act as more than
+ *  one role, the active-role chip opens a picker; choosing a role sends the
+ *  x-aivo-active-role header and re-renders the shell for that role — no re-auth.
+ *  Single-role users just see a static RoleBadge. */
+function RoleSwitcher() {
+  const { role, availableRoles, switchRole } = useApp();
+  const [open, setOpen] = React.useState(false);
+  if (availableRoles.length <= 1) return <RoleBadge role={role} />;
+  return (
+    <>
+      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel="Switch role" style={s.roleChip}>
+        <Text style={s.roleChipText}>{ROLE_LABEL[role] ?? role}</Text>
+        <Text style={s.roleChipCaret}>⌄</Text>
+      </Pressable>
+      <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
+        <Pressable style={s.roleBackdrop} onPress={() => setOpen(false)}>
+          <View style={s.roleSheet}>
+            <Text style={s.roleSheetTitle}>Switch role</Text>
+            {availableRoles.map((r) => (
+              <Pressable
+                key={r}
+                onPress={() => { setOpen(false); void switchRole(r); }}
+                accessibilityRole="button"
+                style={[s.roleOption, r === role && s.roleOptionActive]}
+              >
+                <Text style={[s.roleOptionText, r === role && s.roleOptionTextActive]}>{ROLE_LABEL[r] ?? r}</Text>
+                {r === role ? <Text style={s.roleOptionCheck}>✓</Text> : null}
+              </Pressable>
+            ))}
+          </View>
+        </Pressable>
+      </Modal>
+    </>
+  );
+}
+
 /** Adult roles — professional dashboard baseline (header + content), gated to the signed-in role. */
 function AdultApp({ tablet }: { tablet: boolean }) {
-  const { role, screen, logout, setScreen } = useApp();
+  const { role, screen, logout, setScreen, detail, setDetail, pendingInviteToken, setPendingInviteToken } = useApp();
   const [menu, setMenu] = React.useState(false);
   const nav = navFor(role);
+
+  // A deep-linked invitation (already signed in) → the acceptance surface. The
+  // collaboration accept matches the caller's verified email; the token is
+  // re-validated server-side.
+  if (pendingInviteToken) {
+    return (
+      <AcceptInvite
+        onAccept={(_r, learner) => {
+          setPendingInviteToken(null);
+          setDetail({ kind: "learner", id: learner.id, title: learner.name });
+          setScreen("assessment");
+        }}
+        onCancel={() => setPendingInviteToken(null)}
+      />
+    );
+  }
 
   // Focused full-screen flows (own chrome, no dashboard header/tabs/scroll wrapper).
   if (screen === "assessment") return <Assessment />;
   if (role === "parent" && screen === "onboarding") {
-    return <Onboarding onDone={() => setScreen("home")} onCancel={() => setScreen("home")} />;
+    return (
+      <Onboarding
+        onDone={() => setScreen("home")}
+        onCancel={() => setScreen("home")}
+        initialLearnerId={detail?.kind === "learner" ? detail.id : undefined}
+        initialName={detail?.kind === "learner" ? detail.title : undefined}
+      />
+    );
   }
   const body =
     screen === "learner-detail" ? <LearnerDetail tablet={tablet} /> :
@@ -134,13 +205,18 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     screen === "messages" ? <Messages /> :
     screen === "resources" ? <Resources tablet={tablet} /> :
     role === "parent" && screen === "sessions" ? <ParentSessions /> :
-    role === "parent" && screen === "notifications" ? <ParentNotifications /> :
+    (role === "parent" || role === "caregiver") && screen === "notifications" ? <ParentNotifications /> :
     role === "parent" && screen === "privacy" ? <Privacy tablet={tablet} /> :
     (role === "parent" || role === "caregiver") && screen === "progress" ? <GuardianProgress /> :
     (role === "parent" || role === "caregiver") && screen === "calendar" ? <ParentCalendar /> :
+    role === "caregiver" && screen === "access" ? <CaregiverAccess /> :
+    role === "caregiver" && screen === "assignments" ? <CaregiverAssignments /> :
+    role === "caregiver" && screen === "goals" ? <CaregiverGoals /> :
     role === "caregiver" && screen === "home" ? <CaregiverHome tablet={tablet} /> :
     role === "parent" && (screen === "home" || screen === "learners") ? <ParentHome tablet={tablet} /> :
     role === "parent" && screen === "reports" ? <ParentReports /> :
+    role === "teacher" && screen === "provision" ? <ProvisionLearner /> :
+    role === "teacher" && screen === "assignments" ? <TeacherAssignments /> :
     role === "teacher" && (screen === "home" || screen === "students") ? <TeacherHome /> :
     role === "teacher" && screen === "gradebook" ? <TeacherGradebook /> :
     role === "teacher" && screen === "quizzes" ? <TeacherQuizzes /> :
@@ -151,13 +227,15 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     role === "therapist" && (screen === "home" || screen === "students" || screen === "clients") ? <TherapistHome /> :
     role === "therapist" && screen === "sessions" ? <TherapistSessions /> :
     role === "therapist" && (screen === "iep" || screen === "goals") ? <TherapistGoals /> :
+    role === "therapist" && screen === "notes" ? <TherapistNotes /> :
+    role === "therapist" && screen === "access" ? <TherapistAccess /> :
     role === "therapist" && screen === "reports" ? <RoleReports /> :
     <StandardPage tablet={tablet} />;
   const header = (
     <View style={s.adultBar}>
       <Text style={s.brand}>AIVO Learning</Text>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-        <RoleBadge role={role} />
+        <RoleSwitcher />
         <Pressable onPress={logout} accessibilityRole="button" style={s.signout}><Text style={s.signoutText}>Sign out</Text></Pressable>
       </View>
     </View>
@@ -188,10 +266,29 @@ function AdultApp({ tablet }: { tablet: boolean }) {
 }
 
 function Shell() {
-  const { authRole } = useApp();
+  const { authRole, setPendingInviteToken } = useApp();
   const { width } = useWindowDimensions();
   const tablet = width >= 820;
   const [booted, setBooted] = React.useState(false);
+
+  // Deep links: an `accept-invite` link (email or push) surfaces the invitation
+  // for acceptance. Handles both the cold-start URL and links received while the
+  // app is foregrounded. A malformed link degrades to no-op.
+  React.useEffect(() => {
+    const handle = (url: string | null) => {
+      const link = parseDeepLink(url);
+      if (link?.kind === "accept-invite") setPendingInviteToken(link.token);
+    };
+    Linking.getInitialURL().then(handle).catch(() => {});
+    const sub = Linking.addEventListener("url", (e) => handle(e.url));
+    return () => sub.remove();
+  }, [setPendingInviteToken]);
+
+  // Register for push once signed in (best-effort, degrades if the native module
+  // or permission is unavailable). Notification taps deep-link via the handler above.
+  React.useEffect(() => {
+    if (authRole) void registerForPush();
+  }, [authRole]);
 
   if (!booted) {
     return (
@@ -246,4 +343,15 @@ const s = StyleSheet.create({
   brand: { fontFamily: "Fredoka_700Bold", fontWeight: "700", fontSize: 18, color: C.primary },
   signout: { borderWidth: 1, borderColor: C.slateBorder, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 7 },
   signoutText: { fontWeight: "800", fontSize: 12.5, color: C.slateMuted },
+  roleChip: { flexDirection: "row", alignItems: "center", gap: 5, borderWidth: 1, borderColor: C.primary, backgroundColor: C.primaryWash2, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  roleChipText: { fontWeight: "800", fontSize: 12.5, color: C.primary },
+  roleChipCaret: { fontWeight: "800", fontSize: 12, color: C.primary, marginTop: -2 },
+  roleBackdrop: { flex: 1, backgroundColor: "rgba(20,16,40,0.35)", justifyContent: "flex-start", alignItems: "flex-end", paddingTop: 64, paddingHorizontal: 14 },
+  roleSheet: { backgroundColor: "#fff", borderRadius: 16, paddingVertical: 8, minWidth: 200, shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 8 },
+  roleSheetTitle: { fontWeight: "800", fontSize: 11.5, color: C.slateMuted, textTransform: "uppercase", letterSpacing: 0.5, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 6 },
+  roleOption: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 12 },
+  roleOptionActive: { backgroundColor: C.primaryWash2 },
+  roleOptionText: { fontWeight: "700", fontSize: 14.5, color: C.ink },
+  roleOptionTextActive: { color: C.primary, fontWeight: "800" },
+  roleOptionCheck: { fontWeight: "800", fontSize: 14, color: C.primary },
 });

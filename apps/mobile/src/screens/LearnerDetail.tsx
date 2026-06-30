@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View, Text, Pressable, ScrollView, StyleSheet } from "react-native";
+import { View, Text, Pressable, ScrollView, TextInput, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, LearnerEngagement, IEP, MasteryMap, BrainProfile, TeamMember, LearnerProgress, StandardAlignmentRow } from "@mobile/shared";
@@ -78,6 +78,12 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                   tab === "goals" ? <Goals iep={iep.data} /> :
                   tab === "progress" ? (prog.data ? <ProgressStandards prog={prog.data} /> : <Progress mas={mas.data} />) :
                   tab === "brain" ? <Brain brain={brain.data} name={learner!.firstName} /> :
+                  role === "teacher" ? (
+                    <View style={{ gap: 14 }}>
+                      <InviteParentCard learnerId={id} name={learner!.firstName} />
+                      <Team team={team.data} name={learner!.firstName} onManage={() => setScreen("care-team")} />
+                    </View>
+                  ) :
                   <Team team={team.data} name={learner!.firstName} onManage={() => setScreen("care-team")} />;
                 if (tablet) {
                   return (
@@ -94,6 +100,61 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
         }}
       </DataState>
     </View>
+  );
+}
+
+/** Teacher → parent invitation (learner-scoped) — parity with web teacher's
+ *  "Invite parent" quick action; calls the shared api.inviteParent (family-svc). */
+function InviteParentCard({ learnerId, name }: { learnerId: string; name: string }) {
+  const [open, setOpen] = React.useState(false);
+  const [parentName, setParentName] = React.useState("");
+  const [email, setEmail] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [banner, setBanner] = React.useState<string | null>(null);
+
+  const submit = async () => {
+    const value = email.trim();
+    if (busy || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      setBanner("Enter a valid parent email.");
+      return;
+    }
+    setBusy(true);
+    const r = await api.inviteParent({
+      learnerId,
+      parentEmail: value,
+      notes: parentName.trim() ? `Parent name: ${parentName.trim()}` : undefined,
+    });
+    setBusy(false);
+    if (r.status === "success") {
+      setBanner(`Invitation sent to ${value}.`);
+      setParentName(""); setEmail(""); setOpen(false);
+    } else {
+      setBanner(r.error?.message ?? "Couldn't send the invitation — try again.");
+    }
+  };
+
+  return (
+    <Card>
+      <Text style={s.inviteTitle}>Invite {name}&apos;s parent</Text>
+      <Text style={s.inviteSub}>Send a guardian an invite to follow {name}&apos;s progress.</Text>
+      {banner ? <View style={s.inviteBanner} accessibilityLiveRegion="polite"><Text style={s.inviteBannerText}>{banner}</Text></View> : null}
+      {!open ? (
+        <View style={{ marginTop: 12 }}>
+          <GradientButton label="Invite parent" icon="care-team" onPress={() => { setBanner(null); setOpen(true); }} />
+        </View>
+      ) : (
+        <View style={{ marginTop: 12 }}>
+          <Text style={s.inviteLabel}>Parent name (optional)</Text>
+          <TextInput value={parentName} onChangeText={setParentName} editable={!busy} placeholder="Parent's full name" placeholderTextColor={C.muted} style={s.inviteInput} />
+          <Text style={[s.inviteLabel, { marginTop: 12 }]}>Parent email</Text>
+          <TextInput value={email} onChangeText={setEmail} editable={!busy} placeholder="parent@email.com" placeholderTextColor={C.muted} autoCapitalize="none" keyboardType="email-address" style={s.inviteInput} />
+          <View style={{ marginTop: 14 }}>
+            <GradientButton label={busy ? "Sending…" : "Send invitation"} icon="care-team" onPress={submit} />
+          </View>
+          <Text onPress={() => { setOpen(false); setBanner(null); }} style={s.inviteCancel}>Cancel</Text>
+        </View>
+      )}
+    </Card>
   );
 }
 
@@ -319,6 +380,13 @@ const s = StyleSheet.create({
   tabActive: { backgroundColor: C.primary, borderColor: C.primary },
   tabText: { fontWeight: "800", fontSize: 13, color: C.muted },
   tabTextActive: { color: "#fff" },
+  inviteTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 16, color: C.ink },
+  inviteSub: { fontSize: 13, color: C.muted, marginTop: 3 },
+  inviteLabel: { fontWeight: "800", fontSize: 13, color: C.ink2, marginBottom: 8 },
+  inviteInput: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 14, height: 46, fontSize: 14.5, color: C.ink, fontWeight: "600" },
+  inviteBanner: { backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#C7F0DF", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginTop: 12 },
+  inviteBannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
+  inviteCancel: { textAlign: "center", fontWeight: "800", fontSize: 13.5, color: C.muted, paddingVertical: 12 },
   kpiRow: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   kpi: { flexGrow: 1, flexBasis: "47%", backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 13, ...shadow(2) },
   kpiLabel: { fontSize: 11.5, fontWeight: "800", color: C.muted },

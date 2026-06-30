@@ -967,6 +967,33 @@ export const listTherapySessions = (_tid: ID) =>
   viaService<Session[], Session[]>("family", "/api/family/therapist/sessions", (w) => w, () => resolve<Session[]>([], []));
 export const listTherapistReports = (_tid: ID) =>
   viaService<Report[], Report[]>("family", "/api/family/therapist/reports", (w) => w, () => resolve<Report[]>([], []));
+/** Session/support notes for a learner (family-svc caregiver_observations, tagged
+ *  with the contributor's role). Access is verified server-side by
+ *  verifyLearnerAccess — a therapist only sees/writes notes for assigned learners. */
+export interface LearnerObservation {
+  id: string;
+  learnerId: string;
+  category?: string | null;
+  notes: string;
+  mood?: string | null;
+  date?: string | null;
+  contributorRole?: string | null;
+}
+export const listObservations = (learnerId: ID) =>
+  viaService<{ observations?: LearnerObservation[] }, LearnerObservation[]>(
+    "family",
+    `/api/family/observations?learnerId=${encodeURIComponent(learnerId)}`,
+    (w) => (Array.isArray(w?.observations) ? w!.observations : []),
+    () => resolve<LearnerObservation[]>([], []),
+  );
+export const createObservation = (input: { learnerId: ID; notes: string; category?: string; mood?: string }) =>
+  viaServiceWrite<LearnerObservation, LearnerObservation>(
+    "family",
+    "/api/family/observations",
+    { method: "POST", body: input },
+    (w) => w as LearnerObservation,
+    () => ok<LearnerObservation>({ id: "dev-stub", learnerId: input.learnerId, notes: input.notes }),
+  );
 // Flipped → family-svc write (adds a real IEP goal contribution).
 export const contributeToIep = (clientId: ID) =>
   viaServiceWrite<unknown, { contributed: true }>(

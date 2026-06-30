@@ -5,6 +5,7 @@ import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/the
 import { Icon } from "@mobile/icons";
 import { PinPad } from "@mobile/components/PinPad";
 import { AssessmentForm } from "@mobile/components/AssessmentForm";
+import { Baseline } from "@mobile/screens/Baseline";
 import { api, useResult } from "@mobile/shared";
 import type { BrainProfile } from "@mobile/shared";
 
@@ -17,7 +18,7 @@ const IEPS: { key: string; label: string }[] = [
   { key: "yes", label: "Yes" }, { key: "no", label: "No" }, { key: "unsure", label: "Not sure" },
 ];
 
-type Phase = "addLearner" | "assessment" | "review" | "pin";
+type Phase = "addLearner" | "assessment" | "baseline" | "review" | "pin";
 
 /**
  * First-run onboarding — now a REAL, persisted flow (web parity): creates a
@@ -26,12 +27,14 @@ type Phase = "addLearner" | "assessment" | "review" | "pin";
  * stage PIN. Requires an authenticated parent session (token); there is no mock
  * fallback — a 401/echo surfaces as an error rather than fake success.
  */
-export function Onboarding({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
-  const [phase, setPhase] = React.useState<Phase>("addLearner");
-  const [name, setName] = React.useState("");
+export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: { onDone: () => void; onCancel: () => void; initialLearnerId?: string; initialName?: string }) {
+  // When a guardian arrives from an accepted invite, the learner is already
+  // provisioned — skip "add learner" and start at the shared assessment.
+  const [phase, setPhase] = React.useState<Phase>(initialLearnerId ? "assessment" : "addLearner");
+  const [name, setName] = React.useState(initialName ?? "");
   const [grade, setGrade] = React.useState<string | null>(null);
   const [iep, setIep] = React.useState<string | null>(null);
-  const [learnerId, setLearnerId] = React.useState<string>("");
+  const [learnerId, setLearnerId] = React.useState<string>(initialLearnerId ?? "");
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState(false);
   const who = name.trim() || "your learner";
@@ -50,7 +53,15 @@ export function Onboarding({ onDone, onCancel }: { onDone: () => void; onCancel:
     return (
       <View style={{ flex: 1, backgroundColor: "#fff" }}>
         <Header onCancel={onCancel} />
-        <AssessmentForm learnerId={learnerId} finalLabel="Start discovery" onComplete={() => setPhase("review")} />
+        <AssessmentForm learnerId={learnerId} finalLabel="Start discovery" onComplete={() => setPhase("baseline")} />
+      </View>
+    );
+  }
+  if (phase === "baseline") {
+    return (
+      <View style={{ flex: 1, backgroundColor: "#fff" }}>
+        <Header onCancel={onCancel} />
+        <Baseline learnerId={learnerId} name={who} onComplete={() => setPhase("review")} />
       </View>
     );
   }

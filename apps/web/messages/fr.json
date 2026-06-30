@@ -3152,5 +3152,11 @@
         "overrideFailed": "Impossible de mettre à jour le programme — vérifiez la localisation et réessayez."
       }
     }
+  },
+  "mobile": {
+    "nav": {
+      "access": "Accès",
+      "assignments": "Devoirs"
+    }
   }
 }

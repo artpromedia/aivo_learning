@@ -7,9 +7,11 @@ import { api } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { Icon } from "@mobile/icons";
+import { previewInvite, type InvitePreview } from "@mobile/auth";
 import { Onboarding } from "@mobile/screens/Onboarding";
 import { PinGate } from "@mobile/screens/PinGate";
 import { AcceptInvite } from "@mobile/screens/AcceptInvite";
+import { WelcomeAccept } from "@mobile/screens/WelcomeAccept";
 import { MfaVerify, ForgotPassword, ResetPassword, Signup } from "@mobile/screens/AuthScreens";
 import { startSsoForEmail } from "@mobile/sso";
 
@@ -31,10 +33,26 @@ const kidColor = (name: string) => KID_PALETTE[(name.charCodeAt(0) || 0) % KID_P
  * from Auth.dc.html.
  */
 export function Login() {
-  const { login, signInLearner, signIn, currentUser, setDetail, setScreen } = useApp();
+  const { login, signInLearner, signIn, currentUser, setDetail, setScreen, pendingInviteToken, setPendingInviteToken } = useApp();
   const [mode, setMode] = React.useState<"adult" | "learner">("adult");
   const [role, setRole] = React.useState<Role>("parent");
-  const [view, setView] = React.useState<"signin" | "onboarding" | "pin" | "invite" | "mfa" | "forgot" | "reset" | "signup">("signin");
+  const [view, setView] = React.useState<"signin" | "onboarding" | "pin" | "invite" | "welcome" | "mfa" | "forgot" | "reset" | "signup">("signin");
+  const [invitePreview, setInvitePreview] = React.useState<InvitePreview | null>(null);
+
+  // An `accept-invite` deep link (email/push) lands an unauthenticated visitor on
+  // the invitation surface. Probe identity first: a recognised token (new
+  // staff/guardian account) → the set-password Welcome screen; otherwise fall back
+  // to the signed-in collaboration accept (matches the caller's verified email).
+  React.useEffect(() => {
+    if (!pendingInviteToken) return;
+    let alive = true;
+    previewInvite(pendingInviteToken).then((r) => {
+      if (!alive) return;
+      if (r.ok) { setInvitePreview(r.invite); setView("welcome"); }
+      else setView("invite");
+    });
+    return () => { alive = false; };
+  }, [pendingInviteToken]);
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [submitting, setSubmitting] = React.useState(false);
@@ -77,6 +95,7 @@ export function Login() {
 
   if (view === "onboarding") return <Onboarding onDone={() => login("parent")} onCancel={() => setView("signin")} />;
   if (view === "pin" && selectedLearner) return <PinGate name={selectedLearner.firstName} bg={kidColor(selectedLearner.firstName)} onUnlock={onPin} error={pinError ?? undefined} onExit={() => { setSelectedLearner(null); setPinError(null); setView("signin"); }} />;
+  if (view === "welcome" && pendingInviteToken) return <WelcomeAccept token={pendingInviteToken} invite={invitePreview} onBack={() => { setPendingInviteToken(null); setView("signin"); }} />;
   if (view === "invite") return <AcceptInvite onAccept={(r, learner) => { login(r); setDetail({ kind: "learner", id: learner.id, title: learner.name }); setScreen("assessment"); }} onCancel={() => setView("signin")} />;
   if (view === "mfa") return <MfaVerify onVerify={() => login(role)} onBack={() => setView("signin")} />;
   if (view === "forgot") return <ForgotPassword onNext={() => setView("reset")} onBack={() => setView("signin")} />;
