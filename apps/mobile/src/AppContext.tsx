@@ -1,6 +1,6 @@
 import * as React from "react";
 import type { Role } from "@mobile/shared";
-import { signIn as authSignIn, pinLogin as authPinLogin, signOut as authSignOut, restoreSession, setActiveRole as authSetActiveRole, currentActiveRole, type AuthUser, type SignInResult } from "@mobile/auth";
+import { signIn as authSignIn, pinLogin as authPinLogin, signOut as authSignOut, restoreSession, setActiveRole as authSetActiveRole, currentActiveRole, acceptInviteWithPassword as authAcceptInvite, type AuthUser, type SignInResult, type AcceptInviteResult } from "@mobile/auth";
 import { resetPushRegistration } from "@mobile/push";
 
 export type Scenario = "populated" | "empty" | "error";
@@ -34,6 +34,9 @@ interface AppState {
   /** Token from an `accept-invite` deep link, pending acceptance. Cleared after the invite surface handles it. */
   pendingInviteToken: string | null;
   setPendingInviteToken: (t: string | null) => void;
+  /** Accept a password-based identity invite (new staff/guardian): create/activate
+   *  the account + sign in, then route a guardian into onboarding for their child. */
+  acceptPasswordInvite: (token: string, password: string) => Promise<AcceptInviteResult>;
   /** Tutor key for the next TutorStage open (set when a learner taps a tutor). */
   stageTutor: string;
   setStageTutor: (t: string) => void;
@@ -86,6 +89,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
   const logout = React.useCallback(() => { void authSignOut(); resetPushRegistration(); setCurrentUser(null); setAuthRole(null); setScreen("home"); }, []);
 
+  const acceptPasswordInvite = React.useCallback(async (token: string, password: string) => {
+    const r = await authAcceptInvite(token, password);
+    if (r.ok) {
+      setPendingInviteToken(null);
+      setCurrentUser(r.user);
+      setAuthRole(r.user.role);
+      // Guardian onboarding hand-off → assessment + baseline for their child;
+      // everyone else lands on their role home.
+      if (r.onboarding?.learnerId) {
+        setDetail({ kind: "learner", id: r.onboarding.learnerId, title: r.onboarding.learnerName ?? "your child" });
+        setScreen("onboarding");
+      } else {
+        setScreen("home");
+      }
+    }
+    return r;
+  }, []);
+
   const availableRoles = React.useMemo<Role[]>(
     () => currentUser?.availableRoles ?? (authRole ? [authRole] : []),
     [currentUser, authRole],
@@ -97,8 +118,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [authRole, availableRoles]);
 
   const value = React.useMemo<AppState>(
-    () => ({ authRole, currentUser, signIn, login, loginLearner, signInLearner, logout, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, detail, setDetail, pendingInviteToken, setPendingInviteToken, stageTutor, setStageTutor, scenario, setScenario }),
-    [authRole, currentUser, signIn, login, loginLearner, signInLearner, logout, availableRoles, switchRole, screen, detail, pendingInviteToken, stageTutor, scenario],
+    () => ({ authRole, currentUser, signIn, login, loginLearner, signInLearner, logout, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, detail, setDetail, pendingInviteToken, setPendingInviteToken, acceptPasswordInvite, stageTutor, setStageTutor, scenario, setScenario }),
+    [authRole, currentUser, signIn, login, loginLearner, signInLearner, logout, availableRoles, switchRole, screen, detail, pendingInviteToken, acceptPasswordInvite, stageTutor, scenario],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

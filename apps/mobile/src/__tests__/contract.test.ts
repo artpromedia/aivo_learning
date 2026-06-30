@@ -64,6 +64,22 @@ test("role switching uses the active-role header the server enforces (ADR 0020)"
   assert.match(sec, /x-aivo-active-role/);
 });
 
+test("password-based invite acceptance (new staff/guardian onboarding) is wired", () => {
+  const auth = read("apps/mobile/src/auth.ts");
+  // Mobile reaches the identity invite endpoints through the BFF, no prior session.
+  assert.match(auth, /previewInvite/);
+  assert.match(auth, /acceptInviteWithPassword/);
+  assert.match(auth, /\/api\/bff\/identity\/api\/auth\/accept-invite/);
+  const welcome = read("apps/mobile/src/screens/WelcomeAccept.tsx");
+  assert.match(welcome, /acceptPasswordInvite/);
+  const login = read("apps/mobile/src/screens/Login.tsx");
+  assert.match(login, /WelcomeAccept/);
+  assert.match(login, /previewInvite/);
+  // Guardian hand-off routes into onboarding (assessment) for the provisioned child.
+  const ctx = read("apps/mobile/src/AppContext.tsx");
+  assert.match(ctx, /onboarding\?\.learnerId/);
+});
+
 test("deep-link + provisioning glue is wired to the shared layer", () => {
   const app = read("apps/mobile/App.tsx");
   assert.match(app, /parseDeepLink/);

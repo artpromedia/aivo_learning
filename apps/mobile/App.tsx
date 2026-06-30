@@ -163,7 +163,7 @@ function RoleSwitcher() {
 
 /** Adult roles — professional dashboard baseline (header + content), gated to the signed-in role. */
 function AdultApp({ tablet }: { tablet: boolean }) {
-  const { role, screen, logout, setScreen, setDetail, pendingInviteToken, setPendingInviteToken } = useApp();
+  const { role, screen, logout, setScreen, detail, setDetail, pendingInviteToken, setPendingInviteToken } = useApp();
   const [menu, setMenu] = React.useState(false);
   const nav = navFor(role);
 
@@ -186,7 +186,14 @@ function AdultApp({ tablet }: { tablet: boolean }) {
   // Focused full-screen flows (own chrome, no dashboard header/tabs/scroll wrapper).
   if (screen === "assessment") return <Assessment />;
   if (role === "parent" && screen === "onboarding") {
-    return <Onboarding onDone={() => setScreen("home")} onCancel={() => setScreen("home")} />;
+    return (
+      <Onboarding
+        onDone={() => setScreen("home")}
+        onCancel={() => setScreen("home")}
+        initialLearnerId={detail?.kind === "learner" ? detail.id : undefined}
+        initialName={detail?.kind === "learner" ? detail.title : undefined}
+      />
+    );
   }
   const body =
     screen === "learner-detail" ? <LearnerDetail tablet={tablet} /> :

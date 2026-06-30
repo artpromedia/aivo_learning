@@ -198,6 +198,85 @@ export async function pinLogin(parentId: string, learnerId: string, pin: string)
   return { ok: true, user };
 }
 
+export interface InvitePreview {
+  email: string;
+  name: string | null;
+  role: string;
+  schoolName: string | null;
+  districtName: string | null;
+}
+export type PreviewResult = { ok: true; invite: InvitePreview } | { ok: false; status: number; message: string };
+
+/** Preview a password-based identity invite (staff or school/NGO-provisioned
+ *  guardian) by token — via the BFF, no prior session needed. */
+export async function previewInvite(token: string): Promise<PreviewResult> {
+  let res: Response;
+  try {
+    res = await fetch(apiUrl(`/api/bff/identity/api/auth/invite/${encodeURIComponent(token)}`), {
+      headers: { accept: "application/json" },
+    });
+  } catch {
+    return { ok: false, status: 0, message: "Network error — check your connection." };
+  }
+  const body = (await res.json().catch(() => null)) as { invite?: InvitePreview; error?: string } | null;
+  if (!res.ok || !body?.invite) {
+    return { ok: false, status: res.status, message: body?.error ?? "This invitation link is invalid." };
+  }
+  return { ok: true, invite: body.invite };
+}
+
+export type AcceptInviteResult =
+  | { ok: true; user: AuthUser; onboarding?: { learnerId: string; next: string; learnerName?: string } }
+  | { ok: false; status: number; message: string };
+
+/** Accept a password-based identity invite: creates/activates the account, sets
+ *  the password, and establishes the mobile session (mirrors signIn). Returns the
+ *  guardian onboarding hand-off when the invite was bound to a learner. */
+export async function acceptInviteWithPassword(token: string, password: string): Promise<AcceptInviteResult> {
+  let res: Response;
+  try {
+    res = await fetch(apiUrl("/api/bff/identity/api/auth/accept-invite"), {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ token, password }),
+    });
+  } catch {
+    return { ok: false, status: 0, message: "Network error — check your connection." };
+  }
+  const body = (await res.json().catch(() => null)) as
+    | { ok?: boolean; accessToken?: string; user?: { id: string; email: string; name?: string; role: string; tenantId: string }; onboarding?: { learnerId: string; next: string; learnerName?: string }; error?: string }
+    | null;
+  if (!res.ok || !body?.accessToken || !body.user) {
+    const message =
+      res.status === 409 ? "An account already exists for this email. Sign in instead."
+      : res.status === 410 ? "This invitation has expired. Ask your administrator to resend it."
+      : body?.error ?? "Couldn't accept this invitation.";
+    return { ok: false, status: res.status, message };
+  }
+  accessToken = body.accessToken;
+  const available = decodeAvailableRoles(body.accessToken);
+  const role = body.user.role.toLowerCase() as Role;
+  activeRole = role;
+  const user: AuthUser = {
+    userId: body.user.id,
+    role,
+    tenantId: body.user.tenantId,
+    name: body.user.name,
+    firstName: body.user.name ? body.user.name.trim().split(/\s+/)[0] : undefined,
+    availableRoles: available.length > 0 ? available : [role],
+  };
+  try {
+    await Promise.all([
+      SecureStore.setItemAsync(TOKEN_KEY, accessToken),
+      SecureStore.setItemAsync(USER_KEY, JSON.stringify(user)),
+      SecureStore.setItemAsync(ACTIVE_ROLE_KEY, role),
+    ]);
+  } catch {
+    /* keep in memory for this session */
+  }
+  return { ok: true, user, onboarding: body.onboarding };
+}
+
 /** Clear the session token from memory + secure storage. */
 export async function signOut(): Promise<void> {
   accessToken = null;

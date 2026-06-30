@@ -64,6 +64,33 @@ invitations, curriculum and audit are identical. See
    assessment summaries via `LearnerDetail`.
 3. **Gaps**: session-notes write (P1), invite collaborators (P1), access view.
 
+## Onboarding (new-account acceptance)
+
+Two acceptance surfaces on mobile, mirroring web:
+
+- **Password-based (new account)** — staff and school/NGO-provisioned **guardians**
+  who have no account. The deep link / Login probes `previewInvite` (BFF →
+  identity); a recognised token shows `WelcomeAccept` (set password →
+  `acceptInviteWithPassword` → session established). A **guardian** is then routed
+  into `Onboarding` for their provisioned child starting at the **assessment**
+  phase (`AppContext.acceptPasswordInvite` → screen `onboarding` with the learner
+  in `detail`); staff land on their role home.
+- **Collaboration (existing account)** — an already-signed-in caregiver/teacher/
+  therapist accepts via `AcceptInvite` (matches their verified email), then runs
+  the shared assessment.
+
+Parent onboarding on mobile: `Onboarding` = add learner → **assessment**
+(`AssessmentForm`, the shared `@/lib/assessment/instrument`) → brain review +
+approve → PIN.
+
+> **Known gap (tracked):** the learner **baseline / discovery quiz** step that
+> web runs between the assessment and brain review (`/onboarding/baseline-adaptive`)
+> is **not** yet on mobile — the adaptive baseline is a web server-action surface
+> not exposed in the shared `@/lib/api` client, so a faithful port needs that API
+> surfaced first (rather than fabricating a quiz). Mobile-onboarded learners
+> otherwise complete assessment → brain → PIN; they show as "pending baseline" on
+> web until the baseline is run.
+
 ## Invitation directions (parity with web)
 
 Parent→teacher/therapist/caregiver, teacher→parent/caregiver/therapist,

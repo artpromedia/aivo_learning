@@ -26,12 +26,14 @@ type Phase = "addLearner" | "assessment" | "review" | "pin";
  * stage PIN. Requires an authenticated parent session (token); there is no mock
  * fallback — a 401/echo surfaces as an error rather than fake success.
  */
-export function Onboarding({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
-  const [phase, setPhase] = React.useState<Phase>("addLearner");
-  const [name, setName] = React.useState("");
+export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: { onDone: () => void; onCancel: () => void; initialLearnerId?: string; initialName?: string }) {
+  // When a guardian arrives from an accepted invite, the learner is already
+  // provisioned — skip "add learner" and start at the shared assessment.
+  const [phase, setPhase] = React.useState<Phase>(initialLearnerId ? "assessment" : "addLearner");
+  const [name, setName] = React.useState(initialName ?? "");
   const [grade, setGrade] = React.useState<string | null>(null);
   const [iep, setIep] = React.useState<string | null>(null);
-  const [learnerId, setLearnerId] = React.useState<string>("");
+  const [learnerId, setLearnerId] = React.useState<string>(initialLearnerId ?? "");
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState(false);
   const who = name.trim() || "your learner";
