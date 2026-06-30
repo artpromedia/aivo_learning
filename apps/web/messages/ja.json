@@ -3149,14 +3149,82 @@
         "overrideZip": "郵便番号（任意）",
         "overrideDistrictId": "学区 ID（任意）",
         "overrideSaved": "カリキュラムを更新しました。",
-        "overrideFailed": "カリキュラムを更新できませんでした。場所を確認して再試行してください。"
+        "overrideFailed": "カリキュラムを更新できませんでした。場所を確認して再試行してください。",
+        "settingsSectionProfile": "学区プロフィール",
+        "settingsSectionOrgSystem": "組織システム",
+        "settingsSectionCurriculum": "カリキュラムポリシー",
+        "settingsSectionProvisioning": "プロビジョニングポリシー",
+        "settingsSectionLicense": "使用状況とライセンス",
+        "settingsOrgType": "組織の種類",
+        "settingsStatus": "ステータス",
+        "settingsLocation": "所在地",
+        "settingsCreated": "作成日",
+        "settingsNotSet": "未設定",
+        "settingsPlatformDefault": "プラットフォームの既定値",
+        "settingsConfigured": "設定済み",
+        "settingsManaged": "プラットフォーム管理者が管理",
+        "settingsNotConfigured": "未設定です",
+        "settingsCurriculumMode": "割り当てモード",
+        "settingsCurriculumDefault": "既定のカリキュラム",
+        "settingsCurriculumSchoolOverrides": "学校単位の上書き",
+        "settingsCurriculumManualOverrides": "手動の上書き",
+        "settingsCurriculumUnmapped": "未マッピングの学習者の扱い",
+        "settingsSsoProvider": "プロバイダー",
+        "settingsBrandingDisplayName": "表示名",
+        "settingsBrandingColor": "メインカラー",
+        "settingsBrandingLogo": "ロゴ",
+        "settingsBrandingCustom": "カスタム",
+        "settingsBrandingDefault": "AIVO の既定値",
+        "settingsFeaturesEmpty": "上書きなし — プラットフォームの既定値を使用しています。",
+        "settingsProvDistrict": "学区による学習者プロビジョニング",
+        "settingsProvSchool": "学校による学習者プロビジョニング",
+        "settingsProvTeacher": "教師による学習者プロビジョニング",
+        "settingsProvBulk": "一括インポート",
+        "settingsProvParent": "保護者の連携が必要",
+        "settingsLicensePlan": "プラン",
+        "settingsLicenseTier": "ライセンスティア",
+        "settingsSeatsTotal": "割り当て席数",
+        "settingsSeatsUsed": "使用中の席数",
+        "settingsSeatsRemaining": "残りの席数",
+        "settingsSeatsUtilization": "席数の利用率",
+        "settingsLicenseRenews": "更新日",
+        "settingsYes": "はい",
+        "settingsNo": "いいえ",
+        "settingsEnabled": "有効",
+        "settingsDisabled": "無効"
       }
+    },
+    "accountMenu": {
+      "aria": "アカウントとワークスペースのメニュー",
+      "profile": "プロフィール",
+      "workspaceLabel": "現在のワークスペース",
+      "workspaceFallback": "ワークスペース",
+      "switchLabel": "ワークスペースを切り替える",
+      "switchFailed": "ワークスペースを切り替えられませんでした"
+    },
+    "settings": {
+      "orgTitle": "組織",
+      "orgSubDistrict": "学区プロフィール、カリキュラムポリシー、ブランディング、SSO、機能設定。",
+      "orgLinkDistrict": "学区設定を開く",
+      "orgManagedBySchool": "組織とセキュリティのポリシーは学区管理者によって管理されます。"
     }
   },
   "mobile": {
     "nav": {
       "access": "アクセス",
       "assignments": "課題"
+    }
+  },
+  "homeworkHelper": {
+    "locked": {
+      "title": "おとなのひとにロックを解除してもらおう",
+      "body": "この教科の宿題サポートには専用のチューターが必要です。おとなのひとにお知らせできます！",
+      "ask": "保護者にアップグレードをお願いする",
+      "asking": "お願いしています…",
+      "sentTitle": "おとなのひとにお知らせしました！",
+      "sentBody": "おとなのひとにメッセージを送りました。あなたのためにこのチューターを追加できます。きいてくれてえらいね！",
+      "ok": "OK",
+      "notNow": "今はしない"
     }
   }
 }

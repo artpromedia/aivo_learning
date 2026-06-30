@@ -3149,14 +3149,82 @@
         "overrideZip": "ज़िप / पिन कोड (वैकल्पिक)",
         "overrideDistrictId": "ज़िला आईडी (वैकल्पिक)",
         "overrideSaved": "पाठ्यक्रम अपडेट किया गया।",
-        "overrideFailed": "पाठ्यक्रम अपडेट नहीं हो सका — स्थान जाँचें और पुनः प्रयास करें।"
+        "overrideFailed": "पाठ्यक्रम अपडेट नहीं हो सका — स्थान जाँचें और पुनः प्रयास करें।",
+        "settingsSectionProfile": "ज़िला प्रोफ़ाइल",
+        "settingsSectionOrgSystem": "संगठन प्रणाली",
+        "settingsSectionCurriculum": "पाठ्यक्रम नीति",
+        "settingsSectionProvisioning": "प्रावधान नीति",
+        "settingsSectionLicense": "उपयोग और लाइसेंस",
+        "settingsOrgType": "संगठन का प्रकार",
+        "settingsStatus": "स्थिति",
+        "settingsLocation": "स्थान",
+        "settingsCreated": "बनाया गया",
+        "settingsNotSet": "सेट नहीं",
+        "settingsPlatformDefault": "प्लेटफ़ॉर्म डिफ़ॉल्ट",
+        "settingsConfigured": "कॉन्फ़िगर किया गया",
+        "settingsManaged": "प्लेटफ़ॉर्म एडमिन द्वारा प्रबंधित",
+        "settingsNotConfigured": "कॉन्फ़िगर नहीं",
+        "settingsCurriculumMode": "असाइनमेंट मोड",
+        "settingsCurriculumDefault": "डिफ़ॉल्ट पाठ्यक्रम",
+        "settingsCurriculumSchoolOverrides": "स्कूल ओवरराइड",
+        "settingsCurriculumManualOverrides": "मैनुअल ओवरराइड",
+        "settingsCurriculumUnmapped": "बिना-मैप किए शिक्षार्थी का व्यवहार",
+        "settingsSsoProvider": "प्रदाता",
+        "settingsBrandingDisplayName": "प्रदर्शित नाम",
+        "settingsBrandingColor": "मुख्य रंग",
+        "settingsBrandingLogo": "लोगो",
+        "settingsBrandingCustom": "कस्टम",
+        "settingsBrandingDefault": "AIVO डिफ़ॉल्ट",
+        "settingsFeaturesEmpty": "कोई ओवरराइड नहीं — प्लेटफ़ॉर्म डिफ़ॉल्ट का उपयोग।",
+        "settingsProvDistrict": "ज़िला शिक्षार्थी प्रावधान",
+        "settingsProvSchool": "स्कूल शिक्षार्थी प्रावधान",
+        "settingsProvTeacher": "शिक्षक शिक्षार्थी प्रावधान",
+        "settingsProvBulk": "बल्क इम्पोर्ट",
+        "settingsProvParent": "अभिभावक कनेक्शन आवश्यक",
+        "settingsLicensePlan": "योजना",
+        "settingsLicenseTier": "लाइसेंस स्तर",
+        "settingsSeatsTotal": "आवंटित सीटें",
+        "settingsSeatsUsed": "उपयोग की गई सीटें",
+        "settingsSeatsRemaining": "शेष सीटें",
+        "settingsSeatsUtilization": "सीट उपयोग",
+        "settingsLicenseRenews": "नवीनीकरण",
+        "settingsYes": "हाँ",
+        "settingsNo": "नहीं",
+        "settingsEnabled": "सक्षम",
+        "settingsDisabled": "अक्षम"
       }
+    },
+    "accountMenu": {
+      "aria": "खाता और कार्यस्थान मेन्यू",
+      "profile": "आपकी प्रोफ़ाइल",
+      "workspaceLabel": "वर्तमान कार्यस्थान",
+      "workspaceFallback": "आपका कार्यस्थान",
+      "switchLabel": "कार्यस्थान बदलें",
+      "switchFailed": "कार्यस्थान नहीं बदला जा सका"
+    },
+    "settings": {
+      "orgTitle": "संगठन",
+      "orgSubDistrict": "ज़िला प्रोफ़ाइल, पाठ्यक्रम नीति, ब्रांडिंग, SSO और सुविधा सेटिंग्स।",
+      "orgLinkDistrict": "ज़िला सेटिंग्स खोलें",
+      "orgManagedBySchool": "संगठन और सुरक्षा नीतियाँ आपके ज़िला प्रशासक द्वारा प्रबंधित की जाती हैं।"
     }
   },
   "mobile": {
     "nav": {
-      "access": "पहुँच",
+      "access": "एक्सेस",
       "assignments": "असाइनमेंट"
+    }
+  },
+  "homeworkHelper": {
+    "locked": {
+      "title": "किसी बड़े से इसे अनलॉक करने को कहो",
+      "body": "इस विषय की होमवर्क मदद के लिए इसका ट्यूटर चाहिए। हम तुम्हारे बड़े को बता सकते हैं!",
+      "ask": "मेरे माता-पिता से अपग्रेड के लिए कहें",
+      "asking": "पूछ रहे हैं…",
+      "sentTitle": "हमने तुम्हारे बड़े को बता दिया!",
+      "sentBody": "हमने तुम्हारे बड़े को एक नोट भेजा है। वे तुम्हारे लिए यह ट्यूटर जोड़ सकते हैं। पूछने के लिए शाबाश!",
+      "ok": "ठीक है",
+      "notNow": "अभी नहीं"
     }
   }
 }

@@ -1,0 +1,2261 @@
+{
+  "generated": "from .sweep/findings-*.json (pnpm release:gate)",
+  "sweep_date": "2026-06-30",
+  "byGate": {
+    "admin-separation": {
+      "total": 0,
+      "P0": 0
+    },
+    "check-audit-trail": {
+      "total": 97,
+      "p0": 0,
+      "p1": 0,
+      "p2": 97,
+      "p3": 0
+    },
+    "check-backend-parity": {
+      "total": 0,
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0
+    },
+    "check-billing-audit": {
+      "total": 0,
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0
+    },
+    "check-clicks-audit": {
+      "total": 0,
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0
+    },
+    "check-feature-flag-audit": {
+      "total": 19,
+      "p0": 0,
+      "p1": 0,
+      "p2": 13,
+      "p3": 6
+    },
+    "check-forms-audit": {
+      "total": 3,
+      "p0": 0,
+      "p1": 0,
+      "p2": 3,
+      "p3": 0
+    },
+    "check-lessonrun-audit": {
+      "total": 0,
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0
+    },
+    "check-mobile-audit": {
+      "total": 1,
+      "p0": 0,
+      "p1": 0,
+      "p2": 1,
+      "p3": 0
+    },
+    "check-mobile-parity-strict": {
+      "total": 132,
+      "p0": 0,
+      "p1": 0,
+      "p2": 132,
+      "p3": 0
+    },
+    "check-mobile-role-audit": {
+      "total": 0,
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0
+    },
+    "check-no-coming-soon": {
+      "total": 1,
+      "p0": 0,
+      "p1": 0,
+      "p2": 1,
+      "p3": 0
+    },
+    "check-onboarding-audit": {
+      "total": 1,
+      "p0": 0,
+      "p1": 0,
+      "p2": 1,
+      "p3": 0
+    },
+    "check-prod-no-demo": {
+      "total": 7,
+      "p0": 0,
+      "p1": 0,
+      "p2": 7,
+      "p3": 0
+    },
+    "check-route-audit": {
+      "total": 0,
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0
+    },
+    "check-comms-audit": {
+      "total": 0,
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0
+    },
+    "i18n-audit": {
+      "total": 26,
+      "p0": 0,
+      "p1": 0,
+      "p2": 26,
+      "p3": 0
+    },
+    "check-persistence-stubs": {
+      "total": 3,
+      "p0": 0,
+      "p1": 0,
+      "p2": 3,
+      "p3": 0
+    },
+    "check-prod-gaps": {
+      "total": 8,
+      "p0": 0,
+      "p1": 0,
+      "p2": 8,
+      "p3": 0
+    },
+    "check-prod-surface-contract": {
+      "total": 0,
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0
+    },
+    "check-rbac-audit": {
+      "total": 0,
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0
+    },
+    "check-rostering-audit": {
+      "total": 0,
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0
+    },
+    "check-ux-parity": {
+      "total": 0,
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0
+    }
+  },
+  "findings": [
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "apps/web/src/app/api/assessments/[learnerId]/[section]/route.ts",
+      "line": 17,
+      "message": "PATCH /api/assessments/:learnerId/:section mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "apps/web/src/app/api/auth/login/route.ts",
+      "line": 13,
+      "message": "POST /api/auth/login mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "apps/web/src/app/api/auth/register/route.ts",
+      "line": 15,
+      "message": "POST /api/auth/register mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "apps/web/src/app/api/auth/reset-password/route.ts",
+      "line": 11,
+      "message": "POST /api/auth/reset-password mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "apps/web/src/app/api/auth/token/route.ts",
+      "line": 17,
+      "message": "POST /api/auth/token mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "apps/web/src/app/api/auth/verify-email/route.ts",
+      "line": 11,
+      "message": "POST /api/auth/verify-email mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "apps/web/src/app/api/brain/[learnerId]/turn/route.ts",
+      "line": 23,
+      "message": "POST /api/brain/:learnerId/turn mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "apps/web/src/app/api/marketing/contact/route.ts",
+      "line": 35,
+      "message": "POST /api/marketing/contact mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "apps/web/src/app/api/marketing/newsletter/route.ts",
+      "line": 36,
+      "message": "POST /api/marketing/newsletter mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/admin-svc/src/routes/moderation.ts",
+      "line": 42,
+      "message": "POST /api/admin-svc/internal/moderation mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/admin-svc/src/routes/moderation.ts",
+      "line": 121,
+      "message": "PATCH /api/admin-svc/moderation/:id mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/assessment-svc/src/routes/accessibility-preferences.ts",
+      "line": 90,
+      "message": "POST /api/assessments/accessibility-preferences mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/assessment-svc/src/routes/assessments.ts",
+      "line": 41,
+      "message": "POST /api/assessments mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/assessment-svc/src/routes/assessments.ts",
+      "line": 90,
+      "message": "POST /api/assessments/:id/responses mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/assessment-svc/src/routes/assessments.ts",
+      "line": 133,
+      "message": "POST /api/assessments/:id/complete mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/assessment-svc/src/routes/iep-updates.ts",
+      "line": 1280,
+      "message": "POST /api/iep/internal/run-review-reminders mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/assessment-svc/src/routes/iep.ts",
+      "line": 161,
+      "message": "POST /api/iep/upload mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/assessment-svc/src/routes/iep.ts",
+      "line": 256,
+      "message": "POST /api/iep/parse mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/assessment-svc/src/routes/iep.ts",
+      "line": 534,
+      "message": "POST /api/iep/upload-pdf mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/assessment-svc/src/routes/learner-baseline.ts",
+      "line": 618,
+      "message": "POST /api/assessments/learner/discovery/:learnerId/chapter mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/assessment-svc/src/routes/learner-baseline.ts",
+      "line": 812,
+      "message": "POST /api/assessments/learner/discovery/:learnerId/complete mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/assessment-svc/src/routes/learner-baseline.ts",
+      "line": 1304,
+      "message": "POST /api/ai/generate-baseline mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/assessment-svc/src/routes/learner-profile.ts",
+      "line": 128,
+      "message": "POST /api/assessments/adaptive-baseline/:learnerId/start mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/assessment-svc/src/routes/learner-profile.ts",
+      "line": 210,
+      "message": "POST /api/assessments/adaptive-baseline/:learnerId/respond mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/assessment-svc/src/routes/learner-profile.ts",
+      "line": 305,
+      "message": "POST /api/assessments/adaptive-baseline/:learnerId/finalize mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/assessment-svc/src/routes/sensory-profile.ts",
+      "line": 70,
+      "message": "POST /api/assessments/sensory-profile mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/assessment-svc/src/routes/teacher-assessment.ts",
+      "line": 146,
+      "message": "POST /api/assessments/teacher mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/assessment-svc/src/routes/therapist-assessment.ts",
+      "line": 150,
+      "message": "POST /api/assessments/therapist mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/audit-svc/src/routes/audit-events.ts",
+      "line": 40,
+      "message": "POST /api/audit-events mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/audit-svc/src/routes/events.ts",
+      "line": 88,
+      "message": "POST /events mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/comms-svc/src/routes/billing-notifications.ts",
+      "line": 63,
+      "message": "POST /api/comms/internal/billing-notification mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/comms-svc/src/routes/messages.ts",
+      "line": 130,
+      "message": "POST /api/comms/threads mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/comms-svc/src/routes/messages.ts",
+      "line": 221,
+      "message": "POST /api/comms/threads/:threadId/messages mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/comms-svc/src/routes/messages.ts",
+      "line": 282,
+      "message": "POST /api/comms/threads/:threadId/read mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/comms-svc/src/routes/notifications.ts",
+      "line": 425,
+      "message": "POST /api/comms/devices mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/comms-svc/src/routes/notifications.ts",
+      "line": 438,
+      "message": "DELETE /api/comms/devices/:token mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/comms-svc/src/routes/notifications.ts",
+      "line": 600,
+      "message": "POST /api/comms/internal/in-app-notify mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/comms-svc/src/routes/notifications.ts",
+      "line": 786,
+      "message": "POST /api/comms/in-app-notifications/mark-read mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/comms-svc/src/routes/notifications.ts",
+      "line": 852,
+      "message": "POST /api/comms/notifications/:id/read mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/comms-svc/src/routes/notifications.ts",
+      "line": 1864,
+      "message": "POST /api/comms/internal/admin-alert mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/comms-svc/src/routes/notifications.ts",
+      "line": 1941,
+      "message": "POST /api/comms/internal/speech-buddy-safety mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/comms-svc/src/routes/notifications.ts",
+      "line": 2055,
+      "message": "POST /api/comms/internal/billing-alert mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/family-svc/src/routes/aivo-context.ts",
+      "line": 62,
+      "message": "POST /api/family/aivo-context mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/family-svc/src/routes/aivo-context.ts",
+      "line": 90,
+      "message": "POST /api/family/change-request mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/family-svc/src/routes/family-calendar-tutors.ts",
+      "line": 105,
+      "message": "POST /api/family/calendar mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/family-svc/src/routes/speech-buddy-consent.ts",
+      "line": 182,
+      "message": "POST /api/family/internal/speech-buddy/consent/verify mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/family-svc/src/routes/teacher.ts",
+      "line": 287,
+      "message": "POST /api/family/teacher/syllabus mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/family-svc/src/routes/test-helpers.ts",
+      "line": 46,
+      "message": "POST /api/__test__/seed-team-fixture mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/family-svc/src/routes/therapist.ts",
+      "line": 118,
+      "message": "POST /api/family/iep/:learnerId/contribute mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/family-svc/src/routes/whats-working.ts",
+      "line": 138,
+      "message": "POST /api/family/whats-working/:learnerId mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/homework-svc/src/routes/uploads.ts",
+      "line": 19,
+      "message": "POST /api/homework-sessions/:id/upload mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/homework-svc/src/routes/uploads.ts",
+      "line": 44,
+      "message": "POST /api/homework-sessions/:id/extract mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/identity-svc/src/routes/auth.ts",
+      "line": 947,
+      "message": "POST /api/auth/admin-sso-exchange mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/identity-svc/src/routes/auth.ts",
+      "line": 1516,
+      "message": "POST /api/auth/internal/learner-pin-import mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/identity-svc/src/routes/auth.ts",
+      "line": 1635,
+      "message": "PUT /api/auth/session/heartbeat mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/identity-svc/src/routes/avatars.ts",
+      "line": 53,
+      "message": "POST /api/users/me/avatar mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/identity-svc/src/routes/avatars.ts",
+      "line": 132,
+      "message": "DELETE /api/users/me/avatar mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/identity-svc/src/routes/internal-roster.ts",
+      "line": 48,
+      "message": "POST /internal/roster/users/upsert mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/identity-svc/src/routes/internal-roster.ts",
+      "line": 109,
+      "message": "POST /internal/roster/users/deactivate mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/identity-svc/src/routes/pilots.ts",
+      "line": 62,
+      "message": "POST /api/admin/pilots mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/identity-svc/src/routes/sso.ts",
+      "line": 99,
+      "message": "POST /api/auth/discover mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/identity-svc/src/routes/users.ts",
+      "line": 146,
+      "message": "PATCH /api/users/me/timezone mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/integration-svc/src/routes/connectors.ts",
+      "line": 198,
+      "message": "POST /api/integrations/waitlist mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/integration-svc/src/routes/lti.ts",
+      "line": 147,
+      "message": "POST /api/lti/validate mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/integration-svc/src/routes/lti.ts",
+      "line": 298,
+      "message": "DELETE /api/lti/platforms/:id mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/integration-svc/src/routes/lti.ts",
+      "line": 330,
+      "message": "POST /api/lti/launch mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/integration-svc/src/routes/lti.ts",
+      "line": 460,
+      "message": "POST /api/lti/ags/score mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/integration-svc/src/routes/sis.ts",
+      "line": 13,
+      "message": "POST /api/sis/import-export mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/learning-svc/src/routes/assignments.ts",
+      "line": 59,
+      "message": "POST /api/learning/assignments mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/learning-svc/src/routes/progress.ts",
+      "line": 74,
+      "message": "POST /api/learning/progress/:learnerId/probe mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/learning-svc/src/routes/surfaces.ts",
+      "line": 47,
+      "message": "POST /api/learning/surfaces/:learnerId mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/learning-svc/src/routes/usage.ts",
+      "line": 54,
+      "message": "POST /api/learning/sessions/authorize mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/learning-svc/src/routes/usage.ts",
+      "line": 121,
+      "message": "POST /api/learning/usage/heartbeat mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/learning-svc/src/routes/usage.ts",
+      "line": 152,
+      "message": "POST /api/learning/usage/complete mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/math-recognizer-svc/src/routes/recognize.ts",
+      "line": 9,
+      "message": "POST /api/math-recognizer/recognize mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/problem-session-svc/src/routes/events.ts",
+      "line": 19,
+      "message": "POST /api/problem-sessions/:id/events mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/problem-session-svc/src/routes/sessions.ts",
+      "line": 52,
+      "message": "POST /api/problem-sessions mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/recommendation-svc/src/routes/candidates.ts",
+      "line": 29,
+      "message": "POST /api/recommendations/candidates mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/recommendation-svc/src/routes/propose.ts",
+      "line": 65,
+      "message": "POST /api/recommendations/propose mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/science-solver-svc/src/routes/analyze.ts",
+      "line": 9,
+      "message": "POST /api/science-solver/analyze mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/speech-eval-svc/src/routes/evaluate.ts",
+      "line": 95,
+      "message": "POST /api/speech-eval/evaluate mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/status-page-svc/src/routes/status.ts",
+      "line": 256,
+      "message": "POST /api/status/incidents mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/status-page-svc/src/routes/subscribers.ts",
+      "line": 54,
+      "message": "DELETE ${base}/:id mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/subject-brain-svc/src/routes/subject-context.ts",
+      "line": 7,
+      "message": "POST /api/subject-brain/context mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/tutor-svc/src/routes/agentSession.ts",
+      "line": 498,
+      "message": "POST /api/tutor/agent/session/:sessionId/turn mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/tutor-svc/src/routes/agentSession.ts",
+      "line": 665,
+      "message": "DELETE /api/tutor/agent/memories/:learnerId/:memoryId mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/tutor-svc/src/routes/ef.ts",
+      "line": 321,
+      "message": "POST /api/ef/session-outcome mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/tutor-svc/src/routes/recommendationCandidates.ts",
+      "line": 44,
+      "message": "POST /api/tutor/recommendation-candidates mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/tutor-svc/src/routes/speechBuddy.ts",
+      "line": 124,
+      "message": "POST /speech-buddy/sessions mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/tutor-svc/src/routes/speechBuddy.ts",
+      "line": 173,
+      "message": "POST /speech-buddy/sessions/:id/turn mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/tutor-svc/src/routes/speechBuddy.ts",
+      "line": 204,
+      "message": "POST /speech-buddy/sessions/:id/end mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/tutor-svc/src/routes/store.ts",
+      "line": 120,
+      "message": "POST /api/tutors/subscribe mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/tutor-svc/src/routes/store.ts",
+      "line": 186,
+      "message": "POST /api/tutors/subscribe-bundle mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/tutor-svc/src/routes/store.ts",
+      "line": 252,
+      "message": "POST /api/tutors/unsubscribe mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/tutor-svc/src/routes/surfaceSubmit.ts",
+      "line": 45,
+      "message": "POST /api/tutor/surface-submit mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/tutor-svc/src/routes/tutorSession.ts",
+      "line": 156,
+      "message": "POST /api/tutors/:tutorKey/plan mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-audit-trail",
+      "severity": "P2",
+      "file": "services/tutor-svc/src/routes/tutorSurface.ts",
+      "line": 41,
+      "message": "POST /api/tutor/:tutorKey/surface-beats mutates state but emits no audit event"
+    },
+    {
+      "gate": "check-feature-flag-audit",
+      "severity": "P2",
+      "file": "packages/feature-flags/src/enterprise-flags.ts",
+      "line": 0,
+      "message": "flag \"dataGovernanceCenter\" has defaultValue: false in the manifest but the production k8s configmap sets AIVO_FEATURE_DATA_GOVERNANCE_CENTER=\"true\"; environments without the configmap will silently lock out a shipped feature"
+    },
+    {
+      "gate": "check-feature-flag-audit",
+      "severity": "P2",
+      "file": "packages/feature-flags/src/enterprise-flags.ts",
+      "line": 0,
+      "message": "flag \"responsibleAiGuardrails\" has defaultValue: false in the manifest but the production k8s configmap sets AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS=\"true\"; environments without the configmap will silently lock out a shipped feature"
+    },
+    {
+      "gate": "check-feature-flag-audit",
+      "severity": "P2",
+      "file": "packages/feature-flags/src/enterprise-flags.ts",
+      "line": 0,
+      "message": "flag \"advancedContentGenerators\" has defaultValue: false in the manifest but the production k8s configmap sets AIVO_FEATURE_ADVANCED_CONTENT_GENERATORS=\"true\"; environments without the configmap will silently lock out a shipped feature"
+    },
+    {
+      "gate": "check-feature-flag-audit",
+      "severity": "P2",
+      "file": "services/audit-svc/package.json",
+      "line": 29,
+      "message": "package.json declares @aivo/feature-flags as a dependency but no src/** file imports it — dead dep, planned flag check forgotten"
+    },
+    {
+      "gate": "check-feature-flag-audit",
+      "severity": "P2",
+      "file": "services/data-governance-svc/package.json",
+      "line": 26,
+      "message": "package.json declares @aivo/feature-flags as a dependency but no src/** file imports it — dead dep, planned flag check forgotten"
+    },
+    {
+      "gate": "check-feature-flag-audit",
+      "severity": "P2",
+      "file": "services/homework-svc/package.json",
+      "line": 24,
+      "message": "package.json declares @aivo/feature-flags as a dependency but no src/** file imports it — dead dep, planned flag check forgotten"
+    },
+    {
+      "gate": "check-feature-flag-audit",
+      "severity": "P2",
+      "file": "services/integration-svc/package.json",
+      "line": 17,
+      "message": "package.json declares @aivo/feature-flags as a dependency but no src/** file imports it — dead dep, planned flag check forgotten"
+    },
+    {
+      "gate": "check-feature-flag-audit",
+      "severity": "P2",
+      "file": "services/math-recognizer-svc/package.json",
+      "line": 15,
+      "message": "package.json declares @aivo/feature-flags as a dependency but no src/** file imports it — dead dep, planned flag check forgotten"
+    },
+    {
+      "gate": "check-feature-flag-audit",
+      "severity": "P2",
+      "file": "services/recommendation-svc/package.json",
+      "line": 26,
+      "message": "package.json declares @aivo/feature-flags as a dependency but no src/** file imports it — dead dep, planned flag check forgotten"
+    },
+    {
+      "gate": "check-feature-flag-audit",
+      "severity": "P2",
+      "file": "services/responsible-ai-svc/package.json",
+      "line": 24,
+      "message": "package.json declares @aivo/feature-flags as a dependency but no src/** file imports it — dead dep, planned flag check forgotten"
+    },
+    {
+      "gate": "check-feature-flag-audit",
+      "severity": "P2",
+      "file": "services/science-solver-svc/package.json",
+      "line": 15,
+      "message": "package.json declares @aivo/feature-flags as a dependency but no src/** file imports it — dead dep, planned flag check forgotten"
+    },
+    {
+      "gate": "check-feature-flag-audit",
+      "severity": "P2",
+      "file": "services/subject-brain-svc/package.json",
+      "line": 16,
+      "message": "package.json declares @aivo/feature-flags as a dependency but no src/** file imports it — dead dep, planned flag check forgotten"
+    },
+    {
+      "gate": "check-feature-flag-audit",
+      "severity": "P2",
+      "file": "services/tenant-svc/package.json",
+      "line": 18,
+      "message": "package.json declares @aivo/feature-flags as a dependency but no src/** file imports it — dead dep, planned flag check forgotten"
+    },
+    {
+      "gate": "check-forms-audit",
+      "severity": "P2",
+      "file": "apps/web/src/app/therapist/notes/page.tsx",
+      "line": 37,
+      "message": "form onSubmit calls api.* / fetch but has no try/catch and no error state update — failures are silently swallowed"
+    },
+    {
+      "gate": "check-forms-audit",
+      "severity": "P2",
+      "file": "apps/web/src/components/admin/DistrictSchoolAdmins.tsx",
+      "line": 234,
+      "message": "form onSubmit calls api.* / fetch but has no try/catch and no error state update — failures are silently swallowed"
+    },
+    {
+      "gate": "check-forms-audit",
+      "severity": "P2",
+      "file": "apps/web/src/components/admin/SchoolStaff.tsx",
+      "line": 278,
+      "message": "form onSubmit calls api.* / fetch but has no try/catch and no error state update — failures are silently swallowed"
+    },
+    {
+      "gate": "check-mobile-audit",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/TutorStage.tsx",
+      "line": 155,
+      "message": "<View> with btn-shaped style wraps an Icon but has no onPress — inert affordance (should be Pressable)"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/CaregiverExtras.tsx",
+      "line": 1,
+      "message": "web /caregiver/assignments calls api.getMasteryMap(...) for its read but the mobile screen \"CaregiverAssignments\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/CaregiverExtras.tsx",
+      "line": 1,
+      "message": "web /caregiver/assignments calls api.listSessions(...) for its read but the mobile screen \"CaregiverAssignments\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/CaregiverExtras.tsx",
+      "line": 1,
+      "message": "web /caregiver/assignments calls api.listReports(...) for its read but the mobile screen \"CaregiverAssignments\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/CaregiverExtras.tsx",
+      "line": 1,
+      "message": "web /caregiver/assignments calls api.getNotificationPreferences(...) for its read but the mobile screen \"CaregiverAssignments\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/CaregiverExtras.tsx",
+      "line": 1,
+      "message": "web /caregiver/goals calls api.getMasteryMap(...) for its read but the mobile screen \"CaregiverGoals\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/CaregiverExtras.tsx",
+      "line": 1,
+      "message": "web /caregiver/goals calls api.listSessions(...) for its read but the mobile screen \"CaregiverGoals\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/CaregiverExtras.tsx",
+      "line": 1,
+      "message": "web /caregiver/goals calls api.listReports(...) for its read but the mobile screen \"CaregiverGoals\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/CaregiverExtras.tsx",
+      "line": 1,
+      "message": "web /caregiver/goals calls api.getNotificationPreferences(...) for its read but the mobile screen \"CaregiverGoals\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/CaregiverHome.tsx",
+      "line": 1,
+      "message": "web /caregiver/learners calls api.listHomework(...) for its read but the mobile screen \"CaregiverHome\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/CaregiverHome.tsx",
+      "line": 1,
+      "message": "web /caregiver/learners calls api.getIEPForLearner(...) for its read but the mobile screen \"CaregiverHome\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/CaregiverHome.tsx",
+      "line": 1,
+      "message": "web /caregiver/learners calls api.listSessions(...) for its read but the mobile screen \"CaregiverHome\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/CaregiverHome.tsx",
+      "line": 1,
+      "message": "web /caregiver/learners calls api.listReports(...) for its read but the mobile screen \"CaregiverHome\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/CaregiverHome.tsx",
+      "line": 1,
+      "message": "web /caregiver/learners calls api.getNotificationPreferences(...) for its read but the mobile screen \"CaregiverHome\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/Homework.tsx",
+      "line": 1,
+      "message": "web /parent/learners/[learnerId]/homework calls api.listLessonRuns(...) for its read but the mobile screen \"Homework\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/LearnerDetail.tsx",
+      "line": 1,
+      "message": "web /parent/learners/[learnerId] calls api.listLessonRuns(...) for its read but the mobile screen \"LearnerDetail\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/ParentCalendar.tsx",
+      "line": 1,
+      "message": "web /parent/calendar calls api.listSessions(...) for its read but the mobile screen \"ParentCalendar\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/ParentCalendar.tsx",
+      "line": 1,
+      "message": "web /caregiver/calendar calls api.listSessions(...) for its read but the mobile screen \"ParentCalendar\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/ParentHome.tsx",
+      "line": 1,
+      "message": "web /parent/home calls api.getLearnerDashboard(...) for its read but the mobile screen \"ParentHome\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/ParentHome.tsx",
+      "line": 1,
+      "message": "web /parent/home calls api.getIEPForLearner(...) for its read but the mobile screen \"ParentHome\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/ParentHome.tsx",
+      "line": 1,
+      "message": "web /parent/home calls api.getActivityFeed(...) for its read but the mobile screen \"ParentHome\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/ParentHome.tsx",
+      "line": 1,
+      "message": "web /parent/home calls api.listHomework(...) for its read but the mobile screen \"ParentHome\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/ParentHome.tsx",
+      "line": 1,
+      "message": "web /parent/home calls api.listRecommendations(...) for its read but the mobile screen \"ParentHome\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/ParentHome.tsx",
+      "line": 1,
+      "message": "web /parent/learners calls api.getMasteryMap(...) for its read but the mobile screen \"ParentHome\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/ParentHome.tsx",
+      "line": 1,
+      "message": "web /parent/learners calls api.listTeamMembers(...) for its read but the mobile screen \"ParentHome\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/ParentNotifications.tsx",
+      "line": 1,
+      "message": "web /caregiver/notifications calls api.getMasteryMap(...) for its read but the mobile screen \"ParentNotifications\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/ParentNotifications.tsx",
+      "line": 1,
+      "message": "web /caregiver/notifications calls api.listHomework(...) for its read but the mobile screen \"ParentNotifications\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/ParentNotifications.tsx",
+      "line": 1,
+      "message": "web /caregiver/notifications calls api.getIEPForLearner(...) for its read but the mobile screen \"ParentNotifications\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/ParentNotifications.tsx",
+      "line": 1,
+      "message": "web /caregiver/notifications calls api.listSessions(...) for its read but the mobile screen \"ParentNotifications\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/ParentNotifications.tsx",
+      "line": 1,
+      "message": "web /caregiver/notifications calls api.listReports(...) for its read but the mobile screen \"ParentNotifications\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/ParentNotifications.tsx",
+      "line": 1,
+      "message": "web /caregiver/notifications calls api.getNotificationPreferences(...) for its read but the mobile screen \"ParentNotifications\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/ParentReports.tsx",
+      "line": 1,
+      "message": "web /parent/reports calls api.getMasteryMap(...) for its read but the mobile screen \"ParentReports\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/ParentReports.tsx",
+      "line": 1,
+      "message": "web /parent/reports calls api.getIEPForLearner(...) for its read but the mobile screen \"ParentReports\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/ParentReports.tsx",
+      "line": 1,
+      "message": "web /parent/reports calls api.listLessonRuns(...) for its read but the mobile screen \"ParentReports\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/ParentSessions.tsx",
+      "line": 1,
+      "message": "web /caregiver/sessions calls api.getMasteryMap(...) for its read but the mobile screen \"ParentSessions\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/ParentSessions.tsx",
+      "line": 1,
+      "message": "web /caregiver/sessions calls api.listHomework(...) for its read but the mobile screen \"ParentSessions\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/ParentSessions.tsx",
+      "line": 1,
+      "message": "web /caregiver/sessions calls api.getIEPForLearner(...) for its read but the mobile screen \"ParentSessions\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/ParentSessions.tsx",
+      "line": 1,
+      "message": "web /caregiver/sessions calls api.listReports(...) for its read but the mobile screen \"ParentSessions\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/ParentSessions.tsx",
+      "line": 1,
+      "message": "web /caregiver/sessions calls api.getNotificationPreferences(...) for its read but the mobile screen \"ParentSessions\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/Rewards.tsx",
+      "line": 1,
+      "message": "web /learner/rewards calls api.getLearnerEngagement(...) for its read but the mobile screen \"Rewards\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/RoleReports.tsx",
+      "line": 1,
+      "message": "web /caregiver/reports calls api.getMasteryMap(...) for its read but the mobile screen \"RoleReports\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/RoleReports.tsx",
+      "line": 1,
+      "message": "web /caregiver/reports calls api.listHomework(...) for its read but the mobile screen \"RoleReports\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/RoleReports.tsx",
+      "line": 1,
+      "message": "web /caregiver/reports calls api.getIEPForLearner(...) for its read but the mobile screen \"RoleReports\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/RoleReports.tsx",
+      "line": 1,
+      "message": "web /caregiver/reports calls api.listSessions(...) for its read but the mobile screen \"RoleReports\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/RoleReports.tsx",
+      "line": 1,
+      "message": "web /caregiver/reports calls api.listReports(...) for its read but the mobile screen \"RoleReports\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/RoleReports.tsx",
+      "line": 1,
+      "message": "web /caregiver/reports calls api.getNotificationPreferences(...) for its read but the mobile screen \"RoleReports\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/RoleReports.tsx",
+      "line": 1,
+      "message": "web /teacher/reports calls api.getTeacherReportData(...) for its read but the mobile screen \"RoleReports\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/Settings.tsx",
+      "line": 1,
+      "message": "web /parent/settings calls api.getBilling(...) for its read but the mobile screen \"Settings\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/Settings.tsx",
+      "line": 1,
+      "message": "web /parent/settings calls api.listInvoices(...) for its read but the mobile screen \"Settings\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/Settings.tsx",
+      "line": 1,
+      "message": "web /parent/settings calls api.listPlans(...) for its read but the mobile screen \"Settings\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/Settings.tsx",
+      "line": 1,
+      "message": "web /parent/settings calls api.listTeamMembers(...) for its read but the mobile screen \"Settings\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/TeacherAssignments.tsx",
+      "line": 1,
+      "message": "web /teacher/assignments calls api.getPointsGradebook(...) for its read but the mobile screen \"TeacherAssignments\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/TeacherAssignments.tsx",
+      "line": 1,
+      "message": "web /teacher/assignments calls api.getAssignmentScores(...) for its read but the mobile screen \"TeacherAssignments\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/TeacherHome.tsx",
+      "line": 1,
+      "message": "web /teacher/students calls api.listTeacherRoster(...) for its read but the mobile screen \"TeacherHome\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/TeacherQuizzes.tsx",
+      "line": 1,
+      "message": "web /teacher/quizzes/[id] calls api.getQuiz(...) for its read but the mobile screen \"TeacherQuizzes\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/TherapistHome.tsx",
+      "line": 1,
+      "message": "mobile heading \"Your clients and their goals at a glance.\" doesn't share any content tokens with web title \"My caseload\" at /therapist/caseload — visual heading drift"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/Tutors.tsx",
+      "line": 1,
+      "message": "web /learner/stages calls api.getLearnerUsage(...) for its read but the mobile screen \"Tutors\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/TutorStage.tsx",
+      "line": 1,
+      "message": "web /learner/stage/[tutorId] calls api.listTutorsForLearner(...) for its read but the mobile screen \"TutorStage\" never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/caregiver/assignments/page.tsx",
+      "line": 1,
+      "message": "mobile \"CaregiverAssignments\" calls api.listLearnersForParent(...) but the web /caregiver/assignments page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/caregiver/calendar/page.tsx",
+      "line": 1,
+      "message": "mobile \"ParentCalendar\" calls api.listLearnersForParent(...) but the web /caregiver/calendar page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/caregiver/calendar/page.tsx",
+      "line": 1,
+      "message": "mobile \"ParentCalendar\" calls api.listCalendarEvents(...) but the web /caregiver/calendar page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/caregiver/goals/page.tsx",
+      "line": 1,
+      "message": "mobile \"CaregiverGoals\" calls api.listLearnersForParent(...) but the web /caregiver/goals page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/caregiver/messages/page.tsx",
+      "line": 1,
+      "message": "mobile \"Messages\" calls api.listConversations(...) but the web /caregiver/messages page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/caregiver/messages/page.tsx",
+      "line": 1,
+      "message": "mobile \"Messages\" calls api.listMessages(...) but the web /caregiver/messages page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/caregiver/notifications/page.tsx",
+      "line": 1,
+      "message": "mobile \"ParentNotifications\" calls api.listLearnersForParent(...) but the web /caregiver/notifications page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/caregiver/notifications/page.tsx",
+      "line": 1,
+      "message": "mobile \"ParentNotifications\" calls api.listRecommendations(...) but the web /caregiver/notifications page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/caregiver/notifications/page.tsx",
+      "line": 1,
+      "message": "mobile \"ParentNotifications\" calls api.listNotifications(...) but the web /caregiver/notifications page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/caregiver/page.tsx",
+      "line": 1,
+      "message": "mobile \"CaregiverHome\" calls api.listLearnersForParent(...) but the web /caregiver/ page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/caregiver/page.tsx",
+      "line": 1,
+      "message": "mobile \"CaregiverHome\" calls api.getLearnerEngagement(...) but the web /caregiver/ page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/caregiver/page.tsx",
+      "line": 1,
+      "message": "mobile \"CaregiverHome\" calls api.getMasteryMap(...) but the web /caregiver/ page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/caregiver/page.tsx",
+      "line": 1,
+      "message": "mobile \"CaregiverHome\" calls api.getActivityFeed(...) but the web /caregiver/ page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/caregiver/page.tsx",
+      "line": 1,
+      "message": "mobile \"CaregiverHome\" calls api.listConversations(...) but the web /caregiver/ page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/caregiver/progress/page.tsx",
+      "line": 1,
+      "message": "mobile \"GuardianProgress\" calls api.listLearnersForParent(...) but the web /caregiver/progress page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/caregiver/reports/page.tsx",
+      "line": 1,
+      "message": "mobile \"RoleReports\" calls api.getTeacherReportKpis(...) but the web /caregiver/reports page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/caregiver/reports/page.tsx",
+      "line": 1,
+      "message": "mobile \"RoleReports\" calls api.listTeacherReports(...) but the web /caregiver/reports page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/caregiver/reports/page.tsx",
+      "line": 1,
+      "message": "mobile \"RoleReports\" calls api.listTherapistReports(...) but the web /caregiver/reports page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/caregiver/resources/page.tsx",
+      "line": 1,
+      "message": "mobile \"Resources\" calls api.listLearnersForParent(...) but the web /caregiver/resources page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/caregiver/resources/page.tsx",
+      "line": 1,
+      "message": "mobile \"Resources\" calls api.listRecommendations(...) but the web /caregiver/resources page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/caregiver/sessions/page.tsx",
+      "line": 1,
+      "message": "mobile \"ParentSessions\" calls api.listLearnersForParent(...) but the web /caregiver/sessions page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/caregiver/sessions/page.tsx",
+      "line": 1,
+      "message": "mobile \"ParentSessions\" calls api.listLessonRuns(...) but the web /caregiver/sessions page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/caregiver/settings/page.tsx",
+      "line": 1,
+      "message": "mobile \"Settings\" calls api.getNotificationPreferences(...) but the web /caregiver/settings page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/caregiver/settings/page.tsx",
+      "line": 1,
+      "message": "mobile \"Settings\" calls api.listAccountSessions(...) but the web /caregiver/settings page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/learner/page.tsx",
+      "line": 1,
+      "message": "mobile \"LearnerHome\" calls api.listLessonRuns(...) but the web /learner/ page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/learner/rewards/page.tsx",
+      "line": 1,
+      "message": "mobile \"Rewards\" calls api.getEngagementState(...) but the web /learner/rewards page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/learner/settings/page.tsx",
+      "line": 1,
+      "message": "mobile \"Settings\" calls api.getNotificationPreferences(...) but the web /learner/settings page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/learner/settings/page.tsx",
+      "line": 1,
+      "message": "mobile \"Settings\" calls api.listAccountSessions(...) but the web /learner/settings page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/learner/special-needs/page.tsx",
+      "line": 1,
+      "message": "mobile \"SpecialNeeds\" calls api.getSpecialNeeds(...) but the web /learner/special-needs page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/learner/surfaces/page.tsx",
+      "line": 1,
+      "message": "mobile \"LearnerSurfaces\" calls api.getLearnerSurfaces(...) but the web /learner/surfaces page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/parent/billing/upgrade/page.tsx",
+      "line": 1,
+      "message": "mobile \"Billing\" calls api.listPlans(...) but the web /parent/billing/upgrade page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/parent/billing/upgrade/page.tsx",
+      "line": 1,
+      "message": "mobile \"Billing\" calls api.getBilling(...) but the web /parent/billing/upgrade page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/parent/calendar/page.tsx",
+      "line": 1,
+      "message": "mobile \"ParentCalendar\" calls api.listLearnersForParent(...) but the web /parent/calendar page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/brain-clone-watch/page.tsx",
+      "line": 1,
+      "message": "mobile \"BrainCloneWatch\" calls api.getBrainProfile(...) but the web /parent/learners/[learnerId]/brain-clone-watch page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/brain-clone-watch/page.tsx",
+      "line": 1,
+      "message": "mobile \"BrainCloneWatch\" calls api.getBrainCloneReadiness(...) but the web /parent/learners/[learnerId]/brain-clone-watch page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/brain-profile/page.tsx",
+      "line": 1,
+      "message": "mobile \"LearnerDetail\" calls api.getIEPForLearner(...) but the web /parent/learners/[learnerId]/brain-profile page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/brain-profile/page.tsx",
+      "line": 1,
+      "message": "mobile \"LearnerDetail\" calls api.listTeamMembers(...) but the web /parent/learners/[learnerId]/brain-profile page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/edit/page.tsx",
+      "line": 1,
+      "message": "mobile \"LearnerDetail\" calls api.getMasteryMap(...) but the web /parent/learners/[learnerId]/edit page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/edit/page.tsx",
+      "line": 1,
+      "message": "mobile \"LearnerDetail\" calls api.getBrainProfile(...) but the web /parent/learners/[learnerId]/edit page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/gradebook/page.tsx",
+      "line": 1,
+      "message": "mobile \"Gradebook\" calls api.getMasteryMap(...) but the web /parent/learners/[learnerId]/gradebook page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/homework/page.tsx",
+      "line": 1,
+      "message": "mobile \"Homework\" calls api.listHomework(...) but the web /parent/learners/[learnerId]/homework page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/page.tsx",
+      "line": 1,
+      "message": "mobile \"LearnerDetail\" calls api.getLearnerEngagement(...) but the web /parent/learners/[learnerId] page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/page.tsx",
+      "line": 1,
+      "message": "mobile \"LearnerDetail\" calls api.getLearnerProgress(...) but the web /parent/learners/[learnerId] page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/progress/page.tsx",
+      "line": 1,
+      "message": "mobile \"GuardianProgress\" calls api.listLearnersForParent(...) but the web /parent/learners/[learnerId]/progress page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/parent/notifications/page.tsx",
+      "line": 1,
+      "message": "mobile \"ParentNotifications\" calls api.listLearnersForParent(...) but the web /parent/notifications page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/parent/page.tsx",
+      "line": 1,
+      "message": "mobile \"ParentHome\" calls api.listLearnersForParent(...) but the web /parent/ page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/parent/privacy/page.tsx",
+      "line": 1,
+      "message": "mobile \"Privacy\" calls api.listLearnersForParent(...) but the web /parent/privacy page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/parent/privacy/page.tsx",
+      "line": 1,
+      "message": "mobile \"Privacy\" calls api.listAccountSessions(...) but the web /parent/privacy page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/parent/reports/page.tsx",
+      "line": 1,
+      "message": "mobile \"ParentReports\" calls api.listLearnersForParent(...) but the web /parent/reports page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/parent/resources/page.tsx",
+      "line": 1,
+      "message": "mobile \"Resources\" calls api.listLearnersForParent(...) but the web /parent/resources page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/parent/resources/page.tsx",
+      "line": 1,
+      "message": "mobile \"Resources\" calls api.listRecommendations(...) but the web /parent/resources page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/parent/sessions/page.tsx",
+      "line": 1,
+      "message": "mobile \"ParentSessions\" calls api.listLearnersForParent(...) but the web /parent/sessions page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/parent/settings/page.tsx",
+      "line": 1,
+      "message": "mobile \"Settings\" calls api.getNotificationPreferences(...) but the web /parent/settings page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/parent/team/page.tsx",
+      "line": 1,
+      "message": "mobile \"CareTeam\" calls api.listTeamMembers(...) but the web /parent/team page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/parent/team/page.tsx",
+      "line": 1,
+      "message": "mobile \"CareTeam\" calls api.getTeamEntitlements(...) but the web /parent/team page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/teacher/gradebook/page.tsx",
+      "line": 1,
+      "message": "mobile \"TeacherGradebook\" calls api.getPointsGradebook(...) but the web /teacher/gradebook page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/teacher/messages/page.tsx",
+      "line": 1,
+      "message": "mobile \"Messages\" calls api.listConversations(...) but the web /teacher/messages page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/teacher/messages/page.tsx",
+      "line": 1,
+      "message": "mobile \"Messages\" calls api.listMessages(...) but the web /teacher/messages page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/teacher/page.tsx",
+      "line": 1,
+      "message": "mobile \"TeacherHome\" calls api.getTeacherKpis(...) but the web /teacher/ page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/teacher/page.tsx",
+      "line": 1,
+      "message": "mobile \"TeacherHome\" calls api.listStudentsForTeacher(...) but the web /teacher/ page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/teacher/quizzes/[id]/page.tsx",
+      "line": 1,
+      "message": "mobile \"TeacherQuizzes\" calls api.listQuizzes(...) but the web /teacher/quizzes/[id] page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/teacher/quizzes/page.tsx",
+      "line": 1,
+      "message": "mobile \"TeacherQuizzes\" calls api.getQuizResults(...) but the web /teacher/quizzes page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/teacher/reports/page.tsx",
+      "line": 1,
+      "message": "mobile \"RoleReports\" calls api.listTherapistReports(...) but the web /teacher/reports page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/teacher/settings/page.tsx",
+      "line": 1,
+      "message": "mobile \"Settings\" calls api.listAccountSessions(...) but the web /teacher/settings page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/therapist/goals/page.tsx",
+      "line": 1,
+      "message": "mobile \"TherapistGoals\" calls api.listCaseload(...) but the web /therapist/goals page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/therapist/messages/page.tsx",
+      "line": 1,
+      "message": "mobile \"Messages\" calls api.listConversations(...) but the web /therapist/messages page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/therapist/messages/page.tsx",
+      "line": 1,
+      "message": "mobile \"Messages\" calls api.listMessages(...) but the web /therapist/messages page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/therapist/notes/page.tsx",
+      "line": 1,
+      "message": "mobile \"TherapistNotes\" calls api.listCaseload(...) but the web /therapist/notes page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/therapist/notes/page.tsx",
+      "line": 1,
+      "message": "mobile \"TherapistNotes\" calls api.listObservations(...) but the web /therapist/notes page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/therapist/page.tsx",
+      "line": 1,
+      "message": "mobile \"TherapistHome\" calls api.getTherapistKpis(...) but the web /therapist/ page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/therapist/page.tsx",
+      "line": 1,
+      "message": "mobile \"TherapistHome\" calls api.listCaseload(...) but the web /therapist/ page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/therapist/reports/page.tsx",
+      "line": 1,
+      "message": "mobile \"RoleReports\" calls api.getTeacherReportKpis(...) but the web /therapist/reports page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/therapist/reports/page.tsx",
+      "line": 1,
+      "message": "mobile \"RoleReports\" calls api.listTeacherReports(...) but the web /therapist/reports page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/therapist/settings/page.tsx",
+      "line": 1,
+      "message": "mobile \"Settings\" calls api.getNotificationPreferences(...) but the web /therapist/settings page never does — read divergence"
+    },
+    {
+      "gate": "check-mobile-parity-strict",
+      "severity": "P2",
+      "file": "apps/web/src/app/therapist/settings/page.tsx",
+      "line": 1,
+      "message": "mobile \"Settings\" calls api.listAccountSessions(...) but the web /therapist/settings page never does — read divergence"
+    },
+    {
+      "gate": "check-no-coming-soon",
+      "severity": "P2",
+      "file": "apps/web/messages/en.json",
+      "line": 0,
+      "message": "locale key \"admin.school.pages.spedRoadmapTitle\" contains vaporware copy (vaporware label \"coming soon\")"
+    },
+    {
+      "gate": "check-onboarding-audit",
+      "severity": "P2",
+      "file": "apps/web/src/components/auth/",
+      "line": 1,
+      "message": "No dedicated RoleSelect component exists in components/auth — onboarding role-claim flow inlined ad-hoc per page"
+    },
+    {
+      "gate": "check-persistence-stubs",
+      "severity": "P2",
+      "file": "services/homework-svc/src/routes/homework-sessions.ts",
+      "line": 28,
+      "message": "module-level mutable collection 'SESSIONS' coexists with a real DB call — verify it is a cache, not duplicated state"
+    },
+    {
+      "gate": "check-persistence-stubs",
+      "severity": "P2",
+      "file": "services/learning-svc/src/realtime/relationship-consumer.ts",
+      "line": 22,
+      "message": "module-level mutable collection 'registry' coexists with a real DB call — verify it is a cache, not duplicated state"
+    },
+    {
+      "gate": "check-persistence-stubs",
+      "severity": "P2",
+      "file": "services/tutor-svc/src/realtime/relationship-consumer.ts",
+      "line": 22,
+      "message": "module-level mutable collection 'registry' coexists with a real DB call — verify it is a cache, not duplicated state"
+    },
+    {
+      "gate": "check-prod-gaps",
+      "severity": "P2",
+      "file": "apps/web/src/app/api/brain/health/route.ts",
+      "line": 1,
+      "message": "API route /api/brain/health is defined but no source file references \"/api/brain/health\""
+    },
+    {
+      "gate": "check-prod-gaps",
+      "severity": "P2",
+      "file": "apps/web/src/app/api/devices/ota/route.ts",
+      "line": 1,
+      "message": "API route /api/devices/ota is defined but no source file references \"/api/devices/ota\""
+    },
+    {
+      "gate": "check-prod-gaps",
+      "severity": "P2",
+      "file": "apps/web/src/app/api/learn/slp/[learnerId]/route.ts",
+      "line": 1,
+      "message": "API route /api/learn/slp/[learnerId] is defined but no source file references \"/api/learn/slp\""
+    },
+    {
+      "gate": "check-prod-gaps",
+      "severity": "P2",
+      "file": "apps/web/src/app/api/residency/evaluate/route.ts",
+      "line": 1,
+      "message": "API route /api/residency/evaluate is defined but no source file references \"/api/residency/evaluate\""
+    },
+    {
+      "gate": "check-prod-gaps",
+      "severity": "P2",
+      "file": "apps/web/src/app/api/transition/compliance/route.ts",
+      "line": 1,
+      "message": "API route /api/transition/compliance is defined but no source file references \"/api/transition/compliance\""
+    },
+    {
+      "gate": "check-prod-gaps",
+      "severity": "P2",
+      "file": "apps/web/src/app/api/trust/review/[id]/resolve/route.ts",
+      "line": 1,
+      "message": "API route /api/trust/review/[id]/resolve is defined but no source file references \"/api/trust/review\""
+    },
+    {
+      "gate": "check-prod-gaps",
+      "severity": "P2",
+      "file": "apps/web/src/app/learner/special-needs/page.tsx",
+      "line": 1,
+      "message": "persona page /learner/special-needs is not referenced by any nav, link, push, or redirect"
+    },
+    {
+      "gate": "check-prod-gaps",
+      "severity": "P2",
+      "file": "apps/web/src/app/learner/surfaces/page.tsx",
+      "line": 1,
+      "message": "persona page /learner/surfaces is not referenced by any nav, link, push, or redirect"
+    },
+    {
+      "gate": "check-prod-no-demo",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/AuthScreens.tsx",
+      "line": 77,
+      "message": "form field placeholder hint uses an @example.com address"
+    },
+    {
+      "gate": "check-prod-no-demo",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/AuthScreens.tsx",
+      "line": 91,
+      "message": "form field placeholder hint uses an @example.com address"
+    },
+    {
+      "gate": "check-prod-no-demo",
+      "severity": "P2",
+      "file": "apps/mobile/src/screens/Login.tsx",
+      "line": 155,
+      "message": "form field placeholder hint uses an @example.com address"
+    },
+    {
+      "gate": "check-prod-no-demo",
+      "severity": "P2",
+      "file": "apps/web/src/components/auth/ForgotForm.tsx",
+      "line": 69,
+      "message": "form field placeholder hint uses an @example.com address"
+    },
+    {
+      "gate": "check-prod-no-demo",
+      "severity": "P2",
+      "file": "apps/web/src/components/auth/SigninForm.tsx",
+      "line": 98,
+      "message": "form field placeholder hint uses an @example.com address"
+    },
+    {
+      "gate": "check-prod-no-demo",
+      "severity": "P2",
+      "file": "apps/web/src/components/provision/ProvisionLearnerWizard.tsx",
+      "line": 184,
+      "message": "form field placeholder hint uses an @example.com address"
+    },
+    {
+      "gate": "check-prod-no-demo",
+      "severity": "P2",
+      "file": "apps/web/src/components/provision/ProvisionLearnerWizard.tsx",
+      "line": 206,
+      "message": "form field placeholder hint uses an @example.com address"
+    },
+    {
+      "gate": "i18n-audit",
+      "severity": "P2",
+      "file": "apps/help-center/messages/fr.json",
+      "line": 0,
+      "message": "apps/help-center: no fr catalog — entire surface falls back to English"
+    },
+    {
+      "gate": "i18n-audit",
+      "severity": "P2",
+      "file": "apps/help-center/messages/de.json",
+      "line": 0,
+      "message": "apps/help-center: no de catalog — entire surface falls back to English"
+    },
+    {
+      "gate": "i18n-audit",
+      "severity": "P2",
+      "file": "apps/help-center/messages/pt.json",
+      "line": 0,
+      "message": "apps/help-center: no pt catalog — entire surface falls back to English"
+    },
+    {
+      "gate": "i18n-audit",
+      "severity": "P2",
+      "file": "apps/help-center/messages/zh.json",
+      "line": 0,
+      "message": "apps/help-center: no zh catalog — entire surface falls back to English"
+    },
+    {
+      "gate": "i18n-audit",
+      "severity": "P2",
+      "file": "apps/help-center/messages/ja.json",
+      "line": 0,
+      "message": "apps/help-center: no ja catalog — entire surface falls back to English"
+    },
+    {
+      "gate": "i18n-audit",
+      "severity": "P2",
+      "file": "apps/help-center/messages/ko.json",
+      "line": 0,
+      "message": "apps/help-center: no ko catalog — entire surface falls back to English"
+    },
+    {
+      "gate": "i18n-audit",
+      "severity": "P2",
+      "file": "apps/help-center/messages/ar.json",
+      "line": 0,
+      "message": "apps/help-center: no ar catalog — entire surface falls back to English"
+    },
+    {
+      "gate": "i18n-audit",
+      "severity": "P2",
+      "file": "apps/help-center/messages/hi.json",
+      "line": 0,
+      "message": "apps/help-center: no hi catalog — entire surface falls back to English"
+    },
+    {
+      "gate": "i18n-audit",
+      "severity": "P2",
+      "file": "services/i18n-svc/src/translations/fr.ts",
+      "line": 1,
+      "message": "services/i18n-svc: fr server map is English-seeded ({...en}) — backend-rendered strings (email/SMS/push/reports) are not localized for fr"
+    },
+    {
+      "gate": "i18n-audit",
+      "severity": "P2",
+      "file": "services/i18n-svc/src/translations/de.ts",
+      "line": 1,
+      "message": "services/i18n-svc: de server map is English-seeded ({...en}) — backend-rendered strings (email/SMS/push/reports) are not localized for de"
+    },
+    {
+      "gate": "i18n-audit",
+      "severity": "P2",
+      "file": "services/i18n-svc/src/translations/pt.ts",
+      "line": 1,
+      "message": "services/i18n-svc: pt server map is English-seeded ({...en}) — backend-rendered strings (email/SMS/push/reports) are not localized for pt"
+    },
+    {
+      "gate": "i18n-audit",
+      "severity": "P2",
+      "file": "services/i18n-svc/src/translations/zh.ts",
+      "line": 1,
+      "message": "services/i18n-svc: zh server map is English-seeded ({...en}) — backend-rendered strings (email/SMS/push/reports) are not localized for zh"
+    },
+    {
+      "gate": "i18n-audit",
+      "severity": "P2",
+      "file": "services/i18n-svc/src/translations/ja.ts",
+      "line": 1,
+      "message": "services/i18n-svc: ja server map is English-seeded ({...en}) — backend-rendered strings (email/SMS/push/reports) are not localized for ja"
+    },
+    {
+      "gate": "i18n-audit",
+      "severity": "P2",
+      "file": "services/i18n-svc/src/translations/ko.ts",
+      "line": 1,
+      "message": "services/i18n-svc: ko server map is English-seeded ({...en}) — backend-rendered strings (email/SMS/push/reports) are not localized for ko"
+    },
+    {
+      "gate": "i18n-audit",
+      "severity": "P2",
+      "file": "services/i18n-svc/src/translations/ar.ts",
+      "line": 1,
+      "message": "services/i18n-svc: ar server map is English-seeded ({...en}) — backend-rendered strings (email/SMS/push/reports) are not localized for ar"
+    },
+    {
+      "gate": "i18n-audit",
+      "severity": "P2",
+      "file": "services/i18n-svc/src/translations/hi.ts",
+      "line": 1,
+      "message": "services/i18n-svc: hi server map is English-seeded ({...en}) — backend-rendered strings (email/SMS/push/reports) are not localized for hi"
+    },
+    {
+      "gate": "i18n-audit",
+      "severity": "P2",
+      "file": "",
+      "line": 0,
+      "message": "apps/web/es: untranslated backlog — 3874 missing, 1 empty, 153 English-identical"
+    },
+    {
+      "gate": "i18n-audit",
+      "severity": "P2",
+      "file": "",
+      "line": 0,
+      "message": "apps/web/fr: untranslated backlog — 3874 missing, 1 empty, 169 English-identical"
+    },
+    {
+      "gate": "i18n-audit",
+      "severity": "P2",
+      "file": "",
+      "line": 0,
+      "message": "apps/web/de: untranslated backlog — 3814 missing, 1 empty, 170 English-identical"
+    },
+    {
+      "gate": "i18n-audit",
+      "severity": "P2",
+      "file": "",
+      "line": 0,
+      "message": "apps/web/pt: untranslated backlog — 3874 missing, 1 empty, 154 English-identical"
+    },
+    {
+      "gate": "i18n-audit",
+      "severity": "P2",
+      "file": "",
+      "line": 0,
+      "message": "apps/web/zh: untranslated backlog — 3874 missing, 1 empty, 140 English-identical"
+    },
+    {
+      "gate": "i18n-audit",
+      "severity": "P2",
+      "file": "",
+      "line": 0,
+      "message": "apps/web/ja: untranslated backlog — 3874 missing, 1 empty, 143 English-identical"
+    },
+    {
+      "gate": "i18n-audit",
+      "severity": "P2",
+      "file": "",
+      "line": 0,
+      "message": "apps/web/ko: untranslated backlog — 3874 missing, 1 empty, 143 English-identical"
+    },
+    {
+      "gate": "i18n-audit",
+      "severity": "P2",
+      "file": "",
+      "line": 0,
+      "message": "apps/web/ar: untranslated backlog — 3874 missing, 1 empty, 148 English-identical"
+    },
+    {
+      "gate": "i18n-audit",
+      "severity": "P2",
+      "file": "",
+      "line": 0,
+      "message": "apps/web/hi: untranslated backlog — 3874 missing, 1 empty, 143 English-identical"
+    },
+    {
+      "gate": "i18n-audit",
+      "severity": "P2",
+      "file": "",
+      "line": 0,
+      "message": "apps/help-center/es: untranslated backlog — 111 missing, 0 empty, 0 English-identical"
+    },
+    {
+      "gate": "check-feature-flag-audit",
+      "severity": "P3",
+      "file": "packages/feature-flags/src/enterprise-flags.ts",
+      "line": 0,
+      "message": "flag \"districtEnterpriseMode\" (env AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE) is defined in ENTERPRISE_FLAG_ENV_VARS but no direct consumer references it; dead flag entry — only reaches the admin UI via the resolver snapshot"
+    },
+    {
+      "gate": "check-feature-flag-audit",
+      "severity": "P3",
+      "file": "packages/feature-flags/src/enterprise-flags.ts",
+      "line": 0,
+      "message": "flag \"delegatedAdminRbacV2\" (env ADMIN_ENTERPRISE_DELEGATED_ADMIN_RBAC_V2) is defined in ENTERPRISE_FLAG_ENV_VARS but no direct consumer references it; dead flag entry — only reaches the admin UI via the resolver snapshot"
+    },
+    {
+      "gate": "check-feature-flag-audit",
+      "severity": "P3",
+      "file": "packages/feature-flags/src/enterprise-flags.ts",
+      "line": 0,
+      "message": "flag \"sisSync\" (env AIVO_FEATURE_SIS_SYNC) is defined in ENTERPRISE_FLAG_ENV_VARS but no direct consumer references it; dead flag entry — only reaches the admin UI via the resolver snapshot"
+    },
+    {
+      "gate": "check-feature-flag-audit",
+      "severity": "P3",
+      "file": "packages/feature-flags/src/enterprise-flags.ts",
+      "line": 0,
+      "message": "flag \"lti13\" (env AIVO_FEATURE_LTI_13) is defined in ENTERPRISE_FLAG_ENV_VARS but no direct consumer references it; dead flag entry — only reaches the admin UI via the resolver snapshot"
+    },
+    {
+      "gate": "check-feature-flag-audit",
+      "severity": "P3",
+      "file": "packages/feature-flags/src/enterprise-flags.ts",
+      "line": 0,
+      "message": "flag \"tutorAgenticMode\" (env AIVO_FEATURE_TUTOR_AGENTIC_MODE) is defined in ENTERPRISE_FLAG_ENV_VARS but no direct consumer references it; dead flag entry — only reaches the admin UI via the resolver snapshot"
+    },
+    {
+      "gate": "check-feature-flag-audit",
+      "severity": "P3",
+      "file": "packages/feature-flags/src/enterprise-flags.ts",
+      "line": 0,
+      "message": "flag \"adaptiveBaselineV2\" (env AIVO_FEATURE_ADAPTIVE_BASELINE_V2) is defined in ENTERPRISE_FLAG_ENV_VARS but no direct consumer references it; dead flag entry — only reaches the admin UI via the resolver snapshot"
+    }
+  ],
+  "summary": {
+    "gates": 23,
+    "totalFindings": 298,
+    "P0": 0,
+    "P1": 0,
+    "P2": 292,
+    "P3": 6,
+    "blocking": 0
+  }
+}

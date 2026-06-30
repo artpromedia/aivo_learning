@@ -75,3 +75,27 @@ jobs:
       # response-schema baseline. Blocking — new routes must ship a typed envelope.
       - name: OpenAPI coverage gate (family-svc)
         run: pnpm --filter @aivo/family-svc run check:openapi-coverage
+
+  # Production-readiness release gate: the full suite of incomplete-implementation
+  # auditors (no-coming-soon, prod-gaps, surface-contract, persistence-stubs,
+  # route/rbac/forms/clicks/backend-parity/billing/comms/mobile-parity/i18n …).
+  # These are pure-node file scanners (no build, no infra), so they run in their
+  # own fast job and BLOCK the merge on any P0/P1 finding. The runner exits 1 if
+  # any gate reports a blocking finding or fails to execute. See
+  # docs/platform-completion/release-readiness-report.md and scripts/run-all-audits.mjs.
+  release-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Release gate (all incomplete-implementation auditors — blocks on P0/P1)
+        run: pnpm release:gate

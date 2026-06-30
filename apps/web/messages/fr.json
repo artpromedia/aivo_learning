@@ -3149,14 +3149,82 @@
         "overrideZip": "Code postal (facultatif)",
         "overrideDistrictId": "ID du district (facultatif)",
         "overrideSaved": "Programme mis à jour.",
-        "overrideFailed": "Impossible de mettre à jour le programme — vérifiez la localisation et réessayez."
+        "overrideFailed": "Impossible de mettre à jour le programme — vérifiez la localisation et réessayez.",
+        "settingsSectionProfile": "Profil du district",
+        "settingsSectionOrgSystem": "Système d’organisation",
+        "settingsSectionCurriculum": "Politique de programme",
+        "settingsSectionProvisioning": "Politique de provisionnement",
+        "settingsSectionLicense": "Utilisation et licence",
+        "settingsOrgType": "Type d’organisation",
+        "settingsStatus": "Statut",
+        "settingsLocation": "Emplacement",
+        "settingsCreated": "Créé le",
+        "settingsNotSet": "Non défini",
+        "settingsPlatformDefault": "Valeur par défaut de la plateforme",
+        "settingsConfigured": "Configuré",
+        "settingsManaged": "Géré par l’administrateur de la plateforme",
+        "settingsNotConfigured": "Non configuré",
+        "settingsCurriculumMode": "Mode d’attribution",
+        "settingsCurriculumDefault": "Programme par défaut",
+        "settingsCurriculumSchoolOverrides": "Dérogations par école",
+        "settingsCurriculumManualOverrides": "Dérogations manuelles",
+        "settingsCurriculumUnmapped": "Comportement pour les apprenants non mappés",
+        "settingsSsoProvider": "Fournisseur",
+        "settingsBrandingDisplayName": "Nom affiché",
+        "settingsBrandingColor": "Couleur principale",
+        "settingsBrandingLogo": "Logotype",
+        "settingsBrandingCustom": "Personnalisé",
+        "settingsBrandingDefault": "Par défaut AIVO",
+        "settingsFeaturesEmpty": "Aucune dérogation — valeurs par défaut de la plateforme utilisées.",
+        "settingsProvDistrict": "Provisionnement des apprenants par le district",
+        "settingsProvSchool": "Provisionnement des apprenants par l’école",
+        "settingsProvTeacher": "Provisionnement des apprenants par l’enseignant",
+        "settingsProvBulk": "Importation en masse",
+        "settingsProvParent": "Connexion d’un parent requise",
+        "settingsLicensePlan": "Forfait",
+        "settingsLicenseTier": "Niveau de licence",
+        "settingsSeatsTotal": "Sièges alloués",
+        "settingsSeatsUsed": "Sièges utilisés",
+        "settingsSeatsRemaining": "Sièges restants",
+        "settingsSeatsUtilization": "Taux d’utilisation des sièges",
+        "settingsLicenseRenews": "Renouvellement",
+        "settingsYes": "Oui",
+        "settingsNo": "Non",
+        "settingsEnabled": "Activé",
+        "settingsDisabled": "Désactivé"
       }
+    },
+    "accountMenu": {
+      "aria": "Menu du compte et de l’espace de travail",
+      "profile": "Votre profil",
+      "workspaceLabel": "Espace de travail actuel",
+      "workspaceFallback": "Votre espace de travail",
+      "switchLabel": "Changer d’espace de travail",
+      "switchFailed": "Impossible de changer d’espace de travail"
+    },
+    "settings": {
+      "orgTitle": "Organisation",
+      "orgSubDistrict": "Profil du district, politique de programme, image de marque, SSO et paramètres des fonctionnalités.",
+      "orgLinkDistrict": "Ouvrir les paramètres du district",
+      "orgManagedBySchool": "Les politiques d’organisation et de sécurité sont gérées par l’administrateur de votre district."
     }
   },
   "mobile": {
     "nav": {
       "access": "Accès",
       "assignments": "Devoirs"
+    }
+  },
+  "homeworkHelper": {
+    "locked": {
+      "title": "Demande à un adulte de le débloquer",
+      "body": "L’aide aux devoirs de cette matière a besoin de son tuteur. On peut prévenir ton adulte !",
+      "ask": "Demander à mon parent de passer à l’offre supérieure",
+      "asking": "Demande en cours…",
+      "sentTitle": "On a prévenu ton adulte !",
+      "sentBody": "On a envoyé un message à ton adulte. Il peut ajouter ce tuteur pour toi. Bravo d’avoir demandé !",
+      "ok": "D’accord",
+      "notNow": "Pas maintenant"
     }
   }
 }

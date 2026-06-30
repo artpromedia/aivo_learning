@@ -3149,14 +3149,82 @@
         "overrideZip": "CEP / código postal (opcional)",
         "overrideDistrictId": "ID do distrito (opcional)",
         "overrideSaved": "Currículo atualizado.",
-        "overrideFailed": "Não foi possível atualizar o currículo — verifique a localização e tente novamente."
+        "overrideFailed": "Não foi possível atualizar o currículo — verifique a localização e tente novamente.",
+        "settingsSectionProfile": "Perfil do distrito",
+        "settingsSectionOrgSystem": "Sistema organizacional",
+        "settingsSectionCurriculum": "Política de currículo",
+        "settingsSectionProvisioning": "Política de provisionamento",
+        "settingsSectionLicense": "Uso e licença",
+        "settingsOrgType": "Tipo de organização",
+        "settingsStatus": "Estado",
+        "settingsLocation": "Localização",
+        "settingsCreated": "Criado",
+        "settingsNotSet": "Não definido",
+        "settingsPlatformDefault": "Padrão da plataforma",
+        "settingsConfigured": "Configurado",
+        "settingsManaged": "Gerenciado pelo administrador da plataforma",
+        "settingsNotConfigured": "Não configurado",
+        "settingsCurriculumMode": "Modo de atribuição",
+        "settingsCurriculumDefault": "Currículo padrão",
+        "settingsCurriculumSchoolOverrides": "Substituições por escola",
+        "settingsCurriculumManualOverrides": "Substituições manuais",
+        "settingsCurriculumUnmapped": "Comportamento para alunos não mapeados",
+        "settingsSsoProvider": "Provedor",
+        "settingsBrandingDisplayName": "Nome de exibição",
+        "settingsBrandingColor": "Cor principal",
+        "settingsBrandingLogo": "Logotipo",
+        "settingsBrandingCustom": "Personalizado",
+        "settingsBrandingDefault": "Padrão da AIVO",
+        "settingsFeaturesEmpty": "Sem substituições — usando os padrões da plataforma.",
+        "settingsProvDistrict": "Provisionamento de alunos pelo distrito",
+        "settingsProvSchool": "Provisionamento de alunos pela escola",
+        "settingsProvTeacher": "Provisionamento de alunos pelo professor",
+        "settingsProvBulk": "Importação em massa",
+        "settingsProvParent": "Conexão de responsável obrigatória",
+        "settingsLicensePlan": "Plano",
+        "settingsLicenseTier": "Nível de licença",
+        "settingsSeatsTotal": "Assentos alocados",
+        "settingsSeatsUsed": "Assentos usados",
+        "settingsSeatsRemaining": "Assentos restantes",
+        "settingsSeatsUtilization": "Utilização de assentos",
+        "settingsLicenseRenews": "Renova em",
+        "settingsYes": "Sim",
+        "settingsNo": "Não",
+        "settingsEnabled": "Ativado",
+        "settingsDisabled": "Desativado"
       }
+    },
+    "accountMenu": {
+      "aria": "Menu de conta e espaço de trabalho",
+      "profile": "Seu perfil",
+      "workspaceLabel": "Espaço de trabalho atual",
+      "workspaceFallback": "Seu espaço de trabalho",
+      "switchLabel": "Trocar de espaço de trabalho",
+      "switchFailed": "Não foi possível trocar de espaço de trabalho"
+    },
+    "settings": {
+      "orgTitle": "Organização",
+      "orgSubDistrict": "Perfil do distrito, política de currículo, identidade visual, SSO e configurações de recursos.",
+      "orgLinkDistrict": "Abrir configurações do distrito",
+      "orgManagedBySchool": "As políticas de organização e segurança são gerenciadas pelo administrador do seu distrito."
     }
   },
   "mobile": {
     "nav": {
       "access": "Acesso",
       "assignments": "Tarefas"
+    }
+  },
+  "homeworkHelper": {
+    "locked": {
+      "title": "Peça a um adulto para desbloquear isto",
+      "body": "A ajuda com o dever desta matéria precisa do tutor dela. Podemos avisar o seu adulto!",
+      "ask": "Pedir à minha família para fazer upgrade",
+      "asking": "Enviando…",
+      "sentTitle": "Avisamos o seu adulto!",
+      "sentBody": "Enviamos um aviso ao seu adulto. Ele pode adicionar este tutor para você. Muito bem por perguntar!",
+      "ok": "Está bem",
+      "notNow": "Agora não"
     }
   }
 }

@@ -3227,14 +3227,82 @@
         "overrideZip": "Postleitzahl (optional)",
         "overrideDistrictId": "Bezirks-ID (optional)",
         "overrideSaved": "Lehrplan aktualisiert.",
-        "overrideFailed": "Lehrplan konnte nicht aktualisiert werden – Standort prüfen und erneut versuchen."
+        "overrideFailed": "Lehrplan konnte nicht aktualisiert werden – Standort prüfen und erneut versuchen.",
+        "settingsSectionProfile": "Bezirksprofil",
+        "settingsSectionOrgSystem": "Organisationssystem",
+        "settingsSectionCurriculum": "Lehrplanrichtlinie",
+        "settingsSectionProvisioning": "Bereitstellungsrichtlinie",
+        "settingsSectionLicense": "Nutzung & Lizenz",
+        "settingsOrgType": "Organisationstyp",
+        "settingsStatus": "Status",
+        "settingsLocation": "Standort",
+        "settingsCreated": "Erstellt",
+        "settingsNotSet": "Nicht festgelegt",
+        "settingsPlatformDefault": "Plattformstandard",
+        "settingsConfigured": "Konfiguriert",
+        "settingsManaged": "Vom Plattformadministrator verwaltet",
+        "settingsNotConfigured": "Nicht konfiguriert",
+        "settingsCurriculumMode": "Zuweisungsmodus",
+        "settingsCurriculumDefault": "Standardlehrplan",
+        "settingsCurriculumSchoolOverrides": "Schulübersteuerungen",
+        "settingsCurriculumManualOverrides": "Manuelle Übersteuerungen",
+        "settingsCurriculumUnmapped": "Verhalten bei nicht zugeordneten Lernenden",
+        "settingsSsoProvider": "Anbieter",
+        "settingsBrandingDisplayName": "Anzeigename",
+        "settingsBrandingColor": "Primärfarbe",
+        "settingsBrandingLogo": "Logobild",
+        "settingsBrandingCustom": "Benutzerdefiniert",
+        "settingsBrandingDefault": "AIVO-Standard",
+        "settingsFeaturesEmpty": "Keine Übersteuerungen – Plattformstandards werden verwendet.",
+        "settingsProvDistrict": "Lernenden-Bereitstellung durch den Bezirk",
+        "settingsProvSchool": "Lernenden-Bereitstellung durch die Schule",
+        "settingsProvTeacher": "Lernenden-Bereitstellung durch die Lehrkraft",
+        "settingsProvBulk": "Massenimport",
+        "settingsProvParent": "Verbindung eines Elternteils erforderlich",
+        "settingsLicensePlan": "Tarif",
+        "settingsLicenseTier": "Lizenzstufe",
+        "settingsSeatsTotal": "Zugewiesene Plätze",
+        "settingsSeatsUsed": "Belegte Plätze",
+        "settingsSeatsRemaining": "Verbleibende Plätze",
+        "settingsSeatsUtilization": "Platzauslastung",
+        "settingsLicenseRenews": "Verlängert sich",
+        "settingsYes": "Ja",
+        "settingsNo": "Nein",
+        "settingsEnabled": "Aktiviert",
+        "settingsDisabled": "Deaktiviert"
       }
+    },
+    "accountMenu": {
+      "aria": "Konto- und Arbeitsbereichsmenü",
+      "profile": "Ihr Profil",
+      "workspaceLabel": "Aktueller Arbeitsbereich",
+      "workspaceFallback": "Ihr Arbeitsbereich",
+      "switchLabel": "Arbeitsbereich wechseln",
+      "switchFailed": "Arbeitsbereich konnte nicht gewechselt werden"
+    },
+    "settings": {
+      "orgTitle": "Organisation",
+      "orgSubDistrict": "Bezirksprofil, Lehrplanrichtlinie, Branding, SSO und Funktionseinstellungen.",
+      "orgLinkDistrict": "Bezirkseinstellungen öffnen",
+      "orgManagedBySchool": "Organisations- und Sicherheitsrichtlinien werden von Ihrem Bezirksadministrator verwaltet."
     }
   },
   "mobile": {
     "nav": {
       "access": "Zugriff",
       "assignments": "Aufgaben"
+    }
+  },
+  "homeworkHelper": {
+    "locked": {
+      "title": "Bitte einen Erwachsenen, das freizuschalten",
+      "body": "Die Hausaufgabenhilfe für dieses Fach braucht ihren Tutor. Wir können deinem Erwachsenen Bescheid geben!",
+      "ask": "Meine Eltern um ein Upgrade bitten",
+      "asking": "Wird gesendet…",
+      "sentTitle": "Wir haben deinem Erwachsenen Bescheid gegeben!",
+      "sentBody": "Wir haben deinem Erwachsenen eine Nachricht geschickt. Er kann diesen Tutor für dich hinzufügen. Gut gemacht, dass du gefragt hast!",
+      "ok": "In Ordnung",
+      "notNow": "Nicht jetzt"
     }
   }
 }

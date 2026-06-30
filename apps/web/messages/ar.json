@@ -3149,14 +3149,82 @@
         "overrideZip": "الرمز البريدي (اختياري)",
         "overrideDistrictId": "معرّف المنطقة التعليمية (اختياري)",
         "overrideSaved": "تم تحديث المنهج.",
-        "overrideFailed": "تعذّر تحديث المنهج — تحقق من الموقع وحاول مرة أخرى."
+        "overrideFailed": "تعذّر تحديث المنهج — تحقق من الموقع وحاول مرة أخرى.",
+        "settingsSectionProfile": "ملف المنطقة التعليمية",
+        "settingsSectionOrgSystem": "النظام المؤسسي",
+        "settingsSectionCurriculum": "سياسة المنهج",
+        "settingsSectionProvisioning": "سياسة التزويد",
+        "settingsSectionLicense": "الاستخدام والترخيص",
+        "settingsOrgType": "نوع المؤسسة",
+        "settingsStatus": "الحالة",
+        "settingsLocation": "الموقع",
+        "settingsCreated": "تاريخ الإنشاء",
+        "settingsNotSet": "غير محدّد",
+        "settingsPlatformDefault": "الإعداد الافتراضي للمنصّة",
+        "settingsConfigured": "تم التكوين",
+        "settingsManaged": "تتم إدارته بواسطة مسؤول المنصّة",
+        "settingsNotConfigured": "غير مكوَّن",
+        "settingsCurriculumMode": "وضع التعيين",
+        "settingsCurriculumDefault": "المنهج الافتراضي",
+        "settingsCurriculumSchoolOverrides": "تجاوزات المدرسة",
+        "settingsCurriculumManualOverrides": "التجاوزات اليدوية",
+        "settingsCurriculumUnmapped": "سلوك المتعلّمين غير المعيَّنين",
+        "settingsSsoProvider": "المزوّد",
+        "settingsBrandingDisplayName": "الاسم المعروض",
+        "settingsBrandingColor": "اللون الأساسي",
+        "settingsBrandingLogo": "الشعار",
+        "settingsBrandingCustom": "مخصّص",
+        "settingsBrandingDefault": "الإعداد الافتراضي لـ AIVO",
+        "settingsFeaturesEmpty": "لا توجد تجاوزات — يتم استخدام الإعدادات الافتراضية للمنصّة.",
+        "settingsProvDistrict": "تزويد المتعلّمين على مستوى المنطقة",
+        "settingsProvSchool": "تزويد المتعلّمين على مستوى المدرسة",
+        "settingsProvTeacher": "تزويد المتعلّمين على مستوى المعلّم",
+        "settingsProvBulk": "استيراد مجمّع",
+        "settingsProvParent": "يلزم ربط ولي الأمر",
+        "settingsLicensePlan": "الخطة",
+        "settingsLicenseTier": "مستوى الترخيص",
+        "settingsSeatsTotal": "المقاعد المخصّصة",
+        "settingsSeatsUsed": "المقاعد المستخدَمة",
+        "settingsSeatsRemaining": "المقاعد المتبقّية",
+        "settingsSeatsUtilization": "نسبة استخدام المقاعد",
+        "settingsLicenseRenews": "يتجدّد",
+        "settingsYes": "نعم",
+        "settingsNo": "لا",
+        "settingsEnabled": "مُفعّل",
+        "settingsDisabled": "مُعطّل"
       }
+    },
+    "accountMenu": {
+      "aria": "قائمة الحساب ومساحة العمل",
+      "profile": "ملفك الشخصي",
+      "workspaceLabel": "مساحة العمل الحالية",
+      "workspaceFallback": "مساحة عملك",
+      "switchLabel": "تبديل مساحة العمل",
+      "switchFailed": "تعذّر تبديل مساحة العمل"
+    },
+    "settings": {
+      "orgTitle": "المؤسسة",
+      "orgSubDistrict": "ملف المنطقة التعليمية وسياسة المنهج والعلامة التجارية وSSO وإعدادات الميزات.",
+      "orgLinkDistrict": "فتح إعدادات المنطقة التعليمية",
+      "orgManagedBySchool": "تتم إدارة سياسات المؤسسة والأمان بواسطة مسؤول منطقتك التعليمية."
     }
   },
   "mobile": {
     "nav": {
       "access": "الوصول",
       "assignments": "الواجبات"
+    }
+  },
+  "homeworkHelper": {
+    "locked": {
+      "title": "اطلب من شخص بالغ فتح هذا",
+      "body": "تحتاج مساعدة الواجب في هذه المادة إلى معلّمها. يمكننا إخبار الشخص البالغ المسؤول عنك!",
+      "ask": "اطلب من والديّ ترقية الخطة",
+      "asking": "جارٍ الطلب…",
+      "sentTitle": "أخبرنا الشخص البالغ المسؤول عنك!",
+      "sentBody": "أرسلنا ملاحظة إلى الشخص البالغ المسؤول عنك. يمكنه إضافة هذا المعلّم لك. أحسنت على السؤال!",
+      "ok": "حسنًا",
+      "notNow": "ليس الآن"
     }
   }
 }

@@ -1,0 +1,1591 @@
+{
+  "generated": "from source: services/*/src + apps/web/src/app/api",
+  "sweep_date": "2026-06-30",
+  "services": {
+    "admin-svc": [
+      "DELETE /admin/schools/:schoolId/classrooms/:id",
+      "DELETE /api/admin-svc/audio/pronunciation/:id",
+      "DELETE /api/admin-svc/billing/coupons/:code",
+      "DELETE /api/admin-svc/curriculum/jurisdictions/:id",
+      "DELETE /api/admin-svc/jobs/discovery/:jobName",
+      "GET /admin/districts/:districtId/overview",
+      "GET /admin/schools/:schoolId/caseload/:therapistId",
+      "GET /admin/schools/:schoolId/classrooms",
+      "GET /admin/schools/:schoolId/classrooms/:id",
+      "GET /admin/schools/:schoolId/classrooms/:id/roster",
+      "GET /admin/schools/:schoolId/learners/import/:jobId",
+      "GET /admin/schools/:schoolId/learners/import/template",
+      "GET /admin/schools/:schoolId/notifications",
+      "GET /admin/schools/:schoolId/overview",
+      "GET /admin/schools/:schoolId/reports",
+      "GET /api/__test__/health",
+      "GET /api/admin-svc/activity",
+      "GET /api/admin-svc/api-keys",
+      "GET /api/admin-svc/audio/pronunciation",
+      "GET /api/admin-svc/audit-log",
+      "GET /api/admin-svc/audit-log/export.csv",
+      "GET /api/admin-svc/audit-log/verify",
+      "GET /api/admin-svc/baseline/metrics",
+      "GET /api/admin-svc/baseline/recalibration",
+      "GET /api/admin-svc/billing/accounts",
+      "GET /api/admin-svc/billing/coupons",
+      "GET /api/admin-svc/billing/coupons/:code",
+      "GET /api/admin-svc/billing/trials/conversion",
+      "GET /api/admin-svc/compliance/controls",
+      "GET /api/admin-svc/compliance/evidence",
+      "GET /api/admin-svc/compliance/evidence/:date",
+      "GET /api/admin-svc/config",
+      "GET /api/admin-svc/config/history",
+      "GET /api/admin-svc/curriculum/jurisdictions",
+      "GET /api/admin-svc/enterprise-contracts/:contractId/collaboration-limits",
+      "GET /api/admin-svc/feature-flags",
+      "GET /api/admin-svc/health",
+      "GET /api/admin-svc/iep/evaluations",
+      "GET /api/admin-svc/iep/profiles",
+      "GET /api/admin-svc/integrations",
+      "GET /api/admin-svc/jobs",
+      "GET /api/admin-svc/jobs/:jobName/runs",
+      "GET /api/admin-svc/jobs/:jobName/runs.csv",
+      "GET /api/admin-svc/jobs/freshness",
+      "GET /api/admin-svc/jobs/runs.csv",
+      "GET /api/admin-svc/leads",
+      "GET /api/admin-svc/leads/:id",
+      "GET /api/admin-svc/leads/export.csv",
+      "GET /api/admin-svc/learners",
+      "GET /api/admin-svc/learners/:id",
+      "GET /api/admin-svc/learners/:id/profile",
+      "GET /api/admin-svc/learners/export.csv",
+      "GET /api/admin-svc/me/notification-prefs",
+      "GET /api/admin-svc/moderation",
+      "GET /api/admin-svc/moderation/:id",
+      "GET /api/admin-svc/moderation/stats",
+      "GET /api/admin-svc/notifications",
+      "GET /api/admin-svc/platform/ai-activity",
+      "GET /api/admin-svc/platform/ai-costs",
+      "GET /api/admin-svc/platform/system-health",
+      "GET /api/admin-svc/platform/usage-trends",
+      "GET /api/admin-svc/schools/import/template",
+      "GET /api/admin-svc/scim-activity",
+      "GET /api/admin-svc/scim-tokens",
+      "GET /api/admin-svc/scim-unmapped-groups",
+      "GET /api/admin-svc/search",
+      "GET /api/admin-svc/seats",
+      "GET /api/admin-svc/security/controls",
+      "GET /api/admin-svc/security/controls/:id",
+      "GET /api/admin-svc/security/incidents",
+      "GET /api/admin-svc/security/risks",
+      "GET /api/admin-svc/security/vendors",
+      "GET /api/admin-svc/security/vulnerabilities",
+      "GET /api/admin-svc/services",
+      "GET /api/admin-svc/settings/emails",
+      "GET /api/admin-svc/settings/platform",
+      "GET /api/admin-svc/settings/webhooks",
+      "GET /api/admin-svc/stats",
+      "GET /api/admin-svc/support/tickets",
+      "GET /api/admin-svc/teachers/import/template",
+      "GET /api/admin-svc/tenants",
+      "GET /api/admin-svc/tenants/:id",
+      "GET /api/admin-svc/tenants/export.csv",
+      "GET /api/admin-svc/users",
+      "GET /api/admin-svc/users/:id",
+      "GET /api/admin-svc/users/export.csv",
+      "GET /api/admin/brain/clones",
+      "GET /api/admin/brain/master",
+      "GET /api/admin/brain/pipeline",
+      "GET /api/admin/content-cms/packs",
+      "GET /api/admin/content-cms/packs/:id",
+      "GET /api/admin/overview/activity",
+      "GET /api/admin/overview/billing",
+      "GET /api/admin/overview/billing-kpis",
+      "GET /api/admin/overview/districts",
+      "GET /api/admin/overview/flags",
+      "GET /api/admin/overview/kpis",
+      "GET /api/admin/overview/learners",
+      "GET /api/admin/overview/pilots-list",
+      "GET /api/admin/overview/role-cards",
+      "GET /api/admin/overview/team",
+      "GET /api/admin/overview/tenants",
+      "GET /api/admin/overview/users",
+      "GET /health",
+      "PATCH /admin/schools/:schoolId/classrooms/:id",
+      "PATCH /api/admin-svc/curriculum/jurisdictions/:id",
+      "PATCH /api/admin-svc/feature-flags/:key",
+      "PATCH /api/admin-svc/leads/:id/status",
+      "PATCH /api/admin-svc/moderation/:id",
+      "PATCH /api/admin-svc/security/controls/:id",
+      "PATCH /api/admin-svc/security/incidents/:id",
+      "PATCH /api/admin-svc/security/risks/:id",
+      "PATCH /api/admin-svc/security/vendors/:id",
+      "PATCH /api/admin-svc/security/vulnerabilities/:id",
+      "PATCH /api/admin-svc/settings/webhooks/:id",
+      "PATCH /api/admin-svc/support/tickets/:id",
+      "PATCH /api/admin-svc/tenants/:id",
+      "PATCH /api/admin-svc/tenants/:id/seat-limit",
+      "POST /admin/schools/:schoolId/classrooms",
+      "POST /admin/schools/:schoolId/classrooms/:id/roster",
+      "POST /admin/schools/:schoolId/learners/import/run",
+      "POST /admin/schools/:schoolId/learners/import/validate",
+      "POST /admin/schools/:schoolId/reports/:reportId/run",
+      "POST /api/__test__/fault",
+      "POST /api/__test__/seed-platform-metrics",
+      "POST /api/__test__/seed-school-roster",
+      "POST /api/admin-svc/ai/playground",
+      "POST /api/admin-svc/api-keys",
+      "POST /api/admin-svc/api-keys/:id/revoke",
+      "POST /api/admin-svc/api-keys/:id/rotate",
+      "POST /api/admin-svc/audio/pronunciation",
+      "POST /api/admin-svc/audit-log/read-events",
+      "POST /api/admin-svc/billing/coupons",
+      "POST /api/admin-svc/compliance/evidence/run",
+      "POST /api/admin-svc/curriculum/jurisdictions",
+      "POST /api/admin-svc/curriculum/jurisdictions/preview",
+      "POST /api/admin-svc/internal/moderation",
+      "POST /api/admin-svc/invites",
+      "POST /api/admin-svc/jobs/:jobName/run-now",
+      "POST /api/admin-svc/leads",
+      "POST /api/admin-svc/lessons/:lessonId/steps",
+      "POST /api/admin-svc/newsletter",
+      "POST /api/admin-svc/schools/import/run",
+      "POST /api/admin-svc/schools/import/validate",
+      "POST /api/admin-svc/scim-tokens",
+      "POST /api/admin-svc/scim-tokens/:id/revoke",
+      "POST /api/admin-svc/scim-unmapped-groups/:id/resolve",
+      "POST /api/admin-svc/security/controls",
+      "POST /api/admin-svc/security/incidents",
+      "POST /api/admin-svc/security/risks",
+      "POST /api/admin-svc/security/vendors",
+      "POST /api/admin-svc/security/vulnerabilities",
+      "POST /api/admin-svc/settings/admin-mfa-required",
+      "POST /api/admin-svc/settings/audit-logging",
+      "POST /api/admin-svc/settings/emails/:id/retry",
+      "POST /api/admin-svc/settings/scheduled-exports",
+      "POST /api/admin-svc/settings/webhooks",
+      "POST /api/admin-svc/standards",
+      "POST /api/admin-svc/support/tickets",
+      "POST /api/admin-svc/teachers/import/run",
+      "POST /api/admin-svc/teachers/import/validate",
+      "POST /api/admin-svc/tenants/:id/reactivate",
+      "POST /api/admin-svc/tenants/:id/suspend",
+      "POST /api/admin/content-cms/packs",
+      "POST /api/admin/content-cms/packs/:id/publish",
+      "POST /api/admin/content-cms/packs/validate",
+      "POST /api/admin/overview/enterprises",
+      "POST /api/admin/overview/pilots",
+      "POST /api/admin/overview/schools",
+      "POST /api/admin/overview/teachers",
+      "POST /internal/jobs/:jobName/run-now",
+      "PUT /admin/schools/:schoolId/notifications",
+      "PUT /api/admin-svc/config",
+      "PUT /api/admin-svc/enterprise-contracts/:contractId/collaboration-limits",
+      "PUT /api/admin-svc/me/notification-prefs"
+    ],
+    "alerts-proxy-svc": [
+      "GET /api/alerts/budget",
+      "GET /api/alerts/health",
+      "GET /api/alerts/health-tenant",
+      "POST /api/alerts/page",
+      "POST /api/alerts/webhook"
+    ],
+    "assessment-svc": [
+      "DELETE /api/iep/drafts/:id",
+      "DELETE /api/iep/drafts/:id/goals/:goalId",
+      "DELETE /api/iep/drafts/:id/services/:serviceId",
+      "DELETE /api/iep/drafts/:id/team/:memberId",
+      "GET /api/assessments/accessibility-preferences/:learnerId",
+      "GET /api/assessments/adaptive-baseline/:learnerId/active",
+      "GET /api/assessments/health",
+      "GET /api/assessments/learner-profile/:learnerId",
+      "GET /api/assessments/learner/:learnerId",
+      "GET /api/assessments/learner/baseline/:learnerId",
+      "GET /api/assessments/learner/discovery/:learnerId/status",
+      "GET /api/assessments/parent/:learnerId/insights",
+      "GET /api/assessments/parent/:learnerId/status",
+      "GET /api/assessments/sensory-profile/:learnerId",
+      "GET /api/assessments/teacher/:learnerId/status",
+      "GET /api/assessments/therapist/:learnerId/status",
+      "GET /api/iep/drafts/:id",
+      "GET /api/iep/drafts/:id/amendments",
+      "GET /api/iep/drafts/:id/comments",
+      "GET /api/iep/drafts/:id/notes",
+      "GET /api/iep/drafts/:id/reports",
+      "GET /api/iep/drafts/:id/reports/seed",
+      "GET /api/iep/drafts/:id/revisions",
+      "GET /api/iep/drafts/:id/share-links",
+      "GET /api/iep/drafts/:id/signatures",
+      "GET /api/iep/drafts/:id/team",
+      "GET /api/iep/drafts/learner/:learnerId",
+      "GET /api/iep/evaluations/:id",
+      "GET /api/iep/evaluations/learner/:learnerId",
+      "GET /api/iep/internal/unread-parent-updates",
+      "GET /api/iep/learner/:learnerId",
+      "GET /api/iep/learner/:learnerId/packet",
+      "GET /api/iep/learners/:learnerId/timeline",
+      "GET /api/iep/preferences",
+      "GET /api/iep/share/:token",
+      "GET /health",
+      "PATCH /api/iep/drafts/:id",
+      "PATCH /api/iep/drafts/:id/comments/:cid",
+      "PATCH /api/iep/drafts/:id/goals/:goalId",
+      "PATCH /api/iep/drafts/:id/reports/:rid",
+      "PATCH /api/iep/drafts/:id/services/:serviceId",
+      "PATCH /api/iep/evaluations/:id",
+      "POST /api/ai/generate-baseline",
+      "POST /api/assessments",
+      "POST /api/assessments/:id/complete",
+      "POST /api/assessments/:id/responses",
+      "POST /api/assessments/accessibility-preferences",
+      "POST /api/assessments/adaptive-baseline/:learnerId/finalize",
+      "POST /api/assessments/adaptive-baseline/:learnerId/respond",
+      "POST /api/assessments/adaptive-baseline/:learnerId/start",
+      "POST /api/assessments/learner/discovery/:learnerId/chapter",
+      "POST /api/assessments/learner/discovery/:learnerId/complete",
+      "POST /api/assessments/parent",
+      "POST /api/assessments/sensory-profile",
+      "POST /api/assessments/teacher",
+      "POST /api/assessments/therapist",
+      "POST /api/baseline/:learnerId/finalize",
+      "POST /api/baseline/:learnerId/respond",
+      "POST /api/baseline/:learnerId/start",
+      "POST /api/iep/amendments/:aid/respond",
+      "POST /api/iep/drafts",
+      "POST /api/iep/drafts/:id/amendments",
+      "POST /api/iep/drafts/:id/comments",
+      "POST /api/iep/drafts/:id/goals",
+      "POST /api/iep/drafts/:id/notes",
+      "POST /api/iep/drafts/:id/notify-in-review",
+      "POST /api/iep/drafts/:id/reports",
+      "POST /api/iep/drafts/:id/reports/:rid/send",
+      "POST /api/iep/drafts/:id/revisions",
+      "POST /api/iep/drafts/:id/services",
+      "POST /api/iep/drafts/:id/share-links",
+      "POST /api/iep/drafts/:id/share-links/:linkId/revoke",
+      "POST /api/iep/drafts/:id/signatures",
+      "POST /api/iep/drafts/:id/team",
+      "POST /api/iep/drafts/:id/transition",
+      "POST /api/iep/evaluations",
+      "POST /api/iep/evaluations/:id/decision",
+      "POST /api/iep/evaluations/:id/submit",
+      "POST /api/iep/evaluations/:id/suggest",
+      "POST /api/iep/internal/run-review-reminders",
+      "POST /api/iep/parse",
+      "POST /api/iep/upload",
+      "POST /api/iep/upload-pdf",
+      "PUT /api/iep/drafts/:id/present-levels/:area",
+      "PUT /api/iep/preferences"
+    ],
+    "audit-svc": [
+      "GET /api/audit-events",
+      "GET /api/audit-reports/counts-by-action",
+      "GET /events",
+      "GET /events/:id",
+      "GET /events/verify",
+      "GET /export",
+      "POST /api/audit-events",
+      "POST /events"
+    ],
+    "billing-svc": [
+      "DELETE /api/billing/admin/coupons/:code",
+      "GET /api/billing/:tenantId/invoices",
+      "GET /api/billing/:tenantId/invoices/:id.pdf",
+      "GET /api/billing/:tenantId/pool",
+      "GET /api/billing/:tenantId/summary",
+      "GET /api/billing/:tenantId/usage",
+      "GET /api/billing/admin/coupons",
+      "GET /api/billing/admin/coupons/:code",
+      "GET /api/billing/admin/daily-jobs/history.csv",
+      "GET /api/billing/admin/daily-jobs/status",
+      "GET /api/billing/admin/pilots",
+      "GET /api/billing/admin/pilots/:tenantId",
+      "GET /api/billing/entitlements/:tenantId",
+      "GET /api/billing/health",
+      "GET /api/billing/invoices/:tenantId",
+      "GET /api/billing/learners/:learnerId/entitlements",
+      "GET /api/billing/learners/:learnerId/plan",
+      "GET /api/billing/learners/:learnerId/subjects",
+      "GET /api/billing/learners/:learnerId/usage",
+      "GET /api/billing/plans",
+      "GET /api/billing/subscription/:tenantId",
+      "GET /api/billing/usage/:tenantId",
+      "GET /health",
+      "GET /healthz",
+      "GET /metrics",
+      "POST /api/__test__/billing/dispatch-webhook",
+      "POST /api/__test__/billing/reset",
+      "POST /api/__test__/billing/seed-addon",
+      "POST /api/__test__/billing/seed-subscription",
+      "POST /api/billing/:tenantId/allocate",
+      "POST /api/billing/:tenantId/plan/change",
+      "POST /api/billing/admin/coupons",
+      "POST /api/billing/admin/subscriptions/create",
+      "POST /api/billing/checkout/session",
+      "POST /api/billing/coupons/redeem",
+      "POST /api/billing/coupons/validate",
+      "POST /api/billing/internal/pilots/provision",
+      "POST /api/billing/learners/:learnerId/upgrade-requests",
+      "POST /api/billing/portal/session",
+      "POST /api/billing/subscription",
+      "POST /api/billing/subscription/:tenantId/cancel",
+      "POST /api/billing/subscription/:tenantId/payment-method",
+      "POST /api/billing/subscription/:tenantId/plan",
+      "POST /api/billing/subscription/:tenantId/resume",
+      "POST /api/billing/webhooks/stripe",
+      "POST /api/sales/enterprise-leads",
+      "POST /internal/jobs/:jobName/run-now",
+      "PUT /api/billing/learners/:learnerId/subjects"
+    ],
+    "comms-svc": [
+      "DELETE /api/comms/devices/:token",
+      "GET /api/comms/health",
+      "GET /api/comms/in-app-notifications",
+      "GET /api/comms/notifications/:userId",
+      "GET /api/comms/outbox/stats",
+      "GET /api/comms/preferences/:userId",
+      "GET /api/comms/status",
+      "GET /api/comms/templates",
+      "GET /api/comms/threads",
+      "GET /api/comms/threads/:threadId/messages",
+      "GET /api/comms/threads/:threadId/stream",
+      "GET /health",
+      "GET /healthz",
+      "POST /api/comms/devices",
+      "POST /api/comms/email",
+      "POST /api/comms/email/batch",
+      "POST /api/comms/in-app-notifications/mark-read",
+      "POST /api/comms/internal/admin-alert",
+      "POST /api/comms/internal/billing-alert",
+      "POST /api/comms/internal/billing-notification",
+      "POST /api/comms/internal/brain-change-reminder",
+      "POST /api/comms/internal/contribution-acknowledged",
+      "POST /api/comms/internal/contribution-nudge",
+      "POST /api/comms/internal/district-admin-invite",
+      "POST /api/comms/internal/iep-notify",
+      "POST /api/comms/internal/in-app-notify",
+      "POST /api/comms/internal/invite-expiry-warning",
+      "POST /api/comms/internal/mfa-code",
+      "POST /api/comms/internal/newsletter-confirm",
+      "POST /api/comms/internal/parent-invite",
+      "POST /api/comms/internal/password-reset",
+      "POST /api/comms/internal/recommendation-pending",
+      "POST /api/comms/internal/school-admin-invite",
+      "POST /api/comms/internal/speech-buddy-safety",
+      "POST /api/comms/internal/staff-credentials",
+      "POST /api/comms/internal/teacher-invite",
+      "POST /api/comms/internal/teacher-invite-parent",
+      "POST /api/comms/internal/team-invite",
+      "POST /api/comms/internal/trial-ending",
+      "POST /api/comms/internal/verify-email",
+      "POST /api/comms/notifications/:id/read",
+      "POST /api/comms/public/contact",
+      "POST /api/comms/public/demo-request",
+      "POST /api/comms/public/newsletter",
+      "POST /api/comms/push",
+      "POST /api/comms/push/send",
+      "POST /api/comms/send",
+      "POST /api/comms/threads",
+      "POST /api/comms/threads/:threadId/messages",
+      "POST /api/comms/threads/:threadId/read",
+      "POST /api/comms/webhook/email-events",
+      "PUT /api/comms/preferences/:userId"
+    ],
+    "data-governance-svc": [
+      "GET /api/dpa/:districtId/latest",
+      "GET /catalog",
+      "GET /consent",
+      "GET /dsar",
+      "GET /dsar/:id",
+      "GET /dsar/:id/export",
+      "GET /retention/policies",
+      "POST /api/deletion-requests",
+      "POST /api/deletion-requests/:id/approve",
+      "POST /api/deletion-requests/:id/finalize",
+      "POST /api/deletion-requests/:id/ready-for-hard-delete",
+      "POST /api/dpa/accept",
+      "POST /api/exports/parent",
+      "POST /api/retention/decide",
+      "POST /consent",
+      "POST /consent/revoke",
+      "POST /dsar",
+      "POST /dsar/:id/approve",
+      "POST /dsar/:id/assign",
+      "POST /dsar/:id/fulfill",
+      "POST /dsar/:id/reject",
+      "POST /dsar/:id/verify-identity",
+      "POST /retention/preview",
+      "PUT /retention/policies/:dataClass"
+    ],
+    "engagement-svc": [
+      "DELETE /api/engagement/siblings/unlink",
+      "GET /api/engagement/breaks/:learnerId",
+      "GET /api/engagement/breaks/catalog",
+      "GET /api/engagement/challenges/:challengeId",
+      "GET /api/engagement/challenges/learner/:learnerId",
+      "GET /api/engagement/currency/:learnerId",
+      "GET /api/engagement/health",
+      "GET /api/engagement/leaderboard/:scope",
+      "GET /api/engagement/learners/:learnerId/state",
+      "GET /api/engagement/lesson-plans/:planId",
+      "GET /api/engagement/lesson-plans/learner/:learnerId",
+      "GET /api/engagement/lesson-plans/teacher",
+      "GET /api/engagement/profile/:learnerId",
+      "GET /api/engagement/quests/:worldKey",
+      "GET /api/engagement/quests/chapter/:questId",
+      "GET /api/engagement/quests/progress/:learnerId",
+      "GET /api/engagement/quests/worlds",
+      "GET /api/engagement/quests/worlds/:slug",
+      "GET /api/engagement/sel/checkins/:learnerId",
+      "GET /api/engagement/sel/exercises/:emotion",
+      "GET /api/engagement/shop/inventory/:learnerId",
+      "GET /api/engagement/shop/items",
+      "GET /api/engagement/siblings/:learnerId",
+      "GET /api/engagement/siblings/:learnerId/leaderboard",
+      "GET /health",
+      "POST /api/engagement/badge/award",
+      "POST /api/engagement/break/log",
+      "POST /api/engagement/challenges/:challengeId/answer",
+      "POST /api/engagement/challenges/create",
+      "POST /api/engagement/challenges/join",
+      "POST /api/engagement/events",
+      "POST /api/engagement/lesson-plans/create",
+      "POST /api/engagement/lesson-plans/generate",
+      "POST /api/engagement/quests/complete",
+      "POST /api/engagement/quests/start",
+      "POST /api/engagement/sel/checkin",
+      "POST /api/engagement/shop/equip",
+      "POST /api/engagement/shop/purchase",
+      "POST /api/engagement/siblings/link",
+      "POST /api/engagement/streak/freeze",
+      "POST /api/engagement/streak/update",
+      "POST /api/engagement/xp/award",
+      "PUT /api/engagement/lesson-plans/:planId"
+    ],
+    "family-svc": [
+      "DELETE /api/access/caseload/:id",
+      "DELETE /api/access/invitations/:id",
+      "DELETE /api/family/collaboration/:learnerId/member/:memberId",
+      "DELETE /api/family/collaboration/invite-parent/:id",
+      "DELETE /api/family/collaboration/invites/:kind/:id",
+      "DELETE /api/family/interests/:learnerId/:signalId",
+      "DELETE /api/family/teacher/grade-assignments/:id",
+      "DELETE /api/family/teacher/grade-categories/:id",
+      "DELETE /api/family/teacher/quizzes/:id",
+      "DELETE /api/family/teacher/quizzes/:quizId/questions/:id",
+      "DELETE /api/learners/:learnerId/team/members/:memberId",
+      "GET /.../:learnerId/x",
+      "GET /api/access/caseload/me",
+      "GET /api/access/catalogue",
+      "GET /api/access/grants/:id/history",
+      "GET /api/access/invitations/me",
+      "GET /api/access/learner/:learnerId/effective",
+      "GET /api/access/learner/:learnerId/grants",
+      "GET /api/access/learner/:learnerId/invitations",
+      "GET /api/access/learners",
+      "GET /api/family/activity-feed/:parentId",
+      "GET /api/family/collaboration/:learnerId/brain/caregiver",
+      "GET /api/family/collaboration/:learnerId/brain/teacher",
+      "GET /api/family/collaboration/:learnerId/brain/therapist",
+      "GET /api/family/collaboration/:learnerId/contributions",
+      "GET /api/family/collaboration/:learnerId/members",
+      "GET /api/family/collaboration/connected-learners",
+      "GET /api/family/collaboration/invite-parent",
+      "GET /api/family/collaboration/invite/:token",
+      "GET /api/family/collaboration/pending-invites",
+      "GET /api/family/compliance/disclosures/:learnerId",
+      "GET /api/family/consent",
+      "GET /api/family/data-export/:learnerId",
+      "GET /api/family/health",
+      "GET /api/family/iep-goals",
+      "GET /api/family/iep/:learnerId/dape/activity",
+      "GET /api/family/iep/:learnerId/dape/profile",
+      "GET /api/family/iep/:learnerId/dape/progress",
+      "GET /api/family/iep/:learnerId/documents",
+      "GET /api/family/iep/:learnerId/goals",
+      "GET /api/family/iep/:learnerId/goals/:goalId",
+      "GET /api/family/iep/:learnerId/profile",
+      "GET /api/family/iep/:learnerId/progress",
+      "GET /api/family/iep/:learnerId/report",
+      "GET /api/family/inbox/:parentId",
+      "GET /api/family/interests/:learnerId",
+      "GET /api/family/language-profile/:learnerId",
+      "GET /api/family/language-profile/:learnerId/coughdrop-sync/status",
+      "GET /api/family/learner-settings/:learnerId",
+      "GET /api/family/learners/:learnerId/activity",
+      "GET /api/family/learners/:learnerId/assessment",
+      "GET /api/family/learners/:learnerId/brain",
+      "GET /api/family/learners/:learnerId/calendar",
+      "GET /api/family/learners/:learnerId/dashboard",
+      "GET /api/family/learners/:learnerId/detail",
+      "GET /api/family/learners/:learnerId/engagement",
+      "GET /api/family/learners/:learnerId/lesson-runs",
+      "GET /api/family/learners/:learnerId/mastery",
+      "GET /api/family/learners/:learnerId/recommendations",
+      "GET /api/family/learners/:learnerId/reports",
+      "GET /api/family/learners/:learnerId/sessions",
+      "GET /api/family/learners/:learnerId/tutors",
+      "GET /api/family/milestones/:learnerId",
+      "GET /api/family/observations",
+      "GET /api/family/quizzes/:id",
+      "GET /api/family/recommendations/:learnerId",
+      "GET /api/family/recommendations/:learnerId/conflicts",
+      "GET /api/family/recommendations/:learnerId/history",
+      "GET /api/family/speech-buddy/consent/:learnerId",
+      "GET /api/family/streaks/:learnerId",
+      "GET /api/family/summary/:parentId",
+      "GET /api/family/teacher/calendar",
+      "GET /api/family/teacher/grade-assignments",
+      "GET /api/family/teacher/grade-assignments/:id/scores",
+      "GET /api/family/teacher/grade-categories",
+      "GET /api/family/teacher/gradebook",
+      "GET /api/family/teacher/grades",
+      "GET /api/family/teacher/kpis",
+      "GET /api/family/teacher/quizzes",
+      "GET /api/family/teacher/quizzes/:id",
+      "GET /api/family/teacher/quizzes/:id/results",
+      "GET /api/family/teacher/report-kpis",
+      "GET /api/family/teacher/reports",
+      "GET /api/family/teacher/reports/:learnerId/data",
+      "GET /api/family/teacher/students",
+      "GET /api/family/teacher/whats-working/:learnerId",
+      "GET /api/family/therapist/caseload",
+      "GET /api/family/therapist/goals/:learnerId",
+      "GET /api/family/therapist/kpis",
+      "GET /api/family/therapist/reports",
+      "GET /api/family/therapist/sessions",
+      "GET /api/family/therapy-goals",
+      "GET /api/family/transition/:learnerId",
+      "GET /api/family/whats-working/:learnerId",
+      "GET /api/learners/:learnerId/team/downgrade-impact",
+      "GET /api/learners/:learnerId/team/entitlements",
+      "GET /api/learners/:learnerId/team/members",
+      "GET /api/teacher/roster",
+      "GET /health",
+      "PATCH /api/access/grants/:id/permissions",
+      "PATCH /api/family/learners/:learnerId/assessment/:sectionId",
+      "PATCH /api/family/observations/:id",
+      "PATCH /api/family/teacher/grade-assignments/:id",
+      "PATCH /api/family/teacher/grade-categories/:id",
+      "PATCH /api/family/teacher/quizzes/:id",
+      "POST /api/__test__/seed-team-fixture",
+      "POST /api/access/caseload",
+      "POST /api/access/grants/:id/restore",
+      "POST /api/access/grants/:id/revoke",
+      "POST /api/access/grants/:id/suspend",
+      "POST /api/access/invitations/:id/accept",
+      "POST /api/access/invitations/:id/decline",
+      "POST /api/access/invitations/:id/resend",
+      "POST /api/access/learner/:learnerId/invite/caregiver",
+      "POST /api/access/learner/:learnerId/invite/therapist",
+      "POST /api/family/aivo-context",
+      "POST /api/family/calendar",
+      "POST /api/family/change-request",
+      "POST /api/family/collaboration/:learnerId/insight",
+      "POST /api/family/collaboration/:learnerId/invite/caregiver",
+      "POST /api/family/collaboration/:learnerId/invite/teacher",
+      "POST /api/family/collaboration/:learnerId/invite/therapist",
+      "POST /api/family/collaboration/accept-invite",
+      "POST /api/family/collaboration/decline-invite",
+      "POST /api/family/collaboration/invite-parent",
+      "POST /api/family/collaboration/invite-parent/:id/resend",
+      "POST /api/family/collaboration/invite/:token/respond",
+      "POST /api/family/collaboration/invites/:kind/:id/contribution-opt-out",
+      "POST /api/family/collaboration/invites/:kind/:id/resend",
+      "POST /api/family/consent",
+      "POST /api/family/iep/:learnerId/contribute",
+      "POST /api/family/interests/:learnerId",
+      "POST /api/family/internal/speech-buddy/consent/verify",
+      "POST /api/family/invite-guardian",
+      "POST /api/family/language-profile/:learnerId",
+      "POST /api/family/language-profile/:learnerId/coughdrop-sync",
+      "POST /api/family/language-profile/cascade",
+      "POST /api/family/observations",
+      "POST /api/family/pin-gate/help-requested",
+      "POST /api/family/quizzes/:id/submit",
+      "POST /api/family/recommendations/:learnerId/:recId/respond",
+      "POST /api/family/speech-buddy/consent/:learnerId",
+      "POST /api/family/speech-buddy/consent/:learnerId/revoke",
+      "POST /api/family/suggestions",
+      "POST /api/family/teacher-insights",
+      "POST /api/family/teacher/grade-assignments",
+      "POST /api/family/teacher/grade-categories",
+      "POST /api/family/teacher/quizzes",
+      "POST /api/family/teacher/quizzes/:id/questions",
+      "POST /api/family/teacher/syllabus",
+      "POST /api/family/therapy-goals",
+      "POST /api/family/therapy-sessions",
+      "POST /api/family/transition/:learnerId",
+      "POST /api/family/whats-working/:learnerId",
+      "POST /api/learners/:learnerId/team/downgrade-selections",
+      "POST /api/learners/:learnerId/team/invitations/:inviteId/cancel",
+      "POST /api/learners/:learnerId/team/invitations/:inviteId/resend",
+      "POST /api/learners/:learnerId/team/members/:memberId/reactivate",
+      "POST /api/learners/:learnerId/team/members/:memberId/suspend",
+      "POST /api/learners/:learnerId/team/upgrade-request",
+      "POST /api/teacher/enroll",
+      "PUT /api/family/inbox/:notificationId/dismiss",
+      "PUT /api/family/inbox/:notificationId/read",
+      "PUT /api/family/learner-settings/:learnerId",
+      "PUT /api/family/teacher/grade-assignments/:id/scores"
+    ],
+    "homework-svc": [
+      "GET /api/homework-sessions/learner/:learnerId/recent",
+      "POST /api/homework-sessions",
+      "POST /api/homework-sessions/:id/answer",
+      "POST /api/homework-sessions/:id/complete",
+      "POST /api/homework-sessions/:id/extract",
+      "POST /api/homework-sessions/:id/focus-check",
+      "POST /api/homework-sessions/:id/step",
+      "POST /api/homework-sessions/:id/upload"
+    ],
+    "i18n-svc": [
+      "GET /api/i18n/content/:contentId/:locale",
+      "GET /api/i18n/detect",
+      "GET /api/i18n/health",
+      "GET /api/i18n/locales",
+      "GET /api/i18n/translations/:locale",
+      "GET /api/i18n/translations/:locale/:namespace",
+      "GET /health",
+      "GET /healthz"
+    ],
+    "identity-svc": [
+      "DELETE /api/admin/users/:id",
+      "DELETE /api/admin/users/:userId/roles/:role",
+      "DELETE /api/auth/account",
+      "DELETE /api/auth/learner/:learnerId",
+      "DELETE /api/auth/mfa/webauthn/credentials/:id",
+      "DELETE /api/auth/sessions/:id",
+      "DELETE /api/consent/:id",
+      "DELETE /api/district/admins/invites/:id",
+      "DELETE /api/district/parents/invites/:id",
+      "DELETE /api/district/staff/:id",
+      "DELETE /api/district/staff/invites/:id",
+      "DELETE /api/school/teachers/invites/:id",
+      "DELETE /api/users/me/avatar",
+      "DELETE /scim/v2/Groups/:id",
+      "DELETE /scim/v2/Users/:id",
+      "GET /.well-known/openid-configuration",
+      "GET /api/__test__/health",
+      "GET /api/__test__/last-mfa-code/:email",
+      "GET /api/admin/district-invites",
+      "GET /api/admin/learners",
+      "GET /api/admin/learners/:id",
+      "GET /api/admin/staff",
+      "GET /api/admin/stats",
+      "GET /api/admin/tenants",
+      "GET /api/admin/tenants/:id",
+      "GET /api/admin/tenants/:tenantId/flags",
+      "GET /api/admin/users",
+      "GET /api/admin/users/:id",
+      "GET /api/admin/users/:userId/roles",
+      "GET /api/auth/health",
+      "GET /api/auth/invite/:token",
+      "GET /api/auth/memberships",
+      "GET /api/auth/mfa/recovery/status",
+      "GET /api/auth/mfa/status",
+      "GET /api/auth/mfa/webauthn/credentials",
+      "GET /api/auth/public-key",
+      "GET /api/auth/sessions",
+      "GET /api/avatars/:userId/:file",
+      "GET /api/branding/public/:tenantId",
+      "GET /api/consent",
+      "GET /api/curriculum/districts/by-zip",
+      "GET /api/curriculum/districts/search",
+      "GET /api/curriculum/lookup",
+      "GET /api/district/activity",
+      "GET /api/district/activity/export",
+      "GET /api/district/activity/verify",
+      "GET /api/district/admins",
+      "GET /api/district/admins/mfa-stats",
+      "GET /api/district/analytics/cohorts",
+      "GET /api/district/analytics/engagement",
+      "GET /api/district/analytics/mastery",
+      "GET /api/district/classrooms",
+      "GET /api/district/families",
+      "GET /api/district/iep/evaluations-in-progress",
+      "GET /api/district/iep/learners",
+      "GET /api/district/iep/summary",
+      "GET /api/district/interventions",
+      "GET /api/district/learners",
+      "GET /api/district/learners/:id",
+      "GET /api/district/parents",
+      "GET /api/district/roster.csv",
+      "GET /api/district/school-assignments",
+      "GET /api/district/schools",
+      "GET /api/district/schools/:id",
+      "GET /api/district/seats/requests",
+      "GET /api/district/settings",
+      "GET /api/district/setup",
+      "GET /api/district/sso",
+      "GET /api/district/staff",
+      "GET /api/district/staff/:id",
+      "GET /api/district/staff/invites",
+      "GET /api/district/stats",
+      "GET /api/district/tenant",
+      "GET /api/district/usage",
+      "GET /api/impersonation/active",
+      "GET /api/impersonation/history",
+      "GET /api/rostering/teacher-grant",
+      "GET /api/school/learners",
+      "GET /api/school/learners/:learnerId",
+      "GET /api/school/parents",
+      "GET /api/school/teachers",
+      "GET /api/sso/oidc/:slug/callback",
+      "GET /api/sso/oidc/:slug/login",
+      "GET /api/sso/saml/:slug/login",
+      "GET /api/sso/saml/:slug/metadata",
+      "GET /api/sso/saml/:slug/slo",
+      "GET /api/users/learners",
+      "GET /api/users/me",
+      "GET /api/users/me/flags",
+      "GET /health",
+      "GET /healthz",
+      "GET /oidc/authorize",
+      "GET /oidc/jwks.json",
+      "GET /oidc/userinfo",
+      "GET /scim/v2/Groups",
+      "GET /scim/v2/Groups/:id",
+      "GET /scim/v2/ResourceTypes",
+      "GET /scim/v2/Schemas",
+      "GET /scim/v2/ServiceProviderConfig",
+      "GET /scim/v2/Users",
+      "GET /scim/v2/Users/:id",
+      "PATCH /api/admin/tenants/:tenantId/flags/:flagKey",
+      "PATCH /api/auth/mfa/webauthn/credentials/:id",
+      "PATCH /api/district/settings/complete",
+      "PATCH /api/users/learners/:learnerId/curriculum",
+      "PATCH /api/users/me/timezone",
+      "PATCH /scim/v2/Groups/:id",
+      "PATCH /scim/v2/Users/:id",
+      "POST /api/__test__/seed-district-admin",
+      "POST /api/__test__/seed-iep-authoring-fixture",
+      "POST /api/__test__/seed-iep-evaluation-fixture",
+      "POST /api/__test__/seed-iep-timeline-fixture",
+      "POST /api/__test__/seed-learner",
+      "POST /api/__test__/seed-parent",
+      "POST /api/__test__/seed-platform-admin",
+      "POST /api/__test__/seed-school-admin",
+      "POST /api/__test__/seed-support",
+      "POST /api/admin/create-district",
+      "POST /api/admin/create-team-member",
+      "POST /api/admin/district-invites/:id/resend",
+      "POST /api/admin/district-invites/:id/revoke",
+      "POST /api/admin/impersonate",
+      "POST /api/admin/impersonate/end",
+      "POST /api/admin/pilots",
+      "POST /api/admin/staff",
+      "POST /api/admin/staff/:id/deactivate",
+      "POST /api/admin/staff/:id/reactivate",
+      "POST /api/admin/staff/:id/reset-password",
+      "POST /api/admin/users/:id/reactivate",
+      "POST /api/admin/users/:id/reset-password",
+      "POST /api/admin/users/:userId/roles",
+      "POST /api/auth/accept-invite",
+      "POST /api/auth/admin-login",
+      "POST /api/auth/admin-sso-exchange",
+      "POST /api/auth/discover",
+      "POST /api/auth/district-login",
+      "POST /api/auth/forgot-password",
+      "POST /api/auth/google",
+      "POST /api/auth/internal/learner-pin-import",
+      "POST /api/auth/internal/learner-pin-login",
+      "POST /api/auth/join-organization",
+      "POST /api/auth/login",
+      "POST /api/auth/logout",
+      "POST /api/auth/mfa/confirm-enable",
+      "POST /api/auth/mfa/disable",
+      "POST /api/auth/mfa/enable",
+      "POST /api/auth/mfa/recovery/regenerate",
+      "POST /api/auth/mfa/resend",
+      "POST /api/auth/mfa/totp/confirm",
+      "POST /api/auth/mfa/totp/disable",
+      "POST /api/auth/mfa/totp/enroll",
+      "POST /api/auth/mfa/webauthn/login/options",
+      "POST /api/auth/mfa/webauthn/login/verify",
+      "POST /api/auth/mfa/webauthn/register/options",
+      "POST /api/auth/mfa/webauthn/register/verify",
+      "POST /api/auth/pin-login",
+      "POST /api/auth/refresh",
+      "POST /api/auth/register",
+      "POST /api/auth/reset-password",
+      "POST /api/auth/send-verification-email",
+      "POST /api/auth/sessions/revoke-all",
+      "POST /api/auth/step-up/initiate",
+      "POST /api/auth/step-up/verify",
+      "POST /api/auth/step-up/verify-internal",
+      "POST /api/auth/switch-workspace",
+      "POST /api/auth/verify-email",
+      "POST /api/auth/verify-mfa",
+      "POST /api/consent",
+      "POST /api/district/admins",
+      "POST /api/district/admins/:id/deactivate",
+      "POST /api/district/admins/:id/reactivate",
+      "POST /api/district/admins/:id/reset-password",
+      "POST /api/district/admins/invites/:id/resend",
+      "POST /api/district/classrooms",
+      "POST /api/district/iep",
+      "POST /api/district/interventions",
+      "POST /api/district/parents",
+      "POST /api/district/parents/bulk",
+      "POST /api/district/parents/invites/:id/resend",
+      "POST /api/district/school-assignments",
+      "POST /api/district/school-assignments/:id/revoke",
+      "POST /api/district/schools",
+      "POST /api/district/seats/request",
+      "POST /api/district/settings/branding/logo",
+      "POST /api/district/sso/oidc/test",
+      "POST /api/district/staff",
+      "POST /api/impersonation/start",
+      "POST /api/impersonation/stop",
+      "POST /api/school/learners",
+      "POST /api/school/parents",
+      "POST /api/school/teachers",
+      "POST /api/sso/saml/:slug/acs",
+      "POST /api/sso/saml/:slug/slo",
+      "POST /api/users/learners",
+      "POST /api/users/me/avatar",
+      "POST /internal/roster/users/deactivate",
+      "POST /internal/roster/users/upsert",
+      "POST /oidc/rotate",
+      "POST /oidc/token",
+      "POST /scim/v2/Groups",
+      "POST /scim/v2/Users",
+      "PUT /api/admin/tenants/:id",
+      "PUT /api/admin/users/:id",
+      "PUT /api/auth/password",
+      "PUT /api/auth/profile",
+      "PUT /api/auth/session/heartbeat",
+      "PUT /api/district/admins/force-mfa",
+      "PUT /api/district/schools/:id",
+      "PUT /api/district/settings",
+      "PUT /api/district/sso",
+      "PUT /api/district/staff/:id",
+      "PUT /api/users/learners/:learnerId",
+      "PUT /scim/v2/Groups/:id",
+      "PUT /scim/v2/Users/:id"
+    ],
+    "integration-svc": [
+      "DELETE /api/integrations/disconnect/:connectionId",
+      "DELETE /api/lti/platforms/:id",
+      "GET /api/integrations/connection/:connectionId",
+      "GET /api/integrations/connections/:tenantId",
+      "GET /api/integrations/connectors",
+      "GET /api/integrations/connectors/:connectorId",
+      "GET /api/integrations/health",
+      "GET /api/integrations/oauth/:connectorId/authorize",
+      "GET /api/integrations/oauth/callback",
+      "GET /api/integrations/roster-mappings/:connectionId",
+      "GET /api/integrations/sync-logs/:connectionId",
+      "GET /api/integrations/sync/:syncId/status",
+      "GET /api/integrations/waitlist",
+      "GET /api/lti/platforms",
+      "GET /health",
+      "GET /healthz",
+      "POST /api/integrations/connect",
+      "POST /api/integrations/sync/:connectionId",
+      "POST /api/integrations/waitlist",
+      "POST /api/lti/ags/score",
+      "POST /api/lti/deeplinking/select",
+      "POST /api/lti/launch",
+      "POST /api/lti/platforms",
+      "POST /api/lti/validate",
+      "POST /api/sis/import-export",
+      "PUT /api/lti/platforms/:id"
+    ],
+    "learning-svc": [
+      "GET /api/learning/assignments",
+      "GET /api/learning/gradebook/:learnerId",
+      "GET /api/learning/health",
+      "GET /api/learning/path/:learnerId/:subject",
+      "GET /api/learning/progress/:learnerId",
+      "GET /api/learning/sessions",
+      "GET /api/learning/sessions/:learnerId/stream",
+      "GET /api/learning/sessions/:sessionId",
+      "GET /api/learning/surfaces/:learnerId",
+      "GET /api/learning/surfaces/:learnerId/recent",
+      "GET /health",
+      "POST /api/learning/assignments",
+      "POST /api/learning/gradebook/update",
+      "POST /api/learning/path/:learnerId/:subject/advance",
+      "POST /api/learning/path/:learnerId/:subject/init",
+      "POST /api/learning/path/:learnerId/:subject/refresh-topics",
+      "POST /api/learning/progress/:learnerId/probe",
+      "POST /api/learning/sessions",
+      "POST /api/learning/sessions/:sessionId/complete",
+      "POST /api/learning/sessions/authorize",
+      "POST /api/learning/surface-telemetry",
+      "POST /api/learning/surfaces/:learnerId",
+      "POST /api/learning/usage/complete",
+      "POST /api/learning/usage/heartbeat"
+    ],
+    "math-recognizer-svc": [
+      "POST /api/math-recognizer/recognize"
+    ],
+    "problem-session-svc": [
+      "GET /api/problem-sessions/:id",
+      "GET /api/problem-sessions/learner/:learnerId/recent",
+      "POST /api/problem-sessions",
+      "POST /api/problem-sessions/:id/attempts",
+      "POST /api/problem-sessions/:id/complete",
+      "POST /api/problem-sessions/:id/events",
+      "POST /api/problem-sessions/:id/snapshots"
+    ],
+    "recommendation-svc": [
+      "GET /api/recommendations/:id",
+      "GET /api/recommendations/learner/:learnerId",
+      "POST /api/recommendations/:id/accept",
+      "POST /api/recommendations/:id/amend",
+      "POST /api/recommendations/:id/decline",
+      "POST /api/recommendations/candidates",
+      "POST /api/recommendations/propose"
+    ],
+    "reports-svc": [
+      "DELETE /api/reports/schedules/:id",
+      "GET /api/reports",
+      "GET /api/reports/:id/schema",
+      "GET /api/reports/runs/:runId",
+      "GET /api/reports/runs/:runId/download",
+      "GET /api/reports/schedules",
+      "POST /api/reports/:id/run",
+      "POST /api/reports/request",
+      "POST /api/reports/run-all",
+      "POST /api/reports/schedules"
+    ],
+    "research-svc": [
+      "GET /api/research/cohorts",
+      "GET /api/research/export/anonymized",
+      "GET /api/research/health",
+      "GET /api/research/metrics/engagement",
+      "GET /api/research/metrics/mastery",
+      "GET /api/research/reports",
+      "GET /health"
+    ],
+    "responsible-ai-svc": [
+      "GET /api/responsible-ai/policy",
+      "GET /api/responsible-ai/usage",
+      "POST /api/responsible-ai/evaluate"
+    ],
+    "science-solver-svc": [
+      "POST /api/science-solver/analyze"
+    ],
+    "speech-eval-svc": [
+      "GET /api/speech-eval/health",
+      "GET /health",
+      "POST /api/speech-eval/evaluate"
+    ],
+    "status-page-svc": [
+      "GET /api/status/health",
+      "GET /api/status/incidents",
+      "GET /api/status/ops-alerts-outbox",
+      "GET /api/status/overview",
+      "GET /api/status/service/:serviceName",
+      "GET /api/status/uptime",
+      "GET /api/statuspage/public/summary",
+      "GET /api/statuspage/rss",
+      "GET /api/statuspage/updates",
+      "GET /health",
+      "POST /api/status/incidents",
+      "POST /api/statuspage/incidents/:id/updates"
+    ],
+    "subject-brain-svc": [
+      "GET /api/subject-brain/skill-graph",
+      "POST /api/subject-brain/context"
+    ],
+    "tenant-svc": [
+      "GET /api/districts",
+      "GET /api/districts/:districtId/schools",
+      "POST /api/districts",
+      "POST /api/districts/:districtId/schools",
+      "POST /api/rosters/import",
+      "POST /api/schools/:schoolId/classes"
+    ],
+    "tutor-svc": [
+      "DELETE /api/tutor/agent/memories/:learnerId/:memoryId",
+      "DELETE /api/tutors/curriculum/:id",
+      "GET /api/ef/best-window/:learnerId",
+      "GET /api/ef/breakdown/:learnerId/:taskId",
+      "GET /api/tutor/agent/memories/:learnerId",
+      "GET /api/tutor/session/:sessionId",
+      "GET /api/tutor/sessions/:learnerId",
+      "GET /api/tutors",
+      "GET /api/tutors/:tutorKey",
+      "GET /api/tutors/active/:userId",
+      "GET /api/tutors/catalog",
+      "GET /api/tutors/curriculum/learner/:learnerId",
+      "GET /api/tutors/curriculum/learner/:learnerId/active",
+      "GET /api/tutors/curriculum/mine",
+      "GET /api/tutors/entitlements/:learnerId",
+      "GET /api/tutors/health",
+      "GET /api/tutors/homework/:assignmentId",
+      "GET /api/tutors/homework/learner/:learnerId",
+      "GET /api/tutors/homework/parent/:parentId",
+      "GET /api/tutors/homework/session/:sessionId/state",
+      "GET /api/tutors/version",
+      "GET /health",
+      "GET /speech-buddy/sessions/:id/stream",
+      "POST /api/ef/breakdown",
+      "POST /api/ef/breakdown/:id/step/:stepId/complete",
+      "POST /api/ef/session-outcome",
+      "POST /api/tutor/:tutorKey/surface-beats",
+      "POST /api/tutor/agent/session/:sessionId/close",
+      "POST /api/tutor/agent/session/:sessionId/turn",
+      "POST /api/tutor/agent/session/open",
+      "POST /api/tutor/recommendation-candidates",
+      "POST /api/tutor/session/:sessionId/co-learn",
+      "POST /api/tutor/session/:sessionId/complete",
+      "POST /api/tutor/session/:sessionId/message",
+      "POST /api/tutor/session/start",
+      "POST /api/tutor/surface-submit",
+      "POST /api/tutors/:tutorKey/plan",
+      "POST /api/tutors/curriculum/parse-preview",
+      "POST /api/tutors/curriculum/upload",
+      "POST /api/tutors/homework/session/:sessionId/complete",
+      "POST /api/tutors/homework/session/:sessionId/message",
+      "POST /api/tutors/homework/session/start",
+      "POST /api/tutors/homework/upload",
+      "POST /api/tutors/subscribe",
+      "POST /api/tutors/subscribe-bundle",
+      "POST /api/tutors/unsubscribe",
+      "POST /speech-buddy/sessions",
+      "POST /speech-buddy/sessions/:id/end",
+      "POST /speech-buddy/sessions/:id/turn"
+    ]
+  },
+  "nextRoutes": [
+    {
+      "path": "/api/assessments/[learnerId]",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/assessments/[learnerId]/[section]",
+      "methods": [
+        "PATCH"
+      ]
+    },
+    {
+      "path": "/api/audit",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/auth/forgot-password",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/auth/impersonate",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/auth/impersonate/stop",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/auth/login",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/auth/register",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/auth/reset-password",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/auth/switch-workspace",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/auth/token",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/auth/verify-email",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/bff/[svc]/[...path]",
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/api/billing/checkout",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/billing/webhook/[gateway]",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/brain/[learnerId]/approve",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/brain/[learnerId]/clone",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/brain/[learnerId]/profile",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/brain/[learnerId]/readiness",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/brain/[learnerId]/regenerate",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/brain/[learnerId]/turn",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/brain/fleet",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/brain/health",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/brain/improvements",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/brain/improvements/[id]/decide",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/brain/master",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/brain/personalization/[learnerId]",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/brain/personalization/[learnerId]/lora-export",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/brain/personalization/[learnerId]/lora-train",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/compliance/consent",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/content",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/content/[lessonId]/generate-items",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/content/lesson/[id]/publish",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/content/lesson/[id]/review",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/devices",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/devices/[deviceId]/action",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/devices/ota",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/family/language",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/goal-bank",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/health",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/iep/[learnerId]",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/iep/[learnerId]/export",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/iep/[learnerId]/goal/[goalId]/timeline",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/iep/[learnerId]/proposal/[proposalId]/agree",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/iep/[learnerId]/pwn",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/iep/[learnerId]/signature",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/iep/ingestion",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/iep/ingestion/[ingestionId]",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/iep/ingestion/[ingestionId]/finalize",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/iep/ingestion/[ingestionId]/item/[itemId]",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/integrations",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/integrations/[id]/connect",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/integrations/[id]/sync",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/integrations/analytics/emit",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/integrations/export",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/integrations/lti/[lineItemId]/score",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/learn/slp/[learnerId]",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/learn/special-needs/[learnerId]",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/learn/surfaces/[learnerId]",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/learners/[learnerId]/baseline",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/learners/[learnerId]/data-rights",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/marketing/contact",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/marketing/newsletter",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/parent/learners",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/parent/learners/[learnerId]/pin",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/progress/[learnerId]",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/progress/[learnerId]/bkt",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/progress/[learnerId]/probe",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/progress/[learnerId]/trace/[traceId]/flag",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/progress/[learnerId]/trace/[traceId]/override",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/progress/[learnerId]/trace/export",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/residency",
+      "methods": [
+        "GET",
+        "PUT"
+      ]
+    },
+    {
+      "path": "/api/residency/evaluate",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/transition/[learnerId]",
+      "methods": [
+        "GET",
+        "PUT"
+      ]
+    },
+    {
+      "path": "/api/transition/[learnerId]/activity",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/transition/[learnerId]/exit-outcome",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/transition/compliance",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/trust",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/trust/audit/export",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/trust/audit/verify",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/trust/guardrail/[key]",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/trust/moderation",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/api/trust/moderation/[id]/appeal",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/trust/moderation/[id]/appeal/resolve",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/trust/moderation/[id]/decide",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/trust/review/[id]/resolve",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/api/trust/vpat",
+      "methods": [
+        "POST"
+      ]
+    }
+  ],
+  "summary": {
+    "services": 26,
+    "serviceRoutes": 993,
+    "nextRoutes": 87
+  }
+}

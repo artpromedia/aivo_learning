@@ -60,6 +60,20 @@ const STUB_UNAVAILABLE_ALLOW = new Set([
   // so a true stub is auto-allowed without listing it. Keep the seam.)
 ]);
 
+// Allowlist: exports from api/index.ts that are NOT api.* network methods but
+// pure, synchronous helpers (normalizers, mappers) that real api methods
+// delegate to. They legitimately have no fetch/viaService because they never
+// touch the network — they shape an already-fetched payload. A name belongs
+// here ONLY if it is a synchronous helper (returns a concrete value, not a
+// Promise) and is never invoked through the `api.<name>(` namespace. The guard
+// below only short-circuits when the body has NO network dispatch AND NO
+// fake-success shape, so this seam cannot be abused to hide a fake-success
+// method (the moment a listed name returns ok({...})/Promise.resolve/fx.*/a
+// `${Date.now()}` id, it is classified — and flagged — normally).
+const PURE_HELPER_ALLOW = new Set([
+  "normalizeDistrictSettings", // fills DistrictSettings wire defaults; getDistrictSettings (a real viaService method) calls it
+]);
+
 // Allowlist: paths where a Next route handler is intentionally not present
 // because the path is served by a downstream upstream we don't host. These all
 // flow through /api/bff/<svc>/... and the BFF proxy handles them transparently.
@@ -189,6 +203,19 @@ for (const [name, def] of apiDefs) {
   if (name === "SCENARIO") continue;
   const body = def.body;
   const isReal = REAL_INDICATORS.some((r) => r.test(body));
+  // Pure synchronous helper (normalizer/mapper) — not part of the api.* network
+  // surface. Skip classification ONLY when the body neither dispatches a network
+  // call (isReal) NOR exhibits any fake-success shape (ok({...}), Promise.resolve,
+  // fx.*, `${Date.now()}` ids …). If a name in this set is ever rewritten into a
+  // real method or a fake success, the allowlist stops short-circuiting and the
+  // body is classified normally — so this seam can never mask a defect.
+  if (
+    PURE_HELPER_ALLOW.has(name) &&
+    !isReal &&
+    !FAKE_INDICATORS.some((ind) => ind.re.test(body))
+  ) {
+    continue;
+  }
   if (!isReal) {
     // Fake success — body returns fixture / literal with no network.
     for (const ind of FAKE_INDICATORS) {

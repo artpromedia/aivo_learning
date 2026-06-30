@@ -3149,14 +3149,82 @@
         "overrideZip": "우편번호 (선택)",
         "overrideDistrictId": "학군 ID (선택)",
         "overrideSaved": "교육과정이 업데이트되었습니다.",
-        "overrideFailed": "교육과정을 업데이트하지 못했습니다. 위치를 확인한 후 다시 시도하세요."
+        "overrideFailed": "교육과정을 업데이트하지 못했습니다. 위치를 확인한 후 다시 시도하세요.",
+        "settingsSectionProfile": "교육구 프로필",
+        "settingsSectionOrgSystem": "조직 체계",
+        "settingsSectionCurriculum": "커리큘럼 정책",
+        "settingsSectionProvisioning": "프로비저닝 정책",
+        "settingsSectionLicense": "사용량 및 라이선스",
+        "settingsOrgType": "조직 유형",
+        "settingsStatus": "상태",
+        "settingsLocation": "위치",
+        "settingsCreated": "생성일",
+        "settingsNotSet": "설정되지 않음",
+        "settingsPlatformDefault": "플랫폼 기본값",
+        "settingsConfigured": "구성됨",
+        "settingsManaged": "플랫폼 관리자가 관리",
+        "settingsNotConfigured": "구성되지 않음",
+        "settingsCurriculumMode": "배정 모드",
+        "settingsCurriculumDefault": "기본 커리큘럼",
+        "settingsCurriculumSchoolOverrides": "학교 재정의",
+        "settingsCurriculumManualOverrides": "수동 재정의",
+        "settingsCurriculumUnmapped": "매핑되지 않은 학습자 처리",
+        "settingsSsoProvider": "공급자",
+        "settingsBrandingDisplayName": "표시 이름",
+        "settingsBrandingColor": "기본 색상",
+        "settingsBrandingLogo": "로고",
+        "settingsBrandingCustom": "사용자 지정",
+        "settingsBrandingDefault": "AIVO 기본값",
+        "settingsFeaturesEmpty": "재정의 없음 — 플랫폼 기본값을 사용합니다.",
+        "settingsProvDistrict": "교육구 학습자 프로비저닝",
+        "settingsProvSchool": "학교 학습자 프로비저닝",
+        "settingsProvTeacher": "교사 학습자 프로비저닝",
+        "settingsProvBulk": "일괄 가져오기",
+        "settingsProvParent": "보호자 연결 필요",
+        "settingsLicensePlan": "요금제",
+        "settingsLicenseTier": "라이선스 등급",
+        "settingsSeatsTotal": "할당된 좌석",
+        "settingsSeatsUsed": "사용된 좌석",
+        "settingsSeatsRemaining": "남은 좌석",
+        "settingsSeatsUtilization": "좌석 사용률",
+        "settingsLicenseRenews": "갱신일",
+        "settingsYes": "예",
+        "settingsNo": "아니요",
+        "settingsEnabled": "사용함",
+        "settingsDisabled": "사용 안 함"
       }
+    },
+    "accountMenu": {
+      "aria": "계정 및 워크스페이스 메뉴",
+      "profile": "내 프로필",
+      "workspaceLabel": "현재 워크스페이스",
+      "workspaceFallback": "내 워크스페이스",
+      "switchLabel": "워크스페이스 전환",
+      "switchFailed": "워크스페이스를 전환할 수 없습니다"
+    },
+    "settings": {
+      "orgTitle": "조직",
+      "orgSubDistrict": "교육구 프로필, 커리큘럼 정책, 브랜딩, SSO 및 기능 설정.",
+      "orgLinkDistrict": "교육구 설정 열기",
+      "orgManagedBySchool": "조직 및 보안 정책은 교육구 관리자가 관리합니다."
     }
   },
   "mobile": {
     "nav": {
       "access": "접근",
       "assignments": "과제"
+    }
+  },
+  "homeworkHelper": {
+    "locked": {
+      "title": "어른에게 잠금을 풀어 달라고 해 보세요",
+      "body": "이 과목의 숙제 도움을 받으려면 전용 튜터가 필요해요. 어른에게 알려 드릴 수 있어요!",
+      "ask": "부모님께 업그레이드를 부탁하기",
+      "asking": "요청 중…",
+      "sentTitle": "어른에게 알려 드렸어요!",
+      "sentBody": "어른에게 메모를 보냈어요. 어른이 이 튜터를 추가해 줄 수 있어요. 물어봐 줘서 잘했어요!",
+      "ok": "확인",
+      "notNow": "지금은 아니요"
     }
   }
 }

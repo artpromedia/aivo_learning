@@ -3149,14 +3149,82 @@
         "overrideZip": "邮政编码（可选）",
         "overrideDistrictId": "学区 ID（可选）",
         "overrideSaved": "课程已更新。",
-        "overrideFailed": "无法更新课程——请检查位置后重试。"
+        "overrideFailed": "无法更新课程——请检查位置后重试。",
+        "settingsSectionProfile": "学区资料",
+        "settingsSectionOrgSystem": "组织体系",
+        "settingsSectionCurriculum": "课程政策",
+        "settingsSectionProvisioning": "配置策略",
+        "settingsSectionLicense": "用量与许可",
+        "settingsOrgType": "组织类型",
+        "settingsStatus": "状态",
+        "settingsLocation": "位置",
+        "settingsCreated": "创建时间",
+        "settingsNotSet": "未设置",
+        "settingsPlatformDefault": "平台默认",
+        "settingsConfigured": "已配置",
+        "settingsManaged": "由平台管理员管理",
+        "settingsNotConfigured": "未配置",
+        "settingsCurriculumMode": "分配模式",
+        "settingsCurriculumDefault": "默认课程",
+        "settingsCurriculumSchoolOverrides": "学校覆盖设置",
+        "settingsCurriculumManualOverrides": "手动覆盖设置",
+        "settingsCurriculumUnmapped": "未匹配学习者的处理方式",
+        "settingsSsoProvider": "提供方",
+        "settingsBrandingDisplayName": "显示名称",
+        "settingsBrandingColor": "主色",
+        "settingsBrandingLogo": "标志",
+        "settingsBrandingCustom": "自定义",
+        "settingsBrandingDefault": "AIVO 默认",
+        "settingsFeaturesEmpty": "无覆盖设置 — 使用平台默认值。",
+        "settingsProvDistrict": "学区学习者配置",
+        "settingsProvSchool": "学校学习者配置",
+        "settingsProvTeacher": "教师学习者配置",
+        "settingsProvBulk": "批量导入",
+        "settingsProvParent": "需要家长关联",
+        "settingsLicensePlan": "套餐",
+        "settingsLicenseTier": "授权级别",
+        "settingsSeatsTotal": "已分配席位",
+        "settingsSeatsUsed": "已使用席位",
+        "settingsSeatsRemaining": "剩余席位",
+        "settingsSeatsUtilization": "席位使用率",
+        "settingsLicenseRenews": "续订时间",
+        "settingsYes": "是",
+        "settingsNo": "否",
+        "settingsEnabled": "已启用",
+        "settingsDisabled": "已禁用"
       }
+    },
+    "accountMenu": {
+      "aria": "账户和工作区菜单",
+      "profile": "你的个人资料",
+      "workspaceLabel": "当前工作区",
+      "workspaceFallback": "你的工作区",
+      "switchLabel": "切换工作区",
+      "switchFailed": "无法切换工作区"
+    },
+    "settings": {
+      "orgTitle": "组织",
+      "orgSubDistrict": "学区资料、课程政策、品牌、SSO 和功能设置。",
+      "orgLinkDistrict": "打开学区设置",
+      "orgManagedBySchool": "组织和安全策略由你的学区管理员管理。"
     }
   },
   "mobile": {
     "nav": {
       "access": "访问",
       "assignments": "作业"
+    }
+  },
+  "homeworkHelper": {
+    "locked": {
+      "title": "请大人帮你解锁",
+      "body": "这门科目的作业帮助需要它的辅导老师。我们可以告诉你的大人！",
+      "ask": "请家长升级",
+      "asking": "正在询问…",
+      "sentTitle": "我们已经告诉你的大人了！",
+      "sentBody": "我们给你的大人发了一条留言。他们可以为你添加这位辅导老师。你真棒，会主动询问！",
+      "ok": "好的",
+      "notNow": "暂时不用"
     }
   }
 }

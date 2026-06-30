@@ -3149,14 +3149,82 @@
         "overrideZip": "Código postal (opcional)",
         "overrideDistrictId": "ID de distrito (opcional)",
         "overrideSaved": "Plan de estudios actualizado.",
-        "overrideFailed": "No se pudo actualizar el plan de estudios: verifica la ubicación e inténtalo de nuevo."
+        "overrideFailed": "No se pudo actualizar el plan de estudios: verifica la ubicación e inténtalo de nuevo.",
+        "settingsSectionProfile": "Perfil del distrito",
+        "settingsSectionOrgSystem": "Sistema organizativo",
+        "settingsSectionCurriculum": "Política de currículo",
+        "settingsSectionProvisioning": "Política de aprovisionamiento",
+        "settingsSectionLicense": "Uso y licencia",
+        "settingsOrgType": "Tipo de organización",
+        "settingsStatus": "Estado",
+        "settingsLocation": "Ubicación",
+        "settingsCreated": "Creado",
+        "settingsNotSet": "Sin definir",
+        "settingsPlatformDefault": "Predeterminado de la plataforma",
+        "settingsConfigured": "Configurado",
+        "settingsManaged": "Gestionado por el administrador de la plataforma",
+        "settingsNotConfigured": "Sin configurar",
+        "settingsCurriculumMode": "Modo de asignación",
+        "settingsCurriculumDefault": "Currículo predeterminado",
+        "settingsCurriculumSchoolOverrides": "Anulaciones por escuela",
+        "settingsCurriculumManualOverrides": "Anulaciones manuales",
+        "settingsCurriculumUnmapped": "Comportamiento para estudiantes sin asignar",
+        "settingsSsoProvider": "Proveedor",
+        "settingsBrandingDisplayName": "Nombre visible",
+        "settingsBrandingColor": "Color principal",
+        "settingsBrandingLogo": "Logotipo",
+        "settingsBrandingCustom": "Personalizado",
+        "settingsBrandingDefault": "Predeterminado de AIVO",
+        "settingsFeaturesEmpty": "Sin anulaciones: se usan los valores predeterminados de la plataforma.",
+        "settingsProvDistrict": "Aprovisionamiento de estudiantes por el distrito",
+        "settingsProvSchool": "Aprovisionamiento de estudiantes por la escuela",
+        "settingsProvTeacher": "Aprovisionamiento de estudiantes por el docente",
+        "settingsProvBulk": "Importación masiva",
+        "settingsProvParent": "Se requiere conexión de la familia",
+        "settingsLicensePlan": "Plan de licencia",
+        "settingsLicenseTier": "Nivel de licencia",
+        "settingsSeatsTotal": "Puestos asignados",
+        "settingsSeatsUsed": "Puestos en uso",
+        "settingsSeatsRemaining": "Puestos disponibles",
+        "settingsSeatsUtilization": "Uso de puestos",
+        "settingsLicenseRenews": "Se renueva",
+        "settingsYes": "Sí",
+        "settingsNo": "No",
+        "settingsEnabled": "Activado",
+        "settingsDisabled": "Desactivado"
       }
+    },
+    "accountMenu": {
+      "aria": "Menú de cuenta y espacio de trabajo",
+      "profile": "Tu perfil",
+      "workspaceLabel": "Espacio de trabajo actual",
+      "workspaceFallback": "Tu espacio de trabajo",
+      "switchLabel": "Cambiar de espacio de trabajo",
+      "switchFailed": "No se pudo cambiar de espacio de trabajo"
+    },
+    "settings": {
+      "orgTitle": "Organización",
+      "orgSubDistrict": "Perfil del distrito, política de currículo, personalización de marca, SSO y configuración de funciones.",
+      "orgLinkDistrict": "Abrir configuración del distrito",
+      "orgManagedBySchool": "Las políticas de organización y seguridad las gestiona el administrador de tu distrito."
     }
   },
   "mobile": {
     "nav": {
       "access": "Acceso",
       "assignments": "Tareas"
+    }
+  },
+  "homeworkHelper": {
+    "locked": {
+      "title": "Pídele a una persona adulta que lo desbloquee",
+      "body": "La ayuda con la tarea de esta materia necesita su tutor. ¡Podemos avisar a tu adulto!",
+      "ask": "Pedir a mi familia que mejore el plan",
+      "asking": "Enviando…",
+      "sentTitle": "¡Avisamos a tu adulto!",
+      "sentBody": "Le enviamos una nota a tu adulto. Puede añadir este tutor para ti. ¡Muy bien por preguntar!",
+      "ok": "De acuerdo",
+      "notNow": "Ahora no"
     }
   }
 }
