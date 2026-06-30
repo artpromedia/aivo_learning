@@ -119,6 +119,11 @@ describe("overview headers render the real, tenant-scoped organization name (§4
     expect(src).toContain("workspaceName={districtName");
   });
 
+  it("SchoolOverview binds the eyebrow + account menu to the payload's schoolName", () => {
+    const src = read("components/admin/SchoolOverview.tsx");
+    expect(src).toContain("overview.data.schoolName");
+  });
+
   it("AdminAccountMenu takes a scoped workspaceName instead of fetching a tenant list", () => {
     const src = read("components/admin/AdminAccountMenu.tsx");
     expect(src).toContain("workspaceName");

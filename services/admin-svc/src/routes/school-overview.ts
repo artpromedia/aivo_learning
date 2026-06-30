@@ -18,6 +18,7 @@ import {
   caseloadAssignments,
   interventions,
   consentRecords,
+  tenants,
   adminAuditLog,
   appendAudit,
 } from "@aivo/db";
@@ -188,6 +189,15 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
       const { schoolId } = req.params;
       const actor = await requireSchoolAdmin(req, reply, schoolId);
       if (!actor) return;
+      // The school's display name (the school IS a tenant). Lightweight indexed
+      // lookup so the overview header can render the REAL school name instead of
+      // a generic workspace label. Null when the tenant row is missing — the
+      // client falls back to its generic label rather than crashing.
+      const [schoolRow] = await db
+        .select({ name: tenants.name })
+        .from(tenants)
+        .where(eq(tenants.id, schoolId))
+        .limit(1);
       const now = new Date();
       const termSince = new Date(now.getTime() - (TERM_WINDOW_DAYS - 1) * DAY_MS);
       termSince.setUTCHours(0, 0, 0, 0);
@@ -845,6 +855,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
 
       return {
         schoolId,
+        schoolName: schoolRow?.name ?? null,
         generatedAt: now.toISOString(),
         windowDays: TERM_WINDOW_DAYS,
         counts: {

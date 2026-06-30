@@ -1125,6 +1125,8 @@ export interface DistrictOverview {
 
 export interface SchoolOverview {
   schoolId: string;
+  /** Real school display name (the school is a tenant). Null when unresolved. */
+  schoolName: string | null;
   generatedAt: string;
   windowDays: number;
   counts: { learners: number; teachers: number; classes: number };

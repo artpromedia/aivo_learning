@@ -33,9 +33,10 @@ Context comes from the authenticated session, never demo data:
 - `session.tenantId` — the district UUID (identity-svc tenant), forwarded by the
   BFF as a signed service token.
 - The real **district name** is resolved server-side and returned in the
-  tenant-scoped overview payload (`DistrictOverview.districtName`). The header
-  renders that; if it has not yet resolved it shows a generic, non-identifying
-  fallback label — never a seeded org name.
+  tenant-scoped overview payload (`DistrictOverview.districtName`); the school
+  console likewise returns `SchoolOverview.schoolName`. The header renders that;
+  if it has not yet resolved it shows a generic, non-identifying fallback label —
+  never a seeded org name.
 - No district page falls back to a sample district, demo tenant, or
   `listTenants()` directory.
 

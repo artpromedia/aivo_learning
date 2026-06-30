@@ -33,7 +33,8 @@ fixes applied in this change, plus the verified state of each district-admin are
 |---|---|---|---|---|---|---|---|
 | District overview header | `components/admin/AdminAccountMenu.tsx` | Show the admin's own scoped workspace; never call platform APIs | Called `listTenants()` → platform `/api/admin/overview/tenants` (403); leaked all tenant names incl. seeded "Oakland Unified" | Broken RBAC / Mock data leak | Rewrote menu to take a scoped `workspaceName`; removed the platform call; menu shows the bound tenant only | `district-platform-endpoint-isolation.test.ts` | Fixed |
 | District overview header | `components/admin/DistrictOverview.tsx` | Display the real district name | Rendered i18n `scopeName` = hardcoded "Oakland Unified" | Mock data | Eyebrow + account menu now bind to `overview.data.districtName`, with a generic fallback label | `district-platform-endpoint-isolation.test.ts` | Fixed |
-| School overview header | `components/admin/SchoolOverview.tsx` + i18n | Generic, non-demo workspace label (payload carries no school name) | Rendered i18n `scopeName` = hardcoded "Lincoln Elementary" | Mock data | i18n `scopeName`/`scopeNameSped` changed to generic labels; prop renamed to `workspaceName` | `district-platform-endpoint-isolation.test.ts` | Fixed |
+| School overview header | `components/admin/SchoolOverview.tsx` + i18n | Show the real school name | Rendered i18n `scopeName` = hardcoded "Lincoln Elementary" | Mock data | i18n `scopeName`/`scopeNameSped` changed to generic fallbacks; prop renamed to `workspaceName` | `district-platform-endpoint-isolation.test.ts` | Fixed |
+| School overview name source | `services/admin-svc/src/routes/school-overview.ts` → `SchoolOverview` payload | Payload returns the real school name | Payload had no `schoolName` (header could only ever show a generic label) | Missing | Added an indexed `tenants.name` lookup; payload now returns `schoolName`; header binds to `overview.data.schoolName` with generic fallback | `district-platform-endpoint-isolation.test.ts` | Fixed |
 | Customer API client | `lib/api/index.ts` | No platform control-plane calls exposed to customer admins | Exposed `listTenants`, `getAdminSettings`, `setAdminMfaRequired`, `setAuditLogging` (all platform endpoints) | Broken RBAC | Removed all four from the customer client; documented why | `district-platform-endpoint-isolation.test.ts` | Fixed |
 | Admin account page | `app/admin/settings/page.tsx` + `components/admin/AdminSettingsClient.tsx` | Account profile + pointer to org-scoped settings | "Workspace settings" card called platform `/api/admin-svc/settings/platform` + MFA/audit toggles → 403 for every customer admin; copy said "platform team members" | Broken RBAC / wrong scope | Replaced platform card with a scoped **Organization** card (district admins link to `/admin/district/settings`; school admins see "managed by your district"); kept profile + edit | `district-platform-endpoint-isolation.test.ts` | Fixed |
 | Platform overview routes (defense-in-depth) | `services/admin-svc/src/routes/platform-overview-demo.ts` | Inner guard consistent with the `requirePlatformActor` group guard | Inner `requireAdmin` accepted `DISTRICT_ADMIN`/`SCHOOL_ADMIN` (dead under the group guard, but a latent footgun returning the full tenant list) | Broken RBAC | Tightened inner guard to `isPlatformRole(...)` so it matches the namespace guard | `services/admin-svc` `namespace-guards.test.ts` (group 403) | Fixed |
@@ -65,18 +66,22 @@ production paths (`pnpm prod:no-demo` passes), RBAC enforced server-side
 
 ## Known limitations (true external/backend constraints, not unfinished UI)
 
-1. **Multi-district workspace switcher.** The session model carries a single
-   `tenantId`, and there is no district-scoped "my memberships" endpoint, so the
-   account menu intentionally shows one workspace rather than a switcher.
-   Supporting an admin who belongs to multiple districts/programs requires a new
-   identity-svc memberships endpoint; until then a single-tenant admin is the
-   supported shape. The removed switcher was platform-scoped and cross-tenant —
-   not a valid customer feature.
-2. **School overview display name.** `GET /admin/schools/:id/overview` does not
-   return the school's name in its payload, so the school header uses a generic
-   "School workspace" label (no fake org name). Surfacing the real school name
-   there is a one-field backend addition tracked for the school console.
-3. **District overview 500 (deployed).** Reproduced only against deployed `main`;
+1. **Multi-district workspace switcher.** This is a single-tenant-per-user data
+   model: `users.tenantId` is one column and there is **no** membership join
+   table (`packages/db/src/schema/users.ts`). A user — including a district admin
+   — belongs to exactly one tenant; the `school_admin_assignments` table only
+   maps a user to multiple *schools within* their district. The account menu
+   therefore shows one workspace, which is correct for every admin today. True
+   multi-district membership is not a "one endpoint" add: it requires a new
+   user↔tenant membership table + migration, identity-svc login/session changes
+   to enumerate memberships, and **JWT re-scoping on switch** (the access token
+   carries a single `tenantId`, so selecting another workspace must mint a new
+   token for that tenant) — i.e. a change to the auth security boundary. That is
+   a deliberate product/auth decision, scoped separately and not implemented here
+   precisely because it cannot be added safely without the full auth flow. The
+   removed switcher was platform-scoped/cross-tenant — never a valid customer
+   feature.
+2. **District overview 500 (deployed).** Reproduced only against deployed `main`;
    the rewritten handler on this branch is null-safe for empty districts. If a
    500 recurs in an environment, capture the admin-svc log line — `viaService`
    returns a `ref` (`AIVO-…`) on the client error envelope for correlation.

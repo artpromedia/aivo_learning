@@ -92,7 +92,12 @@ export function SchoolOverview({
     return m.key ? t(`classStatus.${m.key}`) : "No data";
   };
 
-  const scopeName = isSped ? t("scopeNameSped") : t("scopeName");
+  // Prefer the REAL school name from the school-scoped overview payload; fall
+  // back to a generic, non-identifying workspace label until it resolves (or if
+  // it errors) — never a seeded demo school name.
+  const schoolName =
+    overview.status === "success" && overview.data ? overview.data.schoolName?.trim() || null : null;
+  const scopeName = schoolName ?? (isSped ? t("scopeNameSped") : t("scopeName"));
   const headerTitle = isSped ? t("titleSped") : t("title");
   const headerSub = isSped ? t("subSped") : t("sub");
 
