@@ -126,7 +126,7 @@ export function SchoolOverview({
             </button>
           </>
         )}
-        <AdminAccountMenu defaultWorkspace={scopeName} />
+        <AdminAccountMenu workspaceName={scopeName} />
       </div>
     </div>
   );

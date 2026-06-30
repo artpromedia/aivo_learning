@@ -2,47 +2,44 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { UserCircle2, ArrowLeftRight, Check, Building2 } from "lucide-react";
-import type { AdminTenant } from "@/lib/contracts/types";
-import * as api from "@/lib/api";
-import { useResult } from "@/lib/api/useResult";
-import { cn } from "@/lib/cn";
+import { UserCircle2, Building2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Popover } from "@/components/primitives/Popover";
-import { useToast } from "@/components/primitives/Toast";
 
 /**
- * Admin account / workspace control used in the overview headers.
- * - "Your profile" navigates to the admin settings/account page.
- * - "Switch workspace" lists the available tenant workspaces; selecting one
- *   sets the current-workspace state shown in the trigger + a success toast.
+ * Admin account / workspace control used in the district + school overview
+ * headers.
+ *
+ * Scope: this is a CUSTOMER (org-admin) surface. A district admin or school
+ * admin is bound to exactly ONE workspace — their own tenant — so there is no
+ * cross-tenant workspace switcher here. The trigger and the menu show the
+ * caller's REAL workspace name (resolved from the tenant-scoped overview
+ * payload), never a platform-wide tenant list.
+ *
+ * Historically this menu fetched `/api/admin/overview/tenants` (a platform
+ * control-plane endpoint) to populate a "switch workspace" list. For a customer
+ * admin that call 403s (the platform namespace rejects non-platform roles) and,
+ * worse, when it didn't, it leaked every tenant's name into the menu — which is
+ * how the seeded "Oakland Unified" demo tenant surfaced for unrelated districts.
+ * The customer console never calls platform endpoints; the workspace name comes
+ * from the caller's own scoped data.
  */
-export function AdminAccountMenu({ defaultWorkspace }: { defaultWorkspace?: string }) {
-  const { toast } = useToast();
-  const tenants = useResult(() => api.listTenants(), []);
-  const list: AdminTenant[] = tenants.data ?? [];
-  const [current, setCurrent] = React.useState<string | undefined>(defaultWorkspace);
-
-  // Resolve the workspace shown in the trigger: explicit selection → default → first tenant.
-  const currentName = current ?? defaultWorkspace ?? list[0]?.name ?? "Workspace";
-
-  const select = (ws: AdminTenant) => {
-    if (ws.name === currentName) return;
-    setCurrent(ws.name);
-    toast(`Switched to ${ws.name}`, { tone: "success" });
-  };
+export function AdminAccountMenu({ workspaceName }: { workspaceName?: string }) {
+  const t = useTranslations("admin.accountMenu");
+  const name = workspaceName?.trim() || t("workspaceFallback");
 
   return (
     <Popover
       align="end"
-      buttonAriaLabel="Account and workspace menu"
+      buttonAriaLabel={t("aria")}
       buttonClassName="flex items-center gap-2 rounded-[11px] border border-default bg-card px-3 py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       button={
         <>
           <Building2 className="size-4 text-primary" aria-hidden />
-          <span className="max-w-[140px] truncate">{currentName}</span>
+          <span className="max-w-[160px] truncate">{name}</span>
         </>
       }
-      className="w-[244px]"
+      className="w-[248px]"
     >
       {({ close }) => (
         <div className="flex flex-col">
@@ -53,34 +50,20 @@ export function AdminAccountMenu({ defaultWorkspace }: { defaultWorkspace?: stri
             className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2.5 text-[13px] font-bold text-muted-strong hover:bg-surface"
           >
             <UserCircle2 className="size-4 text-primary" aria-hidden />
-            Your profile
+            {t("profile")}
           </Link>
 
           <div className="my-1.5 h-px bg-subtle" />
 
+          {/* Current workspace — informational, read-only. A customer admin has
+              exactly one workspace, so this shows the bound tenant rather than a
+              (cross-tenant) switcher. */}
           <div className="px-2.5 pb-1 pt-0.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
-            <span className="inline-flex items-center gap-1.5"><ArrowLeftRight className="size-3.5" aria-hidden /> Switch workspace</span>
+            {t("workspaceLabel")}
           </div>
-          <div className="max-h-[220px] overflow-y-auto">
-            {list.map((ws) => {
-              const active = ws.name === currentName;
-              return (
-                <button
-                  key={ws.id}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={active}
-                  onClick={() => { select(ws); close(); }}
-                  className="flex w-full items-center justify-between gap-2 rounded-[10px] px-2.5 py-2 text-left hover:bg-surface"
-                >
-                  <span className="min-w-0">
-                    <span className="block truncate text-[13px] font-bold text-ink">{ws.name}</span>
-                    <span className="block truncate text-[11px] text-muted-faint">{ws.type} · {ws.learners}</span>
-                  </span>
-                  {active && <Check className={cn("size-4 shrink-0 text-primary")} aria-hidden />}
-                </button>
-              );
-            })}
+          <div className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2">
+            <Building2 className="size-4 shrink-0 text-primary" aria-hidden />
+            <span className="min-w-0 truncate text-[13px] font-bold text-ink">{name}</span>
           </div>
         </div>
       )}

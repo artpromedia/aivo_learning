@@ -1,9 +1,8 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { count, eq, inArray, and, gte, lt } from "drizzle-orm";
 import { tenants, users, learners, brainStates, learnerMilestones, subscriptions, adminAuditLog, appendAudit } from "@aivo/db";
-import { verifyJWT, type JWTPayload } from "@aivo/security";
+import { verifyJWT, isPlatformRole, type JWTPayload } from "@aivo/security";
 
-const ADMIN_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN", "SCHOOL_ADMIN"]);
 const COLORS = ["#7C3AED", "#0D9488", "#0ea5e9", "#f59e0b", "#ef4444", "#10b981"];
 const initialsOf = (s: string) => (s.trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("") || "?").toUpperCase();
 const colorOf = (id: string) => COLORS[[...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 0) % COLORS.length];
@@ -24,7 +23,13 @@ async function requireAdmin(req: FastifyRequest, reply: FastifyReply): Promise<J
   }
   try {
     const user = await verifyJWT(auth.slice(7));
-    if (!ADMIN_ROLES.has(user.role)) {
+    // These are PLATFORM control-plane endpoints (cross-tenant KPIs, the full
+    // tenant directory, etc.). Only internal platform roles may read them — a
+    // district/school admin must never reach cross-tenant data here. This mirrors
+    // the `requirePlatformActor` group preHandler these routes are mounted under
+    // (admin separation §13); keeping the inner check consistent means the guard
+    // is correct even if a route is ever remounted outside that group.
+    if (!isPlatformRole(user.role)) {
       reply.code(403).send({ error: "Admin access required" });
       return null;
     }

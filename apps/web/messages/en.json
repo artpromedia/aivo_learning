@@ -2809,6 +2809,12 @@
     }
   },
   "admin": {
+    "accountMenu": {
+      "aria": "Account and workspace menu",
+      "profile": "Your profile",
+      "workspaceLabel": "Current workspace",
+      "workspaceFallback": "Your workspace"
+    },
     "nav": {
       "overview": "Overview",
       "brain": "AIVO Brain",
@@ -3107,18 +3113,16 @@
     },
     "settings": {
       "title": "Settings",
-      "sub": "Platform configuration and your account.",
+      "sub": "Your account and organization.",
       "profileTitle": "Your profile",
-      "profileSub": "Platform administrator account.",
+      "profileSub": "Your administrator account.",
       "name": "Name",
       "email": "Email",
       "role": "Role",
-      "workspaceTitle": "Workspace",
-      "workspaceSub": "Defaults for the AIVO platform workspace.",
-      "twoFa": "Require 2FA for admins",
-      "twoFaSub": "Enforce two-factor for all platform team members.",
-      "audit": "Verbose audit logging",
-      "auditSub": "Record every privileged action with full context.",
+      "orgTitle": "Organization",
+      "orgSubDistrict": "District profile, curriculum policy, branding, SSO, and feature settings.",
+      "orgLinkDistrict": "Open district settings",
+      "orgManagedBySchool": "Organization and security policies are managed by your district administrator.",
       "edit": "Edit",
       "editToast": "Edit mode — update your details"
     },
@@ -3334,7 +3338,7 @@
         "next": "Next",
         "pageOf": "Page {page} of {total}"
       },
-      "scopeName": "Oakland Unified",
+      "scopeName": "District workspace",
       "title": "District Overview",
       "sub": "Monitor district progress, manage schools, and support every learner.",
       "kpi": {
@@ -3573,8 +3577,8 @@
         "skipped": "Skipped",
         "startOver": "Start over"
       },
-      "scopeName": "Lincoln Elementary",
-      "scopeNameSped": "Lincoln Elementary · SPED",
+      "scopeName": "School workspace",
+      "scopeNameSped": "School workspace · SPED",
       "title": "School Overview",
       "titleSped": "SPED Workspace",
       "sub": "Classes, teachers, and learners at your school.",

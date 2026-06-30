@@ -19,8 +19,8 @@ import type {
   Kpi, AdminUser, DistrictRow, RosterStudent, TeacherRosterEntry, PendingInvite, TeacherCalendarEvent, TeacherReportData, TeacherGradebook,
   GradeCategory, GradeAssignment, GradeScoreRow, PointsGradebook,
   TeacherQuiz, QuizQuestion, QuizForTaking, QuizSubmissionResult, QuizResultRow, ID,
-  AdminTenant, AdminPilot, AdminLearnerRow, AdminBillingRow, AdminBillingKpis, AdminService, AdminTeamMember, AdminRoleCard, AdminFlag,
-  AdminSettings, AdminPlatformHealth,
+  AdminPilot, AdminLearnerRow, AdminBillingRow, AdminBillingKpis, AdminService, AdminTeamMember, AdminRoleCard, AdminFlag,
+  AdminPlatformHealth,
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
   Personalization, LoraTrainResult,
   SpecialNeedsData, LearnerSurfacesData, SurfaceCaptureResult, WorkSurfaceKind,
@@ -1047,8 +1047,11 @@ export interface ImpersonationSessionRecord {
   ua: string | null;
   justificationTicketId: string | null;
 }
-export const listTenants = () =>
-  viaService<AdminTenant[], AdminTenant[]>("admin", "/api/admin/overview/tenants", (w) => w, adminBackendUnavailable);
+// NOTE: the platform-wide tenant directory (`/api/admin/overview/tenants`) is a
+// PLATFORM control-plane endpoint. It is intentionally NOT exposed from this
+// customer API client — a district/school admin is scoped to their own tenant
+// and the platform namespace 403s non-platform roles. Customer surfaces resolve
+// their workspace name from their own tenant-scoped overview payload instead.
 
 // Role-scoped overview read models (admin-svc district-overview/school-overview).
 // These are REAL, tenant-scoped aggregates — the backend pins a non-platform
@@ -2177,17 +2180,12 @@ export const revokeSchoolTeacherInvite = (inviteId: string, schoolId?: string | 
     (w) => ({ success: Boolean(w.success) }),
     identityBackendUnavailable,
   );
-export const getAdminSettings = () =>
-  viaService<AdminSettings, AdminSettings>(
-    "admin", "/api/admin-svc/settings/platform", (w) => w, adminBackendUnavailable);
-export const setAuditLogging = (enabled: boolean) =>
-  viaServiceWrite<{ enabled: boolean }, { enabled: boolean }>(
-    "admin", "/api/admin-svc/settings/audit-logging", { method: "POST", body: { enabled } },
-    (w) => w, adminBackendUnavailable);
-export const setAdminMfaRequired = (enabled: boolean) =>
-  viaServiceWrite<{ enabled: boolean }, { enabled: boolean }>(
-    "admin", "/api/admin-svc/settings/admin-mfa-required", { method: "POST", body: { enabled } },
-    (w) => w, adminBackendUnavailable);
+// NOTE: platform-wide security policy (`/api/admin-svc/settings/platform`,
+// `admin-mfa-required`, `audit-logging`) is a PLATFORM control-plane concern and
+// is intentionally NOT exposed from this customer API client. The platform
+// namespace 403s non-platform roles, so a district/school admin could never set
+// these. Org-scoped settings live under `/api/district/settings`
+// (`getDistrictSettings`).
 
 // ---------- Living IEP (IEPLifecycle.dc.html) — REAL backend ----------
 // Staff + read-scoped parent. null = no access / no IEP on file → PermissionDenied.
