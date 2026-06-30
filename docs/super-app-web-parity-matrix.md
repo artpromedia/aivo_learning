@@ -60,7 +60,7 @@ mock) · ❌ Missing · ➖ N/A · 🔗 Backend shared via `@/lib/api`
 | In-app notifications center | ✅ | 🟡 parent real; others placeholder | 🔗 `listNotifications` | 🟡 | |
 | Secure token storage | ➖ (httpOnly cookie) | ✅ `expo-secure-store` | ➖ | ✅ | |
 | Offline / poor-network | partial | 🟡 | ➖ | 🟡 | No queue for sensitive mutations (correct); needs stale-data marking |
-| Automated tests | ✅ vitest + node:test | ❌ none | ➖ | ❌ | Static parity gates only; no RN test harness |
+| Automated tests | ✅ vitest + node:test | 🟡 unit+contract (run today) | ➖ | 🟡 | `pnpm --filter @aivo/mobile test` (jwt/linking/contract, 17 green); component/E2E harness committed but dep-gated |
 
 ## Learner
 

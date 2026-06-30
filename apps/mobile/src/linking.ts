@@ -46,7 +46,8 @@ export function parseDeepLink(url: string | null | undefined): DeepLink | null {
   const segments = path.split("/").filter(Boolean);
   // accept-invite may appear as host (custom scheme) or last path segment (https).
   if (segments.includes("accept-invite") || segments.includes("welcome")) {
-    const token = query.token || segments[segments.indexOf("welcome") + 1] || "";
+    const welcomeToken = segments.includes("welcome") ? segments[segments.indexOf("welcome") + 1] : "";
+    const token = query.token || welcomeToken || "";
     if (token) return { kind: "accept-invite", token };
   }
   if (segments.length > 0) return { kind: "path", segments, query };

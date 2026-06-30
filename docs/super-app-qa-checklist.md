@@ -55,8 +55,17 @@ does). Items marked **(gap)** depend on backlog work in the
 - [ ] `pnpm release:gate` (23/23) — includes `check-mobile-web-parity`,
       `check-mobile-role-audit`, `check-mobile-parity-strict`, `check-ux-parity`.
 - [ ] Web typecheck + identity-svc typecheck clean.
-- [ ] **(gap)** Mobile unit/RN tests + shared API contract tests
-      (jest-expo / RN Testing Library) — harness to be added.
+- [x] Mobile unit + shared-contract tests — `pnpm --filter @aivo/mobile test`
+      (Node native type-stripping, no deps): `jwt`, `linking` (deep-link parsing),
+      and `contract` (asserts the super-app re-exports web's `@/lib/api`, the §17
+      endpoint surface exists, push targets the real comms backend, role-switch
+      header matches `@aivo/security`, deep-link/provisioning glue is wired). 17
+      tests, green.
+- [ ] **(dep-gated)** Component / acceptance / E2E tests
+      (`pnpm --filter @aivo/mobile run test:components`, jest-expo + RN Testing
+      Library) — harness (`jest.config.cjs`, `jest.setup.ts`, smoke test +
+      per-persona templates) is committed; install the dev deps to run (they don't
+      resolve through this env's registry). See `jest.config.cjs`.
 
 ## Security spot-checks
 - [ ] Bearer token in SecureStore, cleared on logout.

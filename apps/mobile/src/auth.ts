@@ -9,6 +9,7 @@
 import * as SecureStore from "expo-secure-store";
 import { apiUrl, setAuthHeaderProvider, type AuthHeaders } from "@/lib/api/wire/base";
 import type { Role } from "@mobile/shared";
+import { availableRolesFromToken } from "@mobile/jwt";
 
 const TOKEN_KEY = "aivo.accessToken";
 const USER_KEY = "aivo.user";
@@ -55,21 +56,10 @@ export function currentActiveRole(): Role | null {
   return activeRole;
 }
 
-/** Decode the unverified `availableRoles` claim from a JWT (no signature check —
- *  the token came from a trusted call; the server re-validates the active role). */
+/** Roles the token grants (unverified decode; the server re-validates the active
+ *  role). Thin wrapper over the pure, unit-tested `availableRolesFromToken`. */
 function decodeAvailableRoles(token: string): Role[] {
-  try {
-    const part = token.split(".")[1];
-    if (!part) return [];
-    const json = (typeof atob === "function"
-      ? atob(part.replace(/-/g, "+").replace(/_/g, "/"))
-      : Buffer.from(part, "base64").toString("utf8"));
-    const payload = JSON.parse(json) as { availableRoles?: unknown };
-    if (!Array.isArray(payload.availableRoles)) return [];
-    return payload.availableRoles.filter((r): r is Role => typeof r === "string");
-  } catch {
-    return [];
-  }
+  return availableRolesFromToken(token) as Role[];
 }
 
 /** Switch the active role (must be one the token grants). Persisted so it
