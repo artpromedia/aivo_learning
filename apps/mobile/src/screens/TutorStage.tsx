@@ -152,7 +152,9 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
 
   const composer = runner.status !== "complete" ? (
     <View style={s.composer}>
-      <View style={s.circleBtn}><Icon name="mic" size={17} color="#fff" /></View>
+      {/* Voice input is not wired in this build — a mic-shaped circle that does
+          nothing reads as a real button. Removed until speech capture is real
+          (tracked in docs/platform-completion/p2-p3-backlog.md). */}
       <TextInput
         value={draft}
         onChangeText={setDraft}

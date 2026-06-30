@@ -26,7 +26,6 @@
     "@aivo/audit-client": "workspace:*",
     "@aivo/db": "workspace:*",
     "@aivo/enterprise-core": "workspace:*",
-    "@aivo/feature-flags": "workspace:*",
     "@aivo/observability": "workspace:*",
     "@aivo/scheduling": "workspace:*",
     "@aivo/security": "workspace:*",

@@ -111,6 +111,10 @@ export function DistrictSchoolAdmins() {
         // the blocker the user needs the exact reason to act on it.
         toast(r.error?.message ?? t("schoolAdminsAddFailed"), { tone: "error" });
       }
+    } catch {
+      // Transport/network failure — the request never resolved to a Result.
+      // Surface it so the admin can retry instead of the form going quiet.
+      toast(t("schoolAdminsAddFailed"), { tone: "error" });
     } finally {
       setAdding(false);
     }

@@ -181,7 +181,7 @@ export function ProvisionLearnerWizard({
         {step === 1 && (
           <Section icon={<Mail className="size-5 text-primary" />} title="Guardian" sub="The guardian receives an onboarding invite to complete the parent assessment and help their child through the first activities.">
             <Field label="Guardian email" required>
-              <input className={inputCls} type="email" value={form.guardianEmail} onChange={(e) => set({ guardianEmail: e.target.value })} placeholder="guardian@example.com" />
+              <input className={inputCls} type="email" value={form.guardianEmail} onChange={(e) => set({ guardianEmail: e.target.value })} placeholder="Guardian's email address" />
               {form.guardianEmail && !EMAIL_RE.test(form.guardianEmail.trim()) && (
                 <p className="mt-1 text-[12.5px] font-semibold text-error">Enter a valid email address.</p>
               )}
@@ -203,7 +203,7 @@ export function ProvisionLearnerWizard({
             }
           >
             <Field label="Teacher email">
-              <input className={inputCls} type="email" value={form.teacherEmail} onChange={(e) => set({ teacherEmail: e.target.value })} placeholder="teacher@example.com (optional)" />
+              <input className={inputCls} type="email" value={form.teacherEmail} onChange={(e) => set({ teacherEmail: e.target.value })} placeholder="Teacher's email address (optional)" />
               {form.teacherEmail && !EMAIL_RE.test(form.teacherEmail.trim()) && (
                 <p className="mt-1 text-[12.5px] font-semibold text-error">Enter a valid email address.</p>
               )}

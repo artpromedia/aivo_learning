@@ -3537,8 +3537,6 @@
         "spedReviewsOverdue": "Overdue by {days, plural, one {# day} other {# days}}",
         "spedReviewsDueIn": "Due in {days, plural, one {# day} other {# days}}",
         "spedReviewsDueToday": "Due today",
-        "spedRoadmapTitle": "Coming soon",
-        "spedRoadmapSub": "The original SCHOOL-SPED-002 roadmap items have shipped. New SPED workflows will surface here as they're scheduled — until then, nothing is shown rather than displaying placeholder data.",
         "staffTitle": "Staff & teachers",
         "staffSub": "Active teachers in your school and pending invitations.",
         "activeTeachers": "Active teachers",

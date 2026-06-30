@@ -74,7 +74,7 @@ export function Signup({ onNext, onBack }: { onNext: () => void; onBack: () => v
       <Text style={s.label}>Your name</Text>
       <TextInput value={name} onChangeText={setName} placeholder="e.g. Sarah Hamilton" placeholderTextColor={C.slateMutedLight} style={s.input} />
       <Text style={[s.label, { marginTop: 12 }]}>Email</Text>
-      <TextInput value={email} onChangeText={setEmail} placeholder="you@example.com" placeholderTextColor={C.slateMutedLight} autoCapitalize="none" keyboardType="email-address" style={s.input} />
+      <TextInput value={email} onChangeText={setEmail} placeholder="Enter your email address" placeholderTextColor={C.slateMutedLight} autoCapitalize="none" keyboardType="email-address" style={s.input} />
       <Text style={[s.label, { marginTop: 12 }]}>Password</Text>
       <TextInput value={pw} onChangeText={setPw} placeholder="At least 8 characters" placeholderTextColor={C.slateMutedLight} secureTextEntry style={s.input} />
       <Cta label="Create account" onPress={onNext} disabled={!ready} />
@@ -88,7 +88,7 @@ export function ForgotPassword({ onNext, onBack }: { onNext: () => void; onBack:
   return (
     <AuthCard title="Reset your password" sub="Enter your account email and we'll send a link to set a new password." onBack={onBack}>
       <Text style={s.label}>Email</Text>
-      <TextInput value={email} onChangeText={setEmail} placeholder="you@example.com" placeholderTextColor={C.slateMutedLight}
+      <TextInput value={email} onChangeText={setEmail} placeholder="Enter your email address" placeholderTextColor={C.slateMutedLight}
         autoCapitalize="none" keyboardType="email-address" style={s.input} />
       <Cta label="Send reset link" onPress={onNext} disabled={!/.+@.+\..+/.test(email)} />
     </AuthCard>

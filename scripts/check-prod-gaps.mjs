@@ -73,6 +73,8 @@ const ORPHAN_API_ALLOWLIST = new Set([
   "/api/bff",        // the BFF proxy is called via a constructed URL (/api/bff/<svc>/...)
   "/api/health",     // liveness probe hit by infra, not by app code
   "/api/billing/webhook", // gateway webhook receiver — called by the payment gateway, not us
+  "/api/brain/health",   // model-drift monitoring probe (computeDrift) — scraped by infra/monitoring, not app code
+  "/api/devices/ota",    // OTA update-ring push (MDM) — invoked by device-management/ops tooling, not the app UI
 ]);
 
 const PERSONA_DIRS = ["admin", "parent", "teacher", "therapist", "caregiver", "learner"];

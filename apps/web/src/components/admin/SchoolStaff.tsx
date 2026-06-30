@@ -247,17 +247,24 @@ function InviteTeacherModal({
     e.preventDefault();
     if (!email.trim() || !name.trim()) return;
     setBusy(true);
-    const result = await api.inviteSchoolTeacher({
-      email: email.trim(),
-      name: name.trim(),
-      schoolId,
-    });
-    setBusy(false);
-    if (result.status !== "success" || !result.data) {
-      onError(result.error?.message ?? t("inviteFailed"));
-      return;
+    try {
+      const result = await api.inviteSchoolTeacher({
+        email: email.trim(),
+        name: name.trim(),
+        schoolId,
+      });
+      if (result.status !== "success" || !result.data) {
+        onError(result.error?.message ?? t("inviteFailed"));
+        return;
+      }
+      onInvited(result.data);
+    } catch {
+      // Transport/network failure before a Result came back — keep the modal
+      // open with a visible error rather than silently swallowing it.
+      onError(t("inviteFailed"));
+    } finally {
+      setBusy(false);
     }
-    onInvited(result.data);
   };
 
   return (

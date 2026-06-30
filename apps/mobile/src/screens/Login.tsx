@@ -152,7 +152,7 @@ export function Login() {
             </View>
 
             <Text style={s.fieldLabel}>Email</Text>
-            <TextInput value={email} onChangeText={setEmail} editable={!submitting} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" placeholder="you@example.com" placeholderTextColor={C.slateMutedLight} style={s.input} />
+            <TextInput value={email} onChangeText={setEmail} editable={!submitting} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" placeholder="Enter your email address" placeholderTextColor={C.slateMutedLight} style={s.input} />
             <Text style={s.helper}>Use the email address associated with your AIVO Learning account.</Text>
 
             <Text style={[s.fieldLabel, { marginTop: 12 }]}>Password</Text>

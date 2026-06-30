@@ -229,7 +229,10 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     description: "DSAR / retention / data-inventory tooling under /admin/platform/compliance.",
     surface: "enterprise",
     riskBand: "low",
-    defaultValue: false,
+    // GA: shipped and enabled in production (feature-flags-configmap.yaml sets
+    // AIVO_FEATURE_DATA_GOVERNANCE_CENTER=true). This metadata documents the
+    // production default; the runtime resolver stays opt-in per environment.
+    defaultValue: true,
   },
   responsibleAiGuardrails: {
     key: "responsibleAiGuardrails",
@@ -239,7 +242,10 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
       "Sprint 4 baseline safety gate, content-generation evaluator, and tutor warn-mode checks. Off → fail open.",
     surface: "ai",
     riskBand: "medium",
-    defaultValue: false,
+    // GA: shipped and enabled in production (configmap sets
+    // AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS=true). Documents the production
+    // default; the runtime resolver stays opt-in per environment.
+    defaultValue: true,
   },
   advancedContentGenerators: {
     key: "advancedContentGenerators",
@@ -249,7 +255,10 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
       "Subject-specific generators (math word problems, science investigations, ELA passages). Off → use generic lesson generator.",
     surface: "ai",
     riskBand: "medium",
-    defaultValue: false,
+    // GA: shipped and enabled in production (configmap sets
+    // AIVO_FEATURE_ADVANCED_CONTENT_GENERATORS=true). Documents the production
+    // default; the runtime resolver stays opt-in per environment.
+    defaultValue: true,
   },
   selfRegulationHub: {
     key: "selfRegulationHub",

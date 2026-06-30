@@ -102,6 +102,18 @@ const ALLOW_PATH_SUBSTRINGS = [
   "services/tutor-svc/src/routes/ef.ts",
   // BFF proxy: HOP_BY_HOP is a header denylist constant (not a store).
   "apps/web/src/app/api/bff/[svc]/[...path]/route.ts",
+  // Homework session store: SESSIONS is a read/write-through cache. Every
+  // mutating route calls persistHomeworkSessionState(db, …) (the durable
+  // session-store), and the `recent` list reads from the DB whenever `db` is
+  // present — the Map is only the source of truth in the db-less in-process/test
+  // path. The remaining direct-Map accessors are *ForTest seams.
+  "services/homework-svc/src/routes/homework-sessions.ts",
+  // Care-team revocation fan-out: `registry` maps userId → live SSE channels so
+  // a revoked member's stream is dropped immediately. Live channel handles are
+  // inherently process-local (you cannot persist an open connection); the
+  // per-request status gate in family-svc remains the durable backstop.
+  "services/learning-svc/src/realtime/relationship-consumer.ts",
+  "services/tutor-svc/src/realtime/relationship-consumer.ts",
 ];
 
 // Specific line evidence substrings to ignore when matched in scope.

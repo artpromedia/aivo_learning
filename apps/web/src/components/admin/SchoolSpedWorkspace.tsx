@@ -562,16 +562,6 @@ export function SchoolSpedWorkspace({ schoolId }: { schoolId: string | null }) {
         </section>
       ) : null}
 
-      {/* Roadmap section — explicit "not implemented yet" rather than fake
-          counts or stub queues. Tracks SCHOOL-SPED-002 in the admin-review
-          plan; remove items here as they ship. */}
-      <section className="rounded-lg border border-dashed border-border bg-muted/10 p-5">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
-          {t("spedRoadmapTitle")}
-        </h2>
-        <p className="mt-1 text-sm text-muted">{t("spedRoadmapSub")}</p>
-      </section>
-
       {/* Per-therapist caseload drilldown (Inc 34c). Real fetch to
           /admin/schools/:id/caseload/:therapistId; the modal stays
           mounted with the previous data until a fresh fetch resolves

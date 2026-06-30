@@ -57,6 +57,10 @@ export default function TherapistNotesPage() {
                 setFeedback("Saved.");
                 setNote("");
               }
+            } catch {
+              // Network/transport failure — surface it instead of leaving the
+              // form silently stuck (the request never reached the backend).
+              setFeedback("Could not save the note.");
             } finally {
               setBusy(false);
             }

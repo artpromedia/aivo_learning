@@ -66,7 +66,7 @@ export function ForgotForm() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
+              placeholder="Enter your email address"
               leftIcon={<Mail className="size-[18px]" aria-hidden />}
             />
             <p className="mb-5 mt-1.5 text-[13px] text-muted-faint">{t("emailHelp")}</p>

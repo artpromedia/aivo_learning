@@ -8,7 +8,7 @@ import { User, Mail, Users, GraduationCap, School, Building2, type LucideIcon } 
 import { Input, Label } from "@/components/primitives/Input";
 import { Button } from "@/components/primitives/Button";
 import { PasswordInput } from "./PasswordInput";
-import { cn } from "@/lib/cn";
+import { RoleSelect } from "./RoleSelect";
 
 type SignupRole = "PARENT" | "TEACHER" | "SCHOOL_ADMIN" | "DISTRICT_ADMIN";
 const ROLE_OPTS: { id: SignupRole; icon: LucideIcon; labelKey: string; subKey: string }[] = [
@@ -95,34 +95,18 @@ export function SignupForm() {
         <PasswordInput id="su-password" name="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
         <p className="mb-4 mt-1.5 text-[13px] text-muted-faint">{t("passwordHelp")}</p>
 
-        <Label>{t("iam")}</Label>
-        <div role="radiogroup" className="mb-5 grid gap-2.5 sm:grid-cols-2">
-          {ROLE_OPTS.map(({ id, icon: Icon, labelKey, subKey }) => {
-            const on = role === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                onClick={() => setRole(id)}
-                className={cn(
-                  "flex items-center gap-3.5 rounded-input border-2 px-4 py-3.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                  on ? "border-primary bg-primary/5" : "border-default bg-card hover:border-primary-light",
-                )}
-              >
-                <span className={cn("grid size-5 shrink-0 place-items-center rounded-full border-2", on ? "border-primary" : "border-slate-300")}>
-                  {on && <span className="size-2.5 rounded-full bg-primary" />}
-                </span>
-                <Icon className={cn("size-6", on ? "text-primary" : "text-slate-500")} aria-hidden />
-                <span className="min-w-0">
-                  <span className="block text-[15px] font-extrabold text-ink">{t(labelKey)}</span>
-                  <span className="block text-[12.5px] text-muted">{t(subKey)}</span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        <RoleSelect
+          label={t("iam")}
+          variant="radio"
+          value={role}
+          onChange={setRole}
+          options={ROLE_OPTS.map(({ id, icon, labelKey, subKey }) => ({
+            id,
+            icon,
+            label: t(labelKey),
+            sub: t(subKey),
+          }))}
+        />
 
         {err && (
           <p role="alert" className="mb-3 rounded-input border border-red-200 bg-red-50 px-3.5 py-2.5 text-[13.5px] font-bold text-red-700">{err}</p>
