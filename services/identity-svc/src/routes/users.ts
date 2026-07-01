@@ -25,6 +25,7 @@ import {
 } from "../lib/district-onboarding.js";
 import {
   lookupCurriculumAsync,
+  lookupCurriculumByCountry,
   resolveJurisdictionViaCurriculumSvc,
   type CurriculumResult,
 } from "../services/curriculum-lookup.js";
@@ -513,7 +514,15 @@ export async function registerUserRoutes(app: FastifyInstance) {
         const curriculum = await lookupCurriculumAsync({
           zipCode: body.zipCode,
           country: body.country,
+          region: body.region,
         });
+
+        // F-43: when the jurisdiction can't be resolved to a real framework the
+        // resolver returns a pending placeholder. The learner is still created,
+        // but we leave `curriculum_framework` NULL (so it surfaces in the
+        // district manual-review / unmapped queue) and stamp the source +
+        // jurisdiction label instead of silently persisting a wrong default.
+        const curriculumPending = curriculum.pending === true;
 
         let learner: any;
         try {
@@ -533,7 +542,10 @@ export async function registerUserRoutes(app: FastifyInstance) {
               schoolId: schoolMeta?.id ?? undefined,
               districtId: curriculum.districtId,
               districtName: curriculum.districtName,
-              curriculumFramework: curriculum.curriculumFramework,
+              // NULL framework => manual-review queue when pending; never a guess.
+              curriculumFramework: curriculumPending ? null : curriculum.curriculumFramework,
+              curriculumSource: curriculumPending ? "pending_review" : curriculum.curriculumAlignment.source,
+              jurisdiction: curriculumPending ? curriculum.jurisdiction ?? null : undefined,
               // Jurisdiction lookup + enrolled-grade keys: learning-svc
               // generates from grade_band/delivery_level, so they must be
               // present from day one (the baseline later refines
@@ -636,6 +648,11 @@ export async function registerUserRoutes(app: FastifyInstance) {
             requiresParentConsent,
             hasPin: !!body.pin,
             hasIep: false,
+            // F-43: flag learners routed to the curriculum manual-review queue
+            // (jurisdiction unresolved) so provisioning + review are auditable.
+            ...(curriculumPending
+              ? { curriculumPendingReview: true, jurisdiction: curriculum.jurisdiction ?? null }
+              : {}),
             ...(isAdminActor
               ? {
                   provisionedBy: { role: user.role, sub: user.sub },
@@ -832,6 +849,11 @@ export async function registerUserRoutes(app: FastifyInstance) {
         return {
           learner,
           requiresParentConsent,
+          // F-43: signal that the learner's curriculum could not be resolved and
+          // was routed to the district manual-review queue (framework left NULL).
+          ...(curriculumPending
+            ? { curriculumReviewPending: true, jurisdiction: curriculum.jurisdiction ?? null }
+            : {}),
           user: { id: learnerUser.id, name: learnerUser.name, role: "LEARNER" },
           ...(isAdminActor ? { provisioning } : {}),
         };
@@ -934,9 +956,13 @@ export async function registerUserRoutes(app: FastifyInstance) {
   //     curriculum that doesn't exist in the catalogue,
   //   - stamps curriculum_source = "manual_override",
   //   - is audit-logged with before/after on the learner's tenant chain.
-  // Authorized roles: PLATFORM_ADMIN (any learner) and DISTRICT_ADMIN (own
-  // tenant only). SCHOOL_ADMIN must request a change (district policy) — not
-  // granted here.
+  // Authorized roles: any admin that may PROVISION a learner may also correct
+  // its curriculum (F-41) — an admin who can create the learner should be able
+  // to fix a mis-resolved jurisdiction rather than filing a ticket. This is the
+  // same ADMIN_PROVISION_ROLES set used at learner-creation
+  // (DISTRICT_ADMIN / SCHOOL_ADMIN / SPED_LEAD / NONPROFIT_ADMIN /
+  // FOUNDATION_ADMIN / PLATFORM_ADMIN). PLATFORM_ADMIN may override any
+  // learner; every other admin is confined to its own tenant (enforced below).
   app.patch(
     "/api/users/learners/:learnerId/curriculum",
     {
@@ -969,7 +995,15 @@ export async function registerUserRoutes(app: FastifyInstance) {
         zipCode?: string;
       };
 
-      if (!["DISTRICT_ADMIN", "PLATFORM_ADMIN"].includes(user.role)) {
+      const CURRICULUM_OVERRIDE_ROLES = [
+        "DISTRICT_ADMIN",
+        "SCHOOL_ADMIN",
+        "SPED_LEAD",
+        "NONPROFIT_ADMIN",
+        "FOUNDATION_ADMIN",
+        "PLATFORM_ADMIN",
+      ];
+      if (!CURRICULUM_OVERRIDE_ROLES.includes(String(user.role))) {
         return reply.status(403).send({ error: "Not authorized to override curriculum" });
       }
       const reason = typeof body.reason === "string" ? body.reason.trim() : "";
@@ -998,9 +1032,14 @@ export async function registerUserRoutes(app: FastifyInstance) {
         resolved = await resolveJurisdictionViaCurriculumSvc({ country, region, postalCode: zipCode, districtId });
       }
       if (!resolved && (zipCode || country)) {
-        resolved = await lookupCurriculumAsync({ zipCode, country });
+        const looked = await lookupCurriculumAsync({ zipCode, country, region });
+        // An override is a deliberate admin correction, not silent
+        // provisioning: if the async resolver only produced a manual-review
+        // placeholder (F-43) but the admin explicitly supplied a country, accept
+        // the country-level framework here rather than refusing the override.
+        resolved = looked.pending ? (country ? lookupCurriculumByCountry(country) : null) : looked;
       }
-      if (!resolved || !resolved.curriculumFramework) {
+      if (!resolved || resolved.pending || !resolved.curriculumFramework) {
         return reply
           .status(422)
           .send({ error: "Could not resolve a curriculum for the provided location" });

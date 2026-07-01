@@ -1426,7 +1426,15 @@
       "filters": {
         "allTypes": "모든 보고서 유형",
         "last90": "최근 90일",
-        "search": "보고서 검색…"
+        "search": "보고서 검색…",
+        "typeLabel": "보고서 유형별 필터",
+        "dateLabel": "기간별 필터",
+        "range": {
+          "30": "최근 30일",
+          "90": "최근 90일",
+          "365": "최근 12개월",
+          "all": "전체 기간"
+        }
       },
       "generated": "생성됨",
       "kpis": {
@@ -1473,7 +1481,9 @@
       "title": "보고서",
       "trustBody": "모든 수치는 실제 학습 데이터에서 읽어 {learner}님의 IEP 목표에 맞춰진 것입니다 — 계획의 출발점이며 결코 성적이 아닙니다.",
       "trustTitle": "신뢰할 수 있는 보고서",
-      "view": "보기"
+      "view": "보기",
+      "noMatches": "필터와 일치하는 보고서가 없습니다",
+      "noMatchesBody": "다른 보고서 유형, 기간 또는 검색어를 사용해 보세요."
     },
     "resources": {
       "categories": {
@@ -5533,7 +5543,31 @@
         "provRowField": "필드",
         "provRowMessage": "메시지",
         "provLevelWarning": "경고",
-        "provLevelError": "오류"
+        "provLevelError": "오류",
+        "usageRequestSeats": "좌석 추가 요청",
+        "usageRequestSeatsSub": "계약된 사용자 할당량을 늘리도록 청구 담당자에게 요청하세요. 담당 계정 팀에 알리고 요청 내역을 여기에서 추적합니다.",
+        "usageRequestedSeatsLabel": "새 총 사용자 좌석 수",
+        "usageRequestJustificationLabel": "사유(선택 사항)",
+        "usageRequestJustificationPlaceholder": "예: 다음 학기에 신규 학교 두 곳 온보딩",
+        "usageRequestSubmit": "요청 제출",
+        "usageRequestSubmitting": "제출하는 중…",
+        "usageRequestSuccess": "요청이 제출되었습니다. 담당 계정 팀에 알림이 전송되었습니다.",
+        "usageRequestMustExceed": "요청 좌석 수는 현재 할당량({current})보다 많아야 합니다.",
+        "usageRequestError": "요청을 제출할 수 없습니다. 다시 시도해 주세요.",
+        "usageRequestsHeading": "최근 좌석 요청",
+        "usageRequestRow": "{requested}개 좌석(이전 {current}개)",
+        "usageRequestStatusPending": "대기 중",
+        "usageRequestStatusApproved": "승인됨",
+        "usageRequestStatusDenied": "거부됨",
+        "settingsEdit": "편집",
+        "settingsSave": "변경 사항 저장",
+        "settingsSaving": "저장하는 중…",
+        "settingsCancel": "취소",
+        "settingsSaved": "저장됨",
+        "settingsSaveError": "저장할 수 없습니다. 다시 시도해 주세요.",
+        "settingsBrandingDisplayNamePlaceholder": "예: Westside Unified",
+        "settingsAddFeature": "기능 재정의 추가",
+        "settingsFeatureKeyPlaceholder": "기능 키(예: advancedAnalytics)"
       },
       "activity": [
         {
@@ -8613,7 +8647,8 @@
       "goals": "{count, plural, one {목표 #개} other {목표 #개}}",
       "open": "열기",
       "subtitle": "내담자 {count}명 · 지역구 지원 {district}명, 개인 {private}명",
-      "title": "담당 사례"
+      "title": "담당 사례",
+      "subtitleLoading": "담당 치료 사례입니다."
     },
     "goals": {
       "contribute": "IEP에 기여",
@@ -8623,7 +8658,10 @@
       "save": "저장",
       "savedToast": "목표가 저장되었습니다",
       "subtitle": "조음 및 언어 목표를 추적하고 IEP에 기여하세요.",
-      "title": "치료 목표 · {name}"
+      "title": "치료 목표 · {name}",
+      "titleGeneric": "치료 목표",
+      "noClient": "선택된 클라이언트가 없습니다",
+      "noClientBody": "담당 목록에서 클라이언트를 선택하여 치료 목표를 확인하고 업데이트하세요."
     },
     "home": {
       "allSessions": "모든 세션",
@@ -8687,7 +8725,11 @@
       "prep": "준비",
       "subtitle": "세션 노트가 포함된 예정 및 지난 치료 세션.",
       "title": "세션",
-      "upcoming": "예정"
+      "upcoming": "예정",
+      "notePlaceholder": "세션 노트…",
+      "prepPlaceholder": "이 세션을 위한 준비 노트…",
+      "noteSaved": "세션 노트가 저장되었습니다",
+      "noteError": "노트를 저장할 수 없습니다. 다시 시도해 주세요."
     },
     "settings": {
       "billingBody": "지역구 지원 내담자는 지역구에 청구됩니다. {count}명의 개인(학부모 초대) 내담자에 대한 청구는 여기에서 관리하세요.",

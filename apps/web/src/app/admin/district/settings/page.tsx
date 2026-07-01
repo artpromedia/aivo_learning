@@ -19,6 +19,9 @@ import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
+import { Button } from "@/components/primitives/Button";
+import { useToast } from "@/components/primitives/Toast";
+import { Pencil, Plus, X } from "lucide-react";
 
 /**
  * District settings console (admin-review Inc 37, expanded).
@@ -43,14 +46,14 @@ export default function DistrictSettingsPage() {
 
       {res.status === "loading" && <Loading label={tc("states.loading")} />}
       {res.status === "error" && <ErrorState onRetry={res.reload} retryLabel={tc("actions.tryAgain")} />}
-      {res.status === "success" && res.data && <SettingsBody d={res.data} t={t} />}
+      {res.status === "success" && res.data && <SettingsBody d={res.data} t={t} onSaved={res.reload} />}
     </div>
   );
 }
 
 type T = ReturnType<typeof useTranslations>;
 
-function SettingsBody({ d, t }: { d: DistrictSettings; t: T }) {
+function SettingsBody({ d, t, onSaved }: { d: DistrictSettings; t: T; onSaved: () => void }) {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       {/* District profile */}
@@ -117,24 +120,10 @@ function SettingsBody({ d, t }: { d: DistrictSettings; t: T }) {
         {d.license.periodEnd && <Field label={t("settingsLicenseRenews")} value={fmtDate(d.license.periodEnd) ?? "—"} />}
       </Section>
 
-      {/* Notification preferences */}
-      <Section icon={<Bell className="size-5" aria-hidden />} title={t("settingsSectionNotificationPrefs")}>
-        <div className="flex flex-col gap-2.5">
-          {d.notifications.map((n) => (
-            <div key={n.key} className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <div className="truncate text-[13.5px] font-bold text-ink">{n.label}</div>
-                {n.source === "default" && (
-                  <div className="text-[11px] text-muted-faint">{t("settingsPlatformDefault")}</div>
-                )}
-              </div>
-              <BoolPill on={n.enabled} t={t} onLabel={t("settingsEnabled")} offLabel={t("settingsDisabled")} />
-            </div>
-          ))}
-        </div>
-      </Section>
+      {/* Notification preferences — editable (F-35b) */}
+      <NotificationsSection d={d} t={t} onSaved={onSaved} />
 
-      {/* SSO configuration */}
+      {/* SSO configuration — managed on a dedicated encrypted screen */}
       <Section
         icon={<KeyRound className="size-5" aria-hidden />}
         title={t("settingsSectionSsoConfig")}
@@ -148,44 +137,11 @@ function SettingsBody({ d, t }: { d: DistrictSettings; t: T }) {
         {d.sso.enabled && <Field label={t("settingsStatus")} value={humanize(d.sso.status)} />}
       </Section>
 
-      {/* Branding */}
-      <Section
-        icon={<Palette className="size-5" aria-hidden />}
-        title={t("settingsSectionBranding")}
-        badge={<Badge tone={d.brandingSummary.source === "custom" ? "teal" : "slate"}>{d.brandingSummary.source === "custom" ? t("settingsBrandingCustom") : t("settingsBrandingDefault")}</Badge>}
-      >
-        <Field label={t("settingsBrandingDisplayName")} value={d.brandingSummary.displayName ?? t("settingsNotSet")} />
-        <Field
-          label={t("settingsBrandingColor")}
-          valueNode={
-            d.brandingSummary.primaryColor ? (
-              <span className="inline-flex items-center gap-2">
-                <span className="size-4 rounded-full border border-default" style={{ backgroundColor: d.brandingSummary.primaryColor }} aria-hidden />
-                <span className="tabular-nums">{d.brandingSummary.primaryColor}</span>
-              </span>
-            ) : (
-              <span className="text-muted-faint">{t("settingsNotSet")}</span>
-            )
-          }
-        />
-        <Field label={t("settingsBrandingLogo")} valueNode={<BoolPill on={d.brandingSummary.hasLogo} t={t} onLabel={t("settingsBrandingCustom")} offLabel={t("settingsBrandingDefault")} />} />
-      </Section>
+      {/* Branding — editable (F-35b) */}
+      <BrandingSection d={d} t={t} onSaved={onSaved} />
 
-      {/* Feature overrides */}
-      <Section icon={<ToggleLeft className="size-5" aria-hidden />} title={t("settingsSectionFeatureOverrides")}>
-        {d.features.length === 0 ? (
-          <p className="py-2 text-[13px] text-muted-faint">{t("settingsFeaturesEmpty")}</p>
-        ) : (
-          <div className="flex flex-col gap-2.5">
-            {d.features.map((f) => (
-              <div key={f.key} className="flex items-center justify-between gap-3">
-                <span className="truncate text-[13.5px] font-semibold text-ink">{humanize(f.key)}</span>
-                <BoolPill on={f.enabled} t={t} onLabel={t("settingsEnabled")} offLabel={t("settingsDisabled")} />
-              </div>
-            ))}
-          </div>
-        )}
-      </Section>
+      {/* Feature overrides — editable (F-35b) */}
+      <FeatureOverridesSection d={d} t={t} onSaved={onSaved} />
 
       {/* Provisioning policy */}
       <Section
@@ -213,11 +169,13 @@ function Section({
   icon,
   title,
   badge,
+  action,
   children,
 }: {
   icon: React.ReactNode;
   title: string;
   badge?: React.ReactNode;
+  action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
@@ -227,10 +185,354 @@ function Section({
           <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-surface text-primary">{icon}</span>
           <h2 className="font-heading text-[16px] font-bold text-ink">{title}</h2>
         </div>
-        {badge}
+        <div className="flex items-center gap-2">
+          {badge}
+          {action}
+        </div>
       </div>
       <div className="flex flex-col gap-2">{children}</div>
     </div>
+  );
+}
+
+/**
+ * Shared edit/save/cancel affordances for the editable settings sections
+ * (F-35b). `save` performs a REAL awaited `updateDistrictSettings` mutation;
+ * on success we toast, close the editor, and call `onSaved()` so the page
+ * refetches `GET /api/district/settings` — meaning the saved value is reflected
+ * on reload straight from the persisted row.
+ */
+function useSectionEditor(save: () => Promise<api.DistrictSettingsUpdate | null>, onSaved: () => void, t: T) {
+  const { toast } = useToast();
+  const [editing, setEditing] = React.useState(false);
+  const [saving, setSaving] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+
+  const open = () => {
+    setError(null);
+    setEditing(true);
+  };
+  const cancel = () => {
+    setError(null);
+    setEditing(false);
+  };
+  const commit = async () => {
+    if (saving) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const patch = await save();
+      if (patch === null) {
+        // nothing to persist — treat as a clean close
+        setEditing(false);
+        return;
+      }
+      const r = await api.updateDistrictSettings(patch);
+      if (r.status === "success") {
+        toast(t("settingsSaved"), { tone: "success" });
+        setEditing(false);
+        onSaved();
+      } else {
+        const msg = r.error?.message ?? t("settingsSaveError");
+        setError(msg);
+        toast(msg, { tone: "error" });
+      }
+    } catch {
+      setError(t("settingsSaveError"));
+      toast(t("settingsSaveError"), { tone: "error" });
+    } finally {
+      setSaving(false);
+    }
+  };
+  return { editing, saving, error, open, cancel, commit };
+}
+
+function EditButton({ t, onClick }: { t: T; onClick: () => void }) {
+  return (
+    <Button variant="ghost" size="sm" leftIcon={<Pencil className="size-4" aria-hidden />} onClick={onClick}>
+      {t("settingsEdit")}
+    </Button>
+  );
+}
+
+function EditorFooter({
+  t,
+  saving,
+  error,
+  onCancel,
+  onSave,
+}: {
+  t: T;
+  saving: boolean;
+  error: string | null;
+  onCancel: () => void;
+  onSave: () => void;
+}) {
+  return (
+    <div className="mt-3 flex flex-col gap-2 border-t border-subtle pt-3">
+      {error && (
+        <p role="alert" className="text-[12.5px] font-semibold text-red-600">
+          {error}
+        </p>
+      )}
+      <div className="flex items-center justify-end gap-2">
+        <Button variant="ghost" size="sm" onClick={onCancel} disabled={saving}>
+          {t("settingsCancel")}
+        </Button>
+        <Button variant="dark" size="sm" onClick={onSave} loading={saving} disabled={saving}>
+          {saving ? t("settingsSaving") : t("settingsSave")}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** Small controlled on/off toggle used by the editable sections. */
+function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
+      onClick={() => onChange(!on)}
+      className={cn(
+        "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors",
+        on ? "bg-emerald-500" : "bg-slate-300",
+      )}
+    >
+      <span
+        className={cn(
+          "inline-block size-5 transform rounded-full bg-white shadow transition-transform",
+          on ? "translate-x-[22px]" : "translate-x-0.5",
+        )}
+      />
+    </button>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Editable sections (F-35b). Each persists via updateDistrictSettings and
+// refetches the settings read model on save.
+// ---------------------------------------------------------------------------
+
+function NotificationsSection({ d, t, onSaved }: { d: DistrictSettings; t: T; onSaved: () => void }) {
+  const [prefs, setPrefs] = React.useState<Record<string, boolean>>({});
+  const ed = useSectionEditor(async () => ({ notificationPrefs: prefsFrom(d, prefs) }), onSaved, t);
+
+  // Seed local edit state from the resolved (effective) values when opening.
+  const open = () => {
+    setPrefs(Object.fromEntries(d.notifications.map((n) => [n.key, n.enabled])));
+    ed.open();
+  };
+
+  return (
+    <Section
+      icon={<Bell className="size-5" aria-hidden />}
+      title={t("settingsSectionNotificationPrefs")}
+      action={ed.editing ? undefined : <EditButton t={t} onClick={open} />}
+    >
+      <div className="flex flex-col gap-2.5">
+        {d.notifications.map((n) => {
+          const on = ed.editing ? prefs[n.key] ?? n.enabled : n.enabled;
+          return (
+            <div key={n.key} className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="truncate text-[13.5px] font-bold text-ink">{n.label}</div>
+                {!ed.editing && n.source === "default" && (
+                  <div className="text-[11px] text-muted-faint">{t("settingsPlatformDefault")}</div>
+                )}
+              </div>
+              {ed.editing ? (
+                <Toggle on={on} onChange={(v) => setPrefs((p) => ({ ...p, [n.key]: v }))} label={n.label} />
+              ) : (
+                <BoolPill on={on} t={t} onLabel={t("settingsEnabled")} offLabel={t("settingsDisabled")} />
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {ed.editing && (
+        <EditorFooter t={t} saving={ed.saving} error={ed.error} onCancel={ed.cancel} onSave={ed.commit} />
+      )}
+    </Section>
+  );
+}
+
+/** Persist every known notification category so a saved row is authoritative. */
+function prefsFrom(d: DistrictSettings, edited: Record<string, boolean>): Record<string, boolean> {
+  const out: Record<string, boolean> = {};
+  for (const n of d.notifications) out[n.key] = edited[n.key] ?? n.enabled;
+  return out;
+}
+
+function BrandingSection({ d, t, onSaved }: { d: DistrictSettings; t: T; onSaved: () => void }) {
+  const [displayName, setDisplayName] = React.useState("");
+  const [primaryColor, setPrimaryColor] = React.useState("#7C3AED");
+  const ed = useSectionEditor(
+    async () => ({
+      branding: {
+        displayName: displayName.trim() ? displayName.trim() : null,
+        primaryColor: primaryColor,
+      },
+    }),
+    onSaved,
+    t,
+  );
+
+  const open = () => {
+    setDisplayName(d.brandingSummary.displayName ?? "");
+    setPrimaryColor(d.brandingSummary.primaryColor ?? "#7C3AED");
+    ed.open();
+  };
+
+  return (
+    <Section
+      icon={<Palette className="size-5" aria-hidden />}
+      title={t("settingsSectionBranding")}
+      badge={
+        <Badge tone={d.brandingSummary.source === "custom" ? "teal" : "slate"}>
+          {d.brandingSummary.source === "custom" ? t("settingsBrandingCustom") : t("settingsBrandingDefault")}
+        </Badge>
+      }
+      action={ed.editing ? undefined : <EditButton t={t} onClick={open} />}
+    >
+      {ed.editing ? (
+        <div className="flex flex-col gap-3">
+          <label className="block">
+            <span className="mb-1 block text-[12.5px] font-bold text-muted-faint">{t("settingsBrandingDisplayName")}</span>
+            <input
+              type="text"
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+              placeholder={t("settingsBrandingDisplayNamePlaceholder")}
+              aria-label={t("settingsBrandingDisplayName")}
+              className="w-full rounded-[11px] border border-default bg-surface px-3.5 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-[12.5px] font-bold text-muted-faint">{t("settingsBrandingColor")}</span>
+            <span className="inline-flex items-center gap-2">
+              <input
+                type="color"
+                value={primaryColor}
+                onChange={(e) => setPrimaryColor(e.target.value)}
+                aria-label={t("settingsBrandingColor")}
+                className="size-9 cursor-pointer rounded border border-default bg-surface"
+              />
+              <span className="tabular-nums text-[13px] text-muted-strong">{primaryColor}</span>
+            </span>
+          </label>
+        </div>
+      ) : (
+        <>
+          <Field label={t("settingsBrandingDisplayName")} value={d.brandingSummary.displayName ?? t("settingsNotSet")} />
+          <Field
+            label={t("settingsBrandingColor")}
+            valueNode={
+              d.brandingSummary.primaryColor ? (
+                <span className="inline-flex items-center gap-2">
+                  <span className="size-4 rounded-full border border-default" style={{ backgroundColor: d.brandingSummary.primaryColor }} aria-hidden />
+                  <span className="tabular-nums">{d.brandingSummary.primaryColor}</span>
+                </span>
+              ) : (
+                <span className="text-muted-faint">{t("settingsNotSet")}</span>
+              )
+            }
+          />
+          <Field label={t("settingsBrandingLogo")} valueNode={<BoolPill on={d.brandingSummary.hasLogo} t={t} onLabel={t("settingsBrandingCustom")} offLabel={t("settingsBrandingDefault")} />} />
+        </>
+      )}
+      {ed.editing && (
+        <EditorFooter t={t} saving={ed.saving} error={ed.error} onCancel={ed.cancel} onSave={ed.commit} />
+      )}
+    </Section>
+  );
+}
+
+function FeatureOverridesSection({ d, t, onSaved }: { d: DistrictSettings; t: T; onSaved: () => void }) {
+  const [flags, setFlags] = React.useState<Record<string, boolean>>({});
+  const [newKey, setNewKey] = React.useState("");
+  const ed = useSectionEditor(async () => ({ featureOverrides: flags }), onSaved, t);
+
+  const open = () => {
+    setFlags(Object.fromEntries(d.features.map((f) => [f.key, f.enabled])));
+    setNewKey("");
+    ed.open();
+  };
+
+  const addKey = () => {
+    const key = newKey.trim();
+    if (!key) return;
+    setFlags((f) => ({ ...f, [key]: true }));
+    setNewKey("");
+  };
+
+  const entries = Object.entries(flags);
+
+  return (
+    <Section
+      icon={<ToggleLeft className="size-5" aria-hidden />}
+      title={t("settingsSectionFeatureOverrides")}
+      action={ed.editing ? undefined : <EditButton t={t} onClick={open} />}
+    >
+      {ed.editing ? (
+        <div className="flex flex-col gap-2.5">
+          {entries.length === 0 && <p className="text-[13px] text-muted-faint">{t("settingsFeaturesEmpty")}</p>}
+          {entries.map(([key, on]) => (
+            <div key={key} className="flex items-center justify-between gap-3">
+              <span className="truncate text-[13.5px] font-semibold text-ink">{humanize(key)}</span>
+              <div className="flex items-center gap-2">
+                <Toggle on={on} onChange={(v) => setFlags((f) => ({ ...f, [key]: v }))} label={humanize(key)} />
+                <button
+                  type="button"
+                  aria-label={`remove ${key}`}
+                  onClick={() => setFlags((f) => { const n = { ...f }; delete n[key]; return n; })}
+                  className="grid size-7 place-items-center rounded-full text-muted-faint hover:bg-surface hover:text-ink"
+                >
+                  <X className="size-4" aria-hidden />
+                </button>
+              </div>
+            </div>
+          ))}
+          <div className="mt-1 flex items-center gap-2">
+            <input
+              type="text"
+              value={newKey}
+              onChange={(e) => setNewKey(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addKey(); } }}
+              placeholder={t("settingsFeatureKeyPlaceholder")}
+              aria-label={t("settingsAddFeature")}
+              className="flex-1 rounded-[11px] border border-default bg-surface px-3.5 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              leftIcon={<Plus className="size-4" aria-hidden />}
+              onClick={addKey}
+              disabled={!newKey.trim()}
+            >
+              {t("settingsAddFeature")}
+            </Button>
+          </div>
+        </div>
+      ) : d.features.length === 0 ? (
+        <p className="py-2 text-[13px] text-muted-faint">{t("settingsFeaturesEmpty")}</p>
+      ) : (
+        <div className="flex flex-col gap-2.5">
+          {d.features.map((f) => (
+            <div key={f.key} className="flex items-center justify-between gap-3">
+              <span className="truncate text-[13.5px] font-semibold text-ink">{humanize(f.key)}</span>
+              <BoolPill on={f.enabled} t={t} onLabel={t("settingsEnabled")} offLabel={t("settingsDisabled")} />
+            </div>
+          ))}
+        </div>
+      )}
+      {ed.editing && (
+        <EditorFooter t={t} saving={ed.saving} error={ed.error} onCancel={ed.cancel} onSave={ed.commit} />
+      )}
+    </Section>
   );
 }
 

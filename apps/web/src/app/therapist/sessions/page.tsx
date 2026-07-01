@@ -27,12 +27,51 @@ export default function TherapistSessionsPage() {
 
   const [active, setActive] = React.useState<Session | null>(null);
   const [notes, setNotes] = React.useState("");
+  const [saving, setSaving] = React.useState(false);
+  // Notes already persisted for the open session (loaded on open, prepended on save)
+  // so the modal reflects what's saved and a reload shows the same history.
+  const [existing, setExisting] = React.useState<api.TherapySessionNote[]>([]);
+  // Tracks which session's notes are currently being viewed, so an in-flight
+  // load can't clobber a newer selection when it resolves.
+  const openIdRef = React.useRef<string | null>(null);
   const activeUpcoming = active ? Date.parse(active.startsAt) >= REF : false;
 
-  const openSession = (s: Session) => { setActive(s); setNotes(""); };
-  const saveNote = () => {
+  const openSession = async (s: Session) => {
+    openIdRef.current = s.id;
+    setActive(s);
+    setNotes("");
+    setExisting([]);
+    const res = await api.listTherapySessionNotes(s.learnerId, s.id);
+    if (openIdRef.current === s.id && res.status === "success") setExisting(res.data ?? []);
+  };
+
+  const closeModal = () => {
+    openIdRef.current = null;
     setActive(null);
-    toast(tc("states.savedToast"), { tone: "success" });
+  };
+
+  const saveNote = async () => {
+    if (!active) return;
+    const body = notes.trim();
+    if (!body) return;
+    setSaving(true);
+    // F-37b: persist for real — only toast success once the note is written.
+    const res = await api.createTherapySessionNote({
+      learnerId: active.learnerId,
+      sessionId: active.id,
+      body,
+      kind: activeUpcoming ? "prep" : "note",
+    });
+    setSaving(false);
+    if (res.status === "success" && res.data) {
+      const saved = res.data;
+      setExisting((prev) => [saved, ...prev]);
+      setNotes("");
+      closeModal();
+      toast(t("noteSaved"), { tone: "success" });
+    } else {
+      toast(t("noteError"), { tone: "error" });
+    }
   };
 
   return (
@@ -76,13 +115,13 @@ export default function TherapistSessionsPage() {
 
       <Modal
         open={active !== null}
-        onClose={() => setActive(null)}
+        onClose={closeModal}
         title={active ? `${activeUpcoming ? t("prep") : t("note")} · ${active.title}` : undefined}
         description={active ? `${formatTime(active.startsAt)}${active.focus ? ` · ${active.focus}` : ""}` : undefined}
         footer={
           <>
-            <button type="button" onClick={() => setActive(null)} className="rounded-[11px] border border-subtle bg-card px-4 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface">{tc("actions.cancel")}</button>
-            <button type="button" onClick={saveNote} className="rounded-[11px] bg-pink-700 px-4 py-2 text-[13px] font-extrabold text-white hover:brightness-105">{tc("actions.save")}</button>
+            <button type="button" onClick={closeModal} disabled={saving} className="rounded-[11px] border border-subtle bg-card px-4 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface disabled:opacity-50">{tc("actions.cancel")}</button>
+            <button type="button" onClick={saveNote} disabled={saving || notes.trim().length === 0} className="rounded-[11px] bg-pink-700 px-4 py-2 text-[13px] font-extrabold text-white hover:brightness-105 disabled:opacity-50">{saving ? tc("states.loading") : tc("actions.save")}</button>
           </>
         }
       >
@@ -91,9 +130,22 @@ export default function TherapistSessionsPage() {
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           rows={5}
-          placeholder={activeUpcoming ? "Prep notes for this session…" : "Session notes…"}
-          className="w-full resize-none rounded-[11px] border-[1.5px] border-default bg-card px-3.5 py-2.5 text-[15px] text-ink outline-none placeholder:text-muted-faint focus-within:border-primary focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15"
+          disabled={saving}
+          placeholder={activeUpcoming ? t("prepPlaceholder") : t("notePlaceholder")}
+          className="w-full resize-none rounded-[11px] border-[1.5px] border-default bg-card px-3.5 py-2.5 text-[15px] text-ink outline-none placeholder:text-muted-faint focus-within:border-primary focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 disabled:opacity-60"
         />
+        {existing.length > 0 && (
+          <div className="mt-4 flex flex-col gap-2">
+            {existing.map((n) => (
+              <div key={n.id} className="rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5">
+                <div className="mb-1 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+                  {n.kind === "prep" ? t("prep") : t("note")} · {formatTime(n.createdAt)}
+                </div>
+                <div className="whitespace-pre-wrap text-[13.5px] text-ink">{n.body}</div>
+              </div>
+            ))}
+          </div>
+        )}
       </Modal>
     </div>
   );

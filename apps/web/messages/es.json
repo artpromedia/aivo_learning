@@ -1426,7 +1426,15 @@
       "filters": {
         "allTypes": "Todos los tipos de informe",
         "last90": "Últimos 90 días",
-        "search": "Buscar informes…"
+        "search": "Buscar informes…",
+        "typeLabel": "Filtrar por tipo de informe",
+        "dateLabel": "Filtrar por intervalo de fechas",
+        "range": {
+          "30": "Últimos 30 días",
+          "90": "Últimos 90 días",
+          "365": "Últimos 12 meses",
+          "all": "Todo el historial"
+        }
       },
       "generated": "Generado",
       "kpis": {
@@ -1473,7 +1481,9 @@
       "title": "Informes",
       "trustBody": "Cada cifra se obtiene de datos reales de aprendizaje y se alinea con los objetivos del IEP de {learner}: puntos de partida para planificar, nunca calificaciones.",
       "trustTitle": "Informes en los que puedes confiar",
-      "view": "Ver"
+      "view": "Ver",
+      "noMatches": "Ningún informe coincide con tus filtros",
+      "noMatchesBody": "Prueba con otro tipo de informe, intervalo de fechas o término de búsqueda."
     },
     "resources": {
       "categories": {
@@ -5533,7 +5543,31 @@
         "provRowField": "Campo",
         "provRowMessage": "Mensaje",
         "provLevelWarning": "Advertencia",
-        "provLevelError": "Fallo"
+        "provLevelError": "Fallo",
+        "usageRequestSeats": "Solicitar más plazas",
+        "usageRequestSeatsSub": "Pide a facturación que amplíe tu asignación de usuarios contratada. Notificaremos a tu equipo de cuenta y haremos seguimiento de la solicitud aquí.",
+        "usageRequestedSeatsLabel": "Nuevo total de plazas de usuario",
+        "usageRequestJustificationLabel": "Motivo (opcional)",
+        "usageRequestJustificationPlaceholder": "p. ej. incorporación de dos nuevos centros el próximo trimestre",
+        "usageRequestSubmit": "Enviar solicitud",
+        "usageRequestSubmitting": "Enviando…",
+        "usageRequestSuccess": "Solicitud enviada. Se ha notificado a tu equipo de cuenta.",
+        "usageRequestMustExceed": "Las plazas solicitadas deben ser mayores que tu asignación actual ({current}).",
+        "usageRequestError": "No se pudo enviar tu solicitud. Inténtalo de nuevo.",
+        "usageRequestsHeading": "Solicitudes de plazas recientes",
+        "usageRequestRow": "{requested} plazas (antes {current})",
+        "usageRequestStatusPending": "Pendiente",
+        "usageRequestStatusApproved": "Aprobada",
+        "usageRequestStatusDenied": "Denegada",
+        "settingsEdit": "Editar",
+        "settingsSave": "Guardar cambios",
+        "settingsSaving": "Guardando…",
+        "settingsCancel": "Cancelar",
+        "settingsSaved": "Guardado",
+        "settingsSaveError": "No se pudo guardar. Inténtalo de nuevo.",
+        "settingsBrandingDisplayNamePlaceholder": "p. ej. Westside Unified",
+        "settingsAddFeature": "Añadir anulación de función",
+        "settingsFeatureKeyPlaceholder": "clave de función (p. ej. advancedAnalytics)"
       },
       "activity": [
         {
@@ -8613,7 +8647,8 @@
       "goals": "{count, plural, one {# objetivo} other {# objetivos}}",
       "open": "Abrir",
       "subtitle": "{count} clientes · {district} financiados por el distrito, {private} privados",
-      "title": "Casos asignados"
+      "title": "Casos asignados",
+      "subtitleLoading": "Tu carga de casos de terapia."
     },
     "goals": {
       "contribute": "Contribuir al IEP",
@@ -8623,7 +8658,10 @@
       "save": "Guardar",
       "savedToast": "Objetivos guardados",
       "subtitle": "Sigue los objetivos de articulación y lenguaje; contribuye al IEP.",
-      "title": "Objetivos de terapia · {name}"
+      "title": "Objetivos de terapia · {name}",
+      "titleGeneric": "Objetivos de terapia",
+      "noClient": "Ningún cliente seleccionado",
+      "noClientBody": "Elige un cliente de tu carga de casos para ver y actualizar sus objetivos de terapia."
     },
     "home": {
       "allSessions": "Todas las sesiones",
@@ -8687,7 +8725,11 @@
       "prep": "Preparación",
       "subtitle": "Sesiones de terapia programadas y pasadas con notas de sesión.",
       "title": "Sesiones",
-      "upcoming": "Próximas"
+      "upcoming": "Próximas",
+      "notePlaceholder": "Notas de la sesión…",
+      "prepPlaceholder": "Notas de preparación para esta sesión…",
+      "noteSaved": "Nota de la sesión guardada",
+      "noteError": "No pudimos guardar esa nota. Inténtalo de nuevo."
     },
     "settings": {
       "billingBody": "Los clientes financiados por el distrito se facturan al distrito. Para tus {count} clientes privados (invitados por el padre o madre), gestiona la facturación aquí.",

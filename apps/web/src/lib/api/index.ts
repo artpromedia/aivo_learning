@@ -804,9 +804,9 @@ export const changePlan = (tid: ID, plan: string) =>
   viaServiceWrite<unknown, { changed: true }>(
     "billing", `/api/billing/subscription/${encodeURIComponent(tid)}/plan`, { method: "POST", body: { planId: plan } },
     () => ({ changed: true }), () => ok<{ changed: true }>({ changed: true }));
-export const cancelSubscription = (tid: ID, _reason: string) =>
+export const cancelSubscription = (tid: ID, reason: string) =>
   viaServiceWrite<unknown, { cancelled: true }>(
-    "billing", `/api/billing/subscription/${encodeURIComponent(tid)}/cancel`, { method: "POST", body: {} },
+    "billing", `/api/billing/subscription/${encodeURIComponent(tid)}/cancel`, { method: "POST", body: { reason } },
     () => ({ cancelled: true }), () => ok<{ cancelled: true }>({ cancelled: true }));
 export const reactivateSubscription = (tid: ID) =>
   viaServiceWrite<unknown, { reactivated: true }>(
@@ -1179,6 +1179,90 @@ export const contributeToIep = (clientId: ID) =>
   viaServiceWrite<unknown, { contributed: true }>(
     "family", `/api/family/iep/${encodeURIComponent(clientId)}/contribute`, { method: "POST", body: {} },
     () => ({ contributed: true }), () => ok<{ contributed: true }>({ contributed: true }));
+
+/** A therapist's persisted session note (F-37b) — mirrors the BFF route's DTO. */
+export interface TherapySessionNote {
+  id: string;
+  learnerId: string;
+  sessionId: string;
+  therapistId: string;
+  kind: "note" | "prep";
+  body: string;
+  createdAt: string;
+}
+
+/**
+ * Persist a therapy session note against a learner + session via the BFF's own
+ * `/api/therapist/session-notes` route (F-37b). Fails LOUD — the Sessions surface
+ * only toasts success once this resolves to a persisted row (no fake success).
+ */
+export async function createTherapySessionNote(input: {
+  learnerId: ID;
+  sessionId: ID;
+  body: string;
+  kind?: "note" | "prep";
+}): Promise<Result<TherapySessionNote>> {
+  let res: Response;
+  try {
+    res = await fetch(apiUrl(`/api/therapist/session-notes`), {
+      method: "POST",
+      headers: { accept: "application/json", "content-type": "application/json", ...authHeaders() },
+      body: JSON.stringify(input),
+    });
+  } catch {
+    return unavailable<TherapySessionNote>(
+      "SESSION_NOTE_UNREACHABLE",
+      "Could not reach the notes service.",
+      "AIVO-THERAPY-502",
+    );
+  }
+  const payload = (await res.json().catch(() => null)) as
+    | { status?: string; data?: TherapySessionNote; error?: { code?: string; message?: string; ref?: string } }
+    | null;
+  if (res.ok && payload?.status === "success" && payload.data) {
+    return { status: "success", data: payload.data };
+  }
+  return {
+    status: "error",
+    error: {
+      code: payload?.error?.code ?? "SESSION_NOTE_FAILED",
+      message: payload?.error?.message ?? "The note could not be saved.",
+      ref: payload?.error?.ref ?? `AIVO-THERAPY-${res.status}`,
+    },
+  };
+}
+
+/** List a learner's persisted therapy session notes (F-37b), newest first. */
+export async function listTherapySessionNotes(learnerId: ID, sessionId?: ID): Promise<Result<TherapySessionNote[]>> {
+  const qs = new URLSearchParams({ learnerId });
+  if (sessionId) qs.set("sessionId", sessionId);
+  let res: Response;
+  try {
+    res = await fetch(apiUrl(`/api/therapist/session-notes?${qs.toString()}`), {
+      headers: { accept: "application/json", ...authHeaders() },
+    });
+  } catch {
+    return unavailable<TherapySessionNote[]>(
+      "SESSION_NOTE_UNREACHABLE",
+      "Could not reach the notes service.",
+      "AIVO-THERAPY-502",
+    );
+  }
+  const payload = (await res.json().catch(() => null)) as
+    | { status?: string; data?: TherapySessionNote[]; error?: { code?: string; message?: string; ref?: string } }
+    | null;
+  if (res.ok && payload?.status === "success" && Array.isArray(payload.data)) {
+    return { status: "success", data: payload.data };
+  }
+  return {
+    status: "error",
+    error: {
+      code: payload?.error?.code ?? "SESSION_NOTE_FAILED",
+      message: payload?.error?.message ?? "Notes could not be loaded.",
+      ref: payload?.error?.ref ?? `AIVO-THERAPY-${res.status}`,
+    },
+  };
+}
 
 // ---------- admin ----------
 function adaptAdminSystemHealth(w: AdminPlatformHealth): AdminService[] {
@@ -2044,6 +2128,107 @@ export const getDistrictSettings = () =>
     "identity",
     `/api/district/settings`,
     (w) => normalizeDistrictSettings(w),
+    identityBackendUnavailable,
+  );
+
+/**
+ * The editable subset of district settings the console can write through the
+ * generic `PUT /api/district/settings` endpoint. Only the sections that endpoint
+ * actually persists on the `district_settings` row are included:
+ *   - notificationPrefs → drives the notifications read model
+ *   - featureOverrides   → drives the feature-overrides read model
+ *   - branding (display name / primary colour) → drives brandingSummary
+ * SSO is intentionally excluded — its cert/key material MUST go through the
+ * dedicated encrypted `/api/district/sso` endpoint (the generic write rejects an
+ * `ssoConfig` payload). Branding logo has its own validated upload route.
+ * Provisioning policy lives on `tenant.settings` (not this row) and stays
+ * read-only here.
+ */
+export interface DistrictSettingsUpdate {
+  notificationPrefs?: Record<string, boolean>;
+  featureOverrides?: Record<string, boolean>;
+  branding?: { displayName?: string | null; primaryColor?: string | null };
+}
+
+/**
+ * Persist an editable slice of district settings (identity-svc
+ * `PUT /api/district/settings`, tenant-scoped via the BFF session token). The
+ * service upserts the district_settings jsonb row and writes a `settings.updated`
+ * activity entry, then returns the stored row — so a reload reflects the saved
+ * values. Only defined sections are sent, so a partial edit (e.g. one
+ * notification toggle) never clobbers unrelated sections.
+ */
+export const updateDistrictSettings = (input: DistrictSettingsUpdate) => {
+  const body: Record<string, unknown> = {};
+  if (input.notificationPrefs !== undefined) body.notificationPrefs = input.notificationPrefs;
+  if (input.featureOverrides !== undefined) body.featureOverrides = input.featureOverrides;
+  if (input.branding !== undefined) {
+    const b: Record<string, unknown> = {};
+    if (input.branding.displayName !== undefined) b.displayName = input.branding.displayName;
+    if (input.branding.primaryColor !== undefined) b.primaryColor = input.branding.primaryColor;
+    body.branding = b;
+  }
+  return viaServiceWrite<Record<string, unknown>, { success: boolean }>(
+    "identity",
+    `/api/district/settings`,
+    { method: "PUT", body },
+    (w) => ({ success: w != null && typeof w === "object" }),
+    identityBackendUnavailable,
+  );
+};
+
+// ---------- Seat / license self-service (identity-svc /api/district/seats) ----------
+/** A persisted seat-increase request row (identity-svc `seat_requests`). */
+export interface SeatRequest {
+  id: string;
+  tenantId: string;
+  requestedBy: string;
+  currentSeats: number;
+  requestedSeats: number;
+  justification: string | null;
+  status: "pending" | "approved" | "denied" | string;
+  createdAt: string;
+  resolvedAt: string | null;
+}
+
+function adaptSeatRequest(r: Partial<SeatRequest> | null | undefined): SeatRequest {
+  const o = (r ?? {}) as Partial<SeatRequest>;
+  return {
+    id: String(o.id ?? ""),
+    tenantId: String(o.tenantId ?? ""),
+    requestedBy: String(o.requestedBy ?? ""),
+    currentSeats: Number(o.currentSeats ?? 0),
+    requestedSeats: Number(o.requestedSeats ?? 0),
+    justification: o.justification ?? null,
+    status: (o.status as SeatRequest["status"]) ?? "pending",
+    createdAt: o.createdAt ?? new Date().toISOString(),
+    resolvedAt: o.resolvedAt ?? null,
+  };
+}
+
+/**
+ * Submit a seat/license increase request (identity-svc
+ * `POST /api/district/seats/request`, tenant-scoped). The service inserts the
+ * `seat_requests` row (the source of truth), logs a `seats.requested` activity
+ * entry, and best-effort notifies billing — then returns the persisted row so
+ * the UI can show it as pending immediately. `requestedSeats` MUST exceed the
+ * current contracted allocation or the service rejects it (surfaced as an error).
+ */
+export const requestSeats = (input: { requestedSeats: number; justification?: string }) =>
+  viaServiceWrite<{ ok?: boolean; request?: Partial<SeatRequest> }, SeatRequest>(
+    "identity",
+    `/api/district/seats/request`,
+    { method: "POST", body: { requestedSeats: input.requestedSeats, justification: input.justification } },
+    (w) => adaptSeatRequest(w?.request),
+    identityBackendUnavailable,
+  );
+
+/** The tenant's recent seat-increase requests (identity-svc `GET /api/district/seats/requests`). */
+export const listSeatRequests = () =>
+  viaService<{ requests?: Partial<SeatRequest>[] }, SeatRequest[]>(
+    "identity",
+    `/api/district/seats/requests`,
+    (w) => (Array.isArray(w?.requests) ? w.requests.map(adaptSeatRequest) : []),
     identityBackendUnavailable,
   );
 

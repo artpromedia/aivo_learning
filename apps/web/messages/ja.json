@@ -1426,7 +1426,15 @@
       "filters": {
         "allTypes": "すべてのレポートタイプ",
         "last90": "過去90日間",
-        "search": "レポートを検索…"
+        "search": "レポートを検索…",
+        "typeLabel": "レポートの種類で絞り込む",
+        "dateLabel": "期間で絞り込む",
+        "range": {
+          "30": "過去30日間",
+          "90": "過去90日間",
+          "365": "過去12か月間",
+          "all": "全期間"
+        }
       },
       "generated": "生成済み",
       "kpis": {
@@ -1473,7 +1481,9 @@
       "title": "レポート",
       "trustBody": "すべての数値は実際の学習データから読み取られ、{learner}さんのIEP目標に沿っています — 計画の出発点であり、成績ではありません。",
       "trustTitle": "信頼できるレポート",
-      "view": "表示"
+      "view": "表示",
+      "noMatches": "フィルターに一致するレポートはありません",
+      "noMatchesBody": "別のレポートの種類、期間、または検索語をお試しください。"
     },
     "resources": {
       "categories": {
@@ -5533,7 +5543,31 @@
         "provRowField": "フィールド",
         "provRowMessage": "メッセージ",
         "provLevelWarning": "警告",
-        "provLevelError": "エラー"
+        "provLevelError": "エラー",
+        "usageRequestSeats": "シートの追加を申請",
+        "usageRequestSeatsSub": "契約中のユーザー割り当ての引き上げを請求担当にご依頼ください。担当のアカウントチームに通知し、申請状況をこちらで管理します。",
+        "usageRequestedSeatsLabel": "新しいユーザーシートの合計数",
+        "usageRequestJustificationLabel": "理由（任意）",
+        "usageRequestJustificationPlaceholder": "例：来学期に新しい学校を2校導入予定",
+        "usageRequestSubmit": "申請を送信",
+        "usageRequestSubmitting": "送信中…",
+        "usageRequestSuccess": "申請を送信しました。担当のアカウントチームに通知されました。",
+        "usageRequestMustExceed": "申請するシート数は現在の割り当て（{current}）より多くする必要があります。",
+        "usageRequestError": "申請を送信できませんでした。もう一度お試しください。",
+        "usageRequestsHeading": "最近のシート申請",
+        "usageRequestRow": "{requested}シート（以前は{current}）",
+        "usageRequestStatusPending": "保留中",
+        "usageRequestStatusApproved": "承認済み",
+        "usageRequestStatusDenied": "却下",
+        "settingsEdit": "編集",
+        "settingsSave": "変更を保存",
+        "settingsSaving": "保存中…",
+        "settingsCancel": "キャンセル",
+        "settingsSaved": "保存しました",
+        "settingsSaveError": "保存できませんでした。もう一度お試しください。",
+        "settingsBrandingDisplayNamePlaceholder": "例：Westside Unified",
+        "settingsAddFeature": "機能オーバーライドを追加",
+        "settingsFeatureKeyPlaceholder": "機能キー（例：advancedAnalytics）"
       },
       "activity": [
         {
@@ -8613,7 +8647,8 @@
       "goals": "{count, plural, one {#件の目標} other {#件の目標}}",
       "open": "開く",
       "subtitle": "{count}人のクライアント · 地区負担{district}人、自費{private}人",
-      "title": "ケースロード"
+      "title": "ケースロード",
+      "subtitleLoading": "担当している療育ケースの一覧です。"
     },
     "goals": {
       "contribute": "IEPに貢献",
@@ -8623,7 +8658,10 @@
       "save": "保存",
       "savedToast": "目標を保存しました",
       "subtitle": "構音と言語の目標を追跡し、IEPに貢献します。",
-      "title": "セラピー目標 · {name}"
+      "title": "セラピー目標 · {name}",
+      "titleGeneric": "療育の目標",
+      "noClient": "クライアントが選択されていません",
+      "noClientBody": "担当ケースからクライアントを選択すると、療育の目標を確認・更新できます。"
     },
     "home": {
       "allSessions": "すべてのセッション",
@@ -8687,7 +8725,11 @@
       "prep": "準備",
       "subtitle": "予定済みおよび過去のセラピーセッションとセッションノート。",
       "title": "セッション",
-      "upcoming": "予定"
+      "upcoming": "予定",
+      "notePlaceholder": "セッションのメモ…",
+      "prepPlaceholder": "このセッションの準備メモ…",
+      "noteSaved": "セッションのメモを保存しました",
+      "noteError": "メモを保存できませんでした。もう一度お試しください。"
     },
     "settings": {
       "billingBody": "地区負担のクライアントは地区に請求されます。{count}人の自費（保護者が招待）クライアントについては、ここで請求を管理してください。",

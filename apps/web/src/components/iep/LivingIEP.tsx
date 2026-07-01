@@ -10,6 +10,8 @@ import {
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { apiUrl } from "@/lib/api/wire/base";
+import { useFocusTrap, focusTrapDialogProps } from "@/lib/a11y/useFocusTrap";
+import { useLearnerReadingPrefs } from "@/hooks/useLearnerReadingPrefs";
 import type {
   LivingIEP as LivingIEPData, IEPPlaafpArea, IEPGoalDetail,
   IEPAccommodation, IEPSigner, GoalBankItem, IEPPlaafpIcon,
@@ -53,6 +55,11 @@ export function LivingIEP({
   const tc = useTranslations("common");
   const { toast } = useToast();
   const r = useResult(() => api.getLivingIep(learnerId), [learnerId]);
+  // Stamp the learner's persisted reading preferences (dyslexia-friendly font,
+  // larger text, looser spacing) — sourced from the shared accessibility
+  // contract — onto the IEP shell so the record renders the way the learner
+  // reads everywhere else.
+  const readingPrefVars = useLearnerReadingPrefs(learnerId);
   const [tab, setTab] = React.useState<Tab>("plaafp");
   const [amending, setAmending] = React.useState(false);
   const [amendText, setAmendText] = React.useState("");
@@ -119,7 +126,7 @@ export function LivingIEP({
   return (
     <ReadOnlyCtx.Provider value={readOnly}>
     <ReloadCtx.Provider value={r.reload}>
-    <div className="-mx-5 -my-7 min-h-screen bg-[#F7F8FB] sm:-mx-6 sm:-my-8">
+    <div className="-mx-5 -my-7 min-h-screen bg-[#F7F8FB] sm:-mx-6 sm:-my-8" style={readingPrefVars as React.CSSProperties}>
       {/* ===== header ===== */}
       <header className="border-b border-[#ECECF3] bg-white">
         <div className="mx-auto max-w-[1280px] px-7 py-3.5">
@@ -485,10 +492,14 @@ function GoalBankDrawer({ learnerId, onClose, onAdded }: { learnerId: string; on
       onAdded();
     } else toast(t("toast.saveError"), { tone: "error" });
   };
+  // Focus trap: focus moves into the drawer on open, cycles within it, Escape
+  // closes it, and focus is restored to the trigger on close. Paired with
+  // aria-modal so assistive tech treats the rest of the page as inert.
+  const drawerRef = useFocusTrap<HTMLDivElement>({ active: true, onClose });
   return (
     <>
       <button type="button" aria-label={t("goals.close")} onClick={onClose} className="fixed inset-0 z-50 bg-[#0F172A]/40" />
-      <div role="dialog" aria-label={t("goals.bankTitle")} className="fixed inset-y-0 right-0 z-[51] flex w-[480px] max-w-full flex-col bg-white shadow-[-20px_0_50px_rgba(15,23,42,0.18)]">
+      <div ref={drawerRef} {...focusTrapDialogProps(t("goals.bankTitle"))} className="fixed inset-y-0 right-0 z-[51] flex w-[480px] max-w-full flex-col bg-white shadow-[-20px_0_50px_rgba(15,23,42,0.18)]">
         <div className="border-b border-[#EEF0F4] px-6 py-[22px]">
           <div className="flex items-center justify-between">
             <div className="font-heading text-lg font-bold text-[#0F172A]">{t("goals.bankTitle")}</div>

@@ -1063,7 +1063,15 @@
       "filters": {
         "allTypes": "All report types",
         "last90": "Last 90 days",
-        "search": "Search reports…"
+        "search": "Search reports…",
+        "typeLabel": "Filter by report type",
+        "dateLabel": "Filter by date range",
+        "range": {
+          "30": "Last 30 days",
+          "90": "Last 90 days",
+          "365": "Last 12 months",
+          "all": "All time"
+        }
       },
       "reportType": {
         "progress": "Progress report",
@@ -1094,6 +1102,8 @@
       "requested": "Request received — we’ll email you when your custom report is ready.",
       "empty": "No reports yet",
       "emptyBody": "When AIVO generates a report for {learner}, it’ll appear here.",
+      "noMatches": "No reports match your filters",
+      "noMatchesBody": "Try a different report type, date range, or search term.",
       "errorTitle": "We couldn’t load reports",
       "pdf": {
         "masteryUnavailable": "Mastery data has not been collected yet for this learner.",
@@ -2405,6 +2415,7 @@
     "clients": {
       "title": "Caseload",
       "subtitle": "{count} clients · {district} district-funded, {private} private",
+      "subtitleLoading": "Your therapy caseload.",
       "colClient": "Client",
       "colProvisioned": "Provisioned by",
       "colGoals": "Goals",
@@ -2416,12 +2427,15 @@
     },
     "goals": {
       "title": "Therapy goals · {name}",
+      "titleGeneric": "Therapy goals",
       "subtitle": "Track articulation and language goals; contribute to the IEP.",
       "save": "Save",
       "contribute": "Contribute to IEP",
       "savedToast": "Goals saved",
       "contributedToast": "Shared with the IEP team",
       "empty": "No goals yet",
+      "noClient": "No client selected",
+      "noClientBody": "Choose a client from your caseload to view and update their therapy goals.",
       "errorTitle": "We couldn’t load these goals"
     },
     "sessions": {
@@ -2431,6 +2445,10 @@
       "done": "Done",
       "prep": "Prep",
       "note": "Note",
+      "notePlaceholder": "Session notes…",
+      "prepPlaceholder": "Prep notes for this session…",
+      "noteSaved": "Session note saved",
+      "noteError": "We couldn’t save that note. Please try again.",
       "empty": "No sessions scheduled",
       "errorTitle": "We couldn’t load sessions"
     },
@@ -3315,6 +3333,30 @@
         "settingsNo": "No",
         "settingsEnabled": "Enabled",
         "settingsDisabled": "Disabled",
+        "usageRequestSeats": "Request more seats",
+        "usageRequestSeatsSub": "Ask billing to raise your contracted user allocation. We'll notify your account team and track the request here.",
+        "usageRequestedSeatsLabel": "New total user seats",
+        "usageRequestJustificationLabel": "Reason (optional)",
+        "usageRequestJustificationPlaceholder": "e.g. onboarding two new schools next term",
+        "usageRequestSubmit": "Submit request",
+        "usageRequestSubmitting": "Submitting…",
+        "usageRequestSuccess": "Request submitted. Your account team has been notified.",
+        "usageRequestMustExceed": "Requested seats must be greater than your current allocation ({current}).",
+        "usageRequestError": "Couldn't submit your request. Please try again.",
+        "usageRequestsHeading": "Recent seat requests",
+        "usageRequestRow": "{requested} seats (was {current})",
+        "usageRequestStatusPending": "Pending",
+        "usageRequestStatusApproved": "Approved",
+        "usageRequestStatusDenied": "Denied",
+        "settingsEdit": "Edit",
+        "settingsSave": "Save changes",
+        "settingsSaving": "Saving…",
+        "settingsCancel": "Cancel",
+        "settingsSaved": "Saved",
+        "settingsSaveError": "Couldn't save. Please try again.",
+        "settingsBrandingDisplayNamePlaceholder": "e.g. Westside Unified",
+        "settingsAddFeature": "Add feature override",
+        "settingsFeatureKeyPlaceholder": "feature key (e.g. advancedAnalytics)",
         "name": "Name",
         "classes": "Classes",
         "principal": "Principal",

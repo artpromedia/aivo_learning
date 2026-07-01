@@ -1426,7 +1426,15 @@
       "filters": {
         "allTypes": "جميع أنواع التقارير",
         "last90": "آخر 90 يومًا",
-        "search": "البحث في التقارير…"
+        "search": "البحث في التقارير…",
+        "typeLabel": "تصفية حسب نوع التقرير",
+        "dateLabel": "تصفية حسب النطاق الزمني",
+        "range": {
+          "30": "آخر 30 يومًا",
+          "90": "آخر 90 يومًا",
+          "365": "آخر 12 شهرًا",
+          "all": "كل الأوقات"
+        }
       },
       "generated": "تم الإنشاء",
       "kpis": {
@@ -1473,7 +1481,9 @@
       "title": "التقارير",
       "trustBody": "كل رقم مقروء من بيانات تعلّم حقيقية ومتوافق مع أهداف IEP الخاصة بـ {learner} — نقاط انطلاق للتخطيط، وليست درجات أبدًا.",
       "trustTitle": "تقارير يمكنك الوثوق بها",
-      "view": "عرض"
+      "view": "عرض",
+      "noMatches": "لا توجد تقارير تطابق عوامل التصفية",
+      "noMatchesBody": "جرّب نوع تقرير أو نطاقًا زمنيًا أو كلمة بحث مختلفة."
     },
     "resources": {
       "categories": {
@@ -5533,7 +5543,31 @@
         "provRowField": "الحقل",
         "provRowMessage": "الرسالة",
         "provLevelWarning": "تحذير",
-        "provLevelError": "خطأ"
+        "provLevelError": "خطأ",
+        "usageRequestSeats": "طلب مقاعد إضافية",
+        "usageRequestSeatsSub": "اطلب من قسم الفوترة زيادة عدد المستخدمين المتعاقد عليه. سنُبلغ فريق حسابك ونتتبّع الطلب هنا.",
+        "usageRequestedSeatsLabel": "إجمالي مقاعد المستخدمين الجديد",
+        "usageRequestJustificationLabel": "السبب (اختياري)",
+        "usageRequestJustificationPlaceholder": "مثال: إعداد مدرستين جديدتين في الفصل الدراسي القادم",
+        "usageRequestSubmit": "إرسال الطلب",
+        "usageRequestSubmitting": "جارٍ الإرسال…",
+        "usageRequestSuccess": "تم إرسال الطلب. تم إبلاغ فريق حسابك.",
+        "usageRequestMustExceed": "يجب أن يكون عدد المقاعد المطلوبة أكبر من مخصصك الحالي ({current}).",
+        "usageRequestError": "تعذّر إرسال طلبك. يرجى المحاولة مرة أخرى.",
+        "usageRequestsHeading": "طلبات المقاعد الأخيرة",
+        "usageRequestRow": "{requested} مقعدًا (كان {current})",
+        "usageRequestStatusPending": "قيد الانتظار",
+        "usageRequestStatusApproved": "معتمد",
+        "usageRequestStatusDenied": "مرفوض",
+        "settingsEdit": "تعديل",
+        "settingsSave": "حفظ التغييرات",
+        "settingsSaving": "جارٍ الحفظ…",
+        "settingsCancel": "إلغاء",
+        "settingsSaved": "تم الحفظ",
+        "settingsSaveError": "تعذّر الحفظ. يرجى المحاولة مرة أخرى.",
+        "settingsBrandingDisplayNamePlaceholder": "مثال: Westside Unified",
+        "settingsAddFeature": "إضافة تجاوز للميزة",
+        "settingsFeatureKeyPlaceholder": "مفتاح الميزة (مثال: advancedAnalytics)"
       },
       "activity": [
         {
@@ -8613,7 +8647,8 @@
       "goals": "{count, plural, one {# هدف} other {# أهداف}}",
       "open": "فتح",
       "subtitle": "{count} عملاء · {district} ممولون من المنطقة، {private} خاصون",
-      "title": "الحالات"
+      "title": "الحالات",
+      "subtitleLoading": "قائمة حالاتك العلاجية."
     },
     "goals": {
       "contribute": "المساهمة في IEP",
@@ -8623,7 +8658,10 @@
       "save": "حفظ",
       "savedToast": "تم حفظ الأهداف",
       "subtitle": "تتبّع أهداف النطق واللغة؛ وساهم في IEP.",
-      "title": "الأهداف العلاجية · {name}"
+      "title": "الأهداف العلاجية · {name}",
+      "titleGeneric": "الأهداف العلاجية",
+      "noClient": "لم يتم اختيار أي عميل",
+      "noClientBody": "اختر عميلاً من قائمة حالاتك لعرض أهدافه العلاجية وتحديثها."
     },
     "home": {
       "allSessions": "كل الجلسات",
@@ -8687,7 +8725,11 @@
       "prep": "تحضير",
       "subtitle": "الجلسات العلاجية المجدولة والسابقة مع ملاحظات الجلسات.",
       "title": "الجلسات",
-      "upcoming": "قادمة"
+      "upcoming": "قادمة",
+      "notePlaceholder": "ملاحظات الجلسة…",
+      "prepPlaceholder": "ملاحظات التحضير لهذه الجلسة…",
+      "noteSaved": "تم حفظ ملاحظة الجلسة",
+      "noteError": "تعذّر حفظ الملاحظة. يرجى المحاولة مرة أخرى."
     },
     "settings": {
       "billingBody": "تُحتسب فوترة العملاء الممولين من المنطقة على المنطقة. أما بالنسبة إلى عملائك الخاصين البالغ عددهم {count} (المدعوين من ولي الأمر)، فأدر الفواتير من هنا.",

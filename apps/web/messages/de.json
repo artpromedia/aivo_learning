@@ -1426,7 +1426,15 @@
       "filters": {
         "allTypes": "Alle Berichtstypen",
         "last90": "Letzte 90 Tage",
-        "search": "Berichte durchsuchen …"
+        "search": "Berichte durchsuchen …",
+        "typeLabel": "Nach Berichtstyp filtern",
+        "dateLabel": "Nach Zeitraum filtern",
+        "range": {
+          "30": "Letzte 30 Tage",
+          "90": "Letzte 90 Tage",
+          "365": "Letzte 12 Monate",
+          "all": "Gesamter Zeitraum"
+        }
       },
       "generated": "Erstellt",
       "kpis": {
@@ -1473,7 +1481,9 @@
       "title": "Berichte",
       "trustBody": "Jede Zahl stammt aus echten Lerndaten und ist auf die IEP-Ziele von {learner} abgestimmt – Ausgangspunkte für die Planung, niemals Noten.",
       "trustTitle": "Berichte, denen Sie vertrauen können",
-      "view": "Ansehen"
+      "view": "Ansehen",
+      "noMatches": "Keine Berichte entsprechen Ihren Filtern",
+      "noMatchesBody": "Versuchen Sie es mit einem anderen Berichtstyp, Zeitraum oder Suchbegriff."
     },
     "resources": {
       "categories": {
@@ -5533,7 +5543,31 @@
         "provRowField": "Feld",
         "provRowMessage": "Meldung",
         "provLevelWarning": "Warnung",
-        "provLevelError": "Fehler"
+        "provLevelError": "Fehler",
+        "usageRequestSeats": "Weitere Lizenzen anfordern",
+        "usageRequestSeatsSub": "Bitten Sie die Abrechnung, Ihr vertraglich vereinbartes Nutzerkontingent zu erhöhen. Wir benachrichtigen Ihr Kundenbetreuungsteam und verfolgen die Anfrage hier.",
+        "usageRequestedSeatsLabel": "Neue Gesamtzahl der Nutzerlizenzen",
+        "usageRequestJustificationLabel": "Grund (optional)",
+        "usageRequestJustificationPlaceholder": "z. B. Einführung von zwei neuen Schulen im nächsten Halbjahr",
+        "usageRequestSubmit": "Anfrage senden",
+        "usageRequestSubmitting": "Wird gesendet…",
+        "usageRequestSuccess": "Anfrage gesendet. Ihr Kundenbetreuungsteam wurde benachrichtigt.",
+        "usageRequestMustExceed": "Die angeforderten Lizenzen müssen höher sein als Ihr aktuelles Kontingent ({current}).",
+        "usageRequestError": "Ihre Anfrage konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
+        "usageRequestsHeading": "Aktuelle Lizenzanfragen",
+        "usageRequestRow": "{requested} Lizenzen (vorher {current})",
+        "usageRequestStatusPending": "Ausstehend",
+        "usageRequestStatusApproved": "Genehmigt",
+        "usageRequestStatusDenied": "Abgelehnt",
+        "settingsEdit": "Bearbeiten",
+        "settingsSave": "Änderungen speichern",
+        "settingsSaving": "Wird gespeichert…",
+        "settingsCancel": "Abbrechen",
+        "settingsSaved": "Gespeichert",
+        "settingsSaveError": "Speichern fehlgeschlagen. Bitte versuchen Sie es erneut.",
+        "settingsBrandingDisplayNamePlaceholder": "z. B. Westside Unified",
+        "settingsAddFeature": "Funktionsüberschreibung hinzufügen",
+        "settingsFeatureKeyPlaceholder": "Funktionsschlüssel (z. B. advancedAnalytics)"
       },
       "activity": [
         {
@@ -8613,7 +8647,8 @@
       "goals": "{count, plural, one {# Ziel} other {# Ziele}}",
       "open": "Öffnen",
       "subtitle": "{count} Klienten · {district} vom Bezirk finanziert, {private} privat",
-      "title": "Fallliste"
+      "title": "Fallliste",
+      "subtitleLoading": "Ihr Therapie-Fallbestand."
     },
     "goals": {
       "contribute": "Zum IEP beitragen",
@@ -8623,7 +8658,10 @@
       "save": "Speichern",
       "savedToast": "Ziele gespeichert",
       "subtitle": "Verfolgen Sie Artikulations- und Sprachziele; tragen Sie zum IEP bei.",
-      "title": "Therapieziele · {name}"
+      "title": "Therapieziele · {name}",
+      "titleGeneric": "Therapieziele",
+      "noClient": "Kein Klient ausgewählt",
+      "noClientBody": "Wählen Sie einen Klienten aus Ihrem Fallbestand aus, um dessen Therapieziele anzuzeigen und zu aktualisieren."
     },
     "home": {
       "allSessions": "Alle Sitzungen",
@@ -8687,7 +8725,11 @@
       "prep": "Vorbereitung",
       "subtitle": "Geplante und vergangene Therapiesitzungen mit Sitzungsnotizen.",
       "title": "Sitzungen",
-      "upcoming": "Bevorstehend"
+      "upcoming": "Bevorstehend",
+      "notePlaceholder": "Sitzungsnotizen…",
+      "prepPlaceholder": "Vorbereitungsnotizen für diese Sitzung…",
+      "noteSaved": "Sitzungsnotiz gespeichert",
+      "noteError": "Diese Notiz konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
     },
     "settings": {
       "billingBody": "Vom Bezirk finanzierte Klienten werden dem Bezirk in Rechnung gestellt. Für Ihre {count} privaten (von Eltern eingeladenen) Klienten verwalten Sie die Rechnungsstellung hier.",

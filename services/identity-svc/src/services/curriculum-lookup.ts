@@ -1040,6 +1040,52 @@ export interface CurriculumResult {
     districtName?: string;
     source: string;
   };
+  /**
+   * True when the jurisdiction could NOT be resolved to a real framework and
+   * this result is a manual-review placeholder rather than an authoritative
+   * mapping (F-43). Callers persisting a learner MUST NOT write
+   * `curriculumFramework` from a pending result — they leave it NULL so the
+   * learner surfaces in the district manual-review (unmapped) queue.
+   */
+  pending?: boolean;
+  /**
+   * Human-readable location label ("US / CA / 94016") set on a pending result
+   * so the manual-review queue can show reviewers what to map. Persisted to the
+   * learner's `jurisdiction` column.
+   */
+  jurisdiction?: string;
+}
+
+/**
+ * Build the manual-review placeholder returned when a jurisdiction cannot be
+ * resolved to a real curriculum (F-43). It carries a human-readable
+ * `jurisdiction` label (what the reviewer needs to map) and a `pending_review`
+ * source, but NO framework — persisting code leaves `curriculum_framework` NULL
+ * so the learner lands in the district unmapped/review queue instead of being
+ * silently assigned a possibly-wrong default.
+ */
+export function pendingReviewCurriculum(opts: {
+  zipCode?: string;
+  country?: string;
+  region?: string;
+}): CurriculumResult {
+  const country = (opts.country || "US").toUpperCase();
+  const jurisdiction = [country, opts.region, opts.zipCode]
+    .filter((p) => typeof p === "string" && p.trim().length > 0)
+    .join(" / ");
+  return {
+    country,
+    region: opts.region,
+    curriculumFramework: "",
+    standards: "",
+    pending: true,
+    jurisdiction,
+    curriculumAlignment: {
+      framework: "",
+      standards: "",
+      source: "pending_review",
+    },
+  };
 }
 
 /**
@@ -1257,6 +1303,7 @@ export function lookupCurriculum(opts: { zipCode?: string; country?: string }): 
 export async function lookupCurriculumAsync(opts: {
   zipCode?: string;
   country?: string;
+  region?: string;
 }): Promise<CurriculumResult> {
   if (opts.zipCode) {
     const result = await lookupCurriculumByZipAsync(opts.zipCode);
@@ -1264,19 +1311,35 @@ export async function lookupCurriculumAsync(opts: {
   }
   if (opts.country) {
     // Authoritative source first (ADR 0040); static map is warm-start cache.
-    const svc = await resolveJurisdictionViaCurriculumSvc({ country: opts.country });
+    const svc = await resolveJurisdictionViaCurriculumSvc({
+      country: opts.country,
+      region: opts.region,
+      postalCode: opts.zipCode,
+    });
     if (svc) return svc;
     const result = lookupCurriculumByCountry(opts.country);
-    if (result) return result;
+    // F-43: `country_match` is a real, jurisdiction-specific framework (a known
+    // international curriculum) — keep it. But `country_default` (US → CCSS with
+    // NO location specificity) and `country_fallback` (unknown country →
+    // generic "International Curriculum") are guesses, not resolutions: when
+    // curriculum-svc 404s for an unseeded jurisdiction these are all we can
+    // produce, and silently persisting them assigns a possibly-wrong
+    // curriculum. Route those to manual review instead.
+    if (result && !UNRESOLVED_SOURCES.has(result.curriculumAlignment.source)) {
+      return result;
+    }
   }
-  return {
-    country: opts.country || "US",
-    curriculumFramework: "Common Core State Standards",
-    standards: "CCSS",
-    curriculumAlignment: {
-      framework: "Common Core State Standards",
-      standards: "CCSS",
-      source: "default",
-    },
-  };
+  // F-43: the jurisdiction could not be resolved to a real framework. Do NOT
+  // silently assign a possibly-wrong default — return a manual-review
+  // placeholder so the persisting caller leaves the framework NULL and the
+  // learner lands in the district unmapped/review queue.
+  return pendingReviewCurriculum(opts);
 }
+
+/**
+ * Alignment `source` values that are generic guesses rather than authoritative
+ * jurisdiction resolutions. When `lookupCurriculumAsync` can only produce one
+ * of these, it routes the learner to manual review (F-43) instead of persisting
+ * a possibly-wrong default framework.
+ */
+const UNRESOLVED_SOURCES = new Set(["country_default", "country_fallback", "default"]);

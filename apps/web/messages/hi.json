@@ -1426,7 +1426,15 @@
       "filters": {
         "allTypes": "सभी रिपोर्ट प्रकार",
         "last90": "पिछले 90 दिन",
-        "search": "रिपोर्ट खोजें…"
+        "search": "रिपोर्ट खोजें…",
+        "typeLabel": "रिपोर्ट प्रकार के अनुसार फ़िल्टर करें",
+        "dateLabel": "तिथि सीमा के अनुसार फ़िल्टर करें",
+        "range": {
+          "30": "पिछले 30 दिन",
+          "90": "पिछले 90 दिन",
+          "365": "पिछले 12 महीने",
+          "all": "सभी समय"
+        }
       },
       "generated": "तैयार की गई",
       "kpis": {
@@ -1473,7 +1481,9 @@
       "title": "रिपोर्ट",
       "trustBody": "हर संख्या वास्तविक लर्निंग डेटा से पढ़ी जाती है और {learner} के IEP लक्ष्यों के अनुरूप होती है — योजना के लिए शुरुआती बिंदु, कभी ग्रेड नहीं।",
       "trustTitle": "वे रिपोर्ट जिन पर आप भरोसा कर सकते हैं",
-      "view": "देखें"
+      "view": "देखें",
+      "noMatches": "आपके फ़िल्टर से मेल खाती कोई रिपोर्ट नहीं है",
+      "noMatchesBody": "कोई भिन्न रिपोर्ट प्रकार, तिथि सीमा या खोज शब्द आज़माएँ."
     },
     "resources": {
       "categories": {
@@ -5533,7 +5543,31 @@
         "provRowField": "फ़ील्ड",
         "provRowMessage": "संदेश",
         "provLevelWarning": "चेतावनी",
-        "provLevelError": "त्रुटि"
+        "provLevelError": "त्रुटि",
+        "usageRequestSeats": "और सीटें अनुरोध करें",
+        "usageRequestSeatsSub": "अपने अनुबंधित उपयोगकर्ता आवंटन को बढ़ाने के लिए बिलिंग से अनुरोध करें. हम आपकी अकाउंट टीम को सूचित करेंगे और अनुरोध को यहाँ ट्रैक करेंगे.",
+        "usageRequestedSeatsLabel": "नई कुल उपयोगकर्ता सीटें",
+        "usageRequestJustificationLabel": "कारण (वैकल्पिक)",
+        "usageRequestJustificationPlaceholder": "उदा. अगले सत्र में दो नए स्कूलों को ऑनबोर्ड करना",
+        "usageRequestSubmit": "अनुरोध सबमिट करें",
+        "usageRequestSubmitting": "सबमिट किया जा रहा है…",
+        "usageRequestSuccess": "अनुरोध सबमिट किया गया. आपकी अकाउंट टीम को सूचित कर दिया गया है.",
+        "usageRequestMustExceed": "अनुरोधित सीटें आपके वर्तमान आवंटन ({current}) से अधिक होनी चाहिए.",
+        "usageRequestError": "आपका अनुरोध सबमिट नहीं हो सका. कृपया पुनः प्रयास करें.",
+        "usageRequestsHeading": "हाल के सीट अनुरोध",
+        "usageRequestRow": "{requested} सीटें (पहले {current} थीं)",
+        "usageRequestStatusPending": "लंबित",
+        "usageRequestStatusApproved": "स्वीकृत",
+        "usageRequestStatusDenied": "अस्वीकृत",
+        "settingsEdit": "संपादित करें",
+        "settingsSave": "बदलाव सहेजें",
+        "settingsSaving": "सहेजा जा रहा है…",
+        "settingsCancel": "रद्द करें",
+        "settingsSaved": "सहेजा गया",
+        "settingsSaveError": "सहेजा नहीं जा सका. कृपया पुनः प्रयास करें.",
+        "settingsBrandingDisplayNamePlaceholder": "उदा. Westside Unified",
+        "settingsAddFeature": "फ़ीचर ओवरराइड जोड़ें",
+        "settingsFeatureKeyPlaceholder": "फ़ीचर कुंजी (उदा. advancedAnalytics)"
       },
       "activity": [
         {
@@ -8613,7 +8647,8 @@
       "goals": "{count, plural, one {# लक्ष्य} other {# लक्ष्य}}",
       "open": "खोलें",
       "subtitle": "{count} क्लाइंट · {district} डिस्ट्रिक्ट-वित्तपोषित, {private} निजी",
-      "title": "केसलोड"
+      "title": "केसलोड",
+      "subtitleLoading": "आपकी थेरेपी केसलोड."
     },
     "goals": {
       "contribute": "IEP में योगदान करें",
@@ -8623,7 +8658,10 @@
       "save": "सहेजें",
       "savedToast": "लक्ष्य सहेजे गए",
       "subtitle": "उच्चारण और भाषा लक्ष्यों को ट्रैक करें; IEP में योगदान करें।",
-      "title": "थेरेपी लक्ष्य · {name}"
+      "title": "थेरेपी लक्ष्य · {name}",
+      "titleGeneric": "थेरेपी लक्ष्य",
+      "noClient": "कोई क्लाइंट चयनित नहीं",
+      "noClientBody": "उनके थेरेपी लक्ष्य देखने और अपडेट करने के लिए अपनी केसलोड से एक क्लाइंट चुनें."
     },
     "home": {
       "allSessions": "सभी सत्र",
@@ -8687,7 +8725,11 @@
       "prep": "तैयारी",
       "subtitle": "निर्धारित और पिछले थेरेपी सत्र सत्र नोट्स के साथ।",
       "title": "सत्र",
-      "upcoming": "आगामी"
+      "upcoming": "आगामी",
+      "notePlaceholder": "सत्र नोट्स…",
+      "prepPlaceholder": "इस सत्र के लिए तैयारी नोट्स…",
+      "noteSaved": "सत्र नोट सहेजा गया",
+      "noteError": "हम वह नोट सहेज नहीं सके. कृपया पुनः प्रयास करें."
     },
     "settings": {
       "billingBody": "डिस्ट्रिक्ट-वित्तपोषित क्लाइंट का बिल डिस्ट्रिक्ट को भेजा जाता है। आपके {count} निजी (अभिभावक-आमंत्रित) क्लाइंट के लिए, यहाँ चालान प्रबंधित करें।",

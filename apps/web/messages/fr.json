@@ -1426,7 +1426,15 @@
       "filters": {
         "allTypes": "Tous les types de rapports",
         "last90": "90 derniers jours",
-        "search": "Rechercher des rapports…"
+        "search": "Rechercher des rapports…",
+        "typeLabel": "Filtrer par type de rapport",
+        "dateLabel": "Filtrer par plage de dates",
+        "range": {
+          "30": "30 derniers jours",
+          "90": "90 derniers jours",
+          "365": "12 derniers mois",
+          "all": "Toute la période"
+        }
       },
       "generated": "Généré",
       "kpis": {
@@ -1473,7 +1481,9 @@
       "title": "Rapports",
       "trustBody": "Chaque chiffre provient de données d’apprentissage réelles et s’aligne sur les objectifs IEP de {learner} — des points de départ pour la planification, jamais des notes.",
       "trustTitle": "Des rapports dignes de confiance",
-      "view": "Voir"
+      "view": "Voir",
+      "noMatches": "Aucun rapport ne correspond à vos filtres",
+      "noMatchesBody": "Essayez un autre type de rapport, une autre plage de dates ou un autre terme de recherche."
     },
     "resources": {
       "categories": {
@@ -5533,7 +5543,31 @@
         "provRowField": "Champ",
         "provRowMessage": "Détail",
         "provLevelWarning": "Avertissement",
-        "provLevelError": "Erreur"
+        "provLevelError": "Erreur",
+        "usageRequestSeats": "Demander plus de licences",
+        "usageRequestSeatsSub": "Demandez à la facturation d’augmenter votre allocation d’utilisateurs contractuelle. Nous en informerons votre équipe de compte et assurerons le suivi de la demande ici.",
+        "usageRequestedSeatsLabel": "Nouveau nombre total de licences utilisateur",
+        "usageRequestJustificationLabel": "Motif (facultatif)",
+        "usageRequestJustificationPlaceholder": "p. ex. intégration de deux nouveaux établissements le trimestre prochain",
+        "usageRequestSubmit": "Envoyer la demande",
+        "usageRequestSubmitting": "Envoi…",
+        "usageRequestSuccess": "Demande envoyée. Votre équipe de compte a été informée.",
+        "usageRequestMustExceed": "Le nombre de licences demandées doit être supérieur à votre allocation actuelle ({current}).",
+        "usageRequestError": "Impossible d’envoyer votre demande. Veuillez réessayer.",
+        "usageRequestsHeading": "Demandes de licences récentes",
+        "usageRequestRow": "{requested} licences (auparavant {current})",
+        "usageRequestStatusPending": "En attente",
+        "usageRequestStatusApproved": "Approuvée",
+        "usageRequestStatusDenied": "Refusée",
+        "settingsEdit": "Modifier",
+        "settingsSave": "Enregistrer les modifications",
+        "settingsSaving": "Enregistrement…",
+        "settingsCancel": "Annuler",
+        "settingsSaved": "Enregistré",
+        "settingsSaveError": "Impossible d’enregistrer. Veuillez réessayer.",
+        "settingsBrandingDisplayNamePlaceholder": "p. ex. Westside Unified",
+        "settingsAddFeature": "Ajouter une dérogation de fonctionnalité",
+        "settingsFeatureKeyPlaceholder": "clé de fonctionnalité (p. ex. advancedAnalytics)"
       },
       "activity": [
         {
@@ -8613,7 +8647,8 @@
       "goals": "{count, plural, one {# objectif} other {# objectifs}}",
       "open": "Ouvrir",
       "subtitle": "{count} clients · {district} financés par la circonscription, {private} en privé",
-      "title": "Suivi de clientèle"
+      "title": "Suivi de clientèle",
+      "subtitleLoading": "Votre portefeuille de suivis thérapeutiques."
     },
     "goals": {
       "contribute": "Contribuer à l'IEP",
@@ -8623,7 +8658,10 @@
       "save": "Enregistrer",
       "savedToast": "Objectifs enregistrés",
       "subtitle": "Suivez les objectifs d'articulation et de langage ; contribuez à l'IEP.",
-      "title": "Objectifs thérapeutiques · {name}"
+      "title": "Objectifs thérapeutiques · {name}",
+      "titleGeneric": "Objectifs thérapeutiques",
+      "noClient": "Aucun client sélectionné",
+      "noClientBody": "Choisissez un client dans votre portefeuille pour consulter et mettre à jour ses objectifs thérapeutiques."
     },
     "home": {
       "allSessions": "Toutes les séances",
@@ -8687,7 +8725,11 @@
       "prep": "Préparation",
       "subtitle": "Séances thérapeutiques programmées et passées avec notes de séance.",
       "title": "Séances",
-      "upcoming": "À venir"
+      "upcoming": "À venir",
+      "notePlaceholder": "Notes de séance…",
+      "prepPlaceholder": "Notes de préparation pour cette séance…",
+      "noteSaved": "Note de séance enregistrée",
+      "noteError": "Nous n’avons pas pu enregistrer cette note. Veuillez réessayer."
     },
     "settings": {
       "billingBody": "Les clients financés par la circonscription sont facturés à celle-ci. Pour vos {count} clients privés (invités par un parent), gérez la facturation ici.",

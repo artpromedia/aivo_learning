@@ -823,6 +823,18 @@ function BillingOverview({ b, name, go, tenantId }: { b: BillingState; name: str
   const pm = b.paymentMethod;
   const pastDue = b.status === "past_due" || (pm ? !pm.valid : false);
   const recent = useResult(() => api.listInvoices(tenantId), [tenantId]);
+  const [updatingPayment, setUpdatingPayment] = React.useState(false);
+
+  const updatePayment = async () => {
+    setUpdatingPayment(true);
+    const r = await api.updatePaymentMethod(tenantId);
+    setUpdatingPayment(false);
+    if (r.status === "success") {
+      toast(t("paymentUpdated"), { tone: "success" });
+    } else {
+      toast(tc("states.errorToast"), { tone: "error" });
+    }
+  };
 
   return (
     <>
@@ -832,7 +844,7 @@ function BillingOverview({ b, name, go, tenantId }: { b: BillingState; name: str
           cardLabel={`${pm.brand} •••• ${pm.last4}`}
           body={t("paymentFailedBody", { card: `${pm.brand} •••• ${pm.last4}`, learner: name })}
           actionLabel={t("updatePayment")}
-          onAction={() => api.updatePaymentMethod(tenantId).then(() => toast(t("paymentUpdated"), { tone: "success" }))}
+          onAction={updatePayment}
         />
       )}
 
@@ -868,7 +880,7 @@ function BillingOverview({ b, name, go, tenantId }: { b: BillingState; name: str
             <div className="text-[13.5px] font-extrabold text-ink">•••• •••• •••• {pm?.last4 ?? "----"}</div>
             {pm && <div className="text-xs text-muted-faint">{t("expires", { month: String(pm.expMonth).padStart(2, "0"), year: String(pm.expYear).slice(-2) })}</div>}
           </div>
-          <button type="button" onClick={() => api.updatePaymentMethod(tenantId).then(() => toast(t("paymentUpdated"), { tone: "success" }))} className="rounded-[10px] border border-subtle bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("update")}</button>
+          <button type="button" onClick={updatePayment} disabled={updatingPayment} className="rounded-[10px] border border-subtle bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("update")}</button>
         </div>
       </Panel>
 
@@ -911,6 +923,18 @@ function ManagePlan({ tenantId, back }: { tenantId: string; back: () => void }) 
   const { toast } = useToast();
   const plans = useResult(() => api.listPlans(), []);
   const [yearly, setYearly] = React.useState(false);
+  const [changingPlanId, setChangingPlanId] = React.useState<string | null>(null);
+
+  const changePlan = async (planId: string) => {
+    setChangingPlanId(planId);
+    const r = await api.changePlan(tenantId, planId);
+    setChangingPlanId(null);
+    if (r.status === "success") {
+      toast(t("planChanged"), { tone: "success" });
+    } else {
+      toast(tc("states.errorToast"), { tone: "error" });
+    }
+  };
 
   return (
     <>
@@ -947,14 +971,14 @@ function ManagePlan({ tenantId, back }: { tenantId: string; back: () => void }) 
                 </ul>
                 <button
                   type="button"
-                  disabled={p.current}
-                  onClick={() => api.changePlan(tenantId, p.id).then(() => toast(t("planChanged"), { tone: "success" }))}
+                  disabled={p.current || changingPlanId !== null}
+                  onClick={() => changePlan(p.id)}
                   className={cn(
-                    "w-full rounded-[11px] px-4 py-2.5 text-[13px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+                    "w-full rounded-[11px] px-4 py-2.5 text-[13px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60",
                     p.current ? "cursor-default bg-surface text-muted-faint" : "bg-gradient-primary text-white shadow-purple",
                   )}
                 >
-                  {p.current ? t("currentPlanBtn") : t("upgradeBtn")}
+                  {p.current ? t("currentPlanBtn") : changingPlanId === p.id ? tc("states.loading") : t("upgradeBtn")}
                 </button>
               </div>
             );
@@ -1006,9 +1030,23 @@ function InvoicesView({ tenantId, back }: { tenantId: string; back: () => void }
 
 function CancelFlow({ name, tenantId, back, onCancelled }: { name: string; tenantId: string; back: () => void; onCancelled: () => void }) {
   const t = useTranslations("parent.settings.billing");
+  const tc = useTranslations("common");
   const { toast } = useToast();
   const reasons = t.raw("reasons") as string[];
   const [reason, setReason] = React.useState(0);
+  const [cancelling, setCancelling] = React.useState(false);
+
+  const confirmCancel = async () => {
+    setCancelling(true);
+    const r = await api.cancelSubscription(tenantId, reasons[reason]);
+    setCancelling(false);
+    if (r.status === "success") {
+      toast(t("cancelledToast"));
+      onCancelled();
+    } else {
+      toast(tc("states.errorToast"), { tone: "error" });
+    }
+  };
   return (
     <div className="rounded-[18px] border-[1.5px] border-orange-200 bg-card p-[22px] shadow-card">
       <div className="font-heading text-[17px] font-bold text-ink">{t("cancelHeading")}</div>
@@ -1037,8 +1075,8 @@ function CancelFlow({ name, tenantId, back, onCancelled }: { name: string; tenan
         <b>{t("whatYouLose")}</b> {t("whatYouLoseBody", { learner: name })}
       </div>
       <div className="flex flex-wrap gap-2.5">
-        <button type="button" onClick={back} className="rounded-xl bg-gradient-primary px-[22px] py-3 font-heading text-[14.5px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("keepPlan")}</button>
-        <button type="button" onClick={() => { api.cancelSubscription(tenantId, reasons[reason]).then(() => { toast(t("cancelledToast")); onCancelled(); }); }} className="rounded-xl border border-orange-200 bg-card px-5 py-3 text-[13.5px] font-extrabold text-orange-600 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("confirmCancel")}</button>
+        <button type="button" onClick={back} disabled={cancelling} className="rounded-xl bg-gradient-primary px-[22px] py-3 font-heading text-[14.5px] font-semibold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("keepPlan")}</button>
+        <button type="button" onClick={confirmCancel} disabled={cancelling} className="rounded-xl border border-orange-200 bg-card px-5 py-3 text-[13.5px] font-extrabold text-orange-600 hover:bg-orange-50 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("confirmCancel")}</button>
       </div>
     </div>
   );
