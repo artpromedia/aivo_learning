@@ -1054,7 +1054,20 @@ export async function registerAuthRoutes(app: FastifyInstance) {
   // admin roles that operate inside a school district). PLATFORM_ADMIN is
   // also admitted so internal staff can sign in here when impersonating /
   // supporting a district from a single tenant context.
-  const DISTRICT_ROLES = ["DISTRICT_ADMIN", "SCHOOL_ADMIN", "SPED_LEAD", "PLATFORM_ADMIN"];
+  //
+  // Sponsor-org admins (NGO / nonprofit / foundation, §12) are tenant-scoped
+  // admins of the same shape as a district admin — their sponsor tenant funds
+  // learners the same way a district does — so they sign in on this same
+  // surface. They can already ACCEPT their first-admin invite (see
+  // INVITE_ACCEPT_ROLES) but were previously locked out of login here.
+  const DISTRICT_ROLES = [
+    "DISTRICT_ADMIN",
+    "SCHOOL_ADMIN",
+    "SPED_LEAD",
+    "PLATFORM_ADMIN",
+    "NONPROFIT_ADMIN",
+    "FOUNDATION_ADMIN",
+  ];
 
   app.post(
     "/api/auth/district-login",

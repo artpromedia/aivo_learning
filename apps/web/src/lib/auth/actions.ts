@@ -305,28 +305,10 @@ export async function signOutAction() {
   redirect("/signin");
 }
 
-/** Admin "Login as" — become the target user, remembering the admin session so it can be restored. */
-export async function impersonateAction(formData: FormData) {
-  const targetId = String(formData.get("userId") ?? "");
-  if (!targetId) return;
-  const targetRoleRaw = String(formData.get("role") ?? "parent") as Role;
-  const targetRole: Role = VALID_ROLES.has(targetRoleRaw) ? targetRoleRaw : "parent";
-  const store = await cookies();
-  const current = store.get(SESSION_COOKIE)?.value;
-  if (current) {
-    store.set(IMPERSONATOR_COOKIE, current, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 });
-  }
-  await setSession(targetId, targetRole);
-  redirect(roleHome(targetRole));
-}
-
-/** Return to the original admin session after impersonating. */
-export async function stopImpersonationAction() {
-  const store = await cookies();
-  const original = store.get(IMPERSONATOR_COOKIE)?.value;
-  store.delete(IMPERSONATOR_COOKIE);
-  if (original) {
-    store.set(SESSION_COOKIE, original, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 7 });
-  }
-  redirect(roleHome("platform_admin"));
-}
+// NOTE (F-16): the ungated impersonateAction/stopImpersonationAction server
+// actions were REMOVED. They performed an unauthenticated role-swap (any caller
+// could POST a userId+role and become that user) with no permission check and no
+// audit. The real, audited impersonation flow lives at the API routes
+// apps/web/src/app/api/auth/impersonate{,/stop}/route.ts, which verify an admin
+// actor via getActor()/can() and append an audit record. Do not reintroduce a
+// server-action shortcut here.

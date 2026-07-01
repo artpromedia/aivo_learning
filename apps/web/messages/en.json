@@ -58,7 +58,10 @@
       "sessionTimeoutBody": "For your family’s security, please sign in again.",
       "signBackIn": "Sign back in",
       "savedToast": "Saved — your changes are live.",
-      "downloadToast": "Preparing your download…"
+      "downloadToast": "Preparing your download…",
+      "errorToast": "Something went wrong",
+      "saveFailedToast": "Could not save settings",
+      "invalidCodeToast": "Invalid code — please try again"
     },
     "validation": {
       "required": "This field is required",
@@ -1060,7 +1063,15 @@
       "filters": {
         "allTypes": "All report types",
         "last90": "Last 90 days",
-        "search": "Search reports…"
+        "search": "Search reports…",
+        "typeLabel": "Filter by report type",
+        "dateLabel": "Filter by date range",
+        "range": {
+          "30": "Last 30 days",
+          "90": "Last 90 days",
+          "365": "Last 12 months",
+          "all": "All time"
+        }
       },
       "reportType": {
         "progress": "Progress report",
@@ -1091,6 +1102,8 @@
       "requested": "Request received — we’ll email you when your custom report is ready.",
       "empty": "No reports yet",
       "emptyBody": "When AIVO generates a report for {learner}, it’ll appear here.",
+      "noMatches": "No reports match your filters",
+      "noMatchesBody": "Try a different report type, date range, or search term.",
       "errorTitle": "We couldn’t load reports",
       "pdf": {
         "masteryUnavailable": "Mastery data has not been collected yet for this learner.",
@@ -1640,6 +1653,8 @@
       "emptyBody": "AIVO has no new suggestions for {learner} right now.",
       "errorTitle": "We couldn’t load notifications",
       "otherUpdates": "Other updates",
+      "unread": "Unread",
+      "markRead": "Mark as read: {text}",
       "kindLabel": {
         "message": "Message",
         "report": "Report",
@@ -1695,6 +1710,16 @@
   },
   "learner": {
     "safeSpace": "Safe Space",
+    "settings": {
+      "title": "Settings",
+      "subtitle": "Your account details are saved through the identity service.",
+      "emailNotConfigured": "Email not configured",
+      "name": "Name",
+      "email": "Email",
+      "save": "Save",
+      "savedToast": "Saved",
+      "saveFailedToast": "Could not save settings"
+    },
     "home": {
       "greeting": "Hi {name}! ☁️",
       "cloudIntro": "I’m Cloud. I’m so happy to see you!",
@@ -2390,6 +2415,7 @@
     "clients": {
       "title": "Caseload",
       "subtitle": "{count} clients · {district} district-funded, {private} private",
+      "subtitleLoading": "Your therapy caseload.",
       "colClient": "Client",
       "colProvisioned": "Provisioned by",
       "colGoals": "Goals",
@@ -2401,12 +2427,15 @@
     },
     "goals": {
       "title": "Therapy goals · {name}",
+      "titleGeneric": "Therapy goals",
       "subtitle": "Track articulation and language goals; contribute to the IEP.",
       "save": "Save",
       "contribute": "Contribute to IEP",
       "savedToast": "Goals saved",
       "contributedToast": "Shared with the IEP team",
       "empty": "No goals yet",
+      "noClient": "No client selected",
+      "noClientBody": "Choose a client from your caseload to view and update their therapy goals.",
       "errorTitle": "We couldn’t load these goals"
     },
     "sessions": {
@@ -2416,6 +2445,10 @@
       "done": "Done",
       "prep": "Prep",
       "note": "Note",
+      "notePlaceholder": "Session notes…",
+      "prepPlaceholder": "Prep notes for this session…",
+      "noteSaved": "Session note saved",
+      "noteError": "We couldn’t save that note. Please try again.",
       "empty": "No sessions scheduled",
       "errorTitle": "We couldn’t load sessions"
     },
@@ -3300,6 +3333,30 @@
         "settingsNo": "No",
         "settingsEnabled": "Enabled",
         "settingsDisabled": "Disabled",
+        "usageRequestSeats": "Request more seats",
+        "usageRequestSeatsSub": "Ask billing to raise your contracted user allocation. We'll notify your account team and track the request here.",
+        "usageRequestedSeatsLabel": "New total user seats",
+        "usageRequestJustificationLabel": "Reason (optional)",
+        "usageRequestJustificationPlaceholder": "e.g. onboarding two new schools next term",
+        "usageRequestSubmit": "Submit request",
+        "usageRequestSubmitting": "Submitting…",
+        "usageRequestSuccess": "Request submitted. Your account team has been notified.",
+        "usageRequestMustExceed": "Requested seats must be greater than your current allocation ({current}).",
+        "usageRequestError": "Couldn't submit your request. Please try again.",
+        "usageRequestsHeading": "Recent seat requests",
+        "usageRequestRow": "{requested} seats (was {current})",
+        "usageRequestStatusPending": "Pending",
+        "usageRequestStatusApproved": "Approved",
+        "usageRequestStatusDenied": "Denied",
+        "settingsEdit": "Edit",
+        "settingsSave": "Save changes",
+        "settingsSaving": "Saving…",
+        "settingsCancel": "Cancel",
+        "settingsSaved": "Saved",
+        "settingsSaveError": "Couldn't save. Please try again.",
+        "settingsBrandingDisplayNamePlaceholder": "e.g. Westside Unified",
+        "settingsAddFeature": "Add feature override",
+        "settingsFeatureKeyPlaceholder": "feature key (e.g. advancedAnalytics)",
         "name": "Name",
         "classes": "Classes",
         "principal": "Principal",
@@ -5874,7 +5931,8 @@
             "Dedicated success manager"
           ],
           "cta": "Book a Demo",
-          "featured": false
+          "featured": false,
+          "contact": true
         }
       ],
       "includes": {
@@ -8122,6 +8180,13 @@
     "on": "On",
     "off": "Off",
     "statusActive": "Active · {year}",
+    "statusBadge": {
+      "active": "Active · {year}",
+      "draft": "Draft · {year}",
+      "archived": "Archived · {year}"
+    },
+    "promote": "Promote to active",
+    "promoted": "IEP is now active",
     "reviewBadge": "Annual review in {n} days",
     "subtitle": "{grade} · Case manager: {cm} · Next review {date}",
     "exportPdf": "Export IEP (PDF)",
@@ -8160,6 +8225,8 @@
     },
     "goals": {
       "title": "Annual goals & objectives",
+      "addSuggested": "Add suggested goal",
+      "logNote": "Note (optional)",
       "addFromBank": "Add from goal bank",
       "toMastery": "to mastery",
       "baseline": "Baseline",
@@ -8177,7 +8244,10 @@
     },
     "accom": {
       "title": "Accommodations",
-      "subtitle": "Change how {name} accesses content — not what they learn. Pushed live to their Brain Clone.",
+      "subtitle": "Change how {name} accesses content — not what they learn.",
+      "add": "Add accommodation",
+      "addDetail": "Added by teacher",
+      "placeholder": "Add an accommodation…",
       "modifications": "Modifications",
       "modSubtitle": "Change what is taught or assessed. Requires team sign-off.",
       "stateTitle": "State testing accommodations",
@@ -8211,10 +8281,15 @@
       "count": "{signed} of {total} signed",
       "body": "Collect IEP team e-signatures. Parent consent required before services change.",
       "signed": "Signed",
-      "request": "Request signature",
+      "request": "Sign",
       "requested": "Requested",
       "pending": "Awaiting signature",
-      "legal": "Signatures are legally binding, timestamped, and stored in the audit log. Parents may sign in their preferred language ({langs})."
+      "legal": "Signatures are legally binding, timestamped, and stored in the audit log. Parents may sign in their preferred language ({langs}).",
+      "captureTitle": "Sign the IEP",
+      "captureBody": "Type your full legal name to sign. Your signature, name, and a timestamp are recorded to the audit log.",
+      "typedNamePlaceholder": "Type your full legal name",
+      "consent": "I consent to this IEP as an authorized member of the team.",
+      "sign": "Sign"
     },
     "caseload": {
       "title": "IEP caseload",
@@ -8227,13 +8302,18 @@
       "importIep": "Import existing IEP"
     },
     "toast": {
-      "exported": "IEP exported (PDF)",
-      "amendStarted": "Amendment started — edits will generate a PWN",
+      "exported": "IEP exported",
+      "amendStarted": "Amendment recorded — a Prior Written Notice was generated",
       "pwnGenerated": "Prior Written Notice generated",
-      "sigRequested": "Signature requested",
+      "sigRequested": "Signature captured",
       "goalAdded": "Goal added to the IEP",
+      "accomAdded": "Accommodation added",
+      "accomToggled": "Accommodation updated",
+      "plaafpSaved": "Present levels updated",
       "logged": "Progress logged",
-      "scheduled": "Meeting scheduling opened"
+      "scheduled": "Meeting scheduled",
+      "promoted": "IEP promoted to active",
+      "saveError": "Couldn't save that change. Try again."
     },
     "states": {
       "errorTitle": "Couldn't load this IEP",
@@ -8306,6 +8386,113 @@
         "extract": "Could not extract from this document. Try a text export.",
         "save": "Could not save that change. Try again.",
         "finalize": "Could not create the draft. Make sure every item is reviewed."
+      }
+    },
+    "create": {
+      "cta": "Create IEP from scratch",
+      "authorCta": "Author an IEP for this learner",
+      "title": "Create an IEP",
+      "subtitle": "Author a new IEP from scratch. It is saved as a draft and enters the team-agreement and signature flow — nothing goes active automatically.",
+      "back": "Back",
+      "next": "Next",
+      "saveDraft": "Save draft",
+      "submit": "Create draft IEP",
+      "denied": "Authoring an IEP is staff-only.",
+      "steps": {
+        "learner": "Select learner",
+        "levels": "Present levels",
+        "goals": "Goals",
+        "accom": "Accommodations",
+        "services": "Services",
+        "staff": "Responsible staff",
+        "review": "Review dates",
+        "submit": "Review & submit"
+      },
+      "learner": {
+        "title": "Which learner is this IEP for?",
+        "hasIep": "Has an IEP",
+        "hasDraft": "Draft in progress",
+        "empty": "No learners available in your caseload."
+      },
+      "levels": {
+        "title": "Present levels (PLAAFP)",
+        "hint": "Describe current performance in each area. Add at least one area.",
+        "area": "Area",
+        "areaPlaceholder": "e.g. Reading",
+        "text": "Narrative",
+        "textPlaceholder": "Current performance, strengths, needs…",
+        "add": "Add area",
+        "remove": "Remove"
+      },
+      "goals": {
+        "title": "Annual goals",
+        "hint": "Add measurable annual goals. At least one is required.",
+        "domain": "Domain",
+        "standard": "Standard",
+        "text": "Goal statement",
+        "textPlaceholder": "By {date}, the learner will…",
+        "baseline": "Baseline",
+        "target": "Target",
+        "measure": "Measure",
+        "add": "Add goal",
+        "remove": "Remove"
+      },
+      "accom": {
+        "title": "Accommodations & modifications",
+        "hint": "Optional. Add supports the learner needs.",
+        "name": "Name",
+        "detail": "Detail",
+        "kind": "Type",
+        "kindAccommodation": "Accommodation",
+        "kindModification": "Modification",
+        "add": "Add",
+        "remove": "Remove"
+      },
+      "services": {
+        "title": "Services",
+        "hint": "Optional. Add special education & related services.",
+        "name": "Service",
+        "freq": "Frequency",
+        "setting": "Setting",
+        "provider": "Provider",
+        "minutes": "Minutes / week",
+        "add": "Add service",
+        "remove": "Remove"
+      },
+      "staff": {
+        "title": "Responsible staff & signers",
+        "hint": "Choose the team members who must sign this IEP.",
+        "role": "Role",
+        "required": "Required signer",
+        "add": "Add signer",
+        "remove": "Remove",
+        "empty": "No staff on file."
+      },
+      "dates": {
+        "title": "Eligibility & review dates",
+        "schoolYear": "School year",
+        "reviewDate": "Annual review date",
+        "reevalDue": "Re-evaluation due",
+        "eligibilityPrimary": "Primary eligibility",
+        "eligibilitySecondary": "Secondary eligibility",
+        "signLangs": "Signing languages"
+      },
+      "review": {
+        "title": "Review & submit",
+        "learner": "Learner",
+        "eligibility": "Eligibility",
+        "counts": "{levels} present levels · {goals} goals · {accom} accommodations · {services} services · {signers} signers",
+        "note": "This creates a DRAFT IEP. Promote it to active from the IEP page once the team agrees and required signatures are captured."
+      },
+      "errors": {
+        "learnerRequired": "Select a learner first.",
+        "eligibilityRequired": "Enter the primary eligibility.",
+        "goalRequired": "Add at least one goal.",
+        "create": "Could not create the draft. Check the required fields and try again."
+      },
+      "toast": {
+        "created": "Draft IEP created",
+        "saved": "Draft saved"
       }
     }
   },

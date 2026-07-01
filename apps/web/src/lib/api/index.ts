@@ -207,6 +207,18 @@ export const provisionLearner = (input: ProvisionLearnerInput) =>
 /** Persist the learner's kid-safe stage PIN (hashed server-side). Parent/guardian only. */
 export const setLearnerPin = (learnerId: ID, pin: string) =>
   call<{ saved: true }>(`/api/parent/learners/${encodeURIComponent(learnerId)}/pin`, { method: "POST", body: JSON.stringify({ pin }) });
+
+/**
+ * Per-device learner-profile registry (F-07). The device remembers which PIN-enabled learners were
+ * set up here so the pre-auth PIN sign-in chooser can list them (like a "who's watching?" picker).
+ */
+export interface LearnerProfileSummaryDto { id: ID; name: string; initials?: string; avatarColor?: string }
+/** List the device's known learner profiles (PIN-enabled learners registered on this device). */
+export const listDeviceLearnerProfiles = () =>
+  call<LearnerProfileSummaryDto[]>(`/api/auth/learner-profiles`);
+/** Register a learner profile on this device (called after the stage PIN is set). */
+export const addDeviceLearnerProfile = (learnerId: ID) =>
+  call<LearnerProfileSummaryDto[]>(`/api/auth/learner-profiles`, { method: "POST", body: JSON.stringify({ learnerId }) });
 /** Persist the learner's baseline ("discovery") quiz result so it isn't discarded. */
 export const submitBaseline = (learnerId: ID, result: { score: number; total: number; responses: unknown[] }) =>
   call<{ saved: true }>(`/api/learners/${encodeURIComponent(learnerId)}/baseline`, { method: "POST", body: JSON.stringify(result) });
@@ -352,11 +364,97 @@ function adaptTutorEntitlements(w: LearnerEntitlementWire): Tutor[] {
   return TUTOR_ORDER.map((id) => ({ id, ...TUTOR_UI_META[id], unlocked: effective.has(id) && !locked.has(id) }));
 }
 
-export const listTutorsForLearner = (id: ID) =>
-  viaService<LearnerEntitlementWire, Tutor[]>(
+/**
+ * Canonical billing subject id → tutor id. Mirrors `SUBJECT_CATALOG` in
+ * @aivo/billing-entitlements (kept local so this client-safe module needs no
+ * Node-only package import). A billing subject id is what
+ * `LearnerPlanInfo.selectedSubjects` carries.
+ */
+const SUBJECT_ID_TO_TUTOR: Record<string, TutorId> = {
+  reading: "sage",
+  writing: "sage",
+  math: "nova",
+  science: "spark",
+  social: "harmony", // Social-Emotional (premium-only)
+  speech: "echo", // Speech (premium-only)
+  "executive-function": "compass",
+  life: "compass",
+  art: "muse",
+  "social-studies": "chrono",
+  "world-languages": "lingua",
+  coding: "pixel",
+  geography: "atlas",
+  music: "cadence",
+  "physical-education": "vigor",
+  engineering: "forge",
+};
+
+/** Core subjects (ELA + Math) unlocked on every plan, including Free. */
+const CORE_TUTORS: readonly TutorId[] = ["nova", "sage"];
+
+/**
+ * Derive the unlocked tutor set from a locally-resolved plan, applying the same
+ * policy shape as `resolveLearnerTutorAccess`:
+ *   - premium / enterprise → all 14 tutors
+ *   - pro     → core + the parent's selected additional subjects
+ *   - free    → core only (ELA + Math)
+ * Subscription-inactive paid plans collapse to free-core so a lapsed payer still
+ * sees (and can resume) their core tutors rather than an empty stage.
+ */
+function deriveUnlockedTutors(plan: LearnerPlanInfo): Set<TutorId> {
+  const unlocked = new Set<TutorId>();
+  const active = plan.status === "active" || plan.status === "trialing" || plan.status === "grace";
+  if ((plan.planId === "premium" || plan.planId === "enterprise") && active) {
+    for (const id of TUTOR_ORDER) unlocked.add(id);
+    return unlocked;
+  }
+  // Core is always available.
+  for (const id of CORE_TUTORS) unlocked.add(id);
+  if (plan.planId === "pro" && active) {
+    for (const sid of plan.selectedSubjects) {
+      const tutor = SUBJECT_ID_TO_TUTOR[sid];
+      if (tutor) unlocked.add(tutor);
+    }
+  }
+  return unlocked;
+}
+
+/**
+ * F-10 real local fallback: when tutor-svc is unconfigured/unreachable, resolve
+ * tutor entitlements from the local billing plan instead of erroring, so the
+ * learner stage renders real (correctly locked/unlocked) tutors in the
+ * self-contained topology. Only errors if the plan itself is unresolvable.
+ */
+async function tutorsFromLocalPlan(learnerId: ID): Promise<Result<Tutor[]>> {
+  const planRes = await getLearnerPlan(learnerId);
+  if (planRes.status !== "success" || !planRes.data) {
+    return unavailable<Tutor[]>(
+      "TUTOR_ENTITLEMENTS_UNRESOLVABLE",
+      "Tutor entitlements are unavailable and the learner's plan could not be resolved.",
+      "AIVO-TUTOR-503",
+    );
+  }
+  const unlocked = deriveUnlockedTutors(planRes.data);
+  return {
+    status: "success",
+    data: TUTOR_ORDER.map((id) => ({ id, ...TUTOR_UI_META[id], unlocked: unlocked.has(id) })),
+  };
+}
+
+export const listTutorsForLearner = async (id: ID): Promise<Result<Tutor[]>> => {
+  const viaTutorSvc = await viaService<LearnerEntitlementWire, Tutor[]>(
     "tutor", `/api/tutors/entitlements/${encodeURIComponent(id)}`,
     adaptTutorEntitlements,
-    () => unavailable<Tutor[]>("TUTOR_SERVICE_UNCONFIGURED", "Tutor entitlements are unavailable.", "AIVO-TUTOR-503"));
+    // Local fixture fallback path also resolves from the real local plan.
+    () => tutorsFromLocalPlan(id));
+  if (viaTutorSvc.status === "success") return viaTutorSvc;
+  const code = viaTutorSvc.error?.code;
+  // tutor-svc absent → resolve real tutors from the local billing plan.
+  if (code === "SERVICE_UNCONFIGURED" || code === "SERVICE_UNREACHABLE") {
+    return tutorsFromLocalPlan(id);
+  }
+  return viaTutorSvc;
+};
 
 // ---------- engagement / gamification (engagement-svc) ----------
 export const getEngagementState = (id: ID) =>
@@ -706,9 +804,9 @@ export const changePlan = (tid: ID, plan: string) =>
   viaServiceWrite<unknown, { changed: true }>(
     "billing", `/api/billing/subscription/${encodeURIComponent(tid)}/plan`, { method: "POST", body: { planId: plan } },
     () => ({ changed: true }), () => ok<{ changed: true }>({ changed: true }));
-export const cancelSubscription = (tid: ID, _reason: string) =>
+export const cancelSubscription = (tid: ID, reason: string) =>
   viaServiceWrite<unknown, { cancelled: true }>(
-    "billing", `/api/billing/subscription/${encodeURIComponent(tid)}/cancel`, { method: "POST", body: {} },
+    "billing", `/api/billing/subscription/${encodeURIComponent(tid)}/cancel`, { method: "POST", body: { reason } },
     () => ({ cancelled: true }), () => ok<{ cancelled: true }>({ cancelled: true }));
 export const reactivateSubscription = (tid: ID) =>
   viaServiceWrite<unknown, { reactivated: true }>(
@@ -760,19 +858,101 @@ export const requestParentUpgrade = (learnerId: ID, req: { subjectId?: string; t
 
 // Per-learner Stripe checkout (Pro/Premium). Returns the Stripe Checkout URL
 // the caller redirects to. The subscription item maps to the learner.
-export const startLearnerCheckout = (
+//
+// F-34: billing-svc is the primary target, but in the self-contained topology
+// BILLING_SVC_URL is unset, so the BFF proxy 503s. Rather than a silent no-op,
+// we fall back to the BFF's own Stripe Checkout route (POST
+// /api/billing/checkout/session) which creates a real Checkout Session from
+// STRIPE_SECRET_KEY. That route fails LOUD when no payment provider is
+// configured, so the parent never sees a fake success or a blank redirect.
+export const startLearnerCheckout = async (
   tenantId: ID,
   args: { planId: "pro" | "premium"; learnerId: ID; selectedSubjects?: string[] },
-) =>
-  viaServiceWrite<{ checkoutUrl?: string; sessionId?: string }, { checkoutUrl?: string }>(
+): Promise<Result<{ checkoutUrl?: string }>> => {
+  const body = {
+    tenantId,
+    planId: args.planId,
+    learnerId: args.learnerId,
+    selectedSubjects: args.selectedSubjects ?? [],
+    termsAccepted: true,
+  };
+  const viaBillingSvc = await viaServiceWrite<{ checkoutUrl?: string; sessionId?: string }, { checkoutUrl?: string }>(
     "billing", `/api/billing/checkout/session`,
-    { method: "POST", body: { tenantId, planId: args.planId, learnerId: args.learnerId, selectedSubjects: args.selectedSubjects ?? [], termsAccepted: true } },
+    { method: "POST", body },
     (w) => ({ checkoutUrl: w.checkoutUrl }),
-    () => ok<{ checkoutUrl?: string }>({ checkoutUrl: undefined }));
+    // Local fixture fallback is never a real checkout; defer to the loud BFF route.
+    () => localBffCheckout(body));
+
+  // A configured billing-svc that returned a usable URL wins outright.
+  if (viaBillingSvc.status === "success" && viaBillingSvc.data?.checkoutUrl) return viaBillingSvc;
+
+  // billing-svc is unconfigured/unreachable → use the self-contained BFF route.
+  const code = viaBillingSvc.status === "error" ? viaBillingSvc.error?.code : undefined;
+  if (code === "SERVICE_UNCONFIGURED" || code === "SERVICE_UNREACHABLE") {
+    return localBffCheckout(body);
+  }
+  return viaBillingSvc;
+};
+
+/** POST the BFF's own Stripe Checkout route and adapt it into Result<T>. */
+async function localBffCheckout(body: {
+  tenantId: ID;
+  planId: "pro" | "premium";
+  learnerId: ID;
+  selectedSubjects: string[];
+  termsAccepted: boolean;
+}): Promise<Result<{ checkoutUrl?: string }>> {
+  let res: Response;
+  try {
+    res = await fetch(apiUrl(`/api/billing/checkout/session`), {
+      method: "POST",
+      headers: { accept: "application/json", "content-type": "application/json", ...authHeaders() },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    return unavailable<{ checkoutUrl?: string }>(
+      "CHECKOUT_UNREACHABLE",
+      "Could not reach the checkout service.",
+      "AIVO-CHECKOUT-502",
+    );
+  }
+  const payload = (await res.json().catch(() => null)) as
+    | { status?: string; data?: { checkoutUrl?: string; sessionId?: string }; error?: { code?: string; message?: string; ref?: string } }
+    | null;
+  if (res.ok && payload?.status === "success" && payload.data?.checkoutUrl) {
+    return { status: "success", data: { checkoutUrl: payload.data.checkoutUrl } };
+  }
+  // Fail LOUD: surface the BFF route's actionable error (no fake success).
+  return {
+    status: "error",
+    error: {
+      code: payload?.error?.code ?? "CHECKOUT_FAILED",
+      message: payload?.error?.message ?? "Checkout could not be started.",
+      ref: payload?.error?.ref ?? `AIVO-CHECKOUT-${res.status}`,
+    },
+  };
+}
 
 // ---------- notifications / live ----------
 export const listNotifications = () =>
   viaService<NotificationsWire, Notification[]>("comms", "/api/comms/in-app-notifications", adaptNotifications, () => resolve<Notification[]>([], []));
+
+// Flipped → comms-svc POST /api/comms/in-app-notifications/mark-read. Marks the
+// caller's own unread notifications read (the service scopes every write to the
+// authenticated parent — no cross-user mutation). Pass `ids` to clear specific
+// rows or `{ all: true }` to clear the whole inbox; the unread dot persists as
+// `read: true` on the next `listNotifications()` reload. Returns how many rows
+// flipped so callers can decide whether to refresh.
+export const markNotificationRead = (ids: ID[] | { all: true }) => {
+  const body = Array.isArray(ids) ? { ids } : { all: true as const };
+  return viaServiceWrite<{ status?: string; updated?: number } | null, { updated: number }>(
+    "comms",
+    "/api/comms/in-app-notifications/mark-read",
+    { method: "POST", body },
+    (w) => ({ updated: w?.updated ?? 0 }),
+    () => ok<{ updated: number }>({ updated: Array.isArray(ids) ? ids.length : 0 }),
+  );
+};
 
 export interface NotificationPreferences {
   email?: { enabled?: boolean; digest?: string; marketing?: boolean };
@@ -999,6 +1179,90 @@ export const contributeToIep = (clientId: ID) =>
   viaServiceWrite<unknown, { contributed: true }>(
     "family", `/api/family/iep/${encodeURIComponent(clientId)}/contribute`, { method: "POST", body: {} },
     () => ({ contributed: true }), () => ok<{ contributed: true }>({ contributed: true }));
+
+/** A therapist's persisted session note (F-37b) — mirrors the BFF route's DTO. */
+export interface TherapySessionNote {
+  id: string;
+  learnerId: string;
+  sessionId: string;
+  therapistId: string;
+  kind: "note" | "prep";
+  body: string;
+  createdAt: string;
+}
+
+/**
+ * Persist a therapy session note against a learner + session via the BFF's own
+ * `/api/therapist/session-notes` route (F-37b). Fails LOUD — the Sessions surface
+ * only toasts success once this resolves to a persisted row (no fake success).
+ */
+export async function createTherapySessionNote(input: {
+  learnerId: ID;
+  sessionId: ID;
+  body: string;
+  kind?: "note" | "prep";
+}): Promise<Result<TherapySessionNote>> {
+  let res: Response;
+  try {
+    res = await fetch(apiUrl(`/api/therapist/session-notes`), {
+      method: "POST",
+      headers: { accept: "application/json", "content-type": "application/json", ...authHeaders() },
+      body: JSON.stringify(input),
+    });
+  } catch {
+    return unavailable<TherapySessionNote>(
+      "SESSION_NOTE_UNREACHABLE",
+      "Could not reach the notes service.",
+      "AIVO-THERAPY-502",
+    );
+  }
+  const payload = (await res.json().catch(() => null)) as
+    | { status?: string; data?: TherapySessionNote; error?: { code?: string; message?: string; ref?: string } }
+    | null;
+  if (res.ok && payload?.status === "success" && payload.data) {
+    return { status: "success", data: payload.data };
+  }
+  return {
+    status: "error",
+    error: {
+      code: payload?.error?.code ?? "SESSION_NOTE_FAILED",
+      message: payload?.error?.message ?? "The note could not be saved.",
+      ref: payload?.error?.ref ?? `AIVO-THERAPY-${res.status}`,
+    },
+  };
+}
+
+/** List a learner's persisted therapy session notes (F-37b), newest first. */
+export async function listTherapySessionNotes(learnerId: ID, sessionId?: ID): Promise<Result<TherapySessionNote[]>> {
+  const qs = new URLSearchParams({ learnerId });
+  if (sessionId) qs.set("sessionId", sessionId);
+  let res: Response;
+  try {
+    res = await fetch(apiUrl(`/api/therapist/session-notes?${qs.toString()}`), {
+      headers: { accept: "application/json", ...authHeaders() },
+    });
+  } catch {
+    return unavailable<TherapySessionNote[]>(
+      "SESSION_NOTE_UNREACHABLE",
+      "Could not reach the notes service.",
+      "AIVO-THERAPY-502",
+    );
+  }
+  const payload = (await res.json().catch(() => null)) as
+    | { status?: string; data?: TherapySessionNote[]; error?: { code?: string; message?: string; ref?: string } }
+    | null;
+  if (res.ok && payload?.status === "success" && Array.isArray(payload.data)) {
+    return { status: "success", data: payload.data };
+  }
+  return {
+    status: "error",
+    error: {
+      code: payload?.error?.code ?? "SESSION_NOTE_FAILED",
+      message: payload?.error?.message ?? "Notes could not be loaded.",
+      ref: payload?.error?.ref ?? `AIVO-THERAPY-${res.status}`,
+    },
+  };
+}
 
 // ---------- admin ----------
 function adaptAdminSystemHealth(w: AdminPlatformHealth): AdminService[] {
@@ -1867,6 +2131,107 @@ export const getDistrictSettings = () =>
     identityBackendUnavailable,
   );
 
+/**
+ * The editable subset of district settings the console can write through the
+ * generic `PUT /api/district/settings` endpoint. Only the sections that endpoint
+ * actually persists on the `district_settings` row are included:
+ *   - notificationPrefs → drives the notifications read model
+ *   - featureOverrides   → drives the feature-overrides read model
+ *   - branding (display name / primary colour) → drives brandingSummary
+ * SSO is intentionally excluded — its cert/key material MUST go through the
+ * dedicated encrypted `/api/district/sso` endpoint (the generic write rejects an
+ * `ssoConfig` payload). Branding logo has its own validated upload route.
+ * Provisioning policy lives on `tenant.settings` (not this row) and stays
+ * read-only here.
+ */
+export interface DistrictSettingsUpdate {
+  notificationPrefs?: Record<string, boolean>;
+  featureOverrides?: Record<string, boolean>;
+  branding?: { displayName?: string | null; primaryColor?: string | null };
+}
+
+/**
+ * Persist an editable slice of district settings (identity-svc
+ * `PUT /api/district/settings`, tenant-scoped via the BFF session token). The
+ * service upserts the district_settings jsonb row and writes a `settings.updated`
+ * activity entry, then returns the stored row — so a reload reflects the saved
+ * values. Only defined sections are sent, so a partial edit (e.g. one
+ * notification toggle) never clobbers unrelated sections.
+ */
+export const updateDistrictSettings = (input: DistrictSettingsUpdate) => {
+  const body: Record<string, unknown> = {};
+  if (input.notificationPrefs !== undefined) body.notificationPrefs = input.notificationPrefs;
+  if (input.featureOverrides !== undefined) body.featureOverrides = input.featureOverrides;
+  if (input.branding !== undefined) {
+    const b: Record<string, unknown> = {};
+    if (input.branding.displayName !== undefined) b.displayName = input.branding.displayName;
+    if (input.branding.primaryColor !== undefined) b.primaryColor = input.branding.primaryColor;
+    body.branding = b;
+  }
+  return viaServiceWrite<Record<string, unknown>, { success: boolean }>(
+    "identity",
+    `/api/district/settings`,
+    { method: "PUT", body },
+    (w) => ({ success: w != null && typeof w === "object" }),
+    identityBackendUnavailable,
+  );
+};
+
+// ---------- Seat / license self-service (identity-svc /api/district/seats) ----------
+/** A persisted seat-increase request row (identity-svc `seat_requests`). */
+export interface SeatRequest {
+  id: string;
+  tenantId: string;
+  requestedBy: string;
+  currentSeats: number;
+  requestedSeats: number;
+  justification: string | null;
+  status: "pending" | "approved" | "denied" | string;
+  createdAt: string;
+  resolvedAt: string | null;
+}
+
+function adaptSeatRequest(r: Partial<SeatRequest> | null | undefined): SeatRequest {
+  const o = (r ?? {}) as Partial<SeatRequest>;
+  return {
+    id: String(o.id ?? ""),
+    tenantId: String(o.tenantId ?? ""),
+    requestedBy: String(o.requestedBy ?? ""),
+    currentSeats: Number(o.currentSeats ?? 0),
+    requestedSeats: Number(o.requestedSeats ?? 0),
+    justification: o.justification ?? null,
+    status: (o.status as SeatRequest["status"]) ?? "pending",
+    createdAt: o.createdAt ?? new Date().toISOString(),
+    resolvedAt: o.resolvedAt ?? null,
+  };
+}
+
+/**
+ * Submit a seat/license increase request (identity-svc
+ * `POST /api/district/seats/request`, tenant-scoped). The service inserts the
+ * `seat_requests` row (the source of truth), logs a `seats.requested` activity
+ * entry, and best-effort notifies billing — then returns the persisted row so
+ * the UI can show it as pending immediately. `requestedSeats` MUST exceed the
+ * current contracted allocation or the service rejects it (surfaced as an error).
+ */
+export const requestSeats = (input: { requestedSeats: number; justification?: string }) =>
+  viaServiceWrite<{ ok?: boolean; request?: Partial<SeatRequest> }, SeatRequest>(
+    "identity",
+    `/api/district/seats/request`,
+    { method: "POST", body: { requestedSeats: input.requestedSeats, justification: input.justification } },
+    (w) => adaptSeatRequest(w?.request),
+    identityBackendUnavailable,
+  );
+
+/** The tenant's recent seat-increase requests (identity-svc `GET /api/district/seats/requests`). */
+export const listSeatRequests = () =>
+  viaService<{ requests?: Partial<SeatRequest>[] }, SeatRequest[]>(
+    "identity",
+    `/api/district/seats/requests`,
+    (w) => (Array.isArray(w?.requests) ? w.requests.map(adaptSeatRequest) : []),
+    identityBackendUnavailable,
+  );
+
 // ---------- Workspace membership (multi-tenant admin switching) ----------
 // An admin's home tenant plus any EXTRA tenants they hold an active membership
 // in. Scoped to the authenticated user by identity-svc; this is NOT the
@@ -2166,7 +2531,10 @@ export const getDistrictMastery = () =>
     identityBackendUnavailable,
   );
 
-// ---------- district IEP / compliance (identity-svc, tenant-scoped) ----------
+// ---------- district IEP / compliance (F-14: LOCAL iep_* BFF, tenant-scoped) ----------
+// These read the SAME local Drizzle tables the IEP authoring wizard + ingestion pipeline write to
+// (via /api/iep/district/*), so authored/ingested IEPs are counted — previously they read the
+// external identity-svc, a different store that never saw locally authored/ingested IEPs.
 export interface DistrictIepSummary {
   active: number;
   /** Active IEPs whose annual review falls within the next 30 days. */
@@ -2180,12 +2548,7 @@ export interface DistrictIepSummary {
   unreadParentUpdates: number;
 }
 export const getDistrictIepSummary = () =>
-  viaService<DistrictIepSummary, DistrictIepSummary>(
-    "identity",
-    "/api/district/iep/summary",
-    (w) => w,
-    identityBackendUnavailable,
-  );
+  call<DistrictIepSummary>(`/api/iep/district/summary`);
 
 export interface DistrictIepLearner {
   iepId: string;
@@ -2200,12 +2563,7 @@ export interface DistrictIepLearner {
   functioningLevel: string | null;
 }
 export const getDistrictIepLearners = () =>
-  viaService<{ iepLearners: DistrictIepLearner[] }, { iepLearners: DistrictIepLearner[] }>(
-    "identity",
-    "/api/district/iep/learners",
-    (w) => w,
-    identityBackendUnavailable,
-  );
+  call<{ iepLearners: DistrictIepLearner[] }>(`/api/iep/district/learners`);
 
 export interface DistrictIepEvaluation {
   id: string;
@@ -2217,12 +2575,7 @@ export interface DistrictIepEvaluation {
   gradeLevel: string | null;
 }
 export const getDistrictIepEvaluations = () =>
-  viaService<{ evaluations: DistrictIepEvaluation[] }, { evaluations: DistrictIepEvaluation[] }>(
-    "identity",
-    "/api/district/iep/evaluations-in-progress",
-    (w) => w,
-    identityBackendUnavailable,
-  );
+  call<{ evaluations: DistrictIepEvaluation[] }>(`/api/iep/district/evaluations`);
 
 export interface DistrictIntervention {
   id: string;
@@ -2608,7 +2961,62 @@ export const agreeProposal = (iepId: ID, proposalId: ID) =>
 export const requestSignature = (iepId: ID, signerId: ID) =>
   call<{ requested: true }>(`/api/iep/${encodeURIComponent(iepId)}/signature`, { method: "POST", body: JSON.stringify({ signerId }) });
 export const generatePwn = (iepId: ID) => call<{ generated: true; url: string }>(`/api/iep/${encodeURIComponent(iepId)}/pwn`, { method: "POST", body: "{}" });
-export const exportIep = (iepId: ID) => call<{ url: string }>(`/api/iep/${encodeURIComponent(iepId)}/export`, { method: "POST", body: "{}" });
+/** Real export (F-12): returns a same-origin download URL + filename (server-rendered printable IEP doc). */
+export const exportIep = (iepId: ID) => call<{ url: string; filename: string }>(`/api/iep/${encodeURIComponent(iepId)}/export`, { method: "POST", body: "{}" });
+
+// ---------- Living IEP authoring writes (F-03 / F-11 / F-24 / F-04) — REAL persistence ----------
+export interface AddIepGoalInput {
+  domain: string; standard?: string; text: string;
+  baseline?: string; target?: string; measure?: string; probesLabel?: string; objectives?: number; goalBankId?: string;
+}
+export interface IepGoalRow { id: ID; domain: string; standard: string; text: string; statusKind: string; statusLabel: string; pct: number; baseline: string; target: string; measure: string; probesLabel: string; objectives: number; }
+/** Add a real annual goal to the IEP (used by "Add suggested goal" and "Add from goal bank"). */
+export const addIepGoal = (learnerId: ID, input: AddIepGoalInput) =>
+  call<{ goal: IepGoalRow }>(`/api/iep/${encodeURIComponent(learnerId)}/goal`, { method: "POST", body: JSON.stringify(input) });
+/** Log a real manual progress observation on a goal; recomputes + persists the blended pct + status. */
+export const logIepGoalProgress = (learnerId: ID, goalId: ID, value: number, note?: string) =>
+  call<{ goal: { id: ID; pct: number; statusKind: string; statusLabel: string } }>(`/api/iep/${encodeURIComponent(learnerId)}/goal/${encodeURIComponent(goalId)}/progress`, { method: "POST", body: JSON.stringify({ value, note }) });
+/** Add a real accommodation (or modification) to the IEP. */
+export const addIepAccommodation = (learnerId: ID, input: { name: string; detail?: string; kind?: "accommodation" | "modification" }) =>
+  call<{ accommodation: { id: ID; name: string; detail: string; enabled: boolean } }>(`/api/iep/${encodeURIComponent(learnerId)}/accommodation`, { method: "POST", body: JSON.stringify(input) });
+/** Toggle an accommodation on/off (persisted — survives reload). */
+export const toggleIepAccommodation = (learnerId: ID, accommodationId: ID, enabled: boolean) =>
+  call<{ accommodation: { id: ID; name: string; detail: string; enabled: boolean } }>(`/api/iep/${encodeURIComponent(learnerId)}/accommodation/${encodeURIComponent(accommodationId)}`, { method: "PATCH", body: JSON.stringify({ enabled }) });
+/** Edit a present-levels (PLAAFP) narrative (persisted + revisioned). */
+export const editIepPlaafp = (learnerId: ID, plaafpId: ID, text: string) =>
+  call<{ plaafp: { id: ID; area: string; text: string } }>(`/api/iep/${encodeURIComponent(learnerId)}/plaafp/${encodeURIComponent(plaafpId)}`, { method: "PATCH", body: JSON.stringify({ text }) });
+/** Record an amendment (revision + real PWN artifact). */
+export const amendIep = (learnerId: ID, summary: string) =>
+  call<{ amended: true; pwnUrl: string }>(`/api/iep/${encodeURIComponent(learnerId)}/amend`, { method: "POST", body: JSON.stringify({ summary }) });
+/** Schedule a real IEP meeting (persisted; appears on reload). */
+export const scheduleIepMeeting = (learnerId: ID, input: { title: string; scheduledFor: string; detail?: string }) =>
+  call<{ meeting: { id: ID; title: string; detail: string; scheduledFor: string; tagKind: string } }>(`/api/iep/${encodeURIComponent(learnerId)}/meeting`, { method: "POST", body: JSON.stringify(input) });
+/** Capture a REAL e-signature (F-24): stores a signature record + signer + typed name + timestamp. */
+export const captureIepSignature = (learnerId: ID, signerId: ID, typedName: string, consentStatement?: string) =>
+  call<{ signatureId: ID; signerId: ID; signed: true; signedAt: string }>(`/api/iep/${encodeURIComponent(learnerId)}/signature`, { method: "POST", body: JSON.stringify({ signerId, typedName, consentStatement }) });
+/** Promote a DRAFT IEP to ACTIVE (F-11) — archives any prior active profile first. */
+export const promoteIepToActive = (learnerId: ID, profileId?: ID) =>
+  call<{ profileId: ID; status: "active"; alreadyActive: boolean }>(`/api/iep/${encodeURIComponent(learnerId)}/promote`, { method: "POST", body: JSON.stringify({ profileId }) });
+
+// ---------- from-scratch IEP creation wizard (F-04) ----------
+export interface AuthorableLearner { id: ID; name: string; grade: string; avatarColor: string; initials: string; hasIep: boolean; hasActive: boolean; hasDraft: boolean; }
+export interface IepPerson { id: ID; name: string; role: string; avatarColor: string; }
+export interface CreateIepDraftInput {
+  learnerId: ID; schoolYear?: string; reviewDate?: string; reevalDue?: string;
+  eligibilityPrimary?: string; eligibilitySecondary?: string; signLangs?: string;
+  presentLevels?: Array<{ area: string; icon?: string; text: string }>;
+  goals?: Array<{ domain: string; standard?: string; text: string; baseline?: string; target?: string; measure?: string }>;
+  accommodations?: Array<{ name: string; detail?: string; kind?: "accommodation" | "modification" }>;
+  services?: Array<{ name: string; freq?: string; setting?: string; providerName?: string; minutesPerWeek?: number }>;
+  signers?: Array<{ personId: string; role: string; required?: boolean }>;
+}
+/** Roster for the wizard's "select learner" step (who can have an IEP authored). */
+export const listAuthorableLearners = () => call<AuthorableLearner[]>(`/api/iep/authorable-learners`);
+/** Staff/provider directory for the wizard's responsible-staff & signers step. */
+export const listIepPeople = () => call<IepPerson[]>(`/api/iep/people`);
+/** Persist a brand-new DRAFT IEP authored from scratch (also used for draft save/resume). */
+export const createIepDraft = (input: CreateIepDraftInput) =>
+  call<{ profileId: ID; learnerId: ID; status: "draft" }>(`/api/iep/create`, { method: "POST", body: JSON.stringify(input) });
 
 // ---------- IEP Ingestion (IepIngestion.dc.html) — import an existing IEP → review → DRAFT ----------
 // Staff (iep:write); never auto-finalizes. createIepIngestion runs extraction and returns review-ready.
@@ -2725,9 +3133,13 @@ export const downloadVpat = () => call<{ url: string; markdown: string; supports
 export const verifyAuditChain = () => call<{ ok: boolean; brokenAtSeq?: number }>(`/api/trust/audit/verify`);
 
 // ---------- Compliance — COPPA consent + FERPA data rights (REAL backend) ----------
-/** Grant/revoke a learner's verifiable parental consent (gates child-facing AI). */
-export const grantConsent = (learnerId: ID, guardianId: ID, method: "signed_form" | "credit_card" | "gov_id" | "district_authority" = "district_authority") =>
-  call<{ id: string; status: string }>(`/api/compliance/consent`, { method: "POST", body: JSON.stringify({ action: "grant", learnerId, guardianId, method }) });
+/**
+ * Grant/revoke a learner's verifiable parental consent (gates child-facing AI).
+ * `guardianId` is optional: when a parent/caregiver grants for their own learner the
+ * server records the signed-in actor as the guardian of record (onboarding path).
+ */
+export const grantConsent = (learnerId: ID, guardianId?: ID, method: "signed_form" | "credit_card" | "gov_id" | "district_authority" = "district_authority") =>
+  call<{ id: string; status: string }>(`/api/compliance/consent`, { method: "POST", body: JSON.stringify({ action: "grant", learnerId, ...(guardianId ? { guardianId } : {}), method }) });
 export const revokeConsent = (learnerId: ID) =>
   call<{ revoked: boolean }>(`/api/compliance/consent`, { method: "POST", body: JSON.stringify({ action: "revoke", learnerId }) });
 /** FERPA data-subject rights: export / correct / erase a learner's education record. */

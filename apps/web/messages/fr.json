@@ -60,7 +60,10 @@
       "sessionTimeoutBody": "Pour la sécurité de votre famille, reconnectez-vous.",
       "signBackIn": "Se reconnecter",
       "savedToast": "Enregistré — vos modifications sont actives.",
-      "downloadToast": "Préparation de votre téléchargement…"
+      "downloadToast": "Préparation de votre téléchargement…",
+      "errorToast": "Une erreur est survenue",
+      "saveFailedToast": "Impossible d’enregistrer les paramètres",
+      "invalidCodeToast": "Code invalide — veuillez réessayer"
     },
     "billing": {
       "paymentFailedBody": "Nous réessaierons dans 3 jours. Mettez à jour votre carte pour que l'apprentissage de {learner} ne soit pas interrompu.",
@@ -973,6 +976,16 @@
       },
       "title": "Surfaces de travail",
       "tryAgain": "— pas tout à fait, réessaie"
+    },
+    "settings": {
+      "title": "Paramètres",
+      "subtitle": "Les détails de votre compte sont enregistrés via le service d’identité.",
+      "emailNotConfigured": "E-mail non configuré",
+      "name": "Nom",
+      "email": "E-mail",
+      "save": "Enregistrer",
+      "savedToast": "Enregistré",
+      "saveFailedToast": "Impossible d’enregistrer les paramètres"
     }
   },
   "parent": {
@@ -1329,7 +1342,9 @@
       "subtitle": "Suggestions d’AIVO pour {learner} — vous décidez de ce que vous acceptez. Plus les mises à jour de votre équipe.",
       "title": "Notifications",
       "toReview": "{count} à examiner",
-      "undo": "Annuler"
+      "undo": "Annuler",
+      "unread": "Non lus",
+      "markRead": "Marquer comme lu : {text}"
     },
     "privacy": {
       "active": "actif",
@@ -1411,7 +1426,15 @@
       "filters": {
         "allTypes": "Tous les types de rapports",
         "last90": "90 derniers jours",
-        "search": "Rechercher des rapports…"
+        "search": "Rechercher des rapports…",
+        "typeLabel": "Filtrer par type de rapport",
+        "dateLabel": "Filtrer par plage de dates",
+        "range": {
+          "30": "30 derniers jours",
+          "90": "90 derniers jours",
+          "365": "12 derniers mois",
+          "all": "Toute la période"
+        }
       },
       "generated": "Généré",
       "kpis": {
@@ -1458,7 +1481,9 @@
       "title": "Rapports",
       "trustBody": "Chaque chiffre provient de données d’apprentissage réelles et s’aligne sur les objectifs IEP de {learner} — des points de départ pour la planification, jamais des notes.",
       "trustTitle": "Des rapports dignes de confiance",
-      "view": "Voir"
+      "view": "Voir",
+      "noMatches": "Aucun rapport ne correspond à vos filtres",
+      "noMatchesBody": "Essayez un autre type de rapport, une autre plage de dates ou un autre terme de recherche."
     },
     "resources": {
       "categories": {
@@ -5351,7 +5376,7 @@
         "schoolsTitle": "Écoles",
         "search": "Rechercher…",
         "sensory": "Profil sensoriel",
-        "sessionsLabel": "sessions",
+        "sessionsLabel": "séances",
         "settingsEmpty": "Non configuré.",
         "settingsKeyCount": "{count, plural, one {# clé} other {# clés}} définie(s)",
         "settingsSectionBranding": "Image de marque",
@@ -5518,7 +5543,31 @@
         "provRowField": "Champ",
         "provRowMessage": "Détail",
         "provLevelWarning": "Avertissement",
-        "provLevelError": "Erreur"
+        "provLevelError": "Erreur",
+        "usageRequestSeats": "Demander plus de licences",
+        "usageRequestSeatsSub": "Demandez à la facturation d’augmenter votre allocation d’utilisateurs contractuelle. Nous en informerons votre équipe de compte et assurerons le suivi de la demande ici.",
+        "usageRequestedSeatsLabel": "Nouveau nombre total de licences utilisateur",
+        "usageRequestJustificationLabel": "Motif (facultatif)",
+        "usageRequestJustificationPlaceholder": "p. ex. intégration de deux nouveaux établissements le trimestre prochain",
+        "usageRequestSubmit": "Envoyer la demande",
+        "usageRequestSubmitting": "Envoi…",
+        "usageRequestSuccess": "Demande envoyée. Votre équipe de compte a été informée.",
+        "usageRequestMustExceed": "Le nombre de licences demandées doit être supérieur à votre allocation actuelle ({current}).",
+        "usageRequestError": "Impossible d’envoyer votre demande. Veuillez réessayer.",
+        "usageRequestsHeading": "Demandes de licences récentes",
+        "usageRequestRow": "{requested} licences (auparavant {current})",
+        "usageRequestStatusPending": "En attente",
+        "usageRequestStatusApproved": "Approuvée",
+        "usageRequestStatusDenied": "Refusée",
+        "settingsEdit": "Modifier",
+        "settingsSave": "Enregistrer les modifications",
+        "settingsSaving": "Enregistrement…",
+        "settingsCancel": "Annuler",
+        "settingsSaved": "Enregistré",
+        "settingsSaveError": "Impossible d’enregistrer. Veuillez réessayer.",
+        "settingsBrandingDisplayNamePlaceholder": "p. ex. Westside Unified",
+        "settingsAddFeature": "Ajouter une dérogation de fonctionnalité",
+        "settingsFeatureKeyPlaceholder": "clé de fonctionnalité (p. ex. advancedAnalytics)"
       },
       "activity": [
         {
@@ -5739,7 +5788,7 @@
     },
     "impersonation": {
       "access": "Accès",
-      "activeBadge": "Active",
+      "activeBadge": "Actif",
       "actor": "Administrateur",
       "banner": "Affichage en tant que {name} — les actions sont en lecture seule et journalisées pour audit.",
       "cancel": "Annuler",
@@ -5815,7 +5864,7 @@
       "onboardTitle": "Intégrer un district d’entreprise",
       "plan": "Forfait",
       "planChips": {
-        "district": "District",
+        "district": "Circonscription",
         "pilot": "Pilote",
         "school": "École"
       },
@@ -5880,7 +5929,7 @@
         "users": "Utilisateurs"
       },
       "legend": {
-        "districts": "Districts",
+        "districts": "Circonscriptions",
         "families": "Familles",
         "schools": "Écoles",
         "unknown": "Inconnu"
@@ -7262,7 +7311,7 @@
                 {
                   "icon": "💳",
                   "sub": "Financé par le district",
-                  "tag": "District",
+                  "tag": "Circonscription",
                   "title": "Facturation"
                 },
                 {
@@ -7383,7 +7432,7 @@
               "value": "5"
             },
             {
-              "label": "District",
+              "label": "Circonscription",
               "sub": "financés",
               "value": "8"
             },
@@ -7399,7 +7448,7 @@
                 {
                   "av": "LH",
                   "sub": "Articulation",
-                  "tag": "District",
+                  "tag": "Circonscription",
                   "title": "Liam Hill · 9h00"
                 },
                 {
@@ -7411,7 +7460,7 @@
                 {
                   "av": "NP",
                   "sub": "Fluidité",
-                  "tag": "District",
+                  "tag": "Circonscription",
                   "title": "Noah Park · 13h00"
                 }
               ],
@@ -7564,7 +7613,7 @@
                 {
                   "icon": "🏫",
                   "sub": "Financé",
-                  "tag": "District",
+                  "tag": "Circonscription",
                   "title": "Clients du district"
                 },
                 {
@@ -7588,7 +7637,7 @@
                 {
                   "av": "LH",
                   "sub": "Articulation · hebdomadaire",
-                  "tag": "District",
+                  "tag": "Circonscription",
                   "title": "Liam Hill"
                 },
                 {
@@ -7600,7 +7649,7 @@
                 {
                   "av": "NP",
                   "sub": "Fluidité · hebdomadaire",
-                  "tag": "District",
+                  "tag": "Circonscription",
                   "title": "Noah Park"
                 }
               ],
@@ -7963,7 +8012,7 @@
       "progress": "Progression",
       "reports": "Rapports",
       "resources": "Conseils",
-      "sessions": "Sessions",
+      "sessions": "Séances",
       "settings": "Paramètres"
     },
     "noAccessBody": "Demandez au parent qui vous invite de vous envoyer une invitation, puis revenez ici.",
@@ -8113,7 +8162,7 @@
       "library": "Bibliothèque",
       "review": "File de révision"
     },
-    "title": "Content Studio",
+    "title": "Studio de contenu",
     "toast": {
       "created": "Nouvelle leçon démarrée",
       "itemsGenerated": "{count} items provisoires générés pour révision",
@@ -8167,7 +8216,10 @@
       "stateNote": "Le temps prolongé (1,5×), le cadre en petit groupe et la synthèse vocale sont approuvés pour l'évaluation de l'État. La lecture à voix haute des textes de lecture n'est pas autorisée selon la politique de l'État.",
       "stateTitle": "Aménagements pour les tests de l'État",
       "subtitle": "Change la façon dont {name} accède au contenu — pas ce qu'il apprend. Appliqué en direct à son Brain Clone.",
-      "title": "Aménagements"
+      "title": "Aménagements",
+      "add": "Ajouter un aménagement",
+      "addDetail": "Ajouté par l’enseignant",
+      "placeholder": "Ajouter un aménagement…"
     },
     "agreedDone": "Accord de l'équipe — la cible de l'objectif et les niveaux actuels ont été mis à jour et consignés dans la piste d'audit.",
     "amend": "Modifier l'IEP",
@@ -8205,7 +8257,9 @@
       "target": "Cible",
       "title": "Objectifs annuels et sous-objectifs",
       "toMastery": "vers la maîtrise",
-      "viewObjectives": "Voir les sous-objectifs ({n})"
+      "viewObjectives": "Voir les sous-objectifs ({n})",
+      "addSuggested": "Ajouter l’objectif suggéré",
+      "logNote": "Note (facultatif)"
     },
     "iepSuffix": "IEP",
     "ingestion": {
@@ -8328,7 +8382,12 @@
       "request": "Demander une signature",
       "requested": "Demandée",
       "signed": "Signée",
-      "title": "Consentement et signatures"
+      "title": "Consentement et signatures",
+      "captureTitle": "Signer l’IEP",
+      "captureBody": "Saisissez votre nom légal complet pour signer. Votre signature, votre nom et un horodatage sont enregistrés dans le journal d’audit.",
+      "typedNamePlaceholder": "Saisissez votre nom légal complet",
+      "consent": "Je consens à cet IEP en tant que membre autorisé de l’équipe.",
+      "sign": "Signer"
     },
     "states": {
       "denyBody": "Vous n'avez pas accès à l'IEP de cet apprenant, ou aucun IEP n'est au dossier. Demandez au gestionnaire de cas de vous ajouter à l'équipe.",
@@ -8352,9 +8411,128 @@
       "logged": "Progrès consignés",
       "pwnGenerated": "Avis écrit préalable généré",
       "scheduled": "Planification de réunion ouverte",
-      "sigRequested": "Signature demandée"
+      "sigRequested": "Signature demandée",
+      "accomAdded": "Aménagement ajouté",
+      "accomToggled": "Aménagement mis à jour",
+      "plaafpSaved": "Niveaux actuels mis à jour",
+      "promoted": "IEP promu au statut actif",
+      "saveError": "Impossible d’enregistrer cette modification. Réessayez."
     },
-    "viewFull": "Voir l'IEP complet"
+    "viewFull": "Voir l'IEP complet",
+    "statusBadge": {
+      "active": "Actif · {year}",
+      "draft": "Brouillon · {year}",
+      "archived": "Archivé · {year}"
+    },
+    "promote": "Promouvoir au statut actif",
+    "promoted": "L’IEP est désormais actif",
+    "create": {
+      "cta": "Créer un IEP à partir de zéro",
+      "authorCta": "Rédiger un IEP pour cet apprenant",
+      "title": "Créer un IEP",
+      "subtitle": "Rédigez un nouvel IEP à partir de zéro. Il est enregistré comme brouillon et entre dans le flux d’accord de l’équipe et de signature — rien ne devient actif automatiquement.",
+      "back": "Retour",
+      "next": "Suivant",
+      "saveDraft": "Enregistrer le brouillon",
+      "submit": "Créer un brouillon d’IEP",
+      "denied": "La rédaction d’un IEP est réservée au personnel.",
+      "steps": {
+        "learner": "Sélectionner un apprenant",
+        "levels": "Niveaux actuels",
+        "goals": "Objectifs",
+        "accom": "Aménagements",
+        "services": "Services",
+        "staff": "Personnel responsable",
+        "review": "Dates de révision",
+        "submit": "Vérifier et soumettre"
+      },
+      "learner": {
+        "title": "Pour quel apprenant cet IEP est-il destiné ?",
+        "hasIep": "A un IEP",
+        "hasDraft": "Brouillon en cours",
+        "empty": "Aucun apprenant disponible dans votre portefeuille."
+      },
+      "levels": {
+        "title": "Niveaux actuels (PLAAFP)",
+        "hint": "Décrivez la performance actuelle dans chaque domaine. Ajoutez au moins un domaine.",
+        "area": "Domaine",
+        "areaPlaceholder": "p. ex. Lecture",
+        "text": "Description",
+        "textPlaceholder": "Performance actuelle, forces, besoins…",
+        "add": "Ajouter un domaine",
+        "remove": "Supprimer"
+      },
+      "goals": {
+        "title": "Objectifs annuels",
+        "hint": "Ajoutez des objectifs annuels mesurables. Au moins un est requis.",
+        "domain": "Domaine",
+        "standard": "Standard",
+        "text": "Énoncé de l’objectif",
+        "textPlaceholder": "D’ici le {date}, l’apprenant sera capable de…",
+        "baseline": "Niveau de référence",
+        "target": "Cible",
+        "measure": "Mesure",
+        "add": "Ajouter un objectif",
+        "remove": "Supprimer"
+      },
+      "accom": {
+        "title": "Aménagements et modifications",
+        "hint": "Facultatif. Ajoutez les soutiens dont l’apprenant a besoin.",
+        "name": "Nom",
+        "detail": "Détail",
+        "kind": "Type",
+        "kindAccommodation": "Aménagement",
+        "kindModification": "Modification",
+        "add": "Ajouter",
+        "remove": "Supprimer"
+      },
+      "services": {
+        "title": "Services",
+        "hint": "Facultatif. Ajoutez l’éducation spécialisée et les services connexes.",
+        "name": "Service",
+        "freq": "Fréquence",
+        "setting": "Cadre",
+        "provider": "Prestataire",
+        "minutes": "Minutes / semaine",
+        "add": "Ajouter un service",
+        "remove": "Supprimer"
+      },
+      "staff": {
+        "title": "Personnel responsable et signataires",
+        "hint": "Choisissez les membres de l’équipe qui doivent signer cet IEP.",
+        "role": "Rôle",
+        "required": "Signataire requis",
+        "add": "Ajouter un signataire",
+        "remove": "Supprimer",
+        "empty": "Aucun membre du personnel enregistré."
+      },
+      "dates": {
+        "title": "Dates d’admissibilité et de révision",
+        "schoolYear": "Année scolaire",
+        "reviewDate": "Date de révision annuelle",
+        "reevalDue": "Réévaluation à échéance",
+        "eligibilityPrimary": "Admissibilité principale",
+        "eligibilitySecondary": "Admissibilité secondaire",
+        "signLangs": "Langues de signature"
+      },
+      "review": {
+        "title": "Vérifier et soumettre",
+        "learner": "Apprenant",
+        "eligibility": "Admissibilité",
+        "counts": "{levels} niveaux actuels · {goals} objectifs · {accom} aménagements · {services} services · {signers} signataires",
+        "note": "Cela crée un brouillon d’IEP. Promouvez-le au statut actif depuis la page IEP une fois que l’équipe est d’accord et que les signatures requises sont recueillies."
+      },
+      "errors": {
+        "learnerRequired": "Sélectionnez d’abord un apprenant.",
+        "eligibilityRequired": "Saisissez l’admissibilité principale.",
+        "goalRequired": "Ajoutez au moins un objectif.",
+        "create": "Impossible de créer le brouillon. Vérifiez les champs requis et réessayez."
+      },
+      "toast": {
+        "created": "Brouillon d’IEP créé",
+        "saved": "Brouillon enregistré"
+      }
+    }
   },
   "integrations": {
     "back": "Administration du district",
@@ -8469,7 +8647,8 @@
       "goals": "{count, plural, one {# objectif} other {# objectifs}}",
       "open": "Ouvrir",
       "subtitle": "{count} clients · {district} financés par la circonscription, {private} en privé",
-      "title": "Suivi de clientèle"
+      "title": "Suivi de clientèle",
+      "subtitleLoading": "Votre portefeuille de suivis thérapeutiques."
     },
     "goals": {
       "contribute": "Contribuer à l'IEP",
@@ -8479,7 +8658,10 @@
       "save": "Enregistrer",
       "savedToast": "Objectifs enregistrés",
       "subtitle": "Suivez les objectifs d'articulation et de langage ; contribuez à l'IEP.",
-      "title": "Objectifs thérapeutiques · {name}"
+      "title": "Objectifs thérapeutiques · {name}",
+      "titleGeneric": "Objectifs thérapeutiques",
+      "noClient": "Aucun client sélectionné",
+      "noClientBody": "Choisissez un client dans votre portefeuille pour consulter et mettre à jour ses objectifs thérapeutiques."
     },
     "home": {
       "allSessions": "Toutes les séances",
@@ -8543,7 +8725,11 @@
       "prep": "Préparation",
       "subtitle": "Séances thérapeutiques programmées et passées avec notes de séance.",
       "title": "Séances",
-      "upcoming": "À venir"
+      "upcoming": "À venir",
+      "notePlaceholder": "Notes de séance…",
+      "prepPlaceholder": "Notes de préparation pour cette séance…",
+      "noteSaved": "Note de séance enregistrée",
+      "noteError": "Nous n’avons pas pu enregistrer cette note. Veuillez réessayer."
     },
     "settings": {
       "billingBody": "Les clients financés par la circonscription sont facturés à celle-ci. Pour vos {count} clients privés (invités par un parent), gérez la facturation ici.",

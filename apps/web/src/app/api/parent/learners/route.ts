@@ -1,8 +1,8 @@
-import { and, arrayContains, eq, inArray } from "drizzle-orm";
+import { and, arrayContains, count, eq, inArray } from "drizzle-orm";
 import { authorize, fail, guard, ok } from "@/server/core/http";
 import { appendAudit } from "@/server/core/audit";
 import { getDb } from "@/server/db/client";
-import { learners, iepProfiles } from "@/server/db/schema";
+import { learners, iepProfiles, tenants } from "@/server/db/schema";
 import type { FunctioningLevel, Learner } from "@/lib/contracts/types";
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
@@ -188,6 +188,76 @@ async function provisionLearnerInIdentitySvc(
   };
 }
 
+/**
+ * Per-plan learner seat caps for the LOCAL insert path (F-31).
+ *
+ * When identity-svc is configured, the canonical seat/plan cap is enforced there
+ * (a 409 → "limit"). When it is NOT configured we still insert locally, so the
+ * SAME cap must be enforced here — otherwise a plan limit is silently bypassable
+ * by deploying without identity-svc. This mirrors identity-svc's semantics
+ * (services/identity-svc/src/routes/users.ts):
+ *   - a B2C family/parent-pay tenant is capped at 1 learner per guardian;
+ *   - other plans cap by the plan's seat allowance (null = unlimited, e.g.
+ *     enterprise/district contracts whose limit is governed elsewhere).
+ * `null` means "no fixed cap enforced locally".
+ */
+const PLAN_LEARNER_LIMITS: Record<string, number | null> = {
+  family: 1,
+  free: 1,
+  basic: 1,
+  parent_pay: 1,
+  pro: 3,
+  premium: 5,
+  school: null,
+  district: null,
+  enterprise: null,
+};
+
+/**
+ * Resolve the learner cap + current usage for the actor, mirroring identity-svc.
+ * Returns `{ limit, used }` where `limit === null` means uncapped locally.
+ * A family/parent tenant caps PER GUARDIAN; a seat-licensed tenant caps per
+ * tenant. When no tenant row exists (dev default), we treat the caller as a
+ * family/parent context and count their own learners — the safe, restrictive
+ * default that matches the consumer product.
+ */
+async function resolveLearnerCap(
+  db: Awaited<ReturnType<typeof getDb>>,
+  actor: { id: string; tenantId: string },
+): Promise<{ limit: number | null; used: number }> {
+  const [tenant] = await db
+    .select({ type: tenants.type, plan: tenants.plan })
+    .from(tenants)
+    .where(eq(tenants.id, actor.tenantId))
+    .limit(1);
+
+  const type = tenant?.type ?? "family";
+  const plan = tenant?.plan ?? "family";
+
+  // Family / consumer context: cap per guardian (B2C_PARENT_PAY parity).
+  if (type === "family") {
+    const limit = PLAN_LEARNER_LIMITS[plan] ?? PLAN_LEARNER_LIMITS.family ?? 1;
+    if (limit === null) return { limit: null, used: 0 };
+    const [{ value: used } = { value: 0 }] = await db
+      .select({ value: count() })
+      .from(learners)
+      .where(and(
+        eq(learners.tenantId, actor.tenantId),
+        arrayContains(learners.guardianIds, [actor.id]),
+      ));
+    return { limit, used: Number(used) };
+  }
+
+  // Seat-licensed (school/district/enterprise): cap per tenant by plan.
+  const limit = plan in PLAN_LEARNER_LIMITS ? PLAN_LEARNER_LIMITS[plan] : null;
+  if (limit === null) return { limit: null, used: 0 };
+  const [{ value: used } = { value: 0 }] = await db
+    .select({ value: count() })
+    .from(learners)
+    .where(eq(learners.tenantId, actor.tenantId));
+  return { limit, used: Number(used) };
+}
+
 /** GET /api/parent/learners - signed-in parent's scoped learner roster. */
 export async function GET() {
   return guard(async () => {
@@ -272,6 +342,19 @@ export async function POST(req: Request) {
         })
         .onConflictDoNothing();
       return ok(provisioned);
+    }
+
+    // F-31: enforce the plan/seat cap on the LOCAL insert path too. Without
+    // identity-svc there is no upstream 409, so this is the only place the cap
+    // is applied — mirror the identity-svc LEARNER_LIMIT behavior (409) so a
+    // plan limit holds regardless of topology.
+    const cap = await resolveLearnerCap(db, auth.actor);
+    if (cap.limit !== null && cap.used >= cap.limit) {
+      return fail(
+        "LEARNER_LIMIT",
+        "Your plan’s learner limit has been reached. Upgrade to add more.",
+        409,
+      );
     }
 
     const [row] = await db

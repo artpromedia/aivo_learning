@@ -2,7 +2,7 @@ import * as React from "react";
 import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { Learner, Notification } from "@mobile/shared";
+import type { Learner, Notification, MasteryMap, IEP, Session, Report } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
@@ -26,11 +26,31 @@ export function ParentNotifications() {
   const learner = learners.data?.[0];
   const recs = useData<Recommendation[]>(() => (learner ? api.listRecommendations(learner.id) : present<Recommendation[]>([])), [learner?.id], []);
   const notifications = useData<Notification[]>(() => api.listNotifications(), [], []);
+  const learnerId = learner?.id ?? "";
+  // Web parity (caregiver notifications delegate to the shared caregiver surface,
+  // which reads mastery, homework, IEP goals, sessions, reports and notification
+  // preferences for the active learner). Mirror the same reads and surface a
+  // compact learner-context strip so mobile and web load the same data.
+  const mastery = useData<MasteryMap | undefined>(() => (learnerId ? api.getMasteryMap(learnerId) : present<MasteryMap | undefined>(undefined)), [learnerId], undefined as never);
+  const homework = useData<any[]>(() => (learnerId ? (api.listHomework(learnerId) as any) : present<any[]>([])), [learnerId], []);
+  const iep = useData<IEP | undefined>(() => (learnerId ? api.getIEPForLearner(learnerId) : present<IEP | undefined>(undefined)), [learnerId], undefined as never);
+  const sessions = useData<Session[]>(() => (learnerId ? api.listSessions(learnerId) : present<Session[]>([])), [learnerId], []);
+  const reports = useData<Report[]>(() => (learnerId ? api.listReports(learnerId) : present<Report[]>([])), [learnerId], []);
+  const prefs = useData<any>(() => (parentId ? (api.getNotificationPreferences(parentId) as any) : present<any>(undefined)), [parentId], undefined as never);
+  const contextBits = [
+    (mastery.data as any)?.overallPct != null ? `${(mastery.data as any).overallPct}% mastery` : null,
+    homework.data?.length ? `${homework.data.length} homework` : null,
+    (iep.data as any)?.goals?.length ? `${(iep.data as any).goals.length} goals` : null,
+    sessions.data?.length ? `${sessions.data.length} sessions` : null,
+    reports.data?.length ? `${reports.data.length} reports` : null,
+    ((prefs.data as any)?.channels?.push ?? (prefs.data as any)?.push) ? "push on" : null,
+  ].filter(Boolean);
 
   return (
     <View>
       <Text style={s.title}>Notifications</Text>
       <Text style={s.sub}>{learner ? `Recommendations and team updates for ${learner.firstName}.` : "Recommendations and team updates."}</Text>
+      {contextBits.length ? <Text style={s.strip}>{contextBits.join(" · ")}</Text> : null}
       <Text style={s.section}>Recommendations</Text>
       <DataState<Recommendation[]> r={recs} isEmpty={(d) => !d || d.length === 0}>
         {(list) => <View style={{ gap: 12 }}>{list.map((rec) => <RecCard key={rec.id} rec={rec} />)}</View>}
@@ -124,6 +144,7 @@ function RecCard({ rec }: { rec: Recommendation }) {
 const s = StyleSheet.create({
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
   sub: { fontSize: 13.5, color: C.muted, marginBottom: 14, lineHeight: 19 },
+  strip: { fontSize: 12.5, color: C.primary, fontWeight: "700", marginTop: -8, marginBottom: 14 },
   section: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16, color: C.ink, marginBottom: 10 },
   notifRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   rowTitle: { fontWeight: "800", color: C.ink, fontSize: 14 },

@@ -60,7 +60,10 @@
       "sessionTimeoutBody": "Pela segurança da sua família, entre novamente.",
       "signBackIn": "Entrar novamente",
       "savedToast": "Salvo — suas alterações estão ativas.",
-      "downloadToast": "Preparando o seu download…"
+      "downloadToast": "Preparando o seu download…",
+      "errorToast": "Algo deu errado",
+      "saveFailedToast": "Não foi possível salvar as configurações",
+      "invalidCodeToast": "Código inválido — tente novamente"
     },
     "billing": {
       "paymentFailedBody": "Tentaremos novamente em 3 dias. Atualize seu cartão para manter a aprendizagem de {learner} sem interrupções.",
@@ -244,7 +247,7 @@
       "useOrgTitle": "Use a conta do seu distrito"
     },
     "shell": {
-      "openDesignSystem": "Design system",
+      "openDesignSystem": "Sistema de design",
       "signedInAs": "Conectado como {name}",
       "signOut": "Sair"
     }
@@ -973,6 +976,16 @@
       },
       "title": "Superfícies de trabalho",
       "tryAgain": "— quase lá, tente novamente"
+    },
+    "settings": {
+      "title": "Configurações",
+      "subtitle": "Os dados da sua conta são salvos por meio do serviço de identidade.",
+      "emailNotConfigured": "E-mail não configurado",
+      "name": "Nome",
+      "email": "E-mail",
+      "save": "Salvar",
+      "savedToast": "Salvo",
+      "saveFailedToast": "Não foi possível salvar as configurações"
     }
   },
   "parent": {
@@ -1157,7 +1170,7 @@
         "graded": "Avaliado",
         "inProgress": "Em andamento",
         "ready": "Pronto",
-        "status": "Status",
+        "status": "Situação",
         "subject": "Matéria",
         "subtitle": "As notas refletem o domínio, não a classificação — pontos de partida que a AIVO usa para planejar.",
         "title": "Boletim"
@@ -1329,7 +1342,9 @@
       "subtitle": "Sugestões da AIVO para {learner} — você decide o que aceitar. Além de atualizações da sua equipe.",
       "title": "Notificações",
       "toReview": "{count} para revisar",
-      "undo": "Desfazer"
+      "undo": "Desfazer",
+      "unread": "Não lidas",
+      "markRead": "Marcar como lida: {text}"
     },
     "privacy": {
       "active": "ativo",
@@ -1411,7 +1426,15 @@
       "filters": {
         "allTypes": "Todos os tipos de relatório",
         "last90": "Últimos 90 dias",
-        "search": "Pesquisar relatórios…"
+        "search": "Pesquisar relatórios…",
+        "typeLabel": "Filtrar por tipo de relatório",
+        "dateLabel": "Filtrar por período",
+        "range": {
+          "30": "Últimos 30 dias",
+          "90": "Últimos 90 dias",
+          "365": "Últimos 12 meses",
+          "all": "Todo o período"
+        }
       },
       "generated": "Gerado",
       "kpis": {
@@ -1458,7 +1481,9 @@
       "title": "Relatórios",
       "trustBody": "Todos os números são lidos de dados reais de aprendizagem e alinhados às metas de IEP de {learner} — pontos de partida para o planejamento, nunca notas.",
       "trustTitle": "Relatórios em que você pode confiar",
-      "view": "Visualizar"
+      "view": "Visualizar",
+      "noMatches": "Nenhum relatório corresponde aos seus filtros",
+      "noMatchesBody": "Tente outro tipo de relatório, período ou termo de busca."
     },
     "resources": {
       "categories": {
@@ -1743,7 +1768,7 @@
         "colAmount": "Valor",
         "colDate": "Data",
         "colDesc": "Descrição",
-        "colStatus": "Status",
+        "colStatus": "Situação",
         "confirmCancel": "Confirmar cancelamento",
         "current": "Atual",
         "currentPlanBtn": "Plano atual",
@@ -5518,7 +5543,31 @@
         "provRowField": "Campo",
         "provRowMessage": "Mensagem",
         "provLevelWarning": "Aviso",
-        "provLevelError": "Erro"
+        "provLevelError": "Erro",
+        "usageRequestSeats": "Solicitar mais licenças",
+        "usageRequestSeatsSub": "Peça à equipe de faturamento para aumentar a alocação de usuários contratada. Notificaremos sua equipe de conta e acompanharemos a solicitação aqui.",
+        "usageRequestedSeatsLabel": "Novo total de licenças de usuário",
+        "usageRequestJustificationLabel": "Motivo (opcional)",
+        "usageRequestJustificationPlaceholder": "ex.: integrando duas novas escolas no próximo período",
+        "usageRequestSubmit": "Enviar solicitação",
+        "usageRequestSubmitting": "Enviando…",
+        "usageRequestSuccess": "Solicitação enviada. Sua equipe de conta foi notificada.",
+        "usageRequestMustExceed": "O número de licenças solicitadas deve ser maior que sua alocação atual ({current}).",
+        "usageRequestError": "Não foi possível enviar sua solicitação. Tente novamente.",
+        "usageRequestsHeading": "Solicitações de licenças recentes",
+        "usageRequestRow": "{requested} licenças (antes {current})",
+        "usageRequestStatusPending": "Pendente",
+        "usageRequestStatusApproved": "Aprovada",
+        "usageRequestStatusDenied": "Recusada",
+        "settingsEdit": "Editar",
+        "settingsSave": "Salvar alterações",
+        "settingsSaving": "Salvando…",
+        "settingsCancel": "Cancelar",
+        "settingsSaved": "Salvo",
+        "settingsSaveError": "Não foi possível salvar. Tente novamente.",
+        "settingsBrandingDisplayNamePlaceholder": "ex.: Westside Unified",
+        "settingsAddFeature": "Adicionar substituição de recurso",
+        "settingsFeatureKeyPlaceholder": "chave do recurso (ex.: advancedAnalytics)"
       },
       "activity": [
         {
@@ -5681,7 +5730,7 @@
       "school": "Escola",
       "scope": "Escopo",
       "seats": "Licenças",
-      "status": "Status",
+      "status": "Situação",
       "teacher": "Professor",
       "tenant": "Locatário",
       "therapists": "Terapeutas",
@@ -5706,7 +5755,7 @@
         "colAction": "Ação",
         "colAssigned": "Atribuído",
         "colDevice": "Dispositivo",
-        "colStatus": "Status",
+        "colStatus": "Situação",
         "manage": "Gerenciar"
       },
       "ota": {
@@ -5765,7 +5814,7 @@
       "started": "Agora visualizando como {name}",
       "startedCol": "Iniciada",
       "starting": "Iniciando a sessão…",
-      "statusCol": "Status",
+      "statusCol": "Situação",
       "sub": "Todas as sessões de personificação na plataforma — quem agiu em nome de quem, por quê e por quanto tempo.",
       "subject": "Agiu como",
       "tenant": "Locatário",
@@ -6106,7 +6155,7 @@
         "spedAcknowledgmentsRecentTitle": "Autorizações recentes",
         "spedAcknowledgmentsRevoked": "{count, plural, one {# revogada} other {# revogadas}}",
         "spedAcknowledgmentsRevokedAt": "Revogada em {date}",
-        "spedAcknowledgmentsStatusCol": "Status",
+        "spedAcknowledgmentsStatusCol": "Situação",
         "spedAcknowledgmentsSub": "Registros de consentimento dos estudantes da sua escola. Ativas vs. revogadas nas {limit} linhas mais recentes; histograma por tipo abaixo.",
         "spedAcknowledgmentsTitle": "Autorizações dos responsáveis",
         "spedAcknowledgmentsTypeCol": "Tipo",
@@ -6149,7 +6198,7 @@
         "spedReviewsEmpty": "Nenhuma revisão prevista para os próximos 4 meses.",
         "spedReviewsLearnerCol": "Estudante",
         "spedReviewsOverdue": "Atrasada em {days, plural, one {# dia} other {# dias}}",
-        "spedReviewsStatusCol": "Status",
+        "spedReviewsStatusCol": "Situação",
         "spedReviewsSub": "Revisões anuais previstas para os próximos 4 meses ou já atrasadas, das mais próximas às mais distantes. A visão de IEP por estudante traz o cronograma completo.",
         "spedReviewsTitle": "Próximas revisões de IEP",
         "spedScopeViewing": "Visualizando",
@@ -6159,7 +6208,7 @@
         "staffSub": "Professores ativos na sua escola e convites pendentes.",
         "staffTitle": "Equipe e professores",
         "startOver": "Recomeçar",
-        "statusCol": "Status",
+        "statusCol": "Situação",
         "summaryTitle": "Resumo da validação",
         "supportCategoriesSub": "Detalhamento das necessidades de apoio declaradas entre todos os estudantes.",
         "supportCategoriesTitle": "Categorias de apoio",
@@ -6231,7 +6280,7 @@
       "errorTitle": "Não foi possível carregar os tenants",
       "search": "Pesquisar tenants…",
       "sub": "Todos os distritos, escolas e famílias na AIVO.",
-      "title": "Tenants"
+      "title": "Locatários"
     },
     "users": {
       "allUsers": "Todos os usuários (tenants)",
@@ -7767,7 +7816,7 @@
         "colLevel": "Nível func.",
         "colMastery": "Domínio",
         "colRecs": "Recomendações pendentes",
-        "colTenant": "Tenant",
+        "colTenant": "Locatário",
         "empty": "Nenhum clone de estudante ainda.",
         "pending": "{count} pendente(s)",
         "search": "Pesquisar clones por estudante, tenant, status…",
@@ -8092,7 +8141,7 @@
       "colLesson": "Lição",
       "colLevel": "Nível",
       "colStandard": "Padrão",
-      "colStatus": "Status",
+      "colStatus": "Situação",
       "colTutor": "Tutor · disciplina",
       "newLesson": "Nova lição",
       "search": "Pesquisar lições, padrões, tutores…"
@@ -8167,7 +8216,10 @@
       "stateNote": "Tempo estendido (1,5×), ambiente de pequeno grupo e texto para fala estão aprovados para a avaliação estadual. A leitura em voz alta de trechos de leitura não é permitida pela política estadual.",
       "stateTitle": "Acomodações para a avaliação estadual",
       "subtitle": "Altere como {name} acessa o conteúdo — não o que aprende. Aplicado em tempo real ao Brain Clone dele.",
-      "title": "Acomodações"
+      "title": "Acomodações",
+      "add": "Adicionar adaptação",
+      "addDetail": "Adicionado pelo professor",
+      "placeholder": "Adicionar uma adaptação…"
     },
     "agreedDone": "A equipe concordou — a meta-alvo e os níveis atuais foram atualizados e registrados na trilha de auditoria.",
     "amend": "Alterar IEP",
@@ -8205,7 +8257,9 @@
       "target": "Meta",
       "title": "Metas e objetivos anuais",
       "toMastery": "para o domínio",
-      "viewObjectives": "Ver objetivos ({n})"
+      "viewObjectives": "Ver objetivos ({n})",
+      "addSuggested": "Adicionar meta sugerida",
+      "logNote": "Observação (opcional)"
     },
     "iepSuffix": "IEP",
     "ingestion": {
@@ -8328,7 +8382,12 @@
       "request": "Solicitar assinatura",
       "requested": "Solicitada",
       "signed": "Assinada",
-      "title": "Consentimento e assinaturas"
+      "title": "Consentimento e assinaturas",
+      "captureTitle": "Assinar o IEP",
+      "captureBody": "Digite seu nome legal completo para assinar. Sua assinatura, nome e um carimbo de data e hora são registrados no log de auditoria.",
+      "typedNamePlaceholder": "Digite seu nome legal completo",
+      "consent": "Concordo com este IEP como membro autorizado da equipe.",
+      "sign": "Assinar"
     },
     "states": {
       "denyBody": "Você não tem acesso ao IEP deste aluno ou não há IEP registrado. Peça ao coordenador de caso para incluí-lo na equipe.",
@@ -8352,9 +8411,128 @@
       "logged": "Progresso registrado",
       "pwnGenerated": "Aviso Prévio por Escrito gerado",
       "scheduled": "Agendamento de reunião aberto",
-      "sigRequested": "Assinatura solicitada"
+      "sigRequested": "Assinatura solicitada",
+      "accomAdded": "Adaptação adicionada",
+      "accomToggled": "Adaptação atualizada",
+      "plaafpSaved": "Níveis atuais atualizados",
+      "promoted": "IEP promovido para ativo",
+      "saveError": "Não foi possível salvar essa alteração. Tente novamente."
     },
-    "viewFull": "Ver IEP completo"
+    "viewFull": "Ver IEP completo",
+    "statusBadge": {
+      "active": "Ativo · {year}",
+      "draft": "Rascunho · {year}",
+      "archived": "Arquivado · {year}"
+    },
+    "promote": "Promover para ativo",
+    "promoted": "O IEP está ativo agora",
+    "create": {
+      "cta": "Criar IEP do zero",
+      "authorCta": "Elaborar um IEP para este aluno",
+      "title": "Criar um IEP",
+      "subtitle": "Elabore um novo IEP do zero. Ele é salvo como rascunho e entra no fluxo de acordo da equipe e assinatura — nada é ativado automaticamente.",
+      "back": "Voltar",
+      "next": "Avançar",
+      "saveDraft": "Salvar rascunho",
+      "submit": "Criar rascunho de IEP",
+      "denied": "A elaboração de um IEP é exclusiva da equipe.",
+      "steps": {
+        "learner": "Selecionar aluno",
+        "levels": "Níveis atuais",
+        "goals": "Metas",
+        "accom": "Adaptações",
+        "services": "Serviços",
+        "staff": "Equipe responsável",
+        "review": "Revisar datas",
+        "submit": "Revisar e enviar"
+      },
+      "learner": {
+        "title": "Para qual aluno é este IEP?",
+        "hasIep": "Tem um IEP",
+        "hasDraft": "Rascunho em andamento",
+        "empty": "Nenhum aluno disponível na sua lista de atendimento."
+      },
+      "levels": {
+        "title": "Níveis atuais (PLAAFP)",
+        "hint": "Descreva o desempenho atual em cada área. Adicione pelo menos uma área.",
+        "area": "Área",
+        "areaPlaceholder": "ex.: Leitura",
+        "text": "Descrição",
+        "textPlaceholder": "Desempenho atual, pontos fortes, necessidades…",
+        "add": "Adicionar área",
+        "remove": "Remover"
+      },
+      "goals": {
+        "title": "Metas anuais",
+        "hint": "Adicione metas anuais mensuráveis. Pelo menos uma é obrigatória.",
+        "domain": "Domínio",
+        "standard": "Padrão",
+        "text": "Enunciado da meta",
+        "textPlaceholder": "Até {date}, o aluno irá…",
+        "baseline": "Linha de base",
+        "target": "Meta",
+        "measure": "Medida",
+        "add": "Adicionar meta",
+        "remove": "Remover"
+      },
+      "accom": {
+        "title": "Adaptações e modificações",
+        "hint": "Opcional. Adicione os apoios de que o aluno precisa.",
+        "name": "Nome",
+        "detail": "Detalhe",
+        "kind": "Tipo",
+        "kindAccommodation": "Adaptação",
+        "kindModification": "Modificação",
+        "add": "Adicionar",
+        "remove": "Remover"
+      },
+      "services": {
+        "title": "Serviços",
+        "hint": "Opcional. Adicione serviços de educação especial e relacionados.",
+        "name": "Serviço",
+        "freq": "Frequência",
+        "setting": "Ambiente",
+        "provider": "Prestador",
+        "minutes": "Minutos / semana",
+        "add": "Adicionar serviço",
+        "remove": "Remover"
+      },
+      "staff": {
+        "title": "Equipe responsável e signatários",
+        "hint": "Escolha os membros da equipe que devem assinar este IEP.",
+        "role": "Função",
+        "required": "Signatário obrigatório",
+        "add": "Adicionar signatário",
+        "remove": "Remover",
+        "empty": "Nenhum membro da equipe cadastrado."
+      },
+      "dates": {
+        "title": "Datas de elegibilidade e revisão",
+        "schoolYear": "Ano letivo",
+        "reviewDate": "Data da revisão anual",
+        "reevalDue": "Reavaliação prevista para",
+        "eligibilityPrimary": "Elegibilidade primária",
+        "eligibilitySecondary": "Elegibilidade secundária",
+        "signLangs": "Idiomas de assinatura"
+      },
+      "review": {
+        "title": "Revisar e enviar",
+        "learner": "Aluno",
+        "eligibility": "Elegibilidade",
+        "counts": "{levels} níveis atuais · {goals} metas · {accom} adaptações · {services} serviços · {signers} signatários",
+        "note": "Isto cria um IEP em RASCUNHO. Promova-o para ativo na página do IEP assim que a equipe concordar e as assinaturas obrigatórias forem coletadas."
+      },
+      "errors": {
+        "learnerRequired": "Selecione um aluno primeiro.",
+        "eligibilityRequired": "Informe a elegibilidade primária.",
+        "goalRequired": "Adicione pelo menos uma meta.",
+        "create": "Não foi possível criar o rascunho. Verifique os campos obrigatórios e tente novamente."
+      },
+      "toast": {
+        "created": "Rascunho de IEP criado",
+        "saved": "Rascunho salvo"
+      }
+    }
   },
   "integrations": {
     "back": "Administração do distrito",
@@ -8469,7 +8647,8 @@
       "goals": "{count, plural, one {# meta} other {# metas}}",
       "open": "Abrir",
       "subtitle": "{count} clientes · {district} financiados pelo distrito, {private} particulares",
-      "title": "Caseload"
+      "title": "Lista de atendimento",
+      "subtitleLoading": "Sua lista de atendimentos terapêuticos."
     },
     "goals": {
       "contribute": "Contribuir para o IEP",
@@ -8479,7 +8658,10 @@
       "save": "Salvar",
       "savedToast": "Metas salvas",
       "subtitle": "Acompanhe metas de articulação e linguagem; contribua para o IEP.",
-      "title": "Metas de terapia · {name}"
+      "title": "Metas de terapia · {name}",
+      "titleGeneric": "Metas terapêuticas",
+      "noClient": "Nenhum cliente selecionado",
+      "noClientBody": "Escolha um cliente da sua lista de atendimentos para ver e atualizar as metas terapêuticas dele."
     },
     "home": {
       "allSessions": "Todas as sessões",
@@ -8502,7 +8684,7 @@
     "mixedBody": "Alguns clientes são financiados pelo distrito, outros são particulares (convidados pelo responsável). O faturamento aparece apenas para clientes particulares.",
     "mixedTitle": "Caseload misto",
     "nav": {
-      "clients": "Caseload",
+      "clients": "Lista de atendimento",
       "goals": "Metas de terapia",
       "home": "Início",
       "messages": "Mensagens",
@@ -8543,7 +8725,11 @@
       "prep": "Preparação",
       "subtitle": "Sessões de terapia agendadas e anteriores com notas de sessão.",
       "title": "Sessões",
-      "upcoming": "Próximas"
+      "upcoming": "Próximas",
+      "notePlaceholder": "Notas da sessão…",
+      "prepPlaceholder": "Notas de preparação para esta sessão…",
+      "noteSaved": "Nota da sessão salva",
+      "noteError": "Não foi possível salvar essa nota. Tente novamente."
     },
     "settings": {
       "billingBody": "Clientes financiados pelo distrito são faturados ao distrito. Para seus {count} clientes particulares (convidados pelo responsável), gerencie o faturamento aqui.",
@@ -8634,7 +8820,7 @@
     "transparencyTitle": "Transparência do modelo",
     "trustCenterBody": "Relatório SOC 2 Type II, resumo do teste de penetração, lista de subprocessadores, DPA e garantias de residência de dados — disponíveis a distritos sob NDA.",
     "trustCenterCta": "Abrir Trust Center",
-    "trustCenterTitle": "Trust Center",
+    "trustCenterTitle": "Central de Confiança",
     "verify": {
       "broken": "Adulteração detectada na entrada nº {seq}.",
       "cta": "Verificar cadeia",

@@ -97,9 +97,6 @@ const ALLOW_FILE_SUFFIXES = [
   "services/billing-svc/src/routes/schemas.ts",
   // Wire adapter pure mappers — no I/O.
   "apps/web/src/lib/api/wire/billing.ts",
-  // Fixture shapes used as fallbacks when BILLING_SVC_URL is unset; the
-  // BFF layer's `viaService(...)` is the call path — not a defect by itself.
-  "apps/web/src/lib/api/fixtures.ts",
   // Entitlements package source — defines the gating API; the AUDIT is
   // checking that protected routes call into it, not the package itself.
   "packages/billing-entitlements/src/index.ts",

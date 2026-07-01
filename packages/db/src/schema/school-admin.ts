@@ -91,7 +91,46 @@ export const learnerImportRecords = pgTable(
   (t) => [uniqueIndex("idx_learner_import_records_unique").on(t.schoolId, t.externalId)],
 );
 
+/**
+ * Real, promoted learners for the school-admin domain.
+ *
+ * Bulk import is a two-phase pipeline: validated CSV rows first land in the
+ * `learner_import_records` STAGING table, then a transactional promotion step
+ * creates a real learner here (one per staged row) that the console counts and
+ * manages. Keeping this distinct from staging means an import can be validated
+ * / re-run idempotently without prematurely materializing roster members, and
+ * a promotion can partially fail (per-row) without corrupting the staging set.
+ *
+ * `school_id` mirrors the staging table (opaque externally supplied varchar).
+ * `import_external_id` is the source row's external id — the promotion is
+ * idempotent on (school_id, import_external_id) so re-promoting the same import
+ * updates the existing learner in place rather than duplicating the roster.
+ */
+export const schoolLearners = pgTable(
+  "school_learners",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    schoolId: varchar("school_id", { length: 255 }).notNull(),
+    importExternalId: varchar("import_external_id", { length: 255 }).notNull(),
+    firstName: varchar("first_name", { length: 255 }).notNull(),
+    lastName: varchar("last_name", { length: 255 }).notNull().default(""),
+    grade: varchar("grade", { length: 32 }),
+    dob: varchar("dob", { length: 32 }),
+    parentEmail: varchar("parent_email", { length: 255 }),
+    languagePref: varchar("language_pref", { length: 32 }),
+    iepFlag: text("iep_flag"),
+    data: jsonb("data").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("idx_school_learners_unique").on(t.schoolId, t.importExternalId),
+    index("idx_school_learners_school").on(t.schoolId),
+  ],
+);
+
 export type AdminClassroomRow = typeof adminClassrooms.$inferSelect;
 export type AdminNotificationPrefRow = typeof adminNotificationPrefs.$inferSelect;
 export type LearnerImportJobRow = typeof learnerImportJobs.$inferSelect;
 export type LearnerImportRecordRow = typeof learnerImportRecords.$inferSelect;
+export type SchoolLearnerRow = typeof schoolLearners.$inferSelect;

@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { requireConsole, mayManage } from "@/lib/auth/console";
-import { PageHeader, Button } from "@/components/primitives";
+import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { getImpersonationSessions } from "@/lib/platform-api/server";
 import { ImpersonationClient } from "./ImpersonationClient";
@@ -24,7 +25,21 @@ export default async function ImpersonationPage() {
       <PageHeader
         title="Impersonation"
         subtitle="Step-up gated. Every session is audited."
-        actions={canManage ? <Button>Start session</Button> : <ReadOnlyPill />}
+        actions={
+          canManage ? (
+            // Starting a session requires choosing a subject (tenant or learner);
+            // the audited, step-up-gated start flow lives in the Tenants / Learners
+            // drawers. Route the admin there instead of shipping an inert button.
+            <Link
+              href="/platform/tenants"
+              className="inline-flex items-center justify-center rounded-xl bg-aivo-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-aivo-primary-dark hover:shadow-purple focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
+            >
+              Start session
+            </Link>
+          ) : (
+            <ReadOnlyPill />
+          )
+        }
       />
       <StatStrip
         items={[

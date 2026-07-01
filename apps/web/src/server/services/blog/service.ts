@@ -4,10 +4,10 @@
  * Public reads (no actor) power the /blog surfaces; admin writes are tenant-scoped and audited.
  * Slugs are unique per tenant; publishing stamps publishedAt once.
  */
-import { and, desc, eq, ne } from "drizzle-orm";
+import { and, desc, eq, ne, type SQL } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
-import type { Actor } from "../../core/rbac";
+import { type Actor, DEFAULT_TENANT_ID } from "../../core/rbac";
 import { appendAudit } from "../../core/audit";
 
 export type BlogStatus = "draft" | "published";
@@ -44,14 +44,44 @@ async function uniqueSlug(db: Db, tenantId: string, base: string, excludeId?: st
 
 /* ---------------- public reads ---------------- */
 
+/**
+ * The tenant whose published posts power the PUBLIC /blog surfaces.
+ *
+ * Public reads must NOT leak arbitrary tenants' posts — a district admin's
+ * internal draft-turned-published post is not marketing content. We scope the
+ * public listing to a single content tenant:
+ *   - `AIVO_CONTENT_TENANT_ID` when an operator has provisioned a real content
+ *     tenant (production).
+ *   - otherwise the demo tenant (`DEFAULT_TENANT_ID`), which is where the dev
+ *     seed writes the starter posts.
+ *
+ * In production the demo tenant is never seeded (see `shouldSeedDemo`), so a
+ * fresh prod DB with no `AIVO_CONTENT_TENANT_ID` shows no posts at all — no
+ * demo content leaks.
+ */
+export function publicContentTenantId(): string {
+  const configured = process.env.AIVO_CONTENT_TENANT_ID?.trim();
+  if (configured) return configured;
+  return DEFAULT_TENANT_ID;
+}
+
+/** Scope predicate shared by the public listing + single-post read. */
+function publicPostScope(extra?: SQL): SQL | undefined {
+  return and(
+    eq(s.blogPosts.tenantId, publicContentTenantId()),
+    eq(s.blogPosts.status, "published"),
+    ...(extra ? [extra] : []),
+  );
+}
+
 export async function listPublishedPosts(db: Db): Promise<s.BlogPostRow[]> {
-  return db.select().from(s.blogPosts).where(eq(s.blogPosts.status, "published"))
+  return db.select().from(s.blogPosts).where(publicPostScope())
     .orderBy(desc(s.blogPosts.publishedAt), desc(s.blogPosts.createdAt));
 }
 
 export async function getPublishedPost(db: Db, slug: string): Promise<s.BlogPostRow | null> {
   const rows = await db.select().from(s.blogPosts)
-    .where(and(eq(s.blogPosts.slug, slug), eq(s.blogPosts.status, "published"))).limit(1);
+    .where(publicPostScope(eq(s.blogPosts.slug, slug))).limit(1);
   return rows[0] ?? null;
 }
 

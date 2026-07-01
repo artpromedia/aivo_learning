@@ -60,7 +60,10 @@
       "sessionTimeoutBody": "ご家族の安全のため、もう一度サインインしてください。",
       "signBackIn": "再度サインイン",
       "savedToast": "保存しました——変更が反映されています。",
-      "downloadToast": "ダウンロードを準備中…"
+      "downloadToast": "ダウンロードを準備中…",
+      "errorToast": "問題が発生しました",
+      "saveFailedToast": "設定を保存できませんでした",
+      "invalidCodeToast": "無効なコードです——もう一度お試しください"
     },
     "billing": {
       "paymentFailedBody": "3日後に再試行します。{learner}さんの学習を途切れさせないよう、カード情報を更新してください。",
@@ -973,6 +976,16 @@
       },
       "title": "作業スペース",
       "tryAgain": "— もう少し、もう一度試してみて"
+    },
+    "settings": {
+      "title": "設定",
+      "subtitle": "アカウント情報はアイデンティティサービスを通じて保存されます。",
+      "emailNotConfigured": "メールアドレスが設定されていません",
+      "name": "名前",
+      "email": "メールアドレス",
+      "save": "保存",
+      "savedToast": "保存しました",
+      "saveFailedToast": "設定を保存できませんでした"
     }
   },
   "parent": {
@@ -1329,7 +1342,9 @@
       "subtitle": "{learner}さんへのAIVOの提案 — 受け入れるかどうかはあなたが決めます。さらにチームからの更新もご覧いただけます。",
       "title": "通知",
       "toReview": "確認待ち{count}件",
-      "undo": "元に戻す"
+      "undo": "元に戻す",
+      "unread": "未読",
+      "markRead": "既読にする: {text}"
     },
     "privacy": {
       "active": "有効",
@@ -1411,7 +1426,15 @@
       "filters": {
         "allTypes": "すべてのレポートタイプ",
         "last90": "過去90日間",
-        "search": "レポートを検索…"
+        "search": "レポートを検索…",
+        "typeLabel": "レポートの種類で絞り込む",
+        "dateLabel": "期間で絞り込む",
+        "range": {
+          "30": "過去30日間",
+          "90": "過去90日間",
+          "365": "過去12か月間",
+          "all": "全期間"
+        }
       },
       "generated": "生成済み",
       "kpis": {
@@ -1458,7 +1481,9 @@
       "title": "レポート",
       "trustBody": "すべての数値は実際の学習データから読み取られ、{learner}さんのIEP目標に沿っています — 計画の出発点であり、成績ではありません。",
       "trustTitle": "信頼できるレポート",
-      "view": "表示"
+      "view": "表示",
+      "noMatches": "フィルターに一致するレポートはありません",
+      "noMatchesBody": "別のレポートの種類、期間、または検索語をお試しください。"
     },
     "resources": {
       "categories": {
@@ -5518,7 +5543,31 @@
         "provRowField": "フィールド",
         "provRowMessage": "メッセージ",
         "provLevelWarning": "警告",
-        "provLevelError": "エラー"
+        "provLevelError": "エラー",
+        "usageRequestSeats": "シートの追加を申請",
+        "usageRequestSeatsSub": "契約中のユーザー割り当ての引き上げを請求担当にご依頼ください。担当のアカウントチームに通知し、申請状況をこちらで管理します。",
+        "usageRequestedSeatsLabel": "新しいユーザーシートの合計数",
+        "usageRequestJustificationLabel": "理由（任意）",
+        "usageRequestJustificationPlaceholder": "例：来学期に新しい学校を2校導入予定",
+        "usageRequestSubmit": "申請を送信",
+        "usageRequestSubmitting": "送信中…",
+        "usageRequestSuccess": "申請を送信しました。担当のアカウントチームに通知されました。",
+        "usageRequestMustExceed": "申請するシート数は現在の割り当て（{current}）より多くする必要があります。",
+        "usageRequestError": "申請を送信できませんでした。もう一度お試しください。",
+        "usageRequestsHeading": "最近のシート申請",
+        "usageRequestRow": "{requested}シート（以前は{current}）",
+        "usageRequestStatusPending": "保留中",
+        "usageRequestStatusApproved": "承認済み",
+        "usageRequestStatusDenied": "却下",
+        "settingsEdit": "編集",
+        "settingsSave": "変更を保存",
+        "settingsSaving": "保存中…",
+        "settingsCancel": "キャンセル",
+        "settingsSaved": "保存しました",
+        "settingsSaveError": "保存できませんでした。もう一度お試しください。",
+        "settingsBrandingDisplayNamePlaceholder": "例：Westside Unified",
+        "settingsAddFeature": "機能オーバーライドを追加",
+        "settingsFeatureKeyPlaceholder": "機能キー（例：advancedAnalytics）"
       },
       "activity": [
         {
@@ -8113,7 +8162,7 @@
       "library": "ライブラリ",
       "review": "レビューキュー"
     },
-    "title": "Content Studio",
+    "title": "コンテンツスタジオ",
     "toast": {
       "created": "新しいレッスンを開始しました",
       "itemsGenerated": "レビュー用のドラフト問題を{count}件生成しました",
@@ -8167,7 +8216,10 @@
       "stateNote": "延長時間（1.5倍）、少人数グループでの実施、読み上げ機能が州の評価で承認されています。読解文の音読は州の方針により認められていません。",
       "stateTitle": "州統一テストの配慮事項",
       "subtitle": "{name}さんがコンテンツにアクセスする方法を変更します — 学ぶ内容は変わりません。Brain Cloneにリアルタイムで反映されます。",
-      "title": "配慮事項（アコモデーション）"
+      "title": "配慮事項（アコモデーション）",
+      "add": "配慮を追加",
+      "addDetail": "教師が追加",
+      "placeholder": "配慮を追加…"
     },
     "agreedDone": "チームが合意しました — 目標値と現在のレベルが更新され、監査証跡に記録されました。",
     "amend": "IEPを修正",
@@ -8205,7 +8257,9 @@
       "target": "目標値",
       "title": "年間目標と短期目標",
       "toMastery": "習得まで",
-      "viewObjectives": "短期目標を表示（{n}）"
+      "viewObjectives": "短期目標を表示（{n}）",
+      "addSuggested": "推奨される目標を追加",
+      "logNote": "メモ（任意）"
     },
     "iepSuffix": "IEP",
     "ingestion": {
@@ -8328,7 +8382,12 @@
       "request": "署名を依頼",
       "requested": "依頼済み",
       "signed": "署名済み",
-      "title": "同意と署名"
+      "title": "同意と署名",
+      "captureTitle": "IEP に署名",
+      "captureBody": "署名するには正式な氏名を入力してください。署名、氏名、タイムスタンプが監査ログに記録されます。",
+      "typedNamePlaceholder": "正式な氏名を入力",
+      "consent": "私はチームの権限を持つメンバーとして、この IEP に同意します。",
+      "sign": "署名"
     },
     "states": {
       "denyBody": "この学習者のIEPへのアクセス権がないか、IEPが登録されていません。ケースマネージャーにチームへの追加を依頼してください。",
@@ -8352,9 +8411,128 @@
       "logged": "進捗を記録しました",
       "pwnGenerated": "事前書面通知（PWN）を生成しました",
       "scheduled": "会議の予定設定を開きました",
-      "sigRequested": "署名を依頼しました"
+      "sigRequested": "署名を依頼しました",
+      "accomAdded": "配慮を追加しました",
+      "accomToggled": "配慮を更新しました",
+      "plaafpSaved": "現在の学力水準を更新しました",
+      "promoted": "IEP を有効にしました",
+      "saveError": "変更を保存できませんでした。もう一度お試しください。"
     },
-    "viewFull": "IEP全文を表示"
+    "viewFull": "IEP全文を表示",
+    "statusBadge": {
+      "active": "有効 · {year}",
+      "draft": "下書き · {year}",
+      "archived": "アーカイブ済み · {year}"
+    },
+    "promote": "有効にする",
+    "promoted": "IEP が有効になりました",
+    "create": {
+      "cta": "IEP を新規作成",
+      "authorCta": "この学習者向けに IEP を作成",
+      "title": "IEP を作成",
+      "subtitle": "新しい IEP を最初から作成します。下書きとして保存され、チーム合意と署名フローに進みます——自動的に有効になることはありません。",
+      "back": "戻る",
+      "next": "次へ",
+      "saveDraft": "下書きを保存",
+      "submit": "下書き IEP を作成",
+      "denied": "IEP の作成はスタッフ専用です。",
+      "steps": {
+        "learner": "学習者を選択",
+        "levels": "現在の学力水準",
+        "goals": "目標",
+        "accom": "配慮",
+        "services": "サービス",
+        "staff": "担当スタッフ",
+        "review": "見直し日",
+        "submit": "確認して送信"
+      },
+      "learner": {
+        "title": "この IEP はどの学習者向けですか？",
+        "hasIep": "IEP あり",
+        "hasDraft": "下書き作成中",
+        "empty": "担当ケースに利用可能な学習者がいません。"
+      },
+      "levels": {
+        "title": "現在の学力水準（PLAAFP）",
+        "hint": "各領域の現在のパフォーマンスを記述してください。少なくとも 1 つの領域を追加してください。",
+        "area": "領域",
+        "areaPlaceholder": "例：読解",
+        "text": "説明",
+        "textPlaceholder": "現在のパフォーマンス、強み、ニーズ…",
+        "add": "領域を追加",
+        "remove": "削除"
+      },
+      "goals": {
+        "title": "年間目標",
+        "hint": "測定可能な年間目標を追加してください。少なくとも 1 つ必要です。",
+        "domain": "分野",
+        "standard": "基準",
+        "text": "目標記述",
+        "textPlaceholder": "{date} までに、学習者は…",
+        "baseline": "ベースライン",
+        "target": "目標値",
+        "measure": "測定方法",
+        "add": "目標を追加",
+        "remove": "削除"
+      },
+      "accom": {
+        "title": "配慮と修正",
+        "hint": "任意。学習者が必要とするサポートを追加してください。",
+        "name": "名前",
+        "detail": "詳細",
+        "kind": "種類",
+        "kindAccommodation": "配慮",
+        "kindModification": "修正",
+        "add": "追加",
+        "remove": "削除"
+      },
+      "services": {
+        "title": "サービス",
+        "hint": "任意。特別支援教育および関連サービスを追加してください。",
+        "name": "サービス",
+        "freq": "頻度",
+        "setting": "実施場所",
+        "provider": "提供者",
+        "minutes": "週あたりの分数",
+        "add": "サービスを追加",
+        "remove": "削除"
+      },
+      "staff": {
+        "title": "担当スタッフと署名者",
+        "hint": "この IEP に署名する必要があるチームメンバーを選択してください。",
+        "role": "役割",
+        "required": "必須署名者",
+        "add": "署名者を追加",
+        "remove": "削除",
+        "empty": "登録されているスタッフがいません。"
+      },
+      "dates": {
+        "title": "適格性と見直し日",
+        "schoolYear": "学年度",
+        "reviewDate": "年次見直し日",
+        "reevalDue": "再評価期限",
+        "eligibilityPrimary": "主たる適格性",
+        "eligibilitySecondary": "副次的な適格性",
+        "signLangs": "署名言語"
+      },
+      "review": {
+        "title": "確認して送信",
+        "learner": "学習者",
+        "eligibility": "適格性",
+        "counts": "{levels} 件の現在の学力水準 · {goals} 件の目標 · {accom} 件の配慮 · {services} 件のサービス · {signers} 名の署名者",
+        "note": "これは下書き IEP を作成します。チームが合意し、必要な署名が取得されたら、IEP ページから有効にしてください。"
+      },
+      "errors": {
+        "learnerRequired": "先に学習者を選択してください。",
+        "eligibilityRequired": "主たる適格性を入力してください。",
+        "goalRequired": "少なくとも 1 つの目標を追加してください。",
+        "create": "下書きを作成できませんでした。必須項目を確認してもう一度お試しください。"
+      },
+      "toast": {
+        "created": "下書き IEP を作成しました",
+        "saved": "下書きを保存しました"
+      }
+    }
   },
   "integrations": {
     "back": "学区管理",
@@ -8469,7 +8647,8 @@
       "goals": "{count, plural, one {#件の目標} other {#件の目標}}",
       "open": "開く",
       "subtitle": "{count}人のクライアント · 地区負担{district}人、自費{private}人",
-      "title": "ケースロード"
+      "title": "ケースロード",
+      "subtitleLoading": "担当している療育ケースの一覧です。"
     },
     "goals": {
       "contribute": "IEPに貢献",
@@ -8479,7 +8658,10 @@
       "save": "保存",
       "savedToast": "目標を保存しました",
       "subtitle": "構音と言語の目標を追跡し、IEPに貢献します。",
-      "title": "セラピー目標 · {name}"
+      "title": "セラピー目標 · {name}",
+      "titleGeneric": "療育の目標",
+      "noClient": "クライアントが選択されていません",
+      "noClientBody": "担当ケースからクライアントを選択すると、療育の目標を確認・更新できます。"
     },
     "home": {
       "allSessions": "すべてのセッション",
@@ -8543,7 +8725,11 @@
       "prep": "準備",
       "subtitle": "予定済みおよび過去のセラピーセッションとセッションノート。",
       "title": "セッション",
-      "upcoming": "予定"
+      "upcoming": "予定",
+      "notePlaceholder": "セッションのメモ…",
+      "prepPlaceholder": "このセッションの準備メモ…",
+      "noteSaved": "セッションのメモを保存しました",
+      "noteError": "メモを保存できませんでした。もう一度お試しください。"
     },
     "settings": {
       "billingBody": "地区負担のクライアントは地区に請求されます。{count}人の自費（保護者が招待）クライアントについては、ここで請求を管理してください。",

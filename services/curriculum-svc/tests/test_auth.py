@@ -175,6 +175,26 @@ def test_production_with_service_token_boots(monkeypatch):
     auth.verify_auth_config_or_raise()  # must not raise
 
 
+def test_production_with_dev_fallback_service_token_fails_to_boot(monkeypatch):
+    # Setting the public dev fallback token in production must fail closed:
+    # otherwise the checked-in placeholder would authenticate in prod.
+    monkeypatch.setenv("NODE_ENV", "production")
+    monkeypatch.setenv("INTERNAL_SERVICE_TOKEN", "aivo-internal-dev-token")
+    monkeypatch.delenv("JWT_PUBLIC_KEY", raising=False)
+    with pytest.raises(RuntimeError):
+        auth.verify_auth_config_or_raise()
+
+
+def test_dev_fallback_token_rejected_over_http_in_production(monkeypatch):
+    # Even the request path must never accept the dev fallback token when
+    # running in production (no INTERNAL_SERVICE_TOKEN configured → sentinel).
+    monkeypatch.setenv("NODE_ENV", "production")
+    monkeypatch.delenv("INTERNAL_SERVICE_TOKEN", raising=False)
+    monkeypatch.delenv("JWT_PUBLIC_KEY", raising=False)
+    r = _get_protected(**{"X-Service-Token": "aivo-internal-dev-token"})
+    assert r.status_code == 401
+
+
 def test_production_with_jwt_key_boots(monkeypatch, rsa_keys):
     _, public_pem = rsa_keys
     monkeypatch.setenv("NODE_ENV", "production")

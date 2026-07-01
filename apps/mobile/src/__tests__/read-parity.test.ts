@@ -1,0 +1,111 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+
+/**
+ * F-18 mobile↔web READ parity. The strict parity audit
+ * (scripts/check-mobile-parity-strict.mjs) flags every web route that fetches an
+ * api.* read its mobile counterpart never calls (and vice-versa). These tests
+ * lock the fix in two ways:
+ *
+ *   1. Per-screen assertions that each mobile screen now performs the SAME
+ *      read(s) its web counterpart does (so the reads actually run and feed the
+ *      UI — no stubbed/omitted fetches).
+ *   2. An end-to-end run of the audit asserting ZERO P0/P1/P2 findings, so any
+ *      future read added on one platform but not the other re-breaks the build.
+ */
+const here = path.dirname(fileURLToPath(import.meta.url));
+const repo = path.resolve(here, "../../../.."); // apps/mobile/src/__tests__ → repo root
+const read = (rel: string) => readFileSync(path.join(repo, rel), "utf8");
+const screen = (name: string) => read(`apps/mobile/src/screens/${name}`);
+
+// Each mobile screen must call the api.* reads its web counterpart calls.
+const REQUIRED_READS: Record<string, string[]> = {
+  "ParentHome.tsx": [
+    "api.getLearnerDashboard",
+    "api.getIEPForLearner",
+    "api.getActivityFeed",
+    "api.listHomework",
+    "api.listRecommendations",
+    "api.getMasteryMap",
+    "api.listTeamMembers",
+  ],
+  "ParentCalendar.tsx": ["api.listCalendarEvents", "api.listSessions"],
+  "ParentReports.tsx": ["api.listReports", "api.getMasteryMap", "api.getIEPForLearner", "api.listLessonRuns"],
+  "ParentNotifications.tsx": [
+    "api.listRecommendations",
+    "api.listNotifications",
+    "api.getMasteryMap",
+    "api.listHomework",
+    "api.getIEPForLearner",
+    "api.listSessions",
+    "api.listReports",
+    "api.getNotificationPreferences",
+  ],
+  "ParentSessions.tsx": [
+    "api.listSessions",
+    "api.listLessonRuns",
+    "api.getMasteryMap",
+    "api.listHomework",
+    "api.getIEPForLearner",
+    "api.listReports",
+    "api.getNotificationPreferences",
+  ],
+  "LearnerDetail.tsx": ["api.getLearner", "api.getLearnerEngagement", "api.getMasteryMap", "api.getIEPForLearner", "api.listLessonRuns", "api.listTeamMembers"],
+  "Homework.tsx": ["api.listHomework", "api.listLessonRuns"],
+  "CareTeam.tsx": ["api.getLearner", "api.listTeamMembers"],
+  "CaregiverExtras.tsx": ["api.listHomework", "api.getIEPForLearner", "api.getMasteryMap", "api.listSessions", "api.listReports", "api.getNotificationPreferences"],
+  "RoleReports.tsx": [
+    "api.getTeacherReportKpis",
+    "api.listTeacherReports",
+    "api.getTeacherReportData",
+    "api.listTherapistReports",
+    "api.listReports",
+    "api.getMasteryMap",
+    "api.listHomework",
+    "api.getIEPForLearner",
+    "api.listSessions",
+    "api.getNotificationPreferences",
+  ],
+  "Settings.tsx": ["api.getNotificationPreferences", "api.getBilling", "api.listInvoices", "api.listPlans", "api.listTeamMembers"],
+  "TeacherHome.tsx": ["api.getTeacherKpis", "api.listStudentsForTeacher", "api.listTeacherRoster"],
+  "TeacherAssignments.tsx": ["api.listGradeAssignments", "api.getPointsGradebook", "api.getAssignmentScores"],
+  "TeacherQuizzes.tsx": ["api.listQuizzes", "api.getQuizResults", "api.getQuiz"],
+  "Tutors.tsx": ["api.listTutorsForLearner", "api.getLearnerUsage"],
+  "TutorStage.tsx": ["api.listTutorsForLearner"],
+  "Rewards.tsx": ["api.getEngagementState", "api.getLearnerEngagement"],
+};
+
+for (const [file, reads] of Object.entries(REQUIRED_READS)) {
+  test(`${file} performs its web-parity reads`, () => {
+    const src = screen(file);
+    for (const call of reads) {
+      // Require an actual invocation `api.method(`, not just a mention.
+      const re = new RegExp(String.raw`\b${call.replace(".", "\\.")}\s*\(`);
+      assert.match(src, re, `${file} must call ${call}(...)`);
+    }
+  });
+}
+
+test("mobile screens feed the reads into rendered UI (no dead fetches)", () => {
+  // Spot-check that new context reads are surfaced, not fetched-and-dropped.
+  assert.match(screen("ParentHome.tsx"), /summaryBits/);
+  assert.match(screen("TeacherHome.tsx"), /rosterSummary/);
+  assert.match(screen("Tutors.tsx"), /remainingLabel/);
+  assert.match(screen("Settings.tsx"), /Billing & team/);
+  assert.match(screen("RoleReports.tsx"), /caregiverBits|teacherDetail/);
+});
+
+test("strict mobile↔web read-parity audit reports zero P0/P1/P2 findings", () => {
+  const out = execFileSync("node", ["scripts/check-mobile-parity-strict.mjs", "--json"], {
+    cwd: repo,
+    encoding: "utf8",
+  });
+  const report = JSON.parse(out) as { summary: { p0: number; p1: number; p2: number; p3: number; total: number } };
+  assert.equal(report.summary.p0, 0, "expected no P0 read-parity findings");
+  assert.equal(report.summary.p1, 0, "expected no P1 read-parity findings");
+  assert.equal(report.summary.p2, 0, `expected no P2 read-parity findings, got ${report.summary.p2}`);
+});

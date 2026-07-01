@@ -111,6 +111,55 @@ describe("handleWebhook", () => {
     expect((await handleWebhook(db, "razorpay", body, "deadbeef")).ok).toBe(false); // bad signature
     expect((await handleWebhook(db, "razorpay", body, goodSig)).ok).toBe(true); // valid signature
   });
+
+  it("F-32: fails closed in production when the signing secret is unset", async () => {
+    const env = process.env as Record<string, string | undefined>;
+    const originalEnv = env.NODE_ENV;
+    delete env.RAZORPAY_WEBHOOK_SECRET;
+    const r = await initiateCheckout(db, admin, "in", "family"); // razorpay → pending
+    const body = JSON.stringify({ gatewayRef: r.reference, status: "succeeded" });
+    try {
+      // Non-production: an unsigned webhook is trusted (sandbox/dev seam).
+      env.NODE_ENV = "test";
+      expect((await handleWebhook(db, "razorpay", body, "")).ok).toBe(true);
+      // Production with no secret: MUST reject (fail closed) instead of trusting.
+      env.NODE_ENV = "production";
+      expect((await handleWebhook(db, "razorpay", body, "")).ok).toBe(false);
+    } finally {
+      env.NODE_ENV = originalEnv;
+    }
+  });
+
+  it("F-33: verifies a genuine Stripe t=,v1= signature and rejects tampered/stale ones", async () => {
+    process.env.STRIPE_WEBHOOK_SECRET = "whsec_stripe";
+    const r = await initiateCheckout(db, admin, "us", "family"); // stripe sandbox → succeeded intent exists
+    // Move the intent back to pending so the webhook has work to do.
+    await db.update(s.paymentIntents).set({ status: "pending" }).where(eq(s.paymentIntents.id, r.intentId));
+    const body = JSON.stringify({ gatewayRef: r.reference, status: "succeeded" });
+    try {
+      const ts = Math.floor(Date.now() / 1000);
+      const v1 = createHmac("sha256", "whsec_stripe").update(`${ts}.${body}`).digest("hex");
+      const goodHeader = `t=${ts},v1=${v1}`;
+
+      // A bare hex HMAC (the old, wrong scheme) must NOT verify.
+      const bareHmac = createHmac("sha256", "whsec_stripe").update(body).digest("hex");
+      expect((await handleWebhook(db, "stripe", body, bareHmac)).ok).toBe(false);
+
+      // A genuine Stripe header verifies.
+      expect((await handleWebhook(db, "stripe", body, goodHeader)).ok).toBe(true);
+
+      // Tampered v1 is rejected.
+      await db.update(s.paymentIntents).set({ status: "pending" }).where(eq(s.paymentIntents.id, r.intentId));
+      expect((await handleWebhook(db, "stripe", body, `t=${ts},v1=deadbeef`)).ok).toBe(false);
+
+      // Stale timestamp (outside tolerance) is rejected even with a correct HMAC.
+      const staleTs = ts - 10_000;
+      const staleV1 = createHmac("sha256", "whsec_stripe").update(`${staleTs}.${body}`).digest("hex");
+      expect((await handleWebhook(db, "stripe", body, `t=${staleTs},v1=${staleV1}`)).ok).toBe(false);
+    } finally {
+      delete process.env.STRIPE_WEBHOOK_SECRET;
+    }
+  });
 });
 
 describe("dunning", () => {

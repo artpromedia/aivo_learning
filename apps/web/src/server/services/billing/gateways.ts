@@ -32,18 +32,73 @@ export interface PaymentGateway {
   verifyWebhook(rawBody: string, signature: string): WebhookEvent | null;
 }
 
-/** Constant-time HMAC-SHA256 verification (real). Used when the gateway signing secret is configured. */
-function verifyHmac(rawBody: string, signature: string, secret: string): boolean {
-  const expected = createHmac("sha256", secret).update(rawBody).digest("hex");
-  const a = Buffer.from(expected);
-  const b = Buffer.from(signature);
+/** Constant-time hex-digest comparison. */
+function timingSafeEqualHex(expectedHex: string, actualHex: string): boolean {
+  const a = Buffer.from(expectedHex);
+  const b = Buffer.from(actualHex);
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-/** Shared webhook parser: verifies (HMAC when secret set; sandbox-trusts otherwise) + extracts event. */
-function parseWebhook(rawBody: string, signature: string, secret: string | undefined): WebhookEvent | null {
+/** Constant-time HMAC-SHA256 verification (real). Used by the non-Stripe gateways whose signature
+ *  header is a bare hex HMAC over the raw body. */
+function verifyHmac(rawBody: string, signature: string, secret: string): boolean {
+  const expected = createHmac("sha256", secret).update(rawBody).digest("hex");
+  return timingSafeEqualHex(expected, signature);
+}
+
+/** Max age (seconds) a Stripe webhook timestamp may lag before we reject it as a replay. */
+const STRIPE_TIMESTAMP_TOLERANCE_SEC = 300;
+
+/**
+ * Verify a real Stripe `Stripe-Signature` header:
+ *   `t=<unix-ts>,v1=<hex-hmac>[,v1=<hex-hmac>...]`
+ * The signed payload is `${t}.${rawBody}`, HMAC-SHA256 with the endpoint secret.
+ * We accept if ANY v1 scheme matches (Stripe may send several during secret rotation)
+ * AND the timestamp is within tolerance (anti-replay). See Stripe's construct_event.
+ */
+function verifyStripeSignature(rawBody: string, header: string, secret: string, nowSec: number = Math.floor(Date.now() / 1000)): boolean {
+  if (!header) return false;
+  let timestamp: number | null = null;
+  const v1: string[] = [];
+  for (const part of header.split(",")) {
+    const eq = part.indexOf("=");
+    if (eq === -1) continue;
+    const key = part.slice(0, eq).trim();
+    const value = part.slice(eq + 1).trim();
+    if (key === "t") {
+      const n = Number(value);
+      if (Number.isFinite(n)) timestamp = n;
+    } else if (key === "v1") {
+      v1.push(value);
+    }
+  }
+  if (timestamp === null || v1.length === 0) return false;
+  if (Math.abs(nowSec - timestamp) > STRIPE_TIMESTAMP_TOLERANCE_SEC) return false;
+
+  const expected = createHmac("sha256", secret).update(`${timestamp}.${rawBody}`).digest("hex");
+  return v1.some((sig) => timingSafeEqualHex(expected, sig));
+}
+
+/**
+ * Shared webhook parser. FAIL-CLOSED: if the signing secret is unset we reject in production
+ * (returns null) and only trust the payload in non-production (sandbox/dev). When the secret IS
+ * set, the signature must verify (Stripe scheme for Stripe, bare hex HMAC otherwise).
+ */
+function parseWebhook(
+  rawBody: string,
+  signature: string,
+  secret: string | undefined,
+  opts: { stripe?: boolean } = {},
+): WebhookEvent | null {
   if (secret) {
-    if (!verifyHmac(rawBody, signature, secret)) return null;
+    const verified = opts.stripe
+      ? verifyStripeSignature(rawBody, signature, secret)
+      : verifyHmac(rawBody, signature, secret);
+    if (!verified) return null;
+  } else if (!sandboxAllowed()) {
+    // Fail closed: an unsigned webhook must never be trusted in production.
+    console.error("[billing] webhook rejected: signing secret is not configured in production");
+    return null;
   }
   try {
     const o = JSON.parse(rawBody) as { gatewayRef?: string; ref?: string; status?: string };
@@ -97,7 +152,8 @@ class StripeGateway implements PaymentGateway {
     return { status: "succeeded", gatewayRef: sandboxRef("stripe"), sandbox: true };
   }
   verifyWebhook(rawBody: string, signature: string): WebhookEvent | null {
-    return parseWebhook(rawBody, signature, process.env.STRIPE_WEBHOOK_SECRET);
+    // Stripe sends `Stripe-Signature: t=<ts>,v1=<hex>` (HMAC over `t.body`), not a bare hex HMAC.
+    return parseWebhook(rawBody, signature, process.env.STRIPE_WEBHOOK_SECRET, { stripe: true });
   }
 }
 

@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Role, User } from "@/lib/contracts/types";
+import { sealSession, openSession } from "./cookie-crypto";
 
 export const SESSION_COOKIE = "aivo_session";
 
@@ -47,29 +48,35 @@ export interface SessionData {
   impSessionId?: string;
 }
 
-/** Write the session cookie (httpOnly). Shared by the mock actions and the real login route. */
+/**
+ * Write the session cookie. Signed (HS256 JWS via cookie-crypto) so it cannot be
+ * forged/tampered — `getSession` rejects anything whose signature doesn't verify
+ * (F-01). httpOnly always; `secure` in production so it never rides plain HTTP
+ * (F-51). Shared by the mock actions and the real login route.
+ */
 export async function writeSession(data: SessionData): Promise<void> {
   const store = await cookies();
-  store.set(SESSION_COOKIE, Buffer.from(JSON.stringify(data)).toString("base64"), {
+  const sealed = await sealSession(data);
+  store.set(SESSION_COOKIE, sealed, {
     httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
     maxAge: 60 * 60 * 24 * 7,
   });
 }
 
-/** Read + decode the mock session cookie (server components / actions). */
+/**
+ * Read + VERIFY the session cookie (server components / actions). Returns null on
+ * any signature/verification failure so a forged or tampered cookie is rejected
+ * (F-01, fail closed).
+ */
 export async function getSession(): Promise<SessionData | null> {
   const store = await cookies();
   const raw = store.get(SESSION_COOKIE)?.value;
-  if (!raw) return null;
-  try {
-    const parsed = JSON.parse(Buffer.from(raw, "base64").toString("utf8")) as SessionData;
-    if (parsed && typeof parsed.userId === "string" && typeof parsed.role === "string") {
-      return parsed;
-    }
-  } catch {
-    /* malformed cookie → treat as signed out */
+  const parsed = await openSession<SessionData>(raw);
+  if (parsed && typeof parsed.userId === "string" && typeof parsed.role === "string") {
+    return parsed;
   }
   return null;
 }

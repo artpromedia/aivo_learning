@@ -3,7 +3,7 @@ import { View, Text, Pressable, StyleSheet, Alert } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, RADIUS, TUTOR_COLOR, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { Tutor } from "@mobile/shared";
+import type { Tutor, LearnerUsageInfo } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { useData } from "@mobile/useData";
@@ -35,6 +35,14 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
   const { theme } = useLearnerProfile();
   const learnerId = currentUser?.userId ?? "liam";
   const r = useData<Tutor[]>(() => api.listTutorsForLearner(learnerId), [learnerId], []);
+  // Web parity (StagesClient): the stages page also reads the learner's weekly
+  // usage/limits to show remaining learning time. Mirror the read and surface it.
+  const usage = useData<LearnerUsageInfo | undefined>(() => api.getLearnerUsage(learnerId), [learnerId], undefined as never);
+  const remaining = (usage.data as any)?.remainingSeconds;
+  const remainingLabel =
+    usage.data && (usage.data as any).usageLimited && typeof remaining === "number"
+      ? `${Math.max(0, Math.round(remaining / 60))} min left this week`
+      : null;
   const cols = tablet ? 4 : 2;
   const [asking, setAsking] = React.useState<string | null>(null);
 
@@ -56,6 +64,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
         <Text style={{ fontSize: 26 }}>☁️</Text>
         <Text style={s.coachText}>Who shall we learn with today?</Text>
       </View>
+      {remainingLabel ? <Text style={[s.footer, { color: theme.textMuted, marginTop: 0, marginBottom: 12 }]}>⏳ {remainingLabel}</Text> : null}
 
       <DataState<Tutor[]> r={r}>
         {(tutors) => (

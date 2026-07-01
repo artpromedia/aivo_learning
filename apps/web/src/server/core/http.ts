@@ -7,44 +7,55 @@ import { NextResponse } from "next/server";
 import type { Role } from "@/lib/contracts/types";
 import { type Actor, type Permission, can, DEFAULT_TENANT_ID } from "./rbac";
 import { verifyServiceToken } from "@/lib/services/auth";
+import { openSession } from "@/lib/auth/cookie-crypto";
 import { checkRateLimit, DEFAULT_LIMIT, DEFAULT_WINDOW_MS } from "./ratelimit";
 import { newCorrelationId, recordRequest, logEvent } from "./observability";
 
 const SESSION_COOKIE = "aivo_session";
 
 /**
+ * Resolve a tenant for an actor. In production a session/token WITHOUT a resolved
+ * tenantId is denied (returns null) rather than collapsed onto the shared demo
+ * tenant — a missing tenant means the request cannot be authoritatively scoped, so
+ * failing closed is safer than cross-tenant leakage (F-13). Outside production the
+ * demo tenant keeps mock/dev sessions (which predate real tenant resolution)
+ * ergonomic.
+ */
+function resolveTenant(tenantId: string | undefined): string | null {
+  if (tenantId) return tenantId;
+  return process.env.NODE_ENV === "production" ? null : DEFAULT_TENANT_ID;
+}
+
+/**
  * Resolve the signed-in actor. Web is same-origin and authenticates via the httpOnly
- * `aivo_session` cookie. React Native / native clients have no cookie jar, so they
- * present the identity token as a `Authorization: Bearer <token>` header instead —
- * verified with the shared key, exactly like the BFF. Tenant comes from the session /
- * token (real multi-tenant scope) and falls back to the demo tenant only when the
- * session predates real tenant resolution (mock/dev) — so production sessions are
- * isolated by their actual tenant, not collapsed onto one shared demo tenant.
+ * `aivo_session` cookie — now a SIGNED JWS, so a forged/tampered cookie fails
+ * verification and yields null (F-01). React Native / native clients have no cookie
+ * jar, so they present the identity token as an `Authorization: Bearer <token>`
+ * header instead — verified with the shared key, exactly like the BFF. Tenant comes
+ * from the verified session / token; a session without a real tenant is denied in
+ * production (F-13).
  */
 export async function getActor(): Promise<Actor | null> {
   const store = await cookies();
   const raw = store.get(SESSION_COOKIE)?.value;
-  if (raw) {
-    try {
-      const parsed = JSON.parse(Buffer.from(raw, "base64").toString("utf8")) as {
-        userId: string;
-        role: Role;
-        tenantId?: string;
-        permissions?: unknown;
+  const parsed = await openSession<{
+    userId: string;
+    role: Role;
+    tenantId?: string;
+    permissions?: unknown;
+  }>(raw);
+  if (parsed && typeof parsed.userId === "string" && typeof parsed.role === "string") {
+    const tenantId = resolveTenant(parsed.tenantId);
+    if (tenantId) {
+      const permissions = Array.isArray(parsed.permissions)
+        ? parsed.permissions.filter((p): p is string => typeof p === "string")
+        : undefined;
+      return {
+        id: parsed.userId,
+        role: parsed.role,
+        tenantId,
+        ...(permissions && permissions.length > 0 ? { permissions } : {}),
       };
-      if (parsed && typeof parsed.userId === "string" && typeof parsed.role === "string") {
-        const permissions = Array.isArray(parsed.permissions)
-          ? parsed.permissions.filter((p): p is string => typeof p === "string")
-          : undefined;
-        return {
-          id: parsed.userId,
-          role: parsed.role,
-          tenantId: parsed.tenantId ?? DEFAULT_TENANT_ID,
-          ...(permissions && permissions.length > 0 ? { permissions } : {}),
-        };
-      }
-    } catch {
-      /* malformed cookie → fall through to a bearer token */
     }
   }
   try {
@@ -52,14 +63,17 @@ export async function getActor(): Promise<Actor | null> {
     if (presented) {
       const claims = await verifyServiceToken(presented);
       if (claims) {
-        return {
-          id: claims.userId,
-          role: claims.role,
-          tenantId: claims.tenantId ?? DEFAULT_TENANT_ID,
-          ...(claims.permissions && claims.permissions.length > 0
-            ? { permissions: claims.permissions }
-            : {}),
-        };
+        const tenantId = resolveTenant(claims.tenantId);
+        if (tenantId) {
+          return {
+            id: claims.userId,
+            role: claims.role,
+            tenantId,
+            ...(claims.permissions && claims.permissions.length > 0
+              ? { permissions: claims.permissions }
+              : {}),
+          };
+        }
       }
     }
   } catch {

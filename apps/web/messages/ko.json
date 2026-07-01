@@ -60,7 +60,10 @@
       "sessionTimeoutBody": "가족의 보안을 위해 다시 로그인해 주세요.",
       "signBackIn": "다시 로그인",
       "savedToast": "저장됨 — 변경 사항이 적용되었어요.",
-      "downloadToast": "다운로드를 준비하는 중…"
+      "downloadToast": "다운로드를 준비하는 중…",
+      "errorToast": "문제가 발생했습니다",
+      "saveFailedToast": "설정을 저장하지 못했습니다",
+      "invalidCodeToast": "잘못된 코드입니다 — 다시 시도해 주세요"
     },
     "billing": {
       "paymentFailedBody": "3일 후에 다시 시도합니다. {learner}님의 학습이 중단되지 않도록 카드 정보를 업데이트하세요.",
@@ -973,6 +976,16 @@
       },
       "title": "작업 화면",
       "tryAgain": "— 거의 다 왔어요, 다시 해 보세요"
+    },
+    "settings": {
+      "title": "설정",
+      "subtitle": "계정 정보는 자격 증명 서비스를 통해 저장됩니다.",
+      "emailNotConfigured": "이메일이 설정되지 않음",
+      "name": "이름",
+      "email": "이메일",
+      "save": "저장",
+      "savedToast": "저장됨",
+      "saveFailedToast": "설정을 저장하지 못했습니다"
     }
   },
   "parent": {
@@ -1329,7 +1342,9 @@
       "subtitle": "{learner}님을 위한 AIVO의 제안 — 수락 여부는 회원님이 결정합니다. 팀의 업데이트도 함께 확인하세요.",
       "title": "알림",
       "toReview": "검토할 항목 {count}개",
-      "undo": "실행 취소"
+      "undo": "실행 취소",
+      "unread": "읽지 않음",
+      "markRead": "읽음으로 표시: {text}"
     },
     "privacy": {
       "active": "활성",
@@ -1411,7 +1426,15 @@
       "filters": {
         "allTypes": "모든 보고서 유형",
         "last90": "최근 90일",
-        "search": "보고서 검색…"
+        "search": "보고서 검색…",
+        "typeLabel": "보고서 유형별 필터",
+        "dateLabel": "기간별 필터",
+        "range": {
+          "30": "최근 30일",
+          "90": "최근 90일",
+          "365": "최근 12개월",
+          "all": "전체 기간"
+        }
       },
       "generated": "생성됨",
       "kpis": {
@@ -1458,7 +1481,9 @@
       "title": "보고서",
       "trustBody": "모든 수치는 실제 학습 데이터에서 읽어 {learner}님의 IEP 목표에 맞춰진 것입니다 — 계획의 출발점이며 결코 성적이 아닙니다.",
       "trustTitle": "신뢰할 수 있는 보고서",
-      "view": "보기"
+      "view": "보기",
+      "noMatches": "필터와 일치하는 보고서가 없습니다",
+      "noMatchesBody": "다른 보고서 유형, 기간 또는 검색어를 사용해 보세요."
     },
     "resources": {
       "categories": {
@@ -5518,7 +5543,31 @@
         "provRowField": "필드",
         "provRowMessage": "메시지",
         "provLevelWarning": "경고",
-        "provLevelError": "오류"
+        "provLevelError": "오류",
+        "usageRequestSeats": "좌석 추가 요청",
+        "usageRequestSeatsSub": "계약된 사용자 할당량을 늘리도록 청구 담당자에게 요청하세요. 담당 계정 팀에 알리고 요청 내역을 여기에서 추적합니다.",
+        "usageRequestedSeatsLabel": "새 총 사용자 좌석 수",
+        "usageRequestJustificationLabel": "사유(선택 사항)",
+        "usageRequestJustificationPlaceholder": "예: 다음 학기에 신규 학교 두 곳 온보딩",
+        "usageRequestSubmit": "요청 제출",
+        "usageRequestSubmitting": "제출하는 중…",
+        "usageRequestSuccess": "요청이 제출되었습니다. 담당 계정 팀에 알림이 전송되었습니다.",
+        "usageRequestMustExceed": "요청 좌석 수는 현재 할당량({current})보다 많아야 합니다.",
+        "usageRequestError": "요청을 제출할 수 없습니다. 다시 시도해 주세요.",
+        "usageRequestsHeading": "최근 좌석 요청",
+        "usageRequestRow": "{requested}개 좌석(이전 {current}개)",
+        "usageRequestStatusPending": "대기 중",
+        "usageRequestStatusApproved": "승인됨",
+        "usageRequestStatusDenied": "거부됨",
+        "settingsEdit": "편집",
+        "settingsSave": "변경 사항 저장",
+        "settingsSaving": "저장하는 중…",
+        "settingsCancel": "취소",
+        "settingsSaved": "저장됨",
+        "settingsSaveError": "저장할 수 없습니다. 다시 시도해 주세요.",
+        "settingsBrandingDisplayNamePlaceholder": "예: Westside Unified",
+        "settingsAddFeature": "기능 재정의 추가",
+        "settingsFeatureKeyPlaceholder": "기능 키(예: advancedAnalytics)"
       },
       "activity": [
         {
@@ -8113,7 +8162,7 @@
       "library": "라이브러리",
       "review": "검토 대기열"
     },
-    "title": "Content Studio",
+    "title": "콘텐츠 스튜디오",
     "toast": {
       "created": "새 레슨이 시작되었습니다",
       "itemsGenerated": "검토용 초안 문제 {count}개가 생성되었습니다",
@@ -8167,7 +8216,10 @@
       "stateNote": "연장 시간(1.5배), 소그룹 환경, 텍스트 음성 변환은 주 평가에서 승인되었습니다. 읽기 지문의 소리 내어 읽기는 주 정책에 따라 허용되지 않습니다.",
       "stateTitle": "주 평가 편의 제공",
       "subtitle": "{name}님이 학습 내용에 접근하는 방식을 변경합니다 — 배우는 내용은 그대로입니다. Brain Clone에 실시간으로 적용됩니다.",
-      "title": "편의 제공"
+      "title": "편의 제공",
+      "add": "편의 지원 추가",
+      "addDetail": "교사가 추가함",
+      "placeholder": "편의 지원 추가…"
     },
     "agreedDone": "팀이 합의했습니다 — 목표치와 현재 수준이 업데이트되어 감사 기록에 기록되었습니다.",
     "amend": "IEP 수정",
@@ -8205,7 +8257,9 @@
       "target": "목표",
       "title": "연간 목표 및 세부 목표",
       "toMastery": "숙달까지",
-      "viewObjectives": "세부 목표 보기 ({n})"
+      "viewObjectives": "세부 목표 보기 ({n})",
+      "addSuggested": "추천 목표 추가",
+      "logNote": "메모 (선택 사항)"
     },
     "iepSuffix": "IEP",
     "ingestion": {
@@ -8328,7 +8382,12 @@
       "request": "서명 요청",
       "requested": "요청됨",
       "signed": "서명됨",
-      "title": "동의 및 서명"
+      "title": "동의 및 서명",
+      "captureTitle": "IEP 서명",
+      "captureBody": "서명하려면 법적 전체 이름을 입력하세요. 서명, 이름, 타임스탬프가 감사 로그에 기록됩니다.",
+      "typedNamePlaceholder": "법적 전체 이름을 입력하세요",
+      "consent": "팀의 권한 있는 구성원으로서 이 IEP에 동의합니다.",
+      "sign": "서명"
     },
     "states": {
       "denyBody": "이 학습자의 IEP에 접근할 권한이 없거나 등록된 IEP가 없습니다. 사례 관리자에게 팀에 추가해 달라고 요청하세요.",
@@ -8352,9 +8411,128 @@
       "logged": "진행 상황이 기록되었습니다",
       "pwnGenerated": "사전 서면 통지가 생성되었습니다",
       "scheduled": "회의 예약이 열렸습니다",
-      "sigRequested": "서명이 요청되었습니다"
+      "sigRequested": "서명이 요청되었습니다",
+      "accomAdded": "편의 지원이 추가되었습니다",
+      "accomToggled": "편의 지원이 업데이트되었습니다",
+      "plaafpSaved": "현재 수준이 업데이트되었습니다",
+      "promoted": "IEP가 활성으로 승격되었습니다",
+      "saveError": "변경 사항을 저장할 수 없습니다. 다시 시도하세요."
     },
-    "viewFull": "전체 IEP 보기"
+    "viewFull": "전체 IEP 보기",
+    "statusBadge": {
+      "active": "활성 · {year}",
+      "draft": "초안 · {year}",
+      "archived": "보관됨 · {year}"
+    },
+    "promote": "활성으로 승격",
+    "promoted": "IEP가 이제 활성 상태입니다",
+    "create": {
+      "cta": "처음부터 IEP 만들기",
+      "authorCta": "이 학습자를 위한 IEP 작성",
+      "title": "IEP 만들기",
+      "subtitle": "새 IEP를 처음부터 작성합니다. 초안으로 저장되며 팀 합의 및 서명 절차를 거칩니다 — 자동으로 활성화되는 것은 없습니다.",
+      "back": "뒤로",
+      "next": "다음",
+      "saveDraft": "초안 저장",
+      "submit": "IEP 초안 만들기",
+      "denied": "IEP 작성은 교직원만 가능합니다.",
+      "steps": {
+        "learner": "학습자 선택",
+        "levels": "현재 수준",
+        "goals": "목표",
+        "accom": "편의 지원",
+        "services": "서비스",
+        "staff": "담당 교직원",
+        "review": "검토 날짜",
+        "submit": "검토 및 제출"
+      },
+      "learner": {
+        "title": "이 IEP는 어떤 학습자를 위한 것인가요?",
+        "hasIep": "IEP 보유",
+        "hasDraft": "진행 중인 초안",
+        "empty": "담당 학생 중 이용 가능한 학습자가 없습니다."
+      },
+      "levels": {
+        "title": "현재 수준 (PLAAFP)",
+        "hint": "각 영역의 현재 수행 수준을 설명하세요. 최소 한 개 영역을 추가하세요.",
+        "area": "영역",
+        "areaPlaceholder": "예: 읽기",
+        "text": "서술",
+        "textPlaceholder": "현재 수행 수준, 강점, 필요 사항…",
+        "add": "영역 추가",
+        "remove": "제거"
+      },
+      "goals": {
+        "title": "연간 목표",
+        "hint": "측정 가능한 연간 목표를 추가하세요. 최소 한 개가 필요합니다.",
+        "domain": "영역",
+        "standard": "기준",
+        "text": "목표 진술",
+        "textPlaceholder": "{date}까지, 학습자는…",
+        "baseline": "기준선",
+        "target": "목표치",
+        "measure": "측정 방법",
+        "add": "목표 추가",
+        "remove": "제거"
+      },
+      "accom": {
+        "title": "편의 지원 및 수정",
+        "hint": "선택 사항입니다. 학습자에게 필요한 지원을 추가하세요.",
+        "name": "이름",
+        "detail": "세부 정보",
+        "kind": "유형",
+        "kindAccommodation": "편의 지원",
+        "kindModification": "수정",
+        "add": "추가",
+        "remove": "제거"
+      },
+      "services": {
+        "title": "서비스",
+        "hint": "선택 사항입니다. 특수 교육 및 관련 서비스를 추가하세요.",
+        "name": "서비스",
+        "freq": "빈도",
+        "setting": "환경",
+        "provider": "제공자",
+        "minutes": "주당 분",
+        "add": "서비스 추가",
+        "remove": "제거"
+      },
+      "staff": {
+        "title": "담당 교직원 및 서명자",
+        "hint": "이 IEP에 서명해야 하는 팀 구성원을 선택하세요.",
+        "role": "역할",
+        "required": "필수 서명자",
+        "add": "서명자 추가",
+        "remove": "제거",
+        "empty": "등록된 교직원이 없습니다."
+      },
+      "dates": {
+        "title": "적격성 및 검토 날짜",
+        "schoolYear": "학년도",
+        "reviewDate": "연간 검토 날짜",
+        "reevalDue": "재평가 예정일",
+        "eligibilityPrimary": "1차 적격성",
+        "eligibilitySecondary": "2차 적격성",
+        "signLangs": "서명 언어"
+      },
+      "review": {
+        "title": "검토 및 제출",
+        "learner": "학습자",
+        "eligibility": "적격성",
+        "counts": "{levels}개 현재 수준 · {goals}개 목표 · {accom}개 편의 지원 · {services}개 서비스 · {signers}명 서명자",
+        "note": "이 작업은 초안 IEP를 만듭니다. 팀이 합의하고 필요한 서명이 확보되면 IEP 페이지에서 활성으로 승격하세요."
+      },
+      "errors": {
+        "learnerRequired": "먼저 학습자를 선택하세요.",
+        "eligibilityRequired": "1차 적격성을 입력하세요.",
+        "goalRequired": "최소 한 개의 목표를 추가하세요.",
+        "create": "초안을 만들 수 없습니다. 필수 항목을 확인하고 다시 시도하세요."
+      },
+      "toast": {
+        "created": "IEP 초안이 생성되었습니다",
+        "saved": "초안이 저장되었습니다"
+      }
+    }
   },
   "integrations": {
     "back": "교육구 관리자",
@@ -8469,7 +8647,8 @@
       "goals": "{count, plural, one {목표 #개} other {목표 #개}}",
       "open": "열기",
       "subtitle": "내담자 {count}명 · 지역구 지원 {district}명, 개인 {private}명",
-      "title": "담당 사례"
+      "title": "담당 사례",
+      "subtitleLoading": "담당 치료 사례입니다."
     },
     "goals": {
       "contribute": "IEP에 기여",
@@ -8479,7 +8658,10 @@
       "save": "저장",
       "savedToast": "목표가 저장되었습니다",
       "subtitle": "조음 및 언어 목표를 추적하고 IEP에 기여하세요.",
-      "title": "치료 목표 · {name}"
+      "title": "치료 목표 · {name}",
+      "titleGeneric": "치료 목표",
+      "noClient": "선택된 클라이언트가 없습니다",
+      "noClientBody": "담당 목록에서 클라이언트를 선택하여 치료 목표를 확인하고 업데이트하세요."
     },
     "home": {
       "allSessions": "모든 세션",
@@ -8543,7 +8725,11 @@
       "prep": "준비",
       "subtitle": "세션 노트가 포함된 예정 및 지난 치료 세션.",
       "title": "세션",
-      "upcoming": "예정"
+      "upcoming": "예정",
+      "notePlaceholder": "세션 노트…",
+      "prepPlaceholder": "이 세션을 위한 준비 노트…",
+      "noteSaved": "세션 노트가 저장되었습니다",
+      "noteError": "노트를 저장할 수 없습니다. 다시 시도해 주세요."
     },
     "settings": {
       "billingBody": "지역구 지원 내담자는 지역구에 청구됩니다. {count}명의 개인(학부모 초대) 내담자에 대한 청구는 여기에서 관리하세요.",
@@ -8634,7 +8820,7 @@
     "transparencyTitle": "모델 투명성",
     "trustCenterBody": "SOC 2 Type II 보고서, 침투 테스트 요약, 하위 처리자 목록, DPA, 데이터 상주 보증 — NDA에 따라 지역구에 제공됩니다.",
     "trustCenterCta": "Trust Center 열기",
-    "trustCenterTitle": "Trust Center",
+    "trustCenterTitle": "신뢰 센터",
     "verify": {
       "broken": "항목 #{seq}에서 변조가 감지되었습니다.",
       "cta": "체인 검증",

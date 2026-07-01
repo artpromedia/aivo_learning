@@ -49,6 +49,8 @@ import { learners } from "@/server/db/schema";
 import { hashPin } from "@/server/core/learner-pin";
 import { signInLearner } from "./actions";
 import { SESSION_COOKIE } from "./session";
+// The session cookie is a SIGNED JWS now (F-01); decode it via the real verifier.
+import { openSession } from "./cookie-crypto";
 
 const TENANT_A = "tenant-aaaa";
 const TENANT_B = "tenant-bbbb";
@@ -102,10 +104,11 @@ describe("signInLearner (baseline → PIN → login)", () => {
     // Session cookie carries the learner's own tenant — no cross-tenant bleed.
     const raw = cookieStore.get(SESSION_COOKIE);
     expect(raw).toBeTruthy();
-    const session = JSON.parse(Buffer.from(raw!, "base64").toString("utf8"));
-    expect(session.role).toBe("learner");
-    expect(session.userId).toBe(id);
-    expect(session.tenantId).toBe(TENANT_A);
+    const session = await openSession<{ role: string; userId: string; tenantId?: string }>(raw);
+    expect(session).not.toBeNull();
+    expect(session!.role).toBe("learner");
+    expect(session!.userId).toBe(id);
+    expect(session!.tenantId).toBe(TENANT_A);
   });
 
   it("rejects a wrong PIN with the generic error", async () => {

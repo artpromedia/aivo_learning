@@ -1,4 +1,5 @@
 import { FastifyInstance } from "fastify";
+import crypto from "node:crypto";
 import { eq, and, desc } from "drizzle-orm";
 import { iepGoals, brainStates, learnerTherapists, lessonSessions, learnerMilestones, learners, learnerStreaks, parentAssessments, learnerCaregivers } from "@aivo/db";
 import { authenticateRequest, verifyParentOwnership } from "../auth.js";
@@ -40,6 +41,14 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
   }
 
   const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
+
+  // SEC (F-45): caregiver-invite hardening. Mirrors the hashed single-use token
+  // flow used by learner-team.ts / access-grants.ts. The invite token is a raw
+  // secret emailed to the invitee; only its SHA-256 hash is stored. An accepter
+  // must either present that token OR authenticate as the exact invited email —
+  // authenticating with ANY valid JWT and self-binding by row id is an IDOR.
+  const hashInviteToken = (raw: string) => crypto.createHash("sha256").update(raw).digest("hex");
+  const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
   // Report list — one entry per data domain the learner actually has.
   app.get("/api/family/learners/:learnerId/reports", { schema: getLearnersByLearnerIdReportsSchema }, async (request, reply) => {
@@ -187,15 +196,54 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
   });
 
   // Respond to invite by token (respondToInvite) — accept/decline the caregiver invite.
+  //
+  // SEC (F-45): the `:token` path param is the caregiver-invite ROW id (kept for
+  // API stability with getInvite above). Authenticating with any valid JWT and
+  // self-binding by that id is an IDOR — a stranger could claim someone else's
+  // invite. We now REQUIRE that the authenticated caller is the invited party:
+  //   1. a valid single-use token (SHA-256 matches the stored `token_hash`), OR
+  //   2. the caller's verified email equals the invite's `caregiver_email`.
+  // Accepting consumes the token (single-use) so the link cannot be replayed.
   app.post("/api/family/collaboration/invite/:token/respond", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { token } = request.params as { token: string };
-    const accept = (request.body as { accept?: boolean })?.accept ?? false;
+    const body = (request.body ?? {}) as { accept?: boolean; token?: string };
+    const accept = body.accept ?? false;
+
     const [inv] = await db.select().from(learnerCaregivers).where(eq(learnerCaregivers.id, token)).limit(1);
     if (!inv) return reply.code(404).send({ error: "Invite not found" });
+
+    // Only a pending invite can be responded to (idempotent guard against replay).
+    if (inv.status !== "PENDING") {
+      return reply.code(409).send({ error: `Invite already ${inv.status.toLowerCase()}` });
+    }
+    // Expired invites cannot be accepted.
+    if (inv.expiresAt && inv.expiresAt < new Date()) {
+      await db.update(learnerCaregivers)
+        .set({ status: "EXPIRED", updatedAt: new Date() })
+        .where(eq(learnerCaregivers.id, inv.id));
+      return reply.code(410).send({ error: "Invite expired" });
+    }
+
+    // Authorize the responder as the invited party. Prefer the hashed single-use
+    // token; fall back to an exact verified-email match. A bare JWT is NOT enough.
+    const presentedToken = typeof body.token === "string" ? body.token : null;
+    const tokenMatches = !!(presentedToken && inv.tokenHash && inv.tokenHash === hashInviteToken(presentedToken));
+    const emailMatches = !!(claims.email && inv.caregiverEmail && normalizeEmail(claims.email) === normalizeEmail(inv.caregiverEmail));
+    if (!tokenMatches && !emailMatches) {
+      return reply.code(403).send({ error: "This invite belongs to a different account", code: "policy.denied_wrong_recipient" });
+    }
+
     await db.update(learnerCaregivers)
-      .set({ status: accept ? "ACCEPTED" : "DECLINED", acceptedAt: accept ? new Date() : null, caregiverUserId: accept ? claims.sub : null })
+      .set({
+        status: accept ? "ACCEPTED" : "DECLINED",
+        acceptedAt: accept ? new Date() : null,
+        caregiverUserId: accept ? claims.sub : null,
+        // Single-use: consume the token so the link cannot be replayed.
+        tokenHash: null,
+        updatedAt: new Date(),
+      })
       .where(eq(learnerCaregivers.id, inv.id));
     await emitFamilyAudit({
       db,

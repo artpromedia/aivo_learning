@@ -41,6 +41,8 @@ import { learners } from "@/server/db/schema";
 import { hashPin } from "@/server/core/learner-pin";
 import { signInLearner } from "./actions";
 import { SESSION_COOKIE } from "./session";
+// The session cookie is a SIGNED JWS now (F-01); decode it via the real verifier.
+import { openSession } from "./cookie-crypto";
 
 let db: Db;
 
@@ -86,9 +88,10 @@ describe("signInLearner → identity-svc delegation", () => {
 
     const res = await attempt(id, "1234");
     expect("redirect" in res && res.redirect).toBe("/learner");
-    const session = JSON.parse(Buffer.from(cookieStore.get(SESSION_COOKIE)!, "base64").toString("utf8"));
-    expect(session.role).toBe("learner");
-    expect(session.tenantId).toBe("tenant-identity"); // authoritative store wins
+    const session = await openSession<{ role: string; tenantId?: string }>(cookieStore.get(SESSION_COOKIE));
+    expect(session).not.toBeNull();
+    expect(session!.role).toBe("learner");
+    expect(session!.tenantId).toBe("tenant-identity"); // authoritative store wins
   });
 
   it("returns locked when identity-svc reports a lockout", async () => {
@@ -109,8 +112,9 @@ describe("signInLearner → identity-svc delegation", () => {
     remote.fn.mockResolvedValue({ status: "not_set" });
     const res = await attempt(id, "5678");
     expect("redirect" in res && res.redirect).toBe("/learner");
-    const session = JSON.parse(Buffer.from(cookieStore.get(SESSION_COOKIE)!, "base64").toString("utf8"));
-    expect(session.tenantId).toBe("tenant-local");
+    const session = await openSession<{ tenantId?: string }>(cookieStore.get(SESSION_COOKIE));
+    expect(session).not.toBeNull();
+    expect(session!.tenantId).toBe("tenant-local");
   });
 
   it("falls back to local on a transient identity outage (resilience)", async () => {

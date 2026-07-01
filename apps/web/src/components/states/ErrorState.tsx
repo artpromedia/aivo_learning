@@ -1,4 +1,7 @@
+"use client";
+
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { AlertTriangle, RotateCcw, WifiOff } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { openHelp } from "@/lib/help";
@@ -18,15 +21,22 @@ export interface ErrorStateProps {
 }
 
 export function ErrorState({
-  title = "Something went wrong",
-  body = "We couldn’t load this right now. Your data is safe — please try again.",
+  title,
+  body,
   onRetry,
   onGetHelp,
-  retryLabel = "Try again",
-  helpLabel = "Get help",
+  retryLabel,
+  helpLabel,
   refText,
   className,
 }: ErrorStateProps) {
+  // Localized defaults (F-47): ~106 call sites relied on hardcoded English strings.
+  // Explicit props still override, but the fallbacks are now translated.
+  const t = useTranslations("common");
+  const resolvedTitle = title ?? t("states.errorTitle");
+  const resolvedBody = body ?? t("states.errorBody");
+  const resolvedRetryLabel = retryLabel ?? t("actions.tryAgain");
+  const resolvedHelpLabel = helpLabel ?? t("actions.getHelp");
   const handleGetHelp = onGetHelp ?? openHelp;
   return (
     <div
@@ -39,8 +49,8 @@ export function ErrorState({
       <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-red-50">
         <AlertTriangle className="size-[30px] text-error" aria-hidden />
       </div>
-      <h3 className="font-heading text-xl font-bold text-ink">{title}</h3>
-      <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">{body}</p>
+      <h3 className="font-heading text-xl font-bold text-ink">{resolvedTitle}</h3>
+      <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">{resolvedBody}</p>
       <div className="mt-5 flex justify-center gap-2.5">
         {onRetry && (
           <Button
@@ -49,11 +59,11 @@ export function ErrorState({
             onClick={onRetry}
             leftIcon={<RotateCcw className="size-4" aria-hidden />}
           >
-            {retryLabel}
+            {resolvedRetryLabel}
           </Button>
         )}
         <Button variant="ghost" size="sm" onClick={handleGetHelp}>
-          {helpLabel}
+          {resolvedHelpLabel}
         </Button>
       </div>
       {refText && <p className="mt-4 font-mono text-[11px] text-muted-faint">{refText}</p>}
@@ -68,10 +78,13 @@ export interface OfflineBannerProps {
 }
 
 export function OfflineBanner({
-  title = "You’re offline",
-  body = "Changes will sync when you reconnect.",
+  title,
+  body,
   className,
 }: OfflineBannerProps) {
+  const t = useTranslations("common");
+  const resolvedTitle = title ?? t("states.offlineTitle");
+  const resolvedBody = body ?? t("states.offlineBody");
   return (
     <div
       role="status"
@@ -82,8 +95,8 @@ export function OfflineBanner({
     >
       <WifiOff className="size-5 shrink-0 text-amber-700" aria-hidden />
       <div>
-        <div className="text-[13.5px] font-extrabold text-amber-800">{title}</div>
-        <div className="text-[12.5px] text-amber-700">{body}</div>
+        <div className="text-[13.5px] font-extrabold text-amber-800">{resolvedTitle}</div>
+        <div className="text-[12.5px] text-amber-700">{resolvedBody}</div>
       </div>
     </div>
   );

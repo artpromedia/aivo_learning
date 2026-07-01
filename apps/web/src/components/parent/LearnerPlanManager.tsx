@@ -43,14 +43,26 @@ export function LearnerPlanManager({
     usage.status === "success" && usage.data ? Math.round(usage.data.usedSeconds / 60) : 0;
   const pct = limitMins ? Math.min(100, Math.round((usedMins / limitMins) * 100)) : 0;
 
+  const [checkoutBusy, setCheckoutBusy] = React.useState<"pro" | "premium" | null>(null);
+  const [checkoutError, setCheckoutError] = React.useState<string | null>(null);
+
   async function checkout(planId: "pro" | "premium") {
     if (!tenantId) return;
+    setCheckoutError(null);
+    setCheckoutBusy(planId);
     const sel =
       subjects.status === "success" ? (subjects.data?.selectedSubjects.map((s) => s.id) ?? []) : [];
     const res = await api.startLearnerCheckout(tenantId, { planId, learnerId, selectedSubjects: sel });
     if (res.status === "success" && res.data?.checkoutUrl) {
       window.location.assign(res.data.checkoutUrl);
+      return; // navigating away — keep the button in its busy state
     }
+    // Fail LOUD: never leave the parent staring at an unresponsive button.
+    setCheckoutBusy(null);
+    setCheckoutError(
+      res.error?.message ??
+        "Checkout is unavailable right now. Please try again or contact support.",
+    );
   }
 
   return (
@@ -112,18 +124,25 @@ export function LearnerPlanManager({
             {p.planId === "free" && (
               <Button
                 onClick={() => checkout("pro")}
+                disabled={checkoutBusy !== null}
                 variant={targetPlan === "pro" ? "primary" : "secondary"}
               >
-                Upgrade to Pro
+                {checkoutBusy === "pro" ? "Starting checkout…" : "Upgrade to Pro"}
               </Button>
             )}
             <Button
               onClick={() => checkout("premium")}
+              disabled={checkoutBusy !== null}
               variant={targetPlan === "premium" ? "primary" : "secondary"}
             >
-              Upgrade to Premium
+              {checkoutBusy === "premium" ? "Starting checkout…" : "Upgrade to Premium"}
             </Button>
           </div>
+          {checkoutError && (
+            <p role="alert" className="mt-3 text-sm font-semibold text-error">
+              {checkoutError}
+            </p>
+          )}
         </Card>
       )}
     </div>

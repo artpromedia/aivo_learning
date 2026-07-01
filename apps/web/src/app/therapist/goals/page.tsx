@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import type { IEPGoal, Result } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
@@ -9,8 +10,9 @@ import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
+import { TherapistContextSwitcher } from "@/components/therapist/TherapistContextSwitcher";
+import { useTherapistScope } from "@/components/therapist/TherapistScope";
 
-const CLIENT = "liam";
 const AREA_COLOR: Record<string, { text: string; bg: string; bar: string }> = {
   Articulation: { text: "text-pink-700", bg: "bg-pink-50", bar: "#EC4899" },
   Language: { text: "text-primary-dark", bg: "bg-primary/10", bar: "#8B5CF6" },
@@ -22,47 +24,85 @@ export default function TherapistGoalsPage() {
   const t = useTranslations("therapist.goals");
   const tc = useTranslations("common");
   const { toast } = useToast();
-  const goals = useResult(() => api.listTherapyGoals(CLIENT), []);
+
+  // F-37a: resolve the REAL client from the signed-in therapist's scope/caseload
+  // (mirrors therapist/notes + TherapistScope) instead of a hardcoded demo learner.
+  const scope = useTherapistScope();
+  const clientId = scope.activeLearnerId;
+
+  // Human-readable client name for the heading — the caseload composite carries names,
+  // scope only carries ids. Falls back to the id when the name hasn't resolved yet.
+  const caseload = useResult(() => api.listCaseload(""), []);
+  const activeClient = React.useMemo(
+    () => (caseload.data ?? []).find((c) => c.id === clientId) ?? null,
+    [caseload.data, clientId],
+  );
+  const clientName = activeClient?.name ?? (clientId ? `${clientId.slice(0, 8)}…` : null);
+
+  // Only fetch goals once we know which client to fetch them for; re-runs on client switch.
+  const goals = useResult<IEPGoal[]>(
+    () => (clientId ? api.listTherapyGoals(clientId) : Promise.resolve({ status: "success", data: [] } as Result<IEPGoal[]>)),
+    [clientId],
+  );
+
+  const scopeLoading = scope.status === "loading";
+  const scopeError = scope.status === "error";
+  const noClient = !scopeLoading && !scopeError && !clientId;
 
   return (
     <div>
+      <TherapistContextSwitcher />
       <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-heading text-[30px] font-bold text-ink">{t("title", { name: "Liam Hill" })}</h1>
+          <h1 className="font-heading text-[30px] font-bold text-ink">
+            {clientName ? t("title", { name: clientName }) : t("titleGeneric")}
+          </h1>
           <p className="mt-1 text-[15px] text-muted">{t("subtitle")}</p>
         </div>
-        <div className="flex gap-2.5">
-          <button type="button" onClick={() => toast(t("savedToast"), { tone: "success" })} className="rounded-[11px] border border-subtle bg-card px-[18px] py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface">{t("save")}</button>
-          <button type="button" onClick={() => api.contributeToIep(CLIENT).then(() => toast(t("contributedToast"), { tone: "success" }))} className="rounded-[11px] bg-pink-700 px-[18px] py-2.5 text-[13.5px] font-extrabold text-white hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("contribute")}</button>
-        </div>
+        {clientId && (
+          <div className="flex gap-2.5">
+            <button type="button" onClick={() => toast(t("savedToast"), { tone: "success" })} className="rounded-[11px] border border-subtle bg-card px-[18px] py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface">{t("save")}</button>
+            <button type="button" onClick={() => api.contributeToIep(clientId).then(() => toast(t("contributedToast"), { tone: "success" }))} className="rounded-[11px] bg-pink-700 px-[18px] py-2.5 text-[13.5px] font-extrabold text-white hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("contribute")}</button>
+          </div>
+        )}
       </div>
 
-      {goals.status === "loading" && <Loading label={tc("states.loading")} />}
-      {goals.status === "error" && (
-        <ErrorState title={t("errorTitle")} onRetry={goals.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
+      {scopeLoading && <Loading label={tc("states.loading")} />}
+      {scopeError && (
+        <ErrorState title={t("errorTitle")} onRetry={scope.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
       )}
-      {goals.status === "success" && (goals.data?.length ?? 0) === 0 && <EmptyState title={t("empty")} variant="compact" />}
-      {goals.status === "success" && (goals.data?.length ?? 0) > 0 && (
-        <div className="flex flex-col gap-3">
-          {goals.data!.map((g) => {
-            const c = areaColor(g.area);
-            return (
-              <div key={g.id} className="rounded-[14px] border border-default bg-card p-5 shadow-card">
-                <div className="mb-2 flex items-center justify-between">
-                  <span className={cn("rounded-pill px-2.5 py-1 text-[11px] font-extrabold", c.bg, c.text)}>{g.area}</span>
-                  <span className="text-xs font-bold text-muted-faint">{g.sessionsDone} of {g.sessionsTotal} trials</span>
-                </div>
-                <div className="text-sm font-semibold leading-relaxed text-ink">{g.title}</div>
-                <div className="mt-3 flex items-center gap-2.5">
-                  <div className="h-[7px] flex-1 overflow-hidden rounded-full bg-[#F1ECE2]">
-                    <div className="h-full rounded-full" style={{ width: `${g.progressPct}%`, background: c.bar }} />
+      {noClient && <EmptyState title={t("noClient")} body={t("noClientBody")} variant="compact" />}
+
+      {clientId && !scopeLoading && !scopeError && (
+        <>
+          {goals.status === "loading" && <Loading label={tc("states.loading")} />}
+          {goals.status === "error" && (
+            <ErrorState title={t("errorTitle")} onRetry={goals.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
+          )}
+          {goals.status === "success" && (goals.data?.length ?? 0) === 0 && <EmptyState title={t("empty")} variant="compact" />}
+          {goals.status === "success" && (goals.data?.length ?? 0) > 0 && (
+            <div className="flex flex-col gap-3">
+              {goals.data!.map((g) => {
+                const c = areaColor(g.area);
+                return (
+                  <div key={g.id} className="rounded-[14px] border border-default bg-card p-5 shadow-card">
+                    <div className="mb-2 flex items-center justify-between">
+                      <span className={cn("rounded-pill px-2.5 py-1 text-[11px] font-extrabold", c.bg, c.text)}>{g.area}</span>
+                      <span className="text-xs font-bold text-muted-faint">{g.sessionsDone} of {g.sessionsTotal} trials</span>
+                    </div>
+                    <div className="text-sm font-semibold leading-relaxed text-ink">{g.title}</div>
+                    <div className="mt-3 flex items-center gap-2.5">
+                      <div className="h-[7px] flex-1 overflow-hidden rounded-full bg-[#F1ECE2]">
+                        <div className="h-full rounded-full" style={{ width: `${g.progressPct}%`, background: c.bar }} />
+                      </div>
+                      <span className={cn("text-xs font-extrabold", c.text)}>{g.progressPct}%</span>
+                    </div>
                   </div>
-                  <span className={cn("text-xs font-extrabold", c.text)}>{g.progressPct}%</span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+                );
+              })}
+            </div>
+          )}
+        </>
       )}
     </div>
   );

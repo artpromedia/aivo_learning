@@ -2,7 +2,7 @@ import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { EngagementState } from "@mobile/shared";
+import type { EngagementState, LearnerEngagement } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
@@ -22,6 +22,11 @@ export function Rewards({ tablet }: { tablet?: boolean }) {
   const { theme } = useLearnerProfile();
   const learnerId = currentUser?.userId ?? "liam";
   const r = useData<EngagementState | undefined>(() => api.getEngagementState(learnerId), [learnerId], undefined as never);
+  // Web parity (RewardsClient): the web rewards page reads the learner's
+  // engagement summary (stars + current streak). Mirror the same read; the
+  // gamified stats (XP/badges/coins) still come from getEngagementState, and
+  // we prefer the engagement summary for the stars/streak figures when present.
+  const eng = useData<LearnerEngagement | undefined>(() => api.getLearnerEngagement(learnerId), [learnerId], undefined as never);
   const statCols = tablet ? 4 : 2;
   const badgeCols = tablet ? 4 : 2;
   const cardStyle = { backgroundColor: theme.card, borderColor: theme.cardBorder };
@@ -45,9 +50,13 @@ export function Rewards({ tablet }: { tablet?: boolean }) {
 
       <DataState<EngagementState | undefined> r={r} isEmpty={(d) => !d}>
         {(st) => {
+          const streakDays = eng.data?.currentStreakDays ?? st!.streakDays;
+          const stars = eng.data?.stars;
           const STATS = [
-            { emoji: "⭐", value: String(st!.xp), label: "XP", color: "#F59E0B" },
-            { emoji: "🔥", value: String(st!.streakDays), label: "Day streak", color: "#0D9488" },
+            typeof stars === "number"
+              ? { emoji: "⭐", value: String(stars), label: "Stars", color: "#F59E0B" }
+              : { emoji: "⭐", value: String(st!.xp), label: "XP", color: "#F59E0B" },
+            { emoji: "🔥", value: String(streakDays), label: "Day streak", color: "#0D9488" },
             { emoji: "🏅", value: String(st!.badges.length), label: "Badges", color: "#7C3AED" },
             { emoji: "🪙", value: String(st!.currency.coins), label: "Coins", color: "#0EA5E9" },
           ];

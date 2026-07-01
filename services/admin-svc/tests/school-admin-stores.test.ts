@@ -292,8 +292,11 @@ test("learner import runs, persists rows, and is idempotent on re-run", async ()
     assert.equal(done.status, "done");
     assert.equal(done.summary.created, 2);
 
-    // Rows are now durable in the store.
+    // Rows are now durable in the STAGING store.
     assert.equal((await store.existingExternalIds(SCHOOL)).size, 2);
+
+    // F-21: staged rows were PROMOTED into real, countable learners.
+    assert.equal(await store.countLearners(SCHOOL), 2);
 
     // A second dry-run now classifies both as updates.
     const dry2 = await app.inject({
@@ -307,6 +310,35 @@ test("learner import runs, persists rows, and is idempotent on re-run", async ()
   } finally {
     await app.close();
   }
+});
+
+test("promoteLearners is idempotent and reports per-row partial failures (F-21)", async () => {
+  const store = new InMemoryLearnerImportStore();
+  const rows = [
+    { rowNumber: 1, external_id: "ext-1", first_name: "Ada", last_name: "Lovelace", grade: 5, dob: "2014-01-01", email_parent: "p1@x.dev", language_pref: "en", iep_flag: true, "504_flag": false },
+    { rowNumber: 2, external_id: "ext-2", first_name: "Alan", last_name: "Turing", grade: 6, dob: "2013-01-01", email_parent: null, language_pref: null, iep_flag: false, "504_flag": false },
+  ];
+  await store.upsertLearners(SCHOOL, rows as any);
+
+  // First promotion creates both real learners.
+  const first = await store.promoteLearners(SCHOOL, ["ext-1", "ext-2"]);
+  assert.equal(first.promoted, 2);
+  assert.equal(first.failed, 0);
+  assert.deepEqual(first.results.map((r) => r.status).sort(), ["created", "created"]);
+  assert.ok(first.results.every((r) => r.learnerId));
+  assert.equal(await store.countLearners(SCHOOL), 2);
+
+  // Re-promoting the same rows updates in place (no duplicates) — idempotent.
+  const again = await store.promoteLearners(SCHOOL, ["ext-1", "ext-2"]);
+  assert.deepEqual(again.results.map((r) => r.status).sort(), ["updated", "updated"]);
+  assert.equal(await store.countLearners(SCHOOL), 2);
+
+  // A row not present in staging is a per-row failure, not a batch abort.
+  const partial = await store.promoteLearners(SCHOOL, ["ext-1", "ext-missing"]);
+  assert.equal(partial.promoted, 1);
+  assert.equal(partial.failed, 1);
+  assert.equal(partial.results.find((r) => r.externalId === "ext-missing")?.status, "failed");
+  assert.equal(await store.countLearners(SCHOOL), 2);
 });
 
 // --- production safety guard ------------------------------------------------

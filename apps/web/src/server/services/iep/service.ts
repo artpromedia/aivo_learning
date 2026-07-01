@@ -12,6 +12,7 @@ import { appendAudit } from "../../core/audit";
 import { publish } from "../../events/bus";
 import { EVENTS } from "../../events/types";
 import { generate } from "../../brain/llm";
+import { recomputeProgress as blendProgress } from "./progressSync";
 import type { LivingIEP, GoalBankItem } from "@/lib/contracts/types";
 
 const MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
@@ -24,7 +25,7 @@ const tagLabel = (k: string) => (k === "upcoming" ? "Upcoming" : k === "complete
 export async function getLivingIep(db: Db, actor: Actor, learnerId: string): Promise<LivingIEP | null> {
   if (!(await assertCanReadLearner(db, actor, learnerId))) return null;
   const [learner] = await db.select().from(s.learners).where(and(eq(s.learners.tenantId, actor.tenantId), eq(s.learners.id, learnerId)));
-  const [profile] = await db.select().from(s.iepProfiles).where(and(eq(s.iepProfiles.tenantId, actor.tenantId), eq(s.iepProfiles.learnerId, learnerId)));
+  const profile = await selectLivingProfile(db, actor.tenantId, learnerId);
   if (!learner || !profile) return null;
 
   // Every successful child-record read hits the append-only audit log (server-enforced).
@@ -82,7 +83,7 @@ export async function getLivingIep(db: Db, actor: Actor, learnerId: string): Pro
 
   return {
     learnerId, learnerName: `${learner.firstName} ${learner.lastName}`, initials: initials(`${learner.firstName} ${learner.lastName}`),
-    avatarColor: learner.avatarColor, grade: learner.grade, caseManager: learner.caseManager, schoolYear: profile.schoolYear, status: profile.status === "active" ? "Active" : profile.status,
+    avatarColor: learner.avatarColor, grade: learner.grade, caseManager: learner.caseManager, schoolYear: profile.schoolYear, status: profile.status,
     reviewInDays: daysBetween(profile.reviewDate, new Date()), nextReview: fmtDate(profile.reviewDate),
     eligibility: { primary: profile.eligibilityPrimary, secondary: profile.eligibilitySecondary, reevalDue: profile.reevalDue },
     completeness: { pct: Math.round((complete / checks.length) * 100), complete, total: checks.length },
@@ -159,6 +160,358 @@ export async function requestSignature(db: Db, actor: Actor, learnerId: string, 
   return { requested: true };
 }
 
+/* ============================ deterministic profile selection (F-25) ============================ */
+/**
+ * Pick the single profile a Living-IEP read should render for a learner, deterministically:
+ * prefer the (guaranteed-unique) ACTIVE profile; otherwise the most-recently-updated DRAFT; otherwise
+ * the newest of anything on file. This removes the old `[profile] = select(...)` ambiguity that could
+ * surface a stale/archived row once a learner accrued more than one profile.
+ */
+async function selectLivingProfile(db: Db, tenantId: string, learnerId: string): Promise<s.IepProfile | null> {
+  const rows = await db
+    .select()
+    .from(s.iepProfiles)
+    .where(and(eq(s.iepProfiles.tenantId, tenantId), eq(s.iepProfiles.learnerId, learnerId)))
+    .orderBy(desc(s.iepProfiles.updatedAt));
+  if (rows.length === 0) return null;
+  return rows.find((r) => r.status === "active") ?? rows.find((r) => r.status === "draft") ?? rows[0];
+}
+
+/** Resolve the profile a write should target (same precedence as the read). Throws when none exists. */
+async function requireProfile(db: Db, actor: Actor, learnerId: string): Promise<s.IepProfile> {
+  const p = await selectLivingProfile(db, actor.tenantId, learnerId);
+  if (!p) throw new Error("iep_not_found");
+  return p;
+}
+
+const statusForPct = (pct: number): { statusKind: string; statusLabel: string } =>
+  pct >= 80 ? { statusKind: "on_track", statusLabel: "On track" } : pct >= 50 ? { statusKind: "monitor", statusLabel: "Monitor" } : { statusKind: "off_track", statusLabel: "Off track" };
+
+const bumpProfile = (db: Db, tenantId: string, profileId: string, source: string) =>
+  db.update(s.iepProfiles).set({ lastAutoUpdateAt: new Date(), lastAutoUpdateSource: source, updatedAt: new Date() }).where(and(eq(s.iepProfiles.tenantId, tenantId), eq(s.iepProfiles.id, profileId)));
+
+/* ============================ F-03: real Living-IEP writes ============================ */
+
+export interface AddGoalInput {
+  domain: string; standard?: string; text: string;
+  baseline?: string; target?: string; measure?: string; probesLabel?: string; objectives?: number;
+  goalBankId?: string; // when adding from the bank, links the source template
+}
+
+/** Add a real annual goal to the learner's IEP (used by "Add suggested goal" and "Add from bank"). */
+export async function addGoal(db: Db, actor: Actor, learnerId: string, input: AddGoalInput) {
+  if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
+  const text = input.text?.trim();
+  if (!text) throw new Error("goal_text_required");
+  const profile = await requireProfile(db, actor, learnerId);
+  let domain = input.domain?.trim() || "General";
+  let standard = input.standard?.trim() ?? "";
+  if (input.goalBankId) {
+    const [tpl] = await db.select().from(s.goalBank).where(and(eq(s.goalBank.tenantId, actor.tenantId), eq(s.goalBank.id, input.goalBankId)));
+    if (tpl) { domain = domain === "General" ? tpl.domain : domain; standard = standard || tpl.standard; }
+  }
+  const [goal] = await db.insert(s.iepGoals).values({
+    tenantId: actor.tenantId, profileId: profile.id, learnerId, domain, standard, text,
+    statusKind: "monitor", statusLabel: "Draft", pct: 0,
+    baseline: input.baseline?.trim() ?? "", target: input.target?.trim() ?? "", measure: input.measure?.trim() ?? "",
+    probesLabel: input.probesLabel?.trim() ?? "", objectives: input.objectives ?? 0,
+  }).returning();
+  await db.insert(s.iepRevisions).values({ tenantId: actor.tenantId, profileId: profile.id, section: "goals", summary: `Added goal: ${text.slice(0, 80)}`, diff: { goalId: goal.id, domain, standard }, authorId: actor.id });
+  await bumpProfile(db, actor.tenantId, profile.id, "goal added by team");
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "add_goal", resource: `iep/goal/${goal.id}`, subjectId: learnerId, details: { domain, fromBank: !!input.goalBankId } });
+  return { goal };
+}
+
+export interface AddAccommodationInput { name: string; detail?: string; kind?: "accommodation" | "modification" }
+
+/** Add a real accommodation (or modification) to the IEP. */
+export async function addAccommodation(db: Db, actor: Actor, learnerId: string, input: AddAccommodationInput) {
+  if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
+  const name = input.name?.trim();
+  if (!name) throw new Error("accommodation_name_required");
+  const profile = await requireProfile(db, actor, learnerId);
+  const kind = input.kind === "modification" ? "modification" : "accommodation";
+  const [row] = await db.insert(s.iepAccommodations).values({
+    tenantId: actor.tenantId, profileId: profile.id, kind, name, detail: input.detail?.trim() ?? "", enabled: true,
+  }).returning();
+  await db.insert(s.iepRevisions).values({ tenantId: actor.tenantId, profileId: profile.id, section: kind, summary: `Added ${kind}: ${name}`, diff: { id: row.id, name }, authorId: actor.id });
+  await bumpProfile(db, actor.tenantId, profile.id, `${kind} added by team`);
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "add_accommodation", resource: `iep/accommodation/${row.id}`, subjectId: learnerId, details: { kind, name } });
+  return { accommodation: { id: row.id, name: row.name, detail: row.detail, enabled: row.enabled } };
+}
+
+/** Toggle an accommodation on/off — persisted, so the state survives reload. */
+export async function toggleAccommodation(db: Db, actor: Actor, learnerId: string, accommodationId: string, enabled: boolean) {
+  if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
+  const profile = await requireProfile(db, actor, learnerId);
+  const [existing] = await db.select().from(s.iepAccommodations).where(and(eq(s.iepAccommodations.tenantId, actor.tenantId), eq(s.iepAccommodations.id, accommodationId), eq(s.iepAccommodations.profileId, profile.id)));
+  if (!existing) throw new Error("accommodation_not_found");
+  const [row] = await db.update(s.iepAccommodations).set({ enabled }).where(eq(s.iepAccommodations.id, accommodationId)).returning();
+  await db.insert(s.iepRevisions).values({ tenantId: actor.tenantId, profileId: profile.id, section: "accommodation", summary: `${enabled ? "Enabled" : "Disabled"} accommodation: ${existing.name}`, diff: { id: accommodationId, enabled }, authorId: actor.id });
+  await bumpProfile(db, actor.tenantId, profile.id, "accommodation toggled by team");
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "toggle_accommodation", resource: `iep/accommodation/${accommodationId}`, subjectId: learnerId, details: { enabled } });
+  return { accommodation: { id: row.id, name: row.name, detail: row.detail, enabled: row.enabled } };
+}
+
+/** Log a real progress observation on a goal (manual teacher entry). Recomputes blended pct + status. */
+export async function logGoalProgress(db: Db, actor: Actor, learnerId: string, goalId: string, value: number, note?: string) {
+  if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
+  const [goal] = await db.select().from(s.iepGoals).where(and(eq(s.iepGoals.tenantId, actor.tenantId), eq(s.iepGoals.id, goalId), eq(s.iepGoals.learnerId, learnerId)));
+  if (!goal) throw new Error("goal_not_found");
+  const clamped = Math.max(0, Math.min(100, Math.round(value)));
+  await db.insert(s.iepGoalProgress).values({ tenantId: actor.tenantId, learnerId, goalId, source: "manual", value: clamped, note: note?.trim() ?? "" });
+  const entries = await db.select().from(s.iepGoalProgress).where(and(eq(s.iepGoalProgress.tenantId, actor.tenantId), eq(s.iepGoalProgress.goalId, goalId)));
+  const pct = blendProgress(entries.map((e) => ({ value: e.value, weight: e.weight, observedAt: e.observedAt })));
+  const st = statusForPct(pct);
+  const [updated] = await db.update(s.iepGoals).set({ pct, statusKind: st.statusKind, statusLabel: st.statusLabel, updatedAt: new Date() }).where(eq(s.iepGoals.id, goalId)).returning();
+  await bumpProfile(db, actor.tenantId, goal.profileId, "goal progress logged");
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "log_goal_progress", resource: `iep/goal/${goalId}`, subjectId: learnerId, details: { value: clamped, blendedPct: pct } });
+  return { goal: { id: updated.id, pct: updated.pct, statusKind: updated.statusKind, statusLabel: updated.statusLabel } };
+}
+
+/** Edit a PLAAFP (present-levels) area's narrative — persisted + revisioned. */
+export async function editPlaafp(db: Db, actor: Actor, learnerId: string, plaafpId: string, text: string) {
+  if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
+  const body = text?.trim();
+  if (!body) throw new Error("plaafp_text_required");
+  const profile = await requireProfile(db, actor, learnerId);
+  const [existing] = await db.select().from(s.iepPlaafp).where(and(eq(s.iepPlaafp.tenantId, actor.tenantId), eq(s.iepPlaafp.id, plaafpId), eq(s.iepPlaafp.profileId, profile.id)));
+  if (!existing) throw new Error("plaafp_not_found");
+  const [row] = await db.update(s.iepPlaafp).set({ text: body, updatedAt: new Date() }).where(eq(s.iepPlaafp.id, plaafpId)).returning();
+  await db.insert(s.iepRevisions).values({ tenantId: actor.tenantId, profileId: profile.id, section: "plaafp", summary: `Edited present levels: ${existing.area}`, diff: { id: plaafpId, from: existing.text.slice(0, 120), to: body.slice(0, 120) }, authorId: actor.id });
+  await bumpProfile(db, actor.tenantId, profile.id, "present levels edited");
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "edit_plaafp", resource: `iep/plaafp/${plaafpId}`, subjectId: learnerId });
+  return { plaafp: { id: row.id, area: row.area, text: row.text } };
+}
+
+/** Record an amendment: append a revision + generate a real PWN artifact and attach it to a meeting. */
+export async function amendIep(db: Db, actor: Actor, learnerId: string, summary: string) {
+  if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
+  const body = summary?.trim();
+  if (!body) throw new Error("amendment_summary_required");
+  const profile = await requireProfile(db, actor, learnerId);
+  await db.insert(s.iepRevisions).values({ tenantId: actor.tenantId, profileId: profile.id, section: "amendment", summary: body, diff: { note: body }, authorId: actor.id });
+  const pwn = await generatePwn(db, actor, learnerId);
+  await bumpProfile(db, actor.tenantId, profile.id, "amendment recorded by team");
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "amend_iep", resource: `iep/${profile.id}`, subjectId: learnerId });
+  return { amended: true as const, pwnUrl: pwn.url };
+}
+
+export interface ScheduleMeetingInput { title: string; scheduledFor: string; detail?: string }
+
+/** Schedule a real IEP meeting row (persisted; appears on reload in the Meetings tab). */
+export async function scheduleMeeting(db: Db, actor: Actor, learnerId: string, input: ScheduleMeetingInput) {
+  if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
+  const title = input.title?.trim();
+  if (!title) throw new Error("meeting_title_required");
+  const when = new Date(input.scheduledFor);
+  if (Number.isNaN(when.getTime())) throw new Error("meeting_date_invalid");
+  const profile = await requireProfile(db, actor, learnerId);
+  const tagKind = when.getTime() >= Date.now() ? "upcoming" : "complete";
+  const [row] = await db.insert(s.iepMeetings).values({ tenantId: actor.tenantId, profileId: profile.id, title, detail: input.detail?.trim() ?? "", scheduledFor: when, tagKind }).returning();
+  await bumpProfile(db, actor.tenantId, profile.id, "meeting scheduled by team");
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "schedule_meeting", resource: `iep/meeting/${row.id}`, subjectId: learnerId, details: { title } });
+  return { meeting: { id: row.id, title: row.title, detail: row.detail, scheduledFor: row.scheduledFor.toISOString(), tagKind: row.tagKind } };
+}
+
+/* ============================ F-24: real e-signature capture ============================ */
+
+/**
+ * Capture a real e-signature: persist an append-only signature record (signer, typed legal name,
+ * profile version, consent statement, timestamp, ip hash) AND flip the signer's current sign state.
+ * This is the actual signing event — not a "request".
+ */
+export async function captureSignature(
+  db: Db, actor: Actor, learnerId: string,
+  input: { signerId: string; typedName: string; consentStatement?: string; ipHash?: string },
+) {
+  if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
+  const typedName = input.typedName?.trim();
+  if (!typedName) throw new Error("typed_name_required");
+  const profile = await requireProfile(db, actor, learnerId);
+  const [signer] = await db.select().from(s.iepSigners).where(and(eq(s.iepSigners.tenantId, actor.tenantId), eq(s.iepSigners.id, input.signerId), eq(s.iepSigners.profileId, profile.id)));
+  if (!signer) throw new Error("signer_not_found");
+
+  const signedAt = new Date();
+  const [record] = await db.insert(s.iepSignatures).values({
+    tenantId: actor.tenantId, profileId: profile.id, signerId: signer.id, signerPersonId: signer.personId,
+    typedName, role: signer.role, ipHash: input.ipHash ?? "",
+    consentStatement: input.consentStatement?.trim() || "I consent to this IEP as an authorized member of the team.",
+    signedByActorId: actor.id, signedAt,
+  }).returning();
+  await db.update(s.iepSigners).set({ signed: true, signedAt, typedName, ipHash: input.ipHash ?? signer.ipHash }).where(eq(s.iepSigners.id, signer.id));
+  await bumpProfile(db, actor.tenantId, profile.id, "e-signature captured");
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "sign_iep", resource: `iep/signer/${signer.id}`, subjectId: learnerId, details: { signatureId: record.id, typedName } });
+  await publish(db, { type: EVENTS.IEP_SIGNATURE_SIGNED, tenantId: actor.tenantId, subjectId: learnerId, source: "iep", payload: { signerId: signer.id, signatureId: record.id } });
+  return { signatureId: record.id, signerId: signer.id, signed: true as const, signedAt: signedAt.toISOString() };
+}
+
+/* ============================ F-11: promote draft → active ============================ */
+
+/**
+ * Promote a DRAFT IEP to ACTIVE. Archives any currently-active profile for the learner first so the
+ * partial-unique "one active per learner" guard (F-25) holds, then flips the draft. Returns the new status.
+ */
+export async function promoteToActive(db: Db, actor: Actor, learnerId: string, profileId?: string) {
+  if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
+  const all = await db.select().from(s.iepProfiles).where(and(eq(s.iepProfiles.tenantId, actor.tenantId), eq(s.iepProfiles.learnerId, learnerId)));
+  const target = profileId ? all.find((p) => p.id === profileId) : all.find((p) => p.status === "draft");
+  if (!target) throw new Error("draft_not_found");
+  if (target.status === "active") return { profileId: target.id, status: "active" as const, alreadyActive: true };
+  // Archive existing actives so the unique guard is satisfied.
+  for (const p of all) {
+    if (p.id !== target.id && p.status === "active") {
+      await db.update(s.iepProfiles).set({ status: "archived", updatedAt: new Date() }).where(eq(s.iepProfiles.id, p.id));
+    }
+  }
+  const [row] = await db.update(s.iepProfiles).set({ status: "active", updatedAt: new Date() }).where(eq(s.iepProfiles.id, target.id)).returning();
+  await db.insert(s.iepRevisions).values({ tenantId: actor.tenantId, profileId: target.id, section: "status", summary: "Draft IEP promoted to active", diff: { from: target.status, to: "active" }, authorId: actor.id });
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "promote_iep_active", resource: `iep/${target.id}`, subjectId: learnerId });
+  return { profileId: row.id, status: row.status as "active", alreadyActive: false };
+}
+
+/* ============================ F-04: from-scratch creation wizard ============================ */
+
+export interface CreateIepInput {
+  learnerId: string;
+  schoolYear?: string;
+  reviewDate?: string;   // ISO
+  reevalDue?: string;
+  eligibilityPrimary?: string;
+  eligibilitySecondary?: string;
+  signLangs?: string;
+  presentLevels?: Array<{ area: string; icon?: string; text: string }>;
+  goals?: Array<{ domain: string; standard?: string; text: string; baseline?: string; target?: string; measure?: string }>;
+  accommodations?: Array<{ name: string; detail?: string; kind?: "accommodation" | "modification" }>;
+  services?: Array<{ name: string; freq?: string; setting?: string; providerName?: string; minutesPerWeek?: number }>;
+  signers?: Array<{ personId: string; role: string; required?: boolean }>;
+}
+
+const ICONS = new Set(["reading", "math", "speech", "social"]);
+
+/**
+ * Author a brand-new IEP from scratch as a DRAFT (never active — it enters the team-agreement + e-sign
+ * flow via promoteToActive). Validates the minimum required fields, then persists the profile plus every
+ * child section in one pass. Used by the multi-step creation wizard (draft save/resume calls this too).
+ */
+export async function createIep(db: Db, actor: Actor, input: CreateIepInput) {
+  if (!(await assertCanReadLearner(db, actor, input.learnerId))) throw new Error("forbidden");
+  const [learner] = await db.select().from(s.learners).where(and(eq(s.learners.tenantId, actor.tenantId), eq(s.learners.id, input.learnerId)));
+  if (!learner) throw new Error("learner_not_found");
+  if (!input.eligibilityPrimary?.trim()) throw new Error("eligibility_primary_required");
+  const reviewDate = input.reviewDate ? new Date(input.reviewDate) : new Date(Date.now() + 365 * 86_400_000);
+  if (Number.isNaN(reviewDate.getTime())) throw new Error("review_date_invalid");
+
+  const [profile] = await db.insert(s.iepProfiles).values({
+    tenantId: actor.tenantId, learnerId: input.learnerId, status: "draft",
+    schoolYear: input.schoolYear?.trim() || "2025–2026", reviewDate,
+    reevalDue: input.reevalDue?.trim() ?? "", eligibilityPrimary: input.eligibilityPrimary.trim(),
+    eligibilitySecondary: input.eligibilitySecondary?.trim() ?? "", signLangs: input.signLangs?.trim() || "English",
+    lastAutoUpdateAt: new Date(), lastAutoUpdateSource: "authored from scratch",
+  }).returning();
+
+  for (const pl of input.presentLevels ?? []) {
+    if (!pl.text?.trim() || !pl.area?.trim()) continue;
+    await db.insert(s.iepPlaafp).values({ tenantId: actor.tenantId, profileId: profile.id, area: pl.area.trim(), icon: pl.icon && ICONS.has(pl.icon) ? pl.icon : "reading", text: pl.text.trim() });
+  }
+  for (const g of input.goals ?? []) {
+    if (!g.text?.trim()) continue;
+    await db.insert(s.iepGoals).values({ tenantId: actor.tenantId, profileId: profile.id, learnerId: input.learnerId, domain: g.domain?.trim() || "General", standard: g.standard?.trim() ?? "", text: g.text.trim(), statusKind: "monitor", statusLabel: "Draft", baseline: g.baseline?.trim() ?? "", target: g.target?.trim() ?? "", measure: g.measure?.trim() ?? "" });
+  }
+  for (const a of input.accommodations ?? []) {
+    if (!a.name?.trim()) continue;
+    await db.insert(s.iepAccommodations).values({ tenantId: actor.tenantId, profileId: profile.id, kind: a.kind === "modification" ? "modification" : "accommodation", name: a.name.trim(), detail: a.detail?.trim() ?? "" });
+  }
+  for (const svc of input.services ?? []) {
+    if (!svc.name?.trim()) continue;
+    const min = svc.minutesPerWeek ?? 0;
+    await db.insert(s.iepServices).values({ tenantId: actor.tenantId, profileId: profile.id, name: svc.name.trim(), freq: svc.freq?.trim() || (min ? `${min} min/wk` : ""), setting: svc.setting?.trim() ?? "", providerName: svc.providerName?.trim() ?? "", minutesPerWeek: min });
+  }
+  for (const sg of input.signers ?? []) {
+    if (!sg.personId?.trim() || !sg.role?.trim()) continue;
+    await db.insert(s.iepSigners).values({ tenantId: actor.tenantId, profileId: profile.id, personId: sg.personId.trim(), role: sg.role.trim(), required: sg.required ?? true });
+  }
+
+  await db.insert(s.iepRevisions).values({ tenantId: actor.tenantId, profileId: profile.id, section: "status", summary: "Draft IEP authored from scratch", diff: { learnerId: input.learnerId }, authorId: actor.id });
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "create_iep", resource: `iep/${profile.id}`, subjectId: input.learnerId, details: { goals: input.goals?.length ?? 0 } });
+  return { profileId: profile.id, learnerId: input.learnerId, status: "draft" as const };
+}
+
+/** Staff-visible roster for the wizard's "select learner" step: learners in the tenant + whether an IEP exists. */
+export async function listAuthorableLearners(db: Db, actor: Actor) {
+  const learnerRows = await db.select().from(s.learners).where(eq(s.learners.tenantId, actor.tenantId)).orderBy(asc(s.learners.firstName));
+  const profiles = await db.select({ learnerId: s.iepProfiles.learnerId, status: s.iepProfiles.status }).from(s.iepProfiles).where(eq(s.iepProfiles.tenantId, actor.tenantId));
+  const byLearner = new Map<string, string[]>();
+  for (const p of profiles) { const arr = byLearner.get(p.learnerId) ?? []; arr.push(p.status); byLearner.set(p.learnerId, arr); }
+  return learnerRows.map((l) => {
+    const statuses = byLearner.get(l.id) ?? [];
+    return {
+      id: l.id, name: `${l.firstName} ${l.lastName}`, grade: l.grade, avatarColor: l.avatarColor,
+      initials: `${l.firstName[0] ?? ""}${l.lastName[0] ?? ""}`.toUpperCase(),
+      hasIep: statuses.length > 0, hasActive: statuses.includes("active"), hasDraft: statuses.includes("draft"),
+    };
+  });
+}
+
+/** Staff people directory for the wizard's "responsible staff / signers" step. */
+export async function listIepPeople(db: Db, actor: Actor) {
+  const rows = await db.select().from(s.people).where(eq(s.people.tenantId, actor.tenantId)).orderBy(asc(s.people.name));
+  return rows.map((p) => ({ id: p.id, name: p.name, role: p.role, avatarColor: p.avatarColor }));
+}
+
+/* ============================ F-12: real export ============================ */
+
+/** Escape a value for safe embedding in the server-rendered HTML export. */
+function esc(v: string): string {
+  return v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/** Build a real, self-contained printable HTML document of the whole IEP (browser "Save as PDF" ready). */
+function renderIepHtml(iep: LivingIEP): string {
+  const section = (title: string, body: string) => `<section><h2>${esc(title)}</h2>${body}</section>`;
+  const list = (items: string[]) => items.length ? `<ul>${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : `<p class="muted">None on file.</p>`;
+  const plaafp = iep.plaafp.map((p) => `<div class="card"><h3>${esc(p.area)}</h3><p>${esc(p.text)}</p>${p.evidence.length ? `<p class="muted">Evidence: ${esc(p.evidence.join(", "))}</p>` : ""}</div>`).join("");
+  const goals = iep.goals.map((g) => `<div class="card"><div class="tags">${esc(g.domain)} · ${esc(g.standard || "—")} · ${esc(g.status)}</div><p>${esc(g.text)}</p><p class="muted">Baseline ${esc(g.baseline || "—")} → Target ${esc(g.target || "—")} · ${g.pct}% to mastery · Measure: ${esc(g.measure || "—")}</p></div>`).join("");
+  const services = `<table><thead><tr><th>Service</th><th>Frequency</th><th>Setting</th><th>Provider</th><th>Delivered</th></tr></thead><tbody>${iep.services.map((x) => `<tr><td>${esc(x.name)}</td><td>${esc(x.freq)}</td><td>${esc(x.setting)}</td><td>${esc(x.provider)}</td><td>${x.deliveredPct}%</td></tr>`).join("")}</tbody></table>`;
+  const meetings = iep.meetings.map((m) => `<li><b>${esc(m.mon)} ${esc(m.day)}</b> — ${esc(m.title)} <span class="muted">(${esc(m.tag)})</span></li>`).join("");
+  const signers = iep.signers.map((sg) => `<li>${esc(sg.name)} — ${esc(sg.role)} — ${sg.signed ? `Signed ${esc(sg.date ?? "")}` : "Awaiting signature"}</li>`).join("");
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"/><title>IEP — ${esc(iep.learnerName)}</title>
+<style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;max-width:860px;margin:32px auto;padding:0 24px;line-height:1.5}h1{font-size:26px;margin-bottom:2px}h2{font-size:18px;border-bottom:2px solid #eee;padding-bottom:4px;margin-top:28px}h3{font-size:15px;margin:0 0 4px}.muted{color:#64748b;font-size:13px}.card{border:1px solid #eee;border-radius:10px;padding:12px 14px;margin:8px 0}.tags{font-size:12px;font-weight:700;color:#6d28d9;margin-bottom:4px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;border-bottom:1px solid #eee;padding:6px 8px}ul{margin:6px 0}.head-meta{color:#475569;font-size:13px}</style></head>
+<body>
+<h1>Individualized Education Program — ${esc(iep.learnerName)}</h1>
+<p class="head-meta">${esc(iep.grade)} · Case manager: ${esc(iep.caseManager || "—")} · School year ${esc(iep.schoolYear)} · Status: ${esc(iep.status)} · Next review ${esc(iep.nextReview)}</p>
+${section("Eligibility", `<p>Primary: ${esc(iep.eligibility.primary || "—")}<br/>Secondary: ${esc(iep.eligibility.secondary || "—")}<br/>Re-eval due: ${esc(iep.eligibility.reevalDue || "—")}</p>`)}
+${section("Present Levels (PLAAFP)", plaafp || `<p class="muted">None on file.</p>`)}
+${section("Annual Goals & Objectives", goals || `<p class="muted">None on file.</p>`)}
+${section("Accommodations", list(iep.accommodations.filter((a) => a.enabled).map((a) => a.detail ? `${a.name} — ${a.detail}` : a.name)))}
+${section("Modifications", list(iep.modifications))}
+${section("Services", iep.services.length ? services : `<p class="muted">None on file.</p>`)}
+${section("Meetings & Timeline", meetings ? `<ul>${meetings}</ul>` : `<p class="muted">None on file.</p>`)}
+${section("Consent & Signatures", signers ? `<ul>${signers}</ul>` : `<p class="muted">None on file.</p>`)}
+<p class="muted">Generated ${esc(fmtDate(new Date()))} by AIVO. This document reflects the live IEP record at time of export.</p>
+</body></html>`;
+}
+
+/**
+ * Real export (F-12): server-renders the whole IEP as a downloadable HTML document (print-to-PDF ready
+ * in every browser, no native PDF dep). Returns a same-origin URL the client navigates to for download.
+ */
+export async function exportIep(db: Db, actor: Actor, learnerId: string): Promise<{ url: string; filename: string }> {
+  if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
+  const iep = await getLivingIep(db, actor, learnerId);
+  if (!iep) throw new Error("iep_not_found");
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "export_iep", resource: "iep", subjectId: learnerId });
+  return { url: `/api/iep/${encodeURIComponent(learnerId)}/export`, filename: `IEP-${iep.learnerName.replace(/\s+/g, "-")}.html` };
+}
+
+/** Render the export document body (called by the GET download route). */
+export async function renderIepExport(db: Db, actor: Actor, learnerId: string): Promise<{ html: string; filename: string } | null> {
+  const iep = await getLivingIep(db, actor, learnerId);
+  if (!iep) return null;
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "download_iep_export", resource: "iep", subjectId: learnerId });
+  return { html: renderIepHtml(iep), filename: `IEP-${iep.learnerName.replace(/\s+/g, "-")}.html` };
+}
+
 export async function generatePwn(db: Db, actor: Actor, learnerId: string): Promise<{ url: string }> {
   const [profile] = await db.select().from(s.iepProfiles).where(and(eq(s.iepProfiles.tenantId, actor.tenantId), eq(s.iepProfiles.learnerId, learnerId)));
   if (!profile) throw new Error("iep_not_found");
@@ -172,10 +525,4 @@ export async function generatePwn(db: Db, actor: Actor, learnerId: string): Prom
   await db.insert(s.iepMeetings).values({ tenantId: actor.tenantId, profileId: profile.id, title: "Prior Written Notice issued", detail: g.text.slice(0, 200), scheduledFor: new Date(), tagKind: "complete", pwnUrl: url });
   await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "generate_pwn", resource: "iep/pwn", subjectId: learnerId });
   return { url };
-}
-
-export async function exportIep(db: Db, actor: Actor, learnerId: string): Promise<{ url: string }> {
-  if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
-  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "export_iep", resource: "iep", subjectId: learnerId });
-  return { url: `export://iep/${learnerId}.pdf` };
 }

@@ -13,6 +13,18 @@ export type Db = import("drizzle-orm/pglite").PgliteDatabase<typeof schema>;
 
 const migrationsDir = () => path.join(process.cwd(), "src", "server", "db", "migrations");
 
+/**
+ * Whether to seed the demo (tenant-demo) data on first connect.
+ * Never in production unless an operator explicitly opts in via AIVO_SEED_DEMO
+ * (truthy: "1" / "true"). Keeps the demo tenant + blog posts out of prod DBs.
+ */
+export function shouldSeedDemo(): boolean {
+  const flag = (process.env.AIVO_SEED_DEMO ?? "").toLowerCase();
+  if (flag === "1" || flag === "true") return true;
+  if (flag === "0" || flag === "false") return false;
+  return process.env.NODE_ENV !== "production";
+}
+
 let _db: Db | null = null;
 let _initPromise: Promise<Db> | null = null;
 
@@ -43,8 +55,15 @@ export async function getDb(): Promise<Db> {
   if (!_initPromise) {
     _initPromise = (async () => {
       const db = await connect();
-      const { seedIfEmpty } = await import("./seed");
-      await seedIfEmpty(db);
+      // Demo/tenant-demo seed data must NEVER land in a production database.
+      // Seed only in non-production, OR when an operator explicitly opts in via
+      // AIVO_SEED_DEMO (e.g. to prime a staging/demo Postgres). A fresh prod DB
+      // (NODE_ENV=production, flag unset) stays empty — no demo tenant, learners,
+      // or blog posts.
+      if (shouldSeedDemo()) {
+        const { seedIfEmpty } = await import("./seed");
+        await seedIfEmpty(db);
+      }
       const { bootstrapSubscribers, bootstrapTransport } = await import("../bootstrap");
       bootstrapSubscribers();
       await bootstrapTransport(db); // no-op unless NATS_URL is set (P4)

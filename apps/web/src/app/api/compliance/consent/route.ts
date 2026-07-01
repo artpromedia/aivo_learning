@@ -29,7 +29,12 @@ export async function POST(req: Request) {
     if (!(await assertCanReadLearner(db, auth.actor, parsed.data.learnerId))) return fail("FORBIDDEN", "Not permitted for this learner", 403);
 
     if (parsed.data.action === "revoke") return ok(await revokeConsent(db, auth.actor, parsed.data.learnerId));
-    if (!parsed.data.guardianId) return fail("VALIDATION", "guardianId required to grant", 400);
-    return ok(await recordConsent(db, auth.actor, { learnerId: parsed.data.learnerId, guardianId: parsed.data.guardianId, method: parsed.data.method ?? "district_authority", scope: parsed.data.scope, evidenceRef: parsed.data.evidenceRef }));
+    // A guardian granting consent for their OWN learner is the guardian of record — default the
+    // guardianId to the signed-in actor so onboarding doesn't have to surface the parent's own id.
+    // Staff/admin acting on a learner's behalf must name the guardian explicitly.
+    const guardianId = parsed.data.guardianId
+      ?? (auth.actor.role === "parent" || auth.actor.role === "caregiver" ? auth.actor.id : undefined);
+    if (!guardianId) return fail("VALIDATION", "guardianId required to grant", 400);
+    return ok(await recordConsent(db, auth.actor, { learnerId: parsed.data.learnerId, guardianId, method: parsed.data.method ?? "district_authority", scope: parsed.data.scope, evidenceRef: parsed.data.evidenceRef }));
   });
 }

@@ -229,10 +229,25 @@ export function registerLearnerImportRoutes(
               },
             });
 
-            // Persist the imported learner rows, then mark the job done.
-            await store.upsertLearners(schoolId, [...staged.values()]);
+            // Two-phase: (1) stage the processed rows idempotently, then
+            // (2) PROMOTE them into real learner records transactionally. The
+            // promotion is what makes an imported learner actually EXIST and be
+            // countable; without it the rows would sit forever in staging.
+            const stagedRows = [...staged.values()];
+            await store.upsertLearners(schoolId, stagedRows);
+            const promotion = await store.promoteLearners(
+              schoolId,
+              stagedRows.map((r) => r.external_id),
+            );
+
             job.progress = finalProgress;
-            job.status = "done";
+            // Surface any per-row promotion failures on the job so the console
+            // can show a partial-success state instead of a silent "done".
+            const promotionErrors = promotion.results
+              .filter((r) => r.status === "failed")
+              .map((r) => `promotion failed for ${r.externalId}: ${r.error ?? "unknown"}`);
+            job.status = promotion.failed > 0 && promotion.promoted === 0 ? "failed" : "done";
+            job.errors = promotionErrors.length ? promotionErrors : null;
             await store.saveJob(job);
 
             // Emit audit event upon completion.
@@ -246,6 +261,8 @@ export function registerLearnerImportRoutes(
               details: {
                 schoolId,
                 ...finalProgress,
+                promoted: promotion.promoted,
+                promotionFailed: promotion.failed,
                 totalRows: validation.summary.totalRows,
                 errorRows: validation.summary.errorRows,
                 warningRows: validation.summary.warningRows,

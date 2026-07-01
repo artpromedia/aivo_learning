@@ -7,6 +7,12 @@ export type TenantRole =
   | "caregiver"
   | "school_admin"
   | "district_admin"
+  // Sponsor-org admins (nonprofits / foundations that fund learner seats).
+  // They administer a sponsoring tenant much like a district admin does,
+  // so service helpers must treat them as first-class district-equivalent
+  // admins rather than unknown roles.
+  | "nonprofit_admin"
+  | "foundation_admin"
   | "platform_admin"
   | "service";
 

@@ -54,6 +54,11 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
   // Forward most headers; drop hop-by-hop. Inject identity hints from the session.
   const headers = new Headers();
   req.headers.forEach((v, k) => { if (!HOP_BY_HOP.has(k.toLowerCase())) headers.set(k, v); });
+  // getSession() now VERIFIES the signed session cookie (F-01) and returns null on
+  // any tamper/forgery. So the only way we reach mintServiceToken below is with a
+  // cryptographically-verified session — we never mint a service token, nor forward
+  // a bearer, derived from an unverified cookie (F-02). A cookieless native client
+  // must instead present a Bearer that verifyServiceToken() validates.
   let session = await getSession();
   // Cookieless native clients (mobile) present the identity token as a Bearer header instead of the
   // httpOnly session cookie. Verify it with the shared key and treat it as a session, so the same

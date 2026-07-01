@@ -23,7 +23,9 @@ export default function TherapistClientsPage() {
   return (
     <div>
       <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
-      <p className="mt-1 text-[15px] text-muted">{t("subtitle", { count: rows.length || 12, district: district || 8, private: priv || 4 })}</p>
+      <p className="mt-1 text-[15px] text-muted">
+        {clients.status === "success" ? t("subtitle", { count: rows.length, district, private: priv }) : t("subtitleLoading")}
+      </p>
 
       <div className="mt-4">
         {clients.status === "loading" && <Loading label={tc("states.loading")} />}

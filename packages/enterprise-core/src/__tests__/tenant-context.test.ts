@@ -25,6 +25,19 @@ describe("requireTenantContext", () => {
   });
 });
 
+describe("sponsor-org roles are valid TenantRoles", () => {
+  it("accepts nonprofit_admin and foundation_admin as tenant roles", () => {
+    const nonprofit = requireTenantContext({ tenantId: "t1", role: "nonprofit_admin" });
+    expect(nonprofit.role).toBe("nonprofit_admin");
+    const foundation = requireTenantContext({
+      tenantId: "t2",
+      role: "foundation_admin",
+      districtId: "d1",
+    });
+    expect(foundation.role).toBe("foundation_admin");
+  });
+});
+
 describe("isFamilyOnlyTenant", () => {
   it("returns true when no district or school is set", () => {
     expect(isFamilyOnlyTenant({ tenantId: "t1", role: "parent" })).toBe(true);

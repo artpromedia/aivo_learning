@@ -2,7 +2,7 @@ import * as React from "react";
 import { View, Text, Pressable, ScrollView, TextInput, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { Learner, LearnerEngagement, IEP, MasteryMap, BrainProfile, TeamMember, LearnerProgress, StandardAlignmentRow } from "@mobile/shared";
+import type { Learner, LearnerEngagement, IEP, MasteryMap, BrainProfile, TeamMember, LearnerProgress, StandardAlignmentRow, LessonRun } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
@@ -39,6 +39,9 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
   const prog = useData<LearnerProgress | null>(() => api.getLearnerProgress(id), [id], null);
   const brain = useData<BrainProfile>(() => api.getBrainProfile(id), [id], undefined as never);
   const team = useData<TeamMember[]>(() => api.listTeamMembers(id), [id], []);
+  // Web parity (/parent/learners/[learnerId]): the learner profile also reads the
+  // recent lesson history to show what the learner has been working on.
+  const runs = useData<LessonRun[]>(() => api.listLessonRuns(id), [id], []);
 
   return (
     <View>
@@ -76,7 +79,12 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                 const main =
                   tab === "overview" ? (tablet ? <OverviewKpis eng={eng.data} /> : <Overview eng={eng.data} iep={iep.data} brain={brain.data} />) :
                   tab === "goals" ? <Goals iep={iep.data} /> :
-                  tab === "progress" ? (prog.data ? <ProgressStandards prog={prog.data} /> : <Progress mas={mas.data} />) :
+                  tab === "progress" ? (
+                    <>
+                      {prog.data ? <ProgressStandards prog={prog.data} /> : <Progress mas={mas.data} />}
+                      <RecentLessons runs={runs.data} />
+                    </>
+                  ) :
                   tab === "brain" ? <Brain brain={brain.data} name={learner!.firstName} /> :
                   role === "teacher" ? (
                     <View style={{ gap: 14 }}>
@@ -309,6 +317,26 @@ function ProgressStandards({ prog }: { prog: LearnerProgress }) {
         ))}
       </Card>
     </View>
+  );
+}
+
+/** Recent lesson history (listLessonRuns) — web parity for the progress view. */
+function RecentLessons({ runs }: { runs?: LessonRun[] }) {
+  const list = runs ?? [];
+  if (list.length === 0) return null;
+  return (
+    <Card>
+      <Text style={s.cardHead}>Recent lessons</Text>
+      {list.slice(0, 6).map((run, i) => (
+        <View key={run.id} style={[s.teamRow, i < Math.min(list.length, 6) - 1 && s.kvDivider]}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={s.teamName} numberOfLines={1}>{run.title}</Text>
+            <Text style={s.teamEmail} numberOfLines={1}>{run.subject.toUpperCase()} · {run.status.replace("_", " ")}</Text>
+          </View>
+          <Tag label={run.status === "completed" ? "Done" : run.status === "in_progress" ? "Active" : "Ready"} tone={run.status === "completed" ? "ok" : run.status === "in_progress" ? "info" : "warn"} />
+        </View>
+      ))}
+    </Card>
   );
 }
 

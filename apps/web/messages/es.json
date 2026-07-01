@@ -60,7 +60,10 @@
       "sessionTimeoutBody": "Por la seguridad de tu familia, inicia sesión de nuevo.",
       "signBackIn": "Iniciar sesión de nuevo",
       "savedToast": "Guardado — tus cambios están activos.",
-      "downloadToast": "Preparando tu descarga…"
+      "downloadToast": "Preparando tu descarga…",
+      "errorToast": "Algo salió mal",
+      "saveFailedToast": "No se pudo guardar la configuración",
+      "invalidCodeToast": "Código no válido — inténtalo de nuevo"
     },
     "billing": {
       "paymentFailedBody": "Lo intentaremos de nuevo en 3 días. Actualiza tu tarjeta para que el aprendizaje de {learner} no se interrumpa.",
@@ -973,6 +976,16 @@
       },
       "title": "Superficies de trabajo",
       "tryAgain": "— casi, inténtalo de nuevo"
+    },
+    "settings": {
+      "title": "Configuración",
+      "subtitle": "Los detalles de tu cuenta se guardan a través del servicio de identidad.",
+      "emailNotConfigured": "Correo electrónico no configurado",
+      "name": "Nombre",
+      "email": "Correo electrónico",
+      "save": "Guardar",
+      "savedToast": "Guardado",
+      "saveFailedToast": "No se pudo guardar la configuración"
     }
   },
   "parent": {
@@ -1329,7 +1342,9 @@
       "subtitle": "Sugerencias de AIVO para {learner}: tú decides qué aceptar. Además, actualizaciones de tu equipo.",
       "title": "Notificaciones",
       "toReview": "{count} por revisar",
-      "undo": "Deshacer"
+      "undo": "Deshacer",
+      "unread": "No leídas",
+      "markRead": "Marcar como leída: {text}"
     },
     "privacy": {
       "active": "activo",
@@ -1411,7 +1426,15 @@
       "filters": {
         "allTypes": "Todos los tipos de informe",
         "last90": "Últimos 90 días",
-        "search": "Buscar informes…"
+        "search": "Buscar informes…",
+        "typeLabel": "Filtrar por tipo de informe",
+        "dateLabel": "Filtrar por intervalo de fechas",
+        "range": {
+          "30": "Últimos 30 días",
+          "90": "Últimos 90 días",
+          "365": "Últimos 12 meses",
+          "all": "Todo el historial"
+        }
       },
       "generated": "Generado",
       "kpis": {
@@ -1458,7 +1481,9 @@
       "title": "Informes",
       "trustBody": "Cada cifra se obtiene de datos reales de aprendizaje y se alinea con los objetivos del IEP de {learner}: puntos de partida para planificar, nunca calificaciones.",
       "trustTitle": "Informes en los que puedes confiar",
-      "view": "Ver"
+      "view": "Ver",
+      "noMatches": "Ningún informe coincide con tus filtros",
+      "noMatchesBody": "Prueba con otro tipo de informe, intervalo de fechas o término de búsqueda."
     },
     "resources": {
       "categories": {
@@ -5518,7 +5543,31 @@
         "provRowField": "Campo",
         "provRowMessage": "Mensaje",
         "provLevelWarning": "Advertencia",
-        "provLevelError": "Fallo"
+        "provLevelError": "Fallo",
+        "usageRequestSeats": "Solicitar más plazas",
+        "usageRequestSeatsSub": "Pide a facturación que amplíe tu asignación de usuarios contratada. Notificaremos a tu equipo de cuenta y haremos seguimiento de la solicitud aquí.",
+        "usageRequestedSeatsLabel": "Nuevo total de plazas de usuario",
+        "usageRequestJustificationLabel": "Motivo (opcional)",
+        "usageRequestJustificationPlaceholder": "p. ej. incorporación de dos nuevos centros el próximo trimestre",
+        "usageRequestSubmit": "Enviar solicitud",
+        "usageRequestSubmitting": "Enviando…",
+        "usageRequestSuccess": "Solicitud enviada. Se ha notificado a tu equipo de cuenta.",
+        "usageRequestMustExceed": "Las plazas solicitadas deben ser mayores que tu asignación actual ({current}).",
+        "usageRequestError": "No se pudo enviar tu solicitud. Inténtalo de nuevo.",
+        "usageRequestsHeading": "Solicitudes de plazas recientes",
+        "usageRequestRow": "{requested} plazas (antes {current})",
+        "usageRequestStatusPending": "Pendiente",
+        "usageRequestStatusApproved": "Aprobada",
+        "usageRequestStatusDenied": "Denegada",
+        "settingsEdit": "Editar",
+        "settingsSave": "Guardar cambios",
+        "settingsSaving": "Guardando…",
+        "settingsCancel": "Cancelar",
+        "settingsSaved": "Guardado",
+        "settingsSaveError": "No se pudo guardar. Inténtalo de nuevo.",
+        "settingsBrandingDisplayNamePlaceholder": "p. ej. Westside Unified",
+        "settingsAddFeature": "Añadir anulación de función",
+        "settingsFeatureKeyPlaceholder": "clave de función (p. ej. advancedAnalytics)"
       },
       "activity": [
         {
@@ -5836,7 +5885,7 @@
       "classes": "Clases",
       "classrooms": "Aulas",
       "compliance": "IEP y cumplimiento",
-      "content": "Content Studio",
+      "content": "Estudio de contenido",
       "devices": "Dispositivos",
       "districts": "Inquilinos",
       "districtSettings": "Configuración del distrito",
@@ -8113,7 +8162,7 @@
       "library": "Biblioteca",
       "review": "Cola de revisión"
     },
-    "title": "Content Studio",
+    "title": "Estudio de contenido",
     "toast": {
       "created": "Nueva lección iniciada",
       "itemsGenerated": "{count} ítems en borrador generados para revisión",
@@ -8167,7 +8216,10 @@
       "stateNote": "El tiempo extendido (1.5×), el entorno de grupo reducido y el texto a voz están aprobados para la evaluación estatal. La lectura en voz alta de los textos de comprensión lectora no está permitida según la política estatal.",
       "stateTitle": "Adaptaciones para las pruebas estatales",
       "subtitle": "Cambia cómo {name} accede al contenido, no lo que aprende. Se aplica en vivo a su Brain Clone.",
-      "title": "Adaptaciones"
+      "title": "Adaptaciones",
+      "add": "Agregar adaptación",
+      "addDetail": "Agregado por el docente",
+      "placeholder": "Agregar una adaptación…"
     },
     "agreedDone": "El equipo llegó a un acuerdo: la meta y los niveles actuales se actualizaron y registraron en el historial de auditoría.",
     "amend": "Modificar IEP",
@@ -8205,7 +8257,9 @@
       "target": "Meta",
       "title": "Metas y objetivos anuales",
       "toMastery": "hasta el dominio",
-      "viewObjectives": "Ver objetivos ({n})"
+      "viewObjectives": "Ver objetivos ({n})",
+      "addSuggested": "Agregar objetivo sugerido",
+      "logNote": "Nota (opcional)"
     },
     "iepSuffix": "IEP",
     "ingestion": {
@@ -8328,7 +8382,12 @@
       "request": "Solicitar firma",
       "requested": "Solicitada",
       "signed": "Firmada",
-      "title": "Consentimiento y firmas"
+      "title": "Consentimiento y firmas",
+      "captureTitle": "Firmar el IEP",
+      "captureBody": "Escribe tu nombre legal completo para firmar. Tu firma, nombre y una marca de tiempo se registran en el registro de auditoría.",
+      "typedNamePlaceholder": "Escribe tu nombre legal completo",
+      "consent": "Doy mi consentimiento a este IEP como miembro autorizado del equipo.",
+      "sign": "Firmar"
     },
     "states": {
       "denyBody": "No tienes acceso al IEP de este estudiante, o no hay un IEP registrado. Pide al gestor de casos que te añada al equipo.",
@@ -8352,9 +8411,128 @@
       "logged": "Progreso registrado",
       "pwnGenerated": "Aviso previo por escrito generado",
       "scheduled": "Programación de reunión abierta",
-      "sigRequested": "Firma solicitada"
+      "sigRequested": "Firma solicitada",
+      "accomAdded": "Adaptación agregada",
+      "accomToggled": "Adaptación actualizada",
+      "plaafpSaved": "Niveles actuales actualizados",
+      "promoted": "IEP promovido a activo",
+      "saveError": "No se pudo guardar ese cambio. Inténtalo de nuevo."
     },
-    "viewFull": "Ver IEP completo"
+    "viewFull": "Ver IEP completo",
+    "statusBadge": {
+      "active": "Activo · {year}",
+      "draft": "Borrador · {year}",
+      "archived": "Archivado · {year}"
+    },
+    "promote": "Promover a activo",
+    "promoted": "El IEP ahora está activo",
+    "create": {
+      "cta": "Crear un IEP desde cero",
+      "authorCta": "Redactar un IEP para este estudiante",
+      "title": "Crear un IEP",
+      "subtitle": "Redacta un nuevo IEP desde cero. Se guarda como borrador e ingresa al flujo de acuerdo del equipo y firma — nada se activa automáticamente.",
+      "back": "Atrás",
+      "next": "Siguiente",
+      "saveDraft": "Guardar borrador",
+      "submit": "Crear borrador de IEP",
+      "denied": "La redacción de un IEP es solo para personal.",
+      "steps": {
+        "learner": "Seleccionar estudiante",
+        "levels": "Niveles actuales",
+        "goals": "Objetivos",
+        "accom": "Adaptaciones",
+        "services": "Servicios",
+        "staff": "Personal responsable",
+        "review": "Fechas de revisión",
+        "submit": "Revisar y enviar"
+      },
+      "learner": {
+        "title": "¿Para qué estudiante es este IEP?",
+        "hasIep": "Tiene un IEP",
+        "hasDraft": "Borrador en curso",
+        "empty": "No hay estudiantes disponibles en tus casos asignados."
+      },
+      "levels": {
+        "title": "Niveles actuales (PLAAFP)",
+        "hint": "Describe el desempeño actual en cada área. Agrega al menos un área.",
+        "area": "Área",
+        "areaPlaceholder": "p. ej. Lectura",
+        "text": "Descripción",
+        "textPlaceholder": "Desempeño actual, fortalezas, necesidades…",
+        "add": "Agregar área",
+        "remove": "Eliminar"
+      },
+      "goals": {
+        "title": "Objetivos anuales",
+        "hint": "Agrega objetivos anuales medibles. Se requiere al menos uno.",
+        "domain": "Dominio",
+        "standard": "Estándar",
+        "text": "Enunciado del objetivo",
+        "textPlaceholder": "Para el {date}, el estudiante…",
+        "baseline": "Línea base",
+        "target": "Meta",
+        "measure": "Medida",
+        "add": "Agregar objetivo",
+        "remove": "Eliminar"
+      },
+      "accom": {
+        "title": "Adaptaciones y modificaciones",
+        "hint": "Opcional. Agrega los apoyos que el estudiante necesita.",
+        "name": "Nombre",
+        "detail": "Detalle",
+        "kind": "Tipo",
+        "kindAccommodation": "Adaptación",
+        "kindModification": "Modificación",
+        "add": "Agregar",
+        "remove": "Eliminar"
+      },
+      "services": {
+        "title": "Servicios",
+        "hint": "Opcional. Agrega servicios de educación especial y relacionados.",
+        "name": "Servicio",
+        "freq": "Frecuencia",
+        "setting": "Entorno",
+        "provider": "Proveedor",
+        "minutes": "Minutos / semana",
+        "add": "Agregar servicio",
+        "remove": "Eliminar"
+      },
+      "staff": {
+        "title": "Personal responsable y firmantes",
+        "hint": "Elige los miembros del equipo que deben firmar este IEP.",
+        "role": "Rol",
+        "required": "Firmante obligatorio",
+        "add": "Agregar firmante",
+        "remove": "Eliminar",
+        "empty": "No hay personal registrado."
+      },
+      "dates": {
+        "title": "Fechas de elegibilidad y revisión",
+        "schoolYear": "Año escolar",
+        "reviewDate": "Fecha de revisión anual",
+        "reevalDue": "Reevaluación pendiente",
+        "eligibilityPrimary": "Elegibilidad primaria",
+        "eligibilitySecondary": "Elegibilidad secundaria",
+        "signLangs": "Idiomas de firma"
+      },
+      "review": {
+        "title": "Revisar y enviar",
+        "learner": "Estudiante",
+        "eligibility": "Elegibilidad",
+        "counts": "{levels} niveles actuales · {goals} objetivos · {accom} adaptaciones · {services} servicios · {signers} firmantes",
+        "note": "Esto crea un IEP en BORRADOR. Promuévelo a activo desde la página del IEP una vez que el equipo esté de acuerdo y se capturen las firmas requeridas."
+      },
+      "errors": {
+        "learnerRequired": "Selecciona un estudiante primero.",
+        "eligibilityRequired": "Ingresa la elegibilidad primaria.",
+        "goalRequired": "Agrega al menos un objetivo.",
+        "create": "No se pudo crear el borrador. Revisa los campos requeridos e inténtalo de nuevo."
+      },
+      "toast": {
+        "created": "Borrador de IEP creado",
+        "saved": "Borrador guardado"
+      }
+    }
   },
   "integrations": {
     "back": "Administración del distrito",
@@ -8469,7 +8647,8 @@
       "goals": "{count, plural, one {# objetivo} other {# objetivos}}",
       "open": "Abrir",
       "subtitle": "{count} clientes · {district} financiados por el distrito, {private} privados",
-      "title": "Caseload"
+      "title": "Casos asignados",
+      "subtitleLoading": "Tu carga de casos de terapia."
     },
     "goals": {
       "contribute": "Contribuir al IEP",
@@ -8479,7 +8658,10 @@
       "save": "Guardar",
       "savedToast": "Objetivos guardados",
       "subtitle": "Sigue los objetivos de articulación y lenguaje; contribuye al IEP.",
-      "title": "Objetivos de terapia · {name}"
+      "title": "Objetivos de terapia · {name}",
+      "titleGeneric": "Objetivos de terapia",
+      "noClient": "Ningún cliente seleccionado",
+      "noClientBody": "Elige un cliente de tu carga de casos para ver y actualizar sus objetivos de terapia."
     },
     "home": {
       "allSessions": "Todas las sesiones",
@@ -8502,7 +8684,7 @@
     "mixedBody": "Algunos clientes están financiados por el distrito, otros son privados (invitados por el padre o madre). La facturación solo se muestra para los clientes privados.",
     "mixedTitle": "Caseload mixto",
     "nav": {
-      "clients": "Caseload",
+      "clients": "Casos asignados",
       "goals": "Objetivos de terapia",
       "home": "Inicio",
       "messages": "Mensajes",
@@ -8543,7 +8725,11 @@
       "prep": "Preparación",
       "subtitle": "Sesiones de terapia programadas y pasadas con notas de sesión.",
       "title": "Sesiones",
-      "upcoming": "Próximas"
+      "upcoming": "Próximas",
+      "notePlaceholder": "Notas de la sesión…",
+      "prepPlaceholder": "Notas de preparación para esta sesión…",
+      "noteSaved": "Nota de la sesión guardada",
+      "noteError": "No pudimos guardar esa nota. Inténtalo de nuevo."
     },
     "settings": {
       "billingBody": "Los clientes financiados por el distrito se facturan al distrito. Para tus {count} clientes privados (invitados por el padre o madre), gestiona la facturación aquí.",

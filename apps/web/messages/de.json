@@ -60,7 +60,10 @@
       "sessionTimeoutBody": "Zur Sicherheit deiner Familie melde dich bitte erneut an.",
       "signBackIn": "Erneut anmelden",
       "savedToast": "Gespeichert — deine Änderungen sind aktiv.",
-      "downloadToast": "Dein Download wird vorbereitet…"
+      "downloadToast": "Dein Download wird vorbereitet…",
+      "errorToast": "Etwas ist schiefgelaufen",
+      "saveFailedToast": "Einstellungen konnten nicht gespeichert werden",
+      "invalidCodeToast": "Ungültiger Code – bitte versuche es erneut"
     },
     "billing": {
       "paymentFailedBody": "Wir versuchen es in 3 Tagen erneut. Aktualisieren Sie Ihre Karte, damit das Lernen von {learner} ununterbrochen weitergeht.",
@@ -217,7 +220,7 @@
       "back": "Zurück zur Anmeldung"
     },
     "admin": {
-      "badge": "Admin",
+      "badge": "Administrator",
       "spedBadge": "SPED-Leitung"
     },
     "adultPanel": {
@@ -973,6 +976,16 @@
       },
       "title": "Arbeitsflächen",
       "tryAgain": "– nicht ganz, versuch es noch einmal"
+    },
+    "settings": {
+      "title": "Einstellungen",
+      "subtitle": "Deine Kontodaten werden über den Identitätsdienst gespeichert.",
+      "emailNotConfigured": "E-Mail nicht konfiguriert",
+      "name": "Name",
+      "email": "E-Mail",
+      "save": "Speichern",
+      "savedToast": "Gespeichert",
+      "saveFailedToast": "Einstellungen konnten nicht gespeichert werden"
     }
   },
   "parent": {
@@ -1214,7 +1227,7 @@
         "tracked": "Erfasst insgesamt"
       },
       "tabs": {
-        "brain": "Brain Clone",
+        "brain": "Gehirn-Klon",
         "gradebook": "Notenbuch",
         "homework": "Hausaufgaben",
         "iep": "Ziele (IEP)",
@@ -1329,7 +1342,9 @@
       "subtitle": "AIVOs Vorschläge für {learner} – Sie entscheiden, was Sie annehmen. Dazu Updates von Ihrem Team.",
       "title": "Benachrichtigungen",
       "toReview": "{count} zu prüfen",
-      "undo": "Rückgängig"
+      "undo": "Rückgängig",
+      "unread": "Ungelesen",
+      "markRead": "Als gelesen markieren: {text}"
     },
     "privacy": {
       "active": "aktiv",
@@ -1411,7 +1426,15 @@
       "filters": {
         "allTypes": "Alle Berichtstypen",
         "last90": "Letzte 90 Tage",
-        "search": "Berichte durchsuchen …"
+        "search": "Berichte durchsuchen …",
+        "typeLabel": "Nach Berichtstyp filtern",
+        "dateLabel": "Nach Zeitraum filtern",
+        "range": {
+          "30": "Letzte 30 Tage",
+          "90": "Letzte 90 Tage",
+          "365": "Letzte 12 Monate",
+          "all": "Gesamter Zeitraum"
+        }
       },
       "generated": "Erstellt",
       "kpis": {
@@ -1458,7 +1481,9 @@
       "title": "Berichte",
       "trustBody": "Jede Zahl stammt aus echten Lerndaten und ist auf die IEP-Ziele von {learner} abgestimmt – Ausgangspunkte für die Planung, niemals Noten.",
       "trustTitle": "Berichte, denen Sie vertrauen können",
-      "view": "Ansehen"
+      "view": "Ansehen",
+      "noMatches": "Keine Berichte entsprechen Ihren Filtern",
+      "noMatchesBody": "Versuchen Sie es mit einem anderen Berichtstyp, Zeitraum oder Suchbegriff."
     },
     "resources": {
       "categories": {
@@ -3520,7 +3545,7 @@
             "label": "IEP-Ziele importieren oder ergänzen"
           },
           {
-            "value": "Auto",
+            "value": "Automatisch",
             "label": "Fortschrittsüberwachung"
           },
           {
@@ -5378,7 +5403,7 @@
         "staffNotFound": "Mitarbeiter:in nicht gefunden",
         "staffSub": "Lehrkräfte, Therapeut:innen, Betreuungspersonen und Bezirksadmins.",
         "staffTitle": "Personal & Lehrkräfte",
-        "start": "Start",
+        "start": "Starten",
         "subject": "Fach",
         "submitted": "Eingereicht",
         "tier": "Stufe",
@@ -5518,7 +5543,31 @@
         "provRowField": "Feld",
         "provRowMessage": "Meldung",
         "provLevelWarning": "Warnung",
-        "provLevelError": "Fehler"
+        "provLevelError": "Fehler",
+        "usageRequestSeats": "Weitere Lizenzen anfordern",
+        "usageRequestSeatsSub": "Bitten Sie die Abrechnung, Ihr vertraglich vereinbartes Nutzerkontingent zu erhöhen. Wir benachrichtigen Ihr Kundenbetreuungsteam und verfolgen die Anfrage hier.",
+        "usageRequestedSeatsLabel": "Neue Gesamtzahl der Nutzerlizenzen",
+        "usageRequestJustificationLabel": "Grund (optional)",
+        "usageRequestJustificationPlaceholder": "z. B. Einführung von zwei neuen Schulen im nächsten Halbjahr",
+        "usageRequestSubmit": "Anfrage senden",
+        "usageRequestSubmitting": "Wird gesendet…",
+        "usageRequestSuccess": "Anfrage gesendet. Ihr Kundenbetreuungsteam wurde benachrichtigt.",
+        "usageRequestMustExceed": "Die angeforderten Lizenzen müssen höher sein als Ihr aktuelles Kontingent ({current}).",
+        "usageRequestError": "Ihre Anfrage konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
+        "usageRequestsHeading": "Aktuelle Lizenzanfragen",
+        "usageRequestRow": "{requested} Lizenzen (vorher {current})",
+        "usageRequestStatusPending": "Ausstehend",
+        "usageRequestStatusApproved": "Genehmigt",
+        "usageRequestStatusDenied": "Abgelehnt",
+        "settingsEdit": "Bearbeiten",
+        "settingsSave": "Änderungen speichern",
+        "settingsSaving": "Wird gespeichert…",
+        "settingsCancel": "Abbrechen",
+        "settingsSaved": "Gespeichert",
+        "settingsSaveError": "Speichern fehlgeschlagen. Bitte versuchen Sie es erneut.",
+        "settingsBrandingDisplayNamePlaceholder": "z. B. Westside Unified",
+        "settingsAddFeature": "Funktionsüberschreibung hinzufügen",
+        "settingsFeatureKeyPlaceholder": "Funktionsschlüssel (z. B. advancedAnalytics)"
       },
       "activity": [
         {
@@ -5665,7 +5714,7 @@
       "title": "AIVO Brain"
     },
     "cols": {
-      "admin": "Admin",
+      "admin": "Administrator",
       "classCol": "Klasse",
       "expires": "Läuft ab",
       "iep": "IEP",
@@ -5740,7 +5789,7 @@
     "impersonation": {
       "access": "Zugriff",
       "activeBadge": "Aktiv",
-      "actor": "Admin",
+      "actor": "Administrator",
       "banner": "Ansicht als {name} – Aktionen sind schreibgeschützt und audit-protokolliert.",
       "cancel": "Abbrechen",
       "codeLabel": "Bestätigungscode",
@@ -8167,7 +8216,10 @@
       "stateNote": "Verlängerte Zeit (1,5×), Kleingruppensetting und Text-to-Speech sind für die landesweite Prüfung genehmigt. Das Vorlesen von Lesetexten ist gemäß Landesrichtlinie nicht erlaubt.",
       "stateTitle": "Anpassungen für die landesweite Prüfung",
       "subtitle": "Ändern Sie, wie {name} auf Inhalte zugreift – nicht, was er lernt. Live an seinen Brain Clone übertragen.",
-      "title": "Anpassungen"
+      "title": "Anpassungen",
+      "add": "Anpassung hinzufügen",
+      "addDetail": "Von Lehrkraft hinzugefügt",
+      "placeholder": "Eine Anpassung hinzufügen…"
     },
     "agreedDone": "Team einig – das Zielziel und die aktuellen Leistungsstände wurden aktualisiert und im Prüfprotokoll erfasst.",
     "amend": "IEP ändern",
@@ -8205,7 +8257,9 @@
       "target": "Zielwert",
       "title": "Jahresziele & Teilziele",
       "toMastery": "bis zur Beherrschung",
-      "viewObjectives": "Teilziele ansehen ({n})"
+      "viewObjectives": "Teilziele ansehen ({n})",
+      "addSuggested": "Vorgeschlagenes Ziel hinzufügen",
+      "logNote": "Notiz (optional)"
     },
     "iepSuffix": "IEP",
     "ingestion": {
@@ -8313,7 +8367,7 @@
       "colFreq": "Häufigkeit",
       "colProvider": "Anbieter",
       "colService": "Leistung",
-      "colSetting": "Setting",
+      "colSetting": "Umgebung",
       "delivered": "Erbracht (lfd. Monat)",
       "medicaid": "Medicaid-abrechenbar",
       "minutesPerWeek": "Leistungsminuten / Wo.",
@@ -8328,7 +8382,12 @@
       "request": "Signatur anfordern",
       "requested": "Angefordert",
       "signed": "Unterzeichnet",
-      "title": "Einwilligung & Signaturen"
+      "title": "Einwilligung & Signaturen",
+      "captureTitle": "IEP unterschreiben",
+      "captureBody": "Gib deinen vollständigen rechtlichen Namen ein, um zu unterschreiben. Deine Unterschrift, dein Name und ein Zeitstempel werden im Prüfprotokoll erfasst.",
+      "typedNamePlaceholder": "Gib deinen vollständigen rechtlichen Namen ein",
+      "consent": "Ich stimme diesem IEP als autorisiertes Mitglied des Teams zu.",
+      "sign": "Unterschreiben"
     },
     "states": {
       "denyBody": "Sie haben keinen Zugriff auf den IEP dieses Lernenden, oder es ist kein IEP hinterlegt. Bitten Sie den Fallmanager, Sie zum Team hinzuzufügen.",
@@ -8352,9 +8411,128 @@
       "logged": "Fortschritt erfasst",
       "pwnGenerated": "Vorherige schriftliche Mitteilung erstellt",
       "scheduled": "Besprechungsplanung geöffnet",
-      "sigRequested": "Signatur angefordert"
+      "sigRequested": "Signatur angefordert",
+      "accomAdded": "Anpassung hinzugefügt",
+      "accomToggled": "Anpassung aktualisiert",
+      "plaafpSaved": "Aktuelle Leistungsstände aktualisiert",
+      "promoted": "IEP auf aktiv gesetzt",
+      "saveError": "Diese Änderung konnte nicht gespeichert werden. Versuche es erneut."
     },
-    "viewFull": "Vollständigen IEP ansehen"
+    "viewFull": "Vollständigen IEP ansehen",
+    "statusBadge": {
+      "active": "Aktiv · {year}",
+      "draft": "Entwurf · {year}",
+      "archived": "Archiviert · {year}"
+    },
+    "promote": "Auf aktiv setzen",
+    "promoted": "IEP ist jetzt aktiv",
+    "create": {
+      "cta": "IEP von Grund auf erstellen",
+      "authorCta": "Ein IEP für diesen Lernenden verfassen",
+      "title": "Ein IEP erstellen",
+      "subtitle": "Verfasse ein neues IEP von Grund auf. Es wird als Entwurf gespeichert und durchläuft den Team-Zustimmungs- und Unterschriftsprozess – nichts wird automatisch aktiv.",
+      "back": "Zurück",
+      "next": "Weiter",
+      "saveDraft": "Entwurf speichern",
+      "submit": "IEP-Entwurf erstellen",
+      "denied": "Das Verfassen eines IEP ist nur für Mitarbeitende möglich.",
+      "steps": {
+        "learner": "Lernenden auswählen",
+        "levels": "Aktuelle Leistungsstände",
+        "goals": "Ziele",
+        "accom": "Anpassungen",
+        "services": "Dienste",
+        "staff": "Verantwortliche Mitarbeitende",
+        "review": "Überprüfungstermine",
+        "submit": "Überprüfen & einreichen"
+      },
+      "learner": {
+        "title": "Für welchen Lernenden ist dieses IEP?",
+        "hasIep": "Hat ein IEP",
+        "hasDraft": "Entwurf in Bearbeitung",
+        "empty": "Keine Lernenden in deinem Betreuungsbestand verfügbar."
+      },
+      "levels": {
+        "title": "Aktuelle Leistungsstände (PLAAFP)",
+        "hint": "Beschreibe die aktuelle Leistung in jedem Bereich. Füge mindestens einen Bereich hinzu.",
+        "area": "Bereich",
+        "areaPlaceholder": "z. B. Lesen",
+        "text": "Beschreibung",
+        "textPlaceholder": "Aktuelle Leistung, Stärken, Bedarfe…",
+        "add": "Bereich hinzufügen",
+        "remove": "Entfernen"
+      },
+      "goals": {
+        "title": "Jahresziele",
+        "hint": "Füge messbare Jahresziele hinzu. Mindestens eines ist erforderlich.",
+        "domain": "Bereich",
+        "standard": "Standard",
+        "text": "Zielformulierung",
+        "textPlaceholder": "Bis {date} wird der Lernende…",
+        "baseline": "Ausgangswert",
+        "target": "Zielwert",
+        "measure": "Messgröße",
+        "add": "Ziel hinzufügen",
+        "remove": "Entfernen"
+      },
+      "accom": {
+        "title": "Anpassungen & Modifikationen",
+        "hint": "Optional. Füge Unterstützungen hinzu, die der Lernende benötigt.",
+        "name": "Name",
+        "detail": "Detail",
+        "kind": "Typ",
+        "kindAccommodation": "Anpassung",
+        "kindModification": "Modifikation",
+        "add": "Hinzufügen",
+        "remove": "Entfernen"
+      },
+      "services": {
+        "title": "Dienste",
+        "hint": "Optional. Füge Sonderpädagogik- und begleitende Dienste hinzu.",
+        "name": "Dienst",
+        "freq": "Häufigkeit",
+        "setting": "Umgebung",
+        "provider": "Anbieter",
+        "minutes": "Minuten / Woche",
+        "add": "Dienst hinzufügen",
+        "remove": "Entfernen"
+      },
+      "staff": {
+        "title": "Verantwortliche Mitarbeitende & Unterzeichnende",
+        "hint": "Wähle die Teammitglieder aus, die dieses IEP unterschreiben müssen.",
+        "role": "Rolle",
+        "required": "Erforderliche Unterschrift",
+        "add": "Unterzeichnenden hinzufügen",
+        "remove": "Entfernen",
+        "empty": "Keine Mitarbeitenden hinterlegt."
+      },
+      "dates": {
+        "title": "Anspruchsberechtigung & Überprüfungstermine",
+        "schoolYear": "Schuljahr",
+        "reviewDate": "Jährlicher Überprüfungstermin",
+        "reevalDue": "Neubewertung fällig",
+        "eligibilityPrimary": "Primäre Anspruchsberechtigung",
+        "eligibilitySecondary": "Sekundäre Anspruchsberechtigung",
+        "signLangs": "Signiersprachen"
+      },
+      "review": {
+        "title": "Überprüfen & einreichen",
+        "learner": "Lernender",
+        "eligibility": "Anspruchsberechtigung",
+        "counts": "{levels} aktuelle Leistungsstände · {goals} Ziele · {accom} Anpassungen · {services} Dienste · {signers} Unterzeichnende",
+        "note": "Dies erstellt einen IEP-ENTWURF. Setze ihn auf der IEP-Seite auf aktiv, sobald das Team zugestimmt hat und die erforderlichen Unterschriften erfasst sind."
+      },
+      "errors": {
+        "learnerRequired": "Wähle zuerst einen Lernenden aus.",
+        "eligibilityRequired": "Gib die primäre Anspruchsberechtigung ein.",
+        "goalRequired": "Füge mindestens ein Ziel hinzu.",
+        "create": "Der Entwurf konnte nicht erstellt werden. Überprüfe die Pflichtfelder und versuche es erneut."
+      },
+      "toast": {
+        "created": "IEP-Entwurf erstellt",
+        "saved": "Entwurf gespeichert"
+      }
+    }
   },
   "integrations": {
     "back": "Bezirks-Admin",
@@ -8469,7 +8647,8 @@
       "goals": "{count, plural, one {# Ziel} other {# Ziele}}",
       "open": "Öffnen",
       "subtitle": "{count} Klienten · {district} vom Bezirk finanziert, {private} privat",
-      "title": "Fallliste"
+      "title": "Fallliste",
+      "subtitleLoading": "Ihr Therapie-Fallbestand."
     },
     "goals": {
       "contribute": "Zum IEP beitragen",
@@ -8479,7 +8658,10 @@
       "save": "Speichern",
       "savedToast": "Ziele gespeichert",
       "subtitle": "Verfolgen Sie Artikulations- und Sprachziele; tragen Sie zum IEP bei.",
-      "title": "Therapieziele · {name}"
+      "title": "Therapieziele · {name}",
+      "titleGeneric": "Therapieziele",
+      "noClient": "Kein Klient ausgewählt",
+      "noClientBody": "Wählen Sie einen Klienten aus Ihrem Fallbestand aus, um dessen Therapieziele anzuzeigen und zu aktualisieren."
     },
     "home": {
       "allSessions": "Alle Sitzungen",
@@ -8543,7 +8725,11 @@
       "prep": "Vorbereitung",
       "subtitle": "Geplante und vergangene Therapiesitzungen mit Sitzungsnotizen.",
       "title": "Sitzungen",
-      "upcoming": "Bevorstehend"
+      "upcoming": "Bevorstehend",
+      "notePlaceholder": "Sitzungsnotizen…",
+      "prepPlaceholder": "Vorbereitungsnotizen für diese Sitzung…",
+      "noteSaved": "Sitzungsnotiz gespeichert",
+      "noteError": "Diese Notiz konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
     },
     "settings": {
       "billingBody": "Vom Bezirk finanzierte Klienten werden dem Bezirk in Rechnung gestellt. Für Ihre {count} privaten (von Eltern eingeladenen) Klienten verwalten Sie die Rechnungsstellung hier.",

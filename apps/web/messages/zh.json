@@ -60,7 +60,10 @@
       "sessionTimeoutBody": "为了您家庭的安全，请重新登录。",
       "signBackIn": "重新登录",
       "savedToast": "已保存——您的更改已生效。",
-      "downloadToast": "正在准备下载…"
+      "downloadToast": "正在准备下载…",
+      "errorToast": "出错了",
+      "saveFailedToast": "无法保存设置",
+      "invalidCodeToast": "验证码无效——请重试"
     },
     "billing": {
       "paymentFailedBody": "我们将在 3 天后重试。请更新你的银行卡，以确保 {learner} 的学习不中断。",
@@ -973,6 +976,16 @@
       },
       "title": "演算区",
       "tryAgain": "——还差一点，再试一次"
+    },
+    "settings": {
+      "title": "设置",
+      "subtitle": "您的账户详细信息通过身份服务保存。",
+      "emailNotConfigured": "尚未配置电子邮件",
+      "name": "姓名",
+      "email": "电子邮件",
+      "save": "保存",
+      "savedToast": "已保存",
+      "saveFailedToast": "无法保存设置"
     }
   },
   "parent": {
@@ -1329,7 +1342,9 @@
       "subtitle": "AIVO 针对 {learner} 的建议——由你决定接受哪些。还包括来自团队的更新。",
       "title": "通知",
       "toReview": "{count} 项待审阅",
-      "undo": "撤销"
+      "undo": "撤销",
+      "unread": "未读",
+      "markRead": "标记为已读：{text}"
     },
     "privacy": {
       "active": "已生效",
@@ -1411,7 +1426,15 @@
       "filters": {
         "allTypes": "所有报告类型",
         "last90": "最近 90 天",
-        "search": "搜索报告…"
+        "search": "搜索报告…",
+        "typeLabel": "按报告类型筛选",
+        "dateLabel": "按日期范围筛选",
+        "range": {
+          "30": "最近 30 天",
+          "90": "最近 90 天",
+          "365": "最近 12 个月",
+          "all": "全部时间"
+        }
       },
       "generated": "已生成",
       "kpis": {
@@ -1458,7 +1481,9 @@
       "title": "报告",
       "trustBody": "每一个数字都来自真实学习数据，并与 {learner} 的 IEP 目标对齐——它们是规划的起点，绝非成绩评分。",
       "trustTitle": "值得信赖的报告",
-      "view": "查看"
+      "view": "查看",
+      "noMatches": "没有符合筛选条件的报告",
+      "noMatchesBody": "请尝试其他报告类型、日期范围或搜索关键词。"
     },
     "resources": {
       "categories": {
@@ -5518,7 +5543,31 @@
         "provRowField": "字段",
         "provRowMessage": "消息",
         "provLevelWarning": "警告",
-        "provLevelError": "错误"
+        "provLevelError": "错误",
+        "usageRequestSeats": "申请更多席位",
+        "usageRequestSeatsSub": "请联系计费团队提高您的合同用户配额。我们会通知您的客户团队，并在此跟踪该申请。",
+        "usageRequestedSeatsLabel": "新的用户席位总数",
+        "usageRequestJustificationLabel": "原因（选填）",
+        "usageRequestJustificationPlaceholder": "例如：下学期将接入两所新学校",
+        "usageRequestSubmit": "提交申请",
+        "usageRequestSubmitting": "正在提交…",
+        "usageRequestSuccess": "申请已提交。已通知您的客户团队。",
+        "usageRequestMustExceed": "申请的席位数必须大于您当前的配额（{current}）。",
+        "usageRequestError": "无法提交您的申请，请重试。",
+        "usageRequestsHeading": "近期席位申请",
+        "usageRequestRow": "{requested} 个席位（原为 {current}）",
+        "usageRequestStatusPending": "待处理",
+        "usageRequestStatusApproved": "已批准",
+        "usageRequestStatusDenied": "已拒绝",
+        "settingsEdit": "编辑",
+        "settingsSave": "保存更改",
+        "settingsSaving": "正在保存…",
+        "settingsCancel": "取消",
+        "settingsSaved": "已保存",
+        "settingsSaveError": "无法保存，请重试。",
+        "settingsBrandingDisplayNamePlaceholder": "例如：Westside Unified",
+        "settingsAddFeature": "添加功能覆盖",
+        "settingsFeatureKeyPlaceholder": "功能键（例如：advancedAnalytics）"
       },
       "activity": [
         {
@@ -8113,7 +8162,7 @@
       "library": "资源库",
       "review": "审核队列"
     },
-    "title": "Content Studio",
+    "title": "内容工作室",
     "toast": {
       "created": "已开始新建课程",
       "itemsGenerated": "已生成 {count} 道草稿题目供审核",
@@ -8167,7 +8216,10 @@
       "stateNote": "延长时间（1.5 倍）、小组环境以及文字转语音已获州级测评批准。根据州政策，不允许朗读阅读篇章。",
       "stateTitle": "州级测试便利支持",
       "subtitle": "更改 {name} 获取内容的方式——而非所学内容。已实时推送至其大脑克隆（Brain Clone）。",
-      "title": "便利支持"
+      "title": "便利支持",
+      "add": "添加便利支持",
+      "addDetail": "由教师添加",
+      "placeholder": "添加一项便利支持……"
     },
     "agreedDone": "团队已达成一致——目标指标和现有水平已更新并记入审计追踪。",
     "amend": "修订 IEP",
@@ -8205,7 +8257,9 @@
       "target": "目标值",
       "title": "年度目标与短期目标",
       "toMastery": "至掌握",
-      "viewObjectives": "查看短期目标（{n}）"
+      "viewObjectives": "查看短期目标（{n}）",
+      "addSuggested": "添加建议目标",
+      "logNote": "备注（可选）"
     },
     "iepSuffix": "IEP",
     "ingestion": {
@@ -8328,7 +8382,12 @@
       "request": "请求签字",
       "requested": "已请求",
       "signed": "已签字",
-      "title": "同意与签字"
+      "title": "同意与签字",
+      "captureTitle": "签署 IEP",
+      "captureBody": "输入您的法定全名以签署。您的签名、姓名和时间戳将记录到审计日志中。",
+      "typedNamePlaceholder": "输入您的法定全名",
+      "consent": "我作为团队的授权成员同意本 IEP。",
+      "sign": "签署"
     },
     "states": {
       "denyBody": "你没有访问该学习者 IEP 的权限，或者尚无存档的 IEP。请联系个案管理员将你加入团队。",
@@ -8352,9 +8411,128 @@
       "logged": "进度已记录",
       "pwnGenerated": "已生成事先书面通知",
       "scheduled": "已打开会议安排",
-      "sigRequested": "已请求签字"
+      "sigRequested": "已请求签字",
+      "accomAdded": "已添加便利支持",
+      "accomToggled": "已更新便利支持",
+      "plaafpSaved": "已更新当前水平",
+      "promoted": "IEP 已提升为有效",
+      "saveError": "无法保存该更改。请重试。"
     },
-    "viewFull": "查看完整 IEP"
+    "viewFull": "查看完整 IEP",
+    "statusBadge": {
+      "active": "有效 · {year}",
+      "draft": "草稿 · {year}",
+      "archived": "已归档 · {year}"
+    },
+    "promote": "提升为有效",
+    "promoted": "IEP 现已生效",
+    "create": {
+      "cta": "从零创建 IEP",
+      "authorCta": "为该学习者编写 IEP",
+      "title": "创建 IEP",
+      "subtitle": "从零编写新的 IEP。它将保存为草稿并进入团队协议与签署流程——不会自动生效。",
+      "back": "返回",
+      "next": "下一步",
+      "saveDraft": "保存草稿",
+      "submit": "创建 IEP 草稿",
+      "denied": "仅限工作人员编写 IEP。",
+      "steps": {
+        "learner": "选择学习者",
+        "levels": "当前水平",
+        "goals": "目标",
+        "accom": "便利支持",
+        "services": "服务",
+        "staff": "责任工作人员",
+        "review": "复审日期",
+        "submit": "复核并提交"
+      },
+      "learner": {
+        "title": "这份 IEP 是为哪位学习者创建的？",
+        "hasIep": "已有 IEP",
+        "hasDraft": "草稿进行中",
+        "empty": "您的个案中没有可用的学习者。"
+      },
+      "levels": {
+        "title": "当前水平（PLAAFP）",
+        "hint": "描述各领域的当前表现。至少添加一个领域。",
+        "area": "领域",
+        "areaPlaceholder": "例如：阅读",
+        "text": "描述",
+        "textPlaceholder": "当前表现、优势、需求……",
+        "add": "添加领域",
+        "remove": "移除"
+      },
+      "goals": {
+        "title": "年度目标",
+        "hint": "添加可衡量的年度目标。至少需要一个。",
+        "domain": "领域",
+        "standard": "标准",
+        "text": "目标陈述",
+        "textPlaceholder": "到 {date} 时，该学习者将……",
+        "baseline": "基线",
+        "target": "目标值",
+        "measure": "衡量方式",
+        "add": "添加目标",
+        "remove": "移除"
+      },
+      "accom": {
+        "title": "便利支持与调整",
+        "hint": "可选。添加学习者所需的支持。",
+        "name": "名称",
+        "detail": "详情",
+        "kind": "类型",
+        "kindAccommodation": "便利支持",
+        "kindModification": "调整",
+        "add": "添加",
+        "remove": "移除"
+      },
+      "services": {
+        "title": "服务",
+        "hint": "可选。添加特殊教育及相关服务。",
+        "name": "服务",
+        "freq": "频率",
+        "setting": "环境",
+        "provider": "提供者",
+        "minutes": "分钟 / 周",
+        "add": "添加服务",
+        "remove": "移除"
+      },
+      "staff": {
+        "title": "责任工作人员与签署人",
+        "hint": "选择必须签署本 IEP 的团队成员。",
+        "role": "角色",
+        "required": "必需签署人",
+        "add": "添加签署人",
+        "remove": "移除",
+        "empty": "无在档工作人员。"
+      },
+      "dates": {
+        "title": "资格与复审日期",
+        "schoolYear": "学年",
+        "reviewDate": "年度复审日期",
+        "reevalDue": "重新评估到期日",
+        "eligibilityPrimary": "主要资格",
+        "eligibilitySecondary": "次要资格",
+        "signLangs": "签署语言"
+      },
+      "review": {
+        "title": "复核并提交",
+        "learner": "学习者",
+        "eligibility": "资格",
+        "counts": "{levels} 个当前水平 · {goals} 个目标 · {accom} 项便利支持 · {services} 项服务 · {signers} 位签署人",
+        "note": "此操作将创建一份 IEP 草稿。在团队达成一致并采集到所需签名后，从 IEP 页面将其提升为有效。"
+      },
+      "errors": {
+        "learnerRequired": "请先选择一位学习者。",
+        "eligibilityRequired": "请输入主要资格。",
+        "goalRequired": "请至少添加一个目标。",
+        "create": "无法创建草稿。请检查必填字段后重试。"
+      },
+      "toast": {
+        "created": "已创建 IEP 草稿",
+        "saved": "已保存草稿"
+      }
+    }
   },
   "integrations": {
     "back": "学区管理员",
@@ -8469,7 +8647,8 @@
       "goals": "{count, plural, one {# 个目标} other {# 个目标}}",
       "open": "打开",
       "subtitle": "{count} 名客户 · {district} 名学区资助，{private} 名私人",
-      "title": "个案量"
+      "title": "个案量",
+      "subtitleLoading": "您的治疗个案清单。"
     },
     "goals": {
       "contribute": "贡献至 IEP",
@@ -8479,7 +8658,10 @@
       "save": "保存",
       "savedToast": "目标已保存",
       "subtitle": "追踪发音和语言目标；贡献至 IEP。",
-      "title": "治疗目标 · {name}"
+      "title": "治疗目标 · {name}",
+      "titleGeneric": "治疗目标",
+      "noClient": "未选择客户",
+      "noClientBody": "请从您的个案清单中选择一位客户，以查看和更新其治疗目标。"
     },
     "home": {
       "allSessions": "所有会谈",
@@ -8543,7 +8725,11 @@
       "prep": "准备",
       "subtitle": "已安排和过往的治疗会谈及会谈笔记。",
       "title": "会谈",
-      "upcoming": "即将进行"
+      "upcoming": "即将进行",
+      "notePlaceholder": "会谈记录…",
+      "prepPlaceholder": "本次会谈的准备记录…",
+      "noteSaved": "会谈记录已保存",
+      "noteError": "无法保存该记录，请重试。"
     },
     "settings": {
       "billingBody": "学区资助的客户由学区结算。对于您的 {count} 名私人（家长邀请）客户，请在此管理开票。",

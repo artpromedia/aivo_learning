@@ -41,6 +41,42 @@ function tabOf(type: Report["type"]): Tab {
   return "custom";
 }
 
+export type ReportTypeFilter = "all" | Report["type"];
+export type ReportRangeFilter = "30" | "90" | "365" | "all";
+
+/**
+ * Pure client-side filter over the loaded reports list. Applies the active tab,
+ * the type dropdown, the date-range dropdown, and the free-text search (which
+ * matches the report title plus its localized type/description). `label` maps a
+ * report type to searchable localized text; `now` is injectable for tests.
+ */
+export function filterReports(
+  reports: Report[],
+  opts: {
+    tab: Tab;
+    typeFilter: ReportTypeFilter;
+    rangeFilter: ReportRangeFilter;
+    search: string;
+    label: (r: Report) => string;
+    now?: number;
+  },
+): Report[] {
+  const now = opts.now ?? Date.now();
+  const rangeCutoff =
+    opts.rangeFilter === "all" ? null : now - Number(opts.rangeFilter) * 24 * 60 * 60 * 1000;
+  const q = opts.search.trim().toLowerCase();
+  return reports.filter((r) => {
+    if (opts.tab !== "all" && tabOf(r.type) !== opts.tab) return false;
+    if (opts.typeFilter !== "all" && r.type !== opts.typeFilter) return false;
+    if (rangeCutoff !== null) {
+      const at = new Date(r.generatedAt).getTime();
+      if (Number.isFinite(at) && at < rangeCutoff) return false;
+    }
+    if (q && !opts.label(r).toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
 /**
  * Build the downloadable report body from the learner's REAL data domains the
  * page already loads (mastery / IEP / lessons), tailored to the report type —
@@ -145,7 +181,39 @@ export function ReportsView() {
   );
   const [tab, setTab] = React.useState<Tab>("all");
 
+  // Real, client-side filter controls over the loaded reports list.
+  const [typeFilter, setTypeFilter] = React.useState<ReportTypeFilter>("all");
+  const [rangeFilter, setRangeFilter] = React.useState<ReportRangeFilter>("90");
+  const [search, setSearch] = React.useState("");
+
   const tabs: Tab[] = ["all", "progress", "iep", "custom"];
+
+  const typeOptions: ReportTypeFilter[] = ["all", "progress", "iep", "subject", "therapy", "assessment"];
+  const rangeOptions: ReportRangeFilter[] = ["30", "90", "365", "all"];
+
+  const searchLabel = React.useCallback(
+    (r: Report) => `${r.title} ${t(`reportType.${r.type}`)} ${t(`reportDesc.${r.type}`)}`,
+    [t],
+  );
+
+  const [requestingCustom, setRequestingCustom] = React.useState(false);
+  const requestCustom = async () => {
+    if (!id) return;
+    setRequestingCustom(true);
+    const r = await api.requestReport(id, "custom");
+    setRequestingCustom(false);
+    if (r.status === "success") {
+      toast(t("requested"));
+    } else {
+      toast(tc("states.errorToast"), { tone: "error" });
+    }
+  };
+
+  const visibleReports = React.useMemo(
+    () =>
+      filterReports(reports.data ?? [], { tab, typeFilter, rangeFilter, search, label: searchLabel }),
+    [reports.data, tab, typeFilter, rangeFilter, search, searchLabel],
+  );
 
   return (
     <div>
@@ -213,16 +281,49 @@ export function ReportsView() {
         />
       </div>
 
-      {/* filter row (visual; non-interactive placeholders per design) */}
+      {/* filter row — real client-side filters over the loaded reports */}
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-2 rounded-xl border border-default bg-card px-3.5 py-2.5 text-[13px] font-bold text-muted-strong">
-          {t("filters.allTypes")} <ChevronDown className="size-3.5 text-muted-faint" aria-hidden />
+        <div className="relative flex items-center rounded-xl border border-default bg-card">
+          <select
+            aria-label={t("filters.typeLabel")}
+            value={typeFilter}
+            onChange={(e) => setTypeFilter(e.target.value as typeof typeFilter)}
+            className="appearance-none rounded-xl bg-transparent py-2.5 pl-3.5 pr-8 text-[13px] font-bold text-muted-strong outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            {typeOptions.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt === "all" ? t("filters.allTypes") : t(`reportType.${opt}`)}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="pointer-events-none absolute right-3 size-3.5 text-muted-faint" aria-hidden />
         </div>
-        <div className="flex items-center gap-2 rounded-xl border border-default bg-card px-3.5 py-2.5 text-[13px] font-bold text-muted-strong">
-          <Calendar className="size-3.5 text-muted-faint" aria-hidden /> {t("filters.last90")}
+        <div className="relative flex items-center rounded-xl border border-default bg-card">
+          <Calendar className="pointer-events-none absolute left-3.5 size-3.5 text-muted-faint" aria-hidden />
+          <select
+            aria-label={t("filters.dateLabel")}
+            value={rangeFilter}
+            onChange={(e) => setRangeFilter(e.target.value as typeof rangeFilter)}
+            className="appearance-none rounded-xl bg-transparent py-2.5 pl-9 pr-8 text-[13px] font-bold text-muted-strong outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            {rangeOptions.map((opt) => (
+              <option key={opt} value={opt}>
+                {t(`filters.range.${opt}`)}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="pointer-events-none absolute right-3 size-3.5 text-muted-faint" aria-hidden />
         </div>
-        <div className="flex min-w-[180px] flex-1 items-center gap-2 rounded-xl border border-default bg-card px-3.5 py-2.5 text-[13px] text-muted-faint">
-          <Search className="size-[15px]" aria-hidden /> {t("filters.search")}
+        <div className="flex min-w-[180px] flex-1 items-center gap-2 rounded-xl border border-default bg-card px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-primary">
+          <Search className="size-[15px] shrink-0 text-muted-faint" aria-hidden />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={t("filters.search")}
+            aria-label={t("filters.search")}
+            className="w-full bg-transparent text-[13px] text-ink outline-none placeholder:text-muted-faint"
+          />
         </div>
       </div>
 
@@ -240,10 +341,12 @@ export function ReportsView() {
         {reports.status === "success" && (reports.data?.length ?? 0) === 0 && (
           <EmptyState title={t("empty")} body={t("emptyBody", { learner: name })} variant="compact" />
         )}
-        {reports.status === "success" && (reports.data?.length ?? 0) > 0 && (
+        {reports.status === "success" && (reports.data?.length ?? 0) > 0 && visibleReports.length === 0 && (
+          <EmptyState title={t("noMatches")} body={t("noMatchesBody")} variant="compact" />
+        )}
+        {reports.status === "success" && visibleReports.length > 0 && (
           <ul className="flex flex-col gap-2.5">
-            {reports.data!
-              .filter((r) => tab === "all" || tabOf(r.type) === tab)
+            {visibleReports
               .map((r) => {
                 const { icon: Icon, tint } = TYPE_ICON[r.type];
                 return (
@@ -313,8 +416,9 @@ export function ReportsView() {
         </div>
         <button
           type="button"
-          onClick={() => api.requestReport(id, "custom").then(() => toast(t("requested")))}
-          className="rounded-[11px] border border-primary-light/60 bg-card px-4 py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          onClick={requestCustom}
+          disabled={requestingCustom || !id}
+          className="rounded-[11px] border border-primary-light/60 bg-card px-4 py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           {t("requestCustom")}
         </button>

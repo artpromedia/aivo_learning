@@ -313,6 +313,32 @@ export const iepGoalProgress = pgTable(
   (t) => [index("iep_goal_progress_idx").on(t.tenantId, t.goalId)],
 );
 
+/**
+ * Captured e-signature record (F-24). Distinct from `iep_signers` (the roster + current sign state):
+ * this is the append-only evidence of an actual signing event — who signed, the typed legal name, the
+ * profile version consented to, and a timestamp — so a signature is a real, auditable artifact rather
+ * than a "request". Flipping `iep_signers.signed` is driven from a row inserted here.
+ */
+export const iepSignatures = pgTable(
+  "iep_signatures",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    profileId: text("profile_id").notNull(),
+    signerId: text("signer_id").notNull(), // -> iep_signers.id
+    signerPersonId: text("signer_person_id").notNull().default(""),
+    typedName: text("typed_name").notNull(),
+    role: text("role").notNull().default(""),
+    ipHash: text("ip_hash").notNull().default(""),
+    consentStatement: text("consent_statement").notNull().default(""),
+    signedByActorId: text("signed_by_actor_id").notNull().default(""),
+    signedAt: timestamp("signed_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("iep_signature_profile_idx").on(t.profileId), index("iep_signature_signer_idx").on(t.signerId)],
+);
+
+export type IepSignatureRow = typeof iepSignatures.$inferSelect;
 export type IepProfile = typeof iepProfiles.$inferSelect;
 export type IepGoalRow = typeof iepGoals.$inferSelect;
 export type IepGoalProgressRow = typeof iepGoalProgress.$inferSelect;

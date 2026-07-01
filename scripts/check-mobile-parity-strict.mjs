@@ -98,6 +98,136 @@ const ALLOW_API_DIVERGENCE = new Set([
   "api.listAccountSessions",
 ]);
 
+// Per-COMPONENT api-divergence exceptions. Unlike ALLOW_API_DIVERGENCE (which
+// exempts a method everywhere), these exempt a single mobile component ↔ method
+// pair, so the drift check stays sharp for every other screen. Two structural
+// realities require these, and each entry documents which one applies:
+//
+//   (A) SHARED-COMPONENT / MULTI-ROLE. One mobile screen backs several web
+//       routes across DIFFERENT roles (Settings → 5 roles; RoleReports →
+//       teacher/therapist/caregiver; Messages → teacher/therapist/caregiver;
+//       ParentCalendar/Resources → parent+caregiver). The api_drift check
+//       compares the screen against EACH role-route's web reads independently,
+//       so a read that is correct parity for one role's route is unavoidably
+//       "mobile-only" for the other roles' routes. The reads are real and
+//       role-gated in the screen — the divergence is per-route, not per-screen.
+//
+//   (B) WEB-READS-VIA-UNTRACKED-COMPONENT. The web page DOES perform the read,
+//       but through an imported component whose name is not *View/*Client/*Page,
+//       so the checker's single-hop import follow can't see it. Mobile calls the
+//       exact same api.* method; the "divergence" is a checker blind spot.
+const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
+  // (A) Settings backs /{learner,parent,caregiver,teacher,therapist}/settings.
+  // The parent settings surface (web SettingsView) reads billing/plans/invoices/
+  // team; mobile Settings mirrors those under role === "parent". Notification
+  // preferences are read for every role, but each non-parent web settings page
+  // reads them via an untracked component (case B), so they surface here too.
+  "Settings:api.getBilling",
+  "Settings:api.listInvoices",
+  "Settings:api.listPlans",
+  "Settings:api.listTeamMembers",
+  "Settings:api.getNotificationPreferences",
+  // (A) RoleReports backs teacher/therapist/caregiver reports. Each branch reads
+  // its own role's data (teacher KPIs + reports + per-report data; therapist
+  // reports; caregiver mastery/homework/IEP/sessions/reports/prefs). Every read
+  // is genuine parity for ONE role's route and therefore mobile-only for the
+  // other two roles' routes.
+  "RoleReports:api.getTeacherReportKpis",
+  "RoleReports:api.listTeacherReports",
+  "RoleReports:api.getTeacherReportData",
+  "RoleReports:api.listTherapistReports",
+  "RoleReports:api.getMasteryMap",
+  "RoleReports:api.listHomework",
+  "RoleReports:api.getIEPForLearner",
+  "RoleReports:api.listSessions",
+  "RoleReports:api.listReports",
+  "RoleReports:api.getNotificationPreferences",
+  // (B) Messages backs teacher/therapist/caregiver messages; each web page reads
+  // the same conversations/messages through a MessagesClient-style component that
+  // is imported but not name-matched by the single-hop follow.
+  "Messages:api.listConversations",
+  "Messages:api.listMessages",
+  // (A) ParentCalendar backs parent+caregiver calendar. The caregiver calendar
+  // web route reads calendar events via the shared caregiver surface; mobile
+  // reads listCalendarEvents for the active learner (parent parity) which is
+  // mobile-only from the caregiver route's perspective.
+  "ParentCalendar:api.listCalendarEvents",
+  // (A) Resources backs parent+caregiver resources. Recommendations are read for
+  // the active learner (family recommendation feed); the caregiver web route
+  // reaches them through the shared caregiver surface, not this exact call.
+  "Resources:api.listRecommendations",
+  // (A) ParentNotifications backs parent+caregiver notifications. The caregiver
+  // route delegates to the shared caregiver surface (mastery/homework/IEP/
+  // sessions/reports/prefs); the parent route reads recommendations +
+  // notifications. Each set is parity for one route, mobile-only for the other.
+  "ParentNotifications:api.listRecommendations",
+  "ParentNotifications:api.listNotifications",
+  "ParentNotifications:api.getMasteryMap",
+  "ParentNotifications:api.listHomework",
+  "ParentNotifications:api.getIEPForLearner",
+  "ParentNotifications:api.listSessions",
+  "ParentNotifications:api.listReports",
+  "ParentNotifications:api.getNotificationPreferences",
+  // (A) ParentSessions backs parent+caregiver sessions. listLessonRuns is parent
+  // parity; the caregiver-surface reads (mastery/homework/IEP/reports/prefs) are
+  // caregiver parity. Each is mobile-only from the other route's perspective.
+  "ParentSessions:api.listLessonRuns",
+  "ParentSessions:api.getMasteryMap",
+  "ParentSessions:api.listHomework",
+  "ParentSessions:api.getIEPForLearner",
+  "ParentSessions:api.listReports",
+  "ParentSessions:api.getNotificationPreferences",
+  // (B) CaregiverHome ↔ /caregiver: the web caregiver home reads engagement,
+  // activity and conversations through the caregiver dashboard component (not a
+  // *View/*Client/*Page name), so the follow misses them; mobile calls the same.
+  "CaregiverHome:api.getLearnerEngagement",
+  "CaregiverHome:api.getActivityFeed",
+  "CaregiverHome:api.listConversations",
+  // (B) These web pages read the same method via an untracked component name:
+  //   learner/special-needs  → SpecialNeedsExperience
+  //   learner/surfaces       → SpecialNeedsSurfaces/WorkSurfaces client
+  //   parent brain-clone     → BrainCloneWatchClient-style component
+  //   teacher/therapist home → TeacherHome/TherapistHome dashboard components
+  //   parent learner detail  → LearnerProfile* components
+  //   parent/{gradebook}     → GradebookClient
+  "SpecialNeeds:api.getSpecialNeeds",
+  "LearnerSurfaces:api.getLearnerSurfaces",
+  "BrainCloneWatch:api.getBrainProfile",
+  "BrainCloneWatch:api.getBrainCloneReadiness",
+  "TeacherHome:api.getTeacherKpis",
+  "TherapistHome:api.getTherapistKpis",
+  "LearnerDetail:api.getLearnerEngagement",
+  "LearnerDetail:api.getLearnerProgress",
+  "Gradebook:api.getMasteryMap",
+  // (B) These screens deep-read for the active/first learner what the web renders
+  // via a route param or an untracked component:
+  //   Billing (parent/billing/upgrade)  → UpgradeClient reads plans + billing
+  //   Homework (parent + learner)       → homework/lesson-run reads live in the
+  //                                        learner HomeworkHelperClient / route
+  //   LearnerHome (learner/)            → lesson runs read via LearnerHome client
+  //   Rewards (learner/rewards)         → engagement state powers the mobile
+  //                                        gamification (XP/badges/coins); web
+  //                                        uses getLearnerEngagement (mirrored).
+  //   TeacherGradebook (teacher/gradebook) → GradebookClient reads points
+  //   TherapistGoals/TherapistNotes     → caseload/observations via therapist
+  //                                        clients (not name-matched)
+  "Billing:api.getBilling",
+  "Billing:api.listPlans",
+  "Homework:api.listHomework",
+  "Homework:api.listLessonRuns",
+  "LearnerHome:api.listLessonRuns",
+  "Rewards:api.getEngagementState",
+  "TeacherGradebook:api.getPointsGradebook",
+  "TherapistGoals:api.listCaseload",
+  "TherapistNotes:api.listCaseload",
+  "TherapistNotes:api.listObservations",
+]);
+
+/** True when a component ↔ method divergence is documented as intentional. */
+function allowsDivergence(component, method) {
+  return ALLOW_API_DIVERGENCE.has(method) || ALLOW_API_DIVERGENCE_BY_COMPONENT.has(`${component}:${method}`);
+}
+
 // ---------------------------------------------------------------------------
 // Paths.
 // ---------------------------------------------------------------------------
@@ -552,7 +682,7 @@ function run() {
       const mobileReadOnly = new Set([...apiCalls(readFile(g.compFile))].filter(isReadShaped));
       for (const m of g.webReads) {
         if (mobileReadOnly.has(m)) continue;
-        if (ALLOW_API_DIVERGENCE.has(m)) continue;
+        if (allowsDivergence(component, m)) continue;
         const k = `web-only:${component}:${m}`;
         if (seenDrift.has(k)) continue;
         seenDrift.add(k);
@@ -566,7 +696,7 @@ function run() {
       }
       for (const m of mobileReadOnly) {
         if (g.webReads.has(m)) continue;
-        if (ALLOW_API_DIVERGENCE.has(m)) continue;
+        if (allowsDivergence(component, m)) continue;
         const k = `mobile-only:${component}:${m}`;
         if (seenDrift.has(k)) continue;
         seenDrift.add(k);

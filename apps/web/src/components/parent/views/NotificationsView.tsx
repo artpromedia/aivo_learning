@@ -60,6 +60,28 @@ export function NotificationsView() {
   );
   const notifs = useResult(() => api.listNotifications(), []);
 
+  // Locally-cleared unread ids: mark-read persists server-side (POST mark-read),
+  // and this keeps the dot cleared immediately without a full refetch. On reload
+  // the row comes back with read:true, so the two stay consistent.
+  const [readIds, setReadIds] = React.useState<Set<string>>(new Set());
+  const markRead = React.useCallback(async (nid: string) => {
+    setReadIds((prev) => {
+      if (prev.has(nid)) return prev;
+      const next = new Set(prev);
+      next.add(nid);
+      return next;
+    });
+    // Real persistence — awaited write to comms-svc. Roll back the local clear if it fails.
+    const r = await api.markNotificationRead([nid]);
+    if (r.status !== "success") {
+      setReadIds((prev) => {
+        const next = new Set(prev);
+        next.delete(nid);
+        return next;
+      });
+    }
+  }, []);
+
   const [modes, setModes] = React.useState<Record<string, Mode>>({});
   const setMode = (rid: string, m: Mode) => setModes((s) => ({ ...s, [rid]: m }));
 
@@ -119,16 +141,27 @@ export function NotificationsView() {
           <ul className="flex flex-col gap-2.5">
             {notifs.data!.map((n) => {
               const { icon: Icon, tint } = NOTIF_ICON[n.kind];
+              const unread = !n.read && !readIds.has(n.id);
               return (
-                <li key={n.id} className="flex items-center gap-3.5 rounded-[14px] border border-default bg-card px-4 py-3.5">
-                  <span className={cn("grid size-9 shrink-0 place-items-center rounded-[10px]", tint)}>
-                    <Icon className="size-[17px]" aria-hidden />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[13.5px] font-bold text-ink">{n.text}</div>
-                    <div className="text-xs text-muted-faint">{relativeTime(n.at)}</div>
-                  </div>
-                  {!n.read && <span className="size-2 shrink-0 rounded-full bg-pink-500" aria-label="unread" />}
+                <li key={n.id}>
+                  <button
+                    type="button"
+                    onClick={() => { if (unread) void markRead(n.id); }}
+                    aria-label={unread ? t("markRead", { text: n.text }) : n.text}
+                    className={cn(
+                      "flex w-full items-center gap-3.5 rounded-[14px] border border-default bg-card px-4 py-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                      unread ? "hover:bg-surface" : "cursor-default",
+                    )}
+                  >
+                    <span className={cn("grid size-9 shrink-0 place-items-center rounded-[10px]", tint)}>
+                      <Icon className="size-[17px]" aria-hidden />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[13.5px] font-bold text-ink">{n.text}</div>
+                      <div className="text-xs text-muted-faint">{relativeTime(n.at)}</div>
+                    </div>
+                    {unread && <span className="size-2 shrink-0 rounded-full bg-pink-500" aria-label={t("unread")} />}
+                  </button>
                 </li>
               );
             })}
@@ -151,35 +184,61 @@ function RecCard({
   setMode: (m: Mode) => void;
 }) {
   const t = useTranslations("parent.notifications");
+  const tc = useTranslations("common");
   const { toast } = useToast();
   const { icon: Icon, tint } = CAT[rec.category];
   const [ctx, setCtx] = React.useState("");
   // First-class amend: the parent edits the proposed value; the EDITED value is what gets applied.
   const [amt, setAmt] = React.useState(rec.proposedChange.to);
+  const [busy, setBusy] = React.useState(false);
 
   const decided = mode === "applied" || mode === "amended" || mode === "declined" || mode === "context_added";
 
-  const accept = () => {
-    api.respondToRecommendation(rec.learnerId, rec.id, "applied");
-    setMode("applied");
-    toast(t("appliedToast", { learner: name }), { tone: "success" });
+  const accept = async () => {
+    setBusy(true);
+    const r = await api.respondToRecommendation(rec.learnerId, rec.id, "applied");
+    setBusy(false);
+    if (r.status === "success") {
+      setMode("applied");
+      toast(t("appliedToast", { learner: name }), { tone: "success" });
+    } else {
+      toast(tc("states.errorToast"), { tone: "error" });
+    }
   };
-  const amend = () => {
+  const amend = async () => {
     const value = amt.trim();
     if (!value) return;
-    api.respondToRecommendation(rec.learnerId, rec.id, "amended", value);
-    setMode("amended");
-    toast(t("amendedToast", { learner: name }), { tone: "success" });
+    setBusy(true);
+    const r = await api.respondToRecommendation(rec.learnerId, rec.id, "amended", value);
+    setBusy(false);
+    if (r.status === "success") {
+      setMode("amended");
+      toast(t("amendedToast", { learner: name }), { tone: "success" });
+    } else {
+      toast(tc("states.errorToast"), { tone: "error" });
+    }
   };
-  const sendContext = () => {
-    api.respondToRecommendation(rec.learnerId, rec.id, "context_added", ctx.trim() || undefined);
-    setMode("context_added");
-    toast(t("contextToast"), { tone: "success" });
+  const sendContext = async () => {
+    setBusy(true);
+    const r = await api.respondToRecommendation(rec.learnerId, rec.id, "context_added", ctx.trim() || undefined);
+    setBusy(false);
+    if (r.status === "success") {
+      setMode("context_added");
+      toast(t("contextToast"), { tone: "success" });
+    } else {
+      toast(tc("states.errorToast"), { tone: "error" });
+    }
   };
-  const confirmDeny = () => {
-    api.respondToRecommendation(rec.learnerId, rec.id, "declined");
-    setMode("declined");
-    toast(t("declinedToast"));
+  const confirmDeny = async () => {
+    setBusy(true);
+    const r = await api.respondToRecommendation(rec.learnerId, rec.id, "declined");
+    setBusy(false);
+    if (r.status === "success") {
+      setMode("declined");
+      toast(t("declinedToast"));
+    } else {
+      toast(tc("states.errorToast"), { tone: "error" });
+    }
   };
 
   if (decided) {
@@ -246,7 +305,8 @@ function RecCard({
           <button
             type="button"
             onClick={accept}
-            className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-5 py-2.5 text-[13px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            disabled={busy}
+            className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-5 py-2.5 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             <Check className="size-[15px]" strokeWidth={3} aria-hidden /> {t("accept")}
           </button>
@@ -285,7 +345,7 @@ function RecCard({
           />
           <p className="mt-1.5 text-[11.5px] text-muted-faint">{t("amendHint")}</p>
           <div className="mt-2.5 flex gap-2">
-            <button type="button" onClick={amend} disabled={!amt.trim()} className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-[18px] py-2 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            <button type="button" onClick={amend} disabled={!amt.trim() || busy} className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-[18px] py-2 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
               <Check className="size-[15px]" strokeWidth={3} aria-hidden /> {t("amendSave")}
             </button>
             <button type="button" onClick={() => setMode("open")} className="rounded-[11px] px-3 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface">
@@ -305,7 +365,7 @@ function RecCard({
             className="w-full resize-y rounded-[11px] border border-subtle bg-card p-3 text-[13.5px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
           />
           <div className="mt-2.5 flex gap-2">
-            <button type="button" onClick={sendContext} className="rounded-[11px] bg-primary px-[18px] py-2 text-[13px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            <button type="button" onClick={sendContext} disabled={busy} className="rounded-[11px] bg-primary px-[18px] py-2 text-[13px] font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
               {t("sendToAivo")}
             </button>
             <button type="button" onClick={() => setMode("open")} className="rounded-[11px] px-3 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface">
@@ -322,7 +382,7 @@ function RecCard({
             className="h-[42px] w-full rounded-[11px] border border-subtle bg-card px-3 text-[13.5px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
           />
           <div className="mt-2.5 flex gap-2">
-            <button type="button" onClick={confirmDeny} className="rounded-[11px] border border-orange-200 bg-card px-[18px] py-2 text-[13px] font-extrabold text-orange-600 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <button type="button" onClick={confirmDeny} disabled={busy} className="rounded-[11px] border border-orange-200 bg-card px-[18px] py-2 text-[13px] font-extrabold text-orange-600 hover:bg-orange-50 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               {t("confirmDeny")}
             </button>
             <button type="button" onClick={() => setMode("open")} className="rounded-[11px] px-3 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface">

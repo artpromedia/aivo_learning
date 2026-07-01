@@ -47,6 +47,19 @@ async function seed(db: any) {
   return { tenant, parent, admin, parentToken, adminToken };
 }
 
+// Mint a JWT for an admin of an arbitrary role within a given tenant (F-41 —
+// the override is authorized for every role that may provision a learner).
+async function tokenForRole(db: any, tenantId: string, role: string) {
+  const { users } = await import("@aivo/db");
+  const { signJWT } = await import("@aivo/security");
+  const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+  const [u] = await db
+    .insert(users)
+    .values({ email: `cur-${role.toLowerCase()}-${stamp}@example.test`, name: role, role, tenantId, passwordHash: PW } as any)
+    .returning();
+  return signJWT({ sub: u.id, role, tenantId, email: u.email, name: u.name } as any);
+}
+
 async function createLearner(app: any, parentToken: string) {
   const res = await app.inject({
     method: "POST",
@@ -124,4 +137,101 @@ test("override requires a reason (400)", async (t) => {
     payload: { country: "US" },
   });
   assert.equal(res.statusCode, 400, res.body);
+});
+
+// F-41 — every admin role that may PROVISION a learner may also correct its
+// curriculum. Previously only DISTRICT_ADMIN / PLATFORM_ADMIN were allowed.
+for (const role of ["DISTRICT_ADMIN", "SCHOOL_ADMIN", "SPED_LEAD", "NONPROFIT_ADMIN", "FOUNDATION_ADMIN"]) {
+  test(`${role} (own tenant) can override learner curriculum`, async (t) => {
+    if (SKIP) return t.skip("DATABASE_URL not set");
+    const { app, db } = await setup();
+    const { learners } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const { tenant, parentToken } = await seed(db);
+    const learner = await createLearner(app, parentToken);
+    const token = await tokenForRole(db, tenant.id, role);
+
+    const res = await app.inject({
+      method: "PATCH",
+      url: `/api/users/learners/${learner.id}/curriculum`,
+      headers: { authorization: `Bearer ${token}` },
+      payload: { reason: "Corrected mis-resolved jurisdiction", country: "US" },
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    const body = res.json();
+    assert.equal(body.success, true);
+    assert.equal(body.curriculum.curriculumSource, "manual_override");
+
+    const [row] = await db.select().from(learners).where(eq(learners.id, learner.id));
+    assert.equal(row.curriculumSource, "manual_override");
+    assert.ok(row.curriculumFramework, "framework persisted");
+  });
+}
+
+// F-41 — a non-provisioning role (e.g. plain TEACHER-less LEARNER) stays denied.
+test("a LEARNER cannot override curriculum (403)", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { app, db } = await setup();
+  const { tenant, parentToken } = await seed(db);
+  const learner = await createLearner(app, parentToken);
+  const token = await tokenForRole(db, tenant.id, "LEARNER");
+
+  const res = await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/curriculum`,
+    headers: { authorization: `Bearer ${token}` },
+    payload: { reason: "not allowed", country: "US" },
+  });
+  assert.equal(res.statusCode, 403, res.body);
+});
+
+// F-41 — an admin of ANOTHER tenant is still confined to its own tenant.
+test("a DISTRICT_ADMIN of a different tenant cannot override (403)", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { app, db } = await setup();
+  const { tenants } = await import("@aivo/db");
+  const { parentToken } = await seed(db);
+  const learner = await createLearner(app, parentToken);
+
+  const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+  const [otherTenant] = await db
+    .insert(tenants)
+    .values({ name: `Other Tenant ${stamp}`, type: "B2B_DISTRICT" } as any)
+    .returning();
+  const token = await tokenForRole(db, otherTenant.id, "DISTRICT_ADMIN");
+
+  const res = await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/curriculum`,
+    headers: { authorization: `Bearer ${token}` },
+    payload: { reason: "cross-tenant", country: "US" },
+  });
+  assert.equal(res.statusCode, 403, res.body);
+});
+
+// F-43 — a learner whose jurisdiction can't be resolved is created but routed
+// to the district manual-review queue: framework NULL, source pending_review.
+test("unresolvable jurisdiction: learner created but flagged for manual review", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { app, db } = await setup();
+  const { learners } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const { parentToken } = await seed(db);
+
+  // No zip + unseeded country => not resolvable authoritatively.
+  const res = await app.inject({
+    method: "POST",
+    url: "/api/users/learners",
+    headers: { authorization: `Bearer ${parentToken}` },
+    payload: { name: "Pending Learner", pin: "1234", country: "ZZ" },
+  });
+  assert.equal(res.statusCode, 200, res.body);
+  const body = res.json();
+  assert.equal(body.curriculumReviewPending, true, "response flags pending review");
+  const learner = body.learner;
+
+  const [row] = await db.select().from(learners).where(eq(learners.id, learner.id));
+  assert.equal(row.curriculumFramework, null, "framework left NULL for the review queue");
+  assert.equal(row.curriculumSource, "pending_review");
+  assert.ok(row.jurisdiction, "jurisdiction label recorded for reviewers");
 });
