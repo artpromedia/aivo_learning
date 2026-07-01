@@ -29,6 +29,10 @@ export function LearnerPlanManager({
   const plan = useResult(() => api.getLearnerPlan(learnerId), [learnerId]);
   const usage = useResult(() => api.getLearnerUsage(learnerId), [learnerId]);
   const subjects = useResult(() => api.getLearnerSubjects(learnerId), [learnerId]);
+  // All hooks must run before any early return (react-hooks/rules-of-hooks):
+  // the checkout UI state is declared here, above the loading/error guards.
+  const [checkoutBusy, setCheckoutBusy] = React.useState<"pro" | "premium" | null>(null);
+  const [checkoutError, setCheckoutError] = React.useState<string | null>(null);
 
   if (plan.status === "loading") return <Loading label="Loading plan…" />;
   if (plan.status === "error" || !plan.data) {
@@ -42,9 +46,6 @@ export function LearnerPlanManager({
   const usedMins =
     usage.status === "success" && usage.data ? Math.round(usage.data.usedSeconds / 60) : 0;
   const pct = limitMins ? Math.min(100, Math.round((usedMins / limitMins) * 100)) : 0;
-
-  const [checkoutBusy, setCheckoutBusy] = React.useState<"pro" | "premium" | null>(null);
-  const [checkoutError, setCheckoutError] = React.useState<string | null>(null);
 
   async function checkout(planId: "pro" | "premium") {
     if (!tenantId) return;
