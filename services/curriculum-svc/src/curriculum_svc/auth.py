@@ -74,13 +74,32 @@ def verify_auth_config_or_raise() -> None:
 
     In production at least one real credential mechanism must be present.
     Without one the service could only ever 401, so we crash loudly at
-    startup to force the deployment to inject a secret rather than ship a
-    service that silently rejects every caller.
+    startup to force the deployment to inject a real secret rather than
+    ship a service that silently rejects every caller — or, worse, one
+    that silently accepts the well-known dev fallback token.
+
+    Two production invariants are enforced here:
+
+    1. At least one real credential mechanism (``INTERNAL_SERVICE_TOKEN``
+       or ``JWT_PUBLIC_KEY``) must be configured.
+    2. ``INTERNAL_SERVICE_TOKEN`` must not be set to the public dev
+       fallback (:data:`_DEV_FALLBACK_TOKEN`). Otherwise a misconfigured
+       deployment could accept the checked-in placeholder token in prod,
+       which is exactly the leak this guard exists to prevent.
     """
-    if _is_production() and not _service_token_configured() and not _jwt_configured():
+    if not _is_production():
+        return
+    if not _service_token_configured() and not _jwt_configured():
         raise RuntimeError(
             "curriculum-svc refuses to boot in production without "
             "INTERNAL_SERVICE_TOKEN or JWT_PUBLIC_KEY configured."
+        )
+    configured_token = os.environ.get("INTERNAL_SERVICE_TOKEN", "")
+    if configured_token and hmac.compare_digest(configured_token, _DEV_FALLBACK_TOKEN):
+        raise RuntimeError(
+            "curriculum-svc refuses to boot in production with "
+            "INTERNAL_SERVICE_TOKEN set to the public dev fallback token. "
+            "Configure a real rotated secret."
         )
 
 

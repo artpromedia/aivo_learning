@@ -2,7 +2,7 @@ import * as React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { C, FONT } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { Kpi, RosterStudent } from "@mobile/shared";
+import type { Kpi, RosterStudent, TeacherRosterEntry } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
@@ -17,13 +17,24 @@ export function TeacherHome() {
   // The signed-in teacher is resolved from the Bearer token server-side; no id is passed.
   const kpis = useData<Kpi[]>(() => api.getTeacherKpis(), [], []);
   const students = useData<RosterStudent[]>(() => api.listStudentsForTeacher(), [], []);
+  // Web parity (teacher/students): alongside the roster we read the enrollment
+  // entries so the roster shows how each learner reached this class (district vs
+  // parent invite). Surface a one-line source breakdown on the roster view.
+  const roster = useData<TeacherRosterEntry[]>(() => api.listTeacherRoster(), [], []);
   const rosterView = screen === "students";
+  const sourceCounts = (roster.data ?? []).reduce<Record<string, number>>((acc, e) => {
+    acc[e.source] = (acc[e.source] ?? 0) + 1;
+    return acc;
+  }, {});
+  const sourceLabel: Record<string, string> = { classroom: "District", parent_invite: "Parent invite", both: "District + Parent" };
+  const rosterSummary = Object.entries(sourceCounts).map(([src, n]) => `${n} ${sourceLabel[src] ?? src}`).join(" · ");
   const open = (st: RosterStudent) => { setDetail({ kind: "learner", id: st.id, title: st.name }); setScreen("learner-detail"); };
 
   return (
     <View>
       <Text style={s.title}>{rosterView ? "My class" : "Welcome back"}</Text>
       <Text style={s.sub}>Your students' progress at a glance.</Text>
+      {rosterView && rosterSummary ? <Text style={s.strip}>{rosterSummary}</Text> : null}
       {rosterView ? (
         <View style={{ marginBottom: 14 }}>
           <GradientButton label="Add learner" icon="students" onPress={() => setScreen("provision")} />
@@ -40,4 +51,5 @@ export function TeacherHome() {
 const s = StyleSheet.create({
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
   sub: { fontSize: 13.5, color: C.muted, marginBottom: 14 },
+  strip: { fontSize: 12.5, color: C.primary, fontWeight: "700", marginTop: -8, marginBottom: 12 },
 });

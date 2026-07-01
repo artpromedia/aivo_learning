@@ -61,9 +61,9 @@
       "signBackIn": "फिर से साइन इन करें",
       "savedToast": "सहेजा गया — आपके बदलाव लागू हैं।",
       "downloadToast": "आपका डाउनलोड तैयार किया जा रहा है…",
-      "errorToast": "Something went wrong",
-      "saveFailedToast": "Could not save settings",
-      "invalidCodeToast": "Invalid code — please try again"
+      "errorToast": "कुछ गलत हो गया",
+      "saveFailedToast": "सेटिंग्स सहेजी नहीं जा सकीं",
+      "invalidCodeToast": "अमान्य कोड — कृपया पुनः प्रयास करें"
     },
     "billing": {
       "paymentFailedBody": "हम 3 दिनों में फिर से प्रयास करेंगे। {learner} की पढ़ाई निर्बाध रखने के लिए अपना कार्ड अपडेट करें।",
@@ -978,14 +978,14 @@
       "tryAgain": "— बिल्कुल नहीं, फिर से प्रयास करें"
     },
     "settings": {
-      "title": "Settings",
-      "subtitle": "Your account details are saved through the identity service.",
-      "emailNotConfigured": "Email not configured",
-      "name": "Name",
-      "email": "Email",
-      "save": "Save",
-      "savedToast": "Saved",
-      "saveFailedToast": "Could not save settings"
+      "title": "सेटिंग्स",
+      "subtitle": "आपके खाते का विवरण आइडेंटिटी सेवा के माध्यम से सहेजा जाता है।",
+      "emailNotConfigured": "ईमेल कॉन्फ़िगर नहीं किया गया",
+      "name": "नाम",
+      "email": "ईमेल",
+      "save": "सहेजें",
+      "savedToast": "सहेजा गया",
+      "saveFailedToast": "सेटिंग्स सहेजी नहीं जा सकीं"
     }
   },
   "parent": {
@@ -1343,8 +1343,8 @@
       "title": "सूचनाएँ",
       "toReview": "{count} समीक्षा के लिए",
       "undo": "पूर्ववत करें",
-      "unread": "Unread",
-      "markRead": "Mark as read: {text}"
+      "unread": "अपठित",
+      "markRead": "पढ़ा हुआ चिह्नित करें: {text}"
     },
     "privacy": {
       "active": "सक्रिय",
@@ -1676,7 +1676,7 @@
           "emergencyValue": "Michael Hamilton · (555) 987-6543",
           "guardians": "अभिभावक",
           "homeRegion": "गृह क्षेत्र",
-          "homeRegionValue": "San Francisco, CA · Pacific Time",
+          "homeRegionValue": "San Francisco, CA · प्रशांत समय",
           "invited": "आमंत्रित",
           "parent": "माता-पिता",
           "primaryParent": "प्राथमिक माता-पिता",
@@ -1717,7 +1717,7 @@
           "role": "भूमिका",
           "roleValue": "प्राथमिक माता-पिता",
           "timezone": "समय क्षेत्र",
-          "timezoneValue": "(GMT-7:00) Pacific Time",
+          "timezoneValue": "(GMT-7:00) प्रशांत समय",
           "title": "प्रोफ़ाइल जानकारी"
         },
         "rail": {
@@ -1783,7 +1783,7 @@
         "perMo": "/माह",
         "planChanged": "योजना अपडेट की गई — परिवर्तन लाइव हैं।",
         "planDesc": "4 शिक्षार्थियों तक · सभी विषय · पूर्ण देखभाल-टीम पहुँच।",
-        "planName": "Family Plan",
+        "planName": "फैमिली प्लान",
         "reactivate": "योजना पुनः सक्रिय करें",
         "reactivatedToast": "वापस स्वागत है — आपकी योजना फिर से सक्रिय है।",
         "reasons": [
@@ -6435,7 +6435,7 @@
           "unsure": "यह बिल्कुल ठीक है! चलो इसे एक-एक कदम करके करें। संख्या रेखा पर 2/3 किसके बराबर है? जहाँ तुम्हें लगता है वह आता है, वहाँ टैप करो। 💜"
         },
         "send": "भेजें",
-        "sprint": "Sprint HW-2",
+        "sprint": "स्प्रिंट HW-2",
         "stepOf": "चरण {a}, {b} में से",
         "studentReply": "हमें पता लगाना चाहिए कि 1/6 खाने के बाद क्या बचता है।",
         "ticks": [
@@ -8128,7 +8128,7 @@
       "library": "लाइब्रेरी",
       "review": "समीक्षा कतार"
     },
-    "title": "Content Studio",
+    "title": "कंटेंट स्टूडियो",
     "toast": {
       "created": "नया पाठ शुरू हुआ",
       "itemsGenerated": "समीक्षा के लिए {count} मसौदा आइटम उत्पन्न किए गए",
@@ -8183,9 +8183,9 @@
       "stateTitle": "राज्य परीक्षण समायोजन",
       "subtitle": "बदलें कि {name} सामग्री तक कैसे पहुँचते हैं — न कि वे क्या सीखते हैं। उनके Brain Clone में लाइव भेजा गया।",
       "title": "समायोजन",
-      "add": "Add accommodation",
-      "addDetail": "Added by teacher",
-      "placeholder": "Add an accommodation…"
+      "add": "अनुकूलन जोड़ें",
+      "addDetail": "शिक्षक द्वारा जोड़ा गया",
+      "placeholder": "एक अनुकूलन जोड़ें…"
     },
     "agreedDone": "टीम सहमत हुई — लक्ष्य टारगेट और वर्तमान स्तर अपडेट किए गए और ऑडिट ट्रेल में दर्ज किए गए।",
     "amend": "IEP संशोधित करें",
@@ -8224,8 +8224,8 @@
       "title": "वार्षिक लक्ष्य और उद्देश्य",
       "toMastery": "निपुणता तक",
       "viewObjectives": "उद्देश्य देखें ({n})",
-      "addSuggested": "Add suggested goal",
-      "logNote": "Note (optional)"
+      "addSuggested": "सुझाया गया लक्ष्य जोड़ें",
+      "logNote": "नोट (वैकल्पिक)"
     },
     "iepSuffix": "IEP",
     "ingestion": {
@@ -8349,11 +8349,11 @@
       "requested": "अनुरोधित",
       "signed": "हस्ताक्षरित",
       "title": "सहमति और हस्ताक्षर",
-      "captureTitle": "Sign the IEP",
-      "captureBody": "Type your full legal name to sign. Your signature, name, and a timestamp are recorded to the audit log.",
-      "typedNamePlaceholder": "Type your full legal name",
-      "consent": "I consent to this IEP as an authorized member of the team.",
-      "sign": "Sign"
+      "captureTitle": "IEP पर हस्ताक्षर करें",
+      "captureBody": "हस्ताक्षर करने के लिए अपना पूरा कानूनी नाम टाइप करें। आपके हस्ताक्षर, नाम और एक टाइमस्टैम्प को ऑडिट लॉग में दर्ज किया जाता है।",
+      "typedNamePlaceholder": "अपना पूरा कानूनी नाम टाइप करें",
+      "consent": "मैं टीम के एक अधिकृत सदस्य के रूप में इस IEP के लिए सहमति देता/देती हूँ।",
+      "sign": "हस्ताक्षर करें"
     },
     "states": {
       "denyBody": "आपके पास इस शिक्षार्थी की IEP तक पहुँच नहीं है, या फ़ाइल पर कोई IEP नहीं है। केस मैनेजर से आपको टीम में जोड़ने के लिए कहें।",
@@ -8378,125 +8378,125 @@
       "pwnGenerated": "पूर्व लिखित सूचना उत्पन्न की गई",
       "scheduled": "बैठक निर्धारण खोला गया",
       "sigRequested": "हस्ताक्षर का अनुरोध किया गया",
-      "accomAdded": "Accommodation added",
-      "accomToggled": "Accommodation updated",
-      "plaafpSaved": "Present levels updated",
-      "promoted": "IEP promoted to active",
-      "saveError": "Couldn't save that change. Try again."
+      "accomAdded": "अनुकूलन जोड़ा गया",
+      "accomToggled": "अनुकूलन अपडेट किया गया",
+      "plaafpSaved": "वर्तमान स्तर अपडेट किए गए",
+      "promoted": "IEP सक्रिय में प्रोमोट किया गया",
+      "saveError": "वह परिवर्तन सहेजा नहीं जा सका। पुनः प्रयास करें।"
     },
     "viewFull": "पूरी IEP देखें",
     "statusBadge": {
-      "active": "Active · {year}",
-      "draft": "Draft · {year}",
-      "archived": "Archived · {year}"
+      "active": "सक्रिय · {year}",
+      "draft": "ड्राफ्ट · {year}",
+      "archived": "संग्रहीत · {year}"
     },
-    "promote": "Promote to active",
-    "promoted": "IEP is now active",
+    "promote": "सक्रिय में प्रोमोट करें",
+    "promoted": "IEP अब सक्रिय है",
     "create": {
-      "cta": "Create IEP from scratch",
-      "authorCta": "Author an IEP for this learner",
-      "title": "Create an IEP",
-      "subtitle": "Author a new IEP from scratch. It is saved as a draft and enters the team-agreement and signature flow — nothing goes active automatically.",
-      "back": "Back",
-      "next": "Next",
-      "saveDraft": "Save draft",
-      "submit": "Create draft IEP",
-      "denied": "Authoring an IEP is staff-only.",
+      "cta": "शुरुआत से IEP बनाएं",
+      "authorCta": "इस विद्यार्थी के लिए एक IEP लिखें",
+      "title": "एक IEP बनाएं",
+      "subtitle": "शुरुआत से एक नया IEP लिखें। यह एक ड्राफ्ट के रूप में सहेजा जाता है और टीम-सहमति व हस्ताक्षर प्रवाह में प्रवेश करता है — कुछ भी स्वचालित रूप से सक्रिय नहीं होता।",
+      "back": "पीछे",
+      "next": "आगे",
+      "saveDraft": "ड्राफ्ट सहेजें",
+      "submit": "ड्राफ्ट IEP बनाएं",
+      "denied": "IEP लिखना केवल स्टाफ के लिए है।",
       "steps": {
-        "learner": "Select learner",
-        "levels": "Present levels",
-        "goals": "Goals",
-        "accom": "Accommodations",
-        "services": "Services",
-        "staff": "Responsible staff",
-        "review": "Review dates",
-        "submit": "Review & submit"
+        "learner": "विद्यार्थी चुनें",
+        "levels": "वर्तमान स्तर",
+        "goals": "लक्ष्य",
+        "accom": "अनुकूलन",
+        "services": "सेवाएं",
+        "staff": "जिम्मेदार स्टाफ",
+        "review": "समीक्षा तिथियां",
+        "submit": "समीक्षा और सबमिट करें"
       },
       "learner": {
-        "title": "Which learner is this IEP for?",
-        "hasIep": "Has an IEP",
-        "hasDraft": "Draft in progress",
-        "empty": "No learners available in your caseload."
+        "title": "यह IEP किस विद्यार्थी के लिए है?",
+        "hasIep": "एक IEP है",
+        "hasDraft": "ड्राफ्ट प्रगति पर है",
+        "empty": "आपके केसलोड में कोई विद्यार्थी उपलब्ध नहीं है।"
       },
       "levels": {
-        "title": "Present levels (PLAAFP)",
-        "hint": "Describe current performance in each area. Add at least one area.",
-        "area": "Area",
-        "areaPlaceholder": "e.g. Reading",
-        "text": "Narrative",
-        "textPlaceholder": "Current performance, strengths, needs…",
-        "add": "Add area",
-        "remove": "Remove"
+        "title": "वर्तमान स्तर (PLAAFP)",
+        "hint": "प्रत्येक क्षेत्र में वर्तमान प्रदर्शन का वर्णन करें। कम से कम एक क्षेत्र जोड़ें।",
+        "area": "क्षेत्र",
+        "areaPlaceholder": "जैसे पठन",
+        "text": "विवरण",
+        "textPlaceholder": "वर्तमान प्रदर्शन, शक्तियां, आवश्यकताएं…",
+        "add": "क्षेत्र जोड़ें",
+        "remove": "हटाएं"
       },
       "goals": {
-        "title": "Annual goals",
-        "hint": "Add measurable annual goals. At least one is required.",
-        "domain": "Domain",
-        "standard": "Standard",
-        "text": "Goal statement",
-        "textPlaceholder": "By {date}, the learner will…",
-        "baseline": "Baseline",
-        "target": "Target",
-        "measure": "Measure",
-        "add": "Add goal",
-        "remove": "Remove"
+        "title": "वार्षिक लक्ष्य",
+        "hint": "मापने योग्य वार्षिक लक्ष्य जोड़ें। कम से कम एक आवश्यक है।",
+        "domain": "क्षेत्र",
+        "standard": "मानक",
+        "text": "लक्ष्य कथन",
+        "textPlaceholder": "{date} तक, विद्यार्थी…",
+        "baseline": "आधार रेखा",
+        "target": "लक्ष्य",
+        "measure": "माप",
+        "add": "लक्ष्य जोड़ें",
+        "remove": "हटाएं"
       },
       "accom": {
-        "title": "Accommodations & modifications",
-        "hint": "Optional. Add supports the learner needs.",
-        "name": "Name",
-        "detail": "Detail",
-        "kind": "Type",
-        "kindAccommodation": "Accommodation",
-        "kindModification": "Modification",
-        "add": "Add",
-        "remove": "Remove"
+        "title": "अनुकूलन और संशोधन",
+        "hint": "वैकल्पिक। विद्यार्थी को जिन सहायताओं की आवश्यकता है वे जोड़ें।",
+        "name": "नाम",
+        "detail": "विवरण",
+        "kind": "प्रकार",
+        "kindAccommodation": "अनुकूलन",
+        "kindModification": "संशोधन",
+        "add": "जोड़ें",
+        "remove": "हटाएं"
       },
       "services": {
-        "title": "Services",
-        "hint": "Optional. Add special education & related services.",
-        "name": "Service",
-        "freq": "Frequency",
-        "setting": "Setting",
-        "provider": "Provider",
-        "minutes": "Minutes / week",
-        "add": "Add service",
-        "remove": "Remove"
+        "title": "सेवाएं",
+        "hint": "वैकल्पिक। विशेष शिक्षा और संबंधित सेवाएं जोड़ें।",
+        "name": "सेवा",
+        "freq": "आवृत्ति",
+        "setting": "परिवेश",
+        "provider": "प्रदाता",
+        "minutes": "मिनट / सप्ताह",
+        "add": "सेवा जोड़ें",
+        "remove": "हटाएं"
       },
       "staff": {
-        "title": "Responsible staff & signers",
-        "hint": "Choose the team members who must sign this IEP.",
-        "role": "Role",
-        "required": "Required signer",
-        "add": "Add signer",
-        "remove": "Remove",
-        "empty": "No staff on file."
+        "title": "जिम्मेदार स्टाफ और हस्ताक्षरकर्ता",
+        "hint": "उन टीम सदस्यों को चुनें जिन्हें इस IEP पर हस्ताक्षर करने होंगे।",
+        "role": "भूमिका",
+        "required": "आवश्यक हस्ताक्षरकर्ता",
+        "add": "हस्ताक्षरकर्ता जोड़ें",
+        "remove": "हटाएं",
+        "empty": "फ़ाइल में कोई स्टाफ नहीं है।"
       },
       "dates": {
-        "title": "Eligibility & review dates",
-        "schoolYear": "School year",
-        "reviewDate": "Annual review date",
-        "reevalDue": "Re-evaluation due",
-        "eligibilityPrimary": "Primary eligibility",
-        "eligibilitySecondary": "Secondary eligibility",
-        "signLangs": "Signing languages"
+        "title": "पात्रता और समीक्षा तिथियां",
+        "schoolYear": "स्कूल वर्ष",
+        "reviewDate": "वार्षिक समीक्षा तिथि",
+        "reevalDue": "पुनर्मूल्यांकन देय",
+        "eligibilityPrimary": "प्राथमिक पात्रता",
+        "eligibilitySecondary": "द्वितीयक पात्रता",
+        "signLangs": "हस्ताक्षर की भाषाएं"
       },
       "review": {
-        "title": "Review & submit",
-        "learner": "Learner",
-        "eligibility": "Eligibility",
-        "counts": "{levels} present levels · {goals} goals · {accom} accommodations · {services} services · {signers} signers",
-        "note": "This creates a DRAFT IEP. Promote it to active from the IEP page once the team agrees and required signatures are captured."
+        "title": "समीक्षा और सबमिट करें",
+        "learner": "विद्यार्थी",
+        "eligibility": "पात्रता",
+        "counts": "{levels} वर्तमान स्तर · {goals} लक्ष्य · {accom} अनुकूलन · {services} सेवाएं · {signers} हस्ताक्षरकर्ता",
+        "note": "यह एक ड्राफ्ट IEP बनाता है। टीम के सहमत होने और आवश्यक हस्ताक्षर लिए जाने के बाद इसे IEP पेज से सक्रिय में प्रोमोट करें।"
       },
       "errors": {
-        "learnerRequired": "Select a learner first.",
-        "eligibilityRequired": "Enter the primary eligibility.",
-        "goalRequired": "Add at least one goal.",
-        "create": "Could not create the draft. Check the required fields and try again."
+        "learnerRequired": "पहले एक विद्यार्थी चुनें।",
+        "eligibilityRequired": "प्राथमिक पात्रता दर्ज करें।",
+        "goalRequired": "कम से कम एक लक्ष्य जोड़ें।",
+        "create": "ड्राफ्ट नहीं बनाया जा सका। आवश्यक फ़ील्ड जांचें और पुनः प्रयास करें।"
       },
       "toast": {
-        "created": "Draft IEP created",
-        "saved": "Draft saved"
+        "created": "ड्राफ्ट IEP बनाया गया",
+        "saved": "ड्राफ्ट सहेजा गया"
       }
     }
   },
@@ -8778,7 +8778,7 @@
     "transparencyTitle": "मॉडल पारदर्शिता",
     "trustCenterBody": "SOC 2 Type II रिपोर्ट, पेनेट्रेशन-टेस्ट सारांश, सबप्रोसेसर सूची, DPA, और डेटा-रेज़िडेंसी आश्वासन — NDA के तहत डिस्ट्रिक्ट्स के लिए उपलब्ध।",
     "trustCenterCta": "Trust Center खोलें",
-    "trustCenterTitle": "Trust Center",
+    "trustCenterTitle": "ट्रस्ट सेंटर",
     "verify": {
       "broken": "प्रविष्टि #{seq} पर छेड़छाड़ का पता चला।",
       "cta": "श्रृंखला सत्यापित करें",

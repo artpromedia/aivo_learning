@@ -2,7 +2,7 @@ import * as React from "react";
 import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { TeamMember, TeamEntitlements, CollaborationSeatRole } from "@mobile/shared";
+import type { TeamMember, TeamEntitlements, CollaborationSeatRole, Learner } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
@@ -22,7 +22,10 @@ const ACTIVE_STATUS = ["invited", "accepted", "contributed"];
 export function CareTeam({ tablet }: { tablet?: boolean }) {
   const { detail, setScreen } = useApp();
   const id = detail?.id ?? "liam";
-  const name = detail?.title?.split(" ")[0] ?? "Liam";
+  // Web parity (team view): resolve the learner record so the header uses the
+  // canonical first name rather than only the nav-passed detail title.
+  const learner = useData<Learner | undefined>(() => api.getLearner(id), [id], undefined);
+  const name = learner.data?.firstName ?? detail?.title?.split(" ")[0] ?? "Liam";
   const [role, setRole] = React.useState<TeamMember["teamRole"]>("teacher");
   const [email, setEmail] = React.useState("");
   const r = useData<TeamMember[]>(() => api.listTeamMembers(id), [id], []);

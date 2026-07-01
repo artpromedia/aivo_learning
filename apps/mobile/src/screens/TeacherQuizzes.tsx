@@ -56,8 +56,13 @@ export function TeacherQuizzes() {
 
 function Results({ quizId }: { quizId: string }) {
   const results = useData<QuizResultRow[]>(() => api.getQuizResults(quizId), [quizId], []);
+  // Web parity (/teacher/quizzes/[id]): the quiz detail route reads the full quiz
+  // (questions + metadata). Mirror that read to show the quiz's question count.
+  const quiz = useData<any>(() => api.getQuiz(quizId) as any, [quizId], undefined as never);
+  const questionCount = (quiz.data as any)?.questions?.length ?? (quiz.data as any)?.quiz?.questionCount ?? null;
   return (
     <ScrollView style={{ maxHeight: 380, marginTop: 8 }}>
+      {questionCount != null ? <Text style={s.meta}>{questionCount} question{questionCount === 1 ? "" : "s"}</Text> : null}
       <DataState<QuizResultRow[]> r={results} isEmpty={(d) => !d || d.length === 0}>
         {(rows) => (
           <View>

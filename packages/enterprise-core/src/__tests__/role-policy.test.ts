@@ -112,6 +112,52 @@ describe("district-mode role policy", () => {
   });
 });
 
+// ── F-42: sponsor-org admins are district-equivalent ────────────────────────
+
+describe("sponsor-org admin role policy (nonprofit_admin / foundation_admin)", () => {
+  const sponsorRoles = ["nonprofit_admin", "foundation_admin"] as const;
+
+  for (const role of sponsorRoles) {
+    it(`${role} is district-equivalent for read/manage/analytics helpers`, () => {
+      // Mirrors district_admin exactly.
+      expect(canReadLearnerProfile(role)).toBe(canReadLearnerProfile("district_admin"));
+      expect(canViewDistrictAnalytics(role)).toBe(canViewDistrictAnalytics("district_admin"));
+      expect(canManageDistrictHierarchy(role)).toBe(canManageDistrictHierarchy("district_admin"));
+      expect(canManageSchoolRoster(role)).toBe(canManageSchoolRoster("district_admin"));
+      expect(canViewClassLearners(role)).toBe(canViewClassLearners("district_admin"));
+      expect(canRunSisImport(role)).toBe(canRunSisImport("district_admin"));
+      expect(canAcceptDpa(role)).toBe(canAcceptDpa("district_admin"));
+      expect(canExportDistrictCompliance(role)).toBe(
+        canExportDistrictCompliance("district_admin"),
+      );
+      expect(canReadParentPrivateNotes(role)).toBe(canReadParentPrivateNotes("district_admin"));
+    });
+
+    it(`${role} positively can manage hierarchy, roster, SIS import, DPA, analytics`, () => {
+      expect(canManageDistrictHierarchy(role)).toBe(true);
+      expect(canManageSchoolRoster(role)).toBe(true);
+      expect(canViewClassLearners(role)).toBe(true);
+      expect(canRunSisImport(role)).toBe(true);
+      expect(canAcceptDpa(role)).toBe(true);
+      expect(canViewDistrictAnalytics(role)).toBe(true);
+      expect(canExportDistrictCompliance(role)).toBe(true);
+    });
+
+    it(`${role} cannot mutate learner profiles, approve recommendations, or read parent private notes`, () => {
+      expect(canMutateLearnerProfile(role)).toBe(false);
+      expect(canApproveProfileRecommendation(role)).toBe(false);
+      expect(
+        canApproveProfileRecommendation(role, {
+          recType: "delivery_level_change",
+          policy: { teacherApproval: true, caregiverApproval: true },
+        }),
+      ).toBe(false);
+      expect(canReadParentPrivateNotes(role)).toBe(false);
+      expect(canMutateBrainGovernanceFields(role)).toBe(false);
+    });
+  }
+});
+
 // ── Wave C (G5): role × type × tenant-policy approval matrix ────────────────
 
 describe("canApproveProfileRecommendation — delegation matrix (Wave C)", () => {
@@ -203,7 +249,15 @@ describe("canApproveProfileRecommendation — delegation matrix (Wave C)", () =>
   });
 
   it("other roles never approve regardless of policy", () => {
-    for (const role of ["learner", "school_admin", "district_admin", "platform_admin", "service"] as const) {
+    for (const role of [
+      "learner",
+      "school_admin",
+      "district_admin",
+      "nonprofit_admin",
+      "foundation_admin",
+      "platform_admin",
+      "service",
+    ] as const) {
       expect(
         canApproveProfileRecommendation(role, {
           recType: "delivery_level_change",

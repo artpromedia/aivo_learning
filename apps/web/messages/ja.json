@@ -61,9 +61,9 @@
       "signBackIn": "再度サインイン",
       "savedToast": "保存しました——変更が反映されています。",
       "downloadToast": "ダウンロードを準備中…",
-      "errorToast": "Something went wrong",
-      "saveFailedToast": "Could not save settings",
-      "invalidCodeToast": "Invalid code — please try again"
+      "errorToast": "問題が発生しました",
+      "saveFailedToast": "設定を保存できませんでした",
+      "invalidCodeToast": "無効なコードです——もう一度お試しください"
     },
     "billing": {
       "paymentFailedBody": "3日後に再試行します。{learner}さんの学習を途切れさせないよう、カード情報を更新してください。",
@@ -978,14 +978,14 @@
       "tryAgain": "— もう少し、もう一度試してみて"
     },
     "settings": {
-      "title": "Settings",
-      "subtitle": "Your account details are saved through the identity service.",
-      "emailNotConfigured": "Email not configured",
-      "name": "Name",
-      "email": "Email",
-      "save": "Save",
-      "savedToast": "Saved",
-      "saveFailedToast": "Could not save settings"
+      "title": "設定",
+      "subtitle": "アカウント情報はアイデンティティサービスを通じて保存されます。",
+      "emailNotConfigured": "メールアドレスが設定されていません",
+      "name": "名前",
+      "email": "メールアドレス",
+      "save": "保存",
+      "savedToast": "保存しました",
+      "saveFailedToast": "設定を保存できませんでした"
     }
   },
   "parent": {
@@ -1343,8 +1343,8 @@
       "title": "通知",
       "toReview": "確認待ち{count}件",
       "undo": "元に戻す",
-      "unread": "Unread",
-      "markRead": "Mark as read: {text}"
+      "unread": "未読",
+      "markRead": "既読にする: {text}"
     },
     "privacy": {
       "active": "有効",
@@ -8128,7 +8128,7 @@
       "library": "ライブラリ",
       "review": "レビューキュー"
     },
-    "title": "Content Studio",
+    "title": "コンテンツスタジオ",
     "toast": {
       "created": "新しいレッスンを開始しました",
       "itemsGenerated": "レビュー用のドラフト問題を{count}件生成しました",
@@ -8183,9 +8183,9 @@
       "stateTitle": "州統一テストの配慮事項",
       "subtitle": "{name}さんがコンテンツにアクセスする方法を変更します — 学ぶ内容は変わりません。Brain Cloneにリアルタイムで反映されます。",
       "title": "配慮事項（アコモデーション）",
-      "add": "Add accommodation",
-      "addDetail": "Added by teacher",
-      "placeholder": "Add an accommodation…"
+      "add": "配慮を追加",
+      "addDetail": "教師が追加",
+      "placeholder": "配慮を追加…"
     },
     "agreedDone": "チームが合意しました — 目標値と現在のレベルが更新され、監査証跡に記録されました。",
     "amend": "IEPを修正",
@@ -8224,8 +8224,8 @@
       "title": "年間目標と短期目標",
       "toMastery": "習得まで",
       "viewObjectives": "短期目標を表示（{n}）",
-      "addSuggested": "Add suggested goal",
-      "logNote": "Note (optional)"
+      "addSuggested": "推奨される目標を追加",
+      "logNote": "メモ（任意）"
     },
     "iepSuffix": "IEP",
     "ingestion": {
@@ -8349,11 +8349,11 @@
       "requested": "依頼済み",
       "signed": "署名済み",
       "title": "同意と署名",
-      "captureTitle": "Sign the IEP",
-      "captureBody": "Type your full legal name to sign. Your signature, name, and a timestamp are recorded to the audit log.",
-      "typedNamePlaceholder": "Type your full legal name",
-      "consent": "I consent to this IEP as an authorized member of the team.",
-      "sign": "Sign"
+      "captureTitle": "IEP に署名",
+      "captureBody": "署名するには正式な氏名を入力してください。署名、氏名、タイムスタンプが監査ログに記録されます。",
+      "typedNamePlaceholder": "正式な氏名を入力",
+      "consent": "私はチームの権限を持つメンバーとして、この IEP に同意します。",
+      "sign": "署名"
     },
     "states": {
       "denyBody": "この学習者のIEPへのアクセス権がないか、IEPが登録されていません。ケースマネージャーにチームへの追加を依頼してください。",
@@ -8378,125 +8378,125 @@
       "pwnGenerated": "事前書面通知（PWN）を生成しました",
       "scheduled": "会議の予定設定を開きました",
       "sigRequested": "署名を依頼しました",
-      "accomAdded": "Accommodation added",
-      "accomToggled": "Accommodation updated",
-      "plaafpSaved": "Present levels updated",
-      "promoted": "IEP promoted to active",
-      "saveError": "Couldn't save that change. Try again."
+      "accomAdded": "配慮を追加しました",
+      "accomToggled": "配慮を更新しました",
+      "plaafpSaved": "現在の学力水準を更新しました",
+      "promoted": "IEP を有効にしました",
+      "saveError": "変更を保存できませんでした。もう一度お試しください。"
     },
     "viewFull": "IEP全文を表示",
     "statusBadge": {
-      "active": "Active · {year}",
-      "draft": "Draft · {year}",
-      "archived": "Archived · {year}"
+      "active": "有効 · {year}",
+      "draft": "下書き · {year}",
+      "archived": "アーカイブ済み · {year}"
     },
-    "promote": "Promote to active",
-    "promoted": "IEP is now active",
+    "promote": "有効にする",
+    "promoted": "IEP が有効になりました",
     "create": {
-      "cta": "Create IEP from scratch",
-      "authorCta": "Author an IEP for this learner",
-      "title": "Create an IEP",
-      "subtitle": "Author a new IEP from scratch. It is saved as a draft and enters the team-agreement and signature flow — nothing goes active automatically.",
-      "back": "Back",
-      "next": "Next",
-      "saveDraft": "Save draft",
-      "submit": "Create draft IEP",
-      "denied": "Authoring an IEP is staff-only.",
+      "cta": "IEP を新規作成",
+      "authorCta": "この学習者向けに IEP を作成",
+      "title": "IEP を作成",
+      "subtitle": "新しい IEP を最初から作成します。下書きとして保存され、チーム合意と署名フローに進みます——自動的に有効になることはありません。",
+      "back": "戻る",
+      "next": "次へ",
+      "saveDraft": "下書きを保存",
+      "submit": "下書き IEP を作成",
+      "denied": "IEP の作成はスタッフ専用です。",
       "steps": {
-        "learner": "Select learner",
-        "levels": "Present levels",
-        "goals": "Goals",
-        "accom": "Accommodations",
-        "services": "Services",
-        "staff": "Responsible staff",
-        "review": "Review dates",
-        "submit": "Review & submit"
+        "learner": "学習者を選択",
+        "levels": "現在の学力水準",
+        "goals": "目標",
+        "accom": "配慮",
+        "services": "サービス",
+        "staff": "担当スタッフ",
+        "review": "見直し日",
+        "submit": "確認して送信"
       },
       "learner": {
-        "title": "Which learner is this IEP for?",
-        "hasIep": "Has an IEP",
-        "hasDraft": "Draft in progress",
-        "empty": "No learners available in your caseload."
+        "title": "この IEP はどの学習者向けですか？",
+        "hasIep": "IEP あり",
+        "hasDraft": "下書き作成中",
+        "empty": "担当ケースに利用可能な学習者がいません。"
       },
       "levels": {
-        "title": "Present levels (PLAAFP)",
-        "hint": "Describe current performance in each area. Add at least one area.",
-        "area": "Area",
-        "areaPlaceholder": "e.g. Reading",
-        "text": "Narrative",
-        "textPlaceholder": "Current performance, strengths, needs…",
-        "add": "Add area",
-        "remove": "Remove"
+        "title": "現在の学力水準（PLAAFP）",
+        "hint": "各領域の現在のパフォーマンスを記述してください。少なくとも 1 つの領域を追加してください。",
+        "area": "領域",
+        "areaPlaceholder": "例：読解",
+        "text": "説明",
+        "textPlaceholder": "現在のパフォーマンス、強み、ニーズ…",
+        "add": "領域を追加",
+        "remove": "削除"
       },
       "goals": {
-        "title": "Annual goals",
-        "hint": "Add measurable annual goals. At least one is required.",
-        "domain": "Domain",
-        "standard": "Standard",
-        "text": "Goal statement",
-        "textPlaceholder": "By {date}, the learner will…",
-        "baseline": "Baseline",
-        "target": "Target",
-        "measure": "Measure",
-        "add": "Add goal",
-        "remove": "Remove"
+        "title": "年間目標",
+        "hint": "測定可能な年間目標を追加してください。少なくとも 1 つ必要です。",
+        "domain": "分野",
+        "standard": "基準",
+        "text": "目標記述",
+        "textPlaceholder": "{date} までに、学習者は…",
+        "baseline": "ベースライン",
+        "target": "目標値",
+        "measure": "測定方法",
+        "add": "目標を追加",
+        "remove": "削除"
       },
       "accom": {
-        "title": "Accommodations & modifications",
-        "hint": "Optional. Add supports the learner needs.",
-        "name": "Name",
-        "detail": "Detail",
-        "kind": "Type",
-        "kindAccommodation": "Accommodation",
-        "kindModification": "Modification",
-        "add": "Add",
-        "remove": "Remove"
+        "title": "配慮と修正",
+        "hint": "任意。学習者が必要とするサポートを追加してください。",
+        "name": "名前",
+        "detail": "詳細",
+        "kind": "種類",
+        "kindAccommodation": "配慮",
+        "kindModification": "修正",
+        "add": "追加",
+        "remove": "削除"
       },
       "services": {
-        "title": "Services",
-        "hint": "Optional. Add special education & related services.",
-        "name": "Service",
-        "freq": "Frequency",
-        "setting": "Setting",
-        "provider": "Provider",
-        "minutes": "Minutes / week",
-        "add": "Add service",
-        "remove": "Remove"
+        "title": "サービス",
+        "hint": "任意。特別支援教育および関連サービスを追加してください。",
+        "name": "サービス",
+        "freq": "頻度",
+        "setting": "実施場所",
+        "provider": "提供者",
+        "minutes": "週あたりの分数",
+        "add": "サービスを追加",
+        "remove": "削除"
       },
       "staff": {
-        "title": "Responsible staff & signers",
-        "hint": "Choose the team members who must sign this IEP.",
-        "role": "Role",
-        "required": "Required signer",
-        "add": "Add signer",
-        "remove": "Remove",
-        "empty": "No staff on file."
+        "title": "担当スタッフと署名者",
+        "hint": "この IEP に署名する必要があるチームメンバーを選択してください。",
+        "role": "役割",
+        "required": "必須署名者",
+        "add": "署名者を追加",
+        "remove": "削除",
+        "empty": "登録されているスタッフがいません。"
       },
       "dates": {
-        "title": "Eligibility & review dates",
-        "schoolYear": "School year",
-        "reviewDate": "Annual review date",
-        "reevalDue": "Re-evaluation due",
-        "eligibilityPrimary": "Primary eligibility",
-        "eligibilitySecondary": "Secondary eligibility",
-        "signLangs": "Signing languages"
+        "title": "適格性と見直し日",
+        "schoolYear": "学年度",
+        "reviewDate": "年次見直し日",
+        "reevalDue": "再評価期限",
+        "eligibilityPrimary": "主たる適格性",
+        "eligibilitySecondary": "副次的な適格性",
+        "signLangs": "署名言語"
       },
       "review": {
-        "title": "Review & submit",
-        "learner": "Learner",
-        "eligibility": "Eligibility",
-        "counts": "{levels} present levels · {goals} goals · {accom} accommodations · {services} services · {signers} signers",
-        "note": "This creates a DRAFT IEP. Promote it to active from the IEP page once the team agrees and required signatures are captured."
+        "title": "確認して送信",
+        "learner": "学習者",
+        "eligibility": "適格性",
+        "counts": "{levels} 件の現在の学力水準 · {goals} 件の目標 · {accom} 件の配慮 · {services} 件のサービス · {signers} 名の署名者",
+        "note": "これは下書き IEP を作成します。チームが合意し、必要な署名が取得されたら、IEP ページから有効にしてください。"
       },
       "errors": {
-        "learnerRequired": "Select a learner first.",
-        "eligibilityRequired": "Enter the primary eligibility.",
-        "goalRequired": "Add at least one goal.",
-        "create": "Could not create the draft. Check the required fields and try again."
+        "learnerRequired": "先に学習者を選択してください。",
+        "eligibilityRequired": "主たる適格性を入力してください。",
+        "goalRequired": "少なくとも 1 つの目標を追加してください。",
+        "create": "下書きを作成できませんでした。必須項目を確認してもう一度お試しください。"
       },
       "toast": {
-        "created": "Draft IEP created",
-        "saved": "Draft saved"
+        "created": "下書き IEP を作成しました",
+        "saved": "下書きを保存しました"
       }
     }
   },

@@ -1,11 +1,25 @@
 import type { TenantRole } from "./tenant-context.js";
 
+/**
+ * Sponsor-org admins (nonprofit_admin / foundation_admin) administer a
+ * sponsoring tenant with the same operational reach as a district admin:
+ * they run rosters, view org-level analytics, and manage the tenant's seat
+ * hierarchy for the learners they fund. Every district-admin allow-list
+ * below therefore mirrors these roles so service helpers stop treating
+ * sponsor admins as unknown (and thus denied) roles.
+ */
+export const SPONSOR_ADMIN_ROLES: readonly TenantRole[] = [
+  "nonprofit_admin",
+  "foundation_admin",
+];
+
 const READ_LEARNER_PROFILE_ROLES = new Set<TenantRole>([
   "learner",
   "parent",
   "teacher",
   "school_admin",
   "district_admin",
+  ...SPONSOR_ADMIN_ROLES,
   "platform_admin",
   "service",
 ]);
@@ -59,12 +73,14 @@ export interface RecommendationApprovalContext {
 const VIEW_DISTRICT_ANALYTICS_ROLES = new Set<TenantRole>([
   "school_admin",
   "district_admin",
+  ...SPONSOR_ADMIN_ROLES,
   "platform_admin",
 ]);
 
 const VIEW_AGGREGATE_BUT_NOT_PRIVATE_NOTES = new Set<TenantRole>([
   "school_admin",
   "district_admin",
+  ...SPONSOR_ADMIN_ROLES,
 ]);
 
 const SUBMIT_TEACHER_OBSERVATION_ROLES = new Set<TenantRole>(["teacher"]);
@@ -133,11 +149,16 @@ export function canMutateBrainGovernanceFields(role: TenantRole | undefined): bo
 
 // ---- Sprint 08 district-mode helpers ----------------------------------
 
-const MANAGE_DISTRICT_HIERARCHY_ROLES = new Set<TenantRole>(["district_admin", "platform_admin"]);
+const MANAGE_DISTRICT_HIERARCHY_ROLES = new Set<TenantRole>([
+  "district_admin",
+  ...SPONSOR_ADMIN_ROLES,
+  "platform_admin",
+]);
 
 const MANAGE_SCHOOL_ROSTER_ROLES = new Set<TenantRole>([
   "school_admin",
   "district_admin",
+  ...SPONSOR_ADMIN_ROLES,
   "platform_admin",
 ]);
 
@@ -145,14 +166,24 @@ const VIEW_CLASS_LEARNERS_ROLES = new Set<TenantRole>([
   "teacher",
   "school_admin",
   "district_admin",
+  ...SPONSOR_ADMIN_ROLES,
   "platform_admin",
 ]);
 
-const RUN_SIS_IMPORT_ROLES = new Set<TenantRole>(["district_admin", "platform_admin", "service"]);
+const RUN_SIS_IMPORT_ROLES = new Set<TenantRole>([
+  "district_admin",
+  ...SPONSOR_ADMIN_ROLES,
+  "platform_admin",
+  "service",
+]);
 
-const ACCEPT_DPA_ROLES = new Set<TenantRole>(["district_admin"]);
+const ACCEPT_DPA_ROLES = new Set<TenantRole>(["district_admin", ...SPONSOR_ADMIN_ROLES]);
 
-const EXPORT_DISTRICT_COMPLIANCE_ROLES = new Set<TenantRole>(["district_admin", "platform_admin"]);
+const EXPORT_DISTRICT_COMPLIANCE_ROLES = new Set<TenantRole>([
+  "district_admin",
+  ...SPONSOR_ADMIN_ROLES,
+  "platform_admin",
+]);
 
 export function canManageDistrictHierarchy(role: TenantRole | undefined): boolean {
   if (!role) return false;

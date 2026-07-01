@@ -1,7 +1,10 @@
 import * as React from "react";
 import { View, Text, Image, Pressable, TextInput, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
+import { api } from "@mobile/shared";
+import type { Tutor } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
+import { useData } from "@mobile/useData";
 import { Icon } from "@mobile/icons";
 import { BackToHome } from "@mobile/components/LearnerBits";
 import { TutorSurfaceRenderer } from "@mobile/components/TutorSurfaceRenderer";
@@ -13,7 +16,12 @@ const CLOUD = require("@assets/cloud-coach.png");
 export function TutorStage({ tablet }: { tablet?: boolean }) {
   const { setScreen, currentUser, stageTutor } = useApp();
   const learnerId = currentUser?.userId ?? "liam";
-  const tutorLabel = stageTutor.charAt(0).toUpperCase() + stageTutor.slice(1);
+  // Web parity (/learner/stage/[tutorId]): the stage resolves the learner's tutor
+  // entitlements so the active tutor is shown by its real name/subject (and could
+  // gate a locked tutor). Fall back to the capitalized id until it resolves.
+  const tutors = useData<Tutor[]>(() => api.listTutorsForLearner(learnerId), [learnerId], []);
+  const activeTutor = (tutors.data ?? []).find((t) => t.id === stageTutor);
+  const tutorLabel = activeTutor?.name ?? stageTutor.charAt(0).toUpperCase() + stageTutor.slice(1);
   const runner = useBeatRunner({ learnerId, tutorId: stageTutor });
   const [draft, setDraft] = React.useState("");
   const [playing, setPlaying] = React.useState<"read" | "again" | null>(null);

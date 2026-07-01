@@ -61,9 +61,9 @@
       "signBackIn": "Iniciar sesión de nuevo",
       "savedToast": "Guardado — tus cambios están activos.",
       "downloadToast": "Preparando tu descarga…",
-      "errorToast": "Something went wrong",
-      "saveFailedToast": "Could not save settings",
-      "invalidCodeToast": "Invalid code — please try again"
+      "errorToast": "Algo salió mal",
+      "saveFailedToast": "No se pudo guardar la configuración",
+      "invalidCodeToast": "Código no válido — inténtalo de nuevo"
     },
     "billing": {
       "paymentFailedBody": "Lo intentaremos de nuevo en 3 días. Actualiza tu tarjeta para que el aprendizaje de {learner} no se interrumpa.",
@@ -978,14 +978,14 @@
       "tryAgain": "— casi, inténtalo de nuevo"
     },
     "settings": {
-      "title": "Settings",
-      "subtitle": "Your account details are saved through the identity service.",
-      "emailNotConfigured": "Email not configured",
-      "name": "Name",
-      "email": "Email",
-      "save": "Save",
-      "savedToast": "Saved",
-      "saveFailedToast": "Could not save settings"
+      "title": "Configuración",
+      "subtitle": "Los detalles de tu cuenta se guardan a través del servicio de identidad.",
+      "emailNotConfigured": "Correo electrónico no configurado",
+      "name": "Nombre",
+      "email": "Correo electrónico",
+      "save": "Guardar",
+      "savedToast": "Guardado",
+      "saveFailedToast": "No se pudo guardar la configuración"
     }
   },
   "parent": {
@@ -1343,8 +1343,8 @@
       "title": "Notificaciones",
       "toReview": "{count} por revisar",
       "undo": "Deshacer",
-      "unread": "Unread",
-      "markRead": "Mark as read: {text}"
+      "unread": "No leídas",
+      "markRead": "Marcar como leída: {text}"
     },
     "privacy": {
       "active": "activo",
@@ -5851,7 +5851,7 @@
       "classes": "Clases",
       "classrooms": "Aulas",
       "compliance": "IEP y cumplimiento",
-      "content": "Content Studio",
+      "content": "Estudio de contenido",
       "devices": "Dispositivos",
       "districts": "Inquilinos",
       "districtSettings": "Configuración del distrito",
@@ -8128,7 +8128,7 @@
       "library": "Biblioteca",
       "review": "Cola de revisión"
     },
-    "title": "Content Studio",
+    "title": "Estudio de contenido",
     "toast": {
       "created": "Nueva lección iniciada",
       "itemsGenerated": "{count} ítems en borrador generados para revisión",
@@ -8183,9 +8183,9 @@
       "stateTitle": "Adaptaciones para las pruebas estatales",
       "subtitle": "Cambia cómo {name} accede al contenido, no lo que aprende. Se aplica en vivo a su Brain Clone.",
       "title": "Adaptaciones",
-      "add": "Add accommodation",
-      "addDetail": "Added by teacher",
-      "placeholder": "Add an accommodation…"
+      "add": "Agregar adaptación",
+      "addDetail": "Agregado por el docente",
+      "placeholder": "Agregar una adaptación…"
     },
     "agreedDone": "El equipo llegó a un acuerdo: la meta y los niveles actuales se actualizaron y registraron en el historial de auditoría.",
     "amend": "Modificar IEP",
@@ -8224,8 +8224,8 @@
       "title": "Metas y objetivos anuales",
       "toMastery": "hasta el dominio",
       "viewObjectives": "Ver objetivos ({n})",
-      "addSuggested": "Add suggested goal",
-      "logNote": "Note (optional)"
+      "addSuggested": "Agregar objetivo sugerido",
+      "logNote": "Nota (opcional)"
     },
     "iepSuffix": "IEP",
     "ingestion": {
@@ -8349,11 +8349,11 @@
       "requested": "Solicitada",
       "signed": "Firmada",
       "title": "Consentimiento y firmas",
-      "captureTitle": "Sign the IEP",
-      "captureBody": "Type your full legal name to sign. Your signature, name, and a timestamp are recorded to the audit log.",
-      "typedNamePlaceholder": "Type your full legal name",
-      "consent": "I consent to this IEP as an authorized member of the team.",
-      "sign": "Sign"
+      "captureTitle": "Firmar el IEP",
+      "captureBody": "Escribe tu nombre legal completo para firmar. Tu firma, nombre y una marca de tiempo se registran en el registro de auditoría.",
+      "typedNamePlaceholder": "Escribe tu nombre legal completo",
+      "consent": "Doy mi consentimiento a este IEP como miembro autorizado del equipo.",
+      "sign": "Firmar"
     },
     "states": {
       "denyBody": "No tienes acceso al IEP de este estudiante, o no hay un IEP registrado. Pide al gestor de casos que te añada al equipo.",
@@ -8378,125 +8378,125 @@
       "pwnGenerated": "Aviso previo por escrito generado",
       "scheduled": "Programación de reunión abierta",
       "sigRequested": "Firma solicitada",
-      "accomAdded": "Accommodation added",
-      "accomToggled": "Accommodation updated",
-      "plaafpSaved": "Present levels updated",
-      "promoted": "IEP promoted to active",
-      "saveError": "Couldn't save that change. Try again."
+      "accomAdded": "Adaptación agregada",
+      "accomToggled": "Adaptación actualizada",
+      "plaafpSaved": "Niveles actuales actualizados",
+      "promoted": "IEP promovido a activo",
+      "saveError": "No se pudo guardar ese cambio. Inténtalo de nuevo."
     },
     "viewFull": "Ver IEP completo",
     "statusBadge": {
-      "active": "Active · {year}",
-      "draft": "Draft · {year}",
-      "archived": "Archived · {year}"
+      "active": "Activo · {year}",
+      "draft": "Borrador · {year}",
+      "archived": "Archivado · {year}"
     },
-    "promote": "Promote to active",
-    "promoted": "IEP is now active",
+    "promote": "Promover a activo",
+    "promoted": "El IEP ahora está activo",
     "create": {
-      "cta": "Create IEP from scratch",
-      "authorCta": "Author an IEP for this learner",
-      "title": "Create an IEP",
-      "subtitle": "Author a new IEP from scratch. It is saved as a draft and enters the team-agreement and signature flow — nothing goes active automatically.",
-      "back": "Back",
-      "next": "Next",
-      "saveDraft": "Save draft",
-      "submit": "Create draft IEP",
-      "denied": "Authoring an IEP is staff-only.",
+      "cta": "Crear un IEP desde cero",
+      "authorCta": "Redactar un IEP para este estudiante",
+      "title": "Crear un IEP",
+      "subtitle": "Redacta un nuevo IEP desde cero. Se guarda como borrador e ingresa al flujo de acuerdo del equipo y firma — nada se activa automáticamente.",
+      "back": "Atrás",
+      "next": "Siguiente",
+      "saveDraft": "Guardar borrador",
+      "submit": "Crear borrador de IEP",
+      "denied": "La redacción de un IEP es solo para personal.",
       "steps": {
-        "learner": "Select learner",
-        "levels": "Present levels",
-        "goals": "Goals",
-        "accom": "Accommodations",
-        "services": "Services",
-        "staff": "Responsible staff",
-        "review": "Review dates",
-        "submit": "Review & submit"
+        "learner": "Seleccionar estudiante",
+        "levels": "Niveles actuales",
+        "goals": "Objetivos",
+        "accom": "Adaptaciones",
+        "services": "Servicios",
+        "staff": "Personal responsable",
+        "review": "Fechas de revisión",
+        "submit": "Revisar y enviar"
       },
       "learner": {
-        "title": "Which learner is this IEP for?",
-        "hasIep": "Has an IEP",
-        "hasDraft": "Draft in progress",
-        "empty": "No learners available in your caseload."
+        "title": "¿Para qué estudiante es este IEP?",
+        "hasIep": "Tiene un IEP",
+        "hasDraft": "Borrador en curso",
+        "empty": "No hay estudiantes disponibles en tus casos asignados."
       },
       "levels": {
-        "title": "Present levels (PLAAFP)",
-        "hint": "Describe current performance in each area. Add at least one area.",
-        "area": "Area",
-        "areaPlaceholder": "e.g. Reading",
-        "text": "Narrative",
-        "textPlaceholder": "Current performance, strengths, needs…",
-        "add": "Add area",
-        "remove": "Remove"
+        "title": "Niveles actuales (PLAAFP)",
+        "hint": "Describe el desempeño actual en cada área. Agrega al menos un área.",
+        "area": "Área",
+        "areaPlaceholder": "p. ej. Lectura",
+        "text": "Descripción",
+        "textPlaceholder": "Desempeño actual, fortalezas, necesidades…",
+        "add": "Agregar área",
+        "remove": "Eliminar"
       },
       "goals": {
-        "title": "Annual goals",
-        "hint": "Add measurable annual goals. At least one is required.",
-        "domain": "Domain",
-        "standard": "Standard",
-        "text": "Goal statement",
-        "textPlaceholder": "By {date}, the learner will…",
-        "baseline": "Baseline",
-        "target": "Target",
-        "measure": "Measure",
-        "add": "Add goal",
-        "remove": "Remove"
+        "title": "Objetivos anuales",
+        "hint": "Agrega objetivos anuales medibles. Se requiere al menos uno.",
+        "domain": "Dominio",
+        "standard": "Estándar",
+        "text": "Enunciado del objetivo",
+        "textPlaceholder": "Para el {date}, el estudiante…",
+        "baseline": "Línea base",
+        "target": "Meta",
+        "measure": "Medida",
+        "add": "Agregar objetivo",
+        "remove": "Eliminar"
       },
       "accom": {
-        "title": "Accommodations & modifications",
-        "hint": "Optional. Add supports the learner needs.",
-        "name": "Name",
-        "detail": "Detail",
-        "kind": "Type",
-        "kindAccommodation": "Accommodation",
-        "kindModification": "Modification",
-        "add": "Add",
-        "remove": "Remove"
+        "title": "Adaptaciones y modificaciones",
+        "hint": "Opcional. Agrega los apoyos que el estudiante necesita.",
+        "name": "Nombre",
+        "detail": "Detalle",
+        "kind": "Tipo",
+        "kindAccommodation": "Adaptación",
+        "kindModification": "Modificación",
+        "add": "Agregar",
+        "remove": "Eliminar"
       },
       "services": {
-        "title": "Services",
-        "hint": "Optional. Add special education & related services.",
-        "name": "Service",
-        "freq": "Frequency",
-        "setting": "Setting",
-        "provider": "Provider",
-        "minutes": "Minutes / week",
-        "add": "Add service",
-        "remove": "Remove"
+        "title": "Servicios",
+        "hint": "Opcional. Agrega servicios de educación especial y relacionados.",
+        "name": "Servicio",
+        "freq": "Frecuencia",
+        "setting": "Entorno",
+        "provider": "Proveedor",
+        "minutes": "Minutos / semana",
+        "add": "Agregar servicio",
+        "remove": "Eliminar"
       },
       "staff": {
-        "title": "Responsible staff & signers",
-        "hint": "Choose the team members who must sign this IEP.",
-        "role": "Role",
-        "required": "Required signer",
-        "add": "Add signer",
-        "remove": "Remove",
-        "empty": "No staff on file."
+        "title": "Personal responsable y firmantes",
+        "hint": "Elige los miembros del equipo que deben firmar este IEP.",
+        "role": "Rol",
+        "required": "Firmante obligatorio",
+        "add": "Agregar firmante",
+        "remove": "Eliminar",
+        "empty": "No hay personal registrado."
       },
       "dates": {
-        "title": "Eligibility & review dates",
-        "schoolYear": "School year",
-        "reviewDate": "Annual review date",
-        "reevalDue": "Re-evaluation due",
-        "eligibilityPrimary": "Primary eligibility",
-        "eligibilitySecondary": "Secondary eligibility",
-        "signLangs": "Signing languages"
+        "title": "Fechas de elegibilidad y revisión",
+        "schoolYear": "Año escolar",
+        "reviewDate": "Fecha de revisión anual",
+        "reevalDue": "Reevaluación pendiente",
+        "eligibilityPrimary": "Elegibilidad primaria",
+        "eligibilitySecondary": "Elegibilidad secundaria",
+        "signLangs": "Idiomas de firma"
       },
       "review": {
-        "title": "Review & submit",
-        "learner": "Learner",
-        "eligibility": "Eligibility",
-        "counts": "{levels} present levels · {goals} goals · {accom} accommodations · {services} services · {signers} signers",
-        "note": "This creates a DRAFT IEP. Promote it to active from the IEP page once the team agrees and required signatures are captured."
+        "title": "Revisar y enviar",
+        "learner": "Estudiante",
+        "eligibility": "Elegibilidad",
+        "counts": "{levels} niveles actuales · {goals} objetivos · {accom} adaptaciones · {services} servicios · {signers} firmantes",
+        "note": "Esto crea un IEP en BORRADOR. Promuévelo a activo desde la página del IEP una vez que el equipo esté de acuerdo y se capturen las firmas requeridas."
       },
       "errors": {
-        "learnerRequired": "Select a learner first.",
-        "eligibilityRequired": "Enter the primary eligibility.",
-        "goalRequired": "Add at least one goal.",
-        "create": "Could not create the draft. Check the required fields and try again."
+        "learnerRequired": "Selecciona un estudiante primero.",
+        "eligibilityRequired": "Ingresa la elegibilidad primaria.",
+        "goalRequired": "Agrega al menos un objetivo.",
+        "create": "No se pudo crear el borrador. Revisa los campos requeridos e inténtalo de nuevo."
       },
       "toast": {
-        "created": "Draft IEP created",
-        "saved": "Draft saved"
+        "created": "Borrador de IEP creado",
+        "saved": "Borrador guardado"
       }
     }
   },
@@ -8613,7 +8613,7 @@
       "goals": "{count, plural, one {# objetivo} other {# objetivos}}",
       "open": "Abrir",
       "subtitle": "{count} clientes · {district} financiados por el distrito, {private} privados",
-      "title": "Caseload"
+      "title": "Casos asignados"
     },
     "goals": {
       "contribute": "Contribuir al IEP",
@@ -8646,7 +8646,7 @@
     "mixedBody": "Algunos clientes están financiados por el distrito, otros son privados (invitados por el padre o madre). La facturación solo se muestra para los clientes privados.",
     "mixedTitle": "Caseload mixto",
     "nav": {
-      "clients": "Caseload",
+      "clients": "Casos asignados",
       "goals": "Objetivos de terapia",
       "home": "Inicio",
       "messages": "Mensajes",

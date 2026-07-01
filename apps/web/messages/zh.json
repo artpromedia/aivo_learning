@@ -61,9 +61,9 @@
       "signBackIn": "重新登录",
       "savedToast": "已保存——您的更改已生效。",
       "downloadToast": "正在准备下载…",
-      "errorToast": "Something went wrong",
-      "saveFailedToast": "Could not save settings",
-      "invalidCodeToast": "Invalid code — please try again"
+      "errorToast": "出错了",
+      "saveFailedToast": "无法保存设置",
+      "invalidCodeToast": "验证码无效——请重试"
     },
     "billing": {
       "paymentFailedBody": "我们将在 3 天后重试。请更新你的银行卡，以确保 {learner} 的学习不中断。",
@@ -978,14 +978,14 @@
       "tryAgain": "——还差一点，再试一次"
     },
     "settings": {
-      "title": "Settings",
-      "subtitle": "Your account details are saved through the identity service.",
-      "emailNotConfigured": "Email not configured",
-      "name": "Name",
-      "email": "Email",
-      "save": "Save",
-      "savedToast": "Saved",
-      "saveFailedToast": "Could not save settings"
+      "title": "设置",
+      "subtitle": "您的账户详细信息通过身份服务保存。",
+      "emailNotConfigured": "尚未配置电子邮件",
+      "name": "姓名",
+      "email": "电子邮件",
+      "save": "保存",
+      "savedToast": "已保存",
+      "saveFailedToast": "无法保存设置"
     }
   },
   "parent": {
@@ -1343,8 +1343,8 @@
       "title": "通知",
       "toReview": "{count} 项待审阅",
       "undo": "撤销",
-      "unread": "Unread",
-      "markRead": "Mark as read: {text}"
+      "unread": "未读",
+      "markRead": "标记为已读：{text}"
     },
     "privacy": {
       "active": "已生效",
@@ -8128,7 +8128,7 @@
       "library": "资源库",
       "review": "审核队列"
     },
-    "title": "Content Studio",
+    "title": "内容工作室",
     "toast": {
       "created": "已开始新建课程",
       "itemsGenerated": "已生成 {count} 道草稿题目供审核",
@@ -8183,9 +8183,9 @@
       "stateTitle": "州级测试便利支持",
       "subtitle": "更改 {name} 获取内容的方式——而非所学内容。已实时推送至其大脑克隆（Brain Clone）。",
       "title": "便利支持",
-      "add": "Add accommodation",
-      "addDetail": "Added by teacher",
-      "placeholder": "Add an accommodation…"
+      "add": "添加便利支持",
+      "addDetail": "由教师添加",
+      "placeholder": "添加一项便利支持……"
     },
     "agreedDone": "团队已达成一致——目标指标和现有水平已更新并记入审计追踪。",
     "amend": "修订 IEP",
@@ -8224,8 +8224,8 @@
       "title": "年度目标与短期目标",
       "toMastery": "至掌握",
       "viewObjectives": "查看短期目标（{n}）",
-      "addSuggested": "Add suggested goal",
-      "logNote": "Note (optional)"
+      "addSuggested": "添加建议目标",
+      "logNote": "备注（可选）"
     },
     "iepSuffix": "IEP",
     "ingestion": {
@@ -8349,11 +8349,11 @@
       "requested": "已请求",
       "signed": "已签字",
       "title": "同意与签字",
-      "captureTitle": "Sign the IEP",
-      "captureBody": "Type your full legal name to sign. Your signature, name, and a timestamp are recorded to the audit log.",
-      "typedNamePlaceholder": "Type your full legal name",
-      "consent": "I consent to this IEP as an authorized member of the team.",
-      "sign": "Sign"
+      "captureTitle": "签署 IEP",
+      "captureBody": "输入您的法定全名以签署。您的签名、姓名和时间戳将记录到审计日志中。",
+      "typedNamePlaceholder": "输入您的法定全名",
+      "consent": "我作为团队的授权成员同意本 IEP。",
+      "sign": "签署"
     },
     "states": {
       "denyBody": "你没有访问该学习者 IEP 的权限，或者尚无存档的 IEP。请联系个案管理员将你加入团队。",
@@ -8378,125 +8378,125 @@
       "pwnGenerated": "已生成事先书面通知",
       "scheduled": "已打开会议安排",
       "sigRequested": "已请求签字",
-      "accomAdded": "Accommodation added",
-      "accomToggled": "Accommodation updated",
-      "plaafpSaved": "Present levels updated",
-      "promoted": "IEP promoted to active",
-      "saveError": "Couldn't save that change. Try again."
+      "accomAdded": "已添加便利支持",
+      "accomToggled": "已更新便利支持",
+      "plaafpSaved": "已更新当前水平",
+      "promoted": "IEP 已提升为有效",
+      "saveError": "无法保存该更改。请重试。"
     },
     "viewFull": "查看完整 IEP",
     "statusBadge": {
-      "active": "Active · {year}",
-      "draft": "Draft · {year}",
-      "archived": "Archived · {year}"
+      "active": "有效 · {year}",
+      "draft": "草稿 · {year}",
+      "archived": "已归档 · {year}"
     },
-    "promote": "Promote to active",
-    "promoted": "IEP is now active",
+    "promote": "提升为有效",
+    "promoted": "IEP 现已生效",
     "create": {
-      "cta": "Create IEP from scratch",
-      "authorCta": "Author an IEP for this learner",
-      "title": "Create an IEP",
-      "subtitle": "Author a new IEP from scratch. It is saved as a draft and enters the team-agreement and signature flow — nothing goes active automatically.",
-      "back": "Back",
-      "next": "Next",
-      "saveDraft": "Save draft",
-      "submit": "Create draft IEP",
-      "denied": "Authoring an IEP is staff-only.",
+      "cta": "从零创建 IEP",
+      "authorCta": "为该学习者编写 IEP",
+      "title": "创建 IEP",
+      "subtitle": "从零编写新的 IEP。它将保存为草稿并进入团队协议与签署流程——不会自动生效。",
+      "back": "返回",
+      "next": "下一步",
+      "saveDraft": "保存草稿",
+      "submit": "创建 IEP 草稿",
+      "denied": "仅限工作人员编写 IEP。",
       "steps": {
-        "learner": "Select learner",
-        "levels": "Present levels",
-        "goals": "Goals",
-        "accom": "Accommodations",
-        "services": "Services",
-        "staff": "Responsible staff",
-        "review": "Review dates",
-        "submit": "Review & submit"
+        "learner": "选择学习者",
+        "levels": "当前水平",
+        "goals": "目标",
+        "accom": "便利支持",
+        "services": "服务",
+        "staff": "责任工作人员",
+        "review": "复审日期",
+        "submit": "复核并提交"
       },
       "learner": {
-        "title": "Which learner is this IEP for?",
-        "hasIep": "Has an IEP",
-        "hasDraft": "Draft in progress",
-        "empty": "No learners available in your caseload."
+        "title": "这份 IEP 是为哪位学习者创建的？",
+        "hasIep": "已有 IEP",
+        "hasDraft": "草稿进行中",
+        "empty": "您的个案中没有可用的学习者。"
       },
       "levels": {
-        "title": "Present levels (PLAAFP)",
-        "hint": "Describe current performance in each area. Add at least one area.",
-        "area": "Area",
-        "areaPlaceholder": "e.g. Reading",
-        "text": "Narrative",
-        "textPlaceholder": "Current performance, strengths, needs…",
-        "add": "Add area",
-        "remove": "Remove"
+        "title": "当前水平（PLAAFP）",
+        "hint": "描述各领域的当前表现。至少添加一个领域。",
+        "area": "领域",
+        "areaPlaceholder": "例如：阅读",
+        "text": "描述",
+        "textPlaceholder": "当前表现、优势、需求……",
+        "add": "添加领域",
+        "remove": "移除"
       },
       "goals": {
-        "title": "Annual goals",
-        "hint": "Add measurable annual goals. At least one is required.",
-        "domain": "Domain",
-        "standard": "Standard",
-        "text": "Goal statement",
-        "textPlaceholder": "By {date}, the learner will…",
-        "baseline": "Baseline",
-        "target": "Target",
-        "measure": "Measure",
-        "add": "Add goal",
-        "remove": "Remove"
+        "title": "年度目标",
+        "hint": "添加可衡量的年度目标。至少需要一个。",
+        "domain": "领域",
+        "standard": "标准",
+        "text": "目标陈述",
+        "textPlaceholder": "到 {date} 时，该学习者将……",
+        "baseline": "基线",
+        "target": "目标值",
+        "measure": "衡量方式",
+        "add": "添加目标",
+        "remove": "移除"
       },
       "accom": {
-        "title": "Accommodations & modifications",
-        "hint": "Optional. Add supports the learner needs.",
-        "name": "Name",
-        "detail": "Detail",
-        "kind": "Type",
-        "kindAccommodation": "Accommodation",
-        "kindModification": "Modification",
-        "add": "Add",
-        "remove": "Remove"
+        "title": "便利支持与调整",
+        "hint": "可选。添加学习者所需的支持。",
+        "name": "名称",
+        "detail": "详情",
+        "kind": "类型",
+        "kindAccommodation": "便利支持",
+        "kindModification": "调整",
+        "add": "添加",
+        "remove": "移除"
       },
       "services": {
-        "title": "Services",
-        "hint": "Optional. Add special education & related services.",
-        "name": "Service",
-        "freq": "Frequency",
-        "setting": "Setting",
-        "provider": "Provider",
-        "minutes": "Minutes / week",
-        "add": "Add service",
-        "remove": "Remove"
+        "title": "服务",
+        "hint": "可选。添加特殊教育及相关服务。",
+        "name": "服务",
+        "freq": "频率",
+        "setting": "环境",
+        "provider": "提供者",
+        "minutes": "分钟 / 周",
+        "add": "添加服务",
+        "remove": "移除"
       },
       "staff": {
-        "title": "Responsible staff & signers",
-        "hint": "Choose the team members who must sign this IEP.",
-        "role": "Role",
-        "required": "Required signer",
-        "add": "Add signer",
-        "remove": "Remove",
-        "empty": "No staff on file."
+        "title": "责任工作人员与签署人",
+        "hint": "选择必须签署本 IEP 的团队成员。",
+        "role": "角色",
+        "required": "必需签署人",
+        "add": "添加签署人",
+        "remove": "移除",
+        "empty": "无在档工作人员。"
       },
       "dates": {
-        "title": "Eligibility & review dates",
-        "schoolYear": "School year",
-        "reviewDate": "Annual review date",
-        "reevalDue": "Re-evaluation due",
-        "eligibilityPrimary": "Primary eligibility",
-        "eligibilitySecondary": "Secondary eligibility",
-        "signLangs": "Signing languages"
+        "title": "资格与复审日期",
+        "schoolYear": "学年",
+        "reviewDate": "年度复审日期",
+        "reevalDue": "重新评估到期日",
+        "eligibilityPrimary": "主要资格",
+        "eligibilitySecondary": "次要资格",
+        "signLangs": "签署语言"
       },
       "review": {
-        "title": "Review & submit",
-        "learner": "Learner",
-        "eligibility": "Eligibility",
-        "counts": "{levels} present levels · {goals} goals · {accom} accommodations · {services} services · {signers} signers",
-        "note": "This creates a DRAFT IEP. Promote it to active from the IEP page once the team agrees and required signatures are captured."
+        "title": "复核并提交",
+        "learner": "学习者",
+        "eligibility": "资格",
+        "counts": "{levels} 个当前水平 · {goals} 个目标 · {accom} 项便利支持 · {services} 项服务 · {signers} 位签署人",
+        "note": "此操作将创建一份 IEP 草稿。在团队达成一致并采集到所需签名后，从 IEP 页面将其提升为有效。"
       },
       "errors": {
-        "learnerRequired": "Select a learner first.",
-        "eligibilityRequired": "Enter the primary eligibility.",
-        "goalRequired": "Add at least one goal.",
-        "create": "Could not create the draft. Check the required fields and try again."
+        "learnerRequired": "请先选择一位学习者。",
+        "eligibilityRequired": "请输入主要资格。",
+        "goalRequired": "请至少添加一个目标。",
+        "create": "无法创建草稿。请检查必填字段后重试。"
       },
       "toast": {
-        "created": "Draft IEP created",
-        "saved": "Draft saved"
+        "created": "已创建 IEP 草稿",
+        "saved": "已保存草稿"
       }
     }
   },

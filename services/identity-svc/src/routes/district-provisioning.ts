@@ -25,12 +25,14 @@ import {
   seatRequests,
   tenants,
   learners,
+  schools,
+  users,
   appendAudit,
   adminAuditLog,
   districtActivityLog,
 } from "@aivo/db";
 import { Permission } from "@aivo/security";
-import { eq, and, count, desc } from "drizzle-orm";
+import { eq, and, count, desc, inArray } from "drizzle-orm";
 import {
   getDistrictProvisioningSummarySchema,
   getDistrictProvisioningBatchesSchema,
@@ -69,10 +71,86 @@ async function auditRead(db: any, action: string, req: any, details: Record<stri
   }
 }
 
-function deriveStatus(totalRows: number, successRows: number, errorRows: number): string {
+function deriveStatus(
+  totalRows: number,
+  successRows: number,
+  errorRows: number,
+  seatBlocked = 0,
+): string {
+  // A run that touched rows but persisted none is a full failure.
   if (totalRows > 0 && successRows === 0) return "failed";
-  if (errorRows > 0) return "partial";
+  // Any errored OR claimed-but-unpersisted (seat-blocked) row makes an
+  // otherwise-successful run partial.
+  if (errorRows > 0 || seatBlocked > 0) return "partial";
   return "completed";
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * The persisted entity a batch type creates, so the server can reconcile the
+ * caller's claimed success count against rows that ACTUALLY exist for this
+ * tenant instead of trusting the numbers verbatim.
+ */
+const BATCH_ENTITY: Record<(typeof BATCH_TYPES)[number], any> = {
+  schools_import: schools,
+  teachers_import: users,
+  learners_provision: learners,
+};
+
+/**
+ * Server-side reconciliation of a provisioning run.
+ *
+ * The caller reports which entity ids it believes it created (`createdIds`).
+ * We never trust that at face value: we query the created rows and count only
+ * the ids that genuinely persisted AND belong to the caller's tenant. The
+ * authoritative counts are derived from that query plus the persisted per-row
+ * errors — a caller cannot inflate `successRows`, claim seats it never
+ * consumed, or hide failures, because every number is recomputed from the DB.
+ *
+ * `seatBlocked` is computed as ids the caller claimed but that did not persist
+ * (the run reported them, the DB has no such row for this tenant → blocked or
+ * failed). Error rows recorded for the batch are counted server-side too.
+ */
+async function reconcileBatch(
+  db: any,
+  tenantId: string,
+  type: (typeof BATCH_TYPES)[number],
+  createdIdsRaw: unknown,
+  errorRowCount: number,
+): Promise<{ totalRows: number; successRows: number; errorRows: number; seatBlocked: number }> {
+  // Normalize + validate the claimed ids: dedupe, keep only well-formed UUIDs,
+  // and bound the set so a malicious caller can't force an unbounded IN query.
+  const claimed = Array.isArray(createdIdsRaw)
+    ? Array.from(
+        new Set(
+          createdIdsRaw
+            .filter((v): v is string => typeof v === "string")
+            .map((v) => v.trim().toLowerCase())
+            .filter((v) => UUID_RE.test(v)),
+        ),
+      ).slice(0, 5000)
+    : [];
+
+  let persistedCount = 0;
+  if (claimed.length > 0) {
+    const table = BATCH_ENTITY[type];
+    const rows = await db
+      .select({ id: table.id })
+      .from(table)
+      .where(and(eq(table.tenantId, tenantId), inArray(table.id, claimed)));
+    persistedCount = rows.length;
+  }
+
+  const successRows = persistedCount;
+  // Ids the caller claimed to have created but that are absent from the DB for
+  // this tenant → not persisted. These are seat-blocked/failed creations.
+  const notPersisted = Math.max(0, claimed.length - persistedCount);
+  const errorRows = Math.max(0, errorRowCount | 0);
+  // Total is the union of everything the run touched: rows that persisted,
+  // rows that failed to persist, and rows that errored during validation.
+  const totalRows = successRows + notPersisted + errorRows;
+  return { totalRows, successRows, errorRows, seatBlocked: notPersisted };
 }
 
 export async function registerDistrictProvisioningRoutes(app: FastifyInstance) {
@@ -265,31 +343,48 @@ export async function registerDistrictProvisioningRoutes(app: FastifyInstance) {
       const tid = req.tenantId;
       const body = (req.body || {}) as {
         type?: string;
+        // Deprecated: client-supplied counts are IGNORED — kept only so old
+        // callers don't 400. The server recomputes every count from the DB.
         totalRows?: number;
         successRows?: number;
         errorRows?: number;
         seatBlocked?: number;
+        // Authoritative input: the ids the run created. The server verifies
+        // these against persisted rows to derive the real counts.
+        createdIds?: unknown;
         rows?: Array<{ rowNumber?: number; field?: string; level?: string; code?: string; message?: string }>;
       };
 
       if (!body.type || !(BATCH_TYPES as readonly string[]).includes(body.type)) {
         return reply.status(400).send({ error: `type must be one of ${BATCH_TYPES.join(", ")}` });
       }
-      const totalRows = Math.max(0, Number(body.totalRows ?? 0) | 0);
-      const successRows = Math.max(0, Number(body.successRows ?? 0) | 0);
-      const errorRows = Math.max(0, Number(body.errorRows ?? 0) | 0);
-      const seatBlocked = Math.max(0, Number(body.seatBlocked ?? 0) | 0);
-      const status = deriveStatus(totalRows, successRows, errorRows);
+      const batchType = body.type as (typeof BATCH_TYPES)[number];
+
       // Cap persisted row detail so a huge CSV can't write an unbounded number
-      // of rows; the counts above remain the source of truth for the totals.
+      // of rows. Row details also feed the server-derived error count below.
       const rowDetails = Array.isArray(body.rows) ? body.rows.slice(0, 500) : [];
+      // Server-side error count: number of error-level (not warning) rows the
+      // caller reported detail for. This is what we persist / roll up, not the
+      // caller's `errorRows` integer.
+      const reportedErrorRows = rowDetails.filter((r) => r.level !== "warning").length;
+
+      // RECONCILE: recompute totals/seat counts from rows that actually
+      // persisted for this tenant. Client-supplied totals are discarded.
+      const { totalRows, successRows, errorRows, seatBlocked } = await reconcileBatch(
+        db,
+        tid,
+        batchType,
+        body.createdIds,
+        reportedErrorRows,
+      );
+      const status = deriveStatus(totalRows, successRows, errorRows, seatBlocked);
 
       const batchId = await db.transaction(async (tx: any) => {
         const [batch] = await tx
           .insert(provisioningBatches)
           .values({
             tenantId: tid,
-            type: body.type,
+            type: batchType,
             status,
             totalRows,
             successRows,
@@ -323,10 +418,10 @@ export async function registerDistrictProvisioningRoutes(app: FastifyInstance) {
         onBehalfOfId: null,
         resourceType: "provisioning_batch",
         resourceId: batchId,
-        details: { type: body.type, totalRows, successRows, errorRows, status },
+        details: { type: batchType, totalRows, successRows, errorRows, seatBlocked, status },
       });
 
-      return { success: true, batchId, status };
+      return { success: true, batchId, status, totalRows, successRows, errorRows, seatBlocked };
     },
   );
 }

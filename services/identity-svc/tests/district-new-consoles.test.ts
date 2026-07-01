@@ -307,22 +307,41 @@ test(
       assert.equal(summary.seats.used, 40);
       assert.equal(summary.seats.remaining, 60);
 
-      // record a partial batch with a row error
+      // Two schools genuinely persist; the caller reports both as created plus
+      // one row error. Reconciliation must count exactly the two persisted
+      // schools as successes (NOT the caller's claimed numbers).
+      const [s1] = await db
+        .insert(tables.schools)
+        .values({ tenantId: tenant.id, name: "School A" } as any)
+        .returning();
+      const [s2] = await db
+        .insert(tables.schools)
+        .values({ tenantId: tenant.id, name: "School B" } as any)
+        .returning();
+
+      // record a partial batch with a row error — inflated client counts must
+      // be IGNORED in favour of the server-reconciled figures.
       const rec = await app.inject({
         method: "POST",
         url: "/api/district/provisioning/batches",
         headers: auth,
         payload: JSON.stringify({
           type: "schools_import",
-          totalRows: 3,
-          successRows: 2,
-          errorRows: 1,
+          totalRows: 999, // lie: ignored
+          successRows: 999, // lie: ignored
+          errorRows: 999, // lie: ignored
+          seatBlocked: 999, // lie: ignored
+          createdIds: [s1.id, s2.id],
           rows: [{ rowNumber: 2, field: "name", level: "error", code: "REQUIRED", message: "name is required" }],
         }),
       });
       assert.equal(rec.statusCode, 200, rec.body);
       const recBody = JSON.parse(rec.body);
       assert.equal(recBody.status, "partial");
+      assert.equal(recBody.successRows, 2, "success = persisted schools, not client claim");
+      assert.equal(recBody.errorRows, 1, "error rows derived from persisted row detail");
+      assert.equal(recBody.totalRows, 3, "2 persisted + 1 error");
+      assert.equal(recBody.seatBlocked, 0);
       const batchId = recBody.batchId;
 
       // list is tenant-scoped
@@ -332,6 +351,7 @@ test(
       assert.equal(list.total, 1);
       assert.equal(list.batches[0].id, batchId);
       assert.equal(list.batches[0].errorRows, 1);
+      assert.equal(list.batches[0].successRows, 2);
 
       // detail returns the persisted row error
       const detail = JSON.parse(
@@ -377,6 +397,110 @@ test(
       assert.equal(crossRes.statusCode, 404, "must not leak another tenant's batch");
 
       void admin;
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "provisioning: reconciliation rejects fabricated / cross-tenant ids as seat-blocked, not successes",
+  { skip: SKIP_DB },
+  async () => {
+    const { app, db, tenant, other, admin, auth, tables } = await bootstrap();
+    try {
+      // Two learners genuinely persisted for THIS tenant.
+      const mkLearner = async (n: string) => {
+        const [u] = await db
+          .insert(tables.users)
+          .values({
+            email: `nc-rec-${n}-${Date.now()}-${Math.random()}@aivo.test`,
+            name: `Rec ${n}`,
+            role: "LEARNER",
+            tenantId: tenant.id,
+            passwordHash: HASH,
+          } as any)
+          .returning();
+        const [l] = await db
+          .insert(tables.learners)
+          .values({ tenantId: tenant.id, userId: u.id, parentId: admin.id, name: `Rec ${n}` } as any)
+          .returning();
+        return l.id as string;
+      };
+      const realA = await mkLearner("A");
+      const realB = await mkLearner("B");
+
+      // A learner that belongs to ANOTHER tenant — must NOT count as a success
+      // for this tenant even though the id is a real, persisted row.
+      const [otherU] = await db
+        .insert(tables.users)
+        .values({
+          email: `nc-rec-other-${Date.now()}@aivo.test`,
+          name: "Rec Other",
+          role: "LEARNER",
+          tenantId: other.id,
+          passwordHash: HASH,
+        } as any)
+        .returning();
+      const [otherLearner] = await db
+        .insert(tables.learners)
+        .values({ tenantId: other.id, userId: otherU.id, parentId: admin.id, name: "Rec Other" } as any)
+        .returning();
+
+      const fabricated = "00000000-0000-4000-8000-000000000000"; // valid UUID, no row
+
+      const rec = await app.inject({
+        method: "POST",
+        url: "/api/district/provisioning/batches",
+        headers: auth,
+        payload: JSON.stringify({
+          type: "learners_provision",
+          // The caller CLAIMS 5 successes; only 2 truly persist for this tenant.
+          totalRows: 5,
+          successRows: 5,
+          errorRows: 0,
+          seatBlocked: 0,
+          createdIds: [realA, realB, otherLearner.id, fabricated, "not-a-uuid"],
+        }),
+      });
+      assert.equal(rec.statusCode, 200, rec.body);
+      const body = JSON.parse(rec.body);
+      // Only the 2 real, same-tenant learners are successes.
+      assert.equal(body.successRows, 2, "cross-tenant + fabricated ids are not successes");
+      // The valid-but-unknown ids the caller claimed (other-tenant learner +
+      // fabricated uuid) → not persisted for this tenant → seat-blocked.
+      assert.equal(body.seatBlocked, 2, "claimed-but-absent ids are seat-blocked");
+      assert.equal(body.errorRows, 0);
+      assert.equal(body.totalRows, 4, "2 success + 2 not-persisted");
+      assert.equal(body.status, "partial", "some claimed rows did not persist");
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "provisioning: no createdIds → nothing verified, recorded as zero successes (no trust of client counts)",
+  { skip: SKIP_DB },
+  async () => {
+    const { app, db, auth } = await bootstrap();
+    try {
+      const rec = await app.inject({
+        method: "POST",
+        url: "/api/district/provisioning/batches",
+        headers: auth,
+        payload: JSON.stringify({
+          type: "learners_provision",
+          totalRows: 10,
+          successRows: 10, // lie with no proof
+          errorRows: 0,
+        }),
+      });
+      assert.equal(rec.statusCode, 200, rec.body);
+      const body = JSON.parse(rec.body);
+      assert.equal(body.successRows, 0, "unverified claims are never trusted");
+      assert.equal(body.totalRows, 0);
+      assert.equal(body.seatBlocked, 0);
     } finally {
       await teardown(app, db);
     }

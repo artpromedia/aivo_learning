@@ -2,8 +2,9 @@ import * as React from "react";
 import { View, Text, Pressable, TextInput, Switch, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
+import type { BillingState, Invoice, BillingPlan, TeamMember } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
-import { useData } from "@mobile/useData";
+import { useData, present } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { Card, GradientButton, Tag } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
@@ -31,6 +32,17 @@ export function Settings({ tablet }: { tablet?: boolean }) {
   const prefs = useData<Prefs>(() => api.getNotificationPreferences(userId), [userId], {});
   const sessions = useData<AccountSession[]>(() => api.listAccountSessions(), [], []);
   const bannerTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Web parity (parent SettingsView): the parent settings surface also reads the
+  // tenant billing state, invoices, plan catalog and the care-team roster to
+  // render the Billing + Team tabs. Mirror those reads for the parent role and
+  // surface a compact billing/team summary card.
+  const tenantId = currentUser?.tenantId ?? "family";
+  const isParent = role === "parent";
+  const billing = useData<BillingState | undefined>(() => (isParent ? api.getBilling(tenantId) : present<BillingState | undefined>(undefined)), [isParent, tenantId], undefined as never);
+  const invoices = useData<Invoice[]>(() => (isParent ? api.listInvoices(tenantId) : present<Invoice[]>([])), [isParent, tenantId], []);
+  const plans = useData<BillingPlan[]>(() => (isParent ? api.listPlans() : present<BillingPlan[]>([])), [isParent], []);
+  const teamMembers = useData<TeamMember[]>(() => (isParent && userId ? api.listTeamMembers(userId) : present<TeamMember[]>([])), [isParent, userId], []);
 
   const flash = (text: string) => {
     setBanner(text);
@@ -169,6 +181,34 @@ export function Settings({ tablet }: { tablet?: boolean }) {
             </Pressable>
           </Card>
 
+          {isParent ? (
+            <Card style={{ marginTop: 14 }}>
+              <Text style={s.cardTitle}>Billing & team</Text>
+              <Text style={s.cardSub}>Plan, invoices, and care-team seats — managed through billing service.</Text>
+              <View style={s.billRow}>
+                <Text style={s.rowTitle}>Plan</Text>
+                <Text style={s.billVal}>
+                  {billing.data?.plan ? `${billing.data.plan} · ${billing.data.status.replace(/_/g, " ")}` : "—"}
+                </Text>
+              </View>
+              <View style={[s.billRow, s.divider]}>
+                <Text style={s.rowTitle}>Invoices</Text>
+                <Text style={s.billVal}>{invoices.data?.length ?? 0}</Text>
+              </View>
+              <View style={[s.billRow, s.divider]}>
+                <Text style={s.rowTitle}>Plans available</Text>
+                <Text style={s.billVal}>{plans.data?.length ?? 0}</Text>
+              </View>
+              <View style={[s.billRow, s.divider]}>
+                <Text style={s.rowTitle}>Care team</Text>
+                <Text style={s.billVal}>{teamMembers.data?.length ?? 0} member{(teamMembers.data?.length ?? 0) === 1 ? "" : "s"}</Text>
+              </View>
+              <Pressable onPress={() => setScreen("billing")} accessibilityRole="button" style={s.outline}>
+                <Text style={s.outlineText}>Manage billing</Text>
+              </Pressable>
+            </Card>
+          ) : null}
+
           <RoleAccess role={role} setScreen={setScreen} />
         </View>
       </View>
@@ -261,6 +301,8 @@ const s = StyleSheet.create({
   divider: { borderBottomWidth: 1, borderBottomColor: C.divider },
   linkRow: { flexDirection: "row", alignItems: "center", gap: 11, paddingVertical: 11 },
   sessionRow: { flexDirection: "row", alignItems: "center", gap: 11, paddingVertical: 11 },
+  billRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 11 },
+  billVal: { fontSize: 13, color: C.ink2, fontWeight: "800", textTransform: "capitalize" },
   rowTitle: { fontWeight: "800", fontSize: 14, color: C.ink },
   rowSub: { fontSize: 12.2, color: C.muted, marginTop: 2, lineHeight: 16 },
   dangerText: { color: "#DC2626", fontSize: 12.5, fontWeight: "800" },

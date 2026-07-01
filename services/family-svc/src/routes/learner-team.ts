@@ -24,7 +24,7 @@
  * @aivo/billing-entitlements and open a durable upgrade request.
  */
 import { FastifyInstance } from "fastify";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import crypto from "node:crypto";
 import {
   learners,
@@ -35,6 +35,7 @@ import {
   learnerTherapists,
   learnerUpgradeRequests,
   parentNotifications,
+  emailOutbox,
   withoutTenantContext,
   type TenantTransaction,
 } from "@aivo/db";
@@ -60,10 +61,17 @@ import {
 import { publishRelationshipEvent } from "../lib/relationship-events.js";
 
 const INVITE_TTL_HOURS = 72;
-const IS_PROD = process.env.NODE_ENV === "production";
-const COMMS_URL = process.env.COMMS_SVC_URL || (IS_PROD ? "" : "http://localhost:3010");
-const APP_URL = process.env.APP_URL || (IS_PROD ? "" : "http://localhost:5000");
-const INTERNAL_KEY = process.env.INTERNAL_SERVICE_KEY || (IS_PROD ? "" : "aivo-internal-dev-key");
+// Resolved at call time (not module load) so the fail-loud email path reflects
+// the CURRENT env — a test/runtime that toggles NODE_ENV or COMMS_SVC_URL is
+// honoured, and production genuinely fails loud when comms-svc is unset.
+const isProd = () => process.env.NODE_ENV === "production";
+/** Whether comms-svc is explicitly configured (an env URL was provided). */
+const commsConfigured = () => !!(process.env.COMMS_SVC_URL || "").trim();
+/** The comms-svc base URL to call: env, or the local dev default outside prod. */
+const commsUrl = () => (process.env.COMMS_SVC_URL || (isProd() ? "" : "http://localhost:3010")).trim();
+const appUrl = () => (process.env.APP_URL || (isProd() ? "" : "http://localhost:5000")).trim();
+const internalKey = () =>
+  process.env.INTERNAL_SERVICE_KEY || (isProd() ? "" : "aivo-internal-dev-key");
 
 function hashInviteToken(raw: string): string {
   return crypto.createHash("sha256").update(raw).digest("hex");
@@ -231,22 +239,186 @@ async function notifyParent(
   }
 }
 
+/** Thrown when a team-invite email cannot be dispatched (fail-loud, F-20). */
+export class TeamInviteEmailError extends Error {
+  constructor(
+    message: string,
+    readonly reason: "comms_unconfigured" | "comms_unreachable" | "comms_rejected",
+  ) {
+    super(message);
+    this.name = "TeamInviteEmailError";
+  }
+}
+
+/**
+ * Dispatch a care-team invite email — F-20 (fail-loud, durable).
+ *
+ * A missing/broken comms-svc must NEVER be a silent drop. Every attempt is
+ * recorded as a durable `email_outbox` row (so the send is visible, auditable,
+ * and drainable by the comms-svc worker once configured), and the outcome is:
+ *   - COMMS_SVC_URL set + delivered  → row `sent`
+ *   - COMMS_SVC_URL set + failed     → row `failed`  + throw (loud)
+ *   - COMMS_SVC_URL unset, prod      → row `pending` + throw (loud: comms-svc
+ *                                       is REQUIRED in production)
+ *   - COMMS_SVC_URL unset, dev       → row `pending` + clear warn log (the
+ *                                       drain worker will send it later)
+ *
+ * The durable row means even the "unconfigured" path is a recoverable enqueue,
+ * not a dropped email.
+ */
 async function sendTeamInviteEmail(
+  db: ReturnType<typeof import("@aivo/db").createDb>,
   app: FastifyInstance,
-  payload: { to: string; role: string; learnerName: string; inviterName: string; token?: string },
-) {
-  if (!COMMS_URL) return;
+  payload: {
+    to: string;
+    role: string;
+    learnerName: string;
+    inviterName: string;
+    token?: string;
+    tenantId?: string | null;
+    learnerId?: string | null;
+  },
+): Promise<{ status: "sent" | "pending" }> {
+  const base = appUrl();
+  const acceptUrl = payload.token
+    ? `${base}/accept-invite?token=${encodeURIComponent(payload.token)}&email=${encodeURIComponent(payload.to)}`
+    : `${base}/accept-invite?email=${encodeURIComponent(payload.to)}`;
+
+  const tenantId = payload.tenantId && isUuid(payload.tenantId) ? payload.tenantId : null;
+  const metadata = {
+    role: payload.role,
+    learnerId: payload.learnerId ?? null,
+    learnerName: payload.learnerName,
+    inviterName: payload.inviterName,
+    acceptUrl,
+  };
+  // Idempotent per (learner, recipient, role, token) so a resend re-enqueues
+  // rather than duplicating; the token rotates on resend so a new attempt row
+  // is created each time.
+  const dedupeKey = [
+    "team-invite",
+    payload.learnerId ?? "",
+    payload.to,
+    payload.role,
+    payload.token ?? "",
+  ]
+    .join("|")
+    .slice(0, 400);
+
+  async function recordOutbox(
+    status: "pending" | "sent" | "failed",
+    extra: { lastError?: string; providerMessageId?: string } = {},
+  ): Promise<void> {
+    const now = new Date();
+    await db
+      .insert(emailOutbox)
+      .values({
+        dedupeKey,
+        sendKind: "template",
+        toEmail: payload.to,
+        // Align with the comms-svc template the internal endpoint renders, so a
+        // pending row is drainable by comms-svc's outbox worker unchanged.
+        templateAlias: "collaboration_invite",
+        templateModel: {
+          inviterName: payload.inviterName,
+          learnerName: payload.learnerName,
+          role: payload.role,
+          acceptUrl,
+        } as any,
+        tag: "collaboration_invite",
+        metadata: metadata as any,
+        tenantId: tenantId as any,
+        status,
+        attempt: status === "pending" ? 0 : 1,
+        ...(status === "sent" ? { sentAt: now } : {}),
+        ...(status === "failed" ? { failedAt: now } : {}),
+        ...(extra.lastError ? { lastError: extra.lastError } : {}),
+        ...(extra.providerMessageId ? { providerMessageId: extra.providerMessageId } : {}),
+      } as any)
+      .onConflictDoUpdate({
+        target: emailOutbox.dedupeKey,
+        // dedupe_key's unique index is partial (WHERE dedupe_key IS NOT NULL),
+        // so the ON CONFLICT arbiter must carry the same predicate.
+        targetWhere: sql`${emailOutbox.dedupeKey} is not null`,
+        set: {
+          status,
+          updatedAt: now,
+          ...(status === "sent" ? { sentAt: now } : {}),
+          ...(status === "failed" ? { failedAt: now, attempt: 1 } : {}),
+          ...(extra.lastError ? { lastError: extra.lastError } : {}),
+          ...(extra.providerMessageId ? { providerMessageId: extra.providerMessageId } : {}),
+        },
+      } as any);
+  }
+
+  // comms-svc not configured (COMMS_SVC_URL env genuinely unset). Enqueue
+  // durably (recoverable) but never silently succeed: production REQUIRES
+  // comms-svc, so surface a loud delivery error; dev logs clearly and leaves
+  // the row pending for a later drain (no attempt against a likely-dead local
+  // default, so the outcome is deterministic).
+  if (!commsConfigured()) {
+    await recordOutbox("pending", { lastError: "COMMS_SVC_URL not configured" });
+    if (isProd()) {
+      app.log.error(
+        { to: payload.to, role: payload.role, learnerId: payload.learnerId },
+        "team-invite email NOT sent: COMMS_SVC_URL is not configured (required in production); enqueued to email_outbox",
+      );
+      throw new TeamInviteEmailError(
+        "Invite created, but the invitation email could not be sent because the messaging service (COMMS_SVC_URL) is not configured.",
+        "comms_unconfigured",
+      );
+    }
+    app.log.warn(
+      { to: payload.to, role: payload.role, learnerId: payload.learnerId },
+      "team-invite email enqueued to email_outbox (COMMS_SVC_URL unset in dev — will drain when comms-svc is configured)",
+    );
+    return { status: "pending" };
+  }
+
+  // comms-svc configured — dispatch and reconcile the outbox row with the outcome.
+  const target = commsUrl();
   try {
-    const acceptUrl = payload.token
-      ? `${APP_URL}/accept-invite?token=${encodeURIComponent(payload.token)}&email=${encodeURIComponent(payload.to)}`
-      : `${APP_URL}/accept-invite?email=${encodeURIComponent(payload.to)}`;
-    await fetch(`${COMMS_URL}/api/comms/internal/team-invite`, {
+    const res = await fetch(`${target}/api/comms/internal/team-invite`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "x-internal-key": INTERNAL_KEY },
+      headers: { "Content-Type": "application/json", "x-internal-key": internalKey() },
       body: JSON.stringify({ ...payload, acceptUrl }),
     });
+    if (!res.ok) {
+      const body = await res.text().catch(() => "");
+      await recordOutbox("failed", { lastError: `comms-svc HTTP ${res.status}: ${body.slice(0, 300)}` });
+      app.log.error(
+        { to: payload.to, role: payload.role, status: res.status },
+        "team-invite email rejected by comms-svc",
+      );
+      throw new TeamInviteEmailError(
+        `Invite created, but the invitation email was rejected by the messaging service (HTTP ${res.status}).`,
+        "comms_rejected",
+      );
+    }
+    // comms-svc returns 200 even for a provider-side failure (`status: "failed"`)
+    // — treat that as a loud failure, not a silent success.
+    const outcome = (await res.json().catch(() => null)) as
+      | { status?: string; messageId?: string }
+      | null;
+    if (outcome?.status === "failed") {
+      await recordOutbox("failed", { lastError: "comms-svc reported provider send failure" });
+      app.log.error({ to: payload.to, role: payload.role }, "team-invite email failed at provider");
+      throw new TeamInviteEmailError(
+        "Invite created, but the messaging service could not deliver the invitation email.",
+        "comms_rejected",
+      );
+    }
+    const providerMessageId = outcome?.messageId ?? res.headers.get("x-message-id") ?? undefined;
+    await recordOutbox("sent", { providerMessageId });
+    return { status: "sent" };
   } catch (err: any) {
-    app.log.warn({ err: err?.message }, "team-invite email failed");
+    if (err instanceof TeamInviteEmailError) throw err;
+    await recordOutbox("failed", { lastError: err?.message ?? "comms-svc unreachable" });
+    app.log.error({ err: err?.message, to: payload.to }, "team-invite email failed: comms-svc unreachable");
+    throw new TeamInviteEmailError(
+      "Invite created, but the invitation email could not be sent because the messaging service is unreachable.",
+      "comms_unreachable",
+    );
   }
 }
 
@@ -598,6 +770,42 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
             { source: "family_invitation", action: "invite", userId: claims.sub },
           );
 
+          // Dispatch the invite email and capture the delivery outcome. The
+          // invite row / seat reservation already committed, so a delivery
+          // failure must NOT roll it back — but it must be visible (F-20), not a
+          // silent drop: we record the outcome on the audit row and surface it
+          // to the caller so the parent can resend / fix the messaging config.
+          let emailDelivery: { status: "sent" | "pending" | "failed"; reason?: string } = {
+            status: "pending",
+          };
+          if (!autoAccept) {
+            try {
+              emailDelivery = await sendTeamInviteEmail(db, app, {
+                to: email,
+                role,
+                learnerName: lctx.name ?? "their learner",
+                inviterName: claims.name ?? "A parent",
+                token: rawToken ?? undefined,
+                tenantId,
+                learnerId,
+              });
+            } catch (mailErr) {
+              const reason =
+                mailErr instanceof TeamInviteEmailError ? mailErr.reason : "comms_unreachable";
+              emailDelivery = {
+                status: "failed",
+                reason: mailErr instanceof Error ? mailErr.message : "email delivery failed",
+              };
+              app.log.error(
+                { err: mailErr instanceof Error ? mailErr.message : String(mailErr), reason },
+                "team-invite email dispatch failed after invite creation",
+              );
+            }
+          } else {
+            // Existing user auto-accepted — no invitation email is sent.
+            emailDelivery = { status: "sent" };
+          }
+
           await emitFamilyAudit({
             db,
             request,
@@ -605,17 +813,10 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
             tenantId,
             learnerId,
             resourceId: (record as any).id,
-            details: { role, autoAccept },
+            details: { role, autoAccept, emailDelivery },
             actor: { userId: claims.sub, role: "parent" },
           });
-          void sendTeamInviteEmail(app, {
-            to: email,
-            role,
-            learnerName: lctx.name ?? "their learner",
-            inviterName: claims.name ?? "A parent",
-            token: rawToken ?? undefined,
-          });
-          return reply.code(201).send(record);
+          return reply.code(201).send({ ...record, emailDelivery });
         } catch (e) {
           if (e instanceof SeatLimitError) {
             return handleSeatDenial(reply, db, app, request, {
@@ -671,6 +872,35 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
       if (outcome.code === 409)
         return reply.code(409).send({ error: "Only pending invitations can be resent" });
 
+      // Re-dispatch the invite email and surface the delivery outcome (F-20):
+      // a resend whose email is silently dropped is exactly the bug we are
+      // fixing, so a missing/broken comms-svc must be visible here too.
+      let emailDelivery: { status: "sent" | "pending" | "failed"; reason?: string } = {
+        status: "pending",
+      };
+      if (outcome.member.email) {
+        try {
+          emailDelivery = await sendTeamInviteEmail(db, app, {
+            to: outcome.member.email,
+            role: outcome.member.role,
+            learnerName: lctx.name ?? "their learner",
+            inviterName: claims.name ?? "A parent",
+            token: outcome.rawToken,
+            tenantId: lctx.tenantId,
+            learnerId,
+          });
+        } catch (mailErr) {
+          emailDelivery = {
+            status: "failed",
+            reason: mailErr instanceof Error ? mailErr.message : "email delivery failed",
+          };
+          app.log.error(
+            { err: mailErr instanceof Error ? mailErr.message : String(mailErr) },
+            "team-invite resend email dispatch failed",
+          );
+        }
+      }
+
       await emitFamilyAudit({
         db,
         request,
@@ -678,19 +908,10 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
         tenantId: lctx.tenantId,
         learnerId,
         resourceId: inviteId,
-        details: { role: outcome.member.role },
+        details: { role: outcome.member.role, emailDelivery },
         actor: { userId: claims.sub, role: "parent" },
       });
-      if (outcome.member.email) {
-        void sendTeamInviteEmail(app, {
-          to: outcome.member.email,
-          role: outcome.member.role,
-          learnerName: lctx.name ?? "their learner",
-          inviterName: claims.name ?? "A parent",
-          token: outcome.rawToken,
-        });
-      }
-      return { status: "resent" };
+      return { status: "resent", emailDelivery };
     },
   );
 

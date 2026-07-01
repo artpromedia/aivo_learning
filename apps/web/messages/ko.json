@@ -61,9 +61,9 @@
       "signBackIn": "다시 로그인",
       "savedToast": "저장됨 — 변경 사항이 적용되었어요.",
       "downloadToast": "다운로드를 준비하는 중…",
-      "errorToast": "Something went wrong",
-      "saveFailedToast": "Could not save settings",
-      "invalidCodeToast": "Invalid code — please try again"
+      "errorToast": "문제가 발생했습니다",
+      "saveFailedToast": "설정을 저장하지 못했습니다",
+      "invalidCodeToast": "잘못된 코드입니다 — 다시 시도해 주세요"
     },
     "billing": {
       "paymentFailedBody": "3일 후에 다시 시도합니다. {learner}님의 학습이 중단되지 않도록 카드 정보를 업데이트하세요.",
@@ -978,14 +978,14 @@
       "tryAgain": "— 거의 다 왔어요, 다시 해 보세요"
     },
     "settings": {
-      "title": "Settings",
-      "subtitle": "Your account details are saved through the identity service.",
-      "emailNotConfigured": "Email not configured",
-      "name": "Name",
-      "email": "Email",
-      "save": "Save",
-      "savedToast": "Saved",
-      "saveFailedToast": "Could not save settings"
+      "title": "설정",
+      "subtitle": "계정 정보는 자격 증명 서비스를 통해 저장됩니다.",
+      "emailNotConfigured": "이메일이 설정되지 않음",
+      "name": "이름",
+      "email": "이메일",
+      "save": "저장",
+      "savedToast": "저장됨",
+      "saveFailedToast": "설정을 저장하지 못했습니다"
     }
   },
   "parent": {
@@ -1343,8 +1343,8 @@
       "title": "알림",
       "toReview": "검토할 항목 {count}개",
       "undo": "실행 취소",
-      "unread": "Unread",
-      "markRead": "Mark as read: {text}"
+      "unread": "읽지 않음",
+      "markRead": "읽음으로 표시: {text}"
     },
     "privacy": {
       "active": "활성",
@@ -8128,7 +8128,7 @@
       "library": "라이브러리",
       "review": "검토 대기열"
     },
-    "title": "Content Studio",
+    "title": "콘텐츠 스튜디오",
     "toast": {
       "created": "새 레슨이 시작되었습니다",
       "itemsGenerated": "검토용 초안 문제 {count}개가 생성되었습니다",
@@ -8183,9 +8183,9 @@
       "stateTitle": "주 평가 편의 제공",
       "subtitle": "{name}님이 학습 내용에 접근하는 방식을 변경합니다 — 배우는 내용은 그대로입니다. Brain Clone에 실시간으로 적용됩니다.",
       "title": "편의 제공",
-      "add": "Add accommodation",
-      "addDetail": "Added by teacher",
-      "placeholder": "Add an accommodation…"
+      "add": "편의 지원 추가",
+      "addDetail": "교사가 추가함",
+      "placeholder": "편의 지원 추가…"
     },
     "agreedDone": "팀이 합의했습니다 — 목표치와 현재 수준이 업데이트되어 감사 기록에 기록되었습니다.",
     "amend": "IEP 수정",
@@ -8224,8 +8224,8 @@
       "title": "연간 목표 및 세부 목표",
       "toMastery": "숙달까지",
       "viewObjectives": "세부 목표 보기 ({n})",
-      "addSuggested": "Add suggested goal",
-      "logNote": "Note (optional)"
+      "addSuggested": "추천 목표 추가",
+      "logNote": "메모 (선택 사항)"
     },
     "iepSuffix": "IEP",
     "ingestion": {
@@ -8349,11 +8349,11 @@
       "requested": "요청됨",
       "signed": "서명됨",
       "title": "동의 및 서명",
-      "captureTitle": "Sign the IEP",
-      "captureBody": "Type your full legal name to sign. Your signature, name, and a timestamp are recorded to the audit log.",
-      "typedNamePlaceholder": "Type your full legal name",
-      "consent": "I consent to this IEP as an authorized member of the team.",
-      "sign": "Sign"
+      "captureTitle": "IEP 서명",
+      "captureBody": "서명하려면 법적 전체 이름을 입력하세요. 서명, 이름, 타임스탬프가 감사 로그에 기록됩니다.",
+      "typedNamePlaceholder": "법적 전체 이름을 입력하세요",
+      "consent": "팀의 권한 있는 구성원으로서 이 IEP에 동의합니다.",
+      "sign": "서명"
     },
     "states": {
       "denyBody": "이 학습자의 IEP에 접근할 권한이 없거나 등록된 IEP가 없습니다. 사례 관리자에게 팀에 추가해 달라고 요청하세요.",
@@ -8378,125 +8378,125 @@
       "pwnGenerated": "사전 서면 통지가 생성되었습니다",
       "scheduled": "회의 예약이 열렸습니다",
       "sigRequested": "서명이 요청되었습니다",
-      "accomAdded": "Accommodation added",
-      "accomToggled": "Accommodation updated",
-      "plaafpSaved": "Present levels updated",
-      "promoted": "IEP promoted to active",
-      "saveError": "Couldn't save that change. Try again."
+      "accomAdded": "편의 지원이 추가되었습니다",
+      "accomToggled": "편의 지원이 업데이트되었습니다",
+      "plaafpSaved": "현재 수준이 업데이트되었습니다",
+      "promoted": "IEP가 활성으로 승격되었습니다",
+      "saveError": "변경 사항을 저장할 수 없습니다. 다시 시도하세요."
     },
     "viewFull": "전체 IEP 보기",
     "statusBadge": {
-      "active": "Active · {year}",
-      "draft": "Draft · {year}",
-      "archived": "Archived · {year}"
+      "active": "활성 · {year}",
+      "draft": "초안 · {year}",
+      "archived": "보관됨 · {year}"
     },
-    "promote": "Promote to active",
-    "promoted": "IEP is now active",
+    "promote": "활성으로 승격",
+    "promoted": "IEP가 이제 활성 상태입니다",
     "create": {
-      "cta": "Create IEP from scratch",
-      "authorCta": "Author an IEP for this learner",
-      "title": "Create an IEP",
-      "subtitle": "Author a new IEP from scratch. It is saved as a draft and enters the team-agreement and signature flow — nothing goes active automatically.",
-      "back": "Back",
-      "next": "Next",
-      "saveDraft": "Save draft",
-      "submit": "Create draft IEP",
-      "denied": "Authoring an IEP is staff-only.",
+      "cta": "처음부터 IEP 만들기",
+      "authorCta": "이 학습자를 위한 IEP 작성",
+      "title": "IEP 만들기",
+      "subtitle": "새 IEP를 처음부터 작성합니다. 초안으로 저장되며 팀 합의 및 서명 절차를 거칩니다 — 자동으로 활성화되는 것은 없습니다.",
+      "back": "뒤로",
+      "next": "다음",
+      "saveDraft": "초안 저장",
+      "submit": "IEP 초안 만들기",
+      "denied": "IEP 작성은 교직원만 가능합니다.",
       "steps": {
-        "learner": "Select learner",
-        "levels": "Present levels",
-        "goals": "Goals",
-        "accom": "Accommodations",
-        "services": "Services",
-        "staff": "Responsible staff",
-        "review": "Review dates",
-        "submit": "Review & submit"
+        "learner": "학습자 선택",
+        "levels": "현재 수준",
+        "goals": "목표",
+        "accom": "편의 지원",
+        "services": "서비스",
+        "staff": "담당 교직원",
+        "review": "검토 날짜",
+        "submit": "검토 및 제출"
       },
       "learner": {
-        "title": "Which learner is this IEP for?",
-        "hasIep": "Has an IEP",
-        "hasDraft": "Draft in progress",
-        "empty": "No learners available in your caseload."
+        "title": "이 IEP는 어떤 학습자를 위한 것인가요?",
+        "hasIep": "IEP 보유",
+        "hasDraft": "진행 중인 초안",
+        "empty": "담당 학생 중 이용 가능한 학습자가 없습니다."
       },
       "levels": {
-        "title": "Present levels (PLAAFP)",
-        "hint": "Describe current performance in each area. Add at least one area.",
-        "area": "Area",
-        "areaPlaceholder": "e.g. Reading",
-        "text": "Narrative",
-        "textPlaceholder": "Current performance, strengths, needs…",
-        "add": "Add area",
-        "remove": "Remove"
+        "title": "현재 수준 (PLAAFP)",
+        "hint": "각 영역의 현재 수행 수준을 설명하세요. 최소 한 개 영역을 추가하세요.",
+        "area": "영역",
+        "areaPlaceholder": "예: 읽기",
+        "text": "서술",
+        "textPlaceholder": "현재 수행 수준, 강점, 필요 사항…",
+        "add": "영역 추가",
+        "remove": "제거"
       },
       "goals": {
-        "title": "Annual goals",
-        "hint": "Add measurable annual goals. At least one is required.",
-        "domain": "Domain",
-        "standard": "Standard",
-        "text": "Goal statement",
-        "textPlaceholder": "By {date}, the learner will…",
-        "baseline": "Baseline",
-        "target": "Target",
-        "measure": "Measure",
-        "add": "Add goal",
-        "remove": "Remove"
+        "title": "연간 목표",
+        "hint": "측정 가능한 연간 목표를 추가하세요. 최소 한 개가 필요합니다.",
+        "domain": "영역",
+        "standard": "기준",
+        "text": "목표 진술",
+        "textPlaceholder": "{date}까지, 학습자는…",
+        "baseline": "기준선",
+        "target": "목표치",
+        "measure": "측정 방법",
+        "add": "목표 추가",
+        "remove": "제거"
       },
       "accom": {
-        "title": "Accommodations & modifications",
-        "hint": "Optional. Add supports the learner needs.",
-        "name": "Name",
-        "detail": "Detail",
-        "kind": "Type",
-        "kindAccommodation": "Accommodation",
-        "kindModification": "Modification",
-        "add": "Add",
-        "remove": "Remove"
+        "title": "편의 지원 및 수정",
+        "hint": "선택 사항입니다. 학습자에게 필요한 지원을 추가하세요.",
+        "name": "이름",
+        "detail": "세부 정보",
+        "kind": "유형",
+        "kindAccommodation": "편의 지원",
+        "kindModification": "수정",
+        "add": "추가",
+        "remove": "제거"
       },
       "services": {
-        "title": "Services",
-        "hint": "Optional. Add special education & related services.",
-        "name": "Service",
-        "freq": "Frequency",
-        "setting": "Setting",
-        "provider": "Provider",
-        "minutes": "Minutes / week",
-        "add": "Add service",
-        "remove": "Remove"
+        "title": "서비스",
+        "hint": "선택 사항입니다. 특수 교육 및 관련 서비스를 추가하세요.",
+        "name": "서비스",
+        "freq": "빈도",
+        "setting": "환경",
+        "provider": "제공자",
+        "minutes": "주당 분",
+        "add": "서비스 추가",
+        "remove": "제거"
       },
       "staff": {
-        "title": "Responsible staff & signers",
-        "hint": "Choose the team members who must sign this IEP.",
-        "role": "Role",
-        "required": "Required signer",
-        "add": "Add signer",
-        "remove": "Remove",
-        "empty": "No staff on file."
+        "title": "담당 교직원 및 서명자",
+        "hint": "이 IEP에 서명해야 하는 팀 구성원을 선택하세요.",
+        "role": "역할",
+        "required": "필수 서명자",
+        "add": "서명자 추가",
+        "remove": "제거",
+        "empty": "등록된 교직원이 없습니다."
       },
       "dates": {
-        "title": "Eligibility & review dates",
-        "schoolYear": "School year",
-        "reviewDate": "Annual review date",
-        "reevalDue": "Re-evaluation due",
-        "eligibilityPrimary": "Primary eligibility",
-        "eligibilitySecondary": "Secondary eligibility",
-        "signLangs": "Signing languages"
+        "title": "적격성 및 검토 날짜",
+        "schoolYear": "학년도",
+        "reviewDate": "연간 검토 날짜",
+        "reevalDue": "재평가 예정일",
+        "eligibilityPrimary": "1차 적격성",
+        "eligibilitySecondary": "2차 적격성",
+        "signLangs": "서명 언어"
       },
       "review": {
-        "title": "Review & submit",
-        "learner": "Learner",
-        "eligibility": "Eligibility",
-        "counts": "{levels} present levels · {goals} goals · {accom} accommodations · {services} services · {signers} signers",
-        "note": "This creates a DRAFT IEP. Promote it to active from the IEP page once the team agrees and required signatures are captured."
+        "title": "검토 및 제출",
+        "learner": "학습자",
+        "eligibility": "적격성",
+        "counts": "{levels}개 현재 수준 · {goals}개 목표 · {accom}개 편의 지원 · {services}개 서비스 · {signers}명 서명자",
+        "note": "이 작업은 초안 IEP를 만듭니다. 팀이 합의하고 필요한 서명이 확보되면 IEP 페이지에서 활성으로 승격하세요."
       },
       "errors": {
-        "learnerRequired": "Select a learner first.",
-        "eligibilityRequired": "Enter the primary eligibility.",
-        "goalRequired": "Add at least one goal.",
-        "create": "Could not create the draft. Check the required fields and try again."
+        "learnerRequired": "먼저 학습자를 선택하세요.",
+        "eligibilityRequired": "1차 적격성을 입력하세요.",
+        "goalRequired": "최소 한 개의 목표를 추가하세요.",
+        "create": "초안을 만들 수 없습니다. 필수 항목을 확인하고 다시 시도하세요."
       },
       "toast": {
-        "created": "Draft IEP created",
-        "saved": "Draft saved"
+        "created": "IEP 초안이 생성되었습니다",
+        "saved": "초안이 저장되었습니다"
       }
     }
   },
@@ -8778,7 +8778,7 @@
     "transparencyTitle": "모델 투명성",
     "trustCenterBody": "SOC 2 Type II 보고서, 침투 테스트 요약, 하위 처리자 목록, DPA, 데이터 상주 보증 — NDA에 따라 지역구에 제공됩니다.",
     "trustCenterCta": "Trust Center 열기",
-    "trustCenterTitle": "Trust Center",
+    "trustCenterTitle": "신뢰 센터",
     "verify": {
       "broken": "항목 #{seq}에서 변조가 감지되었습니다.",
       "cta": "체인 검증",

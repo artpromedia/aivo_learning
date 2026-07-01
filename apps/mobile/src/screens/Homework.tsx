@@ -4,7 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import * as ImagePicker from "expo-image-picker";
 import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { HomeworkAssignment } from "@mobile/shared";
+import type { HomeworkAssignment, LessonRun } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useLearnerProfile } from "@mobile/learnerProfile";
@@ -47,6 +47,9 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   const { theme, a11y } = useLearnerProfile();
   const learnerId = currentUser?.userId ?? "liam";
   const past = useData<HomeworkAssignment[]>(() => api.listHomework(learnerId), [learnerId], []);
+  // Web parity (/parent/learners/[learnerId]/homework): the homework page also
+  // reads recent lesson runs so guardians see the lessons tied to homework.
+  const runs = useData<LessonRun[]>(() => api.listLessonRuns(learnerId), [learnerId], []);
   const [busy, setBusy] = React.useState(false);
   const [typing, setTyping] = React.useState(false);
   const [text, setText] = React.useState("");
@@ -156,22 +159,44 @@ export function Homework({ tablet }: { tablet?: boolean }) {
 
   function DataStateInline() {
     const list = past.data ?? [];
-    if (!list.length) return null;
+    const lessons = runs.data ?? [];
+    if (!list.length && !lessons.length) return null;
     return (
       <View style={{ width: "100%", marginTop: 22 }}>
-        <Text style={[s.recentHead, { color: theme.text }]}>Recent homework</Text>
-        <View style={{ gap: 10 }}>
-          {list.slice(0, 5).map((a) => (
-            <View key={a.id} style={[s.recentRow, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
-              <Text style={{ fontSize: 20 }}>📄</Text>
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={[s.recentTitle, { color: theme.text }]} numberOfLines={1}>{a.detectedSubject || a.subject} · {a.problemCount} problem{a.problemCount === 1 ? "" : "s"}</Text>
-                <Text style={[s.recentMeta, { color: theme.textMuted }]}>{new Date(a.createdAt).toDateString()}</Text>
-              </View>
-              <Text style={[s.recentStatus, { color: a.status === "READY" ? C.teal : theme.textMuted }]}>{a.status}</Text>
+        {list.length ? (
+          <>
+            <Text style={[s.recentHead, { color: theme.text }]}>Recent homework</Text>
+            <View style={{ gap: 10 }}>
+              {list.slice(0, 5).map((a) => (
+                <View key={a.id} style={[s.recentRow, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
+                  <Text style={{ fontSize: 20 }}>📄</Text>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={[s.recentTitle, { color: theme.text }]} numberOfLines={1}>{a.detectedSubject || a.subject} · {a.problemCount} problem{a.problemCount === 1 ? "" : "s"}</Text>
+                    <Text style={[s.recentMeta, { color: theme.textMuted }]}>{new Date(a.createdAt).toDateString()}</Text>
+                  </View>
+                  <Text style={[s.recentStatus, { color: a.status === "READY" ? C.teal : theme.textMuted }]}>{a.status}</Text>
+                </View>
+              ))}
             </View>
-          ))}
-        </View>
+          </>
+        ) : null}
+        {lessons.length ? (
+          <>
+            <Text style={[s.recentHead, { color: theme.text, marginTop: list.length ? 18 : 0 }]}>Recent lessons</Text>
+            <View style={{ gap: 10 }}>
+              {lessons.slice(0, 5).map((run) => (
+                <View key={run.id} style={[s.recentRow, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
+                  <Text style={{ fontSize: 20 }}>📚</Text>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={[s.recentTitle, { color: theme.text }]} numberOfLines={1}>{run.title}</Text>
+                    <Text style={[s.recentMeta, { color: theme.textMuted }]}>{run.subject.toUpperCase()}</Text>
+                  </View>
+                  <Text style={[s.recentStatus, { color: run.status === "completed" ? C.teal : theme.textMuted }]}>{run.status.replace("_", " ")}</Text>
+                </View>
+              ))}
+            </View>
+          </>
+        ) : null}
       </View>
     );
   }

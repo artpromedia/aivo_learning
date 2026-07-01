@@ -61,9 +61,9 @@
       "signBackIn": "Se reconnecter",
       "savedToast": "Enregistré — vos modifications sont actives.",
       "downloadToast": "Préparation de votre téléchargement…",
-      "errorToast": "Something went wrong",
-      "saveFailedToast": "Could not save settings",
-      "invalidCodeToast": "Invalid code — please try again"
+      "errorToast": "Une erreur est survenue",
+      "saveFailedToast": "Impossible d’enregistrer les paramètres",
+      "invalidCodeToast": "Code invalide — veuillez réessayer"
     },
     "billing": {
       "paymentFailedBody": "Nous réessaierons dans 3 jours. Mettez à jour votre carte pour que l'apprentissage de {learner} ne soit pas interrompu.",
@@ -978,14 +978,14 @@
       "tryAgain": "— pas tout à fait, réessaie"
     },
     "settings": {
-      "title": "Settings",
-      "subtitle": "Your account details are saved through the identity service.",
-      "emailNotConfigured": "Email not configured",
-      "name": "Name",
-      "email": "Email",
-      "save": "Save",
-      "savedToast": "Saved",
-      "saveFailedToast": "Could not save settings"
+      "title": "Paramètres",
+      "subtitle": "Les détails de votre compte sont enregistrés via le service d’identité.",
+      "emailNotConfigured": "E-mail non configuré",
+      "name": "Nom",
+      "email": "E-mail",
+      "save": "Enregistrer",
+      "savedToast": "Enregistré",
+      "saveFailedToast": "Impossible d’enregistrer les paramètres"
     }
   },
   "parent": {
@@ -1343,8 +1343,8 @@
       "title": "Notifications",
       "toReview": "{count} à examiner",
       "undo": "Annuler",
-      "unread": "Unread",
-      "markRead": "Mark as read: {text}"
+      "unread": "Non lus",
+      "markRead": "Marquer comme lu : {text}"
     },
     "privacy": {
       "active": "actif",
@@ -5366,7 +5366,7 @@
         "schoolsTitle": "Écoles",
         "search": "Rechercher…",
         "sensory": "Profil sensoriel",
-        "sessionsLabel": "sessions",
+        "sessionsLabel": "séances",
         "settingsEmpty": "Non configuré.",
         "settingsKeyCount": "{count, plural, one {# clé} other {# clés}} définie(s)",
         "settingsSectionBranding": "Image de marque",
@@ -5754,7 +5754,7 @@
     },
     "impersonation": {
       "access": "Accès",
-      "activeBadge": "Active",
+      "activeBadge": "Actif",
       "actor": "Administrateur",
       "banner": "Affichage en tant que {name} — les actions sont en lecture seule et journalisées pour audit.",
       "cancel": "Annuler",
@@ -5830,7 +5830,7 @@
       "onboardTitle": "Intégrer un district d’entreprise",
       "plan": "Forfait",
       "planChips": {
-        "district": "District",
+        "district": "Circonscription",
         "pilot": "Pilote",
         "school": "École"
       },
@@ -5895,7 +5895,7 @@
         "users": "Utilisateurs"
       },
       "legend": {
-        "districts": "Districts",
+        "districts": "Circonscriptions",
         "families": "Familles",
         "schools": "Écoles",
         "unknown": "Inconnu"
@@ -7277,7 +7277,7 @@
                 {
                   "icon": "💳",
                   "sub": "Financé par le district",
-                  "tag": "District",
+                  "tag": "Circonscription",
                   "title": "Facturation"
                 },
                 {
@@ -7398,7 +7398,7 @@
               "value": "5"
             },
             {
-              "label": "District",
+              "label": "Circonscription",
               "sub": "financés",
               "value": "8"
             },
@@ -7414,7 +7414,7 @@
                 {
                   "av": "LH",
                   "sub": "Articulation",
-                  "tag": "District",
+                  "tag": "Circonscription",
                   "title": "Liam Hill · 9h00"
                 },
                 {
@@ -7426,7 +7426,7 @@
                 {
                   "av": "NP",
                   "sub": "Fluidité",
-                  "tag": "District",
+                  "tag": "Circonscription",
                   "title": "Noah Park · 13h00"
                 }
               ],
@@ -7579,7 +7579,7 @@
                 {
                   "icon": "🏫",
                   "sub": "Financé",
-                  "tag": "District",
+                  "tag": "Circonscription",
                   "title": "Clients du district"
                 },
                 {
@@ -7603,7 +7603,7 @@
                 {
                   "av": "LH",
                   "sub": "Articulation · hebdomadaire",
-                  "tag": "District",
+                  "tag": "Circonscription",
                   "title": "Liam Hill"
                 },
                 {
@@ -7615,7 +7615,7 @@
                 {
                   "av": "NP",
                   "sub": "Fluidité · hebdomadaire",
-                  "tag": "District",
+                  "tag": "Circonscription",
                   "title": "Noah Park"
                 }
               ],
@@ -7978,7 +7978,7 @@
       "progress": "Progression",
       "reports": "Rapports",
       "resources": "Conseils",
-      "sessions": "Sessions",
+      "sessions": "Séances",
       "settings": "Paramètres"
     },
     "noAccessBody": "Demandez au parent qui vous invite de vous envoyer une invitation, puis revenez ici.",
@@ -8128,7 +8128,7 @@
       "library": "Bibliothèque",
       "review": "File de révision"
     },
-    "title": "Content Studio",
+    "title": "Studio de contenu",
     "toast": {
       "created": "Nouvelle leçon démarrée",
       "itemsGenerated": "{count} items provisoires générés pour révision",
@@ -8183,9 +8183,9 @@
       "stateTitle": "Aménagements pour les tests de l'État",
       "subtitle": "Change la façon dont {name} accède au contenu — pas ce qu'il apprend. Appliqué en direct à son Brain Clone.",
       "title": "Aménagements",
-      "add": "Add accommodation",
-      "addDetail": "Added by teacher",
-      "placeholder": "Add an accommodation…"
+      "add": "Ajouter un aménagement",
+      "addDetail": "Ajouté par l’enseignant",
+      "placeholder": "Ajouter un aménagement…"
     },
     "agreedDone": "Accord de l'équipe — la cible de l'objectif et les niveaux actuels ont été mis à jour et consignés dans la piste d'audit.",
     "amend": "Modifier l'IEP",
@@ -8224,8 +8224,8 @@
       "title": "Objectifs annuels et sous-objectifs",
       "toMastery": "vers la maîtrise",
       "viewObjectives": "Voir les sous-objectifs ({n})",
-      "addSuggested": "Add suggested goal",
-      "logNote": "Note (optional)"
+      "addSuggested": "Ajouter l’objectif suggéré",
+      "logNote": "Note (facultatif)"
     },
     "iepSuffix": "IEP",
     "ingestion": {
@@ -8349,11 +8349,11 @@
       "requested": "Demandée",
       "signed": "Signée",
       "title": "Consentement et signatures",
-      "captureTitle": "Sign the IEP",
-      "captureBody": "Type your full legal name to sign. Your signature, name, and a timestamp are recorded to the audit log.",
-      "typedNamePlaceholder": "Type your full legal name",
-      "consent": "I consent to this IEP as an authorized member of the team.",
-      "sign": "Sign"
+      "captureTitle": "Signer l’IEP",
+      "captureBody": "Saisissez votre nom légal complet pour signer. Votre signature, votre nom et un horodatage sont enregistrés dans le journal d’audit.",
+      "typedNamePlaceholder": "Saisissez votre nom légal complet",
+      "consent": "Je consens à cet IEP en tant que membre autorisé de l’équipe.",
+      "sign": "Signer"
     },
     "states": {
       "denyBody": "Vous n'avez pas accès à l'IEP de cet apprenant, ou aucun IEP n'est au dossier. Demandez au gestionnaire de cas de vous ajouter à l'équipe.",
@@ -8378,125 +8378,125 @@
       "pwnGenerated": "Avis écrit préalable généré",
       "scheduled": "Planification de réunion ouverte",
       "sigRequested": "Signature demandée",
-      "accomAdded": "Accommodation added",
-      "accomToggled": "Accommodation updated",
-      "plaafpSaved": "Present levels updated",
-      "promoted": "IEP promoted to active",
-      "saveError": "Couldn't save that change. Try again."
+      "accomAdded": "Aménagement ajouté",
+      "accomToggled": "Aménagement mis à jour",
+      "plaafpSaved": "Niveaux actuels mis à jour",
+      "promoted": "IEP promu au statut actif",
+      "saveError": "Impossible d’enregistrer cette modification. Réessayez."
     },
     "viewFull": "Voir l'IEP complet",
     "statusBadge": {
-      "active": "Active · {year}",
-      "draft": "Draft · {year}",
-      "archived": "Archived · {year}"
+      "active": "Actif · {year}",
+      "draft": "Brouillon · {year}",
+      "archived": "Archivé · {year}"
     },
-    "promote": "Promote to active",
-    "promoted": "IEP is now active",
+    "promote": "Promouvoir au statut actif",
+    "promoted": "L’IEP est désormais actif",
     "create": {
-      "cta": "Create IEP from scratch",
-      "authorCta": "Author an IEP for this learner",
-      "title": "Create an IEP",
-      "subtitle": "Author a new IEP from scratch. It is saved as a draft and enters the team-agreement and signature flow — nothing goes active automatically.",
-      "back": "Back",
-      "next": "Next",
-      "saveDraft": "Save draft",
-      "submit": "Create draft IEP",
-      "denied": "Authoring an IEP is staff-only.",
+      "cta": "Créer un IEP à partir de zéro",
+      "authorCta": "Rédiger un IEP pour cet apprenant",
+      "title": "Créer un IEP",
+      "subtitle": "Rédigez un nouvel IEP à partir de zéro. Il est enregistré comme brouillon et entre dans le flux d’accord de l’équipe et de signature — rien ne devient actif automatiquement.",
+      "back": "Retour",
+      "next": "Suivant",
+      "saveDraft": "Enregistrer le brouillon",
+      "submit": "Créer un brouillon d’IEP",
+      "denied": "La rédaction d’un IEP est réservée au personnel.",
       "steps": {
-        "learner": "Select learner",
-        "levels": "Present levels",
-        "goals": "Goals",
-        "accom": "Accommodations",
+        "learner": "Sélectionner un apprenant",
+        "levels": "Niveaux actuels",
+        "goals": "Objectifs",
+        "accom": "Aménagements",
         "services": "Services",
-        "staff": "Responsible staff",
-        "review": "Review dates",
-        "submit": "Review & submit"
+        "staff": "Personnel responsable",
+        "review": "Dates de révision",
+        "submit": "Vérifier et soumettre"
       },
       "learner": {
-        "title": "Which learner is this IEP for?",
-        "hasIep": "Has an IEP",
-        "hasDraft": "Draft in progress",
-        "empty": "No learners available in your caseload."
+        "title": "Pour quel apprenant cet IEP est-il destiné ?",
+        "hasIep": "A un IEP",
+        "hasDraft": "Brouillon en cours",
+        "empty": "Aucun apprenant disponible dans votre portefeuille."
       },
       "levels": {
-        "title": "Present levels (PLAAFP)",
-        "hint": "Describe current performance in each area. Add at least one area.",
-        "area": "Area",
-        "areaPlaceholder": "e.g. Reading",
-        "text": "Narrative",
-        "textPlaceholder": "Current performance, strengths, needs…",
-        "add": "Add area",
-        "remove": "Remove"
+        "title": "Niveaux actuels (PLAAFP)",
+        "hint": "Décrivez la performance actuelle dans chaque domaine. Ajoutez au moins un domaine.",
+        "area": "Domaine",
+        "areaPlaceholder": "p. ex. Lecture",
+        "text": "Description",
+        "textPlaceholder": "Performance actuelle, forces, besoins…",
+        "add": "Ajouter un domaine",
+        "remove": "Supprimer"
       },
       "goals": {
-        "title": "Annual goals",
-        "hint": "Add measurable annual goals. At least one is required.",
-        "domain": "Domain",
+        "title": "Objectifs annuels",
+        "hint": "Ajoutez des objectifs annuels mesurables. Au moins un est requis.",
+        "domain": "Domaine",
         "standard": "Standard",
-        "text": "Goal statement",
-        "textPlaceholder": "By {date}, the learner will…",
-        "baseline": "Baseline",
-        "target": "Target",
-        "measure": "Measure",
-        "add": "Add goal",
-        "remove": "Remove"
+        "text": "Énoncé de l’objectif",
+        "textPlaceholder": "D’ici le {date}, l’apprenant sera capable de…",
+        "baseline": "Niveau de référence",
+        "target": "Cible",
+        "measure": "Mesure",
+        "add": "Ajouter un objectif",
+        "remove": "Supprimer"
       },
       "accom": {
-        "title": "Accommodations & modifications",
-        "hint": "Optional. Add supports the learner needs.",
-        "name": "Name",
-        "detail": "Detail",
+        "title": "Aménagements et modifications",
+        "hint": "Facultatif. Ajoutez les soutiens dont l’apprenant a besoin.",
+        "name": "Nom",
+        "detail": "Détail",
         "kind": "Type",
-        "kindAccommodation": "Accommodation",
+        "kindAccommodation": "Aménagement",
         "kindModification": "Modification",
-        "add": "Add",
-        "remove": "Remove"
+        "add": "Ajouter",
+        "remove": "Supprimer"
       },
       "services": {
         "title": "Services",
-        "hint": "Optional. Add special education & related services.",
+        "hint": "Facultatif. Ajoutez l’éducation spécialisée et les services connexes.",
         "name": "Service",
-        "freq": "Frequency",
-        "setting": "Setting",
-        "provider": "Provider",
-        "minutes": "Minutes / week",
-        "add": "Add service",
-        "remove": "Remove"
+        "freq": "Fréquence",
+        "setting": "Cadre",
+        "provider": "Prestataire",
+        "minutes": "Minutes / semaine",
+        "add": "Ajouter un service",
+        "remove": "Supprimer"
       },
       "staff": {
-        "title": "Responsible staff & signers",
-        "hint": "Choose the team members who must sign this IEP.",
-        "role": "Role",
-        "required": "Required signer",
-        "add": "Add signer",
-        "remove": "Remove",
-        "empty": "No staff on file."
+        "title": "Personnel responsable et signataires",
+        "hint": "Choisissez les membres de l’équipe qui doivent signer cet IEP.",
+        "role": "Rôle",
+        "required": "Signataire requis",
+        "add": "Ajouter un signataire",
+        "remove": "Supprimer",
+        "empty": "Aucun membre du personnel enregistré."
       },
       "dates": {
-        "title": "Eligibility & review dates",
-        "schoolYear": "School year",
-        "reviewDate": "Annual review date",
-        "reevalDue": "Re-evaluation due",
-        "eligibilityPrimary": "Primary eligibility",
-        "eligibilitySecondary": "Secondary eligibility",
-        "signLangs": "Signing languages"
+        "title": "Dates d’admissibilité et de révision",
+        "schoolYear": "Année scolaire",
+        "reviewDate": "Date de révision annuelle",
+        "reevalDue": "Réévaluation à échéance",
+        "eligibilityPrimary": "Admissibilité principale",
+        "eligibilitySecondary": "Admissibilité secondaire",
+        "signLangs": "Langues de signature"
       },
       "review": {
-        "title": "Review & submit",
-        "learner": "Learner",
-        "eligibility": "Eligibility",
-        "counts": "{levels} present levels · {goals} goals · {accom} accommodations · {services} services · {signers} signers",
-        "note": "This creates a DRAFT IEP. Promote it to active from the IEP page once the team agrees and required signatures are captured."
+        "title": "Vérifier et soumettre",
+        "learner": "Apprenant",
+        "eligibility": "Admissibilité",
+        "counts": "{levels} niveaux actuels · {goals} objectifs · {accom} aménagements · {services} services · {signers} signataires",
+        "note": "Cela crée un brouillon d’IEP. Promouvez-le au statut actif depuis la page IEP une fois que l’équipe est d’accord et que les signatures requises sont recueillies."
       },
       "errors": {
-        "learnerRequired": "Select a learner first.",
-        "eligibilityRequired": "Enter the primary eligibility.",
-        "goalRequired": "Add at least one goal.",
-        "create": "Could not create the draft. Check the required fields and try again."
+        "learnerRequired": "Sélectionnez d’abord un apprenant.",
+        "eligibilityRequired": "Saisissez l’admissibilité principale.",
+        "goalRequired": "Ajoutez au moins un objectif.",
+        "create": "Impossible de créer le brouillon. Vérifiez les champs requis et réessayez."
       },
       "toast": {
-        "created": "Draft IEP created",
-        "saved": "Draft saved"
+        "created": "Brouillon d’IEP créé",
+        "saved": "Brouillon enregistré"
       }
     }
   },

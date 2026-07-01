@@ -364,11 +364,97 @@ function adaptTutorEntitlements(w: LearnerEntitlementWire): Tutor[] {
   return TUTOR_ORDER.map((id) => ({ id, ...TUTOR_UI_META[id], unlocked: effective.has(id) && !locked.has(id) }));
 }
 
-export const listTutorsForLearner = (id: ID) =>
-  viaService<LearnerEntitlementWire, Tutor[]>(
+/**
+ * Canonical billing subject id → tutor id. Mirrors `SUBJECT_CATALOG` in
+ * @aivo/billing-entitlements (kept local so this client-safe module needs no
+ * Node-only package import). A billing subject id is what
+ * `LearnerPlanInfo.selectedSubjects` carries.
+ */
+const SUBJECT_ID_TO_TUTOR: Record<string, TutorId> = {
+  reading: "sage",
+  writing: "sage",
+  math: "nova",
+  science: "spark",
+  social: "harmony", // Social-Emotional (premium-only)
+  speech: "echo", // Speech (premium-only)
+  "executive-function": "compass",
+  life: "compass",
+  art: "muse",
+  "social-studies": "chrono",
+  "world-languages": "lingua",
+  coding: "pixel",
+  geography: "atlas",
+  music: "cadence",
+  "physical-education": "vigor",
+  engineering: "forge",
+};
+
+/** Core subjects (ELA + Math) unlocked on every plan, including Free. */
+const CORE_TUTORS: readonly TutorId[] = ["nova", "sage"];
+
+/**
+ * Derive the unlocked tutor set from a locally-resolved plan, applying the same
+ * policy shape as `resolveLearnerTutorAccess`:
+ *   - premium / enterprise → all 14 tutors
+ *   - pro     → core + the parent's selected additional subjects
+ *   - free    → core only (ELA + Math)
+ * Subscription-inactive paid plans collapse to free-core so a lapsed payer still
+ * sees (and can resume) their core tutors rather than an empty stage.
+ */
+function deriveUnlockedTutors(plan: LearnerPlanInfo): Set<TutorId> {
+  const unlocked = new Set<TutorId>();
+  const active = plan.status === "active" || plan.status === "trialing" || plan.status === "grace";
+  if ((plan.planId === "premium" || plan.planId === "enterprise") && active) {
+    for (const id of TUTOR_ORDER) unlocked.add(id);
+    return unlocked;
+  }
+  // Core is always available.
+  for (const id of CORE_TUTORS) unlocked.add(id);
+  if (plan.planId === "pro" && active) {
+    for (const sid of plan.selectedSubjects) {
+      const tutor = SUBJECT_ID_TO_TUTOR[sid];
+      if (tutor) unlocked.add(tutor);
+    }
+  }
+  return unlocked;
+}
+
+/**
+ * F-10 real local fallback: when tutor-svc is unconfigured/unreachable, resolve
+ * tutor entitlements from the local billing plan instead of erroring, so the
+ * learner stage renders real (correctly locked/unlocked) tutors in the
+ * self-contained topology. Only errors if the plan itself is unresolvable.
+ */
+async function tutorsFromLocalPlan(learnerId: ID): Promise<Result<Tutor[]>> {
+  const planRes = await getLearnerPlan(learnerId);
+  if (planRes.status !== "success" || !planRes.data) {
+    return unavailable<Tutor[]>(
+      "TUTOR_ENTITLEMENTS_UNRESOLVABLE",
+      "Tutor entitlements are unavailable and the learner's plan could not be resolved.",
+      "AIVO-TUTOR-503",
+    );
+  }
+  const unlocked = deriveUnlockedTutors(planRes.data);
+  return {
+    status: "success",
+    data: TUTOR_ORDER.map((id) => ({ id, ...TUTOR_UI_META[id], unlocked: unlocked.has(id) })),
+  };
+}
+
+export const listTutorsForLearner = async (id: ID): Promise<Result<Tutor[]>> => {
+  const viaTutorSvc = await viaService<LearnerEntitlementWire, Tutor[]>(
     "tutor", `/api/tutors/entitlements/${encodeURIComponent(id)}`,
     adaptTutorEntitlements,
-    () => unavailable<Tutor[]>("TUTOR_SERVICE_UNCONFIGURED", "Tutor entitlements are unavailable.", "AIVO-TUTOR-503"));
+    // Local fixture fallback path also resolves from the real local plan.
+    () => tutorsFromLocalPlan(id));
+  if (viaTutorSvc.status === "success") return viaTutorSvc;
+  const code = viaTutorSvc.error?.code;
+  // tutor-svc absent → resolve real tutors from the local billing plan.
+  if (code === "SERVICE_UNCONFIGURED" || code === "SERVICE_UNREACHABLE") {
+    return tutorsFromLocalPlan(id);
+  }
+  return viaTutorSvc;
+};
 
 // ---------- engagement / gamification (engagement-svc) ----------
 export const getEngagementState = (id: ID) =>
@@ -772,15 +858,80 @@ export const requestParentUpgrade = (learnerId: ID, req: { subjectId?: string; t
 
 // Per-learner Stripe checkout (Pro/Premium). Returns the Stripe Checkout URL
 // the caller redirects to. The subscription item maps to the learner.
-export const startLearnerCheckout = (
+//
+// F-34: billing-svc is the primary target, but in the self-contained topology
+// BILLING_SVC_URL is unset, so the BFF proxy 503s. Rather than a silent no-op,
+// we fall back to the BFF's own Stripe Checkout route (POST
+// /api/billing/checkout/session) which creates a real Checkout Session from
+// STRIPE_SECRET_KEY. That route fails LOUD when no payment provider is
+// configured, so the parent never sees a fake success or a blank redirect.
+export const startLearnerCheckout = async (
   tenantId: ID,
   args: { planId: "pro" | "premium"; learnerId: ID; selectedSubjects?: string[] },
-) =>
-  viaServiceWrite<{ checkoutUrl?: string; sessionId?: string }, { checkoutUrl?: string }>(
+): Promise<Result<{ checkoutUrl?: string }>> => {
+  const body = {
+    tenantId,
+    planId: args.planId,
+    learnerId: args.learnerId,
+    selectedSubjects: args.selectedSubjects ?? [],
+    termsAccepted: true,
+  };
+  const viaBillingSvc = await viaServiceWrite<{ checkoutUrl?: string; sessionId?: string }, { checkoutUrl?: string }>(
     "billing", `/api/billing/checkout/session`,
-    { method: "POST", body: { tenantId, planId: args.planId, learnerId: args.learnerId, selectedSubjects: args.selectedSubjects ?? [], termsAccepted: true } },
+    { method: "POST", body },
     (w) => ({ checkoutUrl: w.checkoutUrl }),
-    () => ok<{ checkoutUrl?: string }>({ checkoutUrl: undefined }));
+    // Local fixture fallback is never a real checkout; defer to the loud BFF route.
+    () => localBffCheckout(body));
+
+  // A configured billing-svc that returned a usable URL wins outright.
+  if (viaBillingSvc.status === "success" && viaBillingSvc.data?.checkoutUrl) return viaBillingSvc;
+
+  // billing-svc is unconfigured/unreachable → use the self-contained BFF route.
+  const code = viaBillingSvc.status === "error" ? viaBillingSvc.error?.code : undefined;
+  if (code === "SERVICE_UNCONFIGURED" || code === "SERVICE_UNREACHABLE") {
+    return localBffCheckout(body);
+  }
+  return viaBillingSvc;
+};
+
+/** POST the BFF's own Stripe Checkout route and adapt it into Result<T>. */
+async function localBffCheckout(body: {
+  tenantId: ID;
+  planId: "pro" | "premium";
+  learnerId: ID;
+  selectedSubjects: string[];
+  termsAccepted: boolean;
+}): Promise<Result<{ checkoutUrl?: string }>> {
+  let res: Response;
+  try {
+    res = await fetch(apiUrl(`/api/billing/checkout/session`), {
+      method: "POST",
+      headers: { accept: "application/json", "content-type": "application/json", ...authHeaders() },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    return unavailable<{ checkoutUrl?: string }>(
+      "CHECKOUT_UNREACHABLE",
+      "Could not reach the checkout service.",
+      "AIVO-CHECKOUT-502",
+    );
+  }
+  const payload = (await res.json().catch(() => null)) as
+    | { status?: string; data?: { checkoutUrl?: string; sessionId?: string }; error?: { code?: string; message?: string; ref?: string } }
+    | null;
+  if (res.ok && payload?.status === "success" && payload.data?.checkoutUrl) {
+    return { status: "success", data: { checkoutUrl: payload.data.checkoutUrl } };
+  }
+  // Fail LOUD: surface the BFF route's actionable error (no fake success).
+  return {
+    status: "error",
+    error: {
+      code: payload?.error?.code ?? "CHECKOUT_FAILED",
+      message: payload?.error?.message ?? "Checkout could not be started.",
+      ref: payload?.error?.ref ?? `AIVO-CHECKOUT-${res.status}`,
+    },
+  };
+}
 
 // ---------- notifications / live ----------
 export const listNotifications = () =>
@@ -2195,7 +2346,10 @@ export const getDistrictMastery = () =>
     identityBackendUnavailable,
   );
 
-// ---------- district IEP / compliance (identity-svc, tenant-scoped) ----------
+// ---------- district IEP / compliance (F-14: LOCAL iep_* BFF, tenant-scoped) ----------
+// These read the SAME local Drizzle tables the IEP authoring wizard + ingestion pipeline write to
+// (via /api/iep/district/*), so authored/ingested IEPs are counted — previously they read the
+// external identity-svc, a different store that never saw locally authored/ingested IEPs.
 export interface DistrictIepSummary {
   active: number;
   /** Active IEPs whose annual review falls within the next 30 days. */
@@ -2209,12 +2363,7 @@ export interface DistrictIepSummary {
   unreadParentUpdates: number;
 }
 export const getDistrictIepSummary = () =>
-  viaService<DistrictIepSummary, DistrictIepSummary>(
-    "identity",
-    "/api/district/iep/summary",
-    (w) => w,
-    identityBackendUnavailable,
-  );
+  call<DistrictIepSummary>(`/api/iep/district/summary`);
 
 export interface DistrictIepLearner {
   iepId: string;
@@ -2229,12 +2378,7 @@ export interface DistrictIepLearner {
   functioningLevel: string | null;
 }
 export const getDistrictIepLearners = () =>
-  viaService<{ iepLearners: DistrictIepLearner[] }, { iepLearners: DistrictIepLearner[] }>(
-    "identity",
-    "/api/district/iep/learners",
-    (w) => w,
-    identityBackendUnavailable,
-  );
+  call<{ iepLearners: DistrictIepLearner[] }>(`/api/iep/district/learners`);
 
 export interface DistrictIepEvaluation {
   id: string;
@@ -2246,12 +2390,7 @@ export interface DistrictIepEvaluation {
   gradeLevel: string | null;
 }
 export const getDistrictIepEvaluations = () =>
-  viaService<{ evaluations: DistrictIepEvaluation[] }, { evaluations: DistrictIepEvaluation[] }>(
-    "identity",
-    "/api/district/iep/evaluations-in-progress",
-    (w) => w,
-    identityBackendUnavailable,
-  );
+  call<{ evaluations: DistrictIepEvaluation[] }>(`/api/iep/district/evaluations`);
 
 export interface DistrictIntervention {
   id: string;

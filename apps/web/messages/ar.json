@@ -61,9 +61,9 @@
       "signBackIn": "تسجيل الدخول مرة أخرى",
       "savedToast": "تم الحفظ — تغييراتك فعّالة.",
       "downloadToast": "جارٍ تجهيز التنزيل…",
-      "errorToast": "Something went wrong",
-      "saveFailedToast": "Could not save settings",
-      "invalidCodeToast": "Invalid code — please try again"
+      "errorToast": "حدث خطأ ما",
+      "saveFailedToast": "تعذّر حفظ الإعدادات",
+      "invalidCodeToast": "رمز غير صالح — يُرجى المحاولة مرة أخرى"
     },
     "billing": {
       "paymentFailedBody": "سنعيد المحاولة خلال 3 أيام. حدّث بطاقتك للحفاظ على استمرار تعلّم {learner} دون انقطاع.",
@@ -635,7 +635,7 @@
       "editProfile": "تحرير الملف الشخصي",
       "feelRight": "هل يبدو هذا صحيحاً؟",
       "feelRightBody": "وافق عندما يبدو جيداً — أو أزل أي وسم أعلاه (×)، أو أضِف سياقاً، أو اطلب تغييرات أولاً. أنت دائماً المتحكم.",
-      "guideName": "Cloud Coach",
+      "guideName": "المدرّب Cloud",
       "guideSub": "صبور ومُهدّئ",
       "inControlBody": "يتعلم AIVO ويتكيف باستمرار. يمكنك تحديث هذا الملف في أي وقت، وأنت دائماً مالك بيانات {name}.",
       "inControlTitle": "تبقى أنت المتحكم",
@@ -978,14 +978,14 @@
       "tryAgain": "— ليس تمامًا، حاول مرة أخرى"
     },
     "settings": {
-      "title": "Settings",
-      "subtitle": "Your account details are saved through the identity service.",
-      "emailNotConfigured": "Email not configured",
-      "name": "Name",
-      "email": "Email",
-      "save": "Save",
-      "savedToast": "Saved",
-      "saveFailedToast": "Could not save settings"
+      "title": "الإعدادات",
+      "subtitle": "يتم حفظ تفاصيل حسابك من خلال خدمة الهوية.",
+      "emailNotConfigured": "البريد الإلكتروني غير مُعدّ",
+      "name": "الاسم",
+      "email": "البريد الإلكتروني",
+      "save": "حفظ",
+      "savedToast": "تم الحفظ",
+      "saveFailedToast": "تعذّر حفظ الإعدادات"
     }
   },
   "parent": {
@@ -1125,7 +1125,7 @@
         "cancel": "إلغاء",
         "comfort": "الراحة",
         "focusWindow": "نافذة التركيز",
-        "iepOk": "IEP ✓",
+        "iepOk": "الخطة التعليمية الفردية ✓",
         "inReview": "قيد المراجعة",
         "inReviewNote": "نسخة دماغ {name} عادت إلى المراجعة ولن تُدرّس حتى توافق على الملف المُعاد إنشاؤه.",
         "learningProfile": "ملف التعلّم",
@@ -1343,8 +1343,8 @@
       "title": "الإشعارات",
       "toReview": "{count} للمراجعة",
       "undo": "تراجع",
-      "unread": "Unread",
-      "markRead": "Mark as read: {text}"
+      "unread": "غير مقروء",
+      "markRead": "تعليم كمقروء: {text}"
     },
     "privacy": {
       "active": "نشط",
@@ -5959,7 +5959,7 @@
     },
     "roles": {
       "caregiver": "مقدّم الرعاية",
-      "devops": "DevOps",
+      "devops": "عمليات التطوير (DevOps)",
       "district_admin": "مسؤول المنطقة التعليمية",
       "finance": "المالية",
       "learner": "متعلّم",
@@ -8183,9 +8183,9 @@
       "stateTitle": "تسهيلات الاختبارات الحكومية",
       "subtitle": "غيّر طريقة وصول {name} إلى المحتوى — لا ما يتعلمه. يُدفع مباشرةً إلى نسخة الدماغ الخاصة به.",
       "title": "التسهيلات",
-      "add": "Add accommodation",
-      "addDetail": "Added by teacher",
-      "placeholder": "Add an accommodation…"
+      "add": "إضافة تسهيلات",
+      "addDetail": "أضافها المعلّم",
+      "placeholder": "أضف تسهيلات…"
     },
     "agreedDone": "اتفق الفريق — تم تحديث هدف الغاية والمستويات الحالية وتسجيلها في سجل التدقيق.",
     "amend": "تعديل الـ IEP",
@@ -8224,8 +8224,8 @@
       "title": "الأهداف والغايات السنوية",
       "toMastery": "للإتقان",
       "viewObjectives": "عرض الغايات ({n})",
-      "addSuggested": "Add suggested goal",
-      "logNote": "Note (optional)"
+      "addSuggested": "إضافة هدف مقترح",
+      "logNote": "ملاحظة (اختياري)"
     },
     "iepSuffix": "IEP",
     "ingestion": {
@@ -8349,11 +8349,11 @@
       "requested": "مطلوب",
       "signed": "موقّع",
       "title": "الموافقة والتواقيع",
-      "captureTitle": "Sign the IEP",
-      "captureBody": "Type your full legal name to sign. Your signature, name, and a timestamp are recorded to the audit log.",
-      "typedNamePlaceholder": "Type your full legal name",
-      "consent": "I consent to this IEP as an authorized member of the team.",
-      "sign": "Sign"
+      "captureTitle": "توقيع الخطة التعليمية الفردية",
+      "captureBody": "اكتب اسمك القانوني الكامل للتوقيع. يُسجَّل توقيعك واسمك والطابع الزمني في سجل التدقيق.",
+      "typedNamePlaceholder": "اكتب اسمك القانوني الكامل",
+      "consent": "أوافق على هذه الخطة التعليمية الفردية بصفتي عضوًا مخوّلًا في الفريق.",
+      "sign": "توقيع"
     },
     "states": {
       "denyBody": "ليس لديك صلاحية الوصول إلى خطة الـ IEP لهذا المتعلّم، أو لا توجد خطة IEP في الملف. اطلب من مدير الحالة إضافتك إلى الفريق.",
@@ -8378,125 +8378,125 @@
       "pwnGenerated": "تم إنشاء الإشعار الخطي المسبق",
       "scheduled": "تم فتح جدولة الاجتماع",
       "sigRequested": "تم طلب التوقيع",
-      "accomAdded": "Accommodation added",
-      "accomToggled": "Accommodation updated",
-      "plaafpSaved": "Present levels updated",
-      "promoted": "IEP promoted to active",
-      "saveError": "Couldn't save that change. Try again."
+      "accomAdded": "تمت إضافة التسهيلات",
+      "accomToggled": "تم تحديث التسهيلات",
+      "plaafpSaved": "تم تحديث المستويات الحالية",
+      "promoted": "تمت ترقية الخطة التعليمية الفردية إلى نشطة",
+      "saveError": "تعذّر حفظ هذا التغيير. حاول مرة أخرى."
     },
     "viewFull": "عرض الـ IEP كاملة",
     "statusBadge": {
-      "active": "Active · {year}",
-      "draft": "Draft · {year}",
-      "archived": "Archived · {year}"
+      "active": "نشطة · {year}",
+      "draft": "مسودة · {year}",
+      "archived": "مؤرشفة · {year}"
     },
-    "promote": "Promote to active",
-    "promoted": "IEP is now active",
+    "promote": "الترقية إلى نشطة",
+    "promoted": "أصبحت الخطة التعليمية الفردية نشطة الآن",
     "create": {
-      "cta": "Create IEP from scratch",
-      "authorCta": "Author an IEP for this learner",
-      "title": "Create an IEP",
-      "subtitle": "Author a new IEP from scratch. It is saved as a draft and enters the team-agreement and signature flow — nothing goes active automatically.",
-      "back": "Back",
-      "next": "Next",
-      "saveDraft": "Save draft",
-      "submit": "Create draft IEP",
-      "denied": "Authoring an IEP is staff-only.",
+      "cta": "إنشاء خطة تعليمية فردية من البداية",
+      "authorCta": "تأليف خطة تعليمية فردية لهذا المتعلّم",
+      "title": "إنشاء خطة تعليمية فردية",
+      "subtitle": "قم بتأليف خطة تعليمية فردية جديدة من البداية. تُحفَظ كمسودة وتدخل في مسار موافقة الفريق والتوقيع — ولا يصبح أي شيء نشطًا تلقائيًا.",
+      "back": "رجوع",
+      "next": "التالي",
+      "saveDraft": "حفظ المسودة",
+      "submit": "إنشاء مسودة خطة تعليمية فردية",
+      "denied": "تأليف الخطة التعليمية الفردية مخصّص للموظفين فقط.",
       "steps": {
-        "learner": "Select learner",
-        "levels": "Present levels",
-        "goals": "Goals",
-        "accom": "Accommodations",
-        "services": "Services",
-        "staff": "Responsible staff",
-        "review": "Review dates",
-        "submit": "Review & submit"
+        "learner": "اختيار المتعلّم",
+        "levels": "المستويات الحالية",
+        "goals": "الأهداف",
+        "accom": "التسهيلات",
+        "services": "الخدمات",
+        "staff": "الموظفون المسؤولون",
+        "review": "تواريخ المراجعة",
+        "submit": "المراجعة والإرسال"
       },
       "learner": {
-        "title": "Which learner is this IEP for?",
-        "hasIep": "Has an IEP",
-        "hasDraft": "Draft in progress",
-        "empty": "No learners available in your caseload."
+        "title": "لأي متعلّم هذه الخطة التعليمية الفردية؟",
+        "hasIep": "لديه خطة تعليمية فردية",
+        "hasDraft": "مسودة قيد التنفيذ",
+        "empty": "لا يوجد متعلّمون متاحون في قائمة حالاتك."
       },
       "levels": {
-        "title": "Present levels (PLAAFP)",
-        "hint": "Describe current performance in each area. Add at least one area.",
-        "area": "Area",
-        "areaPlaceholder": "e.g. Reading",
-        "text": "Narrative",
-        "textPlaceholder": "Current performance, strengths, needs…",
-        "add": "Add area",
-        "remove": "Remove"
+        "title": "المستويات الحالية (PLAAFP)",
+        "hint": "صف الأداء الحالي في كل مجال. أضف مجالًا واحدًا على الأقل.",
+        "area": "المجال",
+        "areaPlaceholder": "مثال: القراءة",
+        "text": "الوصف السردي",
+        "textPlaceholder": "الأداء الحالي، ونقاط القوة، والاحتياجات…",
+        "add": "إضافة مجال",
+        "remove": "إزالة"
       },
       "goals": {
-        "title": "Annual goals",
-        "hint": "Add measurable annual goals. At least one is required.",
-        "domain": "Domain",
-        "standard": "Standard",
-        "text": "Goal statement",
-        "textPlaceholder": "By {date}, the learner will…",
-        "baseline": "Baseline",
-        "target": "Target",
-        "measure": "Measure",
-        "add": "Add goal",
-        "remove": "Remove"
+        "title": "الأهداف السنوية",
+        "hint": "أضف أهدافًا سنوية قابلة للقياس. مطلوب هدف واحد على الأقل.",
+        "domain": "المجال",
+        "standard": "المعيار",
+        "text": "صياغة الهدف",
+        "textPlaceholder": "بحلول {date}، سيقوم المتعلّم بـ…",
+        "baseline": "خط الأساس",
+        "target": "الهدف",
+        "measure": "القياس",
+        "add": "إضافة هدف",
+        "remove": "إزالة"
       },
       "accom": {
-        "title": "Accommodations & modifications",
-        "hint": "Optional. Add supports the learner needs.",
-        "name": "Name",
-        "detail": "Detail",
+        "title": "التسهيلات والتعديلات",
+        "hint": "اختياري. أضف الدعم الذي يحتاجه المتعلّم.",
+        "name": "الاسم",
+        "detail": "التفاصيل",
         "kind": "Type",
-        "kindAccommodation": "Accommodation",
-        "kindModification": "Modification",
-        "add": "Add",
-        "remove": "Remove"
+        "kindAccommodation": "تسهيلات",
+        "kindModification": "تعديل",
+        "add": "إضافة",
+        "remove": "إزالة"
       },
       "services": {
-        "title": "Services",
-        "hint": "Optional. Add special education & related services.",
-        "name": "Service",
-        "freq": "Frequency",
-        "setting": "Setting",
-        "provider": "Provider",
-        "minutes": "Minutes / week",
-        "add": "Add service",
-        "remove": "Remove"
+        "title": "الخدمات",
+        "hint": "اختياري. أضف خدمات التربية الخاصة والخدمات ذات الصلة.",
+        "name": "الخدمة",
+        "freq": "التكرار",
+        "setting": "المكان",
+        "provider": "مقدّم الخدمة",
+        "minutes": "دقائق / أسبوع",
+        "add": "إضافة خدمة",
+        "remove": "إزالة"
       },
       "staff": {
-        "title": "Responsible staff & signers",
-        "hint": "Choose the team members who must sign this IEP.",
-        "role": "Role",
-        "required": "Required signer",
-        "add": "Add signer",
-        "remove": "Remove",
-        "empty": "No staff on file."
+        "title": "الموظفون المسؤولون والموقّعون",
+        "hint": "اختر أعضاء الفريق الذين يجب أن يوقّعوا هذه الخطة التعليمية الفردية.",
+        "role": "الدور",
+        "required": "موقّع مطلوب",
+        "add": "إضافة موقّع",
+        "remove": "إزالة",
+        "empty": "لا يوجد موظفون مسجّلون."
       },
       "dates": {
-        "title": "Eligibility & review dates",
-        "schoolYear": "School year",
-        "reviewDate": "Annual review date",
-        "reevalDue": "Re-evaluation due",
-        "eligibilityPrimary": "Primary eligibility",
-        "eligibilitySecondary": "Secondary eligibility",
-        "signLangs": "Signing languages"
+        "title": "تواريخ الأهلية والمراجعة",
+        "schoolYear": "العام الدراسي",
+        "reviewDate": "تاريخ المراجعة السنوية",
+        "reevalDue": "موعد إعادة التقييم",
+        "eligibilityPrimary": "الأهلية الأساسية",
+        "eligibilitySecondary": "الأهلية الثانوية",
+        "signLangs": "لغات التوقيع"
       },
       "review": {
-        "title": "Review & submit",
-        "learner": "Learner",
-        "eligibility": "Eligibility",
-        "counts": "{levels} present levels · {goals} goals · {accom} accommodations · {services} services · {signers} signers",
-        "note": "This creates a DRAFT IEP. Promote it to active from the IEP page once the team agrees and required signatures are captured."
+        "title": "المراجعة والإرسال",
+        "learner": "المتعلّم",
+        "eligibility": "الأهلية",
+        "counts": "{levels} مستويات حالية · {goals} أهداف · {accom} تسهيلات · {services} خدمات · {signers} موقّعون",
+        "note": "يؤدي هذا إلى إنشاء مسودة خطة تعليمية فردية. قم بترقيتها إلى نشطة من صفحة الخطة التعليمية الفردية بمجرد موافقة الفريق والحصول على التوقيعات المطلوبة."
       },
       "errors": {
-        "learnerRequired": "Select a learner first.",
-        "eligibilityRequired": "Enter the primary eligibility.",
-        "goalRequired": "Add at least one goal.",
-        "create": "Could not create the draft. Check the required fields and try again."
+        "learnerRequired": "اختر متعلّمًا أولًا.",
+        "eligibilityRequired": "أدخل الأهلية الأساسية.",
+        "goalRequired": "أضف هدفًا واحدًا على الأقل.",
+        "create": "تعذّر إنشاء المسودة. تحقّق من الحقول المطلوبة وحاول مرة أخرى."
       },
       "toast": {
-        "created": "Draft IEP created",
-        "saved": "Draft saved"
+        "created": "تم إنشاء مسودة الخطة التعليمية الفردية",
+        "saved": "تم حفظ المسودة"
       }
     }
   },

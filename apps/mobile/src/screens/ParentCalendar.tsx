@@ -2,7 +2,7 @@ import * as React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { C, FONT } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { Learner, CalendarEvent } from "@mobile/shared";
+import type { Learner, CalendarEvent, Session } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
@@ -30,11 +30,23 @@ export function ParentCalendar() {
     [learner?.id],
     [],
   );
+  // Web parity (CalendarView): alongside calendar events the page also reads the
+  // learner's scheduled lesson sessions to surface an upcoming-session count.
+  const sessions = useData<Session[]>(
+    () => (learner ? api.listSessions(learner.id) : present<Session[]>([])),
+    [learner?.id],
+    [],
+  );
+  const sessionCount = sessions.data?.length ?? 0;
 
   return (
     <View>
       <Text style={s.title}>Calendar</Text>
-      <Text style={s.sub}>{learner ? `Upcoming for ${learner.firstName}` : "Upcoming sessions and meetings."}</Text>
+      <Text style={s.sub}>
+        {learner
+          ? `Upcoming for ${learner.firstName}${sessionCount ? ` · ${sessionCount} scheduled session${sessionCount === 1 ? "" : "s"}` : ""}`
+          : "Upcoming sessions and meetings."}
+      </Text>
       <DataState<CalendarEvent[]> r={r} isEmpty={(d) => !d || d.length === 0}>
         {(events) => (
           <View style={{ gap: 10 }}>

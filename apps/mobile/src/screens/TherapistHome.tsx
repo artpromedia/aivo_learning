@@ -20,7 +20,7 @@ export function TherapistHome() {
   return (
     <View>
       <Text style={s.title}>{rosterView ? "My caseload" : "Welcome back"}</Text>
-      <Text style={s.sub}>Your clients and their goals at a glance.</Text>
+      <Text style={s.sub}>Your caseload clients and their goals at a glance.</Text>
       {!rosterView ? <DataState<Kpi[]> r={kpis} isEmpty={(d) => !d || d.length === 0}>{(k) => <KpiStrip kpis={k} />}</DataState> : null}
       <DataState<RosterStudent[]> r={caseload} isEmpty={(d) => !d || d.length === 0}>
         {(list) => <RosterList students={list} onOpen={open} />}
