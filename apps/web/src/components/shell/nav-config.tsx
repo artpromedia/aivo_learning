@@ -24,6 +24,8 @@ import {
   UserCog,
   Gauge,
   HeartHandshake,
+  Mail,
+  Send,
   type LucideIcon,
 } from "lucide-react";
 import type { Role } from "@/lib/contracts/types";
@@ -114,6 +116,9 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.interventions", href: "/admin/district/interventions", icon: LifeBuoy, roles: ["district_admin"] },
     { key: "admin.nav.classrooms", href: "/admin/district/classrooms", icon: NotebookPen, roles: ["district_admin"] },
     { key: "admin.nav.families", href: "/admin/district/families", icon: HeartHandshake, roles: ["district_admin"] },
+    { key: "admin.nav.curriculum", href: "/admin/district/curriculum", icon: BookOpen, roles: ["district_admin"] },
+    { key: "admin.nav.invitations", href: "/admin/district/invitations", icon: Mail, roles: ["district_admin"] },
+    { key: "admin.nav.provisioning", href: "/admin/district/provisioning", icon: Send, roles: ["district_admin"] },
     { key: "admin.nav.usage", href: "/admin/district/usage", icon: Gauge, roles: ["district_admin"] },
     { key: "admin.nav.districtSettings", href: "/admin/district/settings", icon: Settings, roles: ["district_admin"] },
     // School-admin console (scoped to the caller's school by the backend).

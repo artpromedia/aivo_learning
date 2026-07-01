@@ -475,6 +475,141 @@ export const getDistrictUsageSchema = {
   response: { 200: passthroughObject },
 } as const;
 
+export const getDistrictInvitationsSchema = {
+  tags: ["Identity"],
+  operationId: "getDistrictInvitations",
+  summary: "GET /api/district/invitations",
+  querystring: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      status: { type: "string", enum: ["pending", "accepted", "revoked", "expired"] },
+      role: { type: "string" },
+      search: { type: "string" },
+      page: { type: "string" },
+      pageSize: { type: "string" },
+    },
+  },
+  response: { 200: passthroughObject },
+} as const;
+
+export const districtInvitationsResendSchema = {
+  tags: ["Identity"],
+  operationId: "districtInvitationsResend",
+  summary: "POST /api/district/invitations/:id/resend",
+  params: {
+    type: "object",
+    required: ["id"],
+    additionalProperties: true,
+    properties: { id: { type: "string" } },
+  },
+  response: { 200: passthroughObject, 400: errorResponse, 404: errorResponse },
+} as const;
+
+export const districtInvitationsRevokeSchema = {
+  tags: ["Identity"],
+  operationId: "districtInvitationsRevoke",
+  summary: "POST /api/district/invitations/:id/revoke",
+  params: {
+    type: "object",
+    required: ["id"],
+    additionalProperties: true,
+    properties: { id: { type: "string" } },
+  },
+  response: { 200: passthroughObject, 400: errorResponse, 404: errorResponse },
+} as const;
+
+export const getDistrictCurriculumSchema = {
+  tags: ["Identity"],
+  operationId: "getDistrictCurriculum",
+  summary: "GET /api/district/curriculum",
+  response: { 200: passthroughObject },
+} as const;
+
+export const getDistrictCurriculumUnmappedSchema = {
+  tags: ["Identity"],
+  operationId: "getDistrictCurriculumUnmapped",
+  summary: "GET /api/district/curriculum/unmapped",
+  querystring: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      page: { type: "string" },
+      pageSize: { type: "string" },
+      search: { type: "string" },
+    },
+  },
+  response: { 200: passthroughObject },
+} as const;
+
+export const getDistrictCurriculumLocationPreviewSchema = {
+  tags: ["Identity"],
+  operationId: "getDistrictCurriculumLocationPreview",
+  summary: "GET /api/district/curriculum/location-preview",
+  querystring: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      zipCode: { type: "string" },
+      country: { type: "string" },
+    },
+  },
+  response: { 200: passthroughObject, 400: errorResponse },
+} as const;
+
+export const updateDistrictCurriculumPolicySchema = {
+  tags: ["Identity"],
+  operationId: "updateDistrictCurriculumPolicy",
+  summary: "PUT /api/district/curriculum/policy",
+  body: passthroughObject,
+  response: { 200: passthroughObject, 400: errorResponse, 404: errorResponse },
+} as const;
+
+export const getDistrictProvisioningSummarySchema = {
+  tags: ["Identity"],
+  operationId: "getDistrictProvisioningSummary",
+  summary: "GET /api/district/provisioning/summary",
+  response: { 200: passthroughObject },
+} as const;
+
+export const getDistrictProvisioningBatchesSchema = {
+  tags: ["Identity"],
+  operationId: "getDistrictProvisioningBatches",
+  summary: "GET /api/district/provisioning/batches",
+  querystring: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      type: { type: "string" },
+      status: { type: "string" },
+      page: { type: "string" },
+      pageSize: { type: "string" },
+    },
+  },
+  response: { 200: passthroughObject },
+} as const;
+
+export const getDistrictProvisioningBatchByIdSchema = {
+  tags: ["Identity"],
+  operationId: "getDistrictProvisioningBatchById",
+  summary: "GET /api/district/provisioning/batches/:id",
+  params: {
+    type: "object",
+    required: ["id"],
+    additionalProperties: true,
+    properties: { id: { type: "string" } },
+  },
+  response: { 200: passthroughObject, 404: errorResponse },
+} as const;
+
+export const postDistrictProvisioningBatchSchema = {
+  tags: ["Identity"],
+  operationId: "postDistrictProvisioningBatch",
+  summary: "POST /api/district/provisioning/batches",
+  body: passthroughObject,
+  response: { 200: passthroughObject, 400: errorResponse },
+} as const;
+
 export const getDistrictSettingsSchema = {
   tags: ["Identity"],
   operationId: "getDistrictSettings",

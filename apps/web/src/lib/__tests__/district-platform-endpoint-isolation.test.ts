@@ -46,6 +46,11 @@ const CUSTOMER_ADMIN_SOURCES = [
   "components/admin/DistrictOverview.tsx",
   "components/admin/SchoolOverview.tsx",
   "components/admin/AdminSettingsClient.tsx",
+  // New district-admin consoles (DoD §15/§16/§17) — held to the same invariant.
+  "components/admin/DistrictInvitations.tsx",
+  "components/admin/DistrictCurriculumConsole.tsx",
+  "components/admin/DistrictProvisioning.tsx",
+  "components/admin/DistrictProvisioningBatch.tsx",
 ];
 
 // Platform control-plane signals that must never appear in a customer surface.
@@ -131,6 +136,66 @@ describe("overview headers render the real, tenant-scoped organization name (§4
     // the platform-wide tenant directory. The platform-signal scan above already
     // asserts no listTenants / /api/admin/overview reference.
     expect(src).toContain("getMyWorkspaces");
+  });
+});
+
+describe("new district consoles use well-formed, identity-scoped endpoints (DoD §15/§16/§17/§36)", () => {
+  const api = read("lib/api/index.ts");
+
+  // The exact api functions added for the new district consoles.
+  const NEW_DISTRICT_FUNCTIONS = [
+    "listDistrictInvitations",
+    "resendDistrictInvitation",
+    "revokeDistrictInvitation",
+    "getDistrictCurriculum",
+    "listDistrictCurriculumUnmapped",
+    "previewCurriculumLocation",
+    "updateDistrictCurriculumPolicy",
+    "getProvisioningSummary",
+    "listProvisioningBatches",
+    "getProvisioningBatch",
+    "recordProvisioningBatch",
+  ];
+
+  it("every new district api function is exported", () => {
+    for (const fn of NEW_DISTRICT_FUNCTIONS) {
+      expect(api, `missing export ${fn}`).toContain(`export const ${fn}`);
+    }
+  });
+
+  it("new district endpoints target the identity service (never a platform namespace)", () => {
+    // All /api/district/* literals in the client must be routed through the
+    // "identity" BFF svc — never "admin"/platform. Pull each viaService* call's
+    // (svc, path) pair and assert district paths use identity.
+    const callRe = /viaService(?:Write)?<[^>]*>\(\s*"([a-z-]+)",\s*(?:`|")([^`"$]*)/g;
+    let m: RegExpExecArray | null;
+    let checked = 0;
+    while ((m = callRe.exec(api))) {
+      const [, svc, path] = m;
+      if (path.includes("/api/district/")) {
+        expect(svc, `district path "${path}" must use the identity svc, got "${svc}"`).toBe("identity");
+        checked++;
+      }
+    }
+    expect(checked, "expected to inspect several district endpoints").toBeGreaterThan(10);
+  });
+
+  it("no malformed / duplicated API path segments in the client (DoD §36)", () => {
+    // Guard against the doubled-segment class of bug (e.g. /api/api/,
+    // district/district, /api/district/district/). The one legitimate doubled
+    // token is the BFF proxy prefix `admin/admin` (svc name + route prefix),
+    // which is constructed in the transport layer, not here.
+    const MALFORMED = [
+      "/api/api/",
+      "district/district",
+      "/api/district/api/",
+      "invitations/invitations",
+      "curriculum/curriculum",
+      "provisioning/provisioning",
+    ];
+    for (const bad of MALFORMED) {
+      expect(api, `client must not contain malformed path fragment "${bad}"`).not.toContain(bad);
+    }
   });
 });
 

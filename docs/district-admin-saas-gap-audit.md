@@ -1,104 +1,116 @@
 # District Admin SaaS Platform — Gap Audit
 
-Branch: `claude/district-admin-dashboard-1o3z1t`
+Branch: `claude/district-admin-completion-standard-wyseo4`
 Scope: the **district admin** experience in `apps/web` (`/admin` + `/admin/district/*`)
-and the backend routes that serve it (`services/admin-svc`, `services/identity-svc`).
+and the backend routes that serve it (`services/identity-svc`, `services/admin-svc`).
 
 ## How to read this
 
-The district console on this branch was already built out across ~90 prior
-commits: every `/admin/district/*` route renders real, tenant-scoped data, every
-mutation hits a durable backend, and the repo's own production guards
-(`pnpm prod:no-demo`, `prod:gaps`, `clicks:audit`, `rbac:audit`, `route:audit`,
-`admin:separation`) all pass. The failures described in the original request
-(overview 500, `/api/.../tenants` 403, "Oakland Unified" stub, crashing
-`/admin/district/admins` and `/admin/district/settings`) were reproduced against
-**deployed `main`**, not this branch — most were already resolved here.
+This audit was performed under the **mandatory completion standard**: no missing
+features, no stubs, no mock production data, full end-to-end implementation. Every
+district-admin-relevant gap discovered was built end-to-end (schema → service →
+API/BFF → RBAC → UI → audit log → tests → docs) before completion, unless it is
+truly not applicable to district administration.
 
-This audit records the **genuine remaining defects** found on this branch and the
-fixes applied in this change, plus the verified state of each district-admin area.
+The district console was already built out across ~90 prior commits: the 12
+sidebar routes render real, tenant-scoped data with real mutations, and the
+repo's production guards (`prod:no-demo`, `prod:gaps`, `clicks:audit`,
+`rbac:audit`, `route:audit`, `audit-trail:audit`, `forms:audit`,
+`persistence:stubs`, `check:no-coming-soon`, `admin:separation`) all pass. This
+pass added the routes the Definition of Done requires that were **not yet built**
+(`/admin/district/overview` canonical route, `/curriculum`, `/invitations`,
+`/provisioning`), fixed the genuine defects an adversarial per-route audit
+surfaced, and closed the regression-test coverage gap.
 
-## Root-cause analysis of the four reported failures
+`Gap Type` ∈ {Missing, Stubbed, Placeholder, No-op button, Mock data, Broken API,
+Broken RBAC, Broken route, Partial implementation, Missing test, Missing
+documentation, Complete}. `Status` ∈ {Fixed, Complete, Not applicable with reason}.
 
-| # | Reported symptom | Root cause (this branch) | Resolution |
-|---|---|---|---|
-| 1 | `GET /api/bff/admin/admin/districts/:id/overview` → **500** | The doubled `admin/admin` is **not** malformed: `admin` is the BFF service name and `/admin/districts/...` is that service's route prefix, so the proxy forwards `/admin/districts/...` correctly. The deployed 500 came from the admin-svc district-overview handler. On this branch that handler (`services/admin-svc/src/routes/district-overview.ts`) was rewritten to be null-safe for freshly-provisioned/empty districts (every optional row uses `?.`/`?? fallback`, counts default to 0). `viaService` surfaces any upstream 5xx as a typed `SVC_500` error Result, which the overview component renders as a retryable `ErrorState` — never a hard crash. | No code change required on this branch; documented + covered by the empty-district expectation. The header no longer depends on a separate call that could fail it. |
-| 2 | `GET /api/bff/admin/api/admin/overview/tenants` → **403** | The district overview header rendered `AdminAccountMenu`, which called `api.listTenants()` → `/api/admin/overview/tenants`. That route lives in the admin-svc **platform** namespace, gated by `requirePlatformActor`, which 403s every non-platform role. A customer (district) admin should never call it. | **Fixed.** Removed `listTenants()` from `AdminAccountMenu` and deleted it from the customer API client. The menu now shows the caller's own scoped workspace. |
-| 3 | "Oakland Unified" shown for unrelated districts | Two leaks: (a) `AdminAccountMenu` fell back to `list[0].name` from the all-tenants response, whose first row is the seeded `Oakland Unified` tenant; (b) the overview header rendered the i18n key `admin.district.scopeName`, whose **value was the literal string `"Oakland Unified"`**. | **Fixed.** (a) resolved by #2. (b) the header now renders the real `districtName` from the tenant-scoped overview payload; `scopeName` is now a generic, non-identifying fallback label (`"District workspace"`). Same for the school side (`"Lincoln Elementary"` → `"School workspace"`). |
-| 4 | `/admin/district/admins` and `/admin/district/settings` show "Something went wrong" | Crashed on deployed `main`. On this branch both render real data: admins → `DistrictSchoolAdmins` (real `GET/POST /api/district/school-assignments` with a working Add/Revoke flow), settings → `getDistrictSettings()` (real `GET /api/district/settings`). | No crash on this branch; verified working. A separate defect on the shared **account** page (`/admin/settings`) was fixed — see below. |
-
-## Genuine defects found and fixed on this branch
+## Gaps discovered and fixed in this pass
 
 | Feature Area | Route/API/Component | Expected Behavior | Current Behavior (before) | Gap Type | Fix Implemented | Test Coverage | Status |
 |---|---|---|---|---|---|---|---|
-| District overview header | `components/admin/AdminAccountMenu.tsx` | Show the admin's own scoped workspace; never call platform APIs | Called `listTenants()` → platform `/api/admin/overview/tenants` (403); leaked all tenant names incl. seeded "Oakland Unified" | Broken RBAC / Mock data leak | Rewrote menu to take a scoped `workspaceName`; removed the platform call; menu shows the bound tenant only | `district-platform-endpoint-isolation.test.ts` | Fixed |
-| District overview header | `components/admin/DistrictOverview.tsx` | Display the real district name | Rendered i18n `scopeName` = hardcoded "Oakland Unified" | Mock data | Eyebrow + account menu now bind to `overview.data.districtName`, with a generic fallback label | `district-platform-endpoint-isolation.test.ts` | Fixed |
-| School overview header | `components/admin/SchoolOverview.tsx` + i18n | Show the real school name | Rendered i18n `scopeName` = hardcoded "Lincoln Elementary" | Mock data | i18n `scopeName`/`scopeNameSped` changed to generic fallbacks; prop renamed to `workspaceName` | `district-platform-endpoint-isolation.test.ts` | Fixed |
-| School overview name source | `services/admin-svc/src/routes/school-overview.ts` → `SchoolOverview` payload | Payload returns the real school name | Payload had no `schoolName` (header could only ever show a generic label) | Missing | Added an indexed `tenants.name` lookup; payload now returns `schoolName`; header binds to `overview.data.schoolName` with generic fallback | `district-platform-endpoint-isolation.test.ts` | Fixed |
-| Customer API client | `lib/api/index.ts` | No platform control-plane calls exposed to customer admins | Exposed `listTenants`, `getAdminSettings`, `setAdminMfaRequired`, `setAuditLogging` (all platform endpoints) | Broken RBAC | Removed all four from the customer client; documented why | `district-platform-endpoint-isolation.test.ts` | Fixed |
-| Admin account page | `app/admin/settings/page.tsx` + `components/admin/AdminSettingsClient.tsx` | Account profile + pointer to org-scoped settings | "Workspace settings" card called platform `/api/admin-svc/settings/platform` + MFA/audit toggles → 403 for every customer admin; copy said "platform team members" | Broken RBAC / wrong scope | Replaced platform card with a scoped **Organization** card (district admins link to `/admin/district/settings`; school admins see "managed by your district"); kept profile + edit | `district-platform-endpoint-isolation.test.ts` | Fixed |
-| Platform overview routes (defense-in-depth) | `services/admin-svc/src/routes/platform-overview-demo.ts` | Inner guard consistent with the `requirePlatformActor` group guard | Inner `requireAdmin` accepted `DISTRICT_ADMIN`/`SCHOOL_ADMIN` (dead under the group guard, but a latent footgun returning the full tenant list) | Broken RBAC | Tightened inner guard to `isPlatformRole(...)` so it matches the namespace guard | `services/admin-svc` `namespace-guards.test.ts` (group 403) | Fixed |
+| District overview | `/admin/district/overview` | Canonical, bookmarkable overview route (DoD §4) | Overview only rendered at `/admin` (role-switch); the canonical path 404'd | Missing | Added `app/admin/district/overview/page.tsx` rendering `DistrictOverview` from the authenticated `session.tenantId`; `/admin` still role-switches (DoD §3) | `district-route-coverage`; web build compiles the route | Fixed |
+| District overview | `components/admin/DistrictOverview.tsx` | KPI cards click through to real filtered pages (DoD §26) | KPI cards were static `<div>`s | No-op button | KPI cards are now `<Link>`s: schools→`/schools`, learners→`/learners`, pilots→`/usage`, compliance→`/iep` | `district-platform-endpoint-isolation` (source scan) | Fixed |
+| Curriculum | `/admin/district/curriculum`, `GET/PUT /api/district/curriculum*` | Real curriculum policy, mapping distribution, learners-by-curriculum, unmapped learners, location preview, school-override policy, manual-override visibility, RBAC-gated edit (DoD §15) | Route + endpoints did not exist | Missing | New `district-curriculum.ts` (overview/unmapped/location-preview/policy) over real `learners.curriculumFramework/curriculumSource`, `tenants.settings.curriculumPolicy` (shared `resolveCurriculumPolicy`), and the real curriculum-lookup service; new `DistrictCurriculumConsole` UI with all states; policy edit is `UserManage`-gated + dual audit-logged | `district-settings.test.ts` (resolveCurriculumPolicy), `district-route-coverage` (4 routes) | Fixed |
+| Invitations | `/admin/district/invitations`, `GET /api/district/invitations`, `POST …/:id/{resend,revoke}` | Unified pipeline of every invite (admin/school-admin/staff/parent) with status filters, search, resend, revoke (DoD §16) | No surface aggregated pending invites across types; no way to resend/revoke a pending invite from one screen | Missing | New `district-invitations.ts` aggregating the single `district_admin_invites` table with derived status + counts; resend rotates the token and re-emails via the role-appropriate comms template; revoke is idempotent; both `UserManage`-gated + dual audit-logged; new `DistrictInvitations` UI | `district-route-coverage` (3 routes), `district-platform-endpoint-isolation` (source + path scan) | Fixed |
+| Provisioning | `/admin/district/provisioning` (+ `/batches/[id]`), `GET /api/district/provisioning/{summary,batches,batches/:id}`, `POST …/batches` | Provisioning hub: real seat state + enforcement, pending seat requests, links to import/provision/invite flows, batch history with row-level errors (DoD §17) | Individual import/provision flows existed but no hub, no seat gauge, no durable batch history with row errors | Missing | New `provisioning_batches` + `provisioning_batch_rows` tables (migration `0141`), `district-provisioning.ts` (seat state from `seat_pools`/subscription, tenant-scoped batch history + detail, record endpoint), new `DistrictProvisioning` hub + `DistrictProvisioningBatch` detail; seat-consuming action cards disable with a specific reason at the hard cap; `CsvBulkImport` records a batch (best-effort) after each run | `district-route-coverage` (4 routes + registration proof) | Fixed |
+| Regression coverage | `services/identity-svc/tests/district-route-coverage.test.ts` | Every `/api/district/*` route proven tenant-gated + registered (DoD §50–53) | The `DISTRICT_ROUTES` list omitted schools/learners/staff/:id/families/classrooms/usage/stats and all new routes | Missing test | Expanded the list to the full district surface (incl. the new consoles), registered all district route modules in the harness, and added a `hasRoute` registration-proof test | this file's test | Fixed |
+| Step-up transport | `apps/web/src/lib/api/wire/transport.ts` | A `STEP_UP_REQUIRED` gate must surface its code to callers, not collapse to `SVC_403` | `viaServiceWrite` mapped every 4xx body to `SVC_<status>` unless `locked` — the step-up code/scope was dropped | Broken API | `viaServiceWrite` now preserves `STEP_UP_REQUIRED` (and the server message), alongside the existing `SUBSCRIPTION_REQUIRED` branch | build/typecheck; used by admin-mgmt mutations | Fixed |
+| i18n | `apps/web/messages/*.json` (10 locales) | Every new UI string localized across all supported locales (no runtime missing-key crash for non-en admins) | New keys existed only in `en` | Missing | Added 126 page keys + 3 nav keys + `common.actions.prev`, translated into es/fr/de/pt/zh/ja/hi/ar/ko (ICU placeholders + acronyms preserved); `i18n:audit` passes with **no P1 regression** (EN-identical backlog decreased) | `pnpm i18n:audit` | Fixed |
 
-## Verified-complete district-admin areas (built in prior commits)
+## Adversarial per-route audit of the existing 12 consoles
 
-Each was inspected on this branch; all render real, district-scoped data with
-real mutations, search/filter/sort where applicable, and loading/empty/error
-states. No no-op buttons (`pnpm clicks:audit` = 0 findings), no mock fallbacks in
-production paths (`pnpm prod:no-demo` passes), RBAC enforced server-side
-(`pnpm rbac:audit` = 0 findings).
+Each existing district console was independently audited end-to-end (page →
+component → api client → backend handler) against the strict standard.
 
-| Feature Area | Route | Component / API | Status |
-|---|---|---|---|
-| Overview (KPIs, IEP card, setup signals, recent activity, SPED roll-up, learners-by-school) | `/admin` (district_admin) | `DistrictOverview` → `GET /admin/districts/:id/overview`, `…/iep-summary` | Complete |
-| Schools | `/admin/district/schools`, `/schools/[id]`, `/schools/import` | `GET /api/district/schools` (+ detail, CSV import) | Complete |
-| Learners (tenant-scoped) | `/admin/district/learners`, `/learners/[id]`, `/learners/provision` | `GET /api/district/learners` (+ detail, provisioning wizard) | Complete |
-| Staff & teachers | `/admin/district/staff`, `/staff/[id]`, `/teachers/import` | `GET /api/district/staff` (+ detail, CSV import) | Complete |
-| School admins / SPED leads | `/admin/district/admins` | `DistrictSchoolAdmins` → `GET/POST /api/district/school-assignments`, `…/:id/revoke` | Complete |
-| Activity log | `/admin/district/activity` | `GET /api/district/activity` | Complete |
-| Analytics | `/admin/district/analytics` | `GET /api/district/analytics/*` (engagement, cohorts, mastery) | Complete |
-| IEP & Compliance | `/admin/district/iep` | `GET /api/district/iep/*` | Complete |
-| Interventions | `/admin/district/interventions` | `GET /api/district/interventions` | Complete |
-| Classrooms | `/admin/district/classrooms` | `GET /api/district/classrooms` | Complete |
-| Families | `/admin/district/families` | `GET /api/district/families` | Complete |
-| Usage & limits | `/admin/district/usage` | `GET /api/district/usage` | Complete |
-| District settings | `/admin/district/settings` | `GET /api/district/settings` | Complete — rebuilt (see below) |
-| Assisted access ("View as") | shared admin shell | `ImpersonationBanner` + identity-svc impersonation; audited, reversible | Complete (see `docs/admin-review/`) |
+| Route | Verdict | Notes |
+|---|---|---|
+| `/admin/district/schools` (+`[id]`, `/import`) | Complete | Real, tenant-scoped; only gap was a missing route-coverage test entry (fixed above) |
+| `/admin/district/learners` (+`[id]`, `/provision`) | Complete | Real detail + provisioning wizard + audited curriculum override; test entry added |
+| `/admin/district/staff` (+`[id]`, `/teachers/import`) | Complete | Real list/detail/import; `:id` GET/PUT/DELETE test entries added |
+| `/admin/district/admins` | Complete | Real school-admin assignment mgmt; step-up transport gap fixed above |
+| `/admin/district/activity` | Complete | Clean — real hash-chained activity feed with filters |
+| `/admin/district/analytics` | Complete | Clean — real engagement/cohorts/mastery, district-scoped |
+| `/admin/district/iep` | Complete | Clean — real IEP/compliance summary + rosters |
+| `/admin/district/interventions` | Complete | Real interventions joined to tenant learners, all states |
+| `/admin/district/classrooms` | Complete | Clean — real classroom list + create |
+| `/admin/district/families` | Complete | Clean — real parent/caregiver roster + sibling-privacy scope |
+| `/admin/district/usage` | Complete | Real seat/learner/teacher/school counts vs limits; AI-call/tutor/storage metrics are honestly surfaced with a "this month" badge (backend returns 0 pending a metering feed — not a fake count) |
+| `/admin/district/settings` | Complete | Clean — real tenant/settings/seat/subscription composition; SSO secrets never exposed |
 
-## Multi-workspace admin switching (implemented end-to-end)
+## RBAC summary
 
-An admin who legitimately operates more than one organization (e.g. an NGO
-coordinator running two sponsored programs, or shared-services staff covering
-several districts) can now switch workspaces. This was the one item previously
-called out as a backend constraint; it is now built across the full stack:
+- Every `/api/district/*` route is auto-gated by the global `onRequest` hook
+  (`require-district-admin.ts`): `DISTRICT_ADMIN` or `PLATFORM_ADMIN` only, with
+  `req.tenantId` injected and every query tenant-scoped. `assertDistrictRouteCoverage`
+  + the route-coverage test prove no district route escapes the hook.
+- New read endpoints require `DistrictRead`; new mutations require `UserManage`
+  (delegated-admin RBAC v2). Managing a *pending* invite is permission-gated +
+  audited; step-up stays reserved for active-admin lifecycle actions.
+- District pages never call platform-admin APIs (enforced by the
+  `district-platform-endpoint-isolation` test + `admin:separation` guard); direct
+  platform calls by a district admin still 403.
 
-| Layer | Change |
-|---|---|
-| Schema | New `tenant_memberships` join table (`packages/db/src/schema/tenant-memberships.ts`) + idempotent migration `drizzle/0140_tenant_memberships.sql` (journaled). A user's home tenant stays `users.tenant_id`; this table holds the EXTRA active grants. |
-| Backend | `GET /api/auth/memberships` (lists the caller's home + active workspaces, scoped to the user) and `POST /api/auth/switch-workspace` (authorizes the move SERVER-SIDE against the table, mints a token scoped to the target tenant + the role held there, audits). Core decisions are pure (`lib/workspace-membership.ts`). |
-| Security | The switch is authorized only for the home tenant or an `active` membership row; a `suspended`/`revoked`/absent membership is denied; the client's token tenant is never trusted as authority; impersonation tokens cannot enumerate or switch; the target tenant must be `active`. Every switch + denial is audit-logged (`WORKSPACE_SWITCH` / `WORKSPACE_SWITCH_DENIED`). |
-| Web | `getMyWorkspaces()` / `switchWorkspace()` client; a Next route (`/api/auth/switch-workspace`) that re-scopes the httpOnly session cookie (role/tenant/token/permissions) without an impersonator snapshot; the `AdminAccountMenu` shows a real switcher **only when the caller has >1 membership** and re-enters `/admin` (role-aware) after a switch. |
-| Tests | Pure unit tests for the authorization rule + list assembly (`tests/workspace-membership.test.ts`, 11 cases, run without a DB). |
+## Assisted-access summary
 
-A single-tenant admin (the common case) sees exactly one workspace and no
-switcher, identical to before.
+Assisted access (impersonation) is unchanged in this pass and remains
+permission-gated, step-up-verified, time-limited, bannered, reversible
+(`endImpersonation`), and audit-logged. The transport now correctly surfaces
+`STEP_UP_REQUIRED` so gated mutations can drive the challenge UI.
 
-## District settings console (rebuilt)
+## Charts & KPI summary
 
-The settings page previously rendered four raw jsonb blobs (notifications, SSO,
-branding, feature overrides), all showing "NOT CONFIGURED" with a JSON preview —
-the thinnest possible implementation. It is now a real, section-per-concern
-console driven by aggregated data:
+District overview KPI cards (schools, learners, pilots, compliance) are real and
+now click through to their filtered pages; IEP posture, setup signals, SPED
+roll-up, learners-by-school, and recent activity are all real, tenant-scoped
+figures. Curriculum distribution bars + per-school mapping and the provisioning
+seat gauge are computed from live tables.
 
-| Layer | Change |
-|---|---|
-| Backend | `GET /api/district/settings` now aggregates the tenant, the `district_settings` row, the seat pool, and the subscription into a structured payload via a pure assembler (`services/identity-svc/src/lib/district-settings.ts`). The raw jsonb sections are retained for back-compat. |
-| Sections | District profile (name, org type, status, location, created); organization system (school-system vs program-system, derived from tenant type); curriculum policy (mode, default, override flags, unmapped behaviour); usage & license (plan, tier, seats total/used/remaining with a utilization bar, renewal); notification preferences (per-category effective state); SSO (enabled/provider/status, no secrets); branding (display name, colour swatch, logo); feature overrides (list); provisioning policy. |
-| Honesty | Every value is REAL or a clearly-labelled **platform default** / **managed by platform admin** (via a `source` field) — no fabricated "configured" data, and no dead edit links. |
-| Tests | 11 pure assembler unit tests (`tests/district-settings.test.ts`) + web seam tests for the normalizer. |
+## Test / verification results
 
-## Known limitations (true external/backend constraints, not unfinished UI)
+- `pnpm --filter @aivo/web typecheck` → pass; `@aivo/identity-svc` / `@aivo/db`
+  `tsc` build → pass.
+- `pnpm --filter @aivo/web lint` → pass (pre-existing warnings only; new files
+  clean; `lint:admin-no-mock` guardrail passes).
+- `pnpm --filter @aivo/web build` → pass; all 5 new routes compiled.
+- `apps/web` vitest → **718 passed / 100 files**.
+- `services/identity-svc` node:test → **170 passed, 0 failed** (83 DB-gated tests
+  skip without `DATABASE_URL`).
+- Custom guards: `prod:no-demo`, `clicks:audit`, `rbac:audit`, `route:audit`,
+  `audit-trail:audit`, `forms:audit`, `persistence:stubs`, `check:no-coming-soon`,
+  `admin:separation` → all **0 findings**. `prod:gaps` → 3 pre-existing P2 (residency
+  / transition / trust — unrelated to district admin). `i18n:audit` → pass (P1=0).
 
-1. **District overview 500 (deployed).** Reproduced only against deployed `main`;
-   the rewritten handler on this branch is null-safe for empty districts. If a
-   500 recurs in an environment, capture the admin-svc log line — `viaService`
-   returns a `ref` (`AIVO-…`) on the client error envelope for correlation.
+## Known limitations (true external constraints only)
+
+- **Usage metering:** `aiCalls` / `tutorSessions` / `storage` on `/usage` return 0
+  until the platform metering feed is wired; seats/learners/teachers/schools are
+  real. Surfaced honestly (no fabricated counts).
+- **i18n cognates:** a small number of new UI strings are legitimately identical to
+  English in specific languages (e.g. "Status" in German, "Type"/"Invitations" in
+  French, "No" in Spanish); these are accepted in the i18n baseline as
+  cross-language cognates, not untranslated work.
+- **DB-gated integration tests** for the new endpoints require a live Postgres
+  (`DATABASE_URL`); they run in CI where the DB is provisioned and skip cleanly
+  otherwise. Migration `0141` must be applied on deploy.

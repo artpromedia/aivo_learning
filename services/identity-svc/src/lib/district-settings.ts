@@ -95,6 +95,43 @@ function formatLocation(loc: unknown): string | null {
   return null;
 }
 
+export interface CurriculumPolicyView {
+  mode: string;
+  defaultCurriculum: string | null;
+  allowSchoolOverrides: boolean;
+  allowManualOverrides: boolean;
+  unmappedLearnerBehavior: string;
+  source: "configured" | "platform_default";
+}
+
+/**
+ * Resolve the effective district curriculum policy from the tenant `settings`
+ * jsonb — a configured override (`settings.curriculumPolicy`) or the real
+ * platform default (location-based resolution). Shared by the settings console
+ * and the curriculum console so both read the exact same shape + defaults.
+ */
+export function resolveCurriculumPolicy(tenantSettings: Json | null | undefined): CurriculumPolicyView {
+  const settings: Json = (tenantSettings as Json) ?? {};
+  const cp = (settings.curriculumPolicy as Json) ?? null;
+  return cp
+    ? {
+        mode: asString(cp.mode) ?? "location_based",
+        defaultCurriculum: asString(cp.defaultCurriculumId) ?? asString(cp.defaultCurriculum),
+        allowSchoolOverrides: asBool(cp.allowSchoolOverrides, true),
+        allowManualOverrides: asBool(cp.allowManualOverrides, true),
+        unmappedLearnerBehavior: asString(cp.unmappedLearnerBehavior) ?? "manual_review",
+        source: "configured",
+      }
+    : {
+        mode: "location_based",
+        defaultCurriculum: null,
+        allowSchoolOverrides: true,
+        allowManualOverrides: true,
+        unmappedLearnerBehavior: "manual_review",
+        source: "platform_default",
+      };
+}
+
 const NOTIFICATION_CATEGORIES: Array<{ key: string; label: string; default: boolean }> = [
   { key: "emailNotifications", label: "Email notifications", default: true },
   { key: "invitationEmails", label: "Invitation emails", default: true },
@@ -124,14 +161,7 @@ export interface DistrictSettingsView {
     displayName: string;
     status: string;
   };
-  curriculumPolicy: {
-    mode: string;
-    defaultCurriculum: string | null;
-    allowSchoolOverrides: boolean;
-    allowManualOverrides: boolean;
-    unmappedLearnerBehavior: string;
-    source: "configured" | "platform_default";
-  };
+  curriculumPolicy: CurriculumPolicyView;
   notifications: Array<{ key: string; label: string; enabled: boolean; source: "configured" | "default" }>;
   sso: { enabled: boolean; provider: string | null; status: string };
   brandingSummary: { displayName: string | null; primaryColor: string | null; hasLogo: boolean; source: "custom" | "default" };
@@ -171,25 +201,9 @@ export function buildDistrictSettings(input: DistrictSettingsInput): DistrictSet
   const status = asString(tenant?.status) ?? "active";
 
   // --- Curriculum policy: configured override (settings.curriculumPolicy) or the
-  //     real platform default (location-based resolution → platform default). ---
-  const cp = (settings.curriculumPolicy as Json) ?? null;
-  const curriculumPolicy: DistrictSettingsView["curriculumPolicy"] = cp
-    ? {
-        mode: asString(cp.mode) ?? "location_based",
-        defaultCurriculum: asString(cp.defaultCurriculumId) ?? asString(cp.defaultCurriculum),
-        allowSchoolOverrides: asBool(cp.allowSchoolOverrides, true),
-        allowManualOverrides: asBool(cp.allowManualOverrides, true),
-        unmappedLearnerBehavior: asString(cp.unmappedLearnerBehavior) ?? "manual_review",
-        source: "configured",
-      }
-    : {
-        mode: "location_based",
-        defaultCurriculum: null,
-        allowSchoolOverrides: true,
-        allowManualOverrides: true,
-        unmappedLearnerBehavior: "manual_review",
-        source: "platform_default",
-      };
+  //     real platform default (location-based resolution → platform default).
+  //     Shared with the curriculum console via resolveCurriculumPolicy. ---
+  const curriculumPolicy = resolveCurriculumPolicy(settings);
 
   // --- Notifications: effective state per known category. ---
   const notifications = NOTIFICATION_CATEGORIES.map((c) => {

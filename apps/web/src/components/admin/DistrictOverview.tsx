@@ -122,11 +122,14 @@ export function DistrictOverview({ districtId }: { districtId: string | null }) 
   const setupDone = setupReal.filter((s) => s.done).length;
   const setupPct = Math.round((setupDone / setupReal.length) * 100);
 
+  // Every KPI card is a real click-through to the tenant-scoped page that
+  // backs the figure (DoD §26): schools → schools list, learners → learners
+  // list, pilots/entitlement → usage & limits, compliance → the IEP console.
   const kpis = [
-    { label: t("kpi.schools"), value: fmt(d.schools.total), sub: d.schools.delta30d > 0 ? `+${fmt(d.schools.delta30d)}` : null },
-    { label: t("kpi.learners"), value: fmt(d.learners.total), sub: d.learners.delta30d > 0 ? `+${fmt(d.learners.delta30d)}` : null },
-    { label: t("kpi.pilots"), value: fmt(d.pilots.activeTotal), sub: d.pilots.delta30d > 0 ? `+${fmt(d.pilots.delta30d)}` : null },
-    { label: t("kpi.compliance"), value: `${d.compliance.score}%`, sub: d.compliance.band },
+    { label: t("kpi.schools"), value: fmt(d.schools.total), sub: d.schools.delta30d > 0 ? `+${fmt(d.schools.delta30d)}` : null, href: "/admin/district/schools" },
+    { label: t("kpi.learners"), value: fmt(d.learners.total), sub: d.learners.delta30d > 0 ? `+${fmt(d.learners.delta30d)}` : null, href: "/admin/district/learners" },
+    { label: t("kpi.pilots"), value: fmt(d.pilots.activeTotal), sub: d.pilots.delta30d > 0 ? `+${fmt(d.pilots.delta30d)}` : null, href: "/admin/district/usage" },
+    { label: t("kpi.compliance"), value: `${d.compliance.score}%`, sub: d.compliance.band, href: "/admin/district/iep" },
   ];
 
   return (
@@ -135,11 +138,16 @@ export function DistrictOverview({ districtId }: { districtId: string | null }) 
 
       <div className="mb-5 grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
         {kpis.map((k, i) => (
-          <div key={k.label} className="rounded-[16px] border border-default bg-card p-[18px]">
+          <Link
+            key={k.label}
+            href={k.href}
+            aria-label={`${k.label}: ${k.value}`}
+            className="rounded-[16px] border border-default bg-card p-[18px] transition-colors hover:border-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
             <div className="text-xs font-extrabold text-muted">{k.label}</div>
             <div className={cn("mt-1 font-heading text-[26px] font-bold", KPI_COLOR[i])}>{k.value}</div>
             {k.sub && <div className="text-[11.5px] font-bold text-emerald-600">{k.sub}</div>}
-          </div>
+          </Link>
         ))}
       </div>
 

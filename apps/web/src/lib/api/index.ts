@@ -1497,6 +1497,259 @@ export const getDistrictUsage = () =>
     identityBackendUnavailable,
   );
 
+// ---------- Unified invitations console (identity-svc /api/district/invitations) ----------
+/**
+ * One row in the unified invitation pipeline. Every invite type — district
+ * admin, school admin, teacher/therapist/caregiver (staff) and parent/guardian
+ * — is aggregated from the single `district_admin_invites` table. `status` is
+ * derived server-side (never stored). `roleFamily` groups the raw role for
+ * labelling + the resend email template.
+ */
+export type InvitationStatus = "pending" | "accepted" | "revoked" | "expired";
+export type InvitationRoleFamily = "admin" | "staff" | "parent";
+export interface DistrictInvitationRow {
+  id: string;
+  email: string;
+  name: string;
+  role: string;
+  roleFamily: InvitationRoleFamily;
+  schoolId: string | null;
+  schoolName: string | null;
+  invitedByName: string | null;
+  status: InvitationStatus;
+  createdAt: string;
+  expiresAt: string | null;
+  acceptedAt: string | null;
+  revokedAt: string | null;
+}
+export interface DistrictInvitationsPage {
+  invitations: DistrictInvitationRow[];
+  total: number;
+  page: number;
+  pageSize: number;
+  counts: { pending: number; accepted: number; revoked: number; expired: number; total: number };
+}
+
+export const listDistrictInvitations = (
+  params: { status?: InvitationStatus; role?: string; search?: string; page?: number; pageSize?: number } = {},
+) =>
+  viaService<DistrictInvitationsPage, DistrictInvitationsPage>(
+    "identity",
+    `/api/district/invitations${districtQs(params)}`,
+    (w) => ({
+      invitations: Array.isArray(w?.invitations) ? w.invitations : [],
+      total: Number(w?.total ?? 0),
+      page: Number(w?.page ?? 1),
+      pageSize: Number(w?.pageSize ?? 25),
+      counts: w?.counts ?? { pending: 0, accepted: 0, revoked: 0, expired: 0, total: 0 },
+    }),
+    () => ok<DistrictInvitationsPage>({
+      invitations: [],
+      total: 0,
+      page: 1,
+      pageSize: 25,
+      counts: { pending: 0, accepted: 0, revoked: 0, expired: 0, total: 0 },
+    }),
+  );
+
+export const resendDistrictInvitation = (id: string) =>
+  viaServiceWrite<{ success?: boolean; emailed?: boolean; expiresAt?: string }, { success: boolean; emailed: boolean }>(
+    "identity",
+    `/api/district/invitations/${encodeURIComponent(id)}/resend`,
+    { method: "POST", body: {} },
+    (w) => ({ success: Boolean(w?.success), emailed: Boolean(w?.emailed) }),
+    identityBackendUnavailable,
+  );
+
+export const revokeDistrictInvitation = (id: string) =>
+  viaServiceWrite<{ success?: boolean; alreadyRevoked?: boolean }, { success: boolean; alreadyRevoked: boolean }>(
+    "identity",
+    `/api/district/invitations/${encodeURIComponent(id)}/revoke`,
+    { method: "POST", body: {} },
+    (w) => ({ success: Boolean(w?.success), alreadyRevoked: Boolean(w?.alreadyRevoked) }),
+    identityBackendUnavailable,
+  );
+
+// ---------- District curriculum console (identity-svc /api/district/curriculum) ----------
+export interface CurriculumPolicy {
+  mode: string;
+  defaultCurriculum: string | null;
+  allowSchoolOverrides: boolean;
+  allowManualOverrides: boolean;
+  unmappedLearnerBehavior: string;
+  source: "configured" | "platform_default";
+}
+export interface DistrictCurriculum {
+  policy: CurriculumPolicy;
+  summary: {
+    totalLearners: number;
+    mapped: number;
+    unmapped: number;
+    manualOverrides: number;
+    mappedPct: number;
+  };
+  distribution: Array<{ framework: string; learners: number }>;
+  sources: Array<{ source: string; learners: number }>;
+  bySchool: Array<{ schoolId: string | null; schoolName: string | null; mapped: number; unmapped: number }>;
+}
+export interface CurriculumUnmappedLearner {
+  id: string;
+  name: string;
+  gradeLevel: string | null;
+  schoolName: string | null;
+  jurisdiction: string | null;
+}
+export interface CurriculumLocationPreview {
+  curriculumFramework: string;
+  standards: string;
+  state: string | null;
+  region: string | null;
+  districtName: string | null;
+  source: string;
+}
+
+export const getDistrictCurriculum = () =>
+  viaService<DistrictCurriculum, DistrictCurriculum>(
+    "identity",
+    `/api/district/curriculum`,
+    (w) => w,
+    identityBackendUnavailable,
+  );
+
+export const listDistrictCurriculumUnmapped = (
+  params: { page?: number; pageSize?: number; search?: string } = {},
+) =>
+  viaService<Paged<CurriculumUnmappedLearner>, Paged<CurriculumUnmappedLearner>>(
+    "identity",
+    `/api/district/curriculum/unmapped${districtQs(params)}`,
+    (w: any) => ({
+      items: Array.isArray(w?.learners) ? w.learners : [],
+      total: Number(w?.total ?? 0),
+      page: Number(w?.page ?? 1),
+      pageSize: Number(w?.pageSize ?? 25),
+    }),
+    () => ok<Paged<CurriculumUnmappedLearner>>({ items: [], total: 0, page: 1, pageSize: 25 }),
+  );
+
+export const previewCurriculumLocation = (zipCode?: string, country?: string) =>
+  viaService<CurriculumLocationPreview, CurriculumLocationPreview>(
+    "identity",
+    `/api/district/curriculum/location-preview${districtQs({ zipCode, country })}`,
+    (w) => w,
+    identityBackendUnavailable,
+  );
+
+export const updateDistrictCurriculumPolicy = (patch: {
+  mode?: string;
+  defaultCurriculum?: string | null;
+  allowSchoolOverrides?: boolean;
+  allowManualOverrides?: boolean;
+  unmappedLearnerBehavior?: string;
+}) =>
+  viaServiceWrite<{ success?: boolean; policy?: CurriculumPolicy }, { success: boolean; policy: CurriculumPolicy | null }>(
+    "identity",
+    `/api/district/curriculum/policy`,
+    { method: "PUT", body: patch },
+    (w) => ({ success: Boolean(w?.success), policy: w?.policy ?? null }),
+    identityBackendUnavailable,
+  );
+
+// ---------- District provisioning console (identity-svc /api/district/provisioning) ----------
+export interface ProvisioningSeats {
+  source: "seat_pool" | "subscription";
+  total: number;
+  allocated: number;
+  used: number;
+  remaining: number | null;
+  hardCap: number | null;
+  hardBlock: boolean;
+  utilizationPct: number;
+}
+export interface ProvisioningSummary {
+  seats: ProvisioningSeats;
+  pendingSeatRequests: number;
+  totalBatches: number;
+  lastBatchAt: string | null;
+}
+export type ProvisioningBatchType = "schools_import" | "teachers_import" | "learners_provision";
+export interface ProvisioningBatchSummary {
+  id: string;
+  type: ProvisioningBatchType;
+  status: "completed" | "partial" | "failed";
+  totalRows: number;
+  successRows: number;
+  errorRows: number;
+  seatBlocked: number;
+  createdByName: string | null;
+  createdAt: string;
+}
+export interface ProvisioningBatchIssue {
+  rowNumber: number;
+  field: string | null;
+  level: "error" | "warning";
+  code: string;
+  message: string;
+}
+export interface ProvisioningBatchDetail {
+  batch: ProvisioningBatchSummary;
+  rows: ProvisioningBatchIssue[];
+}
+
+export const getProvisioningSummary = () =>
+  viaService<ProvisioningSummary, ProvisioningSummary>(
+    "identity",
+    `/api/district/provisioning/summary`,
+    (w) => w,
+    identityBackendUnavailable,
+  );
+
+export const listProvisioningBatches = (
+  params: { type?: string; status?: string; page?: number; pageSize?: number } = {},
+) =>
+  viaService<
+    { batches: ProvisioningBatchSummary[]; total: number; page: number; pageSize: number },
+    Paged<ProvisioningBatchSummary>
+  >(
+    "identity",
+    `/api/district/provisioning/batches${districtQs(params)}`,
+    (w: any) => ({
+      items: Array.isArray(w?.batches) ? w.batches : [],
+      total: Number(w?.total ?? 0),
+      page: Number(w?.page ?? 1),
+      pageSize: Number(w?.pageSize ?? 25),
+    }),
+    () => ok<Paged<ProvisioningBatchSummary>>({ items: [], total: 0, page: 1, pageSize: 25 }),
+  );
+
+export const getProvisioningBatch = (id: string) =>
+  viaService<ProvisioningBatchDetail, ProvisioningBatchDetail>(
+    "identity",
+    `/api/district/provisioning/batches/${encodeURIComponent(id)}`,
+    (w) => w,
+    identityBackendUnavailable,
+  );
+
+/**
+ * Record a provisioning run outcome so it appears in the hub history. Called
+ * best-effort by the CSV import + learner-provision flows after a successful
+ * run; a failure here never implies the underlying run failed.
+ */
+export const recordProvisioningBatch = (input: {
+  type: ProvisioningBatchType;
+  totalRows: number;
+  successRows: number;
+  errorRows: number;
+  seatBlocked?: number;
+  rows?: ProvisioningBatchIssue[];
+}) =>
+  viaServiceWrite<{ success?: boolean; batchId?: string; status?: string }, { success: boolean; batchId: string | null }>(
+    "identity",
+    `/api/district/provisioning/batches`,
+    { method: "POST", body: input },
+    (w) => ({ success: Boolean(w?.success), batchId: w?.batchId ?? null }),
+    identityBackendUnavailable,
+  );
+
 /**
  * District settings — the structured, section-per-concern view the settings
  * console renders. The backend (`GET /api/district/settings`) aggregates the

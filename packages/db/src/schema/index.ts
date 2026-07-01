@@ -39,6 +39,7 @@ export * from "./integrations.js";
 export * from "./admin.js";
 export * from "./district.js";
 export * from "./districts.js";
+export * from "./provisioning.js";
 export * from "./tenant-service.js";
 export * from "./parent.js";
 export * from "./comms.js";

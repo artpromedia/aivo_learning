@@ -8,19 +8,19 @@
       "locales": {
         "es": {
           "present": true,
-          "fallbackKeys": 279,
+          "fallbackKeys": 280,
           "englishSeeded": false,
           "classification": "partially localized"
         },
         "fr": {
           "present": true,
-          "fallbackKeys": 401,
+          "fallbackKeys": 404,
           "englishSeeded": false,
           "classification": "partially localized"
         },
         "de": {
           "present": true,
-          "fallbackKeys": 349,
+          "fallbackKeys": 351,
           "englishSeeded": false,
           "classification": "partially localized"
         },

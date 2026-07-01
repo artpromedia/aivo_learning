@@ -34,6 +34,9 @@ import { buildImpersonationDeps } from "./lib/impersonation-wiring.js";
 import { registerDistrictRoutes } from "./routes/district.js";
 import { registerPublicBrandingRoutes } from "./routes/branding-public.js";
 import { registerDistrictAdminRoutes } from "./routes/district-admins.js";
+import { registerDistrictInvitationRoutes } from "./routes/district-invitations.js";
+import { registerDistrictCurriculumRoutes } from "./routes/district-curriculum.js";
+import { registerDistrictProvisioningRoutes } from "./routes/district-provisioning.js";
 import { registerDistrictSchoolAssignmentRoutes } from "./routes/district-school-assignments.js";
 import { registerSchoolRoutes } from "./routes/school.js";
 import { registerRosteringRoutes } from "./routes/rostering.js";
@@ -334,6 +337,9 @@ export async function buildApp() {
   await registerDistrictRoutes(app);
   await registerPublicBrandingRoutes(app);
   await registerDistrictAdminRoutes(app);
+  await registerDistrictInvitationRoutes(app);
+  await registerDistrictCurriculumRoutes(app);
+  await registerDistrictProvisioningRoutes(app);
   await registerDistrictSchoolAssignmentRoutes(app);
   await registerSchoolRoutes(app);
   // Sprint 2 (district pilot): invite parents into the district tenant.

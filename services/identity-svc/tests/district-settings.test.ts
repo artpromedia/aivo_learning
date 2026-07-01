@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import {
   buildDistrictSettings,
   resolveOrgType,
+  resolveCurriculumPolicy,
   type DistrictSettingsInput,
 } from "../src/lib/district-settings.js";
 
@@ -194,4 +195,34 @@ test("a null tenant + null settings row yields safe defaults, not a crash", () =
   assert.equal(v.notifications.length, 5);
   assert.equal(v.features.length, 0);
   assert.equal(v.license.seatsTotal, null);
+});
+
+// ---------- curriculum policy (shared with the curriculum console) ----------
+
+test("resolveCurriculumPolicy returns the platform default when unconfigured", () => {
+  const p = resolveCurriculumPolicy(null);
+  assert.equal(p.source, "platform_default");
+  assert.equal(p.mode, "location_based");
+  assert.equal(p.defaultCurriculum, null);
+  assert.equal(p.allowSchoolOverrides, true);
+  assert.equal(p.allowManualOverrides, true);
+  assert.equal(p.unmappedLearnerBehavior, "manual_review");
+});
+
+test("resolveCurriculumPolicy reads a configured override from tenant settings", () => {
+  const p = resolveCurriculumPolicy({
+    curriculumPolicy: {
+      mode: "district_default",
+      defaultCurriculumId: "Common Core State Standards",
+      allowSchoolOverrides: false,
+      allowManualOverrides: false,
+      unmappedLearnerBehavior: "block",
+    },
+  });
+  assert.equal(p.source, "configured");
+  assert.equal(p.mode, "district_default");
+  assert.equal(p.defaultCurriculum, "Common Core State Standards");
+  assert.equal(p.allowSchoolOverrides, false);
+  assert.equal(p.allowManualOverrides, false);
+  assert.equal(p.unmappedLearnerBehavior, "block");
 });

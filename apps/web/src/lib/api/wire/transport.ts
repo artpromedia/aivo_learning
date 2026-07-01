@@ -98,8 +98,17 @@ export async function viaServiceWrite<W, T>(
     // instead of only seeing a generic SVC_<status> code.
     const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
     if (body && typeof body === "object") {
-      const code = body.locked === true ? "SUBSCRIPTION_REQUIRED" : `SVC_${res.status}`;
-      const message = typeof body.message === "string" ? body.message : undefined;
+      // Preserve structured server codes so callers can branch:
+      //   - subscription gate → SUBSCRIPTION_REQUIRED
+      //   - step-up gate      → STEP_UP_REQUIRED (with scope carried in details)
+      // otherwise fall back to the generic SVC_<status>.
+      const code =
+        body.locked === true
+          ? "SUBSCRIPTION_REQUIRED"
+          : body.code === "STEP_UP_REQUIRED"
+            ? "STEP_UP_REQUIRED"
+            : `SVC_${res.status}`;
+      const message = typeof body.message === "string" ? body.message : typeof body.error === "string" ? body.error : undefined;
       return serviceError<T>(svc, res.status, code, message, body);
     }
     return serviceError<T>(svc, res.status, `SVC_${res.status}`);

@@ -1,0 +1,442 @@
+/**
+ * Unified district invitation console (DoD §16, /admin/district/invitations).
+ *
+ * Every invite the district issues — DISTRICT_ADMIN, SCHOOL_ADMIN, TEACHER /
+ * THERAPIST / CAREGIVER (staff), and PARENT / guardian — lives in the single
+ * `district_admin_invites` table, discriminated by the `role` column. Before
+ * this route there was no place a district admin could SEE the full invite
+ * pipeline across those types, nor resend/revoke a pending invite from one
+ * screen. Per-type management stayed on the school-admins / staff / families
+ * pages; this aggregates them.
+ *
+ * Endpoints (all under /api/district/*, so the global onRequest hook in
+ * hooks/require-district-admin.ts already enforces DISTRICT_ADMIN|PLATFORM_ADMIN
+ * + injects req.tenantId — every query below is tenant-scoped):
+ *
+ *   GET    /api/district/invitations                 unified, filterable list + counts
+ *   POST   /api/district/invitations/:id/resend      rotate token + re-email (role-aware)
+ *   POST   /api/district/invitations/:id/revoke      revoke a pending invite
+ *
+ * RBAC: reads require DistrictRead, mutations require UserManage — the same
+ * permission the existing staff-invite revoke (district.ts) uses. Managing a
+ * *pending* invite (no account exists yet) is district-scoped, permission-gated
+ * and fully audited; step-up stays reserved for active-admin lifecycle actions
+ * (deactivate / reset-password in district-admins.ts). Every mutation is
+ * dual-logged to district_activity_log + admin_audit_log.
+ */
+import { FastifyInstance } from "fastify";
+import {
+  users,
+  schools,
+  districtAdminInvites,
+  tenants,
+  appendAudit,
+  adminAuditLog,
+  districtActivityLog,
+} from "@aivo/db";
+import { Permission } from "@aivo/security";
+import { eq, and, or, ilike, isNull, isNotNull, desc, sql, count, inArray } from "drizzle-orm";
+import crypto from "crypto";
+import { createLogger } from "@aivo/observability";
+import { delegatedAdminRbacV2Enabled, requestHasPermission } from "../lib/permissions.js";
+import {
+  getDistrictInvitationsSchema,
+  districtInvitationsResendSchema,
+  districtInvitationsRevokeSchema,
+} from "./schemas.js";
+
+const logger = createLogger("identity-svc.district-invitations");
+
+const INVITE_TTL_HOURS = 72;
+
+const ADMIN_FAMILY_ROLES = ["DISTRICT_ADMIN", "SCHOOL_ADMIN"] as const;
+const STAFF_FAMILY_ROLES = ["TEACHER", "THERAPIST", "CAREGIVER"] as const;
+const PARENT_FAMILY_ROLES = ["PARENT", "GUARDIAN"] as const;
+
+const IS_PROD = process.env.NODE_ENV === "production";
+function requireUrl(name: string, devDefault: string): string {
+  const v = process.env[name];
+  if (v) return v;
+  if (IS_PROD) throw new Error(`identity-svc: ${name} must be set in production`);
+  return devDefault;
+}
+const COMMS_SVC_URL = requireUrl("COMMS_SVC_URL", "http://localhost:3003");
+
+function hashInviteToken(raw: string): string {
+  return crypto.createHash("sha256").update(raw).digest("hex");
+}
+
+/** Derived lifecycle status for an invite row (never stored — always computed). */
+type InviteStatus = "pending" | "accepted" | "revoked" | "expired";
+function inviteStatus(row: {
+  acceptedAt: Date | null;
+  revokedAt: Date | null;
+  expiresAt: Date | null;
+}): InviteStatus {
+  if (row.acceptedAt) return "accepted";
+  if (row.revokedAt) return "revoked";
+  if (row.expiresAt && row.expiresAt.getTime() < Date.now()) return "expired";
+  return "pending";
+}
+
+/** Group a role into the family that picks its email template + label. */
+function roleFamily(role: string): "admin" | "staff" | "parent" {
+  const r = (role || "").toUpperCase();
+  if ((ADMIN_FAMILY_ROLES as readonly string[]).includes(r)) return "admin";
+  if ((PARENT_FAMILY_ROLES as readonly string[]).includes(r)) return "parent";
+  return "staff";
+}
+
+/** Re-email a rotated invite through the role-appropriate comms template. */
+async function emailInviteByRole(opts: {
+  role: string;
+  to: string;
+  name: string;
+  districtName?: string;
+  schoolName?: string;
+  inviteUrl: string;
+}): Promise<boolean> {
+  const family = roleFamily(opts.role);
+  const path =
+    family === "admin"
+      ? opts.role.toUpperCase() === "SCHOOL_ADMIN"
+        ? "/api/comms/internal/school-admin-invite"
+        : "/api/comms/internal/district-admin-invite"
+      : family === "parent"
+        ? "/api/comms/internal/parent-invite"
+        : "/api/comms/internal/teacher-invite";
+  const internalKey = process.env.INTERNAL_SERVICE_KEY || "";
+  try {
+    const r = await fetch(`${COMMS_SVC_URL}${path}`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-internal-key": internalKey },
+      body: JSON.stringify({
+        to: opts.to,
+        name: opts.name,
+        districtName: opts.districtName,
+        schoolName: opts.schoolName,
+        inviteUrl: opts.inviteUrl,
+      }),
+    });
+    return !!r && r.ok;
+  } catch (err) {
+    // Fail-soft: the invite row is already rotated/persisted; the admin can
+    // resend again. Report the delivery miss so the UI can flag it.
+    logger.warn("invite email enqueue failed", { err: String(err), role: opts.role });
+    return false;
+  }
+}
+
+function ensureDistrictPermission(req: any, reply: any, permission: Permission): boolean {
+  if (!delegatedAdminRbacV2Enabled() || requestHasPermission(req.user, permission)) {
+    return true;
+  }
+  reply.status(403).send({ error: "Forbidden" });
+  return false;
+}
+
+async function logBoth(
+  db: any,
+  opts: {
+    tenantId: string;
+    action: string;
+    actor: any;
+    resourceId: string;
+    details?: any;
+    ip?: string;
+    ua?: string;
+  },
+) {
+  await appendAudit(db, "district_activity_log", districtActivityLog, {
+    tenantId: opts.tenantId,
+    action: opts.action,
+    actorId: opts.actor.sub,
+    actorName: opts.actor.name || opts.actor.email,
+    onBehalfOfId: null,
+    resourceType: "district_admin_invite",
+    resourceId: opts.resourceId,
+    details: opts.details ?? null,
+  });
+  await appendAudit(db, "admin_audit_log", adminAuditLog, {
+    tenantId: opts.tenantId,
+    action: opts.action,
+    actorId: opts.actor.sub,
+    actorEmail: opts.actor.email,
+    actorRole: opts.actor.role,
+    onBehalfOfId: null,
+    resourceType: "district_admin_invite",
+    resourceId: opts.resourceId,
+    details: opts.details ?? null,
+    ipAddress: opts.ip ?? null,
+    userAgent: opts.ua ?? null,
+  });
+}
+
+export async function registerDistrictInvitationRoutes(app: FastifyInstance) {
+  const db = (app as any).db;
+
+  // --- UNIFIED LIST ------------------------------------------------
+  app.get(
+    "/api/district/invitations",
+    { schema: getDistrictInvitationsSchema },
+    async (req: any, reply: any) => {
+      if (!ensureDistrictPermission(req, reply, Permission.DistrictRead)) return;
+      const tid = req.tenantId;
+      const {
+        status: statusFilter,
+        role: roleFilter,
+        search,
+        page: pageStr,
+        pageSize: pageSizeStr,
+      } = (req.query || {}) as {
+        status?: string;
+        role?: string;
+        search?: string;
+        page?: string;
+        pageSize?: string;
+      };
+      const page = Math.max(1, Number.parseInt(pageStr ?? "1", 10) || 1);
+      const pageSize = Math.min(100, Math.max(1, Number.parseInt(pageSizeStr ?? "25", 10) || 25));
+
+      const conditions: any[] = [eq(districtAdminInvites.tenantId, tid)];
+      if (search) {
+        conditions.push(
+          or(
+            ilike(districtAdminInvites.email, `%${search}%`),
+            ilike(districtAdminInvites.name, `%${search}%`),
+          ),
+        );
+      }
+      if (roleFilter) {
+        conditions.push(eq(districtAdminInvites.role, roleFilter.toUpperCase()));
+      }
+      // Status is derived, so translate it into the right null/time predicates.
+      const now = new Date();
+      if (statusFilter === "accepted") {
+        conditions.push(isNotNull(districtAdminInvites.acceptedAt));
+      } else if (statusFilter === "revoked") {
+        conditions.push(isNull(districtAdminInvites.acceptedAt));
+        conditions.push(isNotNull(districtAdminInvites.revokedAt));
+      } else if (statusFilter === "expired") {
+        conditions.push(isNull(districtAdminInvites.acceptedAt));
+        conditions.push(isNull(districtAdminInvites.revokedAt));
+        conditions.push(sql`${districtAdminInvites.expiresAt} < ${now}`);
+      } else if (statusFilter === "pending") {
+        conditions.push(isNull(districtAdminInvites.acceptedAt));
+        conditions.push(isNull(districtAdminInvites.revokedAt));
+        conditions.push(sql`${districtAdminInvites.expiresAt} >= ${now}`);
+      }
+      const where = and(...conditions);
+
+      const [totalRow] = await db
+        .select({ c: count() })
+        .from(districtAdminInvites)
+        .where(where);
+      const total = Number(totalRow?.c ?? 0);
+
+      const rows = await db
+        .select({
+          id: districtAdminInvites.id,
+          email: districtAdminInvites.email,
+          name: districtAdminInvites.name,
+          role: districtAdminInvites.role,
+          schoolId: districtAdminInvites.schoolId,
+          invitedBy: districtAdminInvites.invitedBy,
+          acceptedAt: districtAdminInvites.acceptedAt,
+          revokedAt: districtAdminInvites.revokedAt,
+          expiresAt: districtAdminInvites.expiresAt,
+          createdAt: districtAdminInvites.createdAt,
+        })
+        .from(districtAdminInvites)
+        .where(where)
+        .orderBy(desc(districtAdminInvites.createdAt))
+        .limit(pageSize)
+        .offset((page - 1) * pageSize);
+
+      // Resolve school + inviter names in bulk (no N+1).
+      const schoolIds = new Set<string>();
+      const inviterIds = new Set<string>();
+      for (const r of rows) {
+        if (r.schoolId) schoolIds.add(r.schoolId);
+        if (r.invitedBy) inviterIds.add(r.invitedBy);
+      }
+      const schoolNameById = new Map<string, string>();
+      if (schoolIds.size > 0) {
+        const sr = await db
+          .select({ id: schools.id, name: schools.name })
+          .from(schools)
+          .where(and(eq(schools.tenantId, tid), inArray(schools.id, Array.from(schoolIds))));
+        for (const s of sr) schoolNameById.set(s.id, s.name);
+      }
+      const inviterNameById = new Map<string, string>();
+      if (inviterIds.size > 0) {
+        const ir = await db
+          .select({ id: users.id, name: users.name, email: users.email })
+          .from(users)
+          .where(inArray(users.id, Array.from(inviterIds)));
+        for (const u of ir) inviterNameById.set(u.id, u.name || u.email);
+      }
+
+      // Status breakdown across the WHOLE tenant (not just the current page/
+      // filter) so the summary cards are stable while the table is filtered.
+      const breakdownRows = await db
+        .select({
+          acceptedAt: districtAdminInvites.acceptedAt,
+          revokedAt: districtAdminInvites.revokedAt,
+          expiresAt: districtAdminInvites.expiresAt,
+        })
+        .from(districtAdminInvites)
+        .where(eq(districtAdminInvites.tenantId, tid));
+      const counts = { pending: 0, accepted: 0, revoked: 0, expired: 0, total: breakdownRows.length };
+      for (const b of breakdownRows) counts[inviteStatus(b)] += 1;
+
+      // Sensitive-read audit (Inc 39a) — the list exposes recipient email +
+      // name across every invite type. Counts only, no per-row copy.
+      try {
+        await appendAudit(db, "admin_audit_log", adminAuditLog, {
+          tenantId: tid,
+          action: "district_invitations_view",
+          actorId: req.user.sub,
+          actorEmail: req.user.email,
+          actorRole: req.user.role,
+          onBehalfOfId: null,
+          resourceType: "district",
+          resourceId: tid,
+          details: { returned: rows.length, total, statusFilter: statusFilter ?? null, roleFilter: roleFilter ?? null },
+          ipAddress: req.ip ?? null,
+          userAgent: (req.headers["user-agent"] as string) ?? null,
+        });
+      } catch (err) {
+        req.log?.warn?.({ err: String(err) }, "district invitations view audit append failed");
+      }
+
+      return {
+        invitations: rows.map((r: any) => ({
+          id: r.id,
+          email: r.email,
+          name: r.name,
+          role: r.role,
+          roleFamily: roleFamily(r.role),
+          schoolId: r.schoolId ?? null,
+          schoolName: r.schoolId ? (schoolNameById.get(r.schoolId) ?? null) : null,
+          invitedByName: r.invitedBy ? (inviterNameById.get(r.invitedBy) ?? null) : null,
+          status: inviteStatus(r),
+          createdAt: r.createdAt,
+          expiresAt: r.expiresAt,
+          acceptedAt: r.acceptedAt,
+          revokedAt: r.revokedAt,
+        })),
+        total,
+        page,
+        pageSize,
+        counts,
+      };
+    },
+  );
+
+  // --- RESEND ------------------------------------------------------
+  app.post(
+    "/api/district/invitations/:id/resend",
+    { schema: districtInvitationsResendSchema },
+    async (req: any, reply: any) => {
+      if (!ensureDistrictPermission(req, reply, Permission.UserManage)) return;
+      const tid = req.tenantId;
+      const { id } = req.params as { id: string };
+
+      const [invite] = await db
+        .select()
+        .from(districtAdminInvites)
+        .where(and(eq(districtAdminInvites.id, id), eq(districtAdminInvites.tenantId, tid)))
+        .limit(1);
+      if (!invite) return reply.status(404).send({ error: "Invite not found" });
+      if (invite.acceptedAt)
+        return reply.status(400).send({ error: "This invitation was already accepted." });
+      if (invite.revokedAt)
+        return reply.status(400).send({ error: "This invitation was revoked. Issue a new one instead." });
+
+      // Rotate the token so the previous email link is dead, and extend the TTL.
+      const rawToken = crypto.randomBytes(32).toString("base64url");
+      const tokenHash = hashInviteToken(rawToken);
+      const expiresAt = new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
+      await db
+        .update(districtAdminInvites)
+        .set({ tokenHash, expiresAt })
+        .where(eq(districtAdminInvites.id, id));
+
+      const [tenant] = await db
+        .select({ name: tenants.name })
+        .from(tenants)
+        .where(eq(tenants.id, tid))
+        .limit(1);
+      let schoolName: string | undefined;
+      if (invite.schoolId) {
+        const [school] = await db
+          .select({ name: schools.name })
+          .from(schools)
+          .where(and(eq(schools.id, invite.schoolId), eq(schools.tenantId, tid)))
+          .limit(1);
+        schoolName = school?.name;
+      }
+
+      const inviteUrl = `${process.env.WEB_BASE_URL || "https://app.aivolearning.com"}/accept-invite?token=${rawToken}`;
+      const emailed = await emailInviteByRole({
+        role: invite.role,
+        to: invite.email,
+        name: invite.name,
+        districtName: tenant?.name,
+        schoolName,
+        inviteUrl,
+      });
+
+      await logBoth(db, {
+        tenantId: tid,
+        action: "district.invitation_resent",
+        actor: req.user,
+        resourceId: id,
+        details: { email: invite.email, role: invite.role, emailed },
+        ip: req.ip,
+        ua: req.headers["user-agent"],
+      });
+
+      return { success: true, expiresAt, emailed };
+    },
+  );
+
+  // --- REVOKE ------------------------------------------------------
+  app.post(
+    "/api/district/invitations/:id/revoke",
+    { schema: districtInvitationsRevokeSchema },
+    async (req: any, reply: any) => {
+      if (!ensureDistrictPermission(req, reply, Permission.UserManage)) return;
+      const tid = req.tenantId;
+      const { id } = req.params as { id: string };
+
+      const [invite] = await db
+        .select()
+        .from(districtAdminInvites)
+        .where(and(eq(districtAdminInvites.id, id), eq(districtAdminInvites.tenantId, tid)))
+        .limit(1);
+      if (!invite) return reply.status(404).send({ error: "Invite not found" });
+      if (invite.acceptedAt)
+        return reply.status(400).send({ error: "Cannot revoke an accepted invitation." });
+      if (invite.revokedAt) return { success: true, alreadyRevoked: true };
+
+      await db
+        .update(districtAdminInvites)
+        .set({ revokedAt: new Date() })
+        .where(eq(districtAdminInvites.id, id));
+
+      await logBoth(db, {
+        tenantId: tid,
+        action: "district.invitation_revoked",
+        actor: req.user,
+        resourceId: id,
+        details: { email: invite.email, role: invite.role, schoolId: invite.schoolId ?? null },
+        ip: req.ip,
+        ua: req.headers["user-agent"],
+      });
+
+      return { success: true };
+    },
+  );
+}
