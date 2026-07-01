@@ -40,11 +40,19 @@ export function AcceptInvite({ onAccept, onCancel }: { onAccept: (role: Role, le
   React.useEffect(() => { if (idx >= invites.length) setIdx(0); }, [invites.length, idx]);
 
   const accepting = React.useRef(false);
+  const [acceptErr, setAcceptErr] = React.useState<string | null>(null);
   const onAcceptPress = async () => {
     if (!v || accepting.current) return;
     accepting.current = true;
-    await api.acceptInvite();
+    setAcceptErr(null);
+    // Inspect the Result — a failed accept (expired invite, family-svc error)
+    // must NOT hand the user into the learner flow as if they joined the team.
+    const res = await api.acceptInvite();
     accepting.current = false;
+    if (res.status !== "success") {
+      setAcceptErr("We couldn't accept this invitation. It may have expired — please ask for a new one.");
+      return;
+    }
     onAccept(v.role, { id: v.learnerId, name: `Learner ${v.learnerId.slice(0, 6)}` });
   };
 
@@ -98,6 +106,7 @@ export function AcceptInvite({ onAccept, onCancel }: { onAccept: (role: Role, le
               </View>
             </View>
 
+            {acceptErr && <Text style={s.acceptErr}>{acceptErr}</Text>}
             <Pressable onPress={onAcceptPress} accessibilityRole="button" style={[s.cta, shadowPurple(10)]}>
               <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
                 <Text style={s.ctaText}>Accept &amp; provide assessment</Text>
@@ -151,6 +160,7 @@ const s = StyleSheet.create({
   ctaText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16.5 },
   decline: { alignItems: "center", padding: 14 },
   declineText: { fontWeight: "800", fontSize: 14, color: C.slateMuted },
+  acceptErr: { color: "#DC2626", fontSize: 13, textAlign: "center", marginBottom: 8 },
   note: { flexDirection: "row", gap: 9, marginTop: 6, paddingTop: 14, borderTopWidth: 1, borderTopColor: C.slateBorderSoft },
   noteText: { flex: 1, fontSize: 12, color: C.slateMuted, lineHeight: 17 },
   tab: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.pill, backgroundColor: "#fff", borderWidth: 1, borderColor: C.slateBorder },

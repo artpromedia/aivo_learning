@@ -7,7 +7,7 @@ import { and, asc, desc, eq, ilike, or } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
-import { assertCanReadLearner } from "../../core/scope";
+import { assertCanReadLearner, filterReadableLearners } from "../../core/scope";
 import { appendAudit } from "../../core/audit";
 import { publish } from "../../events/bus";
 import { EVENTS } from "../../events/types";
@@ -114,8 +114,15 @@ export async function listGoalBank(db: Db, actor: Actor, query?: string): Promis
  * and events + audit fire. Idempotent per actor.
  */
 export async function agreeProposal(db: Db, actor: Actor, learnerId: string, proposalId: string): Promise<{ agreed: number; needed: number; status: string; applied: boolean }> {
+  // Relationship scope: an actor can only vote on an IEP for a learner they may
+  // read. Without this any iep:write staff (teacher/therapist) could vote on
+  // any learner's proposal and drive it past the N-of-M auto-apply threshold.
+  if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   const [proposal] = await db.select().from(s.iepProposals).where(and(eq(s.iepProposals.tenantId, actor.tenantId), eq(s.iepProposals.id, proposalId)));
   if (!proposal) throw new Error("proposal_not_found");
+  // The proposal must belong to the learner in the path — a mismatch means the
+  // caller is trying to vote cross-learner via a guessed proposalId.
+  if (proposal.learnerId !== learnerId) throw new Error("forbidden");
 
   const personId = actor.id;
   const existing = await db.select().from(s.iepProposalVotes).where(and(eq(s.iepProposalVotes.proposalId, proposalId), eq(s.iepProposalVotes.personId, personId)));
@@ -354,7 +361,11 @@ export async function captureSignature(
  */
 export async function promoteToActive(db: Db, actor: Actor, learnerId: string, profileId?: string) {
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
-  const all = await db.select().from(s.iepProfiles).where(and(eq(s.iepProfiles.tenantId, actor.tenantId), eq(s.iepProfiles.learnerId, learnerId)));
+  // Order by updatedAt desc so, when no explicit profileId is supplied, the
+  // NEWEST draft is promoted — matching the Living-IEP read precedence and the
+  // draft the UI actually shows. An unordered find() could otherwise activate a
+  // stale/older draft than the one on screen.
+  const all = await db.select().from(s.iepProfiles).where(and(eq(s.iepProfiles.tenantId, actor.tenantId), eq(s.iepProfiles.learnerId, learnerId))).orderBy(desc(s.iepProfiles.updatedAt));
   const target = profileId ? all.find((p) => p.id === profileId) : all.find((p) => p.status === "draft");
   if (!target) throw new Error("draft_not_found");
   if (target.status === "active") return { profileId: target.id, status: "active" as const, alreadyActive: true };
@@ -437,9 +448,15 @@ export async function createIep(db: Db, actor: Actor, input: CreateIepInput) {
   return { profileId: profile.id, learnerId: input.learnerId, status: "draft" as const };
 }
 
-/** Staff-visible roster for the wizard's "select learner" step: learners in the tenant + whether an IEP exists. */
+/**
+ * Staff-visible roster for the wizard's "select learner" step: learners in the
+ * tenant + whether an IEP exists. Scoped to what the actor may read — admins
+ * see the whole tenant; a teacher/therapist sees only their caseload, so
+ * off-caseload staff cannot enumerate every learner id + IEP-status flag.
+ */
 export async function listAuthorableLearners(db: Db, actor: Actor) {
-  const learnerRows = await db.select().from(s.learners).where(eq(s.learners.tenantId, actor.tenantId)).orderBy(asc(s.learners.firstName));
+  const allTenant = await db.select().from(s.learners).where(eq(s.learners.tenantId, actor.tenantId)).orderBy(asc(s.learners.firstName));
+  const learnerRows = await filterReadableLearners(db, actor, allTenant);
   const profiles = await db.select({ learnerId: s.iepProfiles.learnerId, status: s.iepProfiles.status }).from(s.iepProfiles).where(eq(s.iepProfiles.tenantId, actor.tenantId));
   const byLearner = new Map<string, string[]>();
   for (const p of profiles) { const arr = byLearner.get(p.learnerId) ?? []; arr.push(p.status); byLearner.set(p.learnerId, arr); }
@@ -512,7 +529,8 @@ export async function renderIepExport(db: Db, actor: Actor, learnerId: string): 
   return { html: renderIepHtml(iep), filename: `IEP-${iep.learnerName.replace(/\s+/g, "-")}.html` };
 }
 
-export async function generatePwn(db: Db, actor: Actor, learnerId: string): Promise<{ url: string }> {
+export async function generatePwn(db: Db, actor: Actor, learnerId: string): Promise<{ url: string; meetingId: string }> {
+  if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   const [profile] = await db.select().from(s.iepProfiles).where(and(eq(s.iepProfiles.tenantId, actor.tenantId), eq(s.iepProfiles.learnerId, learnerId)));
   if (!profile) throw new Error("iep_not_found");
   const fallback = `PRIOR WRITTEN NOTICE\n\nThe team proposes to amend the IEP based on recent progress-monitoring data. This notice describes the proposed action, the basis for the decision, and the parent's procedural safeguards. Effective ${fmtDate(new Date())}.`;
@@ -521,8 +539,30 @@ export async function generatePwn(db: Db, actor: Actor, learnerId: string): Prom
     prompt: `Draft a concise PWN body for a proposed IEP amendment for school year ${profile.schoolYear}.`,
     maxTokens: 400, fallback,
   });
-  const url = `pwn://iep/${profile.id}/${Date.now()}`;
-  await db.insert(s.iepMeetings).values({ tenantId: actor.tenantId, profileId: profile.id, title: "Prior Written Notice issued", detail: g.text.slice(0, 200), scheduledFor: new Date(), tagKind: "complete", pwnUrl: url });
-  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "generate_pwn", resource: "iep/pwn", subjectId: learnerId });
-  return { url };
+  // Persist the FULL notice (detail is a text column — never truncate legally
+  // required content), then point pwnUrl at the real, retrievable download
+  // route below. The old `pwn://` scheme was non-resolvable.
+  const [meeting] = await db
+    .insert(s.iepMeetings)
+    .values({ tenantId: actor.tenantId, profileId: profile.id, title: "Prior Written Notice issued", detail: g.text, scheduledFor: new Date(), tagKind: "complete", pwnUrl: "" })
+    .returning({ id: s.iepMeetings.id });
+  const url = `/api/iep/${learnerId}/pwn/${meeting.id}`;
+  await db.update(s.iepMeetings).set({ pwnUrl: url }).where(eq(s.iepMeetings.id, meeting.id));
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "generate_pwn", resource: `iep/pwn/${meeting.id}`, subjectId: learnerId });
+  return { url, meetingId: meeting.id };
+}
+
+/**
+ * Fetch a persisted PWN document for download. Relationship-scoped: only an
+ * actor who may read the learner can retrieve it, and the meeting must belong
+ * to one of that learner's IEP profiles in the caller's tenant.
+ */
+export async function getPwnDocument(db: Db, actor: Actor, learnerId: string, meetingId: string): Promise<{ title: string; body: string; issuedAt: Date } | null> {
+  if (!(await assertCanReadLearner(db, actor, learnerId))) return null;
+  const profileIds = (await db.select({ id: s.iepProfiles.id }).from(s.iepProfiles).where(and(eq(s.iepProfiles.tenantId, actor.tenantId), eq(s.iepProfiles.learnerId, learnerId)))).map((p) => p.id);
+  if (profileIds.length === 0) return null;
+  const [meeting] = await db.select().from(s.iepMeetings).where(and(eq(s.iepMeetings.id, meetingId), eq(s.iepMeetings.tenantId, actor.tenantId)));
+  if (!meeting || !profileIds.includes(meeting.profileId)) return null;
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "download_pwn", resource: `iep/pwn/${meetingId}`, subjectId: learnerId });
+  return { title: meeting.title, body: meeting.detail, issuedAt: meeting.scheduledFor };
 }

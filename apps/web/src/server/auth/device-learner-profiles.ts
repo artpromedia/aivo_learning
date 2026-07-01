@@ -12,7 +12,7 @@
  * server-rendered sign-in page. A Next.js `route.ts` may only export HTTP handlers + route config;
  * exporting these here keeps the route file valid.
  */
-import { and, inArray, isNotNull } from "drizzle-orm";
+import { and, inArray, isNotNull, or } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { type Db } from "@/server/db/client";
@@ -48,9 +48,12 @@ const initialsOf = (first: string, last: string) => `${first.slice(0, 1)}${last.
 export async function resolveDeviceProfilesFrom(db: Db, ids: string[]): Promise<{ profiles: DeviceLearnerProfile[]; liveIds: string[] }> {
   if (ids.length === 0) return { profiles: [], liveIds: [] };
   const rows = await db
-    .select({ id: learners.id, firstName: learners.firstName, lastName: learners.lastName, avatarColor: learners.avatarColor, pinHash: learners.pinHash })
+    .select({ id: learners.id, firstName: learners.firstName, lastName: learners.lastName, avatarColor: learners.avatarColor })
     .from(learners)
-    .where(and(inArray(learners.id, ids), isNotNull(learners.pinHash)));
+    // A learner has a PIN if EITHER store recorded one: the local pin_hash OR the
+    // store-agnostic stage_pin_set_at marker (set even when identity-svc holds
+    // the PIN and pin_hash is NULL) — so remote-PIN learners still appear.
+    .where(and(inArray(learners.id, ids), or(isNotNull(learners.pinHash), isNotNull(learners.stagePinSetAt))));
   const byId = new Map(rows.map((r) => [r.id, r]));
   const ordered = ids.map((id) => byId.get(id)).filter((r): r is NonNullable<typeof r> => !!r);
   return {

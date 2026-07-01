@@ -50,8 +50,10 @@ async function bootApp(): Promise<{
   app: FastifyInstance;
   as: (p: Principal) => void;
 }> {
-  // Force the in-memory store (no db) so tests don't touch Postgres.
-  const app = await buildApp({ skipAuth: true });
+  // Force the in-memory store (no db) so tests don't touch Postgres — an
+  // explicit null overrides any ambient DATABASE_URL (these tests pin the
+  // tenant-scope wiring, not persistence, and use non-uuid fixture ids).
+  const app = await buildApp({ skipAuth: true, db: null });
   let principal: Principal = { kind: "platform" };
   app.addHook("onRequest", async (req) => {
     (req as { enterpriseContext?: unknown }).enterpriseContext = contextFor(principal);

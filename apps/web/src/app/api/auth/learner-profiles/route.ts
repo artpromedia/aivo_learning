@@ -11,6 +11,7 @@
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { appendAudit } from "@/server/core/audit";
 import { guard, ok, fail, getActor } from "@/server/core/http";
 import { assertCanReadLearner } from "@/server/core/scope";
 import { parseJson } from "@/server/core/validate";
@@ -59,7 +60,7 @@ export async function POST(req: Request) {
     const db = await getDb();
     // Tenant-scoped existence check first (does not leak cross-tenant learners).
     const [learner] = await db
-      .select({ id: learners.id, pinHash: learners.pinHash })
+      .select({ id: learners.id, pinHash: learners.pinHash, stagePinSetAt: learners.stagePinSetAt })
       .from(learners)
       .where(and(eq(learners.id, parsed.data.learnerId), eq(learners.tenantId, actor.tenantId)))
       .limit(1);
@@ -68,10 +69,22 @@ export async function POST(req: Request) {
     if (!(await assertCanReadLearner(db, actor, learner.id))) {
       return fail("FORBIDDEN", "You cannot register this learner", 403);
     }
-    if (learner.pinHash == null) return fail("PIN_REQUIRED", "Set a stage PIN before registering the profile", 409);
+    // Store-agnostic: a PIN set in identity-svc leaves pin_hash NULL but sets
+    // stage_pin_set_at — accept either.
+    if (learner.pinHash == null && learner.stagePinSetAt == null) return fail("PIN_REQUIRED", "Set a stage PIN before registering the profile", 409);
 
     const existing = await readCookieIds();
     const next = existing.includes(learner.id) ? existing : [learner.id, ...existing].slice(0, MAX_PROFILES);
+    if (!existing.includes(learner.id)) {
+      await appendAudit(db, {
+        tenantId: actor.tenantId,
+        actorId: actor.id,
+        actorRole: actor.role,
+        action: "register_device_profile",
+        resource: "learner-profile",
+        subjectId: learner.id,
+      });
+    }
     const { profiles, liveIds } = await resolveDeviceProfilesFrom(db, next);
     const res = ok(profiles);
     writeProfilesCookie(res, liveIds);

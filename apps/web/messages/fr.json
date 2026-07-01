@@ -5111,7 +5111,8 @@
       "stageRevoked": "Accès supprimé",
       "subtitle": "Invitez les personnes qui soutiennent {learner}. Chacun ne voit que ce que vous autorisez.",
       "theirRole": "Son rôle",
-      "title": "Équipe d'accompagnement de {learner}"
+      "title": "Équipe d'accompagnement de {learner}",
+      "deliveryWarnMsg": "Invitation à {email} enregistrée, mais l'e-mail n'a pas pu être envoyé. Vous pouvez la renvoyer."
     },
     "seats": {
       "title": "Accès de l’équipe",

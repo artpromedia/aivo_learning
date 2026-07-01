@@ -21,8 +21,8 @@ export function TherapistGoals() {
   );
   return (
     <View>
-      <Text style={s.title}>Goals</Text>
-      <Text style={s.sub}>{client ? `IEP goals for ${client.name}` : "Therapy goals."}</Text>
+      <Text style={s.title}>{client ? `Therapy goals · ${client.name}` : "Therapy goals"}</Text>
+      <Text style={s.sub}>Track articulation and language goals; contribute to the IEP.</Text>
       <DataState<IEPGoal[]> r={r} isEmpty={(d) => !d || d.length === 0}>
         {(list) => <GoalList goals={list} />}
       </DataState>

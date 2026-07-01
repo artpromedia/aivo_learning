@@ -44,9 +44,12 @@ beforeAll(async () => {
   const { hashPin } = await import("../core/learner-pin");
   // Two PIN-enabled learners + one with NO pin (must be excluded from the registry).
   await db.insert(s.learners).values([
-    { id: "lp-ari", tenantId: T, firstName: "Ari", lastName: "Stone", grade: "Grade 2", guardianIds: ["lp-parent"], pinHash: await hashPin("1234") },
-    { id: "lp-bea", tenantId: T, firstName: "Bea", lastName: "Lopez", grade: "Grade 4", guardianIds: ["lp-parent"], pinHash: await hashPin("5678") },
+    { id: "lp-ari", tenantId: T, firstName: "Ari", lastName: "Stone", grade: "Grade 2", guardianIds: ["lp-parent"], pinHash: await hashPin("1234"), stagePinSetAt: new Date() },
+    { id: "lp-bea", tenantId: T, firstName: "Bea", lastName: "Lopez", grade: "Grade 4", guardianIds: ["lp-parent"], pinHash: await hashPin("5678"), stagePinSetAt: new Date() },
     { id: "lp-nopin", tenantId: T, firstName: "Cy", lastName: "Nunez", grade: "Grade 3", guardianIds: ["lp-parent"] },
+    // Remote-PIN topology: pin lives in identity-svc, so pin_hash is NULL but the
+    // store-agnostic stage_pin_set_at marker is set — must still be choosable.
+    { id: "lp-remote", tenantId: T, firstName: "Del", lastName: "Rio", grade: "Grade 5", guardianIds: ["lp-parent"], stagePinSetAt: new Date() },
   ]).onConflictDoNothing();
   // POST /api/auth/learner-profiles requires a verified guardian session (it's called from the
   // authenticated Create-PIN step) and scopes the learner to the caller — so authenticate as the
@@ -109,6 +112,16 @@ describe("F-07 — device learner-profile registry", () => {
     const { POST } = await import("../../app/api/auth/learner-profiles/route");
     const res = await POST(req({ learnerId: "does-not-exist" }));
     expect(res.status).toBe(404);
+  });
+
+  it("accepts a remote-PIN learner (pin_hash NULL but stage_pin_set_at set)", async () => {
+    jar = {};
+    const { GET, POST } = await import("../../app/api/auth/learner-profiles/route");
+    const res = await POST(req({ learnerId: "lp-remote" }));
+    expect(res.status).toBe(200);
+    threadSetCookie(res, "aivo_learner_profiles");
+    const list = (await json(await GET())).data as { id: string }[];
+    expect(list.map((p) => p.id)).toContain("lp-remote");
   });
 
   it("self-heals: a stored id that no longer resolves is pruned from the list", async () => {

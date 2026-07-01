@@ -8,8 +8,17 @@ import type { AivoRole } from "@/lib/auth";
 
 let dir: string;
 
+// One stable uuid per role: actor_user_id is a uuid column when the repos run
+// against real Postgres (DATABASE_URL set), so slug-style ids like "support-1"
+// would fail the DB snapshot path that the file-mode workflow also exercises.
+const roleIds = new Map<AivoRole, string>();
 function actor(role: AivoRole): svc.Actor {
-  return { userId: `${role.toLowerCase()}-1`, role, now: new Date().toISOString(), uuid: randomUUID() };
+  let id = roleIds.get(role);
+  if (!id) {
+    id = randomUUID();
+    roleIds.set(role, id);
+  }
+  return { userId: id, role, now: new Date().toISOString(), uuid: randomUUID() };
 }
 
 const draftInput = {

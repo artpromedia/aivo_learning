@@ -166,6 +166,11 @@ export function registerStaffSchoolImportRoutes(app: FastifyInstance, db: any): 
 
     let created = 0;
     let updated = 0;
+    // Collect the ids of rows that persisted so the district provisioning-batch
+    // history can reconcile the run against the DB (it verifies createdIds, not
+    // client counts). Includes both newly-inserted and updated schools — every
+    // one is a real, persisted `schools` row the reconcile can confirm.
+    const createdIds: string[] = [];
     for (const row of result.valid) {
       const [existing] = await db
         .select({ id: schools.id })
@@ -184,9 +189,11 @@ export function registerStaffSchoolImportRoutes(app: FastifyInstance, db: any): 
       if (existing) {
         await db.update(schools).set(values).where(eq(schools.id, existing.id));
         updated += 1;
+        createdIds.push(existing.id);
       } else {
-        await db.insert(schools).values({ tenantId, ...values });
+        const [ins] = await db.insert(schools).values({ tenantId, ...values }).returning({ id: schools.id });
         created += 1;
+        if (ins?.id) createdIds.push(ins.id);
       }
     }
 
@@ -200,7 +207,7 @@ export function registerStaffSchoolImportRoutes(app: FastifyInstance, db: any): 
       tenantId,
       details: { created, updated, totalValid: result.valid.length, errorRows: result.summary.errorRows },
     });
-    return { ok: true, created, updated, totalValid: result.valid.length, summary: result.summary };
+    return { ok: true, created, updated, totalValid: result.valid.length, createdIds, summary: result.summary };
   });
 
   // ── Teachers ──────────────────────────────────────────────────────────────

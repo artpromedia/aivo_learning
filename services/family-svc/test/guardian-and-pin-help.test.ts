@@ -38,6 +38,25 @@ async function tokenFor(claims: Record<string, unknown>) {
   return signJWT(claims, "10m");
 }
 
+/** learners.user_id is NOT NULL — every learner needs a backing LEARNER user row. */
+async function makeLearner(db: any, tenantId: string, parentId: string, name: string) {
+  const { users, learners } = await import("@aivo/db");
+  const [learnerUser] = await db
+    .insert(users)
+    .values({
+      tenantId,
+      name,
+      role: "LEARNER",
+      email: `learner-${crypto.randomUUID()}@test.local`,
+    } as any)
+    .returning();
+  const [learner] = await db
+    .insert(learners)
+    .values({ tenantId, userId: learnerUser.id, parentId, name } as any)
+    .returning();
+  return learner;
+}
+
 test(
   "guardian-and-pin-help: invite-guardian persists per-learner invitations",
   { skip: SKIP },
@@ -60,10 +79,7 @@ test(
         email: `gparent-${stamp}@test.local`,
       } as any)
       .returning();
-    const [learner] = await db
-      .insert(learners)
-      .values({ tenantId: tenantA.id, parentId: parent.id, name: "Child One" } as any)
-      .returning();
+    const learner = await makeLearner(db, tenantA.id, parent.id, "Child One");
 
     const token = await tokenFor({
       sub: parent.id,
@@ -134,9 +150,7 @@ test(
         email: `p-${stamp}@test.local`,
       } as any)
       .returning();
-    await db
-      .insert(learners)
-      .values({ tenantId: tenantA.id, parentId: parent.id, name: "Kid" } as any);
+    await makeLearner(db, tenantA.id, parent.id, "Kid");
 
     const token = await tokenFor({
       sub: parent.id,
@@ -182,10 +196,7 @@ test(
         email: `pinparent-${stamp}@test.local`,
       } as any)
       .returning();
-    const [learner] = await db
-      .insert(learners)
-      .values({ tenantId: tenantA.id, parentId: parent.id, name: "Pin Kid" } as any)
-      .returning();
+    const learner = await makeLearner(db, tenantA.id, parent.id, "Pin Kid");
 
     const token = await tokenFor({
       sub: parent.id,
@@ -259,10 +270,7 @@ test(
         email: `stranger-${stamp}@test.local`,
       } as any)
       .returning();
-    const [learner] = await db
-      .insert(learners)
-      .values({ tenantId: tenantA.id, parentId: parent.id, name: "Kid" } as any)
-      .returning();
+    const learner = await makeLearner(db, tenantA.id, parent.id, "Kid");
 
     const strangerToken = await tokenFor({
       sub: stranger.id,

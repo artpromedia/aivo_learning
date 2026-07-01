@@ -28,6 +28,9 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
   parent: {
     "": { mobileScreen: "home", component: "ParentHome" },
     "billing/upgrade": { mobileScreen: "billing", component: "Billing" },
+    // Post-checkout Stripe redirect landing — mobile returns to the same billing
+    // screen, which reflects the updated plan once the webhook activates it.
+    "billing/success": { mobileScreen: "billing", component: "Billing" },
     calendar: { mobileScreen: "calendar", component: "ParentCalendar" },
     home: { mobileScreen: "home", component: "ParentHome" },
     learners: { mobileScreen: "learners", component: "ParentHome" },

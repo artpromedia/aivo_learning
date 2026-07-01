@@ -5,6 +5,7 @@ import { verifyJWT, JWTPayload } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
 import { getActiveCurriculumFocus } from "./curriculum.js";
 import { emitTutorAudit } from "../lib/audit.js";
+import { fetchBrainContext, getFunctioningLevel } from "../lib/brain.js";
 import {
   tutorsHomeworkUploadSchema,
   getTutorsHomeworkLearnerByLearnerIdSchema,
@@ -221,26 +222,23 @@ async function verifyLearnerOwnership(
   authUser: JWTPayload,
 ): Promise<boolean> {
   if (authUser.sub === learnerId) return true;
-  if (authUser.role === "PLATFORM_ADMIN" || authUser.role === "DISTRICT_ADMIN") return true;
 
   const [learner] = await db
-    .select({ parentId: learners.parentId })
+    .select({ parentId: learners.parentId, tenantId: learners.tenantId })
     .from(learners)
     .where(eq(learners.id, learnerId));
 
   if (!learner) return false;
-  return learner.parentId === authUser.sub;
-}
 
-async function fetchBrainContext(learnerId: string): Promise<Record<string, unknown>> {
-  try {
-    const res = await fetch(`${BRAIN_SVC_URL}/api/brain/${learnerId}`);
-    if (res.ok) {
-      const data = await res.json();
-      return (data as any).state || {};
-    }
-  } catch {}
-  return {};
+  // Platform admins are cross-tenant by design; a DISTRICT_ADMIN is scoped to
+  // their OWN tenant only — the old unconditional true let a district-A admin
+  // read/drive homework for any tenant's learner (cross-tenant IDOR).
+  if (authUser.role === "PLATFORM_ADMIN") return true;
+  if (authUser.role === "DISTRICT_ADMIN") {
+    return Boolean(authUser.tenantId) && learner.tenantId === authUser.tenantId;
+  }
+
+  return learner.parentId === authUser.sub;
 }
 
 async function checkSubscription(db: any, userId: string, sku: string): Promise<boolean> {
@@ -287,10 +285,6 @@ async function writeMasteryUpdate(
   } catch (err) {
     logger.error("Mastery write-back failed (non-blocking)", { err: String(err) });
   }
-}
-
-function getFunctioningLevel(brainContext: Record<string, unknown>): string {
-  return (brainContext as any)?.functioning_level_profile?.level || "STANDARD";
 }
 
 async function getParentIdForLearner(db: any, learnerId: string): Promise<string | null> {

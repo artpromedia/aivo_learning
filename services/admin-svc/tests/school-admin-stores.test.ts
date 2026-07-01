@@ -341,6 +341,43 @@ test("promoteLearners is idempotent and reports per-row partial failures (F-21)"
   assert.equal(await store.countLearners(SCHOOL), 2);
 });
 
+test("bulk import enforces the tenant seat cap (F-21b): overflow rows are rejected", async () => {
+  const { planSeatAllocation } = await import("../src/stores/learner-import-store.js");
+  // Pure allocator: 2 seats used, cap 3 → only 1 new add fits; updates are free.
+  const existing = new Set(["ext-1"]); // ext-1 already promoted (an update, free)
+  const staged = ["ext-1", "ext-2", "ext-3", "ext-4"]; // 1 update + 3 new adds
+  const plan = planSeatAllocation({ seatLimit: 3, used: 2 }, existing, staged);
+  // 1 seat available → the update + exactly 1 new add promote; 2 adds rejected.
+  assert.deepEqual(plan.allowed.sort(), ["ext-1", "ext-2"]);
+  assert.deepEqual(plan.rejected.sort(), ["ext-3", "ext-4"]);
+  // Unlimited (null) cap promotes everything.
+  const unlimited = planSeatAllocation({ seatLimit: null, used: 999 }, existing, staged);
+  assert.equal(unlimited.rejected.length, 0);
+
+  // End-to-end: a run against a 1-seat tenant promotes only the first learner.
+  const store = new InMemoryLearnerImportStore();
+  store.seatLimit = 1;
+  const app = Fastify({ logger: false });
+  registerLearnerImportRoutes(app, noopDb, store);
+  await app.ready();
+  const headers = await adminAuth();
+  try {
+    const run = await app.inject({
+      method: "POST",
+      url: `/admin/schools/${SCHOOL}/learners/import/run`,
+      headers,
+      payload: { csvText: templateCsv() }, // 2 rows
+    });
+    const { jobId } = run.json() as { jobId: string };
+    const done = await waitForJob(app, headers, jobId);
+    // Only 1 learner promoted; the 2nd is a seat_limit_exceeded partial failure.
+    assert.equal(await store.countLearners(SCHOOL), 1);
+    assert.ok((done.errors ?? []).some((e: string) => e.includes("seat limit reached")));
+  } finally {
+    await app.close();
+  }
+});
+
 // --- production safety guard ------------------------------------------------
 
 test("selectClassroomStore refuses the in-memory store in production", () => {

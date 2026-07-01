@@ -5111,7 +5111,8 @@
       "stageRevoked": "접근 권한 제거됨",
       "subtitle": "{learner}을(를) 지원하는 사람들을 초대하세요. 모두 귀하가 허용한 것만 볼 수 있습니다.",
       "theirRole": "역할",
-      "title": "{learner}의 케어 팀"
+      "title": "{learner}의 케어 팀",
+      "deliveryWarnMsg": "{email} 님에 대한 초대가 기록되었지만 이메일을 전송하지 못했습니다. 다시 보낼 수 있습니다."
     },
     "seats": {
       "title": "팀 액세스",

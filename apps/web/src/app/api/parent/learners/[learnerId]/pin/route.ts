@@ -55,7 +55,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
           id: auth.actor.id,
           role: auth.actor.role,
         });
-        if (res.ok) storedRemotely = true;
+        if (res.ok) {
+          storedRemotely = true;
+          // Record the store-agnostic marker so the per-device sign-in chooser
+          // surfaces this learner even though pin_hash stays NULL in this topology.
+          await db.update(learners).set({ stagePinSetAt: new Date(), updatedAt: new Date() }).where(eq(learners.id, learnerId));
+        }
         else if (res.status === 403 || res.status === 404) {
           // identity-svc authoritatively refused (not this guardian's learner /
           // unknown). Surface it rather than silently writing a local PIN that
@@ -69,7 +74,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
     if (!storedRemotely) {
       await db
         .update(learners)
-        .set({ pinHash: await hashPin(pin), updatedAt: new Date() })
+        .set({ pinHash: await hashPin(pin), stagePinSetAt: new Date(), updatedAt: new Date() })
         .where(eq(learners.id, learnerId));
     }
 

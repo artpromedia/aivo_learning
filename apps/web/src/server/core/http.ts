@@ -5,7 +5,7 @@
 import { cookies, headers } from "next/headers";
 import { NextResponse } from "next/server";
 import type { Role } from "@/lib/contracts/types";
-import { type Actor, type Permission, can, DEFAULT_TENANT_ID } from "./rbac";
+import { type Actor, type Permission, can, isAdmin, DEFAULT_TENANT_ID } from "./rbac";
 import { verifyServiceToken } from "@/lib/services/auth";
 import { openSession } from "@/lib/auth/cookie-crypto";
 import { checkRateLimit, DEFAULT_LIMIT, DEFAULT_WINDOW_MS } from "./ratelimit";
@@ -104,6 +104,25 @@ export async function authorize(perm: Permission): Promise<{ actor: Actor } | Ne
   const rl = await checkRateLimit(`${actor.id}:${perm}`, DEFAULT_LIMIT, DEFAULT_WINDOW_MS);
   if (!rl.ok) return fail("RATE_LIMITED", "Too many requests — slow down", 429);
   return { actor };
+}
+
+/**
+ * Like `authorize`, but additionally requires an org-oversight role
+ * (platform/district/school admin or sped_lead). District-wide compliance and
+ * roster surfaces enumerate EVERY learner in the tenant — data a parent /
+ * caregiver / classroom teacher / therapist must not see across other
+ * families' children — so the shared `iep:read` permission (which those
+ * personas hold) is not a sufficient gate on its own.
+ */
+export async function authorizeDistrictOversight(
+  perm: Permission,
+): Promise<{ actor: Actor } | NextResponse> {
+  const res = await authorize(perm);
+  if (res instanceof NextResponse) return res;
+  if (!isAdmin(res.actor.role)) {
+    return fail("FORBIDDEN", "District oversight access required", 403);
+  }
+  return res;
 }
 
 /**

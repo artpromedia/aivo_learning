@@ -50,7 +50,8 @@ interface Fixture {
 }
 
 async function seed(db: any): Promise<Fixture> {
-  const { tenants, users, learners, subscriptions } = await import("@aivo/db");
+  const { tenants, users, learners, subscriptions, learnerPlanAssignments } = await import("@aivo/db");
+  const { PLAN_CATALOG_VERSION } = await import("@aivo/billing-entitlements");
   const stamp = Date.now();
   const [t] = await db
     .insert(tenants)
@@ -83,6 +84,18 @@ async function seed(db: any): Promise<Fixture> {
   await db
     .insert(subscriptions)
     .values({ tenantId: t.id, userId: parent.id, plan: "family", stripeStatus: "active" } as any);
+  // Seat entitlements resolve from learner_plan_assignments (a learner with no
+  // active row is on Free, which excludes caregiver/teacher/therapist seats) —
+  // put the learner on Premium so each role has invite capacity.
+  await db.insert(learnerPlanAssignments).values({
+    learnerId: learner.id,
+    tenantId: t.id,
+    accountOwnerId: parent.id,
+    planId: "premium",
+    planVersion: PLAN_CATALOG_VERSION,
+    status: "active",
+    sponsorshipType: "consumer",
+  } as any);
   return {
     tenantId: t.id,
     parentId: parent.id,
@@ -93,8 +106,9 @@ async function seed(db: any): Promise<Fixture> {
 
 async function cleanup(db: any, f: Fixture) {
   const { eq } = await import("drizzle-orm");
-  const { tenants, users, learners, learnerTeachers, learnerCaregivers, learnerTherapists, subscriptions } =
+  const { tenants, users, learners, learnerTeachers, learnerCaregivers, learnerTherapists, subscriptions, learnerPlanAssignments } =
     await import("@aivo/db");
+  await db.delete(learnerPlanAssignments).where(eq(learnerPlanAssignments.learnerId, f.learnerId));
   await db.delete(subscriptions).where(eq(subscriptions.tenantId, f.tenantId));
   await db.delete(learnerTeachers).where(eq(learnerTeachers.tenantId, f.tenantId));
   await db.delete(learnerCaregivers).where(eq(learnerCaregivers.tenantId, f.tenantId));

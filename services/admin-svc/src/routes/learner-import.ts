@@ -27,6 +27,7 @@ import {
   type LearnerImportStore,
   InMemoryLearnerImportStore,
   selectLearnerImportStore,
+  planSeatAllocation,
 } from "../stores/learner-import-store.js";
 import {
   postAdminSchoolsLearnerImportValidateSchema,
@@ -170,6 +171,10 @@ export function registerLearnerImportRoutes(
       // Existing external_ids for this school — used for dry-run diff and
       // for created/updated classification during the real run.
       const existingIds = await store.existingExternalIds(schoolId);
+      // Snapshot BEFORE the run: makeStagingApply mutates `existingIds` as it
+      // stages rows, so this frozen copy is what distinguishes genuinely-new
+      // learners (which consume a seat) from updates during seat allocation.
+      const existingIdsAtStart = new Set(existingIds);
 
       // Dry-run: return diff counts without persisting anything.
       if (dryRun) {
@@ -235,17 +240,33 @@ export function registerLearnerImportRoutes(
             // countable; without it the rows would sit forever in staging.
             const stagedRows = [...staged.values()];
             await store.upsertLearners(schoolId, stagedRows);
-            const promotion = await store.promoteLearners(
-              schoolId,
+
+            // Enforce the tenant seat/license cap: an import must never promote
+            // more NEW learners than the org has seats for (updates to existing
+            // learners are free). Rows beyond the cap are rejected with a clear
+            // per-row reason instead of silently over-provisioning.
+            const seat = await store.getSeatContext(schoolId);
+            const allocation = planSeatAllocation(
+              seat,
+              existingIdsAtStart,
               stagedRows.map((r) => r.external_id),
             );
+            const promotion = await store.promoteLearners(schoolId, allocation.allowed);
+            for (const externalId of allocation.rejected) {
+              promotion.results.push({ externalId, status: "failed", error: "seat_limit_exceeded" });
+              promotion.failed += 1;
+            }
 
             job.progress = finalProgress;
             // Surface any per-row promotion failures on the job so the console
             // can show a partial-success state instead of a silent "done".
             const promotionErrors = promotion.results
               .filter((r) => r.status === "failed")
-              .map((r) => `promotion failed for ${r.externalId}: ${r.error ?? "unknown"}`);
+              .map((r) =>
+                r.error === "seat_limit_exceeded"
+                  ? `seat limit reached (${seat.seatLimit}) — ${r.externalId} not provisioned; upgrade seats to add more`
+                  : `promotion failed for ${r.externalId}: ${r.error ?? "unknown"}`,
+              );
             job.status = promotion.failed > 0 && promotion.promoted === 0 ? "failed" : "done";
             job.errors = promotionErrors.length ? promotionErrors : null;
             await store.saveJob(job);

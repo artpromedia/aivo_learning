@@ -5111,7 +5111,8 @@
       "stageRevoked": "Acesso removido",
       "subtitle": "Convide as pessoas que apoiam {learner}. Todos veem apenas o que você permitir.",
       "theirRole": "A função deles",
-      "title": "Equipe de apoio de {learner}"
+      "title": "Equipe de apoio de {learner}",
+      "deliveryWarnMsg": "Convite para {email} registrado, mas não foi possível enviar o e-mail. Você pode reenviá-lo."
     },
     "seats": {
       "title": "Acesso da equipe",

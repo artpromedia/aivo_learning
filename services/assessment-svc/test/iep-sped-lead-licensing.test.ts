@@ -53,7 +53,7 @@ interface Fixture {
 }
 
 async function seed(db: any): Promise<Fixture> {
-  const { tenants, users, learners, learnerTeachers } = await import("@aivo/db");
+  const { tenants, users, learners, learnerTeachers, schools } = await import("@aivo/db");
   const stamp = Date.now() + Math.floor(Math.random() * 1_000_000);
   const [t] = await db
     .insert(tenants)
@@ -62,8 +62,17 @@ async function seed(db: any): Promise<Fixture> {
       type: "B2B_DISTRICT",
     } as any)
     .returning();
-  const schoolAId = crypto.randomUUID();
-  const schoolBId = crypto.randomUUID();
+  // users.school_id / learners.school_id are FKs — the schools must exist.
+  const [schoolA] = await db
+    .insert(schools)
+    .values({ tenantId: t.id, name: `sped-school-a-${stamp}` } as any)
+    .returning();
+  const [schoolB] = await db
+    .insert(schools)
+    .values({ tenantId: t.id, name: `sped-school-b-${stamp}` } as any)
+    .returning();
+  const schoolAId = schoolA.id as string;
+  const schoolBId = schoolB.id as string;
   const mkUser = async (role: string, name: string, schoolId: string | null = null) => {
     const [u] = await db
       .insert(users)
@@ -142,6 +151,8 @@ async function cleanup(db: any, f: Fixture) {
   await db.delete(learnerTeachers).where(eq(learnerTeachers.id, f.teacherLinkId));
   await db.delete(learners).where(eq(learners.id, f.learnerId));
   await db.delete(users).where(eq(users.tenantId, f.tenantId));
+  const { schools } = await import("@aivo/db");
+  await db.delete(schools).where(eq(schools.tenantId, f.tenantId));
   await db.delete(tenants).where(eq(tenants.id, f.tenantId));
 }
 

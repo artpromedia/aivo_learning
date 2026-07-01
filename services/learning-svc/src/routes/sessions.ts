@@ -59,16 +59,36 @@ function requireUrl(name: string, devDefault: string): string {
 }
 const BRAIN_SVC_URL = requireUrl("BRAIN_SVC_URL", "http://localhost:3002");
 
+/** Invert brain-svc's top-level camelCasing so downstream snake_case reads work. */
+function normalizeBrainRow(data: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(data)) {
+    out[k.replace(/[A-Z]/g, (m) => `_${m.toLowerCase()}`)] = v;
+  }
+  return out;
+}
+
 async function fetchBrainContext(
   learnerId: string,
   ctx: DowntreamCallContext = {},
 ): Promise<Record<string, unknown>> {
   const endpoint = "GET /api/brain/:learnerId";
+  // brain-svc's GET requires auth (x-service-token or Bearer JWT); without it
+  // the call 401'd and the context was always empty → the primary teaching
+  // path silently degraded to STANDARD-level, unadapted lessons. And the
+  // response is the row with TOP-LEVEL keys camelCased (no `state` wrapper), so
+  // normalize back to the snake_case shape the reads below expect.
+  const token = process.env.INTERNAL_SERVICE_TOKEN;
+  const headers: Record<string, string> = {};
+  if (token) headers["X-Service-Token"] = token;
   try {
-    const res = await fetch(`${BRAIN_SVC_URL}/api/brain/${learnerId}`);
+    const res = await fetch(`${BRAIN_SVC_URL}/api/brain/${learnerId}`, { headers });
     if (res.ok) {
-      const data = await res.json();
-      return data.state || {};
+      const data = (await res.json()) as Record<string, unknown>;
+      const row = (data && typeof data.state === "object" && data.state)
+        ? (data.state as Record<string, unknown>)
+        : data;
+      return normalizeBrainRow(row);
     }
     reportDownstreamFailure({
       service: "brain-svc",

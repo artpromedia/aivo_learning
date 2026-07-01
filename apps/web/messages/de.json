@@ -5111,7 +5111,8 @@
       "stageRevoked": "Zugriff entfernt",
       "subtitle": "Laden Sie die Personen ein, die {learner} unterstützen. Jeder sieht nur, was Sie erlauben.",
       "theirRole": "Ihre Rolle",
-      "title": "Betreuungsteam von {learner}"
+      "title": "Betreuungsteam von {learner}",
+      "deliveryWarnMsg": "Einladung an {email} gespeichert, aber die E-Mail konnte nicht zugestellt werden. Sie können sie erneut senden."
     },
     "seats": {
       "title": "Team-Zugriff",

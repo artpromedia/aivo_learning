@@ -79,13 +79,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const signInLearner = React.useCallback(async (parentId: string, learnerId: string, pin: string) => {
     const res = await authPinLogin(parentId, learnerId, pin);
     if (res.ok) { setCurrentUser(res.user); setAuthRole("learner"); setScreen("home"); return res; }
-    // Demo fallback: identity-svc unconfigured (network/503) → enter as the picked learner.
-    if (res.status === 0 || res.status === 503) {
-      const user: AuthUser = { userId: learnerId, role: "learner" };
-      setCurrentUser(user); setAuthRole("learner"); setScreen("home");
-      return { ok: true, user } as SignInResult;
-    }
-    return res; // real failure (wrong PIN, locked) → surface to the screen
+    // NO fail-open. A network error / 503 must NOT grant a learner session — the
+    // old "demo fallback" let anyone enter a sibling's stage by entering any PIN
+    // in airplane mode. Every non-ok result (wrong PIN, locked, offline) is
+    // surfaced to the screen so PIN verification is never bypassed.
+    return res;
   }, []);
   const logout = React.useCallback(() => { void authSignOut(); resetPushRegistration(); setCurrentUser(null); setAuthRole(null); setScreen("home"); }, []);
 

@@ -50,6 +50,8 @@ interface RunSummary {
   emailsSent?: number;
   totalValid: number;
   unresolvedSchools?: string[];
+  /** Ids of persisted schools (schools import only) — reconciles the batch. */
+  createdIds?: string[];
 }
 
 /**
@@ -107,21 +109,29 @@ export function CsvBulkImport({ entity }: { entity: Entity }) {
       // Best-effort: record this run in the district provisioning history so the
       // hub shows a real batch outcome with row-level errors. A failure here
       // never implies the import failed — the entities are already committed.
-      void api
-        .recordProvisioningBatch({
-          type: entity === "schools" ? "schools_import" : "teachers_import",
-          totalRows: validation?.summary.totalRows ?? data.totalValid,
-          successRows: data.totalValid,
-          errorRows: validation?.summary.errorRows ?? 0,
-          rows: (validation?.issues ?? []).map((iss) => ({
-            rowNumber: iss.rowNumber,
-            field: iss.field,
-            level: iss.level,
-            code: iss.code,
-            message: iss.message,
-          })),
-        })
-        .catch(() => {});
+      // Only the SCHOOLS import produces real entity rows (in the `schools`
+      // table the backend reconcile queries), so pass createdIds there. The
+      // teachers import creates INVITES (accounts are created on accept), which
+      // the users-table reconcile can't confirm — so we don't record a
+      // provisioning batch for teachers rather than log a false "failed".
+      if (entity === "schools") {
+        void api
+          .recordProvisioningBatch({
+            type: "schools_import",
+            totalRows: validation?.summary.totalRows ?? data.totalValid,
+            successRows: data.totalValid,
+            errorRows: validation?.summary.errorRows ?? 0,
+            createdIds: data.createdIds ?? [],
+            rows: (validation?.issues ?? []).map((iss) => ({
+              rowNumber: iss.rowNumber,
+              field: iss.field,
+              level: iss.level,
+              code: iss.code,
+              message: iss.message,
+            })),
+          })
+          .catch(() => {});
+      }
     } else setRunError(true);
     setRunning(false);
   }

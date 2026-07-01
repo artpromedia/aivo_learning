@@ -8,7 +8,7 @@
 import { and, eq } from "drizzle-orm";
 import type { Db } from "../db/client";
 import { learners, learnerTeachers, iepServices, iepProfiles } from "../db/schema";
-import { type Actor, isReadScopedRole } from "./rbac";
+import { type Actor, isReadScopedRole, isAdmin } from "./rbac";
 
 /**
  * Learner read-scope guard.
@@ -85,6 +85,64 @@ export async function assertCanReadLearner(db: Db, actor: Actor, learnerId: stri
  * invite-parent, enroll) that never want to fall through to the admin/guardian
  * branches of `assertCanReadLearner`.
  */
+/**
+ * The set of learner IDs this actor may READ, applying the same per-role rules
+ * as `assertCanReadLearner` but as a bulk query for list surfaces. Returns
+ * `null` for admin roles (tenant-scoped — "all learners in tenant", no need to
+ * enumerate). Non-admins get exactly their relationship-scoped learner IDs, so
+ * a teacher/therapist can never enumerate the whole tenant roster (would
+ * otherwise leak every learner id + IEP-status flag off-caseload).
+ */
+export async function readableLearnerIds(db: Db, actor: Actor): Promise<Set<string> | null> {
+  if (isAdmin(actor.role)) return null; // tenant-wide by design
+  if (isReadScopedRole(actor.role)) {
+    // parent/caregiver: learners whose guardianIds include the actor.
+    const rows = await db
+      .select({ id: learners.id, guardianIds: learners.guardianIds })
+      .from(learners)
+      .where(eq(learners.tenantId, actor.tenantId));
+    return new Set(rows.filter((r) => (r.guardianIds ?? []).includes(actor.id)).map((r) => r.id));
+  }
+  switch (actor.role) {
+    case "learner":
+      return new Set([actor.id]);
+    case "teacher": {
+      const rows = await db
+        .select({ learnerId: learnerTeachers.learnerId })
+        .from(learnerTeachers)
+        .where(
+          and(
+            eq(learnerTeachers.tenantId, actor.tenantId),
+            eq(learnerTeachers.teacherId, actor.id),
+            eq(learnerTeachers.status, "ACCEPTED"),
+          ),
+        );
+      return new Set(rows.map((r) => r.learnerId));
+    }
+    case "therapist": {
+      const rows = await db
+        .select({ learnerId: iepProfiles.learnerId })
+        .from(iepServices)
+        .innerJoin(iepProfiles, eq(iepServices.profileId, iepProfiles.id))
+        .where(and(eq(iepServices.tenantId, actor.tenantId), eq(iepServices.providerId, actor.id)));
+      return new Set(rows.map((r) => r.learnerId));
+    }
+    default:
+      return new Set();
+  }
+}
+
+/** Filter a learner-row list to those the actor may read (admins pass through). */
+export async function filterReadableLearners<T extends { id: string }>(
+  db: Db,
+  actor: Actor,
+  rows: readonly T[],
+): Promise<T[]> {
+  const ids = await readableLearnerIds(db, actor);
+  if (ids === null) return [...rows];
+  return rows.filter((r) => ids.has(r.id));
+}
+
 export async function teacherCanAccessLearner(db: Db, actor: Actor, learnerId: string): Promise<boolean> {
   if (actor.role !== "teacher") return false;
   const [link] = await db

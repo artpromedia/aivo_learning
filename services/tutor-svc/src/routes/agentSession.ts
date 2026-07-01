@@ -31,6 +31,7 @@ import {
   type LessonObservation,
   type OrchestratorDeps,
 } from "../agent/orchestrator.js";
+import { fetchBrainContext as fetchBrainContextShared } from "../lib/brain.js";
 import { executeDomainTool } from "../agent/tools.js";
 import { executeWriteTool, type WriteToolDeps } from "../agent/write-tools.js";
 import { executeRememberTool, type MemoryDeps } from "../agent/memory.js";
@@ -265,20 +266,12 @@ export function makeMemoryDeps(db: any): MemoryDeps {
   };
 }
 
+// Uses the shared brain helper: authenticates with x-service-token and reads
+// brain-svc's real (top-level, camelCased) shape — the old inline version sent
+// no token (→401) and read a non-existent `state` wrapper, so it always
+// returned `{}` and the agent never saw the learner's brain.
 async function defaultFetchBrainContext(learnerId: string): Promise<Record<string, unknown>> {
-  const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
-  try {
-    const res = await fetch(`${BRAIN_SVC_URL}/api/brain/${learnerId}`, {
-      signal: AbortSignal.timeout(2_500),
-    });
-    if (res.ok) {
-      const data = (await res.json()) as { state?: Record<string, unknown> };
-      return data.state ?? {};
-    }
-  } catch {
-    // Tool reads are best-effort; the orchestrator reports the miss to the model.
-  }
-  return {};
+  return fetchBrainContextShared(learnerId);
 }
 
 export function registerAgentSessionRoutes(
