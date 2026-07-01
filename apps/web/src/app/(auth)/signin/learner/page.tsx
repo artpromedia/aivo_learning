@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
 import { getDb } from "@/server/db/client";
-import { resolveDeviceProfiles } from "@/app/api/auth/learner-profiles/route";
+import { resolveDeviceProfiles } from "@/server/auth/device-learner-profiles";
 import { AuthShell, AuthAside } from "@/components/auth/AuthShell";
 import { AuthAdultLearnerToggle } from "@/components/auth/AuthAdultLearnerToggle";
 import { LearnerProfileForm, type LearnerProfileSummary } from "@/components/auth/LearnerProfileForm";

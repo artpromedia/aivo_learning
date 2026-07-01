@@ -1,77 +1,31 @@
 /**
- * Per-device learner-profile registry (F-07).
+ * Per-device learner-profile registry (F-07) — HTTP route.
  *
- * The learner PIN sign-in screen is PRE-auth (no session yet), so the chooser can't be scoped to a
- * signed-in guardian. Instead we remember, per DEVICE, which learner profiles have been set up here —
- * exactly like a streaming app's "who's watching?" picker. The device's known learner ids are kept in
- * an httpOnly cookie (`aivo_learner_profiles`); the server resolves each id against the real `learners`
- * table and only returns profiles that (a) still exist and (b) have a stage PIN set, so a returning
- * learner can pick their tile and enter their PIN. Adding is done at the end of onboarding's Create-PIN
- * step (POST). No fixtures, no empty stub — the list is the real set of PIN-enabled learners on device.
+ * GET returns the device's known, PIN-enabled learner profiles for the pre-auth sign-in chooser;
+ * POST registers a learner profile on this device at the end of onboarding's Create-PIN step.
+ *
+ * The shared registry logic (cookie <-> real `learners` resolution) lives in
+ * `@/server/auth/device-learner-profiles` so it can ALSO back the server-rendered sign-in page —
+ * a Next.js `route.ts` may only export HTTP handlers + route config, so shared helpers cannot live here.
  */
-import { and, eq, inArray, isNotNull } from "drizzle-orm";
-import { cookies } from "next/headers";
+import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { guard, ok, fail, getActor } from "@/server/core/http";
 import { assertCanReadLearner } from "@/server/core/scope";
 import { parseJson } from "@/server/core/validate";
-import { getDb, type Db } from "@/server/db/client";
+import { getDb } from "@/server/db/client";
 import { learners } from "@/server/db/schema";
+import {
+  MAX_PROFILES,
+  readCookieIds,
+  resolveDeviceProfiles,
+  resolveDeviceProfilesFrom,
+  writeProfilesCookie,
+} from "@/server/auth/device-learner-profiles";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-export const DEVICE_PROFILES_COOKIE = "aivo_learner_profiles";
-const MAX_PROFILES = 12; // sane cap for a shared family device
-
-export interface DeviceLearnerProfile {
-  id: string;
-  name: string;
-  initials?: string;
-  avatarColor?: string;
-}
-
-/** Read + sanitize the device's stored learner ids from the httpOnly cookie. */
-async function readCookieIds(): Promise<string[]> {
-  const raw = (await cookies()).get(DEVICE_PROFILES_COOKIE)?.value;
-  if (!raw) return [];
-  try {
-    const parsed = JSON.parse(raw) as unknown;
-    if (!Array.isArray(parsed)) return [];
-    // de-dupe, keep only non-empty strings, cap length
-    return Array.from(new Set(parsed.filter((x): x is string => typeof x === "string" && x.length > 0))).slice(0, MAX_PROFILES);
-  } catch {
-    return [];
-  }
-}
-
-const initialsOf = (first: string, last: string) => `${first.slice(0, 1)}${last.slice(0, 1)}`.trim().toUpperCase() || first.slice(0, 1).toUpperCase();
-
-/**
- * Resolve the device's stored ids into real, PIN-enabled learner profiles. Ids that no longer resolve
- * to an existing learner with a PIN are dropped (self-healing). Shared by the GET handler AND the
- * server-rendered sign-in page, so both read the SAME registry. Returns the surviving ids too so the
- * caller can prune the cookie.
- */
-export async function resolveDeviceProfiles(db: Db): Promise<{ profiles: DeviceLearnerProfile[]; liveIds: string[] }> {
-  const ids = await readCookieIds();
-  if (ids.length === 0) return { profiles: [], liveIds: [] };
-  const rows = await db
-    .select({ id: learners.id, firstName: learners.firstName, lastName: learners.lastName, avatarColor: learners.avatarColor, pinHash: learners.pinHash })
-    .from(learners)
-    .where(and(inArray(learners.id, ids), isNotNull(learners.pinHash)));
-  const byId = new Map(rows.map((r) => [r.id, r]));
-  // Preserve the device's insertion order.
-  const ordered = ids.map((id) => byId.get(id)).filter((r): r is NonNullable<typeof r> => !!r);
-  const profiles = ordered.map((r) => ({
-    id: r.id,
-    name: `${r.firstName}${r.lastName ? ` ${r.lastName.slice(0, 1)}.` : ""}`.trim(),
-    initials: initialsOf(r.firstName, r.lastName),
-    avatarColor: r.avatarColor,
-  }));
-  return { profiles, liveIds: ordered.map((r) => r.id) };
-}
 
 /** GET — the device's known, PIN-enabled learner profiles for the sign-in chooser. */
 export async function GET() {
@@ -122,36 +76,5 @@ export async function POST(req: Request) {
     const res = ok(profiles);
     writeProfilesCookie(res, liveIds);
     return res;
-  });
-}
-
-/** Resolve an explicit id list (used by POST before the cookie is written). */
-async function resolveDeviceProfilesFrom(db: Db, ids: string[]): Promise<{ profiles: DeviceLearnerProfile[]; liveIds: string[] }> {
-  if (ids.length === 0) return { profiles: [], liveIds: [] };
-  const rows = await db
-    .select({ id: learners.id, firstName: learners.firstName, lastName: learners.lastName, avatarColor: learners.avatarColor, pinHash: learners.pinHash })
-    .from(learners)
-    .where(and(inArray(learners.id, ids), isNotNull(learners.pinHash)));
-  const byId = new Map(rows.map((r) => [r.id, r]));
-  const ordered = ids.map((id) => byId.get(id)).filter((r): r is NonNullable<typeof r> => !!r);
-  return {
-    profiles: ordered.map((r) => ({
-      id: r.id,
-      name: `${r.firstName}${r.lastName ? ` ${r.lastName.slice(0, 1)}.` : ""}`.trim(),
-      initials: initialsOf(r.firstName, r.lastName),
-      avatarColor: r.avatarColor,
-    })),
-    liveIds: ordered.map((r) => r.id),
-  };
-}
-
-/** Persist the (pruned) id list back onto the httpOnly device cookie. */
-function writeProfilesCookie(res: NextResponse, ids: string[]) {
-  res.cookies.set(DEVICE_PROFILES_COOKIE, JSON.stringify(ids), {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 365, // 1 year — this is a durable per-device registry
   });
 }
