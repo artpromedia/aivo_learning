@@ -16,11 +16,15 @@ The web app runs in either **(a) self-contained** (PGlite/managed-Postgres, no `
 - 🟢 Learner PIN: scrypt/argon2 + per-learner + per-account lockout (verified robust).
 - ⚪ Session cookie flags: `httpOnly` set; confirm `secure` + `sameSite` are appropriate for prod once the cookie is signed.
 - 🟠 **Ungated impersonation server action** (no permission/audit) alongside the audited route (F-16).
+- 🟠 **Session cookies omit the `secure` flag** — can be sent over plain HTTP (F-51).
+- 🔴 **Platform-admin session cookie also unsigned** — platform-wide bypass unless `CF_ACCESS.enforce=true` (F-27).
 
 ### Tenancy & data hygiene
 - 🔴 **DB seed is ungated by `NODE_ENV`** — demo tenant + demo learners seeded into production Postgres on first boot (F-05).
 - 🔴 **Tenant-less sessions fall back to the seeded `tenant-demo`** (F-13).
 - 🟠 **`assertCanReadLearner` is tenant-scoped, not relationship-scoped** — cross-caseload/cross-learner reads (F-15).
+- 🟠 **Public `/blog` listing has no tenant filter** → seeded demo posts appear on the public marketing site (F-50).
+- 🔴 **Caregiver invite acceptance IDOR** — any authed user can accept any invite by row id, no email match (F-45).
 
 ### Learner engagement (new learner)
 - 🔴 **COPPA consent never persisted by onboarding** → every tutor turn 409s for new learners (F-06).
@@ -57,6 +61,8 @@ The web app runs in either **(a) self-contained** (PGlite/managed-Postgres, no `
 - 🟠 A few **fire-and-forget mutations** with unconditional success toasts (parent billing/recommendations; therapist session-note) (F-persona).
 - 🟠 3 **orphan API routes** with no caller (F-22).
 - 🟢 Mobile uses `expo-secure-store` for tokens/PIN (not AsyncStorage).
+- 🔴 **Mobile has no API base URL configured** — production builds resolve `API_BASE=""`, every call fails (F-52).
+- 🟠 **Mobile push silently no-ops** — `expo-notifications` not a dependency (F-53).
 
 ## Production smoke sequence (run in a staging clone)
 

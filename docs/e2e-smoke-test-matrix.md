@@ -78,4 +78,4 @@ Every authenticated flow is **🔒 BLOCKED by F-01/F-02** in the sense that the 
 
 ## Overall smoke verdict
 
-**A seeded demo learner can be smoke-tested end-to-end; a genuinely new learner cannot** (login → session → progress all fail — F-06/F-07/F-08). Admin/dashboard flows are real and pass functionally, but every authenticated flow rests on a forgeable session (F-01/F-02), IEP authoring and bulk provisioning are non-functional (F-03/F-04/F-21), and billing/checkout works only in the microservice topology (F-31/F-34). **Not production-ready.**
+**A seeded demo learner can be smoke-tested end-to-end; a genuinely new learner cannot** (login → session → progress all fail — F-06/F-07/F-08). Admin/dashboard flows are real and pass functionally, but every authenticated flow rests on a forgeable session (F-01/F-02, and platform-admin F-27), IEP authoring and bulk provisioning are non-functional (F-03/F-04/F-21), billing/checkout works only in the microservice topology (F-31/F-34), and the **mobile app can't reach the API in production builds** (F-52, no `EXPO_PUBLIC_API_URL`) with push silently disabled (F-53). **Not production-ready.**

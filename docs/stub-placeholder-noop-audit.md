@@ -34,6 +34,11 @@ Categories: **NEEDS IMPLEMENTATION** (production-blocking stub) · **PRODUCTION 
 | Bulk CSV import writes staging only; never promoted to `learners` | `services/admin-svc/src/stores/learner-import-store.ts:121-137` | Needs impl | F-21 |
 | District usage — read-only, no seat-request UI (`requestSeats` absent) | `app/admin/district/usage/page.tsx`; `lib/api/index.ts` | Needs impl | F-35 |
 | District settings — read-only, no edit affordances | `app/admin/district/settings/page.tsx` | Needs impl | F-35 |
+| Therapist session-note save — toast only, not persisted | `app/therapist/sessions/page.tsx:33-36` | Needs impl | F-37 |
+| In-app notification mark-read never called (unread never clears) | `components/parent/views/NotificationsView.tsx:61,131` | Needs impl | F-48 |
+| Parent reports filters — non-interactive placeholders | `components/parent/views/ReportsView.tsx:216-227` | Needs impl | F-39 |
+| Mobile push registration — silent no-op (`expo-notifications` missing) | `apps/mobile/src/push.ts:33-39` | Needs impl | F-53 |
+| Platform-admin "Start session" button — no `onClick` | `apps/platform-admin/.../impersonation/page.tsx:27` | Dead affordance | F-54 |
 
 ### B. PRODUCTION RISK — ships but harmful/misleading
 

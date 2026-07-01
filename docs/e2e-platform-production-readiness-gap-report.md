@@ -34,13 +34,13 @@ The green gate is real and useful, but it scans source literals and API wiring �
 | Severity | Count | Production blockers |
 |---|---|---|
 | P0 | 4 | 4 |
-| P1 | 17 | 11 |
-| P2 | 20 | 0 |
+| P1 | 18 | 12 |
+| P2 | 24 | 1 (mobile) |
 | P3 | 7 | 0 |
 | P4 | 1 | 0 |
-| **Total** | **49** | **15** |
+| **Total** | **54** | **17** |
 
-> **Coverage note.** Findings combine (a) the auditor's firsthand code inspection — every P0/P1 was independently confirmed against the cited source — and (b) a multi-agent deep sweep across 11 domain groups. At report time the deep sweep had returned 7/11 domains (learner-lifecycle, RBAC, IEP, provisioning/billing, org-admin, persona-apps, org-types/curriculum), all incorporated; the remaining four (email/invitations, i18n-landing, platform-admin/mobile, production-risk/a11y) were independently inspected by the auditor and are reflected here and in the companion docs. Any additional agent-surfaced findings on completion are additive (breadth), not verdict-changing.
+> **Coverage note.** All 11 deep-sweep domain groups completed and are incorporated: learner-lifecycle, RBAC/tenant-isolation, IEP, provisioning/billing, org-admin (district/school), persona-apps (parent/caregiver/teacher/therapist), org-types/curriculum, email/invitations, i18n/landing, platform-admin/mobile, and production-risk/a11y. Findings combine the auditor's firsthand code inspection — every P0/P1 independently confirmed against the cited source — with the multi-agent sweep. (The sweep reported 61 raw findings across domains; after de-duplicating the same defect surfaced by multiple domains — e.g. the session-cookie P0 appears in the RBAC, learner-e2e, and production-risk audits — the consolidated total is 54.)
 
 ---
 
@@ -486,12 +486,11 @@ The green gate is real and useful, but it scans source literals and API wiring �
 - **Recommended fix:** Wire the modal to a POST that calls `recordGoalProgress`.
 - **Status:** Open
 
-### F-27 — Platform-admin uses the same unsigned cookie (mitigated only by Cloudflare Access)
-- **Severity:** P3 · **Production Blocker:** No (conditional)
-- **Area:** Platform-admin auth
-- **Route/API/Component:** `apps/platform-admin/src/lib/auth/session.ts:31, :53`; mitigation `apps/platform-admin/src/middleware.ts:78-80` (`verifyCfAccess`)
-- **Actual:** The platform-admin session cookie is also unsigned base64 JSON, but the app is fronted by Cloudflare Access edge verification (`Cf-Access-Jwt-Assertion`) when `CF_ACCESS.enforce` is true. If CF Access is misconfigured/disabled, the unsigned cookie exposes platform-wide admin.
-- **Recommended fix:** Sign/encrypt the platform-admin cookie too (defense-in-depth); assert `CF_ACCESS.enforce=true` in prod via env-check.
+### F-27 — Platform-admin session cookie is also unsigned (platform-wide bypass unless CF Access is enforced)
+- **Severity:** P1 · **Production Blocker:** Yes (P0 absent Cloudflare Access) · **Area:** Platform-admin auth
+- **Route/API/Component:** `apps/platform-admin/src/lib/auth/session.ts:29-58` (write/read); `lib/auth/claims.ts:70-90` (`validatePlatformClaims`); `lib/auth/mint.ts:61-82`; `app/api/bff/[svc]/[...path]/route.ts:34-84`; mitigation `middleware.ts:78-80` (`verifyCfAccess`)
+- **Actual:** `writePlatformSession` stores `base64(JSON)` with no signature; `readPlatformSession` just JSON-parses it; `validatePlatformClaims` only checks plaintext fields (audience/issuer/role/mfa) whose expected values are non-secret env defaults. The app is otherwise well-built (real identity-svc login + MFA delegation, layout auth gate, three-layer RBAC, gated fixtures, step-up impersonation). But the entire security model rests on this forgeable cookie — a forged cookie yields platform-wide admin over **all** tenants. Cloudflare Access edge verification mitigates this **only when `CF_ACCESS.enforce=true`**; if CF Access is disabled/misconfigured it is a full platform-wide bypass.
+- **Recommended fix:** Sign/encrypt the platform-admin cookie (same as F-01); assert `CF_ACCESS.enforce=true` in prod via env-check; do not rely on a single edge control for platform-wide admin.
 - **Status:** Open
 
 ### F-28 — BFF login lacks its own rate limiting (delegated to identity-svc)
@@ -559,6 +558,41 @@ The green gate is real and useful, but it scans source literals and API wiring �
 - **Recommended fix:** Fail-closed or surface a delivery error in production when comms-svc is required.
 - **Status:** Open
 
+### F-50 — Public `/blog` listing has no tenant filter (seeded demo posts on the public site)
+- **Severity:** P2 · **Production Blocker:** No · **Persona:** Any public visitor
+- **Location:** `apps/web/src/server/services/blog/service.ts:48`
+- **Actual:** The public blog listing selects `db.select().from(blogPosts).where(eq(status,"published"))` with no tenant filter. Since the ungated seed (F-05) inserts 4 published demo posts under `tenant-demo`, a fresh production deploy shows seeded demo content on the public marketing blog.
+- **Fix:** Scope the public listing to the real content tenant, and gate the seed (F-05).
+- **Status:** Open
+
+### F-51 — Session cookies missing the `secure` flag
+- **Severity:** P2 · **Production Blocker:** No · **Persona:** All (defense-in-depth)
+- **Location:** `apps/web/src/lib/auth/session.ts:53-58` (`writeSession`); `lib/auth/actions.ts:317,329` (impersonator cookies)
+- **Actual:** Cookies are set with `{ httpOnly, sameSite:'lax', path, maxAge }` but **no `secure`** flag, so they can be transmitted over plain HTTP (MITM/downgrade risk). Applies to the impersonator cookies too.
+- **Fix:** Add `secure: true` in production (fold into the F-01 cookie-signing work).
+- **Status:** Open
+
+### F-52 — Mobile app has no API base URL configured (production builds can't reach the API)
+- **Severity:** P2 · **Production Blocker:** Yes (mobile launch) · **Persona:** All mobile personas
+- **Location:** `apps/mobile/eas.json` (no env per profile), `apps/mobile/app.json:72-76` (extra has no API url), `apps/mobile/.env.example:11` (`EXPO_PUBLIC_API_URL=` empty); resolver `apps/web/src/lib/api/wire/base.ts:9-23`
+- **Actual:** No build profile sets an API URL, so `API_BASE` resolves to `""` and `apiUrl("/api/...")` produces relative paths that don't resolve in a native app — every network call fails.
+- **Fix:** Set `EXPO_PUBLIC_API_URL` per EAS build profile.
+- **Status:** Open
+
+### F-53 — Mobile push registration silently no-ops (`expo-notifications` not a dependency)
+- **Severity:** P2 · **Production Blocker:** No · **Persona:** Parent/caregiver/teacher/therapist (mobile)
+- **Location:** `apps/mobile/src/push.ts:33-39`; `apps/mobile/package.json`
+- **Actual:** `expo-notifications` is not in `package.json` dependencies; the guarded `require("expo-notifications")` at `push.ts:36` always throws and returns, so push registration silently does nothing.
+- **Fix:** Add the dependency and wire registration; surface failures.
+- **Status:** Open
+
+### F-54 — Platform-admin impersonation "Start session" button is inert
+- **Severity:** P3 · **Production Blocker:** No · **Persona:** Platform operator
+- **Location:** `apps/platform-admin/src/app/platform/impersonation/page.tsx:27`; `ImpersonationClient.tsx` (read-only)
+- **Actual:** The header "Start session" `<Button>` has no `onClick` (the Button primitive is inert without a handler); impersonation actually starts from tenant/learner drawers, so this button is a dead affordance.
+- **Fix:** Remove the button or wire it to the drawer flow.
+- **Status:** Open
+
 ---
 
 ## What is genuinely solid (verified, not blockers)
@@ -578,7 +612,7 @@ These were checked and **refuted as concerns** — worth recording so remediatio
 - **Invite/comms stack:** family-svc invite lifecycle (hashed single-use tokens, TTL, seat reservation, per-inviter rate limiting, audit) + comms-svc real Postmark provider with durable outbox, email-event persistence, 16 templates — mature (the defects are the F-45 acceptance IDOR and F-49 silent no-op, not the stack).
 - **i18n foundation:** all 10 marketing catalogs ~complete incl. ar/zh/hi; RTL (dir + logical CSS), per-locale fonts, LanguageSwitcher, SEO hreflang/x-default, shared web↔mobile catalog. (Gaps are hardcoded-English literals F-47 and the pricing routing bug F-46, not the catalog.)
 - **Durable events:** in-process at-least-once bus with DB-committed idempotent offsets (NATS optional); OTel observability present.
-- **Accessibility:** enforced accessibility-contract (AAC/switch/eye-gaze), `prefers-reduced-motion`, sensory settings, VPAT service, broad `focus-visible`.
+- **Accessibility (foundation):** `prefers-reduced-motion`, sensory settings, VPAT service, broad `focus-visible`, and the `accessibility-contract` package (AAC/switch/eye-gaze) — but the contract is **not yet imported by the web app** (F-44), so treat web a11y as partially wired.
 
 ---
 
@@ -597,11 +631,11 @@ These were checked and **refuted as concerns** — worth recording so remediatio
 
 **Gate hardening (so this can't regress):** add gates that (a) assert the session cookie is signed and reject forged cookies, (b) scan the DB seed path for demo data under `NODE_ENV=production`, and (c) assert write-buttons persist (no success toast without an awaited mutation).
 
-### F-44 — Accessibility: minor gaps (strong foundation)
+### F-44 — Accessibility: contract not imported by web + specific gaps (foundation exists but under-wired on web)
 - **Severity:** P3 · **Production Blocker:** No · **Persona:** Learner (child), Staff
-- **Location:** `apps/web/src/components/learner/*` (icon-button `aria-label` coverage ~12/41 buttons); `components/iep/IepIngestionFlow.tsx` (limited `htmlFor`/`aria-describedby`)
-- **Actual:** The a11y foundation is strong (enforced `accessibility-contract` — AAC touch/switch/eye-gaze/head-pointer; `prefers-reduced-motion` honored in `globals.css`; sensory settings persisted; VPAT service; 251 `focus-visible` usages), but some icon-only buttons lack `aria-label` and some forms lack explicit label association / error `aria-describedby`.
-- **Fix:** Add `aria-label` to icon-only controls; associate labels + error text; run axe on learner + IEP flows.
+- **Location:** `packages/accessibility-contract/src/index.ts:6` (header still says `apps/web-v2`; **no `apps/web/src` file imports it** — only `services/assessment-svc` does); `components/iep/LivingIEP.tsx:430-431` (goal-bank drawer — no focus trap / Escape / `aria-modal`); `app/learner/calm/page.tsx:116` (hardcoded "Stop" string); `components/learner/*` (icon-button `aria-label` ~12/41)
+- **Actual:** The building blocks are strong (`prefers-reduced-motion` honored in `globals.css`; sensory settings persisted; VPAT service; 251 `focus-visible` usages; the `accessibility-contract` package with AAC touch/switch/eye-gaze/head-pointer + Zod schema/tests). **But the shared accessibility-contract is not actually imported/enforced by the web app** — the web a11y model is per-component — and specific gaps remain: the IEP goal-bank drawer has no focus trap/Escape/`aria-modal`, some icon-only buttons lack `aria-label`, some forms lack label/error association, and a child-surface string is hardcoded.
+- **Fix:** Import + enforce `@aivo/accessibility-contract` in `apps/web`; add focus-trap/Escape/`aria-modal` to hand-rolled drawers/modals; add `aria-label`s + label association; run axe on learner + IEP flows.
 - **Status:** Open
 
 ---
