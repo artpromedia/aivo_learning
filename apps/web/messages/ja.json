@@ -2,7 +2,20 @@
   "_meta": {
     "note": "Japanese (ja) — common, sign-in, onboarding, and the learner app. Untranslated keys fall back to English (deep-merge).",
     "locale": "ja",
-    "status": "broad"
+    "status": "broad",
+    "interpolation": "{name}、{count}、{date} の ICU プレースホルダーを使用します。複数形は ICU の select/plural で処理します。",
+    "locales_planned": [
+      "en",
+      "es",
+      "fr",
+      "zh",
+      "ar",
+      "pt",
+      "vi",
+      "tl",
+      "ko",
+      "hi"
+    ]
   },
   "common": {
     "appName": "AIVO Learning",
@@ -47,6 +60,40 @@
       "signBackIn": "再度サインイン",
       "savedToast": "保存しました——変更が反映されています。",
       "downloadToast": "ダウンロードを準備中…"
+    },
+    "billing": {
+      "paymentFailedBody": "3日後に再試行します。{learner}さんの学習を途切れさせないよう、カード情報を更新してください。",
+      "paymentFailedCard": "{brand} •••• {last4} は拒否されました。",
+      "paymentFailedTitle": "お支払いに失敗しました",
+      "updatePayment": "お支払い方法を更新"
+    },
+    "confirm": {
+      "remove": "削除",
+      "removeMemberBody": "その方は{learner}さんの進捗と目標へのアクセスを失います。いつでも再招待できます。",
+      "removeMemberTitle": "{name}さんをチームから削除しますか？"
+    },
+    "empty": {
+      "addLearner": "学習者を追加",
+      "noLearnersBody": "最初の学習者を追加すると、AIVOがその子専用のBrain Cloneを構築します。",
+      "noLearnersTitle": "まだ学習者がいません",
+      "noMessagesBody": "ケアチームから連絡があると、ここに表示されます。",
+      "noMessagesTitle": "まだメッセージはありません"
+    },
+    "footer": {
+      "compliance": "COPPA · FERPA · SOC 2",
+      "rights": "© {year} AIVO Learning. すべての子どもにパーソナライズされた冒険を。"
+    },
+    "mastery": {
+      "advanced": "上級",
+      "building": "育成中",
+      "new": "始めたばかり",
+      "on_grade": "学年相当"
+    },
+    "validation": {
+      "email": "有効なメールアドレスを入力してください",
+      "looksGood": "問題ありません！",
+      "required": "この項目は必須です",
+      "saveFailed": "変更を保存できませんでした。ハイライトされた項目を修正して、もう一度お試しください。"
     }
   },
   "auth": {
@@ -67,10 +114,11 @@
       "sso": "学校または学区の SSO で続行",
       "secure": "AIVO による安全なサインイン。情報は暗号化され、常に保護されています。",
       "errors": {
-        "login_failed": "Sign in didn't work. Check your email or password and try again.",
-        "missing_credentials": "Please enter your email and password.",
-        "identity_unconfigured": "Sign in is temporarily unavailable. Please try again later."
-      }
+        "login_failed": "サインインできませんでした。メールアドレスまたはパスワードを確認して、もう一度お試しください。",
+        "missing_credentials": "メールアドレスとパスワードを入力してください。",
+        "identity_unconfigured": "サインインは一時的にご利用いただけません。後ほどもう一度お試しください。"
+      },
+      "districtLink": "地区または学校のスタッフですか？ こちらからサインイン"
     },
     "roles": {
       "parent": "保護者",
@@ -88,7 +136,7 @@
       "encourage": "きみならできる！🌟",
       "encourageBody": "あせらなくて大丈夫。きみの学びと成長をここで応援しているよ。",
       "clear": "消す",
-      "badPin": "That PIN didn't work. Try again."
+      "badPin": "そのPINは使用できませんでした。もう一度お試しください。"
     },
     "pin": {
       "createTitle": "{name} の PIN を作成",
@@ -100,49 +148,104 @@
       "enterStage": "学習ステージに入る"
     },
     "forgot": {
-      "error": "We couldn't send that reset email. Please try again."
+      "error": "そのリセットメールを送信できませんでした。もう一度お試しください。",
+      "back": "サインインに戻る",
+      "email": "メールアドレス",
+      "emailHelp": "パスワードを再設定するためのリンクをメールでお送りします。",
+      "send": "リセットリンクを送信",
+      "sentBody": "入力されたメールアドレスに一致するアカウントがある場合、次の手順を記載したパスワード再設定リンクを送信しました。受信トレイと迷惑メールフォルダをご確認ください。",
+      "sentTitle": "メールをご確認ください",
+      "subtitle": "メールアドレスを入力すると、パスワードを再設定するためのリンクをお送りします。",
+      "title": "パスワードをお忘れですか？"
     },
     "signup": {
-      "incomplete": "Please fill in your name, email, and a password (at least 8 characters).",
-      "error": "We couldn't create your account. Please try again.",
-      "teacherRole": "Teacher",
-      "teacherRoleSub": "For classroom teachers and instructors.",
-      "schoolAdminRole": "School admin",
-      "schoolAdminRoleSub": "For principals and school leadership.",
-      "districtAdminRole": "District admin",
-      "districtAdminRoleSub": "For district-level administrators."
+      "incomplete": "名前、メールアドレス、パスワード（8文字以上）を入力してください。",
+      "error": "アカウントを作成できませんでした。もう一度お試しください。",
+      "teacherRole": "教師",
+      "teacherRoleSub": "教室の教師や指導者向け。",
+      "schoolAdminRole": "学校管理者",
+      "schoolAdminRoleSub": "校長や学校のリーダー向け。",
+      "districtAdminRole": "地区管理者",
+      "districtAdminRoleSub": "地区レベルの管理者向け。",
+      "create": "アカウントを作成",
+      "email": "メールアドレス",
+      "emailHelp": "最もよく確認するメールアドレスを使用してください。",
+      "emailPh": "name@example.com",
+      "fullName": "氏名",
+      "fullNamePh": "氏名を入力してください",
+      "haveAccount": "すでにアカウントをお持ちですか？",
+      "iam": "私は…",
+      "parentRole": "保護者または養育者",
+      "parentRoleSub": "学習者をサポートします",
+      "password": "パスワード",
+      "passwordHelp": "文字、数字、記号を組み合わせた8文字以上。",
+      "signin": "サインイン",
+      "subtitle": "AIVO Learningに参加して、今日からご家族の学習の旅を始めましょう。",
+      "title": "アカウントを作成"
     },
     "verify": {
-      "checkInboxTitle": "Check your inbox",
-      "checkInboxBody": "We sent a verification link to your email. Click it to finish setting up your account.",
-      "checkInboxBodyWith": "We sent a verification link to {email}. Click it to finish setting up your account.",
-      "resend": "Resend the email",
-      "resent": "Email sent — check your inbox",
-      "verifyingTitle": "Verifying…",
-      "verifyingBody": "Hang on — we're confirming your email.",
-      "successTitle": "You're verified!",
-      "successBody": "Your email is confirmed. You can sign in now.",
-      "signinCta": "Go to sign in",
-      "errorTitle": "That link didn't work",
-      "invalid": "The verification link is invalid or expired.",
-      "network": "Could not reach the verification service. Please try again.",
-      "back": "Back to sign in"
+      "checkInboxTitle": "受信トレイをご確認ください",
+      "checkInboxBody": "確認リンクをメールで送信しました。クリックしてアカウントの設定を完了してください。",
+      "checkInboxBodyWith": "{email}に確認リンクを送信しました。クリックしてアカウントの設定を完了してください。",
+      "resend": "メールを再送信",
+      "resent": "メールを送信しました — 受信トレイをご確認ください",
+      "verifyingTitle": "確認中…",
+      "verifyingBody": "少々お待ちください — メールアドレスを確認しています。",
+      "successTitle": "確認が完了しました！",
+      "successBody": "メールアドレスが確認されました。今すぐサインインできます。",
+      "signinCta": "サインインへ",
+      "errorTitle": "そのリンクは使用できませんでした",
+      "invalid": "確認リンクが無効か期限切れです。",
+      "network": "確認サービスに接続できませんでした。もう一度お試しください。",
+      "back": "サインインに戻る"
     },
     "reset": {
-      "title": "Set a new password",
-      "subtitle": "Choose a strong password you don't use anywhere else.",
-      "password": "New password",
-      "confirm": "Confirm new password",
-      "mismatch": "Those passwords don't match.",
-      "weak": "Choose at least 8 characters.",
-      "submit": "Update password",
-      "successTitle": "Password updated",
-      "successBody": "Your password has been changed. Sign in with your new password.",
-      "signinCta": "Go to sign in",
-      "invalid": "The reset link is invalid or expired. Request a new one.",
-      "noToken": "This page needs a reset link from your email.",
-      "error": "We couldn't update your password. Please try again.",
-      "back": "Back to sign in"
+      "title": "新しいパスワードを設定",
+      "subtitle": "他のどこでも使っていない強力なパスワードを選んでください。",
+      "password": "新しいパスワード",
+      "confirm": "新しいパスワードを確認",
+      "mismatch": "パスワードが一致しません。",
+      "weak": "8文字以上を入力してください。",
+      "submit": "パスワードを更新",
+      "successTitle": "パスワードを更新しました",
+      "successBody": "パスワードを変更しました。新しいパスワードでサインインしてください。",
+      "signinCta": "サインインへ",
+      "invalid": "リセットリンクが無効か期限切れです。新しいリンクをリクエストしてください。",
+      "noToken": "このページにはメールから送られたリセットリンクが必要です。",
+      "error": "パスワードを更新できませんでした。もう一度お試しください。",
+      "back": "サインインに戻る"
+    },
+    "admin": {
+      "badge": "管理者",
+      "spedBadge": "SPEDリーダー"
+    },
+    "adultPanel": {
+      "body": "進捗の更新からきめ細やかなサポートまで、AIVO Learningは学習の歩み一つひとつを支えるためのツールとインサイトを提供します。",
+      "heading": "学習者の成長を、私たちがサポートします。",
+      "trust": "AIVOは全国の学区から信頼され、家庭のデータを安全に守っています。"
+    },
+    "denied": {
+      "body": "あなたは{role}としてサインインしています。このスペースは別の役割向けです — ご自身のダッシュボードに移動するか、適切なアカウントでサインインしてください。",
+      "goToDashboard": "自分のダッシュボードへ",
+      "switchAccount": "別のアカウントでサインイン",
+      "title": "このエリアへのアクセス権がありません"
+    },
+    "district": {
+      "backToFamilies": "家庭または学習者ですか？ 標準のサインインをご利用ください",
+      "badge": "地区および学校のスタッフ",
+      "orgSso": "地区のSSOで続行",
+      "panelBody": "学校、教室、学習者を一つの安全なダッシュボードから管理できます。K-12を運営する人々のために作られています。",
+      "panelHeading": "地区とともに拡張するツール。",
+      "signin": "サインイン",
+      "subtitle": "地区管理者、学校管理者、SPEDリーダー向け。",
+      "title": "AIVO for Districtsにサインイン",
+      "useOrgBody": "地区がシングルサインオンを設定している場合は、地区のIDプロバイダー経由で職場アカウントを使用してください。",
+      "useOrgTitle": "地区アカウントを使用"
+    },
+    "shell": {
+      "openDesignSystem": "デザインシステム",
+      "signedInAs": "{name}としてサインイン中",
+      "signOut": "サインアウト"
     }
   },
   "onboarding": {
@@ -183,79 +286,406 @@
       "doneTitle": "{name} を追加しました！🎉",
       "doneBody": "次に、短く穏やかなアセスメントは、AIVO がちょうどよい開始プランを作るのを助けます。約5分で、進めながら自動保存されます。",
       "startAssessment": "アセスメントを始める",
-      "later": "あとでやる"
+      "later": "あとでやる",
+      "createError": "学習者を追加できませんでした。もう一度お試しください。",
+      "creating": "追加中…"
     },
     "assessment": {
       "sections": {
         "focus": {
           "infoLead": "ここに間違った答えはありません。",
-          "info": "これらの選択は、お子さまの最初のレッスンがどこから始まるかを決めるだけです。"
+          "info": "これらの選択は、お子さまの最初のレッスンがどこから始まるかを決めるだけです。",
+          "eyebrow": "セクション1：重点分野",
+          "q": "まず何に重点を置くべきですか？",
+          "say": "あなたにとって最も大切なことから始めましょう。",
+          "sub": "AIVOに最初に重点を置いてほしい科目を選んでください — いつでも変更できます。",
+          "title": "どこから始めましょうか？"
         },
         "interests": {
           "infoLead": "興味には大きな力があります。",
-          "info": "ロケットが大好きな子どもは、ロケットについて喜んで数えたり、読んだり、書いたりします。"
+          "info": "ロケットが大好きな子どもは、ロケットについて喜んで数えたり、読んだり、書いたりします。",
+          "eyebrow": "セクション2：好きなこと",
+          "q": "お気に入りをいくつか選んでください。",
+          "say": "何でその子が輝くのかを知るのが大好きです！",
+          "sub": "AIVOはお子さんのお気に入りを例に織り込み、レッスンが遊びのように感じられるようにします。",
+          "title": "何で輝きますか？"
         },
         "sensory": {
           "infoLead": "ここに間違った答えはありません。",
-          "info": "これは、お子さまの「バーチャルブレイン」の音、色、ペースをやさしく調整するために使います。後からいつでも変更できます。"
+          "info": "これは、お子さまの「バーチャルブレイン」の音、色、ペースをやさしく調整するために使います。後からいつでも変更できます。",
+          "eyebrow": "セクション3：感覚プロフィール",
+          "q": "どんな感覚刺激が圧倒的に感じられますか？",
+          "q2": "日課の予期しない変化にどのように反応しますか？",
+          "say": "これらの答えを使って、レッスンが大きすぎたり驚かせたりしないようにします。どうぞごゆっくり！",
+          "sub": "どの子も世界を異なる方法で処理します。何が圧倒的に感じられるかを知ることで、より穏やかで集中しやすい学習環境を作れます。",
+          "title": "その子の世界を理解する。"
         },
         "energy": {
           "infoLead": "集中の仕方は人それぞれ違います。",
-          "info": "これは、休憩のタイミングやペース、やさしい声かけを設定するために使います。プレッシャーを与えることはありません。"
+          "info": "これは、休憩のタイミングやペース、やさしい声かけを設定するために使います。プレッシャーを与えることはありません。",
+          "eyebrow": "セクション4：集中とエネルギー",
+          "q": "何が最も集中を助けますか？",
+          "say": "これでエネルギーをちょうどよく保てます。",
+          "sub": "注意に関するいくつかの詳細があれば、チューターはセッションを快適でちょうどよい長さに保てます。",
+          "title": "集中を保つ方法。"
         },
         "comfort": {
           "infoLead": "だいたいの見当で大丈夫です。",
-          "info": "AIVO は最初のレッスンの様子を見ながら、実際のレベルを微調整します。"
+          "info": "AIVO は最初のレッスンの様子を見ながら、実際のレベルを微調整します。",
+          "eyebrow": "セクション5：快適さのレベル",
+          "qMath": "算数はどんな感じですか？",
+          "qReading": "読みはどんな感じですか？",
+          "say": "テストはありません。今どう感じているかだけを教えてください。",
+          "sub": "テストはありません。読みと算数が今どのあたりにあるか、感覚だけで大丈夫です。やさしく始めて調整していきます。",
+          "title": "今日の感じ方。"
         },
         "goals": {
           "infoLead": "あと少しです！",
-          "info": "あと 1 ステップで、AIVO がお子さまの最初のプランを作成します。回答は後からいつでも編集できます。"
+          "info": "あと 1 ステップで、AIVO がお子さまの最初のプランを作成します。回答は後からいつでも編集できます。",
+          "eyebrow": "セクション6：目標",
+          "q": "どんなことを手伝ってほしいですか？",
+          "say": "もう少しです！その後、プランを作成します。",
+          "sub": "うれしいと感じられることを教えてください。AIVOはあなたのご家族にとって最も大切なことを中心にプランを形作ります。",
+          "title": "望んでいること。"
         },
         "communicationMode": {
           "infoLead": "どんな伝え方も大切です。",
-          "info": "お子さまの伝え方に合わせて活動を調整します。どの方法が優れているということはありません。"
+          "info": "お子さまの伝え方に合わせて活動を調整します。どの方法が優れているということはありません。",
+          "eyebrow": "コミュニケーション",
+          "q": "お子さんはどのように最もよくコミュニケーションをとりますか？",
+          "say": "お子さんのコミュニケーション方法を知ることで、すべてのアクティビティがそれに合わせられます。",
+          "sub": "お子さんのコミュニケーション方法を知ることで、すべてのアクティビティがそれに合わせられます。",
+          "title": "アイデアの伝え方。"
         },
         "deviceInteraction": {
           "infoLead": "私たちは壁を取り除きます。増やすことはありません。",
-          "info": "画面にどう触れるかを知ることで、操作は器用さではなく理解度に合わせて調整されます。"
+          "info": "画面にどう触れるかを知ることで、操作は器用さではなく理解度に合わせて調整されます。",
+          "eyebrow": "アクセス",
+          "q": "デバイスや画面とどのように操作しますか？",
+          "say": "操作方法を調整し、アクティビティが器用さではなく理解度を測るようにします。",
+          "sub": "操作方法を調整し、アクティビティが器用さではなく理解度を測るようにします。",
+          "title": "画面へのアクセス方法。"
         },
         "responseMethod": {
           "infoLead": "どんな形の答えでも受け付けます。",
-          "info": "タップ、入力、発話、またはパートナーに伝える——活動が測るのは理解度であり、方法ではありません。"
+          "info": "タップ、入力、発話、またはパートナーに伝える——活動が測るのは理解度であり、方法ではありません。",
+          "eyebrow": "応答",
+          "q": "どのように応答したり選択したりするのを好みますか？",
+          "say": "その子に合った方法で答えを受け入れます。",
+          "sub": "その子に合った方法で答えを受け入れます。",
+          "title": "答え方。"
         },
         "diagnoses": {
           "infoLead": "これは背景であり、限界ではありません。",
-          "info": "記録された背景情報はサポートの個別化に役立ちます。お子さまにできることを制限することは決してありません。"
+          "info": "記録された背景情報はサポートの個別化に役立ちます。お子さまにできることを制限することは決してありません。",
+          "eyebrow": "背景",
+          "q": "共有したい診断はありますか？（任意 — 役立つ背景情報であり、レッテルとして扱うことは決してありません）",
+          "say": "記録された背景情報 — サポートのパーソナライズに使用し、期待を制限することは決してありません。",
+          "sub": "記録された背景情報 — サポートのパーソナライズに使用し、期待を制限することは決してありません。",
+          "title": "知っておいてほしいこと。"
         },
         "services": {
           "infoLead": "あなたはすでにチームを築いています。",
-          "info": "これにより、AIVO はすでにお子さまを支えている人たちと重複せず、協力して取り組めます。"
+          "info": "これにより、AIVO はすでにお子さまを支えている人たちと重複せず、協力して取り組めます。",
+          "eyebrow": "サポート",
+          "q": "これらのサポートや療法を受けていますか？",
+          "say": "チームを知ることで、その活動を重複させず補完できます。",
+          "sub": "チームを知ることで、その活動を重複させず補完できます。",
+          "title": "すでに支えてくれている人。"
         },
         "writing": {
           "infoLead": "直感で十分です。",
-          "info": "AIVO は最初のいくつかの活動から実際のレベルを微調整します。これはあくまで出発点です。"
+          "info": "AIVO は最初のいくつかの活動から実際のレベルを微調整します。これはあくまで出発点です。",
+          "eyebrow": "書き",
+          "q": "書くことは今どんな感じですか？",
+          "say": "感覚で大丈夫です — 実際の作品から微調整します。",
+          "sub": "感覚で大丈夫です — 実際の作品から微調整します。",
+          "title": "書くことの感じ方。"
         },
         "motorAccess": {
           "infoLead": "支援の必要性と能力は別のものです。",
-          "info": "教材を使うのにどれだけ手助けが必要かは、理解度については何も語りません。"
+          "info": "教材を使うのにどれだけ手助けが必要かは、理解度については何も語りません。",
+          "eyebrow": "手を使ったアクセス",
+          "q": "教材を使うのにどのくらいの手助けが必要ですか？",
+          "say": "手助けの必要性は、理解度について何も意味しません。",
+          "sub": "手助けの必要性は、理解度について何も意味しません。",
+          "title": "教材の使い方。"
         },
         "frustration": {
           "infoLead": "どの子にも、いら立ちのきっかけがあります。",
-          "info": "何がいら立ちを引き起こしやすいかを知ることで、より穏やかな活動や気持ちを立て直す時間を設計できます。"
+          "info": "何がいら立ちを引き起こしやすいかを知ることで、より穏やかな活動や気持ちを立て直す時間を設計できます。",
+          "eyebrow": "イライラ",
+          "q": "何がイライラにつながりやすいですか？",
+          "say": "きっかけを知ることで、より穏やかなアクティビティと回復を設計できます。",
+          "sub": "きっかけを知ることで、より穏やかなアクティビティと回復を設計できます。",
+          "title": "難しくしているもの。"
         },
         "accommodations": {
           "infoLead": "うまくいっている工夫は引き継ぎます。",
-          "info": "学校や療育ですでに役立っているサポートは、ここでも役立ちます。初期設定でオンのままにします。"
+          "info": "学校や療育ですでに役立っているサポートは、ここでも役立ちます。初期設定でオンのままにします。",
+          "eyebrow": "役立つサポート",
+          "q": "すでに役立っているサポートはどれですか？",
+          "say": "すでに役立っているものは引き継ぎます。",
+          "sub": "すでに役立っているものは引き継ぎます。",
+          "title": "すでにうまくいっていること。"
         },
         "pace": {
           "infoLead": "ここでは急ぐ必要はありません。",
-          "info": "あなたが選んだペースで始め、お子さまの反応から学びながら調整していきます。"
+          "info": "あなたが選んだペースで始め、お子さまの反応から学びながら調整していきます。",
+          "eyebrow": "ペース",
+          "q": "どんな学習ペースがいちばん心地よいですか？",
+          "say": "ペースを快適に保ち、学びながら調整します。",
+          "sub": "ペースを快適に保ち、学びながら調整します。",
+          "title": "ちょうどよい速さ。"
         },
         "parentConcerns": {
           "infoLead": "お子さまのことを一番よく知っているのはあなたです。",
-          "info": "これらは一緒に探っていく領域であり、結論ではありません。いつでも更新できます。"
+          "info": "これらは一緒に探っていく領域であり、結論ではありません。いつでも更新できます。",
+          "eyebrow": "あなたの優先事項",
+          "q": "最も注意して見てほしいことは何ですか？",
+          "say": "これらは何を見るかの指針になります — 結論ではなく、探求すべき問いです。",
+          "sub": "これらは何を見るかの指針になります — 結論ではなく、探求すべき問いです。",
+          "title": "注意して見ること。"
         }
-      }
+      },
+      "autosaved": "今、自動保存しました",
+      "inviteeBackToDashboard": "自分のダッシュボードへ",
+      "inviteeThanksBody": "{name}さんの評価がAIVOチームに共有されました。この情報は学習を最適化するのに役立ちます。",
+      "inviteeThanksTitle": "ありがとうございます！🎉",
+      "noLearnerBody": "この評価が誰のためのものかを知る必要があります。学習者を追加すると、プランを作成します。",
+      "noLearnerCta": "学習者を追加",
+      "noLearnerTitle": "まずは学習者を追加しましょう",
+      "options": {
+        "aac_device": "AACデバイスを使用",
+        "aba": "ABA",
+        "academicProgress": "学習の進捗",
+        "adhd": "ADHD",
+        "anxiety": "不安",
+        "artDrawing": "アート＆お絵描き",
+        "autism_spectrum": "自閉症スペクトラム",
+        "behavior": "行動",
+        "booksStories": "本＆お話",
+        "brightLights": "まぶしい光",
+        "building": "組み立て",
+        "buildingLevel": "組み立て",
+        "calm": "落ち着いていられる",
+        "coding": "プログラミング",
+        "counseling": "カウンセリング",
+        "crowds": "混雑した場所",
+        "depends": "日による",
+        "dyscalculia": "算数障害",
+        "dysgraphia": "書字障害",
+        "dyslexia": "読字障害",
+        "emerging": "芽生え期",
+        "enjoyingMath": "算数を楽しむ",
+        "extended_time": "時間延長",
+        "eye_gaze": "視線入力",
+        "fast": "速い",
+        "fidgetToy": "フィジェットトイ",
+        "frustration": "イライラ",
+        "guided": "手添え／補助あり",
+        "hand_over_hand": "ハンドオーバーハンド",
+        "hard_tasks": "難しすぎると感じる課題",
+        "headsUp": "事前の予告を好む",
+        "independence": "自立",
+        "independent": "自立している",
+        "intellectual_disability": "知的障害",
+        "large_print": "大きな文字",
+        "limited_verbal": "少しの単語",
+        "loud_environments": "騒がしい環境",
+        "loudNoises": "大きな音",
+        "loves": "大好き",
+        "makingFriends": "友達づくり",
+        "math": "算数",
+        "motivation": "やる気",
+        "movement_breaks": "体を動かす休憩",
+        "movementBreaks": "体を動かす休憩",
+        "music": "音楽",
+        "new": "始めたばかり",
+        "non_verbal": "発話せずにコミュニケーション",
+        "occupational_therapy": "作業療法",
+        "ongrade": "学年相当",
+        "other": "その他",
+        "partner_assisted": "パートナー補助",
+        "partner_response": "パートナーに伝える",
+        "physical_therapy": "理学療法",
+        "pre_symbolic": "前象徴期（ジェスチャー、反応）",
+        "quiet_space": "静かな空間",
+        "quietSpace": "静かな空間",
+        "read_aloud": "読み上げ",
+        "reading": "読み",
+        "readingConfidence": "読みの自信",
+        "rewards": "ごほうびを獲得する",
+        "rti_mtss": "RTI/MTSS",
+        "science": "理科",
+        "sensory_overload": "感覚過負荷",
+        "sensory_processing": "感覚処理",
+        "shortTasks": "短い課題",
+        "sign_language": "手話を使用",
+        "significant_support": "手厚い支援",
+        "slow": "ゆっくり着実に",
+        "smells": "強いにおい",
+        "social": "社会性スキル",
+        "social_demands": "社会的な要求",
+        "socialInteraction": "対人交流",
+        "space": "スペース",
+        "speech_language": "言語",
+        "speech_therapy": "言語療法",
+        "speech_to_text": "音声入力",
+        "sports": "スポーツ",
+        "stayingFocused": "集中を保つ",
+        "steady": "安定している",
+        "switch_access": "スイッチアクセス",
+        "switch_scan": "スイッチスキャン",
+        "textures": "特定の感触",
+        "time_pressure": "時間のプレッシャー",
+        "touch": "予期しない接触",
+        "touch_select": "タッチ／タップで選択",
+        "transitions": "切り替え",
+        "tricky": "難しいと感じる",
+        "tutoring": "個別指導",
+        "typing": "タイピング",
+        "unexpected_change": "予期しない変化",
+        "verbal": "単語や文で話す",
+        "visual_supports": "視覚的サポート",
+        "visualTimer": "視覚タイマー",
+        "voice": "音声",
+        "with_prompts": "促しがあれば自立できる",
+        "with_support": "支援あり",
+        "writing": "書き",
+        "writingSpelling": "書き＆つづり"
+      },
+      "pickClosest": "いちばん近いものを選んでください。",
+      "saveContinue": "保存して続行",
+      "saveError": "保存できませんでした。再試行します。",
+      "saveExit": "保存して終了",
+      "saving": "保存中…",
+      "selectAll": "当てはまるものすべてを選択してください。",
+      "startDiscovery": "ディスカバリーを開始",
+      "stepLabel": "ステップ {current}／{total}",
+      "submitAssessment": "評価を送信"
+    },
+    "baseline": {
+      "coachTag": "あなたに最適なものを学びます",
+      "correct": "やった！正解です！⭐",
+      "cta": "バーチャルブレインを作る",
+      "doneBody": "{count}個のスターを獲得しました⭐ あなたの学び方についてたくさん知ることができました。さあ、バーチャルブレインを作りましょう！",
+      "doneTitle": "すばらしい発見でした！",
+      "options": {
+        "afraid": "こわい",
+        "big": "大きい",
+        "brave": "ゆうかん",
+        "fast": "はやい",
+        "glad": "うれしい",
+        "green": "みどり",
+        "happy": "しあわせ",
+        "quiet": "しずか",
+        "short": "みじかい",
+        "slow": "おそい",
+        "tired": "つかれた"
+      },
+      "questions": {
+        "q1": {
+          "ask": "「うれしい」とぴったり同じ気持ちの言葉はどれ？",
+          "keyword": "うれしい",
+          "post": "だよ！",
+          "pre": "小さなカエルさんは今日とても"
+        },
+        "q2": {
+          "ask": "「はやい」と同じ意味の言葉はどれ？",
+          "keyword": "はやい",
+          "post": "！",
+          "pre": "子犬がとても"
+        },
+        "q3": {
+          "ask": "「たかい」の反対の言葉はどれ？",
+          "keyword": "たかい",
+          "post": "。",
+          "pre": "大きな木はとても"
+        },
+        "q4": {
+          "ask": "「こわい」と同じ気持ちの言葉はどれ？",
+          "keyword": "こわい",
+          "post": "くらやみの中で。",
+          "pre": "彼女は"
+        }
+      },
+      "stars": "{count}個のスター",
+      "takeBreak": "休憩する",
+      "tryAgain": "いいチャレンジ — その調子！",
+      "world": "読書の森"
+    },
+    "brainReview": {
+      "addContext": "コンテキストを追加",
+      "approve": "承認してバーチャルブレインを作成",
+      "approveError": "今はバーチャルブレインを作成できませんでした。もう一度お試しください。",
+      "approving": "バーチャルブレインを作成中…",
+      "cancel": "キャンセル",
+      "changesRequested": "変更がリクエストされました — AIVOは適用前にこのプロフィールを修正します。",
+      "consentBody": "{name}さんのバーチャルブレインを作成し、パーソナライズされたAI個別指導を提供するには、あなたの許可が必要です。AIVOはCOPPAおよびFERPAに準拠しています。{name}さんのデータは学習体験の向上のためにのみ使用します。データを販売することは決してありません。",
+      "consentLabel": "私は{name}さんの親または法的保護者です。このバーチャルブレインの作成に同意し、AIVOのプライバシーポリシーおよび利用規約に同意します。",
+      "consentTitle": "保護者の同意",
+      "contextPlaceholder": "合っていたこと、違っていたことはありますか？例：「実は、にぎやかで明るい音楽が大好きです。」",
+      "contextSent": "コンテキストを送信しました — AIVOがプロフィールに反映します。",
+      "denyPlaceholder": "{name}さんのプロフィールで合わない点は何ですか？適用前に修正します。",
+      "editProfile": "プロフィールを編集",
+      "feelRight": "これで合っていますか？",
+      "feelRightBody": "よさそうなら承認してください — または上のタグを削除（×）したり、コンテキストを追加したり、先に変更をリクエストしたりできます。いつでもあなたがコントロールできます。",
+      "guideName": "Cloud Coach",
+      "guideSub": "忍耐強く穏やか",
+      "inControlBody": "AIVOは継続的に学習し適応します。このプロフィールはいつでも更新でき、{name}さんのデータは常にあなたのものです。",
+      "inControlTitle": "あなたがコントロールを保ちます",
+      "intro": "あなたの洞察と{name}さんのベースラインディスカバリーを組み合わせました。プロフィールを確認し、合わない点を調整し、承認して学習を始めましょう！",
+      "pacingLevel": "ペースレベル",
+      "pacingSub": "より短いセッション",
+      "pacingValue": "やさしい導入",
+      "preClone": "クローン作成前のレビュー",
+      "ready": "準備できました！🧠",
+      "removedNote": "{count, plural, one {# 件の提案を削除しました} other {# 件の提案を削除しました}} — AIVOはこれらを使用しません",
+      "requestChanges": "変更をリクエスト",
+      "securePrivate": "安全＆プライベート",
+      "sendToAivo": "AIVOに送信",
+      "sensoryBlurb": "静かな環境を好みます。処理に追加の時間が必要な場合があります。視覚的な手がかりが非常に効果的です。",
+      "sensoryProfile": "感覚プロフィール",
+      "setup": "セットアップ",
+      "stepper": {
+        "assessment": "保護者の評価",
+        "baseline": "ベースライン（ディスカバリー）",
+        "build": "バーチャルブレインを構築",
+        "consent": "同意",
+        "ready": "準備完了",
+        "review": "保護者のレビュー"
+      },
+      "submitRequest": "リクエストを送信",
+      "suggestedGuide": "おすすめのガイド",
+      "superpowers": "スーパーパワー",
+      "supportAreas": "サポート分野",
+      "title": "{name}さんのバーチャルブレインに会いましょう"
+    },
+    "createPin": {
+      "backToDashboard": "保護者ダッシュボードに戻る",
+      "confirmSubtitle": "確認のため、同じ4桁をもう一度入力してください。",
+      "confirmTitle": "PINを確認",
+      "createSubtitle": "4桁のPINが{name}さんの学習スペースを安全に保ちます。各セッションを始めるときに使用します。",
+      "createTitle": "{name}さんのPINを作成",
+      "doneBody": "PINが{name}さんの学習スペースを安全に、その子だけのものに保ちます。各冒険を始めるときに入力します。",
+      "doneTitle": "{name}さんの準備が整いました！🎉",
+      "enterStage": "学習ステージに入る",
+      "mismatch": "一致しませんでした — もう一度試しましょう。",
+      "pinLabel": "{name}さんのPIN",
+      "saveError": "PINを保存できませんでした。もう一度お試しください。",
+      "securePrivate": "安全＆プライベート",
+      "setup": "セットアップ"
+    },
+    "pinGate": {
+      "askGrownup": "大人に聞く",
+      "error": "うーん、ちがうみたい。もう一度試すか、大人に聞いてね。",
+      "exitToParent": "保護者画面へ",
+      "forgot": "PINを忘れましたか？",
+      "hi": "こんにちは、{name}さん！",
+      "kidSafe": "キッズセーフ",
+      "subtitle": "4つの数字を入力して学習スペースを開きましょう。",
+      "title": "PINを入力"
     }
   },
   "learner": {
@@ -324,13 +754,224 @@
       "languageAuto": "自動（その子の言語）",
       "replyUnsure": "ぜんぜん大丈夫だよ！小さなステップに分けよう。答えがあると思うところをタップしてね。💜",
       "replyExplain": "もちろん！別の見方をしてみよう。最初の部分を一緒にやってみる？",
-      "replyTry": "その意気込みいいね！🌟 下のエリアを使って、答えをタップしてね——すぐそばにいるよ。"
+      "replyTry": "その意気込みいいね！🌟 下のエリアを使って、答えをタップしてね——すぐそばにいるよ。",
+      "t": {
+        "atlas": {
+          "a": "ちきゅう",
+          "b": "かせい",
+          "c": "つき",
+          "prompt": "わたしたちがすんでいるのは…",
+          "sub": "ただしいものをえらんでね！"
+        },
+        "cadence": {
+          "a": "ぜんおんぷ",
+          "b": "しぶおんぷ",
+          "c": "はちぶおんぷ",
+          "prompt": "いっしょに手をたたこう！",
+          "sub": "いちばん長いおんぷはどれ？"
+        },
+        "chrono": {
+          "a": "ふねで",
+          "b": "ひこうきで",
+          "c": "くるまで",
+          "prompt": "むかしむかし、人はどうやって海をわたったのかな？",
+          "sub": "ひとつえらんでね。"
+        },
+        "compass": {
+          "a": "チェックリストをつくる",
+          "b": "いそぐ",
+          "c": "わすれる",
+          "prompt": "大きなしごとがらくに感じるのは…",
+          "sub": "いちばんいいたすけをえらんでね。"
+        },
+        "echo": {
+          "a": "Ship",
+          "b": "Sun",
+          "c": "Top",
+          "prompt": "「sh」の音をれんしゅうしよう！",
+          "sub": "「sh」ではじまることばはどれ？"
+        },
+        "forge": {
+          "a": "さんかく",
+          "b": "まる",
+          "c": "ちょくせん",
+          "prompt": "エンジニアはじょうぶなかたちをつくるよ！",
+          "sub": "いちばんじょうぶなかたちはどれ？"
+        },
+        "harmony": {
+          "a": "😊  うれしい",
+          "b": "😠  おこってる",
+          "c": "😢  かなしい",
+          "prompt": "おともだちがおもちゃをわけてくれたよ。",
+          "sub": "どんなきもちになるかな？"
+        },
+        "lingua": {
+          "a": "Gracias",
+          "b": "Adiós",
+          "c": "Sí",
+          "prompt": "Hola は「こんにちは」だよ！",
+          "sub": "「ありがとう」はなんていうかな？"
+        },
+        "muse": {
+          "a": "みどり",
+          "b": "むらさき",
+          "c": "オレンジ",
+          "prompt": "いろをまぜるのはまほうみたい！",
+          "sub": "あお ＋ きいろ をまぜると…"
+        },
+        "nova": {
+          "prompt": "いっしょにといてみよう！",
+          "sub": "13 − 7 はいくつ？数直線をタップしてね。"
+        },
+        "pixel": {
+          "a": "うえにうごく",
+          "b": "したにうごく",
+          "c": "まわる",
+          "prompt": "ロボットがスターをほしがってるよ！",
+          "sub": "さいしょにどううごく？"
+        },
+        "sage": {
+          "a": "うれしい",
+          "b": "つかれた",
+          "c": "はやい",
+          "prompt": "ちいさなカエルさんは、きょうとてもうれしそう！",
+          "sub": "「うれしい」とおなじいみのことばはどれ？"
+        },
+        "spark": {
+          "a": "ちょうちょ",
+          "b": "とり",
+          "c": "はち",
+          "prompt": "あおむしは、たくさんすがたをかえるよ！",
+          "sub": "それは何になるでしょう？"
+        },
+        "vigor": {
+          "a": "つま先タッチ",
+          "b": "まばたき",
+          "c": "ささやき",
+          "prompt": "ストレッチの時間です！",
+          "sub": "脚をほぐすのはどれ？"
+        }
+      }
     },
     "specialNeeds": {
       "slp": {
         "howToTitle": "この音の出しかた",
-        "progress": "{total}個の音のうち{mastered}個をマスター"
-      }
+        "progress": "{total}個の音のうち{mastered}個をマスター",
+        "cue": "きいてから、やってみよう。かがみで口のうごきを見てね。🪞",
+        "hear": "おてほんをきく",
+        "myTurn": "わたしのばん",
+        "privacy": "きろくはあなたのセラピストだけに使われます · 1回ごとのデータがIEPの発話目標に活かされます。",
+        "tag": "スピーチ · こうおん {target}",
+        "title": "いっしょにいってみよう",
+        "trials": "これまで{count}回ちょうせん"
+      },
+      "dys": {
+        "adaptsTitle": "レベルにあわせてかわるよ",
+        "beats": "いろんなかんかくでまなぼう — みる · きく · なぞる · つくる",
+        "blend": "音「{sound}」をつなげてみよう",
+        "break": "ひと休みする",
+        "coachBreak": "いいかんがえだね — おちついてしんこきゅうするのはいつでもオーケー。じゅんびができたらもどってきてね。😌",
+        "coachDefault": "とてもていねいに音をだしているね。あせらず、それぞれのマスをタップしてね。💜",
+        "coachSlow": "ぜんぜんだいじょうぶ。ひとつずつ音を、ゆっくりやっていこうね。🐢",
+        "coachWin": "すごい！せいかいだよ — じゅんびができたら、つぎのことばをやってみよう。🎉",
+        "gotIt": "わかったよ",
+        "mastery": "しゅうとく {pct}% · ごうかくライン {gate}%",
+        "slower": "もっとゆっくり",
+        "soundBoxes": "サウンドボックス（エルコニン）— 音をいいながら、それぞれのマスをタップしてね"
+      },
+      "ef": {
+        "bufferBody": "本当のしめきりの前に1日のよゆうが足されるので、つらい日があっても間に合わなくなることはありません。",
+        "bufferTitle": "よゆうを組み込み済み",
+        "energyBody": "つかれているときは、かるいステップから始めよう — だんだんちょうしが出てくるよ。",
+        "energyTitle": "エネルギーチェック",
+        "sub": "大きなしごとも、こまかく分ければ小さく感じるよ。じゅんびができたら、ひとつずつチェックしてね — タイマーはなし。"
+      },
+      "sel": {
+        "sub": "まちがった答えはないよ。じぶんにあうものをえらんでね。",
+        "tag": "きもち · SEL",
+        "title": "いま、どんなきもち？"
+      },
+      "tab": {
+        "dys": "ディスレクシア",
+        "ef": "しゅうちゅう / EF",
+        "sel": "きもち",
+        "slp": "スピーチ（SLP）"
+      },
+      "title": "インターベンション体験"
+    },
+    "calm": {
+      "back": "ホーム",
+      "breatheMid": "はく",
+      "breathePrefix": "いきをする",
+      "hold": "とめて…",
+      "in": "すって…",
+      "out": "はいて…",
+      "startBreathing": "いきをはじめる",
+      "subtitle": "ここでいつでもひと休みできるよ。",
+      "title": "おちつくじかんをとろう"
+    },
+    "rewards": {
+      "back": "ホーム",
+      "badges": "バッジ",
+      "badges_list": {
+        "bookworm": "ほんのむし",
+        "bookwormSub": "どくしょで10かいせいこう",
+        "brainBuilder": "ブレインビルダー",
+        "brainBuilderSub": "レッスン50かいかんりょう",
+        "champion": "チャンピオン",
+        "explorer": "たんけんか",
+        "helper": "おてつだいさん",
+        "mathWhiz": "さんすうマスター",
+        "starCollector": "スターコレクター",
+        "starCollectorSub": "スター100こゲット",
+        "streak5": "5にちれんぞく",
+        "streak5Sub": "このちょうしでつづけよう！"
+      },
+      "coach": "こんなにたくさんゲットしたね！🎉",
+      "locked": "ロックちゅう",
+      "myBadges": "わたしのバッジ",
+      "stages": "ステージ",
+      "stars": "スター",
+      "streak": "れんぞくにっすう"
+    },
+    "surfaces": {
+      "correct": "✓ その通り！",
+      "done": "完了",
+      "geo": {
+        "measured": "三角形の面積は14cm²、頂角は71度です。",
+        "parity": "頂点はグリッドにスナップし、計測ツールが値を読み上げます。スイッチ／キーボードで頂点を選択し、矢印キーで移動。ドウェル選択で点を配置します。L4〜L5ではフリーハンドと証明ステップが加わります。",
+        "readout": "面積：14cm² ・ 頂角∠71°",
+        "shapeLabel": "グリッド上に3つの頂点を持つ三角形",
+        "snapOn": "スナップ：オン"
+      },
+      "ink": {
+        "canvasLabel": "インクキャンバス、{count}本のストロークを描画済み",
+        "hint": "手のひら誤検知防止オン・筆圧感知対応",
+        "parity": "スイッチスキャンでストロークのプリセットを切り替え、視線のドウェルでアンカーポイントを配置、キーボードでカーソルを微調整します。スクリーンリーダーは「文字hを描画、2ストローク」と読み上げます。L1〜L2：なぞり書きガイドと寛容なヒット領域、タイマーなし。",
+        "undo": "元に戻す"
+      },
+      "inputParity": "入力の等価性：",
+      "math": {
+        "check": "確認",
+        "entry": "数式の入力",
+        "hint": "答えが入る場所をタップするか、下に入力してください。どちらでも使えます。",
+        "lineLabel": "0から1までの数直線",
+        "problem": "2/3 − 1/6 はいくつ？"
+      },
+      "pad": {
+        "keep": "ノートに保存",
+        "label": "私のスクラッチパッド — ここにあるものは採点されません",
+        "parity": "考えをまとめる自由なスペース — 手書き、入力、音声入力が使えます。採点されることはなく、あなたが選ばない限り表示されません。不安を感じる学習者のパフォーマンスへのプレッシャーを軽減します。"
+      },
+      "parityTitle": "ポインター以外の等価性",
+      "tab": {
+        "geometry": "幾何",
+        "ink": "インク／手書き",
+        "math": "数直線＋数学",
+        "scratchpad": "スクラッチパッド"
+      },
+      "title": "作業スペース",
+      "tryAgain": "— もう少し、もう一度試してみて"
     }
   },
   "parent": {
@@ -344,7 +985,963 @@
       "resources": "リソース",
       "privacy": "プライバシー",
       "notifications": "通知",
-      "settings": "設定"
+      "settings": "設定",
+      "team": "チームとアクセス"
+    },
+    "calendar": {
+      "added": "カレンダーに追加しました。",
+      "addToCalendar": "カレンダーに追加",
+      "dailyFocusGoal": "主旨と重要な詳細の理解を深める。",
+      "dailyFocusLabel": "今日の重点 · {date}",
+      "empty": "予定はありません",
+      "emptyBody": "{learner}さんにレッスンやセッションがあると、ここに表示されます。",
+      "errorTitle": "カレンダーを読み込めませんでした",
+      "filters": {
+        "ai_lesson": "AIレッスン",
+        "assessment": "評価",
+        "meeting": "ミーティング",
+        "therapy": "セラピー"
+      },
+      "filtersTitle": "フィルター",
+      "goalLabel": "目標：",
+      "onlineWith": "{time} · AIVOチューターとオンライン",
+      "subtitle": "{learner}さんのレッスン、セッション、大切な日付を1か所で確認できます。",
+      "tag": {
+        "ai_lesson": "AIレッスン",
+        "assessment": "評価",
+        "meeting": "ミーティング",
+        "therapy": "セラピー"
+      },
+      "title": "カレンダー",
+      "today": "今日",
+      "upcoming": "今週の予定",
+      "viewFullWeek": "1週間全体を表示",
+      "views": {
+        "agenda": "アジェンダ",
+        "month": "月",
+        "week": "週"
+      },
+      "weekdays": [
+        "日",
+        "月",
+        "火",
+        "水",
+        "木",
+        "金",
+        "土"
+      ]
+    },
+    "home": {
+      "addFirstLearner": "学習者を追加",
+      "addLearner": "別の学習者を追加",
+      "ageGrade": "{age}歳 · {grade}年生",
+      "continue": "続ける",
+      "downloadPdf": "PDFをダウンロード",
+      "emptyBody": "最初の学習者を追加すると、AIVOがパーソナライズされたブレインクローンを構築します。",
+      "emptyTitle": "まだ学習者がいません",
+      "errorTitle": "{learner}さんのダッシュボードを読み込めませんでした",
+      "glance": "今日のひと目で分かる概要",
+      "greeting": "こんにちは、{name}さん。",
+      "homework": "宿題",
+      "homeworkEmpty": "まだ宿題はありません。",
+      "homeworkMeta": "{count, plural, one {# 問} other {# 問}}",
+      "homeworkViewAll": "すべて表示",
+      "iep": {
+        "active": "アクティブ",
+        "delta30d": "{delta} · 30日",
+        "lessonsDone": "完了したレッスン",
+        "overallMastery": "全体の習熟度",
+        "supports": "IEPサポート",
+        "supportsValue": "{count}件オン"
+      },
+      "iepReports": "IEPレポート",
+      "live": "ライブ",
+      "liveEmpty": "まだ新しいアクティビティはありません。",
+      "liveSubtitle": "{learner}さんの学習からのリアルタイムアクティビティ。",
+      "liveUpdates": "ライブ更新",
+      "manageLearners": "学習者を管理",
+      "metricDesc": {
+        "dayStreak": "勢いを保ちましょう",
+        "lessonsToday": "今日完了",
+        "skillsMastered": "学年相当以上",
+        "timeToday": "集中した学習"
+      },
+      "metrics": {
+        "dayStreak": "連続日数",
+        "lessonsToday": "今日のレッスン",
+        "skillsMastered": "習得したスキル",
+        "timeToday": "今日の時間"
+      },
+      "minutes": "{count}分",
+      "nextSession": "次のセッション",
+      "nextSessionMeta": "{tutor}とのAIレッスン · {status}",
+      "noNextSession": "今のところ予定はありません。",
+      "noRecentActivity": "まだ最近のレッスンはありません。",
+      "openLearning": "{learner}さんの学習を開く",
+      "qa": {
+        "careTeam": "ケアチーム",
+        "messageTeam": "チームにメッセージ",
+        "schedule": "スケジュール",
+        "viewReports": "レポートを表示"
+      },
+      "quickActions": "クイックアクション",
+      "readyNow": "今すぐ準備完了",
+      "recentActivity": "最近のアクティビティ",
+      "recommendations": "おすすめ",
+      "recommendationsEmpty": "今のところ新しいおすすめはありません。",
+      "recommendationsProposed": "提案：{from} → {to}",
+      "streak": "{count}日連続学習",
+      "subgreeting": "{learner}さんは今日のミッションの準備ができています。",
+      "subtitle": "お子さんの様子と、次の役立つステップの温かいスナップショット。",
+      "switchLearner": "学習者を切り替え",
+      "thisWeek": "今週",
+      "viewFullIep": "IEPレポート全体を表示"
+    },
+    "learnerProfile": {
+      "activeLearning": "アクティブな学習",
+      "back": "ダッシュボードに戻る",
+      "brain": {
+        "aiGenerated": "AI生成",
+        "approved": "ブレインクローン承認済み",
+        "assessmentOk": "評価 ✓",
+        "attention": "注意",
+        "avoid": "避けるべきもの",
+        "avoidValue": "時間のプレッシャー",
+        "breaks": "休憩",
+        "cancel": "キャンセル",
+        "comfort": "快適さ",
+        "focusWindow": "集中できる時間帯",
+        "iepOk": "IEP ✓",
+        "inReview": "レビュー中",
+        "inReviewNote": "{name}さんのブレインクローンは再びレビュー中で、再生成されたプロフィールを承認するまで指導は行いません。",
+        "learningProfile": "学習プロフィール",
+        "math": "算数",
+        "minutes": "{count}分",
+        "modalities": "好みのモダリティ",
+        "motivation": "やる気",
+        "movementHelps": "体を動かすと効果的",
+        "on": "オン",
+        "pattern": "パターン",
+        "persona": "おすすめのチューターペルソナ：{persona}",
+        "personaBody": "{name}さんは、励ましと頻繁な成功を伴うやさしいペースに最もよく反応します。あなたの評価と共有されたIEPから生成されました。",
+        "reading": "読み",
+        "regenBody": "これは最新の評価とIEPからモデルを再構築します。クローンは適用前に再びレビューに戻ります。",
+        "regenerate": "再生成",
+        "regenError": "今はプロフィールを再生成できませんでした。もう一度お試しください。",
+        "regenNow": "今すぐ再生成",
+        "regenTitle": "{name}さんのブレインプロフィールを再生成しますか？",
+        "regenToast": "ブレインクローンがレビューに戻りました — 承認すると指導を再開します。",
+        "reviewAdjust": "レビューと調整",
+        "rewardsHelp": "効果的なごほうび",
+        "sensitivities": "敏感なこと",
+        "sensory": "感覚プロフィール",
+        "subjectsGlance": "科目のひと目での概要",
+        "supportDefaults": "サポートの初期設定",
+        "yes": "はい"
+      },
+      "edit": {
+        "error": "保存できませんでした。もう一度お試しください。",
+        "gradeLabel": "学年帯",
+        "nameLabel": "名",
+        "nameRequired": "名前を入力してください。",
+        "save": "変更を保存",
+        "saving": "保存中…",
+        "subtitle": "学習者の名前または学年帯を更新します。",
+        "title": "プロフィールを編集"
+      },
+      "editProfile": "プロフィールを編集",
+      "gradebook": {
+        "assignment": "課題",
+        "empty": "まだ採点された作品はありません",
+        "graded": "採点済み",
+        "inProgress": "進行中",
+        "ready": "準備完了",
+        "status": "ステータス",
+        "subject": "科目",
+        "subtitle": "スコアは順位ではなく習熟度を表します — AIVOが計画に使う出発点です。",
+        "title": "成績表"
+      },
+      "homework": {
+        "continue": "続ける",
+        "empty": "今のところ宿題はありません",
+        "note": "宿題は軽く任意です — {name}さんが授業で取り組んだことを土台にした、短く穏やかな練習です。プレッシャーはありません。",
+        "start": "開始",
+        "view": "表示"
+      },
+      "iep": {
+        "accommodations": "有効な配慮",
+        "active": "進行中",
+        "completed": "完了",
+        "download": "IEPメモをダウンロード（PDF）",
+        "empty": "IEPの目標はまだありません",
+        "emptyBody": "{name}さんのIEPが設定されると、目標がここに表示されます。",
+        "evidence": "エビデンス",
+        "focusAreas": "重点分野",
+        "glance": "IEPの概要",
+        "glanceBody": "{name}さんの個別目標を確認し、進捗を追跡し、成長の証を確認しましょう。最終更新：{date}。",
+        "goalAreas": "目標分野",
+        "nextReview": "次回のレビュー",
+        "progress": "進捗",
+        "sessions": "{total}セッション中{done}セッション"
+      },
+      "meta": "{age}歳 · {grade}年 · {streak}日連続 · 読解と算数を重点",
+      "notFound": "その学習者が見つかりませんでした。",
+      "openLearning": "学習を開く →",
+      "overview": {
+        "activeGoals": "進行中の目標",
+        "careTeam": "ケアチーム",
+        "lessons30d": "レッスン（30日）",
+        "overallMastery": "総合習熟度",
+        "persona": "AIVOチューターのペルソナ：{persona}",
+        "personaBody": "{name}さんは励ましと、こまめな成功体験を伴う穏やかなペース配分に最もよく反応します。チューターはセッションを短く保ち、努力を称え、落ち着いた休憩を提供します。",
+        "viewBrain": "ブレインプロフィールを見る →",
+        "well": {
+          "one": "フォニックスで大きく前進",
+          "three": "自己調整の方略を活用",
+          "two": "レッスン中の自信が向上"
+        },
+        "workingWell": "うまくいっていること"
+      },
+      "progress": {
+        "empty": "進捗データはまだありません",
+        "growthBody": "今月、{name}さんが最も伸びたのは読解です。算数の計算は、より速く、より自信を持ってできるようになっています。",
+        "growthTitle": "今月の成長",
+        "masteryBySubject": "教科別の習熟度",
+        "onGrade": "学年相当",
+        "skills": "スキル",
+        "stretching": "挑戦中",
+        "tracked": "追跡対象の合計"
+      },
+      "tabs": {
+        "brain": "ブレインクローン",
+        "gradebook": "成績表",
+        "homework": "宿題",
+        "iep": "目標（IEP）",
+        "overview": "概要",
+        "progress": "進捗",
+        "team": "チーム"
+      },
+      "team": {
+        "empty": "チームメンバーはまだいません",
+        "inviteManage": "招待と管理",
+        "subtitle": "全員が、あなたが許可した情報だけを閲覧できます。",
+        "title": "{name}さんのケアチーム"
+      }
+    },
+    "learners": {
+      "activeLearning": "学習中",
+      "addLearner": "学習者を追加",
+      "ageGrade": "{age}歳 · {grade}",
+      "assessment": "アセスメント",
+      "assessmentNeeded": "アセスメントが必要です",
+      "careTeam": "ケアチーム",
+      "empty": "学習者はまだいません",
+      "emptyBody": "最初の学習者を追加すると、AIVOがその子専用のブレインクローンを構築します。",
+      "errorTitle": "学習者を読み込めませんでした",
+      "finishAssessment": "{learner}さんのアセスメントを完了すると、AIVOが最初の穏やかでちょうどよいレッスンを作成できます。",
+      "goalsIep": "目標（IEP）",
+      "openLearning": "学習を開く",
+      "progress": "進捗",
+      "setupInProgress": "セットアップ中",
+      "startAssessment": "アセスメントを開始",
+      "stats": {
+        "goals": "進行中の目標",
+        "mastery": "総合習熟度",
+        "supports": "IEPサポート",
+        "team": "ケアチーム"
+      },
+      "streak": "{count}日連続",
+      "subtitle": "プロフィール、アセスメント、目標、ケアチームを管理します。",
+      "title": "学習者"
+    },
+    "messages": {
+      "caughtUp": "すべて確認済みです",
+      "composer": "メッセージを入力…",
+      "emptyBody": "ケアチームから連絡があると、ここに表示されます。",
+      "emptyTitle": "メッセージはまだありません",
+      "errorTitle": "メッセージを読み込めませんでした",
+      "highlights": {
+        "fluency": "読みの流暢さが向上",
+        "fluencyVal": "↑ 18%",
+        "sightVal": "よくできました！",
+        "sightWords": "新しいサイトワードを2語習得",
+        "timeOnTask": "課題への取り組み時間が増加",
+        "timeVal": "↑ 15分",
+        "title": "今週のハイライト"
+      },
+      "online": "現在オンライン",
+      "search": "メッセージを検索…",
+      "secure": "メッセージは安全に保護され、非公開です。",
+      "selectBody": "ケアチームの中から相手を選んで、メッセージを読んだり返信したりしましょう。",
+      "selectTitle": "会話を選択",
+      "send": "送信",
+      "subtitle": "{learner}さんのケアチームとつながりを保ちましょう。",
+      "tabs": {
+        "all": "すべて",
+        "archived": "アーカイブ済み",
+        "unread": "未読（{count}）"
+      },
+      "title": "メッセージ",
+      "today": "今日"
+    },
+    "notifications": {
+      "accept": "承認",
+      "addContext": "背景情報を追加",
+      "amend": "修正",
+      "amendedLabel": "修正して承認 — {learner}さんのプランに「{value}」を適用しました",
+      "amendedToast": "修正した値を{learner}さんのプランに適用しました",
+      "amendHint": "AIVOは元の提案ではなく、あなたが編集した値を適用します。",
+      "amendLabel": "{from}から次の値に変更：",
+      "amendSave": "修正を承認",
+      "appliedLabel": "承認済み — {learner}さんのプランに適用しました",
+      "appliedToast": "{learner}さんのプランに適用しました",
+      "cancel": "キャンセル",
+      "category": {
+        "accommodation": "配慮",
+        "pacing": "ペース配分",
+        "plan": "学習プラン",
+        "schedule": "スケジュール"
+      },
+      "change": "{from} → {to}",
+      "confirmDeny": "却下を確定",
+      "contextAddedLabel": "背景情報をAIVOに送信しました",
+      "contextPlaceholder": "AIVOへの背景情報を追加 — 例：「火曜の午前中に言語療法があります。」",
+      "contextToast": "背景情報をAIVOに送信しました",
+      "declinedLabel": "却下しました — AIVOはこれを適用しません",
+      "declinedToast": "AIVOはこれを適用しません",
+      "deny": "却下",
+      "denyPlaceholder": "理由（任意）— AIVOの学習に役立ちます",
+      "empty": "すべて確認済みです",
+      "emptyBody": "AIVOには現在、{learner}さんへの新しい提案はありません。",
+      "errorTitle": "通知を読み込めませんでした",
+      "kindLabel": {
+        "message": "メッセージ",
+        "recommendation": "おすすめ",
+        "report": "レポート",
+        "session": "リマインダー",
+        "system": "更新"
+      },
+      "otherUpdates": "その他の更新",
+      "proposedChange": "提案された変更",
+      "recsHeading": "{learner}さんへのおすすめ",
+      "sendToAivo": "AIVOに送信",
+      "subtitle": "{learner}さんへのAIVOの提案 — 受け入れるかどうかはあなたが決めます。さらにチームからの更新もご覧いただけます。",
+      "title": "通知",
+      "toReview": "確認待ち{count}件",
+      "undo": "元に戻す"
+    },
+    "privacy": {
+      "active": "有効",
+      "cancel": "キャンセル",
+      "cards": {
+        "consentBody": "各学習者に対して許可するデータとAI機能を確認・変更します。",
+        "consentTitle": "同意",
+        "deleteBody": "特定のデータまたはアカウント全体の削除を依頼します。",
+        "deleteTitle": "データの削除",
+        "exportBody": "ご家族のデータのコピーを、移行しやすい形式でダウンロードします。",
+        "exportTitle": "データのエクスポート"
+      },
+      "confirmDelete": "はい、削除します",
+      "consentSaved": "同意を更新しました。",
+      "deleteData": "データを削除",
+      "deleteRequested": "削除依頼を受け付けました。",
+      "deleteWarning": "削除は永久的で、この学習者について保持しているすべての記録を消去します。この操作は元に戻せません。",
+      "deleting": "削除中…",
+      "exporting": "準備中…",
+      "exportNow": "今すぐエクスポート",
+      "exportReady": "データのエクスポートをダウンロードしました。",
+      "grant": "許可",
+      "noLearners": "登録されている学習者がまだいません。",
+      "policies": [
+        {
+          "desc": "ご家族のデータを収集・利用・保護する方法について。",
+          "name": "プライバシーポリシー",
+          "version": "v3.2"
+        },
+        {
+          "desc": "AIVOが学習データを個別最適化に利用する方法とその制限について。",
+          "name": "AIと責任ある利用",
+          "version": "v2.0"
+        },
+        {
+          "desc": "AIVOのご利用を規定する契約。",
+          "name": "利用規約",
+          "version": "v1.8"
+        }
+      ],
+      "policiesTitle": "ポリシーと規約",
+      "revoke": "取り消す",
+      "subprocessors": [
+        {
+          "desc": "安全なインフラ · 米国リージョン",
+          "name": "クラウドホスティング"
+        },
+        {
+          "desc": "トランザクションメール · 米国リージョン",
+          "name": "メール配信"
+        }
+      ],
+      "subprocessorsBody": "AIVOの運営を支える信頼できるサービスです。必要な情報のみを共有します。",
+      "subprocessorsTitle": "サブプロセッサー",
+      "subtitle": "同意の管理、データのエクスポート、削除の依頼 — 常にあなたが主導権を握ります。",
+      "title": "プライバシーとデータ"
+    },
+    "recommendations": {
+      "accept": "承認",
+      "accepted": "承認済み — {learner}さんのプランに適用しました",
+      "addContext": "背景情報を追加",
+      "declined": "却下しました — AIVOはこれを適用しません",
+      "deny": "却下",
+      "empty": "すべて確認済みです",
+      "title": "{learner}さんへのおすすめ",
+      "toReview": "確認待ち{count}件",
+      "undo": "元に戻す"
+    },
+    "reports": {
+      "active": "有効",
+      "allTime": "全期間",
+      "customBody": "私たちのチームが、ご要望に合わせてレポートをカスタマイズできます。",
+      "customTitle": "会議やIEPレビュー向けのカスタムレポートが必要ですか？",
+      "deltaCount": "↑ {count} · 30日",
+      "deltaPct": "↑ {pct}% · 30日",
+      "empty": "レポートはまだありません",
+      "emptyBody": "AIVOが{learner}さんのレポートを生成すると、ここに表示されます。",
+      "errorTitle": "レポートを読み込めませんでした",
+      "filters": {
+        "allTypes": "すべてのレポートタイプ",
+        "last90": "過去90日間",
+        "search": "レポートを検索…"
+      },
+      "generated": "生成済み",
+      "kpis": {
+        "lessons": "完了したレッスン",
+        "mastery": "総合習熟度",
+        "skills": "追跡中のスキル",
+        "supports": "IEPサポート"
+      },
+      "pdf": {
+        "iepUnavailable": "この学習者について、登録されているIEPの目標や配慮はまだありません。",
+        "masteryUnavailable": "この学習者について、習熟度データはまだ収集されていません。"
+      },
+      "plain1Body": "次のステップ：2文字の音をつなげて短い単語にします — セッションは10分以内に保ちましょう。",
+      "plain1Tag": "読解",
+      "plain1Title": "{learner}さんは落ち着いた集中で、10個中9個の文字の音を一致させました。",
+      "plain2Body": "次のステップ：お子さんが好きな数直線を使って、ぞろ目（2+2、3+3）を導入します。",
+      "plain2Tag": "算数",
+      "plain2Title": "10までの足し算が、より速く、より自信を持ってできるようになっています。",
+      "plainTitle": "最近のレッスンを、わかりやすい言葉で",
+      "reportDesc": {
+        "assessment": "初回学習アセスメントの結果。",
+        "iep": "IEPに沿った、目標ごとの進捗。",
+        "progress": "最近の成長をわかりやすい言葉でまとめた要約。",
+        "subject": "特定の教科分野に焦点を当てた内容。",
+        "therapy": "療法セッションのメモと進捗。"
+      },
+      "reportType": {
+        "assessment": "アセスメントレポート",
+        "iep": "IEP目標レポート",
+        "progress": "進捗レポート",
+        "subject": "教科レポート",
+        "therapy": "療法レポート"
+      },
+      "requestCustom": "カスタムレポートを依頼",
+      "requested": "依頼を受け付けました — カスタムレポートの準備ができ次第、メールでお知らせします。",
+      "subtitle": "{learner}さんの進捗レポートを閲覧、ダウンロード、共有します。",
+      "supportsOn": "{count}件 有効",
+      "tabs": {
+        "all": "すべてのレポート",
+        "custom": "カスタム",
+        "iep": "IEP",
+        "progress": "進捗"
+      },
+      "title": "レポート",
+      "trustBody": "すべての数値は実際の学習データから読み取られ、{learner}さんのIEP目標に沿っています — 計画の出発点であり、成績ではありません。",
+      "trustTitle": "信頼できるレポート",
+      "view": "表示"
+    },
+    "resources": {
+      "categories": {
+        "all": "すべて",
+        "communication": "コミュニケーション",
+        "downloads": "ダウンロード",
+        "homeStrategies": "家庭での工夫",
+        "iepSupport": "IEPサポート",
+        "learningTips": "学習のヒント"
+      },
+      "empty": "リソースはまだありません",
+      "emptyBody": "{learner}さん向けのガイドを準備中です。しばらくしてからご確認ください。",
+      "helpBody": "私たちのケアチームが、リソースや方略、次のステップをご用意してお手伝いします。",
+      "helpTitle": "個別のサポートが必要ですか？",
+      "list": [
+        {
+          "cat": "homeStrategies",
+          "desc": "切り替えをスムーズにする、絵を使ったルーティン。",
+          "title": "定着する視覚スケジュール"
+        },
+        {
+          "cat": "learningTips",
+          "desc": "文字の音を遊びながら練習する方法。",
+          "title": "6〜8歳向けのフォニックスゲーム"
+        },
+        {
+          "cat": "iepSupport",
+          "desc": "持参すべきものと、尋ねるべき質問。",
+          "title": "IEP会議への準備"
+        },
+        {
+          "cat": "learningTips",
+          "desc": "レッスンの合間の2分間リセット。",
+          "title": "集中を取り戻す運動の休憩"
+        },
+        {
+          "cat": "downloads",
+          "desc": "ダウンロードできる、穏やかな一緒読みのルーティン。",
+          "title": "1日10分、一緒に読む"
+        },
+        {
+          "cat": "communication",
+          "desc": "自信を育てるモチベーションの工夫。",
+          "title": "小さな成功を祝う"
+        }
+      ],
+      "messageTeam": "チームにメッセージ",
+      "readGuide": "ガイドを読む",
+      "recommended": [
+        {
+          "cat": "learningTips",
+          "desc": "少しずつ集中力を育てる、短く穏やかなルーティン。",
+          "title": "家庭で読書の持久力を育てる"
+        },
+        {
+          "cat": "iepSupport",
+          "desc": "各セクションをわかりやすい言葉で解説。",
+          "title": "お子さんのIEPを理解する"
+        },
+        {
+          "cat": "homeStrategies",
+          "desc": "気が散りにくい、落ち着いた学習スペースを整えましょう。",
+          "title": "感覚に優しい学習スペース"
+        },
+        {
+          "cat": "communication",
+          "desc": "気持ちの確認をサポートする、シンプルな声かけの例。",
+          "title": "気持ちについて話す"
+        }
+      ],
+      "recommendedFor": "{learner}さんへのおすすめ",
+      "saved": {
+        "iepChecklist": "IEP会議チェックリスト",
+        "readingRoutines": "10分間の読書ルーティン",
+        "visualSchedule": "視覚スケジュールガイド"
+      },
+      "savedTitle": "保存したリソース",
+      "search": "リソースを検索…",
+      "subtitle": "{learner}さんの学習の旅を支えるガイド、ヒント、サポートツールを探しましょう。",
+      "title": "リソース"
+    },
+    "sessions": {
+      "details": "詳細",
+      "empty": "予定されているセッションはありません",
+      "emptyBody": "{learner}さんにレッスンや療法セッションがあると、ここに表示されます。",
+      "errorTitle": "セッションを読み込めませんでした",
+      "openSession": "セッションを開く",
+      "readyBody": "{tutor}とのAIレッスンが準備完了で、{learner}さんの都合のよいときにいつでも始められます。",
+      "readyTitle": "{subject} — 今すぐ開始できます",
+      "subtitle": "{learner}さんの各教科にわたる、ライブおよび今後の学習セッション。",
+      "tag": {
+        "ai_lesson": "AIレッスン",
+        "assessment": "アセスメント",
+        "meeting": "ミーティング",
+        "therapy": "療法"
+      },
+      "title": "セッション",
+      "upcomingTitle": "今後のセッション"
+    },
+    "settings": {
+      "accessibility": {
+        "captions": "字幕",
+        "captionsDesc": "音声コンテンツに字幕を表示します。",
+        "colorTheme": "カラーテーマ",
+        "colorThemeDesc": "「穏やか」は明るさと彩度を抑えます。",
+        "desc": "これらの設定は、すべてのレッスン、チューター、宿題に適用されます。",
+        "font": "フォント",
+        "fontAtkinson": "Atkinson",
+        "fontDesc": "とても読みやすい書体は、多くの読み手の助けになります。",
+        "fontDyslexic": "OpenDyslexic",
+        "fontSystem": "システム",
+        "readAloud": "読み上げ音声",
+        "readAloudDesc": "チューターがテキストや質問を読み上げます。",
+        "reduceMotion": "動きを減らす",
+        "reduceMotionDesc": "アニメーションや動きを最小限に抑えます。",
+        "sizeDefault": "標準",
+        "sizeLarge": "大",
+        "sizeXl": "特大",
+        "spacingDefault": "標準",
+        "spacingWide": "広め",
+        "spacingWider": "さらに広め",
+        "textSize": "文字サイズ",
+        "textSizeDesc": "読みやすい文字サイズ。",
+        "textSpacing": "文字間隔",
+        "textSpacingDesc": "文字と行の間隔。",
+        "themeBright": "明るい",
+        "themeCalm": "穏やか",
+        "themeContrast": "高コントラスト",
+        "title": "{learner}さんのアクセシビリティ"
+      },
+      "account": {
+        "communication": {
+          "careTeamDesc": "チームメンバーが更新を投稿したらメールで通知します。",
+          "careTeamTitle": "ケアチームの更新",
+          "commLanguage": "連絡用の言語",
+          "commLanguageValue": "英語（米国）",
+          "desc": "AIVOやケアチームがあなたに連絡する方法とタイミング。",
+          "email": "メール",
+          "phone": "電話",
+          "preferredMethod": "希望する連絡方法",
+          "quietHoursDesc": "午後9:00〜午前7:00は通知しません。",
+          "quietHoursTitle": "通知しない時間帯",
+          "sms": "SMS",
+          "title": "連絡の設定"
+        },
+        "connected": {
+          "clever": "Clever（学校SSO）",
+          "cleverAccount": "Lincoln Elementary School",
+          "connect": "連携",
+          "connected": "連携済み",
+          "desc": "より早くサインインし、許可した範囲で同期します。",
+          "disconnect": "連携を解除",
+          "google": "Google",
+          "googleAccount": "sarah.hamilton@gmail.com",
+          "microsoft": "Microsoft",
+          "notConnected": "未連携",
+          "title": "連携済みアカウント"
+        },
+        "deleteAccount": {
+          "body": "これにより、アカウントとすべての学習者データが永久に削除されます。元に戻すことはできません。",
+          "cancelInstead": "代わりにサブスクリプションを解約",
+          "confirmBody": "これにより、すべての家族データが永久に削除されます。元に戻すことはできません。",
+          "confirmBtn": "アカウントを削除",
+          "confirmTitle": "アカウントを削除しますか？",
+          "deleteBtn": "アカウントを削除する",
+          "items": [
+            "学習者のプロフィールと学習履歴",
+            "すべてのレポート、IEP目標、進捗データ",
+            "ケアチームとのメッセージ",
+            "請求情報（最終請求書の発行後）"
+          ],
+          "title": "アカウントの削除",
+          "whatRemoved": "削除される内容"
+        },
+        "export": {
+          "desc": "ご家族の情報を、移行しやすいコピーとしてダウンロードします。",
+          "download": "ダウンロード",
+          "expired": "期限切れ",
+          "export1": "2025年4月2日 · PDF",
+          "export2": "2025年1月15日 · CSV",
+          "format": "形式",
+          "include": {
+            "history": "学習履歴",
+            "iep": "IEPと目標",
+            "messages": "メッセージ",
+            "reports": "レポート"
+          },
+          "ready": "準備完了",
+          "recentExports": "最近のエクスポート",
+          "requestedBody": "データを準備しています。準備ができ次第、{email}宛にメールでお知らせします — 通常24時間以内です。",
+          "requestedTitle": "エクスポートを依頼しました。",
+          "requestExport": "エクスポートを依頼",
+          "title": "データのエクスポート",
+          "whatToInclude": "含める内容"
+        },
+        "family": {
+          "addGuardian": "+ 保護者を追加",
+          "desc": "ご家族の保護者と緊急連絡先。",
+          "emergencyContact": "緊急連絡先",
+          "emergencyValue": "Michael Hamilton · (555) 987-6543",
+          "guardians": "保護者",
+          "homeRegion": "居住地域",
+          "homeRegionValue": "カリフォルニア州サンフランシスコ · 太平洋時間",
+          "invited": "招待済み",
+          "parent": "親",
+          "primaryParent": "主な保護者",
+          "title": "家族情報",
+          "you": "あなた"
+        },
+        "familyOverview": {
+          "active": "アクティブ",
+          "desc": "ご家族には{count}人の学習者がいます。",
+          "inactive": "非アクティブ",
+          "latestActivity": "最近のアクティビティ",
+          "manage": "学習者を管理",
+          "title": "家族の概要"
+        },
+        "nav": {
+          "communication": "連絡",
+          "connected": "連携済みアカウント",
+          "delete": "アカウントの削除",
+          "export": "データのエクスポート",
+          "family": "家族",
+          "profile": "プロフィール"
+        },
+        "privacyCard": {
+          "body": "私たちは、ご家族の情報を保護し、あなたが主導権を握れるようにすることをお約束します。",
+          "review": "プライバシー設定を確認",
+          "title": "あなたのプライバシーと信頼を大切にします"
+        },
+        "profile": {
+          "desc": "個人情報とアカウントの詳細を更新します。",
+          "edit": "プロフィールを編集",
+          "email": "メール",
+          "fullName": "氏名",
+          "langRegionTitle": "言語と地域",
+          "language": "言語",
+          "languageValue": "英語（米国）",
+          "phone": "電話",
+          "phoneValue": "(555) 123-4567",
+          "role": "役割",
+          "roleValue": "主な保護者",
+          "timezone": "タイムゾーン",
+          "timezoneValue": "(GMT-7:00) 太平洋時間",
+          "title": "プロフィール情報"
+        },
+        "rail": {
+          "a11yDesc": "{learner}さんの主要なアクセシビリティ設定にすばやくアクセスできます。",
+          "a11yTitle": "アクセシビリティのクイック設定",
+          "audioSupport": "音声サポート",
+          "audioValue": "有効",
+          "colorTheme": "カラーテーマ",
+          "colorThemeValue": "穏やか",
+          "font": "フォント",
+          "fontValue": "Atkinson Hyperlegible",
+          "helpBody": "私たちのケアチームがあなたをサポートします。",
+          "helpBtn": "ヘルプセンターを見る",
+          "helpTitle": "お困りですか？",
+          "manageAll": "すべてのアクセシビリティを管理",
+          "notifBody": "{learner}さんの進捗や重要な更新について最新情報を受け取りましょう。",
+          "notifBtn": "通知を管理",
+          "notifTitle": "通知",
+          "textSize": "文字サイズ",
+          "textSizeValue": "大",
+          "textSpacing": "文字間隔",
+          "textSpacingValue": "さらに広め"
+        }
+      },
+      "billing": {
+        "active": "有効",
+        "backToBilling": "請求に戻る",
+        "cancel": "サブスクリプションを解約",
+        "cancelBody": "いつでも解約できます — {learner}さんは請求期間の終了までアクセスを維持できます。",
+        "cancelHeading": "ご解約は残念です",
+        "cancelledBody": "{learner}さんは{date}まで引き続きすべての機能を利用できます。その後、ファミリープランは更新されず、請求も停止します。それまでなら、いつでも再開できます。",
+        "cancelledTitle": "サブスクリプションは解約されました",
+        "cancelledToast": "サブスクリプションを解約しました",
+        "cancelSub": "解約の前に — 主な理由を教えてください。あなたのようなご家族のために改善する役に立ちます。",
+        "cancelTitle": "サブスクリプションを解約",
+        "choosePlan": "プランを選択",
+        "choosePlanSub": "アップグレードはすぐに適用され、ダウングレードは次の請求サイクルから有効になります。",
+        "colAmount": "金額",
+        "colDate": "日付",
+        "colDesc": "説明",
+        "colStatus": "ステータス",
+        "confirmCancel": "解約を確定",
+        "current": "現在",
+        "currentPlanBtn": "現在のプラン",
+        "downloadAll": "すべてダウンロード",
+        "expires": "有効期限 {month}/{year}",
+        "failed": "失敗",
+        "historyTitle": "請求履歴",
+        "invoiceDesc": "ファミリープラン · 月額",
+        "invoicesTitle": "請求書",
+        "keepPlan": "プランを継続",
+        "managePlan": "プランを管理",
+        "monthly": "月額",
+        "nextBilling": "次回の請求 {date}",
+        "open": "未払い",
+        "paid": "支払い済み",
+        "pastDue": "支払い期限超過",
+        "paymentFailed": "支払いに失敗しました",
+        "paymentFailedBody": "{card}が拒否されました。{learner}さんの学習を中断させないよう、カードを更新してください。",
+        "paymentMethodTitle": "支払い方法",
+        "paymentUpdated": "支払い方法を更新しました。",
+        "pdf": "PDF",
+        "perMo": "/月",
+        "planChanged": "プランを更新しました — 変更は反映されています。",
+        "planDesc": "学習者は最大4人 · 全教科 · ケアチームへのフルアクセス。",
+        "planName": "ファミリープラン",
+        "reactivate": "プランを再開",
+        "reactivatedToast": "おかえりなさい — プランが再び有効になりました。",
+        "reasons": [
+          "料金が高すぎる",
+          "あまり使っていない",
+          "必要な機能がない",
+          "別のツールを見つけた",
+          "しばらく休む"
+        ],
+        "receipt": "領収書",
+        "update": "更新",
+        "updatePayment": "支払い方法を更新",
+        "upgradeBtn": "このプランに切り替える",
+        "viewInvoices": "請求書を表示",
+        "whatYouLose": "失われるもの：",
+        "whatYouLoseBody": "期間終了後、個別最適化されたAIレッスン、IEPの進捗追跡、ケアチームでの連携、そして{learner}さんの学習履歴が失われます。",
+        "yearly": "年額 · 20%割引"
+      },
+      "notifPrefs": {
+        "desc": "各種更新について、どのように受け取りたいかを選びましょう。",
+        "email": "メール",
+        "push": "プッシュ",
+        "rows": [
+          {
+            "desc": "毎週のまとめと節目。",
+            "label": "進捗の更新"
+          },
+          {
+            "desc": "ケアチームからの新着メッセージ。",
+            "label": "メッセージ"
+          },
+          {
+            "desc": "今後のレッスンと療法。",
+            "label": "セッションのリマインダー"
+          },
+          {
+            "desc": "確認すべき新しい提案。",
+            "label": "AIVOのおすすめ"
+          },
+          {
+            "desc": "領収書と支払いに関するお知らせ。",
+            "label": "請求"
+          }
+        ],
+        "sms": "SMS",
+        "title": "通知の設定"
+      },
+      "privacyTab": {
+        "consentBody": "学習者ごとに許可するデータとAI機能を変更します。",
+        "consentTitle": "同意",
+        "deleteBody": "特定のデータまたはアカウントの削除を依頼します。",
+        "deleteTitle": "削除",
+        "exportBody": "ご家族のデータを、移行しやすいコピーとしてダウンロードします。",
+        "exportTitle": "エクスポート",
+        "openCenter": "プライバシーセンター全体を開く"
+      },
+      "savedToast": "保存しました — 変更は反映されています。",
+      "security": {
+        "change": "変更",
+        "device1": "MacBook · Chrome",
+        "device1Meta": "カリフォルニア州サンフランシスコ · 現在アクティブ",
+        "device2": "iPhone · AIVOアプリ",
+        "device2Meta": "カリフォルニア州サンフランシスコ · 2時間前",
+        "manage": "管理",
+        "passwordDesc": "最終変更：3か月前。",
+        "passwordTitle": "パスワード",
+        "sessionsTitle": "アクティブなセッション",
+        "signOutAll": "他のすべてのデバイスからサインアウト",
+        "signOutDevice": "サインアウト",
+        "thisDevice": "このデバイス",
+        "twoFactorDesc": "サインイン時にコードを追加し、セキュリティを強化します。",
+        "twoFactorOn": "オン",
+        "twoFactorTitle": "二要素認証"
+      },
+      "subtitle": "アカウント、設定、そして{learner}さんの学習体験を管理します。",
+      "tabs": {
+        "accessibility": "アクセシビリティ",
+        "account": "アカウント",
+        "billing": "請求とプラン",
+        "notifications": "通知",
+        "privacy": "プライバシーとデータ",
+        "security": "セキュリティ",
+        "team": "チーム"
+      },
+      "team": {
+        "desc": "{learner}さんを支える人々。彼らは、あなたが許可した情報だけを閲覧できます。",
+        "manageTeam": "チームを管理",
+        "role": {
+          "caregiver": "介護者",
+          "teacher": "教師",
+          "therapist": "セラピスト"
+        },
+        "status": {
+          "accepted": "チームに参加中",
+          "contributed": "貢献済み",
+          "declined": "辞退",
+          "expired": "期限切れ",
+          "invited": "招待済み",
+          "revoked": "削除済み"
+        },
+        "title": "ケアチーム"
+      },
+      "title": "設定"
+    },
+    "shell": {
+      "accessibility": "アクセシビリティ",
+      "accessibilitySettings": "アクセシビリティ設定",
+      "addLearner": "学習者を追加",
+      "encourageBody": "あなたのサポートが、{learner}さんの毎日の成長を支えています。",
+      "encourageTitle": "とても素晴らしいですね！",
+      "familyWorkspace": "家族のワークスペース",
+      "getSupport": "サポートを受ける",
+      "language": "言語",
+      "manageLearners": "学習者を管理",
+      "notifications": "通知",
+      "profile": "プロフィール",
+      "roleLabel": "親",
+      "sensoryMode": "感覚モード",
+      "sensoryOptions": {
+        "calm": "穏やか",
+        "focus": "集中モード",
+        "standard": "標準"
+      },
+      "settings": "設定",
+      "signOut": "サインアウト",
+      "switchLearner": "学習者を切り替え"
+    },
+    "team": {
+      "actions": {
+        "cancel": "キャンセル",
+        "editPermissions": "権限を編集",
+        "invite": "招待",
+        "resend": "再送信",
+        "restore": "復元",
+        "revoke": "取り消し",
+        "suspend": "一時停止"
+      },
+      "empty": {
+        "caregivers": "まだ介護者がいません。この学習者を支援してくれる方を招待しましょう。",
+        "invitations": "保留中の招待はありません。",
+        "therapists": "まだセラピストがいません。セラピストを招待するか、地区のプロバイダーを承認できます。"
+      },
+      "invite": {
+        "caregiverTitle": "介護者を招待",
+        "consentBody": "この方を招待することで、これらの情報を共有する権限があることを確認したものとみなされます。アクセスはいつでも一時停止または終了できます。",
+        "consentTitle": "この介護者に表示される内容",
+        "customize": "権限をカスタマイズ",
+        "email": "メールアドレス",
+        "error": "招待を送信できませんでした。もう一度お試しください。",
+        "preset": "権限プリセット",
+        "send": "招待を送信",
+        "sending": "送信中…",
+        "success": "招待を送信しました。",
+        "therapistTitle": "セラピストを招待"
+      },
+      "noLearners": "まず学習者を追加して、介護者やセラピストの招待を始めましょう。",
+      "selectLearner": "学習者を選択",
+      "states": {
+        "ACCEPTED": "有効",
+        "CANCELLED": "キャンセル済み",
+        "DECLINED": "辞退済み",
+        "EXPIRED": "期限切れ",
+        "PENDING": "招待送信済み",
+        "REVOKED": "終了",
+        "SUSPENDED": "一時停止中"
+      },
+      "subtitle": "{learner}のために招待した介護者やセラピストを管理します。",
+      "tabs": {
+        "activity": "最近のアクティビティ",
+        "caregivers": "介護者",
+        "invitations": "招待",
+        "therapists": "セラピスト"
+      },
+      "title": "チームとアクセス"
     }
   },
   "teacher": {
@@ -356,7 +1953,233 @@
       "calendar": "カレンダー",
       "messages": "メッセージ",
       "reports": "レポート",
-      "settings": "設定"
+      "settings": "設定",
+      "assignments": "課題",
+      "gradebook": "成績簿",
+      "quizzes": "クイズ"
+    },
+    "assignments": {
+      "addCategory": "カテゴリを追加",
+      "categories": "成績カテゴリ",
+      "category": "カテゴリ",
+      "dueDate": "提出期限",
+      "enterScores": "スコアを入力",
+      "gradesTitle": "成績",
+      "maxPoints": "最大点数",
+      "newAssignment": "新しい課題",
+      "noAssignments": "まだ課題がありません — 採点を始めるには課題を作成してください。",
+      "noGrades": "スコアを入力すると、計算された成績が表示されます。",
+      "saveScores": "スコアを保存",
+      "subtitle": "加重カテゴリ、ポイント制の課題、計算された評定。",
+      "title": "課題と成績",
+      "weight": "加重"
+    },
+    "calendar": {
+      "events": [
+        {
+          "kind": "lessons",
+          "title": "読書グループ"
+        },
+        {
+          "kind": "iep",
+          "title": "IEPレビュー · Liam"
+        },
+        {
+          "kind": "meetings",
+          "title": "職員会議"
+        },
+        {
+          "kind": "lessons",
+          "title": "算数センター"
+        }
+      ],
+      "legend": {
+        "iep": "IEP",
+        "lessons": "レッスン",
+        "meetings": "会議"
+      },
+      "subtitle": "レッスン、IEP会議、主要な学校の予定。",
+      "title": "カレンダー",
+      "weekdays": [
+        "日",
+        "月",
+        "火",
+        "水",
+        "木",
+        "金",
+        "土"
+      ]
+    },
+    "districtFunded": "地区負担",
+    "districtFundedBody": "あなたのシートはLincoln Districtが負担しています。請求は不要です。",
+    "footer": "© Aivo Learning · Lincoln Elementary School",
+    "gradebook": {
+      "classAverage": "クラス平均",
+      "colAverage": "平均",
+      "colStudent": "生徒",
+      "empty": "まだ習熟度データがありません",
+      "emptyBody": "生徒がAIVOチューターと学習を進めると、スキルの習熟度がここに表示されます。",
+      "noSkills": "この生徒についてまだ評価されたスキルはありません。",
+      "skillsTitle": "スキル",
+      "subtitle": "クラス全体のスキル習熟度 — 進捗バンドごとに色分けされています。",
+      "title": "成績簿"
+    },
+    "home": {
+      "allStudents": "すべての生徒",
+      "attentionTitle": "対応が必要",
+      "developIep": "IEPを作成",
+      "emptyAttention": "全員順調です 🎉",
+      "errorTitle": "教室を読み込めませんでした",
+      "greeting": "おはようございます、{name}さん",
+      "inviteParent": "保護者を招待",
+      "kpis": {
+        "activeIeps": "有効なIEP",
+        "avgMastery": "平均習熟度",
+        "reviewsDue": "レビュー期限",
+        "students": "生徒"
+      },
+      "messageFamily": "家族にメッセージ",
+      "quickActions": "クイックアクション",
+      "subtitle": "教室の概要です。",
+      "uploadSyllabus": "シラバスをアップロード"
+    },
+    "iep": {
+      "accom": {
+        "extendedTime": "時間延長",
+        "readAloud": "読み上げ",
+        "visualSchedule": "視覚的スケジュール"
+      },
+      "accommodations": "配慮事項",
+      "add": "+ 追加",
+      "addGoal": "+ 目標領域を追加",
+      "addSuggested": "推奨された目標を追加",
+      "awaiting": "待機中",
+      "drafting": "作成中",
+      "errorTitle": "このIEPを読み込めませんでした",
+      "goalAreas": "目標領域",
+      "saveDraft": "下書きを保存",
+      "savedToast": "下書きを保存しました",
+      "signoff": {
+        "parent": "保護者",
+        "slp": "D. Reyes（SLP）",
+        "teacher": "Alvarez先生（教師）"
+      },
+      "signoffTitle": "チームと承認",
+      "submit": "レビューに提出",
+      "submittedToast": "チームレビューに提出しました",
+      "subtitle": "チームがレビューできるよう、目標を下書き・調整・提出します。",
+      "suggestionBody": "{name}さんのベースラインに基づき、読解スタミナのための流暢性目標を検討しましょう。",
+      "suggestionsTitle": "AIVOの提案",
+      "target": "目標値",
+      "title": "IEPを作成 · {name}"
+    },
+    "invite": {
+      "cancel": "キャンセル",
+      "email": "保護者のメールアドレス",
+      "emailPlaceholder": "parent@email.com",
+      "learner": "生徒",
+      "send": "招待を送信",
+      "sent": "{email}に招待を送信しました。",
+      "subtitle": "お子さまの学習をフォローできるよう、家族に招待を送ります。",
+      "title": "保護者を招待"
+    },
+    "reports": {
+      "empty": "まだレポートがありません",
+      "errorTitle": "レポートを読み込めませんでした",
+      "kpis": {
+        "avgActiveDays": "平均アクティブ日数",
+        "classMastery": "クラス習熟度",
+        "iepOnTrack": "順調なIEP目標",
+        "lessons30d": "レッスン（30日間）"
+      },
+      "reportDesc": {
+        "assessment": "四半期ごとの目標達成サマリー。",
+        "iep": "有効なIEPの目標ごとのステータス。",
+        "progress": "過去30日間のクラス全体の習熟度と成長。",
+        "subject": "1人の学習者の教科に焦点を当てた内容。",
+        "therapy": "チーム向けのセラピー進捗。"
+      },
+      "reportType": {
+        "assessment": "成果",
+        "iep": "IEPサマリー",
+        "progress": "クラス進捗",
+        "subject": "教科別内訳",
+        "therapy": "セラピー"
+      },
+      "subtitle": "クラスおよび生徒ごとの進捗 — 会議用に共有またはエクスポートできます。",
+      "title": "レポート",
+      "view": "表示"
+    },
+    "schoolBadge": "学校 · Lincoln Elementary",
+    "settings": {
+      "billingBody": "あなたのAIVOシートはLincoln Districtが負担しています。アカウントから管理する請求はありません — ライセンスに関する質問は地区管理者にお問い合わせください。",
+      "billingTitle": "請求",
+      "cancel": "キャンセル",
+      "edit": "編集",
+      "familyNotifBody": "家族から返信があったらメールで通知する。",
+      "familyNotifTitle": "家族メッセージの通知",
+      "iepReminderBody": "レビュー期限の7日前に通知する。",
+      "iepReminderTitle": "IEPレビューのリマインダー",
+      "name": "氏名",
+      "nameValue": "Maria Alvarez",
+      "prefsTitle": "教室の設定",
+      "profileSubtitle": "教育者アカウントの詳細。",
+      "profileTitle": "プロフィール",
+      "role": "役割",
+      "roleValue": "2年生担任",
+      "room": "教室",
+      "roomValue": "14",
+      "save": "保存",
+      "savedToast": "プロフィールを保存しました",
+      "school": "学校",
+      "schoolValue": "Lincoln Elementary",
+      "subtitle": "プロフィールと教室の設定。",
+      "title": "設定"
+    },
+    "students": {
+      "colActive": "最終アクティブ",
+      "colIep": "IEP",
+      "colMastery": "習熟度",
+      "colStudent": "生徒",
+      "empty": "まだ生徒がいません",
+      "emptyBody": "生徒がクラスに登録されると、ここに表示されます。",
+      "errorTitle": "名簿を読み込めませんでした",
+      "iepNo": "—",
+      "iepYes": "IEP",
+      "open": "開く",
+      "subtitle": "2年生の名簿 · {count}人の学習者",
+      "title": "生徒"
+    },
+    "syllabus": {
+      "aligned": "整合済み",
+      "choose": "ファイルを選択",
+      "drop": "シラバスをここにドロップ",
+      "files": [
+        {
+          "meta": "5月12日にアップロード · 1.2 MB",
+          "name": "Grade 2 ELA Syllabus.pdf",
+          "status": "aligned"
+        },
+        {
+          "meta": "5月8日にアップロード · 840 KB",
+          "name": "Math Units 4–6.docx",
+          "status": "aligned"
+        },
+        {
+          "meta": "本日アップロード · 2.1 MB",
+          "name": "Science Curriculum Map.pdf",
+          "status": "processing"
+        }
+      ],
+      "formats": "PDF、DOCX、または画像 · 最大20 MB",
+      "howBody1": "あなたのクラスに登録された学習者については、AIVOがシラバスを各チューターのレッスンにマッピングし、学校とAIVOの同期を保ちます。",
+      "howBody2": "家庭のみの学習者には影響しません。",
+      "howTitle": "AIVOでの活用方法",
+      "processing": "処理中",
+      "subtitle": "クラスのシラバスをアップロードすると、AIVOがあなたの指導内容にレッスンを整合させます — 登録された学習者向け。",
+      "title": "シラバスとカリキュラム",
+      "uploadedTitle": "アップロード済みシラバス",
+      "uploadedToast": "シラバスをアップロードしました — AIVOがレッスンを整合中です"
     }
   },
   "marketing": {
@@ -378,9 +2201,9 @@
       "ctaSecondary": "デモを見る",
       "trust": "大人が見守りやすく、学習者にとってより穏やかで、次の一歩が明確になるように設計。",
       "compliance": [
-        "COPPA-AWARE",
-        "FERPA-AWARE",
-        "SOC 2 ALIGNED",
+        "COPPA対応",
+        "FERPA対応",
+        "SOC 2準拠",
         "WCAG 2.2 AA"
       ],
       "complianceNote": "プライバシー、アクセシビリティ、そして責任ある児童データの取り扱いのために設計されています。",
@@ -430,7 +2253,8 @@
         "ferpa": "FERPA 準拠",
         "accessibility": "アクセシビリティ",
         "security": "セキュリティ",
-        "trust": "トラストセンター"
+        "trust": "トラストセンター",
+        "helpCenter": "ヘルプセンター"
       }
     },
     "finalCta": {
@@ -523,7 +2347,9 @@
       "subscribe": "購読する",
       "success": "完了しました！穏やかな小部屋へようこそ。",
       "privacy": "あなたのプライバシーを大切にします。プライバシーポリシーをお読みください。",
-      "invalid": "有効なメールアドレスを入力してください。"
+      "invalid": "有効なメールアドレスを入力してください。",
+      "errSubscribe": "登録できませんでした。もう一度お試しください。",
+      "subscribing": "登録中…"
     },
     "landing": {
       "heroSocial": "ご家庭や特別支援の先生方とともに作りました",
@@ -850,7 +2676,7 @@
       "popular": "一番人気",
       "tiers": [
         {
-          "name": "Family",
+          "name": "ファミリー",
           "for": "ご家庭で学ぶ学習者1人に",
           "price": "$19",
           "per": "/月",
@@ -864,7 +2690,7 @@
           "featured": false
         },
         {
-          "name": "Family Plus",
+          "name": "ファミリープラス",
           "for": "ご家族みんなに",
           "price": "$29",
           "per": "/月",
@@ -879,7 +2705,7 @@
           "featured": true
         },
         {
-          "name": "School & District",
+          "name": "学校・学区",
           "for": "教室や教育委員会に",
           "price": "カスタム",
           "per": "",
@@ -2556,7 +4382,9 @@
             "body": "メディアからのお問い合わせ、プレスリリース、連携のご相談。",
             "email": "press@aivolearning.com"
           }
-        ]
+        ],
+        "errSend": "メッセージを送信できませんでした。もう一度お試しください。",
+        "sending": "送信中…"
       },
       "accessibility": {
         "title": "アクセシビリティ",
@@ -3064,14 +4892,200 @@
           "reply": "絵に「まちがい」なんてありませんよ——アートはあなたのアイデアそのものです。好きな形と色から始めて、それがどこへ連れて行ってくれるか見てみましょう。"
         }
       }
-    }
+    },
+    "tutors14": [
+      {
+        "bg": "#F3EEFE",
+        "color": "#7C3AED",
+        "desc": "忍耐強く、段階的なサポートで数への自信を育みます。",
+        "emoji": "🔢",
+        "name": "Nova",
+        "subject": "数学"
+      },
+      {
+        "bg": "#E6F7F4",
+        "color": "#10B981",
+        "desc": "視覚的な雑然さを取り除き、読み上げで理解力を伸ばします。",
+        "emoji": "📚",
+        "name": "Sage",
+        "subject": "英語・読解"
+      },
+      {
+        "bg": "#FEF7E6",
+        "color": "#F59E0B",
+        "desc": "実践的で視覚的なレッスンで、好奇心を発見へと変えます。",
+        "emoji": "🔬",
+        "name": "Spark",
+        "subject": "理科"
+      },
+      {
+        "bg": "#EEF0FF",
+        "color": "#6366F1",
+        "desc": "物語と年表を通じて過去を生き生きとよみがえらせます。",
+        "emoji": "🏛️",
+        "name": "Chrono",
+        "subject": "歴史"
+      },
+      {
+        "bg": "#E6FAFE",
+        "color": "#06B6D4",
+        "desc": "楽しいパズルを通じて計算論的思考を教えます。",
+        "emoji": "💻",
+        "name": "Pixel",
+        "subject": "プログラミング"
+      },
+      {
+        "bg": "#FCE7F3",
+        "color": "#EC4899",
+        "desc": "快適なペースで発音と言葉を練習します。",
+        "emoji": "🗣️",
+        "name": "Echo",
+        "subject": "言語・発話"
+      },
+      {
+        "bg": "#F3EEFE",
+        "color": "#8B5CF6",
+        "desc": "気持ちに名前をつけ、落ち着いて自信を持って自己調整する力を育てます。",
+        "emoji": "💜",
+        "name": "Harmony",
+        "subject": "社会性・情動"
+      },
+      {
+        "bg": "#E6F7F4",
+        "color": "#14B8A6",
+        "desc": "世界とその文化を、ひとつずつ探検します。",
+        "emoji": "🌍",
+        "name": "Atlas",
+        "subject": "地理"
+      },
+      {
+        "bg": "#FCEAFE",
+        "color": "#D946EF",
+        "desc": "音と動きの中にリズムと喜びを見つけます。",
+        "emoji": "🎵",
+        "name": "Cadence",
+        "subject": "音楽"
+      },
+      {
+        "bg": "#E9FAEF",
+        "color": "#22C55E",
+        "desc": "やさしい声かけで運動と健康的な習慣を促します。",
+        "emoji": "🏃",
+        "name": "Vigor",
+        "subject": "体育・保健"
+      },
+      {
+        "bg": "#E6F6FE",
+        "color": "#0EA5E9",
+        "desc": "温かさと繰り返しで新しい単語を紹介します。",
+        "emoji": "🌐",
+        "name": "Lingua",
+        "subject": "言語"
+      },
+      {
+        "bg": "#FEECEB",
+        "color": "#EF4444",
+        "desc": "エンジニアリングの課題に取り組みながら、設計・製作・工夫を行います。",
+        "emoji": "⚙️",
+        "name": "Forge",
+        "subject": "STEM"
+      },
+      {
+        "bg": "#FEF1E7",
+        "color": "#F97316",
+        "desc": "自立心と実行機能の習慣を育てます。",
+        "emoji": "🧭",
+        "name": "Compass",
+        "subject": "ライフスキル"
+      },
+      {
+        "bg": "#F5ECFE",
+        "color": "#A855F7",
+        "desc": "アートと自己表現を通じて想像力をかき立てます。",
+        "emoji": "🎨",
+        "name": "Muse",
+        "subject": "クリエイティブアート"
+      }
+    ]
   },
   "team": {
     "accept": {
-      "actionError": "We couldn't complete that. Please try again."
+      "actionError": "完了できませんでした。もう一度お試しください。",
+      "acceptCta": "承認してチームに参加",
+      "acceptedBody": "ようこそ — あなたは{role}として{learner}を支援しています。{inviter}に通知されました。",
+      "acceptedTitle": "チームに参加しました！ 🎉",
+      "assessNote": "{learner}について知っていることを共有してください — 家族が回答したのと同じ簡単なアセスメントです。",
+      "backToDashboard": "ダッシュボードに戻る",
+      "blurb": {
+        "caregiver": "{inviter}は、あなたに{learner}を応援してほしいと考えています。進捗を確認し、励ましを送れます — 請求とプライバシーは{inviter}が管理します。",
+        "parent": "{inviter}は学校でAIVOに{learner}を登録し、保護者として参加するようあなたを招待しました — お子さまの学習をフォローし、家庭での計画を形作れます。",
+        "teacher": "{inviter}は、あなたに{learner}のケアチームへの参加を希望しています。授業をAIVOの学習と整合させ、IEP目標を一緒に追跡できます。",
+        "therapist": "{inviter}は、{learner}のスピーチ目標を支援するためにあなたを招待しました。IEPに反映されるセラピー目標に貢献できます。"
+      },
+      "dashboardCta": "マイダッシュボードへ",
+      "decline": "招待を辞退",
+      "declineBody": "{inviter}に通知されます。後でいつでも再招待できます。",
+      "declineConfirm": "はい、辞退します",
+      "declinedBody": "{inviter}にお知らせしました。いつでも再招待できます。",
+      "declinedTitle": "招待を辞退しました",
+      "declineTitle": "この招待を辞退しますか？",
+      "demoLabel": "プレビューシナリオ",
+      "errorTitle": "この招待を開けませんでした",
+      "expiredBody": "招待は7日間有効です。{inviter}に新しい招待を送ってもらってください。",
+      "expiredTitle": "この招待は期限切れです",
+      "goBack": "戻る",
+      "hasAccountNote": "そのままダッシュボードに進みましょう。",
+      "heading": "{inviter}があなたを{learner}の支援に招待しました",
+      "invitedAs": "あなたは{role}として招待されています",
+      "needsAccountNote": "無料アカウントを設定して始めましょう — 1分で完了します。",
+      "provideAssessmentCta": "アセスメントを提供",
+      "scenarios": {
+        "caregiver": "保護者 → 介護者",
+        "parent": "教師 → 保護者",
+        "teacher": "保護者 → 教師",
+        "therapist": "保護者 → セラピスト"
+      },
+      "secure": "安全な招待",
+      "sentExpires": "招待を{when}に送信 · 7日後に期限切れ",
+      "sentToday": "本日",
+      "setupCta": "アカウントを設定",
+      "skipToDashboard": "今はスキップ",
+      "trust": "{inviter}があなたのアクセスを管理し、いつでも変更または削除できます。共有された内容のみ表示されます。",
+      "usedBody": "この招待はすでに承認されているようです。必要な場合は{inviter}に新しいリンクを依頼してください。",
+      "usedTitle": "この招待はすでに使用されています",
+      "willSee": "あなたが確認できる内容",
+      "wrongAccountBody": "招待は{invited}宛てに送信されましたが、あなたは{current}でサインインしています。続行するには招待されたメールアドレスでサインインしてください。",
+      "wrongAccountCta": "アカウントを切り替え",
+      "wrongAccountTitle": "この招待は別のアカウント宛てです"
     },
     "hub": {
-      "invalidEmail": "Please enter a valid email address."
+      "invalidEmail": "有効なメールアドレスを入力してください。",
+      "count": "{count, plural, one {#人} other {#人}}",
+      "emailLabel": "メールアドレス",
+      "emailPlaceholder": "teammate@email.com",
+      "emptyBody": "教師、介護者、またはセラピストを招待して、一緒に{learner}を支援しましょう。",
+      "emptyTitle": "まだチームメンバーがいません",
+      "errorTitle": "ケアチームを読み込めませんでした",
+      "inviteSubtitle": "役割を選び、メールアドレスを追加すると、温かい招待を送信します。",
+      "inviteTitle": "チームメンバーを招待",
+      "onTeam": "チームに参加中",
+      "remind": "リマインド",
+      "reminded": "リマインダーを送信しました",
+      "remove": "削除",
+      "removeBody": "{learner}へのアクセスがすぐに失われます。後で再招待できます。",
+      "removeConfirm": "削除",
+      "removeTitle": "{name}を削除しますか？",
+      "send": "招待を送信",
+      "sentMsg": "{email}に{role}として招待を送信しました。",
+      "stageAccepted": "参加済み · {date}",
+      "stageContributed": "入力を共有 · {date}",
+      "stageDeclined": "招待を辞退しました",
+      "stageExpired": "招待が期限切れ · 再送信して再度お試しください",
+      "stageInvited": "招待送信済み · 参加待ち",
+      "stageRevoked": "アクセスを削除しました",
+      "subtitle": "{learner}を支援する方々を招待しましょう。全員があなたが許可した内容のみを確認できます。",
+      "theirRole": "その方の役割",
+      "title": "{learner}のケアチーム"
     },
     "seats": {
       "title": "チームのアクセス",
@@ -3142,6 +5156,22 @@
         "LEARNER_RELATIONSHIP_CONTRACT_LIMIT_REACHED": "この学習者の契約には{role}の枠が残っていません。",
         "LEARNER_RELATIONSHIP_ORG_ASSIGNMENT_REQUIRED": "組織の管理者にこの{role}の追加を依頼してください。"
       }
+    },
+    "roleDesc": {
+      "caregiver": "家族または支援員",
+      "teacher": "教室＋課題",
+      "therapist": "スピーチ、OT、カウンセリング"
+    },
+    "roles": {
+      "caregiver": "介護者",
+      "parent": "保護者",
+      "teacher": "教師",
+      "therapist": "セラピスト"
+    },
+    "status": {
+      "accepted": "チームに参加中",
+      "contributed": "貢献済み",
+      "invited": "招待済み"
     }
   },
   "admin": {
@@ -3201,8 +5231,250 @@
         "settingsYes": "はい",
         "settingsNo": "いいえ",
         "settingsEnabled": "有効",
-        "settingsDisabled": "無効"
-      }
+        "settingsDisabled": "無効",
+        "actionCol": "操作",
+        "active": "アクティブ",
+        "activeIeps": "実施中の IEP",
+        "activeLearners": "アクティブな学習者",
+        "activitySub": "学区全体の管理アクティビティ。",
+        "activityTitle": "アクティビティログ",
+        "actor": "実行者",
+        "allFilter": "すべて",
+        "allRoles": "すべてのロール",
+        "analyticsSub": "学区全体のエンゲージメントと機能レベルの分布。",
+        "analyticsTitle": "分析",
+        "assignedAt": "割り当て日",
+        "avgSession": "平均セッション",
+        "awaitingSignatures": "署名待ち",
+        "byGrade": "学年別",
+        "bySchool": "学校別",
+        "bySubject": "科目別",
+        "capacity": "定員",
+        "classes": "クラス",
+        "classroomsAllSchools": "すべての学校",
+        "classroomsColCapacity": "定員",
+        "classroomsColGrade": "学年",
+        "classroomsColName": "教室",
+        "classroomsColSchool": "学校",
+        "classroomsColSubject": "科目",
+        "classroomsEmpty": "選択した学校にはまだ教室が登録されていません。",
+        "classroomsSub": "学区内のすべての学校にわたる教室。学校で絞り込んでリストの範囲を指定します。",
+        "classroomsTitle": "教室",
+        "completionRate": "完了率",
+        "deactivated": "無効化済み",
+        "disability": "障害",
+        "drafts": "作成中の下書き",
+        "dueIn30": "期限到来のレビュー（30日）",
+        "dueSoonBadge": "まもなく期限",
+        "email": "メール",
+        "end": "終了",
+        "evalsInProgress": "進行中の評価",
+        "evaluationsTitle": "進行中の評価",
+        "familiesColLastLogin": "最終ログイン",
+        "familiesColLearners": "学習者",
+        "familiesColParent": "保護者",
+        "familiesEmpty": "学区内にまだ保護者がいません。",
+        "familiesNoLearners": "—",
+        "familiesSearch": "名前またはメールで保護者を検索",
+        "familiesSub": "学区内の保護者と、その保護下にある学習者。名前またはメールで検索します。",
+        "familiesTitle": "家庭",
+        "finalisedThisMonth": "今月確定済み",
+        "functioningLevels": "機能レベル",
+        "grade": "学年",
+        "iep": "IEP",
+        "iepLearnersTitle": "IEP を持つ学習者",
+        "iepSub": "学区全体の実施中のプラン、レビュータイムライン、評価パイプライン。",
+        "iepTitle": "IEP とコンプライアンス",
+        "interventions": "介入",
+        "interventionsSub": "学区全体の多層支援システム（MTSS / RTI）。",
+        "interventionsTitle": "介入",
+        "last30d": "過去 30 日間",
+        "lastLogin": "最終ログイン",
+        "learnerCol": "学習者",
+        "learnerNotFound": "学習者が見つかりません",
+        "learnersSub": "学区全体のすべての学習者。",
+        "learnersTitle": "学習者",
+        "masterySub": "過去 {days} 日間に完了したセッションの平均習熟度。",
+        "masteryTitle": "習熟度",
+        "name": "名前",
+        "next": "次へ",
+        "noEvaluations": "進行中の評価はありません。",
+        "noIeps": "学区に登録されている IEP はありません。",
+        "noInterventions": "学区に記録されている介入はありません。",
+        "noMastery": "習熟度データはまだ記録されていません。",
+        "noneRecorded": "記録なし",
+        "overdueBadge": "期限超過",
+        "overdueReviews": "期限超過のレビュー",
+        "pageOf": "{total} ページ中 {page} ページ目",
+        "parent": "保護者",
+        "placement": "配置",
+        "prev": "前へ",
+        "principal": "校長",
+        "resource": "リソース",
+        "reviewDate": "レビュー日",
+        "roleAtSchool": "学校でのロール",
+        "schoolAdminsAdd": "割り当てを追加",
+        "schoolAdminsAdded": "割り当てを作成しました。",
+        "schoolAdminsAddFailed": "割り当てを作成できませんでした。ユーザー ID と学校 ID を確認して、もう一度お試しください。",
+        "schoolAdminsAdding": "追加中…",
+        "schoolAdminsCol": "ユーザー",
+        "schoolAdminsColAssigned": "割り当て日",
+        "schoolAdminsColRole": "割り当てロール",
+        "schoolAdminsColSchool": "学校",
+        "schoolAdminsEmpty": "有効な割り当てはまだありません。",
+        "schoolAdminsFieldRole": "ロール",
+        "schoolAdminsFieldSchool": "学校",
+        "schoolAdminsFieldSchoolHelp": "学校名または市区町村名を入力して、学区内の学校を検索します。",
+        "schoolAdminsFieldSchoolSearch": "名前または市区町村で学校を検索",
+        "schoolAdminsFieldUser": "ユーザー",
+        "schoolAdminsFieldUserHelp": "名前またはメールを入力して、学区内のユーザーを検索します。教師、セラピスト、養育者、学区管理者、既存の学校管理者が対象です。",
+        "schoolAdminsFieldUserSearch": "名前またはメールでユーザーを検索",
+        "schoolAdminsFilterAll": "すべての学校",
+        "schoolAdminsPickerClear": "クリア",
+        "schoolAdminsPickerNoResults": "学区内に一致する項目がありません。",
+        "schoolAdminsPickerSearching": "検索中…",
+        "schoolAdminsRevoke": "取り消し",
+        "schoolAdminsRevokeBody": "{schoolName} へのアクセスは直ちに停止されます。ユーザーのロール記録は変更されないため、後で再割り当てできます。",
+        "schoolAdminsRevoked": "割り当てを取り消しました。",
+        "schoolAdminsRevokeFailed": "割り当てを取り消せませんでした。もう一度お試しください。",
+        "schoolAdminsRevokeTitle": "この割り当てを取り消しますか？",
+        "schoolAdminsRevoking": "取り消し中…",
+        "schoolAdminsRolePrincipal": "学校管理者（校長）",
+        "schoolAdminsRoleSped": "SPED リード",
+        "schoolAdminsSub": "学区内の学校に割り当てられた校長（SCHOOL_ADMIN）と SPED リード（SPED_LEAD）。ここで割り当ての追加や取り消しを行います。対象ユーザーはすでにテナント内に存在しています。",
+        "schoolAdminsTitle": "学校管理者",
+        "schoolAssignments": "学校の割り当て",
+        "schoolCol": "学校",
+        "schoolNotFound": "学校が見つかりません",
+        "schoolsSub": "学区内の学校（在籍状況と人員配置を含む）。",
+        "schoolsTitle": "学校",
+        "search": "検索…",
+        "sensory": "感覚プロファイル",
+        "sessionsLabel": "セッション",
+        "settingsEmpty": "未設定です。",
+        "settingsKeyCount": "{count, plural, one {# 個のキー} other {# 個のキー}}を設定済み",
+        "settingsSectionBranding": "ブランディング",
+        "settingsSectionFeatureOverrides": "機能オーバーライド",
+        "settingsSectionNotificationPrefs": "通知設定",
+        "settingsSectionSsoConfig": "SSO 構成",
+        "settingsSub": "学区プロファイル、組織システム、カリキュラムポリシー、使用状況、構成。一部のセクションはプラットフォーム管理者によって管理されます。",
+        "settingsTitle": "学区設定",
+        "spedSummaryBySchoolColCaseload": "ケースロード",
+        "spedSummaryBySchoolColIepGoals": "目標",
+        "spedSummaryBySchoolColInterventions": "介入",
+        "spedSummaryBySchoolColReviews": "レビュー",
+        "spedSummaryBySchoolColSchool": "学校",
+        "spedSummaryBySchoolEmpty": "学区内に学校レベルの SPED ワークロードはまだありません。",
+        "spedSummaryBySchoolSub": "アクティブな SPED 指標が 1 つ以上ある学校を、IEP 目標数の多い順に表示します。SPED ワークロードのない学校は除外されます。",
+        "spedSummaryBySchoolTitle": "学校別の内訳",
+        "spedSummaryCaseload": "アクティブなケースロード割り当て",
+        "spedSummaryIepGoals": "アクティブな IEP 目標",
+        "spedSummaryInterventions": "アクティブな介入",
+        "spedSummaryReviews": "予定 + 期限超過のレビュー",
+        "spedSummarySub": "学区内のすべての学校から集計しています。レビュー期間: 今後 {days, plural, one {# 日} other {# 日}}（すでに期限超過のものも含む）。",
+        "spedSummaryTitle": "学区全体の SPED ワークロード",
+        "staffCol": "スタッフ",
+        "staffNotFound": "スタッフが見つかりません",
+        "staffSub": "教師、セラピスト、養育者、学区管理者。",
+        "staffTitle": "スタッフと教師",
+        "start": "開始",
+        "subject": "科目",
+        "submitted": "提出済み",
+        "tier": "ティア",
+        "tier1": "ティア 1",
+        "tier2": "ティア 2",
+        "tier3": "ティア 3",
+        "total": "合計",
+        "type": "タイプ",
+        "usageAiCalls": "AI 呼び出し",
+        "usageLearners": "学習者",
+        "usageOf": "/ {limit}",
+        "usageOfMb": "/ {limitMb}MB",
+        "usagePeriodMonthly": "今月",
+        "usageSchools": "学校",
+        "usageStorage": "ストレージ",
+        "usageSub": "{plan} プランにおける学区のクォータ使用状況。AI 呼び出しとチューターセッションは毎月リセットされ、ストレージは累積されます。",
+        "usageTeachers": "教師",
+        "usageTitle": "使用状況と上限",
+        "usageTutorSessions": "チューターセッション",
+        "usageUsers": "ユーザー",
+        "when": "日時"
+      },
+      "activity": [
+        {
+          "emoji": "✨",
+          "text": "3 校で Clever の名簿同期が完了しました",
+          "time": "本日 9:12"
+        },
+        {
+          "emoji": "➕",
+          "text": "新しい学校管理者を招待しました — Maplewood",
+          "time": "本日 8:40"
+        },
+        {
+          "emoji": "📄",
+          "text": "第 3 四半期のコンプライアンスレポートを生成しました",
+          "time": "昨日"
+        },
+        {
+          "emoji": "🏫",
+          "text": "Riverdale Elementary のオンボーディングを開始しました",
+          "time": "2 日前"
+        }
+      ],
+      "activityTitle": "最近のアクティビティ",
+      "iepCardLink": "IEP コンソールを開く",
+      "iepCardTitle": "IEP コンプライアンス",
+      "kpi": {
+        "compliance": "コンプライアンス",
+        "learners": "学習者",
+        "pilots": "実施中のパイロット",
+        "schools": "学校",
+        "setup": "学区セットアップ"
+      },
+      "kpiDelta": {
+        "compliance": "良好",
+        "learners": "+340（30日比）",
+        "pilots": "+1（30日比）",
+        "schools": "+2（30日比）",
+        "setup": "5 ステップ中 4 完了"
+      },
+      "pilotStatus": "パイロットの状況",
+      "schoolsSub": "{name} のすべての学校。",
+      "schoolsTitle": "学校",
+      "scopeName": "学区ワークスペース",
+      "setupCount": "5 中 4",
+      "setupSub": "これらのステップを完了すると、すべての学区機能が利用できるようになります。",
+      "setupTitle": "学区セットアップの進捗",
+      "steps": [
+        {
+          "desc": "学区の学校を追加して構成します。",
+          "detail": "24 校",
+          "title": "学校を作成"
+        },
+        {
+          "desc": "学校に管理者を招待します。",
+          "detail": "21 名の管理者",
+          "title": "学校管理者を招待"
+        },
+        {
+          "desc": "SIS を接続するか、名簿をインポートします。",
+          "detail": "22 件の SIS",
+          "title": "名簿アクセスを付与"
+        },
+        {
+          "desc": "学区のブランディングをカスタマイズします。",
+          "detail": "完了",
+          "title": "ブランディングを構成"
+        },
+        {
+          "desc": "構成を確認して最終確定します。",
+          "detail": "保留中",
+          "title": "学区セットアップを完了"
+        }
+      ],
+      "sub": "学区の進捗を監視し、学校を管理し、すべての学習者を支援します。",
+      "title": "学区の概要"
     },
     "accountMenu": {
       "aria": "アカウントとワークスペースのメニュー",
@@ -3216,14 +5488,2031 @@
       "orgTitle": "組織",
       "orgSubDistrict": "学区プロフィール、カリキュラムポリシー、ブランディング、SSO、機能設定。",
       "orgLinkDistrict": "学区設定を開く",
-      "orgManagedBySchool": "組織とセキュリティのポリシーは学区管理者によって管理されます。"
-    }
+      "orgManagedBySchool": "組織とセキュリティのポリシーは学区管理者によって管理されます。",
+      "edit": "編集",
+      "editToast": "編集モード — 詳細を更新してください",
+      "email": "メールアドレス",
+      "name": "名前",
+      "profileSub": "あなたの管理者アカウント。",
+      "profileTitle": "あなたのプロフィール",
+      "role": "役割",
+      "sub": "あなたのアカウントと組織。",
+      "title": "設定"
+    },
+    "billing": {
+      "errorTitle": "請求情報を読み込めませんでした",
+      "kpi": {
+        "arr": "ARR",
+        "mrr": "月次 MRR",
+        "retention": "ネットリテンション"
+      },
+      "sub": "テナント全体の収益、プラン、更新状況。",
+      "title": "請求"
+    },
+    "brain": {
+      "col": {
+        "learner": "学習者クローン",
+        "level": "レベル",
+        "mastery": "習熟度",
+        "pending": "保留中",
+        "tenant": "テナント"
+      },
+      "domains": "知識ドメイン",
+      "emptyFleet": "学習者クローンはまだありません。",
+      "emptyMaster": "マスターブレインはまだ初期化されていません。",
+      "emptyQueue": "人による判断を待つ推奨事項はありません。",
+      "error": "現在、ブレインコンソールを読み込めませんでした。データは安全です。もう一度お試しください。",
+      "knowledgeDomains": "知識ドメイン",
+      "levels": "機能レベル",
+      "levelsCovered": "{n} レベル",
+      "modelVersion": "モデルバージョン",
+      "pendingN": "{n} 件保留中",
+      "privacyDefault": "マスターブレインはカリキュラムテンプレートと知識トレーシングの事前情報を保持し、子どもの個人情報は一切保持しません。各学習者クローンはテナントごとに分離され、人による承認を受けた匿名化済みのパターンのみがマスターに反映されます。",
+      "privacyTitle": "プライバシー・バイ・デザイン",
+      "queue": "人による判断を待機中",
+      "stage": {
+        "decided": "人による判断済み",
+        "merged": "クローンに統合済み",
+        "proposes": "クローンが提案",
+        "reported": "家庭に報告済み"
+      },
+      "sub": "マスター知識モデル、学習者ごとのクローン、そして人によるゲートを経た改善ループ。",
+      "tabs": {
+        "fleet": "クローンフリート",
+        "master": "マスターブレイン",
+        "pipeline": "改善パイプライン"
+      },
+      "title": "AIVO Brain"
+    },
+    "cols": {
+      "admin": "管理者",
+      "classCol": "クラス",
+      "expires": "有効期限",
+      "iep": "IEP",
+      "learners": "学習者",
+      "level": "レベル",
+      "mastery": "習熟度",
+      "mrr": "MRR",
+      "parents": "保護者",
+      "plan": "プラン",
+      "renewal": "更新",
+      "report": "レポート",
+      "role": "ロール",
+      "school": "学校",
+      "scope": "スコープ",
+      "seats": "シート数",
+      "status": "ステータス",
+      "teacher": "教師",
+      "tenant": "テナント",
+      "therapists": "セラピスト",
+      "type": "タイプ",
+      "updated": "更新日",
+      "user": "ユーザー"
+    },
+    "deniedBody": "このコンソールはプラットフォーム管理者に限定されています。アクセスが必要な場合はプラットフォーム管理者にお問い合わせください。",
+    "deniedTitle": "プラットフォーム管理者専用",
+    "deviceBilling": {
+      "back": "学区管理者",
+      "billing": {
+        "country": "国",
+        "sub": "国を選択してください。その地域に適した支払い方法を表示します。",
+        "title": "チェックアウト"
+      },
+      "bridges": {
+        "drift": "{count} 件の構成のずれを検出しました",
+        "title": "MDM ブリッジ"
+      },
+      "devices": {
+        "colAction": "操作",
+        "colAssigned": "割り当て",
+        "colDevice": "デバイス",
+        "colStatus": "ステータス",
+        "manage": "管理"
+      },
+      "ota": {
+        "rollbackNote": "失敗率が 2% を超えた場合は自動ロールバックします。",
+        "title": "段階的 OTA — v4.2"
+      },
+      "remote": {
+        "cancel": "キャンセル",
+        "locate": "位置特定",
+        "lock": "ロック",
+        "selected": "{name} に対して操作中 · 高機密、監査ログ記録対象。",
+        "selectFirst": "操作するデバイスをリストから選択してください。",
+        "title": "リモート操作",
+        "wipe": "ワイプ…",
+        "wipeConfirm": "このデバイスをワイプしますか？",
+        "wipeYes": "はい、ワイプします"
+      },
+      "subtitle": "管理対象タブレットのフリート運用と国別対応のチェックアウト。",
+      "tab": {
+        "billing": "国際請求",
+        "devices": "デバイスフリート"
+      },
+      "title": "デバイスと請求",
+      "toast": {
+        "checkout": "{gateway} 経由でチェックアウトを開始しました",
+        "locate": "位置特定リクエストを送信しました",
+        "lock": "デバイスをロックしました",
+        "wipe": "デバイスをワイプし、割り当てを解除しました"
+      }
+    },
+    "impersonation": {
+      "access": "アクセス",
+      "activeBadge": "アクティブ",
+      "actor": "管理者",
+      "banner": "{name} として表示中 — 操作は読み取り専用で、監査ログに記録されます。",
+      "cancel": "キャンセル",
+      "codeLabel": "確認コード",
+      "codePlaceholder": "123456",
+      "duration": "継続時間",
+      "emailSent": "{dest} に送信した 6 桁のコードを入力してください。",
+      "endedBadge": "終了",
+      "exit": "代理操作を終了",
+      "genericError": "ステップアップ認証に失敗しました。もう一度お試しください。",
+      "modalDesc": "{name} としての代理操作は機密性の高い操作です。続行するには、ステップアップ認証で本人確認を行ってください。",
+      "modalTitle": "本人確認",
+      "none": "記録された代理操作セッションはありません。",
+      "passkeyBody": "このアカウントはステップアップにパスキーを使用しています。このダイアログではパスキーのプロンプトにまだ対応していないため、代わりにワンタイムコードをメールで送信してください。",
+      "passkeyTitle": "パスキー認証",
+      "preparing": "認証を準備中…",
+      "readOnly": "読み取り専用",
+      "readWrite": "読み書き可能",
+      "reason": "理由",
+      "reasonLabel": "理由（監査ログに記録）",
+      "reasonPlaceholder": "例: サポートリクエストへの対応",
+      "retry": "もう一度試す",
+      "started": "{name} として表示を開始しました",
+      "startedCol": "開始日時",
+      "starting": "セッションを開始中…",
+      "statusCol": "ステータス",
+      "sub": "プラットフォーム全体のすべての代理操作セッション — 誰が誰として、なぜ、どのくらいの時間操作したか。",
+      "subject": "代理対象",
+      "tenant": "テナント",
+      "ticket": "チケット",
+      "title": "代理操作の監査",
+      "totpPrompt": "認証アプリに表示されている現在のコードを入力してください。",
+      "useEmail": "代わりにコードをメールで受け取る",
+      "verify": "確認して続行",
+      "verifying": "確認中…"
+    },
+    "integrations": {
+      "errorTitle": "連携を読み込めませんでした",
+      "flagsTitle": "機能フラグ",
+      "latency": "平均レイテンシ",
+      "queue": "キューの深さ",
+      "servicesTitle": "サービスステータス",
+      "sub": "機能フラグとリアルタイムのサービスステータス。",
+      "title": "連携とフラグ",
+      "uptime": "API 稼働率"
+    },
+    "learners": {
+      "errorTitle": "学習者を読み込めませんでした",
+      "kpi": {
+        "active": "本日アクティブ",
+        "iep": "IEP あり",
+        "mastery": "平均習熟度",
+        "total": "学習者の総数"
+      },
+      "levelLabel": "レベル {n}",
+      "sub": "テナント全体のすべての学習者。",
+      "title": "学習者"
+    },
+    "modals": {
+      "adminEmail": "学区管理者のメール",
+      "adminEmailPh": "admin@district.k12",
+      "cancel": "キャンセル",
+      "close": "閉じる",
+      "district": "学区 / 組織",
+      "districtName": "学区名",
+      "districtPh": "例: Riverside SD",
+      "manage": "管理",
+      "managingToast": "{name} を管理中…",
+      "onboardConfirm": "学区をオンボード",
+      "onboardedToast": "{name} のオンボーディングを開始しました",
+      "onboardNote": "作成後、Clever/SSO の名簿同期と、署名用の COPPA/FERPA データ処理契約（DPA）をキューに登録します。",
+      "onboardSub": "テナントを作成し、その管理者を招待し、SIS/SSO のセットアップをキューに登録します。",
+      "onboardTitle": "エンタープライズ学区をオンボード",
+      "plan": "プラン",
+      "planChips": {
+        "district": "学区",
+        "pilot": "パイロット",
+        "school": "学校"
+      },
+      "provisionConfirm": "パイロットをプロビジョニング",
+      "provisionedToast": "{name} 用にパイロットをプロビジョニングしました",
+      "provisionSub": "シートとプランを設定した期間限定のパイロットを立ち上げます。",
+      "provisionTitle": "パイロットをプロビジョニング",
+      "seats": "シート数",
+      "seatsPh": "例: 500",
+      "viewTitle": "{name}"
+    },
+    "nav": {
+      "activity": "アクティビティログ",
+      "analytics": "分析",
+      "billing": "請求",
+      "blog": "ブログ",
+      "brain": "AIVO Brain",
+      "classes": "クラス",
+      "classrooms": "教室",
+      "compliance": "IEP とコンプライアンス",
+      "content": "コンテンツスタジオ",
+      "devices": "デバイス",
+      "districts": "テナント",
+      "districtSettings": "学区設定",
+      "families": "家庭",
+      "impersonation": "代理操作",
+      "integrations": "連携",
+      "interventions": "介入",
+      "learnerImport": "学習者インポート",
+      "learners": "学習者",
+      "notifications": "通知",
+      "overview": "概要",
+      "reports": "レポート",
+      "schoolAdmins": "学校管理者",
+      "schools": "学校",
+      "settings": "設定",
+      "sped": "SPED ワークスペース",
+      "staff": "スタッフと教師",
+      "trust": "信頼と安全",
+      "usage": "使用状況と上限",
+      "users": "ユーザー"
+    },
+    "overview": {
+      "activeLearners": "アクティブな学習者",
+      "activeLearnersSub": "全学区のデイリーアクティブ学習者",
+      "activePilots": "実施中のパイロット",
+      "activePilotsSub": "稼働中のシート、オンボーディングの利用状況、有効期限。",
+      "aiCore": "AI コアステータス",
+      "aiCoreBody": "すべての言語モデルと合成サービスは正常に動作しています。",
+      "completion": "レッスン完了",
+      "completionSub": "8,697 回中 8,302 回",
+      "completionUnit": "完了",
+      "funnel": "トライアル → パイロット → 成約",
+      "funnelSub": "30 日間のコンバージョン",
+      "kpi": {
+        "aiCost": "AI コスト（24時間）",
+        "learners": "学習者",
+        "tenants": "テナント",
+        "users": "ユーザー"
+      },
+      "legend": {
+        "districts": "学区",
+        "families": "家庭",
+        "schools": "学校",
+        "unknown": "不明"
+      },
+      "onboardDistrict": "学区をオンボード",
+      "pilots": "パイロット",
+      "provisionPilot": "パイロットをプロビジョニング",
+      "recentTenants": "最近のテナント",
+      "recentTenantsSub": "アクティブな学区と学校",
+      "sub": "AIVO 全体のテナント、学習者、システムの健全性。",
+      "subjectDist": "科目の分布",
+      "subjectDistSub": "科目別のアクティブセッション",
+      "subjects": {
+        "math": "算数",
+        "reading": "読解",
+        "science": "理科",
+        "sel": "SEL"
+      },
+      "systemHealth": "システムの健全性",
+      "systemHealthSub": "プラットフォームのステータスとアラート",
+      "tenantMix": "テナント構成",
+      "tenantMixSub": "学区、学校、家庭",
+      "tenantsUnit": "テナント",
+      "title": "プラットフォームの概要",
+      "trials": "トライアル",
+      "viewAll": "すべて表示",
+      "won": "成約"
+    },
+    "range": {
+      "d30": "過去 30 日間",
+      "d7": "過去 7 日間",
+      "d90": "過去 90 日間"
+    },
+    "reports": {
+      "errorTitle": "レポートを読み込めませんでした",
+      "rows": [
+        {
+          "name": "プラットフォーム使用状況",
+          "scope": "すべてのテナント",
+          "updated": "5月12日"
+        },
+        {
+          "name": "収益とリテンション",
+          "scope": "財務",
+          "updated": "5月10日"
+        },
+        {
+          "name": "コンプライアンス体制",
+          "scope": "信頼",
+          "updated": "5月8日"
+        },
+        {
+          "name": "パイロットの成果",
+          "scope": "実施中のパイロット",
+          "updated": "5月5日"
+        }
+      ],
+      "run": "レポートを実行",
+      "sub": "プラットフォームの分析とエクスポート。",
+      "title": "レポート"
+    },
+    "roles": {
+      "caregiver": "養育者",
+      "devops": "DevOps",
+      "district_admin": "学区管理者",
+      "finance": "財務",
+      "learner": "学習者",
+      "parent": "保護者",
+      "platform_admin": "プラットフォーム管理者",
+      "sales": "営業",
+      "school_admin": "学校管理者",
+      "sped_lead": "SPED リード",
+      "superAdmin": "プラットフォームスーパー管理者",
+      "support": "カスタマーサポート",
+      "teacher": "教師",
+      "therapist": "セラピスト"
+    },
+    "school": {
+      "classes": [
+        {
+          "iep": "6",
+          "learners": "24",
+          "mastery": "73%",
+          "name": "2年生 · 14号室",
+          "status": "onTrack",
+          "teacher": "Ms. Alvarez"
+        },
+        {
+          "iep": "4",
+          "learners": "26",
+          "mastery": "68%",
+          "name": "3年生 · 16号室",
+          "status": "onTrack",
+          "teacher": "Mr. Boateng"
+        },
+        {
+          "iep": "8",
+          "learners": "22",
+          "mastery": "61%",
+          "name": "1年生 · 9号室",
+          "status": "atRisk",
+          "teacher": "Ms. Pena"
+        },
+        {
+          "iep": "3",
+          "learners": "28",
+          "mastery": "54%",
+          "name": "4年生 · 21号室",
+          "status": "needsSupport",
+          "teacher": "ルイス先生"
+        },
+        {
+          "iep": "5",
+          "learners": "23",
+          "mastery": "80%",
+          "name": "2年生 · 12号室",
+          "status": "onTrack",
+          "teacher": "カーター先生"
+        }
+      ],
+      "classesTitle": "アクティブなクラス",
+      "classStatus": {
+        "atRisk": "リスクあり",
+        "needsSupport": "サポートが必要",
+        "onTrack": "順調"
+      },
+      "kpi": {
+        "classes": "クラス",
+        "completion": "修了率",
+        "iep": "進行中のIEP目標",
+        "learners": "学習者"
+      },
+      "kpiDelta": {
+        "classes": "過去30日間で+3",
+        "completion": "↑ 今学期4%",
+        "iep": "88人の学習者にわたって",
+        "learners": "過去30日間で+38"
+      },
+      "pages": {
+        "active": "アクティブ",
+        "activeTeachers": "アクティブな教師",
+        "cancel": "キャンセル",
+        "chooseFile": "CSVファイルを選択",
+        "classesSub": "学校内のクラスとセクション。教師数と学習者数を含みます。",
+        "classesTitle": "クラス",
+        "classNameCol": "クラス",
+        "classroomNotFound": "教室が見つかりません",
+        "coTeachers": "副担任",
+        "created": "作成済み",
+        "deactivated": "無効化済み",
+        "email": "メールアドレス",
+        "errorRows": "エラー",
+        "estimatedBadge": "推定値",
+        "estimatedNote": "これらの数値はセッションのアクティビティから推定したものであり、記録元システムによるものではありません。",
+        "eventCol": "イベント",
+        "fieldCol": "フィールド",
+        "fixErrorsHint": "上記のエラーを修正してから、インポート前に再検証してください。",
+        "generatedAt": "生成日時",
+        "grade": "学年",
+        "iepLearnerCol": "IEP対象の学習者",
+        "importBtn": "{count}人の学習者をインポート",
+        "importDoneTitle": "インポート完了",
+        "importFailed": "インポートに失敗しました。",
+        "importing": "インポート中…",
+        "importSub": "CSVファイルから学習者を一括作成または更新します。",
+        "importTitle": "学習者のインポート",
+        "inviteFailed": "招待を送信できませんでした。もう一度お試しください。",
+        "inviteRevoked": "招待を取り消しました。",
+        "inviteSent": "{email}に招待を送信しました。",
+        "inviteTeacher": "教師を招待",
+        "inviteTeacherDesc": "使い捨ての招待を送信します。教師は承認時に自分でパスワードを設定します。",
+        "issuesTitle": "問題",
+        "lastSeen": "最終アクセス",
+        "levelCol": "レベル",
+        "messageCol": "メッセージ",
+        "metricActiveGoals": "進行中のIEP目標",
+        "metricActiveGoalsDesc": "すべてのIEPで現在進行中の目標。",
+        "metricCompletion": "修了率",
+        "metricCompletionDesc": "学校全体の今学期のレッスン修了率。",
+        "metricLearnersWithIeps": "IEPのある学習者",
+        "metricLearnersWithIepsDesc": "学校内の全学習者{total}人のうち。",
+        "metricNewLearners30d": "新規登録（30日間）",
+        "metricNewLearners30dDesc": "過去30日間に追加された学習者。",
+        "missingColumns": "必須の列がありません",
+        "name": "名前",
+        "noIssues": "問題は見つかりませんでした — インポートの準備が整いました。",
+        "none": "なし",
+        "noPending": "保留中の招待はありません。",
+        "noReportRows": "これらの条件に該当する行はありません。",
+        "noTeachersYet": "まだ教師がいません — 招待を送信して始めましょう。",
+        "notificationsSub": "各学校イベントについて、どのスタッフの役割にメールを送るかを選択します。",
+        "notificationsTitle": "通知",
+        "orPaste": "または以下にCSVを貼り付け",
+        "pastePlaceholder": "external_id,first_name,last_name,grade,…",
+        "pendingInvites": "保留中の招待",
+        "reportsSub": "登録、出席、学習時間、介入に関する学校レポートを実行します。",
+        "reportsTitle": "レポート",
+        "requiredHint": "必須",
+        "resultsTitle": "結果",
+        "revoke": "取り消す",
+        "revokeBody": "招待リンクはすぐに無効になります。教師は後で再度招待できます。",
+        "revokeFailed": "招待を取り消せませんでした。もう一度お試しください。",
+        "revokeTitle": "招待を取り消しますか？",
+        "revoking": "取り消し中…",
+        "rowCol": "行",
+        "rowsUnit": "行",
+        "running": "実行中…",
+        "runReport": "レポートを実行",
+        "saveChanges": "変更を保存",
+        "savedOk": "保存しました",
+        "saveFailed": "保存できませんでした。もう一度お試しください。",
+        "saving": "保存中…",
+        "search": "検索…",
+        "selectReportHint": "設定して実行するレポートを選択してください。",
+        "sending": "送信中…",
+        "sendInvite": "招待を送信",
+        "skipped": "スキップ済み",
+        "spedAcknowledgmentsActive": "{count, plural, one {#件有効} other {#件有効}}",
+        "spedAcknowledgmentsEmpty": "学校に記録された保護者の同意はありません。",
+        "spedAcknowledgmentsGrantedAt": "付与日 {date}",
+        "spedAcknowledgmentsLearnerCol": "学習者",
+        "spedAcknowledgmentsParentCol": "付与者",
+        "spedAcknowledgmentsRecentTitle": "最近の同意",
+        "spedAcknowledgmentsRevoked": "{count, plural, one {#件取り消し} other {#件取り消し}}",
+        "spedAcknowledgmentsRevokedAt": "取り消し日 {date}",
+        "spedAcknowledgmentsStatusCol": "ステータス",
+        "spedAcknowledgmentsSub": "学校内の学習者の同意記録。直近{limit}件における有効と取り消しの状況、種類別のヒストグラムは以下のとおりです。",
+        "spedAcknowledgmentsTitle": "保護者の同意",
+        "spedAcknowledgmentsTypeCol": "種類",
+        "spedAcknowledgmentsTypeLabel": "{type}：{count}",
+        "spedCaseloadEmpty": "学校にはまだ有効な担当割り当てがありません。",
+        "spedCaseloadLearnersCol": "アクティブな学習者",
+        "spedCaseloadRosterAssignedCol": "割り当て済み",
+        "spedCaseloadRosterEmpty": "現在、この担当にアクティブな学習者はいません。",
+        "spedCaseloadRosterGradeCol": "学年",
+        "spedCaseloadRosterLearnerCol": "学習者",
+        "spedCaseloadRosterNext": "次へ",
+        "spedCaseloadRosterPrev": "前へ",
+        "spedCaseloadRosterShowing": "{total}件中{from}～{to}件を表示",
+        "spedCaseloadRosterTitle": "{therapist} — 担当者の全リスト",
+        "spedCaseloadSampleCol": "学習者の例",
+        "spedCaseloadSampleMore": "他{count}件",
+        "spedCaseloadSub": "学校に限定した、有効なセラピストと学習者の割り当てを、学習者数順に並べたものです。上位{limit}人のセラピストを表示しています。セラピストごとの詳細表示はフォローアップとして追跡しています。",
+        "spedCaseloadTherapistCol": "セラピスト",
+        "spedCaseloadTitle": "セラピスト別の担当状況",
+        "spedCaseloadTruncated": "最初の200件の有効な割り当てから上位{limit}人のセラピストを表示しています。学校全体では合計{total}件です。完全な集計はSCHOOL-SPED-003で追跡しています。",
+        "spedCaseloadViewAll": "全リストを表示",
+        "spedClassesEmpty": "IEP対象の学習者を記録しているクラスはまだありません。",
+        "spedClassesSub": "SPEDフラグの付いた学習者のクラスごとの分布。クラスをクリックすると名簿が表示されます。",
+        "spedClassesTitle": "IEP対象の学習者がいるクラス",
+        "spedInterventionsCountCol": "アクティブ",
+        "spedInterventionsEmpty": "学校に記録された進行中の介入はありません。",
+        "spedInterventionsLearnerCol": "学習者",
+        "spedInterventionsRecentTitle": "最近の介入",
+        "spedInterventionsStartCol": "開始日",
+        "spedInterventionsSub": "学校内の学習者に対するMTSS段階別の進行中の介入。直近{limit}件を表示しています。",
+        "spedInterventionsTierCol": "段階",
+        "spedInterventionsTierLabel": "段階{tier}",
+        "spedInterventionsTitle": "進行中の介入",
+        "spedInterventionsTotal": "{count, plural, one {#件の進行中の介入} other {#件の進行中の介入}}",
+        "spedInterventionsTruncated": "段階別ヒストグラムは進行中の介入{total}件のうち{inHistogram}件を対象としています（新しい順）。完全な内訳はSCHOOL-SPED-003で追跡しています。",
+        "spedInterventionsTypeCol": "種類",
+        "spedReviewsDueCol": "レビュー期限",
+        "spedReviewsDueIn": "あと{days, plural, one {#日} other {#日}}",
+        "spedReviewsDueToday": "本日期限",
+        "spedReviewsEmpty": "今後4か月以内に期限を迎えるレビューはありません。",
+        "spedReviewsLearnerCol": "学習者",
+        "spedReviewsOverdue": "{days, plural, one {#日} other {#日}}超過",
+        "spedReviewsStatusCol": "ステータス",
+        "spedReviewsSub": "今後4か月以内に期限を迎えるか、すでに超過している年次レビューを、期限の早い順に表示しています。学習者ごとのIEP表示に全スケジュールがあります。",
+        "spedReviewsTitle": "今後のIEPレビュー",
+        "spedScopeViewing": "表示中",
+        "spedScopeYour": "あなたの学校",
+        "spedSub": "学校の特別支援教育の学習者、IEP目標、SPEDの業務量。",
+        "spedTitle": "SPEDワークスペース",
+        "staffSub": "学校のアクティブな教師と保留中の招待。",
+        "staffTitle": "スタッフと教師",
+        "startOver": "最初からやり直す",
+        "statusCol": "ステータス",
+        "summaryTitle": "検証の概要",
+        "supportCategoriesSub": "全学習者にわたって申告されたサポートニーズの内訳。",
+        "supportCategoriesTitle": "サポートのカテゴリ",
+        "supportEmpty": "サポートのカテゴリはまだ記録されていません。",
+        "teacherCol": "教師",
+        "teachers": "教師",
+        "totalRows": "総行数",
+        "unsaved": "保存されていない変更",
+        "updated": "更新済み",
+        "validate": "検証",
+        "validating": "検証中…",
+        "validRows": "有効",
+        "warningRows": "警告"
+      },
+      "scopeName": "学校ワークスペース",
+      "scopeNameSped": "学校ワークスペース · SPED",
+      "sub": "あなたの学校のクラス、教師、学習者。",
+      "subSped": "担当する学校のIEP、評価、サポート。",
+      "support": [
+        {
+          "color": "#10B981",
+          "count": "540",
+          "label": "学年レベル相当"
+        },
+        {
+          "color": "#7C3AED",
+          "count": "410",
+          "label": "スキル習得中"
+        },
+        {
+          "color": "#F59E0B",
+          "count": "188",
+          "label": "サポートが必要"
+        },
+        {
+          "color": "#EF4444",
+          "count": "72",
+          "label": "集中的なサポート"
+        },
+        {
+          "color": "#0EA5E9",
+          "count": "30",
+          "label": "上級"
+        }
+      ],
+      "supportSub": "機能レベル別の学習者。",
+      "supportTitle": "学習者のサポート内訳",
+      "title": "学校の概要",
+      "titleSped": "SPEDワークスペース",
+      "viewAllClasses": "すべてのクラスを表示"
+    },
+    "scope": {
+      "district": "地区",
+      "platform": "プラットフォーム",
+      "school": "学校"
+    },
+    "status": {
+      "active": "アクティブ",
+      "degraded": "性能低下",
+      "down": "停止中",
+      "invited": "招待済み",
+      "live": "稼働中",
+      "onboarding": "オンボーディング中",
+      "operational": "稼働中",
+      "pilot": "パイロット",
+      "trial": "トライアル"
+    },
+    "tenants": {
+      "errorTitle": "テナントを読み込めませんでした",
+      "search": "テナントを検索…",
+      "sub": "AIVO上のすべての地区、学校、家庭。",
+      "title": "テナント"
+    },
+    "users": {
+      "allUsers": "すべてのユーザー（テナント）",
+      "errorTitle": "ユーザーを読み込めませんでした",
+      "inviteAdmin": "+ 管理者を招待",
+      "invitedToast": "管理者の招待を送信しました",
+      "loginAs": "次として ログイン",
+      "rbacSub": "プラットフォームチーム向けの範囲指定アクセス。役割をクリックしてチームメンバーを招待します。",
+      "rbacTitle": "プラットフォームの役割（RBAC）",
+      "sub": "プラットフォームのRBAC、あなたのチーム、テナントユーザー。",
+      "teamTitle": "プラットフォームチーム",
+      "title": "ユーザーと役割"
+    },
+    "view": "表示"
   },
   "mobile": {
     "nav": {
       "access": "アクセス",
-      "assignments": "課題"
-    }
+      "assignments": "課題",
+      "calendar": "カレンダー",
+      "calm": "カーム",
+      "clients": "クライアント",
+      "goals": "目標",
+      "gradebook": "成績表",
+      "home": "ホーム",
+      "homework": "宿題",
+      "ieps": "IEP",
+      "learners": "学習者",
+      "messages": "メッセージ",
+      "myClass": "マイクラス",
+      "notes": "ノート",
+      "play": "プレイ",
+      "progress": "進捗",
+      "quizzes": "クイズ",
+      "reports": "レポート",
+      "rewards": "ごほうび",
+      "sessions": "セッション",
+      "settings": "設定",
+      "stages": "ステージ",
+      "supports": "サポート",
+      "surfaces": "画面",
+      "syllabus": "シラバス",
+      "tasks": "タスク",
+      "tips": "ヒント",
+      "tutor": "チューター"
+    },
+    "actions": {
+      "close": "閉じる",
+      "more": "その他"
+    },
+    "avatarName": {
+      "caregiver": "リー おばあちゃん",
+      "learner": "Jordan",
+      "parent": "Sarah Hill",
+      "teacher": "アルバレス先生",
+      "therapist": "David Reyes"
+    },
+    "badge": {
+      "caregiver": "閲覧アクセス",
+      "learner": "安心スペース",
+      "parent": "安全",
+      "teacher": "安全",
+      "therapist": "安全"
+    },
+    "invite": {
+      "accept": "承認してチームに参加",
+      "bannerSub": "タップして確認・返信",
+      "decline": "辞退する",
+      "doneBody": "あなたは Liam をサポートする一員になりました。Sarah に通知されました。",
+      "doneTitle": "チームに加わりました！🎉",
+      "goDashboard": "自分のダッシュボードへ",
+      "invitedAs": "{role} として招待されました",
+      "review": "確認する",
+      "roles": {
+        "caregiver": {
+          "bannerTitle": "Sarah があなたを Liam のサポートに招待しました",
+          "blurb": "Liam の進捗を見守り、励ましを送りましょう。請求とプライバシーは Sarah が管理します。",
+          "perms": [
+            "Liam の進捗（閲覧のみ）",
+            "励ましを送る",
+            "家族メッセージ"
+          ],
+          "roleLabel": "ケアギバー",
+          "title": "Sarah があなたを Liam のサポートに招待しました"
+        },
+        "teacher": {
+          "bannerTitle": "Sarah があなたを Liam のチームに招待しました",
+          "blurb": "授業内容を Liam の AIVO 学習に合わせ、IEP の目標を一緒に追跡しましょう。",
+          "perms": [
+            "進捗と習熟度",
+            "IEP の目標とレビュー",
+            "家族メッセージ"
+          ],
+          "roleLabel": "教師",
+          "title": "Sarah があなたを Liam のサポートに招待しました"
+        },
+        "therapist": {
+          "bannerTitle": "Sarah があなたを Liam のチームに招待しました",
+          "blurb": "Liam の発話の目標をサポートしましょう。あなたのセラピー目標は彼の IEP に反映されます。",
+          "perms": [
+            "セラピーの目標",
+            "セッションメモとスケジュール",
+            "家族メッセージ"
+          ],
+          "roleLabel": "セラピスト",
+          "title": "Sarah があなたを Liam のサポートに招待しました"
+        }
+      },
+      "willSee": "閲覧できる内容"
+    },
+    "learner": {
+      "calm": {
+        "breath": "息を吸って…止めて…吐いて…",
+        "controls": [
+          {
+            "icon": "🙂",
+            "label": "気分",
+            "value": "おだやか"
+          },
+          {
+            "icon": "↔️",
+            "label": "間隔",
+            "value": "ゆったり"
+          },
+          {
+            "icon": "Aa",
+            "label": "フォント",
+            "value": "読みやすい"
+          },
+          {
+            "icon": "🔊",
+            "label": "サウンド",
+            "value": "やさしい音"
+          }
+        ],
+        "start": "呼吸を始める",
+        "sub": "いつでもここで一休みできるよ。",
+        "title": "ちょっとひと息つこう",
+        "workspace": "わたしのワークスペース",
+        "workspaceSub": "あなたが主役だよ。心地よく感じられるように調整してね。"
+      },
+      "complete": {
+        "calmBreak": "ひと息つこう",
+        "recap": [
+          "お金の文章題を解いた",
+          "数直線を使った",
+          "必要なときにヒントを求めた"
+        ],
+        "recapTitle": "今日取り組んだこと",
+        "seeRewards": "ごほうびを見る",
+        "sub": "今日は集中して、最後までやり抜いたね。",
+        "title": "宿題が完了\nよくがんばったね、Jordan！"
+      },
+      "home": {
+        "calm": "おだやか",
+        "coachBubble": "会えてとてもうれしいよ。一緒に学び続けようね。",
+        "greeting": "こんにちは、Jordan！💜",
+        "myStages": "わたしのステージ",
+        "progressNote": "その調子だよ — とてもよくできているね！",
+        "progressTitle": "順調に進んでいるよ",
+        "startNext": "次のことを始める"
+      },
+      "stages": {
+        "locked": {
+          "body": "このチューターはあなたのプランで解放されます。準備ができたら、おとなの人に追加してもらってね。",
+          "title": "今はロック中"
+        },
+        "sub": "それぞれのチューターに、それぞれの冒険があるよ。",
+        "title": "ステージを選ぼう！"
+      },
+      "tutor": {
+        "chips": {
+          "break": "😌 ひと休みしたい",
+          "explain": "❓ 説明してくれる？",
+          "try": "👍 うん、やってみよう",
+          "unsure": "🤔 ちょっと自信がないな"
+        },
+        "coachGreeting": "この調子でいこう！💪",
+        "hearAgain": "もう一度聞く",
+        "placeholder": "答えを入力してね…",
+        "problem": "Emma はブルーベリーを 2/3 ポンド持っています。残りの 1/6 を食べました。Emma の手元には何ポンド残っているでしょう？",
+        "readAloud": "読み上げる",
+        "replies": {
+          "explain": "いいよ！Emma は 2/3 ポンドから始めるね。残りの 1/6 を取るということは、2/3 の 1/6 を求めて、それを引くということだよ。最初の部分を一緒にやってみる？",
+          "try": "そのやる気、いいね！🌟 まずは数直線で 2/3 の 1/6 を見つけて、答えをタップしてみて。ここで見守っているよ。",
+          "unsure": "ぜんぜん大丈夫だよ！ひとつずつ進めていこう。数直線で 2/3 は何と同じになるかな？着くと思うところをタップしてみて。💜"
+        },
+        "send": "送信",
+        "sprint": "スプリント HW-2",
+        "stepOf": "ステップ {a}／{b}",
+        "studentReply": "彼女が 1/6 を食べた後に残るものを求めればいいと思う。",
+        "ticks": [
+          "0",
+          "1/6",
+          "1/3",
+          "1/2",
+          "2/3",
+          "5/6",
+          "1"
+        ],
+        "useNumberLine": "数直線を使う"
+      }
+    },
+    "pages": {
+      "caregiver": {
+        "calendar": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "📅",
+                  "sub": "金曜 · 午後3:00",
+                  "title": "読解"
+                },
+                {
+                  "icon": "🗣️",
+                  "sub": "月曜 · 午前11:00",
+                  "title": "言語療法"
+                }
+              ],
+              "title": "今週"
+            }
+          ],
+          "sub": "Liam のスケジュール",
+          "title": "カレンダー"
+        },
+        "home": {
+          "action": "応援を送る",
+          "kpis": [
+            {
+              "label": "連続日数",
+              "sub": "日",
+              "value": "5"
+            },
+            {
+              "label": "今日のレッスン",
+              "sub": "完了",
+              "value": "2"
+            },
+            {
+              "label": "スター",
+              "sub": "獲得",
+              "value": "128"
+            },
+            {
+              "label": "読書",
+              "sub": "+6%",
+              "value": "71%"
+            }
+          ],
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "📚",
+                  "sub": "15分前",
+                  "title": "読解を完了：主旨"
+                },
+                {
+                  "icon": "⭐",
+                  "sub": "1時間前",
+                  "title": "算数でスター5個を獲得"
+                },
+                {
+                  "icon": "🎯",
+                  "sub": "今日",
+                  "title": "5日連続の学習"
+                }
+              ],
+              "title": "Liam の最近の様子"
+            },
+            {
+              "items": [
+                {
+                  "icon": "💌",
+                  "sub": "Liam のお気に入り",
+                  "title": "応援を送る"
+                },
+                {
+                  "icon": "📖",
+                  "sub": "10分",
+                  "title": "今夜は一緒に読書"
+                }
+              ],
+              "title": "サポートの方法"
+            }
+          ],
+          "sub": "養育者 · Liam",
+          "title": "こんにちは、Lee おばあちゃん"
+        },
+        "messages": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "av": "SH",
+                  "sub": "サポートありがとうございます！",
+                  "title": "Sarah（保護者）"
+                },
+                {
+                  "av": "AT",
+                  "sub": "Liam は順調です",
+                  "title": "AIVO チューターチーム"
+                }
+              ],
+              "title": "会話"
+            }
+          ],
+          "sub": "つながりを保つ",
+          "title": "メッセージ"
+        },
+        "progress": {
+          "kpis": [
+            {
+              "label": "習熟度",
+              "sub": "+6%",
+              "value": "71%"
+            },
+            {
+              "label": "レッスン",
+              "value": "18",
+              "sub": "30日間"
+            },
+            {
+              "label": "スキル",
+              "sub": "学年相当",
+              "value": "12"
+            },
+            {
+              "label": "連続",
+              "sub": "日",
+              "value": "5"
+            }
+          ],
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "📖",
+                  "sub": "育成中 · 65%",
+                  "title": "読書"
+                },
+                {
+                  "icon": "🔢",
+                  "sub": "学年相当 · 78%",
+                  "title": "算数"
+                },
+                {
+                  "icon": "🔬",
+                  "sub": "学年相当 · 80%",
+                  "title": "理科"
+                }
+              ],
+              "title": "科目別"
+            }
+          ],
+          "sub": "閲覧のみ",
+          "title": "進捗"
+        },
+        "resources": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "📖",
+                  "sub": "5分で読める",
+                  "title": "一緒に読書"
+                },
+                {
+                  "icon": "💛",
+                  "sub": "ガイド",
+                  "title": "学習者を励ます"
+                }
+              ],
+              "title": "おすすめ"
+            }
+          ],
+          "sub": "Liam をサポートするヒント",
+          "title": "リソース"
+        },
+        "settings": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "👤",
+                  "sub": "Lee おばあちゃん",
+                  "title": "プロフィール"
+                },
+                {
+                  "icon": "🔔",
+                  "sub": "オン",
+                  "title": "通知"
+                }
+              ],
+              "title": "アカウント"
+            },
+            {
+              "items": [
+                {
+                  "icon": "💳",
+                  "sub": "保護者専用",
+                  "tag": "ロック中",
+                  "title": "請求"
+                },
+                {
+                  "icon": "🛡️",
+                  "sub": "保護者専用",
+                  "tag": "ロック中",
+                  "title": "プライバシー"
+                }
+              ],
+              "title": "アクセス権"
+            }
+          ],
+          "sub": "あなたの養育者アクセス権",
+          "title": "設定"
+        }
+      },
+      "learner": {
+        "rewards": {
+          "kpis": [
+            {
+              "label": "スター",
+              "sub": "合計",
+              "value": "128"
+            },
+            {
+              "label": "連続",
+              "sub": "日",
+              "value": "5"
+            },
+            {
+              "label": "バッジ",
+              "sub": "解除済み",
+              "value": "7"
+            },
+            {
+              "label": "ステージ",
+              "sub": "探索",
+              "value": "7"
+            }
+          ],
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "🌟",
+                  "sub": "スター100個",
+                  "title": "スターコレクター"
+                },
+                {
+                  "icon": "🔥",
+                  "sub": "その調子！",
+                  "title": "5日連続"
+                },
+                {
+                  "icon": "📚",
+                  "sub": "読書10回達成",
+                  "title": "本の虫"
+                },
+                {
+                  "icon": "🧠",
+                  "sub": "レッスン50回",
+                  "title": "ブレインビルダー"
+                }
+              ],
+              "title": "バッジ"
+            }
+          ],
+          "sub": "あなたが獲得したものを見てみよう！",
+          "title": "マイごほうび"
+        }
+      },
+      "parent": {
+        "calendar": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "📅",
+                  "sub": "金曜 · 午後3:00",
+                  "title": "読解"
+                },
+                {
+                  "icon": "🗣️",
+                  "sub": "月曜 · 午前11:00",
+                  "title": "言語療法"
+                },
+                {
+                  "icon": "📋",
+                  "sub": "水曜 · 午後1:00",
+                  "tag": "IEP",
+                  "title": "IEP レビュー"
+                }
+              ],
+              "title": "今週"
+            }
+          ],
+          "sub": "レッスンと面談",
+          "title": "カレンダー"
+        },
+        "home": {
+          "action": "Liam の学習を開く",
+          "kpis": [
+            {
+              "label": "連続日数",
+              "sub": "日",
+              "value": "5"
+            },
+            {
+              "label": "今日のレッスン",
+              "sub": "完了",
+              "value": "2"
+            },
+            {
+              "label": "読書",
+              "sub": "+6%",
+              "value": "71%"
+            },
+            {
+              "label": "スター",
+              "sub": "獲得",
+              "value": "128"
+            }
+          ],
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "📚",
+                  "sub": "2分前",
+                  "tag": "新着",
+                  "title": "読解を完了：主旨"
+                },
+                {
+                  "icon": "🎯",
+                  "sub": "1時間前",
+                  "title": "5日連続を達成"
+                },
+                {
+                  "icon": "💬",
+                  "sub": "30分前",
+                  "tag": "2",
+                  "title": "チューターチームからのメッセージ"
+                }
+              ],
+              "title": "ライブ更新"
+            },
+            {
+              "items": [
+                {
+                  "icon": "🔢",
+                  "sub": "今すぐ開始可能",
+                  "title": "Nova と算数"
+                },
+                {
+                  "icon": "📖",
+                  "sub": "今日が締切",
+                  "title": "読書の練習"
+                }
+              ],
+              "link": "スケジュール",
+              "title": "次の予定"
+            }
+          ],
+          "sub": "保護者 · Liam",
+          "title": "こんにちは、Sarah"
+        },
+        "learners": {
+          "action": "学習者を追加",
+          "sections": [
+            {
+              "items": [
+                {
+                  "av": "71%",
+                  "sub": "2科目で学年相当",
+                  "title": "総合習熟度"
+                },
+                {
+                  "icon": "🎯",
+                  "sub": "IEP は順調",
+                  "title": "進行中の目標6件"
+                },
+                {
+                  "icon": "👥",
+                  "sub": "教師、SLP、養育者",
+                  "title": "3名のケアチーム"
+                }
+              ],
+              "title": "Liam Hill"
+            },
+            {
+              "items": [
+                {
+                  "av": "—",
+                  "sub": "セットアップを完了",
+                  "tag": "未対応",
+                  "title": "アセスメントが必要"
+                }
+              ],
+              "title": "Emma Hill"
+            }
+          ],
+          "sub": "プロフィール、目標、チーム",
+          "title": "学習者"
+        },
+        "messages": {
+          "action": "新規メッセージ",
+          "sections": [
+            {
+              "items": [
+                {
+                  "av": "AT",
+                  "sub": "今週もよく頑張りました！",
+                  "tag": "2",
+                  "title": "AIVO チューターチーム"
+                },
+                {
+                  "av": "MJ",
+                  "sub": "Liam は素晴らしかったです",
+                  "tag": "1",
+                  "title": "Johnson 先生"
+                },
+                {
+                  "av": "DR",
+                  "sub": "言語療法の最新情報とヒント",
+                  "title": "David Reyes、SLP"
+                }
+              ],
+              "title": "会話"
+            }
+          ],
+          "sub": "Liam のケアチーム",
+          "title": "メッセージ"
+        },
+        "progress": {
+          "kpis": [
+            {
+              "label": "習熟度",
+              "sub": "+6%",
+              "value": "71%"
+            },
+            {
+              "label": "レッスン",
+              "value": "18",
+              "sub": "30日間"
+            },
+            {
+              "label": "スキル",
+              "sub": "学年相当",
+              "value": "12"
+            },
+            {
+              "label": "連続",
+              "sub": "日",
+              "value": "5"
+            }
+          ],
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "📖",
+                  "sub": "育成中 · 65%",
+                  "title": "読書"
+                },
+                {
+                  "icon": "🔢",
+                  "sub": "学年相当 · 78%",
+                  "title": "算数"
+                },
+                {
+                  "icon": "✏️",
+                  "sub": "芽生え期 · 52%",
+                  "title": "作文"
+                },
+                {
+                  "icon": "🔬",
+                  "sub": "学年相当 · 80%",
+                  "title": "理科"
+                }
+              ],
+              "title": "科目別の習熟度"
+            }
+          ],
+          "sub": "Liam の成長",
+          "title": "進捗"
+        },
+        "reports": {
+          "action": "レポートを依頼",
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "📄",
+                  "sub": "5月12日",
+                  "tag": "PDF",
+                  "title": "進捗レポート"
+                },
+                {
+                  "icon": "🛡️",
+                  "sub": "5月5日",
+                  "tag": "PDF",
+                  "title": "IEP 目標レポート"
+                },
+                {
+                  "icon": "📖",
+                  "sub": "4月28日",
+                  "tag": "PDF",
+                  "title": "読書レポート"
+                }
+              ],
+              "title": "最近"
+            }
+          ],
+          "sub": "閲覧、ダウンロード、共有",
+          "title": "レポート"
+        },
+        "resources": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "📖",
+                  "sub": "5分で読める",
+                  "title": "家庭での読書のヒント"
+                },
+                {
+                  "icon": "🛡️",
+                  "sub": "ガイド",
+                  "title": "IEP 面談チェックリスト"
+                },
+                {
+                  "icon": "📅",
+                  "sub": "ガイド",
+                  "title": "視覚的スケジュールガイド"
+                }
+              ],
+              "title": "おすすめ"
+            }
+          ],
+          "sub": "ガイドとヒント",
+          "title": "リソース"
+        },
+        "sessions": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "🔢",
+                  "sub": "今すぐ開始可能",
+                  "tag": "ライブ",
+                  "title": "算数 · Nova"
+                },
+                {
+                  "icon": "🗣️",
+                  "sub": "月曜 11:00",
+                  "tag": "療法",
+                  "title": "言語療法"
+                },
+                {
+                  "icon": "📖",
+                  "sub": "火曜 4:00",
+                  "title": "読書 · Sage"
+                }
+              ],
+              "title": "今後の予定"
+            }
+          ],
+          "sub": "ライブと今後の予定",
+          "title": "セッション"
+        },
+        "settings": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "👤",
+                  "sub": "Sarah Hamilton",
+                  "title": "プロフィール"
+                },
+                {
+                  "icon": "👨‍👩‍👧",
+                  "sub": "学習者2名",
+                  "title": "家族"
+                },
+                {
+                  "icon": "♿",
+                  "sub": "カームテーマ",
+                  "title": "アクセシビリティ"
+                }
+              ],
+              "title": "アカウント"
+            },
+            {
+              "items": [
+                {
+                  "icon": "💳",
+                  "sub": "月額19ドル · 有効",
+                  "title": "ファミリープラン"
+                },
+                {
+                  "icon": "🛡️",
+                  "sub": "あなたが管理できます",
+                  "title": "プライバシーとデータ"
+                },
+                {
+                  "icon": "🔔",
+                  "sub": "メール + プッシュ",
+                  "title": "通知"
+                }
+              ],
+              "title": "プランとプライバシー"
+            }
+          ],
+          "sub": "アカウント、家族、請求",
+          "title": "設定"
+        }
+      },
+      "teacher": {
+        "calendar": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "📋",
+                  "sub": "水曜 · 午後1:00",
+                  "tag": "IEP",
+                  "title": "IEP レビュー · Hill"
+                },
+                {
+                  "icon": "📚",
+                  "sub": "毎日 · 10:30",
+                  "title": "読書グループ"
+                },
+                {
+                  "icon": "👥",
+                  "sub": "木曜 · 午後3:30",
+                  "title": "保護者面談"
+                }
+              ],
+              "title": "今週"
+            }
+          ],
+          "sub": "面談とレビュー",
+          "title": "カレンダー"
+        },
+        "home": {
+          "action": "IEP を作成",
+          "kpis": [
+            {
+              "label": "生徒",
+              "sub": "クラス内",
+              "value": "24"
+            },
+            {
+              "label": "進行中の IEP",
+              "sub": "追跡中",
+              "value": "9"
+            },
+            {
+              "label": "期限が来るレビュー",
+              "sub": "今週",
+              "value": "3"
+            },
+            {
+              "label": "習熟度",
+              "sub": "平均",
+              "value": "73%"
+            }
+          ],
+          "sections": [
+            {
+              "items": [
+                {
+                  "av": "LH",
+                  "sub": "3日後に IEP レビュー",
+                  "tag": "レビュー",
+                  "title": "Liam Hill"
+                },
+                {
+                  "av": "MC",
+                  "sub": "読書が8%低下",
+                  "tag": "要注意",
+                  "title": "Maya Chen"
+                },
+                {
+                  "av": "NP",
+                  "sub": "新しいベースラインが準備完了",
+                  "tag": "新着",
+                  "title": "Noah Park"
+                }
+              ],
+              "title": "要対応"
+            },
+            {
+              "items": [
+                {
+                  "icon": "📋",
+                  "sub": "午後1:00",
+                  "title": "IEP 面談 · Hill"
+                },
+                {
+                  "icon": "📚",
+                  "sub": "午前10:30",
+                  "title": "読書グループ"
+                }
+              ],
+              "link": "カレンダー",
+              "title": "今日"
+            }
+          ],
+          "sub": "Alvarez 先生 · 2年生",
+          "title": "おはようございます"
+        },
+        "iep": {
+          "action": "新規 IEP",
+          "sections": [
+            {
+              "items": [
+                {
+                  "av": "LH",
+                  "sub": "目標6件 · 平均71%",
+                  "tag": "順調",
+                  "title": "Liam Hill"
+                },
+                {
+                  "av": "MC",
+                  "sub": "目標5件 · レビュー期限",
+                  "tag": "レビュー",
+                  "title": "Maya Chen"
+                },
+                {
+                  "av": "JK",
+                  "sub": "目標4件 · 平均68%",
+                  "tag": "順調",
+                  "title": "Jake Kim"
+                }
+              ],
+              "title": "進行中の IEP"
+            }
+          ],
+          "sub": "目標を作成・追跡",
+          "title": "IEP"
+        },
+        "messages": {
+          "action": "新規メッセージ",
+          "sections": [
+            {
+              "items": [
+                {
+                  "av": "SH",
+                  "sub": "ありがとうございます！",
+                  "tag": "1",
+                  "title": "Hill 家"
+                },
+                {
+                  "av": "CC",
+                  "sub": "宿題についての質問",
+                  "title": "Chen 家"
+                },
+                {
+                  "av": "DR",
+                  "sub": "Liam について連携中",
+                  "title": "D. Reyes、SLP"
+                }
+              ],
+              "title": "会話"
+            }
+          ],
+          "sub": "家族と専門家",
+          "title": "メッセージ"
+        },
+        "reports": {
+          "action": "エクスポート",
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "📊",
+                  "sub": "今日更新",
+                  "tag": "PDF",
+                  "title": "クラス習熟度レポート"
+                },
+                {
+                  "icon": "🛡️",
+                  "sub": "毎週",
+                  "tag": "PDF",
+                  "title": "IEP 進捗サマリー"
+                },
+                {
+                  "icon": "📈",
+                  "sub": "30日間",
+                  "title": "エンゲージメントの傾向"
+                }
+              ],
+              "title": "利用可能"
+            }
+          ],
+          "sub": "クラスと生徒のインサイト",
+          "title": "レポート"
+        },
+        "settings": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "👤",
+                  "sub": "Alvarez 先生",
+                  "title": "プロフィール"
+                },
+                {
+                  "icon": "🏫",
+                  "sub": "2年生 · 14号室",
+                  "title": "教室"
+                },
+                {
+                  "icon": "♿",
+                  "sub": "デフォルト",
+                  "title": "アクセシビリティ"
+                }
+              ],
+              "title": "アカウント"
+            },
+            {
+              "items": [
+                {
+                  "icon": "💳",
+                  "sub": "学区負担",
+                  "tag": "学区",
+                  "title": "請求"
+                },
+                {
+                  "icon": "🔔",
+                  "sub": "オン",
+                  "title": "通知"
+                }
+              ],
+              "title": "概要"
+            }
+          ],
+          "sub": "プロフィールと教室",
+          "title": "設定"
+        },
+        "students": {
+          "action": "生徒を追加",
+          "sections": [
+            {
+              "items": [
+                {
+                  "av": "LH",
+                  "sub": "習熟度71% · IEP",
+                  "tag": "IEP",
+                  "title": "Liam Hill"
+                },
+                {
+                  "av": "MC",
+                  "sub": "習熟度64% · IEP",
+                  "tag": "IEP",
+                  "title": "Maya Chen"
+                },
+                {
+                  "av": "NP",
+                  "sub": "習熟度80%",
+                  "title": "Noah Park"
+                },
+                {
+                  "av": "AR",
+                  "sub": "習熟度77%",
+                  "title": "Ava Reed"
+                }
+              ],
+              "title": "名簿"
+            }
+          ],
+          "sub": "生徒24名 · 2年生",
+          "title": "マイクラス"
+        },
+        "syllabus": {
+          "action": "シラバスをアップロード",
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "📄",
+                  "sub": "Nova に対応",
+                  "tag": "対応済み",
+                  "title": "2年生 算数 · ユニット4"
+                },
+                {
+                  "icon": "📄",
+                  "sub": "Sage に対応",
+                  "tag": "対応済み",
+                  "title": "読書リスト · 春"
+                },
+                {
+                  "icon": "📄",
+                  "sub": "処理中…",
+                  "tag": "保留中",
+                  "title": "理科 · ライフサイクル"
+                }
+              ],
+              "title": "アップロード済み"
+            }
+          ],
+          "sub": "アップロードしてチューターに対応",
+          "title": "シラバス"
+        }
+      },
+      "therapist": {
+        "calendar": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "🗣️",
+                  "sub": "月曜 9:00",
+                  "title": "Liam · 構音"
+                },
+                {
+                  "icon": "💬",
+                  "title": "Maya · 言語",
+                  "sub": "月曜 10:30"
+                },
+                {
+                  "icon": "📋",
+                  "sub": "水曜 1:00",
+                  "title": "IEP チーム面談"
+                }
+              ],
+              "title": "今週"
+            }
+          ],
+          "sub": "療法スケジュール",
+          "title": "カレンダー"
+        },
+        "home": {
+          "action": "セッションノートを記録",
+          "kpis": [
+            {
+              "label": "クライアント",
+              "sub": "アクティブ",
+              "value": "12"
+            },
+            {
+              "label": "今日のセッション",
+              "sub": "予約済み",
+              "value": "5"
+            },
+            {
+              "label": "学区",
+              "sub": "資金提供",
+              "value": "8"
+            },
+            {
+              "label": "プライベート",
+              "sub": "招待済み",
+              "value": "4"
+            }
+          ],
+          "sections": [
+            {
+              "items": [
+                {
+                  "av": "LH",
+                  "sub": "構音",
+                  "tag": "学区",
+                  "title": "Liam Hill · 9:00"
+                },
+                {
+                  "av": "MC",
+                  "sub": "言語",
+                  "tag": "保護者",
+                  "title": "Maya Chen · 10:30"
+                },
+                {
+                  "av": "NP",
+                  "sub": "流暢性",
+                  "tag": "学区",
+                  "title": "Noah Park · 1:00"
+                }
+              ],
+              "title": "今日のセッション"
+            },
+            {
+              "items": [
+                {
+                  "icon": "📝",
+                  "sub": "今日が締切",
+                  "title": "Liam のノート"
+                },
+                {
+                  "icon": "🎯",
+                  "sub": "IEP に反映",
+                  "title": "Maya の目標を更新"
+                }
+              ],
+              "title": "フォローアップ"
+            }
+          ],
+          "sub": "言語聴覚士",
+          "title": "おはようございます、David"
+        },
+        "iep": {
+          "action": "目標を追加",
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "🗣️",
+                  "sub": "Liam · 72%",
+                  "tag": "順調",
+                  "title": "構音 /r/ /s/"
+                },
+                {
+                  "icon": "💬",
+                  "sub": "Maya · 58%",
+                  "tag": "レビュー",
+                  "title": "表出言語"
+                },
+                {
+                  "icon": "🔁",
+                  "sub": "Noah · 80%",
+                  "tag": "順調",
+                  "title": "流暢性の方略"
+                }
+              ],
+              "title": "目標領域"
+            }
+          ],
+          "sub": "療法目標 → IEP",
+          "title": "目標"
+        },
+        "messages": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "av": "SH",
+                  "sub": "家庭での練習は順調",
+                  "title": "Hill 家"
+                },
+                {
+                  "av": "MA",
+                  "sub": "Liam について連携中",
+                  "title": "Alvarez 先生"
+                },
+                {
+                  "av": "CC",
+                  "sub": "Re: セッション時間",
+                  "title": "Chen 家"
+                }
+              ],
+              "title": "会話"
+            }
+          ],
+          "sub": "家族と学校",
+          "title": "メッセージ"
+        },
+        "notes": {
+          "action": "新規ノート",
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "📝",
+                  "sub": "5月12日 · 署名済み",
+                  "tag": "署名済み",
+                  "title": "Liam Hill · 構音"
+                },
+                {
+                  "icon": "📝",
+                  "sub": "5月11日 · 下書き",
+                  "tag": "下書き",
+                  "title": "Maya Chen · 言語"
+                }
+              ],
+              "title": "最近"
+            }
+          ],
+          "sub": "記録と SOAP",
+          "title": "セッションノート"
+        },
+        "sessions": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "🗣️",
+                  "sub": "今日 · 午前9:00",
+                  "title": "Liam Hill"
+                },
+                {
+                  "icon": "💬",
+                  "sub": "今日 · 午前10:30",
+                  "title": "Maya Chen"
+                },
+                {
+                  "icon": "🔁",
+                  "sub": "今日 · 午後1:00",
+                  "title": "Noah Park"
+                }
+              ],
+              "title": "今後の予定"
+            }
+          ],
+          "sub": "予定されたセラピー",
+          "title": "セッション"
+        },
+        "settings": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "👤",
+                  "sub": "David Reyes, SLP",
+                  "title": "プロフィール"
+                },
+                {
+                  "icon": "🪪",
+                  "sub": "ASHA認定",
+                  "title": "資格情報"
+                }
+              ],
+              "title": "アカウント"
+            },
+            {
+              "items": [
+                {
+                  "icon": "🏫",
+                  "sub": "助成あり",
+                  "tag": "学区",
+                  "title": "学区のクライアント"
+                },
+                {
+                  "icon": "💳",
+                  "sub": "請求済み",
+                  "tag": "保護者",
+                  "title": "個人クライアント"
+                }
+              ],
+              "title": "請求"
+            }
+          ],
+          "sub": "プロフィールとプロビジョニング",
+          "title": "設定"
+        },
+        "students": {
+          "action": "クライアントを追加",
+          "sections": [
+            {
+              "items": [
+                {
+                  "av": "LH",
+                  "sub": "構音 · 毎週",
+                  "tag": "学区",
+                  "title": "Liam Hill"
+                },
+                {
+                  "av": "MC",
+                  "sub": "言語 · 隔週",
+                  "tag": "保護者",
+                  "title": "Maya Chen"
+                },
+                {
+                  "av": "NP",
+                  "sub": "流暢性 · 毎週",
+                  "tag": "学区",
+                  "title": "Noah Park"
+                }
+              ],
+              "title": "担当ケース"
+            }
+          ],
+          "sub": "学区と個人",
+          "title": "クライアント"
+        }
+      }
+    },
+    "roleName": {
+      "caregiver": "介護者",
+      "learner": "学習者",
+      "parent": "保護者",
+      "teacher": "教師",
+      "therapist": "セラピスト"
+    },
+    "scenario": {
+      "empty": "空",
+      "error": "エラー",
+      "label": "データシナリオ",
+      "populated": "データあり"
+    },
+    "states": {
+      "emptyBody": "表示できる内容があると、ここに表示されます。",
+      "emptyTitle": "まだ何もありません",
+      "errorBody": "読み込めませんでした。もう一度お試しください。",
+      "errorTitle": "問題が発生しました",
+      "loading": "読み込み中…",
+      "permBody": "このエリアは保護者によって管理されています。必要な場合はアクセス権の共有を依頼してください。",
+      "permTitle": "保護者のみ",
+      "retry": "もう一度試す"
+    },
+    "tagline": "1つのスーパーアプリ · 全機能対応 · スマホ＆タブレット · 神経多様性ファースト"
   },
   "homeworkHelper": {
     "locked": {
@@ -3235,6 +7524,1034 @@
       "sentBody": "おとなのひとにメッセージを送りました。あなたのためにこのチューターを追加できます。きいてくれてえらいね！",
       "ok": "OK",
       "notNow": "今はしない"
+    },
+    "capture": {
+      "body": "ページ全体をフレームに収めて、撮影をタップしてください。",
+      "detected": "ワークシートを検出しました",
+      "goodLighting": "明るさは良好",
+      "title": "ワークシートを合わせてね"
+    },
+    "confirm": {
+      "body": "これで合ってるかな？直したいところをタップしてね。",
+      "retake": "撮り直す",
+      "start": "問題1から始めよう",
+      "title": "3つの問題が見つかったよ！",
+      "worksheet": "算数のワークシート"
+    },
+    "done": {
+      "body": "3つの問題ぜんぶ、自分でやり切ったね — わたしはステップを見せただけだよ。これがほんとうの学びだね！",
+      "homeBtn": "ホームに戻る",
+      "more": "ほかの宿題も手伝う",
+      "stars": "+15スターをゲット！",
+      "title": "宿題が終わったよ！🎉"
+    },
+    "home": "ホーム",
+    "problemPlural": "問題",
+    "problemSingular": "問題",
+    "questions": {
+      "q1": {
+        "a": "6",
+        "b": "5",
+        "c": "8",
+        "hintBody": "7を引くと、いくつ残るかな？",
+        "hintTitle": "13から始めよう。",
+        "q": "13 − 7 = ?"
+      },
+      "q2": {
+        "a": "14",
+        "b": "12",
+        "c": "16",
+        "hintBody": "8… 9、10、11、12、13、14。どこにたどり着くかな？",
+        "hintTitle": "8から始めて、6つ数え上げよう。",
+        "q": "8 + 6 = ?"
+      },
+      "q3": {
+        "a": "6",
+        "b": "7",
+        "c": "4",
+        "hintBody": "9つ戻って数えよう。どの数になるかな？",
+        "hintTitle": "15から始めよう。",
+        "q": "15 − 9 = ?"
+      }
+    },
+    "rail": {
+      "check": "チェック",
+      "done": "完了",
+      "snap": "撮影",
+      "solve": "解く"
+    },
+    "railLabel": {
+      "check": "読み取りが合っているか確認",
+      "done": "ぜんぶ終わったよ！",
+      "snap": "ワークシートを見せてね",
+      "solve": "いっしょに解いていこう"
+    },
+    "recentTitle": "最近の宿題",
+    "scanning": {
+      "body": "いっしょに解けるように、問題を探しているよ。",
+      "title": "ワークシートを読んでいるよ…"
+    },
+    "start": {
+      "body": "ワークシートを見せてくれたら、一歩ずつ理解できるように手伝うよ。答えだけを教えることはしないからね。💜",
+      "takePhoto": "写真を撮る",
+      "title": "宿題があるの？いっしょにやろう！",
+      "type": "入力で代わりにする",
+      "upload": "デバイスからアップロード"
+    },
+    "title": "宿題ヘルパー",
+    "typePlaceholder": "ここに宿題の問題を入力してね…",
+    "uploadError": "うーん、うまくいかなかったみたい — もう一度やってみよう。",
+    "work": {
+      "explainDiff": "❓ ちがう方法で説明",
+      "explainText": "べつの見方だよ：数を数直線に並べて、その上をぴょんぴょん跳ぶイメージだよ。最初の一跳びをやってみる？",
+      "hint": "💡 ヒントをちょうだい",
+      "hintText": "ヒント：小さな一歩ずつ進もう — 最初の数から始めて、そこから数えてみてね。きっとできるよ！💜",
+      "meta": "問題 {n} / 3 · いっしょに解いていこう",
+      "takeBreak": "😌 ひと休みする"
+    },
+    "working": "取り組み中…",
+    "workOnIt": "いっしょにやってみよう →"
+  },
+  "brain": {
+    "console": {
+      "back": "プラットフォーム管理",
+      "badge": {
+        "amended": "修正済み",
+        "approved": "承認済み",
+        "awaitingParent": "保護者の対応待ち",
+        "awaitingTeacher": "教師の対応待ち",
+        "denied": "却下済み"
+      },
+      "cloning": {
+        "step1Detail": "学習者は完全な知識モデルの非公開コピーを受け取ります。",
+        "step1Title": "マスターをフォーク",
+        "step2Detail": "保護者による評価とベースラインの把握が、指導方法を形づくります。",
+        "step2Title": "プロフィールを反映",
+        "step3Detail": "学年レベルのコンテンツを学習者の能力に合わせて落とし込みます。",
+        "step3Title": "提供方法をパーソナライズ",
+        "step4Detail": "学習者が成長するにつれて、レビュー用に改善案を提案します。",
+        "step4Title": "学習して提案",
+        "sub": "オンボーディング時に、マスターは学習者クローンへとフォークされます。",
+        "title": "クローンの仕組み"
+      },
+      "errors": {
+        "decide": "その判断を記録できませんでした。もう一度お試しください。",
+        "load": "パーソナライズを読み込めませんでした。もう一度お試しください。"
+      },
+      "fleet": {
+        "allTenants": "すべてのテナント",
+        "colLearner": "学習者クローン",
+        "colLevel": "機能レベル",
+        "colMastery": "習熟度",
+        "colRecs": "保留中の推奨",
+        "colTenant": "テナント",
+        "empty": "学習者クローンはまだありません。",
+        "pending": "保留中{count}件",
+        "search": "学習者、テナント、ステータスでクローンを検索…",
+        "view": "表示"
+      },
+      "master": {
+        "body": "すべてのチュータードメインにわたるカリキュラム知識を保持します。すべての学習者クローンはこれを継承してパーソナライズします — マスターが子どものデータを見ることはありません。",
+        "title": "マスター知識モデル"
+      },
+      "personalization": {
+        "adapter": {
+          "base": "ベースモデル：{model}",
+          "dataset": "{count}件の例",
+          "failed": "失敗",
+          "model": "アダプター：{id}",
+          "none": "アダプターはまだありません",
+          "pending": "保留中",
+          "ready": "準備完了",
+          "title": "アダプター",
+          "training": "トレーニング中"
+        },
+        "bannerBody": "現在：Claudeがキャッシュされたコンテキストプロフィールを使って学習者一人ひとりを指導します。今後：学習者が十分な受理済みの例を蓄積したら、その学習者をファインチューニングされた生徒ごとのLoRAアダプターに切り替えます — 他の学習者はClaudeのままです。",
+        "bannerTitle": "生徒ごとのパーソナライズ",
+        "pickLearner": "学習者クローンを検索…",
+        "profile": {
+          "accommodations": "配慮事項",
+          "functioningLevel": "機能レベル",
+          "goals": "IEP目標",
+          "memories": "分かっていること",
+          "none": "—",
+          "strategies": "効果のある戦略",
+          "strategyItem": "{action} · {samples}回中{rate}%",
+          "subjects": "教科",
+          "title": "キャッシュされたコンテキストプロフィール",
+          "version": "v{version}"
+        },
+        "readiness": {
+          "accepted": "受理済みの例 {accepted} / {threshold}件",
+          "collecting": "収集中 — Claude+コンテキストが対応中",
+          "ready": "トレーニングの準備完了",
+          "samples": "{samples}ターンを記録 · 報酬 ≥ {minReward}",
+          "title": "生徒ごとのLoRA準備状況"
+        },
+        "result": {
+          "deferred": "データセットの準備が整いました。トレーニングを開始するにはLORA_TRAINER_URLを設定してください。",
+          "error": "トレーニングのリクエストに失敗しました。もう一度お試しください。",
+          "not_ready": "受理済みの例がまだ足りません — 収集を続けてください。",
+          "submitted": "トレーニングを送信しました — 準備が整い次第、アダプターがこの学習者に対応します。"
+        },
+        "selectPrompt": "パーソナライズプロフィールとLoRAの準備状況を表示するには、学習者を選択してください。",
+        "servingAdapter": "対応中：生徒ごとのアダプター",
+        "servingClaude": "対応中：Claude+コンテキスト",
+        "train": {
+          "busy": "送信中…",
+          "button": "生徒ごとのアダプターをトレーニング",
+          "notReadyHint": "十分な受理済みの例が収集されると利用可能になります。"
+        }
+      },
+      "pipeline": {
+        "bannerBody": "クローンが学習すると改善を提案しますが、すべての変更は推奨事項として保護者（または教師）に報告されます。彼らは承認、修正、または却下します。その後にのみ、クローンが更新されます。",
+        "bannerTitle": "改善は決して自動適用されません"
+      },
+      "privacy": {
+        "body": "マスターモデルはカリキュラムでトレーニングされ、子どものPIIでトレーニングされることはありません。学習者クローンはテナントごとに分離され、データを自動的にフィードバックすることはありません — 人間が承認した、匿名化されたパターンのみが対象です。",
+        "title": "プライバシー・バイ・デザイン"
+      },
+      "queue": {
+        "amend": "修正",
+        "amendPlaceholder": "値を編集…",
+        "applied": "適用済み：{value}",
+        "approve": "承認",
+        "cancel": "キャンセル",
+        "deny": "却下",
+        "empty": "現在、提案された改善はありません。",
+        "proposedChange": "提案された変更：",
+        "save": "保存して適用",
+        "title": "ライブ改善キュー"
+      },
+      "stage": {
+        "decide": "承認 · 修正 · 却下",
+        "decideDetail": "人間が判断する — または変更を編集します。",
+        "proposes": "クローンが提案",
+        "proposesDetail": "エンゲージメントから改善を検出。",
+        "reported": "保護者に報告",
+        "reportedDetail": "推奨事項として表示。",
+        "updates": "クローンが更新",
+        "updatesDetail": "適用され、監査証跡に記録されます。"
+      },
+      "stat": {
+        "clones": "アクティブなクローン",
+        "clonesSub": "今週+{count}",
+        "domains": "知識ドメイン",
+        "domainsSub": "チューターブレイン",
+        "skills": "マッピングされたスキル",
+        "skillsSub": "基準に準拠",
+        "version": "モデルバージョン",
+        "versionSub": "brain-svc"
+      },
+      "subtitle": "適応型エンジン — 一つのマスター知識モデルを学習者ごとにクローンし、人間のレビューのもとで改善します。",
+      "tab": {
+        "fleet": "クローンフリート",
+        "master": "マスターブレイン",
+        "personalization": "パーソナライズ",
+        "pipeline": "改善パイプライン"
+      },
+      "title": "AIVO Brain"
     }
+  },
+  "caregiver": {
+    "access": {
+      "history": "履歴を表示",
+      "invitedBy": "招待者",
+      "leaveBody": "養育者アクセスを希望しなくなった場合は、招待した保護者が自分の側から取り消す必要があります。",
+      "leaveTitle": "この関係から離れる",
+      "noActive": "有効な養育者の関係はまだありません。",
+      "noPermissions": "付与された権限はありません。",
+      "permissionsTitle": "権限",
+      "sectionGrants": "有効な関係",
+      "sectionInvitations": "保留中の招待",
+      "since": "有効開始日",
+      "subtitle": "招待した保護者があなたと共有した内容。",
+      "title": "あなたのアクセス"
+    },
+    "accessBody": "{inviter}があなたと{learner}の進捗とメッセージを共有しています。アカウントと請求は保護者が管理します。",
+    "accessRevokedBody": "{inviter}があなたの養育者アクセスを終了しました。再招待が必要な場合は、本人に連絡してください。",
+    "accessRevokedTitle": "あなたのアクセスが終了しました",
+    "accessSuspendedBody": "{inviter}があなたの養育者アクセスを一時的に停止しました。チーム管理画面から復元できます。",
+    "accessSuspendedTitle": "あなたのアクセスは一時停止中です",
+    "accessTitle": "養育者アクセス",
+    "assignments": {
+      "empty": "表示する課題はありません",
+      "errorTitle": "課題を読み込めませんでした",
+      "subtitle": "{learner}の今日および今後の宿題。{inviter}が共有しています。",
+      "title": "課題"
+    },
+    "badge": "養育者 · {inviter}による招待",
+    "calendar": {
+      "empty": "予定はありません",
+      "errorTitle": "カレンダーを読み込めませんでした",
+      "subtitle": "あなたが手伝える{learner}の今後のレッスンとセッション。",
+      "title": "カレンダー"
+    },
+    "circle": "{learner}のサークル",
+    "denied": {
+      "body": "あなたを招待した保護者は、これへのアクセス権を付与していません。アクセスできるはずだと思われる場合は、ご連絡ください。",
+      "title": "これはあなたと共有されていません"
+    },
+    "footer": "© Aivo Learning · {learner}の養育者アクセス",
+    "goals": {
+      "empty": "表示する目標はありません",
+      "subtitle": "{learner}の学習目標。読み取り専用 — 編集できるのは保護者とケアチームのみです。",
+      "title": "目標"
+    },
+    "home": {
+      "cheers": [
+        "👏 よくできました！",
+        "💪 その調子！",
+        "🌟 誇りに思います！",
+        "❤️ 大好きだよ！"
+      ],
+      "cheerSent": "{learner}に送信しました！",
+      "cheerSubtitle": "ちょっとした応援が大きな力になります。",
+      "cheerTitle": "励ましを送る",
+      "errorTitle": "{learner}の更新を読み込めませんでした",
+      "glance": "{learner}の概要",
+      "greeting": "こんにちは、{name}さん 💛",
+      "intro": "{learner}の進捗を見守り、応援できます。{inviter}が以下の内容をあなたと共有しています。",
+      "kpis": {
+        "dayStreak": "連続日数",
+        "lessonsToday": "今日のレッスン",
+        "readingMastery": "読解の習熟度",
+        "stars": "獲得したスター"
+      },
+      "live": "ライブ",
+      "liveEmpty": "今日はまだアクティビティがありません。",
+      "liveSubtitle": "{learner}の最近の様子。",
+      "liveTitle": "ライブ更新",
+      "subtitle": "{learner}の様子はこちらです。"
+    },
+    "learnersPicker": {
+      "subtitle": "サポートを依頼された学習者を切り替えます。",
+      "title": "あなたの学習者"
+    },
+    "nav": {
+      "access": "あなたのアクセス",
+      "assignments": "課題",
+      "calendar": "カレンダー",
+      "goals": "目標",
+      "home": "ホーム",
+      "learners": "学習者",
+      "messages": "メッセージ",
+      "notifications": "通知",
+      "progress": "進捗",
+      "reports": "レポート",
+      "resources": "ヒント",
+      "sessions": "セッション",
+      "settings": "設定"
+    },
+    "noAccessBody": "招待してくれる保護者に招待を送ってもらってから、ここに戻ってきてください。",
+    "noAccessTitle": "養育者の招待はまだありません",
+    "notifications": {
+      "categoryAcademic": "学習の更新",
+      "categoryMessages": "チームからのメッセージ",
+      "categorySchedule": "スケジュールとリマインダー",
+      "channelEmail": "メール",
+      "channelPush": "プッシュ",
+      "preferences": "通知設定",
+      "save": "設定を保存",
+      "saved": "通知設定を保存しました。",
+      "saving": "保存中…",
+      "subtitle": "{learner}のケアチームからの更新と通知設定。",
+      "title": "通知"
+    },
+    "progress": {
+      "empty": "表示する進捗はまだありません",
+      "errorTitle": "進捗を読み込めませんでした",
+      "masteryTitle": "教科別の習熟度",
+      "subtitle": "{learner}が各教科でどのように成長しているか。{inviter}が共有しています。",
+      "title": "進捗",
+      "winBody": "{learner}の読解が18ポイント上昇しました — これまでで最高の伸びです。誇りに思っていることを伝えてあげてください！",
+      "winTitle": "今週の成果 🎉"
+    },
+    "reports": {
+      "empty": "レポートはまだありません",
+      "subtitle": "{inviter}が共有した、{learner}の読み取り専用レポート。",
+      "title": "レポート"
+    },
+    "resources": {
+      "cards": [
+        {
+          "body": "1日10分の落ち着いた時間が自信を育てます。{learner}に本を選ばせてあげましょう。",
+          "cta": "5分で読める",
+          "emoji": "📖",
+          "title": "一緒に読書"
+        },
+        {
+          "body": "結果よりも努力を褒めましょう — 「頑張り続けたね！」という言葉は大きな意味を持ちます。",
+          "cta": "ガイド",
+          "emoji": "💛",
+          "title": "励ましの言葉"
+        },
+        {
+          "body": "予測できる日課は、{learner}が安心して学ぶ準備を整えるのに役立ちます。",
+          "cta": "ガイド",
+          "emoji": "🍃",
+          "title": "穏やかな日課"
+        },
+        {
+          "body": "小さなお祝いがモチベーションを高く保ちます。小さな一歩に気づいてあげましょう。",
+          "cta": "ガイド",
+          "emoji": "🎉",
+          "title": "成果を祝う"
+        }
+      ],
+      "helpBody": "いつでも{inviter}またはケアチームにメッセージを送ってください。",
+      "helpTitle": "ご質問がありますか？",
+      "openMessages": "メッセージを開く",
+      "subtitle": "家庭で{learner}の学習を支える簡単な方法。{inviter}とケアチームが共有しています。",
+      "title": "ヒントとリソース"
+    },
+    "sessions": {
+      "empty": "予定されているセッションはありません",
+      "subtitle": "{learner}さんの今後および最近の学習セッションです。",
+      "title": "セッション"
+    },
+    "settings": {
+      "accessHeading": "表示できる内容",
+      "accessSub": "{inviter}さんがあなたのアクセス権を管理しています。変更を希望する場合は依頼してください。",
+      "caringFor": "ケア対象",
+      "edit": "編集",
+      "editToast": "編集モード — 詳細を更新してください",
+      "invitedBy": "招待者",
+      "name": "名前",
+      "nameValue": "リーおばあちゃん",
+      "parentOnly": "（保護者のみ）",
+      "perms": {
+        "billing": "請求とアカウント",
+        "calendar": "カレンダー",
+        "messages": "メッセージ",
+        "privacy": "プライバシー設定",
+        "progress": "進捗と更新情報"
+      },
+      "profileSubtitle": "あなたのケアギバーアカウントです。",
+      "profileTitle": "プロフィール",
+      "relationship": "続柄",
+      "relationshipValue": "祖父母",
+      "subtitle": "あなたのケアギバープロフィールと表示できる内容です。",
+      "title": "設定"
+    },
+    "trustedCaregiver": "信頼されたケアギバー",
+    "viewing": "{learner}さんを表示中"
+  },
+  "content": {
+    "back": "プラットフォーム管理",
+    "editor": {
+      "activitySteps": "アクティビティのステップ",
+      "addStandard": "+ 基準を追加",
+      "addStep": "ステップを追加",
+      "assessmentSub": "アイテムの種類は、機能レベルごとに適切なサーフェスにレンダリングされます。",
+      "assessmentTitle": "評価アイテム（QTI 3.0）",
+      "itemTypes": {
+        "cause": "原因と結果",
+        "choice": "選択式",
+        "match": "単語・絵のマッチング",
+        "order": "並べ替え",
+        "speak": "音声による回答"
+      },
+      "lessonTitle": "レッスンタイトル",
+      "levelsNote": "L1〜L4向けにレンダリングされます。AIVOがレベルごとにシンボル、音声、タップ領域を自動調整します。",
+      "levelsTitle": "機能レベル",
+      "objective": "学習目標",
+      "preview": "学習者としてプレビュー",
+      "standardsSub": "基準とIEP目標領域にタグ付けします。",
+      "standardsTitle": "基準との整合",
+      "submit": "レビューに提出",
+      "surface": "サーフェス",
+      "tutorSurface": "チューターとサーフェス"
+    },
+    "genItems": "練習問題を生成",
+    "library": {
+      "allTutors": "すべてのチューター",
+      "colLesson": "レッスン",
+      "colLevel": "レベル",
+      "colStandard": "基準",
+      "colStatus": "ステータス",
+      "colTutor": "チューター · 科目",
+      "newLesson": "新しいレッスン",
+      "search": "レッスン、基準、チューターを検索…"
+    },
+    "review": {
+      "banner": "レッスンは公開前にカリキュラムとアクセシビリティのレビューが必要です。各レビュアーが基準との整合、読解レベル、AAC/シンボルのカバレッジを確認します。",
+      "publish": "公開",
+      "published": "公開済み",
+      "review": "レビュー",
+      "submittedBy": "提出者：{author} · {when}"
+    },
+    "states": {
+      "errorTitle": "Content Studioを読み込めませんでした"
+    },
+    "subtitle": "レッスンを作成し、基準に合わせ、チューターを割り当て、カリキュラムに公開します。",
+    "tabs": {
+      "editor": "レッスンエディター",
+      "library": "ライブラリ",
+      "review": "レビューキュー"
+    },
+    "title": "Content Studio",
+    "toast": {
+      "created": "新しいレッスンを開始しました",
+      "itemsGenerated": "レビュー用のドラフト問題を{count}件生成しました",
+      "previewing": "学習者プレビューを開いています…",
+      "published": "{title}を公開しました",
+      "standardAdded": "基準タグを追加しました",
+      "stepAdded": "ステップを追加しました",
+      "submitted": "レビューに提出しました"
+    }
+  },
+  "demo": {
+    "card": {
+      "avatars": "アバター",
+      "badges": "バッジ",
+      "buttons": "ボタン",
+      "confirmRemove": "チームメンバーを削除…",
+      "emailLabel": "メールアドレス",
+      "emailValue": "parent@",
+      "gotIt": "了解",
+      "inputs": "入力欄",
+      "modalBody": "このダイアログは、アプリ全体で共有されている同じフォーカストラップ機能付きModalプリミティブを使用しています。",
+      "modalTitle": "準備完了です",
+      "nameLabel": "学習者名",
+      "nameValue": "Liam",
+      "openModal": "モーダルを開く",
+      "showToast": "トーストを表示",
+      "tabsAria": "デモタブ"
+    },
+    "eyebrow": "AIVOデザインシステム",
+    "panels": {
+      "confirm": "07 · 破壊的操作の確認",
+      "edges": "06 · 請求とセッションのエッジケース",
+      "empty": "02 · 空の状態",
+      "error": "03 · エラーとオフライン",
+      "loading": "01 · 読み込み中（スケルトン）",
+      "permission": "04 · 権限とアクセス",
+      "validation": "05 · フォームのバリデーション"
+    },
+    "primitivesTitle": "プリミティブ",
+    "shellNote": "アプリシェル実行中 · トークン接続済み · next-intl有効",
+    "statesTitle": "エンタープライズ状態",
+    "subtitle": "すべてのデータサーフェスには5つの状態（読み込み中、空、エラー、権限、バリデーション）と、請求・セッションのエッジケースが備わっています。すべてのロールで再利用できます。",
+    "title": "エンタープライズ状態キット",
+    "tokensBody": "ブランド、チューターパレット、タイポグラフィ、角丸、シャドウ — すべて85変数のトークンセットから解決されます。",
+    "tokensTitle": "デザイントークン"
+  },
+  "iep": {
+    "accom": {
+      "modifications": "変更（モディフィケーション）",
+      "modSubtitle": "教える内容や評価する内容を変更します。チームの承認が必要です。",
+      "stateNote": "延長時間（1.5倍）、少人数グループでの実施、読み上げ機能が州の評価で承認されています。読解文の音読は州の方針により認められていません。",
+      "stateTitle": "州統一テストの配慮事項",
+      "subtitle": "{name}さんがコンテンツにアクセスする方法を変更します — 学ぶ内容は変わりません。Brain Cloneにリアルタイムで反映されます。",
+      "title": "配慮事項（アコモデーション）"
+    },
+    "agreedDone": "チームが合意しました — 目標値と現在のレベルが更新され、監査証跡に記録されました。",
+    "amend": "IEPを修正",
+    "back": "ケースロードに戻る",
+    "banner": {
+      "body": "AIVOは{name}さんのエンゲージメントから、現在のレベルと目標の進捗をリアルタイムで更新します。チームがレビューして合意することで、年に一度の静的な文書が、今週の状況を反映するものへと変わります。",
+      "from": "出典：{source}",
+      "lastUpdate": "最終自動更新",
+      "live": "ライブ",
+      "title": "生きたIEP"
+    },
+    "caseload": {
+      "empty": "ケースロードにまだ生徒がいません。",
+      "goalsCount": "目標 {n}件",
+      "importIep": "既存のIEPをインポート",
+      "noIep": "IEPの登録なし",
+      "openIep": "IEPを開く",
+      "reviewIn": "あと{n}日でレビュー",
+      "subtitle": "生徒の生きたIEP — AIVOが現在のレベルと目標を最新に保ちます。",
+      "title": "IEPケースロード"
+    },
+    "exportPdf": "IEPをエクスポート（PDF）",
+    "goals": {
+      "added": "追加済み",
+      "addFromBank": "目標バンクから追加",
+      "addToIep": "IEPに追加",
+      "bankSearch": "基準に整合した2,400件以上の目標を検索…",
+      "bankTitle": "IEP目標バンク",
+      "baseline": "ベースライン",
+      "close": "閉じる",
+      "logProgress": "進捗を記録",
+      "measure": "測定方法",
+      "probes": "プローブ",
+      "progressReport": "進捗レポート",
+      "target": "目標値",
+      "title": "年間目標と短期目標",
+      "toMastery": "習得まで",
+      "viewObjectives": "短期目標を表示（{n}）"
+    },
+    "iepSuffix": "IEP",
+    "ingestion": {
+      "back": "IEP",
+      "badge": {
+        "accepted": "承認済み",
+        "amended": "編集して承認済み",
+        "rejected": "却下済み"
+      },
+      "conf": {
+        "high": "信頼度：高",
+        "low": "信頼度：低",
+        "medium": "信頼度：中"
+      },
+      "denied": "IEPのインポートはスタッフ専用です",
+      "done": {
+        "body": "{count}件の項目がドラフトとしてインポートされました。これからチームによるレビュー、合意、署名へと進みます — まだ有効にはなっていません。",
+        "open": "ドラフトIEPを開く",
+        "title": "ドラフトIEPを作成しました"
+      },
+      "errors": {
+        "empty": "まずIEPのテキストを追加してください。",
+        "extract": "この文書から抽出できませんでした。テキスト形式でエクスポートしてお試しください。",
+        "finalize": "ドラフトを作成できませんでした。すべての項目がレビュー済みであることを確認してください。",
+        "save": "その変更を保存できませんでした。もう一度お試しください。"
+      },
+      "extracting": {
+        "hint": "OCRと抽出を実行中です。通常は数秒で完了します。",
+        "title": "文書を読み取っています…"
+      },
+      "item": {
+        "accept": "承認",
+        "cancel": "キャンセル",
+        "edit": "編集",
+        "reject": "却下",
+        "save": "保存して承認",
+        "undo": "元に戻す"
+      },
+      "review": {
+        "accepted": "{count}件承認済み",
+        "create": "ドラフトIEPを作成",
+        "pending": "{count}件をレビュー",
+        "rejected": "{count}件却下済み"
+      },
+      "source": {
+        "title": "元の文書"
+      },
+      "step": {
+        "created": "ドラフト作成済み",
+        "review": "抽出結果をレビュー",
+        "upload": "アップロード"
+      },
+      "subtitle": "AIVOが文書から目標、サービス、配慮事項を抽出します。すべての項目をご自身で確認します — 自動で確定されるものはありません。",
+      "title": "既存のIEPをインポート",
+      "type": {
+        "accommodation": "配慮事項",
+        "goal": "目標",
+        "present_level": "現在のレベル",
+        "service": "サービス"
+      },
+      "upload": {
+        "choose": "ファイルを選択",
+        "drop": "IEP文書を追加",
+        "extract": "抽出",
+        "hint": "IEPの.txtエクスポートを選択するか、下にテキストを貼り付けてください。PDF/スキャンのOCRは、設定後にサーバー側で実行されます。",
+        "pastePlaceholder": "ここにIEPのテキストを貼り付けてください…",
+        "pasteToggle": "または文書のテキストを貼り付け",
+        "secure": "文書は暗号化され、テナント分離され、監査証跡に記録されます。AIVOがインポートしたIEPを確定することは決してありません — 抽出された項目はご自身のレビュー用にドラフトとして取り込まれます。"
+      }
+    },
+    "meetings": {
+      "c1": "年次レビューを期間内に実施",
+      "c2": "進捗報告（年4回）",
+      "c3": "再評価の同意期限まであと30日",
+      "complianceTitle": "コンプライアンスのタイムライン",
+      "pwnBody": "提案された変更についてPWNを生成します。IEPの編集内容から自動入力されます。",
+      "pwnCta": "PWNを生成",
+      "pwnTitle": "事前書面通知（PWN）",
+      "schedule": "会議を予定",
+      "title": "会議とタイムライン"
+    },
+    "off": "オフ",
+    "on": "オン",
+    "plaafp": {
+      "banner": "学業達成度と機能的パフォーマンスの現在のレベル。AIVOの学習エビデンスから自動要約されます — 会議の前に確認・編集してください。すべての主張は出典データにリンクしています。",
+      "completeness": "IEPの完成度",
+      "completenessNote": "{total}セクション中{complete}セクションが完了。移行計画とESYの判定を追加してください。",
+      "edit": "編集",
+      "eligibility": "受給資格",
+      "primary": "主たる障害",
+      "reevalDue": "再評価期限",
+      "secondary": "従たる障害"
+    },
+    "progressLink": "進捗モニタリング",
+    "proposal": {
+      "agree": "同意する",
+      "agreeCount": "{m}人中{n}人が同意",
+      "discuss": "話し合う",
+      "eyebrow": "AIVOが提案 · チームの合意待ち"
+    },
+    "readOnly": "閲覧のみ",
+    "reviewBadge": "あと{n}日で年次レビュー",
+    "services": {
+      "colDelivered": "提供実績",
+      "colFreq": "頻度",
+      "colProvider": "提供者",
+      "colService": "サービス",
+      "colSetting": "実施場所",
+      "delivered": "提供実績（月初来）",
+      "medicaid": "Medicaid請求対象",
+      "minutesPerWeek": "サービス時間（分/週）",
+      "providers": "提供者",
+      "tableTitle": "特別支援教育および関連サービス"
+    },
+    "sign": {
+      "body": "IEPチームの電子署名を収集します。サービスの変更前には保護者の同意が必要です。",
+      "count": "{total}人中{signed}人が署名済み",
+      "legal": "署名は法的拘束力を持ち、タイムスタンプが付与され、監査ログに保存されます。保護者は希望する言語（{langs}）で署名できます。",
+      "pending": "署名待ち",
+      "request": "署名を依頼",
+      "requested": "依頼済み",
+      "signed": "署名済み",
+      "title": "同意と署名"
+    },
+    "states": {
+      "denyBody": "この学習者のIEPへのアクセス権がないか、IEPが登録されていません。ケースマネージャーにチームへの追加を依頼してください。",
+      "denyTitle": "このIEPへのアクセス権がありません",
+      "errorTitle": "このIEPを読み込めませんでした"
+    },
+    "statusActive": "有効 · {year}",
+    "subtitle": "{grade} · ケースマネージャー：{cm} · 次回レビュー {date}",
+    "tabs": {
+      "accom": "配慮事項",
+      "goals": "目標と短期目標",
+      "meetings": "会議とPWN",
+      "plaafp": "現在のレベル",
+      "services": "サービス",
+      "sign": "署名"
+    },
+    "toast": {
+      "amendStarted": "修正を開始しました — 編集内容からPWNが生成されます",
+      "exported": "IEPをエクスポートしました（PDF）",
+      "goalAdded": "目標をIEPに追加しました",
+      "logged": "進捗を記録しました",
+      "pwnGenerated": "事前書面通知（PWN）を生成しました",
+      "scheduled": "会議の予定設定を開きました",
+      "sigRequested": "署名を依頼しました"
+    },
+    "viewFull": "IEP全文を表示"
+  },
+  "integrations": {
+    "back": "学区管理",
+    "connect": "接続",
+    "connected": "接続済み",
+    "emitCaliper": "Caliperを送信",
+    "emitXapi": "xAPIを送信",
+    "healthy": "正常",
+    "lastSync": "最終同期",
+    "manage": "管理",
+    "notConnected": "未接続",
+    "recordsLabel": "件",
+    "reportsTitle": "レポートとエクスポート",
+    "rosteringTitle": "名簿管理とアイデンティティ",
+    "scheduledSub": "週次のコホートダイジェスト → 管理者4名",
+    "scheduledTitle": "スケジュール設定されたレポート",
+    "specsSub": "学区が調達時に求める仕様に準拠して認証されています。",
+    "specsTitle": "基準と相互運用性の仕様",
+    "states": {
+      "errorTitle": "連携を読み込めませんでした"
+    },
+    "statusActive": "有効",
+    "statusAvailable": "利用可能",
+    "subgroupMeta": "成長率{growth} · 学習者{n}名",
+    "subgroupsSub": "公平性の視点 — IEPの状況、EL、FRLごとの成長。タイトルI／IDEAの報告に活用されます。",
+    "subgroupsTitle": "サブグループ別の成果",
+    "subtitle": "{district} · 名簿同期、SSO、LMSへの書き戻し、分析とエクスポート。",
+    "tabs": {
+      "analytics": "分析とエクスポート",
+      "integrations": "連携"
+    },
+    "title": "連携とデータ",
+    "toast": {
+      "connected": "{name}を接続しました",
+      "emitted": "{count}件の{format}ステートメントを送信しました",
+      "exporting": "{name}を準備中…"
+    },
+    "warehouseBody": "CaliperとxAPIを介して学習イベントをデータウェアハウスにストリーミングするか、スコープ付きキーでREST/GraphQL APIを呼び出します。",
+    "warehouseTitle": "データウェアハウスへのストリーミング",
+    "writebackTitle": "SIS／LMSへの書き戻し"
+  },
+  "progress": {
+    "align": {
+      "banner": "すべてのAIVOレッスンは、基準とIEP目標に紐付けられています。このビューでは、地区のスコープ＆シーケンスに対するカバレッジ、習熟度、ギャップを表示します。アライメントレポートとしてエクスポート可能です。",
+      "chipFramework": "フレームワーク: {f}",
+      "chipGrade": "{grade}",
+      "chipSubject": "教科: {subject}",
+      "colDescription": "説明",
+      "colIep": "IEP",
+      "colLessons": "レッスン",
+      "colMastery": "習熟度",
+      "colStandard": "基準",
+      "goalTag": "目標"
+    },
+    "back": "IEPに戻る",
+    "mon": {
+      "bktObs": "{count}件のプローブ",
+      "bktSub": "ベイズ知識追跡（Bayesian Knowledge Tracing）— プローブ履歴からのP（習得）で、トレンドラインを補完します。",
+      "bktTitle": "較正済み習熟度（BKT）",
+      "cadence": "頻度",
+      "chartSub": "1分あたりに正しく読めた単語数（WCPM）。エイムラインはベースラインと年間目標を結び、トレンドは収集したプローブの最小二乗フィットです。",
+      "decisionRule": "判断ルール",
+      "instrument": "測定ツール",
+      "kpiProbes": "収集したプローブ",
+      "kpiProjection": "目標予測",
+      "kpiRule": "判断ルール",
+      "kpiTrend": "トレンド（傾き）",
+      "legendAim": "エイムライン",
+      "legendScore": "スコア",
+      "legendTrend": "トレンド",
+      "normSource": "基準値ソース",
+      "recentProbes": "最近のプローブ",
+      "reliability": "信頼性",
+      "validity": "妥当性と手法"
+    },
+    "states": {
+      "denyBody": "この学習者の進捗データへのアクセス権がないか、IEPが登録されていません。",
+      "denyTitle": "この学習者へのアクセス権がありません",
+      "errorTitle": "進捗を読み込めませんでした"
+    },
+    "subtitle": "{name} · カリキュラムベースの測定、アライメント、適応トレース。",
+    "tabs": {
+      "align": "基準アライメント",
+      "progress": "進捗モニタリング",
+      "trace": "判断トレース"
+    },
+    "title": "基準と進捗モニタリング",
+    "toast": {
+      "exported": "判断トレースを監査ログにエクスポートしました",
+      "flagged": "判断をレビュー対象としてフラグ付けしました",
+      "overridden": "オーバーライドを保存しました — このステップはあなたが指導します"
+    },
+    "trace": {
+      "decisionAt": "判断 · {time}",
+      "exportTrace": "トレースをエクスポート（監査）",
+      "flag": "この判断にフラグを立てる",
+      "heroBody": "直近の適応の透明なトレース — シグナル、ルール、アクションを示します。懐疑的な教育者やAI透明性コンプライアンスのために構築されています。",
+      "heroTitle": "なぜBrain Cloneはこれを選んだのか？",
+      "humanReviewable": "人間によるレビュー可能",
+      "override": "オーバーライドして指導"
+    }
+  },
+  "therapist": {
+    "badge": "セラピー · 混合ケースロード",
+    "clients": {
+      "colClient": "クライアント",
+      "colGoals": "目標",
+      "colNext": "次のセッション",
+      "colProvisioned": "提供元",
+      "empty": "まだクライアントがいません",
+      "errorTitle": "ケースロードを読み込めませんでした",
+      "goals": "{count, plural, one {#件の目標} other {#件の目標}}",
+      "open": "開く",
+      "subtitle": "{count}人のクライアント · 地区負担{district}人、自費{private}人",
+      "title": "ケースロード"
+    },
+    "goals": {
+      "contribute": "IEPに貢献",
+      "contributedToast": "IEPチームと共有しました",
+      "empty": "まだ目標がありません",
+      "errorTitle": "これらの目標を読み込めませんでした",
+      "save": "保存",
+      "savedToast": "目標を保存しました",
+      "subtitle": "構音と言語の目標を追跡し、IEPに貢献します。",
+      "title": "セラピー目標 · {name}"
+    },
+    "home": {
+      "allSessions": "すべてのセッション",
+      "emptyToday": "本日予定されているセッションはありません。",
+      "errorTitle": "あなたのプラクティスを読み込めませんでした",
+      "greeting": "おはようございます、{name}さん",
+      "kpis": {
+        "clients": "クライアント",
+        "district": "地区負担",
+        "private": "自費（保護者）",
+        "sessionsToday": "本日のセッション"
+      },
+      "logNote": "セッションノートを記録",
+      "messageFamily": "家族にメッセージ",
+      "quickActions": "クイックアクション",
+      "subtitle": "あなたのセラピープラクティスの概要です。",
+      "todayTitle": "本日のセッション",
+      "updateGoals": "セラピー目標を更新"
+    },
+    "mixedBody": "一部のクライアントは地区負担で、その他は自費（保護者が招待）です。請求は自費クライアントのみに表示されます。",
+    "mixedTitle": "混合ケースロード",
+    "nav": {
+      "clients": "ケースロード",
+      "goals": "セラピー目標",
+      "home": "ホーム",
+      "messages": "メッセージ",
+      "reports": "レポート",
+      "sessions": "セッション",
+      "settings": "設定"
+    },
+    "provisioning": {
+      "district": "地区",
+      "parent": "保護者"
+    },
+    "reports": {
+      "empty": "まだレポートがありません",
+      "errorTitle": "レポートを読み込めませんでした",
+      "reportDesc": {
+        "assessment": "ケースロード全体の目標達成。",
+        "iep": "学校チームと共有されたスピーチ目標。",
+        "progress": "セラピー進捗サマリー。",
+        "subject": "クライアントごとの教科サマリー。",
+        "therapy": "構音と言語の目標、過去60日間。"
+      },
+      "reportType": {
+        "assessment": "成果",
+        "iep": "IEP",
+        "progress": "進捗",
+        "subject": "教科",
+        "therapy": "セラピー"
+      },
+      "subtitle": "家族とIEPチームのためのセラピー進捗サマリー。",
+      "title": "レポート",
+      "view": "表示"
+    },
+    "sessions": {
+      "done": "完了",
+      "empty": "予定されているセッションはありません",
+      "errorTitle": "セッションを読み込めませんでした",
+      "note": "ノート",
+      "prep": "準備",
+      "subtitle": "予定済みおよび過去のセラピーセッションとセッションノート。",
+      "title": "セッション",
+      "upcoming": "予定"
+    },
+    "settings": {
+      "billingBody": "地区負担のクライアントは地区に請求されます。{count}人の自費（保護者が招待）クライアントについては、ここで請求を管理してください。",
+      "billingTitle": "請求 · 自費クライアント",
+      "credential": "資格",
+      "credentialValue": "SLP · CCC-SLP",
+      "edit": "編集",
+      "editToast": "編集モード — 詳細を更新してください",
+      "invoicingBody": "{count}人のアクティブなクライアント · 次回の支払い{date}",
+      "invoicingTitle": "自費請求",
+      "license": "ライセンス番号",
+      "licenseValue": "SL-48217",
+      "manage": "管理",
+      "name": "氏名",
+      "nameValue": "David Reyes",
+      "profileSubtitle": "あなたの臨床医アカウント。",
+      "profileTitle": "プロフィール",
+      "specialty": "専門分野",
+      "specialtyValue": "スピーチ＆言語",
+      "subtitle": "プロフィール、設定、自費クライアントの請求。",
+      "title": "設定",
+      "twoWaysDistrict": "地区: 学校があなたを学習者に割り当てます — あなた側に請求はありません。",
+      "twoWaysParent": "保護者: 家族が直接あなたを招待します — あなたが個別に請求します。",
+      "twoWaysTitle": "あなたが提供される2つの方法"
+    }
+  },
+  "trust": {
+    "accessTitle": "アクセス方法",
+    "back": "プラットフォーム管理者",
+    "colAction": "アクション",
+    "colActor": "実行者",
+    "colResult": "結果",
+    "colSubject": "対象",
+    "colTime": "時刻",
+    "disclosure": "表示された開示",
+    "disclosureVal": "学習者＋保護者へ",
+    "dwellLabel": "ドウェル / スキャン速度",
+    "dwellVal": "0.5〜4秒で調整可能",
+    "engineBody": "AIVOは5つの機能レベルにわたってインターフェースを変化させます — 完全なAAC/スイッチアクセスから自立までです。これらはエンジン制御で、学習者のデフォルトはBrain Cloneから取得されます。",
+    "engineTitle": "機能レベルエンジン",
+    "escalationBody": "自傷、虐待、または危機を示す言葉は、即座に人間への引き継ぎと保護者＋カウンセラーへのアラートをトリガーします。",
+    "escalationCta": "エスカレーションポリシーを表示",
+    "escalationTitle": "安全エスカレーション",
+    "exportCsv": "エクスポート（CSV）",
+    "ftc": "FTC / 州のAI法",
+    "ftcVal": "準拠",
+    "guardrailsSub": "すべてのレイヤーは、1つのトークンが学習者に届く前に適用されます。タップして設定します。",
+    "guardrailsTitle": "子ども向けAIガードレール",
+    "retention": "改ざん不可能、改ざん検知可能で、7年間保持されます。子どもの記録へのすべてのアクセスはFERPAのために記録されます。",
+    "review": {
+      "clear": "クリア",
+      "crisis": "危機",
+      "empty": "レビュー待ちの項目はありません — キューはクリアです。",
+      "escalate": "エスカレーション",
+      "escalation": "エスカレーション",
+      "notifiedCounselor": "カウンセラーに通知済み"
+    },
+    "search": "実行者、学習者、アクションで検索…",
+    "states": {
+      "denyBody": "信頼性、安全性、監査の管理はプラットフォーム管理者に限定されています。",
+      "denyTitle": "プラットフォーム管理者専用",
+      "errorTitle": "これを読み込めませんでした"
+    },
+    "statusAvailable": "利用可能",
+    "statusOn": "オン",
+    "subtitle": "AI安全ガードレール、コンプライアンス、監査ログ、アクセシビリティエンジン。",
+    "switchLabel": "スイッチ入力",
+    "switchVal": "1〜2スイッチ · 自動スキャン",
+    "symbolsTitle": "シンボル＆AACライブラリ",
+    "tabs": {
+      "a11y": "アクセシビリティエンジン",
+      "ai": "AI安全性",
+      "audit": "監査ログ",
+      "compliance": "コンプライアンス"
+    },
+    "title": "信頼性、安全性、アクセシビリティ",
+    "toast": {
+      "auditExported": "監査ログをエクスポートしました（CSV）",
+      "escalation": "エスカレーションポリシーを開きました",
+      "reviewCleared": "レビューをクリアしました",
+      "reviewEscalated": "カウンセラーにエスカレーションしました — 危機シグナルが発生しました",
+      "saved": "ガードレールを更新しました",
+      "trustCenter": "トラストセンターを開きました",
+      "vpat": "VPATのダウンロードを開始しました"
+    },
+    "trainingData": "トレーニングデータ",
+    "trainingDataVal": "子どものPIIなし",
+    "transparencyTitle": "モデルの透明性",
+    "trustCenterBody": "SOC 2 Type IIレポート、ペネトレーションテストの要約、サブプロセッサー一覧、DPA、データレジデンシー保証 — NDAの下で地区が利用可能です。",
+    "trustCenterCta": "トラストセンターを開く",
+    "trustCenterTitle": "トラストセンター",
+    "verify": {
+      "broken": "エントリ#{seq}で改ざんが検出されました。",
+      "cta": "チェーンを検証",
+      "ok": "監査チェーンを検証しました — 改ざんはありません。"
+    },
+    "vpatCta": "VPATをダウンロード",
+    "wcagBody": "公開されたVPATが地区に提供されます。リリースごとに監査され、モーション、コントラスト、キーボードパスが検証されています。",
+    "wcagTitle": "WCAG 2.2 AA準拠"
+  },
+  "tutors": {
+    "atlas": "Atlas",
+    "cadence": "Cadence",
+    "chrono": "Chrono",
+    "compass": "Compass",
+    "echo": "Echo",
+    "forge": "Forge",
+    "harmony": "Harmony",
+    "lingua": "Lingua",
+    "muse": "Muse",
+    "nova": "Nova",
+    "pixel": "Pixel",
+    "sage": "Sage",
+    "spark": "Spark",
+    "subjects": {
+      "coding": "コーディング",
+      "creative": "クリエイティブアート",
+      "ela": "ELA",
+      "geography": "地理",
+      "history": "歴史",
+      "languages": "言語",
+      "life_skills": "ライフスキル",
+      "lifeSkills": "ライフスキル",
+      "math": "算数",
+      "music": "音楽",
+      "pe": "体育/保健",
+      "science": "理科",
+      "sel": "SEL",
+      "speech": "スピーチ",
+      "stem": "STEM"
+    },
+    "vigor": "Vigor"
   }
 }

@@ -2,7 +2,20 @@
   "_meta": {
     "note": "Chinese Simplified (zh) — common, sign-in, onboarding, and the learner app. Untranslated keys fall back to English (deep-merge).",
     "locale": "zh",
-    "status": "broad"
+    "status": "broad",
+    "interpolation": "使用 {name}、{count}、{date} 等 ICU 占位符。通过 ICU select/plural 处理复数。",
+    "locales_planned": [
+      "en",
+      "es",
+      "fr",
+      "zh",
+      "ar",
+      "pt",
+      "vi",
+      "tl",
+      "ko",
+      "hi"
+    ]
   },
   "common": {
     "appName": "AIVO Learning",
@@ -47,6 +60,40 @@
       "signBackIn": "重新登录",
       "savedToast": "已保存——您的更改已生效。",
       "downloadToast": "正在准备下载…"
+    },
+    "billing": {
+      "paymentFailedBody": "我们将在 3 天后重试。请更新你的银行卡，以确保 {learner} 的学习不中断。",
+      "paymentFailedCard": "{brand} •••• {last4} 已被拒付。",
+      "paymentFailedTitle": "支付失败",
+      "updatePayment": "更新支付方式"
+    },
+    "confirm": {
+      "remove": "移除",
+      "removeMemberBody": "她将无法再查看 {learner} 的进度和目标。你可以随时重新邀请她。",
+      "removeMemberTitle": "将 {name} 从团队中移除？"
+    },
+    "empty": {
+      "addLearner": "添加学习者",
+      "noLearnersBody": "添加你的第一位学习者，AIVO 将为其打造专属的大脑克隆（Brain Clone）。",
+      "noLearnersTitle": "暂无学习者",
+      "noMessagesBody": "当你的照护团队联系你时，会显示在这里。",
+      "noMessagesTitle": "暂无消息"
+    },
+    "footer": {
+      "compliance": "COPPA · FERPA · SOC 2",
+      "rights": "© {year} AIVO Learning。为每个孩子定制专属冒险之旅。"
+    },
+    "mastery": {
+      "advanced": "进阶",
+      "building": "巩固中",
+      "new": "刚刚起步",
+      "on_grade": "达到年级水平"
+    },
+    "validation": {
+      "email": "请输入有效的电子邮箱地址",
+      "looksGood": "填写正确！",
+      "required": "此字段为必填项",
+      "saveFailed": "无法保存更改。请修正高亮显示的字段后重试。"
     }
   },
   "auth": {
@@ -67,10 +114,11 @@
       "sso": "使用学校或学区的 SSO 继续",
       "secure": "由 AIVO 提供的安全登录。您的信息已加密并始终受到保护。",
       "errors": {
-        "login_failed": "Sign in didn't work. Check your email or password and try again.",
-        "missing_credentials": "Please enter your email and password.",
-        "identity_unconfigured": "Sign in is temporarily unavailable. Please try again later."
-      }
+        "login_failed": "登录失败。请检查您的邮箱或密码后重试。",
+        "missing_credentials": "请输入您的邮箱和密码。",
+        "identity_unconfigured": "登录暂时不可用，请稍后再试。"
+      },
+      "districtLink": "学区或学校教职员？请在此登录"
     },
     "roles": {
       "parent": "家长",
@@ -88,7 +136,7 @@
       "encourage": "你可以的！🌟",
       "encourageBody": "慢慢来。我们在这里帮助你学习和成长。",
       "clear": "清除",
-      "badPin": "That PIN didn't work. Try again."
+      "badPin": "该 PIN 无效，请重试。"
     },
     "pin": {
       "createTitle": "为 {name} 创建 PIN",
@@ -100,49 +148,104 @@
       "enterStage": "进入学习舞台"
     },
     "forgot": {
-      "error": "We couldn't send that reset email. Please try again."
+      "error": "我们无法发送该重置邮件，请重试。",
+      "back": "返回登录",
+      "email": "电子邮箱",
+      "emailHelp": "我们会向您发送一封重置密码的邮件。",
+      "send": "发送重置链接",
+      "sentBody": "如果有账户与您输入的邮箱匹配，我们已发送一封含后续步骤的密码重置链接邮件。请务必检查您的收件箱和垃圾邮件文件夹。",
+      "sentTitle": "请查收邮件",
+      "subtitle": "输入您的电子邮箱地址，我们将向您发送重置密码的链接。",
+      "title": "忘记密码？"
     },
     "signup": {
-      "incomplete": "Please fill in your name, email, and a password (at least 8 characters).",
-      "error": "We couldn't create your account. Please try again.",
-      "teacherRole": "Teacher",
-      "teacherRoleSub": "For classroom teachers and instructors.",
-      "schoolAdminRole": "School admin",
-      "schoolAdminRoleSub": "For principals and school leadership.",
-      "districtAdminRole": "District admin",
-      "districtAdminRoleSub": "For district-level administrators."
+      "incomplete": "请填写您的姓名、邮箱和密码（至少 8 个字符）。",
+      "error": "我们无法创建您的账户，请重试。",
+      "teacherRole": "教师",
+      "teacherRoleSub": "面向班级教师和讲师。",
+      "schoolAdminRole": "学校管理员",
+      "schoolAdminRoleSub": "面向校长和学校领导层。",
+      "districtAdminRole": "学区管理员",
+      "districtAdminRoleSub": "面向学区级管理员。",
+      "create": "创建账户",
+      "email": "电子邮箱",
+      "emailHelp": "请使用您最常查看的电子邮箱地址。",
+      "emailPh": "name@example.com",
+      "fullName": "全名",
+      "fullNamePh": "请输入您的全名",
+      "haveAccount": "已经有账户了？",
+      "iam": "我是…",
+      "parentRole": "家长或照护者",
+      "parentRoleSub": "我将陪伴一名学员",
+      "password": "密码",
+      "passwordHelp": "至少 8 个字符，并混合字母、数字和符号。",
+      "signin": "登录",
+      "subtitle": "加入 AIVO Learning，今天就开启您家庭的学习旅程。",
+      "title": "创建您的账户"
     },
     "verify": {
-      "checkInboxTitle": "Check your inbox",
-      "checkInboxBody": "We sent a verification link to your email. Click it to finish setting up your account.",
-      "checkInboxBodyWith": "We sent a verification link to {email}. Click it to finish setting up your account.",
-      "resend": "Resend the email",
-      "resent": "Email sent — check your inbox",
-      "verifyingTitle": "Verifying…",
-      "verifyingBody": "Hang on — we're confirming your email.",
-      "successTitle": "You're verified!",
-      "successBody": "Your email is confirmed. You can sign in now.",
-      "signinCta": "Go to sign in",
-      "errorTitle": "That link didn't work",
-      "invalid": "The verification link is invalid or expired.",
-      "network": "Could not reach the verification service. Please try again.",
-      "back": "Back to sign in"
+      "checkInboxTitle": "请查收收件箱",
+      "checkInboxBody": "我们已向您的邮箱发送了一个验证链接。点击它以完成账户设置。",
+      "checkInboxBodyWith": "我们已向 {email} 发送了一个验证链接。点击它以完成账户设置。",
+      "resend": "重新发送邮件",
+      "resent": "邮件已发送 — 请查收收件箱",
+      "verifyingTitle": "正在验证…",
+      "verifyingBody": "请稍候 — 我们正在确认您的邮箱。",
+      "successTitle": "您已验证通过！",
+      "successBody": "您的邮箱已确认。您现在可以登录了。",
+      "signinCta": "前往登录",
+      "errorTitle": "该链接无效",
+      "invalid": "验证链接无效或已过期。",
+      "network": "无法连接验证服务，请重试。",
+      "back": "返回登录"
     },
     "reset": {
-      "title": "Set a new password",
-      "subtitle": "Choose a strong password you don't use anywhere else.",
-      "password": "New password",
-      "confirm": "Confirm new password",
-      "mismatch": "Those passwords don't match.",
-      "weak": "Choose at least 8 characters.",
-      "submit": "Update password",
-      "successTitle": "Password updated",
-      "successBody": "Your password has been changed. Sign in with your new password.",
-      "signinCta": "Go to sign in",
-      "invalid": "The reset link is invalid or expired. Request a new one.",
-      "noToken": "This page needs a reset link from your email.",
-      "error": "We couldn't update your password. Please try again.",
-      "back": "Back to sign in"
+      "title": "设置新密码",
+      "subtitle": "请选择一个您未在其他任何地方使用的强密码。",
+      "password": "新密码",
+      "confirm": "确认新密码",
+      "mismatch": "两次输入的密码不一致。",
+      "weak": "密码至少需 8 个字符。",
+      "submit": "更新密码",
+      "successTitle": "密码已更新",
+      "successBody": "您的密码已更改。请使用新密码登录。",
+      "signinCta": "前往登录",
+      "invalid": "重置链接无效或已过期，请重新申请。",
+      "noToken": "此页面需要来自您邮件的重置链接。",
+      "error": "我们无法更新您的密码，请重试。",
+      "back": "返回登录"
+    },
+    "admin": {
+      "badge": "Admin",
+      "spedBadge": "SPED 负责人"
+    },
+    "adultPanel": {
+      "body": "从进度更新到个性化支持，AIVO Learning 为您提供工具和洞见，助力陪伴他们学习旅程的每一步。",
+      "heading": "我们助力您的学员茁壮成长。",
+      "trust": "全国各地的学区都信赖 AIVO，妥善守护家庭数据的安全。"
+    },
+    "denied": {
+      "body": "您当前以 {role} 身份登录。此空间面向其他角色 — 请前往您自己的仪表板，或使用正确的账户登录。",
+      "goToDashboard": "前往我的仪表板",
+      "switchAccount": "使用其他账户登录",
+      "title": "您无权访问此区域"
+    },
+    "district": {
+      "backToFamilies": "家庭或学员？请使用标准登录",
+      "badge": "学区与学校教职员",
+      "orgSso": "使用您的学区 SSO 继续",
+      "panelBody": "在一个安全的仪表板中管理学校、班级和学员。专为运营 K–12 教育的人员打造。",
+      "panelHeading": "随您的学区一同扩展的工具。",
+      "signin": "登录",
+      "subtitle": "面向学区管理员、学校管理员和 SPED 负责人。",
+      "title": "登录 AIVO for Districts",
+      "useOrgBody": "如果您的学区已配置单点登录，请通过学区的身份提供商使用您的工作账户。",
+      "useOrgTitle": "使用您的学区账户"
+    },
+    "shell": {
+      "openDesignSystem": "设计系统",
+      "signedInAs": "已登录为 {name}",
+      "signOut": "退出登录"
     }
   },
   "onboarding": {
@@ -183,79 +286,406 @@
       "doneTitle": "{name} 已添加！🎉",
       "doneBody": "接下来，一个简短而平静的评估能帮助 AIVO 制定恰到好处的起步计划。大约需要 5 分钟，并会随时保存。",
       "startAssessment": "开始评估",
-      "later": "我稍后再做"
+      "later": "我稍后再做",
+      "createError": "无法添加学习者——请重试。",
+      "creating": "正在添加…"
     },
     "assessment": {
       "sections": {
         "focus": {
           "infoLead": "这里没有错误的答案。",
-          "info": "这些选择只是决定孩子的第一批课程从哪里开始。"
+          "info": "这些选择只是决定孩子的第一批课程从哪里开始。",
+          "eyebrow": "第 1 节：重点领域",
+          "q": "我们应该先关注什么？",
+          "say": "让我们从对你最重要的内容开始。",
+          "sub": "选择你最希望 AIVO 优先关注的科目——你可以随时更改。",
+          "title": "我们该从哪里开始？"
         },
         "interests": {
           "infoLead": "兴趣的力量很强大。",
-          "info": "热爱火箭的孩子会乐于围绕火箭来数数、阅读和写作。"
+          "info": "热爱火箭的孩子会乐于围绕火箭来数数、阅读和写作。",
+          "eyebrow": "第 2 节：他们的喜好",
+          "q": "挑选几样最喜欢的事物。",
+          "say": "我很喜欢了解什么能让他们眼睛发亮！",
+          "sub": "AIVO 会把你孩子最喜欢的事物融入例子中，让课程像玩耍一样。",
+          "title": "什么能点亮他们？"
         },
         "sensory": {
           "infoLead": "这里没有错误的答案。",
-          "info": "我们用它来轻柔地调整孩子“虚拟大脑”的声音、颜色和节奏。你随时可以更改。"
+          "info": "我们用它来轻柔地调整孩子“虚拟大脑”的声音、颜色和节奏。你随时可以更改。",
+          "eyebrow": "第 3 节：感官特征",
+          "q": "哪些感官刺激会让他们感到难以承受？",
+          "q2": "他们如何应对日常安排中的意外变化？",
+          "say": "我会用这些回答来确保我们的课程不会太吵或太突然。慢慢来！",
+          "sub": "每个孩子感知世界的方式都不同。了解什么会让他们感到难以承受，有助于我们营造一个更平静、更专注的学习环境。",
+          "title": "理解他们的世界。"
         },
         "energy": {
           "infoLead": "每个人的专注方式都不一样。",
-          "info": "我们用它来安排休息时间、节奏和温和的提醒——绝不施加压力。"
+          "info": "我们用它来安排休息时间、节奏和温和的提醒——绝不施加压力。",
+          "eyebrow": "第 4 节：专注与精力",
+          "q": "什么最能帮助他们集中注意力？",
+          "say": "这有助于我把活动的节奏调得恰到好处。",
+          "sub": "了解一些关于注意力的细节，让辅导老师能让课程保持舒适、长度恰到好处。",
+          "title": "他们如何保持投入状态。"
         },
         "comfort": {
           "infoLead": "大致估计一下就很好。",
-          "info": "AIVO 会通过观察前几节课的实际情况来微调真实水平。"
+          "info": "AIVO 会通过观察前几节课的实际情况来微调真实水平。",
+          "eyebrow": "第 5 节：舒适程度",
+          "qMath": "数学给你什么感觉？",
+          "qReading": "阅读给你什么感觉？",
+          "say": "这里没有测试——只是了解此刻的感受。",
+          "sub": "这里没有测试——只是凭直觉了解目前阅读和数学的状况。我们会温和起步，并随时调整。",
+          "title": "今天的感受如何。"
         },
         "goals": {
           "infoLead": "就快完成了！",
-          "info": "再有一步，AIVO 就会为你的孩子制定起始计划。你之后可以修改任何回答。"
+          "info": "再有一步，AIVO 就会为你的孩子制定起始计划。你之后可以修改任何回答。",
+          "eyebrow": "第 6 节：目标",
+          "q": "你最希望在哪些方面得到帮助？",
+          "say": "快完成了！之后我就会为他们制定计划。",
+          "sub": "告诉我们什么会让你感到是一项成果。AIVO 会围绕对你家庭最重要的事来规划方案。",
+          "title": "你所期望的目标。"
         },
         "communicationMode": {
           "infoLead": "每一种表达方式都值得尊重。",
-          "info": "我们会根据孩子的沟通方式来调整活动——没有哪种方式比另一种更好。"
+          "info": "我们会根据孩子的沟通方式来调整活动——没有哪种方式比另一种更好。",
+          "eyebrow": "沟通",
+          "q": "你的孩子最常用什么方式沟通？",
+          "say": "了解孩子的沟通方式，能让每项活动都顺应他们的需要。",
+          "sub": "了解孩子的沟通方式，能让每项活动都顺应他们的需要。",
+          "title": "他们如何表达想法。"
         },
         "deviceInteraction": {
           "infoLead": "我们消除障碍，而不是制造障碍。",
-          "info": "了解孩子如何操作屏幕，能让控件适应他们的理解力，而非手部灵巧度。"
+          "info": "了解孩子如何操作屏幕，能让控件适应他们的理解力，而非手部灵巧度。",
+          "eyebrow": "访问方式",
+          "q": "他们如何与设备或屏幕互动？",
+          "say": "我们会调整操作方式，让活动考查的是理解力，而非灵巧度。",
+          "sub": "我们会调整操作方式，让活动考查的是理解力，而非灵巧度。",
+          "title": "他们如何操作屏幕。"
         },
         "responseMethod": {
           "infoLead": "我们接受任何形式的回答。",
-          "info": "点按、打字、说出来，或告诉同伴——活动衡量的是理解力，而非方式。"
+          "info": "点按、打字、说出来，或告诉同伴——活动衡量的是理解力，而非方式。",
+          "eyebrow": "作答",
+          "q": "他们更喜欢用什么方式作答或做选择？",
+          "say": "我们会接受以适合他们的方式给出的答案。",
+          "sub": "我们会接受以适合他们的方式给出的答案。",
+          "title": "他们如何作答。"
         },
         "diagnoses": {
           "infoLead": "这是背景信息，而非上限。",
-          "info": "有记录的背景信息有助于个性化支持——它绝不会限制孩子能做到什么。"
+          "info": "有记录的背景信息有助于个性化支持——它绝不会限制孩子能做到什么。",
+          "eyebrow": "背景信息",
+          "q": "有什么诊断结果想要分享吗？（可选——这是有帮助的背景信息，绝不会成为我们贴上的标签）",
+          "say": "已记录的背景信息——用于个性化支持，绝不会限制对孩子的期望。",
+          "sub": "已记录的背景信息——用于个性化支持，绝不会限制对孩子的期望。",
+          "title": "你希望我们了解的信息。"
         },
         "services": {
           "infoLead": "你已经组建了一支团队。",
-          "info": "这有助于 AIVO 与已经在支持你孩子的人协同合作，而不是重复他们的工作。"
+          "info": "这有助于 AIVO 与已经在支持你孩子的人协同合作，而不是重复他们的工作。",
+          "eyebrow": "支持",
+          "q": "他们正在接受以下哪些支持或治疗？",
+          "say": "了解整个团队，有助于我们与他们的工作互补，而非重复。",
+          "sub": "了解整个团队，有助于我们与他们的工作互补，而非重复。",
+          "title": "谁已经在提供帮助。"
         },
         "writing": {
           "infoLead": "凭直觉判断就足够了。",
-          "info": "AIVO 会根据前几个活动微调真实水平——这只是一个起点。"
+          "info": "AIVO 会根据前几个活动微调真实水平——这只是一个起点。",
+          "eyebrow": "写作",
+          "q": "目前写作给你什么感觉？",
+          "say": "凭直觉就很好——我们会根据实际作品来微调。",
+          "sub": "凭直觉就很好——我们会根据实际作品来微调。",
+          "title": "写作给人的感觉。"
         },
         "motorAccess": {
           "infoLead": "支持需求与能力是两回事。",
-          "info": "孩子在使用材料时需要多少动手帮助，并不能说明他们理解了多少。"
+          "info": "孩子在使用材料时需要多少动手帮助，并不能说明他们理解了多少。",
+          "eyebrow": "动手操作辅助",
+          "q": "他们使用材料时需要多少动手操作的辅助？",
+          "say": "对动手操作辅助的需求绝不代表理解能力的高低。",
+          "sub": "对动手操作辅助的需求绝不代表理解能力的高低。",
+          "title": "使用材料。"
         },
         "frustration": {
           "infoLead": "每个孩子都有自己的“触发点”。",
-          "info": "了解什么容易引发挫败感，能让我们设计更平和的活动和缓冲时刻。"
+          "info": "了解什么容易引发挫败感，能让我们设计更平和的活动和缓冲时刻。",
+          "eyebrow": "挫败感",
+          "q": "什么往往会引发挫败感？",
+          "say": "了解这些诱因，能让我们设计更平和的活动与恢复方式。",
+          "sub": "了解这些诱因，能让我们设计更平和的活动与恢复方式。",
+          "title": "什么让事情变得困难。"
         },
         "accommodations": {
           "infoLead": "有效的做法我们会延续下去。",
-          "info": "在学校或治疗中已经有帮助的支持，在这里同样有用——我们会默认开启它们。"
+          "info": "在学校或治疗中已经有帮助的支持，在这里同样有用——我们会默认开启它们。",
+          "eyebrow": "有帮助的支持",
+          "q": "哪些支持已经对他们有帮助？",
+          "say": "我们会延续那些已经奏效的方式。",
+          "sub": "我们会延续那些已经奏效的方式。",
+          "title": "哪些方式已经奏效。"
         },
         "pace": {
           "infoLead": "这里不用着急。",
-          "info": "我们按你选择的节奏开始，并随着对孩子反应的了解不断调整。"
+          "info": "我们按你选择的节奏开始，并随着对孩子反应的了解不断调整。",
+          "eyebrow": "节奏",
+          "q": "什么样的学习节奏感觉最合适？",
+          "say": "我们会让节奏保持舒适，并随着了解的深入加以调整。",
+          "sub": "我们会让节奏保持舒适，并随着了解的深入加以调整。",
+          "title": "合适的速度。"
         },
         "parentConcerns": {
           "infoLead": "你最了解自己的孩子。",
-          "info": "这些是可以一起探索的方向，而非定论——你可以随时更新。"
+          "info": "这些是可以一起探索的方向，而非定论——你可以随时更新。",
+          "eyebrow": "你的优先事项",
+          "q": "你最希望我们留意什么？",
+          "say": "这些会引导我们的关注方向——它们是有待探索的问题，而非结论。",
+          "sub": "这些会引导我们的关注方向——它们是有待探索的问题，而非结论。",
+          "title": "需要留意的内容。"
         }
-      }
+      },
+      "autosaved": "刚刚已自动保存",
+      "inviteeBackToDashboard": "前往我的仪表板",
+      "inviteeThanksBody": "你为 {name} 完成的评估已与其 AIVO 团队共享。这有助于为其量身定制学习内容。",
+      "inviteeThanksTitle": "谢谢你！🎉",
+      "noLearnerBody": "我们需要知道这份评估是为谁准备的。请添加你的学习者，然后我们就能为其制定计划。",
+      "noLearnerCta": "添加学习者",
+      "noLearnerTitle": "先来添加你的学习者吧",
+      "options": {
+        "aac_device": "使用 AAC 设备",
+        "aba": "ABA",
+        "academicProgress": "学业进展",
+        "adhd": "多动症",
+        "anxiety": "焦虑",
+        "artDrawing": "美术与绘画",
+        "autism_spectrum": "自闭症谱系",
+        "behavior": "行为",
+        "booksStories": "书籍与故事",
+        "brightLights": "强光",
+        "building": "搭建",
+        "buildingLevel": "搭建",
+        "calm": "保持冷静",
+        "coding": "编程",
+        "counseling": "心理辅导",
+        "crowds": "拥挤的空间",
+        "depends": "视当天情况而定",
+        "dyscalculia": "计算障碍",
+        "dysgraphia": "书写障碍",
+        "dyslexia": "阅读障碍",
+        "emerging": "萌芽阶段",
+        "enjoyingMath": "享受数学",
+        "extended_time": "延长时间",
+        "eye_gaze": "眼动追踪",
+        "fast": "很快",
+        "fidgetToy": "减压玩具",
+        "frustration": "挫败感",
+        "guided": "引导式/扶手协助",
+        "hand_over_hand": "手把手辅助",
+        "hard_tasks": "感觉太难的任务",
+        "headsUp": "喜欢提前知会",
+        "independence": "独立性",
+        "independent": "独立",
+        "intellectual_disability": "智力障碍",
+        "large_print": "大字版",
+        "limited_verbal": "少量词语",
+        "loud_environments": "嘈杂的环境",
+        "loudNoises": "巨大的噪音",
+        "loves": "非常喜欢",
+        "makingFriends": "交朋友",
+        "math": "数学",
+        "motivation": "动力",
+        "movement_breaks": "活动休息",
+        "movementBreaks": "活动休息",
+        "music": "音乐",
+        "new": "刚刚开始",
+        "non_verbal": "不通过言语交流",
+        "occupational_therapy": "职能治疗",
+        "ongrade": "达到年级水平",
+        "other": "其他",
+        "partner_assisted": "伙伴协助",
+        "partner_response": "告诉伙伴",
+        "physical_therapy": "物理治疗",
+        "pre_symbolic": "前符号阶段（手势、反应）",
+        "quiet_space": "安静的空间",
+        "quietSpace": "一个安静的空间",
+        "read_aloud": "朗读",
+        "reading": "阅读",
+        "readingConfidence": "阅读信心",
+        "rewards": "获得奖励",
+        "rti_mtss": "RTI/MTSS",
+        "science": "科学",
+        "sensory_overload": "感官超载",
+        "sensory_processing": "感官处理",
+        "shortTasks": "简短任务",
+        "sign_language": "使用手语",
+        "significant_support": "大量支持",
+        "slow": "缓慢而稳定",
+        "smells": "强烈的气味",
+        "social": "社交技能",
+        "social_demands": "社交需求",
+        "socialInteraction": "社交互动",
+        "space": "空间",
+        "speech_language": "言语/语言",
+        "speech_therapy": "言语治疗",
+        "speech_to_text": "语音转文字",
+        "sports": "运动",
+        "stayingFocused": "保持专注",
+        "steady": "稳定",
+        "switch_access": "开关访问",
+        "switch_scan": "开关扫描",
+        "textures": "某些质地",
+        "time_pressure": "时间压力",
+        "touch": "意外的触碰",
+        "touch_select": "触摸/点击选择",
+        "transitions": "过渡环节",
+        "tricky": "觉得有些棘手",
+        "tutoring": "辅导",
+        "typing": "打字",
+        "unexpected_change": "意外的变化",
+        "verbal": "用词语/句子说话",
+        "visual_supports": "视觉支持",
+        "visualTimer": "可视化计时器",
+        "voice": "语音",
+        "with_prompts": "在提示下独立完成",
+        "with_support": "在支持下",
+        "writing": "写作",
+        "writingSpelling": "写作与拼写"
+      },
+      "pickClosest": "选择最接近的一项。",
+      "saveContinue": "保存并继续",
+      "saveError": "无法保存——我们将重试。",
+      "saveExit": "保存并退出",
+      "saving": "保存中…",
+      "selectAll": "选择所有适用项。",
+      "startDiscovery": "开始探索",
+      "stepLabel": "第 {current} 步，共 {total} 步",
+      "submitAssessment": "提交评估"
+    },
+    "baseline": {
+      "coachTag": "我会了解最适合你的方式",
+      "correct": "耶！答对了！⭐",
+      "cta": "构建我的虚拟大脑",
+      "doneBody": "你获得了 {count} 颗星 ⭐ 我对你喜欢的学习方式有了很多了解。现在让我们来构建你的虚拟大脑吧！",
+      "doneTitle": "探索得真棒！",
+      "options": {
+        "afraid": "害怕",
+        "big": "大",
+        "brave": "勇敢",
+        "fast": "快",
+        "glad": "高兴",
+        "green": "绿色",
+        "happy": "开心",
+        "quiet": "安静",
+        "short": "矮",
+        "slow": "慢",
+        "tired": "疲倦"
+      },
+      "questions": {
+        "q1": {
+          "ask": "哪个词的意思就像“喜悦”？",
+          "keyword": "喜悦",
+          "post": "！",
+          "pre": "小青蛙今天感到很"
+        },
+        "q2": {
+          "ask": "哪个词和“迅速”意思相同？",
+          "keyword": "迅速",
+          "post": "！",
+          "pre": "小狗跑得好"
+        },
+        "q3": {
+          "ask": "哪个词是“高”的反义词？",
+          "keyword": "高",
+          "post": "。",
+          "pre": "这棵大树非常"
+        },
+        "q4": {
+          "ask": "哪个词的感觉像“害怕”？",
+          "keyword": "害怕",
+          "post": "。",
+          "pre": "她在黑暗中感到很"
+        }
+      },
+      "stars": "{count} 颗星",
+      "takeBreak": "休息一下",
+      "tryAgain": "尝试得不错——继续加油！",
+      "world": "阅读森林"
+    },
+    "brainReview": {
+      "addContext": "补充说明",
+      "approve": "批准并创建虚拟大脑",
+      "approveError": "我们目前无法创建虚拟大脑。请重试。",
+      "approving": "正在创建虚拟大脑…",
+      "cancel": "取消",
+      "changesRequested": "已请求修改——AIVO 会在应用前修订此档案。",
+      "consentBody": "我们需要你的许可才能创建 {name} 的虚拟大脑并提供个性化 AI 辅导。AIVO 遵守 COPPA 和 FERPA 规定。我们仅使用 {name} 的数据来改善其学习体验。我们绝不出售数据。",
+      "consentLabel": "我是 {name} 的父母或法定监护人。我同意创建此虚拟大脑，并同意 AIVO 的隐私政策和服务条款。",
+      "consentTitle": "家长同意",
+      "contextPlaceholder": "有哪些地方我们说对了或说错了？例如“其实他很喜欢响亮、欢快的音乐。”",
+      "contextSent": "说明已发送——AIVO 会将其纳入档案。",
+      "denyPlaceholder": "{name} 的档案有哪些不符之处？我们会在应用任何内容前进行修订。",
+      "editProfile": "编辑档案",
+      "feelRight": "这样符合实际吗？",
+      "feelRightBody": "看起来满意时即可批准——或者先移除上方任意标签（×）、补充说明或请求修改。一切始终由你掌控。",
+      "guideName": "Cloud Coach",
+      "guideSub": "耐心且平和",
+      "inControlBody": "AIVO 会持续学习和适应。你可以随时更新此档案，并且你始终拥有 {name} 的数据。",
+      "inControlTitle": "一切由你掌控",
+      "intro": "我们已将你的见解与 {name} 的基线探索相结合。请查看档案，调整任何感觉不符的地方，然后批准以开始学习！",
+      "pacingLevel": "节奏级别",
+      "pacingSub": "更短的课程",
+      "pacingValue": "温和入门",
+      "preClone": "克隆前审阅",
+      "ready": "我准备好了！🧠",
+      "removedNote": "{count, plural, one {已移除 # 条建议} other {已移除 # 条建议}}——AIVO 将不会使用这些",
+      "requestChanges": "请求修改",
+      "securePrivate": "安全且私密",
+      "sendToAivo": "发送给 AIVO",
+      "sensoryBlurb": "偏好安静的环境。可能需要额外的处理时间。视觉提示非常有效。",
+      "sensoryProfile": "感官特征",
+      "setup": "设置",
+      "stepper": {
+        "assessment": "家长评估",
+        "baseline": "基线（探索）",
+        "build": "构建虚拟大脑",
+        "consent": "同意",
+        "ready": "就绪",
+        "review": "家长审阅"
+      },
+      "submitRequest": "提交请求",
+      "suggestedGuide": "推荐向导",
+      "superpowers": "超能力",
+      "supportAreas": "支持领域",
+      "title": "认识 {name} 的虚拟大脑"
+    },
+    "createPin": {
+      "backToDashboard": "返回家长仪表板",
+      "confirmSubtitle": "再次输入相同的 4 位数字以确认。",
+      "confirmTitle": "确认 PIN",
+      "createSubtitle": "4 位 PIN 可保护 {name} 的学习空间安全。他们会用它开始每次学习。",
+      "createTitle": "为 {name} 创建 PIN",
+      "doneBody": "PIN 让 {name} 的学习空间安全且专属于他们。他们会输入它来开始每一次冒险。",
+      "doneTitle": "{name} 都准备好啦！🎉",
+      "enterStage": "进入学习舞台",
+      "mismatch": "两次输入不一致——我们再试一次吧。",
+      "pinLabel": "{name} 的 PIN",
+      "saveError": "无法保存 PIN——请重试。",
+      "securePrivate": "安全且私密",
+      "setup": "设置"
+    },
+    "pinGate": {
+      "askGrownup": "请教大人",
+      "error": "嗯，不对哦。再试一次或请教大人。",
+      "exitToParent": "退出到家长",
+      "forgot": "忘记 PIN 了？",
+      "hi": "你好，{name}！",
+      "kidSafe": "儿童安全",
+      "subtitle": "输入你的 4 个数字来打开你的学习空间。",
+      "title": "输入你的 PIN"
     }
   },
   "learner": {
@@ -324,13 +754,224 @@
       "languageAuto": "自动（他们的语言）",
       "replyUnsure": "完全没关系！我们把它拆成小步骤。点你认为答案所在的位置。💜",
       "replyExplain": "当然！我们换个方式看看。要不要一起试试第一部分？",
-      "replyTry": "我喜欢你的劲头！🌟 用下面的区域，点出你的答案——我就在这里。"
+      "replyTry": "我喜欢你的劲头！🌟 用下面的区域，点出你的答案——我就在这里。",
+      "t": {
+        "atlas": {
+          "a": "地球",
+          "b": "火星",
+          "c": "月球",
+          "prompt": "我们生活在……星球上",
+          "sub": "选出正确答案！"
+        },
+        "cadence": {
+          "a": "全音符",
+          "b": "四分音符",
+          "c": "八分音符",
+          "prompt": "跟我一起拍手！",
+          "sub": "哪个节拍最长？"
+        },
+        "chrono": {
+          "a": "坐船",
+          "b": "坐飞机",
+          "c": "坐汽车",
+          "prompt": "很久以前，人们怎样渡海？",
+          "sub": "选一个。"
+        },
+        "compass": {
+          "a": "我们列一张清单",
+          "b": "我们急急忙忙",
+          "c": "我们会忘记",
+          "prompt": "大任务在以下哪种情况下会更轻松……",
+          "sub": "选出最好的帮手。"
+        },
+        "echo": {
+          "a": "Ship",
+          "b": "Sun",
+          "c": "Top",
+          "prompt": "我们来练习 “sh” 这个音！",
+          "sub": "哪个单词以 “sh” 开头？"
+        },
+        "forge": {
+          "a": "三角形",
+          "b": "圆形",
+          "c": "直线",
+          "prompt": "工程师会搭建坚固的形状！",
+          "sub": "哪种形状最坚固？"
+        },
+        "harmony": {
+          "a": "😊  开心",
+          "b": "😠  生气",
+          "c": "😢  伤心",
+          "prompt": "一位朋友把玩具分享给了你。",
+          "sub": "你可能会有什么感受？"
+        },
+        "lingua": {
+          "a": "Gracias",
+          "b": "Adiós",
+          "c": "Sí",
+          "prompt": "Hola 的意思是“你好”！",
+          "sub": "“谢谢”怎么说？"
+        },
+        "muse": {
+          "a": "绿色",
+          "b": "紫色",
+          "c": "橙色",
+          "prompt": "调色就像变魔术！",
+          "sub": "蓝色 + 黄色 =……"
+        },
+        "nova": {
+          "prompt": "我们一起来解这道题！",
+          "sub": "13 − 7 等于几？点一点数轴。"
+        },
+        "pixel": {
+          "a": "向上移动",
+          "b": "向下移动",
+          "c": "旋转",
+          "prompt": "机器人需要那颗星星！",
+          "sub": "先做哪个动作？"
+        },
+        "sage": {
+          "a": "高兴",
+          "b": "疲倦",
+          "c": "快速",
+          "prompt": "小青蛙今天感到喜悦！",
+          "sub": "哪个词表示喜悦？"
+        },
+        "spark": {
+          "a": "蝴蝶",
+          "b": "小鸟",
+          "c": "蜜蜂",
+          "prompt": "毛毛虫会发生很大的变化！",
+          "sub": "它会变成什么？"
+        },
+        "vigor": {
+          "a": "踮脚触碰",
+          "b": "眨眼",
+          "c": "轻声细语",
+          "prompt": "该伸展一下了！",
+          "sub": "哪个能让你的双腿热身？"
+        }
+      }
     },
     "specialNeeds": {
       "slp": {
         "howToTitle": "如何发出这个音",
-        "progress": "已掌握 {total} 个音中的 {mastered} 个"
-      }
+        "progress": "已掌握 {total} 个音中的 {mastered} 个",
+        "cue": "先听，再试。对着镜子看看你的嘴型。🪞",
+        "hear": "听示范",
+        "myTurn": "轮到我了",
+        "privacy": "仅为你的治疗师录制 · 逐次试验数据将用于 IEP 言语目标。",
+        "tag": "言语 · 发音 {target}",
+        "title": "跟我一起说",
+        "trials": "目前已进行 {count} 次试验"
+      },
+      "dys": {
+        "adaptsTitle": "按等级适配",
+        "beats": "多感官节奏——看 · 听 · 描 · 拼",
+        "blend": "我们来拼读 {sound} 这个音",
+        "break": "休息一下",
+        "coachBreak": "好主意——深呼吸一下总是可以的。准备好了随时回来。😌",
+        "coachDefault": "你拼读得这么认真。点击每个格子，不用急。💜",
+        "coachSlow": "完全没问题。我们一个音一个音来，慢慢来。🐢",
+        "coachWin": "太棒了！这是一次胜利——准备好了我们就试试下一个词。🎉",
+        "gotIt": "我会了",
+        "mastery": "掌握度 {pct}% · 通过线 {gate}%",
+        "slower": "请慢一点",
+        "soundBoxes": "音格（Elkonin）——每说一个音就点一个格子"
+      },
+      "ef": {
+        "bufferBody": "在真正的截止日期前会预留 1 天缓冲，这样辛苦的一天也不会导致错过期限。",
+        "bufferTitle": "内置缓冲",
+        "energyBody": "如果累了，就从一个轻松的步骤开始——动力会慢慢积累起来。",
+        "energyTitle": "精力检查",
+        "sub": "大任务拆成小块就没那么吓人了。准备好了随时勾掉一个——不计时。"
+      },
+      "sel": {
+        "sub": "没有错误答案。选一个适合你的就好。",
+        "tag": "情绪 · SEL",
+        "title": "你现在感觉怎么样？"
+      },
+      "tab": {
+        "dys": "阅读障碍",
+        "ef": "专注 / 执行功能",
+        "sel": "情绪",
+        "slp": "言语（SLP）"
+      },
+      "title": "干预体验"
+    },
+    "calm": {
+      "back": "主页",
+      "breatheMid": "呼吸",
+      "breathePrefix": "呼吸",
+      "hold": "屏住……",
+      "in": "吸气……",
+      "out": "呼气……",
+      "startBreathing": "开始呼吸",
+      "subtitle": "你可以随时在这里暂停。",
+      "title": "享受片刻宁静"
+    },
+    "rewards": {
+      "back": "主页",
+      "badges": "徽章",
+      "badges_list": {
+        "bookworm": "书虫",
+        "bookwormSub": "10 次阅读胜利",
+        "brainBuilder": "大脑建造师",
+        "brainBuilderSub": "完成 50 节课",
+        "champion": "冠军",
+        "explorer": "探险家",
+        "helper": "小帮手",
+        "mathWhiz": "数学小天才",
+        "starCollector": "集星达人",
+        "starCollectorSub": "赢得 100 颗星",
+        "streak5": "连续 5 天",
+        "streak5Sub": "继续保持！"
+      },
+      "coach": "看看你已经赢得了这么多！🎉",
+      "locked": "未解锁",
+      "myBadges": "我的徽章",
+      "stages": "关卡",
+      "stars": "星星",
+      "streak": "连续天数"
+    },
+    "surfaces": {
+      "correct": "✓ 就是这样！",
+      "done": "完成",
+      "geo": {
+        "measured": "三角形面积 14 平方厘米，顶角 71 度。",
+        "parity": "顶点自动对齐到网格；测量工具会朗读读数。使用开关／键盘选择某个顶点，再用方向键移动；停留选择可放置点。L4–L5 增加了自由绘制和证明步骤。",
+        "readout": "面积：14 cm² · ∠ 顶角 71°",
+        "shapeLabel": "网格上有三个顶点的三角形",
+        "snapOn": "对齐：开"
+      },
+      "ink": {
+        "canvasLabel": "墨迹画布，已绘制 {count} 笔",
+        "hint": "已开启手掌防误触 · 压感笔触",
+        "parity": "开关扫描可循环切换笔触预设；眼动停留可放置锚点；键盘可微调光标位置。屏幕阅读器会播报“已绘制字母 h，2 笔”。L1–L2：提供描摹引导和宽容的命中区域，无计时。",
+        "undo": "撤销"
+      },
+      "inputParity": "输入方式对等：",
+      "math": {
+        "check": "检查",
+        "entry": "数学表达式输入",
+        "hint": "点击答案所在的位置，或在下方输入。两种方式都可以。",
+        "lineLabel": "从 0 到 1 的数轴",
+        "problem": "2/3 − 1/6 等于多少？"
+      },
+      "pad": {
+        "keep": "保存到我的笔记",
+        "label": "我的草稿区——这里的内容都不计分",
+        "parity": "可自由演算的空间——可手写、输入或语音转文字。从不计分，除非你选择展示，否则不会被看到。可减轻焦虑型学习者的表现压力。"
+      },
+      "parityTitle": "非指针操作对等",
+      "tab": {
+        "geometry": "几何",
+        "ink": "墨迹／手写",
+        "math": "数轴 + 数学",
+        "scratchpad": "草稿区"
+      },
+      "title": "演算区",
+      "tryAgain": "——还差一点，再试一次"
     }
   },
   "parent": {
@@ -344,7 +985,963 @@
       "resources": "资源",
       "privacy": "隐私",
       "notifications": "通知",
-      "settings": "设置"
+      "settings": "设置",
+      "team": "团队与访问权限"
+    },
+    "calendar": {
+      "added": "已添加到你的日历。",
+      "addToCalendar": "添加到日历",
+      "dailyFocusGoal": "提升对中心思想和关键细节的理解。",
+      "dailyFocusLabel": "每日重点 · {date}",
+      "empty": "没有安排",
+      "emptyBody": "当 {learner} 有课程或会话时，会显示在这里。",
+      "errorTitle": "我们无法加载日历",
+      "filters": {
+        "ai_lesson": "AI 课程",
+        "assessment": "评估",
+        "meeting": "会议",
+        "therapy": "治疗"
+      },
+      "filtersTitle": "筛选",
+      "goalLabel": "目标：",
+      "onlineWith": "{time} · 与 AIVO Tutor 在线",
+      "subtitle": "在一处查看 {learner} 的课程、会话和重要日期。",
+      "tag": {
+        "ai_lesson": "AI 课程",
+        "assessment": "评估",
+        "meeting": "会议",
+        "therapy": "治疗"
+      },
+      "title": "日历",
+      "today": "今天",
+      "upcoming": "本周即将到来",
+      "viewFullWeek": "查看整周",
+      "views": {
+        "agenda": "议程",
+        "month": "月",
+        "week": "周"
+      },
+      "weekdays": [
+        "周日",
+        "周一",
+        "周二",
+        "周三",
+        "周四",
+        "周五",
+        "周六"
+      ]
+    },
+    "home": {
+      "addFirstLearner": "添加学习者",
+      "addLearner": "添加另一位学习者",
+      "ageGrade": "{age} 岁 · {grade} 年级",
+      "continue": "继续",
+      "downloadPdf": "下载 PDF",
+      "emptyBody": "添加你的第一位学习者，AIVO 将为其构建个性化的大脑克隆。",
+      "emptyTitle": "还没有学习者",
+      "errorTitle": "我们无法加载 {learner} 的仪表板",
+      "glance": "今日概览",
+      "greeting": "你好，{name}。",
+      "homework": "作业",
+      "homeworkEmpty": "暂无作业。",
+      "homeworkMeta": "{count, plural, one {# 道题} other {# 道题}}",
+      "homeworkViewAll": "查看全部",
+      "iep": {
+        "active": "进行中",
+        "delta30d": "{delta} · 30 天",
+        "lessonsDone": "已完成课程",
+        "overallMastery": "总体掌握度",
+        "supports": "IEP 支持",
+        "supportsValue": "{count} 项已启用"
+      },
+      "iepReports": "IEP 报告",
+      "live": "实时",
+      "liveEmpty": "暂无新动态。",
+      "liveSubtitle": "来自 {learner} 学习的实时动态。",
+      "liveUpdates": "实时更新",
+      "manageLearners": "管理学习者",
+      "metricDesc": {
+        "dayStreak": "保持这股势头",
+        "lessonsToday": "今天已完成",
+        "skillsMastered": "达到或超过年级水平",
+        "timeToday": "专注学习"
+      },
+      "metrics": {
+        "dayStreak": "连续天数",
+        "lessonsToday": "今日课程",
+        "skillsMastered": "已掌握技能",
+        "timeToday": "今日时长"
+      },
+      "minutes": "{count} 分钟",
+      "nextSession": "下一次会话",
+      "nextSessionMeta": "与 {tutor} 的 AI 课程 · {status}",
+      "noNextSession": "目前没有安排。",
+      "noRecentActivity": "暂无近期课程。",
+      "openLearning": "打开 {learner} 的学习",
+      "qa": {
+        "careTeam": "关怀团队",
+        "messageTeam": "给团队发消息",
+        "schedule": "日程安排",
+        "viewReports": "查看报告"
+      },
+      "quickActions": "快捷操作",
+      "readyNow": "现已就绪",
+      "recentActivity": "近期动态",
+      "recommendations": "推荐",
+      "recommendationsEmpty": "目前没有新的推荐。",
+      "recommendationsProposed": "建议：{from} → {to}",
+      "streak": "连续学习 {count} 天",
+      "subgreeting": "{learner} 已准备好迎接今天的任务。",
+      "subtitle": "温馨呈现你的学习者的近况——以及下一步有帮助的行动。",
+      "switchLearner": "切换学习者",
+      "thisWeek": "本周",
+      "viewFullIep": "查看完整 IEP 报告"
+    },
+    "learnerProfile": {
+      "activeLearning": "正在学习",
+      "back": "返回仪表板",
+      "brain": {
+        "aiGenerated": "AI 生成",
+        "approved": "大脑克隆已批准",
+        "assessmentOk": "评估 ✓",
+        "attention": "注意力",
+        "avoid": "避免",
+        "avoidValue": "时间压力",
+        "breaks": "休息",
+        "cancel": "取消",
+        "comfort": "舒适度",
+        "focusWindow": "专注时段",
+        "iepOk": "IEP ✓",
+        "inReview": "审阅中",
+        "inReviewNote": "{name} 的大脑克隆已重新进入审阅，在你批准重新生成的档案之前不会进行教学。",
+        "learningProfile": "学习档案",
+        "math": "数学",
+        "minutes": "{count} 分钟",
+        "modalities": "偏好的方式",
+        "motivation": "动力",
+        "movementHelps": "活动有帮助",
+        "on": "开启",
+        "pattern": "模式",
+        "persona": "推荐的辅导老师人设：{persona}",
+        "personaBody": "{name} 对鼓励和温和的节奏、以及频繁的小成就反应最好。根据你的评估和共享的 IEP 生成。",
+        "reading": "阅读",
+        "regenBody": "这会根据你最新的评估和 IEP 重新构建模型。克隆将返回审阅状态，然后才会应用。",
+        "regenerate": "重新生成",
+        "regenError": "我们目前无法重新生成档案。请重试。",
+        "regenNow": "立即重新生成",
+        "regenTitle": "要重新生成 {name} 的大脑档案吗？",
+        "regenToast": "大脑克隆已返回审阅——批准后即可恢复教学。",
+        "reviewAdjust": "审阅并调整",
+        "rewardsHelp": "有帮助的奖励",
+        "sensitivities": "敏感事项",
+        "sensory": "感官特征",
+        "subjectsGlance": "科目概览",
+        "supportDefaults": "支持默认设置",
+        "yes": "是"
+      },
+      "edit": {
+        "error": "无法保存——请重试。",
+        "gradeLabel": "年级段",
+        "nameLabel": "名字",
+        "nameRequired": "请输入名字。",
+        "save": "保存更改",
+        "saving": "保存中…",
+        "subtitle": "更新你的学习者的名字或年级段。",
+        "title": "编辑档案"
+      },
+      "editProfile": "编辑档案",
+      "gradebook": {
+        "assignment": "作业",
+        "empty": "暂无已评分的作业",
+        "graded": "已评分",
+        "inProgress": "进行中",
+        "ready": "就绪",
+        "status": "状态",
+        "subject": "科目",
+        "subtitle": "分数反映的是掌握程度，而非排名——这是 AIVO 用来规划的起点。",
+        "title": "成绩册"
+      },
+      "homework": {
+        "continue": "继续",
+        "empty": "目前没有作业",
+        "note": "作业轻松且可选——是基于 {name} 课堂内容的简短、平和的练习。没有压力。",
+        "start": "开始",
+        "view": "查看"
+      },
+      "iep": {
+        "accommodations": "生效中的支持措施",
+        "active": "进行中",
+        "completed": "已完成",
+        "download": "下载 IEP 备注（PDF）",
+        "empty": "暂无 IEP 目标",
+        "emptyBody": "在 {name} 的 IEP 设置完成后，目标将显示在这里。",
+        "evidence": "佐证",
+        "focusAreas": "我们的重点领域",
+        "glance": "IEP 一览",
+        "glanceBody": "查看 {name} 的个性化目标、跟踪进度并了解成长佐证。最近更新于 {date}。",
+        "goalAreas": "目标领域",
+        "nextReview": "下次复评",
+        "progress": "进度",
+        "sessions": "{total} 节中已完成 {done} 节"
+      },
+      "meta": "{age} 岁 · {grade} 年级 · 连续 {streak} 天 · 重点：阅读与数学",
+      "notFound": "我们找不到该学习者。",
+      "openLearning": "打开学习 →",
+      "overview": {
+        "activeGoals": "进行中的目标",
+        "careTeam": "关怀团队",
+        "lessons30d": "课程（近 30 天）",
+        "overallMastery": "整体掌握度",
+        "persona": "AIVO 辅导风格：{persona}",
+        "personaBody": "{name} 在获得鼓励、节奏舒缓且能频繁取得成就时表现最佳。辅导会保持课程简短、肯定努力，并提供平静的休息时间。",
+        "viewBrain": "查看大脑画像 →",
+        "well": {
+          "one": "拼读方面进步显著",
+          "three": "运用自我调节策略",
+          "two": "课堂上更自信"
+        },
+        "workingWell": "进展顺利之处"
+      },
+      "progress": {
+        "empty": "暂无进度数据",
+        "growthBody": "本月 {name} 在阅读方面进步最大。数学口算也变得更快、更有把握。",
+        "growthTitle": "本月成长",
+        "masteryBySubject": "各科掌握度",
+        "onGrade": "达到年级水平",
+        "skills": "技能",
+        "stretching": "挑战提升中",
+        "tracked": "跟踪总数"
+      },
+      "tabs": {
+        "brain": "大脑克隆",
+        "gradebook": "成绩册",
+        "homework": "作业",
+        "iep": "目标（IEP）",
+        "overview": "概览",
+        "progress": "进度",
+        "team": "团队"
+      },
+      "team": {
+        "empty": "暂无团队成员",
+        "inviteManage": "邀请与管理",
+        "subtitle": "每个人只能看到你允许的内容。",
+        "title": "{name} 的关怀团队"
+      }
+    },
+    "learners": {
+      "activeLearning": "正在学习",
+      "addLearner": "添加学习者",
+      "ageGrade": "{age} 岁 · {grade}",
+      "assessment": "评估",
+      "assessmentNeeded": "需要评估",
+      "careTeam": "关怀团队",
+      "empty": "暂无学习者",
+      "emptyBody": "添加你的第一位学习者，AIVO 将为其构建个性化的大脑克隆。",
+      "errorTitle": "我们无法加载学习者",
+      "finishAssessment": "完成 {learner} 的评估，AIVO 即可为其构建首批平静、恰到好处的课程。",
+      "goalsIep": "目标（IEP）",
+      "openLearning": "打开学习",
+      "progress": "进度",
+      "setupInProgress": "设置进行中",
+      "startAssessment": "开始评估",
+      "stats": {
+        "goals": "进行中的目标",
+        "mastery": "整体掌握度",
+        "supports": "IEP 支持措施",
+        "team": "关怀团队"
+      },
+      "streak": "连续 {count} 天",
+      "subtitle": "管理档案、评估、目标和关怀团队。",
+      "title": "学习者"
+    },
+    "messages": {
+      "caughtUp": "你已查看所有消息",
+      "composer": "输入你的消息…",
+      "emptyBody": "当你的关怀团队联系你时，你会在这里看到。",
+      "emptyTitle": "暂无消息",
+      "errorTitle": "我们无法加载消息",
+      "highlights": {
+        "fluency": "阅读流畅度提升",
+        "fluencyVal": "↑ 18%",
+        "sightVal": "做得好！",
+        "sightWords": "掌握了 2 个新的常见词",
+        "timeOnTask": "专注时长增加",
+        "timeVal": "↑ 15 分钟",
+        "title": "本周亮点"
+      },
+      "online": "当前在线",
+      "search": "搜索消息…",
+      "secure": "消息安全且私密。",
+      "selectBody": "从你的关怀团队中选择一位成员来阅读和回复消息。",
+      "selectTitle": "选择一个会话",
+      "send": "发送",
+      "subtitle": "与 {learner} 的关怀团队保持联系。",
+      "tabs": {
+        "all": "全部",
+        "archived": "已归档",
+        "unread": "未读（{count}）"
+      },
+      "title": "消息",
+      "today": "今天"
+    },
+    "notifications": {
+      "accept": "接受",
+      "addContext": "补充背景信息",
+      "amend": "修改",
+      "amendedLabel": "已修改并批准——已将“{value}”应用到 {learner} 的计划",
+      "amendedToast": "你修改后的值已应用到 {learner} 的计划",
+      "amendHint": "AIVO 将应用你编辑后的值，而非原始建议。",
+      "amendLabel": "将 {from} 改为：",
+      "amendSave": "批准修改后内容",
+      "appliedLabel": "已接受——已应用到 {learner} 的计划",
+      "appliedToast": "已应用到 {learner} 的计划",
+      "cancel": "取消",
+      "category": {
+        "accommodation": "支持措施",
+        "pacing": "节奏",
+        "plan": "学习计划",
+        "schedule": "日程"
+      },
+      "change": "{from} → {to}",
+      "confirmDeny": "确认拒绝",
+      "contextAddedLabel": "背景信息已发送给 AIVO",
+      "contextPlaceholder": "为 AIVO 补充背景信息——例如“他周二上午有言语治疗。”",
+      "contextToast": "背景信息已发送给 AIVO",
+      "declinedLabel": "已拒绝——AIVO 不会应用此项",
+      "declinedToast": "AIVO 不会应用此项",
+      "deny": "拒绝",
+      "denyPlaceholder": "原因（可选）——有助于 AIVO 学习",
+      "empty": "你已查看所有内容",
+      "emptyBody": "AIVO 目前没有针对 {learner} 的新建议。",
+      "errorTitle": "我们无法加载通知",
+      "kindLabel": {
+        "message": "消息",
+        "recommendation": "建议",
+        "report": "报告",
+        "session": "提醒",
+        "system": "更新"
+      },
+      "otherUpdates": "其他更新",
+      "proposedChange": "拟议变更",
+      "recsHeading": "针对 {learner} 的建议",
+      "sendToAivo": "发送给 AIVO",
+      "subtitle": "AIVO 针对 {learner} 的建议——由你决定接受哪些。还包括来自团队的更新。",
+      "title": "通知",
+      "toReview": "{count} 项待审阅",
+      "undo": "撤销"
+    },
+    "privacy": {
+      "active": "已生效",
+      "cancel": "取消",
+      "cards": {
+        "consentBody": "查看并更改你为每位学习者允许使用的数据和 AI 功能。",
+        "consentTitle": "授权同意",
+        "deleteBody": "申请删除特定数据或你的整个账户。",
+        "deleteTitle": "删除数据",
+        "exportBody": "以可移植格式下载你家庭数据的副本。",
+        "exportTitle": "导出数据"
+      },
+      "confirmDelete": "是的，删除",
+      "consentSaved": "授权已更新。",
+      "deleteData": "删除数据",
+      "deleteRequested": "已收到删除申请。",
+      "deleteWarning": "删除是永久性的，会移除我们为该学习者保留的每一条记录。此操作无法撤销。",
+      "deleting": "正在删除…",
+      "exporting": "正在准备…",
+      "exportNow": "立即导出",
+      "exportReady": "你的数据导出已下载完成。",
+      "grant": "授予",
+      "noLearners": "你尚未在档案中添加任何学习者。",
+      "policies": [
+        {
+          "desc": "我们如何收集、使用和保护家庭数据。",
+          "name": "隐私政策",
+          "version": "v3.2"
+        },
+        {
+          "desc": "AIVO 如何在限制范围内使用学习数据进行个性化。",
+          "name": "AI 与负责任使用",
+          "version": "v2.0"
+        },
+        {
+          "desc": "约束你使用 AIVO 的协议。",
+          "name": "服务条款",
+          "version": "v1.8"
+        }
+      ],
+      "policiesTitle": "政策与协议",
+      "revoke": "撤销",
+      "subprocessors": [
+        {
+          "desc": "安全基础设施 · 美国区域",
+          "name": "云托管"
+        },
+        {
+          "desc": "事务性邮件 · 美国区域",
+          "name": "邮件投递"
+        }
+      ],
+      "subprocessorsBody": "帮助我们运营 AIVO 的可信服务。我们只共享必要的内容。",
+      "subprocessorsTitle": "子处理方",
+      "subtitle": "管理授权、导出数据并申请删除——你始终掌控一切。",
+      "title": "隐私与数据"
+    },
+    "recommendations": {
+      "accept": "接受",
+      "accepted": "已接受——已应用到 {learner} 的计划",
+      "addContext": "补充背景信息",
+      "declined": "已拒绝——AIVO 不会应用此项",
+      "deny": "拒绝",
+      "empty": "你已查看所有内容",
+      "title": "针对 {learner} 的建议",
+      "toReview": "{count} 项待审阅",
+      "undo": "撤销"
+    },
+    "reports": {
+      "active": "进行中",
+      "allTime": "全部时间",
+      "customBody": "我们的团队可以根据你的需求定制报告。",
+      "customTitle": "需要为会议或 IEP 复评定制报告？",
+      "deltaCount": "↑ {count} · 近 30 天",
+      "deltaPct": "↑ {pct}% · 近 30 天",
+      "empty": "暂无报告",
+      "emptyBody": "当 AIVO 为 {learner} 生成报告时，将显示在这里。",
+      "errorTitle": "我们无法加载报告",
+      "filters": {
+        "allTypes": "所有报告类型",
+        "last90": "最近 90 天",
+        "search": "搜索报告…"
+      },
+      "generated": "已生成",
+      "kpis": {
+        "lessons": "已完成课程",
+        "mastery": "整体掌握度",
+        "skills": "跟踪的技能",
+        "supports": "IEP 支持措施"
+      },
+      "pdf": {
+        "iepUnavailable": "该学习者目前尚无 IEP 目标或支持措施记录。",
+        "masteryUnavailable": "尚未收集到该学习者的掌握度数据。"
+      },
+      "plain1Body": "接下来：将两个字母的发音拼读成短词——把每节课控制在 10 分钟。",
+      "plain1Tag": "阅读",
+      "plain1Title": "{learner} 平静专注地匹配出了 10 个字母发音中的 9 个。",
+      "plain2Body": "接下来：用他喜欢的数轴引入加倍运算（2+2、3+3）。",
+      "plain2Tag": "数学",
+      "plain2Title": "10 以内的加法口算正变得更快、更有把握。",
+      "plainTitle": "近期课程（通俗语言版）",
+      "reportDesc": {
+        "assessment": "初始学习评估的结果。",
+        "iep": "与 IEP 对齐的逐项目标进度。",
+        "progress": "近期成长的通俗语言摘要。",
+        "subject": "对某一学科领域的聚焦分析。",
+        "therapy": "来自治疗课程的备注和进度。"
+      },
+      "reportType": {
+        "assessment": "评估报告",
+        "iep": "IEP 目标报告",
+        "progress": "进度报告",
+        "subject": "学科报告",
+        "therapy": "治疗报告"
+      },
+      "requestCustom": "申请定制报告",
+      "requested": "已收到申请——你的定制报告准备好后我们会通过邮件通知你。",
+      "subtitle": "查看、下载并分享 {learner} 的进度报告。",
+      "supportsOn": "{count} 项已启用",
+      "tabs": {
+        "all": "所有报告",
+        "custom": "定制",
+        "iep": "IEP",
+        "progress": "进度"
+      },
+      "title": "报告",
+      "trustBody": "每一个数字都来自真实学习数据，并与 {learner} 的 IEP 目标对齐——它们是规划的起点，绝非成绩评分。",
+      "trustTitle": "值得信赖的报告",
+      "view": "查看"
+    },
+    "resources": {
+      "categories": {
+        "all": "全部",
+        "communication": "沟通",
+        "downloads": "下载资料",
+        "homeStrategies": "家庭策略",
+        "iepSupport": "IEP 支持",
+        "learningTips": "学习技巧"
+      },
+      "empty": "暂无资源",
+      "emptyBody": "我们正在为 {learner} 精选指南。请稍后再来查看。",
+      "helpBody": "我们的关怀团队随时为你提供资源、策略和后续步骤。",
+      "helpTitle": "需要个性化帮助？",
+      "list": [
+        {
+          "cat": "homeStrategies",
+          "desc": "基于图片的日常流程，让过渡更顺畅。",
+          "title": "行之有效的视觉日程表"
+        },
+        {
+          "cat": "learningTips",
+          "desc": "练习字母发音的趣味方法。",
+          "title": "适合 6–8 岁的拼读游戏"
+        },
+        {
+          "cat": "iepSupport",
+          "desc": "该带什么以及该提哪些问题。",
+          "title": "为 IEP 会议做准备"
+        },
+        {
+          "cat": "learningTips",
+          "desc": "课间两分钟的状态重置。",
+          "title": "帮助重新专注的活动休息"
+        },
+        {
+          "cat": "downloads",
+          "desc": "可下载的温和亲子共读日常流程。",
+          "title": "每天 10 分钟一起阅读"
+        },
+        {
+          "cat": "communication",
+          "desc": "建立自信的激励策略。",
+          "title": "庆祝每一个小进步"
+        }
+      ],
+      "messageTeam": "给团队发消息",
+      "readGuide": "阅读指南",
+      "recommended": [
+        {
+          "cat": "learningTips",
+          "desc": "简短平静的日常流程，逐渐培养专注力。",
+          "title": "在家培养阅读耐力"
+        },
+        {
+          "cat": "iepSupport",
+          "desc": "对每个部分进行通俗易懂的逐项讲解。",
+          "title": "读懂你孩子的 IEP"
+        },
+        {
+          "cat": "homeStrategies",
+          "desc": "打造一个平静、少干扰的学习角落。",
+          "title": "对感官友好的学习空间"
+        },
+        {
+          "cat": "communication",
+          "desc": "用简单的话术支持情绪沟通。",
+          "title": "谈论情绪感受"
+        }
+      ],
+      "recommendedFor": "为 {learner} 推荐",
+      "saved": {
+        "iepChecklist": "IEP 会议清单",
+        "readingRoutines": "10 分钟阅读日常",
+        "visualSchedule": "视觉日程表指南"
+      },
+      "savedTitle": "已保存的资源",
+      "search": "搜索资源…",
+      "subtitle": "探索助力 {learner} 学习之旅的指南、技巧和支持工具。",
+      "title": "资源"
+    },
+    "sessions": {
+      "details": "详情",
+      "empty": "暂无安排的课程",
+      "emptyBody": "当 {learner} 有课程或治疗安排时，将显示在这里。",
+      "errorTitle": "我们无法加载课程",
+      "openSession": "打开课程",
+      "readyBody": "一节由 {tutor} 主讲的 AI 课程已就绪，随时等待 {learner} 开始。",
+      "readyTitle": "{subject}——现在即可开始",
+      "subtitle": "{learner} 各学科的进行中和即将开始的学习课程。",
+      "tag": {
+        "ai_lesson": "AI 课程",
+        "assessment": "评估",
+        "meeting": "会议",
+        "therapy": "治疗"
+      },
+      "title": "课程",
+      "upcomingTitle": "即将开始的课程"
+    },
+    "settings": {
+      "accessibility": {
+        "captions": "字幕",
+        "captionsDesc": "为任何语音内容显示字幕。",
+        "colorTheme": "配色主题",
+        "colorThemeDesc": "平静模式会降低亮度和饱和度。",
+        "desc": "这些偏好设置适用于每一节课、辅导和作业。",
+        "font": "字体",
+        "fontAtkinson": "Atkinson",
+        "fontDesc": "高度易读的字体能帮助许多阅读者。",
+        "fontDyslexic": "OpenDyslexic",
+        "fontSystem": "系统",
+        "readAloud": "朗读音频",
+        "readAloudDesc": "辅导可以朗读文本和问题。",
+        "reduceMotion": "减弱动态效果",
+        "reduceMotionDesc": "尽量减少动画和移动效果。",
+        "sizeDefault": "默认",
+        "sizeLarge": "大",
+        "sizeXl": "特大",
+        "spacingDefault": "默认",
+        "spacingWide": "宽",
+        "spacingWider": "更宽",
+        "textSize": "文字大小",
+        "textSizeDesc": "舒适的阅读字号。",
+        "textSpacing": "文字间距",
+        "textSpacingDesc": "字母和行之间的间距。",
+        "themeBright": "明亮",
+        "themeCalm": "平静",
+        "themeContrast": "高对比度",
+        "title": "{learner} 的无障碍设置"
+      },
+      "account": {
+        "communication": {
+          "careTeamDesc": "当团队成员发布更新时通过邮件通知我。",
+          "careTeamTitle": "关怀团队更新",
+          "commLanguage": "沟通语言",
+          "commLanguageValue": "英语（美国）",
+          "desc": "AIVO 和你的关怀团队如何以及何时联系你。",
+          "email": "电子邮件",
+          "phone": "电话",
+          "preferredMethod": "首选联系方式",
+          "quietHoursDesc": "晚上 9:00 至早上 7:00 不发送通知。",
+          "quietHoursTitle": "免打扰时段",
+          "sms": "短信",
+          "title": "沟通偏好"
+        },
+        "connected": {
+          "clever": "Clever（学校 SSO）",
+          "cleverAccount": "林肯小学",
+          "connect": "连接",
+          "connected": "已连接",
+          "desc": "更快登录，并在你允许的范围内同步。",
+          "disconnect": "断开连接",
+          "google": "Google",
+          "googleAccount": "sarah.hamilton@gmail.com",
+          "microsoft": "Microsoft",
+          "notConnected": "未连接",
+          "title": "已连接的账户"
+        },
+        "deleteAccount": {
+          "body": "这将永久删除你的账户和所有学习者数据。此操作无法撤销。",
+          "cancelInstead": "改为取消订阅",
+          "confirmBody": "这将永久移除所有家庭数据。此操作无法撤销。",
+          "confirmBtn": "删除账户",
+          "confirmTitle": "删除你的账户？",
+          "deleteBtn": "删除我的账户",
+          "items": [
+            "学习者档案和学习历史",
+            "所有报告、IEP 目标和进度数据",
+            "与你的关怀团队的消息",
+            "账单详情（在最后一次开票之后）"
+          ],
+          "title": "删除账户",
+          "whatRemoved": "将被移除的内容"
+        },
+        "export": {
+          "desc": "下载你家庭信息的可移植副本。",
+          "download": "下载",
+          "expired": "已过期",
+          "export1": "2025 年 4 月 2 日 · PDF",
+          "export2": "2025 年 1 月 15 日 · CSV",
+          "format": "格式",
+          "include": {
+            "history": "学习历史",
+            "iep": "IEP 与目标",
+            "messages": "消息",
+            "reports": "报告"
+          },
+          "ready": "已就绪",
+          "recentExports": "最近的导出",
+          "requestedBody": "我们正在准备你的数据，准备好后会通过邮件通知 {email}——通常在 24 小时内。",
+          "requestedTitle": "已申请导出。",
+          "requestExport": "申请导出",
+          "title": "导出你的数据",
+          "whatToInclude": "包含哪些内容"
+        },
+        "family": {
+          "addGuardian": "+ 添加监护人",
+          "desc": "你家庭的监护人和紧急联系人。",
+          "emergencyContact": "紧急联系人",
+          "emergencyValue": "Michael Hamilton · (555) 987-6543",
+          "guardians": "监护人",
+          "homeRegion": "家庭所在地区",
+          "homeRegionValue": "加利福尼亚州旧金山 · 太平洋时间",
+          "invited": "已邀请",
+          "parent": "家长",
+          "primaryParent": "主要家长",
+          "title": "家庭信息",
+          "you": "你"
+        },
+        "familyOverview": {
+          "active": "活跃",
+          "desc": "你的家庭中有 {count} 位学习者。",
+          "inactive": "未活跃",
+          "latestActivity": "最近活动",
+          "manage": "管理学习者",
+          "title": "家庭概览"
+        },
+        "nav": {
+          "communication": "沟通",
+          "connected": "已连接的账户",
+          "delete": "删除账户",
+          "export": "导出数据",
+          "family": "家庭",
+          "profile": "个人资料"
+        },
+        "privacyCard": {
+          "body": "我们致力于保护你家庭的信息，并让你掌握控制权。",
+          "review": "查看隐私设置",
+          "title": "你的隐私与信任至关重要"
+        },
+        "profile": {
+          "desc": "更新你的个人信息和账户详情。",
+          "edit": "编辑个人资料",
+          "email": "电子邮件",
+          "fullName": "全名",
+          "langRegionTitle": "语言与地区",
+          "language": "语言",
+          "languageValue": "英语（美国）",
+          "phone": "电话",
+          "phoneValue": "(555) 123-4567",
+          "role": "角色",
+          "roleValue": "主要家长",
+          "timezone": "时区",
+          "timezoneValue": "(GMT-7:00) 太平洋时间",
+          "title": "个人资料信息"
+        },
+        "rail": {
+          "a11yDesc": "快速访问 {learner} 的关键无障碍偏好设置。",
+          "a11yTitle": "无障碍快捷设置",
+          "audioSupport": "音频支持",
+          "audioValue": "已启用",
+          "colorTheme": "配色主题",
+          "colorThemeValue": "平静",
+          "font": "字体",
+          "fontValue": "Atkinson Hyperlegible",
+          "helpBody": "我们的关怀团队随时为你提供支持。",
+          "helpBtn": "访问帮助中心",
+          "helpTitle": "需要帮助？",
+          "manageAll": "管理所有无障碍设置",
+          "notifBody": "及时了解 {learner} 的进度和重要更新。",
+          "notifBtn": "管理通知",
+          "notifTitle": "通知",
+          "textSize": "文字大小",
+          "textSizeValue": "大",
+          "textSpacing": "文字间距",
+          "textSpacingValue": "更宽"
+        }
+      },
+      "billing": {
+        "active": "生效中",
+        "backToBilling": "返回账单",
+        "cancel": "取消订阅",
+        "cancelBody": "你可以随时取消——{learner} 在当前账单周期结束前仍可继续使用。",
+        "cancelHeading": "很遗憾你要离开",
+        "cancelledBody": "{learner} 在 {date} 之前仍享有完整访问权限。之后，家庭套餐将不再续订，账单也会停止。在此之前你可以随时重新激活。",
+        "cancelledTitle": "你的订阅已取消",
+        "cancelledToast": "订阅已取消",
+        "cancelSub": "在你取消之前——主要原因是什么？这有助于我们为像你这样的家庭做得更好。",
+        "cancelTitle": "取消订阅",
+        "choosePlan": "选择你的套餐",
+        "choosePlanSub": "升级立即生效；降级在下个周期生效。",
+        "colAmount": "金额",
+        "colDate": "日期",
+        "colDesc": "说明",
+        "colStatus": "状态",
+        "confirmCancel": "确认取消",
+        "current": "当前",
+        "currentPlanBtn": "当前套餐",
+        "downloadAll": "全部下载",
+        "expires": "有效期至 {month}/{year}",
+        "failed": "失败",
+        "historyTitle": "账单历史",
+        "invoiceDesc": "家庭套餐 · 月付",
+        "invoicesTitle": "发票",
+        "keepPlan": "保留我的套餐",
+        "managePlan": "管理套餐",
+        "monthly": "月付",
+        "nextBilling": "下次扣款 {date}",
+        "open": "未结清",
+        "paid": "已支付",
+        "pastDue": "已逾期",
+        "paymentFailed": "支付失败",
+        "paymentFailedBody": "{card} 被拒绝。请更新你的银行卡，让 {learner} 的学习不中断。",
+        "paymentMethodTitle": "支付方式",
+        "paymentUpdated": "支付方式已更新。",
+        "pdf": "PDF",
+        "perMo": "/月",
+        "planChanged": "套餐已更新——更改已生效。",
+        "planDesc": "最多 4 位学习者 · 所有学科 · 完整关怀团队访问权限。",
+        "planName": "家庭套餐",
+        "reactivate": "重新激活套餐",
+        "reactivatedToast": "欢迎回来——你的套餐已重新生效。",
+        "reasons": [
+          "太贵了",
+          "使用得不够多",
+          "缺少我需要的功能",
+          "找到了其他工具",
+          "暂时停用一段时间"
+        ],
+        "receipt": "收据",
+        "update": "更新",
+        "updatePayment": "更新支付方式",
+        "upgradeBtn": "切换到此套餐",
+        "viewInvoices": "查看发票",
+        "whatYouLose": "你将失去：",
+        "whatYouLoseBody": "个性化 AI 课程、IEP 进度跟踪、关怀团队协作，以及周期结束后 {learner} 的学习历史。",
+        "yearly": "年付 · 节省 20%"
+      },
+      "notifPrefs": {
+        "desc": "选择你希望以何种方式接收每类更新。",
+        "email": "电子邮件",
+        "push": "推送",
+        "rows": [
+          {
+            "desc": "每周摘要和里程碑。",
+            "label": "进度更新"
+          },
+          {
+            "desc": "来自你关怀团队的新消息。",
+            "label": "消息"
+          },
+          {
+            "desc": "即将到来的课程和治疗。",
+            "label": "课程提醒"
+          },
+          {
+            "desc": "待审阅的新建议。",
+            "label": "AIVO 建议"
+          },
+          {
+            "desc": "收据和付款提醒。",
+            "label": "账单"
+          }
+        ],
+        "sms": "短信",
+        "title": "通知偏好"
+      },
+      "privacyTab": {
+        "consentBody": "更改你为每位学习者允许使用的数据和 AI 功能。",
+        "consentTitle": "授权同意",
+        "deleteBody": "申请删除特定数据或你的账户。",
+        "deleteTitle": "删除",
+        "exportBody": "下载你家庭数据的可移植副本。",
+        "exportTitle": "导出",
+        "openCenter": "打开完整隐私中心"
+      },
+      "savedToast": "已保存——你的更改已生效。",
+      "security": {
+        "change": "更改",
+        "device1": "MacBook · Chrome",
+        "device1Meta": "加利福尼亚州旧金山 · 当前活跃",
+        "device2": "iPhone · AIVO 应用",
+        "device2Meta": "加利福尼亚州旧金山 · 2 小时前",
+        "manage": "管理",
+        "passwordDesc": "上次更改于 3 个月前。",
+        "passwordTitle": "密码",
+        "sessionsTitle": "活跃会话",
+        "signOutAll": "退出所有其他设备",
+        "signOutDevice": "退出登录",
+        "thisDevice": "当前设备",
+        "twoFactorDesc": "在登录时增加一个验证码，提供额外安全保障。",
+        "twoFactorOn": "已开启",
+        "twoFactorTitle": "双重身份验证"
+      },
+      "subtitle": "管理你的账户、偏好设置和 {learner} 的学习体验。",
+      "tabs": {
+        "accessibility": "无障碍",
+        "account": "账户",
+        "billing": "账单与套餐",
+        "notifications": "通知",
+        "privacy": "隐私与数据",
+        "security": "安全",
+        "team": "团队"
+      },
+      "team": {
+        "desc": "支持 {learner} 的人员。他们只能看到你允许的内容。",
+        "manageTeam": "管理团队",
+        "role": {
+          "caregiver": "照护者",
+          "teacher": "教师",
+          "therapist": "治疗师"
+        },
+        "status": {
+          "accepted": "已加入团队",
+          "contributed": "已贡献",
+          "declined": "已拒绝",
+          "expired": "已过期",
+          "invited": "已邀请",
+          "revoked": "已移除"
+        },
+        "title": "关怀团队"
+      },
+      "title": "设置"
+    },
+    "shell": {
+      "accessibility": "无障碍",
+      "accessibilitySettings": "无障碍设置",
+      "addLearner": "添加学习者",
+      "encourageBody": "你的支持帮助 {learner} 每天都在成长。",
+      "encourageTitle": "你做得太棒了！",
+      "familyWorkspace": "家庭工作区",
+      "getSupport": "获取支持",
+      "language": "语言",
+      "manageLearners": "管理学习者",
+      "notifications": "通知",
+      "profile": "个人资料",
+      "roleLabel": "家长",
+      "sensoryMode": "感官模式",
+      "sensoryOptions": {
+        "calm": "平静",
+        "focus": "专注模式",
+        "standard": "标准"
+      },
+      "settings": "设置",
+      "signOut": "退出登录",
+      "switchLearner": "切换学习者"
+    },
+    "team": {
+      "actions": {
+        "cancel": "取消",
+        "editPermissions": "编辑权限",
+        "invite": "邀请",
+        "resend": "重新发送",
+        "restore": "恢复",
+        "revoke": "撤销",
+        "suspend": "暂停"
+      },
+      "empty": {
+        "caregivers": "暂无照护者。邀请一位来帮助支持这名学习者。",
+        "invitations": "暂无待处理的邀请。",
+        "therapists": "暂无治疗师。您可以邀请治疗师或接受学区提供方。"
+      },
+      "invite": {
+        "caregiverTitle": "邀请照护者",
+        "consentBody": "邀请此人即表示您确认有权与其分享这些信息。您可随时暂停或终止其访问权限。",
+        "consentTitle": "此照护者将看到的内容",
+        "customize": "自定义权限",
+        "email": "电子邮箱",
+        "error": "我们无法发送邀请。请重试。",
+        "preset": "权限预设",
+        "send": "发送邀请",
+        "sending": "正在发送…",
+        "success": "邀请已发送。",
+        "therapistTitle": "邀请治疗师"
+      },
+      "noLearners": "请先添加学习者，然后开始邀请照护者和治疗师。",
+      "selectLearner": "选择学习者",
+      "states": {
+        "ACCEPTED": "已激活",
+        "CANCELLED": "已取消",
+        "DECLINED": "已拒绝",
+        "EXPIRED": "已过期",
+        "PENDING": "邀请已发送",
+        "REVOKED": "已结束",
+        "SUSPENDED": "已暂停"
+      },
+      "subtitle": "管理您为 {learner} 邀请的照护者和治疗师。",
+      "tabs": {
+        "activity": "近期活动",
+        "caregivers": "照护者",
+        "invitations": "邀请",
+        "therapists": "治疗师"
+      },
+      "title": "团队与访问权限"
     }
   },
   "teacher": {
@@ -356,7 +1953,233 @@
       "calendar": "日历",
       "messages": "消息",
       "reports": "报告",
-      "settings": "设置"
+      "settings": "设置",
+      "assignments": "作业",
+      "gradebook": "成绩册",
+      "quizzes": "测验"
+    },
+    "assignments": {
+      "addCategory": "添加类别",
+      "categories": "成绩类别",
+      "category": "类别",
+      "dueDate": "截止日期",
+      "enterScores": "输入分数",
+      "gradesTitle": "成绩",
+      "maxPoints": "满分",
+      "newAssignment": "新建作业",
+      "noAssignments": "暂无作业——创建一个以开始评分。",
+      "noGrades": "输入一些分数以查看计算出的成绩。",
+      "saveScores": "保存分数",
+      "subtitle": "加权类别、基于分值的作业以及计算出的字母等级。",
+      "title": "作业与成绩",
+      "weight": "权重"
+    },
+    "calendar": {
+      "events": [
+        {
+          "kind": "lessons",
+          "title": "阅读小组"
+        },
+        {
+          "kind": "iep",
+          "title": "IEP 复审 · Liam"
+        },
+        {
+          "kind": "meetings",
+          "title": "教职工会议"
+        },
+        {
+          "kind": "lessons",
+          "title": "数学学习角"
+        }
+      ],
+      "legend": {
+        "iep": "IEP",
+        "lessons": "课程",
+        "meetings": "会议"
+      },
+      "subtitle": "课程、IEP 会议及重要校历日期。",
+      "title": "日历",
+      "weekdays": [
+        "日",
+        "一",
+        "二",
+        "三",
+        "四",
+        "五",
+        "六"
+      ]
+    },
+    "districtFunded": "学区资助",
+    "districtFundedBody": "您的席位由 Lincoln 学区承担。无需付费。",
+    "footer": "© Aivo Learning · Lincoln Elementary School",
+    "gradebook": {
+      "classAverage": "班级平均",
+      "colAverage": "平均",
+      "colStudent": "学生",
+      "empty": "暂无掌握程度数据",
+      "emptyBody": "当您的学生与 AIVO 导师互动时，他们的技能掌握情况将显示在此处。",
+      "noSkills": "尚未对该学生评估任何技能。",
+      "skillsTitle": "技能",
+      "subtitle": "全班技能掌握情况——按进度等级用颜色标示。",
+      "title": "成绩册"
+    },
+    "home": {
+      "allStudents": "所有学生",
+      "attentionTitle": "需要您关注",
+      "developIep": "制定 IEP",
+      "emptyAttention": "所有人都进展顺利 🎉",
+      "errorTitle": "我们无法加载您的班级",
+      "greeting": "早上好，{name}",
+      "inviteParent": "邀请家长",
+      "kpis": {
+        "activeIeps": "活跃 IEP",
+        "avgMastery": "平均掌握程度",
+        "reviewsDue": "待复审",
+        "students": "学生"
+      },
+      "messageFamily": "给家庭发消息",
+      "quickActions": "快捷操作",
+      "subtitle": "这是您班级的概览。",
+      "uploadSyllabus": "上传教学大纲"
+    },
+    "iep": {
+      "accom": {
+        "extendedTime": "延长时间",
+        "readAloud": "朗读",
+        "visualSchedule": "视觉日程表"
+      },
+      "accommodations": "便利措施",
+      "add": "+ 添加",
+      "addGoal": "+ 添加目标领域",
+      "addSuggested": "添加建议目标",
+      "awaiting": "等待中",
+      "drafting": "起草中",
+      "errorTitle": "我们无法加载此 IEP",
+      "goalAreas": "目标领域",
+      "saveDraft": "保存草稿",
+      "savedToast": "草稿已保存",
+      "signoff": {
+        "parent": "家长",
+        "slp": "D. Reyes（SLP）",
+        "teacher": "Alvarez 老师（教师）"
+      },
+      "signoffTitle": "团队与签署",
+      "submit": "提交审查",
+      "submittedToast": "已提交团队审查",
+      "subtitle": "起草、完善并提交目标供团队审查。",
+      "suggestionBody": "根据 {name} 的基线，可考虑为阅读耐力设定一个流畅度目标。",
+      "suggestionsTitle": "AIVO 建议",
+      "target": "目标值",
+      "title": "制定 IEP · {name}"
+    },
+    "invite": {
+      "cancel": "取消",
+      "email": "家长邮箱",
+      "emailPlaceholder": "parent@email.com",
+      "learner": "学生",
+      "send": "发送邀请",
+      "sent": "邀请已发送至 {email}。",
+      "subtitle": "向家庭发送邀请，以关注孩子的学习。",
+      "title": "邀请家长"
+    },
+    "reports": {
+      "empty": "暂无报告",
+      "errorTitle": "我们无法加载报告",
+      "kpis": {
+        "avgActiveDays": "平均活跃天数",
+        "classMastery": "班级掌握程度",
+        "iepOnTrack": "进展正常的 IEP 目标",
+        "lessons30d": "课程（30 天）"
+      },
+      "reportDesc": {
+        "assessment": "季度目标达成情况摘要。",
+        "iep": "各活跃 IEP 的逐项目标状态。",
+        "progress": "过去 30 天全班的掌握程度与成长。",
+        "subject": "聚焦某一学习者各学科的情况。",
+        "therapy": "供团队查看的治疗进度。"
+      },
+      "reportType": {
+        "assessment": "成效",
+        "iep": "IEP 摘要",
+        "progress": "班级进度",
+        "subject": "学科细分",
+        "therapy": "治疗"
+      },
+      "subtitle": "班级及每位学生的进度——可分享或导出用于会议。",
+      "title": "报告",
+      "view": "查看"
+    },
+    "schoolBadge": "学校 · Lincoln Elementary",
+    "settings": {
+      "billingBody": "您的 AIVO 席位由 Lincoln 学区资助。您的账户无需管理任何账单——如有授权问题请联系您的学区管理员。",
+      "billingTitle": "账单",
+      "cancel": "取消",
+      "edit": "编辑",
+      "familyNotifBody": "当家庭回复时给我发送邮件。",
+      "familyNotifTitle": "家庭消息通知",
+      "iepReminderBody": "在复审到期前 7 天提醒我。",
+      "iepReminderTitle": "IEP 复审提醒",
+      "name": "姓名",
+      "nameValue": "Maria Alvarez",
+      "prefsTitle": "班级偏好设置",
+      "profileSubtitle": "您的教育者账户详情。",
+      "profileTitle": "个人资料",
+      "role": "角色",
+      "roleValue": "二年级教师",
+      "room": "教室",
+      "roomValue": "14",
+      "save": "保存",
+      "savedToast": "个人资料已保存",
+      "school": "学校",
+      "schoolValue": "Lincoln Elementary",
+      "subtitle": "您的个人资料和班级偏好设置。",
+      "title": "设置"
+    },
+    "students": {
+      "colActive": "最近活跃",
+      "colIep": "IEP",
+      "colMastery": "掌握程度",
+      "colStudent": "学生",
+      "empty": "暂无学生",
+      "emptyBody": "学生入班后将显示在此处。",
+      "errorTitle": "我们无法加载您的花名册",
+      "iepNo": "—",
+      "iepYes": "IEP",
+      "open": "打开",
+      "subtitle": "您的二年级花名册 · {count} 名学习者",
+      "title": "学生"
+    },
+    "syllabus": {
+      "aligned": "已对齐",
+      "choose": "选择文件",
+      "drop": "将您的教学大纲拖放到此处",
+      "files": [
+        {
+          "meta": "上传于 5 月 12 日 · 1.2 MB",
+          "name": "Grade 2 ELA Syllabus.pdf",
+          "status": "aligned"
+        },
+        {
+          "meta": "上传于 5 月 8 日 · 840 KB",
+          "name": "Math Units 4–6.docx",
+          "status": "aligned"
+        },
+        {
+          "meta": "今天上传 · 2.1 MB",
+          "name": "Science Curriculum Map.pdf",
+          "status": "processing"
+        }
+      ],
+      "formats": "PDF、DOCX 或图片 · 最大 20 MB",
+      "howBody1": "对于入读您班级的学习者，AIVO 会将教学大纲映射到每位导师的课程，使学校与 AIVO 保持同步。",
+      "howBody2": "仅在家学习的学习者不受影响。",
+      "howTitle": "AIVO 如何使用此内容",
+      "processing": "处理中",
+      "subtitle": "上传您的班级教学大纲，让 AIVO 将课程与您所教授的内容对齐——适用于已入读的学习者。",
+      "title": "教学大纲与课程",
+      "uploadedTitle": "已上传的教学大纲",
+      "uploadedToast": "教学大纲已上传——AIVO 正在对齐课程"
     }
   },
   "marketing": {
@@ -378,9 +2201,9 @@
       "ctaSecondary": "观看演示",
       "trust": "专为成人可见性、更平静的学习体验和清晰的后续步骤而设计。",
       "compliance": [
-        "COPPA-AWARE",
-        "FERPA-AWARE",
-        "SOC 2 ALIGNED",
+        "符合 COPPA",
+        "符合 FERPA",
+        "符合 SOC 2",
         "WCAG 2.2 AA"
       ],
       "complianceNote": "为隐私、无障碍以及负责任的学生数据实践而设计。",
@@ -430,7 +2253,8 @@
         "ferpa": "FERPA 合规",
         "accessibility": "无障碍",
         "security": "安全",
-        "trust": "信任中心"
+        "trust": "信任中心",
+        "helpCenter": "帮助中心"
       }
     },
     "finalCta": {
@@ -523,7 +2347,9 @@
       "subscribe": "订阅",
       "success": "订阅成功！欢迎来到宁静角落。",
       "privacy": "我们重视你的隐私。请阅读我们的隐私政策。",
-      "invalid": "请输入有效的电子邮件地址。"
+      "invalid": "请输入有效的电子邮件地址。",
+      "errSubscribe": "无法为您订阅，请重试。",
+      "subscribing": "正在订阅…"
     },
     "landing": {
       "heroSocial": "与家庭和特殊教育工作者共同打造",
@@ -2556,7 +4382,9 @@
             "body": "媒体咨询、新闻稿和合作机会。",
             "email": "press@aivolearning.com"
           }
-        ]
+        ],
+        "errSend": "无法发送您的留言，请重试。",
+        "sending": "正在发送…"
       },
       "accessibility": {
         "title": "无障碍",
@@ -3064,14 +4892,200 @@
           "reply": "根本没有“画错”这回事——艺术表达的是你的想法。我们先从你喜欢的形状和颜色开始，看看它们会把我们带到哪里。"
         }
       }
-    }
+    },
+    "tutors14": [
+      {
+        "bg": "#F3EEFE",
+        "color": "#7C3AED",
+        "desc": "通过耐心的分步引导，建立数字自信。",
+        "emoji": "🔢",
+        "name": "Nova",
+        "subject": "数学"
+      },
+      {
+        "bg": "#E6F7F4",
+        "color": "#10B981",
+        "desc": "减少视觉干扰并朗读内容，提升理解能力。",
+        "emoji": "📚",
+        "name": "Sage",
+        "subject": "英语与阅读"
+      },
+      {
+        "bg": "#FEF7E6",
+        "color": "#F59E0B",
+        "desc": "用动手实践和直观的课程，把好奇心变成发现。",
+        "emoji": "🔬",
+        "name": "Spark",
+        "subject": "科学"
+      },
+      {
+        "bg": "#EEF0FF",
+        "color": "#6366F1",
+        "desc": "通过故事和时间线让历史鲜活起来。",
+        "emoji": "🏛️",
+        "name": "Chrono",
+        "subject": "历史"
+      },
+      {
+        "bg": "#E6FAFE",
+        "color": "#06B6D4",
+        "desc": "通过有趣的谜题培养计算思维。",
+        "emoji": "💻",
+        "name": "Pixel",
+        "subject": "编程"
+      },
+      {
+        "bg": "#FCE7F3",
+        "color": "#EC4899",
+        "desc": "以舒适的节奏练习发音和语言。",
+        "emoji": "🗣️",
+        "name": "Echo",
+        "subject": "言语"
+      },
+      {
+        "bg": "#F3EEFE",
+        "color": "#8B5CF6",
+        "desc": "识别情绪，建立平静而自信的自我调节能力。",
+        "emoji": "💜",
+        "name": "Harmony",
+        "subject": "社交情感"
+      },
+      {
+        "bg": "#E6F7F4",
+        "color": "#14B8A6",
+        "desc": "一处一处地探索世界及其多元文化。",
+        "emoji": "🌍",
+        "name": "Atlas",
+        "subject": "地理"
+      },
+      {
+        "bg": "#FCEAFE",
+        "color": "#D946EF",
+        "desc": "在声音和律动中找到节奏与快乐。",
+        "emoji": "🎵",
+        "name": "Cadence",
+        "subject": "音乐"
+      },
+      {
+        "bg": "#E9FAEF",
+        "color": "#22C55E",
+        "desc": "用温和的提示鼓励运动和健康习惯。",
+        "emoji": "🏃",
+        "name": "Vigor",
+        "subject": "体育与健康"
+      },
+      {
+        "bg": "#E6F6FE",
+        "color": "#0EA5E9",
+        "desc": "以温暖和重复的方式介绍新词汇。",
+        "emoji": "🌐",
+        "name": "Lingua",
+        "subject": "语言"
+      },
+      {
+        "bg": "#FEECEB",
+        "color": "#EF4444",
+        "desc": "在工程挑战中设计、搭建并动手探索。",
+        "emoji": "⚙️",
+        "name": "Forge",
+        "subject": "STEM"
+      },
+      {
+        "bg": "#FEF1E7",
+        "color": "#F97316",
+        "desc": "培养独立性和执行功能的日常习惯。",
+        "emoji": "🧭",
+        "name": "Compass",
+        "subject": "生活技能"
+      },
+      {
+        "bg": "#F5ECFE",
+        "color": "#A855F7",
+        "desc": "通过艺术和自我表达激发想象力。",
+        "emoji": "🎨",
+        "name": "Muse",
+        "subject": "创意艺术"
+      }
+    ]
   },
   "team": {
     "accept": {
-      "actionError": "We couldn't complete that. Please try again."
+      "actionError": "我们无法完成该操作。请重试。",
+      "acceptCta": "接受并加入团队",
+      "acceptedBody": "欢迎——您现在以 {role} 的身份支持 {learner}。已通知 {inviter}。",
+      "acceptedTitle": "您已加入团队！🎉",
+      "assessNote": "分享您对 {learner} 的了解——这与其家庭完成的快速评估相同。",
+      "backToDashboard": "返回仪表板",
+      "blurb": {
+        "caregiver": "{inviter} 希望您帮忙为 {learner} 加油鼓劲。您将看到其进度并送上鼓励——账单和隐私由 {inviter} 掌管。",
+        "parent": "{inviter} 在学校将 {learner} 设置进了 AIVO，并邀请您以家长身份加入——这样您就能关注其学习并在家塑造其计划。",
+        "teacher": "{inviter} 希望您加入 {learner} 的关护团队，以便您将课堂作业与其 AIVO 学习对齐，并共同追踪 IEP 目标。",
+        "therapist": "{inviter} 邀请您支持 {learner} 的言语目标。您将能够贡献治疗目标，纳入其 IEP。"
+      },
+      "dashboardCta": "前往我的仪表板",
+      "decline": "拒绝邀请",
+      "declineBody": "将通知 {inviter}。您日后随时可被重新邀请。",
+      "declineConfirm": "是的，拒绝",
+      "declinedBody": "我们已告知 {inviter}。您随时可被重新邀请。",
+      "declinedTitle": "邀请已拒绝",
+      "declineTitle": "拒绝此邀请？",
+      "demoLabel": "预览场景",
+      "errorTitle": "我们无法打开此邀请",
+      "expiredBody": "邀请有效期为 7 天。请让 {inviter} 重新发送一份。",
+      "expiredTitle": "此邀请已过期",
+      "goBack": "返回",
+      "hasAccountNote": "直接进入您的仪表板。",
+      "heading": "{inviter} 邀请您支持 {learner}",
+      "invitedAs": "您被邀请担任 {role}",
+      "needsAccountNote": "设置您的免费账户即可开始——只需一分钟。",
+      "provideAssessmentCta": "提供您的评估",
+      "scenarios": {
+        "caregiver": "家长 → 照护者",
+        "parent": "教师 → 家长",
+        "teacher": "家长 → 教师",
+        "therapist": "家长 → 治疗师"
+      },
+      "secure": "安全邀请",
+      "sentExpires": "邀请发送于 {when} · 7 天后过期",
+      "sentToday": "今天",
+      "setupCta": "设置我的账户",
+      "skipToDashboard": "暂时跳过",
+      "trust": "{inviter} 掌控您的访问权限，并可随时更改或移除。您只会看到他们分享的内容。",
+      "usedBody": "此邀请似乎已被接受。如有需要，请向 {inviter} 索取新链接。",
+      "usedTitle": "此邀请已被使用",
+      "willSee": "您将能够看到的内容",
+      "wrongAccountBody": "它发送至 {invited}，但您当前以 {current} 登录。请使用受邀邮箱登录以继续。",
+      "wrongAccountCta": "切换账户",
+      "wrongAccountTitle": "此邀请面向另一个账户"
     },
     "hub": {
-      "invalidEmail": "Please enter a valid email address."
+      "invalidEmail": "请输入有效的电子邮箱地址。",
+      "count": "{count, plural, one {# 人} other {# 人}}",
+      "emailLabel": "电子邮箱地址",
+      "emailPlaceholder": "teammate@email.com",
+      "emptyBody": "邀请教师、照护者或治疗师，共同支持 {learner}。",
+      "emptyTitle": "暂无团队成员",
+      "errorTitle": "我们无法加载关护团队",
+      "inviteSubtitle": "选择一个角色，添加其邮箱，我们将发送一份温馨的邀请。",
+      "inviteTitle": "邀请团队成员",
+      "onTeam": "已在团队中",
+      "remind": "提醒",
+      "reminded": "提醒已发送",
+      "remove": "移除",
+      "removeBody": "他们将立即失去对 {learner} 的访问权限。您日后可重新邀请他们。",
+      "removeConfirm": "移除",
+      "removeTitle": "移除 {name}？",
+      "send": "发送邀请",
+      "sentMsg": "已以 {role} 身份将邀请发送至 {email}。",
+      "stageAccepted": "已加入 · {date}",
+      "stageContributed": "已分享意见 · {date}",
+      "stageDeclined": "邀请已拒绝",
+      "stageExpired": "邀请已过期 · 重新发送以再次尝试",
+      "stageInvited": "邀请已发送 · 等待加入",
+      "stageRevoked": "访问权限已移除",
+      "subtitle": "邀请支持 {learner} 的人。每个人只能看到您允许的内容。",
+      "theirRole": "其角色",
+      "title": "{learner} 的关护团队"
     },
     "seats": {
       "title": "团队访问权限",
@@ -3142,6 +5156,22 @@
         "LEARNER_RELATIONSHIP_CONTRACT_LIMIT_REACHED": "该学习者的合同没有剩余的{role}名额。",
         "LEARNER_RELATIONSHIP_ORG_ASSIGNMENT_REQUIRED": "请让您的组织管理员添加该{role}。"
       }
+    },
+    "roleDesc": {
+      "caregiver": "家庭成员或助理",
+      "teacher": "课堂 + 作业",
+      "therapist": "言语、职能治疗、心理辅导"
+    },
+    "roles": {
+      "caregiver": "照护者",
+      "parent": "家长",
+      "teacher": "教师",
+      "therapist": "治疗师"
+    },
+    "status": {
+      "accepted": "已在团队中",
+      "contributed": "已贡献",
+      "invited": "已邀请"
     }
   },
   "admin": {
@@ -3201,8 +5231,250 @@
         "settingsYes": "是",
         "settingsNo": "否",
         "settingsEnabled": "已启用",
-        "settingsDisabled": "已禁用"
-      }
+        "settingsDisabled": "已禁用",
+        "actionCol": "操作",
+        "active": "活跃",
+        "activeIeps": "活跃 IEP",
+        "activeLearners": "活跃学习者",
+        "activitySub": "您学区内的管理活动。",
+        "activityTitle": "活动日志",
+        "actor": "操作者",
+        "allFilter": "全部",
+        "allRoles": "所有角色",
+        "analyticsSub": "您学区内的参与度与功能等级分布。",
+        "analyticsTitle": "分析",
+        "assignedAt": "已分配",
+        "avgSession": "平均会话",
+        "awaitingSignatures": "等待签名",
+        "byGrade": "按年级",
+        "bySchool": "按学校",
+        "bySubject": "按学科",
+        "capacity": "容量",
+        "classes": "班级",
+        "classroomsAllSchools": "所有学校",
+        "classroomsColCapacity": "容量",
+        "classroomsColGrade": "年级",
+        "classroomsColName": "教室",
+        "classroomsColSchool": "学校",
+        "classroomsColSubject": "学科",
+        "classroomsEmpty": "所选学校暂无教室记录。",
+        "classroomsSub": "您学区内每所学校的教室。可按学校筛选以缩小列表范围。",
+        "classroomsTitle": "教室",
+        "completionRate": "完成率",
+        "deactivated": "已停用",
+        "disability": "残障类型",
+        "drafts": "进行中的草稿",
+        "dueIn30": "待复核（30 天内）",
+        "dueSoonBadge": "即将到期",
+        "email": "电子邮箱",
+        "end": "结束",
+        "evalsInProgress": "进行中的评估",
+        "evaluationsTitle": "进行中的评估",
+        "familiesColLastLogin": "上次登录",
+        "familiesColLearners": "学习者",
+        "familiesColParent": "家长",
+        "familiesEmpty": "您学区内暂无家长。",
+        "familiesNoLearners": "—",
+        "familiesSearch": "按姓名或邮箱搜索家长",
+        "familiesSub": "您学区内的家长及其照护的学习者。可按姓名或邮箱搜索。",
+        "familiesTitle": "家庭",
+        "finalisedThisMonth": "本月已定稿",
+        "functioningLevels": "功能等级",
+        "grade": "年级",
+        "iep": "IEP",
+        "iepLearnersTitle": "有 IEP 的学习者",
+        "iepSub": "您学区内的活跃计划、复核时间线及评估流程。",
+        "iepTitle": "IEP 与合规",
+        "interventions": "干预措施",
+        "interventionsSub": "您学区内的多层级支持系统（MTSS / RTI）。",
+        "interventionsTitle": "干预措施",
+        "last30d": "过去 30 天",
+        "lastLogin": "上次登录",
+        "learnerCol": "学习者",
+        "learnerNotFound": "未找到学习者",
+        "learnersSub": "您学区内的全部学习者。",
+        "learnersTitle": "学习者",
+        "masterySub": "过去 {days} 天内已完成会话的平均掌握度。",
+        "masteryTitle": "掌握度",
+        "name": "姓名",
+        "next": "下一步",
+        "noEvaluations": "暂无进行中的评估。",
+        "noIeps": "您学区暂无 IEP 记录。",
+        "noInterventions": "您学区暂无干预措施记录。",
+        "noMastery": "暂无掌握度数据记录。",
+        "noneRecorded": "无记录",
+        "overdueBadge": "已逾期",
+        "overdueReviews": "逾期复核",
+        "pageOf": "第 {page} 页，共 {total} 页",
+        "parent": "家长",
+        "placement": "安置",
+        "prev": "上一步",
+        "principal": "校长",
+        "resource": "资源",
+        "reviewDate": "复核日期",
+        "roleAtSchool": "在校角色",
+        "schoolAdminsAdd": "添加分配",
+        "schoolAdminsAdded": "分配已创建。",
+        "schoolAdminsAddFailed": "无法创建分配。请检查用户和学校 ID 后重试。",
+        "schoolAdminsAdding": "正在添加…",
+        "schoolAdminsCol": "用户",
+        "schoolAdminsColAssigned": "已分配",
+        "schoolAdminsColRole": "分配的角色",
+        "schoolAdminsColSchool": "学校",
+        "schoolAdminsEmpty": "暂无活跃分配。",
+        "schoolAdminsFieldRole": "角色",
+        "schoolAdminsFieldSchool": "学校",
+        "schoolAdminsFieldSchoolHelp": "输入学校名称或城市，以查找您学区内的学校。",
+        "schoolAdminsFieldSchoolSearch": "按名称或城市搜索学校",
+        "schoolAdminsFieldUser": "用户",
+        "schoolAdminsFieldUserHelp": "输入姓名或邮箱，以查找您学区内的人员。可匹配教师、治疗师、照护者、学区管理员及现有学校管理员。",
+        "schoolAdminsFieldUserSearch": "按姓名或邮箱搜索用户",
+        "schoolAdminsFilterAll": "所有学校",
+        "schoolAdminsPickerClear": "清除",
+        "schoolAdminsPickerNoResults": "您学区内无匹配结果。",
+        "schoolAdminsPickerSearching": "正在搜索…",
+        "schoolAdminsRevoke": "撤销",
+        "schoolAdminsRevokeBody": "对 {schoolName} 的访问权限将立即停止。该用户的角色记录不会更改；您之后可以重新分配。",
+        "schoolAdminsRevoked": "分配已撤销。",
+        "schoolAdminsRevokeFailed": "无法撤销分配。请重试。",
+        "schoolAdminsRevokeTitle": "撤销此分配？",
+        "schoolAdminsRevoking": "正在撤销…",
+        "schoolAdminsRolePrincipal": "学校管理员（校长）",
+        "schoolAdminsRoleSped": "SPED 负责人",
+        "schoolAdminsSub": "分配到您学区学校的校长（SCHOOL_ADMIN）和 SPED 负责人（SPED_LEAD）。可在此处添加或撤销分配；目标用户已在您的租户内。",
+        "schoolAdminsTitle": "学校管理员",
+        "schoolAssignments": "学校分配",
+        "schoolCol": "学校",
+        "schoolNotFound": "未找到学校",
+        "schoolsSub": "您学区内的学校及其注册和人员配置情况。",
+        "schoolsTitle": "学校",
+        "search": "搜索…",
+        "sensory": "感官档案",
+        "sessionsLabel": "会话",
+        "settingsEmpty": "未配置。",
+        "settingsKeyCount": "已设置 {count, plural, one {# 个键} other {# 个键}}",
+        "settingsSectionBranding": "品牌定制",
+        "settingsSectionFeatureOverrides": "功能覆盖",
+        "settingsSectionNotificationPrefs": "通知偏好",
+        "settingsSectionSsoConfig": "SSO 配置",
+        "settingsSub": "您的学区资料、组织系统、课程政策、使用情况及配置。部分版块由您的平台管理员管理。",
+        "settingsTitle": "学区设置",
+        "spedSummaryBySchoolColCaseload": "个案负荷",
+        "spedSummaryBySchoolColIepGoals": "目标",
+        "spedSummaryBySchoolColInterventions": "干预措施",
+        "spedSummaryBySchoolColReviews": "复核",
+        "spedSummaryBySchoolColSchool": "学校",
+        "spedSummaryBySchoolEmpty": "您学区内暂无校级 SPED 工作量。",
+        "spedSummaryBySchoolSub": "至少有一项活跃 SPED 指标的学校；按 IEP 目标数量排序。无 SPED 工作量的学校将被省略。",
+        "spedSummaryBySchoolTitle": "按学校细分",
+        "spedSummaryCaseload": "活跃个案负荷分配",
+        "spedSummaryIepGoals": "活跃 IEP 目标",
+        "spedSummaryInterventions": "活跃干预措施",
+        "spedSummaryReviews": "即将到来 + 逾期复核",
+        "spedSummarySub": "汇总自您学区内每所学校。复核时间窗：接下来的 {days, plural, one {# 天} other {# 天}}（外加任何已逾期的项）。",
+        "spedSummaryTitle": "全学区 SPED 工作量",
+        "staffCol": "教职员工",
+        "staffNotFound": "未找到教职员工",
+        "staffSub": "教师、治疗师、照护者及学区管理员。",
+        "staffTitle": "教职员工与教师",
+        "start": "开始",
+        "subject": "学科",
+        "submitted": "已提交",
+        "tier": "层级",
+        "tier1": "第 1 层",
+        "tier2": "第 2 层",
+        "tier3": "第 3 层",
+        "total": "合计",
+        "type": "类型",
+        "usageAiCalls": "AI 调用",
+        "usageLearners": "学习者",
+        "usageOf": "共 {limit}",
+        "usageOfMb": "共 {limitMb}MB",
+        "usagePeriodMonthly": "本月",
+        "usageSchools": "学校",
+        "usageStorage": "存储",
+        "usageSub": "您学区在 {plan} 套餐下的配额使用情况。AI 调用和辅导会话按月重置；存储为累计值。",
+        "usageTeachers": "教师",
+        "usageTitle": "使用情况与限额",
+        "usageTutorSessions": "辅导会话",
+        "usageUsers": "用户",
+        "when": "时间"
+      },
+      "activity": [
+        {
+          "emoji": "✨",
+          "text": "已为 3 所学校完成 Clever 花名册同步",
+          "time": "今天 上午 9:12"
+        },
+        {
+          "emoji": "➕",
+          "text": "已邀请新的学校管理员——Maplewood",
+          "time": "今天 上午 8:40"
+        },
+        {
+          "emoji": "📄",
+          "text": "已生成第三季度合规报告",
+          "time": "昨天"
+        },
+        {
+          "emoji": "🏫",
+          "text": "Riverdale Elementary 入驻已开始",
+          "time": "2 天前"
+        }
+      ],
+      "activityTitle": "近期活动",
+      "iepCardLink": "打开 IEP 控制台",
+      "iepCardTitle": "IEP 合规",
+      "kpi": {
+        "compliance": "合规",
+        "learners": "学习者",
+        "pilots": "进行中的试点",
+        "schools": "学校",
+        "setup": "学区设置"
+      },
+      "kpiDelta": {
+        "compliance": "良好",
+        "learners": "较 30 天前 +340",
+        "pilots": "较 30 天前 +1",
+        "schools": "较 30 天前 +2",
+        "setup": "5 步中已完成 4 步"
+      },
+      "pilotStatus": "试点状态",
+      "schoolsSub": "{name} 内的所有学校。",
+      "schoolsTitle": "学校",
+      "scopeName": "学区工作区",
+      "setupCount": "5 步中的 4 步",
+      "setupSub": "完成这些步骤即可解锁全部学区功能。",
+      "setupTitle": "学区设置进度",
+      "steps": [
+        {
+          "desc": "添加并配置您学区的学校。",
+          "detail": "24 所学校",
+          "title": "创建学校"
+        },
+        {
+          "desc": "邀请管理员加入您的学校。",
+          "detail": "21 名管理员",
+          "title": "邀请学校管理员"
+        },
+        {
+          "desc": "连接 SIS 或导入花名册。",
+          "detail": "22 个 SIS",
+          "title": "授予花名册访问权限"
+        },
+        {
+          "desc": "自定义学区品牌。",
+          "detail": "已完成",
+          "title": "配置品牌"
+        },
+        {
+          "desc": "审核并最终确定配置。",
+          "detail": "待处理",
+          "title": "完成学区设置"
+        }
+      ],
+      "sub": "监控学区进展、管理学校，并为每位学习者提供支持。",
+      "title": "学区概览"
     },
     "accountMenu": {
       "aria": "账户和工作区菜单",
@@ -3216,14 +5488,2031 @@
       "orgTitle": "组织",
       "orgSubDistrict": "学区资料、课程政策、品牌、SSO 和功能设置。",
       "orgLinkDistrict": "打开学区设置",
-      "orgManagedBySchool": "组织和安全策略由你的学区管理员管理。"
-    }
+      "orgManagedBySchool": "组织和安全策略由你的学区管理员管理。",
+      "edit": "编辑",
+      "editToast": "编辑模式 — 更新您的资料",
+      "email": "电子邮箱",
+      "name": "姓名",
+      "profileSub": "您的管理员账户。",
+      "profileTitle": "您的资料",
+      "role": "角色",
+      "sub": "您的账户和组织。",
+      "title": "设置"
+    },
+    "billing": {
+      "errorTitle": "无法加载账单",
+      "kpi": {
+        "arr": "年度经常性收入（ARR）",
+        "mrr": "月度经常性收入（MRR）",
+        "retention": "净留存率"
+      },
+      "sub": "各租户的收入、套餐与续订情况。",
+      "title": "账单"
+    },
+    "brain": {
+      "col": {
+        "learner": "学习者克隆",
+        "level": "等级",
+        "mastery": "掌握度",
+        "pending": "待处理",
+        "tenant": "租户"
+      },
+      "domains": "知识领域",
+      "emptyFleet": "暂无学习者克隆。",
+      "emptyMaster": "主脑尚未初始化。",
+      "emptyQueue": "暂无等待人工决策的推荐。",
+      "error": "目前无法加载 Brain 控制台。您的数据是安全的——请重试。",
+      "knowledgeDomains": "知识领域",
+      "levels": "功能等级",
+      "levelsCovered": "{n} 个等级",
+      "modelVersion": "模型版本",
+      "pendingN": "{n} 项待处理",
+      "privacyDefault": "主脑仅保存课程模板和知识追踪先验，绝不存储儿童个人身份信息（PII）。每个学习者克隆都按租户隔离，且只有经人工批准、去标识化的模式才会反馈给主脑。",
+      "privacyTitle": "隐私即设计",
+      "queue": "等待人工决策",
+      "stage": {
+        "decided": "人工已决策",
+        "merged": "已合并入克隆",
+        "proposes": "克隆提出建议",
+        "reported": "已上报给家庭"
+      },
+      "sub": "主知识模型、各学习者克隆，以及人工把关的改进循环。",
+      "tabs": {
+        "fleet": "克隆集群",
+        "master": "主脑",
+        "pipeline": "改进流水线"
+      },
+      "title": "AIVO Brain"
+    },
+    "cols": {
+      "admin": "管理员",
+      "classCol": "班级",
+      "expires": "到期",
+      "iep": "IEP",
+      "learners": "学习者",
+      "level": "等级",
+      "mastery": "掌握度",
+      "mrr": "MRR",
+      "parents": "家长",
+      "plan": "套餐",
+      "renewal": "续订",
+      "report": "报告",
+      "role": "角色",
+      "school": "学校",
+      "scope": "范围",
+      "seats": "席位",
+      "status": "状态",
+      "teacher": "教师",
+      "tenant": "租户",
+      "therapists": "治疗师",
+      "type": "类型",
+      "updated": "更新时间",
+      "user": "用户"
+    },
+    "deniedBody": "此控制台仅限平台管理员使用。如需访问权限，请联系平台管理员。",
+    "deniedTitle": "仅限平台管理员",
+    "deviceBilling": {
+      "back": "学区管理员",
+      "billing": {
+        "country": "国家/地区",
+        "sub": "选择您所在的国家/地区——我们将为您显示当地合适的支付方式。",
+        "title": "结账"
+      },
+      "bridges": {
+        "drift": "检测到 {count} 处配置偏移",
+        "title": "MDM 桥接"
+      },
+      "devices": {
+        "colAction": "操作",
+        "colAssigned": "已分配",
+        "colDevice": "设备",
+        "colStatus": "状态",
+        "manage": "管理"
+      },
+      "ota": {
+        "rollbackNote": "若失败率超过 2%，将自动回滚。",
+        "title": "分阶段 OTA——v4.2"
+      },
+      "remote": {
+        "cancel": "取消",
+        "locate": "定位",
+        "lock": "锁定",
+        "selected": "正在对 {name} 操作 · 高敏感度，已记入审计日志。",
+        "selectFirst": "请从列表中选择一台设备进行操作。",
+        "title": "远程操作",
+        "wipe": "擦除…",
+        "wipeConfirm": "确定要擦除此设备吗？",
+        "wipeYes": "是，擦除"
+      },
+      "subtitle": "托管平板集群运维与国家/地区感知结账。",
+      "tab": {
+        "billing": "国际账单",
+        "devices": "设备集群"
+      },
+      "title": "设备与账单",
+      "toast": {
+        "checkout": "已通过 {gateway} 发起结账",
+        "locate": "已发送定位请求",
+        "lock": "设备已锁定",
+        "wipe": "设备已擦除并取消分配"
+      }
+    },
+    "impersonation": {
+      "access": "访问权限",
+      "activeBadge": "进行中",
+      "actor": "管理员",
+      "banner": "正以 {name} 的身份查看——操作为只读且已记入审计日志。",
+      "cancel": "取消",
+      "codeLabel": "验证码",
+      "codePlaceholder": "123456",
+      "duration": "时长",
+      "emailSent": "请输入我们发送到 {dest} 的 6 位验证码。",
+      "endedBadge": "已结束",
+      "exit": "退出模拟身份",
+      "genericError": "二次验证失败。请重试。",
+      "modalDesc": "模拟 {name} 的身份是一项敏感操作。请通过二次验证确认您的身份以继续。",
+      "modalTitle": "验证是您本人",
+      "none": "暂无模拟身份会话记录。",
+      "passkeyBody": "此账户使用通行密钥进行二次验证。此对话框暂不支持通行密钥提示——请改为将一次性验证码发送到您的邮箱。",
+      "passkeyTitle": "通行密钥验证",
+      "preparing": "正在准备验证…",
+      "readOnly": "只读",
+      "readWrite": "可读写",
+      "reason": "原因",
+      "reasonLabel": "原因（已记入审计日志）",
+      "reasonPlaceholder": "例如：协助处理支持请求",
+      "retry": "重试",
+      "started": "现在正以 {name} 的身份查看",
+      "startedCol": "开始时间",
+      "starting": "正在启动会话…",
+      "statusCol": "状态",
+      "sub": "平台上的每一次模拟身份会话——谁以谁的身份操作、原因及时长。",
+      "subject": "模拟身份为",
+      "tenant": "租户",
+      "ticket": "工单",
+      "title": "模拟身份审计",
+      "totpPrompt": "请输入您身份验证器应用中的当前验证码。",
+      "useEmail": "改为给我发送邮件验证码",
+      "verify": "验证并继续",
+      "verifying": "正在验证…"
+    },
+    "integrations": {
+      "errorTitle": "无法加载集成",
+      "flagsTitle": "功能开关",
+      "latency": "平均延迟",
+      "queue": "队列深度",
+      "servicesTitle": "服务状态",
+      "sub": "功能开关与实时服务状态。",
+      "title": "集成与开关",
+      "uptime": "API 可用率"
+    },
+    "learners": {
+      "errorTitle": "无法加载学习者",
+      "kpi": {
+        "active": "今日活跃",
+        "iep": "有 IEP",
+        "mastery": "平均掌握度",
+        "total": "学习者总数"
+      },
+      "levelLabel": "第 {n} 级",
+      "sub": "各租户的全部学习者。",
+      "title": "学习者"
+    },
+    "modals": {
+      "adminEmail": "学区管理员邮箱",
+      "adminEmailPh": "admin@district.k12",
+      "cancel": "取消",
+      "close": "关闭",
+      "district": "学区/组织",
+      "districtName": "学区名称",
+      "districtPh": "例如：Riverside SD",
+      "manage": "管理",
+      "managingToast": "正在管理 {name}…",
+      "onboardConfirm": "入驻学区",
+      "onboardedToast": "{name} 的入驻已开始",
+      "onboardNote": "创建后，我们将排队执行 Clever/SSO 花名册同步，并准备一份 COPPA/FERPA DPA 供签署。",
+      "onboardSub": "创建租户、邀请其管理员，并排队进行 SIS/SSO 设置。",
+      "onboardTitle": "入驻企业学区",
+      "plan": "套餐",
+      "planChips": {
+        "district": "学区",
+        "pilot": "试点",
+        "school": "学校"
+      },
+      "provisionConfirm": "配置试点",
+      "provisionedToast": "已为 {name} 配置试点",
+      "provisionSub": "配备席位和套餐，启动一个限时试点。",
+      "provisionTitle": "配置试点",
+      "seats": "席位",
+      "seatsPh": "例如：500",
+      "viewTitle": "{name}"
+    },
+    "nav": {
+      "activity": "活动日志",
+      "analytics": "分析",
+      "billing": "账单",
+      "blog": "博客",
+      "brain": "AIVO Brain",
+      "classes": "班级",
+      "classrooms": "教室",
+      "compliance": "IEP 与合规",
+      "content": "内容工作室",
+      "devices": "设备",
+      "districts": "租户",
+      "districtSettings": "学区设置",
+      "families": "家庭",
+      "impersonation": "模拟身份",
+      "integrations": "集成",
+      "interventions": "干预措施",
+      "learnerImport": "学习者导入",
+      "learners": "学习者",
+      "notifications": "通知",
+      "overview": "概览",
+      "reports": "报告",
+      "schoolAdmins": "学校管理员",
+      "schools": "学校",
+      "settings": "设置",
+      "sped": "SPED 工作区",
+      "staff": "教职员工与教师",
+      "trust": "信任与安全",
+      "usage": "使用情况与限额",
+      "users": "用户"
+    },
+    "overview": {
+      "activeLearners": "活跃学习者",
+      "activeLearnersSub": "所有学区的每日活跃学习者",
+      "activePilots": "进行中的试点",
+      "activePilotsSub": "在用席位、入驻采纳率及到期情况。",
+      "aiCore": "AI 核心状态",
+      "aiCoreBody": "所有语言模型和合成服务均运行正常。",
+      "completion": "课程完成度",
+      "completionSub": "8,697 次运行中的 8,302 次",
+      "completionUnit": "完成度",
+      "funnel": "试用 → 试点 → 成交",
+      "funnelSub": "30 天转化率",
+      "kpi": {
+        "aiCost": "AI 成本（24 小时）",
+        "learners": "学习者",
+        "tenants": "租户",
+        "users": "用户"
+      },
+      "legend": {
+        "districts": "学区",
+        "families": "家庭",
+        "schools": "学校",
+        "unknown": "未知"
+      },
+      "onboardDistrict": "入驻学区",
+      "pilots": "试点",
+      "provisionPilot": "配置试点",
+      "recentTenants": "近期租户",
+      "recentTenantsSub": "活跃的学区和学校",
+      "sub": "AIVO 全平台的租户、学习者及系统健康状况。",
+      "subjectDist": "学科分布",
+      "subjectDistSub": "按学科划分的活跃会话",
+      "subjects": {
+        "math": "数学",
+        "reading": "阅读",
+        "science": "科学",
+        "sel": "社会情感学习（SEL）"
+      },
+      "systemHealth": "系统健康",
+      "systemHealthSub": "平台状态与告警",
+      "tenantMix": "租户构成",
+      "tenantMixSub": "学区、学校与家庭",
+      "tenantsUnit": "租户",
+      "title": "平台概览",
+      "trials": "试用",
+      "viewAll": "查看全部",
+      "won": "成交"
+    },
+    "range": {
+      "d30": "过去 30 天",
+      "d7": "过去 7 天",
+      "d90": "过去 90 天"
+    },
+    "reports": {
+      "errorTitle": "无法加载报告",
+      "rows": [
+        {
+          "name": "平台使用情况",
+          "scope": "所有租户",
+          "updated": "5 月 12 日"
+        },
+        {
+          "name": "收入与留存",
+          "scope": "财务",
+          "updated": "5 月 10 日"
+        },
+        {
+          "name": "合规态势",
+          "scope": "信任",
+          "updated": "5 月 8 日"
+        },
+        {
+          "name": "试点成果",
+          "scope": "进行中的试点",
+          "updated": "5 月 5 日"
+        }
+      ],
+      "run": "运行报告",
+      "sub": "平台分析与导出。",
+      "title": "报告"
+    },
+    "roles": {
+      "caregiver": "照护者",
+      "devops": "DevOps",
+      "district_admin": "学区管理员",
+      "finance": "财务",
+      "learner": "学习者",
+      "parent": "家长",
+      "platform_admin": "平台管理员",
+      "sales": "销售",
+      "school_admin": "学校管理员",
+      "sped_lead": "SPED 负责人",
+      "superAdmin": "平台超级管理员",
+      "support": "客户支持",
+      "teacher": "教师",
+      "therapist": "治疗师"
+    },
+    "school": {
+      "classes": [
+        {
+          "iep": "6",
+          "learners": "24",
+          "mastery": "73%",
+          "name": "二年级 · 14 室",
+          "status": "onTrack",
+          "teacher": "Alvarez 老师"
+        },
+        {
+          "iep": "4",
+          "learners": "26",
+          "mastery": "68%",
+          "name": "三年级 · 16 室",
+          "status": "onTrack",
+          "teacher": "Boateng 老师"
+        },
+        {
+          "iep": "8",
+          "learners": "22",
+          "mastery": "61%",
+          "name": "一年级 · 9 室",
+          "status": "atRisk",
+          "teacher": "Pena 老师"
+        },
+        {
+          "iep": "3",
+          "learners": "28",
+          "mastery": "54%",
+          "name": "四年级 · 21号教室",
+          "status": "needsSupport",
+          "teacher": "Lewis 老师"
+        },
+        {
+          "iep": "5",
+          "learners": "23",
+          "mastery": "80%",
+          "name": "二年级 · 12号教室",
+          "status": "onTrack",
+          "teacher": "Carter 老师"
+        }
+      ],
+      "classesTitle": "活跃班级",
+      "classStatus": {
+        "atRisk": "存在风险",
+        "needsSupport": "需要支持",
+        "onTrack": "进展良好"
+      },
+      "kpi": {
+        "classes": "班级",
+        "completion": "完成率",
+        "iep": "进行中的 IEP 目标",
+        "learners": "学员"
+      },
+      "kpiDelta": {
+        "classes": "30 天内 +3",
+        "completion": "↑ 本学期 4%",
+        "iep": "覆盖 88 名学员",
+        "learners": "30 天内 +38"
+      },
+      "pages": {
+        "active": "活跃",
+        "activeTeachers": "活跃教师",
+        "cancel": "取消",
+        "chooseFile": "选择 CSV 文件",
+        "classesSub": "贵校的班级与分组，含教师人数和学员人数。",
+        "classesTitle": "班级",
+        "classNameCol": "班级",
+        "classroomNotFound": "未找到该班级",
+        "coTeachers": "协同教师",
+        "created": "创建时间",
+        "deactivated": "已停用",
+        "email": "电子邮箱",
+        "errorRows": "错误",
+        "estimatedBadge": "估算值",
+        "estimatedNote": "这些数据是根据会话活动估算得出，并非来自权威记录系统。",
+        "eventCol": "事件",
+        "fieldCol": "字段",
+        "fixErrorsHint": "请先修复上述错误，然后重新校验再导入。",
+        "generatedAt": "生成时间",
+        "grade": "年级",
+        "iepLearnerCol": "IEP 学员",
+        "importBtn": "导入 {count} 名学员",
+        "importDoneTitle": "导入完成",
+        "importFailed": "导入失败。",
+        "importing": "正在导入…",
+        "importSub": "通过 CSV 文件批量创建或更新学员。",
+        "importTitle": "学员导入",
+        "inviteFailed": "无法发送邀请，请重试。",
+        "inviteRevoked": "邀请已撤销。",
+        "inviteSent": "邀请已发送至 {email}。",
+        "inviteTeacher": "邀请教师",
+        "inviteTeacherDesc": "发送一次性邀请。教师在接受时自行设置密码。",
+        "issuesTitle": "问题",
+        "lastSeen": "最近活跃",
+        "levelCol": "级别",
+        "messageCol": "消息",
+        "metricActiveGoals": "进行中的 IEP 目标",
+        "metricActiveGoalsDesc": "当前所有 IEP 中处于开放状态的目标。",
+        "metricCompletion": "完成率",
+        "metricCompletionDesc": "本学期窗口内全校的课程完成情况。",
+        "metricLearnersWithIeps": "持有 IEP 的学员",
+        "metricLearnersWithIepsDesc": "在贵校共计 {total} 名学员中。",
+        "metricNewLearners30d": "新增注册（30 天）",
+        "metricNewLearners30dDesc": "过去 30 天内新增的学员。",
+        "missingColumns": "缺少必填列",
+        "name": "姓名",
+        "noIssues": "未发现问题 — 可以导入。",
+        "none": "无",
+        "noPending": "没有待处理的邀请。",
+        "noReportRows": "没有符合这些参数的记录。",
+        "noTeachersYet": "暂无教师 — 发送邀请以开始。",
+        "notificationsSub": "选择每个学校事件应通过邮件通知的教职员角色。",
+        "notificationsTitle": "通知",
+        "orPaste": "或在下方粘贴 CSV",
+        "pastePlaceholder": "external_id,first_name,last_name,grade,…",
+        "pendingInvites": "待处理的邀请",
+        "reportsSub": "运行关于注册、出勤、学习时间和干预的学校报告。",
+        "reportsTitle": "报告",
+        "requiredHint": "必填",
+        "resultsTitle": "结果",
+        "revoke": "撤销",
+        "revokeBody": "邀请链接将立即失效。之后仍可再次邀请该教师。",
+        "revokeFailed": "无法撤销该邀请，请重试。",
+        "revokeTitle": "撤销邀请？",
+        "revoking": "正在撤销…",
+        "rowCol": "行",
+        "rowsUnit": "行",
+        "running": "正在运行…",
+        "runReport": "运行报告",
+        "saveChanges": "保存更改",
+        "savedOk": "已保存",
+        "saveFailed": "无法保存，请重试。",
+        "saving": "正在保存…",
+        "search": "搜索…",
+        "selectReportHint": "选择一份报告进行配置并运行。",
+        "sending": "正在发送…",
+        "sendInvite": "发送邀请",
+        "skipped": "已跳过",
+        "spedAcknowledgmentsActive": "{count, plural, one {# 项有效} other {# 项有效}}",
+        "spedAcknowledgmentsEmpty": "贵校尚无家长授权记录。",
+        "spedAcknowledgmentsGrantedAt": "授权于 {date}",
+        "spedAcknowledgmentsLearnerCol": "学员",
+        "spedAcknowledgmentsParentCol": "授权人",
+        "spedAcknowledgmentsRecentTitle": "近期授权",
+        "spedAcknowledgmentsRevoked": "{count, plural, one {# 项已撤销} other {# 项已撤销}}",
+        "spedAcknowledgmentsRevokedAt": "撤销于 {date}",
+        "spedAcknowledgmentsStatusCol": "状态",
+        "spedAcknowledgmentsSub": "贵校学员的同意记录。最近 {limit} 行中有效与已撤销的对比；下方为按类型分布的直方图。",
+        "spedAcknowledgmentsTitle": "家长授权",
+        "spedAcknowledgmentsTypeCol": "类型",
+        "spedAcknowledgmentsTypeLabel": "{type}：{count}",
+        "spedCaseloadEmpty": "贵校尚无有效的工作量分配。",
+        "spedCaseloadLearnersCol": "活跃学员",
+        "spedCaseloadRosterAssignedCol": "分配时间",
+        "spedCaseloadRosterEmpty": "该工作量当前没有活跃学员。",
+        "spedCaseloadRosterGradeCol": "年级",
+        "spedCaseloadRosterLearnerCol": "学员",
+        "spedCaseloadRosterNext": "下一页",
+        "spedCaseloadRosterPrev": "上一页",
+        "spedCaseloadRosterShowing": "显示第 {from}–{to} 项，共 {total} 项",
+        "spedCaseloadRosterTitle": "{therapist} — 完整工作量",
+        "spedCaseloadSampleCol": "学员示例",
+        "spedCaseloadSampleMore": "另有 +{count}",
+        "spedCaseloadSub": "限定在贵校范围内的有效治疗师↔学员分配，按学员数排序。仅显示排名前 {limit} 的治疗师；按治疗师细分的钻取作为后续事项跟进。",
+        "spedCaseloadTherapistCol": "治疗师",
+        "spedCaseloadTitle": "按治疗师划分的工作量",
+        "spedCaseloadTruncated": "在前 200 项有效分配中显示工作量排名前 {limit} 的治疗师；贵校共计 {total} 项。完整汇总在 SCHOOL-SPED-003 下跟进。",
+        "spedCaseloadViewAll": "查看完整名册",
+        "spedClassesEmpty": "尚无班级记录 IEP 学员。",
+        "spedClassesSub": "标记为 SPED 的学员在班级层面的分布。点击班级查看其名册。",
+        "spedClassesTitle": "含 IEP 学员的班级",
+        "spedInterventionsCountCol": "有效",
+        "spedInterventionsEmpty": "贵校尚无有效的干预记录。",
+        "spedInterventionsLearnerCol": "学员",
+        "spedInterventionsRecentTitle": "近期干预",
+        "spedInterventionsStartCol": "开始时间",
+        "spedInterventionsSub": "贵校学员按 MTSS 层级划分的有效干预。列出最近的 {limit} 项。",
+        "spedInterventionsTierCol": "层级",
+        "spedInterventionsTierLabel": "第 {tier} 层",
+        "spedInterventionsTitle": "有效干预",
+        "spedInterventionsTotal": "{count, plural, one {# 项有效干预} other {# 项有效干预}}",
+        "spedInterventionsTruncated": "层级直方图涵盖 {total} 项有效干预中的 {inHistogram} 项（最新优先）。完整构成在 SCHOOL-SPED-003 下跟进。",
+        "spedInterventionsTypeCol": "类型",
+        "spedReviewsDueCol": "复评到期",
+        "spedReviewsDueIn": "{days, plural, one {# 天} other {# 天}}后到期",
+        "spedReviewsDueToday": "今天到期",
+        "spedReviewsEmpty": "未来 4 个月内没有即将到期的复评。",
+        "spedReviewsLearnerCol": "学员",
+        "spedReviewsOverdue": "已逾期 {days, plural, one {# 天} other {# 天}}",
+        "spedReviewsStatusCol": "状态",
+        "spedReviewsSub": "未来 4 个月内到期或已逾期的年度复评，最早的排在前面。按学员的 IEP 视图含完整日程。",
+        "spedReviewsTitle": "即将到来的 IEP 复评",
+        "spedScopeViewing": "正在查看",
+        "spedScopeYour": "贵校",
+        "spedSub": "贵校的特殊教育学员、IEP 目标以及 SPED 工作量。",
+        "spedTitle": "SPED 工作区",
+        "staffSub": "贵校的活跃教师及待处理的邀请。",
+        "staffTitle": "教职员与教师",
+        "startOver": "重新开始",
+        "statusCol": "状态",
+        "summaryTitle": "校验摘要",
+        "supportCategoriesSub": "全体学员已声明的支持需求分布。",
+        "supportCategoriesTitle": "支持类别",
+        "supportEmpty": "尚无支持类别记录。",
+        "teacherCol": "教师",
+        "teachers": "教师",
+        "totalRows": "总行数",
+        "unsaved": "未保存的更改",
+        "updated": "更新时间",
+        "validate": "校验",
+        "validating": "正在校验…",
+        "validRows": "有效",
+        "warningRows": "警告"
+      },
+      "scopeName": "学校工作区",
+      "scopeNameSped": "学校工作区 · SPED",
+      "sub": "贵校的班级、教师和学员。",
+      "subSped": "您所分配学校的 IEP、评估和支持。",
+      "support": [
+        {
+          "color": "#10B981",
+          "count": "540",
+          "label": "达到年级水平"
+        },
+        {
+          "color": "#7C3AED",
+          "count": "410",
+          "label": "正在构建技能"
+        },
+        {
+          "color": "#F59E0B",
+          "count": "188",
+          "label": "需要支持"
+        },
+        {
+          "color": "#EF4444",
+          "count": "72",
+          "label": "密集支持"
+        },
+        {
+          "color": "#0EA5E9",
+          "count": "30",
+          "label": "进阶"
+        }
+      ],
+      "supportSub": "按功能水平划分的学员。",
+      "supportTitle": "学员支持细分",
+      "title": "学校概览",
+      "titleSped": "SPED 工作区",
+      "viewAllClasses": "查看所有班级"
+    },
+    "scope": {
+      "district": "学区",
+      "platform": "平台",
+      "school": "学校"
+    },
+    "status": {
+      "active": "活跃",
+      "degraded": "性能下降",
+      "down": "已停机",
+      "invited": "已邀请",
+      "live": "已上线",
+      "onboarding": "入驻中",
+      "operational": "运行正常",
+      "pilot": "试点",
+      "trial": "试用"
+    },
+    "tenants": {
+      "errorTitle": "无法加载租户",
+      "search": "搜索租户…",
+      "sub": "AIVO 上的所有学区、学校和家庭。",
+      "title": "租户"
+    },
+    "users": {
+      "allUsers": "所有用户（租户）",
+      "errorTitle": "无法加载用户",
+      "inviteAdmin": "+ 邀请管理员",
+      "invitedToast": "管理员邀请已发送",
+      "loginAs": "以此身份登录",
+      "rbacSub": "为您的平台团队设置范围化访问权限。点击某个角色以邀请团队成员。",
+      "rbacTitle": "平台角色（RBAC）",
+      "sub": "平台 RBAC、您的团队以及租户用户。",
+      "teamTitle": "平台团队",
+      "title": "用户与角色"
+    },
+    "view": "查看"
   },
   "mobile": {
     "nav": {
       "access": "访问",
-      "assignments": "作业"
-    }
+      "assignments": "作业",
+      "calendar": "日历",
+      "calm": "宁静",
+      "clients": "客户",
+      "goals": "目标",
+      "gradebook": "成绩册",
+      "home": "主页",
+      "homework": "作业",
+      "ieps": "IEP",
+      "learners": "学习者",
+      "messages": "消息",
+      "myClass": "我的班级",
+      "notes": "笔记",
+      "play": "游戏",
+      "progress": "进度",
+      "quizzes": "测验",
+      "reports": "报告",
+      "rewards": "奖励",
+      "sessions": "课程",
+      "settings": "设置",
+      "stages": "阶段",
+      "supports": "支持",
+      "surfaces": "界面",
+      "syllabus": "教学大纲",
+      "tasks": "任务",
+      "tips": "小贴士",
+      "tutor": "辅导老师"
+    },
+    "actions": {
+      "close": "关闭",
+      "more": "更多"
+    },
+    "avatarName": {
+      "caregiver": "李奶奶",
+      "learner": "Jordan",
+      "parent": "Sarah Hill",
+      "teacher": "Alvarez 老师",
+      "therapist": "David Reyes"
+    },
+    "badge": {
+      "caregiver": "查看权限",
+      "learner": "安全空间",
+      "parent": "安全",
+      "teacher": "安全",
+      "therapist": "安全"
+    },
+    "invite": {
+      "accept": "接受并加入团队",
+      "bannerSub": "点按以查看并回复",
+      "decline": "拒绝",
+      "doneBody": "你现在正在支持 Liam。已通知 Sarah。",
+      "doneTitle": "你已加入团队！🎉",
+      "goDashboard": "前往我的仪表盘",
+      "invitedAs": "以 {role} 身份受邀",
+      "review": "查看",
+      "roles": {
+        "caregiver": {
+          "bannerTitle": "Sarah 邀请你来支持 Liam",
+          "blurb": "关注 Liam 的进展并送上鼓励。账单和隐私仍由 Sarah 管理。",
+          "perms": [
+            "Liam 的进展（仅查看）",
+            "送出鼓励",
+            "家庭消息"
+          ],
+          "roleLabel": "照护者",
+          "title": "Sarah 邀请你来支持 Liam"
+        },
+        "teacher": {
+          "bannerTitle": "Sarah 邀请你加入 Liam 的团队",
+          "blurb": "将课堂作业与 Liam 在 AIVO 上的学习相协调，并共同跟踪 IEP 目标。",
+          "perms": [
+            "进展与掌握情况",
+            "IEP 目标与评估",
+            "家庭消息"
+          ],
+          "roleLabel": "教师",
+          "title": "Sarah 邀请你来支持 Liam"
+        },
+        "therapist": {
+          "bannerTitle": "Sarah 邀请你加入 Liam 的团队",
+          "blurb": "支持 Liam 的言语目标——你的治疗目标会纳入他的 IEP。",
+          "perms": [
+            "治疗目标",
+            "会话记录与排期",
+            "家庭消息"
+          ],
+          "roleLabel": "治疗师",
+          "title": "Sarah 邀请你来支持 Liam"
+        }
+      },
+      "willSee": "你将能够查看"
+    },
+    "learner": {
+      "calm": {
+        "breath": "吸气……屏住……呼气……",
+        "controls": [
+          {
+            "icon": "🙂",
+            "label": "心情",
+            "value": "平静"
+          },
+          {
+            "icon": "↔️",
+            "label": "间距",
+            "value": "舒适"
+          },
+          {
+            "icon": "Aa",
+            "label": "字体",
+            "value": "易读"
+          },
+          {
+            "icon": "🔊",
+            "label": "声音",
+            "value": "轻柔的声音"
+          }
+        ],
+        "start": "开始呼吸",
+        "sub": "你随时可以在这里暂停。",
+        "title": "享受一段平静的时光",
+        "workspace": "我的工作区",
+        "workspaceSub": "你说了算。调整能让你感到舒适的设置。"
+      },
+      "complete": {
+        "calmBreak": "休息一下，放松片刻",
+        "recap": [
+          "解出了关于钱的应用题",
+          "使用了数轴",
+          "需要时主动请求提示"
+        ],
+        "recapTitle": "这是你完成的内容",
+        "seeRewards": "查看我的奖励",
+        "sub": "你今天展现了专注和坚持。",
+        "title": "作业完成\n做得很棒，Jordan！"
+      },
+      "home": {
+        "calm": "平静",
+        "coachBubble": "很高兴见到你。让我们继续一起学习吧。",
+        "greeting": "你好，Jordan！💜",
+        "myStages": "我的阶段",
+        "progressNote": "继续加油——你做得很好！",
+        "progressTitle": "你正在进步",
+        "startNext": "开始我的下一项"
+      },
+      "stages": {
+        "locked": {
+          "body": "这位导师需要在你的方案中解锁。准备好后，请让大人来添加。",
+          "title": "暂时锁定"
+        },
+        "sub": "每位导师都有自己的冒险。",
+        "title": "选择一个阶段吧！"
+      },
+      "tutor": {
+        "chips": {
+          "break": "😌 我需要休息一下",
+          "explain": "❓ 你能讲解一下吗？",
+          "try": "👍 好的，我们试试",
+          "unsure": "🤔 我不太确定"
+        },
+        "coachGreeting": "我们继续吧！💪",
+        "hearAgain": "再听一遍",
+        "placeholder": "输入你的答案……",
+        "problem": "Emma 有 2/3 磅蓝莓。她吃掉了剩余部分的 1/6。Emma 还剩多少磅？",
+        "readAloud": "朗读",
+        "replies": {
+          "explain": "当然可以！Emma 一开始有 2/3 磅。取剩余部分的 1/6，就是先求 2/3 的 1/6，再把它减掉。想一起来试试第一步吗？",
+          "try": "我喜欢这股劲头！🌟 先在数轴上找出 2/3 的 1/6，然后点按你的答案——我就在这里陪着你。",
+          "unsure": "完全没问题！让我们一步一步来。2/3 在数轴上等于哪里呢？点按你认为它落在的位置。💜"
+        },
+        "send": "发送",
+        "sprint": "冲刺 HW-2",
+        "stepOf": "第 {a} 步，共 {b} 步",
+        "studentReply": "我们应该求出她吃掉 1/6 之后剩下多少。",
+        "ticks": [
+          "0",
+          "1/6",
+          "1/3",
+          "1/2",
+          "2/3",
+          "5/6",
+          "1"
+        ],
+        "useNumberLine": "使用数轴"
+      }
+    },
+    "pages": {
+      "caregiver": {
+        "calendar": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "📅",
+                  "sub": "周五 · 下午 3:00",
+                  "title": "阅读与理解"
+                },
+                {
+                  "icon": "🗣️",
+                  "sub": "周一 · 上午 11:00",
+                  "title": "言语治疗"
+                }
+              ],
+              "title": "本周"
+            }
+          ],
+          "sub": "Liam 的日程",
+          "title": "日历"
+        },
+        "home": {
+          "action": "发送鼓励",
+          "kpis": [
+            {
+              "label": "连续天数",
+              "sub": "天",
+              "value": "5"
+            },
+            {
+              "label": "今日课程",
+              "sub": "已完成",
+              "value": "2"
+            },
+            {
+              "label": "星星",
+              "sub": "已获得",
+              "value": "128"
+            },
+            {
+              "label": "阅读",
+              "sub": "+6%",
+              "value": "71%"
+            }
+          ],
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "📚",
+                  "sub": "15 分钟前",
+                  "title": "已完成阅读：主旨大意"
+                },
+                {
+                  "icon": "⭐",
+                  "sub": "1 小时前",
+                  "title": "在数学中获得 5 颗星"
+                },
+                {
+                  "icon": "🎯",
+                  "sub": "今天",
+                  "title": "连续学习 5 天"
+                }
+              ],
+              "title": "Liam 最近的动态"
+            },
+            {
+              "items": [
+                {
+                  "icon": "💌",
+                  "sub": "Liam 很喜欢这些",
+                  "title": "送上一句加油"
+                },
+                {
+                  "icon": "📖",
+                  "sub": "10 分钟",
+                  "title": "今晚一起阅读"
+                }
+              ],
+              "title": "帮助方式"
+            }
+          ],
+          "sub": "看护人 · Liam",
+          "title": "您好，Lee 奶奶"
+        },
+        "messages": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "av": "SH",
+                  "sub": "谢谢您的帮助！",
+                  "title": "Sarah（家长）"
+                },
+                {
+                  "av": "AT",
+                  "sub": "Liam 表现很棒",
+                  "title": "AIVO 辅导团队"
+                }
+              ],
+              "title": "对话"
+            }
+          ],
+          "sub": "保持联系",
+          "title": "消息"
+        },
+        "progress": {
+          "kpis": [
+            {
+              "label": "掌握度",
+              "sub": "+6%",
+              "value": "71%"
+            },
+            {
+              "label": "课程",
+              "sub": "30 天",
+              "value": "18"
+            },
+            {
+              "label": "技能",
+              "sub": "达到年级水平",
+              "value": "12"
+            },
+            {
+              "label": "连续记录",
+              "sub": "天",
+              "value": "5"
+            }
+          ],
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "📖",
+                  "sub": "进步中 · 65%",
+                  "title": "阅读"
+                },
+                {
+                  "icon": "🔢",
+                  "sub": "达标 · 78%",
+                  "title": "数学"
+                },
+                {
+                  "icon": "🔬",
+                  "sub": "达标 · 80%",
+                  "title": "科学"
+                }
+              ],
+              "title": "按科目"
+            }
+          ],
+          "sub": "仅查看",
+          "title": "进度"
+        },
+        "resources": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "📖",
+                  "sub": "阅读 5 分钟",
+                  "title": "一起阅读"
+                },
+                {
+                  "icon": "💛",
+                  "sub": "指南",
+                  "title": "鼓励学习者"
+                }
+              ],
+              "title": "推荐"
+            }
+          ],
+          "sub": "支持 Liam 的小贴士",
+          "title": "资源"
+        },
+        "settings": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "👤",
+                  "sub": "Lee 奶奶",
+                  "title": "个人资料"
+                },
+                {
+                  "icon": "🔔",
+                  "sub": "开启",
+                  "title": "通知"
+                }
+              ],
+              "title": "账户"
+            },
+            {
+              "items": [
+                {
+                  "icon": "💳",
+                  "sub": "仅限家长",
+                  "tag": "已锁定",
+                  "title": "账单"
+                },
+                {
+                  "icon": "🛡️",
+                  "sub": "仅限家长",
+                  "tag": "已锁定",
+                  "title": "隐私"
+                }
+              ],
+              "title": "访问权限"
+            }
+          ],
+          "sub": "您的看护人访问权限",
+          "title": "设置"
+        }
+      },
+      "learner": {
+        "rewards": {
+          "kpis": [
+            {
+              "label": "星星",
+              "sub": "总计",
+              "value": "128"
+            },
+            {
+              "label": "连续记录",
+              "sub": "天",
+              "value": "5"
+            },
+            {
+              "label": "徽章",
+              "sub": "已解锁",
+              "value": "7"
+            },
+            {
+              "label": "阶段",
+              "sub": "已探索",
+              "value": "7"
+            }
+          ],
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "🌟",
+                  "sub": "100 颗星",
+                  "title": "集星达人"
+                },
+                {
+                  "icon": "🔥",
+                  "sub": "继续加油！",
+                  "title": "连续 5 天"
+                },
+                {
+                  "icon": "📚",
+                  "sub": "10 次阅读成就",
+                  "title": "书虫"
+                },
+                {
+                  "icon": "🧠",
+                  "sub": "50 节课",
+                  "title": "智慧建造者"
+                }
+              ],
+              "title": "徽章"
+            }
+          ],
+          "sub": "看看你赢得了什么！",
+          "title": "我的奖励"
+        }
+      },
+      "parent": {
+        "calendar": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "📅",
+                  "sub": "周五 · 下午 3:00",
+                  "title": "阅读与理解"
+                },
+                {
+                  "icon": "🗣️",
+                  "sub": "周一 · 上午 11:00",
+                  "title": "言语治疗"
+                },
+                {
+                  "icon": "📋",
+                  "sub": "周三 · 下午 1:00",
+                  "tag": "IEP",
+                  "title": "IEP 复审"
+                }
+              ],
+              "title": "本周"
+            }
+          ],
+          "sub": "课程与会议",
+          "title": "日历"
+        },
+        "home": {
+          "action": "为 Liam 开启学习",
+          "kpis": [
+            {
+              "label": "连续天数",
+              "sub": "天",
+              "value": "5"
+            },
+            {
+              "label": "今日课程",
+              "sub": "已完成",
+              "value": "2"
+            },
+            {
+              "label": "阅读",
+              "sub": "+6%",
+              "value": "71%"
+            },
+            {
+              "label": "星星",
+              "sub": "已获得",
+              "value": "128"
+            }
+          ],
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "📚",
+                  "sub": "2 分钟前",
+                  "tag": "新",
+                  "title": "已完成阅读：主旨大意"
+                },
+                {
+                  "icon": "🎯",
+                  "sub": "1 小时前",
+                  "title": "达成连续 5 天"
+                },
+                {
+                  "icon": "💬",
+                  "sub": "30 分钟前",
+                  "tag": "2",
+                  "title": "来自辅导团队的消息"
+                }
+              ],
+              "title": "实时更新"
+            },
+            {
+              "items": [
+                {
+                  "icon": "🔢",
+                  "sub": "现在可开始",
+                  "title": "与 Nova 一起学数学"
+                },
+                {
+                  "icon": "📖",
+                  "sub": "今天到期",
+                  "title": "阅读练习"
+                }
+              ],
+              "link": "日程",
+              "title": "接下来"
+            }
+          ],
+          "sub": "家长 · Liam",
+          "title": "您好，Sarah"
+        },
+        "learners": {
+          "action": "添加学习者",
+          "sections": [
+            {
+              "items": [
+                {
+                  "av": "71%",
+                  "sub": "2 个科目达到年级水平",
+                  "title": "总体掌握度"
+                },
+                {
+                  "icon": "🎯",
+                  "sub": "IEP 进展顺利",
+                  "title": "6 个进行中的目标"
+                },
+                {
+                  "icon": "👥",
+                  "sub": "教师、SLP、看护人",
+                  "title": "由 3 人组成的关怀团队"
+                }
+              ],
+              "title": "Liam Hill"
+            },
+            {
+              "items": [
+                {
+                  "av": "—",
+                  "sub": "完成设置",
+                  "tag": "待办",
+                  "title": "需要进行评估"
+                }
+              ],
+              "title": "Emma Hill"
+            }
+          ],
+          "sub": "档案、目标与团队",
+          "title": "学习者"
+        },
+        "messages": {
+          "action": "新消息",
+          "sections": [
+            {
+              "items": [
+                {
+                  "av": "AT",
+                  "sub": "本周表现很棒！",
+                  "tag": "2",
+                  "title": "AIVO 辅导团队"
+                },
+                {
+                  "av": "MJ",
+                  "sub": "Liam 表现得非常好",
+                  "tag": "1",
+                  "title": "Johnson 老师"
+                },
+                {
+                  "av": "DR",
+                  "sub": "言语进展与建议",
+                  "title": "David Reyes，SLP"
+                }
+              ],
+              "title": "对话"
+            }
+          ],
+          "sub": "Liam 的关怀团队",
+          "title": "消息"
+        },
+        "progress": {
+          "kpis": [
+            {
+              "label": "掌握度",
+              "sub": "+6%",
+              "value": "71%"
+            },
+            {
+              "label": "课程",
+              "sub": "30 天",
+              "value": "18"
+            },
+            {
+              "label": "技能",
+              "sub": "达到年级水平",
+              "value": "12"
+            },
+            {
+              "label": "连续记录",
+              "sub": "天",
+              "value": "5"
+            }
+          ],
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "📖",
+                  "sub": "进步中 · 65%",
+                  "title": "阅读"
+                },
+                {
+                  "icon": "🔢",
+                  "sub": "达标 · 78%",
+                  "title": "数学"
+                },
+                {
+                  "icon": "✏️",
+                  "sub": "萌芽中 · 52%",
+                  "title": "写作"
+                },
+                {
+                  "icon": "🔬",
+                  "sub": "达标 · 80%",
+                  "title": "科学"
+                }
+              ],
+              "title": "按科目掌握度"
+            }
+          ],
+          "sub": "Liam 的成长",
+          "title": "进度"
+        },
+        "reports": {
+          "action": "申请报告",
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "📄",
+                  "sub": "5 月 12 日",
+                  "tag": "PDF",
+                  "title": "进度报告"
+                },
+                {
+                  "icon": "🛡️",
+                  "sub": "5 月 5 日",
+                  "tag": "PDF",
+                  "title": "IEP 目标报告"
+                },
+                {
+                  "icon": "📖",
+                  "sub": "4 月 28 日",
+                  "tag": "PDF",
+                  "title": "阅读报告"
+                }
+              ],
+              "title": "最近"
+            }
+          ],
+          "sub": "查看、下载与分享",
+          "title": "报告"
+        },
+        "resources": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "📖",
+                  "sub": "阅读 5 分钟",
+                  "title": "在家阅读小贴士"
+                },
+                {
+                  "icon": "🛡️",
+                  "sub": "指南",
+                  "title": "IEP 会议清单"
+                },
+                {
+                  "icon": "📅",
+                  "sub": "指南",
+                  "title": "可视化日程指南"
+                }
+              ],
+              "title": "推荐"
+            }
+          ],
+          "sub": "指南与小贴士",
+          "title": "资源"
+        },
+        "sessions": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "🔢",
+                  "sub": "现在可开始",
+                  "tag": "进行中",
+                  "title": "数学 · Nova"
+                },
+                {
+                  "icon": "🗣️",
+                  "sub": "周一 11:00",
+                  "tag": "治疗",
+                  "title": "言语治疗"
+                },
+                {
+                  "icon": "📖",
+                  "sub": "周二 4:00",
+                  "title": "阅读 · Sage"
+                }
+              ],
+              "title": "即将开始"
+            }
+          ],
+          "sub": "进行中与即将开始",
+          "title": "课程"
+        },
+        "settings": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "👤",
+                  "sub": "Sarah Hamilton",
+                  "title": "个人资料"
+                },
+                {
+                  "icon": "👨‍👩‍👧",
+                  "sub": "2 名学习者",
+                  "title": "家庭"
+                },
+                {
+                  "icon": "♿",
+                  "sub": "宁静主题",
+                  "title": "无障碍"
+                }
+              ],
+              "title": "账户"
+            },
+            {
+              "items": [
+                {
+                  "icon": "💳",
+                  "sub": "$19/月 · 有效",
+                  "title": "家庭套餐"
+                },
+                {
+                  "icon": "🛡️",
+                  "sub": "由您掌控",
+                  "title": "隐私与数据"
+                },
+                {
+                  "icon": "🔔",
+                  "sub": "电子邮件 + 推送",
+                  "title": "通知"
+                }
+              ],
+              "title": "套餐与隐私"
+            }
+          ],
+          "sub": "账户、家庭与账单",
+          "title": "设置"
+        }
+      },
+      "teacher": {
+        "calendar": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "📋",
+                  "sub": "周三 · 下午 1:00",
+                  "tag": "IEP",
+                  "title": "IEP 复审 · Hill"
+                },
+                {
+                  "icon": "📚",
+                  "sub": "每日 · 10:30",
+                  "title": "阅读小组"
+                },
+                {
+                  "icon": "👥",
+                  "sub": "周四 · 下午 3:30",
+                  "title": "家长会"
+                }
+              ],
+              "title": "本周"
+            }
+          ],
+          "sub": "会议与复审",
+          "title": "日历"
+        },
+        "home": {
+          "action": "制定 IEP",
+          "kpis": [
+            {
+              "label": "学生",
+              "sub": "在班级中",
+              "value": "24"
+            },
+            {
+              "label": "进行中的 IEP",
+              "sub": "已跟踪",
+              "value": "9"
+            },
+            {
+              "label": "待复审",
+              "sub": "本周",
+              "value": "3"
+            },
+            {
+              "label": "掌握度",
+              "sub": "平均",
+              "value": "73%"
+            }
+          ],
+          "sections": [
+            {
+              "items": [
+                {
+                  "av": "LH",
+                  "sub": "3 天后 IEP 复审",
+                  "tag": "复审",
+                  "title": "Liam Hill"
+                },
+                {
+                  "av": "MC",
+                  "sub": "阅读下降了 8%",
+                  "tag": "关注",
+                  "title": "Maya Chen"
+                },
+                {
+                  "av": "NP",
+                  "sub": "新基线已就绪",
+                  "tag": "新",
+                  "title": "Noah Park"
+                }
+              ],
+              "title": "需要关注"
+            },
+            {
+              "items": [
+                {
+                  "icon": "📋",
+                  "sub": "下午 1:00",
+                  "title": "IEP 会议 · Hill"
+                },
+                {
+                  "icon": "📚",
+                  "sub": "上午 10:30",
+                  "title": "阅读小组"
+                }
+              ],
+              "link": "日历",
+              "title": "今天"
+            }
+          ],
+          "sub": "Alvarez 老师 · 二年级",
+          "title": "早上好"
+        },
+        "iep": {
+          "action": "新建 IEP",
+          "sections": [
+            {
+              "items": [
+                {
+                  "av": "LH",
+                  "sub": "6 个目标 · 平均 71%",
+                  "tag": "进展顺利",
+                  "title": "Liam Hill"
+                },
+                {
+                  "av": "MC",
+                  "sub": "5 个目标 · 待复审",
+                  "tag": "复审",
+                  "title": "Maya Chen"
+                },
+                {
+                  "av": "JK",
+                  "sub": "4 个目标 · 平均 68%",
+                  "tag": "进展顺利",
+                  "title": "Jake Kim"
+                }
+              ],
+              "title": "进行中的 IEP"
+            }
+          ],
+          "sub": "制定与跟踪目标",
+          "title": "IEP"
+        },
+        "messages": {
+          "action": "新消息",
+          "sections": [
+            {
+              "items": [
+                {
+                  "av": "SH",
+                  "sub": "谢谢！",
+                  "tag": "1",
+                  "title": "Hill 家庭"
+                },
+                {
+                  "av": "CC",
+                  "sub": "关于作业的问题",
+                  "title": "Chen 家庭"
+                },
+                {
+                  "av": "DR",
+                  "sub": "就 Liam 进行协调",
+                  "title": "D. Reyes，SLP"
+                }
+              ],
+              "title": "对话"
+            }
+          ],
+          "sub": "家庭与专家",
+          "title": "消息"
+        },
+        "reports": {
+          "action": "导出",
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "📊",
+                  "sub": "今天更新",
+                  "tag": "PDF",
+                  "title": "班级掌握度报告"
+                },
+                {
+                  "icon": "🛡️",
+                  "sub": "每周",
+                  "tag": "PDF",
+                  "title": "IEP 进度摘要"
+                },
+                {
+                  "icon": "📈",
+                  "sub": "30 天",
+                  "title": "参与度趋势"
+                }
+              ],
+              "title": "可用"
+            }
+          ],
+          "sub": "班级与学生洞察",
+          "title": "报告"
+        },
+        "settings": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "👤",
+                  "sub": "Alvarez 老师",
+                  "title": "个人资料"
+                },
+                {
+                  "icon": "🏫",
+                  "sub": "二年级 · 14 室",
+                  "title": "教室"
+                },
+                {
+                  "icon": "♿",
+                  "sub": "默认设置",
+                  "title": "无障碍"
+                }
+              ],
+              "title": "账户"
+            },
+            {
+              "items": [
+                {
+                  "icon": "💳",
+                  "sub": "学区资助",
+                  "tag": "学区",
+                  "title": "账单"
+                },
+                {
+                  "icon": "🔔",
+                  "sub": "开启",
+                  "title": "通知"
+                }
+              ],
+              "title": "关于"
+            }
+          ],
+          "sub": "档案与教室",
+          "title": "设置"
+        },
+        "students": {
+          "action": "添加学生",
+          "sections": [
+            {
+              "items": [
+                {
+                  "av": "LH",
+                  "sub": "掌握度 71% · IEP",
+                  "tag": "IEP",
+                  "title": "Liam Hill"
+                },
+                {
+                  "av": "MC",
+                  "sub": "掌握度 64% · IEP",
+                  "tag": "IEP",
+                  "title": "Maya Chen"
+                },
+                {
+                  "av": "NP",
+                  "sub": "掌握度 80%",
+                  "title": "Noah Park"
+                },
+                {
+                  "av": "AR",
+                  "sub": "掌握度 77%",
+                  "title": "Ava Reed"
+                }
+              ],
+              "title": "花名册"
+            }
+          ],
+          "sub": "24 名学生 · 二年级",
+          "title": "我的班级"
+        },
+        "syllabus": {
+          "action": "上传教学大纲",
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "📄",
+                  "sub": "已对齐 Nova",
+                  "tag": "已对齐",
+                  "title": "二年级数学 · 第 4 单元"
+                },
+                {
+                  "icon": "📄",
+                  "sub": "已对齐 Sage",
+                  "tag": "已对齐",
+                  "title": "阅读书单 · 春季"
+                },
+                {
+                  "icon": "📄",
+                  "sub": "处理中…",
+                  "tag": "待处理",
+                  "title": "科学 · 生命周期"
+                }
+              ],
+              "title": "已上传"
+            }
+          ],
+          "sub": "上传并对齐到辅导老师",
+          "title": "教学大纲"
+        }
+      },
+      "therapist": {
+        "calendar": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "🗣️",
+                  "sub": "周一 9:00",
+                  "title": "Liam · 发音"
+                },
+                {
+                  "icon": "💬",
+                  "sub": "周一 10:30",
+                  "title": "Maya · 语言"
+                },
+                {
+                  "icon": "📋",
+                  "sub": "周三 1:00",
+                  "title": "IEP 团队会议"
+                }
+              ],
+              "title": "本周"
+            }
+          ],
+          "sub": "治疗日程",
+          "title": "日历"
+        },
+        "home": {
+          "action": "记录课程笔记",
+          "kpis": [
+            {
+              "label": "客户",
+              "sub": "活跃",
+              "value": "12"
+            },
+            {
+              "label": "今日课程",
+              "sub": "已预约",
+              "value": "5"
+            },
+            {
+              "label": "学区",
+              "sub": "已资助",
+              "value": "8"
+            },
+            {
+              "label": "私人",
+              "sub": "已邀请",
+              "value": "4"
+            }
+          ],
+          "sections": [
+            {
+              "items": [
+                {
+                  "av": "LH",
+                  "sub": "发音",
+                  "tag": "学区",
+                  "title": "Liam Hill · 9:00"
+                },
+                {
+                  "av": "MC",
+                  "sub": "语言",
+                  "tag": "家长",
+                  "title": "Maya Chen · 10:30"
+                },
+                {
+                  "av": "NP",
+                  "sub": "流利度",
+                  "tag": "学区",
+                  "title": "Noah Park · 1:00"
+                }
+              ],
+              "title": "今日课程"
+            },
+            {
+              "items": [
+                {
+                  "icon": "📝",
+                  "sub": "今天到期",
+                  "title": "Liam 的笔记"
+                },
+                {
+                  "icon": "🎯",
+                  "sub": "纳入 IEP",
+                  "title": "更新 Maya 的目标"
+                }
+              ],
+              "title": "后续事项"
+            }
+          ],
+          "sub": "言语治疗师",
+          "title": "早上好，David"
+        },
+        "iep": {
+          "action": "添加目标",
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "🗣️",
+                  "sub": "Liam · 72%",
+                  "tag": "进展顺利",
+                  "title": "发音 /r/ /s/"
+                },
+                {
+                  "icon": "💬",
+                  "sub": "Maya · 58%",
+                  "tag": "复审",
+                  "title": "表达性语言"
+                },
+                {
+                  "icon": "🔁",
+                  "sub": "Noah · 80%",
+                  "tag": "进展顺利",
+                  "title": "流利度策略"
+                }
+              ],
+              "title": "目标领域"
+            }
+          ],
+          "sub": "治疗目标 → IEP",
+          "title": "目标"
+        },
+        "messages": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "av": "SH",
+                  "sub": "家庭练习进展顺利",
+                  "title": "Hill 家庭"
+                },
+                {
+                  "av": "MA",
+                  "sub": "就 Liam 进行协调",
+                  "title": "Alvarez 老师"
+                },
+                {
+                  "av": "CC",
+                  "sub": "回复：上课时间",
+                  "title": "Chen 家庭"
+                }
+              ],
+              "title": "对话"
+            }
+          ],
+          "sub": "家庭与学校",
+          "title": "消息"
+        },
+        "notes": {
+          "action": "新建笔记",
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "📝",
+                  "sub": "5 月 12 日 · 已签署",
+                  "tag": "已签署",
+                  "title": "Liam Hill · 发音"
+                },
+                {
+                  "icon": "📝",
+                  "sub": "5 月 11 日 · 草稿",
+                  "tag": "草稿",
+                  "title": "Maya Chen · 语言"
+                }
+              ],
+              "title": "最近"
+            }
+          ],
+          "sub": "文档与 SOAP",
+          "title": "课程笔记"
+        },
+        "sessions": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "🗣️",
+                  "sub": "今天 · 上午 9:00",
+                  "title": "Liam Hill"
+                },
+                {
+                  "icon": "💬",
+                  "sub": "今天 · 上午 10:30",
+                  "title": "Maya Chen"
+                },
+                {
+                  "icon": "🔁",
+                  "sub": "今天 · 下午 1:00",
+                  "title": "Noah Park"
+                }
+              ],
+              "title": "即将开始"
+            }
+          ],
+          "sub": "已排期的治疗",
+          "title": "会话"
+        },
+        "settings": {
+          "sections": [
+            {
+              "items": [
+                {
+                  "icon": "👤",
+                  "sub": "David Reyes，言语语言病理学家",
+                  "title": "个人资料"
+                },
+                {
+                  "icon": "🪪",
+                  "sub": "ASHA 认证",
+                  "title": "资质证书"
+                }
+              ],
+              "title": "账户"
+            },
+            {
+              "items": [
+                {
+                  "icon": "🏫",
+                  "sub": "已资助",
+                  "tag": "学区",
+                  "title": "学区客户"
+                },
+                {
+                  "icon": "💳",
+                  "sub": "已开具账单",
+                  "tag": "家长",
+                  "title": "私人客户"
+                }
+              ],
+              "title": "账单"
+            }
+          ],
+          "sub": "资料与开通",
+          "title": "设置"
+        },
+        "students": {
+          "action": "添加客户",
+          "sections": [
+            {
+              "items": [
+                {
+                  "av": "LH",
+                  "sub": "发音 · 每周",
+                  "tag": "学区",
+                  "title": "Liam Hill"
+                },
+                {
+                  "av": "MC",
+                  "sub": "语言 · 每两周",
+                  "tag": "家长",
+                  "title": "Maya Chen"
+                },
+                {
+                  "av": "NP",
+                  "sub": "流畅度 · 每周",
+                  "tag": "学区",
+                  "title": "Noah Park"
+                }
+              ],
+              "title": "工作量"
+            }
+          ],
+          "sub": "学区与私人",
+          "title": "客户"
+        }
+      }
+    },
+    "roleName": {
+      "caregiver": "照护者",
+      "learner": "学习者",
+      "parent": "家长",
+      "teacher": "老师",
+      "therapist": "治疗师"
+    },
+    "scenario": {
+      "empty": "空",
+      "error": "错误",
+      "label": "数据场景",
+      "populated": "有数据"
+    },
+    "states": {
+      "emptyBody": "当有内容可显示时，将会出现在这里。",
+      "emptyTitle": "这里还没有内容",
+      "errorBody": "我们无法加载此内容。请重试。",
+      "errorTitle": "出了点问题",
+      "loading": "加载中…",
+      "permBody": "此区域由家长管理。如果你需要访问，请让他们与你共享权限。",
+      "permTitle": "仅限家长",
+      "retry": "重试"
+    },
+    "tagline": "一个超级应用 · 功能全面对等 · 手机与平板 · 神经多样性优先"
   },
   "homeworkHelper": {
     "locked": {
@@ -3235,6 +7524,1034 @@
       "sentBody": "我们给你的大人发了一条留言。他们可以为你添加这位辅导老师。你真棒，会主动询问！",
       "ok": "好的",
       "notNow": "暂时不用"
+    },
+    "capture": {
+      "body": "把整页内容放进取景框，然后点击拍摄。",
+      "detected": "已检测到练习单",
+      "goodLighting": "光线良好",
+      "title": "对准你的练习单"
+    },
+    "confirm": {
+      "body": "我读对了吗？点击任意一题即可修改。",
+      "retake": "重拍",
+      "start": "我们从第 1 题开始吧",
+      "title": "我找到了 3 道题！",
+      "worksheet": "数学练习单"
+    },
+    "done": {
+      "body": "这 3 道题你都是自己做出来的——我只是帮你看清了步骤。这才是真正的学习！",
+      "homeBtn": "返回主页",
+      "more": "帮我做更多作业",
+      "stars": "+15 颗星到手！",
+      "title": "你完成作业啦！🎉"
+    },
+    "home": "主页",
+    "problemPlural": "道题",
+    "problemSingular": "道题",
+    "questions": {
+      "q1": {
+        "a": "6",
+        "b": "5",
+        "c": "8",
+        "hintBody": "如果拿走 7 个，还剩下几个呢？",
+        "hintTitle": "我们从 13 开始吧。",
+        "q": "13 − 7 = ?"
+      },
+      "q2": {
+        "a": "14",
+        "b": "12",
+        "c": "16",
+        "hintBody": "8……9、10、11、12、13、14。我们停在哪里？",
+        "hintTitle": "从 8 开始往上数 6。",
+        "q": "8 + 6 = ?"
+      },
+      "q3": {
+        "a": "6",
+        "b": "7",
+        "c": "4",
+        "hintBody": "往回数 9。我们数到哪个数字？",
+        "hintTitle": "从 15 开始。",
+        "q": "15 − 9 = ?"
+      }
+    },
+    "rail": {
+      "check": "检查",
+      "done": "完成",
+      "snap": "拍照",
+      "solve": "解题"
+    },
+    "railLabel": {
+      "check": "检查我读得对不对",
+      "done": "全部完成！",
+      "snap": "给我看看你的练习单",
+      "solve": "一起来做"
+    },
+    "recentTitle": "近期作业",
+    "scanning": {
+      "body": "正在找出题目，好让我们一起来做。",
+      "title": "正在读取你的练习单……"
+    },
+    "start": {
+      "body": "给我看看你的练习单，我会帮你一步一步弄明白——我从不直接给答案。💜",
+      "takePhoto": "拍照",
+      "title": "有作业吗？我们一起来做！",
+      "type": "改为手动输入",
+      "upload": "从设备上传"
+    },
+    "title": "作业助手",
+    "typePlaceholder": "在这里输入你的作业题目……",
+    "uploadError": "咦，这次没成功——我们再试一次吧。",
+    "work": {
+      "explainDiff": "❓ 换个方式讲解",
+      "explainText": "换个角度看：把这些数字想象成数轴上的点，然后一格格地跳。想试试第一跳吗？",
+      "hint": "💡 给我一点提示",
+      "hintText": "提示：一小步一小步来——从第一个数字开始，从那里往下数。你一定行的！💜",
+      "meta": "第 {n} 题，共 3 题 · 我们一起把它弄明白",
+      "takeBreak": "😌 休息一下"
+    },
+    "working": "正在思考……",
+    "workOnIt": "我们来做吧 →"
+  },
+  "brain": {
+    "console": {
+      "back": "平台管理员",
+      "badge": {
+        "amended": "已修订",
+        "approved": "已批准",
+        "awaitingParent": "等待家长",
+        "awaitingTeacher": "等待教师",
+        "denied": "已拒绝"
+      },
+      "cloning": {
+        "step1Detail": "学员获得一份完整知识模型的私有副本。",
+        "step1Title": "派生主模型",
+        "step2Detail": "家长评估 + 基线探查塑造它的教学方式。",
+        "step2Title": "刻入画像",
+        "step3Detail": "它将年级水平的内容下调至学员的能力水平。",
+        "step3Title": "个性化呈现",
+        "step4Detail": "随着学员成长，它会提出改进建议供审核。",
+        "step4Title": "学习 + 提议",
+        "sub": "在入驻时，主模型派生为学员克隆体。",
+        "title": "克隆的工作原理"
+      },
+      "errors": {
+        "decide": "无法记录该决定，请重试。",
+        "load": "无法加载个性化设置，请重试。"
+      },
+      "fleet": {
+        "allTenants": "所有租户",
+        "colLearner": "学员克隆体",
+        "colLevel": "功能水平",
+        "colMastery": "掌握度",
+        "colRecs": "待处理建议",
+        "colTenant": "租户",
+        "empty": "尚无学员克隆体。",
+        "pending": "{count} 项待处理",
+        "search": "按学员、租户、状态搜索克隆体…",
+        "view": "查看"
+      },
+      "master": {
+        "body": "涵盖所有辅导领域的全部课程知识。每个学员克隆体都会继承它并进行个性化 — 主模型永远不会接触儿童数据。",
+        "title": "主知识模型"
+      },
+      "personalization": {
+        "adapter": {
+          "base": "基础模型：{model}",
+          "dataset": "{count} 个样例",
+          "failed": "失败",
+          "model": "适配器：{id}",
+          "none": "尚无适配器",
+          "pending": "待处理",
+          "ready": "就绪",
+          "title": "适配器",
+          "training": "训练中"
+        },
+        "bannerBody": "当前：Claude 使用每位学员的缓存上下文画像进行辅导。之后：当某位学员积累了足够多已采纳的样例后，将其切换至微调的、针对该学生的 LoRA 适配器 — 其他人继续使用 Claude。",
+        "bannerTitle": "针对学生的个性化",
+        "pickLearner": "搜索学员克隆体…",
+        "profile": {
+          "accommodations": "便利措施",
+          "functioningLevel": "功能水平",
+          "goals": "IEP 目标",
+          "memories": "我们已掌握的情况",
+          "none": "—",
+          "strategies": "行之有效的策略",
+          "strategyItem": "{action} · {rate}%，基于 {samples} 个样本",
+          "subjects": "学科",
+          "title": "缓存的上下文画像",
+          "version": "v{version}"
+        },
+        "readiness": {
+          "accepted": "已采纳样例 {accepted} / {threshold}",
+          "collecting": "收集中 — 由 Claude + 上下文提供服务",
+          "ready": "可以开始训练",
+          "samples": "已记录 {samples} 轮对话 · 奖励值 ≥ {minReward}",
+          "title": "针对学生的 LoRA 就绪情况"
+        },
+        "result": {
+          "deferred": "数据集已就绪。设置 LORA_TRAINER_URL 以开始训练。",
+          "error": "训练请求失败，请重试。",
+          "not_ready": "已采纳的样例尚不足 — 请继续收集。",
+          "submitted": "训练已提交 — 适配器就绪后将为该学员提供服务。"
+        },
+        "selectPrompt": "选择一位学员以查看其个性化画像和 LoRA 就绪情况。",
+        "servingAdapter": "服务方式：针对学生的适配器",
+        "servingClaude": "服务方式：Claude + 上下文",
+        "train": {
+          "busy": "正在提交…",
+          "button": "训练针对学生的适配器",
+          "notReadyHint": "在收集到足够多已采纳的样例后可用。"
+        }
+      },
+      "pipeline": {
+        "bannerBody": "当克隆体学习时，它会提出一项改进 — 但每项变更都会作为建议报告给家长（或教师）。他们可以批准、修订或拒绝。只有这样克隆体才会更新。",
+        "bannerTitle": "改进绝不会自动应用"
+      },
+      "privacy": {
+        "body": "主模型基于课程进行训练，绝不使用儿童个人身份信息。学员克隆体在租户层面相互隔离，绝不会自动回传数据 — 仅限经人工批准的、去标识化的模式。",
+        "title": "隐私先行设计"
+      },
+      "queue": {
+        "amend": "修订",
+        "amendPlaceholder": "编辑该值…",
+        "applied": "已应用：{value}",
+        "approve": "批准",
+        "cancel": "取消",
+        "deny": "拒绝",
+        "empty": "当前没有提议的改进。",
+        "proposedChange": "提议的变更：",
+        "save": "保存并应用",
+        "title": "实时改进队列"
+      },
+      "stage": {
+        "decide": "批准 · 修订 · 拒绝",
+        "decideDetail": "由人工决定 — 或编辑该变更。",
+        "proposes": "克隆体提议",
+        "proposesDetail": "从参与度中检测到改进。",
+        "reported": "已报告给家长",
+        "reportedDetail": "作为建议呈现。",
+        "updates": "克隆体更新",
+        "updatesDetail": "已应用 + 记录到审计轨迹。"
+      },
+      "stat": {
+        "clones": "活跃克隆体",
+        "clonesSub": "本周 +{count}",
+        "domains": "知识领域",
+        "domainsSub": "辅导大脑",
+        "skills": "已映射技能",
+        "skillsSub": "与标准对齐",
+        "version": "模型版本",
+        "versionSub": "brain-svc"
+      },
+      "subtitle": "自适应引擎 — 一个主知识模型，按学员克隆，在人工审核下持续改进。",
+      "tab": {
+        "fleet": "克隆体集群",
+        "master": "主大脑",
+        "personalization": "个性化",
+        "pipeline": "改进流水线"
+      },
+      "title": "AIVO 大脑"
     }
+  },
+  "caregiver": {
+    "access": {
+      "history": "查看历史",
+      "invitedBy": "邀请人",
+      "leaveBody": "如果您不再希望拥有照护者访问权限，需由发出邀请的家长从其端撤销。",
+      "leaveTitle": "退出此关系",
+      "noActive": "尚无有效的照护者关系。",
+      "noPermissions": "未授予任何权限。",
+      "permissionsTitle": "权限",
+      "sectionGrants": "有效关系",
+      "sectionInvitations": "待处理的邀请",
+      "since": "生效起始",
+      "subtitle": "发出邀请的家长与您分享了哪些内容。",
+      "title": "您的访问权限"
+    },
+    "accessBody": "{inviter} 与您分享 {learner} 的进度和消息。账户和账单仍由家长负责。",
+    "accessRevokedBody": "{inviter} 已结束您的照护者访问权限。如需重新被邀请，请与对方联系。",
+    "accessRevokedTitle": "您的访问权限已结束",
+    "accessSuspendedBody": "{inviter} 已临时暂停您的照护者访问权限。他们可从团队管理界面恢复该权限。",
+    "accessSuspendedTitle": "您的访问权限已暂停",
+    "accessTitle": "照护者访问权限",
+    "assignments": {
+      "empty": "暂无可显示的作业",
+      "errorTitle": "无法加载作业",
+      "subtitle": "{learner} 今天及即将到来的作业。由 {inviter} 分享。",
+      "title": "作业"
+    },
+    "badge": "CAREGIVER · 由 {inviter} 邀请",
+    "calendar": {
+      "empty": "暂无日程安排",
+      "errorTitle": "无法加载日历",
+      "subtitle": "您可以协助的 {learner} 即将到来的课程和会话。",
+      "title": "日历"
+    },
+    "circle": "{learner} 的支持圈",
+    "denied": {
+      "body": "邀请您的家长尚未授予您访问此内容的权限。如果您认为自己应当拥有该权限，请与其联系。",
+      "title": "此内容未与您分享"
+    },
+    "footer": "© Aivo Learning · 面向 {learner} 的照护者访问权限",
+    "goals": {
+      "empty": "暂无可显示的目标",
+      "subtitle": "{learner} 的学习目标。仅供查看 — 只有家长和照护团队可以编辑。",
+      "title": "目标"
+    },
+    "home": {
+      "cheers": [
+        "👏 干得漂亮！",
+        "💪 继续加油！",
+        "🌟 真为你骄傲！",
+        "❤️ 爱你！"
+      ],
+      "cheerSent": "已发送给 {learner}！",
+      "cheerSubtitle": "一点鼓励，能带来很大力量。",
+      "cheerTitle": "送出鼓励",
+      "errorTitle": "无法加载 {learner} 的最新动态",
+      "glance": "{learner} 概览",
+      "greeting": "你好，{name} 💛",
+      "intro": "您可以关注 {learner} 的进度并为其加油。{inviter} 已与您分享下方内容。",
+      "kpis": {
+        "dayStreak": "连续学习天数",
+        "lessonsToday": "今日课程",
+        "readingMastery": "阅读掌握度",
+        "stars": "获得的星星"
+      },
+      "live": "实时",
+      "liveEmpty": "今天还没有活动。",
+      "liveSubtitle": "{learner} 最近在做什么。",
+      "liveTitle": "实时更新",
+      "subtitle": "以下是 {learner} 的近况。"
+    },
+    "learnersPicker": {
+      "subtitle": "在您受邀支持的学员之间切换。",
+      "title": "您的学员"
+    },
+    "nav": {
+      "access": "您的访问权限",
+      "assignments": "作业",
+      "calendar": "日历",
+      "goals": "目标",
+      "home": "主页",
+      "learners": "学员",
+      "messages": "消息",
+      "notifications": "通知",
+      "progress": "进度",
+      "reports": "报告",
+      "resources": "小贴士",
+      "sessions": "会话",
+      "settings": "设置"
+    },
+    "noAccessBody": "请发出邀请的家长向您发送邀请，然后再回到此处。",
+    "noAccessTitle": "您目前还没有任何照护者邀请",
+    "notifications": {
+      "categoryAcademic": "学业更新",
+      "categoryMessages": "来自团队的消息",
+      "categorySchedule": "日程与提醒",
+      "channelEmail": "电子邮件",
+      "channelPush": "推送",
+      "preferences": "通知偏好",
+      "save": "保存偏好",
+      "saved": "通知偏好已保存。",
+      "saving": "正在保存…",
+      "subtitle": "来自 {learner} 照护团队的更新及通知偏好。",
+      "title": "通知"
+    },
+    "progress": {
+      "empty": "暂无可显示的进度",
+      "errorTitle": "无法加载进度",
+      "masteryTitle": "按学科划分的掌握度",
+      "subtitle": "{learner} 在各学科的成长情况。由 {inviter} 分享。",
+      "title": "进度",
+      "winBody": "{learner} 的阅读提升了 18 分 — 这是迄今为止最好的进步。告诉他们你为他们骄傲吧！",
+      "winTitle": "本周亮点 🎉"
+    },
+    "reports": {
+      "empty": "暂无报告",
+      "subtitle": "面向 {learner} 的只读报告，由 {inviter} 分享。",
+      "title": "报告"
+    },
+    "resources": {
+      "cards": [
+        {
+          "body": "每天十分钟的安静阅读能建立自信。让 {learner} 自己挑选书籍。",
+          "cta": "5 分钟阅读",
+          "emoji": "📖",
+          "title": "亲子共读"
+        },
+        {
+          "body": "表扬努力而非结果 — “你一直在坚持尝试！”意义重大。",
+          "cta": "指南",
+          "emoji": "💛",
+          "title": "鼓励的话语"
+        },
+        {
+          "body": "可预期的作息能帮助 {learner} 感到安心并做好学习准备。",
+          "cta": "指南",
+          "emoji": "🍃",
+          "title": "平静的作息"
+        },
+        {
+          "body": "小小的庆祝能保持高昂的积极性。留意那些微小的进步。",
+          "cta": "指南",
+          "emoji": "🎉",
+          "title": "庆祝成就"
+        }
+      ],
+      "helpBody": "随时可以给 {inviter} 或照护团队发消息。",
+      "helpTitle": "有疑问吗？",
+      "openMessages": "打开消息",
+      "subtitle": "在家支持 {learner} 学习的简单方法。由 {inviter} 和照护团队分享。",
+      "title": "小贴士与资源"
+    },
+    "sessions": {
+      "empty": "暂无已安排的课程",
+      "subtitle": "{learner} 即将进行和近期的学习课程。",
+      "title": "课程"
+    },
+    "settings": {
+      "accessHeading": "你可以查看的内容",
+      "accessSub": "{inviter} 管理你的访问权限。如需更改，请联系对方。",
+      "caringFor": "照护对象",
+      "edit": "编辑",
+      "editToast": "编辑模式——更新你的资料",
+      "invitedBy": "邀请人",
+      "name": "姓名",
+      "nameValue": "李奶奶",
+      "parentOnly": "（仅家长）",
+      "perms": {
+        "billing": "账单与账户",
+        "calendar": "日历",
+        "messages": "消息",
+        "privacy": "隐私设置",
+        "progress": "进度与动态"
+      },
+      "profileSubtitle": "你的照护者账户。",
+      "profileTitle": "个人资料",
+      "relationship": "关系",
+      "relationshipValue": "祖父母",
+      "subtitle": "你的照护者资料以及你可以查看的内容。",
+      "title": "设置"
+    },
+    "trustedCaregiver": "信任的照护者",
+    "viewing": "正在查看 {learner}"
+  },
+  "content": {
+    "back": "平台管理员",
+    "editor": {
+      "activitySteps": "活动步骤",
+      "addStandard": "+ 添加标准",
+      "addStep": "添加步骤",
+      "assessmentSub": "题目类型会根据功能水平在相应界面上呈现。",
+      "assessmentTitle": "测评题目（QTI 3.0）",
+      "itemTypes": {
+        "cause": "因果关系",
+        "choice": "多项选择",
+        "match": "词图匹配",
+        "order": "排序",
+        "speak": "口头作答"
+      },
+      "lessonTitle": "课程标题",
+      "levelsNote": "适用于 L1–L4。AIVO 会按等级自动适配符号、音频和点击目标。",
+      "levelsTitle": "功能水平",
+      "objective": "学习目标",
+      "preview": "以学习者视角预览",
+      "standardsSub": "标注到标准及 IEP 目标领域。",
+      "standardsTitle": "标准对齐",
+      "submit": "提交审核",
+      "surface": "界面",
+      "tutorSurface": "导师与界面"
+    },
+    "genItems": "生成练习题",
+    "library": {
+      "allTutors": "所有导师",
+      "colLesson": "课程",
+      "colLevel": "等级",
+      "colStandard": "标准",
+      "colStatus": "状态",
+      "colTutor": "导师 · 科目",
+      "newLesson": "新建课程",
+      "search": "搜索课程、标准、导师……"
+    },
+    "review": {
+      "banner": "课程发布前需经过课程内容与无障碍审核。每位审核员会检查标准对齐、阅读难度以及 AAC/符号覆盖情况。",
+      "publish": "发布",
+      "published": "已发布",
+      "review": "审核",
+      "submittedBy": "提交人 {author} · {when}"
+    },
+    "states": {
+      "errorTitle": "无法加载 Content Studio"
+    },
+    "subtitle": "编写课程、对齐标准、分配导师，并发布到课程体系中。",
+    "tabs": {
+      "editor": "课程编辑器",
+      "library": "资源库",
+      "review": "审核队列"
+    },
+    "title": "Content Studio",
+    "toast": {
+      "created": "已开始新建课程",
+      "itemsGenerated": "已生成 {count} 道草稿题目供审核",
+      "previewing": "正在打开学习者预览……",
+      "published": "{title} 已发布",
+      "standardAdded": "已添加标准标签",
+      "stepAdded": "已添加步骤",
+      "submitted": "已提交审核"
+    }
+  },
+  "demo": {
+    "card": {
+      "avatars": "头像",
+      "badges": "徽章",
+      "buttons": "按钮",
+      "confirmRemove": "移除团队成员……",
+      "emailLabel": "电子邮箱地址",
+      "emailValue": "parent@",
+      "gotIt": "知道了",
+      "inputs": "输入框",
+      "modalBody": "此对话框使用了全应用共享的同一焦点锁定 Modal 基础组件。",
+      "modalTitle": "一切就绪",
+      "nameLabel": "学习者姓名",
+      "nameValue": "Liam",
+      "openModal": "打开弹窗",
+      "showToast": "显示提示",
+      "tabsAria": "演示标签页"
+    },
+    "eyebrow": "AIVO 设计系统",
+    "panels": {
+      "confirm": "07 · 破坏性操作确认",
+      "edges": "06 · 账单与课程边界情况",
+      "empty": "02 · 空状态",
+      "error": "03 · 错误与离线",
+      "loading": "01 · 加载中（骨架屏）",
+      "permission": "04 · 权限与访问",
+      "validation": "05 · 表单校验"
+    },
+    "primitivesTitle": "基础组件",
+    "shellNote": "运行中的应用外壳 · 令牌已接入 · next-intl 已启用",
+    "statesTitle": "企业级状态",
+    "subtitle": "每个数据界面都内置五种状态——加载、空、错误、权限和校验——以及账单与课程边界情况。可在所有角色中复用。",
+    "title": "企业级状态套件",
+    "tokensBody": "品牌、导师配色、字体、圆角和阴影——全部由 85 个变量的令牌集解析而来。",
+    "tokensTitle": "设计令牌"
+  },
+  "iep": {
+    "accom": {
+      "modifications": "调整内容",
+      "modSubtitle": "更改教学或测评的内容。需经团队签字确认。",
+      "stateNote": "延长时间（1.5 倍）、小组环境以及文字转语音已获州级测评批准。根据州政策，不允许朗读阅读篇章。",
+      "stateTitle": "州级测试便利支持",
+      "subtitle": "更改 {name} 获取内容的方式——而非所学内容。已实时推送至其大脑克隆（Brain Clone）。",
+      "title": "便利支持"
+    },
+    "agreedDone": "团队已达成一致——目标指标和现有水平已更新并记入审计追踪。",
+    "amend": "修订 IEP",
+    "back": "返回个案清单",
+    "banner": {
+      "body": "AIVO 根据 {name} 的参与情况实时更新现有水平和目标进度。团队进行审核并确认——从而把一份每年一次的静态文档变成能反映本周情况的活文档。",
+      "from": "来自 {source}",
+      "lastUpdate": "上次自动更新",
+      "live": "实时",
+      "title": "动态 IEP"
+    },
+    "caseload": {
+      "empty": "你的个案清单中暂无学生。",
+      "goalsCount": "{n} 个目标",
+      "importIep": "导入现有 IEP",
+      "noIep": "无存档 IEP",
+      "openIep": "打开 IEP",
+      "reviewIn": "{n} 天后复审",
+      "subtitle": "为你的学生提供动态 IEP——AIVO 让现有水平和目标保持最新。",
+      "title": "IEP 个案清单"
+    },
+    "exportPdf": "导出 IEP（PDF）",
+    "goals": {
+      "added": "已添加",
+      "addFromBank": "从目标库添加",
+      "addToIep": "添加到 IEP",
+      "bankSearch": "搜索 2,400+ 个标准对齐的目标……",
+      "bankTitle": "IEP 目标库",
+      "baseline": "基线",
+      "close": "关闭",
+      "logProgress": "记录进度",
+      "measure": "测量",
+      "probes": "探查",
+      "progressReport": "进度报告",
+      "target": "目标值",
+      "title": "年度目标与短期目标",
+      "toMastery": "至掌握",
+      "viewObjectives": "查看短期目标（{n}）"
+    },
+    "iepSuffix": "IEP",
+    "ingestion": {
+      "back": "IEP",
+      "badge": {
+        "accepted": "已接受",
+        "amended": "已编辑并接受",
+        "rejected": "已拒绝"
+      },
+      "conf": {
+        "high": "高置信度",
+        "low": "低置信度",
+        "medium": "中置信度"
+      },
+      "denied": "IEP 导入仅限工作人员",
+      "done": {
+        "body": "已将 {count} 个条目导入为草稿。现将交由团队进行审核、确认和签字——尚未生效。",
+        "open": "打开 IEP 草稿",
+        "title": "已创建 IEP 草稿"
+      },
+      "errors": {
+        "empty": "请先添加一些 IEP 文本。",
+        "extract": "无法从该文档中提取内容。请尝试文本导出格式。",
+        "finalize": "无法创建草稿。请确保每个条目都已审核。",
+        "save": "无法保存该更改。请重试。"
+      },
+      "extracting": {
+        "hint": "正在进行 OCR 和提取。通常只需几秒钟。",
+        "title": "正在读取文档……"
+      },
+      "item": {
+        "accept": "接受",
+        "cancel": "取消",
+        "edit": "编辑",
+        "reject": "拒绝",
+        "save": "保存并接受",
+        "undo": "撤销"
+      },
+      "review": {
+        "accepted": "已接受 {count} 个",
+        "create": "创建 IEP 草稿",
+        "pending": "待审核 {count} 个",
+        "rejected": "已拒绝 {count} 个"
+      },
+      "source": {
+        "title": "源文档"
+      },
+      "step": {
+        "created": "已创建草稿",
+        "review": "审核提取内容",
+        "upload": "上传"
+      },
+      "subtitle": "AIVO 从文档中提取目标、服务和便利支持。你需审核每个条目——任何内容都不会自动最终确定。",
+      "title": "导入现有 IEP",
+      "type": {
+        "accommodation": "便利支持",
+        "goal": "目标",
+        "present_level": "现有水平",
+        "service": "服务"
+      },
+      "upload": {
+        "choose": "选择文件",
+        "drop": "添加 IEP 文档",
+        "extract": "提取",
+        "hint": "点击选择 IEP 的 .txt 导出文件，或在下方粘贴文本。PDF/扫描件 OCR 配置完成后将在服务器端运行。",
+        "pastePlaceholder": "在这里粘贴 IEP 文本……",
+        "pasteToggle": "或粘贴文档文本",
+        "secure": "文档已加密、租户隔离，并记入审计追踪。AIVO 绝不会最终确定导入的 IEP——提取的条目会以草稿形式呈现，供你审核。"
+      }
+    },
+    "meetings": {
+      "c1": "已在窗口期内召开年度复审",
+      "c2": "已报告进度（每年 4 次）",
+      "c3": "重新评估同意书将于 30 天内到期",
+      "complianceTitle": "合规时间线",
+      "pwnBody": "为任何拟议变更生成 PWN。可根据 IEP 编辑内容自动填充。",
+      "pwnCta": "生成 PWN",
+      "pwnTitle": "事先书面通知",
+      "schedule": "安排会议",
+      "title": "会议与时间线"
+    },
+    "off": "关闭",
+    "on": "开启",
+    "plaafp": {
+      "banner": "学业成就与功能表现现有水平。根据 AIVO 学习证据自动汇总——请在会议前审核和编辑。每项陈述均链接到源数据。",
+      "completeness": "IEP 完整度",
+      "completenessNote": "{total} 个板块中已完成 {complete} 个。请添加过渡计划和 ESY 认定。",
+      "edit": "编辑",
+      "eligibility": "资格认定",
+      "primary": "主要",
+      "reevalDue": "重新评估到期",
+      "secondary": "次要"
+    },
+    "progressLink": "进度监测",
+    "proposal": {
+      "agree": "同意",
+      "agreeCount": "{m} 人中已有 {n} 人同意",
+      "discuss": "讨论",
+      "eyebrow": "AIVO 提议 · 等待团队同意"
+    },
+    "readOnly": "仅查看",
+    "reviewBadge": "{n} 天后进行年度复审",
+    "services": {
+      "colDelivered": "已提供",
+      "colFreq": "频率",
+      "colProvider": "提供者",
+      "colService": "服务",
+      "colSetting": "环境",
+      "delivered": "已提供（本月至今）",
+      "medicaid": "可向 Medicaid 计费",
+      "minutesPerWeek": "每周服务分钟数",
+      "providers": "提供者",
+      "tableTitle": "特殊教育及相关服务"
+    },
+    "sign": {
+      "body": "收集 IEP 团队的电子签名。服务变更前需取得家长同意。",
+      "count": "{total} 人中已有 {signed} 人签字",
+      "legal": "签名具有法律约束力，带有时间戳，并存储在审计日志中。家长可使用其首选语言（{langs}）签字。",
+      "pending": "等待签字",
+      "request": "请求签字",
+      "requested": "已请求",
+      "signed": "已签字",
+      "title": "同意与签字"
+    },
+    "states": {
+      "denyBody": "你没有访问该学习者 IEP 的权限，或者尚无存档的 IEP。请联系个案管理员将你加入团队。",
+      "denyTitle": "无权访问此 IEP",
+      "errorTitle": "无法加载此 IEP"
+    },
+    "statusActive": "有效 · {year}",
+    "subtitle": "{grade} · 个案管理员：{cm} · 下次复审 {date}",
+    "tabs": {
+      "accom": "便利支持",
+      "goals": "目标与短期目标",
+      "meetings": "会议与 PWN",
+      "plaafp": "现有水平",
+      "services": "服务",
+      "sign": "签名"
+    },
+    "toast": {
+      "amendStarted": "已开始修订——编辑将生成一份 PWN",
+      "exported": "IEP 已导出（PDF）",
+      "goalAdded": "目标已添加到 IEP",
+      "logged": "进度已记录",
+      "pwnGenerated": "已生成事先书面通知",
+      "scheduled": "已打开会议安排",
+      "sigRequested": "已请求签字"
+    },
+    "viewFull": "查看完整 IEP"
+  },
+  "integrations": {
+    "back": "学区管理员",
+    "connect": "连接",
+    "connected": "已连接",
+    "emitCaliper": "发送 Caliper",
+    "emitXapi": "发送 xAPI",
+    "healthy": "运行正常",
+    "lastSync": "上次同步",
+    "manage": "管理",
+    "notConnected": "未连接",
+    "recordsLabel": "条记录",
+    "reportsTitle": "报告与导出",
+    "rosteringTitle": "花名册与身份",
+    "scheduledSub": "每周群组摘要 → 4 名管理员",
+    "scheduledTitle": "定期报告",
+    "specsSub": "已通过学区在采购中所要求的规范认证。",
+    "specsTitle": "标准与互操作性规范",
+    "states": {
+      "errorTitle": "无法加载集成"
+    },
+    "statusActive": "已启用",
+    "statusAvailable": "可用",
+    "subgroupMeta": "增长 {growth} · {n} 名学习者",
+    "subgroupsSub": "公平视角——按 IEP 状态、EL 和 FRL 划分的增长情况。用于 Title I / IDEA 报告。",
+    "subgroupsTitle": "按子群体划分的成果",
+    "subtitle": "{district} · 花名册同步、SSO、LMS 回写、分析与导出。",
+    "tabs": {
+      "analytics": "分析与导出",
+      "integrations": "集成"
+    },
+    "title": "集成与数据",
+    "toast": {
+      "connected": "{name} 已连接",
+      "emitted": "已发送 {count} 条 {format} 语句",
+      "exporting": "正在准备 {name}……"
+    },
+    "warehouseBody": "通过 Caliper 和 xAPI 将学习事件流式传输到你的数据仓库，或使用范围受限的密钥调用 REST/GraphQL API。",
+    "warehouseTitle": "数据仓库流式传输",
+    "writebackTitle": "SIS / LMS 回写"
+  },
+  "progress": {
+    "align": {
+      "banner": "每节 AIVO 课程都标记了一个标准和一个 IEP 目标。此视图展示了相对于您学区范围与序列的覆盖情况、掌握程度和差距——可导出为对齐报告。",
+      "chipFramework": "框架：{f}",
+      "chipGrade": "{grade}",
+      "chipSubject": "学科：{subject}",
+      "colDescription": "描述",
+      "colIep": "IEP",
+      "colLessons": "课程",
+      "colMastery": "掌握程度",
+      "colStandard": "标准",
+      "goalTag": "目标"
+    },
+    "back": "返回 IEP",
+    "mon": {
+      "bktObs": "{count} 次探测",
+      "bktSub": "贝叶斯知识追踪——根据探测历史得出的 P(已掌握)，作为趋势线的补充。",
+      "bktTitle": "校准后的掌握程度（BKT）",
+      "cadence": "频率",
+      "chartSub": "每分钟正确朗读字数（WCPM）。目标线连接基线与年度目标；趋势线为所收集探测的最小二乘拟合。",
+      "decisionRule": "决策规则",
+      "instrument": "测量工具",
+      "kpiProbes": "已收集探测",
+      "kpiProjection": "目标预测",
+      "kpiRule": "决策规则",
+      "kpiTrend": "趋势（斜率）",
+      "legendAim": "目标线",
+      "legendScore": "得分",
+      "legendTrend": "趋势",
+      "normSource": "常模来源",
+      "recentProbes": "近期探测",
+      "reliability": "信度",
+      "validity": "效度与方法"
+    },
+    "states": {
+      "denyBody": "您无权访问这名学习者的进度数据，或档案中没有 IEP。",
+      "denyTitle": "无权访问这名学习者",
+      "errorTitle": "无法加载进度"
+    },
+    "subtitle": "{name} · 基于课程的测量、对齐以及适应轨迹。",
+    "tabs": {
+      "align": "标准对齐",
+      "progress": "进度监测",
+      "trace": "决策轨迹"
+    },
+    "title": "标准与进度监测",
+    "toast": {
+      "exported": "决策轨迹已导出至审计日志",
+      "flagged": "决策已标记以供审查",
+      "overridden": "覆盖已保存——由您来教授这一步骤"
+    },
+    "trace": {
+      "decisionAt": "决策 · {time}",
+      "exportTrace": "导出轨迹（审计）",
+      "flag": "标记此决策",
+      "heroBody": "对上一次适应的透明追踪——信号、规则和操作。专为持怀疑态度的教育者及 AI 透明度合规而打造。",
+      "heroTitle": "Brain Clone 为何做出此选择？",
+      "humanReviewable": "可供人工审查",
+      "override": "覆盖并教授"
+    }
+  },
+  "therapist": {
+    "badge": "治疗 · 混合个案量",
+    "clients": {
+      "colClient": "客户",
+      "colGoals": "目标",
+      "colNext": "下次会谈",
+      "colProvisioned": "配置方",
+      "empty": "暂无客户",
+      "errorTitle": "我们无法加载您的个案量",
+      "goals": "{count, plural, one {# 个目标} other {# 个目标}}",
+      "open": "打开",
+      "subtitle": "{count} 名客户 · {district} 名学区资助，{private} 名私人",
+      "title": "个案量"
+    },
+    "goals": {
+      "contribute": "贡献至 IEP",
+      "contributedToast": "已与 IEP 团队分享",
+      "empty": "暂无目标",
+      "errorTitle": "我们无法加载这些目标",
+      "save": "保存",
+      "savedToast": "目标已保存",
+      "subtitle": "追踪发音和语言目标；贡献至 IEP。",
+      "title": "治疗目标 · {name}"
+    },
+    "home": {
+      "allSessions": "所有会谈",
+      "emptyToday": "今天没有安排会谈。",
+      "errorTitle": "我们无法加载您的执业信息",
+      "greeting": "早上好，{name}",
+      "kpis": {
+        "clients": "客户",
+        "district": "学区资助",
+        "private": "私人（家长）",
+        "sessionsToday": "今日会谈"
+      },
+      "logNote": "记录会谈笔记",
+      "messageFamily": "给家庭发消息",
+      "quickActions": "快捷操作",
+      "subtitle": "您治疗执业的概览。",
+      "todayTitle": "今天的会谈",
+      "updateGoals": "更新治疗目标"
+    },
+    "mixedBody": "部分客户由学区资助，其他为私人（家长邀请）。账单仅对私人客户显示。",
+    "mixedTitle": "混合个案量",
+    "nav": {
+      "clients": "个案量",
+      "goals": "治疗目标",
+      "home": "主页",
+      "messages": "消息",
+      "reports": "报告",
+      "sessions": "会谈",
+      "settings": "设置"
+    },
+    "provisioning": {
+      "district": "学区",
+      "parent": "家长"
+    },
+    "reports": {
+      "empty": "暂无报告",
+      "errorTitle": "我们无法加载报告",
+      "reportDesc": {
+        "assessment": "全个案量目标达成情况。",
+        "iep": "与学校团队分享的言语目标。",
+        "progress": "治疗进度摘要。",
+        "subject": "每位客户的学科摘要。",
+        "therapy": "发音与语言目标，最近 60 天。"
+      },
+      "reportType": {
+        "assessment": "成效",
+        "iep": "IEP",
+        "progress": "进度",
+        "subject": "学科",
+        "therapy": "治疗"
+      },
+      "subtitle": "供家庭和 IEP 团队查看的治疗进度摘要。",
+      "title": "报告",
+      "view": "查看"
+    },
+    "sessions": {
+      "done": "已完成",
+      "empty": "未安排会谈",
+      "errorTitle": "我们无法加载会谈",
+      "note": "笔记",
+      "prep": "准备",
+      "subtitle": "已安排和过往的治疗会谈及会谈笔记。",
+      "title": "会谈",
+      "upcoming": "即将进行"
+    },
+    "settings": {
+      "billingBody": "学区资助的客户由学区结算。对于您的 {count} 名私人（家长邀请）客户，请在此管理开票。",
+      "billingTitle": "账单 · 私人客户",
+      "credential": "资质证书",
+      "credentialValue": "SLP · CCC-SLP",
+      "edit": "编辑",
+      "editToast": "编辑模式——更新您的详情",
+      "invoicingBody": "{count} 名活跃客户 · 下次付款 {date}",
+      "invoicingTitle": "私人付费开票",
+      "license": "执照编号",
+      "licenseValue": "SL-48217",
+      "manage": "管理",
+      "name": "姓名",
+      "nameValue": "David Reyes",
+      "profileSubtitle": "您的临床医师账户。",
+      "profileTitle": "个人资料",
+      "specialty": "专长",
+      "specialtyValue": "言语与语言",
+      "subtitle": "个人资料、偏好设置以及私人客户的账单。",
+      "title": "设置",
+      "twoWaysDistrict": "学区：学校将您指派给某位学习者——您这边无需结算。",
+      "twoWaysParent": "家长：家庭直接邀请您——您私下向其开票。",
+      "twoWaysTitle": "您被配置的两种方式"
+    }
+  },
+  "trust": {
+    "accessTitle": "访问方式",
+    "back": "平台管理员",
+    "colAction": "操作",
+    "colActor": "操作者",
+    "colResult": "结果",
+    "colSubject": "对象",
+    "colTime": "时间",
+    "disclosure": "已显示披露",
+    "disclosureVal": "向学习者 + 家长",
+    "dwellLabel": "停留 / 扫描速度",
+    "dwellVal": "可调 0.5–4 秒",
+    "engineBody": "AIVO 在五个功能等级间变换其界面——从完整 AAC/开关访问到独立操作。这些是引擎控件；学习者默认值来自 Brain Clone。",
+    "engineTitle": "功能等级引擎",
+    "escalationBody": "自残、虐待或危机性语言会触发即时人工接管，并向监护人 + 辅导员发出警报。",
+    "escalationCta": "查看升级策略",
+    "escalationTitle": "安全升级",
+    "exportCsv": "导出（CSV）",
+    "ftc": "FTC / 州 AI 法律",
+    "ftcVal": "已合规",
+    "guardrailsSub": "每一层都在单个令牌抵达学习者之前强制执行。点按以配置。",
+    "guardrailsTitle": "面向儿童的 AI 防护措施",
+    "retention": "不可变更、防篡改、保留 7 年。每次对儿童记录的访问都会为 FERPA 记录在案。",
+    "review": {
+      "clear": "清除",
+      "crisis": "危机",
+      "empty": "无待审查项目——队列已清空。",
+      "escalate": "升级",
+      "escalation": "升级",
+      "notifiedCounselor": "已通知辅导员"
+    },
+    "search": "按操作者、学习者、操作搜索…",
+    "states": {
+      "denyBody": "信任、安全和审计控件仅限平台管理员使用。",
+      "denyTitle": "仅限平台管理员",
+      "errorTitle": "无法加载此内容"
+    },
+    "statusAvailable": "可用",
+    "statusOn": "开启",
+    "subtitle": "AI 安全防护措施、合规、审计日志以及无障碍引擎。",
+    "switchLabel": "开关输入",
+    "switchVal": "1–2 个开关 · 自动扫描",
+    "symbolsTitle": "符号与 AAC 库",
+    "tabs": {
+      "a11y": "无障碍引擎",
+      "ai": "AI 安全",
+      "audit": "审计日志",
+      "compliance": "合规"
+    },
+    "title": "信任、安全与无障碍",
+    "toast": {
+      "auditExported": "审计日志已导出（CSV）",
+      "escalation": "已打开升级策略",
+      "reviewCleared": "审查已清除",
+      "reviewEscalated": "已升级至辅导员——已发出危机信号",
+      "saved": "防护措施已更新",
+      "trustCenter": "已打开信任中心",
+      "vpat": "VPAT 下载已开始"
+    },
+    "trainingData": "训练数据",
+    "trainingDataVal": "无儿童 PII",
+    "transparencyTitle": "模型透明度",
+    "trustCenterBody": "SOC 2 Type II 报告、渗透测试摘要、子处理方清单、DPA 以及数据驻留保证——可在保密协议下向学区提供。",
+    "trustCenterCta": "打开信任中心",
+    "trustCenterTitle": "信任中心",
+    "verify": {
+      "broken": "在条目 #{seq} 处检测到篡改。",
+      "cta": "验证链",
+      "ok": "审计链已验证——无篡改。"
+    },
+    "vpatCta": "下载 VPAT",
+    "wcagBody": "已发布的 VPAT 可向学区提供。每次发布均经审计；运动、对比度和键盘路径均已验证。",
+    "wcagTitle": "WCAG 2.2 AA 符合性"
+  },
+  "tutors": {
+    "atlas": "Atlas",
+    "cadence": "Cadence",
+    "chrono": "Chrono",
+    "compass": "Compass",
+    "echo": "Echo",
+    "forge": "Forge",
+    "harmony": "Harmony",
+    "lingua": "Lingua",
+    "muse": "Muse",
+    "nova": "Nova",
+    "pixel": "Pixel",
+    "sage": "Sage",
+    "spark": "Spark",
+    "subjects": {
+      "coding": "编程",
+      "creative": "创意艺术",
+      "ela": "ELA",
+      "geography": "地理",
+      "history": "历史",
+      "languages": "语言",
+      "life_skills": "生活技能",
+      "lifeSkills": "生活技能",
+      "math": "数学",
+      "music": "音乐",
+      "pe": "体育/健康",
+      "science": "科学",
+      "sel": "SEL",
+      "speech": "言语",
+      "stem": "STEM"
+    },
+    "vigor": "Vigor"
   }
 }
