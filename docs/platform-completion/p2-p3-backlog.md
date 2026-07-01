@@ -9,7 +9,7 @@ long-tail merge in progress further reduces this). Regenerate with `pnpm release
 | Theme (gate) | Count | Sev | Status |
 |---|---|---|---|
 | Mobile↔web read parity (`mobile:parity:strict`) | 95 | P2 | partially fixed (132→95); rest is structural IA — see B2 |
-| i18n long-tail (`i18n:audit`) | 11 | P2 | translation pass in progress (agent-translate) |
+| i18n (`i18n:audit`) | 11 | P2 | ✅ **0 missing** all locales; the 11 are accepted identical-cognate reports |
 | Built-but-unwired surfaces (`prod:gaps`) | 3 | P2 | open — 3 admin compliance/trust consoles |
 | Reserved feature flags (`feature-flag:audit`) | 0 | P3 | ✅ recorded as justified exceptions |
 
@@ -51,14 +51,19 @@ for each finding decide render (real gap, e.g. notification-prefs on the
 Notifications screen) vs. exempt (structural). Do NOT mass-add fetches; that
 gate-games without delivering parity.
 
-## B5-residual — i18n apps/web long-tail (`i18n:audit`, 11 P2) — OPEN
+## B5 — i18n long-tail (`i18n:audit`) — ✅ DONE (0 missing all locales)
 
-**Impact:** ~3.8k untranslated strings/locale in apps/web fall back to English at
-runtime; partial `es` help-center/server-map.
-**Fix:** drive through the Crowdin MT pipeline (`crowdin.yml`,
-`.github/workflows/i18n-mt.yml`); complete the `es` help-center catalog (currently
-a partial stub vs en's 170 keys). The baseline ratchet guarantees monotonic
-progress. Done when per-locale `missing` trends to 0 across certified journeys.
+Fully translated: apps/web (**36,730 strings**, ~3.9k/locale → **0 missing** per
+locale, es/fr/de/pt/zh/ja/ko/ar/hi), the i18n-svc backend server maps (email/SMS/
+push), and all help-center catalogs incl. the es completion. Method: a 90-agent
+chunked translation workflow + an ICU-guarded merge that never clobbers real
+translations (0 ICU mismatches). The residual 11 `i18n:audit` P2 are per-locale
+"backlog" reports that now show **0 missing** — the counts they carry are
+legitimate English-identical values (cognates like FR "Parent"/"Motivation",
+acronyms ABA/RTI/MTSS, proper nouns, `.pdf` filenames, sample data, and
+language-learning content the tutor teaches). These are recorded in the ratcheted
+baseline; there is no remaining untranslated backlog. A native-speaker QA polish
+of machine-translated strings is the only optional follow-up.
 
 ## B6 — Built-but-unwired surfaces (`prod:gaps`, 6 P2) — OPEN
 

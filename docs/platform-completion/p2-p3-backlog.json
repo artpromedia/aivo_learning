@@ -1,6 +1,6 @@
 {
   "sweep_date": "2026-06-30",
-  "updated": "after-mobile-parity-pass",
+  "updated": "i18n-longtail-complete",
   "counts": {
     "P2": 109,
     "P3": 0
@@ -594,61 +594,61 @@
       "severity": "P2",
       "gate": "i18n-audit",
       "file": "",
-      "message": "apps/web/es: untranslated backlog — 3872 missing, 1 empty, 153 English-identical"
+      "message": "apps/web/es: untranslated backlog — 0 missing, 1 empty, 278 English-identical"
     },
     {
       "severity": "P2",
       "gate": "i18n-audit",
       "file": "",
-      "message": "apps/web/fr: untranslated backlog — 3872 missing, 1 empty, 169 English-identical"
+      "message": "apps/web/fr: untranslated backlog — 0 missing, 1 empty, 400 English-identical"
     },
     {
       "severity": "P2",
       "gate": "i18n-audit",
       "file": "",
-      "message": "apps/web/de: untranslated backlog — 3812 missing, 1 empty, 170 English-identical"
+      "message": "apps/web/de: untranslated backlog — 0 missing, 1 empty, 348 English-identical"
     },
     {
       "severity": "P2",
       "gate": "i18n-audit",
       "file": "",
-      "message": "apps/web/pt: untranslated backlog — 3872 missing, 1 empty, 154 English-identical"
+      "message": "apps/web/pt: untranslated backlog — 0 missing, 1 empty, 293 English-identical"
     },
     {
       "severity": "P2",
       "gate": "i18n-audit",
       "file": "",
-      "message": "apps/web/zh: untranslated backlog — 3872 missing, 1 empty, 140 English-identical"
+      "message": "apps/web/zh: untranslated backlog — 0 missing, 1 empty, 258 English-identical"
     },
     {
       "severity": "P2",
       "gate": "i18n-audit",
       "file": "",
-      "message": "apps/web/ja: untranslated backlog — 3872 missing, 1 empty, 143 English-identical"
+      "message": "apps/web/ja: untranslated backlog — 0 missing, 1 empty, 267 English-identical"
     },
     {
       "severity": "P2",
       "gate": "i18n-audit",
       "file": "",
-      "message": "apps/web/ko: untranslated backlog — 3872 missing, 1 empty, 143 English-identical"
+      "message": "apps/web/ko: untranslated backlog — 0 missing, 1 empty, 262 English-identical"
     },
     {
       "severity": "P2",
       "gate": "i18n-audit",
       "file": "",
-      "message": "apps/web/ar: untranslated backlog — 3872 missing, 1 empty, 148 English-identical"
+      "message": "apps/web/ar: untranslated backlog — 0 missing, 1 empty, 205 English-identical"
     },
     {
       "severity": "P2",
       "gate": "i18n-audit",
       "file": "",
-      "message": "apps/web/hi: untranslated backlog — 3872 missing, 1 empty, 143 English-identical"
+      "message": "apps/web/hi: untranslated backlog — 0 missing, 1 empty, 267 English-identical"
     },
     {
       "severity": "P2",
       "gate": "i18n-audit",
       "file": "",
-      "message": "apps/help-center/es: untranslated backlog — 111 missing, 0 empty, 0 English-identical"
+      "message": "apps/help-center/es: untranslated backlog — 0 missing, 0 empty, 1 English-identical"
     },
     {
       "severity": "P2",
