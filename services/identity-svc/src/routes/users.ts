@@ -425,12 +425,35 @@ export async function registerUserRoutes(app: FastifyInstance) {
           }
 
           // Find-or-create the guardian PARENT user (pending until they accept).
+          // `users.email` is GLOBALLY unique (users_email_unique), so this lookup
+          // MUST be global — not tenant-scoped. A tenant-scoped lookup misses an
+          // email that already exists in another tenant, and the follow-up INSERT
+          // then violates the unique index → the whole provision 500s ("Failed to
+          // create learner").
+          //
+          // What we do with an existing match depends on WHO owns the email:
+          //  * an existing consumer PARENT (in any tenant) is reused — a parent
+          //    can have children across districts under one identity; an account
+          //    with a password is linked, a pending one still gets the invite.
+          //  * an email that already belongs to a STAFF/ADMIN account (platform/
+          //    district/school admin, SPED lead, teacher, …) is NOT reused as a
+          //    guardian — conflating a staff identity with a consumer parent is
+          //    wrong. We fail closed with an actionable 409 so the admin supplies
+          //    the parent's own email instead.
           const [existingGuardian] = await db
-            .select({ id: users.id, passwordHash: users.passwordHash })
+            .select({ id: users.id, passwordHash: users.passwordHash, role: users.role })
             .from(users)
-            .where(and(eq(users.tenantId, tenantId), eq(users.email, guardianEmail)))
+            .where(eq(users.email, guardianEmail))
             .limit(1);
           if (existingGuardian) {
+            if (String(existingGuardian.role) !== "PARENT") {
+              return reply.status(409).send({
+                error:
+                  "That guardian email already belongs to a staff or admin account. Use the parent's own email address.",
+                code: "guardian_email_in_use",
+                field: "guardianEmail",
+              });
+            }
             parentUserId = existingGuardian.id;
             // A pending guardian (no password yet) still needs onboarding.
             guardianIsNew = !existingGuardian.passwordHash;

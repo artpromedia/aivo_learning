@@ -288,3 +288,88 @@ test("provisioning requires a guardian email for admin actors (400)", { skip: SK
   });
   assert.equal(res.statusCode, 400, res.body);
 });
+
+test(
+  "a guardian email owned by a staff/admin account (any tenant) is rejected 409, not silently reused or 500",
+  { skip: SKIP },
+  async (t) => {
+    if (SKIP) return t.skip("DATABASE_URL not set");
+    const { app, db } = await setup();
+    const { users, tenants } = await import("@aivo/db");
+    const org = await seedOrg(db);
+    // `users.email` is globally unique. An admin/staff account in ANOTHER tenant
+    // owns this email. It must NOT be reused as a consumer guardian (that would
+    // conflate a staff identity with a parent) and must NOT 500 on the unique
+    // violation — the caller gets an actionable 409 to use the parent's own email.
+    const stamp = `${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
+    const [otherTenant] = await db
+      .insert(tenants)
+      .values({ name: `Other Org ${stamp}`, type: "B2B_DISTRICT", licensingTier: "B2B_SEAT_LICENSED" } as any)
+      .returning();
+    const staffEmail = `staff-owner-${stamp}@example.test`;
+    await db
+      .insert(users)
+      .values({
+        email: staffEmail,
+        name: "Platform Operator",
+        role: "PLATFORM_ADMIN",
+        tenantId: otherTenant.id,
+        passwordHash: PW,
+      } as any);
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/users/learners",
+      headers: { authorization: `Bearer ${org.adminToken}` },
+      payload: { name: "Blocked Child", country: "US", guardianEmail: staffEmail },
+    });
+    assert.equal(res.statusCode, 409, res.body);
+    const body = res.json() as any;
+    assert.equal(body.code, "guardian_email_in_use");
+    assert.equal(body.field, "guardianEmail");
+  },
+);
+
+test(
+  "a guardian email owned by an existing parent (another tenant) is reused, not duplicated or 500",
+  { skip: SKIP },
+  async (t) => {
+    if (SKIP) return t.skip("DATABASE_URL not set");
+    const { app, db } = await setup();
+    const { users, tenants, learners } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const org = await seedOrg(db);
+    // A real consumer parent already has an account (another tenant). A parent
+    // is one global identity across districts, so provisioning reuses them —
+    // an active account is LINKED (no duplicate user, no unique violation).
+    const stamp = `${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
+    const [otherTenant] = await db
+      .insert(tenants)
+      .values({ name: `Consumer ${stamp}`, type: "B2C_FAMILY" } as any)
+      .returning();
+    const parentEmail = `existing-parent-${stamp}@example.test`;
+    const [existingParent] = await db
+      .insert(users)
+      .values({
+        email: parentEmail,
+        name: "Existing Parent",
+        role: "PARENT",
+        tenantId: otherTenant.id,
+        passwordHash: PW,
+      } as any)
+      .returning();
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/users/learners",
+      headers: { authorization: `Bearer ${org.adminToken}` },
+      payload: { name: "Reused Guardian Child", country: "US", guardianEmail: parentEmail },
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    const body = res.json() as any;
+    // Active existing parent → linked (not re-invited), same id reused.
+    assert.equal(body.provisioning.guardian.status, "linked");
+    const [row] = await db.select().from(learners).where(eq(learners.id, body.learner.id)).limit(1);
+    assert.equal(row.parentId, existingParent.id);
+  },
+);
