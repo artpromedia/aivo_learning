@@ -121,6 +121,40 @@ test(
       } as any)
       .returning();
 
+    // District learners are enterprise-sponsored: seat entitlements resolve
+    // from learner_plan_assignments + the provisioned contract limits (a
+    // learner with no active row is on Free, which excludes caregiver /
+    // therapist seats — the parent invites in STEP 4 would be denied).
+    const { enterpriseContracts, learnerPlanAssignments } = await import("@aivo/db");
+    const { PLAN_CATALOG_VERSION } = await import("@aivo/billing-entitlements");
+    const [contract] = await db
+      .insert(enterpriseContracts)
+      .values({
+        tenantId: tenant.id,
+        organizationName: `fc-district-${stamp}`,
+        status: "active",
+        collaborationLimitsProvisioned: true,
+        parentsPerLearner: 2,
+        caregiversPerLearner: 2,
+        parentInvitedTherapistsPerLearner: 1,
+        parentInvitedTeachersPerLearner: 1,
+        allowParentInvitations: true,
+        allowCaregiverInvitations: true,
+        allowTeacherInvitations: true,
+        allowTherapistInvitations: true,
+      } as any)
+      .returning();
+    await db.insert(learnerPlanAssignments).values({
+      learnerId: learner.id,
+      tenantId: tenant.id,
+      accountOwnerId: parent.id,
+      planId: "enterprise",
+      planVersion: PLAN_CATALOG_VERSION,
+      status: "active",
+      sponsorshipType: "enterprise",
+      enterpriseContractId: contract.id,
+    } as any);
+
     const [classroom] = await db
       .insert(classrooms)
       .values({
@@ -226,7 +260,10 @@ test(
       assert.equal(roster[0].parentName, parent.name);
     } finally {
       // Cleanup.
-      const { teacherParentInvites } = await import("@aivo/db");
+      const { teacherParentInvites, learnerPlanAssignments: lpa, enterpriseContracts: ec } =
+        await import("@aivo/db");
+      await db.delete(lpa).where(eq(lpa.tenantId, tenant.id));
+      await db.delete(ec).where(eq(ec.tenantId, tenant.id));
       await db.delete(teacherParentInvites).where(eq(teacherParentInvites.tenantId, tenant.id));
       await db.delete(learnerTeachers).where(eq(learnerTeachers.tenantId, tenant.id));
       await db.delete(learnerCaregivers).where(eq(learnerCaregivers.tenantId, tenant.id));

@@ -91,7 +91,13 @@ export default function TeamHubPage() {
       { id: "new-" + Date.now(), name: addr.split("@")[0], email: addr, teamRole: role, status: "invited", invitedAt: new Date().toISOString() },
       ...(m ?? []),
     ]);
-    setSentMsg(t("sentMsg", { email: addr, role: tr(role).toLowerCase() }));
+    // The invite row is created either way, but if comms-svc couldn't deliver
+    // the email, warn instead of claiming it was sent (the row is resendable).
+    if (res.data?.emailDelivery?.status === "failed") {
+      setSendErr(t("deliveryWarnMsg", { email: addr }));
+    } else {
+      setSentMsg(t("sentMsg", { email: addr, role: tr(role).toLowerCase() }));
+    }
     setEmail("");
     // Refresh the server-authoritative seat snapshot so usage + gating update.
     ent.reload();

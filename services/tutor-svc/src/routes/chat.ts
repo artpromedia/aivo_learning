@@ -8,6 +8,7 @@ import { checkTutorAccess } from "../lib/entitlements.js";
 import { computeTutorXp, computeTutorQuality, type TutorSignals } from "../services/scoring.js";
 import { recordEfSessionOutcome } from "../lib/efOutcome.js";
 import { emitTutorAudit } from "../lib/audit.js";
+import { fetchBrainContext as fetchBrainState } from "../lib/brain.js";
 import { loadAuthorizedLearner } from "../lib/scope.js";
 import { getActiveCurriculumFocus } from "./curriculum.js";
 import { loadDapeProfile } from "../lib/dape.js";
@@ -176,15 +177,11 @@ for (const [sku, key] of Object.entries(TUTOR_SKU_TO_KEY)) {
   if (tutor) TUTOR_NAME_MAP[sku] = tutor.name;
 }
 
+// Delegates to the shared brain helper (authenticated + shape-normalized).
+// The old inline version sent no service token (→401) and read `data.state`
+// (brain-svc returns fields at the top level), so it always returned `{}`.
 async function fetchBrainContext(learnerId: string): Promise<Record<string, unknown>> {
-  try {
-    const res = await fetch(`${BRAIN_SVC_URL}/api/brain/${learnerId}`);
-    if (res.ok) {
-      const data = await res.json();
-      return data.state || {};
-    }
-  } catch {}
-  return {};
+  return fetchBrainState(learnerId);
 }
 
 function computeMasteryDelta(

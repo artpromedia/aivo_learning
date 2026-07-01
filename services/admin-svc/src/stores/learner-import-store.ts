@@ -11,9 +11,9 @@
  * Follows the dpa-store precedent: in-memory for tests / local dev, Postgres
  * for production.
  */
-import { learnerImportJobs, learnerImportRecords, schoolLearners } from "@aivo/db";
+import { learnerImportJobs, learnerImportRecords, schoolLearners, schools } from "@aivo/db";
 import type { NormalizedLearner, ImportProgress } from "@aivo/learner-import";
-import { eq, sql } from "drizzle-orm";
+import { eq, sql, inArray } from "drizzle-orm";
 
 export type JobStatus = "pending" | "running" | "done" | "failed";
 
@@ -54,6 +54,29 @@ export interface LearnerImportStore {
   promoteLearners(schoolId: string, externalIds: string[]): Promise<PromotionResult>;
   /** Count of REAL (promoted) learners for a school. */
   countLearners(schoolId: string): Promise<number>;
+  /**
+   * Seat context for enforcing the license cap on import: the tenant's
+   * `seat_limit` (null = unlimited / unmetered) and the current promoted-learner
+   * count across ALL schools in the same tenant. Used to block a bulk import
+   * from silently exceeding the seats the org paid for.
+   */
+  getSeatContext(schoolId: string): Promise<{ seatLimit: number | null; used: number }>;
+}
+
+/** Cap staged rows to the available seats. Returns which external_ids to promote and which to reject. */
+export function planSeatAllocation(
+  seat: { seatLimit: number | null; used: number },
+  existingIds: Set<string>,
+  stagedExternalIds: string[],
+): { allowed: string[]; rejected: string[] } {
+  // Updates to already-promoted learners never consume a new seat.
+  const newAdds = stagedExternalIds.filter((id) => !existingIds.has(id));
+  const updates = stagedExternalIds.filter((id) => existingIds.has(id));
+  if (seat.seatLimit == null) return { allowed: stagedExternalIds, rejected: [] };
+  const available = Math.max(0, seat.seatLimit - seat.used);
+  const allowedNew = newAdds.slice(0, available);
+  const rejected = newAdds.slice(available);
+  return { allowed: [...updates, ...allowedNew], rejected };
 }
 
 /** Map a validated import row to the real school-learner column shape. */
@@ -147,10 +170,20 @@ export class InMemoryLearnerImportStore implements LearnerImportStore {
     return this.promotedForSchool(schoolId).size;
   }
 
+  /** Test-settable seat cap; the in-memory store treats all schools as one tenant. */
+  seatLimit: number | null = null;
+
+  async getSeatContext(_schoolId: string): Promise<{ seatLimit: number | null; used: number }> {
+    let used = 0;
+    for (const m of this.promoted.values()) used += m.size;
+    return { seatLimit: this.seatLimit, used };
+  }
+
   clear(): void {
     this.jobs.clear();
     this.learners.clear();
     this.promoted.clear();
+    this.seatLimit = null;
   }
 }
 
@@ -301,6 +334,31 @@ export class PostgresLearnerImportStore implements LearnerImportStore {
       .from(schoolLearners)
       .where(eq(schoolLearners.schoolId, schoolId));
     return Number(rows[0]?.count ?? 0);
+  }
+
+  async getSeatContext(schoolId: string): Promise<{ seatLimit: number | null; used: number }> {
+    // Resolve the tenant + seat_limit for this school.
+    const [school] = await this.db
+      .select({ tenantId: schools.tenantId, seatLimit: sql<number | null>`t.seat_limit` })
+      .from(schools)
+      .leftJoin(sql`tenants t`, sql`t.id = ${schools.tenantId}`)
+      .where(eq(schools.id, schoolId))
+      .limit(1);
+    if (!school) return { seatLimit: null, used: 0 };
+    const seatLimit = school.seatLimit == null ? null : Number(school.seatLimit);
+    // Count promoted learners across ALL schools in the same tenant, since the
+    // seat cap is a tenant-wide license, not per-school.
+    const tenantSchools = await this.db
+      .select({ id: schools.id })
+      .from(schools)
+      .where(eq(schools.tenantId, school.tenantId));
+    const ids = tenantSchools.map((s: { id: string }) => s.id);
+    if (ids.length === 0) return { seatLimit, used: 0 };
+    const rows = await this.db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(schoolLearners)
+      .where(inArray(schoolLearners.schoolId, ids));
+    return { seatLimit, used: Number(rows[0]?.count ?? 0) };
   }
 }
 

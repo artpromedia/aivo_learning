@@ -23,7 +23,13 @@ export async function requireDistrictAdmin(req: any, reply: any) {
   } catch {
     return reply.status(401).send({ error: "Invalid token" });
   }
-  if (!["DISTRICT_ADMIN", "PLATFORM_ADMIN"].includes(payload.role as string)) {
+  // Sponsor-org admins (nonprofit / foundation) are district-equivalent: they
+  // provision & oversee learners through the same district console, sign in via
+  // the same /signin/district surface (DISTRICT_ROLES in auth.ts), and are
+  // scoped to their OWN tenant below. Omitting them here 403'd every widget in
+  // the NGO/nonprofit/foundation console after the login fix (F-19/F-42).
+  const DISTRICT_CONSOLE_ROLES = ["DISTRICT_ADMIN", "PLATFORM_ADMIN", "NONPROFIT_ADMIN", "FOUNDATION_ADMIN"];
+  if (!DISTRICT_CONSOLE_ROLES.includes(payload.role as string)) {
     return reply.status(403).send({ error: "District admin access required" });
   }
   const tid =

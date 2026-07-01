@@ -94,10 +94,10 @@ test(
         });
 
       // Real user rows for the accepters (caregiver_user_id is a FK to users).
-      const mkUser = async (email: string) => {
+      const mkUser = async (email: string, emailVerified = true) => {
         const [u] = await db
           .insert(users)
-          .values({ tenantId: tenant.id, name: email, role: "CAREGIVER", email } as any)
+          .values({ tenantId: tenant.id, name: email, role: "CAREGIVER", email, emailVerified } as any)
           .returning();
         return u as { id: string };
       };
@@ -114,10 +114,19 @@ test(
       assert.equal(afterStranger.status, "PENDING");
       assert.equal(afterStranger.caregiverUserId, null);
 
-      // The invited email can accept.
-      const caregiver = await mkUser(invitedEmail);
+      // An attacker who self-registers the invited email but has NOT verified it
+      // must NOT be able to accept via the email-match path (the JWT email claim
+      // alone is not proof of email control).
+      const caregiver = await mkUser(invitedEmail, false);
       const caregiverId = caregiver.id;
       const caregiverJwt = await tokenFor({ sub: caregiverId, tenantId: tenant.id, role: "CAREGIVER", email: invitedEmail });
+      const unverifiedRes = await respond(inv1.id, caregiverJwt, { accept: true });
+      assert.equal(unverifiedRes.statusCode, 403);
+      const [afterUnverified] = await db.select().from(learnerCaregivers).where(eq(learnerCaregivers.id, inv1.id));
+      assert.equal(afterUnverified.status, "PENDING");
+
+      // Once the invited email is VERIFIED, the same user can accept.
+      await db.update(users).set({ emailVerified: true } as any).where(eq(users.id, caregiverId));
       const acceptRes = await respond(inv1.id, caregiverJwt, { accept: true });
       assert.equal(acceptRes.statusCode, 200);
       assert.equal((acceptRes.json() as { accepted: boolean }).accepted, true);

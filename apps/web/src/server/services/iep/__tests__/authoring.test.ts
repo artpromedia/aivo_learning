@@ -101,9 +101,10 @@ describe("F-03 edit PLAAFP + schedule meeting + amend persist", () => {
     const after = (await getLivingIep(db, teacher, "liam"))!.meetings.length;
     expect(after).toBe(before + 1);
   });
-  it("records an amendment revision + PWN artifact", async () => {
+  it("records an amendment revision + a REAL retrievable PWN artifact", async () => {
     const res = await amendIep(db, teacher, "liam", "Add 30 min/wk OT per parent request.");
-    expect(res.pwnUrl).toContain("pwn://");
+    // The PWN is a real, resolvable download route now — not a `pwn://` stub.
+    expect(res.pwnUrl).toMatch(/^\/api\/iep\/liam\/pwn\/[^/]+$/);
     const revs = await db.select().from(s.iepRevisions).where(and(eq(s.iepRevisions.profileId, "iep-liam"), eq(s.iepRevisions.section, "amendment")));
     expect(revs.length).toBe(1);
   });

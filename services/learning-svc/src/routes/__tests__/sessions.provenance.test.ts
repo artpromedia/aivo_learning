@@ -125,7 +125,7 @@ describe("learning-svc lesson-run curriculum provenance", () => {
   it("persists the resolved curriculum context as provenance on the lesson run", async () => {
     installFetchStub((url) => {
       if (url.includes("/curriculum-context")) return jsonResponse(RESOLVED_CONTEXT);
-      if (url.includes("/api/brain/")) return jsonResponse({ state: { curriculum_alignment: { grade_band: "4" } } });
+      if (url.includes("/api/brain/")) return jsonResponse({ curriculumAlignment: { grade_band: "4" } }); // brain-svc: camelCased top-level, no `state` wrapper
       return jsonResponse({});
     });
     const captured: { rows: any[] } = { rows: [] };
@@ -188,7 +188,7 @@ describe("learning-svc lesson-run curriculum provenance", () => {
   it("records a clearly-marked degraded provenance when the resolver is unavailable", async () => {
     installFetchStub((url) => {
       if (url.includes("/curriculum-context")) return new Error("ECONNREFUSED");
-      if (url.includes("/api/brain/")) return jsonResponse({ state: { curriculum_alignment: { grade_band: "4" } } });
+      if (url.includes("/api/brain/")) return jsonResponse({ curriculumAlignment: { grade_band: "4" } }); // brain-svc: camelCased top-level, no `state` wrapper
       return jsonResponse({});
     });
     const captured: { rows: any[] } = { rows: [] };

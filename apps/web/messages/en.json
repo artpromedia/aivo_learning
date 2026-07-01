@@ -2796,7 +2796,8 @@
       "removeBody": "They’ll lose access to {learner} right away. You can re-invite them later.",
       "removeConfirm": "Remove",
       "errorTitle": "We couldn’t load the care team",
-      "invalidEmail": "Please enter a valid email address."
+      "invalidEmail": "Please enter a valid email address.",
+      "deliveryWarnMsg": "Invitation to {email} recorded, but the email could not be delivered. You can resend it."
     },
     "accept": {
       "secure": "Secure invitation",

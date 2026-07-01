@@ -160,6 +160,40 @@ describe("handleWebhook", () => {
       delete process.env.STRIPE_WEBHOOK_SECRET;
     }
   });
+
+  it("parses a REAL Stripe checkout.session.completed event and activates the base plan", async () => {
+    const { _resetSubscribers, subscribe } = await import("../events/bus");
+    const { EVENTS } = await import("../events/types");
+    _resetSubscribers();
+    const activated: unknown[] = [];
+    subscribe(EVENTS.BILLING_PLAN_ACTIVATED, async (_db, e) => { activated.push(e); });
+
+    // A BFF-checkout base-plan (pro) intent keyed on the Stripe Checkout Session id.
+    const sessionId = "cs_test_123";
+    const [intent] = await db.insert(s.paymentIntents).values({
+      tenantId: T, actorId: admin.id, country: "us", gateway: "stripe", plan: "pro",
+      amountCents: 3999, currency: "USD", status: "pending", gatewayRef: sessionId,
+    }).returning();
+    // The checkout stamped which learner this was for (real audit row).
+    const { appendAudit } = await import("../core/audit");
+    await appendAudit(db, { tenantId: T, actorId: admin.id, actorRole: "district_admin", action: "start_learner_checkout", resource: "billing/stripe", subjectId: "lp-payer" });
+
+    // The REAL Stripe event shape — {type, data:{object}} — NOT our custom body.
+    const stripeEvent = JSON.stringify({
+      id: "evt_1", type: "checkout.session.completed",
+      data: { object: { id: sessionId, payment_status: "paid" } },
+    });
+    // Non-production without a secret → trusted (sandbox seam), so the parser is exercised.
+    const res = await handleWebhook(db, "stripe", stripeEvent, "");
+    expect(res).toEqual({ ok: true, status: "succeeded" });
+    const [after] = await db.select().from(s.paymentIntents).where(eq(s.paymentIntents.id, intent.id));
+    expect(after.status).toBe("succeeded");
+    // The base-plan activation fired on the spine with the right learner + plan.
+    expect(activated.length).toBe(1);
+    expect((activated[0] as { subjectId: string; payload: { planId: string } }).subjectId).toBe("lp-payer");
+    expect((activated[0] as { payload: { planId: string } }).payload.planId).toBe("pro");
+    _resetSubscribers();
+  });
 });
 
 describe("dunning", () => {

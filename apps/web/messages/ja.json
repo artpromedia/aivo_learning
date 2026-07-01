@@ -5111,7 +5111,8 @@
       "stageRevoked": "アクセスを削除しました",
       "subtitle": "{learner}を支援する方々を招待しましょう。全員があなたが許可した内容のみを確認できます。",
       "theirRole": "その方の役割",
-      "title": "{learner}のケアチーム"
+      "title": "{learner}のケアチーム",
+      "deliveryWarnMsg": "{email} への招待を記録しましたが、メールを配信できませんでした。再送信できます。"
     },
     "seats": {
       "title": "チームのアクセス",

@@ -74,6 +74,17 @@ const ALLOW_TITLE_DRIFT = new Set([
   "caregiver/",
   "teacher/",
   "therapist/",
+  // NOT a real drift: both platforms render "Therapy goals · {client}" (web:
+  // therapist.goals title/titleGeneric messages; mobile: the same template
+  // literal). The extractor just can't resolve the web h1 — it's an
+  // i18n-parameterized ternary, which stripJsx reduces to garbage — so the
+  // token comparison has nothing real to compare against.
+  "therapist/goals",
+  // Transient post-Stripe-redirect confirmation page ("Payment received…")
+  // intentionally maps to the persistent mobile Billing screen ("Billing & Plan")
+  // — the success landing has no standalone mobile screen; the user returns to
+  // billing, which reflects the newly-activated plan.
+  "parent/billing/success",
 ]);
 
 // API divergence: a method that lives on web only or mobile only is OK

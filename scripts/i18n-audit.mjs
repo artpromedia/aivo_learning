@@ -214,7 +214,10 @@ function analyzeJsonCatalog(appKey, catalogDir) {
       }
       const tv = target.get(k);
       if (tv.trim() === "") {
-        empty++;
+        // An empty target that mirrors an empty SOURCE value is intentional
+        // copy (e.g. marketing.pricing.tiers[2].per — the enterprise tier has
+        // no "/month" suffix), not an untranslated string.
+        if (srcVal.trim() !== "") empty++;
         continue;
       }
       if (tv === srcVal && !allowedIdentical(srcVal)) identical++;

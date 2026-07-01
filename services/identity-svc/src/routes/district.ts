@@ -984,8 +984,14 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         role === "SCHOOL_ADMIN"
           ? "/api/comms/internal/school-admin-invite"
           : "/api/comms/internal/teacher-invite";
+      // Track the real delivery outcome. comms-svc returns 401 on a key
+      // mismatch and 500 on a send failure, and fetch does NOT throw on a
+      // non-2xx status — so we must inspect res.ok. A failure is non-fatal (the
+      // invite row is durable and resendable) but must NOT be reported as
+      // "sent": we record it durably and surface it to the admin.
+      let emailDelivery: { status: "sent" | "failed"; reason?: string } = { status: "sent" };
       try {
-        await fetch(`${COMMS_SVC_URL}${commsPath}`, {
+        const res = await fetch(`${COMMS_SVC_URL}${commsPath}`, {
           method: "POST",
           headers: { "content-type": "application/json", "x-internal-key": internalKey },
           body: JSON.stringify({
@@ -995,8 +1001,34 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
             inviteUrl,
           }),
         });
+        if (!res.ok) {
+          emailDelivery = { status: "failed", reason: `comms_svc_${res.status}` };
+          req.log?.warn?.({ status: res.status, commsPath }, "staff invite email rejected by comms-svc");
+        }
       } catch (err) {
+        emailDelivery = { status: "failed", reason: "comms_svc_unreachable" };
         req.log?.warn?.({ err: String(err) }, "staff invite email enqueue failed");
+      }
+      if (emailDelivery.status === "failed") {
+        // Durable record so an admin can find + resend failed invites (and so
+        // this isn't a silent drop the way the old fire-and-forget was).
+        try {
+          await appendAudit(db, "admin_audit_log", adminAuditLog, {
+            tenantId: tid,
+            action: "staff.invite_email_failed",
+            actorId: req.user.sub,
+            actorEmail: req.user.email,
+            actorRole: req.user.role,
+            onBehalfOfId: null,
+            resourceType: "district_admin_invite",
+            resourceId: invite.id,
+            details: { email: lowerEmail, role, reason: emailDelivery.reason },
+            ipAddress: req.ip ?? null,
+            userAgent: (req.headers["user-agent"] as string) ?? null,
+          });
+        } catch (err) {
+          req.log?.warn?.({ err: String(err) }, "staff invite email-failure audit append failed");
+        }
       }
 
       // Hash-chained audit row for the invitation lifecycle event. This
@@ -1048,6 +1080,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           schoolId: resolvedSchoolId,
           expiresAt,
         },
+        emailDelivery,
       };
     },
   );

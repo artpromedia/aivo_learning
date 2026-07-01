@@ -5111,7 +5111,8 @@
       "stageRevoked": "访问权限已移除",
       "subtitle": "邀请支持 {learner} 的人。每个人只能看到您允许的内容。",
       "theirRole": "其角色",
-      "title": "{learner} 的关护团队"
+      "title": "{learner} 的关护团队",
+      "deliveryWarnMsg": "已记录发送给 {email} 的邀请，但邮件未能送达。您可以重新发送。"
     },
     "seats": {
       "title": "团队访问权限",

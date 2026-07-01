@@ -35,6 +35,12 @@ export const EVENTS = {
   HOMEWORK_SESSION_COMPLETED: "homework.session.completed",
   TUTOR_ADDON_ACTIVATED: "tutor.addon.activated",
   TUTOR_ADDON_DEACTIVATED: "tutor.addon.deactivated",
+  // Base consumer plan (pro/premium) purchased via the BFF checkout fallback and
+  // confirmed by a real Stripe webhook. Entitlement services consume this to
+  // grant the learner's plan (learner_plan_assignments); durable on the spine so
+  // the grant is never a silent post-payment drop.
+  BILLING_PLAN_ACTIVATED: "billing.plan.activated",
+  BILLING_PLAN_DEACTIVATED: "billing.plan.deactivated",
   // Emitted when model-generated content fails the deterministic quality gate (gap C). The unsafe
   // content is NEVER served — generation falls back to grounded/canned content; this records why.
   CONTENT_QUALITY_FAILED: "content.quality.failed",

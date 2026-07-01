@@ -101,13 +101,46 @@ function parseWebhook(
     return null;
   }
   try {
-    const o = JSON.parse(rawBody) as { gatewayRef?: string; ref?: string; status?: string };
-    const gatewayRef = o.gatewayRef ?? o.ref ?? "";
-    const status = o.status === "succeeded" || o.status === "failed" ? o.status : null;
+    const o = JSON.parse(rawBody) as Record<string, unknown>;
+    // Real Stripe events (checkout.session.completed, invoice.*, ...) carry a
+    // top-level `type` + `data.object`, NOT our custom {gatewayRef,status}
+    // shape. Map the relevant ones onto a WebhookEvent so the BFF checkout
+    // fallback (F-34) actually reconciles its payment_intent — the old parser
+    // returned null for every real Stripe payload, so a paid subscription never
+    // moved past "pending".
+    if (opts.stripe && typeof o.type === "string" && o.data && typeof o.data === "object") {
+      return parseStripeEvent(o.type, (o.data as { object?: Record<string, unknown> }).object ?? {});
+    }
+    const gatewayRef = (o.gatewayRef as string) ?? (o.ref as string) ?? "";
+    const status = o.status === "succeeded" || o.status === "failed" ? (o.status as "succeeded" | "failed") : null;
     if (!gatewayRef || !status) return null;
     return { gatewayRef, status };
   } catch {
     return null;
+  }
+}
+
+/**
+ * Map a real Stripe event onto our WebhookEvent. The BFF checkout fallback keys
+ * its payment_intent on the Checkout Session id (gatewayRef = session.id), so we
+ * correlate on `checkout.session.*`. Renewal/cancellation invoice+subscription
+ * events don't carry that session id and are handled by billing-svc in the
+ * primary topology, so here they're safely ignored (return null → 400, Stripe
+ * retries are harmless no-ops against an unknown intent).
+ */
+function parseStripeEvent(type: string, object: Record<string, unknown>): WebhookEvent | null {
+  const sessionId = typeof object.id === "string" ? object.id : "";
+  switch (type) {
+    case "checkout.session.completed":
+    case "checkout.session.async_payment_succeeded":
+      // Only treat as paid once Stripe reports the payment settled.
+      if (object.payment_status === "unpaid") return null;
+      return sessionId ? { gatewayRef: sessionId, status: "succeeded" } : null;
+    case "checkout.session.expired":
+    case "checkout.session.async_payment_failed":
+      return sessionId ? { gatewayRef: sessionId, status: "failed" } : null;
+    default:
+      return null;
   }
 }
 

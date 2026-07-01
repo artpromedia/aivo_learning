@@ -1,4 +1,4 @@
-import { authorize, ok, guard } from "@/server/core/http";
+import { authorizeDistrictOversight, ok, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { getDistrictIepLearners } from "@/server/services/iep/compliance";
 import { NextResponse } from "next/server";
@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
  */
 export async function GET() {
   return guard(async () => {
-    const auth = await authorize("iep:read");
+    const auth = await authorizeDistrictOversight("iep:read");
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
     return ok(await getDistrictIepLearners(db, auth.actor));

@@ -15,6 +15,10 @@ interface SchoolRecord {
 
 const SCHOOLS = new Map<string, SchoolRecord>();
 
+// district_id is a uuid column: feeding a malformed path param into the query
+// makes Postgres throw (22P02) and surfaces as a 500. Reject it up front.
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export function clearSchoolsForTest(): void {
   SCHOOLS.clear();
 }
@@ -41,6 +45,9 @@ export function registerSchoolRoutes(app: FastifyInstance, db?: any): void {
       if (!enforceTenantPolicy(request, reply, decideTenantProvisioning)) return;
       if (!request.body?.name) {
         return reply.code(400).send({ error: "name is required" });
+      }
+      if (db && !UUID_RE.test(request.params.districtId)) {
+        return reply.code(400).send({ error: "districtId must be a UUID" });
       }
       if (db) {
         const [record] = await db
@@ -84,6 +91,11 @@ export function registerSchoolRoutes(app: FastifyInstance, db?: any): void {
           // the other district exists.
           return reply.code(404).send({ schools: [] });
         }
+      }
+      if (db && !UUID_RE.test(request.params.districtId)) {
+        // Same response shape as an unknown district — don't leak whether
+        // the id was malformed vs. absent.
+        return reply.code(404).send({ schools: [] });
       }
       const schools = db
         ? await db

@@ -10,12 +10,43 @@ import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
 import { appendAudit } from "../../core/audit";
+import { publish } from "../../events/bus";
+import { EVENTS } from "../../events/types";
 import { gatewayForCountry, gatewayByName, type WebhookEvent } from "./gateways";
 import {
   decodeTutorAddonPlan,
   publishTutorAddonActivated,
   publishTutorAddonDeactivated,
 } from "./tutorAddons";
+
+/** Base consumer plans purchasable via the BFF checkout fallback. */
+const SELF_SERVE_BASE_PLANS = new Set(["pro", "premium"]);
+
+/**
+ * Announce a base consumer-plan (pro/premium) lifecycle on the spine when the
+ * BFF checkout fallback's payment settles. Entitlement services grant the
+ * learner's plan from this event (learner_plan_assignments). The learnerId is
+ * recovered from the intent's audit `subjectId` — the checkout stamps it — so a
+ * post-payment grant is durable and never a silent drop. No-op for tutor add-on
+ * intents (handled by emitTutorAddonLifecycle) and non-self-serve plans.
+ */
+async function emitBasePlanLifecycle(db: Db, intent: s.PaymentIntentRow, status: "succeeded" | "failed"): Promise<void> {
+  if (!SELF_SERVE_BASE_PLANS.has(intent.plan)) return;
+  // Recover the learner this intent was for from the checkout's audit trail.
+  const [checkoutAudit] = await db
+    .select({ subjectId: s.auditEvents.subjectId })
+    .from(s.auditEvents)
+    .where(and(eq(s.auditEvents.tenantId, intent.tenantId), eq(s.auditEvents.action, "start_learner_checkout")))
+    .orderBy(desc(s.auditEvents.seq));
+  const learnerId = checkoutAudit?.subjectId || "";
+  await publish(db, {
+    type: status === "succeeded" ? EVENTS.BILLING_PLAN_ACTIVATED : EVENTS.BILLING_PLAN_DEACTIVATED,
+    tenantId: intent.tenantId,
+    subjectId: learnerId,
+    source: "billing",
+    payload: { planId: intent.plan, intentId: intent.id, gatewayRef: intent.gatewayRef, source: "bff-checkout-fallback" },
+  });
+}
 
 /** Grace window granted to a learner after a tutor add-on subscription is cancelled. */
 const TUTOR_ADDON_GRACE_DAYS = 14;
@@ -132,6 +163,10 @@ export async function handleWebhook(db: Db, gatewayName: string, rawBody: string
   // provisions/deprovisions the learner's entitlement via the spine. No-op for base-plan intents.
   // The webhook itself is already idempotent (terminal intents short-circuit above), so this fires once.
   await emitTutorAddonLifecycle(db, intent, event.status);
+  // Base consumer-plan (pro/premium) lifecycle: a self-serve checkout settling
+  // here grants (or, on failure, revokes) the learner's plan via the spine, so
+  // a real payment actually moves the learner off Free. No-op for add-on intents.
+  await emitBasePlanLifecycle(db, intent, event.status);
 
   return { ok: true, status: event.status };
 }

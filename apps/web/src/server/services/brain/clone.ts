@@ -56,22 +56,25 @@ export async function getBrainCloneState(db: Db, actor: Actor, learnerId: string
 }
 
 /** Regenerate the clone → returns it to review (teach gate CLOSES). Never silently applies. */
-export async function regenerateBrainClone(db: Db, actor: Actor, learnerId: string): Promise<BrainCloneState> {
+export async function regenerateBrainClone(db: Db, actor: Actor, learnerId: string, note?: string): Promise<BrainCloneState> {
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   const row = await loadClone(db, actor, learnerId);
   if (!row) throw new Error("brain_clone_not_found");
 
+  const parentNote = (note ?? "").trim().slice(0, 2000) || undefined;
   const version = row.version + 1;
   await db
     .update(s.brainStates)
     .set({ approvalStatus: "pending_parent_review", version, updatedAt: new Date() })
     .where(eq(s.brainStates.id, row.id));
-  // append-only version history so the prior generation is recoverable / auditable
+  // append-only version history so the prior generation is recoverable / auditable.
+  // A parent adjustment note is persisted here (durable, not discarded) so the
+  // regenerating review can act on the parent's input.
   await db.insert(s.brainStateSnapshots).values({
-    tenantId: actor.tenantId, learnerId, trigger: "rebaseline",
-    snapshot: { ...row, version, approvalStatus: "pending_parent_review" },
+    tenantId: actor.tenantId, learnerId, trigger: parentNote ? "parent_adjustment" : "rebaseline",
+    snapshot: { ...row, version, approvalStatus: "pending_parent_review", ...(parentNote ? { parentNote } : {}) },
   });
-  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "regenerate_brain_clone", resource: `brain/${learnerId}`, subjectId: learnerId });
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "regenerate_brain_clone", resource: `brain/${learnerId}`, subjectId: learnerId, ...(parentNote ? { details: { hasParentNote: true } } : {}) });
   await publish(db, { type: EVENTS.CLONE_REGENERATED, tenantId: actor.tenantId, subjectId: learnerId, source: "brain", payload: { learnerId, approvalStatus: "pending_parent_review", version } });
 
   return { learnerId, approvalStatus: "pending_parent_review", version, inReview: true };

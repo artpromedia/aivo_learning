@@ -292,8 +292,8 @@ export const getBrainProfile = (id: ID) =>
 export interface BrainCloneState { learnerId: ID; approvalStatus: string; version: number; inReview: boolean; }
 export const getBrainCloneState = (id: ID) =>
   call<BrainCloneState | null>(`/api/brain/${encodeURIComponent(id)}/clone`);
-export const regenerateBrainClone = (id: ID) =>
-  call<BrainCloneState>(`/api/brain/${encodeURIComponent(id)}/regenerate`, { method: "POST", body: "{}" });
+export const regenerateBrainClone = (id: ID, note?: string) =>
+  call<BrainCloneState>(`/api/brain/${encodeURIComponent(id)}/regenerate`, { method: "POST", body: JSON.stringify(note ? { note } : {}) });
 export const approveBrainClone = (id: ID) =>
   call<BrainCloneState>(`/api/brain/${encodeURIComponent(id)}/approve`, { method: "POST", body: "{}" });
 // Authoritative Brain Clone readiness (status on the durable state machine + evidence sources) →
@@ -736,15 +736,23 @@ export const listTeamMembers = (id: ID) =>
 // Flipped → canonical per-learner team route (transactional seat enforcement +
 // plan-based limits). Same limits the seat-usage UI shows; web + mobile share
 // this client so both enforce identically. Role → plural path segment.
+export interface SendInviteResult {
+  sent: true;
+  /** Real delivery outcome from family-svc — `failed` means the invite row was
+   * created but the email did NOT go out (comms-svc down/misconfigured), so the
+   * UI must warn instead of claiming success. */
+  emailDelivery: { status: "sent" | "pending" | "failed"; reason?: string };
+}
 export const sendInvite = (i: Partial<Invite>) => {
   const role = i.role ?? "caregiver";
   const plural = role === "teacher" ? "teachers" : role === "therapist" ? "therapists" : "caregivers";
-  return viaServiceWrite<unknown, { sent: true }>(
+  return viaServiceWrite<{ emailDelivery?: SendInviteResult["emailDelivery"] }, SendInviteResult>(
     "family",
     `/api/learners/${encodeURIComponent(i.learnerId ?? "")}/team/${plural}/invite`,
     { method: "POST", body: { email: i.inviteeEmail } },
-    () => ({ sent: true }),
-    () => ok<{ sent: true }>({ sent: true }),
+    // Preserve the real delivery outcome instead of hardcoding success.
+    (w) => ({ sent: true, emailDelivery: w?.emailDelivery ?? { status: "sent" } }),
+    () => ok<SendInviteResult>({ sent: true, emailDelivery: { status: "pending" } }),
   );
 };
 // Not flipped — genuine signature/endpoint mismatches (left on working fixtures):
@@ -2004,6 +2012,10 @@ export const recordProvisioningBatch = (input: {
   successRows: number;
   errorRows: number;
   seatBlocked?: number;
+  /** Ids of entities the run persisted — the backend reconciles the batch by
+   * verifying these against the DB (client counts are ignored). Without them a
+   * successful import records as 0 successes / falsely "failed". */
+  createdIds?: string[];
   rows?: ProvisioningBatchIssue[];
 }) =>
   viaServiceWrite<{ success?: boolean; batchId?: string; status?: string }, { success: boolean; batchId: string | null }>(
@@ -2804,6 +2816,8 @@ export interface SchoolImportResult {
   created: number;
   updated: number;
   totalValid: number;
+  /** Ids of the schools that persisted — used to reconcile the provisioning batch. */
+  createdIds?: string[];
 }
 export interface TeacherImportResult {
   ok: boolean;

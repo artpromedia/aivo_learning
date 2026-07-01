@@ -48,7 +48,14 @@ export const learners = pgTable("learners", {
   // Learner stage PIN (scrypt hash, never the raw PIN). Set during onboarding's
   // Create-PIN step; verified by the kid-safe PIN gate before signing the learner
   // into the stage. Null = no PIN set yet (gate denies until one exists).
+  // NOTE: when identity-svc is the authoritative PIN store, this stays NULL and
+  // the PIN lives in identity-svc's learner_pin_credentials — see stagePinSetAt.
   pinHash: text("pin_hash"),
+  // Set whenever a stage PIN is provisioned for this learner, REGARDLESS of
+  // which store (local pin_hash OR identity-svc). This is the durable signal the
+  // per-device sign-in chooser uses so a returning learner appears even when the
+  // PIN is stored remotely and pin_hash is null.
+  stagePinSetAt: timestamp("stage_pin_set_at", { withTimezone: true }),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });

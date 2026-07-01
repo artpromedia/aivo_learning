@@ -69,12 +69,28 @@ export default function BrainProfileTab() {
   const actAdjust = () => { setNote(""); setAdjustOpen(true); };
   const saveAdjust = async () => {
     setSaving(true);
-    // No dedicated brain-profile mutation exists; the note is captured locally and
-    // the clone is flagged for re-review via the same success affordance as Save.
-    await new Promise((r) => setTimeout(r, 0));
+    // A parent adjustment is REAL: it persists the note and re-opens the clone
+    // for parent review (regenerateBrainClone → pending_parent_review), so the
+    // input actually influences the learning brain instead of being discarded.
+    const res = await api.regenerateBrainClone(learnerId, note);
     setSaving(false);
     setAdjustOpen(false);
-    toast(tc("states.savedToast"), { tone: "success" });
+    if (res.status === "success") {
+      toast(tc("states.savedToast"), { tone: "success" });
+      brain.reload();
+    } else {
+      toast(tc("states.errorTitle"), { tone: "error" });
+    }
+  };
+  const doRegenerate = async () => {
+    const res = await api.regenerateBrainClone(learnerId);
+    setRegenOpen(false);
+    if (res.status === "success") {
+      toast(tc("states.savedToast"), { tone: "success" });
+      brain.reload();
+    } else {
+      toast(tc("states.errorTitle"), { tone: "error" });
+    }
   };
 
   return (
@@ -199,7 +215,7 @@ export default function BrainProfileTab() {
       <ConfirmDialog
         open={regenOpen}
         onClose={() => setRegenOpen(false)}
-        onConfirm={() => { setRegenOpen(false); toast(tc("states.savedToast"), { tone: "success" }); }}
+        onConfirm={doRegenerate}
         tone="primary"
         title={t("regenTitle", { name })}
         body={t("regenBody")}

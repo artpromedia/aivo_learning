@@ -1,7 +1,7 @@
 import { FastifyInstance } from "fastify";
 import crypto from "node:crypto";
 import { eq, and, desc } from "drizzle-orm";
-import { iepGoals, brainStates, learnerTherapists, lessonSessions, learnerMilestones, learners, learnerStreaks, parentAssessments, learnerCaregivers } from "@aivo/db";
+import { iepGoals, brainStates, learnerTherapists, lessonSessions, learnerMilestones, learners, learnerStreaks, parentAssessments, learnerCaregivers, users } from "@aivo/db";
 import { authenticateRequest, verifyParentOwnership } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import {
@@ -227,10 +227,17 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     }
 
     // Authorize the responder as the invited party. Prefer the hashed single-use
-    // token; fall back to an exact verified-email match. A bare JWT is NOT enough.
+    // token; fall back to an exact email match — but ONLY when the responder's
+    // email is actually VERIFIED. Otherwise an attacker could self-register an
+    // account with the invitee's email (unverified, no inbox access) and accept
+    // the invite. The JWT email claim alone is not proof of email control.
     const presentedToken = typeof body.token === "string" ? body.token : null;
     const tokenMatches = !!(presentedToken && inv.tokenHash && inv.tokenHash === hashInviteToken(presentedToken));
-    const emailMatches = !!(claims.email && inv.caregiverEmail && normalizeEmail(claims.email) === normalizeEmail(inv.caregiverEmail));
+    let emailMatches = false;
+    if (!tokenMatches && claims.email && inv.caregiverEmail && normalizeEmail(claims.email) === normalizeEmail(inv.caregiverEmail)) {
+      const [responder] = await db.select({ emailVerified: users.emailVerified }).from(users).where(eq(users.id, claims.sub)).limit(1);
+      emailMatches = !!responder?.emailVerified;
+    }
     if (!tokenMatches && !emailMatches) {
       return reply.code(403).send({ error: "This invite belongs to a different account", code: "policy.denied_wrong_recipient" });
     }
