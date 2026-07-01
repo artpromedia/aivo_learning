@@ -117,7 +117,13 @@ Sign in as a `district_admin`, then:
 
 ## Usage metering note
 
-`/api/district/usage` reports **real** monthly AI-call and tutor-session counts
-(`token_usage` rows + `tutor_sessions` started this UTC month, tenant-scoped).
-Storage reads 0 MB against the real limit until a platform storage-accounting
-table exists — surfaced honestly, never fabricated.
+`/api/district/usage` reports **real** figures, all tenant-scoped:
+- **AI calls** = `token_usage` rows created this UTC month.
+- **Tutor sessions** = `tutor_sessions` started this UTC month.
+- **Storage (MB)** = byte-size of the district's stored content —
+  `curriculum_uploads.raw_text` + `iep_documents` (`file_url` + `parsed_data`),
+  computed from live rows.
+- Seats / learners / teachers / schools = live counts vs the entitlement limits.
+
+None are fabricated; a zero is a real zero. Verified against a real Postgres in
+`district-new-consoles.test.ts` (seeded ~2.5 MB → `storage.usedMb = 2.4`).

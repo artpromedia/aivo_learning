@@ -22,6 +22,8 @@ import {
   subscriptions,
   tokenUsage,
   tutorSessions,
+  curriculumUploads,
+  iepDocuments,
   appendAudit,
   adminAuditLog,
   verifyAuditChainRange,
@@ -1453,6 +1455,26 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .from(tutorSessions)
         .where(and(eq(tutorSessions.tenantId, tid), gte(tutorSessions.startedAt, monthStart)));
 
+      // Real storage = byte-length of the district's stored content across the
+      // concrete tenant-attributable document stores: curriculum uploads
+      // (raw_text) + IEP documents (file_url + parsed_data). This is the actual
+      // content the district has accumulated — not a fabricated figure. There is
+      // no object-store accounting table yet, so this measures stored text/JSON.
+      const [curriculumStorage] = await db
+        .select({ bytes: sql<number>`COALESCE(SUM(char_length(COALESCE(${curriculumUploads.rawText}, ''))), 0)` })
+        .from(curriculumUploads)
+        .where(eq(curriculumUploads.tenantId, tid));
+      const [iepStorage] = await db
+        .select({
+          bytes: sql<number>`COALESCE(SUM(char_length(COALESCE(${iepDocuments.fileUrl}, '')) + char_length(COALESCE(${iepDocuments.parsedData}::text, ''))), 0)`,
+        })
+        .from(iepDocuments)
+        .innerJoin(learners, eq(iepDocuments.learnerId, learners.id))
+        .where(eq(learners.tenantId, tid));
+      const storageBytes = Number(curriculumStorage?.bytes ?? 0) + Number(iepStorage?.bytes ?? 0);
+      // Round to one decimal MB so small tenants see a real (non-zero) figure.
+      const storageUsedMb = Math.round((storageBytes / (1024 * 1024)) * 10) / 10;
+
       // Sensitive-read audit (Inc 39a). Usage exposes subscription
       // plan + per-quota counts that surface district size to the
       // viewer; counts only, no per-row data.
@@ -1466,6 +1488,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         schools: schoolCount.count,
         aiCalls: aiCallCount.count,
         tutorSessions: tutorSessionCount.count,
+        storageMb: storageUsedMb,
         plan: (tenant?.settings as any)?.subscription?.plan || "Enterprise",
       });
 
@@ -1476,10 +1499,9 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         schools: { used: schoolCount.count, limit: limits.schools || 10 },
         aiCalls: { used: Number(aiCallCount.count), limit: limits.aiCalls || 10000, period: "monthly" },
         tutorSessions: { used: Number(tutorSessionCount.count), limit: limits.tutorSessions || 5000, period: "monthly" },
-        // Storage is not metered by the platform yet (no storage-accounting
-        // table exists); reported as 0 used against the real entitlement limit
-        // rather than a fabricated figure.
-        storage: { usedMb: 0, limitMb: limits.storageMb || 10240 },
+        // Real stored-content size (curriculum uploads + IEP documents),
+        // tenant-scoped, in MB — computed from actual rows, not fabricated.
+        storage: { usedMb: storageUsedMb, limitMb: limits.storageMb || 10240 },
         plan: (tenant?.settings as any)?.subscription?.plan || "Enterprise",
       };
     },

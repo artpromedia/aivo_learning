@@ -15,8 +15,8 @@ import { ErrorState } from "@/components/states/ErrorState";
  * learners, schools), limits come from `tenants.settings.subscription
  * .limits`. AI calls + tutor sessions are REAL monthly counts (token_usage
  * rows + tutor_sessions started this calendar month), shown with a "this
- * month" badge. Storage is in megabytes and reads 0 until platform storage
- * metering exists (no storage-accounting table today) — never a fake figure.
+ * month" badge. Storage (MB) is the real byte-size of the district's stored
+ * content — curriculum uploads + IEP documents — computed from live rows.
  */
 export default function DistrictUsagePage() {
   const t = useTranslations("admin.district.pages");

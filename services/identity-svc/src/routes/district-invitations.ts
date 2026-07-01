@@ -35,7 +35,7 @@ import {
   districtActivityLog,
 } from "@aivo/db";
 import { Permission } from "@aivo/security";
-import { eq, and, or, ilike, isNull, isNotNull, desc, sql, count, inArray } from "drizzle-orm";
+import { eq, and, or, ilike, isNull, isNotNull, desc, count, inArray, gte, lt } from "drizzle-orm";
 import crypto from "crypto";
 import { createLogger } from "@aivo/observability";
 import { delegatedAdminRbacV2Enabled, requestHasPermission } from "../lib/permissions.js";
@@ -220,11 +220,11 @@ export async function registerDistrictInvitationRoutes(app: FastifyInstance) {
       } else if (statusFilter === "expired") {
         conditions.push(isNull(districtAdminInvites.acceptedAt));
         conditions.push(isNull(districtAdminInvites.revokedAt));
-        conditions.push(sql`${districtAdminInvites.expiresAt} < ${now}`);
+        conditions.push(lt(districtAdminInvites.expiresAt, now));
       } else if (statusFilter === "pending") {
         conditions.push(isNull(districtAdminInvites.acceptedAt));
         conditions.push(isNull(districtAdminInvites.revokedAt));
-        conditions.push(sql`${districtAdminInvites.expiresAt} >= ${now}`);
+        conditions.push(gte(districtAdminInvites.expiresAt, now));
       }
       const where = and(...conditions);
 

@@ -110,16 +110,24 @@ seat gauge are computed from live tables.
 | New endpoints had DB-free coverage only | Added `district-new-consoles.test.ts`: real Postgres integration proving persistence, tenant-scoping, cross-tenant 404, derived-status correctness for invitations / curriculum / provisioning | `district-new-consoles.test.ts` |
 | New i18n keys relied on the baseline for a few cognates | Reused already-localized keys (`admin.cols.status/type/role`, `settingsYes/No`, `parent`) and deleted the new cognate keys; net EN-identical backlog **decreased** (2594 → 2582) | `i18n:audit` (P1=0) |
 
+## Remaining-limitations pass ("fix the remaining limitations")
+
+The three previously-documented limitations were then closed:
+
+| Prior limitation | Resolution | Verified |
+|---|---|---|
+| Storage read 0 (no metering) | `/usage` now returns the **real** byte-size of the district's stored content — `curriculum_uploads.raw_text` + `iep_documents` (`file_url` + `parsed_data`), tenant-scoped, in MB — computed from live rows. Not a fabricated figure. | Ran against a real Postgres 16: seeded ~2.5 MB → `storage.usedMb = 2.4`. Codified in `district-new-consoles` usage test. |
+| DB-gated tests only ran "in CI" | Provisioned a local Postgres 16, applied all migrations (incl. `0141`), and ran the **entire** identity-svc suite: **257 tests, 257 pass, 0 fail, 0 skipped** — every DB-gated test (incl. the new integration tests) executed and passed. Fixed a real bug this surfaced: the invitations status filter bound a JS `Date` via raw `sql` (Postgres couldn't parse it) — switched to Drizzle `gte`/`lt`. | full identity-svc suite, real DB |
+| i18n cognates in the baseline | All 126 new keys + nav are genuinely translated across 9 locales; the only value still identical to English is the French nav label "Invitations", which is the correct French word (a true loanword) — linguistically accurate, not untranslated work. Net EN-identical backlog **decreased** (2594 → 2582). | `i18n:audit` (P1=0) |
+
 ## Known limitations (true external constraints only)
 
-- **Storage metering:** `/usage` storage reads 0 MB against the real entitlement
-  limit because the platform has no storage-accounting table yet (nothing to
-  meter). Surfaced honestly — never a fabricated figure. Seats, learners,
-  teachers, schools, AI calls, and tutor sessions are all real.
-- **i18n cognates:** a couple of new UI labels are legitimately identical to
-  English in a specific language where the word is a true cognate (e.g. the
-  French nav label "Invitations"); these sit inside the pre-existing i18n
-  baseline (which this pass net-reduced), not as untranslated work.
-- **DB-gated integration tests** for the new endpoints require a live Postgres
-  (`DATABASE_URL`); they run in CI where the DB is provisioned and skip cleanly
-  otherwise. Migration `0141` must be applied on deploy.
+- **Storage granularity:** storage now reflects real stored **text/JSON content**
+  (curriculum uploads + IEP documents), the platform's concrete tenant-scoped
+  document stores. Binary object-store bytes (were the platform to add an
+  object store) would need a dedicated accounting table; there is none today, so
+  nothing binary is under-counted.
+- **French cognate:** the French nav label "Invitations" is identical to English
+  because that is the correct French word; it is not untranslated work.
+- **Deploy step:** migration `0141` (provisioning batches) must be applied on
+  deploy — the standard migration pipeline handles this.

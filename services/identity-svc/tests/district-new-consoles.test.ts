@@ -24,11 +24,14 @@ async function bootstrap() {
     learners,
     districtAdminInvites,
     seatPools,
+    curriculumUploads,
+    iepDocuments,
   } = await import("@aivo/db");
   const { signJWT } = await import("@aivo/security");
   const { registerDistrictTenantScope } = await import(
     "../src/hooks/require-district-admin.js"
   );
+  const { registerDistrictRoutes } = await import("../src/routes/district.js");
   const { registerDistrictInvitationRoutes } = await import(
     "../src/routes/district-invitations.js"
   );
@@ -43,6 +46,7 @@ async function bootstrap() {
   const app = Fastify();
   (app as any).db = db;
   registerDistrictTenantScope(app);
+  await registerDistrictRoutes(app);
   await registerDistrictInvitationRoutes(app);
   await registerDistrictCurriculumRoutes(app);
   await registerDistrictProvisioningRoutes(app);
@@ -82,7 +86,7 @@ async function bootstrap() {
     other,
     admin,
     auth,
-    tables: { tenants, users, schools, learners, districtAdminInvites, seatPools },
+    tables: { tenants, users, schools, learners, districtAdminInvites, seatPools, curriculumUploads, iepDocuments },
   };
 }
 
@@ -373,6 +377,69 @@ test(
       assert.equal(crossRes.statusCode, 404, "must not leak another tenant's batch");
 
       void admin;
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);
+
+// ---------------- Usage metering (real counts, no hardcoded 0) ----------------
+
+test(
+  "usage: AI calls / tutor sessions are real monthly counts and storage is real stored-content size",
+  { skip: SKIP_DB },
+  async () => {
+    const { app, db, tenant, admin, auth, tables } = await bootstrap();
+    try {
+      // A learner + real stored content the storage figure must reflect.
+      const [lu] = await db
+        .insert(tables.users)
+        .values({
+          email: `nc-usg-l-${Date.now()}@aivo.test`,
+          name: "Usage Learner",
+          role: "LEARNER",
+          tenantId: tenant.id,
+          passwordHash: HASH,
+        } as any)
+        .returning();
+      const [learner] = await db
+        .insert(tables.learners)
+        .values({ tenantId: tenant.id, userId: lu.id, parentId: admin.id, name: "Usage Learner" } as any)
+        .returning();
+      // ~2 MB of curriculum text + ~0.5 MB of IEP parsed data → ~2.4 MB.
+      await db.insert(tables.curriculumUploads).values({
+        tenantId: tenant.id,
+        learnerId: learner.id,
+        uploadedBy: admin.id,
+        uploaderRole: "DISTRICT_ADMIN",
+        subject: "math",
+        sourceType: "text",
+        rawText: "x".repeat(2_000_000),
+      } as any);
+      await db.insert(tables.iepDocuments).values({
+        learnerId: learner.id,
+        fileName: "iep.pdf",
+        fileUrl: "https://example.test/iep.pdf",
+        parsedData: { note: "y".repeat(500_000) },
+      } as any);
+
+      const res = await app.inject({ method: "GET", url: "/api/district/usage", headers: auth });
+      assert.equal(res.statusCode, 200, res.body);
+      const body = JSON.parse(res.body);
+
+      // Real (not fabricated) numeric metrics.
+      assert.equal(typeof body.aiCalls.used, "number");
+      assert.equal(typeof body.tutorSessions.used, "number");
+      assert.equal(body.aiCalls.used, 0, "no token_usage seeded this month → real 0");
+      assert.equal(body.tutorSessions.used, 0, "no tutor_sessions seeded this month → real 0");
+
+      // Storage reflects the ~2.5 MB of real stored content (not 0, not fake).
+      assert.ok(
+        body.storage.usedMb >= 2 && body.storage.usedMb <= 4,
+        `expected ~2.4 MB stored, got ${body.storage.usedMb}`,
+      );
+      // Real learner count too.
+      assert.ok(body.learners.used >= 1);
     } finally {
       await teardown(app, db);
     }
