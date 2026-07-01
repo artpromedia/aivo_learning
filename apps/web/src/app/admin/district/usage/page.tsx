@@ -13,10 +13,10 @@ import { ErrorState } from "@/components/states/ErrorState";
  *
  * Real GET /api/district/usage: counts come from live tables (users,
  * learners, schools), limits come from `tenants.settings.subscription
- * .limits`. AI calls + tutor sessions are placeholders (the backend
- * returns `used: 0` for both today) — we surface them honestly with
- * a "this month" badge so the page doesn't claim live usage we don't
- * have yet. Storage is in megabytes.
+ * .limits`. AI calls + tutor sessions are REAL monthly counts (token_usage
+ * rows + tutor_sessions started this calendar month), shown with a "this
+ * month" badge. Storage is in megabytes and reads 0 until platform storage
+ * metering exists (no storage-accounting table today) — never a fake figure.
  */
 export default function DistrictUsagePage() {
   const t = useTranslations("admin.district.pages");

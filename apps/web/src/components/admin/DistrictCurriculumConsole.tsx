@@ -188,8 +188,8 @@ function PolicyCard({
   const rows: Array<[string, string]> = [
     [t("curPolicyMode"), modeLabel],
     [t("curPolicyDefault"), policy.defaultCurriculum ?? t("curNone")],
-    [t("curPolicySchoolOverrides"), policy.allowSchoolOverrides ? t("curYes") : t("curNo")],
-    [t("curPolicyManualOverrides"), policy.allowManualOverrides ? t("curYes") : t("curNo")],
+    [t("curPolicySchoolOverrides"), policy.allowSchoolOverrides ? t("settingsYes") : t("settingsNo")],
+    [t("curPolicyManualOverrides"), policy.allowManualOverrides ? t("settingsYes") : t("settingsNo")],
     [t("curPolicyUnmapped"), unmappedLabel],
   ];
   return (

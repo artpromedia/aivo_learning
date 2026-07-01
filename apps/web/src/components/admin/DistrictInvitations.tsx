@@ -40,13 +40,15 @@ const ROLE_LABEL_KEY: Record<string, string> = {
   TEACHER: "invRoleTeacher",
   THERAPIST: "invRoleTherapist",
   CAREGIVER: "invRoleCaregiver",
-  PARENT: "invRoleParent",
-  GUARDIAN: "invRoleParent",
+  // Reuse the already-localized generic "parent" label (no new cognate key).
+  PARENT: "parent",
+  GUARDIAN: "parent",
 };
 
 export function DistrictInvitations() {
   const t = useTranslations("admin.district.pages");
   const tc = useTranslations("common");
+  const tcol = useTranslations("admin.cols");
   const { toast } = useToast();
 
   const [status, setStatus] = React.useState<InvitationStatus | "all">("all");
@@ -178,11 +180,11 @@ export function DistrictInvitations() {
             <div className="overflow-x-auto">
               <div className="grid min-w-[820px] grid-cols-[2fr_1.1fr_1.3fr_1.2fr_1fr_0.9fr_auto] gap-2.5 border-b border-subtle py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
                 <span>{t("invColRecipient")}</span>
-                <span>{t("invColRole")}</span>
+                <span>{tcol("role")}</span>
                 <span>{t("invColSchool")}</span>
                 <span>{t("invColInvitedBy")}</span>
                 <span>{t("invColSent")}</span>
-                <span>{t("invColStatus")}</span>
+                <span>{tcol("status")}</span>
                 <span aria-hidden="true"> </span>
               </div>
               {rows.map((row) => (

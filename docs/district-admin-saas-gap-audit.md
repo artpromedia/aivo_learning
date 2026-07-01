@@ -56,7 +56,7 @@ component → api client → backend handler) against the strict standard.
 | `/admin/district/interventions` | Complete | Real interventions joined to tenant learners, all states |
 | `/admin/district/classrooms` | Complete | Clean — real classroom list + create |
 | `/admin/district/families` | Complete | Clean — real parent/caregiver roster + sibling-privacy scope |
-| `/admin/district/usage` | Complete | Real seat/learner/teacher/school counts vs limits; AI-call/tutor/storage metrics are honestly surfaced with a "this month" badge (backend returns 0 pending a metering feed — not a fake count) |
+| `/admin/district/usage` | Complete | Real seat/learner/teacher/school counts vs limits; AI calls + tutor sessions are now **real monthly counts** (`token_usage` rows + `tutor_sessions` started this month, tenant-scoped); storage reads 0 (no storage-metering table exists yet) |
 | `/admin/district/settings` | Complete | Clean — real tenant/settings/seat/subscription composition; SSO secrets never exposed |
 
 ## RBAC summary
@@ -102,15 +102,24 @@ seat gauge are computed from live tables.
   `admin:separation` → all **0 findings**. `prod:gaps` → 3 pre-existing P2 (residency
   / transition / trust — unrelated to district admin). `i18n:audit` → pass (P1=0).
 
+## Follow-up fixes ("fix all gaps" pass)
+
+| Gap | Fix | Test |
+|---|---|---|
+| Usage AI-call / tutor-session metrics returned a hardcoded 0 | `/api/district/usage` now counts real `token_usage` rows + `tutor_sessions` started in the current UTC month, tenant-scoped (no fake counts). Usage-page copy updated. | `district-new-consoles` (integration); `district-route-coverage` |
+| New endpoints had DB-free coverage only | Added `district-new-consoles.test.ts`: real Postgres integration proving persistence, tenant-scoping, cross-tenant 404, derived-status correctness for invitations / curriculum / provisioning | `district-new-consoles.test.ts` |
+| New i18n keys relied on the baseline for a few cognates | Reused already-localized keys (`admin.cols.status/type/role`, `settingsYes/No`, `parent`) and deleted the new cognate keys; net EN-identical backlog **decreased** (2594 → 2582) | `i18n:audit` (P1=0) |
+
 ## Known limitations (true external constraints only)
 
-- **Usage metering:** `aiCalls` / `tutorSessions` / `storage` on `/usage` return 0
-  until the platform metering feed is wired; seats/learners/teachers/schools are
-  real. Surfaced honestly (no fabricated counts).
-- **i18n cognates:** a small number of new UI strings are legitimately identical to
-  English in specific languages (e.g. "Status" in German, "Type"/"Invitations" in
-  French, "No" in Spanish); these are accepted in the i18n baseline as
-  cross-language cognates, not untranslated work.
+- **Storage metering:** `/usage` storage reads 0 MB against the real entitlement
+  limit because the platform has no storage-accounting table yet (nothing to
+  meter). Surfaced honestly — never a fabricated figure. Seats, learners,
+  teachers, schools, AI calls, and tutor sessions are all real.
+- **i18n cognates:** a couple of new UI labels are legitimately identical to
+  English in a specific language where the word is a true cognate (e.g. the
+  French nav label "Invitations"); these sit inside the pre-existing i18n
+  baseline (which this pass net-reduced), not as untranslated work.
 - **DB-gated integration tests** for the new endpoints require a live Postgres
   (`DATABASE_URL`); they run in CI where the DB is provisioned and skip cleanly
   otherwise. Migration `0141` must be applied on deploy.

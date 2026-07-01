@@ -45,6 +45,7 @@ const TYPE_KEY: Record<ProvisioningBatchType, string> = {
 export function DistrictProvisioning() {
   const t = useTranslations("admin.district.pages");
   const tc = useTranslations("common");
+  const tcol = useTranslations("admin.cols");
 
   const summary = useResult(() => api.getProvisioningSummary(), []);
   const [typeFilter, setTypeFilter] = React.useState<string>("");
@@ -204,8 +205,8 @@ export function DistrictProvisioning() {
           ) : (
             <div className="overflow-x-auto">
               <div className="grid min-w-[720px] grid-cols-[1.3fr_1fr_1.2fr_0.9fr_1.1fr_auto] gap-2.5 border-b border-subtle py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
-                <span>{t("provColType")}</span>
-                <span>{t("provColStatus")}</span>
+                <span>{tcol("type")}</span>
+                <span>{tcol("status")}</span>
                 <span>{t("provColRows")}</span>
                 <span>{t("provColErrors")}</span>
                 <span>{t("provColWhen")}</span>

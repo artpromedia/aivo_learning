@@ -33,6 +33,7 @@ export function DistrictProvisioningBatch() {
   const id = (params?.id as string) ?? "";
   const t = useTranslations("admin.district.pages");
   const tc = useTranslations("common");
+  const tcol = useTranslations("admin.cols");
   const res = useResult(() => api.getProvisioningBatch(id), [id]);
 
   const back = (
@@ -85,7 +86,7 @@ export function DistrictProvisioningBatch() {
             <div className="grid min-w-[640px] grid-cols-[0.6fr_1fr_0.7fr_2fr] gap-2.5 border-b border-subtle py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
               <span>{t("provRowNumber")}</span>
               <span>{t("provRowField")}</span>
-              <span>{t("provColStatus")}</span>
+              <span>{tcol("status")}</span>
               <span>{t("provRowMessage")}</span>
             </div>
             {d.rows.map((r, i) => (

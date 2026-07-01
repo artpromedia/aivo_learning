@@ -20,6 +20,8 @@ import {
   seatRequests,
   seatPools,
   subscriptions,
+  tokenUsage,
+  tutorSessions,
   appendAudit,
   adminAuditLog,
   verifyAuditChainRange,
@@ -1436,6 +1438,21 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .from(schools)
         .where(eq(schools.tenantId, tid));
 
+      // Real monthly usage (Inc 42): AI calls = token_usage rows this calendar
+      // month; tutor sessions = tutor_sessions started this month. Both are
+      // tenant-scoped and windowed to the current UTC month so the "this month"
+      // badge on the usage page reflects actual metered volume — no fake counts.
+      const now = new Date();
+      const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+      const [aiCallCount] = await db
+        .select({ count: count() })
+        .from(tokenUsage)
+        .where(and(eq(tokenUsage.tenantId, tid), gte(tokenUsage.createdAt, monthStart)));
+      const [tutorSessionCount] = await db
+        .select({ count: count() })
+        .from(tutorSessions)
+        .where(and(eq(tutorSessions.tenantId, tid), gte(tutorSessions.startedAt, monthStart)));
+
       // Sensitive-read audit (Inc 39a). Usage exposes subscription
       // plan + per-quota counts that surface district size to the
       // viewer; counts only, no per-row data.
@@ -1447,6 +1464,8 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         learners: learnerCount.count,
         teachers: teacherCount.count,
         schools: schoolCount.count,
+        aiCalls: aiCallCount.count,
+        tutorSessions: tutorSessionCount.count,
         plan: (tenant?.settings as any)?.subscription?.plan || "Enterprise",
       });
 
@@ -1455,8 +1474,11 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         learners: { used: learnerCount.count, limit: limits.learners || 200 },
         teachers: { used: teacherCount.count, limit: limits.teachers || 50 },
         schools: { used: schoolCount.count, limit: limits.schools || 10 },
-        aiCalls: { used: 0, limit: limits.aiCalls || 10000, period: "monthly" },
-        tutorSessions: { used: 0, limit: limits.tutorSessions || 5000, period: "monthly" },
+        aiCalls: { used: Number(aiCallCount.count), limit: limits.aiCalls || 10000, period: "monthly" },
+        tutorSessions: { used: Number(tutorSessionCount.count), limit: limits.tutorSessions || 5000, period: "monthly" },
+        // Storage is not metered by the platform yet (no storage-accounting
+        // table exists); reported as 0 used against the real entitlement limit
+        // rather than a fabricated figure.
         storage: { usedMb: 0, limitMb: limits.storageMb || 10240 },
         plan: (tenant?.settings as any)?.subscription?.plan || "Enterprise",
       };

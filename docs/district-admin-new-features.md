@@ -110,3 +110,14 @@ Sign in as a `district_admin`, then:
   the identity svc and generate no malformed/duplicated paths.
 - `services/identity-svc/tests/district-settings.test.ts` — `resolveCurriculumPolicy`
   default vs configured.
+- `services/identity-svc/tests/district-new-consoles.test.ts` — **DB-backed**
+  integration: real persistence, tenant-scoping, cross-tenant 404, and
+  derived-status correctness for invitations / curriculum / provisioning (runs in
+  CI with Postgres; skips cleanly otherwise).
+
+## Usage metering note
+
+`/api/district/usage` reports **real** monthly AI-call and tutor-session counts
+(`token_usage` rows + `tutor_sessions` started this UTC month, tenant-scoped).
+Storage reads 0 MB against the real limit until a platform storage-accounting
+table exists — surfaced honestly, never fabricated.
