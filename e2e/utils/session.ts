@@ -1,8 +1,14 @@
+import { createHmac } from "node:crypto";
 import type { APIRequestContext } from "@playwright/test";
 
 /**
  * Mint the same session cookie the BFF reads (see apps/web/src/server/core/http.ts getActor):
- *   aivo_session = base64(JSON.stringify({ userId, role }))
+ *   aivo_session = compact HS256 JWS over { s: { userId, role, … }, iat }
+ * Since F-01 the cookie is SIGNED (apps/web/src/lib/auth/cookie-crypto.ts seals with jose;
+ * unsigned/tampered cookies fail verification → 401), so the harness signs with the same
+ * key-resolution: COOKIE_SECRET || AUTH_SECRET, falling back to the dev default when unset or a
+ * known placeholder. Playwright passes this process env through to the `next dev` webServer, so
+ * both sides always resolve the same key.
  * The actor's tenant is always DEFAULT_TENANT_ID ("tenant-demo") server-side, which matches the
  * seeded demo tenant — so a minted cookie resolves to live, authorized data.
  */
@@ -28,9 +34,37 @@ export const SEEDED: Record<Role, string> = {
   school_admin: "school-e2e",
 };
 
+/** Mirrors apps/web/src/lib/auth/cookie-crypto.ts DEV_SECRET + placeholder handling. */
+const DEV_SECRET = "aivo-dev-cookie-secret-do-not-use-in-prod-0000";
+const PLACEHOLDER_SECRETS = new Set([
+  "dev-cookie-secret-change-me-000000000000",
+  "aivo-dev-cookie-secret-change-me",
+  DEV_SECRET,
+]);
+
+function signingKey(): string {
+  const configured = process.env.COOKIE_SECRET || process.env.AUTH_SECRET || "";
+  if (!configured || PLACEHOLDER_SECRETS.has(configured)) return DEV_SECRET;
+  return configured;
+}
+
+/**
+ * Compact HS256 JWS over `{ s: payload, iat }` — byte-compatible with what jose's
+ * SignJWT/jwtVerify produce/accept in apps/web cookie-crypto (sealSession/openSession).
+ * Plain node:crypto keeps this package dependency-free and the helpers synchronous.
+ */
+function sealSession(payload: unknown): string {
+  const header = Buffer.from(JSON.stringify({ alg: "HS256" }), "utf8").toString("base64url");
+  const body = Buffer.from(
+    JSON.stringify({ s: payload, iat: Math.floor(Date.now() / 1000) }),
+    "utf8",
+  ).toString("base64url");
+  const sig = createHmac("sha256", signingKey()).update(`${header}.${body}`).digest("base64url");
+  return `${header}.${body}.${sig}`;
+}
+
 export function mintCookie(role: Role, userId: string = SEEDED[role]): string {
-  const value = Buffer.from(JSON.stringify({ userId, role }), "utf8").toString("base64");
-  return `aivo_session=${value}`;
+  return `aivo_session=${sealSession({ userId, role })}`;
 }
 
 /** Cookie header for an authenticated actor of `role`. */
@@ -60,15 +94,12 @@ export const TEAM_FIXTURE = {
  * token (it returns null without a tenantId).
  */
 export function teamParentHeaders(): Record<string, string> {
-  const value = Buffer.from(
-    JSON.stringify({
-      userId: TEAM_FIXTURE.parentId,
-      role: "parent",
-      tenantId: TEAM_FIXTURE.tenantId,
-      email: TEAM_FIXTURE.parentEmail,
-    }),
-    "utf8",
-  ).toString("base64");
+  const value = sealSession({
+    userId: TEAM_FIXTURE.parentId,
+    role: "parent",
+    tenantId: TEAM_FIXTURE.tenantId,
+    email: TEAM_FIXTURE.parentEmail,
+  });
   return { Cookie: `aivo_session=${value}` };
 }
 
