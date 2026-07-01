@@ -67,7 +67,7 @@
       "locales": {
         "es": {
           "present": true,
-          "fallbackKeys": 111,
+          "fallbackKeys": 1,
           "englishSeeded": false,
           "classification": "partially localized"
         },

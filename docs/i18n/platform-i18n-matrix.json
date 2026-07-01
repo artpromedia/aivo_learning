@@ -234,11 +234,11 @@
         "es": {
           "present": true,
           "totalKeys": 170,
-          "missingKeys": 111,
+          "missingKeys": 0,
           "emptyValues": 0,
-          "englishIdentical": 0,
+          "englishIdentical": 1,
           "placeholderMismatch": 0,
-          "translatedPct": 34.7,
+          "translatedPct": 99.4,
           "classification": "partially localized"
         },
         "fr": {
@@ -377,9 +377,9 @@
     }
   ],
   "backlog": {
-    "missingKeys": 111,
+    "missingKeys": 0,
     "emptyValues": 9,
-    "englishIdentical": 2580,
+    "englishIdentical": 2581,
     "englishSeededServerMaps": 0
   },
   "summary": {

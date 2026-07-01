@@ -44,7 +44,7 @@
       "moreTitle": "Más temas",
       "moreSubtitle": "Ayuda para cada rol y parte de la plataforma.",
       "statusTitle": "Estado del sistema",
-      "statusDesc": "Consulta el estado de los servicios de AIVO e informa de incidencias.",
+      "statusDesc": "Consulta el estado de los servicios de AIVO en tiempo real e informa de interrupciones.",
       "statusCta": "Ver estado",
       "popularTitle": "Preguntas frecuentes",
       "popularSubtitle": "Las respuestas que más buscan familias y educadores.",
@@ -57,6 +57,55 @@
       "accessibilityLink": "Accesibilidad",
       "contactLink": "Contactar con soporte"
     },
+    "category": {
+      "filterByAudience": "Filtrar por público:",
+      "allAudiences": "Todos",
+      "featured": "Artículos destacados",
+      "noArticlesForFilter": "Ningún artículo coincide con este filtro por ahora. Prueba con otro público o explora todos.",
+      "recentlyUpdated": "Actualizado recientemente",
+      "relatedCategories": "Categorías relacionadas",
+      "needMoreHelp": "¿Necesitas más ayuda?",
+      "escalateText": "¿No encuentras tu respuesta aquí? Nuestro equipo de soporte con gusto te ayudará.",
+      "contactSupport": "Contactar con soporte"
+    },
+    "article": {
+      "readingTime": "{minutes} min de lectura",
+      "updated": "Actualizado",
+      "reviewed": "Revisado",
+      "onThisPage": "En esta página",
+      "moreInCategory": "Más en esta categoría",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "related": "Artículos relacionados",
+      "stillStuck": "¿Aún necesitas ayuda?",
+      "contactSupport": "Contactar con soporte",
+      "copyLink": "Copiar enlace",
+      "copied": "¡Copiado!",
+      "print": "Imprimir"
+    },
+    "feedback": {
+      "question": "¿Te resultó útil este artículo?",
+      "yes": "Sí",
+      "no": "No",
+      "thanks": "¡Gracias por tus comentarios!",
+      "reasonPrompt": "¿Qué salió mal? (opcional)",
+      "reasons": {
+        "unclear": "La información no estaba clara",
+        "didntWork": "Los pasos no funcionaron",
+        "outdated": "El artículo estaba desactualizado",
+        "notFound": "No encontré lo que necesitaba",
+        "other": "Otro"
+      },
+      "noteLabel": "Cuéntanos más (opcional)",
+      "notePlaceholder": "Agrega cualquier detalle que nos ayude a mejorar este artículo (por favor, no incluyas información personal).",
+      "submit": "Enviar comentarios"
+    },
+    "consent": {
+      "label": "Consentimiento de analíticas",
+      "text": "Usamos analíticas que respetan la privacidad para mejorar el centro de ayuda. Nunca recopilamos el contenido de los formularios ni datos de los estudiantes. ¿Estás de acuerdo?",
+      "accept": "Aceptar",
+      "decline": "Rechazar"
+    },
     "footer": {
       "tagline": "Ayuda y guías para AIVO Learning: tutoría con IA adaptativa para estudiantes neurodivergentes de K-12.",
       "rights": "AIVO Learning. Todos los derechos reservados.",
@@ -65,12 +114,96 @@
         "categories": "Categorías populares",
         "product": "Producto",
         "legal": "Legal y confianza"
+      },
+      "links": {
+        "helpHome": "Inicio de ayuda",
+        "contact": "Contactar con soporte",
+        "status": "Estado del sistema",
+        "accessibility": "Accesibilidad",
+        "features": "Funciones",
+        "pricing": "Precios",
+        "tutors": "Tutores de IA",
+        "forFamilies": "Para familias",
+        "forSchools": "Para escuelas",
+        "privacy": "Privacidad",
+        "terms": "Términos",
+        "security": "Seguridad",
+        "trust": "Centro de confianza",
+        "compliance": "Recursos de cumplimiento"
       }
+    },
+    "searchPage": {
+      "title": "Buscar",
+      "resultsCount": "{count, plural, one {# resultado} other {# resultados}} para “{query}”",
+      "popular": "Preguntas frecuentes",
+      "noResultsTitle": "Sin resultados para “{query}”",
+      "noResultsBody": "Prueba con palabras distintas o más generales. También puedes explorar una categoría más abajo o contactar con soporte.",
+      "tryCategories": "Prueba estas categorías",
+      "stillNeedHelp": "¿Aún necesitas ayuda?"
     },
     "contact": {
       "title": "Contactar con soporte",
+      "metaDescription": "Contacta con el equipo de soporte de AIVO. Normalmente respondemos en unas pocas horas.",
       "intro": "Cuéntanos qué ocurre y te ayudaremos. Solo pedimos lo necesario, nunca tu contraseña, números de tarjeta ni datos médicos sensibles.",
-      "submit": "Enviar solicitud"
+      "name": "Tu nombre",
+      "email": "Correo electrónico",
+      "role": "Tu rol",
+      "topic": "Tema",
+      "subject": "Asunto",
+      "description": "¿Cómo podemos ayudarte?",
+      "descriptionHint": "Incluye qué ocurrió, qué esperabas y cualquier mensaje de error, pero por favor no incluyas contraseñas ni datos de pago.",
+      "orgId": "ID de cuenta u organización",
+      "optional": "(opcional)",
+      "attachment": "Archivo adjunto",
+      "attachmentHint": "Opcional. PNG, JPG, GIF, WEBP, PDF o TXT, hasta 10 MB. Por favor, oculta cualquier información personal.",
+      "consent": "Entiendo que AIVO usará la información anterior para responder a mi solicitud y que no he incluido contraseñas, datos de pago ni datos personales sensibles.",
+      "submit": "Enviar solicitud",
+      "submitting": "Enviando…",
+      "fixErrors": "Por favor, corrige los campos resaltados e inténtalo de nuevo.",
+      "rateLimited": "Has enviado varias solicitudes recientemente. Por favor, espera unos minutos e inténtalo de nuevo.",
+      "genericError": "Algo salió mal al enviar tu solicitud. Por favor, inténtalo de nuevo.",
+      "responseTitle": "Tiempo de respuesta",
+      "responseText": "Normalmente respondemos en unas pocas horas. Recibirás un correo de confirmación con el ID de tu solicitud.",
+      "beforeTitle": "Antes de escribir",
+      "beforeText": "Muchas preguntas se responden en nuestras guías; una búsqueda rápida podría llevarte allí más rápido.",
+      "searchHelp": "Buscar en el centro de ayuda",
+      "privacyTitle": "Tu privacidad",
+      "privacyText": "Solo recopilamos lo necesario para ayudarte. Nunca pedimos contraseñas, números de tarjeta ni detalles sensibles sobre discapacidad."
+    },
+    "contactSuccess": {
+      "title": "Recibimos tu solicitud",
+      "body": "Gracias por contactarnos. Nuestro equipo de soporte tiene tu solicitud y te responderá por correo electrónico.",
+      "requestId": "ID de solicitud",
+      "emailNote": "Enviamos una confirmación a tu correo electrónico. Ten a mano el ID de tu solicitud para futuras referencias.",
+      "backHome": "Volver al inicio de ayuda",
+      "viewStatus": "Ver estado de la solicitud"
+    },
+    "requestStatus": {
+      "title": "Estado de la solicitud",
+      "authTitle": "Inicia sesión para ver esta solicitud",
+      "authBody": "Por tu privacidad, debes iniciar sesión con el correo electrónico usado para enviar esta solicitud.",
+      "forbiddenTitle": "No puedes ver esta solicitud",
+      "forbiddenBody": "Esta solicitud pertenece a otra cuenta. Solo puedes ver las solicitudes que hayas enviado.",
+      "statusTicket": "En curso",
+      "statusReceived": "Recibida",
+      "subject": "Asunto",
+      "submitted": "Enviada",
+      "message": "Mensaje",
+      "note": "Te responderemos por correo electrónico. Puedes responder a ese correo para agregar más detalles."
+    },
+    "status": {
+      "title": "Estado del sistema",
+      "description": "Estado actual de los servicios de AIVO. Para el historial de incidentes y las suscripciones, consulta la página de estado completa.",
+      "allOperational": "Todos los sistemas operativos",
+      "operational": "Operativo",
+      "viewFull": "Ver la página de estado completa",
+      "components": {
+        "app": "App de aprendizaje y tutores",
+        "tutors": "Respuestas de los tutores de IA",
+        "billing": "Facturación y pago",
+        "auth": "Inicio de sesión y cuentas",
+        "comms": "Correo y notificaciones"
+      }
     },
     "notFound": {
       "title": "No encontramos esa página",

@@ -75,9 +75,9 @@
     },
     "apps/help-center:es": {
       "present": true,
-      "missing": 111,
+      "missing": 0,
       "empty": 0,
-      "identical": 0,
+      "identical": 1,
       "placeholder": 0,
       "seeded": 0
     },
