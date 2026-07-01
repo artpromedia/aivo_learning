@@ -46,7 +46,7 @@ This list is reviewed and updated regularly. Request the current full list at an
 
 | Name / pattern | Provider | Category | Data collected | Purpose | Duration |
 |---|---|---|---|---|---|
-| `aivo_session` | AIVO (1st) | Strictly Necessary | Encrypted session identifier | Authenticate your session; keep you signed in | Session or until inactivity timeout (e.g., 24h) |
+| `aivo_session` | AIVO (1st) | Strictly Necessary | Cryptographically signed session token (tamper-evident; httpOnly, `Secure` in production) | Authenticate your session; keep you signed in | Session or until inactivity timeout (e.g., 24h) |
 | `aivo_csrf` | AIVO (1st) | Strictly Necessary | Anti‑forgery token | Protect form submissions from CSRF | Session |
 | `aivo_lb` | AIVO (1st) | Strictly Necessary | Routing token | Load balancing / service stability | Session |
 | `aivo_consent` | AIVO (1st) | Strictly Necessary | Your cookie choices | Remember your consent preferences | Up to 12 months |
@@ -153,7 +153,7 @@ Questions about cookies, or to request the current full cookie list:
 
 | Name / pattern | Type | Provider | Category | Data | Purpose | Duration | Surfaces |
 |---|---|---|---|---|---|---|---|
-| `aivo_session` | HTTP cookie | AIVO | Strictly Necessary | Encrypted session ID | Keep you signed in | Session / inactivity timeout | All |
+| `aivo_session` | HTTP cookie | AIVO | Strictly Necessary | Signed session token (tamper-evident; httpOnly, `Secure` in production) | Keep you signed in | Session / inactivity timeout | All |
 | `aivo_refresh` | HTTP cookie | AIVO | Strictly Necessary | Token reference | Maintain authenticated session securely | [Short‑lived] | App |
 | `aivo_csrf` | HTTP cookie | AIVO | Strictly Necessary | Anti‑forgery token | CSRF protection | Session | All |
 | `aivo_lb` / route | HTTP cookie | AIVO | Strictly Necessary | Routing token | Load balancing | Session | All |

@@ -60,7 +60,10 @@
       "sessionTimeoutBody": "为了您家庭的安全，请重新登录。",
       "signBackIn": "重新登录",
       "savedToast": "已保存——您的更改已生效。",
-      "downloadToast": "正在准备下载…"
+      "downloadToast": "正在准备下载…",
+      "errorToast": "Something went wrong",
+      "saveFailedToast": "Could not save settings",
+      "invalidCodeToast": "Invalid code — please try again"
     },
     "billing": {
       "paymentFailedBody": "我们将在 3 天后重试。请更新你的银行卡，以确保 {learner} 的学习不中断。",
@@ -973,6 +976,16 @@
       },
       "title": "演算区",
       "tryAgain": "——还差一点，再试一次"
+    },
+    "settings": {
+      "title": "Settings",
+      "subtitle": "Your account details are saved through the identity service.",
+      "emailNotConfigured": "Email not configured",
+      "name": "Name",
+      "email": "Email",
+      "save": "Save",
+      "savedToast": "Saved",
+      "saveFailedToast": "Could not save settings"
     }
   },
   "parent": {
@@ -1329,7 +1342,9 @@
       "subtitle": "AIVO 针对 {learner} 的建议——由你决定接受哪些。还包括来自团队的更新。",
       "title": "通知",
       "toReview": "{count} 项待审阅",
-      "undo": "撤销"
+      "undo": "撤销",
+      "unread": "Unread",
+      "markRead": "Mark as read: {text}"
     },
     "privacy": {
       "active": "已生效",
@@ -8167,7 +8182,10 @@
       "stateNote": "延长时间（1.5 倍）、小组环境以及文字转语音已获州级测评批准。根据州政策，不允许朗读阅读篇章。",
       "stateTitle": "州级测试便利支持",
       "subtitle": "更改 {name} 获取内容的方式——而非所学内容。已实时推送至其大脑克隆（Brain Clone）。",
-      "title": "便利支持"
+      "title": "便利支持",
+      "add": "Add accommodation",
+      "addDetail": "Added by teacher",
+      "placeholder": "Add an accommodation…"
     },
     "agreedDone": "团队已达成一致——目标指标和现有水平已更新并记入审计追踪。",
     "amend": "修订 IEP",
@@ -8205,7 +8223,9 @@
       "target": "目标值",
       "title": "年度目标与短期目标",
       "toMastery": "至掌握",
-      "viewObjectives": "查看短期目标（{n}）"
+      "viewObjectives": "查看短期目标（{n}）",
+      "addSuggested": "Add suggested goal",
+      "logNote": "Note (optional)"
     },
     "iepSuffix": "IEP",
     "ingestion": {
@@ -8328,7 +8348,12 @@
       "request": "请求签字",
       "requested": "已请求",
       "signed": "已签字",
-      "title": "同意与签字"
+      "title": "同意与签字",
+      "captureTitle": "Sign the IEP",
+      "captureBody": "Type your full legal name to sign. Your signature, name, and a timestamp are recorded to the audit log.",
+      "typedNamePlaceholder": "Type your full legal name",
+      "consent": "I consent to this IEP as an authorized member of the team.",
+      "sign": "Sign"
     },
     "states": {
       "denyBody": "你没有访问该学习者 IEP 的权限，或者尚无存档的 IEP。请联系个案管理员将你加入团队。",
@@ -8352,9 +8377,128 @@
       "logged": "进度已记录",
       "pwnGenerated": "已生成事先书面通知",
       "scheduled": "已打开会议安排",
-      "sigRequested": "已请求签字"
+      "sigRequested": "已请求签字",
+      "accomAdded": "Accommodation added",
+      "accomToggled": "Accommodation updated",
+      "plaafpSaved": "Present levels updated",
+      "promoted": "IEP promoted to active",
+      "saveError": "Couldn't save that change. Try again."
     },
-    "viewFull": "查看完整 IEP"
+    "viewFull": "查看完整 IEP",
+    "statusBadge": {
+      "active": "Active · {year}",
+      "draft": "Draft · {year}",
+      "archived": "Archived · {year}"
+    },
+    "promote": "Promote to active",
+    "promoted": "IEP is now active",
+    "create": {
+      "cta": "Create IEP from scratch",
+      "authorCta": "Author an IEP for this learner",
+      "title": "Create an IEP",
+      "subtitle": "Author a new IEP from scratch. It is saved as a draft and enters the team-agreement and signature flow — nothing goes active automatically.",
+      "back": "Back",
+      "next": "Next",
+      "saveDraft": "Save draft",
+      "submit": "Create draft IEP",
+      "denied": "Authoring an IEP is staff-only.",
+      "steps": {
+        "learner": "Select learner",
+        "levels": "Present levels",
+        "goals": "Goals",
+        "accom": "Accommodations",
+        "services": "Services",
+        "staff": "Responsible staff",
+        "review": "Review dates",
+        "submit": "Review & submit"
+      },
+      "learner": {
+        "title": "Which learner is this IEP for?",
+        "hasIep": "Has an IEP",
+        "hasDraft": "Draft in progress",
+        "empty": "No learners available in your caseload."
+      },
+      "levels": {
+        "title": "Present levels (PLAAFP)",
+        "hint": "Describe current performance in each area. Add at least one area.",
+        "area": "Area",
+        "areaPlaceholder": "e.g. Reading",
+        "text": "Narrative",
+        "textPlaceholder": "Current performance, strengths, needs…",
+        "add": "Add area",
+        "remove": "Remove"
+      },
+      "goals": {
+        "title": "Annual goals",
+        "hint": "Add measurable annual goals. At least one is required.",
+        "domain": "Domain",
+        "standard": "Standard",
+        "text": "Goal statement",
+        "textPlaceholder": "By {date}, the learner will…",
+        "baseline": "Baseline",
+        "target": "Target",
+        "measure": "Measure",
+        "add": "Add goal",
+        "remove": "Remove"
+      },
+      "accom": {
+        "title": "Accommodations & modifications",
+        "hint": "Optional. Add supports the learner needs.",
+        "name": "Name",
+        "detail": "Detail",
+        "kind": "Type",
+        "kindAccommodation": "Accommodation",
+        "kindModification": "Modification",
+        "add": "Add",
+        "remove": "Remove"
+      },
+      "services": {
+        "title": "Services",
+        "hint": "Optional. Add special education & related services.",
+        "name": "Service",
+        "freq": "Frequency",
+        "setting": "Setting",
+        "provider": "Provider",
+        "minutes": "Minutes / week",
+        "add": "Add service",
+        "remove": "Remove"
+      },
+      "staff": {
+        "title": "Responsible staff & signers",
+        "hint": "Choose the team members who must sign this IEP.",
+        "role": "Role",
+        "required": "Required signer",
+        "add": "Add signer",
+        "remove": "Remove",
+        "empty": "No staff on file."
+      },
+      "dates": {
+        "title": "Eligibility & review dates",
+        "schoolYear": "School year",
+        "reviewDate": "Annual review date",
+        "reevalDue": "Re-evaluation due",
+        "eligibilityPrimary": "Primary eligibility",
+        "eligibilitySecondary": "Secondary eligibility",
+        "signLangs": "Signing languages"
+      },
+      "review": {
+        "title": "Review & submit",
+        "learner": "Learner",
+        "eligibility": "Eligibility",
+        "counts": "{levels} present levels · {goals} goals · {accom} accommodations · {services} services · {signers} signers",
+        "note": "This creates a DRAFT IEP. Promote it to active from the IEP page once the team agrees and required signatures are captured."
+      },
+      "errors": {
+        "learnerRequired": "Select a learner first.",
+        "eligibilityRequired": "Enter the primary eligibility.",
+        "goalRequired": "Add at least one goal.",
+        "create": "Could not create the draft. Check the required fields and try again."
+      },
+      "toast": {
+        "created": "Draft IEP created",
+        "saved": "Draft saved"
+      }
+    }
   },
   "integrations": {
     "back": "学区管理员",

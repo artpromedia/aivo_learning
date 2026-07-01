@@ -19,8 +19,14 @@ vi.mock("next/headers", () => ({
   }),
 }));
 
-function signIn(userId: string, role: Role): void {
-  currentCookie = Buffer.from(JSON.stringify({ userId, role })).toString("base64");
+// The session cookie is now a SIGNED JWS (F-01) — getActor rejects unsigned
+// base64, so tests must mint a real cookie via the production sealing helper.
+// Tests need a real tenantId too: getActor denies a tenant-less session in
+// production (F-13); NODE_ENV is unset here (dev) so the demo tenant is fine,
+// but we pin one explicitly so the intent is clear and prod-safe.
+async function signIn(userId: string, role: Role): Promise<void> {
+  const { sealSession } = await import("../../lib/auth/cookie-crypto");
+  currentCookie = await sealSession({ userId, role, tenantId: "tenant-demo" });
 }
 function signOut(): void { currentCookie = undefined; currentBearer = undefined; }
 
@@ -48,12 +54,12 @@ describe("deny-by-default authZ on the HTTP boundary", () => {
     expect(res.status).toBe(401);
     expect((await json(res)).error?.code).toBe("UNAUTHENTICATED");
 
-    signIn("kid-1", "learner"); // learner has no iep:read
+    await signIn("kid-1", "learner"); // learner has no iep:read
     res = await GET(req(), params({ learnerId: "liam" }));
     expect(res.status).toBe(403);
     expect((await json(res)).error?.code).toBe("FORBIDDEN");
 
-    signIn("ppl-alvarez", "teacher");
+    await signIn("ppl-alvarez", "teacher");
     res = await GET(req(), params({ learnerId: "liam" }));
     expect(res.status).toBe(200);
     const body = await json(res);
@@ -73,9 +79,9 @@ describe("deny-by-default authZ on the HTTP boundary", () => {
 
   it("GET /api/trust: 403 for staff (admin-only) → 200 for admin", async () => {
     const { GET } = await import("../../app/api/trust/route");
-    signIn("ppl-alvarez", "teacher"); // no trust:manage
+    await signIn("ppl-alvarez", "teacher"); // no trust:manage
     expect((await GET()).status).toBe(403);
-    signIn("ppl-okafor", "district_admin");
+    await signIn("ppl-okafor", "district_admin");
     const res = await GET();
     expect(res.status).toBe(200);
     expect((await json(res)).status).toBe("success");
@@ -83,9 +89,9 @@ describe("deny-by-default authZ on the HTTP boundary", () => {
 
   it("GET /api/content: 403 for staff → 200 for admin", async () => {
     const { GET } = await import("../../app/api/content/route");
-    signIn("ppl-alvarez", "teacher"); // no content:manage
+    await signIn("ppl-alvarez", "teacher"); // no content:manage
     expect((await GET()).status).toBe(403);
-    signIn("ppl-okafor", "district_admin");
+    await signIn("ppl-okafor", "district_admin");
     expect((await GET()).status).toBe(200);
   });
 });
@@ -93,7 +99,7 @@ describe("deny-by-default authZ on the HTTP boundary", () => {
 describe("input validation at the boundary", () => {
   it("POST /api/progress/[learnerId]/probe: 400 on a malformed body, 200 when valid", async () => {
     const { POST } = await import("../../app/api/progress/[learnerId]/probe/route");
-    signIn("ppl-alvarez", "teacher");
+    await signIn("ppl-alvarez", "teacher");
     const bad = await POST(req({ score: "not-a-number" }), params({ learnerId: "liam" }));
     expect(bad.status).toBe(400);
     const good = await POST(req({ seriesId: "cbm-liam-reading", score: 80 }), params({ learnerId: "liam" }));

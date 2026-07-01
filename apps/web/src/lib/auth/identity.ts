@@ -17,6 +17,16 @@ const ROLE_MAP: Record<string, Role> = {
   DISTRICT_ADMIN: "district_admin",
   SCHOOL_ADMIN: "school_admin",
   SPED_LEAD: "sped_lead",
+  // Sponsor-org admins (NGO / nonprofit / foundation, §12). They fund learners
+  // like a district and operate the same tenant-scoped admin surfaces, so they
+  // resolve to the district-admin web role: ADMIN-tier permissions (ALL in
+  // ROLE_PERMS), isAdmin/isAdminRole true, and district admin routing. This is
+  // what lets a provisioned sponsor admin obtain a real admin session on login
+  // without introducing a new Role member that ROLE_PERMS/roleHomePath (owned
+  // by another workstream) would have to enumerate. See remainingConcerns: if a
+  // distinct `sponsor_admin` Role is desired, rbac.ts + roles.ts must add it.
+  NONPROFIT_ADMIN: "district_admin",
+  FOUNDATION_ADMIN: "district_admin",
 };
 
 export function mapIdentityRole(role: string): Role {

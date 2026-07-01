@@ -5,6 +5,7 @@ import { getDb } from "@/server/db/client";
 import { learnerBaselines } from "@/server/db/schema";
 import { assertCanReadLearner } from "@/server/core/scope";
 import { publishBaselineCompleted } from "@/server/services/assessment/baselineEvents";
+import { ensureCbmSeries } from "@/server/services/progress/service";
 
 /** Map a baseline percentage onto the brain_states functioning-level taxonomy. */
 function deriveFunctioningLevel(score: number, total: number): string {
@@ -76,6 +77,18 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
       baselineId = created.id;
     }
 
+    // Ensure a real CBM monitoring series exists for this learner now that the baseline is finalized
+    // (F-08). Without this a brand-new learner has no series, so getLearnerProgress returns null and
+    // recordProbe throws series_not_found. We seed one series per assessed domain, using the domain's
+    // baseline correct-count and a modest aim above it, so progress monitoring surfaces immediately.
+    const domainScores = deriveDomainScores(responses as unknown[], score, total);
+    for (const [domain, baseline] of Object.entries(domainScores)) {
+      const subject = domain === "overall" ? "General" : domain;
+      // Aim line target: a reasonable growth goal above baseline (at least +2, capped at total items).
+      const goal = total > 0 ? Math.min(total, Math.max(baseline + 2, Math.ceil(total * 0.8))) : baseline + 2;
+      await ensureCbmSeries(db, auth.actor, learnerId, { subject, baseline, goal });
+    }
+
     // The discovery baseline is now FINALIZED — emit the typed completion signal on the spine. This is
     // the last gating input for Brain-clone readiness; the durable consumer audits it and advances the
     // learner toward a build. Best-effort: publish persists to event_log + fans out to local consumers.
@@ -85,7 +98,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
       baselineId,
       score,
       total,
-      domainScores: deriveDomainScores(responses as unknown[], score, total),
+      domainScores,
       functioningLevel: deriveFunctioningLevel(score, total),
     });
 

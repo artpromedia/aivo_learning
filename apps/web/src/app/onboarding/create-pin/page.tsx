@@ -40,6 +40,9 @@ export default function CreatePinPage() {
     setSaveErr(false);
     const res = await api.setLearnerPin(learnerId, v);
     if (res.status === "success") {
+      // Register this learner on the device so the PIN sign-in chooser lists them next time (F-07).
+      // Best-effort: a failed registration must not block finishing setup — the PIN itself is saved.
+      if (learnerId) await api.addDeviceLearnerProfile(learnerId);
       setStage("done");
     } else {
       setConfirm("");

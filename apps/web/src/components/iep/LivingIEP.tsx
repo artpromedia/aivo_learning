@@ -5,12 +5,13 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
   ChevronLeft, Download, PenLine, Brain, Check, TrendingUp, Plus, Search, X,
-  BookOpen, Calculator, MessageCircle, Heart, AlertTriangle, ShieldCheck, Lock,
+  BookOpen, Calculator, MessageCircle, Heart, AlertTriangle, ShieldCheck, Lock, CheckCircle2,
 } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
+import { apiUrl } from "@/lib/api/wire/base";
 import type {
-  LivingIEP as LivingIEPData, IEPPlaafpArea, IEPProposal, IEPGoalDetail,
+  LivingIEP as LivingIEPData, IEPPlaafpArea, IEPGoalDetail,
   IEPAccommodation, IEPSigner, GoalBankItem, IEPPlaafpIcon,
 } from "@/lib/contracts/types";
 import { cn } from "@/lib/cn";
@@ -35,6 +36,9 @@ const STATUS_BADGE: Record<string, string> = {
 
 const ReadOnlyCtx = React.createContext(false);
 const useReadOnly = () => React.useContext(ReadOnlyCtx);
+// A reload of the whole IEP record (used after any persisting mutation so the UI reflects the DB).
+const ReloadCtx = React.createContext<() => void>(() => {});
+const useReload = () => React.useContext(ReloadCtx);
 
 export function LivingIEP({
   learnerId,
@@ -51,18 +55,8 @@ export function LivingIEP({
   const r = useResult(() => api.getLivingIep(learnerId), [learnerId]);
   const [tab, setTab] = React.useState<Tab>("plaafp");
   const [amending, setAmending] = React.useState(false);
-
-  // Local, editable copies seeded from the fetched record so optimistic adds
-  // (accommodations / suggested goals) render immediately without mutating the
-  // server response. Re-seed whenever a fresh record loads.
-  const [accommodations, setAccommodations] = React.useState<IEPAccommodation[]>([]);
-  const [goals, setGoals] = React.useState<IEPGoalDetail[]>([]);
-  React.useEffect(() => {
-    if (r.status === "success" && r.data) {
-      setAccommodations(r.data.accommodations);
-      setGoals(r.data.goals);
-    }
-  }, [r.status, r.data]);
+  const [amendText, setAmendText] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
 
   // Every successful child-record read hits the append-only audit log (Phase E).
   React.useEffect(() => {
@@ -87,9 +81,44 @@ export function LivingIEP({
     );
   }
   const iep = r.data;
+  const statusKey = iep.status === "active" || iep.status === "draft" || iep.status === "archived" ? iep.status : "active";
+
+  const onExport = async () => {
+    const res = await api.exportIep(iep.learnerId);
+    if (res.status === "success" && res.data?.url) {
+      window.open(apiUrl(res.data.url), "_blank", "noopener");
+      toast(t("toast.exported"), { tone: "success" });
+    } else {
+      toast(t("toast.saveError"), { tone: "error" });
+    }
+  };
+
+  const onAmend = async () => {
+    const summary = amendText.trim();
+    if (!summary) return;
+    setBusy(true);
+    const res = await api.amendIep(iep.learnerId, summary);
+    setBusy(false);
+    if (res.status === "success") {
+      toast(t("toast.amendStarted"), { tone: "success" });
+      setAmending(false); setAmendText("");
+      r.reload();
+    } else {
+      toast(t("toast.saveError"), { tone: "error" });
+    }
+  };
+
+  const onPromote = async () => {
+    setBusy(true);
+    const res = await api.promoteIepToActive(iep.learnerId);
+    setBusy(false);
+    if (res.status === "success") { toast(t("toast.promoted"), { tone: "success" }); r.reload(); }
+    else toast(t("toast.saveError"), { tone: "error" });
+  };
 
   return (
     <ReadOnlyCtx.Provider value={readOnly}>
+    <ReloadCtx.Provider value={r.reload}>
     <div className="-mx-5 -my-7 min-h-screen bg-[#F7F8FB] sm:-mx-6 sm:-my-8">
       {/* ===== header ===== */}
       <header className="border-b border-[#ECECF3] bg-white">
@@ -102,7 +131,7 @@ export function LivingIEP({
             <div className="min-w-[200px] flex-1">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="font-heading text-2xl font-bold text-[#0F172A]">{iep.learnerName} · {t("iepSuffix")}</h1>
-                <span className="rounded-pill bg-[#F3EEFE] px-2.5 py-[3px] text-[11px] font-extrabold text-primary">{t("statusActive", { year: iep.schoolYear })}</span>
+                <span className={cn("rounded-pill px-2.5 py-[3px] text-[11px] font-extrabold", statusKey === "active" ? "bg-[#F3EEFE] text-primary" : statusKey === "draft" ? "bg-[#FEF7E6] text-[#B45309]" : "bg-[#F1F5F9] text-[#64748B]")}>{t(`statusBadge.${statusKey}`, { year: iep.schoolYear })}</span>
                 <span className="rounded-pill bg-[#FEF7E6] px-2.5 py-[3px] text-[11px] font-extrabold text-[#B45309]">{t("reviewBadge", { n: iep.reviewInDays })}</span>
                 {readOnly && <span className="inline-flex items-center gap-1 rounded-pill bg-[#F1F5F9] px-2.5 py-[3px] text-[11px] font-extrabold text-[#64748B]"><Lock className="size-3" aria-hidden /> {t("readOnly")}</span>}
               </div>
@@ -112,9 +141,14 @@ export function LivingIEP({
               <Link href={`/learners/${iep.learnerId}/progress`} className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#E2E8F0] bg-white px-4 py-2.5 text-[13px] font-extrabold text-[#475569] hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                 <TrendingUp className="size-[15px]" aria-hidden /> {t("progressLink")}
               </Link>
-              <button type="button" onClick={() => { void api.exportIep(iep.learnerId); toast(t("toast.exported"), { tone: "success" }); }} className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#E2E8F0] bg-white px-4 py-2.5 text-[13px] font-extrabold text-[#475569] hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+              <button type="button" onClick={() => void onExport()} className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#E2E8F0] bg-white px-4 py-2.5 text-[13px] font-extrabold text-[#475569] hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                 <Download className="size-[15px]" aria-hidden /> {t("exportPdf")}
               </button>
+              {!readOnly && statusKey === "draft" && (
+                <button type="button" disabled={busy} onClick={() => void onPromote()} className="inline-flex items-center gap-1.5 rounded-[11px] border-[1.5px] border-emerald-300 bg-emerald-50 px-4 py-2.5 text-[13px] font-extrabold text-emerald-700 hover:bg-emerald-100 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                  <CheckCircle2 className="size-[15px]" aria-hidden /> {t("promote")}
+                </button>
+              )}
               {!readOnly && (
                 <button type="button" onClick={() => setAmending(true)} className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-[18px] py-2.5 text-[13px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                   <PenLine className="size-[15px]" aria-hidden /> {t("amend")}
@@ -138,18 +172,19 @@ export function LivingIEP({
       <main className="mx-auto max-w-[1280px] px-7 pb-16 pt-6">
         <LivingBanner iep={iep} onDiscuss={() => setTab("meetings")} />
         {tab === "plaafp" && <PlaafpTab iep={iep} />}
-        {tab === "goals" && <GoalsTab iep={iep} goals={goals} onAddGoal={(g) => setGoals((prev) => [...prev, g])} />}
-        {tab === "accom" && <AccomTab iep={iep} accommodations={accommodations} onAddAccom={(a) => setAccommodations((prev) => [...prev, a])} />}
+        {tab === "goals" && <GoalsTab iep={iep} />}
+        {tab === "accom" && <AccomTab iep={iep} />}
         {tab === "services" && <ServicesTab iep={iep} />}
         {tab === "meetings" && <MeetingsTab iep={iep} />}
         {tab === "sign" && <SignTab iep={iep} />}
       </main>
 
       <Modal open={amending} onClose={() => setAmending(false)} title={t("amend")}
-        footer={<button type="button" onClick={() => { toast(t("toast.amendStarted"), { tone: "success" }); setAmending(false); }} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{t("amend")}</button>}>
-        <textarea rows={4} className="w-full resize-y rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+        footer={<button type="button" disabled={busy || !amendText.trim()} onClick={() => void onAmend()} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60">{t("amend")}</button>}>
+        <textarea rows={4} value={amendText} onChange={(e) => setAmendText(e.target.value)} placeholder={t("meetings.pwnBody")} className="w-full resize-y rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
       </Modal>
     </div>
+    </ReloadCtx.Provider>
     </ReadOnlyCtx.Provider>
   );
 }
@@ -159,21 +194,18 @@ function LivingBanner({ iep, onDiscuss }: { iep: LivingIEPData; onDiscuss: () =>
   const t = useTranslations("iep");
   const { toast } = useToast();
   const readOnly = useReadOnly();
+  const reload = useReload();
   const proposal = iep.proposal;
   const [agreed, setAgreed] = React.useState(proposal?.agreed ?? 0);
   const [done, setDone] = React.useState(proposal?.status === "agreed");
 
-  const onAgree = () => {
+  const onAgree = async () => {
     if (!proposal) return;
-    const next = agreed + 1;
-    if (next >= proposal.needed) {
-      setAgreed(proposal.needed);
-      setDone(true);
-      void api.agreeProposal(iep.learnerId, proposal.id);
-      void api.auditLog({ action: "agree_proposal", subjectId: iep.learnerId, resource: `iep/proposal/${proposal.id}` });
-    } else {
-      setAgreed(next);
-      void api.agreeProposal(iep.learnerId, proposal.id);
+    const res = await api.agreeProposal(iep.learnerId, proposal.id);
+    void api.auditLog({ action: "agree_proposal", subjectId: iep.learnerId, resource: `iep/proposal/${proposal.id}` });
+    if (res.status === "success" && res.data) {
+      setAgreed(res.data.agreed);
+      if (res.data.applied || res.data.status === "agreed" || res.data.agreed >= proposal.needed) { setDone(true); reload(); }
     }
   };
 
@@ -215,7 +247,7 @@ function LivingBanner({ iep, onDiscuss }: { iep: LivingIEPData; onDiscuss: () =>
           ) : (
             <div className="flex items-center gap-2">
               <span className="text-[11.5px] font-bold text-[#64748B]">{t("proposal.agreeCount", { n: agreed, m: proposal.needed })}</span>
-              <button type="button" onClick={onAgree} className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-primary px-4 py-2.5 text-[12.5px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+              <button type="button" onClick={() => void onAgree()} className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-primary px-4 py-2.5 text-[12.5px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                 <Check className="size-3.5" strokeWidth={2.6} aria-hidden /> {t("proposal.agree")}
               </button>
               <button type="button" onClick={() => { onDiscuss(); toast(t("tabs.meetings")); }} className="rounded-[10px] border border-[#E2E8F0] bg-white px-[15px] py-2.5 text-[12.5px] font-extrabold text-[#475569] hover:bg-[#F8FAFC]">{t("proposal.discuss")}</button>
@@ -238,7 +270,21 @@ function LivingBanner({ iep, onDiscuss }: { iep: LivingIEPData; onDiscuss: () =>
 function PlaafpTab({ iep }: { iep: LivingIEPData }) {
   const t = useTranslations("iep");
   const { toast } = useToast();
+  const reload = useReload();
   const [editing, setEditing] = React.useState<IEPPlaafpArea | null>(null);
+  const [text, setText] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+
+  const openEdit = (p: IEPPlaafpArea) => { setEditing(p); setText(p.text); };
+  const onSave = async () => {
+    if (!editing || !text.trim()) return;
+    setBusy(true);
+    const res = await api.editIepPlaafp(iep.learnerId, editing.id, text);
+    setBusy(false);
+    if (res.status === "success") { toast(t("toast.plaafpSaved"), { tone: "success" }); setEditing(null); reload(); }
+    else toast(t("toast.saveError"), { tone: "error" });
+  };
+
   return (
     <div className="grid items-start gap-[18px] lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="flex flex-col gap-3.5">
@@ -246,7 +292,7 @@ function PlaafpTab({ iep }: { iep: LivingIEPData }) {
           <ShieldCheck className="mt-0.5 size-5 shrink-0 text-[#4F46E5]" aria-hidden />
           <p className="text-[13px] leading-relaxed text-[#3730A3]">{t("plaafp.banner")}</p>
         </div>
-        {iep.plaafp.map((p) => <PlaafpCard key={p.id} p={p} onEdit={() => setEditing(p)} />)}
+        {iep.plaafp.map((p) => <PlaafpCard key={p.id} p={p} onEdit={() => openEdit(p)} />)}
       </div>
       <div className="flex flex-col gap-3.5 lg:sticky lg:top-[150px]">
         <Card>
@@ -267,11 +313,11 @@ function PlaafpTab({ iep }: { iep: LivingIEPData }) {
       </div>
 
       <Modal open={editing !== null} onClose={() => setEditing(null)} title={t("plaafp.edit")}
-        footer={<button type="button" onClick={() => { toast(t("plaafp.edit"), { tone: "success" }); setEditing(null); }} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{t("plaafp.edit")}</button>}>
+        footer={<button type="button" disabled={busy || !text.trim()} onClick={() => void onSave()} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60">{t("plaafp.edit")}</button>}>
         {editing && (
           <div className="flex flex-col gap-2">
             <div className="font-heading text-[15px] font-bold text-ink">{editing.area}</div>
-            <textarea rows={4} defaultValue={editing.text} className="w-full resize-y rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+            <textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} className="w-full resize-y rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
           </div>
         )}
       </Modal>
@@ -303,39 +349,25 @@ function PlaafpCard({ p, onEdit }: { p: IEPPlaafpArea; onEdit: () => void }) {
 }
 
 /* ============================ tab: GOALS + bank drawer ============================ */
-function GoalsTab({
-  iep,
-  goals,
-  onAddGoal,
-}: {
-  iep: LivingIEPData;
-  goals: IEPGoalDetail[];
-  onAddGoal: (g: IEPGoalDetail) => void;
-}) {
+function GoalsTab({ iep }: { iep: LivingIEPData }) {
   const t = useTranslations("iep");
   const { toast } = useToast();
   const readOnly = useReadOnly();
+  const reload = useReload();
   const [bankOpen, setBankOpen] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
 
-  const addSuggested = () => {
+  const addSuggested = async () => {
     const first = iep.learnerName.split(" ")[0];
-    const g: IEPGoalDetail = {
-      id: `suggested-${Date.now()}`,
+    setBusy(true);
+    const res = await api.addIepGoal(iep.learnerId, {
       domain: t("banner.title"),
       standard: "AIVO",
-      status: "Draft",
-      statusKind: "monitor",
       text: `Given targeted support, ${first} will make measurable progress toward this AIVO-suggested goal, demonstrating mastery across 3 of 4 consecutive probes.`,
-      pct: 0,
-      baseline: "—",
-      target: "—",
-      measure: "—",
-      probes: "—",
-      objectives: 0,
-    };
-    onAddGoal(g);
-    void api.auditLog({ action: "add_goal", subjectId: iep.learnerId, resource: `iep/goal/${g.id}` });
-    toast(t("toast.goalAdded"), { tone: "success" });
+    });
+    setBusy(false);
+    if (res.status === "success") { toast(t("toast.goalAdded"), { tone: "success" }); reload(); }
+    else toast(t("toast.saveError"), { tone: "error" });
   };
 
   return (
@@ -344,8 +376,8 @@ function GoalsTab({
         <div className="font-heading text-lg font-bold text-[#0F172A]">{t("goals.title")}</div>
         {!readOnly && (
           <div className="flex flex-wrap gap-2.5">
-            <button type="button" onClick={addSuggested} className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-              <Brain className="size-[15px]" aria-hidden /> Add suggested goal
+            <button type="button" disabled={busy} onClick={() => void addSuggested()} className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+              <Brain className="size-[15px]" aria-hidden /> {t("goals.addSuggested")}
             </button>
             <button type="button" onClick={() => setBankOpen(true)} className="inline-flex items-center gap-1.5 rounded-[11px] border-[1.5px] border-[#DDD6FE] bg-white px-4 py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
               <Plus className="size-[15px]" aria-hidden /> {t("goals.addFromBank")}
@@ -354,21 +386,35 @@ function GoalsTab({
         )}
       </div>
       <div className="flex flex-col gap-3">
-        {goals.map((g) => <GoalCard key={g.id} g={g} />)}
+        {iep.goals.map((g) => <GoalCard key={g.id} g={g} learnerId={iep.learnerId} />)}
       </div>
-      {bankOpen && <GoalBankDrawer onClose={() => setBankOpen(false)} />}
+      {bankOpen && <GoalBankDrawer learnerId={iep.learnerId} onClose={() => setBankOpen(false)} onAdded={reload} />}
     </>
   );
 }
-function GoalCard({ g }: { g: IEPGoalDetail }) {
+function GoalCard({ g, learnerId }: { g: IEPGoalDetail; learnerId: string }) {
   const t = useTranslations("iep");
   const { toast } = useToast();
   const readOnly = useReadOnly();
+  const reload = useReload();
   const tint = GOAL_TINT[g.statusKind];
   const [logging, setLogging] = React.useState(false);
   const [viewingObj, setViewingObj] = React.useState(false);
   const [reporting, setReporting] = React.useState(false);
   const [score, setScore] = React.useState("");
+  const [note, setNote] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+
+  const onLog = async () => {
+    const value = Number(score);
+    if (score.trim() === "" || Number.isNaN(value)) return;
+    setBusy(true);
+    const res = await api.logIepGoalProgress(learnerId, g.id, value, note);
+    setBusy(false);
+    if (res.status === "success") { toast(t("toast.logged"), { tone: "success" }); setLogging(false); setScore(""); setNote(""); reload(); }
+    else toast(t("toast.saveError"), { tone: "error" });
+  };
+
   return (
     <div className="rounded-[16px] border border-[#EEF0F4] bg-white p-5 shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
       <div className="mb-3 flex items-start justify-between gap-3">
@@ -402,8 +448,11 @@ function GoalCard({ g }: { g: IEPGoalDetail }) {
         </div>
       )}
       <Modal open={logging} onClose={() => setLogging(false)} title={t("goals.logProgress")}
-        footer={<button type="button" onClick={() => { toast(t("toast.logged"), { tone: "success" }); setLogging(false); }} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{t("goals.logProgress")}</button>}>
-        <label className="block"><span className="mb-1 block text-xs font-bold text-muted-faint">{t("goals.measure")}</span><input type="number" value={score} onChange={(e) => setScore(e.target.value)} className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" /></label>
+        footer={<button type="button" disabled={busy || score.trim() === ""} onClick={() => void onLog()} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60">{t("goals.logProgress")}</button>}>
+        <div className="flex flex-col gap-3">
+          <label className="block"><span className="mb-1 block text-xs font-bold text-muted-faint">{t("goals.measure")}</span><input type="number" min={0} max={100} value={score} onChange={(e) => setScore(e.target.value)} className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" /></label>
+          <label className="block"><span className="mb-1 block text-xs font-bold text-muted-faint">{t("goals.logNote")}</span><input type="text" value={note} onChange={(e) => setNote(e.target.value)} className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" /></label>
+        </div>
       </Modal>
       <Modal open={viewingObj} onClose={() => setViewingObj(false)} title={t("goals.viewObjectives", { n: g.objectives })}>
         <div className="text-[13.5px] leading-relaxed text-ink">{g.text}</div>
@@ -418,13 +467,24 @@ function GoalCard({ g }: { g: IEPGoalDetail }) {
     </div>
   );
 }
-function GoalBankDrawer({ onClose }: { onClose: () => void }) {
+function GoalBankDrawer({ learnerId, onClose, onAdded }: { learnerId: string; onClose: () => void; onAdded: () => void }) {
   const t = useTranslations("iep");
   const tc = useTranslations("common");
   const { toast } = useToast();
   const bank = useResult(() => api.listGoalBank(), []);
   const [added, setAdded] = React.useState<Set<string>>(new Set());
-  const add = (b: GoalBankItem) => { setAdded((s) => new Set(s).add(b.id)); void api.auditLog({ action: "add_goal", subjectId: "", resource: `goalbank/${b.id}` }); toast(t("toast.goalAdded"), { tone: "success" }); };
+  const [busyId, setBusyId] = React.useState<string | null>(null);
+  const add = async (b: GoalBankItem) => {
+    setBusyId(b.id);
+    const res = await api.addIepGoal(learnerId, { domain: b.domain, standard: b.standard, text: b.text, goalBankId: b.id });
+    setBusyId(null);
+    if (res.status === "success") {
+      setAdded((prev) => new Set(prev).add(b.id));
+      void api.auditLog({ action: "add_goal", subjectId: learnerId, resource: `goalbank/${b.id}` });
+      toast(t("toast.goalAdded"), { tone: "success" });
+      onAdded();
+    } else toast(t("toast.saveError"), { tone: "error" });
+  };
   return (
     <>
       <button type="button" aria-label={t("goals.close")} onClick={onClose} className="fixed inset-0 z-50 bg-[#0F172A]/40" />
@@ -450,7 +510,7 @@ function GoalBankDrawer({ onClose }: { onClose: () => void }) {
                     <span className="rounded-[6px] bg-[#E6F7F4] px-2 py-0.5 text-[10.5px] font-extrabold text-[#0D7E72]">{b.standard}</span>
                   </div>
                   <div className="mb-2.5 text-[13px] leading-relaxed text-[#1E293B]">{b.text}</div>
-                  <button type="button" disabled={added.has(b.id)} onClick={() => add(b)} className={cn("rounded-[9px] px-3.5 py-1.5 text-xs font-extrabold text-white", added.has(b.id) ? "bg-emerald-500" : "bg-primary hover:bg-primary-dark")}>
+                  <button type="button" disabled={added.has(b.id) || busyId === b.id} onClick={() => void add(b)} className={cn("rounded-[9px] px-3.5 py-1.5 text-xs font-extrabold text-white disabled:opacity-70", added.has(b.id) ? "bg-emerald-500" : "bg-primary hover:bg-primary-dark")}>
                     {added.has(b.id) ? t("goals.added") : t("goals.addToIep")}
                   </button>
                 </div>
@@ -464,27 +524,22 @@ function GoalBankDrawer({ onClose }: { onClose: () => void }) {
 }
 
 /* ============================ tab: ACCOMMODATIONS ============================ */
-function AccomTab({
-  iep,
-  accommodations,
-  onAddAccom,
-}: {
-  iep: LivingIEPData;
-  accommodations: IEPAccommodation[];
-  onAddAccom: (a: IEPAccommodation) => void;
-}) {
+function AccomTab({ iep }: { iep: LivingIEPData }) {
   const t = useTranslations("iep");
   const { toast } = useToast();
   const readOnly = useReadOnly();
+  const reload = useReload();
   const [name, setName] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
 
-  const add = () => {
+  const add = async () => {
     const value = name.trim();
     if (!value) return;
-    onAddAccom({ id: `accom-${Date.now()}`, name: value, detail: "Added by teacher · pushed live to the Brain Clone", enabled: true });
-    void api.auditLog({ action: "add_accommodation", subjectId: iep.learnerId, resource: `iep/accommodation/${value}` });
-    setName("");
-    toast("Accommodation added", { tone: "success" });
+    setBusy(true);
+    const res = await api.addIepAccommodation(iep.learnerId, { name: value, detail: t("accom.addDetail") });
+    setBusy(false);
+    if (res.status === "success") { setName(""); toast(t("toast.accomAdded"), { tone: "success" }); reload(); }
+    else toast(t("toast.saveError"), { tone: "error" });
   };
 
   return (
@@ -492,20 +547,20 @@ function AccomTab({
       <Card>
         <CardTitle>{t("accom.title")}</CardTitle>
         <p className="-mt-2 mb-3.5 text-[12.5px] text-[#94A3B8]">{t("accom.subtitle", { name: iep.learnerName.split(" ")[0] })}</p>
-        <div>{accommodations.map((a) => <AccomRow key={a.id} a={a} />)}</div>
+        <div>{iep.accommodations.map((a) => <AccomRow key={a.id} a={a} learnerId={iep.learnerId} />)}</div>
         {!readOnly && (
           <div className="mt-3.5 flex gap-2">
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter") add(); }}
-              placeholder="Add an accommodation…"
-              aria-label="Add accommodation"
+              onKeyDown={(e) => { if (e.key === "Enter") void add(); }}
+              placeholder={t("accom.placeholder")}
+              aria-label={t("accom.add")}
               className="h-[42px] flex-1 rounded-[11px] border-[1.5px] border-[#E2E8F0] bg-white px-3.5 text-[13.5px] text-[#1E293B] outline-none placeholder:text-[#94A3B8] focus:border-primary focus:ring-4 focus:ring-primary/15"
             />
-            <button type="button" onClick={add} disabled={!name.trim()} className="inline-flex shrink-0 items-center gap-1.5 rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-              <Plus className="size-[15px]" aria-hidden /> Add accommodation
+            <button type="button" onClick={() => void add()} disabled={!name.trim() || busy} className="inline-flex shrink-0 items-center gap-1.5 rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+              <Plus className="size-[15px]" aria-hidden /> {t("accom.add")}
             </button>
           </div>
         )}
@@ -532,11 +587,25 @@ function AccomTab({
     </div>
   );
 }
-function AccomRow({ a }: { a: IEPAccommodation }) {
+function AccomRow({ a, learnerId }: { a: IEPAccommodation; learnerId: string }) {
   const t = useTranslations("iep");
   const { toast } = useToast();
   const readOnly = useReadOnly();
+  const reload = useReload();
   const [on, setOn] = React.useState(a.enabled);
+  const [busy, setBusy] = React.useState(false);
+  React.useEffect(() => { setOn(a.enabled); }, [a.enabled]);
+
+  const toggle = async () => {
+    const next = !on;
+    setOn(next); // optimistic
+    setBusy(true);
+    const res = await api.toggleIepAccommodation(learnerId, a.id, next);
+    setBusy(false);
+    if (res.status === "success") { toast(t("toast.accomToggled"), { tone: "success" }); reload(); }
+    else { setOn(!next); toast(t("toast.saveError"), { tone: "error" }); }
+  };
+
   return (
     <div className="flex items-center gap-3 border-b border-[#F4F5F8] py-2.5 last:border-0">
       <span className="grid size-[34px] shrink-0 place-items-center rounded-[9px] bg-[#F3EEFE] text-primary"><Check className="size-4" strokeWidth={2.4} aria-hidden /></span>
@@ -547,8 +616,8 @@ function AccomRow({ a }: { a: IEPAccommodation }) {
       {readOnly ? (
         <span className={cn("rounded-pill px-2.5 py-0.5 text-[10.5px] font-extrabold", on ? "bg-[#ECFDF5] text-emerald-700" : "bg-[#F1F5F9] text-[#64748B]")}>{on ? t("on") : t("off")}</span>
       ) : (
-        <button type="button" role="switch" aria-checked={on} aria-label={a.name} onClick={() => { setOn(!on); toast(a.name); }}
-          className={cn("relative h-6 w-[42px] shrink-0 rounded-pill transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2", on ? "bg-primary" : "bg-[#CBD5E1]")}>
+        <button type="button" role="switch" aria-checked={on} aria-label={a.name} disabled={busy} onClick={() => void toggle()}
+          className={cn("relative h-6 w-[42px] shrink-0 rounded-pill transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60", on ? "bg-primary" : "bg-[#CBD5E1]")}>
           <span className={cn("absolute top-0.5 size-5 rounded-full bg-white transition-all", on ? "right-0.5" : "left-0.5")} />
         </button>
       )}
@@ -595,7 +664,27 @@ function MeetingsTab({ iep }: { iep: LivingIEPData }) {
   const t = useTranslations("iep");
   const { toast } = useToast();
   const readOnly = useReadOnly();
+  const reload = useReload();
   const [scheduling, setScheduling] = React.useState(false);
+  const [title, setTitle] = React.useState("");
+  const [date, setDate] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+
+  const onSchedule = async () => {
+    if (!title.trim() || !date) return;
+    setBusy(true);
+    const res = await api.scheduleIepMeeting(iep.learnerId, { title: title.trim(), scheduledFor: new Date(date).toISOString() });
+    setBusy(false);
+    if (res.status === "success") { toast(t("toast.scheduled"), { tone: "success" }); setScheduling(false); setTitle(""); setDate(""); reload(); }
+    else toast(t("toast.saveError"), { tone: "error" });
+  };
+
+  const onPwn = async () => {
+    const res = await api.generatePwn(iep.learnerId);
+    if (res.status === "success") { toast(t("toast.pwnGenerated"), { tone: "success" }); reload(); }
+    else toast(t("toast.saveError"), { tone: "error" });
+  };
+
   return (
     <div className="grid items-start gap-[18px] lg:grid-cols-[minmax(0,1fr)_320px]">
       <Card>
@@ -622,7 +711,7 @@ function MeetingsTab({ iep }: { iep: LivingIEPData }) {
           <Card>
             <CardTitle>{t("meetings.pwnTitle")}</CardTitle>
             <p className="-mt-1.5 mb-3 text-[12.5px] leading-relaxed text-[#64748B]">{t("meetings.pwnBody")}</p>
-            <button type="button" onClick={() => { void api.generatePwn(iep.learnerId); toast(t("toast.pwnGenerated"), { tone: "success" }); }} className="w-full rounded-[10px] border border-[#DDD6FE] bg-white py-2.5 text-[12.5px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("meetings.pwnCta")}</button>
+            <button type="button" onClick={() => void onPwn()} className="w-full rounded-[10px] border border-[#DDD6FE] bg-white py-2.5 text-[12.5px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("meetings.pwnCta")}</button>
           </Card>
         )}
         <Card>
@@ -636,10 +725,10 @@ function MeetingsTab({ iep }: { iep: LivingIEPData }) {
       </div>
 
       <Modal open={scheduling} onClose={() => setScheduling(false)} title={t("meetings.schedule")}
-        footer={<button type="button" onClick={() => { toast(t("toast.scheduled"), { tone: "success" }); setScheduling(false); }} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple">{t("meetings.schedule")}</button>}>
+        footer={<button type="button" disabled={busy || !title.trim() || !date} onClick={() => void onSchedule()} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60">{t("meetings.schedule")}</button>}>
         <div className="flex flex-col gap-3">
-          <input className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
-          <input type="date" className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("meetings.title")} className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
         </div>
       </Modal>
     </div>
@@ -668,7 +757,7 @@ function SignTab({ iep }: { iep: LivingIEPData }) {
           <span className="rounded-pill bg-[#FEF7E6] px-2.5 py-1 text-[11px] font-extrabold text-[#B45309]">{t("sign.count", { signed: signedCount, total: iep.signers.length })}</span>
         </div>
         <p className="mb-4 text-[13px] text-[#94A3B8]">{t("sign.body")}</p>
-        {iep.signers.map((s) => <SignerRow key={s.id} s={s} iepId={iep.learnerId} />)}
+        {iep.signers.map((s) => <SignerRow key={s.id} s={s} learnerId={iep.learnerId} />)}
       </Card>
       <div className="flex items-center gap-3 rounded-[14px] border border-[#DBEAFE] bg-[#EFF6FF] px-[18px] py-[15px]">
         <Lock className="size-5 shrink-0 text-[#2563EB]" aria-hidden />
@@ -677,11 +766,24 @@ function SignTab({ iep }: { iep: LivingIEPData }) {
     </div>
   );
 }
-function SignerRow({ s, iepId }: { s: IEPSigner; iepId: string }) {
+function SignerRow({ s, learnerId }: { s: IEPSigner; learnerId: string }) {
   const t = useTranslations("iep");
   const { toast } = useToast();
   const readOnly = useReadOnly();
-  const [requested, setRequested] = React.useState(false);
+  const reload = useReload();
+  const [signing, setSigning] = React.useState(false);
+  const [typedName, setTypedName] = React.useState(s.name);
+  const [busy, setBusy] = React.useState(false);
+
+  const onSign = async () => {
+    if (!typedName.trim()) return;
+    setBusy(true);
+    const res = await api.captureIepSignature(learnerId, s.id, typedName.trim(), t("sign.consent"));
+    setBusy(false);
+    if (res.status === "success") { toast(t("toast.sigRequested"), { tone: "success" }); setSigning(false); reload(); }
+    else toast(t("toast.saveError"), { tone: "error" });
+  };
+
   return (
     <div className="mb-2.5 flex items-center gap-3.5 rounded-[13px] border border-[#F1F5F9] px-4 py-3.5">
       <span className="grid size-10 shrink-0 place-items-center rounded-full text-[13px] font-extrabold text-white" style={{ background: s.avatarColor }}>{s.initials}</span>
@@ -697,11 +799,19 @@ function SignerRow({ s, iepId }: { s: IEPSigner; iepId: string }) {
       ) : readOnly ? (
         <span className="rounded-pill bg-[#FEF7E6] px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#B45309]">{t("sign.pending")}</span>
       ) : (
-        <button type="button" disabled={requested} onClick={() => { setRequested(true); void api.requestSignature(iepId, s.id); toast(t("toast.sigRequested"), { tone: "success" }); }}
-          className={cn("rounded-[9px] px-4 py-2 text-[12.5px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2", requested ? "bg-emerald-500" : "bg-primary hover:bg-primary-dark")}>
-          {requested ? t("sign.requested") : t("sign.request")}
+        <button type="button" onClick={() => setSigning(true)}
+          className="rounded-[9px] bg-primary px-4 py-2 text-[12.5px] font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          {t("sign.request")}
         </button>
       )}
+      <Modal open={signing} onClose={() => setSigning(false)} title={t("sign.captureTitle")}
+        footer={<button type="button" disabled={busy || !typedName.trim()} onClick={() => void onSign()} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60">{t("sign.sign")}</button>}>
+        <div className="flex flex-col gap-3">
+          <p className="text-[13px] leading-relaxed text-muted">{t("sign.captureBody")}</p>
+          <input value={typedName} onChange={(e) => setTypedName(e.target.value)} placeholder={t("sign.typedNamePlaceholder")} aria-label={t("sign.typedNamePlaceholder")} className="w-full rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+          <p className="text-[12px] leading-relaxed text-muted-faint">{t("sign.consent")}</p>
+        </div>
+      </Modal>
     </div>
   );
 }

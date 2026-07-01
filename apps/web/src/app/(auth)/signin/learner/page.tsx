@@ -2,19 +2,29 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
+import { getDb } from "@/server/db/client";
+import { resolveDeviceProfiles } from "@/app/api/auth/learner-profiles/route";
 import { AuthShell, AuthAside } from "@/components/auth/AuthShell";
 import { AuthAdultLearnerToggle } from "@/components/auth/AuthAdultLearnerToggle";
 import { LearnerProfileForm, type LearnerProfileSummary } from "@/components/auth/LearnerProfileForm";
+
+export const dynamic = "force-dynamic";
 
 export default async function LearnerSigninPage() {
   const user = await getCurrentUser();
   if (user) redirect(roleHome(user.role));
 
   const t = await getTranslations("auth.profile");
-  // Per-device profile registry is wired to the real backend in Phase 3
-  // (identity-svc /api/auth/learner-profiles). Until then the chooser starts
-  // empty and the parent must use "Add profile" to create one.
-  const profiles: readonly LearnerProfileSummary[] = [];
+  // Real per-device learner-profile registry (F-07): the httpOnly device cookie remembers which
+  // PIN-enabled learners were set up on this device; resolve them against the live `learners` table so
+  // a returning learner can pick their tile. Adding happens at the end of onboarding's Create-PIN step.
+  const db = await getDb();
+  const { profiles: resolved } = await resolveDeviceProfiles(db);
+  const profiles: readonly LearnerProfileSummary[] = resolved.map((p) => ({
+    id: p.id,
+    name: p.name,
+    initials: p.initials,
+  }));
 
   return (
     <AuthShell aside={<AuthAside heading={t("encourage")} body={t("encourageBody")} />}>

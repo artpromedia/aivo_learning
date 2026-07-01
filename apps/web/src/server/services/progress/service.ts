@@ -87,6 +87,70 @@ function buildTrace(row: s.DecisionTraceRow | undefined): DecisionTrace {
   };
 }
 
+/** Default CBM instrument metadata for a runtime-created series (real defaults, not placeholders). */
+const DEFAULT_SERIES = {
+  cadence: "Weekly",
+  decisionRule: "4-point",
+  instrument: "CBM probe",
+  reliability: "",
+  normSource: "",
+} as const;
+
+/**
+ * Find-or-create the learner's CBM monitoring series for a subject (F-08). New learners have no series
+ * until one is created; without this, getLearnerProgress returns null forever and recordProbe throws
+ * series_not_found. This is the single upsert point — called on baseline finalize and on first probe —
+ * so a real, learner-specific series exists and progress surfaces. Idempotent per learner+subject.
+ */
+export async function ensureCbmSeries(
+  db: Db,
+  actor: Actor,
+  learnerId: string,
+  opts: { subject?: string; baseline?: number; goal?: number; goalId?: string; chartTitle?: string } = {},
+): Promise<s.CbmSeries> {
+  const subject = (opts.subject ?? "General").trim() || "General";
+  // Match on learner+subject so repeat calls (baseline re-finalize, later probes) reuse the series.
+  const [existing] = await db
+    .select()
+    .from(s.cbmSeries)
+    .where(and(eq(s.cbmSeries.tenantId, actor.tenantId), eq(s.cbmSeries.learnerId, learnerId), eq(s.cbmSeries.subject, subject)))
+    .limit(1);
+  if (existing) {
+    // Backfill baseline/goal if the series was created empty and we now have real values.
+    if ((existing.goal === 0 && (opts.goal ?? 0) > 0) || (existing.baseline === 0 && (opts.baseline ?? 0) > 0)) {
+      const [updated] = await db
+        .update(s.cbmSeries)
+        .set({
+          baseline: opts.baseline ?? existing.baseline,
+          goal: opts.goal ?? existing.goal,
+          ...(opts.goalId ? { goalId: opts.goalId } : {}),
+        })
+        .where(eq(s.cbmSeries.id, existing.id))
+        .returning();
+      return updated;
+    }
+    return existing;
+  }
+  const [created] = await db
+    .insert(s.cbmSeries)
+    .values({
+      tenantId: actor.tenantId,
+      learnerId,
+      goalId: opts.goalId ?? "",
+      subject,
+      instrument: DEFAULT_SERIES.instrument,
+      cadence: DEFAULT_SERIES.cadence,
+      decisionRule: DEFAULT_SERIES.decisionRule,
+      reliability: DEFAULT_SERIES.reliability,
+      normSource: DEFAULT_SERIES.normSource,
+      baseline: opts.baseline ?? 0,
+      goal: opts.goal ?? 0,
+      chartTitle: opts.chartTitle ?? `${subject} CBM probe chart`,
+    })
+    .returning();
+  return created;
+}
+
 export async function getLearnerProgress(db: Db, actor: Actor, learnerId: string): Promise<LearnerProgress | null> {
   if (!(await assertCanReadLearner(db, actor, learnerId))) return null;
   const [learner] = await db.select().from(s.learners).where(and(eq(s.learners.tenantId, actor.tenantId), eq(s.learners.id, learnerId)));
@@ -129,15 +193,21 @@ export async function getLearnerProgress(db: Db, actor: Actor, learnerId: string
  * Record a CBM probe and publish PROBE_RECORDED — the live edge that drives the 4-point rule and,
  * via the event spine, the Living-IEP dynamic-update engine. Staff-only (progress:write).
  */
-export async function recordProbe(db: Db, actor: Actor, learnerId: string, input: { seriesId: string; score: number; task?: string }): Promise<{ week: number; score: number }> {
-  const [series] = await db.select().from(s.cbmSeries).where(and(eq(s.cbmSeries.tenantId, actor.tenantId), eq(s.cbmSeries.id, input.seriesId)));
-  if (!series) throw new Error("series_not_found");
+export async function recordProbe(db: Db, actor: Actor, learnerId: string, input: { seriesId?: string; subject?: string; score: number; task?: string }): Promise<{ week: number; score: number; seriesId: string }> {
+  // Resolve the target series. A brand-new learner has none, so recordProbe self-heals by creating one
+  // (F-08) — either the caller passes a `subject` to open the right series, or we default. This keeps
+  // the live edge working from a learner's very first probe instead of throwing series_not_found.
+  let series: s.CbmSeries | undefined;
+  if (input.seriesId) {
+    [series] = await db.select().from(s.cbmSeries).where(and(eq(s.cbmSeries.tenantId, actor.tenantId), eq(s.cbmSeries.id, input.seriesId)));
+  }
+  if (!series) series = await ensureCbmSeries(db, actor, learnerId, { subject: input.subject });
   const existing = await db.select().from(s.cbmProbes).where(eq(s.cbmProbes.seriesId, series.id));
   const week = existing.length + 1;
   await db.insert(s.cbmProbes).values({ tenantId: actor.tenantId, seriesId: series.id, week, score: input.score, task: input.task ?? "CBM probe" });
   await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "record_probe", resource: `progress/${series.id}`, subjectId: learnerId });
   await publish(db, { type: EVENTS.PROBE_RECORDED, tenantId: actor.tenantId, subjectId: learnerId, source: "progress", payload: { learnerId, seriesId: series.id, subject: series.subject, score: input.score, week } });
-  return { week, score: input.score };
+  return { week, score: input.score, seriesId: series.id };
 }
 
 /** Educator flag on a decision trace (human-in-the-loop transparency). */

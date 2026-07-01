@@ -13,7 +13,7 @@ import {
 const PATH = "/pricing";
 const TIER_ICONS = [Home, Users, Building2];
 
-interface Tier { name: string; for: string; price: string; per: string; features: string[]; cta: string; featured: boolean }
+interface Tier { name: string; for: string; price: string; per: string; features: string[]; cta: string; featured: boolean; contact?: boolean }
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("marketing.pricing.meta");
@@ -79,7 +79,9 @@ export default async function PricingPage() {
           <div className="grid items-start gap-[22px] md:grid-cols-3">
             {tiers.map((tier, i) => {
               const Icon = TIER_ICONS[i] ?? TIER_ICONS[0];
-              const href = tier.price === "Custom" ? "/contact" : "/signup";
+              // Branch on a stable, locale-independent flag (not the translated price
+              // string) so non-English locales route the enterprise tier to /contact too.
+              const href = tier.contact ? "/contact" : "/signup";
               return (
                 <div key={tier.name} className={`relative flex flex-col rounded-[24px] bg-white p-8 ${tier.featured ? "border-2 border-primary shadow-[0_22px_50px_-18px_rgba(124,58,237,0.4)] md:-mt-3 md:mb-3" : "border border-[#EFEAF8] shadow-card"}`}>
                   {tier.featured && (

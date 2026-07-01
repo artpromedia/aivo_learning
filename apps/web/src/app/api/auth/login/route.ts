@@ -6,9 +6,23 @@
 import { NextResponse } from "next/server";
 import { loginWithIdentity } from "@/lib/auth/identity";
 import { writeSession } from "@/lib/auth/session";
+import { peekRateLimit, hitRateLimit, clearRateLimit } from "@/server/core/ratelimit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+// BFF-layer brute-force guard (F-28). Defense-in-depth in front of identity-svc:
+// cap login attempts per IP+email window so credential-stuffing is throttled at
+// the edge of this app, not only at the identity service. The window resets on a
+// successful login so a legitimate user isn't penalised by earlier fat-fingers.
+const LOGIN_MAX_ATTEMPTS = Number(process.env.LOGIN_RATE_LIMIT_MAX ?? 10);
+const LOGIN_WINDOW_MS = Number(process.env.LOGIN_RATE_LIMIT_WINDOW_MS ?? 5 * 60_000);
+
+function clientIp(req: Request): string {
+  const fwd = req.headers.get("x-forwarded-for");
+  if (fwd) return fwd.split(",")[0]?.trim() || "unknown";
+  return req.headers.get("x-real-ip") || "unknown";
+}
 
 export async function POST(req: Request) {
   const baseUrl = process.env.IDENTITY_SVC_URL;
@@ -25,13 +39,27 @@ export async function POST(req: Request) {
       { status: 400 },
     );
   }
+
+  // Rate-limit BEFORE hitting identity-svc, keyed by IP + email so neither a
+  // single IP nor a single account can be hammered. `peek` gates without
+  // consuming budget; a real attempt below consumes one on failure.
+  const rlKey = `login:${clientIp(req)}:${email.toLowerCase()}`;
+  if (peekRateLimit(rlKey, LOGIN_MAX_ATTEMPTS).remaining <= 0) {
+    return NextResponse.json(
+      { status: "error", error: { code: "RATE_LIMITED", message: "Too many login attempts — try again later", ref: "AIVO-AUTH-429" } },
+      { status: 429 },
+    );
+  }
+
   const result = await loginWithIdentity(baseUrl, email, password);
   if (!result.ok) {
+    hitRateLimit(rlKey, LOGIN_MAX_ATTEMPTS, LOGIN_WINDOW_MS);
     return NextResponse.json(
       { status: "error", error: { code: "LOGIN_FAILED", message: result.error, ref: "AIVO-AUTH" } },
       { status: result.status },
     );
   }
+  clearRateLimit(rlKey); // successful login clears accumulated failures
   await writeSession({
     userId: result.userId,
     role: result.role,

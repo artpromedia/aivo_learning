@@ -67,12 +67,20 @@
           "cameraPermission": "AIVO uses the camera so you can snap a photo of your homework."
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/adaptive-icon.png",
+          "color": "#7C3AED"
+        }
+      ]
     ],
     "extra": {
       "eas": {
         "projectId": "6e49f707-4aec-471a-ad49-9039f277963f"
-      }
+      },
+      "apiUrl": "https://app.aivolearning.com"
     }
   }
 }

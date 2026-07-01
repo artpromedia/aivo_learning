@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { SESSION } from "@/lib/env";
 import { validatePlatformClaims, type PlatformSession } from "./claims";
 import { actorFromSession, can, Permission, type PlatformActor } from "./rbac";
+import { sealPlatformSession, openPlatformSession } from "./cookie-crypto";
 
 /**
  * Isolated platform session (§10). The cookie is:
@@ -28,7 +29,12 @@ const claimPolicy = { audience: SESSION.audience, issuer: SESSION.issuer };
 
 export async function writePlatformSession(data: PlatformSession): Promise<void> {
   const store = await cookies();
-  store.set(SESSION.cookieName, Buffer.from(JSON.stringify(data)).toString("base64"), {
+  // Signed (HS256 JWS via cookie-crypto) so the platform cookie is tamper-evident:
+  // readPlatformSession rejects any forged/tampered value BEFORE validatePlatformClaims
+  // ever sees it, so a hand-crafted cookie with the right shape can't become a
+  // platform session (F-27).
+  const sealed = await sealPlatformSession(data);
+  store.set(SESSION.cookieName, sealed, {
     httpOnly: true,
     secure: true,
     sameSite: "strict", // tighter than the customer app's "lax": no cross-site sends at all
@@ -44,17 +50,15 @@ export async function clearPlatformSession(): Promise<void> {
   store.delete(SESSION.impersonatorCookieName);
 }
 
-/** Decode the raw cookie. Returns null on any malformed input (fail closed). */
+/**
+ * Verify + decode the signed cookie. Returns null on any malformed/forged/tampered
+ * input (fail closed) — the JWS signature is checked before the payload is trusted,
+ * so this is the authenticity gate that validatePlatformClaims relied on (F-27).
+ */
 export async function readPlatformSession(): Promise<PlatformSession | null> {
   const store = await cookies();
   const raw = store.get(SESSION.cookieName)?.value;
-  if (!raw) return null;
-  try {
-    const parsed = JSON.parse(Buffer.from(raw, "base64").toString("utf8")) as PlatformSession;
-    return parsed;
-  } catch {
-    return null;
-  }
+  return openPlatformSession<PlatformSession>(raw);
 }
 
 /** A fully validated platform user, or null when the session is absent/invalid. */

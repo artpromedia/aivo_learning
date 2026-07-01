@@ -207,6 +207,18 @@ export const provisionLearner = (input: ProvisionLearnerInput) =>
 /** Persist the learner's kid-safe stage PIN (hashed server-side). Parent/guardian only. */
 export const setLearnerPin = (learnerId: ID, pin: string) =>
   call<{ saved: true }>(`/api/parent/learners/${encodeURIComponent(learnerId)}/pin`, { method: "POST", body: JSON.stringify({ pin }) });
+
+/**
+ * Per-device learner-profile registry (F-07). The device remembers which PIN-enabled learners were
+ * set up here so the pre-auth PIN sign-in chooser can list them (like a "who's watching?" picker).
+ */
+export interface LearnerProfileSummaryDto { id: ID; name: string; initials?: string; avatarColor?: string }
+/** List the device's known learner profiles (PIN-enabled learners registered on this device). */
+export const listDeviceLearnerProfiles = () =>
+  call<LearnerProfileSummaryDto[]>(`/api/auth/learner-profiles`);
+/** Register a learner profile on this device (called after the stage PIN is set). */
+export const addDeviceLearnerProfile = (learnerId: ID) =>
+  call<LearnerProfileSummaryDto[]>(`/api/auth/learner-profiles`, { method: "POST", body: JSON.stringify({ learnerId }) });
 /** Persist the learner's baseline ("discovery") quiz result so it isn't discarded. */
 export const submitBaseline = (learnerId: ID, result: { score: number; total: number; responses: unknown[] }) =>
   call<{ saved: true }>(`/api/learners/${encodeURIComponent(learnerId)}/baseline`, { method: "POST", body: JSON.stringify(result) });
@@ -773,6 +785,23 @@ export const startLearnerCheckout = (
 // ---------- notifications / live ----------
 export const listNotifications = () =>
   viaService<NotificationsWire, Notification[]>("comms", "/api/comms/in-app-notifications", adaptNotifications, () => resolve<Notification[]>([], []));
+
+// Flipped → comms-svc POST /api/comms/in-app-notifications/mark-read. Marks the
+// caller's own unread notifications read (the service scopes every write to the
+// authenticated parent — no cross-user mutation). Pass `ids` to clear specific
+// rows or `{ all: true }` to clear the whole inbox; the unread dot persists as
+// `read: true` on the next `listNotifications()` reload. Returns how many rows
+// flipped so callers can decide whether to refresh.
+export const markNotificationRead = (ids: ID[] | { all: true }) => {
+  const body = Array.isArray(ids) ? { ids } : { all: true as const };
+  return viaServiceWrite<{ status?: string; updated?: number } | null, { updated: number }>(
+    "comms",
+    "/api/comms/in-app-notifications/mark-read",
+    { method: "POST", body },
+    (w) => ({ updated: w?.updated ?? 0 }),
+    () => ok<{ updated: number }>({ updated: Array.isArray(ids) ? ids.length : 0 }),
+  );
+};
 
 export interface NotificationPreferences {
   email?: { enabled?: boolean; digest?: string; marketing?: boolean };
@@ -2608,7 +2637,62 @@ export const agreeProposal = (iepId: ID, proposalId: ID) =>
 export const requestSignature = (iepId: ID, signerId: ID) =>
   call<{ requested: true }>(`/api/iep/${encodeURIComponent(iepId)}/signature`, { method: "POST", body: JSON.stringify({ signerId }) });
 export const generatePwn = (iepId: ID) => call<{ generated: true; url: string }>(`/api/iep/${encodeURIComponent(iepId)}/pwn`, { method: "POST", body: "{}" });
-export const exportIep = (iepId: ID) => call<{ url: string }>(`/api/iep/${encodeURIComponent(iepId)}/export`, { method: "POST", body: "{}" });
+/** Real export (F-12): returns a same-origin download URL + filename (server-rendered printable IEP doc). */
+export const exportIep = (iepId: ID) => call<{ url: string; filename: string }>(`/api/iep/${encodeURIComponent(iepId)}/export`, { method: "POST", body: "{}" });
+
+// ---------- Living IEP authoring writes (F-03 / F-11 / F-24 / F-04) — REAL persistence ----------
+export interface AddIepGoalInput {
+  domain: string; standard?: string; text: string;
+  baseline?: string; target?: string; measure?: string; probesLabel?: string; objectives?: number; goalBankId?: string;
+}
+export interface IepGoalRow { id: ID; domain: string; standard: string; text: string; statusKind: string; statusLabel: string; pct: number; baseline: string; target: string; measure: string; probesLabel: string; objectives: number; }
+/** Add a real annual goal to the IEP (used by "Add suggested goal" and "Add from goal bank"). */
+export const addIepGoal = (learnerId: ID, input: AddIepGoalInput) =>
+  call<{ goal: IepGoalRow }>(`/api/iep/${encodeURIComponent(learnerId)}/goal`, { method: "POST", body: JSON.stringify(input) });
+/** Log a real manual progress observation on a goal; recomputes + persists the blended pct + status. */
+export const logIepGoalProgress = (learnerId: ID, goalId: ID, value: number, note?: string) =>
+  call<{ goal: { id: ID; pct: number; statusKind: string; statusLabel: string } }>(`/api/iep/${encodeURIComponent(learnerId)}/goal/${encodeURIComponent(goalId)}/progress`, { method: "POST", body: JSON.stringify({ value, note }) });
+/** Add a real accommodation (or modification) to the IEP. */
+export const addIepAccommodation = (learnerId: ID, input: { name: string; detail?: string; kind?: "accommodation" | "modification" }) =>
+  call<{ accommodation: { id: ID; name: string; detail: string; enabled: boolean } }>(`/api/iep/${encodeURIComponent(learnerId)}/accommodation`, { method: "POST", body: JSON.stringify(input) });
+/** Toggle an accommodation on/off (persisted — survives reload). */
+export const toggleIepAccommodation = (learnerId: ID, accommodationId: ID, enabled: boolean) =>
+  call<{ accommodation: { id: ID; name: string; detail: string; enabled: boolean } }>(`/api/iep/${encodeURIComponent(learnerId)}/accommodation/${encodeURIComponent(accommodationId)}`, { method: "PATCH", body: JSON.stringify({ enabled }) });
+/** Edit a present-levels (PLAAFP) narrative (persisted + revisioned). */
+export const editIepPlaafp = (learnerId: ID, plaafpId: ID, text: string) =>
+  call<{ plaafp: { id: ID; area: string; text: string } }>(`/api/iep/${encodeURIComponent(learnerId)}/plaafp/${encodeURIComponent(plaafpId)}`, { method: "PATCH", body: JSON.stringify({ text }) });
+/** Record an amendment (revision + real PWN artifact). */
+export const amendIep = (learnerId: ID, summary: string) =>
+  call<{ amended: true; pwnUrl: string }>(`/api/iep/${encodeURIComponent(learnerId)}/amend`, { method: "POST", body: JSON.stringify({ summary }) });
+/** Schedule a real IEP meeting (persisted; appears on reload). */
+export const scheduleIepMeeting = (learnerId: ID, input: { title: string; scheduledFor: string; detail?: string }) =>
+  call<{ meeting: { id: ID; title: string; detail: string; scheduledFor: string; tagKind: string } }>(`/api/iep/${encodeURIComponent(learnerId)}/meeting`, { method: "POST", body: JSON.stringify(input) });
+/** Capture a REAL e-signature (F-24): stores a signature record + signer + typed name + timestamp. */
+export const captureIepSignature = (learnerId: ID, signerId: ID, typedName: string, consentStatement?: string) =>
+  call<{ signatureId: ID; signerId: ID; signed: true; signedAt: string }>(`/api/iep/${encodeURIComponent(learnerId)}/signature`, { method: "POST", body: JSON.stringify({ signerId, typedName, consentStatement }) });
+/** Promote a DRAFT IEP to ACTIVE (F-11) — archives any prior active profile first. */
+export const promoteIepToActive = (learnerId: ID, profileId?: ID) =>
+  call<{ profileId: ID; status: "active"; alreadyActive: boolean }>(`/api/iep/${encodeURIComponent(learnerId)}/promote`, { method: "POST", body: JSON.stringify({ profileId }) });
+
+// ---------- from-scratch IEP creation wizard (F-04) ----------
+export interface AuthorableLearner { id: ID; name: string; grade: string; avatarColor: string; initials: string; hasIep: boolean; hasActive: boolean; hasDraft: boolean; }
+export interface IepPerson { id: ID; name: string; role: string; avatarColor: string; }
+export interface CreateIepDraftInput {
+  learnerId: ID; schoolYear?: string; reviewDate?: string; reevalDue?: string;
+  eligibilityPrimary?: string; eligibilitySecondary?: string; signLangs?: string;
+  presentLevels?: Array<{ area: string; icon?: string; text: string }>;
+  goals?: Array<{ domain: string; standard?: string; text: string; baseline?: string; target?: string; measure?: string }>;
+  accommodations?: Array<{ name: string; detail?: string; kind?: "accommodation" | "modification" }>;
+  services?: Array<{ name: string; freq?: string; setting?: string; providerName?: string; minutesPerWeek?: number }>;
+  signers?: Array<{ personId: string; role: string; required?: boolean }>;
+}
+/** Roster for the wizard's "select learner" step (who can have an IEP authored). */
+export const listAuthorableLearners = () => call<AuthorableLearner[]>(`/api/iep/authorable-learners`);
+/** Staff/provider directory for the wizard's responsible-staff & signers step. */
+export const listIepPeople = () => call<IepPerson[]>(`/api/iep/people`);
+/** Persist a brand-new DRAFT IEP authored from scratch (also used for draft save/resume). */
+export const createIepDraft = (input: CreateIepDraftInput) =>
+  call<{ profileId: ID; learnerId: ID; status: "draft" }>(`/api/iep/create`, { method: "POST", body: JSON.stringify(input) });
 
 // ---------- IEP Ingestion (IepIngestion.dc.html) — import an existing IEP → review → DRAFT ----------
 // Staff (iep:write); never auto-finalizes. createIepIngestion runs extraction and returns review-ready.
@@ -2725,9 +2809,13 @@ export const downloadVpat = () => call<{ url: string; markdown: string; supports
 export const verifyAuditChain = () => call<{ ok: boolean; brokenAtSeq?: number }>(`/api/trust/audit/verify`);
 
 // ---------- Compliance — COPPA consent + FERPA data rights (REAL backend) ----------
-/** Grant/revoke a learner's verifiable parental consent (gates child-facing AI). */
-export const grantConsent = (learnerId: ID, guardianId: ID, method: "signed_form" | "credit_card" | "gov_id" | "district_authority" = "district_authority") =>
-  call<{ id: string; status: string }>(`/api/compliance/consent`, { method: "POST", body: JSON.stringify({ action: "grant", learnerId, guardianId, method }) });
+/**
+ * Grant/revoke a learner's verifiable parental consent (gates child-facing AI).
+ * `guardianId` is optional: when a parent/caregiver grants for their own learner the
+ * server records the signed-in actor as the guardian of record (onboarding path).
+ */
+export const grantConsent = (learnerId: ID, guardianId?: ID, method: "signed_form" | "credit_card" | "gov_id" | "district_authority" = "district_authority") =>
+  call<{ id: string; status: string }>(`/api/compliance/consent`, { method: "POST", body: JSON.stringify({ action: "grant", learnerId, ...(guardianId ? { guardianId } : {}), method }) });
 export const revokeConsent = (learnerId: ID) =>
   call<{ revoked: boolean }>(`/api/compliance/consent`, { method: "POST", body: JSON.stringify({ action: "revoke", learnerId }) });
 /** FERPA data-subject rights: export / correct / erase a learner's education record. */

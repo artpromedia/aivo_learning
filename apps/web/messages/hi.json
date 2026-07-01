@@ -60,7 +60,10 @@
       "sessionTimeoutBody": "आपके परिवार की सुरक्षा के लिए, कृपया फिर से साइन इन करें।",
       "signBackIn": "फिर से साइन इन करें",
       "savedToast": "सहेजा गया — आपके बदलाव लागू हैं।",
-      "downloadToast": "आपका डाउनलोड तैयार किया जा रहा है…"
+      "downloadToast": "आपका डाउनलोड तैयार किया जा रहा है…",
+      "errorToast": "Something went wrong",
+      "saveFailedToast": "Could not save settings",
+      "invalidCodeToast": "Invalid code — please try again"
     },
     "billing": {
       "paymentFailedBody": "हम 3 दिनों में फिर से प्रयास करेंगे। {learner} की पढ़ाई निर्बाध रखने के लिए अपना कार्ड अपडेट करें।",
@@ -973,6 +976,16 @@
       },
       "title": "कार्य सतहें",
       "tryAgain": "— बिल्कुल नहीं, फिर से प्रयास करें"
+    },
+    "settings": {
+      "title": "Settings",
+      "subtitle": "Your account details are saved through the identity service.",
+      "emailNotConfigured": "Email not configured",
+      "name": "Name",
+      "email": "Email",
+      "save": "Save",
+      "savedToast": "Saved",
+      "saveFailedToast": "Could not save settings"
     }
   },
   "parent": {
@@ -1329,7 +1342,9 @@
       "subtitle": "{learner} के लिए AIVO के सुझाव — आप तय करते हैं कि क्या स्वीकार करना है। साथ ही आपकी टीम से अपडेट।",
       "title": "सूचनाएँ",
       "toReview": "{count} समीक्षा के लिए",
-      "undo": "पूर्ववत करें"
+      "undo": "पूर्ववत करें",
+      "unread": "Unread",
+      "markRead": "Mark as read: {text}"
     },
     "privacy": {
       "active": "सक्रिय",
@@ -8167,7 +8182,10 @@
       "stateNote": "राज्य आकलन के लिए विस्तारित समय (1.5×), छोटे-समूह की व्यवस्था और टेक्स्ट-टू-स्पीच अनुमोदित हैं। राज्य नीति के अनुसार पठन अनुच्छेदों को ज़ोर से पढ़ने की अनुमति नहीं है।",
       "stateTitle": "राज्य परीक्षण समायोजन",
       "subtitle": "बदलें कि {name} सामग्री तक कैसे पहुँचते हैं — न कि वे क्या सीखते हैं। उनके Brain Clone में लाइव भेजा गया।",
-      "title": "समायोजन"
+      "title": "समायोजन",
+      "add": "Add accommodation",
+      "addDetail": "Added by teacher",
+      "placeholder": "Add an accommodation…"
     },
     "agreedDone": "टीम सहमत हुई — लक्ष्य टारगेट और वर्तमान स्तर अपडेट किए गए और ऑडिट ट्रेल में दर्ज किए गए।",
     "amend": "IEP संशोधित करें",
@@ -8205,7 +8223,9 @@
       "target": "लक्ष्य",
       "title": "वार्षिक लक्ष्य और उद्देश्य",
       "toMastery": "निपुणता तक",
-      "viewObjectives": "उद्देश्य देखें ({n})"
+      "viewObjectives": "उद्देश्य देखें ({n})",
+      "addSuggested": "Add suggested goal",
+      "logNote": "Note (optional)"
     },
     "iepSuffix": "IEP",
     "ingestion": {
@@ -8328,7 +8348,12 @@
       "request": "हस्ताक्षर का अनुरोध करें",
       "requested": "अनुरोधित",
       "signed": "हस्ताक्षरित",
-      "title": "सहमति और हस्ताक्षर"
+      "title": "सहमति और हस्ताक्षर",
+      "captureTitle": "Sign the IEP",
+      "captureBody": "Type your full legal name to sign. Your signature, name, and a timestamp are recorded to the audit log.",
+      "typedNamePlaceholder": "Type your full legal name",
+      "consent": "I consent to this IEP as an authorized member of the team.",
+      "sign": "Sign"
     },
     "states": {
       "denyBody": "आपके पास इस शिक्षार्थी की IEP तक पहुँच नहीं है, या फ़ाइल पर कोई IEP नहीं है। केस मैनेजर से आपको टीम में जोड़ने के लिए कहें।",
@@ -8352,9 +8377,128 @@
       "logged": "प्रगति दर्ज की गई",
       "pwnGenerated": "पूर्व लिखित सूचना उत्पन्न की गई",
       "scheduled": "बैठक निर्धारण खोला गया",
-      "sigRequested": "हस्ताक्षर का अनुरोध किया गया"
+      "sigRequested": "हस्ताक्षर का अनुरोध किया गया",
+      "accomAdded": "Accommodation added",
+      "accomToggled": "Accommodation updated",
+      "plaafpSaved": "Present levels updated",
+      "promoted": "IEP promoted to active",
+      "saveError": "Couldn't save that change. Try again."
     },
-    "viewFull": "पूरी IEP देखें"
+    "viewFull": "पूरी IEP देखें",
+    "statusBadge": {
+      "active": "Active · {year}",
+      "draft": "Draft · {year}",
+      "archived": "Archived · {year}"
+    },
+    "promote": "Promote to active",
+    "promoted": "IEP is now active",
+    "create": {
+      "cta": "Create IEP from scratch",
+      "authorCta": "Author an IEP for this learner",
+      "title": "Create an IEP",
+      "subtitle": "Author a new IEP from scratch. It is saved as a draft and enters the team-agreement and signature flow — nothing goes active automatically.",
+      "back": "Back",
+      "next": "Next",
+      "saveDraft": "Save draft",
+      "submit": "Create draft IEP",
+      "denied": "Authoring an IEP is staff-only.",
+      "steps": {
+        "learner": "Select learner",
+        "levels": "Present levels",
+        "goals": "Goals",
+        "accom": "Accommodations",
+        "services": "Services",
+        "staff": "Responsible staff",
+        "review": "Review dates",
+        "submit": "Review & submit"
+      },
+      "learner": {
+        "title": "Which learner is this IEP for?",
+        "hasIep": "Has an IEP",
+        "hasDraft": "Draft in progress",
+        "empty": "No learners available in your caseload."
+      },
+      "levels": {
+        "title": "Present levels (PLAAFP)",
+        "hint": "Describe current performance in each area. Add at least one area.",
+        "area": "Area",
+        "areaPlaceholder": "e.g. Reading",
+        "text": "Narrative",
+        "textPlaceholder": "Current performance, strengths, needs…",
+        "add": "Add area",
+        "remove": "Remove"
+      },
+      "goals": {
+        "title": "Annual goals",
+        "hint": "Add measurable annual goals. At least one is required.",
+        "domain": "Domain",
+        "standard": "Standard",
+        "text": "Goal statement",
+        "textPlaceholder": "By {date}, the learner will…",
+        "baseline": "Baseline",
+        "target": "Target",
+        "measure": "Measure",
+        "add": "Add goal",
+        "remove": "Remove"
+      },
+      "accom": {
+        "title": "Accommodations & modifications",
+        "hint": "Optional. Add supports the learner needs.",
+        "name": "Name",
+        "detail": "Detail",
+        "kind": "Type",
+        "kindAccommodation": "Accommodation",
+        "kindModification": "Modification",
+        "add": "Add",
+        "remove": "Remove"
+      },
+      "services": {
+        "title": "Services",
+        "hint": "Optional. Add special education & related services.",
+        "name": "Service",
+        "freq": "Frequency",
+        "setting": "Setting",
+        "provider": "Provider",
+        "minutes": "Minutes / week",
+        "add": "Add service",
+        "remove": "Remove"
+      },
+      "staff": {
+        "title": "Responsible staff & signers",
+        "hint": "Choose the team members who must sign this IEP.",
+        "role": "Role",
+        "required": "Required signer",
+        "add": "Add signer",
+        "remove": "Remove",
+        "empty": "No staff on file."
+      },
+      "dates": {
+        "title": "Eligibility & review dates",
+        "schoolYear": "School year",
+        "reviewDate": "Annual review date",
+        "reevalDue": "Re-evaluation due",
+        "eligibilityPrimary": "Primary eligibility",
+        "eligibilitySecondary": "Secondary eligibility",
+        "signLangs": "Signing languages"
+      },
+      "review": {
+        "title": "Review & submit",
+        "learner": "Learner",
+        "eligibility": "Eligibility",
+        "counts": "{levels} present levels · {goals} goals · {accom} accommodations · {services} services · {signers} signers",
+        "note": "This creates a DRAFT IEP. Promote it to active from the IEP page once the team agrees and required signatures are captured."
+      },
+      "errors": {
+        "learnerRequired": "Select a learner first.",
+        "eligibilityRequired": "Enter the primary eligibility.",
+        "goalRequired": "Add at least one goal.",
+        "create": "Could not create the draft. Check the required fields and try again."
+      },
+      "toast": {
+        "created": "Draft IEP created",
+        "saved": "Draft saved"
+      }
+    }
   },
   "integrations": {
     "back": "ज़िला व्यवस्थापक",

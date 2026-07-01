@@ -166,7 +166,7 @@ function ProfilePanel({ user, goTab }: { user: User; goTab: (t: Tab) => void }) 
       setEditOpen(false);
       toast(tc("states.savedToast"), { tone: "success" });
     } else {
-      toast("Something went wrong", { tone: "error" });
+      toast(tc("states.errorToast"), { tone: "error" });
     }
   };
 
@@ -335,7 +335,7 @@ function FamilyPanel() {
       setRole("parent");
       toast(tc("states.savedToast"), { tone: "success" });
     } else {
-      toast("Something went wrong", { tone: "error" });
+      toast(tc("states.errorToast"), { tone: "error" });
     }
   };
 
@@ -448,7 +448,7 @@ function ConnectedPanel() {
       setAccounts((list) => list.map((a) => (a.key === key ? { ...a, connected: true } : a)));
       toast(tc("states.savedToast"), { tone: "success" });
     } else {
-      toast("Something went wrong", { tone: "error" });
+      toast(tc("states.errorToast"), { tone: "error" });
     }
   };
   const disconnect = async (key: ConnAccount["key"]) => {
@@ -460,7 +460,7 @@ function ConnectedPanel() {
       setAccounts((list) => list.map((a) => (a.key === key ? { ...a, connected: false } : a)));
       toast(tc("states.savedToast"), { tone: "success" });
     } else {
-      toast("Something went wrong", { tone: "error" });
+      toast(tc("states.errorToast"), { tone: "error" });
     }
   };
 
@@ -599,6 +599,7 @@ function ExportPanel({ email }: { email: string }) {
 
 function DeletePanel({ goTab }: { goTab: (t: Tab) => void }) {
   const t = useTranslations("parent.settings.account.deleteAccount");
+  const tc = useTranslations("common");
   const { toast } = useToast();
   const [open, setOpen] = React.useState(false);
   const items = t.raw("items") as string[];
@@ -632,7 +633,7 @@ function DeletePanel({ goTab }: { goTab: (t: Tab) => void }) {
         title={t("confirmTitle")}
         body={t("confirmBody")}
         confirmLabel={t("confirmBtn")}
-        cancelLabel="Cancel"
+        cancelLabel={tc("actions.cancel")}
         tone="danger"
       />
     </div>
@@ -1168,7 +1169,7 @@ function SecurityTab() {
       setPwOpen(false);
       toast(tc("states.savedToast"), { tone: "success" });
     } else {
-      toast("Something went wrong", { tone: "error" });
+      toast(tc("states.errorToast"), { tone: "error" });
     }
   };
 
@@ -1187,7 +1188,7 @@ function SecurityTab() {
       setTfOpen(false);
       toast(tc("states.savedToast"), { tone: "success" });
     } else {
-      toast("Invalid code — please try again", { tone: "error" });
+      toast(tc("states.invalidCodeToast"), { tone: "error" });
     }
   };
 
@@ -1201,7 +1202,7 @@ function SecurityTab() {
       sessionsResult.reload();
       toast(tc("states.savedToast"), { tone: "success" });
     } else {
-      toast("Something went wrong", { tone: "error" });
+      toast(tc("states.errorToast"), { tone: "error" });
     }
   };
   const doSignOutAll = async () => {
@@ -1218,7 +1219,7 @@ function SecurityTab() {
       sessionsResult.reload();
       toast(tc("states.savedToast"), { tone: "success" });
     } else {
-      toast("Something went wrong", { tone: "error" });
+      toast(tc("states.errorToast"), { tone: "error" });
     }
   };
 

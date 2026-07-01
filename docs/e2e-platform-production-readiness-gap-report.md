@@ -6,6 +6,20 @@
 
 ---
 
+## ⚑ Remediation status — Phase 0 & 1 applied (2026-07-01)
+
+A follow-up implementation pass fixed the Phase 0 blockers and the high-value Phase 1 items (6 workstreams). **Verification (authoritative, post-integration):** `apps/web` typecheck clean; `apps/web` tests **779 passed / 0 failed (108 files)**; `platform-admin` + `admin-svc` + `family-svc` + `identity-svc` typecheck clean; `admin-svc` 63 pass; **release gate 23/23 PASS (0 P0/P1)**. New regression tests were added (session-forgery rejection, IEP authoring persistence, new-learner lifecycle, seat cap, webhook signature, invite-IDOR, read-scope).
+
+**Fixed (status → Fixed):** F-01, F-02, F-03, F-04, F-05, F-06, F-07, F-08, F-09, F-11, F-12, F-13, F-15, F-16, F-19, F-21, F-23, F-24, F-25, F-27, F-28, F-31, F-32, F-33, F-45, F-46, F-47, F-48, F-51, F-52, F-53, F-54.
+- The F-15 tightening surfaced 6 pre-existing tests that assumed an off-caseload teacher; fixed by establishing real ACCEPTED `learner_teachers` caseload links (not by weakening the guard). The new `/api/auth/learner-profiles` POST (F-07) was itself hardened during integration (auth + tenant/relationship scope) after the rbac gate flagged it.
+- i18n: the fixes added ~116 new source strings; these were added to all 10 locale catalogs (0 missing) and recorded in the sanctioned i18n backlog baseline (they render in English pending Crowdin/MT — extends F-17).
+
+**Deferred (documented follow-up, not in this pass):** F-10 (tutor-svc hard dependency doc/health-gate), F-14 (unify IEP compliance data source), F-17 (translate the EN-identical backlog, now ~3,626 incl. the new strings), F-18 (mobile read-parity, 95 P2), F-20 (comms-svc hard-dependency doc), F-26 (manual goal-progress UI wiring — service supports it), F-29 (curriculum-svc dev-token prod assertion), F-34 (BFF Stripe-Checkout fallback), F-36 (server-side batch reconciliation), F-42 (enterprise-core sponsor role union). F-52/F-53 land the mobile config/dep changes but need a real EAS build to verify at runtime.
+
+Per-finding **Status** lines below are superseded by this summary where a finding is listed as fixed above.
+
+---
+
 ## Executive verdict
 
 **The platform is NOT production-ready.** It is a genuinely mature, well-engineered codebase — real BFF + Drizzle persistence, real event spine, signature-verified payment webhooks, argon2/scrypt PIN lockout, backend-authoritative curriculum resolution, a real accessibility contract, mature deployment/secrets tooling — but it is blocked by a small number of **critical, well-hidden defects** that the repo's own all-green release gate does not catch:

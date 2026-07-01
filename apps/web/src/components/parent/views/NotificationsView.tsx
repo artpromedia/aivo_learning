@@ -60,6 +60,28 @@ export function NotificationsView() {
   );
   const notifs = useResult(() => api.listNotifications(), []);
 
+  // Locally-cleared unread ids: mark-read persists server-side (POST mark-read),
+  // and this keeps the dot cleared immediately without a full refetch. On reload
+  // the row comes back with read:true, so the two stay consistent.
+  const [readIds, setReadIds] = React.useState<Set<string>>(new Set());
+  const markRead = React.useCallback(async (nid: string) => {
+    setReadIds((prev) => {
+      if (prev.has(nid)) return prev;
+      const next = new Set(prev);
+      next.add(nid);
+      return next;
+    });
+    // Real persistence — awaited write to comms-svc. Roll back the local clear if it fails.
+    const r = await api.markNotificationRead([nid]);
+    if (r.status !== "success") {
+      setReadIds((prev) => {
+        const next = new Set(prev);
+        next.delete(nid);
+        return next;
+      });
+    }
+  }, []);
+
   const [modes, setModes] = React.useState<Record<string, Mode>>({});
   const setMode = (rid: string, m: Mode) => setModes((s) => ({ ...s, [rid]: m }));
 
@@ -119,16 +141,27 @@ export function NotificationsView() {
           <ul className="flex flex-col gap-2.5">
             {notifs.data!.map((n) => {
               const { icon: Icon, tint } = NOTIF_ICON[n.kind];
+              const unread = !n.read && !readIds.has(n.id);
               return (
-                <li key={n.id} className="flex items-center gap-3.5 rounded-[14px] border border-default bg-card px-4 py-3.5">
-                  <span className={cn("grid size-9 shrink-0 place-items-center rounded-[10px]", tint)}>
-                    <Icon className="size-[17px]" aria-hidden />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[13.5px] font-bold text-ink">{n.text}</div>
-                    <div className="text-xs text-muted-faint">{relativeTime(n.at)}</div>
-                  </div>
-                  {!n.read && <span className="size-2 shrink-0 rounded-full bg-pink-500" aria-label="unread" />}
+                <li key={n.id}>
+                  <button
+                    type="button"
+                    onClick={() => { if (unread) void markRead(n.id); }}
+                    aria-label={unread ? t("markRead", { text: n.text }) : n.text}
+                    className={cn(
+                      "flex w-full items-center gap-3.5 rounded-[14px] border border-default bg-card px-4 py-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                      unread ? "hover:bg-surface" : "cursor-default",
+                    )}
+                  >
+                    <span className={cn("grid size-9 shrink-0 place-items-center rounded-[10px]", tint)}>
+                      <Icon className="size-[17px]" aria-hidden />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[13.5px] font-bold text-ink">{n.text}</div>
+                      <div className="text-xs text-muted-faint">{relativeTime(n.at)}</div>
+                    </div>
+                    {unread && <span className="size-2 shrink-0 rounded-full bg-pink-500" aria-label={t("unread")} />}
+                  </button>
                 </li>
               );
             })}

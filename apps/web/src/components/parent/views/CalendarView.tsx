@@ -83,7 +83,7 @@ export function CalendarView() {
       setNewDate("");
       toast(t("added"), { tone: "success" });
     } else {
-      toast("Something went wrong", { tone: "error" });
+      toast(tc("states.errorToast"), { tone: "error" });
     }
   };
 

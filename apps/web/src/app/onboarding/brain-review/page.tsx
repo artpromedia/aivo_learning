@@ -34,6 +34,7 @@ export default function BrainReviewPage() {
   const [denySent, setDenySent] = React.useState(false);
   const [denyBusy, setDenyBusy] = React.useState(false);
   const [consent, setConsent] = React.useState(false);
+  const [approveErr, setApproveErr] = React.useState(false);
   const ctxRef = React.useRef<HTMLTextAreaElement>(null);
   const denyRef = React.useRef<HTMLTextAreaElement>(null);
 
@@ -57,15 +58,35 @@ export default function BrainReviewPage() {
     }
   };
 
-  /** Consent → record the parent's approval (real, audited teach-gate flip) then continue. */
+  /**
+   * Consent → record the parent's VERIFIABLE COPPA consent (real, audited) AND flip the
+   * Brain-Clone teach gate, then continue. Recording consent is what lets the tutor run for a
+   * brand-new learner — without it the orchestrator's hasActiveConsent() gate throws
+   * coppa_consent_required (409) on the first turn. Both writes must succeed before we advance;
+   * on any failure we surface an error instead of a fake success.
+   */
   const approve = async () => {
     if (approving) return;
     setApproving(true);
+    setApproveErr(false);
     // Carry any chips the parent removed as a change request so the clone is revised before it teaches.
     if (denied.size > 0) {
       await api.submitChangeRequest(learnerId, `Remove from profile: ${Array.from(denied).join(", ")}`);
     }
-    await api.approveBrainClone(learnerId);
+    // The parent's on-screen check IS the verifiable-consent action (signed_form): persist a real
+    // consent row keyed to the signed-in guardian for this learner.
+    const consentRes = await api.grantConsent(learnerId, undefined, "signed_form");
+    if (consentRes.status !== "success") {
+      setApproving(false);
+      setApproveErr(true);
+      return;
+    }
+    const approveRes = await api.approveBrainClone(learnerId);
+    if (approveRes.status !== "success") {
+      setApproving(false);
+      setApproveErr(true);
+      return;
+    }
     router.push(`/onboarding/create-pin?${qs}`);
   };
 
@@ -307,6 +328,11 @@ export default function BrainReviewPage() {
                 </span>
                 <span className="flex-1 text-sm leading-relaxed text-[#4B4364]">{t("consentLabel", { name })}</span>
               </button>
+              {approveErr && (
+                <p role="alert" className="mb-3.5 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13.5px] font-bold text-red-700">
+                  <AlertTriangle className="size-4" aria-hidden /> {t("approveError")}
+                </p>
+              )}
               <div className="flex items-center justify-between gap-3.5">
                 <Link href={`/onboarding/baseline?${qs}`} className="px-2 py-3 text-base font-bold text-muted">
                   {tRoot("back")}
