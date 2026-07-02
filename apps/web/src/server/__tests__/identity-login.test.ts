@@ -1,9 +1,17 @@
 /**
  * M4 identity-svc login client — role mapping + token/tenant extraction (mocked fetch),
- * plus the MFA challenge step (mfaPending passthrough, verify-mfa mapping, resend).
+ * plus the MFA challenge step (mfaPending passthrough, verify-mfa mapping, resend)
+ * and the WebAuthn (passkey) ceremony clients (options + verify).
  */
 import { describe, it, expect, vi } from "vitest";
-import { mapIdentityRole, loginWithIdentity, verifyMfa, resendMfaCode } from "@/lib/auth/identity";
+import {
+  mapIdentityRole,
+  loginWithIdentity,
+  verifyMfa,
+  resendMfaCode,
+  webauthnLoginOptions,
+  webauthnLoginVerify,
+} from "@/lib/auth/identity";
 
 describe("mapIdentityRole", () => {
   it("maps UPPERCASE identity roles to the frontend Role union", () => {
@@ -168,6 +176,139 @@ describe("verifyMfa", () => {
   it("treats an unreachable identity-svc as a 502", async () => {
     const f = vi.fn().mockRejectedValue(new Error("ECONNREFUSED"));
     const r = await verifyMfa("http://id", "challenge.jwt", "123456", f);
+    expect(r).toEqual({ ok: false, status: 502, error: "identity-svc unreachable" });
+  });
+});
+
+describe("webauthnLoginOptions", () => {
+  const forward = { "x-forwarded-host": "app.dev.local:3000", "x-forwarded-proto": "https" };
+
+  it("posts the mfaToken and forwards the browser-facing host/proto headers", async () => {
+    const options = { challenge: "Y2hhbGxlbmdl", rpId: "app.dev.local", allowCredentials: [{ id: "Y3JlZA", type: "public-key" }] };
+    const f = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ options, challengeToken: "webauthn-challenge.jwt" }), { status: 200 }),
+    );
+    const r = await webauthnLoginOptions("http://id:3001/", "challenge.jwt", forward, f);
+    expect(r).toEqual({ ok: true, options, challengeToken: "webauthn-challenge.jwt" });
+    expect(f).toHaveBeenCalledWith(
+      "http://id:3001/api/auth/mfa/webauthn/login/options",
+      expect.objectContaining({
+        method: "POST",
+        // The RP ID / expected origin are derived from these headers server-side
+        // (mfa-webauthn.ts) — dropping them would break the ceremony in dev.
+        headers: expect.objectContaining({
+          "content-type": "application/json",
+          "x-forwarded-host": "app.dev.local:3000",
+          "x-forwarded-proto": "https",
+        }),
+        body: JSON.stringify({ mfaToken: "challenge.jwt" }),
+      }),
+    );
+  });
+  it("surfaces no-passkey-enrolled (400)", async () => {
+    const f = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ error: "No passkey enrolled for this account" }), { status: 400 }),
+    );
+    const r = await webauthnLoginOptions("http://id", "challenge.jwt", forward, f);
+    expect(r).toEqual({ ok: false, status: 400, error: "No passkey enrolled for this account" });
+  });
+  it("surfaces an expired mfaToken (401)", async () => {
+    const f = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ error: "MFA session expired" }), { status: 401 }),
+    );
+    const r = await webauthnLoginOptions("http://id", "stale.jwt", forward, f);
+    expect(r).toEqual({ ok: false, status: 401, error: "MFA session expired" });
+  });
+  it("surfaces a lockout (429)", async () => {
+    const f = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ error: "Account temporarily locked" }), { status: 429 }),
+    );
+    const r = await webauthnLoginOptions("http://id", "challenge.jwt", forward, f);
+    expect(r).toEqual({ ok: false, status: 429, error: "Account temporarily locked" });
+  });
+  it("fails closed on a 200 missing options or challengeToken", async () => {
+    for (const body of [{ options: { challenge: "x" } }, { challengeToken: "t" }, { options: "nope", challengeToken: "t" }]) {
+      const f = vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status: 200 }));
+      const r = await webauthnLoginOptions("http://id", "challenge.jwt", forward, f);
+      expect(r).toEqual({ ok: false, status: 502, error: "identity-svc returned an unexpected response" });
+    }
+  });
+  it("treats an unreachable identity-svc as a 502", async () => {
+    const f = vi.fn().mockRejectedValue(new Error("ECONNREFUSED"));
+    const r = await webauthnLoginOptions("http://id", "challenge.jwt", forward, f);
+    expect(r).toEqual({ ok: false, status: 502, error: "identity-svc unreachable" });
+  });
+});
+
+describe("webauthnLoginVerify", () => {
+  const forward = { "x-forwarded-host": "app.dev.local:3000", "x-forwarded-proto": "https" };
+  const assertion = {
+    id: "Y3JlZA",
+    rawId: "Y3JlZA",
+    type: "public-key",
+    response: { clientDataJSON: "e30", authenticatorData: "QQ", signature: "Uw", userHandle: null },
+    clientExtensionResults: {},
+  };
+
+  it("maps a verified assertion exactly like verifyMfa (role + permissions from the token)", async () => {
+    const payload = Buffer.from(
+      JSON.stringify({ sub: "u1", role: "DISTRICT_ADMIN", permissions: ["iep:read", "staff:read"] }),
+    ).toString("base64url");
+    const fakeToken = `h.${payload}.s`;
+    const f = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          user: { id: "u1", email: "da@district.k12.us", name: "Dana Admin", role: "DISTRICT_ADMIN", tenantId: "22222222-2222-2222-2222-222222222222" },
+          accessToken: fakeToken,
+          mustChangePassword: false,
+        }),
+        { status: 200 },
+      ),
+    );
+    const r = await webauthnLoginVerify("http://id:3001/", "webauthn-challenge.jwt", assertion, forward, f);
+    expect(r).toEqual({
+      ok: true,
+      userId: "u1",
+      role: "district_admin",
+      tenantId: "22222222-2222-2222-2222-222222222222",
+      accessToken: fakeToken,
+      email: "da@district.k12.us",
+      name: "Dana Admin",
+      permissions: ["iep:read", "staff:read"],
+    });
+    // Posted to the verify endpoint with the challenge token + assertion,
+    // forwarding the same browser-facing headers as the options call.
+    expect(f).toHaveBeenCalledWith(
+      "http://id:3001/api/auth/mfa/webauthn/login/verify",
+      expect.objectContaining({
+        method: "POST",
+        headers: expect.objectContaining(forward),
+        body: JSON.stringify({ challengeToken: "webauthn-challenge.jwt", response: assertion }),
+      }),
+    );
+  });
+  it("surfaces a failed/unknown credential (400)", async () => {
+    const f = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ error: "Unknown credential" }), { status: 400 }),
+    );
+    const r = await webauthnLoginVerify("http://id", "webauthn-challenge.jwt", assertion, forward, f);
+    expect(r).toEqual({ ok: false, status: 400, error: "Unknown credential" });
+  });
+  it("surfaces a lockout (429)", async () => {
+    const f = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ error: "Account temporarily locked" }), { status: 429 }),
+    );
+    const r = await webauthnLoginVerify("http://id", "webauthn-challenge.jwt", assertion, forward, f);
+    expect(r).toEqual({ ok: false, status: 429, error: "Account temporarily locked" });
+  });
+  it("fails closed on a 200 without user/accessToken", async () => {
+    const f = vi.fn().mockResolvedValue(new Response(JSON.stringify({ verified: true }), { status: 200 }));
+    const r = await webauthnLoginVerify("http://id", "webauthn-challenge.jwt", assertion, forward, f);
+    expect(r).toEqual({ ok: false, status: 502, error: "identity-svc returned an unexpected response" });
+  });
+  it("treats an unreachable identity-svc as a 502", async () => {
+    const f = vi.fn().mockRejectedValue(new Error("ECONNREFUSED"));
+    const r = await webauthnLoginVerify("http://id", "webauthn-challenge.jwt", assertion, forward, f);
     expect(r).toEqual({ ok: false, status: 502, error: "identity-svc unreachable" });
   });
 });

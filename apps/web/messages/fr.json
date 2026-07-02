@@ -258,11 +258,15 @@
       "subtitle": {
         "email": "Saisissez le code à 6 chiffres que nous vous avons envoyé par e-mail.",
         "totp": "Saisissez le code à 6 chiffres de votre application d'authentification.",
-        "recovery": "Saisissez l'un de vos codes de récupération. Chaque code ne fonctionne qu'une seule fois."
+        "recovery": "Saisissez l'un de vos codes de récupération. Chaque code ne fonctionne qu'une seule fois.",
+        "webauthn": "Utilisez votre clé d'accès pour terminer la connexion."
       },
       "codeLabel": "Code de vérification",
       "recoveryLabel": "Code de récupération",
       "verify": "Vérifier le code",
+      "passkeyButton": "Utiliser ma clé d'accès",
+      "passkeyBusy": "En attente de votre clé d'accès…",
+      "usePasskey": "Utiliser plutôt ma clé d'accès",
       "resend": "Renvoyer le code",
       "resending": "Envoi d'un nouveau code…",
       "resent": "Nous vous avons envoyé un nouveau code.",
@@ -277,7 +281,10 @@
         "expired": "Cette tentative de connexion a expiré. Veuillez vous reconnecter.",
         "unavailable": "Impossible de vérifier le code pour le moment. Veuillez réessayer.",
         "resendLimit": "Vous avez atteint la limite de renvois. Veuillez vous reconnecter.",
-        "resendFailed": "Impossible d'envoyer un nouveau code. Veuillez réessayer."
+        "resendFailed": "Impossible d'envoyer un nouveau code. Veuillez réessayer.",
+        "passkeyCancelled": "La connexion par clé d'accès a été annulée — réessayez ou utilisez un code de récupération.",
+        "passkeyFailed": "Cette clé d'accès n'a pas pu être vérifiée. Réessayez ou utilisez un code de récupération.",
+        "passkeyNoCredential": "Aucune clé d'accès n'est enregistrée pour ce compte. Utilisez un code de récupération."
       }
     }
   },

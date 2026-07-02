@@ -292,11 +292,15 @@
       "subtitle": {
         "email": "Enter the 6-digit code we emailed to you.",
         "totp": "Enter the 6-digit code from your authenticator app.",
-        "recovery": "Enter one of your recovery codes. Each code works once."
+        "recovery": "Enter one of your recovery codes. Each code works once.",
+        "webauthn": "Use your passkey to finish signing in."
       },
       "codeLabel": "Verification code",
       "recoveryLabel": "Recovery code",
       "verify": "Verify code",
+      "passkeyButton": "Use your passkey",
+      "passkeyBusy": "Waiting for your passkey…",
+      "usePasskey": "Use your passkey instead",
       "resend": "Resend code",
       "resending": "Sending a new code…",
       "resent": "We sent you a new code.",
@@ -311,7 +315,10 @@
         "expired": "This sign-in attempt has expired. Please sign in again.",
         "unavailable": "We couldn't verify the code right now. Please try again.",
         "resendLimit": "You've reached the resend limit. Please sign in again.",
-        "resendFailed": "We couldn't send a new code. Please try again."
+        "resendFailed": "We couldn't send a new code. Please try again.",
+        "passkeyCancelled": "Passkey sign-in was cancelled — try again or use a recovery code.",
+        "passkeyFailed": "That passkey couldn't be verified. Try again or use a recovery code.",
+        "passkeyNoCredential": "No passkey is enrolled for this account. Use a recovery code instead."
       }
     }
   },

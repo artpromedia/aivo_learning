@@ -233,6 +233,23 @@ export async function verifyMfa(
         : {}),
     };
   }
+  return mapMfaVerifySuccess(body);
+}
+
+/**
+ * Shared success mapper for MFA completion responses. Both completion
+ * endpoints (POST /api/auth/verify-mfa and POST
+ * /api/auth/mfa/webauthn/login/verify) return the identical payload
+ * `{user:{id,email,name,role,tenantId}, accessToken, mustChangePassword}`, so
+ * a verified passkey maps to EXACTLY the same session inputs as a verified
+ * code: role mapping + token permission claims (ADMIN-RBAC-002). A 200
+ * missing user/accessToken fails closed as a 502.
+ */
+function mapMfaVerifySuccess(body: {
+  user?: { id: string; email?: string; name?: string; role: string; tenantId: string };
+  accessToken?: string;
+  usedRecoveryCode?: boolean;
+}): IdentityMfaVerifyResult {
   if (!body.user || !body.accessToken) {
     return { ok: false, status: 502, error: "identity-svc returned an unexpected response" };
   }
@@ -248,6 +265,126 @@ export async function verifyMfa(
     ...(permissions && permissions.length > 0 ? { permissions } : {}),
     ...(body.usedRecoveryCode ? { usedRecoveryCode: true } : {}),
   };
+}
+
+// ── WebAuthn (passkey) MFA completion ───────────────────────────────────────
+
+export type IdentityWebauthnOptionsResult =
+  | {
+      ok: true;
+      /**
+       * simplewebauthn `PublicKeyCredentialRequestOptionsJSON` — opaque here
+       * (binary fields are base64url strings); the browser layer
+       * (`webauthn-browser.ts`) decodes it for `navigator.credentials.get`.
+       */
+      options: Record<string, unknown>;
+      challengeToken: string;
+    }
+  | { ok: false; status: number; error: string };
+
+/**
+ * Start the passkey step of an MFA login: POST
+ * /api/auth/mfa/webauthn/login/options with the challenge token from
+ * `loginWithIdentity`. Returns the authentication options plus the short-lived
+ * (5m) challenge token that must accompany the assertion in
+ * `webauthnLoginVerify`.
+ *
+ * `forwardHeaders` MUST carry the BROWSER-facing x-forwarded-host /
+ * x-forwarded-proto of the incoming request: identity-svc derives the
+ * WebAuthn RP ID and expected origin from those headers in non-production
+ * (services/identity-svc/src/services/mfa-webauthn.ts), so a server-side call
+ * that omits them would pin the ceremony to the identity-svc host and every
+ * assertion would fail its origin check.
+ *
+ * Error statuses from identity-svc:
+ *  - 400 no passkey enrolled for the account
+ *  - 401 challenge token expired/invalid → restart login
+ *  - 429 MFA locked out
+ */
+export async function webauthnLoginOptions(
+  baseUrl: string,
+  mfaToken: string,
+  forwardHeaders: Record<string, string> = {},
+  fetchImpl: typeof fetch = fetch,
+): Promise<IdentityWebauthnOptionsResult> {
+  let res: Response;
+  try {
+    res = await fetchImpl(`${baseUrl.replace(/\/+$/, "")}/api/auth/mfa/webauthn/login/options`, {
+      method: "POST",
+      headers: { "content-type": "application/json", ...forwardHeaders },
+      body: JSON.stringify({ mfaToken }),
+    });
+  } catch {
+    return { ok: false, status: 502, error: "identity-svc unreachable" };
+  }
+  const body = (await res.json().catch(() => null)) as
+    | { options?: unknown; challengeToken?: unknown; error?: string }
+    | null;
+  if (!res.ok || !body) {
+    return { ok: false, status: res.status, error: body?.error ?? "Could not start passkey sign-in" };
+  }
+  if (
+    typeof body.challengeToken !== "string" ||
+    !body.challengeToken ||
+    typeof body.options !== "object" ||
+    body.options === null
+  ) {
+    // Fail closed on a malformed 200 — no options means no ceremony.
+    return { ok: false, status: 502, error: "identity-svc returned an unexpected response" };
+  }
+  return { ok: true, options: body.options as Record<string, unknown>, challengeToken: body.challengeToken };
+}
+
+/**
+ * Finish the passkey step: POST /api/auth/mfa/webauthn/login/verify with the
+ * challenge token from `webauthnLoginOptions` plus the browser assertion
+ * serialized by `webauthn-browser.ts` `serializeAssertion`. Success maps
+ * EXACTLY like `verifyMfa` (same payload, same mapper) so the caller writes
+ * the same session as any other login. `forwardHeaders` carries the same
+ * browser-facing x-forwarded-host/-proto as the options call — the verify
+ * step re-derives RP ID/origin from the request too.
+ *
+ * Error statuses from identity-svc:
+ *  - 400 failed/unknown credential or expired challenge (records an MFA
+ *    failure → lockout counters)
+ *  - 429 MFA locked out
+ */
+export async function webauthnLoginVerify(
+  baseUrl: string,
+  challengeToken: string,
+  assertionResponse: Record<string, unknown>,
+  forwardHeaders: Record<string, string> = {},
+  fetchImpl: typeof fetch = fetch,
+): Promise<IdentityMfaVerifyResult> {
+  let res: Response;
+  try {
+    res = await fetchImpl(`${baseUrl.replace(/\/+$/, "")}/api/auth/mfa/webauthn/login/verify`, {
+      method: "POST",
+      headers: { "content-type": "application/json", ...forwardHeaders },
+      body: JSON.stringify({ challengeToken, response: assertionResponse }),
+    });
+  } catch {
+    return { ok: false, status: 502, error: "identity-svc unreachable" };
+  }
+  const body = (await res.json().catch(() => null)) as
+    | {
+        user?: { id: string; email?: string; name?: string; role: string; tenantId: string };
+        accessToken?: string;
+        error?: string;
+        retryAfterSeconds?: number;
+      }
+    | null;
+  if (!res.ok || !body) {
+    return {
+      ok: false,
+      status: res.status,
+      error: body?.error ?? "Passkey verification failed",
+      ...(typeof body?.retryAfterSeconds === "number"
+        ? { retryAfterSeconds: body.retryAfterSeconds }
+        : {}),
+    };
+  }
+  return mapMfaVerifySuccess(body);
 }
 
 export type IdentityMfaResendResult =

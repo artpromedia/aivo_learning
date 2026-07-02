@@ -258,11 +258,15 @@
       "subtitle": {
         "email": "输入我们通过邮件发送给你的 6 位验证码。",
         "totp": "输入身份验证器应用中的 6 位验证码。",
-        "recovery": "输入你的一个恢复代码。每个代码只能使用一次。"
+        "recovery": "输入你的一个恢复代码。每个代码只能使用一次。",
+        "webauthn": "使用你的通行密钥完成登录。"
       },
       "codeLabel": "验证码",
       "recoveryLabel": "恢复代码",
       "verify": "验证代码",
+      "passkeyButton": "使用通行密钥",
+      "passkeyBusy": "正在等待你的通行密钥…",
+      "usePasskey": "改用通行密钥",
       "resend": "重新发送验证码",
       "resending": "正在发送新验证码…",
       "resent": "我们已向你发送新的验证码。",
@@ -277,7 +281,10 @@
         "expired": "本次登录已过期。请重新登录。",
         "unavailable": "目前无法验证该代码。请重试。",
         "resendLimit": "已达到重新发送上限。请重新登录。",
-        "resendFailed": "无法发送新验证码。请重试。"
+        "resendFailed": "无法发送新验证码。请重试。",
+        "passkeyCancelled": "通行密钥登录已取消——请重试或使用恢复代码。",
+        "passkeyFailed": "无法验证该通行密钥。请重试或使用恢复代码。",
+        "passkeyNoCredential": "此账户未注册通行密钥。请使用恢复代码。"
       }
     }
   },

@@ -258,11 +258,15 @@
       "subtitle": {
         "email": "Digite o código de 6 dígitos que enviamos para o seu e-mail.",
         "totp": "Digite o código de 6 dígitos do seu aplicativo autenticador.",
-        "recovery": "Digite um dos seus códigos de recuperação. Cada código funciona uma única vez."
+        "recovery": "Digite um dos seus códigos de recuperação. Cada código funciona uma única vez.",
+        "webauthn": "Use sua chave de acesso para concluir o login."
       },
       "codeLabel": "Código de verificação",
       "recoveryLabel": "Código de recuperação",
       "verify": "Verificar código",
+      "passkeyButton": "Usar minha chave de acesso",
+      "passkeyBusy": "Aguardando sua chave de acesso…",
+      "usePasskey": "Usar minha chave de acesso em vez disso",
       "resend": "Reenviar código",
       "resending": "Enviando um novo código…",
       "resent": "Enviamos um novo código para você.",
@@ -277,7 +281,10 @@
         "expired": "Esta tentativa de login expirou. Faça login novamente.",
         "unavailable": "Não foi possível verificar o código agora. Tente novamente.",
         "resendLimit": "Você atingiu o limite de reenvios. Faça login novamente.",
-        "resendFailed": "Não foi possível enviar um novo código. Tente novamente."
+        "resendFailed": "Não foi possível enviar um novo código. Tente novamente.",
+        "passkeyCancelled": "O login com chave de acesso foi cancelado — tente novamente ou use um código de recuperação.",
+        "passkeyFailed": "Não foi possível verificar essa chave de acesso. Tente novamente ou use um código de recuperação.",
+        "passkeyNoCredential": "Esta conta não tem uma chave de acesso cadastrada. Use um código de recuperação."
       }
     }
   },

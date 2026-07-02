@@ -258,11 +258,15 @@
       "subtitle": {
         "email": "Geben Sie den 6-stelligen Code ein, den wir Ihnen per E-Mail geschickt haben.",
         "totp": "Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein.",
-        "recovery": "Geben Sie einen Ihrer Wiederherstellungscodes ein. Jeder Code funktioniert nur einmal."
+        "recovery": "Geben Sie einen Ihrer Wiederherstellungscodes ein. Jeder Code funktioniert nur einmal.",
+        "webauthn": "Melden Sie sich mit Ihrem Passkey vollständig an."
       },
       "codeLabel": "Bestätigungscode",
       "recoveryLabel": "Wiederherstellungscode",
       "verify": "Code bestätigen",
+      "passkeyButton": "Passkey verwenden",
+      "passkeyBusy": "Warten auf Ihren Passkey…",
+      "usePasskey": "Stattdessen einen Passkey verwenden",
       "resend": "Code erneut senden",
       "resending": "Neuer Code wird gesendet…",
       "resent": "Wir haben Ihnen einen neuen Code gesendet.",
@@ -277,7 +281,10 @@
         "expired": "Dieser Anmeldeversuch ist abgelaufen. Bitte melden Sie sich erneut an.",
         "unavailable": "Der Code konnte gerade nicht geprüft werden. Bitte versuchen Sie es erneut.",
         "resendLimit": "Sie haben das Limit für erneutes Senden erreicht. Bitte melden Sie sich erneut an.",
-        "resendFailed": "Wir konnten keinen neuen Code senden. Bitte versuchen Sie es erneut."
+        "resendFailed": "Wir konnten keinen neuen Code senden. Bitte versuchen Sie es erneut.",
+        "passkeyCancelled": "Passkey-Anmeldung abgebrochen — versuchen Sie es erneut oder nutzen Sie einen Wiederherstellungscode.",
+        "passkeyFailed": "Dieser Passkey konnte nicht bestätigt werden. Versuchen Sie es erneut oder nutzen Sie einen Wiederherstellungscode.",
+        "passkeyNoCredential": "Für dieses Konto ist kein Passkey hinterlegt. Nutzen Sie einen Wiederherstellungscode."
       }
     }
   },

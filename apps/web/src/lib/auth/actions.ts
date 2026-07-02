@@ -1,6 +1,6 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import type { Role } from "@/lib/contracts/types";
@@ -10,6 +10,8 @@ import {
   loginWithIdentity,
   verifyMfa,
   resendMfaCode,
+  webauthnLoginOptions,
+  webauthnLoginVerify,
   acceptIdentityInvite,
   type LoginSurface,
   type IdentityMfaMethod,
@@ -197,6 +199,147 @@ export async function verifyMfaAction(
           : {}),
       };
     }
+    return { ok: false, code: "unavailable" };
+  }
+
+  await writeSession({
+    userId: result.userId,
+    role: result.role,
+    tenantId: result.tenantId,
+    accessToken: result.accessToken,
+    ...(result.email ? { email: result.email } : {}),
+    ...(result.permissions && result.permissions.length > 0
+      ? { permissions: result.permissions }
+      : {}),
+  });
+  redirect(safeReturnToRaw(returnTo ?? "") ?? roleHome(result.role));
+}
+
+// ── WebAuthn (passkey) challenge completion ─────────────────────────────────
+
+/**
+ * Browser-facing host + proto of the CURRENT request, forwarded to
+ * identity-svc as x-forwarded-host / x-forwarded-proto. identity-svc derives
+ * the WebAuthn RP ID and expected origin from those headers in non-production
+ * (services/identity-svc/src/services/mfa-webauthn.ts getRpId /
+ * getExpectedOrigin), so a server-side call that didn't forward them would
+ * resolve the RP ID to the identity-svc host and every browser assertion
+ * would fail its origin check. First hop only — proxies may append a
+ * comma-separated chain.
+ */
+async function webauthnForwardHeaders(): Promise<Record<string, string>> {
+  try {
+    const h = await headers();
+    const host = (h.get("x-forwarded-host") ?? h.get("host") ?? "").split(",")[0]!.trim();
+    if (!host) return {};
+    const proto =
+      (h.get("x-forwarded-proto") ?? "").split(",")[0]!.trim() ||
+      (/^(localhost|127\.)/i.test(host) ? "http" : "https");
+    return { "x-forwarded-host": host, "x-forwarded-proto": proto };
+  } catch {
+    // No request context (shouldn't happen for a server action) — let
+    // identity-svc fall back to its own host derivation.
+    return {};
+  }
+}
+
+export type StartWebauthnMfaResult =
+  | { ok: true; options: Record<string, unknown>; challengeToken: string }
+  | { ok: false; code: "expired" | "locked" | "no_passkey" | "unavailable" };
+
+/**
+ * Step 2a of a passkey MFA login: fetch the WebAuthn authentication options
+ * for the open challenge. Returns the options JSON (for the browser ceremony)
+ * plus the short-lived challenge token that must accompany the assertion in
+ * `verifyWebauthnMfaAction`. Never writes any session state — nothing has
+ * been proven yet.
+ */
+export async function startWebauthnMfaAction(mfaToken: string): Promise<StartWebauthnMfaResult> {
+  const token = typeof mfaToken === "string" ? mfaToken.trim() : "";
+  if (!token) return { ok: false, code: "expired" };
+  const baseUrl = process.env.IDENTITY_SVC_URL;
+  if (!baseUrl) return { ok: false, code: "unavailable" };
+
+  const result = await webauthnLoginOptions(baseUrl, token, await webauthnForwardHeaders());
+  if (result.ok) {
+    return { ok: true, options: result.options, challengeToken: result.challengeToken };
+  }
+  if (result.status === 401) return { ok: false, code: "expired" };
+  if (result.status === 429) return { ok: false, code: "locked" };
+  if (result.status === 400) return { ok: false, code: "no_passkey" };
+  return { ok: false, code: "unavailable" };
+}
+
+/** Machine-readable passkey verify failure; the client maps codes to localized copy. */
+export interface VerifyWebauthnMfaFailure {
+  ok: false;
+  code: "invalid_passkey" | "locked" | "expired" | "unavailable";
+  /** Present on `locked` when identity-svc reports how long the lock lasts. */
+  retryAfterSeconds?: number;
+}
+
+/**
+ * Minimal shape check on the browser assertion BEFORE it goes upstream: the
+ * base64url JSON produced by webauthn-browser.ts `serializeAssertion`.
+ * identity-svc re-validates cryptographically; this just refuses garbage
+ * (and non-JSON) without spending an upstream round trip.
+ */
+function parseAssertionJSON(raw: string): Record<string, unknown> | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return null;
+  const cred = parsed as Record<string, unknown>;
+  if (typeof cred.id !== "string" || !cred.id) return null;
+  if (typeof cred.rawId !== "string" || !cred.rawId) return null;
+  if (cred.type !== "public-key") return null;
+  const response = cred.response;
+  if (typeof response !== "object" || response === null) return null;
+  const r = response as Record<string, unknown>;
+  for (const field of ["clientDataJSON", "authenticatorData", "signature"] as const) {
+    if (typeof r[field] !== "string" || !r[field]) return null;
+  }
+  return cred;
+}
+
+/**
+ * Step 2b of a passkey MFA login: exchange challenge token + browser
+ * assertion for a real session. On success this writes the SAME session
+ * fields as `verifyMfaAction` (userId/role/tenantId/accessToken/email/
+ * permissions) and redirects to the re-validated `returnTo` or the role home.
+ * On failure it returns a machine code for the form; no session is ever
+ * written on any non-ok outcome (fail closed).
+ */
+export async function verifyWebauthnMfaAction(
+  challengeToken: string,
+  assertionJSON: string,
+  returnTo?: string | null,
+): Promise<VerifyWebauthnMfaFailure> {
+  const token = typeof challengeToken === "string" ? challengeToken.trim() : "";
+  if (!token) return { ok: false, code: "expired" };
+  const assertion = parseAssertionJSON(typeof assertionJSON === "string" ? assertionJSON : "");
+  if (!assertion) return { ok: false, code: "invalid_passkey" };
+
+  const baseUrl = process.env.IDENTITY_SVC_URL;
+  if (!baseUrl) return { ok: false, code: "unavailable" };
+
+  const result = await webauthnLoginVerify(baseUrl, token, assertion, await webauthnForwardHeaders());
+  if (!result.ok) {
+    if (result.status === 429) {
+      return {
+        ok: false,
+        code: "locked",
+        ...(typeof result.retryAfterSeconds === "number"
+          ? { retryAfterSeconds: result.retryAfterSeconds }
+          : {}),
+      };
+    }
+    // 400 covers failed/unknown credential AND an expired 5-minute challenge
+    // envelope — both restartable with a fresh options call.
+    if (result.status === 400) return { ok: false, code: "invalid_passkey" };
     return { ok: false, code: "unavailable" };
   }
 

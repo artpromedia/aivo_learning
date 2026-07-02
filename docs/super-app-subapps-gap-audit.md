@@ -151,26 +151,38 @@ rows above. Additional parity work landed in the same pass:
 | Mobile fictional fallbacks | "Liam"/"Sarah" display fallbacks removed (CareTeam, CaregiverHome, Resources) — real names with translated `common.aLearner`/`common.theParent` fallbacks |
 | Mobile↔web read divergences | Rewards converged on canonical `getLearnerRewards`; Homework mirrors the real star-balance read; TeacherSyllabus lists real uploads + alignment chips; strict read-parity audit now reports ZERO findings and is locked by `read-parity.test.ts` |
 
+Second pass — all five of those items are now closed too:
+
+| Item | What landed |
+|---|---|
+| Native mobile quiz screen | Real `Quizzes` screen (list via `listQuizzesForLearner`, in-screen take via the answer-key-stripped `getQuizForTaking`, server-graded score + per-question verdicts); registered in App router/nav/learner home; `routeParity` maps `quizzes` to the real screen and the strict-audit debt allowlist entry is removed |
+| WebAuthn passkey ceremony (web) | Full browser ceremony on `MfaChallenge`: dependency-free base64url/assertion codecs (`webauthn-browser.ts`), server actions calling identity-svc `login/options` + `login/verify` with browser-origin header forwarding (RP-ID correct in every topology), session written only on a verified assertion, calm cancelled/failed/no-credential errors, recovery-code fallback intact (29 new tests) |
+| Mobile recovery-code entry | `XXXX-XXXX-XXXX` recovery input (case/dash-insensitive, mirrors `packages/security` canonicalization), toggle from the 6-digit view; webauthn accounts start in recovery mode with honest copy — the false "6-digit backup code" line is gone |
+| Syllabus text extraction | DOCX text layer extracted dependency-free (ZIP walk + inflate + `w:t` runs); images and scanned PDFs OCR'd via feature-detected `tesseract`/`pdftoppm` CLIs (20s timeouts, page/output caps, `SYLLABUS_DISABLE_OCR` hatch); hosts without the tools keep the documented filename-only fallback |
+| `help_*` schema drift | Journaled `packages/db` migration 0145 mirrors the help-center image's self-contained migration; `check:schema-drift` reports all 409 tables covered |
+
 What genuinely remains (documented, honest):
 
 | Item | Why | Recommendation |
 |---|---|---|
-| Native mobile quiz screen | Web `/learner/quizzes` deep-links map to the Homework screen (annotated in `routeParity.ts` + strict-audit allowlist as tracked parity debt) | Ship a native quiz list/take screen |
-| WebAuthn passkey ceremony on the web credentials form | Challenge UI supports email OTP/TOTP/recovery; a WebAuthn challenge is completable via recovery code only (the UI says so) | Add the passkey ceremony to the signin form |
-| Mobile recovery-code entry | Mobile MFA screen is 6-digit (email/TOTP) only | Follow-up screen |
-| Syllabus text extraction limits | No OCR (scanned PDFs → filename-keyword matching only) and no DOCX text layer — documented in `syllabus-alignment.ts`; status stays honestly `stored` when nothing matches | Add an extraction service if/when needed |
-| Stripe live-mode | External account configuration, not code | Configure keys in the deploy environment |
-| `help_*` tables schema drift (`packages/db`) | Pre-existing on the branch (help-center schema landed without a journaled migration, before this work) | Author migration 0145 for `help-center.ts` |
+| Stripe live keys | Secrets are external account configuration and cannot live in the repo. The operational half IS shipped: `scripts/check-billing-env.mjs` preflight (secret-safe; P0 on prod-without-key / prod-with-test-key / mode mismatch) + `docs/deploy/stripe-live-mode.md` runbook; webhook verification was audited and already fail-closes in production | Configure live keys per the runbook, run the preflight before cutover |
+| OCR requires host CLIs | `tesseract` (+`poppler-utils` for scanned PDFs) must be present on the family-svc host; absent tools degrade honestly to filename-only matching (feature-detected, documented in `syllabus-alignment.ts`) | Install both packages in the family-svc image |
+| Passkey ceremony on mobile | React Native needs the platform passkey APIs (no `navigator.credentials`); webauthn accounts sign in on mobile via recovery codes, with honest copy saying so | Adopt a native passkey module when mobile auth is next touched |
 
 ## Verification summary
 
 - Release-gate suite (`node scripts/run-all-audits.mjs`): 23/23 PASS
-  (i18n gate: 0 missing / 0 empty ×10 locales; strict mobile parity: 0 findings).
-- apps/web: typecheck PASS; lint PASS; full vitest suite 126 files / 910 tests PASS.
-- apps/mobile: 38/38 tests PASS (incl. the strict read-parity lock).
-- services/family-svc: build PASS; 111/111 tests against real Postgres; OpenAPI
-  coverage ratchet improved 67 → 66 uncovered (all new routes ship response schemas).
-- packages/db: `syllabus_uploads` migration (0144) journaled + applied cleanly.
+  (i18n gate: 0 missing / 0 empty ×10 locales; strict mobile parity: 0 findings;
+  ux-parity: 0 findings after the native quiz screen landed).
+- apps/web: typecheck PASS; lint PASS; full vitest suite 128 files / 939 tests PASS
+  (incl. 29 WebAuthn ceremony tests).
+- apps/mobile: 42/42 tests PASS (strict read-parity lock, quiz reads, MFA
+  recovery-entry contract).
+- services/family-svc: build PASS; 115/115 tests against real Postgres (incl. a
+  real tesseract round-trip on a pdftoppm-rendered page); OpenAPI coverage
+  ratchet improved 67 → 66 uncovered (all new routes ship response schemas).
+- packages/db: `syllabus_uploads` (0144) + `help_center` (0145) migrations
+  journaled + applied cleanly; `check:schema-drift` 409/409 covered.
 - services/assessment-svc, learning-svc, homework-svc: builds + test suites PASS
   (unchanged this pass).
 - Regression suites added for the reported failure class: `parent-home-degrade.test.ts`

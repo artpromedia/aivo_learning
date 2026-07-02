@@ -39,6 +39,7 @@ variant enforced in CI via the release gate).
 | Parent reports plain-language | New real-data section copy | `parent.reports.plain*` (7 keys) ×10 |
 | Brain profile page | `"Your learner"` fallback hardcoded; canned `personaBody` | `common.aLearner`; truthful provenance copy + `adjustPlaceholder` ×10 |
 | MFA sign-in challenge (new surface) | New challenge step needed full copy incl. plural lockout/attempts errors | `auth.mfa.*` (21 keys: title, method subtitles, labels, resend states, recovery toggle, 8 error strings) ×10, real translations |
+| Passkey (WebAuthn) ceremony | New passkey flow on the challenge form | 7 more `auth.mfa.*` keys (webauthn subtitle, passkey button/busy/toggle, cancelled/failed/no-credential errors) ×10, real translations (llave de acceso / clé d'accès / Passkey / chave de acesso / पासकी / مفتاح المرور / パスキー / 패스키 / 通行密钥) |
 | Learner quizzes (new surface) | New kid-facing list page + home quick-link | `learner.quizzes.*` (12 keys incl. ICU plurals) ×10, real translations |
 | Parent settings family panel | Fabricated PII value `emergencyValue` ("Michael Hamilton · (555) 987-6543") shipped in every catalog, unreferenced in code | Key deleted from all 10 catalogs |
 | Mobile caregiver/care-team/resources | Fictional "Liam"/"Sarah" shown to real users | Real names with `common.aLearner`/`common.theParent` fallbacks via the mobile i18n shim |

@@ -258,11 +258,15 @@
       "subtitle": {
         "email": "Introduce el código de 6 dígitos que te enviamos por correo.",
         "totp": "Introduce el código de 6 dígitos de tu app de autenticación.",
-        "recovery": "Introduce uno de tus códigos de recuperación. Cada código funciona una sola vez."
+        "recovery": "Introduce uno de tus códigos de recuperación. Cada código funciona una sola vez.",
+        "webauthn": "Usa tu llave de acceso para terminar de iniciar sesión."
       },
       "codeLabel": "Código de verificación",
       "recoveryLabel": "Código de recuperación",
       "verify": "Verificar código",
+      "passkeyButton": "Usar mi llave de acceso",
+      "passkeyBusy": "Esperando tu llave de acceso…",
+      "usePasskey": "Usar mi llave de acceso en su lugar",
       "resend": "Reenviar código",
       "resending": "Enviando un nuevo código…",
       "resent": "Te enviamos un nuevo código.",
@@ -277,7 +281,10 @@
         "expired": "Este intento de inicio de sesión ha caducado. Vuelve a iniciar sesión.",
         "unavailable": "No pudimos verificar el código en este momento. Inténtalo de nuevo.",
         "resendLimit": "Has alcanzado el límite de reenvíos. Vuelve a iniciar sesión.",
-        "resendFailed": "No pudimos enviar un nuevo código. Inténtalo de nuevo."
+        "resendFailed": "No pudimos enviar un nuevo código. Inténtalo de nuevo.",
+        "passkeyCancelled": "Se canceló el inicio de sesión con llave de acceso: inténtalo de nuevo o usa un código de recuperación.",
+        "passkeyFailed": "No se pudo verificar esa llave de acceso. Inténtalo de nuevo o usa un código de recuperación.",
+        "passkeyNoCredential": "Esta cuenta no tiene una llave de acceso registrada. Usa un código de recuperación."
       }
     }
   },
