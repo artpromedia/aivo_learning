@@ -4,15 +4,10 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Play, X, ExternalLink } from "lucide-react";
 
-/**
- * Interactive product walkthrough served as a self-contained static bundle from /public.
- * The middleware grants this exact path a same-origin-frameable header set (see
- * src/middleware.ts) so it can render inside the dialog below; everywhere else on the
- * site framing stays fully denied.
- */
-export const DEMO_SRC = "/demo/aivo-onboarding-demo.html";
+/** Product demo video (H.264 720p, faststart) served as a static asset from /public. */
+export const DEMO_SRC = "/demo/aivo-onboarding-demo.mp4";
 
-/** Hero "Watch Demo" CTA — opens the onboarding demo in an accessible modal dialog. */
+/** Hero "Watch Demo" CTA — plays the onboarding demo video in an accessible modal dialog. */
 export function WatchDemoButton() {
   const t = useTranslations("marketing");
   const [open, setOpen] = React.useState(false);
@@ -83,10 +78,16 @@ export function WatchDemoButton() {
                 </button>
               </div>
             </div>
-            <iframe
+            {/* The demo is a silent screen recording — no audio track, so no captions to provide. */}
+            {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
+            <video
               src={DEMO_SRC}
               title={t("watchDemo.title")}
-              className="aspect-[16/10] w-full bg-[#faf9f5]"
+              className="aspect-video w-full bg-[#FBFAFE]"
+              controls
+              autoPlay
+              playsInline
+              preload="metadata"
             />
           </div>
         </div>
