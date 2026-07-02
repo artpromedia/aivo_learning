@@ -2,12 +2,13 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Search, Send, Lock, MoreHorizontal, Check, Star } from "lucide-react";
+import { Search, Send, Lock, Check, Star } from "lucide-react";
 import type { Conversation, Message } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { formatTime } from "@/lib/time";
+import { useToast } from "@/components/primitives/Toast";
 import { Spinner } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -24,11 +25,14 @@ export function MessagesView() {
   const convos = useResult(() => api.listConversations(), []);
   const [tab, setTab] = React.useState<Tab>("all");
   const [activeId, setActiveId] = React.useState<string | null>(null);
+  const [query, setQuery] = React.useState("");
 
   const list = React.useMemo(() => convos.data ?? [], [convos.data]);
   const unreadCount = list.filter((c) => c.unread > 0).length;
+  const q = query.trim().toLowerCase();
   const visible = list.filter((c) =>
-    tab === "all" ? !c.archived : tab === "unread" ? c.unread > 0 && !c.archived : c.archived,
+    (tab === "all" ? !c.archived : tab === "unread" ? c.unread > 0 && !c.archived : c.archived) &&
+    (!q || c.name.toLowerCase().includes(q) || c.preview.toLowerCase().includes(q)),
   );
 
   // default to first non-archived conversation once loaded
@@ -49,9 +53,16 @@ export function MessagesView() {
         {/* conversation list */}
         <div className="flex flex-col overflow-hidden rounded-[18px] border border-default bg-card">
           <div className="border-b border-subtle p-3.5">
-            <div className="flex items-center gap-2 rounded-[11px] border border-default bg-surface px-3 py-2.5 text-[13px] text-muted-faint">
-              <Search className="size-[15px]" aria-hidden /> {t("search")}
-            </div>
+            <label className="flex items-center gap-2 rounded-[11px] border border-default bg-surface px-3 py-2.5 text-[13px] text-muted-faint focus-within:border-primary">
+              <Search className="size-[15px] shrink-0" aria-hidden />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t("search")}
+                aria-label={t("search")}
+                className="w-full border-none bg-transparent text-[13px] text-ink outline-none placeholder:text-muted-faint"
+              />
+            </label>
           </div>
           <div className="flex gap-[18px] border-b border-subtle px-4 pt-2.5">
             {(["all", "unread", "archived"] as Tab[]).map((tb) => (
@@ -145,6 +156,8 @@ function Thread({ convo, name }: { convo: Conversation; name: string }) {
   const messages = useResult(() => api.listMessages(convo.id), [convo.id]);
   const [sent, setSent] = React.useState<Message[]>([]);
   const [draft, setDraft] = React.useState("");
+  const [sending, setSending] = React.useState(false);
+  const { toast } = useToast();
   const endRef = React.useRef<HTMLDivElement>(null);
 
   const thread = [...(messages.data ?? []), ...sent];
@@ -155,10 +168,17 @@ function Thread({ convo, name }: { convo: Conversation; name: string }) {
 
   const send = async () => {
     const body = draft.trim();
-    if (!body) return;
-    setDraft("");
+    if (!body || sending) return;
+    setSending(true);
     const r = await api.sendMessage(convo.id, body);
-    if (r.data) setSent((s) => [...s, r.data!]);
+    setSending(false);
+    if (r.status === "success" && r.data) {
+      setSent((s) => [...s, r.data!]);
+      setDraft("");
+    } else {
+      // Keep the draft so nothing the parent typed is lost, and say so.
+      toast(r.status === "error" && r.error?.message ? r.error.message : tc("states.errorBody"), { tone: "error" });
+    }
   };
 
   return (
@@ -173,11 +193,7 @@ function Thread({ convo, name }: { convo: Conversation; name: string }) {
         </span>
         <div className="flex-1">
           <div className="text-[14.5px] font-extrabold text-ink">{convo.name}</div>
-          <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-600">
-            <span className="size-[7px] rounded-full bg-emerald-500" /> {t("online")}
-          </div>
         </div>
-        <MoreHorizontal className="size-5 text-muted-faint" aria-hidden />
       </div>
 
       {/* messages */}
@@ -224,6 +240,7 @@ function Thread({ convo, name }: { convo: Conversation; name: string }) {
           <button
             type="button"
             onClick={send}
+            disabled={sending}
             className="inline-flex items-center gap-1.5 rounded-[10px] bg-primary px-4 py-2.5 text-[13px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             {t("send")} <Send className="size-[15px]" aria-hidden />

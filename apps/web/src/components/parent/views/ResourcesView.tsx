@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Sparkles, Search, Bookmark, ChevronRight, FileText, BookOpen } from "lucide-react";
+import { Sparkles, Search, ChevronRight, BookOpen } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useParentLearners } from "../ParentLearnerContext";
 
@@ -35,13 +35,12 @@ export function ResourcesView() {
   const recommended = t.raw("recommended") as Item[];
   const list = t.raw("list") as Item[];
   const [cat, setCat] = React.useState<string>("all");
+  const [query, setQuery] = React.useState("");
 
-  const filtered = cat === "all" ? list : list.filter((r) => r.cat === cat);
-  const saved = [
-    { key: "iepChecklist", icon: FileText, tint: "bg-sky-50 text-sky-600" },
-    { key: "visualSchedule", icon: FileText, tint: "bg-amber-50 text-amber-600" },
-    { key: "readingRoutines", icon: BookOpen, tint: "bg-teal-50 text-teal-600" },
-  ] as const;
+  const q = query.trim().toLowerCase();
+  const filtered = (cat === "all" ? list : list.filter((r) => r.cat === cat)).filter(
+    (r) => !q || r.title.toLowerCase().includes(q) || r.desc.toLowerCase().includes(q),
+  );
 
   return (
     <div>
@@ -110,24 +109,19 @@ export function ResourcesView() {
 
         {/* right rail */}
         <div className="flex flex-col gap-4">
-          <div className="flex items-center gap-2 rounded-[13px] border border-default bg-card px-3.5 py-3 text-[13px] text-muted-faint">
-            <Search className="size-[15px]" aria-hidden /> {t("search")}
-          </div>
-          <div className="rounded-[18px] border border-default bg-card p-[18px] shadow-card">
-            <div className="mb-3 flex items-center gap-2 font-heading text-[15px] font-bold text-ink">
-              <Bookmark className="size-4 text-primary" aria-hidden /> {t("savedTitle")}
-            </div>
-            <div className="flex flex-col gap-2.5">
-              {saved.map(({ key, icon: Icon, tint }) => (
-                <div key={key} className="flex items-center gap-2.5">
-                  <span className={cn("grid size-[30px] shrink-0 place-items-center rounded-lg", tint)}>
-                    <Icon className="size-[15px]" aria-hidden />
-                  </span>
-                  <div className="text-[12.5px] font-bold text-ink">{t(`saved.${key}`)}</div>
-                </div>
-              ))}
-            </div>
-          </div>
+          {/* real search over the library (was a static, non-functional box);
+              the fabricated "Saved resources" rail is gone — no save feature
+              exists, so nothing may claim the user saved anything */}
+          <label className="flex items-center gap-2 rounded-[13px] border border-default bg-card px-3.5 py-3 text-[13px] text-muted-faint focus-within:border-primary">
+            <Search className="size-[15px] shrink-0" aria-hidden />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t("search")}
+              aria-label={t("search")}
+              className="w-full border-none bg-transparent text-[13px] text-ink outline-none placeholder:text-muted-faint"
+            />
+          </label>
           <div className="rounded-[18px] bg-gradient-to-br from-primary to-primary-dark p-5 text-white">
             <div className="flex items-center gap-2 font-heading text-[15px] font-bold">
               <ChevronRight className="size-4" aria-hidden /> {t("helpTitle")}

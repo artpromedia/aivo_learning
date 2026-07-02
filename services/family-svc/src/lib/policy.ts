@@ -447,7 +447,17 @@ export async function resolveEffectivePermissions(
     for (const id of ids) byGrant.set(id, []);
     for (const p of perms) byGrant.get(p.grantId)!.push(p.permissionKey);
 
-    const grants = rows.map((r) => ({
+    const grants: Array<{
+      id: string;
+      learnerId: string;
+      relationship: RelationshipKind;
+      invitationSource: string;
+      status: string;
+      organizationId: string | null;
+      permissions: string[];
+      grantedBy: string | null;
+      userId: string;
+    }> = rows.map((r) => ({
       id: r.id,
       learnerId: r.learnerId,
       relationship: r.relationship as RelationshipKind,

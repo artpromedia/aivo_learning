@@ -35,6 +35,7 @@ import {
   type InviteStatus,
 } from "../lib/contribution-status.js";
 import { type AuthUser, authenticateRequest, isUuid, verifyParentOwnership } from "../auth.js";
+import { acceptAccessInvitation } from "./access-grants.js";
 import { emitFamilyAudit, emitChildProfileDisclosure } from "../lib/audit.js";
 import {
   withSeatReservation,
@@ -1712,6 +1713,51 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           .set({ status: "ACCEPTED", acceptedAt: now, acceptedUserId: claims.sub })
           .where(eq(teacherParentInvites.id, row.id));
         accepted.push({ role: "teacher_parent", learnerId: row.learnerId });
+      }
+
+      // Access-grant invitations (caregiver / therapist permission grants from
+      // the parent Team & access screen). The emailed deep link lands on the
+      // same /accept-invite page as every other family-svc invite, so this
+      // handler claims them too: the caller's email is VERIFIED (gate above),
+      // and with a token we claim only the invitation that token addresses.
+      const pendingAccess = await db
+        .select()
+        .from(accessInvitations)
+        .where(
+          and(
+            eq(accessInvitations.recipientEmail, userEmail),
+            eq(accessInvitations.status, "PENDING"),
+            ...(tokenHash ? [eq(accessInvitations.tokenHash, tokenHash)] : []),
+          ),
+        );
+      for (const row of pendingAccess) {
+        // Pre-bound to a different account → not this caller's invitation.
+        if (row.recipientUserId && row.recipientUserId !== claims.sub) continue;
+        if (!notExpired(row.expiresAt)) {
+          await db
+            .update(accessInvitations)
+            .set({ status: "EXPIRED", updatedAt: now })
+            .where(eq(accessInvitations.id, row.id));
+          continue;
+        }
+        const grant = await acceptAccessInvitation(db, row, claims.sub);
+        accepted.push({ role: row.relationship, learnerId: row.learnerId });
+        await emitFamilyAudit({
+          db,
+          request,
+          eventType: "ACCESS_INVITATION_ACCEPTED",
+          tenantId: row.tenantId,
+          learnerId: row.learnerId,
+          resourceId: row.id,
+          actor: { userId: claims.sub, role: claims.role },
+          details: { grantId: grant.id, relationship: row.relationship, via: "collaboration_accept_invite" },
+        });
+        void notifyParentOfInviteResponse(db, app, {
+          parentId: row.invitedBy,
+          learnerId: row.learnerId,
+          outcome: "accepted",
+          role: row.relationship.includes("therapist") ? "therapist" : "caregiver",
+        });
       }
 
       if (accepted.length > 0) {

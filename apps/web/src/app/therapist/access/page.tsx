@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { ShieldCheck } from "lucide-react";
 import { listMyInvitations, acceptInvitation, declineInvitation } from "@/lib/api/wire/access";
 import type { AccessInvitationSummary } from "@/lib/contracts/learner-permissions";
@@ -8,10 +9,12 @@ import { useTherapistScope } from "@/components/therapist/TherapistScope";
 import { Loading } from "@/components/states/Loading";
 
 export default function TherapistAccessPage() {
+  const t = useTranslations("therapist.access");
   const { effective, status, reload } = useTherapistScope();
   const [invitations, setInvitations] = React.useState<AccessInvitationSummary[]>([]);
   const [loadingInvites, setLoadingInvites] = React.useState(true);
   const [busy, setBusy] = React.useState<string | null>(null);
+  const [acceptError, setAcceptError] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     setLoadingInvites(true);

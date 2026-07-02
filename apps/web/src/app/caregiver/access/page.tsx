@@ -18,6 +18,7 @@ export default function CaregiverAccessPage() {
   const [invitations, setInvitations] = React.useState<AccessInvitationSummary[]>([]);
   const [loadingInvites, setLoadingInvites] = React.useState(true);
   const [busy, setBusy] = React.useState<string | null>(null);
+  const [acceptError, setAcceptError] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     setLoadingInvites(true);
@@ -91,7 +92,7 @@ export default function CaregiverAccessPage() {
           <Loading label="…" card={false} />
         ) : invitations.length === 0 ? (
           <div className="rounded-[14px] border border-default bg-card p-4 text-[13.5px] text-muted">
-            No pending invitations.
+            {t("noPendingInvitations")}
           </div>
         ) : (
           <ul className="space-y-3">
@@ -108,29 +109,30 @@ export default function CaregiverAccessPage() {
                     disabled={busy === inv.id}
                     className="rounded-[10px] bg-primary px-3 py-1.5 text-[12.5px] font-extrabold text-white"
                     onClick={async () => {
-                      // The accept endpoint requires the token from the email.
-                      // For invitations resolved server-side to this user (no token
-                      // needed) the parent UI surfaces the token directly; otherwise
-                      // the user clicks through the email link to /accept-invite.
-                      const token = window.prompt("Paste the invitation token from your email");
-                      if (!token) return;
+                      // Token-less accept: family-svc verifies server-side that
+                      // this signed-in session's (verified) email is the invited
+                      // address. The emailed deep link remains an alternative.
                       setBusy(inv.id);
+                      setAcceptError(null);
                       try {
-                        await acceptInvitation(inv.id, token);
+                        await acceptInvitation(inv.id);
                         setInvitations((xs) => xs.filter((x) => x.id !== inv.id));
                         reload();
+                      } catch {
+                        setAcceptError(t("acceptError"));
                       } finally {
                         setBusy(null);
                       }
                     }}
                   >
-                    Accept
+                    {t("accept")}
                   </button>
                   <button
                     disabled={busy === inv.id}
                     className="rounded-[10px] border border-default bg-surface px-3 py-1.5 text-[12.5px] font-extrabold text-ink"
                     onClick={async () => {
                       setBusy(inv.id);
+                      setAcceptError(null);
                       try {
                         await declineInvitation(inv.id);
                         setInvitations((xs) => xs.filter((x) => x.id !== inv.id));
@@ -139,12 +141,20 @@ export default function CaregiverAccessPage() {
                       }
                     }}
                   >
-                    Decline
+                    {t("decline")}
                   </button>
                 </div>
               </li>
             ))}
           </ul>
+        )}
+        {acceptError && (
+          <div
+            role="alert"
+            className="mt-3 rounded-[11px] border border-red-200 bg-red-50 px-3.5 py-2.5 text-[13px] font-bold text-red-700"
+          >
+            {acceptError}
+          </div>
         )}
       </section>
 

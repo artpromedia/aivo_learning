@@ -66,12 +66,20 @@ export interface InviteTherapistInput {
   organizationId?: string;
   specialty?: string;
 }
+export interface InviteEmailDelivery {
+  /** Real delivery outcome from family-svc — `failed` means the invitation row
+   * was created but the email did NOT go out (comms-svc down/misconfigured),
+   * so the UI must warn instead of claiming success. */
+  status: "sent" | "pending" | "failed";
+  reason?: string;
+}
 export interface CreatedInvitation {
   id: string;
   publicRef: string;
   token: string;
   status: "PENDING";
   expiresAt: string;
+  emailDelivery?: InviteEmailDelivery;
 }
 
 export async function inviteCaregiver(
@@ -107,13 +115,18 @@ export async function listInvitationsForLearner(
   return asJson(res);
 }
 
+/**
+ * Accept an invitation. The token (from the email deep link) is optional: a
+ * signed-in invitee whose verified email matches the invitation may accept
+ * without it — family-svc verifies the session email server-side.
+ */
 export async function acceptInvitation(
   id: string,
-  token: string,
+  token?: string,
 ): Promise<{ grantId: string; status: string }> {
   const res = await fetch(
     apiUrl(`${BASE}/invitations/${id}/accept`),
-    fetchOpts({ method: "POST", body: JSON.stringify({ token }) }),
+    fetchOpts({ method: "POST", body: JSON.stringify(token ? { token } : {}) }),
   );
   return asJson(res);
 }
@@ -126,7 +139,13 @@ export async function declineInvitation(id: string): Promise<{ ok: true }> {
 }
 export async function resendInvitation(
   id: string,
-): Promise<{ id: string; token: string; publicRef: string; expiresAt: string }> {
+): Promise<{
+  id: string;
+  token: string;
+  publicRef: string;
+  expiresAt: string;
+  emailDelivery?: InviteEmailDelivery;
+}> {
   const res = await fetch(
     apiUrl(`${BASE}/invitations/${id}/resend`),
     fetchOpts({ method: "POST", body: "{}" }),
