@@ -70,6 +70,20 @@ export interface LearnerEngagement {
   week: WeekActivity[];
 }
 
+/** A badge the learner actually earned (family-svc learner_badges). */
+export interface LearnerRewardBadge { key: string; earnedAt?: ISODate }
+export interface LearnerRewardMilestone { id: ID; type: string; title: string; createdAt?: ISODate }
+/** Real rewards read (family-svc /learners/:id/rewards) — never fabricated. */
+export interface LearnerRewards {
+  learnerId: ID;
+  stars: number;
+  currentStreakDays: number;
+  longestStreakDays: number;
+  lessonsCompleted: number;
+  badges: LearnerRewardBadge[];
+  milestones: LearnerRewardMilestone[];
+}
+
 export interface SkillMastery { skill: string; subject: Subject; pct: number; level: MasteryLevel }
 export type MasteryLevel = "new" | "building" | "on_grade" | "advanced";
 export interface MasteryMap {

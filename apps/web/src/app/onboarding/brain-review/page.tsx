@@ -334,7 +334,10 @@ export default function BrainReviewPage() {
                 </p>
               )}
               <div className="flex items-center justify-between gap-3.5">
-                <Link href={`/onboarding/baseline?${qs}`} className="px-2 py-3 text-base font-bold text-muted">
+                {/* Back to the ADAPTIVE baseline — the forward flow (assessment page)
+                    routes through /onboarding/baseline-adaptive, not the deprecated
+                    fixed-question /onboarding/baseline. */}
+                <Link href={`/onboarding/baseline-adaptive?${qs}`} className="px-2 py-3 text-base font-bold text-muted">
                   {tRoot("back")}
                 </Link>
                 {consent ? (

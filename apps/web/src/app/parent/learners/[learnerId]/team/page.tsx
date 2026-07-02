@@ -102,16 +102,24 @@ export default function TeamHubPage() {
     // Refresh the server-authoritative seat snapshot so usage + gating update.
     ent.reload();
   };
-  const remind = (m: TeamMember) => {
-    api.remindTeamMember(learnerId, m.teamRole, m.id);
-    setReminded((r) => ({ ...r, [m.id]: true }));
+  // Both actions confirm against the server before the UI claims anything —
+  // a failed remind/revoke previously flipped the row anyway (fake success).
+  const remind = async (m: TeamMember) => {
+    const res = await api.remindTeamMember(learnerId, m.teamRole, m.id);
+    if (res.status === "success") setReminded((r) => ({ ...r, [m.id]: true }));
+    else setSendErr(t("deliveryWarnMsg", { email: m.email }));
   };
-  const confirmRemove = () => {
+  const confirmRemove = async () => {
     if (!removing) return;
-    api.revokeTeamMember(learnerId, removing.teamRole, removing.id);
-    // Mark revoked (don't drop the row) so the parent sees a definitive state
-    // and it stays consistent with what the server returns on reload.
-    setMembers((m) => (m ?? []).map((x) => (x.id === removing.id ? { ...x, status: "revoked" } : x)));
+    const target = removing;
+    const res = await api.revokeTeamMember(learnerId, target.teamRole, target.id);
+    if (res.status === "success") {
+      // Mark revoked (don't drop the row) so the parent sees a definitive state
+      // and it stays consistent with what the server returns on reload.
+      setMembers((m) => (m ?? []).map((x) => (x.id === target.id ? { ...x, status: "revoked" } : x)));
+    } else {
+      setSendErr(t("deliveryWarnMsg", { email: target.email }));
+    }
     setRemoving(null);
   };
 
@@ -271,7 +279,7 @@ export default function TeamHubPage() {
                   {(m.status === "invited" || m.status === "expired") && (
                     <button
                       type="button"
-                      onClick={() => remind(m)}
+                      onClick={() => void remind(m)}
                       disabled={reminded[m.id]}
                       className="inline-flex items-center gap-1.5 rounded-[10px] border border-subtle bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
@@ -297,7 +305,7 @@ export default function TeamHubPage() {
       <ConfirmDialog
         open={removing !== null}
         onClose={() => setRemoving(null)}
-        onConfirm={confirmRemove}
+        onConfirm={() => void confirmRemove()}
         title={removing ? t("removeTitle", { name: removing.name }) : ""}
         body={t("removeBody", { learner: name })}
         confirmLabel={t("removeConfirm")}

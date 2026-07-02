@@ -112,13 +112,53 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
           <div className="grid place-items-center py-16"><Loading label={tc("states.loading")} /></div>
         )}
 
-        {runner.status === "error" && (
-          <div className="mx-auto max-w-md py-10">
-            <ErrorState title={tc("states.errorTitle")} onRetry={runner.reload} retryLabel={tc("actions.tryAgain")} />
-          </div>
-        )}
+        {runner.status === "error" && (() => {
+          // i18n keys under learner.stage.gates.* are new (messages/*.json is
+          // translator-owned); until they land, render the English source.
+          const msg = (key: string, fallback: string) => (t.has(key) ? t(key) : fallback);
+          const gate = stageStartGate(runner.error);
+          return (
+            <div className="mx-auto max-w-md py-10">
+              {gate === "brainApproval" && (
+                <PermissionDenied
+                  title={msg("gates.brainTitle", "A grown-up needs to say yes first")}
+                  body={msg("gates.brainBody", "Your learning brain is waiting for your grown-up to approve it. Ask them to check their AIVO app — then we can start!")}
+                  actionLabel={msg("gates.brainAction", "Check again")}
+                  onAction={runner.reload}
+                />
+              )}
+              {gate === "quota" && (
+                <PermissionDenied
+                  title={msg("gates.quotaTitle", "Your learning time is used up for this week")}
+                  body={msg("gates.quotaBody", "Amazing work this week! Your learning time fills back up soon. You can rest in the calm corner while you wait.")}
+                  actionLabel={msg("gates.quotaAction", "Visit the calm corner")}
+                  actionHref="/learner/calm"
+                />
+              )}
+              {gate === "subscription" && (
+                <PermissionDenied
+                  title={msg("gates.subscriptionTitle", "This stage needs a grown-up to unlock it")}
+                  body={msg("gates.subscriptionBody", "This tutor isn't part of your plan yet. Ask your grown-up to add it — you can send them a note from your stages page.")}
+                  actionLabel={msg("gates.subscriptionAction", "Back to my stages")}
+                  actionHref="/learner/stages"
+                />
+              )}
+              {gate === "grade" && (
+                <PermissionDenied
+                  title={msg("gates.gradeTitle", "We need one quick grown-up step")}
+                  body={msg("gates.gradeBody", "A grown-up needs to set your grade level before lessons can start. Ask them to update it in their AIVO app.")}
+                  actionLabel={msg("gates.gradeAction", "Check again")}
+                  onAction={runner.reload}
+                />
+              )}
+              {gate === null && (
+                <ErrorState title={tc("states.errorTitle")} onRetry={runner.reload} retryLabel={tc("actions.tryAgain")} />
+              )}
+            </div>
+          );
+        })()}
 
-        {runner.status !== "fetching" && runner.status !== "error" && runner.status !== "complete" && current && (
+        {runner.status !== "fetching" && runner.status !== "error" && runner.status !== "complete" && runner.status !== "saving" && runner.status !== "completeError" && current && (
           <>
             <div className="mb-4 flex gap-3">
               <img src="/assets/cloud-coach.png" alt="" className="size-[46px] shrink-0 self-start" aria-hidden />
@@ -218,10 +258,29 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
           </>
         )}
 
+        {runner.status === "saving" && (
+          <div className="ml-[58px] grid place-items-center rounded-[20px] border border-subtle bg-white px-6 py-10 shadow-card">
+            <Loading label={t("completeSaving")} />
+          </div>
+        )}
+
+        {/* The completion write failed — be honest instead of celebrating. */}
+        {runner.status === "completeError" && (
+          <div className="ml-[58px] max-w-md">
+            <ErrorState
+              title={t("completeErrorTitle")}
+              body={t("completeErrorBody")}
+              onRetry={runner.retryCompletion}
+              retryLabel={tc("actions.tryAgain")}
+              helpLabel={tc("actions.getHelp")}
+            />
+          </div>
+        )}
+
         {runner.status === "complete" && (
           <div className="ml-[58px] rounded-[20px] border border-subtle bg-white px-6 py-7 shadow-card">
-            <div className="font-heading text-2xl font-bold text-ink">Lesson complete</div>
-            <p className="mt-2 text-sm font-semibold text-muted">Your work was saved for this session.</p>
+            <div className="font-heading text-2xl font-bold text-ink">{t("completeTitle")}</div>
+            <p className="mt-2 text-sm font-semibold text-muted">{t("completeBody")}</p>
             <button type="button" onClick={() => router.push("/learner/stages")} className="mt-5 rounded-[12px] bg-gradient-primary px-5 py-2.5 text-sm font-extrabold text-white shadow-purple">
               {tStages("back")}
             </button>

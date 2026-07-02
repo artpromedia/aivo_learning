@@ -78,11 +78,20 @@ export function LearnerProfileForm({ profiles = [] }: { profiles?: readonly Lear
             </button>
           );
         })}
-        <Link href="/onboarding/create-pin" className="flex w-[96px] flex-col items-center justify-center gap-2 rounded-[18px] border-[1.5px] border-dashed border-slate-300 text-muted-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+        {/* Adding a profile is a PARENT flow (onboarding requires a parent
+            session — /onboarding/create-pin would just bounce to /signin).
+            Send the grown-up to the parent sign-in, returning into the
+            add-learner onboarding step, and say so honestly below. */}
+        <Link href="/signin?returnTo=/onboarding/learner/new" className="flex w-[96px] flex-col items-center justify-center gap-2 rounded-[18px] border-[1.5px] border-dashed border-slate-300 text-muted-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
           <span className="grid size-9 place-items-center rounded-full bg-primary/10 text-primary"><Plus className="size-5" aria-hidden /></span>
           <span className="text-[13px] font-bold">{t("addProfile")}</span>
         </Link>
       </div>
+      <p className="mx-auto mt-3 max-w-[430px] text-center text-[13px] font-semibold text-muted-faint">
+        {t.has("addProfileNote")
+          ? t("addProfileNote")
+          : "New profiles are set up by a grown-up — “Add profile” goes to the parent sign-in first."}
+      </p>
 
       <form action={submit} className="mt-6 flex flex-col items-center">
         <input type="hidden" name="learnerId" value={profile} />

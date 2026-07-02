@@ -35,7 +35,9 @@ export default function AdaptiveBaselinePage() {
   const [item, setItem] = React.useState<RenderItem | null>(null);
   const [sessionId, setSessionId] = React.useState<string | null>(null);
   const [answered, setAnswered] = React.useState(0);
-  const [phase, setPhase] = React.useState<"intro" | "loading" | "item" | "finalizing" | "done" | "error">("intro");
+  const [phase, setPhase] = React.useState<
+    "intro" | "loading" | "item" | "finalizing" | "finalizeError" | "done" | "error"
+  >("intro");
   const [busy, setBusy] = React.useState(false);
   const shownAt = React.useRef<number>(0);
 
@@ -62,7 +64,14 @@ export default function AdaptiveBaselinePage() {
 
   async function finish(sid: string) {
     setPhase("finalizing");
-    await finalizeAdaptiveBaseline(learnerId, sid);
+    // Finalize builds the learning profile server-side. A failed finalize must
+    // NOT advance to brain-review with a fake "All done!" — the answers are
+    // persisted server-side, so surface an honest, retryable error instead.
+    const r = await finalizeAdaptiveBaseline(learnerId, sid);
+    if (r.status !== "success") {
+      setPhase("finalizeError");
+      return;
+    }
     setPhase("done");
   }
 
@@ -128,6 +137,34 @@ export default function AdaptiveBaselinePage() {
         <p className="text-lg font-semibold text-[#5B5470]">
           {phase === "loading" ? "Setting up the activities…" : "Building the learning profile…"}
         </p>
+      </div>
+    );
+  }
+
+  if (phase === "finalizeError") {
+    return (
+      <div className={cn(SHELL, "items-center justify-center px-6 text-center")}>
+        <div className="max-w-[480px] rounded-[24px] bg-white px-8 py-10 shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
+          <h1 className="font-heading text-2xl font-bold">We couldn’t build the learning profile</h1>
+          <p className="mt-2 text-[#5B5470]">
+            The activities are finished and {name}’s answers are saved — the last step just didn’t go
+            through. Please try again.
+          </p>
+          <button
+            type="button"
+            onClick={() => { if (sessionId) void finish(sessionId); }}
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-primary px-7 py-3.5 font-bold text-white shadow-purple"
+          >
+            Try again <ArrowRight className="size-5" aria-hidden />
+          </button>
+          <button
+            type="button"
+            onClick={() => router.push("/parent/home")}
+            className="mt-3 block w-full text-sm font-bold text-[#7A728D] hover:underline"
+          >
+            Back home — you can retry later
+          </button>
+        </div>
       </div>
     );
   }

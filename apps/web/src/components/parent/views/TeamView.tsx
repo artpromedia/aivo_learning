@@ -51,12 +51,14 @@ import type {
 } from "@/lib/contracts/learner-permissions";
 import { Loading } from "@/components/states/Loading";
 import { EmptyState } from "@/components/states/EmptyState";
+import { ErrorState } from "@/components/states/ErrorState";
 import { useParentLearners } from "../ParentLearnerContext";
 
 type Tab = "caregivers" | "therapists" | "invitations" | "activity";
 
 export function TeamView() {
   const t = useTranslations("parent.team");
+  const tc = useTranslations("common");
   const { activeLearner, learners, status } = useParentLearners();
   const [tab, setTab] = React.useState<Tab>("caregivers");
   const [grants, setGrants] = React.useState<AccessGrantSummary[]>([]);
@@ -72,10 +74,12 @@ export function TeamView() {
     text: string;
   } | null>(null);
 
+  const [loadFailed, setLoadFailed] = React.useState(false);
   const learnerId = activeLearner?.id;
   const reload = React.useCallback(async () => {
     if (!learnerId) return;
     setLoading(true);
+    setLoadFailed(false);
     try {
       const [g, inv, cat] = await Promise.all([
         listGrantsForLearner(learnerId),
@@ -85,6 +89,10 @@ export function TeamView() {
       setGrants(g.grants);
       setInvitations(inv.invitations);
       setCatalogue(cat);
+    } catch {
+      // A failed access-grant read must NOT render as "no team members" —
+      // that masks an outage as an empty team.
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -94,10 +102,13 @@ export function TeamView() {
     void reload();
   }, [reload]);
 
-  if (status === "loading") return <Loading label="…" card />;
+  if (status === "loading") return <Loading label={tc("states.loading")} card />;
   if (learners.length === 0) return <EmptyState title={t("noLearners")} body="" />;
+  if (loadFailed) {
+    return <ErrorState title={tc("states.errorTitle")} onRetry={() => void reload()} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
+  }
 
-  const learnerName = activeLearner ? activeLearner.firstName : "your learner";
+  const learnerName = activeLearner ? activeLearner.firstName : tc("aLearner");
 
   const caregiverGrants = grants.filter((g) => g.relationship === "caregiver");
   const therapistGrants = grants.filter(

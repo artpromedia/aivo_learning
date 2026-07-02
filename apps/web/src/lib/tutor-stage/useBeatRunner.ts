@@ -18,7 +18,12 @@ export type BeatRunnerStatus =
   | "render"
   | "capture"
   | "tutorTurn"
+  /** Final beat done — the completion write is in flight. */
+  | "saving"
+  /** Completion write confirmed by the server. */
   | "complete"
+  /** Completion write FAILED — the lesson is done but not saved; retry available. */
+  | "completeError"
   | "error";
 
 export interface UseBeatRunnerOptions {
@@ -42,6 +47,8 @@ export interface UseBeatRunnerResult {
   capture: (response: StageSurfaceResponse) => Promise<void>;
   requestHelp: (signal: "unsure" | "explain" | "stuck") => Promise<void>;
   next: () => void;
+  /** Re-attempt the completion write after a "completeError". */
+  retryCompletion: () => void;
 }
 
 export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResult {
@@ -53,6 +60,10 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
   const [tutorReply, setTutorReply] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [reloadKey, setReloadKey] = React.useState(0);
+  // Authoritative local correctness tally — sent with the completion write so
+  // the server can roll real evidence into mastery/engagement even if a
+  // per-beat telemetry write was lost.
+  const statsRef = React.useRef({ attempted: 0, correct: 0 });
 
   React.useEffect(() => {
     if (!enabled) return;
@@ -61,6 +72,7 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
     setError(null);
     setTutorReply(null);
     setBeatIndex(0);
+    statsRef.current = { attempted: 0, correct: 0 };
 
     void api.startLessonSession(learnerId, tutorId, { topic }).then((result) => {
       if (cancelled) return;
@@ -90,24 +102,47 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
   const thinking = status === "capture" || status === "tutorTurn";
   const progress = beats.length === 0 ? 1 : Math.min(1, beatIndex / beats.length);
 
+  // Completion is a checked write, not fire-and-forget: the celebration screen
+  // must only appear once the server confirmed the session was saved — a
+  // failed write surfaces an honest error state with retry instead.
+  const finishSession = React.useCallback(
+    async (sessionId: string, beatsTotal: number) => {
+      setStatus("saving");
+      setError(null);
+      const result = await api.completeLessonStageSession(sessionId, {
+        beatsCompleted: beatsTotal,
+        beatsTotal,
+        correctAnswers: statsRef.current.correct,
+        attemptedAnswers: statsRef.current.attempted,
+      });
+      if (result.status === "success") {
+        setStatus("complete");
+      } else {
+        setStatus("completeError");
+        setError(result.error?.message ?? "Could not save the lesson session.");
+      }
+    },
+    [],
+  );
+
   const next = React.useCallback(() => {
     setTutorReply(null);
-    setBeatIndex((idx) => {
-      const nextIndex = idx + 1;
-      if (nextIndex >= beats.length) {
+    if (beatIndex + 1 >= beats.length) {
+      if (session) {
+        void finishSession(session.sessionId, beats.length);
+      } else {
         setStatus("complete");
-        if (session) {
-          void api.completeLessonStageSession(session.sessionId, {
-            beatsCompleted: beats.length,
-            beatsTotal: beats.length,
-          });
-        }
-        return idx;
       }
-      setStatus("render");
-      return nextIndex;
-    });
-  }, [beats.length, session]);
+      return;
+    }
+    setBeatIndex(beatIndex + 1);
+    setStatus("render");
+  }, [beatIndex, beats.length, finishSession, session]);
+
+  const retryCompletion = React.useCallback(() => {
+    if (!session || status === "saving") return;
+    void finishSession(session.sessionId, beats.length);
+  }, [beats.length, finishSession, session, status]);
 
   const runTutorTurn = React.useCallback(
     async (signal: string, responseContext?: Record<string, unknown>, correct?: boolean) => {
@@ -142,7 +177,9 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
         validationIssues: currentBeat.validationIssues,
         fallback: currentBeat.isFallback,
       };
-      await api.advanceBeat(session.sessionId, {
+      statsRef.current.attempted += 1;
+      if (correct) statsRef.current.correct += 1;
+      const advanced = await api.advanceBeat(session.sessionId, {
         learnerId,
         beatId: currentBeat.id,
         beatIndex,
@@ -150,6 +187,12 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
         response: context,
         correct,
       });
+      if (advanced.status !== "success") {
+        // A lost per-beat write must not block the learner mid-lesson — the
+        // completion write carries the authoritative local tally — but it is
+        // no longer silently ignored.
+        console.warn("advanceBeat write failed; completion tally will backfill", advanced.error);
+      }
       await runTutorTurn(responseToTurnSignal(response, correct), context, correct);
     },
     [beatIndex, currentBeat, learnerId, runTutorTurn, session, thinking],
@@ -181,5 +224,6 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
     capture,
     requestHelp,
     next,
+    retryCompletion,
   };
 }

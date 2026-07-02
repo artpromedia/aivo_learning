@@ -9,7 +9,7 @@
  * uniformly. Toggle SCENARIO to exercise empty/error fixtures in dev.
  */
 import type {
-  Result, Learner, LearnerEngagement, MasteryMap, IEP, IEPGoal, BrainProfile,
+  Result, Learner, LearnerEngagement, LearnerRewards, MasteryMap, IEP, IEPGoal, BrainProfile,
   Conversation, Message, Report, Recommendation, TeamMember, Invite,
   TeamEntitlements, RoleSeatEntitlement, CollaborationSeatRole,
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
@@ -268,6 +268,16 @@ export const getLearnerEngagement = (id: ID) =>
   degradeSetupToEmpty(viaService<LearnerEngagement, LearnerEngagement>(
     "family", `/api/family/learners/${encodeURIComponent(id)}/engagement`,
     (w) => w, () => resolve<LearnerEngagement>(emptyEngagement(id), emptyEngagement(id))), () => emptyEngagement(id));
+// Learner rewards page read — the REAL earned badges/milestones/streak rows
+// (family-svc; written by learning-svc session completion). Empty is truthful
+// for a brand-new learner, never a fabricated badge grid.
+const emptyRewards = (id: ID): LearnerRewards => ({
+  learnerId: id, stars: 0, currentStreakDays: 0, longestStreakDays: 0, lessonsCompleted: 0, badges: [], milestones: [],
+});
+export const getLearnerRewards = (id: ID) =>
+  degradeSetupToEmpty(viaService<LearnerRewards, LearnerRewards>(
+    "family", `/api/family/learners/${encodeURIComponent(id)}/rewards`,
+    (w) => w, () => resolve<LearnerRewards>(emptyRewards(id), emptyRewards(id))), () => emptyRewards(id));
 // Flipped → family-svc composite mastery endpoint (brain_states.mastery_levels → MasteryMap).
 export const getMasteryMap = (id: ID) =>
   degradeSetupToEmpty(viaService<MasteryMap, MasteryMap>(
