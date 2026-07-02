@@ -83,19 +83,18 @@ export default function BaselinePage() {
     setBreaking(true);
     // Persist whatever the learner has answered so far so a "break" doesn't
     // silently throw away their progress — and surface a real error (with
-    // retry) instead of navigating away as if it saved.
-    if (!learnerId || responsesRef.current.length === 0) {
-      router.push("/parent/home");
-      return;
+    // retry) instead of navigating away as if it saved. When nothing was
+    // answered yet there is nothing to persist and the break navigates.
+    if (learnerId && responsesRef.current.length > 0) {
+      pendingRef.current = "break";
+      setSaveState("saving");
+      const responses = responsesRef.current;
+      const score = responses.filter((r) => r.correct).length;
+      const saved = await api.submitBaseline(learnerId, { score, total: TOTAL, responses });
+      if (saved.status !== "success") { setBreaking(false); setSaveState("error"); return; }
+      setSaveState("idle");
     }
-    pendingRef.current = "break";
-    setSaveState("saving");
-    if (await persistResponses()) {
-      router.push("/parent/home");
-    } else {
-      setBreaking(false);
-      setSaveState("error");
-    }
+    router.push("/parent/home");
   };
 
   const retrySave = () => {

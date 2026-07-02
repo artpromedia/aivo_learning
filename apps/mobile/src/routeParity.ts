@@ -18,6 +18,10 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "": { mobileScreen: "home", component: "LearnerHome" },
     calm: { mobileScreen: "calm", component: "Calm" },
     homework: { mobileScreen: "homework", component: "Homework" },
+    // Guided homework-session surface (web /learner/homework/[assignmentId]).
+    // Mobile works assignments inside the same Homework screen (assignment is
+    // selected in-screen), so the deep link maps to it.
+    "homework/[assignmentId]": { mobileScreen: "homework", component: "Homework" },
     rewards: { mobileScreen: "rewards", component: "Rewards" },
     settings: { mobileScreen: "settings", component: "Settings" },
     "special-needs": { mobileScreen: "special-needs", component: "SpecialNeeds" },

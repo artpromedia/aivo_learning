@@ -780,6 +780,7 @@ const TENANT_SCOPE_FILTER_PATTERNS = [
   /\bloadAuthorizedLearner\s*\(/,        // tutor-svc/src/lib/scope.ts
   /\bscopeLearner\s*\(/,                 // billing-svc/learner-billing.ts: grants only admin / parent-of-record / the learner / same-tenant caller, else 403 (see scopeLearner def)
   /\bcheckAccess\s*\(\s*(?:user|auth|claims|me|viewer|caller)\b/, // assessment-svc routes
+  /\bcanAccessLearner\s*\(\s*db\s*,\s*(?:user|auth|claims)\b/,   // assessment-svc lib/learner-access (tenant + relationship scoped)
   /\bcheckIepAccess\s*\(/,                // assessment-svc/src/routes/iep.ts
   /\brequireAgsScoreAccess\s*\(/,         // integration-svc/src/routes/lti.ts
   /\bverifyParentOwnership\s*\(/,         // family-svc/src/auth.ts
