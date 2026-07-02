@@ -216,7 +216,7 @@ async function sendTeacherParentInviteEmail(
     notes?: string | null;
     token: string;
   },
-) {
+): Promise<"sent" | "failed"> {
   try {
     const acceptUrl = `${APP_URL}/accept-invite?token=${encodeURIComponent(payload.token)}&email=${encodeURIComponent(payload.to)}`;
     const res = await fetch(`${COMMS_URL}/api/comms/internal/teacher-invite-parent`, {
@@ -236,12 +236,15 @@ async function sendTeacherParentInviteEmail(
         { to: payload.to, status: res.status },
         "teacher-invite-parent email dispatch returned non-2xx",
       );
+      return "failed";
     }
+    return "sent";
   } catch (err: any) {
     app.log.warn(
       { to: payload.to, err: err?.message },
       "teacher-invite-parent email dispatch failed",
     );
+    return "failed";
   }
 }
 
@@ -1889,6 +1892,46 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         declined.push({ role: "teacher_parent", learnerId: row.learnerId });
       }
 
+      // Access-grant invitations (parent Team & access screen) — the accept
+      // path claims these, so decline must too: previously a decline via the
+      // emailed deep link silently no-op'd and the invitation stayed PENDING
+      // while the UI told the invitee it was declined.
+      const pendingAccess = await db
+        .select()
+        .from(accessInvitations)
+        .where(
+          and(
+            eq(accessInvitations.recipientEmail, userEmail),
+            eq(accessInvitations.status, "PENDING"),
+            ...(tokenHash ? [eq(accessInvitations.tokenHash, tokenHash)] : []),
+          ),
+        );
+      for (const row of pendingAccess) {
+        // Pre-bound to a different account → not this caller's invitation.
+        if (row.recipientUserId && row.recipientUserId !== claims.sub) continue;
+        await db
+          .update(accessInvitations)
+          .set({ status: "DECLINED", updatedAt: now })
+          .where(eq(accessInvitations.id, row.id));
+        declined.push({ role: row.relationship, learnerId: row.learnerId });
+        await emitFamilyAudit({
+          db,
+          request,
+          eventType: "ACCESS_INVITATION_DECLINED",
+          tenantId: row.tenantId,
+          learnerId: row.learnerId,
+          resourceId: row.id,
+          actor: { userId: claims.sub, role: claims.role },
+          details: { relationship: row.relationship, via: "collaboration_decline_invite" },
+        });
+        void notifyParentOfInviteResponse(db, app, {
+          parentId: row.invitedBy,
+          learnerId: row.learnerId,
+          outcome: "declined",
+          role: row.relationship.includes("therapist") ? "therapist" : "caregiver",
+        });
+      }
+
       if (declined.length > 0) {
         await emitFamilyAudit({
           db,
@@ -2345,13 +2388,28 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         return { teacher: t, schoolName: sn };
       });
 
-      void sendTeacherParentInviteEmail(app, {
+      // Awaited so the teacher sees the REAL delivery outcome instead of a
+      // toast that presumes the email went out.
+      const emailDelivery = await sendTeacherParentInviteEmail(app, {
         to: parentEmail,
         teacherName: teacher?.name || "Your child's teacher",
         schoolName: schoolName || "the school",
         childName: learner.name || "your child",
         notes: body.notes ?? null,
         token: rawToken,
+      });
+
+      // Creation was previously the only unaudited invite path (resend/revoke
+      // already emit).
+      await emitFamilyAudit({
+        db,
+        request,
+        eventType: "TEACHER_PARENT_INVITE_CREATED",
+        tenantId: learner.tenantId ?? null,
+        learnerId,
+        resourceId: invite.id,
+        actor: { userId: teacherUserId, role: claims.role },
+        details: { parentEmail, emailDelivery },
       });
 
       return reply.code(201).send({
@@ -2363,6 +2421,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           expiresAt: invite.expiresAt,
           classroomId: invite.classroomId,
         },
+        emailDelivery: { status: emailDelivery },
       });
     },
   );

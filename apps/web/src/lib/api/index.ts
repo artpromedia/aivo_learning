@@ -1084,12 +1084,12 @@ export const uploadSyllabus = (name: string, contentBase64 = "JVBERi0xLjQK", con
 // is resolved from the session; family-svc verifies the teacher is linked to `learnerId` and emails
 // the parent an accept link via comms-svc. (Replaces the old GUARDIAN_INVITE_NOT_WIRED stub.)
 export const inviteParent = (input: { learnerId: string; parentEmail: string; notes?: string }) =>
-  viaServiceWrite<unknown, { sent: true }>(
+  viaServiceWrite<{ emailDelivery?: { status?: string } }, { sent: true; emailDelivery?: string }>(
     "family",
     "/api/family/collaboration/invite-parent",
     { method: "POST", body: { learnerId: input.learnerId, parentEmail: input.parentEmail, notes: input.notes } },
-    () => ({ sent: true }),
-    () => ok<{ sent: true }>({ sent: true }),
+    (w) => ({ sent: true, emailDelivery: w?.emailDelivery?.status }),
+    () => ok<{ sent: true; emailDelivery?: string }>({ sent: true }),
   );
 
 // Unified roster — district classroom enrollments + parent-invited learners, merged and

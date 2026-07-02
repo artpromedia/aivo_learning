@@ -2171,7 +2171,8 @@
       "title": "Ein Elternteil einladen",
       "parentName": "Name des Elternteils",
       "parentNamePlaceholder": "Vollständiger Name (optional)",
-      "noStudents": "Noch keine Schüler auf Ihrer Liste – fügen Sie zuerst einen Lernenden hinzu."
+      "noStudents": "Noch keine Schüler auf Ihrer Liste – fügen Sie zuerst einen Lernenden hinzu.",
+      "sentNoEmail": "Die Einladung für {email} wurde gespeichert, aber die E-Mail konnte nicht zugestellt werden – senden Sie sie über Ihre Einladungen erneut."
     },
     "reports": {
       "empty": "Noch keine Berichte",

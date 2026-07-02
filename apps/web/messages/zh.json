@@ -2171,7 +2171,8 @@
       "title": "邀请家长",
       "parentName": "家长姓名",
       "parentNamePlaceholder": "全名（可选）",
-      "noStudents": "您的名单上还没有学生——请先添加或注册一名学习者。"
+      "noStudents": "您的名单上还没有学生——请先添加或注册一名学习者。",
+      "sentNoEmail": "已记录对 {email} 的邀请，但邮件未能送达——请在邀请列表中重新发送。"
     },
     "reports": {
       "empty": "暂无报告",

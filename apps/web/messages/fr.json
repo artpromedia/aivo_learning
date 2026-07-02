@@ -2171,7 +2171,8 @@
       "title": "Inviter un parent",
       "parentName": "Nom du parent",
       "parentNamePlaceholder": "Nom complet (facultatif)",
-      "noStudents": "Aucun élève dans votre liste — ajoutez ou inscrivez d’abord un élève."
+      "noStudents": "Aucun élève dans votre liste — ajoutez ou inscrivez d’abord un élève.",
+      "sentNoEmail": "L’invitation pour {email} a été enregistrée, mais l’e-mail n’a pas pu être envoyé — renvoyez-la depuis vos invitations."
     },
     "reports": {
       "empty": "Aucun rapport pour l'instant",

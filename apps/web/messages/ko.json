@@ -2171,7 +2171,8 @@
       "title": "학부모 초대",
       "parentName": "부모님 성함",
       "parentNamePlaceholder": "이름 (선택)",
-      "noStudents": "아직 명단에 학생이 없습니다. 먼저 학습자를 추가하거나 등록하세요."
+      "noStudents": "아직 명단에 학생이 없습니다. 먼저 학습자를 추가하거나 등록하세요.",
+      "sentNoEmail": "{email} 초대는 기록되었지만 이메일을 전송하지 못했습니다. 초대 목록에서 다시 보내세요."
     },
     "reports": {
       "empty": "아직 보고서가 없습니다",

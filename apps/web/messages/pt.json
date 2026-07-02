@@ -2171,7 +2171,8 @@
       "title": "Convidar um responsável",
       "parentName": "Nome do responsável",
       "parentNamePlaceholder": "Nome completo (opcional)",
-      "noStudents": "Ainda não há alunos na sua lista — adicione ou matricule um aluno primeiro."
+      "noStudents": "Ainda não há alunos na sua lista — adicione ou matricule um aluno primeiro.",
+      "sentNoEmail": "O convite para {email} foi registrado, mas o e-mail não pôde ser entregue — reenvie pelas suas convites."
     },
     "reports": {
       "empty": "Ainda não há relatórios",

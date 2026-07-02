@@ -163,7 +163,10 @@ function InviteParentModal({
     });
     setSending(false);
     if (r.status === "success") {
-      toast(t("sent", { email: value }), { tone: "success" });
+      // The invite row exists either way; when comms-svc couldn't deliver the
+      // email, say so instead of implying the parent received it.
+      if (r.data?.emailDelivery === "failed") toast(t("sentNoEmail", { email: value }), { tone: "error" });
+      else toast(t("sent", { email: value }), { tone: "success" });
       close();
     } else {
       toast(tc("validation.saveFailed"), { tone: "error" });

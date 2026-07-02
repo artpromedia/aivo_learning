@@ -2459,7 +2459,8 @@
       "sent": "Invitation sent to {email}.",
       "parentName": "Parent name",
       "parentNamePlaceholder": "Full name (optional)",
-      "noStudents": "No students on your roster yet — add or enroll a learner first."
+      "noStudents": "No students on your roster yet — add or enroll a learner first.",
+      "sentNoEmail": "Invite for {email} was recorded, but the email couldn’t be delivered — resend it from your invitations."
     },
     "footer": "© Aivo Learning · Lincoln Elementary School"
   },

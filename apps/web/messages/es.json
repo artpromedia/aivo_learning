@@ -2171,7 +2171,8 @@
       "title": "Invitar a un padre o madre",
       "parentName": "Nombre del padre o madre",
       "parentNamePlaceholder": "Nombre completo (opcional)",
-      "noStudents": "Aún no hay estudiantes en tu lista; primero agrega o inscribe a un estudiante."
+      "noStudents": "Aún no hay estudiantes en tu lista; primero agrega o inscribe a un estudiante.",
+      "sentNoEmail": "La invitación para {email} quedó registrada, pero el correo no pudo entregarse; reenvíala desde tus invitaciones."
     },
     "reports": {
       "empty": "Aún no hay informes",
