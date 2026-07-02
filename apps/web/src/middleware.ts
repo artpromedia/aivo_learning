@@ -55,10 +55,31 @@ const CSP = [
   "upgrade-insecure-requests",
 ].join("; ");
 
-function withSecurityHeaders(res: NextResponse): NextResponse {
+// The self-contained onboarding demo (public/demo/…) plays inside an <iframe> on the
+// marketing landing page, so this one document must be frameable BY THIS ORIGIN ONLY —
+// everywhere else framing stays fully denied. Everything the demo needs (inline
+// script/styles, /demo/fonts) is same-origin, so the rest stays as strict as the site CSP.
+const DEMO_PATH = "/demo/aivo-onboarding-demo.html";
+const DEMO_CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "frame-ancestors 'self'",
+  "frame-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+  "upgrade-insecure-requests",
+].join("; ");
+
+function withSecurityHeaders(res: NextResponse, pathname?: string): NextResponse {
   const h = res.headers;
-  h.set("Content-Security-Policy", CSP);
-  h.set("X-Frame-Options", "DENY");
+  const demo = pathname === DEMO_PATH;
+  h.set("Content-Security-Policy", demo ? DEMO_CSP : CSP);
+  h.set("X-Frame-Options", demo ? "SAMEORIGIN" : "DENY");
   h.set("X-Content-Type-Options", "nosniff");
   h.set("Referrer-Policy", "strict-origin-when-cross-origin");
   h.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), browsing-topics=()");
@@ -111,7 +132,7 @@ export function middleware(req: NextRequest): NextResponse {
     return withSecurityHeaders(res);
   }
 
-  return withAdminNoindex(withSecurityHeaders(NextResponse.next()), pathname);
+  return withAdminNoindex(withSecurityHeaders(NextResponse.next(), pathname), pathname);
 }
 
 /** Apply to everything except Next internals + static assets. */

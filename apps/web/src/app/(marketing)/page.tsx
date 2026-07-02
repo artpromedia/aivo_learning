@@ -4,13 +4,15 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations, getLocale } from "next-intl/server";
 import {
-  Sparkles, ShieldCheck, Check, Play, ArrowRight, Star, BookOpen, PenLine, Calculator,
+  Sparkles, ShieldCheck, Check, ArrowRight, Star, BookOpen, PenLine, Calculator,
   GraduationCap, ClipboardList, BrainCircuit, LineChart, Eye, Target, Lock, KeyRound,
   Accessibility, Users, Database,
 } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
 import { NewsletterForm } from "@/components/marketing/NewsletterForm";
+import { WatchDemoButton } from "@/components/marketing/WatchDemoButton";
+import { AppStoreBadges } from "@/components/marketing/AppStoreBadges";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { localizedTutors } from "@/lib/tutors-i18n";
 import { SITE_URL, SITE_NAME, abs, organizationSchema, websiteSchema, softwareApplicationSchema, localizedAlternates } from "@/lib/seo";
@@ -107,7 +109,7 @@ export default async function MarketingLandingPage() {
             <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-[#5B5470]">{t("hero.sub")}</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/signup" className="inline-flex items-center gap-2 rounded-pill bg-gradient-primary px-6 py-3.5 font-heading text-base font-semibold text-white shadow-purple transition hover:shadow-purple-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("hero.ctaPrimary")} <ArrowRight className="size-[18px]" aria-hidden /></Link>
-              <Link href="/how-it-works" className="inline-flex items-center gap-2 rounded-pill border-[1.5px] border-[#E3D9F7] bg-white/80 px-6 py-3.5 font-heading text-base font-semibold text-primary backdrop-blur hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><Play className="size-[18px]" aria-hidden /> {t("hero.ctaSecondary")}</Link>
+              <WatchDemoButton />
             </div>
             {/* social proof */}
             <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -416,6 +418,7 @@ export default async function MarketingLandingPage() {
             <Link href="/contact" className="inline-flex items-center gap-2 rounded-pill border-[1.5px] border-white/40 px-7 py-3.5 font-heading text-[17px] font-semibold text-white hover:bg-white/10">{t("common.talkToTeam")}</Link>
           </div>
           <p className="mt-4 text-[13px] text-white/70">{t("finalCta.subtext")}</p>
+          <AppStoreBadges />
         </div>
       </section>
 

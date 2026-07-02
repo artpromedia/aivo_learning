@@ -2366,6 +2366,11 @@
         "bubble": "我是 AIVO，你的虚拟大脑。我会适应最适合你的学习方式。"
       }
     },
+    "watchDemo": {
+      "title": "观看 AIVO 实际演示",
+      "close": "关闭演示",
+      "openNewTab": "在新标签页中打开"
+    },
     "footer": {
       "tagline": "以平静、自适应且深度个性化的 AI 学习体验，赋能神经多样性的心灵。",
       "platform": "平台",
@@ -2405,6 +2410,11 @@
       "body": "为孩子带来平静学习环境的快乐，专为他们美丽而独特的心灵而打造。",
       "cta": "开始 30 天免费试用",
       "subtext": "无需信用卡"
+    },
+    "appDownload": {
+      "label": "获取 AIVO 移动应用",
+      "appStore": "在 App Store 下载",
+      "playStore": "在 Google Play 获取"
     },
     "safeSpace": {
       "title": "一个安心成长的空间",

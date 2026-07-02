@@ -2366,6 +2366,11 @@
         "bubble": "Ich bin AIVO, dein Virtuelles Gehirn. Ich passe mich an, wie du am besten lernst."
       }
     },
+    "watchDemo": {
+      "title": "AIVO in Aktion erleben",
+      "close": "Demo schließen",
+      "openNewTab": "In neuem Tab öffnen"
+    },
     "footer": {
       "tagline": "Wir stärken neurodivergente Köpfe mit ruhigen, adaptiven und zutiefst persönlichen KI-Lernerfahrungen.",
       "platform": "Plattform",
@@ -2405,6 +2410,11 @@
       "body": "Schenken Sie Ihrem Kind die Freude an einer ruhigen Lernumgebung, die für seinen einzigartigen Geist gemacht ist.",
       "cta": "Starten Sie Ihre kostenlose 30-Tage-Testphase",
       "subtext": "Keine Kreditkarte erforderlich"
+    },
+    "appDownload": {
+      "label": "Holen Sie sich die AIVO Mobile-App",
+      "appStore": "Laden im App Store",
+      "playStore": "Jetzt bei Google Play"
     },
     "safeSpace": {
       "title": "Ein sicherer Raum zum Wachsen",

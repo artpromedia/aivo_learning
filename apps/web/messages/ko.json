@@ -2366,6 +2366,11 @@
         "bubble": "저는 AIVO, 당신의 가상 두뇌예요. 가장 잘 맞는 학습 방식에 맞춰 드려요."
       }
     },
+    "watchDemo": {
+      "title": "AIVO 작동 모습 보기",
+      "close": "데모 닫기",
+      "openNewTab": "새 탭에서 열기"
+    },
     "footer": {
       "tagline": "차분하고 적응적이며 깊이 개인적인 AI 학습 경험으로 신경다양성의 마음에 힘을 더합니다.",
       "platform": "플랫폼",
@@ -2405,6 +2410,11 @@
       "body": "아이의 아름답고 고유한 마음을 위해 만들어진 차분한 학습 환경의 즐거움을 선물하세요.",
       "cta": "30일 무료 체험 시작하기",
       "subtext": "신용카드가 필요 없습니다"
+    },
+    "appDownload": {
+      "label": "AIVO 모바일 앱 받기",
+      "appStore": "App Store에서 다운로드",
+      "playStore": "Google Play에서 다운로드"
     },
     "safeSpace": {
       "title": "성장할 수 있는 안전한 공간",

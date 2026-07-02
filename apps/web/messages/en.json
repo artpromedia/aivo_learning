@@ -4213,6 +4213,11 @@
         "bubble": "I’m AIVO, your Virtual Brain. I adapt to how you learn best."
       }
     },
+    "watchDemo": {
+      "title": "See AIVO in action",
+      "close": "Close demo",
+      "openNewTab": "Open in a new tab"
+    },
     "safeSpace": {
       "title": "A safe space to grow",
       "sub": "Traditional learning tools can be overwhelming. AIVO is built from the ground up for neurodivergent needs.",
@@ -4294,6 +4299,11 @@
       "body": "Give your child the joy of a calm learning environment built for their beautiful, unique mind.",
       "cta": "Start your free 30-day trial",
       "subtext": "No credit card required"
+    },
+    "appDownload": {
+      "label": "Get the AIVO mobile app",
+      "appStore": "Download on the App Store",
+      "playStore": "Get it on Google Play"
     },
     "newsletter": {
       "badge": "The calm corner",

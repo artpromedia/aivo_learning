@@ -2366,6 +2366,11 @@
         "bubble": "Je suis AIVO, ton Cerveau Virtuel. Je m’adapte à ta meilleure façon d’apprendre."
       }
     },
+    "watchDemo": {
+      "title": "Découvrez AIVO en action",
+      "close": "Fermer la démo",
+      "openNewTab": "Ouvrir dans un nouvel onglet"
+    },
     "footer": {
       "tagline": "Donner du pouvoir aux esprits neurodivergents grâce à des expériences d’apprentissage par IA apaisées, adaptatives et profondément personnelles.",
       "platform": "Plateforme",
@@ -2405,6 +2410,11 @@
       "body": "Offrez à votre enfant la joie d’un environnement d’apprentissage apaisé, conçu pour son esprit unique et précieux.",
       "cta": "Démarrez votre essai gratuit de 30 jours",
       "subtext": "Sans carte bancaire"
+    },
+    "appDownload": {
+      "label": "Téléchargez l’application mobile AIVO",
+      "appStore": "Télécharger dans l’App Store",
+      "playStore": "Disponible sur Google Play"
     },
     "safeSpace": {
       "title": "Un espace sûr pour grandir",
