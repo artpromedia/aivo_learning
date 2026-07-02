@@ -2,6 +2,15 @@
 
 > Sweep date: 2026-07-01. Production paths audited: `apps/web/src`, `apps/platform-admin/src`, `apps/mobile/src`, `apps/help-center/src`, `services/*`. Finding IDs (F-xx) reference `docs/e2e-platform-production-readiness-gap-report.md`.
 
+> **Status update (2026-07-02):** the enumerations below are the PRE-FIX
+> snapshot; every F-xx item is listed as fixed in the gap report's
+> remediation banner, and the current tree scans clean — 0 TODO/FIXME/
+> "coming soon" markers in production source (the only remaining hits are a
+> content-quality scanner that detects such markers, i18n form-placeholder
+> keys, and a guard that refuses to serve placeholder speech scores). The
+> living consolidated ledger is
+> [broken-views-platform-sweep-audit.md](broken-views-platform-sweep-audit.md).
+
 ## Key insight
 
 The repo's own literal-pattern gates are **green**: `check-no-coming-soon` = 0, `check-persistence-stubs` = 0, `check-prod-no-demo` = 0. But the production-blocking stubs on this platform are **semantic no-ops** — buttons that show a success toast without persisting, reads that only ever resolve against seeded data, and "Phase 3 / until then" placeholders — none of which the literal scanners detect. That is the blind spot this audit closes.
