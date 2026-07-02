@@ -40,10 +40,11 @@ const RECO_CAT: Record<Recommendation["category"], string> = {
 export function Resources({ tablet }: { tablet?: boolean }) {
   const { role, currentUser, setScreen } = useApp();
   const t = useTranslations(role === "caregiver" ? "caregiver.resources" : "parent.resources");
+  const tc = useTranslations("common");
   const parentId = currentUser?.userId ?? "sarah";
   const learners = useData<Learner[]>(() => api.listLearnersForParent(parentId), [parentId], []);
   const activeLearner = learners.data?.[0];
-  const name = activeLearner?.firstName ?? "your learner";
+  const name = activeLearner?.firstName ?? tc("aLearner");
   const recs = useData<Recommendation[]>(
     () => (activeLearner ? (api.listRecommendations(activeLearner.id) as Promise<Result<Recommendation[]>>) : present<Recommendation[]>([])),
     [activeLearner?.id],
@@ -55,7 +56,7 @@ export function Resources({ tablet }: { tablet?: boolean }) {
     return (
       <View>
         <Text style={[s.title, tablet && { fontSize: 27 }]}>{t("title")}</Text>
-        <Text style={s.sub}>{t("subtitle", { learner: name, inviter: "Sarah" })}</Text>
+        <Text style={s.sub}>{t("subtitle", { learner: name, inviter: tc("theParent") })}</Text>
         {learners.data?.map((l) => (
           <Text key={l.id} style={s.learnerLine}>
             {t("recommendedFor", { learner: l.firstName })}
@@ -75,7 +76,7 @@ export function Resources({ tablet }: { tablet?: boolean }) {
         </View>
         <Card style={{ marginTop: 14 }}>
           <Text style={s.cardTitle}>{t("helpTitle")}</Text>
-          <Text style={s.body}>{t("helpBody", { inviter: "Sarah" })}</Text>
+          <Text style={s.body}>{t("helpBody", { inviter: tc("theParent") })}</Text>
           <Pressable onPress={() => setScreen("messages")} accessibilityRole="button" style={[s.primary, { marginTop: 12 }]}>
             <Text style={s.primaryText}>{t("openMessages")}</Text>
           </Pressable>

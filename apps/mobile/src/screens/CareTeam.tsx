@@ -8,6 +8,7 @@ import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { Avatar, Tag, Card, GradientButton } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
+import { useTranslations } from "@mobile/i18n";
 
 const ROLES: { id: TeamMember["teamRole"]; label: string; sub: string; icon: string }[] = [
   { id: "teacher", label: "Teacher", sub: "Classroom + assignments", icon: "students" },
@@ -21,11 +22,12 @@ const ACTIVE_STATUS = ["invited", "accepted", "contributed"];
 /** Care-team hub: invite teammates + manage the team. Wired to @/lib/api (TeamHub.dc.html). */
 export function CareTeam({ tablet }: { tablet?: boolean }) {
   const { detail, setScreen } = useApp();
+  const tc = useTranslations("common");
   const id = detail?.id ?? "liam";
   // Web parity (team view): resolve the learner record so the header uses the
   // canonical first name rather than only the nav-passed detail title.
   const learner = useData<Learner | undefined>(() => api.getLearner(id), [id], undefined);
-  const name = learner.data?.firstName ?? detail?.title?.split(" ")[0] ?? "Liam";
+  const name = learner.data?.firstName ?? detail?.title?.split(" ")[0] ?? tc("aLearner");
   const [role, setRole] = React.useState<TeamMember["teamRole"]>("teacher");
   const [email, setEmail] = React.useState("");
   const r = useData<TeamMember[]>(() => api.listTeamMembers(id), [id], []);

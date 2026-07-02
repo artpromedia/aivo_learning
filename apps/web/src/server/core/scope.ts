@@ -11,6 +11,18 @@ import { learners, learnerTeachers, iepServices, iepProfiles } from "../db/schem
 import { type Actor, isReadScopedRole, isAdmin } from "./rbac";
 
 /**
+ * Lazily mirror this teacher's canonical family-svc roster into the local
+ * scoping tables (no-op when family-svc is unconfigured or within the sync
+ * TTL). Dynamic import keeps the network/session machinery out of the module
+ * graph for the self-contained topology and unit tests.
+ */
+async function syncTeacherLinks(db: Db, actor: Actor): Promise<boolean> {
+  if (actor.role !== "teacher") return false;
+  const { syncTeacherLinksFromFamilySvc } = await import("../services/family/teacher-scope-sync");
+  return syncTeacherLinksFromFamilySvc(db, actor);
+}
+
+/**
  * Learner read-scope guard.
  *
  * Tenancy is necessary but NOT sufficient: a same-tenant actor may only read a
@@ -24,10 +36,17 @@ import { type Actor, isReadScopedRole, isAdmin } from "./rbac";
  *    their surfaces are administrative and cover the whole tenant.
  */
 export async function assertCanReadLearner(db: Db, actor: Actor, learnerId: string): Promise<boolean> {
-  const [learner] = await db
-    .select()
-    .from(learners)
-    .where(and(eq(learners.tenantId, actor.tenantId), eq(learners.id, learnerId)));
+  const findLearner = () =>
+    db
+      .select()
+      .from(learners)
+      .where(and(eq(learners.tenantId, actor.tenantId), eq(learners.id, learnerId)));
+  let [learner] = await findLearner();
+  if (!learner && actor.role === "teacher") {
+    // Microservices topology: the learner (and this teacher's link) may live
+    // only in family-svc so far — mirror the canonical roster, then retry.
+    if (await syncTeacherLinks(db, actor)) [learner] = await findLearner();
+  }
   if (!learner) return false;
 
   if (isReadScopedRole(actor.role)) return (learner.guardianIds ?? []).includes(actor.id);
@@ -37,17 +56,20 @@ export async function assertCanReadLearner(db: Db, actor: Actor, learnerId: stri
       // A learner sees only their own record (session userId === learnerId).
       return actor.id === learnerId;
     case "teacher": {
-      const [link] = await db
-        .select({ id: learnerTeachers.id })
-        .from(learnerTeachers)
-        .where(
-          and(
-            eq(learnerTeachers.tenantId, actor.tenantId),
-            eq(learnerTeachers.teacherId, actor.id),
-            eq(learnerTeachers.learnerId, learnerId),
-            eq(learnerTeachers.status, "ACCEPTED"),
-          ),
-        );
+      const findLink = () =>
+        db
+          .select({ id: learnerTeachers.id })
+          .from(learnerTeachers)
+          .where(
+            and(
+              eq(learnerTeachers.tenantId, actor.tenantId),
+              eq(learnerTeachers.teacherId, actor.id),
+              eq(learnerTeachers.learnerId, learnerId),
+              eq(learnerTeachers.status, "ACCEPTED"),
+            ),
+          );
+      let [link] = await findLink();
+      if (!link && (await syncTeacherLinks(db, actor))) [link] = await findLink();
       return Boolean(link);
     }
     case "therapist": {
@@ -107,6 +129,9 @@ export async function readableLearnerIds(db: Db, actor: Actor): Promise<Set<stri
     case "learner":
       return new Set([actor.id]);
     case "teacher": {
+      // Keep the local mirror fresh for list surfaces too (TTL-limited no-op
+      // when family-svc is unconfigured or recently synced).
+      await syncTeacherLinks(db, actor);
       const rows = await db
         .select({ learnerId: learnerTeachers.learnerId })
         .from(learnerTeachers)
@@ -145,16 +170,19 @@ export async function filterReadableLearners<T extends { id: string }>(
 
 export async function teacherCanAccessLearner(db: Db, actor: Actor, learnerId: string): Promise<boolean> {
   if (actor.role !== "teacher") return false;
-  const [link] = await db
-    .select({ id: learnerTeachers.id })
-    .from(learnerTeachers)
-    .where(
-      and(
-        eq(learnerTeachers.tenantId, actor.tenantId),
-        eq(learnerTeachers.teacherId, actor.id),
-        eq(learnerTeachers.learnerId, learnerId),
-        eq(learnerTeachers.status, "ACCEPTED"),
-      ),
-    );
+  const findLink = () =>
+    db
+      .select({ id: learnerTeachers.id })
+      .from(learnerTeachers)
+      .where(
+        and(
+          eq(learnerTeachers.tenantId, actor.tenantId),
+          eq(learnerTeachers.teacherId, actor.id),
+          eq(learnerTeachers.learnerId, learnerId),
+          eq(learnerTeachers.status, "ACCEPTED"),
+        ),
+      );
+  let [link] = await findLink();
+  if (!link && (await syncTeacherLinks(db, actor))) [link] = await findLink();
   return Boolean(link);
 }

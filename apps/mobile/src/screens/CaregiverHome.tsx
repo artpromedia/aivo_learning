@@ -9,6 +9,7 @@ import type { NotificationPreferences } from "@/lib/api";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { Card } from "@mobile/components/ui";
+import { useTranslations } from "@mobile/i18n";
 
 const CHEERS = [
   { label: "Great job!", bg: "#FEF3C7" },
@@ -27,6 +28,7 @@ const activityIcon = (kind: ActivityEvent["kind"]) =>
 
 export function CaregiverHome({ tablet }: { tablet?: boolean }) {
   const { currentUser } = useApp();
+  const tc = useTranslations("common");
   const caregiverId = currentUser?.userId ?? "sarah";
   const learners = useData<Learner[]>(() => api.listLearnersForParent(caregiverId), [caregiverId], []);
   // Active-learner (tenant) selection for caregivers who support more than one
@@ -53,7 +55,7 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
 
   React.useEffect(() => () => { timers.current.forEach(clearTimeout); }, []);
 
-  const name = learner.data?.firstName ?? "Liam";
+  const name = learner.data?.firstName ?? tc("aLearner");
   const e = engagement.data;
   const kpis = [
     { label: "Day streak", value: String(e?.currentStreakDays ?? 0), color: C.primary },
