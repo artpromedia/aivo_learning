@@ -8030,7 +8030,9 @@
     },
     "learnersPicker": {
       "subtitle": "Alterne entre os estudantes que você foi convidado a apoiar.",
-      "title": "Seus estudantes"
+      "title": "Seus estudantes",
+      "learnerLabel": "Aluno {id}…",
+      "completeAssessment": "Concluir a avaliação"
     },
     "nav": {
       "access": "Seu acesso",

@@ -233,6 +233,24 @@ function ReportsContent() {
   const t = useTranslations("caregiver.reports");
   const reports = useActiveLearnerResult((id) => api.listReports(id) as any);
   const canDownload = useCaregiverScope().has("caregiver.reports.download");
+  // The PDF carries the learner's REAL mastery snapshot (scope-checked read),
+  // not just the report row's title/period metadata.
+  const { activeLearnerId } = useCaregiverScope();
+  const downloadReport = async (r: any) => {
+    const lines: string[] = [r.periodLabel ?? "", r.generatedAt ? `Generated: ${formatDate(r.generatedAt)}` : ""].filter(Boolean);
+    if (activeLearnerId) {
+      const m = await api.getMasteryMap(activeLearnerId);
+      if (m.status === "success" && m.data) {
+        lines.push("", `Overall mastery: ${m.data.overallPct}%`);
+        for (const subj of m.data.bySubject) lines.push(`- ${subj.subject}: ${subj.pct}%`);
+      }
+    }
+    downloadPdf(
+      `${String(r.title ?? "report").replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.pdf`,
+      String(r.title ?? "Report"),
+      lines,
+    );
+  };
   if (reports.status === "loading") return <Loading label={tc("states.loading")} card={false} />;
   const list = (reports.data as any[]) ?? [];
   if (list.length === 0) return <EmptyState title={t("empty")} body="" />;
@@ -246,14 +264,10 @@ function ReportsContent() {
           </div>
           <button
             disabled={!canDownload}
-            onClick={() => downloadPdf(
-              `${String(r.title ?? "report").replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.pdf`,
-              String(r.title ?? "Report"),
-              [r.periodLabel ?? "", r.generatedAt ? `Generated: ${formatDate(r.generatedAt)}` : ""].filter(Boolean),
-            )}
+            onClick={() => void downloadReport(r)}
             className="rounded-[10px] border border-default bg-surface px-3 py-1.5 text-[13px] font-bold text-ink enabled:hover:bg-card disabled:opacity-50"
           >
-            Download
+            {tc("actions.download")}
           </button>
         </li>
       ))}
@@ -372,7 +386,7 @@ export function CaregiverLearnersView() {
               className="w-full px-4 py-3 text-left"
               onClick={() => setActiveLearnerId(l.learnerId)}
             >
-              <div className="text-[13.5px] font-bold text-ink">Learner {l.learnerId.slice(0, 8)}…</div>
+              <div className="text-[13.5px] font-bold text-ink">{t("learnerLabel", { id: l.learnerId.slice(0, 8) })}</div>
               <div className="text-[12.5px] text-muted">{l.relationship} · {l.status}</div>
             </button>
             {l.status === "ACCEPTED" && (
@@ -381,7 +395,7 @@ export function CaregiverLearnersView() {
                   href={`/assessment/${encodeURIComponent(l.learnerId)}`}
                   className="inline-flex items-center gap-1.5 text-[13px] font-extrabold text-primary hover:underline"
                 >
-                  <ClipboardCheck className="size-3.5" aria-hidden /> Complete assessment
+                  <ClipboardCheck className="size-3.5" aria-hidden /> {t("completeAssessment")}
                 </Link>
               </div>
             )}

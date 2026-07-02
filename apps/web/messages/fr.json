@@ -8030,7 +8030,9 @@
     },
     "learnersPicker": {
       "subtitle": "Basculez entre les apprenants que vous avez été invité à accompagner.",
-      "title": "Vos apprenants"
+      "title": "Vos apprenants",
+      "learnerLabel": "Élève {id}…",
+      "completeAssessment": "Compléter l’évaluation"
     },
     "nav": {
       "access": "Votre accès",

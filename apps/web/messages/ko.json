@@ -8030,7 +8030,9 @@
     },
     "learnersPicker": {
       "subtitle": "지원하도록 초대받은 학습자 간에 전환하세요.",
-      "title": "내 학습자"
+      "title": "내 학습자",
+      "learnerLabel": "학습자 {id}…",
+      "completeAssessment": "평가 완료하기"
     },
     "nav": {
       "access": "내 액세스",

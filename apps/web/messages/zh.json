@@ -8030,7 +8030,9 @@
     },
     "learnersPicker": {
       "subtitle": "在您受邀支持的学员之间切换。",
-      "title": "您的学员"
+      "title": "您的学员",
+      "learnerLabel": "学习者 {id}…",
+      "completeAssessment": "完成评估"
     },
     "nav": {
       "access": "您的访问权限",

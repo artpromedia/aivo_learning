@@ -2585,7 +2585,9 @@
     },
     "learnersPicker": {
       "title": "Your learners",
-      "subtitle": "Switch between learners you’ve been invited to support."
+      "subtitle": "Switch between learners you’ve been invited to support.",
+      "learnerLabel": "Learner {id}…",
+      "completeAssessment": "Complete assessment"
     },
     "assignments": {
       "title": "Assignments",

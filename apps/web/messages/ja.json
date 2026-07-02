@@ -8030,7 +8030,9 @@
     },
     "learnersPicker": {
       "subtitle": "サポートを依頼された学習者を切り替えます。",
-      "title": "あなたの学習者"
+      "title": "あなたの学習者",
+      "learnerLabel": "学習者 {id}…",
+      "completeAssessment": "アセスメントを完了する"
     },
     "nav": {
       "access": "あなたのアクセス",

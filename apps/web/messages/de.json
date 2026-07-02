@@ -8030,7 +8030,9 @@
     },
     "learnersPicker": {
       "subtitle": "Wechseln Sie zwischen den Lernenden, die Sie zur Unterstützung eingeladen haben.",
-      "title": "Ihre Lernenden"
+      "title": "Ihre Lernenden",
+      "learnerLabel": "Lernender {id} …",
+      "completeAssessment": "Einschätzung ausfüllen"
     },
     "nav": {
       "access": "Ihr Zugang",

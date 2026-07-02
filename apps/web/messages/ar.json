@@ -8030,7 +8030,9 @@
     },
     "learnersPicker": {
       "subtitle": "التبديل بين المتعلمين الذين دُعيت لدعمهم.",
-      "title": "متعلموك"
+      "title": "متعلموك",
+      "learnerLabel": "المتعلم {id}…",
+      "completeAssessment": "إكمال التقييم"
     },
     "nav": {
       "access": "وصولك",
