@@ -99,6 +99,56 @@ export interface PilotStatusRow {
   status: "active" | "expired" | "none";
 }
 
+/**
+ * A coupon code from billing-svc's canonical `billing_coupons` store, for the
+ * Coupons & promotions console. DISCOUNT codes apply a checkout percentage;
+ * SUBSCRIPTION codes grant direct subscription time; PROVISIONING codes grant a
+ * full tenant entitlement (tier + seats + duration) — the pilot access path.
+ */
+export interface CouponRow {
+  code: string;
+  description: string | null;
+  couponType: "DISCOUNT" | "SUBSCRIPTION" | "PROVISIONING";
+  discountPct: number;
+  maxRedemptions: number | null;
+  maxRedemptionsPerUser: number | null;
+  redemptions: number;
+  active: boolean;
+  emailBound: boolean;
+  assignedEmail: string | null;
+  campaign: string | null;
+  grantsTier: string | null;
+  grantsPlan: string | null;
+  grantsSeatLimit: number | null;
+  grantsDurationDays: number | null;
+  createdAt: string | null;
+  startsAt: string | null;
+  expiresAt: string | null;
+}
+
+/** One redemption ATTEMPT from the durable ledger (succeeded or failed). */
+export interface CouponRedemptionRow {
+  id: string;
+  code: string;
+  campaign: string | null;
+  couponType: string;
+  userId: string | null;
+  email: string | null;
+  tenantId: string | null;
+  status: "succeeded" | "failed";
+  failureReason: string | null;
+  redeemedAt: string | null;
+}
+
+/** Aggregates from the redemption ledger for the analytics strip/panels. */
+export interface CouponAnalytics {
+  totals: { codes: number; activeCodes: number; succeeded: number; failed: number };
+  byType: { couponType: string; succeeded: number; failed: number }[];
+  byCampaign: { campaign: string; succeeded: number; failed: number }[];
+  last30Days: { day: string; succeeded: number; failed: number }[];
+  failureReasons: { reason: string; count: number }[];
+}
+
 export interface ImpersonationRow {
   id: string;
   actor: string;

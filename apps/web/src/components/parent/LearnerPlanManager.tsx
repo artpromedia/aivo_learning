@@ -8,6 +8,7 @@ import { Card } from "@/components/primitives/Card";
 import { Button } from "@/components/primitives/Button";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
+import { CouponRedemptionCard } from "@/components/parent/CouponRedemptionCard";
 
 /**
  * Parent-facing, learner-scoped plan & Pro subject management.
@@ -156,6 +157,14 @@ export function LearnerPlanManager({
             </p>
           )}
         </Card>
+      )}
+
+      {/* Pilot / promo code entry. Redemption is tenant-scoped server-side;
+          a PROVISIONING (pilot) code activates the entitlement immediately,
+          so we don't gate this on the current plan. Hidden for org-sponsored
+          learners, whose access is managed by the sponsoring organization. */}
+      {tenantId && p.sponsorshipType !== "enterprise" && (
+        <CouponRedemptionCard tenantId={tenantId} />
       )}
     </div>
   );

@@ -1080,6 +1080,56 @@ async function localBffCheckout(body: {
   };
 }
 
+// ---------- coupons (pilot access + promotions) ----------
+// billing-svc owns the coupon engine. Validation is a public endpoint (the BFF
+// still routes it) and returns HTTP 200 with { valid:false, reason } for bad
+// codes — only transport problems become Result errors. Redemption is
+// authenticated + tenant-scoped; failures (exhausted / expired / email-bound /
+// per-user cap) surface as structured 4xx bodies preserved on error.details so
+// the card can show the precise reason, never a generic failure.
+
+export interface CouponValidationInfo {
+  valid: boolean;
+  reason?: string;
+  couponType?: "DISCOUNT" | "SUBSCRIPTION" | "PROVISIONING";
+  discountPct?: number;
+  grantsTier?: string | null;
+  grantsPlan?: string | null;
+  grantsSeatLimit?: number | null;
+  grantsDurationDays?: number | null;
+  description?: string | null;
+  emailBound?: boolean;
+  campaign?: string | null;
+  expiresAt?: string | null;
+}
+
+export const validateCoupon = (code: string): Promise<Result<CouponValidationInfo>> =>
+  viaServiceWrite<CouponValidationInfo, CouponValidationInfo>(
+    "billing", "/api/billing/coupons/validate", { method: "POST", body: { code } },
+    (w) => w,
+    () => unavailable<CouponValidationInfo>(
+      "BILLING_SERVICE_UNCONFIGURED", "Coupon validation is unavailable right now.", "AIVO-COUPON-503"));
+
+export interface CouponRedemptionInfo {
+  ok: boolean;
+  alreadyRedeemed?: boolean;
+  couponType?: string;
+  discountPct?: number;
+  grantsDurationDays?: number;
+  grantsTier?: string;
+  grantsPlan?: string;
+  grantsSeatLimit?: number | null;
+  expiresAt?: string | null;
+  message?: string;
+}
+
+export const redeemCoupon = (tenantId: ID, code: string): Promise<Result<CouponRedemptionInfo>> =>
+  viaServiceWrite<CouponRedemptionInfo, CouponRedemptionInfo>(
+    "billing", "/api/billing/coupons/redeem", { method: "POST", body: { tenantId, code } },
+    (w) => w,
+    () => unavailable<CouponRedemptionInfo>(
+      "BILLING_SERVICE_UNCONFIGURED", "Coupon redemption is unavailable right now.", "AIVO-COUPON-503"));
+
 // ---------- notifications / live ----------
 export const listNotifications = () =>
   viaService<NotificationsWire, Notification[]>("comms", "/api/comms/in-app-notifications", adaptNotifications, () => resolve<Notification[]>([], []));

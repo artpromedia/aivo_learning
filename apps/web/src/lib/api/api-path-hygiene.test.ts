@@ -99,4 +99,19 @@ describe("persona API clients build well-formed paths", () => {
       expect(u).not.toContain(TRICKY_ID);
     }
   });
+
+  it("coupon validate/redeem target billing-svc and never leak the code into the URL", async () => {
+    const { urls } = recordingFetch();
+    await api.validateCoupon("PILOT-ABC123XYZ9");
+    await api.redeemCoupon(TRICKY_ID, "PILOT-ABC123XYZ9");
+    expect(urls.some((u) => u.includes("/api/bff/billing/api/billing/coupons/validate"))).toBe(true);
+    expect(urls.some((u) => u.includes("/api/bff/billing/api/billing/coupons/redeem"))).toBe(true);
+    for (const u of urls) {
+      assertWellFormed(u);
+      // Codes travel in the POST body only — never as a path/query segment
+      // (URLs land in access logs; coupon codes must not).
+      expect(u).not.toContain("PILOT-ABC123XYZ9");
+      expect(u).not.toContain(TRICKY_ID);
+    }
+  });
 });

@@ -62,6 +62,53 @@ export const createSubscription = (input: {
   durationDays?: number;
 }) => bffMutate("POST", "billing/api/billing/admin/subscriptions/create", input);
 
+// --- Coupons & promotions -----------------------------------------------------
+// billing-svc owns the canonical `billing_coupons` store; every route below is
+// PLATFORM_ADMIN-gated + audited server-side (billing.coupon.* events). Bulk
+// generation returns the plaintext codes ONCE in the response; the audit trail
+// records batch metadata only.
+export interface CouponInput {
+  code?: string;
+  description?: string;
+  couponType: "DISCOUNT" | "SUBSCRIPTION" | "PROVISIONING";
+  discountPct?: number;
+  maxRedemptions?: number;
+  maxRedemptionsPerUser?: number;
+  expiresAt?: string;
+  startsAt?: string;
+  campaign?: string;
+  grantsTier?: string;
+  grantsPlan?: string;
+  grantsSeatLimit?: number;
+  grantsDurationDays?: number;
+  assignedEmail?: string;
+}
+export const createCoupon = (input: CouponInput & { code: string }) =>
+  bffMutate<{ ok?: boolean; code?: string }>("POST", "billing/api/billing/admin/coupons", input);
+/** Mint `count` unique high-entropy codes; `assignedEmails` (one per code, CSV
+ *  import path) email-binds the batch 1:1. */
+export const bulkGenerateCoupons = (
+  input: CouponInput & { count: number; prefix?: string; assignedEmails?: string[] },
+) =>
+  bffMutate<{ ok?: boolean; count?: number; campaign?: string | null; codes?: string[] }>(
+    "POST",
+    "billing/api/billing/admin/coupons/bulk",
+    input,
+  );
+/** Soft-disable: blocks future validation/redemption, never deletes history. */
+export const deactivateCoupon = (code: string) =>
+  bffMutate<{ ok?: boolean; code?: string }>(
+    "DELETE",
+    `billing/api/billing/admin/coupons/${encodeURIComponent(code)}`,
+  );
+/** A code's redemption ledger — succeeded AND failed attempts (client-initiated
+ *  read: the drawer fetches on open). */
+export const getCouponRedemptions = (code: string) =>
+  bffGet<{ redemptions?: unknown[] }>(
+    `billing/api/billing/admin/coupons/${encodeURIComponent(code)}/redemptions`,
+    () => ({ redemptions: [] }),
+  );
+
 // --- Learners ----------------------------------------------------------------
 export const startLearnerImpersonation = (learnerId: string, reason: string) =>
   bffMutate("POST", "identity/api/impersonation/start", { learnerId, reason });

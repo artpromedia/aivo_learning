@@ -1,7 +1,8 @@
 import {
   LayoutDashboard, Building2, GraduationCap, UserCog, CreditCard, Flag, ShieldAlert,
   ScrollText, BrainCircuit, Activity, ListChecks, ClipboardCheck, LifeBuoy, BookOpen,
-  SlidersHorizontal, KeyRound, Settings2, Mail, Rocket, ReceiptText, MapPinned, Armchair, Wand2, type LucideIcon,
+  SlidersHorizontal, KeyRound, Settings2, Mail, Rocket, ReceiptText, MapPinned, Armchair, Wand2,
+  TicketPercent, type LucideIcon,
 } from "lucide-react";
 
 /**
@@ -39,6 +40,7 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
       { navKey: "learners", label: "Learners", href: "/platform/learners", icon: GraduationCap },
       { navKey: "billing", label: "Global billing", href: "/platform/billing", icon: CreditCard },
       { navKey: "subscriptions", label: "Subscriptions", href: "/platform/subscriptions", icon: ReceiptText },
+      { navKey: "coupons", label: "Coupons & promotions", href: "/platform/coupons", icon: TicketPercent },
       { navKey: "seats", label: "Seat enforcement", href: "/platform/seats", icon: Armchair },
       { navKey: "collaboration-limits", label: "Collaboration limits", href: "/platform/collaboration-limits", icon: SlidersHorizontal },
     ],

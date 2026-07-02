@@ -10,6 +10,7 @@ import type {
   SupportTicketRow, ContentItemRow, ImpersonationRow, LearnerRow, OperatorRow,
   SessionRow, ApiKeyRow, WebhookRow, IntegrationRow, NotificationPref, EmailEventRow,
   CurriculumMappingRow, SeatRow, PlatformMetrics, UsageTrends, PilotStatusRow,
+  CouponRow, CouponAnalytics,
 } from "./types";
 import type { PlatformNotification } from "@/components/shell/NotificationsMenu";
 
@@ -241,6 +242,83 @@ export const getPilots = (): Promise<PilotStatusRow[]> =>
       { tenantId: "t_pilot_002", districtName: "Riverside Charter (pilot)", plan: "enterprise", tier: "enterprise", seatLimit: 500, seatsUsed: 412, seatsRemaining: 88, parentsOnboarded: 301, therapistsOnboarded: 9, learnersCreated: 412, couponCode: "PILOT-RIVERSIDE", redemptions: 1, expiresAt: "2026-07-12T00:00:00Z", status: "active" },
       { tenantId: "t_pilot_003", districtName: "Lakeside Foundation (sponsorship)", plan: "enterprise", tier: "enterprise", seatLimit: 120, seatsUsed: 0, seatsRemaining: 120, parentsOnboarded: 0, therapistsOnboarded: 0, learnersCreated: 0, couponCode: "PILOT-LAKESIDE", redemptions: 1, expiresAt: "2026-06-20T00:00:00Z", status: "expired" },
     ]);
+
+// --- Coupons & promotions (billing-svc canonical store) ----------------------
+
+const adaptCoupon = (r: any): CouponRow => ({
+  code: str(r.code),
+  description: r.description ? str(r.description) : null,
+  couponType: (["DISCOUNT", "SUBSCRIPTION", "PROVISIONING"].includes(r.coupon_type)
+    ? r.coupon_type
+    : "DISCOUNT") as CouponRow["couponType"],
+  discountPct: num(r.discount_pct),
+  maxRedemptions: r.max_redemptions == null ? null : num(r.max_redemptions),
+  maxRedemptionsPerUser:
+    r.max_redemptions_per_user == null ? null : num(r.max_redemptions_per_user),
+  redemptions: num(r.redemptions),
+  active: Boolean(r.active),
+  emailBound: Boolean(r.assigned_email),
+  assignedEmail: r.assigned_email ? str(r.assigned_email) : null,
+  campaign: r.campaign ? str(r.campaign) : null,
+  grantsTier: r.grants_tier ? str(r.grants_tier) : null,
+  grantsPlan: r.grants_plan ? str(r.grants_plan) : null,
+  grantsSeatLimit: r.grants_seat_limit == null ? null : num(r.grants_seat_limit),
+  grantsDurationDays: r.grants_duration_days == null ? null : num(r.grants_duration_days),
+  createdAt: r.created_at ? iso(r.created_at) : null,
+  startsAt: r.starts_at ? iso(r.starts_at) : null,
+  expiresAt: r.expires_at ? iso(r.expires_at) : null,
+});
+
+/** All coupon codes (pilot access, subscription grants, checkout discounts). */
+export const getCoupons = (): Promise<CouponRow[]> =>
+  read("billing", "/api/billing/admin/coupons",
+    (w) => A(w, "coupons").map(adaptCoupon),
+    () => [
+      { code: "PILOT-NORTHGATE", description: "Northgate USD pilot", couponType: "PROVISIONING", discountPct: 0, maxRedemptions: 1, maxRedemptionsPerUser: null, redemptions: 1, active: true, emailBound: false, assignedEmail: null, campaign: "district-pilots-2026", grantsTier: "enterprise", grantsPlan: "enterprise", grantsSeatLimit: 250, grantsDurationDays: 180, createdAt: "2026-03-01T00:00:00Z", startsAt: null, expiresAt: "2026-09-01T00:00:00Z" },
+      { code: "FAMILY-SPRING-30", description: "Spring family promo", couponType: "DISCOUNT", discountPct: 30, maxRedemptions: 500, maxRedemptionsPerUser: 1, redemptions: 212, active: true, emailBound: false, assignedEmail: null, campaign: "spring-2026", grantsTier: null, grantsPlan: null, grantsSeatLimit: null, grantsDurationDays: null, createdAt: "2026-03-15T00:00:00Z", startsAt: null, expiresAt: "2026-06-30T00:00:00Z" },
+    ]);
+
+/** Ledger aggregates for the analytics strip (totals, campaigns, failures). */
+export const getCouponAnalytics = (): Promise<CouponAnalytics> =>
+  read("billing", "/api/billing/admin/coupons/analytics",
+    (w) => ({
+      totals: {
+        codes: num(w?.totals?.codes),
+        activeCodes: num(w?.totals?.activeCodes),
+        succeeded: num(w?.totals?.succeeded),
+        failed: num(w?.totals?.failed),
+      },
+      byType: A(w, "byType").map((r: any) => ({
+        couponType: str(r.coupon_type ?? r.couponType), succeeded: num(r.succeeded), failed: num(r.failed),
+      })),
+      byCampaign: A(w, "byCampaign").map((r: any) => ({
+        campaign: str(r.campaign, "(none)"), succeeded: num(r.succeeded), failed: num(r.failed),
+      })),
+      last30Days: A(w, "last30Days").map((r: any) => ({
+        day: str(r.day), succeeded: num(r.succeeded), failed: num(r.failed),
+      })),
+      failureReasons: A(w, "failureReasons").map((r: any) => ({
+        reason: str(r.reason, "unknown"), count: num(r.count),
+      })),
+    }),
+    () => ({
+      totals: { codes: 14, activeCodes: 11, succeeded: 428, failed: 37 },
+      byType: [
+        { couponType: "PROVISIONING", succeeded: 12, failed: 2 },
+        { couponType: "DISCOUNT", succeeded: 402, failed: 30 },
+        { couponType: "SUBSCRIPTION", succeeded: 14, failed: 5 },
+      ],
+      byCampaign: [
+        { campaign: "spring-2026", succeeded: 212, failed: 12 },
+        { campaign: "district-pilots-2026", succeeded: 12, failed: 2 },
+      ],
+      last30Days: [],
+      failureReasons: [
+        { reason: "exhausted", count: 18 },
+        { reason: "expired", count: 11 },
+        { reason: "email_mismatch", count: 8 },
+      ],
+    }));
 
 // --- Tenants ----------------------------------------------------------------
 
