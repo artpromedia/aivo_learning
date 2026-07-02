@@ -10,6 +10,7 @@ import { formatDate } from "@/lib/time";
 import { downloadPdf } from "@/lib/download";
 import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
+import { kpiLabel } from "@/lib/kpi-i18n";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 
@@ -30,7 +31,7 @@ export default function TeacherReportsPage() {
       <div className="mt-5 grid grid-cols-2 gap-3.5 xl:grid-cols-4">
         {kpis.status === "success" && kpis.data!.map((k, i) => (
           <div key={k.label} className="rounded-[16px] border border-default bg-card p-4">
-            <div className="text-xs font-extrabold text-muted">{t(`kpis.${k.label}`)}</div>
+            <div className="text-xs font-extrabold text-muted">{kpiLabel(t, k.label)}</div>
             <div className={cn("mt-1 font-heading text-[26px] font-bold", KPI_COLOR[i % 4])}>{k.value}</div>
             {k.delta && <div className="text-[11.5px] font-bold text-emerald-500">{k.delta}</div>}
           </div>

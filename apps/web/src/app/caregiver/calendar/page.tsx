@@ -21,10 +21,17 @@ const KIND_EMOJI: Record<Session["kind"], { emoji: string; bg: string }> = {
 export default function CaregiverCalendarPage() {
   const t = useTranslations("caregiver.calendar");
   const tc = useTranslations("common");
-  const { activeLearnerId, activeLearner } = useCaregiverScope();
+  const { status, activeLearnerId, activeLearner } = useCaregiverScope();
   const learnerId = activeLearnerId ?? "";
   const learnerName = activeLearner ? `Learner ${activeLearner.learnerId.slice(0, 8)}…` : tc("aLearner");
-  const sessions = useResult(() => api.listSessions(learnerId), [learnerId]);
+  // Never fire with an empty learner id (the URL would collapse to
+  // /api/family/learners//sessions and 404): wait for the scope, then either
+  // fetch for the real learner or resolve to the empty state.
+  const sessions = useResult<Session[]>(() => {
+    if (learnerId) return api.listSessions(learnerId);
+    if (status === "loading") return new Promise<never>(() => {});
+    return Promise.resolve({ status: "success" as const, data: [] });
+  }, [learnerId, status]);
   const rows = [...(sessions.data ?? [])].sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt));
 
   return (

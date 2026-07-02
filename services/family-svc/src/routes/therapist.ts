@@ -2,6 +2,7 @@ import { FastifyInstance } from "fastify";
 import { eq, and, inArray, desc } from "drizzle-orm";
 import { learnerTherapists, learnerTeachers, learners, brainStates, iepGoals, therapyGoals, therapySessions } from "@aivo/db";
 import { authenticateRequest, verifyParentOwnership } from "../auth.js";
+import { getTherapistTodaySchema } from "./schemas.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 
 function level(pct: number): "new" | "building" | "on_grade" | "advanced" {
@@ -27,6 +28,19 @@ const initials = (name: string) => (name.trim().split(/\s+/).slice(0, 2).map((p)
 export async function registerTherapistRoutes(app: FastifyInstance) {
   const db = (app as unknown as { db: ReturnType<typeof import("@aivo/db").createDb> }).db;
 
+  function startOfToday(): Date {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+  const fmtTime = (d: Date) => {
+    let h = d.getHours();
+    const m = String(d.getMinutes()).padStart(2, "0");
+    const ampm = h >= 12 ? "PM" : "AM";
+    h = h % 12 || 12;
+    return `${h}:${m} ${ampm}`;
+  };
+
   async function caseload(therapistSub: string) {
     const links = await db
       .select({ learnerId: learnerTherapists.learnerId })
@@ -38,12 +52,31 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
       if (!learner) continue;
       const [brain] = await db.select({ masteryLevels: brainStates.masteryLevels }).from(brainStates).where(eq(brainStates.learnerId, learnerId)).limit(1);
       const goals = await db.select({ id: iepGoals.id }).from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
+      // Real per-learner session facts (was: hardcoded "Recently"/"Today 9:00"
+      // for every learner) — the latest session and the therapy focus domain.
+      const [lastTherapy] = await db
+        .select({ sessionDate: therapySessions.sessionDate })
+        .from(therapySessions)
+        .where(eq(therapySessions.learnerId, learnerId))
+        .orderBy(desc(therapySessions.sessionDate))
+        .limit(1);
+      const [latestGoal] = await db
+        .select({ domain: therapyGoals.domain })
+        .from(therapyGoals)
+        .where(eq(therapyGoals.learnerId, learnerId))
+        .orderBy(desc(therapyGoals.createdAt))
+        .limit(1);
       const pct = masteryAvg((brain?.masteryLevels ?? {}) as Record<string, Record<string, number> | number>);
       const name = (learner.name ?? "Learner").replace(/\s*\([^)]*\)\s*$/, "").trim();
+      const lastAt = lastTherapy?.sessionDate ? new Date(lastTherapy.sessionDate) : null;
+      const todaySession = lastAt && lastAt >= startOfToday() ? lastAt : null;
       out.push({
         id: learner.id, name, initials: initials(name), avatarColor: COLORS[name.length % COLORS.length],
-        focus: "Speech & Language", hasIep: goals.length > 0, masteryPct: pct, masteryLevel: level(pct),
-        lastActive: "Recently", goalsCount: goals.length, nextSession: "Today 9:00", time: "9:00 AM",
+        focus: latestGoal?.domain || "Therapy", hasIep: goals.length > 0, masteryPct: pct, masteryLevel: level(pct),
+        lastActive: lastAt ? lastAt.toISOString().slice(0, 10) : "—",
+        lastActiveAt: lastAt ? lastAt.toISOString() : null,
+        goalsCount: goals.length,
+        ...(todaySession ? { nextSession: `Today ${fmtTime(todaySession)}`, time: fmtTime(todaySession) } : {}),
       });
     }
     return out;
@@ -55,16 +88,42 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     return caseload(claims.sub);
   });
 
+  // Today's REAL sessions across the caseload (drives the therapist home
+  // "today" panel — previously the whole caseload was presented as having a
+  // 9:00 session every day).
+  app.get("/api/family/therapist/today", { schema: getTherapistTodaySchema }, async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const c = await caseload(claims.sub);
+    return c.filter((s) => Boolean(s.time));
+  });
+
   app.get("/api/family/therapist/kpis", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const c = await caseload(claims.sub);
     const goals = c.reduce((a, s) => a + (s.goalsCount ?? 0), 0);
+    const ids = c.map((s) => s.id);
+    let sessionsToday = 0;
+    let sessions30d = 0;
+    if (ids.length) {
+      const since = new Date(Date.now() - 30 * 86_400_000);
+      const rows = await db
+        .select({ sessionDate: therapySessions.sessionDate })
+        .from(therapySessions)
+        .where(inArray(therapySessions.learnerId, ids));
+      const today = startOfToday();
+      for (const r of rows) {
+        const at = r.sessionDate instanceof Date ? r.sessionDate : new Date(r.sessionDate as unknown as string);
+        if (at >= today) sessionsToday += 1;
+        if (at >= since) sessions30d += 1;
+      }
+    }
     return [
       { label: "Caseload", value: String(c.length) },
       { label: "Active goals", value: String(goals) },
-      { label: "Sessions today", value: String(c.length) },
-      { label: "Reports due", value: "1" },
+      { label: "Sessions today", value: String(sessionsToday) },
+      { label: "Sessions (30d)", value: String(sessions30d) },
     ];
   });
 
@@ -108,11 +167,25 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
   });
 
   // Therapist reports across the caseload → frontend Report[] (listTherapistReports).
+  // Only learners with at least one REAL session get a summary, stamped with
+  // that session's date (was: a fabricated list-index date for every learner).
   app.get("/api/family/therapist/reports", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const ids = await caseloadIds(claims.sub);
-    return ids.map((learnerId, i) => ({ id: `rpt-therapy-${learnerId}`, learnerId, title: "Therapy Session Summary", type: "therapy", generatedAt: new Date(Date.now() - (i + 1) * 86_400_000).toISOString() }));
+    const out = [];
+    for (const learnerId of ids) {
+      const [last] = await db
+        .select({ sessionDate: therapySessions.sessionDate })
+        .from(therapySessions)
+        .where(eq(therapySessions.learnerId, learnerId))
+        .orderBy(desc(therapySessions.sessionDate))
+        .limit(1);
+      if (!last?.sessionDate) continue;
+      const at = last.sessionDate instanceof Date ? last.sessionDate : new Date(last.sessionDate as unknown as string);
+      out.push({ id: `rpt-therapy-${learnerId}`, learnerId, title: "Therapy Session Summary", type: "therapy", generatedAt: at.toISOString() });
+    }
+    return out;
   });
 
   // Write: a teacher/therapist contributes a goal to a learner's IEP (contributeToIep).

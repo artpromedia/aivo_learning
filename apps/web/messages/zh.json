@@ -21,6 +21,7 @@
     "appName": "AIVO Learning",
     "tagline": "为每个孩子打造的 AI 自适应学习",
     "aLearner": "您的孩子",
+    "theParent": "家长",
     "actions": {
       "save": "保存",
       "cancel": "取消",
@@ -1138,7 +1139,8 @@
         "on": "开启",
         "pattern": "模式",
         "persona": "推荐的辅导老师人设：{persona}",
-        "personaBody": "{name} 对鼓励和温和的节奏、以及频繁的小成就反应最好。根据你的评估和共享的 IEP 生成。",
+        "personaBody": "基于{name}的评估、共享的IEP和真实课程记录生成——请查看下方档案并调整不符之处。",
+        "adjustPlaceholder": "告诉我们要为{name}调整什么——节奏、支持、激励方式……",
         "reading": "阅读",
         "regenBody": "这会根据你最新的评估和 IEP 重新构建模型。克隆将返回审阅状态，然后才会应用。",
         "regenerate": "重新生成",
@@ -1482,7 +1484,14 @@
       "trustTitle": "值得信赖的报告",
       "view": "查看",
       "noMatches": "没有符合筛选条件的报告",
-      "noMatchesBody": "请尝试其他报告类型、日期范围或搜索关键词。"
+      "noMatchesBody": "请尝试其他报告类型、日期范围或搜索关键词。",
+      "plainEmpty": "还没有课程——当{learner}开始学习后，通俗易懂的摘要会显示在这里。",
+      "plainCompletedTitle": "{learner}完成了“{title}”。",
+      "plainInProgressTitle": "{learner}正在学习“{title}”。",
+      "plainReadyTitle": "“{title}”已准备好，等待{learner}开始。",
+      "plainCompletedBody": "于{date}完成。",
+      "plainInProgressBody": "于{date}开始——尚未完成。",
+      "plainReadyBody": "尚未开始。"
     },
     "resources": {
       "categories": {
@@ -1809,7 +1818,8 @@
         "viewInvoices": "查看发票",
         "whatYouLose": "你将失去：",
         "whatYouLoseBody": "个性化 AI 课程、IEP 进度跟踪、关怀团队协作，以及周期结束后 {learner} 的学习历史。",
-        "yearly": "年付 · 节省 20%"
+        "yearly": "年付 · 节省 20%",
+        "noInvoices": "暂无账单。"
       },
       "notifPrefs": {
         "desc": "选择你希望以何种方式接收每类更新。",
@@ -1865,7 +1875,9 @@
         "thisDevice": "当前设备",
         "twoFactorDesc": "在登录时增加一个验证码，提供额外安全保障。",
         "twoFactorOn": "已开启",
-        "twoFactorTitle": "双重身份验证"
+        "twoFactorTitle": "双重身份验证",
+        "sessionLabel": "已登录会话",
+        "noSessions": "没有可显示的活动会话。"
       },
       "subtitle": "管理你的账户、偏好设置和 {learner} 的学习体验。",
       "tabs": {
@@ -2061,12 +2073,24 @@
         "activeIeps": "活跃 IEP",
         "avgMastery": "平均掌握程度",
         "reviewsDue": "待复审",
-        "students": "学生"
+        "students": "学生",
+        "onIep": "有IEP",
+        "activeToday": "今日活跃"
       },
       "messageFamily": "给家庭发消息",
       "quickActions": "快捷操作",
       "subtitle": "这是您班级的概览。",
-      "uploadSyllabus": "上传教学大纲"
+      "uploadSyllabus": "上传教学大纲",
+      "flags": {
+        "not_started": {
+          "tag": "未开始",
+          "note": "还没有课程"
+        },
+        "low_mastery": {
+          "tag": "支持",
+          "note": "掌握度低于40%"
+        }
+      }
     },
     "iep": {
       "accom": {
@@ -2106,7 +2130,10 @@
       "send": "发送邀请",
       "sent": "邀请已发送至 {email}。",
       "subtitle": "向家庭发送邀请，以关注孩子的学习。",
-      "title": "邀请家长"
+      "title": "邀请家长",
+      "parentName": "家长姓名",
+      "parentNamePlaceholder": "全名（可选）",
+      "noStudents": "您的名单上还没有学生——请先添加或注册一名学习者。"
     },
     "reports": {
       "empty": "暂无报告",
@@ -2115,7 +2142,11 @@
         "avgActiveDays": "平均活跃天数",
         "classMastery": "班级掌握程度",
         "iepOnTrack": "进展正常的 IEP 目标",
-        "lessons30d": "课程（30 天）"
+        "lessons30d": "课程（30 天）",
+        "reports": "报告",
+        "studentsCovered": "覆盖学生",
+        "avgMastery": "平均掌握程度",
+        "onIep": "有IEP"
       },
       "reportDesc": {
         "assessment": "季度目标达成情况摘要。",
@@ -8029,7 +8060,8 @@
       "saved": "通知偏好已保存。",
       "saving": "正在保存…",
       "subtitle": "来自 {learner} 照护团队的更新及通知偏好。",
-      "title": "通知"
+      "title": "通知",
+      "managedByParent": "如需更改，请联系邀请您的家长。"
     },
     "progress": {
       "empty": "暂无可显示的进度",
@@ -8105,10 +8137,17 @@
       "relationship": "关系",
       "relationshipValue": "祖父母",
       "subtitle": "你的照护者资料以及你可以查看的内容。",
-      "title": "设置"
+      "title": "设置",
+      "emailLabel": "邮箱",
+      "notConfigured": "未配置",
+      "relationshipManaged": "由家庭协作管理",
+      "caringForManaged": "分配的学习者从护理团队访问权限加载"
     },
     "trustedCaregiver": "信任的照护者",
-    "viewing": "正在查看 {learner}"
+    "viewing": "正在查看 {learner}",
+    "messages": {
+      "subtitle": "与护理团队保持联系。"
+    }
   },
   "content": {
     "back": "平台管理员",
@@ -8673,7 +8712,11 @@
         "clients": "客户",
         "district": "学区资助",
         "private": "私人（家长）",
-        "sessionsToday": "今日会谈"
+        "sessionsToday": "今日会谈",
+        "caseload": "个案数",
+        "activeGoals": "进行中的目标",
+        "sessions30d": "课程（30天）",
+        "avgMastery": "平均掌握程度"
       },
       "logNote": "记录会谈笔记",
       "messageFamily": "给家庭发消息",
@@ -8691,7 +8734,10 @@
       "messages": "消息",
       "reports": "报告",
       "sessions": "会谈",
-      "settings": "设置"
+      "settings": "设置",
+      "caseload": "个案",
+      "notes": "笔记",
+      "access": "访问权限"
     },
     "provisioning": {
       "district": "学区",
@@ -8755,6 +8801,22 @@
       "twoWaysDistrict": "学区：学校将您指派给某位学习者——您这边无需结算。",
       "twoWaysParent": "家长：家庭直接邀请您——您私下向其开票。",
       "twoWaysTitle": "您被配置的两种方式"
+    },
+    "notes": {
+      "title": "治疗笔记",
+      "forLearner": "学习者 {learner}",
+      "selectLearner": "请先选择一名学习者。",
+      "lockedTitle": "笔记不在您当前的权限范围内",
+      "lockedBody": "撰写治疗笔记是一项敏感（临床）功能。请让邀请您的家长或学区管理员授予权限。",
+      "noteLabel": "笔记",
+      "placeholder": "课程观察、进度记录、建议……",
+      "save": "保存笔记",
+      "saving": "保存中……",
+      "saved": "已保存。",
+      "saveFailed": "无法保存笔记。"
+    },
+    "messages": {
+      "subtitle": "与您客户的护理团队保持联系。"
     }
   },
   "trust": {

@@ -75,21 +75,24 @@ export function AcceptInviteView({ token, currentEmail }: { token: string; curre
         )}
       </main>
 
-      {/* demo scenario switcher (preview only) */}
-      <div className="fixed bottom-4 left-1/2 z-40 flex max-w-[94%] -translate-x-1/2 flex-wrap justify-center gap-1.5 rounded-pill border border-default bg-white p-1.5 shadow-lg">
-        {SCENARIOS.map((s) => (
-          <Link
-            key={s}
-            href={`/invite/${s}`}
-            className={cn(
-              "rounded-pill px-3 py-2 text-[12px] font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-              token === s ? "bg-gradient-primary text-white" : "text-muted-strong hover:bg-surface",
-            )}
-          >
-            {t(`scenarios.${s}`)}
-          </Link>
-        ))}
-      </div>
+      {/* demo scenario switcher — ONLY on the named preview slugs, never on a real
+          invite token in production */}
+      {(SCENARIOS as readonly string[]).includes(token) && (
+        <div className="fixed bottom-4 left-1/2 z-40 flex max-w-[94%] -translate-x-1/2 flex-wrap justify-center gap-1.5 rounded-pill border border-default bg-white p-1.5 shadow-lg">
+          {SCENARIOS.map((s) => (
+            <Link
+              key={s}
+              href={`/invite/${s}`}
+              className={cn(
+                "rounded-pill px-3 py-2 text-[12px] font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                token === s ? "bg-gradient-primary text-white" : "text-muted-strong hover:bg-surface",
+              )}
+            >
+              {t(`scenarios.${s}`)}
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -159,7 +162,9 @@ function InviteBody({
     // Real path for a signed-in invitee: family-svc matches their PENDING teacher/
     // caregiver/therapist links by the authenticated email and flips them to ACCEPTED
     // (Track 2). The demo/preview path (no session) keeps the fixture respond-by-token.
-    const res = currentEmail ? await api.acceptInvite() : await api.respondToInvite(token, true);
+    // Token-scoped: accepting THIS invite must not sweep up every other pending
+    // invite for the same address.
+    const res = currentEmail ? await api.acceptInvite(token) : await api.respondToInvite(token, true);
     setBusy(false);
     if (res.status !== "success") {
       setActionErr(res.error?.message ?? t("actionError"));

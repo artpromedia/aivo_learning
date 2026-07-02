@@ -21,6 +21,7 @@
     "appName": "AIVO Learning",
     "tagline": "Aprendizaje adaptativo con IA para cada niño",
     "aLearner": "tu estudiante",
+    "theParent": "el padre o la madre",
     "actions": {
       "save": "Guardar",
       "cancel": "Cancelar",
@@ -1138,7 +1139,8 @@
         "on": "Activado",
         "pattern": "Patrón",
         "persona": "Persona de tutor recomendada: {persona}",
-        "personaBody": "{name} responde mejor al ánimo y a un ritmo suave con logros frecuentes. Generado a partir de tu evaluación y el IEP compartido.",
+        "personaBody": "Creado a partir de la evaluación de {name}, el IEP compartido y la evidencia de sesiones reales; revisa el perfil y ajusta lo que no coincida.",
+        "adjustPlaceholder": "Cuéntanos qué ajustar para {name}: ritmo, apoyos, motivadores…",
         "reading": "Lectura",
         "regenBody": "Esto reconstruye el modelo a partir de tu evaluación más reciente y del IEP. El clon vuelve a revisión antes de aplicarse.",
         "regenerate": "Regenerar",
@@ -1482,7 +1484,14 @@
       "trustTitle": "Informes en los que puedes confiar",
       "view": "Ver",
       "noMatches": "Ningún informe coincide con tus filtros",
-      "noMatchesBody": "Prueba con otro tipo de informe, intervalo de fechas o término de búsqueda."
+      "noMatchesBody": "Prueba con otro tipo de informe, intervalo de fechas o término de búsqueda.",
+      "plainEmpty": "Aún no hay lecciones: cuando {learner} empiece a aprender, aquí aparecerán resúmenes en lenguaje sencillo.",
+      "plainCompletedTitle": "{learner} completó “{title}”.",
+      "plainInProgressTitle": "{learner} está trabajando en “{title}”.",
+      "plainReadyTitle": "“{title}” está lista para que {learner} empiece.",
+      "plainCompletedBody": "Completada el {date}.",
+      "plainInProgressBody": "Iniciada el {date}; aún no está terminada.",
+      "plainReadyBody": "Aún no se ha empezado."
     },
     "resources": {
       "categories": {
@@ -1809,7 +1818,8 @@
         "viewInvoices": "Ver facturas",
         "whatYouLose": "Lo que perderás:",
         "whatYouLoseBody": "lecciones de IA personalizadas, seguimiento del progreso del IEP, colaboración con el equipo de apoyo y el historial de aprendizaje de {learner} una vez finalizado el período.",
-        "yearly": "Anual · ahorra un 20 %"
+        "yearly": "Anual · ahorra un 20 %",
+        "noInvoices": "Aún no hay facturas."
       },
       "notifPrefs": {
         "desc": "Elige cómo te gustaría recibir información sobre cada tipo de actualización.",
@@ -1865,7 +1875,9 @@
         "thisDevice": "Este dispositivo",
         "twoFactorDesc": "Añade un código al iniciar sesión para mayor seguridad.",
         "twoFactorOn": "Activada",
-        "twoFactorTitle": "Autenticación de dos factores"
+        "twoFactorTitle": "Autenticación de dos factores",
+        "sessionLabel": "Sesión iniciada",
+        "noSessions": "No hay sesiones activas que mostrar."
       },
       "subtitle": "Gestiona tu cuenta, tus preferencias y la experiencia de aprendizaje de {learner}.",
       "tabs": {
@@ -2061,12 +2073,24 @@
         "activeIeps": "IEP activos",
         "avgMastery": "Dominio prom.",
         "reviewsDue": "Revisiones pendientes",
-        "students": "Estudiantes"
+        "students": "Estudiantes",
+        "onIep": "Con IEP",
+        "activeToday": "Activos hoy"
       },
       "messageFamily": "Enviar mensaje a una familia",
       "quickActions": "Acciones rápidas",
       "subtitle": "Aquí tienes un vistazo a tu aula.",
-      "uploadSyllabus": "Subir un plan de estudios"
+      "uploadSyllabus": "Subir un plan de estudios",
+      "flags": {
+        "not_started": {
+          "tag": "Sin empezar",
+          "note": "Aún no hay lecciones"
+        },
+        "low_mastery": {
+          "tag": "Apoyo",
+          "note": "Dominio inferior al 40 %"
+        }
+      }
     },
     "iep": {
       "accom": {
@@ -2106,7 +2130,10 @@
       "send": "Enviar invitación",
       "sent": "Invitación enviada a {email}.",
       "subtitle": "Envía a una familia una invitación para seguir el aprendizaje de su hijo.",
-      "title": "Invitar a un padre o madre"
+      "title": "Invitar a un padre o madre",
+      "parentName": "Nombre del padre o madre",
+      "parentNamePlaceholder": "Nombre completo (opcional)",
+      "noStudents": "Aún no hay estudiantes en tu lista; primero agrega o inscribe a un estudiante."
     },
     "reports": {
       "empty": "Aún no hay informes",
@@ -2115,7 +2142,11 @@
         "avgActiveDays": "Días activos prom.",
         "classMastery": "Dominio de la clase",
         "iepOnTrack": "Objetivos de IEP en marcha",
-        "lessons30d": "Lecciones (30 días)"
+        "lessons30d": "Lecciones (30 días)",
+        "reports": "Informes",
+        "studentsCovered": "Estudiantes cubiertos",
+        "avgMastery": "Dominio prom.",
+        "onIep": "Con IEP"
       },
       "reportDesc": {
         "assessment": "Resumen trimestral del logro de objetivos.",
@@ -8029,7 +8060,8 @@
       "saved": "Preferencias de notificación guardadas.",
       "saving": "Guardando…",
       "subtitle": "Actualizaciones del equipo de cuidado de {learner} y preferencias de notificación.",
-      "title": "Notificaciones"
+      "title": "Notificaciones",
+      "managedByParent": "Pide al padre o madre que te invitó si deseas cambiar esto."
     },
     "progress": {
       "empty": "Aún no hay progreso que mostrar",
@@ -8105,10 +8137,17 @@
       "relationship": "Parentesco",
       "relationshipValue": "Abuelo/a",
       "subtitle": "Tu perfil de cuidador y lo que puedes ver.",
-      "title": "Ajustes"
+      "title": "Ajustes",
+      "emailLabel": "Correo electrónico",
+      "notConfigured": "Sin configurar",
+      "relationshipManaged": "Gestionado por la colaboración familiar",
+      "caringForManaged": "Los estudiantes asignados se cargan desde el acceso del equipo de apoyo"
     },
     "trustedCaregiver": "Cuidador de confianza",
-    "viewing": "Viendo a {learner}"
+    "viewing": "Viendo a {learner}",
+    "messages": {
+      "subtitle": "Mantente en contacto con el equipo de apoyo."
+    }
   },
   "content": {
     "back": "Administración de la plataforma",
@@ -8673,7 +8712,11 @@
         "clients": "Clientes",
         "district": "Financiados por el distrito",
         "private": "Privados (padre/madre)",
-        "sessionsToday": "Sesiones de hoy"
+        "sessionsToday": "Sesiones de hoy",
+        "caseload": "Casos",
+        "activeGoals": "Objetivos activos",
+        "sessions30d": "Sesiones (30 días)",
+        "avgMastery": "Dominio prom."
       },
       "logNote": "Registrar una nota de sesión",
       "messageFamily": "Enviar mensaje a una familia",
@@ -8691,7 +8734,10 @@
       "messages": "Mensajes",
       "reports": "Informes",
       "sessions": "Sesiones",
-      "settings": "Configuración"
+      "settings": "Configuración",
+      "caseload": "Casos",
+      "notes": "Notas",
+      "access": "Acceso"
     },
     "provisioning": {
       "district": "Distrito",
@@ -8755,6 +8801,22 @@
       "twoWaysDistrict": "Distrito: la escuela te asigna a un estudiante, sin facturación de tu parte.",
       "twoWaysParent": "Padre/madre: una familia te invita directamente y le facturas de forma privada.",
       "twoWaysTitle": "Dos formas en que se te asigna"
+    },
+    "notes": {
+      "title": "Notas de terapia",
+      "forLearner": "Para el estudiante {learner}",
+      "selectLearner": "Selecciona primero un estudiante.",
+      "lockedTitle": "Las notas no forman parte de tu permiso actual",
+      "lockedBody": "Escribir notas de terapia es una capacidad sensible (clínica). Pide al padre que te invitó o a tu administrador de distrito que la conceda.",
+      "noteLabel": "Nota",
+      "placeholder": "Observaciones de la sesión, notas de progreso, recomendaciones…",
+      "save": "Guardar nota",
+      "saving": "Guardando…",
+      "saved": "Guardado.",
+      "saveFailed": "No se pudo guardar la nota."
+    },
+    "messages": {
+      "subtitle": "Mantente en contacto con los equipos de apoyo de tus clientes."
     }
   },
   "trust": {

@@ -21,6 +21,7 @@
     "appName": "AIVO Learning",
     "tagline": "모든 아이를 위한 AI 적응형 학습",
     "aLearner": "자녀",
+    "theParent": "부모님",
     "actions": {
       "save": "저장",
       "cancel": "취소",
@@ -1138,7 +1139,8 @@
         "on": "켜짐",
         "pattern": "패턴",
         "persona": "추천 튜터 페르소나: {persona}",
-        "personaBody": "{name}은(는) 격려와 잦은 성취가 있는 부드러운 속도에 가장 잘 반응합니다. 부모님의 평가와 공유된 IEP를 바탕으로 생성되었습니다.",
+        "personaBody": "{name}의 평가, 공유된 IEP, 실제 세션 기록을 바탕으로 만들어졌습니다. 아래 프로필을 검토하고 맞지 않는 부분을 조정하세요.",
+        "adjustPlaceholder": "{name}을 위해 조정할 내용을 알려주세요 — 속도, 지원, 동기 부여 요소 등",
         "reading": "읽기",
         "regenBody": "이는 최신 평가와 IEP를 기반으로 모델을 다시 구축합니다. 클론은 적용 전에 검토 상태로 돌아갑니다.",
         "regenerate": "재생성",
@@ -1482,7 +1484,14 @@
       "trustTitle": "신뢰할 수 있는 보고서",
       "view": "보기",
       "noMatches": "필터와 일치하는 보고서가 없습니다",
-      "noMatchesBody": "다른 보고서 유형, 기간 또는 검색어를 사용해 보세요."
+      "noMatchesBody": "다른 보고서 유형, 기간 또는 검색어를 사용해 보세요.",
+      "plainEmpty": "아직 수업이 없습니다. {learner}이(가) 학습을 시작하면 쉬운 말 요약이 여기에 표시됩니다.",
+      "plainCompletedTitle": "{learner}이(가) “{title}”을(를) 완료했습니다.",
+      "plainInProgressTitle": "{learner}이(가) “{title}”을(를) 진행 중입니다.",
+      "plainReadyTitle": "“{title}”이(가) {learner}의 시작을 기다리고 있습니다.",
+      "plainCompletedBody": "{date}에 완료.",
+      "plainInProgressBody": "{date}에 시작 — 아직 끝나지 않았습니다.",
+      "plainReadyBody": "아직 시작하지 않았습니다."
     },
     "resources": {
       "categories": {
@@ -1809,7 +1818,8 @@
         "viewInvoices": "청구서 보기",
         "whatYouLose": "잃게 되는 것:",
         "whatYouLoseBody": "기간이 끝나면 맞춤형 AI 수업, IEP 진행 추적, 케어 팀 협업, 그리고 {learner}님의 학습 이력을 잃게 됩니다.",
-        "yearly": "연간 · 20% 절약"
+        "yearly": "연간 · 20% 절약",
+        "noInvoices": "아직 청구서가 없습니다."
       },
       "notifPrefs": {
         "desc": "각 종류의 업데이트에 대해 어떻게 알림을 받을지 선택하세요.",
@@ -1865,7 +1875,9 @@
         "thisDevice": "이 기기",
         "twoFactorDesc": "추가 보안을 위해 로그인 시 코드를 추가합니다.",
         "twoFactorOn": "켜짐",
-        "twoFactorTitle": "2단계 인증"
+        "twoFactorTitle": "2단계 인증",
+        "sessionLabel": "로그인된 세션",
+        "noSessions": "표시할 활성 세션이 없습니다."
       },
       "subtitle": "계정, 환경설정, 그리고 {learner}님의 학습 경험을 관리하세요.",
       "tabs": {
@@ -2061,12 +2073,24 @@
         "activeIeps": "활성 IEP",
         "avgMastery": "평균 숙달도",
         "reviewsDue": "검토 예정",
-        "students": "학생"
+        "students": "학생",
+        "onIep": "IEP 있음",
+        "activeToday": "오늘 활동"
       },
       "messageFamily": "가족에게 메시지 보내기",
       "quickActions": "빠른 작업",
       "subtitle": "교실을 한눈에 살펴보세요.",
-      "uploadSyllabus": "강의계획서 업로드"
+      "uploadSyllabus": "강의계획서 업로드",
+      "flags": {
+        "not_started": {
+          "tag": "시작 안 함",
+          "note": "아직 수업이 없습니다"
+        },
+        "low_mastery": {
+          "tag": "지원",
+          "note": "숙달도 40% 미만"
+        }
+      }
     },
     "iep": {
       "accom": {
@@ -2106,7 +2130,10 @@
       "send": "초대장 보내기",
       "sent": "{email}(으)로 초대장을 보냈습니다.",
       "subtitle": "가족에게 자녀의 학습을 함께할 수 있는 초대장을 보내세요.",
-      "title": "학부모 초대"
+      "title": "학부모 초대",
+      "parentName": "부모님 성함",
+      "parentNamePlaceholder": "이름 (선택)",
+      "noStudents": "아직 명단에 학생이 없습니다. 먼저 학습자를 추가하거나 등록하세요."
     },
     "reports": {
       "empty": "아직 보고서가 없습니다",
@@ -2115,7 +2142,11 @@
         "avgActiveDays": "평균 활동 일수",
         "classMastery": "학급 숙달도",
         "iepOnTrack": "순조로운 IEP 목표",
-        "lessons30d": "수업 (30일)"
+        "lessons30d": "수업 (30일)",
+        "reports": "보고서",
+        "studentsCovered": "포함된 학생",
+        "avgMastery": "평균 숙달도",
+        "onIep": "IEP 있음"
       },
       "reportDesc": {
         "assessment": "분기별 목표 달성 요약.",
@@ -8029,7 +8060,8 @@
       "saved": "알림 환경설정이 저장되었습니다.",
       "saving": "저장하는 중…",
       "subtitle": "{learner}님의 케어 팀 업데이트 및 알림 환경설정입니다.",
-      "title": "알림"
+      "title": "알림",
+      "managedByParent": "변경을 원하시면 초대한 부모님께 문의하세요."
     },
     "progress": {
       "empty": "아직 표시할 진행 상황이 없습니다",
@@ -8105,10 +8137,17 @@
       "relationship": "관계",
       "relationshipValue": "조부모",
       "subtitle": "보호 도우미 프로필과 볼 수 있는 항목입니다.",
-      "title": "설정"
+      "title": "설정",
+      "emailLabel": "이메일",
+      "notConfigured": "설정되지 않음",
+      "relationshipManaged": "가족 협업으로 관리됨",
+      "caringForManaged": "배정된 학습자는 케어팀 접근 권한에서 불러옵니다"
     },
     "trustedCaregiver": "신뢰할 수 있는 보호 도우미",
-    "viewing": "{learner}님 보는 중"
+    "viewing": "{learner}님 보는 중",
+    "messages": {
+      "subtitle": "케어팀과 소통하세요."
+    }
   },
   "content": {
     "back": "플랫폼 관리자",
@@ -8673,7 +8712,11 @@
         "clients": "내담자",
         "district": "지역구 지원",
         "private": "개인 (학부모)",
-        "sessionsToday": "오늘 세션"
+        "sessionsToday": "오늘 세션",
+        "caseload": "담당 학생",
+        "activeGoals": "진행 중인 목표",
+        "sessions30d": "세션(30일)",
+        "avgMastery": "평균 숙달도"
       },
       "logNote": "세션 노트 기록",
       "messageFamily": "가족에게 메시지 보내기",
@@ -8691,7 +8734,10 @@
       "messages": "메시지",
       "reports": "보고서",
       "sessions": "세션",
-      "settings": "설정"
+      "settings": "설정",
+      "caseload": "담당 학생",
+      "notes": "노트",
+      "access": "접근 권한"
     },
     "provisioning": {
       "district": "지역구",
@@ -8755,6 +8801,22 @@
       "twoWaysDistrict": "지역구: 학교가 귀하를 학습자에게 배정합니다 — 귀하 측 결제가 없습니다.",
       "twoWaysParent": "학부모: 가족이 직접 귀하를 초대합니다 — 개인적으로 청구합니다.",
       "twoWaysTitle": "제공되는 두 가지 방식"
+    },
+    "notes": {
+      "title": "치료 노트",
+      "forLearner": "학습자 {learner}용",
+      "selectLearner": "먼저 학습자를 선택하세요.",
+      "lockedTitle": "노트는 현재 권한에 포함되어 있지 않습니다",
+      "lockedBody": "치료 노트 작성은 민감한(임상) 기능입니다. 초대한 부모님 또는 교육구 관리자에게 권한 부여를 요청하세요.",
+      "noteLabel": "노트",
+      "placeholder": "세션 관찰, 진행 노트, 권장 사항…",
+      "save": "노트 저장",
+      "saving": "저장 중…",
+      "saved": "저장되었습니다.",
+      "saveFailed": "노트를 저장할 수 없습니다."
+    },
+    "messages": {
+      "subtitle": "클라이언트의 케어팀과 소통하세요."
     }
   },
   "trust": {

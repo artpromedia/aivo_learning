@@ -3,16 +3,15 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { PlayCircle, Sparkles, HeartPulse, CalendarDays, ClipboardCheck, type LucideIcon } from "lucide-react";
-import type { Session } from "@/lib/contracts/types";
+import type { LessonRun, Session } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
-import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { weekdayShort, dayOfMonth, formatTimeRange } from "@/lib/time";
 import { Modal } from "@/components/primitives/Modal";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
-import { useParentLearners } from "../ParentLearnerContext";
+import { useParentLearners, useActiveLearnerResult } from "../ParentLearnerContext";
 
 const KIND_ICON: Record<Session["kind"], { icon: LucideIcon; tint: string; tag: string }> = {
   ai_lesson: { icon: Sparkles, tint: "bg-primary/10 text-primary", tag: "bg-primary/10 text-primary-dark" },
@@ -25,20 +24,14 @@ export function SessionsView() {
   const t = useTranslations("parent.sessions");
   const tc = useTranslations("common");
   const { activeLearner } = useParentLearners();
-  const id = activeLearner?.id ?? "";
   const name = activeLearner?.firstName ?? tc("aLearner");
 
-  // Stay in "loading" until the parent's active learner resolves — otherwise we'd fire fetches
-  // with an empty learnerId and the URL would collapse to /api/family/learners/sessions, which
-  // family-svc 404s because the :learnerId param is missing.
-  const sessions = useResult(
-    () => (id ? api.listSessions(id) : new Promise<never>(() => {})),
-    [id],
-  );
-  const runs = useResult(
-    () => (id ? api.listLessonRuns(id) : new Promise<never>(() => {})),
-    [id],
-  );
+  // Follows the active-learner context: loading until the learner list
+  // resolves (never firing with an empty id, which family-svc would 404),
+  // then a real fetch — or the page's empty state for a zero-learner parent
+  // instead of a spinner that hangs forever.
+  const sessions = useActiveLearnerResult<Session[]>((lid) => api.listSessions(lid), []);
+  const runs = useActiveLearnerResult<LessonRun[]>((lid) => api.listLessonRuns(lid), []);
 
   const [selected, setSelected] = React.useState<Session | null>(null);
 

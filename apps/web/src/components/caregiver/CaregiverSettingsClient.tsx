@@ -9,11 +9,13 @@ import * as api from "@/lib/api";
 import { Modal } from "@/components/primitives/Modal";
 import { Input, Label } from "@/components/primitives/Input";
 import { useToast } from "@/components/primitives/Toast";
+import { useCaregiverScope } from "./CaregiverScope";
 
 export function CaregiverSettingsClient({ user }: { user: User }) {
   const t = useTranslations("caregiver.settings");
   const tc = useTranslations("common");
   const { toast } = useToast();
+  const { has } = useCaregiverScope();
   const [profile, setProfile] = React.useState({ name: user.name, email: user.email });
   const [editing, setEditing] = React.useState(false);
   const [draft, setDraft] = React.useState(profile);
@@ -39,14 +41,17 @@ export function CaregiverSettingsClient({ user }: { user: User }) {
 
   const fields = [
     { label: t("name"), value: profile.name },
-    { label: "Email", value: profile.email || "Not configured" },
-    { label: t("relationship"), value: "Managed by family collaboration" },
-    { label: t("caringFor"), value: "Assigned learners load from care-team access" },
+    { label: t("emailLabel"), value: profile.email || t("notConfigured") },
+    { label: t("relationship"), value: t("relationshipManaged") },
+    { label: t("caringFor"), value: t("caringForManaged") },
   ];
+  // Real, per-grant capabilities from the caregiver's effective permission set
+  // (was a hardcoded allow/deny list shown to every caregiver). Billing and
+  // privacy are never part of a caregiver grant — those stay parent-only.
   const perms: { key: string; allowed: boolean }[] = [
-    { key: "progress", allowed: true },
-    { key: "messages", allowed: true },
-    { key: "calendar", allowed: true },
+    { key: "progress", allowed: has("caregiver.progress.view") },
+    { key: "messages", allowed: has("caregiver.message.teacher") },
+    { key: "calendar", allowed: has("caregiver.schedule.view") },
     { key: "billing", allowed: false },
     { key: "privacy", allowed: false },
   ];

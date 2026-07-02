@@ -63,17 +63,43 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
       if (!learner) continue;
       const [brain] = await db.select({ masteryLevels: brainStates.masteryLevels }).from(brainStates).where(eq(brainStates.learnerId, learnerId)).limit(1);
       const goals = await db.select({ id: iepGoals.id }).from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
+      const [lastSession] = await db
+        .select({ startedAt: lessonSessions.startedAt })
+        .from(lessonSessions)
+        .where(eq(lessonSessions.learnerId, learnerId))
+        .orderBy(desc(lessonSessions.startedAt))
+        .limit(1);
       const pct = masteryAvg((brain?.masteryLevels ?? {}) as Record<string, Record<string, number> | number>);
       const name = (learner.name ?? "Learner").replace(/\s*\([^)]*\)\s*$/, "").trim();
+      const lastActiveAt = lastSession?.startedAt ? new Date(lastSession.startedAt).toISOString() : null;
+      // Real, actionable attention flags — never fabricated: a learner who has
+      // never started, or one who is working but stuck below 40% mastery. The
+      // `kind` is the stable machine value the clients translate; tag/note are
+      // the English fallbacks.
+      const flag = !lastActiveAt
+        ? { kind: "not_started", tag: "Not started", note: "No lessons yet", tone: "info" as const }
+        : pct < 40
+          ? { kind: "low_mastery", tag: "Support", note: "Mastery below 40%", tone: "warn" as const }
+          : undefined;
       out.push({
         id: learner.id, name, initials: initials(name),
         avatarColor: COLORS[name.length % COLORS.length],
         focus: learner.gradeLevel ? `Grade ${learner.gradeLevel}` : "Learner",
         hasIep: goals.length > 0, masteryPct: pct, masteryLevel: level(pct),
-        lastActive: "Recently", goalsCount: goals.length, provisioning: "district" as const,
+        lastActive: lastActiveAt ? lastActiveAt.slice(0, 10) : "—",
+        lastActiveAt,
+        ...(flag ? { flag } : {}),
+        goalsCount: goals.length, provisioning: "district" as const,
       });
     }
     return out;
+  }
+
+  /** Start of "today" in server time — the boundary for the Active-today KPI. */
+  function startOfToday(): Date {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
   }
 
   app.get("/api/family/teacher/students", async (request, reply) => {
@@ -88,11 +114,16 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
     const students = await roster(claims.sub);
     const withIep = students.filter((s) => s.hasIep).length;
     const avg = students.length ? Math.round(students.reduce((a, s) => a + s.masteryPct, 0) / students.length) : 0;
+    // Active today = learners with a REAL lesson session since midnight (was
+    // fabricated as the roster size).
+    const activeToday = students.filter(
+      (s) => s.lastActiveAt && new Date(s.lastActiveAt) >= startOfToday(),
+    ).length;
     return [
       { label: "Students", value: String(students.length) },
       { label: "On IEP", value: String(withIep) },
       { label: "Avg mastery", value: `${avg}%` },
-      { label: "Active today", value: String(students.length) },
+      { label: "Active today", value: String(activeToday) },
     ];
   });
 
@@ -114,9 +145,12 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const students = await roster(claims.sub);
-    return students.map((s, i) => ({
+    // Reports are generated on demand from live data — stamp them with the
+    // learner's real last activity (or now for not-yet-active learners), not a
+    // fabricated list-index date.
+    return students.map((s) => ({
       id: `rpt-teacher-${s.id}`, learnerId: s.id, title: `${s.name} — Progress Report`,
-      type: "progress", generatedAt: new Date(Date.now() - (i + 1) * 86_400_000).toISOString(),
+      type: "progress", generatedAt: s.lastActiveAt ?? new Date().toISOString(),
     }));
   });
 

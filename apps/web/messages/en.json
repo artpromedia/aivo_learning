@@ -19,6 +19,7 @@
     "appName": "AIVO Learning",
     "tagline": "AI-powered adaptive learning for every child",
     "aLearner": "your learner",
+    "theParent": "the parent",
     "actions": {
       "save": "Save",
       "cancel": "Cancel",
@@ -963,7 +964,8 @@
       },
       "brain": {
         "persona": "Recommended tutor persona: {persona}",
-        "personaBody": "{name} responds best to encouragement and gentle pacing with frequent wins. Generated from your assessment and shared IEP.",
+        "personaBody": "Built from {name}’s assessment, shared IEP, and live session evidence — review the profile below and adjust anything that doesn’t match.",
+        "adjustPlaceholder": "Tell us what to adjust for {name} — pacing, supports, motivators…",
         "aiGenerated": "AI-generated",
         "assessmentOk": "Assessment ✓",
         "iepOk": "IEP ✓",
@@ -1107,7 +1109,14 @@
       "pdf": {
         "masteryUnavailable": "Mastery data has not been collected yet for this learner.",
         "iepUnavailable": "No IEP goals or accommodations are on file for this learner yet."
-      }
+      },
+      "plainEmpty": "No lessons yet — when {learner} starts learning, plain-language summaries will appear here.",
+      "plainCompletedTitle": "{learner} completed “{title}”.",
+      "plainInProgressTitle": "{learner} is working on “{title}”.",
+      "plainReadyTitle": "“{title}” is ready for {learner} to start.",
+      "plainCompletedBody": "Completed on {date}.",
+      "plainInProgressBody": "Started on {date} — not finished yet.",
+      "plainReadyBody": "Not started yet."
     },
     "settings": {
       "title": "Settings",
@@ -1386,7 +1395,8 @@
         "cancelledBody": "{learner} keeps full access until {date}. After that, the Family Plan won’t renew and billing stops. You can reactivate anytime before then.",
         "reactivate": "Reactivate plan",
         "cancelledToast": "Subscription cancelled",
-        "reactivatedToast": "Welcome back — your plan is active again."
+        "reactivatedToast": "Welcome back — your plan is active again.",
+        "noInvoices": "No invoices yet."
       },
       "team": {
         "title": "Care team",
@@ -1421,7 +1431,9 @@
         "device2": "iPhone · AIVO app",
         "device2Meta": "San Francisco, CA · 2 hours ago",
         "signOutDevice": "Sign out",
-        "signOutAll": "Sign out of all other devices"
+        "signOutAll": "Sign out of all other devices",
+        "sessionLabel": "Signed-in session",
+        "noSessions": "No active sessions to show."
       }
     },
     "recommendations": {
@@ -2185,7 +2197,9 @@
         "students": "Students",
         "activeIeps": "Active IEPs",
         "reviewsDue": "Reviews due",
-        "avgMastery": "Avg. mastery"
+        "avgMastery": "Avg. mastery",
+        "onIep": "On IEP",
+        "activeToday": "Active today"
       },
       "attentionTitle": "Needs your attention",
       "allStudents": "All students",
@@ -2195,7 +2209,17 @@
       "uploadSyllabus": "Upload a syllabus",
       "messageFamily": "Message a family",
       "inviteParent": "Invite a parent",
-      "errorTitle": "We couldn’t load your classroom"
+      "errorTitle": "We couldn’t load your classroom",
+      "flags": {
+        "not_started": {
+          "tag": "Not started",
+          "note": "No lessons yet"
+        },
+        "low_mastery": {
+          "tag": "Support",
+          "note": "Mastery below 40%"
+        }
+      }
     },
     "students": {
       "title": "Students",
@@ -2279,7 +2303,11 @@
         "classMastery": "Class mastery",
         "iepOnTrack": "IEP goals on track",
         "lessons30d": "Lessons (30d)",
-        "avgActiveDays": "Avg. active days"
+        "avgActiveDays": "Avg. active days",
+        "reports": "Reports",
+        "studentsCovered": "Students covered",
+        "avgMastery": "Avg. mastery",
+        "onIep": "On IEP"
       },
       "reportType": {
         "progress": "Class progress",
@@ -2372,7 +2400,10 @@
       "emailPlaceholder": "parent@email.com",
       "send": "Send invitation",
       "cancel": "Cancel",
-      "sent": "Invitation sent to {email}."
+      "sent": "Invitation sent to {email}.",
+      "parentName": "Parent name",
+      "parentNamePlaceholder": "Full name (optional)",
+      "noStudents": "No students on your roster yet — add or enroll a learner first."
     },
     "footer": "© Aivo Learning · Lincoln Elementary School"
   },
@@ -2384,7 +2415,10 @@
       "sessions": "Sessions",
       "messages": "Messages",
       "reports": "Reports",
-      "settings": "Settings"
+      "settings": "Settings",
+      "caseload": "Caseload",
+      "notes": "Notes",
+      "access": "Access"
     },
     "badge": "THERAPY · Mixed caseload",
     "mixedTitle": "Mixed caseload",
@@ -2400,7 +2434,11 @@
         "clients": "Clients",
         "sessionsToday": "Sessions today",
         "district": "District-funded",
-        "private": "Private (parent)"
+        "private": "Private (parent)",
+        "caseload": "Caseload",
+        "activeGoals": "Active goals",
+        "sessions30d": "Sessions (30d)",
+        "avgMastery": "Avg. mastery"
       },
       "todayTitle": "Today’s sessions",
       "allSessions": "All sessions",
@@ -2495,6 +2533,22 @@
       "twoWaysDistrict": "District: the school assigns you to a learner — no billing on your side.",
       "twoWaysParent": "Parent: a family invites you directly — you invoice them privately.",
       "editToast": "Edit mode — update your details"
+    },
+    "notes": {
+      "title": "Therapy notes",
+      "forLearner": "For learner {learner}",
+      "selectLearner": "Select a learner first.",
+      "lockedTitle": "Notes are not part of your current grant",
+      "lockedBody": "Therapy note writing is a sensitive (clinical) capability. Ask the inviting parent or your district admin to grant it.",
+      "noteLabel": "Note",
+      "placeholder": "Session observations, progress notes, recommendations…",
+      "save": "Save note",
+      "saving": "Saving…",
+      "saved": "Saved.",
+      "saveFailed": "Could not save the note."
+    },
+    "messages": {
+      "subtitle": "Stay connected with your clients’ care teams."
     }
   },
   "caregiver": {
@@ -2565,7 +2619,8 @@
       "categoryMessages": "Messages from the team",
       "save": "Save preferences",
       "saving": "Saving…",
-      "saved": "Notification preferences saved."
+      "saved": "Notification preferences saved.",
+      "managedByParent": "Ask the inviting parent if you’d like to change these."
     },
     "access": {
       "title": "Your access",
@@ -2678,9 +2733,16 @@
         "calendar": "Calendar",
         "billing": "Billing & account",
         "privacy": "Privacy controls"
-      }
+      },
+      "emailLabel": "Email",
+      "notConfigured": "Not configured",
+      "relationshipManaged": "Managed by family collaboration",
+      "caringForManaged": "Assigned learners load from care-team access"
     },
-    "footer": "© Aivo Learning · Caregiver access for {learner}"
+    "footer": "© Aivo Learning · Caregiver access for {learner}",
+    "messages": {
+      "subtitle": "Stay connected with the care team."
+    }
   },
   "team": {
     "roles": {

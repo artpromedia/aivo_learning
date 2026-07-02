@@ -1,7 +1,7 @@
 import { FastifyInstance } from "fastify";
 import { eq, and, gte, desc } from "drizzle-orm";
 import { learnerStreaks, learnerBadges, learnerMilestones, brainStates, lessonSessions, parentAssessments } from "@aivo/db";
-import { authenticateRequest, verifyParentOwnership } from "../auth.js";
+import { authenticateRequest, verifyLearnerAccess } from "../auth.js";
 import { deriveBrainProfile } from "../lib/derive-brain-profile.js";
 import {
   getLearnersByLearnerIdEngagementSchema,
@@ -155,8 +155,9 @@ export async function registerEngagementRoutes(app: FastifyInstance) {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { learnerId } = request.params as { learnerId: string };
-    const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-    if (!isParent && claims.role !== "PLATFORM_ADMIN" && claims.sub !== learnerId) {
+    // READ access: parent-owner, learner self, platform admin, or an ACCEPTED
+    // care-team / access-grant relationship (caregiver, teacher, therapist).
+    if (!(await verifyLearnerAccess(db, claims, learnerId))) {
       return reply.code(403).send({ error: "Access denied" });
     }
     return loadEngagement(db, learnerId);
@@ -168,8 +169,7 @@ export async function registerEngagementRoutes(app: FastifyInstance) {
     if (!claims) return;
 
     const { learnerId } = request.params as { learnerId: string };
-    const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-    if (!isParent && claims.role !== "PLATFORM_ADMIN" && claims.sub !== learnerId) {
+    if (!(await verifyLearnerAccess(db, claims, learnerId))) {
       return reply.code(403).send({ error: "Access denied" });
     }
 
@@ -183,8 +183,7 @@ export async function registerEngagementRoutes(app: FastifyInstance) {
     if (!claims) return;
 
     const { learnerId } = request.params as { learnerId: string };
-    const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-    if (!isParent && claims.role !== "PLATFORM_ADMIN" && claims.sub !== learnerId) {
+    if (!(await verifyLearnerAccess(db, claims, learnerId))) {
       return reply.code(403).send({ error: "Access denied" });
     }
 
@@ -224,8 +223,7 @@ export async function registerEngagementRoutes(app: FastifyInstance) {
     if (!claims) return;
 
     const { learnerId } = request.params as { learnerId: string };
-    const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-    if (!isParent && claims.role !== "PLATFORM_ADMIN" && claims.sub !== learnerId) {
+    if (!(await verifyLearnerAccess(db, claims, learnerId))) {
       return reply.code(403).send({ error: "Access denied" });
     }
 
@@ -240,8 +238,7 @@ export async function registerEngagementRoutes(app: FastifyInstance) {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { learnerId } = request.params as { learnerId: string };
-    const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-    if (!isParent && claims.role !== "PLATFORM_ADMIN" && claims.sub !== learnerId) {
+    if (!(await verifyLearnerAccess(db, claims, learnerId))) {
       return reply.code(403).send({ error: "Access denied" });
     }
     const [engagement, mastery, lessonRuns] = await Promise.all([

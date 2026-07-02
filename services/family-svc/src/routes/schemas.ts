@@ -1099,6 +1099,13 @@ export const getLearnersByLearnerIdLessonRunsSchema = {
   response: { 200: passthroughArray, 403: errorResponse },
 } as const;
 
+export const getTherapistTodaySchema = {
+  tags: ["Family"],
+  operationId: "getTherapistToday",
+  summary: "GET /api/family/therapist/today",
+  response: { 200: passthroughArray, 401: errorResponse },
+} as const;
+
 export const getLearnersByLearnerIdDashboardSchema = {
   tags: ["Family"],
   operationId: "getLearnersByLearnerIdDashboard",

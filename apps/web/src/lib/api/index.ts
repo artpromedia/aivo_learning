@@ -1187,7 +1187,7 @@ export const declineInvite = (token?: string) =>
 export const getTherapistKpis = (_tid?: ID) =>
   viaService<Kpi[], Kpi[]>("family", "/api/family/therapist/kpis", (w) => w, () => ok<Kpi[]>([]));
 export const listTodaySessions = (_tid?: ID) =>
-  viaService<RosterStudent[], RosterStudent[]>("family", "/api/family/therapist/caseload", (w) => w, () => resolve<RosterStudent[]>([], []));
+  viaService<RosterStudent[], RosterStudent[]>("family", "/api/family/therapist/today", (w) => w, () => resolve<RosterStudent[]>([], []));
 export const listCaseload = (_tid?: ID) =>
   viaService<RosterStudent[], RosterStudent[]>("family", "/api/family/therapist/caseload", (w) => w, () => resolve<RosterStudent[]>([], []));
 // Flipped → family-svc therapist composites (therapy_goals / therapy_sessions / caseload reports).

@@ -7,23 +7,20 @@ import {
   User as UserIcon,
   Users,
   MessageSquare,
-  Plug,
   Download,
   Trash2,
   Pencil,
-  ChevronDown,
   ArrowRight,
   ChevronLeft,
   Bell,
   ShieldCheck,
   CreditCard,
   Lock,
-  Smartphone,
   Monitor,
   Check,
   type LucideIcon,
 } from "lucide-react";
-import type { User, BillingState } from "@/lib/contracts/types";
+import type { User, BillingState, BillingPlan } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
@@ -34,12 +31,13 @@ import { Modal } from "@/components/primitives/Modal";
 import { Input, Label } from "@/components/primitives/Input";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
-import { SavedBanner, PaymentFailed } from "@/components/states/Banners";
+import { PaymentFailed } from "@/components/states/Banners";
 import { ConfirmDialog } from "@/components/states/ConfirmDialog";
+import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { useParentLearners } from "../ParentLearnerContext";
 
-type Tab = "account" | "accessibility" | "notifications" | "privacy" | "billing" | "team" | "security";
-const TABS: Tab[] = ["account", "accessibility", "notifications", "privacy", "billing", "team", "security"];
+type Tab = "account" | "notifications" | "privacy" | "billing" | "team" | "security";
+const TABS: Tab[] = ["account", "notifications", "privacy", "billing", "team", "security"];
 
 export function SettingsView({ user, tenantId, initialTab }: { user: User; tenantId: string; initialTab?: string }) {
   const t = useTranslations("parent.settings");
@@ -73,8 +71,7 @@ export function SettingsView({ user, tenantId, initialTab }: { user: User; tenan
 
       <div className="mt-5">
         {tab === "account" && <AccountTab user={user} name={name} goTab={setTab} />}
-        {tab === "accessibility" && <AccessibilityTab name={name} />}
-        {tab === "notifications" && <NotificationsTab />}
+        {tab === "notifications" && <NotificationsTab user={user} />}
         {tab === "privacy" && <PrivacyTab />}
         {tab === "billing" && <BillingTab tenantId={tenantId} name={name} />}
         {tab === "team" && <TeamTab learnerId={activeLearner?.id ?? ""} name={name} />}
@@ -85,12 +82,10 @@ export function SettingsView({ user, tenantId, initialTab }: { user: User; tenan
 }
 
 /* =============================== ACCOUNT =============================== */
-type Sub = "profile" | "family" | "communication" | "connected" | "export" | "delete";
+type Sub = "profile" | "family" | "export" | "delete";
 const SUB_ICON: Record<Sub, LucideIcon> = {
   profile: UserIcon,
   family: Users,
-  communication: MessageSquare,
-  connected: Plug,
   export: Download,
   delete: Trash2,
 };
@@ -98,7 +93,7 @@ const SUB_ICON: Record<Sub, LucideIcon> = {
 function AccountTab({ user, name, goTab }: { user: User; name: string; goTab: (t: Tab) => void }) {
   const t = useTranslations("parent.settings.account");
   const [sub, setSub] = React.useState<Sub>("profile");
-  const subs: Sub[] = ["profile", "family", "communication", "connected", "export", "delete"];
+  const subs: Sub[] = ["profile", "family", "export", "delete"];
 
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[210px_minmax(0,1fr)_290px]">
@@ -129,10 +124,8 @@ function AccountTab({ user, name, goTab }: { user: User; name: string; goTab: (t
       {/* content */}
       <div className="flex flex-col gap-[18px]">
         {sub === "profile" && <ProfilePanel user={user} goTab={goTab} />}
-        {sub === "family" && <FamilyPanel />}
-        {sub === "communication" && <CommunicationPanel />}
-        {sub === "connected" && <ConnectedPanel />}
-        {sub === "export" && <ExportPanel email={user.email} />}
+        {sub === "family" && <FamilyPanel user={user} />}
+        {sub === "export" && <ExportPanel />}
         {sub === "delete" && <DeletePanel goTab={goTab} />}
       </div>
 
@@ -151,7 +144,7 @@ function ProfilePanel({ user, goTab }: { user: User; goTab: (t: Tab) => void }) 
   const tp = useTranslations("parent.settings.account.privacyCard");
   const tc = useTranslations("common");
   const { toast } = useToast();
-  const [profile, setProfile] = React.useState({ name: user.name, phone: t("phoneValue"), email: user.email });
+  const [profile, setProfile] = React.useState({ name: user.name, email: user.email });
   const [editOpen, setEditOpen] = React.useState(false);
   const [draft, setDraft] = React.useState(profile);
   const [saving, setSaving] = React.useState(false);
@@ -159,7 +152,7 @@ function ProfilePanel({ user, goTab }: { user: User; goTab: (t: Tab) => void }) 
   const openEdit = () => { setDraft(profile); setEditOpen(true); };
   const save = async () => {
     setSaving(true);
-    const r = await api.updateProfile({ name: draft.name, email: draft.email, phone: draft.phone });
+    const r = await api.updateProfile({ name: draft.name, email: draft.email });
     setSaving(false);
     if (r.status === "success") {
       setProfile(draft);
@@ -172,9 +165,8 @@ function ProfilePanel({ user, goTab }: { user: User; goTab: (t: Tab) => void }) 
 
   const fields = [
     { label: t("fullName"), value: profile.name },
-    { label: t("phone"), value: profile.phone },
     { label: t("email"), value: profile.email },
-    { label: t("role"), value: t("roleValue") },
+    { label: t("role"), value: user.role },
   ];
   return (
     <>
@@ -221,10 +213,6 @@ function ProfilePanel({ user, goTab }: { user: User; goTab: (t: Tab) => void }) 
               <Input id="profile-name" value={draft.name} onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} />
             </div>
             <div>
-              <Label htmlFor="profile-phone">{t("phone")}</Label>
-              <Input id="profile-phone" type="tel" value={draft.phone} onChange={(e) => setDraft((d) => ({ ...d, phone: e.target.value }))} />
-            </div>
-            <div>
               <Label htmlFor="profile-email">{t("email")}</Label>
               <Input id="profile-email" type="email" value={draft.email} onChange={(e) => setDraft((d) => ({ ...d, email: e.target.value }))} />
             </div>
@@ -233,8 +221,10 @@ function ProfilePanel({ user, goTab }: { user: User; goTab: (t: Tab) => void }) 
         <div className="my-5 h-px bg-subtle" />
         <div className="mb-3.5 font-heading text-[15px] font-bold text-ink">{t("langRegionTitle")}</div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <SelectField label={t("language")} value={t("languageValue")} />
-          <SelectField label={t("timezone")} value={t("timezoneValue")} />
+          <div>
+            <div className="mb-1.5 text-xs font-bold text-muted-faint">{t("language")}</div>
+            <LanguageSwitcher />
+          </div>
         </div>
       </Panel>
 
@@ -295,13 +285,14 @@ function FamilyOverviewCard() {
 
 type Guardian = { initials: string; name: string; meta: string; badge: string; badgeClass: string; bg: string };
 
-function FamilyPanel() {
+function FamilyPanel({ user }: { user: User }) {
   const t = useTranslations("parent.settings.account.family");
   const tc = useTranslations("common");
   const { toast } = useToast();
+  // Seeded with the signed-in guardian only; rows are appended after a real,
+  // confirmed inviteGuardian success (family-svc has no guardians-list read yet).
   const [guardians, setGuardians] = React.useState<Guardian[]>([
-    { initials: "SH", name: "Sarah Hamilton", meta: `${t("primaryParent")} · sarah.hamilton@email.com`, badge: t("you"), badgeClass: "bg-primary/10 text-primary-dark", bg: "bg-emerald-500" },
-    { initials: "MH", name: "Michael Hamilton", meta: `${t("parent")} · m.hamilton@email.com`, badge: t("invited"), badgeClass: "bg-surface text-amber-700", bg: "bg-sky-500" },
+    { initials: user.initials, name: user.name, meta: `${t("primaryParent")} · ${user.email}`, badge: t("you"), badgeClass: "bg-primary/10 text-primary-dark", bg: "bg-emerald-500" },
   ]);
   const [open, setOpen] = React.useState(false);
   const [email, setEmail] = React.useState("");
@@ -392,73 +383,30 @@ function FamilyPanel() {
           </div>
         </div>
       </Modal>
-      <div className="my-[18px] h-px bg-subtle" />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <div className="mb-0.5 text-xs font-bold text-muted-faint">{t("emergencyContact")}</div>
-          <div className="text-sm font-bold text-ink">{t("emergencyValue")}</div>
-        </div>
-        <div>
-          <div className="mb-0.5 text-xs font-bold text-muted-faint">{t("homeRegion")}</div>
-          <div className="text-sm font-bold text-ink">{t("homeRegionValue")}</div>
-        </div>
-      </div>
     </Panel>
   );
 }
 
-function CommunicationPanel() {
-  const t = useTranslations("parent.settings.account.communication");
-  return (
-    <Panel>
-      <div className="font-heading text-[17px] font-bold text-ink">{t("title")}</div>
-      <p className="mb-4 mt-0.5 text-[13px] text-muted">{t("desc")}</p>
-      <Row label={t("preferredMethod")}>
-        <Segmented options={[t("email"), t("phone"), t("sms")]} initial={0} />
-      </Row>
-      <Divider />
-      <ToggleRow title={t("quietHoursTitle")} desc={t("quietHoursDesc")} initial />
-      <Divider />
-      <ToggleRow title={t("careTeamTitle")} desc={t("careTeamDesc")} initial />
-      <Divider />
-      <Row label={t("commLanguage")}>
-        <div className="min-w-[220px]"><SelectField value={t("commLanguageValue")} /></div>
-      </Row>
-    </Panel>
-  );
-}
-
-type ConnAccount = { key: "google" | "microsoft" | "clever"; letter: string; tint: string; connectedSub: string; connected: boolean };
-
-function ConnectedPanel() {
-  const t = useTranslations("parent.settings.account.connected");
+// Per-learner FERPA export — same real flow as /parent/privacy/export
+// (api.exportLearnerData → /api/learners/:id/data-rights). The download only
+// happens after a confirmed success; failures surface an error toast.
+function ExportPanel() {
+  const t = useTranslations("parent.settings.account.export");
+  const tp = useTranslations("parent.privacy");
   const tc = useTranslations("common");
   const { toast } = useToast();
-  const [accounts, setAccounts] = React.useState<ConnAccount[]>([
-    { key: "google", letter: "G", tint: "bg-red-50 text-red-500", connectedSub: t("googleAccount"), connected: true },
-    { key: "microsoft", letter: "M", tint: "bg-sky-50 text-sky-600", connectedSub: "outlook@hotmail.com", connected: false },
-    { key: "clever", letter: "C", tint: "bg-indigo-50 text-indigo-500", connectedSub: t("cleverAccount"), connected: true },
-  ]);
-  const [pending, setPending] = React.useState<string | null>(null);
-  const [confirmKey, setConfirmKey] = React.useState<ConnAccount["key"] | null>(null);
+  const { learners, activeLearner } = useParentLearners();
+  const [busy, setBusy] = React.useState<string | null>(null);
+  const list = learners.length > 0 ? learners : activeLearner ? [activeLearner] : [];
 
-  const connect = async (key: ConnAccount["key"]) => {
-    const r = await api.connectAccount(key);
+  const onExport = async (learnerId: string, name: string) => {
+    if (busy) return;
+    setBusy(learnerId);
+    const r = await api.exportLearnerData(learnerId);
+    setBusy(null);
     if (r.status === "success") {
-      setAccounts((list) => list.map((a) => (a.key === key ? { ...a, connected: true } : a)));
-      toast(tc("states.savedToast"), { tone: "success" });
-    } else {
-      toast(tc("states.errorToast"), { tone: "error" });
-    }
-  };
-  const disconnect = async (key: ConnAccount["key"]) => {
-    setPending(key);
-    const r = await api.disconnectAccount(key);
-    setPending(null);
-    setConfirmKey(null);
-    if (r.status === "success") {
-      setAccounts((list) => list.map((a) => (a.key === key ? { ...a, connected: false } : a)));
-      toast(tc("states.savedToast"), { tone: "success" });
+      downloadJson(`${name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-data-export.json`, r.data);
+      toast(tp("exportReady"), { tone: "success" });
     } else {
       toast(tc("states.errorToast"), { tone: "error" });
     }
@@ -469,129 +417,23 @@ function ConnectedPanel() {
       <div className="font-heading text-[17px] font-bold text-ink">{t("title")}</div>
       <p className="mb-4 mt-0.5 text-[13px] text-muted">{t("desc")}</p>
       <div className="flex flex-col gap-2.5">
-        {accounts.map((a) => (
-          <div key={a.key} className="flex items-center gap-3.5 rounded-[13px] border border-subtle px-3.5 py-3">
-            <span className={cn("grid size-[38px] shrink-0 place-items-center rounded-[10px] text-base font-extrabold", a.tint)}>{a.letter}</span>
+        {list.map((l) => (
+          <div key={l.id} className="flex items-center gap-3.5 rounded-[13px] border border-subtle px-3.5 py-3">
             <div className="min-w-0 flex-1">
-              <div className="text-[13.5px] font-extrabold text-ink">{t(a.key)}</div>
-              <div className="text-xs text-muted-faint">{a.connected ? a.connectedSub : t("notConnected")}</div>
+              <div className="text-[13.5px] font-extrabold text-ink">{l.firstName}{l.lastName ? ` ${l.lastName}` : ""}</div>
+              <div className="text-xs text-muted-faint">{l.gradeBand}</div>
             </div>
-            {a.connected ? (
-              <>
-                <span className="rounded-pill bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-600">{t("connected")}</span>
-                <button type="button" onClick={() => setConfirmKey(a.key)} className="text-[12.5px] font-extrabold text-error hover:underline">{t("disconnect")}</button>
-              </>
-            ) : (
-              <button type="button" onClick={() => connect(a.key)} className="rounded-[10px] border border-subtle bg-card px-4 py-2 text-[12.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("connect")}</button>
-            )}
+            <button
+              type="button"
+              disabled={busy === l.id}
+              onClick={() => void onExport(l.id, l.firstName)}
+              className="inline-flex items-center gap-1.5 rounded-[10px] bg-primary px-3.5 py-2 text-[12.5px] font-extrabold text-white hover:brightness-105 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            >
+              <Download className="size-3.5" aria-hidden /> {busy === l.id ? tp("exporting") : tp("exportNow")}
+            </button>
           </div>
         ))}
-      </div>
-
-      <ConfirmDialog
-        open={confirmKey !== null}
-        onClose={() => setConfirmKey(null)}
-        onConfirm={() => confirmKey && disconnect(confirmKey)}
-        title={t("disconnect")}
-        body={confirmKey ? `${t("disconnect")} ${t(confirmKey)}?` : undefined}
-        confirmLabel={t("disconnect")}
-        cancelLabel={tc("actions.cancel")}
-        tone="danger"
-        loading={pending !== null}
-      />
-    </Panel>
-  );
-}
-
-function ExportPanel({ email }: { email: string }) {
-  const t = useTranslations("parent.settings.account.export");
-  const [requested, setRequested] = React.useState(false);
-  const [include, setInclude] = React.useState<Record<string, boolean>>({ reports: true, iep: true, messages: true, history: false });
-  const includeKeys = ["reports", "iep", "messages", "history"] as const;
-  const formats = ["PDF", "CSV", "JSON"] as const;
-  const [format, setFormat] = React.useState(0);
-
-  const requestExport = async () => {
-    setRequested(true);
-    await api.requestDataExport({
-      include: includeKeys.filter((k) => include[k]),
-      format: formats[format],
-    });
-  };
-
-  const downloadRecent = () =>
-    downloadJson("aivo-export.json", {
-      account: email,
-      exportedAt: new Date().toISOString(),
-      include: includeKeys.filter((k) => include[k]),
-    });
-
-  return (
-    <Panel>
-      <div className="font-heading text-[17px] font-bold text-ink">{t("title")}</div>
-      <p className="mb-4 mt-0.5 text-[13px] text-muted">{t("desc")}</p>
-      {requested ? (
-        <SavedBanner className="mb-4">{t("requestedTitle")} {t("requestedBody", { email })}</SavedBanner>
-      ) : (
-        <>
-          <div className="mb-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{t("whatToInclude")}</div>
-          <div className="mb-4 flex flex-wrap gap-2">
-            {includeKeys.map((k) => {
-              const on = include[k];
-              return (
-                <button
-                  key={k}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setInclude((s) => ({ ...s, [k]: !s[k] }))}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-pill px-3.5 py-2 text-[12.5px] font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                    on ? "border-[1.5px] border-primary bg-primary/5 text-primary-dark" : "border-[1.5px] border-default bg-card text-muted-faint",
-                  )}
-                >
-                  {on && <Check className="size-3" strokeWidth={3} aria-hidden />}
-                  {t(`include.${k}`)}
-                </button>
-              );
-            })}
-          </div>
-          <div className="mb-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{t("format")}</div>
-          <div className="mb-4" role="radiogroup">
-            <div className="inline-flex rounded-[10px] bg-primary/10 p-[3px]">
-              {formats.map((o, i) => (
-                <button
-                  key={o}
-                  type="button"
-                  role="radio"
-                  aria-checked={format === i}
-                  onClick={() => setFormat(i)}
-                  className={cn(
-                    "rounded-lg px-3.5 py-1.5 text-[12.5px] font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                    format === i ? "bg-primary text-white" : "text-primary",
-                  )}
-                >
-                  {o}
-                </button>
-              ))}
-            </div>
-          </div>
-          <button type="button" onClick={requestExport} className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-[22px] py-3 font-heading text-[14.5px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-            <Download className="size-4" aria-hidden /> {t("requestExport")}
-          </button>
-        </>
-      )}
-      <div className="my-[18px] h-px bg-subtle" />
-      <div className="mb-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{t("recentExports")}</div>
-      <div className="flex items-center justify-between border-b border-subtle py-2.5">
-        <div className="text-[13px] font-bold text-ink">{t("export1")}</div>
-        <div className="flex items-center gap-3">
-          <span className="rounded-pill bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-600">{t("ready")}</span>
-          <button type="button" onClick={downloadRecent} className="text-[12.5px] font-extrabold text-primary hover:underline">{t("download")}</button>
-        </div>
-      </div>
-      <div className="flex items-center justify-between py-2.5">
-        <div className="text-[13px] font-bold text-ink">{t("export2")}</div>
-        <span className="rounded-pill bg-surface px-2.5 py-1 text-[11px] font-extrabold text-muted-strong">{t("expired")}</span>
+        {list.length === 0 && <p className="text-[13px] text-muted-faint">{tp("noLearners")}</p>}
       </div>
     </Panel>
   );
@@ -599,9 +441,6 @@ function ExportPanel({ email }: { email: string }) {
 
 function DeletePanel({ goTab }: { goTab: (t: Tab) => void }) {
   const t = useTranslations("parent.settings.account.deleteAccount");
-  const tc = useTranslations("common");
-  const { toast } = useToast();
-  const [open, setOpen] = React.useState(false);
   const items = t.raw("items") as string[];
   return (
     <div className="rounded-[18px] border-[1.5px] border-red-200 bg-card p-[22px] shadow-card">
@@ -619,54 +458,22 @@ function DeletePanel({ goTab }: { goTab: (t: Tab) => void }) {
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={() => setOpen(true)} className="rounded-xl bg-error px-5 py-3 text-[13.5px] font-extrabold text-white hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error focus-visible:ring-offset-2">
+        {/* Real deletion lives in the privacy center (api.eraseLearnerData) — link there instead of a fake confirm. */}
+        <Link href="/parent/privacy/delete" className="rounded-xl bg-error px-5 py-3 text-[13.5px] font-extrabold text-white hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error focus-visible:ring-offset-2">
           {t("deleteBtn")}
-        </button>
+        </Link>
         <button type="button" onClick={() => goTab("billing")} className="text-[13px] font-extrabold text-primary hover:underline">
           {t("cancelInstead")}
         </button>
       </div>
-      <ConfirmDialog
-        open={open}
-        onClose={() => setOpen(false)}
-        onConfirm={() => { setOpen(false); toast(t("deleteBtn")); }}
-        title={t("confirmTitle")}
-        body={t("confirmBody")}
-        confirmLabel={t("confirmBtn")}
-        cancelLabel={tc("actions.cancel")}
-        tone="danger"
-      />
     </div>
   );
 }
 
 function AccountRail({ name, goTab }: { name: string; goTab: (t: Tab) => void }) {
   const t = useTranslations("parent.settings.account.rail");
-  const rows = [
-    { label: t("textSize"), value: t("textSizeValue") },
-    { label: t("textSpacing"), value: t("textSpacingValue") },
-    { label: t("font"), value: t("fontValue") },
-    { label: t("colorTheme"), value: t("colorThemeValue") },
-    { label: t("audioSupport"), value: t("audioValue") },
-  ];
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-        <div className="mb-1 flex items-center justify-between">
-          <div className="font-heading text-[15px] font-bold text-ink">{t("a11yTitle")}</div>
-          <ArrowRight className="size-4 text-primary" aria-hidden />
-        </div>
-        <p className="mb-3.5 text-[12.5px] text-muted-faint">{t("a11yDesc", { learner: name })}</p>
-        <div className="flex flex-col gap-3">
-          {rows.map((r) => (
-            <div key={r.label} className="flex items-center justify-between gap-2 text-[13px]">
-              <span className="font-bold text-ink-2">{r.label}</span>
-              <span className="font-bold text-muted-faint">{r.value}</span>
-            </div>
-          ))}
-        </div>
-        <button type="button" onClick={() => goTab("accessibility")} className="mt-3.5 text-[13px] font-extrabold text-primary hover:underline">{t("manageAll")} →</button>
-      </div>
       <div className="rounded-[18px] border border-emerald-200 bg-emerald-50 p-[18px]">
         <div className="mb-1.5 flex items-center gap-2.5 font-heading text-[15px] font-bold text-ink">
           <Bell className="size-[18px] text-emerald-600" aria-hidden /> {t("notifTitle")}
@@ -685,79 +492,66 @@ function AccountRail({ name, goTab }: { name: string; goTab: (t: Tab) => void })
   );
 }
 
-/* ============================ ACCESSIBILITY ============================ */
-function AccessibilityTab({ name }: { name: string }) {
-  const t = useTranslations("parent.settings.accessibility");
-  return (
-    <div className="flex max-w-[780px] flex-col gap-4">
-      <Panel>
-        <div className="font-heading text-[17px] font-bold text-ink">{t("title", { learner: name })}</div>
-        <p className="mb-[18px] mt-0.5 text-[13px] text-muted">{t("desc")}</p>
-        <div className="flex flex-col gap-[18px]">
-          <SegmentRow title={t("textSize")} desc={t("textSizeDesc")} options={[t("sizeDefault"), t("sizeLarge"), t("sizeXl")]} initial={1} />
-          <Divider />
-          <SegmentRow title={t("textSpacing")} desc={t("textSpacingDesc")} options={[t("spacingDefault"), t("spacingWide"), t("spacingWider")]} initial={2} />
-          <Divider />
-          <SegmentRow title={t("font")} desc={t("fontDesc")} options={[t("fontSystem"), t("fontAtkinson"), t("fontDyslexic")]} initial={1} />
-          <Divider />
-          <SegmentRow title={t("colorTheme")} desc={t("colorThemeDesc")} options={[t("themeCalm"), t("themeBright"), t("themeContrast")]} initial={0} />
-        </div>
-      </Panel>
-      <Panel>
-        <div className="flex flex-col gap-4">
-          <ToggleRow title={t("readAloud")} desc={t("readAloudDesc")} initial />
-          <Divider />
-          <ToggleRow title={t("captions")} desc={t("captionsDesc")} initial />
-          <Divider />
-          <ToggleRow title={t("reduceMotion")} desc={t("reduceMotionDesc")} initial={false} />
-        </div>
-      </Panel>
-    </div>
-  );
-}
-
 /* =========================== NOTIFICATIONS ============================ */
-function NotificationsTab() {
+// Wired to the real comms-svc preferences store (parent_notification_preferences):
+// api.getNotificationPreferences / api.updateNotificationPreferences. Only the
+// channels/toggles the service actually persists are rendered.
+function NotificationsTab({ user }: { user: User }) {
   const t = useTranslations("parent.settings.notifPrefs");
+  const tc = useTranslations("common");
+  const { toast } = useToast();
   const rows = t.raw("rows") as { label: string; desc: string }[];
-  const channels = [t("email"), t("push"), t("sms")];
-  // seed: email mostly on, push selective, sms billing-only
-  const seed = [
-    [true, true, false],
-    [true, true, true],
-    [true, false, true],
-    [true, true, false],
-    [true, false, true],
-  ];
-  const [grid, setGrid] = React.useState<boolean[][]>(seed);
-  const toggle = (r: number, c: number) =>
-    setGrid((g) => g.map((row, ri) => (ri === r ? row.map((v, ci) => (ci === c ? !v : v)) : row)));
+  const prefs = useResult(() => api.getNotificationPreferences(user.id), [user.id]);
+  const [saving, setSaving] = React.useState(false);
+
+  const persist = async (patch: Partial<api.NotificationPreferences>) => {
+    setSaving(true);
+    const r = await api.updateNotificationPreferences(user.id, { ...(prefs.data ?? {}), ...patch });
+    setSaving(false);
+    if (r.status === "success") {
+      prefs.reload();
+      toast(tc("states.savedToast"), { tone: "success" });
+    } else {
+      toast(tc("states.saveFailedToast"), { tone: "error" });
+    }
+  };
+
+  const email = prefs.data?.email ?? {};
+  const push = prefs.data?.push ?? {};
+  const sms = prefs.data?.sms ?? {};
+  const busy = saving || prefs.status !== "success";
 
   return (
     <div className="max-w-[780px]">
       <Panel>
         <div className="font-heading text-[17px] font-bold text-ink">{t("title")}</div>
         <p className="mb-[18px] mt-0.5 text-[13px] text-muted">{t("desc")}</p>
-        <div className="grid grid-cols-[1fr_64px_64px_64px] items-center gap-2.5 border-b border-subtle pb-2.5">
-          <span />
-          {channels.map((c) => (
-            <span key={c} className="text-center text-[11px] font-extrabold text-muted-faint">{c}</span>
-          ))}
-        </div>
-        {rows.map((row, ri) => (
-          <div key={row.label} className="grid grid-cols-[1fr_64px_64px_64px] items-center gap-2.5 border-b border-subtle py-3.5 last:border-0">
-            <div>
-              <div className="text-[13.5px] font-extrabold text-ink">{row.label}</div>
-              <div className="text-xs text-muted-faint">{row.desc}</div>
-            </div>
-            {channels.map((c, ci) => (
-              <div key={c} className="flex justify-center">
-                <MiniToggle on={grid[ri][ci]} onClick={() => toggle(ri, ci)} label={`${row.label} ${c}`} />
-              </div>
-            ))}
+        {prefs.status === "loading" && <Loading label={tc("states.loading")} />}
+        {prefs.status === "error" && <ErrorState onRetry={prefs.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />}
+        {prefs.status === "success" && (
+          <div className="flex flex-col gap-4">
+            <PrefRow title={t("email")} on={email.enabled !== false} disabled={busy} onChange={(v) => void persist({ email: { ...email, enabled: v } })} />
+            <Divider />
+            <PrefRow title={t("push")} on={push.enabled !== false} disabled={busy} onChange={(v) => void persist({ push: { ...push, enabled: v } })} />
+            <PrefRow title={rows[0].label} desc={rows[0].desc} on={push.progressUpdates !== false} disabled={busy || push.enabled === false} indent onChange={(v) => void persist({ push: { ...push, progressUpdates: v } })} />
+            <PrefRow title={rows[2].label} desc={rows[2].desc} on={push.sessionReminders !== false} disabled={busy || push.enabled === false} indent onChange={(v) => void persist({ push: { ...push, sessionReminders: v } })} />
+            <Divider />
+            <PrefRow title={t("sms")} on={sms.enabled === true} disabled={busy || sms.available === false} onChange={(v) => void persist({ sms: { ...sms, enabled: v } })} />
           </div>
-        ))}
+        )}
       </Panel>
+    </div>
+  );
+}
+
+function PrefRow({ title, desc, on, disabled, indent, onChange }: { title: string; desc?: string; on: boolean; disabled?: boolean; indent?: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <div className={cn("flex items-center gap-3.5", indent && "ps-5")}>
+      <div className="flex-1">
+        <div className="text-[13.5px] font-extrabold text-ink">{title}</div>
+        {desc && <div className="text-xs text-muted-faint">{desc}</div>}
+      </div>
+      <Toggle on={on} disabled={disabled} onClick={() => onChange(!on)} label={title} />
     </div>
   );
 }
@@ -797,6 +591,9 @@ function BillingTab({ tenantId, name }: { tenantId: string; name: string }) {
   const t = useTranslations("parent.settings.billing");
   const tc = useTranslations("common");
   const billing = useResult(() => api.getBilling(tenantId), [tenantId]);
+  // Resolve the subscription's plan id against the real plan catalog for the
+  // display name/price — never a hardcoded plan.
+  const plans = useResult(() => api.listPlans(), []);
   const [view, setView] = React.useState<BillingView>("overview");
 
   if (billing.status === "loading") return <div className="max-w-[780px]"><Loading label={tc("states.loading")} /></div>;
@@ -804,19 +601,21 @@ function BillingTab({ tenantId, name }: { tenantId: string; name: string }) {
     return <div className="max-w-[780px]"><ErrorState onRetry={billing.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} /></div>;
   }
   const b = billing.data;
+  const planInfo = (plans.data ?? []).find((p) => p.id === b.plan);
+  const planLabel = planInfo?.name ?? b.plan;
 
   return (
     <div className="flex max-w-[780px] flex-col gap-4">
-      {view === "overview" && <BillingOverview b={b} name={name} go={setView} tenantId={tenantId} />}
+      {view === "overview" && <BillingOverview b={b} planInfo={planInfo} planLabel={planLabel} name={name} go={setView} tenantId={tenantId} />}
       {view === "manage" && <ManagePlan tenantId={tenantId} back={() => setView("overview")} />}
-      {view === "invoices" && <InvoicesView tenantId={tenantId} back={() => setView("overview")} />}
+      {view === "invoices" && <InvoicesView tenantId={tenantId} planLabel={planLabel} back={() => setView("overview")} />}
       {view === "cancel" && <CancelFlow name={name} tenantId={tenantId} back={() => setView("overview")} onCancelled={() => setView("cancelled")} />}
       {view === "cancelled" && <CancelledCard b={b} name={name} tenantId={tenantId} onReactivate={() => setView("overview")} />}
     </div>
   );
 }
 
-function BillingOverview({ b, name, go, tenantId }: { b: BillingState; name: string; go: (v: BillingView) => void; tenantId: string }) {
+function BillingOverview({ b, planInfo, planLabel, name, go, tenantId }: { b: BillingState; planInfo?: BillingPlan; planLabel: string; name: string; go: (v: BillingView) => void; tenantId: string }) {
   const t = useTranslations("parent.settings.billing");
   const tc = useTranslations("common");
   const { toast } = useToast();
@@ -853,16 +652,16 @@ function BillingOverview({ b, name, go, tenantId }: { b: BillingState; name: str
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="font-heading text-[19px] font-bold text-ink">{t("planName")}</span>
+              <span className="font-heading text-[19px] font-bold text-ink">{planLabel}</span>
               <span className={cn("rounded-pill px-2.5 py-1 text-[11px] font-extrabold", pastDue ? "bg-red-50 text-error" : "bg-emerald-50 text-emerald-600")}>
                 {pastDue ? t("pastDue") : t("active")}
               </span>
             </div>
-            <p className="mt-1.5 text-[13px] text-muted">{t("planDesc")}</p>
+            {planInfo && planInfo.features.length > 0 && <p className="mt-1.5 text-[13px] text-muted">{planInfo.features.join(" · ")}</p>}
           </div>
           <div className="text-right">
-            <div className="font-heading text-2xl font-bold text-ink">$19<span className="text-sm text-muted">{t("perMo")}</span></div>
-            <div className="text-xs text-muted">{t("nextBilling", { date: formatDate(b.renewsAt) })}</div>
+            {planInfo && <div className="font-heading text-2xl font-bold text-ink">${planInfo.pricePerMonth}<span className="text-sm text-muted">{t("perMo")}</span></div>}
+            {b.renewsAt && <div className="text-xs text-muted">{t("nextBilling", { date: formatDate(b.renewsAt) })}</div>}
           </div>
         </div>
         <div className="mt-4 flex flex-wrap gap-2.5">
@@ -875,10 +674,10 @@ function BillingOverview({ b, name, go, tenantId }: { b: BillingState; name: str
       <Panel>
         <div className="mb-3.5 font-heading text-[15px] font-bold text-ink">{t("paymentMethodTitle")}</div>
         <div className="flex items-center gap-3.5">
-          <span className="grid h-8 w-[46px] shrink-0 place-items-center rounded-[7px] bg-[#1A1F71] text-[11px] font-extrabold text-white">VISA</span>
+          <span className="grid h-8 w-[46px] shrink-0 place-items-center rounded-[7px] bg-[#1A1F71] text-[11px] font-extrabold uppercase text-white">{pm?.brand ?? "—"}</span>
           <div className="flex-1">
             <div className="text-[13.5px] font-extrabold text-ink">•••• •••• •••• {pm?.last4 ?? "----"}</div>
-            {pm && <div className="text-xs text-muted-faint">{t("expires", { month: String(pm.expMonth).padStart(2, "0"), year: String(pm.expYear).slice(-2) })}</div>}
+            {pm && pm.expMonth > 0 && <div className="text-xs text-muted-faint">{t("expires", { month: String(pm.expMonth).padStart(2, "0"), year: String(pm.expYear).slice(-2) })}</div>}
           </div>
           <button type="button" onClick={updatePayment} disabled={updatingPayment} className="rounded-[10px] border border-subtle bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("update")}</button>
         </div>
@@ -889,14 +688,15 @@ function BillingOverview({ b, name, go, tenantId }: { b: BillingState; name: str
         <div className="mb-1 font-heading text-[15px] font-bold text-ink">{t("historyTitle")}</div>
         {recent.status === "loading" && <div className="py-3"><Loading label={tc("states.loading")} card={false} /></div>}
         {recent.status === "error" && <div className="py-3"><ErrorState onRetry={recent.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} /></div>}
+        {recent.status === "success" && recent.data!.length === 0 && <p className="py-3 text-[13px] text-muted-faint">{t("noInvoices")}</p>}
         {recent.status === "success" && recent.data!.slice(0, 3).map((inv, i, arr) => {
           const d = formatDate(inv.date);
           return (
             <div key={inv.id} className={cn("flex items-center justify-between py-2.5", i < arr.length - 1 && "border-b border-subtle")}>
-              <div className="text-[13px] font-bold text-ink">{d} · {t("planName")}</div>
+              <div className="text-[13px] font-bold text-ink">{d} · {planLabel}</div>
               <div className="flex items-center gap-3">
                 <span className="text-[13px] font-extrabold text-ink">{inv.amount}</span>
-                <button type="button" onClick={() => downloadPdf(`receipt-${d}.pdf`, "AIVO Receipt", [d, "AIVO Family Plan", inv.amount])} className="text-[12.5px] font-extrabold text-primary hover:underline">{t("receipt")}</button>
+                <button type="button" onClick={() => downloadPdf(`receipt-${d}.pdf`, "AIVO Receipt", [d, planLabel, inv.amount])} className="text-[12.5px] font-extrabold text-primary hover:underline">{t("receipt")}</button>
               </div>
             </div>
           );
@@ -989,14 +789,14 @@ function ManagePlan({ tenantId, back }: { tenantId: string; back: () => void }) 
   );
 }
 
-function InvoicesView({ tenantId, back }: { tenantId: string; back: () => void }) {
+function InvoicesView({ tenantId, planLabel, back }: { tenantId: string; planLabel: string; back: () => void }) {
   const t = useTranslations("parent.settings.billing");
   const tc = useTranslations("common");
   const invoices = useResult(() => api.listInvoices(tenantId), [tenantId]);
-  const desc = t("invoiceDesc");
-  const paidLabel = t("paid");
+  const statusLabel = { paid: t("paid"), open: t("open"), failed: t("failed") } as const;
+  const statusClass = { paid: "bg-emerald-50 text-emerald-600", open: "bg-surface text-amber-700", failed: "bg-red-50 text-error" } as const;
   const downloadAll = () => {
-    const rows = (invoices.data ?? []).map((inv) => [formatDate(inv.date), desc, inv.amount, paidLabel]);
+    const rows = (invoices.data ?? []).map((inv) => [formatDate(inv.date), planLabel, inv.amount, statusLabel[inv.status]]);
     downloadCsv("invoices.csv", [t("colDate"), t("colDesc"), t("colAmount"), t("colStatus")], rows);
   };
   return (
@@ -1014,13 +814,14 @@ function InvoicesView({ tenantId, back }: { tenantId: string; back: () => void }
         </div>
         {invoices.status === "loading" && <div className="py-3"><Loading label={tc("states.loading")} card={false} /></div>}
         {invoices.status === "error" && <div className="py-3"><ErrorState onRetry={invoices.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} /></div>}
+        {invoices.status === "success" && invoices.data!.length === 0 && <p className="py-3 text-[13px] text-muted-faint">{t("noInvoices")}</p>}
         {invoices.status === "success" && invoices.data!.map((inv) => (
           <div key={inv.id} className="grid grid-cols-[1.4fr_1.6fr_1fr_0.9fr_0.6fr] items-center gap-2.5 border-b border-subtle py-3 text-[13px] last:border-0">
             <span className="font-bold text-ink">{formatDate(inv.date)}</span>
-            <span className="text-muted">{t("invoiceDesc")}</span>
+            <span className="text-muted">{planLabel}</span>
             <span className="font-extrabold text-ink">{inv.amount}</span>
-            <span><span className="rounded-pill bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-600">{t("paid")}</span></span>
-            <button type="button" onClick={() => downloadPdf(`invoice-${formatDate(inv.date)}.pdf`, "AIVO Invoice", [formatDate(inv.date), desc, inv.amount, paidLabel])} className="text-left text-[12.5px] font-extrabold text-primary hover:underline">{t("pdf")}</button>
+            <span><span className={cn("rounded-pill px-2.5 py-1 text-[11px] font-extrabold", statusClass[inv.status])}>{statusLabel[inv.status]}</span></span>
+            <button type="button" onClick={() => downloadPdf(`invoice-${formatDate(inv.date)}.pdf`, "AIVO Invoice", [formatDate(inv.date), planLabel, inv.amount, statusLabel[inv.status]])} className="text-left text-[12.5px] font-extrabold text-primary hover:underline">{t("pdf")}</button>
           </div>
         ))}
       </Panel>
@@ -1186,8 +987,9 @@ function SecurityTab() {
   const [pwError, setPwError] = React.useState("");
   const [pwSaving, setPwSaving] = React.useState(false);
 
-  // two-factor
-  const [twoFactorOn, setTwoFactorOn] = React.useState(true);
+  // two-factor: identity-svc exposes no MFA-status read to the web session, so
+  // the "On" badge only appears after a confirmed TOTP enrollment in this session.
+  const [twoFactorOn, setTwoFactorOn] = React.useState(false);
   const [tfOpen, setTfOpen] = React.useState(false);
   const [tfSecret, setTfSecret] = React.useState("");
   const [tfToken, setTfToken] = React.useState("");
@@ -1269,7 +1071,6 @@ function SecurityTab() {
             <span className="grid size-10 shrink-0 place-items-center rounded-[11px] bg-primary/10"><Lock className="size-5 text-primary" aria-hidden /></span>
             <div className="flex-1">
               <div className="text-sm font-extrabold text-ink">{t("passwordTitle")}</div>
-              <div className="text-[12.5px] text-muted-faint">{t("passwordDesc")}</div>
             </div>
             <button type="button" onClick={openPw} className="rounded-[10px] border border-subtle bg-card px-4 py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("change")}</button>
           </div>
@@ -1294,20 +1095,19 @@ function SecurityTab() {
           <ErrorState onRetry={sessionsResult.reload} retryLabel={tc("actions.tryAgain")} />
         )}
         {sessionsResult.status === "success" && sessions.length === 0 && (
-          <p className="text-[13px] text-muted-faint">{tc("states.emptyTitle")}</p>
+          <p className="text-[13px] text-muted-faint">{t("noSessions")}</p>
         )}
         {sessionsResult.status === "success" && sessions.map((s, i) => {
-          const Icon = s.current ? Monitor : Smartphone;
           const meta = [
             s.createdAt ? `Created ${formatDate(s.createdAt)}` : null,
             s.expiresAt ? `Expires ${formatDate(s.expiresAt)}` : null,
           ].filter(Boolean).join(" - ") || "Session metadata unavailable";
           return (
             <div key={s.id} className={cn("flex items-center gap-3.5 py-2.5", i < sessions.length - 1 && "border-b border-subtle")}>
-              <Icon className="size-5 text-primary" aria-hidden />
+              <Monitor className="size-5 text-primary" aria-hidden />
               <div className="flex-1">
                 <div className="flex items-center gap-2 text-[13px] font-extrabold text-ink">
-                  {s.current ? t("device1") : t("device2")}
+                  {t("sessionLabel")}
                   {s.current && <span className="rounded-pill bg-emerald-50 px-2 py-0.5 text-[11px] font-extrabold text-emerald-600">{t("thisDevice")}</span>}
                 </div>
                 <div className="text-xs text-muted-faint">{meta}</div>
@@ -1383,7 +1183,6 @@ function SecurityTab() {
         onClose={() => setSignOutId(null)}
         onConfirm={() => signOutId && doSignOut(signOutId)}
         title={t("signOutDevice")}
-        body={t("device2Meta")}
         confirmLabel={t("signOutDevice")}
         cancelLabel={tc("actions.cancel")}
         tone="danger"
@@ -1408,106 +1207,22 @@ function Divider() {
   return <div className="h-px bg-subtle" />;
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-center gap-4">
-      <div className="min-w-[150px] flex-1 text-[13.5px] font-extrabold text-ink">{label}</div>
-      {children}
-    </div>
-  );
-}
-
-function SelectField({ label, value }: { label?: string; value: string }) {
-  return (
-    <div>
-      {label && <div className="mb-1.5 text-xs font-bold text-muted-faint">{label}</div>}
-      <div className="flex h-[46px] items-center justify-between rounded-xl border border-subtle px-3.5 text-sm font-semibold text-ink-2">
-        {value} <ChevronDown className="size-[15px] text-muted-faint" aria-hidden />
-      </div>
-    </div>
-  );
-}
-
-function Segmented({ options, initial }: { options: string[]; initial: number }) {
-  const [sel, setSel] = React.useState(initial);
-  return (
-    <div role="radiogroup" className="flex rounded-[10px] bg-primary/10 p-[3px]">
-      {options.map((o, i) => (
-        <button
-          key={o}
-          type="button"
-          role="radio"
-          aria-checked={sel === i}
-          onClick={() => setSel(i)}
-          className={cn(
-            "rounded-lg px-3.5 py-1.5 text-[12.5px] font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-            sel === i ? "bg-primary text-white" : "text-primary",
-          )}
-        >
-          {o}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function SegmentRow({ title, desc, options, initial }: { title: string; desc: string; options: string[]; initial: number }) {
-  return (
-    <Row label={title}>
-      <div className="flex flex-1 flex-wrap items-center justify-between gap-3">
-        <div className="text-xs text-muted-faint">{desc}</div>
-        <Segmented options={options} initial={initial} />
-      </div>
-    </Row>
-  );
-}
-
-function Toggle({ on, onClick, label }: { on: boolean; onClick: () => void; label: string }) {
+function Toggle({ on, onClick, label, disabled }: { on: boolean; onClick: () => void; label: string; disabled?: boolean }) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={on}
       aria-label={label}
+      disabled={disabled}
       onClick={onClick}
       className={cn(
-        "flex h-6 w-[42px] shrink-0 items-center rounded-full p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+        "flex h-6 w-[42px] shrink-0 items-center rounded-full p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50",
         on ? "justify-end bg-primary" : "justify-start bg-[#D6CFC2]",
       )}
     >
       <span className="size-5 rounded-full bg-white shadow-sm" />
     </button>
-  );
-}
-
-function MiniToggle({ on, onClick, label }: { on: boolean; onClick: () => void; label: string }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      onClick={onClick}
-      className={cn(
-        "flex h-[22px] w-9 shrink-0 items-center rounded-full p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-        on ? "justify-end bg-primary" : "justify-start bg-[#D6CFC2]",
-      )}
-    >
-      <span className="size-[18px] rounded-full bg-white shadow-sm" />
-    </button>
-  );
-}
-
-function ToggleRow({ title, desc, initial }: { title: string; desc: string; initial: boolean }) {
-  const [on, setOn] = React.useState(initial);
-  return (
-    <div className="flex items-center gap-3.5">
-      <div className="flex-1">
-        <div className="text-[13.5px] font-extrabold text-ink">{title}</div>
-        <div className="text-xs text-muted-faint">{desc}</div>
-      </div>
-      <Toggle on={on} onClick={() => setOn((v) => !v)} label={title} />
-    </div>
   );
 }
 

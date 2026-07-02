@@ -3,6 +3,10 @@ import { eq, and } from "drizzle-orm";
 import {
   learners,
   learnerTeachers,
+  learnerCaregivers,
+  learnerTherapists,
+  learnerAccessGrants,
+  caseloadAssignments,
   withTenantContext,
   withoutTenantContext,
   type TenantTransaction,
@@ -147,6 +151,112 @@ export async function verifyTeacherAccess(
   } catch {
     return false;
   }
+}
+
+/**
+ * Learner-scoped READ authorization — the union of every relationship that
+ * legitimately grants visibility into a learner's data:
+ *
+ *   - the parent-owner (`learners.parent_id`),
+ *   - the learner themself (token sub === learnerId),
+ *   - PLATFORM_ADMIN,
+ *   - an ACCEPTED `learner_teachers` / `learner_caregivers` /
+ *     `learner_therapists` care-team link (the collaboration invite system),
+ *   - an ACCEPTED `learner_access_grants` row (the access-grant system),
+ *   - an active district `caseload_assignments` row (district therapists).
+ *
+ * Use this on learner-scoped READ endpoints (engagement / mastery /
+ * lesson-runs / dashboard / activity / reports / recommendations / IEP
+ * progress+profile). Write endpoints keep their own, stricter checks — this
+ * helper must never gate a mutation on its own.
+ *
+ * Fail-closed: any lookup error denies. The relationship-table reads run on
+ * the service connection (same pattern as the routes' own data reads and
+ * suggestions.ts' verifyContributorAccess) because care-team links can span
+ * tenants — the caregiver's token tenant is not always the learner's tenant.
+ */
+export async function verifyLearnerAccess(
+  db: ReturnType<typeof import("@aivo/db").createDb>,
+  claims: Pick<AuthUser, "tenantId" | "sub" | "role">,
+  learnerId: string,
+): Promise<boolean> {
+  if (claims.role === "PLATFORM_ADMIN") return true;
+  if (typeof learnerId === "string" && learnerId.length > 0 && claims.sub === learnerId) {
+    return true;
+  }
+  if (!isUuid(claims.sub) || !isUuid(learnerId)) return false;
+
+  if (await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId)) return true;
+
+  try {
+    const [teacher] = await db
+      .select({ id: learnerTeachers.id })
+      .from(learnerTeachers)
+      .where(
+        and(
+          eq(learnerTeachers.learnerId, learnerId),
+          eq(learnerTeachers.teacherUserId, claims.sub),
+          eq(learnerTeachers.status, "ACCEPTED"),
+        ),
+      )
+      .limit(1);
+    if (teacher) return true;
+
+    const [caregiver] = await db
+      .select({ id: learnerCaregivers.id })
+      .from(learnerCaregivers)
+      .where(
+        and(
+          eq(learnerCaregivers.learnerId, learnerId),
+          eq(learnerCaregivers.caregiverUserId, claims.sub),
+          eq(learnerCaregivers.status, "ACCEPTED"),
+        ),
+      )
+      .limit(1);
+    if (caregiver) return true;
+
+    const [therapist] = await db
+      .select({ id: learnerTherapists.id })
+      .from(learnerTherapists)
+      .where(
+        and(
+          eq(learnerTherapists.learnerId, learnerId),
+          eq(learnerTherapists.therapistUserId, claims.sub),
+          eq(learnerTherapists.status, "ACCEPTED"),
+        ),
+      )
+      .limit(1);
+    if (therapist) return true;
+
+    const [grant] = await db
+      .select({ id: learnerAccessGrants.id })
+      .from(learnerAccessGrants)
+      .where(
+        and(
+          eq(learnerAccessGrants.learnerId, learnerId),
+          eq(learnerAccessGrants.userId, claims.sub),
+          eq(learnerAccessGrants.status, "ACCEPTED"),
+        ),
+      )
+      .limit(1);
+    if (grant) return true;
+
+    const [caseload] = await db
+      .select({ id: caseloadAssignments.id })
+      .from(caseloadAssignments)
+      .where(
+        and(
+          eq(caseloadAssignments.learnerId, learnerId),
+          eq(caseloadAssignments.therapistUserId, claims.sub),
+          eq(caseloadAssignments.status, "active"),
+        ),
+      )
+      .limit(1);
+    if (caseload) return true;
+  } catch {
+    return false;
+  }
+  return false;
 }
 
 /**

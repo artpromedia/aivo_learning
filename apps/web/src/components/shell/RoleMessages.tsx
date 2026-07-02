@@ -2,12 +2,13 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Search, Send, MoreHorizontal } from "lucide-react";
+import { Search, Send } from "lucide-react";
 import type { Conversation, Message } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { formatTime } from "@/lib/time";
+import { useToast } from "@/components/primitives/Toast";
 import { Spinner } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -20,11 +21,16 @@ export function RoleMessages({ title, subtitle, accent }: { title: string; subti
   const tc = useTranslations("common");
   const convos = useResult(() => api.listConversations(), []);
   const [activeId, setActiveId] = React.useState<string | null>(null);
+  const [query, setQuery] = React.useState("");
 
   const list = (convos.data ?? []).filter((c) => !c.archived);
   React.useEffect(() => {
     if (activeId === null && list.length > 0) setActiveId(list[0].id);
   }, [list, activeId]);
+  const q = query.trim().toLowerCase();
+  const filtered = q
+    ? list.filter((c) => c.name.toLowerCase().includes(q) || c.preview.toLowerCase().includes(q))
+    : list;
   const active = list.find((c) => c.id === activeId) ?? null;
 
   return (
@@ -35,19 +41,26 @@ export function RoleMessages({ title, subtitle, accent }: { title: string; subti
       <div className="mt-4 grid h-[580px] gap-4 lg:grid-cols-[330px_minmax(0,1fr)]">
         <div className="flex flex-col overflow-hidden rounded-[18px] border border-default bg-card">
           <div className="border-b border-subtle p-3.5">
-            <div className="flex items-center gap-2 rounded-[11px] border border-default bg-surface px-3 py-2.5 text-[13px] text-muted-faint">
-              <Search className="size-[15px]" aria-hidden /> {t("search")}
-            </div>
+            <label className="flex items-center gap-2 rounded-[11px] border border-default bg-surface px-3 py-2.5 text-[13px] text-muted-faint focus-within:border-primary">
+              <Search className="size-[15px] shrink-0" aria-hidden />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t("search")}
+                aria-label={t("search")}
+                className="w-full border-none bg-transparent text-[13px] text-ink outline-none placeholder:text-muted-faint"
+              />
+            </label>
           </div>
           <div className="flex-1 overflow-y-auto">
             {convos.status === "loading" && <div className="grid h-full place-items-center"><Spinner /></div>}
             {convos.status === "error" && (
               <div className="p-4"><ErrorState onRetry={convos.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} /></div>
             )}
-            {convos.status === "success" && list.length === 0 && (
+            {convos.status === "success" && filtered.length === 0 && (
               <div className="p-4"><EmptyState title={t("emptyTitle")} body={t("emptyBody")} variant="compact" /></div>
             )}
-            {convos.status === "success" && list.map((c) => (
+            {convos.status === "success" && filtered.map((c) => (
               <ConvoRow key={c.id} convo={c} active={c.id === activeId} accent={accent} onClick={() => setActiveId(c.id)} />
             ))}
           </div>
@@ -103,9 +116,11 @@ function ConvoRow({ convo, active, accent, onClick }: { convo: Conversation; act
 function Thread({ convo, accent }: { convo: Conversation; accent: string }) {
   const t = useTranslations("parent.messages");
   const tc = useTranslations("common");
+  const { toast } = useToast();
   const messages = useResult(() => api.listMessages(convo.id), [convo.id]);
   const [sent, setSent] = React.useState<Message[]>([]);
   const [draft, setDraft] = React.useState("");
+  const [sending, setSending] = React.useState(false);
   const endRef = React.useRef<HTMLDivElement>(null);
   const thread = [...(messages.data ?? []), ...sent];
 
@@ -113,10 +128,17 @@ function Thread({ convo, accent }: { convo: Conversation; accent: string }) {
 
   const send = async () => {
     const body = draft.trim();
-    if (!body) return;
-    setDraft("");
+    if (!body || sending) return;
+    setSending(true);
     const r = await api.sendMessage(convo.id, body);
-    if (r.data) setSent((s) => [...s, r.data!]);
+    setSending(false);
+    if (r.status === "success" && r.data) {
+      setSent((s) => [...s, r.data!]);
+      setDraft("");
+    } else {
+      // Keep the draft so nothing the user typed is lost, and say so.
+      toast(r.status === "error" && r.error?.message ? r.error.message : tc("states.errorBody"), { tone: "error" });
+    }
   };
 
   return (
@@ -127,11 +149,7 @@ function Thread({ convo, accent }: { convo: Conversation; accent: string }) {
         </span>
         <div className="flex-1">
           <div className="text-[14.5px] font-extrabold text-ink">{convo.name}</div>
-          <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-600">
-            <span className="size-[7px] rounded-full bg-emerald-500" /> {t("online")}
-          </div>
         </div>
-        <MoreHorizontal className="size-5 text-muted-faint" aria-hidden />
       </div>
 
       <div className="flex-1 overflow-y-auto px-[18px] py-4">
@@ -174,8 +192,9 @@ function Thread({ convo, accent }: { convo: Conversation; accent: string }) {
           <button
             type="button"
             onClick={send}
+            disabled={sending}
             style={{ background: accent }}
-            className="inline-flex items-center gap-1.5 rounded-[10px] px-4 py-2.5 text-[13px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="inline-flex items-center gap-1.5 rounded-[10px] px-4 py-2.5 text-[13px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
           >
             {t("send")} <Send className="size-[15px]" aria-hidden />
           </button>

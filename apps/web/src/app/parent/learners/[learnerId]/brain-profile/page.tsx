@@ -57,7 +57,7 @@ export default function BrainProfileTab() {
     return <ErrorState onRetry={() => { brain.reload(); mastery.reload(); }} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
   }
   const b = brain.data;
-  const name = learner.data?.firstName ?? "Your learner";
+  const name = learner.data?.firstName ?? tc("aLearner");
 
   const adjustRows: { label: string; value: string }[] = [
     { label: t("sensory"), value: `${b.sensory.pattern} · ${b.sensory.sensitivities.join(", ")}` },
@@ -105,9 +105,11 @@ export default function BrainProfileTab() {
           <p className="mb-2.5 mt-1 text-[13.5px] leading-relaxed text-muted">{t("personaBody", { name })}</p>
           <div className="flex flex-wrap gap-1.5">
             <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-extrabold text-primary-dark">{t("aiGenerated")}</span>
-            <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-600">{t("assessmentOk")}</span>
-            <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-600">{t("iepOk")}</span>
-            <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-600">{t("approved")}</span>
+            {b.status === "approved" ? (
+              <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-600">{t("approved")}</span>
+            ) : (
+              <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-700">{t("inReview")}</span>
+            )}
           </div>
         </div>
         <div className="flex flex-col gap-2">
@@ -205,7 +207,7 @@ export default function BrainProfileTab() {
               value={note}
               onChange={(e) => setNote(e.target.value)}
               rows={3}
-              placeholder={t("personaBody", { name })}
+              placeholder={t("adjustPlaceholder", { name })}
               className="min-h-[80px] w-full rounded-input border-[1.5px] border-default bg-card px-3.5 py-2.5 text-[15px] text-ink outline-none transition-shadow placeholder:text-muted-faint focus-within:border-primary focus:border-primary focus:ring-4 focus:ring-primary/15"
             />
           </div>

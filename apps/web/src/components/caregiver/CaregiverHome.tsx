@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { ShieldCheck, Check } from "lucide-react";
-import type { ActivityEvent } from "@/lib/contracts/types";
+import type { ActivityEvent, Result } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
@@ -28,24 +28,23 @@ export function CaregiverHome({ name }: { name: string }) {
   const tca = useTranslations("caregiver");
   const tc = useTranslations("common");
   const { toast } = useToast();
-  const { activeLearnerId, activeLearner, invitingParentName } = useCaregiverScope();
+  const { status: scopeStatus, activeLearnerId, activeLearner, invitingParentName } = useCaregiverScope();
   const learnerId = activeLearnerId ?? "";
   const learnerName = activeLearner ? `Learner ${activeLearner.learnerId.slice(0, 8)}…` : tc("aLearner");
-  const inviterName = invitingParentName ?? tc("aLearner");
-  // Stay in "loading" until the caregiver scope resolves an active learner — otherwise we'd fire
-  // fetches with an empty learnerId and family-svc would 404 (`/api/family/learners//engagement`).
-  const engagement = useResult(
-    () => (learnerId ? api.getLearnerEngagement(learnerId) : new Promise<never>(() => {})),
-    [learnerId],
-  );
-  const mastery = useResult(
-    () => (learnerId ? api.getMasteryMap(learnerId) : new Promise<never>(() => {})),
-    [learnerId],
-  );
-  const feed = useResult(
-    () => (learnerId ? api.getActivityFeed(learnerId) : new Promise<never>(() => {})),
-    [learnerId],
-  );
+  const inviterName = invitingParentName ?? tc("theParent");
+  // Never fire with an empty learnerId (family-svc would 404 on
+  // `/api/family/learners//engagement`), but once the scope settles with no
+  // learner, resolve empty — a caregiver with no grants yet must see the real
+  // empty state, not a spinner that never ends.
+  const scoped = <T,>(fetcher: (id: string) => Promise<Result<T>>, empty: T) =>
+    () => {
+      if (learnerId) return fetcher(learnerId);
+      if (scopeStatus === "loading") return new Promise<never>(() => {});
+      return Promise.resolve({ status: "success" as const, data: empty });
+    };
+  const engagement = useResult(scoped((id) => api.getLearnerEngagement(id), undefined as never), [learnerId, scopeStatus]);
+  const mastery = useResult(scoped((id) => api.getMasteryMap(id), undefined as never), [learnerId, scopeStatus]);
+  const feed = useResult(scoped((id) => api.getActivityFeed(id), []), [learnerId, scopeStatus]);
 
   // Cheers are REAL messages into the caregiver's care-team thread (comms-svc),
   // matching the mobile app — never a local-state-only fake success.

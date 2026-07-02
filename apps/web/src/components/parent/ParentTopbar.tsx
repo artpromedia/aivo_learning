@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Bell, ChevronDown, Check, Sun, User as UserIcon, Settings, Accessibility, LogOut, UserPlus, Users } from "lucide-react";
 import type { User } from "@/lib/contracts/types";
+import * as api from "@/lib/api";
+import { useResult } from "@/lib/api/useResult";
 import { signOutAction } from "@/lib/auth/actions";
 import { Popover } from "@/components/primitives/Popover";
 import { Avatar } from "@/components/primitives/Avatar";
@@ -30,6 +32,10 @@ export function ParentTopbar({ user }: { user: User }) {
   const chooseSensory = (m: SensoryMode) => { applySensory(m); setSensory(m); };
 
   const sensoryOptions = SENSORY_MODES.map((id) => ({ id, label: t(`sensoryOptions.${id}`) }));
+
+  // Real unread-notification count for the bell badge (hidden when zero).
+  const notifications = useResult(() => api.listNotifications(), []);
+  const unreadNotifications = (notifications.data ?? []).filter((n) => !n.read).length;
 
   return (
     <header className="sticky top-0 z-40 border-b border-default bg-canvas/85 backdrop-blur">
@@ -91,9 +97,11 @@ export function ParentTopbar({ user }: { user: User }) {
           {/* Notifications */}
           <Link href="/parent/notifications" aria-label={t("notifications")} className={cn(iconBtn, "relative")}>
             <Bell className="size-[18px]" aria-hidden />
-            <span className="absolute -right-0.5 -top-0.5 grid size-[17px] place-items-center rounded-full border-2 border-canvas bg-pink-500 text-[10px] font-extrabold text-white">
-              2
-            </span>
+            {unreadNotifications > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 grid size-[17px] place-items-center rounded-full border-2 border-canvas bg-pink-500 text-[10px] font-extrabold text-white">
+                {unreadNotifications}
+              </span>
+            )}
           </Link>
 
           {/* Sensory mode */}

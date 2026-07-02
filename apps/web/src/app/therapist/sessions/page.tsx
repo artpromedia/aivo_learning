@@ -13,14 +13,16 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 
-const REF = Date.parse("2026-05-18T00:00:00Z"); // reference "now" for upcoming/done
-const CLIENT_COLOR: Record<string, string> = { liam: "#0D9488", maya: "#7C3AED", noah: "#0EA5E9", ava: "#EC4899" };
+const COLORS = ["#0D9488", "#7C3AED", "#0EA5E9", "#EC4899", "#6366F1", "#F59E0B"];
 const initials = (name: string) => name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 
 export default function TherapistSessionsPage() {
   const t = useTranslations("therapist.sessions");
   const tc = useTranslations("common");
   const { toast } = useToast();
+  // Real clock — upcoming/done was previously classified against a frozen
+  // reference date, so every session after it stayed "Upcoming" forever.
+  const [now] = React.useState(() => Date.now());
   const sessions = useResult(() => api.listTherapySessions(), []);
   const rows = [...(sessions.data ?? [])].sort((a, b) => +new Date(b.startsAt) - +new Date(a.startsAt));
 
@@ -30,18 +32,22 @@ export default function TherapistSessionsPage() {
   // Notes already persisted for the open session (loaded on open, prepended on save)
   // so the modal reflects what's saved and a reload shows the same history.
   const [existing, setExisting] = React.useState<api.TherapySessionNote[]>([]);
+  const [notesLoadFailed, setNotesLoadFailed] = React.useState(false);
   // Tracks which session's notes are currently being viewed, so an in-flight
   // load can't clobber a newer selection when it resolves.
   const openIdRef = React.useRef<string | null>(null);
-  const activeUpcoming = active ? Date.parse(active.startsAt) >= REF : false;
+  const activeUpcoming = active ? Date.parse(active.startsAt) >= now : false;
 
   const openSession = async (s: Session) => {
     openIdRef.current = s.id;
     setActive(s);
     setNotes("");
     setExisting([]);
+    setNotesLoadFailed(false);
     const res = await api.listTherapySessionNotes(s.learnerId, s.id);
-    if (openIdRef.current === s.id && res.status === "success") setExisting(res.data ?? []);
+    if (openIdRef.current !== s.id) return;
+    if (res.status === "success") setExisting(res.data ?? []);
+    else setNotesLoadFailed(true);
   };
 
   const closeModal = () => {
@@ -87,14 +93,14 @@ export default function TherapistSessionsPage() {
         {sessions.status === "success" && rows.length > 0 && (
           <div className="flex flex-col gap-2.5">
             {rows.map((s) => {
-              const upcoming = Date.parse(s.startsAt) >= REF;
+              const upcoming = Date.parse(s.startsAt) >= now;
               return (
                 <div key={s.id} className="flex items-center gap-4 rounded-[16px] border border-default bg-card px-[18px] py-[15px] shadow-card">
                   <div className="w-12 shrink-0 text-center">
                     <div className="text-[10px] font-extrabold text-muted-faint">{weekdayShort(s.startsAt)}</div>
                     <div className="font-heading text-[20px] font-bold text-ink">{dayOfMonth(s.startsAt)}</div>
                   </div>
-                  <span className="grid size-10 shrink-0 place-items-center rounded-full text-[12px] font-extrabold text-white" style={{ background: CLIENT_COLOR[s.learnerId] ?? "#6366F1" }}>{initials(s.title)}</span>
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full text-[12px] font-extrabold text-white" style={{ background: COLORS[s.title.length % COLORS.length] }}>{initials(s.title)}</span>
                   <div className="min-w-0 flex-1">
                     <div className="text-[14.5px] font-extrabold text-ink">{s.title}</div>
                     <div className="text-[12.5px] text-muted">{formatTime(s.startsAt)} · {s.focus}</div>
@@ -133,6 +139,9 @@ export default function TherapistSessionsPage() {
           placeholder={activeUpcoming ? t("prepPlaceholder") : t("notePlaceholder")}
           className="w-full resize-none rounded-[11px] border-[1.5px] border-default bg-card px-3.5 py-2.5 text-[15px] text-ink outline-none placeholder:text-muted-faint focus-within:border-primary focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 disabled:opacity-60"
         />
+        {notesLoadFailed && (
+          <p className="mt-3 text-[12.5px] font-bold text-rose-700">{t("notesLoadError")}</p>
+        )}
         {existing.length > 0 && (
           <div className="mt-4 flex flex-col gap-2">
             {existing.map((n) => (

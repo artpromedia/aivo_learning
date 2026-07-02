@@ -6,9 +6,10 @@
  */
 import { and, eq } from "drizzle-orm";
 import type { Db } from "@/server/db/client";
-import { learners, learnerAssessments } from "@/server/db/schema";
+import { learnerAssessments } from "@/server/db/schema";
 import type { Actor } from "@/server/core/rbac";
 import { isAdmin } from "@/server/core/rbac";
+import { assertCanReadLearner } from "@/server/core/scope";
 
 export interface AssessmentDto {
   learnerId: string;
@@ -19,28 +20,22 @@ export interface AssessmentDto {
 
 const ASSESSOR_ROLES = new Set(["parent", "caregiver", "teacher", "therapist"]);
 
-/** A learner row scoped to the actor's tenant, or null when not visible. */
-async function findLearner(db: Db, actor: Actor, learnerId: string) {
-  const [row] = await db
-    .select({ id: learners.id, tenantId: learners.tenantId, guardianIds: learners.guardianIds })
-    .from(learners)
-    .where(and(eq(learners.id, learnerId), eq(learners.tenantId, actor.tenantId)));
-  return row ?? null;
-}
-
 /**
  * May this actor provide an assessment for this learner?
- * - parent/caregiver: must guard the learner.
- * - teacher/therapist/admin: tenant-scoped (the invite established the relationship).
+ *
+ * Relationship-scoped, not merely tenant-scoped (F-15): the same per-role rules
+ * every learner-record read applies (`assertCanReadLearner`, server/core/scope):
+ * - parent/caregiver: must guard the learner (`guardianIds` — where accepted
+ *   caregiver access is recorded web-side).
+ * - teacher: needs an ACCEPTED `learner_teachers` link (district enrollment or
+ *   an accepted parent invite) — NOT any learner in the tenant.
+ * - therapist: needs the learner on their IEP-service caseload.
+ * - admin roles: tenant-scoped by design.
+ * Fails closed when no relationship row exists.
  */
 export async function canAssess(db: Db, actor: Actor, learnerId: string): Promise<boolean> {
   if (!ASSESSOR_ROLES.has(actor.role) && !isAdmin(actor.role)) return false;
-  const learner = await findLearner(db, actor, learnerId);
-  if (!learner) return false;
-  if (actor.role === "parent" || actor.role === "caregiver") {
-    return (learner.guardianIds ?? []).includes(actor.id);
-  }
-  return true; // staff/admin already tenant-matched by findLearner
+  return assertCanReadLearner(db, actor, learnerId);
 }
 
 function toDto(row: typeof learnerAssessments.$inferSelect): AssessmentDto {

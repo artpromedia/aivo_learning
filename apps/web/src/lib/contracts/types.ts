@@ -550,11 +550,13 @@ export interface RosterStudent {
   masteryPct: number;
   masteryLevel: MasteryLevel;
   lastActive: string;         // human label, e.g. "2h ago"
+  lastActiveAt?: string | null; // ISO timestamp of the latest real session (clients localize)
   provisioning?: "district" | "parent";
   goalsCount?: number;
   nextSession?: string;       // human label, e.g. "Today 9:00"
   time?: string;              // session time for "today" rows
-  flag?: { note: string; tag: string; tone: "warn" | "info" | "ok" };
+  /** `kind` is the stable machine value clients translate; tag/note are English fallbacks. */
+  flag?: { kind?: string; note: string; tag: string; tone: "warn" | "info" | "ok" };
 }
 
 // Unified teacher roster (family-svc GET /api/teacher/roster): district classroom

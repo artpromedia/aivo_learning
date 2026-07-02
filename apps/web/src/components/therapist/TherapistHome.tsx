@@ -8,6 +8,7 @@ import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { Loading } from "@/components/states/Loading";
+import { kpiLabel } from "@/lib/kpi-i18n";
 import { ErrorState } from "@/components/states/ErrorState";
 import { ProvisioningBadge } from "./ProvisioningBadge";
 
@@ -33,7 +34,7 @@ export function TherapistHome({ name }: { name: string }) {
       <div className="mt-5 grid grid-cols-2 gap-3.5 xl:grid-cols-4">
         {kpis.status === "success" && kpis.data!.map((k, i) => (
           <div key={k.label} className="rounded-[16px] border border-default bg-card p-[18px]">
-            <div className="text-xs font-extrabold text-muted">{t(`kpis.${k.label}`)}</div>
+            <div className="text-xs font-extrabold text-muted">{kpiLabel(t, k.label)}</div>
             <div className={cn("mt-1 font-heading text-[28px] font-bold", KPI_COLOR[i % 4])}>{k.value}</div>
           </div>
         ))}

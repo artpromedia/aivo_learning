@@ -3,7 +3,7 @@
 import * as React from "react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
-import type { Learner, FetchStatus } from "@/lib/contracts/types";
+import type { Learner, FetchStatus, Result } from "@/lib/contracts/types";
 
 interface ParentLearnersValue {
   status: FetchStatus;
@@ -47,4 +47,29 @@ export function ParentLearnerProvider({
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+/**
+ * Learner-scoped read that follows the active-learner context. While the
+ * learner list is still resolving it stays in "loading"; once the list has
+ * settled with NO learners it resolves to `empty` — so a brand-new parent
+ * sees the page's real empty state instead of hanging on a spinner forever
+ * (the old pattern gated the fetch on the id with a never-resolving Promise).
+ */
+export function useActiveLearnerResult<T>(
+  fetcher: (learnerId: string) => Promise<Result<T>>,
+  empty: T,
+  deps: unknown[] = [],
+) {
+  const { status, activeLearner } = useParentLearners();
+  const id = activeLearner?.id ?? "";
+  return useResult<T>(
+    () => {
+      if (id) return fetcher(id);
+      if (status === "loading") return new Promise<never>(() => {});
+      return Promise.resolve({ status: "success" as const, data: empty });
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [id, status, ...deps],
+  );
 }

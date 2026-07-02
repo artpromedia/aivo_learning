@@ -190,6 +190,8 @@ function RecCard({
   const [ctx, setCtx] = React.useState("");
   // First-class amend: the parent edits the proposed value; the EDITED value is what gets applied.
   const [amt, setAmt] = React.useState(rec.proposedChange.to);
+  // Decline reason — passed through as notes so the decision records WHY.
+  const [denyReason, setDenyReason] = React.useState("");
   const [busy, setBusy] = React.useState(false);
 
   const decided = mode === "applied" || mode === "amended" || mode === "declined" || mode === "context_added";
@@ -231,7 +233,7 @@ function RecCard({
   };
   const confirmDeny = async () => {
     setBusy(true);
-    const r = await api.respondToRecommendation(rec.learnerId, rec.id, "declined");
+    const r = await api.respondToRecommendation(rec.learnerId, rec.id, "declined", denyReason.trim() || undefined);
     setBusy(false);
     if (r.status === "success") {
       setMode("declined");
@@ -378,6 +380,8 @@ function RecCard({
       {mode === "decline" && (
         <div>
           <input
+            value={denyReason}
+            onChange={(e) => setDenyReason(e.target.value)}
             placeholder={t("denyPlaceholder")}
             className="h-[42px] w-full rounded-[11px] border border-subtle bg-card px-3 text-[13.5px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
           />

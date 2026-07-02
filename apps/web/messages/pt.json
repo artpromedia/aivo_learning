@@ -21,6 +21,7 @@
     "appName": "AIVO Learning",
     "tagline": "Aprendizagem adaptativa com IA para cada criança",
     "aLearner": "o seu aluno",
+    "theParent": "o responsável",
     "actions": {
       "save": "Salvar",
       "cancel": "Cancelar",
@@ -1138,7 +1139,8 @@
         "on": "Ativo",
         "pattern": "Padrão",
         "persona": "Persona de tutor recomendada: {persona}",
-        "personaBody": "{name} responde melhor a incentivo e ritmo gentil com vitórias frequentes. Gerado a partir da sua avaliação e do IEP compartilhado.",
+        "personaBody": "Criado a partir da avaliação de {name}, do PEI compartilhado e das evidências de sessões reais — revise o perfil abaixo e ajuste o que não corresponder.",
+        "adjustPlaceholder": "Diga-nos o que ajustar para {name} — ritmo, apoios, motivadores…",
         "reading": "Leitura",
         "regenBody": "Isto reconstrói o modelo a partir da sua avaliação e do IEP mais recentes. O clone volta para revisão antes de ser aplicado.",
         "regenerate": "Regenerar",
@@ -1482,7 +1484,14 @@
       "trustTitle": "Relatórios em que você pode confiar",
       "view": "Visualizar",
       "noMatches": "Nenhum relatório corresponde aos seus filtros",
-      "noMatchesBody": "Tente outro tipo de relatório, período ou termo de busca."
+      "noMatchesBody": "Tente outro tipo de relatório, período ou termo de busca.",
+      "plainEmpty": "Ainda não há aulas — quando {learner} começar a aprender, resumos em linguagem simples aparecerão aqui.",
+      "plainCompletedTitle": "{learner} concluiu “{title}”.",
+      "plainInProgressTitle": "{learner} está trabalhando em “{title}”.",
+      "plainReadyTitle": "“{title}” está pronta para {learner} começar.",
+      "plainCompletedBody": "Concluída em {date}.",
+      "plainInProgressBody": "Iniciada em {date} — ainda não terminada.",
+      "plainReadyBody": "Ainda não iniciada."
     },
     "resources": {
       "categories": {
@@ -1809,7 +1818,8 @@
         "viewInvoices": "Ver faturas",
         "whatYouLose": "O que você perderá:",
         "whatYouLoseBody": "lições de IA personalizadas, acompanhamento de progresso do IEP, colaboração com a equipe de apoio e o histórico de aprendizagem de {learner} após o fim do período.",
-        "yearly": "Anual · economize 20%"
+        "yearly": "Anual · economize 20%",
+        "noInvoices": "Ainda não há faturas."
       },
       "notifPrefs": {
         "desc": "Escolha como você gostaria de saber sobre cada tipo de atualização.",
@@ -1865,7 +1875,9 @@
         "thisDevice": "Este dispositivo",
         "twoFactorDesc": "Adiciona um código no login para mais segurança.",
         "twoFactorOn": "Ativada",
-        "twoFactorTitle": "Autenticação em dois fatores"
+        "twoFactorTitle": "Autenticação em dois fatores",
+        "sessionLabel": "Sessão iniciada",
+        "noSessions": "Nenhuma sessão ativa para mostrar."
       },
       "subtitle": "Gerencie sua conta, preferências e a experiência de aprendizagem de {learner}.",
       "tabs": {
@@ -2061,12 +2073,24 @@
         "activeIeps": "IEPs ativos",
         "avgMastery": "Domínio médio",
         "reviewsDue": "Revisões pendentes",
-        "students": "Alunos"
+        "students": "Alunos",
+        "onIep": "Com PEI",
+        "activeToday": "Ativos hoje"
       },
       "messageFamily": "Enviar mensagem a uma família",
       "quickActions": "Ações rápidas",
       "subtitle": "Aqui está um panorama da sua turma.",
-      "uploadSyllabus": "Enviar um plano de ensino"
+      "uploadSyllabus": "Enviar um plano de ensino",
+      "flags": {
+        "not_started": {
+          "tag": "Não iniciado",
+          "note": "Ainda sem aulas"
+        },
+        "low_mastery": {
+          "tag": "Apoio",
+          "note": "Domínio abaixo de 40%"
+        }
+      }
     },
     "iep": {
       "accom": {
@@ -2106,7 +2130,10 @@
       "send": "Enviar convite",
       "sent": "Convite enviado para {email}.",
       "subtitle": "Envie a uma família um convite para acompanhar o aprendizado do filho.",
-      "title": "Convidar um responsável"
+      "title": "Convidar um responsável",
+      "parentName": "Nome do responsável",
+      "parentNamePlaceholder": "Nome completo (opcional)",
+      "noStudents": "Ainda não há alunos na sua lista — adicione ou matricule um aluno primeiro."
     },
     "reports": {
       "empty": "Ainda não há relatórios",
@@ -2115,7 +2142,11 @@
         "avgActiveDays": "Média de dias ativos",
         "classMastery": "Domínio da turma",
         "iepOnTrack": "Metas de IEP no caminho certo",
-        "lessons30d": "Lições (30d)"
+        "lessons30d": "Lições (30d)",
+        "reports": "Relatórios",
+        "studentsCovered": "Alunos cobertos",
+        "avgMastery": "Domínio médio",
+        "onIep": "Com PEI"
       },
       "reportDesc": {
         "assessment": "Resumo trimestral de cumprimento de metas.",
@@ -8029,7 +8060,8 @@
       "saved": "Preferências de notificação salvas.",
       "saving": "Salvando…",
       "subtitle": "Atualizações da equipe de cuidado de {learner} e preferências de notificação.",
-      "title": "Notificações"
+      "title": "Notificações",
+      "managedByParent": "Peça ao responsável que convidou você se quiser alterar isso."
     },
     "progress": {
       "empty": "Nenhum progresso para exibir ainda",
@@ -8105,10 +8137,17 @@
       "relationship": "Relação",
       "relationshipValue": "Avô(ó)",
       "subtitle": "Seu perfil de cuidador e o que você pode ver.",
-      "title": "Configurações"
+      "title": "Configurações",
+      "emailLabel": "E-mail",
+      "notConfigured": "Não configurado",
+      "relationshipManaged": "Gerenciado pela colaboração familiar",
+      "caringForManaged": "Os alunos atribuídos vêm do acesso da equipe de apoio"
     },
     "trustedCaregiver": "Cuidador de confiança",
-    "viewing": "Visualizando {learner}"
+    "viewing": "Visualizando {learner}",
+    "messages": {
+      "subtitle": "Mantenha contato com a equipe de apoio."
+    }
   },
   "content": {
     "back": "Administração da plataforma",
@@ -8673,7 +8712,11 @@
         "clients": "Clientes",
         "district": "Financiados pelo distrito",
         "private": "Particular (responsável)",
-        "sessionsToday": "Sessões hoje"
+        "sessionsToday": "Sessões hoje",
+        "caseload": "Casos",
+        "activeGoals": "Metas ativas",
+        "sessions30d": "Sessões (30 dias)",
+        "avgMastery": "Domínio médio"
       },
       "logNote": "Registrar uma nota de sessão",
       "messageFamily": "Enviar mensagem a uma família",
@@ -8691,7 +8734,10 @@
       "messages": "Mensagens",
       "reports": "Relatórios",
       "sessions": "Sessões",
-      "settings": "Configurações"
+      "settings": "Configurações",
+      "caseload": "Casos",
+      "notes": "Notas",
+      "access": "Acesso"
     },
     "provisioning": {
       "district": "Distrito",
@@ -8755,6 +8801,22 @@
       "twoWaysDistrict": "Distrito: a escola designa você a um aluno — sem faturamento do seu lado.",
       "twoWaysParent": "Responsável: uma família convida você diretamente — você fatura particularmente.",
       "twoWaysTitle": "Duas formas de você ser provisionado"
+    },
+    "notes": {
+      "title": "Notas de terapia",
+      "forLearner": "Para o aluno {learner}",
+      "selectLearner": "Selecione primeiro um aluno.",
+      "lockedTitle": "As notas não fazem parte da sua permissão atual",
+      "lockedBody": "Escrever notas de terapia é uma capacidade sensível (clínica). Peça ao responsável que convidou você ou ao administrador do distrito para concedê-la.",
+      "noteLabel": "Nota",
+      "placeholder": "Observações da sessão, notas de progresso, recomendações…",
+      "save": "Salvar nota",
+      "saving": "Salvando…",
+      "saved": "Salvo.",
+      "saveFailed": "Não foi possível salvar a nota."
+    },
+    "messages": {
+      "subtitle": "Mantenha contato com as equipes de apoio dos seus clientes."
     }
   },
   "trust": {

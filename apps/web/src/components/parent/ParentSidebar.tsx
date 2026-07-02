@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { User } from "@/lib/contracts/types";
+import * as api from "@/lib/api";
+import { useResult } from "@/lib/api/useResult";
 import { signOutAction } from "@/lib/auth/actions";
 import { Avatar } from "@/components/primitives/Avatar";
 import { cn } from "@/lib/cn";
@@ -16,6 +18,10 @@ export function ParentSidebar({ user }: { user: User }) {
   const ts = useTranslations("parent.shell");
   const pathname = usePathname();
   const { activeLearner } = useParentLearners();
+  // Real unread-message count (sum across the parent's threads) — the badge
+  // renders only when something is actually unread.
+  const convos = useResult(() => api.listConversations(), []);
+  const unread = (convos.data ?? []).reduce((n, c) => n + (c.unread ?? 0), 0);
 
   return (
     <aside className="sticky top-[88px] hidden h-fit rounded-[18px] border border-default bg-card p-4 shadow-card lg:block">
@@ -42,9 +48,9 @@ export function ParentSidebar({ user }: { user: User }) {
             >
               <Icon className="size-[18px] shrink-0" aria-hidden />
               <span className="flex-1">{t(item.key)}</span>
-              {isMessages && (
+              {isMessages && unread > 0 && (
                 <span className="grid h-5 min-w-5 place-items-center rounded-full bg-pink-500 px-1.5 text-[11px] font-extrabold text-white">
-                  2
+                  {unread}
                 </span>
               )}
             </Link>

@@ -21,6 +21,7 @@
     "appName": "AIVO Learning",
     "tagline": "すべての子どものための AI アダプティブ学習",
     "aLearner": "お子さま",
+    "theParent": "保護者",
     "actions": {
       "save": "保存",
       "cancel": "キャンセル",
@@ -1138,7 +1139,8 @@
         "on": "オン",
         "pattern": "パターン",
         "persona": "おすすめのチューターペルソナ：{persona}",
-        "personaBody": "{name}さんは、励ましと頻繁な成功を伴うやさしいペースに最もよく反応します。あなたの評価と共有されたIEPから生成されました。",
+        "personaBody": "{name}のアセスメント、共有IEP、実際のセッション記録から作成されています。以下のプロファイルを確認し、合わない点を調整してください。",
+        "adjustPlaceholder": "{name}のために調整したい点を教えてください——ペース、サポート、モチベーションなど。",
         "reading": "読み",
         "regenBody": "これは最新の評価とIEPからモデルを再構築します。クローンは適用前に再びレビューに戻ります。",
         "regenerate": "再生成",
@@ -1482,7 +1484,14 @@
       "trustTitle": "信頼できるレポート",
       "view": "表示",
       "noMatches": "フィルターに一致するレポートはありません",
-      "noMatchesBody": "別のレポートの種類、期間、または検索語をお試しください。"
+      "noMatchesBody": "別のレポートの種類、期間、または検索語をお試しください。",
+      "plainEmpty": "まだレッスンはありません。{learner}が学習を始めると、わかりやすい要約がここに表示されます。",
+      "plainCompletedTitle": "{learner}が「{title}」を完了しました。",
+      "plainInProgressTitle": "{learner}が「{title}」に取り組んでいます。",
+      "plainReadyTitle": "「{title}」は{learner}が始められる状態です。",
+      "plainCompletedBody": "{date}に完了。",
+      "plainInProgressBody": "{date}に開始 — まだ完了していません。",
+      "plainReadyBody": "まだ開始していません。"
     },
     "resources": {
       "categories": {
@@ -1809,7 +1818,8 @@
         "viewInvoices": "請求書を表示",
         "whatYouLose": "失われるもの：",
         "whatYouLoseBody": "期間終了後、個別最適化されたAIレッスン、IEPの進捗追跡、ケアチームでの連携、そして{learner}さんの学習履歴が失われます。",
-        "yearly": "年額 · 20%割引"
+        "yearly": "年額 · 20%割引",
+        "noInvoices": "まだ請求書はありません。"
       },
       "notifPrefs": {
         "desc": "各種更新について、どのように受け取りたいかを選びましょう。",
@@ -1865,7 +1875,9 @@
         "thisDevice": "このデバイス",
         "twoFactorDesc": "サインイン時にコードを追加し、セキュリティを強化します。",
         "twoFactorOn": "オン",
-        "twoFactorTitle": "二要素認証"
+        "twoFactorTitle": "二要素認証",
+        "sessionLabel": "サインイン中のセッション",
+        "noSessions": "表示できるアクティブなセッションはありません。"
       },
       "subtitle": "アカウント、設定、そして{learner}さんの学習体験を管理します。",
       "tabs": {
@@ -2061,12 +2073,24 @@
         "activeIeps": "有効なIEP",
         "avgMastery": "平均習熟度",
         "reviewsDue": "レビュー期限",
-        "students": "生徒"
+        "students": "生徒",
+        "onIep": "IEPあり",
+        "activeToday": "今日の学習"
       },
       "messageFamily": "家族にメッセージ",
       "quickActions": "クイックアクション",
       "subtitle": "教室の概要です。",
-      "uploadSyllabus": "シラバスをアップロード"
+      "uploadSyllabus": "シラバスをアップロード",
+      "flags": {
+        "not_started": {
+          "tag": "未開始",
+          "note": "まだレッスンがありません"
+        },
+        "low_mastery": {
+          "tag": "サポート",
+          "note": "習熟度が40%未満"
+        }
+      }
     },
     "iep": {
       "accom": {
@@ -2106,7 +2130,10 @@
       "send": "招待を送信",
       "sent": "{email}に招待を送信しました。",
       "subtitle": "お子さまの学習をフォローできるよう、家族に招待を送ります。",
-      "title": "保護者を招待"
+      "title": "保護者を招待",
+      "parentName": "保護者の名前",
+      "parentNamePlaceholder": "氏名（任意）",
+      "noStudents": "名簿に生徒がいません。まず学習者を追加または登録してください。"
     },
     "reports": {
       "empty": "まだレポートがありません",
@@ -2115,7 +2142,11 @@
         "avgActiveDays": "平均アクティブ日数",
         "classMastery": "クラス習熟度",
         "iepOnTrack": "順調なIEP目標",
-        "lessons30d": "レッスン（30日間）"
+        "lessons30d": "レッスン（30日間）",
+        "reports": "レポート",
+        "studentsCovered": "対象の生徒",
+        "avgMastery": "平均習熟度",
+        "onIep": "IEPあり"
       },
       "reportDesc": {
         "assessment": "四半期ごとの目標達成サマリー。",
@@ -8029,7 +8060,8 @@
       "saved": "通知設定を保存しました。",
       "saving": "保存中…",
       "subtitle": "{learner}のケアチームからの更新と通知設定。",
-      "title": "通知"
+      "title": "通知",
+      "managedByParent": "変更をご希望の場合は、招待した保護者にお尋ねください。"
     },
     "progress": {
       "empty": "表示する進捗はまだありません",
@@ -8105,10 +8137,17 @@
       "relationship": "続柄",
       "relationshipValue": "祖父母",
       "subtitle": "あなたのケアギバープロフィールと表示できる内容です。",
-      "title": "設定"
+      "title": "設定",
+      "emailLabel": "メール",
+      "notConfigured": "未設定",
+      "relationshipManaged": "家族コラボレーションで管理",
+      "caringForManaged": "担当の学習者はケアチームのアクセスから読み込まれます"
     },
     "trustedCaregiver": "信頼されたケアギバー",
-    "viewing": "{learner}さんを表示中"
+    "viewing": "{learner}さんを表示中",
+    "messages": {
+      "subtitle": "ケアチームとつながりましょう。"
+    }
   },
   "content": {
     "back": "プラットフォーム管理",
@@ -8673,7 +8712,11 @@
         "clients": "クライアント",
         "district": "地区負担",
         "private": "自費（保護者）",
-        "sessionsToday": "本日のセッション"
+        "sessionsToday": "本日のセッション",
+        "caseload": "担当数",
+        "activeGoals": "進行中の目標",
+        "sessions30d": "セッション（30日）",
+        "avgMastery": "平均習熟度"
       },
       "logNote": "セッションノートを記録",
       "messageFamily": "家族にメッセージ",
@@ -8691,7 +8734,10 @@
       "messages": "メッセージ",
       "reports": "レポート",
       "sessions": "セッション",
-      "settings": "設定"
+      "settings": "設定",
+      "caseload": "担当ケース",
+      "notes": "ノート",
+      "access": "アクセス"
     },
     "provisioning": {
       "district": "地区",
@@ -8755,6 +8801,22 @@
       "twoWaysDistrict": "地区: 学校があなたを学習者に割り当てます — あなた側に請求はありません。",
       "twoWaysParent": "保護者: 家族が直接あなたを招待します — あなたが個別に請求します。",
       "twoWaysTitle": "あなたが提供される2つの方法"
+    },
+    "notes": {
+      "title": "セラピーノート",
+      "forLearner": "学習者 {learner} 用",
+      "selectLearner": "まず学習者を選択してください。",
+      "lockedTitle": "ノートは現在の権限に含まれていません",
+      "lockedBody": "セラピーノートの記入は機微な（臨床的）機能です。招待した保護者または学区管理者に権限の付与を依頼してください。",
+      "noteLabel": "ノート",
+      "placeholder": "セッションの観察、進捗メモ、提案など…",
+      "save": "ノートを保存",
+      "saving": "保存中…",
+      "saved": "保存しました。",
+      "saveFailed": "ノートを保存できませんでした。"
+    },
+    "messages": {
+      "subtitle": "クライアントのケアチームとつながりましょう。"
     }
   },
   "trust": {

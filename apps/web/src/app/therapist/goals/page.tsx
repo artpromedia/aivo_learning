@@ -24,6 +24,7 @@ export default function TherapistGoalsPage() {
   const t = useTranslations("therapist.goals");
   const tc = useTranslations("common");
   const { toast } = useToast();
+  const [contributing, setContributing] = React.useState(false);
 
   // F-37a: resolve the REAL client from the signed-in therapist's scope/caseload
   // (mirrors therapist/notes + TherapistScope) instead of a hardcoded demo learner.
@@ -61,8 +62,21 @@ export default function TherapistGoalsPage() {
         </div>
         {clientId && (
           <div className="flex gap-2.5">
-            <button type="button" onClick={() => toast(t("savedToast"), { tone: "success" })} className="rounded-[11px] border border-subtle bg-card px-[18px] py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface">{t("save")}</button>
-            <button type="button" onClick={() => api.contributeToIep(clientId).then(() => toast(t("contributedToast"), { tone: "success" }))} className="rounded-[11px] bg-pink-700 px-[18px] py-2.5 text-[13.5px] font-extrabold text-white hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("contribute")}</button>
+            {/* The IEP contribution is the page's only write; success is claimed
+                only after the API confirms it (was: fire-and-forget + a decoy
+                "Save" button that persisted nothing). */}
+            <button
+              type="button"
+              disabled={contributing}
+              onClick={async () => {
+                setContributing(true);
+                const r = await api.contributeToIep(clientId);
+                setContributing(false);
+                if (r.status === "success") toast(t("contributedToast"), { tone: "success" });
+                else toast(r.status === "error" && r.error?.message ? r.error.message : tc("states.errorBody"), { tone: "error" });
+              }}
+              className="rounded-[11px] bg-pink-700 px-[18px] py-2.5 text-[13.5px] font-extrabold text-white hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
+            >{t("contribute")}</button>
           </div>
         )}
       </div>

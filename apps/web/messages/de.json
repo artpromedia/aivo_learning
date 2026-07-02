@@ -21,6 +21,7 @@
     "appName": "AIVO Learning",
     "tagline": "KI-gestütztes adaptives Lernen für jedes Kind",
     "aLearner": "dein Kind",
+    "theParent": "dem Elternteil",
     "actions": {
       "save": "Speichern",
       "cancel": "Abbrechen",
@@ -1138,7 +1139,8 @@
         "on": "An",
         "pattern": "Muster",
         "persona": "Empfohlene Tutor-Persona: {persona}",
-        "personaBody": "{name} spricht am besten auf Ermutigung und ein sanftes Tempo mit häufigen Erfolgserlebnissen an. Erstellt aus Ihrer Einschätzung und dem geteilten IEP.",
+        "personaBody": "Erstellt aus der Einschätzung von {name}, dem geteilten IEP und echten Sitzungsdaten – prüfen Sie das Profil unten und passen Sie an, was nicht stimmt.",
+        "adjustPlaceholder": "Sagen Sie uns, was für {name} angepasst werden soll – Tempo, Unterstützung, Motivatoren …",
         "reading": "Lesen",
         "regenBody": "Dies baut das Modell aus Ihrer neuesten Einschätzung und dem IEP neu auf. Der Klon kehrt zur Prüfung zurück, bevor er angewendet wird.",
         "regenerate": "Neu erstellen",
@@ -1482,7 +1484,14 @@
       "trustTitle": "Berichte, denen Sie vertrauen können",
       "view": "Ansehen",
       "noMatches": "Keine Berichte entsprechen Ihren Filtern",
-      "noMatchesBody": "Versuchen Sie es mit einem anderen Berichtstyp, Zeitraum oder Suchbegriff."
+      "noMatchesBody": "Versuchen Sie es mit einem anderen Berichtstyp, Zeitraum oder Suchbegriff.",
+      "plainEmpty": "Noch keine Lektionen – sobald {learner} mit dem Lernen beginnt, erscheinen hier verständliche Zusammenfassungen.",
+      "plainCompletedTitle": "{learner} hat „{title}“ abgeschlossen.",
+      "plainInProgressTitle": "{learner} arbeitet an „{title}“.",
+      "plainReadyTitle": "„{title}“ ist bereit für {learner}.",
+      "plainCompletedBody": "Abgeschlossen am {date}.",
+      "plainInProgressBody": "Begonnen am {date} – noch nicht fertig.",
+      "plainReadyBody": "Noch nicht begonnen."
     },
     "resources": {
       "categories": {
@@ -1809,7 +1818,8 @@
         "viewInvoices": "Rechnungen ansehen",
         "whatYouLose": "Was Sie verlieren:",
         "whatYouLoseBody": "personalisierte KI-Lektionen, IEP-Fortschrittsverfolgung, Zusammenarbeit im Betreuungsteam und den Lernverlauf von {learner} nach Ablauf des Zeitraums.",
-        "yearly": "Jährlich · 20 % sparen"
+        "yearly": "Jährlich · 20 % sparen",
+        "noInvoices": "Noch keine Rechnungen."
       },
       "notifPrefs": {
         "desc": "Wählen Sie, wie Sie über jede Art von Update informiert werden möchten.",
@@ -1865,7 +1875,9 @@
         "thisDevice": "Dieses Gerät",
         "twoFactorDesc": "Fügt bei der Anmeldung einen Code für zusätzliche Sicherheit hinzu.",
         "twoFactorOn": "Ein",
-        "twoFactorTitle": "Zwei-Faktor-Authentifizierung"
+        "twoFactorTitle": "Zwei-Faktor-Authentifizierung",
+        "sessionLabel": "Angemeldete Sitzung",
+        "noSessions": "Keine aktiven Sitzungen vorhanden."
       },
       "subtitle": "Verwalten Sie Ihr Konto, Ihre Einstellungen und das Lernerlebnis von {learner}.",
       "tabs": {
@@ -2061,12 +2073,24 @@
         "activeIeps": "Aktive IEPs",
         "avgMastery": "Durchschn. Beherrschung",
         "reviewsDue": "Fällige Überprüfungen",
-        "students": "Schüler"
+        "students": "Schüler",
+        "onIep": "Mit IEP",
+        "activeToday": "Heute aktiv"
       },
       "messageFamily": "Einer Familie schreiben",
       "quickActions": "Schnellaktionen",
       "subtitle": "Hier ist Ihr Klassenzimmer auf einen Blick.",
-      "uploadSyllabus": "Einen Lehrplan hochladen"
+      "uploadSyllabus": "Einen Lehrplan hochladen",
+      "flags": {
+        "not_started": {
+          "tag": "Nicht begonnen",
+          "note": "Noch keine Lektionen"
+        },
+        "low_mastery": {
+          "tag": "Unterstützung",
+          "note": "Beherrschung unter 40 %"
+        }
+      }
     },
     "iep": {
       "accom": {
@@ -2106,7 +2130,10 @@
       "send": "Einladung senden",
       "sent": "Einladung an {email} gesendet.",
       "subtitle": "Senden Sie einer Familie eine Einladung, um das Lernen ihres Kindes zu verfolgen.",
-      "title": "Ein Elternteil einladen"
+      "title": "Ein Elternteil einladen",
+      "parentName": "Name des Elternteils",
+      "parentNamePlaceholder": "Vollständiger Name (optional)",
+      "noStudents": "Noch keine Schüler auf Ihrer Liste – fügen Sie zuerst einen Lernenden hinzu."
     },
     "reports": {
       "empty": "Noch keine Berichte",
@@ -2115,7 +2142,11 @@
         "avgActiveDays": "Durchschn. aktive Tage",
         "classMastery": "Klassenbeherrschung",
         "iepOnTrack": "IEP-Ziele auf Kurs",
-        "lessons30d": "Lektionen (30 T.)"
+        "lessons30d": "Lektionen (30 T.)",
+        "reports": "Berichte",
+        "studentsCovered": "Erfasste Schüler",
+        "avgMastery": "Durchschn. Beherrschung",
+        "onIep": "Mit IEP"
       },
       "reportDesc": {
         "assessment": "Vierteljährliche Zusammenfassung der Zielerreichung.",
@@ -8029,7 +8060,8 @@
       "saved": "Benachrichtigungseinstellungen gespeichert.",
       "saving": "Wird gespeichert …",
       "subtitle": "Updates vom Betreuungsteam von {learner} und Benachrichtigungseinstellungen.",
-      "title": "Benachrichtigungen"
+      "title": "Benachrichtigungen",
+      "managedByParent": "Bitten Sie den einladenden Elternteil, wenn Sie diese Einstellungen ändern möchten."
     },
     "progress": {
       "empty": "Noch kein Fortschritt anzuzeigen",
@@ -8105,10 +8137,17 @@
       "relationship": "Beziehung",
       "relationshipValue": "Großelternteil",
       "subtitle": "Ihr Betreuungsprofil und was Sie sehen können.",
-      "title": "Einstellungen"
+      "title": "Einstellungen",
+      "emailLabel": "E-Mail",
+      "notConfigured": "Nicht konfiguriert",
+      "relationshipManaged": "Über die Familienzusammenarbeit verwaltet",
+      "caringForManaged": "Zugewiesene Lernende stammen aus dem Betreuungsteam-Zugriff"
     },
     "trustedCaregiver": "Vertrauenswürdige Betreuungsperson",
-    "viewing": "Ansicht von {learner}"
+    "viewing": "Ansicht von {learner}",
+    "messages": {
+      "subtitle": "Bleiben Sie mit dem Betreuungsteam in Kontakt."
+    }
   },
   "content": {
     "back": "Plattform-Admin",
@@ -8673,7 +8712,11 @@
         "clients": "Klienten",
         "district": "Vom Bezirk finanziert",
         "private": "Privat (Eltern)",
-        "sessionsToday": "Sitzungen heute"
+        "sessionsToday": "Sitzungen heute",
+        "caseload": "Fälle",
+        "activeGoals": "Aktive Ziele",
+        "sessions30d": "Sitzungen (30 T.)",
+        "avgMastery": "Durchschn. Beherrschung"
       },
       "logNote": "Eine Sitzungsnotiz erfassen",
       "messageFamily": "Einer Familie schreiben",
@@ -8691,7 +8734,10 @@
       "messages": "Nachrichten",
       "reports": "Berichte",
       "sessions": "Sitzungen",
-      "settings": "Einstellungen"
+      "settings": "Einstellungen",
+      "caseload": "Fälle",
+      "notes": "Notizen",
+      "access": "Zugriff"
     },
     "provisioning": {
       "district": "Bezirk",
@@ -8755,6 +8801,22 @@
       "twoWaysDistrict": "Bezirk: Die Schule weist Sie einem Lernenden zu – keine Abrechnung Ihrerseits.",
       "twoWaysParent": "Elternteil: Eine Familie lädt Sie direkt ein – Sie stellen ihr privat in Rechnung.",
       "twoWaysTitle": "Zwei Wege Ihrer Bereitstellung"
+    },
+    "notes": {
+      "title": "Therapienotizen",
+      "forLearner": "Für Lernenden {learner}",
+      "selectLearner": "Wählen Sie zuerst einen Lernenden aus.",
+      "lockedTitle": "Notizen sind nicht Teil Ihrer aktuellen Berechtigung",
+      "lockedBody": "Das Schreiben von Therapienotizen ist eine sensible (klinische) Funktion. Bitten Sie den einladenden Elternteil oder Ihre Bezirksverwaltung um die Freigabe.",
+      "noteLabel": "Notiz",
+      "placeholder": "Sitzungsbeobachtungen, Fortschrittsnotizen, Empfehlungen …",
+      "save": "Notiz speichern",
+      "saving": "Speichern …",
+      "saved": "Gespeichert.",
+      "saveFailed": "Die Notiz konnte nicht gespeichert werden."
+    },
+    "messages": {
+      "subtitle": "Bleiben Sie mit den Betreuungsteams Ihrer Klienten in Kontakt."
     }
   },
   "trust": {

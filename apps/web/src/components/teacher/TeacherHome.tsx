@@ -12,6 +12,7 @@ import { Modal } from "@/components/primitives/Modal";
 import { Input, Label } from "@/components/primitives/Input";
 import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
+import { kpiLabel } from "@/lib/kpi-i18n";
 import { ErrorState } from "@/components/states/ErrorState";
 
 const KPI_COLOR = ["text-teal-600", "text-primary", "text-amber-600", "text-sky-500"];
@@ -47,11 +48,17 @@ export function TeacherHome({ name }: { name: string }) {
         {kpis.status === "success" &&
           kpis.data!.map((k, i) => (
             <div key={k.label} className="rounded-[16px] border border-default bg-card p-[18px]">
-              <div className="text-xs font-extrabold text-muted">{t(`kpis.${k.label}`)}</div>
+              <div className="text-xs font-extrabold text-muted">{kpiLabel(t, k.label)}</div>
               <div className={cn("mt-1 font-heading text-[28px] font-bold", KPI_COLOR[i % 4])}>{k.value}</div>
             </div>
           ))}
         {kpis.status === "loading" && [0, 1, 2, 3].map((i) => <div key={i} className="h-[88px] rounded-[16px] border border-default bg-card" />)}
+        {kpis.status === "error" && (
+          <div className="col-span-2 flex items-center justify-between gap-3 rounded-[16px] border border-default bg-card p-[18px] xl:col-span-4">
+            <span className="text-[13px] font-bold text-muted">{t("errorTitle")}</span>
+            <button type="button" onClick={kpis.reload} className="rounded-[10px] border border-subtle bg-surface px-3 py-1.5 text-[12.5px] font-extrabold text-primary hover:bg-card">{tc("actions.tryAgain")}</button>
+          </div>
+        )}
       </div>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
@@ -192,11 +199,11 @@ function InviteParentModal({
     >
       <div className="flex flex-col gap-3.5">
         <div>
-          <Label htmlFor="invite-parent-name">Parent name</Label>
+          <Label htmlFor="invite-parent-name">{t("parentName")}</Label>
           <Input
             id="invite-parent-name"
             type="text"
-            placeholder="Jane Doe"
+            placeholder={t("parentNamePlaceholder")}
             value={parentName}
             onChange={(e) => setParentName(e.target.value)}
           />
@@ -211,9 +218,9 @@ function InviteParentModal({
             onChange={(e) => setEmail(e.target.value)}
           />
         </div>
-        {students.length > 0 && (
-          <div>
-            <Label htmlFor="invite-parent-learner">{t("learner")}</Label>
+        <div>
+          <Label htmlFor="invite-parent-learner">{t("learner")}</Label>
+          {students.length > 0 ? (
             <select
               id="invite-parent-learner"
               value={learnerId}
@@ -227,14 +234,28 @@ function InviteParentModal({
                 </option>
               ))}
             </select>
-          </div>
-        )}
+          ) : (
+            // The invite is learner-scoped; without a roster there is nothing
+            // to attach the parent to — say so instead of hiding the field and
+            // letting the submit fail with a generic validation error.
+            <p id="invite-parent-learner" className="rounded-input border-[1.5px] border-dashed border-default bg-surface px-3.5 py-3 text-[13px] font-semibold text-muted">
+              {t("noStudents")}
+            </p>
+          )}
+        </div>
       </div>
     </Modal>
   );
 }
 
 function AttentionRow({ student }: { student: RosterStudent }) {
+  const t = useTranslations("teacher.home");
+  // Known flag kinds are translated; unknown kinds fall back to the backend's
+  // English tag/note rather than a raw key path.
+  const kind = student.flag!.kind;
+  const known = kind === "not_started" || kind === "low_mastery";
+  const tag = known ? t(`flags.${kind}.tag`) : student.flag!.tag;
+  const note = known ? t(`flags.${kind}.note`) : student.flag!.note;
   return (
     <div className="flex items-center gap-3.5 rounded-[13px] border border-subtle px-3.5 py-3">
       <span className="grid size-[38px] shrink-0 place-items-center rounded-full text-[13px] font-extrabold text-white" style={{ background: student.avatarColor }}>
@@ -242,10 +263,10 @@ function AttentionRow({ student }: { student: RosterStudent }) {
       </span>
       <div className="min-w-0 flex-1">
         <div className="text-[13.5px] font-extrabold text-ink">{student.name}</div>
-        <div className="text-xs text-muted">{student.flag!.note}</div>
+        <div className="text-xs text-muted">{note}</div>
       </div>
       <span className={cn("shrink-0 rounded-pill px-2.5 py-1 text-[11px] font-extrabold", FLAG_TONE[student.flag!.tone])}>
-        {student.flag!.tag}
+        {tag}
       </span>
     </div>
   );

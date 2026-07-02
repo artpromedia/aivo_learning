@@ -46,8 +46,9 @@ function PageFrame({
   subtitle?: string;
   children: React.ReactNode;
 }) {
+  const tc = useTranslations("common");
   const { status, activeLearner } = useCaregiverScope();
-  if (status === "loading") return <Loading label="…" card />;
+  if (status === "loading") return <Loading label={tc("states.loading")} card />;
   if (status === "no-access") return <NoAccessSplash />;
   return (
     <div>
@@ -64,18 +65,34 @@ function PageFrame({
 function useActiveLearnerResult<T>(
   fn: (id: string) => Promise<{ status: string; data?: T; error?: any }>,
 ): { status: string; data?: T; error?: any; reload: () => void } {
-  const { activeLearnerId } = useCaregiverScope();
+  const { status, activeLearnerId } = useCaregiverScope();
   const id = activeLearnerId ?? "";
-  // Stay pending until scope resolves a learner — otherwise the call would fire with an empty
-  // id and family-svc would 404 (e.g. `/api/family/learners//mastery`).
-  return useResult(() => (id ? (fn(id) as any) : new Promise<never>(() => {})), [id]);
+  // Stay pending only while the scope itself is resolving (firing with an
+  // empty id would 404 at family-svc, e.g. `/api/family/learners//mastery`).
+  // Once the scope settles with no learner, resolve empty so each view's real
+  // empty state renders instead of a spinner that never ends.
+  return useResult(() => {
+    if (id) return fn(id) as any;
+    if (status === "loading") return new Promise<never>(() => {});
+    return Promise.resolve({ status: "success" as const, data: undefined });
+  }, [id, status]);
+}
+
+/** Real learner/inviter labels for page subtitles — never canned English. */
+function useScopeNames() {
+  const tc = useTranslations("common");
+  const { activeLearner, invitingParentName } = useCaregiverScope();
+  return {
+    learner: activeLearner ? `Learner ${activeLearner.learnerId.slice(0, 8)}…` : tc("aLearner"),
+    inviter: invitingParentName ?? tc("theParent"),
+  };
 }
 
 // ── progress ─────────────────────────────────────────────────────────────
 export function CaregiverProgressView() {
   const t = useTranslations("caregiver.progress");
   return (
-    <PageFrame title={t("title")} subtitle={t("subtitle", { learner: "your learner", inviter: "the parent" })}>
+    <PageFrame title={t("title")} subtitle={t("subtitle", useScopeNames())}>
       <PermissionGuarded permission="caregiver.progress.view">
         <ProgressContent />
       </PermissionGuarded>
@@ -84,10 +101,11 @@ export function CaregiverProgressView() {
 }
 
 function ProgressContent() {
+  const tc = useTranslations("common");
   const t = useTranslations("caregiver.progress");
   const mastery = useActiveLearnerResult((id) => api.getMasteryMap(id) as any);
-  if (mastery.status === "loading") return <Loading label="…" card={false} />;
-  if (mastery.status === "error") return <ErrorState title={t("errorTitle")} onRetry={mastery.reload} retryLabel="Retry" helpLabel="Get help" />;
+  if (mastery.status === "loading") return <Loading label={tc("states.loading")} card={false} />;
+  if (mastery.status === "error") return <ErrorState title={t("errorTitle")} onRetry={mastery.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
   if (!mastery.data) return <EmptyState title={t("empty")} body="" />;
   return (
     <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
@@ -108,7 +126,7 @@ function ProgressContent() {
 export function CaregiverAssignmentsView() {
   const t = useTranslations("caregiver.assignments");
   return (
-    <PageFrame title={t("title")} subtitle={t("subtitle", { learner: "your learner", inviter: "the parent" })}>
+    <PageFrame title={t("title")} subtitle={t("subtitle", useScopeNames())}>
       <PermissionGuarded permission="caregiver.assignments.view">
         <AssignmentsContent />
       </PermissionGuarded>
@@ -117,10 +135,11 @@ export function CaregiverAssignmentsView() {
 }
 
 function AssignmentsContent() {
+  const tc = useTranslations("common");
   const t = useTranslations("caregiver.assignments");
   const hw = useActiveLearnerResult((id) => api.listHomework(id) as any);
-  if (hw.status === "loading") return <Loading label="…" card={false} />;
-  if (hw.status === "error") return <ErrorState title={t("errorTitle")} onRetry={hw.reload} retryLabel="Retry" helpLabel="Get help" />;
+  if (hw.status === "loading") return <Loading label={tc("states.loading")} card={false} />;
+  if (hw.status === "error") return <ErrorState title={t("errorTitle")} onRetry={hw.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
   const list = (hw.data as any[]) ?? [];
   if (list.length === 0) return <EmptyState title={t("empty")} body="" />;
   return (
@@ -139,7 +158,7 @@ function AssignmentsContent() {
 export function CaregiverGoalsView() {
   const t = useTranslations("caregiver.goals");
   return (
-    <PageFrame title={t("title")} subtitle={t("subtitle", { learner: "your learner" })}>
+    <PageFrame title={t("title")} subtitle={t("subtitle", useScopeNames())}>
       <PermissionGuarded permission="caregiver.goals.view">
         <GoalsContent />
       </PermissionGuarded>
@@ -148,9 +167,10 @@ export function CaregiverGoalsView() {
 }
 
 function GoalsContent() {
+  const tc = useTranslations("common");
   const t = useTranslations("caregiver.goals");
   const goals = useActiveLearnerResult((id) => api.getIEPForLearner(id) as any);
-  if (goals.status === "loading") return <Loading label="…" card={false} />;
+  if (goals.status === "loading") return <Loading label={tc("states.loading")} card={false} />;
   const list = (goals.data as any)?.goals ?? [];
   if (list.length === 0) return <EmptyState title={t("empty")} body="" />;
   return (
@@ -169,7 +189,7 @@ function GoalsContent() {
 export function CaregiverSessionsView() {
   const t = useTranslations("caregiver.sessions");
   return (
-    <PageFrame title={t("title")} subtitle={t("subtitle", { learner: "your learner" })}>
+    <PageFrame title={t("title")} subtitle={t("subtitle", useScopeNames())}>
       <PermissionGuarded permission="caregiver.schedule.view">
         <SessionsContent />
       </PermissionGuarded>
@@ -178,9 +198,10 @@ export function CaregiverSessionsView() {
 }
 
 function SessionsContent() {
+  const tc = useTranslations("common");
   const t = useTranslations("caregiver.sessions");
   const sessions = useActiveLearnerResult((id) => api.listSessions(id) as any);
-  if (sessions.status === "loading") return <Loading label="…" card={false} />;
+  if (sessions.status === "loading") return <Loading label={tc("states.loading")} card={false} />;
   const list = (sessions.data as any[]) ?? [];
   if (list.length === 0) return <EmptyState title={t("empty")} body="" />;
   return (
@@ -199,7 +220,7 @@ function SessionsContent() {
 export function CaregiverReportsView() {
   const t = useTranslations("caregiver.reports");
   return (
-    <PageFrame title={t("title")} subtitle={t("subtitle", { learner: "your learner", inviter: "the parent" })}>
+    <PageFrame title={t("title")} subtitle={t("subtitle", useScopeNames())}>
       <PermissionGuarded permission="caregiver.reports.view">
         <ReportsContent />
       </PermissionGuarded>
@@ -208,10 +229,11 @@ export function CaregiverReportsView() {
 }
 
 function ReportsContent() {
+  const tc = useTranslations("common");
   const t = useTranslations("caregiver.reports");
   const reports = useActiveLearnerResult((id) => api.listReports(id) as any);
   const canDownload = useCaregiverScope().has("caregiver.reports.download");
-  if (reports.status === "loading") return <Loading label="…" card={false} />;
+  if (reports.status === "loading") return <Loading label={tc("states.loading")} card={false} />;
   const list = (reports.data as any[]) ?? [];
   if (list.length === 0) return <EmptyState title={t("empty")} body="" />;
   return (
@@ -244,14 +266,14 @@ export function CaregiverNotificationsView({ userId }: { userId: string }) {
   const t = useTranslations("caregiver.notifications");
   const { has } = useCaregiverScope();
   return (
-    <PageFrame title={t("title")} subtitle={t("subtitle", { learner: "your learner" })}>
+    <PageFrame title={t("title")} subtitle={t("subtitle", useScopeNames())}>
       <PermissionGuarded permission="caregiver.notifications.receive">
         <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
           <div className="mb-3 font-heading text-base font-bold text-ink">{t("preferences")}</div>
           {has("caregiver.notifications.manage") ? (
             <NotificationPreferencesEditor userId={userId} />
           ) : (
-            <p className="text-[13px] text-muted">Ask the inviting parent if you’d like to change these.</p>
+            <p className="text-[13px] text-muted">{t("managedByParent")}</p>
           )}
         </div>
       </PermissionGuarded>
@@ -326,9 +348,10 @@ function NotificationPreferencesEditor({ userId }: { userId: string }) {
 
 // ── learners list (multi-learner caregivers) ────────────────────────────
 export function CaregiverLearnersView() {
+  const tc = useTranslations("common");
   const t = useTranslations("caregiver.learnersPicker");
   const { learners, setActiveLearnerId, activeLearnerId, status } = useCaregiverScope();
-  if (status === "loading") return <Loading label="…" card />;
+  if (status === "loading") return <Loading label={tc("states.loading")} card />;
   if (status === "no-access") return <NoAccessSplash />;
   return (
     <div>

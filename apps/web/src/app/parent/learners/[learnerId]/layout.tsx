@@ -2,8 +2,8 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ChevronLeft } from "lucide-react";
-import * as api from "@/lib/api";
 import { getCurrentUser } from "@/lib/auth/session";
+import { resolveParentLearnerAccess } from "@/server/services/family/access";
 import { Avatar } from "@/components/primitives/Avatar";
 import { Badge } from "@/components/primitives/Badge";
 import { Button } from "@/components/primitives/Button";
@@ -22,8 +22,11 @@ export default async function LearnerProfileLayout({
   if (!user) redirect("/signin");
 
   const t = await getTranslations("parent.learnerProfile");
-  const access = await api.parentCanAccessLearner(user.id, learnerId);
-  if (!access.data) {
+  // Server component: resolve access in-process (local roster or family-svc
+  // direct) — routing this through the client API layer's HTTP BFF fails for
+  // every parent server-side (no absolute origin, no cookie forwarding).
+  const access = await resolveParentLearnerAccess(user, learnerId);
+  if (!access.allowed) {
     return (
       <div className="mx-auto max-w-md py-10">
         <PermissionDenied actionLabel={t("back")} actionHref="/parent/home" />
@@ -31,8 +34,7 @@ export default async function LearnerProfileLayout({
     );
   }
 
-  const learnerRes = await api.getLearner(learnerId);
-  const learner = learnerRes.data;
+  const learner = access.learner;
   if (!learner) {
     return (
       <div className="mx-auto max-w-md py-10">

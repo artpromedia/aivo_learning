@@ -27,7 +27,10 @@ export default function PrivacyConsentPage() {
   const onGrant = async (learnerId: string) => {
     if (busy) return;
     setBusy(learnerId);
-    const r = await api.grantConsent(learnerId, learnerId, "signed_form");
+    // guardianId intentionally omitted — the server records the signed-in
+    // parent as the consenting guardian (passing learnerId here credited the
+    // learner as their own guardian).
+    const r = await api.grantConsent(learnerId, undefined, "signed_form");
     setBusy(null);
     if (r.status === "success") toast(t("consentSaved"), { tone: "success" });
     else toast(tc("states.errorTitle"), { tone: "error" });

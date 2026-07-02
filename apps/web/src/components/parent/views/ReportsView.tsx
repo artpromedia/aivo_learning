@@ -152,9 +152,17 @@ function buildReportLines(
   return lines;
 }
 
+// Known Subject union values (contracts/types.ts) — the tutors.subjects catalog
+// has a label for each; anything else falls back to the raw subject string.
+const KNOWN_SUBJECTS: ReadonlySet<string> = new Set([
+  "math", "ela", "science", "history", "coding", "speech", "sel",
+  "geography", "music", "pe", "languages", "stem", "life_skills", "creative",
+]);
+
 export function ReportsView() {
   const t = useTranslations("parent.reports");
   const tc = useTranslations("common");
+  const ts = useTranslations("tutors.subjects");
   const { activeLearner } = useParentLearners();
   const { toast } = useToast();
   const id = activeLearner?.id ?? "";
@@ -215,6 +223,35 @@ export function ReportsView() {
     [reports.data, tab, typeFilter, rangeFilter, search, searchLabel],
   );
 
+  // Real lesson data for the plain-language section + "Lessons completed" KPI.
+  const completedLessons = (lessons.data ?? []).filter((l) => l.status === "completed").length;
+  const recentLessons = React.useMemo(() => {
+    const at = (l: LessonRun) => {
+      const parsed = Date.parse(l.completedAt ?? l.startedAt ?? "");
+      return Number.isNaN(parsed) ? 0 : parsed;
+    };
+    return [...(lessons.data ?? [])].sort((a, b) => at(b) - at(a)).slice(0, 4);
+  }, [lessons.data]);
+  const subjectLabel = (s: string) => (KNOWN_SUBJECTS.has(s) ? ts(s) : s);
+  const plainCopy = (l: LessonRun): { title: string; body: string } => {
+    if (l.status === "completed") {
+      return {
+        title: t("plainCompletedTitle", { learner: name, title: l.title }),
+        body: l.completedAt ? t("plainCompletedBody", { date: formatDate(l.completedAt) }) : "",
+      };
+    }
+    if (l.status === "in_progress") {
+      return {
+        title: t("plainInProgressTitle", { learner: name, title: l.title }),
+        body: l.startedAt ? t("plainInProgressBody", { date: formatDate(l.startedAt) }) : "",
+      };
+    }
+    return {
+      title: t("plainReadyTitle", { learner: name, title: l.title }),
+      body: t("plainReadyBody"),
+    };
+  };
+
   return (
     <div>
       <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
@@ -260,10 +297,10 @@ export function ReportsView() {
         />
         <Kpi
           label={t("kpis.lessons")}
-          value={lessons.data ? String(lessons.data.length) : "—"}
-          sub={lessons.data ? t("deltaCount", { count: lessons.data.length }) : ""}
+          value={lessons.data ? String(completedLessons) : "—"}
+          sub={lessons.data ? t("allTime") : ""}
           valueClass="text-primary"
-          subClass="text-emerald-500"
+          subClass="text-muted-faint"
         />
         <Kpi
           label={t("kpis.skills")}
@@ -398,11 +435,34 @@ export function ReportsView() {
         )}
       </div>
 
-      {/* recent lessons, plain language */}
+      {/* recent lessons, plain language — derived from the learner's REAL lesson runs */}
       <div className="mt-6 font-heading text-base font-bold text-ink">{t("plainTitle")}</div>
-      <div className="mt-3 grid gap-3.5 md:grid-cols-2">
-        <PlainCard title={t("plain1Title", { learner: name })} tag={t("plain1Tag")} body={t("plain1Body")} tagClass="bg-primary/10 text-primary-dark" />
-        <PlainCard title={t("plain2Title")} tag={t("plain2Tag")} body={t("plain2Body")} tagClass="bg-teal-50 text-teal-700" />
+      <div className="mt-3">
+        {lessons.status === "loading" && <Loading label={tc("states.loading")} />}
+        {lessons.status === "error" && (
+          <button type="button" onClick={lessons.reload} className="text-[13px] font-extrabold text-primary hover:underline">
+            {tc("actions.tryAgain")}
+          </button>
+        )}
+        {lessons.status === "success" && recentLessons.length === 0 && (
+          <EmptyState title={t("empty")} body={t("plainEmpty", { learner: name })} variant="compact" />
+        )}
+        {lessons.status === "success" && recentLessons.length > 0 && (
+          <div className="grid gap-3.5 md:grid-cols-2">
+            {recentLessons.map((l, i) => {
+              const copy = plainCopy(l);
+              return (
+                <PlainCard
+                  key={l.id}
+                  title={copy.title}
+                  tag={subjectLabel(l.subject)}
+                  body={copy.body}
+                  tagClass={i % 2 === 0 ? "bg-primary/10 text-primary-dark" : "bg-teal-50 text-teal-700"}
+                />
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* custom report CTA */}
@@ -444,7 +504,7 @@ function PlainCard({ title, tag, body, tagClass }: { title: string; tag: string;
         <div className="text-sm font-extrabold leading-snug text-ink">{title}</div>
         <span className={cn("shrink-0 rounded-pill px-2.5 py-1 text-[11px] font-extrabold", tagClass)}>{tag}</span>
       </div>
-      <p className="mt-2.5 text-[13px] leading-relaxed text-muted">{body}</p>
+      {body && <p className="mt-2.5 text-[13px] leading-relaxed text-muted">{body}</p>}
     </div>
   );
 }

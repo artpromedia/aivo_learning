@@ -1,8 +1,8 @@
 import { FastifyInstance } from "fastify";
 import crypto from "node:crypto";
 import { eq, and, desc } from "drizzle-orm";
-import { iepGoals, brainStates, learnerTherapists, lessonSessions, learnerMilestones, learners, learnerStreaks, parentAssessments, learnerCaregivers, users } from "@aivo/db";
-import { authenticateRequest, verifyParentOwnership } from "../auth.js";
+import { iepGoals, brainStates, learnerTherapists, lessonSessions, learnerMilestones, learners, learnerStreaks, parentAssessments, learnerCaregivers, users, webCalendarEvents } from "@aivo/db";
+import { authenticateRequest, verifyLearnerAccess, verifyParentOwnership } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import {
   getLearnersByLearnerIdReportsSchema,
@@ -126,12 +126,22 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     };
   });
 
-  // Calendar — the learner's sessions as calendar events (Session + colour).
+  // Calendar — the learner's sessions as calendar events (Session + colour),
+  // MERGED with the caller's parent-created events (POST /api/family/calendar
+  // persists those into web_calendar_events, owner-scoped) so created events
+  // come back on reload instead of disappearing.
+  const CALENDAR_KIND_COLOR: Record<string, string> = {
+    ai_lesson: "#7C3AED", therapy: "#C2410C", meeting: "#0EA5E9", assessment: "#D97706",
+  };
   app.get("/api/family/learners/:learnerId/calendar", { schema: getLearnersByLearnerIdCalendarSchema }, async (request, reply) => {
-    const learnerId = await authLearner(request, reply);
-    if (!learnerId) return;
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const { learnerId } = request.params as { learnerId: string };
+    if (!(await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId)) && claims.role !== "PLATFORM_ADMIN") {
+      return reply.code(403).send({ error: "Access denied" });
+    }
     const rows = await db.select().from(lessonSessions).where(eq(lessonSessions.learnerId, learnerId)).orderBy(desc(lessonSessions.startedAt)).limit(20);
-    return rows.map((r) => {
+    const sessionEvents = rows.map((r) => {
       const started = r.startedAt instanceof Date ? r.startedAt : new Date(r.startedAt as unknown as string);
       const ended = r.completedAt instanceof Date ? r.completedAt : new Date(started.getTime() + 30 * 60_000);
       return {
@@ -140,6 +150,27 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
         focus: SUBJECT_NORM[r.subject] ?? r.subject.toLowerCase(), color: "#6366f1",
       };
     });
+    // Parent-created events: rows this caller owns (teacher_user_id holds the
+    // owning user id; see family-calendar-tutors.ts). `data` is {title,date,kind};
+    // the 09:00–10:00 UTC window mirrors the web client's optimistic append.
+    const created = await db
+      .select()
+      .from(webCalendarEvents)
+      .where(and(eq(webCalendarEvents.tenantId, claims.tenantId), eq(webCalendarEvents.teacherUserId, claims.sub)));
+    const createdEvents = created.flatMap((row) => {
+      const data = (row.data ?? {}) as { title?: string; date?: string; kind?: string };
+      if (!data.title || typeof data.date !== "string") return [];
+      const day = data.date.slice(0, 10);
+      const starts = new Date(`${day}T09:00:00Z`);
+      if (Number.isNaN(starts.getTime())) return [];
+      const kind = data.kind && CALENDAR_KIND_COLOR[data.kind] ? data.kind : "meeting";
+      return [{
+        id: row.id, learnerId, title: data.title, kind,
+        startsAt: starts.toISOString(), endsAt: new Date(`${day}T10:00:00Z`).toISOString(),
+        color: CALENDAR_KIND_COLOR[kind],
+      }];
+    });
+    return [...sessionEvents, ...createdEvents];
   });
 
   // Parent intake questionnaire (getOrCreateParentAssessment) — backed by parent_assessments.responses.

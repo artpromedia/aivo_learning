@@ -23,10 +23,16 @@ const KIND_COLOR: Record<Session["kind"], string> = {
   assessment: "#D97706",
 };
 const FILTER_KINDS: Session["kind"][] = ["ai_lesson", "therapy", "meeting", "assessment"];
+const VIEW_MODES = ["month", "week", "agenda"] as const;
+type ViewMode = (typeof VIEW_MODES)[number];
 
 function ymd(iso: string) {
   const d = new Date(iso);
   return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate() };
+}
+
+function startOfWeekUtc(d: Date) {
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - d.getUTCDay()));
 }
 
 export function CalendarView() {
@@ -55,6 +61,24 @@ export function CalendarView() {
     () => [...(events.data ?? []), ...addedEvents],
     [events.data, addedEvents],
   );
+
+  // Real event-type filters — unchecked kinds are hidden from every rendered
+  // event list (month/week/agenda views + the upcoming rail).
+  const [hiddenKinds, setHiddenKinds] = React.useState<Set<Session["kind"]>>(new Set());
+  const toggleKind = (k: Session["kind"]) =>
+    setHiddenKinds((prev) => {
+      const next = new Set(prev);
+      if (next.has(k)) next.delete(k);
+      else next.add(k);
+      return next;
+    });
+  const visibleEvents = React.useMemo(
+    () => allEvents.filter((e) => !hiddenKinds.has(e.kind)),
+    [allEvents, hiddenKinds],
+  );
+
+  const [viewMode, setViewMode] = React.useState<ViewMode>("month");
+  const [weekStart, setWeekStart] = React.useState<Date>(() => startOfWeekUtc(new Date()));
 
   const [addOpen, setAddOpen] = React.useState(false);
   const [newTitle, setNewTitle] = React.useState("");
@@ -112,18 +136,44 @@ export function CalendarView() {
   while (cells.length % 7 !== 0) cells.push(null);
 
   const eventsByDay = (day: number) =>
-    allEvents.filter((e) => {
+    visibleEvents.filter((e) => {
       const d = ymd(e.startsAt);
       return d.y === view.y && d.m === view.m && d.d === day;
     });
 
+  // Week view: seven UTC days from the current week anchor.
+  const weekDays = Array.from({ length: 7 }, (_, i) => new Date(weekStart.getTime() + i * 86_400_000));
+  const weekLabel = `${monthDayShort(weekDays[0].toISOString())} – ${monthDayShort(weekDays[6].toISOString())}`;
+
+  // Agenda view: the cursor month's events as a flat chronological list.
+  const agendaEvents = React.useMemo(
+    () =>
+      visibleEvents
+        .filter((e) => {
+          const d = ymd(e.startsAt);
+          return d.y === view.y && d.m === view.m;
+        })
+        .sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt)),
+    [visibleEvents, view.y, view.m],
+  );
+
   const today = ymd(new Date().toISOString());
   const move = (delta: number) => {
+    if (viewMode === "week") {
+      setWeekStart((w) => new Date(w.getTime() + delta * 7 * 86_400_000));
+      return;
+    }
     const d = new Date(Date.UTC(view.y, view.m + delta, 1));
     setCursor({ y: d.getUTCFullYear(), m: d.getUTCMonth() });
   };
+  const goToday = () => {
+    setCursor({ y: today.y, m: today.m });
+    setWeekStart(startOfWeekUtc(new Date()));
+  };
 
-  const upcoming = [...(sessions.data ?? [])].sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt));
+  const upcoming = [...(sessions.data ?? [])]
+    .filter((s) => !hiddenKinds.has(s.kind))
+    .sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt));
   const focus = upcoming[0];
 
   return (
@@ -177,55 +227,133 @@ export function CalendarView() {
             <>
               <div className="mb-3.5 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <button type="button" onClick={() => move(-1)} aria-label="Previous month" className="grid size-8 place-items-center rounded-[9px] border border-default bg-card text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <button type="button" onClick={() => move(-1)} aria-label={viewMode === "week" ? "Previous week" : "Previous month"} className="grid size-8 place-items-center rounded-[9px] border border-default bg-card text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                     <ChevronLeft className="size-4" aria-hidden />
                   </button>
-                  <span className="font-heading text-[18px] font-bold text-ink">{monthLabel}</span>
-                  <button type="button" onClick={() => move(1)} aria-label="Next month" className="grid size-8 place-items-center rounded-[9px] border border-default bg-card text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <span className="font-heading text-[18px] font-bold text-ink">{viewMode === "week" ? weekLabel : monthLabel}</span>
+                  <button type="button" onClick={() => move(1)} aria-label={viewMode === "week" ? "Next week" : "Next month"} className="grid size-8 place-items-center rounded-[9px] border border-default bg-card text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                     <ChevronRight className="size-4" aria-hidden />
                   </button>
-                  <button type="button" onClick={() => setCursor({ y: today.y, m: today.m })} className="ml-1.5 rounded-[9px] border border-default bg-card px-3 py-1.5 text-[12.5px] font-bold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <button type="button" onClick={goToday} className="ml-1.5 rounded-[9px] border border-default bg-card px-3 py-1.5 text-[12.5px] font-bold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                     {t("today")}
                   </button>
                 </div>
                 <div className="hidden rounded-[10px] bg-primary/10 p-[3px] sm:flex">
-                  <span className="rounded-lg bg-primary px-3.5 py-1.5 text-[12.5px] font-extrabold text-white">{t("views.month")}</span>
-                  <span className="px-3.5 py-1.5 text-[12.5px] font-bold text-primary">{t("views.week")}</span>
-                  <span className="px-3.5 py-1.5 text-[12.5px] font-bold text-primary">{t("views.agenda")}</span>
+                  {VIEW_MODES.map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      onClick={() => setViewMode(v)}
+                      aria-pressed={viewMode === v}
+                      className={cn(
+                        "rounded-lg px-3.5 py-1.5 text-[12.5px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                        viewMode === v ? "bg-primary font-extrabold text-white" : "font-bold text-primary hover:bg-primary/20",
+                      )}
+                    >
+                      {t(`views.${v}`)}
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              <div className="mb-1.5 grid grid-cols-7 gap-1.5">
-                {weekdays.map((w) => (
-                  <div key={w} className="py-1 text-center text-[11px] font-extrabold text-muted-faint">{w}</div>
-                ))}
-              </div>
-              <div className="grid grid-cols-7 gap-1.5">
-                {cells.map((day, i) => {
-                  const isToday = day != null && view.y === today.y && view.m === today.m && day === today.d;
-                  return (
-                    <div
-                      key={i}
-                      className={cn(
-                        "min-h-[78px] rounded-[10px] border p-1.5",
-                        day == null ? "border-transparent" : "border-subtle bg-surface/40",
-                        isToday && "border-primary bg-primary/5",
-                      )}
-                    >
-                      {day != null && (
-                        <>
-                          <div className={cn("mb-1 text-[11px] font-bold", isToday ? "text-primary" : "text-muted-strong")}>{day}</div>
+              {viewMode === "month" && (
+                <>
+                  <div className="mb-1.5 grid grid-cols-7 gap-1.5">
+                    {weekdays.map((w) => (
+                      <div key={w} className="py-1 text-center text-[11px] font-extrabold text-muted-faint">{w}</div>
+                    ))}
+                  </div>
+                  <div className="grid grid-cols-7 gap-1.5">
+                    {cells.map((day, i) => {
+                      const isToday = day != null && view.y === today.y && view.m === today.m && day === today.d;
+                      return (
+                        <div
+                          key={i}
+                          className={cn(
+                            "min-h-[78px] rounded-[10px] border p-1.5",
+                            day == null ? "border-transparent" : "border-subtle bg-surface/40",
+                            isToday && "border-primary bg-primary/5",
+                          )}
+                        >
+                          {day != null && (
+                            <>
+                              <div className={cn("mb-1 text-[11px] font-bold", isToday ? "text-primary" : "text-muted-strong")}>{day}</div>
+                              <div className="flex flex-col gap-1">
+                                {eventsByDay(day).map((e) => (
+                                  <EventChip key={e.id} event={e} />
+                                ))}
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+
+              {viewMode === "week" && (
+                <>
+                  <div className="mb-1.5 grid grid-cols-7 gap-1.5">
+                    {weekDays.map((d) => (
+                      <div key={d.toISOString()} className="py-1 text-center text-[11px] font-extrabold text-muted-faint">
+                        {weekdays[d.getUTCDay()]} {d.getUTCDate()}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="grid grid-cols-7 gap-1.5">
+                    {weekDays.map((d) => {
+                      const isToday = d.getUTCFullYear() === today.y && d.getUTCMonth() === today.m && d.getUTCDate() === today.d;
+                      const dayEvents = visibleEvents.filter((e) => {
+                        const x = ymd(e.startsAt);
+                        return x.y === d.getUTCFullYear() && x.m === d.getUTCMonth() && x.d === d.getUTCDate();
+                      });
+                      return (
+                        <div
+                          key={d.toISOString()}
+                          className={cn(
+                            "min-h-[220px] rounded-[10px] border border-subtle bg-surface/40 p-1.5",
+                            isToday && "border-primary bg-primary/5",
+                          )}
+                        >
                           <div className="flex flex-col gap-1">
-                            {eventsByDay(day).map((e) => (
+                            {dayEvents.map((e) => (
                               <EventChip key={e.id} event={e} />
                             ))}
                           </div>
-                        </>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+
+              {viewMode === "agenda" && (
+                agendaEvents.length === 0 ? (
+                  <EmptyState title={t("empty")} body={t("emptyBody", { learner: name })} variant="compact" />
+                ) : (
+                  <div className="flex flex-col gap-2.5">
+                    {agendaEvents.map((e) => (
+                      <div key={e.id} className="flex gap-2.5 rounded-[10px] border border-subtle bg-surface/40 px-3 py-2.5">
+                        <div className="shrink-0 text-center">
+                          <div className="text-[10px] font-extrabold text-muted-faint">{weekdayShort(e.startsAt)}</div>
+                          <div className="text-[15px] font-extrabold text-ink">{dayOfMonth(e.startsAt)}</div>
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="text-xs text-muted">{formatTimeRange(e.startsAt, e.endsAt)}</div>
+                          <div className="text-[13px] font-bold text-ink">{e.title}</div>
+                          <span
+                            className="mt-0.5 inline-block rounded-pill px-2 py-0.5 text-[10px] font-extrabold"
+                            style={{ background: `color-mix(in srgb, ${e.color} 12%, white)`, color: e.color }}
+                          >
+                            {t(`tag.${e.kind}`)}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )
+              )}
             </>
           )}
         </div>
@@ -268,14 +396,26 @@ export function CalendarView() {
           <div className="rounded-[18px] border border-default bg-card p-[18px] shadow-card">
             <div className="mb-3 font-heading text-[15px] font-bold text-ink">{t("filtersTitle")}</div>
             <div className="flex flex-col gap-2.5">
-              {FILTER_KINDS.map((k) => (
-                <label key={k} className="flex cursor-pointer items-center gap-2.5 text-[13px] font-bold text-muted-strong">
-                  <span className="grid size-[18px] place-items-center rounded-[5px]" style={{ background: KIND_COLOR[k] }}>
-                    <Check className="size-3 text-white" strokeWidth={3.2} aria-hidden />
-                  </span>
-                  {t(`filters.${k}`)}
-                </label>
-              ))}
+              {FILTER_KINDS.map((k) => {
+                const checked = !hiddenKinds.has(k);
+                return (
+                  <label key={k} className="flex cursor-pointer items-center gap-2.5 text-[13px] font-bold text-muted-strong">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleKind(k)}
+                      className="peer sr-only"
+                    />
+                    <span
+                      className="grid size-[18px] place-items-center rounded-[5px] peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-1"
+                      style={checked ? { background: KIND_COLOR[k] } : { background: "transparent", border: `2px solid ${KIND_COLOR[k]}` }}
+                    >
+                      {checked && <Check className="size-3 text-white" strokeWidth={3.2} aria-hidden />}
+                    </span>
+                    {t(`filters.${k}`)}
+                  </label>
+                );
+              })}
             </div>
           </div>
 
@@ -286,9 +426,6 @@ export function CalendarView() {
               </div>
               <div className="mt-2 text-[13.5px] font-extrabold text-ink">{focus.title}</div>
               <div className="text-xs text-muted">{focus.focus ?? t("tag." + focus.kind)}</div>
-              <p className="mt-2 text-[12.5px] leading-relaxed text-muted">
-                <b>{t("goalLabel")}</b> {t("dailyFocusGoal")}
-              </p>
             </div>
           )}
         </div>

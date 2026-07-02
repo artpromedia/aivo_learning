@@ -21,6 +21,7 @@
     "appName": "AIVO Learning",
     "tagline": "Apprentissage adaptatif par IA pour chaque enfant",
     "aLearner": "votre élève",
+    "theParent": "le parent",
     "actions": {
       "save": "Enregistrer",
       "cancel": "Annuler",
@@ -1138,7 +1139,8 @@
         "on": "Activé",
         "pattern": "Schéma",
         "persona": "Persona de tuteur recommandé : {persona}",
-        "personaBody": "{name} réagit le mieux aux encouragements et à un rythme doux avec des réussites fréquentes. Généré à partir de votre évaluation et de l’IEP partagé.",
+        "personaBody": "Construit à partir de l’évaluation de {name}, du PEI partagé et des preuves de sessions réelles — vérifiez le profil ci-dessous et ajustez ce qui ne correspond pas.",
+        "adjustPlaceholder": "Dites-nous quoi ajuster pour {name} — rythme, soutiens, motivations…",
         "reading": "Lecture",
         "regenBody": "Cela reconstruit le modèle à partir de votre dernière évaluation et de l’IEP. Le clone repasse en examen avant d’être appliqué.",
         "regenerate": "Régénérer",
@@ -1482,7 +1484,14 @@
       "trustTitle": "Des rapports dignes de confiance",
       "view": "Voir",
       "noMatches": "Aucun rapport ne correspond à vos filtres",
-      "noMatchesBody": "Essayez un autre type de rapport, une autre plage de dates ou un autre terme de recherche."
+      "noMatchesBody": "Essayez un autre type de rapport, une autre plage de dates ou un autre terme de recherche.",
+      "plainEmpty": "Pas encore de leçons — quand {learner} commencera à apprendre, des résumés en langage simple apparaîtront ici.",
+      "plainCompletedTitle": "{learner} a terminé « {title} ».",
+      "plainInProgressTitle": "{learner} travaille sur « {title} ».",
+      "plainReadyTitle": "« {title} » est prête pour {learner}.",
+      "plainCompletedBody": "Terminée le {date}.",
+      "plainInProgressBody": "Commencée le {date} — pas encore terminée.",
+      "plainReadyBody": "Pas encore commencée."
     },
     "resources": {
       "categories": {
@@ -1809,7 +1818,8 @@
         "viewInvoices": "Voir les factures",
         "whatYouLose": "Ce que vous perdrez :",
         "whatYouLoseBody": "les leçons IA personnalisées, le suivi des progrès IEP, la collaboration avec l’équipe de soutien et l’historique d’apprentissage de {learner} une fois la période terminée.",
-        "yearly": "Annuel · économisez 20 %"
+        "yearly": "Annuel · économisez 20 %",
+        "noInvoices": "Aucune facture pour l’instant."
       },
       "notifPrefs": {
         "desc": "Choisissez comment vous souhaitez être informé de chaque type de mise à jour.",
@@ -1865,7 +1875,9 @@
         "thisDevice": "Cet appareil",
         "twoFactorDesc": "Ajoute un code à la connexion pour plus de sécurité.",
         "twoFactorOn": "Activée",
-        "twoFactorTitle": "Authentification à deux facteurs"
+        "twoFactorTitle": "Authentification à deux facteurs",
+        "sessionLabel": "Session connectée",
+        "noSessions": "Aucune session active à afficher."
       },
       "subtitle": "Gérez votre compte, vos préférences et l’expérience d’apprentissage de {learner}.",
       "tabs": {
@@ -2061,12 +2073,24 @@
         "activeIeps": "IEP actifs",
         "avgMastery": "Maîtrise moy.",
         "reviewsDue": "Révisions à venir",
-        "students": "Élèves"
+        "students": "Élèves",
+        "onIep": "Avec PEI",
+        "activeToday": "Actifs aujourd’hui"
       },
       "messageFamily": "Envoyer un message à une famille",
       "quickActions": "Actions rapides",
       "subtitle": "Voici un aperçu de votre classe.",
-      "uploadSyllabus": "Importer un programme"
+      "uploadSyllabus": "Importer un programme",
+      "flags": {
+        "not_started": {
+          "tag": "Pas commencé",
+          "note": "Aucune leçon pour l’instant"
+        },
+        "low_mastery": {
+          "tag": "Soutien",
+          "note": "Maîtrise inférieure à 40 %"
+        }
+      }
     },
     "iep": {
       "accom": {
@@ -2106,7 +2130,10 @@
       "send": "Envoyer l'invitation",
       "sent": "Invitation envoyée à {email}.",
       "subtitle": "Envoyez à une famille une invitation à suivre l'apprentissage de son enfant.",
-      "title": "Inviter un parent"
+      "title": "Inviter un parent",
+      "parentName": "Nom du parent",
+      "parentNamePlaceholder": "Nom complet (facultatif)",
+      "noStudents": "Aucun élève dans votre liste — ajoutez ou inscrivez d’abord un élève."
     },
     "reports": {
       "empty": "Aucun rapport pour l'instant",
@@ -2115,7 +2142,11 @@
         "avgActiveDays": "Jours actifs moy.",
         "classMastery": "Maîtrise de la classe",
         "iepOnTrack": "Objectifs d'IEP sur la bonne voie",
-        "lessons30d": "Leçons (30 j)"
+        "lessons30d": "Leçons (30 j)",
+        "reports": "Rapports",
+        "studentsCovered": "Élèves couverts",
+        "avgMastery": "Maîtrise moy.",
+        "onIep": "Avec PEI"
       },
       "reportDesc": {
         "assessment": "Synthèse trimestrielle de l'atteinte des objectifs.",
@@ -8029,7 +8060,8 @@
       "saved": "Préférences de notification enregistrées.",
       "saving": "Enregistrement…",
       "subtitle": "Nouvelles de l’équipe de soin de {learner} et préférences de notification.",
-      "title": "Notifications"
+      "title": "Notifications",
+      "managedByParent": "Demandez au parent qui vous a invité si vous souhaitez modifier ces réglages."
     },
     "progress": {
       "empty": "Aucune progression à afficher pour le moment",
@@ -8105,10 +8137,17 @@
       "relationship": "Lien de parenté",
       "relationshipValue": "Grand-parent",
       "subtitle": "Votre profil d'aidant et ce que vous pouvez voir.",
-      "title": "Paramètres"
+      "title": "Paramètres",
+      "emailLabel": "E-mail",
+      "notConfigured": "Non configuré",
+      "relationshipManaged": "Géré par la collaboration familiale",
+      "caringForManaged": "Les élèves assignés proviennent de l’accès de l’équipe d’accompagnement"
     },
     "trustedCaregiver": "Aidant de confiance",
-    "viewing": "Consultation de {learner}"
+    "viewing": "Consultation de {learner}",
+    "messages": {
+      "subtitle": "Restez en contact avec l’équipe d’accompagnement."
+    }
   },
   "content": {
     "back": "Administration de la plateforme",
@@ -8673,7 +8712,11 @@
         "clients": "Clients",
         "district": "Financés par la circonscription",
         "private": "Privés (parent)",
-        "sessionsToday": "Séances aujourd'hui"
+        "sessionsToday": "Séances aujourd'hui",
+        "caseload": "Dossiers",
+        "activeGoals": "Objectifs actifs",
+        "sessions30d": "Séances (30 j)",
+        "avgMastery": "Maîtrise moy."
       },
       "logNote": "Consigner une note de séance",
       "messageFamily": "Envoyer un message à une famille",
@@ -8691,7 +8734,10 @@
       "messages": "Messages",
       "reports": "Rapports",
       "sessions": "Séances",
-      "settings": "Paramètres"
+      "settings": "Paramètres",
+      "caseload": "Dossiers",
+      "notes": "Notes",
+      "access": "Accès"
     },
     "provisioning": {
       "district": "Circonscription",
@@ -8755,6 +8801,22 @@
       "twoWaysDistrict": "Circonscription : l'école vous assigne à un apprenant — aucune facturation de votre côté.",
       "twoWaysParent": "Parent : une famille vous invite directement — vous la facturez à titre privé.",
       "twoWaysTitle": "Deux façons d'être mis en place"
+    },
+    "notes": {
+      "title": "Notes de thérapie",
+      "forLearner": "Pour l’élève {learner}",
+      "selectLearner": "Sélectionnez d’abord un élève.",
+      "lockedTitle": "Les notes ne font pas partie de votre autorisation actuelle",
+      "lockedBody": "La rédaction de notes de thérapie est une capacité sensible (clinique). Demandez au parent qui vous a invité ou à votre administrateur de district de l’accorder.",
+      "noteLabel": "Note",
+      "placeholder": "Observations de séance, notes de progrès, recommandations…",
+      "save": "Enregistrer la note",
+      "saving": "Enregistrement…",
+      "saved": "Enregistré.",
+      "saveFailed": "Impossible d’enregistrer la note."
+    },
+    "messages": {
+      "subtitle": "Restez en contact avec les équipes de vos clients."
     }
   },
   "trust": {
