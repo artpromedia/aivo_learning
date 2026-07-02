@@ -38,7 +38,25 @@ function Cta({ label, onPress, disabled }: { label: string; onPress: () => void;
 }
 
 /**
- * A4 · MFA — real 6-digit code entry for a pending identity-svc challenge.
+ * identity-svc canonicalizes recovery codes by uppercasing and stripping
+ * everything non-alphanumeric ("abcd-efgh-jklm" → "ABCDEFGHJKLM") and only
+ * redeems codes whose canonical form is exactly 12 characters. Mirror that
+ * here so the Verify button enables exactly when the server could accept.
+ */
+const RECOVERY_CANONICAL_LENGTH = 12;
+/** Display format is XXXX-XXXX-XXXX — 12 chars plus two dashes. */
+const RECOVERY_INPUT_MAX_LENGTH = 14;
+const canonicalRecoveryCode = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+/**
+ * A4 · MFA — code entry for a pending identity-svc challenge.
+ * Two modes, both submitting through the SAME `onVerify(code)` because
+ * identity-svc verify-mfa accepts email OTPs, TOTP codes, and recovery codes
+ * in one endpoint:
+ *   - "otp": the 6-digit email/TOTP cell view (default for email/totp).
+ *   - "recovery": a single free-form input for XXXX-XXXX-XXXX recovery codes
+ *     (default for webauthn — the mobile app has no passkey support, so a
+ *     recovery code is the honest way through that challenge).
  * `onVerify(code)` resolves null on success (the app context flips to the
  * signed-in state and this screen unmounts) or an error message to show.
  * `onResend` is only passed for email-OTP challenges — TOTP codes come from
@@ -50,14 +68,22 @@ export function MfaVerify({ method, onVerify, onResend, onBack }: {
   onResend?: () => Promise<string | null>;
   onBack: () => void;
 }) {
+  const [mode, setMode] = React.useState<"otp" | "recovery">(method === "webauthn" ? "recovery" : "otp");
   const [code, setCode] = React.useState("");
+  const [recovery, setRecovery] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [notice, setNotice] = React.useState<string | null>(null);
   const inputRef = React.useRef<TextInput>(null);
 
+  const recoveryReady = canonicalRecoveryCode(recovery).length === RECOVERY_CANONICAL_LENGTH;
+  const ready = mode === "recovery" ? recoveryReady : code.length === 6;
+
   const submit = React.useCallback(async (candidate: string) => {
-    if (busy || candidate.length < 6) return;
+    const valid = mode === "recovery"
+      ? canonicalRecoveryCode(candidate).length === RECOVERY_CANONICAL_LENGTH
+      : candidate.length === 6;
+    if (busy || !valid) return;
     setBusy(true);
     setError(null);
     setNotice(null);
@@ -66,11 +92,14 @@ export function MfaVerify({ method, onVerify, onResend, onBack }: {
     if (message !== null) {
       setError(message);
       setCode("");
+      setRecovery("");
       setBusy(false);
       inputRef.current?.focus();
     }
-  }, [busy, onVerify]);
+  }, [busy, mode, onVerify]);
 
+  // 6-digit path only: recovery codes are alphanumeric, so the numeric filter
+  // must never touch the recovery input.
   const set = (v: string) => {
     const digits = v.replace(/[^0-9]/g, "").slice(0, 6);
     setCode(digits);
@@ -86,29 +115,68 @@ export function MfaVerify({ method, onVerify, onResend, onBack }: {
     else setError(message);
   };
 
+  const toggleMode = () => {
+    if (busy) return;
+    setMode((m) => (m === "recovery" ? "otp" : "recovery"));
+    setCode("");
+    setRecovery("");
+    setError(null);
+    setNotice(null);
+  };
+
   const sub =
-    method === "totp"
-      ? "Enter the 6-digit code from your authenticator app."
-      : method === "webauthn"
-        ? "Enter a 6-digit backup code for your account."
-        : "Enter the 6-digit code we emailed to you.";
+    mode === "recovery"
+      ? method === "webauthn"
+        ? "Passkeys aren't supported in the mobile app yet — enter one of your recovery codes instead. Each code works once."
+        : "Enter one of your 12-character recovery codes (like ABCD-EFGH-JKLM). Each code works once."
+      : method === "email"
+        ? "Enter the 6-digit code we emailed to you."
+        : "Enter the 6-digit code from your authenticator app.";
 
   return (
     <AuthCard title="Verify it's you" sub={sub} onBack={onBack}>
-      <Pressable onPress={() => inputRef.current?.focus()} style={s.codeRow} accessibilityLabel="Enter 6-digit code">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <View key={i} style={[s.codeCell, (code.length === i) && s.codeCellActive]}>
-            <Text style={s.codeText}>{code[i] ?? ""}</Text>
-          </View>
-        ))}
-      </Pressable>
-      <TextInput ref={inputRef} value={code} onChangeText={set} keyboardType="number-pad" maxLength={6}
-        autoFocus editable={!busy} autoComplete="one-time-code" textContentType="oneTimeCode"
-        style={s.hiddenInput} accessibilityLabel="Verification code" />
+      {mode === "recovery" ? (
+        <TextInput
+          ref={inputRef}
+          value={recovery}
+          onChangeText={setRecovery}
+          placeholder="XXXX-XXXX-XXXX"
+          placeholderTextColor={C.slateMutedLight}
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="off"
+          autoFocus
+          editable={!busy}
+          maxLength={RECOVERY_INPUT_MAX_LENGTH}
+          onSubmitEditing={() => void submit(recovery.trim())}
+          style={s.recoveryInput}
+          accessibilityLabel="Recovery code"
+        />
+      ) : (
+        <>
+          <Pressable onPress={() => inputRef.current?.focus()} style={s.codeRow} accessibilityLabel="Enter 6-digit code">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <View key={i} style={[s.codeCell, (code.length === i) && s.codeCellActive]}>
+                <Text style={s.codeText}>{code[i] ?? ""}</Text>
+              </View>
+            ))}
+          </Pressable>
+          <TextInput ref={inputRef} value={code} onChangeText={set} keyboardType="number-pad" maxLength={6}
+            autoFocus editable={!busy} autoComplete="one-time-code" textContentType="oneTimeCode"
+            style={s.hiddenInput} accessibilityLabel="Verification code" />
+        </>
+      )}
       {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite">{error}</Text> : null}
       {notice ? <Text style={s.mfaNotice} accessibilityLiveRegion="polite">{notice}</Text> : null}
-      <Cta label={busy ? "Verifying…" : "Verify"} onPress={() => void submit(code)} disabled={busy || code.length < 6} />
-      {onResend ? (
+      <Cta label={busy ? "Verifying…" : "Verify"}
+        onPress={() => void submit(mode === "recovery" ? recovery.trim() : code)}
+        disabled={busy || !ready} />
+      <Pressable style={s.linkRow} hitSlop={8} onPress={toggleMode} disabled={busy} accessibilityRole="button">
+        <Text style={s.linkText}>
+          <Text style={s.linkAccent}>{mode === "recovery" ? "Use a verification code instead" : "Use a recovery code instead"}</Text>
+        </Text>
+      </Pressable>
+      {onResend && mode === "otp" ? (
         <Pressable style={s.linkRow} hitSlop={8} onPress={() => void resend()} disabled={busy}>
           <Text style={s.linkText}>Didn't get a code? <Text style={s.linkAccent}>Resend</Text></Text>
         </Pressable>
@@ -182,6 +250,13 @@ const s = StyleSheet.create({
   codeCellActive: { borderColor: C.primary, backgroundColor: "#fff" },
   codeText: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.slateInk },
   hiddenInput: { position: "absolute", width: 1, height: 1, opacity: 0 },
+  // Recovery-code entry: one visible field styled like the code cells (same
+  // border/surface/heading font) with letterspacing for the XXXX-XXXX-XXXX shape.
+  recoveryInput: {
+    height: 56, borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: C.slateBorder,
+    backgroundColor: C.slateSurface, textAlign: "center", fontFamily: FONT.heading,
+    fontWeight: "700", fontSize: 18, letterSpacing: 2, color: C.slateInk, marginBottom: 6,
+  },
   cta: { borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 18 },
   ctaGrad: { height: 52, alignItems: "center", justifyContent: "center" },
   ctaText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
