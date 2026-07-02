@@ -14,6 +14,12 @@ const Body = z.object({
     strokes: z.number().int().min(0).max(10_000).optional(),
     vertices: z.number().int().min(0).max(100).optional(),
     area: z.number().optional(),
+    // Interactive geometry capture (additive — legacy vertices/area still accepted): the real
+    // constructed polygon in canvas px plus its live measurements, persisted as submitted.
+    points: z.array(z.object({ x: z.number().min(-10_000).max(10_000), y: z.number().min(-10_000).max(10_000) })).max(100).optional(),
+    areaPx2: z.number().min(0).optional(),
+    perimeterPx: z.number().min(0).optional(),
+    angles: z.array(z.number().min(0).max(360)).max(100).optional(),
     tickLabel: z.string().max(20).optional(),
     expr: z.string().max(200).optional(),
     chars: z.number().int().min(0).max(100_000).optional(),

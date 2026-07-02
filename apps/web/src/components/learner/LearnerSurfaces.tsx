@@ -12,6 +12,7 @@ import { Undo2, Check } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import type { LearnerSurfacesData, WorkSurfaceKind } from "@/lib/contracts/types";
+import { clamp, interiorAngles, polygonArea, polygonPerimeter, snapTo, type Pt } from "@/lib/geometry";
 import { cn } from "@/lib/cn";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -61,7 +62,7 @@ export function LearnerSurfaces({ learnerId }: { learnerId: string }) {
       <p aria-live="polite" className="sr-only">{live}</p>
 
       {tab === "ink" && <InkSurface onDone={(strokes) => capture("ink", { strokes })} />}
-      {tab === "geometry" && <GeometrySurface onMeasure={(m) => setLive(m)} onDone={() => capture("geometry", { vertices: 3, area: 14 })} />}
+      {tab === "geometry" && <GeometrySurface onMeasure={(m) => setLive(m)} onDone={(work) => capture("geometry", work)} />}
       {tab === "math" && <MathSurface ticks={data.ticks} onSelect={(tickLabel) => capture("math", { tickLabel })} onCheck={(expr) => capture("math", { expr })} />}
       {tab === "scratchpad" && <ScratchpadSurface onKeep={(chars) => capture("scratchpad", { chars })} />}
 
@@ -110,30 +111,236 @@ function InkSurface({ onDone }: { onDone: (strokes: number) => void }) {
   );
 }
 
-function GeometrySurface({ onMeasure, onDone }: { onMeasure: (m: string) => void; onDone: () => void }) {
+const GEO_W = 600; // canvas viewBox width (px)
+const GEO_H = 320; // canvas viewBox height (px)
+const GEO_GRID = 24; // snap grid pitch (px) — 1 "unit" for the kid-friendly readout
+const GEO_MAX = 8; // max vertices
+const GEO_MIN = 3; // min vertices (always a real polygon)
+const GEO_MARGIN = 12; // keep vertices inside the canvas
+const GEO_START: Pt[] = [{ x: 144, y: 240 }, { x: 360, y: 240 }, { x: 264, y: 96 }]; // on-grid triangle
+
+/** What Done submits — the REAL constructed polygon (px coords) + its measurements. */
+type GeometryWork = { vertices: number; points: Pt[]; areaPx2: number; perimeterPx: number; angles: number[] };
+
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
+/** Polyline approximating the interior-angle arc at vertex `i`, plus a label anchor. */
+function angleGlyph(points: Pt[], i: number, angleDeg: number, radius = 30) {
+  const n = points.length;
+  const p = points[i];
+  const prev = points[(i - 1 + n) % n];
+  const next = points[(i + 1) % n];
+  const start = Math.atan2(next.y - p.y, next.x - p.x); // outgoing edge direction
+  const theta = (angleDeg * Math.PI) / 180;
+  let delta = Math.atan2(prev.y - p.y, prev.x - p.x) - start; // rotation to the incoming edge
+  delta = ((delta % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  const sweep = Math.abs(delta - theta) < 1e-6 ? delta : delta - 2 * Math.PI; // interior side, |sweep| ≈ θ
+  const segs = 24;
+  const d = Array.from({ length: segs + 1 }, (_, k) => {
+    const a = start + (sweep * k) / segs;
+    return `${k === 0 ? "M" : "L"} ${round1(p.x + radius * Math.cos(a))} ${round1(p.y + radius * Math.sin(a))}`;
+  }).join(" ");
+  const mid = start + sweep / 2;
+  const label = {
+    x: clamp(p.x + (radius + 22) * Math.cos(mid), 18, GEO_W - 18),
+    y: clamp(p.y + (radius + 22) * Math.sin(mid) + 5, 18, GEO_H - 10),
+  };
+  return { d, label };
+}
+
+function GeometrySurface({ onMeasure, onDone }: { onMeasure: (m: string) => void; onDone: (work: GeometryWork) => void }) {
   const t = useTranslations("learner.surfaces");
+  const [points, setPoints] = React.useState<Pt[]>(GEO_START);
+  const [mode, setMode] = React.useState<"draw" | "angle">("draw");
+  const [snap, setSnap] = React.useState(true);
+  const [selected, setSelected] = React.useState<number | null>(null);
+  const svgRef = React.useRef<SVGSVGElement | null>(null);
+  const dragIdx = React.useRef<number | null>(null);
+
+  // Rendered scale (CSS px per viewBox unit) so hit targets stay ≥24 CSS px on small screens.
+  const [scale, setScale] = React.useState(1);
+  React.useEffect(() => {
+    const el = svgRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => setScale(el.getBoundingClientRect().width / GEO_W || 1));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const hitR = Math.max(14, 13 / Math.max(scale, 0.2)); // vertex hit radius (≥28px on desktop, ≥26px scaled)
+  const removeR = Math.max(12, 12 / Math.max(scale, 0.2)); // ✕ button radius
+  const removeOff = (hitR + removeR) * 0.85; // diagonal offset keeps ✕ clear of the vertex hit circle
+
+  const areaPx2 = polygonArea(points);
+  const perimeterPx = polygonPerimeter(points);
+  const angles = interiorAngles(points);
+  // Kid-friendly readout in grid units (1 unit = one 24-px grid square side).
+  const measureLabel = `Area ${round1(areaPx2 / (GEO_GRID * GEO_GRID)).toFixed(1)} · Perimeter ${round1(perimeterPx / GEO_GRID).toFixed(1)}`;
+  const selectedAngle = selected != null && selected < points.length ? Math.round(angles[selected]) : null;
+
+  React.useEffect(() => { onMeasure(measureLabel); }, [measureLabel, onMeasure]);
+
+  const place = React.useCallback((p: Pt): Pt => ({
+    x: clamp(snap ? snapTo(p.x, GEO_GRID) : p.x, GEO_MARGIN, GEO_W - GEO_MARGIN),
+    y: clamp(snap ? snapTo(p.y, GEO_GRID) : p.y, GEO_MARGIN, GEO_H - GEO_MARGIN),
+  }), [snap]);
+
+  /** Pointer event → canvas coordinates (svg keeps the viewBox aspect via w-full h-auto). */
+  function canvasPt(e: React.PointerEvent): Pt {
+    const r = svgRef.current!.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) / r.width) * GEO_W, y: ((e.clientY - r.top) / r.height) * GEO_H };
+  }
+
+  const movePoint = (i: number, p: Pt) => setPoints((pts) => pts.map((q, j) => (j === i ? place(p) : q)));
+
+  function removePoint(i: number) {
+    if (points.length <= GEO_MIN) return;
+    setPoints((pts) => pts.filter((_, j) => j !== i));
+    setSelected(null);
+  }
+
+  /** Keyboard-accessible add: insert on the longest edge's midpoint so the shape stays sensible. */
+  function addPointOnLongestEdge() {
+    if (points.length >= GEO_MAX) return;
+    let best = 0, bestLen = -1;
+    for (let i = 0; i < points.length; i++) {
+      const a = points[i], b = points[(i + 1) % points.length];
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      if (len > bestLen) { bestLen = len; best = i; }
+    }
+    const a = points[best], b = points[(best + 1) % points.length];
+    const mid = place({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+    setPoints((pts) => [...pts.slice(0, best + 1), mid, ...pts.slice(best + 1)]);
+    setSelected(best + 1);
+  }
+
+  function vertexKeyDown(e: React.KeyboardEvent, i: number) {
+    const step = snap ? GEO_GRID : 4;
+    const deltas: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+    const d = deltas[e.key];
+    if (d) {
+      e.preventDefault();
+      movePoint(i, { x: points[i].x + d[0], y: points[i].y + d[1] });
+    } else if (e.key === "Delete" || e.key === "Backspace") {
+      e.preventDefault();
+      removePoint(i);
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      setSelected(i);
+    } else if (e.key === "Escape") {
+      setSelected(null);
+    }
+  }
+
+  const modeBtn = (pressed: boolean) => cn(
+    "rounded-[10px] px-3 py-2 text-[13px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+    pressed ? "bg-primary text-white" : "bg-primary/5 text-primary-dark");
+
   return (
     <div>
       <div className="overflow-hidden rounded-[22px] bg-card shadow-sm">
         <div className="flex flex-wrap items-center gap-2 border-b border-primary/10 p-3 px-4">
-          {[["draw", "✏️", "Draw"], ["measure", "📐", "Measure"], ["angle", "∠", "Angle"], ["snap", "🧲", "Snap"]].map(([id, icon, label]) => (
-            <button key={id} type="button" onClick={() => { if (id === "measure") onMeasure(t("geo.measured")); }}
-              className="rounded-[10px] bg-primary/5 px-3 py-2 text-[13px] font-bold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{icon} {label}</button>
-          ))}
-          <span className="ml-auto rounded-[9px] bg-primary/5 px-3 py-1.5 text-[12.5px] font-bold text-primary-dark">{t("geo.snapOn")}</span>
+          <button type="button" aria-pressed={mode === "draw"} onClick={() => setMode("draw")} className={modeBtn(mode === "draw")}>✏️ Draw</button>
+          <button type="button" aria-pressed={mode === "angle"} onClick={() => setMode("angle")} className={modeBtn(mode === "angle")}>∠ Angle</button>
+          <button type="button" aria-pressed={snap} onClick={() => setSnap((s) => !s)} className={modeBtn(snap)}>🧲 Snap</button>
+          <button type="button" onClick={addPointOnLongestEdge} disabled={points.length >= GEO_MAX}
+            className="ml-auto rounded-[10px] bg-primary/5 px-3 py-2 text-[13px] font-bold text-primary-dark disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">＋ Add point</button>
+          <span className="rounded-[9px] bg-primary/5 px-3 py-1.5 text-[12.5px] font-bold text-primary-dark">{points.length}/{GEO_MAX} points</span>
         </div>
-        <div className="relative h-[320px] [background:radial-gradient(#E2DCF0_1px,transparent_1px)] [background-color:#FBFAFE] [background-size:24px_24px]">
-          <svg viewBox="0 0 600 320" role="img" aria-label={t("geo.shapeLabel")} className="absolute inset-0 size-full">
-            <polygon points="150,240 360,240 255,90" fill="rgba(124,58,237,0.08)" stroke="#7C3AED" strokeWidth={3} />
-            {[[150, 240], [360, 240], [255, 90]].map(([cx, cy], i) => <circle key={i} cx={cx} cy={cy} r={6} fill="#7C3AED" />)}
-            <text x={250} y={262} fill="#0D9488" fontSize={15} fontWeight={700} textAnchor="middle">7 cm</text>
+        <div className="relative bg-[#FBFAFE] p-3">
+          <svg ref={svgRef} viewBox={`0 0 ${GEO_W} ${GEO_H}`} role="group"
+            aria-label={`Polygon with ${points.length} corners on a grid — in Draw mode, tap empty space to add a corner; drag corners to reshape`}
+            className="mx-auto block h-auto w-full max-w-[600px] touch-none select-none"
+            onPointerMove={(e) => { if (dragIdx.current != null) movePoint(dragIdx.current, canvasPt(e)); }}
+            onPointerUp={() => { dragIdx.current = null; }}
+            onPointerCancel={() => { dragIdx.current = null; }}>
+            <defs>
+              <pattern id="geo-grid" width={GEO_GRID} height={GEO_GRID} patternUnits="userSpaceOnUse">
+                <circle cx={0} cy={0} r={1.75} fill={snap ? "#C9BCE8" : "#E7E2F3"} />
+              </pattern>
+            </defs>
+            {/* canvas background — tap to add a point (Draw mode) or clear the selection */}
+            <rect x={0} y={0} width={GEO_W} height={GEO_H} rx={16} fill="#FFFFFF" stroke="#E7E2F3"
+              onPointerDown={(e) => {
+                if (mode === "draw" && points.length < GEO_MAX) {
+                  const idx = points.length;
+                  setPoints((pts) => [...pts, place(canvasPt(e))]);
+                  setSelected(idx);
+                  dragIdx.current = idx; // tap-then-adjust: keep dragging the new point
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                } else {
+                  setSelected(null);
+                }
+              }} />
+            <rect x={0} y={0} width={GEO_W} height={GEO_H} rx={16} fill="url(#geo-grid)" pointerEvents="none" />
+            <polygon points={points.map((p) => `${round1(p.x)},${round1(p.y)}`).join(" ")}
+              fill="rgba(124,58,237,0.08)" stroke="#7C3AED" strokeWidth={3} strokeLinejoin="round" pointerEvents="none" />
+            {mode === "angle" && selected != null && selectedAngle != null && (() => {
+              const p = points[selected];
+              const prev = points[(selected - 1 + points.length) % points.length];
+              const next = points[(selected + 1) % points.length];
+              const glyph = angleGlyph(points, selected, angles[selected]);
+              return (
+                <g pointerEvents="none">
+                  <line x1={p.x} y1={p.y} x2={prev.x} y2={prev.y} stroke="#0D9488" strokeWidth={4} strokeLinecap="round" />
+                  <line x1={p.x} y1={p.y} x2={next.x} y2={next.y} stroke="#0D9488" strokeWidth={4} strokeLinecap="round" />
+                  <path d={glyph.d} fill="none" stroke="#0D9488" strokeWidth={2.5} />
+                  <text x={glyph.label.x} y={glyph.label.y} fill="#0D9488" fontSize={15} fontWeight={700} textAnchor="middle">{selectedAngle}°</text>
+                </g>
+              );
+            })()}
+            {points.map((p, i) => (
+              <g key={i}>
+                {selected === i && <circle cx={p.x} cy={p.y} r={13} fill="none" stroke="#0D9488" strokeWidth={2} strokeDasharray="4 3" pointerEvents="none" />}
+                {/* ≥24px invisible hit target — draggable, focusable, arrow-key movable */}
+                <circle cx={p.x} cy={p.y} r={hitR} fill="transparent" role="button" tabIndex={0}
+                  aria-pressed={selected === i}
+                  aria-label={`Point ${i + 1} of ${points.length} — x ${Math.round(p.x)}, y ${Math.round(p.y)}${mode === "angle" ? `, angle ${Math.round(angles[i])} degrees` : ""}. Arrow keys move it; Delete removes it.`}
+                  className="cursor-grab focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  onFocus={() => setSelected(i)}
+                  onKeyDown={(e) => vertexKeyDown(e, i)}
+                  onDoubleClick={() => removePoint(i)}
+                  onPointerDown={(e) => {
+                    e.stopPropagation();
+                    dragIdx.current = i;
+                    setSelected(i);
+                    (e.target as Element).setPointerCapture(e.pointerId);
+                  }} />
+                <circle cx={p.x} cy={p.y} r={selected === i ? 8 : 6.5} fill={selected === i ? "#0D9488" : "#7C3AED"} stroke="#FFFFFF" strokeWidth={2} pointerEvents="none" />
+              </g>
+            ))}
+            {/* ✕ affordance — removes the selected point (touch/keyboard friendly) */}
+            {selected != null && points.length > GEO_MIN && (() => {
+              const p = points[selected];
+              const bx = clamp(p.x + removeOff, removeR + 6, GEO_W - removeR - 6);
+              const by = clamp(p.y - removeOff, removeR + 6, GEO_H - removeR - 6);
+              return (
+                <g role="button" tabIndex={0} aria-label={`Remove point ${selected + 1}`} className="cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={() => removePoint(selected)}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); removePoint(selected); } }}>
+                  <circle cx={bx} cy={by} r={removeR} fill="#FFFFFF" stroke="#EF4444" strokeWidth={2} />
+                  <path d={`M ${bx - 4} ${by - 4} L ${bx + 4} ${by + 4} M ${bx - 4} ${by + 4} L ${bx + 4} ${by - 4}`} stroke="#EF4444" strokeWidth={2.5} strokeLinecap="round" />
+                </g>
+              );
+            })()}
           </svg>
-          <div className="absolute bottom-3 left-4 rounded-[10px] bg-card px-3 py-2 text-[12.5px] font-bold text-ink shadow">{t("geo.readout")}</div>
+          <div className="absolute bottom-5 left-6 rounded-[10px] bg-card px-3 py-2 text-[12.5px] font-bold text-ink shadow">
+            <span aria-live="polite">{measureLabel}{mode === "angle" && selectedAngle != null ? ` · ∠ ${selectedAngle}°` : ""}</span>
+            {mode === "angle" && selected == null && <span className="font-semibold text-muted"> · Tap a corner to see its angle</span>}
+          </div>
         </div>
       </div>
-      <div className="mt-3 flex items-center justify-between">
+      <div className="mt-3 flex items-center justify-between gap-3">
         <p className="text-[12.5px] text-muted">{t("geo.parity")}</p>
-        <button type="button" onClick={onDone} className="rounded-[10px] bg-gradient-primary px-4 py-2 text-[13px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("done")}</button>
+        <button type="button"
+          onClick={() => onDone({
+            vertices: points.length,
+            points: points.map((p) => ({ x: round1(p.x), y: round1(p.y) })),
+            areaPx2: round1(areaPx2),
+            perimeterPx: round1(perimeterPx),
+            angles: angles.map(round1),
+          })}
+          className="rounded-[10px] bg-gradient-primary px-4 py-2 text-[13px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("done")}</button>
       </div>
     </div>
   );
