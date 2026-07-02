@@ -7,10 +7,13 @@
  * the caller's Bearer token. We keep a single source of truth: no coupon
  * business logic lives here.
  *
- *   GET    /api/admin-svc/billing/coupons          -> billing-svc list
- *   GET    /api/admin-svc/billing/coupons/:code     -> billing-svc detail
- *   POST   /api/admin-svc/billing/coupons          -> billing-svc create
- *   DELETE /api/admin-svc/billing/coupons/:code     -> billing-svc disable
+ *   GET    /api/admin-svc/billing/coupons                    -> billing-svc list
+ *   GET    /api/admin-svc/billing/coupons/analytics          -> billing-svc analytics
+ *   GET    /api/admin-svc/billing/coupons/:code              -> billing-svc detail
+ *   GET    /api/admin-svc/billing/coupons/:code/redemptions  -> billing-svc ledger
+ *   POST   /api/admin-svc/billing/coupons                    -> billing-svc create
+ *   POST   /api/admin-svc/billing/coupons/bulk               -> billing-svc bulk-generate
+ *   DELETE /api/admin-svc/billing/coupons/:code              -> billing-svc disable
  *
  * Every route is gated by requirePlatformAdmin (strict PLATFORM_ADMIN); the
  * upstream billing-svc enforces the same, so non-platform roles get 403 at
@@ -73,6 +76,11 @@ export function registerBillingCouponRoutes(app: FastifyInstance, db: any): void
     return proxyToBilling(req, reply, "/api/billing/admin/coupons", "GET");
   });
 
+  app.get("/api/admin-svc/billing/coupons/analytics", async (req, reply) => {
+    if (!(await requirePlatformAdmin(req, reply))) return;
+    return proxyToBilling(req, reply, "/api/billing/admin/coupons/analytics", "GET");
+  });
+
   app.get("/api/admin-svc/billing/coupons/:code", async (req, reply) => {
     if (!(await requirePlatformAdmin(req, reply))) return;
     const { code } = req.params as { code: string };
@@ -80,6 +88,17 @@ export function registerBillingCouponRoutes(app: FastifyInstance, db: any): void
       req,
       reply,
       `/api/billing/admin/coupons/${encodeURIComponent(code)}`,
+      "GET",
+    );
+  });
+
+  app.get("/api/admin-svc/billing/coupons/:code/redemptions", async (req, reply) => {
+    if (!(await requirePlatformAdmin(req, reply))) return;
+    const { code } = req.params as { code: string };
+    return proxyToBilling(
+      req,
+      reply,
+      `/api/billing/admin/coupons/${encodeURIComponent(code)}/redemptions`,
       "GET",
     );
   });
@@ -103,6 +122,31 @@ export function registerBillingCouponRoutes(app: FastifyInstance, db: any): void
       resourceId: code ?? undefined,
       details: {
         code,
+        upstreamStatus: reply.statusCode,
+        upstreamOk: reply.statusCode >= 200 && reply.statusCode < 300,
+      },
+    });
+  });
+
+  app.post("/api/admin-svc/billing/coupons/bulk", async (req, reply) => {
+    const me = await requirePlatformAdmin(req, reply);
+    if (!me) return;
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    await proxyToBilling(req, reply, "/api/billing/admin/coupons/bulk", "POST", body);
+    // BFF audit row (batch metadata only — never the generated codes; see the
+    // POST handler comment above for the two-trail rationale).
+    await logAuditEvent(db, {
+      action: "billing.coupon.bulk_created",
+      actorId: me.sub,
+      actorEmail: me.email ?? "",
+      actorRole: me.role,
+      resourceType: "billing_coupon",
+      resourceId: typeof body.prefix === "string" ? `bulk:${body.prefix}` : "bulk",
+      details: {
+        count: body.count ?? null,
+        prefix: body.prefix ?? null,
+        campaign: body.campaign ?? null,
+        couponType: body.couponType ?? null,
         upstreamStatus: reply.statusCode,
         upstreamOk: reply.statusCode >= 200 && reply.statusCode < 300,
       },

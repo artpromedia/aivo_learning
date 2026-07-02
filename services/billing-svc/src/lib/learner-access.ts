@@ -79,11 +79,15 @@ export async function resolveAccess(
     args.effective ?? (await loadLearnerEffectivePlan(db, args.learnerId, args.tenantId));
   const week = usageWeekKey(args.requestedAt, args.timeZone);
   const usage = await loadWeeklyUsage(db, args.learnerId, week);
+  // The tenant entitlement's own lifecycle governs the contract state — an
+  // expired pilot/coupon grant must not keep enterprise access alive.
   const enterpriseContract =
     effective.sponsorshipType === "enterprise"
       ? {
           contractId: effective.enterpriseContractId ?? "tenant",
-          status: "active" as const,
+          status: (effective.status === "expired" ? "expired" : "active") as
+            | "active"
+            | "expired",
           allowedSubjects: null,
           allowedTutors: null,
         }
@@ -121,11 +125,14 @@ export async function resolveLearnerEntitlementSnapshot(
   const effective = await loadLearnerEffectivePlan(db, learnerId, tenantId);
   const week = usageWeekKey(requestedAt, timeZone);
   const usage = await loadWeeklyUsage(db, learnerId, week);
+  // Mirrors resolveAccess: an expired tenant entitlement expires the contract.
   const enterpriseContract =
     effective.sponsorshipType === "enterprise"
       ? {
           contractId: effective.enterpriseContractId ?? "tenant",
-          status: "active" as const,
+          status: (effective.status === "expired" ? "expired" : "active") as
+            | "active"
+            | "expired",
           allowedSubjects: null,
           allowedTutors: null,
         }

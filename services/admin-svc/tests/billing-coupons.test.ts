@@ -28,7 +28,15 @@ async function bootstrap() {
 
 const ROUTES: Array<{ method: "GET" | "POST" | "DELETE"; url: string; payload?: unknown }> = [
   { method: "GET", url: "/api/admin-svc/billing/coupons" },
+  { method: "GET", url: "/api/admin-svc/billing/coupons/analytics" },
+  { method: "GET", url: "/api/admin-svc/billing/coupons/PILOT" },
+  { method: "GET", url: "/api/admin-svc/billing/coupons/PILOT/redemptions" },
   { method: "POST", url: "/api/admin-svc/billing/coupons", payload: { code: "PILOT" } },
+  {
+    method: "POST",
+    url: "/api/admin-svc/billing/coupons/bulk",
+    payload: { count: 5, couponType: "DISCOUNT", discountPct: 10 },
+  },
   { method: "DELETE", url: "/api/admin-svc/billing/coupons/PILOT" },
 ];
 

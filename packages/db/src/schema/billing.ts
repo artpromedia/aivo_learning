@@ -314,7 +314,43 @@ export const billingCoupons = pgTable("billing_coupons", {
   grantsPlan: varchar("grants_plan", { length: 50 }),
   grantsSeatLimit: integer("grants_seat_limit"),
   grantsDurationDays: integer("grants_duration_days"),
+  // Coupon hardening (drizzle/0146): binding, windowing, per-user caps,
+  // campaign grouping. All nullable — existing coupons behave as before.
+  assignedEmail: varchar("assigned_email", { length: 255 }),
+  maxRedemptionsPerUser: integer("max_redemptions_per_user"),
+  startsAt: timestamp("starts_at", { withTimezone: true }),
+  campaign: varchar("campaign", { length: 100 }),
 });
+
+/**
+ * Durable per-redemption ledger (drizzle/0146). One row per redemption
+ * ATTEMPT — succeeded and failed alike — so the platform can enforce
+ * per-user caps, keep re-redeems idempotent, show admins real redemption
+ * history including failures, and aggregate campaign analytics. The global
+ * `billing_coupons.redemptions` counter remains authoritative for the
+ * exhaustion check; the redeem path claims it atomically before provisioning.
+ */
+export const billingCouponRedemptions = pgTable(
+  "billing_coupon_redemptions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    code: varchar("code", { length: 64 }).notNull(),
+    campaign: varchar("campaign", { length: 100 }),
+    couponType: varchar("coupon_type", { length: 20 }).notNull(),
+    userId: uuid("user_id"),
+    email: varchar("email", { length: 255 }),
+    tenantId: uuid("tenant_id"),
+    status: varchar("status", { length: 20 }).notNull().default("succeeded"),
+    failureReason: varchar("failure_reason", { length: 64 }),
+    details: jsonb("details"),
+    redeemedAt: timestamp("redeemed_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => ({
+    codeIdx: index("billing_coupon_redemptions_code_idx").on(t.code),
+    userIdx: index("billing_coupon_redemptions_user_idx").on(t.userId),
+    timeIdx: index("billing_coupon_redemptions_time_idx").on(t.redeemedAt),
+  }),
+);
 
 /**
  * Durable, multi-replica-safe token bucket for the coupon-redeem endpoint

@@ -315,6 +315,10 @@ const couponRow = {
     grants_plan: { type: ["string", "null"] },
     grants_seat_limit: { type: ["integer", "null"] },
     grants_duration_days: { type: ["integer", "null"] },
+    assigned_email: { type: ["string", "null"] },
+    max_redemptions_per_user: { type: ["integer", "null"] },
+    starts_at: { type: ["string", "null"], format: "date-time" },
+    campaign: { type: ["string", "null"] },
   },
 } as const;
 
@@ -348,11 +352,15 @@ export const createCouponSchema = {
       couponType: { type: "string", enum: ["DISCOUNT", "SUBSCRIPTION", "PROVISIONING"] },
       discountPct: { type: "number" },
       maxRedemptions: { type: "integer" },
+      maxRedemptionsPerUser: { type: "integer" },
       expiresAt: { type: "string", format: "date-time" },
+      startsAt: { type: "string", format: "date-time" },
       grantsTier: { type: "string" },
       grantsPlan: { type: "string" },
       grantsSeatLimit: { type: "integer" },
       grantsDurationDays: { type: "integer" },
+      assignedEmail: { type: "string" },
+      campaign: { type: "string" },
     },
   },
   response: {
@@ -369,6 +377,126 @@ export const createCouponSchema = {
     401: errorResponse,
     403: errorResponse,
     409: errorResponse,
+  },
+} as const;
+
+export const bulkCreateCouponsSchema = {
+  tags: ["Billing"],
+  operationId: "bulkCreateCoupons",
+  summary: "Bulk-generate unique high-entropy coupon codes for a campaign",
+  body: {
+    type: "object",
+    required: ["count"],
+    additionalProperties: true,
+    properties: {
+      count: { type: "integer", minimum: 1, maximum: 500 },
+      prefix: { type: "string" },
+      campaign: { type: "string" },
+      description: { type: "string" },
+      couponType: { type: "string", enum: ["DISCOUNT", "SUBSCRIPTION", "PROVISIONING"] },
+      discountPct: { type: "number" },
+      maxRedemptions: { type: "integer" },
+      maxRedemptionsPerUser: { type: "integer" },
+      expiresAt: { type: "string", format: "date-time" },
+      startsAt: { type: "string", format: "date-time" },
+      grantsTier: { type: "string" },
+      grantsPlan: { type: "string" },
+      grantsSeatLimit: { type: "integer" },
+      grantsDurationDays: { type: "integer" },
+      assignedEmails: { type: "array", items: { type: "string" } },
+    },
+  },
+  response: {
+    201: {
+      type: "object",
+      required: ["ok", "count", "codes"],
+      additionalProperties: true,
+      properties: {
+        ok: { type: "boolean" },
+        count: { type: "integer" },
+        campaign: { type: ["string", "null"] },
+        codes: { type: "array", items: { type: "string" } },
+      },
+    },
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    500: errorResponse,
+  },
+} as const;
+
+export const listCouponRedemptionsSchema = {
+  tags: ["Billing"],
+  operationId: "listCouponRedemptions",
+  summary: "A coupon's redemption ledger — succeeded and failed attempts",
+  params: {
+    type: "object",
+    required: ["code"],
+    additionalProperties: true,
+    properties: { code: { type: "string" } },
+  },
+  response: {
+    200: {
+      type: "object",
+      required: ["redemptions"],
+      additionalProperties: true,
+      properties: {
+        redemptions: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: true,
+            properties: {
+              id: { type: "string" },
+              code: { type: "string" },
+              campaign: { type: ["string", "null"] },
+              coupon_type: { type: "string" },
+              user_id: { type: ["string", "null"] },
+              email: { type: ["string", "null"] },
+              tenant_id: { type: ["string", "null"] },
+              status: { type: "string" },
+              failure_reason: { type: ["string", "null"] },
+              details: { type: ["object", "null"], additionalProperties: true },
+              redeemed_at: { type: ["string", "null"], format: "date-time" },
+            },
+          },
+        },
+      },
+    },
+    401: errorResponse,
+    403: errorResponse,
+  },
+} as const;
+
+export const couponAnalyticsSchema = {
+  tags: ["Billing"],
+  operationId: "getCouponAnalytics",
+  summary: "Aggregate coupon/campaign analytics from the redemption ledger",
+  response: {
+    200: {
+      type: "object",
+      required: ["totals", "byType", "byCampaign", "last30Days", "failureReasons"],
+      additionalProperties: true,
+      properties: {
+        totals: {
+          type: "object",
+          additionalProperties: true,
+          properties: {
+            codes: { type: "integer" },
+            activeCodes: { type: "integer" },
+            counterRedemptions: { type: "integer" },
+            succeeded: { type: "integer" },
+            failed: { type: "integer" },
+          },
+        },
+        byType: { type: "array", items: passthroughObject },
+        byCampaign: { type: "array", items: passthroughObject },
+        last30Days: { type: "array", items: passthroughObject },
+        failureReasons: { type: "array", items: passthroughObject },
+      },
+    },
+    401: errorResponse,
+    403: errorResponse,
   },
 } as const;
 
@@ -422,9 +550,20 @@ export const validateCouponSchema = {
         grantsSeatLimit: { type: ["integer", "null"] },
         grantsDurationDays: { type: ["integer", "null"] },
         description: { type: ["string", "null"] },
+        emailBound: { type: "boolean" },
+        campaign: { type: ["string", "null"] },
+        expiresAt: { type: ["string", "null"], format: "date-time" },
       },
     },
     400: {
+      type: "object",
+      additionalProperties: true,
+      properties: {
+        valid: { type: "boolean" },
+        reason: { type: "string" },
+      },
+    },
+    429: {
       type: "object",
       additionalProperties: true,
       properties: {
@@ -455,6 +594,7 @@ export const redeemCouponSchema = {
       additionalProperties: true,
       properties: {
         ok: { type: "boolean" },
+        alreadyRedeemed: { type: "boolean" },
         couponType: { type: "string" },
         discountPct: { type: "number" },
         grantsDurationDays: { type: "integer" },

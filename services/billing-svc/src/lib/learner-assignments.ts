@@ -303,13 +303,21 @@ export async function loadLearnerEffectivePlan(
       .limit(1);
     if (sub) {
       const norm = normalizeStoredPlan(sub.plan);
+      // A subscription past its period end no longer grants access, even if
+      // its stored status is still ACTIVE — pilot/coupon grants have no
+      // renewal webhook to flip them, so expiry is enforced here at read
+      // time (a Stripe renewal keeps current_period_end in the future).
+      const periodEnded =
+        sub.currentPeriodEnd != null && new Date(sub.currentPeriodEnd).getTime() < Date.now();
       return {
         source: "tenant",
         learnerId,
         tenantId,
         planId: norm.planId,
         planVersion: PLAN_CATALOG[norm.planId].version,
-        status: (sub.stripeStatus ?? sub.status ?? "inactive").toString().toLowerCase(),
+        status: periodEnded
+          ? "expired"
+          : (sub.stripeStatus ?? sub.status ?? "inactive").toString().toLowerCase(),
         sponsorshipType: norm.sponsorshipType,
         storedPlan: sub.plan ?? null,
         currentPeriodEnd: sub.currentPeriodEnd ?? null,
