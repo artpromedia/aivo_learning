@@ -1,0 +1,100 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { ChevronLeft, ArrowRight, Check } from "lucide-react";
+import * as api from "@/lib/api";
+import { useResult } from "@/lib/api/useResult";
+import { cn } from "@/lib/cn";
+import { masteryColor } from "@/lib/grade";
+import { Loading } from "@/components/states/Loading";
+import { ErrorState } from "@/components/states/ErrorState";
+
+/**
+ * Learner "my quizzes" surface. Lists the PUBLISHED quizzes family-svc scopes
+ * to THIS learner (ACCEPTED teacher link or classroom enrollment) with the
+ * learner's own done/score state — never a fabricated status. Each card links
+ * to the take-quiz surface at /quiz/[id].
+ *
+ * i18n: keys live under learner.quizzes.* — pending catalog entries (the
+ * messages/*.json catalogs are owned by the translation pipeline). EN source
+ * values are documented in the change report.
+ */
+export function QuizzesClient() {
+  const t = useTranslations("learner.quizzes");
+  const tc = useTranslations("common");
+  const quizzes = useResult(() => api.listQuizzesForLearner(), []);
+
+  return (
+    <div className="mx-auto max-w-[900px] px-6 pb-16 pt-2 sm:px-8">
+      <div className="mb-5 flex items-center gap-3.5">
+        <Link href="/learner" className="flex items-center gap-1.5 rounded-pill border border-subtle bg-white px-[18px] py-2.5 text-sm font-bold text-primary">
+          <ChevronLeft className="size-4" aria-hidden /> {t("back")}
+        </Link>
+        <div className="hidden items-center gap-3 sm:flex">
+          <img src="/assets/cloud-coach.png" alt="" className="h-12 w-auto" aria-hidden />
+          <div className="rounded-[14px_14px_14px_2px] border border-subtle bg-white px-4 py-2.5 text-[14.5px] font-semibold text-muted">{t("coach")}</div>
+        </div>
+      </div>
+
+      <h1 className="mb-1 font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
+      <p className="mb-5 text-[15px] text-muted">{t("intro")}</p>
+
+      {quizzes.status === "loading" && <Loading label={tc("states.loading")} />}
+      {quizzes.status === "error" && (
+        <ErrorState onRetry={quizzes.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
+      )}
+      {quizzes.status === "success" && (quizzes.data?.length ?? 0) === 0 && (
+        <div className="rounded-[18px] border border-subtle bg-white px-6 py-9 text-center">
+          <div className="text-[34px]" aria-hidden>📝</div>
+          <div className="mt-1.5 font-heading text-lg font-bold text-ink">{t("emptyTitle")}</div>
+          <p className="mx-auto mt-1.5 max-w-sm text-sm font-semibold text-muted">{t("emptyBody")}</p>
+        </div>
+      )}
+      {quizzes.status === "success" && (quizzes.data?.length ?? 0) > 0 && (
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          {quizzes.data!.map((q) => (
+            <Link
+              key={q.id}
+              href={`/quiz/${q.id}`}
+              className="flex items-center gap-4 rounded-[18px] border border-subtle bg-white p-5 shadow-card hover:border-primary-light"
+            >
+              <span className="grid size-[52px] shrink-0 place-items-center rounded-[16px] bg-primary/10 text-[26px]" aria-hidden>
+                {q.submitted ? "🏅" : "📝"}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-heading text-[17px] font-bold text-ink">{q.title}</span>
+                <span className="mt-0.5 block text-[12.5px] font-bold text-muted-faint">
+                  {q.subject ? `${q.subject} · ` : ""}
+                  {t("questions", { count: q.questionCount })}
+                </span>
+                <span className="mt-1.5 flex items-center gap-2">
+                  {q.submitted ? (
+                    <>
+                      <span className="inline-flex items-center gap-1 rounded-pill bg-emerald-50 px-2.5 py-0.5 text-[11.5px] font-extrabold text-emerald-600">
+                        <Check className="size-3" aria-hidden /> {t("done")}
+                      </span>
+                      {typeof q.pctCorrect === "number" && (
+                        <span className="text-[12.5px] font-extrabold" style={{ color: masteryColor(q.pctCorrect) }}>
+                          {t("score", { pct: q.pctCorrect })}
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <span className="inline-flex items-center rounded-pill bg-primary/10 px-2.5 py-0.5 text-[11.5px] font-extrabold text-primary">
+                      {t("new")}
+                    </span>
+                  )}
+                </span>
+              </span>
+              <span className={cn("grid size-[38px] shrink-0 place-items-center rounded-full", q.submitted ? "bg-surface" : "bg-gradient-primary shadow-purple")}>
+                <ArrowRight className={cn("size-[18px]", q.submitted ? "text-muted-strong" : "text-white")} aria-hidden />
+              </span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,7 +1,11 @@
 "use client";
 
 // Learner-facing take-quiz surface. English copy is source-of-truth.
+// The learner is resolved server-side: submitQuiz sends answers only, and
+// family-svc derives the learner from the LEARNER session token (claims.sub)
+// — nothing here names or hardcodes a learner id.
 import * as React from "react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Check, X } from "lucide-react";
 import type { QuizSubmissionResult } from "@/lib/contracts/types";
@@ -51,6 +55,9 @@ export default function TakeQuizPage() {
               <div className="text-[13px] font-extrabold uppercase tracking-wide text-muted-faint">Your score</div>
               <div className="mt-1 font-heading text-[40px] font-bold" style={{ color: masteryColor(result.pctCorrect) }}>{result.pctCorrect}%</div>
               <div className="text-[14px] text-muted">{result.score} / {result.maxScore} points</div>
+              <Link href="/learner/quizzes" className="mt-3 inline-block rounded-pill bg-gradient-primary px-5 py-2.5 text-sm font-extrabold text-white shadow-purple">
+                Back to my quizzes
+              </Link>
             </div>
           )}
 

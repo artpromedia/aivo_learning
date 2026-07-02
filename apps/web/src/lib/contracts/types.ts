@@ -713,6 +713,21 @@ export interface QuizResultRow {
   status: string;
   submittedAt?: ISODate | null;
 }
+/** One row of the learner's own quiz list (family-svc GET /api/family/learner/quizzes):
+ *  published quizzes from the learner's linked/classroom teachers + THIS learner's
+ *  submission status. Never carries an answer key. */
+export interface LearnerQuizListItem {
+  id: ID;
+  title: string;
+  subject?: string | null;
+  description?: string | null;
+  questionCount: number;
+  submitted: boolean;
+  score?: number | null;
+  maxScore?: number | null;
+  pctCorrect?: number | null;
+  submittedAt?: ISODate | null;
+}
 
 // ---------- admin ----------
 export interface Kpi { label: string; value: string; delta?: string; trend?: number[] }

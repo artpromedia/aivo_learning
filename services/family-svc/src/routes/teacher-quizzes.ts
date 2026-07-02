@@ -1,8 +1,18 @@
 import { FastifyInstance } from "fastify";
-import { eq, and, inArray, desc } from "drizzle-orm";
-import { teacherQuizzes, quizQuestions, quizSubmissions, quizResponses, learners } from "@aivo/db";
+import { eq, and, inArray, desc, isNull } from "drizzle-orm";
+import {
+  teacherQuizzes,
+  quizQuestions,
+  quizSubmissions,
+  quizResponses,
+  learners,
+  learnerTeachers,
+  classrooms,
+  classroomEnrollments,
+} from "@aivo/db";
 import { authenticateRequest, isUuid, verifyTeacherAccess, verifyParentOwnership } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
+import { getLearnerQuizzesSchema } from "./schemas.js";
 
 const QUESTION_TYPES = new Set(["multiple_choice", "true_false", "short_answer"]);
 
@@ -159,6 +169,78 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     if (learnerIds.length) for (const l of await db.select({ id: learners.id, name: learners.name }).from(learners).where(inArray(learners.id, learnerIds))) nameById.set(l.id, (l.name ?? "Learner").replace(/\s*\([^)]*\)\s*$/, "").trim());
     return {
       submissions: subs.map((s) => ({ id: s.id, learnerId: s.learnerId, name: nameById.get(s.learnerId) ?? "Learner", score: s.score, maxScore: s.maxScore, pctCorrect: s.pctCorrect, status: s.status, submittedAt: s.submittedAt })),
+    };
+  });
+
+  // ── Learner-facing: list the published quizzes available to ME ──
+  // Discovery scope mirrors the relationships the submit endpoint authorizes
+  // (verifyTeacherAccess + the classroom-roster path): a quiz is "mine" when
+  // its author holds an ACCEPTED learner_teachers link to this learner OR runs
+  // a classroom the learner is actively enrolled in. LEARNER tokens only — a
+  // learner always acts as themself (claims.sub IS the learner id, exactly as
+  // the submit route resolves it), so no client-supplied learnerId is trusted.
+  // Fail closed: any other role gets 403; no links → empty list; drafts and
+  // archived quizzes are never listed.
+  app.get("/api/family/learner/quizzes", { schema: getLearnerQuizzesSchema }, async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    if (claims.role !== "LEARNER") return reply.code(403).send({ error: "Learner access required" });
+    const learnerId = claims.sub;
+    if (!isUuid(learnerId)) return { quizzes: [] };
+
+    const teacherIds = new Set<string>();
+    for (const r of await db
+      .select({ teacherUserId: learnerTeachers.teacherUserId })
+      .from(learnerTeachers)
+      .where(and(eq(learnerTeachers.learnerId, learnerId), eq(learnerTeachers.status, "ACCEPTED")))) {
+      // teacherUserId is nullable pre-acceptance (email-only invites); an
+      // ACCEPTED row should always carry it, but stay fail-closed.
+      if (r.teacherUserId) teacherIds.add(r.teacherUserId);
+    }
+    for (const r of await db
+      .select({ teacherId: classrooms.teacherId })
+      .from(classroomEnrollments)
+      .innerJoin(classrooms, eq(classroomEnrollments.classroomId, classrooms.id))
+      .where(and(eq(classroomEnrollments.learnerId, learnerId), isNull(classroomEnrollments.removedAt)))) {
+      if (r.teacherId) teacherIds.add(r.teacherId);
+    }
+    if (teacherIds.size === 0) return { quizzes: [] };
+
+    const quizzes = await db
+      .select()
+      .from(teacherQuizzes)
+      .where(and(inArray(teacherQuizzes.teacherUserId, [...teacherIds]), eq(teacherQuizzes.status, "published")))
+      .orderBy(desc(teacherQuizzes.createdAt));
+    const ids = quizzes.map((q) => q.id);
+    const qCount = new Map<string, number>();
+    const latestSubByQuiz = new Map<string, { score: number; maxScore: number; pctCorrect: number; submittedAt: Date | null }>();
+    if (ids.length) {
+      for (const r of await db.select({ quizId: quizQuestions.quizId }).from(quizQuestions).where(inArray(quizQuestions.quizId, ids)))
+        qCount.set(r.quizId, (qCount.get(r.quizId) ?? 0) + 1);
+      // ONLY this learner's submissions — never another learner's score.
+      const subs = await db
+        .select()
+        .from(quizSubmissions)
+        .where(and(inArray(quizSubmissions.quizId, ids), eq(quizSubmissions.learnerId, learnerId)))
+        .orderBy(desc(quizSubmissions.submittedAt));
+      for (const s of subs) if (!latestSubByQuiz.has(s.quizId)) latestSubByQuiz.set(s.quizId, s);
+    }
+    return {
+      quizzes: quizzes.map((q) => {
+        const sub = latestSubByQuiz.get(q.id);
+        return {
+          id: q.id,
+          title: q.title,
+          subject: q.subject,
+          description: q.description,
+          questionCount: qCount.get(q.id) ?? 0,
+          submitted: !!sub,
+          score: sub ? sub.score : null,
+          maxScore: sub ? sub.maxScore : null,
+          pctCorrect: sub ? sub.pctCorrect : null,
+          submittedAt: sub?.submittedAt ? sub.submittedAt.toISOString() : null,
+        };
+      }),
     };
   });
 

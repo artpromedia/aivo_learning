@@ -9,11 +9,15 @@ export default async function LearnerHomePage() {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
   const t = await getTranslations("learner.home");
+  // Quiz strings live under learner.quizzes.* (pending catalog keys — the
+  // messages/*.json catalogs are owned by the translation pipeline).
+  const tq = await getTranslations("learner.quizzes");
   const name = user.name;
 
   const quick = [
     { emoji: "📚", title: t("tutors"), sub: t("tutorsBody"), href: "/learner/stages" },
     { emoji: "✏️", title: t("surfacesTitle"), sub: t("surfacesBody"), href: "/learner/surfaces" },
+    { emoji: "📝", title: tq("homeTitle"), sub: tq("homeBody"), href: "/learner/quizzes" },
     { emoji: "🧩", title: t("supportTitle"), sub: t("supportBody"), href: "/learner/special-needs" },
     { emoji: "🏆", title: t("rewards"), sub: t("rewardsBody"), href: "/learner/rewards" },
     { emoji: "🫧", title: t("calmSpace"), sub: t("calmBody"), href: "/learner/calm" },

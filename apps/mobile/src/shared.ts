@@ -6,10 +6,12 @@
  */
 export * as api from "@/lib/api";
 export { useResult } from "@/lib/api/useResult";
+// Teacher syllabus pipeline types live in lib/api (wire-level shapes, not contracts).
+export type { SyllabusUpload, SyllabusUploadList, SyllabusAlignmentEntry } from "@/lib/api";
 export type {
   Result, Role, User, Tutor, TutorId, Kpi, RosterStudent, Invite, ID,
   Learner, Conversation, Message, Report, Session, CalendarEvent, Notification,
-  LearnerEngagement, LessonRun, EngagementState, EngagementBadge, IEP, IEPGoal, MasteryMap, BrainProfile, TeamMember,
+  LearnerEngagement, LearnerRewards, LessonRun, EngagementState, EngagementBadge, IEP, IEPGoal, MasteryMap, BrainProfile, TeamMember,
   TeamEntitlements, RoleSeatEntitlement, CollaborationSeatRole,
   HomeworkAssignment, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
   // enterprise reads backed by real /api/** endpoints (shared with the web app)

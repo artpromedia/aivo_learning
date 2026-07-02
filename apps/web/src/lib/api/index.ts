@@ -18,7 +18,7 @@ import type {
   HomeworkAssignment, HomeworkSessionStart, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
   Kpi, AdminUser, DistrictRow, RosterStudent, TeacherRosterEntry, PendingInvite, TeacherCalendarEvent, TeacherReportData, TeacherGradebook,
   GradeCategory, GradeAssignment, GradeScoreRow, PointsGradebook,
-  TeacherQuiz, QuizQuestion, QuizForTaking, QuizSubmissionResult, QuizResultRow, ID,
+  TeacherQuiz, QuizQuestion, QuizForTaking, QuizSubmissionResult, QuizResultRow, LearnerQuizListItem, ID,
   AdminPilot, AdminLearnerRow, AdminBillingRow, AdminBillingKpis, AdminService, AdminTeamMember, AdminRoleCard, AdminFlag,
   AdminPlatformHealth,
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
@@ -1141,8 +1141,52 @@ export const getTeacherReportKpis = () =>
 export const listTeacherReports = () =>
   viaService<Report[], Report[]>("family", "/api/family/teacher/reports", (w) => w, () => resolve<Report[]>([], []));
 // Flipped → family-svc syllabus upload (real S3/Hetzner when configured, local dir in dev).
+// family-svc persists a syllabus_uploads row and runs a deterministic subject-alignment
+// pass at upload time (keyword scan against the tutor registry — see
+// services/family-svc/src/lib/syllabus-alignment.ts, which mirrors lib/tutors.ts), so the
+// response reports the REAL outcome: "aligned" (tutor subjects matched) or "stored".
+export interface SyllabusAlignmentEntry {
+  subject: string;
+  /** Tutor slug from lib/tutors.ts (e.g. "nova"). */
+  tutorId: string;
+  tutorName: string;
+  confidence: number;
+  matchedTerms: string[];
+}
+export interface SyllabusUpload {
+  id: string;
+  filename: string;
+  contentType: string;
+  bytes: number;
+  uploadedAt: string;
+  status: "aligned" | "stored";
+  alignment: SyllabusAlignmentEntry[];
+}
+export interface SyllabusUploadResult {
+  uploaded: boolean;
+  status?: "aligned" | "stored";
+  alignment?: SyllabusAlignmentEntry[];
+}
+export interface SyllabusUploadList {
+  uploads: SyllabusUpload[];
+  /** Deduped union of matched subjects across the teacher's uploads (recency order). */
+  alignedSubjects: string[];
+}
 export const uploadSyllabus = (name: string, contentBase64 = "JVBERi0xLjQK", contentType = "application/pdf") =>
-  viaServiceWrite<unknown, { uploaded: true }>("family", "/api/family/teacher/syllabus", { method: "POST", body: { filename: name, contentBase64, contentType } }, () => ({ uploaded: true }), () => ok<{ uploaded: true }>({ uploaded: true }));
+  viaServiceWrite<SyllabusUploadResult, SyllabusUploadResult>(
+    "family",
+    "/api/family/teacher/syllabus",
+    { method: "POST", body: { filename: name, contentBase64, contentType } },
+    (w) => w,
+    () => ok<SyllabusUploadResult>({ uploaded: true }),
+  );
+export const listSyllabusUploads = () =>
+  viaService<SyllabusUploadList, SyllabusUploadList>(
+    "family",
+    "/api/family/teacher/syllabus",
+    (w) => ({ uploads: w?.uploads ?? [], alignedSubjects: w?.alignedSubjects ?? [] }),
+    () => ok<SyllabusUploadList>({ uploads: [], alignedSubjects: [] }),
+  );
 // Track 1 (district): a teacher invites the parent/guardian of one of their enrolled learners.
 // Wires the real, rate-limited, audited POST /api/family/collaboration/invite-parent — the teacher
 // is resolved from the session; family-svc verifies the teacher is linked to `learnerId` and emails
@@ -1199,6 +1243,12 @@ export const deleteQuizQuestion = (quizId: ID, id: ID) =>
 export const getQuizResults = (id: ID) =>
   viaService<{ submissions: QuizResultRow[] }, QuizResultRow[]>("family", `/api/family/teacher/quizzes/${encodeURIComponent(id)}/results`, (w) => w?.submissions ?? [], () => ok<QuizResultRow[]>([]));
 // learner-facing
+// Session-scoped list (mirrors teacher listQuizzes): family-svc derives the
+// learner from the LEARNER token, so no learnerId param and no setup-degrade
+// wrapper — an unlinked/brand-new learner truthfully gets an empty list from
+// the service itself.
+export const listQuizzesForLearner = () =>
+  viaService<{ quizzes: LearnerQuizListItem[] }, LearnerQuizListItem[]>("family", "/api/family/learner/quizzes", (w) => w?.quizzes ?? [], () => resolve<LearnerQuizListItem[]>([], []));
 export const getQuizForTaking = (id: ID) =>
   viaService<QuizForTaking, QuizForTaking>("family", `/api/family/quizzes/${encodeURIComponent(id)}`, (w) => w, () => ok<QuizForTaking>({ quiz: { id, title: "" }, questions: [] }));
 export const submitQuiz = (id: ID, input: { learnerId?: ID; answers: { questionId: ID; response: string | null }[] }) =>

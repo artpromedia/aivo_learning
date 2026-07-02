@@ -4,7 +4,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, Plus, Trash2, Check } from "lucide-react";
+import { ArrowLeft, Plus, Trash2, Check, Copy, Link2 } from "lucide-react";
 import type { QuizQuestion, QuizQuestionType } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useTranslations } from "next-intl";
@@ -69,6 +69,8 @@ export default function QuizBuilderPage() {
             </button>
           </div>
 
+          {status === "published" && <ShareCard quizId={id} />}
+
           <div className="mt-5 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
             {/* questions */}
             <div className="flex flex-col gap-2.5">
@@ -120,6 +122,47 @@ export default function QuizBuilderPage() {
           </div>
         </>
       )}
+    </div>
+  );
+}
+
+/**
+ * Post-publish share affordance. Copy stays honest: publishing makes the quiz
+ * VISIBLE on linked learners' /learner/quizzes page — nothing is "sent".
+ * i18n-pending (this page is English source-of-truth until teacher copy is
+ * translated): teacher.quizzes.shareTitle / shareBody / copyLink / copied /
+ * copyFailed.
+ */
+function ShareCard({ quizId }: { quizId: string }) {
+  const { toast } = useToast();
+  const path = `/quiz/${quizId}`;
+  const copy = async () => {
+    const url = typeof window !== "undefined" ? `${window.location.origin}${path}` : path;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast("Link copied");
+    } catch {
+      toast("Couldn’t copy the link — you can select and copy it manually", { tone: "error" });
+    }
+  };
+  return (
+    <div className="mt-4 rounded-[14px] border border-emerald-200 bg-emerald-50/50 p-4">
+      <div className="flex items-center gap-1.5 text-[13.5px] font-extrabold text-emerald-700">
+        <Link2 className="size-4" aria-hidden /> Published — students can take this quiz
+      </div>
+      <p className="mt-1 text-[13px] text-muted">
+        It now appears on your linked students’ Quizzes page. You can also share the take-quiz link directly:
+      </p>
+      <div className="mt-2 flex items-center gap-2">
+        <code className="min-w-0 flex-1 truncate rounded-[10px] border border-subtle bg-card px-3 py-2 text-[12.5px] font-bold text-ink">{path}</code>
+        <button
+          type="button"
+          onClick={copy}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-subtle bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <Copy className="size-3.5" aria-hidden /> Copy link
+        </button>
+      </div>
     </div>
   );
 }

@@ -22,6 +22,10 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // Mobile works assignments inside the same Homework screen (assignment is
     // selected in-screen), so the deep link maps to it.
     "homework/[assignmentId]": { mobileScreen: "homework", component: "Homework" },
+    // Learner quiz list (web /learner/quizzes → take at /quiz/[id]). Mobile has
+    // no dedicated quiz screen yet, so the deep link lands on Homework — the
+    // screen that hosts learner work — until a native quiz surface ships.
+    quizzes: { mobileScreen: "homework", component: "Homework" },
     rewards: { mobileScreen: "rewards", component: "Rewards" },
     settings: { mobileScreen: "settings", component: "Settings" },
     "special-needs": { mobileScreen: "special-needs", component: "SpecialNeeds" },

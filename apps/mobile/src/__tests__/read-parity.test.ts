@@ -55,7 +55,7 @@ const REQUIRED_READS: Record<string, string[]> = {
     "api.getNotificationPreferences",
   ],
   "LearnerDetail.tsx": ["api.getLearner", "api.getLearnerEngagement", "api.getMasteryMap", "api.getIEPForLearner", "api.listLessonRuns", "api.listTeamMembers"],
-  "Homework.tsx": ["api.listHomework", "api.listLessonRuns"],
+  "Homework.tsx": ["api.listHomework", "api.listLessonRuns", "api.getLearnerEngagement"],
   "CareTeam.tsx": ["api.getLearner", "api.listTeamMembers"],
   "CaregiverExtras.tsx": ["api.listHomework", "api.getIEPForLearner", "api.getMasteryMap", "api.listSessions", "api.listReports", "api.getNotificationPreferences"],
   "RoleReports.tsx": [
@@ -76,7 +76,8 @@ const REQUIRED_READS: Record<string, string[]> = {
   "TeacherQuizzes.tsx": ["api.listQuizzes", "api.getQuizResults", "api.getQuiz"],
   "Tutors.tsx": ["api.listTutorsForLearner", "api.getLearnerUsage"],
   "TutorStage.tsx": ["api.listTutorsForLearner"],
-  "Rewards.tsx": ["api.getEngagementState", "api.getLearnerEngagement"],
+  // Web RewardsClient reads the canonical family-svc rewards summary.
+  "Rewards.tsx": ["api.getEngagementState", "api.getLearnerRewards"],
 };
 
 for (const [file, reads] of Object.entries(REQUIRED_READS)) {

@@ -2,7 +2,7 @@ import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { EngagementState, LearnerEngagement } from "@mobile/shared";
+import type { EngagementState, LearnerRewards } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
@@ -22,11 +22,11 @@ export function Rewards({ tablet }: { tablet?: boolean }) {
   const { theme } = useLearnerProfile();
   const learnerId = currentUser?.userId ?? "liam";
   const r = useData<EngagementState | undefined>(() => api.getEngagementState(learnerId), [learnerId], undefined as never);
-  // Web parity (RewardsClient): the web rewards page reads the learner's
-  // engagement summary (stars + current streak). Mirror the same read; the
-  // gamified stats (XP/badges/coins) still come from getEngagementState, and
-  // we prefer the engagement summary for the stars/streak figures when present.
-  const eng = useData<LearnerEngagement | undefined>(() => api.getLearnerEngagement(learnerId), [learnerId], undefined as never);
+  // Web parity (RewardsClient): the web rewards page reads the canonical
+  // family-svc rewards summary (real earned stars/streak, never fabricated).
+  // Mirror the same read; the gamified stats (XP/badges/coins) still come from
+  // getEngagementState, and we prefer the rewards figures when present.
+  const rew = useData<LearnerRewards | undefined>(() => api.getLearnerRewards(learnerId), [learnerId], undefined as never);
   const statCols = tablet ? 4 : 2;
   const badgeCols = tablet ? 4 : 2;
   const cardStyle = { backgroundColor: theme.card, borderColor: theme.cardBorder };
@@ -50,8 +50,8 @@ export function Rewards({ tablet }: { tablet?: boolean }) {
 
       <DataState<EngagementState | undefined> r={r} isEmpty={(d) => !d}>
         {(st) => {
-          const streakDays = eng.data?.currentStreakDays ?? st!.streakDays;
-          const stars = eng.data?.stars;
+          const streakDays = rew.data?.currentStreakDays ?? st!.streakDays;
+          const stars = rew.data?.stars;
           const STATS = [
             typeof stars === "number"
               ? { emoji: "⭐", value: String(stars), label: "Stars", color: "#F59E0B" }

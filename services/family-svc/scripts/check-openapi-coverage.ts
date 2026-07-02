@@ -23,7 +23,8 @@ process.env.DATABASE_URL ??= "postgres://placeholder:placeholder@127.0.0.1:5432/
  * activity, tutors) is covered; the remaining ones are teacher/therapist/gradebook/quiz +
  * access-grant routes to ratchet down over time.
  */
-const BASELINE = 67;
+// 2026-07: teacher syllabus POST gained a schema (+ the new GET shipped with one) → 66.
+const BASELINE = 66;
 
 const HTTP_METHODS = new Set(["get", "post", "put", "patch", "delete", "head", "options"]);
 

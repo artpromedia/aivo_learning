@@ -226,6 +226,16 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   "Billing:api.listPlans",
   "Homework:api.listHomework",
   "Homework:api.listLessonRuns",
+  // Homework backs both the learner helper (web reads engagement for the real
+  // star balance — mobile mirrors that read) and the guardian homework page
+  // (which doesn't read engagement). The one-screen-two-pages fan-in makes the
+  // read legitimately asymmetric on the guardian side.
+  "Homework:api.getLearnerEngagement",
+  // (A) Homework additionally backs learner/quizzes (routeParity maps the web
+  // learner quiz list there because mobile has no quiz screen yet — Homework is
+  // the screen that hosts learner work). The quizzes read is tracked parity
+  // debt for a future native quiz screen, not silent drift.
+  "Homework:api.listQuizzesForLearner",
   "LearnerHome:api.listLessonRuns",
   "Rewards:api.getEngagementState",
   "TeacherGradebook:api.getPointsGradebook",

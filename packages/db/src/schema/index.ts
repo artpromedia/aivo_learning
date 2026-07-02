@@ -46,6 +46,7 @@ export * from "./comms.js";
 export * from "./moderation.js";
 export * from "./curriculum.js";
 export * from "./term_syllabus.js";
+export * from "./syllabus-uploads.js";
 export * from "./jobs.js";
 export * from "./problem-sessions.js";
 export * from "./recommendations-v2.js";

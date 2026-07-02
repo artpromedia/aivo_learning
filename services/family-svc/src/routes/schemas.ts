@@ -1227,3 +1227,135 @@ export const postLearnersByLearnerIdBrainApprovalSchema = {
     404: errorResponse,
   },
 } as const;
+
+export const getLearnerQuizzesSchema = {
+  tags: ["Family"],
+  operationId: "getLearnerQuizzes",
+  summary: "GET /api/family/learner/quizzes",
+  description:
+    "PUBLISHED teacher quizzes available to the AUTHENTICATED learner (LEARNER token only). Scope: " +
+    "quizzes authored by a teacher with an ACCEPTED learner_teachers link to this learner OR whose " +
+    "classroom actively enrolls the learner — the same relationships the submit endpoint authorizes. " +
+    "Each row carries the learner's own submission status (submitted + score) so the client never " +
+    "fabricates a 'done' state.",
+  response: {
+    200: {
+      type: "object",
+      required: ["quizzes"],
+      additionalProperties: true,
+      properties: {
+        quizzes: {
+          type: "array",
+          items: {
+            type: "object",
+            required: ["id", "title", "questionCount", "submitted"],
+            additionalProperties: true,
+            properties: {
+              id: { type: "string" },
+              title: { type: "string" },
+              subject: { type: ["string", "null"] },
+              description: { type: ["string", "null"] },
+              questionCount: { type: "number" },
+              submitted: { type: "boolean" },
+              score: { type: ["number", "null"] },
+              maxScore: { type: ["number", "null"] },
+              pctCorrect: { type: ["number", "null"] },
+              submittedAt: { type: ["string", "null"] },
+            },
+          },
+        },
+      },
+    },
+    401: errorResponse,
+    403: errorResponse,
+  },
+} as const;
+
+// ---------- teacher syllabus pipeline (teacher.ts) ----------
+// Upload → durable syllabus_uploads row + deterministic tutor-subject alignment;
+// list → the teacher's own uploads with their real alignment + status.
+
+const syllabusAlignmentEntry = {
+  type: "object",
+  required: ["subject", "tutorId", "tutorName", "confidence", "matchedTerms"],
+  additionalProperties: true,
+  properties: {
+    subject: { type: "string" },
+    tutorId: { type: "string" },
+    tutorName: { type: "string" },
+    confidence: { type: "number" },
+    matchedTerms: { type: "array", items: { type: "string" } },
+  },
+} as const;
+
+export const postTeacherSyllabusSchema = {
+  tags: ["Family"],
+  operationId: "postTeacherSyllabus",
+  summary: "POST /api/family/teacher/syllabus",
+  description:
+    "Stores the syllabus file (S3/Hetzner or local dir), persists a syllabus_uploads row and " +
+    "runs the deterministic tutor-subject alignment pass. status is 'aligned' when at least " +
+    "one subject matched, 'stored' otherwise.",
+  body: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      filename: { type: "string" },
+      contentBase64: { type: "string" },
+      contentType: { type: "string" },
+    },
+  },
+  response: {
+    200: {
+      type: "object",
+      required: ["uploaded", "key", "storage", "id", "status", "alignment"],
+      additionalProperties: true,
+      properties: {
+        uploaded: { type: "boolean" },
+        key: { type: "string" },
+        url: { type: "string" },
+        storage: { type: "string" },
+        id: { type: "string" },
+        status: { type: "string", enum: ["aligned", "stored"] },
+        alignment: { type: "array", items: syllabusAlignmentEntry },
+      },
+    },
+    400: errorResponse,
+    401: errorResponse,
+  },
+} as const;
+
+export const getTeacherSyllabusSchema = {
+  tags: ["Family"],
+  operationId: "getTeacherSyllabus",
+  summary: "GET /api/family/teacher/syllabus",
+  description: "The authenticated teacher's own syllabus uploads (newest first) with alignment + status.",
+  response: {
+    200: {
+      type: "object",
+      required: ["uploads", "alignedSubjects"],
+      additionalProperties: true,
+      properties: {
+        uploads: {
+          type: "array",
+          items: {
+            type: "object",
+            required: ["id", "filename", "contentType", "bytes", "uploadedAt", "status", "alignment"],
+            additionalProperties: true,
+            properties: {
+              id: { type: "string" },
+              filename: { type: "string" },
+              contentType: { type: "string" },
+              bytes: { type: "number" },
+              uploadedAt: { type: "string" },
+              status: { type: "string", enum: ["aligned", "stored"] },
+              alignment: { type: "array", items: syllabusAlignmentEntry },
+            },
+          },
+        },
+        alignedSubjects: { type: "array", items: { type: "string" } },
+      },
+    },
+    401: errorResponse,
+  },
+} as const;

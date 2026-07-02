@@ -10,11 +10,14 @@ import {
   teacherParentInvites,
   lessonSessions,
   gradebookEntries,
+  syllabusUploads,
 } from "@aivo/db";
-import { authenticateRequest } from "../auth.js";
+import { authenticateRequest, isUuid } from "../auth.js";
 import { storeSyllabus } from "../lib/syllabus-storage.js";
+import { extractSyllabusText, alignSyllabus, type SyllabusAlignmentEntry } from "../lib/syllabus-alignment.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { normalizeMasteryPct } from "../lib/mastery.js";
+import { getTeacherSyllabusSchema, postTeacherSyllabusSchema } from "./schemas.js";
 
 function level(pct: number): "new" | "building" | "on_grade" | "advanced" {
   if (pct >= 85) return "advanced";
@@ -322,13 +325,38 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
   });
 
   // Syllabus upload (uploadSyllabus) → real S3 (Hetzner) when configured, local dir otherwise.
-  app.post("/api/family/teacher/syllabus", async (request, reply) => {
+  // Each upload persists a syllabus_uploads row and runs the deterministic tutor-subject
+  // alignment pass (lib/syllabus-alignment.ts) so the response — and the GET list below —
+  // reports what actually happened: "aligned" (>=1 subject matched) or "stored" (no match).
+  // bodyLimit: the UI advertises files up to 20 MB; base64 JSON inflates ~4/3, so allow 30 MB.
+  app.post("/api/family/teacher/syllabus", { schema: postTeacherSyllabusSchema, bodyLimit: 30 * 1024 * 1024 }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const body = (request.body ?? {}) as { filename?: string; contentBase64?: string; contentType?: string };
     if (!body.contentBase64) return reply.code(400).send({ error: "contentBase64 required" });
     const buf = Buffer.from(body.contentBase64, "base64");
-    const stored = await storeSyllabus(claims.sub, body.filename ?? "syllabus.pdf", buf, body.contentType ?? "application/pdf");
+    const filename = body.filename ?? "syllabus.pdf";
+    const contentType = body.contentType ?? "application/pdf";
+    const stored = await storeSyllabus(claims.sub, filename, buf, contentType);
+
+    // Deterministic subject alignment (keyword scan over extracted text + filename).
+    const { text } = extractSyllabusText(buf, contentType, filename);
+    const alignment = alignSyllabus(text);
+    const status = alignment.length > 0 ? "aligned" : "stored";
+
+    const [row] = await db
+      .insert(syllabusUploads)
+      .values({
+        tenantId: isUuid(claims.tenantId) ? claims.tenantId : null,
+        teacherUserId: claims.sub,
+        filename,
+        contentType,
+        storageKey: stored.key,
+        bytes: buf.length,
+        alignment,
+        status,
+      })
+      .returning();
 
     await emitFamilyAudit({
       db,
@@ -340,13 +368,51 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
       learnerId: "",
       resourceId: stored.key,
       details: {
-        filename: body.filename ?? "syllabus.pdf",
-        contentType: body.contentType ?? "application/pdf",
+        filename,
+        contentType,
         storage: stored.storage,
         bytes: buf.length,
+        status,
+        alignedSubjects: alignment.map((a) => a.subject),
       },
     });
 
-    return { uploaded: true, key: stored.key, url: stored.url, storage: stored.storage };
+    return {
+      uploaded: true,
+      key: stored.key,
+      url: stored.url,
+      storage: stored.storage,
+      id: row.id,
+      status,
+      alignment,
+    };
+  });
+
+  // Syllabus list (listSyllabusUploads) — the teacher's OWN uploads with their real
+  // alignment + status, newest first. `alignedSubjects` is the deduped union of matched
+  // subjects across uploads (recency order) for downstream consumers (teacher home).
+  app.get("/api/family/teacher/syllabus", { schema: getTeacherSyllabusSchema }, async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const rows = await db
+      .select()
+      .from(syllabusUploads)
+      .where(eq(syllabusUploads.teacherUserId, claims.sub))
+      .orderBy(desc(syllabusUploads.uploadedAt));
+    const alignedSubjects: string[] = [];
+    const uploads = rows.map((r) => {
+      const alignment = (r.alignment ?? []) as SyllabusAlignmentEntry[];
+      for (const a of alignment) if (!alignedSubjects.includes(a.subject)) alignedSubjects.push(a.subject);
+      return {
+        id: r.id,
+        filename: r.filename,
+        contentType: r.contentType,
+        bytes: r.bytes,
+        uploadedAt: new Date(r.uploadedAt).toISOString(),
+        status: r.status,
+        alignment,
+      };
+    });
+    return { uploads, alignedSubjects };
   });
 }

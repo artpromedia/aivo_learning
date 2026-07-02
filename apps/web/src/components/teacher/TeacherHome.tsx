@@ -7,6 +7,7 @@ import { ClipboardCheck, Upload, MessageSquare, UserPlus, ChevronRight, type Luc
 import type { RosterStudent } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
+import { TUTORS } from "@/lib/tutors";
 import { cn } from "@/lib/cn";
 import { Modal } from "@/components/primitives/Modal";
 import { Input, Label } from "@/components/primitives/Input";
@@ -27,6 +28,9 @@ export function TeacherHome({ name }: { name: string }) {
   const tc = useTranslations("common");
   const kpis = useResult(() => api.getTeacherKpis(), []);
   const students = useResult(() => api.listStudentsForTeacher(), []);
+  // Real syllabus alignment from family-svc — surfaces the upload pipeline's outcome
+  // beyond the upload page. Only rendered when at least one subject actually matched.
+  const syllabus = useResult(() => api.listSyllabusUploads(), []);
   const [inviteOpen, setInviteOpen] = React.useState(false);
 
   const attention = (students.data ?? []).filter((s) => s.flag);
@@ -109,6 +113,20 @@ export function TeacherHome({ name }: { name: string }) {
               );
             })}
           </div>
+          {/* Downstream surface of the syllabus pipeline: the subjects the teacher's uploads
+              actually matched (subject → tutor via the lib/tutors.ts registry). English
+              source-of-truth copy; pending key teacher.home.syllabusMatched. */}
+          {syllabus.status === "success" && syllabus.data!.alignedSubjects.length > 0 && (
+            <p className="mt-3 text-xs font-semibold text-muted">
+              Syllabus matched:{" "}
+              {syllabus
+                .data!.alignedSubjects.map((subject) => {
+                  const tutor = TUTORS.find((tu) => tu.subject === subject);
+                  return tutor ? `${subject} · ${tutor.name}` : subject;
+                })
+                .join(", ")}
+            </p>
+          )}
         </div>
       </div>
 

@@ -2,6 +2,8 @@ import * as React from "react";
 import { View, Text, TextInput, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
+import type { SyllabusUploadList } from "@mobile/shared";
+import { useData } from "@mobile/useData";
 import { Card, GradientButton } from "@mobile/components/ui";
 
 export function TeacherSyllabus() {
@@ -9,6 +11,9 @@ export function TeacherSyllabus() {
   const [content, setContent] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [banner, setBanner] = React.useState<string | null>(null);
+  // Web parity (/teacher/syllabus): the page lists the teacher's real uploads
+  // with their honest alignment outcome (matched tutor subjects, or "stored").
+  const uploads = useData<SyllabusUploadList>(() => api.listSyllabusUploads(), [], { uploads: [], alignedSubjects: [] });
 
   const upload = async () => {
     const text = content.trim();
@@ -17,17 +22,25 @@ export function TeacherSyllabus() {
     setBusy(true);
     const res = await api.uploadSyllabus(fileName, toBase64Utf8(text), "text/plain");
     setBusy(false);
-    setBanner(res.status === "success" ? `Uploaded ${fileName}.` : (res.error?.message ?? "Upload failed - try again."));
     if (res.status === "success") {
+      const matched = (res.data?.alignment ?? []).map((a) => a.subject);
+      setBanner(
+        matched.length
+          ? `Uploaded ${fileName} — matched to ${matched.join(", ")}.`
+          : `Uploaded ${fileName} — stored, no tutor subjects matched yet.`,
+      );
       setName("");
       setContent("");
+      uploads.reload();
+    } else {
+      setBanner(res.error?.message ?? "Upload failed - try again.");
     }
   };
 
   return (
     <View>
       <Text style={s.title}>Syllabus</Text>
-      <Text style={s.sub}>Upload class scope and sequence so AIVO can align lessons to what you teach.</Text>
+      <Text style={s.sub}>Upload your class syllabus — AIVO matches it to the tutor subjects it covers.</Text>
       {banner ? <View style={s.banner} accessibilityLiveRegion="polite"><Text style={s.bannerText}>{banner}</Text></View> : null}
       <Card>
         <Text style={s.label}>File name</Text>
@@ -47,6 +60,39 @@ export function TeacherSyllabus() {
         </View>
         <Text style={s.note}>The uploaded text is sent to the same family-service syllabus endpoint used by web.</Text>
       </Card>
+
+      {uploads.data && uploads.data.uploads.length > 0 ? (
+        <View style={{ marginTop: 16 }}>
+          <Text style={s.listHead}>Your uploads</Text>
+          <View style={{ gap: 10 }}>
+            {uploads.data.uploads.map((u) => (
+              <Card key={u.id}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <Text style={{ fontSize: 18 }}>📄</Text>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={s.fileName} numberOfLines={1}>{u.filename}</Text>
+                    <Text style={s.fileMeta}>{new Date(u.uploadedAt).toDateString()}</Text>
+                  </View>
+                  <View style={[s.statusChip, u.status === "aligned" ? s.statusAligned : s.statusStored]}>
+                    <Text style={[s.statusChipText, { color: u.status === "aligned" ? "#047857" : "#B45309" }]}>
+                      {u.status === "aligned" ? "Aligned" : "No subject match"}
+                    </Text>
+                  </View>
+                </View>
+                {u.alignment.length > 0 ? (
+                  <View style={s.chipRow}>
+                    {u.alignment.map((a) => (
+                      <View key={`${u.id}-${a.subject}`} style={s.alignChip}>
+                        <Text style={s.alignChipText}>{a.subject} · {a.tutorName}</Text>
+                      </View>
+                    ))}
+                  </View>
+                ) : null}
+              </Card>
+            ))}
+          </View>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -81,4 +127,14 @@ const s = StyleSheet.create({
   input: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 14, height: 48, fontSize: 14.5, color: C.ink, fontWeight: "600" },
   multiline: { height: 132, paddingTop: 12, textAlignVertical: "top" },
   note: { fontSize: 11.5, color: C.muted, marginTop: 12, lineHeight: 16 },
+  listHead: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16, color: C.ink, marginBottom: 10 },
+  fileName: { fontWeight: "800", fontSize: 14, color: C.ink },
+  fileMeta: { fontSize: 11.5, color: C.muted, marginTop: 1 },
+  statusChip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  statusAligned: { borderColor: "#C7F0DF", backgroundColor: "#ECFDF5" },
+  statusStored: { borderColor: "#FCD9A8", backgroundColor: "#FFF7ED" },
+  statusChipText: { fontWeight: "800", fontSize: 11.5 },
+  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 7, marginTop: 10 },
+  alignChip: { borderWidth: 1, borderColor: C.border, backgroundColor: "#F8FAFC", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  alignChipText: { fontWeight: "700", fontSize: 11.5, color: C.ink2 },
 });

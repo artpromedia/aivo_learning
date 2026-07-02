@@ -4,7 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import * as ImagePicker from "expo-image-picker";
 import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { HomeworkAssignment, LessonRun } from "@mobile/shared";
+import type { HomeworkAssignment, LearnerEngagement, LessonRun } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useLearnerProfile } from "@mobile/learnerProfile";
@@ -50,6 +50,9 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   // Web parity (/parent/learners/[learnerId]/homework): the homework page also
   // reads recent lesson runs so guardians see the lessons tied to homework.
   const runs = useData<LessonRun[]>(() => api.listLessonRuns(learnerId), [learnerId], []);
+  // Web parity (HomeworkHelperClient): real star balance from family-svc
+  // engagement — only rendered once it loads, never a made-up number.
+  const eng = useData<LearnerEngagement | undefined>(() => api.getLearnerEngagement(learnerId), [learnerId], undefined as never);
   const [busy, setBusy] = React.useState(false);
   const [typing, setTyping] = React.useState(false);
   const [text, setText] = React.useState("");
@@ -115,6 +118,12 @@ export function Homework({ tablet }: { tablet?: boolean }) {
       <BackToHome />
       <View style={s.center}>
         <Bob source={CLOUD} size={tablet ? 130 : 104} />
+        {eng.data ? (
+          <View style={[s.starPill, { backgroundColor: theme.card, borderColor: theme.cardBorder }]} accessibilityLabel={`${eng.data.stars} stars`}>
+            <Text style={{ fontSize: 15 }}>⭐</Text>
+            <Text style={[s.starPillText, { color: theme.text }]}>{eng.data.stars}</Text>
+          </View>
+        ) : null}
         <Text style={[s.title, { color: theme.text }, tablet && { fontSize: 30 }]}>Got homework? Let's do it together!</Text>
         <Text style={[s.body, { color: theme.textMuted }]}>Show me your worksheet and I'll help you understand it — one step at a time. I never just give answers. 💜</Text>
 
@@ -204,6 +213,8 @@ export function Homework({ tablet }: { tablet?: boolean }) {
 
 const s = StyleSheet.create({
   center: { alignItems: "center", maxWidth: 460, width: "100%", alignSelf: "center" },
+  starPill: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderRadius: 999, paddingHorizontal: 13, paddingVertical: 6, marginTop: 8 },
+  starPillText: { fontWeight: "800", fontSize: 14.5 },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 25, color: C.ink, textAlign: "center", marginTop: 4 },
   body: { fontSize: 14.5, color: C.ink2, textAlign: "center", marginTop: 8, marginBottom: 18, lineHeight: 21, fontFamily: FONT.body },
   error: { color: "#DC2626", fontWeight: "700", fontSize: 13.5, marginBottom: 12, textAlign: "center" },
