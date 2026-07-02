@@ -16,17 +16,26 @@ export default function OverviewTab() {
   const t = useTranslations("parent.learnerProfile.overview");
   const tc = useTranslations("common");
 
+  const learner = useResult(() => api.getLearner(learnerId), [learnerId]);
   const mastery = useResult(() => api.getMasteryMap(learnerId), [learnerId]);
   const iep = useResult(() => api.getIEPForLearner(learnerId), [learnerId]);
   const lessons = useResult(() => api.listLessonRuns(learnerId), [learnerId]);
   const team = useResult(() => api.listTeamMembers(learnerId), [learnerId]);
   const brain = useResult(() => api.getBrainProfile(learnerId), [learnerId]);
 
-  const all = [mastery, iep, lessons, team, brain];
+  // mastery + IEP are the page-critical reads; the learner name and the brain
+  // card degrade gracefully (a learner without an approved brain profile is a
+  // normal setup state, not an error).
+  const all = [learner, mastery, iep, lessons, team, brain];
   if (all.some((r) => r.status === "loading")) return <Loading label={tc("states.loading")} />;
-  if (all.some((r) => r.status === "error") || !mastery.data || !iep.data || !brain.data) {
+  if (mastery.status === "error" || iep.status === "error" || !mastery.data || !iep.data) {
     return <ErrorState onRetry={() => all.forEach((r) => r.reload())} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
   }
+
+  const name = learner.data?.firstName ?? tc("aLearner");
+  const brainProfile = brain.status === "success" ? brain.data : undefined;
+  const superpowers = (brainProfile?.superpowers ?? []).slice(0, 3);
+  const motivators = (brainProfile?.motivators ?? []).slice(0, 4);
 
   const kpis = [
     { label: t("overallMastery"), value: `${mastery.data.overallPct}%`, cls: "text-teal-600" },
@@ -47,27 +56,55 @@ export default function OverviewTab() {
       </div>
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <div className="rounded-[18px] border border-[var(--parent-hero-border)] bg-gradient-to-br from-[#F3EEFE] to-[#FBF4EA] p-[22px]">
-          <div className="mb-1.5 flex items-center gap-2.5 font-heading text-base font-bold text-ink">
-            <Sparkles className="size-[19px] text-primary" aria-hidden />
-            {t("persona", { persona: brain.data.tutorPersona })}
-          </div>
-          <p className="mb-3.5 text-[13.5px] leading-relaxed text-muted">
-            {t("personaBody", { name: "Liam" })}
-          </p>
-          <Link href={`/parent/learners/${learnerId}/brain-profile`} className="inline-block rounded-[11px] border border-primary-light/60 bg-card px-4 py-2 text-[13px] font-extrabold text-primary hover:bg-primary/5">
-            {t("viewBrain")}
-          </Link>
+          {brainProfile ? (
+            <>
+              <div className="mb-1.5 flex items-center gap-2.5 font-heading text-base font-bold text-ink">
+                <Sparkles className="size-[19px] text-primary" aria-hidden />
+                {t("persona", { persona: brainProfile.tutorPersona })}
+              </div>
+              {motivators.length > 0 && (
+                <div className="mb-3.5">
+                  <div className="mb-1.5 text-xs font-extrabold uppercase tracking-wide text-muted">{t("motivatedBy", { name })}</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {motivators.map((m) => (
+                      <span key={m} className="rounded-full bg-primary/10 px-2.5 py-1 text-[12px] font-extrabold text-primary-dark">{m}</span>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <Link href={`/parent/learners/${learnerId}/brain-profile`} className="inline-block rounded-[11px] border border-primary-light/60 bg-card px-4 py-2 text-[13px] font-extrabold text-primary hover:bg-primary/5">
+                {t("viewBrain")}
+              </Link>
+            </>
+          ) : (
+            <>
+              <div className="mb-1.5 flex items-center gap-2.5 font-heading text-base font-bold text-ink">
+                <Sparkles className="size-[19px] text-primary" aria-hidden />
+                {t("brainNotReadyTitle")}
+              </div>
+              <p className="mb-3.5 text-[13.5px] leading-relaxed text-muted">
+                {t("brainNotReadyBody", { name })}
+              </p>
+              <Link href={`/parent/learners/${learnerId}/brain-profile`} className="inline-block rounded-[11px] border border-primary-light/60 bg-card px-4 py-2 text-[13px] font-extrabold text-primary hover:bg-primary/5">
+                {t("viewBrain")}
+              </Link>
+            </>
+          )}
         </div>
         <Card>
           <div className="mb-3 font-heading text-base font-bold text-ink">{t("workingWell")}</div>
-          <div className="flex flex-col gap-2.5">
-            {(["one", "two", "three"] as const).map((k) => (
-              <div key={k} className="flex items-center gap-2.5 text-[13.5px] font-semibold text-ink-2">
-                <CheckCircle2 className="size-[17px] shrink-0 text-emerald-500" aria-hidden />
-                {t(`well.${k}`)}
-              </div>
-            ))}
-          </div>
+          {superpowers.length > 0 ? (
+            <div className="flex flex-col gap-2.5">
+              {superpowers.map((s) => (
+                <div key={s} className="flex items-center gap-2.5 text-[13.5px] font-semibold text-ink-2">
+                  <CheckCircle2 className="size-[17px] shrink-0 text-emerald-500" aria-hidden />
+                  {s}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-[13px] text-muted">{t("wellEmpty", { name })}</p>
+          )}
         </Card>
       </div>
     </div>

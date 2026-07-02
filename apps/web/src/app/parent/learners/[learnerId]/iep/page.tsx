@@ -25,14 +25,16 @@ export default function IepTab() {
   const tc = useTranslations("common");
   const { toast } = useToast();
   const iep = useResult(() => api.getIEPForLearner(learnerId), [learnerId]);
+  const learner = useResult(() => api.getLearner(learnerId), [learnerId]);
 
-  if (iep.status === "loading") return <Loading label={tc("states.loading")} />;
+  if (iep.status === "loading" || learner.status === "loading") return <Loading label={tc("states.loading")} />;
+  const learnerName = learner.data?.firstName ?? tc("aLearner");
   if (iep.status === "error" || !iep.data) {
     return <ErrorState onRetry={iep.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
   }
   const data = iep.data;
   if (data.goals.length === 0) {
-    return <EmptyState title={t("empty")} body={t("emptyBody", { name: "Liam" })} illustration="coach" />;
+    return <EmptyState title={t("empty")} body={t("emptyBody", { name: learnerName })} illustration="coach" />;
   }
 
   const active = data.goals.filter((g) => g.status !== "completed").length;
@@ -42,7 +44,6 @@ export default function IepTab() {
     ? new Date(data.updatedAt).toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric" })
     : "—";
 
-  const learnerName = "Liam";
   const actDownload = () => {
     const lines: string[] = [
       `Last updated: ${updated}`,
@@ -74,7 +75,7 @@ export default function IepTab() {
         </span>
         <div className="min-w-[200px] flex-1">
           <div className="font-heading text-[17px] font-bold text-ink">{t("glance")}</div>
-          <div className="text-[13px] text-muted">{t("glanceBody", { name: "Liam", date: updated })}</div>
+          <div className="text-[13px] text-muted">{t("glanceBody", { name: learnerName, date: updated })}</div>
         </div>
         <div className="flex gap-5">
           {[
@@ -150,38 +151,44 @@ export default function IepTab() {
           })}
         </div>
 
-        {/* right rail */}
+        {/* right rail — derived from the learner's REAL goals, never canned copy */}
         <div className="flex flex-col gap-3.5">
           <Card>
             <div className="mb-3.5 font-heading text-[15px] font-bold text-ink">{t("focusAreas")}</div>
             <div className="flex flex-col gap-3.5">
-              {[
-                { Icon: Type, label: "Building foundational reading", sub: "Strengthening phonics and comprehension.", tint: "bg-primary/10 text-primary" },
-                { Icon: PenLine, label: "Expressing ideas clearly", sub: "Developing writing for confidence.", tint: "bg-teal-50 text-teal-600" },
-                { Icon: Brain, label: "Growing independence", sub: "Focus and self-regulation strategies.", tint: "bg-amber-50 text-amber-600" },
-              ].map((f) => (
-                <div key={f.label} className="flex gap-2.5">
-                  <span className={cn("grid size-[34px] shrink-0 place-items-center rounded-[10px]", f.tint)}>
-                    <f.Icon className="size-[17px]" aria-hidden />
-                  </span>
-                  <div>
-                    <div className="text-[13px] font-extrabold text-ink">{f.label}</div>
-                    <div className="text-xs leading-snug text-muted">{f.sub}</div>
+              {data.goals.slice(0, 3).map((g, i) => {
+                const Icon = [Type, PenLine, Brain][i % 3];
+                const tint = ["bg-primary/10 text-primary", "bg-teal-50 text-teal-600", "bg-amber-50 text-amber-600"][i % 3];
+                return (
+                  <div key={g.id} className="flex gap-2.5">
+                    <span className={cn("grid size-[34px] shrink-0 place-items-center rounded-[10px]", tint)}>
+                      <Icon className="size-[17px]" aria-hidden />
+                    </span>
+                    <div>
+                      <div className="text-[13px] font-extrabold text-ink">{g.area}</div>
+                      <div className="text-xs leading-snug text-muted">{g.title}</div>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </Card>
-          <div className="rounded-[18px] border border-emerald-200 bg-emerald-50 p-[18px]">
-            <div className="mb-2.5 font-heading text-sm font-bold text-emerald-700">
-              {tov("workingWell")}
+          {data.goals.some((g) => g.progressPct >= 50) && (
+            <div className="rounded-[18px] border border-emerald-200 bg-emerald-50 p-[18px]">
+              <div className="mb-2.5 font-heading text-sm font-bold text-emerald-700">
+                {tov("workingWell")}
+              </div>
+              <div className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-ink-2">
+                {[...data.goals]
+                  .filter((g) => g.progressPct >= 50)
+                  .sort((a, b) => b.progressPct - a.progressPct)
+                  .slice(0, 3)
+                  .map((g) => (
+                    <div key={g.id}>✓ {g.title} — {g.progressPct}%</div>
+                  ))}
+              </div>
             </div>
-            <div className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-ink-2">
-              <div>✓ Great progress in phonics</div>
-              <div>✓ More confident during lessons</div>
-              <div>✓ Using self-regulation strategies</div>
-            </div>
-          </div>
+          )}
           <Card>
             <div className="mb-2.5 font-heading text-sm font-bold text-ink">{t("accommodations")}</div>
             <div className="flex flex-wrap gap-1.5">

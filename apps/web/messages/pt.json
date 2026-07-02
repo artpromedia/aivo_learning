@@ -1208,18 +1208,16 @@
         "lessons30d": "Lições (30 dias)",
         "overallMastery": "Domínio geral",
         "persona": "Persona do tutor AIVO: {persona}",
-        "personaBody": "{name} responde melhor a incentivo e a um ritmo suave com vitórias frequentes. O tutor mantém as sessões curtas, celebra o esforço e oferece pausas tranquilas.",
         "viewBrain": "Ver perfil do cérebro →",
-        "well": {
-          "one": "Ótimo progresso em fonética",
-          "three": "Usando estratégias de autorregulação",
-          "two": "Mais confiante durante as lições"
-        },
-        "workingWell": "O que está dando certo"
+        "workingWell": "O que está dando certo",
+        "motivatedBy": "O que motiva {name}",
+        "brainNotReadyTitle": "Perfil do cérebro em andamento",
+        "brainNotReadyBody": "O perfil de aprendizagem personalizado de {name} ainda não está pronto. Ele é criado a partir da avaliação e das primeiras sessões — volte em breve.",
+        "wellEmpty": "Ainda estamos aprendendo o que funciona melhor para {name}. Os destaques aparecerão aqui após algumas sessões."
       },
       "progress": {
         "empty": "Ainda não há dados de progresso",
-        "growthBody": "A leitura é o maior avanço de {name} neste mês. As contas de matemática estão ficando mais rápidas e seguras.",
+        "growthBody": "O domínio geral é de {pct}% ({delta} nos últimos 30 dias). Matéria mais forte agora: {subject}.",
         "growthTitle": "Crescimento deste mês",
         "masteryBySubject": "Domínio por matéria",
         "onGrade": "No nível do ano",
@@ -7980,6 +7978,7 @@
         "❤️ Amo você!"
       ],
       "cheerSent": "Enviado para {learner}!",
+      "cheerNoThread": "Ainda não há uma conversa com a equipe de apoio — abra Mensagens para iniciar uma.",
       "cheerSubtitle": "Um pequeno incentivo faz toda a diferença.",
       "cheerTitle": "Enviar incentivo",
       "errorTitle": "Não foi possível carregar as novidades de {learner}",

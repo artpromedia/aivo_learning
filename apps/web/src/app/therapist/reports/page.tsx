@@ -12,13 +12,12 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 
-const THERAPIST_ID = "david-reyes";
 
 export default function TherapistReportsPage() {
   const t = useTranslations("therapist.reports");
   const tc = useTranslations("common");
   const { toast } = useToast();
-  const reports = useResult(() => api.listTherapistReports(THERAPIST_ID), []);
+  const reports = useResult(() => api.listTherapistReports(), []);
 
   return (
     <div>

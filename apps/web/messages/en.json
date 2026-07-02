@@ -910,14 +910,12 @@
         "lessons30d": "Lessons (30d)",
         "careTeam": "Care team",
         "persona": "AIVO tutor persona: {persona}",
-        "personaBody": "{name} responds best to encouragement and gentle pacing with frequent wins. The tutor keeps sessions short, celebrates effort, and offers calm breaks.",
         "viewBrain": "View brain profile →",
         "workingWell": "What’s working well",
-        "well": {
-          "one": "Great progress in phonics",
-          "two": "More confident during lessons",
-          "three": "Using self-regulation strategies"
-        }
+        "motivatedBy": "What motivates {name}",
+        "brainNotReadyTitle": "Brain profile in progress",
+        "brainNotReadyBody": "{name}’s personalized learning profile isn’t ready yet. It’s built from the assessment and early sessions — check back soon.",
+        "wellEmpty": "We’re still learning what works best for {name}. Highlights appear here after a few sessions."
       },
       "iep": {
         "glance": "IEP at a glance",
@@ -938,7 +936,7 @@
       "progress": {
         "masteryBySubject": "Mastery by subject",
         "growthTitle": "This month’s growth",
-        "growthBody": "Reading is {name}’s strongest gain this month. Math facts are getting faster and more confident.",
+        "growthBody": "Overall mastery is {pct}% ({delta} over the last 30 days). Strongest subject right now: {subject}.",
         "skills": "Skills",
         "onGrade": "On grade level",
         "tracked": "Tracked total",
@@ -2607,6 +2605,7 @@
         "❤️ Love you!"
       ],
       "cheerSent": "Sent to {learner}!",
+      "cheerNoThread": "No care-team conversation is available yet — open Messages to start one.",
       "errorTitle": "We couldn’t load {learner}’s updates"
     },
     "progress": {

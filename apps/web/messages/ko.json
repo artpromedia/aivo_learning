@@ -1208,18 +1208,16 @@
         "lessons30d": "수업 (최근 30일)",
         "overallMastery": "전체 숙달도",
         "persona": "AIVO 튜터 페르소나: {persona}",
-        "personaBody": "{name}님은 자주 성취감을 느낄 수 있도록 격려와 부드러운 속도 조절을 받을 때 가장 좋은 반응을 보입니다. 튜터는 세션을 짧게 유지하고 노력을 칭찬하며 차분한 휴식을 제공합니다.",
         "viewBrain": "브레인 프로필 보기 →",
-        "well": {
-          "one": "파닉스에서 훌륭한 진전",
-          "three": "자기 조절 전략 활용",
-          "two": "수업 중 자신감 향상"
-        },
-        "workingWell": "잘 되고 있는 점"
+        "workingWell": "잘 되고 있는 점",
+        "motivatedBy": "{name}에게 동기를 주는 것",
+        "brainNotReadyTitle": "브레인 프로필 준비 중",
+        "brainNotReadyBody": "{name}의 맞춤형 학습 프로필이 아직 준비되지 않았습니다. 평가와 초기 세션을 바탕으로 만들어집니다. 곧 다시 확인해 주세요.",
+        "wellEmpty": "{name}에게 가장 잘 맞는 방법을 아직 배우는 중입니다. 몇 번의 세션 후 하이라이트가 여기에 표시됩니다."
       },
       "progress": {
         "empty": "아직 진행 데이터가 없습니다",
-        "growthBody": "이번 달 {name}님의 가장 큰 성장은 읽기입니다. 수학 연산은 점점 더 빠르고 자신 있게 발전하고 있습니다.",
+        "growthBody": "전체 숙달도는 {pct}%입니다(지난 30일 동안 {delta}). 현재 가장 강한 과목: {subject}.",
         "growthTitle": "이번 달의 성장",
         "masteryBySubject": "과목별 숙달도",
         "onGrade": "학년 수준 도달",
@@ -7980,6 +7978,7 @@
         "❤️ 사랑해요!"
       ],
       "cheerSent": "{learner}님에게 보냈습니다!",
+      "cheerNoThread": "아직 케어팀 대화가 없습니다. 메시지를 열어 대화를 시작하세요.",
       "cheerSubtitle": "작은 응원이 큰 힘이 됩니다.",
       "cheerTitle": "격려 보내기",
       "errorTitle": "{learner}님의 업데이트를 불러올 수 없습니다",

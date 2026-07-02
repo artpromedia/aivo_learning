@@ -1208,18 +1208,16 @@
         "lessons30d": "课程（近 30 天）",
         "overallMastery": "整体掌握度",
         "persona": "AIVO 辅导风格：{persona}",
-        "personaBody": "{name} 在获得鼓励、节奏舒缓且能频繁取得成就时表现最佳。辅导会保持课程简短、肯定努力，并提供平静的休息时间。",
         "viewBrain": "查看大脑画像 →",
-        "well": {
-          "one": "拼读方面进步显著",
-          "three": "运用自我调节策略",
-          "two": "课堂上更自信"
-        },
-        "workingWell": "进展顺利之处"
+        "workingWell": "进展顺利之处",
+        "motivatedBy": "激励{name}的因素",
+        "brainNotReadyTitle": "大脑档案生成中",
+        "brainNotReadyBody": "{name}的个性化学习档案尚未就绪。它由评估和早期课程生成——请稍后再来查看。",
+        "wellEmpty": "我们仍在了解最适合{name}的方式。几节课后，亮点将显示在这里。"
       },
       "progress": {
         "empty": "暂无进度数据",
-        "growthBody": "本月 {name} 在阅读方面进步最大。数学口算也变得更快、更有把握。",
+        "growthBody": "总体掌握度为{pct}%（过去30天{delta}）。当前最强科目：{subject}。",
         "growthTitle": "本月成长",
         "masteryBySubject": "各科掌握度",
         "onGrade": "达到年级水平",
@@ -7980,6 +7978,7 @@
         "❤️ 爱你！"
       ],
       "cheerSent": "已发送给 {learner}！",
+      "cheerNoThread": "还没有护理团队对话——请打开“消息”开始一个。",
       "cheerSubtitle": "一点鼓励，能带来很大力量。",
       "cheerTitle": "送出鼓励",
       "errorTitle": "无法加载 {learner} 的最新动态",

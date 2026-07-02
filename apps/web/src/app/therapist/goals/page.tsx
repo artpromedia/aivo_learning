@@ -32,7 +32,7 @@ export default function TherapistGoalsPage() {
 
   // Human-readable client name for the heading — the caseload composite carries names,
   // scope only carries ids. Falls back to the id when the name hasn't resolved yet.
-  const caseload = useResult(() => api.listCaseload(""), []);
+  const caseload = useResult(() => api.listCaseload(), []);
   const activeClient = React.useMemo(
     () => (caseload.data ?? []).find((c) => c.id === clientId) ?? null,
     [caseload.data, clientId],

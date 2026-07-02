@@ -18,11 +18,13 @@ export default function HomeworkTab() {
   const ts = useTranslations("tutors.subjects");
   const tc = useTranslations("common");
   const runs = useResult(() => api.listLessonRuns(learnerId), [learnerId]);
+  const learner = useResult(() => api.getLearner(learnerId), [learnerId]);
 
-  if (runs.status === "loading") return <Loading label={tc("states.loading")} />;
+  if (runs.status === "loading" || learner.status === "loading") return <Loading label={tc("states.loading")} />;
   if (runs.status === "error") {
     return <ErrorState onRetry={runs.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
   }
+  const name = learner.data?.firstName ?? tc("aLearner");
   const rows = runs.data ?? [];
   const cta = (s: string) => (s === "completed" ? t("view") : s === "in_progress" ? t("continue") : t("start"));
 
@@ -30,7 +32,7 @@ export default function HomeworkTab() {
     <div>
       <div className="mb-4 flex items-center gap-3 rounded-2xl border border-[#E6DFF6] bg-[#F4F1FB] px-[18px] py-[15px]">
         <Shield className="size-5 shrink-0 text-primary" aria-hidden />
-        <div className="text-[13.5px] font-semibold text-[#5B4A86]">{t("note", { name: "Liam" })}</div>
+        <div className="text-[13.5px] font-semibold text-[#5B4A86]">{t("note", { name })}</div>
       </div>
       {rows.length === 0 ? (
         <EmptyState title={t("empty")} illustration="coach" variant="compact" />

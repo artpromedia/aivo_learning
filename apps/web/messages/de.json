@@ -1208,18 +1208,16 @@
         "lessons30d": "Lektionen (30 T.)",
         "overallMastery": "Gesamtbeherrschung",
         "persona": "AIVO-Tutor-Persona: {persona}",
-        "personaBody": "{name} spricht am besten auf Ermutigung und ein sanftes Tempo mit häufigen Erfolgserlebnissen an. Der Tutor hält die Sitzungen kurz, würdigt jede Anstrengung und bietet ruhige Pausen.",
         "viewBrain": "Gehirnprofil ansehen →",
-        "well": {
-          "one": "Großer Fortschritt beim Lautelesen",
-          "three": "Anwendung von Selbstregulationsstrategien",
-          "two": "Mehr Selbstvertrauen während der Lektionen"
-        },
-        "workingWell": "Was gut läuft"
+        "workingWell": "Was gut läuft",
+        "motivatedBy": "Was {name} motiviert",
+        "brainNotReadyTitle": "Gehirnprofil in Arbeit",
+        "brainNotReadyBody": "Das personalisierte Lernprofil von {name} ist noch nicht fertig. Es entsteht aus der Einschätzung und den ersten Sitzungen – schauen Sie bald wieder vorbei.",
+        "wellEmpty": "Wir lernen noch, was für {name} am besten funktioniert. Highlights erscheinen hier nach einigen Sitzungen."
       },
       "progress": {
         "empty": "Noch keine Fortschrittsdaten",
-        "growthBody": "Lesen ist in diesem Monat der stärkste Zuwachs von {name}. Mathe-Aufgaben gehen schneller und sicherer von der Hand.",
+        "growthBody": "Die Gesamtbeherrschung liegt bei {pct} % ({delta} in den letzten 30 Tagen). Stärkstes Fach derzeit: {subject}.",
         "growthTitle": "Entwicklung in diesem Monat",
         "masteryBySubject": "Beherrschung nach Fach",
         "onGrade": "Auf Klassenniveau",
@@ -7980,6 +7978,7 @@
         "❤️ Hab dich lieb!"
       ],
       "cheerSent": "An {learner} gesendet!",
+      "cheerNoThread": "Es gibt noch keine Unterhaltung mit dem Betreuungsteam – öffnen Sie „Nachrichten“, um eine zu starten.",
       "cheerSubtitle": "Ein kleiner Zuspruch bewirkt viel.",
       "cheerTitle": "Ermutigung senden",
       "errorTitle": "Wir konnten die Updates von {learner} nicht laden",

@@ -11,14 +11,13 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { ProvisioningBadge } from "./ProvisioningBadge";
 
-const THERAPIST_ID = "david-reyes";
 const KPI_COLOR = ["text-pink-700", "text-primary", "text-teal-600", "text-amber-600"];
 
 export function TherapistHome({ name }: { name: string }) {
   const t = useTranslations("therapist.home");
   const tc = useTranslations("common");
-  const kpis = useResult(() => api.getTherapistKpis(THERAPIST_ID), []);
-  const today = useResult(() => api.listTodaySessions(THERAPIST_ID), []);
+  const kpis = useResult(() => api.getTherapistKpis(), []);
+  const today = useResult(() => api.listTodaySessions(), []);
 
   const quick: { key: string; href: string; icon: LucideIcon; tint: string }[] = [
     { key: "updateGoals", href: "/therapist/goals", icon: Target, tint: "bg-pink-50 text-pink-700" },

@@ -34,6 +34,8 @@ export default function ProgressTab() {
 
   const onGrade = m.skills.filter((s) => s.level === "on_grade" || s.level === "advanced").length;
   const stretching = m.skills.filter((s) => s.level === "new").length;
+  const strongest = [...m.bySubject].sort((a, b) => b.pct - a.pct)[0];
+  const deltaStr = `${m.deltaPct >= 0 ? "+" : ""}${m.deltaPct}%`;
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
@@ -62,7 +64,9 @@ export default function ProgressTab() {
           <div className="mb-1.5 flex items-center gap-2 font-heading text-[15px] font-bold text-teal-700">
             <TrendingUp className="size-[18px]" aria-hidden /> {t("growthTitle")}
           </div>
-          <p className="text-sm leading-relaxed text-ink-2">{t("growthBody", { name: "Liam" })}</p>
+          <p className="text-sm leading-relaxed text-ink-2">
+            {t("growthBody", { subject: ts(strongest.subject), pct: m.overallPct, delta: deltaStr })}
+          </p>
         </div>
         <Card>
           <div className="mb-3 font-heading text-[15px] font-bold text-ink">{t("skills")}</div>

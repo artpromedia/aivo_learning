@@ -10,12 +10,11 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { ProvisioningBadge } from "@/components/therapist/ProvisioningBadge";
 
-const THERAPIST_ID = "david-reyes";
 
 export default function TherapistClientsPage() {
   const t = useTranslations("therapist.clients");
   const tc = useTranslations("common");
-  const clients = useResult(() => api.listCaseload(THERAPIST_ID), []);
+  const clients = useResult(() => api.listCaseload(), []);
   const rows = clients.data ?? [];
   const district = rows.filter((r) => r.provisioning === "district").length;
   const priv = rows.filter((r) => r.provisioning === "parent").length;

@@ -1208,18 +1208,16 @@
         "lessons30d": "レッスン（30日）",
         "overallMastery": "総合習熟度",
         "persona": "AIVOチューターのペルソナ：{persona}",
-        "personaBody": "{name}さんは励ましと、こまめな成功体験を伴う穏やかなペース配分に最もよく反応します。チューターはセッションを短く保ち、努力を称え、落ち着いた休憩を提供します。",
         "viewBrain": "ブレインプロフィールを見る →",
-        "well": {
-          "one": "フォニックスで大きく前進",
-          "three": "自己調整の方略を活用",
-          "two": "レッスン中の自信が向上"
-        },
-        "workingWell": "うまくいっていること"
+        "workingWell": "うまくいっていること",
+        "motivatedBy": "{name}のやる気を引き出すもの",
+        "brainNotReadyTitle": "ブレインプロファイルを作成中",
+        "brainNotReadyBody": "{name}のパーソナライズされた学習プロファイルはまだ準備中です。アセスメントと最初のセッションから作成されます。しばらくしてからご確認ください。",
+        "wellEmpty": "{name}に最適な方法をまだ学んでいます。数回のセッション後にハイライトがここに表示されます。"
       },
       "progress": {
         "empty": "進捗データはまだありません",
-        "growthBody": "今月、{name}さんが最も伸びたのは読解です。算数の計算は、より速く、より自信を持ってできるようになっています。",
+        "growthBody": "全体の習熟度は{pct}%（過去30日間で{delta}）。現在最も得意な教科：{subject}。",
         "growthTitle": "今月の成長",
         "masteryBySubject": "教科別の習熟度",
         "onGrade": "学年相当",
@@ -7980,6 +7978,7 @@
         "❤️ 大好きだよ！"
       ],
       "cheerSent": "{learner}に送信しました！",
+      "cheerNoThread": "ケアチームとの会話はまだありません。メッセージを開いて開始してください。",
       "cheerSubtitle": "ちょっとした応援が大きな力になります。",
       "cheerTitle": "励ましを送る",
       "errorTitle": "{learner}の更新を読み込めませんでした",

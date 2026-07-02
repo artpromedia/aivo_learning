@@ -112,9 +112,18 @@ export const listLearnersForParent = async (parentId: ID) => {
     (w) => adaptLearners(w, parentId),
     () => resolve<Learner[]>([], []));
 };
-// Flipped → family-svc learner detail (real learner record).
-export const getLearner = (id: ID) =>
-  viaService<Learner, Learner | undefined>("family", `/api/family/learners/${encodeURIComponent(id)}/detail`, (w) => w, () => ok<Learner | undefined>(undefined));
+// Flipped → family-svc learner detail (real learner record). Falls back to the
+// local web-BFF detail route (guardian-scoped) when family-svc can't serve this
+// learner — a web-provisioned learner is otherwise invisible to the profile
+// layout and every tab under it.
+export const getLearner = async (id: ID): Promise<Result<Learner | undefined>> => {
+  const res = await viaService<Learner, Learner | undefined>(
+    "family", `/api/family/learners/${encodeURIComponent(id)}/detail`, (w) => w, () => ok<Learner | undefined>(undefined));
+  if (res.status === "error" && res.error && SETUP_DEGRADE_CODES.includes(res.error.code)) {
+    return call<Learner | undefined>(`/api/parent/learners/${encodeURIComponent(id)}`);
+  }
+  return res;
+};
 /** Onboarding "Add learner" → creates a real, guardian-scoped learner record (web BFF/PGlite). */
 export const createLearner = (input: { firstName: string; lastName?: string; grade?: string; iep?: string }) =>
   call<Learner>("/api/parent/learners", { method: "POST", body: JSON.stringify(input) });
@@ -239,15 +248,31 @@ export const parentCanAccessLearner = async (parentId: ID, learnerId: ID): Promi
 // Flipped → family-svc composite engagement endpoint (exact shape match).
 const emptyEngagement = (id: ID): LearnerEngagement => ({ learnerId: id, currentStreakDays: 0, stars: 0, minutesToday: 0, lessonsToday: 0, week: [] });
 const emptyMastery = (id: ID): MasteryMap => ({ learnerId: id, overallPct: 0, deltaPct: 0, skills: [], bySubject: [] });
+/**
+ * Learner-scoped family-svc reads must never hard-fail a persona surface for
+ * SETUP states: the learner may not exist in family-svc yet (web-BFF
+ * provisioned), the guardian/teacher grant may not be synced (401/403/404),
+ * or the service may be unconfigured/unreachable in this topology. Those
+ * degrade to a truthful empty value — genuine failures (5xx) still surface.
+ * Server-side access checks stay authoritative; this never reveals data.
+ */
+const SETUP_DEGRADE_CODES = ["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE", "SVC_401", "SVC_403", "SVC_404"];
+async function degradeSetupToEmpty<T>(read: Promise<Result<T>>, empty: () => T): Promise<Result<T>> {
+  const res = await read;
+  if (res.status === "error" && res.error && SETUP_DEGRADE_CODES.includes(res.error.code)) {
+    return { status: "success", data: empty() };
+  }
+  return res;
+}
 export const getLearnerEngagement = (id: ID) =>
-  viaService<LearnerEngagement, LearnerEngagement>(
+  degradeSetupToEmpty(viaService<LearnerEngagement, LearnerEngagement>(
     "family", `/api/family/learners/${encodeURIComponent(id)}/engagement`,
-    (w) => w, () => resolve<LearnerEngagement>(emptyEngagement(id), emptyEngagement(id)));
+    (w) => w, () => resolve<LearnerEngagement>(emptyEngagement(id), emptyEngagement(id))), () => emptyEngagement(id));
 // Flipped → family-svc composite mastery endpoint (brain_states.mastery_levels → MasteryMap).
 export const getMasteryMap = (id: ID) =>
-  viaService<MasteryMap, MasteryMap>(
+  degradeSetupToEmpty(viaService<MasteryMap, MasteryMap>(
     "family", `/api/family/learners/${encodeURIComponent(id)}/mastery`,
-    (w) => w, () => resolve<MasteryMap>(emptyMastery(id), emptyMastery(id)));
+    (w) => w, () => resolve<MasteryMap>(emptyMastery(id), emptyMastery(id))), () => emptyMastery(id));
 // Flipped → family-svc: real IEP goals (progress endpoint) + accommodations (profile endpoint).
 export const getIEPForLearner = async (id: ID): Promise<Result<IEP>> => {
   try {
@@ -283,11 +308,21 @@ export const getIEPForLearner = async (id: ID): Promise<Result<IEP>> => {
 // Canonical → family-svc brain profile (brain_states + parent_assessments).
 // Falls back to the web BFF derive (aivo_web) when family-svc is unconfigured/
 // unreachable, so a brand-new learner still renders Brain Review.
-export const getBrainProfile = (id: ID) =>
-  viaService<BrainProfile, BrainProfile>(
+export const getBrainProfile = async (id: ID): Promise<Result<BrainProfile>> => {
+  const res = await viaService<BrainProfile, BrainProfile>(
     "family", `/api/family/learners/${encodeURIComponent(id)}/brain`,
     (w) => w,
     () => call<BrainProfile>(`/api/brain/${encodeURIComponent(id)}/profile`));
+  // The web BFF derives a REAL profile from local brain_states + the saved
+  // parent assessment. Use it whenever family-svc can't serve this learner
+  // (unconfigured/unreachable, or the learner/grant isn't synced there yet) —
+  // the local route enforces its own tenant+guardian scope, so this stays
+  // fail-closed for genuinely unauthorized callers.
+  if (res.status === "error" && res.error && SETUP_DEGRADE_CODES.includes(res.error.code)) {
+    return call<BrainProfile>(`/api/brain/${encodeURIComponent(id)}/profile`);
+  }
+  return res;
+};
 
 // ---------- Brain-Clone review gate (brain handoff PROMPT 3) → app server /api/brain/** ----------
 // The teach gate: only an approved|amended clone may teach. Regenerate RETURNS the clone to review
@@ -306,9 +341,9 @@ export const getBrainCloneReadiness = (id: ID) =>
 
 // Flipped → family-svc lesson history (lesson_sessions → LessonRun[]).
 export const listLessonRuns = (id: ID) =>
-  viaService<LessonRun[], LessonRun[]>(
+  degradeSetupToEmpty(viaService<LessonRun[], LessonRun[]>(
     "family", `/api/family/learners/${encodeURIComponent(id)}/lesson-runs`,
-    (w) => w, () => resolve<LessonRun[]>([], []));
+    (w) => w, () => resolve<LessonRun[]>([], [])), () => []);
 // Composite dashboard read: engagement + mastery + lesson history in ONE call
 // (family-svc /dashboard), so the parent home makes a single round-trip instead
 // of three. Fallback composes the same fixtures the individual reads use.
@@ -327,8 +362,7 @@ export const getLearnerDashboard = async (id: ID) => {
   // yet: its ownership check answers 401/403/404 for a perfectly valid,
   // web-provisioned learner. That is a setup state — not an outage — so it must
   // never crash the dashboard. Real family-svc failures (5xx) still surface.
-  const DEGRADE_TO_EMPTY = ["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE", "SVC_401", "SVC_403", "SVC_404"];
-  if (res.status === "error" && res.error && DEGRADE_TO_EMPTY.includes(res.error.code)) return ok<LearnerDashboard>(empty);
+  if (res.status === "error" && res.error && SETUP_DEGRADE_CODES.includes(res.error.code)) return ok<LearnerDashboard>(empty);
   return res;
 };
 
@@ -740,7 +774,7 @@ export const getTeamEntitlements = (id: ID) =>
   );
 // Flipped → family-svc collaboration (real care team + invite).
 export const listTeamMembers = (id: ID) =>
-  viaService<MembersWire, TeamMember[]>("family", `/api/family/collaboration/${encodeURIComponent(id)}/members`, adaptTeamMembers, () => resolve<TeamMember[]>([], []));
+  degradeSetupToEmpty(viaService<MembersWire, TeamMember[]>("family", `/api/family/collaboration/${encodeURIComponent(id)}/members`, adaptTeamMembers, () => resolve<TeamMember[]>([], [])), () => []);
 // Flipped → canonical per-learner team route (transactional seat enforcement +
 // plan-based limits). Same limits the seat-usage UI shows; web + mobile share
 // this client so both enforce identically. Role → plural path segment.
@@ -991,7 +1025,7 @@ export const updateNotificationPreferences = (userId: ID, preferences: Notificat
     () => unavailable<{ updated: true }>("COMMS_SERVICE_UNCONFIGURED", "Notification preferences are unavailable.", "AIVO-COMMS-503"));
 // Flipped → family-svc (learner activity from milestones).
 export const getActivityFeed = (id: ID, _cursor?: string) =>
-  viaService<ActivityEvent[], ActivityEvent[]>("family", `/api/family/learners/${encodeURIComponent(id)}/activity`, (w) => w, () => resolve<ActivityEvent[]>([], []));
+  degradeSetupToEmpty(viaService<ActivityEvent[], ActivityEvent[]>("family", `/api/family/learners/${encodeURIComponent(id)}/activity`, (w) => w, () => resolve<ActivityEvent[]>([], [])), () => []);
 // PHASE-3: replace getActivityFeed polling with SSE/WebSocket subscription.
 
 // ---------- teacher (Step 9) ----------
@@ -1150,18 +1184,18 @@ export const declineInvite = (token?: string) =>
 
 // ---------- therapist (Step 9) ----------
 // Flipped → family-svc therapist composite (learnerTherapists + mastery + IEP).
-export const getTherapistKpis = (_tid: ID) =>
+export const getTherapistKpis = (_tid?: ID) =>
   viaService<Kpi[], Kpi[]>("family", "/api/family/therapist/kpis", (w) => w, () => ok<Kpi[]>([]));
-export const listTodaySessions = (_tid: ID) =>
+export const listTodaySessions = (_tid?: ID) =>
   viaService<RosterStudent[], RosterStudent[]>("family", "/api/family/therapist/caseload", (w) => w, () => resolve<RosterStudent[]>([], []));
-export const listCaseload = (_tid: ID) =>
+export const listCaseload = (_tid?: ID) =>
   viaService<RosterStudent[], RosterStudent[]>("family", "/api/family/therapist/caseload", (w) => w, () => resolve<RosterStudent[]>([], []));
 // Flipped → family-svc therapist composites (therapy_goals / therapy_sessions / caseload reports).
 export const listTherapyGoals = (clientId: ID) =>
   viaService<IEPGoal[], IEPGoal[]>("family", `/api/family/therapist/goals/${encodeURIComponent(clientId)}`, (w) => w, () => resolve<IEPGoal[]>([], []));
-export const listTherapySessions = (_tid: ID) =>
+export const listTherapySessions = (_tid?: ID) =>
   viaService<Session[], Session[]>("family", "/api/family/therapist/sessions", (w) => w, () => resolve<Session[]>([], []));
-export const listTherapistReports = (_tid: ID) =>
+export const listTherapistReports = (_tid?: ID) =>
   viaService<Report[], Report[]>("family", "/api/family/therapist/reports", (w) => w, () => resolve<Report[]>([], []));
 /** Session/support notes for a learner (family-svc caregiver_observations, tagged
  *  with the contributor's role). Access is verified server-side by

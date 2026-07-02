@@ -13,7 +13,6 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 
-const THERAPIST_ID = "david-reyes";
 const REF = Date.parse("2026-05-18T00:00:00Z"); // reference "now" for upcoming/done
 const CLIENT_COLOR: Record<string, string> = { liam: "#0D9488", maya: "#7C3AED", noah: "#0EA5E9", ava: "#EC4899" };
 const initials = (name: string) => name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
@@ -22,7 +21,7 @@ export default function TherapistSessionsPage() {
   const t = useTranslations("therapist.sessions");
   const tc = useTranslations("common");
   const { toast } = useToast();
-  const sessions = useResult(() => api.listTherapySessions(THERAPIST_ID), []);
+  const sessions = useResult(() => api.listTherapySessions(), []);
   const rows = [...(sessions.data ?? [])].sort((a, b) => +new Date(b.startsAt) - +new Date(a.startsAt));
 
   const [active, setActive] = React.useState<Session | null>(null);

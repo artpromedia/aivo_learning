@@ -1208,18 +1208,16 @@
         "lessons30d": "Leçons (30 j)",
         "overallMastery": "Maîtrise globale",
         "persona": "Personnalité du tuteur AIVO : {persona}",
-        "personaBody": "{name} répond le mieux aux encouragements et à un rythme doux ponctué de réussites fréquentes. Le tuteur garde des séances courtes, valorise l’effort et propose des pauses apaisantes.",
         "viewBrain": "Voir le profil cérébral →",
-        "well": {
-          "one": "Bons progrès en phonétique",
-          "three": "Utilise des stratégies d’autorégulation",
-          "two": "Plus confiant pendant les leçons"
-        },
-        "workingWell": "Ce qui fonctionne bien"
+        "workingWell": "Ce qui fonctionne bien",
+        "motivatedBy": "Ce qui motive {name}",
+        "brainNotReadyTitle": "Profil cérébral en cours",
+        "brainNotReadyBody": "Le profil d’apprentissage personnalisé de {name} n’est pas encore prêt. Il se construit à partir de l’évaluation et des premières sessions — revenez bientôt.",
+        "wellEmpty": "Nous apprenons encore ce qui fonctionne le mieux pour {name}. Les points forts apparaîtront ici après quelques sessions."
       },
       "progress": {
         "empty": "Aucune donnée de progression pour le moment",
-        "growthBody": "La lecture est le plus grand progrès de {name} ce mois-ci. Les faits mathématiques deviennent plus rapides et plus assurés.",
+        "growthBody": "La maîtrise globale est de {pct} % ({delta} sur les 30 derniers jours). Matière la plus forte en ce moment : {subject}.",
         "growthTitle": "Croissance de ce mois-ci",
         "masteryBySubject": "Maîtrise par matière",
         "onGrade": "Au niveau scolaire attendu",
@@ -7980,6 +7978,7 @@
         "❤️ Je t’aime !"
       ],
       "cheerSent": "Envoyé à {learner} !",
+      "cheerNoThread": "Aucune conversation avec l’équipe n’est encore disponible — ouvrez Messages pour en démarrer une.",
       "cheerSubtitle": "Un petit encouragement fait toute la différence.",
       "cheerTitle": "Envoyer des encouragements",
       "errorTitle": "Impossible de charger les nouvelles de {learner}",

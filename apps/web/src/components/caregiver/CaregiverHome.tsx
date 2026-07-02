@@ -47,10 +47,27 @@ export function CaregiverHome({ name }: { name: string }) {
     [learnerId],
   );
 
+  // Cheers are REAL messages into the caregiver's care-team thread (comms-svc),
+  // matching the mobile app — never a local-state-only fake success.
+  const conversations = useResult(() => api.listConversations(), []);
   const [cheerSent, setCheerSent] = React.useState(false);
+  const [cheerPending, setCheerPending] = React.useState(false);
   const cheers = t.raw("cheers") as string[];
   const [lastCheer, setLastCheer] = React.useState<string | null>(null);
-  const sendCheer = (cheer: string) => {
+  const sendCheer = async (cheer: string) => {
+    if (cheerPending) return;
+    const firstThread = conversations.data?.[0];
+    if (!firstThread) {
+      toast(t("cheerNoThread"), { tone: "error" });
+      return;
+    }
+    setCheerPending(true);
+    const res = await api.sendMessage(firstThread.id, cheer);
+    setCheerPending(false);
+    if (res.status !== "success") {
+      toast(res.error?.message ?? tc("states.errorBody"), { tone: "error" });
+      return;
+    }
     setLastCheer(cheer);
     setCheerSent(true);
     toast(t("cheerSent", { learner: learnerName }), { tone: "success" });
@@ -127,8 +144,9 @@ export function CaregiverHome({ name }: { name: string }) {
               <button
                 key={c}
                 type="button"
-                onClick={() => sendCheer(c)}
-                className="rounded-[12px] border border-default bg-surface px-3 py-3 text-[13.5px] font-extrabold text-ink hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                onClick={() => void sendCheer(c)}
+                disabled={cheerPending}
+                className="rounded-[12px] border border-default bg-surface px-3 py-3 text-[13.5px] font-extrabold text-ink hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
               >
                 {c}
               </button>
