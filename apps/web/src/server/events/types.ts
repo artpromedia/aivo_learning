@@ -108,6 +108,19 @@ export interface TutorAddonLifecyclePayload {
   effectiveAt: string;
   gracePeriodEndsAt?: string | null;
 }
+/** billing.plan.activated / deactivated — base consumer plan (pro/premium) lifecycle from the
+ *  BFF checkout fallback's webhook. Consumed by the durable "learner-plan-provisioner"
+ *  (services/billing/learnerPlans.ts) which persists learner_plan_assignments. */
+export interface BillingPlanLifecyclePayload {
+  planId: string;
+  intentId: string;
+  gatewayRef: string;
+  /** Learner the plan was purchased for (also mirrored on the event's subjectId). */
+  learnerId?: string;
+  /** Pro additional-subject selections captured at checkout (billing subject ids). */
+  selectedSubjects?: string[];
+  source?: string;
+}
 /** content.quality.failed — model output rejected by the quality gate; never includes the text/PII. */
 export interface ContentQualityFailedPayload {
   learnerId?: string;

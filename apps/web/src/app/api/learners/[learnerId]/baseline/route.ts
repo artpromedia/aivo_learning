@@ -4,17 +4,8 @@ import { authorize, fail, guard, ok } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { learnerBaselines } from "@/server/db/schema";
 import { assertCanReadLearner } from "@/server/core/scope";
-import { publishBaselineCompleted } from "@/server/services/assessment/baselineEvents";
+import { publishBaselineCompleted, functioningLevelFromBaseline } from "@/server/services/assessment/baselineEvents";
 import { ensureCbmSeries } from "@/server/services/progress/service";
-
-/** Map a baseline percentage onto the brain_states functioning-level taxonomy. */
-function deriveFunctioningLevel(score: number, total: number): string {
-  if (total <= 0) return "STANDARD";
-  const pct = score / total;
-  if (pct >= 0.85) return "ADVANCED";
-  if (pct >= 0.5) return "STANDARD";
-  return "SUPPORTED";
-}
 
 /** Per-domain scores keyed by the responses' `domain` field, when present (else a single "overall"). */
 function deriveDomainScores(responses: unknown[], score: number, total: number): Record<string, number> {
@@ -99,7 +90,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
       score,
       total,
       domainScores,
-      functioningLevel: deriveFunctioningLevel(score, total),
+      functioningLevel: functioningLevelFromBaseline(score, total),
     });
 
     return ok({ saved: true });

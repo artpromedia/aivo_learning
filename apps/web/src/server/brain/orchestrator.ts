@@ -166,6 +166,16 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
     hints: input.observation.hintsUsed,
     scaffolds: step.scaffoldLevel === "none" ? 0 : 1,
   });
+  // TOPOLOGY NOTE (deliberate — do NOT add a shared-DB write-through here):
+  // this per-turn nudge writes the WEB-LOCAL brain_states (0..1 scale), which
+  // backs the self-contained topology's own reads. In the microservices
+  // topology the parent/teacher dashboards read the SHARED brain_states via
+  // family-svc — that store is updated at SESSION COMPLETION by learning-svc's
+  // completion rollup (services/learning-svc/src/services/completion-rollup.ts),
+  // which folds the session's full correctness evidence (the same evidence
+  // these turns produce) into shared masteryLevels. A per-turn write-through
+  // from here would double-count against that fold and would require a
+  // cross-service call on every turn from a process with no shared-DB access.
   await db.update(brainStates).set({ masteryLevels: { ...mastery, [input.goal.subject]: after }, updatedAt: new Date() })
     .where(eq(brainStates.id, state.id));
   if (after !== before) {

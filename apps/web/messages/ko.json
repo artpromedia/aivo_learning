@@ -1856,7 +1856,8 @@
         "whatYouLose": "잃게 되는 것:",
         "whatYouLoseBody": "기간이 끝나면 맞춤형 AI 수업, IEP 진행 추적, 케어 팀 협업, 그리고 {learner}님의 학습 이력을 잃게 됩니다.",
         "yearly": "연간 · 20% 절약",
-        "noInvoices": "아직 청구서가 없습니다."
+        "noInvoices": "아직 청구서가 없습니다.",
+        "contactSales": "영업팀에 문의"
       },
       "notifPrefs": {
         "desc": "각 종류의 업데이트에 대해 어떻게 알림을 받을지 선택하세요.",

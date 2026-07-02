@@ -9,6 +9,7 @@ import type { Db } from "../../db/client";
 import { consents, consentEvents, type ConsentEventRow } from "../../db/schema";
 import type { Actor } from "../../core/rbac";
 import { appendAudit } from "../../core/audit";
+import { buildCloneForConsentedLearner } from "../assessment/baselineEvents";
 
 export type ConsentMethod = "signed_form" | "credit_card" | "gov_id" | "district_authority";
 
@@ -35,6 +36,19 @@ export async function recordConsent(db: Db, actor: Actor, input: { learnerId: st
   }).returning();
   await db.insert(consentEvents).values({ tenantId: actor.tenantId, learnerId: input.learnerId, guardianId: input.guardianId, event: "granted", method: input.method, scope: row.scope, actorId: actor.id });
   await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "consent_granted", resource: `consent/${row.id}`, subjectId: input.learnerId, details: { method: input.method } });
+
+  // Ordering seam (baseline → consent → clone): the discovery baseline completes BEFORE consent in
+  // the real onboarding flow, so the baseline-time buildCloneIfReady always hit the COPPA gate and
+  // returned null. Re-run the gate now that consent exists — if a completed baseline is on file, the
+  // Brain Clone is built here (idempotent; born pending_parent_review — the teach gate stays closed
+  // until the parent approves at brain-review). Best-effort: a build failure never voids the consent
+  // that was just recorded.
+  try {
+    await buildCloneForConsentedLearner(db, { tenantId: actor.tenantId, learnerId: input.learnerId });
+  } catch (err) {
+    console.error("[consent] post-consent brain-clone build failed:", err);
+  }
+
   return { id: row.id, status: "active" };
 }
 

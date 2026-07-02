@@ -12,6 +12,7 @@ import { registerBaselineCompletedConsumer } from "./services/assessment/baselin
 import { registerBrainClonedConsumer } from "./services/brain/cloneEvents";
 import { registerHomeworkMasteryConsumer } from "./services/homework/homeworkEvents";
 import { registerTutorAddonConsumer } from "./services/billing/tutorAddons";
+import { registerLearnerPlanConsumer } from "./services/billing/learnerPlans";
 import { setTransport, bridgeFromTransport } from "./events/bus";
 import { createTransportFromEnv } from "./events/transport";
 
@@ -27,6 +28,7 @@ export function bootstrapSubscribers(): void {
   registerBrainClonedConsumer();
   registerHomeworkMasteryConsumer();
   registerTutorAddonConsumer();
+  registerLearnerPlanConsumer();
   registered = true;
 }
 

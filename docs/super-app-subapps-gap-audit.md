@@ -106,6 +106,30 @@ Format: `Sub-app | Route/API/Component | Expected Behavior | Current Behavior (p
 | Learner | PIN chooser "Add profile" | No dead ends | Linked to a parent-session route → silent bounce | Broken route | Honest explanation/redirect | typecheck | Fixed (agent work) |
 | Learner | Geometry work surface | Real interaction | Static SVG with no-op toolbar; Done submits canned result | Stubbed | See Remaining/Deferred | — | Open (see below) |
 
+## Billing / subscription (parent pay)
+
+| Sub-app | Route/API/Component | Expected Behavior | Current Behavior (pre-fix) | Gap Type | Required Fix | Test Coverage | Status |
+|---|---|---|---|---|---|---|---|
+| Parent | BFF-fallback Stripe checkout (P0) | A paid checkout activates a real entitlement | `BILLING_PLAN_ACTIVATED` published with NO consumer — parent pays, gets nothing | Missing | New durable `learner-plan-provisioner` consumer + `learner_plan_assignments` table (idempotent, dead-letter on missing learner, tenant plan raised, audited) | `billing-plan-activation.test.ts` (6) | Fixed |
+| Parent | Checkout session metadata | billing-svc webhook can attribute the payment | Wrong metadata keys; learnerId in `client_reference_id` | Broken API | Canonical `aivo_*` keys + tenant as `client_reference_id`; attribution from webhook metadata (audit-row fallback matched by session id) | `checkout-session-route.test.ts` | Fixed |
+| Parent | Trial period | Catalog advertises a 30-day card-required trial | Fallback checkout charged immediately | Partial implementation | `trial_period_days=30` + pause-on-missing-payment-method; trial-start activates | tests extended | Fixed |
+| Parent | `/parent/billing` plan page (self-contained topology) | Renders real local plan state | Whole page hard-errored without billing-svc | Partial implementation | Local plan/subjects routes over the new entitlement table + client fallback; honest inline notice for usage (needs billing-svc) | server tests | Fixed |
+| Parent | "Manage plan" / "Update payment method" CTAs | CTAs do what they claim | Both called deliberately-rejecting demo routes | No-op button | Payment method → real Stripe Billing Portal (svc or BFF fallback); plan changes → the working upgrade/cancel flows; `changePlan` demoted to documented demo-only | server tests | Fixed |
+| Parent | Plan id catalog | Client plan ids match billing-svc | Stale `starter/family/premium/district` | Partial implementation | `free/pro/premium/enterprise` + normalization | `billing-wire.test.ts` | Fixed |
+| Parent | Pro subject picker; learner-limit rejection | Server-confirmed saves; clear plan-limit message | Save ignored Result; 409 showed generic error | Fake success / Partial | Result-checked save with alert; LEARNER_LIMIT branch with upgrade CTA | server tests | Fixed |
+
+## Assessment → learning brain → tutor pipeline
+
+| Sub-app | Route/API/Component | Expected Behavior | Current Behavior (pre-fix) | Gap Type | Required Fix | Test Coverage | Status |
+|---|---|---|---|---|---|---|---|
+| Learner | learning-svc session start (P0) | Tutor sessions startable in the microservices topology | Required an approved shared-DB `brain_states` row that no production path ever created → sessions could never start | Missing | Web brain approval now syncs to shared DB via new family-svc `POST /learners/:id/brain-approval` (parent-ownership re-verified; teach gate preserved) | `brain-approval-sync` tests (web + family-svc, DB-gated) | Fixed |
+| Learner | Baseline → brain build | Every consented learner with a completed baseline gets a brain built | COPPA-consent gate ran at baseline time (consent comes later) → build was a permanent no-op | Partial implementation | Consent grant re-runs the build gate (`buildCloneForConsentedLearner`); idempotent both orderings; clone born `pending_parent_review` | `consent-brain-build.test.ts` (5) | Fixed |
+| All | family-svc mastery reads | Dashboards show correct percentages | 0–1 floats (canonical writers) read as 0–100 → 0.72 rendered "1%" | Broken API | `normalizeMasteryPct` applied in engagement/teacher/therapist readers + learning-svc fold priors | `mastery-normalization.test.ts` + rollup tests | Fixed |
+| Learner | Brain provenance | Brain records source assessment/baseline ids + confidence | No provenance fields | Missing | Additive nullable columns + migration 0034, populated at clone build | consent-brain-build tests | Fixed |
+| Parent | Onboarding baseline (self-contained topology) | Flow never dead-ends | Always routed to the adaptive baseline which hard-requires assessment-svc | Partial implementation | Server-truth probe → legacy local baseline fallback; adaptive stays default; also fixed the migration drift that broke every legacy-baseline INSERT | typecheck + suites | Fixed |
+| Learner | Homework mastery write-back | Homework affects mastery/XP | Claimed-unconsumed event | — | Verified tutor-svc homework completion writes mastery for the surfaces the web uses; false comment corrected; brain-svc/engagement-svc consumers remain absent for the legacy homework-svc event (documented) | tutor-svc read-verified | Partially refuted / documented |
+| Learner | Tutor-turn mastery (web orchestrator) | Live progress visible on dashboards | Turns write web-local only | — | Verified topology-(b) coverage comes from the completion rollup; per-turn write-through would double-count — documented at the write site | — | Partially refuted / documented |
+
 ## Shared infrastructure
 
 | Sub-app | Route/API/Component | Expected Behavior | Current Behavior (pre-fix) | Gap Type | Required Fix | Test Coverage | Status |
@@ -125,5 +149,18 @@ Format: `Sub-app | Route/API/Component | Expected Behavior | Current Behavior (p
 | Geometry work surface | A real interactive geometry canvas is a feature build | Hide the surface until implemented, or ship the interactive canvas |
 | Mobile app parity for these fixes | Mobile re-exports the same `lib/api` (fixes inherited); screen-level parity confirmed by `mobile:parity:strict` gate | Keep gate green |
 
-Release-gate suite (`node scripts/run-all-audits.mjs`): 23/23 PASS after fixes.
-Web unit tests: 855+ passing. family-svc: build + tests + OpenAPI coverage gate green.
+## Verification summary
+
+- Release-gate suite (`node scripts/run-all-audits.mjs`): 23/23 PASS after fixes
+  (rbac/ux-parity/onboarding/mobile-parity gates updated where they could not see the
+  new, stricter guards).
+- apps/web: typecheck PASS; full vitest suite (870+ tests) PASS.
+- services/family-svc: build PASS; 109/109 tests against real Postgres; OpenAPI
+  coverage ratchet PASS (every new route ships with a response schema).
+- services/assessment-svc, learning-svc, homework-svc: builds + test suites PASS.
+- i18n audit: 0 missing / 0 empty keys across all 10 locales; ratchet PASS.
+- Regression suites added for the reported failure class: `parent-home-degrade.test.ts`
+  (13 cases), `api-path-hygiene.test.ts` (malformed-path guards), assessment-store
+  RBAC (9), billing activation (6), consent-ordered brain build (5), access-model
+  invite→accept→read chain (family-svc, DB-gated), mastery normalization, completion
+  rollup (14+).

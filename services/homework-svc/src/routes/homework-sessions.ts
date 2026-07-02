@@ -222,8 +222,22 @@ export function registerHomeworkSessionRoutes(
         session.events.push({ at: new Date().toISOString(), eventType: "session_complete" });
         await persistHomeworkSessionState(db, session);
 
-        // Emit homework.session.completed (subject aivo.events.homework.session.completed)
-        // so brain-svc can write back mastery and engagement-svc can grant XP.
+        // Emit homework.session.completed (subject aivo.events.homework.session.completed).
+        //
+        // CONSUMER TRUTH (verified 2026-07): neither brain-svc nor engagement-svc
+        // consumes this event. The ONLY subscriber is the web BFF's durable
+        // "homework-mastery-writeback" consumer
+        // (apps/web/src/server/services/homework/homeworkEvents.ts), which folds
+        // masteryUpdates into the WEB-LOCAL brain_states and grants XP — and it
+        // only receives this publish when the NATS bridge is configured
+        // (HOMEWORK_EVENTS_NATS_URL; the default publisher is in-memory).
+        //
+        // The homework surface the web app actually uses (HomeworkSessionClient)
+        // completes via tutor-svc `/api/tutors/homework/session/:id/complete`,
+        // which writes mastery back to the learning-svc gradebook directly —
+        // that path does not depend on this event. This publish is the seam for
+        // event-driven consumers (mobile/legacy); keep the payload contract
+        // (HomeworkSessionCompletedPayload) stable for them.
         // Best-effort: a publish failure must NEVER fail the completion response.
         try {
           const summary = summarizeCompletedSession(session);

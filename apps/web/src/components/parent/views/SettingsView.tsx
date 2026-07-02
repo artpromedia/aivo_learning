@@ -73,7 +73,7 @@ export function SettingsView({ user, tenantId, initialTab }: { user: User; tenan
         {tab === "account" && <AccountTab user={user} name={name} goTab={setTab} />}
         {tab === "notifications" && <NotificationsTab user={user} />}
         {tab === "privacy" && <PrivacyTab />}
-        {tab === "billing" && <BillingTab tenantId={tenantId} name={name} />}
+        {tab === "billing" && <BillingTab tenantId={tenantId} name={name} learnerId={activeLearner?.id} />}
         {tab === "team" && <TeamTab learnerId={activeLearner?.id ?? ""} name={name} />}
         {tab === "security" && <SecurityTab />}
       </div>
@@ -587,7 +587,7 @@ function PrivacyTab() {
 /* ============================== BILLING =============================== */
 type BillingView = "overview" | "manage" | "invoices" | "cancel" | "cancelled";
 
-function BillingTab({ tenantId, name }: { tenantId: string; name: string }) {
+function BillingTab({ tenantId, name, learnerId }: { tenantId: string; name: string; learnerId?: string }) {
   const t = useTranslations("parent.settings.billing");
   const tc = useTranslations("common");
   const billing = useResult(() => api.getBilling(tenantId), [tenantId]);
@@ -607,7 +607,7 @@ function BillingTab({ tenantId, name }: { tenantId: string; name: string }) {
   return (
     <div className="flex max-w-[780px] flex-col gap-4">
       {view === "overview" && <BillingOverview b={b} planInfo={planInfo} planLabel={planLabel} name={name} go={setView} tenantId={tenantId} />}
-      {view === "manage" && <ManagePlan tenantId={tenantId} back={() => setView("overview")} />}
+      {view === "manage" && <ManagePlan back={() => setView("overview")} learnerId={learnerId} goCancel={() => setView("cancel")} />}
       {view === "invoices" && <InvoicesView tenantId={tenantId} planLabel={planLabel} back={() => setView("overview")} />}
       {view === "cancel" && <CancelFlow name={name} tenantId={tenantId} back={() => setView("overview")} onCancelled={() => setView("cancelled")} />}
       {view === "cancelled" && <CancelledCard b={b} name={name} tenantId={tenantId} onReactivate={() => setView("overview")} />}
@@ -624,15 +624,19 @@ function BillingOverview({ b, planInfo, planLabel, name, go, tenantId }: { b: Bi
   const recent = useResult(() => api.listInvoices(tenantId), [tenantId]);
   const [updatingPayment, setUpdatingPayment] = React.useState(false);
 
+  // The REAL payment-method path: open the Stripe Billing Portal (billing-svc, or
+  // the BFF portal fallback in the self-contained topology). We never claim
+  // "payment method updated" here — the update happens inside the portal.
   const updatePayment = async () => {
     setUpdatingPayment(true);
-    const r = await api.updatePaymentMethod(tenantId);
-    setUpdatingPayment(false);
-    if (r.status === "success") {
-      toast(t("paymentUpdated"), { tone: "success" });
-    } else {
-      toast(tc("states.errorToast"), { tone: "error" });
+    const r = await api.openBillingPortal(tenantId);
+    if (r.status === "success" && r.data?.portalUrl) {
+      window.location.assign(r.data.portalUrl);
+      return; // navigating away — keep the button in its busy state
     }
+    setUpdatingPayment(false);
+    // Fail LOUD with the server's actionable message (e.g. "subscribe first").
+    toast(r.error?.message ?? tc("states.errorToast"), { tone: "error" });
   };
 
   return (
@@ -717,24 +721,20 @@ function BillingOverview({ b, planInfo, planLabel, name, go, tenantId }: { b: Bi
   );
 }
 
-function ManagePlan({ tenantId, back }: { tenantId: string; back: () => void }) {
+function ManagePlan({ back, learnerId, goCancel }: { back: () => void; learnerId?: string; goCancel: () => void }) {
   const t = useTranslations("parent.settings.billing");
   const tc = useTranslations("common");
-  const { toast } = useToast();
   const plans = useResult(() => api.listPlans(), []);
   const [yearly, setYearly] = React.useState(false);
-  const [changingPlanId, setChangingPlanId] = React.useState<string | null>(null);
 
-  const changePlan = async (planId: string) => {
-    setChangingPlanId(planId);
-    const r = await api.changePlan(tenantId, planId);
-    setChangingPlanId(null);
-    if (r.status === "success") {
-      toast(t("planChanged"), { tone: "success" });
-    } else {
-      toast(tc("states.errorToast"), { tone: "error" });
-    }
-  };
+  // Honest plan actions only. The old api.changePlan endpoint is demo-only and
+  // deliberately 404s in production, so a "changed!" toast here was a lie:
+  //   - Pro/Premium are purchased through the REAL per-learner Stripe checkout
+  //     (/parent/billing/upgrade → billing-svc or the BFF checkout fallback);
+  //   - moving to Free means cancelling — route to the real cancel flow;
+  //   - Enterprise is a contract sale — contact us.
+  const upgradeHref = (planId: string) =>
+    `/parent/billing/upgrade?${learnerId ? `learnerId=${encodeURIComponent(learnerId)}&` : ""}plan=${encodeURIComponent(planId)}`;
 
   return (
     <>
@@ -769,17 +769,7 @@ function ManagePlan({ tenantId, back }: { tenantId: string; back: () => void }) 
                     </li>
                   ))}
                 </ul>
-                <button
-                  type="button"
-                  disabled={p.current || changingPlanId !== null}
-                  onClick={() => changePlan(p.id)}
-                  className={cn(
-                    "w-full rounded-[11px] px-4 py-2.5 text-[13px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60",
-                    p.current ? "cursor-default bg-surface text-muted-faint" : "bg-gradient-primary text-white shadow-purple",
-                  )}
-                >
-                  {p.current ? t("currentPlanBtn") : changingPlanId === p.id ? tc("states.loading") : t("upgradeBtn")}
-                </button>
+                <PlanAction plan={p} upgradeHref={upgradeHref} goCancel={goCancel} currentLabel={t("currentPlanBtn")} upgradeLabel={t("upgradeBtn")} cancelLabel={t("cancel")} contactLabel={t("contactSales")} />
               </div>
             );
           })}
@@ -787,6 +777,49 @@ function ManagePlan({ tenantId, back }: { tenantId: string; back: () => void }) 
       )}
     </>
   );
+}
+
+/**
+ * The per-plan CTA — only actions the backend actually supports:
+ * Pro/Premium → the real per-learner Stripe checkout; Free → the real cancel
+ * flow; Enterprise → contact sales. (No api.changePlan here: that service
+ * route is demo-only and deliberately 404s in production — a dead CTA.)
+ */
+function PlanAction({
+  plan,
+  upgradeHref,
+  goCancel,
+  currentLabel,
+  upgradeLabel,
+  cancelLabel,
+  contactLabel,
+}: {
+  plan: BillingPlan;
+  upgradeHref: (planId: string) => string;
+  goCancel: () => void;
+  currentLabel: string;
+  upgradeLabel: string;
+  cancelLabel: string;
+  contactLabel: string;
+}) {
+  const buttonClass = (active: boolean) =>
+    cn(
+      "block w-full rounded-[11px] px-4 py-2.5 text-center text-[13px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60",
+      active ? "bg-gradient-primary text-white shadow-purple" : "cursor-default bg-surface text-muted-faint",
+    );
+  if (plan.current) {
+    // Status badge, not an action — the current plan has nothing to click.
+    return <span aria-current="true" className={buttonClass(false)}>{currentLabel}</span>;
+  }
+  if (plan.id === "pro" || plan.id === "premium") {
+    return <Link href={upgradeHref(plan.id)} className={buttonClass(true)}>{upgradeLabel}</Link>;
+  }
+  if (plan.id === "free") {
+    // Moving to Free = cancelling the paid subscription (the real, supported path).
+    return <button type="button" onClick={goCancel} className={buttonClass(true)}>{cancelLabel}</button>;
+  }
+  // Enterprise — contract sale, never self-serve.
+  return <Link href="/contact" className={buttonClass(true)}>{contactLabel}</Link>;
 }
 
 function InvoicesView({ tenantId, planLabel, back }: { tenantId: string; planLabel: string; back: () => void }) {

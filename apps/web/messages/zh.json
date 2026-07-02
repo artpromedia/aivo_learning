@@ -1856,7 +1856,8 @@
         "whatYouLose": "你将失去：",
         "whatYouLoseBody": "个性化 AI 课程、IEP 进度跟踪、关怀团队协作，以及周期结束后 {learner} 的学习历史。",
         "yearly": "年付 · 节省 20%",
-        "noInvoices": "暂无账单。"
+        "noInvoices": "暂无账单。",
+        "contactSales": "联系销售"
       },
       "notifPrefs": {
         "desc": "选择你希望以何种方式接收每类更新。",

@@ -26,7 +26,9 @@ export default function AddLearnerPage() {
   const [touched, setTouched] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [learnerId, setLearnerId] = React.useState<string | null>(null);
-  const [submitError, setSubmitError] = React.useState(false);
+  // "generic" = create failed; "limit" = the plan's learner cap was reached
+  // (409 LEARNER_LIMIT) — a different, actionable situation, not an outage.
+  const [submitError, setSubmitError] = React.useState<null | "generic" | "limit">(null);
 
   const canSubmit = name.trim().length > 0;
   const nameError = touched && !canSubmit;
@@ -35,14 +37,16 @@ export default function AddLearnerPage() {
     setTouched(true);
     if (!canSubmit || busy) return;
     setBusy(true);
-    setSubmitError(false);
+    setSubmitError(null);
     const res = await api.createLearner({ firstName: name.trim(), grade, iep });
     setBusy(false);
     if (res.status === "success" && res.data) {
       setLearnerId(res.data.id);
       setPhase("done");
+    } else if (res.status === "error" && res.error?.code === "LEARNER_LIMIT") {
+      setSubmitError("limit");
     } else {
-      setSubmitError(true);
+      setSubmitError("generic");
     }
   };
 
@@ -166,7 +170,23 @@ export default function AddLearnerPage() {
             >
               {busy ? ta("creating") : ta("cta")}
             </Button>
-            {submitError && <FieldError>{ta("createError")}</FieldError>}
+            {submitError === "generic" && <FieldError>{ta("createError")}</FieldError>}
+            {submitError === "limit" && (
+              <div role="alert" className="mt-3 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3">
+                {/* i18n keys pending: onboarding.addLearner.limitReached / limitUpgradeCta */}
+                <p className="text-[13px] font-bold leading-relaxed text-amber-900">
+                  Your plan&apos;s learner limit has been reached, so we couldn&apos;t add{" "}
+                  {name.trim() || "this learner"}.
+                </p>
+                <Link
+                  href="/parent/settings?tab=billing"
+                  className="mt-1.5 inline-flex items-center gap-1.5 text-[13px] font-extrabold text-primary hover:underline"
+                >
+                  See plan options to add more learners
+                  <ArrowRight className="size-[14px]" aria-hidden />
+                </Link>
+              </div>
+            )}
             <p className="mt-3.5 text-center text-[13px]">
               <Link href="/parent/home" className="font-bold text-muted">
                 {t("back")}

@@ -41,6 +41,27 @@ function isSelfServePlan(planId: string): planId is SelfServePlanId {
   return planId === "pro" || planId === "premium";
 }
 
+/**
+ * Length of the card-required free trial on consumer plans. MUST mirror
+ * `CONSUMER_TRIAL_PERIOD_DAYS` in services/billing-svc/src/lib/stripe.ts — the
+ * catalog advertises "30-day free trial (card required, not charged until the
+ * trial ends)" for Pro/Premium, so the fallback checkout must honor it too
+ * instead of charging immediately.
+ */
+const CONSUMER_TRIAL_PERIOD_DAYS = 30;
+
+/**
+ * Stripe metadata keys billing-svc's webhook reads to attribute a payment
+ * (services/billing-svc/src/lib/stripe.ts). The fallback session stamps these
+ * canonical keys — so when BILLING_SVC_URL is later configured, its webhook can
+ * reconcile sessions this route created — PLUS the legacy web-fallback keys the
+ * web's own webhook/audit trail historically used.
+ */
+const STRIPE_METADATA_TENANT_KEY = "aivo_tenant_id";
+const STRIPE_METADATA_PLAN_KEY = "aivo_plan_id";
+const STRIPE_METADATA_LEARNER_KEY = "aivo_learner_id";
+const STRIPE_METADATA_SUBJECTS_KEY = "aivo_selected_subjects";
+
 const Body = z.object({
   tenantId: z.string().min(1).optional(),
   planId: z.enum(["pro", "premium"]),
@@ -89,6 +110,13 @@ async function createStripeCheckoutSession(args: {
   form.set("success_url", args.successUrl);
   form.set("cancel_url", args.cancelUrl);
   form.set("client_reference_id", args.clientReferenceId);
+  // Require a card up front, then start the advertised 30-day free trial. Stripe
+  // collects the payment method during Checkout but does not charge until the
+  // trial ends; if no card is on file at trial end the subscription is paused
+  // rather than silently lapsing. Mirrors billing-svc's createPlanCheckoutSession.
+  form.set("payment_method_collection", "always");
+  form.set("subscription_data[trial_period_days]", String(CONSUMER_TRIAL_PERIOD_DAYS));
+  form.set("subscription_data[trial_settings][end_behavior][missing_payment_method]", "pause");
   for (const [k, v] of Object.entries(args.metadata)) {
     form.set(`metadata[${k}]`, v);
     form.set(`subscription_data[metadata][${k}]`, v);
@@ -179,9 +207,20 @@ export async function POST(req: Request) {
         priceId,
         successUrl,
         cancelUrl,
-        clientReferenceId: learnerId,
+        // billing-svc's checkout.session.completed handler reads the TENANT from
+        // client_reference_id — the learner lives in aivo_learner_id metadata.
+        clientReferenceId: actor.tenantId,
         idempotencyKey,
         metadata: {
+          // Canonical keys billing-svc's webhook attributes payments by.
+          [STRIPE_METADATA_TENANT_KEY]: actor.tenantId,
+          [STRIPE_METADATA_PLAN_KEY]: planId,
+          [STRIPE_METADATA_LEARNER_KEY]: learnerId,
+          ...(selectedSubjects.length > 0
+            ? { [STRIPE_METADATA_SUBJECTS_KEY]: selectedSubjects.join(",") }
+            : {}),
+          userId: actor.id,
+          // Legacy web-fallback keys (kept for the web webhook + audit trail).
           tenantId: actor.tenantId,
           learnerId,
           planId,

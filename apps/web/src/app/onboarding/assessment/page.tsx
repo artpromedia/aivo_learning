@@ -59,9 +59,25 @@ export default function AssessmentPage() {
       onStepChange={syncStep}
       saveExitHref="/parent/home"
       finalCtaKey="startDiscovery"
-      onComplete={() =>
-        router.push(`/onboarding/baseline-adaptive?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`)
-      }
+      onComplete={async () => {
+        // Topology-aware baseline routing: the adaptive runner hard-requires
+        // assessment-svc. Ask the server (the same signal behind the BFF's
+        // SERVICE_UNCONFIGURED envelope) BEFORE routing; when the service is
+        // unconfigured (self-contained topology) go to the legacy local
+        // baseline, which persists via the web BFF. Probe failure keeps the
+        // adaptive default — the adaptive page itself falls back on a
+        // SERVICE_UNCONFIGURED/SERVICE_UNREACHABLE start error.
+        let adaptive = true;
+        try {
+          const res = await fetch("/api/onboarding/baseline-config", { headers: { accept: "application/json" } });
+          const json = (await res.json()) as { data?: { adaptive?: boolean } };
+          adaptive = json?.data?.adaptive !== false;
+        } catch {
+          /* probe unreachable → keep the adaptive default */
+        }
+        const target = adaptive ? "/onboarding/baseline-adaptive" : "/onboarding/baseline";
+        router.push(`${target}?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`);
+      }}
     />
   );
 }

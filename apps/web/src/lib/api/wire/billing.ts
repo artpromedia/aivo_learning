@@ -1,8 +1,10 @@
 /**
  * billing-svc ↔ frontend shape reconciliation (M4).
  * Wire types match the service's JSON (services/billing-svc/src/routes/plans.ts); adapters map them
- * onto the frontend contracts. The service's plan ids ("family"/"enterprise") and the frontend's
- * PlanId union only partly overlap — unknown ids fall back to "family" rather than silently break.
+ * onto the frontend contracts. Canonical plan ids are free/pro/premium/enterprise
+ * (@aivo/billing-entitlements PLAN_CATALOG); legacy stored ids (family/single/district/school) are
+ * normalized exactly like the package's `normalizeStoredPlan` so grandfathered subscribers map to
+ * their all-access equivalent rather than silently breaking.
  */
 import type { BillingPlan, BillingState, PlanId } from "@/lib/contracts/types";
 
@@ -20,9 +22,23 @@ export interface SubscriptionWire {
   paymentMethod: { brand: string | null; last4: string | null } | null;
 }
 
-const KNOWN_PLAN_IDS: readonly string[] = ["starter", "family", "premium", "district"];
+const KNOWN_PLAN_IDS: readonly PlanId[] = ["free", "pro", "premium", "enterprise"];
 function toPlanId(id: string): PlanId {
-  return (KNOWN_PLAN_IDS.includes(id) ? id : "family") as PlanId;
+  const value = (id ?? "").trim().toLowerCase();
+  if ((KNOWN_PLAN_IDS as readonly string[]).includes(value)) return value as PlanId;
+  switch (value) {
+    case "district":
+    case "school":
+      return "enterprise"; // grandfathered org contracts
+    case "family":
+    case "single":
+      return "premium"; // grandfathered paid consumers keep all-access
+    case "none":
+    case "":
+      return "free"; // never subscribed → the free tier
+    default:
+      return "premium"; // unknown legacy paid plan — mirror normalizeStoredPlan's default
+  }
 }
 
 export function adaptPlans(wire: PlanCatalogWire, currentPlan?: string): BillingPlan[] {

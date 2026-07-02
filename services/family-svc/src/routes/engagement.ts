@@ -3,6 +3,7 @@ import { eq, and, gte, desc } from "drizzle-orm";
 import { learnerStreaks, learnerBadges, learnerMilestones, brainStates, lessonSessions, parentAssessments } from "@aivo/db";
 import { authenticateRequest, verifyLearnerAccess } from "../auth.js";
 import { deriveBrainProfile } from "../lib/derive-brain-profile.js";
+import { normalizeMasteryPct } from "../lib/mastery.js";
 import {
   getLearnersByLearnerIdEngagementSchema,
   getLearnersByLearnerIdMasterySchema,
@@ -99,14 +100,18 @@ async function loadMastery(db: EngDb, learnerId: string) {
   for (const [rawSubject, val] of Object.entries(levels)) {
     const subject = KNOWN_SUBJECTS.has(rawSubject) ? rawSubject : "math";
     if (typeof val === "number") {
-      bySubject.push({ subject, pct: Math.round(val), level: masteryLevel(val) });
-      total += val;
+      // Canonical writers (brain-svc clone, mastery-svc aggregate) store 0..1
+      // floats; completion-rollup/seed rows are 0..100 — normalize each leaf.
+      const pct = normalizeMasteryPct(val);
+      bySubject.push({ subject, pct: Math.round(pct), level: masteryLevel(pct) });
+      total += pct;
       count += 1;
     } else if (val && typeof val === "object") {
       let sTotal = 0;
       let sCount = 0;
-      for (const [skill, pct] of Object.entries(val)) {
-        if (typeof pct !== "number") continue;
+      for (const [skill, raw] of Object.entries(val)) {
+        if (typeof raw !== "number") continue;
+        const pct = normalizeMasteryPct(raw);
         skills.push({ skill, subject, pct: Math.round(pct), level: masteryLevel(pct) });
         sTotal += pct;
         sCount += 1;

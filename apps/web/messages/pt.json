@@ -1856,7 +1856,8 @@
         "whatYouLose": "O que você perderá:",
         "whatYouLoseBody": "lições de IA personalizadas, acompanhamento de progresso do IEP, colaboração com a equipe de apoio e o histórico de aprendizagem de {learner} após o fim do período.",
         "yearly": "Anual · economize 20%",
-        "noInvoices": "Ainda não há faturas."
+        "noInvoices": "Ainda não há faturas.",
+        "contactSales": "Falar com vendas"
       },
       "notifPrefs": {
         "desc": "Escolha como você gostaria de saber sobre cada tipo de atualização.",

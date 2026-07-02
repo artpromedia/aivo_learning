@@ -6,24 +6,41 @@ import { adaptPlans, adaptSubscription } from "@/lib/api/wire/billing";
 import { viaService } from "@/lib/api/wire/transport";
 
 describe("billing adapters (billing-svc → frontend)", () => {
-  it("maps the plan catalog, marking the current plan", () => {
+  it("maps the canonical plan catalog (free/pro/premium/enterprise), marking the current plan", () => {
     const out = adaptPlans(
-      { plans: [{ id: "family", name: "Family", price: 39.99, features: ["a", "b"] }], addons: [] },
-      "family",
+      {
+        plans: [
+          { id: "free", name: "AIVO Free", price: 0, features: [] },
+          { id: "pro", name: "AIVO Pro", price: 39.99, features: ["a", "b"] },
+          { id: "premium", name: "AIVO Premium", price: 59.99, features: [] },
+          { id: "enterprise", name: "AIVO Enterprise", price: 0, features: [] },
+        ],
+        addons: [],
+      },
+      "pro",
     );
-    expect(out[0]).toEqual({ id: "family", name: "Family", pricePerMonth: 39.99, features: ["a", "b"], current: true });
+    // Canonical ids pass through untouched — no collapsing onto a stale union.
+    expect(out.map((p) => p.id)).toEqual(["free", "pro", "premium", "enterprise"]);
+    expect(out[1]).toEqual({ id: "pro", name: "AIVO Pro", pricePerMonth: 39.99, features: ["a", "b"], current: true });
   });
-  it("falls back unknown plan ids (e.g. 'enterprise') to a known PlanId", () => {
-    expect(adaptPlans({ plans: [{ id: "enterprise", name: "E", price: 0, features: [] }], addons: [] })[0].id).toBe("family");
+  it("normalizes legacy stored plan ids like normalizeStoredPlan (family→premium, district→enterprise)", () => {
+    const ids = (raw: string) =>
+      adaptPlans({ plans: [{ id: raw, name: "X", price: 0, features: [] }], addons: [] })[0].id;
+    expect(ids("family")).toBe("premium"); // grandfathered all-access
+    expect(ids("single")).toBe("premium");
+    expect(ids("district")).toBe("enterprise");
+    expect(ids("school")).toBe("enterprise");
   });
   it("maps a subscription, deriving cancel_at_period_end", () => {
-    const s = adaptSubscription({ tenantId: "family", plan: "family", status: "active", currentPeriodEnd: "2026-07-01", cancelAtPeriodEnd: true, paymentMethod: { brand: "visa", last4: "4242" } });
+    const s = adaptSubscription({ tenantId: "family", plan: "premium", status: "active", currentPeriodEnd: "2026-07-01", cancelAtPeriodEnd: true, paymentMethod: { brand: "visa", last4: "4242" } });
+    expect(s.plan).toBe("premium");
     expect(s.status).toBe("cancel_at_period_end");
     expect(s.renewsAt).toBe("2026-07-01");
     expect(s.paymentMethod?.last4).toBe("4242");
   });
-  it("maps the un-seeded 'none/inactive' default to cancelled with no payment method", () => {
+  it("maps the un-seeded 'none/inactive' default to free + cancelled with no payment method", () => {
     const s = adaptSubscription({ tenantId: "t1", plan: "none", status: "inactive", currentPeriodEnd: null, cancelAtPeriodEnd: false, paymentMethod: null });
+    expect(s.plan).toBe("free"); // never subscribed → the free tier, not a paid plan
     expect(s.status).toBe("cancelled");
     expect(s.paymentMethod).toBeUndefined();
   });

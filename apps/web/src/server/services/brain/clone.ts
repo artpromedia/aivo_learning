@@ -22,6 +22,7 @@ import { assertCanReadLearner } from "../../core/scope";
 import { appendAudit } from "../../core/audit";
 import { publish } from "../../events/bus";
 import { EVENTS } from "../../events/types";
+import { syncBrainApprovalToFamilySvc } from "./approvalSync";
 
 /** Only an approved/amended clone may teach — mirrors the orchestrator teach gate. */
 const TEACH_READY = new Set(["approved", "amended"]);
@@ -80,6 +81,29 @@ export async function regenerateBrainClone(db: Db, actor: Actor, learnerId: stri
   return { learnerId, approvalStatus: "pending_parent_review", version, inReview: true };
 }
 
+/**
+ * Propagate the parent approval that JUST happened here to the SHARED services
+ * DB (family-svc upsert) so learning-svc's teach gates open in the
+ * microservices topology. Best-effort + topology-aware: a no-op when
+ * FAMILY_SVC_URL is unset (self-contained topology) and never fails the
+ * web-local approval — the parent's decision is already durably recorded.
+ */
+async function propagateApprovalToServices(learnerId: string, row: s.BrainState): Promise<void> {
+  try {
+    const result = await syncBrainApprovalToFamilySvc({
+      learnerId,
+      approvalStatus: "approved",
+      functioningLevel: row.functioningLevel,
+      masteryLevels: (row.masteryLevels ?? {}) as Record<string, unknown>,
+    });
+    if (!result.synced && result.reason !== "service_unconfigured") {
+      console.warn(`[brain] shared-DB approval sync skipped/failed for ${learnerId}: ${result.reason}`);
+    }
+  } catch (err) {
+    console.warn(`[brain] shared-DB approval sync errored for ${learnerId}:`, err);
+  }
+}
+
 /** Approve the clone → teach-ready (the parental-consent gate). */
 export async function approveBrainClone(db: Db, actor: Actor, learnerId: string): Promise<BrainCloneState> {
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
@@ -92,6 +116,7 @@ export async function approveBrainClone(db: Db, actor: Actor, learnerId: string)
       .values({ tenantId: actor.tenantId, learnerId, approvalStatus: "approved" })
       .returning();
     await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "approve_brain_clone", resource: `brain/${learnerId}`, subjectId: learnerId });
+    await propagateApprovalToServices(learnerId, row);
     return { learnerId, approvalStatus: "approved", version: row.version, inReview: false };
   }
 
@@ -105,6 +130,7 @@ export async function approveBrainClone(db: Db, actor: Actor, learnerId: string)
   });
   await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "approve_brain_clone", resource: `brain/${learnerId}`, subjectId: learnerId });
   await publish(db, { type: EVENTS.CLONE_APPROVED, tenantId: actor.tenantId, subjectId: learnerId, source: "brain", payload: { learnerId, approvalStatus: "approved", version: row.version } });
+  await propagateApprovalToServices(learnerId, row);
 
   return { learnerId, approvalStatus: "approved", version: row.version, inReview: false };
 }

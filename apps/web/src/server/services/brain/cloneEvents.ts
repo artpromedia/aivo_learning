@@ -42,6 +42,13 @@ export interface CreateBrainCloneInput {
   source?: string;
   actorId?: string;
   actorRole?: string;
+  // ── Provenance (nullable, additive) — recorded on the brain_states row.
+  /** learner_baselines id the profile was derived from (discovery quiz). */
+  sourceBaselineId?: string | null;
+  /** learner_assessments ids (submitted multi-rater instrument rows). */
+  sourceAssessmentIds?: string[] | null;
+  /** 0..1 evidence coverage at build time (see resolveCloneProvenance). */
+  confidence?: number | null;
 }
 
 export interface BrainCloneCreated {
@@ -58,13 +65,45 @@ export interface BuildCloneIfReadyInput {
   functioningLevel?: string;
   masteryLevels?: Record<string, number>;
   source?: string;
+  /** learner_baselines id the trigger derived from (provenance; optional). */
+  sourceBaselineId?: string | null;
 }
 
 /**
- * The PRODUCTION trigger for clone instantiation. Called from the discovery-baseline completion flow
- * (services/assessment/baselineEvents.ts) — the real onboarding moment a learner becomes eligible for
- * a Brain Clone. It is the only production caller of createBrainClone, and it instantiates AT MOST one
- * clone per learner, gated by two hard preconditions:
+ * Provenance for a clone build: the submitted learner_assessments ids for the
+ * learner plus a 0..1 evidence-coverage score — the fraction of the two
+ * pre-build evidence sources (discovery baseline, ≥1 submitted assessment)
+ * present at build time. Deterministic and re-derivable; never fabricated.
+ */
+async function resolveCloneProvenance(
+  db: Db,
+  input: { tenantId: string; learnerId: string; sourceBaselineId?: string | null },
+): Promise<{ sourceAssessmentIds: string[]; confidence: number }> {
+  const rows = await db
+    .select({ id: s.learnerAssessments.id })
+    .from(s.learnerAssessments)
+    .where(
+      and(
+        eq(s.learnerAssessments.tenantId, input.tenantId),
+        eq(s.learnerAssessments.learnerId, input.learnerId),
+        eq(s.learnerAssessments.submitted, true),
+      ),
+    );
+  const sourceAssessmentIds = rows.map((r) => r.id);
+  const confidence =
+    ((input.sourceBaselineId ? 1 : 0) + (sourceAssessmentIds.length > 0 ? 1 : 0)) / 2;
+  return { sourceAssessmentIds, confidence };
+}
+
+/**
+ * The PRODUCTION trigger for clone instantiation. Called from BOTH ends of the ordering seam —
+ * (1) the discovery-baseline completion flow (services/assessment/baselineEvents.ts) and
+ * (2) the COPPA consent grant (compliance/consent.ts → baselineEvents.buildCloneForConsentedLearner),
+ * because in the real onboarding order the baseline completes BEFORE consent exists (consent is
+ * granted at brain-review). Re-running the same gate at whichever moment arrives last guarantees the
+ * build eventually happens for every consented learner with a completed baseline. It is the only
+ * production path into createBrainClone, and it instantiates AT MOST one clone per learner, gated by
+ * two hard preconditions:
  *
  *   1. No brain_states row exists yet for the learner (idempotent — a redelivered baseline event, a
  *      re-submitted baseline, or a clone already built by another path never double-builds).
@@ -94,12 +133,16 @@ export async function buildCloneIfReady(db: Db, input: BuildCloneIfReadyInput): 
     );
   if (!consent) return null; // COPPA gate: no active consent → do not instantiate a child's Brain
 
+  const provenance = await resolveCloneProvenance(db, input);
   return createBrainClone(db, {
     tenantId: input.tenantId,
     learnerId: input.learnerId,
     functioningLevel: input.functioningLevel,
     masteryLevels: input.masteryLevels,
     source: input.source ?? "baseline-readiness",
+    sourceBaselineId: input.sourceBaselineId ?? null,
+    sourceAssessmentIds: provenance.sourceAssessmentIds,
+    confidence: provenance.confidence,
   });
 }
 
@@ -127,6 +170,10 @@ export async function createBrainClone(db: Db, input: CreateBrainCloneInput): Pr
       activeTutors: input.activeTutors ?? [],
       sensoryProfile: input.sensoryProfile ?? {},
       approvalStatus,
+      // Provenance (nullable): which evidence this clone was derived from.
+      sourceBaselineId: input.sourceBaselineId ?? null,
+      sourceAssessmentIds: input.sourceAssessmentIds ?? null,
+      confidence: input.confidence ?? null,
     })
     .returning();
 

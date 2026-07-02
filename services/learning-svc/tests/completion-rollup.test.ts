@@ -102,6 +102,27 @@ test("subjectAggregatePct averages skill maps and clamps flats", () => {
   assert.equal(subjectAggregatePct({}, "math"), 0);
 });
 
+test("subjectAggregatePct normalizes 0..1 priors written by brain-svc/mastery-svc", () => {
+  // brain-svc's clone pipeline and mastery-svc's aggregate store fractions —
+  // a 0.6 prior is 60%, not 0.6%; the fold must start from the true prior.
+  assert.equal(subjectAggregatePct({ math: 0.6 }, "math"), 60);
+  assert.equal(subjectAggregatePct({ math: 1 }, "math"), 100); // 1.0 = mastered, not 1%
+  assert.equal(subjectAggregatePct({ math: { a: 0.4, b: 0.8 } }, "math"), 60);
+});
+
+test("applySessionMasteryFold folds a brain-svc-scale (0..1) prior on the pct scale", () => {
+  // Prior 0.6 (=60%) folded toward a perfect session → 70, not ~25.
+  const fold = applySessionMasteryFold({ math: 0.6 }, { subjectKey: "math", ratio: 1 });
+  assert.equal(fold.subjectBefore, 60);
+  assert.equal(fold.levels.math, 70);
+  // A 0..1 per-skill prior normalizes the same way.
+  const skillFold = applySessionMasteryFold(
+    { math: { Fractions: 0.4 } },
+    { subjectKey: "math", ratio: 1, topic: "Fractions" },
+  );
+  assert.equal((skillFold.levels.math as Record<string, number>).Fractions, 55);
+});
+
 // ── streaks + badges ───────────────────────────────────────────────────
 
 test("advanceStreak: first activity, same-day idempotence, consecutive days, gaps", () => {

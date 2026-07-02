@@ -58,6 +58,23 @@ export default function AdaptiveBaselinePage() {
         setPhase("item");
       }
     } else {
+      // Truthful topology fallback: assessment-svc being unconfigured or
+      // unreachable is a DISTINGUISHABLE error (the BFF's SERVICE_UNCONFIGURED /
+      // SERVICE_UNREACHABLE envelope surfaced by the transport). No session or
+      // answers exist yet, so hand the flow to the legacy local baseline —
+      // which persists via the web BFF — instead of dead-ending the parent on
+      // a generic retry card that can never succeed.
+      const code = r.status === "error" ? r.error?.code : undefined;
+      if (
+        code === "SERVICE_UNCONFIGURED" ||
+        code === "SERVICE_UNREACHABLE" ||
+        code === "ADAPTIVE_BASELINE_UNAVAILABLE" // fixture-fallback alias for the same condition
+      ) {
+        router.replace(
+          `/onboarding/baseline?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`,
+        );
+        return;
+      }
       setPhase("error");
     }
   }

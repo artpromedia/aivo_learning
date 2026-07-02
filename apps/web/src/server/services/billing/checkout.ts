@@ -12,7 +12,7 @@ import type { Actor } from "../../core/rbac";
 import { appendAudit } from "../../core/audit";
 import { publish } from "../../events/bus";
 import { EVENTS } from "../../events/types";
-import { gatewayForCountry, gatewayByName, type WebhookEvent } from "./gateways";
+import { gatewayForCountry, gatewayByName, type WebhookEvent, type WebhookAttribution } from "./gateways";
 import {
   decodeTutorAddonPlan,
   publishTutorAddonActivated,
@@ -24,27 +24,61 @@ const SELF_SERVE_BASE_PLANS = new Set(["pro", "premium"]);
 
 /**
  * Announce a base consumer-plan (pro/premium) lifecycle on the spine when the
- * BFF checkout fallback's payment settles. Entitlement services grant the
- * learner's plan from this event (learner_plan_assignments). The learnerId is
- * recovered from the intent's audit `subjectId` — the checkout stamps it — so a
- * post-payment grant is durable and never a silent drop. No-op for tutor add-on
- * intents (handled by emitTutorAddonLifecycle) and non-self-serve plans.
+ * BFF checkout fallback's payment settles. The durable "learner-plan-provisioner"
+ * consumer (services/billing/learnerPlans.ts) grants the learner's plan from
+ * this event (learner_plan_assignments), so a paid checkout produces a working
+ * entitlement. The learner is resolved from the WEBHOOK PAYLOAD's checkout
+ * metadata first (the checkout session stamps aivo_learner_id — authoritative,
+ * concurrency-safe); the intent's audit trail is only a last-resort fallback
+ * for legacy sessions created before metadata stamping, matched by session id
+ * where possible. No-op for tutor add-on intents (handled by
+ * emitTutorAddonLifecycle) and non-self-serve plans.
  */
-async function emitBasePlanLifecycle(db: Db, intent: s.PaymentIntentRow, status: "succeeded" | "failed"): Promise<void> {
+async function emitBasePlanLifecycle(
+  db: Db,
+  intent: s.PaymentIntentRow,
+  status: "succeeded" | "failed",
+  attribution?: WebhookAttribution,
+): Promise<void> {
   if (!SELF_SERVE_BASE_PLANS.has(intent.plan)) return;
-  // Recover the learner this intent was for from the checkout's audit trail.
-  const [checkoutAudit] = await db
-    .select({ subjectId: s.auditEvents.subjectId })
-    .from(s.auditEvents)
-    .where(and(eq(s.auditEvents.tenantId, intent.tenantId), eq(s.auditEvents.action, "start_learner_checkout")))
-    .orderBy(desc(s.auditEvents.seq));
-  const learnerId = checkoutAudit?.subjectId || "";
+  let learnerId = attribution?.learnerId ?? "";
+  let selectedSubjects = attribution?.selectedSubjects ?? [];
+  if (!learnerId) {
+    // Last resort: recover the learner from the checkout's audit trail. Prefer the audit row whose
+    // recorded sessionId matches THIS intent's gateway ref so concurrent checkouts don't cross
+    // wires; only then fall back to the tenant's most recent checkout.
+    const recent = await db
+      .select({ subjectId: s.auditEvents.subjectId, details: s.auditEvents.details })
+      .from(s.auditEvents)
+      .where(and(eq(s.auditEvents.tenantId, intent.tenantId), eq(s.auditEvents.action, "start_learner_checkout")))
+      .orderBy(desc(s.auditEvents.seq))
+      .limit(50);
+    const matching = recent.find((row) => {
+      const d = row.details as { sessionId?: unknown; selectedSubjects?: unknown } | null;
+      return !!d && typeof d.sessionId === "string" && d.sessionId === intent.gatewayRef;
+    });
+    const chosen = matching ?? recent[0];
+    learnerId = chosen?.subjectId || "";
+    if (selectedSubjects.length === 0) {
+      const d = chosen?.details as { selectedSubjects?: unknown } | null;
+      if (d && Array.isArray(d.selectedSubjects)) {
+        selectedSubjects = d.selectedSubjects.filter((v): v is string => typeof v === "string");
+      }
+    }
+  }
   await publish(db, {
     type: status === "succeeded" ? EVENTS.BILLING_PLAN_ACTIVATED : EVENTS.BILLING_PLAN_DEACTIVATED,
     tenantId: intent.tenantId,
     subjectId: learnerId,
     source: "billing",
-    payload: { planId: intent.plan, intentId: intent.id, gatewayRef: intent.gatewayRef, source: "bff-checkout-fallback" },
+    payload: {
+      planId: intent.plan,
+      intentId: intent.id,
+      gatewayRef: intent.gatewayRef,
+      learnerId,
+      selectedSubjects,
+      source: "bff-checkout-fallback",
+    },
   });
 }
 
@@ -166,7 +200,7 @@ export async function handleWebhook(db: Db, gatewayName: string, rawBody: string
   // Base consumer-plan (pro/premium) lifecycle: a self-serve checkout settling
   // here grants (or, on failure, revokes) the learner's plan via the spine, so
   // a real payment actually moves the learner off Free. No-op for add-on intents.
-  await emitBasePlanLifecycle(db, intent, event.status);
+  await emitBasePlanLifecycle(db, intent, event.status, event.attribution);
 
   return { ok: true, status: event.status };
 }

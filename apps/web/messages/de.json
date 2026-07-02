@@ -1856,7 +1856,8 @@
         "whatYouLose": "Was Sie verlieren:",
         "whatYouLoseBody": "personalisierte KI-Lektionen, IEP-Fortschrittsverfolgung, Zusammenarbeit im Betreuungsteam und den Lernverlauf von {learner} nach Ablauf des Zeitraums.",
         "yearly": "Jährlich · 20 % sparen",
-        "noInvoices": "Noch keine Rechnungen."
+        "noInvoices": "Noch keine Rechnungen.",
+        "contactSales": "Vertrieb kontaktieren"
       },
       "notifPrefs": {
         "desc": "Wählen Sie, wie Sie über jede Art von Update informiert werden möchten.",

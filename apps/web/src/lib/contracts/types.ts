@@ -463,7 +463,10 @@ export interface AnalyticsEmitResult { format: string; count: number; url: strin
 export interface GenerateItemsResult { created: number; lessonId: ID }
 
 // ---------- billing ----------
-export type PlanId = "starter" | "family" | "premium" | "district";
+// Canonical plan ids — aligned with the real catalog (@aivo/billing-entitlements
+// PLAN_CATALOG: free/pro/premium/enterprise). Legacy stored ids
+// (family/single/district/school) are normalized in lib/api/wire/billing.ts.
+export type PlanId = "free" | "pro" | "premium" | "enterprise";
 export interface BillingPlan {
   id: PlanId; name: string; pricePerMonth: number;
   features: string[]; current: boolean;

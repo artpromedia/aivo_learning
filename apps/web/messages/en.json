@@ -1403,7 +1403,8 @@
         "reactivate": "Reactivate plan",
         "cancelledToast": "Subscription cancelled",
         "reactivatedToast": "Welcome back — your plan is active again.",
-        "noInvoices": "No invoices yet."
+        "noInvoices": "No invoices yet.",
+        "contactSales": "Contact sales"
       },
       "team": {
         "title": "Care team",

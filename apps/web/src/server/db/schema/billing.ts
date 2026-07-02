@@ -5,7 +5,7 @@
  * aivolearning's billing-svc (PaymentGateway interface + dunning machine). The live gateway call is
  * env-gated behind a sandbox seam (no creds → deterministic sandbox); the lifecycle is real.
  */
-import { pgTable, text, integer, timestamp, index } from "drizzle-orm/pg-core";
+import { pgTable, text, integer, timestamp, index, uniqueIndex } from "drizzle-orm/pg-core";
 import { pk, tenantCol, createdAt, updatedAt } from "./_shared";
 
 export const paymentIntents = pgTable(
@@ -42,5 +42,40 @@ export const paymentAttempts = pgTable(
   (t) => [index("payment_attempt_idx").on(t.tenantId, t.intentId)],
 );
 
+/**
+ * Per-learner base-plan entitlements (self-contained topology). This is the durable
+ * record the `billing.plan.activated` / `billing.plan.deactivated` chain maintains:
+ * when the BFF checkout fallback's Stripe payment settles, the "learner-plan-provisioner"
+ * consumer (services/billing/learnerPlans.ts) upserts the learner's plan here — the
+ * web-local counterpart of billing-svc's learner_plan_assignments. One row per
+ * (tenant, learner); the unique index makes activation an idempotent upsert, so a
+ * webhook retry / event redelivery never double-activates.
+ */
+export const learnerPlanAssignments = pgTable(
+  "learner_plan_assignments",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    learnerId: text("learner_id").notNull(),
+    /** Canonical consumer plan id: free | pro | premium | enterprise. */
+    planId: text("plan_id").notNull(),
+    // active | canceled
+    status: text("status").notNull().default("active"),
+    /** The payment_intent that granted (or revoked) this plan — correlation back to payments. */
+    subscriptionId: text("subscription_id").notNull().default(""),
+    /** Gateway reference (Stripe Checkout Session id for the BFF fallback). */
+    gatewayRef: text("gateway_ref").notNull().default(""),
+    /** Pro additional-subject selections (billing subject ids, e.g. "science"). */
+    selectedSubjects: text("selected_subjects").array().notNull().default([]),
+    source: text("source").notNull().default(""),
+    effectiveAt: timestamp("effective_at", { withTimezone: true }).notNull().defaultNow(),
+    canceledAt: timestamp("canceled_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("learner_plan_assignment_idx").on(t.tenantId, t.learnerId)],
+);
+
 export type PaymentIntentRow = typeof paymentIntents.$inferSelect;
 export type PaymentAttemptRow = typeof paymentAttempts.$inferSelect;
+export type LearnerPlanAssignmentRow = typeof learnerPlanAssignments.$inferSelect;

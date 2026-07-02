@@ -4,6 +4,7 @@ import { learnerTherapists, learnerTeachers, learners, brainStates, iepGoals, th
 import { authenticateRequest, verifyParentOwnership } from "../auth.js";
 import { getTherapistTodaySchema } from "./schemas.js";
 import { emitFamilyAudit } from "../lib/audit.js";
+import { normalizeMasteryPct } from "../lib/mastery.js";
 
 function level(pct: number): "new" | "building" | "on_grade" | "advanced" {
   if (pct >= 85) return "advanced";
@@ -14,9 +15,11 @@ function level(pct: number): "new" | "building" | "on_grade" | "advanced" {
 function masteryAvg(levels: Record<string, Record<string, number> | number>): number {
   let total = 0;
   let n = 0;
+  // Leaves may be 0..1 floats (brain-svc / mastery-svc writers) or 0..100 pcts
+  // (completion rollup / seeds) — normalize each before averaging.
   for (const v of Object.values(levels ?? {})) {
-    if (typeof v === "number") { total += v; n += 1; }
-    else if (v && typeof v === "object") for (const x of Object.values(v)) if (typeof x === "number") { total += x; n += 1; }
+    if (typeof v === "number") { total += normalizeMasteryPct(v); n += 1; }
+    else if (v && typeof v === "object") for (const x of Object.values(v)) if (typeof x === "number") { total += normalizeMasteryPct(x); n += 1; }
   }
   return n ? Math.round(total / n) : 0;
 }

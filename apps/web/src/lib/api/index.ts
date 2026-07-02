@@ -867,7 +867,7 @@ export const listCalendarEvents = (id: ID, _month: string) =>
 export const getBilling = (tid: ID) =>
   viaService<SubscriptionWire, BillingState>(
     "billing", `/api/billing/subscription/${encodeURIComponent(tid)}`,
-    adaptSubscription, () => ok<BillingState>({ tenantId: tid, plan: "family", status: "active", renewsAt: "" }));
+    adaptSubscription, () => ok<BillingState>({ tenantId: tid, plan: "premium", status: "active", renewsAt: "" }));
 export const listPlans = () =>
   viaService<PlanCatalogWire, BillingPlan[]>(
     "billing", "/api/billing/plans", (w) => adaptPlans(w), () => ok<BillingPlan[]>([]));
@@ -882,11 +882,24 @@ export const listInvoices = (tid: ID) =>
       pdfUrl: iv.pdf ?? iv.url ?? undefined,
     })),
     () => resolve<Invoice[]>([], []));
-// Flipped → billing-svc writes (cancel is real/no-Stripe; plan change is demo-mode, see service).
+// NOTE: the old `updatePaymentMethod` (billing-svc POST /subscription/:tid/payment-method)
+// client call was removed: the service route is demo-only and deliberately 404s in
+// production (services/billing-svc/src/routes/plans.ts), so the CTA claimed an action
+// the backend refuses. Payment methods are managed through the real Stripe Billing
+// Portal (`openBillingPortal`); plan changes go through the real per-learner checkout
+// (`startLearnerCheckout` / /parent/billing/upgrade).
+/**
+ * DEMO-ONLY tenant plan switch. billing-svc's /subscription/:tid/plan route exists only
+ * outside production (it deliberately 404s in prod — a REAL plan change is a Stripe
+ * Checkout via `startLearnerCheckout`). Kept for the mobile demo Billing screen; the web
+ * SettingsView routes to the real checkout instead. Failures surface as errors — the
+ * fixture fallback no longer fabricates a success.
+ */
 export const changePlan = (tid: ID, plan: string) =>
   viaServiceWrite<unknown, { changed: true }>(
     "billing", `/api/billing/subscription/${encodeURIComponent(tid)}/plan`, { method: "POST", body: { planId: plan } },
-    () => ({ changed: true }), () => ok<{ changed: true }>({ changed: true }));
+    () => ({ changed: true }),
+    () => unavailable<{ changed: true }>("PLAN_CHANGE_UNSUPPORTED", "Plan changes go through checkout — use the upgrade flow.", "AIVO-BILLING-PLAN"));
 export const cancelSubscription = (tid: ID, reason: string) =>
   viaServiceWrite<unknown, { cancelled: true }>(
     "billing", `/api/billing/subscription/${encodeURIComponent(tid)}/cancel`, { method: "POST", body: { reason } },
@@ -895,20 +908,52 @@ export const reactivateSubscription = (tid: ID) =>
   viaServiceWrite<unknown, { reactivated: true }>(
     "billing", `/api/billing/subscription/${encodeURIComponent(tid)}/resume`, { method: "POST", body: {} },
     () => ({ reactivated: true }), () => ok<{ reactivated: true }>({ reactivated: true }));
-// Flipped → billing-svc demo-mode payment method (stores card brand/last4; real Stripe in prod).
-export const updatePaymentMethod = (tid: ID) =>
-  viaServiceWrite<unknown, { updated: true }>("billing", `/api/billing/subscription/${encodeURIComponent(tid)}/payment-method`, { method: "POST", body: { brand: "visa", last4: "4242" } }, () => ({ updated: true }), () => ok<{ updated: true }>({ updated: true }));
+
+/**
+ * Open the Stripe Billing Portal for the tenant — the REAL "update payment method /
+ * manage subscription" path. billing-svc's portal route is canonical; in the
+ * self-contained topology we fall back to the BFF's own portal route (which
+ * resolves the Stripe customer from the persisted checkout). Both fail LOUD with
+ * an actionable error when no billing account/provider exists — never fake success.
+ */
+export const openBillingPortal = async (tid: ID): Promise<Result<{ portalUrl: string }>> => {
+  const returnUrl = typeof window !== "undefined" ? window.location.href : undefined;
+  const body = { tenantId: tid, returnUrl };
+  const via = await viaServiceWrite<{ portalUrl?: string }, { portalUrl: string }>(
+    "billing", "/api/billing/portal/session", { method: "POST", body },
+    (w) => ({ portalUrl: w?.portalUrl ?? "" }),
+    // The fixture fallback can never open a real portal; defer to the loud BFF route.
+    () => call<{ portalUrl: string }>("/api/billing/portal/session", { method: "POST", body: JSON.stringify(body) }));
+  if (via.status === "success" && via.data?.portalUrl) return via;
+  const code = via.status === "error" ? via.error?.code : undefined;
+  if (code === "SERVICE_UNCONFIGURED" || code === "SERVICE_UNREACHABLE") {
+    return call<{ portalUrl: string }>("/api/billing/portal/session", { method: "POST", body: JSON.stringify(body) });
+  }
+  if (via.status === "success") {
+    return { status: "error", error: { code: "PORTAL_FAILED", message: "The billing portal did not return a URL.", ref: "AIVO-PORTAL" } };
+  }
+  return via;
+};
 
 // ---------- per-learner billing (canonical 4-plan model) ----------
 // Shared by web + mobile. The backend (billing-svc) returns these shapes
-// directly, so the adapters are identity. Reads degrade to a Free default;
-// entitlements degrade to an explicit "unavailable" so the UI can show a
-// neutral state rather than a misleading all-unlocked shelf.
-export const getLearnerPlan = (learnerId: ID) =>
-  viaService<LearnerPlanInfo, LearnerPlanInfo>(
+// directly, so the adapters are identity. In the self-contained topology
+// (billing-svc unconfigured/unreachable) plan + subject reads fall back to the
+// web-local entitlement routes (app/api/billing/learners/**), which serve REAL
+// state from learner_plan_assignments — maintained by the billing.plan.activated
+// chain off webhook-confirmed payments — so the plan page renders truth, not an
+// error wall. Entitlement snapshots degrade to an explicit "unavailable".
+export const getLearnerPlan = async (learnerId: ID): Promise<Result<LearnerPlanInfo>> => {
+  const res = await viaService<LearnerPlanInfo, LearnerPlanInfo>(
     "billing", `/api/billing/learners/${encodeURIComponent(learnerId)}/plan`,
     (w) => w,
-    () => ok<LearnerPlanInfo>({ learnerId, planId: "free", planVersion: "", displayName: "AIVO Free", priceLabel: "$0", sponsorshipType: "free", status: "active", source: "none", cancelAtPeriodEnd: false, currentPeriodEnd: null, selectedSubjects: [], selectableSubjectLimit: 0 }));
+    // Fixture fallback also resolves from the real local entitlement route.
+    () => call<LearnerPlanInfo>(`/api/billing/learners/${encodeURIComponent(learnerId)}/plan`));
+  if (res.status === "error" && (res.error?.code === "SERVICE_UNCONFIGURED" || res.error?.code === "SERVICE_UNREACHABLE")) {
+    return call<LearnerPlanInfo>(`/api/billing/learners/${encodeURIComponent(learnerId)}/plan`);
+  }
+  return res;
+};
 
 export const getLearnerEntitlements = (learnerId: ID) =>
   viaService<LearnerEntitlementSnapshot, LearnerEntitlementSnapshot>(
@@ -922,16 +967,35 @@ export const getLearnerUsage = (learnerId: ID) =>
     (w) => w,
     () => ok<LearnerUsageInfo>({ learnerId, planId: "free", usageWeek: "", usageLimited: true, weeklyLimitSeconds: 3600, usedSeconds: 0, reservedSeconds: 0, remainingSeconds: 3600, resetsAt: null }));
 
-export const getLearnerSubjects = (learnerId: ID) =>
-  viaService<LearnerSubjectsInfo, LearnerSubjectsInfo>(
+export const getLearnerSubjects = async (learnerId: ID): Promise<Result<LearnerSubjectsInfo>> => {
+  const res = await viaService<LearnerSubjectsInfo, LearnerSubjectsInfo>(
     "billing", `/api/billing/learners/${encodeURIComponent(learnerId)}/subjects`,
     (w) => w,
-    () => ok<LearnerSubjectsInfo>({ learnerId, planId: "free", selectableSubjectLimit: 0, selectedSubjects: [], remainingSelections: 0, eligibleSubjects: [] }));
+    () => call<LearnerSubjectsInfo>(`/api/billing/learners/${encodeURIComponent(learnerId)}/subjects`));
+  if (res.status === "error" && (res.error?.code === "SERVICE_UNCONFIGURED" || res.error?.code === "SERVICE_UNREACHABLE")) {
+    return call<LearnerSubjectsInfo>(`/api/billing/learners/${encodeURIComponent(learnerId)}/subjects`);
+  }
+  return res;
+};
 
-export const setLearnerSubjects = (learnerId: ID, subjects: string[]) =>
-  viaServiceWrite<{ learnerId: string; selectedSubjects: string[] }, { learnerId: string; selectedSubjects: string[] }>(
+export const setLearnerSubjects = async (
+  learnerId: ID,
+  subjects: string[],
+): Promise<Result<{ learnerId: string; selectedSubjects: string[] }>> => {
+  const localWrite = () =>
+    call<{ learnerId: string; selectedSubjects: string[] }>(
+      `/api/billing/learners/${encodeURIComponent(learnerId)}/subjects`,
+      { method: "PUT", body: JSON.stringify({ subjects }) },
+    );
+  const res = await viaServiceWrite<{ learnerId: string; selectedSubjects: string[] }, { learnerId: string; selectedSubjects: string[] }>(
     "billing", `/api/billing/learners/${encodeURIComponent(learnerId)}/subjects`, { method: "PUT", body: { subjects } },
-    (w) => w, () => ok({ learnerId, selectedSubjects: subjects }));
+    // Never claim "saved" from a fixture — the local route persists (or rejects) for real.
+    (w) => w, localWrite);
+  if (res.status === "error" && (res.error?.code === "SERVICE_UNCONFIGURED" || res.error?.code === "SERVICE_UNREACHABLE")) {
+    return localWrite();
+  }
+  return res;
+};
 
 export const requestParentUpgrade = (learnerId: ID, req: { subjectId?: string; tutorKey?: string }) =>
   viaServiceWrite<UpgradeRequestResult, UpgradeRequestResult>(

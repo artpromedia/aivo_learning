@@ -1,0 +1,106 @@
+/**
+ * Web-local learner plan/subject reads (self-contained topology).
+ *
+ * billing-svc is the canonical source for per-learner plan state; when it is not configured the
+ * local BFF serves the SAME shapes from `learner_plan_assignments` — the durable entitlement the
+ * `billing.plan.activated` chain (services/billing/learnerPlans.ts) maintains from real, webhook-
+ * confirmed payments. No fabricated state: a learner without an active assignment is truthfully on
+ * the Free plan.
+ */
+import { and, arrayContains, eq } from "drizzle-orm";
+import type { Db } from "../../db/client";
+import * as s from "../../db/schema";
+import type { Actor } from "../../core/rbac";
+import { isAdmin } from "../../core/rbac";
+import type { LearnerPlanInfo, LearnerSubjectsInfo } from "@/lib/contracts/types";
+import {
+  LOCAL_PLAN_CATALOG,
+  PRO_SELECTABLE_SUBJECTS,
+  isConsumerPlanId,
+  subjectNameFor,
+  type ConsumerPlanId,
+} from "./localPlanCatalog";
+
+/** Mirrors @aivo/billing-entitlements PLAN_CATALOG_VERSION for the local reads. */
+const LOCAL_PLAN_VERSION = "2026-06-25.1";
+
+/**
+ * Resolve + authorize the caller against a learner in the local roster. Admin roles see any
+ * learner in their tenant; everyone else must be a listed guardian. Returns null when out of scope
+ * (callers answer 404 — existence is not revealed).
+ */
+export async function scopeLocalLearner(db: Db, actor: Actor, learnerId: string): Promise<{ id: string } | null> {
+  const conditions = [eq(s.learners.id, learnerId), eq(s.learners.tenantId, actor.tenantId)];
+  if (!isAdmin(actor.role)) conditions.push(arrayContains(s.learners.guardianIds, [actor.id]));
+  const [row] = await db
+    .select({ id: s.learners.id })
+    .from(s.learners)
+    .where(and(...conditions))
+    .limit(1);
+  return row ?? null;
+}
+
+export async function loadLocalAssignment(
+  db: Db,
+  tenantId: string,
+  learnerId: string,
+): Promise<s.LearnerPlanAssignmentRow | null> {
+  const [row] = await db
+    .select()
+    .from(s.learnerPlanAssignments)
+    .where(and(eq(s.learnerPlanAssignments.tenantId, tenantId), eq(s.learnerPlanAssignments.learnerId, learnerId)))
+    .limit(1);
+  return row ?? null;
+}
+
+function effectivePlanId(assignment: s.LearnerPlanAssignmentRow | null): ConsumerPlanId {
+  if (assignment && assignment.status === "active" && isConsumerPlanId(assignment.planId)) {
+    return assignment.planId;
+  }
+  return "free";
+}
+
+function sponsorshipFor(planId: ConsumerPlanId): "free" | "consumer" | "enterprise" {
+  if (planId === "free") return "free";
+  if (planId === "enterprise") return "enterprise";
+  return "consumer";
+}
+
+/** Compose the canonical LearnerPlanInfo from the local assignment (Free when none). */
+export function toLearnerPlanInfo(learnerId: string, assignment: s.LearnerPlanAssignmentRow | null): LearnerPlanInfo {
+  const planId = effectivePlanId(assignment);
+  const meta = LOCAL_PLAN_CATALOG[planId];
+  const active = assignment?.status === "active" && planId !== "free";
+  return {
+    learnerId,
+    planId,
+    planVersion: LOCAL_PLAN_VERSION,
+    displayName: meta.displayName,
+    priceLabel: meta.priceLabel,
+    sponsorshipType: sponsorshipFor(planId),
+    status: "active", // free is always active; a canceled paid assignment collapses to free above
+    source: active ? "assignment" : "none",
+    cancelAtPeriodEnd: false,
+    currentPeriodEnd: null,
+    selectedSubjects: active && planId === "pro" ? assignment!.selectedSubjects : [],
+    selectableSubjectLimit: meta.selectableSubjectLimit,
+  };
+}
+
+/** Compose the canonical LearnerSubjectsInfo from the local assignment. */
+export function toLearnerSubjectsInfo(
+  learnerId: string,
+  assignment: s.LearnerPlanAssignmentRow | null,
+): LearnerSubjectsInfo {
+  const planId = effectivePlanId(assignment);
+  const limit = LOCAL_PLAN_CATALOG[planId].selectableSubjectLimit;
+  const selected = planId === "pro" && assignment ? assignment.selectedSubjects : [];
+  return {
+    learnerId,
+    planId,
+    selectableSubjectLimit: limit,
+    selectedSubjects: selected.map((id) => ({ id, name: subjectNameFor(id) })),
+    remainingSelections: Math.max(0, limit - selected.length),
+    eligibleSubjects: PRO_SELECTABLE_SUBJECTS.map((sub) => ({ id: sub.id, name: sub.name })),
+  };
+}

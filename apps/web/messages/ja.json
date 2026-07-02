@@ -1856,7 +1856,8 @@
         "whatYouLose": "失われるもの：",
         "whatYouLoseBody": "期間終了後、個別最適化されたAIレッスン、IEPの進捗追跡、ケアチームでの連携、そして{learner}さんの学習履歴が失われます。",
         "yearly": "年額 · 20%割引",
-        "noInvoices": "まだ請求書はありません。"
+        "noInvoices": "まだ請求書はありません。",
+        "contactSales": "営業に問い合わせる"
       },
       "notifPrefs": {
         "desc": "各種更新について、どのように受け取りたいかを選びましょう。",

@@ -91,7 +91,10 @@ export type FamilyAuditEventType =
   | "TEACHER_SYLLABUS_UPLOADED"
   // Care-team (teacher/therapist/parent) contribution of a goal to a
   // learner's IEP.
-  | "IEP_GOAL_CONTRIBUTED";
+  | "IEP_GOAL_CONTRIBUTED"
+  // Web-BFF onboarding approval propagated to the shared brain_states row
+  // (the parent's teach-gate decision mirrored into the services store).
+  | "BRAIN_APPROVAL_SYNCED";
 
 export interface EmitFamilyAuditInput {
   db: any;

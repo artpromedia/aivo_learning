@@ -28,6 +28,19 @@ import { EVENTS, type AssessmentBaselineCompletedPayload, type AivoEvent } from 
 const READINESS_SUBJECT = "Brain Clone Readiness";
 const CONSUMER_ID = "assessment-baseline-readiness";
 
+/**
+ * Map a baseline percentage onto the brain_states functioning-level taxonomy.
+ * Single source of truth for both the baseline-completion route and the
+ * consent-time clone build (buildCloneForConsentedLearner).
+ */
+export function functioningLevelFromBaseline(score: number, total: number): string {
+  if (total <= 0) return "STANDARD";
+  const pct = score / total;
+  if (pct >= 0.85) return "ADVANCED";
+  if (pct >= 0.5) return "STANDARD";
+  return "SUPPORTED";
+}
+
 export interface PublishBaselineCompletedInput {
   tenantId: string;
   learnerId: string;
@@ -171,6 +184,51 @@ export async function advanceBaselineReadiness(db: Db, event: AivoEvent): Promis
     learnerId,
     functioningLevel: p.functioningLevel,
     source: "baseline-readiness",
+    sourceBaselineId: p.baselineId || null,
+  });
+}
+
+/**
+ * The CONSENT-side half of the baseline → consent → clone ordering seam.
+ *
+ * In the real onboarding order the discovery baseline completes BEFORE COPPA
+ * consent exists (consent is granted at brain-review), so the baseline-time
+ * `buildCloneIfReady` call above always hit the consent gate and returned null
+ * — the clone build was a permanent no-op. This re-runs the same gate at the
+ * moment consent arrives: if the learner already has a completed baseline,
+ * build the clone now (idempotent + still consent-gated inside
+ * buildCloneIfReady). If the baseline is NOT complete yet, do nothing — the
+ * baseline-completion consumer will build it when the baseline lands, and by
+ * then the consent precondition holds.
+ *
+ * Called from compliance/consent.ts#recordConsent (best-effort — a build
+ * failure never fails the consent grant). Returns the created clone or null.
+ */
+export async function buildCloneForConsentedLearner(
+  db: Db,
+  input: { tenantId: string; learnerId: string; source?: string },
+): Promise<Awaited<ReturnType<typeof buildCloneIfReady>>> {
+  const [baseline] = await db
+    .select({
+      id: s.learnerBaselines.id,
+      score: s.learnerBaselines.score,
+      total: s.learnerBaselines.total,
+    })
+    .from(s.learnerBaselines)
+    .where(
+      and(
+        eq(s.learnerBaselines.tenantId, input.tenantId),
+        eq(s.learnerBaselines.learnerId, input.learnerId),
+      ),
+    );
+  if (!baseline) return null; // baseline not complete yet — the completion consumer builds later
+
+  return buildCloneIfReady(db, {
+    tenantId: input.tenantId,
+    learnerId: input.learnerId,
+    functioningLevel: functioningLevelFromBaseline(baseline.score, baseline.total),
+    source: input.source ?? "consent-granted",
+    sourceBaselineId: baseline.id,
   });
 }
 

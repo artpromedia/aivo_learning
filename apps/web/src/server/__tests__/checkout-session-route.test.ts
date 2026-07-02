@@ -84,10 +84,28 @@ describe("F-34 BFF checkout session route", () => {
     // Called the Stripe REST API with the configured price + subscription mode.
     expect(calls).toHaveLength(1);
     expect(calls[0].url).toBe("https://api.stripe.com/v1/checkout/sessions");
-    const sentBody = String(calls[0].init?.body);
+    const sentBody = decodeURIComponent(String(calls[0].init?.body).replace(/\+/g, " "));
     expect(sentBody).toContain("price_pro_test");
     expect(sentBody).toContain("mode=subscription");
     expect(String((calls[0].init?.headers as Record<string, string>)["authorization"])).toContain("sk_test_dummy");
+
+    // The advertised 30-day card-required trial (mirrors billing-svc): collect the
+    // card up front, don't charge until the trial ends, pause if the card vanishes.
+    expect(sentBody).toContain("subscription_data[trial_period_days]=30");
+    expect(sentBody).toContain("payment_method_collection=always");
+    expect(sentBody).toContain("subscription_data[trial_settings][end_behavior][missing_payment_method]=pause");
+
+    // Canonical billing-svc attribution: tenant in client_reference_id + aivo_* metadata
+    // (on the session AND the subscription), plus the legacy web-fallback keys.
+    expect(sentBody).toContain(`client_reference_id=${T}`);
+    expect(sentBody).toContain(`metadata[aivo_tenant_id]=${T}`);
+    expect(sentBody).toContain("metadata[aivo_plan_id]=pro");
+    expect(sentBody).toContain("metadata[aivo_learner_id]=learner-9");
+    expect(sentBody).toContain("metadata[aivo_selected_subjects]=science");
+    expect(sentBody).toContain("metadata[userId]=parent-1");
+    expect(sentBody).toContain("subscription_data[metadata][aivo_learner_id]=learner-9");
+    expect(sentBody).toContain("metadata[learnerId]=learner-9");
+    expect(sentBody).toContain("metadata[source]=bff-checkout-fallback");
 
     // Persisted a pending intent keyed on the Stripe session id (for webhook reconciliation).
     const { getDb } = await import("../db/client");

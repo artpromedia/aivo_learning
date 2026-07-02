@@ -30,6 +30,15 @@ export const brainStates = pgTable(
     // pending_parent_review | approved | amended | declined  (only approved|amended may teach)
     approvalStatus: text("approval_status").notNull().default("approved"),
     xaiExplanation: jsonb("xai_explanation").notNull().default({}),
+    // ── Provenance (nullable, additive) ─────────────────────────────────────
+    // Which evidence the clone/profile was derived from. Recorded at build time
+    // (cloneEvents.ts#createBrainClone); never load-bearing for behavior.
+    //   sourceAssessmentIds — learner_assessments ids (submitted multi-rater instrument rows)
+    //   sourceBaselineId    — learner_baselines id (the discovery quiz result)
+    //   confidence          — 0..1 evidence coverage at build time (see cloneEvents)
+    sourceAssessmentIds: jsonb("source_assessment_ids"),
+    sourceBaselineId: text("source_baseline_id"),
+    confidence: real("confidence"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

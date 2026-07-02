@@ -119,18 +119,29 @@ function clampPct(value: number): number {
   return Math.max(0, Math.min(100, value));
 }
 
+/**
+ * Normalize one stored mastery leaf to the 0–100 pct scale. brain-svc's clone
+ * pipeline and mastery-svc's aggregate write 0..1 fractions; this rollup and
+ * seed rows write 0..100. Without this, a brain-svc-built prior of 0.6 read
+ * as "0.6%" and the first fold snapped the learner's mastery near zero.
+ * (Same rule as family-svc's read-side normalizeMasteryPct: (0,1] → ×100.)
+ */
+function leafPct(value: number): number {
+  return clampPct(value > 0 && value <= 1 ? value * 100 : value);
+}
+
 /** Current aggregate (0–100) for a subject in a masteryLevels blob (flat number or per-skill map). */
 export function subjectAggregatePct(
   levels: Record<string, unknown> | null | undefined,
   subjectKey: string,
 ): number {
   const value = levels?.[subjectKey];
-  if (typeof value === "number" && Number.isFinite(value)) return clampPct(value);
+  if (typeof value === "number" && Number.isFinite(value)) return leafPct(value);
   if (value && typeof value === "object" && !Array.isArray(value)) {
     const nums = Object.values(value as Record<string, unknown>).filter(
       (v): v is number => typeof v === "number" && Number.isFinite(v),
     );
-    if (nums.length > 0) return clampPct(nums.reduce((a, b) => a + b, 0) / nums.length);
+    if (nums.length > 0) return clampPct(nums.map(leafPct).reduce((a, b) => a + b, 0) / nums.length);
   }
   return 0;
 }
@@ -171,7 +182,7 @@ export function applySessionMasteryFold(
     const topicKey = (input.topic ?? "").trim() || "General";
     const prior =
       typeof skillMap[topicKey] === "number" && Number.isFinite(skillMap[topicKey])
-        ? (skillMap[topicKey] as number)
+        ? leafPct(skillMap[topicKey] as number)
         : subjectBefore;
     skillMap[topicKey] = foldSubjectMastery(prior, input.ratio);
     current[input.subjectKey] = skillMap;

@@ -1191,3 +1191,39 @@ export const getLearnersByLearnerIdTutorsSchema = {
   params: learnerIdParam,
   response: { 200: passthroughArray, 403: errorResponse },
 } as const;
+
+export const postLearnersByLearnerIdBrainApprovalSchema = {
+  tags: ["Family"],
+  operationId: "postLearnersByLearnerIdBrainApproval",
+  summary: "POST /api/family/learners/:learnerId/brain-approval",
+  description:
+    "Mirror a parent's web-BFF brain approval into the SHARED brain_states row (create it if the " +
+    "learner was onboarded web-locally) so learning-svc's teach gates open in the microservices " +
+    "topology. Parent-owner or PLATFORM_ADMIN only.",
+  params: learnerIdParam,
+  body: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      approvalStatus: { type: "string", enum: ["approved", "amended"] },
+      functioningLevel: { type: "string" },
+      masteryLevels: { type: "object", additionalProperties: true },
+    },
+  },
+  response: {
+    200: {
+      type: "object",
+      required: ["learnerId", "approvalStatus", "version", "created"],
+      additionalProperties: true,
+      properties: {
+        learnerId: { type: "string" },
+        approvalStatus: { type: "string" },
+        version: { type: "number" },
+        created: { type: "boolean" },
+      },
+    },
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+  },
+} as const;

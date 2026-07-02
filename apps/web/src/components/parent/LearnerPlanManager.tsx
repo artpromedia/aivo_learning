@@ -106,6 +106,17 @@ export function LearnerPlanManager({
         </Card>
       )}
 
+      {/* Weekly usage metering lives in billing-svc; without it the rest of this
+          page still renders real local plan state — say so instead of erroring. */}
+      {usage.status === "error" && (
+        <Card padding="lg">
+          <p className="text-sm text-muted">
+            Weekly usage tracking isn&apos;t available right now. Your plan and subjects below are
+            up to date.
+          </p>
+        </Card>
+      )}
+
       {p.planId === "pro" && subjects.status === "success" && subjects.data && (
         <ProSubjectPicker
           learnerId={learnerId}
@@ -162,6 +173,7 @@ function ProSubjectPicker({
   const initial = data.selectedSubjects.map((s) => s.id);
   const [pending, setPending] = React.useState<string[]>(initial);
   const [saving, setSaving] = React.useState(false);
+  const [saveError, setSaveError] = React.useState<string | null>(null);
   const initialKey = initial.slice().sort().join(",");
   React.useEffect(() => {
     setPending(data.selectedSubjects.map((s) => s.id));
@@ -184,9 +196,19 @@ function ProSubjectPicker({
 
   async function save() {
     setSaving(true);
-    await api.setLearnerSubjects(learnerId, pending);
+    setSaveError(null);
+    const res = await api.setLearnerSubjects(learnerId, pending);
     setSaving(false);
-    onSaved();
+    if (res.status === "success") {
+      // Only claim saved once the server confirmed the write.
+      onSaved();
+      return;
+    }
+    // Fail LOUD: surface the server's rejection (400/403/409/503) instead of
+    // silently reloading as if the selection had been applied.
+    setSaveError(
+      res.error?.message ?? "Your subject selection couldn't be saved. Please try again.",
+    );
   }
 
   return (
@@ -231,6 +253,11 @@ function ProSubjectPicker({
         </Button>
         {changed && <span className="text-xs text-muted">Unsaved changes</span>}
       </div>
+      {saveError && (
+        <p role="alert" className="mt-3 text-sm font-semibold text-error">
+          {saveError}
+        </p>
+      )}
     </Card>
   );
 }

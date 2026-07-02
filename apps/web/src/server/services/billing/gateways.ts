@@ -20,9 +20,19 @@ export interface ChargeResult {
   redirectUrl?: string;
   sandbox: boolean;
 }
+/** Checkout attribution recovered from the gateway payload's metadata (Stripe: session metadata). */
+export interface WebhookAttribution {
+  learnerId?: string;
+  tenantId?: string;
+  planId?: string;
+  selectedSubjects?: string[];
+}
+
 export interface WebhookEvent {
   gatewayRef: string;
   status: "succeeded" | "failed";
+  /** Present when the gateway payload carried checkout metadata (see parseStripeEvent). */
+  attribution?: WebhookAttribution;
 }
 
 export interface PaymentGateway {
@@ -130,18 +140,44 @@ function parseWebhook(
  */
 function parseStripeEvent(type: string, object: Record<string, unknown>): WebhookEvent | null {
   const sessionId = typeof object.id === "string" ? object.id : "";
+  const attribution = parseStripeAttribution(object);
   switch (type) {
     case "checkout.session.completed":
     case "checkout.session.async_payment_succeeded":
-      // Only treat as paid once Stripe reports the payment settled.
+      // Only treat as paid once Stripe reports the payment settled. ("no_payment_required" is the
+      // card-collected trial start — that IS a live subscription and must activate the plan.)
       if (object.payment_status === "unpaid") return null;
-      return sessionId ? { gatewayRef: sessionId, status: "succeeded" } : null;
+      return sessionId ? { gatewayRef: sessionId, status: "succeeded", attribution } : null;
     case "checkout.session.expired":
     case "checkout.session.async_payment_failed":
-      return sessionId ? { gatewayRef: sessionId, status: "failed" } : null;
+      return sessionId ? { gatewayRef: sessionId, status: "failed", attribution } : null;
     default:
       return null;
   }
+}
+
+/**
+ * Recover the checkout attribution the BFF fallback stamped on the Checkout Session. Reads BOTH the
+ * canonical billing-svc keys (aivo_learner_id / aivo_tenant_id / aivo_plan_id /
+ * aivo_selected_subjects — see services/billing-svc/src/lib/stripe.ts) and the legacy web-fallback
+ * keys (learnerId / tenantId / planId / selectedSubjects), so either producer attributes correctly.
+ */
+function parseStripeAttribution(object: Record<string, unknown>): WebhookAttribution | undefined {
+  const metadata = (object.metadata ?? null) as Record<string, unknown> | null;
+  if (!metadata || typeof metadata !== "object") return undefined;
+  const str = (k: string): string | undefined => {
+    const v = metadata[k];
+    return typeof v === "string" && v.trim() ? v.trim() : undefined;
+  };
+  const learnerId = str("aivo_learner_id") ?? str("learnerId");
+  const tenantId = str("aivo_tenant_id") ?? str("tenantId");
+  const planId = str("aivo_plan_id") ?? str("planId");
+  const subjectsRaw = str("aivo_selected_subjects") ?? str("selectedSubjects");
+  const selectedSubjects = subjectsRaw
+    ? subjectsRaw.split(",").map((s) => s.trim()).filter(Boolean)
+    : undefined;
+  if (!learnerId && !tenantId && !planId && !selectedSubjects) return undefined;
+  return { learnerId, tenantId, planId, selectedSubjects };
 }
 
 const optionalImport = new Function("specifier", "return import(specifier);") as (s: string) => Promise<unknown>;
