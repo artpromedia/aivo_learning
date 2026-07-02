@@ -13,9 +13,18 @@ async function bootstrap() {
   const { createDb, users, tenants } = await import("@aivo/db");
   const { signJWT } = await import("@aivo/security");
   const { registerDistrictOverviewRoutes } = await import("../src/routes/district-overview");
+  const { requireEnterpriseActor } = await import("../src/lib/namespace-guards");
   const db = createDb(process.env.DATABASE_URL!);
   const app = Fastify();
-  registerDistrictOverviewRoutes(app, db);
+  // Mirror index.ts production wiring: the overview lives inside the
+  // ENTERPRISE namespace whose preHandler (requireEnterpriseActor) role-family
+  // wall runs BEFORE the route's own guard. Bootstrapping the route bare let a
+  // regression hide: the route admitted sponsor admins while the namespace
+  // wall still 403'd them.
+  await app.register(async (ent: any) => {
+    ent.addHook("preHandler", requireEnterpriseActor);
+    registerDistrictOverviewRoutes(ent, db);
+  });
   await app.ready();
 
   const [tenantA] = await db

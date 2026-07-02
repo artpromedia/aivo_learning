@@ -33,11 +33,20 @@ export const PLATFORM_ADMIN_ROLES: readonly Role[] = [
  * the enterprise admin app (district.aivolearning.com). They must never be
  * accepted by the platform control plane, and platform roles must never be
  * accepted as an ordinary customer.
+ *
+ * Sponsor-org admins (NONPROFIT_ADMIN / FOUNDATION_ADMIN, §12) administer a
+ * sponsoring tenant through the SAME tenant-scoped enterprise console as a
+ * district admin — identity-svc's district hook and the web role mapping
+ * already treat them as district-equivalent. Omitting them here made
+ * admin-svc's `requireEnterpriseActor` namespace wall 403 the district
+ * console landing (overview) on a sponsor admin's very first sign-in.
  */
 export const ENTERPRISE_ADMIN_ROLES: readonly Role[] = [
   Role.DISTRICT_ADMIN,
   Role.SCHOOL_ADMIN,
   Role.SPED_LEAD,
+  Role.NONPROFIT_ADMIN,
+  Role.FOUNDATION_ADMIN,
 ] as const;
 
 /** True when `role` is authorized for the internal Platform Admin control plane. */
