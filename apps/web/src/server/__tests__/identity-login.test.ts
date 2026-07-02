@@ -34,6 +34,30 @@ describe("loginWithIdentity", () => {
     expect(r).toEqual({ ok: true, userId: "u1", role: "parent", tenantId: "11111111-1111-1111-1111-111111111111", accessToken: "jwt.abc.def" });
   });
 
+  it("carries the user's display name so the session never greets by email", async () => {
+    const f = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({
+        user: { id: "u1", name: "Joshua Bosky", role: "PARENT", tenantId: "11111111-1111-1111-1111-111111111111" },
+        accessToken: "jwt.abc.def",
+      }), { status: 200 }),
+    );
+    const r = await loginWithIdentity("http://id", "p@demo", "pw", f);
+    expect(r.ok).toBe(true);
+    expect(r.ok && r.name).toBe("Joshua Bosky");
+  });
+
+  it("omits name when identity-svc returns none (session falls back gracefully)", async () => {
+    const f = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({
+        user: { id: "u1", role: "PARENT", tenantId: "11111111-1111-1111-1111-111111111111" },
+        accessToken: "jwt.abc.def",
+      }), { status: 200 }),
+    );
+    const r = await loginWithIdentity("http://id", "p@demo", "pw", f);
+    expect(r.ok).toBe(true);
+    expect(r.ok && r.name).toBeUndefined();
+  });
+
   it("extracts the permissions claim from the access token (ADMIN-RBAC-002)", async () => {
     // Compose a token with a real permissions array in the payload — the
     // header + signature don't need to be valid; loginWithIdentity decodes

@@ -39,6 +39,9 @@ export interface IdentityLoginOk {
   role: Role;
   tenantId: string;
   accessToken: string;
+  /** From the login response's `user` object — carried into the session so the
+   *  UI greets people by name instead of falling back to their email. */
+  name?: string;
   /**
    * Effective permissions decoded from the access-token claims. identity-svc
    * mints every token with `permissions: permissionsForCurrentRole(role)`; we
@@ -116,7 +119,7 @@ export async function loginWithIdentity(
   }
   const body = (await res.json().catch(() => null)) as
     | {
-        user?: { id: string; role: string; tenantId: string };
+        user?: { id: string; name?: string | null; role: string; tenantId: string };
         accessToken?: string;
         error?: string;
         mfaPending?: boolean;
@@ -151,8 +154,37 @@ export async function loginWithIdentity(
     role: mapIdentityRole(body.user.role),
     tenantId: body.user.tenantId,
     accessToken: body.accessToken,
+    ...(body.user.name ? { name: body.user.name } : {}),
     ...(permissions && permissions.length > 0 ? { permissions } : {}),
   };
+}
+
+/**
+ * The signed-in user's identity profile (GET /api/users/me). Used to resolve a
+ * display name for sessions minted before login carried `name` — so the UI can
+ * heal legacy sessions instead of greeting people with their email address.
+ */
+export async function fetchIdentityMe(
+  baseUrl: string,
+  accessToken: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<{ id: string; email: string | null; name: string | null } | null> {
+  let res: Response;
+  try {
+    res = await fetchImpl(`${baseUrl.replace(/\/+$/, "")}/api/users/me`, {
+      headers: { authorization: `Bearer ${accessToken}` },
+    });
+  } catch {
+    return null;
+  }
+  if (!res.ok) return null;
+  const body = (await res.json().catch(() => null)) as {
+    id?: string;
+    email?: string | null;
+    name?: string | null;
+  } | null;
+  if (!body || typeof body.id !== "string") return null;
+  return { id: body.id, email: body.email ?? null, name: body.name ?? null };
 }
 
 // ── MFA challenge completion (login step 2) ─────────────────────────────────

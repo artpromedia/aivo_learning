@@ -78,6 +78,9 @@ export async function POST(req: Request) {
     role: result.role,
     tenantId: result.tenantId,
     accessToken: result.accessToken,
+    email,
+    // Carry the user's name so the UI greets them by name, never by email.
+    ...(result.name ? { name: result.name } : {}),
     ...(result.permissions && result.permissions.length > 0
       ? { permissions: result.permissions }
       : {}),

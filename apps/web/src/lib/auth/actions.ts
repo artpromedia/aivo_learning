@@ -137,6 +137,8 @@ export async function signInWithRole(
     tenantId: result.tenantId,
     accessToken: result.accessToken,
     email,
+    // Carry the user's name so the UI greets them by name, never by email.
+    ...(result.name ? { name: result.name } : {}),
     // Forward session-supplied permissions so grant-aware can() works across the
     // BFF boundary (ADMIN-RBAC-002). Mirrors identity-svc's buildAccessTokenClaims.
     ...(result.permissions && result.permissions.length > 0
@@ -208,6 +210,7 @@ export async function verifyMfaAction(
     tenantId: result.tenantId,
     accessToken: result.accessToken,
     ...(result.email ? { email: result.email } : {}),
+    ...(result.name ? { name: result.name } : {}),
     ...(result.permissions && result.permissions.length > 0
       ? { permissions: result.permissions }
       : {}),
@@ -349,6 +352,7 @@ export async function verifyWebauthnMfaAction(
     tenantId: result.tenantId,
     accessToken: result.accessToken,
     ...(result.email ? { email: result.email } : {}),
+    ...(result.name ? { name: result.name } : {}),
     ...(result.permissions && result.permissions.length > 0
       ? { permissions: result.permissions }
       : {}),
