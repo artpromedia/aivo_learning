@@ -252,6 +252,33 @@
       "openDesignSystem": "Sistema de diseño",
       "signedInAs": "Sesión iniciada como {name}",
       "signOut": "Cerrar sesión"
+    },
+    "mfa": {
+      "title": "Verifica que eres tú",
+      "subtitle": {
+        "email": "Introduce el código de 6 dígitos que te enviamos por correo.",
+        "totp": "Introduce el código de 6 dígitos de tu app de autenticación.",
+        "recovery": "Introduce uno de tus códigos de recuperación. Cada código funciona una sola vez."
+      },
+      "codeLabel": "Código de verificación",
+      "recoveryLabel": "Código de recuperación",
+      "verify": "Verificar código",
+      "resend": "Reenviar código",
+      "resending": "Enviando un nuevo código…",
+      "resent": "Te enviamos un nuevo código.",
+      "useRecovery": "Usar un código de recuperación",
+      "useCode": "Usar un código de verificación",
+      "back": "Volver a iniciar sesión",
+      "errors": {
+        "invalidCode": "Ese código no funcionó. Revísalo e inténtalo de nuevo.",
+        "attemptsRemaining": "{count, plural, one {Queda # intento} other {Quedan # intentos}} antes de que la cuenta se bloquee temporalmente.",
+        "locked": "Demasiados intentos fallidos. La cuenta está bloqueada temporalmente; inténtalo más tarde.",
+        "lockedFor": "Demasiados intentos fallidos. Inténtalo de nuevo en {seconds, plural, one {# segundo} other {# segundos}}.",
+        "expired": "Este intento de inicio de sesión ha caducado. Vuelve a iniciar sesión.",
+        "unavailable": "No pudimos verificar el código en este momento. Inténtalo de nuevo.",
+        "resendLimit": "Has alcanzado el límite de reenvíos. Vuelve a iniciar sesión.",
+        "resendFailed": "No pudimos enviar un nuevo código. Inténtalo de nuevo."
+      }
     }
   },
   "onboarding": {
@@ -1023,6 +1050,20 @@
       "save": "Guardar",
       "savedToast": "Guardado",
       "saveFailedToast": "No se pudo guardar la configuración"
+    },
+    "quizzes": {
+      "title": "Mis cuestionarios",
+      "intro": "Cuestionarios que tu profe creó solo para ti.",
+      "back": "Atrás",
+      "coach": "¡Elige un cuestionario y demuestra lo que sabes!",
+      "questions": "{count, plural, one {# pregunta} other {# preguntas}}",
+      "new": "Nuevo",
+      "done": "Hecho",
+      "score": "Obtuviste {pct}%",
+      "emptyTitle": "Aún no hay cuestionarios de tu profe",
+      "emptyBody": "Cuando tu profe publique un cuestionario, aparecerá aquí.",
+      "homeTitle": "Cuestionarios",
+      "homeBody": "Haz los cuestionarios de tu profe"
     }
   },
   "parent": {
@@ -1727,7 +1768,6 @@
           "addGuardian": "+ Agregar un tutor",
           "desc": "Tutores y contactos de emergencia de tu familia.",
           "emergencyContact": "Contacto de emergencia",
-          "emergencyValue": "Michael Hamilton · (555) 987-6543",
           "guardians": "Tutores",
           "homeRegion": "Región del hogar",
           "homeRegionValue": "San Francisco, CA · hora del Pacífico",

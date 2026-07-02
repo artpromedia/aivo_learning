@@ -9,8 +9,11 @@ variant enforced in CI via the release gate).
 
 - **Missing keys: 0** in every locale (audit output: "0 missing, 0 empty" per locale).
 - **English-identical backlog** (baseline-accepted cognates/brand terms — tracked,
-  non-blocking): es 277, fr 394, de 345, pt 278, zh 257, ja 266, ko 260, ar 204, hi 261
-  (aggregate P2s; see `docs/i18n/platform-i18n-matrix.json` for the machine-readable matrix).
+  non-blocking; ratchet baseline updated after this pass's net reductions): es 273,
+  fr 394, de 344, pt 277, zh 256, ja 265, ko 259, ar 204, hi 260 (aggregate P2s; see
+  `docs/i18n/platform-i18n-matrix.json` for the machine-readable matrix). The only new
+  EN-identical value is the French ICU plural for "questions" (a true cognate), paid
+  for by removing the dead `emergencyValue` key, so fr held exactly at baseline.
 - RTL: `ar` catalog complete; layout uses logical properties in the shared shell.
 - Locale switching: `LanguageSwitcher` persists via the `aivo_locale` cookie and is now
   the REAL control on the parent settings profile panel (the previous fabricated
@@ -35,6 +38,10 @@ variant enforced in CI via the release gate).
 | Parent settings/security/billing | New states needed copy | `parent.settings.billing.noInvoices`, `security.sessionLabel`, `security.noSessions` ×10 |
 | Parent reports plain-language | New real-data section copy | `parent.reports.plain*` (7 keys) ×10 |
 | Brain profile page | `"Your learner"` fallback hardcoded; canned `personaBody` | `common.aLearner`; truthful provenance copy + `adjustPlaceholder` ×10 |
+| MFA sign-in challenge (new surface) | New challenge step needed full copy incl. plural lockout/attempts errors | `auth.mfa.*` (21 keys: title, method subtitles, labels, resend states, recovery toggle, 8 error strings) ×10, real translations |
+| Learner quizzes (new surface) | New kid-facing list page + home quick-link | `learner.quizzes.*` (12 keys incl. ICU plurals) ×10, real translations |
+| Parent settings family panel | Fabricated PII value `emergencyValue` ("Michael Hamilton · (555) 987-6543") shipped in every catalog, unreferenced in code | Key deleted from all 10 catalogs |
+| Mobile caregiver/care-team/resources | Fictional "Liam"/"Sarah" shown to real users | Real names with `common.aLearner`/`common.theParent` fallbacks via the mobile i18n shim |
 
 ## Known remaining hardcoded-English surfaces (documented, lower priority)
 
@@ -42,7 +49,11 @@ Fully or largely hardcoded pages (P2 — need namespaces; pre-existing, baseline
 strict gate):
 
 - Teacher quizzes list + builder (`teacher.quizzes.*` namespace missing) and the learner
-  take-quiz surface (`/quiz/[id]`) — error/loading states now use `common.*` keys.
+  take-quiz surface (`/quiz/[id]`) — error/loading states now use `common.*` keys. The
+  NEW learner quiz list (`/learner/quizzes`) is fully keyed (`learner.quizzes.*` ×10);
+  the teacher post-publish share card and syllabus page additions follow this page
+  family's existing hardcoded-English-with-pending-key-comment convention
+  (`teacher.quizzes.share*`, `teacher.syllabus.*` pending keys documented in-code).
 - Learner-provisioning wizard (`components/provision/ProvisionLearnerWizard.tsx`) and its
   teacher page wrapper.
 - Parent `LearnerPlanManager` (upgrade-request deep-link destination) and the billing

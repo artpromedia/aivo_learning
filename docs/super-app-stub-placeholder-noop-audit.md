@@ -58,12 +58,32 @@ Classification values: `Legitimate test/fixture/demo-only` · `Production risk` 
 | `AIVO-5XX-*` refs in `lib/api` error envelopes | Legitimate | Diagnostic refs on genuine unexpected failures (required by the states contract); the *expected-empty* paths no longer produce them |
 | mobile `useData` scenario switch | Legitimate | In-app dev scenario toggle, defaults to real fetches |
 
-## Deferred (documented in the gap audit as true limitations)
+## Previously deferred — now fixed
 
-- Learner geometry work surface (static SVG + canned Done) — feature build required; currently reachable; recommend hiding until implemented.
-- Teacher syllabus "align to tutors" promise — upload/storage real, alignment consumer doesn't exist.
-- `/quiz/[id]` learner take-quiz surface — real but unreachable (no inbound link); needs a product decision on placement.
-- MFA challenge step on web sign-in.
+- Learner geometry work surface — WAS a static SVG with a no-op toolbar and a canned
+  `capture("geometry", { vertices: 3, area: 14 })`. Now a real interactive canvas
+  (draggable/addable/removable vertices, Draw/Angle/Snap modes, true interior-angle
+  arcs, live shoelace area/perimeter) that submits the learner's actual work product.
+- Teacher syllabus "align to tutors" promise — the alignment consumer now exists:
+  uploads persist to `syllabus_uploads`, a deterministic keyword aligner matches the
+  canonical tutor registry (confidence capped at 0.95 — evidence, not certainty), and
+  the web/mobile pages + teacher home show the honest outcome (`aligned` chips or
+  "No subject match"; never a fake "Processing" state).
+- `/quiz/[id]` learner take-quiz surface — now reachable: `/learner/quizzes` lists
+  published quizzes scoped server-side to the learner's ACCEPTED teachers/classrooms
+  (LEARNER tokens only), linked from the learner home; teachers get a post-publish
+  share card with the real link.
+- MFA challenge step on web sign-in — WAS a hard failure ("MFA required — not yet
+  wired"). Now a full challenge flow (email OTP/TOTP/recovery codes, honest lockout
+  and attempts-remaining errors, session written only on a verified code) on both web
+  signin forms; the mobile `MfaVerify` demo stub ("Any 6 digits verify") was replaced
+  with a real verifier against the same identity-svc endpoint.
+- Mobile fictional-name display fallbacks (`?? "Liam"`, inviter `"Sarah"`) — replaced
+  with real data + translated generic fallbacks. (Demo-login id fallbacks inside the
+  intentional demo entry path remain, by design.)
+- Dead fabricated catalog value `parent.settings.account.family.emergencyValue`
+  ("Michael Hamilton · (555) 987-6543") — removed from all 10 locale catalogs
+  (unreferenced in code).
 
 Gate: `pnpm prod:no-demo`, `prod:gaps`, `persistence:stubs`, `check:no-coming-soon`,
 `clicks:audit`, `forms:audit` — all PASS (release-gate suite 23/23).

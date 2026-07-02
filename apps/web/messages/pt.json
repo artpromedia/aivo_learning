@@ -252,6 +252,33 @@
       "openDesignSystem": "Sistema de design",
       "signedInAs": "Conectado como {name}",
       "signOut": "Sair"
+    },
+    "mfa": {
+      "title": "Confirme que é você",
+      "subtitle": {
+        "email": "Digite o código de 6 dígitos que enviamos para o seu e-mail.",
+        "totp": "Digite o código de 6 dígitos do seu aplicativo autenticador.",
+        "recovery": "Digite um dos seus códigos de recuperação. Cada código funciona uma única vez."
+      },
+      "codeLabel": "Código de verificação",
+      "recoveryLabel": "Código de recuperação",
+      "verify": "Verificar código",
+      "resend": "Reenviar código",
+      "resending": "Enviando um novo código…",
+      "resent": "Enviamos um novo código para você.",
+      "useRecovery": "Usar um código de recuperação",
+      "useCode": "Usar um código de verificação",
+      "back": "Voltar ao login",
+      "errors": {
+        "invalidCode": "Esse código não funcionou. Confira e tente novamente.",
+        "attemptsRemaining": "{count, plural, one {Resta # tentativa} other {Restam # tentativas}} antes de a conta ser bloqueada temporariamente.",
+        "locked": "Muitas tentativas falharam. Esta conta está temporariamente bloqueada — tente mais tarde.",
+        "lockedFor": "Muitas tentativas falharam. Tente novamente em {seconds, plural, one {# segundo} other {# segundos}}.",
+        "expired": "Esta tentativa de login expirou. Faça login novamente.",
+        "unavailable": "Não foi possível verificar o código agora. Tente novamente.",
+        "resendLimit": "Você atingiu o limite de reenvios. Faça login novamente.",
+        "resendFailed": "Não foi possível enviar um novo código. Tente novamente."
+      }
     }
   },
   "onboarding": {
@@ -1023,6 +1050,20 @@
       "save": "Salvar",
       "savedToast": "Salvo",
       "saveFailedToast": "Não foi possível salvar as configurações"
+    },
+    "quizzes": {
+      "title": "Meus questionários",
+      "intro": "Questionários que o seu professor fez só para você.",
+      "back": "Voltar",
+      "coach": "Escolha um questionário e mostre o que você sabe!",
+      "questions": "{count, plural, one {# pergunta} other {# perguntas}}",
+      "new": "Novo",
+      "done": "Concluído",
+      "score": "Você acertou {pct}%",
+      "emptyTitle": "Ainda não há questionários do seu professor",
+      "emptyBody": "Quando o seu professor publicar um questionário, ele aparecerá aqui.",
+      "homeTitle": "Questionários",
+      "homeBody": "Faça os questionários do seu professor"
     }
   },
   "parent": {
@@ -1727,7 +1768,6 @@
           "addGuardian": "+ Adicionar um responsável",
           "desc": "Responsáveis e contatos de emergência da sua família.",
           "emergencyContact": "Contato de emergência",
-          "emergencyValue": "Michael Hamilton · (555) 987-6543",
           "guardians": "Responsáveis",
           "homeRegion": "Região de residência",
           "homeRegionValue": "San Francisco, CA · Horário do Pacífico",

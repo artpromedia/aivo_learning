@@ -252,6 +252,33 @@
       "openDesignSystem": "Système de design",
       "signedInAs": "Connecté en tant que {name}",
       "signOut": "Se déconnecter"
+    },
+    "mfa": {
+      "title": "Vérifions que c'est bien vous",
+      "subtitle": {
+        "email": "Saisissez le code à 6 chiffres que nous vous avons envoyé par e-mail.",
+        "totp": "Saisissez le code à 6 chiffres de votre application d'authentification.",
+        "recovery": "Saisissez l'un de vos codes de récupération. Chaque code ne fonctionne qu'une seule fois."
+      },
+      "codeLabel": "Code de vérification",
+      "recoveryLabel": "Code de récupération",
+      "verify": "Vérifier le code",
+      "resend": "Renvoyer le code",
+      "resending": "Envoi d'un nouveau code…",
+      "resent": "Nous vous avons envoyé un nouveau code.",
+      "useRecovery": "Utiliser un code de récupération",
+      "useCode": "Utiliser un code de vérification",
+      "back": "Retour à la connexion",
+      "errors": {
+        "invalidCode": "Ce code n'a pas fonctionné. Vérifiez-le et réessayez.",
+        "attemptsRemaining": "{count, plural, one {# tentative restante} other {# tentatives restantes}} avant le verrouillage temporaire du compte.",
+        "locked": "Trop de tentatives échouées. Ce compte est temporairement verrouillé — réessayez plus tard.",
+        "lockedFor": "Trop de tentatives échouées. Réessayez dans {seconds, plural, one {# seconde} other {# secondes}}.",
+        "expired": "Cette tentative de connexion a expiré. Veuillez vous reconnecter.",
+        "unavailable": "Impossible de vérifier le code pour le moment. Veuillez réessayer.",
+        "resendLimit": "Vous avez atteint la limite de renvois. Veuillez vous reconnecter.",
+        "resendFailed": "Impossible d'envoyer un nouveau code. Veuillez réessayer."
+      }
     }
   },
   "onboarding": {
@@ -1023,6 +1050,20 @@
       "save": "Enregistrer",
       "savedToast": "Enregistré",
       "saveFailedToast": "Impossible d’enregistrer les paramètres"
+    },
+    "quizzes": {
+      "title": "Mes quiz",
+      "intro": "Des quiz que ton prof a créés juste pour toi.",
+      "back": "Retour",
+      "coach": "Choisis un quiz et montre ce que tu sais !",
+      "questions": "{count, plural, one {# question} other {# questions}}",
+      "new": "Nouveau",
+      "done": "Terminé",
+      "score": "Tu as obtenu {pct} %",
+      "emptyTitle": "Pas encore de quiz de ton prof",
+      "emptyBody": "Quand ton prof publiera un quiz, il apparaîtra ici.",
+      "homeTitle": "Quiz",
+      "homeBody": "Fais les quiz de ton prof"
     }
   },
   "parent": {
@@ -1727,7 +1768,6 @@
           "addGuardian": "+ Ajouter un tuteur",
           "desc": "Tuteurs et contacts d’urgence de votre famille.",
           "emergencyContact": "Contact d’urgence",
-          "emergencyValue": "Michael Hamilton · (555) 987-6543",
           "guardians": "Tuteurs",
           "homeRegion": "Région du domicile",
           "homeRegionValue": "San Francisco, CA · Heure du Pacifique",

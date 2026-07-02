@@ -252,6 +252,33 @@
       "openDesignSystem": "디자인 시스템",
       "signedInAs": "{name}(으)로 로그인됨",
       "signOut": "로그아웃"
+    },
+    "mfa": {
+      "title": "본인 확인",
+      "subtitle": {
+        "email": "이메일로 보내 드린 6자리 코드를 입력하세요.",
+        "totp": "인증 앱의 6자리 코드를 입력하세요.",
+        "recovery": "복구 코드 중 하나를 입력하세요. 각 코드는 한 번만 사용할 수 있어요."
+      },
+      "codeLabel": "인증 코드",
+      "recoveryLabel": "복구 코드",
+      "verify": "코드 확인",
+      "resend": "코드 다시 보내기",
+      "resending": "새 코드를 보내는 중…",
+      "resent": "새 코드를 보냈어요.",
+      "useRecovery": "대신 복구 코드 사용",
+      "useCode": "대신 인증 코드 사용",
+      "back": "로그인으로 돌아가기",
+      "errors": {
+        "invalidCode": "코드가 맞지 않아요. 확인 후 다시 시도해 주세요.",
+        "attemptsRemaining": "계정이 일시적으로 잠기기까지 {count, plural, one {#번} other {#번}} 남았어요.",
+        "locked": "실패가 너무 많아요. 이 계정은 일시적으로 잠겼어요 — 나중에 다시 시도해 주세요.",
+        "lockedFor": "실패가 너무 많아요. {seconds, plural, one {#초} other {#초}} 후에 다시 시도해 주세요.",
+        "expired": "이 로그인 시도가 만료되었어요. 다시 로그인해 주세요.",
+        "unavailable": "지금은 코드를 확인할 수 없어요. 다시 시도해 주세요.",
+        "resendLimit": "재전송 한도에 도달했어요. 다시 로그인해 주세요.",
+        "resendFailed": "새 코드를 보내지 못했어요. 다시 시도해 주세요."
+      }
     }
   },
   "onboarding": {
@@ -1023,6 +1050,20 @@
       "save": "저장",
       "savedToast": "저장됨",
       "saveFailedToast": "설정을 저장하지 못했습니다"
+    },
+    "quizzes": {
+      "title": "내 퀴즈",
+      "intro": "선생님이 나만을 위해 만든 퀴즈예요.",
+      "back": "뒤로",
+      "coach": "퀴즈를 골라 실력을 보여 주세요!",
+      "questions": "{count, plural, one {문제 #개} other {문제 #개}}",
+      "new": "새 퀴즈",
+      "done": "완료",
+      "score": "{pct}%를 맞혔어요",
+      "emptyTitle": "아직 선생님이 낸 퀴즈가 없어요",
+      "emptyBody": "선생님이 퀴즈를 올리면 여기에 나타나요.",
+      "homeTitle": "퀴즈",
+      "homeBody": "선생님이 낸 퀴즈 풀기"
     }
   },
   "parent": {
@@ -1727,7 +1768,6 @@
           "addGuardian": "+ 보호자 추가",
           "desc": "가족의 보호자 및 비상 연락처.",
           "emergencyContact": "비상 연락처",
-          "emergencyValue": "Michael Hamilton · (555) 987-6543",
           "guardians": "보호자",
           "homeRegion": "거주 지역",
           "homeRegionValue": "San Francisco, CA · 태평양 시간",

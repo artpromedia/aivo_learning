@@ -252,6 +252,33 @@
       "openDesignSystem": "デザインシステム",
       "signedInAs": "{name}としてサインイン中",
       "signOut": "サインアウト"
+    },
+    "mfa": {
+      "title": "本人確認",
+      "subtitle": {
+        "email": "メールでお送りした6桁のコードを入力してください。",
+        "totp": "認証アプリに表示される6桁のコードを入力してください。",
+        "recovery": "リカバリーコードのいずれかを入力してください。各コードは一度だけ使えます。"
+      },
+      "codeLabel": "確認コード",
+      "recoveryLabel": "リカバリーコード",
+      "verify": "コードを確認",
+      "resend": "コードを再送信",
+      "resending": "新しいコードを送信中…",
+      "resent": "新しいコードを送信しました。",
+      "useRecovery": "代わりにリカバリーコードを使う",
+      "useCode": "代わりに確認コードを使う",
+      "back": "サインインに戻る",
+      "errors": {
+        "invalidCode": "このコードは正しくありません。確認してもう一度お試しください。",
+        "attemptsRemaining": "アカウントが一時的にロックされるまで、あと{count, plural, one {#回} other {#回}}試せます。",
+        "locked": "失敗が多すぎます。このアカウントは一時的にロックされています。しばらくしてからお試しください。",
+        "lockedFor": "失敗が多すぎます。{seconds, plural, one {#秒} other {#秒}}後にもう一度お試しください。",
+        "expired": "このサインインの有効期限が切れました。もう一度サインインしてください。",
+        "unavailable": "現在コードを確認できません。もう一度お試しください。",
+        "resendLimit": "再送信の上限に達しました。もう一度サインインしてください。",
+        "resendFailed": "新しいコードを送信できませんでした。もう一度お試しください。"
+      }
     }
   },
   "onboarding": {
@@ -1023,6 +1050,20 @@
       "save": "保存",
       "savedToast": "保存しました",
       "saveFailedToast": "設定を保存できませんでした"
+    },
+    "quizzes": {
+      "title": "わたしのクイズ",
+      "intro": "先生があなたのために作ったクイズです。",
+      "back": "もどる",
+      "coach": "クイズをえらんで、知っていることを見せよう！",
+      "questions": "{count, plural, one {#問} other {#問}}",
+      "new": "新着",
+      "done": "できた",
+      "score": "スコアは{pct}%でした",
+      "emptyTitle": "先生からのクイズはまだありません",
+      "emptyBody": "先生がクイズを公開すると、ここに表示されます。",
+      "homeTitle": "クイズ",
+      "homeBody": "先生のクイズにちょうせんしよう"
     }
   },
   "parent": {
@@ -1727,7 +1768,6 @@
           "addGuardian": "+ 保護者を追加",
           "desc": "ご家族の保護者と緊急連絡先。",
           "emergencyContact": "緊急連絡先",
-          "emergencyValue": "Michael Hamilton · (555) 987-6543",
           "guardians": "保護者",
           "homeRegion": "居住地域",
           "homeRegionValue": "カリフォルニア州サンフランシスコ · 太平洋時間",

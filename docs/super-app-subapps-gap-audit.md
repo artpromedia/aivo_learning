@@ -45,7 +45,7 @@ Format: `Sub-app | Route/API/Component | Expected Behavior | Current Behavior (p
 | Parent | `/parent/sessions` (zero learners) | Empty state | Infinite spinner (never-resolving promise gate) | Partial implementation | `useActiveLearnerResult` resolves empty once learner list settles | typecheck | Fixed |
 | Parent | `/parent/privacy/consent` | Consent recorded to the signed-in guardian | Learner id passed as `guardianId` (learner credited as own guardian) | Broken API | guardianId omitted → server default (session actor) | route default verified | Fixed |
 | Parent | `/parent/resources` | Search works; no fabricated saved list | Static search box; fake "Saved resources" rail | No-op / Mock data | Real search; rail removed (no save feature exists) | typecheck+eslint | Fixed |
-| Parent | Sign-in with MFA enabled | MFA challenge step | `mfaPending` treated as hard failure — MFA users cannot sign in | Partial implementation | See Remaining/Deferred | — | Open (see below) |
+| Parent | Sign-in with MFA enabled | MFA challenge step | `mfaPending` treated as hard failure — MFA users cannot sign in | Partial implementation | Full challenge flow: structured `mfaPending` from `loginWithIdentity`, `verifyMfaAction`/`resendMfaAction` server actions (session written ONLY on verified code), `MfaChallenge` UI (email OTP/TOTP/recovery, honest lockout + attempts-left errors) on both signin forms; mobile receives the challenge via `/api/auth/token` and verifies through the same identity-svc endpoint (demo `MfaVerify` stub replaced) | 27 MFA tests (identity-login + verify-mfa-action) | Fixed |
 | Parent | Team & access views | Invitations acceptable end-to-end | See Invitations section (P0) | Broken API | See Invitations section | — | Fixed (access-model work) |
 
 ## Teacher app
@@ -60,8 +60,8 @@ Format: `Sub-app | Route/API/Component | Expected Behavior | Current Behavior (p
 | Teacher | `/teacher/assignments`, `/teacher/quizzes`, quiz builder | Error states on failures | Loaders rendered nothing (or bare header) on failure | Missing | ErrorState + retry (+ not-found for stale quiz ids) | typecheck | Fixed |
 | Teacher | Messages (shared RoleMessages) | Sends never lost; search works; no fake presence | Same as parent messages | Partial implementation | Same fixes (shared component) | typecheck | Fixed |
 | Teacher | Teacher assessments (`canAssess`) | Only assigned learners assessable | Any teacher could assess any learner in tenant | Broken RBAC | Delegates to `assertCanReadLearner` (ACCEPTED link required) | `assessment-store.test.ts` (9) | Fixed |
-| Teacher | Quiz publish → learner take-quiz | Learners can reach published quizzes | `/quiz/[id]` orphaned (no inbound link anywhere) | Broken route | See Remaining/Deferred | — | Open (see below) |
-| Teacher | Syllabus upload | Uploads are used downstream | Write-only (stored, never listed/aligned) | Partial implementation | See Remaining/Deferred | — | Open (see below) |
+| Teacher | Quiz publish → learner take-quiz | Learners can reach published quizzes | `/quiz/[id]` orphaned (no inbound link anywhere) | Broken route | LEARNER-token-only `GET /api/family/learner/quizzes` (scoped to ACCEPTED teacher links ∪ active classroom enrollment; drafts never listed; own submission status only) + `/learner/quizzes` page + learner-home quick link + post-publish share card with copyable `/quiz/<id>` link | family-svc `learner-quizzes.test.ts` (scoping incl. PENDING-stranger `[]`, teacher 403, anon 401) | Fixed |
+| Teacher | Syllabus upload | Uploads are used downstream | Write-only (stored, never listed/aligned) | Partial implementation | `syllabus_uploads` table (migration 0144) + deterministic keyword alignment to the canonical tutor registry (PDF text extraction dependency-free; honest `stored` status when nothing matches, confidence capped 0.95) + teacher-scoped GET list + web/mobile pages show real uploads with alignment chips; teacher home surfaces matched subjects | family-svc `teacher-syllabus.test.ts` (incl. cross-teacher scoping, audit rows) | Fixed |
 
 ## Caregiver app
 
@@ -104,7 +104,7 @@ Format: `Sub-app | Route/API/Component | Expected Behavior | Current Behavior (p
 | Learner | Upgrade requests ("ask my grown-up") | Real outcomes | Fake success regardless of Result (2 surfaces) | Fake success | Result-checked with kid-friendly error | typecheck | Fixed (agent work) |
 | Learner | `/learner` home | Honest journey/next-step | Fake journey dots (2-of-4 done for everyone); "next step" always the ELA stage; "2 more steps…" copy | Mock data | Decorative-neutral rail; CTA → real tutor picker; honest copy in 10 locales | typecheck | Fixed |
 | Learner | PIN chooser "Add profile" | No dead ends | Linked to a parent-session route → silent bounce | Broken route | Honest explanation/redirect | typecheck | Fixed (agent work) |
-| Learner | Geometry work surface | Real interaction | Static SVG with no-op toolbar; Done submits canned result | Stubbed | See Remaining/Deferred | — | Open (see below) |
+| Learner | Geometry work surface | Real interaction | Static SVG with no-op toolbar; Done submits canned result | Stubbed | Real interactive canvas: draggable/addable/removable vertices (pointer + keyboard, ≥24px touch targets), Draw/Angle/Snap modes, true interior-angle arcs, live shoelace area/perimeter readout; Done submits the learner's actual points/area/perimeter/angles (capture schema extended additively) | `geometry.test.ts` (11) + surfaces round-trip | Fixed |
 
 ## Billing / subscription (parent pay)
 
@@ -141,26 +141,41 @@ Format: `Sub-app | Route/API/Component | Expected Behavior | Current Behavior (p
 
 ## Remaining / deferred (true limitations)
 
-| Item | Why deferred | Recommendation |
+All four previously-deferred limitations (web MFA challenge, learner take-quiz
+reachability, teacher syllabus alignment, geometry surface) are now FIXED — see their
+rows above. Additional parity work landed in the same pass:
+
+| Item | What landed |
+|---|---|
+| Teacher IEP surface had no production writer for its scoping tables | Web-local teacher scope guards (`assertCanReadLearner`/`readableLearnerIds`/`teacherCanAccessLearner`) now lazily mirror the canonical family-svc `GET /api/teacher/roster` into `learners`/`learner_teachers` (TTL-limited, fail-closed, no-op self-contained; revocations propagate) |
+| Mobile fictional fallbacks | "Liam"/"Sarah" display fallbacks removed (CareTeam, CaregiverHome, Resources) — real names with translated `common.aLearner`/`common.theParent` fallbacks |
+| Mobile↔web read divergences | Rewards converged on canonical `getLearnerRewards`; Homework mirrors the real star-balance read; TeacherSyllabus lists real uploads + alignment chips; strict read-parity audit now reports ZERO findings and is locked by `read-parity.test.ts` |
+
+What genuinely remains (documented, honest):
+
+| Item | Why | Recommendation |
 |---|---|---|
-| MFA sign-in challenge (web) | Building the challenge step UI + identity flow is a feature, not a wiring fix; MFA enrollment exists but no web challenge screen | Add `mfaPending` → TOTP challenge step in `signin`; identity-svc already issues the pending state |
-| Learner take-quiz reachability | Requires a product decision on where published quizzes surface for learners (stage? assignments? notification?) | Add a "Quizzes" entry on the learner surfaces page listing published quizzes for the learner's classes |
-| Teacher syllabus alignment | The promised "align to tutors" pipeline doesn't exist anywhere; upload+storage is real | Either build the alignment consumer or soften the promise copy |
-| Geometry work surface | A real interactive geometry canvas is a feature build | Hide the surface until implemented, or ship the interactive canvas |
-| Mobile app parity for these fixes | Mobile re-exports the same `lib/api` (fixes inherited); screen-level parity confirmed by `mobile:parity:strict` gate | Keep gate green |
+| Native mobile quiz screen | Web `/learner/quizzes` deep-links map to the Homework screen (annotated in `routeParity.ts` + strict-audit allowlist as tracked parity debt) | Ship a native quiz list/take screen |
+| WebAuthn passkey ceremony on the web credentials form | Challenge UI supports email OTP/TOTP/recovery; a WebAuthn challenge is completable via recovery code only (the UI says so) | Add the passkey ceremony to the signin form |
+| Mobile recovery-code entry | Mobile MFA screen is 6-digit (email/TOTP) only | Follow-up screen |
+| Syllabus text extraction limits | No OCR (scanned PDFs → filename-keyword matching only) and no DOCX text layer — documented in `syllabus-alignment.ts`; status stays honestly `stored` when nothing matches | Add an extraction service if/when needed |
+| Stripe live-mode | External account configuration, not code | Configure keys in the deploy environment |
+| `help_*` tables schema drift (`packages/db`) | Pre-existing on the branch (help-center schema landed without a journaled migration, before this work) | Author migration 0145 for `help-center.ts` |
 
 ## Verification summary
 
-- Release-gate suite (`node scripts/run-all-audits.mjs`): 23/23 PASS after fixes
-  (rbac/ux-parity/onboarding/mobile-parity gates updated where they could not see the
-  new, stricter guards).
-- apps/web: typecheck PASS; full vitest suite (870+ tests) PASS.
-- services/family-svc: build PASS; 109/109 tests against real Postgres; OpenAPI
-  coverage ratchet PASS (every new route ships with a response schema).
-- services/assessment-svc, learning-svc, homework-svc: builds + test suites PASS.
-- i18n audit: 0 missing / 0 empty keys across all 10 locales; ratchet PASS.
+- Release-gate suite (`node scripts/run-all-audits.mjs`): 23/23 PASS
+  (i18n gate: 0 missing / 0 empty ×10 locales; strict mobile parity: 0 findings).
+- apps/web: typecheck PASS; lint PASS; full vitest suite 126 files / 910 tests PASS.
+- apps/mobile: 38/38 tests PASS (incl. the strict read-parity lock).
+- services/family-svc: build PASS; 111/111 tests against real Postgres; OpenAPI
+  coverage ratchet improved 67 → 66 uncovered (all new routes ship response schemas).
+- packages/db: `syllabus_uploads` migration (0144) journaled + applied cleanly.
+- services/assessment-svc, learning-svc, homework-svc: builds + test suites PASS
+  (unchanged this pass).
 - Regression suites added for the reported failure class: `parent-home-degrade.test.ts`
   (13 cases), `api-path-hygiene.test.ts` (malformed-path guards), assessment-store
   RBAC (9), billing activation (6), consent-ordered brain build (5), access-model
   invite→accept→read chain (family-svc, DB-gated), mastery normalization, completion
-  rollup (14+).
+  rollup (14+), teacher-scope-sync (6), MFA challenge (27), learner quiz scoping,
+  teacher syllabus pipeline, geometry math (11).

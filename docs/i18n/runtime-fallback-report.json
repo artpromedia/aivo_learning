@@ -8,7 +8,7 @@
       "locales": {
         "es": {
           "present": true,
-          "fallbackKeys": 274,
+          "fallbackKeys": 273,
           "englishSeeded": false,
           "classification": "partially localized"
         },
@@ -20,31 +20,31 @@
         },
         "de": {
           "present": true,
-          "fallbackKeys": 345,
+          "fallbackKeys": 344,
           "englishSeeded": false,
           "classification": "partially localized"
         },
         "pt": {
           "present": true,
-          "fallbackKeys": 278,
+          "fallbackKeys": 277,
           "englishSeeded": false,
           "classification": "partially localized"
         },
         "zh": {
           "present": true,
-          "fallbackKeys": 257,
+          "fallbackKeys": 256,
           "englishSeeded": false,
           "classification": "partially localized"
         },
         "ja": {
           "present": true,
-          "fallbackKeys": 266,
+          "fallbackKeys": 265,
           "englishSeeded": false,
           "classification": "partially localized"
         },
         "ko": {
           "present": true,
-          "fallbackKeys": 260,
+          "fallbackKeys": 259,
           "englishSeeded": false,
           "classification": "partially localized"
         },
@@ -56,7 +56,7 @@
         },
         "hi": {
           "present": true,
-          "fallbackKeys": 261,
+          "fallbackKeys": 260,
           "englishSeeded": false,
           "classification": "partially localized"
         }

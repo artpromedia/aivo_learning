@@ -252,6 +252,33 @@
       "openDesignSystem": "设计系统",
       "signedInAs": "已登录为 {name}",
       "signOut": "退出登录"
+    },
+    "mfa": {
+      "title": "验证是你本人",
+      "subtitle": {
+        "email": "输入我们通过邮件发送给你的 6 位验证码。",
+        "totp": "输入身份验证器应用中的 6 位验证码。",
+        "recovery": "输入你的一个恢复代码。每个代码只能使用一次。"
+      },
+      "codeLabel": "验证码",
+      "recoveryLabel": "恢复代码",
+      "verify": "验证代码",
+      "resend": "重新发送验证码",
+      "resending": "正在发送新验证码…",
+      "resent": "我们已向你发送新的验证码。",
+      "useRecovery": "改用恢复代码",
+      "useCode": "改用验证码",
+      "back": "返回登录",
+      "errors": {
+        "invalidCode": "验证码不正确。请检查后重试。",
+        "attemptsRemaining": "还剩 {count, plural, one {# 次} other {# 次}}尝试机会，之后账户将被暂时锁定。",
+        "locked": "失败次数过多。该账户已被暂时锁定——请稍后再试。",
+        "lockedFor": "失败次数过多。请在 {seconds, plural, one {# 秒} other {# 秒}}后重试。",
+        "expired": "本次登录已过期。请重新登录。",
+        "unavailable": "目前无法验证该代码。请重试。",
+        "resendLimit": "已达到重新发送上限。请重新登录。",
+        "resendFailed": "无法发送新验证码。请重试。"
+      }
     }
   },
   "onboarding": {
@@ -1023,6 +1050,20 @@
       "save": "保存",
       "savedToast": "已保存",
       "saveFailedToast": "无法保存设置"
+    },
+    "quizzes": {
+      "title": "我的测验",
+      "intro": "老师专门为你准备的测验。",
+      "back": "返回",
+      "coach": "选一个测验，展示你的本领吧！",
+      "questions": "{count, plural, one {#道题} other {#道题}}",
+      "new": "新",
+      "done": "完成",
+      "score": "你得了{pct}%",
+      "emptyTitle": "老师还没有发布测验",
+      "emptyBody": "老师发布测验后，会显示在这里。",
+      "homeTitle": "测验",
+      "homeBody": "做老师布置的测验"
     }
   },
   "parent": {
@@ -1727,7 +1768,6 @@
           "addGuardian": "+ 添加监护人",
           "desc": "你家庭的监护人和紧急联系人。",
           "emergencyContact": "紧急联系人",
-          "emergencyValue": "Michael Hamilton · (555) 987-6543",
           "guardians": "监护人",
           "homeRegion": "家庭所在地区",
           "homeRegionValue": "加利福尼亚州旧金山 · 太平洋时间",

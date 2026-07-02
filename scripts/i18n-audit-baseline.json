@@ -4,15 +4,15 @@
     "apps/web:es": {
       "present": true,
       "missing": 0,
-      "empty": 1,
-      "identical": 274,
+      "empty": 0,
+      "identical": 273,
       "placeholder": 0,
       "seeded": 0
     },
     "apps/web:fr": {
       "present": true,
       "missing": 0,
-      "empty": 1,
+      "empty": 0,
       "identical": 394,
       "placeholder": 0,
       "seeded": 0
@@ -20,47 +20,47 @@
     "apps/web:de": {
       "present": true,
       "missing": 0,
-      "empty": 1,
-      "identical": 345,
+      "empty": 0,
+      "identical": 344,
       "placeholder": 0,
       "seeded": 0
     },
     "apps/web:pt": {
       "present": true,
       "missing": 0,
-      "empty": 1,
-      "identical": 278,
+      "empty": 0,
+      "identical": 277,
       "placeholder": 0,
       "seeded": 0
     },
     "apps/web:zh": {
       "present": true,
       "missing": 0,
-      "empty": 1,
-      "identical": 257,
+      "empty": 0,
+      "identical": 256,
       "placeholder": 0,
       "seeded": 0
     },
     "apps/web:ja": {
       "present": true,
       "missing": 0,
-      "empty": 1,
-      "identical": 266,
+      "empty": 0,
+      "identical": 265,
       "placeholder": 0,
       "seeded": 0
     },
     "apps/web:ko": {
       "present": true,
       "missing": 0,
-      "empty": 1,
-      "identical": 260,
+      "empty": 0,
+      "identical": 259,
       "placeholder": 0,
       "seeded": 0
     },
     "apps/web:ar": {
       "present": true,
       "missing": 0,
-      "empty": 1,
+      "empty": 0,
       "identical": 204,
       "placeholder": 0,
       "seeded": 0
@@ -68,8 +68,8 @@
     "apps/web:hi": {
       "present": true,
       "missing": 0,
-      "empty": 1,
-      "identical": 261,
+      "empty": 0,
+      "identical": 260,
       "placeholder": 0,
       "seeded": 0
     },

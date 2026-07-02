@@ -252,6 +252,33 @@
       "openDesignSystem": "Design-System",
       "signedInAs": "Angemeldet als {name}",
       "signOut": "Abmelden"
+    },
+    "mfa": {
+      "title": "Bestätigen Sie, dass Sie es sind",
+      "subtitle": {
+        "email": "Geben Sie den 6-stelligen Code ein, den wir Ihnen per E-Mail geschickt haben.",
+        "totp": "Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein.",
+        "recovery": "Geben Sie einen Ihrer Wiederherstellungscodes ein. Jeder Code funktioniert nur einmal."
+      },
+      "codeLabel": "Bestätigungscode",
+      "recoveryLabel": "Wiederherstellungscode",
+      "verify": "Code bestätigen",
+      "resend": "Code erneut senden",
+      "resending": "Neuer Code wird gesendet…",
+      "resent": "Wir haben Ihnen einen neuen Code gesendet.",
+      "useRecovery": "Stattdessen einen Wiederherstellungscode verwenden",
+      "useCode": "Stattdessen einen Bestätigungscode verwenden",
+      "back": "Zurück zur Anmeldung",
+      "errors": {
+        "invalidCode": "Dieser Code hat nicht funktioniert. Bitte prüfen und erneut versuchen.",
+        "attemptsRemaining": "{count, plural, one {Noch # Versuch} other {Noch # Versuche}}, bevor das Konto vorübergehend gesperrt wird.",
+        "locked": "Zu viele Fehlversuche. Dieses Konto ist vorübergehend gesperrt — versuchen Sie es später erneut.",
+        "lockedFor": "Zu viele Fehlversuche. Versuchen Sie es in {seconds, plural, one {# Sekunde} other {# Sekunden}} erneut.",
+        "expired": "Dieser Anmeldeversuch ist abgelaufen. Bitte melden Sie sich erneut an.",
+        "unavailable": "Der Code konnte gerade nicht geprüft werden. Bitte versuchen Sie es erneut.",
+        "resendLimit": "Sie haben das Limit für erneutes Senden erreicht. Bitte melden Sie sich erneut an.",
+        "resendFailed": "Wir konnten keinen neuen Code senden. Bitte versuchen Sie es erneut."
+      }
     }
   },
   "onboarding": {
@@ -1023,6 +1050,20 @@
       "save": "Speichern",
       "savedToast": "Gespeichert",
       "saveFailedToast": "Einstellungen konnten nicht gespeichert werden"
+    },
+    "quizzes": {
+      "title": "Meine Quizze",
+      "intro": "Quizze, die deine Lehrkraft nur für dich erstellt hat.",
+      "back": "Zurück",
+      "coach": "Such dir ein Quiz aus und zeig, was du kannst!",
+      "questions": "{count, plural, one {# Frage} other {# Fragen}}",
+      "new": "Neu",
+      "done": "Fertig",
+      "score": "Du hast {pct} % erreicht",
+      "emptyTitle": "Noch keine Quizze von deiner Lehrkraft",
+      "emptyBody": "Sobald deine Lehrkraft ein Quiz veröffentlicht, erscheint es hier.",
+      "homeTitle": "Quizze",
+      "homeBody": "Mach die Quizze deiner Lehrkraft"
     }
   },
   "parent": {
@@ -1727,7 +1768,6 @@
           "addGuardian": "+ Erziehungsberechtigten hinzufügen",
           "desc": "Erziehungsberechtigte und Notfallkontakte für Ihre Familie.",
           "emergencyContact": "Notfallkontakt",
-          "emergencyValue": "Michael Hamilton · (555) 987-6543",
           "guardians": "Erziehungsberechtigte",
           "homeRegion": "Heimatregion",
           "homeRegionValue": "San Francisco, CA · Pazifische Zeit",

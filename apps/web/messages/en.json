@@ -286,6 +286,33 @@
       "noToken": "This page needs a reset link from your email.",
       "error": "We couldn't update your password. Please try again.",
       "back": "Back to sign in"
+    },
+    "mfa": {
+      "title": "Verify it's you",
+      "subtitle": {
+        "email": "Enter the 6-digit code we emailed to you.",
+        "totp": "Enter the 6-digit code from your authenticator app.",
+        "recovery": "Enter one of your recovery codes. Each code works once."
+      },
+      "codeLabel": "Verification code",
+      "recoveryLabel": "Recovery code",
+      "verify": "Verify code",
+      "resend": "Resend code",
+      "resending": "Sending a new code…",
+      "resent": "We sent you a new code.",
+      "useRecovery": "Use a recovery code instead",
+      "useCode": "Use a verification code instead",
+      "back": "Back to sign in",
+      "errors": {
+        "invalidCode": "That code didn't work. Check it and try again.",
+        "attemptsRemaining": "{count, plural, one {# attempt} other {# attempts}} left before this account is temporarily locked.",
+        "locked": "Too many failed attempts. This account is temporarily locked — try again later.",
+        "lockedFor": "Too many failed attempts. Try again in {seconds, plural, one {# second} other {# seconds}}.",
+        "expired": "This sign-in attempt has expired. Please sign in again.",
+        "unavailable": "We couldn't verify the code right now. Please try again.",
+        "resendLimit": "You've reached the resend limit. Please sign in again.",
+        "resendFailed": "We couldn't send a new code. Please try again."
+      }
     }
   },
   "onboarding": {
@@ -1185,7 +1212,6 @@
           "parent": "Parent",
           "addGuardian": "+ Add a guardian",
           "emergencyContact": "Emergency contact",
-          "emergencyValue": "Michael Hamilton · (555) 987-6543",
           "homeRegion": "Home region",
           "homeRegionValue": "San Francisco, CA · Pacific Time",
           "caregiverRole": "Caregiver"
@@ -2052,6 +2078,20 @@
         "keep": "Keep in my notes",
         "parity": "Free space to work it out — ink, type, or voice-to-text. Never scored, never shown unless you choose. Reduces performance pressure for anxious learners."
       }
+    },
+    "quizzes": {
+      "title": "My quizzes",
+      "intro": "Quizzes your teacher made just for you.",
+      "back": "Back",
+      "coach": "Pick a quiz and show what you know!",
+      "questions": "{count, plural, one {# question} other {# questions}}",
+      "new": "New",
+      "done": "Done",
+      "score": "You scored {pct}%",
+      "emptyTitle": "No quizzes from your teacher yet",
+      "emptyBody": "When your teacher publishes a quiz, it will pop up right here.",
+      "homeTitle": "Quizzes",
+      "homeBody": "Take quizzes from your teacher"
     }
   },
   "homeworkHelper": {
