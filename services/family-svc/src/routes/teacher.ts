@@ -340,7 +340,9 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
     const stored = await storeSyllabus(claims.sub, filename, buf, contentType);
 
     // Deterministic subject alignment (keyword scan over extracted text + filename).
-    const { text } = extractSyllabusText(buf, contentType, filename);
+    // extractSyllabusText is async: DOCX unzip is in-process, but scanned
+    // PDFs/images may shell out to feature-detected OCR CLIs (bounded timeouts).
+    const { text } = await extractSyllabusText(buf, contentType, filename);
     const alignment = alignSyllabus(text);
     const status = alignment.length > 0 ? "aligned" : "stored";
 
