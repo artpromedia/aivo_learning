@@ -37,7 +37,7 @@ export default async function LearnerHomePage() {
             <h2 className="my-1.5 max-w-[60%] font-heading text-[34px] font-bold leading-tight text-ink">{t("nextStepTitle")}</h2>
             <p className="mb-4 max-w-[55%] text-[15px] text-muted">{t("nextStepBody")}</p>
             <Link
-              href="/learner/stage/sage"
+              href="/learner/stages"
               className="inline-flex items-center gap-2.5 rounded-pill bg-gradient-primary px-6 py-3.5 font-heading text-base font-semibold text-white shadow-purple"
             >
               {t("continueQuest")} <ArrowRight className="size-[18px]" aria-hidden />
@@ -83,17 +83,10 @@ export default async function LearnerHomePage() {
             <span className="font-heading text-lg font-bold text-ink">{t("journey")}</span>
           </div>
           <p className="mb-4 text-sm text-muted-faint">{t("journeyBody")}</p>
+          {/* decorative only — real progress lives in /learner/rewards; never
+              imply specific completed steps that aren't the learner's data */}
           <div className="mb-4 rounded-[18px] bg-gradient-to-b from-[#EAF7EF] to-[#E9F1FB] p-[22px] text-center">
             <span className="text-[46px]">🏔️</span>
-            <div className="mt-2.5 flex items-center justify-center gap-1.5">
-              <span className="grid size-[26px] place-items-center rounded-full bg-teal-500 text-[13px] text-white">✓</span>
-              <span className="h-[3px] w-6 bg-[#C9E8DD]" />
-              <span className="grid size-[26px] place-items-center rounded-full bg-teal-500 text-[13px] text-white">✓</span>
-              <span className="h-[3px] w-6 bg-[#E0DAEE]" />
-              <span className="grid size-[30px] place-items-center rounded-full bg-primary text-sm text-white ring-[5px] ring-primary/15">★</span>
-              <span className="h-[3px] w-6 bg-[#E0DAEE]" />
-              <span className="size-[26px] rounded-full border-2 border-[#E0DAEE] bg-white" />
-            </div>
           </div>
           <div className="flex items-center gap-3 rounded-[14px] bg-[#F8F7FD] p-3.5">
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-teal-50 text-lg">⭐</span>

@@ -7,12 +7,15 @@ import { useParams } from "next/navigation";
 import { ArrowLeft, Plus, Trash2, Check } from "lucide-react";
 import type { QuizQuestion, QuizQuestionType } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
+import { useTranslations } from "next-intl";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { masteryColor } from "@/lib/grade";
 import { Input, Label } from "@/components/primitives/Input";
 import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
+import { ErrorState } from "@/components/states/ErrorState";
+import { EmptyState } from "@/components/states/EmptyState";
 
 const TYPE_LABEL: Record<QuizQuestionType, string> = {
   multiple_choice: "Multiple choice",
@@ -24,6 +27,7 @@ export default function QuizBuilderPage() {
   const params = useParams<{ id: string }>();
   const id = params.id;
   const { toast } = useToast();
+  const tc = useTranslations("common");
   const quiz = useResult(() => api.getQuiz(id), [id]);
   const results = useResult(() => api.getQuizResults(id), [id]);
 
@@ -46,7 +50,13 @@ export default function QuizBuilderPage() {
     <div>
       <Link href="/teacher/quizzes" className="mb-3 inline-flex items-center gap-1.5 text-[13px] font-extrabold text-primary hover:underline"><ArrowLeft className="size-4" aria-hidden /> All quizzes</Link>
 
-      {quiz.status === "loading" && <Loading label="Loading…" />}
+      {quiz.status === "loading" && <Loading label={tc("states.loading")} />}
+      {quiz.status === "error" && (
+        <ErrorState title={tc("states.errorTitle")} onRetry={quiz.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
+      )}
+      {quiz.status === "success" && !data && (
+        <EmptyState title={tc("states.notFoundTitle")} body={tc("states.notFoundBody")} variant="compact" />
+      )}
       {quiz.status === "success" && data && (
         <>
           <div className="flex items-start justify-between gap-3">

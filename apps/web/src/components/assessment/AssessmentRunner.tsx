@@ -21,6 +21,8 @@ import { FieldError } from "@/components/states/FieldError";
 import {
   ASSESSMENT_SECTIONS as SECTIONS,
   ASSESSMENT_TOTAL as TOTAL,
+  answerKey,
+  readAnswer,
   isQuestionAnswered,
   type AssessmentAnswers,
   type AssessmentQuestion as Q,
@@ -98,6 +100,12 @@ export function AssessmentRunner({
 
   const section = SECTIONS[step - 1];
 
+  // Answers are kept (and persisted) under the namespaced `${section}.${question}`
+  // key — the scheme the server stores drafts in — so a saved draft rehydrates
+  // straight from GET /api/assessments/:learnerId (readAnswer also accepts bare
+  // ids as a legacy fallback).
+  const valueOf = (q: Q) => readAnswer(answers, section.key, q.id);
+
   const toggle = (q: Q, opt: string) => {
     setErrors((e) => {
       const n = new Set(e);
@@ -105,23 +113,29 @@ export function AssessmentRunner({
       return n;
     });
     setAnswers((prev) => {
+      const k = answerKey(section.key, q.id);
       if (q.multi) {
-        const cur = (prev[q.id] as string[]) ?? [];
-        return { ...prev, [q.id]: cur.includes(opt) ? cur.filter((x) => x !== opt) : [...cur, opt] };
+        const cur = (readAnswer(prev, section.key, q.id) as string[]) ?? [];
+        return { ...prev, [k]: cur.includes(opt) ? cur.filter((x) => x !== opt) : [...cur, opt] };
       }
-      return { ...prev, [q.id]: opt };
+      return { ...prev, [k]: opt };
     });
   };
 
   const advance = async () => {
-    const unanswered = section.questions.filter((q) => !isQuestionAnswered(q, answers)).map((q) => q.id);
+    // Section answers keyed by bare question id — the PATCH body contract
+    // (the server re-namespaces them as `${section}.${field}` on save).
+    const sectionData: AssessmentAnswers = {};
+    section.questions.forEach((q) => {
+      const v = valueOf(q);
+      if (v !== undefined) sectionData[q.id] = v;
+    });
+    const unanswered = section.questions.filter((q) => !isQuestionAnswered(q, sectionData)).map((q) => q.id);
     if (unanswered.length) {
       setErrors(new Set(unanswered));
       return;
     }
     setSaveState("saving");
-    const sectionData: AssessmentAnswers = {};
-    section.questions.forEach((q) => (sectionData[q.id] = answers[q.id]));
     const res = await api.patchAssessmentSection(learnerId, section.key, sectionData);
     setSaveState(res.status === "success" ? "saved" : "error");
     if (res.status !== "success") return;
@@ -188,8 +202,8 @@ export function AssessmentRunner({
                 <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                   {q.opts.map((opt) => {
                     const selected = q.multi
-                      ? ((answers[q.id] as string[]) ?? []).includes(opt)
-                      : answers[q.id] === opt;
+                      ? ((valueOf(q) as string[]) ?? []).includes(opt)
+                      : valueOf(q) === opt;
                     const Icon = q.icons ? ICONS[opt] : null;
                     return (
                       <button

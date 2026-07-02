@@ -6,6 +6,7 @@ import {
   learnerCaregivers,
   learnerTherapists,
   teacherParentInvites,
+  accessInvitations,
   learners,
   users,
   brainInsights,

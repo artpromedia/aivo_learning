@@ -1,7 +1,7 @@
 import { FastifyInstance } from "fastify";
 import { eq, and, desc } from "drizzle-orm";
 import { brainRecommendations, brainInsights } from "@aivo/db";
-import { authenticateRequest, verifyParentOwnership } from "../auth.js";
+import { authenticateRequest, verifyLearnerAccess, verifyParentOwnership } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { applyRecommendationEffect, EffectPayload } from "./recommendation-effects.js";
 import {
@@ -146,8 +146,9 @@ export async function registerRecommendationRoutes(app: FastifyInstance) {
       if (!claims) return;
 
       const { learnerId } = request.params as LearnerId;
-      const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      if (!isParent && claims.role !== "PLATFORM_ADMIN") {
+      // READ: parent-owner or an ACCEPTED care-team / access-grant member.
+      // Responding to a recommendation (below) stays parent-only.
+      if (!(await verifyLearnerAccess(db, claims, learnerId))) {
         return reply.code(403).send({ error: "Access denied" });
       }
 
@@ -341,8 +342,7 @@ export async function registerRecommendationRoutes(app: FastifyInstance) {
       if (!claims) return;
 
       const { learnerId } = request.params as LearnerId;
-      const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      if (!isParent && claims.role !== "PLATFORM_ADMIN") {
+      if (!(await verifyLearnerAccess(db, claims, learnerId))) {
         return reply.code(403).send({ error: "Access denied" });
       }
 
@@ -367,8 +367,7 @@ export async function registerRecommendationRoutes(app: FastifyInstance) {
       if (!claims) return;
 
       const { learnerId } = request.params as LearnerId;
-      const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      if (!isParent && claims.role !== "PLATFORM_ADMIN") {
+      if (!(await verifyLearnerAccess(db, claims, learnerId))) {
         return reply.code(403).send({ error: "Access denied" });
       }
 

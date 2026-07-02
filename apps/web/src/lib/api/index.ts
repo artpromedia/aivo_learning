@@ -703,7 +703,7 @@ export const sendMessage = (cid: ID, body: string) =>
 // ---------- reports ----------
 // Flipped → family-svc (reports derived from the learner's real data domains).
 export const listReports = (id: ID) =>
-  viaService<Report[], Report[]>("family", `/api/family/learners/${encodeURIComponent(id)}/reports`, (w) => w, () => resolve<Report[]>([], []));
+  degradeSetupToEmpty(viaService<Report[], Report[]>("family", `/api/family/learners/${encodeURIComponent(id)}/reports`, (w) => w, () => resolve<Report[]>([], [])), () => []);
 export const requestReport = (id: ID, type: string) =>
   viaServiceWrite<{ requested: boolean; runId?: string }, { requested: true }>(
     "reports", "/api/reports/request", { method: "POST", body: { learnerId: id, type } },
@@ -712,7 +712,7 @@ export const requestReport = (id: ID, type: string) =>
 // ---------- recommendations ----------
 // Flipped → family-svc (recommendations derived from real mastery signals).
 export const listRecommendations = (id: ID) =>
-  viaService<Recommendation[], Recommendation[]>("family", `/api/family/learners/${encodeURIComponent(id)}/recommendations`, (w) => w, () => resolve<Recommendation[]>([], []));
+  degradeSetupToEmpty(viaService<Recommendation[], Recommendation[]>("family", `/api/family/learners/${encodeURIComponent(id)}/recommendations`, (w) => w, () => resolve<Recommendation[]>([], [])), () => []);
 // Flipped → family-svc respond (parent-gated): APPROVED applies the effect to brain_states/learners
 // and flips the recommendation to APPLIED; DECLINED/ADJUSTED record the parent's decision. The
 // fail-closed teach gate (learning-svc canTeach) then reflects the new state. No longer a no-op.
@@ -823,10 +823,10 @@ export const respondToInvite = (token: ID, accept: boolean) =>
 // ---------- sessions / calendar ----------
 // Flipped → family-svc (learner sessions from lesson_sessions).
 export const listSessions = (id: ID) =>
-  viaService<Session[], Session[]>("family", `/api/family/learners/${encodeURIComponent(id)}/sessions`, (w) => w, () => resolve<Session[]>([], []));
+  degradeSetupToEmpty(viaService<Session[], Session[]>("family", `/api/family/learners/${encodeURIComponent(id)}/sessions`, (w) => w, () => resolve<Session[]>([], [])), () => []);
 // Flipped → family-svc (learner sessions as calendar events).
 export const listCalendarEvents = (id: ID, _month: string) =>
-  viaService<CalendarEvent[], CalendarEvent[]>("family", `/api/family/learners/${encodeURIComponent(id)}/calendar`, (w) => w, () => resolve<CalendarEvent[]>([], []));
+  degradeSetupToEmpty(viaService<CalendarEvent[], CalendarEvent[]>("family", `/api/family/learners/${encodeURIComponent(id)}/calendar`, (w) => w, () => resolve<CalendarEvent[]>([], [])), () => []);
 
 // ---------- billing ----------
 // Flipped to billing-svc via the BFF (M4 template). Falls back to fixtures when BILLING_SVC_URL is

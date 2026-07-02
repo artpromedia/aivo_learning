@@ -13,6 +13,7 @@ import { Input, Label } from "@/components/primitives/Input";
 import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { EmptyState } from "@/components/states/EmptyState";
+import { ErrorState } from "@/components/states/ErrorState";
 
 export default function TeacherAssignmentsPage() {
   const t = useTranslations("teacher.assignments");
@@ -90,6 +91,9 @@ export default function TeacherAssignmentsPage() {
             </button>
           </div>
           {assignments.status === "loading" && <Loading label={tc("states.loading")} card={false} />}
+          {assignments.status === "error" && (
+            <ErrorState title={tc("states.errorTitle")} onRetry={assignments.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
+          )}
           {assignments.status === "success" && asgs.length === 0 && <EmptyState title={t("noAssignments")} variant="compact" />}
           {asgs.length > 0 && (
             <div className="flex flex-col gap-2">
@@ -136,7 +140,10 @@ export default function TeacherAssignmentsPage() {
               </table>
             </div>
           ) : (
-            grades.status === "success" && <p className="text-[13px] text-muted">{t("noGrades")}</p>
+            grades.status === "success" ? <p className="text-[13px] text-muted">{t("noGrades")}</p>
+              : grades.status === "error" ? (
+                <ErrorState title={tc("states.errorTitle")} onRetry={grades.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
+              ) : null
           )}
         </div>
       </div>

@@ -23,7 +23,7 @@
  */
 import { FastifyInstance } from "fastify";
 import crypto from "node:crypto";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, or } from "drizzle-orm";
 import {
   learnerAccessGrants,
   accessGrantPermissions,
@@ -31,8 +31,10 @@ import {
   caseloadAssignments,
   relationshipStatusHistory,
   accessRevocations,
+  learners,
   users,
   withTenantContext,
+  type AccessInvitation,
 } from "@aivo/db";
 import {
   getLearnerPermission,
@@ -52,6 +54,7 @@ import {
   resolveEffectivePermissions,
   listAccessibleLearners,
 } from "../lib/policy.js";
+import { sendTeamInviteEmail, TeamInviteEmailError } from "./learner-team.js";
 
 const INVITE_TTL_HOURS = 72;
 const PUBLIC_REF_BYTES = 6;
@@ -177,6 +180,144 @@ async function recordStatusChange(
   });
 }
 
+export interface AccessInviteEmailDelivery {
+  status: "sent" | "pending" | "failed";
+  reason?: string;
+}
+
+/**
+ * Dispatch an access-grant invitation email through the SAME fail-loud
+ * comms-svc mechanism the learner-team invites use (durable email_outbox row,
+ * `/api/comms/internal/team-invite`, accept deep link). Never throws — the
+ * invitation row already committed; a delivery failure is surfaced to the
+ * caller as `emailDelivery.status = "failed"` so the parent can resend.
+ */
+async function dispatchAccessInviteEmail(
+  db: ReturnType<typeof import("@aivo/db").createDb>,
+  app: FastifyInstance,
+  args: {
+    to: string;
+    relationship: RelationshipKind;
+    token: string;
+    tenantId: string;
+    learnerId: string;
+    inviterName?: string;
+  },
+): Promise<AccessInviteEmailDelivery> {
+  let learnerName = "their learner";
+  try {
+    const [lr] = await db
+      .select({ name: learners.name })
+      .from(learners)
+      .where(eq(learners.id, args.learnerId))
+      .limit(1);
+    if (lr?.name) learnerName = lr.name.replace(/\s*\([^)]*\)\s*$/, "").trim() || learnerName;
+  } catch {
+    /* name is cosmetic — never block the email on it */
+  }
+  const role = args.relationship === "caregiver" ? "caregiver" : "therapist";
+  try {
+    return await sendTeamInviteEmail(db, app, {
+      to: args.to,
+      role,
+      learnerName,
+      inviterName: args.inviterName ?? "A parent",
+      token: args.token,
+      tenantId: args.tenantId,
+      learnerId: args.learnerId,
+    });
+  } catch (err) {
+    const reason =
+      err instanceof TeamInviteEmailError
+        ? err.message
+        : err instanceof Error
+          ? err.message
+          : "email delivery failed";
+    app.log.error(
+      { err: reason, to: args.to, learnerId: args.learnerId },
+      "access-invite email dispatch failed after invitation creation",
+    );
+    return { status: "failed", reason };
+  }
+}
+
+/** Public wire shape for an invitation — never leaks the token hash. */
+function sanitizeInvitation(row: AccessInvitation) {
+  return {
+    id: row.id,
+    learnerId: row.learnerId,
+    relationship: row.relationship,
+    invitationSource: row.invitationSource,
+    recipientEmail: row.recipientEmail ?? null,
+    recipientPhone: row.recipientPhone ?? null,
+    status: row.status,
+    preset: row.preset ?? null,
+    permissions: Array.isArray(row.permissions) ? (row.permissions as string[]) : [],
+    expiresAt: row.expiresAt ?? null,
+    publicRef: row.publicRef ?? null,
+    invitedBy: row.invitedBy,
+    createdAt: row.createdAt,
+  };
+}
+
+/**
+ * Materialize an ACCEPTED grant from a PENDING invitation for
+ * `acceptingUserId`: inserts the `learner_access_grants` row + its permission
+ * rows, records the status change, and consumes the invitation (single-use —
+ * token hash cleared). The CALLER is responsible for verifying that
+ * `acceptingUserId` is the legitimate invitee (token match or verified-email
+ * match) BEFORE calling. Shared by the /api/access accept endpoint and the
+ * collaboration accept-invite flow so both acceptance paths converge on the
+ * same grant materialization.
+ */
+export async function acceptAccessInvitation(
+  db: ReturnType<typeof import("@aivo/db").createDb>,
+  invite: AccessInvitation,
+  acceptingUserId: string,
+): Promise<{ id: string; status: string }> {
+  const relationship = invite.relationship as RelationshipKind;
+  const permissionKeys = Array.isArray(invite.permissions) ? (invite.permissions as string[]) : [];
+  const tenantId = invite.tenantId;
+
+  return withTenantContext(db, tenantId, async (tx) => {
+    const [g] = await tx
+      .insert(learnerAccessGrants)
+      .values({
+        tenantId,
+        learnerId: invite.learnerId,
+        grantedBy: invite.invitedBy,
+        userId: acceptingUserId,
+        relationship,
+        invitationSource: invite.invitationSource,
+        status: "ACCEPTED",
+        preset: invite.preset ?? null,
+        organizationId: null,
+        schoolId: null,
+        effectiveAt: new Date(),
+        expiresAt: null,
+      })
+      .returning();
+
+    await setPermissionsOnGrant(tx, g.id, permissionKeys, invite.invitedBy);
+    await recordStatusChange(tx, tenantId, g.id, "PENDING", "ACCEPTED", acceptingUserId, null);
+
+    await tx
+      .update(accessInvitations)
+      .set({
+        status: "ACCEPTED",
+        acceptedAt: new Date(),
+        recipientUserId: acceptingUserId,
+        // Single-use token: clear the hash so it cannot be replayed.
+        tokenHash: null,
+        grantId: g.id,
+        updatedAt: new Date(),
+      })
+      .where(eq(accessInvitations.id, invite.id));
+
+    return g;
+  });
+}
+
 export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<void> {
   const db = (app as any).db as ReturnType<typeof import("@aivo/db").createDb>;
 
@@ -230,6 +371,18 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
       })
       .returning();
 
+    // Email the invitee the accept deep link (same fail-loud comms-svc path as
+    // the learner-team invites). Without this the token only lived in the API
+    // response the parent UI discarded — the invitation was un-acceptable.
+    const emailDelivery = await dispatchAccessInviteEmail(db, app, {
+      to: email,
+      relationship: "caregiver",
+      token: tok.raw,
+      tenantId,
+      learnerId,
+      inviterName: claims.name,
+    });
+
     await emitFamilyAudit({
       db,
       request,
@@ -244,6 +397,7 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
         preset: body.preset ?? null,
         permissionCount: ok.permissions.length,
         existingUser: !!existingUser,
+        emailDelivery,
       },
     });
 
@@ -254,6 +408,7 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
       token: tok.raw,
       status: invite.status,
       expiresAt,
+      emailDelivery,
     });
   });
 
@@ -318,6 +473,16 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
       })
       .returning();
 
+    // Same fail-loud email dispatch as the caregiver invitation above.
+    const emailDelivery = await dispatchAccessInviteEmail(db, app, {
+      to: email,
+      relationship,
+      token: tok.raw,
+      tenantId: claims.tenantId,
+      learnerId,
+      inviterName: claims.name,
+    });
+
     await emitFamilyAudit({
       db,
       request,
@@ -333,6 +498,7 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
         preset: body.preset ?? null,
         permissionCount: validated.permissions.length,
         existingUser: !!existingUser,
+        emailDelivery,
       },
     });
 
@@ -342,6 +508,7 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
       token: tok.raw,
       status: invite.status,
       expiresAt,
+      emailDelivery,
     });
   });
 
@@ -351,16 +518,30 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
   app.get("/api/access/invitations/me", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
+    // Match on the pre-resolved recipient user id AND on the signed-in email:
+    // invitations issued before the invitee had an account carry only the
+    // email, so a user-id-only match hid them from the invitee forever.
+    const email = claims.email ? normalizeEmail(claims.email) : null;
+    const recipientMatch = [
+      ...(isUuid(claims.sub) ? [eq(accessInvitations.recipientUserId, claims.sub)] : []),
+      ...(email ? [eq(accessInvitations.recipientEmail, email)] : []),
+    ];
+    if (recipientMatch.length === 0) return reply.send({ invitations: [] });
     const rows = await db
       .select()
       .from(accessInvitations)
       .where(
         and(
-          eq(accessInvitations.recipientUserId, claims.sub),
           eq(accessInvitations.status, "PENDING"),
+          recipientMatch.length === 1 ? recipientMatch[0] : or(...recipientMatch),
         ),
       );
-    return reply.send({ invitations: rows });
+    // Fail-closed: an email-matched invitation that was pre-bound to a
+    // DIFFERENT account is not this caller's to see.
+    const mine = rows.filter(
+      (r) => !r.recipientUserId || r.recipientUserId === claims.sub,
+    );
+    return reply.send({ invitations: mine.map(sanitizeInvitation) });
   });
 
   app.get("/api/access/learner/:learnerId/invitations", async (request, reply) => {
@@ -374,7 +555,7 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
       .select()
       .from(accessInvitations)
       .where(eq(accessInvitations.learnerId, learnerId));
-    return reply.send({ invitations: rows });
+    return reply.send({ invitations: rows.map(sanitizeInvitation) });
   });
 
   // ──────────────────────────────────────────────────────────────────────
@@ -386,10 +567,7 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
     const { id } = request.params as { id: string };
     if (!isUuid(id)) return reply.code(400).send({ error: "Invalid id" });
     const body = (request.body ?? {}) as AcceptBody;
-    if (typeof body.token !== "string" || !body.token) {
-      return reply.code(400).send({ error: "Token is required" });
-    }
-    const tokenHash = hashToken(body.token);
+    const rawToken = typeof body.token === "string" && body.token ? body.token : null;
 
     const [invite] = await db
       .select()
@@ -400,9 +578,6 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
     if (invite.status !== "PENDING") {
       return reply.code(409).send({ error: `Invitation already ${invite.status.toLowerCase()}` });
     }
-    if (!invite.tokenHash || invite.tokenHash !== tokenHash) {
-      return reply.code(400).send({ error: "Invalid invitation token", code: "policy.denied_invalid_token" });
-    }
     if (invite.expiresAt && invite.expiresAt < new Date()) {
       await db
         .update(accessInvitations)
@@ -411,18 +586,49 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
       return reply.code(410).send({ error: "Invitation expired", code: "policy.denied_status_expired" });
     }
     // If the invite was matched to a specific user id at create time, the
-    // accepter must be that user. Otherwise (anonymous email invite) the
-    // recipient email must match the accepter's email if we have one.
+    // accepter must be that user regardless of how they authorize.
     if (invite.recipientUserId && invite.recipientUserId !== claims.sub) {
       return reply.code(403).send({ error: "Invitation belongs to a different account" });
     }
-    if (
-      !invite.recipientUserId &&
-      claims.email &&
-      invite.recipientEmail &&
-      normalizeEmail(claims.email) !== normalizeEmail(invite.recipientEmail)
-    ) {
-      return reply.code(403).send({ error: "Invitation belongs to a different email" });
+
+    if (rawToken) {
+      // Token path (email deep link): the single-use secret proves the caller
+      // controls the invited inbox.
+      if (!invite.tokenHash || invite.tokenHash !== hashToken(rawToken)) {
+        return reply.code(400).send({ error: "Invalid invitation token", code: "policy.denied_invalid_token" });
+      }
+      if (
+        !invite.recipientUserId &&
+        claims.email &&
+        invite.recipientEmail &&
+        normalizeEmail(claims.email) !== normalizeEmail(invite.recipientEmail)
+      ) {
+        return reply.code(403).send({ error: "Invitation belongs to a different email" });
+      }
+    } else if (invite.recipientUserId === claims.sub) {
+      // Pre-bound invitee accepting from their signed-in session — the account
+      // was matched to the invited email at creation time.
+    } else {
+      // Token-less accept: only the signed-in user whose VERIFIED email is the
+      // invited address may accept (mirrors the collaboration accept path —
+      // the JWT email claim alone is not proof of inbox control).
+      const emailMatches =
+        !!claims.email &&
+        !!invite.recipientEmail &&
+        normalizeEmail(claims.email) === normalizeEmail(invite.recipientEmail);
+      if (!emailMatches) {
+        return reply.code(403).send({ error: "Invitation belongs to a different email" });
+      }
+      const [accepter] = await db
+        .select({ emailVerified: users.emailVerified })
+        .from(users)
+        .where(eq(users.id, claims.sub))
+        .limit(1);
+      if (!accepter?.emailVerified) {
+        return reply
+          .code(403)
+          .send({ error: "Verify your email address before accepting invitations." });
+      }
     }
 
     const relationship = invite.relationship as RelationshipKind;
@@ -432,42 +638,7 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
 
     const tenantId = invite.tenantId;
 
-    const grant = await withTenantContext(db, tenantId, async (tx) => {
-      const [g] = await tx
-        .insert(learnerAccessGrants)
-        .values({
-          tenantId,
-          learnerId: invite.learnerId,
-          grantedBy: invite.invitedBy,
-          userId: claims.sub,
-          relationship,
-          invitationSource: invite.invitationSource,
-          status: "ACCEPTED",
-          preset: invite.preset ?? null,
-          organizationId: null,
-          schoolId: null,
-          effectiveAt: new Date(),
-          expiresAt: null,
-        })
-        .returning();
-
-      await setPermissionsOnGrant(tx, g.id, permissionKeys, invite.invitedBy);
-      await recordStatusChange(tx, tenantId, g.id, "PENDING", "ACCEPTED", claims.sub, null);
-
-      await tx
-        .update(accessInvitations)
-        .set({
-          status: "ACCEPTED",
-          acceptedAt: new Date(),
-          // Single-use token: clear the hash so it cannot be replayed.
-          tokenHash: null,
-          grantId: g.id,
-          updatedAt: new Date(),
-        })
-        .where(eq(accessInvitations.id, id));
-
-      return g;
-    });
+    const grant = await acceptAccessInvitation(db, invite, claims.sub);
 
     await emitFamilyAudit({
       db,
@@ -507,11 +678,15 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
     if (invite.status !== "PENDING") {
       return reply.code(409).send({ error: `Invitation already ${invite.status.toLowerCase()}` });
     }
-    if (
-      invite.recipientUserId &&
-      invite.recipientUserId !== claims.sub &&
-      !(claims.email && invite.recipientEmail && normalizeEmail(claims.email) === normalizeEmail(invite.recipientEmail))
-    ) {
+    // Fail-closed: only the invitee (matched account or matching email) may
+    // decline — previously an invitation with no pre-resolved user id could be
+    // declined by ANY authenticated caller.
+    const isInvitee =
+      invite.recipientUserId === claims.sub ||
+      (!!claims.email &&
+        !!invite.recipientEmail &&
+        normalizeEmail(claims.email) === normalizeEmail(invite.recipientEmail));
+    if (!isInvitee) {
       return reply.code(403).send({ error: "Invitation belongs to a different account" });
     }
     await db
@@ -559,6 +734,21 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
         updatedAt: new Date(),
       })
       .where(eq(accessInvitations.id, id));
+
+    // Re-dispatch the invite email with the rotated token — a resend whose
+    // email silently never goes out is exactly the gap being fixed.
+    let emailDelivery: AccessInviteEmailDelivery = { status: "pending" };
+    if (invite.recipientEmail) {
+      emailDelivery = await dispatchAccessInviteEmail(db, app, {
+        to: invite.recipientEmail,
+        relationship: invite.relationship as RelationshipKind,
+        token: tok.raw,
+        tenantId: invite.tenantId,
+        learnerId: invite.learnerId,
+        inviterName: claims.name,
+      });
+    }
+
     await emitFamilyAudit({
       db,
       request,
@@ -567,9 +757,9 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
       learnerId: invite.learnerId,
       resourceId: invite.id,
       actor: { userId: claims.sub, role: claims.role },
-      details: { relationship: invite.relationship },
+      details: { relationship: invite.relationship, emailDelivery },
     });
-    return reply.send({ id, token: tok.raw, publicRef: tok.publicRef, expiresAt });
+    return reply.send({ id, token: tok.raw, publicRef: tok.publicRef, expiresAt, emailDelivery });
   });
 
   app.delete("/api/access/invitations/:id", async (request, reply) => {

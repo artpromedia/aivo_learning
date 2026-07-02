@@ -40,6 +40,20 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     return learnerId;
   }
 
+  // READ-scoped variant: parent-owner OR any ACCEPTED care-team / access-grant
+  // relationship (caregiver / teacher / therapist) may view. Used ONLY on
+  // read endpoints — mutations keep the stricter parent-only authLearner.
+  async function authLearnerRead(request: import("fastify").FastifyRequest, reply: import("fastify").FastifyReply) {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return null;
+    const { learnerId } = request.params as { learnerId: string };
+    if (!(await verifyLearnerAccess(db, claims, learnerId))) {
+      reply.code(403).send({ error: "Access denied" });
+      return null;
+    }
+    return learnerId;
+  }
+
   const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
 
   // SEC (F-45): caregiver-invite hardening. Mirrors the hashed single-use token
@@ -52,7 +66,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
 
   // Report list — one entry per data domain the learner actually has.
   app.get("/api/family/learners/:learnerId/reports", { schema: getLearnersByLearnerIdReportsSchema }, async (request, reply) => {
-    const learnerId = await authLearner(request, reply);
+    const learnerId = await authLearnerRead(request, reply);
     if (!learnerId) return;
     const reports: { id: string; learnerId: string; title: string; type: string; generatedAt: string }[] = [];
     const [brain] = await db.select({ id: brainStates.id }).from(brainStates).where(eq(brainStates.learnerId, learnerId)).limit(1);
@@ -66,7 +80,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
 
   // Recommendations — derived from the weakest real mastery signals.
   app.get("/api/family/learners/:learnerId/recommendations", { schema: getLearnersByLearnerIdRecommendationsSchema }, async (request, reply) => {
-    const learnerId = await authLearner(request, reply);
+    const learnerId = await authLearnerRead(request, reply);
     if (!learnerId) return;
     const [brain] = await db.select({ masteryLevels: brainStates.masteryLevels }).from(brainStates).where(eq(brainStates.learnerId, learnerId)).limit(1);
     const levels = (brain?.masteryLevels ?? {}) as Record<string, Record<string, number>>;
@@ -93,7 +107,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
 
   // Sessions — the learner's lesson sessions, shaped as the calendar/session list.
   app.get("/api/family/learners/:learnerId/sessions", { schema: getLearnersByLearnerIdSessionsSchema }, async (request, reply) => {
-    const learnerId = await authLearner(request, reply);
+    const learnerId = await authLearnerRead(request, reply);
     if (!learnerId) return;
     const rows = await db.select().from(lessonSessions).where(eq(lessonSessions.learnerId, learnerId)).orderBy(desc(lessonSessions.startedAt)).limit(20);
     return rows.map((r) => {
@@ -109,7 +123,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
 
   // Learner detail → frontend Learner (getLearner).
   app.get("/api/family/learners/:learnerId/detail", { schema: getLearnersByLearnerIdDetailSchema }, async (request, reply) => {
-    const learnerId = await authLearner(request, reply);
+    const learnerId = await authLearnerRead(request, reply);
     if (!learnerId) return;
     const [lr] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
     if (!lr) return reply.code(404).send({ error: "Not found" });
@@ -298,7 +312,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
 
   // Activity feed — the learner's milestones as activity events.
   app.get("/api/family/learners/:learnerId/activity", { schema: getLearnersByLearnerIdActivitySchema }, async (request, reply) => {
-    const learnerId = await authLearner(request, reply);
+    const learnerId = await authLearnerRead(request, reply);
     if (!learnerId) return;
     const rows = await db.select().from(learnerMilestones).where(eq(learnerMilestones.learnerId, learnerId)).orderBy(desc(learnerMilestones.createdAt)).limit(20);
     return rows.map((m) => ({

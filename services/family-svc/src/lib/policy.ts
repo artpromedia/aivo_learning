@@ -23,9 +23,16 @@ import {
   accessGrantPermissions,
   caseloadAssignments,
   learners,
+  learnerCaregivers,
+  learnerTeachers,
+  learnerTherapists,
   withTenantContext,
 } from "@aivo/db";
-import { getLearnerPermission, type RelationshipKind } from "@aivo/security";
+import {
+  getLearnerPermission,
+  defaultPermissionsForRelationship,
+  type RelationshipKind,
+} from "@aivo/security";
 import type { AuthUser } from "../auth.js";
 
 export type Decision =
@@ -81,6 +88,149 @@ interface ActiveGrant {
   permissions: string[];
   sensitiveCategories: string[];
   status: "PENDING" | "ACCEPTED" | "SUSPENDED";
+}
+
+/**
+ * A grant synthesized from the legacy collaboration tables
+ * (`learner_caregivers` / `learner_therapists` / `learner_teachers`).
+ *
+ * The WORKING acceptance path (collaboration accept-invite, learner-team
+ * invites) writes those tables — it does not create a
+ * `learner_access_grants` row. Without this bridge an accepted caregiver
+ * resolved to NO effective grant, so the caregiver app showed "no access"
+ * (P1 scope gap). Each accepted link resolves to the relationship's
+ * catalogue-default permission set; explicit `learner_access_grants` rows
+ * (parent-curated permissions) always take precedence per relationship.
+ */
+interface LegacyLinkGrant {
+  id: string;
+  learnerId: string;
+  relationship: RelationshipKind;
+  invitationSource: string;
+  organizationId: string | null;
+  status: "ACCEPTED" | "SUSPENDED";
+  grantedBy: string | null;
+  permissions: string[];
+  sensitiveCategories: string[];
+}
+
+function synthesizeLegacyGrant(args: {
+  id: string;
+  learnerId: string;
+  relationship: RelationshipKind;
+  source: string | null;
+  status: string;
+  invitedBy: string | null;
+}): LegacyLinkGrant {
+  const permissions = defaultPermissionsForRelationship(args.relationship);
+  const sensitiveCategories = [
+    ...new Set(
+      permissions
+        .map((key) => getLearnerPermission(key)?.sensitive)
+        .filter((c): c is NonNullable<typeof c> => !!c),
+    ),
+  ];
+  return {
+    id: args.id,
+    learnerId: args.learnerId,
+    relationship: args.relationship,
+    invitationSource: args.source ?? "parent_invited",
+    organizationId: null,
+    status: args.status === "SUSPENDED" ? "SUSPENDED" : "ACCEPTED",
+    grantedBy: args.invitedBy ?? null,
+    permissions,
+    sensitiveCategories,
+  };
+}
+
+function teacherRelationship(source: string | null): RelationshipKind {
+  return source === "district" || source === "school" ? "district_teacher" : "parent_invited_teacher";
+}
+function therapistRelationship(source: string | null): RelationshipKind {
+  return source === "district" || source === "school"
+    ? "district_therapist"
+    : "parent_invited_therapist";
+}
+
+/**
+ * Load the user's accepted (or suspended) legacy care-team links, shaped as
+ * synthesized grants. `learnerId` narrows to one learner when provided.
+ */
+async function loadLegacyLinkGrants(
+  tx: any,
+  userSub: string,
+  learnerId?: string,
+): Promise<LegacyLinkGrant[]> {
+  const statuses = ["ACCEPTED", "SUSPENDED"];
+  const out: LegacyLinkGrant[] = [];
+
+  const cgWhere = [
+    eq(learnerCaregivers.caregiverUserId, userSub),
+    inArray(learnerCaregivers.status, statuses),
+    ...(learnerId ? [eq(learnerCaregivers.learnerId, learnerId)] : []),
+  ];
+  const caregiverRows = await tx
+    .select()
+    .from(learnerCaregivers)
+    .where(and(...cgWhere));
+  for (const r of caregiverRows) {
+    out.push(
+      synthesizeLegacyGrant({
+        id: r.id,
+        learnerId: r.learnerId,
+        relationship: "caregiver",
+        source: r.source ?? null,
+        status: r.status,
+        invitedBy: r.invitedBy ?? null,
+      }),
+    );
+  }
+
+  const thWhere = [
+    eq(learnerTherapists.therapistUserId, userSub),
+    inArray(learnerTherapists.status, statuses),
+    ...(learnerId ? [eq(learnerTherapists.learnerId, learnerId)] : []),
+  ];
+  const therapistRows = await tx
+    .select()
+    .from(learnerTherapists)
+    .where(and(...thWhere));
+  for (const r of therapistRows) {
+    out.push(
+      synthesizeLegacyGrant({
+        id: r.id,
+        learnerId: r.learnerId,
+        relationship: therapistRelationship(r.source ?? null),
+        source: r.source ?? null,
+        status: r.status,
+        invitedBy: r.invitedBy ?? null,
+      }),
+    );
+  }
+
+  const teWhere = [
+    eq(learnerTeachers.teacherUserId, userSub),
+    inArray(learnerTeachers.status, statuses),
+    ...(learnerId ? [eq(learnerTeachers.learnerId, learnerId)] : []),
+  ];
+  const teacherRows = await tx
+    .select()
+    .from(learnerTeachers)
+    .where(and(...teWhere));
+  for (const r of teacherRows) {
+    out.push(
+      synthesizeLegacyGrant({
+        id: r.id,
+        learnerId: r.learnerId,
+        relationship: teacherRelationship(r.source ?? null),
+        source: r.source ?? null,
+        status: r.status,
+        invitedBy: r.invitedBy ?? null,
+      }),
+    );
+  }
+
+  return out;
 }
 
 /**
@@ -158,6 +308,28 @@ export async function resolveLearnerAccess(
       sensitiveCategories: permsByGrant.get(g.id)?.categories ?? [],
       status: g.status as "PENDING" | "ACCEPTED" | "SUSPENDED",
     }));
+
+    // 3b) Bridge the legacy collaboration tables: an ACCEPTED
+    //     learner_caregivers / learner_therapists / learner_teachers link is a
+    //     real relationship even when no learner_access_grants row exists (the
+    //     collaboration accept path writes only the legacy table). Explicit
+    //     grants win per relationship — a legacy link never overrides a
+    //     parent-curated permission set.
+    const coveredRelationships = new Set(active.map((g) => g.relationship));
+    const legacy = await loadLegacyLinkGrants(tx, user.sub, learnerId);
+    for (const link of legacy) {
+      if (coveredRelationships.has(link.relationship)) continue;
+      coveredRelationships.add(link.relationship);
+      active.push({
+        id: link.id,
+        relationship: link.relationship,
+        invitationSource: link.invitationSource,
+        organizationId: link.organizationId,
+        permissions: link.permissions,
+        sensitiveCategories: link.sensitiveCategories,
+        status: link.status,
+      });
+    }
 
     // 4) District-therapist caseload check (no grant row required — caseload
     //    membership IS the authorization for the district-default permission
@@ -240,11 +412,14 @@ export async function resolveEffectivePermissions(
 ): Promise<{
   grants: Array<{
     id: string;
+    learnerId: string;
     relationship: RelationshipKind;
     invitationSource: string;
     status: string;
     organizationId: string | null;
     permissions: string[];
+    grantedBy: string | null;
+    userId: string;
   }>;
 }> {
   if (!isUuid(user.sub) || !isUuid(user.tenantId) || !isUuid(learnerId)) {
@@ -271,16 +446,42 @@ export async function resolveEffectivePermissions(
     const byGrant = new Map<string, string[]>();
     for (const id of ids) byGrant.set(id, []);
     for (const p of perms) byGrant.get(p.grantId)!.push(p.permissionKey);
-    return {
-      grants: rows.map((r) => ({
-        id: r.id,
-        relationship: r.relationship as RelationshipKind,
-        invitationSource: r.invitationSource,
-        status: r.status,
-        organizationId: r.organizationId ?? null,
-        permissions: byGrant.get(r.id) ?? [],
-      })),
-    };
+
+    const grants = rows.map((r) => ({
+      id: r.id,
+      learnerId: r.learnerId,
+      relationship: r.relationship as RelationshipKind,
+      invitationSource: r.invitationSource,
+      status: r.status,
+      organizationId: r.organizationId ?? null,
+      permissions: byGrant.get(r.id) ?? [],
+      grantedBy: r.grantedBy ?? null,
+      userId: r.userId,
+    }));
+
+    // Bridge accepted legacy collaboration links (learner_caregivers /
+    // learner_therapists / learner_teachers) so a caregiver accepted via the
+    // collaboration flow resolves real scope. Explicit grants win per
+    // relationship.
+    const covered = new Set(grants.map((g) => g.relationship));
+    const legacy = await loadLegacyLinkGrants(tx, user.sub, learnerId);
+    for (const link of legacy) {
+      if (covered.has(link.relationship)) continue;
+      covered.add(link.relationship);
+      grants.push({
+        id: link.id,
+        learnerId: link.learnerId,
+        relationship: link.relationship,
+        invitationSource: link.invitationSource,
+        status: link.status,
+        organizationId: link.organizationId,
+        permissions: link.permissions,
+        grantedBy: link.grantedBy,
+        userId: user.sub,
+      });
+    }
+
+    return { grants };
   });
 }
 
@@ -335,6 +536,21 @@ export async function listAccessibleLearners(
         out.set(c.learnerId, {
           learnerId: c.learnerId,
           relationship: "district_therapist",
+          status: "ACCEPTED",
+        });
+      }
+    }
+    // Accepted legacy collaboration links (the working invite-accept path
+    // writes learner_caregivers / learner_therapists / learner_teachers, not
+    // learner_access_grants) — without these an accepted caregiver saw an
+    // empty learner list.
+    const legacy = await loadLegacyLinkGrants(tx, user.sub);
+    for (const link of legacy) {
+      if (link.status !== "ACCEPTED") continue;
+      if (!out.has(link.learnerId)) {
+        out.set(link.learnerId, {
+          learnerId: link.learnerId,
+          relationship: link.relationship,
           status: "ACCEPTED",
         });
       }

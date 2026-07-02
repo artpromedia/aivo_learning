@@ -265,8 +265,13 @@ export class TeamInviteEmailError extends Error {
  *
  * The durable row means even the "unconfigured" path is a recoverable enqueue,
  * not a dropped email.
+ *
+ * Exported: access-grants.ts dispatches its caregiver/therapist access
+ * invitations through this exact mechanism so every family-svc invite email
+ * behaves identically (same comms-svc endpoint, template, outbox row, and
+ * fail-loud semantics).
  */
-async function sendTeamInviteEmail(
+export async function sendTeamInviteEmail(
   db: ReturnType<typeof import("@aivo/db").createDb>,
   app: FastifyInstance,
   payload: {

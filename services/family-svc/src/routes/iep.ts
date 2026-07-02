@@ -9,7 +9,7 @@ import {
   lessonSessions,
   tutorSessions,
 } from "@aivo/db";
-import { authenticateRequest, runScoped, verifyParentOwnership } from "../auth.js";
+import { authenticateRequest, runScoped, verifyLearnerAccess, verifyParentOwnership } from "../auth.js";
 import {
   DAPE_LIBRARY,
   DAPE_CATEGORY_LABELS,
@@ -114,8 +114,9 @@ export async function registerIepRoutes(app: FastifyInstance) {
       if (!claims) return;
 
       const { learnerId } = request.params as LearnerId;
-      const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      if (!isParent && claims.role !== "PLATFORM_ADMIN") {
+      // READ: parent-owner or an ACCEPTED care-team / access-grant member
+      // (caregiver home renders IEP accommodations from this profile read).
+      if (!(await verifyLearnerAccess(db, claims, learnerId))) {
         return reply.code(403).send({ error: "Access denied" });
       }
 
@@ -158,8 +159,8 @@ export async function registerIepRoutes(app: FastifyInstance) {
       if (!claims) return;
 
       const { learnerId } = request.params as LearnerId;
-      const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      if (!isParent && claims.role !== "PLATFORM_ADMIN") {
+      // READ: parent-owner or an ACCEPTED care-team / access-grant member.
+      if (!(await verifyLearnerAccess(db, claims, learnerId))) {
         return reply.code(403).send({ error: "Access denied" });
       }
 

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus, ChevronRight, ListChecks } from "lucide-react";
 import * as api from "@/lib/api";
+import { useTranslations } from "next-intl";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { Modal } from "@/components/primitives/Modal";
@@ -13,6 +14,7 @@ import { Input, Label } from "@/components/primitives/Input";
 import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { EmptyState } from "@/components/states/EmptyState";
+import { ErrorState } from "@/components/states/ErrorState";
 
 const STATUS_TONE: Record<string, string> = {
   published: "bg-emerald-50 text-emerald-600",
@@ -23,6 +25,7 @@ const STATUS_TONE: Record<string, string> = {
 export default function TeacherQuizzesPage() {
   const { toast } = useToast();
   const router = useRouter();
+  const tc = useTranslations("common");
   const quizzes = useResult(() => api.listQuizzes(), []);
   const [open, setOpen] = React.useState(false);
   const [title, setTitle] = React.useState("");
@@ -53,7 +56,10 @@ export default function TeacherQuizzesPage() {
       </div>
 
       <div className="mt-4">
-        {quizzes.status === "loading" && <Loading label="Loading…" />}
+        {quizzes.status === "loading" && <Loading label={tc("states.loading")} />}
+        {quizzes.status === "error" && (
+          <ErrorState title={tc("states.errorTitle")} onRetry={quizzes.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
+        )}
         {quizzes.status === "success" && rows.length === 0 && <EmptyState title="No quizzes yet" body="Create your first quiz to get started." variant="compact" />}
         {rows.length > 0 && (
           <div className="flex flex-col gap-2.5">

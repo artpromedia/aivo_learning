@@ -85,6 +85,29 @@ export const ASSESSMENT_TOTAL = ASSESSMENT_SECTIONS.length;
 
 export type AssessmentAnswers = Record<string, string | string[]>;
 
+/**
+ * The persisted draft/answer key for a question. The server store keys every
+ * answer `${sectionKey}.${questionId}` (see server/services/assessment/store
+ * saveSection + assessment-svc's normalizeToCanonical), and bare question ids
+ * are NOT unique across sections (e.g. `mode` exists in both communicationMode
+ * and deviceInteraction) — so all draft reads/writes must use this key.
+ */
+export const answerKey = (sectionKey: string, questionId: string): string =>
+  `${sectionKey}.${questionId}`;
+
+/**
+ * Resolve a question's answer from a stored/draft answer bag: the namespaced
+ * `${sectionKey}.${questionId}` key is the persisted scheme; a bare question id
+ * is accepted as a legacy fallback so old client-local drafts still rehydrate.
+ */
+export function readAnswer(
+  answers: AssessmentAnswers,
+  sectionKey: string,
+  questionId: string,
+): string | string[] | undefined {
+  return answers[answerKey(sectionKey, questionId)] ?? answers[questionId];
+}
+
 /** True when a question has at least one answer (multi → non-empty array; single → a value). */
 export function isQuestionAnswered(q: AssessmentQuestion, answers: AssessmentAnswers): boolean {
   const v = answers[q.id];
