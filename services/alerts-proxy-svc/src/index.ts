@@ -51,7 +51,12 @@ function requireServiceToken(req: FastifyRequest, reply: FastifyReply): boolean 
 export interface BuildServerOptions {
   channels?: ChannelConfig[];
   forwarderDeps?: ForwarderDeps;
-  /** Inject a drizzle client; defaults to DATABASE_URL-backed Postgres. */
+  /**
+   * Inject a drizzle client; defaults to DATABASE_URL-backed Postgres.
+   * Pass an explicit `null` to disable persistence even when DATABASE_URL
+   * is set — the hydrate/persist hooks keep request lifecycles open past
+   * `app.close()` in tests that only exercise route behavior.
+   */
   db?: unknown | null;
 }
 
@@ -74,7 +79,11 @@ export async function buildServer(opts: BuildServerOptions | ChannelConfig[] = {
   // (service_runtime_state row). The in-memory map remains the canonical
   // runtime view; hydrate-on-request / persist-on-write keeps it durable.
   const db =
-    options.db ?? (process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : null);
+    options.db !== undefined
+      ? options.db
+      : process.env.DATABASE_URL
+        ? createDb(process.env.DATABASE_URL)
+        : null;
   if (!db && IS_PROD) {
     throw new Error(
       "alerts-proxy-svc: DATABASE_URL is required in production; SLO config and " +
