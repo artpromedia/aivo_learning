@@ -11,7 +11,9 @@ function hdr(role: string, tenantId = "tenant-springfield", actorId = "admin-1")
 let app: FastifyInstance;
 beforeEach(async () => {
   resetStore();
-  app = await buildApp();
+  // db: null — these tests stage state directly on the in-memory singleton
+  // (e.g. the quota counter below); Postgres-backed hydration would clobber it.
+  app = await buildApp({ db: null });
 });
 
 describe("catalog scope filtering", () => {

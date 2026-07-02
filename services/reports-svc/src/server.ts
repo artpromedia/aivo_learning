@@ -9,7 +9,12 @@ import { hydrateReportsStore, persistReportsStore } from "./persistence.js";
 
 export interface BuildAppOptions {
   skipAuth?: boolean;
-  /** Inject a drizzle client; defaults to DATABASE_URL-backed Postgres. */
+  /**
+   * Inject a drizzle client; defaults to DATABASE_URL-backed Postgres.
+   * Pass an explicit `null` to disable persistence even when DATABASE_URL
+   * is set (request-time hydration would otherwise clobber store state that
+   * tests stage directly on the in-memory singleton).
+   */
   db?: unknown | null;
 }
 
@@ -27,7 +32,11 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   // Postgres so a restart does not reset the per-tenant daily quota
   // throttle. In dev/tests the in-memory singleton remains.
   const db =
-    options.db ?? (process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : null);
+    options.db !== undefined
+      ? options.db
+      : process.env.DATABASE_URL
+        ? createDb(process.env.DATABASE_URL)
+        : null;
   if (!db && process.env.NODE_ENV === "production") {
     throw new Error(
       "reports-svc: DATABASE_URL is required in production; the in-memory store " +
