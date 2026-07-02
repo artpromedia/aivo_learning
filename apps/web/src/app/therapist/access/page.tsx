@@ -143,6 +143,10 @@ export default function TherapistAccessPage() {
                       try {
                         await declineInvitation(inv.id);
                         setInvitations((xs) => xs.filter((x) => x.id !== inv.id));
+                      } catch {
+                        // wire/access throws on non-2xx — surface it instead of
+                        // leaving the row untouched with no feedback.
+                        setAcceptError(t("acceptError"));
                       } finally {
                         setBusy(null);
                       }

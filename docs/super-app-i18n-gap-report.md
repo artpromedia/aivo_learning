@@ -38,15 +38,32 @@ variant enforced in CI via the release gate).
 
 ## Known remaining hardcoded-English surfaces (documented, lower priority)
 
-- Teacher quizzes list/builder pages: page-level strings are untranslated (predates this
-  work; error/loading states now use `common.*` keys). Needs a `teacher.quizzes.*` namespace.
-- Parent settings SecurityTab metadata strings ("Created …", "Expires …") — render real
-  data with English labels.
+Fully or largely hardcoded pages (P2 — need namespaces; pre-existing, baselined by the
+strict gate):
+
+- Teacher quizzes list + builder (`teacher.quizzes.*` namespace missing) and the learner
+  take-quiz surface (`/quiz/[id]`) — error/loading states now use `common.*` keys.
+- Learner-provisioning wizard (`components/provision/ProvisionLearnerWizard.tsx`) and its
+  teacher page wrapper.
+- Parent `LearnerPlanManager` (upgrade-request deep-link destination) and the billing
+  success/upgrade pages (server components without `getTranslations`).
+- Therapist caseload page (`therapist.caseload` namespace missing); therapist access page
+  headings/labels partially keyed.
+
+Partial leftovers (P3): parent settings password/2FA modal validation strings and
+security metadata labels; tutor-surface input placeholders/SR labels; teacher
+assignments/calendar/messages/students stray literals; teacher/therapist settings
+label fragments; upgrade landing heading.
+
+Other notes:
+
 - Mobile app (`apps/mobile`): intentionally English-first; strings are hardcoded per its
   design. Web-parity of the API-level fixes is inherited automatically (it re-exports
   `apps/web/src/lib/api`).
 - The `global-error.tsx` boundary is intentionally static English (it renders when the
   i18n provider itself may have failed) — mirrors `common.states.errorTitle/errorBody`.
+- New learner-surface strings added by this work (homework session, stage gates, rewards
+  empty states) use `t.has()` fallbacks AND have catalog entries in all 10 locales.
 
 ## Verification
 
