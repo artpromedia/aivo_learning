@@ -30,7 +30,18 @@ import { and, count, desc, eq, gte, isNotNull, isNull, lt } from "drizzle-orm";
 
 const TREND_WINDOW_DAYS = 90;
 const DAY_MS = 24 * 60 * 60 * 1000;
-const ALLOWED_ROLES = new Set(["DISTRICT_ADMIN", "PLATFORM_ADMIN"]);
+// Sponsor-org admins (nonprofit / foundation) are district-equivalent: they
+// land on the SAME district console, whose landing widget is this overview.
+// identity-svc's shared /api/district/* hook already admits them
+// (hooks/require-district-admin.ts) — omitting them HERE 403'd the console
+// landing page the moment a provisioned sponsor admin first signed in.
+// Like district admins they are tenant-pinned below (no cross-tenant reads).
+const ALLOWED_ROLES = new Set([
+  "DISTRICT_ADMIN",
+  "PLATFORM_ADMIN",
+  "NONPROFIT_ADMIN",
+  "FOUNDATION_ADMIN",
+]);
 
 /**
  * Same early-warning window as the SPED workspace
@@ -63,9 +74,10 @@ async function requireDistrictAdmin(req: any, reply: any, districtId: string) {
       reply.code(403).send({ error: "forbidden", required_roles: [...ALLOWED_ROLES] });
       return null;
     }
-    // Tenant ownership: a district admin may only read their own district.
-    // Platform admins are intentionally allowed cross-tenant.
-    if (payload.role === "DISTRICT_ADMIN" && payload.tenantId !== districtId) {
+    // Tenant ownership: everyone except PLATFORM_ADMIN (intentionally
+    // cross-tenant) may only read their OWN tenant's overview — district
+    // admins AND sponsor-org admins alike.
+    if (payload.role !== "PLATFORM_ADMIN" && payload.tenantId !== districtId) {
       reply.code(403).send({ error: "forbidden_cross_tenant" });
       return null;
     }

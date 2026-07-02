@@ -156,3 +156,50 @@ test("district overview: a non-admin role is forbidden (403)", { skip: SKIP }, a
     await teardown(app, db);
   }
 });
+
+// F-42 regression: a provisioned sponsor-org admin (FOUNDATION_ADMIN /
+// NONPROFIT_ADMIN) lands on the district console, whose landing widget is this
+// overview. The guard must admit them for their OWN tenant (they were 403'd on
+// first login) while still refusing cross-tenant reads.
+for (const role of ["FOUNDATION_ADMIN", "NONPROFIT_ADMIN"] as const) {
+  test(`district overview: ${role} reads their OWN tenant (200)`, { skip: SKIP }, async () => {
+    const { app, db, tenantA } = await bootstrap();
+    const { signJWT } = await import("@aivo/security");
+    try {
+      const token = await signJWT({
+        sub: "00000000-0000-0000-0000-000000000000",
+        role,
+        tenantId: tenantA.id,
+      } as any);
+      const res = await app.inject({
+        method: "GET",
+        url: `/admin/districts/${tenantA.id}/overview`,
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      assert.equal(res.statusCode, 200, res.body);
+    } finally {
+      await teardown(app, db);
+    }
+  });
+
+  test(`district overview: ${role} requesting ANOTHER tenant is refused (403)`, { skip: SKIP }, async () => {
+    const { app, db, tenantA, tenantB } = await bootstrap();
+    const { signJWT } = await import("@aivo/security");
+    try {
+      const token = await signJWT({
+        sub: "00000000-0000-0000-0000-000000000000",
+        role,
+        tenantId: tenantA.id,
+      } as any);
+      const res = await app.inject({
+        method: "GET",
+        url: `/admin/districts/${tenantB.id}/overview`,
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      assert.equal(res.statusCode, 403, res.body);
+      assert.equal((res.json() as any).error, "forbidden_cross_tenant", res.body);
+    } finally {
+      await teardown(app, db);
+    }
+  });
+}
