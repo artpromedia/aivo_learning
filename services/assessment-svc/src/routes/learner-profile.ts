@@ -39,6 +39,7 @@ import {
 } from "../services/adaptive-baseline-runner.js";
 import { applyBaselineDeliveryLevel } from "../services/curriculum-alignment.js";
 import { emitAssessmentAudit } from "../lib/audit.js";
+import { canAccessLearner } from "../lib/learner-access.js";
 
 async function authenticate(req: any, reply: any) {
   const auth = req.headers.authorization;
@@ -60,11 +61,7 @@ async function loadLearner(db: any, learnerId: string) {
   return learner ?? null;
 }
 
-function checkAccess(user: any, learner: any): boolean {
-  if (user.role === "LEARNER" && user.sub !== learner.userId) return false;
-  if (user.role === "PARENT" && learner.parentId !== user.sub) return false;
-  return true;
-}
+
 
 export async function registerLearnerProfileRoutes(app: FastifyInstance) {
   // ====================================================================
@@ -91,7 +88,7 @@ export async function registerLearnerProfileRoutes(app: FastifyInstance) {
 
       const learner = await loadLearner(db, learnerId);
       if (!learner) return reply.status(404).send({ error: "Learner not found" });
-      if (!checkAccess(user, learner)) {
+      if (!(await canAccessLearner(db, user, learner))) {
         return reply.status(403).send({ error: "Access denied" });
       }
 
@@ -160,7 +157,7 @@ export async function registerLearnerProfileRoutes(app: FastifyInstance) {
 
       const learner = await loadLearner(db, learnerId);
       if (!learner) return reply.status(404).send({ error: "Learner not found" });
-      if (!checkAccess(user, learner)) {
+      if (!(await canAccessLearner(db, user, learner))) {
         return reply.status(403).send({ error: "Access denied" });
       }
 
@@ -256,7 +253,7 @@ export async function registerLearnerProfileRoutes(app: FastifyInstance) {
 
       const learner = await loadLearner(db, learnerId);
       if (!learner) return reply.status(404).send({ error: "Learner not found" });
-      if (!checkAccess(user, learner)) {
+      if (!(await canAccessLearner(db, user, learner))) {
         return reply.status(403).send({ error: "Access denied" });
       }
 
@@ -356,7 +353,7 @@ export async function registerLearnerProfileRoutes(app: FastifyInstance) {
 
       const learner = await loadLearner(db, learnerId);
       if (!learner) return reply.status(404).send({ error: "Learner not found" });
-      if (!checkAccess(user, learner)) {
+      if (!(await canAccessLearner(db, user, learner))) {
         return reply.status(403).send({ error: "Access denied" });
       }
 
@@ -488,7 +485,7 @@ export async function registerLearnerProfileRoutes(app: FastifyInstance) {
 
       const learner = await loadLearner(db, learnerId);
       if (!learner) return reply.status(404).send({ error: "Learner not found" });
-      if (!checkAccess(user, learner)) {
+      if (!(await canAccessLearner(db, user, learner))) {
         return reply.status(403).send({ error: "Access denied" });
       }
 

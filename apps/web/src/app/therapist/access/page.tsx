@@ -16,10 +16,14 @@ export default function TherapistAccessPage() {
   const [busy, setBusy] = React.useState<string | null>(null);
   const [acceptError, setAcceptError] = React.useState<string | null>(null);
 
+  const [invitesFailed, setInvitesFailed] = React.useState(false);
   React.useEffect(() => {
     setLoadingInvites(true);
+    setInvitesFailed(false);
     listMyInvitations()
       .then((res) => setInvitations(res.invitations))
+      // A failed load must not render as "no pending invitations".
+      .catch(() => setInvitesFailed(true))
       .finally(() => setLoadingInvites(false));
   }, []);
 
@@ -89,9 +93,13 @@ export default function TherapistAccessPage() {
         </div>
         {loadingInvites ? (
           <Loading label="…" card={false} />
+        ) : invitesFailed ? (
+          <div className="rounded-[14px] border border-rose-200 bg-rose-50 p-4 text-[13.5px] font-bold text-rose-700">
+            {t("invitationsLoadError")}
+          </div>
         ) : invitations.length === 0 ? (
           <div className="rounded-[14px] border border-default bg-card p-4 text-[13.5px] text-muted">
-            None.
+            {t("noPendingInvitations")}
           </div>
         ) : (
           <ul className="space-y-3">

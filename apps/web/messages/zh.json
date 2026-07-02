@@ -141,7 +141,8 @@
       "encourage": "你可以的！🌟",
       "encourageBody": "慢慢来。我们在这里帮助你学习和成长。",
       "clear": "清除",
-      "badPin": "该 PIN 无效，请重试。"
+      "badPin": "该 PIN 无效，请重试。",
+      "addProfileNote": "新档案由大人来创建——“添加档案”会先进入家长登录。"
     },
     "pin": {
       "createTitle": "为 {name} 创建 PIN",
@@ -618,7 +619,11 @@
       "stars": "{count} 颗星",
       "takeBreak": "休息一下",
       "tryAgain": "尝试得不错——继续加油！",
-      "world": "阅读森林"
+      "world": "阅读森林",
+      "saving": "正在保存你的发现……",
+      "saveErrorTitle": "没能保存结果",
+      "saveErrorBody": "你的答案还在——我们再试着保存一次吧。",
+      "saveRetry": "再试一次"
     },
     "brainReview": {
       "addContext": "补充说明",
@@ -739,7 +744,10 @@
         "diagram": "图示",
         "emotion": "情绪",
         "text": "书写"
-      }
+      },
+      "lockedErrorTitle": "没有发出去",
+      "lockedErrorBody": "这次没能告诉你的大人。要再试一次吗？",
+      "lockedRetry": "再试一次"
     },
     "stage": {
       "back": "首页",
@@ -856,6 +864,25 @@
           "prompt": "该伸展一下了！",
           "sub": "哪个能让你的双腿热身？"
         }
+      },
+      "completeSaving": "正在保存你的学习……",
+      "completeTitle": "课程完成！",
+      "completeBody": "这次学习的内容已经保存好了。",
+      "completeErrorTitle": "没能保存你的课程",
+      "completeErrorBody": "你的答案安全地存在这台设备上——我们再试着保存一次吧。",
+      "gates": {
+        "brainTitle": "需要大人先点头同意",
+        "brainBody": "你的学习大脑正在等大人批准。请他们看看AIVO应用——然后我们就能开始啦！",
+        "brainAction": "再检查一次",
+        "quotaTitle": "这周的学习时间用完啦",
+        "quotaBody": "这周表现太棒了！学习时间很快就会恢复。等待的时候可以去安静角休息一下。",
+        "quotaAction": "去安静角",
+        "subscriptionTitle": "这个关卡需要大人来解锁",
+        "subscriptionBody": "这位导师还不在你的计划里。请大人添加它——你可以在关卡页面给他们留言。",
+        "subscriptionAction": "回到我的关卡",
+        "gradeTitle": "还差大人的一个小步骤",
+        "gradeBody": "开始课程前需要大人设置你的年级。请他们在AIVO应用里更新。",
+        "gradeAction": "再检查一次"
       }
     },
     "specialNeeds": {
@@ -930,14 +957,23 @@
         "starCollector": "集星达人",
         "starCollectorSub": "赢得 100 颗星",
         "streak5": "连续 5 天",
-        "streak5Sub": "继续保持！"
+        "streak5Sub": "继续保持！",
+        "first_lesson": "第一节课",
+        "streak_3": "连续3天",
+        "streak_7": "连续7天",
+        "lessons_10": "10节课",
+        "lessons_25": "25节课"
       },
       "coach": "看看你已经赢得了这么多！🎉",
       "locked": "未解锁",
       "myBadges": "我的徽章",
       "stages": "关卡",
       "stars": "星星",
-      "streak": "连续天数"
+      "streak": "连续天数",
+      "earnedOn": "{date} 获得",
+      "emptyTitle": "还没有徽章",
+      "emptyBody": "完成一节课就能赢得第一枚徽章——云朵教练在为你加油！",
+      "emptyCta": "开始一节课"
     },
     "surfaces": {
       "correct": "✓ 就是这样！",
@@ -1699,7 +1735,8 @@
           "parent": "家长",
           "primaryParent": "主要家长",
           "title": "家庭信息",
-          "you": "你"
+          "you": "你",
+          "caregiverRole": "照护者"
         },
         "familyOverview": {
           "active": "活跃",
@@ -7727,7 +7764,10 @@
       "sentTitle": "我们已经告诉你的大人了！",
       "sentBody": "我们给你的大人发了一条留言。他们可以为你添加这位辅导老师。你真棒，会主动询问！",
       "ok": "好的",
-      "notNow": "暂时不用"
+      "notNow": "暂时不用",
+      "errorTitle": "没有发出去",
+      "errorBody": "这次没能告诉你的大人。要再试一次吗？",
+      "retry": "再试一次"
     },
     "capture": {
       "body": "把整页内容放进取景框，然后点击拍摄。",
@@ -7814,7 +7854,22 @@
       "takeBreak": "😌 休息一下"
     },
     "working": "正在思考……",
-    "workOnIt": "我们来做吧 →"
+    "workOnIt": "我们来做吧 →",
+    "noProblems": "我没在里面找到题目。试试更清晰的照片，或者把题目打出来。",
+    "session": {
+      "intro": "你的作业来啦！问我任何一道题——我会帮你想明白，而不是直接给答案。",
+      "emptyTitle": "我没能从这份作业里读出题目",
+      "emptyBody": "换张更清晰的照片再试试，或者把题目打出来。",
+      "backToUpload": "再上传一次",
+      "composer": "问一道题，或告诉我你的答案……",
+      "chatError": "嗯，这道我没答上来——我们再发一次吧。",
+      "finish": "我做完啦！",
+      "finishing": "保存中……",
+      "finishError": "现在没能保存你的会话——请再试一次。",
+      "doneTitle": "作业辅导已保存！",
+      "doneBody": "今天做得真棒——你在这里做的一切都保存好了。",
+      "more": "帮我做更多作业"
+    }
   },
   "brain": {
     "console": {
@@ -7974,7 +8029,8 @@
       "noPendingInvitations": "没有待处理的邀请。",
       "accept": "接受",
       "decline": "拒绝",
-      "acceptError": "无法接受此邀请。请确认您使用受邀邮箱登录，且该邮箱已通过验证。"
+      "acceptError": "无法接受此邀请。请确认您使用受邀邮箱登录，且该邮箱已通过验证。",
+      "invitationsLoadError": "无法加载您的邀请——请刷新页面重试。"
     },
     "accessBody": "{inviter} 与您分享 {learner} 的进度和消息。账户和账单仍由家长负责。",
     "accessRevokedBody": "{inviter} 已结束您的照护者访问权限。如需重新被邀请，请与对方联系。",
@@ -8826,7 +8882,9 @@
       "subtitle": "与您客户的护理团队保持联系。"
     },
     "access": {
-      "acceptError": "无法接受此邀请。请确认您使用受邀邮箱登录，且该邮箱已通过验证。"
+      "acceptError": "无法接受此邀请。请确认您使用受邀邮箱登录，且该邮箱已通过验证。",
+      "invitationsLoadError": "无法加载您的邀请——请刷新页面重试。",
+      "noPendingInvitations": "没有待处理的邀请。"
     }
   },
   "trust": {

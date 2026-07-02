@@ -309,7 +309,7 @@ function FamilyPanel({ user }: { user: User }) {
     const r = await api.inviteGuardian(value, role);
     setSending(false);
     if (r.status === "success") {
-      const roleLabel = role === "caregiver" ? t("parent") : t(role as "parent");
+      const roleLabel = role === "caregiver" ? t("caregiverRole") : t("parent");
       setGuardians((g) => [
         ...g,
         {
@@ -378,7 +378,7 @@ function FamilyPanel({ user }: { user: User }) {
               className="h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3.5 text-[15px] font-semibold text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
             >
               <option value="parent">{t("parent")}</option>
-              <option value="caregiver">{t("primaryParent")}</option>
+              <option value="caregiver">{t("caregiverRole")}</option>
             </select>
           </div>
         </div>

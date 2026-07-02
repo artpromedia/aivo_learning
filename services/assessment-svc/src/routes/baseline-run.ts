@@ -24,6 +24,7 @@ import { learners, learnerProfiles, adaptiveBaselineSessions, brainProfileChange
 import { verifyJWT } from "@aivo/security";
 import { eq } from "drizzle-orm";
 import { emitAssessmentAudit } from "../lib/audit.js";
+import { canAccessLearner } from "../lib/learner-access.js";
 import { applyBaselineDeliveryLevel } from "../services/curriculum-alignment.js";
 import { buildBaselineDecisionRecord } from "../services/baseline-decision-provenance.js";
 import { buildBaselineSnapshot } from "../services/baseline-bank-provider.js";
@@ -57,11 +58,7 @@ async function loadLearner(db: any, learnerId: string) {
   return learner ?? null;
 }
 
-function checkAccess(user: any, learner: any): boolean {
-  if (user.role === "LEARNER" && user.sub !== learner.userId) return false;
-  if (user.role === "PARENT" && learner.parentId !== user.sub) return false;
-  return true;
-}
+
 
 /** Bank-build params persisted alongside the session so respond/finalize
  *  rebuild the IDENTICAL snapshot the session started on. */
@@ -107,7 +104,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
 
       const learner = await loadLearner(db, learnerId);
       if (!learner) return reply.status(404).send({ error: "Learner not found" });
-      if (!checkAccess(user, learner)) return reply.status(403).send({ error: "Access denied" });
+      if (!(await canAccessLearner(db, user, learner))) return reply.status(403).send({ error: "Access denied" });
 
       const bankParams: BankParams = {
         gradeBand: body.gradeBand ?? learner.gradeLevel ?? null,
@@ -191,7 +188,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
 
       const learner = await loadLearner(db, learnerId);
       if (!learner) return reply.status(404).send({ error: "Learner not found" });
-      if (!checkAccess(user, learner)) return reply.status(403).send({ error: "Access denied" });
+      if (!(await canAccessLearner(db, user, learner))) return reply.status(403).send({ error: "Access denied" });
 
       const [row] = await db
         .select()
@@ -293,7 +290,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
 
       const learner = await loadLearner(db, learnerId);
       if (!learner) return reply.status(404).send({ error: "Learner not found" });
-      if (!checkAccess(user, learner)) return reply.status(403).send({ error: "Access denied" });
+      if (!(await canAccessLearner(db, user, learner))) return reply.status(403).send({ error: "Access denied" });
 
       const [row] = await db
         .select()

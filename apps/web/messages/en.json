@@ -180,7 +180,8 @@
       "encourage": "You can do it! 🌟",
       "encourageBody": "Take your time. We’re here to help you learn and grow.",
       "clear": "Clear",
-      "badPin": "That PIN didn't work. Try again."
+      "badPin": "That PIN didn't work. Try again.",
+      "addProfileNote": "New profiles are set up by a grown-up — “Add profile” goes to the parent sign-in first."
     },
     "admin": {
       "badge": "Admin",
@@ -652,7 +653,11 @@
         "brave": "Brave",
         "afraid": "Afraid",
         "happy": "Happy"
-      }
+      },
+      "saving": "Saving your discoveries…",
+      "saveErrorTitle": "We couldn’t save the results",
+      "saveErrorBody": "Your answers are still here — let’s try saving them again.",
+      "saveRetry": "Try again"
     },
     "brainReview": {
       "setup": "Setup",
@@ -1182,7 +1187,8 @@
           "emergencyContact": "Emergency contact",
           "emergencyValue": "Michael Hamilton · (555) 987-6543",
           "homeRegion": "Home region",
-          "homeRegionValue": "San Francisco, CA · Pacific Time"
+          "homeRegionValue": "San Francisco, CA · Pacific Time",
+          "caregiverRole": "Caregiver"
         },
         "communication": {
           "title": "Communication preferences",
@@ -1776,7 +1782,10 @@
         "diagram": "Diagram",
         "emotion": "Feelings",
         "text": "Write"
-      }
+      },
+      "lockedErrorTitle": "That didn’t send",
+      "lockedErrorBody": "We couldn’t tell your grown-up this time. Want to try again?",
+      "lockedRetry": "Try again"
     },
     "stage": {
       "back": "Home",
@@ -1893,6 +1902,25 @@
           "b": "Purple",
           "c": "Orange"
         }
+      },
+      "completeSaving": "Saving your work…",
+      "completeTitle": "Lesson complete",
+      "completeBody": "Your work was saved for this session.",
+      "completeErrorTitle": "We couldn’t save your lesson",
+      "completeErrorBody": "Your answers are safe on this device — let’s try saving again.",
+      "gates": {
+        "brainTitle": "A grown-up needs to say yes first",
+        "brainBody": "Your learning brain is waiting for your grown-up to approve it. Ask them to check their AIVO app — then we can start!",
+        "brainAction": "Check again",
+        "quotaTitle": "Your learning time is used up for this week",
+        "quotaBody": "Amazing work this week! Your learning time fills back up soon. You can rest in the calm corner while you wait.",
+        "quotaAction": "Visit the calm corner",
+        "subscriptionTitle": "This stage needs a grown-up to unlock it",
+        "subscriptionBody": "This tutor isn’t part of your plan yet. Ask your grown-up to add it — you can send them a note from your stages page.",
+        "subscriptionAction": "Back to my stages",
+        "gradeTitle": "We need one quick grown-up step",
+        "gradeBody": "A grown-up needs to set your grade level before lessons can start. Ask them to update it in their AIVO app.",
+        "gradeAction": "Check again"
       }
     },
     "calm": {
@@ -1927,8 +1955,17 @@
         "mathWhiz": "Math Whiz",
         "explorer": "Explorer",
         "helper": "Helper",
-        "champion": "Champion"
-      }
+        "champion": "Champion",
+        "first_lesson": "First Lesson",
+        "streak_3": "3-Day Streak",
+        "streak_7": "7-Day Streak",
+        "lessons_10": "10 Lessons",
+        "lessons_25": "25 Lessons"
+      },
+      "earnedOn": "Earned {date}",
+      "emptyTitle": "No badges yet",
+      "emptyBody": "Finish a lesson to earn your first badge — Cloud Coach is cheering for you!",
+      "emptyCta": "Start a lesson"
     },
     "specialNeeds": {
       "title": "Intervention experiences",
@@ -2047,7 +2084,10 @@
       "sentTitle": "We told your grown-up!",
       "sentBody": "We sent your grown-up a note. They can add this tutor for you. Great job asking!",
       "ok": "Okay",
-      "notNow": "Not now"
+      "notNow": "Not now",
+      "errorTitle": "That didn’t send",
+      "errorBody": "We couldn’t tell your grown-up this time. Want to try again?",
+      "retry": "Try again"
     },
     "working": "Working on it…",
     "typePlaceholder": "Type your homework question here…",
@@ -2112,6 +2152,21 @@
         "b": "7",
         "c": "4"
       }
+    },
+    "noProblems": "I couldn’t find any problems in that one. Try a clearer photo, or type the question instead.",
+    "session": {
+      "intro": "Here’s your homework! Ask me about any problem — I’ll help you figure it out, not just give answers.",
+      "emptyTitle": "I couldn’t read any problems from this homework",
+      "emptyBody": "Let’s try again with a clearer photo, or type the question instead.",
+      "backToUpload": "Try another upload",
+      "composer": "Ask about a problem, or share your answer…",
+      "chatError": "Hmm, I couldn’t answer that one — let’s try sending it again.",
+      "finish": "I’m all done!",
+      "finishing": "Saving…",
+      "finishError": "We couldn’t save your session just now — please try again.",
+      "doneTitle": "Homework session saved!",
+      "doneBody": "Great work today — everything you did here was saved.",
+      "more": "Help with more homework"
     }
   },
   "tutors": {
@@ -2552,7 +2607,9 @@
       "subtitle": "Stay connected with your clients’ care teams."
     },
     "access": {
-      "acceptError": "We couldn’t accept this invitation. Make sure you’re signed in with the invited email address and that it’s verified."
+      "acceptError": "We couldn’t accept this invitation. Make sure you’re signed in with the invited email address and that it’s verified.",
+      "invitationsLoadError": "We couldn’t load your invitations — please refresh to try again.",
+      "noPendingInvitations": "No pending invitations."
     }
   },
   "caregiver": {
@@ -2644,7 +2701,8 @@
       "noPendingInvitations": "No pending invitations.",
       "accept": "Accept",
       "decline": "Decline",
-      "acceptError": "We couldn’t accept this invitation. Make sure you’re signed in with the invited email address and that it’s verified."
+      "acceptError": "We couldn’t accept this invitation. Make sure you’re signed in with the invited email address and that it’s verified.",
+      "invitationsLoadError": "We couldn’t load your invitations — please refresh to try again."
     },
     "home": {
       "greeting": "Hi, {name} 💛",

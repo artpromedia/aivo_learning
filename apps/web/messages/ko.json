@@ -141,7 +141,8 @@
       "encourage": "넌 할 수 있어! 🌟",
       "encourageBody": "천천히 해도 돼. 네가 배우고 자라도록 우리가 함께할게.",
       "clear": "지우기",
-      "badPin": "PIN이 올바르지 않습니다. 다시 시도하세요."
+      "badPin": "PIN이 올바르지 않습니다. 다시 시도하세요.",
+      "addProfileNote": "새 프로필은 어른이 만들어요 — '프로필 추가'는 먼저 부모님 로그인으로 이동해요."
     },
     "pin": {
       "createTitle": "{name}의 PIN 만들기",
@@ -618,7 +619,11 @@
       "stars": "별 {count}개",
       "takeBreak": "잠시 쉬기",
       "tryAgain": "좋은 시도예요 — 계속해 봐요!",
-      "world": "읽기 숲"
+      "world": "읽기 숲",
+      "saving": "발견한 내용을 저장하는 중…",
+      "saveErrorTitle": "결과를 저장하지 못했어요",
+      "saveErrorBody": "답변은 그대로 있어요 — 다시 저장해 봐요.",
+      "saveRetry": "다시 시도"
     },
     "brainReview": {
       "addContext": "맥락 추가",
@@ -739,7 +744,10 @@
         "diagram": "도표",
         "emotion": "감정",
         "text": "쓰기"
-      }
+      },
+      "lockedErrorTitle": "보내지 못했어요",
+      "lockedErrorBody": "이번에는 어른에게 알리지 못했어요. 다시 해 볼까요?",
+      "lockedRetry": "다시 시도"
     },
     "stage": {
       "back": "홈",
@@ -856,6 +864,25 @@
           "prompt": "스트레칭할 시간이에요!",
           "sub": "다리를 풀어 주는 동작은 무엇일까요?"
         }
+      },
+      "completeSaving": "학습 내용을 저장하는 중…",
+      "completeTitle": "수업 완료!",
+      "completeBody": "이번 세션의 학습 내용이 저장되었어요.",
+      "completeErrorTitle": "수업을 저장하지 못했어요",
+      "completeErrorBody": "답변은 이 기기에 안전하게 있어요 — 다시 저장해 봐요.",
+      "gates": {
+        "brainTitle": "먼저 어른의 허락이 필요해요",
+        "brainBody": "러닝 브레인이 어른의 승인을 기다리고 있어요. AIVO 앱을 확인해 달라고 부탁하세요 — 그러면 시작할 수 있어요!",
+        "brainAction": "다시 확인",
+        "quotaTitle": "이번 주 학습 시간을 다 썼어요",
+        "quotaBody": "이번 주 정말 잘했어요! 학습 시간은 곧 다시 채워져요. 기다리는 동안 차분한 코너에서 쉬어요.",
+        "quotaAction": "차분한 코너 가기",
+        "subscriptionTitle": "이 스테이지는 어른이 열어 줘야 해요",
+        "subscriptionBody": "이 튜터는 아직 플랜에 없어요. 어른에게 추가해 달라고 부탁하세요 — 스테이지 페이지에서 쪽지를 보낼 수 있어요.",
+        "subscriptionAction": "내 스테이지로",
+        "gradeTitle": "어른의 간단한 한 단계가 필요해요",
+        "gradeBody": "수업을 시작하려면 어른이 학년을 설정해야 해요. AIVO 앱에서 업데이트해 달라고 부탁하세요.",
+        "gradeAction": "다시 확인"
       }
     },
     "specialNeeds": {
@@ -930,14 +957,23 @@
         "starCollector": "별 수집가",
         "starCollectorSub": "별 100개 획득",
         "streak5": "5일 연속",
-        "streak5Sub": "계속 이어가세요!"
+        "streak5Sub": "계속 이어가세요!",
+        "first_lesson": "첫 수업",
+        "streak_3": "3일 연속",
+        "streak_7": "7일 연속",
+        "lessons_10": "수업 10회",
+        "lessons_25": "수업 25회"
       },
       "coach": "이만큼이나 모았어요! 🎉",
       "locked": "잠김",
       "myBadges": "내 배지",
       "stages": "스테이지",
       "stars": "별",
-      "streak": "연속 출석일"
+      "streak": "연속 출석일",
+      "earnedOn": "{date} 획득",
+      "emptyTitle": "아직 배지가 없어요",
+      "emptyBody": "수업 하나를 끝내고 첫 배지를 받아요 — 클라우드 코치가 응원하고 있어요!",
+      "emptyCta": "수업 시작하기"
     },
     "surfaces": {
       "correct": "✓ 바로 그거예요!",
@@ -1699,7 +1735,8 @@
           "parent": "부모",
           "primaryParent": "주 부모",
           "title": "가족 정보",
-          "you": "본인"
+          "you": "본인",
+          "caregiverRole": "돌봄 제공자"
         },
         "familyOverview": {
           "active": "활성",
@@ -7727,7 +7764,10 @@
       "sentTitle": "어른에게 알려 드렸어요!",
       "sentBody": "어른에게 메모를 보냈어요. 어른이 이 튜터를 추가해 줄 수 있어요. 물어봐 줘서 잘했어요!",
       "ok": "확인",
-      "notNow": "지금은 아니요"
+      "notNow": "지금은 아니요",
+      "errorTitle": "보내지 못했어요",
+      "errorBody": "이번에는 어른에게 알리지 못했어요. 다시 해 볼까요?",
+      "retry": "다시 시도"
     },
     "capture": {
       "body": "페이지 전체를 화면에 맞춘 다음 촬영을 누르세요.",
@@ -7814,7 +7854,22 @@
       "takeBreak": "😌 잠깐 쉬기"
     },
     "working": "풀어보는 중…",
-    "workOnIt": "함께 풀어봐요 →"
+    "workOnIt": "함께 풀어봐요 →",
+    "noProblems": "문제를 찾지 못했어요. 더 선명한 사진으로 해 보거나 질문을 입력해 주세요.",
+    "session": {
+      "intro": "숙제가 준비됐어요! 어떤 문제든 물어보세요 — 답만 알려주지 않고 함께 풀어요.",
+      "emptyTitle": "이 숙제에서 문제를 읽지 못했어요",
+      "emptyBody": "더 선명한 사진으로 다시 해 보거나 질문을 입력해 주세요.",
+      "backToUpload": "다른 업로드 시도",
+      "composer": "문제에 대해 묻거나 답을 알려 주세요…",
+      "chatError": "음, 대답하지 못했어요 — 다시 보내 봐요.",
+      "finish": "다 했어요!",
+      "finishing": "저장 중…",
+      "finishError": "지금 세션을 저장하지 못했어요 — 다시 시도해 주세요.",
+      "doneTitle": "숙제 세션이 저장되었어요!",
+      "doneBody": "오늘 정말 잘했어요 — 여기서 한 모든 것이 저장되었어요.",
+      "more": "다른 숙제도 도와줘"
+    }
   },
   "brain": {
     "console": {
@@ -7974,7 +8029,8 @@
       "noPendingInvitations": "대기 중인 초대가 없습니다.",
       "accept": "수락",
       "decline": "거절",
-      "acceptError": "이 초대를 수락할 수 없습니다. 초대된 이메일로 로그인했는지, 해당 이메일이 인증되었는지 확인하세요."
+      "acceptError": "이 초대를 수락할 수 없습니다. 초대된 이메일로 로그인했는지, 해당 이메일이 인증되었는지 확인하세요.",
+      "invitationsLoadError": "초대를 불러올 수 없습니다. 페이지를 새로고침하여 다시 시도하세요."
     },
     "accessBody": "{inviter}님이 {learner}님의 진행 상황과 메시지를 회원님과 공유합니다. 계정 및 결제는 부모가 관리합니다.",
     "accessRevokedBody": "{inviter}님이 회원님의 보호자 액세스를 종료했습니다. 다시 초대받아야 하는 경우 해당 부모에게 연락하세요.",
@@ -8826,7 +8882,9 @@
       "subtitle": "클라이언트의 케어팀과 소통하세요."
     },
     "access": {
-      "acceptError": "이 초대를 수락할 수 없습니다. 초대된 이메일로 로그인했는지, 해당 이메일이 인증되었는지 확인하세요."
+      "acceptError": "이 초대를 수락할 수 없습니다. 초대된 이메일로 로그인했는지, 해당 이메일이 인증되었는지 확인하세요.",
+      "invitationsLoadError": "초대를 불러올 수 없습니다. 페이지를 새로고침하여 다시 시도하세요.",
+      "noPendingInvitations": "대기 중인 초대가 없습니다."
     }
   },
   "trust": {

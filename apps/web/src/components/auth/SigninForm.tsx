@@ -137,7 +137,7 @@ export function SigninForm({ returnTo }: { returnTo?: string }) {
 
       <p className="mt-6 text-center text-sm text-muted">
         {t("signin.noAccount")}{" "}
-        <Link href="/signup" className="font-extrabold text-primary hover:underline">
+        <Link href={returnTo ? `/signup?returnTo=${encodeURIComponent(returnTo)}` : "/signup"} className="font-extrabold text-primary hover:underline">
           {t("signin.signup")}
         </Link>
       </p>

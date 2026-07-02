@@ -141,7 +141,8 @@
       "encourage": "Du schaffst das! 🌟",
       "encourageBody": "Lass dir Zeit. Wir helfen dir beim Lernen und Wachsen.",
       "clear": "Löschen",
-      "badPin": "Diese PIN hat nicht funktioniert. Bitte erneut versuchen."
+      "badPin": "Diese PIN hat nicht funktioniert. Bitte erneut versuchen.",
+      "addProfileNote": "Neue Profile richtet ein Erwachsener ein – „Profil hinzufügen“ führt zuerst zur Eltern-Anmeldung."
     },
     "pin": {
       "createTitle": "Erstelle eine PIN für {name}",
@@ -618,7 +619,11 @@
       "stars": "{count} Sterne",
       "takeBreak": "Eine Pause machen",
       "tryAgain": "Guter Versuch – mach weiter!",
-      "world": "Der Lesewald"
+      "world": "Der Lesewald",
+      "saving": "Deine Entdeckungen werden gespeichert…",
+      "saveErrorTitle": "Wir konnten die Ergebnisse nicht speichern",
+      "saveErrorBody": "Deine Antworten sind noch da – versuchen wir es noch einmal.",
+      "saveRetry": "Nochmal versuchen"
     },
     "brainReview": {
       "addContext": "Kontext hinzufügen",
@@ -739,7 +744,10 @@
         "diagram": "Diagramm",
         "emotion": "Gefühle",
         "text": "Schreiben"
-      }
+      },
+      "lockedErrorTitle": "Das hat nicht geklappt",
+      "lockedErrorBody": "Wir konnten deinen Erwachsenen diesmal nicht benachrichtigen. Nochmal versuchen?",
+      "lockedRetry": "Nochmal versuchen"
     },
     "stage": {
       "back": "Start",
@@ -856,6 +864,25 @@
           "prompt": "Zeit zum Dehnen!",
           "sub": "Was wärmt deine Beine auf?"
         }
+      },
+      "completeSaving": "Deine Arbeit wird gespeichert…",
+      "completeTitle": "Lektion geschafft!",
+      "completeBody": "Deine Arbeit aus dieser Sitzung wurde gespeichert.",
+      "completeErrorTitle": "Wir konnten deine Lektion nicht speichern",
+      "completeErrorBody": "Deine Antworten sind sicher auf diesem Gerät – versuchen wir es noch einmal.",
+      "gates": {
+        "brainTitle": "Zuerst muss ein Erwachsener Ja sagen",
+        "brainBody": "Dein Lerngehirn wartet auf die Freigabe deines Erwachsenen. Bitte ihn, in der AIVO-App nachzusehen – dann geht’s los!",
+        "brainAction": "Nochmal prüfen",
+        "quotaTitle": "Deine Lernzeit für diese Woche ist aufgebraucht",
+        "quotaBody": "Tolle Arbeit diese Woche! Deine Lernzeit füllt sich bald wieder auf. Du kannst dich solange in der Ruhe-Ecke ausruhen.",
+        "quotaAction": "Zur Ruhe-Ecke",
+        "subscriptionTitle": "Ein Erwachsener muss diese Stufe freischalten",
+        "subscriptionBody": "Dieser Tutor gehört noch nicht zu deinem Plan. Bitte deinen Erwachsenen, ihn hinzuzufügen – du kannst ihm von deiner Stufen-Seite eine Nachricht schicken.",
+        "subscriptionAction": "Zurück zu meinen Stufen",
+        "gradeTitle": "Ein kurzer Erwachsenen-Schritt fehlt noch",
+        "gradeBody": "Ein Erwachsener muss deine Klassenstufe festlegen, bevor es losgeht. Bitte ihn, sie in der AIVO-App zu aktualisieren.",
+        "gradeAction": "Nochmal prüfen"
       }
     },
     "specialNeeds": {
@@ -930,14 +957,23 @@
         "starCollector": "Sternensammler",
         "starCollectorSub": "100 Sterne verdient",
         "streak5": "5-Tage-Serie",
-        "streak5Sub": "Bleib dran!"
+        "streak5Sub": "Bleib dran!",
+        "first_lesson": "Erste Lektion",
+        "streak_3": "3-Tage-Serie",
+        "streak_7": "7-Tage-Serie",
+        "lessons_10": "10 Lektionen",
+        "lessons_25": "25 Lektionen"
       },
       "coach": "Schau, wie viel du verdient hast! 🎉",
       "locked": "Gesperrt",
       "myBadges": "Meine Abzeichen",
       "stages": "Etappen",
       "stars": "Sterne",
-      "streak": "Tage-Serie"
+      "streak": "Tage-Serie",
+      "earnedOn": "Erhalten am {date}",
+      "emptyTitle": "Noch keine Abzeichen",
+      "emptyBody": "Schließe eine Lektion ab und hol dir dein erstes Abzeichen – Cloud Coach feuert dich an!",
+      "emptyCta": "Lektion starten"
     },
     "surfaces": {
       "correct": "✓ Genau richtig!",
@@ -1699,7 +1735,8 @@
           "parent": "Elternteil",
           "primaryParent": "Hauptelternteil",
           "title": "Familieninformationen",
-          "you": "Sie"
+          "you": "Sie",
+          "caregiverRole": "Betreuungsperson"
         },
         "familyOverview": {
           "active": "Aktiv",
@@ -7727,7 +7764,10 @@
       "sentTitle": "Wir haben deinem Erwachsenen Bescheid gegeben!",
       "sentBody": "Wir haben deinem Erwachsenen eine Nachricht geschickt. Er kann diesen Tutor für dich hinzufügen. Gut gemacht, dass du gefragt hast!",
       "ok": "In Ordnung",
-      "notNow": "Nicht jetzt"
+      "notNow": "Nicht jetzt",
+      "errorTitle": "Das hat nicht geklappt",
+      "errorBody": "Wir konnten deinen Erwachsenen diesmal nicht benachrichtigen. Nochmal versuchen?",
+      "retry": "Nochmal versuchen"
     },
     "capture": {
       "body": "Bring die ganze Seite ins Bild und tippe dann auf „Aufnehmen“.",
@@ -7814,7 +7854,22 @@
       "takeBreak": "😌 Mach eine Pause"
     },
     "working": "Wird bearbeitet…",
-    "workOnIt": "Lass uns daran arbeiten →"
+    "workOnIt": "Lass uns daran arbeiten →",
+    "noProblems": "Ich konnte darin keine Aufgaben finden. Versuch ein schärferes Foto oder tippe die Frage ein.",
+    "session": {
+      "intro": "Hier sind deine Hausaufgaben! Frag mich zu jeder Aufgabe – ich helfe dir beim Verstehen, statt nur Antworten zu geben.",
+      "emptyTitle": "Ich konnte keine Aufgaben aus diesen Hausaufgaben lesen",
+      "emptyBody": "Versuchen wir es mit einem schärferen Foto, oder tippe die Frage ein.",
+      "backToUpload": "Anderen Upload versuchen",
+      "composer": "Frag zu einer Aufgabe oder teile deine Antwort…",
+      "chatError": "Hmm, das konnte ich nicht beantworten – schicken wir es noch einmal.",
+      "finish": "Ich bin fertig!",
+      "finishing": "Speichern…",
+      "finishError": "Wir konnten deine Sitzung gerade nicht speichern – bitte versuch es noch einmal.",
+      "doneTitle": "Hausaufgaben-Sitzung gespeichert!",
+      "doneBody": "Super Arbeit heute – alles, was du hier gemacht hast, wurde gespeichert.",
+      "more": "Bei mehr Hausaufgaben helfen"
+    }
   },
   "brain": {
     "console": {
@@ -7974,7 +8029,8 @@
       "noPendingInvitations": "Keine ausstehenden Einladungen.",
       "accept": "Annehmen",
       "decline": "Ablehnen",
-      "acceptError": "Diese Einladung konnte nicht angenommen werden. Stellen Sie sicher, dass Sie mit der eingeladenen E-Mail-Adresse angemeldet sind und diese verifiziert ist."
+      "acceptError": "Diese Einladung konnte nicht angenommen werden. Stellen Sie sicher, dass Sie mit der eingeladenen E-Mail-Adresse angemeldet sind und diese verifiziert ist.",
+      "invitationsLoadError": "Ihre Einladungen konnten nicht geladen werden – bitte aktualisieren Sie die Seite."
     },
     "accessBody": "{inviter} teilt den Fortschritt und die Nachrichten von {learner} mit Ihnen. Konto und Abrechnung bleiben beim Elternteil.",
     "accessRevokedBody": "{inviter} hat Ihren Betreuungszugang beendet. Wenden Sie sich an die Person, wenn Sie erneut eingeladen werden möchten.",
@@ -8826,7 +8882,9 @@
       "subtitle": "Bleiben Sie mit den Betreuungsteams Ihrer Klienten in Kontakt."
     },
     "access": {
-      "acceptError": "Diese Einladung konnte nicht angenommen werden. Stellen Sie sicher, dass Sie mit der eingeladenen E-Mail-Adresse angemeldet sind und diese verifiziert ist."
+      "acceptError": "Diese Einladung konnte nicht angenommen werden. Stellen Sie sicher, dass Sie mit der eingeladenen E-Mail-Adresse angemeldet sind und diese verifiziert ist.",
+      "invitationsLoadError": "Ihre Einladungen konnten nicht geladen werden – bitte aktualisieren Sie die Seite.",
+      "noPendingInvitations": "Keine ausstehenden Einladungen."
     }
   },
   "trust": {

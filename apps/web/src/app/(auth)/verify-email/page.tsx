@@ -8,13 +8,14 @@ import { VerifyEmailView } from "@/components/auth/VerifyEmailView";
 export default async function VerifyEmailPage({
   searchParams,
 }: {
-  searchParams: Promise<{ token?: string; email?: string }>;
+  searchParams: Promise<{ token?: string; email?: string; returnTo?: string }>;
 }) {
-  const { token, email } = await searchParams;
+  const { token, email, returnTo } = await searchParams;
+  const safeReturnTo = returnTo && returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : null;
   const t = await getTranslations("auth.adultPanel");
   return (
     <AuthShell aside={<AuthAside heading={t("heading")} body={t("body")} trust={t("trust")} />}>
-      <VerifyEmailView token={token ?? null} email={email ?? null} />
+      <VerifyEmailView token={token ?? null} email={email ?? null} returnTo={safeReturnTo} />
     </AuthShell>
   );
 }

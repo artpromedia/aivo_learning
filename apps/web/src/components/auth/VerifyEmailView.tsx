@@ -8,7 +8,7 @@ import { Button } from "@/components/primitives/Button";
 
 type Stage = "idle" | "verifying" | "success" | "error";
 
-export function VerifyEmailView({ token, email }: { token: string | null; email: string | null }) {
+export function VerifyEmailView({ token, email, returnTo }: { token: string | null; email: string | null; returnTo?: string | null }) {
   const t = useTranslations("auth.verify");
   const [stage, setStage] = React.useState<Stage>(token ? "verifying" : "idle");
   const [errMsg, setErrMsg] = React.useState<string | null>(null);
@@ -105,7 +105,7 @@ export function VerifyEmailView({ token, email }: { token: string | null; email:
           <h1 className="font-heading text-2xl font-bold text-ink">{t("successTitle")}</h1>
           <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">{t("successBody")}</p>
           <Link
-            href="/signin"
+            href={returnTo ? `/signin?returnTo=${encodeURIComponent(returnTo)}` : "/signin"}
             className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-input bg-gradient-primary font-heading text-base font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             {t("signinCta")}
@@ -130,7 +130,7 @@ export function VerifyEmailView({ token, email }: { token: string | null; email:
 
       <div className="mt-5 flex justify-center">
         <Link
-          href="/signin"
+          href={returnTo ? `/signin?returnTo=${encodeURIComponent(returnTo)}` : "/signin"}
           className="inline-flex items-center gap-2 text-sm font-extrabold text-primary hover:underline"
         >
           <ArrowLeft className="size-4" aria-hidden />

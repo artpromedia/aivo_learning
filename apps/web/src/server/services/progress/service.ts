@@ -194,6 +194,9 @@ export async function getLearnerProgress(db: Db, actor: Actor, learnerId: string
  * via the event spine, the Living-IEP dynamic-update engine. Staff-only (progress:write).
  */
 export async function recordProbe(db: Db, actor: Actor, learnerId: string, input: { seriesId?: string; subject?: string; score: number; task?: string }): Promise<{ week: number; score: number; seriesId: string }> {
+  // Learner-scope check: probes drive the Living-IEP update engine, so a staff
+  // token must actually be linked to THIS learner, not just share the tenant.
+  if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   // Resolve the target series. A brand-new learner has none, so recordProbe self-heals by creating one
   // (F-08) — either the caller passes a `subject` to open the right series, or we default. This keeps
   // the live edge working from a learner's very first probe instead of throwing series_not_found.
@@ -212,6 +215,7 @@ export async function recordProbe(db: Db, actor: Actor, learnerId: string, input
 
 /** Educator flag on a decision trace (human-in-the-loop transparency). */
 export async function flagDecision(db: Db, actor: Actor, learnerId: string, traceId: string): Promise<{ flagged: true }> {
+  if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   await db.update(s.decisionTraces).set({ flagged: true }).where(and(eq(s.decisionTraces.tenantId, actor.tenantId), eq(s.decisionTraces.id, traceId)));
   await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "flag_decision", resource: `trace/${traceId}`, subjectId: learnerId });
   return { flagged: true };
@@ -219,6 +223,7 @@ export async function flagDecision(db: Db, actor: Actor, learnerId: string, trac
 
 /** Educator override on a decision trace — recorded for audit + model feedback. */
 export async function overrideDecision(db: Db, actor: Actor, learnerId: string, traceId: string): Promise<{ overridden: true }> {
+  if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   await db.update(s.decisionTraces).set({ overridden: true }).where(and(eq(s.decisionTraces.tenantId, actor.tenantId), eq(s.decisionTraces.id, traceId)));
   await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "override_decision", resource: `trace/${traceId}`, subjectId: learnerId, outcome: "Blocked" });
   return { overridden: true };

@@ -49,17 +49,58 @@ export default function BaselinePage() {
   const [picked, setPicked] = React.useState<number | null>(null);
   const [done, setDone] = React.useState(false);
   const [breaking, setBreaking] = React.useState(false);
+  // Honest save state: "All done" must only render after submitBaseline
+  // succeeded; a failed write shows an error card with retry instead.
+  const [saveState, setSaveState] = React.useState<"idle" | "saving" | "error">("idle");
+  const pendingRef = React.useRef<"complete" | "break">("complete");
   const responsesRef = React.useRef<Array<{ q: string; picked: string; correct: boolean }>>([]);
+
+  const persistResponses = React.useCallback(async (): Promise<boolean> => {
+    const responses = responsesRef.current;
+    const score = responses.filter((r) => r.correct).length;
+    const result = await api.submitBaseline(learnerId, { score, total: TOTAL, responses });
+    return result.status === "success";
+  }, [learnerId]);
+
+  const finishQuiz = React.useCallback(async () => {
+    // Legacy deep-link without a learnerId has nothing to persist against.
+    if (!learnerId) {
+      setDone(true);
+      return;
+    }
+    pendingRef.current = "complete";
+    setSaveState("saving");
+    if (await persistResponses()) {
+      setSaveState("idle");
+      setDone(true);
+    } else {
+      setSaveState("error");
+    }
+  }, [learnerId, persistResponses]);
 
   const takeBreak = async () => {
     if (breaking) return;
     setBreaking(true);
     // Persist whatever the learner has answered so far so a "break" doesn't
-    // silently throw away their progress.
-    const responses = responsesRef.current;
-    const score = responses.filter((r) => r.correct).length;
-    if (learnerId && responses.length > 0) await api.submitBaseline(learnerId, { score, total: TOTAL, responses });
-    router.push("/parent/home");
+    // silently throw away their progress — and surface a real error (with
+    // retry) instead of navigating away as if it saved.
+    if (!learnerId || responsesRef.current.length === 0) {
+      router.push("/parent/home");
+      return;
+    }
+    pendingRef.current = "break";
+    setSaveState("saving");
+    if (await persistResponses()) {
+      router.push("/parent/home");
+    } else {
+      setBreaking(false);
+      setSaveState("error");
+    }
+  };
+
+  const retrySave = () => {
+    if (pendingRef.current === "break") void takeBreak();
+    else void finishQuiz();
   };
 
   const q = QUESTIONS[Math.min(qi, TOTAL - 1)];
@@ -73,10 +114,9 @@ export default function BaselinePage() {
     responsesRef.current.push({ q: q.keyKey, picked: q.opts[i].id, correct });
     window.setTimeout(() => {
       if (qi + 1 >= TOTAL) {
-        // Persist the baseline result (real score = correct answers) — no longer discarded.
-        const score = responsesRef.current.filter((r) => r.correct).length;
-        if (learnerId) void api.submitBaseline(learnerId, { score, total: TOTAL, responses: responsesRef.current });
-        setDone(true);
+        // Persist the baseline result (real score = correct answers) and only
+        // show "All done" once the save is confirmed.
+        void finishQuiz();
       } else {
         setQi((n) => n + 1);
         setPicked(null);
@@ -86,6 +126,37 @@ export default function BaselinePage() {
 
   const coachTag =
     picked === null ? t("coachTag") : correctNow ? t("correct") : t("tryAgain");
+
+  if (saveState === "saving") {
+    return (
+      <div className="font-rounded grid min-h-screen place-items-center bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] px-6 text-[#1C1733]">
+        <div className="max-w-[520px] animate-pop-in rounded-[28px] bg-white px-9 py-11 text-center shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
+          <img src="/assets/cloud-coach.png" alt="" className="mx-auto h-[130px] w-auto animate-floaty" aria-hidden />
+          <p className="mt-4 text-base font-semibold text-[#5B5470]">{t("saving")}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (saveState === "error") {
+    // The save FAILED — never show "All done" over an unsaved result.
+    return (
+      <div className="font-rounded grid min-h-screen place-items-center bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] px-6 text-[#1C1733]">
+        <div className="max-w-[520px] animate-pop-in rounded-[28px] bg-white px-9 py-11 text-center shadow-[0_20px_50px_rgba(60,40,110,0.14)]" role="alert">
+          <img src="/assets/cloud-coach.png" alt="" className="mx-auto h-[130px] w-auto" aria-hidden />
+          <h1 className="mt-2 font-heading text-[28px] font-bold text-[#1C1733]">{t("saveErrorTitle")}</h1>
+          <p className="mx-auto mb-5 mt-2 max-w-md text-base leading-relaxed text-[#5B5470]">{t("saveErrorBody")}</p>
+          <button
+            type="button"
+            onClick={retrySave}
+            className="inline-flex items-center gap-2.5 rounded-full bg-gradient-primary px-8 py-4 text-lg font-bold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          >
+            {t("saveRetry")}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (done) {
     return (

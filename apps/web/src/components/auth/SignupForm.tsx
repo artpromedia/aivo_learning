@@ -18,7 +18,7 @@ const ROLE_OPTS: { id: SignupRole; icon: LucideIcon; labelKey: string; subKey: s
   { id: "DISTRICT_ADMIN", icon: Building2, labelKey: "districtAdminRole", subKey: "districtAdminRoleSub" },
 ];
 
-export function SignupForm() {
+export function SignupForm({ returnTo }: { returnTo?: string }) {
   const t = useTranslations("auth.signup");
   const router = useRouter();
   const [role, setRole] = React.useState<SignupRole>("PARENT");
@@ -51,7 +51,7 @@ export function SignupForm() {
         setErr(msg ?? t("error"));
         return;
       }
-      router.push(`/verify-email?email=${encodeURIComponent(email.trim())}`);
+      router.push(`/verify-email?email=${encodeURIComponent(email.trim())}${returnTo ? `&returnTo=${encodeURIComponent(returnTo)}` : ""}`);
     } catch {
       setErr(t("error"));
     } finally {

@@ -141,7 +141,8 @@
       "encourage": "Você consegue! 🌟",
       "encourageBody": "Vá com calma. Estamos aqui para ajudar você a aprender e crescer.",
       "clear": "Limpar",
-      "badPin": "Esse PIN não funcionou. Tente novamente."
+      "badPin": "Esse PIN não funcionou. Tente novamente.",
+      "addProfileNote": "Perfis novos são configurados por um adulto — “Adicionar perfil” vai primeiro para o login dos pais."
     },
     "pin": {
       "createTitle": "Crie um PIN para {name}",
@@ -618,7 +619,11 @@
       "stars": "{count} estrelas",
       "takeBreak": "Fazer uma pausa",
       "tryAgain": "Boa tentativa — continue!",
-      "world": "A Floresta da Leitura"
+      "world": "A Floresta da Leitura",
+      "saving": "Salvando suas descobertas…",
+      "saveErrorTitle": "Não conseguimos salvar os resultados",
+      "saveErrorBody": "Suas respostas ainda estão aqui — vamos tentar salvar de novo.",
+      "saveRetry": "Tentar de novo"
     },
     "brainReview": {
       "addContext": "Adicionar contexto",
@@ -739,7 +744,10 @@
         "diagram": "Diagrama",
         "emotion": "Sentimentos",
         "text": "Escrever"
-      }
+      },
+      "lockedErrorTitle": "Não foi enviado",
+      "lockedErrorBody": "Não conseguimos avisar seu adulto desta vez. Quer tentar de novo?",
+      "lockedRetry": "Tentar de novo"
     },
     "stage": {
       "back": "Início",
@@ -856,6 +864,25 @@
           "prompt": "Hora de se alongar!",
           "sub": "Qual aquece suas pernas?"
         }
+      },
+      "completeSaving": "Salvando seu trabalho…",
+      "completeTitle": "Lição concluída!",
+      "completeBody": "Seu trabalho desta sessão foi salvo.",
+      "completeErrorTitle": "Não conseguimos salvar sua lição",
+      "completeErrorBody": "Suas respostas estão seguras neste aparelho — vamos tentar salvar de novo.",
+      "gates": {
+        "brainTitle": "Primeiro um adulto precisa dizer sim",
+        "brainBody": "Seu cérebro de aprendizagem está esperando a aprovação do seu adulto. Peça para ele conferir o app AIVO — depois podemos começar!",
+        "brainAction": "Verificar de novo",
+        "quotaTitle": "Seu tempo de aprendizado desta semana acabou",
+        "quotaBody": "Trabalho incrível esta semana! Seu tempo recarrega em breve. Você pode descansar no cantinho da calma enquanto espera.",
+        "quotaAction": "Ir para o cantinho da calma",
+        "subscriptionTitle": "Um adulto precisa desbloquear esta etapa",
+        "subscriptionBody": "Este tutor ainda não faz parte do seu plano. Peça ao seu adulto para adicioná-lo — você pode mandar um recado pela sua página de etapas.",
+        "subscriptionAction": "Voltar às minhas etapas",
+        "gradeTitle": "Falta um passinho de um adulto",
+        "gradeBody": "Um adulto precisa definir sua série antes de começar as lições. Peça para atualizar no app AIVO.",
+        "gradeAction": "Verificar de novo"
       }
     },
     "specialNeeds": {
@@ -930,14 +957,23 @@
         "starCollector": "Colecionador de Estrelas",
         "starCollectorSub": "100 estrelas conquistadas",
         "streak5": "Sequência de 5 Dias",
-        "streak5Sub": "Continue assim!"
+        "streak5Sub": "Continue assim!",
+        "first_lesson": "Primeira lição",
+        "streak_3": "Sequência de 3 dias",
+        "streak_7": "Sequência de 7 dias",
+        "lessons_10": "10 lições",
+        "lessons_25": "25 lições"
       },
       "coach": "Veja quanto você já conquistou! 🎉",
       "locked": "Bloqueado",
       "myBadges": "Minhas insígnias",
       "stages": "Etapas",
       "stars": "Estrelas",
-      "streak": "Sequência de dias"
+      "streak": "Sequência de dias",
+      "earnedOn": "Conquistada em {date}",
+      "emptyTitle": "Ainda sem medalhas",
+      "emptyBody": "Termine uma lição para ganhar sua primeira medalha — o Cloud Coach está torcendo por você!",
+      "emptyCta": "Começar uma lição"
     },
     "surfaces": {
       "correct": "✓ é isso!",
@@ -1699,7 +1735,8 @@
           "parent": "Pai/Mãe",
           "primaryParent": "Responsável principal",
           "title": "Informações da família",
-          "you": "Você"
+          "you": "Você",
+          "caregiverRole": "Cuidador(a)"
         },
         "familyOverview": {
           "active": "Ativo",
@@ -7727,7 +7764,10 @@
       "sentTitle": "Avisamos o seu adulto!",
       "sentBody": "Enviamos um aviso ao seu adulto. Ele pode adicionar este tutor para você. Muito bem por perguntar!",
       "ok": "Está bem",
-      "notNow": "Agora não"
+      "notNow": "Agora não",
+      "errorTitle": "Não foi enviado",
+      "errorBody": "Não conseguimos avisar seu adulto desta vez. Quer tentar de novo?",
+      "retry": "Tentar de novo"
     },
     "capture": {
       "body": "Encaixe a página inteira no quadro e toque em capturar.",
@@ -7814,7 +7854,22 @@
       "takeBreak": "😌 Fazer uma pausa"
     },
     "working": "Trabalhando nisso…",
-    "workOnIt": "Vamos resolver →"
+    "workOnIt": "Vamos resolver →",
+    "noProblems": "Não encontrei exercícios nessa foto. Tente uma foto mais nítida ou digite a pergunta.",
+    "session": {
+      "intro": "Aqui está sua tarefa! Pergunte sobre qualquer exercício — vou ajudar você a entender, não só dar respostas.",
+      "emptyTitle": "Não consegui ler exercícios desta tarefa",
+      "emptyBody": "Vamos tentar de novo com uma foto mais nítida, ou digite a pergunta.",
+      "backToUpload": "Tentar outro envio",
+      "composer": "Pergunte sobre um exercício ou compartilhe sua resposta…",
+      "chatError": "Hmm, não consegui responder essa — vamos enviar de novo.",
+      "finish": "Terminei!",
+      "finishing": "Salvando…",
+      "finishError": "Não conseguimos salvar sua sessão agora — tente de novo.",
+      "doneTitle": "Sessão de tarefa salva!",
+      "doneBody": "Ótimo trabalho hoje — tudo o que você fez aqui foi salvo.",
+      "more": "Ajudar com mais tarefas"
+    }
   },
   "brain": {
     "console": {
@@ -7974,7 +8029,8 @@
       "noPendingInvitations": "Nenhum convite pendente.",
       "accept": "Aceitar",
       "decline": "Recusar",
-      "acceptError": "Não foi possível aceitar este convite. Verifique se você está conectado com o e-mail convidado e se ele está verificado."
+      "acceptError": "Não foi possível aceitar este convite. Verifique se você está conectado com o e-mail convidado e se ele está verificado.",
+      "invitationsLoadError": "Não foi possível carregar seus convites — atualize a página para tentar novamente."
     },
     "accessBody": "{inviter} compartilha o progresso e as mensagens de {learner} com você. A conta e o faturamento permanecem com o responsável.",
     "accessRevokedBody": "{inviter} encerrou seu acesso de cuidador. Entre em contato com essa pessoa se precisar ser convidado novamente.",
@@ -8826,7 +8882,9 @@
       "subtitle": "Mantenha contato com as equipes de apoio dos seus clientes."
     },
     "access": {
-      "acceptError": "Não foi possível aceitar este convite. Verifique se você está conectado com o e-mail convidado e se ele está verificado."
+      "acceptError": "Não foi possível aceitar este convite. Verifique se você está conectado com o e-mail convidado e se ele está verificado.",
+      "invitationsLoadError": "Não foi possível carregar seus convites — atualize a página para tentar novamente.",
+      "noPendingInvitations": "Nenhum convite pendente."
     }
   },
   "trust": {

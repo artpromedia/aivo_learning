@@ -1,6 +1,5 @@
 import { FastifyInstance } from "fastify";
-import { and, desc, eq } from "drizzle-orm";
-import { sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { learnerBadges, learnerMilestones, learnerStreaks, lessonSessions } from "@aivo/db";
 import { authenticateRequest, verifyLearnerAccess } from "../auth.js";
 import { getLearnersByLearnerIdRewardsSchema } from "./schemas.js";
