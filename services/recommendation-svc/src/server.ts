@@ -16,6 +16,12 @@ export interface BuildAppOptions {
   /** Inject a store (tests). Defaults to Postgres when DATABASE_URL is set,
    *  else the in-memory default shared by the route modules. */
   store?: RecommendationStore;
+  /**
+   * Force the in-memory route defaults even when DATABASE_URL is set (tests
+   * that stage state on the shared in-memory store). Mirrors the explicit
+   * `db: null` opt-out in reports-svc / alerts-proxy-svc.
+   */
+  inMemory?: boolean;
 }
 
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
@@ -54,7 +60,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   // records survive restarts and are shared across replicas. The in-memory
   // default (shared by both route modules) is dev/test-only and refused in
   // production.
-  const databaseUrl = process.env.DATABASE_URL;
+  const databaseUrl = options.inMemory ? undefined : process.env.DATABASE_URL;
   if (!options.store && !databaseUrl && process.env.NODE_ENV === "production") {
     throw new Error(
       "recommendation-svc: DATABASE_URL must be set in production. The in-memory " +

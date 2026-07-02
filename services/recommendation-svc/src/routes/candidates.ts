@@ -52,6 +52,13 @@ export function registerCandidateRoutes(app: FastifyInstance, deps: CandidateRou
       // tenant B and notify the wrong guardian.
       const isPlatform = ctx?.actorRole === "platform_admin";
       if (deps.db && !isPlatform) {
+        // learners.id is a uuid column — a malformed id can never match a
+        // learner, and passing it through would make Postgres throw a type
+        // error (a 500 for what is really a not-found).
+        const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+        if (!UUID_RE.test(body.learnerId)) {
+          return reply.code(404).send({ error: "Learner not found" });
+        }
         const [row] = (await (deps.db as any)
           .select({ tenantId: learners.tenantId })
           .from(learners)

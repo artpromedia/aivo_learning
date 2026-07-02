@@ -36,7 +36,9 @@ afterEach(() => {
 
 describe("recommendation lifecycle (persisted store)", () => {
   it("persists generated candidates so they are retrievable + acceptable", async () => {
-    const app = await buildApp({ skipAuth: true });
+    // inMemory: these tests stage state on the shared in-memory store; a
+    // DATABASE_URL in the environment must not switch the app to Postgres.
+    const app = await buildApp({ skipAuth: true, inMemory: true });
     try {
       const gen = await app.inject({
         method: "POST",
@@ -72,7 +74,7 @@ describe("recommendation lifecycle (persisted store)", () => {
   });
 
   it("rejects a non-parent actor on accept", async () => {
-    const app = await buildApp({ skipAuth: true });
+    const app = await buildApp({ skipAuth: true, inMemory: true });
     try {
       const gen = await app.inject({
         method: "POST",
