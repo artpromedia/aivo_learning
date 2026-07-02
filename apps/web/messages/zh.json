@@ -1109,7 +1109,8 @@
       "subtitle": "温馨呈现你的学习者的近况——以及下一步有帮助的行动。",
       "switchLearner": "切换学习者",
       "thisWeek": "本周",
-      "viewFullIep": "查看完整 IEP 报告"
+      "viewFullIep": "查看完整 IEP 报告",
+      "iepUnavailableBody": "IEP 详情暂时无法加载。仪表板的其他部分是最新的——请稍后重试。"
     },
     "learnerProfile": {
       "activeLearning": "正在学习",

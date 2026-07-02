@@ -1054,6 +1054,7 @@
         "careTeam": "Betreuungsteam"
       },
       "viewFullIep": "Vollständigen IEP-Bericht ansehen",
+      "iepUnavailableBody": "IEP-Details sind derzeit nicht verfügbar. Der Rest des Dashboards ist aktuell – versuchen Sie es gleich noch einmal.",
       "switchLearner": "Lernende:n wechseln",
       "manageLearners": "Lernende verwalten",
       "errorTitle": "Wir konnten das Dashboard von {learner} nicht laden",

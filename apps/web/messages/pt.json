@@ -1109,7 +1109,8 @@
       "subtitle": "Um panorama acolhedor de como seu aluno está indo — e o próximo passo útil.",
       "switchLearner": "Trocar de aluno",
       "thisWeek": "Esta semana",
-      "viewFullIep": "Ver relatório completo do IEP"
+      "viewFullIep": "Ver relatório completo do IEP",
+      "iepUnavailableBody": "Os detalhes do IEP não estão disponíveis no momento. O restante do painel está atualizado — tente novamente em instantes."
     },
     "learnerProfile": {
       "activeLearning": "Aprendizado ativo",

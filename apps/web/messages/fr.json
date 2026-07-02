@@ -1109,7 +1109,8 @@
       "subtitle": "Un aperçu chaleureux des progrès de votre apprenant — et la prochaine étape utile.",
       "switchLearner": "Changer d’apprenant",
       "thisWeek": "Cette semaine",
-      "viewFullIep": "Voir le rapport IEP complet"
+      "viewFullIep": "Voir le rapport IEP complet",
+      "iepUnavailableBody": "Les détails IEP ne sont pas disponibles pour le moment. Le reste du tableau de bord est à jour — réessayez dans un instant."
     },
     "learnerProfile": {
       "activeLearning": "Apprentissage actif",

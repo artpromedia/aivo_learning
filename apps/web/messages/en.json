@@ -847,6 +847,7 @@
         "careTeam": "Care team"
       },
       "viewFullIep": "View full IEP report",
+      "iepUnavailableBody": "IEP details aren’t available right now. The rest of the dashboard is up to date — try again in a moment.",
       "switchLearner": "Switch learner",
       "manageLearners": "Manage learners",
       "errorTitle": "We couldn’t load {learner}’s dashboard",

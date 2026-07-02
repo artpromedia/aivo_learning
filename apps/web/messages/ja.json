@@ -1109,7 +1109,8 @@
       "subtitle": "お子さんの様子と、次の役立つステップの温かいスナップショット。",
       "switchLearner": "学習者を切り替え",
       "thisWeek": "今週",
-      "viewFullIep": "IEPレポート全体を表示"
+      "viewFullIep": "IEPレポート全体を表示",
+      "iepUnavailableBody": "IEPの詳細は現在利用できません。ダッシュボードの他の部分は最新です。しばらくしてからもう一度お試しください。"
     },
     "learnerProfile": {
       "activeLearning": "アクティブな学習",

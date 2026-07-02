@@ -95,9 +95,11 @@ function ParentHomeContent({ parentName, learner }: { parentName: string; learne
   const iep = useResult(() => api.getIEPForLearner(id), [id]);
   const feed = useResult(() => api.getActivityFeed(id), [id]);
 
-  const core = [dash, iep];
-  const coreLoading = core.some((r) => r.status === "loading");
-  const coreError = core.some((r) => r.status === "error");
+  // Only the composite dashboard read is page-critical. The IEP read degrades to
+  // a card-level state below — an unavailable IEP must never take down the whole
+  // home (the AIVO-5XX-home failure class).
+  const coreLoading = dash.status === "loading" || iep.status === "loading";
+  const coreError = dash.status === "error";
   const reloadAll = () => {
     dash.reload();
     iep.reload();
@@ -105,7 +107,7 @@ function ParentHomeContent({ parentName, learner }: { parentName: string; learne
   };
 
   if (coreLoading) return <HomeSkeleton />;
-  if (coreError || !dash.data || !iep.data) {
+  if (coreError || !dash.data) {
     return (
       <ErrorState
         title={t("errorTitle", { learner: learner.firstName })}
@@ -127,7 +129,11 @@ function ParentHomeContent({ parentName, learner }: { parentName: string; learne
       <Hero parentName={parentName} learner={learner} engagement={engagement} />
       <GlanceMetrics engagement={engagement} mastery={mastery} />
       <div className="grid gap-4 lg:grid-cols-[1.45fr_1fr]">
-        <IepCard learner={learner} iep={iep.data} mastery={mastery} />
+        {iep.status === "success" && iep.data ? (
+          <IepCard learner={learner} iep={iep.data} mastery={mastery} />
+        ) : (
+          <IepUnavailableCard onRetry={iep.reload} />
+        )}
         <LiveCard
           learner={learner}
           status={feed.status}
@@ -370,6 +376,28 @@ function GlanceMetrics({
 /* ------------------------------ IEP card -------------------------- */
 const GOAL_BAR = ["bg-emerald-500", "bg-sky-500", "bg-violet-500"];
 const GOAL_TEXT = ["text-emerald-500", "text-sky-500", "text-violet-500"];
+
+/** Card-level degraded state when the IEP read fails — the rest of the home stays usable. */
+function IepUnavailableCard({ onRetry }: { onRetry: () => void }) {
+  const t = useTranslations("parent.home");
+  const tc = useTranslations("common");
+  return (
+    <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+      <div className="mb-3.5 flex items-center gap-2.5 font-heading text-base font-bold text-ink">
+        <span className="grid size-[30px] place-items-center rounded-[9px] bg-emerald-50">
+          <ClipboardCheck className="size-[17px] text-emerald-500" aria-hidden />
+        </span>
+        {t("iepReports")}
+      </div>
+      <p className="text-[13px] text-muted">{t("iepUnavailableBody")}</p>
+      <div className="mt-3">
+        <Button variant="secondary" size="sm" onClick={onRetry}>
+          {tc("actions.tryAgain")}
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 function IepCard({ learner, iep, mastery }: { learner: Learner; iep: IEP; mastery: MasteryMap }) {
   const t = useTranslations("parent.home");

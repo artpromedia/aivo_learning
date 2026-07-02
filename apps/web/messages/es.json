@@ -1109,7 +1109,8 @@
       "subtitle": "Un resumen cercano de cómo le va a tu estudiante, y el siguiente paso útil.",
       "switchLearner": "Cambiar de estudiante",
       "thisWeek": "Esta semana",
-      "viewFullIep": "Ver el informe completo del IEP"
+      "viewFullIep": "Ver el informe completo del IEP",
+      "iepUnavailableBody": "Los detalles del IEP no están disponibles en este momento. El resto del panel está actualizado; inténtalo de nuevo en un momento."
     },
     "learnerProfile": {
       "activeLearning": "Aprendizaje activo",

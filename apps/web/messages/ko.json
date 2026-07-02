@@ -1109,7 +1109,8 @@
       "subtitle": "학습자의 상태에 대한 따뜻한 스냅샷 — 그리고 다음에 도움이 될 단계.",
       "switchLearner": "학습자 전환",
       "thisWeek": "이번 주",
-      "viewFullIep": "전체 IEP 보고서 보기"
+      "viewFullIep": "전체 IEP 보고서 보기",
+      "iepUnavailableBody": "IEP 세부 정보를 지금 불러올 수 없습니다. 대시보드의 나머지 부분은 최신 상태입니다. 잠시 후 다시 시도해 주세요."
     },
     "learnerProfile": {
       "activeLearning": "활동 중인 학습",

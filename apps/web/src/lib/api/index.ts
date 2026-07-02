@@ -260,10 +260,13 @@ export const getIEPForLearner = async (id: ID): Promise<Result<IEP>> => {
         headers: { accept: "application/json", ...auth },
       }),
     ]);
-    if (pr.status === 503) {
+    if ([401, 403, 404, 502, 503].includes(pr.status)) {
       // A brand-new learner can exist in the web BFF/PGlite before family-svc has
-      // created IEP/progress rows. Keep the parent dashboard usable with the
-      // same empty learner-specific shape instead of surfacing AIVO-5XX-home.
+      // created IEP/progress/grant rows (403/404), the service can be unconfigured
+      // (503) or unreachable (502), or the forwarded token may not be accepted yet
+      // (401). None of these mean the parent's data is broken — an IEP simply
+      // isn't available yet. Keep the parent dashboard usable with the same empty
+      // learner-specific shape instead of surfacing AIVO-5XX-home.
       return ok<IEP>({ learnerId: id, updatedAt: "", goals: [], accommodations: [], acceptedAccommodations: [] });
     }
     if (!pr.ok) return { status: "error", error: { code: `SVC_${pr.status}`, message: "family IEP request failed", ref: `AIVO-SVC-${pr.status}` } };
@@ -319,8 +322,13 @@ export const getLearnerDashboard = async (id: ID) => {
   );
   // New learner records are created by the web BFF first. If family-svc is not
   // configured/reachable for dashboard aggregates yet, render an empty dashboard
-  // rather than blocking the entire parent home with AIVO-5XX-home.
-  if (res.status === "error" && res.error && ["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE"].includes(res.error.code)) return ok<LearnerDashboard>(empty);
+  // rather than blocking the entire parent home with AIVO-5XX-home. The same
+  // applies when family-svc doesn't know the learner (or the guardian grant)
+  // yet: its ownership check answers 401/403/404 for a perfectly valid,
+  // web-provisioned learner. That is a setup state — not an outage — so it must
+  // never crash the dashboard. Real family-svc failures (5xx) still surface.
+  const DEGRADE_TO_EMPTY = ["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE", "SVC_401", "SVC_403", "SVC_404"];
+  if (res.status === "error" && res.error && DEGRADE_TO_EMPTY.includes(res.error.code)) return ok<LearnerDashboard>(empty);
   return res;
 };
 
