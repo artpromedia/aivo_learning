@@ -11,6 +11,7 @@ import { startSsoForEmail as startSso } from "./sso";
 import { Input, Label } from "@/components/primitives/Input";
 import { PasswordInput } from "./PasswordInput";
 import { AuthSubmitButton } from "./AuthSubmitButton";
+import { MfaChallenge } from "./MfaChallenge";
 
 /**
  * District / school staff sign-in form.
@@ -27,11 +28,28 @@ export function DistrictSigninForm() {
   const [email, setEmail] = React.useState("");
   const [ssoError, setSsoError] = React.useState<string | null>(null);
 
+  // District/school staff are MFA-forced roles on identity-svc, so this form
+  // is the MOST likely to receive an `mfaPending` challenge back from the
+  // action. Same challenge step as the family sign-in; no session until
+  // verify-mfa succeeds.
+  const [challenge, signInAction] = React.useActionState(signInWithRole, undefined);
+  const [dismissedToken, setDismissedToken] = React.useState<string | null>(null);
+
   const onSso = async () => {
     setSsoError(null);
     const res = await startSso(email.trim());
     if (!res.ok) setSsoError(res.message);
   };
+
+  if (challenge?.mfaPending && challenge.mfaToken !== dismissedToken) {
+    return (
+      <MfaChallenge
+        mfaToken={challenge.mfaToken}
+        mfaMethod={challenge.mfaMethod}
+        onBack={() => setDismissedToken(challenge.mfaToken)}
+      />
+    );
+  }
 
   return (
     <>
@@ -44,7 +62,7 @@ export function DistrictSigninForm() {
       <h1 className="text-center font-heading text-2xl font-bold text-ink">{t("district.title")}</h1>
       <p className="mb-6 mt-1.5 text-center text-[15px] text-muted">{t("district.subtitle")}</p>
 
-      <form action={signInWithRole}>
+      <form action={signInAction}>
         <input type="hidden" name="role" value="district_admin" />
         <Label htmlFor="district-email">{t("signin.email")}</Label>
         <Input

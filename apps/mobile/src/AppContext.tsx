@@ -1,6 +1,6 @@
 import * as React from "react";
 import type { Role } from "@mobile/shared";
-import { signIn as authSignIn, pinLogin as authPinLogin, signOut as authSignOut, restoreSession, setActiveRole as authSetActiveRole, currentActiveRole, acceptInviteWithPassword as authAcceptInvite, type AuthUser, type SignInResult, type AcceptInviteResult } from "@mobile/auth";
+import { signIn as authSignIn, verifyMfa as authVerifyMfa, pinLogin as authPinLogin, signOut as authSignOut, restoreSession, setActiveRole as authSetActiveRole, currentActiveRole, acceptInviteWithPassword as authAcceptInvite, type AuthUser, type SignInResult, type AcceptInviteResult } from "@mobile/auth";
 import { resetPushRegistration } from "@mobile/push";
 
 export type Scenario = "populated" | "empty" | "error";
@@ -13,8 +13,12 @@ interface AppState {
   authRole: Role | null;
   /** Real authenticated user (id / role / tenant) after a password sign-in; null for demo logins. */
   currentUser: AuthUser | null;
-  /** Real sign-in (adult email/password). Resolves the Result so the screen can surface errors. */
+  /** Real sign-in (adult email/password). Resolves the Result so the screen can surface errors
+   *  — including `mfaPending`, which the Login screen turns into the code-entry step. */
   signIn: (email: string, password: string) => Promise<SignInResult>;
+  /** Step 2 of an MFA sign-in: verify the code for the pending challenge. Establishes the
+   *  session (identical to signIn success) ONLY when identity-svc accepts the code. */
+  verifyMfa: (mfaToken: string, code: string) => Promise<SignInResult>;
   /** Demo/dev role entry (SSO, invite preview) — no real session or token. */
   login: (r: Role) => void;
   /** Learner entry (demo fallback): sets the chosen learner's id as currentUser (role=learner). */
@@ -70,6 +74,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return res;
   }, []);
 
+  // Completes a pending MFA challenge. Only a verified code flips the app into
+  // the signed-in state — a wrong/locked/expired result changes nothing here.
+  const verifyMfa = React.useCallback(async (mfaToken: string, code: string) => {
+    const res = await authVerifyMfa(mfaToken, code);
+    if (res.ok) { setCurrentUser(res.user); setAuthRole(res.user.role); setScreen("home"); }
+    return res;
+  }, []);
+
   const login = React.useCallback((r: Role) => { setCurrentUser(null); setAuthRole(r); setScreen("home"); }, []);
   const loginLearner = React.useCallback((learnerId: string) => {
     setCurrentUser({ userId: learnerId, role: "learner" });
@@ -116,8 +128,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [authRole, availableRoles]);
 
   const value = React.useMemo<AppState>(
-    () => ({ authRole, currentUser, signIn, login, loginLearner, signInLearner, logout, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, detail, setDetail, pendingInviteToken, setPendingInviteToken, acceptPasswordInvite, stageTutor, setStageTutor, scenario, setScenario }),
-    [authRole, currentUser, signIn, login, loginLearner, signInLearner, logout, availableRoles, switchRole, screen, detail, pendingInviteToken, acceptPasswordInvite, stageTutor, scenario],
+    () => ({ authRole, currentUser, signIn, verifyMfa, login, loginLearner, signInLearner, logout, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, detail, setDetail, pendingInviteToken, setPendingInviteToken, acceptPasswordInvite, stageTutor, setStageTutor, scenario, setScenario }),
+    [authRole, currentUser, signIn, verifyMfa, login, loginLearner, signInLearner, logout, availableRoles, switchRole, screen, detail, pendingInviteToken, acceptPasswordInvite, stageTutor, scenario],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

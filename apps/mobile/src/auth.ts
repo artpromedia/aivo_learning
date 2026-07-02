@@ -11,6 +11,17 @@ import { apiUrl, setAuthHeaderProvider, type AuthHeaders } from "@/lib/api/wire/
 import type { Role } from "@mobile/shared";
 import { availableRolesFromToken } from "@mobile/jwt";
 
+/**
+ * identity-svc roles are UPPERCASE; the app's Role union is lowercase (same
+ * convention acceptInviteWithPassword uses). Sponsor-org admins (NGO /
+ * foundation) act as district admins, mirroring the web's mapIdentityRole.
+ */
+function roleFromIdentity(raw: string): Role {
+  const upper = (raw || "").toUpperCase();
+  if (upper === "NONPROFIT_ADMIN" || upper === "FOUNDATION_ADMIN") return "district_admin";
+  return upper.toLowerCase() as Role;
+}
+
 const TOKEN_KEY = "aivo.accessToken";
 const USER_KEY = "aivo.user";
 const ACTIVE_ROLE_KEY = "aivo.activeRole";
@@ -90,9 +101,18 @@ export async function restoreSession(): Promise<AuthUser | null> {
   }
 }
 
+/** Which second factor an MFA challenge was issued for. Mirrors identity-svc. */
+export type MfaMethod = "email" | "totp" | "webauthn";
+
 export type SignInResult =
   | { ok: true; user: AuthUser }
-  | { ok: false; status: number; message: string };
+  /**
+   * Correct password, second factor outstanding — NO token was issued yet.
+   * The screen must collect a code and call `verifyMfa(mfaToken, code)`;
+   * `message` is a fallback for callers that don't render the challenge.
+   */
+  | { ok: false; mfaPending: true; mfaToken: string; mfaMethod: MfaMethod; status: number; message: string }
+  | { ok: false; mfaPending?: false; status: number; message: string };
 
 /** Exchange email/password for an access token (POST /api/auth/token) and persist the session. */
 export async function signIn(email: string, password: string): Promise<SignInResult> {
@@ -107,8 +127,26 @@ export async function signIn(email: string, password: string): Promise<SignInRes
     return { ok: false, status: 0, message: "Network error — check your connection and the API URL." };
   }
   const body = (await res.json().catch(() => null)) as
-    | { status?: string; data?: { userId: string; role: Role; tenantId?: string; accessToken: string }; error?: { message?: string } }
+    | {
+        status?: string;
+        data?: { userId: string; role: Role; tenantId?: string; accessToken: string };
+        mfa?: { mfaToken?: string; mfaMethod?: string };
+        error?: { message?: string };
+      }
     | null;
+  if (body?.status === "mfa_required" && typeof body.mfa?.mfaToken === "string" && body.mfa.mfaToken) {
+    // The account needs a second factor; the BFF held back the access token.
+    const method: MfaMethod =
+      body.mfa.mfaMethod === "totp" || body.mfa.mfaMethod === "webauthn" ? body.mfa.mfaMethod : "email";
+    return {
+      ok: false,
+      mfaPending: true,
+      mfaToken: body.mfa.mfaToken,
+      mfaMethod: method,
+      status: res.status,
+      message: "Additional verification is required to sign in.",
+    };
+  }
   if (!res.ok || !body || body.status !== "success" || !body.data) {
     const message =
       res.status === 503
@@ -159,6 +197,101 @@ async function fetchProfileName(): Promise<{ name?: string; firstName?: string }
   } catch {
     return null;
   }
+}
+
+/**
+ * Complete an MFA challenge (identity-svc POST /api/auth/verify-mfa via the
+ * BFF passthrough — same unauthenticated transport as pin-login/accept-invite).
+ * Success yields the REAL access token, which we persist exactly like signIn;
+ * until then no token exists on the device (fail closed).
+ */
+export async function verifyMfa(mfaToken: string, code: string): Promise<SignInResult> {
+  let res: Response;
+  try {
+    res = await fetch(apiUrl("/api/bff/identity/api/auth/verify-mfa"), {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ mfaToken, code }),
+    });
+  } catch {
+    return { ok: false, status: 0, message: "Network error — check your connection." };
+  }
+  const body = (await res.json().catch(() => null)) as
+    | {
+        user?: { id: string; email?: string; name?: string; role: string; tenantId?: string };
+        accessToken?: string;
+        error?: string;
+        retryAfterSeconds?: number;
+        attemptsRemaining?: number;
+      }
+    | null;
+  if (!res.ok || !body?.accessToken || !body.user) {
+    const message =
+      res.status === 400
+        ? typeof body?.attemptsRemaining === "number"
+          ? `That code didn't work. ${body.attemptsRemaining} ${body.attemptsRemaining === 1 ? "attempt" : "attempts"} left before a temporary lock.`
+          : body?.error ?? "That code didn't work — check it and try again."
+        : res.status === 401
+          ? "This sign-in attempt expired. Please sign in again."
+          : res.status === 429
+            ? typeof body?.retryAfterSeconds === "number"
+              ? `Too many attempts. Try again in ${Math.max(1, Math.ceil(body.retryAfterSeconds / 60))} min.`
+              : "Too many attempts. Your account is temporarily locked — try again later."
+            : body?.error ?? "Couldn't verify the code — try again.";
+    return { ok: false, status: res.status, message };
+  }
+  accessToken = body.accessToken;
+  const available = decodeAvailableRoles(body.accessToken);
+  const role = roleFromIdentity(body.user.role);
+  activeRole = role;
+  const user: AuthUser = {
+    userId: body.user.id,
+    role,
+    tenantId: body.user.tenantId,
+    name: body.user.name,
+    firstName: body.user.name ? body.user.name.trim().split(/\s+/)[0] : undefined,
+    availableRoles: available.length > 0 ? available : [role],
+  };
+  try {
+    await Promise.all([
+      SecureStore.setItemAsync(TOKEN_KEY, accessToken),
+      SecureStore.setItemAsync(USER_KEY, JSON.stringify(user)),
+      SecureStore.setItemAsync(ACTIVE_ROLE_KEY, role),
+    ]);
+  } catch {
+    /* keep the token in memory for this session even if the secure-storage write fails */
+  }
+  return { ok: true, user };
+}
+
+/**
+ * Resend the emailed login OTP for an open challenge (identity-svc
+ * POST /api/auth/mfa/resend via the BFF). Email-method challenges only —
+ * the service refuses TOTP/WebAuthn resends (downgrade protection), and the
+ * screen hides the button for those methods.
+ */
+export async function resendMfa(mfaToken: string): Promise<{ ok: true } | { ok: false; message: string }> {
+  let res: Response;
+  try {
+    res = await fetch(apiUrl("/api/bff/identity/api/auth/mfa/resend"), {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ mfaToken }),
+    });
+  } catch {
+    return { ok: false, message: "Network error — check your connection." };
+  }
+  const body = (await res.json().catch(() => null)) as { success?: boolean; error?: string } | null;
+  if (!res.ok || !body?.success) {
+    const message =
+      res.status === 429
+        ? "You've reached the resend limit. Please sign in again."
+        : res.status === 401
+          ? "This sign-in attempt expired. Please sign in again."
+          : body?.error ?? "Couldn't send a new code — try again.";
+    return { ok: false, message };
+  }
+  return { ok: true };
 }
 
 /** Learner PIN sign-in: verify the kid's PIN (identity-svc /api/auth/pin-login via the BFF) and

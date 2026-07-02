@@ -49,10 +49,33 @@ export interface IdentityLoginOk {
 }
 export interface IdentityLoginErr {
   ok: false;
+  /** Discriminator vs. IdentityLoginMfaPending — plain failures never carry a challenge. */
+  mfaPending?: false;
   status: number;
   error: string;
 }
-export type IdentityLoginResult = IdentityLoginOk | IdentityLoginErr;
+/**
+ * The account requires a second factor. NOT an error and NOT a session: the
+ * caller must complete `verifyMfa` with this challenge token before any
+ * session may be written (fail closed — no accessToken exists yet).
+ */
+export interface IdentityLoginMfaPending {
+  ok: false;
+  mfaPending: true;
+  /** Short-lived (15m) challenge JWT minted by identity-svc; pass to verifyMfa / resendMfaCode. */
+  mfaToken: string;
+  /** Which factor the challenge was issued for ("email" OTP is resendable; "totp"/"webauthn" are not). */
+  mfaMethod: IdentityMfaMethod;
+}
+export type IdentityLoginResult = IdentityLoginOk | IdentityLoginMfaPending | IdentityLoginErr;
+
+/** Mirrors identity-svc services/mfa-initiate.ts MfaMethod. */
+export type IdentityMfaMethod = "email" | "totp" | "webauthn";
+
+/** identity-svc always names one of the three factors; default the (never-observed) absent case to email, the baseline factor. */
+function normalizeMfaMethod(raw: unknown): IdentityMfaMethod {
+  return raw === "totp" || raw === "webauthn" ? raw : "email";
+}
 
 /**
  * Which identity surface to hit.
@@ -92,13 +115,31 @@ export async function loginWithIdentity(
     return { ok: false, status: 502, error: "identity-svc unreachable" };
   }
   const body = (await res.json().catch(() => null)) as
-    | { user?: { id: string; role: string; tenantId: string }; accessToken?: string; error?: string; mfaPending?: boolean }
+    | {
+        user?: { id: string; role: string; tenantId: string };
+        accessToken?: string;
+        error?: string;
+        mfaPending?: boolean;
+        mfaToken?: string;
+        mfaMethod?: string;
+      }
     | null;
   if (!res.ok || !body) {
     return { ok: false, status: res.status, error: body?.error ?? "Login failed" };
   }
   if (body.mfaPending) {
-    return { ok: false, status: 401, error: "MFA required — not yet wired in the web client" };
+    // Credentials were correct but a second factor stands between us and a
+    // session. Surface the challenge instead of a dead error; a malformed
+    // challenge (no token) still fails closed.
+    if (typeof body.mfaToken !== "string" || !body.mfaToken) {
+      return { ok: false, status: 502, error: "identity-svc returned an unexpected response" };
+    }
+    return {
+      ok: false,
+      mfaPending: true,
+      mfaToken: body.mfaToken,
+      mfaMethod: normalizeMfaMethod(body.mfaMethod),
+    };
   }
   if (!body.user || !body.accessToken) {
     return { ok: false, status: 502, error: "identity-svc returned an unexpected response" };
@@ -111,6 +152,140 @@ export async function loginWithIdentity(
     tenantId: body.user.tenantId,
     accessToken: body.accessToken,
     ...(permissions && permissions.length > 0 ? { permissions } : {}),
+  };
+}
+
+// ── MFA challenge completion (login step 2) ─────────────────────────────────
+
+export interface IdentityMfaVerifyOk {
+  ok: true;
+  userId: string;
+  role: Role;
+  tenantId: string;
+  accessToken: string;
+  /** From the verify-mfa response's `user` object (the login body itself doesn't carry these). */
+  email?: string;
+  name?: string;
+  /** Same claim extraction as loginWithIdentity (ADMIN-RBAC-002). */
+  permissions?: readonly string[];
+  /** True when the challenge was satisfied with a recovery code (the UI may want to warn). */
+  usedRecoveryCode?: boolean;
+}
+export interface IdentityMfaVerifyErr {
+  ok: false;
+  status: number;
+  error: string;
+  /** 429 lockout — seconds until the lock lifts, when identity-svc provides it. */
+  retryAfterSeconds?: number;
+  /** 400 wrong code — attempts left before lockout, when identity-svc provides it. */
+  attemptsRemaining?: number;
+}
+export type IdentityMfaVerifyResult = IdentityMfaVerifyOk | IdentityMfaVerifyErr;
+
+/**
+ * Complete an MFA challenge: POST /api/auth/verify-mfa with the challenge
+ * token from `loginWithIdentity` plus the user's code (6-digit email OTP,
+ * 6-digit TOTP, or a recovery code — identity-svc dispatches on shape/method).
+ * Success maps EXACTLY like login (role mapping + token permission claims) so
+ * the caller can write the same session it would after a non-MFA login.
+ *
+ * Error statuses from identity-svc:
+ *  - 400 wrong/expired code (may carry `attemptsRemaining`)
+ *  - 401 challenge token expired/invalid → restart login
+ *  - 429 locked out (may carry `retryAfterSeconds`)
+ */
+export async function verifyMfa(
+  baseUrl: string,
+  mfaToken: string,
+  code: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<IdentityMfaVerifyResult> {
+  let res: Response;
+  try {
+    res = await fetchImpl(`${baseUrl.replace(/\/+$/, "")}/api/auth/verify-mfa`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ mfaToken, code }),
+    });
+  } catch {
+    return { ok: false, status: 502, error: "identity-svc unreachable" };
+  }
+  const body = (await res.json().catch(() => null)) as
+    | {
+        user?: { id: string; email?: string; name?: string; role: string; tenantId: string };
+        accessToken?: string;
+        usedRecoveryCode?: boolean;
+        error?: string;
+        retryAfterSeconds?: number;
+        attemptsRemaining?: number;
+      }
+    | null;
+  if (!res.ok || !body) {
+    return {
+      ok: false,
+      status: res.status,
+      error: body?.error ?? "Verification failed",
+      ...(typeof body?.retryAfterSeconds === "number"
+        ? { retryAfterSeconds: body.retryAfterSeconds }
+        : {}),
+      ...(typeof body?.attemptsRemaining === "number"
+        ? { attemptsRemaining: body.attemptsRemaining }
+        : {}),
+    };
+  }
+  if (!body.user || !body.accessToken) {
+    return { ok: false, status: 502, error: "identity-svc returned an unexpected response" };
+  }
+  const permissions = extractTokenPermissions(body.accessToken);
+  return {
+    ok: true,
+    userId: body.user.id,
+    role: mapIdentityRole(body.user.role),
+    tenantId: body.user.tenantId,
+    accessToken: body.accessToken,
+    ...(body.user.email ? { email: body.user.email } : {}),
+    ...(body.user.name ? { name: body.user.name } : {}),
+    ...(permissions && permissions.length > 0 ? { permissions } : {}),
+    ...(body.usedRecoveryCode ? { usedRecoveryCode: true } : {}),
+  };
+}
+
+export type IdentityMfaResendResult =
+  | { ok: true; resendsRemaining?: number }
+  | { ok: false; status: number; error: string };
+
+/**
+ * Ask identity-svc to email a fresh login OTP for an open challenge
+ * (POST /api/auth/mfa/resend). Only valid for email-method challenges —
+ * the service refuses TOTP/WebAuthn resends (downgrade protection) with a
+ * 400, caps resends at 3 (429), and returns 401 when the challenge expired.
+ */
+export async function resendMfaCode(
+  baseUrl: string,
+  mfaToken: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<IdentityMfaResendResult> {
+  let res: Response;
+  try {
+    res = await fetchImpl(`${baseUrl.replace(/\/+$/, "")}/api/auth/mfa/resend`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ mfaToken }),
+    });
+  } catch {
+    return { ok: false, status: 502, error: "identity-svc unreachable" };
+  }
+  const body = (await res.json().catch(() => null)) as
+    | { success?: boolean; resendsRemaining?: number; error?: string }
+    | null;
+  if (!res.ok || !body?.success) {
+    return { ok: false, status: res.status, error: body?.error ?? "Could not resend the code" };
+  }
+  return {
+    ok: true,
+    ...(typeof body.resendsRemaining === "number"
+      ? { resendsRemaining: body.resendsRemaining }
+      : {}),
   };
 }
 

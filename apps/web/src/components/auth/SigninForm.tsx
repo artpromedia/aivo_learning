@@ -14,6 +14,7 @@ import { Input, Label } from "@/components/primitives/Input";
 import { cn } from "@/lib/cn";
 import { PasswordInput } from "./PasswordInput";
 import { AuthSubmitButton } from "./AuthSubmitButton";
+import { MfaChallenge } from "./MfaChallenge";
 
 type AdultRole = "parent" | "caregiver" | "teacher" | "therapist";
 const ROLES: { id: AdultRole; icon: LucideIcon }[] = [
@@ -31,12 +32,30 @@ export function SigninForm({ returnTo }: { returnTo?: string }) {
   const [email, setEmail] = React.useState("");
   const [ssoError, setSsoError] = React.useState<string | null>(null);
 
+  // MFA challenge step: `signInWithRole` RETURNS the challenge (instead of
+  // redirecting) when the account needs a second factor — no session exists
+  // yet. "Back to sign in" marks the current challenge token dismissed (the
+  // action state itself can't be reset), which restores the credentials form.
+  const [challenge, signInAction] = React.useActionState(signInWithRole, undefined);
+  const [dismissedToken, setDismissedToken] = React.useState<string | null>(null);
+
   const onSso = async () => {
     // startSso → POST "/api/auth/discover" → window.location to /api/sso/saml/:tenant/login
     setSsoError(null);
     const res = await startSso(email.trim(), returnTo);
     if (!res.ok) setSsoError(res.message);
   };
+
+  if (challenge?.mfaPending && challenge.mfaToken !== dismissedToken) {
+    return (
+      <MfaChallenge
+        mfaToken={challenge.mfaToken}
+        mfaMethod={challenge.mfaMethod}
+        returnTo={returnTo}
+        onBack={() => setDismissedToken(challenge.mfaToken)}
+      />
+    );
+  }
 
   return (
     <>
@@ -53,7 +72,7 @@ export function SigninForm({ returnTo }: { returnTo?: string }) {
         </p>
       )}
 
-      <form action={signInWithRole} className="mt-5">
+      <form action={signInAction} className="mt-5">
         <input type="hidden" name="role" value={role} />
         {returnTo ? <input type="hidden" name="returnTo" value={returnTo} /> : null}
 

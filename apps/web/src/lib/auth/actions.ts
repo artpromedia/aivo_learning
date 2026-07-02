@@ -6,7 +6,14 @@ import { eq } from "drizzle-orm";
 import type { Role } from "@/lib/contracts/types";
 import { roleHome } from "./roles";
 import { SESSION_COOKIE, getSession, writeSession } from "./session";
-import { loginWithIdentity, acceptIdentityInvite, type LoginSurface } from "./identity";
+import {
+  loginWithIdentity,
+  verifyMfa,
+  resendMfaCode,
+  acceptIdentityInvite,
+  type LoginSurface,
+  type IdentityMfaMethod,
+} from "./identity";
 import { getDb } from "@/server/db/client";
 import { learners } from "@/server/db/schema";
 import { normalizePin, verifyPin } from "@/server/core/learner-pin";
@@ -57,18 +64,41 @@ async function setSession(userId: string, role: Role, extra?: { tenantId?: strin
  * so a crafted invite/deep link can't turn the login redirect into an
  * open-redirect to an external origin.
  */
+function safeReturnToRaw(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return null;
+  return trimmed;
+}
 function safeReturnTo(formData: FormData): string | null {
-  const raw = String(formData.get("returnTo") ?? "").trim();
-  if (!raw.startsWith("/") || raw.startsWith("//")) return null;
-  return raw;
+  return safeReturnToRaw(String(formData.get("returnTo") ?? ""));
+}
+
+/**
+ * Challenge state handed back to the sign-in form when the account requires a
+ * second factor. Carries ONLY what the code-entry step needs — never the
+ * password, and never anything a session could be minted from (the mfaToken is
+ * a purpose:"mfa" JWT identity-svc refuses everywhere except verify/resend).
+ */
+export interface SignInMfaChallenge {
+  mfaPending: true;
+  mfaToken: string;
+  mfaMethod: IdentityMfaMethod;
 }
 
 /**
  * Email/password sign-in via identity-svc. Requires both an email and a password from the form;
  * `role` is only used to pick where to land after login (the real role comes from identity-svc).
  * IDENTITY_SVC_URL must be configured — there is no demo fallback in production.
+ *
+ * useActionState-shaped: plain failures redirect back with an error code
+ * (unchanged behaviour), success redirects onward, and an MFA-pending login
+ * RETURNS the challenge so the form can swap to the code-entry step. No
+ * session is written until `verifyMfaAction` completes the challenge.
  */
-export async function signInWithRole(formData: FormData) {
+export async function signInWithRole(
+  _prev: SignInMfaChallenge | undefined,
+  formData: FormData,
+): Promise<SignInMfaChallenge | undefined> {
   const requested = String(formData.get("role") ?? "") as Role;
   const fallbackRole: Role = VALID_ROLES.has(requested) ? requested : "parent";
   const email = String(formData.get("email") ?? "").trim();
@@ -92,6 +122,11 @@ export async function signInWithRole(formData: FormData) {
     loginSurfaceForRole(fallbackRole),
   );
   if (!result.ok) {
+    if (result.mfaPending) {
+      // Correct password, second factor outstanding. Hand the challenge to the
+      // form — deliberately NOT writing any session cookie here (fail closed).
+      return { mfaPending: true, mfaToken: result.mfaToken, mfaMethod: result.mfaMethod };
+    }
     redirect(`/signin?error=login_failed&role=${encodeURIComponent(fallbackRole)}`);
   }
   await writeSession({
@@ -107,6 +142,105 @@ export async function signInWithRole(formData: FormData) {
       : {}),
   });
   redirect(returnTo ?? roleHome(result.role));
+}
+
+/** Machine-readable verify failure; the client maps codes to localized copy. */
+export interface VerifyMfaFailure {
+  ok: false;
+  code: "invalid_code" | "locked" | "expired" | "unavailable";
+  /** Present on `invalid_code` when identity-svc reports attempts left before lockout. */
+  attemptsRemaining?: number;
+  /** Present on `locked` when identity-svc reports how long the lock lasts. */
+  retryAfterSeconds?: number;
+}
+
+/**
+ * Step 2 of an MFA login: exchange challenge token + code for a real session.
+ * On success this writes the SAME session fields as the normal login path
+ * (userId/role/tenantId/accessToken/email/permissions) and redirects to
+ * `returnTo` (re-validated — it round-tripped through the client) or the role
+ * home. On failure it returns a code for the form to render; no session is
+ * ever written on any non-ok outcome (fail closed).
+ */
+export async function verifyMfaAction(
+  mfaToken: string,
+  code: string,
+  returnTo?: string | null,
+): Promise<VerifyMfaFailure> {
+  const token = typeof mfaToken === "string" ? mfaToken.trim() : "";
+  const submitted = typeof code === "string" ? code.trim() : "";
+  if (!token) return { ok: false, code: "expired" };
+  // 6-digit OTP/TOTP or a recovery code (identity-svc accepts 4..32 chars).
+  if (submitted.length < 4 || submitted.length > 32) return { ok: false, code: "invalid_code" };
+
+  const baseUrl = process.env.IDENTITY_SVC_URL;
+  if (!baseUrl) return { ok: false, code: "unavailable" };
+
+  const result = await verifyMfa(baseUrl, token, submitted);
+  if (!result.ok) {
+    if (result.status === 429) {
+      return {
+        ok: false,
+        code: "locked",
+        ...(typeof result.retryAfterSeconds === "number"
+          ? { retryAfterSeconds: result.retryAfterSeconds }
+          : {}),
+      };
+    }
+    if (result.status === 401) return { ok: false, code: "expired" };
+    if (result.status === 400) {
+      return {
+        ok: false,
+        code: "invalid_code",
+        ...(typeof result.attemptsRemaining === "number"
+          ? { attemptsRemaining: result.attemptsRemaining }
+          : {}),
+      };
+    }
+    return { ok: false, code: "unavailable" };
+  }
+
+  await writeSession({
+    userId: result.userId,
+    role: result.role,
+    tenantId: result.tenantId,
+    accessToken: result.accessToken,
+    ...(result.email ? { email: result.email } : {}),
+    ...(result.permissions && result.permissions.length > 0
+      ? { permissions: result.permissions }
+      : {}),
+  });
+  redirect(safeReturnToRaw(returnTo ?? "") ?? roleHome(result.role));
+}
+
+export type ResendMfaActionResult =
+  | { ok: true; resendsRemaining?: number }
+  | { ok: false; code: "expired" | "resend_limit" | "not_resendable" | "unavailable" };
+
+/**
+ * Ask identity-svc to email a fresh login OTP for an open email-method
+ * challenge. Never applicable to TOTP/WebAuthn (the service refuses those —
+ * downgrade protection — and the form hides the button for them anyway).
+ */
+export async function resendMfaAction(mfaToken: string): Promise<ResendMfaActionResult> {
+  const token = typeof mfaToken === "string" ? mfaToken.trim() : "";
+  if (!token) return { ok: false, code: "expired" };
+  const baseUrl = process.env.IDENTITY_SVC_URL;
+  if (!baseUrl) return { ok: false, code: "unavailable" };
+
+  const result = await resendMfaCode(baseUrl, token);
+  if (result.ok) {
+    return {
+      ok: true,
+      ...(typeof result.resendsRemaining === "number"
+        ? { resendsRemaining: result.resendsRemaining }
+        : {}),
+    };
+  }
+  if (result.status === 401) return { ok: false, code: "expired" };
+  if (result.status === 429) return { ok: false, code: "resend_limit" };
+  if (result.status === 400) return { ok: false, code: "not_resendable" };
+  return { ok: false, code: "unavailable" };
 }
 
 /**

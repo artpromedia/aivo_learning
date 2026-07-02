@@ -7,7 +7,7 @@ import { api } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { Icon } from "@mobile/icons";
-import { previewInvite, type InvitePreview } from "@mobile/auth";
+import { previewInvite, resendMfa, type InvitePreview, type MfaMethod } from "@mobile/auth";
 import { Onboarding } from "@mobile/screens/Onboarding";
 import { PinGate } from "@mobile/screens/PinGate";
 import { AcceptInvite } from "@mobile/screens/AcceptInvite";
@@ -33,7 +33,7 @@ const kidColor = (name: string) => KID_PALETTE[(name.charCodeAt(0) || 0) % KID_P
  * from Auth.dc.html.
  */
 export function Login() {
-  const { login, signInLearner, signIn, currentUser, setDetail, setScreen, pendingInviteToken, setPendingInviteToken } = useApp();
+  const { login, signInLearner, signIn, verifyMfa, currentUser, setDetail, setScreen, pendingInviteToken, setPendingInviteToken } = useApp();
   const [mode, setMode] = React.useState<"adult" | "learner">("adult");
   const [role, setRole] = React.useState<Role>("parent");
   const [view, setView] = React.useState<"signin" | "onboarding" | "pin" | "invite" | "welcome" | "mfa" | "forgot" | "reset" | "signup">("signin");
@@ -71,16 +71,41 @@ export function Login() {
     if (!r.ok) setPinError(r.message);
   }, [selectedLearner, parentId, signInLearner]);
 
+  // Pending MFA challenge from a correct-password sign-in: identity-svc holds
+  // back the access token until the code below is verified (fail closed).
+  const [mfa, setMfa] = React.useState<{ token: string; method: MfaMethod } | null>(null);
+
   // Real sign-in: POST email/password → token. The server decides the role (the picker above is
   // only a cosmetic label + the SSO-demo fallback). On success the context flips authRole and this
-  // screen unmounts.
+  // screen unmounts. An `mfaPending` result swaps to the code-entry step instead.
   const onSignIn = React.useCallback(async () => {
     if (submitting) return;
     setError(null);
     setSubmitting(true);
     const res = await signIn(email.trim(), password);
-    if (!res.ok) { setError(res.message); setSubmitting(false); }
+    if (!res.ok) {
+      if (res.mfaPending) {
+        setMfa({ token: res.mfaToken, method: res.mfaMethod });
+        setView("mfa");
+      } else {
+        setError(res.message);
+      }
+      setSubmitting(false);
+    }
   }, [email, password, submitting, signIn]);
+
+  // Step 2: verify the code for the pending challenge. Success flips the app
+  // context (this screen unmounts); any failure surfaces its honest message.
+  const onVerifyMfa = React.useCallback(async (code: string): Promise<string | null> => {
+    if (!mfa) return "This sign-in attempt expired. Please sign in again.";
+    const res = await verifyMfa(mfa.token, code);
+    return res.ok ? null : res.message;
+  }, [mfa, verifyMfa]);
+  const onResendMfa = React.useCallback(async (): Promise<string | null> => {
+    if (!mfa) return "This sign-in attempt expired. Please sign in again.";
+    const res = await resendMfa(mfa.token);
+    return res.ok ? null : res.message;
+  }, [mfa]);
 
   // School / district SSO: discover the user's IdP from their email-domain via
   // identity-svc and hand the OS browser the SAML/OIDC initiate URL. No local
@@ -97,7 +122,17 @@ export function Login() {
   if (view === "pin" && selectedLearner) return <PinGate name={selectedLearner.firstName} bg={kidColor(selectedLearner.firstName)} onUnlock={onPin} error={pinError ?? undefined} onExit={() => { setSelectedLearner(null); setPinError(null); setView("signin"); }} />;
   if (view === "welcome" && pendingInviteToken) return <WelcomeAccept token={pendingInviteToken} invite={invitePreview} onBack={() => { setPendingInviteToken(null); setView("signin"); }} />;
   if (view === "invite") return <AcceptInvite onAccept={(r, learner) => { login(r); setDetail({ kind: "learner", id: learner.id, title: learner.name }); setScreen("assessment"); }} onCancel={() => setView("signin")} />;
-  if (view === "mfa") return <MfaVerify onVerify={() => login(role)} onBack={() => setView("signin")} />;
+  if (view === "mfa" && mfa) {
+    return (
+      <MfaVerify
+        method={mfa.method}
+        onVerify={onVerifyMfa}
+        // Resend only exists for emailed codes; authenticator/passkey factors have nothing to resend.
+        onResend={mfa.method === "email" ? onResendMfa : undefined}
+        onBack={() => { setMfa(null); setView("signin"); }}
+      />
+    );
+  }
   if (view === "forgot") return <ForgotPassword onNext={() => setView("reset")} onBack={() => setView("signin")} />;
   if (view === "reset") return <ResetPassword onDone={() => setView("signin")} onBack={() => setView("signin")} />;
   if (view === "signup") return <Signup onNext={() => setView("onboarding")} onBack={() => setView("signin")} />;

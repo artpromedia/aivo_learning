@@ -37,17 +37,64 @@ function Cta({ label, onPress, disabled }: { label: string; onPress: () => void;
   );
 }
 
-/** A4 · MFA — 6-digit code entry with resend. Any 6 digits verify (demo). */
-export function MfaVerify({ onVerify, onBack }: { onVerify: () => void; onBack: () => void }) {
+/**
+ * A4 · MFA — real 6-digit code entry for a pending identity-svc challenge.
+ * `onVerify(code)` resolves null on success (the app context flips to the
+ * signed-in state and this screen unmounts) or an error message to show.
+ * `onResend` is only passed for email-OTP challenges — TOTP codes come from
+ * the authenticator app and identity-svc refuses non-email resends.
+ */
+export function MfaVerify({ method, onVerify, onResend, onBack }: {
+  method: "email" | "totp" | "webauthn";
+  onVerify: (code: string) => Promise<string | null>;
+  onResend?: () => Promise<string | null>;
+  onBack: () => void;
+}) {
   const [code, setCode] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+  const [notice, setNotice] = React.useState<string | null>(null);
   const inputRef = React.useRef<TextInput>(null);
+
+  const submit = React.useCallback(async (candidate: string) => {
+    if (busy || candidate.length < 6) return;
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    const message = await onVerify(candidate);
+    // Success unmounts this screen; on failure show the honest reason and reset.
+    if (message !== null) {
+      setError(message);
+      setCode("");
+      setBusy(false);
+      inputRef.current?.focus();
+    }
+  }, [busy, onVerify]);
+
   const set = (v: string) => {
     const digits = v.replace(/[^0-9]/g, "").slice(0, 6);
     setCode(digits);
-    if (digits.length === 6) setTimeout(onVerify, 160);
+    if (digits.length === 6) void submit(digits);
   };
+
+  const resend = async () => {
+    if (busy || !onResend) return;
+    setError(null);
+    setNotice(null);
+    const message = await onResend();
+    if (message === null) setNotice("We sent you a new code.");
+    else setError(message);
+  };
+
+  const sub =
+    method === "totp"
+      ? "Enter the 6-digit code from your authenticator app."
+      : method === "webauthn"
+        ? "Enter a 6-digit backup code for your account."
+        : "Enter the 6-digit code we emailed to you.";
+
   return (
-    <AuthCard title="Verify it's you" sub="Enter the 6-digit code we sent to s•••@email.com." onBack={onBack}>
+    <AuthCard title="Verify it's you" sub={sub} onBack={onBack}>
       <Pressable onPress={() => inputRef.current?.focus()} style={s.codeRow} accessibilityLabel="Enter 6-digit code">
         {Array.from({ length: 6 }).map((_, i) => (
           <View key={i} style={[s.codeCell, (code.length === i) && s.codeCellActive]}>
@@ -56,9 +103,16 @@ export function MfaVerify({ onVerify, onBack }: { onVerify: () => void; onBack: 
         ))}
       </Pressable>
       <TextInput ref={inputRef} value={code} onChangeText={set} keyboardType="number-pad" maxLength={6}
-        autoFocus style={s.hiddenInput} accessibilityLabel="Verification code" />
-      <Cta label="Verify" onPress={onVerify} disabled={code.length < 6} />
-      <Pressable style={s.linkRow} hitSlop={8}><Text style={s.linkText}>Didn't get a code? <Text style={s.linkAccent}>Resend</Text></Text></Pressable>
+        autoFocus editable={!busy} autoComplete="one-time-code" textContentType="oneTimeCode"
+        style={s.hiddenInput} accessibilityLabel="Verification code" />
+      {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite">{error}</Text> : null}
+      {notice ? <Text style={s.mfaNotice} accessibilityLiveRegion="polite">{notice}</Text> : null}
+      <Cta label={busy ? "Verifying…" : "Verify"} onPress={() => void submit(code)} disabled={busy || code.length < 6} />
+      {onResend ? (
+        <Pressable style={s.linkRow} hitSlop={8} onPress={() => void resend()} disabled={busy}>
+          <Text style={s.linkText}>Didn't get a code? <Text style={s.linkAccent}>Resend</Text></Text>
+        </Pressable>
+      ) : null}
     </AuthCard>
   );
 }
@@ -131,6 +185,8 @@ const s = StyleSheet.create({
   cta: { borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 18 },
   ctaGrad: { height: 52, alignItems: "center", justifyContent: "center" },
   ctaText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
+  mfaError: { color: "#DC2626", fontWeight: "700", fontSize: 13.5, marginTop: 12, textAlign: "center" },
+  mfaNotice: { color: C.teal, fontWeight: "700", fontSize: 13.5, marginTop: 12, textAlign: "center" },
   linkRow: { alignItems: "center", paddingVertical: 14 },
   linkText: { fontSize: 13.5, color: C.slateMuted, fontWeight: "700" },
   linkAccent: { color: C.primary, fontWeight: "800" },

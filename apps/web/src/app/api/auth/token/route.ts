@@ -31,6 +31,19 @@ export async function POST(req: Request) {
   }
   const result = await loginWithIdentity(baseUrl, email, password);
   if (!result.ok) {
+    if (result.mfaPending) {
+      // Correct password, second factor outstanding. No access token is
+      // returned (fail closed) — the mobile client must complete the challenge
+      // via identity-svc POST /api/auth/verify-mfa (through the BFF proxy)
+      // using this challenge token, which yields the real access token.
+      return NextResponse.json(
+        {
+          status: "mfa_required",
+          mfa: { mfaToken: result.mfaToken, mfaMethod: result.mfaMethod },
+        },
+        { status: 401 },
+      );
+    }
     return NextResponse.json(
       { status: "error", error: { code: "LOGIN_FAILED", message: result.error, ref: "AIVO-AUTH" } },
       { status: result.status },

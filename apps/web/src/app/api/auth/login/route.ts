@@ -53,6 +53,19 @@ export async function POST(req: Request) {
 
   const result = await loginWithIdentity(baseUrl, email, password);
   if (!result.ok) {
+    if (result.mfaPending) {
+      // Correct password, second factor outstanding. NO session cookie is
+      // written — the caller must complete /api/auth/verify-mfa (identity-svc)
+      // first. Not counted as a rate-limit failure (credentials were valid),
+      // but the budget isn't cleared either until a session actually exists.
+      return NextResponse.json(
+        {
+          status: "mfa_required",
+          mfa: { mfaToken: result.mfaToken, mfaMethod: result.mfaMethod },
+        },
+        { status: 401 },
+      );
+    }
     hitRateLimit(rlKey, LOGIN_MAX_ATTEMPTS, LOGIN_WINDOW_MS);
     return NextResponse.json(
       { status: "error", error: { code: "LOGIN_FAILED", message: result.error, ref: "AIVO-AUTH" } },
