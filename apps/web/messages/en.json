@@ -772,7 +772,8 @@
         "send": "Send invitation",
         "sending": "Sending…",
         "success": "Invitation sent.",
-        "error": "We couldn’t send the invitation. Try again."
+        "error": "We couldn’t send the invitation. Try again.",
+        "deliveryWarn": "The invitation was created, but the email could not be delivered. You can resend it from the Invitations tab."
       },
       "states": {
         "PENDING": "Invitation sent",
@@ -2549,6 +2550,9 @@
     },
     "messages": {
       "subtitle": "Stay connected with your clients’ care teams."
+    },
+    "access": {
+      "acceptError": "We couldn’t accept this invitation. Make sure you’re signed in with the invited email address and that it’s verified."
     }
   },
   "caregiver": {
@@ -2636,7 +2640,11 @@
       "since": "Active since",
       "history": "View history",
       "leaveTitle": "Leave this relationship",
-      "leaveBody": "If you no longer want caregiver access, the inviting parent must revoke it from their side."
+      "leaveBody": "If you no longer want caregiver access, the inviting parent must revoke it from their side.",
+      "noPendingInvitations": "No pending invitations.",
+      "accept": "Accept",
+      "decline": "Decline",
+      "acceptError": "We couldn’t accept this invitation. Make sure you’re signed in with the invited email address and that it’s verified."
     },
     "home": {
       "greeting": "Hi, {name} 💛",

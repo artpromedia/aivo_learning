@@ -1,0 +1,273 @@
+/**
+ * Session-completion rollup (P1 — learner progress pipeline): correctness
+ * evidence resolution (explicit counts win, beatProgress fallback, never
+ * invented), the subject mastery fold (shared 25% EWMA, skill-map shape
+ * preserved), the daily streak advance, deterministic badge rules, and the
+ * DB writers (fake-db pattern from web-mastery-writer.test.ts).
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  brainStates,
+  learnerBadges,
+  learnerMilestones,
+  learnerStreaks,
+  lessonSessions,
+} from "@aivo/db";
+import {
+  advanceStreak,
+  applySessionMasteryFold,
+  badgesEarnedNow,
+  familySubjectKey,
+  foldSubjectMastery,
+  recordLessonEngagement,
+  resolveSessionCorrectness,
+  subjectAggregatePct,
+  writeSessionMasteryToBrainState,
+} from "../src/services/completion-rollup.js";
+
+const log = { info: () => {}, warn: () => {} };
+
+// ── correctness evidence ───────────────────────────────────────────────
+
+test("resolveSessionCorrectness prefers explicit body counts", () => {
+  const c = resolveSessionCorrectness(
+    { correctAnswers: 3, attemptedAnswers: 4 },
+    { captures: 10, correctCount: 1 },
+  );
+  assert.deepEqual(c, { correct: 3, attempted: 4, ratio: 0.75, source: "body" });
+});
+
+test("resolveSessionCorrectness falls back to the beatProgress cursor", () => {
+  const c = resolveSessionCorrectness({}, { captures: 5, correctCount: 4 });
+  assert.deepEqual(c, { correct: 4, attempted: 5, ratio: 0.8, source: "beat_progress" });
+});
+
+test("resolveSessionCorrectness clamps correct to attempted and rejects garbage", () => {
+  const c = resolveSessionCorrectness({ correctAnswers: 9, attemptedAnswers: 4 }, undefined);
+  assert.equal(c!.correct, 4);
+  assert.equal(c!.ratio, 1);
+  // No evidence at all → null (callers must not invent a score).
+  assert.equal(resolveSessionCorrectness({}, undefined), null);
+  assert.equal(resolveSessionCorrectness({ correctAnswers: 2 }, { captures: 0, correctCount: 0 }), null);
+  assert.equal(
+    resolveSessionCorrectness({ correctAnswers: -1, attemptedAnswers: -2 }, null),
+    null,
+  );
+});
+
+// ── mastery fold ───────────────────────────────────────────────────────
+
+test("familySubjectKey maps brand domains to the family dashboard vocabulary", () => {
+  assert.equal(familySubjectKey("Mathematics"), "math");
+  assert.equal(familySubjectKey("English Language Arts"), "ela");
+  assert.equal(familySubjectKey("Life Skills & Executive Function"), "life_skills");
+  assert.equal(familySubjectKey("Some Future Subject"), "some_future_subject");
+  assert.equal(familySubjectKey(""), "general");
+});
+
+test("foldSubjectMastery applies the shared 25% EWMA on the pct scale", () => {
+  assert.equal(foldSubjectMastery(0, 1), 25); // 0 → 25% of the way to 100
+  assert.equal(foldSubjectMastery(60, 0.5), 57.5); // 60 → toward 50
+  assert.equal(foldSubjectMastery(200, 2), 100); // clamped inputs
+});
+
+test("applySessionMasteryFold folds a flat/missing subject into a flat number", () => {
+  const missing = applySessionMasteryFold({}, { subjectKey: "math", ratio: 1 });
+  assert.equal(missing.subjectBefore, 0);
+  assert.equal(missing.levels.math, 25);
+  assert.equal(missing.subjectAfter, 25);
+
+  const flat = applySessionMasteryFold({ math: 60 }, { subjectKey: "math", ratio: 1 });
+  assert.equal(flat.levels.math, 70); // 60 + (100-60)*0.25
+});
+
+test("applySessionMasteryFold preserves a per-skill map and folds only the topic", () => {
+  const levels = { math: { Fractions: 40, Geometry: 80 } };
+  const fold = applySessionMasteryFold(levels, { subjectKey: "math", ratio: 1, topic: "Fractions" });
+  const map = fold.levels.math as Record<string, number>;
+  assert.equal(map.Fractions, 55); // 40 + (100-40)*0.25
+  assert.equal(map.Geometry, 80); // untouched
+  // New topic starts from the subject aggregate, not zero.
+  const fresh = applySessionMasteryFold(levels, { subjectKey: "math", ratio: 0, topic: "Decimals" });
+  const freshMap = fresh.levels.math as Record<string, number>;
+  assert.equal(freshMap.Decimals, 45); // aggregate 60 → toward 0 by 25%
+  // Original input untouched (pure).
+  assert.deepEqual(levels.math, { Fractions: 40, Geometry: 80 });
+});
+
+test("subjectAggregatePct averages skill maps and clamps flats", () => {
+  assert.equal(subjectAggregatePct({ math: { a: 40, b: 80 } }, "math"), 60);
+  assert.equal(subjectAggregatePct({ math: 140 }, "math"), 100);
+  assert.equal(subjectAggregatePct({}, "math"), 0);
+});
+
+// ── streaks + badges ───────────────────────────────────────────────────
+
+test("advanceStreak: first activity, same-day idempotence, consecutive days, gaps", () => {
+  const first = advanceStreak(undefined, "2026-07-02");
+  assert.deepEqual(first, { currentStreak: 1, longestStreak: 1, lastActiveDate: "2026-07-02" });
+
+  const sameDay = advanceStreak(first, "2026-07-02");
+  assert.deepEqual(sameDay, first);
+
+  const nextDay = advanceStreak(
+    { currentStreak: 3, longestStreak: 5, lastActiveDate: "2026-07-01" },
+    "2026-07-02",
+  );
+  assert.deepEqual(nextDay, { currentStreak: 4, longestStreak: 5, lastActiveDate: "2026-07-02" });
+
+  const afterGap = advanceStreak(
+    { currentStreak: 6, longestStreak: 6, lastActiveDate: "2026-06-28" },
+    "2026-07-02",
+  );
+  assert.deepEqual(afterGap, { currentStreak: 1, longestStreak: 6, lastActiveDate: "2026-07-02" });
+});
+
+test("badgesEarnedNow is deterministic from real counts", () => {
+  assert.deepEqual(badgesEarnedNow({ lessonsCompleted: 0, currentStreak: 0 }), []);
+  assert.deepEqual(badgesEarnedNow({ lessonsCompleted: 1, currentStreak: 1 }), ["first_lesson"]);
+  assert.deepEqual(badgesEarnedNow({ lessonsCompleted: 12, currentStreak: 4 }), [
+    "first_lesson",
+    "lessons_10",
+    "streak_3",
+  ]);
+  assert.deepEqual(badgesEarnedNow({ lessonsCompleted: 30, currentStreak: 9 }), [
+    "first_lesson",
+    "lessons_10",
+    "lessons_25",
+    "streak_3",
+    "streak_7",
+  ]);
+});
+
+// ── DB writers (fake-db pattern) ───────────────────────────────────────
+
+interface FakeState {
+  brainRows: Array<{ id: string; masteryLevels: Record<string, unknown> }>;
+  streakRows: Array<Record<string, unknown>>;
+  badgeRows: Array<{ badgeKey: string }>;
+  completedCount: number;
+}
+
+function fakeDb(state: FakeState) {
+  const inserted: Array<{ table: unknown; values: Record<string, unknown> }> = [];
+  const updated: Array<{ table: unknown; values: Record<string, unknown> }> = [];
+
+  const rowsFor = (table: unknown) => {
+    if (table === brainStates) return state.brainRows;
+    if (table === learnerStreaks) return state.streakRows;
+    if (table === learnerBadges) return state.badgeRows;
+    if (table === lessonSessions) return [{ count: state.completedCount }];
+    return [];
+  };
+
+  const db = {
+    select: () => ({
+      from: (table: unknown) => {
+        const chain = {
+          where: () => chain,
+          orderBy: () => chain,
+          limit: async () => rowsFor(table),
+          then: (resolve: (rows: unknown[]) => void) => resolve(rowsFor(table)),
+        };
+        return chain;
+      },
+    }),
+    insert: (table: unknown) => ({
+      values: async (values: Record<string, unknown>) => {
+        inserted.push({ table, values });
+      },
+    }),
+    update: (table: unknown) => ({
+      set: (values: Record<string, unknown>) => ({
+        where: async () => {
+          updated.push({ table, values });
+        },
+      }),
+    }),
+  };
+  return { db, inserted, updated };
+}
+
+test("writeSessionMasteryToBrainState updates the latest brain row (family subject key)", async () => {
+  const fake = fakeDb({
+    brainRows: [{ id: "brain-1", masteryLevels: { math: { Fractions: 40 } } }],
+    streakRows: [],
+    badgeRows: [],
+    completedCount: 0,
+  });
+  const fold = await writeSessionMasteryToBrainState(fake.db as never, log, {
+    learnerId: "lrn-1",
+    subject: "Mathematics",
+    topic: "Fractions",
+    correctness: { correct: 4, attempted: 4, ratio: 1, source: "body" },
+  });
+  assert.equal(fold!.subjectKey, "math");
+  assert.equal(fake.updated.length, 1);
+  const written = fake.updated[0]!.values.masteryLevels as Record<string, Record<string, number>>;
+  assert.equal(written.math.Fractions, 55);
+});
+
+test("writeSessionMasteryToBrainState is update-only (no brain row → null, nothing written)", async () => {
+  const fake = fakeDb({ brainRows: [], streakRows: [], badgeRows: [], completedCount: 0 });
+  const fold = await writeSessionMasteryToBrainState(fake.db as never, log, {
+    learnerId: "lrn-1",
+    subject: "Science",
+    correctness: { correct: 1, attempted: 2, ratio: 0.5, source: "beat_progress" },
+  });
+  assert.equal(fold, null);
+  assert.equal(fake.updated.length, 0);
+  assert.equal(fake.inserted.length, 0);
+});
+
+test("recordLessonEngagement creates streak + milestone + first badge for a new learner", async () => {
+  const fake = fakeDb({ brainRows: [], streakRows: [], badgeRows: [], completedCount: 1 });
+  const result = await recordLessonEngagement(fake.db as never, log, {
+    learnerId: "lrn-1",
+    subject: "Mathematics",
+    sessionId: "sess-1",
+    now: new Date("2026-07-02T15:00:00.000Z"),
+  });
+  assert.equal(result.streak.currentStreak, 1);
+  assert.deepEqual(result.newBadges, ["first_lesson"]);
+
+  const streakInsert = fake.inserted.find((i) => i.table === learnerStreaks)!;
+  assert.equal(streakInsert.values.currentStreak, 1);
+  assert.equal(streakInsert.values.lastActiveDate, "2026-07-02");
+
+  const milestoneInsert = fake.inserted.find((i) => i.table === learnerMilestones)!;
+  assert.equal(milestoneInsert.values.type, "lesson_completed");
+  assert.equal(milestoneInsert.values.title, "Completed a Mathematics lesson");
+  assert.deepEqual(milestoneInsert.values.metadata, { sessionId: "sess-1", subject: "Mathematics" });
+
+  const badgeInserts = fake.inserted.filter((i) => i.table === learnerBadges);
+  assert.deepEqual(
+    badgeInserts.map((i) => i.values.badgeKey),
+    ["first_lesson"],
+  );
+});
+
+test("recordLessonEngagement extends an existing streak and never re-awards badges", async () => {
+  const fake = fakeDb({
+    brainRows: [],
+    streakRows: [
+      { id: "streak-1", currentStreak: 2, longestStreak: 4, lastActiveDate: "2026-07-01" },
+    ],
+    badgeRows: [{ badgeKey: "first_lesson" }, { badgeKey: "streak_3" }],
+    completedCount: 5,
+  });
+  const result = await recordLessonEngagement(fake.db as never, log, {
+    learnerId: "lrn-1",
+    subject: "Science",
+    sessionId: "sess-9",
+    now: new Date("2026-07-02T08:00:00.000Z"),
+  });
+  assert.equal(result.streak.currentStreak, 3);
+  assert.deepEqual(result.newBadges, []); // first_lesson + streak_3 already earned
+
+  const streakUpdate = fake.updated.find((u) => u.table === learnerStreaks)!;
+  assert.equal(streakUpdate.values.currentStreak, 3);
+  assert.equal(streakUpdate.values.longestStreak, 4);
+  assert.equal(fake.inserted.filter((i) => i.table === learnerBadges).length, 0);
+});

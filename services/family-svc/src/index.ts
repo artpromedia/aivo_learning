@@ -13,6 +13,7 @@ import { registerLearnerTeamRoutes } from "./routes/learner-team.js";
 import { registerRecommendationRoutes } from "./routes/recommendations.js";
 import { registerIepRoutes } from "./routes/iep.js";
 import { registerEngagementRoutes } from "./routes/engagement.js";
+import { registerRewardsRoutes } from "./routes/rewards.js";
 import { registerTeacherRoutes } from "./routes/teacher.js";
 import { registerTeacherGradebookRoutes } from "./routes/teacher-gradebook.js";
 import { registerTeacherQuizRoutes } from "./routes/teacher-quizzes.js";
@@ -83,6 +84,7 @@ export async function buildApp() {
   await registerRecommendationRoutes(app);
   await registerIepRoutes(app);
   await registerEngagementRoutes(app);
+  await registerRewardsRoutes(app);
   await registerTeacherRoutes(app);
   await registerTeacherGradebookRoutes(app);
   await registerTeacherQuizRoutes(app);

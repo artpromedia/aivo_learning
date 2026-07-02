@@ -1958,7 +1958,8 @@
         "send": "초대장 보내기",
         "sending": "보내는 중…",
         "success": "초대장을 보냈습니다.",
-        "therapistTitle": "치료사 초대"
+        "therapistTitle": "치료사 초대",
+        "deliveryWarn": "초대는 생성되었지만 이메일을 전송하지 못했습니다. 초대 탭에서 다시 보낼 수 있습니다."
       },
       "noLearners": "보호자와 치료사를 초대하려면 먼저 학습자를 추가하세요.",
       "selectLearner": "학습자 선택",
@@ -7969,7 +7970,11 @@
       "sectionInvitations": "대기 중인 초대장",
       "since": "활성 시작",
       "subtitle": "초대한 부모가 회원님과 공유한 내용입니다.",
-      "title": "내 액세스"
+      "title": "내 액세스",
+      "noPendingInvitations": "대기 중인 초대가 없습니다.",
+      "accept": "수락",
+      "decline": "거절",
+      "acceptError": "이 초대를 수락할 수 없습니다. 초대된 이메일로 로그인했는지, 해당 이메일이 인증되었는지 확인하세요."
     },
     "accessBody": "{inviter}님이 {learner}님의 진행 상황과 메시지를 회원님과 공유합니다. 계정 및 결제는 부모가 관리합니다.",
     "accessRevokedBody": "{inviter}님이 회원님의 보호자 액세스를 종료했습니다. 다시 초대받아야 하는 경우 해당 부모에게 연락하세요.",
@@ -8819,6 +8824,9 @@
     },
     "messages": {
       "subtitle": "클라이언트의 케어팀과 소통하세요."
+    },
+    "access": {
+      "acceptError": "이 초대를 수락할 수 없습니다. 초대된 이메일로 로그인했는지, 해당 이메일이 인증되었는지 확인하세요."
     }
   },
   "trust": {

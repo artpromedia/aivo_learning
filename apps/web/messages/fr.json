@@ -1958,7 +1958,8 @@
         "send": "Envoyer l'invitation",
         "sending": "Envoi en cours…",
         "success": "Invitation envoyée.",
-        "therapistTitle": "Inviter un thérapeute"
+        "therapistTitle": "Inviter un thérapeute",
+        "deliveryWarn": "L’invitation a été créée, mais l’e-mail n’a pas pu être envoyé. Vous pouvez la renvoyer depuis l’onglet Invitations."
       },
       "noLearners": "Ajoutez d'abord un apprenant pour commencer à inviter des aidants et des thérapeutes.",
       "selectLearner": "Choisir un apprenant",
@@ -7969,7 +7970,11 @@
       "sectionInvitations": "Invitations en attente",
       "since": "Actif depuis",
       "subtitle": "Ce que le parent qui vous a invité a partagé avec vous.",
-      "title": "Votre accès"
+      "title": "Votre accès",
+      "noPendingInvitations": "Aucune invitation en attente.",
+      "accept": "Accepter",
+      "decline": "Refuser",
+      "acceptError": "Impossible d’accepter cette invitation. Vérifiez que vous êtes connecté avec l’adresse e-mail invitée et qu’elle est vérifiée."
     },
     "accessBody": "{inviter} partage la progression et les messages de {learner} avec vous. Le compte et la facturation restent gérés par le parent.",
     "accessRevokedBody": "{inviter} a mis fin à votre accès aidant. Contactez-le si vous avez besoin d’être réinvité.",
@@ -8738,7 +8743,7 @@
       "sessions": "Séances",
       "settings": "Paramètres",
       "caseload": "Dossiers",
-      "notes": "Notes",
+      "notes": "Remarques",
       "access": "Accès"
     },
     "provisioning": {
@@ -8810,7 +8815,7 @@
       "selectLearner": "Sélectionnez d’abord un élève.",
       "lockedTitle": "Les notes ne font pas partie de votre autorisation actuelle",
       "lockedBody": "La rédaction de notes de thérapie est une capacité sensible (clinique). Demandez au parent qui vous a invité ou à votre administrateur de district de l’accorder.",
-      "noteLabel": "Note",
+      "noteLabel": "Remarque",
       "placeholder": "Observations de séance, notes de progrès, recommandations…",
       "save": "Enregistrer la note",
       "saving": "Enregistrement…",
@@ -8819,6 +8824,9 @@
     },
     "messages": {
       "subtitle": "Restez en contact avec les équipes de vos clients."
+    },
+    "access": {
+      "acceptError": "Impossible d’accepter cette invitation. Vérifiez que vous êtes connecté avec l’adresse e-mail invitée et qu’elle est vérifiée."
     }
   },
   "trust": {

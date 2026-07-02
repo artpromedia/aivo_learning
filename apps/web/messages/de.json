@@ -1958,7 +1958,8 @@
         "send": "Einladung senden",
         "sending": "Wird gesendet…",
         "success": "Einladung gesendet.",
-        "therapistTitle": "Einen Therapeuten einladen"
+        "therapistTitle": "Einen Therapeuten einladen",
+        "deliveryWarn": "Die Einladung wurde erstellt, aber die E-Mail konnte nicht zugestellt werden. Sie können sie über den Tab „Einladungen“ erneut senden."
       },
       "noLearners": "Fügen Sie zuerst einen Lernenden hinzu, um Betreuungspersonen und Therapeuten einzuladen.",
       "selectLearner": "Einen Lernenden auswählen",
@@ -7969,7 +7970,11 @@
       "sectionInvitations": "Ausstehende Einladungen",
       "since": "Aktiv seit",
       "subtitle": "Was das einladende Elternteil mit Ihnen geteilt hat.",
-      "title": "Ihr Zugang"
+      "title": "Ihr Zugang",
+      "noPendingInvitations": "Keine ausstehenden Einladungen.",
+      "accept": "Annehmen",
+      "decline": "Ablehnen",
+      "acceptError": "Diese Einladung konnte nicht angenommen werden. Stellen Sie sicher, dass Sie mit der eingeladenen E-Mail-Adresse angemeldet sind und diese verifiziert ist."
     },
     "accessBody": "{inviter} teilt den Fortschritt und die Nachrichten von {learner} mit Ihnen. Konto und Abrechnung bleiben beim Elternteil.",
     "accessRevokedBody": "{inviter} hat Ihren Betreuungszugang beendet. Wenden Sie sich an die Person, wenn Sie erneut eingeladen werden möchten.",
@@ -8819,6 +8824,9 @@
     },
     "messages": {
       "subtitle": "Bleiben Sie mit den Betreuungsteams Ihrer Klienten in Kontakt."
+    },
+    "access": {
+      "acceptError": "Diese Einladung konnte nicht angenommen werden. Stellen Sie sicher, dass Sie mit der eingeladenen E-Mail-Adresse angemeldet sind und diese verifiziert ist."
     }
   },
   "trust": {

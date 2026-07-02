@@ -1958,7 +1958,8 @@
         "send": "发送邀请",
         "sending": "正在发送…",
         "success": "邀请已发送。",
-        "therapistTitle": "邀请治疗师"
+        "therapistTitle": "邀请治疗师",
+        "deliveryWarn": "邀请已创建，但邮件未能送达。您可以在“邀请”标签页重新发送。"
       },
       "noLearners": "请先添加学习者，然后开始邀请照护者和治疗师。",
       "selectLearner": "选择学习者",
@@ -7969,7 +7970,11 @@
       "sectionInvitations": "待处理的邀请",
       "since": "生效起始",
       "subtitle": "发出邀请的家长与您分享了哪些内容。",
-      "title": "您的访问权限"
+      "title": "您的访问权限",
+      "noPendingInvitations": "没有待处理的邀请。",
+      "accept": "接受",
+      "decline": "拒绝",
+      "acceptError": "无法接受此邀请。请确认您使用受邀邮箱登录，且该邮箱已通过验证。"
     },
     "accessBody": "{inviter} 与您分享 {learner} 的进度和消息。账户和账单仍由家长负责。",
     "accessRevokedBody": "{inviter} 已结束您的照护者访问权限。如需重新被邀请，请与对方联系。",
@@ -8819,6 +8824,9 @@
     },
     "messages": {
       "subtitle": "与您客户的护理团队保持联系。"
+    },
+    "access": {
+      "acceptError": "无法接受此邀请。请确认您使用受邀邮箱登录，且该邮箱已通过验证。"
     }
   },
   "trust": {

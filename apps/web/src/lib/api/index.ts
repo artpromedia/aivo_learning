@@ -15,7 +15,7 @@ import type {
   Session, CalendarEvent, BillingState, BillingPlan, Invoice,
   LearnerPlanInfo, LearnerUsageInfo, LearnerSubjectsInfo, LearnerEntitlementSnapshot, UpgradeRequestResult,
   Tutor, TutorId, ISODate, LessonRun, Notification, ActivityEvent, ParentAssessment, EngagementState,
-  HomeworkAssignment, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
+  HomeworkAssignment, HomeworkSessionStart, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
   Kpi, AdminUser, DistrictRow, RosterStudent, TeacherRosterEntry, PendingInvite, TeacherCalendarEvent, TeacherReportData, TeacherGradebook,
   GradeCategory, GradeAssignment, GradeScoreRow, PointsGradebook,
   TeacherQuiz, QuizQuestion, QuizForTaking, QuizSubmissionResult, QuizResultRow, ID,
@@ -515,6 +515,29 @@ export const uploadHomework = (learnerId: ID, input: { imageBase64?: string; tex
     "tutor", "/api/tutors/homework/upload", { method: "POST", body: { learnerId, ...input } },
     (w) => w.assignment,
     () => ok<HomeworkAssignment>({ id: `hw-${Date.now()}`, subject: "general", status: "READY", problemCount: 1, createdAt: new Date().toISOString() }));
+/**
+ * Open a guided tutoring session on an uploaded homework assignment → tutor-svc
+ * POST /api/tutors/homework/session/start. Returns the session id plus the
+ * assignment's adapted problems so the working surface renders the learner's
+ * REAL homework (no fixture fallback — an unreachable tutor-svc fails loud).
+ */
+export const startHomeworkSession = (learnerId: ID, assignmentId: ID) =>
+  viaServiceWrite<HomeworkSessionStart, HomeworkSessionStart>(
+    "tutor", "/api/tutors/homework/session/start", { method: "POST", body: { assignmentId, learnerId } },
+    (w) => w,
+    () => unavailable<HomeworkSessionStart>("TUTOR_SERVICE_UNCONFIGURED", "Homework help is unavailable.", "AIVO-TUTOR-503"));
+/** One guided homework chat turn → tutor-svc relays to ai-svc with the assignment's adapted problems as context. */
+export const sendHomeworkMessage = (sessionId: ID, message: string, locale?: string) =>
+  viaServiceWrite<{ response: string; model?: string; messageCount?: number }, { response: string }>(
+    "tutor", `/api/tutors/homework/session/${encodeURIComponent(sessionId)}/message`, { method: "POST", body: { message, locale } },
+    (w) => ({ response: w.response }),
+    () => unavailable<{ response: string }>("TUTOR_SERVICE_UNCONFIGURED", "Homework help is unavailable.", "AIVO-TUTOR-503"));
+/** Finish a homework session → tutor-svc persists stats and flips the assignment to COMPLETED. */
+export const completeHomeworkSession = (sessionId: ID, stats: { problemsAttempted?: number; problemsCompleted?: number } = {}) =>
+  viaServiceWrite<{ status: string; sessionId: string; xpEarned?: number }, { status: string; xpEarned?: number }>(
+    "tutor", `/api/tutors/homework/session/${encodeURIComponent(sessionId)}/complete`, { method: "POST", body: stats },
+    (w) => ({ status: w.status, xpEarned: w.xpEarned }),
+    () => unavailable<{ status: string; xpEarned?: number }>("TUTOR_SERVICE_UNCONFIGURED", "Homework help is unavailable.", "AIVO-TUTOR-503"));
 
 export const listQuestWorlds = () =>
   viaService<QuestWorld[], QuestWorld[]>("engagement", "/api/engagement/quests/worlds", (w) => (Array.isArray(w) ? w : []), () => ok<QuestWorld[]>([]));

@@ -3,9 +3,11 @@
 /**
  * Homework helper — web mirror of the mobile Homework flow.
  * Photo/upload/typed input → POST tutor-svc /api/tutors/homework/upload via
- * api.uploadHomework → on success, hand off to the tutor stage where the
- * real beat runner drives the session. Recent assignments come from
- * api.listHomework. No client-side prompts or setTimeout simulations.
+ * api.uploadHomework → on success, hand off to the homework working surface
+ * (/learner/homework/[assignmentId]) where a real tutor-svc homework session
+ * works through the assignment's adapted problems. Recent assignments come
+ * from api.listHomework and open the same surface. No client-side prompts or
+ * setTimeout simulations.
  */
 
 import * as React from "react";
@@ -55,7 +57,13 @@ function readAsBase64(file: File): Promise<{ base64: string; mimeType: string }>
 export function HomeworkHelperClient({ learnerId }: { learnerId: string }) {
   const t = useTranslations("homeworkHelper");
   const router = useRouter();
+  // i18n keys marked "new" below aren't in messages/*.json yet (translator-owned);
+  // until they land, render the English source honestly instead of a raw key path.
+  const msg = (key: string, fallback: string) => (t.has(key) ? t(key) : fallback);
   const recent = useResult<HomeworkAssignment[]>(() => api.listHomework(learnerId), [learnerId]);
+  // Real star balance (family-svc engagement). Only rendered when it loads —
+  // never a made-up number.
+  const engagement = useResult(() => api.getLearnerEngagement(learnerId), [learnerId]);
   const cameraRef = React.useRef<HTMLInputElement>(null);
   const galleryRef = React.useRef<HTMLInputElement>(null);
   const [busy, setBusy] = React.useState(false);
@@ -66,11 +74,17 @@ export function HomeworkHelperClient({ learnerId }: { learnerId: string }) {
   // when the learner has no tutor add-on for the detected subject. Surface a
   // friendly "ask a grown-up" prompt instead of the generic upload error.
   const [locked, setLocked] = React.useState<{ subject?: string } | null>(null);
-  const [askState, setAskState] = React.useState<"idle" | "sending" | "sent">("idle");
+  const [askState, setAskState] = React.useState<"idle" | "sending" | "sent" | "error">("idle");
 
+  // Hand off to the homework WORKING surface for the assignment tutor-svc just
+  // created — the adapted problems are tutored there. A FAILED assignment (OCR
+  // found no problems) gets an honest error instead of a dead-end redirect.
   const handoff = (assignment: HomeworkAssignment | undefined) => {
-    const tutorId = tutorForSubject(assignment?.detectedSubject ?? assignment?.subject);
-    router.push(`/learner/stage/${tutorId}`);
+    if (!assignment?.id || assignment.status === "FAILED") {
+      setError(msg("noProblems", "I couldn't find any problems in that one. Try a clearer photo, or type the question instead."));
+      return;
+    }
+    router.push(`/learner/homework/${encodeURIComponent(assignment.id)}`);
   };
 
   // Opens the upgrade modal when the upload was blocked by the tutor
@@ -117,12 +131,13 @@ export function HomeworkHelperClient({ learnerId }: { learnerId: string }) {
     if (askState === "sending") return;
     setAskState("sending");
     // Server resolves the recommended plan and notifies the parent
-    // (idempotently). The learner only ever sees a safe confirmation.
-    await api.requestParentUpgrade(learnerId, {
+    // (idempotently). The learner sees a confirmation ONLY when the request
+    // actually succeeded — a failed request shows a retryable error instead.
+    const res = await api.requestParentUpgrade(learnerId, {
       subjectId: locked?.subject?.toLowerCase(),
       tutorKey: tutorForSubject(locked?.subject),
     });
-    setAskState("sent");
+    setAskState(res.status === "success" ? "sent" : "error");
   };
 
   return (
@@ -134,9 +149,14 @@ export function HomeworkHelperClient({ learnerId }: { learnerId: string }) {
         <div className="flex items-center gap-2 font-heading text-base font-semibold text-primary">
           <span className="text-xl">📸</span> {t("title")}
         </div>
-        <div className="flex items-center gap-2 rounded-pill border border-subtle bg-white px-4 py-2 text-sm font-extrabold text-ink">
-          <Star className="size-[17px] fill-amber-400 text-amber-400" aria-hidden /> 36
-        </div>
+        {engagement.status === "success" && engagement.data ? (
+          <div className="flex items-center gap-2 rounded-pill border border-subtle bg-white px-4 py-2 text-sm font-extrabold text-ink">
+            <Star className="size-[17px] fill-amber-400 text-amber-400" aria-hidden /> {engagement.data.stars}
+          </div>
+        ) : (
+          // No fabricated numbers: while stars load (or if they can't) show nothing.
+          <div aria-hidden className="w-[72px]" />
+        )}
       </div>
 
       <main className="mx-auto max-w-[680px] px-6 pb-16 pt-[18px] sm:px-8">
@@ -222,18 +242,35 @@ export function HomeworkHelperClient({ learnerId }: { learnerId: string }) {
             <div className="mt-8 text-left">
               <div className="mb-2.5 font-heading text-[15px] font-bold text-ink">{t("recentTitle")}</div>
               <ul className="flex flex-col gap-2.5">
-                {recent.data!.slice(0, 5).map((a) => (
-                  <li key={a.id} className="flex items-center gap-3 rounded-[14px] border border-subtle bg-white px-4 py-3">
-                    <span className="text-xl" aria-hidden>📄</span>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-[13.5px] font-bold text-ink">
-                        {a.detectedSubject || a.subject} · {a.problemCount} {a.problemCount === 1 ? t("problemSingular") : t("problemPlural")}
+                {recent.data!.slice(0, 5).map((a) => {
+                  const workable = a.status === "READY" || a.status === "IN_PROGRESS";
+                  const row = (
+                    <>
+                      <span className="text-xl" aria-hidden>📄</span>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[13.5px] font-bold text-ink">
+                          {a.detectedSubject || a.subject} · {a.problemCount} {a.problemCount === 1 ? t("problemSingular") : t("problemPlural")}
+                        </div>
+                        <div className="text-[12px] text-muted-faint">{new Date(a.createdAt).toLocaleDateString()}</div>
                       </div>
-                      <div className="text-[12px] text-muted-faint">{new Date(a.createdAt).toLocaleDateString()}</div>
-                    </div>
-                    <span className={cn("text-[12px] font-extrabold", a.status === "READY" ? "text-teal-600" : "text-muted-faint")}>{a.status}</span>
-                  </li>
-                ))}
+                      <span className={cn("text-[12px] font-extrabold", a.status === "READY" ? "text-teal-600" : "text-muted-faint")}>{a.status}</span>
+                    </>
+                  );
+                  return (
+                    <li key={a.id}>
+                      {workable ? (
+                        <Link
+                          href={`/learner/homework/${encodeURIComponent(a.id)}`}
+                          className="flex items-center gap-3 rounded-[14px] border border-subtle bg-white px-4 py-3 transition-colors hover:border-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        >
+                          {row}
+                        </Link>
+                      ) : (
+                        <div className="flex items-center gap-3 rounded-[14px] border border-subtle bg-white px-4 py-3">{row}</div>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           )}
@@ -248,8 +285,20 @@ export function HomeworkHelperClient({ learnerId }: { learnerId: string }) {
             <Lock className="size-6 text-primary" aria-hidden />
           </div>
         }
-        title={askState === "sent" ? t("locked.sentTitle") : t("locked.title")}
-        description={askState === "sent" ? t("locked.sentBody") : t("locked.body")}
+        title={
+          askState === "sent"
+            ? t("locked.sentTitle")
+            : askState === "error"
+              ? msg("locked.errorTitle", "That didn't send")
+              : t("locked.title")
+        }
+        description={
+          askState === "sent"
+            ? t("locked.sentBody")
+            : askState === "error"
+              ? msg("locked.errorBody", "We couldn't tell your grown-up this time. Want to try again?")
+              : t("locked.body")
+        }
         footer={
           askState === "sent" ? (
             <Button fullWidth onClick={() => setLocked(null)}>
@@ -258,7 +307,11 @@ export function HomeworkHelperClient({ learnerId }: { learnerId: string }) {
           ) : (
             <div className="flex w-full flex-col gap-2">
               <Button fullWidth onClick={() => void askParentToUpgrade()} disabled={askState === "sending"}>
-                {askState === "sending" ? t("locked.asking") : t("locked.ask")}
+                {askState === "sending"
+                  ? t("locked.asking")
+                  : askState === "error"
+                    ? msg("locked.retry", "Try again")
+                    : t("locked.ask")}
               </Button>
               <Button variant="ghost" fullWidth onClick={() => setLocked(null)}>
                 {t("locked.notNow")}

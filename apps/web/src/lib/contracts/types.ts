@@ -742,6 +742,36 @@ export interface EngagementState {
 
 // ---------- learner experience: homework / quests / shop / breaks / xp ----------
 export interface HomeworkAssignment { id: ID; subject: string; status: string; problemCount: number; adaptedCount?: number; detectedSubject?: string; createdAt: ISODate }
+/**
+ * One problem stored on a tutor-svc homework assignment. Adapted problems come
+ * from ai-svc /api/ai/homework/adapt ({ problem_number, original, adapted,
+ * scaffolding, choices, … }); when adaptation fails tutor-svc stores the raw
+ * OCR problems instead ({ number, problem_text, problem_type,
+ * extracted_choices }) — the working surface must render either shape.
+ */
+export interface HomeworkProblem {
+  problem_number?: number;
+  number?: number;
+  adapted?: string;
+  original?: string;
+  problem_text?: string;
+  text?: string;
+  scaffolding?: string;
+  accommodation_notes?: string;
+  visual_supports?: string[];
+  choices?: string[];
+  extracted_choices?: string[];
+  parent_guide?: string;
+}
+/** POST /api/tutors/homework/session/start → the guided homework working session. */
+export interface HomeworkSessionStart {
+  sessionId: ID;
+  assignmentId: ID;
+  tutorSku: string;
+  subject: string;
+  adaptedProblems: HomeworkProblem[];
+}
+export interface HomeworkChatMessage { role: "user" | "assistant"; content: string; timestamp?: string }
 export interface QuestWorld { key: string; name: string; tutorKey: string; subject: string; description: string; chapters: number }
 export interface QuestProgress { id: ID; learnerId: ID; questId: ID; status: "LOCKED" | "IN_PROGRESS" | "COMPLETED"; score?: number; completedAt?: ISODate }
 export interface ShopItem { id: ID; name: string; category: string; coinPrice: number; gemPrice: number; levelRequired: number; isFree: boolean }

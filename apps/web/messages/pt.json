@@ -1958,7 +1958,8 @@
         "send": "Enviar convite",
         "sending": "Enviando…",
         "success": "Convite enviado.",
-        "therapistTitle": "Convidar um terapeuta"
+        "therapistTitle": "Convidar um terapeuta",
+        "deliveryWarn": "O convite foi criado, mas o e-mail não pôde ser entregue. Você pode reenviá-lo na aba Convites."
       },
       "noLearners": "Adicione um aluno primeiro para começar a convidar cuidadores e terapeutas.",
       "selectLearner": "Escolha um aluno",
@@ -7969,7 +7970,11 @@
       "sectionInvitations": "Convites pendentes",
       "since": "Ativo desde",
       "subtitle": "O que o responsável que convidou compartilhou com você.",
-      "title": "Seu acesso"
+      "title": "Seu acesso",
+      "noPendingInvitations": "Nenhum convite pendente.",
+      "accept": "Aceitar",
+      "decline": "Recusar",
+      "acceptError": "Não foi possível aceitar este convite. Verifique se você está conectado com o e-mail convidado e se ele está verificado."
     },
     "accessBody": "{inviter} compartilha o progresso e as mensagens de {learner} com você. A conta e o faturamento permanecem com o responsável.",
     "accessRevokedBody": "{inviter} encerrou seu acesso de cuidador. Entre em contato com essa pessoa se precisar ser convidado novamente.",
@@ -8819,6 +8824,9 @@
     },
     "messages": {
       "subtitle": "Mantenha contato com as equipes de apoio dos seus clientes."
+    },
+    "access": {
+      "acceptError": "Não foi possível aceitar este convite. Verifique se você está conectado com o e-mail convidado e se ele está verificado."
     }
   },
   "trust": {

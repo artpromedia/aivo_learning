@@ -20,7 +20,10 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
   const tutors = useResult(() => api.listTutorsForLearner(learnerId), [learnerId]);
   const usage = useResult(() => api.getLearnerUsage(learnerId), [learnerId]);
   const [locked, setLocked] = React.useState<Tutor | null>(null);
-  const [askState, setAskState] = React.useState<"idle" | "sending" | "sent">("idle");
+  const [askState, setAskState] = React.useState<"idle" | "sending" | "sent" | "error">("idle");
+  // i18n keys marked "new" below aren't in messages/*.json yet (translator-owned);
+  // until they land, render the English source honestly instead of a raw key path.
+  const msg = (key: string, fallback: string) => (t.has(key) ? t(key) : fallback);
 
   const remainingMinutes =
     usage.status === "success" && usage.data?.usageLimited && usage.data.remainingSeconds != null
@@ -36,9 +39,10 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
     if (!locked || askState === "sending") return;
     setAskState("sending");
     // Server resolves the reason + recommended plan and emails the parent
-    // (idempotently). The learner only ever sees a safe confirmation.
-    await api.requestParentUpgrade(learnerId, { tutorKey: locked.id });
-    setAskState("sent");
+    // (idempotently). The learner sees the confirmation ONLY when the request
+    // actually succeeded — a failed request shows a retryable error instead.
+    const res = await api.requestParentUpgrade(learnerId, { tutorKey: locked.id });
+    setAskState(res.status === "success" ? "sent" : "error");
   }
 
   return (
@@ -149,16 +153,20 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
         title={
           askState === "sent"
             ? "We told your grown-up!"
-            : locked
-              ? t("lockedTitle", { tutor: tt(locked.id) })
-              : ""
+            : askState === "error"
+              ? msg("lockedErrorTitle", "That didn't send")
+              : locked
+                ? t("lockedTitle", { tutor: tt(locked.id) })
+                : ""
         }
         description={
           askState === "sent"
             ? "We sent your grown-up a note. They can add this for you. Great job asking!"
-            : locked
-              ? t("lockedBody", { tutor: tt(locked.id) })
-              : ""
+            : askState === "error"
+              ? msg("lockedErrorBody", "We couldn't tell your grown-up this time. Want to try again?")
+              : locked
+                ? t("lockedBody", { tutor: tt(locked.id) })
+                : ""
         }
         footer={
           askState === "sent" ? (
@@ -168,7 +176,11 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
           ) : (
             <div className="flex w-full flex-col gap-2">
               <Button fullWidth onClick={askParentToUpgrade} disabled={askState === "sending"}>
-                {askState === "sending" ? "Asking…" : "Ask my parent to upgrade"}
+                {askState === "sending"
+                  ? "Asking…"
+                  : askState === "error"
+                    ? msg("lockedRetry", "Try again")
+                    : "Ask my parent to upgrade"}
               </Button>
               <Button variant="ghost" fullWidth onClick={() => setLocked(null)}>
                 {t("lockedOk")}

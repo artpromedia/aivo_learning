@@ -1122,6 +1122,38 @@ export const getLearnersByLearnerIdCalendarSchema = {
   response: { 200: passthroughArray, 403: errorResponse },
 } as const;
 
+export const getLearnersByLearnerIdRewardsSchema = {
+  tags: ["Family"],
+  operationId: "getLearnersByLearnerIdRewards",
+  summary: "GET /api/family/learners/:learnerId/rewards",
+  params: learnerIdParam,
+  response: {
+    200: {
+      type: "object",
+      required: ["learnerId", "stars", "currentStreakDays", "badges", "milestones"],
+      additionalProperties: true,
+      properties: {
+        learnerId: { type: "string" },
+        stars: { type: "number" },
+        currentStreakDays: { type: "number" },
+        longestStreakDays: { type: "number" },
+        lessonsCompleted: { type: "number" },
+        badges: {
+          type: "array",
+          items: {
+            type: "object",
+            required: ["key"],
+            additionalProperties: true,
+            properties: { key: { type: "string" }, earnedAt: { type: "string" } },
+          },
+        },
+        milestones: passthroughArray,
+      },
+    },
+    403: errorResponse,
+  },
+} as const;
+
 export const getLearnersByLearnerIdAssessmentSchema = {
   tags: ["Family"],
   operationId: "getLearnersByLearnerIdAssessment",

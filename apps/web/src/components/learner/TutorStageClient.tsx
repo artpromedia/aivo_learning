@@ -16,6 +16,26 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { PermissionDenied } from "@/components/states/PermissionDenied";
 import { TutorSurfaceRenderer } from "@/components/learner/TutorSurfaceRenderer";
 
+/**
+ * Known session-start gates. useBeatRunner surfaces only the backend error
+ * MESSAGE (not the code), so match the typed strings learning-svc returns from
+ * POST /api/learning/sessions (services/learning-svc/src/routes/sessions.ts):
+ *   - 403 code "brain_not_approved"  → "Brain profile awaiting parent approval before lesson generation"
+ *   - 403 reason "quota_exhausted"   → "Weekly learning time reached"
+ *   - 403 subscription/SKU gates     → "Tutor not included in current subscription"
+ *   - 422 "grade_unresolvable"       → "Learner has no resolvable grade level. …"
+ * Anything else stays on the generic retryable error state.
+ */
+type StageStartGate = "brainApproval" | "quota" | "subscription" | "grade";
+function stageStartGate(message: string | null): StageStartGate | null {
+  const m = (message ?? "").toLowerCase();
+  if (m.includes("awaiting parent approval")) return "brainApproval";
+  if (m.includes("weekly learning time")) return "quota";
+  if (m.includes("not included in current subscription")) return "subscription";
+  if (m.includes("no resolvable grade")) return "grade";
+  return null;
+}
+
 export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tutorId: string }) {
   const t = useTranslations("learner.stage");
   const tStages = useTranslations("learner.stages");

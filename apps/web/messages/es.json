@@ -1958,7 +1958,8 @@
         "send": "Enviar invitación",
         "sending": "Enviando…",
         "success": "Invitación enviada.",
-        "therapistTitle": "Invitar a un terapeuta"
+        "therapistTitle": "Invitar a un terapeuta",
+        "deliveryWarn": "La invitación se creó, pero el correo no pudo entregarse. Puedes reenviarla desde la pestaña Invitaciones."
       },
       "noLearners": "Agrega primero un estudiante para empezar a invitar a cuidadores y terapeutas.",
       "selectLearner": "Elige un estudiante",
@@ -7969,7 +7970,11 @@
       "sectionInvitations": "Invitaciones pendientes",
       "since": "Activo desde",
       "subtitle": "Lo que el padre/madre que te invitó ha compartido contigo.",
-      "title": "Tu acceso"
+      "title": "Tu acceso",
+      "noPendingInvitations": "No hay invitaciones pendientes.",
+      "accept": "Aceptar",
+      "decline": "Rechazar",
+      "acceptError": "No pudimos aceptar esta invitación. Asegúrate de haber iniciado sesión con el correo invitado y de que esté verificado."
     },
     "accessBody": "{inviter} comparte contigo el progreso y los mensajes de {learner}. La cuenta y la facturación quedan a cargo del padre/madre.",
     "accessRevokedBody": "{inviter} ha finalizado tu acceso como cuidador. Ponte en contacto si necesitas que te vuelva a invitar.",
@@ -8819,6 +8824,9 @@
     },
     "messages": {
       "subtitle": "Mantente en contacto con los equipos de apoyo de tus clientes."
+    },
+    "access": {
+      "acceptError": "No pudimos aceptar esta invitación. Asegúrate de haber iniciado sesión con el correo invitado y de que esté verificado."
     }
   },
   "trust": {

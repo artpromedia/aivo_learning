@@ -20,6 +20,13 @@ import { resolveGradeTargets } from "../services/grade-target.js";
 import { emitMasterySignals, emitMasteryObservations, type MasteryMovement } from "../services/mastery-signal-emitter.js";
 import { resolveModelDelivery } from "../services/mastery-model-client.js";
 import { writeMasteryToWebStore } from "../services/web-mastery-writer.js";
+import {
+  familySubjectKey,
+  foldSubjectMastery,
+  recordLessonEngagement,
+  resolveSessionCorrectness,
+  writeSessionMasteryToBrainState,
+} from "../services/completion-rollup.js";
 import { resolveTenantId, requireLearnerAccess } from "../lib/tenant.js";
 import { checkLearnerTutorAccess } from "../lib/entitlements.js";
 import { resolveSessionAccess } from "../lib/learner-usage.js";
@@ -853,6 +860,10 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       const access = await requireLearnerAccess(request, reply, db, session.learnerId);
       if (!access) return;
 
+      // A repeat POST (client retry after a lost response) must not
+      // double-count mastery folds, streaks, milestones or badges.
+      const alreadyCompleted = session.status === "COMPLETED";
+
       const durationSeconds = Math.floor((Date.now() - session.startedAt.getTime()) / 1000);
 
       // Compute multi-signal XP + quality unless caller supplied a final xpEarned.
@@ -901,9 +912,65 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         completedAt: new Date().toISOString(),
       });
 
+      // P1 (learner progress pipeline): the web tutor stage completes with
+      // only beat counts, so nothing reached the stores the parent + teacher
+      // dashboards read. Resolve the session's REAL correctness evidence
+      // (explicit counts, else the beatProgress cursor persisted on every
+      // capture) and roll it up server-side: fold it into
+      // brain_states.masteryLevels (the family mastery read) and derive a
+      // defensible subject aggregate for the gradebook when the caller
+      // supplied no masteryUpdates. Guarded by alreadyCompleted so a client
+      // retry cannot double-fold the same evidence.
+      const correctness = resolveSessionCorrectness(
+        body,
+        ((session.sessionData as Record<string, unknown> | null) ?? {}).beatProgress as
+          | { captures?: unknown; correctCount?: unknown }
+          | undefined,
+      );
+      let effectiveMasteryUpdates: Record<string, number> | undefined =
+        masteryUpdates && Object.keys(masteryUpdates).length > 0
+          ? (masteryUpdates as Record<string, number>)
+          : undefined;
+      if (!alreadyCompleted && correctness) {
+        const familyKey = familySubjectKey(session.subject);
+        const stagePlanTitle = (
+          (session.sessionData as Record<string, unknown> | null)?.stagePlan as
+            | { title?: unknown }
+            | undefined
+        )?.title;
+        let derivedAfter: number | null = null;
+        try {
+          const fold = await writeSessionMasteryToBrainState(db, request.log, {
+            learnerId: session.learnerId,
+            subject: session.subject,
+            topic: typeof stagePlanTitle === "string" ? stagePlanTitle : undefined,
+            correctness,
+          });
+          derivedAfter = fold?.subjectAfter ?? null;
+        } catch (err) {
+          request.log.warn(
+            {
+              event: "completion_rollup.mastery_failed",
+              learnerId: session.learnerId,
+              err: err instanceof Error ? err.message : String(err),
+            },
+            "brain-state mastery fold failed (non-fatal)",
+          );
+        }
+        if (!effectiveMasteryUpdates) {
+          // Defensible aggregate: correct/total folded into the subject
+          // mastery with the shared EWMA (small learning rate), so the
+          // gradebook + web mastery store + recommendation signals see the
+          // same movement the brain state recorded.
+          effectiveMasteryUpdates = {
+            [familyKey]: derivedAfter ?? foldSubjectMastery(0, correctness.ratio),
+          };
+        }
+      }
+
       const masteryMovements: MasteryMovement[] = [];
-      if (masteryUpdates) {
-        for (const [skill, score] of Object.entries(masteryUpdates)) {
+      if (effectiveMasteryUpdates) {
+        for (const [skill, score] of Object.entries(effectiveMasteryUpdates)) {
           const existing = await db
             .select()
             .from(gradebookEntries)
@@ -954,12 +1021,12 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       // Sprint 7: land the same evidence in the web mastery store (the one
       // that drives selection, paths, snapshots, recommendations). Resilient
       // — a mastery-store failure must never fail session completion.
-      if (masteryUpdates && Object.keys(masteryUpdates).length > 0) {
+      if (effectiveMasteryUpdates && Object.keys(effectiveMasteryUpdates).length > 0) {
         try {
           await writeMasteryToWebStore(db, request.log, {
             tenantId: session.tenantId,
             learnerId: session.learnerId,
-            updates: masteryUpdates as Record<string, number>,
+            updates: effectiveMasteryUpdates,
           });
         } catch (err) {
           request.log.warn(
@@ -1019,6 +1086,29 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         })().catch(() => {});
       }
 
+      // P1 (learner progress pipeline): streak + daily-activity milestone +
+      // badge awards — the rows the parent home engagement KPIs and the
+      // learner rewards page read. Non-fatal: an engagement-store failure
+      // never fails session completion.
+      if (!alreadyCompleted) {
+        try {
+          await recordLessonEngagement(db, request.log, {
+            learnerId: session.learnerId,
+            subject: session.subject,
+            sessionId: session.id,
+          });
+        } catch (err) {
+          request.log.warn(
+            {
+              event: "completion_rollup.engagement_failed",
+              learnerId: session.learnerId,
+              err: err instanceof Error ? err.message : String(err),
+            },
+            "lesson engagement rollup failed (non-fatal)",
+          );
+        }
+      }
+
       await emitLessonAudit({
         db,
         request,
@@ -1033,7 +1123,9 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
           xpEarned: finalXp,
           completionQuality,
           masteryDelta,
-          masterySkillCount: masteryUpdates ? Object.keys(masteryUpdates).length : 0,
+          masterySkillCount: effectiveMasteryUpdates
+            ? Object.keys(effectiveMasteryUpdates).length
+            : 0,
         },
       });
 
