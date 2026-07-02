@@ -21,4 +21,6 @@ export type {
   TeacherRosterEntry, PendingInvite, TeacherCalendarEvent, TeacherReportData,
   TeacherGradebook, TeacherGradebookLearner, TeacherGradebookEntry,
   PointsGradebook, PointsGradebookLearner, TeacherQuiz, QuizResultRow,
+  // learner-facing quizzes (shared with web /learner/quizzes + /quiz/[id])
+  LearnerQuizListItem, QuizForTaking, QuizSubmissionResult,
 } from "@/lib/contracts/types";

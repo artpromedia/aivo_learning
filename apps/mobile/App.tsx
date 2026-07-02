@@ -26,6 +26,7 @@ import { Badges } from "@mobile/screens/Badges";
 import { Gradebook } from "@mobile/screens/Gradebook";
 import { Calm } from "@mobile/screens/Calm";
 import { Homework } from "@mobile/screens/Homework";
+import { Quizzes } from "@mobile/screens/Quizzes";
 import { Play } from "@mobile/screens/Play";
 import { TutorStage } from "@mobile/screens/TutorStage";
 import { Complete } from "@mobile/screens/Complete";
@@ -91,6 +92,7 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
     case "badges": body = <Badges tablet={tablet} />; break;
     case "gradebook": body = <Gradebook tablet={tablet} />; break;
     case "homework": body = <Homework tablet={tablet} />; break;
+    case "quizzes": body = <Quizzes tablet={tablet} />; break;
     case "settings": body = <Settings tablet={tablet} />; break;
     case "special-needs": body = <SpecialNeeds tablet={tablet} />; break;
     case "surfaces": body = <LearnerSurfaces tablet={tablet} />; break;

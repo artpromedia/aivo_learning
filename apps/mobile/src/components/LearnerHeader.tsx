@@ -12,6 +12,7 @@ const NAV = [
   { id: "home", label: "Home", icon: "home" },
   { id: "tutors", label: "Tutors", icon: "tutor" },
   { id: "homework", label: "Homework", icon: "notes" },
+  { id: "quizzes", label: "Quizzes", icon: "notes" },
   { id: "play", label: "Play & earn", icon: "stages" },
   { id: "surfaces", label: "Work surfaces", icon: "resources" },
   { id: "special-needs", label: "Supports", icon: "calm" },

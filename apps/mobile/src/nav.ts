@@ -13,6 +13,7 @@ export const NAV: Partial<Record<Role, NavItem[]>> = {
     { id: "home", labelKey: "home", icon: "home" },
     { id: "tutors", labelKey: "stages", icon: "stages" },
     { id: "homework", labelKey: "homework", icon: "notes" },
+    { id: "quizzes", labelKey: "quizzes", icon: "notes" },
     { id: "play", labelKey: "play", icon: "tutor" },
     { id: "surfaces", labelKey: "surfaces", icon: "resources" },
     { id: "special-needs", labelKey: "supports", icon: "calm" },

@@ -7,6 +7,7 @@ import { api } from "@mobile/shared";
 import type { Learner, LessonRun } from "@mobile/shared";
 import { useData } from "@mobile/useData";
 import { useLearnerProfile } from "@mobile/learnerProfile";
+import { useTranslations } from "@mobile/i18n";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { speak } from "@mobile/speak";
 import { Bob } from "@mobile/components/Bob";
@@ -23,6 +24,9 @@ const TRIO = [
 export function LearnerHome({ tablet }: { tablet?: boolean }) {
   const { setScreen, setStageTutor, currentUser } = useApp();
   const { theme, a11y, audioFirst } = useLearnerProfile();
+  // Web learner home quick-card parity: the 📝 Quizzes tile uses the same
+  // learner.quizzes.homeTitle/homeBody catalog keys as apps/web/src/app/learner/page.tsx.
+  const tq = useTranslations("learner.quizzes");
   const learnerId = currentUser?.userId ?? "liam";
   const learner = useData<Learner | undefined>(() => api.getLearner(learnerId), [learnerId], undefined as never);
   const runs = useData<LessonRun[]>(() => api.listLessonRuns(learnerId), [learnerId], []);
@@ -88,10 +92,18 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
     </ScanTarget>
   );
 
+  // Quick tiles — mirrors the web learner home quick cards; the 📝 Quizzes tile
+  // deep-links into the native quiz list (web: /learner/quizzes).
+  const tiles = [
+    TRIO[0],
+    { id: "quizzes", emoji: "📝", title: tq("homeTitle"), sub: tq("homeBody") },
+    TRIO[1],
+    TRIO[2],
+  ];
   const trio = (
     <View style={s.trio}>
-      {TRIO.map((t) => (
-        <ScanTarget key={t.id} onActivate={() => setScreen(t.id)} label={t.title} radius={RADIUS.tile} style={{ flex: 1 }}>
+      {tiles.map((t) => (
+        <ScanTarget key={t.id} onActivate={() => setScreen(t.id)} label={t.title} radius={RADIUS.tile} style={s.tileWrap}>
           <Pressable onPress={() => setScreen(t.id)} accessibilityRole="button" style={[s.tile, cardStyle, { minHeight: hit + 34 }]}>
             <Text style={{ fontSize: 26 }}>{t.emoji}</Text>
             <Text style={[s.tileTitle, { color: theme.text }]}>{t.title}</Text>
@@ -186,7 +198,8 @@ const s = StyleSheet.create({
   hwBody: { fontSize: 13, color: C.ink2, marginTop: 2, fontFamily: FONT.body },
   hwCircle: { width: 38, height: 38, borderRadius: 19, backgroundColor: C.teal, alignItems: "center", justifyContent: "center" },
 
-  trio: { flexDirection: "row", gap: 11 },
+  trio: { flexDirection: "row", flexWrap: "wrap", gap: 11 },
+  tileWrap: { flexBasis: "47%", flexGrow: 1 },
   tile: { flex: 1, backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.tile, padding: 14, gap: 4, ...shadow(3) },
   tileTitle: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 15, color: C.ink, marginTop: 2 },
   tileSub: { fontSize: 11.5, color: C.muted, fontFamily: FONT.body },

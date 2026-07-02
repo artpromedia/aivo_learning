@@ -78,6 +78,10 @@ const REQUIRED_READS: Record<string, string[]> = {
   "TutorStage.tsx": ["api.listTutorsForLearner"],
   // Web RewardsClient reads the canonical family-svc rewards summary.
   "Rewards.tsx": ["api.getEngagementState", "api.getLearnerRewards"],
+  // Web /learner/quizzes (QuizzesClient) lists via listQuizzesForLearner; the
+  // web take surface (/quiz/[id]) reads the answer-key-stripped take shape via
+  // getQuizForTaking — mobile hosts that take flow in-screen.
+  "Quizzes.tsx": ["api.listQuizzesForLearner", "api.getQuizForTaking"],
 };
 
 for (const [file, reads] of Object.entries(REQUIRED_READS)) {

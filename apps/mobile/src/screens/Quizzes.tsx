@@ -1,0 +1,322 @@
+import * as React from "react";
+import { View, Text, Pressable, TextInput, ActivityIndicator, StyleSheet } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
+import { api } from "@mobile/shared";
+import type { LearnerQuizListItem, QuizForTaking, QuizSubmissionResult } from "@mobile/shared";
+import { masteryColor } from "@/lib/grade";
+import { useData } from "@mobile/useData";
+import { DataState } from "@mobile/components/StateKit";
+import { useLearnerProfile } from "@mobile/learnerProfile";
+import { useTranslations } from "@mobile/i18n";
+import { BackToHome } from "@mobile/components/LearnerBits";
+
+/**
+ * Learner "my quizzes" — REAL: api.listQuizzesForLearner() (family-svc scopes
+ * published quizzes to THIS learner from the LEARNER session token; no learnerId
+ * ever leaves the client). Mirrors web /learner/quizzes (QuizzesClient): each
+ * card shows title, question count and the learner's own New vs Done + real
+ * score — never a fabricated status.
+ *
+ * Tapping a quiz opens the in-screen take view (mobile selection pattern, like
+ * Homework's assignment handling): api.getQuizForTaking(id) fetches the
+ * answer-key-stripped take shape (web hosts this at /quiz/[id]),
+ * api.submitQuiz(id, { answers }) auto-grades server-side, and the REAL
+ * returned score is shown before the list re-reads submission state.
+ */
+export function Quizzes({ tablet }: { tablet?: boolean }) {
+  const t = useTranslations("learner.quizzes");
+  const { theme, a11y } = useLearnerProfile();
+  const [takingId, setTakingId] = React.useState<string | null>(null);
+  // Bumped after a submission so the returning list re-reads the learner's
+  // submission state from the service (New flips to Done + score) — the chip
+  // always reflects what family-svc graded, never a locally-invented result.
+  const [listGen, setListGen] = React.useState(0);
+  const quizzes = useData<LearnerQuizListItem[]>(() => api.listQuizzesForLearner(), [listGen], []);
+  const cardStyle = { backgroundColor: theme.card, borderColor: theme.cardBorder };
+
+  if (takingId) {
+    return (
+      <TakeQuiz
+        id={takingId}
+        tablet={tablet}
+        onDone={(submitted) => {
+          setTakingId(null);
+          if (submitted) setListGen((n) => n + 1);
+        }}
+      />
+    );
+  }
+
+  return (
+    <View>
+      <BackToHome />
+      <View style={s.coach}>
+        <Text style={{ fontSize: 26 }}>☁️</Text>
+        <Text style={s.coachText}>{t("coach")}</Text>
+      </View>
+      <Text style={[s.title, { color: theme.text }, tablet && { fontSize: 30 }]}>{t("title")}</Text>
+      <Text style={[s.intro, { color: theme.textMuted }]}>{t("intro")}</Text>
+
+      <DataState<LearnerQuizListItem[]> r={quizzes} isEmpty={() => false}>
+        {(list) =>
+          list.length === 0 ? (
+            // Honest empty — mirrors the web empty card (published quizzes only).
+            <View style={[s.emptyCard, cardStyle]}>
+              <Text style={{ fontSize: 34 }}>📝</Text>
+              <Text style={[s.emptyTitle, { color: theme.text }]}>{t("emptyTitle")}</Text>
+              <Text style={[s.emptyBody, { color: theme.textMuted }]}>{t("emptyBody")}</Text>
+            </View>
+          ) : (
+            <View style={{ gap: 11 }}>
+              {list.map((q) => {
+                const scoreLabel =
+                  q.submitted && typeof q.pctCorrect === "number" ? t("score", { pct: q.pctCorrect }) : null;
+                return (
+                  <Pressable
+                    key={q.id}
+                    onPress={() => setTakingId(q.id)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${q.title} — ${q.submitted ? t("done") : t("new")}${scoreLabel ? `, ${scoreLabel}` : ""}`}
+                    style={[s.card, cardStyle, { minHeight: Math.max(64, a11y.hitTarget) }]}
+                  >
+                    <View style={[s.cardEmoji, { backgroundColor: theme.dark ? "rgba(255,255,255,0.10)" : C.primaryWash }]}>
+                      <Text style={{ fontSize: 24 }}>{q.submitted ? "🏅" : "📝"}</Text>
+                    </View>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text style={[s.cardTitle, { color: theme.text }]} numberOfLines={1}>{q.title}</Text>
+                      <Text style={[s.cardMeta, { color: theme.textMuted }]} numberOfLines={1}>
+                        {q.subject ? `${q.subject} · ` : ""}
+                        {t("questions", { count: q.questionCount })}
+                      </Text>
+                      <View style={s.chipRow}>
+                        {q.submitted ? (
+                          <>
+                            <View style={s.doneChip}><Text style={s.doneChipText}>✓ {t("done")}</Text></View>
+                            {scoreLabel ? (
+                              <Text style={[s.scoreText, { color: masteryColor(q.pctCorrect as number) }]}>{scoreLabel}</Text>
+                            ) : null}
+                          </>
+                        ) : (
+                          <View style={s.newChip}><Text style={s.newChipText}>{t("new")}</Text></View>
+                        )}
+                      </View>
+                    </View>
+                    {q.submitted ? (
+                      <View style={[s.goCircle, { backgroundColor: theme.surface }]}>
+                        <Text style={[s.goArrow, { color: theme.textMuted }]}>→</Text>
+                      </View>
+                    ) : (
+                      <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.goCircle, shadowPurple(8)]}>
+                        <Text style={[s.goArrow, { color: "#fff" }]}>→</Text>
+                      </LinearGradient>
+                    )}
+                  </Pressable>
+                );
+              })}
+            </View>
+          )
+        }
+      </DataState>
+    </View>
+  );
+}
+
+/** In-screen take view — one scrollable list of questions with tappable answers.
+ *  Grading is server-side only: submitQuiz sends answers, family-svc derives the
+ *  learner from the LEARNER token and returns the real score. */
+function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone: (submitted: boolean) => void }) {
+  const t = useTranslations("learner.quizzes");
+  const { theme, a11y } = useLearnerProfile();
+  // Web parity (/quiz/[id] take surface): the take shape arrives with the
+  // answer key stripped server-side — the client never sees correct answers.
+  const quiz = useData<QuizForTaking | undefined>(() => api.getQuizForTaking(id), [id], undefined as never);
+  const [answers, setAnswers] = React.useState<Record<string, string>>({});
+  const [result, setResult] = React.useState<QuizSubmissionResult | null>(null);
+  const [submitting, setSubmitting] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+  const cardStyle = { backgroundColor: theme.card, borderColor: theme.cardBorder };
+
+  const submit = async (questions: QuizForTaking["questions"]) => {
+    if (submitting || result) return;
+    setSubmitting(true);
+    setError(null);
+    // Answers only — NEVER a learnerId; the server grades from the LEARNER token.
+    const r = await api.submitQuiz(id, {
+      answers: questions.map((q) => ({ questionId: q.id, response: answers[q.id] ?? null })),
+    });
+    setSubmitting(false);
+    if (r.status === "success" && r.data) setResult(r.data);
+    else setError("Hmm, that didn't work — let's try again.");
+  };
+
+  const resultById = new Map((result?.results ?? []).map((x) => [x.questionId, x]));
+
+  return (
+    <View>
+      <Pressable onPress={() => onDone(!!result)} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: 44 }]}>
+        <Text style={[s.backText, { color: theme.accent }]}>←  {t("back")}</Text>
+      </Pressable>
+
+      <DataState<QuizForTaking | undefined> r={quiz} isEmpty={(d) => !d}>
+        {(data) => (
+          <>
+            <Text style={[s.title, { color: theme.text }, tablet && { fontSize: 30 }]}>{data!.quiz.title}</Text>
+            <Text style={[s.intro, { color: theme.textMuted }]}>
+              {data!.quiz.description ? `${data!.quiz.description} · ` : ""}
+              {t("questions", { count: data!.questions.length })}
+            </Text>
+
+            {result ? (
+              <View style={[s.resultCard, cardStyle]} accessibilityLiveRegion="polite">
+                <Text style={{ fontSize: 34 }}>🎉</Text>
+                <Text style={[s.resultPct, { color: masteryColor(result.pctCorrect) }]}>{result.pctCorrect}%</Text>
+                <Text style={[s.resultScore, { color: theme.text }]}>{t("score", { pct: result.pctCorrect })}</Text>
+                <Text style={[s.resultMeta, { color: theme.textMuted }]}>{result.score} / {result.maxScore}</Text>
+                <Pressable onPress={() => onDone(true)} accessibilityRole="button" style={[s.primary, shadowPurple(12), { marginTop: 14 }]}>
+                  <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: a11y.hitTarget }]}>
+                    <Text style={s.primaryText}>{t("title")}  →</Text>
+                  </LinearGradient>
+                </Pressable>
+              </View>
+            ) : null}
+
+            <View style={{ gap: 12, marginTop: 14 }}>
+              {data!.questions.map((q, i) => {
+                const verdict = resultById.get(q.id);
+                const picked = answers[q.id];
+                return (
+                  <View
+                    key={q.id}
+                    style={[s.qCard, cardStyle, verdict ? { borderColor: verdict.isCorrect ? "#34D399" : "#F87171", borderWidth: 1.5 } : null]}
+                  >
+                    <View style={s.qHead}>
+                      <View style={[s.qNum, { backgroundColor: theme.dark ? "rgba(255,255,255,0.10)" : C.primaryWash }]}>
+                        <Text style={[s.qNumText, { color: theme.accent }]}>{i + 1}</Text>
+                      </View>
+                      <Text style={[s.qPrompt, { color: theme.text }]}>{q.prompt}</Text>
+                      {verdict ? (
+                        <Text style={{ fontSize: 17 }} accessibilityLabel={verdict.isCorrect ? "correct" : "incorrect"}>
+                          {verdict.isCorrect ? "✅" : "❌"}
+                        </Text>
+                      ) : null}
+                    </View>
+                    {q.type === "short_answer" ? (
+                      <TextInput
+                        value={picked ?? ""}
+                        editable={!result}
+                        onChangeText={(v) => setAnswers((a) => ({ ...a, [q.id]: v }))}
+                        placeholder="Your answer"
+                        placeholderTextColor={theme.textMuted}
+                        accessibilityLabel={q.prompt}
+                        style={[s.input, { backgroundColor: theme.card, borderColor: theme.cardBorder, color: theme.text }]}
+                      />
+                    ) : (
+                      <View style={q.type === "true_false" ? s.optRow : s.optCol}>
+                        {(q.type === "true_false" ? ["true", "false"] : q.options ?? []).map((opt) => {
+                          const selected = picked === opt;
+                          return (
+                            <Pressable
+                              key={opt}
+                              onPress={() => { if (!result) setAnswers((a) => ({ ...a, [q.id]: opt })); }}
+                              disabled={!!result}
+                              accessibilityRole="radio"
+                              accessibilityState={{ checked: selected, disabled: !!result }}
+                              accessibilityLabel={opt}
+                              style={[
+                                s.option,
+                                { borderColor: theme.cardBorder, minHeight: Math.max(44, a11y.hitTarget) },
+                                q.type === "true_false" && { flex: 1 },
+                                selected && { borderColor: theme.accent, borderWidth: 2 },
+                              ]}
+                            >
+                              <View style={[s.optDot, { borderColor: selected ? theme.accent : theme.cardBorder }, selected && { backgroundColor: theme.accent }]}>
+                                {selected ? <Text style={s.optDotCheck}>✓</Text> : null}
+                              </View>
+                              <Text
+                                style={[
+                                  s.optText,
+                                  { color: theme.text },
+                                  q.type === "true_false" && { textTransform: "capitalize" },
+                                  selected && { color: theme.accent, fontWeight: "800" },
+                                ]}
+                              >
+                                {opt}
+                              </Text>
+                            </Pressable>
+                          );
+                        })}
+                      </View>
+                    )}
+                  </View>
+                );
+              })}
+            </View>
+
+            {error ? <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text> : null}
+
+            {!result && data!.questions.length > 0 ? (
+              submitting ? (
+                <View style={[s.primary, s.busy, shadowPurple(12)]}>
+                  <ActivityIndicator color="#fff" />
+                  <Text style={s.primaryText}>  Sending…</Text>
+                </View>
+              ) : (
+                <Pressable onPress={() => submit(data!.questions)} accessibilityRole="button" style={[s.primary, shadowPurple(12)]}>
+                  <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: a11y.hitTarget }]}>
+                    <Text style={s.primaryText}>Submit quiz  →</Text>
+                  </LinearGradient>
+                </Pressable>
+              )
+            ) : null}
+          </>
+        )}
+      </DataState>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  coach: { flexDirection: "row", alignItems: "center", gap: 11, backgroundColor: C.primaryWash, borderRadius: RADIUS.lg, padding: 14, marginBottom: 14 },
+  coachText: { flex: 1, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 15.5, color: C.ink },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 25, color: C.ink, marginBottom: 2 },
+  intro: { fontSize: 14.5, color: C.ink2, fontFamily: FONT.body, marginBottom: 14, lineHeight: 20 },
+  emptyCard: { alignItems: "center", borderWidth: 1, borderRadius: RADIUS.tile, paddingVertical: 30, paddingHorizontal: 20, ...shadow(2) },
+  emptyTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16.5, marginTop: 6, textAlign: "center" },
+  emptyBody: { fontSize: 13.5, fontFamily: FONT.body, marginTop: 4, textAlign: "center", lineHeight: 19, maxWidth: 300 },
+  card: { flexDirection: "row", alignItems: "center", gap: 13, borderWidth: 1, borderRadius: RADIUS.tile, padding: 14, ...shadow(2) },
+  cardEmoji: { width: 50, height: 50, borderRadius: 16, alignItems: "center", justifyContent: "center" },
+  cardTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16 },
+  cardMeta: { fontSize: 12.5, fontFamily: FONT.body, marginTop: 1 },
+  chipRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 },
+  doneChip: { flexDirection: "row", alignItems: "center", backgroundColor: "#ECFDF5", borderRadius: RADIUS.pill, paddingHorizontal: 10, paddingVertical: 3 },
+  doneChipText: { color: "#059669", fontWeight: "800", fontSize: 11.5 },
+  newChip: { backgroundColor: C.primaryWash, borderRadius: RADIUS.pill, paddingHorizontal: 10, paddingVertical: 3 },
+  newChipText: { color: C.primary, fontWeight: "800", fontSize: 11.5 },
+  scoreText: { fontWeight: "800", fontSize: 12.5 },
+  goCircle: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
+  goArrow: { fontWeight: "800", fontSize: 16 },
+  back: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", borderWidth: 1, borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 8, marginBottom: 14 },
+  backText: { fontWeight: "800", fontSize: 13.5 },
+  resultCard: { alignItems: "center", borderWidth: 1, borderRadius: RADIUS.card, padding: 20, marginTop: 4, ...shadow(4) },
+  resultPct: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 40, marginTop: 2 },
+  resultScore: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 15.5, marginTop: 2 },
+  resultMeta: { fontSize: 13, fontFamily: FONT.body, marginTop: 2 },
+  qCard: { borderWidth: 1, borderRadius: RADIUS.tile, padding: 14, ...shadow(2) },
+  qHead: { flexDirection: "row", alignItems: "flex-start", gap: 9, marginBottom: 10 },
+  qNum: { width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center", marginTop: 1 },
+  qNumText: { fontWeight: "800", fontSize: 12.5 },
+  qPrompt: { flex: 1, fontWeight: "800", fontSize: 15, lineHeight: 21 },
+  optCol: { gap: 8 },
+  optRow: { flexDirection: "row", gap: 8 },
+  option: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderRadius: RADIUS.md, paddingHorizontal: 13, paddingVertical: 10 },
+  optDot: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: "center", justifyContent: "center" },
+  optDotCheck: { color: "#fff", fontSize: 11, fontWeight: "800" },
+  optText: { flex: 1, fontSize: 14.5, fontWeight: "600", fontFamily: FONT.body },
+  input: { borderWidth: 1, borderRadius: RADIUS.md, padding: 12, minHeight: 48, fontSize: 15, fontFamily: FONT.body },
+  error: { color: "#DC2626", fontWeight: "700", fontSize: 13.5, marginTop: 12, textAlign: "center" },
+  primary: { width: "100%", borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 16 },
+  primaryGrad: { flexDirection: "row", gap: 10, height: 54, alignItems: "center", justifyContent: "center" },
+  busy: { flexDirection: "row", height: 54, alignItems: "center", justifyContent: "center", backgroundColor: C.primary },
+  primaryText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 17 },
+});

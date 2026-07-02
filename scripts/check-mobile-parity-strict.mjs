@@ -231,11 +231,12 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   // (which doesn't read engagement). The one-screen-two-pages fan-in makes the
   // read legitimately asymmetric on the guardian side.
   "Homework:api.getLearnerEngagement",
-  // (A) Homework additionally backs learner/quizzes (routeParity maps the web
-  // learner quiz list there because mobile has no quiz screen yet — Homework is
-  // the screen that hosts learner work). The quizzes read is tracked parity
-  // debt for a future native quiz screen, not silent drift.
-  "Homework:api.listQuizzesForLearner",
+  // (B) Quizzes backs learner/quizzes; the list read (listQuizzesForLearner) is
+  // true two-sided parity. The TAKE surface on web is the non-role route
+  // /quiz/[id] (apps/web/src/app/quiz/[id]/page.tsx), which performs the same
+  // api.getQuizForTaking read; mobile hosts the take flow in-screen, so the
+  // read looks mobile-only to this role-scoped audit. Structural, not drift.
+  "Quizzes:api.getQuizForTaking",
   "LearnerHome:api.listLessonRuns",
   "Rewards:api.getEngagementState",
   "TeacherGradebook:api.getPointsGradebook",
