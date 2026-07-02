@@ -5685,7 +5685,19 @@
         "settingsSaveError": "No se pudo guardar. Inténtalo de nuevo.",
         "settingsBrandingDisplayNamePlaceholder": "p. ej. Westside Unified",
         "settingsAddFeature": "Añadir anulación de función",
-        "settingsFeatureKeyPlaceholder": "clave de función (p. ej. advancedAnalytics)"
+        "settingsFeatureKeyPlaceholder": "clave de función (p. ej. advancedAnalytics)",
+        "schoolsAdd": "Añadir escuela",
+        "schoolsAdding": "Añadiendo…",
+        "schoolsAdded": "Se añadió {name}.",
+        "schoolsAddFailed": "No se pudo añadir la escuela. Inténtalo de nuevo.",
+        "schoolsFieldName": "Nombre de la escuela",
+        "schoolsFieldCity": "Ciudad",
+        "schoolsFieldState": "Estado / región",
+        "schoolsFieldPrincipal": "Nombre del director/a",
+        "schoolsFieldPrincipalEmail": "Correo del director/a",
+        "schoolsFieldPhone": "Teléfono",
+        "schoolsEmptyTitle": "Aún no hay escuelas",
+        "schoolsEmptyBody": "Añade tu primera escuela para empezar a inscribir estudiantes y personal."
       },
       "activity": [
         {

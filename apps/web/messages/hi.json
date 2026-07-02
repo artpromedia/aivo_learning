@@ -5685,7 +5685,19 @@
         "settingsSaveError": "सहेजा नहीं जा सका. कृपया पुनः प्रयास करें.",
         "settingsBrandingDisplayNamePlaceholder": "उदा. Westside Unified",
         "settingsAddFeature": "फ़ीचर ओवरराइड जोड़ें",
-        "settingsFeatureKeyPlaceholder": "फ़ीचर कुंजी (उदा. advancedAnalytics)"
+        "settingsFeatureKeyPlaceholder": "फ़ीचर कुंजी (उदा. advancedAnalytics)",
+        "schoolsAdd": "स्कूल जोड़ें",
+        "schoolsAdding": "जोड़ा जा रहा है…",
+        "schoolsAdded": "{name} जोड़ा गया।",
+        "schoolsAddFailed": "स्कूल जोड़ा नहीं जा सका। कृपया फिर से प्रयास करें।",
+        "schoolsFieldName": "स्कूल का नाम",
+        "schoolsFieldCity": "शहर",
+        "schoolsFieldState": "राज्य / क्षेत्र",
+        "schoolsFieldPrincipal": "प्रधानाचार्य का नाम",
+        "schoolsFieldPrincipalEmail": "प्रधानाचार्य का ईमेल",
+        "schoolsFieldPhone": "फ़ोन",
+        "schoolsEmptyTitle": "अभी कोई स्कूल नहीं",
+        "schoolsEmptyBody": "शिक्षार्थियों और स्टाफ़ का नामांकन शुरू करने के लिए अपना पहला स्कूल जोड़ें।"
       },
       "activity": [
         {

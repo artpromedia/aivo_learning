@@ -5685,7 +5685,19 @@
         "settingsSaveError": "Speichern fehlgeschlagen. Bitte versuchen Sie es erneut.",
         "settingsBrandingDisplayNamePlaceholder": "z. B. Westside Unified",
         "settingsAddFeature": "Funktionsüberschreibung hinzufügen",
-        "settingsFeatureKeyPlaceholder": "Funktionsschlüssel (z. B. advancedAnalytics)"
+        "settingsFeatureKeyPlaceholder": "Funktionsschlüssel (z. B. advancedAnalytics)",
+        "schoolsAdd": "Schule hinzufügen",
+        "schoolsAdding": "Wird hinzugefügt…",
+        "schoolsAdded": "{name} hinzugefügt.",
+        "schoolsAddFailed": "Die Schule konnte nicht hinzugefügt werden. Bitte erneut versuchen.",
+        "schoolsFieldName": "Name der Schule",
+        "schoolsFieldCity": "Stadt",
+        "schoolsFieldState": "Bundesland / Region",
+        "schoolsFieldPrincipal": "Name der Schulleitung",
+        "schoolsFieldPrincipalEmail": "E-Mail der Schulleitung",
+        "schoolsFieldPhone": "Telefon",
+        "schoolsEmptyTitle": "Noch keine Schulen",
+        "schoolsEmptyBody": "Fügen Sie Ihre erste Schule hinzu, um Lernende und Personal aufzunehmen."
       },
       "activity": [
         {

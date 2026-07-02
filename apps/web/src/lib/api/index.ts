@@ -1849,6 +1849,26 @@ export const listDistrictSchools = (search?: string) =>
     identityBackendUnavailable,
   );
 
+/** POST /api/district/schools — create a school in the caller's district. */
+export interface CreateDistrictSchoolInput {
+  name: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  zip?: string;
+  phone?: string;
+  principalName?: string;
+  principalEmail?: string;
+}
+export const createDistrictSchool = (input: CreateDistrictSchoolInput) =>
+  viaServiceWrite<{ school?: { id: string; name: string } }, { id: string; name: string }>(
+    "identity",
+    `/api/district/schools`,
+    { method: "POST", body: input },
+    (w) => ({ id: w?.school?.id ?? "", name: w?.school?.name ?? input.name }),
+    identityBackendUnavailable,
+  );
+
 export const listDistrictLearners = (
   params: { page?: number; pageSize?: number; search?: string; school?: string; grade?: string; fl?: string } = {},
 ) =>

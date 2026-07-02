@@ -5685,7 +5685,19 @@
         "settingsSaveError": "无法保存，请重试。",
         "settingsBrandingDisplayNamePlaceholder": "例如：Westside Unified",
         "settingsAddFeature": "添加功能覆盖",
-        "settingsFeatureKeyPlaceholder": "功能键（例如：advancedAnalytics）"
+        "settingsFeatureKeyPlaceholder": "功能键（例如：advancedAnalytics）",
+        "schoolsAdd": "添加学校",
+        "schoolsAdding": "正在添加…",
+        "schoolsAdded": "已添加 {name}。",
+        "schoolsAddFailed": "无法添加学校，请重试。",
+        "schoolsFieldName": "学校名称",
+        "schoolsFieldCity": "城市",
+        "schoolsFieldState": "州 / 地区",
+        "schoolsFieldPrincipal": "校长姓名",
+        "schoolsFieldPrincipalEmail": "校长邮箱",
+        "schoolsFieldPhone": "电话",
+        "schoolsEmptyTitle": "还没有学校",
+        "schoolsEmptyBody": "添加您的第一所学校，开始注册学习者和教职员工。"
       },
       "activity": [
         {

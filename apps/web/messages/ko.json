@@ -5685,7 +5685,19 @@
         "settingsSaveError": "저장할 수 없습니다. 다시 시도해 주세요.",
         "settingsBrandingDisplayNamePlaceholder": "예: Westside Unified",
         "settingsAddFeature": "기능 재정의 추가",
-        "settingsFeatureKeyPlaceholder": "기능 키(예: advancedAnalytics)"
+        "settingsFeatureKeyPlaceholder": "기능 키(예: advancedAnalytics)",
+        "schoolsAdd": "학교 추가",
+        "schoolsAdding": "추가 중…",
+        "schoolsAdded": "{name}이(가) 추가되었습니다.",
+        "schoolsAddFailed": "학교를 추가하지 못했습니다. 다시 시도해 주세요.",
+        "schoolsFieldName": "학교 이름",
+        "schoolsFieldCity": "도시",
+        "schoolsFieldState": "주 / 지역",
+        "schoolsFieldPrincipal": "교장 이름",
+        "schoolsFieldPrincipalEmail": "교장 이메일",
+        "schoolsFieldPhone": "전화번호",
+        "schoolsEmptyTitle": "아직 학교가 없습니다",
+        "schoolsEmptyBody": "첫 학교를 추가하여 학습자와 교직원 등록을 시작하세요."
       },
       "activity": [
         {

@@ -5685,7 +5685,19 @@
         "settingsSaveError": "تعذّر الحفظ. يرجى المحاولة مرة أخرى.",
         "settingsBrandingDisplayNamePlaceholder": "مثال: Westside Unified",
         "settingsAddFeature": "إضافة تجاوز للميزة",
-        "settingsFeatureKeyPlaceholder": "مفتاح الميزة (مثال: advancedAnalytics)"
+        "settingsFeatureKeyPlaceholder": "مفتاح الميزة (مثال: advancedAnalytics)",
+        "schoolsAdd": "إضافة مدرسة",
+        "schoolsAdding": "جارٍ الإضافة…",
+        "schoolsAdded": "تمت إضافة {name}.",
+        "schoolsAddFailed": "تعذّرت إضافة المدرسة. يرجى المحاولة مرة أخرى.",
+        "schoolsFieldName": "اسم المدرسة",
+        "schoolsFieldCity": "المدينة",
+        "schoolsFieldState": "الولاية / المنطقة",
+        "schoolsFieldPrincipal": "اسم مدير المدرسة",
+        "schoolsFieldPrincipalEmail": "البريد الإلكتروني لمدير المدرسة",
+        "schoolsFieldPhone": "الهاتف",
+        "schoolsEmptyTitle": "لا توجد مدارس بعد",
+        "schoolsEmptyBody": "أضف مدرستك الأولى لبدء تسجيل المتعلمين والموظفين."
       },
       "activity": [
         {

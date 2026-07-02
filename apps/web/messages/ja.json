@@ -5685,7 +5685,19 @@
         "settingsSaveError": "保存できませんでした。もう一度お試しください。",
         "settingsBrandingDisplayNamePlaceholder": "例：Westside Unified",
         "settingsAddFeature": "機能オーバーライドを追加",
-        "settingsFeatureKeyPlaceholder": "機能キー（例：advancedAnalytics）"
+        "settingsFeatureKeyPlaceholder": "機能キー（例：advancedAnalytics）",
+        "schoolsAdd": "学校を追加",
+        "schoolsAdding": "追加中…",
+        "schoolsAdded": "{name} を追加しました。",
+        "schoolsAddFailed": "学校を追加できませんでした。もう一度お試しください。",
+        "schoolsFieldName": "学校名",
+        "schoolsFieldCity": "市区町村",
+        "schoolsFieldState": "都道府県 / 地域",
+        "schoolsFieldPrincipal": "校長名",
+        "schoolsFieldPrincipalEmail": "校長のメールアドレス",
+        "schoolsFieldPhone": "電話番号",
+        "schoolsEmptyTitle": "学校はまだありません",
+        "schoolsEmptyBody": "最初の学校を追加して、学習者とスタッフの登録を始めましょう。"
       },
       "activity": [
         {

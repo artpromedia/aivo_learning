@@ -5685,7 +5685,19 @@
         "settingsSaveError": "Não foi possível salvar. Tente novamente.",
         "settingsBrandingDisplayNamePlaceholder": "ex.: Westside Unified",
         "settingsAddFeature": "Adicionar substituição de recurso",
-        "settingsFeatureKeyPlaceholder": "chave do recurso (ex.: advancedAnalytics)"
+        "settingsFeatureKeyPlaceholder": "chave do recurso (ex.: advancedAnalytics)",
+        "schoolsAdd": "Adicionar escola",
+        "schoolsAdding": "Adicionando…",
+        "schoolsAdded": "{name} adicionada.",
+        "schoolsAddFailed": "Não foi possível adicionar a escola. Tente novamente.",
+        "schoolsFieldName": "Nome da escola",
+        "schoolsFieldCity": "Cidade",
+        "schoolsFieldState": "Estado / região",
+        "schoolsFieldPrincipal": "Nome do(a) diretor(a)",
+        "schoolsFieldPrincipalEmail": "E-mail do(a) diretor(a)",
+        "schoolsFieldPhone": "Telefone",
+        "schoolsEmptyTitle": "Ainda não há escolas",
+        "schoolsEmptyBody": "Adicione sua primeira escola para começar a matricular alunos e equipe."
       },
       "activity": [
         {

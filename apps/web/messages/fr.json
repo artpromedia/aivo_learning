@@ -5685,7 +5685,19 @@
         "settingsSaveError": "Impossible d’enregistrer. Veuillez réessayer.",
         "settingsBrandingDisplayNamePlaceholder": "p. ex. Westside Unified",
         "settingsAddFeature": "Ajouter une dérogation de fonctionnalité",
-        "settingsFeatureKeyPlaceholder": "clé de fonctionnalité (p. ex. advancedAnalytics)"
+        "settingsFeatureKeyPlaceholder": "clé de fonctionnalité (p. ex. advancedAnalytics)",
+        "schoolsAdd": "Ajouter une école",
+        "schoolsAdding": "Ajout en cours…",
+        "schoolsAdded": "{name} ajoutée.",
+        "schoolsAddFailed": "Impossible d'ajouter l'école. Veuillez réessayer.",
+        "schoolsFieldName": "Nom de l'école",
+        "schoolsFieldCity": "Ville",
+        "schoolsFieldState": "État / région",
+        "schoolsFieldPrincipal": "Nom de la direction",
+        "schoolsFieldPrincipalEmail": "E-mail de la direction",
+        "schoolsFieldPhone": "Téléphone",
+        "schoolsEmptyTitle": "Pas encore d'écoles",
+        "schoolsEmptyBody": "Ajoutez votre première école pour commencer à inscrire des élèves et du personnel."
       },
       "activity": [
         {
