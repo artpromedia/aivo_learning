@@ -38,8 +38,21 @@ export async function syncParentAssessmentToService(args: {
     Array.isArray(a[k]) ? (a[k] as unknown[]).filter((x): x is string => typeof x === "string") : undefined;
 
   const communicationMode = str("communicationMode.mode");
-  const deviceInteraction = str("deviceInteraction.mode");
-  const responseMethod = str("responseMethod.method");
+  // The web instrument offers a finer-grained option set than assessment-svc's
+  // canonical enums; map the extras to their nearest canonical value so the
+  // sync is never rejected by schema validation (the raw answers still travel
+  // untouched in additionalResponses, so no fidelity is lost downstream).
+  const DEVICE_CANONICAL: Record<string, string> = {
+    with_prompts: "guided",
+    hand_over_hand: "partner_assisted",
+  };
+  const RESPONSE_CANONICAL: Record<string, string> = {
+    eye_gaze: "touch_select",
+  };
+  const rawDevice = str("deviceInteraction.mode");
+  const rawResponse = str("responseMethod.method");
+  const deviceInteraction = rawDevice ? (DEVICE_CANONICAL[rawDevice] ?? rawDevice) : rawDevice;
+  const responseMethod = rawResponse ? (RESPONSE_CANONICAL[rawResponse] ?? rawResponse) : rawResponse;
   // assessment-svc requires these three; hold the sync until they exist.
   if (!communicationMode || !deviceInteraction || !responseMethod) {
     return { synced: false, reason: "incomplete" };

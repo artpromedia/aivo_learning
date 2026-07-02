@@ -61,7 +61,7 @@ export function AssessmentRunner({
   const [answers, setAnswers] = React.useState<AssessmentAnswers>({});
   const [step, setStep] = React.useState(Math.min(Math.max(initialStep, 1), TOTAL));
   const [errors, setErrors] = React.useState<Set<string>>(new Set());
-  const [saveState, setSaveState] = React.useState<"saved" | "saving" | "error">("saved");
+  const [saveState, setSaveState] = React.useState<"idle" | "saved" | "saving" | "error">("idle");
 
   React.useEffect(() => {
     if (loaded.status === "success" && loaded.data) setAnswers(loaded.data.answers as AssessmentAnswers);
@@ -268,11 +268,11 @@ export function AssessmentRunner({
               </span>
             ) : saveState === "error" ? (
               <span className="text-error">{t("saveError")}</span>
-            ) : (
+            ) : saveState === "saved" ? (
               <span className="flex items-center gap-1.5 text-green-600">
                 <CheckCircle2 className="size-[17px]" aria-hidden /> {t("autosaved")}
               </span>
-            )}
+            ) : null}
           </div>
           <button
             type="button"

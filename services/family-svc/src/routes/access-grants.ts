@@ -86,7 +86,9 @@ interface InviteTherapistBody {
   specialty?: string;
 }
 interface AcceptBody {
-  token: string;
+  /** Optional: the emailed single-use token. Absent ⇒ the session's verified
+   * email must match the invitation (verified server-side). */
+  token?: string;
 }
 interface UpdatePermissionsBody {
   permissions: string[];

@@ -1,0 +1,475 @@
+/**
+ * Care-team ACCESS MODEL — verifyLearnerAccess + acceptable invitations.
+ *
+ * Covers the P0/P1 fixes end-to-end against a real Postgres:
+ *
+ *  1. verifyLearnerAccess: a caregiver/teacher/therapist holding an ACCEPTED
+ *     relationship (legacy learner_caregivers link OR learner_access_grants
+ *     row) can READ learner-scoped data (engagement); a stranger with a valid
+ *     JWT is 403'd; parent-owner still passes.
+ *
+ *  2. Access invitations are acceptable: the parent-issued invitation is
+ *     listed for the signed-in invitee (email match — not just the
+ *     pre-resolved user id), the response never leaks the token hash, and a
+ *     VERIFIED invitee can accept WITHOUT pasting the raw token. A different
+ *     account cannot accept or list it (fail-closed).
+ *
+ *  3. The policy resolver bridges legacy learner_caregivers links: an
+ *     accepted caregiver resolves scope (accessible learners + effective
+ *     permissions) even when no learner_access_grants row exists.
+ *
+ * Skipped without DATABASE_URL (same opt-in pattern as the other DB-gated
+ * suites).
+ */
+import { test, after } from "node:test";
+import assert from "node:assert/strict";
+
+const SKIP = !process.env.DATABASE_URL;
+
+let _shared: { app: any; db: any } | null = null;
+let _teardown: (() => Promise<void>) | null = null;
+
+async function bootstrap() {
+  if (_shared) return _shared;
+  const Fastify = (await import("fastify")).default;
+  const { provisionTestDatabase } = await import("@aivo/db");
+  const { initKeys } = await import("@aivo/security");
+  const { registerEngagementRoutes } = await import("../src/routes/engagement.js");
+  const { registerAccessGrantRoutes } = await import("../src/routes/access-grants.js");
+  await initKeys();
+  const { db, teardown } = await provisionTestDatabase();
+  const app = Fastify({ logger: false });
+  (app as any).db = db;
+  await registerEngagementRoutes(app);
+  await registerAccessGrantRoutes(app);
+  await app.ready();
+  _teardown = async () => {
+    await app.close();
+    await teardown();
+  };
+  _shared = { app, db };
+  return _shared;
+}
+
+after(async () => {
+  if (_teardown) await _teardown();
+  _shared = null;
+  _teardown = null;
+});
+
+let counter = 0;
+function uniq(p: string) {
+  counter += 1;
+  return `${p}-${Date.now()}-${counter}`;
+}
+
+async function tokenFor(claims: Record<string, unknown>) {
+  const { signJWT } = await import("@aivo/security");
+  return signJWT(claims, "10m");
+}
+
+async function setupFamily(db: any) {
+  const { tenants, users, learners } = await import("@aivo/db");
+  const [t] = await db
+    .insert(tenants)
+    .values({ name: uniq("acc"), type: "B2C_FAMILY" } as any)
+    .returning();
+  const mkUser = async (role: string, name: string, emailVerified = true) => {
+    const [u] = await db
+      .insert(users)
+      .values({
+        tenantId: t.id,
+        name,
+        role,
+        email: `${uniq(name)}@test.local`,
+        emailVerified,
+      } as any)
+      .returning();
+    return u as { id: string; email: string };
+  };
+  const parent = await mkUser("PARENT", "acc-parent");
+  const learnerUser = await mkUser("LEARNER", "acc-kid");
+  const [learner] = await db
+    .insert(learners)
+    .values({ tenantId: t.id, userId: learnerUser.id, parentId: parent.id, name: "Access Kid" } as any)
+    .returning();
+  return { tenantId: t.id, parent, learner, mkUser };
+}
+
+test(
+  "verifyLearnerAccess: accepted caregiver link reads, stranger is denied",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { learnerCaregivers } = await import("@aivo/db");
+    const { verifyLearnerAccess } = await import("../src/auth.js");
+    const { tenantId, parent, learner, mkUser } = await setupFamily(db);
+
+    const caregiver = await mkUser("CAREGIVER", "acc-cg");
+    const stranger = await mkUser("CAREGIVER", "acc-stranger");
+
+    // The WORKING acceptance path writes learner_caregivers (not
+    // learner_access_grants) — this is exactly the row that used to be 403'd.
+    await db.insert(learnerCaregivers).values({
+      tenantId,
+      learnerId: learner.id,
+      caregiverEmail: caregiver.email,
+      caregiverUserId: caregiver.id,
+      invitedBy: parent.id,
+      status: "ACCEPTED",
+      acceptedAt: new Date(),
+    } as any);
+
+    // Direct helper checks.
+    assert.equal(
+      await verifyLearnerAccess(db, { tenantId, sub: caregiver.id, role: "CAREGIVER" }, learner.id),
+      true,
+      "accepted caregiver link must grant read access",
+    );
+    assert.equal(
+      await verifyLearnerAccess(db, { tenantId, sub: stranger.id, role: "CAREGIVER" }, learner.id),
+      false,
+      "a stranger must NOT gain read access",
+    );
+    assert.equal(
+      await verifyLearnerAccess(db, { tenantId, sub: parent.id, role: "PARENT" }, learner.id),
+      true,
+      "parent-owner keeps read access",
+    );
+
+    // Through the real route: engagement read.
+    const cgToken = await tokenFor({
+      sub: caregiver.id,
+      tenantId,
+      role: "CAREGIVER",
+      email: caregiver.email,
+    });
+    const strangerToken = await tokenFor({
+      sub: stranger.id,
+      tenantId,
+      role: "CAREGIVER",
+      email: stranger.email,
+    });
+
+    const okRes = await app.inject({
+      method: "GET",
+      url: `/api/family/learners/${learner.id}/engagement`,
+      headers: { authorization: `Bearer ${cgToken}` },
+    });
+    assert.equal(okRes.statusCode, 200, okRes.body);
+    assert.equal(okRes.json().learnerId, learner.id);
+
+    const noRes = await app.inject({
+      method: "GET",
+      url: `/api/family/learners/${learner.id}/engagement`,
+      headers: { authorization: `Bearer ${strangerToken}` },
+    });
+    assert.equal(noRes.statusCode, 403, noRes.body);
+  },
+);
+
+test(
+  "verifyLearnerAccess: ACCEPTED access-grant row reads, REVOKED does not",
+  { skip: SKIP },
+  async () => {
+    const { db } = await bootstrap();
+    const { learnerAccessGrants } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const { verifyLearnerAccess } = await import("../src/auth.js");
+    const { tenantId, parent, learner, mkUser } = await setupFamily(db);
+    const therapist = await mkUser("THERAPIST", "acc-th");
+
+    const [grant] = await db
+      .insert(learnerAccessGrants)
+      .values({
+        tenantId,
+        learnerId: learner.id,
+        grantedBy: parent.id,
+        userId: therapist.id,
+        relationship: "parent_invited_therapist",
+        invitationSource: "parent_invited",
+        status: "ACCEPTED",
+      } as any)
+      .returning();
+
+    assert.equal(
+      await verifyLearnerAccess(db, { tenantId, sub: therapist.id, role: "THERAPIST" }, learner.id),
+      true,
+      "ACCEPTED access grant must allow reads",
+    );
+
+    await db
+      .update(learnerAccessGrants)
+      .set({ status: "REVOKED", revokedAt: new Date() })
+      .where(eq(learnerAccessGrants.id, grant.id));
+
+    assert.equal(
+      await verifyLearnerAccess(db, { tenantId, sub: therapist.id, role: "THERAPIST" }, learner.id),
+      false,
+      "a REVOKED grant must fail closed",
+    );
+  },
+);
+
+test(
+  "access invitation is acceptable end-to-end WITHOUT pasting the raw token",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { tenantId, parent, learner, mkUser } = await setupFamily(db);
+    const parentToken = await tokenFor({
+      sub: parent.id,
+      tenantId,
+      role: "PARENT",
+      email: parent.email,
+      name: "Acc Parent",
+    });
+
+    // Invite an address that has NO account yet (recipientUserId stays null).
+    const inviteeEmail = `${uniq("acc-invitee")}@test.local`;
+    const createRes = await app.inject({
+      method: "POST",
+      url: `/api/access/learner/${learner.id}/invite/caregiver`,
+      headers: { authorization: `Bearer ${parentToken}` },
+      payload: { email: inviteeEmail },
+    });
+    assert.equal(createRes.statusCode, 201, createRes.body);
+    const created = createRes.json() as any;
+    // The email dispatch outcome is now part of the contract (dev, comms-svc
+    // unset → durable outbox row, status "pending" — never a silent drop).
+    assert.ok(created.emailDelivery, "creation response must surface emailDelivery");
+    assert.ok(
+      ["sent", "pending", "failed"].includes(created.emailDelivery.status),
+      `unexpected delivery status ${created.emailDelivery.status}`,
+    );
+
+    // A durable email_outbox row exists for the invite (mirrors F-20).
+    const { emailOutbox } = await import("@aivo/db");
+    const { eq: eqOp } = await import("drizzle-orm");
+    const outboxRows = await db
+      .select()
+      .from(emailOutbox)
+      .where(eqOp(emailOutbox.toEmail, inviteeEmail));
+    assert.ok(outboxRows.length >= 1, "invite email must be recorded in email_outbox");
+
+    // The invitee signs up afterwards with a VERIFIED email.
+    const { users } = await import("@aivo/db");
+    const [invitee] = await db
+      .insert(users)
+      .values({
+        tenantId,
+        name: "Acc Invitee",
+        role: "CAREGIVER",
+        email: inviteeEmail,
+        emailVerified: true,
+      } as any)
+      .returning();
+    const inviteeToken = await tokenFor({
+      sub: invitee.id,
+      tenantId,
+      role: "CAREGIVER",
+      email: inviteeEmail,
+    });
+
+    // listMyInvitations matches on the signed-in EMAIL (no recipientUserId was
+    // resolvable at creation) and never leaks the token hash.
+    const listRes = await app.inject({
+      method: "GET",
+      url: "/api/access/invitations/me",
+      headers: { authorization: `Bearer ${inviteeToken}` },
+    });
+    assert.equal(listRes.statusCode, 200, listRes.body);
+    const mine = (listRes.json() as any).invitations;
+    const inv = mine.find((i: any) => i.id === created.id);
+    assert.ok(inv, "invitee must see the pending invitation");
+    assert.equal(inv.tokenHash, undefined, "token hash must never be exposed");
+
+    // A different account (email mismatch) must neither list nor accept it.
+    const outsider = await mkUser("CAREGIVER", "acc-outsider");
+    const outsiderToken = await tokenFor({
+      sub: outsider.id,
+      tenantId,
+      role: "CAREGIVER",
+      email: outsider.email,
+    });
+    const outsiderList = await app.inject({
+      method: "GET",
+      url: "/api/access/invitations/me",
+      headers: { authorization: `Bearer ${outsiderToken}` },
+    });
+    assert.ok(
+      !(outsiderList.json() as any).invitations.some((i: any) => i.id === created.id),
+      "outsider must not see someone else's invitation",
+    );
+    const outsiderAccept = await app.inject({
+      method: "POST",
+      url: `/api/access/invitations/${created.id}/accept`,
+      headers: { authorization: `Bearer ${outsiderToken}` },
+      payload: {},
+    });
+    assert.equal(outsiderAccept.statusCode, 403, outsiderAccept.body);
+
+    // The invitee accepts WITHOUT the raw token — session email is verified
+    // server-side.
+    const acceptRes = await app.inject({
+      method: "POST",
+      url: `/api/access/invitations/${created.id}/accept`,
+      headers: { authorization: `Bearer ${inviteeToken}` },
+      payload: {},
+    });
+    assert.equal(acceptRes.statusCode, 201, acceptRes.body);
+    const grantId = (acceptRes.json() as any).grantId;
+    assert.ok(grantId);
+
+    // Scope resolves: accessible learners + effective permissions + the
+    // engagement read the caregiver home needs.
+    const learnersRes = await app.inject({
+      method: "GET",
+      url: "/api/access/learners",
+      headers: { authorization: `Bearer ${inviteeToken}` },
+    });
+    assert.equal(learnersRes.statusCode, 200);
+    assert.ok(
+      (learnersRes.json() as any).learners.some((l: any) => l.learnerId === learner.id),
+      "accepted caregiver must resolve the learner in scope",
+    );
+
+    const effRes = await app.inject({
+      method: "GET",
+      url: `/api/access/learner/${learner.id}/effective`,
+      headers: { authorization: `Bearer ${inviteeToken}` },
+    });
+    assert.equal(effRes.statusCode, 200);
+    const eff = effRes.json() as any;
+    const cgGrant = eff.grants.find((g: any) => g.relationship === "caregiver");
+    assert.ok(cgGrant, "effective permissions must include the caregiver grant");
+    assert.equal(cgGrant.status, "ACCEPTED");
+    assert.equal(cgGrant.learnerId, learner.id, "effective grant carries learnerId");
+    assert.ok(cgGrant.permissions.length > 0, "grant must carry a permission set");
+
+    const engRes = await app.inject({
+      method: "GET",
+      url: `/api/family/learners/${learner.id}/engagement`,
+      headers: { authorization: `Bearer ${inviteeToken}` },
+    });
+    assert.equal(engRes.statusCode, 200, engRes.body);
+
+    // Replay: the invitation is single-use.
+    const replay = await app.inject({
+      method: "POST",
+      url: `/api/access/invitations/${created.id}/accept`,
+      headers: { authorization: `Bearer ${inviteeToken}` },
+      payload: {},
+    });
+    assert.equal(replay.statusCode, 409, replay.body);
+  },
+);
+
+test(
+  "token-less accept requires a VERIFIED email (fail closed)",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { tenantId, parent, learner } = await setupFamily(db);
+    const parentToken = await tokenFor({
+      sub: parent.id,
+      tenantId,
+      role: "PARENT",
+      email: parent.email,
+    });
+
+    const inviteeEmail = `${uniq("acc-unverified")}@test.local`;
+    const createRes = await app.inject({
+      method: "POST",
+      url: `/api/access/learner/${learner.id}/invite/caregiver`,
+      headers: { authorization: `Bearer ${parentToken}` },
+      payload: { email: inviteeEmail },
+    });
+    assert.equal(createRes.statusCode, 201, createRes.body);
+    const created = createRes.json() as any;
+
+    // Attacker self-registers the invited address WITHOUT verifying it.
+    const { users } = await import("@aivo/db");
+    const [squatter] = await db
+      .insert(users)
+      .values({
+        tenantId,
+        name: "Squatter",
+        role: "CAREGIVER",
+        email: inviteeEmail,
+        emailVerified: false,
+      } as any)
+      .returning();
+    const squatterToken = await tokenFor({
+      sub: squatter.id,
+      tenantId,
+      role: "CAREGIVER",
+      email: inviteeEmail,
+    });
+
+    const acceptRes = await app.inject({
+      method: "POST",
+      url: `/api/access/invitations/${created.id}/accept`,
+      headers: { authorization: `Bearer ${squatterToken}` },
+      payload: {},
+    });
+    assert.equal(acceptRes.statusCode, 403, acceptRes.body);
+
+    // The emailed raw token still proves inbox control and works.
+    const tokenAccept = await app.inject({
+      method: "POST",
+      url: `/api/access/invitations/${created.id}/accept`,
+      headers: { authorization: `Bearer ${squatterToken}` },
+      payload: { token: created.token },
+    });
+    assert.equal(tokenAccept.statusCode, 201, tokenAccept.body);
+  },
+);
+
+test(
+  "policy resolver bridges accepted legacy learner_caregivers links into scope",
+  { skip: SKIP },
+  async () => {
+    const { db } = await bootstrap();
+    const { learnerCaregivers } = await import("@aivo/db");
+    const { resolveEffectivePermissions, listAccessibleLearners } = await import(
+      "../src/lib/policy.js"
+    );
+    const { tenantId, parent, learner, mkUser } = await setupFamily(db);
+    const caregiver = await mkUser("CAREGIVER", "acc-legacy-cg");
+
+    await db.insert(learnerCaregivers).values({
+      tenantId,
+      learnerId: learner.id,
+      caregiverEmail: caregiver.email,
+      caregiverUserId: caregiver.id,
+      invitedBy: parent.id,
+      status: "ACCEPTED",
+      acceptedAt: new Date(),
+    } as any);
+
+    const accessible = await listAccessibleLearners(db, {
+      sub: caregiver.id,
+      tenantId,
+      role: "CAREGIVER",
+    });
+    assert.ok(
+      accessible.some((l) => l.learnerId === learner.id && l.relationship === "caregiver"),
+      "legacy caregiver link must appear in accessible learners",
+    );
+
+    const eff = await resolveEffectivePermissions(
+      db,
+      { sub: caregiver.id, tenantId },
+      learner.id,
+    );
+    const grant = eff.grants.find((g) => g.relationship === "caregiver");
+    assert.ok(grant, "legacy caregiver link must synthesize an effective grant");
+    assert.equal(grant!.status, "ACCEPTED");
+    assert.equal(grant!.grantedBy, parent.id);
+    assert.ok(
+      grant!.permissions.includes("caregiver.progress.view"),
+      "synthesized grant carries the catalogue-default caregiver permissions",
+    );
+  },
+);

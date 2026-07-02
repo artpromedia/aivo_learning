@@ -331,7 +331,7 @@
     },
     "assessment": {
       "stepLabel": "Step {current} of {total}",
-      "autosaved": "Autosaved just now",
+      "autosaved": "Progress saved",
       "saving": "Saving…",
       "saveError": "Couldn’t save — we’ll retry.",
       "noLearnerTitle": "Let’s add your learner first",

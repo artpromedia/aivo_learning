@@ -108,13 +108,17 @@ export default function TherapistAccessPage() {
                     disabled={busy === inv.id}
                     className="rounded-[10px] bg-primary px-3 py-1.5 text-[12.5px] font-extrabold text-white"
                     onClick={async () => {
-                      const token = window.prompt("Paste the invitation token from your email");
-                      if (!token) return;
+                      // Token-less accept: family-svc verifies server-side that
+                      // this signed-in session's (verified) email is the invited
+                      // address. The emailed deep link remains an alternative.
                       setBusy(inv.id);
+                      setAcceptError(null);
                       try {
-                        await acceptInvitation(inv.id, token);
+                        await acceptInvitation(inv.id);
                         setInvitations((xs) => xs.filter((x) => x.id !== inv.id));
                         reload();
+                      } catch {
+                        setAcceptError(t("acceptError"));
                       } finally {
                         setBusy(null);
                       }
@@ -127,6 +131,7 @@ export default function TherapistAccessPage() {
                     className="rounded-[10px] border border-default bg-surface px-3 py-1.5 text-[12.5px] font-extrabold text-ink"
                     onClick={async () => {
                       setBusy(inv.id);
+                      setAcceptError(null);
                       try {
                         await declineInvitation(inv.id);
                         setInvitations((xs) => xs.filter((x) => x.id !== inv.id));
@@ -141,6 +146,14 @@ export default function TherapistAccessPage() {
               </li>
             ))}
           </ul>
+        )}
+        {acceptError && (
+          <div
+            role="alert"
+            className="mt-3 rounded-[11px] border border-red-200 bg-red-50 px-3.5 py-2.5 text-[13px] font-bold text-red-700"
+          >
+            {acceptError}
+          </div>
         )}
       </section>
     </div>

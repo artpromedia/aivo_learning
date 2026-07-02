@@ -42,6 +42,7 @@ import {
   getCatalogue,
   type PermissionCatalogueDef,
   type PermissionPresetRow,
+  type InviteEmailDelivery,
 } from "@/lib/api/wire/access";
 import type {
   AccessGrantSummary,
@@ -66,6 +67,10 @@ export function TeamView() {
   } | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [showInvite, setShowInvite] = React.useState<RelationshipKind | null>(null);
+  const [inviteNotice, setInviteNotice] = React.useState<{
+    kind: "success" | "warn";
+    text: string;
+  } | null>(null);
 
   const learnerId = activeLearner?.id;
   const reload = React.useCallback(async () => {
@@ -105,6 +110,20 @@ export function TeamView() {
     <div>
       <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
       <p className="mt-1 text-[14px] text-muted">{t("subtitle", { learner: learnerName })}</p>
+
+      {inviteNotice && (
+        <div
+          role={inviteNotice.kind === "warn" ? "alert" : "status"}
+          className={
+            "mt-4 rounded-[11px] border px-3.5 py-2.5 text-[13px] font-bold " +
+            (inviteNotice.kind === "warn"
+              ? "border-amber-200 bg-amber-50 text-amber-800"
+              : "border-emerald-200 bg-emerald-50 text-teal-700")
+          }
+        >
+          {inviteNotice.text}
+        </div>
+      )}
 
       <div className="mt-5 flex gap-2 border-b border-default">
         {(["caregivers", "therapists", "invitations", "activity"] as Tab[]).map((id) => (
@@ -171,8 +190,15 @@ export function TeamView() {
           learnerId={learnerId}
           catalogue={catalogue}
           onClose={() => setShowInvite(null)}
-          onDone={async () => {
+          onDone={async (delivery) => {
             setShowInvite(null);
+            // Reflect the REAL email delivery outcome: the invitation row is
+            // created either way, but a failed send must not read as "sent".
+            setInviteNotice(
+              delivery?.status === "failed"
+                ? { kind: "warn", text: t("invite.deliveryWarn") }
+                : { kind: "success", text: t("invite.success") },
+            );
             await reload();
           }}
         />
@@ -468,7 +494,7 @@ function InviteDialog({
   learnerId: string;
   catalogue: { permissions: PermissionCatalogueDef[]; presets: PermissionPresetRow[] };
   onClose: () => void;
-  onDone: () => Promise<void>;
+  onDone: (delivery?: InviteEmailDelivery) => Promise<void>;
 }) {
   const t = useTranslations("parent.team");
   const presets = catalogue.presets.filter(
@@ -516,21 +542,20 @@ function InviteDialog({
             setSubmitting(true);
             setError(null);
             try {
-              if (relationship === "caregiver") {
-                await inviteCaregiver(learnerId, {
-                  email,
-                  preset: preset || undefined,
-                  permissions: customize ? selected : undefined,
-                });
-              } else {
-                await inviteTherapist(learnerId, {
-                  email,
-                  source: "parent_invited",
-                  preset: preset || undefined,
-                  permissions: customize ? selected : undefined,
-                });
-              }
-              await onDone();
+              const created =
+                relationship === "caregiver"
+                  ? await inviteCaregiver(learnerId, {
+                      email,
+                      preset: preset || undefined,
+                      permissions: customize ? selected : undefined,
+                    })
+                  : await inviteTherapist(learnerId, {
+                      email,
+                      source: "parent_invited",
+                      preset: preset || undefined,
+                      permissions: customize ? selected : undefined,
+                    });
+              await onDone(created.emailDelivery);
             } catch (err) {
               setError(t("invite.error"));
             } finally {

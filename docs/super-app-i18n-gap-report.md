@@ -1,0 +1,57 @@
+# Super-App i18n Gap Report
+
+Scope: parent, teacher, caregiver, therapist, and learner sub-apps in `apps/web`
+(plus the shared shell surfaces they use). Locales: `en, es, fr, de, pt, hi, ar, ja, ko, zh`
+(catalogs in `apps/web/messages/*.json`). Gate: `node scripts/i18n-audit.mjs` (strict
+variant enforced in CI via the release gate).
+
+## Current status
+
+- **Missing keys: 0** in every locale (audit output: "0 missing, 0 empty" per locale).
+- **English-identical backlog** (baseline-accepted cognates/brand terms — tracked,
+  non-blocking): es 277, fr 394, de 345, pt 278, zh 257, ja 266, ko 260, ar 204, hi 261
+  (aggregate P2s; see `docs/i18n/platform-i18n-matrix.json` for the machine-readable matrix).
+- RTL: `ar` catalog complete; layout uses logical properties in the shared shell.
+- Locale switching: `LanguageSwitcher` persists via the `aivo_locale` cookie and is now
+  the REAL control on the parent settings profile panel (the previous fabricated
+  language/timezone "saved values" display was removed).
+
+## Gaps found by this audit and fixed
+
+| Surface | Gap | Fix |
+|---|---|---|
+| Therapist sidebar | 3 nav items rendered raw key paths (`therapist.nav.caseload/notes/access` missing in every locale) | Keys added to all 10 catalogs |
+| Teacher home / reports KPIs | Backend KPI labels interpolated into `t()` → raw key paths (`teacher.home.kpis.Students`) | Shared `kpiLabel` mapping (`src/lib/kpi-i18n.ts`) + new keys (`onIep`, `activeToday`, `reports`, `studentsCovered`, …) in 10 locales; unknown labels degrade to readable text, never key paths |
+| Therapist home KPIs | Same class (`Caseload`, `Active goals`, `Sessions today`, `Sessions (30d)`) | Same mapping + keys in 10 locales |
+| Therapist notes page | Entire page hardcoded English | New `therapist.notes.*` namespace (11 keys × 10 locales) |
+| Caregiver views (progress/assignments/goals/sessions/reports/notifications) | Hardcoded `"Retry"`, `"Get help"`, `"…"` loading label, `"your learner"`, `"the parent"`, notification hint | Common catalog keys + `useScopeNames()` (real names); `caregiver.notifications.managedByParent`, `common.theParent` added ×10 |
+| Caregiver settings | Hardcoded field labels/values (`"Email"`, `"Not configured"`, relationship/caring-for copy) | `caregiver.settings.{emailLabel,notConfigured,relationshipManaged,caringForManaged}` ×10 |
+| Caregiver/therapist messages | Subtitle hardcoded the fictional learner "Liam" | Role-generic translated subtitles (`caregiver.messages.subtitle`, `therapist.messages.subtitle`) ×10 |
+| Teacher invite modal | `"Parent name"` label + `"Jane Doe"` placeholder hardcoded; learner field hidden instead of explained | `teacher.invite.{parentName,parentNamePlaceholder,noStudents}` ×10 |
+| Teacher attention flags | Backend English tag/note rendered raw | Stable `flag.kind` translated client-side (`teacher.home.flags.*`) ×10, English fallback for unknown kinds |
+| Parent home IEP card | New degraded state needed copy | `parent.home.iepUnavailableBody` ×10 |
+| Parent learner profile | Fabricated i18n VALUES presented as data (`personaBody` behavioral claims, `well.*` achievements, `growthBody` "Reading is {name}'s strongest gain") | Values replaced with truthful, parameterized copy (`{subject}/{pct}/{delta}`), fabricated keys removed ×10 |
+| Learner home | `progressBody` fabricated "2 more steps…", `nextStepTitle` always "Continue Reading Quest" | Honest generic copy ×10 |
+| Parent settings/security/billing | New states needed copy | `parent.settings.billing.noInvoices`, `security.sessionLabel`, `security.noSessions` ×10 |
+| Parent reports plain-language | New real-data section copy | `parent.reports.plain*` (7 keys) ×10 |
+| Brain profile page | `"Your learner"` fallback hardcoded; canned `personaBody` | `common.aLearner`; truthful provenance copy + `adjustPlaceholder` ×10 |
+
+## Known remaining hardcoded-English surfaces (documented, lower priority)
+
+- Teacher quizzes list/builder pages: page-level strings are untranslated (predates this
+  work; error/loading states now use `common.*` keys). Needs a `teacher.quizzes.*` namespace.
+- Parent settings SecurityTab metadata strings ("Created …", "Expires …") — render real
+  data with English labels.
+- Mobile app (`apps/mobile`): intentionally English-first; strings are hardcoded per its
+  design. Web-parity of the API-level fixes is inherited automatically (it re-exports
+  `apps/web/src/lib/api`).
+- The `global-error.tsx` boundary is intentionally static English (it renders when the
+  i18n provider itself may have failed) — mirrors `common.states.errorTitle/errorBody`.
+
+## Verification
+
+- `node scripts/i18n-audit.mjs` → PASS, 0 missing / 0 empty across all 10 locales.
+- Release gate (`node scripts/run-all-audits.mjs`) → i18n gate PASS (11 P2 aggregate
+  backlog findings only).
+- Every key added by this work was added to **all ten** locale files with real
+  translations (no EN-seeding).

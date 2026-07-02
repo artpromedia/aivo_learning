@@ -109,7 +109,7 @@ function LearnerCard({ learner }: { learner: Learner }) {
             </div>
           </div>
           <div className="flex flex-wrap gap-2.5">
-            <Button href="/onboarding/assessment" shape="rounded" size="sm">
+            <Button href={`/onboarding/assessment?learnerId=${encodeURIComponent(learner.id)}`} shape="rounded" size="sm">
               {t("startAssessment")} →
             </Button>
             <Button href={`/parent/learners/${learner.id}/team`} variant="ghost" shape="rounded" size="sm">
@@ -124,7 +124,7 @@ function LearnerCard({ learner }: { learner: Learner }) {
             <Button href={`/parent/learners/${learner.id}`} shape="rounded" size="sm">
               {t("openLearning")}
             </Button>
-            <Button href="/onboarding/assessment" variant="ghost" shape="rounded" size="sm">
+            <Button href={`/onboarding/assessment?learnerId=${encodeURIComponent(learner.id)}`} variant="ghost" shape="rounded" size="sm">
               {t("assessment")}
             </Button>
             <Button href={`/parent/learners/${learner.id}/iep`} variant="ghost" shape="rounded" size="sm">

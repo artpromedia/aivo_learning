@@ -159,6 +159,30 @@ export async function acceptInviteWithPassword(
 
   // Guardian onboarding handoff → the parent assessment for their child.
   if (result.onboarding?.learnerId) {
+    // The learner was provisioned canonically (identity/family-svc) by the
+    // teacher/district; mirror it into the local web roster so the web-side
+    // guardian-scope checks (assessment canAssess, learner-profile access)
+    // resolve by the SAME id instead of 403'ing the brand-new parent.
+    try {
+      const { getDb } = await import("@/server/db/client");
+      const { learners } = await import("@/server/db/schema");
+      const db = await getDb();
+      const fullName = (result.onboarding.learnerName ?? "Learner").trim();
+      const [firstName, ...rest] = fullName.split(/\s+/);
+      await db
+        .insert(learners)
+        .values({
+          id: result.onboarding.learnerId,
+          tenantId: result.tenantId ?? "",
+          firstName: firstName || "Learner",
+          lastName: rest.join(" "),
+          guardianIds: [result.userId],
+        })
+        .onConflictDoNothing();
+    } catch {
+      // Mirroring is best-effort; the canonical record still exists and the
+      // assessment page surfaces its own error state if access can't resolve.
+    }
     const qs = new URLSearchParams({ learnerId: result.onboarding.learnerId });
     if (result.onboarding.learnerName) qs.set("name", result.onboarding.learnerName);
     redirect(`/onboarding/assessment?${qs.toString()}`);
