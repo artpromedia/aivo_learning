@@ -13,6 +13,7 @@
     "@aivo/billing-entitlements": "workspace:*",
     "@aivo/db": "workspace:*",
     "@aivo/entitlement-runtime": "workspace:*",
+    "@aivo/lesson-shell": "workspace:*",
     "@aivo/enterprise-core": "workspace:*",
     "@aivo/brand": "workspace:*",
     "@aivo/events": "workspace:*",

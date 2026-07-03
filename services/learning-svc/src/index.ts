@@ -17,6 +17,7 @@ import { registerAuthHook } from "./lib/tenant.js";
 import { registerGovernanceRoutes } from "./routes/governance.js";
 import { registerSurfaceRoutes } from "./routes/surfaces.js";
 import { registerProgressRoutes } from "./routes/progress.js";
+import { registerLessonShellRoutes } from "./routes/lesson-shell.js";
 
 const logger = createLogger("learning-svc");
 const PORT = parseInt(process.env.LEARNING_PORT || "3005", 10);
@@ -59,6 +60,7 @@ export async function buildApp() {
   registerGovernanceRoutes(app, db);
   registerSurfaceRoutes(app, db);
   registerProgressRoutes(app, db);
+  registerLessonShellRoutes(app, db);
 
   // Usage-ledger sweeper: expire overdue reservations and abandon stale
   // sessions so a closed laptop can't hold reserved minutes against a Free

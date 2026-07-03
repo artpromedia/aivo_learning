@@ -591,7 +591,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       operationId: "answerLessonShellStep",
       summary: "Submit a step response; scored server-side with the hint ladder",
       body: LOOSE,
-      response: { 200: LOOSE, 404: LOOSE, 409: LOOSE },
+      response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE },
     },
   }, async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
@@ -715,7 +715,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       operationId: "recordLessonShellEvent",
       summary: "Record a support-tool event (hint, break, read-aloud, chat, voice fallback)",
       body: LOOSE,
-      response: { 200: LOOSE, 404: LOOSE },
+      response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE },
     },
   }, async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
@@ -779,7 +779,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
   });
 
   // ---- Pause / resume / abandon ---------------------------------------------
-  app.post("/api/learning/lesson-shell/:sessionId/pause", { schema: { tags: ["LessonShell"], operationId: "pauseLessonShellSession", summary: "Save a resumable partial session (7-day window)", response: { 200: LOOSE, 404: LOOSE } } }, async (request, reply) => {
+  app.post("/api/learning/lesson-shell/:sessionId/pause", { schema: { tags: ["LessonShell"], operationId: "pauseLessonShellSession", summary: "Save a resumable partial session (7-day window)", response: { 200: LOOSE, 404: LOOSE, 409: LOOSE } } }, async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
@@ -796,7 +796,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     return { accepted: true, resumableUntil: new Date(Date.parse(state.startedAt) + 7 * 24 * 60 * 60 * 1000).toISOString() };
   });
 
-  app.post("/api/learning/lesson-shell/:sessionId/abandon", { schema: { tags: ["LessonShell"], operationId: "abandonLessonShellSession", summary: "Archive a partial session", response: { 200: LOOSE, 404: LOOSE } } }, async (request, reply) => {
+  app.post("/api/learning/lesson-shell/:sessionId/abandon", { schema: { tags: ["LessonShell"], operationId: "abandonLessonShellSession", summary: "Archive a partial session", response: { 200: LOOSE, 404: LOOSE, 409: LOOSE } } }, async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
@@ -819,7 +819,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       operationId: "completeLessonShellSession",
       summary: "Close the lesson: reconcile usage, roll mastery into brain/gradebook/BKT, persist the session summary",
       body: LOOSE,
-      response: { 200: LOOSE, 404: LOOSE },
+      response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE },
     },
   }, async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
@@ -967,7 +967,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
   // ---- Reads ---------------------------------------------------------------
   app.get("/api/learning/lesson-shell/:sessionId", {
-    schema: { tags: ["LessonShell"], operationId: "getLessonShellSession", summary: "Fetch a lesson-shell session (script + durable state)", response: { 200: LOOSE, 404: LOOSE } },
+    schema: { tags: ["LessonShell"], operationId: "getLessonShellSession", summary: "Fetch a lesson-shell session (script + durable state)", response: { 200: LOOSE, 404: LOOSE, 409: LOOSE } },
   }, async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
@@ -1005,7 +1005,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
   });
 
   app.get("/api/learning/lesson-shell/summaries/:learnerId", {
-    schema: { tags: ["LessonShell"], operationId: "listLessonShellSummaries", summary: "List recent session summaries for a learner (dashboards)", response: { 200: LOOSE } },
+    schema: {
+      tags: ["LessonShell"],
+      operationId: "listLessonShellSummaries",
+      summary: "List recent session summaries for a learner (dashboards)",
+      response: { 200: { type: "array", items: { type: "object", additionalProperties: true } } },
+    },
   }, async (request, reply) => {
     const { learnerId } = request.params as { learnerId: string };
     const access = await requireLearnerAccess(request, reply, db, learnerId);

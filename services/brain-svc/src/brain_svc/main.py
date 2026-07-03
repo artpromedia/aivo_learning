@@ -2,12 +2,24 @@ import logging
 import os
 import re
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from brain_svc.routes import health, brain, snapshots, recommendations, analysis, curriculum, playground, pacing, curriculum_context
-from brain_svc.models.database import engine, Base
-from brain_svc._observability import add_observability
 
+from brain_svc._observability import add_observability
+from brain_svc.models.database import Base, engine
+from brain_svc.routes import (
+    adaptation,
+    analysis,
+    brain,
+    curriculum,
+    curriculum_context,
+    health,
+    pacing,
+    playground,
+    recommendations,
+    snapshots,
+)
 
 _EXPECTED_404_RE = re.compile(
     r'"GET /api/brain/[0-9a-fA-F-]+(?:/review|/pre-clone-data|/next-action)? HTTP/[\d.]+" 404'
@@ -81,4 +93,5 @@ app.include_router(analysis.router, prefix="/api/brain/analysis", tags=["AI Anal
 app.include_router(curriculum.router, prefix="/api/brain/curriculum", tags=["Curriculum"])
 app.include_router(pacing.router, prefix="/api/brain/pacing", tags=["Pacing"])
 app.include_router(curriculum_context.router, prefix="/api/brain", tags=["Curriculum Context"])
+app.include_router(adaptation.router, prefix="/api/brain", tags=["Tutor Adaptation"])
 app.include_router(playground.router, prefix="/api/brain/playground", tags=["Playground"])
