@@ -900,10 +900,16 @@ export const createCheckoutSessionSchema = {
     additionalProperties: true,
     properties: {
       tenantId: { type: "string" },
-      planId: { type: "string", enum: ["family"] },
+      // No enum here: the route answers non-self-serve plans (family/free/
+      // enterprise) with a clear 400 message. The old `enum: ["family"]`
+      // rejected EVERY pro/premium checkout at schema validation — the
+      // only purchasable plans could never reach the handler.
+      planId: { type: "string" },
+      learnerId: { type: "string" },
+      selectedSubjects: { type: "array", items: { type: "string" } },
       successUrl: { type: "string" },
       cancelUrl: { type: "string" },
-      // Number of children to provision seats for; each is billed $39.99/mo.
+      // Number of children to provision seats for; each is billed per-learner.
       learnerCount: { type: "integer", minimum: 1 },
       // Parent must accept per-child subscription terms before checkout.
       termsAccepted: { type: "boolean" },
