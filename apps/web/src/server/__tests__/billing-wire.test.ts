@@ -21,7 +21,32 @@ describe("billing adapters (billing-svc → frontend)", () => {
     );
     // Canonical ids pass through untouched — no collapsing onto a stale union.
     expect(out.map((p) => p.id)).toEqual(["free", "pro", "premium", "enterprise"]);
-    expect(out[1]).toEqual({ id: "pro", name: "AIVO Pro", pricePerMonth: 39.99, features: ["a", "b"], current: true });
+    expect(out[1]).toMatchObject({ id: "pro", name: "AIVO Pro", pricePerMonth: 39.99, features: ["a", "b"], current: true });
+  });
+  it("carries the structured catalog fields through (or backfills them from @aivo/billing-entitlements)", () => {
+    // Wire WITH structured fields → passed through verbatim.
+    const [withFields] = adaptPlans({
+      plans: [{
+        id: "pro", name: "AIVO Pro", price: 39.99, features: [],
+        amountCents: 3999, priceLabel: "$39.99/learner/month", interval: "month",
+        trialDays: 30, requiresPaymentMethodForTrial: true,
+        weeklyInstructionMinutes: null, learnerLimit: 3,
+        includedTutors: ["sage", "nova"], selfServeCheckout: true,
+      }],
+      addons: [],
+    });
+    expect(withFields.amountCents).toBe(3999);
+    expect(withFields.priceLabel).toBe("$39.99/learner/month");
+    expect(withFields.trialDays).toBe(30);
+    expect(withFields.requiresPaymentMethodForTrial).toBe(true);
+    expect(withFields.learnerLimit).toBe(3);
+    expect(withFields.selfServeCheckout).toBe(true);
+    // Wire WITHOUT the structured fields (older billing-svc) → canonical catalog values.
+    const [backfilled] = adaptPlans({ plans: [{ id: "free", name: "AIVO Free", price: 0, features: [] }], addons: [] });
+    expect(backfilled.amountCents).toBe(0);
+    expect(backfilled.trialDays).toBe(0);
+    expect(backfilled.weeklyInstructionMinutes).toBe(60);
+    expect(backfilled.selfServeCheckout).toBe(false);
   });
   it("normalizes legacy stored plan ids like normalizeStoredPlan (family→premium, district→enterprise)", () => {
     const ids = (raw: string) =>
@@ -38,11 +63,28 @@ describe("billing adapters (billing-svc → frontend)", () => {
     expect(s.renewsAt).toBe("2026-07-01");
     expect(s.paymentMethod?.last4).toBe("4242");
   });
+  it("preserves 'trialing' as a distinct status with trial dates + card on file — never collapsed into active", () => {
+    const s = adaptSubscription({
+      tenantId: "t1", plan: "pro", status: "trialing", paymentStatus: null,
+      currentPeriodEnd: "2026-08-01", cancelAtPeriodEnd: false,
+      trialEndsAt: "2026-08-01", trialStartedAt: "2026-07-02",
+      paymentMethod: { brand: "visa", last4: "4242" },
+    });
+    expect(s.status).toBe("trialing");
+    expect(s.trialEndsAt).toBe("2026-08-01");
+    expect(s.trialStartedAt).toBe("2026-07-02");
+    expect(s.paymentMethod).toEqual({ brand: "visa", last4: "4242" });
+  });
+  it("carries paymentStatus through for the payment-failed banner", () => {
+    const s = adaptSubscription({ tenantId: "t1", plan: "pro", status: "active", paymentStatus: "failed", currentPeriodEnd: null, cancelAtPeriodEnd: false, paymentMethod: null });
+    expect(s.status).toBe("active");
+    expect(s.paymentStatus).toBe("failed");
+  });
   it("maps the un-seeded 'none/inactive' default to free + cancelled with no payment method", () => {
     const s = adaptSubscription({ tenantId: "t1", plan: "none", status: "inactive", currentPeriodEnd: null, cancelAtPeriodEnd: false, paymentMethod: null });
     expect(s.plan).toBe("free"); // never subscribed → the free tier, not a paid plan
     expect(s.status).toBe("cancelled");
-    expect(s.paymentMethod).toBeUndefined();
+    expect(s.paymentMethod).toBeNull();
   });
 });
 

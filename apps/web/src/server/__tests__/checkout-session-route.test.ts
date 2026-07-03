@@ -170,7 +170,6 @@ describe("F-34 BFF checkout session route", () => {
   it("fails LOUD (503 STRIPE_PRICE_UNCONFIGURED) when no price is set for the plan", async () => {
     delete process.env.STRIPE_PRICE_PRO;
     delete process.env.STRIPE_PRICE_PREMIUM;
-    delete process.env.STRIPE_PRICE_FAMILY;
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
 
@@ -180,6 +179,42 @@ describe("F-34 BFF checkout session route", () => {
 
     expect(res.status).toBe(503);
     expect(body.error?.code).toBe("STRIPE_PRICE_UNCONFIGURED");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("does NOT fall back to a shared STRIPE_PRICE_FAMILY — per-plan prices only", async () => {
+    // The legacy two-tier fallback silently billed the wrong amount; the route
+    // must now fail loud even when the family price is configured.
+    delete process.env.STRIPE_PRICE_PRO;
+    delete process.env.STRIPE_PRICE_PREMIUM;
+    process.env.STRIPE_PRICE_FAMILY = "price_family_legacy";
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { POST } = await import("../../app/api/billing/checkout/session/route");
+    const res = await POST(req({ tenantId: T, planId: "premium", learnerId: "learner-x", termsAccepted: true }));
+    const body = await json(res);
+
+    expect(res.status).toBe(503);
+    expect(body.error?.code).toBe("STRIPE_PRICE_UNCONFIGURED");
+    expect(body.error?.message).toMatch(/STRIPE_PRICE_PREMIUM/);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["missing", { tenantId: "t", planId: "pro", learnerId: "L" }],
+    ["false", { tenantId: "t", planId: "pro", learnerId: "L", termsAccepted: false }],
+  ])("400s when termsAccepted is %s — consent is required, never implied", async (_label, payload) => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { POST } = await import("../../app/api/billing/checkout/session/route");
+    const res = await POST(req({ ...payload, tenantId: T }));
+    const body = await json(res);
+
+    expect(res.status).toBe(400);
+    expect(body.error?.code).toBe("TERMS_NOT_ACCEPTED");
+    // Never touched Stripe without consent.
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

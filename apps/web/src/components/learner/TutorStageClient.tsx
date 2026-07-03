@@ -17,9 +17,10 @@ import { PermissionDenied } from "@/components/states/PermissionDenied";
 import { TutorSurfaceRenderer } from "@/components/learner/TutorSurfaceRenderer";
 
 /**
- * Known session-start gates. useBeatRunner surfaces only the backend error
- * MESSAGE (not the code), so match the typed strings learning-svc returns from
- * POST /api/learning/sessions (services/learning-svc/src/routes/sessions.ts):
+ * Known session-start gates. The create-403 body carries a structured
+ * `reason` (surfaced via runner.errorDetails) — matched FIRST; the message
+ * strings learning-svc returns from POST /api/learning/sessions
+ * (services/learning-svc/src/routes/sessions.ts) remain the fallback:
  *   - 403 code "brain_not_approved"  → "Brain profile awaiting parent approval before lesson generation"
  *   - 403 reason "quota_exhausted"   → "Weekly learning time reached"
  *   - 403 subscription/SKU gates     → "Tutor not included in current subscription"
@@ -27,13 +28,22 @@ import { TutorSurfaceRenderer } from "@/components/learner/TutorSurfaceRenderer"
  * Anything else stays on the generic retryable error state.
  */
 type StageStartGate = "brainApproval" | "quota" | "subscription" | "grade";
-function stageStartGate(message: string | null): StageStartGate | null {
+function stageStartGate(message: string | null, reason?: string | null): StageStartGate | null {
+  if (reason === "quota_exhausted") return "quota";
   const m = (message ?? "").toLowerCase();
   if (m.includes("awaiting parent approval")) return "brainApproval";
   if (m.includes("weekly learning time")) return "quota";
   if (m.includes("not included in current subscription")) return "subscription";
   if (m.includes("no resolvable grade")) return "grade";
   return null;
+}
+
+/** Kid-friendly label for when the weekly learning time unlocks again. */
+function resetLabel(resetsAt: string | null | undefined): string {
+  if (!resetsAt) return "soon";
+  const d = new Date(resetsAt);
+  if (Number.isNaN(d.getTime())) return "soon";
+  return `on ${d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}`;
 }
 
 export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tutorId: string }) {
@@ -70,6 +80,14 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
   }
 
   const current = runner.currentBeat;
+  // Weekly-quota state (Free plan): a gentle chip near the limit, and a kind
+  // full-screen state once the time is used up — never a generic error.
+  const quota = runner.usage;
+  const quotaWarning =
+    quota && !quota.exhausted && (quota.warningLevel === "fifteen_minutes" || quota.warningLevel === "five_minutes")
+      ? Math.max(1, Math.ceil((quota.remainingSeconds ?? 0) / 60))
+      : null;
+  const quotaExhausted = quota?.exhausted === true;
   const promptText = current
     ? [current.narration, current.surface.prompt, current.surface.instructions].filter(Boolean).join(" ")
     : "";
@@ -102,6 +120,11 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
                 : `Beat ${Math.min(runner.beatIndex + 1, Math.max(1, runner.beats.length))} of ${Math.max(1, runner.beats.length)}`}
             </div>
           </div>
+          {quotaWarning != null && (
+            <span role="status" className="rounded-pill bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-700">
+              {quotaWarning} {quotaWarning === 1 ? "minute" : "minutes"} left this week
+            </span>
+          )}
           <div className="ml-auto h-2 w-32 overflow-hidden rounded-pill bg-[#E0DAEE]" aria-hidden>
             <div className="h-full bg-teal-500 transition-all" style={{ width: `${Math.round(runner.progress * 100)}%` }} />
           </div>
@@ -116,7 +139,7 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
           // i18n keys under learner.stage.gates.* are new (messages/*.json is
           // translator-owned); until they land, render the English source.
           const msg = (key: string, fallback: string) => (t.has(key) ? t(key) : fallback);
-          const gate = stageStartGate(runner.error);
+          const gate = stageStartGate(runner.error, runner.errorDetails?.reason);
           return (
             <div className="mx-auto max-w-md py-10">
               {gate === "brainApproval" && (
@@ -129,8 +152,8 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
               )}
               {gate === "quota" && (
                 <PermissionDenied
-                  title={msg("gates.quotaTitle", "Your learning time is used up for this week")}
-                  body={msg("gates.quotaBody", "Amazing work this week! Your learning time fills back up soon. You can rest in the calm corner while you wait.")}
+                  title={msg("gates.quotaTitle", "You've used your learning time for this week")}
+                  body={`Amazing work this week! More learning time unlocks ${resetLabel(runner.errorDetails?.resetsAt ?? quota?.resetsAt)}. You can rest in the calm corner while you wait.`}
                   actionLabel={msg("gates.quotaAction", "Visit the calm corner")}
                   actionHref="/learner/calm"
                 />
@@ -158,7 +181,20 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
           );
         })()}
 
-        {runner.status !== "fetching" && runner.status !== "error" && runner.status !== "complete" && runner.status !== "saving" && runner.status !== "completeError" && current && (
+        {/* Weekly time used up mid-lesson — a kind, age-appropriate close-out
+            instead of a broken surface or a generic error. */}
+        {quotaExhausted && runner.status !== "fetching" && runner.status !== "error" && runner.status !== "complete" && runner.status !== "saving" && runner.status !== "completeError" && (
+          <div className="mx-auto max-w-md py-10">
+            <PermissionDenied
+              title="You've used your learning time for this week"
+              body={`Amazing work! More learning time unlocks ${resetLabel(quota?.resetsAt)}. You can rest in the calm corner while you wait.`}
+              actionLabel="Visit the calm corner"
+              actionHref="/learner/calm"
+            />
+          </div>
+        )}
+
+        {!quotaExhausted && runner.status !== "fetching" && runner.status !== "error" && runner.status !== "complete" && runner.status !== "saving" && runner.status !== "completeError" && current && (
           <>
             <div className="mb-4 flex gap-3">
               <img src="/assets/cloud-coach.png" alt="" className="size-[46px] shrink-0 self-start" aria-hidden />

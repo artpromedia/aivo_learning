@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
+import { quotaWarningLevel } from "@aivo/billing-entitlements";
 import * as api from "@/lib/api";
-import type { LessonStageSession } from "@/lib/contracts/types";
+import type { LessonStageSession, QuotaWarningLevel } from "@/lib/contracts/types";
 import {
   describeResponse,
   isCorrectResponse,
@@ -11,6 +12,27 @@ import {
   type RenderableStageBeat,
   type StageSurfaceResponse,
 } from "./beatAdapter";
+
+/** Live weekly-quota state for metered (Free-plan) sessions. */
+export interface StageQuotaState {
+  remainingSeconds: number | null;
+  warningLevel: QuotaWarningLevel;
+  exhausted: boolean;
+  resetsAt: string | null;
+}
+
+/** Structured context from a failed session start (403 gates carry these). */
+export interface StageStartErrorDetails {
+  reason: string | null;
+  resetsAt: string | null;
+}
+
+function toWarningLevel(value: unknown, remaining: number | null): QuotaWarningLevel {
+  if (value === "none" || value === "fifteen_minutes" || value === "five_minutes" || value === "exhausted") {
+    return value;
+  }
+  return quotaWarningLevel(remaining);
+}
 
 export type BeatRunnerStatus =
   | "idle"
@@ -42,6 +64,10 @@ export interface UseBeatRunnerResult {
   progress: number;
   tutorReply: string | null;
   error: string | null;
+  /** Structured details from a failed start (e.g. reason "quota_exhausted" + resetsAt). */
+  errorDetails: StageStartErrorDetails | null;
+  /** Weekly-quota snapshot for metered sessions (null on unlimited plans). */
+  usage: StageQuotaState | null;
   thinking: boolean;
   reload: () => void;
   capture: (response: StageSurfaceResponse) => Promise<void>;
@@ -59,6 +85,8 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
   const [beatIndex, setBeatIndex] = React.useState(0);
   const [tutorReply, setTutorReply] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
+  const [errorDetails, setErrorDetails] = React.useState<StageStartErrorDetails | null>(null);
+  const [usage, setUsage] = React.useState<StageQuotaState | null>(null);
   const [reloadKey, setReloadKey] = React.useState(0);
   // Authoritative local correctness tally — sent with the completion write so
   // the server can roll real evidence into mastery/engagement even if a
@@ -70,6 +98,8 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
     let cancelled = false;
     setStatus("fetching");
     setError(null);
+    setErrorDetails(null);
+    setUsage(null);
     setTutorReply(null);
     setBeatIndex(0);
     statsRef.current = { attempted: 0, correct: 0 };
@@ -81,7 +111,27 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
         setBeats([]);
         setStatus("error");
         setError(result.error?.message ?? "Could not start the lesson session.");
+        // The create-403 gates carry structured context (reason
+        // "quota_exhausted", resetsAt) — surface it so the stage can render a
+        // friendly quota screen instead of a generic error.
+        const details = result.error?.details as { reason?: unknown; resetsAt?: unknown } | undefined;
+        setErrorDetails({
+          reason: typeof details?.reason === "string" ? details.reason : null,
+          resetsAt: typeof details?.resetsAt === "string" ? details.resetsAt : null,
+        });
         return;
+      }
+      // Metered (Free-plan) sessions carry a quota reservation — track it so
+      // the stage can show gentle 15/5-minute warnings and end kindly.
+      const su = result.data.usage;
+      if (su && su.remainingSeconds !== undefined) {
+        const remaining = su.remainingSeconds ?? null;
+        setUsage({
+          remainingSeconds: remaining,
+          warningLevel: quotaWarningLevel(remaining),
+          exhausted: remaining != null && remaining <= 0,
+          resetsAt: su.resetsAt ?? null,
+        });
       }
       const normalized = normalizeStageBeats(result.data.stagePlan.beats);
       setSession(result.data);
@@ -192,6 +242,16 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
         // completion write carries the authoritative local tally — but it is
         // no longer silently ignored.
         console.warn("advanceBeat write failed; completion tally will backfill", advanced.error);
+      } else if (advanced.data?.usage) {
+        // Server-side quota heartbeat: remaining seconds / warning level /
+        // exhausted for metered sessions — drives the gentle time warnings.
+        const bu = advanced.data.usage;
+        setUsage((prev) => ({
+          remainingSeconds: bu.remainingSeconds,
+          warningLevel: toWarningLevel(bu.warningLevel, bu.remainingSeconds),
+          exhausted: Boolean(bu.exhausted) || (bu.remainingSeconds != null && bu.remainingSeconds <= 0),
+          resetsAt: prev?.resetsAt ?? null,
+        }));
       }
       await runTutorTurn(responseToTurnSignal(response, correct), context, correct);
     },
@@ -219,6 +279,8 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
     progress,
     tutorReply,
     error,
+    errorDetails,
+    usage,
     thinking,
     reload: () => setReloadKey((key) => key + 1),
     capture,

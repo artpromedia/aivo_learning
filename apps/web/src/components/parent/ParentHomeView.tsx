@@ -128,6 +128,7 @@ function ParentHomeContent({ parentName, learner }: { parentName: string; learne
     <div className="space-y-[22px]">
       <Hero parentName={parentName} learner={learner} engagement={engagement} />
       <GlanceMetrics engagement={engagement} mastery={mastery} />
+      <TutorTimeCard learnerId={id} learnerName={learner.firstName} />
       <div className="grid gap-4 lg:grid-cols-[1.45fr_1fr]">
         {iep.status === "success" && iep.data ? (
           <IepCard learner={learner} iep={iep.data} mastery={mastery} />
@@ -145,6 +146,117 @@ function ParentHomeContent({ parentName, learner }: { parentName: string; learne
       <HomeworkCard learnerId={id} />
       <DetailsGrid learner={learner} lessons={lessons ?? []} />
     </div>
+  );
+}
+
+/* ----------------------- Weekly tutor time (Free) ------------------ */
+/**
+ * Free-plan weekly tutor-time meter: minutes used / remaining of the pooled
+ * weekly allowance, the next reset date, the included tutors, and an upgrade
+ * CTA. Backed by the REAL usage + entitlement reads:
+ *   - unlimited plans (Pro/Premium/Enterprise) render nothing;
+ *   - when usage is unavailable but the learner is known to be on Free, an
+ *     honest "usage unavailable" hint renders instead of fabricated numbers.
+ */
+function TutorTimeCard({ learnerId, learnerName }: { learnerId: string; learnerName: string }) {
+  const usage = useResult(() => api.getLearnerUsage(learnerId), [learnerId]);
+  const ents = useResult(() => api.getLearnerEntitlements(learnerId), [learnerId]);
+
+  // Still resolving — stay quiet (non-critical surface).
+  if (usage.status === "loading") return null;
+
+  const metered =
+    usage.status === "success" &&
+    usage.data?.usageLimited === true &&
+    usage.data.weeklyLimitSeconds != null;
+  const freeByEntitlements = ents.status === "success" && ents.data?.planId === "free";
+
+  // Unlimited plan (or plan unknown AND usage unknown) — nothing to meter.
+  if (!metered && !(usage.status === "error" && freeByEntitlements)) return null;
+
+  const upgradeHref = `/parent/billing/upgrade?learnerId=${encodeURIComponent(learnerId)}`;
+
+  // Included tutors from the entitlement snapshot (e.g. Sage — English
+  // Language Arts, Nova — Mathematics on Free).
+  const includedTutors: { key: string; label: string }[] = [];
+  if (ents.status === "success" && ents.data) {
+    const seen = new Set<string>();
+    for (const s of ents.data.subjects) {
+      if (!s.allowed || seen.has(s.tutorKey)) continue;
+      seen.add(s.tutorKey);
+      const tutorName = s.tutorKey.charAt(0).toUpperCase() + s.tutorKey.slice(1);
+      includedTutors.push({ key: s.tutorKey, label: `${tutorName} — ${s.subjectName}` });
+    }
+  }
+
+  const limitMins = metered ? Math.round((usage.data!.weeklyLimitSeconds ?? 0) / 60) : null;
+  const usedMins = metered
+    ? Math.round((usage.data!.usedSeconds + usage.data!.reservedSeconds) / 60)
+    : null;
+  const remainingMins =
+    metered && usage.data!.remainingSeconds != null
+      ? Math.max(0, Math.floor(usage.data!.remainingSeconds / 60))
+      : null;
+  const pct =
+    limitMins && usedMins != null ? Math.min(100, Math.round((usedMins / limitMins) * 100)) : 0;
+  const resetDate =
+    metered && usage.data!.resetsAt ? new Date(usage.data!.resetsAt).toLocaleDateString() : null;
+
+  return (
+    <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 font-heading text-[15px] font-bold text-ink">
+          <Clock4 className="size-[17px] text-primary" aria-hidden />
+          Weekly tutor time
+        </div>
+        <Link
+          href={upgradeHref}
+          className="rounded-[10px] bg-primary px-3.5 py-2 text-[12.5px] font-extrabold text-white hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        >
+          Upgrade for unlimited time
+        </Link>
+      </div>
+
+      {metered ? (
+        <>
+          <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-2 text-[13px]">
+            <span className="font-bold text-ink">
+              {usedMins} of {limitMins} min used this week
+            </span>
+            <span className="text-muted">
+              {remainingMins != null ? `${remainingMins} min left` : ""}
+              {resetDate ? ` · resets ${resetDate}` : ""}
+            </span>
+          </div>
+          <div className="h-2.5 overflow-hidden rounded-full bg-surface">
+            <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+          </div>
+        </>
+      ) : (
+        // The learner is on Free but the usage ledger can't be read right now —
+        // say so honestly instead of showing fabricated minutes.
+        <p className="text-[13px] text-muted">
+          {learnerName} is on the Free plan. Weekly usage isn&apos;t available right now — check back
+          shortly.
+        </p>
+      )}
+
+      {includedTutors.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">
+            Included tutors
+          </span>
+          {includedTutors.map((t) => (
+            <span
+              key={t.key}
+              className="rounded-pill border border-subtle bg-surface px-2.5 py-1 text-[12px] font-bold text-muted-strong"
+            >
+              {t.label}
+            </span>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }
 

@@ -6,10 +6,28 @@
  * normalized exactly like the package's `normalizeStoredPlan` so grandfathered subscribers map to
  * their all-access equivalent rather than silently breaking.
  */
+import { PLAN_CATALOG, getDisplayPrice } from "@aivo/billing-entitlements";
 import type { BillingPlan, BillingState, PlanId } from "@/lib/contracts/types";
 
 export interface PlanCatalogWire {
-  plans: { id: string; name: string; price: number; features: readonly string[] }[];
+  plans: {
+    id: string;
+    name: string;
+    price: number;
+    features: readonly string[];
+    // Structured catalog metadata (newer billing-svc). Absent fields are
+    // backfilled from the canonical @aivo/billing-entitlements catalog so
+    // older service deployments still yield a complete BillingPlan.
+    amountCents?: number | null;
+    priceLabel?: string;
+    interval?: string;
+    trialDays?: number;
+    requiresPaymentMethodForTrial?: boolean;
+    weeklyInstructionMinutes?: number | null;
+    learnerLimit?: number | null;
+    includedTutors?: readonly string[];
+    selfServeCheckout?: boolean;
+  }[];
   addons: unknown[];
 }
 
@@ -17,8 +35,14 @@ export interface SubscriptionWire {
   tenantId: string;
   plan: string;
   status: string;
+  paymentStatus?: string | null;
+  currentPeriodStart?: string | null;
   currentPeriodEnd: string | null;
   cancelAtPeriodEnd: boolean;
+  hasStripeCustomer?: boolean;
+  trialEndsAt?: string | null;
+  trialStartedAt?: string | null;
+  trialConsentedAt?: string | null;
   paymentMethod: { brand: string | null; last4: string | null } | null;
 }
 
@@ -42,31 +66,53 @@ function toPlanId(id: string): PlanId {
 }
 
 export function adaptPlans(wire: PlanCatalogWire, currentPlan?: string): BillingPlan[] {
-  return wire.plans.map((p) => ({
-    id: toPlanId(p.id),
-    name: p.name,
-    pricePerMonth: p.price,
-    features: [...p.features],
-    current: currentPlan ? p.id === currentPlan : false,
-  }));
+  const current = currentPlan ? toPlanId(currentPlan) : null;
+  return wire.plans.map((p) => {
+    const id = toPlanId(p.id);
+    const def = PLAN_CATALOG[id];
+    return {
+      id,
+      name: p.name,
+      pricePerMonth: p.price,
+      amountCents: p.amountCents !== undefined ? p.amountCents : def.amountCents,
+      priceLabel: p.priceLabel ?? getDisplayPrice(id),
+      interval: p.interval ?? (def.billingInterval ?? "none"),
+      trialDays: p.trialDays ?? def.trialDays,
+      requiresPaymentMethodForTrial: p.requiresPaymentMethodForTrial ?? def.requiresPaymentMethodForTrial,
+      weeklyInstructionMinutes:
+        p.weeklyInstructionMinutes !== undefined ? p.weeklyInstructionMinutes : def.weeklyInstructionMinutes,
+      learnerLimit: p.learnerLimit !== undefined ? p.learnerLimit : def.learnerLimit,
+      includedTutors: p.includedTutors ? [...p.includedTutors] : [...def.includedTutors],
+      selfServeCheckout: p.selfServeCheckout ?? def.selfServeCheckout,
+      features: [...p.features],
+      current: current ? id === current : false,
+    };
+  });
 }
 
 export function adaptSubscription(wire: SubscriptionWire): BillingState {
+  // `trialing` is a REAL state (free until trialEndsAt, card typically on file)
+  // — never collapse it into "active", the settings UI renders it distinctly.
   const status: BillingState["status"] = wire.cancelAtPeriodEnd
     ? "cancel_at_period_end"
     : wire.status === "past_due"
       ? "past_due"
-      : wire.status === "active" || wire.status === "trialing"
-        ? "active"
-        : "cancelled";
+      : wire.status === "trialing"
+        ? "trialing"
+        : wire.status === "active"
+          ? "active"
+          : "cancelled";
   return {
     tenantId: wire.tenantId,
     plan: toPlanId(wire.plan),
     status,
     renewsAt: wire.currentPeriodEnd ?? "",
+    paymentStatus: wire.paymentStatus ?? null,
+    trialEndsAt: wire.trialEndsAt ?? null,
+    trialStartedAt: wire.trialStartedAt ?? null,
     paymentMethod:
       wire.paymentMethod && wire.paymentMethod.last4
-        ? { brand: wire.paymentMethod.brand ?? "card", last4: wire.paymentMethod.last4, expMonth: 0, expYear: 0, valid: true }
-        : undefined,
+        ? { brand: wire.paymentMethod.brand ?? "card", last4: wire.paymentMethod.last4 }
+        : null,
   };
 }

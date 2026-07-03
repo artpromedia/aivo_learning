@@ -17,6 +17,7 @@
  */
 import { z } from "zod";
 import { NextResponse } from "next/server";
+import { PLAN_CATALOG, isPlanId, isSelfServePlan, type SelfServePlanId } from "@aivo/billing-entitlements";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { parseJson } from "@/server/core/validate";
 import { getDb } from "@/server/db/client";
@@ -25,30 +26,6 @@ import { appendAudit } from "@/server/core/audit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-/**
- * Self-serve consumer plan economics. Mirrors the canonical catalog in
- * @aivo/billing-entitlements (`PLAN_CATALOG`). Kept local because apps/web does
- * not depend on that Node package; the amounts here are only used to stamp the
- * persisted payment_intent — the amount actually charged is Stripe's Price.
- */
-type SelfServePlanId = "pro" | "premium";
-const SELF_SERVE_PLANS: Record<SelfServePlanId, { amountCents: number; currency: string }> = {
-  pro: { amountCents: 3999, currency: "USD" },
-  premium: { amountCents: 5999, currency: "USD" },
-};
-function isSelfServePlan(planId: string): planId is SelfServePlanId {
-  return planId === "pro" || planId === "premium";
-}
-
-/**
- * Length of the card-required free trial on consumer plans. MUST mirror
- * `CONSUMER_TRIAL_PERIOD_DAYS` in services/billing-svc/src/lib/stripe.ts — the
- * catalog advertises "30-day free trial (card required, not charged until the
- * trial ends)" for Pro/Premium, so the fallback checkout must honor it too
- * instead of charging immediately.
- */
-const CONSUMER_TRIAL_PERIOD_DAYS = 30;
 
 /**
  * Stripe metadata keys billing-svc's webhook reads to attribute a payment
@@ -71,14 +48,14 @@ const Body = z.object({
 });
 
 /**
- * Resolve the Stripe Price id for a self-serve plan from env. Precedence:
- * plan-specific (STRIPE_PRICE_PRO / STRIPE_PRICE_PREMIUM) then the shared
- * family price (STRIPE_PRICE_FAMILY) as a last-resort mapping for the
- * two-tier deployments that still bill both consumer plans from one price.
+ * Resolve the Stripe Price id for a self-serve plan from env. Per-plan ONLY
+ * (STRIPE_PRICE_PRO / STRIPE_PRICE_PREMIUM) — there is no shared "family"
+ * fallback: silently billing Pro and Premium from one legacy price charges the
+ * wrong amount, so a missing per-plan price fails loud instead.
  */
 function priceIdForPlan(planId: SelfServePlanId): string | null {
   const perPlan = planId === "pro" ? process.env.STRIPE_PRICE_PRO : process.env.STRIPE_PRICE_PREMIUM;
-  const price = (perPlan || process.env.STRIPE_PRICE_FAMILY || "").trim();
+  const price = (perPlan || "").trim();
   return price || null;
 }
 
@@ -102,6 +79,9 @@ async function createStripeCheckoutSession(args: {
   clientReferenceId: string;
   idempotencyKey: string;
   metadata: Record<string, string>;
+  /** Catalog trial policy (@aivo/billing-entitlements PLAN_CATALOG). */
+  trialDays: number;
+  requiresPaymentMethodForTrial: boolean;
 }): Promise<{ id: string; url: string }> {
   const form = new URLSearchParams();
   form.set("mode", "subscription");
@@ -110,13 +90,15 @@ async function createStripeCheckoutSession(args: {
   form.set("success_url", args.successUrl);
   form.set("cancel_url", args.cancelUrl);
   form.set("client_reference_id", args.clientReferenceId);
-  // Require a card up front, then start the advertised 30-day free trial. Stripe
-  // collects the payment method during Checkout but does not charge until the
-  // trial ends; if no card is on file at trial end the subscription is paused
-  // rather than silently lapsing. Mirrors billing-svc's createPlanCheckoutSession.
-  form.set("payment_method_collection", "always");
-  form.set("subscription_data[trial_period_days]", String(CONSUMER_TRIAL_PERIOD_DAYS));
-  form.set("subscription_data[trial_settings][end_behavior][missing_payment_method]", "pause");
+  // Trial policy comes from the canonical catalog — the advertised free trial
+  // (card collected during Checkout but NOT charged until the trial converts;
+  // pause rather than silently lapse if the card vanishes at trial end).
+  // Mirrors billing-svc's createPlanCheckoutSession.
+  if (args.requiresPaymentMethodForTrial) form.set("payment_method_collection", "always");
+  if (args.trialDays > 0) {
+    form.set("subscription_data[trial_period_days]", String(args.trialDays));
+    form.set("subscription_data[trial_settings][end_behavior][missing_payment_method]", "pause");
+  }
   for (const [k, v] of Object.entries(args.metadata)) {
     form.set(`metadata[${k}]`, v);
     form.set(`subscription_data[metadata][${k}]`, v);
@@ -156,7 +138,17 @@ export async function POST(req: Request) {
     const { planId, learnerId } = parsed.data;
     const selectedSubjects = parsed.data.selectedSubjects ?? [];
 
-    if (!isSelfServePlan(planId)) {
+    // Explicit trial/price consent is REQUIRED — a checkout that authorizes a
+    // future charge must never start from an implicit or hardcoded "agreed".
+    if (parsed.data.termsAccepted !== true) {
+      return fail(
+        "TERMS_NOT_ACCEPTED",
+        "Checkout requires termsAccepted: true — the parent must explicitly accept the trial and billing terms.",
+        400,
+      );
+    }
+
+    if (!isPlanId(planId) || !isSelfServePlan(planId)) {
       return fail("PLAN_NOT_SELF_SERVE", `Plan "${planId}" cannot be purchased self-serve`, 400);
     }
 
@@ -168,8 +160,8 @@ export async function POST(req: Request) {
     // we surface an actionable error instead of a silent 503 / fake success.
     if (!secretKey) {
       const hint = billingSvcConfigured
-        ? "billing-svc is configured — route checkout through it, or set STRIPE_SECRET_KEY (+ STRIPE_PRICE_PRO/STRIPE_PRICE_PREMIUM or STRIPE_PRICE_FAMILY) to enable the in-app checkout fallback."
-        : "Set STRIPE_SECRET_KEY (+ STRIPE_PRICE_PRO/STRIPE_PRICE_PREMIUM or STRIPE_PRICE_FAMILY) to enable checkout, or configure BILLING_SVC_URL.";
+        ? "billing-svc is configured — route checkout through it, or set STRIPE_SECRET_KEY (+ STRIPE_PRICE_PRO/STRIPE_PRICE_PREMIUM) to enable the in-app checkout fallback."
+        : "Set STRIPE_SECRET_KEY (+ STRIPE_PRICE_PRO/STRIPE_PRICE_PREMIUM) to enable checkout, or configure BILLING_SVC_URL.";
       return fail(
         "CHECKOUT_UNCONFIGURED",
         `Checkout is unavailable: no payment provider is configured. ${hint}`,
@@ -177,20 +169,24 @@ export async function POST(req: Request) {
       );
     }
 
+    // Per-plan price ONLY — like billing-svc, a plan without its own Stripe
+    // Price fails loud rather than billing from a shared legacy price.
     const priceId = priceIdForPlan(planId);
     if (!priceId) {
       return fail(
         "STRIPE_PRICE_UNCONFIGURED",
-        `No Stripe Price configured for the "${planId}" plan. Set STRIPE_PRICE_${planId.toUpperCase()} (or STRIPE_PRICE_FAMILY).`,
+        `No Stripe Price configured for the "${planId}" plan. Set STRIPE_PRICE_${planId.toUpperCase()}.`,
         503,
       );
     }
 
     const db = await getDb();
     const actor = auth.actor;
-    const plan = SELF_SERVE_PLANS[planId];
-    const currency = plan.currency;
-    const amountCents = plan.amountCents;
+    // Canonical plan economics — the persisted payment_intent is stamped from
+    // the catalog; the amount actually charged is Stripe's Price.
+    const plan = PLAN_CATALOG[planId];
+    const currency = plan.currency ?? "USD";
+    const amountCents = plan.amountCents ?? 0;
 
     // Idempotent per (tenant, actor, learner, plan, day) so a double-click on the
     // upgrade CTA reuses the same Checkout Session instead of opening two.
@@ -211,6 +207,8 @@ export async function POST(req: Request) {
         // client_reference_id — the learner lives in aivo_learner_id metadata.
         clientReferenceId: actor.tenantId,
         idempotencyKey,
+        trialDays: plan.trialDays,
+        requiresPaymentMethodForTrial: plan.requiresPaymentMethodForTrial,
         metadata: {
           // Canonical keys billing-svc's webhook attributes payments by.
           [STRIPE_METADATA_TENANT_KEY]: actor.tenantId,

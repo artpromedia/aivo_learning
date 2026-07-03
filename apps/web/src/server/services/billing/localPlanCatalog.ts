@@ -1,14 +1,22 @@
 /**
- * Web-local mirror of the canonical consumer plan + subject catalog
- * (@aivo/billing-entitlements PLAN_CATALOG / SUBJECT_CATALOG). apps/web does not
- * depend on that Node package, but the self-contained topology (BILLING_SVC_URL
- * unset) still needs the real plan economics + Pro-selectable subject pool to
- * serve honest local entitlement reads (see app/api/billing/learners/**) and to
- * validate Pro subject selections. Keep in lock-step with the package; prices
- * displayed here must match the configured Stripe Prices.
+ * Web-local view of the canonical consumer plan + subject catalog. No longer a
+ * hand-maintained mirror: everything here is DERIVED from
+ * @aivo/billing-entitlements (PLAN_CATALOG / SUBJECT_CATALOG), so plan economics
+ * and the Pro-selectable subject pool can never drift from the source of truth.
+ * The module keeps its historical exported symbol names so existing imports
+ * (learnerPlanReads, entitlement routes, tests) keep working unchanged.
  */
+import {
+  PLAN_CATALOG,
+  PRO_SELECTABLE_SUBJECT_IDS,
+  SUBJECT_CATALOG,
+  getDisplayPrice,
+  isPlanId,
+  isSubjectId,
+  type PlanId,
+} from "@aivo/billing-entitlements";
 
-export type ConsumerPlanId = "free" | "pro" | "premium" | "enterprise";
+export type ConsumerPlanId = PlanId;
 
 export interface LocalPlanMeta {
   id: ConsumerPlanId;
@@ -18,45 +26,38 @@ export interface LocalPlanMeta {
   selectableSubjectLimit: number;
 }
 
-export const LOCAL_PLAN_CATALOG: Record<ConsumerPlanId, LocalPlanMeta> = {
-  free: { id: "free", displayName: "AIVO Free", priceLabel: "$0", selectableSubjectLimit: 0 },
-  pro: { id: "pro", displayName: "AIVO Pro", priceLabel: "$39.99", selectableSubjectLimit: 2 },
-  premium: { id: "premium", displayName: "AIVO Premium", priceLabel: "$59.99", selectableSubjectLimit: 0 },
-  enterprise: { id: "enterprise", displayName: "AIVO Enterprise", priceLabel: "Contract", selectableSubjectLimit: 0 },
-};
+/** Derived per-plan display metadata (billing-svc serves the same values). */
+export const LOCAL_PLAN_CATALOG: Record<ConsumerPlanId, LocalPlanMeta> = Object.fromEntries(
+  (Object.keys(PLAN_CATALOG) as ConsumerPlanId[]).map((id) => [
+    id,
+    {
+      id,
+      displayName: PLAN_CATALOG[id].displayName,
+      priceLabel: getDisplayPrice(id),
+      selectableSubjectLimit: PLAN_CATALOG[id].selectableSubjectLimit,
+    },
+  ]),
+) as Record<ConsumerPlanId, LocalPlanMeta>;
 
 export function isConsumerPlanId(v: string): v is ConsumerPlanId {
-  return v === "free" || v === "pro" || v === "premium" || v === "enterprise";
+  return isPlanId(v);
 }
 
 /** Plan ranking used when a tenant has several learners on different plans. */
 export const PLAN_RANK: Record<ConsumerPlanId, number> = { free: 0, pro: 1, premium: 2, enterprise: 3 };
 
 /**
- * The Pro additional-subject pool (billing subject ids → display names). Mirrors
- * `PRO_SELECTABLE_SUBJECT_IDS` + `SUBJECT_CATALOG` names; Speech and SEL are
- * Premium-only by design and therefore absent.
+ * The Pro additional-subject pool (billing subject ids → display names),
+ * straight from the canonical catalog. Speech and SEL are Premium-only by
+ * design and therefore absent from the selectable tier.
  */
-export const PRO_SELECTABLE_SUBJECTS: ReadonlyArray<{ id: string; name: string }> = [
-  { id: "science", name: "Science" },
-  { id: "executive-function", name: "Executive Function" },
-  { id: "life", name: "Life Skills" },
-  { id: "art", name: "Art" },
-  { id: "social-studies", name: "Social Studies" },
-  { id: "world-languages", name: "World Languages" },
-  { id: "coding", name: "Coding" },
-  { id: "geography", name: "Geography" },
-  { id: "music", name: "Music" },
-  { id: "physical-education", name: "PE & Health" },
-  { id: "engineering", name: "STEM & Engineering" },
-];
-
-const PRO_SELECTABLE_BY_ID = new Map(PRO_SELECTABLE_SUBJECTS.map((s) => [s.id, s.name]));
+export const PRO_SELECTABLE_SUBJECTS: ReadonlyArray<{ id: string; name: string }> =
+  PRO_SELECTABLE_SUBJECT_IDS.map((id) => ({ id, name: SUBJECT_CATALOG[id].name }));
 
 export function isProSelectableSubjectId(id: string): boolean {
-  return PRO_SELECTABLE_BY_ID.has(id);
+  return isSubjectId(id) && (PRO_SELECTABLE_SUBJECT_IDS as readonly string[]).includes(id);
 }
 
 export function subjectNameFor(id: string): string {
-  return PRO_SELECTABLE_BY_ID.get(id) ?? id;
+  return isSubjectId(id) ? SUBJECT_CATALOG[id].name : id;
 }

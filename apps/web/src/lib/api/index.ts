@@ -24,7 +24,7 @@ import type {
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
   Personalization, LoraTrainResult,
   SpecialNeedsData, SlpDetail, LearnerSurfacesData, SurfaceCaptureResult, WorkSurfaceKind,
-  LessonStageSession, BeatAdvanceInput, BeatAdvanceResult,
+  LessonStageSession, BeatAdvanceInput, BeatAdvanceResult, StageSessionUsage, StageBeatUsage,
   DeviceFleet, DeviceRowView, CheckoutOption, CheckoutResult,
   BktSeries, AnalyticsEmitResult, GenerateItemsResult,
   AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
@@ -661,17 +661,22 @@ export async function startLessonSession(
   opts: { topic?: string; contentType?: string } = {},
 ): Promise<Result<LessonStageSession>> {
   const tutorSku = tutorSkuFor(lessonId);
-  const created = await viaServiceWrite<{ sessionId: string; status: string }, { sessionId: string; status: string }>(
+  type SessionCreateWire = { sessionId: string; status: string; usage?: StageSessionUsage };
+  const created = await viaServiceWrite<SessionCreateWire, SessionCreateWire>(
     "learning",
     "/api/learning/sessions",
     { method: "POST", body: { learnerId, tutorSku, topic: opts.topic, contentType: opts.contentType } },
     (w) => w,
-    () => unavailable<{ sessionId: string; status: string }>("LEARNING_SERVICE_UNCONFIGURED", "Learning sessions are unavailable.", "AIVO-LEARNING-503"),
+    () => unavailable<SessionCreateWire>("LEARNING_SERVICE_UNCONFIGURED", "Learning sessions are unavailable.", "AIVO-LEARNING-503"),
   );
   if (created.status !== "success" || !created.data) return created as Result<LessonStageSession>;
 
   const fetched = await getLessonStageSession(created.data.sessionId);
-  if (fetched.status === "success" && fetched.data?.stagePlan?.beats?.length) return fetched;
+  if (fetched.status === "success" && fetched.data?.stagePlan?.beats?.length) {
+    // Carry the quota reservation from session-create (the session read has no
+    // usage snapshot) so the stage can show remaining weekly minutes honestly.
+    return { status: "success", data: { ...fetched.data, usage: created.data.usage ?? fetched.data.usage ?? null } };
+  }
   if (fetched.status === "error") return fetched;
   return unavailable<LessonStageSession>("EMPTY_STAGE_PLAN", "Learning session returned no stage beats.", "AIVO-LEARNING-EMPTY");
 }
@@ -680,7 +685,7 @@ export async function advanceBeat(
   sessionId: ID,
   input: BeatAdvanceInput,
 ): Promise<Result<BeatAdvanceResult>> {
-  return viaServiceWrite<null, BeatAdvanceResult>(
+  return viaServiceWrite<{ accepted?: boolean; usage?: StageBeatUsage | null } | null, BeatAdvanceResult>(
     "learning",
     "/api/learning/surface-telemetry",
     {
@@ -692,7 +697,9 @@ export async function advanceBeat(
         payload: input,
       },
     },
-    () => ({ accepted: true }),
+    // Preserve the server's quota heartbeat (remaining seconds / warning level /
+    // exhausted) so the stage can warn at 15/5 minutes and end gently.
+    (w) => ({ accepted: true, usage: w?.usage ?? null }),
     () => unavailable<BeatAdvanceResult>("LEARNING_SERVICE_UNCONFIGURED", "Learning telemetry is unavailable.", "AIVO-LEARNING-503"),
   );
 }
@@ -867,10 +874,17 @@ export const listCalendarEvents = (id: ID, _month: string) =>
 export const getBilling = (tid: ID) =>
   viaService<SubscriptionWire, BillingState>(
     "billing", `/api/billing/subscription/${encodeURIComponent(tid)}`,
-    adaptSubscription, () => ok<BillingState>({ tenantId: tid, plan: "premium", status: "active", renewsAt: "" }));
-export const listPlans = () =>
+    adaptSubscription,
+    // Honest fixture default: absence of a subscription IS the Free tier —
+    // never a fabricated premium/active subscription.
+    () => ok<BillingState>({
+      tenantId: tid, plan: "free", status: "active", renewsAt: "",
+      paymentStatus: null, trialEndsAt: null, trialStartedAt: null, paymentMethod: null,
+    }));
+/** Plan catalog; pass the subscription's plan to mark the current one. */
+export const listPlans = (currentPlan?: string) =>
   viaService<PlanCatalogWire, BillingPlan[]>(
-    "billing", "/api/billing/plans", (w) => adaptPlans(w), () => ok<BillingPlan[]>([]));
+    "billing", "/api/billing/plans", (w) => adaptPlans(w, currentPlan), () => ok<BillingPlan[]>([]));
 export const listInvoices = (tid: ID) =>
   viaService<{ invoices: { id: string; status: string; amount: number; date: string | null; pdf?: string; url?: string }[] }, Invoice[]>(
     "billing", `/api/billing/invoices/${encodeURIComponent(tid)}`,
@@ -888,26 +902,75 @@ export const listInvoices = (tid: ID) =>
 // the backend refuses. Payment methods are managed through the real Stripe Billing
 // Portal (`openBillingPortal`); plan changes go through the real per-learner checkout
 // (`startLearnerCheckout` / /parent/billing/upgrade).
+export interface PlanChangeResult {
+  changed: true;
+  plan?: string;
+  previousPlan?: string;
+  stripeStatus?: string;
+  trialEndsAt?: string | null;
+}
 /**
- * DEMO-ONLY tenant plan switch. billing-svc's /subscription/:tid/plan route exists only
- * outside production (it deliberately 404s in prod — a REAL plan change is a Stripe
- * Checkout via `startLearnerCheckout`). Kept for the mobile demo Billing screen; the web
- * SettingsView routes to the real checkout instead. Failures surface as errors — the
- * fixture fallback no longer fabricates a success.
+ * PRODUCTION self-serve Pro ⇄ Premium switch on an EXISTING subscription
+ * (billing-svc POST /subscription/:tid/plan-change). The trial clock is
+ * preserved; the server requires the same explicit price consent
+ * (termsAccepted) as the original checkout did. Tenants WITHOUT an active
+ * subscription go through `startLearnerCheckout` instead. Failures surface as
+ * errors — no fixture ever fabricates a "changed" success.
  */
-export const changePlan = (tid: ID, plan: string) =>
-  viaServiceWrite<unknown, { changed: true }>(
-    "billing", `/api/billing/subscription/${encodeURIComponent(tid)}/plan`, { method: "POST", body: { planId: plan } },
-    () => ({ changed: true }),
-    () => unavailable<{ changed: true }>("PLAN_CHANGE_UNSUPPORTED", "Plan changes go through checkout — use the upgrade flow.", "AIVO-BILLING-PLAN"));
-export const cancelSubscription = (tid: ID, reason: string) =>
-  viaServiceWrite<unknown, { cancelled: true }>(
+export const changePlan = (tid: ID, plan: "pro" | "premium", termsAccepted: boolean) =>
+  viaServiceWrite<{ status?: string; plan?: string; previousPlan?: string; stripeStatus?: string; trialEndsAt?: string | null }, PlanChangeResult>(
+    "billing", `/api/billing/subscription/${encodeURIComponent(tid)}/plan-change`,
+    { method: "POST", body: { planId: plan, termsAccepted } },
+    (w) => ({ changed: true, plan: w?.plan ?? plan, previousPlan: w?.previousPlan, stripeStatus: w?.stripeStatus, trialEndsAt: w?.trialEndsAt ?? null }),
+    () => unavailable<PlanChangeResult>("BILLING_SERVICE_UNCONFIGURED", "Plan changes are unavailable right now.", "AIVO-BILLING-503"));
+/**
+ * Cancel at period end (during a trial this means NO charge ever happens).
+ * billing-svc is canonical; in the self-contained topology the web-local
+ * Stripe route (POST /api/billing/subscription/cancel) performs the REAL
+ * cancel_at_period_end update. Never a fabricated {cancelled:true}.
+ */
+export const cancelSubscription = async (tid: ID, reason: string): Promise<Result<{ cancelled: true }>> => {
+  const local = () =>
+    call<{ cancelled: true }>("/api/billing/subscription/cancel", { method: "POST", body: JSON.stringify({ tenantId: tid, reason }) });
+  const res = await viaServiceWrite<unknown, { cancelled: true }>(
     "billing", `/api/billing/subscription/${encodeURIComponent(tid)}/cancel`, { method: "POST", body: { reason } },
-    () => ({ cancelled: true }), () => ok<{ cancelled: true }>({ cancelled: true }));
-export const reactivateSubscription = (tid: ID) =>
-  viaServiceWrite<unknown, { reactivated: true }>(
+    () => ({ cancelled: true }), local);
+  if (res.status === "error" && (res.error?.code === "SERVICE_UNCONFIGURED" || res.error?.code === "SERVICE_UNREACHABLE")) {
+    return local();
+  }
+  return res;
+};
+export const reactivateSubscription = async (tid: ID): Promise<Result<{ reactivated: true }>> => {
+  const local = () =>
+    call<{ reactivated: true }>("/api/billing/subscription/resume", { method: "POST", body: JSON.stringify({ tenantId: tid }) });
+  const res = await viaServiceWrite<unknown, { reactivated: true }>(
     "billing", `/api/billing/subscription/${encodeURIComponent(tid)}/resume`, { method: "POST", body: {} },
-    () => ({ reactivated: true }), () => ok<{ reactivated: true }>({ reactivated: true }));
+    () => ({ reactivated: true }), local);
+  if (res.status === "error" && (res.error?.code === "SERVICE_UNCONFIGURED" || res.error?.code === "SERVICE_UNREACHABLE")) {
+    return local();
+  }
+  return res;
+};
+export interface FreeActivationResult {
+  activated: true;
+  plan: "free";
+  includedTutors?: string[];
+  weeklyInstructionMinutes?: number | null;
+  learnerLimit?: number | null;
+}
+/**
+ * Explicit Free-plan selection (billing-svc POST /api/billing/free/activate).
+ * Free needs no subscription row — this records the choice, triggers the
+ * "what Free includes" email, and returns the Free entitlement snapshot.
+ */
+export const activateFreePlan = (tid: ID) =>
+  viaServiceWrite<{ status?: string; includedTutors?: string[]; weeklyInstructionMinutes?: number | null; learnerLimit?: number | null }, FreeActivationResult>(
+    "billing", "/api/billing/free/activate", { method: "POST", body: { tenantId: tid } },
+    (w) => ({
+      activated: true, plan: "free",
+      includedTutors: w?.includedTutors, weeklyInstructionMinutes: w?.weeklyInstructionMinutes ?? null, learnerLimit: w?.learnerLimit ?? null,
+    }),
+    () => unavailable<FreeActivationResult>("BILLING_SERVICE_UNCONFIGURED", "Free plan activation is unavailable right now.", "AIVO-BILLING-503"));
 
 /**
  * Open the Stripe Billing Portal for the tenant — the REAL "update payment method /
@@ -961,11 +1024,21 @@ export const getLearnerEntitlements = (learnerId: ID) =>
     (w) => w,
     () => unavailable<LearnerEntitlementSnapshot>("BILLING_SERVICE_UNCONFIGURED", "Entitlements are unavailable.", "AIVO-BILLING-503"));
 
-export const getLearnerUsage = (learnerId: ID) =>
-  viaService<LearnerUsageInfo, LearnerUsageInfo>(
+// Weekly usage lives in billing-svc's ledger. In the self-contained topology
+// we defer to the web-local usage route, which proxies when BILLING_SVC_URL is
+// configured and otherwise answers an honest 503 usage_unavailable — the UI
+// then shows its "usage unavailable" state instead of a fabricated fresh quota.
+export const getLearnerUsage = async (learnerId: ID): Promise<Result<LearnerUsageInfo>> => {
+  const local = () => call<LearnerUsageInfo>(`/api/billing/learners/${encodeURIComponent(learnerId)}/usage`);
+  const res = await viaService<LearnerUsageInfo, LearnerUsageInfo>(
     "billing", `/api/billing/learners/${encodeURIComponent(learnerId)}/usage`,
     (w) => w,
-    () => ok<LearnerUsageInfo>({ learnerId, planId: "free", usageWeek: "", usageLimited: true, weeklyLimitSeconds: 3600, usedSeconds: 0, reservedSeconds: 0, remainingSeconds: 3600, resetsAt: null }));
+    local);
+  if (res.status === "error" && (res.error?.code === "SERVICE_UNCONFIGURED" || res.error?.code === "SERVICE_UNREACHABLE")) {
+    return local();
+  }
+  return res;
+};
 
 export const getLearnerSubjects = async (learnerId: ID): Promise<Result<LearnerSubjectsInfo>> => {
   const res = await viaService<LearnerSubjectsInfo, LearnerSubjectsInfo>(
@@ -1014,14 +1087,24 @@ export const requestParentUpgrade = (learnerId: ID, req: { subjectId?: string; t
 // configured, so the parent never sees a fake success or a blank redirect.
 export const startLearnerCheckout = async (
   tenantId: ID,
-  args: { planId: "pro" | "premium"; learnerId: ID; selectedSubjects?: string[] },
+  args: {
+    planId: "pro" | "premium";
+    learnerId: ID;
+    selectedSubjects?: string[];
+    /**
+     * REAL, caller-collected consent (trial terms + post-trial price). The
+     * server rejects checkout without it — callers must render a consent
+     * checkbox and pass the parent's actual choice, never a hardcoded true.
+     */
+    termsAccepted: boolean;
+  },
 ): Promise<Result<{ checkoutUrl?: string }>> => {
   const body = {
     tenantId,
     planId: args.planId,
     learnerId: args.learnerId,
     selectedSubjects: args.selectedSubjects ?? [],
-    termsAccepted: true,
+    termsAccepted: args.termsAccepted,
   };
   const viaBillingSvc = await viaServiceWrite<{ checkoutUrl?: string; sessionId?: string }, { checkoutUrl?: string }>(
     "billing", `/api/billing/checkout/session`,

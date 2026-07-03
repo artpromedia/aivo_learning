@@ -419,6 +419,23 @@ export interface BeatProgress {
   correctCount: number;
   updatedAt: string;
 }
+/** Weekly-quota warning level (matches @aivo/billing-entitlements). */
+export type QuotaWarningLevel = "none" | "fifteen_minutes" | "five_minutes" | "exhausted";
+/** Quota snapshot returned by session-create for usage-limited plans. */
+export interface StageSessionUsage {
+  usageLimited?: boolean;
+  usageSessionId?: string;
+  reservedSeconds?: number;
+  weeklyLimitSeconds?: number | null;
+  remainingSeconds?: number | null;
+  resetsAt?: string | null;
+}
+/** Quota heartbeat returned with each beat capture on metered sessions. */
+export interface StageBeatUsage {
+  remainingSeconds: number | null;
+  warningLevel?: QuotaWarningLevel | string;
+  exhausted?: boolean;
+}
 export interface LessonStageSession {
   sessionId: string;
   learnerId: ID;
@@ -432,6 +449,8 @@ export interface LessonStageSession {
   stagePlan: { beats: TutorStageBeat[] };
   /** Durable beat cursor — lets a resumed session continue where the learner left off. */
   beatProgress?: BeatProgress | null;
+  /** Weekly-quota reservation opened by session-create (Free plan only). */
+  usage?: StageSessionUsage | null;
 }
 export interface BeatAdvanceInput {
   learnerId: ID;
@@ -441,7 +460,11 @@ export interface BeatAdvanceInput {
   response: Record<string, unknown>;
   correct?: boolean;
 }
-export interface BeatAdvanceResult { accepted: true }
+export interface BeatAdvanceResult {
+  accepted: true;
+  /** Quota heartbeat for metered sessions — absent on unlimited plans. */
+  usage?: StageBeatUsage | null;
+}
 
 // ============================================================================
 // Device fleet + international billing (S6) — backs DeviceBilling.dc.html.
@@ -469,13 +492,37 @@ export interface GenerateItemsResult { created: number; lessonId: ID }
 export type PlanId = "free" | "pro" | "premium" | "enterprise";
 export interface BillingPlan {
   id: PlanId; name: string; pricePerMonth: number;
+  /** Exact catalog amount in cents (null for contract-priced Enterprise). */
+  amountCents: number | null;
+  /** Catalog display price, e.g. "$39.99/learner/month" — never re-derive. */
+  priceLabel: string;
+  /** Billing interval ("month" | "none"). */
+  interval: string;
+  /** Self-serve free-trial length in days (0 = no trial). */
+  trialDays: number;
+  /** Card collected up front; not charged until the trial converts. */
+  requiresPaymentMethodForTrial: boolean;
+  /** Pooled weekly instruction minutes, or null for unlimited. */
+  weeklyInstructionMinutes: number | null;
+  /** Learners a guardian may enroll (null = contract-governed). */
+  learnerLimit: number | null;
+  /** Tutors structurally included by the plan. */
+  includedTutors: string[];
+  /** Purchasable through Stripe Checkout (Pro/Premium). */
+  selfServeCheckout: boolean;
   features: string[]; current: boolean;
 }
 export interface BillingState {
   tenantId: ID; plan: PlanId;
-  status: "active" | "past_due" | "cancel_at_period_end" | "cancelled";
+  status: "active" | "trialing" | "past_due" | "cancel_at_period_end" | "cancelled";
   renewsAt: ISODate;
-  paymentMethod?: { brand: string; last4: string; expMonth: number; expYear: number; valid: boolean };
+  /** Raw gateway payment state (e.g. "failed") — drives the update-card banner. */
+  paymentStatus?: string | null;
+  /** When the free trial converts to the first charge (ISO), if trialing. */
+  trialEndsAt?: string | null;
+  trialStartedAt?: string | null;
+  /** Card on file (brand + last4) as reported by the billing provider. */
+  paymentMethod?: { brand: string; last4: string } | null;
 }
 export interface Invoice { id: ID; date: ISODate; amount: string; status: "paid" | "open" | "failed"; pdfUrl?: string }
 

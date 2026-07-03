@@ -8,6 +8,7 @@
  * the Free plan.
  */
 import { and, arrayContains, eq } from "drizzle-orm";
+import { PLAN_CATALOG_VERSION } from "@aivo/billing-entitlements";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
@@ -21,8 +22,8 @@ import {
   type ConsumerPlanId,
 } from "./localPlanCatalog";
 
-/** Mirrors @aivo/billing-entitlements PLAN_CATALOG_VERSION for the local reads. */
-const LOCAL_PLAN_VERSION = "2026-06-25.1";
+/** The canonical catalog version — stamped on local reads exactly like billing-svc. */
+const LOCAL_PLAN_VERSION = PLAN_CATALOG_VERSION;
 
 /**
  * Resolve + authorize the caller against a learner in the local roster. Admin roles see any
@@ -70,7 +71,7 @@ function sponsorshipFor(planId: ConsumerPlanId): "free" | "consumer" | "enterpri
 export function toLearnerPlanInfo(learnerId: string, assignment: s.LearnerPlanAssignmentRow | null): LearnerPlanInfo {
   const planId = effectivePlanId(assignment);
   const meta = LOCAL_PLAN_CATALOG[planId];
-  const active = assignment?.status === "active" && planId !== "free";
+  const fromAssignment = assignment != null && planId !== "free";
   return {
     learnerId,
     planId,
@@ -78,11 +79,16 @@ export function toLearnerPlanInfo(learnerId: string, assignment: s.LearnerPlanAs
     displayName: meta.displayName,
     priceLabel: meta.priceLabel,
     sponsorshipType: sponsorshipFor(planId),
-    status: "active", // free is always active; a canceled paid assignment collapses to free above
-    source: active ? "assignment" : "none",
+    // Read the STORED status when the assignment drives the plan; only the
+    // Free fallback (no entitling row) defaults to "active". A canceled paid
+    // assignment collapses to Free above, so it reports Free/active — truth.
+    status: fromAssignment ? assignment!.status : "active",
+    source: fromAssignment ? "assignment" : "none",
+    // The local assignment row has no pending-cancellation or period-end
+    // columns (billing-svc owns those); absent values stay honest defaults.
     cancelAtPeriodEnd: false,
     currentPeriodEnd: null,
-    selectedSubjects: active && planId === "pro" ? assignment!.selectedSubjects : [],
+    selectedSubjects: fromAssignment && planId === "pro" ? assignment!.selectedSubjects : [],
     selectableSubjectLimit: meta.selectableSubjectLimit,
   };
 }

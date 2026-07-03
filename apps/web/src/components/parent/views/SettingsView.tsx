@@ -585,15 +585,16 @@ function PrivacyTab() {
 }
 
 /* ============================== BILLING =============================== */
-type BillingView = "overview" | "manage" | "invoices" | "cancel" | "cancelled";
+type BillingView = "overview" | "manage" | "invoices" | "cancel";
 
 function BillingTab({ tenantId, name, learnerId }: { tenantId: string; name: string; learnerId?: string }) {
-  const t = useTranslations("parent.settings.billing");
   const tc = useTranslations("common");
   const billing = useResult(() => api.getBilling(tenantId), [tenantId]);
   // Resolve the subscription's plan id against the real plan catalog for the
-  // display name/price — never a hardcoded plan.
-  const plans = useResult(() => api.listPlans(), []);
+  // display name/price — never a hardcoded plan. The subscription's plan is
+  // passed through so the catalog marks the CURRENT plan.
+  const currentPlanId = billing.data?.plan;
+  const plans = useResult(() => api.listPlans(currentPlanId), [currentPlanId]);
   const [view, setView] = React.useState<BillingView>("overview");
 
   if (billing.status === "loading") return <div className="max-w-[780px]"><Loading label={tc("states.loading")} /></div>;
@@ -606,21 +607,57 @@ function BillingTab({ tenantId, name, learnerId }: { tenantId: string; name: str
 
   return (
     <div className="flex max-w-[780px] flex-col gap-4">
-      {view === "overview" && <BillingOverview b={b} planInfo={planInfo} planLabel={planLabel} name={name} go={setView} tenantId={tenantId} />}
-      {view === "manage" && <ManagePlan back={() => setView("overview")} learnerId={learnerId} goCancel={() => setView("cancel")} />}
+      {/* The view is derived from SERVER state on every (re)load — a pending
+          cancellation or an ended subscription renders its card straight from
+          b.status, never from in-session-only state. */}
+      {view === "overview" && (
+        <BillingOverview b={b} planInfo={planInfo} planLabel={planLabel} name={name} go={setView} tenantId={tenantId} reloadBilling={billing.reload} />
+      )}
+      {view === "manage" && (
+        <ManagePlan
+          b={b}
+          tenantId={tenantId}
+          learnerId={learnerId}
+          back={() => setView("overview")}
+          goCancel={() => setView("cancel")}
+          onPlanChanged={() => { billing.reload(); setView("overview"); }}
+        />
+      )}
       {view === "invoices" && <InvoicesView tenantId={tenantId} planLabel={planLabel} back={() => setView("overview")} />}
-      {view === "cancel" && <CancelFlow name={name} tenantId={tenantId} back={() => setView("overview")} onCancelled={() => setView("cancelled")} />}
-      {view === "cancelled" && <CancelledCard b={b} name={name} tenantId={tenantId} onReactivate={() => setView("overview")} />}
+      {view === "cancel" && (
+        <CancelFlow
+          name={name}
+          tenantId={tenantId}
+          b={b}
+          back={() => setView("overview")}
+          onCancelled={() => { billing.reload(); setView("overview"); }}
+        />
+      )}
     </div>
   );
 }
 
-function BillingOverview({ b, planInfo, planLabel, name, go, tenantId }: { b: BillingState; planInfo?: BillingPlan; planLabel: string; name: string; go: (v: BillingView) => void; tenantId: string }) {
+/** Open a REAL hosted invoice/receipt PDF when the gateway provided one; the
+ * client-side PDF generation stays only as an explicit fallback when absent. */
+function openInvoiceDocument(inv: { pdfUrl?: string; date: string; amount: string }, planLabel: string, kind: "receipt" | "invoice") {
+  if (inv.pdfUrl) {
+    window.open(inv.pdfUrl, "_blank", "noopener,noreferrer");
+    return;
+  }
+  const d = formatDate(inv.date);
+  downloadPdf(`${kind}-${d}.pdf`, kind === "receipt" ? "AIVO Receipt" : "AIVO Invoice", [d, planLabel, inv.amount]);
+}
+
+function BillingOverview({ b, planInfo, planLabel, name, go, tenantId, reloadBilling }: { b: BillingState; planInfo?: BillingPlan; planLabel: string; name: string; go: (v: BillingView) => void; tenantId: string; reloadBilling: () => void }) {
   const t = useTranslations("parent.settings.billing");
   const tc = useTranslations("common");
   const { toast } = useToast();
   const pm = b.paymentMethod;
-  const pastDue = b.status === "past_due" || (pm ? !pm.valid : false);
+  const paymentFailed = b.status === "past_due" || b.paymentStatus === "failed";
+  const trialing = b.status === "trialing";
+  const trialEndDate = b.trialEndsAt ? formatDate(b.trialEndsAt) : "";
+  const hasPaidPlan = b.plan !== "free";
+  const subscriptionLive = hasPaidPlan && b.status !== "cancelled" && b.status !== "cancel_at_period_end";
   const recent = useResult(() => api.listInvoices(tenantId), [tenantId]);
   const [updatingPayment, setUpdatingPayment] = React.useState(false);
 
@@ -641,50 +678,109 @@ function BillingOverview({ b, planInfo, planLabel, name, go, tenantId }: { b: Bi
 
   return (
     <>
-      {pastDue && pm && (
+      {paymentFailed && (
         <PaymentFailed
-          title={t("paymentFailed")}
-          cardLabel={`${pm.brand} •••• ${pm.last4}`}
-          body={t("paymentFailedBody", { card: `${pm.brand} •••• ${pm.last4}`, learner: name })}
+          title="Payment failed — update your card"
+          cardLabel={pm ? `${pm.brand} •••• ${pm.last4}` : undefined}
+          body={
+            pm
+              ? t("paymentFailedBody", { card: `${pm.brand} •••• ${pm.last4}`, learner: name })
+              : `We couldn't process your last payment. Update your card to keep ${name}'s learning uninterrupted.`
+          }
           actionLabel={t("updatePayment")}
           onAction={updatePayment}
         />
       )}
 
-      {/* plan card */}
-      <div className="parent-hero rounded-[18px] border border-[var(--parent-hero-border)] p-[22px]">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <span className="font-heading text-[19px] font-bold text-ink">{planLabel}</span>
-              <span className={cn("rounded-pill px-2.5 py-1 text-[11px] font-extrabold", pastDue ? "bg-red-50 text-error" : "bg-emerald-50 text-emerald-600")}>
-                {pastDue ? t("pastDue") : t("active")}
-              </span>
-            </div>
-            {planInfo && planInfo.features.length > 0 && <p className="mt-1.5 text-[13px] text-muted">{planInfo.features.join(" · ")}</p>}
-          </div>
-          <div className="text-right">
-            {planInfo && <div className="font-heading text-2xl font-bold text-ink">${planInfo.pricePerMonth}<span className="text-sm text-muted">{t("perMo")}</span></div>}
-            {b.renewsAt && <div className="text-xs text-muted">{t("nextBilling", { date: formatDate(b.renewsAt) })}</div>}
-          </div>
-        </div>
-        <div className="mt-4 flex flex-wrap gap-2.5">
-          <button type="button" onClick={() => go("manage")} className="rounded-[11px] bg-primary px-[18px] py-2.5 text-[13px] font-extrabold text-white hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("managePlan")}</button>
-          <button type="button" onClick={() => go("invoices")} className="rounded-[11px] border border-primary-light/60 bg-card px-[18px] py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("viewInvoices")}</button>
-        </div>
-      </div>
+      {/* Pending cancellation — rendered straight from server state on reload. */}
+      {b.status === "cancel_at_period_end" && (
+        <CancelledCard b={b} name={name} tenantId={tenantId} onReactivate={reloadBilling} />
+      )}
 
-      {/* payment method */}
+      {/* Fully ended subscription — resubscribe goes through the real plan picker. */}
+      {b.status === "cancelled" && hasPaidPlan && (
+        <div className="flex items-start gap-4 rounded-[18px] border-[1.5px] border-amber-200 bg-amber-50/60 p-[22px]">
+          <span className="grid size-[42px] shrink-0 place-items-center rounded-xl bg-white">
+            <CreditCard className="size-[22px] text-amber-700" aria-hidden />
+          </span>
+          <div className="flex-1">
+            <div className="font-heading text-base font-bold text-ink">Your subscription has ended</div>
+            <p className="mb-3.5 mt-1 text-[13px] leading-relaxed text-muted">
+              {name}&apos;s {planLabel} subscription is no longer active. Resubscribe any time to bring back full access.
+            </p>
+            <button type="button" onClick={() => go("manage")} className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-5 py-2.5 font-heading text-sm font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+              Resubscribe
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* plan card */}
+      {b.status !== "cancel_at_period_end" && !(b.status === "cancelled" && hasPaidPlan) && (
+        <div className="parent-hero rounded-[18px] border border-[var(--parent-hero-border)] p-[22px]">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2.5">
+                <span className="font-heading text-[19px] font-bold text-ink">{planLabel}</span>
+                <span className={cn(
+                  "rounded-pill px-2.5 py-1 text-[11px] font-extrabold",
+                  paymentFailed ? "bg-red-50 text-error" : trialing ? "bg-sky-50 text-sky-700" : "bg-emerald-50 text-emerald-600",
+                )}>
+                  {paymentFailed ? t("pastDue") : trialing ? "Trialing" : t("active")}
+                </span>
+              </div>
+              {trialing && trialEndDate && (
+                <p className="mt-1.5 text-[13px] font-bold text-ink">Free until {trialEndDate} — you won&apos;t be charged before then.</p>
+              )}
+              {planInfo && planInfo.features.length > 0 && <p className="mt-1.5 text-[13px] text-muted">{planInfo.features.join(" · ")}</p>}
+            </div>
+            <div className="text-right">
+              {planInfo && <div className="font-heading text-2xl font-bold text-ink">${planInfo.pricePerMonth}<span className="text-sm text-muted">{t("perMo")}</span></div>}
+              {trialing && trialEndDate ? (
+                <div className="text-xs text-muted">First charge {trialEndDate}</div>
+              ) : (
+                b.renewsAt && <div className="text-xs text-muted">{t("nextBilling", { date: formatDate(b.renewsAt) })}</div>
+              )}
+            </div>
+          </div>
+          {trialing && trialEndDate && (
+            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3">
+              <span className="text-[13px] font-bold text-sky-900">Cancel before {trialEndDate} and you won&apos;t be charged.</span>
+              <button type="button" onClick={() => go("cancel")} className="rounded-[10px] border border-sky-300 bg-white px-3.5 py-2 text-[12.5px] font-extrabold text-sky-700 hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                {t("cancel")}
+              </button>
+            </div>
+          )}
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            <button type="button" onClick={() => go("manage")} className="rounded-[11px] bg-primary px-[18px] py-2.5 text-[13px] font-extrabold text-white hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("managePlan")}</button>
+            <button type="button" onClick={() => go("invoices")} className="rounded-[11px] border border-primary-light/60 bg-card px-[18px] py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("viewInvoices")}</button>
+          </div>
+        </div>
+      )}
+
+      {/* payment method — the card on file as reported by the billing provider */}
       <Panel>
         <div className="mb-3.5 font-heading text-[15px] font-bold text-ink">{t("paymentMethodTitle")}</div>
-        <div className="flex items-center gap-3.5">
-          <span className="grid h-8 w-[46px] shrink-0 place-items-center rounded-[7px] bg-[#1A1F71] text-[11px] font-extrabold uppercase text-white">{pm?.brand ?? "—"}</span>
-          <div className="flex-1">
-            <div className="text-[13.5px] font-extrabold text-ink">•••• •••• •••• {pm?.last4 ?? "----"}</div>
-            {pm && pm.expMonth > 0 && <div className="text-xs text-muted-faint">{t("expires", { month: String(pm.expMonth).padStart(2, "0"), year: String(pm.expYear).slice(-2) })}</div>}
+        {pm ? (
+          <div className="flex items-center gap-3.5">
+            <span className="grid h-8 w-[46px] shrink-0 place-items-center rounded-[7px] bg-[#1A1F71] text-[11px] font-extrabold uppercase text-white">{pm.brand}</span>
+            <div className="flex-1">
+              <div className="text-[13.5px] font-extrabold text-ink">•••• •••• •••• {pm.last4}</div>
+              {trialing && trialEndDate && (
+                <div className="text-xs text-muted-faint">Card on file — you won&apos;t be charged until {trialEndDate}.</div>
+              )}
+            </div>
+            <button type="button" onClick={updatePayment} disabled={updatingPayment} className="rounded-[10px] border border-subtle bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("update")}</button>
           </div>
-          <button type="button" onClick={updatePayment} disabled={updatingPayment} className="rounded-[10px] border border-subtle bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("update")}</button>
-        </div>
+        ) : (
+          <div className="flex items-center gap-3.5">
+            <span className="grid h-8 w-[46px] shrink-0 place-items-center rounded-[7px] bg-surface text-[11px] font-extrabold uppercase text-muted-faint">—</span>
+            <div className="flex-1 text-[13px] text-muted-faint">No card on file.</div>
+            {hasPaidPlan && (
+              <button type="button" onClick={updatePayment} disabled={updatingPayment} className="rounded-[10px] border border-subtle bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("update")}</button>
+            )}
+          </div>
+        )}
       </Panel>
 
       {/* billing history */}
@@ -700,79 +796,168 @@ function BillingOverview({ b, planInfo, planLabel, name, go, tenantId }: { b: Bi
               <div className="text-[13px] font-bold text-ink">{d} · {planLabel}</div>
               <div className="flex items-center gap-3">
                 <span className="text-[13px] font-extrabold text-ink">{inv.amount}</span>
-                <button type="button" onClick={() => downloadPdf(`receipt-${d}.pdf`, "AIVO Receipt", [d, planLabel, inv.amount])} className="text-[12.5px] font-extrabold text-primary hover:underline">{t("receipt")}</button>
+                <button type="button" onClick={() => openInvoiceDocument(inv, planLabel, "receipt")} className="text-[12.5px] font-extrabold text-primary hover:underline">{t("receipt")}</button>
               </div>
             </div>
           );
         })}
       </Panel>
 
-      {/* cancel */}
-      <Panel>
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="min-w-[220px] flex-1">
-            <div className="text-sm font-extrabold text-ink">{t("cancelTitle")}</div>
-            <div className="mt-0.5 text-[12.5px] text-muted-faint">{t("cancelBody", { learner: name })}</div>
+      {/* cancel — only when there is a live subscription to cancel */}
+      {subscriptionLive && (
+        <Panel>
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="min-w-[220px] flex-1">
+              <div className="text-sm font-extrabold text-ink">{t("cancelTitle")}</div>
+              <div className="mt-0.5 text-[12.5px] text-muted-faint">
+                {trialing && trialEndDate
+                  ? `Cancel before ${trialEndDate} and you won't be charged.`
+                  : t("cancelBody", { learner: name })}
+              </div>
+            </div>
+            <button type="button" onClick={() => go("cancel")} className="rounded-[11px] border border-orange-200 bg-card px-[18px] py-2.5 text-[13px] font-extrabold text-orange-600 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("cancel")}</button>
           </div>
-          <button type="button" onClick={() => go("cancel")} className="rounded-[11px] border border-orange-200 bg-card px-[18px] py-2.5 text-[13px] font-extrabold text-orange-600 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("cancel")}</button>
-        </div>
-      </Panel>
+        </Panel>
+      )}
     </>
   );
 }
 
-function ManagePlan({ back, learnerId, goCancel }: { back: () => void; learnerId?: string; goCancel: () => void }) {
+function ManagePlan({ b, tenantId, back, learnerId, goCancel, onPlanChanged }: {
+  b: BillingState;
+  tenantId: string;
+  back: () => void;
+  learnerId?: string;
+  goCancel: () => void;
+  onPlanChanged: () => void;
+}) {
   const t = useTranslations("parent.settings.billing");
   const tc = useTranslations("common");
-  const plans = useResult(() => api.listPlans(), []);
-  const [yearly, setYearly] = React.useState(false);
+  const { toast } = useToast();
+  const plans = useResult(() => api.listPlans(b.plan), [b.plan]);
+  // Pro ⇄ Premium switch consent state (an existing subscriber changes plan in
+  // place — no second checkout, and the trial clock is preserved).
+  const [switchTarget, setSwitchTarget] = React.useState<"pro" | "premium" | null>(null);
+  const [switchConsent, setSwitchConsent] = React.useState(false);
+  const [switching, setSwitching] = React.useState(false);
+  const [switchError, setSwitchError] = React.useState<string | null>(null);
 
-  // Honest plan actions only. The old api.changePlan endpoint is demo-only and
-  // deliberately 404s in production, so a "changed!" toast here was a lie:
-  //   - Pro/Premium are purchased through the REAL per-learner Stripe checkout
-  //     (/parent/billing/upgrade → billing-svc or the BFF checkout fallback);
+  // Honest plan actions only:
+  //   - a tenant with a LIVE subscription switches Pro⇄Premium via the real
+  //     plan-change endpoint (with explicit price consent);
+  //   - a tenant with NO live subscription purchases through the REAL
+  //     per-learner Stripe checkout (/parent/billing/upgrade);
   //   - moving to Free means cancelling — route to the real cancel flow;
   //   - Enterprise is a contract sale — contact us.
+  const hasLiveSubscription = b.plan !== "free" && b.status !== "cancelled";
   const upgradeHref = (planId: string) =>
     `/parent/billing/upgrade?${learnerId ? `learnerId=${encodeURIComponent(learnerId)}&` : ""}plan=${encodeURIComponent(planId)}`;
+
+  const startSwitch = (planId: "pro" | "premium") => {
+    setSwitchTarget(planId);
+    setSwitchConsent(false);
+    setSwitchError(null);
+  };
+
+  const confirmSwitch = async () => {
+    if (!switchTarget || !switchConsent || switching) return;
+    setSwitching(true);
+    setSwitchError(null);
+    const r = await api.changePlan(tenantId, switchTarget, switchConsent);
+    setSwitching(false);
+    if (r.status === "success") {
+      toast("Your plan has been updated.", { tone: "success" });
+      setSwitchTarget(null);
+      onPlanChanged();
+      return;
+    }
+    setSwitchError(r.error?.message ?? "The plan change didn't go through. Please try again.");
+  };
+
+  const targetInfo = switchTarget ? (plans.data ?? []).find((p) => p.id === switchTarget) : undefined;
+  const targetPrice = targetInfo?.amountCents != null ? `$${(targetInfo.amountCents / 100).toFixed(2)}` : null;
 
   return (
     <>
       <BackBtn label={t("backToBilling")} onClick={back} />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="font-heading text-[18px] font-bold text-ink">{t("choosePlan")}</div>
-          <p className="mt-0.5 text-[13px] text-muted">{t("choosePlanSub")}</p>
-        </div>
-        <div className="flex rounded-[10px] bg-primary/10 p-[3px]">
-          <button type="button" onClick={() => setYearly(false)} className={cn("rounded-lg px-3.5 py-1.5 text-[12.5px] font-extrabold", !yearly ? "bg-primary text-white" : "text-primary")}>{t("monthly")}</button>
-          <button type="button" onClick={() => setYearly(true)} className={cn("rounded-lg px-3.5 py-1.5 text-[12.5px] font-extrabold", yearly ? "bg-primary text-white" : "text-primary")}>{t("yearly")}</button>
-        </div>
+      <div>
+        <div className="font-heading text-[18px] font-bold text-ink">{t("choosePlan")}</div>
+        <p className="mt-0.5 text-[13px] text-muted">{t("choosePlanSub")}</p>
       </div>
 
       {plans.status === "loading" && <Loading label={tc("states.loading")} />}
       {plans.status === "error" && <ErrorState onRetry={plans.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />}
       {plans.status === "success" && (
         <div className="grid gap-3 md:grid-cols-3">
-          {plans.data!.map((p) => {
-            const price = yearly ? Math.round(p.pricePerMonth * 12 * 0.8) : p.pricePerMonth;
-            const per = yearly ? t("perYear") : t("perMo");
-            return (
-              <div key={p.id} className={cn("relative rounded-[16px] border bg-card p-5", p.current ? "border-primary shadow-card" : "border-default")}>
-                {p.current && <span className="absolute right-3.5 top-3.5 rounded-pill bg-primary/10 px-2.5 py-0.5 text-[10px] font-extrabold text-primary-dark">{t("current")}</span>}
-                <div className="font-heading text-base font-bold text-ink">{p.name}</div>
-                <div className="mt-1.5 font-heading text-[26px] font-bold text-ink">${price}<span className="text-[13px] font-semibold text-muted">{per}</span></div>
-                <ul className="mb-4 mt-3 flex flex-col gap-1.5">
-                  {p.features.map((f) => (
-                    <li key={f} className="flex items-center gap-2 text-[12.5px] text-muted-strong">
-                      <Check className="size-3.5 shrink-0 text-emerald-500" strokeWidth={2.6} aria-hidden /> {f}
-                    </li>
-                  ))}
-                </ul>
-                <PlanAction plan={p} upgradeHref={upgradeHref} goCancel={goCancel} currentLabel={t("currentPlanBtn")} upgradeLabel={t("upgradeBtn")} cancelLabel={t("cancel")} contactLabel={t("contactSales")} />
-              </div>
-            );
-          })}
+          {plans.data!.map((p) => (
+            <div key={p.id} className={cn("relative rounded-[16px] border bg-card p-5", p.current ? "border-primary shadow-card" : "border-default")}>
+              {p.current && <span className="absolute right-3.5 top-3.5 rounded-pill bg-primary/10 px-2.5 py-0.5 text-[10px] font-extrabold text-primary-dark">{t("current")}</span>}
+              <div className="font-heading text-base font-bold text-ink">{p.name}</div>
+              <div className="mt-1.5 font-heading text-[26px] font-bold text-ink">${p.pricePerMonth}<span className="text-[13px] font-semibold text-muted">{t("perMo")}</span></div>
+              {p.trialDays > 0 && !hasLiveSubscription && (
+                <div className="mt-1 text-[11.5px] font-bold text-sky-700">{p.trialDays}-day free trial — card required, not charged until the trial ends</div>
+              )}
+              <ul className="mb-4 mt-3 flex flex-col gap-1.5">
+                {p.features.map((f) => (
+                  <li key={f} className="flex items-center gap-2 text-[12.5px] text-muted-strong">
+                    <Check className="size-3.5 shrink-0 text-emerald-500" strokeWidth={2.6} aria-hidden /> {f}
+                  </li>
+                ))}
+              </ul>
+              <PlanAction
+                plan={p}
+                hasLiveSubscription={hasLiveSubscription}
+                onSwitch={startSwitch}
+                upgradeHref={upgradeHref}
+                goCancel={goCancel}
+                currentLabel={t("currentPlanBtn")}
+                upgradeLabel={t("upgradeBtn")}
+                cancelLabel={t("cancel")}
+                contactLabel={t("contactSales")}
+              />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Pro ⇄ Premium switch confirmation — explicit price consent, then the
+          real plan-change endpoint (trial clock preserved, no second checkout). */}
+      {switchTarget && targetInfo && (
+        <div className="rounded-[16px] border border-primary-light/60 bg-primary/5 p-5">
+          <div className="font-heading text-[15px] font-bold text-ink">Switch to {targetInfo.name}</div>
+          <p className="mt-1 text-[13px] text-muted">
+            Your subscription changes right away{b.status === "trialing" ? " and your free trial keeps its current end date" : ""}. Billing moves to the new price.
+          </p>
+          <label className="mt-3 flex items-start gap-2.5 text-[13px] font-semibold text-ink">
+            <input
+              type="checkbox"
+              checked={switchConsent}
+              onChange={(e) => setSwitchConsent(e.target.checked)}
+              className="mt-0.5 size-4 shrink-0 accent-[#7C5CD6]"
+            />
+            <span>I agree to the new price of {targetPrice ?? targetInfo.priceLabel}/learner/month.</span>
+          </label>
+          {switchError && (
+            <p role="alert" className="mt-3 text-[12.5px] font-bold text-error">{switchError}</p>
+          )}
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              onClick={confirmSwitch}
+              disabled={!switchConsent || switching}
+              className="rounded-xl bg-gradient-primary px-5 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            >
+              {switching ? "Switching…" : `Switch to ${targetInfo.name}`}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSwitchTarget(null)}
+              disabled={switching}
+              className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              {tc("actions.cancel")}
+            </button>
+          </div>
         </div>
       )}
     </>
@@ -781,12 +966,15 @@ function ManagePlan({ back, learnerId, goCancel }: { back: () => void; learnerId
 
 /**
  * The per-plan CTA — only actions the backend actually supports:
- * Pro/Premium → the real per-learner Stripe checkout; Free → the real cancel
- * flow; Enterprise → contact sales. (No api.changePlan here: that service
- * route is demo-only and deliberately 404s in production — a dead CTA.)
+ * Pro/Premium → the plan-change endpoint for existing subscribers, or the real
+ * per-learner Stripe checkout for tenants without a live subscription;
+ * Free → the real cancel flow; Enterprise → contact sales. The CURRENT plan
+ * renders a status badge, never a clickable action.
  */
 function PlanAction({
   plan,
+  hasLiveSubscription,
+  onSwitch,
   upgradeHref,
   goCancel,
   currentLabel,
@@ -795,6 +983,8 @@ function PlanAction({
   contactLabel,
 }: {
   plan: BillingPlan;
+  hasLiveSubscription: boolean;
+  onSwitch: (planId: "pro" | "premium") => void;
   upgradeHref: (planId: string) => string;
   goCancel: () => void;
   currentLabel: string;
@@ -811,8 +1001,14 @@ function PlanAction({
     // Status badge, not an action — the current plan has nothing to click.
     return <span aria-current="true" className={buttonClass(false)}>{currentLabel}</span>;
   }
-  if (plan.id === "pro" || plan.id === "premium") {
-    return <Link href={upgradeHref(plan.id)} className={buttonClass(true)}>{upgradeLabel}</Link>;
+  const target = plan.id;
+  if (target === "pro" || target === "premium") {
+    if (hasLiveSubscription) {
+      // Existing subscriber: switch in place via the plan-change endpoint —
+      // never a second checkout on top of a live subscription.
+      return <button type="button" onClick={() => onSwitch(target)} className={buttonClass(true)}>Switch to {plan.name}</button>;
+    }
+    return <Link href={upgradeHref(target)} className={buttonClass(true)}>{upgradeLabel}</Link>;
   }
   if (plan.id === "free") {
     // Moving to Free = cancelling the paid subscription (the real, supported path).
@@ -854,7 +1050,7 @@ function InvoicesView({ tenantId, planLabel, back }: { tenantId: string; planLab
             <span className="text-muted">{planLabel}</span>
             <span className="font-extrabold text-ink">{inv.amount}</span>
             <span><span className={cn("rounded-pill px-2.5 py-1 text-[11px] font-extrabold", statusClass[inv.status])}>{statusLabel[inv.status]}</span></span>
-            <button type="button" onClick={() => downloadPdf(`invoice-${formatDate(inv.date)}.pdf`, "AIVO Invoice", [formatDate(inv.date), planLabel, inv.amount, statusLabel[inv.status]])} className="text-left text-[12.5px] font-extrabold text-primary hover:underline">{t("pdf")}</button>
+            <button type="button" onClick={() => openInvoiceDocument(inv, planLabel, "invoice")} className="text-left text-[12.5px] font-extrabold text-primary hover:underline">{t("pdf")}</button>
           </div>
         ))}
       </Panel>
@@ -862,13 +1058,15 @@ function InvoicesView({ tenantId, planLabel, back }: { tenantId: string; planLab
   );
 }
 
-function CancelFlow({ name, tenantId, back, onCancelled }: { name: string; tenantId: string; back: () => void; onCancelled: () => void }) {
+function CancelFlow({ name, tenantId, b, back, onCancelled }: { name: string; tenantId: string; b: BillingState; back: () => void; onCancelled: () => void }) {
   const t = useTranslations("parent.settings.billing");
   const tc = useTranslations("common");
   const { toast } = useToast();
   const reasons = t.raw("reasons") as string[];
   const [reason, setReason] = React.useState(0);
   const [cancelling, setCancelling] = React.useState(false);
+  const trialing = b.status === "trialing";
+  const trialEndDate = b.trialEndsAt ? formatDate(b.trialEndsAt) : "";
 
   const confirmCancel = async () => {
     setCancelling(true);
@@ -878,13 +1076,19 @@ function CancelFlow({ name, tenantId, back, onCancelled }: { name: string; tenan
       toast(t("cancelledToast"));
       onCancelled();
     } else {
-      toast(tc("states.errorToast"), { tone: "error" });
+      // Fail LOUD with the server's actionable message — the cancel did NOT happen.
+      toast(r.error?.message ?? tc("states.errorToast"), { tone: "error" });
     }
   };
   return (
     <div className="rounded-[18px] border-[1.5px] border-orange-200 bg-card p-[22px] shadow-card">
       <div className="font-heading text-[17px] font-bold text-ink">{t("cancelHeading")}</div>
       <p className="mb-4 mt-1 text-[13px] text-muted">{t("cancelSub")}</p>
+      {trialing && (
+        <div className="mb-4 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3.5 text-[12.5px] leading-relaxed text-sky-900">
+          You&apos;re still in your free trial{trialEndDate ? ` (ends ${trialEndDate})` : ""} — cancel now and you won&apos;t be charged anything, ever.
+        </div>
+      )}
       <div role="radiogroup" className="mb-4 flex flex-col gap-2.5">
         {reasons.map((r, i) => (
           <button
@@ -916,17 +1120,25 @@ function CancelFlow({ name, tenantId, back, onCancelled }: { name: string; tenan
   );
 }
 
+/** Pending cancellation (cancel_at_period_end) — the plan won't renew; offer reactivation. */
 function CancelledCard({ b, name, tenantId, onReactivate }: { b: BillingState; name: string; tenantId: string; onReactivate: () => void }) {
   const t = useTranslations("parent.settings.billing");
   const tc = useTranslations("common");
   const { toast } = useToast();
+  const [busy, setBusy] = React.useState(false);
+  // During a trial the period ends when the trial does — cancelling then means
+  // no charge ever happens.
+  const endsAt = b.renewsAt || b.trialEndsAt || "";
+  const endsDate = endsAt ? formatDate(endsAt) : "";
   async function reactivate() {
+    setBusy(true);
     const res = await api.reactivateSubscription(tenantId);
+    setBusy(false);
     if (res.status === "success") {
       toast(t("reactivatedToast"), { tone: "success" });
       onReactivate();
     } else {
-      toast(tc("states.errorTitle"), { tone: "error" });
+      toast(res.error?.message ?? tc("states.errorTitle"), { tone: "error" });
     }
   }
   return (
@@ -936,8 +1148,12 @@ function CancelledCard({ b, name, tenantId, onReactivate }: { b: BillingState; n
       </span>
       <div className="flex-1">
         <div className="font-heading text-base font-bold text-ink">{t("cancelledTitle")}</div>
-        <p className="mb-3.5 mt-1 text-[13px] leading-relaxed text-muted">{t("cancelledBody", { learner: name, date: formatDate(b.renewsAt) })}</p>
-        <button type="button" onClick={reactivate} className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-5 py-2.5 font-heading text-sm font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("reactivate")}</button>
+        <p className="mb-1 mt-1 text-[13px] leading-relaxed text-muted">{t("cancelledBody", { learner: name, date: endsDate })}</p>
+        <p className="mb-3.5 text-[12.5px] font-bold text-amber-800">
+          {endsDate ? `Won't renew after ${endsDate}.` : "Won't renew after the current period."}
+          {b.trialEndsAt && !b.renewsAt ? " You won't be charged." : ""}
+        </p>
+        <button type="button" onClick={reactivate} disabled={busy} className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-5 py-2.5 font-heading text-sm font-semibold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("reactivate")}</button>
       </div>
     </div>
   );

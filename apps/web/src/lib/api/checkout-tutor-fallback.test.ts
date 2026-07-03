@@ -49,7 +49,7 @@ describe("F-34 startLearnerCheckout fallback", () => {
       throw new Error(`unexpected fetch ${url}`);
     });
 
-    const res = await startLearnerCheckout("tenant-1", { planId: "pro", learnerId: "L1" });
+    const res = await startLearnerCheckout("tenant-1", { planId: "pro", learnerId: "L1", termsAccepted: true });
     expect(res.status).toBe("success");
     if (res.status === "success") expect(res.data?.checkoutUrl).toBe("https://stripe.test/svc-session");
   });
@@ -76,6 +76,7 @@ describe("F-34 startLearnerCheckout fallback", () => {
       planId: "premium",
       learnerId: "L1",
       selectedSubjects: ["science"],
+      termsAccepted: true,
     });
 
     expect(res.status).toBe("success");
@@ -104,7 +105,7 @@ describe("F-34 startLearnerCheckout fallback", () => {
       throw new Error(`unexpected fetch ${url}`);
     });
 
-    const res = await startLearnerCheckout("tenant-1", { planId: "pro", learnerId: "L1" });
+    const res = await startLearnerCheckout("tenant-1", { planId: "pro", learnerId: "L1", termsAccepted: true });
     expect(res.status).toBe("error");
     if (res.status === "error") {
       expect(res.error?.code).toBe("CHECKOUT_UNCONFIGURED");

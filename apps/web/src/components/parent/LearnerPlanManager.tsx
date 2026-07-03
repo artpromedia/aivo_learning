@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { PLAN_CATALOG } from "@aivo/billing-entitlements";
 import * as api from "@/lib/api";
 import type { LearnerSubjectsInfo } from "@/lib/contracts/types";
 import { useResult } from "@/lib/api/useResult";
@@ -34,6 +35,9 @@ export function LearnerPlanManager({
   // the checkout UI state is declared here, above the loading/error guards.
   const [checkoutBusy, setCheckoutBusy] = React.useState<"pro" | "premium" | null>(null);
   const [checkoutError, setCheckoutError] = React.useState<string | null>(null);
+  // Per-plan trial/price consent — the checkout CTA stays disabled until the
+  // parent explicitly accepts the terms for THAT plan.
+  const [consent, setConsent] = React.useState<{ pro: boolean; premium: boolean }>({ pro: false, premium: false });
 
   if (plan.status === "loading") return <Loading label="Loading plan…" />;
   if (plan.status === "error" || !plan.data) {
@@ -47,14 +51,21 @@ export function LearnerPlanManager({
   const usedMins =
     usage.status === "success" && usage.data ? Math.round(usage.data.usedSeconds / 60) : 0;
   const pct = limitMins ? Math.min(100, Math.round((usedMins / limitMins) * 100)) : 0;
+  const periodEndDate = p.currentPeriodEnd ? new Date(p.currentPeriodEnd).toLocaleDateString() : null;
 
   async function checkout(planId: "pro" | "premium") {
-    if (!tenantId) return;
+    if (!tenantId || !consent[planId]) return;
     setCheckoutError(null);
     setCheckoutBusy(planId);
     const sel =
       subjects.status === "success" ? (subjects.data?.selectedSubjects.map((s) => s.id) ?? []) : [];
-    const res = await api.startLearnerCheckout(tenantId, { planId, learnerId, selectedSubjects: sel });
+    const res = await api.startLearnerCheckout(tenantId, {
+      planId,
+      learnerId,
+      selectedSubjects: sel,
+      // The parent's REAL consent from the checkbox above — never hardcoded.
+      termsAccepted: consent[planId],
+    });
     if (res.status === "success" && res.data?.checkoutUrl) {
       window.location.assign(res.data.checkoutUrl);
       return; // navigating away — keep the button in its busy state
@@ -67,6 +78,9 @@ export function LearnerPlanManager({
     );
   }
 
+  const upgradeTargets: ("pro" | "premium")[] =
+    p.planId === "free" ? ["pro", "premium"] : p.planId === "pro" ? ["premium"] : [];
+
   return (
     <div className="flex flex-col gap-4">
       <Card padding="lg">
@@ -77,9 +91,19 @@ export function LearnerPlanManager({
             <div className="text-sm text-muted">{p.priceLabel}</div>
           </div>
           <span className="rounded-pill bg-surface px-3 py-1 text-xs font-bold text-muted-strong">
-            {p.status}
+            {p.status === "trialing" ? "Trial" : p.status}
           </span>
         </div>
+        {p.status === "trialing" && (
+          <p className="mt-3 text-sm font-semibold text-sky-700">
+            Trial — ends {periodEndDate ?? "at the end of the trial period"}. You won&apos;t be charged before then.
+          </p>
+        )}
+        {p.cancelAtPeriodEnd && (
+          <p className="mt-3 text-sm font-semibold text-amber-700">
+            Won&apos;t renew after {periodEndDate ?? "the current period"}.
+          </p>
+        )}
         {p.sponsorshipType === "enterprise" && (
           <p className="mt-3 text-sm text-muted">
             This learner is sponsored by an organization. Contact your school or district
@@ -126,30 +150,67 @@ export function LearnerPlanManager({
         />
       )}
 
-      {(p.planId === "free" || p.planId === "pro") && tenantId && (
+      {upgradeTargets.length > 0 && tenantId && (
         <Card padding="lg">
           <div className="mb-1 font-heading text-base font-bold text-ink">Upgrade options</div>
           <p className="mb-3 text-sm text-muted">
             Pro adds two subjects you choose. Premium unlocks all 14 tutors, including Speech and
             Social-Emotional learning.
           </p>
-          <div className="flex flex-wrap gap-2">
-            {p.planId === "free" && (
-              <Button
-                onClick={() => checkout("pro")}
-                disabled={checkoutBusy !== null}
-                variant={targetPlan === "pro" ? "primary" : "secondary"}
-              >
-                {checkoutBusy === "pro" ? "Starting checkout…" : "Upgrade to Pro"}
-              </Button>
-            )}
-            <Button
-              onClick={() => checkout("premium")}
-              disabled={checkoutBusy !== null}
-              variant={targetPlan === "premium" ? "primary" : "secondary"}
-            >
-              {checkoutBusy === "premium" ? "Starting checkout…" : "Upgrade to Premium"}
-            </Button>
+          <div className="flex flex-col gap-3">
+            {upgradeTargets.map((planId) => {
+              // Trial terms + price come from the canonical catalog — never a
+              // hardcoded amount.
+              const def = PLAN_CATALOG[planId];
+              const price = def.amountCents != null ? `$${(def.amountCents / 100).toFixed(2)}` : def.displayName;
+              const agreed = consent[planId];
+              return (
+                <div
+                  key={planId}
+                  className={[
+                    "rounded-xl border p-4",
+                    targetPlan === planId ? "border-primary" : "border-default",
+                  ].join(" ")}
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div className="font-heading text-[15px] font-bold text-ink">{def.displayName}</div>
+                    <div className="text-sm font-bold text-ink">
+                      {price}
+                      <span className="text-xs font-semibold text-muted">/learner/month after trial</span>
+                    </div>
+                  </div>
+                  {def.trialDays > 0 && (
+                    <p className="mt-1 text-[12.5px] text-muted">
+                      {def.trialDays}-day free trial — card required, you won&apos;t be charged until the
+                      trial ends.
+                    </p>
+                  )}
+                  <label className="mt-2.5 flex items-start gap-2.5 text-[13px] font-semibold text-ink">
+                    <input
+                      type="checkbox"
+                      checked={agreed}
+                      onChange={(e) => setConsent((c) => ({ ...c, [planId]: e.target.checked }))}
+                      className="mt-0.5 size-4 shrink-0 accent-[#7C5CD6]"
+                    />
+                    <span>
+                      I agree that my card will be charged {price}/learner/month when my {def.trialDays}-day
+                      trial ends unless I cancel.
+                    </span>
+                  </label>
+                  <div className="mt-3">
+                    <Button
+                      onClick={() => checkout(planId)}
+                      disabled={!agreed || checkoutBusy !== null}
+                      variant={targetPlan === planId ? "primary" : "secondary"}
+                    >
+                      {checkoutBusy === planId
+                        ? "Starting checkout…"
+                        : `Upgrade to ${planId === "pro" ? "Pro" : "Premium"}`}
+                    </Button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
           {checkoutError && (
             <p role="alert" className="mt-3 text-sm font-semibold text-error">
