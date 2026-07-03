@@ -119,6 +119,23 @@ export const createSessionSchema = {
         status: { type: "string" },
         content: { type: ["string", "null"] },
         qualityScore: { type: ["number", "null"] },
+        /**
+         * Weekly-quota snapshot, present only for usage-limited (Free)
+         * learners: the reservation opened for this session plus the
+         * remaining pooled seconds and reset instant.
+         */
+        usage: {
+          type: "object",
+          additionalProperties: true,
+          properties: {
+            usageLimited: { type: "boolean" },
+            usageSessionId: { type: ["string", "null"] },
+            reservedSeconds: { type: "integer" },
+            weeklyLimitSeconds: { type: ["integer", "null"] },
+            remainingSeconds: { type: ["integer", "null"] },
+            resetsAt: { type: ["string", "null"] },
+          },
+        },
       },
     },
     400: errorResponse,
