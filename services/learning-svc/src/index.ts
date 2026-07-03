@@ -12,6 +12,7 @@ import { getRealtimeBus } from "./realtime/bus.js";
 import { subscribeRelationshipRevocations } from "./realtime/relationship-consumer.js";
 import { registerAssignmentRoutes } from "./routes/assignments.js";
 import { registerUsageRoutes } from "./routes/usage.js";
+import { sweepExpiredUsage } from "@aivo/entitlement-runtime";
 import { registerAuthHook } from "./lib/tenant.js";
 import { registerGovernanceRoutes } from "./routes/governance.js";
 import { registerSurfaceRoutes } from "./routes/surfaces.js";
@@ -58,6 +59,19 @@ export async function buildApp() {
   registerGovernanceRoutes(app, db);
   registerSurfaceRoutes(app, db);
   registerProgressRoutes(app, db);
+
+  // Usage-ledger sweeper: expire overdue reservations and abandon stale
+  // sessions so a closed laptop can't hold reserved minutes against a Free
+  // learner's weekly pool for the rest of the week.
+  if (db) {
+    const sweep = () =>
+      sweepExpiredUsage(db).catch((err: unknown) =>
+        app.log.warn({ err: String(err) }, "usage-ledger sweep failed"),
+      );
+    const sweeper = setInterval(sweep, 60_000);
+    sweeper.unref?.();
+    app.addHook("onClose", async () => clearInterval(sweeper));
+  }
 
   // Consumer side of the care-team revocation fan-out: drop a revoked member's
   // live co-view streams the moment family-svc publishes the event.

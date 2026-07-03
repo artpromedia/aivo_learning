@@ -248,12 +248,14 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
 
       const row = await loadSubscriptionRow(db, tenantId);
       if (!row) {
-        // No row in DB → tenant has never subscribed. There is no free
-        // tier; the parent must start a (card-required) Family trial.
+        // No row in DB → the tenant is on the Free plan. Absence of a
+        // subscription record IS the Free tier (Sage + Nova, 60 pooled
+        // minutes/week) — never "no access". Paid plans create rows via
+        // Stripe Checkout + webhooks.
         return {
           tenantId,
-          plan: "none",
-          status: "inactive",
+          plan: "free",
+          status: "active",
           paymentStatus: null,
           currentPeriodStart: null,
           currentPeriodEnd: null,
@@ -655,10 +657,12 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       ]);
       const subscription = toSubscriptionRecord(subRow);
       const tutorSubs = toTutorSubRecords(tutorRows);
-      // No subscription → no plan, no entitlements. There is no free tier.
-      const plan: PlanId | "none" = subscription?.plan ?? "none";
-      const status = subscription?.status ?? "inactive";
-      const included = subscription ? getIncludedTutorSkusForPlan(subscription.plan) : [];
+      // No subscription row → the Free plan: Sage + Nova (the weekly
+      // 60-minute quota is enforced per-learner by the usage ledger, not
+      // at this tenant-level projection).
+      const plan: PlanId = subscription?.plan ?? "free";
+      const status = subscription?.status ?? "active";
+      const included = getIncludedTutorSkusForPlan(plan);
       const purchased = tutorSubs
         .filter((t) => t.status === "active" || t.status === "grace_period")
         .map((t) => t.tutorSku);

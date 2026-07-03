@@ -5,14 +5,22 @@ import {
   normalizeStoredPlan,
   isTutorSku,
   type EntitlementResult,
+  type LearnerTutorAccess,
   type PastDueGracePolicy,
   type PlanId,
+  type SubjectId,
   type SubscriptionRecord,
   type SubscriptionStatus,
+  type TutorKey,
   type TutorSku,
   type TutorSubscriptionRecord,
   type TutorSubscriptionStatus,
 } from "@aivo/billing-entitlements";
+import {
+  resolveTutorSessionAccess,
+  reserve as reserveUsage,
+  DEFAULT_RESERVE_SECONDS,
+} from "@aivo/entitlement-runtime";
 
 const ALLOW_UNGATED_TUTORS =
   String(process.env.AIVO_ALLOW_UNGATED_TUTORS ?? "").toLowerCase() === "true";
@@ -171,4 +179,114 @@ export async function resolveTenantForUser(db: any, userId: string): Promise<str
     .from(users)
     .where(eq(users.id, userId));
   return row?.tenantId ?? null;
+}
+
+// ── Per-learner session gate + metering ─────────────────────────────────────
+
+export interface LearnerSessionGateArgs {
+  db: any;
+  learnerId: string;
+  tenantId: string | null;
+  tutorKey: TutorKey;
+  /** Explicit subject when the caller knows it (homework detection). */
+  subjectId?: SubjectId | null;
+  timeZone?: string;
+}
+
+export interface LearnerSessionGateResult {
+  access: LearnerTutorAccess;
+  subjectId: SubjectId;
+  usageWeek: string;
+}
+
+/**
+ * The authoritative per-learner tutor-session gate. Unlike the tenant-level
+ * `checkTutorAccess`, this resolves the learner's EFFECTIVE plan (per-learner
+ * assignment → tenant subscription → Free) and consults the weekly usage
+ * ledger, so a Free learner gets exactly the promised 2 core tutors with the
+ * pooled 60-minute weekly quota — enforced here, server-side, at session
+ * start. Honors AIVO_ALLOW_UNGATED_TUTORS for local dev.
+ */
+export async function checkLearnerSessionAccess(
+  args: LearnerSessionGateArgs,
+): Promise<LearnerSessionGateResult | null> {
+  if (ALLOW_UNGATED_TUTORS) return null; // null = ungated (dev/test)
+  return resolveTutorSessionAccess(args.db, {
+    learnerId: args.learnerId,
+    tenantId: args.tenantId,
+    tutorKey: args.tutorKey,
+    subjectId: args.subjectId ?? null,
+    requestedAt: new Date(),
+    timeZone: args.timeZone,
+  });
+}
+
+/** The standard 403 payload for a denied per-learner session gate. */
+export function sessionDenialPayload(access: LearnerTutorAccess) {
+  return {
+    error:
+      access.denialReason === "quota_exhausted"
+        ? "Weekly tutor time reached"
+        : "Tutor not included in current subscription",
+    reason: access.denialReason,
+    planId: access.planId,
+    tutorKey: access.tutorKey,
+    subjectId: access.subjectId,
+    usageLimited: access.usageLimited,
+    weeklyLimitSeconds: access.weeklyLimitSeconds,
+    remainingSeconds: access.remainingSeconds,
+    resetsAt: access.resetsAt,
+    recommendedPlanId: access.recommendedPlanId,
+    alsoOfferPlanId: access.alsoOfferPlanId,
+    upgradeAction: access.upgradeAction,
+  };
+}
+
+export interface MeterSessionStartArgs {
+  db: any;
+  learnerId: string;
+  tenantId: string | null;
+  gate: LearnerSessionGateResult;
+  tutorKey: TutorKey;
+  /** The tutor/agent/homework session row this usage session meters. */
+  sessionId: string;
+  sourcePlatform: string;
+}
+
+/**
+ * Open a weekly-pool reservation for a usage-limited (Free) learner's tutor
+ * session. Returns the usage snapshot for the start response, or null for
+ * unlimited plans. Best-effort: a metering failure must not block the
+ * session (the sweeper and completion reconcile), but it is logged upstream.
+ */
+export async function meterTutorSessionStart(
+  args: MeterSessionStartArgs,
+): Promise<{
+  usageSessionId: string;
+  reservedSeconds: number;
+  weeklyLimitSeconds: number | null;
+  remainingSeconds: number | null;
+  resetsAt: string | null;
+} | null> {
+  const { access } = args.gate;
+  if (!access.allowed || !access.usageLimited) return null;
+  const reservation = await reserveUsage(args.db, {
+    learnerId: args.learnerId,
+    tenantId: args.tenantId,
+    planId: access.planId,
+    planVersion: access.planVersion,
+    subjectId: args.gate.subjectId,
+    tutorKey: args.tutorKey,
+    week: args.gate.usageWeek,
+    requestedSeconds: DEFAULT_RESERVE_SECONDS,
+    sourcePlatform: args.sourcePlatform,
+    lessonSessionId: args.sessionId,
+  });
+  return {
+    usageSessionId: reservation.sessionId,
+    reservedSeconds: reservation.reservedSeconds,
+    weeklyLimitSeconds: access.weeklyLimitSeconds,
+    remainingSeconds: access.remainingSeconds,
+    resetsAt: access.resetsAt,
+  };
 }

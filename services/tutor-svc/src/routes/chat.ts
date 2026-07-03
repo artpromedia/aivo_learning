@@ -4,7 +4,16 @@ import { TUTORS } from "@aivo/brand";
 import { tutorSessions, learners } from "@aivo/db";
 import { createLogger, recordSubjectBrainCall } from "@aivo/observability";
 import { resolveTenantIdForLearner } from "../lib/tenant.js";
-import { checkTutorAccess } from "../lib/entitlements.js";
+import {
+  checkLearnerSessionAccess,
+  meterTutorSessionStart,
+  sessionDenialPayload,
+} from "../lib/entitlements.js";
+import {
+  heartbeatUsageForLessonSession,
+  completeUsageForLessonSession,
+} from "@aivo/entitlement-runtime";
+import { isTutorKey } from "@aivo/billing-entitlements";
 import { computeTutorXp, computeTutorQuality, type TutorSignals } from "../services/scoring.js";
 import { recordEfSessionOutcome } from "../lib/efOutcome.js";
 import { emitTutorAudit } from "../lib/audit.js";
@@ -288,15 +297,22 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
     // entitlement gate; only learner/parent-initiated session starts are
     // checked. Service callers carry x-service-token and surface as
     // `role: "service"` from the auth hook.
-    if ((request as any).auth?.role !== "service") {
-      const access = await checkTutorAccess({ db, tenantId, tutorSku });
-      if (!access.entitled) {
-        return (reply as any).code(403).send({
-          error: "Tutor not included in current subscription",
-          requiredSku: access.requiredSku,
-          upgradePath: access.upgradePath,
-          reason: access.reason,
-        });
+    //
+    // The gate is PER-LEARNER: it resolves the learner's effective plan
+    // (assignment → tenant subscription → Free) and the weekly usage
+    // ledger, so a Free learner gets exactly Sage + Nova within the pooled
+    // 60-minute week — no subscription row required.
+    const canonicalTutorKey = isTutorKey(tutorKey) ? tutorKey : null;
+    let gate: Awaited<ReturnType<typeof checkLearnerSessionAccess>> = null;
+    if ((request as any).auth?.role !== "service" && canonicalTutorKey) {
+      gate = await checkLearnerSessionAccess({
+        db,
+        learnerId,
+        tenantId,
+        tutorKey: canonicalTutorKey,
+      });
+      if (gate && !gate.access.allowed) {
+        return (reply as any).code(403).send(sessionDenialPayload(gate.access));
       }
     }
 
@@ -314,6 +330,26 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
       })
       .returning();
 
+    // Meter usage-limited (Free) learners: reserve a chunk of the weekly
+    // pool tied to this session. Message turns heartbeat it; completion
+    // reconciles and releases the remainder.
+    let usage: Awaited<ReturnType<typeof meterTutorSessionStart>> = null;
+    if (gate?.access.allowed && gate.access.usageLimited && canonicalTutorKey) {
+      try {
+        usage = await meterTutorSessionStart({
+          db,
+          learnerId,
+          tenantId,
+          gate,
+          tutorKey: canonicalTutorKey,
+          sessionId: session.id,
+          sourcePlatform: "learner_app",
+        });
+      } catch (err) {
+        logger.error("Tutor usage reservation failed (non-blocking)", { err: String(err) });
+      }
+    }
+
     await emitTutorAudit({
       db,
       request,
@@ -324,7 +360,12 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
       details: { tutorSku, tutorName, sessionType: sessionType || "standard", functioningLevel },
     });
 
-    return { sessionId: session.id, tutorName, functioningLevel };
+    return {
+      sessionId: session.id,
+      tutorName,
+      functioningLevel,
+      ...(usage ? { usage } : {}),
+    };
   });
 
   app.post(
@@ -444,10 +485,34 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
           details: { messageCount: existingMessages.length, model: data.model },
         });
 
+        // Server-side usage heartbeat for metered (Free) sessions: commit
+        // the elapsed time since the previous turn against the weekly pool.
+        // When the pool runs dry the usage session closes and the response
+        // carries `usage.exhausted` so the client ends the chat gently.
+        let usage:
+          | { remainingSeconds: number | null; warningLevel?: string; exhausted?: boolean }
+          | undefined;
+        try {
+          const beat = await heartbeatUsageForLessonSession(db, {
+            lessonSessionId: sessionId,
+            expectedLearnerId: session.learnerId,
+          });
+          if (beat?.ok && !beat.duplicate) {
+            usage = {
+              remainingSeconds: beat.remainingSeconds ?? null,
+              warningLevel: beat.warningLevel,
+              exhausted: beat.exhausted,
+            };
+          }
+        } catch (err) {
+          logger.error("Tutor usage heartbeat failed (non-blocking)", { err: String(err) });
+        }
+
         return {
           response: data.response,
           model: data.model,
           messageCount: existingMessages.length,
+          ...(usage ? { usage } : {}),
         };
       } catch (err: any) {
         return reply.code(503).send({ error: "Tutor chat failed", detail: err.message });
@@ -507,6 +572,19 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
           completionQuality,
         })
         .where(eq(tutorSessions.id, sessionId));
+
+      // Reconcile the weekly usage ledger for metered (Free) sessions:
+      // commit any un-heartbeated tail (capped by the reservation) and
+      // release the unused hold.
+      try {
+        await completeUsageForLessonSession(db, {
+          lessonSessionId: sessionId,
+          finalActiveSeconds: durationSeconds,
+          expectedLearnerId: session.learnerId,
+        });
+      } catch (err) {
+        logger.error("Tutor usage completion failed (non-blocking)", { err: String(err) });
+      }
 
       // EF ledger: record this completed session into `ef_session_outcomes`
       // so the best-window query and the parent "what's working" dashboard

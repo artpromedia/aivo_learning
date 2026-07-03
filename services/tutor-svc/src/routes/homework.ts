@@ -7,6 +7,16 @@ import { getActiveCurriculumFocus } from "./curriculum.js";
 import { emitTutorAudit } from "../lib/audit.js";
 import { fetchBrainContext, getFunctioningLevel } from "../lib/brain.js";
 import {
+  checkLearnerSessionAccess,
+  meterTutorSessionStart,
+  sessionDenialPayload,
+} from "../lib/entitlements.js";
+import {
+  heartbeatUsageForLessonSession,
+  completeUsageForLessonSession,
+} from "@aivo/entitlement-runtime";
+import { getTutorKeyForTutorSku, isTutorSku } from "@aivo/billing-entitlements";
+import {
   tutorsHomeworkUploadSchema,
   getTutorsHomeworkLearnerByLearnerIdSchema,
   getTutorsHomeworkByAssignmentIdSchema,
@@ -526,6 +536,29 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
 
       const tutorSku = SUBJECT_TO_SKU[assignment.detectedSubject || "OTHER"] || "ADDON_TUTOR_MATH";
 
+      const [learnerTenantRow] = await db
+        .select({ tenantId: learners.tenantId })
+        .from(learners)
+        .where(eq(learners.id, learnerId));
+
+      // Server-side entitlement gate: homework help is tutor time. The
+      // detected subject maps to its tutor, and the same per-learner policy
+      // applies — a Free learner gets ELA + Math homework help within the
+      // weekly pooled quota; other subjects prompt an upgrade. Service
+      // callers bypass, matching the chat/agent paths.
+      let gate: Awaited<ReturnType<typeof checkLearnerSessionAccess>> = null;
+      if (authUser.role !== "service" && isTutorSku(tutorSku)) {
+        gate = await checkLearnerSessionAccess({
+          db,
+          learnerId,
+          tenantId: learnerTenantRow?.tenantId ?? null,
+          tutorKey: getTutorKeyForTutorSku(tutorSku),
+        });
+        if (gate && !gate.access.allowed) {
+          return reply.code(403).send(sessionDenialPayload(gate.access));
+        }
+      }
+
       const [session] = await db
         .insert(homeworkSessions)
         .values({
@@ -536,16 +569,30 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         })
         .returning();
 
+      // Meter usage-limited (Free) learners against the weekly pool.
+      let usage: Awaited<ReturnType<typeof meterTutorSessionStart>> = null;
+      if (gate?.access.allowed && gate.access.usageLimited && isTutorSku(tutorSku)) {
+        try {
+          usage = await meterTutorSessionStart({
+            db,
+            learnerId,
+            tenantId: learnerTenantRow?.tenantId ?? null,
+            gate,
+            tutorKey: getTutorKeyForTutorSku(tutorSku),
+            sessionId: session.id,
+            sourcePlatform: "homework_tutor",
+          });
+        } catch (err) {
+          logger.error("Homework usage reservation failed (non-blocking)", { err: String(err) });
+        }
+      }
+
       await db
         .update(homeworkAssignments)
         .set({ status: "IN_PROGRESS" })
         .where(eq(homeworkAssignments.id, assignmentId));
 
       // Sprint 02: fire-and-forget problem-session ledger record (flag-gated).
-      const [learnerTenantRow] = await db
-        .select({ tenantId: learners.tenantId })
-        .from(learners)
-        .where(eq(learners.id, learnerId));
       if (problemSessionLedgerEnabled() && learnerTenantRow?.tenantId) {
         void recordHomeworkProblemSession({
           tenantId: learnerTenantRow.tenantId,
@@ -572,6 +619,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         tutorSku,
         subject: assignment.subject,
         adaptedProblems: assignment.adaptedProblems,
+        ...(usage ? { usage } : {}),
       };
     },
   );
@@ -766,10 +814,31 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           details: { messageCount: existingMessages.length, model: data.model },
         });
 
+        // Server-side usage heartbeat for metered (Free) homework sessions.
+        let usage:
+          | { remainingSeconds: number | null; warningLevel?: string; exhausted?: boolean }
+          | undefined;
+        try {
+          const beat = await heartbeatUsageForLessonSession(db, {
+            lessonSessionId: sessionId,
+            expectedLearnerId: session.learnerId,
+          });
+          if (beat?.ok && !beat.duplicate) {
+            usage = {
+              remainingSeconds: beat.remainingSeconds ?? null,
+              warningLevel: beat.warningLevel,
+              exhausted: beat.exhausted,
+            };
+          }
+        } catch (err) {
+          logger.error("Homework usage heartbeat failed (non-blocking)", { err: String(err) });
+        }
+
         return {
           response: data.response,
           model: data.model,
           messageCount: existingMessages.length,
+          ...(usage ? { usage } : {}),
         };
       } catch (err: any) {
         return reply.code(503).send({ error: "Homework chat failed", detail: err.message });
@@ -823,6 +892,17 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           endedAt: new Date(),
         })
         .where(eq(homeworkSessions.id, sessionId));
+
+      // Reconcile the weekly usage ledger for metered (Free) sessions.
+      try {
+        await completeUsageForLessonSession(db, {
+          lessonSessionId: sessionId,
+          finalActiveSeconds: durationSeconds,
+          expectedLearnerId: session.learnerId,
+        });
+      } catch (err) {
+        logger.error("Homework usage completion failed (non-blocking)", { err: String(err) });
+      }
 
       await db
         .update(homeworkAssignments)

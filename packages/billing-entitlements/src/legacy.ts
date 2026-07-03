@@ -70,6 +70,18 @@ export interface EntitlementResult {
   upgradePath: "purchase_addon" | "upgrade_plan" | "renew_subscription";
 }
 
+/**
+ * The consumer floor: a tenant with NO subscription row is on the Free
+ * plan (Sage + Nova, weekly-metered downstream), and a consumer tenant
+ * whose paid subscription lapsed falls back to that same Free floor rather
+ * than losing every tutor. Only Enterprise (contract-governed) tenants
+ * hard-deny on an inactive subscription — a school's lapse is a contract
+ * matter, not a Free downgrade.
+ */
+function isConsumerFloorPlan(plan: PlanId): boolean {
+  return plan === "free" || plan === "pro" || plan === "premium";
+}
+
 export function evaluateTutorEntitlement(args: {
   subscription: SubscriptionRecord | null;
   tutorSubscriptions: readonly TutorSubscriptionRecord[];
@@ -79,16 +91,50 @@ export function evaluateTutorEntitlement(args: {
   const { subscription, tutorSubscriptions, tutorSku } = args;
   const policy = args.pastDueGracePolicy ?? DEFAULT_PAST_DUE_GRACE;
 
-  if (!subscription || !isSubscriptionActive(subscription.status, policy)) {
+  const active = !!subscription && isSubscriptionActive(subscription.status, policy);
+
+  if (!active) {
+    // Enterprise lapse: contract-governed, no Free fallback.
+    if (subscription && !isConsumerFloorPlan(subscription.plan)) {
+      return {
+        entitled: false,
+        reason: "subscription_inactive",
+        requiredSku: tutorSku,
+        upgradePath: "renew_subscription",
+      };
+    }
+    // No subscription row = the Free plan; a lapsed consumer plan
+    // downgrades to the same Free floor. Core tutors (Sage + Nova) stay
+    // entitled — the weekly 60-minute quota is enforced by the per-learner
+    // resolver (`resolveLearnerTutorAccess`) downstream.
+    if (isTutorIncludedInPlan("free", tutorSku)) {
+      return {
+        entitled: true,
+        reason: "included",
+        requiredSku: tutorSku,
+        upgradePath: "upgrade_plan",
+      };
+    }
+    const lapsedAddon = tutorSubscriptions.find(
+      (t) => t.tutorSku === tutorSku && ACTIVE_TUTOR_SUB_STATUSES.has(t.status),
+    );
+    if (lapsedAddon) {
+      return {
+        entitled: true,
+        reason: lapsedAddon.status === "grace_period" ? "grace_period" : "purchased",
+        requiredSku: tutorSku,
+        upgradePath: "purchase_addon",
+      };
+    }
     return {
       entitled: false,
-      reason: "subscription_inactive",
+      reason: subscription ? "subscription_inactive" : "not_entitled",
       requiredSku: tutorSku,
-      upgradePath: "renew_subscription",
+      upgradePath: subscription ? "renew_subscription" : "upgrade_plan",
     };
   }
 
-  if (isTutorIncludedInPlan(subscription.plan, tutorSku)) {
+  if (isTutorIncludedInPlan(subscription!.plan, tutorSku)) {
     return {
       entitled: true,
       reason: "included",
@@ -124,10 +170,19 @@ export function computeEffectiveTutorSkus(args: {
 }): TutorSku[] {
   const { subscription, tutorSubscriptions } = args;
   const policy = args.pastDueGracePolicy ?? DEFAULT_PAST_DUE_GRACE;
-  if (!subscription || !isSubscriptionActive(subscription.status, policy)) {
-    return [];
+  const active = !!subscription && isSubscriptionActive(subscription.status, policy);
+
+  if (!active) {
+    // Enterprise lapse stays fully locked; consumers keep the Free floor.
+    if (subscription && !isConsumerFloorPlan(subscription.plan)) return [];
+    const floor = new Set<TutorSku>(getIncludedTutorSkusForPlan("free"));
+    for (const t of tutorSubscriptions) {
+      if (ACTIVE_TUTOR_SUB_STATUSES.has(t.status)) floor.add(t.tutorSku);
+    }
+    return Array.from(floor);
   }
-  const included = new Set<TutorSku>(getIncludedTutorSkusForPlan(subscription.plan));
+
+  const included = new Set<TutorSku>(getIncludedTutorSkusForPlan(subscription!.plan));
   for (const t of tutorSubscriptions) {
     if (ACTIVE_TUTOR_SUB_STATUSES.has(t.status)) included.add(t.tutorSku);
   }

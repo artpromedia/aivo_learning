@@ -82,7 +82,7 @@ export async function buildApp() {
   registerTutorSurfaceRoutes(app, db);
   registerTutorSurfaceSubmitRoute(app, db);
   registerTutorRecommendationCandidatesRoute(app, db);
-  await registerSpeechBuddyRoutes(app);
+  await registerSpeechBuddyRoutes(app, db);
 
   // Consumer side of the care-team revocation fan-out: drop a revoked user's
   // live channels (e.g. speech-buddy sockets) the moment family-svc publishes.

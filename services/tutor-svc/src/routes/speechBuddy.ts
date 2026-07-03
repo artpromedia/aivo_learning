@@ -26,6 +26,7 @@ import {
 import { aiSvc } from "../lib/aiSvc.js";
 import { registerLiveChannel } from "../realtime/relationship-consumer.js";
 import { ConsentError, verifyConsent } from "../lib/familyConsent.js";
+import { checkLearnerSessionAccess, sessionDenialPayload } from "../lib/entitlements.js";
 import {
   speechBuddySessionsSchema,
   speechBuddySessionsByIdTurnSchema,
@@ -119,7 +120,7 @@ function isAgeBand(v: unknown): v is SpeechBuddyAgeBand {
   return typeof v === "string" && (SPEECH_BUDDY_AGE_BANDS as readonly string[]).includes(v);
 }
 
-export async function registerSpeechBuddyRoutes(app: FastifyInstance) {
+export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) {
   // ── POST /speech-buddy/sessions ─────────────────────────────────────────
   app.post<{ Body: StartSessionBody }>(
     "/speech-buddy/sessions",
@@ -136,6 +137,21 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance) {
         return reply
           .code(403)
           .send({ error: "Speech Buddy is not enabled for this tenant/age band" });
+      }
+      // Plan gate: Speech (Echo) is a Premium/Enterprise subject. The
+      // tenant feature flag alone must not grant a Free or Pro learner
+      // speech-tutor time — the per-learner entitlement decides.
+      if (db) {
+        const gate = await checkLearnerSessionAccess({
+          db,
+          learnerId: user.sub,
+          tenantId: user.tenantId,
+          tutorKey: "echo",
+          subjectId: "speech",
+        });
+        if (gate && !gate.access.allowed) {
+          return reply.code(403).send(sessionDenialPayload(gate.access));
+        }
       }
       let consentRecordId: string;
       try {

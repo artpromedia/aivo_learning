@@ -62,6 +62,12 @@ export interface LearnerTutorAccess {
   tutorKey: TutorKey;
   subjectId: SubjectId;
   entitlementSource: EntitlementSource;
+  /**
+   * Set when a lapsed consumer paid plan was resolved as the Free floor
+   * (`downgraded_to_free`): the plan the learner fell back FROM. `null`
+   * whenever the stored plan applied as-is.
+   */
+  downgradedFromPlanId: PlanId | null;
   usageLimited: boolean;
   weeklyLimitSeconds: number | null;
   usedSeconds: number;
@@ -119,6 +125,7 @@ export function resolveLearnerTutorAccess(
   // Resolve the effective plan + sponsorship.
   let planId: PlanId;
   let sponsorshipType: SponsorshipType;
+  let downgradedFromPlanId: PlanId | null = null;
   const hasContract = !!input.enterpriseContract;
   const stored = (input.storedPlan ?? "").trim();
   if (hasContract) {
@@ -133,6 +140,23 @@ export function resolveLearnerTutorAccess(
     sponsorshipType = n.sponsorshipType;
   }
 
+  // Consumer floor (`downgraded_to_free`): a Pro/Premium learner whose
+  // subscription lapsed (trial expired without a card, cancellation took
+  // effect, terminal payment failure) is resolved as Free — Sage + Nova on
+  // the weekly 60-minute pool — never as "no access". Learner data and the
+  // core-tutor promise survive every consumer lifecycle exit.
+  if (planId === "pro" || planId === "premium") {
+    const status = input.subscriptionStatus;
+    const active =
+      status !== "missing" &&
+      isSubscriptionActive(status as SubscriptionStatus, input.pastDueGracePolicy);
+    if (!active) {
+      downgradedFromPlanId = planId;
+      planId = "free";
+      sponsorshipType = "free";
+    }
+  }
+
   const selectableLimit = PLAN_CATALOG[planId].selectableSubjectLimit;
   const selectedCount = input.selectedSubjects.length;
   const atSelectableLimit = selectedCount >= selectableLimit;
@@ -143,6 +167,7 @@ export function resolveLearnerTutorAccess(
     sponsorshipType,
     tutorKey: input.tutorKey,
     subjectId: input.subjectId,
+    downgradedFromPlanId,
     usedSeconds: usage.committedSeconds,
     reservedSeconds: usage.reservedSeconds,
   } as const;
@@ -211,17 +236,6 @@ export function resolveLearnerTutorAccess(
       return deny("enterprise_contract_restriction", "enterprise_contract");
     }
     return allow("enterprise_contract");
-  }
-
-  // Consumer paid plans must have an active subscription.
-  if ((planId === "pro" || planId === "premium")) {
-    const status = input.subscriptionStatus;
-    const active =
-      status !== "missing" &&
-      isSubscriptionActive(status as SubscriptionStatus, input.pastDueGracePolicy);
-    if (!active) {
-      return deny("subscription_inactive", entitlementSourceForPlan(planId));
-    }
   }
 
   // Premium: unlimited access to every subject and tutor.

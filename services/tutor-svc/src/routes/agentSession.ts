@@ -40,7 +40,16 @@ import { negotiateFunctioningLevel } from "../lib/learnerContext.js";
 import { resolveTenantIdForLearner } from "../lib/tenant.js";
 import { emitTutorAudit } from "../lib/audit.js";
 import { loadAuthorizedLearner } from "../lib/scope.js";
-import { checkTutorAccess } from "../lib/entitlements.js";
+import {
+  checkLearnerSessionAccess,
+  meterTutorSessionStart,
+  sessionDenialPayload,
+} from "../lib/entitlements.js";
+import {
+  heartbeatUsageForLessonSession,
+  completeUsageForLessonSession,
+} from "@aivo/entitlement-runtime";
+import { isTutorKey } from "@aivo/billing-entitlements";
 import { loadDapeProfile } from "../lib/dape.js";
 import { getActiveCurriculumFocus } from "./curriculum.js";
 import { TUTOR_SKU_TO_KEY } from "./chat.js";
@@ -385,18 +394,21 @@ export function registerAgentSessionRoutes(
 
     // Server-side entitlement enforcement. A frontend lock badge is not a
     // security control: opening an agent session must verify the tutor is
-    // included in the learner's plan. Service-token callers (BFF prefetch)
-    // are pre-authorized upstream and bypass, matching the chat path.
-    if ((request as { auth?: { role?: string } }).auth?.role !== "service") {
-      const tutorSku = TUTOR_KEY_TO_SKU[tutorKey] ?? "";
-      const access = await checkTutorAccess({ db, tenantId, tutorSku });
-      if (!access.entitled) {
-        return reply.code(403).send({
-          error: "Tutor not included in current subscription",
-          requiredSku: access.requiredSku,
-          upgradePath: access.upgradePath,
-          reason: access.reason,
-        });
+    // included in the learner's EFFECTIVE plan (assignment → tenant
+    // subscription → Free) and that weekly time remains on metered plans.
+    // Service-token callers (BFF prefetch) are pre-authorized upstream and
+    // bypass, matching the chat path.
+    const canonicalTutorKey = isTutorKey(tutorKey) ? tutorKey : null;
+    let gate: Awaited<ReturnType<typeof checkLearnerSessionAccess>> = null;
+    if ((request as { auth?: { role?: string } }).auth?.role !== "service" && canonicalTutorKey) {
+      gate = await checkLearnerSessionAccess({
+        db,
+        learnerId,
+        tenantId,
+        tutorKey: canonicalTutorKey,
+      });
+      if (gate && !gate.access.allowed) {
+        return reply.code(403).send(sessionDenialPayload(gate.access));
       }
     }
 
@@ -468,6 +480,29 @@ export function registerAgentSessionRoutes(
       })
       .returning();
 
+    // Meter usage-limited (Free) learners: reserve a chunk of the weekly
+    // pool tied to this agent session. Turns heartbeat it; close reconciles
+    // and releases the remainder.
+    let usage: Awaited<ReturnType<typeof meterTutorSessionStart>> = null;
+    if (gate?.access.allowed && gate.access.usageLimited && canonicalTutorKey) {
+      try {
+        usage = await meterTutorSessionStart({
+          db,
+          learnerId,
+          tenantId,
+          gate,
+          tutorKey: canonicalTutorKey,
+          sessionId: session.id,
+          sourcePlatform: "learner_app",
+        });
+      } catch (err) {
+        request.log?.warn?.(
+          { err: String(err), sessionId: session.id },
+          "agent session usage reservation failed (non-blocking)",
+        );
+      }
+    }
+
     await emitTutorAudit({
       db,
       request,
@@ -484,6 +519,7 @@ export function registerAgentSessionRoutes(
       tutorName: def.persona.name,
       negotiatedLevel: negotiated,
       rung: "full",
+      ...(usage ? { usage } : {}),
     };
   });
 
@@ -508,6 +544,18 @@ export function registerAgentSessionRoutes(
     });
     if ("error" in result) {
       return reply.code(result.status).send({ error: result.error });
+    }
+
+    // Server-side usage heartbeat for metered (Free) sessions — the elapsed
+    // time since the previous turn moves reserved → committed in the weekly
+    // ledger. Best-effort; the close path reconciles.
+    try {
+      await heartbeatUsageForLessonSession(db, {
+        lessonSessionId: sessionId,
+        expectedLearnerId: learnerId,
+      });
+    } catch {
+      // non-blocking
     }
 
     await emitTutorAudit({
@@ -551,6 +599,17 @@ export function registerAgentSessionRoutes(
       .update(tutorSessions)
       .set({ completedAt: new Date(), durationSeconds })
       .where(eq(tutorSessions.id, sessionId));
+
+    // Reconcile the weekly usage ledger for metered (Free) sessions.
+    try {
+      await completeUsageForLessonSession(db, {
+        lessonSessionId: sessionId,
+        finalActiveSeconds: durationSeconds,
+        expectedLearnerId: session.learnerId,
+      });
+    } catch {
+      // non-blocking — the sweeper reconciles abandoned reservations
+    }
 
     // S11 — agent-composed parent note. Only when the agent actually made
     // decisions; built from the decision-trace + evidence ledgers (counts

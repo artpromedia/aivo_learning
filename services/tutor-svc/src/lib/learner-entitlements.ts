@@ -91,12 +91,32 @@ export function projectLearnerEntitlements(args: {
   tutorSubscriptions: readonly TutorSubscriptionRecord[];
 }): LearnerEntitlementPayload {
   const { subscription, tutorSubscriptions } = args;
-  const plan: PlanId | "unknown" = subscription?.plan ?? "unknown";
   const subscriptionStatus: SubscriptionStatus | "missing" = subscription?.status ?? "missing";
 
-  const includedSkus = subscription
-    ? new Set<TutorSku>(getIncludedTutorSkusForPlan(subscription.plan))
-    : new Set<TutorSku>();
+  // A tutor with an inactive subscription should NOT receive PAID plan
+  // benefits. This matches `evaluateTutorEntitlement`'s gate.
+  const subActive = subscription
+    ? subscription.status === "active" ||
+      subscription.status === "trialing" ||
+      subscription.status === "past_due"
+    : false;
+
+  // The consumer floor: NO subscription row is the Free plan (Sage + Nova,
+  // weekly-metered), and a lapsed consumer subscription downgrades to the
+  // same floor. Only a lapsed ENTERPRISE contract locks every tutor. This
+  // mirrors evaluateTutorEntitlement / computeEffectiveTutorSkus.
+  const enterpriseLapsed = !subActive && subscription?.plan === "enterprise";
+  const effectivePlan: PlanId | "unknown" = subActive
+    ? (subscription?.plan ?? "unknown")
+    : enterpriseLapsed
+      ? "enterprise"
+      : "free";
+
+  const includedSkus = enterpriseLapsed
+    ? new Set<TutorSku>()
+    : new Set<TutorSku>(
+        getIncludedTutorSkusForPlan(subActive ? subscription!.plan : "free"),
+      );
 
   const addonSkus = new Set<TutorSku>();
   const graceSkus = new Set<TutorSku>();
@@ -106,17 +126,9 @@ export function projectLearnerEntitlements(args: {
     if (t.status === "grace_period") graceSkus.add(t.tutorSku);
   }
 
-  // A tutor with an inactive subscription should NOT receive plan
-  // benefits. This matches `evaluateTutorEntitlement`'s gate.
-  const subActive = subscription
-    ? subscription.status === "active" ||
-      subscription.status === "trialing" ||
-      subscription.status === "past_due"
-    : false;
-
-  const includedTutors = subActive ? skusToKeys([...includedSkus]) : [];
-  const addonTutors = subActive ? skusToKeys([...addonSkus]) : [];
-  const graceTutors = subActive ? skusToKeys([...graceSkus]) : [];
+  const includedTutors = skusToKeys([...includedSkus]);
+  const addonTutors = enterpriseLapsed ? [] : skusToKeys([...addonSkus]);
+  const graceTutors = enterpriseLapsed ? [] : skusToKeys([...graceSkus]);
 
   const effectiveSet = new Set<TutorKey>([...includedTutors, ...addonTutors, ...graceTutors]);
   const effectiveTutors = [...effectiveSet];
@@ -125,7 +137,7 @@ export function projectLearnerEntitlements(args: {
   return {
     learnerId: args.learnerId,
     tenantId: args.tenantId,
-    plan,
+    plan: effectivePlan,
     subscriptionStatus,
     cancelAtPeriodEnd: subscription?.cancelAtPeriodEnd ?? false,
     currentPeriodEnd:

@@ -27,7 +27,7 @@ import {
   authorizeSession,
   recordHeartbeat,
   completeUsage,
-} from "../lib/learner-usage.js";
+} from "@aivo/entitlement-runtime";
 
 function resolveTutorAndSubject(body: {
   tutorKey?: string;
@@ -160,6 +160,9 @@ export function registerUsageRoutes(app: FastifyInstance, db: any): void {
         activeSecondsDelta: Number(body.activeSecondsDelta ?? 0),
         idempotencyKey: body.idempotencyKey ?? null,
         sourcePlatform: body.sourcePlatform ?? null,
+        // The session must belong to the learner the caller was authorized
+        // for — a UUID guess must not drain another learner's quota.
+        expectedLearnerId: body.learnerId,
       });
       if (!result.ok) return reply.code(409).send({ error: "Usage session is not active" });
       return reply.send(result);
@@ -184,6 +187,7 @@ export function registerUsageRoutes(app: FastifyInstance, db: any): void {
         sessionId: body.usageSessionId,
         finalActiveSeconds:
           typeof body.finalActiveSeconds === "number" ? body.finalActiveSeconds : undefined,
+        expectedLearnerId: body.learnerId,
       });
       if (!result.ok) return reply.code(404).send({ error: "Usage session not found" });
       await emitLessonAudit({

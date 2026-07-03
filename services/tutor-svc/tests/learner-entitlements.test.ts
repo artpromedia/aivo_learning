@@ -82,24 +82,38 @@ describe("projectLearnerEntitlements", () => {
     assert.equal(payload.effectiveTutors.includes("spark"), false);
   });
 
-  it("missing subscription locks everything", () => {
+  it("missing subscription = the Free plan (Sage + Nova unlocked)", () => {
     const payload = projectLearnerEntitlements({
       learnerId: LEARNER,
       tenantId: TENANT,
       subscription: null,
-      tutorSubscriptions: [{ tutorSku: "ADDON_TUTOR_MATH", status: "active" }],
+      tutorSubscriptions: [],
     });
     assert.equal(payload.subscriptionStatus, "missing");
-    assert.equal(payload.plan, "unknown");
-    assert.equal(payload.effectiveTutors.length, 0);
-    assert.equal(payload.lockedTutors.length, 14);
+    assert.equal(payload.plan, "free");
+    assert.deepEqual([...payload.effectiveTutors].sort(), ["nova", "sage"]);
+    assert.equal(payload.lockedTutors.length, 12);
+    assert.equal(payload.lockedTutors.includes("sage"), false);
+    assert.equal(payload.lockedTutors.includes("nova"), false);
   });
 
-  it("canceled subscription locks everything even with active add-ons", () => {
+  it("canceled consumer subscription downgrades to the Free floor (core + paid add-ons)", () => {
     const payload = projectLearnerEntitlements({
       learnerId: LEARNER,
       tenantId: TENANT,
       subscription: withSub({ plan: "premium", status: "canceled" }),
+      tutorSubscriptions: [{ tutorSku: "ADDON_TUTOR_SCIENCE", status: "active" }],
+    });
+    assert.equal(payload.plan, "free");
+    assert.deepEqual([...payload.effectiveTutors].sort(), ["nova", "sage", "spark"]);
+    assert.equal(payload.lockedTutors.includes("harmony"), true);
+  });
+
+  it("canceled ENTERPRISE contract locks everything", () => {
+    const payload = projectLearnerEntitlements({
+      learnerId: LEARNER,
+      tenantId: TENANT,
+      subscription: withSub({ plan: "enterprise", status: "canceled" }),
       tutorSubscriptions: [{ tutorSku: "ADDON_TUTOR_MATH", status: "active" }],
     });
     assert.equal(payload.effectiveTutors.length, 0);

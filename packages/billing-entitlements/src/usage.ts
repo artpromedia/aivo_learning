@@ -45,10 +45,30 @@ function pad2(n: number): string {
   return n < 10 ? `0${n}` : String(n);
 }
 
+/**
+ * Is `timeZone` a valid IANA identifier this runtime can resolve? Client
+ * apps send the learner device's timezone; a garbage value must degrade to
+ * UTC, never throw a 500 or mint a divergent usage-week key.
+ */
+export function isValidTimeZone(timeZone: string | null | undefined): timeZone is string {
+  if (!timeZone) return false;
+  try {
+    new Intl.DateTimeFormat("en-CA", { timeZone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Resolve a caller-supplied timezone to one that is safe to compute with. */
+export function normalizeTimeZone(timeZone: string | null | undefined): string {
+  return isValidTimeZone(timeZone) ? timeZone : DEFAULT_TIMEZONE;
+}
+
 /** The civil (wall-clock) Y/M/D for an instant in a timezone. */
 function civilDateInTimeZone(at: Date, timeZone: string): { year: number; month: number; day: number } {
   const fmt = new Intl.DateTimeFormat("en-CA", {
-    timeZone,
+    timeZone: normalizeTimeZone(timeZone),
     year: "numeric",
     month: "2-digit",
     day: "2-digit",

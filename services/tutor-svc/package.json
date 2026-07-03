@@ -15,6 +15,7 @@
     "@aivo/brand": "workspace:*",
     "@aivo/content-pack": "workspace:*",
     "@aivo/db": "workspace:*",
+    "@aivo/entitlement-runtime": "workspace:*",
     "@aivo/events": "workspace:*",
     "@aivo/executive-function": "workspace:*",
     "@aivo/observability": "workspace:*",

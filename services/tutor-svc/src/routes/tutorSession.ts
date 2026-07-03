@@ -52,8 +52,8 @@ import {
 import { getStarterContentPack } from "../content-packs/index.js";
 import { ConsentError, verifyTutorConsent } from "../lib/familyConsent.js";
 import { isServiceCaller, loadAuthorizedLearner } from "../lib/scope.js";
-import { checkTutorAccess } from "../lib/entitlements.js";
-import { getTutorSkuForTutorKey, isTutorKey } from "@aivo/billing-entitlements";
+import { checkLearnerSessionAccess, sessionDenialPayload } from "../lib/entitlements.js";
+import { isTutorKey } from "@aivo/billing-entitlements";
 import {
   getTutorsSchema,
   getTutorsByTutorKeySchema,
@@ -183,19 +183,22 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
 
         // Server-side entitlement enforcement: planning a session for a
         // locked tutor must be denied even though the client may hide it.
-        // Service-token callers are pre-authorized upstream and skip this.
-        const access = await checkTutorAccess({
-          db,
-          tenantId: authedLearner.tenantId,
-          tutorSku: isTutorKey(tutorKey) ? getTutorSkuForTutorKey(tutorKey) : "",
-        });
-        if (!access.entitled) {
-          return reply.code(403).send({
-            error: "Tutor not included in current subscription",
-            requiredSku: access.requiredSku,
-            upgradePath: access.upgradePath,
-            reason: access.reason,
+        // Per-learner: resolves the effective plan (assignment → tenant
+        // subscription → Free) and the weekly quota, so a Free learner can
+        // plan Sage/Nova sessions while time remains. Service-token callers
+        // are pre-authorized upstream and skip this.
+        if (isTutorKey(tutorKey)) {
+          const gate = await checkLearnerSessionAccess({
+            db,
+            learnerId: body.learnerId,
+            tenantId: authedLearner.tenantId,
+            tutorKey,
           });
+          if (gate && !gate.access.allowed) {
+            return reply.code(403).send(sessionDenialPayload(gate.access));
+          }
+        } else {
+          return reply.code(403).send({ error: `unknown tutor "${tutorKey}"` });
         }
       }
 

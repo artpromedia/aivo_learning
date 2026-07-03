@@ -89,6 +89,24 @@ export interface PlanDefinition {
   amountCents: number | null;
   billingInterval: "month" | null;
   pricingModel: "per_learner" | "contract";
+  /**
+   * Free-trial length in days for self-serve checkout (0 = no trial).
+   * This value — not a constant in billing-svc or a BFF route — is the
+   * source of truth Stripe Checkout sessions are created from.
+   */
+  trialDays: number;
+  /**
+   * Whether a payment method must be collected before the trial starts.
+   * Only meaningful when `trialDays > 0`. The card is authorized but NOT
+   * charged until the trial converts.
+   */
+  requiresPaymentMethodForTrial: boolean;
+  /**
+   * Learners a guardian may enroll on this plan. `null` = no fixed cap at
+   * the catalog layer (Enterprise: contract-governed). Mirrors the caps
+   * identity-svc and the web BFF enforce at learner creation.
+   */
+  learnerLimit: number | null;
   /** Always-included subjects (ELA + Mathematics for consumer plans). */
   coreSubjects: SubjectId[];
   /** How many additional subjects the parent may select (Pro = 2). */
@@ -129,6 +147,9 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
     amountCents: 0,
     billingInterval: null,
     pricingModel: "per_learner",
+    trialDays: 0,
+    requiresPaymentMethodForTrial: false,
+    learnerLimit: 1,
     coreSubjects: [...CORE_SUBJECT_IDS],
     selectableSubjectLimit: 0,
     selectableSubjects: [],
@@ -151,6 +172,9 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
     amountCents: 3999,
     billingInterval: "month",
     pricingModel: "per_learner",
+    trialDays: 30,
+    requiresPaymentMethodForTrial: true,
+    learnerLimit: 3,
     coreSubjects: [...CORE_SUBJECT_IDS],
     selectableSubjectLimit: 2,
     selectableSubjects: [...PRO_SELECTABLE_SUBJECT_IDS],
@@ -174,6 +198,9 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
     amountCents: 5999,
     billingInterval: "month",
     pricingModel: "per_learner",
+    trialDays: 30,
+    requiresPaymentMethodForTrial: true,
+    learnerLimit: 5,
     coreSubjects: [...ALL_SUBJECT_IDS],
     selectableSubjectLimit: 0,
     selectableSubjects: [],
@@ -196,6 +223,9 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
     amountCents: null,
     billingInterval: null,
     pricingModel: "contract",
+    trialDays: 0,
+    requiresPaymentMethodForTrial: false,
+    learnerLimit: null,
     // Default contract is all-access; a specific contract may narrow this
     // (see enterprise contract entitlements).
     coreSubjects: [...ALL_SUBJECT_IDS],

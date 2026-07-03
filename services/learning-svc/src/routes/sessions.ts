@@ -29,12 +29,19 @@ import {
 } from "../services/completion-rollup.js";
 import { resolveTenantId, requireLearnerAccess } from "../lib/tenant.js";
 import { checkLearnerTutorAccess } from "../lib/entitlements.js";
-import { resolveSessionAccess } from "../lib/learner-usage.js";
+import {
+  resolveSessionAccess,
+  reserve as reserveUsage,
+  heartbeatUsageForLessonSession,
+  completeUsageForLessonSession,
+} from "@aivo/entitlement-runtime";
+import type { LearnerTutorAccess } from "@aivo/billing-entitlements";
 import {
   getTutorKeyForTutorSku,
   getSubjectsForTutor,
   isTutorSku,
   isSubjectId,
+  usageWeekKey,
 } from "@aivo/billing-entitlements";
 import { getRealtimeBus, subjects as busSubjects } from "../realtime/bus.js";
 import {
@@ -478,6 +485,12 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     const callerRole = (request as any).auth?.role;
     const allowUngatedTutors =
       String(process.env.AIVO_ALLOW_UNGATED_TUTORS ?? "").toLowerCase() === "true";
+    // Carried past the gate: when the learner is usage-limited (Free weekly
+    // pool) the session opens a reservation after content is ready, and the
+    // response carries the quota snapshot for the stage UI.
+    let sessionAccess: LearnerTutorAccess | null = null;
+    let gatedTutorKey: ReturnType<typeof getTutorKeyForTutorSku> | null = null;
+    let gatedSubjectId: string | null = null;
     if (callerRole !== "service" && contentType !== "THERAPY_SESSION" && !allowUngatedTutors) {
       // Per-learner, subject-aware gate: resolves Free (ELA+Math with the
       // weekly pooled quota), Pro selections, Premium/Enterprise, and
@@ -499,6 +512,9 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
           subjectId,
           requestedAt: new Date(),
         });
+        sessionAccess = access;
+        gatedTutorKey = tutorKey;
+        gatedSubjectId = subjectId;
         if (!access.allowed) {
           return (reply as any).code(403).send({
             error:
@@ -824,12 +840,48 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         .set({ status: "CONTENT_READY", sessionData: { stagePlan } })
         .where(eq(lessonSessions.id, session.id));
 
+      // Usage-limited learners (Free weekly pool): open a reservation tied
+      // to this lesson session so concurrent devices cannot overspend the
+      // 60-minute pool. Beat captures heartbeat time into the ledger and
+      // session completion reconciles + releases the remainder.
+      let usage: Record<string, unknown> | undefined;
+      if (sessionAccess?.allowed && sessionAccess.usageLimited && gatedTutorKey && gatedSubjectId) {
+        try {
+          const reservation = await reserveUsage(db, {
+            learnerId,
+            tenantId,
+            planId: sessionAccess.planId,
+            planVersion: sessionAccess.planVersion,
+            subjectId: gatedSubjectId as any,
+            tutorKey: gatedTutorKey,
+            week: usageWeekKey(new Date()),
+            requestedSeconds: 15 * 60,
+            sourcePlatform: "learner_app",
+            lessonSessionId: session.id,
+          });
+          usage = {
+            usageLimited: true,
+            usageSessionId: reservation.sessionId,
+            reservedSeconds: reservation.reservedSeconds,
+            weeklyLimitSeconds: sessionAccess.weeklyLimitSeconds,
+            remainingSeconds: sessionAccess.remainingSeconds,
+            resetsAt: sessionAccess.resetsAt,
+          };
+        } catch (err) {
+          request.log.warn(
+            { event: "usage.reserve_failed", learnerId, sessionId: session.id, err: String(err) },
+            "usage reservation failed (session continues unmetered this once)",
+          );
+        }
+      }
+
       return {
         sessionId: session.id,
         status: "CONTENT_READY",
         content: generated.content,
         stagePlan,
         qualityScore: generated.qualityScore,
+        ...(usage ? { usage } : {}),
         ...(tracker.isDegraded()
           ? { degraded: true as const, degradedSubsystems: tracker.snapshot() }
           : {}),
@@ -865,6 +917,24 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       const alreadyCompleted = session.status === "COMPLETED";
 
       const durationSeconds = Math.floor((Date.now() - session.startedAt.getTime()) / 1000);
+
+      // Reconcile the usage ledger for metered (Free-plan) sessions: commit
+      // any un-heartbeated tail (capped by the reservation) and release the
+      // unused hold so the weekly pool reflects real time, not estimates.
+      if (!alreadyCompleted) {
+        try {
+          await completeUsageForLessonSession(db, {
+            lessonSessionId: sessionId,
+            finalActiveSeconds: durationSeconds,
+            expectedLearnerId: session.learnerId,
+          });
+        } catch (err) {
+          request.log.warn(
+            { event: "usage.complete_failed", sessionId, err: String(err) },
+            "usage-ledger completion failed (sweeper will reconcile)",
+          );
+        }
+      }
 
       // Compute multi-signal XP + quality unless caller supplied a final xpEarned.
       const masteryBefore = (session.brainContextSnapshot as any)?.mastery_levels || {};
@@ -1553,6 +1623,9 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     // Persist the beat cursor on every capture (resume + analytics), independent
     // of the problem-session ledger flag below.
     let beatProgress: BeatProgress | undefined;
+    let usageStatus:
+      | { remainingSeconds: number | null; warningLevel?: string; exhausted?: boolean }
+      | undefined;
     if (body.eventType === "beat_capture" && body.sessionId) {
       const [row] = await db
         .select({ sessionData: lessonSessions.sessionData })
@@ -1570,11 +1643,41 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
           .set({ sessionData: { ...sessionData, beatProgress } })
           .where(eq(lessonSessions.id, body.sessionId));
       }
+
+      // Server-side usage heartbeat for metered (Free-plan) sessions: the
+      // elapsed time since the previous beat moves reserved → committed in
+      // the weekly ledger. No client-supplied duration is trusted. The
+      // response carries the quota state so the stage can warn at 15/5
+      // minutes and end gently at exhaustion.
+      try {
+        const beat = await heartbeatUsageForLessonSession(db, {
+          lessonSessionId: body.sessionId,
+          expectedLearnerId: body.learnerId,
+        });
+        if (beat?.ok && !beat.duplicate) {
+          usageStatus = {
+            remainingSeconds: beat.remainingSeconds ?? null,
+            warningLevel: beat.warningLevel,
+            exhausted: beat.exhausted,
+          };
+        }
+      } catch (err) {
+        request.log.warn(
+          { event: "usage.heartbeat_failed", sessionId: body.sessionId, err: String(err) },
+          "usage heartbeat failed (non-blocking)",
+        );
+      }
     }
 
     // Beat progress is already persisted above; the ledger relay is additive.
     const finish = () =>
-      beatProgress ? reply.code(200).send({ accepted: true, beatProgress }) : reply.code(204).send();
+      beatProgress
+        ? reply.code(200).send({
+            accepted: true,
+            beatProgress,
+            ...(usageStatus ? { usage: usageStatus } : {}),
+          })
+        : reply.code(204).send();
 
     // Sprint 02/03 relay → problem-session ledger (flag-gated, best-effort).
     if (!problemSessionLedgerEnabled()) {

@@ -343,7 +343,7 @@ test("expired enterprise contract denies access", () => {
 
 // ── inactive subscription ───────────────────────────────────────────────────
 
-test("an inactive paid subscription blocks entitlement", () => {
+test("a lapsed paid subscription downgrades to the Free floor on core subjects", () => {
   const r = resolveLearnerTutorAccess({
     tutorKey: "nova",
     subjectId: "math",
@@ -352,8 +352,43 @@ test("an inactive paid subscription blocks entitlement", () => {
     subscriptionStatus: "canceled",
     selectedSubjects: [],
   });
+  // downgraded_to_free: core tutor stays reachable, weekly-metered.
+  assert.equal(r.allowed, true);
+  assert.equal(r.planId, "free");
+  assert.equal(r.downgradedFromPlanId, "pro");
+  assert.equal(r.entitlementSource, "free_core");
+  assert.equal(r.usageLimited, true);
+  assert.equal(r.weeklyLimitSeconds, 3600);
+});
+
+test("a lapsed paid subscription loses non-core subjects (Free floor, not Pro)", () => {
+  const r = resolveLearnerTutorAccess({
+    tutorKey: "spark",
+    subjectId: "science",
+    requestedAt: NOW,
+    storedPlan: "pro",
+    subscriptionStatus: "canceled",
+    selectedSubjects: ["science"],
+  });
   assert.equal(r.allowed, false);
-  assert.equal(r.denialReason, "subscription_inactive");
+  assert.equal(r.planId, "free");
+  assert.equal(r.downgradedFromPlanId, "pro");
+  assert.equal(r.denialReason, "subject_not_selected");
+});
+
+test("a lapsed subscription exhausts the Free weekly quota like any Free learner", () => {
+  const r = resolveLearnerTutorAccess({
+    tutorKey: "nova",
+    subjectId: "math",
+    requestedAt: NOW,
+    storedPlan: "premium",
+    subscriptionStatus: "canceled",
+    selectedSubjects: [],
+    usage: { committedSeconds: 3600, reservedSeconds: 0 },
+  });
+  assert.equal(r.allowed, false);
+  assert.equal(r.denialReason, "quota_exhausted");
+  assert.equal(r.downgradedFromPlanId, "premium");
 });
 
 test("past_due keeps access under the default allow policy", () => {
@@ -483,9 +518,43 @@ test("legacy evaluateTutorEntitlement: free includes only ELA + Math core", () =
   );
 });
 
-test("legacy computeEffectiveTutorSkus: inactive subscription yields nothing", () => {
+test("legacy computeEffectiveTutorSkus: lapsed consumer subscription keeps the Free floor", () => {
+  const skus = computeEffectiveTutorSkus({
+    subscription: { plan: "premium", status: "canceled" },
+    tutorSubscriptions: [],
+  });
+  assert.deepEqual([...skus].sort(), ["ADDON_TUTOR_ELA", "ADDON_TUTOR_MATH"]);
+});
+
+test("legacy computeEffectiveTutorSkus: NO subscription row = the Free plan (2 core tutors)", () => {
+  const skus = computeEffectiveTutorSkus({ subscription: null, tutorSubscriptions: [] });
+  assert.deepEqual([...skus].sort(), ["ADDON_TUTOR_ELA", "ADDON_TUTOR_MATH"]);
+});
+
+test("legacy computeEffectiveTutorSkus: lapsed ENTERPRISE contract yields nothing", () => {
   assert.equal(
-    computeEffectiveTutorSkus({ subscription: { plan: "premium", status: "canceled" }, tutorSubscriptions: [] }).length,
+    computeEffectiveTutorSkus({
+      subscription: { plan: "enterprise", status: "canceled" },
+      tutorSubscriptions: [],
+    }).length,
     0,
   );
+});
+
+test("legacy evaluateTutorEntitlement: no subscription row grants the free core tutors", () => {
+  const nova = evaluateTutorEntitlement({
+    subscription: null,
+    tutorSubscriptions: [],
+    tutorSku: "ADDON_TUTOR_MATH",
+  });
+  assert.equal(nova.entitled, true);
+  assert.equal(nova.reason, "included");
+  const spark = evaluateTutorEntitlement({
+    subscription: null,
+    tutorSubscriptions: [],
+    tutorSku: "ADDON_TUTOR_SCIENCE",
+  });
+  assert.equal(spark.entitled, false);
+  assert.equal(spark.reason, "not_entitled");
+  assert.equal(spark.upgradePath, "upgrade_plan");
 });
