@@ -1,0 +1,138 @@
+/**
+ * POST /api/lesson-shell/:sessionId/complete — close the lesson: mark the
+ * session completed, build + persist the one-payload SessionSummary (once),
+ * and fold the session's graded correctness into the web-local mastery store
+ * (brain_states.masteryLevels + MASTERY_UPDATED, the same seam the homework
+ * and dyslexia writers use, so progressSync blends it onto IEP goals).
+ * Idempotent: a repeated complete returns the same summary without
+ * re-folding. Mirrors learning-svc's complete route (its usage-ledger
+ * reconcile is covered here by active_seconds, which already carries the
+ * final pause-aware clock).
+ */
+import { buildSessionSummary, getTutorShell, tickClock, type TutorShellDefinition } from "@aivo/lesson-shell";
+import { authorize, ok, fail, guard } from "@/server/core/http";
+import { getDb } from "@/server/db/client";
+import { assertCanReadLearner } from "@/server/core/scope";
+import { appendAudit } from "@/server/core/audit";
+import {
+  foldShellMasteryIntoBrain,
+  getShellSession,
+  learnerName,
+  logShellEvent,
+  saveShell,
+  shellOf,
+} from "@/server/services/lesson-shell/store";
+import { NextResponse } from "next/server";
+import * as s from "@/server/db/schema";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function POST(_req: Request, { params }: { params: Promise<{ sessionId: string }> }) {
+  return guard(async () => {
+    const auth = await authorize("learn:participate");
+    if (auth instanceof NextResponse) return auth;
+    const db = await getDb();
+    const { sessionId } = await params;
+    const row = await getShellSession(db, sessionId);
+    if (!row) return fail("NOT_FOUND", "Session not found", 404);
+    if (!(await assertCanReadLearner(db, auth.actor, row.learnerId))) {
+      return fail("FORBIDDEN", "No access to this learner", 403);
+    }
+    const shellData = shellOf(row);
+    if (!shellData) return fail("not_a_lesson_shell_session", "Not a lesson-shell session", 409);
+
+    const alreadyCompleted = row.status === "completed";
+    const now = new Date();
+    const state = tickClock(
+      shellData.state.completedAt ? shellData.state : { ...shellData.state, completedAt: now.toISOString() },
+      now,
+    );
+
+    const mode = row.mode === "homework" ? "homework" : "lesson";
+    const shellDef = getTutorShell(mode === "homework" ? "homework" : row.tutorSlug)!;
+    const identityShell: TutorShellDefinition =
+      mode === "homework"
+        ? { ...shellDef, name: getTutorShell(row.tutorSlug)!.name, slug: row.tutorSlug as TutorShellDefinition["slug"] }
+        : shellDef;
+
+    const summary = buildSessionSummary({
+      learnerId: row.learnerId,
+      learnerName: await learnerName(db, row.tenantId, row.learnerId),
+      shell: identityShell,
+      lesson: shellData.lesson,
+      state,
+      renderProfile: shellData.renderProfile,
+      now,
+      completed: true,
+    });
+
+    if (!alreadyCompleted) {
+      // 1. Session row: completed + final state (active_seconds = the usage ledger's final word).
+      await saveShell(db, sessionId, { ...shellData, state }, { status: "completed", completedAt: now });
+
+      // 2. Mastery evidence → web-local brain store (existing writer seam).
+      let fold: Awaited<ReturnType<typeof foldShellMasteryIntoBrain>> = null;
+      try {
+        fold = await foldShellMasteryIntoBrain(db, {
+          tenantId: row.tenantId,
+          learnerId: row.learnerId,
+          subject: row.subject,
+          skillCode: shellData.lesson.skillCode,
+          sessionId,
+          state,
+        });
+      } catch {
+        /* mastery fold is non-fatal — the summary is still the durable evidence */
+      }
+
+      // 3. One-payload session summary for every adult dashboard (write once).
+      await db
+        .insert(s.webLessonShellSummaries)
+        .values({
+          tenantId: row.tenantId,
+          sessionId,
+          learnerId: row.learnerId,
+          tutorSlug: row.tutorSlug,
+          subject: row.subject,
+          skillCode: shellData.lesson.skillCode,
+          summary: summary as unknown as Record<string, unknown>,
+        })
+        .onConflictDoNothing();
+
+      await logShellEvent(db, {
+        sessionId,
+        tenantId: row.tenantId,
+        learnerId: row.learnerId,
+        tutorSlug: row.tutorSlug,
+        eventType: "lesson_completed",
+        payload: {
+          stars: state.stars,
+          hintsUsed: state.hintsUsed,
+          breaks: state.breaks,
+          masteryFrom: summary.masteryFrom,
+          masteryTo: summary.masteryTo,
+        },
+      });
+
+      // FERPA: completing a lesson mutates the child's mastery record.
+      await appendAudit(db, {
+        tenantId: row.tenantId,
+        actorId: auth.actor.id,
+        actorRole: auth.actor.role,
+        action: "lesson_shell_completed",
+        resource: `lesson-shell/${sessionId}`,
+        subjectId: row.learnerId,
+        details: {
+          tutorSlug: row.tutorSlug,
+          subject: row.subject,
+          skillCode: shellData.lesson.skillCode,
+          stars: state.stars,
+          masteryFold: fold,
+        },
+      });
+    }
+
+    return ok({ sessionId, status: "COMPLETED", summary });
+  });
+}

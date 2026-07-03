@@ -1,0 +1,42 @@
+/**
+ * GET /api/lesson-shell/summaries/:learnerId — recent session summaries for a
+ * learner (parent / teacher / caregiver / therapist dashboards). Same
+ * progress:read + learner-access scoping as the single-summary read; mirrors
+ * learning-svc's list shape.
+ */
+import { authorize, ok, fail, guard } from "@/server/core/http";
+import { getDb } from "@/server/db/client";
+import { assertCanReadLearner } from "@/server/core/scope";
+import * as s from "@/server/db/schema";
+import { and, desc, eq } from "drizzle-orm";
+import { NextResponse } from "next/server";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function GET(_req: Request, { params }: { params: Promise<{ learnerId: string }> }) {
+  return guard(async () => {
+    const auth = await authorize("progress:read");
+    if (auth instanceof NextResponse) return auth;
+    const db = await getDb();
+    const { learnerId } = await params;
+    if (!(await assertCanReadLearner(db, auth.actor, learnerId))) {
+      return fail("FORBIDDEN", "No access to this learner", 403);
+    }
+    const rows = await db
+      .select()
+      .from(s.webLessonShellSummaries)
+      .where(and(eq(s.webLessonShellSummaries.tenantId, auth.actor.tenantId), eq(s.webLessonShellSummaries.learnerId, learnerId)))
+      .orderBy(desc(s.webLessonShellSummaries.createdAt))
+      .limit(20);
+    return ok(
+      rows.map((r) => ({
+        sessionId: r.sessionId,
+        tutorSlug: r.tutorSlug,
+        subject: r.subject,
+        summary: r.summary,
+        createdAt: r.createdAt,
+      })),
+    );
+  });
+}

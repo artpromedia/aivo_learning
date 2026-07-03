@@ -89,6 +89,11 @@ export async function seed(db: Db): Promise<void> {
     { id: "zoe", tenantId: T, firstName: "Zoe", lastName: "Diaz", grade: "Grade 4", caseManager: "Ms. Alvarez", functioningLevel: "STANDARD", avatarColor: "#6366F1", guardianIds: guardians, preferredLanguage: "ja" },
     { id: "noah", tenantId: T, firstName: "Noah", lastName: "Park", grade: "Grade 3", caseManager: "", functioningLevel: "STANDARD", avatarColor: "#0EA5E9", guardianIds: guardians, preferredLanguage: "es" },
     { id: "eli", tenantId: T, firstName: "Eli", lastName: "Brooks", grade: "Grade 4", caseManager: "", functioningLevel: "STANDARD", avatarColor: "#F59E0B", guardianIds: guardians, preferredLanguage: "hi" },
+    // kai has NO brain_states row and NO learner_baselines row ON PURPOSE: he is the
+    // seeded "just enrolled" learner the Adaptive Lesson Shell e2e uses to exercise the
+    // missing_brain prepare state (and, once a clone exists, baseline_required). Do not
+    // seed brain/baseline data for him.
+    { id: "kai", tenantId: T, firstName: "Kai", lastName: "Nguyen", grade: "Grade 3", caseManager: "", functioningLevel: "STANDARD", avatarColor: "#84CC16", guardianIds: guardians },
   ]);
 
   // Teacher ↔ learner links — Ms. Alvarez's class (Track-1 district enrollment). The
@@ -131,6 +136,20 @@ export async function seed(db: Db): Promise<void> {
       approvalStatus: "approved" as const,
       xaiExplanation: { source: "baseline", reasoning: "Seed demo Brain Clone (approved for the Stage demo)." },
     })),
+  );
+
+  // Baseline (discovery-quiz) results — the Adaptive Lesson Shell's baseline gate reads
+  // this store (learner_baselines row OR brain_states.source_baseline_id = complete).
+  // eli keeps a Brain Clone but NO baseline row on purpose → prepare answers
+  // baseline_required for him; kai has neither (missing_brain fires first).
+  await db.insert(s.learnerBaselines).values(
+    [
+      { id: "baseline-liam", learnerId: "liam", score: 4, total: 6 },
+      { id: "baseline-maya", learnerId: "maya", score: 4, total: 6 },
+      { id: "baseline-ava", learnerId: "ava", score: 3, total: 6 },
+      { id: "baseline-zoe", learnerId: "zoe", score: 5, total: 6 },
+      { id: "baseline-noah", learnerId: "noah", score: 4, total: 6 },
+    ].map((b) => ({ ...b, tenantId: T, responses: [] })),
   );
 
   // ---- Living IEP for liam ----
@@ -261,7 +280,7 @@ export async function seed(db: Db): Promise<void> {
 
   // COPPA — a verifiable parental consent on file for every learner (the teach gate requires it).
   await db.insert(s.consents).values(
-    ["liam", "maya", "ava", "zoe", "noah", "eli"].map((learnerId) => ({
+    ["liam", "maya", "ava", "zoe", "noah", "eli", "kai"].map((learnerId) => ({
       tenantId: T, learnerId, guardianId: "sarah", method: "district_authority" as const,
       scope: "ai_tutoring,data_processing", evidenceRef: "district master DPA §4", status: "active" as const,
     })),

@@ -17,7 +17,7 @@ beforeAll(async () => {
 describe("db + seed", () => {
   it("seeds the demo tenant with the roster the frontend navigates to", async () => {
     const learners = await db.select().from(s.learners).where(eq(s.learners.tenantId, T));
-    expect(learners.map((l) => l.id).sort()).toEqual(["ava", "eli", "liam", "maya", "noah", "zoe"]);
+    expect(learners.map((l) => l.id).sort()).toEqual(["ava", "eli", "kai", "liam", "maya", "noah", "zoe"]);
   });
   it("seeds liam's living IEP (goals, plaafp, services, signers, a live proposal)", async () => {
     const goals = await db.select().from(s.iepGoals).where(eq(s.iepGoals.profileId, "iep-liam"));

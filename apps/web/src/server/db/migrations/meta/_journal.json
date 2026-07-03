@@ -253,6 +253,13 @@
       "when": 1782265859000,
       "tag": "0035_learner_baselines_created_at",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1782265860000,
+      "tag": "0036_lesson_shell",
+      "breakpoints": true
     }
   ]
 }

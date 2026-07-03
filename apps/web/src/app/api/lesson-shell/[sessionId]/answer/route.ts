@@ -1,0 +1,173 @@
+/**
+ * POST /api/lesson-shell/:sessionId/answer — submit a step response, scored
+ * server-side with the hint ladder (scoreAnswer + applyAnswer from
+ * @aivo/lesson-shell). Idempotent by (stepId, clientEventId): duplicates
+ * replay the stored verdict; a stale cursor is a 409 step_out_of_order.
+ * Mirrors learning-svc's answer route, including the adaptive continuation
+ * (challenge practice steps trimmed after 2 solve-togethers → replacementSteps
+ * + difficulty_adjusted event) and the Free-plan usage snapshot.
+ */
+import { answerRequestSchema, applyAnswer, getTutorShell, scoreAnswer, type Step } from "@aivo/lesson-shell";
+import { authorize, ok, fail, guard } from "@/server/core/http";
+import { getDb } from "@/server/db/client";
+import { assertCanReadLearner } from "@/server/core/scope";
+import {
+  continueLesson,
+  duplicateAnswerResponse,
+  getShellSession,
+  logShellEvent,
+  saveShell,
+  shellOf,
+  usageSnapshotFor,
+} from "@/server/services/lesson-shell/store";
+import { NextResponse } from "next/server";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function POST(req: Request, { params }: { params: Promise<{ sessionId: string }> }) {
+  return guard(async () => {
+    const auth = await authorize("learn:participate");
+    if (auth instanceof NextResponse) return auth;
+
+    let raw: unknown;
+    try {
+      raw = await req.json();
+    } catch {
+      return fail("BAD_JSON", "Request body must be valid JSON", 400);
+    }
+    const parsed = answerRequestSchema.safeParse(raw);
+    if (!parsed.success) {
+      const msg = parsed.error.issues.map((i) => `${i.path.join(".") || "(body)"}: ${i.message}`).join("; ");
+      return fail("invalid_answer", msg, 400);
+    }
+    const body = parsed.data;
+
+    const db = await getDb();
+    const { sessionId } = await params;
+    const row = await getShellSession(db, sessionId);
+    if (!row) return fail("NOT_FOUND", "Session not found", 404);
+    if (!(await assertCanReadLearner(db, auth.actor, row.learnerId))) {
+      return fail("FORBIDDEN", "No access to this learner", 403);
+    }
+    const shellData = shellOf(row);
+    if (!shellData) return fail("not_a_lesson_shell_session", "Not a lesson-shell session", 409);
+    if (shellData.state.completedAt) {
+      return ok(duplicateAnswerResponse(shellData));
+    }
+
+    const { lesson, state: prior } = shellData;
+    const step = lesson.steps.find((st) => st.id === body.stepId);
+    if (!step) return fail("unknown_step", `Unknown step: ${body.stepId}`, 404);
+    if (lesson.steps[prior.stepIndex]?.id !== step.id) {
+      // Stale client cursor: replay the stored outcome if this step was
+      // already answered (offline retry), otherwise reject the skip.
+      if (prior.applied[step.id]) return ok(duplicateAnswerResponse(shellData));
+      return fail(
+        "step_out_of_order",
+        `Expected step ${lesson.steps[prior.stepIndex]?.id ?? "(none)"}, got ${step.id}`,
+        409,
+      );
+    }
+
+    const mode = row.mode === "homework" ? "homework" : "lesson";
+    const shellDef = getTutorShell(mode === "homework" ? "homework" : row.tutorSlug)!;
+    const outcome = scoreAnswer({
+      step,
+      shell: shellDef,
+      answer: body.response as never,
+      priorAttempts: prior.attempts,
+      hintsUsed: Math.max(prior.hintLevel, body.hintsUsed),
+    });
+
+    const applied = applyAnswer({
+      state: prior,
+      lesson,
+      step,
+      clientEventId: body.clientEventId,
+      now: new Date(),
+      outcome,
+      response: body.response,
+      hintsUsedThisStep: Math.max(prior.hintLevel, body.hintsUsed),
+      skillCode: lesson.skillCode,
+    });
+    if (applied.duplicate) return ok(duplicateAnswerResponse(shellData));
+
+    // Adaptive continuation after the answer lands.
+    let replacementSteps: Step[] | null = null;
+    let nextLesson = lesson;
+    if (!applied.completedLesson && outcome.advance) {
+      replacementSteps = continueLesson(lesson, applied.state);
+      if (replacementSteps) {
+        nextLesson = { ...lesson, steps: [...lesson.steps.slice(0, applied.state.stepIndex), ...replacementSteps] };
+        // stepIndex points at the first replacement step.
+      }
+    }
+
+    await saveShell(db, sessionId, { ...shellData, lesson: nextLesson, state: applied.state }, { status: "in_progress" });
+
+    await logShellEvent(db, {
+      sessionId,
+      tenantId: row.tenantId,
+      learnerId: row.learnerId,
+      tutorSlug: row.tutorSlug,
+      eventType: "response_submitted",
+      stepId: step.id,
+      clientEventId: body.clientEventId,
+      payload: { result: outcome.result, inputMode: body.inputMode, hintsUsed: body.hintsUsed, clientMs: body.clientMs ?? null },
+    });
+    await logShellEvent(db, {
+      sessionId,
+      tenantId: row.tenantId,
+      learnerId: row.learnerId,
+      tutorSlug: row.tutorSlug,
+      eventType:
+        outcome.result === "correct"
+          ? "answer_correct"
+          : outcome.result === "support"
+            ? "scaffold_applied"
+            : outcome.result === "incorrect"
+              ? "answer_incorrect"
+              : "response_submitted",
+      stepId: step.id,
+      clientEventId: `${body.clientEventId}:verdict`,
+      payload: { masteryDelta: outcome.masteryDelta, starsDelta: outcome.starsDelta },
+    });
+    if (replacementSteps) {
+      await logShellEvent(db, {
+        sessionId,
+        tenantId: row.tenantId,
+        learnerId: row.learnerId,
+        tutorSlug: row.tutorSlug,
+        eventType: "difficulty_adjusted",
+        stepId: step.id,
+        clientEventId: `${body.clientEventId}:adjust`,
+        payload: { droppedChallengeSteps: true },
+      });
+    }
+
+    // Weekly-pool snapshot for metered (Free) plans; null on unlimited plans.
+    let usageSnapshot: { remainingSeconds: number | null; exhausted: boolean } | null = null;
+    try {
+      usageSnapshot = await usageSnapshotFor(db, row.tenantId, row.learnerId, new Date());
+    } catch {
+      /* metering must never block the learner */
+    }
+
+    return ok({
+      result: outcome.result,
+      feedback: outcome.feedback,
+      revealHint: outcome.revealHint,
+      revealAnotherWay: outcome.revealAnotherWay,
+      masteryDelta: outcome.masteryDelta,
+      starsDelta: outcome.starsDelta,
+      masteryEst: applied.state.masteryEst,
+      stars: applied.state.stars,
+      advance: outcome.advance,
+      nextStepIndex: applied.nextStepIndex,
+      replacementSteps,
+      completed: applied.completedLesson,
+      usage: usageSnapshot,
+    });
+  });
+}

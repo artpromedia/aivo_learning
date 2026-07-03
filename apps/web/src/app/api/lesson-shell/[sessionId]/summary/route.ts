@@ -1,0 +1,33 @@
+/**
+ * GET /api/lesson-shell/:sessionId/summary — the one-payload session summary
+ * (adult surfaces). Gated on progress:read — parent / caregiver / teacher /
+ * therapist / admin roles hold it — plus the shared learner-access scope
+ * guard, so an adult only reads summaries for learners in their care.
+ */
+import { authorize, ok, fail, guard } from "@/server/core/http";
+import { getDb } from "@/server/db/client";
+import { assertCanReadLearner } from "@/server/core/scope";
+import * as s from "@/server/db/schema";
+import { eq } from "drizzle-orm";
+import { NextResponse } from "next/server";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function GET(_req: Request, { params }: { params: Promise<{ sessionId: string }> }) {
+  return guard(async () => {
+    const auth = await authorize("progress:read");
+    if (auth instanceof NextResponse) return auth;
+    const db = await getDb();
+    const { sessionId } = await params;
+    const [row] = await db
+      .select()
+      .from(s.webLessonShellSummaries)
+      .where(eq(s.webLessonShellSummaries.sessionId, sessionId));
+    if (!row) return fail("NOT_FOUND", "Summary not found", 404);
+    if (!(await assertCanReadLearner(db, auth.actor, row.learnerId))) {
+      return fail("FORBIDDEN", "No access to this learner", 403);
+    }
+    return ok({ sessionId, summary: row.summary, createdAt: row.createdAt });
+  });
+}
