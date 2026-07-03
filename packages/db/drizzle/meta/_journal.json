@@ -1023,6 +1023,13 @@
       "when": 1786151703000,
       "tag": "0147_trial_consent_and_start",
       "breakpoints": true
+    },
+    {
+      "idx": 144,
+      "version": "7",
+      "when": 1786151704000,
+      "tag": "0148_lesson_shell",
+      "breakpoints": true
     }
   ]
 }

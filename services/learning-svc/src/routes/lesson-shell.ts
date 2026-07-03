@@ -1,0 +1,1062 @@
+/**
+ * Adaptive Lesson Shell runtime — the structured-lesson replacement for the
+ * chat-only tutor stage (design handoff specs/01–05).
+ *
+ * Responsibilities:
+ *  - prepare: full gate chain (learner access → entitlement/usage → brain →
+ *    baseline → curriculum) returning EXPLICIT shell states — never a bare
+ *    chat prompt — then lesson selection + composition via @aivo/lesson-shell;
+ *  - answer: server-side scoring (hint ladder, solve-together, partial
+ *    credit), idempotent by (stepId, clientEventId), usage heartbeat, durable
+ *    event log, adaptive continuation;
+ *  - event: retry-safe support-tool logging (breaks pause the session clock);
+ *  - pause / resume / abandon: 7-day resumable partial sessions;
+ *  - complete: reuses the platform completion rollup (usage reconcile, brain
+ *    mastery fold, gradebook, BKT observations, engagement, co-view) and
+ *    persists the one-payload SessionSummary all adult dashboards render.
+ *
+ * The lesson script + shell state live in lesson_sessions.session_data under
+ * the `lessonShell` key, so all existing session reads/rollups keep working.
+ */
+import { FastifyInstance } from "fastify";
+import { and, desc, eq, inArray } from "drizzle-orm";
+import {
+  brainStates,
+  learners,
+  learnerProfiles,
+  lessonSessions,
+  lessonShellEvents,
+  lessonSessionSummaries,
+} from "@aivo/db";
+import {
+  answerRequestSchema,
+  applyAnswer,
+  buildSessionSummary,
+  composeLesson,
+  deriveAdaptationProfile,
+  detectHomeworkTutor,
+  endBreak,
+  getTutorShell,
+  initShellState,
+  isResumable,
+  listTutorShells,
+  nextStuckSupport,
+  pauseForExit,
+  recordHint,
+  resumeShell,
+  scoreAnswer,
+  selectLesson,
+  shellEventRequestSchema,
+  startBreak,
+  tickClock,
+  HOMEWORK_SHELL,
+  type Lesson,
+  type LessonShellState,
+  type PrepareLessonResponse,
+  type RenderProfile,
+  type Step,
+  type TutorAdaptationProfile,
+} from "@aivo/lesson-shell";
+import {
+  getSubjectsForTutor,
+  usageWeekKey,
+  TUTOR_KEY_TO_SKU,
+  type TutorKey,
+  ALL_TUTOR_KEYS,
+} from "@aivo/billing-entitlements";
+import {
+  resolveSessionAccess,
+  reserve as reserveUsage,
+  heartbeatUsageForLessonSession,
+  completeUsageForLessonSession,
+} from "@aivo/entitlement-runtime";
+import { requireLearnerAccess } from "../lib/tenant.js";
+import {
+  familySubjectKey,
+  foldSubjectMastery,
+  recordLessonEngagement,
+  writeSessionMasteryToBrainState,
+} from "../services/completion-rollup.js";
+import { emitMasterySignals, emitMasteryObservations, type MasteryMovement } from "../services/mastery-signal-emitter.js";
+import { writeMasteryToWebStore } from "../services/web-mastery-writer.js";
+import { canonicalSubjectKey } from "@aivo/scoring";
+import { getRealtimeBus, subjects as busSubjects } from "../realtime/bus.js";
+
+const IS_PROD = process.env.NODE_ENV === "production";
+const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
+
+interface ShellSessionData {
+  lessonShell: {
+    lesson: Lesson;
+    state: LessonShellState;
+    renderProfile: RenderProfile;
+    adaptation: TutorAdaptationProfile;
+    tutorSlug: TutorKey;
+    mode: "lesson" | "homework";
+    templateId: string;
+    lessonVersion: number;
+    composer: { name: string; version: string };
+    selectionRationale: string;
+  };
+  [key: string]: unknown;
+}
+
+function isTutorKey(value: string): value is TutorKey {
+  return (ALL_TUTOR_KEYS as readonly string[]).includes(value);
+}
+
+/**
+ * Adaptation profile: brain-svc's versioned model when reachable, the
+ * deterministic engine derivation otherwise. Both produce the same
+ * learner-safe shape; the provenance block records which one ran.
+ */
+async function fetchAdaptationProfile(args: {
+  learnerId: string;
+  tenantId: string;
+  tutorSlug: TutorKey;
+  brainRow: Record<string, unknown> | null;
+  baseline: { baselineAssessmentId: string | null; baselineCompletedAt: string | null; subjectThetas: Record<string, number> | null } | null;
+  gradeLevel: string | null;
+  log: { warn: (obj: unknown, msg: string) => void };
+}): Promise<TutorAdaptationProfile> {
+  const token = process.env.INTERNAL_SERVICE_TOKEN;
+  if (token) {
+    try {
+      const res = await fetch(
+        `${BRAIN_SVC_URL}/api/brain/${args.learnerId}/tutor-adaptation/${args.tutorSlug}`,
+        { headers: { "X-Service-Token": token }, signal: AbortSignal.timeout(3000) },
+      );
+      if (res.ok) {
+        const data = (await res.json()) as TutorAdaptationProfile;
+        if (data && data.renderProfile && data.difficultyBand) return data;
+      }
+    } catch (err) {
+      args.log.warn({ event: "lesson_shell.adaptation_degraded", err: String(err) }, "brain-svc adaptation unavailable; using deterministic fallback");
+    }
+  }
+  return deriveAdaptationProfile({
+    learnerTenantId: args.tenantId,
+    tutorSlug: args.tutorSlug,
+    brain: args.brainRow as never,
+    baseline: args.baseline,
+    gradeLevel: args.gradeLevel,
+  });
+}
+
+function publishShellCoview(learnerId: string, event: "created" | "updated" | "completed", snapshot: Record<string, unknown>): void {
+  void (async () => {
+    try {
+      const bus = await getRealtimeBus();
+      await bus.publish(busSubjects.sessionCoview(learnerId), {
+        type: `session.${event}`,
+        learnerId,
+        session: snapshot,
+        at: new Date().toISOString(),
+      });
+    } catch {
+      /* best-effort */
+    }
+  })();
+}
+
+async function logShellEvent(
+  db: any,
+  args: {
+    sessionId: string; tenantId: string; learnerId: string; tutorSlug: string;
+    eventType: string; stepId?: string | null; payload?: Record<string, unknown>; clientEventId?: string | null;
+  },
+): Promise<void> {
+  try {
+    await db
+      .insert(lessonShellEvents)
+      .values({
+        lessonSessionId: args.sessionId,
+        tenantId: args.tenantId,
+        learnerId: args.learnerId,
+        tutorSlug: args.tutorSlug,
+        eventType: args.eventType,
+        stepId: args.stepId ?? null,
+        payload: args.payload ?? {},
+        clientEventId: args.clientEventId ?? null,
+      })
+      .onConflictDoNothing();
+  } catch {
+    // The event log is observability, not correctness — never fail the learner.
+  }
+}
+
+function shellOf(row: { sessionData: unknown }): ShellSessionData["lessonShell"] | null {
+  const data = row.sessionData as ShellSessionData | null;
+  return data?.lessonShell ?? null;
+}
+
+async function saveShell(db: any, sessionId: string, row: { sessionData: unknown }, shell: ShellSessionData["lessonShell"], extra?: Record<string, unknown>): Promise<void> {
+  await db
+    .update(lessonSessions)
+    .set({
+      sessionData: { ...((row.sessionData as Record<string, unknown>) ?? {}), lessonShell: shell },
+      ...(extra ?? {}),
+    })
+    .where(eq(lessonSessions.id, sessionId));
+}
+
+/**
+ * Adaptive continuation v1: after two solve-together results, remaining
+ * unanswered challenge practice items are removed so a struggling learner
+ * lands on the check having practiced the core path. Deterministic, and the
+ * removal is logged as a difficulty_adjusted event by the caller.
+ */
+function continueLesson(lesson: Lesson, state: LessonShellState): Step[] | null {
+  const supports = state.outcomes.filter((o) => o.result === "support").length;
+  if (supports < 2) return null;
+  const remaining = lesson.steps.slice(state.stepIndex);
+  const trimmed = remaining.filter(
+    (s) => !(s.stage === "practice" && (s.brainWhy ?? "").toLowerCase().includes("challenge")),
+  );
+  return trimmed.length < remaining.length ? trimmed : null;
+}
+
+const LOOSE = { type: "object", additionalProperties: true } as const;
+
+export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
+  // ---- Tutor registry (backend-authoritative shell metadata) --------------
+  app.get("/api/learning/lesson-shell/tutors", {
+    schema: {
+      tags: ["LessonShell"],
+      operationId: "listLessonShellTutors",
+      summary: "List the 14 tutor shell definitions (+ homework mode)",
+      response: { 200: LOOSE },
+    },
+  }, async () => ({
+    tutors: listTutorShells(),
+    homework: HOMEWORK_SHELL,
+  }));
+
+  // ---- Homework intake (deterministic v1 subject detection) --------------
+  app.post("/api/learning/lesson-shell/homework/intake", {
+    schema: {
+      tags: ["LessonShell"],
+      operationId: "lessonShellHomeworkIntake",
+      summary: "Detect the homework subject and route to the subject tutor's shell in homework mode",
+      body: {
+        type: "object",
+        required: ["learnerId"],
+        additionalProperties: true,
+        properties: {
+          learnerId: { type: "string" },
+          subject: { type: "string" },
+          text: { type: "string" },
+        },
+      },
+      response: { 200: LOOSE },
+    },
+  }, async (request, reply) => {
+    const { learnerId, subject, text } = request.body as { learnerId: string; subject?: string; text?: string };
+    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    if (!access) return;
+    const detection = detectHomeworkTutor({ subject: subject ?? null, text: text ?? null });
+    const shell = getTutorShell(detection.tutorSlug)!;
+    await logShellEvent(db, {
+      sessionId: "00000000-0000-0000-0000-000000000000",
+      tenantId: access.tenantId,
+      learnerId,
+      tutorSlug: detection.tutorSlug,
+      eventType: "chat_message",
+      payload: { kind: "homework_intake", detectedSubject: detection.detectedSubject, confidence: detection.confidence },
+    }).catch(() => {});
+    return {
+      tutorSlug: detection.tutorSlug,
+      detectedSubject: detection.detectedSubject,
+      confidence: detection.confidence,
+      banner: `Found it: ${detection.detectedSubject} · matches ${shell.name}'s shelf`,
+    };
+  });
+
+  // ---- Prepare -------------------------------------------------------------
+  app.post("/api/learning/lesson-shell/prepare", {
+    schema: {
+      tags: ["LessonShell"],
+      operationId: "prepareLessonShellSession",
+      summary: "Prepare (or resume) a structured adaptive lesson for a tutor",
+      description:
+        "Runs the full gate chain — learner access, entitlement + weekly usage, learning brain, baseline, curriculum — and returns either a composed six-stage lesson script or an explicit setup state. Never returns a bare chat prompt.",
+      body: {
+        type: "object",
+        required: ["learnerId", "tutorSlug"],
+        additionalProperties: true,
+        properties: {
+          learnerId: { type: "string" },
+          tutorSlug: { type: "string" },
+          mode: { type: "string", enum: ["lesson", "homework"] },
+          resumeSessionId: { type: "string" },
+          startFresh: { type: "boolean" },
+        },
+      },
+      response: { 200: LOOSE, 403: LOOSE, 404: LOOSE },
+    },
+  }, async (request, reply) => {
+    const body = request.body as {
+      learnerId: string; tutorSlug: string; mode?: "lesson" | "homework";
+      resumeSessionId?: string; startFresh?: boolean;
+    };
+    const mode = body.mode === "homework" ? "homework" : "lesson";
+
+    if (!isTutorKey(body.tutorSlug)) {
+      return reply.code(404).send({ error: "Unknown tutor", tutorSlug: body.tutorSlug });
+    }
+    const tutorSlug = body.tutorSlug;
+    const shell = getTutorShell(tutorSlug)!;
+    const identity = mode === "homework"
+      ? { ...HOMEWORK_SHELL, name: shell.name, emoji: shell.emoji, subject: shell.subject, slug: shell.slug }
+      : shell;
+
+    const access = await requireLearnerAccess(request, reply, db, body.learnerId);
+    if (!access) return;
+    const tenantId = access.tenantId;
+    const learnerId = body.learnerId;
+    const tutorSku = TUTOR_KEY_TO_SKU[tutorSlug];
+
+    const state = (status: PrepareLessonResponse["status"], extra?: Partial<PrepareLessonResponse>): PrepareLessonResponse => ({
+      status,
+      tutor: {
+        slug: identity.slug, name: identity.name, emoji: identity.emoji, subject: identity.subject,
+        color: identity.color, tint: identity.tint, border: identity.border,
+        promise: identity.promise, shell: identity.shell,
+      },
+      ...extra,
+    });
+
+    // Learner row (also the learner_inactive / grade source).
+    const [learnerRow] = await db
+      .select({ id: learners.id, name: learners.name, gradeLevel: learners.gradeLevel, curriculumAlignment: learners.curriculumAlignment })
+      .from(learners)
+      .where(eq(learners.id, learnerId));
+    if (!learnerRow) return state("learner_inactive");
+
+    // Entitlement + weekly usage (server-side; same policy as the legacy path).
+    const callerRole = (request as any).auth?.role;
+    const allowUngated = String(process.env.AIVO_ALLOW_UNGATED_TUTORS ?? "").toLowerCase() === "true";
+    let sessionAccess: Awaited<ReturnType<typeof resolveSessionAccess>>["access"] | null = null;
+    if (callerRole !== "service" && !allowUngated) {
+      const subjectId = getSubjectsForTutor(tutorSlug)[0] ?? null;
+      if (subjectId) {
+        const { access: a } = await resolveSessionAccess(db, {
+          learnerId, tenantId, tutorKey: tutorSlug, subjectId, requestedAt: new Date(),
+        });
+        sessionAccess = a;
+        if (!a.allowed) {
+          const status = a.denialReason === "quota_exhausted" ? "weekly_limit_reached" : "subscription_needed";
+          return state(status, {
+            stateContext: {
+              reason: a.denialReason,
+              planId: a.planId,
+              remainingSeconds: a.remainingSeconds ?? null,
+              resetsAt: a.resetsAt ?? null,
+              recommendedPlanId: a.recommendedPlanId ?? null,
+              upgradeAction: a.upgradeAction ?? null,
+            },
+          });
+        }
+      }
+    }
+
+    // Resume path: an in-flight shell session for this tutor within 7 days.
+    const candidates = await db
+      .select()
+      .from(lessonSessions)
+      .where(and(
+        eq(lessonSessions.learnerId, learnerId),
+        eq(lessonSessions.tutorSku, tutorSku),
+        inArray(lessonSessions.status, ["CONTENT_READY", "IN_PROGRESS"]),
+      ))
+      .orderBy(desc(lessonSessions.startedAt))
+      .limit(5);
+    const now = new Date();
+    const resumable = candidates.find((row: any) => {
+      const s = shellOf(row);
+      return s && s.mode === mode && isResumable(s.state, s.lesson, now);
+    });
+
+    if (body.resumeSessionId) {
+      const row = candidates.find((r: any) => r.id === body.resumeSessionId) ?? resumable;
+      if (row) {
+        const s = shellOf(row)!;
+        const resumed = { ...s, state: resumeShell(s.state, now) };
+        await saveShell(db, row.id, row, resumed, { status: "IN_PROGRESS" });
+        await logShellEvent(db, {
+          sessionId: row.id, tenantId, learnerId, tutorSlug,
+          eventType: "lesson_resumed", payload: { stepIndex: resumed.state.stepIndex },
+        });
+        return state("ready", {
+          sessionId: row.id,
+          lesson: resumed.lesson,
+          stepIndex: resumed.state.stepIndex,
+          renderProfile: resumed.renderProfile,
+          shellState: pickShellState(resumed.state),
+        });
+      }
+      // Fall through to fresh prepare when the resume target evaporated.
+    } else if (resumable && !body.startFresh) {
+      const s = shellOf(resumable)!;
+      return state("resume", {
+        resume: {
+          sessionId: resumable.id,
+          stepIndex: s.state.stepIndex,
+          lessonTitle: s.lesson.title,
+          savedAt: s.state.pausedAt ?? s.state.clockAt,
+        },
+      });
+    } else if (resumable && body.startFresh) {
+      await db
+        .update(lessonSessions)
+        .set({ status: "ABANDONED" })
+        .where(eq(lessonSessions.id, resumable.id));
+      await logShellEvent(db, {
+        sessionId: resumable.id, tenantId, learnerId, tutorSlug,
+        eventType: "lesson_abandoned", payload: { reason: "start_fresh" },
+      });
+    }
+
+    // Learning brain: read the durable row directly (absent ≠ svc-down).
+    const [brainRow] = await db
+      .select()
+      .from(brainStates)
+      .where(eq(brainStates.learnerId, learnerId))
+      .orderBy(desc(brainStates.version))
+      .limit(1);
+    if (!brainRow) {
+      return state("missing_brain", { stateContext: { reason: "no_brain_state" } });
+    }
+    if (brainRow.approvalStatus && brainRow.approvalStatus !== "approved" && brainRow.approvalStatus !== "amended") {
+      return state("missing_brain", { stateContext: { reason: "pending_parent_approval" } });
+    }
+
+    // Baseline (skippable for homework mode — the assignment anchors level).
+    const [profileRow] = await db
+      .select({
+        baselineCompletedAt: learnerProfiles.baselineCompletedAt,
+        subjectThetas: learnerProfiles.subjectThetas,
+      })
+      .from(learnerProfiles)
+      .where(eq(learnerProfiles.learnerId, learnerId));
+    if (mode === "lesson" && !profileRow?.baselineCompletedAt) {
+      return state("baseline_required", { stateContext: { subject: identity.subject } });
+    }
+
+    // Curriculum: a resolvable grade context is the minimum unit of alignment.
+    const alignment = (brainRow.curriculumAlignment ?? learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>;
+    const gradeLevel =
+      (typeof alignment.grade_band === "string" && alignment.grade_band) ||
+      (learnerRow.gradeLevel ?? null);
+    if (!gradeLevel) {
+      return state("empty_curriculum", { stateContext: { reason: "grade_unresolvable" } });
+    }
+
+    // Adaptation profile (brain-svc model → deterministic fallback).
+    const adaptation = await fetchAdaptationProfile({
+      learnerId, tenantId, tutorSlug,
+      brainRow: normalizeRow(brainRow),
+      baseline: profileRow
+        ? {
+            baselineAssessmentId: null,
+            baselineCompletedAt: profileRow.baselineCompletedAt ? new Date(profileRow.baselineCompletedAt).toISOString() : null,
+            subjectThetas: (profileRow.subjectThetas as Record<string, number> | null) ?? null,
+          }
+        : null,
+      gradeLevel,
+      log: request.log,
+    });
+
+    // Selection + composition (deterministic; failure = tutor_unavailable, never a chat fallback).
+    let composed;
+    let selection;
+    try {
+      const recent = await db
+        .select({ sessionData: lessonSessions.sessionData })
+        .from(lessonSessions)
+        .where(and(
+          eq(lessonSessions.learnerId, learnerId),
+          eq(lessonSessions.tutorSku, tutorSku),
+          eq(lessonSessions.status, "COMPLETED"),
+        ))
+        .orderBy(desc(lessonSessions.completedAt))
+        .limit(3);
+      const recentTemplateIds = recent
+        .map((r: any) => shellOf(r)?.templateId)
+        .filter((id: unknown): id is string => typeof id === "string");
+      selection = selectLesson({ tutorSlug, adaptation, mode, recentTemplateIds });
+      if (!selection) {
+        return state("empty_curriculum", { stateContext: { reason: "no_lesson_available", subject: identity.subject } });
+      }
+      composed = composeLesson({
+        template: selection.template,
+        adaptation,
+        mode,
+        learnerRationale: selection.context.learnerRationale,
+      });
+    } catch (err) {
+      request.log.error({ event: "lesson_shell.compose_failed", learnerId, tutorSlug, err: String(err) }, "lesson composition failed");
+      return state("tutor_unavailable", { stateContext: { reason: "composition_failed" } });
+    }
+
+    const masteryStart = adaptation.masteryBySkill[Object.keys(adaptation.masteryBySkill)[0] ?? ""] ?? 50;
+    const shellState = initShellState({ now, mode, masteryStart });
+
+    const sessionData: ShellSessionData = {
+      lessonShell: {
+        lesson: composed.lesson,
+        state: shellState,
+        renderProfile: adaptation.renderProfile,
+        adaptation,
+        tutorSlug,
+        mode,
+        templateId: composed.templateId,
+        lessonVersion: composed.lessonVersion,
+        composer: composed.composer,
+        selectionRationale: selection.context.rationale,
+      },
+    };
+
+    const [session] = await db
+      .insert(lessonSessions)
+      .values({
+        tenantId,
+        learnerId,
+        tutorSku,
+        subject: identity.subject,
+        status: "IN_PROGRESS",
+        contentType: mode === "homework" ? "HOMEWORK" : "LESSON",
+        functioningLevel: (normalizeRow(brainRow) as any).functioning_level_profile?.level ?? null,
+        brainContextSnapshot: { adaptationProvenance: adaptation.provenance, difficultyBand: adaptation.difficultyBand },
+        sessionData,
+        masteryBefore: { [selection.context.skillCode]: shellState.masteryStart },
+      })
+      .returning();
+
+    await logShellEvent(db, {
+      sessionId: session.id, tenantId, learnerId, tutorSlug,
+      eventType: "lesson_started",
+      payload: {
+        mode, templateId: composed.templateId, skillCode: selection.context.skillCode,
+        difficultyBand: adaptation.difficultyBand, composer: composed.composer,
+      },
+    });
+    publishShellCoview(learnerId, "created", {
+      id: session.id, status: session.status, subject: session.subject, tutorSku, startedAt: session.startedAt,
+      lessonTitle: composed.lesson.title,
+    });
+
+    // Metered (Free) plans: open the weekly-pool reservation now.
+    let usage: PrepareLessonResponse["usage"] = null;
+    if (sessionAccess?.allowed && sessionAccess.usageLimited) {
+      try {
+        const subjectId = getSubjectsForTutor(tutorSlug)[0]!;
+        const reservation = await reserveUsage(db, {
+          learnerId, tenantId,
+          planId: sessionAccess.planId,
+          planVersion: sessionAccess.planVersion,
+          subjectId: subjectId as any,
+          tutorKey: tutorSlug,
+          week: usageWeekKey(new Date()),
+          requestedSeconds: 15 * 60,
+          sourcePlatform: "learner_app",
+          lessonSessionId: session.id,
+        });
+        usage = {
+          usageLimited: true,
+          remainingSeconds: sessionAccess.remainingSeconds ?? null,
+          weeklyLimitSeconds: sessionAccess.weeklyLimitSeconds ?? null,
+          resetsAt: sessionAccess.resetsAt ?? null,
+        };
+        void reservation;
+      } catch (err) {
+        request.log.warn({ event: "lesson_shell.reserve_failed", err: String(err) }, "usage reservation failed (session continues unmetered this once)");
+      }
+    }
+
+    return state("ready", {
+      sessionId: session.id,
+      lesson: composed.lesson,
+      stepIndex: 0,
+      renderProfile: adaptation.renderProfile,
+      shellState: pickShellState(shellState),
+      usage,
+    });
+  });
+
+  // ---- Answer ---------------------------------------------------------------
+  app.post("/api/learning/lesson-shell/:sessionId/answer", {
+    schema: {
+      tags: ["LessonShell"],
+      operationId: "answerLessonShellStep",
+      summary: "Submit a step response; scored server-side with the hint ladder",
+      body: LOOSE,
+      response: { 200: LOOSE, 404: LOOSE, 409: LOOSE },
+    },
+  }, async (request, reply) => {
+    const { sessionId } = request.params as { sessionId: string };
+    const parsed = answerRequestSchema.safeParse(request.body);
+    if (!parsed.success) {
+      return reply.code(400).send({ error: "invalid_answer", issues: parsed.error.issues });
+    }
+    const body = parsed.data;
+
+    const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+    if (!row) return reply.code(404).send({ error: "Session not found" });
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    if (!access) return;
+
+    const shellData = shellOf(row);
+    if (!shellData) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
+    if (shellData.state.completedAt) {
+      return reply.code(200).send(duplicateAnswerResponse(shellData));
+    }
+
+    const { lesson, state: prior } = shellData;
+    const step = lesson.steps.find((s) => s.id === body.stepId);
+    if (!step) return reply.code(404).send({ error: "unknown_step", stepId: body.stepId });
+    if (lesson.steps[prior.stepIndex]?.id !== step.id) {
+      // Stale client cursor: replay the stored outcome if this step was
+      // already answered (offline retry), otherwise reject the skip.
+      if (prior.applied[step.id]) return reply.code(200).send(duplicateAnswerResponse(shellData));
+      return reply.code(409).send({ error: "step_out_of_order", expectedStepId: lesson.steps[prior.stepIndex]?.id ?? null });
+    }
+
+    const shellDef = getTutorShell(shellData.mode === "homework" ? "homework" : shellData.tutorSlug)!;
+    const outcome = scoreAnswer({
+      step,
+      shell: shellDef,
+      answer: body.response as never,
+      priorAttempts: prior.attempts,
+      hintsUsed: Math.max(prior.hintLevel, body.hintsUsed),
+    });
+
+    const applied = applyAnswer({
+      state: prior,
+      lesson,
+      step,
+      clientEventId: body.clientEventId,
+      now: new Date(),
+      outcome,
+      response: body.response,
+      hintsUsedThisStep: Math.max(prior.hintLevel, body.hintsUsed),
+      skillCode: lesson.skillCode,
+    });
+    if (applied.duplicate) return duplicateAnswerResponse(shellData);
+
+    // Adaptive continuation after the answer lands.
+    let replacementSteps: Step[] | null = null;
+    let nextLesson = lesson;
+    if (!applied.completedLesson && outcome.advance) {
+      replacementSteps = continueLesson(lesson, applied.state);
+      if (replacementSteps) {
+        nextLesson = { ...lesson, steps: [...lesson.steps.slice(0, applied.state.stepIndex), ...replacementSteps] };
+        // stepIndex points at the first replacement step.
+      }
+    }
+
+    const updatedShell = { ...shellData, lesson: nextLesson, state: applied.state };
+    await saveShell(db, sessionId, row, updatedShell, { status: "IN_PROGRESS" });
+
+    await logShellEvent(db, {
+      sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,
+      eventType: "response_submitted", stepId: step.id, clientEventId: body.clientEventId,
+      payload: { result: outcome.result, inputMode: body.inputMode, hintsUsed: body.hintsUsed, clientMs: body.clientMs ?? null },
+    });
+    await logShellEvent(db, {
+      sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,
+      eventType: outcome.result === "correct" ? "answer_correct" : outcome.result === "support" ? "scaffold_applied" : outcome.result === "incorrect" ? "answer_incorrect" : "response_submitted",
+      stepId: step.id, clientEventId: `${body.clientEventId}:verdict`,
+      payload: { masteryDelta: outcome.masteryDelta, starsDelta: outcome.starsDelta },
+    });
+    if (replacementSteps) {
+      await logShellEvent(db, {
+        sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,
+        eventType: "difficulty_adjusted", stepId: step.id, clientEventId: `${body.clientEventId}:adjust`,
+        payload: { droppedChallengeSteps: true },
+      });
+    }
+
+    // Weekly-pool heartbeat for metered sessions (no-op on unlimited plans).
+    let usageSnapshot: { remainingSeconds: number | null; exhausted: boolean } | null = null;
+    try {
+      const hb = await heartbeatUsageForLessonSession(db, { lessonSessionId: sessionId, expectedLearnerId: row.learnerId });
+      if (hb) usageSnapshot = { remainingSeconds: (hb as any).remainingSeconds ?? null, exhausted: Boolean((hb as any).exhausted) };
+    } catch {
+      /* metering must never block the learner */
+    }
+
+    publishShellCoview(row.learnerId, "updated", {
+      id: sessionId, status: "IN_PROGRESS", subject: row.subject, tutorSku: row.tutorSku,
+      stepIndex: applied.state.stepIndex, stars: applied.state.stars, masteryEst: applied.state.masteryEst,
+    });
+
+    return {
+      result: outcome.result,
+      feedback: outcome.feedback,
+      revealHint: outcome.revealHint,
+      revealAnotherWay: outcome.revealAnotherWay,
+      masteryDelta: outcome.masteryDelta,
+      starsDelta: outcome.starsDelta,
+      masteryEst: applied.state.masteryEst,
+      stars: applied.state.stars,
+      advance: outcome.advance,
+      nextStepIndex: applied.nextStepIndex,
+      replacementSteps,
+      completed: applied.completedLesson,
+      usage: usageSnapshot,
+    };
+  });
+
+  // ---- Support events -------------------------------------------------------
+  app.post("/api/learning/lesson-shell/:sessionId/event", {
+    schema: {
+      tags: ["LessonShell"],
+      operationId: "recordLessonShellEvent",
+      summary: "Record a support-tool event (hint, break, read-aloud, chat, voice fallback)",
+      body: LOOSE,
+      response: { 200: LOOSE, 404: LOOSE },
+    },
+  }, async (request, reply) => {
+    const { sessionId } = request.params as { sessionId: string };
+    const parsed = shellEventRequestSchema.safeParse(request.body);
+    if (!parsed.success) return reply.code(400).send({ error: "invalid_event", issues: parsed.error.issues });
+    const body = parsed.data;
+
+    const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+    if (!row) return reply.code(404).send({ error: "Session not found" });
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    if (!access) return;
+    const shellData = shellOf(row);
+    if (!shellData) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
+
+    const now = new Date();
+    let state = shellData.state;
+    let supportText: string | null = null;
+    let supportKind: string | null = null;
+
+    switch (body.eventType) {
+      case "break_started":
+        state = startBreak(state, now);
+        break;
+      case "break_ended":
+        state = endBreak(state, now);
+        break;
+      case "hint_requested": {
+        const step = shellData.lesson.steps[state.stepIndex];
+        if (step) {
+          const support = nextStuckSupport(step, state.hintLevel);
+          supportText = support.text;
+          supportKind = support.kind;
+          if (support.nextHintLevel > state.hintLevel) state = recordHint(state, now, support.nextHintLevel);
+          else state = tickClock(state, now);
+        }
+        break;
+      }
+      case "read_aloud_requested":
+      case "explain_again_requested":
+      case "another_way_requested":
+      case "voice_fallback_used":
+      case "chat_message":
+        state = tickClock(state, now);
+        break;
+      default:
+        state = tickClock(state, now);
+    }
+
+    await saveShell(db, sessionId, row, { ...shellData, state });
+    await logShellEvent(db, {
+      sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,
+      eventType: body.eventType, stepId: body.stepId ?? null, clientEventId: body.clientEventId,
+      payload: body.payload,
+    });
+
+    return {
+      accepted: true,
+      support: supportText ? { kind: supportKind, text: supportText } : null,
+      shellState: pickShellState(state),
+    };
+  });
+
+  // ---- Pause / resume / abandon ---------------------------------------------
+  app.post("/api/learning/lesson-shell/:sessionId/pause", { schema: { tags: ["LessonShell"], operationId: "pauseLessonShellSession", summary: "Save a resumable partial session (7-day window)", response: { 200: LOOSE, 404: LOOSE } } }, async (request, reply) => {
+    const { sessionId } = request.params as { sessionId: string };
+    const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+    if (!row) return reply.code(404).send({ error: "Session not found" });
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    if (!access) return;
+    const shellData = shellOf(row);
+    if (!shellData) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
+    const state = pauseForExit(shellData.state, new Date());
+    await saveShell(db, sessionId, row, { ...shellData, state });
+    await logShellEvent(db, {
+      sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,
+      eventType: "lesson_paused", payload: { stepIndex: state.stepIndex },
+    });
+    return { accepted: true, resumableUntil: new Date(Date.parse(state.startedAt) + 7 * 24 * 60 * 60 * 1000).toISOString() };
+  });
+
+  app.post("/api/learning/lesson-shell/:sessionId/abandon", { schema: { tags: ["LessonShell"], operationId: "abandonLessonShellSession", summary: "Archive a partial session", response: { 200: LOOSE, 404: LOOSE } } }, async (request, reply) => {
+    const { sessionId } = request.params as { sessionId: string };
+    const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+    if (!row) return reply.code(404).send({ error: "Session not found" });
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    if (!access) return;
+    await db.update(lessonSessions).set({ status: "ABANDONED" }).where(eq(lessonSessions.id, sessionId));
+    const shellData = shellOf(row);
+    await logShellEvent(db, {
+      sessionId, tenantId: access.tenantId, learnerId: row.learnerId,
+      tutorSlug: shellData?.tutorSlug ?? "unknown",
+      eventType: "lesson_abandoned", payload: {},
+    });
+    return { accepted: true };
+  });
+
+  // ---- Complete ---------------------------------------------------------------
+  app.post("/api/learning/lesson-shell/:sessionId/complete", {
+    schema: {
+      tags: ["LessonShell"],
+      operationId: "completeLessonShellSession",
+      summary: "Close the lesson: reconcile usage, roll mastery into brain/gradebook/BKT, persist the session summary",
+      body: LOOSE,
+      response: { 200: LOOSE, 404: LOOSE },
+    },
+  }, async (request, reply) => {
+    const { sessionId } = request.params as { sessionId: string };
+    const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+    if (!row) return reply.code(404).send({ error: "Session not found" });
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    if (!access) return;
+    const shellData = shellOf(row);
+    if (!shellData) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
+
+    const alreadyCompleted = row.status === "COMPLETED";
+    const now = new Date();
+    const state = tickClock(shellData.state.completedAt ? shellData.state : { ...shellData.state, completedAt: now.toISOString() }, now);
+
+    const [learnerRow] = await db
+      .select({ name: learners.name })
+      .from(learners)
+      .where(eq(learners.id, row.learnerId));
+
+    const shellDef = getTutorShell(shellData.mode === "homework" ? "homework" : shellData.tutorSlug)!;
+    const identityShell = shellData.mode === "homework"
+      ? { ...shellDef, name: getTutorShell(shellData.tutorSlug)!.name, slug: shellData.tutorSlug }
+      : shellDef;
+    const summary = buildSessionSummary({
+      learnerId: row.learnerId,
+      learnerName: learnerRow?.name ?? "Learner",
+      shell: identityShell as never,
+      lesson: shellData.lesson,
+      state,
+      renderProfile: shellData.renderProfile,
+      now,
+      completed: true,
+    });
+
+    const durationSeconds = Math.max(60, Math.round(state.activeMs / 1000));
+
+    if (!alreadyCompleted) {
+      // 1. usage ledger reconcile (Free weekly pool).
+      try {
+        await completeUsageForLessonSession(db, {
+          lessonSessionId: sessionId,
+          finalActiveSeconds: durationSeconds,
+          expectedLearnerId: row.learnerId,
+        });
+      } catch (err) {
+        request.log.warn({ event: "lesson_shell.usage_complete_failed", err: String(err) }, "usage reconcile failed (sweeper will catch up)");
+      }
+
+      // 2. session row: COMPLETED + evidence snapshot.
+      await db
+        .update(lessonSessions)
+        .set({
+          status: "COMPLETED",
+          completedAt: now,
+          durationSeconds,
+          masteryAfter: { [shellData.lesson.skillCode]: state.masteryEst },
+          xpEarned: state.stars * 10,
+          sessionData: { ...(row.sessionData as Record<string, unknown>), lessonShell: { ...shellData, state } },
+        })
+        .where(eq(lessonSessions.id, sessionId));
+
+      // 3. mastery evidence: per-skill correctness from the shell outcomes.
+      const graded = state.outcomes.filter((o) => o.result === "correct" || o.result === "incorrect" || o.result === "support");
+      const correct = state.outcomes.filter((o) => o.result === "correct").length;
+      const familyKey = familySubjectKey(row.subject);
+      let subjectAfter: number | null = null;
+      if (graded.length > 0) {
+        try {
+          const fold = await writeSessionMasteryToBrainState(db, request.log, {
+            learnerId: row.learnerId,
+            subject: row.subject,
+            topic: shellData.lesson.title,
+            correctness: { correct, attempted: graded.length, ratio: correct / graded.length, source: "lesson_shell" as any },
+          });
+          subjectAfter = fold?.subjectAfter ?? null;
+        } catch (err) {
+          request.log.warn({ event: "lesson_shell.brain_fold_failed", err: String(err) }, "brain mastery fold failed (non-fatal)");
+        }
+      }
+      const masteryUpdates: Record<string, number> = {
+        [familyKey]: subjectAfter ?? foldSubjectMastery(state.masteryStart / 100, graded.length ? correct / graded.length : 0.5),
+      };
+
+      // 4. gradebook + web mastery store + recommendation/BKT signals.
+      const movements: MasteryMovement[] = Object.entries(masteryUpdates).map(([skill, after]) => ({
+        skillId: skill,
+        subjectId: row.subject,
+        before: state.masteryStart / 100,
+        after: after as number,
+      }));
+      try {
+        await writeMasteryToWebStore(db, request.log, { tenantId: row.tenantId, learnerId: row.learnerId, updates: masteryUpdates });
+      } catch (err) {
+        request.log.warn({ event: "lesson_shell.web_mastery_failed", err: String(err) }, "web mastery write failed (non-fatal)");
+      }
+      const subjectKey = canonicalSubjectKey(row.subject) ?? undefined;
+      void emitMasterySignals({
+        tenantId: row.tenantId,
+        learnerId: row.learnerId,
+        movements: movements.map((m) => ({ ...m, subjectKey })),
+        currentProfile: {},
+      }).catch(() => {});
+      void emitMasteryObservations({
+        tenantId: row.tenantId,
+        learnerId: row.learnerId,
+        sessionId,
+        movements: movements.map((m) => ({ ...m, subjectKey })),
+      }).catch(() => {});
+
+      // 5. engagement (streaks, milestones, badges).
+      try {
+        await recordLessonEngagement(db, request.log, { learnerId: row.learnerId, subject: row.subject, sessionId });
+      } catch (err) {
+        request.log.warn({ event: "lesson_shell.engagement_failed", err: String(err) }, "engagement rollup failed (non-fatal)");
+      }
+
+      // 6. one-payload session summary for every adult dashboard.
+      await db
+        .insert(lessonSessionSummaries)
+        .values({
+          lessonSessionId: sessionId,
+          tenantId: row.tenantId,
+          learnerId: row.learnerId,
+          tutorSlug: shellData.tutorSlug,
+          subject: row.subject,
+          skillCode: shellData.lesson.skillCode,
+          completed: true,
+          summary,
+        })
+        .onConflictDoNothing();
+
+      await logShellEvent(db, {
+        sessionId, tenantId: row.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,
+        eventType: "lesson_completed",
+        payload: { stars: state.stars, hintsUsed: state.hintsUsed, breaks: state.breaks, masteryFrom: summary.masteryFrom, masteryTo: summary.masteryTo },
+      });
+      publishShellCoview(row.learnerId, "completed", {
+        id: sessionId, status: "COMPLETED", subject: row.subject, tutorSku: row.tutorSku,
+        lessonTitle: shellData.lesson.title, completedAt: now.toISOString(),
+      });
+    }
+
+    return { sessionId, status: "COMPLETED", summary };
+  });
+
+  // ---- Reads ---------------------------------------------------------------
+  app.get("/api/learning/lesson-shell/:sessionId", {
+    schema: { tags: ["LessonShell"], operationId: "getLessonShellSession", summary: "Fetch a lesson-shell session (script + durable state)", response: { 200: LOOSE, 404: LOOSE } },
+  }, async (request, reply) => {
+    const { sessionId } = request.params as { sessionId: string };
+    const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+    if (!row) return reply.code(404).send({ error: "Session not found" });
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    if (!access) return;
+    const shellData = shellOf(row);
+    if (!shellData) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
+    return {
+      sessionId: row.id,
+      status: row.status,
+      tutorSlug: shellData.tutorSlug,
+      mode: shellData.mode,
+      lesson: shellData.lesson,
+      renderProfile: shellData.renderProfile,
+      stepIndex: shellData.state.stepIndex,
+      shellState: pickShellState(shellData.state),
+      startedAt: row.startedAt?.toISOString?.() ?? null,
+      completedAt: row.completedAt?.toISOString?.() ?? null,
+    };
+  });
+
+  app.get("/api/learning/lesson-shell/:sessionId/summary", {
+    schema: { tags: ["LessonShell"], operationId: "getLessonShellSummary", summary: "Fetch the one-payload session summary (adult surfaces)", response: { 200: LOOSE, 404: LOOSE } },
+  }, async (request, reply) => {
+    const { sessionId } = request.params as { sessionId: string };
+    const [row] = await db
+      .select()
+      .from(lessonSessionSummaries)
+      .where(eq(lessonSessionSummaries.lessonSessionId, sessionId));
+    if (!row) return reply.code(404).send({ error: "Summary not found" });
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    if (!access) return;
+    return { sessionId, summary: row.summary, createdAt: row.createdAt };
+  });
+
+  app.get("/api/learning/lesson-shell/summaries/:learnerId", {
+    schema: { tags: ["LessonShell"], operationId: "listLessonShellSummaries", summary: "List recent session summaries for a learner (dashboards)", response: { 200: LOOSE } },
+  }, async (request, reply) => {
+    const { learnerId } = request.params as { learnerId: string };
+    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    if (!access) return;
+    const rows = await db
+      .select()
+      .from(lessonSessionSummaries)
+      .where(eq(lessonSessionSummaries.learnerId, learnerId))
+      .orderBy(desc(lessonSessionSummaries.createdAt))
+      .limit(20);
+    return rows.map((r: any) => ({ sessionId: r.lessonSessionId, tutorSlug: r.tutorSlug, subject: r.subject, summary: r.summary, createdAt: r.createdAt }));
+  });
+}
+
+function pickShellState(state: LessonShellState) {
+  return {
+    stars: state.stars,
+    masteryEst: state.masteryEst,
+    masteryStart: state.masteryStart,
+    hintsUsed: state.hintsUsed,
+    breaks: state.breaks,
+    mode: state.mode,
+  };
+}
+
+function duplicateAnswerResponse(shellData: ShellSessionData["lessonShell"]) {
+  const state = shellData.state;
+  const last = state.outcomes[state.outcomes.length - 1];
+  return {
+    result: last?.result ?? "accepted",
+    feedback: "Already saved — nice work!",
+    revealHint: null,
+    revealAnotherWay: null,
+    masteryDelta: last?.masteryDelta ?? 0,
+    starsDelta: 0,
+    masteryEst: state.masteryEst,
+    stars: state.stars,
+    advance: true,
+    nextStepIndex: state.completedAt ? null : state.stepIndex,
+    replacementSteps: null,
+    completed: Boolean(state.completedAt),
+    usage: null,
+  };
+}
+
+function normalizeRow(row: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(row)) {
+    out[k.replace(/[A-Z]/g, (m) => `_${m.toLowerCase()}`)] = v;
+  }
+  return out;
+}
+
+void IS_PROD;

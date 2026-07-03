@@ -1,0 +1,170 @@
+/**
+ * Spark (Discovery lab) lesson templates.
+ *
+ * "What plants need" follows Spark's predict → observe → explain arc from the
+ * design handoff (`specs/02-TUTOR-SHELLS.md`); the ready-stage warm-up is the
+ * spark shallow-lesson copy (`lesson-data.js`) verbatim. Predictions are
+ * logged, never marked wrong — evidence does the correcting.
+ */
+import type { LessonTemplate } from "../types.js";
+
+export const SPARK_TEMPLATES: LessonTemplate[] = [
+  {
+    id: "spark.what-plants-need.v1",
+    tutorSlug: "spark",
+    version: 1,
+    skillCode: "SCI.3.LS1",
+    difficultyBand: "on_grade",
+    lesson: {
+      title: "What plants need",
+      objective: "Name the four things plants need to live and grow.",
+      why: "When you know what plants need, you can grow your own — beans, sunflowers, even a pizza garden.",
+      already: ["Plants are living things", "Seeds grow into plants"],
+      byEnd: "You’ll name what every plant needs and explain why a plant in the dark goes droopy.",
+      skillCode: "SCI.3.LS1 — What plants need to live and grow",
+      steps: [
+        { id: "sp1", stage: "ready", kind: "welcome", prompt: "", hints: [] },
+        {
+          id: "sp2", stage: "ready", kind: "checkin",
+          prompt: "Quick check-in before we experiment: how curious are you feeling today?",
+          simplePrompt: "How curious are you today?",
+          choices: [{ t: "Super curious", e: "🤩" }, { t: "A little curious", e: "🙂" }, { t: "Still waking up", e: "😴" }],
+          hints: [],
+          brainWhy: "Your answer helps me pick how much to show you and how much to ask you.",
+        },
+        {
+          id: "sp3", stage: "ready", kind: "mcq",
+          prompt: "Warm-up: Predict: a plant in a dark closet for a week will…",
+          simplePrompt: "Predict: what happens to a plant kept in the dark?",
+          choices: [
+            { t: "Droop — plants need light", e: "🥀", correct: true },
+            { t: "Grow twice as tall", e: "🌱" },
+            { t: "Turn blue", e: "🫐" },
+          ],
+          reduced: [0, 1],
+          hints: ["What do plants soak up from the sun?"],
+          anotherWay: "No sunlight = no plant food. The plant gets weak and droopy.",
+          feedbackRight: "Prediction logged, scientist! Light is plant food.",
+          masteryDelta: 10,
+          brainWhy: "Warm-ups start from something you’ve seen before.",
+        },
+        {
+          id: "sp4", stage: "learn", kind: "teach",
+          title: "The plant need list",
+          prompt: "You made your prediction. Now let’s find out why.",
+          vocab: ["sunlight — light from the sun", "soil — the dirt where roots live"],
+          chunks: [
+            "Plants are alive, like you. Every living thing needs certain things to stay alive.",
+            "Plants don’t eat lunch — they make their own food using sunlight, water and air.",
+            "So every plant needs four things: light, water, air and soil for its roots. Take one away, and the plant gets weak — like the droopy closet plant!",
+          ],
+          visual: { type: "scene", emoji: "🌱", caption: "Light + water + air + soil = one happy plant" },
+          readAloud:
+            "Plants are alive, like you. They make their own food using sunlight, water and air. Every plant needs light, water, air and soil. Take one away, and the plant gets weak.",
+          hints: [],
+          brainWhy: "You predicted first — now we find out why. That’s how real scientists work.",
+        },
+        {
+          id: "sp5", stage: "guided", kind: "guided",
+          prompt:
+            "Let’s observe together. Two bean plants sat in the same sunny window. I watered Plant A every day. Plant B got no water at all. After one week, Plant B is droopy with dry, crunchy leaves. Your turn: what was Plant B missing?",
+          simplePrompt: "Plant B got no water and went droopy. What did it need?",
+          visual: { type: "scene", emoji: "🪴", caption: "Two plants, one sunny window — only one got water" },
+          choices: [{ t: "Water", e: "💧", correct: true }, { t: "A song", e: "🎵" }, { t: "A bigger window", e: "🪟" }],
+          reduced: [0, 1],
+          hints: ["Both plants got the same light. What did only Plant A get?", "Dry, crunchy leaves are a clue. What makes leaves soft and full?"],
+          anotherWay: "Think how you feel on a hot day with nothing to drink. Plants get thirsty too — Plant B needed a drink.",
+          feedbackRight: "Great observing! Same light, same air — water made the difference.",
+          masteryDelta: 10,
+          brainWhy: "We observe one together before you explain on your own. That’s the lab way.",
+        },
+        {
+          id: "sp6", stage: "practice", kind: "mcq",
+          prompt:
+            "Your turn: Mia’s plant sits in a sunny window and gets water every day — but Mia sealed it inside a glass jar with no air holes. Predict what happens.",
+          simplePrompt: "The plant has light and water but no fresh air. What happens?",
+          choices: [
+            { t: "It gets weak — plants need air", e: "💨", correct: true },
+            { t: "It grows better in the jar", e: "🫙" },
+            { t: "It turns into a flower", e: "🌸" },
+          ],
+          reduced: [0, 1],
+          hints: ["Light? Yes. Water? Yes. What’s the jar shutting out?", "Plants breathe air through tiny holes in their leaves."],
+          anotherWay: "Plants need air just like you. A sealed jar is like holding your breath — you can’t do it for long!",
+          feedbackRight: "Prediction logged, and it’s a strong one — air is on the plant’s need list!",
+          masteryDelta: 10,
+          brainWhy: "This is the exact skill on your Grade 3 science path this week.",
+        },
+        {
+          id: "sp7", stage: "practice", kind: "order",
+          prompt: "Lab sort: what does a plant do with light? Tap the steps in order.",
+          simplePrompt: "Tap in order: catch light, make food, grow.",
+          items: [
+            { t: "The plant makes its food", e: "🍃" },
+            { t: "Leaves catch sunlight", e: "☀️" },
+            { t: "The plant grows bigger", e: "🌿" },
+          ],
+          answer: [1, 0, 2],
+          hints: ["What has to land on the leaves before anything else can happen?", "Catch the light first. Then make food. Then…"],
+          anotherWay: "It’s like a kitchen: sunlight is the delivery, the leaves cook the food, and the plant grows from eating it.",
+          feedbackRight: "That’s the plant’s secret recipe — light in, food made, growth out!",
+          runLine: "☀️ → 🍃 → 🌿 grow!",
+          masteryDelta: 12,
+          brainWhy: "Sorting the steps shows me you see the whole story, not just the ending.",
+        },
+        {
+          id: "sp8", stage: "show", kind: "mcq",
+          prompt: "Show what you know: a plant gets light, air and good soil — but no water for two weeks. What will you observe?",
+          simplePrompt: "No water for two weeks. What will the plant look like?",
+          visual: { type: "scene", emoji: "🥀", caption: "Two weeks, zero water…" },
+          noHintPenalty: true,
+          choices: [{ t: "Droopy stems and dry leaves", correct: true }, { t: "Taller than ever" }, { t: "Brand-new flowers" }],
+          reduced: [0, 1],
+          hints: ["Water keeps stems standing tall. Take it away and…"],
+          anotherWay: "A plant with no water is like a balloon losing air — it slowly flops over.",
+          feedbackRight: "Observed like a pro! No water means droopy and dry.",
+          masteryDelta: 12,
+          isCheck: true,
+        },
+        {
+          id: "sp9", stage: "show", kind: "speak",
+          prompt: "Last check: explain your idea — say or type what plants need to live and grow.",
+          simplePrompt: "Say it: what do plants need?",
+          micSeed: "Plants need light, water, air and soil to live and grow.",
+          micLabel: "Explain your idea",
+          hints: ["Start with “Plants need…” and name the four things."],
+          anotherWay: "Count them on your fingers: light, water, air, soil — four needs, four fingers.",
+          feedbackRight: "That’s scientist talk — you explained your idea with evidence!",
+          masteryDelta: 10,
+          isCheck: true,
+          brainWhy: "Explaining your idea is the last step of every experiment — your words count as much as your taps.",
+        },
+        {
+          id: "sp10", stage: "reflect", kind: "reflect",
+          prompt: "What made you feel most like a scientist today?",
+          choices: [
+            { t: "Making a prediction", e: "🔮" },
+            { t: "Observing the plants", e: "👀" },
+            { t: "Sorting the steps", e: "🧩" },
+            { t: "Explaining my idea", e: "🗣️" },
+          ],
+          reduced: [0, 1],
+          hints: [],
+        },
+        {
+          id: "sp11", stage: "reflect", kind: "exit",
+          prompt: "Exit ticket: true or false — a plant can live and grow in the dark?",
+          simplePrompt: "Can a plant live in the dark?",
+          choices: [{ t: "True" }, { t: "False", correct: true }],
+          reduced: [0, 1],
+          hints: ["Remember the plant in the dark closet…"],
+          anotherWay: "No light = no plant food. That’s why the closet plant drooped.",
+          feedbackRight: "Exit ticket: perfect. Keep wondering, scientist!",
+          masteryDelta: 6,
+        },
+      ],
+      nextUp: "Do plants drink through their leaves or their roots?",
+      homeworkTie: "Science journal: check one plant at home or school — is it getting light, water and air?",
+    },
+  },
+];

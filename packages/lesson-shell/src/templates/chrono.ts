@@ -1,0 +1,145 @@
+/**
+ * Chrono (Time machine) lesson templates.
+ *
+ * "Life long ago vs. today" is authored to the Chrono shell archetype in
+ * `specs/02-TUTOR-SHELLS.md` — stories, timelines and then/now compares, with
+ * dates always paired with era pictures. The ready-stage warm-up is the demo
+ * warm-up from the design handoff (`lesson-data.js` shallowLesson) verbatim.
+ */
+import type { LessonTemplate } from "../types.js";
+
+export const CHRONO_TEMPLATES: LessonTemplate[] = [
+  {
+    id: "chrono.life-long-ago-vs-today.v1",
+    tutorSlug: "chrono",
+    version: 1,
+    skillCode: "SS.3.H1",
+    difficultyBand: "on_grade",
+    lesson: {
+      title: "Life long ago vs. today",
+      objective: "Compare how kids lived long ago with how you live today.",
+      why: "When you know how things used to be, every old photo and story becomes a time machine.",
+      already: ["Telling what happened first, next and last", "The tools you use at school today"],
+      byEnd: "You’ll spot what changed from long ago to today — and one thing that stayed the same.",
+      skillCode: "SS.3.H1 — Life long ago vs. today",
+      steps: [
+        { id: "c1", stage: "ready", kind: "welcome", prompt: "", hints: [] },
+        {
+          id: "c2", stage: "ready", kind: "checkin",
+          prompt: "The time machine is warming up. How does traveling to long ago sound today?",
+          simplePrompt: "Ready to visit long ago?",
+          choices: [{ t: "Let’s go!", e: "🚀" }, { t: "Curious", e: "🤔" }, { t: "Not sure yet", e: "😌" }],
+          hints: [],
+          brainWhy: "A tiny check-in helps me pick how we tell today’s story.",
+        },
+        {
+          id: "c3", stage: "ready", kind: "mcq",
+          prompt: "Warm-up: Long ago, kids wrote on slates. What do you write on today?",
+          simplePrompt: "Long ago: slates. Today you write on…",
+          choices: [{ t: "A tablet or paper", e: "📱", correct: true }, { t: "Stone walls", e: "🪨" }, { t: "Nothing, ever", e: "🚫" }],
+          reduced: [0, 1],
+          hints: ["What’s on your desk at school?"],
+          anotherWay: "Slate → paper → tablet. Same job, new tools.",
+          feedbackRight: "Then vs. now — you’re thinking like a historian!",
+          masteryDelta: 10,
+          brainWhy: "Warm-ups start from something you’ve seen before.",
+        },
+        {
+          id: "c4", stage: "learn", kind: "teach",
+          title: "Then and now",
+          prompt: "Buckle up — here’s today’s story from the time machine.",
+          vocab: ["long ago — a time far in the past, before you were born", "historian — a person who studies life in the past"],
+          chunks: [
+            "Climb in! We’re landing about 150 years ago, in a small town with dirt roads and no electricity.",
+            "Meet Ruth, age eight. Her morning: light a candle, carry water from the well, then walk a long road to a one-room school.",
+            "Different from your morning? That’s THEN vs. NOW. Tools change — but kids still learn, play and laugh in every time.",
+          ],
+          visual: { type: "scene", emoji: "🕰️", caption: "About 150 years ago — Ruth’s morning" },
+          readAloud:
+            "Long ago, about one hundred fifty years back, a girl named Ruth lit a candle, carried water from a well, and walked to a one-room school. Tools change, but kids still learn and play — then and now.",
+          hints: [],
+          brainWhy: "Story first, facts after — story-shaped telling works best for you.",
+        },
+        {
+          id: "c5", stage: "guided", kind: "guided",
+          prompt:
+            "Let’s compare one together. I’ll start with THEN: at night, Ruth lit a candle to see. Your turn with NOW: what do you do when a room gets dark?",
+          simplePrompt: "Then: Ruth lit a candle. Now: what do you do in a dark room?",
+          visual: { type: "scene", emoji: "🏛️", caption: "Then: candlelight · Now: your turn" },
+          choices: [{ t: "Flip a light switch", e: "💡", correct: true }, { t: "Wait for morning", e: "🌅" }, { t: "Rub two sticks together", e: "🪵" }],
+          reduced: [0, 1],
+          hints: ["Look at the wall by your door — what’s there?", "Candles were THEN. Today the light comes on with one tap."],
+          anotherWay: "Candle → oil lamp → light switch. Same job — light up the room — newer and newer tools.",
+          feedbackRight: "Exactly! Same job, brand-new tool. That’s a then-and-now match!",
+          masteryDelta: 10,
+          brainWhy: "We compare one together before you go solo. That’s the plan every time.",
+        },
+        {
+          id: "c6", stage: "practice", kind: "order",
+          prompt: "Your turn to time-travel: put Ruth’s school morning in the order it happened long ago. Tap the steps.",
+          simplePrompt: "Tap in order: walk, write, recite.",
+          items: [{ t: "write on a slate", e: "✍️" }, { t: "walk to school", e: "🚶" }, { t: "recite lessons out loud", e: "🗣️" }],
+          answer: [1, 0, 2],
+          hints: ["What has to happen before Ruth can write anything at school?", "First she walks. Then she writes on her slate. Then she…"],
+          anotherWay: "Think about YOUR school morning: get there first, do your work, then share it out loud. Ruth’s order was the same — just older tools.",
+          feedbackRight: "Timeline built! Walk, write, recite — you just replayed a morning from long ago.",
+          runLine: "🚶 🏫 ✍️ 🗣️ — a school morning, 150 years ago",
+          masteryDelta: 12,
+          brainWhy: "Timelines put story pieces in order — a historian’s favorite tool.",
+        },
+        {
+          id: "c7", stage: "practice", kind: "mcq",
+          prompt: "One more compare. THEN: families rode to town in a wagon pulled by horses. NOW: how do most families get to town?",
+          simplePrompt: "Then: horse and wagon. Now: how do families travel?",
+          visual: { type: "scene", emoji: "🐴", caption: "Then: wagon wheels on a dirt road" },
+          choices: [{ t: "By car or bus", e: "🚗", correct: true }, { t: "By horse and wagon", e: "🐴" }, { t: "They never leave home", e: "🏠" }],
+          reduced: [0, 1],
+          hints: ["Look at a busy street today — what rolls by?", "Wagons were THEN. Engines are NOW."],
+          anotherWay: "Wagon → train → car. Same job — getting to town — faster and faster tools.",
+          feedbackRight: "Right! Same trip, new wheels. You’re reading the past like a pro.",
+          masteryDelta: 10,
+          brainWhy: "Then-and-now pairs are the exact skill on your path this week.",
+        },
+        {
+          id: "c8", stage: "show", kind: "mcq",
+          prompt: "Show what you know: Ruth from long ago and you both do ONE of these exactly the same. Which one?",
+          simplePrompt: "Which one is the same then AND now?",
+          visual: { type: "scene", emoji: "🕰️", caption: "Then and now — what never changed?" },
+          noHintPenalty: true,
+          choices: [{ t: "Learn and play with friends", e: "🤝", correct: true }, { t: "Watch videos on a tablet", e: "📱" }, { t: "Ride to school in a car", e: "🚗" }],
+          reduced: [0, 1],
+          hints: ["Which one needs no electricity and no engine — just kids?"],
+          anotherWay: "Tools change: slate → tablet, wagon → car. But kids learning and playing together? That’s then AND now.",
+          feedbackRight: "That’s the big historian idea — tools change, but kids are kids in every time!",
+          masteryDelta: 14,
+          isCheck: true,
+        },
+        {
+          id: "c9", stage: "reflect", kind: "reflect",
+          prompt: "What made the past come alive for you today?",
+          choices: [
+            { t: "Ruth’s story", e: "📖" },
+            { t: "Building the timeline", e: "🕰️" },
+            { t: "Comparing then and now", e: "🔁" },
+            { t: "The hints", e: "💡" },
+          ],
+          reduced: [0, 1],
+          hints: [],
+        },
+        {
+          id: "c10", stage: "reflect", kind: "exit",
+          prompt: "Exit ticket: true or false — kids long ago never learned or played.",
+          simplePrompt: "Did kids long ago learn and play too? True or false: they never did.",
+          choices: [{ t: "True" }, { t: "False", correct: true }],
+          reduced: [0, 1],
+          hints: ["Remember Ruth’s one-room school — and recess games!"],
+          anotherWay: "The tools were different — slates, wells, wagons — but kids still learned and played, then AND now.",
+          feedbackRight: "Exit ticket: perfect. The time machine will be waiting, historian!",
+          masteryDelta: 6,
+        },
+      ],
+      nextUp: "Reading old photographs like a source detective",
+      homeworkTie: "Family interview: ask a grown-up one thing that was different when they were eight.",
+    },
+  },
+];

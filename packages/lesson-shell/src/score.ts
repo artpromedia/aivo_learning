@@ -1,0 +1,218 @@
+/**
+ * Server-side scoring + hint ladder (design handoff §interaction rules).
+ *
+ * Rules:
+ *  - Scored kinds: mcq / guided / order / speak / exit.
+ *  - checkin / reflect / welcome / teach / intake are ACCEPTED unscored
+ *    (check-ins feed the confidence signal, never correctness).
+ *  - Right on first try → full masteryDelta + 1 star.
+ *  - Right after any hint or miss → ½ credit ("show" steps with
+ *    noHintPenalty keep full credit after exactly one hint).
+ *  - Wrong #1 → reveal hints[0], learner retries (no advance).
+ *  - Wrong #2 → "solve together" support mode: correct answer highlighted,
+ *    anotherWay opens, ¼ credit, advance enabled.
+ *  - Speak steps are gently matched: any non-empty attempt that shares a
+ *    token with the seed (or any attempt at all for `gentle`/`unscored`
+ *    tutors) is praised — never a harsh fail.
+ *
+ * The functions here are pure; the runtime owns persistence.
+ */
+import type { Choice, Step } from "./types.js";
+import type { TutorShellDefinition } from "./registry.js";
+
+export interface RawAnswer {
+  choiceIndex?: number;
+  order?: number[];
+  transcript?: string;
+  text?: string;
+  acknowledged?: boolean;
+}
+
+export interface ScoreInput {
+  step: Step;
+  shell: Pick<TutorShellDefinition, "scoringMode">;
+  answer: RawAnswer;
+  /** Attempt number for this step BEFORE this answer (0 = first try). */
+  priorAttempts: number;
+  /** Hints revealed for this step before answering (ladder + I'm-stuck). */
+  hintsUsed: number;
+}
+
+export interface ScoreOutcome {
+  result: "correct" | "incorrect" | "support" | "accepted";
+  /** 0, ¼, ½ or full masteryDelta. */
+  masteryDelta: number;
+  starsDelta: number;
+  /** Hint auto-revealed by this outcome (wrong #1). */
+  revealHint: string | null;
+  /** anotherWay revealed by this outcome (wrong #2 / support). */
+  revealAnotherWay: string | null;
+  /** May the learner advance to the next step? */
+  advance: boolean;
+  feedback: string;
+}
+
+const DEFAULT_DELTA = 8;
+
+export const ENCOURAGE = [
+  "Nice thinking!",
+  "You're on a roll!",
+  "Brain power! 💪",
+  "That's the way!",
+  "Look at you go!",
+] as const;
+
+export const TRY_AGAIN = [
+  "Good try — let's look again.",
+  "Almost! One more look.",
+  "Mistakes grow brains. Try again!",
+] as const;
+
+export const WITH_SUPPORT = "Let's solve it together — watch this…";
+
+/** Deterministic pick so retried requests produce identical feedback. */
+function pick<T>(pool: readonly T[], seed: string): T {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+  return pool[h % pool.length];
+}
+
+function correctChoiceIndexes(choices: Choice[] | undefined): number[] {
+  return (choices ?? []).flatMap((c, i) => (c.correct ? [i] : []));
+}
+
+function speakMatches(step: Step, transcript: string): boolean {
+  const attempt = transcript.trim().toLowerCase();
+  if (!attempt) return false;
+  const seed = (step.micSeed ?? "").toLowerCase();
+  if (!seed) return true;
+  const seedTokens = new Set(seed.split(/[^\p{L}\p{N}/]+/u).filter((t) => t.length > 1));
+  const attemptTokens = attempt.split(/[^\p{L}\p{N}/]+/u).filter((t) => t.length > 1);
+  return attemptTokens.some((t) => seedTokens.has(t)) || attemptTokens.length >= 3;
+}
+
+function isAnswerCorrect(step: Step, answer: RawAnswer): boolean {
+  switch (step.kind) {
+    case "mcq":
+    case "guided":
+    case "exit": {
+      if (typeof answer.choiceIndex !== "number") return false;
+      return correctChoiceIndexes(step.choices).includes(answer.choiceIndex);
+    }
+    case "order": {
+      if (!Array.isArray(answer.order) || !step.answer) return false;
+      return (
+        answer.order.length === step.answer.length &&
+        answer.order.every((v, i) => v === step.answer![i])
+      );
+    }
+    case "speak":
+      return speakMatches(step, answer.transcript ?? answer.text ?? "");
+    default:
+      return true;
+  }
+}
+
+/** True when the step is graded for THIS tutor (unscored tutors accept everything). */
+export function isGradedStep(step: Step, shell: Pick<TutorShellDefinition, "scoringMode">): boolean {
+  if (step.kind === "welcome" || step.kind === "checkin" || step.kind === "reflect" || step.kind === "teach" || step.kind === "intake") {
+    return false;
+  }
+  if (shell.scoringMode === "unscored_reflective") return false;
+  // Exit tickets without choices (Echo/Harmony feelings exits) are check-ins.
+  if (step.kind === "exit" && !(step.choices ?? []).some((c) => c.correct)) return false;
+  if (step.kind === "speak" && shell.scoringMode === "gentle") return true; // gently matched below
+  return true;
+}
+
+export function scoreAnswer(input: ScoreInput): ScoreOutcome {
+  const { step, shell, answer, priorAttempts, hintsUsed } = input;
+  const fullDelta = step.masteryDelta ?? (step.isCheck ? DEFAULT_DELTA + 4 : DEFAULT_DELTA);
+
+  if (!isGradedStep(step, shell)) {
+    return {
+      result: "accepted",
+      masteryDelta: 0,
+      starsDelta: 0,
+      revealHint: null,
+      revealAnotherWay: null,
+      advance: true,
+      feedback: step.feedbackRight ?? pick(ENCOURAGE, step.id),
+    };
+  }
+
+  const correct = isAnswerCorrect(step, answer);
+
+  if (correct) {
+    const usedHelp = hintsUsed > 0 || priorAttempts > 0;
+    const forgiveFirstHint = Boolean(step.noHintPenalty) && hintsUsed <= 1 && priorAttempts === 0;
+    const credit = usedHelp && !forgiveFirstHint ? 0.5 : 1;
+    return {
+      result: "correct",
+      masteryDelta: Math.round(fullDelta * credit),
+      starsDelta: 1,
+      revealHint: null,
+      revealAnotherWay: null,
+      advance: true,
+      feedback: step.feedbackRight ?? pick(ENCOURAGE, step.id),
+    };
+  }
+
+  // Gentle tutors never mark a speak attempt wrong: model it again, accept.
+  if (step.kind === "speak" && shell.scoringMode === "gentle") {
+    return {
+      result: "accepted",
+      masteryDelta: Math.round(fullDelta * 0.5),
+      starsDelta: 1,
+      revealHint: null,
+      revealAnotherWay: null,
+      advance: true,
+      feedback: "I heard a great try — let's say it together once more. 💗",
+    };
+  }
+
+  if (priorAttempts === 0) {
+    return {
+      result: "incorrect",
+      masteryDelta: 0,
+      starsDelta: 0,
+      revealHint: step.hints[0] ?? null,
+      revealAnotherWay: step.hints.length === 0 ? (step.anotherWay ?? null) : null,
+      advance: false,
+      feedback: pick(TRY_AGAIN, step.id),
+    };
+  }
+
+  // Wrong #2+ → solve together with partial credit; learner can proceed.
+  return {
+    result: "support",
+    masteryDelta: Math.round(fullDelta * 0.25),
+    starsDelta: 0,
+    revealHint: step.hints[Math.min(1, Math.max(step.hints.length - 1, 0))] ?? null,
+    revealAnotherWay: step.anotherWay ?? null,
+    advance: true,
+    feedback: WITH_SUPPORT,
+  };
+}
+
+/**
+ * "I'm stuck" ladder: next hint → anotherWay → courage to guess.
+ * Every reveal increments hintsUsed (the runtime records the event).
+ */
+export function nextStuckSupport(step: Step, hintLevel: number): {
+  kind: "hint" | "another_way" | "encourage";
+  text: string;
+  nextHintLevel: number;
+} {
+  if (hintLevel < step.hints.length) {
+    return { kind: "hint", text: step.hints[hintLevel], nextHintLevel: hintLevel + 1 };
+  }
+  if (step.anotherWay && hintLevel === step.hints.length) {
+    return { kind: "another_way", text: step.anotherWay, nextHintLevel: hintLevel + 1 };
+  }
+  return {
+    kind: "encourage",
+    text: "You've seen every clue — trust yourself and pick the one that feels right. Guessing is learning!",
+    nextHintLevel: hintLevel,
+  };
+}

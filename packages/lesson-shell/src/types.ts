@@ -1,0 +1,450 @@
+/**
+ * Adaptive Lesson Shell — the shared contract between the learning brain,
+ * the lesson runtime (learning-svc + the web in-process fallback) and the
+ * learner-facing shell renderer.
+ *
+ * Source of truth: design handoff `design_handoff_lesson_shell/specs/03-DATA-AND-API.md`.
+ * The shell is a *renderer* for `Lesson`/`Step` scripts composed server-side;
+ * the client never invents pedagogy. Every payload in this file is
+ * learner-safe by construction: no diagnoses, no IEP labels, no internal
+ * levels — accommodation state travels only as boolean render flags.
+ */
+import { z } from "zod";
+import type { TutorKey } from "@aivo/billing-entitlements";
+
+// ---------------------------------------------------------------------------
+// Lesson script schema (specs/03 §1)
+// ---------------------------------------------------------------------------
+
+/** The six fixed lesson stages, in roadmap order. */
+export const LESSON_STAGES = ["ready", "learn", "guided", "practice", "show", "reflect"] as const;
+export type LessonStage = (typeof LESSON_STAGES)[number];
+
+export const STEP_KINDS = [
+  "welcome",
+  "checkin",
+  "teach",
+  "guided",
+  "mcq",
+  "speak",
+  "order",
+  "reflect",
+  "exit",
+  "intake",
+] as const;
+export type StepKind = (typeof STEP_KINDS)[number];
+
+export const choiceSchema = z.object({
+  /** Choice label (learner-facing). */
+  t: z.string().min(1),
+  /** Optional decorating emoji (aria-hidden in the renderer). */
+  e: z.string().optional(),
+  correct: z.boolean().optional(),
+});
+export type Choice = z.infer<typeof choiceSchema>;
+
+export const orderItemSchema = z.object({
+  t: z.string().min(1),
+  e: z.string().optional(),
+});
+export type OrderItem = z.infer<typeof orderItemSchema>;
+
+export const visualSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("bars"),
+    bars: z
+      .array(z.object({ den: z.number().int().min(1).max(24), fill: z.number().int().min(0), label: z.string() }))
+      .min(1)
+      .max(4),
+  }),
+  z.object({
+    type: z.literal("sentence"),
+    words: z.array(z.string()).min(1),
+    /** Indexes of the highlighted target word(s). */
+    hot: z.array(z.number().int().min(0)).optional(),
+    /** Indexes of clue words revealed on hint/answer. */
+    clue: z.array(z.number().int().min(0)).optional(),
+  }),
+  z.object({
+    type: z.literal("scene"),
+    emoji: z.string().min(1),
+    caption: z.string().min(1),
+  }),
+]);
+export type StepVisual = z.infer<typeof visualSchema>;
+
+export const stepSchema = z.object({
+  id: z.string().min(1),
+  stage: z.enum(LESSON_STAGES),
+  kind: z.enum(STEP_KINDS),
+  /** Main learner-facing prompt. `welcome` steps compose it from the lesson header. */
+  prompt: z.string().default(""),
+  /** simplifiedCopy variant; the composer promotes it when the flag is on. */
+  simplePrompt: z.string().optional(),
+  /** Teach-step card title. */
+  title: z.string().optional(),
+  visual: visualSchema.optional(),
+  /** Teach steps: one idea per chunk; chunked profiles page them one at a time. */
+  chunks: z.array(z.string()).optional(),
+  vocab: z.array(z.string()).optional(),
+  choices: z.array(choiceSchema).optional(),
+  /** Index subset rendered when the reducedChoices flag is on. */
+  reduced: z.array(z.number().int().min(0)).optional(),
+  items: z.array(orderItemSchema).optional(),
+  /** Correct ordering as indexes into `items`. */
+  answer: z.array(z.number().int().min(0)).optional(),
+  /** Pixel-style output line shown when an order step "runs". */
+  runLine: z.string().optional(),
+  /** Speak steps: the modelled/expected utterance (used for gentle matching). */
+  micSeed: z.string().optional(),
+  micLabel: z.string().optional(),
+  /** Homework intake: subject chips. */
+  subjects: z.array(choiceSchema).optional(),
+  /** Ordered scaffolds (≤3). Wrong answer #1 auto-reveals hints[0]. */
+  hints: z.array(z.string()).max(3).default([]),
+  /** Alternate representation opened in solve-together / "another way". */
+  anotherWay: z.string().optional(),
+  /** Learner-safe personalization rationale ("Why this?"). Authored copy only. */
+  brainWhy: z.string().optional(),
+  /** TTS script when it should differ from the prompt. */
+  readAloud: z.string().optional(),
+  feedbackRight: z.string().optional(),
+  /** Mastery points granted on success (full credit; ladder scales it down). */
+  masteryDelta: z.number().min(0).max(25).optional(),
+  /** Show-what-you-know: first hint carries no credit penalty. */
+  noHintPenalty: z.boolean().optional(),
+  isCheck: z.boolean().optional(),
+});
+export type Step = z.infer<typeof stepSchema>;
+
+export const lessonSchema = z
+  .object({
+    title: z.string().min(1),
+    objective: z.string().min(1),
+    why: z.string().min(1),
+    /** Activation of prior knowledge ("You already know…"). */
+    already: z.array(z.string()),
+    /** Learner-facing goal ("By the end you'll…"). */
+    byEnd: z.string().min(1),
+    /** Curriculum/IEP alignment code — adult-facing, never shown to learners raw. */
+    skillCode: z.string().min(1),
+    steps: z.array(stepSchema).min(3),
+    nextUp: z.string().min(1),
+    homeworkTie: z.string().nullable(),
+  })
+  .superRefine((lesson, ctx) => {
+    // A lesson is never a bare chat: it must open with a welcome and close with
+    // a reflect-stage step, and carry at least one scored activity.
+    if (lesson.steps[0]?.kind !== "welcome" && lesson.steps[0]?.kind !== "intake") {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "lesson must open with a welcome (or homework intake) step" });
+    }
+    if (!lesson.steps.some((s) => s.stage === "reflect")) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "lesson must include a reflect-stage step" });
+    }
+    const scored = lesson.steps.filter((s) => isScoredKind(s.kind));
+    if (scored.length === 0) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "lesson must include at least one scored activity step" });
+    }
+    for (const step of lesson.steps) {
+      if ((step.kind === "mcq" || step.kind === "guided") && !(step.choices ?? []).some((c) => c.correct)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `step ${step.id}: mcq/guided steps need a correct choice`,
+        });
+      }
+      if (step.kind === "order" && (!step.items?.length || !step.answer?.length)) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: `step ${step.id}: order steps need items + answer` });
+      }
+    }
+  });
+export type Lesson = z.infer<typeof lessonSchema>;
+
+/** Step kinds that are graded by the scoring ladder. */
+export function isScoredKind(kind: StepKind): boolean {
+  return kind === "mcq" || kind === "guided" || kind === "order" || kind === "speak" || kind === "exit";
+}
+
+// ---------------------------------------------------------------------------
+// Render profile — the ONLY personalization surface the client receives
+// ---------------------------------------------------------------------------
+
+export const renderProfileSchema = z.object({
+  readAloudAuto: z.boolean(),
+  chunking: z.boolean(),
+  reducedChoices: z.boolean(),
+  largeText: z.boolean(),
+  visualsFirst: z.boolean(),
+  simplifiedCopy: z.boolean(),
+  breakReminders: z.boolean(),
+  confidenceGoal: z.boolean(),
+  voiceSupport: z.boolean(),
+  extraWaitTime: z.boolean(),
+  /** Learner-friendly support chips ("Read aloud", "Smaller steps") for the Made-for-you card. */
+  supports: z.array(z.string()),
+  /** Learner-safe brain line for the Made-for-you card. */
+  brainLine: z.string(),
+});
+export type RenderProfile = z.infer<typeof renderProfileSchema>;
+
+export const DIFFICULTY_BANDS = ["below_grade", "approaching_grade", "on_grade", "above_grade"] as const;
+export type DifficultyBand = (typeof DIFFICULTY_BANDS)[number];
+
+/**
+ * Tutor adaptation profile — server-side input to selection + composition.
+ * Produced by brain-svc (`adaptation-profile-v1`) or the deterministic
+ * in-engine fallback. Never sent to the learner client verbatim; the
+ * learner receives only the derived `RenderProfile`.
+ */
+export interface TutorAdaptationProfile {
+  learnerTenantId: string;
+  tutorSlug: TutorKey;
+  subject: string;
+  gradeLevel: string | null;
+  targetGradeLevel: string | null;
+  currentAbilityLevel: DifficultyBand;
+  difficultyBand: DifficultyBand;
+  masteryBySkill: Record<string, number>;
+  confidenceBySkill: Record<string, number>;
+  strengths: string[];
+  needs: string[];
+  accommodations: string[];
+  preferredScaffolds: string[];
+  pacing: "slow" | "moderate" | "fast";
+  renderProfile: RenderProfile;
+  provenance: {
+    model: { name: string; version: string };
+    brainStateVersion: number | null;
+    baselineAssessmentId: string | null;
+    baselineCompletedAt: string | null;
+    informantAssessments: string[];
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Shell session state (durable, stored in lesson_sessions.session_data)
+// ---------------------------------------------------------------------------
+
+export const SHELL_PHASES = ["idle", "right", "wrong", "support"] as const;
+export type ShellPhase = (typeof SHELL_PHASES)[number];
+
+export interface StepOutcome {
+  stepId: string;
+  kind: StepKind;
+  stage: LessonStage;
+  result: AnswerResult;
+  attempts: number;
+  hintsUsed: number;
+  masteryDelta: number;
+  starsDelta: number;
+  /** Learner response snapshot (choice index / order picks / transcript / text). */
+  response: unknown;
+  isCheck: boolean;
+  skillCode: string;
+  answeredAt: string;
+}
+
+export interface LessonShellState {
+  version: 1;
+  mode: "lesson" | "homework";
+  stepIndex: number;
+  phase: ShellPhase;
+  /** Per-current-step attempt + hint ladder position (reset on advance). */
+  attempts: number;
+  hintLevel: number;
+  hintsUsed: number;
+  stars: number;
+  /** 0–100 running mastery estimate for the lesson skill. */
+  masteryStart: number;
+  masteryEst: number;
+  breaks: number;
+  paused: boolean;
+  pausedAt: string | null;
+  /** Accumulated active milliseconds while not paused. */
+  activeMs: number;
+  /** Last wall-clock the active timer was advanced from. */
+  clockAt: string;
+  confidenceStart: string | null;
+  confidenceEnd: string | null;
+  outcomes: StepOutcome[];
+  /** Idempotency ledger: stepId → clientEventId already applied. */
+  applied: Record<string, string>;
+  startedAt: string;
+  completedAt: string | null;
+}
+
+// ---------------------------------------------------------------------------
+// API contracts
+// ---------------------------------------------------------------------------
+
+export const PREPARE_STATUSES = [
+  "ready",
+  "resume",
+  "baseline_required",
+  "missing_brain",
+  "empty_curriculum",
+  "subscription_needed",
+  "weekly_limit_reached",
+  "tutor_unavailable",
+  "learner_inactive",
+] as const;
+export type PrepareStatus = (typeof PREPARE_STATUSES)[number];
+
+export interface TutorShellIdentity {
+  slug: TutorKey | "homework";
+  name: string;
+  emoji: string;
+  subject: string;
+  color: string;
+  tint: string;
+  border: string;
+  promise: string;
+  shell: string;
+}
+
+export interface PrepareLessonResponse {
+  status: PrepareStatus;
+  sessionId?: string;
+  lesson?: Lesson;
+  /** Index of the first not-yet-answered step (resume support). */
+  stepIndex?: number;
+  stageIndex?: number;
+  renderProfile?: RenderProfile;
+  tutor?: TutorShellIdentity;
+  shellState?: Pick<LessonShellState, "stars" | "masteryEst" | "masteryStart" | "hintsUsed" | "breaks" | "mode">;
+  /** Weekly quota snapshot for metered plans. */
+  usage?: {
+    usageLimited: boolean;
+    remainingSeconds: number | null;
+    weeklyLimitSeconds: number | null;
+    resetsAt: string | null;
+  } | null;
+  /** Resume candidate offered alongside `status: "resume"`. */
+  resume?: { sessionId: string; stepIndex: number; lessonTitle: string; savedAt: string } | null;
+  /** Learner-safe context for system-state screens (e.g. reset day for weekly limit). */
+  stateContext?: Record<string, string | number | null>;
+}
+
+export const ANSWER_RESULTS = ["correct", "incorrect", "support", "accepted"] as const;
+export type AnswerResult = (typeof ANSWER_RESULTS)[number];
+
+export const answerRequestSchema = z.object({
+  stepId: z.string().min(1),
+  /** Renderer response payload: {choiceIndex} | {order: number[]} | {transcript} | {text} | {acknowledged: true} */
+  response: z.record(z.unknown()),
+  hintsUsed: z.number().int().min(0).max(9).default(0),
+  clientMs: z.number().int().min(0).max(60 * 60 * 1000).optional(),
+  inputMode: z.enum(["tap", "type", "voice"]).default("tap"),
+  /** Idempotency key: retried submissions must not double-score. */
+  clientEventId: z.string().min(1),
+});
+export type AnswerRequest = z.infer<typeof answerRequestSchema>;
+
+export interface AnswerResponse {
+  result: AnswerResult;
+  /** Learner-facing feedback line (encourage, never shame). */
+  feedback: string;
+  /** Hint auto-revealed by the ladder (wrong #1), if any. */
+  revealHint: string | null;
+  /** "Another way" opened by solve-together (wrong #2), if any. */
+  revealAnotherWay: string | null;
+  masteryDelta: number;
+  starsDelta: number;
+  masteryEst: number;
+  stars: number;
+  /** Whether the learner may advance (true except after wrong #1 retry). */
+  advance: boolean;
+  nextStepIndex: number | null;
+  /** Adaptive continuation: when set, the client replaces steps[stepIndex+1..]. */
+  replacementSteps: Step[] | null;
+  completed: boolean;
+  usage?: { remainingSeconds: number | null; exhausted: boolean } | null;
+}
+
+export const SHELL_EVENT_TYPES = [
+  "lesson_started",
+  "stage_started",
+  "response_submitted",
+  "hint_requested",
+  "read_aloud_requested",
+  "explain_again_requested",
+  "another_way_requested",
+  "break_started",
+  "break_ended",
+  "voice_fallback_used",
+  "chat_message",
+  "answer_correct",
+  "answer_incorrect",
+  "scaffold_applied",
+  "difficulty_adjusted",
+  "lesson_completed",
+  "lesson_abandoned",
+  "lesson_paused",
+  "lesson_resumed",
+] as const;
+export type ShellEventType = (typeof SHELL_EVENT_TYPES)[number];
+
+export const shellEventRequestSchema = z.object({
+  eventType: z.enum(SHELL_EVENT_TYPES),
+  stepId: z.string().optional(),
+  payload: z.record(z.unknown()).default({}),
+  clientEventId: z.string().min(1),
+});
+export type ShellEventRequest = z.infer<typeof shellEventRequestSchema>;
+
+// ---------------------------------------------------------------------------
+// Session summary (specs/05 §1) — one payload, five audiences
+// ---------------------------------------------------------------------------
+
+export const sessionSummarySchema = z.object({
+  learnerId: z.string(),
+  learner: z.string(),
+  tutorSlug: z.string(),
+  tutorName: z.string(),
+  subject: z.string(),
+  lesson: z.string(),
+  skillCode: z.string(),
+  completed: z.boolean(),
+  date: z.string(),
+  mins: z.number(),
+  hintsUsed: z.number(),
+  breaks: z.number(),
+  stars: z.number(),
+  masteryFrom: z.number(),
+  masteryTo: z.number(),
+  confidence: z.object({ start: z.string().optional(), end: z.string().optional() }),
+  /** Human-readable observations ("Used fraction bars", "Asked for another way once"). */
+  flagsUsed: z.array(z.string()),
+  /** Accommodations in effect — support names, never clinical labels. */
+  supportsActive: z.array(z.string()),
+  nextUp: z.string(),
+  homeworkTie: z.string().nullable(),
+});
+export type SessionSummary = z.infer<typeof sessionSummarySchema>;
+
+// ---------------------------------------------------------------------------
+// Selection
+// ---------------------------------------------------------------------------
+
+export interface SelectedLessonContext {
+  tutorSlug: TutorKey;
+  subject: string;
+  skillCode: string;
+  templateId: string;
+  lessonVersion: number;
+  difficultyBand: DifficultyBand;
+  /** Internal rationale (logs/adult surfaces). */
+  rationale: string;
+  /** Learner-safe rationale rendered in the shell. */
+  learnerRationale: string;
+}
+
+export interface LessonTemplate {
+  id: string;
+  tutorSlug: TutorKey | "homework";
+  version: number;
+  /** Skill this template teaches (adult-facing code, e.g. "3.NF.d"). */
+  skillCode: string;
+  /** Band the template targets; selection matches the learner's band. */
+  difficultyBand: DifficultyBand;
+  lesson: Lesson;
+}
