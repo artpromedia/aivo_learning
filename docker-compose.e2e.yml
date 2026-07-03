@@ -4,7 +4,7 @@
 #
 # Usage from CI:
 #   docker compose -f docker-compose.e2e.yml up -d --wait
-#   pnpm exec playwright test e2e/tests/sprint12 --reporter=line
+#   pnpm exec playwright test e2e/tests --reporter=line
 #   docker compose -f docker-compose.e2e.yml down -v
 
 services:
@@ -285,7 +285,10 @@ services:
     profiles: ["pilot"]
     build:
       context: .
-      dockerfile: apps/web-v2/Dockerfile
+      # The parent/learner web app lives at apps/web (the historical web-v2
+      # directory was folded into it); the service name is kept for the
+      # existing pilot-profile wiring.
+      dockerfile: apps/web/Dockerfile
     environment:
       NODE_ENV: production
       PORT: "5000"
@@ -341,7 +344,7 @@ services:
       INTERNAL_SERVICE_TOKEN: e2e-internal-service-token
       JWT_KEY_DIR: /keys
       # Enables /api/__test__/* helpers (fault injection + platform-metrics
-      # seeds) consumed by e2e/specs/admin. Gated to NODE_ENV != production.
+      # seeds) consumed by e2e/tests/admin-rbac.spec.ts. Gated to NODE_ENV != production.
       ADMIN_TEST_MODE: "1"
     volumes:
       - jwt-keys:/keys:ro
@@ -365,7 +368,9 @@ services:
     profiles: ["pilot"]
     build:
       context: .
-      dockerfile: apps/web-admin/Dockerfile
+      # Admin surface is apps/platform-admin (web-admin was renamed); the
+      # service name is kept for the existing pilot-profile wiring.
+      dockerfile: apps/platform-admin/Dockerfile
     environment:
       NODE_ENV: production
       PORT: "5001"
