@@ -738,6 +738,9 @@ const TENANT_SCOPE_FILTER_PATTERNS = [
   /\benforceTenantPolicy\b/,
   /\bensureAllocator\b/,
   /\bensureTenantAccess\b/,
+  // billing-svc: tenant match + billing-manager role (PARENT/admins only;
+  // learners and care-team denied). Wraps ensureTenantAccess.
+  /\bensureBillingAccess\b/,
   /\btenantId\s*:\s*(?:request|req|ctx|auth|actor|claims|user)\.[\w$.]*tenantId\b/,
   /\btenantId\s*=\s*(?:request|req|ctx|auth|actor|claims|user)\.[\w$.]*tenantId\b/,
   /\bwithTenantScope\b/,
