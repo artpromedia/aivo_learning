@@ -5,21 +5,21 @@
  *
  * Plans (approved product policy — see docs/help-center-audit.md): four
  * customer-facing tiers — **Free, AIVO Pro, AIVO Premium, AIVO Enterprise**.
- * Paid self-serve plans (Pro, Premium) include a **30-day free trial with NO
- * credit card required**. Tutor access scales by tier: Free and Pro include a
- * subset; Premium and Enterprise include all 14 tutors.
+ * Paid self-serve plans (Pro, Premium) include a **30-day free trial that
+ * REQUIRES a card up front**; the card is NOT charged during the trial, and
+ * the plan auto-converts to paid at trial end unless cancelled. Free never
+ * needs a card. Tutor access scales by tier: Free and Pro include a subset;
+ * Premium and Enterprise include all 14 tutors.
  *
- * Prices for Pro/Premium are intentionally NOT hardcoded here — they live on the
- * canonical pricing page (NEXT_PUBLIC_MAIN_SITE_URL/pricing); articles link there
- * for current numbers rather than risk stating a stale price.
+ * Prices, trial policy, weekly minutes, and tutor counts are snapshotted here
+ * and pinned to the canonical catalog (@aivo/billing-entitlements
+ * PLAN_CATALOG — which now encodes this same 4-tier free/pro/premium/enterprise
+ * model) by the drift gate, so a stale number fails CI instead of shipping.
  *
- * Validated by drift gates (src/content/registry.drift.test.ts):
+ * Validated by drift gates (src/content/__tests__/registry.drift.test.ts):
  *   • Tutor display data → @aivo/brand TUTORS (names/domains/emoji)
- *   • Tutor entitlements → @aivo/billing-entitlements (the all-tutor tiers
- *     resolve to all 14 SKUs; "enterprise" is the shared anchor)
- *   NOTE: @aivo/billing-entitlements still encodes the prior family/enterprise
- *   tiering and is pending reconciliation to this 4-tier model (tracked
- *   separately); the gate validates the stable anchor + tutor mapping.
+ *   • Plan ids, prices, trialDays, trialCardRequired, weekly minutes, and
+ *     tutor counts → @aivo/billing-entitlements PLAN_CATALOG (direct equality)
  */
 
 export type PlanId = "free" | "pro" | "premium" | "enterprise";
@@ -30,22 +30,32 @@ export type TutorAccess = "limited" | "selected" | "all";
 export interface PlanFacts {
   id: PlanId;
   name: string;
-  /** Audience-facing price label. Pro/Premium link to the pricing page for current prices. */
+  /** Audience-facing price label — pinned to PLAN_CATALOG by the drift gate. */
   priceLabel: string;
+  /** Catalog price in cents per learner/month (0 = free, null = contract pricing). */
+  priceCents: number | null;
   /** Marketing tagline. */
   tagline: string;
-  /** Self-serve checkout available? Enterprise is contact-sales only. */
+  /** Self-serve signup available? Enterprise is contact-sales only. */
   selfServe: boolean;
   /** Trial in days (0 = none / not applicable). Paid plans = 30. */
   trialDays: number;
-  /** Does the trial require a payment method? Approved policy: no card required. */
+  /**
+   * Does the trial require a payment method up front? Approved policy: YES for
+   * paid plans — the card is collected at checkout but NOT charged until the
+   * trial ends (auto-converts to paid unless cancelled). Free never needs one.
+   */
   trialCardRequired: boolean;
   /** Tutor access for this tier. */
   tutorAccess: TutorAccess;
   /** True only for tiers that include all 14 tutors (Premium, Enterprise). */
   includesAllTutors: boolean;
+  /** Tutors structurally included by the tier (before per-learner selection). */
+  includedTutorCount: number;
   /** True for tiers with a weekly usage cap (Free). */
   weeklyUsageLimited: boolean;
+  /** Pooled weekly instructional minutes; null = unlimited (or contract-defined). */
+  weeklyInstructionMinutes: number | null;
   features: string[];
 }
 
@@ -54,17 +64,20 @@ export const PLAN_REGISTRY: readonly PlanFacts[] = [
     id: "free",
     name: "AIVO Free",
     priceLabel: "Free",
+    priceCents: 0,
     tagline: "Start learning at no cost, with a weekly usage allowance.",
     selfServe: true,
     trialDays: 0,
     trialCardRequired: false,
     tutorAccess: "limited",
     includesAllTutors: false,
+    includedTutorCount: 2,
     weeklyUsageLimited: true,
+    weeklyInstructionMinutes: 60,
     features: [
-      "Free to start — no credit card",
-      "A weekly usage allowance",
-      "A starter set of tutors and subjects",
+      "Free to start — no credit card, ever",
+      "A weekly usage allowance (60 pooled minutes)",
+      "2 tutors: Sage (English Language Arts) and Nova (Math)",
       "The personalized Virtual Brain",
       "Upgrade anytime for more access",
     ],
@@ -72,52 +85,61 @@ export const PLAN_REGISTRY: readonly PlanFacts[] = [
   {
     id: "pro",
     name: "AIVO Pro",
-    priceLabel: "See pricing",
+    priceLabel: "$39.99/learner/month",
+    priceCents: 3999,
     tagline: "More learning time and your choice of additional subjects.",
     selfServe: true,
     trialDays: 30,
-    trialCardRequired: false,
+    trialCardRequired: true,
     tutorAccess: "selected",
     includesAllTutors: false,
+    includedTutorCount: 2,
     weeklyUsageLimited: false,
+    weeklyInstructionMinutes: null,
     features: [
-      "30-day free trial — no credit card required",
-      "More usage than Free",
-      "Choose additional subjects (Pro additional-subject selection)",
+      "30-day free trial — card required, not charged until the trial ends",
+      "Unlimited core English Language Arts and Math",
+      "Choose 2 additional subjects (Pro additional-subject selection)",
       "Full Virtual Brain and parent dashboard",
-      "Cancel anytime",
+      "Cancel anytime — cancel during the trial and you're never charged",
     ],
   },
   {
     id: "premium",
     name: "AIVO Premium",
-    priceLabel: "See pricing",
+    priceLabel: "$59.99/learner/month",
+    priceCents: 5999,
     tagline: "Full access to all 14 tutors and subjects.",
     selfServe: true,
     trialDays: 30,
-    trialCardRequired: false,
+    trialCardRequired: true,
     tutorAccess: "all",
     includesAllTutors: true,
+    includedTutorCount: 14,
     weeklyUsageLimited: false,
+    weeklyInstructionMinutes: null,
     features: [
-      "30-day free trial — no credit card required",
+      "30-day free trial — card required, not charged until the trial ends",
       "All 14 AI tutors included (Premium tutor access)",
       "All subjects unlocked",
       "Full Virtual Brain, parent dashboard, and care-team invitations",
-      "Cancel anytime",
+      "Cancel anytime — cancel during the trial and you're never charged",
     ],
   },
   {
     id: "enterprise",
     name: "AIVO Enterprise",
     priceLabel: "Contact Sales",
+    priceCents: null,
     tagline: "For schools and districts — sponsored seats, billed by contract.",
     selfServe: false,
     trialDays: 0,
     trialCardRequired: false,
     tutorAccess: "all",
     includesAllTutors: true,
+    includedTutorCount: 14,
     weeklyUsageLimited: false,
+    weeklyInstructionMinutes: null,
     features: [
       "Schools sponsor learners (Enterprise sponsorship)",
       "All 14 AI tutors included",

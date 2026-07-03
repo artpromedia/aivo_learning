@@ -4,9 +4,11 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { User, Mail, Users, GraduationCap, School, Building2, type LucideIcon } from "lucide-react";
+import { User, Mail, Users, GraduationCap, School, Building2, BadgeCheck, type LucideIcon } from "lucide-react";
+import { PLAN_CATALOG } from "@aivo/billing-entitlements";
 import { Input, Label } from "@/components/primitives/Input";
 import { Button } from "@/components/primitives/Button";
+import { rememberSignupPlan, type SignupPlanId } from "@/lib/api/signupPlan";
 import { PasswordInput } from "./PasswordInput";
 import { RoleSelect } from "./RoleSelect";
 
@@ -18,7 +20,13 @@ const ROLE_OPTS: { id: SignupRole; icon: LucideIcon; labelKey: string; subKey: s
   { id: "DISTRICT_ADMIN", icon: Building2, labelKey: "districtAdminRole", subKey: "districtAdminRoleSub" },
 ];
 
-export function SignupForm({ returnTo }: { returnTo?: string }) {
+/** "$39.99" from the canonical catalog — never assembled from a literal. */
+function planMonthlyPrice(plan: SignupPlanId): string {
+  const cents = PLAN_CATALOG[plan].amountCents ?? 0;
+  return `$${(cents / 100).toFixed(2)}`;
+}
+
+export function SignupForm({ returnTo, plan }: { returnTo?: string; plan?: SignupPlanId }) {
   const t = useTranslations("auth.signup");
   const router = useRouter();
   const [role, setRole] = React.useState<SignupRole>("PARENT");
@@ -27,6 +35,15 @@ export function SignupForm({ returnTo }: { returnTo?: string }) {
   const [password, setPassword] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
+
+  // The plan selection is a parent-flow concept; other roles ignore it.
+  const planForRole = role === "PARENT" ? plan : undefined;
+
+  // Persist the choice so onboarding preselects it even if the returnTo query
+  // is lost along the verify-email → sign-in hops (same-tab journeys).
+  React.useEffect(() => {
+    if (plan) rememberSignupPlan(plan);
+  }, [plan]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,7 +68,14 @@ export function SignupForm({ returnTo }: { returnTo?: string }) {
         setErr(msg ?? t("error"));
         return;
       }
-      router.push(`/verify-email?email=${encodeURIComponent(email.trim())}${returnTo ? `&returnTo=${encodeURIComponent(returnTo)}` : ""}`);
+      // Carry the plan through the post-signup redirect chain: verify-email →
+      // sign-in → returnTo. With no explicit returnTo, a plan-carrying parent
+      // lands directly in onboarding with the plan preselected.
+      const effectiveReturnTo =
+        returnTo ?? (planForRole ? `/onboarding/learner/new?plan=${planForRole}` : undefined);
+      router.push(
+        `/verify-email?email=${encodeURIComponent(email.trim())}${effectiveReturnTo ? `&returnTo=${encodeURIComponent(effectiveReturnTo)}` : ""}`,
+      );
     } catch {
       setErr(t("error"));
     } finally {
@@ -66,6 +90,21 @@ export function SignupForm({ returnTo }: { returnTo?: string }) {
       </div>
       <h1 className="text-center font-heading text-3xl font-bold text-ink">{t("title")}</h1>
       <p className="mb-6 mt-1.5 text-center text-[15px] text-muted">{t("subtitle")}</p>
+
+      {planForRole && (
+        <div className="mb-5 rounded-input border border-primary/25 bg-primary/5 px-4 py-3">
+          <p className="flex items-center gap-1.5 text-[13.5px] font-extrabold text-primary-dark">
+            <BadgeCheck className="size-4 shrink-0" aria-hidden />
+            {t("planStarting", { plan: PLAN_CATALOG[planForRole].displayName })}
+          </p>
+          <p className="mt-1 text-[12.5px] leading-relaxed text-muted">
+            {planForRole === "free"
+              ? t("planFreeSummary")
+              : t("planPaidSummary", { price: planMonthlyPrice(planForRole) })}
+          </p>
+          <p className="mt-0.5 text-[12px] text-muted-faint">{t("planChangeNote")}</p>
+        </div>
+      )}
 
       <form onSubmit={submit}>
         <Label htmlFor="su-name">{t("fullName")}</Label>

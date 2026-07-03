@@ -8,55 +8,55 @@
       "locales": {
         "es": {
           "present": true,
-          "fallbackKeys": 273,
+          "fallbackKeys": 184,
           "englishSeeded": false,
           "classification": "partially localized"
         },
         "fr": {
           "present": true,
-          "fallbackKeys": 394,
+          "fallbackKeys": 306,
           "englishSeeded": false,
           "classification": "partially localized"
         },
         "de": {
           "present": true,
-          "fallbackKeys": 344,
+          "fallbackKeys": 250,
           "englishSeeded": false,
           "classification": "partially localized"
         },
         "pt": {
           "present": true,
-          "fallbackKeys": 277,
+          "fallbackKeys": 188,
           "englishSeeded": false,
           "classification": "partially localized"
         },
         "zh": {
           "present": true,
-          "fallbackKeys": 256,
+          "fallbackKeys": 162,
           "englishSeeded": false,
           "classification": "partially localized"
         },
         "ja": {
           "present": true,
-          "fallbackKeys": 265,
+          "fallbackKeys": 171,
           "englishSeeded": false,
           "classification": "partially localized"
         },
         "ko": {
           "present": true,
-          "fallbackKeys": 259,
+          "fallbackKeys": 168,
           "englishSeeded": false,
           "classification": "partially localized"
         },
         "ar": {
           "present": true,
-          "fallbackKeys": 204,
+          "fallbackKeys": 116,
           "englishSeeded": false,
           "classification": "partially localized"
         },
         "hi": {
           "present": true,
-          "fallbackKeys": 260,
+          "fallbackKeys": 172,
           "englishSeeded": false,
           "classification": "partially localized"
         }
@@ -73,7 +73,7 @@
         },
         "fr": {
           "present": true,
-          "fallbackKeys": 2,
+          "fallbackKeys": 1,
           "englishSeeded": false,
           "classification": "partially localized"
         },

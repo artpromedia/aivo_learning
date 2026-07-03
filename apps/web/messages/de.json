@@ -187,7 +187,11 @@
       "passwordHelp": "Mindestens 8 Zeichen mit einer Mischung aus Buchstaben, Zahlen und Symbolen.",
       "signin": "Anmelden",
       "subtitle": "Werden Sie Teil von AIVO Learning und starten Sie noch heute die Lernreise Ihrer Familie.",
-      "title": "Erstellen Sie Ihr Konto"
+      "title": "Erstellen Sie Ihr Konto",
+      "planStarting": "Start mit: {plan}",
+      "planPaidSummary": "30 Tage kostenlos testen — Karte erforderlich, abgebucht wird erst nach Ende der Testphase. Danach {price}/Lernende:r/Monat.",
+      "planFreeSummary": "Für immer kostenlos — ohne Karte, niemals. 2 Tutoren (Sage & Nova) und 60 Lernminuten pro Woche.",
+      "planChangeNote": "Sie bestätigen oder ändern das während der Einrichtung."
     },
     "verify": {
       "checkInboxTitle": "Prüfen Sie Ihren Posteingang",
@@ -293,7 +297,8 @@
       "aboutYou": "Über dich",
       "addLearner": "Lernende:n hinzufügen",
       "assessment": "Einschätzung",
-      "ready": "Fertig"
+      "ready": "Fertig",
+      "plan": "Tarif wählen"
     },
     "maybeLater": "Vielleicht später",
     "back": "Zurück",
@@ -322,13 +327,15 @@
       },
       "privacy": "Die Daten deines Kindes sind nur für deine Familie und das von dir eingeladene Team sichtbar.",
       "howWeProtect": "Wie wir sie schützen →",
-      "cta": "Weiter zur Einschätzung",
+      "cta": "Lernende:n hinzufügen und weiter",
       "doneTitle": "{name} wurde hinzugefügt! 🎉",
-      "doneBody": "Als Nächstes hilft eine kurze, ruhige Einschätzung AIVO, einen passenden Startplan zu erstellen. Sie dauert etwa 5 Minuten und speichert automatisch.",
-      "startAssessment": "Einschätzung starten",
+      "doneBody": "Wählen Sie als Nächstes den Tarif, der zu Ihrer Familie passt — starten Sie mit Free oder mit einer 30-tägigen kostenlosen Testphase. Danach erstellt eine kurze, ruhige Einschätzung einen passgenauen Startplan.",
       "later": "Das mache ich später",
       "createError": "Lernende:r konnte nicht hinzugefügt werden – bitte versuche es erneut.",
-      "creating": "Wird hinzugefügt…"
+      "creating": "Wird hinzugefügt…",
+      "choosePlan": "Tarif auswählen",
+      "limitReached": "Die Lernenden-Obergrenze Ihres Tarifs ist erreicht, daher konnten wir {name} nicht hinzufügen.",
+      "limitUpgradeCta": "Tarifoptionen für weitere Lernende ansehen"
     },
     "assessment": {
       "sections": {
@@ -730,6 +737,50 @@
       "kidSafe": "Kindersicher",
       "subtitle": "Gib deine 4 Zahlen ein, um deinen Lernbereich zu öffnen.",
       "title": "Gib deine PIN ein"
+    },
+    "plan": {
+      "eyebrow": "Wählen Sie Ihren Tarif",
+      "title": "Der passende Tarif",
+      "subtitle": "Starten Sie mit Free oder beginnen Sie eine 30-tägige kostenlose Testphase eines Bezahltarifs. Nichts startet, bevor Sie Ihre Wahl bestätigen.",
+      "fallbackNotice": "Live-Preise konnten nicht geladen werden — es wird der integrierte Tarifkatalog angezeigt.",
+      "fromSignup": "Bei der Registrierung gewählt",
+      "mostPopular": "Am beliebtesten",
+      "perLearnerMonth": "/Lernende:r/Monat",
+      "freeForever": "Für immer kostenlos",
+      "trialBadge": "30 Tage kostenlos testen",
+      "cardRequiredNote": "Karte erforderlich — heute wird nichts abgebucht",
+      "noCardNote": "Keine Karte nötig — niemals",
+      "learnerLimitOne": "1 Lernenden-Profil",
+      "learnerLimitUpTo": "Bis zu {count} Lernende",
+      "weeklyMinutes": "{minutes} Lernminuten pro Woche (gemeinsames Kontingent)",
+      "unlimitedTime": "Unbegrenzte Lernzeit",
+      "freeTutors": "2 Tutoren: Sage (englische Sprache und Literatur) und Nova (Mathe)",
+      "proSubjects": "Englische Sprache und Literatur & Mathe unbegrenzt, plus 2 Fächer Ihrer Wahl",
+      "premiumSubjects": "Alle 16 Fächer mit allen 14 KI-Tutoren",
+      "enterpriseBody": "Für Schulen und Schulbezirke — gesponserte Plätze, per Vertrag abgerechnet.",
+      "enterpriseCta": "Vertrieb kontaktieren",
+      "choosePrompt": "Wählen Sie einen Tarif, um fortzufahren.",
+      "freeCta": "Mit Free fortfahren",
+      "freeActivating": "Free wird eingerichtet…",
+      "freeErr": "Ihre Free-Auswahl konnte nicht gespeichert werden — bitte versuchen Sie es erneut.",
+      "freeDoneTitle": "Alles bereit mit AIVO Free",
+      "freeDoneBody": "Das ist ab heute enthalten — ein Upgrade ist jederzeit unter Einstellungen → Abrechnung möglich.",
+      "freeDoneCta": "Weiter zur Einschätzung",
+      "trialTitle": "Starten Sie Ihre 30-tägige kostenlose Testphase von {plan}",
+      "trialLength": "Ihre kostenlose Testphase läuft {days} Tage.",
+      "trialIncludes": "Alles auf der {plan}-Karte ist vom ersten Tag an enthalten.",
+      "trialCard": "Karte jetzt erforderlich — heute wird NICHTS abgebucht.",
+      "trialBilling": "Die Abrechnung beginnt am {date}, sofern Sie nicht kündigen.",
+      "trialCancel": "Kündigen Sie jederzeit vorher unter Einstellungen → Abrechnung.",
+      "consentLabel": "Ich stimme zu, dass die von mir angegebene Karte ab dem {date} mit {price}/Lernende:r/Monat belastet wird, sofern ich nicht kündige.",
+      "paidCta": "Weiter zur sicheren Kasse",
+      "paidRedirecting": "Sichere Kasse wird geöffnet…",
+      "checkoutErr": "Der Bezahlvorgang konnte nicht gestartet werden — bitte versuchen Sie es erneut.",
+      "unavailableTitle": "Die Kasse ist gerade nicht verfügbar",
+      "unavailableBody": "Der Bezahlschritt konnte nicht gestartet werden — es wurde keine Karte erfasst und nichts abgebucht. Versuchen Sie es erneut, oder fahren Sie vorerst mit Free fort und upgraden Sie später unter Einstellungen → Abrechnung.",
+      "continueFreeInstead": "Vorerst mit Free fortfahren",
+      "retry": "Erneut versuchen",
+      "canceledNotice": "Der Bezahlvorgang wurde abgebrochen — Ihre Karte wurde nicht belastet. Wählen Sie einen Tarif, wann immer Sie bereit sind."
     }
   },
   "learner": {
@@ -2409,7 +2460,7 @@
       "title": "Bereit für eine sanftere Art zu lernen?",
       "body": "Schenken Sie Ihrem Kind die Freude an einer ruhigen Lernumgebung, die für seinen einzigartigen Geist gemacht ist.",
       "cta": "Starten Sie Ihre kostenlose 30-Tage-Testphase",
-      "subtext": "Keine Kreditkarte erforderlich"
+      "subtext": "Kostenlos starten — ohne Kreditkarte"
     },
     "appDownload": {
       "label": "Holen Sie sich die AIVO Mobile-App",
@@ -2802,9 +2853,9 @@
     },
     "pricing": {
       "meta": {
-        "title": "AIVO-Preise — Tarife für Familien, Schulen und Schulbezirke",
-        "description": "Einfache AIVO-Preise: Starten Sie mit einer 30-tägigen kostenlosen Testphase, ohne Kreditkarte. Familientarife ab 19 $/Monat; individuelle Tarife für Schulen und Schulbezirke. Jederzeit kündbar.",
-        "keywords": "AIVO-Preise, Preise Sonderpädagogik-Software, Kosten Lern-App, Familientarif, Preise Schule Schulbezirk"
+        "title": "AIVO-Preise — Free-, Pro-, Premium- und Enterprise-Tarife",
+        "description": "Einfache AIVO-Preise: Starten Sie kostenlos mit 2 Tutoren und 60 Min./Woche — ohne Karte, für immer. AIVO Pro kostet $39.99/Lernende:r/Monat, Premium $59.99/Lernende:r/Monat, jeweils mit 30-tägiger kostenloser Testphase (Karte erforderlich, abgebucht wird erst nach Ende der Testphase). Individuelle Enterprise-Tarife für Schulen und Schulbezirke.",
+        "keywords": "AIVO-Preise, Preise Sonderpädagogik-Software, Kosten Lern-App, kostenloser Tarif, AIVO Pro, AIVO Premium, Preise für Schulen und Schulbezirke"
       },
       "breadcrumb": "Preise",
       "eyebrow": "Preise",
@@ -2812,115 +2863,135 @@
       "hero": {
         "eyebrow": "Preise",
         "title": "Einfache Tarife für Familien und Schulen",
-        "sub": "Starten Sie mit einer 30-tägigen kostenlosen Testphase — ohne Kreditkarte. Wählen Sie den passenden Tarif und ändern oder kündigen Sie jederzeit."
+        "sub": "Starten Sie mit Free — ohne Karte, für immer. Bezahltarife enthalten eine 30-tägige kostenlose Testphase: Eine Karte ist erforderlich, abgebucht wird aber erst nach Ende der Testphase. Jederzeit wechseln oder kündigen."
       },
       "answer": {
         "eyebrow": "Kurz gesagt",
-        "q": "Wie viel kostet AIVO?",
-        "a": "Familien können AIVO mit einer 30-tägigen kostenlosen Testphase und ohne Kreditkarte starten. Kostenpflichtige Familientarife beginnen bei 19 $/Monat für ein Kind oder 29 $/Monat für bis zu vier Kinder mit Zusammenarbeit des Betreuungsteams und IEP-Zielverfolgung. Schulen und Schulbezirke erhalten individuelle, auf Größe und Bedarf zugeschnittene Preise, mit SSO, Rostering, Administrationssteuerung und einem Auftragsverarbeitungs-Zusatz. Jeder Tarif kann jederzeit geändert oder gekündigt werden.",
+        "q": "Was kostet AIVO?",
+        "a": "AIVO Free kostet $0 — für immer: ein:e Lernende:r, 2 Tutoren — Sage (englische Sprache und Literatur) und Nova (Mathe) — und 60 gemeinsame Lernminuten pro Woche, ganz ohne Kreditkarte. AIVO Pro kostet $39.99 pro Lernende:r und Monat, mit unbegrenztem Englisch- und Mathe-Lernen plus 2 zusätzlichen Fächern Ihrer Wahl, für bis zu 3 Lernende. AIVO Premium kostet $59.99 pro Lernende:r und Monat, mit allen 16 Fächern und allen 14 KI-Tutoren, für bis zu 5 Lernende. Pro und Premium starten mit einer 30-tägigen kostenlosen Testphase: Eine Karte ist von Anfang an erforderlich, wird aber erst nach Ende der Testphase belastet; der Tarif geht danach automatisch in ein Bezahlabo über, sofern Sie nicht vorher kündigen. Schulen und Schulbezirke erhalten individuelle Enterprise-Preise.",
         "facts": [
-          "30-tägige kostenlose Testphase, ohne Kreditkarte",
-          "Familientarife ab 19 $/Monat",
-          "Bis zu 4 Kinder bei Family Plus",
-          "Individuelle Tarife für Schulen und Schulbezirke",
-          "Jederzeit änderbar oder kündbar"
+          "Free: 2 Tutoren (Sage & Nova), 60 Min./Woche — ohne Karte, für immer",
+          "Pro: $39.99/Lernende:r/Monat — Englisch und Mathe unbegrenzt, plus 2 Fächer Ihrer Wahl",
+          "Premium: $59.99/Lernende:r/Monat — alle 16 Fächer, alle 14 KI-Tutoren",
+          "30 Tage kostenlos testen bei Bezahltarifen — Karte erforderlich, Abbuchung erst nach Ende der Testphase",
+          "Enterprise: individuelle Preise für Schulen und Schulbezirke"
         ]
       },
       "popular": "Am beliebtesten",
       "tiers": [
         {
-          "name": "Familie",
-          "for": "Für ein Kind zu Hause",
-          "price": "19 $",
-          "per": "/Mon.",
+          "name": "AIVO Free",
+          "plan": "free",
+          "for": "Kostenlos starten",
+          "price": "$0",
+          "per": "",
           "features": [
-            "1 Lernprofil",
-            "Alle 14 KI-Tutoren",
-            "Hausaufgabenhilfe und Ruheraum",
-            "Fortschritts-Dashboard"
+            "1 Lernenden-Profil",
+            "2 Tutoren: Sage (englische Sprache und Literatur) und Nova (Mathe)",
+            "60 Lernminuten pro Woche (gemeinsames Kontingent)",
+            "Fortschritts-Dashboard",
+            "Keine Kreditkarte — niemals"
           ],
-          "cta": "Kostenlose Testphase starten",
+          "cta": "Mit Free starten",
           "featured": false
         },
         {
-          "name": "Familie Plus",
-          "for": "Für die ganze Familie",
-          "price": "29 $",
-          "per": "/Mon.",
+          "name": "AIVO Pro",
+          "plan": "pro",
+          "for": "Für gezielte Fortschritte",
+          "price": "$39.99",
+          "per": "/Lernende:r/Monat",
           "features": [
-            "Bis zu 4 Kinder",
-            "Alles aus Family",
-            "Zusammenarbeit des Betreuungsteams",
-            "IEP-Zielverfolgung",
-            "Vorrangiger Support"
+            "Bis zu 3 Lernende",
+            "Englische Sprache und Literatur & Mathe unbegrenzt",
+            "2 zusätzliche Fächer Ihrer Wahl",
+            "30 Tage kostenlos testen — Karte erforderlich, Abbuchung erst nach Ende der Testphase",
+            "Jederzeit kündbar"
           ],
-          "cta": "Kostenlose Testphase starten",
+          "cta": "30 Tage kostenlos testen",
           "featured": true
         },
         {
-          "name": "Schule & Bezirk",
-          "for": "Für Klassen und Schulbezirke",
+          "name": "AIVO Premium",
+          "plan": "premium",
+          "for": "Alles freigeschaltet",
+          "price": "$59.99",
+          "per": "/Lernende:r/Monat",
+          "features": [
+            "Bis zu 5 Lernende",
+            "Alle 16 Fächer — alle 14 KI-Tutoren",
+            "Sprachtherapie & sozial-emotionales Lernen inklusive",
+            "30 Tage kostenlos testen — Karte erforderlich, Abbuchung erst nach Ende der Testphase",
+            "Jederzeit kündbar"
+          ],
+          "cta": "30 Tage kostenlos testen",
+          "featured": false
+        },
+        {
+          "name": "AIVO Enterprise",
+          "for": "Für Schulen und Schulbezirke",
           "price": "Individuell",
           "per": "",
           "features": [
-            "Unbegrenzte Kinderzahl",
-            "SIS-Rostering und SSO",
-            "Schulbezirks- und Schuladministration",
-            "Konformität und Berichte",
-            "Persönlicher Erfolgsmanager"
+            "Lernenden-Plätze per Vertrag",
+            "SIS-Anbindung & SSO",
+            "Bezirks- und Schulverwaltung",
+            "Compliance & Berichte",
+            "Persönliche Erfolgsbetreuung"
           ],
-          "cta": "Demo buchen",
-          "featured": false
+          "cta": "Vertrieb kontaktieren",
+          "featured": false,
+          "contact": true
         }
       ],
       "includes": {
         "title": "In jedem Tarif enthalten",
-        "sub": "Das Wesentliche ist nie ein Aufpreis.",
+        "sub": "Das Wesentliche ist nie ein kostenpflichtiges Extra.",
         "items": [
-          "Alle 14 KI-Tutoren und der Cloud Coach",
-          "Ein privates Virtuelles Gehirn pro Kind",
-          "Sensorisch freundlicher Ruheraum",
+          "KI-Tutoren für jedes enthaltene Fach",
+          "Ein privates virtuelles Gehirn pro Lernende:r",
+          "Reizarmer Ruheraum (Calm Space)",
           "Fortschritts-Dashboards in klarer Sprache",
           "COPPA-konformer Datenschutz, ohne Werbung",
           "Kein Training von Drittanbieter-Modellen"
         ]
       },
       "faq": {
-        "title": "Fragen zu Preisen und Abrechnung",
-        "sub": "Die praktischen Details, klar von Anfang an.",
+        "title": "Fragen zu Preisen & Abrechnung",
+        "sub": "Die praktischen Details, gleich vorweg.",
         "items": [
           {
-            "q": "Gibt es wirklich eine kostenlose Testphase?",
-            "a": "Ja — jeder Tarif enthält eine 30-tägige kostenlose Testphase ohne Kreditkarte. Ihnen wird nichts berechnet, es sei denn, Sie entscheiden sich fortzufahren."
+            "q": "Wie funktioniert die 30-tägige kostenlose Testphase?",
+            "a": "AIVO Pro und AIVO Premium enthalten eine 30-tägige kostenlose Testphase. Zum Start der Testphase ist eine Karte erforderlich, sie wird während der 30 Tage jedoch nicht belastet. Nach Ende der Testphase geht der Tarif automatisch in ein Bezahlabo über, sofern Sie nicht vorher kündigen. Der Free-Tarif braucht nie eine Karte."
           },
           {
-            "q": "Kann ich meinen Tarif ändern oder kündigen?",
-            "a": "Ja. Sie können jederzeit auf einen höheren oder niedrigeren Tarif wechseln oder kündigen, und Änderungen werden zu Ihrem nächsten Abrechnungsdatum wirksam."
+            "q": "Brauche ich eine Kreditkarte?",
+            "a": "Für Free nicht — AIVO Free braucht nie eine Karte. Testphasen der Bezahltarife erfordern zwar von Anfang an eine Karte, abgebucht wird aber erst nach Ende der Testphase, und Sie können jederzeit vorher unter Einstellungen → Abrechnung kündigen."
+          },
+          {
+            "q": "Kann ich meinen Tarif wechseln oder kündigen?",
+            "a": "Ja. Sie können jederzeit hoch- oder herunterstufen oder kündigen; Änderungen greifen zum nächsten Abrechnungsdatum, und wer während der Testphase kündigt, zahlt nie etwas."
           },
           {
             "q": "Wie viele Kinder können einen Tarif nutzen?",
-            "a": "Der Family-Tarif deckt ein Kind ab; Family Plus deckt bis zu vier Kinder ab. Schulen und Schulbezirke erhalten im Rahmen eines individuellen Tarifs eine unbegrenzte Kinderzahl."
+            "a": "Free umfasst 1 Lernende:n. Pro umfasst bis zu 3 Lernende und Premium bis zu 5 — beide werden pro Lernende:r abgerechnet. Schulen und Schulbezirke erhalten Vertragsplätze über Enterprise."
           },
           {
-            "q": "Bieten Sie Preise für Schulen und Schulbezirke an?",
-            "a": "Ja. Die Preise für Schulen und Schulbezirke sind individuell und richten sich nach Größe und Bedarf und umfassen SSO, Rostering, Administration, Berichte und einen DPA. Sprechen Sie mit unserem Team für ein Angebot."
-          },
-          {
-            "q": "Welche Zahlungsmethoden akzeptieren Sie?",
-            "a": "Kostenpflichtige Tarife werden per Karte abgerechnet. Schulbezirkstarife können über das Beschaffungsverfahren Ihrer Einrichtung vereinbart werden."
+            "q": "Gibt es Preise für Schulen und Schulbezirke?",
+            "a": "Ja. Enterprise-Preise sind individuell und richten sich nach Größe und Bedarf; enthalten sind SSO, Rostering, Verwaltung, Berichte und ein Auftragsverarbeitungsvertrag (DPA). Sprechen Sie mit unserem Team für ein Angebot."
           },
           {
             "q": "Ändert sich mein Preis unerwartet?",
-            "a": "Der Preis Ihres Tarifs wird vor dem Abschluss angezeigt. Wir informieren Sie immer im Voraus über jede Änderung, und Sie können jederzeit kündigen."
+            "a": "Ihr Tarifpreis wird vor dem Abo angezeigt — und noch einmal, bevor Ihre Testphase in ein Bezahlabo übergeht. Über Änderungen informieren wir Sie immer im Voraus, und Sie können jederzeit kündigen."
           }
         ]
       },
-      "disclaimer": "Alle Tarife enthalten eine 30-tägige kostenlose Testphase · Keine Kreditkarte erforderlich · Jederzeit kündbar.",
+      "disclaimer": "30 Tage kostenlos testen bei Bezahltarifen — Karte erforderlich, abgebucht wird erst nach Ende der Testphase. Der Free-Tarif braucht nie eine Karte.",
       "finalCta": {
         "title": "Finden Sie den Tarif, der zu Ihrem Kind passt",
-        "body": "Starten Sie in wenigen Minuten kostenlos oder sprechen Sie mit unserem Team über Ihre Schule oder Ihren Schulbezirk.",
-        "primary": "Kostenlos testen",
-        "primaryHref": "/signup",
+        "body": "Starten Sie in wenigen Minuten mit Free — ohne Karte — oder testen Sie Pro oder Premium 30 Tage kostenlos. Schulen und Schulbezirke: Sprechen Sie mit unserem Team.",
+        "primary": "Kostenlos starten",
+        "primaryHref": "/signup?plan=free",
         "secondary": "Mit unserem Team sprechen",
         "secondaryHref": "/contact"
       }
@@ -3050,7 +3121,7 @@
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "So funktioniert’s",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "30-tägige kostenlose Testphase · Keine Kreditkarte · Für den Datenschutz von Kindern gemacht",
+        "trust": "Kostenlos starten — ohne Karte · 30-Tage-Test bei Bezahltarifen · Für den Schutz von Kinderdaten gebaut",
         "highlights": [
           {
             "value": "14",
@@ -3164,7 +3235,7 @@
           },
           {
             "q": "Wie viel kostet es?",
-            "a": "Familien können mit einer 30-tägigen kostenlosen Testphase und ohne Kreditkarte starten. Die Tarife beginnen bei 19 $/Monat — Einzelheiten finden Sie auf der Preisseite."
+            "a": "Familien können kostenlos starten, mit 2 Tutoren und 60 Minuten pro Woche — ohne Kreditkarte. AIVO Pro kostet $39.99/Lernende:r/Monat und Premium $59.99/Lernende:r/Monat, jeweils mit 30-tägiger kostenloser Testphase (Karte erforderlich, Abbuchung erst nach Ende der Testphase) — Details auf der Preisseite."
           },
           {
             "q": "Wie unterscheidet sich das von einer gewöhnlichen Lern-App?",
@@ -3174,7 +3245,7 @@
       },
       "cta": {
         "title": "Starten Sie kostenlos für Ihre Familie",
-        "body": "Eine sanftere Art zu lernen für Ihr Kind — 30 Tage kostenlos, keine Kreditkarte.",
+        "body": "Ein sanfterer Weg zu lernen — starten Sie kostenlos ohne Karte oder testen Sie einen Bezahltarif 30 Tage gratis.",
         "primary": "Kostenlos testen",
         "primaryHref": "/signup",
         "secondary": "Preise ansehen",
@@ -3938,7 +4009,7 @@
           },
           {
             "q": "Wie viel kostet es?",
-            "a": "Familien können mit einer 30-tägigen kostenlosen Testphase und ohne Kreditkarte starten. Die Preise für Schulen und Schulbezirke sind maßgeschneidert — siehe die Preisseite."
+            "a": "Familien können kostenlos ohne Karte starten oder einen Bezahltarif 30 Tage gratis testen (Karte erforderlich, Abbuchung erst nach Ende der Testphase). Preise für Schulen und Schulbezirke sind individuell — siehe Preisseite."
           }
         ]
       },
@@ -7220,7 +7291,7 @@
               "items": [
                 {
                   "icon": "💳",
-                  "sub": "19 $/Monat · aktiv",
+                  "sub": "$39.99/Lernende:r/Monat · aktiv",
                   "title": "Familien-Tarif"
                 },
                 {

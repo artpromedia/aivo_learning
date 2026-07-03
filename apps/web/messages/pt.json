@@ -187,7 +187,11 @@
       "passwordHelp": "Pelo menos 8 caracteres, com uma combinação de letras, números e símbolos.",
       "signin": "Entrar",
       "subtitle": "Junte-se ao AIVO Learning e comece hoje a jornada de aprendizagem da sua família.",
-      "title": "Crie sua conta"
+      "title": "Crie sua conta",
+      "planStarting": "Começando: {plan}",
+      "planPaidSummary": "Teste grátis de 30 dias — cartão obrigatório; você não será cobrado até o fim do teste. Depois, {price}/aluno/mês.",
+      "planFreeSummary": "Grátis para sempre — sem cartão, nunca. 2 tutores (Sage e Nova) e 60 minutos de aprendizagem por semana.",
+      "planChangeNote": "Você confirma ou muda isso durante a configuração."
     },
     "verify": {
       "checkInboxTitle": "Verifique sua caixa de entrada",
@@ -293,7 +297,8 @@
       "aboutYou": "Sobre você",
       "addLearner": "Adicionar aluno",
       "assessment": "Avaliação",
-      "ready": "Pronto"
+      "ready": "Pronto",
+      "plan": "Escolher plano"
     },
     "maybeLater": "Talvez mais tarde",
     "back": "Voltar",
@@ -322,13 +327,15 @@
       },
       "privacy": "As informações do seu aluno são privadas, para a sua família e a equipe que você convidar.",
       "howWeProtect": "Como protegemos →",
-      "cta": "Continuar para a avaliação",
+      "cta": "Adicionar aluno e continuar",
       "doneTitle": "{name} foi adicionado! 🎉",
-      "doneBody": "Em seguida, uma avaliação curta e tranquila ajuda a AIVO a criar um plano inicial ideal. Leva cerca de 5 minutos e salva conforme você avança.",
-      "startAssessment": "Iniciar a avaliação",
+      "doneBody": "Agora, escolha o plano certo para a sua família — comece com o Free ou inicie um teste grátis de 30 dias. Depois, uma avaliação curta e tranquila monta um plano inicial sob medida.",
       "later": "Farei isso mais tarde",
       "createError": "Não foi possível adicionar o aluno — tente novamente.",
-      "creating": "Adicionando…"
+      "creating": "Adicionando…",
+      "choosePlan": "Escolha seu plano",
+      "limitReached": "O limite de alunos do seu plano foi atingido, então não conseguimos adicionar {name}.",
+      "limitUpgradeCta": "Ver opções de plano para adicionar mais alunos"
     },
     "assessment": {
       "sections": {
@@ -730,6 +737,50 @@
       "kidSafe": "Seguro para crianças",
       "subtitle": "Digite seus 4 números para abrir seu espaço de aprendizado.",
       "title": "Digite seu PIN"
+    },
+    "plan": {
+      "eyebrow": "Escolha seu plano",
+      "title": "Escolha o plano certo",
+      "subtitle": "Comece com o Free ou inicie um teste grátis de 30 dias de um plano pago. Nada começa até você confirmar sua escolha.",
+      "fallbackNotice": "Não foi possível carregar os preços ao vivo — mostrando o catálogo de planos integrado.",
+      "fromSignup": "Escolhido no cadastro",
+      "mostPopular": "Mais popular",
+      "perLearnerMonth": "/aluno/mês",
+      "freeForever": "Grátis para sempre",
+      "trialBadge": "Teste grátis de 30 dias",
+      "cardRequiredNote": "Cartão obrigatório — nada é cobrado hoje",
+      "noCardNote": "Sem cartão — nunca",
+      "learnerLimitOne": "1 perfil de aluno",
+      "learnerLimitUpTo": "Até {count} alunos",
+      "weeklyMinutes": "{minutes} minutos de aprendizagem por semana (compartilhados)",
+      "unlimitedTime": "Tempo de aprendizagem ilimitado",
+      "freeTutors": "2 tutores: Sage (língua inglesa) e Nova (matemática)",
+      "proSubjects": "Língua inglesa e matemática ilimitadas, mais 2 matérias à sua escolha",
+      "premiumSubjects": "As 16 matérias com os 14 tutores de IA",
+      "enterpriseBody": "Para escolas e redes de ensino — vagas patrocinadas cobradas por contrato.",
+      "enterpriseCta": "Falar com vendas",
+      "choosePrompt": "Selecione um plano para continuar.",
+      "freeCta": "Continuar com o Free",
+      "freeActivating": "Configurando o Free…",
+      "freeErr": "Não conseguimos salvar sua escolha do Free — tente novamente.",
+      "freeDoneTitle": "Tudo pronto no AIVO Free",
+      "freeDoneBody": "Veja o que está incluído hoje — você pode fazer upgrade a qualquer momento em Configurações → Cobrança.",
+      "freeDoneCta": "Continuar para a avaliação",
+      "trialTitle": "Comece seu teste grátis de 30 dias do {plan}",
+      "trialLength": "Seu teste grátis dura {days} dias.",
+      "trialIncludes": "Tudo o que está no cartão do {plan} fica incluído desde o primeiro dia.",
+      "trialCard": "Cartão obrigatório agora — você NÃO será cobrado hoje.",
+      "trialBilling": "A cobrança começa em {date}, a menos que você cancele.",
+      "trialCancel": "Cancele quando quiser antes dessa data em Configurações → Cobrança.",
+      "consentLabel": "Concordo que o cartão que eu fornecer seja cobrado em {price}/aluno/mês a partir de {date}, a menos que eu cancele.",
+      "paidCta": "Continuar para o pagamento seguro",
+      "paidRedirecting": "Abrindo o pagamento seguro…",
+      "checkoutErr": "Não conseguimos iniciar o pagamento — tente novamente.",
+      "unavailableTitle": "O pagamento não está disponível agora",
+      "unavailableBody": "Não conseguimos iniciar a etapa de pagamento, então nenhum cartão foi coletado e nada foi cobrado. Você pode tentar de novo, ou continuar com o Free por enquanto e fazer upgrade depois em Configurações → Cobrança.",
+      "continueFreeInstead": "Continuar com o Free por enquanto",
+      "retry": "Tentar novamente",
+      "canceledNotice": "O pagamento foi cancelado — seu cartão não foi cobrado. Escolha um plano quando quiser."
     }
   },
   "learner": {
@@ -2409,7 +2460,7 @@
       "title": "Pronto para um jeito mais gentil de aprender?",
       "body": "Dê ao seu filho a alegria de um ambiente de aprendizagem tranquilo, feito para a mente linda e única dele.",
       "cta": "Comece seu teste grátis de 30 dias",
-      "subtext": "Não é necessário cartão de crédito"
+      "subtext": "Comece grátis — sem cartão de crédito"
     },
     "appDownload": {
       "label": "Baixe o app móvel do AIVO",
@@ -2802,9 +2853,9 @@
     },
     "pricing": {
       "meta": {
-        "title": "Preços da AIVO — Planos para famílias, escolas e redes de ensino",
-        "description": "Preços simples da AIVO: comece com um teste grátis de 30 dias, sem cartão de crédito. Planos familiares a partir de $19/mês; planos personalizados para escolas e redes de ensino. Cancele quando quiser.",
-        "keywords": "preços da AIVO, preços de software de educação especial, custo de app de aprendizagem, plano familiar, preços para escolas e redes de ensino"
+        "title": "Preços da AIVO — Planos Free, Pro, Premium e Enterprise",
+        "description": "Preços simples da AIVO: comece grátis com 2 tutores e 60 min/semana — sem cartão, nunca. O AIVO Pro custa $39.99/aluno/mês e o Premium $59.99/aluno/mês, ambos com teste grátis de 30 dias (cartão obrigatório; nada é cobrado até o fim do teste). Planos Enterprise sob medida para escolas e redes de ensino.",
+        "keywords": "preços da AIVO, preços de software de educação especial, custo de app de aprendizagem, plano grátis, AIVO Pro, AIVO Premium, preços para escolas e redes de ensino"
       },
       "breadcrumb": "Preços",
       "eyebrow": "Preços",
@@ -2812,116 +2863,136 @@
       "hero": {
         "eyebrow": "Preços",
         "title": "Planos simples para famílias e escolas",
-        "sub": "Comece com um teste grátis de 30 dias — sem cartão de crédito. Escolha o plano ideal, e altere ou cancele quando quiser."
+        "sub": "Comece com o Free — sem cartão, nunca. Os planos pagos incluem um teste grátis de 30 dias: o cartão é obrigatório, mas você não será cobrado até o fim do teste. Mude ou cancele quando quiser."
       },
       "answer": {
         "eyebrow": "Em resumo",
         "q": "Quanto custa a AIVO?",
-        "a": "As famílias podem começar a AIVO com um teste grátis de 30 dias e sem cartão de crédito. Os planos familiares pagos começam em $19/mês para um aluno, ou $29/mês para até quatro alunos, com colaboração da equipe de apoio e acompanhamento de metas IEP. Escolas e redes de ensino recebem preços personalizados conforme o tamanho e as necessidades, com SSO, gestão de turmas, controles de administração e um Adendo de Tratamento de Dados. Qualquer plano pode ser alterado ou cancelado quando quiser.",
+        "a": "O AIVO Free custa $0 para sempre: um aluno, 2 tutores — Sage (língua inglesa) e Nova (matemática) — e 60 minutos de aprendizagem compartilhados por semana, sem cartão de crédito, nunca. O AIVO Pro custa $39.99 por aluno ao mês, com língua inglesa e matemática ilimitadas mais 2 matérias adicionais à sua escolha, para até 3 alunos. O AIVO Premium custa $59.99 por aluno ao mês, com as 16 matérias e os 14 tutores de IA, para até 5 alunos. Pro e Premium começam com um teste grátis de 30 dias: o cartão é obrigatório desde o início, mas não é cobrado até o fim do teste, e o plano vira assinatura paga ao final, a menos que você cancele antes. Escolas e redes de ensino têm preços Enterprise sob medida.",
         "facts": [
-          "Teste grátis de 30 dias, sem cartão de crédito",
-          "Planos familiares a partir de $19/mês",
-          "Até 4 alunos no Family Plus",
-          "Planos personalizados para escolas e redes de ensino",
-          "Altere ou cancele quando quiser"
+          "Free: 2 tutores (Sage e Nova), 60 min/semana — sem cartão, nunca",
+          "Pro: $39.99/aluno/mês — língua inglesa e matemática ilimitadas, mais 2 matérias à sua escolha",
+          "Premium: $59.99/aluno/mês — as 16 matérias, os 14 tutores de IA",
+          "Teste grátis de 30 dias nos planos pagos — cartão obrigatório; nada é cobrado até o fim do teste",
+          "Enterprise: preços sob medida para escolas e redes de ensino"
         ]
       },
       "popular": "Mais popular",
       "tiers": [
         {
-          "name": "Família",
-          "for": "Para um aluno em casa",
-          "price": "$19",
-          "per": "/mês",
+          "name": "AIVO Free",
+          "plan": "free",
+          "for": "Comece sem custo",
+          "price": "$0",
+          "per": "",
           "features": [
             "1 perfil de aluno",
-            "Todos os 14 tutores de IA",
-            "Ajuda com a lição de casa e Espaço de Calma",
-            "Painel de progresso"
+            "2 tutores: Sage (língua inglesa) e Nova (matemática)",
+            "60 minutos de aprendizagem por semana (compartilhados)",
+            "Painel de progresso",
+            "Sem cartão de crédito — nunca"
           ],
-          "cta": "Iniciar teste grátis",
+          "cta": "Começar com o Free",
           "featured": false
         },
         {
-          "name": "Família Plus",
-          "for": "Para a família toda",
-          "price": "$29",
-          "per": "/mês",
+          "name": "AIVO Pro",
+          "plan": "pro",
+          "for": "Para avançar com foco",
+          "price": "$39.99",
+          "per": "/aluno/mês",
           "features": [
-            "Até 4 alunos",
-            "Tudo do Family",
-            "Colaboração da equipe de apoio",
-            "Acompanhamento de metas IEP",
-            "Suporte prioritário"
+            "Até 3 alunos",
+            "Língua inglesa e matemática ilimitadas",
+            "2 matérias adicionais à sua escolha",
+            "Teste grátis de 30 dias — cartão obrigatório; nada é cobrado até o fim do teste",
+            "Cancele quando quiser"
           ],
-          "cta": "Iniciar teste grátis",
+          "cta": "Testar grátis por 30 dias",
           "featured": true
         },
         {
-          "name": "Escolas e Redes de Ensino",
-          "for": "Para salas de aula e redes de ensino",
-          "price": "Personalizado",
+          "name": "AIVO Premium",
+          "plan": "premium",
+          "for": "Tudo desbloqueado",
+          "price": "$59.99",
+          "per": "/aluno/mês",
+          "features": [
+            "Até 5 alunos",
+            "As 16 matérias — os 14 tutores de IA",
+            "Fonoaudiologia e aprendizagem socioemocional incluídas",
+            "Teste grátis de 30 dias — cartão obrigatório; nada é cobrado até o fim do teste",
+            "Cancele quando quiser"
+          ],
+          "cta": "Testar grátis por 30 dias",
+          "featured": false
+        },
+        {
+          "name": "AIVO Enterprise",
+          "for": "Para escolas e redes de ensino",
+          "price": "Sob medida",
           "per": "",
           "features": [
-            "Alunos ilimitados",
-            "Gestão de turmas com SIS e SSO",
-            "Administração de rede e de escola",
+            "Vagas de alunos por contrato",
+            "Integração SIS e SSO",
+            "Administração de rede e escola",
             "Conformidade e relatórios",
             "Gerente de sucesso dedicado"
           ],
-          "cta": "Agendar uma demonstração",
-          "featured": false
+          "cta": "Falar com vendas",
+          "featured": false,
+          "contact": true
         }
       ],
       "includes": {
         "title": "Todos os planos incluem",
-        "sub": "O essencial nunca é um item à parte.",
+        "sub": "O essencial nunca é um adicional pago.",
         "items": [
-          "Todos os 14 tutores de IA e o Cloud Coach",
+          "Tutores de IA para cada matéria incluída",
           "Um Cérebro Virtual privado por aluno",
-          "Espaço de Calma sensorialmente acolhedor",
+          "Espaço de Calma adaptado ao sensorial",
           "Painéis de progresso em linguagem simples",
           "Privacidade alinhada à COPPA, sem anúncios",
           "Sem treinamento de modelos de terceiros"
         ]
       },
       "faq": {
-        "title": "Perguntas sobre preços e cobrança",
-        "sub": "Os detalhes práticos, de forma transparente.",
+        "title": "Dúvidas sobre preços e cobrança",
+        "sub": "Os detalhes práticos, desde já.",
         "items": [
           {
-            "q": "Existe mesmo um teste grátis?",
-            "a": "Sim — todos os planos incluem um teste grátis de 30 dias, sem necessidade de cartão de crédito. Você não será cobrado, a menos que escolha continuar."
+            "q": "Como funciona o teste grátis de 30 dias?",
+            "a": "O AIVO Pro e o AIVO Premium incluem um teste grátis de 30 dias. É preciso um cartão para começar o teste, mas ele não é cobrado durante os 30 dias. Quando o teste termina, o plano vira automaticamente uma assinatura paga, a menos que você cancele antes. O plano Free nunca precisa de cartão."
           },
           {
-            "q": "Posso alterar ou cancelar o meu plano?",
-            "a": "Sim. Você pode fazer upgrade, downgrade ou cancelar quando quiser, e as alterações entram em vigor na sua próxima data de cobrança."
+            "q": "Preciso de cartão de crédito?",
+            "a": "Para o Free, não — o AIVO Free não precisa de cartão, nunca. Os testes dos planos pagos exigem cartão desde o início, mas você não será cobrado até o fim do teste, e pode cancelar antes em Configurações → Cobrança."
+          },
+          {
+            "q": "Posso mudar ou cancelar meu plano?",
+            "a": "Sim. Você pode fazer upgrade, downgrade ou cancelar quando quiser; as mudanças valem a partir da próxima data de cobrança, e cancelar durante o teste significa que você nunca é cobrado."
           },
           {
             "q": "Quantas crianças podem usar um plano?",
-            "a": "O plano Family cobre um aluno; o Family Plus cobre até quatro alunos. Escolas e redes de ensino recebem alunos ilimitados em um plano personalizado."
+            "a": "O Free cobre 1 aluno. O Pro cobre até 3 alunos e o Premium até 5 — ambos cobrados por aluno. Escolas e redes de ensino têm vagas por contrato no Enterprise."
           },
           {
-            "q": "Vocês oferecem preços para escolas e redes de ensino?",
-            "a": "Sim. Os preços para escolas e redes de ensino são personalizados e baseados no tamanho e nas necessidades, e incluem SSO, gestão de turmas, administração, relatórios e um DPA. Fale com a nossa equipe para um orçamento."
+            "q": "Vocês têm preços para escolas e redes de ensino?",
+            "a": "Sim. O preço do Enterprise é sob medida, conforme o tamanho e as necessidades, e inclui SSO, integração de turmas, administração, relatórios e um DPA. Fale com nossa equipe para um orçamento."
           },
           {
-            "q": "Quais formas de pagamento vocês aceitam?",
-            "a": "Os planos pagos são cobrados via cartão. Os planos de rede de ensino podem ser organizados por meio do processo de compras da sua instituição."
-          },
-          {
-            "q": "O meu preço vai mudar de forma inesperada?",
-            "a": "O preço do seu plano é mostrado antes de você assinar. Sempre avisaremos com antecedência sobre qualquer mudança, e você pode cancelar quando quiser."
+            "q": "Meu preço vai mudar sem aviso?",
+            "a": "O preço do seu plano é mostrado antes de você assinar e novamente antes de o teste virar assinatura paga. Sempre avisaremos com antecedência sobre qualquer mudança, e você pode cancelar quando quiser."
           }
         ]
       },
-      "disclaimer": "Todos os planos incluem um teste grátis de 30 dias · Sem cartão de crédito · Cancele quando quiser.",
+      "disclaimer": "Teste grátis de 30 dias nos planos pagos — cartão obrigatório; você não será cobrado até o fim do teste. O plano Free não precisa de cartão.",
       "finalCta": {
-        "title": "Encontre o plano ideal para o seu aluno",
-        "body": "Comece grátis em minutos, ou fale com a nossa equipe sobre a sua escola ou rede de ensino.",
-        "primary": "Teste grátis",
-        "primaryHref": "/signup",
-        "secondary": "Fale com a nossa equipe",
+        "title": "Encontre o plano certo para o seu aluno",
+        "body": "Comece com o Free em minutos — sem cartão — ou experimente o Pro ou o Premium grátis por 30 dias. Escolas e redes de ensino: fale com nossa equipe.",
+        "primary": "Começar grátis",
+        "primaryHref": "/signup?plan=free",
+        "secondary": "Falar com nossa equipe",
         "secondaryHref": "/contact"
       }
     },
@@ -3050,7 +3121,7 @@
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Veja como funciona",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Teste grátis de 30 dias · Sem cartão de crédito · Feito para a privacidade das crianças",
+        "trust": "Comece grátis — sem cartão · Teste de 30 dias nos planos pagos · Feito para a privacidade das crianças",
         "highlights": [
           {
             "value": "14",
@@ -3164,7 +3235,7 @@
           },
           {
             "q": "Quanto custa?",
-            "a": "As famílias podem começar com um teste grátis de 30 dias, sem cartão de crédito. Os planos começam em $19/mês — consulte a página de preços para mais detalhes."
+            "a": "As famílias podem começar grátis com 2 tutores e 60 minutos por semana — sem cartão de crédito. O AIVO Pro custa $39.99/aluno/mês e o Premium $59.99/aluno/mês, ambos com teste grátis de 30 dias (cartão obrigatório; nada é cobrado até o fim do teste) — veja a página de preços."
           },
           {
             "q": "Como isso é diferente de um app de aprendizagem comum?",
@@ -3174,7 +3245,7 @@
       },
       "cta": {
         "title": "Comece grátis para a sua família",
-        "body": "Um jeito mais gentil de aprender para o seu filho — 30 dias grátis, sem cartão de crédito.",
+        "body": "Um jeito mais gentil de aprender para o seu filho — comece grátis sem cartão, ou experimente um plano pago grátis por 30 dias.",
         "primary": "Teste grátis",
         "primaryHref": "/signup",
         "secondary": "Ver preços",
@@ -3938,7 +4009,7 @@
           },
           {
             "q": "Quanto custa?",
-            "a": "As famílias podem começar com um teste grátis de 30 dias, sem cartão de crédito. Os preços para escolas e redes de ensino são sob medida — consulte a página de preços."
+            "a": "As famílias podem começar grátis sem cartão, ou experimentar um plano pago grátis por 30 dias (cartão obrigatório; nada é cobrado até o fim do teste). Os preços para escolas e redes de ensino são sob medida — veja a página de preços."
           }
         ]
       },
@@ -7220,7 +7291,7 @@
               "items": [
                 {
                   "icon": "💳",
-                  "sub": "R$19/mês · ativo",
+                  "sub": "$39.99/aluno/mês · ativo",
                   "title": "Plano Família"
                 },
                 {

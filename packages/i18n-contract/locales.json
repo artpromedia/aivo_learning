@@ -1,5 +1,5 @@
 {
-  "$generated": "DO NOT EDIT — run `pnpm --filter @aivo/i18n-contract gen:json`. Source: src/index.ts.",
+  "$generated": "DO NOT EDIT \u2014 run `pnpm --filter @aivo/i18n-contract gen:json`. Source: src/index.ts.",
   "defaultLocale": "en",
   "supportedLocales": [
     "en",
@@ -27,7 +27,7 @@
     },
     "es": {
       "id": "es",
-      "nativeName": "Español",
+      "nativeName": "Espa\u00f1ol",
       "englishName": "Spanish",
       "direction": "ltr",
       "fallbackLocale": "en",
@@ -38,7 +38,7 @@
     },
     "fr": {
       "id": "fr",
-      "nativeName": "Français",
+      "nativeName": "Fran\u00e7ais",
       "englishName": "French",
       "direction": "ltr",
       "fallbackLocale": "en",
@@ -60,7 +60,7 @@
     },
     "pt": {
       "id": "pt",
-      "nativeName": "Português",
+      "nativeName": "Portugu\u00eas",
       "englishName": "Portuguese",
       "direction": "ltr",
       "fallbackLocale": "en",
@@ -71,7 +71,7 @@
     },
     "zh": {
       "id": "zh",
-      "nativeName": "中文",
+      "nativeName": "\u4e2d\u6587",
       "englishName": "Chinese (Simplified)",
       "direction": "ltr",
       "fallbackLocale": "en",
@@ -82,7 +82,7 @@
     },
     "ja": {
       "id": "ja",
-      "nativeName": "日本語",
+      "nativeName": "\u65e5\u672c\u8a9e",
       "englishName": "Japanese",
       "direction": "ltr",
       "fallbackLocale": "en",
@@ -93,7 +93,7 @@
     },
     "ko": {
       "id": "ko",
-      "nativeName": "한국어",
+      "nativeName": "\ud55c\uad6d\uc5b4",
       "englishName": "Korean",
       "direction": "ltr",
       "fallbackLocale": "en",
@@ -104,7 +104,7 @@
     },
     "ar": {
       "id": "ar",
-      "nativeName": "العربية",
+      "nativeName": "\u0627\u0644\u0639\u0631\u0628\u064a\u0629",
       "englishName": "Arabic",
       "direction": "rtl",
       "fallbackLocale": "en",
@@ -115,7 +115,7 @@
     },
     "hi": {
       "id": "hi",
-      "nativeName": "हिन्दी",
+      "nativeName": "\u0939\u093f\u0928\u094d\u0926\u0940",
       "englishName": "Hindi",
       "direction": "ltr",
       "fallbackLocale": "en",
@@ -173,7 +173,11 @@
     "PIN",
     "AAC",
     "COPPA",
-    "FERPA"
+    "FERPA",
+    "AIVO Free",
+    "AIVO Pro",
+    "AIVO Premium",
+    "AIVO Enterprise"
   ],
   "tutorNames": [
     "Nova",

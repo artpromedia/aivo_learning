@@ -741,6 +741,7 @@ const TENANT_SCOPE_FILTER_PATTERNS = [
   // billing-svc: tenant match + billing-manager role (PARENT/admins only;
   // learners and care-team denied). Wraps ensureTenantAccess.
   /\bensureBillingAccess\b/,
+  /\bscopeLearner\b/,
   /\btenantId\s*:\s*(?:request|req|ctx|auth|actor|claims|user)\.[\w$.]*tenantId\b/,
   /\btenantId\s*=\s*(?:request|req|ctx|auth|actor|claims|user)\.[\w$.]*tenantId\b/,
   /\bwithTenantScope\b/,

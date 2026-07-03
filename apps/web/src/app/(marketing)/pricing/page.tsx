@@ -2,7 +2,8 @@ import * as React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { Check, ArrowRight, ChevronDown, Home, Users, Building2 } from "lucide-react";
+import { Check, ArrowRight, ChevronDown, Home, Users, Sparkles, Building2 } from "lucide-react";
+import { PLAN_CATALOG_VERSION, isPlanId, isSelfServePlan } from "@aivo/billing-entitlements";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import {
   SITE_URL, SITE_NAME, abs, organizationSchema, websiteSchema, softwareApplicationSchema,
@@ -11,9 +12,23 @@ import {
 } from "@/lib/seo";
 
 const PATH = "/pricing";
-const TIER_ICONS = [Home, Users, Building2];
+const TIER_ICONS = [Home, Users, Sparkles, Building2];
 
-interface Tier { name: string; for: string; price: string; per: string; features: string[]; cta: string; featured: boolean; contact?: boolean }
+interface Tier { name: string; plan?: string; for: string; price: string; per: string; features: string[]; cta: string; featured: boolean; contact?: boolean }
+
+/**
+ * CTA target for a tier. The i18n catalogs carry a locale-independent `plan`
+ * id ("free" | "pro" | "premium") so signup preselects the plan the parent
+ * clicked; anything unexpected falls back to a plain /signup. Prices shown in
+ * the tier cards come from the message catalogs and are pinned to
+ * @aivo/billing-entitlements PLAN_CATALOG by src/i18n/__tests__/pricing-catalog-drift.test.ts.
+ */
+function tierHref(tier: Tier): string {
+  if (tier.contact) return "/contact";
+  const plan = tier.plan ?? "";
+  if (isPlanId(plan) && (plan === "free" || isSelfServePlan(plan))) return `/signup?plan=${plan}`;
+  return "/signup";
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("marketing.pricing.meta");
@@ -74,14 +89,15 @@ export default async function PricingPage() {
       </section>
 
       {/* TIERS */}
-      <section className="bg-white">
-        <div className="mx-auto max-w-[1080px] px-6 pt-4">
-          <div className="grid items-start gap-[22px] md:grid-cols-3">
+      <section className="bg-white" data-plan-catalog-version={PLAN_CATALOG_VERSION}>
+        <div className="mx-auto max-w-[1240px] px-6 pt-4">
+          <div className="grid items-start gap-[22px] md:grid-cols-2 xl:grid-cols-4">
             {tiers.map((tier, i) => {
               const Icon = TIER_ICONS[i] ?? TIER_ICONS[0];
-              // Branch on a stable, locale-independent flag (not the translated price
-              // string) so non-English locales route the enterprise tier to /contact too.
-              const href = tier.contact ? "/contact" : "/signup";
+              // Branch on stable, locale-independent flags (not translated strings)
+              // so every locale routes enterprise to /contact and paid tiers to
+              // /signup?plan=… identically.
+              const href = tierHref(tier);
               return (
                 <div key={tier.name} className={`relative flex flex-col rounded-[24px] bg-white p-8 ${tier.featured ? "border-2 border-primary shadow-[0_22px_50px_-18px_rgba(124,58,237,0.4)] md:-mt-3 md:mb-3" : "border border-[#EFEAF8] shadow-card"}`}>
                   {tier.featured && (

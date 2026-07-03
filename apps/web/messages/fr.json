@@ -187,7 +187,11 @@
       "passwordHelp": "Au moins 8 caractères avec un mélange de lettres, de chiffres et de symboles.",
       "signin": "Se connecter",
       "subtitle": "Rejoignez AIVO Learning et lancez dès aujourd’hui le parcours d’apprentissage de votre famille.",
-      "title": "Créez votre compte"
+      "title": "Créez votre compte",
+      "planStarting": "Démarrage : {plan}",
+      "planPaidSummary": "Essai gratuit de 30 jours — carte requise, vous ne serez pas débité avant la fin de l’essai. Ensuite, {price}/apprenant/mois.",
+      "planFreeSummary": "Gratuit pour toujours — sans carte, jamais. 2 tuteurs (Sage et Nova) et 60 minutes d’apprentissage par semaine.",
+      "planChangeNote": "Vous pourrez confirmer ou modifier ce choix pendant la configuration."
     },
     "verify": {
       "checkInboxTitle": "Vérifiez votre boîte de réception",
@@ -293,7 +297,8 @@
       "aboutYou": "À propos de vous",
       "addLearner": "Ajouter un élève",
       "assessment": "Évaluation",
-      "ready": "Prêt"
+      "ready": "Prêt",
+      "plan": "Choix du forfait"
     },
     "maybeLater": "Peut-être plus tard",
     "back": "Retour",
@@ -322,13 +327,15 @@
       },
       "privacy": "Les informations de votre élève sont privées, réservées à votre famille et à l'équipe que vous invitez.",
       "howWeProtect": "Comment nous les protégeons →",
-      "cta": "Continuer vers l'évaluation",
+      "cta": "Ajouter l’apprenant et continuer",
       "doneTitle": "{name} a été ajouté·e ! 🎉",
-      "doneBody": "Ensuite, une courte évaluation tout en douceur aide AIVO à créer un plan de départ idéal. Elle prend environ 5 minutes et s'enregistre au fur et à mesure.",
-      "startAssessment": "Commencer l'évaluation",
+      "doneBody": "Ensuite, choisissez le forfait qui convient à votre famille : commencez avec Free ou démarrez un essai gratuit de 30 jours. Puis une évaluation courte et sereine construit un plan de départ sur mesure.",
       "later": "Je le ferai plus tard",
       "createError": "Impossible d’ajouter l’apprenant — veuillez réessayer.",
-      "creating": "Ajout en cours…"
+      "creating": "Ajout en cours…",
+      "choosePlan": "Choisissez votre forfait",
+      "limitReached": "La limite d’apprenants de votre forfait est atteinte, nous n’avons donc pas pu ajouter {name}.",
+      "limitUpgradeCta": "Voir les forfaits pour ajouter plus d’apprenants"
     },
     "assessment": {
       "sections": {
@@ -730,6 +737,50 @@
       "kidSafe": "Adapté aux enfants",
       "subtitle": "Tape tes 4 chiffres pour ouvrir ton espace d’apprentissage.",
       "title": "Saisis ton code PIN"
+    },
+    "plan": {
+      "eyebrow": "Choisissez votre forfait",
+      "title": "Choisissez le forfait qui convient",
+      "subtitle": "Commencez avec Free, ou démarrez un essai gratuit de 30 jours d’un forfait payant. Rien ne démarre tant que vous n’avez pas confirmé votre choix.",
+      "fallbackNotice": "Impossible de charger les tarifs en direct — affichage du catalogue de forfaits intégré.",
+      "fromSignup": "Choisi à l’inscription",
+      "mostPopular": "Le plus populaire",
+      "perLearnerMonth": "/apprenant/mois",
+      "freeForever": "Gratuit pour toujours",
+      "trialBadge": "Essai gratuit de 30 jours",
+      "cardRequiredNote": "Carte requise — aucun débit aujourd’hui",
+      "noCardNote": "Sans carte — jamais",
+      "learnerLimitOne": "1 profil d’apprenant",
+      "learnerLimitUpTo": "Jusqu’à {count} apprenants",
+      "weeklyMinutes": "{minutes} minutes d’apprentissage par semaine (mutualisées)",
+      "unlimitedTime": "Temps d’apprentissage illimité",
+      "freeTutors": "2 tuteurs : Sage (langue et littérature anglaises) et Nova (maths)",
+      "proSubjects": "Langue et littérature anglaises et maths en illimité, plus 2 matières de votre choix",
+      "premiumSubjects": "Les 16 matières avec les 14 tuteurs IA",
+      "enterpriseBody": "Pour les écoles et les districts — places sponsorisées facturées par contrat.",
+      "enterpriseCta": "Contacter les ventes",
+      "choosePrompt": "Sélectionnez un forfait pour continuer.",
+      "freeCta": "Continuer avec Free",
+      "freeActivating": "Configuration de Free…",
+      "freeErr": "Impossible d’enregistrer votre choix Free — veuillez réessayer.",
+      "freeDoneTitle": "Vous êtes prêt avec AIVO Free",
+      "freeDoneBody": "Voici ce qui est inclus dès aujourd’hui — vous pourrez passer à un forfait supérieur à tout moment depuis Paramètres → Facturation.",
+      "freeDoneCta": "Continuer vers l’évaluation",
+      "trialTitle": "Démarrez votre essai gratuit de 30 jours de {plan}",
+      "trialLength": "Votre essai gratuit dure {days} jours.",
+      "trialIncludes": "Tout ce qui figure sur la carte {plan} est inclus dès le premier jour.",
+      "trialCard": "Carte requise maintenant — vous ne serez PAS débité aujourd’hui.",
+      "trialBilling": "La facturation commence le {date}, sauf annulation de votre part.",
+      "trialCancel": "Annulez à tout moment avant cette date depuis Paramètres → Facturation.",
+      "consentLabel": "J’accepte que la carte que je fournis soit débitée de {price}/apprenant/mois à partir du {date}, sauf si j’annule.",
+      "paidCta": "Continuer vers le paiement sécurisé",
+      "paidRedirecting": "Ouverture du paiement sécurisé…",
+      "checkoutErr": "Impossible de démarrer le paiement — veuillez réessayer.",
+      "unavailableTitle": "Le paiement n’est pas disponible pour le moment",
+      "unavailableBody": "Nous n’avons pas pu démarrer l’étape de paiement : aucune carte n’a été collectée et rien n’a été débité. Vous pouvez réessayer, ou continuer avec Free pour l’instant et passer à un forfait supérieur plus tard depuis Paramètres → Facturation.",
+      "continueFreeInstead": "Continuer avec Free pour l’instant",
+      "retry": "Réessayer",
+      "canceledNotice": "Le paiement a été annulé — votre carte n’a pas été débitée. Choisissez un forfait quand vous serez prêt."
     }
   },
   "learner": {
@@ -2409,7 +2460,7 @@
       "title": "Prêt·e pour une façon plus douce d’apprendre ?",
       "body": "Offrez à votre enfant la joie d’un environnement d’apprentissage apaisé, conçu pour son esprit unique et précieux.",
       "cta": "Démarrez votre essai gratuit de 30 jours",
-      "subtext": "Sans carte bancaire"
+      "subtext": "Commencez gratuitement — sans carte bancaire"
     },
     "appDownload": {
       "label": "Téléchargez l’application mobile AIVO",
@@ -2802,9 +2853,9 @@
     },
     "pricing": {
       "meta": {
-        "title": "Tarifs AIVO — Forfaits pour les familles, les écoles et les districts",
-        "description": "Des tarifs AIVO simples : commencez par un essai gratuit de 30 jours, sans carte bancaire. Forfaits famille à partir de 19 $/mois ; forfaits sur mesure pour les écoles et les districts. Annulation à tout moment.",
-        "keywords": "tarifs AIVO, tarifs logiciel d’éducation spécialisée, coût application d’apprentissage, forfait famille, tarifs école district"
+        "title": "Tarifs AIVO — Forfaits Free, Pro, Premium et Enterprise",
+        "description": "Des tarifs AIVO simples : commencez gratuitement avec 2 tuteurs et 60 min/semaine — sans carte, jamais. AIVO Pro à 39,99 $/apprenant/mois et Premium à 59,99 $/apprenant/mois, avec un essai gratuit de 30 jours (carte requise, aucun débit avant la fin de l’essai). Forfaits Enterprise sur mesure pour les écoles et les districts.",
+        "keywords": "tarifs AIVO, tarifs logiciel d’éducation spécialisée, coût application d’apprentissage, forfait gratuit, AIVO Pro, AIVO Premium, tarifs écoles et districts"
       },
       "breadcrumb": "Tarifs",
       "eyebrow": "Tarifs",
@@ -2812,76 +2863,96 @@
       "hero": {
         "eyebrow": "Tarifs",
         "title": "Des forfaits simples pour les familles et les écoles",
-        "sub": "Commencez par un essai gratuit de 30 jours — sans carte bancaire. Choisissez le forfait qui vous convient, et modifiez-le ou annulez-le à tout moment."
+        "sub": "Commencez avec Free — sans carte, jamais. Les forfaits payants incluent un essai gratuit de 30 jours : une carte est requise, mais vous ne serez pas débité avant la fin de l’essai. Changez ou annulez à tout moment."
       },
       "answer": {
         "eyebrow": "En bref",
         "q": "Combien coûte AIVO ?",
-        "a": "Les familles peuvent démarrer AIVO avec un essai gratuit de 30 jours et sans carte bancaire. Les forfaits famille payants commencent à 19 $/mois pour un apprenant, ou 29 $/mois pour jusqu’à quatre apprenants avec collaboration de l’équipe d’accompagnement et suivi des objectifs PEI. Les écoles et les districts bénéficient de tarifs sur mesure adaptés à la taille et aux besoins, avec SSO, gestion des effectifs, contrôles d’administration et un avenant de traitement des données. Chaque forfait peut être modifié ou annulé à tout moment.",
+        "a": "AIVO Free est à 0 $ pour toujours : un apprenant, 2 tuteurs — Sage (langue et littérature anglaises) et Nova (maths) — et 60 minutes d’apprentissage mutualisées par semaine, sans carte bancaire, jamais. AIVO Pro est à 39,99 $ par apprenant et par mois, avec l’anglais et les maths en illimité plus 2 matières supplémentaires de votre choix, pour 3 apprenants maximum. AIVO Premium est à 59,99 $ par apprenant et par mois, avec les 16 matières et les 14 tuteurs IA, pour 5 apprenants maximum. Pro et Premium démarrent par un essai gratuit de 30 jours : une carte est requise dès le départ mais n’est pas débitée avant la fin de l’essai, et le forfait devient payant à la fin de l’essai sauf annulation de votre part. Les écoles et les districts bénéficient d’une tarification Enterprise sur mesure.",
         "facts": [
-          "Essai gratuit de 30 jours, sans carte bancaire",
-          "Forfaits famille à partir de 19 $/mois",
-          "Jusqu’à 4 apprenants avec Family Plus",
-          "Forfaits sur mesure pour les écoles et les districts",
-          "Modification ou annulation à tout moment"
+          "Free : 2 tuteurs (Sage et Nova), 60 min/semaine — sans carte, jamais",
+          "Pro : 39,99 $/apprenant/mois — anglais et maths en illimité, plus 2 matières au choix",
+          "Premium : 59,99 $/apprenant/mois — les 16 matières, les 14 tuteurs IA",
+          "Essai gratuit de 30 jours sur les forfaits payants — carte requise, aucun débit avant la fin de l’essai",
+          "Enterprise : tarification sur mesure pour les écoles et les districts"
         ]
       },
       "popular": "Le plus populaire",
       "tiers": [
         {
-          "name": "Famille",
-          "for": "Pour un apprenant à la maison",
-          "price": "19 $",
-          "per": "/mois",
+          "name": "AIVO Free",
+          "plan": "free",
+          "for": "Commencez sans frais",
+          "price": "$0",
+          "per": "",
           "features": [
             "1 profil d’apprenant",
-            "Les 14 tuteurs IA",
-            "Aide aux devoirs et Espace calme",
-            "Tableau de bord des progrès"
+            "2 tuteurs : Sage (langue et littérature anglaises) et Nova (maths)",
+            "60 minutes d’apprentissage par semaine (mutualisées)",
+            "Tableau de bord de progression",
+            "Sans carte bancaire — jamais"
           ],
-          "cta": "Démarrer l’essai gratuit",
+          "cta": "Commencer avec Free",
           "featured": false
         },
         {
-          "name": "Famille Plus",
-          "for": "Pour toute la famille",
-          "price": "29 $",
-          "per": "/mois",
+          "name": "AIVO Pro",
+          "plan": "pro",
+          "for": "Pour progresser avec méthode",
+          "price": "$39.99",
+          "per": "/apprenant/mois",
           "features": [
-            "Jusqu’à 4 apprenants",
-            "Tout ce qui est inclus dans Family",
-            "Collaboration de l’équipe d’accompagnement",
-            "Suivi des objectifs PEI",
-            "Support prioritaire"
+            "Jusqu’à 3 apprenants",
+            "Langue et littérature anglaises et maths en illimité",
+            "2 matières supplémentaires de votre choix",
+            "Essai gratuit de 30 jours — carte requise, aucun débit avant la fin de l’essai",
+            "Annulation à tout moment"
           ],
-          "cta": "Démarrer l’essai gratuit",
+          "cta": "Essayer 30 jours gratuitement",
           "featured": true
         },
         {
-          "name": "École et district",
-          "for": "Pour les classes et les districts",
+          "name": "AIVO Premium",
+          "plan": "premium",
+          "for": "Tout est débloqué",
+          "price": "$59.99",
+          "per": "/apprenant/mois",
+          "features": [
+            "Jusqu’à 5 apprenants",
+            "Les 16 matières — les 14 tuteurs IA",
+            "Orthophonie et apprentissage socio-émotionnel inclus",
+            "Essai gratuit de 30 jours — carte requise, aucun débit avant la fin de l’essai",
+            "Annulation à tout moment"
+          ],
+          "cta": "Essayer 30 jours gratuitement",
+          "featured": false
+        },
+        {
+          "name": "AIVO Enterprise",
+          "for": "Pour les écoles et les districts",
           "price": "Sur mesure",
           "per": "",
           "features": [
-            "Apprenants illimités",
-            "Gestion des effectifs SIS et SSO",
+            "Places d’apprenants par contrat",
+            "Synchronisation SIS et SSO",
             "Administration district et école",
             "Conformité et rapports",
             "Responsable de réussite dédié"
           ],
-          "cta": "Réserver une démo",
-          "featured": false
+          "cta": "Contacter les ventes",
+          "featured": false,
+          "contact": true
         }
       ],
       "includes": {
-        "title": "Chaque forfait comprend",
+        "title": "Chaque forfait inclut",
         "sub": "L’essentiel n’est jamais une option payante.",
         "items": [
-          "Les 14 tuteurs IA et le Cloud Coach",
+          "Des tuteurs IA pour chaque matière incluse",
           "Un Cerveau Virtuel privé par apprenant",
-          "Un Espace calme adapté aux sens",
-          "Des tableaux de bord des progrès en langage clair",
-          "Une confidentialité alignée COPPA, sans publicité",
+          "Un Espace Calme adapté au sensoriel",
+          "Des tableaux de bord de progression en langage clair",
+          "Une confidentialité alignée sur COPPA, sans publicité",
           "Aucun entraînement de modèles tiers"
         ]
       },
@@ -2890,37 +2961,37 @@
         "sub": "Les détails pratiques, sans détour.",
         "items": [
           {
-            "q": "Y a-t-il vraiment un essai gratuit ?",
-            "a": "Oui — chaque forfait comprend un essai gratuit de 30 jours sans carte bancaire requise. Vous ne serez débité que si vous choisissez de continuer."
+            "q": "Comment fonctionne l’essai gratuit de 30 jours ?",
+            "a": "AIVO Pro et AIVO Premium incluent un essai gratuit de 30 jours. Une carte est requise pour démarrer l’essai, mais elle n’est pas débitée pendant les 30 jours. À la fin de l’essai, le forfait se convertit automatiquement en abonnement payant sauf si vous annulez avant. Le forfait Free ne nécessite jamais de carte."
           },
           {
-            "q": "Puis-je modifier ou annuler mon forfait ?",
-            "a": "Oui. Vous pouvez passer à un forfait supérieur ou inférieur, ou annuler à tout moment, et les changements prennent effet à votre prochaine date de facturation."
+            "q": "Ai-je besoin d’une carte bancaire ?",
+            "a": "Pas pour Free — AIVO Free ne nécessite aucune carte, jamais. Les essais des forfaits payants requièrent une carte dès le départ, mais vous ne serez pas débité avant la fin de l’essai, et vous pouvez annuler à tout moment avant, depuis Paramètres → Facturation."
           },
           {
-            "q": "Combien d’enfants peuvent utiliser un seul forfait ?",
-            "a": "Le forfait Family couvre un apprenant ; Family Plus couvre jusqu’à quatre apprenants. Les écoles et les districts bénéficient d’apprenants illimités dans le cadre d’un forfait sur mesure."
+            "q": "Puis-je changer ou annuler mon forfait ?",
+            "a": "Oui. Vous pouvez passer à un forfait supérieur ou inférieur, ou annuler à tout moment ; les changements prennent effet à votre prochaine date de facturation, et annuler pendant l’essai signifie que vous n’êtes jamais débité."
+          },
+          {
+            "q": "Combien d’enfants peuvent utiliser un forfait ?",
+            "a": "Free couvre 1 apprenant. Pro couvre jusqu’à 3 apprenants et Premium jusqu’à 5 — tous deux facturés par apprenant. Les écoles et les districts disposent de places par contrat avec Enterprise."
           },
           {
             "q": "Proposez-vous des tarifs pour les écoles et les districts ?",
-            "a": "Oui. Les tarifs pour les écoles et les districts sont sur mesure et basés sur la taille et les besoins, et comprennent le SSO, la gestion des effectifs, l’administration, les rapports et un DPA. Parlez-en à notre équipe pour obtenir un devis."
+            "a": "Oui. La tarification Enterprise est sur mesure, selon la taille et les besoins, et inclut SSO, synchronisation des listes, administration, rapports et un DPA. Parlez à notre équipe pour un devis."
           },
           {
-            "q": "Quels moyens de paiement acceptez-vous ?",
-            "a": "Les forfaits payants sont facturés par carte. Les forfaits district peuvent être organisés via le processus d’achat de votre établissement."
-          },
-          {
-            "q": "Mon tarif peut-il changer de façon inattendue ?",
-            "a": "Le prix de votre forfait est indiqué avant votre abonnement. Nous vous préviendrons toujours à l’avance de tout changement, et vous pouvez annuler à tout moment."
+            "q": "Mon tarif peut-il changer sans prévenir ?",
+            "a": "Le prix de votre forfait est affiché avant votre abonnement, puis de nouveau avant que votre essai ne devienne payant. Nous vous préviendrons toujours à l’avance de tout changement, et vous pouvez annuler à tout moment."
           }
         ]
       },
-      "disclaimer": "Tous les forfaits comprennent un essai gratuit de 30 jours · Sans carte bancaire · Annulation à tout moment.",
+      "disclaimer": "Essai gratuit de 30 jours sur les forfaits payants — carte requise, vous ne serez pas débité avant la fin de l’essai. Le forfait Free ne nécessite aucune carte.",
       "finalCta": {
         "title": "Trouvez le forfait qui convient à votre apprenant",
-        "body": "Commencez gratuitement en quelques minutes, ou parlez à notre équipe au sujet de votre école ou de votre district.",
-        "primary": "Essai gratuit",
-        "primaryHref": "/signup",
+        "body": "Commencez avec Free en quelques minutes — sans carte — ou essayez Pro ou Premium gratuitement pendant 30 jours. Écoles et districts : parlez à notre équipe.",
+        "primary": "Commencer gratuitement",
+        "primaryHref": "/signup?plan=free",
         "secondary": "Parler à notre équipe",
         "secondaryHref": "/contact"
       }
@@ -3050,7 +3121,7 @@
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Voir comment ça marche",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Essai gratuit de 30 jours · Sans carte bancaire · Conçu pour la confidentialité des enfants",
+        "trust": "Commencez gratuitement — sans carte · Essai de 30 jours sur les forfaits payants · Conçu pour la confidentialité des enfants",
         "highlights": [
           {
             "value": "14",
@@ -3164,7 +3235,7 @@
           },
           {
             "q": "Combien cela coûte-t-il ?",
-            "a": "Les familles peuvent commencer par un essai gratuit de 30 jours, sans carte bancaire. Les forfaits commencent à 19 $/mois — consultez la page des tarifs pour plus de détails."
+            "a": "Les familles peuvent commencer gratuitement avec 2 tuteurs et 60 minutes par semaine — sans carte bancaire. AIVO Pro est à 39,99 $/apprenant/mois et Premium à 59,99 $/apprenant/mois, chacun avec un essai gratuit de 30 jours (carte requise, aucun débit avant la fin de l’essai) — voir la page des tarifs."
           },
           {
             "q": "En quoi est-ce différent d’une application d’apprentissage classique ?",
@@ -3174,7 +3245,7 @@
       },
       "cta": {
         "title": "Commencez gratuitement pour votre famille",
-        "body": "Une façon plus douce d’apprendre pour votre enfant — 30 jours gratuits, sans carte bancaire.",
+        "body": "Une façon plus douce d’apprendre pour votre enfant — commencez gratuitement sans carte, ou essayez un forfait payant gratuitement pendant 30 jours.",
         "primary": "Essai gratuit",
         "primaryHref": "/signup",
         "secondary": "Voir les tarifs",
@@ -3938,7 +4009,7 @@
           },
           {
             "q": "Combien cela coûte-t-il ?",
-            "a": "Les familles peuvent commencer par un essai gratuit de 30 jours, sans carte bancaire. Les tarifs pour les écoles et les districts sont sur mesure — consultez la page des tarifs."
+            "a": "Les familles peuvent commencer gratuitement sans carte, ou essayer un forfait payant gratuitement pendant 30 jours (carte requise, aucun débit avant la fin de l’essai). Les tarifs écoles et districts sont sur mesure — voir la page des tarifs."
           }
         ]
       },
@@ -7220,7 +7291,7 @@
               "items": [
                 {
                   "icon": "💳",
-                  "sub": "19 $/mois · actif",
+                  "sub": "39,99 $/apprenant/mois · actif",
                   "title": "Forfait Famille"
                 },
                 {

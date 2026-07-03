@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Sparkles, Lock, ArrowRight } from "lucide-react";
 import * as api from "@/lib/api";
@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import { Button } from "@/components/primitives/Button";
 import { FieldError } from "@/components/states/FieldError";
 import { StepperRow, type Step } from "@/components/onboarding/Stepper";
+import { isSignupPlanId } from "@/lib/api/signupPlan";
 
 const GRADES = ["preK", "k2", "g35", "g68", "g912"] as const;
 const IEPS = ["yes", "no", "unsure"] as const;
@@ -18,6 +19,11 @@ export default function AddLearnerPage() {
   const t = useTranslations("onboarding");
   const ta = useTranslations("onboarding.addLearner");
   const router = useRouter();
+  const params = useSearchParams();
+  // Plan carried from /signup?plan=… — forwarded to the Choose-plan step so it
+  // preselects there. Validated; anything unexpected is dropped.
+  const qpPlan = params.get("plan");
+  const carriedPlan = qpPlan && isSignupPlanId(qpPlan) ? qpPlan : null;
 
   const [phase, setPhase] = React.useState<"form" | "done">("form");
   const [name, setName] = React.useState("");
@@ -53,8 +59,9 @@ export default function AddLearnerPage() {
   const steps: Step[] = [
     { label: t("steps.aboutYou"), state: "done" },
     { label: t("steps.addLearner"), state: phase === "done" ? "done" : "active", num: "2" },
-    { label: t("steps.assessment"), state: phase === "done" ? "active" : "todo", num: "3" },
-    { label: t("steps.ready"), state: "todo", num: "4" },
+    { label: t("steps.plan"), state: phase === "done" ? "active" : "todo", num: "3" },
+    { label: t("steps.assessment"), state: "todo", num: "4" },
+    { label: t("steps.ready"), state: "todo", num: "5" },
   ];
 
   return (
@@ -173,16 +180,14 @@ export default function AddLearnerPage() {
             {submitError === "generic" && <FieldError>{ta("createError")}</FieldError>}
             {submitError === "limit" && (
               <div role="alert" className="mt-3 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3">
-                {/* i18n keys pending: onboarding.addLearner.limitReached / limitUpgradeCta */}
                 <p className="text-[13px] font-bold leading-relaxed text-amber-900">
-                  Your plan&apos;s learner limit has been reached, so we couldn&apos;t add{" "}
-                  {name.trim() || "this learner"}.
+                  {ta("limitReached", { name: name.trim() })}
                 </p>
                 <Link
                   href="/parent/settings?tab=billing"
                   className="mt-1.5 inline-flex items-center gap-1.5 text-[13px] font-extrabold text-primary hover:underline"
                 >
-                  See plan options to add more learners
+                  {ta("limitUpgradeCta")}
                   <ArrowRight className="size-[14px]" aria-hidden />
                 </Link>
               </div>
@@ -206,12 +211,14 @@ export default function AddLearnerPage() {
               shape="rounded"
               rightIcon={<ArrowRight className="size-[18px]" aria-hidden />}
               onClick={() =>
+                // Next: the Choose-plan step (learnerId now exists for per-learner
+                // checkout). The signup-carried plan rides along to preselect there.
                 router.push(
-                  `/onboarding/assessment?learnerId=${encodeURIComponent(learnerId ?? "")}&name=${encodeURIComponent(name.trim())}`,
+                  `/onboarding/plan?learnerId=${encodeURIComponent(learnerId ?? "")}&name=${encodeURIComponent(name.trim())}${carriedPlan ? `&plan=${carriedPlan}` : ""}`,
                 )
               }
             >
-              {ta("startAssessment")}
+              {ta("choosePlan")}
             </Button>
             <p className="mt-3.5">
               <Link href="/parent/home" className="text-[13px] font-bold text-muted">

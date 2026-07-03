@@ -162,6 +162,11 @@ function allowedIdentical(value) {
   if (v.length <= 1) return true;
   if (!/\p{L}/u.test(v)) return true; // no letters: digits, punctuation, symbols
   if (/^https?:\/\//i.test(v) || /^[\w.-]+@[\w.-]+$/.test(v)) return true; // url / email
+  // Machine values that are locale-invariant by design: app-relative hrefs
+  // ("/signup?plan=free") and lowercase identifier slugs ("free", "pro") that
+  // code — not the reader — consumes.
+  if (/^\/[\w\-/?#=&.]*$/.test(v)) return true;
+  if (/^[a-z][a-z0-9_-]*$/.test(v) && !v.includes(" ")) return true;
   if (DNT.has(v)) return true; // a single approved brand/acronym
   // A value built only of approved tokens (e.g. "AIVO" / "IEP / 504").
   const tokens = v.split(/[\s/|,.:–—-]+/).filter(Boolean);
