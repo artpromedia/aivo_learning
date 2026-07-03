@@ -100,6 +100,29 @@ function ensureTenantAccess(user: JWTPayload, tenantId: string, reply: FastifyRe
   return false;
 }
 
+/**
+ * Roles allowed to read/manage a tenant's BILLING state (subscription,
+ * card, invoices, cancellation, plan changes). Learners must never see
+ * billing, and care-team members (teachers/caregivers/therapists) are not
+ * granted the parent's payment details by tenant membership alone —
+ * entitlement reads (which tutors are unlocked) stay open to the tenant.
+ */
+const BILLING_MANAGER_ROLES = new Set([
+  "PARENT",
+  "PLATFORM_ADMIN",
+  "DISTRICT_ADMIN",
+  "SCHOOL_ADMIN",
+]);
+
+function ensureBillingAccess(user: JWTPayload, tenantId: string, reply: FastifyReply): boolean {
+  if (!ensureTenantAccess(user, tenantId, reply)) return false;
+  if (!BILLING_MANAGER_ROLES.has(user.role)) {
+    reply.status(403).send({ error: "Billing is only visible to the account owner" });
+    return false;
+  }
+  return true;
+}
+
 function normalizeStatus(stripeStatus: string | null, legacy: string | null): SubscriptionStatus {
   const s = (stripeStatus || legacy || "").toLowerCase();
   switch (s) {
@@ -256,7 +279,7 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
     async (request, reply) => {
       const { tenantId } = request.params as { tenantId: string };
       const user = (request as any).user as JWTPayload;
-      if (!ensureTenantAccess(user, tenantId, reply)) return;
+      if (!ensureBillingAccess(user, tenantId, reply)) return;
 
       const row = await loadSubscriptionRow(db, tenantId);
       if (!row) {
@@ -327,7 +350,7 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       const user = (request as any).user as JWTPayload;
       if (!tenantId || !planId)
         return reply.code(400).send({ error: "tenantId and planId required" });
-      if (!ensureTenantAccess(user, tenantId, reply)) return;
+      if (!ensureBillingAccess(user, tenantId, reply)) return;
 
       // Enterprise is a contract sale, never self-serve. To stop billing,
       // callers use POST /subscription/:tenantId/cancel (there is no free
@@ -369,7 +392,7 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
         utmMedium?: string;
         utmCampaign?: string;
       };
-      if (!ensureTenantAccess(user, body.tenantId, reply)) return;
+      if (!ensureBillingAccess(user, body.tenantId, reply)) return;
       if (!isSelfServePlan(body.planId)) {
         return reply.code(400).send({
           error:
@@ -442,7 +465,7 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
     async (request, reply) => {
       const user = (request as any).user as JWTPayload;
       const body = request.body as { tenantId: string; returnUrl?: string };
-      if (!ensureTenantAccess(user, body.tenantId, reply)) return;
+      if (!ensureBillingAccess(user, body.tenantId, reply)) return;
       const row = await loadSubscriptionRow(db, body.tenantId);
       if (!row?.stripeCustomerId) {
         return reply
@@ -474,7 +497,7 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
     async (request, reply) => {
       const { tenantId } = request.params as { tenantId: string };
       const user = (request as any).user as JWTPayload;
-      if (!ensureTenantAccess(user, tenantId, reply)) return;
+      if (!ensureBillingAccess(user, tenantId, reply)) return;
       const row = await loadSubscriptionRow(db, tenantId);
       if (!row) return (reply as any).code(404).send({ error: "No active subscription" });
       if (row.stripeSubscriptionId) {
@@ -505,7 +528,7 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
     async (request, reply) => {
       const { tenantId } = request.params as { tenantId: string };
       const user = (request as any).user as JWTPayload;
-      if (!ensureTenantAccess(user, tenantId, reply)) return;
+      if (!ensureBillingAccess(user, tenantId, reply)) return;
       const row = await loadSubscriptionRow(db, tenantId);
       if (!row?.stripeSubscriptionId)
         return reply.code(404).send({ error: "No active subscription" });
@@ -542,7 +565,7 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
     async (request, reply) => {
       const { tenantId } = request.params as { tenantId: string };
       const user = (request as any).user as JWTPayload;
-      if (!ensureTenantAccess(user, tenantId, reply)) return;
+      if (!ensureBillingAccess(user, tenantId, reply)) return;
       const body = (request.body ?? {}) as { planId?: string; termsAccepted?: boolean };
       const planId = body.planId;
       if (!planId || !isPlanId(planId) || !isSelfServePlan(planId)) {
@@ -613,7 +636,7 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       const tenantId = body.tenantId;
       const user = (request as any).user as JWTPayload;
       if (!tenantId) return reply.code(400).send({ error: "tenantId required" });
-      if (!ensureTenantAccess(user, tenantId, reply)) return;
+      if (!ensureBillingAccess(user, tenantId, reply)) return;
 
       // A tenant with a live paid subscription doesn't "activate Free" —
       // they cancel (POST /subscription/:tenantId/cancel) and downgrade at
@@ -671,7 +694,7 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       }
       const { tenantId } = request.params as { tenantId: string };
       const user = (request as any).user as JWTPayload;
-      if (!ensureTenantAccess(user, tenantId, reply)) return;
+      if (!ensureBillingAccess(user, tenantId, reply)) return;
       const body = (request.body ?? {}) as { planId?: string; plan?: string };
       const planId = body.planId ?? body.plan;
       if (!planId) return reply.code(400).send({ error: "planId required" });
@@ -706,7 +729,7 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       }
       const { tenantId } = request.params as { tenantId: string };
       const user = (request as any).user as JWTPayload;
-      if (!ensureTenantAccess(user, tenantId, reply)) return;
+      if (!ensureBillingAccess(user, tenantId, reply)) return;
       const body = (request.body ?? {}) as { brand?: string; last4?: string };
       const row = await loadSubscriptionRow(db, tenantId);
       if (!row) return reply.code(404).send({ error: "No active subscription" });
@@ -733,7 +756,7 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
     async (request, reply) => {
       const { tenantId } = request.params as { tenantId: string };
       const user = (request as any).user as JWTPayload;
-      if (!ensureTenantAccess(user, tenantId, reply)) return;
+      if (!ensureBillingAccess(user, tenantId, reply)) return;
       const subRow = await loadSubscriptionRow(db, tenantId);
       const periodStart =
         subRow?.currentPeriodStart ?? new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
@@ -768,7 +791,7 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
     async (request, reply) => {
       const { tenantId } = request.params as { tenantId: string };
       const user = (request as any).user as JWTPayload;
-      if (!ensureTenantAccess(user, tenantId, reply)) return;
+      if (!ensureBillingAccess(user, tenantId, reply)) return;
       const rows = await db
         .select()
         .from(invoicesTable)
