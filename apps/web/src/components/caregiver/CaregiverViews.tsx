@@ -26,6 +26,7 @@ import { CaregiverAccessBanner } from "./CaregiverAccessBanner";
 import { LearnerSwitcher } from "./LearnerSwitcher";
 import { PermissionGuarded } from "./PermissionGuarded";
 import { useCaregiverScope } from "./CaregiverScope";
+import { LessonShellSummariesSection } from "@/components/parent/views/LessonShellSummaryCard";
 
 function NoAccessSplash() {
   const t = useTranslations("caregiver");
@@ -200,19 +201,26 @@ export function CaregiverSessionsView() {
 function SessionsContent() {
   const tc = useTranslations("common");
   const t = useTranslations("caregiver.sessions");
+  const { activeLearnerId } = useCaregiverScope();
   const sessions = useActiveLearnerResult((id) => api.listSessions(id) as any);
   if (sessions.status === "loading") return <Loading label={tc("states.loading")} card={false} />;
   const list = (sessions.data as any[]) ?? [];
-  if (list.length === 0) return <EmptyState title={t("empty")} body="" />;
+  // Completed adaptive-lesson summaries render even when no upcoming sessions
+  // exist — a caregiver's most common view the morning after a lesson.
+  const summaries = activeLearnerId ? <LessonShellSummariesSection learnerId={activeLearnerId} /> : null;
+  if (list.length === 0) return <div><EmptyState title={t("empty")} body="" />{summaries}</div>;
   return (
-    <ul className="space-y-3">
-      {list.map((s: any) => (
-        <li key={s.id} className="rounded-[14px] border border-default bg-card p-4">
-          <div className="text-[13.5px] font-bold text-ink">{s.title}</div>
-          <div className="text-[12.5px] text-muted">{s.kind} · {s.startsAt}</div>
-        </li>
-      ))}
-    </ul>
+    <div>
+      <ul className="space-y-3">
+        {list.map((s: any) => (
+          <li key={s.id} className="rounded-[14px] border border-default bg-card p-4">
+            <div className="text-[13.5px] font-bold text-ink">{s.title}</div>
+            <div className="text-[12.5px] text-muted">{s.kind} · {s.startsAt}</div>
+          </li>
+        ))}
+      </ul>
+      {summaries}
+    </div>
   );
 }
 

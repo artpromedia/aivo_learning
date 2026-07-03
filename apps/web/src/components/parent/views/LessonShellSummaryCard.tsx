@@ -1,0 +1,178 @@
+"use client";
+
+/**
+ * Adult-facing lesson session summary (design handoff specs/05).
+ *
+ * One payload, five audiences: the same SessionSummary renders for parent,
+ * teacher, caregiver (view-only), therapist and district surfaces — this
+ * component is the shared card. Adult styling (slate, no playful chrome);
+ * shows evidence (time, hints, breaks, confidence, mastery movement,
+ * observations, next step, homework tie) without transcripts or clinical
+ * labels — the payload is learner-safe by construction.
+ */
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import { CheckCircle2, Star, Timer, Lightbulb, CloudSun, HeartHandshake } from "lucide-react";
+import type { SessionSummary } from "@aivo/lesson-shell";
+import { listLessonShellSummaries } from "@/lib/api/lesson-shell";
+import { cn } from "@/lib/cn";
+
+export function LessonShellSummaryCard({ summary }: { summary: SessionSummary }) {
+  const t = useTranslations("parent.lessonSummary");
+  const masteryFrom = Math.round(summary.masteryFrom);
+  const masteryTo = Math.round(summary.masteryTo);
+
+  return (
+    <article className="rounded-[16px] border border-slate-200 bg-white p-5 shadow-sm">
+      <header className="flex flex-wrap items-center gap-3">
+        <span aria-hidden className="grid size-10 place-items-center rounded-[12px] bg-slate-100 text-xl">
+          {tutorEmoji(summary.tutorSlug)}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="font-heading text-[16px] font-bold text-slate-900">
+            {t("finished", { learner: summary.learner, lesson: summary.lesson, tutor: summary.tutorName })}
+          </h3>
+          <p className="text-[12.5px] text-slate-500">
+            {summary.subject} · {summary.skillCode} · {new Date(summary.date).toLocaleDateString()}
+          </p>
+        </div>
+        {summary.completed && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[12px] font-bold text-emerald-700">
+            <CheckCircle2 className="size-3.5" aria-hidden /> {t("completedPill")}
+          </span>
+        )}
+      </header>
+
+      <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <Stat icon={Timer} label={t("statMinutes")} value={String(summary.mins)} />
+        <Stat icon={Lightbulb} label={t("statHints")} value={String(summary.hintsUsed)} />
+        <Stat icon={CloudSun} label={t("statBreaks")} value={String(summary.breaks)} />
+        <Stat icon={Star} label={t("statStars")} value={String(summary.stars)} />
+      </dl>
+
+      <div className="mt-4">
+        <div className="flex items-center justify-between text-[12.5px] font-semibold text-slate-600">
+          <span>{t("mastery")}</span>
+          <span>
+            {masteryFrom}% → <span className="text-emerald-700">{masteryTo}%</span>
+          </span>
+        </div>
+        <div
+          className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-100"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={masteryTo}
+          aria-label={t("mastery")}
+        >
+          <div className="relative h-full rounded-full bg-emerald-500 motion-safe:transition-all motion-safe:duration-700" style={{ width: `${Math.min(100, masteryTo)}%` }}>
+            <span
+              aria-hidden
+              className="absolute top-[-2px] h-3.5 w-0.5 bg-slate-400"
+              style={{ left: `${masteryTo > 0 ? Math.min(99, (masteryFrom / Math.max(masteryTo, 1)) * 100) : 0}%` }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {summary.flagsUsed.length > 0 && (
+        <div className="mt-4">
+          <h4 className="text-[12.5px] font-bold uppercase tracking-wide text-slate-500">{t("noticed")}</h4>
+          <ul className="mt-1.5 space-y-1">
+            {summary.flagsUsed.map((flag) => (
+              <li key={flag} className="flex items-start gap-2 text-[13.5px] text-slate-700">
+                <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-slate-400" aria-hidden />
+                {flag}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {(summary.confidence.start || summary.confidence.end) && (
+        <p className="mt-3 text-[13px] text-slate-600">
+          <HeartHandshake className="mr-1 inline size-3.5 text-slate-400" aria-hidden />
+          {t("confidence", {
+            start: summary.confidence.start ?? "—",
+            end: summary.confidence.end ?? "—",
+          })}
+        </p>
+      )}
+
+      <div className="mt-4 rounded-[12px] border border-violet-100 bg-violet-50 px-4 py-3">
+        <div className="text-[12px] font-bold uppercase tracking-wide text-violet-700">{t("nextStep")}</div>
+        <p className="mt-0.5 text-[13.5px] font-semibold text-violet-900">{summary.nextUp}</p>
+      </div>
+      {summary.homeworkTie && (
+        <div className="mt-2 rounded-[12px] border border-teal-100 bg-teal-50 px-4 py-3">
+          <div className="text-[12px] font-bold uppercase tracking-wide text-teal-700">{t("homeworkTie")}</div>
+          <p className="mt-0.5 text-[13.5px] font-semibold text-teal-900">{summary.homeworkTie}</p>
+        </div>
+      )}
+      {summary.supportsActive.length > 0 && (
+        <p className="mt-3 text-[12.5px] text-slate-500">
+          {t("supportsActive")}: {summary.supportsActive.join(" · ")}
+        </p>
+      )}
+    </article>
+  );
+}
+
+function Stat({ icon: Icon, label, value }: { icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>; label: string; value: string }) {
+  return (
+    <div className="rounded-[12px] bg-slate-50 px-3 py-2.5">
+      <dt className="flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">
+        <Icon className="size-3.5" aria-hidden /> {label}
+      </dt>
+      <dd className="mt-0.5 font-heading text-[18px] font-bold text-slate-900">{value}</dd>
+    </div>
+  );
+}
+
+const TUTOR_EMOJI: Record<string, string> = {
+  nova: "🔢", sage: "📚", spark: "🔬", chrono: "🏛️", pixel: "💻", echo: "🗣️", harmony: "💜",
+  atlas: "🌍", cadence: "🎵", vigor: "🏃", lingua: "🌐", forge: "⚙️", compass: "🧭", muse: "🎨",
+};
+function tutorEmoji(slug: string): string {
+  return TUTOR_EMOJI[slug] ?? "⭐";
+}
+
+/**
+ * Recent lesson summaries section for adult session views. Fetches through
+ * the shared lesson-shell client (learning-svc → in-process fallback).
+ */
+export function LessonShellSummariesSection({ learnerId, className }: { learnerId: string; className?: string }) {
+  const t = useTranslations("parent.lessonSummary");
+  const [rows, setRows] = React.useState<Array<{ sessionId: string; summary: SessionSummary }> | null>(null);
+  const [failed, setFailed] = React.useState(false);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    setRows(null);
+    setFailed(false);
+    void listLessonShellSummaries(learnerId).then((res) => {
+      if (cancelled) return;
+      if (res.status === "success" && Array.isArray(res.data)) setRows(res.data);
+      else setFailed(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [learnerId]);
+
+  // No summaries yet is a normal state (new learner) — render nothing rather
+  // than an empty shout; failures also stay quiet here because the page has
+  // its own primary content and this section is additive.
+  if (failed || !rows || rows.length === 0) return null;
+
+  return (
+    <section className={cn("mt-8", className)} aria-label={t("sectionTitle")}>
+      <h2 className="font-heading text-[20px] font-bold text-ink">{t("sectionTitle")}</h2>
+      <div className="mt-3 grid gap-4 lg:grid-cols-2">
+        {rows.slice(0, 4).map((row) => (
+          <LessonShellSummaryCard key={row.sessionId} summary={row.summary} />
+        ))}
+      </div>
+    </section>
+  );
+}

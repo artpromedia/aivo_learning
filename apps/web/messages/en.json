@@ -1809,6 +1809,21 @@
       "empty": "No learners yet",
       "emptyBody": "Add your first learner and AIVO will build their personalized Brain Clone.",
       "errorTitle": "We couldn’t load learners"
+    },
+    "lessonSummary": {
+      "sectionTitle": "Lesson summaries",
+      "finished": "{learner} finished “{lesson}” with {tutor}",
+      "completedPill": "Lesson completed",
+      "statMinutes": "Minutes",
+      "statHints": "Hints",
+      "statBreaks": "Breaks",
+      "statStars": "Stars",
+      "mastery": "Skill mastery",
+      "noticed": "What we noticed",
+      "confidence": "Confidence check-in: started “{start}”, ended “{end}”",
+      "nextStep": "Recommended next step",
+      "homeworkTie": "Homework connection",
+      "supportsActive": "Supports active"
     }
   },
   "learner": {

@@ -12,6 +12,7 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { useParentLearners, useActiveLearnerResult } from "../ParentLearnerContext";
+import { LessonShellSummariesSection } from "./LessonShellSummaryCard";
 
 const KIND_ICON: Record<Session["kind"], { icon: LucideIcon; tint: string; tag: string }> = {
   ai_lesson: { icon: Sparkles, tint: "bg-primary/10 text-primary", tag: "bg-primary/10 text-primary-dark" },
@@ -61,6 +62,10 @@ export function SessionsView() {
           </a>
         </div>
       )}
+
+      {/* Completed adaptive-lesson summaries (specs/05): the same payload the
+          teacher / caregiver / therapist surfaces render. */}
+      {activeLearner && <LessonShellSummariesSection learnerId={activeLearner.id} />}
 
       <div className="mt-6 font-heading text-base font-bold text-ink">{t("upcomingTitle")}</div>
 

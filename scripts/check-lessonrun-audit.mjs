@@ -164,6 +164,9 @@ const ALLOW_TIMER_FILES = new Set([
 // fetches; the hook itself is audited. (Adding a player here means we trust
 // its hook delegation.)
 const PLAYER_HOOK_DELEGATES = new Set([
+  // LessonShellClient delegates the session lifecycle to useLessonSession
+  // (prepare/answer/event/complete through the lesson-shell runtime).
+  "apps/web/src/components/learner/lesson-shell/LessonShellClient.tsx",
   // TutorStageClient delegates the session lifecycle to useBeatRunner.
   "apps/web/src/components/learner/TutorStageClient.tsx",
   // Mobile TutorStage delegates to useBeatRunner.
@@ -591,6 +594,10 @@ const OUTBOUND_WRITE_RES = [
   /\bagentTurn\s*\(/,
   /\bstreamTutor\s*\(/,
   /\buseBeatRunner\s*\(/,
+  /\buseLessonSession\s*\(/,
+  /\bprepareLessonShell\s*\(/,
+  /\banswerLessonShellStep\s*\(/,
+  /\bcompleteLessonShellSession\s*\(/,
   /\buseMutation\s*\(/,
   /\bcall\s*<[^>]+>\s*\([^)]*method\s*:\s*["'](POST|PUT|PATCH)["']/i,
 ];
@@ -609,6 +616,9 @@ function fileHasOutboundWrite(text) {
 // Patterns that PROVE a player issues a real session-start.
 const START_PATTERNS = [
   /\bstartLessonSession\s*\(/,
+  /\bprepareLessonShell\s*\(/,
+  /\buseLessonSession\s*\(/,
+  /\/api\/(?:learning\/)?lesson-shell\/prepare\b/,
   /\bstartSession\s*\(/,
   /\buseBeatRunner\s*\(/,
   /\/api\/learning(?:-svc)?\/sessions\b/,
@@ -652,6 +662,10 @@ function auditR3NoStart(file, rel, text) {
 // ---------------------------------------------------------------------------
 const TELEMETRY_PATTERNS = [
   /\/api\/learning\/surface-telemetry\b/,
+  /\/api\/(?:learning\/)?lesson-shell\/[^"'`]+\/(?:answer|event)\b/,
+  /\banswerLessonShellStep\s*\(/,
+  /\bsendLessonShellEvent\s*\(/,
+  /\buseLessonSession\s*\(/,
   /\/api\/learning(?:-svc)?\/sessions\/[^"'`]+\/events\b/,
   /\/api\/learning(?:-svc)?\/events\b/,
   /\badvanceBeat\s*\(/,
@@ -691,6 +705,9 @@ function auditR4NoTelemetry(file, rel, text) {
 // ---------------------------------------------------------------------------
 const COMPLETE_PATTERNS = [
   /\bcompleteLessonStageSession\s*\(/,
+  /\bcompleteLessonShellSession\s*\(/,
+  /\/api\/(?:learning\/)?lesson-shell\/[^"'`]+\/complete\b/,
+  /\buseLessonSession\s*\(/,
   /\bcompleteSession\s*\(/,
   /\bfinishLesson\s*\(/,
   /\bcloseSession\s*\(/,
