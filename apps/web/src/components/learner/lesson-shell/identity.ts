@@ -1,0 +1,48 @@
+"use client";
+
+/**
+ * Shared bits for the Adaptive Lesson Shell renderer (specs/01).
+ * One shell, 14 skins: tutor identity arrives as data (`TutorShellIdentity`)
+ * and every component paints with those tokens — structure never changes.
+ */
+import type * as React from "react";
+import type { RenderProfile, Step, TutorShellIdentity } from "@aivo/lesson-shell";
+
+/** Neutral brand skin used while the tutor identity is still loading. */
+export function tutorOrFallback(tutor: TutorShellIdentity | null, tutorSlug: string): TutorShellIdentity {
+  if (tutor) return tutor;
+  const slug = tutorSlug || "tutor";
+  return {
+    slug: slug as TutorShellIdentity["slug"],
+    name: slug.charAt(0).toUpperCase() + slug.slice(1),
+    emoji: "✨",
+    subject: "",
+    color: "#7C3AED",
+    tint: "#F4F1FB",
+    border: "#E6DFF6",
+    promise: "",
+    shell: "",
+  };
+}
+
+/**
+ * WCAG 2.2 focus ring (specs/04 §2): 3px, offset 2. Pair with `ringStyle()`
+ * to paint the ring in the tutor accent, or add `focus-visible:ring-primary`
+ * for the brand accent.
+ */
+export const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-offset-2";
+
+/** Inline CSS-var override so the focus ring takes the tutor color. */
+export function ringStyle(color: string): React.CSSProperties {
+  return { "--tw-ring-color": color } as React.CSSProperties;
+}
+
+/** simplifiedCopy accommodation: `simplePrompt` replaces `prompt` when present. */
+export function stepPromptText(step: Step, renderProfile: RenderProfile | null): string {
+  return renderProfile?.simplifiedCopy && step.simplePrompt ? step.simplePrompt : step.prompt;
+}
+
+/** TTS script for a step (may differ from the visible prompt). */
+export function stepReadAloudText(step: Step, renderProfile: RenderProfile | null): string {
+  return step.readAloud ?? stepPromptText(step, renderProfile);
+}

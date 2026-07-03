@@ -1,0 +1,415 @@
+"use client";
+
+/**
+ * LessonShellClient — the learner-facing Adaptive Lesson Shell (design
+ * handoff specs/01/03/04). One shell, 14 tutor skins: identity arrives as
+ * `TutorShellIdentity` tokens, structure never changes. All pedagogy comes
+ * from the server via useLessonSession; this component only renders the
+ * view and calls its actions.
+ */
+import * as React from "react";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { X } from "lucide-react";
+import { cn } from "@/lib/cn";
+import { useSpeech } from "@/lib/useSpeech";
+import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
+import { ErrorState } from "@/components/states/ErrorState";
+import { Loading } from "@/components/states/Loading";
+import { Button } from "@/components/primitives/Button";
+import { BreakOverlay } from "./BreakOverlay";
+import { ChatDrawer } from "./ChatDrawer";
+import { CompleteOverlay } from "./CompleteOverlay";
+import { FeedbackBanner } from "./FeedbackBanner";
+import { HintPanel } from "./HintPanel";
+import { LessonHeader } from "./LessonHeader";
+import { LessonRoadmap } from "./LessonRoadmap";
+import { LessonStateScreen } from "./LessonStateScreen";
+import { MadeForYouCard } from "./MadeForYouCard";
+import { MasteryMeter } from "./MasteryMeter";
+import { StepActivity } from "./StepActivity";
+import { StepVisualView } from "./StepVisualView";
+import { SupportToolbar } from "./SupportToolbar";
+import { TalkBar } from "./TalkBar";
+import { TutorPromptBubble } from "./TutorPromptBubble";
+import { WhyThisChip } from "./WhyThisChip";
+import { FOCUS_RING, ringStyle, stepPromptText, stepReadAloudText, tutorOrFallback } from "./identity";
+
+export interface LessonShellClientProps {
+  learnerId: string;
+  tutorSlug: string;
+  mode?: "lesson" | "homework";
+}
+
+export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: LessonShellClientProps) {
+  const t = useTranslations("learner.lesson");
+  const router = useRouter();
+  const speech = useSpeech();
+  const view = useLessonSession({ learnerId, tutorSlug, mode, speak: speech.speak });
+
+  const tutor = tutorOrFallback(view.tutor, tutorSlug);
+  const [exiting, setExiting] = React.useState(false);
+  const [chatPrefill, setChatPrefill] = React.useState<string | null>(null);
+
+  // Save the partial session, then leave. Resume is offered within 7 days.
+  const handleExit = React.useCallback(async () => {
+    if (exiting) return;
+    setExiting(true);
+    try {
+      await view.exitAndSave();
+    } finally {
+      router.push("/learner/stages");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exiting, router, view.exitAndSave]);
+
+  // Voice-unavailable is reported once per session, however many speak steps.
+  const voiceFallbackSentRef = React.useRef(false);
+  const { voiceFallback } = view;
+  const handleVoiceUnsupported = React.useCallback(() => {
+    if (voiceFallbackSentRef.current) return;
+    voiceFallbackSentRef.current = true;
+    voiceFallback();
+  }, [voiceFallback]);
+
+  const openChatWith = (message: string | null) => {
+    setChatPrefill(message);
+    view.openChat(true);
+  };
+
+  // ---------------------------------------------------------------- states
+  if (view.status === "loading") {
+    return (
+      <div role="status" className="mx-auto max-w-md px-6 py-16 text-center">
+        <img src="/assets/cloud-coach.png" alt="" aria-hidden className="mx-auto h-20 w-auto motion-safe:animate-floaty" />
+        <h2 className="mt-4 font-heading text-xl font-bold text-ink">{t("states.loadingTitle", { tutor: tutor.name })}</h2>
+        <p className="mt-1 text-sm font-bold text-muted">{t("states.loadingSub")}</p>
+        <div className="mt-7 space-y-3" aria-hidden>
+          <div className="skeleton h-24 !rounded-[20px]" />
+          <div className="skeleton mx-auto h-4 w-3/4" />
+          <div className="skeleton mx-auto h-4 w-1/2" />
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <div className="skeleton h-14 !rounded-[16px]" />
+            <div className="skeleton h-14 !rounded-[16px]" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (view.status === "error") {
+    return (
+      <div className="mx-auto max-w-md px-4 py-16">
+        <ErrorState onRetry={() => view.start()} />
+      </div>
+    );
+  }
+
+  if (view.status === "systemState" && view.systemState && view.systemState !== "ready" && view.systemState !== "resume") {
+    return (
+      <LessonStateScreen
+        state={view.systemState}
+        tutor={view.tutor}
+        tutorSlug={tutorSlug}
+        learnerId={learnerId}
+        context={view.stateContext}
+        onRetry={() => view.start()}
+      />
+    );
+  }
+
+  if (view.status === "resumeOffer") {
+    if (!view.resume) {
+      return (
+        <div className="mx-auto max-w-md px-4 py-16">
+          <ErrorState onRetry={() => view.start({ startFresh: true })} />
+        </div>
+      );
+    }
+    return (
+      <div className="mx-auto max-w-md px-4 py-14">
+        <div className="rounded-card border border-subtle bg-card px-8 py-10 text-center shadow-card">
+          <img src="/assets/cloud-coach.png" alt="" aria-hidden className="mx-auto h-16 w-auto motion-safe:animate-floaty" />
+          <h2 className="mt-4 font-heading text-xl font-bold text-ink">{t("resumeTitle")}</h2>
+          <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">
+            {t("resumeBody", { step: view.resume.stepIndex + 1, lesson: view.resume.lessonTitle })}
+          </p>
+          <div className="mt-6 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
+            <Button variant="primary" size="sm" onClick={() => view.start({ resumeSessionId: view.resume!.sessionId })}>
+              {t("resumeKeepGoing")}
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => view.start({ startFresh: true })}>
+              {t("resumeStartFresh")}
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (view.status === "saving") {
+    return (
+      <div className="grid place-items-center px-4 py-24">
+        <Loading label={t("completeSaving")} />
+      </div>
+    );
+  }
+
+  if (view.status === "completeError") {
+    // The completion write failed — be honest instead of celebrating.
+    return (
+      <div className="mx-auto max-w-md px-4 py-16">
+        <ErrorState
+          title={t("completeErrorTitle")}
+          body={t("completeErrorBody")}
+          onRetry={view.retryCompletion}
+          retryLabel={t("tryAgain")}
+        />
+      </div>
+    );
+  }
+
+  if (view.status === "complete") {
+    if (!view.summary) {
+      return (
+        <div className="mx-auto max-w-md px-4 py-16">
+          <ErrorState onRetry={() => view.start()} />
+        </div>
+      );
+    }
+    return <CompleteOverlay summary={view.summary} tutor={tutor} />;
+  }
+
+  // ---------------------------------------------------------------- inStep
+  const step = view.step;
+  const lesson = view.lesson;
+  if (view.status !== "inStep" || !step || !lesson) {
+    return (
+      <div className="mx-auto max-w-md px-4 py-16">
+        <ErrorState onRetry={() => view.start()} />
+      </div>
+    );
+  }
+
+  const rp = view.renderProfile;
+  const largeText = !!rp?.largeText;
+  const promptText = stepPromptText(step, rp);
+  const readText = stepReadAloudText(step, rp);
+  const minutesLeft =
+    view.usage?.remainingSeconds != null && view.usage.remainingSeconds <= 900
+      ? Math.max(1, Math.ceil(view.usage.remainingSeconds / 60))
+      : null;
+  const masteryLabel =
+    mode === "homework" ? t("masteryHomework") : tutor.slug === "harmony" ? t("masteryFeeling") : t("mastery");
+  const revealClues = view.revealedHints.length > 0 || view.phase === "right" || view.phase === "support";
+  const isSpeakStep = step.kind === "speak";
+
+  const visualBlock = step.visual ? (
+    <div className="mt-4">
+      <StepVisualView visual={step.visual} tutor={tutor} revealClues={revealClues} largeText={largeText} />
+    </div>
+  ) : null;
+
+  const canvas = (
+    <div className="rounded-[28px] border border-subtle bg-white px-4 py-5 shadow-md sm:px-7 sm:py-6 lg:min-h-[420px]">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="rounded-pill px-3 py-1 text-[11.5px] font-extrabold" style={{ background: tutor.tint, color: tutor.color }}>
+          {t(`stages.${step.stage}`)}
+        </span>
+        {step.brainWhy && <WhyThisChip text={step.brainWhy} />}
+        <span className="ml-auto text-[11.5px] font-extrabold text-muted-faint">
+          {t("stepOf", { current: view.stepIndex + 1, total: lesson.steps.length })}
+        </span>
+      </div>
+
+      {/* visualsFirst accommodation: pictures lead, never gated behind text. */}
+      {rp?.visualsFirst && visualBlock}
+      {promptText && (
+        <div className="mt-4">
+          <TutorPromptBubble
+            tutor={tutor}
+            text={promptText}
+            largeText={largeText}
+            autoRead={!!rp?.readAloudAuto}
+            onReadAloud={() => view.readAloud(readText)}
+          />
+        </div>
+      )}
+      {!rp?.visualsFirst && visualBlock}
+
+      <div className="mt-5">
+        <StepActivity
+          key={step.id}
+          step={step}
+          lesson={lesson}
+          renderProfile={rp}
+          tutor={tutor}
+          phase={view.phase}
+          awaitingNext={view.awaitingNext}
+          onAnswer={view.answer}
+          onNext={view.next}
+          onExit={() => void handleExit()}
+          onVoiceUnsupported={handleVoiceUnsupported}
+        />
+      </div>
+
+      {view.error && (
+        <p role="alert" className="mt-3 text-[12.5px] font-bold text-error">
+          {view.error}
+        </p>
+      )}
+
+      {(view.phase !== "idle" || view.feedback) && (
+        <div className="mt-4">
+          <FeedbackBanner phase={view.phase} text={view.feedback} />
+        </div>
+      )}
+
+      {(view.revealedHints.length > 0 || view.anotherWayText || view.encouragement) && (
+        <div className="mt-4">
+          <HintPanel hints={view.revealedHints} anotherWay={view.anotherWayText} encouragement={view.encouragement} />
+        </div>
+      )}
+
+      {view.awaitingNext && step.kind !== "welcome" && (
+        <button
+          type="button"
+          onClick={view.next}
+          className={cn(
+            "mt-5 w-full rounded-[16px] font-heading font-bold text-white shadow-purple motion-safe:animate-pop-in",
+            largeText ? "min-h-[64px] text-[18px]" : "min-h-[56px] text-[17px]",
+            FOCUS_RING,
+          )}
+          style={{ background: tutor.color, ...ringStyle(tutor.color) }}
+        >
+          {t("next")}
+        </button>
+      )}
+    </div>
+  );
+
+  return (
+    <div
+      className="min-h-screen"
+      style={{
+        background: `radial-gradient(ellipse 80% 40% at 50% 0%, color-mix(in srgb, ${tutor.color} 9%, transparent) 0%, transparent 55%)`,
+      }}
+    >
+      <LessonHeader
+        tutor={tutor}
+        lessonTitle={lesson.title}
+        stageIndex={view.stageIndex}
+        minutesLeft={minutesLeft}
+        onExit={() => void handleExit()}
+        exiting={exiting}
+      />
+
+      <div className="mx-auto max-w-[1280px] px-4 pb-8 pt-3 lg:px-6 lg:pt-5">
+        {/* < 1024px: roadmap becomes a horizontal chip stepper under the header. */}
+        <div className="lg:hidden">
+          <LessonRoadmap variant="chips" currentIndex={view.stageIndex} tutor={tutor} />
+        </div>
+
+        <div className="lg:grid lg:grid-cols-[248px_minmax(0,1fr)_210px] lg:items-start lg:gap-6">
+          <aside className="hidden lg:sticky lg:top-[84px] lg:block lg:space-y-4">
+            <LessonRoadmap variant="rail" currentIndex={view.stageIndex} tutor={tutor} />
+            <MasteryMeter
+              pct={view.masteryEst}
+              delta={view.masteryEst - view.masteryStart}
+              label={masteryLabel}
+              color={tutor.color}
+              confidenceGoal={!!rp?.confidenceGoal}
+            />
+            {rp && <MadeForYouCard renderProfile={rp} />}
+          </aside>
+
+          <main className="mx-auto mt-3 w-full max-w-[760px] lg:mt-0">
+            {canvas}
+
+            {/* < 1024px: support tools as an icon row above the talk bar. */}
+            <div className="mt-4 lg:hidden">
+              <SupportToolbar
+                variant="row"
+                tutor={tutor}
+                stars={view.stars}
+                onStuck={() => void view.stuck()}
+                onAnotherWay={() => void view.anotherWay()}
+                onReadAloud={() => view.readAloud(readText)}
+                onBreak={() => void view.startBreak()}
+                onAskTutor={() => openChatWith(null)}
+              />
+            </div>
+
+            <TalkBar
+              tutor={tutor}
+              isSpeakStep={isSpeakStep}
+              onAnswerText={(text) => void view.answer({ text }, "type")}
+              onChatText={(text) => {
+                view.logChat(text);
+                openChatWith(text);
+              }}
+            />
+          </main>
+
+          <aside className="hidden lg:sticky lg:top-[84px] lg:block">
+            <SupportToolbar
+              variant="rail"
+              tutor={tutor}
+              stars={view.stars}
+              onStuck={() => void view.stuck()}
+              onAnotherWay={() => void view.anotherWay()}
+              onReadAloud={() => view.readAloud(readText)}
+              onBreak={() => void view.startBreak()}
+              onAskTutor={() => openChatWith(null)}
+            />
+          </aside>
+        </div>
+      </div>
+
+      {view.chatOpen && (
+        <ChatDrawer
+          tutor={tutor}
+          learnerId={learnerId}
+          tutorSlug={tutorSlug}
+          mode={mode}
+          stepId={step.id}
+          stepPrompt={promptText || null}
+          prefill={chatPrefill}
+          onClose={() => {
+            setChatPrefill(null);
+            view.openChat(false);
+          }}
+          onLog={view.logChat}
+        />
+      )}
+
+      {view.onBreak && (
+        <BreakOverlay onResume={() => void view.endBreak()} onEndSave={() => void handleExit()} saving={exiting} />
+      )}
+
+      {view.breakNudge && !view.onBreak && (
+        <div
+          role="status"
+          className="fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-pill bg-slate-900 py-2 pl-4 pr-2 text-white shadow-modal motion-safe:animate-slide-in-up"
+        >
+          <span className="whitespace-nowrap text-[13px] font-bold">{t("breakNudge")}</span>
+          <button
+            type="button"
+            onClick={() => void view.startBreak()}
+            className={cn("min-h-[36px] whitespace-nowrap rounded-pill bg-white/15 px-3 text-[12.5px] font-extrabold hover:bg-white/25 focus-visible:ring-white", FOCUS_RING)}
+          >
+            {t("takeBreak")}
+          </button>
+          <button
+            type="button"
+            onClick={view.dismissBreakNudge}
+            aria-label={t("breakNudgeDismiss")}
+            className={cn("grid size-9 place-items-center rounded-full hover:bg-white/15 focus-visible:ring-white", FOCUS_RING)}
+          >
+            <X className="size-4" aria-hidden />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,178 @@
+"use client";
+
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import { Send, X } from "lucide-react";
+import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import * as api from "@/lib/api";
+import { cn } from "@/lib/cn";
+import { FOCUS_RING, ringStyle } from "./identity";
+
+export interface ChatDrawerProps {
+  tutor: TutorShellIdentity;
+  learnerId: string;
+  tutorSlug: string;
+  mode: "lesson" | "homework";
+  stepId: string | null;
+  stepPrompt: string | null;
+  /** Message carried over from the talk bar; lands in the input. */
+  prefill: string | null;
+  onClose: () => void;
+  /** Telemetry: count-only chat log (never message content). */
+  onLog: (message: string) => void;
+}
+
+interface ChatMessage {
+  role: "user" | "tutor";
+  text: string;
+}
+
+/**
+ * Right chat drawer (340px; full-height sheet on phone). Focus-trap-lite:
+ * focus moves in on open and back to the opener on close; Esc closes.
+ * Replies come from the real agentic tutor turn (api.tutorTurn).
+ */
+export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, stepId, stepPrompt, prefill, onClose, onLog }: ChatDrawerProps) {
+  const t = useTranslations("learner.lesson");
+  const drawerRef = React.useRef<HTMLDivElement | null>(null);
+  const logRef = React.useRef<HTMLDivElement | null>(null);
+  const [messages, setMessages] = React.useState<ChatMessage[]>([]);
+  const [input, setInput] = React.useState(prefill ?? "");
+  const [thinking, setThinking] = React.useState(false);
+
+  // Focus-trap-lite: remember the opener, focus the drawer, restore on close.
+  React.useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    drawerRef.current?.focus();
+    return () => opener?.focus?.();
+  }, []);
+
+  React.useEffect(() => {
+    logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
+  }, [messages, thinking]);
+
+  const send = async (raw: string) => {
+    const text = raw.trim();
+    if (!text || thinking) return;
+    setMessages((prev) => [...prev, { role: "user", text }]);
+    setInput("");
+    onLog(text);
+    setThinking(true);
+    try {
+      const result = await api.tutorTurn(learnerId, {
+        tutorId: tutorSlug,
+        signal: "explain",
+        context: { stepId, prompt: stepPrompt, message: text },
+      });
+      const reply = result.status === "success" && result.data?.utterance ? result.data.utterance : t("chatError");
+      setMessages((prev) => [...prev, { role: "tutor", text: reply }]);
+    } finally {
+      setThinking(false);
+    }
+  };
+
+  const chips = [t("chatExplainAgain"), t("chatExample"), t("chatWhy")];
+
+  return (
+    <div className="fixed inset-0 z-50" onKeyDown={(event) => event.key === "Escape" && onClose()}>
+      <button type="button" tabIndex={-1} aria-label={t("a11y.closeChat")} onClick={onClose} className="absolute inset-0 bg-slate-900/30" />
+      <div
+        ref={drawerRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("chatTitle", { tutor: tutor.name })}
+        tabIndex={-1}
+        className="absolute inset-y-0 right-0 flex w-full flex-col bg-white shadow-modal outline-none motion-safe:animate-slide-in-up sm:w-[340px]"
+      >
+        <header className="flex items-center gap-2.5 border-b px-4 py-3" style={{ background: tutor.tint, borderColor: tutor.border }}>
+          <span className="grid size-9 place-items-center rounded-full bg-white/80 text-[18px]" aria-hidden>
+            {tutor.emoji}
+          </span>
+          <div className="min-w-0 truncate font-heading text-[15px] font-bold" style={{ color: tutor.color }}>
+            {t("chatTitle", { tutor: tutor.name })}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t("a11y.closeChat")}
+            className={cn("ml-auto grid size-10 shrink-0 place-items-center rounded-full hover:bg-white/60", FOCUS_RING)}
+            style={{ color: tutor.color, ...ringStyle(tutor.color) }}
+          >
+            <X className="size-5" aria-hidden />
+          </button>
+        </header>
+
+        {mode === "homework" && (
+          <div role="note" className="border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-[12.5px] font-extrabold text-amber-800">
+            {t("homeworkGuardrail")}
+          </div>
+        )}
+
+        <div ref={logRef} className="flex-1 space-y-2.5 overflow-y-auto px-4 py-4">
+          {messages.map((message, i) => (
+            <div
+              key={i}
+              className={cn(
+                "max-w-[85%] rounded-[16px] px-3.5 py-2.5 text-[13.5px] font-semibold leading-relaxed",
+                message.role === "user" ? "ml-auto rounded-br-[4px] bg-primary/10 text-primary-dark" : "rounded-bl-[4px] bg-surface text-ink",
+              )}
+            >
+              {message.text}
+            </div>
+          ))}
+          {thinking && (
+            <div className="max-w-[85%] rounded-[16px] rounded-bl-[4px] bg-surface px-3.5 py-2.5 text-[13.5px] font-semibold text-muted" role="status">
+              <span className="motion-safe:animate-pulse-soft" aria-hidden>
+                …
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div className="border-t border-subtle p-3">
+          <div className="mb-2.5 flex flex-wrap gap-1.5">
+            {chips.map((chip) => (
+              <button
+                key={chip}
+                type="button"
+                disabled={thinking}
+                onClick={() => void send(chip)}
+                className={cn(
+                  "min-h-[36px] rounded-pill bg-surface px-3 py-1.5 text-[12px] font-bold text-primary hover:bg-primary/10 disabled:opacity-60 focus-visible:ring-primary",
+                  FOCUS_RING,
+                )}
+              >
+                {chip}
+              </button>
+            ))}
+          </div>
+          <form
+            className="flex items-center gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void send(input);
+            }}
+          >
+            <input
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              placeholder={t("talkPlaceholder", { tutor: tutor.name })}
+              aria-label={t("talkPlaceholder", { tutor: tutor.name })}
+              className="h-11 min-w-0 flex-1 rounded-pill border border-subtle bg-white px-4 font-rounded text-[14px] text-ink outline-none placeholder:text-muted-faint focus-visible:ring-[3px]"
+              style={ringStyle(tutor.color)}
+            />
+            <button
+              type="submit"
+              disabled={thinking || !input.trim()}
+              aria-label={t("send")}
+              className={cn("grid size-11 shrink-0 place-items-center rounded-full bg-gradient-primary text-white disabled:opacity-50", FOCUS_RING)}
+              style={ringStyle(tutor.color)}
+            >
+              <Send className="size-[18px]" aria-hidden />
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}

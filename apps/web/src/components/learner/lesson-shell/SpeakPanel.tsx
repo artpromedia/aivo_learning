@@ -1,0 +1,127 @@
+"use client";
+
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import { Mic, Send } from "lucide-react";
+import type { Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import { cn } from "@/lib/cn";
+import { useSpeechRecognition } from "@/lib/useSpeech";
+import { FOCUS_RING, ringStyle } from "./identity";
+
+export interface SpeakPanelProps {
+  step: Step;
+  tutor: TutorShellIdentity;
+  awaitingNext: boolean;
+  largeText: boolean;
+  onAnswer: (response: Record<string, unknown>, inputMode: "type" | "voice") => void;
+  /** Fired (once per session, guarded by the caller) when the mic is unsupported. */
+  onVoiceUnsupported: () => void;
+}
+
+/**
+ * Speak-step activity: 112px mic + live transcript, with an ALWAYS-present
+ * equal-status type path. When voice is unsupported this renders the
+ * tap/type note instead of a dead end and reports the fallback once.
+ */
+export function SpeakPanel({ step, tutor, awaitingNext, largeText, onAnswer, onVoiceUnsupported }: SpeakPanelProps) {
+  const t = useTranslations("learner.lesson");
+  const [typed, setTyped] = React.useState("");
+  const [heard, setHeard] = React.useState<string | null>(null);
+
+  const onAnswerRef = React.useRef(onAnswer);
+  onAnswerRef.current = onAnswer;
+  const { start, stop, listening, supported } = useSpeechRecognition((text) => {
+    const transcript = text.trim();
+    if (!transcript) return;
+    setHeard(transcript);
+    onAnswerRef.current({ transcript }, "voice");
+  });
+
+  React.useEffect(() => {
+    if (!supported) onVoiceUnsupported();
+  }, [supported, onVoiceUnsupported]);
+
+  const sendTyped = (event: React.FormEvent) => {
+    event.preventDefault();
+    const text = typed.trim();
+    if (!text || awaitingNext) return;
+    onAnswer({ text }, "type");
+    setTyped("");
+  };
+
+  return (
+    <div className="flex flex-col items-center gap-4">
+      {supported ? (
+        <>
+          <button
+            type="button"
+            disabled={awaitingNext}
+            aria-label={t("a11y.micButton")}
+            aria-pressed={listening}
+            onClick={() => (listening ? stop() : start())}
+            className={cn(
+              "grid size-28 place-items-center rounded-full bg-gradient-primary text-white shadow-purple transition disabled:opacity-60",
+              listening && "ring-8 ring-primary/20 motion-safe:animate-pulse-soft",
+              FOCUS_RING,
+            )}
+            style={ringStyle(tutor.color)}
+          >
+            <Mic className="size-10" aria-hidden />
+          </button>
+          <div role="status" className="flex min-h-[24px] items-center gap-2 text-[13px] font-extrabold text-muted">
+            {listening && (
+              <span className="flex items-end gap-[3px]" aria-hidden>
+                {[10, 16, 22, 14, 8].map((h, i) => (
+                  <span
+                    key={i}
+                    className="w-[4px] rounded-pill motion-safe:animate-pulse-soft"
+                    style={{ height: h, background: tutor.color, animationDelay: `${i * 120}ms` }}
+                  />
+                ))}
+              </span>
+            )}
+            {listening ? t("micListening") : t("micTap")}
+          </div>
+          {step.micLabel && <p className="text-center text-[14px] font-bold text-ink">{step.micLabel}</p>}
+          {heard && (
+            <p className="rounded-pill bg-surface px-4 py-1.5 text-[13px] font-bold text-ink">{t("micHeard", { transcript: heard })}</p>
+          )}
+        </>
+      ) : (
+        <div className="w-full rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3.5" role="note">
+          <div className="text-[13.5px] font-extrabold text-amber-800">{t("states.voiceTitle")}</div>
+          <div className="mt-0.5 text-[12.5px] font-semibold text-amber-700">{t("states.voiceSub")}</div>
+        </div>
+      )}
+
+      {/* Equal-status type path — always rendered, never gated behind the mic. */}
+      <form onSubmit={sendTyped} className="flex w-full items-center gap-2">
+        <input
+          value={typed}
+          onChange={(event) => setTyped(event.target.value)}
+          disabled={awaitingNext}
+          placeholder={t("typeInstead")}
+          aria-label={t("typeInstead")}
+          className={cn(
+            "min-w-0 flex-1 rounded-pill border border-subtle bg-white px-4 font-rounded text-ink outline-none placeholder:text-muted-faint focus-visible:ring-[3px]",
+            largeText ? "h-14 text-[17px]" : "h-12 text-[15px]",
+          )}
+          style={ringStyle(tutor.color)}
+        />
+        <button
+          type="submit"
+          disabled={awaitingNext || !typed.trim()}
+          aria-label={t("send")}
+          className={cn(
+            "grid size-12 shrink-0 place-items-center rounded-full bg-gradient-primary text-white shadow-purple disabled:opacity-50",
+            FOCUS_RING,
+          )}
+          style={ringStyle(tutor.color)}
+        >
+          <Send className="size-[18px]" aria-hidden />
+        </button>
+      </form>
+      <p className="text-center text-[12px] font-bold text-muted">{t("speakOrType")}</p>
+    </div>
+  );
+}
