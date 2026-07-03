@@ -9,7 +9,7 @@ Manual QA walkthrough mapping the design handoff's acceptance criteria (specs/05
 `ENGINE` = `packages/lesson-shell/tests/{engine,score,machine,templates}.test.ts` (pure, `pnpm --filter @aivo/lesson-shell test`) ·
 `SVC` = `services/learning-svc/tests/lesson-shell.test.ts` (DB-backed, needs `DATABASE_URL`) ·
 `PY` = `services/brain-svc/tests/test_adaptation_profile.py`.
-There is **no dedicated lesson-shell e2e spec in `e2e/tests` in this pass** — browser-level behavior (rendering, focus, motion, i18n display) is manual-only below; the wire behavior behind it is automated where marked.
+Wire-level e2e coverage lives in `e2e/tests/{adaptive-tutor-lesson-shell,learner-math-tutor,homework-tutor-shell,tutor-learning-brain-adaptation,tutor-entitlement-usage,tutor-progress-dashboard-update}.e2e.spec.ts` (18 black-box tests against the PGlite topology). Browser-level behavior (rendering, focus, motion, i18n display) is manual-only below; the wire behavior behind it is automated where marked E2E.
 
 Setup: a learner with an **approved brain + completed baseline** on a **Premium** (unlimited) plan for the happy paths; a **Free**-plan learner for the gate states; a learner with **no brain** and one with brain `pending_parent_review`; a learner without a baseline. (The SVC suite seeds exactly these fixtures — `seedFamily` in `tests/lesson-shell.test.ts` is the reference recipe.)
 
