@@ -78,7 +78,11 @@ const ROLE_PERMS: Record<Role, Permission[]> = {
   teacher: [P.IepRead, P.IepWrite, P.ProgressRead, P.ProgressWrite, P.BrainRead, P.BrainWrite, P.LearnParticipate, P.AuditWrite],
   therapist: [P.IepRead, P.IepWrite, P.ProgressRead, P.ProgressWrite, P.BrainRead, P.BrainWrite, P.LearnParticipate, P.AuditWrite],
   caregiver: [P.IepRead, P.ProgressRead, P.BrainRead, P.LearnParticipate, P.AuditWrite],
-  parent: [P.IepRead, P.ProgressRead, P.BrainRead, P.BrainWrite, P.LearnParticipate, P.AuditWrite],
+  // The parent is the billing owner of a consumer/family tenant: plan
+  // selection, trial checkout, cancel/resume, and card management are theirs
+  // (learners and care-team roles stay denied — billing-svc enforces the
+  // same split server-side via ensureBillingAccess).
+  parent: [P.IepRead, P.ProgressRead, P.BrainRead, P.BrainWrite, P.LearnParticipate, P.AuditWrite, P.BillingManage],
   learner: [P.LearnParticipate],
   platform_admin: ALL,
   district_admin: ALL,
