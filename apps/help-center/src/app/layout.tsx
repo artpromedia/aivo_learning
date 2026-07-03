@@ -21,7 +21,9 @@ export async function generateMetadata(): Promise<Metadata> {
     robots: { index: true, follow: true },
     openGraph: { siteName: SITE_NAME, type: "website", images: ["/assets/aivo-logo-purple.png"] },
     twitter: { card: "summary_large_image", images: ["/assets/aivo-logo-purple.png"] },
-    icons: { icon: "/assets/aivo-logo-purple.png" },
+    // Favicon comes from the app-dir convention files (src/app/favicon.ico +
+    // icon.png — the AIVO mark, same asset as apps/web). The full wordmark
+    // logo stays for social cards only; as a favicon it rendered illegibly.
   };
 }
 
