@@ -42,6 +42,26 @@ export function renderTemplate(
       return renderParentInvite(data);
     case "trial_ending":
       return renderTrialEnding(data);
+    case "trial_started":
+      return renderTrialStarted(data);
+    case "trial_converted":
+      return renderTrialConverted(data);
+    case "payment_failed":
+      return renderPaymentFailed(data);
+    case "cancel_scheduled":
+      return renderCancelScheduled(data);
+    case "subscription_ended":
+      return renderSubscriptionEnded(data);
+    case "plan_changed":
+      return renderPlanChanged(data);
+    case "payment_method_added":
+      return renderPaymentMethodAdded(data);
+    case "free_activated":
+      return renderFreeActivated(data);
+    case "quota_reached":
+      return renderQuotaReached(data);
+    case "renewal_reminder":
+      return renderRenewalReminder(data);
     case "school_admin_invite":
       return renderSchoolAdminInvite(data);
     case "teacher_invite":
@@ -466,6 +486,323 @@ function renderTrialEnding(data: TemplateData) {
     subject: `Your AIVO free trial ends ${whenText}`,
     html,
     text: `Your AIVO Learning free trial ends ${whenText} (${trialEndDate}). Add a plan to keep your learner's tutors and progress: ${renewalUrl}`,
+  };
+}
+
+// ─── Billing lifecycle (parent-facing subscription notices) ─────────────────
+// Delivered through billing-svc's durable outbox → the internal
+// billing-notification route. Same branded archetypes as the rest of the
+// file; dates are human-formatted and money is rendered from integer cents so
+// the copy never shows a float artifact.
+
+/** ISO timestamp/date → "July 15, 2026". Falls back to the raw value (or the
+ *  caller's fallback for null/empty) rather than throwing on odd input. */
+export function formatDateLong(value: unknown, fallback = "soon"): string {
+  if (value == null || value === "") return fallback;
+  const d = new Date(String(value));
+  if (Number.isNaN(d.getTime())) return String(value);
+  return d.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+/** Integer cents + ISO currency → "$19.99". Unknown currency codes fall back
+ *  to "19.99 XYZ" instead of throwing inside a notification handler. */
+function formatMoney(amountCents: unknown, currency: unknown): string {
+  const amount = (Number(amountCents) || 0) / 100;
+  const code = String(currency || "usd").toUpperCase();
+  try {
+    return new Intl.NumberFormat("en-US", { style: "currency", currency: code }).format(amount);
+  } catch {
+    return `${amount.toFixed(2)} ${code}`;
+  }
+}
+
+/** Free-plan tutor keys → parent-facing display names. */
+const FREE_TUTOR_DISPLAY_NAMES: Record<string, string> = {
+  sage: "Sage — English Language Arts",
+  nova: "Nova — Mathematics",
+};
+
+// Trial variant of the subscription confirmation: the card is on file but the
+// first charge is deferred, so the copy must state the 30-day term, the exact
+// no-charge-until date, the automatic conversion, and how to cancel.
+function renderTrialStarted(data: TemplateData) {
+  const name = (data.name as string) || "there";
+  const planLabel = (data.planLabel as string) || "AIVO";
+  const firstChargeDate = formatDateLong(data.trialEndsAt, "the end of your trial");
+  const manageBillingLink = (data.manageBillingLink as string) || "#";
+  const subject = `Your 30-day AIVO ${planLabel} trial has started`;
+  const html = simpleArchetype({
+    subject,
+    emoji: "🎉",
+    heading: `Your 30-day ${esc(planLabel)} trial has started`,
+    subheading: `Hi ${esc(name)} — your ${BRAND_NAME} <b style="color:#0F172A;">${esc(planLabel)}</b> free trial is live. Your trial lasts <b style="color:#0F172A;">30 days</b>: set up your learners and explore everything ${esc(planLabel)} offers.`,
+    notice: {
+      tone: "info",
+      html: `Your card on file will <b>not be charged until ${esc(firstChargeDate)}</b>. At the end of the trial your plan converts to a paid ${esc(planLabel)} subscription automatically unless you cancel first.`,
+    },
+    cta: { href: escUrl(manageBillingLink), label: "Manage your subscription" },
+    footerLines: [
+      `To cancel anytime before ${esc(firstChargeDate)}, open <a href="${escUrl(manageBillingLink)}" style="color:#94A3B8;text-decoration:underline;">Manage billing</a> and choose Cancel — you won't be charged.`,
+    ],
+  });
+  return {
+    subject,
+    html,
+    text: `Your 30-day AIVO ${planLabel} trial has started.\n\nYour trial lasts 30 days and your card on file will not be charged until ${firstChargeDate}. At the end of the trial your plan converts to a paid ${planLabel} subscription automatically unless you cancel first.\n\nTo cancel anytime before ${firstChargeDate}, open Manage billing: ${manageBillingLink}`,
+  };
+}
+
+function renderTrialConverted(data: TemplateData) {
+  const name = (data.name as string) || "there";
+  const planLabel = (data.planLabel as string) || "AIVO";
+  const renewalDate = formatDateLong(data.currentPeriodEnd, "your next billing date");
+  const manageBillingLink = (data.manageBillingLink as string) || "#";
+  const subject = `Your AIVO ${planLabel} subscription is now active`;
+  const html = simpleArchetype({
+    subject,
+    emoji: "✅",
+    emojiBg: "#ECFDF5",
+    heading: `Your ${esc(planLabel)} subscription is now active`,
+    subheading: `Hi ${esc(name)} — your trial ended and your first charge has been made. Your ${BRAND_NAME} <b style="color:#0F172A;">${esc(planLabel)}</b> subscription is now active.`,
+    bodyHtml: `<div style="text-align:center;">Next renewal: <b style="color:#0F172A;">${esc(renewalDate)}</b>.</div>`,
+    cta: { href: escUrl(manageBillingLink), label: "Manage billing" },
+  });
+  return {
+    subject,
+    html,
+    text: `Your AIVO ${planLabel} subscription is now active — your trial ended and your first charge has been made. Next renewal ${renewalDate}.\n\nManage billing: ${manageBillingLink}`,
+  };
+}
+
+// Dunning notice — what happened, how much, and one CTA to fix the card.
+function renderPaymentFailed(data: TemplateData) {
+  const name = (data.name as string) || "there";
+  const planLabel = (data.planLabel as string) || "AIVO";
+  const amount = formatMoney(data.amountDueCents, data.currency);
+  const manageBillingLink = (data.manageBillingLink as string) || "#";
+  const hostedInvoiceUrl = (data.hostedInvoiceUrl as string) || "";
+  const subject = `Action needed: your AIVO ${planLabel} payment failed`;
+  const html = simpleArchetype({
+    subject,
+    banner: "⚠️ PAYMENT FAILED",
+    heading: "We couldn't process your payment",
+    subheading: `Hi ${esc(name)} — the <b style="color:#0F172A;">${esc(amount)}</b> charge for your ${BRAND_NAME} <b style="color:#0F172A;">${esc(planLabel)}</b> plan didn't go through. This usually means the card on file expired, was declined, or has insufficient funds.`,
+    bodyHtml: `<div style="text-align:center;">We'll retry automatically, but to keep your learners' tutors uninterrupted, please update your payment method now.${
+      hostedInvoiceUrl
+        ? ` You can also <a href="${escUrl(hostedInvoiceUrl)}" style="color:#7C3AED;">view and pay the invoice directly</a>.`
+        : ""
+    }</div>`,
+    cta: { href: escUrl(manageBillingLink), label: "Update payment method" },
+    footerLines: [
+      "If you've already updated your card or paid the invoice, you can ignore this email.",
+    ],
+  });
+  return {
+    subject,
+    html,
+    text: `We couldn't process the ${amount} payment for your AIVO ${planLabel} plan. This usually means the card on file expired, was declined, or has insufficient funds. We'll retry automatically.\n\nUpdate your payment method: ${manageBillingLink}${
+      hostedInvoiceUrl ? `\nView and pay the invoice: ${hostedInvoiceUrl}` : ""
+    }`,
+  };
+}
+
+function renderCancelScheduled(data: TemplateData) {
+  const name = (data.name as string) || "there";
+  const planLabel = (data.planLabel as string) || "AIVO";
+  const effective = formatDateLong(data.effectiveAt, "the end of your billing period");
+  const wasTrialing = data.wasTrialing === true;
+  const manageBillingLink = (data.manageBillingLink as string) || "#";
+  const subject = `Your AIVO ${planLabel} cancellation is confirmed`;
+  const html = simpleArchetype({
+    subject,
+    heading: "Your cancellation is confirmed",
+    subheading: `Hi ${esc(name)} — we've scheduled your ${BRAND_NAME} <b style="color:#0F172A;">${esc(planLabel)}</b> subscription to cancel. You keep full access until <b style="color:#0F172A;">${esc(effective)}</b>.`,
+    notice: wasTrialing
+      ? {
+          tone: "info",
+          html: `You cancelled during your free trial, so <b>you will not be charged</b>.`,
+        }
+      : undefined,
+    bodyHtml: `<div style="text-align:center;">Changed your mind? You can resume your subscription anytime before ${esc(effective)} and nothing will be interrupted.</div>`,
+    cta: { href: escUrl(manageBillingLink), label: "Resume subscription" },
+  });
+  return {
+    subject,
+    html,
+    text: `Your AIVO ${planLabel} cancellation is confirmed. You keep full access until ${effective}.${
+      wasTrialing ? " You cancelled during your free trial, so you will not be charged." : ""
+    } You can resume your subscription anytime before that date: ${manageBillingLink}`,
+  };
+}
+
+function renderSubscriptionEnded(data: TemplateData) {
+  const name = (data.name as string) || "there";
+  const planLabel = (data.planLabel as string) || "AIVO";
+  const wasTrialing = data.wasTrialing === true;
+  const upgradeLink = (data.upgradeLink as string) || "#";
+  const subject = `Your AIVO ${planLabel} subscription has ended`;
+  const html = simpleArchetype({
+    subject,
+    heading: `Your ${esc(planLabel)} subscription has ended`,
+    subheading: `Hi ${esc(name)} — your ${BRAND_NAME} <b style="color:#0F172A;">${esc(planLabel)}</b> ${
+      wasTrialing ? "trial" : "subscription"
+    } has ended. All of your learners' data and progress are safely preserved.`,
+    notice: {
+      tone: "neutral",
+      html: `Your account continues on the <b>AIVO Free</b> plan: <b>Sage — English Language Arts</b> and <b>Nova — Mathematics</b>, with 60 minutes of tutor time per week.`,
+    },
+    cta: { href: escUrl(upgradeLink), label: "Upgrade anytime" },
+    footerLines: ["Come back whenever you're ready — everything will be right where you left it."],
+  });
+  return {
+    subject,
+    html,
+    text: `Your AIVO ${planLabel} ${wasTrialing ? "trial" : "subscription"} has ended. All of your learners' data and progress are safely preserved, and your account continues on the AIVO Free plan (Sage — English Language Arts and Nova — Mathematics, 60 minutes of tutor time per week).\n\nUpgrade anytime: ${upgradeLink}`,
+  };
+}
+
+function renderPlanChanged(data: TemplateData) {
+  const name = (data.name as string) || "there";
+  const fromPlanLabel = (data.fromPlanLabel as string) || "your previous plan";
+  const toPlanLabel = (data.toPlanLabel as string) || "your new plan";
+  const manageBillingLink = (data.manageBillingLink as string) || "#";
+  const subject = `Your AIVO plan is now ${toPlanLabel}`;
+  const html = simpleArchetype({
+    subject,
+    emoji: "🔄",
+    heading: `Your plan is now ${esc(toPlanLabel)}`,
+    subheading: `Hi ${esc(name)} — we've updated your ${BRAND_NAME} subscription from <b style="color:#0F172A;">${esc(fromPlanLabel)}</b> to <b style="color:#0F172A;">${esc(toPlanLabel)}</b>. The change is confirmed and your billing reflects it.`,
+    cta: { href: escUrl(manageBillingLink), label: "View your plan" },
+    footerLines: ["If you didn't make this change, please contact support right away."],
+  });
+  return {
+    subject,
+    html,
+    text: `Your AIVO plan changed from ${fromPlanLabel} to ${toPlanLabel}. The change is confirmed and your billing reflects it.\n\nView your plan: ${manageBillingLink}`,
+  };
+}
+
+function renderPaymentMethodAdded(data: TemplateData) {
+  const name = (data.name as string) || "there";
+  const brand = (data.brand as string) || "card";
+  const brandLabel = brand.charAt(0).toUpperCase() + brand.slice(1);
+  const last4 = (data.last4 as string) || "";
+  const isTrialing = data.isTrialing === true;
+  const noChargeUntil = formatDateLong(data.trialEndsAt, "your trial ends");
+  const manageBillingLink = (data.manageBillingLink as string) || "#";
+  const cardWords = last4 ? `${brandLabel} ending in ${last4}` : brandLabel;
+  const subject = last4
+    ? `Your card ending in ${last4} was saved`
+    : "Your payment method was saved";
+  const html = simpleArchetype({
+    subject,
+    emoji: "💳",
+    heading: "Your card is on file",
+    subheading: `Hi ${esc(name)} — your <b style="color:#0F172A;">${esc(cardWords)}</b> is now the payment method on file for your ${BRAND_NAME} subscription.`,
+    notice: isTrialing
+      ? {
+          tone: "info",
+          html: `You're still in your free trial — <b>you will not be charged until ${esc(noChargeUntil)}</b>.`,
+        }
+      : undefined,
+    cta: { href: escUrl(manageBillingLink), label: "Manage billing" },
+    footerLines: ["If you didn't add this card, please contact support right away."],
+  });
+  return {
+    subject,
+    html,
+    text: `Your ${cardWords} was saved as the payment method on file for your AIVO subscription.${
+      isTrialing ? ` You're still in your free trial — you will not be charged until ${noChargeUntil}.` : ""
+    }\n\nManage billing: ${manageBillingLink}`,
+  };
+}
+
+// Welcome to Free — must state exactly what the plan grants (which two
+// tutors, the weekly minutes, and the reset day) so parents are never
+// surprised by the cap.
+function renderFreeActivated(data: TemplateData) {
+  const name = (data.name as string) || "there";
+  const keys = Array.isArray(data.includedTutors) ? (data.includedTutors as unknown[]) : ["sage", "nova"];
+  const tutors = keys.map((k) => FREE_TUTOR_DISPLAY_NAMES[String(k).toLowerCase()] ?? String(k));
+  const weeklyMinutes = Number(data.weeklyMinutes ?? 60);
+  const resetDay = (data.weekResetDay as string) || "Monday";
+  const upgradeLink = (data.upgradeLink as string) || "#";
+  const subject = "Welcome to AIVO Free — your two tutors are ready";
+  const tutorRows = tutors
+    .map(
+      (t) =>
+        `<tr><td style="padding:4px 0;text-align:center;font-size:14px;color:#1E293B;">✓&nbsp;&nbsp;<b>${esc(t)}</b></td></tr>`,
+    )
+    .join("");
+  const html = simpleArchetype({
+    subject,
+    emoji: "🎒",
+    heading: "Welcome to AIVO Free",
+    subheading: `Hi ${esc(name)} — your free plan is active. Here's exactly what's included:`,
+    bodyHtml: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${tutorRows}</table>
+      <div style="text-align:center;margin-top:10px;">You get <b style="color:#0F172A;">${weeklyMinutes} minutes</b> of tutor time each week, and your minutes reset every <b style="color:#0F172A;">${esc(resetDay)}</b>.</div>`,
+    cta: { href: escUrl(upgradeLink), label: "Upgrade for unlimited tutor time" },
+    footerLines: ["Upgrade anytime to unlock every AIVO tutor with no weekly cap."],
+  });
+  return {
+    subject,
+    html,
+    text: `Welcome to AIVO Free! Your plan includes ${tutors.join(" and ")}, with ${weeklyMinutes} minutes of tutor time per week (your minutes reset every ${resetDay}).\n\nUpgrade for unlimited tutor time: ${upgradeLink}`,
+  };
+}
+
+function renderQuotaReached(data: TemplateData) {
+  const name = (data.name as string) || "there";
+  const minutes = Number(data.weeklyLimitMinutes ?? 60);
+  const resumes = formatDateLong(data.resetsAt, "next Monday");
+  const upgradeLink = (data.upgradeLink as string) || "#";
+  const subject = `This week's ${minutes} free tutor minutes are used up`;
+  const html = simpleArchetype({
+    subject,
+    emoji: "⏱️",
+    emojiBg: "#FFFBEB",
+    heading: "This week's free minutes are used up",
+    subheading: `Hi ${esc(name)} — your learner has used this week's <b style="color:#0F172A;">${minutes} minutes</b> of free tutor time. Nice work! Tutor access resumes on <b style="color:#0F172A;">${esc(resumes)}</b>.`,
+    bodyHtml: `<div style="text-align:center;">Want to keep the momentum going right now? Upgrade for unlimited tutor time and every AIVO tutor.</div>`,
+    cta: { href: escUrl(upgradeLink), label: "Upgrade for unlimited minutes" },
+  });
+  return {
+    subject,
+    html,
+    text: `Your learner has used this week's ${minutes} minutes of free tutor time. Tutor access resumes on ${resumes}.\n\nUpgrade for unlimited tutor time: ${upgradeLink}`,
+  };
+}
+
+// Renewal reminder (paid plans approaching current_period_end) — the renewal
+// twin of renderTrialEnding, fed by billing-svc's daily expiry batch through
+// the /internal/renewal-reminder route.
+function renderRenewalReminder(data: TemplateData) {
+  const name = (data.name as string) || "there";
+  const renewalDate = (data.renewalDate as string) || "soon";
+  const renewalUrl = (data.renewalUrl as string) || "#";
+  const subject = `Your AIVO subscription renews on ${renewalDate}`;
+  const html = simpleArchetype({
+    subject,
+    heading: `Your subscription renews on ${esc(renewalDate)}`,
+    subheading: `Hi ${esc(name)} — your ${BRAND_NAME} subscription renews on <b style="color:#0F172A;">${esc(renewalDate)}</b>. No action is needed if your plan and payment details are up to date.`,
+    notice: {
+      tone: "neutral",
+      html: `✓&nbsp;&nbsp;Personalized AI tutors &nbsp;&nbsp; ✓&nbsp;&nbsp;Brain Clone &nbsp;&nbsp; ✓&nbsp;&nbsp;Saved progress`,
+    },
+    cta: { href: escUrl(renewalUrl), label: "Review your plan" },
+    footerLines: [
+      "If you'd rather not renew, you can cancel anytime before the renewal date from your billing settings.",
+    ],
+  });
+  return {
+    subject,
+    html,
+    text: `Your AIVO Learning subscription renews on ${renewalDate}. Review your plan or payment details: ${renewalUrl}`,
   };
 }
 
@@ -1054,6 +1391,16 @@ export const AVAILABLE_TEMPLATES = [
   { id: "district_admin_invite", name: "District Admin Invite", channels: ["email"] },
   { id: "parent_invite", name: "Parent Invite (into district tenant)", channels: ["email"] },
   { id: "trial_ending", name: "Trial Ending Reminder", channels: ["email", "in_app"] },
+  { id: "trial_started", name: "Trial Started (Confirmation Variant)", channels: ["email", "in_app"] },
+  { id: "trial_converted", name: "Trial Converted to Paid", channels: ["email", "in_app"] },
+  { id: "payment_failed", name: "Payment Failed (Dunning)", channels: ["email", "in_app"] },
+  { id: "cancel_scheduled", name: "Cancellation Scheduled", channels: ["email", "in_app"] },
+  { id: "subscription_ended", name: "Subscription Ended", channels: ["email", "in_app"] },
+  { id: "plan_changed", name: "Plan Changed", channels: ["email", "in_app"] },
+  { id: "payment_method_added", name: "Payment Method Added", channels: ["email", "in_app"] },
+  { id: "free_activated", name: "Free Plan Activated", channels: ["email", "in_app"] },
+  { id: "quota_reached", name: "Free Weekly Quota Reached", channels: ["email", "in_app"] },
+  { id: "renewal_reminder", name: "Renewal Reminder", channels: ["email", "in_app"] },
   { id: "school_admin_invite", name: "School Admin Invite", channels: ["email"] },
   { id: "teacher_invite", name: "Teacher Invite", channels: ["email"] },
   { id: "staff_credentials", name: "Staff Credentials (Temp Password)", channels: ["email"] },

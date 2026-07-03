@@ -298,6 +298,10 @@ export const internalTrialEndingSchema = internalSchema(
   "internalSendTrialEnding",
   "Internal: send a trial-ending reminder (email + in-app)",
 );
+export const internalRenewalReminderSchema = internalSchema(
+  "internalSendRenewalReminder",
+  "Internal: send a subscription renewal reminder (email + in-app)",
+);
 export const internalSchoolAdminInviteSchema = internalSchema(
   "internalSendSchoolAdminInvite",
   "Internal: send a school-admin invite email",

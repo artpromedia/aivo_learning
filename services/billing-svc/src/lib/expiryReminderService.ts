@@ -2,9 +2,16 @@
  * Sprint 7 — billing-svc daily expiry reminder batch.
  *
  * Walks `subscriptions` for rows whose `current_period_end` falls inside the
- * configured reminder window and asks comms-svc to send a renewal reminder
- * email. The work itself is idempotent because comms-svc dedups on
- * `(user_id, template_key, day)`.
+ * configured reminder window and asks comms-svc's internal renewal-reminder
+ * route to send the notification (email + in-app).
+ *
+ * Idempotency / latch: `subscriptions` has no renewal-reminded-at column (and
+ * adding one is a migration), so the per-subscription latch lives comms-side —
+ * the email outbox dedupes on `renewal_reminder:{subscriptionId}:{periodEnd}`
+ * and the in-app insert is existence-guarded on the same key. Re-POSTing the
+ * same subscription every day of the 7-day window therefore collapses to ONE
+ * notification per (subscription, period); the key changes with
+ * `current_period_end`, so the next billing period gets a fresh reminder.
  *
  * Two history tables are written here:
  *   - `daily_job_runs` (fleet-wide ledger, written by `@aivo/scheduling`).
@@ -47,23 +54,36 @@ export interface RunBatchResult extends JobOutcome {
 const DEFAULT_REMINDER_WINDOW_DAYS = 7;
 const DEFAULT_HISTORY_LIMIT = 30;
 
+function renewalUrl(): string {
+  const base = process.env.WEB_APP_URL ?? "https://app.aivolearning.com";
+  return `${base.replace(/\/$/, "")}/parent/settings/billing`;
+}
+
+/**
+ * Default sender: POST to comms-svc's internal renewal-reminder route (the
+ * old `/api/comms/notifications` target never existed, so every reminder
+ * 404'd). Auth is the shared internal key, matching the other internal
+ * callers. Comms resolves the parent's email from `parentId` and dedupes on
+ * `renewal_reminder:{subscriptionId}:{periodEnd}` — that comms-side dedupe is
+ * the per-subscription latch (see module docblock), so this can be called
+ * daily across the reminder window without double-sending.
+ */
 async function defaultSendReminder(input: {
   subscriptionId: string;
   userId: string;
   expiresAt: Date;
 }): Promise<{ ok: boolean; error?: string }> {
   const url = process.env.COMMS_SVC_URL ?? "http://comms-svc:3010";
+  const internalKey = process.env.INTERNAL_SERVICE_KEY || "aivo-internal-dev-key";
   try {
-    const res = await fetch(`${url}/api/comms/notifications`, {
+    const res = await fetch(`${url}/api/comms/internal/renewal-reminder`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", "x-internal-key": internalKey },
       body: JSON.stringify({
-        userId: input.userId,
-        templateKey: "billing.subscription_expiry",
-        params: {
-          subscriptionId: input.subscriptionId,
-          expiresAt: input.expiresAt.toISOString(),
-        },
+        subscriptionId: input.subscriptionId,
+        parentId: input.userId,
+        periodEnd: input.expiresAt.toISOString(),
+        renewalUrl: renewalUrl(),
       }),
     });
     if (!res.ok) return { ok: false, error: `comms-svc returned ${res.status}` };

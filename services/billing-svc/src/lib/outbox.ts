@@ -7,7 +7,7 @@
  * This decouples the request path from comms availability.
  */
 
-import { and, asc, eq, lte } from "drizzle-orm";
+import { and, asc, eq, lte, sql } from "drizzle-orm";
 import { billingOutboxEvents } from "@aivo/db";
 
 export interface EnqueueOutboxInput {
@@ -75,7 +75,7 @@ export async function drainOutboxOnce(
   db: any,
   sender: OutboxSender = commsSender,
   batchSize = 50,
-): Promise<{ processed: number; failed: number }> {
+): Promise<{ processed: number; failed: number; deadLettered: number }> {
   const now = new Date();
   const rows = await db
     .select()
@@ -86,6 +86,9 @@ export async function drainOutboxOnce(
 
   let processed = 0;
   let failed = 0;
+  // Rows this pass just parked at status='failed' (attempt cap reached) — the
+  // dead-letter signal an operator alert can watch without re-querying.
+  let deadLettered = 0;
   for (const row of rows) {
     try {
       await sender({
@@ -104,10 +107,11 @@ export async function drainOutboxOnce(
       const attempts = (row.attempts ?? 0) + 1;
       // Exponential backoff capped at ~1h; give up after 8 attempts.
       const backoffMs = Math.min(60 * 60_000, 1000 * 2 ** attempts);
+      const terminal = attempts >= 8;
       await db
         .update(billingOutboxEvents)
         .set({
-          status: attempts >= 8 ? "failed" : "pending",
+          status: terminal ? "failed" : "pending",
           attempts,
           lastError: String(err?.message ?? err).slice(0, 1000),
           availableAt: new Date(Date.now() + backoffMs),
@@ -115,7 +119,32 @@ export async function drainOutboxOnce(
         })
         .where(eq(billingOutboxEvents.id, row.id));
       failed++;
+      if (terminal) deadLettered++;
     }
   }
-  return { processed, failed };
+  return { processed, failed, deadLettered };
+}
+
+/** Number of dead-lettered (status='failed') outbox rows — ops visibility. */
+export async function countFailedOutbox(db: any): Promise<number> {
+  const [row] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(billingOutboxEvents)
+    .where(eq(billingOutboxEvents.status, "failed"));
+  return row?.n ?? 0;
+}
+
+/**
+ * Re-drive dead-lettered rows: reset status='failed' back to pending with a
+ * fresh attempt budget so the next drain tick retries them (e.g. after a
+ * comms-svc outage or a bad INTERNAL_SERVICE_KEY deploy is fixed). Returns
+ * the number of rows re-queued.
+ */
+export async function redriveFailedOutbox(db: any): Promise<number> {
+  const rows = await db
+    .update(billingOutboxEvents)
+    .set({ status: "pending", attempts: 0, availableAt: new Date(), updatedAt: new Date() })
+    .where(eq(billingOutboxEvents.status, "failed"))
+    .returning({ id: billingOutboxEvents.id });
+  return rows.length;
 }

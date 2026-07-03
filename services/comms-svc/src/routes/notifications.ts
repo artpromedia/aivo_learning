@@ -5,6 +5,7 @@ import { getOutboxCounts } from "../lib/email-outbox.js";
 import { renderTemplate, AVAILABLE_TEMPLATES } from "../lib/templates.js";
 import { createLogger } from "@aivo/observability";
 import { emitCommsAudit } from "../lib/audit.js";
+import { insertParentInAppNotificationOnce } from "../lib/in-app-notifications.js";
 import { sendSms, isSmsConfigured } from "../providers/sms-router.js";
 import {
   CHANNELS,
@@ -39,6 +40,7 @@ import {
   internalDistrictAdminInviteSchema,
   internalParentInviteSchema,
   internalTrialEndingSchema,
+  internalRenewalReminderSchema,
   internalSchoolAdminInviteSchema,
   internalTeacherInviteSchema,
   internalStaffCredentialsSchema,
@@ -1265,7 +1267,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       if (!internalKey || !expectedKey || internalKey !== expectedKey) {
         return reply.status(401).send({ error: "Unauthorized" });
       }
-      const { to, name, trialEndDate, daysLeft, renewalUrl, parentId, learnerId } =
+      const { to, name, trialEndDate, daysLeft, renewalUrl, parentId, learnerId, subscriptionId } =
         (request.body as any) || {};
       if (!to && !parentId) {
         return reply.code(400).send({ error: "to or parentId required" });
@@ -1289,6 +1291,13 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
             htmlBody: rendered.html,
             textBody: rendered.text,
             tag: "trial_ending",
+            // Dedupe on (subscription, trial end): billing latches its
+            // reminded-at column only AFTER a successful send, so a crash
+            // between our 200 and that UPDATE re-POSTs the same reminder —
+            // the email outbox collapses the duplicate here.
+            dedupeKey: subscriptionId
+              ? `trial_ending:${subscriptionId}:${trialEndDate || "soon"}`
+              : undefined,
           });
           emailStatus = result.status;
           messageId = result.messageId;
@@ -1345,6 +1354,137 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       }
 
       return { status: emailStatus ?? "in_app_only", messageId, inAppId };
+    },
+  );
+
+  // Renewal twin of /internal/trial-ending, fed by billing-svc's daily expiry
+  // batch. That batch re-POSTs every due subscription each day of its 7-day
+  // look-ahead window and has no reminded-at column of its own, so THIS route
+  // is the latch: the email-outbox dedupeKey and the in-app existence guard
+  // both key on (subscriptionId, periodEnd), collapsing the daily re-sends to
+  // one notification per subscription per billing period.
+  app.post(
+    "/api/comms/internal/renewal-reminder",
+    { schema: internalRenewalReminderSchema },
+    async (request, reply) => {
+      const internalKey = request.headers["x-internal-key"];
+      const expectedKey =
+        process.env.INTERNAL_SERVICE_KEY ||
+        (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key");
+      if (!internalKey || !expectedKey || internalKey !== expectedKey) {
+        return reply.status(401).send({ error: "Unauthorized" });
+      }
+      const { to, name, parentId, learnerId, subscriptionId, periodEnd, renewalUrl } =
+        (request.body as any) || {};
+      if (!subscriptionId || !periodEnd) {
+        return reply.code(400).send({ error: "subscriptionId and periodEnd required" });
+      }
+      if (!to && !parentId) {
+        return reply.code(400).send({ error: "to or parentId required" });
+      }
+
+      // The expiry batch only selects the subscription row (no email/name
+      // join), so resolve the parent's address here when the caller didn't
+      // pass one. An unknown parent is logged and answered 2xx — billing must
+      // never retry a permanently-bad row forever.
+      let email: string | null = to || null;
+      let displayName: string | null = name || null;
+      if (!email && parentId) {
+        try {
+          const { users } = await import("@aivo/db");
+          const { eq } = await import("drizzle-orm");
+          const [user] = await db
+            .select({ email: users.email, name: users.name })
+            .from(users)
+            .where(eq(users.id, parentId))
+            .limit(1);
+          email = user?.email ?? null;
+          displayName = displayName ?? user?.name ?? null;
+        } catch (err: any) {
+          logger.warn({ err: err?.message ?? String(err), parentId }, "renewal-reminder parent lookup failed");
+        }
+      }
+
+      // Normalise to the date part so re-POSTs with different ISO
+      // serialisations of the same period end still collapse.
+      const renewalDate = String(periodEnd).slice(0, 10);
+      const dedupeKey = `renewal_reminder:${subscriptionId}:${renewalDate}`;
+      const rendered = renderTemplate("renewal_reminder", {
+        name: displayName || "there",
+        renewalDate,
+        renewalUrl: renewalUrl || "#",
+      });
+
+      let emailStatus: string | undefined;
+      let messageId: string | undefined;
+      if (email && isConfigured()) {
+        try {
+          const result = await sendEmail({
+            to: email,
+            subject: rendered.subject,
+            htmlBody: rendered.html,
+            textBody: rendered.text,
+            tag: "renewal_reminder",
+            dedupeKey,
+          });
+          emailStatus = result.status;
+          messageId = result.messageId;
+          await emitCommsAudit({
+            db,
+            request,
+            eventType: "NOTIFICATION_SENT",
+            tenantId: null,
+            learnerId: learnerId ?? null,
+            userId: parentId ?? null,
+            resourceId: result.messageId ?? null,
+            details: { channel: "email", template: "renewal_reminder", to: email, status: result.status },
+          });
+        } catch (err: any) {
+          logger.error({ err, to: email }, "Failed to send renewal-reminder email");
+          await emitCommsAudit({
+            db,
+            request,
+            eventType: "NOTIFICATION_FAILED",
+            tenantId: null,
+            learnerId: learnerId ?? null,
+            userId: parentId ?? null,
+            details: { channel: "email", template: "renewal_reminder", to: email, error: err.message },
+          });
+        }
+      } else if (email) {
+        if (process.env.NODE_ENV === "production") {
+          return reply.code(503).send({ error: "email_provider_unconfigured" });
+        }
+        emailStatus = "dev_mode";
+      } else {
+        logger.warn(
+          { parentId, subscriptionId },
+          "renewal-reminder email skipped — parent not found or has no email on file",
+        );
+      }
+
+      // In-app notification (best-effort), guarded on the same key so the
+      // daily re-POSTs don't stack up on the parent dashboard.
+      let inApp: "created" | "duplicate" | undefined;
+      if (parentId) {
+        try {
+          const r = await insertParentInAppNotificationOnce(db, {
+            parentId,
+            learnerId: learnerId || null,
+            category: "billing",
+            template: "renewal_reminder",
+            title: rendered.subject,
+            body: `Your subscription renews on ${renewalDate}. Review your plan and payment details anytime.`,
+            link: renewalUrl || null,
+            eventKey: dedupeKey,
+          });
+          inApp = r.inserted ? "created" : "duplicate";
+        } catch (err: any) {
+          logger.error({ err, parentId }, "Failed to create renewal-reminder in-app notification");
+        }
+      }
+
+      return { status: emailStatus ?? "in_app_only", messageId, inApp };
     },
   );
 

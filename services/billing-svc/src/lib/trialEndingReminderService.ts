@@ -77,6 +77,9 @@ async function defaultSendReminder(input: {
         to: input.email ?? undefined,
         name: input.name ?? undefined,
         parentId: input.userId,
+        // Comms dedupes the email on `trial_ending:{subscriptionId}:{trialEndDate}`,
+        // so a crash after its send but before our latch UPDATE can't double-send.
+        subscriptionId: input.subscriptionId,
         trialEndDate: input.trialEndsAt.toISOString().slice(0, 10),
         daysLeft: input.daysLeft,
         renewalUrl: renewalUrl(),

@@ -17,6 +17,8 @@ import { createLogger } from "@aivo/observability";
 import { users, parentInAppNotifications } from "@aivo/db";
 import { sendEmail, isConfigured } from "../lib/postmark.js";
 import { emitCommsAudit } from "../lib/audit.js";
+import { renderTemplate, formatDateLong } from "../lib/templates.js";
+import { insertParentInAppNotificationOnce } from "../lib/in-app-notifications.js";
 
 const logger = createLogger("comms-svc:billing-notifications");
 
@@ -65,7 +67,7 @@ export function registerBillingNotificationRoutes(app: FastifyInstance, db: any)
     "/api/comms/internal/billing-notification",
     async (request: FastifyRequest, reply: FastifyReply) => {
       if (!authorized(request)) return reply.status(401).send({ error: "Unauthorized" });
-      const { eventType, payload } = (request.body as any) || {};
+      const { eventType, payload, aggregateId } = (request.body as any) || {};
       if (!eventType) return reply.code(400).send({ error: "eventType required" });
       const p = (payload ?? {}) as Record<string, any>;
       try {
@@ -73,6 +75,13 @@ export function registerBillingNotificationRoutes(app: FastifyInstance, db: any)
           await handleParentUpgrade(db, p);
         } else if (eventType === "parent.subscription_confirmation") {
           await handleSubscriptionConfirmation(db, p);
+        } else if (eventType in LIFECYCLE_SPECS) {
+          await handleParentLifecycle(
+            db,
+            eventType,
+            p,
+            typeof aggregateId === "string" ? aggregateId : null,
+          );
         } else if (eventType === "enterprise.lead_notify_sales") {
           await handleSalesNotify(p);
         } else if (eventType === "enterprise.lead_confirm_requester") {
@@ -181,8 +190,13 @@ async function handleParentUpgrade(db: any, p: Record<string, any>): Promise<voi
  * email via the durable email outbox. Every skip path is logged so a "the
  * parent never got the confirmation" report is diagnosable rather than silent
  * (this is the exact failure mode the §9 bug exhibited). Email idempotency is
- * carried through to the email outbox via a dedupeKey so retries never
- * duplicate the message.
+ * carried through to the email outbox via a dedupeKey, and the in-app insert
+ * is existence-guarded on the same key, so redeliveries never duplicate
+ * either channel.
+ *
+ * Trials: when the payload carries `isTrial: true`, the parent gets the
+ * trial-terms copy (30 days, no charge until `trialEndsAt`, auto-conversion,
+ * how to cancel) instead of the paid "your subscription is active" copy.
  */
 async function handleSubscriptionConfirmation(db: any, p: Record<string, any>): Promise<void> {
   const userId = typeof p.userId === "string" ? p.userId : null;
@@ -194,8 +208,7 @@ async function handleSubscriptionConfirmation(db: any, p: Record<string, any>): 
   const subId = typeof p.stripeSubscriptionId === "string" ? p.stripeSubscriptionId : null;
   const manageLink = typeof p.manageBillingLink === "string" ? p.manageBillingLink : null;
   const startLink = typeof p.deepLink === "string" ? p.deepLink : null;
-  const title = `Your AIVO ${planLabel} subscription is active`;
-  const body = `Your AIVO ${planLabel} subscription is active. You can now set up your learners and start their personalized learning.`;
+  const isTrial = p.isTrial === true;
 
   const [user] = await db
     .select({ email: users.email, name: users.name })
@@ -203,17 +216,35 @@ async function handleSubscriptionConfirmation(db: any, p: Record<string, any>): 
     .where(eq(users.id, userId))
     .limit(1);
 
+  // Trial variant renders through the branded template (subject "Your 30-day
+  // AIVO {plan} trial has started" + trial terms); the non-trial copy below is
+  // the original §9 confirmation, unchanged.
+  const trial = isTrial
+    ? renderTemplate("trial_started", {
+        name: user?.name ?? "there",
+        planLabel,
+        trialEndsAt: p.trialEndsAt ?? null,
+        manageBillingLink: manageLink ?? "#",
+      })
+    : null;
+  const title = trial ? trial.subject : `Your AIVO ${planLabel} subscription is active`;
+  const body = trial
+    ? `Your 30-day AIVO ${planLabel} trial has started. Your card will not be charged until ${formatDateLong(p.trialEndsAt, "the trial ends")}; it converts to a paid plan automatically unless you cancel first.`
+    : `Your AIVO ${planLabel} subscription is active. You can now set up your learners and start their personalized learning.`;
+
   // In-app notification for the parent dashboard (always written when we know
-  // the owner), independent of email-provider availability.
+  // the owner), independent of email-provider availability. Guarded on the
+  // subscription id so an outbox redelivery can't stack duplicates.
   try {
-    await db.insert(parentInAppNotifications).values({
+    await insertParentInAppNotificationOnce(db, {
       parentId: userId,
       learnerId: null,
       category: "reminders",
-      template: "subscription_confirmation",
-      title: title.slice(0, 255),
-      body: body.slice(0, 4000),
-      link: startLink ? startLink.slice(0, 1024) : null,
+      template: trial ? "trial_started" : "subscription_confirmation",
+      title,
+      body,
+      link: startLink,
+      eventKey: `subscription_confirmation:${subId ?? userId}`,
     });
   } catch (err: any) {
     logger.warn(
@@ -242,22 +273,241 @@ async function handleSubscriptionConfirmation(db: any, p: Record<string, any>): 
   const manage = manageLink
     ? `<p style="color:#64748b;font-size:13px">Manage your subscription anytime: <a href="${esc(manageLink)}">${esc(manageLink)}</a></p>`
     : "";
-  const html = `
+  const html = trial
+    ? trial.html
+    : `
     <p>Hi ${esc(user.name ?? "there")},</p>
     <p>${esc(body)}</p>
     ${cta}
     ${manage}
     <p>Welcome to AIVO!</p>`;
-  const text = `${body}\n\n${startLink ? `Set up your learners: ${startLink}\n` : ""}${manageLink ? `Manage your subscription: ${manageLink}` : ""}`;
+  const text = trial
+    ? trial.text
+    : `${body}\n\n${startLink ? `Set up your learners: ${startLink}\n` : ""}${manageLink ? `Manage your subscription: ${manageLink}` : ""}`;
   await sendEmail({
     to: user.email,
     subject: title,
     htmlBody: html,
     textBody: text,
-    tag: "subscription_confirmation",
+    tag: trial ? "trial_started" : "subscription_confirmation",
     dedupeKey: subId ? `subscription_confirmation:${subId}` : undefined,
   });
-  logger.info({ userId, tag: "subscription_confirmation" }, "subscription confirmation email enqueued to outbox");
+  logger.info(
+    { userId, tag: trial ? "trial_started" : "subscription_confirmation" },
+    "subscription confirmation email enqueued to outbox",
+  );
+}
+
+const str = (v: unknown): string | null => (typeof v === "string" && v ? v : null);
+
+/**
+ * Parent-facing subscription lifecycle events. Each spec provides:
+ *   - `template`  — the templates.ts renderer id (doubles as the in-app
+ *     `template` column and the email tag),
+ *   - `eventKey`  — the event's stable natural key. It is BOTH the email
+ *     outbox dedupeKey and the in-app existence guard, so an outbox
+ *     redelivery collapses on both channels,
+ *   - `data`      — template merge fields (the recipient name is added from
+ *     the user row),
+ *   - `inAppBody` — short dashboard copy (the email carries the full terms),
+ *   - `link`      — the dashboard link for the in-app row.
+ */
+interface LifecycleSpec {
+  template: string;
+  eventKey: (p: Record<string, any>, aggregateId: string | null) => string;
+  data: (p: Record<string, any>) => Record<string, unknown>;
+  inAppBody: (p: Record<string, any>) => string;
+  link: (p: Record<string, any>) => string | null;
+  learnerId?: (p: Record<string, any>) => string | null;
+}
+
+const LIFECYCLE_SPECS: Record<string, LifecycleSpec> = {
+  "parent.trial_converted": {
+    template: "trial_converted",
+    eventKey: (p, agg) => `trial_converted:${str(p.stripeSubscriptionId) ?? agg ?? "unknown"}`,
+    data: (p) => ({
+      planLabel: p.planLabel,
+      currentPeriodEnd: p.currentPeriodEnd,
+      manageBillingLink: p.manageBillingLink,
+    }),
+    inAppBody: (p) =>
+      `Your AIVO ${p.planLabel ?? ""} subscription is now active — your trial ended and your first charge has been made. Next renewal ${formatDateLong(p.currentPeriodEnd, "on your next billing date")}.`,
+    link: (p) => str(p.manageBillingLink) ?? str(p.deepLink),
+  },
+  "parent.payment_failed": {
+    template: "payment_failed",
+    eventKey: (p, agg) => `payment_failed:${str(p.invoiceId) ?? agg ?? "unknown"}`,
+    data: (p) => ({
+      planLabel: p.planLabel,
+      amountDueCents: p.amountDueCents,
+      currency: p.currency,
+      hostedInvoiceUrl: p.hostedInvoiceUrl,
+      manageBillingLink: p.manageBillingLink,
+    }),
+    inAppBody: () =>
+      "We couldn't process your latest payment. Please update your payment method to keep your learners' tutors uninterrupted.",
+    link: (p) => str(p.manageBillingLink) ?? str(p.hostedInvoiceUrl),
+  },
+  "parent.cancel_scheduled": {
+    template: "cancel_scheduled",
+    eventKey: (p, agg) =>
+      `cancel_scheduled:${str(p.stripeSubscriptionId) ?? agg ?? "unknown"}:${str(p.effectiveAt) ?? "none"}`,
+    data: (p) => ({
+      planLabel: p.planLabel,
+      effectiveAt: p.effectiveAt,
+      wasTrialing: p.wasTrialing,
+      manageBillingLink: p.manageBillingLink,
+    }),
+    inAppBody: (p) =>
+      `Your cancellation is confirmed — you keep access until ${formatDateLong(p.effectiveAt, "the end of your billing period")}.${
+        p.wasTrialing === true ? " You will not be charged." : ""
+      } You can resume anytime before then.`,
+    link: (p) => str(p.manageBillingLink),
+  },
+  "parent.subscription_ended": {
+    template: "subscription_ended",
+    eventKey: (p, agg) => `subscription_ended:${str(p.stripeSubscriptionId) ?? agg ?? "unknown"}`,
+    data: (p) => ({
+      planLabel: p.planLabel,
+      wasTrialing: p.wasTrialing,
+      upgradeLink: p.upgradeLink,
+    }),
+    inAppBody: (p) =>
+      `Your AIVO ${p.planLabel ?? ""} subscription has ended. Your learners' data is preserved and your account continues on the Free plan (Sage + Nova, 60 minutes/week).`,
+    link: (p) => str(p.upgradeLink) ?? str(p.manageBillingLink),
+  },
+  "parent.plan_changed": {
+    template: "plan_changed",
+    eventKey: (p, agg) =>
+      `plan_changed:${str(p.stripeSubscriptionId) ?? agg ?? "unknown"}:${str(p.toPlan) ?? "unknown"}`,
+    data: (p) => ({
+      fromPlanLabel: p.fromPlanLabel,
+      toPlanLabel: p.toPlanLabel,
+      manageBillingLink: p.manageBillingLink,
+    }),
+    inAppBody: (p) =>
+      `Your plan changed from ${p.fromPlanLabel ?? "your previous plan"} to ${p.toPlanLabel ?? "your new plan"}.`,
+    link: (p) => str(p.manageBillingLink),
+  },
+  "parent.payment_method_added": {
+    template: "payment_method_added",
+    eventKey: (p, agg) => `pm_added:${agg ?? str(p.last4) ?? "unknown"}`,
+    data: (p) => ({
+      brand: p.brand,
+      last4: p.last4,
+      isTrialing: p.isTrialing,
+      trialEndsAt: p.trialEndsAt,
+      manageBillingLink: p.manageBillingLink,
+    }),
+    inAppBody: (p) =>
+      `Your card${p.last4 ? ` ending in ${p.last4}` : ""} was saved.${
+        p.isTrialing === true
+          ? ` You will not be charged until ${formatDateLong(p.trialEndsAt, "your trial ends")}.`
+          : ""
+      }`,
+    link: (p) => str(p.manageBillingLink),
+  },
+  "parent.free_activated": {
+    template: "free_activated",
+    eventKey: (p) => `free_activated:${str(p.tenantId) ?? "unknown"}:${str(p.userId) ?? "unknown"}`,
+    data: (p) => ({
+      includedTutors: p.includedTutors,
+      weeklyMinutes: p.weeklyMinutes,
+      weekResetDay: p.weekResetDay,
+      upgradeLink: p.upgradeLink,
+    }),
+    inAppBody: (p) =>
+      `Welcome to AIVO Free: Sage — English Language Arts and Nova — Mathematics, with ${Number(p.weeklyMinutes ?? 60)} minutes of tutor time per week (resets every ${p.weekResetDay ?? "Monday"}).`,
+    link: (p) => str(p.upgradeLink),
+  },
+  "parent.quota_reached": {
+    template: "quota_reached",
+    eventKey: (p, agg) =>
+      `quota_reached:${str(p.learnerId) ?? agg ?? "unknown"}:${str(p.usageWeek) ?? "unknown"}`,
+    data: (p) => ({
+      weeklyLimitMinutes: p.weeklyLimitMinutes,
+      resetsAt: p.resetsAt,
+      upgradeLink: p.upgradeLink,
+    }),
+    inAppBody: (p) =>
+      `This week's ${Number(p.weeklyLimitMinutes ?? 60)} free tutor minutes are used up. Access resumes ${formatDateLong(p.resetsAt, "next Monday")} — or upgrade for unlimited time.`,
+    link: (p) => str(p.upgradeLink),
+    learnerId: (p) => str(p.learnerId),
+  },
+};
+
+/**
+ * Shared delivery for the lifecycle family: resolve the parent, render the
+ * branded template, write the (idempotent) in-app row, and enqueue the email
+ * with the event's natural dedupeKey. Missing/unknown users are logged and
+ * swallowed — a permanently-bad event must return 2xx so billing's outbox
+ * never retries it forever.
+ */
+async function handleParentLifecycle(
+  db: any,
+  eventType: string,
+  p: Record<string, any>,
+  aggregateId: string | null,
+): Promise<void> {
+  const spec = LIFECYCLE_SPECS[eventType]!;
+  const userId = typeof p.userId === "string" ? p.userId : null;
+  if (!userId) {
+    logger.warn({ eventType }, "billing lifecycle notification skipped — payload is missing userId");
+    return;
+  }
+
+  const [user] = await db
+    .select({ email: users.email, name: users.name })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+
+  const rendered = renderTemplate(spec.template, { name: user?.name ?? "there", ...spec.data(p) });
+  const eventKey = spec.eventKey(p, aggregateId);
+
+  // In-app notification first (independent of email-provider availability),
+  // existence-guarded on the event key so a redelivered outbox event can't
+  // duplicate the dashboard notification.
+  try {
+    await insertParentInAppNotificationOnce(db, {
+      parentId: userId,
+      learnerId: spec.learnerId?.(p) ?? null,
+      category: "billing",
+      template: spec.template,
+      title: rendered.subject,
+      body: spec.inAppBody(p),
+      link: spec.link(p),
+      eventKey,
+    });
+  } catch (err: any) {
+    logger.warn(
+      { err: err?.message ?? String(err), userId, eventType },
+      "in-app billing lifecycle notification failed",
+    );
+  }
+
+  if (!isConfigured()) {
+    // Dev/test only — production refuses to boot without Postmark.
+    logger.warn({ userId, eventType }, "billing lifecycle email skipped — email provider not configured");
+    return;
+  }
+  if (!user?.email) {
+    logger.warn(
+      { userId, eventType },
+      "billing lifecycle email skipped — user not found or has no email on file",
+    );
+    return;
+  }
+
+  await sendEmail({
+    to: user.email,
+    subject: rendered.subject,
+    htmlBody: rendered.html,
+    textBody: rendered.text,
+    tag: spec.template,
+    dedupeKey: eventKey,
+  });
+  logger.info({ userId, tag: spec.template }, "billing lifecycle email enqueued to outbox");
 }
 
 async function handleSalesNotify(p: Record<string, any>): Promise<void> {
