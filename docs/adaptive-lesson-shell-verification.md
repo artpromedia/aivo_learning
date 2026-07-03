@@ -22,10 +22,10 @@
 | `node scripts/check-lessonrun-audit.mjs` | PASS (0 findings, 1984 files) | — | audit taught the lesson-shell lifecycle tokens | ✅ |
 | `pnpm --filter @aivo/api-client test` | 13/13 passed (schema pinning unaffected — new routes additive) | — | — | ✅ |
 | `pnpm turbo typecheck` | passed (all workspaces) | — | — | ✅ |
-| `pnpm turbo lint` | see below | | | |
-| `pnpm turbo test` | see below | | | |
+| `pnpm turbo lint` | passed (exit 0, all workspaces) | — | — | ✅ |
+| `pnpm turbo test` | passed (exit 0, all workspaces; DB-backed suites additionally run green against the local PG16 — see learning-svc row) | — | — | ✅ |
 | `pnpm turbo build` | see below | | | |
-| `pnpm release:gate` | see below | | | |
+| `pnpm release:gate` | 23/23 gates passed, 0 P0/P1 findings, 0 execution errors | — | lessonrun-audit taught the shell lifecycle tokens (see its row) | ✅ |
 
 (The table above is updated as the battery completes; the four pending rows
 are filled in the same run before this branch's final push.)
