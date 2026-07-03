@@ -35,12 +35,27 @@ export function Billing({ tablet }: { tablet?: boolean }) {
   const chosen = selected ?? activePlan;
   const planName = (id?: PlanId | null) => plans.find((p) => p.id === id)?.name ?? id ?? "—";
 
+  // Mirrors the web's honest plan actions (SettingsView): a LIVE subscription
+  // switches Pro⇄Premium via the real plan-change endpoint, which requires the
+  // parent's EXPLICIT price consent (termsAccepted) — the confirm step below.
+  // Free/enterprise moves are cancel / contact-sales flows, not this switch.
+  const [confirming, setConfirming] = React.useState(false);
+  const switchable = (id: PlanId | null | undefined): id is "pro" | "premium" =>
+    id === "pro" || id === "premium";
+
   const apply = async () => {
     if (!chosen || switching) return;
     if (chosen === activePlan) { flash(`You're already on the ${planName(chosen)} plan.`); return; }
+    if (!switchable(chosen)) {
+      flash("Manage Free or Enterprise moves from your plan settings on the web.");
+      return;
+    }
+    if (!confirming) { setConfirming(true); return; }
     setSwitching(true);
-    const res = await api.changePlan(tid, chosen);
+    // termsAccepted: the parent tapped the explicit price-consent confirm step.
+    const res = await api.changePlan(tid, chosen, true);
     setSwitching(false);
+    setConfirming(false);
     if (res.status === "error") { flash(`Couldn't switch plans — try again.`); return; }
     flash(`Switched to the ${planName(chosen)} plan.`);
     subR.reload();
@@ -82,7 +97,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
             {list.map((p) => {
               const isChosen = chosen === p.id;
               return (
-                <Pressable key={p.id} onPress={() => setSelected(p.id)} accessibilityRole="button" style={[s.plan, tablet && { flex: 1 }, isChosen && s.planActive]}>
+                <Pressable key={p.id} onPress={() => { setSelected(p.id); setConfirming(false); }} accessibilityRole="button" style={[s.plan, tablet && { flex: 1 }, isChosen && s.planActive]}>
                   <View style={s.planHead}>
                     <Text style={s.planName}>{p.name}</Text>
                     <View style={[s.radio, isChosen && s.radioOn]}>{isChosen ? <Icon name="check" size={12} color="#fff" strokeWidth={2.8} /> : null}</View>
@@ -106,7 +121,15 @@ export function Billing({ tablet }: { tablet?: boolean }) {
 
       <View style={{ marginTop: 18 }}>
         <GradientButton
-          label={switching ? "Switching…" : chosen && chosen !== activePlan ? `Switch to ${planName(chosen)}` : `Keep ${planName(activePlan)} Plan`}
+          label={
+            switching
+              ? "Switching…"
+              : confirming && chosen && switchable(chosen)
+                ? `Confirm — I accept the ${planName(chosen)} price`
+                : chosen && chosen !== activePlan
+                  ? `Switch to ${planName(chosen)}`
+                  : `Keep ${planName(activePlan)} Plan`
+          }
           onPress={apply}
         />
       </View>
