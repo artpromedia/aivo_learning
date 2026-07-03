@@ -47,7 +47,8 @@ export async function POST(req: Request) {
       tutorSlug: detection.tutorSlug,
       detectedSubject: detection.detectedSubject,
       confidence: detection.confidence,
-      banner: `Found it: ${detection.detectedSubject} · matches ${shell.name}'s shelf`,
+      // No "Found it:" prefix — the client's localized template adds it.
+      banner: `${detection.detectedSubject} · matches ${shell.name}'s shelf`,
     });
   });
 }

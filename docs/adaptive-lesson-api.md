@@ -45,7 +45,7 @@ Request `{ "learnerId": "…", "subject": "math"?, "text": "Circle the bigger fr
 
 ```jsonc
 { "tutorSlug": "nova", "detectedSubject": "Math", "confidence": "keyword",   // "chip" | "keyword" | "fallback"
-  "banner": "Found it: Math · matches Nova's shelf" }
+  "banner": "Math · matches Nova's shelf" }                                  // client i18n prepends "Found it: "
 ```
 
 ## `POST …/prepare`

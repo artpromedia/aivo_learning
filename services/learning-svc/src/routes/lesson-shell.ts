@@ -268,7 +268,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       tutorSlug: detection.tutorSlug,
       detectedSubject: detection.detectedSubject,
       confidence: detection.confidence,
-      banner: `Found it: ${detection.detectedSubject} · matches ${shell.name}'s shelf`,
+      // No "Found it:" prefix here — the client's i18n template
+      // (learner.lesson.homework.detected = "Found it: {banner}") supplies a
+      // localized prefix; baking one in doubled it on screen.
+      banner: `${detection.detectedSubject} · matches ${shell.name}'s shelf`,
     };
   });
 

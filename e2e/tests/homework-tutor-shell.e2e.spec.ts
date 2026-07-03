@@ -19,7 +19,8 @@ test("intake detects the subject deterministically (chip beats keywords beats fa
   );
   expect(math.tutorSlug).toBe("nova");
   expect(math.confidence).toBe("keyword");
-  expect(math.banner).toContain("Found it");
+  // Raw banner has no "Found it:" prefix — the client i18n template adds it.
+  expect(math.banner).toContain("matches");
 
   const chip = await expectOk<{ tutorSlug: string; confidence: string }>(
     await request.post("/api/lesson-shell/homework/intake", {
