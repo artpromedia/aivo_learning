@@ -42,10 +42,18 @@ export const listPlansSchema = {
               id: { type: "string" },
               name: { type: "string" },
               price: { type: "number" },
+              amountCents: { type: ["integer", "null"] },
+              currency: { type: ["string", "null"] },
               interval: { type: "string" },
               priceLabel: { type: "string" },
-              learnerLimit: { type: "integer" },
+              trialDays: { type: "integer" },
+              requiresPaymentMethodForTrial: { type: "boolean" },
+              learnerLimit: { type: ["integer", "null"] },
               learnerMinimum: { type: "integer" },
+              weeklyInstructionMinutes: { type: ["integer", "null"] },
+              includedTutors: { type: "array", items: { type: "string" } },
+              includedTutorCount: { type: ["integer", "string"] },
+              selfServeCheckout: { type: "boolean" },
               features: { type: "array", items: { type: "string" } },
             },
           },
@@ -97,6 +105,8 @@ export const getSubscriptionSchema = {
         cancelAtPeriodEnd: { type: "boolean" },
         hasStripeCustomer: { type: "boolean" },
         trialEndsAt: { type: ["string", "null"], format: "date-time" },
+        trialStartedAt: { type: ["string", "null"], format: "date-time" },
+        trialConsentedAt: { type: ["string", "null"], format: "date-time" },
         paymentMethod: {
           type: ["object", "null"],
           additionalProperties: true,
@@ -109,6 +119,82 @@ export const getSubscriptionSchema = {
     },
     401: errorResponse,
     403: errorResponse,
+  },
+} as const;
+
+export const selfServePlanChangeSchema = {
+  tags: ["Billing"],
+  operationId: "changeSubscriptionPlan",
+  summary: "Change the plan on an existing subscription (Pro ⇄ Premium)",
+  params: tenantParam,
+  body: {
+    type: "object",
+    required: ["planId", "termsAccepted"],
+    additionalProperties: true,
+    properties: {
+      planId: { type: "string", enum: ["pro", "premium"] },
+      termsAccepted: { type: "boolean" },
+    },
+  },
+  response: {
+    200: {
+      type: "object",
+      required: ["status", "tenantId", "plan"],
+      additionalProperties: true,
+      properties: {
+        status: { type: "string" },
+        tenantId: { type: "string" },
+        plan: { type: "string" },
+        previousPlan: { type: "string" },
+        stripeStatus: { type: "string" },
+        trialEndsAt: { type: ["string", "null"], format: "date-time" },
+      },
+    },
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    503: errorResponse,
+  },
+} as const;
+
+export const activateFreeSchema = {
+  tags: ["Billing"],
+  operationId: "activateFreePlan",
+  summary: "Record a parent's Free-plan selection (audit + welcome email)",
+  body: {
+    type: "object",
+    required: ["tenantId"],
+    additionalProperties: true,
+    properties: { tenantId: { type: "string" } },
+  },
+  response: {
+    200: {
+      type: "object",
+      required: ["status", "tenantId", "plan"],
+      additionalProperties: true,
+      properties: {
+        status: { type: "string" },
+        tenantId: { type: "string" },
+        plan: { type: "string" },
+        includedTutors: { type: "array", items: { type: "string" } },
+        weeklyInstructionMinutes: { type: ["integer", "null"] },
+        learnerLimit: { type: ["integer", "null"] },
+      },
+    },
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    409: {
+      type: "object",
+      required: ["error"],
+      additionalProperties: true,
+      properties: {
+        error: { type: "string" },
+        plan: { type: "string" },
+        status: { type: "string" },
+      },
+    },
   },
 } as const;
 

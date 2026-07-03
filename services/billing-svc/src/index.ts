@@ -29,6 +29,7 @@ import { registerGovernanceRoutes } from "./routes/governance.js";
 import { registerLearnerBillingRoutes } from "./routes/learner-billing.js";
 import { registerSalesLeadRoutes } from "./routes/sales-leads.js";
 import { drainOutboxOnce } from "./lib/outbox.js";
+import { runQuotaNotificationScan } from "./lib/quotaNotificationService.js";
 import { runExpiryBatchForScheduler } from "./lib/expiryReminderService.js";
 import { runTrialEndingBatchForScheduler } from "./lib/trialEndingReminderService.js";
 import { runReconciliationForScheduler } from "./lib/reconciliationService.js";
@@ -167,6 +168,21 @@ async function start() {
     },
   });
   handles["billing.outbox-drain"] = outboxHandle;
+
+  // Free weekly-quota notifications (~every 15 minutes): when a learner's
+  // metered tutor time reaches the 60-minute cap, the parent gets exactly
+  // one notice for that week (idempotent per learner+week; the week key
+  // resets the latch each Monday).
+  const quotaScanHandle = startSafeCron({
+    jobName: "billing.quota-reached-scan",
+    periodMs: 15 * 60_000,
+    tickIntervalMs: 60_000,
+    ledger,
+    lock,
+    log: logger,
+    run: () => runQuotaNotificationScan(db),
+  });
+  handles["billing.quota-reached-scan"] = quotaScanHandle;
 
   let sharedSql: ReturnType<typeof postgres> | null = null;
   const opsAlerts = await bootstrapOpsAlerts({

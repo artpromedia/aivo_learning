@@ -1,5 +1,5 @@
 import Stripe from "stripe";
-import type { PlanId } from "@aivo/billing-entitlements";
+import { PLAN_CATALOG, PLAN_CATALOG_VERSION, type PlanId } from "@aivo/billing-entitlements";
 
 /**
  * Lazy Stripe client. The service can boot without keys (for local dev
@@ -77,8 +77,12 @@ export function getPriceIdForPlan(plan: PlanId): string {
   return v;
 }
 
-/** Length of the card-required free trial offered on consumer plans. */
-export const CONSUMER_TRIAL_PERIOD_DAYS = 30;
+/**
+ * Length of the card-required free trial offered on consumer plans,
+ * sourced from the canonical plan catalog (Pro and Premium both carry
+ * trialDays: 30). Never hardcode a trial length elsewhere.
+ */
+export const CONSUMER_TRIAL_PERIOD_DAYS = PLAN_CATALOG.pro.trialDays;
 /** @deprecated alias retained for compatibility. */
 export const FAMILY_TRIAL_PERIOD_DAYS = CONSUMER_TRIAL_PERIOD_DAYS;
 
@@ -98,6 +102,15 @@ export const STRIPE_METADATA_SUBJECTS_KEY = "aivo_selected_subjects";
  * legacy Stripe items may still carry this metadata key.
  */
 export const STRIPE_METADATA_TUTOR_SKU_KEY = "aivo_tutor_sku";
+/**
+ * When the parent accepted the trial auto-conversion terms (ISO-8601) and
+ * the catalog version those terms described. Stamped onto the subscription
+ * metadata at Checkout creation and persisted onto the local row by the
+ * subscription webhook, so conversion consent is durable, queryable state
+ * — not just a request flag.
+ */
+export const STRIPE_METADATA_CONSENT_AT_KEY = "aivo_terms_accepted_at";
+export const STRIPE_METADATA_CONSENT_VERSION_KEY = "aivo_terms_version";
 
 export interface CheckoutForPlanArgs {
   tenantId: string;
@@ -113,6 +126,17 @@ export interface CheckoutForPlanArgs {
   successUrl?: string;
   cancelUrl?: string;
   learnerCount?: number;
+  /**
+   * When the parent accepted the auto-conversion terms. Required by the
+   * route before a trialing checkout is created; carried on subscription
+   * metadata for durable consent.
+   */
+  termsAcceptedAt?: Date | null;
+  /**
+   * Suppress the free trial (repeat purchase — one 30-day trial per
+   * tenant; cancel-then-recheckout must not mint another).
+   */
+  skipTrial?: boolean;
   /** Campaign attribution from the ?coupon=&utm_… signup link. */
   couponCode?: string | null;
   utmSource?: string | null;
@@ -142,6 +166,10 @@ function checkoutMetadata(args: CheckoutForPlanArgs): Record<string, string> {
   if (args.selectedSubjects && args.selectedSubjects.length > 0) {
     out[STRIPE_METADATA_SUBJECTS_KEY] = args.selectedSubjects.join(",");
   }
+  if (args.termsAcceptedAt) {
+    out[STRIPE_METADATA_CONSENT_AT_KEY] = args.termsAcceptedAt.toISOString();
+    out[STRIPE_METADATA_CONSENT_VERSION_KEY] = PLAN_CATALOG_VERSION;
+  }
   return out;
 }
 
@@ -149,6 +177,8 @@ export async function createPlanCheckoutSession(
   args: CheckoutForPlanArgs,
 ): Promise<Stripe.Checkout.Session> {
   const stripe = getStripe();
+  const catalog = PLAN_CATALOG[args.plan];
+  const trialDays = args.skipTrial ? 0 : catalog.trialDays;
   return stripe.checkout.sessions.create(
     {
       mode: "subscription",
@@ -164,22 +194,31 @@ export async function createPlanCheckoutSession(
       ],
       client_reference_id: args.tenantId,
       metadata: checkoutMetadata(args),
-      // Require a card up front, then start a 30-day free trial. Stripe
-      // collects the payment method during Checkout but does not charge
-      // until the trial ends; if no card is on file at trial end the
-      // subscription is paused rather than silently lapsing.
-      payment_method_collection: "always",
+      // Card policy comes from the catalog. Today every trial-bearing plan
+      // requires a card up front (`requiresPaymentMethodForTrial: true`):
+      // Stripe collects the payment method during Checkout but does not
+      // charge until the trial ends; if no card is on file at trial end
+      // the subscription is paused rather than silently lapsing.
+      payment_method_collection:
+        trialDays > 0 && !catalog.requiresPaymentMethodForTrial ? "if_required" : "always",
       subscription_data: {
-        trial_period_days: CONSUMER_TRIAL_PERIOD_DAYS,
-        trial_settings: {
-          end_behavior: { missing_payment_method: "pause" },
-        },
+        ...(trialDays > 0
+          ? {
+              trial_period_days: trialDays,
+              trial_settings: {
+                end_behavior: { missing_payment_method: "pause" as const },
+              },
+            }
+          : {}),
         metadata: checkoutMetadata(args),
       },
       allow_promotion_codes: true,
     },
     {
-      idempotencyKey: `checkout:plan:${args.tenantId}:${args.plan}:${args.userId}`,
+      // Keyed per learner: a parent starting checkout for a second learner
+      // within Stripe's idempotency window must get a fresh session, not
+      // learner A's cached session (which carries learner A's metadata).
+      idempotencyKey: `checkout:plan:${args.tenantId}:${args.plan}:${args.userId}:${args.learnerId ?? "tenant"}`,
     },
   );
 }
@@ -231,6 +270,8 @@ export async function cancelStripeSubscriptionAtPeriodEnd(
 export async function changeSubscriptionPlan(args: {
   stripeSubscriptionId: string;
   newPriceId: string;
+  /** Canonical plan the new price belongs to; stamped onto metadata. */
+  newPlan?: PlanId;
   /** Stripe spreads or charges the proration immediately by default. */
   prorationBehavior?: Stripe.SubscriptionUpdateParams.ProrationBehavior;
 }): Promise<Stripe.Subscription> {
@@ -238,14 +279,37 @@ export async function changeSubscriptionPlan(args: {
   const sub = await stripe.subscriptions.retrieve(args.stripeSubscriptionId);
   const firstItem = sub.items.data[0];
   if (!firstItem) throw new Error("subscription has no items to change");
+  // A plan change during the trial keeps the trial clock (Stripe preserves
+  // trial_end on item price swaps); no proration is charged until the
+  // trial converts. Metadata is updated in the same call so webhook plan
+  // resolution stays consistent with the billed price.
   return stripe.subscriptions.update(
     args.stripeSubscriptionId,
     {
       items: [{ id: firstItem.id, price: args.newPriceId }],
       proration_behavior: args.prorationBehavior ?? "create_prorations",
+      ...(args.newPlan
+        ? { metadata: { ...sub.metadata, [STRIPE_METADATA_PLAN_KEY]: args.newPlan } }
+        : {}),
     },
     { idempotencyKey: `sub:planChange:${args.stripeSubscriptionId}:${args.newPriceId}` },
   );
+}
+
+/**
+ * Map a Stripe Price id back to its canonical plan via the configured
+ * STRIPE_PRICE_* env vars. The authoritative answer for "what plan is this
+ * subscription on" — metadata is the fallback, since a price swap without
+ * a metadata update must not leave the local plan stale.
+ */
+export function getPlanForPriceId(priceId: string | null | undefined): SelfServePlan | null {
+  if (!priceId) return null;
+  for (const [plan, envName] of Object.entries(SELF_SERVE_PRICE_ENV)) {
+    if (process.env[envName] && process.env[envName] === priceId) {
+      return plan as SelfServePlan;
+    }
+  }
+  return null;
 }
 
 // ── Invoice retrieval ────────────────────────────────────────────────────────

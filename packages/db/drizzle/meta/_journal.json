@@ -1016,6 +1016,13 @@
       "when": 1786151702000,
       "tag": "0146_coupon_hardening",
       "breakpoints": true
+    },
+    {
+      "idx": 143,
+      "version": "7",
+      "when": 1786151703000,
+      "tag": "0147_trial_consent_and_start",
+      "breakpoints": true
     }
   ]
 }

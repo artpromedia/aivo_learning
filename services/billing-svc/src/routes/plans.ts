@@ -37,8 +37,11 @@ import {
   createPlanCheckoutSession,
   createBillingPortalSession,
   cancelStripeSubscriptionAtPeriodEnd,
+  changeSubscriptionPlan,
+  getPriceIdForPlan,
   StripeNotConfiguredError,
 } from "../lib/stripe.js";
+import { enqueueFreeActivated } from "../lib/subscription-emails.js";
 import { checkoutSessionsCreated, portalSessionsCreated } from "../lib/metrics.js";
 import { emitBillingAudit } from "../lib/audit.js";
 import { createLogger } from "@aivo/observability";
@@ -53,6 +56,8 @@ import {
   createPortalSessionSchema,
   resumeSubscriptionSchema,
   getEntitlementsSchema,
+  selfServePlanChangeSchema,
+  activateFreeSchema,
 } from "./schemas.js";
 
 const PRIVILEGED_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN"]);
@@ -213,7 +218,14 @@ const PLAN_CATALOG = ALL_PLAN_IDS.map((id) => {
     premiumOnlySubjects: def.premiumOnlySubjects,
     weeklyInstructionMinutes: def.weeklyInstructionMinutes,
     selfServeCheckout: def.selfServeCheckout,
-    learnerLimit: -1,
+    // Structured trial + card policy + inclusions, so plan cards render
+    // real catalog data instead of parsing prose feature strings.
+    trialDays: def.trialDays,
+    requiresPaymentMethodForTrial: def.requiresPaymentMethodForTrial,
+    learnerLimit: def.learnerLimit,
+    includedTutors: def.includedTutors,
+    includedTutorCount: def.id === "premium" || def.id === "enterprise" ? "all" : def.includedTutors.length,
+    collaborationLimits: def.collaborationLimits,
     features: PLAN_FEATURES[id],
   };
 });
@@ -275,6 +287,8 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
         cancelAtPeriodEnd: Boolean(row.cancelAtPeriodEnd),
         hasStripeCustomer: Boolean(row.stripeCustomerId),
         trialEndsAt: row.trialEndsAt?.toISOString?.() ?? null,
+        trialStartedAt: row.trialStartedAt?.toISOString?.() ?? null,
+        trialConsentedAt: row.trialConsentedAt?.toISOString?.() ?? null,
         paymentMethod: row.defaultPaymentMethodId
           ? {
               brand: row.defaultPaymentMethodBrand ?? null,
@@ -372,6 +386,10 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
           .send({ error: "Subscription terms must be accepted (termsAccepted: true)" });
       }
       const existing = await loadSubscriptionRow(db, body.tenantId);
+      // One 30-day trial per tenant: a parent who trialed (or subscribed)
+      // before and comes back does not mint a fresh trial by cancelling and
+      // re-checking-out. Any prior Stripe subscription row disqualifies.
+      const hadPriorSubscription = Boolean(existing?.stripeSubscriptionId);
       try {
         const session = await createPlanCheckoutSession({
           tenantId: body.tenantId,
@@ -384,6 +402,10 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
           successUrl: body.successUrl,
           cancelUrl: body.cancelUrl,
           learnerCount: body.learnerCount,
+          // Durable auto-conversion consent: the accepted terms travel on
+          // the subscription metadata and the webhook persists them.
+          termsAcceptedAt: new Date(),
+          skipTrial: hadPriorSubscription,
           // Campaign attribution from the ?plan=…&coupon=…&utm_… signup link,
           // carried onto the subscription metadata for pilot conversion reporting.
           couponCode: body.couponCode ?? null,
@@ -504,6 +526,133 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
         resourceId: row.stripeSubscriptionId,
       });
       return { status: "resumed", tenantId, cancelAtPeriodEnd: false };
+    },
+  );
+
+  /**
+   * Self-serve plan change on an EXISTING subscription (Pro ⇄ Premium),
+   * production path. During a trial the trial clock is preserved and no
+   * proration is charged until conversion; on an active subscription
+   * Stripe prorates per its default behavior. The subscription.updated
+   * webhook updates the local row and sends the plan-changed notification.
+   */
+  app.post(
+    "/api/billing/subscription/:tenantId/plan-change",
+    { schema: selfServePlanChangeSchema, preHandler: requireAuth },
+    async (request, reply) => {
+      const { tenantId } = request.params as { tenantId: string };
+      const user = (request as any).user as JWTPayload;
+      if (!ensureTenantAccess(user, tenantId, reply)) return;
+      const body = (request.body ?? {}) as { planId?: string; termsAccepted?: boolean };
+      const planId = body.planId;
+      if (!planId || !isPlanId(planId) || !isSelfServePlan(planId)) {
+        return reply
+          .code(400)
+          .send({ error: "planId must be a self-serve plan (pro or premium)" });
+      }
+      // Changing the price you'll be charged requires the same explicit
+      // consent as starting the subscription did.
+      if (body.termsAccepted !== true) {
+        return reply
+          .code(400)
+          .send({ error: "Plan-change terms must be accepted (termsAccepted: true)" });
+      }
+      const row = await loadSubscriptionRow(db, tenantId);
+      if (!row?.stripeSubscriptionId) {
+        return reply.code(404).send({
+          error: "No active subscription to change. Use POST /api/billing/checkout/session.",
+        });
+      }
+      const previousPlan = normalizeStoredPlan(row.plan).planId;
+      if (previousPlan === planId) {
+        return reply.code(400).send({ error: `Subscription is already on the ${planId} plan` });
+      }
+      try {
+        const updated = await changeSubscriptionPlan({
+          stripeSubscriptionId: row.stripeSubscriptionId,
+          newPriceId: getPriceIdForPlan(planId),
+          newPlan: planId,
+        });
+        // Mirror locally right away (the webhook confirms moments later).
+        await db
+          .update(subscriptions)
+          .set({ plan: planId, updatedAt: new Date() })
+          .where(eq(subscriptions.id, row.id));
+        await emitBillingAudit(db, auditLog, {
+          eventType: "billing.subscription.plan_change_requested",
+          tenantId,
+          userId: user.sub,
+          resourceId: row.stripeSubscriptionId,
+          details: { previousPlan, plan: planId, stripeStatus: updated.status },
+        });
+        return {
+          status: "changed",
+          tenantId,
+          plan: planId,
+          previousPlan,
+          stripeStatus: updated.status,
+          trialEndsAt: updated.trial_end ? new Date(updated.trial_end * 1000).toISOString() : null,
+        };
+      } catch (err) {
+        return handleStripeError(err, reply);
+      }
+    },
+  );
+
+  /**
+   * Explicit Free-plan activation. Free needs no subscription row (absence
+   * IS the Free tier), so this endpoint records the parent's selection as
+   * an auditable event, sends the "here's what Free includes" email, and
+   * returns the Free entitlement snapshot the signup flow renders.
+   */
+  app.post(
+    "/api/billing/free/activate",
+    { schema: activateFreeSchema, preHandler: requireAuth },
+    async (request, reply) => {
+      const body = (request.body ?? {}) as { tenantId?: string };
+      const tenantId = body.tenantId;
+      const user = (request as any).user as JWTPayload;
+      if (!tenantId) return reply.code(400).send({ error: "tenantId required" });
+      if (!ensureTenantAccess(user, tenantId, reply)) return;
+
+      // A tenant with a live paid subscription doesn't "activate Free" —
+      // they cancel (POST /subscription/:tenantId/cancel) and downgrade at
+      // period end. Activation is for new signups choosing the Free plan.
+      const row = await loadSubscriptionRow(db, tenantId);
+      const status = row ? normalizeStatus(row.stripeStatus ?? null, row.status ?? null) : null;
+      if (row && (status === "active" || status === "trialing")) {
+        return reply.code(409).send({
+          error: "Tenant has an active subscription; cancel it to downgrade to Free",
+          plan: row.plan,
+          status,
+        });
+      }
+
+      const free = CANONICAL_PLANS.free;
+      await emitBillingAudit(db, auditLog, {
+        eventType: "billing.free.activated",
+        tenantId,
+        userId: user.sub,
+        resourceId: tenantId,
+        details: {
+          includedTutors: free.includedTutors,
+          weeklyInstructionMinutes: free.weeklyInstructionMinutes,
+        },
+      });
+      await enqueueFreeActivated(db, {
+        tenantId,
+        userId: user.sub,
+        includedTutors: free.includedTutors,
+        weeklyMinutes: free.weeklyInstructionMinutes ?? 60,
+      });
+      return {
+        status: "activated",
+        tenantId,
+        plan: "free",
+        includedTutors: free.includedTutors,
+        weeklyInstructionMinutes: free.weeklyInstructionMinutes,
+        learnerLimit: free.learnerLimit,
+      };
     },
   );
 

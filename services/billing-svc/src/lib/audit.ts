@@ -43,6 +43,11 @@ export type BillingAuditEventType =
   | "billing.pilot.provisioned"
   | "billing.subscription.plan_changed_demo"
   | "billing.subscription.payment_method_updated_demo"
+  // Parent trial lifecycle (30-day trial, consented auto-conversion).
+  | "billing.subscription.trial_converted"
+  | "billing.subscription.plan_changed"
+  | "billing.subscription.plan_change_requested"
+  | "billing.free.activated"
   // Per-learner subscription model (canonical 4-plan).
   | "learner.plan_assigned"
   | "learner.plan_upgraded"

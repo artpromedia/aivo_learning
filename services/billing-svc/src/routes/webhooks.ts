@@ -12,12 +12,15 @@ import { isStoredPlanId, isTutorSku, type StoredPlanId, type TutorSku } from "@a
 import {
   getStripe,
   getWebhookSecret,
+  getPlanForPriceId,
   StripeNotConfiguredError,
   STRIPE_METADATA_TENANT_KEY,
   STRIPE_METADATA_PLAN_KEY,
   STRIPE_METADATA_TUTOR_SKU_KEY,
   STRIPE_METADATA_LEARNER_KEY,
   STRIPE_METADATA_SUBJECTS_KEY,
+  STRIPE_METADATA_CONSENT_AT_KEY,
+  STRIPE_METADATA_CONSENT_VERSION_KEY,
 } from "../lib/stripe.js";
 import { reconcileLearnerAssignment } from "../lib/learner-assignments.js";
 import {
@@ -30,7 +33,15 @@ import {
 } from "../lib/metrics.js";
 import { emitBillingAudit } from "../lib/audit.js";
 import { pickAttribution } from "../lib/attribution.js";
-import { enqueueSubscriptionConfirmation } from "../lib/subscription-emails.js";
+import {
+  enqueueSubscriptionConfirmation,
+  enqueueTrialConverted,
+  enqueuePaymentFailed,
+  enqueueCancelScheduled,
+  enqueueSubscriptionEnded,
+  enqueuePlanChanged,
+  enqueuePaymentMethodAdded,
+} from "../lib/subscription-emails.js";
 import { stripeWebhookSchema } from "./schemas.js";
 
 /**
@@ -155,6 +166,11 @@ export async function dispatchStripeEvent(db: any, event: Stripe.Event, log: any
       return;
     case "customer.subscription.created":
     case "customer.subscription.updated":
+    // A paused subscription (trial ended with no card on file — the
+    // configured missing_payment_method end-behavior) and its resume are
+    // plain state changes: the same upsert maps them onto the local row.
+    case "customer.subscription.paused":
+    case "customer.subscription.resumed":
       await handleSubscriptionUpsert(
         db,
         event.data.object as Stripe.Subscription,
@@ -260,15 +276,24 @@ async function handleCheckoutCompleted(
     });
     return;
   }
+  // Every self-serve consumer checkout starts a trial; the authoritative
+  // state (trial_end, price, consent metadata) lands moments later on
+  // customer.subscription.created. Recording "trialing" here — never
+  // "active"/"paid", since nothing has been charged — keeps the linkage
+  // row truthful if the two events race.
+  const consentAt = session.metadata?.[STRIPE_METADATA_CONSENT_AT_KEY];
+  const consentVersion = session.metadata?.[STRIPE_METADATA_CONSENT_VERSION_KEY];
   await db.insert(subscriptions).values({
     tenantId,
     userId,
     plan,
     stripeCustomerId,
     stripeSubscriptionId,
-    stripeStatus: "active",
-    status: "ACTIVE",
-    paymentStatus: "paid",
+    stripeStatus: "trialing",
+    status: "TRIALING",
+    paymentStatus: null,
+    trialConsentedAt: consentAt ? new Date(consentAt) : null,
+    trialConsentTermsVersion: typeof consentVersion === "string" ? consentVersion : null,
     lastStripeEventAt: eventCreated,
     metadata: pickAttribution(session.metadata),
   });
@@ -307,7 +332,11 @@ async function handleSubscriptionUpsert(
   eventType: string,
 ) {
   const tenantId = readTenantFromMetadata(sub.metadata);
-  const plan = readPlanFromMetadata(sub.metadata) ?? "family";
+  const primaryPriceId = sub.items.data[0]?.price?.id ?? null;
+  // Plan resolution: the billed Stripe Price is authoritative (a portal or
+  // API price swap must never leave the local plan stale); metadata is the
+  // fallback for grandfathered/legacy prices that have no env mapping.
+  const plan = getPlanForPriceId(primaryPriceId) ?? readPlanFromMetadata(sub.metadata) ?? "family";
   const stripeCustomerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
   const stripeStatus = sub.status as string;
   const cancelAtPeriodEnd = Boolean(sub.cancel_at_period_end);
@@ -315,7 +344,12 @@ async function handleSubscriptionUpsert(
   const currentPeriodEnd = unixToDate(sub.current_period_end);
   const canceledAt = unixToDate(sub.canceled_at ?? undefined);
   const trialEndsAt = unixToDate(sub.trial_end ?? undefined);
-  const primaryPriceId = sub.items.data[0]?.price?.id ?? null;
+  const trialStartedAt = unixToDate(sub.trial_start ?? undefined);
+  const consentAtRaw = sub.metadata?.[STRIPE_METADATA_CONSENT_AT_KEY];
+  const trialConsentedAt = consentAtRaw ? new Date(consentAtRaw) : null;
+  const consentVersionRaw = sub.metadata?.[STRIPE_METADATA_CONSENT_VERSION_KEY];
+  const trialConsentTermsVersion =
+    typeof consentVersionRaw === "string" ? consentVersionRaw : null;
 
   const existing = await db
     .select()
@@ -351,7 +385,10 @@ async function handleSubscriptionUpsert(
       currentPeriodEnd,
       canceledAt,
       trialEndsAt,
-      paymentStatus: stripeStatus === "past_due" ? "failed" : "paid",
+      trialStartedAt,
+      trialConsentedAt,
+      trialConsentTermsVersion,
+      paymentStatus: paymentStatusFor(stripeStatus),
       lastStripeEventAt: eventCreated,
       metadata: pickAttribution(sub.metadata),
     });
@@ -366,7 +403,8 @@ async function handleSubscriptionUpsert(
     // §9: confirmation email on first activation. Idempotent on the Stripe
     // subscription id, so this and the checkout.completed path collapse to one
     // email. Skip non-live states (incomplete/past_due) — we confirm once the
-    // subscription is actually usable.
+    // subscription is actually usable. A trialing start renders the trial
+    // terms (length, first-charge date, cancel-before copy).
     if (stripeStatus === "active" || stripeStatus === "trialing") {
       await enqueueSubscriptionConfirmation(db, {
         stripeSubscriptionId: sub.id,
@@ -374,6 +412,8 @@ async function handleSubscriptionUpsert(
         userId,
         plan,
         currentPeriodEnd,
+        isTrial: stripeStatus === "trialing",
+        trialEndsAt,
       });
     }
   } else {
@@ -392,6 +432,7 @@ async function handleSubscriptionUpsert(
       return;
     }
     const prevStatus = (existing[0].stripeStatus as string | null) ?? "unknown";
+    const prevPlan = (existing[0].plan as string | null) ?? null;
     if (prevStatus !== stripeStatus) {
       subscriptionStateTransitions.increment(1, { from: prevStatus, to: stripeStatus });
     }
@@ -405,6 +446,18 @@ async function handleSubscriptionUpsert(
         resourceId: sub.id,
         details: { currentPeriodEnd: currentPeriodEnd?.toISOString() },
       });
+      // Parent-facing cancellation confirmation (with the effective date) —
+      // whether the cancel was scheduled via our API or the Stripe portal.
+      if (cancelAtPeriodEnd) {
+        await enqueueCancelScheduled(db, {
+          stripeSubscriptionId: sub.id,
+          tenantId: existing[0].tenantId,
+          userId: existing[0].userId,
+          plan,
+          effectiveAt: stripeStatus === "trialing" ? (trialEndsAt ?? currentPeriodEnd) : currentPeriodEnd,
+          wasTrialing: stripeStatus === "trialing",
+        });
+      }
     }
     await db
       .update(subscriptions)
@@ -419,7 +472,13 @@ async function handleSubscriptionUpsert(
         currentPeriodEnd,
         canceledAt,
         trialEndsAt,
-        paymentStatus: stripeStatus === "past_due" ? "failed" : "paid",
+        ...(trialStartedAt ? { trialStartedAt } : {}),
+        // Consent metadata is written once at checkout; never null it out
+        // on later events that echo the same metadata.
+        ...(trialConsentedAt && !existing[0].trialConsentedAt
+          ? { trialConsentedAt, trialConsentTermsVersion }
+          : {}),
+        paymentStatus: paymentStatusFor(stripeStatus),
         lastStripeEventAt: eventCreated,
         updatedAt: new Date(),
       })
@@ -430,6 +489,43 @@ async function handleSubscriptionUpsert(
         tenantId: existing[0].tenantId,
         from: prevStatus,
         to: stripeStatus,
+      });
+    }
+    // Trial converted to paid: the first charge happened per the recorded
+    // consent. One notification per subscription (idempotent).
+    if (prevStatus === "trialing" && stripeStatus === "active") {
+      await enqueueTrialConverted(db, {
+        stripeSubscriptionId: sub.id,
+        tenantId: existing[0].tenantId,
+        userId: existing[0].userId,
+        plan,
+        currentPeriodEnd,
+      });
+      await emitBillingAudit(db, log, {
+        eventType: "billing.subscription.trial_converted",
+        tenantId: existing[0].tenantId,
+        userId: existing[0].userId,
+        resourceId: sub.id,
+        details: { plan, currentPeriodEnd: currentPeriodEnd?.toISOString() ?? null },
+      });
+    }
+    // Plan changed (upgrade/downgrade via our plan-change API or the
+    // Stripe portal): notify with old → new labels.
+    if (prevPlan && prevPlan !== plan) {
+      await enqueuePlanChanged(db, {
+        stripeSubscriptionId: sub.id,
+        tenantId: existing[0].tenantId,
+        userId: existing[0].userId,
+        fromPlan: prevPlan,
+        toPlan: plan,
+        eventCreated,
+      });
+      await emitBillingAudit(db, log, {
+        eventType: "billing.subscription.plan_changed",
+        tenantId: existing[0].tenantId,
+        userId: existing[0].userId,
+        resourceId: sub.id,
+        details: { fromPlan: prevPlan, toPlan: plan },
       });
     }
   }
@@ -552,12 +648,38 @@ export function mapStripeStatusToEnum(
       return "TRIALING";
     case "past_due":
     case "unpaid":
+    // A paused subscription (trial ended, no card on file) is NOT active:
+    // mapping it to PAST_DUE keeps the legacy enum truthful (payment is
+    // what's blocking) while `stripe_status = 'paused'` stays the
+    // authoritative signal for entitlements (→ Free floor).
+    case "paused":
       return "PAST_DUE";
     case "canceled":
     case "incomplete_expired":
       return "CANCELLED";
     default:
       return "ACTIVE";
+  }
+}
+
+/**
+ * `subscriptions.payment_status` mirrors what has actually happened with
+ * money. A trialing or paused subscription has never charged — asserting
+ * "paid" there (the old behavior) made dashboards claim a payment that
+ * never occurred.
+ */
+export function paymentStatusFor(stripeStatus: string): string | null {
+  switch (stripeStatus) {
+    case "past_due":
+    case "unpaid":
+      return "failed";
+    case "trialing":
+    case "paused":
+    case "incomplete":
+    case "incomplete_expired":
+      return null;
+    default:
+      return "paid";
   }
 }
 
@@ -619,6 +741,19 @@ async function handleSubscriptionDeleted(
       details: { graceEndsAt: graceEndsAt.toISOString(), gracedAddons: moved?.length ?? 0 },
     });
   }
+
+  // Parent-facing "subscription ended" notice — covers trial cancellation
+  // taking effect and final lapse alike. Learner data is preserved and the
+  // account continues on the Free plan (Sage + Nova, 60 min/week).
+  if (existing[0]?.userId) {
+    await enqueueSubscriptionEnded(db, {
+      stripeSubscriptionId: sub.id,
+      tenantId,
+      userId: existing[0].userId,
+      plan: (existing[0].plan as string) ?? "family",
+      wasTrialing: (existing[0].stripeStatus as string | null) === "trialing",
+    });
+  }
 }
 
 async function handleInvoiceUpsert(
@@ -637,13 +772,19 @@ async function handleInvoiceUpsert(
 
   let tenantId = readTenantFromMetadata(invoice.metadata);
   let subscriptionUserId: string | null = null;
-  if (!tenantId && stripeSubscriptionId) {
+  let subscriptionPlan: string | null = null;
+  if (stripeSubscriptionId) {
     const [row] = await db
-      .select({ tenantId: subscriptions.tenantId, userId: subscriptions.userId })
+      .select({
+        tenantId: subscriptions.tenantId,
+        userId: subscriptions.userId,
+        plan: subscriptions.plan,
+      })
       .from(subscriptions)
       .where(eq(subscriptions.stripeSubscriptionId, stripeSubscriptionId));
-    tenantId = row?.tenantId ?? null;
+    tenantId = tenantId ?? row?.tenantId ?? null;
     subscriptionUserId = row?.userId ?? null;
+    subscriptionPlan = row?.plan ?? null;
   }
   if (!tenantId) return;
 
@@ -731,6 +872,33 @@ async function handleInvoiceUpsert(
       })
       .where(eq(subscriptions.stripeSubscriptionId, stripeSubscriptionId));
   }
+
+  // Dunning: the parent must hear about a failed charge from us (what
+  // happened, update-card link) — not discover it when access degrades.
+  // Idempotent per invoice; Stripe's retry of the same invoice won't spam.
+  if (paymentStatus === "payment_failed") {
+    await emitBillingAudit(db, log, {
+      eventType: "billing.payment.failed",
+      tenantId,
+      userId: subscriptionUserId,
+      resourceId: invoice.id,
+      details: {
+        amountDue: (invoice.amount_due ?? 0) / 100,
+        currency: invoice.currency ?? "usd",
+        stripeSubscriptionId,
+      },
+    });
+    await enqueuePaymentFailed(db, {
+      invoiceId: invoice.id,
+      stripeSubscriptionId,
+      tenantId,
+      userId: subscriptionUserId,
+      plan: subscriptionPlan,
+      amountDueCents: invoice.amount_due ?? 0,
+      currency: invoice.currency ?? "usd",
+      hostedInvoiceUrl: invoice.hosted_invoice_url ?? null,
+    });
+  }
 }
 
 /**
@@ -765,13 +933,15 @@ async function upsertInvoiceCache(db: any, invoice: Stripe.Invoice, tenantId: st
 }
 
 /**
- * Stripe fires this 3 days before a trial ends (configurable). We
- * record the notification timestamp so the daily comms job won't
- * re-send if the same event replays, and bump `trialEndsAt` so the
+ * Stripe fires this 3 days before a trial ends (configurable). We stamp
+ * `trialWillEndNotifiedAt` for observability and bump `trialEndsAt` so the
  * customer-facing countdown stays accurate.
  *
- * Sending the actual reminder is the responsibility of comms-svc; this
- * handler is the trigger.
+ * The actual reminder email is sent by the daily
+ * `billing.daily-trial-ending-reminders` batch (trialEndingReminderService),
+ * which selects TRIALING rows inside the reminder window and latches on
+ * `trial_ending_reminder_sent_at` — this webhook is NOT what triggers it,
+ * and its timestamp is not the batch's dedup latch.
  */
 async function handleTrialWillEnd(
   db: any,
@@ -851,7 +1021,12 @@ async function handlePaymentMethodAttached(db: any, pm: Stripe.PaymentMethod, lo
       updatedAt: new Date(),
     })
     .where(eq(subscriptions.stripeCustomerId, customerId))
-    .returning({ tenantId: subscriptions.tenantId, userId: subscriptions.userId });
+    .returning({
+      tenantId: subscriptions.tenantId,
+      userId: subscriptions.userId,
+      stripeStatus: subscriptions.stripeStatus,
+      trialEndsAt: subscriptions.trialEndsAt,
+    });
   for (const row of updated ?? []) {
     await emitBillingAudit(db, log, {
       eventType: "billing.payment.method_attached",
@@ -859,6 +1034,17 @@ async function handlePaymentMethodAttached(db: any, pm: Stripe.PaymentMethod, lo
       userId: row.userId,
       resourceId: pm.id,
       details: { brand: card.brand ?? "card", last4: card.last4 ?? null },
+    });
+    // Card-saved confirmation. During a trial the copy carries the
+    // assurance that matters most: "you will not be charged until {date}".
+    await enqueuePaymentMethodAdded(db, {
+      paymentMethodId: pm.id,
+      tenantId: row.tenantId,
+      userId: row.userId,
+      brand: card.brand ?? "card",
+      last4: card.last4 ?? null,
+      isTrialing: (row.stripeStatus as string | null) === "trialing",
+      trialEndsAt: (row.trialEndsAt as Date | null) ?? null,
     });
   }
 }

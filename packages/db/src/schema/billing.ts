@@ -65,6 +65,17 @@ export const subscriptions = pgTable(
     currentPeriodEnd: timestamp("current_period_end"),
     canceledAt: timestamp("canceled_at"),
     trialEndsAt: timestamp("trial_ends_at"),
+    /** Stripe subscription.trial_start — proves the 30-day trial window. */
+    trialStartedAt: timestamp("trial_started_at"),
+    /**
+     * When the parent accepted the trial auto-conversion terms ("charge my
+     * card when the trial ends unless I cancel"). Stamped from the Stripe
+     * subscription metadata written at Checkout creation; durable consent
+     * for the automatic first charge.
+     */
+    trialConsentedAt: timestamp("trial_consented_at"),
+    /** PLAN_CATALOG_VERSION the accepted terms described. */
+    trialConsentTermsVersion: varchar("trial_consent_terms_version", { length: 40 }),
     /**
      * Timestamp of the most recent Stripe event we've applied to this
      * row, sourced from `event.created`. Webhook handlers compare

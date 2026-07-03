@@ -1364,6 +1364,15 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
           createdAt: subscriptions.createdAt,
           updatedAt: subscriptions.updatedAt,
           currentPeriodEnd: subscriptions.currentPeriodEnd,
+          cancelAtPeriodEnd: subscriptions.cancelAtPeriodEnd,
+          canceledAt: subscriptions.canceledAt,
+          trialStartedAt: subscriptions.trialStartedAt,
+          trialEndsAt: subscriptions.trialEndsAt,
+          trialConsentedAt: subscriptions.trialConsentedAt,
+          stripeCustomerId: subscriptions.stripeCustomerId,
+          stripeSubscriptionId: subscriptions.stripeSubscriptionId,
+          paymentMethodBrand: subscriptions.defaultPaymentMethodBrand,
+          paymentMethodLast4: subscriptions.defaultPaymentMethodLast4,
           tenantName: tenants.name,
           tenantType: tenants.type,
         })
@@ -1388,6 +1397,20 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
           updatedAt: row.updatedAt,
           currentPeriodEnd: row.currentPeriodEnd,
           paymentStatus: row.paymentStatus,
+          // Parent trial state: window, durable auto-conversion consent,
+          // scheduled cancellation, provider ids, and card-on-file — so a
+          // platform admin can answer "will this parent be charged, when,
+          // and did they agree?" without opening Stripe.
+          cancelAtPeriodEnd: Boolean(row.cancelAtPeriodEnd),
+          canceledAt: row.canceledAt,
+          trialStartedAt: row.trialStartedAt,
+          trialEndsAt: row.trialEndsAt,
+          trialConsentedAt: row.trialConsentedAt,
+          stripeCustomerId: row.stripeCustomerId,
+          stripeSubscriptionId: row.stripeSubscriptionId,
+          paymentMethod: row.paymentMethodLast4
+            ? { brand: row.paymentMethodBrand, last4: row.paymentMethodLast4 }
+            : null,
         });
       }
 

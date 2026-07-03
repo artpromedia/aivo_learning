@@ -16,6 +16,7 @@ import assert from "node:assert/strict";
 import {
   dispatchStripeEvent,
   mapStripeStatusToEnum,
+  paymentStatusFor,
   readPlanFromMetadata,
   readTenantFromMetadata,
   readTutorSkuFromMetadata,
@@ -120,7 +121,19 @@ test("mapStripeStatusToEnum covers every Stripe status", () => {
   assert.equal(mapStripeStatusToEnum("canceled"), "CANCELLED");
   assert.equal(mapStripeStatusToEnum("incomplete_expired"), "CANCELLED");
   assert.equal(mapStripeStatusToEnum("incomplete"), "ACTIVE");
-  assert.equal(mapStripeStatusToEnum("paused"), "ACTIVE");
+  // A paused subscription (trial ended with no card on file) is blocked on
+  // payment — PAST_DUE, never ACTIVE (the old mapping made a paused sub
+  // eligible for active-only jobs and reads).
+  assert.equal(mapStripeStatusToEnum("paused"), "PAST_DUE");
+});
+
+test("paymentStatusFor never claims 'paid' for uncharged states", () => {
+  assert.equal(paymentStatusFor("trialing"), null);
+  assert.equal(paymentStatusFor("paused"), null);
+  assert.equal(paymentStatusFor("incomplete"), null);
+  assert.equal(paymentStatusFor("past_due"), "failed");
+  assert.equal(paymentStatusFor("unpaid"), "failed");
+  assert.equal(paymentStatusFor("active"), "paid");
 });
 
 test("dispatchStripeEvent silently acknowledges unknown event types", async () => {
