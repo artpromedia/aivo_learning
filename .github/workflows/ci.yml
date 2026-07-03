@@ -99,3 +99,53 @@ jobs:
 
       - name: Release gate (all incomplete-implementation auditors — blocks on P0/P1)
         run: pnpm release:gate
+
+  # DB-backed billing/entitlement integration suite. The main verify job stays
+  # infra-free by design (every DATABASE_URL-gated test skips there); this job
+  # provides a real Postgres so the parent-trial lifecycle, Free-plan weekly
+  # usage-ledger enforcement, tutor-svc entitlement gates, RBAC route guards,
+  # and comms lifecycle notifications are actually exercised on every PR
+  # instead of silently skipping.
+  billing-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aivo_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d aivo_ci"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/aivo_ci
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install (clean, lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
+      - name: Migrate schema
+        run: pnpm --filter @aivo/db run db:migrate
+
+      - name: Billing + entitlement + comms integration tests (DB-backed)
+        run: |
+          pnpm --filter @aivo/billing-svc test
+          pnpm --filter @aivo/learning-svc test
+          pnpm --filter @aivo/tutor-svc test
+          pnpm --filter @aivo/comms-svc test
