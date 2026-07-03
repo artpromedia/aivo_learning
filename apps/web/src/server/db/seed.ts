@@ -79,7 +79,11 @@ export async function seed(db: Db): Promise<void> {
   ]);
 
   // learners (ids match the frontend roster fixtures)
-  const guardians = ["sarah", "grandma-lee"];
+  // Both the legacy person ids AND the sign-in user ids (ppl-*) guard the
+  // demo learners: assertCanReadLearner matches guardianIds against the
+  // SESSION actor id, so the seeded parent (ppl-sarah) / caregiver (ppl-lee)
+  // must appear here for read-scoped dashboard reads (and black-box e2e).
+  const guardians = ["sarah", "grandma-lee", "ppl-sarah", "ppl-lee"];
   await db.insert(s.learners).values([
     { id: "liam", tenantId: T, firstName: "Liam", lastName: "Hill", grade: "Grade 3", caseManager: "Ms. Alvarez", functioningLevel: "SUPPORTED", avatarColor: "#0D9488", guardianIds: guardians },
     // Stored languages so "Auto" on the Stage demonstrates per-learner language

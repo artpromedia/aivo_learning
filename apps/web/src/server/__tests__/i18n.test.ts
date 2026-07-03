@@ -44,7 +44,10 @@ describe("i18n — real German catalog", () => {
     const de = await loadMessages("de");
     const stage = (de as any).learner.stage;
     expect(stage.takeBreak).toBe("Pause machen");           // translated
-    expect(stage.t.nova.prompt).toBe("Lösen wir das zusammen!");
+    // The legacy hardcoded demo block (learner.stage.t.*) was removed with
+    // the adaptive lesson shell — lesson copy now lives in learner.lesson
+    // and lesson CONTENT comes from the backend script, not the catalog.
+    expect(stage.t).toBeUndefined();
     const common = (de as any).common;
     expect(common.actions.save).toBe("Speichern");
     // a namespace we did NOT translate still resolves (English fallback), not undefined
