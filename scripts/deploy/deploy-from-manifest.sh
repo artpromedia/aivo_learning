@@ -349,10 +349,17 @@ for name in "${IMAGE_NAMES[@]}"; do
 done
 
 # --- requested-but-missing check (e.g. --only listed an absent component) ----
+# --only entries may be component NAMES or KINDS (mirroring the selection loop
+# above): an entry counts as found if any manifest component matches it by
+# either. A typo'd name — or a kind with zero manifest components — still fails.
 if [ -n "${ONLY}" ]; then
   for c in "${!WANT[@]}"; do
     found=0
-    for n in "${IMAGE_NAMES[@]}"; do [ "${n}" = "${c}" ] && found=1 && break; done
+    for n in "${IMAGE_NAMES[@]}"; do
+      if [ "${n}" = "${c}" ] || [ "$(comp_field "${n}" '.kind')" = "${c}" ]; then
+        found=1; break
+      fi
+    done
     [ "${found}" -eq 0 ] && FAILURES+=("${c}: requested via --only but absent from manifest")
   done
 fi
