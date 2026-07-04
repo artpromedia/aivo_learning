@@ -7,6 +7,12 @@
 image:
   tag: ""  # Must be set during deployment (release version)
 
+# aivo-* GHCR packages are private; live production releases pull with
+# ghcr-canary. Pin it here too so a from-values deploy can never ship pods
+# without registry credentials (ImagePullBackOff → hung atomic rollout).
+imagePullSecrets:
+  - name: ghcr-canary
+
 replicaCount: 3
 
 # Production resources

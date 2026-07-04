@@ -10,6 +10,12 @@ image:
   # drift off the certified artifact, so it is intentionally left empty.
   tag: ""
 
+# aivo-* GHCR packages are private; without this every fresh pod (which runs
+# under a per-service ServiceAccount with no attached pull secret) dies in
+# ImagePullBackOff and the atomic rollout hangs until the job timeout.
+imagePullSecrets:
+  - name: ghcr-pull-secret
+
 replicaCount: 2
 
 # Staging resources (smaller than production)
