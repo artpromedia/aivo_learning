@@ -266,8 +266,12 @@ for (const [name, def] of apiDefs) {
 const nextRoutes = new Set();
 const apiRoot = rel("apps/web/src/app/api");
 for (const f of walk(apiRoot)) {
-  if (!/\/route\.(ts|tsx)$/.test(f)) continue;
-  const r = fromRoot(f).replace(/^apps\/web\/src\/app/, "").replace(/\/route\.(ts|tsx)$/, "");
+  // Match on the normalized repo-relative path: walk() yields OS-native
+  // separators, and on Windows the `\/route\.` test never matched, leaving
+  // nextRoutes empty and flagging every Next-served api.* path as a P1.
+  const r0 = fromRoot(f);
+  if (!/\/route\.(ts|tsx)$/.test(r0)) continue;
+  const r = r0.replace(/^apps\/web\/src\/app/, "").replace(/\/route\.(ts|tsx)$/, "");
   nextRoutes.add(r);
 }
 
