@@ -2186,6 +2186,32 @@
       "nextStep": "권장 다음 단계",
       "homeworkTie": "숙제와의 연결",
       "supportsActive": "활성화된 지원"
+    },
+    "adaptationExplainability": {
+      "title": "수업이 조정되는 방식",
+      "note": "모든 조정은 기록됩니다 — 무엇이, 왜 바뀌었는지. 학습 목표는 항상 학년 수준을 유지하며, 제시 방식만 조정됩니다.",
+      "subjectLine": "{target}학년 목표를 향해 — {delivery}학년 수준으로 제시",
+      "onTrackLine": "{target}학년 수준에서 학습하고 연습 중",
+      "countMasteredIndependent": "{count}개 스스로 완전 습득",
+      "countMasteredWithSupport": "{count}개 도움과 함께 습득",
+      "countEmerging": "{count}개 성장 중",
+      "decisionsTitle": "최근 조정 내역",
+      "subjectMath": "수학",
+      "subjectReading": "읽기",
+      "subjectWriting": "쓰기",
+      "subjectScience": "과학",
+      "subjectSocial": "사회정서학습",
+      "subjectSpeech": "말하기",
+      "subjectExecutiveFunction": "실행 기능",
+      "subjectLifeSkills": "생활 기술",
+      "subjectSocialStudies": "사회",
+      "subjectCoding": "코딩",
+      "subjectGeography": "지리",
+      "subjectMusic": "음악",
+      "subjectArt": "미술",
+      "subjectEngineering": "공학",
+      "subjectPhysicalEducation": "체육·보건",
+      "subjectWorldLanguages": "세계 언어"
     }
   },
   "teacher": {
