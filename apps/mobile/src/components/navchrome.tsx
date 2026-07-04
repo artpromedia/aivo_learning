@@ -32,6 +32,10 @@ export function ScenarioToggle() {
   const { scenario, setScenario } = useApp();
   const t = useTranslations("mobile.scenario");
   const opts: Scenario[] = ["populated", "empty", "error"];
+  // Dev-only harness: the empty/error scenarios replace every read with mock
+  // states (useData), so this must never reach a signed-in user in a release
+  // build — a parent flipping it would see fabricated 5XX errors as real.
+  if (!__DEV__) return null;
   return (
     <View style={{ marginTop: 14 }}>
       <Text style={s.scenarioLabel}>{t("label")}</Text>

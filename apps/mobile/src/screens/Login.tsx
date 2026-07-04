@@ -8,7 +8,6 @@ import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { Icon } from "@mobile/icons";
 import { previewInvite, resendMfa, type InvitePreview, type MfaMethod } from "@mobile/auth";
-import { Onboarding } from "@mobile/screens/Onboarding";
 import { PinGate } from "@mobile/screens/PinGate";
 import { AcceptInvite } from "@mobile/screens/AcceptInvite";
 import { WelcomeAccept } from "@mobile/screens/WelcomeAccept";
@@ -33,11 +32,17 @@ const kidColor = (name: string) => KID_PALETTE[(name.charCodeAt(0) || 0) % KID_P
  * from Auth.dc.html.
  */
 export function Login() {
-  const { login, signInLearner, signIn, verifyMfa, currentUser, setDetail, setScreen, pendingInviteToken, setPendingInviteToken } = useApp();
+  const { login, signInLearner, signIn, verifyMfa, currentUser, setDetail, setScreen, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken } = useApp();
   const [mode, setMode] = React.useState<"adult" | "learner">("adult");
   const [role, setRole] = React.useState<Role>("parent");
-  const [view, setView] = React.useState<"signin" | "onboarding" | "pin" | "invite" | "welcome" | "mfa" | "forgot" | "reset" | "signup">("signin");
+  const [view, setView] = React.useState<"signin" | "pin" | "invite" | "welcome" | "mfa" | "forgot" | "reset" | "signup">("signin");
   const [invitePreview, setInvitePreview] = React.useState<InvitePreview | null>(null);
+
+  // A `reset-password` deep link (from the forgot-password email) opens the
+  // choose-a-new-password surface with its single-use token.
+  React.useEffect(() => {
+    if (pendingResetToken) setView("reset");
+  }, [pendingResetToken]);
 
   // An `accept-invite` deep link (email/push) lands an unauthenticated visitor on
   // the invitation surface. Probe identity first: a recognised token (new
@@ -118,7 +123,6 @@ export function Login() {
     if (!res.ok) setError(res.message);
   }, [email, submitting]);
 
-  if (view === "onboarding") return <Onboarding onDone={() => login("parent")} onCancel={() => setView("signin")} />;
   if (view === "pin" && selectedLearner) return <PinGate name={selectedLearner.firstName} bg={kidColor(selectedLearner.firstName)} onUnlock={onPin} error={pinError ?? undefined} onExit={() => { setSelectedLearner(null); setPinError(null); setView("signin"); }} />;
   if (view === "welcome" && pendingInviteToken) return <WelcomeAccept token={pendingInviteToken} invite={invitePreview} onBack={() => { setPendingInviteToken(null); setView("signin"); }} />;
   if (view === "invite") return <AcceptInvite onAccept={(r, learner) => { login(r); setDetail({ kind: "learner", id: learner.id, title: learner.name }); setScreen("assessment"); }} onCancel={() => setView("signin")} />;
@@ -133,9 +137,20 @@ export function Login() {
       />
     );
   }
-  if (view === "forgot") return <ForgotPassword onNext={() => setView("reset")} onBack={() => setView("signin")} />;
-  if (view === "reset") return <ResetPassword onDone={() => setView("signin")} onBack={() => setView("signin")} />;
-  if (view === "signup") return <Signup onNext={() => setView("onboarding")} onBack={() => setView("signin")} />;
+  if (view === "forgot") return <ForgotPassword onBack={() => setView("signin")} />;
+  if (view === "reset" && pendingResetToken) {
+    return (
+      <ResetPassword
+        token={pendingResetToken}
+        onDone={() => { setPendingResetToken(null); setView("signin"); }}
+        onBack={() => { setPendingResetToken(null); setView("signin"); }}
+      />
+    );
+  }
+  // Registration sends a verification email (no auto-session, web parity):
+  // success returns to sign-in, where the verified parent signs in and then
+  // adds their learner through the real (authenticated) onboarding flow.
+  if (view === "signup") return <Signup onDone={() => setView("signin")} onBack={() => setView("signin")} />;
 
   return (
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">

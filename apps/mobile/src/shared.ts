@@ -16,7 +16,7 @@ export type {
   HomeworkAssignment, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
   // enterprise reads backed by real /api/** endpoints (shared with the web app)
   LearnerProgress, StandardAlignmentRow, LivingIEP, GoalBankItem,
-  BillingState, BillingPlan, PlanId, Invoice, LearnerUsageInfo,
+  BillingState, BillingPlan, PlanId, Invoice, LearnerUsageInfo, LearnerEntitlementSnapshot,
   // teacher onboarding tracks + instruction depth (shared with the web app)
   TeacherRosterEntry, PendingInvite, TeacherCalendarEvent, TeacherReportData,
   TeacherGradebook, TeacherGradebookLearner, TeacherGradebookEntry,

@@ -38,6 +38,9 @@ interface AppState {
   /** Token from an `accept-invite` deep link, pending acceptance. Cleared after the invite surface handles it. */
   pendingInviteToken: string | null;
   setPendingInviteToken: (t: string | null) => void;
+  /** Token from a `reset-password` deep link, pending redemption. Cleared after the reset surface handles it. */
+  pendingResetToken: string | null;
+  setPendingResetToken: (t: string | null) => void;
   /** Accept a password-based identity invite (new staff/guardian): create/activate
    *  the account + sign in, then route a guardian into onboarding for their child. */
   acceptPasswordInvite: (token: string, password: string) => Promise<AcceptInviteResult>;
@@ -58,6 +61,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [stageTutor, setStageTutor] = React.useState("sage");
   const [scenario, setScenario] = React.useState<Scenario>("populated");
   const [pendingInviteToken, setPendingInviteToken] = React.useState<string | null>(null);
+  const [pendingResetToken, setPendingResetToken] = React.useState<string | null>(null);
 
   // Rehydrate a persisted token on cold start (the Splash covers this latency).
   React.useEffect(() => {
@@ -128,8 +132,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [authRole, availableRoles]);
 
   const value = React.useMemo<AppState>(
-    () => ({ authRole, currentUser, signIn, verifyMfa, login, loginLearner, signInLearner, logout, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, detail, setDetail, pendingInviteToken, setPendingInviteToken, acceptPasswordInvite, stageTutor, setStageTutor, scenario, setScenario }),
-    [authRole, currentUser, signIn, verifyMfa, login, loginLearner, signInLearner, logout, availableRoles, switchRole, screen, detail, pendingInviteToken, acceptPasswordInvite, stageTutor, scenario],
+    () => ({ authRole, currentUser, signIn, verifyMfa, login, loginLearner, signInLearner, logout, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, detail, setDetail, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, scenario, setScenario }),
+    [authRole, currentUser, signIn, verifyMfa, login, loginLearner, signInLearner, logout, availableRoles, switchRole, screen, detail, pendingInviteToken, pendingResetToken, acceptPasswordInvite, stageTutor, scenario],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

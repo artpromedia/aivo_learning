@@ -2,7 +2,7 @@ import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { Learner } from "@mobile/shared";
+import type { Learner, LearnerUsageInfo, LearnerEntitlementSnapshot } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
@@ -60,6 +60,18 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
     [firstLearnerId],
     [],
   );
+  // Web parity (ParentHomeView TutorTimeCard): the Free-plan weekly tutor-time
+  // meter reads the REAL usage + entitlement snapshots for the primary learner.
+  const usage = useData<LearnerUsageInfo | undefined>(
+    () => (firstLearnerId ? api.getLearnerUsage(firstLearnerId) : present<LearnerUsageInfo | undefined>(undefined)),
+    [firstLearnerId],
+    undefined,
+  );
+  const ents = useData<LearnerEntitlementSnapshot | undefined>(
+    () => (firstLearnerId ? api.getLearnerEntitlements(firstLearnerId) : present<LearnerEntitlementSnapshot | undefined>(undefined)),
+    [firstLearnerId],
+    undefined,
+  );
 
   const summaryBits = [
     (dash.data as any)?.lessonRuns?.length ? `${(dash.data as any).lessonRuns.length} recent lessons` : null,
@@ -78,6 +90,33 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
     setScreen("learner-detail");
   };
 
+  // Weekly tutor-time meter (web TutorTimeCard parity): only metered (Free) plans
+  // render it; unlimited plans stay quiet. When usage is unreachable but the
+  // entitlement snapshot says Free, show an honest "unavailable" hint instead of
+  // fabricated numbers.
+  const metered =
+    usage.status === "success" && usage.data?.usageLimited === true && usage.data.weeklyLimitSeconds != null;
+  const freeByEntitlements = ents.status === "success" && ents.data?.planId === "free";
+  const showTutorTime =
+    usage.status !== "loading" && (metered || (usage.status === "error" && freeByEntitlements));
+  const includedTutors: string[] = [];
+  if (ents.status === "success" && ents.data) {
+    const seen = new Set<string>();
+    for (const subj of ents.data.subjects) {
+      if (!subj.allowed || seen.has(subj.tutorKey)) continue;
+      seen.add(subj.tutorKey);
+      includedTutors.push(`${subj.tutorKey.charAt(0).toUpperCase() + subj.tutorKey.slice(1)} — ${subj.subjectName}`);
+    }
+  }
+  const limitMins = metered ? Math.round((usage.data!.weeklyLimitSeconds ?? 0) / 60) : null;
+  const usedMins = metered ? Math.round((usage.data!.usedSeconds + usage.data!.reservedSeconds) / 60) : null;
+  const remainingMins =
+    metered && usage.data!.remainingSeconds != null ? Math.max(0, Math.floor(usage.data!.remainingSeconds / 60)) : null;
+  const usedPct =
+    limitMins && usedMins != null ? Math.min(100, Math.round((usedMins / limitMins) * 100)) : 0;
+  const resetDate =
+    metered && usage.data!.resetsAt ? new Date(usage.data!.resetsAt).toLocaleDateString() : null;
+
   return (
     <View>
       <Text style={s.title}>{rosterView ? "Your learners" : `Hi, ${currentUser?.firstName ?? "there"}.`}</Text>
@@ -86,6 +125,39 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
         <Card>
           <Text style={s.summaryHeading}>{r.data?.[0]?.firstName ?? "Your learner"} at a glance</Text>
           <Text style={s.summaryBits}>{summaryBits.join(" · ")}</Text>
+        </Card>
+      ) : null}
+
+      {!rosterView && showTutorTime ? (
+        <Card>
+          <View style={s.tutorTimeHead}>
+            <Text style={s.summaryHeading}>Weekly tutor time</Text>
+            <Pressable
+              onPress={() => setScreen("billing")}
+              accessibilityRole="button"
+              accessibilityLabel="Upgrade for unlimited tutor time"
+              style={s.upgradeBtn}
+            >
+              <Text style={s.upgradeText}>Upgrade</Text>
+            </Pressable>
+          </View>
+          {metered ? (
+            <>
+              <Text style={s.tutorTimeUsed}>
+                {usedMins} of {limitMins} min used this week
+                {remainingMins != null ? ` · ${remainingMins} min left` : ""}
+                {resetDate ? ` · resets ${resetDate}` : ""}
+              </Text>
+              <View style={s.meterTrack} accessibilityRole="progressbar">
+                <View style={[s.meterFill, { width: `${usedPct}%` }]} />
+              </View>
+            </>
+          ) : (
+            <Text style={s.tutorTimeUsed}>Weekly usage is unavailable right now — your Free plan minutes still apply.</Text>
+          )}
+          {includedTutors.length > 0 ? (
+            <Text style={s.summaryBits}>Included tutors: {includedTutors.join(" · ")}</Text>
+          ) : null}
         </Card>
       ) : null}
 
@@ -139,5 +211,11 @@ const s = StyleSheet.create({
   addText: { color: C.primary, fontWeight: "800", fontSize: 14.5 },
   summaryHeading: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 15, color: C.ink },
   summaryBits: { fontSize: 12.5, color: C.muted, marginTop: 4 },
+  tutorTimeHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  tutorTimeUsed: { fontSize: 12.5, color: C.ink, fontWeight: "700", marginTop: 6 },
+  meterTrack: { height: 8, borderRadius: 4, backgroundColor: C.borderSoft, marginTop: 6, overflow: "hidden" },
+  meterFill: { height: 8, borderRadius: 4, backgroundColor: C.primary },
+  upgradeBtn: { backgroundColor: C.primary, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 7 },
+  upgradeText: { color: "#fff", fontWeight: "800", fontSize: 12.5 },
 });
 

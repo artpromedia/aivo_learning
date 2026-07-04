@@ -15,4 +15,21 @@ config.resolver.nodeModulesPaths = [
 ];
 config.resolver.disableHierarchicalLookup = true;
 
+// The shared packages (billing-entitlements, lesson-shell, …) are NodeNext TS:
+// their sources import siblings as "./x.js". Metro resolves specifiers verbatim,
+// so retry relative .js specifiers extensionless (→ .ts) when the literal path
+// doesn't exist. Real .js files still win because the literal path is tried first.
+const defaultResolveRequest = config.resolver.resolveRequest;
+config.resolver.resolveRequest = (context, moduleName, platform) => {
+  const resolve = defaultResolveRequest ?? context.resolveRequest;
+  try {
+    return resolve(context, moduleName, platform);
+  } catch (e) {
+    if (/^\.\.?\//.test(moduleName) && moduleName.endsWith(".js")) {
+      return resolve(context, moduleName.replace(/\.js$/, ""), platform);
+    }
+    throw e;
+  }
+};
+
 module.exports = config;
