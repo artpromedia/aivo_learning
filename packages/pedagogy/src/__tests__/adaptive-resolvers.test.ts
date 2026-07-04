@@ -1,0 +1,188 @@
+/**
+ * The two resolvers ARE the three-concept separation in code. These tests
+ * pin the spec's non-negotiables, including every negative case in §20:
+ * low reading access never lowers the curriculum target; AAC never implies
+ * low comprehension; diagnosis/functioning level shapes ACCESS, not target.
+ */
+import { describe, it, expect } from "vitest";
+import { resolveAccessLevel } from "../adaptive/access-plan.js";
+import { resolveCurriculumTarget } from "../adaptive/curriculum-target.js";
+
+const GRADE4_FRACTIONS = {
+  id: "ccss-math.4.NF.A.1",
+  title: "Explain equivalent fractions using visual models",
+  description: "I can explain why fractions are equivalent using visual fraction models.",
+  gradeBand: "4",
+  prerequisites: ["ccss-math.3.NF.A.1"],
+  frameworkRefs: [{ framework: "CCSS-Math", code: "4.NF.A.1" }],
+};
+
+describe("resolveCurriculumTarget — the target is sacred", () => {
+  it("anchors to the enrolled grade with the real standard code", () => {
+    const target = resolveCurriculumTarget({
+      subjectId: "Mathematics",
+      enrolledGrade: "4",
+      skill: GRADE4_FRACTIONS,
+      graphTitle: "Mathematics — Grades 1–8 (CCSS-aligned)",
+      graphFramework: "CCSS-Math",
+    });
+    expect(target.targetGrade).toBe("4");
+    expect(target.standardCode).toBe("4.NF.A.1");
+    expect(target.framework).toBe("CCSS-Math");
+    expect(target.prerequisiteSkills).toEqual(["ccss-math.3.NF.A.1"]);
+    expect(target.curriculumSource).toBe("aivo_default");
+  });
+
+  it("NEGATIVE: there is no input by which access evidence can lower the target", () => {
+    // The resolver's input surface has no reading level, no delivery level,
+    // no functioning level, no diagnosis — by construction. The only
+    // downward path is an explicit authorized modification.
+    const target = resolveCurriculumTarget({
+      subjectId: "Mathematics",
+      enrolledGrade: "4",
+      skill: GRADE4_FRACTIONS,
+    });
+    expect(target.targetGrade).toBe("4");
+  });
+
+  it("an authorized modified path is honoured and attributed; nothing else moves the grade down", () => {
+    const modified = resolveCurriculumTarget({
+      subjectId: "Mathematics",
+      enrolledGrade: "4",
+      skill: GRADE4_FRACTIONS,
+      authorizedModifiedTarget: { grade: "2", authorizedBy: "iep" },
+    });
+    expect(modified.targetGrade).toBe("2");
+  });
+
+  it("teacher plan wins the source hierarchy; homeschool next; aivo_default last", () => {
+    const teacher = resolveCurriculumTarget({
+      subjectId: "Mathematics",
+      enrolledGrade: "4",
+      skill: GRADE4_FRACTIONS,
+      schoolingMode: "homeschool",
+      teacherPlan: { title: "Fractions week", standards: ["4.NF.A.1"] },
+    });
+    expect(teacher.curriculumSource).toBe("teacher_plan");
+    const homeschool = resolveCurriculumTarget({
+      subjectId: "Mathematics",
+      enrolledGrade: "4",
+      skill: GRADE4_FRACTIONS,
+      schoolingMode: "homeschool",
+    });
+    expect(homeschool.curriculumSource).toBe("homeschool_curriculum");
+  });
+});
+
+describe("resolveAccessLevel — evidence-based presentation", () => {
+  const canonical = {
+    subjectKey: "math",
+    targetGrade: "4",
+    deliveryLevel: "2",
+    functioningLevel: "STANDARD",
+    baseline: {
+      readingDifficulty: true,
+      modalityOrder: ["visual", "auditory", "kinesthetic", "reading"],
+      frustrationTolerance: "low" as const,
+    },
+    scaffoldRung: 2,
+  };
+
+  it("the canonical learner: grade-2 language, read-aloud, visuals, small steps, frequent breaks", () => {
+    const { plan, explanations } = resolveAccessLevel(canonical);
+    expect(plan.languageComplexity).toBe("2");
+    expect(plan.readingDemand).toBe("2");
+    expect(plan.audioSupport).toBe(true);
+    expect(plan.visualSupport).toBe("moderate");
+    expect(plan.stepSize).toBe("small");
+    expect(plan.breakPolicy).toBe("frequent");
+    expect(plan.scaffoldLevel).toBe("moderate");
+    expect(plan.hintPolicy).toBe("after_first_error");
+    // Every non-default decision is explainable to a parent.
+    const decisions = explanations.map((e) => e.decision);
+    expect(decisions.some((d) => d.includes("reading demand"))).toBe(true);
+    expect(decisions.some((d) => d.includes("read-aloud"))).toBe(true);
+    for (const e of explanations) {
+      expect(e.parentFacingSummary.length).toBeGreaterThan(0);
+      expect(e.evidenceSources.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("the plan never carries the target grade down — it has no target field to lower", () => {
+    const { plan } = resolveAccessLevel(canonical);
+    // AccessPlan intentionally has no targetGrade. The explanation records
+    // that the grade-4 objective is unchanged.
+    expect((plan as Record<string, unknown>).targetGrade).toBeUndefined();
+  });
+
+  it("NEGATIVE: AAC response mode never reduces language complexity or choice richness by itself", () => {
+    const { plan, explanations } = resolveAccessLevel({
+      subjectKey: "reading",
+      targetGrade: "4",
+      deliveryLevel: "4",
+      functioningLevel: "STANDARD",
+      accessProfile: { responseMode: "aac", requiresAAC: true },
+    });
+    expect(plan.responseMode).toBe("aac");
+    expect(plan.languageComplexity).toBe("4"); // comprehension untouched
+    const aacExplanation = explanations.find((e) => e.decision.includes("AAC"));
+    expect(aacExplanation?.teacherFacingSummary).toContain("Do not interpret mode as comprehension");
+  });
+
+  it("NEGATIVE: functioning level shapes choices/visuals, not language band", () => {
+    const { plan } = resolveAccessLevel({
+      subjectKey: "math",
+      targetGrade: "4",
+      deliveryLevel: "4",
+      functioningLevel: "LOW_VERBAL",
+    });
+    expect(plan.choiceCount).toBe(2);
+    expect(plan.visualSupport).toBe("high");
+    expect(plan.languageComplexity).toBe("4"); // support tier ≠ ability band
+  });
+
+  it("subject-specific reading demand: math at band 3 with reading access at band 2", () => {
+    const { plan } = resolveAccessLevel({
+      subjectKey: "math",
+      targetGrade: "4",
+      deliveryLevel: "3",
+      accessProfile: { readingAccessLevel: "2" },
+    });
+    expect(plan.languageComplexity).toBe("3"); // math instruction band
+    expect(plan.readingDemand).toBe("2"); // word-problem reading load
+  });
+
+  it("faded scaffold (rung 0) resolves to independent with on-request hints", () => {
+    const { plan } = resolveAccessLevel({ ...canonical, scaffoldRung: 0, baseline: { frustrationTolerance: "high" } });
+    expect(plan.scaffoldLevel).toBe("independent");
+    expect(plan.hintPolicy).toBe("on_request");
+    expect(plan.examplesRequired).toBe(1);
+  });
+
+  it("NEGATIVE: motor-access response modes (switch, eye_gaze) never lower the language band", () => {
+    for (const responseMode of ["switch", "eye_gaze", "partner_assisted"] as const) {
+      const { plan } = resolveAccessLevel({
+        subjectKey: "math",
+        targetGrade: "4",
+        deliveryLevel: "4",
+        accessProfile: { responseMode },
+      });
+      expect(plan.responseMode).toBe(responseMode);
+      expect(plan.languageComplexity).toBe("4"); // motor access ≠ cognitive estimate
+      expect(plan.readingDemand).toBe("4");
+    }
+  });
+
+  it("NEGATIVE: a diagnosis label is not an input — only evidence moves the plan", () => {
+    // Neither resolver accepts a diagnosis/disability field; passing one as
+    // an extra property changes nothing (evidence-based by construction).
+    const withLabel = resolveAccessLevel({
+      subjectKey: "math",
+      targetGrade: "4",
+      deliveryLevel: "4",
+      ...( { diagnosis: "autism" } as object),
+    });
+    const without = resolveAccessLevel({ subjectKey: "math", targetGrade: "4", deliveryLevel: "4" });
+    expect(withLabel.plan).toEqual(without.plan);
+  });
+});

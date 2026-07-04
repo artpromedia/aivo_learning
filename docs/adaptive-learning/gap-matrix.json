@@ -1,0 +1,224 @@
+{
+  "repo": "AIVO-LEARNING-ENTERPRISE-READY",
+  "branch": "claude/aivo-adaptive-learning-validation-otkylh",
+  "auditHead": "1aea55c",
+  "currentHead": "5ca0a69",
+  "generatedAt": "2026-07-04",
+  "method": "Graded from direct code inspection (see adaptive-learning-audit.md). An adaptation counts only when data-represented + policy-resolved + measured; prompt text alone is never credited.",
+  "statusLegend": {
+    "implemented": "meets the requirement in full, verified",
+    "partial": "materially present with graded gaps listed in gapsRemaining",
+    "missing": "no meaningful implementation"
+  },
+  "summaryAtAuditHead": {
+    "implemented": 0,
+    "partial": 19,
+    "missing": 1
+  },
+  "summaryCurrent": {
+    "partial": 19,
+    "missing": 1
+  },
+  "requirements": [
+    {
+      "id": "R01",
+      "title": "Multidimensional baseline assessment",
+      "severity": "high",
+      "statusAtAuditHead": "partial",
+      "statusCurrent": "partial",
+      "currentBehavior": "A server-authoritative adaptive 2-PL IRT baseline with per-subject θ (`packages/adaptive-baseline/src/index.ts:659 estimateSubjectThetas`), per-item Elo calibration (`:372`, `packages/item-bank/src/calibration.ts`), subject-balanced item selection (`:300-356`), frustration/kindness ceiling (`:197`), and honest stop rules incl. placement stability (`:462`). Output is a genuine multi-signal `LearningProfile` (`:526`): modalityFit, processingSpeedMs, frustrationRate, attentionRunLength, thetaPlacement, frustrationTolerance — not just a score. Decision provenance (evidence, ruleVersion, confidence",
+      "gapsRemaining": "access domains (reading access, response mode, attention) as assessed constructs — items remain skill-tagged MCQ; EF measured only as static MCQ knowledge, not an EF construct output; prompting-strategy output; supported-retest UI on web/mobile (backend serves support prompts; the learner client does not render them yet).",
+      "closedSinceAudit": [
+        "Dynamic-assessment supported-retest pass COMMITTED (d6a4fa3): teach-prompt-retest after the independent run, separate ledger, theta never contaminated, phase integrity ('wrong_phase' rejections both directions), authored-hint/worked-example support prompts served render-safe."
+      ]
+    },
+    {
+      "id": "R02",
+      "title": "Canonical multidimensional learner adaptive profile (persisted + versioned)",
+      "severity": "high",
+      "statusAtAuditHead": "partial",
+      "statusCurrent": "partial",
+      "currentBehavior": "The canonical contract now exists **committed**: `LearnerAdaptiveProfile` (`packages/pedagogy/src/adaptive/types.ts:98-112`) with `enrolledGrade`, `targetCurriculumGrade`, `academicPlacements: Record<subject, DomainPlacement>` (targetGrade / currentInstructionalLevel / currentIndependentLevel / currentSupportedLevel / confidence / evidenceSources, `:30-41`), `AccessProfile` (responseMode, choiceCountMax, instructionChunkSize, processingTimeMultiplier, requiresReadAloud, requiresAAC, `:53-67`), `CognitiveLearningProfile` (`:69-78`), and `AccommodationEntry` with source + required + confidence (",
+      "gapsRemaining": "migration of brain_states.active_accommodations from untyped tokens to sourced AccommodationEntry rows on the profile; EF/cognitive profile population beyond baseline-derivable defaults; profile revisions appended from lesson evidence (today only baseline finalize writes revisions); downstream planners still read the fragmented views rather than the canonical row.",
+      "closedSinceAudit": [
+        "learner_adaptive_profiles WRITER committed (d6a4fa3): baseline finalize composes per-subject DomainPlacements (independent level from theta, supported level from the retest boost clamped to target, target ALWAYS the enrolled band), appends profileVersion+1, never updates prior rows; verified round-trip on Postgres (v1->v2).",
+        "Read API committed: GET /api/baseline/:learnerId/adaptive-profile serves the latest revision."
+      ]
+    },
+    {
+      "id": "R03",
+      "title": "Six-state skill/mastery model with support-level + modality + evidence",
+      "severity": "medium",
+      "statusAtAuditHead": "partial",
+      "statusCurrent": "partial",
+      "currentBehavior": "The six states are now **produced and persisted, per lesson**: `classifyMasteryOutcome` (`services/learning-svc/src/services/adaptive-lesson-planner.ts:276-291`) classifies each (session, skill) into `mastered_independent` (≥80% unaided, no supports, rung ≤1) / `mastered_with_support` / `emerging` / `prerequisite_gap` (low ratio on a bridge skill) / `access_barrier` (low ratio + accessibility fallback events) / `not_assessed`, written to `adaptive_mastery_evidence` with `support_level` (scaffold rung), `standard_code` (null for bridge skills — a bridge never credits the standard), `target_grad",
+      "gapsRemaining": "`modality` column exists (`adaptive.ts:111`) but `persistMasteryEvidence` never sets it — modality is not captured per evidence row; no per-standard rollup (rows are per-lesson evidence, not an aggregated mastery state of record); sequencer/BKT do not consume the six states; `hints_used` hardcoded 0 (`adaptive-lesson-planner.ts:319`); attention-type struggle not represented."
+    },
+    {
+      "id": "R04",
+      "title": "Server-side curriculum target resolver (standards-anchored, source hierarchy, never lowers)",
+      "severity": "medium",
+      "statusAtAuditHead": "partial",
+      "statusCurrent": "partial",
+      "currentBehavior": "Two resolvers. **(A) Wired TS resolver** (`packages/pedagogy/src/adaptive/curriculum-target.ts:53-80`), called by the planner on every planned lesson: produces the spec's `CurriculumTarget` (framework, standardCode, standardDescription, unit, lessonObjective, prerequisiteSkills, targetSkillId, curriculumSource) anchored to skill-graph `frameworkRefs` (real codes like CCSS-Math 4.NF.A.1 via the sequencer's standards metadata); target = enrolled grade unless an `authorizedModifiedTarget` with `authorizedBy` is supplied — access evidence has no input by which to lower it. Persisted per lesson at ",
+      "gapsRemaining": "wired resolver honors only 3/6 sources (`curriculum-target.ts:61-66` — no school/district/jurisdictional branch); the two resolvers are not unified (Python's validated hierarchy vs TS's wired shape); residual silent-lower vector: `pickNextSkill` selects lowest-band-first within [delivery..target] so a lesson's *objective skill* can sit below grade with only the plan's targetStandard recording the grade anchor (`skill-sequencer.ts:103-127`) — acceptable as bridge-first pedagogy but should be monitored via evidence rows."
+    },
+    {
+      "id": "R05",
+      "title": "Server-side access-level resolver producing a subject-specific AccessPlan",
+      "severity": "medium",
+      "statusAtAuditHead": "partial (resolver implemented + wired; downstream enforcement partial)",
+      "statusCurrent": "partial",
+      "currentBehavior": "`resolveAccessLevel` (`packages/pedagogy/src/adaptive/access-plan.ts:87-224`) is committed and runs inside the planner for **every** lesson-mode prepare. It produces all 13 required fields (languageComplexity, readingDemand, visualSupport, audioSupport, responseMode, choiceCount, stepSize, examplesRequired, hintPolicy, promptHierarchy, breakPolicy, estimatedSessionLengthMinutes, scaffoldLevel), keyed on evidence (baseline modality order, frustration tolerance, accommodation tokens, scaffold rung, functioning level) and explicitly never on diagnosis (`:1-14`). Subject-specific split verified: r",
+      "gapsRemaining": "enforcement/measurement of hintPolicy, promptHierarchy, breakPolicy, sessionLength; `baseline.readingDifficulty` evidence not passed by the route caller (`lesson-shell.ts:554-563` passes modalityOrder + frustrationTolerance only); shell/client rendering from the plan rather than `RenderProfile`; commit of the in-flight ai-svc enforcement."
+    },
+    {
+      "id": "R06",
+      "title": "Adaptive lesson planner (target × access × mastery × prereq gaps × interests; 8 stages)",
+      "severity": "medium",
+      "statusAtAuditHead": "partial",
+      "statusCurrent": "partial",
+      "currentBehavior": "`planAdaptiveLesson` (`services/learning-svc/src/services/adaptive-lesson-planner.ts:85-198`) is the committed, deterministic single assembly point, run for every lesson-mode prepare (`lesson-shell.ts:544`) and pinned by the CI gate (\"no lesson-mode path may bypass it\"). It combines resolved curriculum target × AccessPlan × durable mastery evidence (masteredSkillIds) × an explicit **prerequisite bridge** (≤2 unmastered prerequisites of the target skill, taught on the way to the target, never substituted for it, `:120-139`) × the persisted scaffold rung. The plan (target/access/bridge/scaffold ",
+      "gapsRemaining": "stage model — 4 of 8 stage types have no distinct representation (prerequisite bridge as a *stage*, adaptive check, scaffold fade as an in-lesson move, transfer); interests wiring; mid-lesson re-planning on failure-type; homework mode bypasses the planner (`mode === \"lesson\"` guard, `lesson-shell.ts:543`)."
+    },
+    {
+      "id": "R07",
+      "title": "Scaffold model with evidence-based movement and failure-type classification",
+      "severity": "medium",
+      "statusAtAuditHead": "partial",
+      "statusCurrent": "partial",
+      "currentBehavior": "A persisted, evidence-based scaffold ladder exists: per-skill rung 0–3 on `brain_states.scaffold_levels` (migration `0150`), fade = 2 consecutive sessions ≥80% unaided with no solve-together; restore = one rung immediately on any support outcome (\"support returns fast, fades slow\", `scaffold-fading.ts:60-100`); IEP accommodations are never auto-faded (`:20-22`). Rungs drive concrete composition behavior (`compose.ts:64-99`). Every rung change now writes a persisted, audience-specific explainability event (`lesson-shell.ts:1211-1233`). Failure-type vocabulary exists at the **evidence** layer: `",
+      "gapsRemaining": "ladder is 4 rungs (0–3), not the spec's S5..S1 five (documented divergence — acceptable if productized, but the spec row stands); failure-type classification does not feed the ladder or the next plan (the classifier runs at completion for the evidence ledger only); attention/conceptual failure types absent; no differential response routing (access failure → access adjustment, prereq failure → bridge, etc.)."
+    },
+    {
+      "id": "R08",
+      "title": "Real-time response/observation capture flowing to backend",
+      "severity": "medium",
+      "statusAtAuditHead": "partial",
+      "statusCurrent": "partial",
+      "currentBehavior": "The lesson-shell contract captures correctness (server-graded), `hintsUsed`, `clientMs`, `inputMode` (tap/type/voice), idempotent `clientEventId` (`packages/lesson-shell/src/types.ts:338-344`), persisted per answer to `lesson_shell_events` (`lesson-shell.ts:760-770`). Support/accessibility events flow via the event route: `hint_requested`, `break_started/ended`, `read_aloud_requested`, `explain_again_requested`, `another_way_requested`, `voice_fallback_used`, `chat_message` (`types.ts:371-391`). Accessibility fallback events now feed the access-barrier classification. Item-level correctness + ",
+      "gapsRemaining": "clientMs population by web client; prompt-level and support-level as captured (client-witnessed) fields; skip capture (shell 409s out-of-order instead of recording, `lesson-shell.ts:717-722`); real frustration signals (the `frustration_signal_detected` event exists in `packages/events` but only problem-session-svc emits it); mobile parity (beat path only); a structured accessibility-event stream beyond the two shell events."
+    },
+    {
+      "id": "R09",
+      "title": "Closed mastery loop: evidence changes FUTURE lessons",
+      "severity": "high",
+      "statusAtAuditHead": "partial",
+      "statusCurrent": "partial",
+      "currentBehavior": "The loop is real and closes through four paths: (1) **always-on** — scaffold rung from prior evidence changes the amount of support composed into the next lesson (`lesson-shell.ts:614-624` via `adaptivePlan.scaffoldRung`; `compose.ts`); (2) **always-on** — parent-approved delivery-level ratchet: ≥3 distinct on-grade skills → upward candidate (`progression-candidates.ts:115`) → parent approval → `apply-persistence.ts:110` writes `curriculum_alignment` → next generation re-levels; (3) **flag-gated (default OFF)** — the prerequisite skill walk skips mastered skills and rotates (`pickNextSkill`, r",
+      "gapsRemaining": "default-ON decision (or per-tenant enablement) for the skill walk + generated scripts and the BKT store; a unified system of record (sequencer reads session JSONB, not `learner_skill_mastery` or the six-state evidence); one executable cross-service test of apply → re-level (recommendation apply is stubbed in golden path)."
+    },
+    {
+      "id": "R10",
+      "title": "All 14 tutors receive profile + target + access plan + mastery; deterministic policy bounds the LLM",
+      "severity": "medium",
+      "statusAtAuditHead": "partial",
+      "statusCurrent": "partial",
+      "currentBehavior": "Exactly 14 tutors (`services/tutor-svc/src/modes/registry.ts:36-51`; 14 content packs; 14 subject brains). Structured context reaches generation: `functioning_level` + `brain_context` (sensory/IEP/accommodations), required `grade_target` + `delivery_level` (`generate.py:40-55`), mastery signals (`current_mastery`, `mastery_trend`, `attempts_on_current_topic` — no longer dropped, `60ced83`), and now `brain_context.access_plan` on the lesson-shell generation path. Deterministic policy in code: closed action vocabulary + per-functioning-level action gates (`tutor-sdk/agent-policy.ts`, `validate.t",
+      "gapsRemaining": "AccessPlan for chat/agent tutor turns (tutor-svc, subject-brain-svc, web brain-turn); code-level validation that output serves the target standard (beyond forced skill code); unified policy layer consumed by all 14 rather than per-path ad-hoc `brain_context`."
+    },
+    {
+      "id": "R11",
+      "title": "Parent surface",
+      "severity": "medium",
+      "statusAtAuditHead": "partial",
+      "statusCurrent": "partial",
+      "currentBehavior": "Parents get: the approval card for pending adaptive changes with plain-language why + from→to chip (`apps/web/src/components/parent/RecommendationApprovalsCard.tsx`, mounted at `parent/learners/[learnerId]/page.tsx:60`); asset-based copy verified (\"AIVO suggests changes like these, but nothing happens until you say so\", `apps/web/messages/en.json:1542-1548`; strengths-framed KPIs); per-session summaries incl. support usage and next-up (`LessonShellSummaryCard.tsx`); brain-profile tab (supports on, modalities, mastery bands). The backend now persists **parent-facing explanations for every plann",
+      "gapsRemaining": "parent surface still lacks: access-plan visibility (what supports are active and why), prerequisite-gap view, and mobile parity — the committed card is web-only.",
+      "closedSinceAudit": [
+        "Parent explainability surface COMMITTED (5ca0a69): AdaptationExplainabilityCard on the parent learner page renders per-subject 'working toward grade N — presented at grade M level' + honest mastered-independently/with-support/still-growing counts + recent parentFacingSummary rows; localized in all 9 locales; quiet-surface on unwired topologies."
+      ]
+    },
+    {
+      "id": "R12",
+      "title": "Teacher surface",
+      "severity": "high",
+      "statusAtAuditHead": "missing",
+      "statusCurrent": "missing",
+      "currentBehavior": "The teacher app (`apps/web/src/app/teacher/`) shows roster mastery %, IEP yes/no, gradebook, PDF reports (overall mastery + IEP goal progress). None of the six R12 concepts (target standard, instructional access level, prerequisite gaps, scaffold level, mastery with vs without support, suggested classroom supports) is surfaced anywhere. The **data now exists server-side**: `adaptive_explainability_events.teacher_facing_summary` (e.g. \"Target: CCSS-Math 4.NF.A.1 (grade 4); delivery band 2; source aivo_default\", \"Scaffold rung 2 → 1 on … (evidence-based fade)\"), `adaptive_mastery_evidence.outcom",
+      "gapsRemaining": "everything user-facing: teacher read API, dashboard panels for the six concepts, suggested-classroom-supports generator, tests."
+    },
+    {
+      "id": "R13",
+      "title": "Therapist surface (where authorized)",
+      "severity": "medium",
+      "statusAtAuditHead": "partial",
+      "statusCurrent": "partial",
+      "currentBehavior": "Authorization is genuinely solid: per-(learner, context) effective permissions, dual-context district/parent-invited scoping that never widens access (`apps/web/src/components/therapist/TherapistScope.tsx:14-18,208-226`; grants + invitations at `therapist/access/page.tsx`; `learner-access-grants` schema). Therapists see session summaries (`therapist/sessions/page.tsx`). Clinical adaptive content is absent: no communication/access-barrier view, no prompt-responsiveness, no regulation-support surface. Relevant data now partially exists: `adaptive_mastery_evidence.outcome = \"access_barrier\"`, Acc",
+      "gapsRemaining": "barrier/prompt-responsiveness/regulation read model + views (web/mobile), consent-scoped exposure of access data, tests."
+    },
+    {
+      "id": "R14",
+      "title": "Admin aggregate reporting",
+      "severity": "medium",
+      "statusAtAuditHead": "partial",
+      "statusCurrent": "partial",
+      "currentBehavior": "Real district aggregates exist: 90-day mastery trend with onTrack/atRisk/needsSupport bands (`services/admin-svc/src/routes/district-overview.ts:224-234,469-488`) and a SPED roll-up incl. `activeInterventions` (`:560-565`) — the closest to intervention flags. `reports-svc` district registry has zero adaptive metrics (enrollment/seats/SIS/DSAR only, partly seed-served).",
+      "gapsRemaining": "target-vs-access-adaptation rollup, support-usage and fading aggregates, adaptive intervention flags (e.g., repeated access_barrier outcomes), live (non-seed) report rows, tests."
+    },
+    {
+      "id": "R15",
+      "title": "Backend APIs with auth/RBAC/tenant/consent/entitlement/audit",
+      "severity": "medium",
+      "statusAtAuditHead": "partial",
+      "statusCurrent": "partial",
+      "currentBehavior": "Lesson lifecycle APIs exist and are gated: `POST /prepare`, `/:sessionId/answer`, `/:sessionId/event`, `/:sessionId/complete`, reads (`lesson-shell.ts:293-1230`), all behind JWT/service auth + `requireLearnerAccess` tenant scoping (`lib/tenant.ts:35,155-205`), entitlement via `resolveSessionAccess`, brain-approval gate on prepare (`:447`), baseline-completion gate for lesson mode (`:459`). Curriculum-target and access-plan resolution now **run server-side inside prepare** (the planner) rather than as client-callable resolvers. Mastery APIs: mastery-svc `/observe`, `/next-skill`, `/difficulty-t",
+      "gapsRemaining": "consent/entitlement checks on the new adaptive read APIs are inherited from requireLearnerAccess (tenant + role) only — no per-surface consent gate; no write APIs for adult profile edits (accommodations, targets) with audit trail.",
+      "closedSinceAudit": [
+        "Adaptive read APIs COMMITTED (5ca0a69): GET adaptation-explainability / progress-to-grade-level / access-plan on learning-svc, learner-scoped via requireLearnerAccess, DB-gated tests for 401/403/404 + honest aggregation.",
+        "GET /api/baseline/:learnerId/adaptive-profile committed (d6a4fa3) with authenticate + canAccessLearner."
+      ]
+    },
+    {
+      "id": "R16",
+      "title": "DB persistence (12 entity groups)",
+      "severity": "medium",
+      "statusAtAuditHead": "partial",
+      "statusCurrent": "partial",
+      "currentBehavior": "",
+      "gapsRemaining": "`learner_adaptive_profiles` writer + revision appends; evidence `modality` population; ledger read-back test assertions."
+    },
+    {
+      "id": "R17",
+      "title": "Explainability as persisted AdaptationExplanation objects",
+      "severity": "low",
+      "statusAtAuditHead": "partial (persisted + audience-specific: done for the lesson path; no reader yet)",
+      "statusCurrent": "partial",
+      "currentBehavior": "`AdaptationExplanation` (`types.ts:168-176`: decision, reason, evidenceSources, confidence, learner/parent/teacher summaries) is generated and **persisted** to `adaptive_explainability_events` for: why this target (incl. \"objective stays on grade while presentation adapts\", `adaptive-lesson-planner.ts:158-173`), why this access level / reading demand (`access-plan.ts:110-120`), why read-aloud (`:134-146`), why AAC + \"do not interpret mode as comprehension\" (`:212-222`), why a prerequisite bridge (`adaptive-lesson-planner.ts:174-186`), and why support faded/restored (`lesson-shell.ts:1211-1233`",
+      "gapsRemaining": "teacher-facing summaries persisted but unrendered (no teacher surface); learner-facing summaries not yet spoken/shown in the learner client; no retention/rollup policy for explainability events.",
+      "closedSinceAudit": [
+        "A reader now exists (5ca0a69): the parent card + adaptation-explainability API render persisted parent-facing summaries; teacher-facing summaries remain persisted-but-unrendered."
+      ]
+    },
+    {
+      "id": "R18",
+      "title": "AI guardrails + generated-lesson validation",
+      "severity": "high",
+      "statusAtAuditHead": "partial",
+      "statusCurrent": "partial",
+      "currentBehavior": "Blocking, measured validation on the lesson-generation path: safety regexes + PII (`quality_gate.py:_gate_safety/_gate_pii`), **real Flesch-Kincaid readability vs delivery level with one corrective regeneration** (`_gate_readability`; `generate.py:111-158`), functioning-level compliance caps, strict schema parse + DB status + quality-gate flag in learning-svc with authored-template fallback (`lesson-script-generator.ts:111-192`), and **forced-verbatim skill code** — the model cannot rename the standard (`validateGeneratedTemplate`, `:94`; pinned by the CI gate). Scaffold enforcer hard-rejects ",
+      "gapsRemaining": "blocking mode for diagnose/profile-adherence on the live path; ai-svc quality gate on `/tutor/chat`; output-vs-target-standard validator (semantic, beyond forced code); named eval cases for \"cannot diagnose / cannot lower target / cannot invent standards\"; commit of the in-flight accommodation gate."
+    },
+    {
+      "id": "R19",
+      "title": "Web AND mobile learner apps; parent web+mobile; teacher dashboard",
+      "severity": "high",
+      "statusAtAuditHead": "partial",
+      "statusCurrent": "partial",
+      "currentBehavior": "**Web learner: full loop confirmed** — stage page → `LessonShellClient` → `/api/lesson-shell/prepare` → learning-svc (baseline gate, planner, scaffold-rung composition, server-scored answers, completion folds: scaffold fade, mastery/BKT signals, upward candidates, session summary). **Mobile learner: baseline parity yes** (`apps/mobile/src/screens/Baseline.tsx` uses the shared adaptive-baseline client) but lessons run the beat/agentic path (`TutorStage.tsx` → `useBeatRunner` → `brain/turn`), **never the lesson shell** (0 references in `apps/mobile`), so scaffold fading, plan persistence, eviden",
+      "gapsRemaining": "mobile lesson-shell player (or beat-path parity: planner + fading + signals on `brain/turn`); mobile parent approvals; teacher adaptive dashboard; cross-surface E2E."
+    },
+    {
+      "id": "R20",
+      "title": "Tests + CI no-bypass gates",
+      "severity": "medium",
+      "statusAtAuditHead": "partial (strong)",
+      "statusCurrent": "partial",
+      "currentBehavior": "**Unit:** resolvers (`adaptive-resolvers.test.ts` — 26 cases incl. all key negatives), `grade-target.test.ts`, `skill-sequencer.test.ts` (prereq detection), `scaffold-fading.test.ts`, BKT tests, `lesson-script-generator.test.ts`, tutor-context tests. **Integration:** `golden-path-adaptive.test.ts` — the canonical scenario as an executable test (Grade-4 enrolled, math delivered at 2; leveled generation `grade_target=4/delivery_level=2`; graph skills in band [2..4]; 3 distinct rotating skills; qualifying upward-candidate emission) — runs against **real Postgres in CI** (`billing-integration` job",
+      "gapsRemaining": "planner/classifier unit tests still thin (classifyMasteryOutcome has no dedicated unit suite); no E2E driving the web learner client through a supported-retest baseline; mobile paths untested for the adaptive contract.",
+      "closedSinceAudit": [
+        "+24 tests committed with ADL-5 (11 supported-retest engine, 13 profile-writer composition incl. never-lower and clamp negatives); +4 DB-gated adaptive-route tests with ADL-7; assessment-svc 213/213, learning-svc suite green, web 966/966."
+      ]
+    }
+  ]
+}

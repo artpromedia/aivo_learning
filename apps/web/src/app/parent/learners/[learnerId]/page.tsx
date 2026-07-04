@@ -11,6 +11,7 @@ import { Card } from "@/components/primitives/Card";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { RecommendationApprovalsCard } from "@/components/parent/RecommendationApprovalsCard";
+import { AdaptationExplainabilityCard } from "@/components/parent/AdaptationExplainabilityCard";
 
 export default function OverviewTab() {
   const { learnerId } = useParams<{ learnerId: string }>();
@@ -58,6 +59,10 @@ export default function OverviewTab() {
       {/* Parent-approval-gated adaptive-learning candidates (recommendation-svc).
           Renders nothing when the service isn't wired in this topology. */}
       <RecommendationApprovalsCard learnerId={learnerId} />
+      {/* Why lessons look the way they do: per-subject progress toward the
+          enrolled grade + persisted adaptation decisions (learning-svc).
+          Renders nothing when the service isn't wired in this topology. */}
+      <AdaptationExplainabilityCard learnerId={learnerId} />
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <div className="rounded-[18px] border border-[var(--parent-hero-border)] bg-gradient-to-br from-[#F3EEFE] to-[#FBF4EA] p-[22px]">
           {brainProfile ? (

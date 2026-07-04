@@ -1,7 +1,7 @@
 {
   "name": "aivo-platform",
   "private": true,
-  "description": "AIVO Learning — rebuilt frontend (apps/web) + migrated backend (services/*, packages/*). pnpm/turbo monorepo.",
+  "description": "AIVO Learning \u2014 rebuilt frontend (apps/web) + migrated backend (services/*, packages/*). pnpm/turbo monorepo.",
   "packageManager": "pnpm@10.26.1",
   "engines": {
     "node": ">=22"
@@ -68,7 +68,8 @@
     "i18n:contract:test": "pnpm --filter @aivo/i18n-contract test",
     "i18n:all": "pnpm i18n:audit && pnpm i18n:contract:test",
     "release:gate": "node scripts/run-all-audits.mjs",
-    "setup:hooks": "bash scripts/setup-hooks.sh"
+    "setup:hooks": "bash scripts/setup-hooks.sh",
+    "adaptive:no-bypass": "node scripts/check-adaptive-no-bypass.mjs"
   },
   "devDependencies": {
     "turbo": "^2.5.0",

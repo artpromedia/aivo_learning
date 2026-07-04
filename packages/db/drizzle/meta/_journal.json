@@ -1044,6 +1044,13 @@
       "when": 1786151706000,
       "tag": "0150_brain_scaffold_levels",
       "breakpoints": true
+    },
+    {
+      "idx": 147,
+      "version": "7",
+      "when": 1786151707000,
+      "tag": "0151_adaptive_learning_core",
+      "breakpoints": true
     }
   ]
 }

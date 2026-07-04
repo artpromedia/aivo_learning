@@ -20,3 +20,34 @@ export {
   type ErrorCorrectionDecision,
   type ErrorCorrectionInput,
 } from "./strategies/errorCorrection.js";
+
+// Adaptive Correction Initiative — canonical adaptive-learning contracts:
+// the three-concept separation (curriculum target / access plan / mastery)
+// plus the two pure resolvers every lesson path must consume.
+export type {
+  AccessPlan,
+  AccessProfile,
+  AccommodationEntry,
+  AdaptationExplanation,
+  CognitiveLearningProfile,
+  CurriculumSource,
+  CurriculumTarget,
+  DomainPlacement,
+  EvidenceSource,
+  LearnerAdaptiveProfile,
+  MasteryEvidenceOutcome,
+  PrerequisiteGap,
+  ResponseMode,
+  ScaffoldTier,
+} from "./adaptive/types.js";
+export {
+  resolveAccessLevel,
+  type ResolveAccessLevelInput,
+  type ResolvedAccessLevel,
+} from "./adaptive/access-plan.js";
+export {
+  resolveCurriculumTarget,
+  type ResolveCurriculumTargetInput,
+  type SkillNodeLike,
+  type TeacherPlanLike,
+} from "./adaptive/curriculum-target.js";

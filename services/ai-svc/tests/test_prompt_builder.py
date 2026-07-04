@@ -742,3 +742,153 @@ class TestLessonShellPrompt:
         )
         assert "Grade target: 4" in user_p
         assert "Delivery level: 2" in user_p
+
+
+# ---------------------------------------------------------------------------
+# ACCESS PLAN presentation contract (resolved upstream by learning-svc and
+# passed as brain_context.access_plan — ai-svc renders it, never derives it)
+# ---------------------------------------------------------------------------
+FULL_ACCESS_PLAN = {
+    "languageComplexity": "grade-2",
+    "readingDemand": "grade-1",
+    "visualSupport": "high",
+    "audioSupport": True,
+    "responseMode": "aac",
+    "choiceCount": 2,
+    "stepSize": "micro",
+    "examplesRequired": 2,
+    "hintPolicy": "immediate",
+    "promptHierarchy": ["natural_cue", "gesture", "model", "full_physical"],
+    "breakPolicy": "frequent",
+    "estimatedSessionLengthMinutes": 10,
+    "scaffoldLevel": "high",
+}
+
+ACCESS_PLAN_HEADER = "## Access Plan (required presentation contract)"
+
+
+def _assert_full_access_plan_block(text: str) -> None:
+    assert ACCESS_PLAN_HEADER in text
+    assert "'grade-2' band" in text                                # languageComplexity
+    assert "'grade-1' reading band" in text                        # readingDemand
+    assert "Visual support: 'high'" in text                        # visualSupport
+    assert "Read-aloud: AVAILABLE" in text                         # audioSupport
+    assert "Response mode: aac." in text                           # responseMode
+    assert "never present more than 2 choices" in text             # choiceCount
+    assert "Step size: 'micro'" in text                            # stepSize
+    assert "show 2 worked example(s)" in text                      # examplesRequired
+    assert "Hint policy: 'immediate'" in text                      # hintPolicy
+    assert "natural_cue -> gesture -> model -> full_physical" in text  # promptHierarchy
+    assert "Break policy: 'frequent'" in text                      # breakPolicy
+    assert "about 10 minutes" in text                              # estimatedSessionLengthMinutes
+    assert "Scaffold level: 'high'" in text                        # scaffoldLevel
+    # The contract statement — requirements, not suggestions.
+    assert "These are requirements, not suggestions." in text
+    assert (
+        "The curriculum objective stays at the grade target; "
+        "ONLY the presentation follows this plan." in text
+    )
+
+
+class TestAccessPlanBlockTutorPrompt:
+    def test_full_block_rendered_in_tutor_system_prompt(self):
+        ctx = {"access_plan": dict(FULL_ACCESS_PLAN)}
+        prompt = build_tutor_system_prompt("ADDON_TUTOR_MATH", ctx, "STANDARD")
+        _assert_full_access_plan_block(prompt)
+
+    @pytest.mark.parametrize("mode", ["aac", "switch", "eye_gaze", "partner_assisted"])
+    def test_assisted_response_modes_never_infer_comprehension(self, mode):
+        ctx = {"access_plan": {**FULL_ACCESS_PLAN, "responseMode": mode}}
+        prompt = build_tutor_system_prompt("ADDON_TUTOR_MATH", ctx, "STANDARD")
+        assert f"Response mode: {mode}." in prompt
+        assert f"Accept and respect responses via {mode}" in prompt
+        assert (
+            "NEVER treat the response mode as a signal of comprehension"
+            in prompt
+        )
+
+    @pytest.mark.parametrize("mode", ["typing", "speech", "touch"])
+    def test_direct_response_modes_have_no_assisted_line(self, mode):
+        ctx = {"access_plan": {**FULL_ACCESS_PLAN, "responseMode": mode}}
+        prompt = build_tutor_system_prompt("ADDON_TUTOR_MATH", ctx, "STANDARD")
+        assert f"Response mode: {mode}." in prompt
+        assert "NEVER treat the response mode" not in prompt
+
+    def test_read_aloud_unavailable_phrasing(self):
+        ctx = {"access_plan": {**FULL_ACCESS_PLAN, "audioSupport": False}}
+        prompt = build_tutor_system_prompt("ADDON_TUTOR_MATH", ctx, "STANDARD")
+        assert "Read-aloud: NOT available" in prompt
+        assert "Read-aloud: AVAILABLE" not in prompt
+
+    def test_no_block_when_access_plan_absent(self):
+        prompt = build_tutor_system_prompt("ADDON_TUTOR_MATH", {}, "STANDARD")
+        assert ACCESS_PLAN_HEADER not in prompt
+
+    def test_no_block_when_access_plan_empty_or_non_dict(self):
+        for bad in ({}, "high", 3, ["reduced_text"], None):
+            prompt = build_tutor_system_prompt(
+                "ADDON_TUTOR_MATH", {"access_plan": bad}, "STANDARD"
+            )
+            assert ACCESS_PLAN_HEADER not in prompt, f"access_plan={bad!r}"
+
+
+class TestAccessPlanBlockContentPrompt:
+    def test_full_block_rendered_in_content_system_prompt(self):
+        sys_p, _ = build_content_generation_prompt(
+            subject="Math", topic="Comparing numbers", grade_target="4",
+            delivery_level="2", functioning_level="SUPPORTED",
+            brain_context={"access_plan": dict(FULL_ACCESS_PLAN)},
+            content_type="LESSON",
+        )
+        _assert_full_access_plan_block(sys_p)
+
+    def test_aac_line_present_in_content_prompt(self):
+        sys_p, _ = build_content_generation_prompt(
+            subject="Math", topic="Counting", grade_target="1",
+            delivery_level="K", functioning_level="NON_VERBAL",
+            brain_context={"access_plan": dict(FULL_ACCESS_PLAN)},
+            content_type="LESSON",
+        )
+        assert "Accept and respect responses via aac" in sys_p
+        assert "NEVER treat the response mode as a signal of comprehension" in sys_p
+
+    def test_no_block_without_access_plan(self):
+        sys_p, user_p = build_content_generation_prompt(
+            subject="Math", topic="Counting", grade_target="1",
+            delivery_level="K", functioning_level="STANDARD",
+            brain_context={}, content_type="LESSON",
+        )
+        assert ACCESS_PLAN_HEADER not in sys_p
+        assert ACCESS_PLAN_HEADER not in user_p
+
+
+class TestLessonShellAccessPlanHardRules:
+    def test_shell_contract_pins_choice_count_and_hint_policy(self):
+        _, user_p = build_content_generation_prompt(
+            subject="Mathematics", topic="Comparing fractions", grade_target="4",
+            delivery_level="2", functioning_level="SUPPORTED",
+            brain_context={"access_plan": dict(FULL_ACCESS_PLAN)},
+            content_type="LESSON_SHELL",
+        )
+        assert "Access-plan hard rules" in user_p
+        assert "at most 2 choices" in user_p
+        assert "'immediate' policy" in user_p
+
+    def test_shell_hard_rules_absent_without_plan(self):
+        _, user_p = build_content_generation_prompt(
+            subject="Mathematics", topic="Comparing fractions", grade_target="4",
+            delivery_level="2", functioning_level="STANDARD",
+            brain_context={}, content_type="LESSON_SHELL",
+        )
+        assert "Access-plan hard rules" not in user_p
+
+    def test_shell_hard_rules_skip_missing_fields(self):
+        # A plan without choiceCount/hintPolicy adds no hard-rules section —
+        # never fabricate a constraint the plan doesn't carry.
+        _, user_p = build_content_generation_prompt(
+            subject="Mathematics", topic="Comparing fractions", grade_target="4",
+            delivery_level="2", functioning_level="STANDARD",
+            brain_context={"access_plan": {"visualSupport": "light"}},
+            content_type="LESSON_SHELL",
+        )
+        assert "Access-plan hard rules" not in user_p

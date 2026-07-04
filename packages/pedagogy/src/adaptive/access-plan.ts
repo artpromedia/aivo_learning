@@ -1,0 +1,225 @@
+/**
+ * Access-level resolver (spec §7) — HOW material is presented, decided by
+ * EVIDENCE, never by diagnosis or age.
+ *
+ * Pure policy: inputs are the learner's adaptive/access evidence and the
+ * lesson's curriculum target; output is the subject-specific AccessPlan the
+ * planner persists, the generator obeys, the composer renders, and the
+ * tutors receive. Rules are deliberately legible — every mapping cites the
+ * evidence it keys on, because every line here must be explainable to a
+ * parent (§17).
+ *
+ * The resolver NEVER touches the curriculum target. Lower access never
+ * means a lower objective.
+ */
+import {
+  type AccessPlan,
+  type AccessProfile,
+  type AdaptationExplanation,
+  type CognitiveLearningProfile,
+  type EvidenceSource,
+  type ResponseMode,
+  type ScaffoldTier,
+} from "./types.js";
+
+export interface ResolveAccessLevelInput {
+  subjectKey: string;
+  /** From the curriculum target — the anchor the plan may not change. */
+  targetGrade: string;
+  /** Per-subject delivery band from placement (curriculum_alignment). */
+  deliveryLevel: string;
+  /** Persisted access evidence (baseline + adult-entered), when present. */
+  accessProfile?: Partial<AccessProfile> | null;
+  cognitiveProfile?: Partial<CognitiveLearningProfile> | null;
+  /** Neurodiverse support tier (STANDARD..PRE_SYMBOLIC) — orthogonal axis. */
+  functioningLevel?: string;
+  /** Accommodation tokens currently active (IEP et al. — never faded here). */
+  activeAccommodations?: readonly string[];
+  /** Baseline learning-profile evidence. */
+  baseline?: {
+    readingDifficulty?: boolean;
+    /** Best→worst modality keys from the baseline profile. */
+    modalityOrder?: readonly string[];
+    frustrationTolerance?: "low" | "moderate" | "high";
+    processingSpeedMs?: number;
+    attentionRunLength?: number;
+  } | null;
+  /** Persisted scaffold rung 0..3 for the lesson's skill. */
+  scaffoldRung?: number;
+}
+
+const FUNCTIONING_CHOICE_MAX: Record<string, number> = {
+  STANDARD: 4,
+  SUPPORTED: 3,
+  LOW_VERBAL: 2,
+  NON_VERBAL: 2,
+  PRE_SYMBOLIC: 2,
+};
+
+const RUNG_TO_TIER: Record<number, ScaffoldTier> = {
+  3: "high",
+  2: "moderate",
+  1: "light",
+  0: "independent",
+};
+
+function hasToken(accommodations: readonly string[] | undefined, ...needles: string[]): boolean {
+  if (!accommodations) return false;
+  const lowered = accommodations.map((a) => a.toLowerCase());
+  return needles.some((n) => lowered.some((a) => a.includes(n)));
+}
+
+function bandFloor(a: string, b: string): string {
+  const order = ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
+  const ia = order.indexOf(a);
+  const ib = order.indexOf(b);
+  if (ia < 0) return b;
+  if (ib < 0) return a;
+  return order[Math.min(ia, ib)]!;
+}
+
+export interface ResolvedAccessLevel {
+  plan: AccessPlan;
+  /** One explanation per non-default decision — persisted by the planner. */
+  explanations: AdaptationExplanation[];
+}
+
+export function resolveAccessLevel(input: ResolveAccessLevelInput): ResolvedAccessLevel {
+  const explanations: AdaptationExplanation[] = [];
+  const now = new Date().toISOString();
+  const ev = (source: EvidenceSource["source"], detail: string): EvidenceSource => ({
+    source,
+    detail,
+    at: now,
+  });
+
+  const functioning = (input.functioningLevel ?? "STANDARD").toUpperCase();
+  const access = input.accessProfile ?? {};
+  const cognitive = input.cognitiveProfile ?? {};
+  const baseline = input.baseline ?? {};
+
+  // --- Language + reading load ------------------------------------------
+  // Language complexity is the delivery band; reading DEMAND additionally
+  // floors to the reading access level when one is on file — a math lesson
+  // may run at instructional band 3 while its word problems stay at the
+  // learner's reading band 2.
+  const languageComplexity = access.languageComplexityLevel ?? input.deliveryLevel;
+  const readingDemand = access.readingAccessLevel
+    ? bandFloor(access.readingAccessLevel, languageComplexity)
+    : languageComplexity;
+  if (readingDemand !== input.targetGrade) {
+    explanations.push({
+      decision: `reading demand capped at grade ${readingDemand}`,
+      reason: `placement/access evidence puts comfortable reading at grade ${readingDemand}; the grade-${input.targetGrade} objective is unchanged`,
+      evidenceSources: [ev("baseline", `deliveryLevel=${input.deliveryLevel}, readingAccessLevel=${access.readingAccessLevel ?? "n/a"}`)],
+      confidence: 0.8,
+      learnerFacingSummary: "We use words that feel comfortable so you can focus on the ideas.",
+      parentFacingSummary: `Lessons keep grade-${input.targetGrade} goals but are written at a grade-${readingDemand} reading level.`,
+      teacherFacingSummary: `Reading demand capped at ${readingDemand}; target standard remains grade ${input.targetGrade}.`,
+    });
+  }
+
+  // --- Audio / read-aloud -------------------------------------------------
+  const modalityOrder = baseline.modalityOrder ?? [];
+  const audioBeatsReading =
+    modalityOrder.includes("auditory") &&
+    modalityOrder.includes("reading") &&
+    modalityOrder.indexOf("auditory") < modalityOrder.indexOf("reading");
+  const audioSupport =
+    access.requiresReadAloud === true ||
+    access.audioSupportRequired === true ||
+    baseline.readingDifficulty === true ||
+    hasToken(input.activeAccommodations, "read_aloud", "text_to_speech") ||
+    audioBeatsReading;
+  if (audioSupport) {
+    explanations.push({
+      decision: "read-aloud enabled",
+      reason: baseline.readingDifficulty
+        ? "the baseline flagged reading difficulty"
+        : "accommodations or modality evidence favour audio",
+      evidenceSources: [ev(access.requiresReadAloud || hasToken(input.activeAccommodations, "read_aloud", "text_to_speech") ? "iep" : "baseline", "readAloud evidence")],
+      confidence: 0.9,
+      learnerFacingSummary: "You can listen to anything instead of reading it.",
+      parentFacingSummary: "Read-aloud is on for every instruction and question.",
+      teacherFacingSummary: "Audio support active (baseline/accommodation evidence).",
+    });
+  }
+
+  // --- Visuals -------------------------------------------------------------
+  const visualsStrong = modalityOrder[0] === "visual";
+  const visualSupport: AccessPlan["visualSupport"] =
+    access.visualSupportLevel ??
+    (functioning !== "STANDARD" ? "high" : visualsStrong ? "moderate" : "light");
+
+  // --- Response mode + choices ---------------------------------------------
+  const responseMode: ResponseMode =
+    (access.responseMode as ResponseMode | undefined) ??
+    (hasToken(input.activeAccommodations, "aac") ? "aac" : "touch");
+  const requiresAAC = access.requiresAAC === true || responseMode === "aac";
+  const choiceCount = Math.min(
+    access.choiceCountMax ?? Number.POSITIVE_INFINITY,
+    FUNCTIONING_CHOICE_MAX[functioning] ?? 4,
+  );
+
+  // --- Pace, chunking, breaks ----------------------------------------------
+  const frustration = baseline.frustrationTolerance ?? "high";
+  const scaffoldRung = input.scaffoldRung ?? 1;
+  const stepSize: AccessPlan["stepSize"] =
+    access.instructionChunkSize === "short" || scaffoldRung >= 3 || functioning !== "STANDARD"
+      ? "micro"
+      : scaffoldRung === 2 || frustration === "low"
+        ? "small"
+        : "standard";
+  const breakPolicy: AccessPlan["breakPolicy"] =
+    access.requiresSensoryBreaks || frustration === "low"
+      ? "frequent"
+      : frustration === "moderate"
+        ? "standard"
+        : "minimal";
+  const attention = cognitive.attentionEnduranceMinutes ?? (frustration === "low" ? 10 : 20);
+  const estimatedSessionLengthMinutes = Math.max(5, Math.min(30, attention));
+  const processingTimeMultiplier = access.processingTimeMultiplier ?? 1;
+
+  // --- Scaffold + prompting -------------------------------------------------
+  const scaffoldLevel = RUNG_TO_TIER[Math.max(0, Math.min(3, scaffoldRung))] ?? "light";
+  const examplesRequired = scaffoldRung >= 2 ? 2 : 1;
+  const hintPolicy: AccessPlan["hintPolicy"] =
+    scaffoldRung >= 2 ? "after_first_error" : "on_request";
+  const promptHierarchy = [
+    "independent_attempt",
+    "visual_model",
+    "worked_example",
+    "verbal_hint",
+    "guided_solve_together",
+  ];
+
+  const plan: AccessPlan = {
+    languageComplexity,
+    readingDemand,
+    visualSupport,
+    audioSupport,
+    responseMode,
+    choiceCount: Number.isFinite(choiceCount) ? choiceCount : 4,
+    stepSize,
+    examplesRequired,
+    hintPolicy,
+    promptHierarchy,
+    breakPolicy,
+    estimatedSessionLengthMinutes: Math.round(estimatedSessionLengthMinutes * processingTimeMultiplier),
+    scaffoldLevel,
+  };
+
+  if (requiresAAC) {
+    explanations.push({
+      decision: "AAC-compatible responses",
+      reason: "the learner's response mode is AAC — comprehension is assessed through their mode, never assumed low because of it",
+      evidenceSources: [ev("iep", "responseMode=aac")],
+      confidence: 0.95,
+      learnerFacingSummary: "You answer in the way that works for you.",
+      parentFacingSummary: "All questions accept AAC responses.",
+      teacherFacingSummary: "Response mode: AAC. Do not interpret mode as comprehension level.",
+    });
+  }
+
+  return { plan, explanations };
+}

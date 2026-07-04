@@ -21,7 +21,7 @@
  *
  * Pure: depends only on the `@aivo/adaptive-baseline` *types*. No DB, no IO.
  */
-import type { BaselineItem, Modality } from "@aivo/adaptive-baseline";
+import type { BaselineItem, Modality, SupportPromptType } from "@aivo/adaptive-baseline";
 
 export interface RenderChoice {
   id: string;
@@ -41,6 +41,14 @@ export interface ScoredBankItem {
   surface: string; // e.g. "multiple_choice", "picture_choice"
   /** id of the correct choice (server-only). */
   answerKey: string;
+  /**
+   * Optional authored hint ladder. During the supported-retest pass the
+   * FIRST hint is served alongside the item (promptType "hint"); items
+   * without hints fall back to re-showing the prompt as a worked example.
+   * Presentation-only — like `prompt`, hints are not part of the snapshot
+   * hash (the hash pins the psychometrics + keys, not the copy).
+   */
+  hints?: string[];
 }
 
 export interface BankSnapshotRef {
@@ -54,6 +62,13 @@ export interface BankSnapshot extends BankSnapshotRef {
   items: ScoredBankItem[];
 }
 
+/** Support prompt served with a retest item (render-safe: text only). */
+export interface RenderSafeSupport {
+  promptType: SupportPromptType;
+  /** First authored hint, or null when promptType is "worked_example". */
+  hint: string | null;
+}
+
 export interface RenderSafeItem {
   servedActivityId: string;
   prompt: string;
@@ -61,6 +76,8 @@ export interface RenderSafeItem {
   surface: string;
   modalities: Modality[];
   lightReading: boolean;
+  /** Present ONLY on supported-retest servings. */
+  support?: RenderSafeSupport;
 }
 
 /** Keys that must NEVER appear on a payload sent to the client. */
@@ -171,6 +188,17 @@ export function toRenderSafeItem(item: ScoredBankItem): RenderSafeItem {
     modalities: [...item.baseline.modalities],
     lightReading: item.baseline.lightReading,
   };
+}
+
+/**
+ * The support the server serves (and records) for a retested item: the
+ * item's FIRST non-empty authored hint when one exists, else the prompt is
+ * re-shown as a worked example. Deterministic per item so the recorded
+ * `promptType` always matches what the client rendered.
+ */
+export function supportForItem(item: ScoredBankItem): RenderSafeSupport {
+  const hint = item.hints?.find((h) => typeof h === "string" && h.trim().length > 0) ?? null;
+  return hint ? { promptType: "hint", hint } : { promptType: "worked_example", hint: null };
 }
 
 /** Throws if a payload bound for the client carries a forbidden key. */

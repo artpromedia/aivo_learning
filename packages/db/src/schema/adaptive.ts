@@ -1,0 +1,156 @@
+/**
+ * Adaptive Correction Initiative — persistence for the canonical
+ * adaptive-learning architecture (spec §16).
+ *
+ * Design note: the profile row is APPEND-ONLY VERSIONED — a revision writes
+ * a new row with profileVersion+1 and the previous row keeps its evidence
+ * forever (spec: adaptive_profile_revisions). Domain placements, access
+ * profile, cognitive profile, accommodations and prerequisite gaps live as
+ * typed jsonb on the profile row: they always travel together, are read
+ * together on every lesson prepare, and their shapes are owned by
+ * @aivo/pedagogy (LearnerAdaptiveProfile) — a table per sub-object would
+ * add joins without adding integrity.
+ */
+import { index, integer, jsonb, pgTable, real, text, timestamp, uuid } from "drizzle-orm/pg-core";
+
+/**
+ * One versioned snapshot of a learner's multidimensional adaptive profile.
+ * Latest version wins; history is the revision log.
+ */
+export const learnerAdaptiveProfiles = pgTable(
+  "learner_adaptive_profiles",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: uuid("tenant_id").notNull(),
+    learnerId: uuid("learner_id").notNull(),
+    profileVersion: integer("profile_version").notNull().default(1),
+    enrolledGrade: text("enrolled_grade").notNull(),
+    targetCurriculumGrade: text("target_curriculum_grade").notNull(),
+    curriculumFramework: text("curriculum_framework").notNull().default("AIVO"),
+    schoolingMode: text("schooling_mode").notNull().default("in_school"),
+    /** Record<canonicalSubjectKey, DomainPlacement> (@aivo/pedagogy). */
+    academicPlacements: jsonb("academic_placements").notNull().default({}),
+    /** AccessProfile (@aivo/pedagogy). */
+    accessProfile: jsonb("access_profile").notNull().default({}),
+    /** CognitiveLearningProfile (@aivo/pedagogy). */
+    cognitiveProfile: jsonb("cognitive_profile").notNull().default({}),
+    /** AccommodationEntry[] — required entries are never auto-faded. */
+    accommodations: jsonb("accommodations").notNull().default([]),
+    /** PrerequisiteGap[]. */
+    prerequisiteGaps: jsonb("prerequisite_gaps").notNull().default([]),
+    /** EvidenceSource[] — where this version's facts came from. */
+    evidenceProvenance: jsonb("evidence_provenance").notNull().default([]),
+    /** What produced this revision: baseline | lesson_evidence | adult_edit | rebuild. */
+    revisionReason: text("revision_reason").notNull().default("baseline"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => ({
+    learnerVersionIdx: index("learner_adaptive_profiles_learner_idx").on(
+      t.learnerId,
+      t.profileVersion,
+    ),
+    tenantIdx: index("learner_adaptive_profiles_tenant_idx").on(t.tenantId, t.createdAt),
+  }),
+);
+
+/**
+ * One persisted plan per adaptive lesson session: the curriculum target,
+ * the access plan, the scaffold journey and the explanations — the
+ * spec's adaptive_lesson_plans + adaptive_explainability link.
+ */
+export const adaptiveLessonPlans = pgTable(
+  "adaptive_lesson_plans",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: uuid("tenant_id").notNull(),
+    learnerId: uuid("learner_id").notNull(),
+    lessonSessionId: uuid("lesson_session_id").notNull(),
+    subjectId: text("subject_id").notNull(),
+    tutorKey: text("tutor_key").notNull(),
+    profileVersion: integer("profile_version").notNull().default(1),
+    plannerVersion: text("planner_version").notNull(),
+    /** CurriculumTarget (@aivo/pedagogy) — the never-lowered anchor. */
+    targetStandard: jsonb("target_standard").notNull(),
+    /** AccessPlan (@aivo/pedagogy). */
+    accessPlan: jsonb("access_plan").notNull(),
+    /** Prerequisite bridge skills injected before the grade-level concept. */
+    prerequisiteBridge: jsonb("prerequisite_bridge").notNull().default([]),
+    scaffoldStart: integer("scaffold_start").notNull(),
+    scaffoldEnd: integer("scaffold_end"),
+    /** Which steps count as mastery evidence against the standard. */
+    masteryEvidencePlan: jsonb("mastery_evidence_plan").notNull().default([]),
+    adaptationsApplied: jsonb("adaptations_applied").notNull().default([]),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    completedAt: timestamp("completed_at"),
+  },
+  (t) => ({
+    sessionIdx: index("adaptive_lesson_plans_session_idx").on(t.lessonSessionId),
+    learnerIdx: index("adaptive_lesson_plans_learner_idx").on(t.learnerId, t.createdAt),
+  }),
+);
+
+/**
+ * Honest mastery evidence per (session, skill): outcome distinguishes
+ * independent mastery from supported mastery from access barriers — a
+ * grade-4 skill is never "mastered" via a grade-2 prerequisite, and an
+ * access barrier is never recorded as low ability.
+ */
+export const adaptiveMasteryEvidence = pgTable(
+  "adaptive_mastery_evidence",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: uuid("tenant_id").notNull(),
+    learnerId: uuid("learner_id").notNull(),
+    lessonSessionId: uuid("lesson_session_id").notNull(),
+    subjectKey: text("subject_key").notNull(),
+    skillId: text("skill_id").notNull(),
+    standardCode: text("standard_code"),
+    targetGrade: text("target_grade"),
+    /** Scaffold rung in force when the evidence was produced (0..3). */
+    supportLevel: integer("support_level").notNull(),
+    modality: text("modality"),
+    attempted: integer("attempted").notNull(),
+    correct: integer("correct").notNull(),
+    hintsUsed: integer("hints_used").notNull().default(0),
+    /** MasteryEvidenceOutcome (@aivo/pedagogy). */
+    outcome: text("outcome").notNull(),
+    confidence: real("confidence").notNull().default(0.5),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => ({
+    learnerSkillIdx: index("adaptive_mastery_evidence_learner_skill_idx").on(
+      t.learnerId,
+      t.skillId,
+      t.createdAt,
+    ),
+    sessionIdx: index("adaptive_mastery_evidence_session_idx").on(t.lessonSessionId),
+  }),
+);
+
+/**
+ * Every adaptation decision, answerable forever (spec §17): why this
+ * target, why this access level, why read-aloud, why the bridge, why the
+ * fade — with audience-appropriate summaries.
+ */
+export const adaptiveExplainabilityEvents = pgTable(
+  "adaptive_explainability_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: uuid("tenant_id").notNull(),
+    learnerId: uuid("learner_id").notNull(),
+    lessonSessionId: uuid("lesson_session_id"),
+    decision: text("decision").notNull(),
+    reason: text("reason").notNull(),
+    /** EvidenceSource[]. */
+    evidenceSources: jsonb("evidence_sources").notNull().default([]),
+    confidence: real("confidence").notNull().default(0.5),
+    learnerFacingSummary: text("learner_facing_summary").notNull().default(""),
+    parentFacingSummary: text("parent_facing_summary").notNull().default(""),
+    teacherFacingSummary: text("teacher_facing_summary").notNull().default(""),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => ({
+    learnerIdx: index("adaptive_explainability_learner_idx").on(t.learnerId, t.createdAt),
+    sessionIdx: index("adaptive_explainability_session_idx").on(t.lessonSessionId),
+  }),
+);

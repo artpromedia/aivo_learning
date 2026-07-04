@@ -100,6 +100,11 @@ async function boot() {
   const dbmod = await import("@aivo/db");
   closeDb = dbmod.closeDb;
   db = dbmod.createDb(process.env.DATABASE_URL!);
+  // Cell cache hygiene: generated scripts are cached per (tutor, skill,
+  // grade, delivery) GLOBALLY — a warm cache from a previous run would
+  // legitimately skip generation and break the "generation requested"
+  // assertion. The test owns a clean cache.
+  await db.delete(dbmod.generatedLessonScripts);
   const { buildApp } = await import("../src/index.js");
   app = await buildApp();
   stubFetch();

@@ -123,9 +123,13 @@ function simulate(
   });
   const served: ScoredBankItem[] = [];
   let guard = 0;
-  while (st.item && !st.done && guard++ < 100) {
+  while (st.item && !st.done && guard++ < 120) {
+    // After the stop rule the session may enter the supported-retest pass;
+    // those servings carry a support prompt, are answered with the matching
+    // marker, and are NOT counted as independent evidence here.
+    const inRetest = st.session.run.phase === "supported_retest";
     const item = resolveItem(snapshot, st.item.servedActivityId)!;
-    served.push(item);
+    if (!inRetest) served.push(item);
     const tt = thetaBySubject[item.baseline.subjectId!] ?? thetaBySubject._ ?? 0;
     const willBeCorrect = rng() < itemProbability(tt, item.baseline);
     // Send the actual choice token; the SERVER decides correctness from its key.
@@ -136,6 +140,7 @@ function simulate(
       servedActivityId: st.item.servedActivityId,
       response,
       responseTimeMs: 900,
+      supported: inRetest,
     });
     assert.equal(out.ok, true, `submit rejected: ${out.ok === false ? out.reason : ""}`);
     if (out.ok) {

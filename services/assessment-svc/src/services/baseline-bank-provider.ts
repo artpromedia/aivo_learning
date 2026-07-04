@@ -36,6 +36,8 @@ interface FallbackQuestion {
   correctAnswer: string;
   difficulty: number;
   skillId: string;
+  /** Authored hint ladder, when the bank carries one (optional). */
+  hints?: string[];
 }
 
 function toScored(q: FallbackQuestion, learnerGradeBand: string | null): ScoredBankItem {
@@ -60,6 +62,7 @@ function toScored(q: FallbackQuestion, learnerGradeBand: string | null): ScoredB
     choices: q.options.map((o) => ({ id: o.value, label: o.label })),
     surface: "multiple_choice",
     answerKey: q.correctAnswer,
+    ...(Array.isArray(q.hints) && q.hints.length > 0 ? { hints: q.hints } : {}),
   };
 }
 

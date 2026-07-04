@@ -39,6 +39,11 @@ import {
   hydrateServerSession,
   type SerializedServerSession,
 } from "../services/baseline-session.js";
+import {
+  composeAdaptiveProfileRow,
+  writeAdaptiveProfile,
+  readLatestAdaptiveProfile,
+} from "../services/adaptive-profile-writer.js";
 
 async function authenticate(req: any, reply: any) {
   const auth = req.headers.authorization;
@@ -170,6 +175,9 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             // Raw learner response (choice token / object). NEVER a correctness flag.
             response: {},
             responseTimeMs: { type: "number" },
+            // Marker that this answers a supported-retest serving; must match
+            // the session's phase (the server rejects a mismatch).
+            supported: { type: "boolean" },
           },
         },
       },
@@ -184,6 +192,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         servedActivityId: string;
         response: unknown;
         responseTimeMs?: number;
+        supported?: boolean;
       };
 
       const learner = await loadLearner(db, learnerId);
@@ -216,6 +225,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           servedActivityId: body.servedActivityId,
           response: body.response,
           responseTimeMs: body.responseTimeMs,
+          supported: body.supported,
         });
       } catch (err: any) {
         // Snapshot drift / render-safety violation — fail closed.
@@ -256,6 +266,9 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         item: outcome.item, // render-safe only (null when done)
         done: outcome.done,
         itemsAnswered: outcome.itemsAnswered,
+        // Dynamic-assessment phase AFTER this answer; when it flips to
+        // "supported_retest" the item above carries its support prompt.
+        phase: outcome.phase,
       });
     },
   );
@@ -313,7 +326,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         req.log?.error?.({ err_message: err?.message }, "baseline_finalize_failed");
         return reply.status(409).send({ error: "bank_integrity_error" });
       }
-      const { result, subjectThetas } = final;
+      const { result, subjectThetas, retestSummaries, subjectItemCounts, supportedRetest } = final;
       const hasSubjectThetas = Object.keys(subjectThetas).length > 0;
 
       // Persist the multidimensional learner profile (idempotent upsert by learner).
@@ -349,6 +362,37 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             updatedAt: new Date(),
           },
         });
+
+      // Canonical multidimensional profile (Correction Initiative §2): a new
+      // append-only revision of learner_adaptive_profiles with per-subject
+      // DomainPlacements — independent level from θ, supported level from
+      // the teach-prompt-retest pass, target grade ALWAYS the enrolled band.
+      // Best effort: a failure here must not fail the baseline finalize.
+      let adaptiveProfileVersion: number | null = null;
+      try {
+        const composed = composeAdaptiveProfileRow({
+          learnerId: learner.id,
+          tenantId: learner.tenantId,
+          enrolledGradeRaw: learner.gradeLevel ?? null,
+          result,
+          subjectThetas,
+          retestSummaries,
+          subjectItemCounts,
+          readingDifficulty: session.run.state.readingDifficulty,
+          now: new Date().toISOString(),
+        });
+        if (composed) {
+          const written = await writeAdaptiveProfile(db, composed);
+          adaptiveProfileVersion = written.profileVersion;
+        } else {
+          req.log?.warn?.(
+            { learner_grade: learner.gradeLevel ?? null },
+            "adaptive_profile_skipped_unresolvable_grade",
+          );
+        }
+      } catch (err: any) {
+        req.log?.warn?.({ err_message: err?.message }, "adaptive_profile_write_failed");
+      }
 
       // Downstream consumption: turn the placement into the learner's actual
       // delivery level (lesson difficulty/pacing — read by learning-svc via
@@ -416,7 +460,49 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         subjectThetas: hasSubjectThetas ? subjectThetas : null,
         profile: result.profile,
         itemsAdministered: result.itemsAdministered,
+        dynamicAssessment: {
+          retestedItems: supportedRetest.length,
+          bySubject: retestSummaries,
+        },
+        adaptiveProfileVersion,
       });
+    },
+  );
+
+  // ===================================================================
+  // GET /api/baseline/:learnerId/adaptive-profile
+  // ===================================================================
+  // Latest revision of the canonical multidimensional profile — the row
+  // the finalize step appends and the adaptive planner reads.
+  app.get(
+    "/api/baseline/:learnerId/adaptive-profile",
+    {
+      schema: {
+        tags: ["Adaptive Baseline"],
+        security: [{ bearerAuth: [] }],
+        params: {
+          type: "object",
+          required: ["learnerId"],
+          properties: { learnerId: { type: "string" } },
+        },
+      },
+      preHandler: authenticate,
+    },
+    async (req, reply) => {
+      const db = (app as any).db;
+      const user = (req as any).user;
+      const { learnerId } = req.params as { learnerId: string };
+
+      const learner = await loadLearner(db, learnerId);
+      if (!learner) return reply.status(404).send({ error: "Learner not found" });
+      if (!(await canAccessLearner(db, user, learner))) return reply.status(403).send({ error: "Access denied" });
+
+      const row = await readLatestAdaptiveProfile(db, {
+        learnerId: learner.id,
+        tenantId: learner.tenantId,
+      });
+      if (!row) return reply.status(404).send({ error: "No adaptive profile yet" });
+      return reply.send({ profile: row });
     },
   );
 }

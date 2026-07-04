@@ -164,6 +164,8 @@ export interface StepObservation {
   skillId: string;
   /** True only for an unaided correct answer ("support" = needed the answer shown). */
   correct: boolean;
+  /** True when the answer came from solve-together (supported attempt). */
+  supported?: boolean;
 }
 
 /**
@@ -218,7 +220,9 @@ export async function emitMasteryObservations(input: {
           skill_id: s.skillId,
           subject: input.subject,
           correct: s.correct,
-          source: "lesson_step",
+          // Supported attempts are marked so the model (and any future
+          // analysis) can distinguish "not known" from "known with help".
+          source: s.supported ? "lesson_step_supported" : "lesson_step",
           event_id: `${stamp}:step:${s.stepId}`,
         }),
       ),

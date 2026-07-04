@@ -23,14 +23,24 @@
 import {
   startRun,
   respondToItem,
+  respondToRetest,
   finalizeRun,
   serializeSession,
   hydrateSession,
+  summarizeRetestBySubject,
+  administeredCountsBySubject,
   type RunSession,
+  type RunPhase,
   type SerializedRunSession,
   type RespondRejection,
 } from "./adaptive-baseline-runner.js";
-import { estimateSubjectThetas, type ItemResponse, type BaselineResult } from "@aivo/adaptive-baseline";
+import {
+  estimateSubjectThetas,
+  type ItemResponse,
+  type BaselineResult,
+  type SupportedRetestRecord,
+  type SupportedRetestSummary,
+} from "@aivo/adaptive-baseline";
 import {
   type BankSnapshot,
   type BankSnapshotRef,
@@ -40,6 +50,7 @@ import {
   resolveItem,
   scoreResponse,
   snapshotRef,
+  supportForItem,
   toRenderSafeItem,
   verifySnapshot,
 } from "./baseline-bank.js";
@@ -64,11 +75,16 @@ export function hydrateServerSession(s: SerializedServerSession): ServerSession 
   return { run: hydrateSession(s.run), bankRef: s.bankRef, itemsAnswered: s.itemsAnswered ?? 0 };
 }
 
-function renderSafe(snapshot: BankSnapshot, id: string | null | undefined): RenderSafeItem | null {
+function renderSafe(
+  snapshot: BankSnapshot,
+  id: string | null | undefined,
+  opts: { withSupport?: boolean } = {},
+): RenderSafeItem | null {
   if (!id) return null;
   const item = resolveItem(snapshot, id);
   if (!item) return null;
   const safe = toRenderSafeItem(item);
+  if (opts.withSupport) safe.support = supportForItem(item);
   assertRenderSafe(safe); // defense in depth
   return safe;
 }
@@ -105,6 +121,12 @@ export interface SubmitServerInput {
   servedActivityId: string;
   /** Raw learner response (choice token / object). NEVER a correctness flag. */
   response: unknown;
+  /**
+   * Marker that this answers a supported-retest serving. Must MATCH the
+   * session's phase — a client cannot replay a retest answer into the θ
+   * estimate, nor sneak an independent answer once θ is frozen.
+   */
+  supported?: boolean;
   responseTimeMs?: number;
   affect?: ItemResponse["affect"];
   consumedModality?: ItemResponse["consumedModality"];
@@ -120,12 +142,20 @@ export type SubmitServerResult =
       correct: boolean;
       theta: number;
       itemsAnswered: number;
+      /** Dynamic-assessment phase AFTER this answer. */
+      phase: RunPhase;
     }
   | { ok: false; reason: RespondRejection };
 
 export function submitServerResponse(input: SubmitServerInput): SubmitServerResult {
   // Re-pin the bank; throws on drift/swap.
   verifySnapshot(input.snapshot, input.session.bankRef);
+
+  // Phase integrity: the client's marker must agree with the session.
+  const inRetest = input.session.run.phase === "supported_retest";
+  if (Boolean(input.supported) !== inRetest) {
+    return { ok: false, reason: "wrong_phase" };
+  }
 
   // Must answer the exact item last served (stale / unserved / forged).
   if (input.session.run.lastServedItemId !== input.servedActivityId) {
@@ -138,6 +168,33 @@ export function submitServerResponse(input: SubmitServerInput): SubmitServerResu
   // Server scores against the held key. The client cannot mark itself correct.
   const correct = scoreResponse(item, input.response);
 
+  if (inRetest) {
+    // Supported retest: record in the separate ledger with the support the
+    // server actually served. θ is NEVER updated here.
+    const outcome = respondToRetest({
+      session: input.session.run,
+      itemId: input.servedActivityId,
+      correctWithSupport: correct,
+      promptType: supportForItem(item).promptType,
+    });
+    if (!outcome.ok) return { ok: false, reason: outcome.reason };
+    return {
+      ok: true,
+      session: {
+        run: outcome.session,
+        bankRef: input.session.bankRef,
+        // itemsAnswered counts INDEPENDENT items only (θ evidence volume).
+        itemsAnswered: input.session.itemsAnswered,
+      },
+      item: renderSafe(input.snapshot, outcome.nextItemId, { withSupport: true }),
+      done: outcome.done,
+      correct,
+      theta: input.session.run.state.theta, // frozen
+      itemsAnswered: input.session.itemsAnswered,
+      phase: outcome.session.phase,
+    };
+  }
+
   const outcome = respondToItem({
     session: input.session.run,
     itemId: input.servedActivityId,
@@ -146,9 +203,11 @@ export function submitServerResponse(input: SubmitServerInput): SubmitServerResu
     responseTimeMs: input.responseTimeMs,
     affect: input.affect,
     consumedModality: input.consumedModality,
+    enableSupportedRetest: true,
   });
   if (!outcome.ok) return { ok: false, reason: outcome.reason };
 
+  const phase = outcome.session.phase;
   return {
     ok: true,
     session: {
@@ -156,17 +215,28 @@ export function submitServerResponse(input: SubmitServerInput): SubmitServerResu
       bankRef: input.session.bankRef,
       itemsAnswered: input.session.itemsAnswered + 1,
     },
-    item: renderSafe(input.snapshot, outcome.nextItem?.id ?? null),
-    done: outcome.stop.stop,
+    // When the independent run just ended into the retest pass, the next
+    // serving IS a retest item — decorate it with its support prompt.
+    item: renderSafe(input.snapshot, outcome.nextItem?.id ?? null, {
+      withSupport: phase === "supported_retest",
+    }),
+    done: phase === "done",
     correct,
     theta: outcome.theta,
     itemsAnswered: input.session.itemsAnswered + 1,
+    phase,
   };
 }
 
 export interface FinalizeServerResult {
   result: BaselineResult;
   subjectThetas: Record<string, number>;
+  /** Raw supported-retest ledger (θ-free). */
+  supportedRetest: SupportedRetestRecord[];
+  /** Per-canonical-subject dynamic-assessment summaries. */
+  retestSummaries: Record<string, SupportedRetestSummary>;
+  /** Independently-administered item counts per canonical subject. */
+  subjectItemCounts: Record<string, number>;
 }
 
 export function finalizeServerSession(input: {
@@ -178,5 +248,8 @@ export function finalizeServerSession(input: {
   return {
     result: finalizeRun(input.session.run, bank),
     subjectThetas: estimateSubjectThetas(input.session.run.state, bank),
+    supportedRetest: input.session.run.supportedRetest,
+    retestSummaries: summarizeRetestBySubject(input.session.run, bank),
+    subjectItemCounts: administeredCountsBySubject(input.session.run, bank),
   };
 }

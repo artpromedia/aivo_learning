@@ -1,0 +1,98 @@
+#!/usr/bin/env node
+/**
+ * Adaptive no-bypass release gate (Correction Initiative §21 Phase 8).
+ *
+ * The promise dies quietly when a lesson path stops consulting the adaptive
+ * planner — a refactor drops one call and every learner silently gets
+ * static, unleveled content again. This gate makes that a CI failure, not
+ * an archaeology finding.
+ *
+ * Checks are deliberately structural (source invariants), not behavioural —
+ * behaviour is covered by the golden-path suite; this catches the wiring
+ * being deleted.
+ */
+import { readFileSync, existsSync } from "node:fs";
+import path from "node:path";
+import process from "node:process";
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const failures = [];
+
+function mustContain(file, needles, why) {
+  const p = path.join(ROOT, file);
+  if (!existsSync(p)) {
+    failures.push(`${file}: MISSING FILE — ${why}`);
+    return;
+  }
+  const src = readFileSync(p, "utf8");
+  for (const needle of needles) {
+    if (!src.includes(needle)) {
+      failures.push(`${file}: missing \`${needle}\` — ${why}`);
+    }
+  }
+}
+
+// 1. The lesson-shell prepare path must run the adaptive planner and hand
+//    its scaffold rung to composition, and forward the access plan to
+//    generation. No lesson-mode path may bypass the planner.
+mustContain(
+  "services/learning-svc/src/routes/lesson-shell.ts",
+  ["planAdaptiveLesson(", "persistAdaptiveLessonPlan(", "scaffold: { level: scaffoldLevel }", "access_plan: adaptivePlan.accessPlan", "persistMasteryEvidence("],
+  "every lesson must flow through the adaptive planner, persist its plan, and record honest mastery evidence",
+);
+
+// 2. The planner must be assembled from the canonical resolvers — the
+//    three-concept separation is not optional.
+mustContain(
+  "services/learning-svc/src/services/adaptive-lesson-planner.ts",
+  ["resolveAccessLevel(", "resolveCurriculumTarget(", "adaptiveExplainabilityEvents", "classifyMasteryOutcome"],
+  "the planner is the assembly of curriculum target × access plan × mastery evidence with persisted explanations",
+);
+
+// 3. The curriculum target resolver must remain constructionally unable to
+//    lower the target from access evidence.
+mustContain(
+  "packages/pedagogy/src/adaptive/curriculum-target.ts",
+  ["authorizedModifiedTarget", "input.targetGrade ?? input.enrolledGrade"],
+  "only an authorized modification may move the target off the enrolled grade",
+);
+
+// 4. The generated-lesson pipeline must keep the two-axis instruction and
+//    forced skill codes (the LLM never picks the standard).
+mustContain(
+  "services/learning-svc/src/services/lesson-script-generator.ts",
+  ["validateGeneratedTemplate", "skillCode: cell.skillCode"],
+  "generated scripts are schema-validated and the standard is forced, never model-chosen",
+);
+mustContain(
+  "services/ai-svc/src/ai_svc/services/prompt_builder.py",
+  ["Aligned to {grade_target} grade objectives", "Delivered at {delivery_level} comprehension level"],
+  "the two-axis leveling instruction is the promise itself",
+);
+
+// 5. The executable definition of done must exist and pin the canonical
+//    scenario's key assertions.
+mustContain(
+  "services/learning-svc/tests/golden-path-adaptive.test.ts",
+  ['grade_target, "4"', 'delivery_level, "2"'],
+  "the canonical Grade-4-target / Grade-2-access scenario must stay executable",
+);
+
+// 6. The negative guarantees must stay tested.
+mustContain(
+  "packages/pedagogy/src/__tests__/adaptive-resolvers.test.ts",
+  ["no input by which access evidence can lower the target", "AAC response mode never reduces"],
+  "the never-lower and AAC-is-not-comprehension guarantees must stay pinned",
+);
+
+if (failures.length > 0) {
+  console.error("✗ adaptive no-bypass gate FAILED:\n");
+  for (const f of failures) console.error("  - " + f);
+  console.error(
+    "\nA lesson path appears to have been disconnected from the adaptive planner " +
+      "(or a guarantee test was removed). This gate protects the core product " +
+      "promise — fix the wiring, do not delete the check.",
+  );
+  process.exit(1);
+}
+console.log("✓ adaptive no-bypass gate passed (planner wiring, resolver guarantees, canonical scenario intact)");
