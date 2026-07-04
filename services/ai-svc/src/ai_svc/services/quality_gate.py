@@ -373,8 +373,14 @@ def _gate_readability(content: str, delivery_level: str) -> dict:
     and domain vocabulary the lesson legitimately needs).
     """
     target_grade = readability_grade(delivery_level)
-    # SIXTH_PLUS means "6th or above" — allow middle-school prose.
-    allowed = 8.5 if target_grade >= 7 else (target_grade - 1) + 1.5
+    # Canonical band digits 6..12 keep their REAL grade (a grade-11 delivery
+    # level must not fail legitimate grade-11 prose); the legacy SIXTH_PLUS
+    # word-key keeps its middle-school ceiling.
+    key = (delivery_level or "").strip().upper()
+    if key.isdigit() and int(key) >= 6:
+        allowed = min(int(key), 12) + 1.5
+    else:
+        allowed = 8.5 if target_grade >= 7 else (target_grade - 1) + 1.5
 
     prose = _prose_of(content)
     fk = flesch_kincaid_grade(prose)

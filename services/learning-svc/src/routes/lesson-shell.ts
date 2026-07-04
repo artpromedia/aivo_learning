@@ -1045,9 +1045,30 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         };
       });
       const sessionSkills = new Set(perSkill.keys());
-      const snapshots = Object.entries(savedMastery)
+      // Snapshot peers from durable session evidence: the best masteryAfter
+      // each PREVIOUSLY-taught skill reached (same source the sequencer
+      // trusts). Three sessions on three skills → the third completion
+      // carries 1 movement + 2 snapshots = the 3 distinct skills the upward
+      // rule requires.
+      const pastSessions = await db
+        .select({ masteryAfter: lessonSessions.masteryAfter })
+        .from(lessonSessions)
+        .where(and(
+          eq(lessonSessions.learnerId, row.learnerId),
+          eq(lessonSessions.tutorSku, row.tutorSku),
+          eq(lessonSessions.status, "COMPLETED"),
+        ))
+        .orderBy(desc(lessonSessions.completedAt))
+        .limit(25);
+      const bestBySkill = new Map<string, number>();
+      for (const p of pastSessions as Array<{ masteryAfter: unknown }>) {
+        for (const [skill, score] of Object.entries((p.masteryAfter ?? {}) as Record<string, number>)) {
+          if (typeof score === "number") bestBySkill.set(skill, Math.max(bestBySkill.get(skill) ?? 0, score));
+        }
+      }
+      const snapshots = [...bestBySkill.entries()]
         .filter(([skill, score]) => !sessionSkills.has(skill) && score / 100 >= 0.65)
-        .map(([skillId, score]) => ({ skillId, score: score / 100 }));
+        .map(([skillId, score]) => ({ skillId, score: Math.min(1, score / 100) }));
 
       const alignmentNow = (learnerRow?.curriculumAlignment ?? {}) as Record<string, unknown>;
       const [profileNow] = await db

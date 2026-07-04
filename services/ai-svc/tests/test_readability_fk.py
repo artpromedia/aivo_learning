@@ -68,6 +68,16 @@ class TestReadabilityGate:
         assert gate["passed"] is True
         assert gate["details"].get("note") == "too little prose to score"
 
+    def test_high_school_delivery_levels_get_real_grade_ceilings(self):
+        # Grade-11 delivery must allow grade-11 prose (old flat cap was 8.5).
+        gate11 = _gate_readability(COMPLEX, "11")
+        assert gate11["details"]["max_allowed_grade"] == 12.5
+        gate6 = _gate_readability(COMPLEX, "6")
+        assert gate6["details"]["max_allowed_grade"] == 7.5
+        # Legacy word-key keeps its middle-school ceiling.
+        legacy = _gate_readability(COMPLEX, "SIXTH_PLUS")
+        assert legacy["details"]["max_allowed_grade"] == 8.5
+
 
 @pytest.fixture
 def retry_client(monkeypatch):
