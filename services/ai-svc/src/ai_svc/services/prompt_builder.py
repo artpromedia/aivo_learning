@@ -490,6 +490,9 @@ def build_content_generation_prompt(
     brain_context: dict,
     content_type: str = "LESSON",
     locale: str | None = None,
+    attempts_on_current_topic: int = 0,
+    mastery_trend: str = "stable",
+    current_mastery: float | None = None,
 ) -> tuple[str, str]:
     adaptation = FUNCTIONING_LEVEL_ADAPTATIONS.get(functioning_level, FUNCTIONING_LEVEL_ADAPTATIONS["STANDARD"])
     normalized_locale = _normalize_locale(locale)
@@ -509,6 +512,15 @@ Never reference real children or specific personal situations."""
     sensory_profile = brain_context.get("sensory_profile", {})
     if sensory_profile:
         system_prompt += f"\n\n## Sensory Profile Adjustments\n{_build_sensory_instructions(sensory_profile)}"
+
+    # Adaptive scaffolding from live mastery signals (same block the tutor
+    # system prompt uses): repeated attempts, declining trend, or stable-low
+    # mastery reshape how the content is written, not just what it covers.
+    scaffolding = _build_scaffolding_instructions(
+        attempts_on_current_topic, mastery_trend, current_mastery
+    )
+    if scaffolding:
+        system_prompt += f"\n{scaffolding}"
 
     user_prompt_parts = [
         f"Generate a {content_type.lower()} for {subject} on the topic: {topic}",

@@ -252,6 +252,42 @@ class TestContentGenerationPrompt:
         )
         assert "text_to_speech" in user_p
 
+    def test_no_scaffolding_by_default(self):
+        sys_p, _ = build_content_generation_prompt(
+            subject="Math", topic="Fractions", grade_target="4",
+            delivery_level="2", functioning_level="STANDARD",
+            brain_context={}, content_type="LESSON",
+        )
+        assert "Scaffolding Mode" not in sys_p
+        assert "Mastery Trend" not in sys_p
+
+    def test_repeated_attempts_add_scaffolding_to_system_prompt(self):
+        sys_p, _ = build_content_generation_prompt(
+            subject="Math", topic="Fractions", grade_target="4",
+            delivery_level="2", functioning_level="STANDARD",
+            brain_context={}, content_type="LESSON",
+            attempts_on_current_topic=5,
+        )
+        assert "Scaffolding Mode (Heavy)" in sys_p
+
+    def test_declining_trend_adds_consolidation_guidance(self):
+        sys_p, _ = build_content_generation_prompt(
+            subject="Reading", topic="Main idea", grade_target="4",
+            delivery_level="2", functioning_level="STANDARD",
+            brain_context={}, content_type="LESSON",
+            mastery_trend="declining",
+        )
+        assert "Mastery Trend: Declining" in sys_p
+
+    def test_stable_low_mastery_switches_teaching_approach(self):
+        sys_p, _ = build_content_generation_prompt(
+            subject="Reading", topic="Main idea", grade_target="4",
+            delivery_level="2", functioning_level="STANDARD",
+            brain_context={}, content_type="LESSON",
+            mastery_trend="stable", current_mastery=0.2,
+        )
+        assert "Stable at Low Level" in sys_p
+
 
 # ---------------------------------------------------------------------------
 # Sensory instructions builder (unit)

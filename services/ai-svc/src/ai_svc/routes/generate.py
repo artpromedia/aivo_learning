@@ -46,6 +46,12 @@ class ContentRequest(BaseModel):
     content_type: str = "LESSON"
     brain_context: dict = {}
     max_tokens: int = 2000
+    # Live adaptive signals. learning-svc has always sent current_mastery /
+    # mastery_trend; until these were declared here pydantic silently dropped
+    # them, leaving the scaffolding prompt blocks unreachable on every route.
+    current_mastery: float | None = None
+    mastery_trend: str = "stable"
+    attempts_on_current_topic: int = 0
 
 
 class ContentResponse(BaseModel):
@@ -66,6 +72,11 @@ class TutorChatRequest(BaseModel):
     messages: list[dict] = []
     max_tokens: int = 1500
     locale: Optional[str] = None
+    # Live adaptive signals — same contract as ContentRequest; they drive the
+    # scaffolding/remediation blocks in build_tutor_system_prompt.
+    current_mastery: float | None = None
+    mastery_trend: str = "stable"
+    attempts_on_current_topic: int = 0
 
 
 class TutorChatResponse(BaseModel):
@@ -85,6 +96,9 @@ async def generate_content(req: ContentRequest):
         functioning_level=req.functioning_level,
         brain_context=req.brain_context,
         content_type=req.content_type,
+        attempts_on_current_topic=req.attempts_on_current_topic,
+        mastery_trend=req.mastery_trend,
+        current_mastery=req.current_mastery,
     )
 
     try:
@@ -164,6 +178,9 @@ async def tutor_chat(req: TutorChatRequest):
         tutor_sku=req.tutor_sku,
         brain_context=req.brain_context,
         functioning_level=req.functioning_level,
+        attempts_on_current_topic=req.attempts_on_current_topic,
+        mastery_trend=req.mastery_trend,
+        current_mastery=req.current_mastery,
         locale=req.locale,
     )
 
