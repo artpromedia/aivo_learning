@@ -712,3 +712,33 @@ class TestLanguageProfileDrivesDirective:
         )
         assert "Respond entirely in English" in prompt
 
+
+
+# ---------------------------------------------------------------------------
+# LESSON_SHELL script generation (Phase 2, G1)
+# ---------------------------------------------------------------------------
+class TestLessonShellPrompt:
+    def test_contract_pins_shape_and_leveling(self):
+        sys_p, user_p = build_content_generation_prompt(
+            subject="Mathematics", topic="Comparing fractions (skill 4.NF.2)",
+            grade_target="4", delivery_level="2", functioning_level="STANDARD",
+            brain_context={}, content_type="LESSON_SHELL",
+        )
+        # Two-axis leveling in the system prompt (the promise itself).
+        assert "Aligned to 4 grade objectives" in sys_p
+        assert "Delivered at 2 comprehension level" in sys_p
+        # The shell contract: shape, hard rules, tier tagging.
+        assert '"steps"' in user_p
+        assert '"welcome"' in user_p
+        assert '"difficultyTier": "challenge"' in user_p
+        assert "Simplify the LANGUAGE, never the concepts" in user_p
+        assert "PURE JSON" in user_p
+
+    def test_lesson_shell_still_carries_grade_lines(self):
+        _, user_p = build_content_generation_prompt(
+            subject="Mathematics", topic="Fractions", grade_target="4",
+            delivery_level="2", functioning_level="STANDARD",
+            brain_context={}, content_type="LESSON_SHELL",
+        )
+        assert "Grade target: 4" in user_p
+        assert "Delivery level: 2" in user_p

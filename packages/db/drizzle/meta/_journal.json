@@ -1030,6 +1030,13 @@
       "when": 1786151704000,
       "tag": "0148_lesson_shell",
       "breakpoints": true
+    },
+    {
+      "idx": 145,
+      "version": "7",
+      "when": 1786151705000,
+      "tag": "0149_generated_lesson_scripts",
+      "breakpoints": true
     }
   ]
 }

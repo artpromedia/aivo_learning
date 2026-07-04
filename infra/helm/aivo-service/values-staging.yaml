@@ -65,6 +65,12 @@ env:
   # canary shows stable placements. Only learning-svc reads this flag —
   # harmless for every other chart consumer.
   AIVO_MASTERY_MODEL_ENABLED: "true"
+  # Phase 2 canary: generated leveled lesson scripts — when a learner's
+  # delivery level differs from their enrolled grade, learning-svc serves an
+  # ai-svc-generated script (grade-target objectives, delivery-level
+  # language; quality-gated, schema-validated, cached per cell). Any failure
+  # falls back to the authored static template. Only learning-svc reads this.
+  AIVO_FEATURE_GENERATED_LESSONS: "true"
 
 # External secrets for staging
 externalSecrets:

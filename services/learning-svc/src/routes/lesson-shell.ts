@@ -81,6 +81,12 @@ import {
 import { emitMasterySignals, emitMasteryObservations, type MasteryMovement } from "../services/mastery-signal-emitter.js";
 import { writeMasteryToWebStore } from "../services/web-mastery-writer.js";
 import { canonicalSubjectKey } from "@aivo/scoring";
+import { resolveGradeTargets } from "../services/grade-target.js";
+import {
+  dbScriptStore,
+  generatedLessonsEnabled,
+  resolveLeveledTemplate,
+} from "../services/lesson-script-generator.js";
 import { getRealtimeBus, subjects as busSubjects } from "../realtime/bus.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
@@ -492,8 +498,44 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       if (!selection) {
         return state("empty_curriculum", { stateContext: { reason: "no_lesson_available", subject: identity.subject } });
       }
+
+      // Phase 2 (G1): when the learner's delivery level differs from their
+      // enrolled grade, swap the authored on-grade template for a generated
+      // script teaching the SAME skill at grade-target objectives with
+      // delivery-level language. Flag-gated, cached per cell, and any
+      // failure serves the authored template unchanged.
+      let template = selection.template;
+      if (mode === "lesson" && generatedLessonsEnabled()) {
+        const targets = resolveGradeTargets({
+          alignment,
+          learnerGradeLevel: learnerRow.gradeLevel ?? null,
+          subject: identity.subject,
+        });
+        if (targets.ok && targets.deliveryLevel !== targets.gradeTarget) {
+          const generated = await resolveLeveledTemplate(
+            dbScriptStore(db),
+            {
+              tutorSlug,
+              subject: identity.subject,
+              skillCode: selection.context.skillCode,
+              topic: selection.template.lesson.title,
+              gradeTarget: targets.gradeTarget,
+              deliveryLevel: targets.deliveryLevel,
+              functioningLevel: ((normalizeRow(brainRow) as any).functioning_level_profile?.level as string) ?? "STANDARD",
+              difficultyBand: adaptation.difficultyBand,
+              brainContext: { learner_id: learnerId, tenant_id: tenantId },
+              currentMastery: adaptation.masteryBySkill[selection.context.skillCode] != null
+                ? adaptation.masteryBySkill[selection.context.skillCode]! / 100
+                : undefined,
+            },
+            request.log,
+          );
+          if (generated) template = generated;
+        }
+      }
+
       composed = composeLesson({
-        template: selection.template,
+        template,
         adaptation,
         mode,
         learnerRationale: selection.context.learnerRationale,
