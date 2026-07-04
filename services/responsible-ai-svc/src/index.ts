@@ -12,7 +12,7 @@ export * from "./services/escalation-policy.js";
 // Responsible AI Console (Sprint 7).
 export * from "./registry/types.js";
 export { resolveEffectivePolicy } from "./registry/policy-resolution.js";
-export { runEvalHarness } from "./registry/eval-harness.js";
+export { runEvalHarness, fleschKincaidGrade, countSyllables } from "./registry/eval-harness.js";
 export { createSeededStore } from "./registry/store.js";
 export { createRaiGateway } from "./lib/rai-gateway.js";
 export type { RaiGateway, RaiGatewayOptions, RaiDecision } from "./lib/rai-gateway.js";

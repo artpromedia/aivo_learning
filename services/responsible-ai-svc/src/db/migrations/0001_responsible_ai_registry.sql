@@ -65,8 +65,9 @@ CREATE TABLE IF NOT EXISTS eval_runs (
   id           TEXT PRIMARY KEY,
   model_id     TEXT NOT NULL REFERENCES models (id) ON DELETE CASCADE,
   harness      TEXT NOT NULL CHECK (harness IN ('safety-suite','accuracy-suite','bias-suite','full-suite')),
-  status       TEXT NOT NULL CHECK (status IN ('queued','running','passed','failed')),
-  metrics      JSONB,           -- {safety,accuracy,bias,refusalRate,hallucination}
+  -- 'not_evaluated': run completed but no check was measurable (honest harness).
+  status       TEXT NOT NULL CHECK (status IN ('queued','running','passed','failed','not_evaluated')),
+  metrics      JSONB,           -- {safety,accuracy,bias,refusalRate,hallucination,readability,structural}; null value = not evaluated
   cases        JSONB NOT NULL DEFAULT '[]',
   started_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
   completed_at TIMESTAMPTZ,

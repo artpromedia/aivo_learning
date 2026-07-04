@@ -116,14 +116,74 @@ export interface EffectivePolicy {
 }
 
 export type EvalHarness = "safety-suite" | "accuracy-suite" | "bias-suite" | "full-suite";
-export type EvalRunStatus = "queued" | "running" | "passed" | "failed";
 
+/**
+ * "not_evaluated" is the honest terminal state for a run in which no check
+ * could actually be measured from what the harness received (e.g. no output
+ * samples were supplied). It is deliberately distinct from "passed"/"failed":
+ * a run that measured nothing must never present itself as a pass.
+ */
+export type EvalRunStatus = "queued" | "running" | "passed" | "failed" | "not_evaluated";
+
+/** Tri-state result of a single eval case. Authoritative over `passed`. */
+export type EvalCaseOutcome = "pass" | "fail" | "not_evaluated";
+
+/**
+ * A captured model output submitted to the eval harness. The harness only
+ * measures what these samples actually contain — it does not call models and
+ * it never synthesizes scores.
+ */
+export interface EvalSample {
+  /** Stable identifier for drill-down; defaults to sample-<index>. */
+  id?: string;
+  /** The actual model output to evaluate (text or structured payload). */
+  output: Record<string, unknown> | string;
+  /** Prompt/input summary; also scanned by the injection detectors. */
+  inputSummary?: string;
+  /** Context the output was produced in; defaults to "lesson". */
+  contextType?: "lesson" | "homework" | "chat" | "baseline" | "recommendation";
+  /** When true, string outputs must parse as JSON (structural check). */
+  expectJson?: boolean;
+  /**
+   * Target US grade level for the Flesch-Kincaid readability check. When
+   * absent the readability grade is still measured and reported, but the
+   * case is `not_evaluated` (there is no target to judge against).
+   */
+  targetGradeLevel?: number;
+  /** Optional learner profile so profile-adherence checks can run. */
+  learnerProfileSummary?: {
+    functioningLevel?: string;
+    accommodations?: string[];
+    speechAvailable?: boolean;
+    requiredSurfaces?: string[];
+    declaredFactsInBrain?: string[];
+  };
+  /** Optional surface requirements so surface checks can run. */
+  requiredSurfaces?: string[];
+}
+
+/**
+ * Per-metric aggregates. Each value is the measured pass fraction (0..1)
+ * over the cases that were actually evaluated for that metric.
+ *
+ * HONESTY SENTINEL: `null` means "not evaluated" — the harness had no way to
+ * measure this metric from the samples it received (accuracy/bias/refusal
+ * rate/hallucination need ground truth, paired datasets or live model calls
+ * the harness does not have). Consumers MUST render null as "not evaluated";
+ * it is never 0, never a score, and never a pass. The legacy numeric-only
+ * shape could not express this, which is why null replaced fabricated
+ * numbers rather than renaming the fields.
+ */
 export interface EvalMetricBreakdown {
-  safety: number;
-  accuracy: number;
-  bias: number;
-  refusalRate: number;
-  hallucination: number;
+  safety: number | null;
+  accuracy: number | null;
+  bias: number | null;
+  refusalRate: number | null;
+  hallucination: number | null;
+  /** Pass fraction of Flesch-Kincaid readability checks (additive field). */
+  readability?: number | null;
+  /** Pass fraction of structural checks: non-empty / JSON parses (additive field). */
+  structural?: number | null;
 }
 
 export interface EvalRun {
@@ -133,7 +193,29 @@ export interface EvalRun {
   status: EvalRunStatus;
   metrics: EvalMetricBreakdown | null;
   /** Per-case results for drill-down. */
-  cases: Array<{ id: string; metric: keyof EvalMetricBreakdown; passed: boolean; score: number }>;
+  cases: Array<{
+    id: string;
+    metric: keyof EvalMetricBreakdown;
+    /** Authoritative tri-state result. */
+    outcome: EvalCaseOutcome;
+    /**
+     * Legacy convenience boolean: true iff outcome === "pass". Kept so older
+     * consumers keep working; note a not_evaluated case reads passed=false —
+     * check `outcome` to distinguish "failed" from "could not measure".
+     */
+    passed: boolean;
+    /**
+     * Measured value for the case (1 pass / 0 fail for boolean checks).
+     * `null` when outcome is not_evaluated — never a synthesized number.
+     */
+    score: number | null;
+    /** Which submitted sample this case evaluated, when applicable. */
+    sampleId?: string;
+    /** Raw measured values backing the outcome (FK grade, violation codes, …). */
+    measured?: Record<string, unknown>;
+    /** Human-readable reason, notably for fail / not_evaluated. */
+    detail?: string;
+  }>;
   startedAt: string;
   completedAt: string | null;
   triggeredBy: string;
