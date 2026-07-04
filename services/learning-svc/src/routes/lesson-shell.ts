@@ -1170,6 +1170,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           stepId: o.stepId,
           skillId: o.skillCode || shellData.lesson.skillCode,
           correct: o.result === "correct",
+          supported: o.result === "support",
         })),
       }).catch(() => {});
 

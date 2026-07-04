@@ -158,4 +158,31 @@ describe("resolveAccessLevel — evidence-based presentation", () => {
     expect(plan.hintPolicy).toBe("on_request");
     expect(plan.examplesRequired).toBe(1);
   });
+
+  it("NEGATIVE: motor-access response modes (switch, eye_gaze) never lower the language band", () => {
+    for (const responseMode of ["switch", "eye_gaze", "partner_assisted"] as const) {
+      const { plan } = resolveAccessLevel({
+        subjectKey: "math",
+        targetGrade: "4",
+        deliveryLevel: "4",
+        accessProfile: { responseMode },
+      });
+      expect(plan.responseMode).toBe(responseMode);
+      expect(plan.languageComplexity).toBe("4"); // motor access ≠ cognitive estimate
+      expect(plan.readingDemand).toBe("4");
+    }
+  });
+
+  it("NEGATIVE: a diagnosis label is not an input — only evidence moves the plan", () => {
+    // Neither resolver accepts a diagnosis/disability field; passing one as
+    // an extra property changes nothing (evidence-based by construction).
+    const withLabel = resolveAccessLevel({
+      subjectKey: "math",
+      targetGrade: "4",
+      deliveryLevel: "4",
+      ...( { diagnosis: "autism" } as object),
+    });
+    const without = resolveAccessLevel({ subjectKey: "math", targetGrade: "4", deliveryLevel: "4" });
+    expect(withLabel.plan).toEqual(without.plan);
+  });
 });

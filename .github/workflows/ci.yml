@@ -45,6 +45,9 @@ jobs:
       - name: Admin separation boundary
         run: pnpm admin:separation
 
+      - name: Adaptive no-bypass gate (core promise wiring)
+        run: pnpm adaptive:no-bypass
+
       - name: Test (vitest — unit, contract, e2e, route)
         run: pnpm turbo test
 
