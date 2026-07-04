@@ -1,0 +1,52 @@
+# =============================================================================
+# aivo-svc-urls — in-cluster service discovery (single source of truth)
+# =============================================================================
+# Every backend the web BFF (apps/web/src/lib/services/registry.ts) or a
+# sibling service can call, keyed by the env var the code actually reads.
+# URLs follow the platform convention from ci/components.json: the Helm
+# release name IS the k8s Service name, and every service listens on :3000.
+#
+# History: this ConfigMap used to exist only as a hand-created object in the
+# namespace. web-learner's Deployment carried no envFrom at all, so
+# LEARNING_SVC_URL / ASSESSMENT_SVC_URL were unset in every web pod, the BFF
+# returned SERVICE_UNCONFIGURED, and the learner UI silently fell back to its
+# in-process PGlite demo backend — no baseline placement, no generated
+# content, no mastery pipeline. Keep this file in lockstep with
+# ci/components.json when services are added or renamed.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aivo-svc-urls
+  labels:
+    app.kubernetes.io/part-of: aivo-platform
+data:
+  ADMIN_SVC_URL: "http://admin-svc:3000"
+  AI_SVC_URL: "http://ai-svc:3000"
+  ALERTS_PROXY_SVC_URL: "http://alerts-proxy-svc:3000"
+  ASSESSMENT_SVC_URL: "http://assessment-svc:3000"
+  AUDIT_SVC_URL: "http://audit-svc:3000"
+  BILLING_SVC_URL: "http://billing-svc:3000"
+  BRAIN_SVC_URL: "http://brain-svc:3000"
+  COMMS_SVC_URL: "http://comms-svc:3000"
+  CURRICULUM_SVC_URL: "http://curriculum-svc:3000"
+  DATA_GOVERNANCE_SVC_URL: "http://data-governance-svc:3000"
+  ENGAGEMENT_SVC_URL: "http://engagement-svc:3000"
+  FAMILY_SVC_URL: "http://family-svc:3000"
+  HOMEWORK_SVC_URL: "http://homework-svc:3000"
+  I18N_SVC_URL: "http://i18n-svc:3000"
+  IDENTITY_SVC_URL: "http://identity-svc:3000"
+  INTEGRATION_SVC_URL: "http://integration-svc:3000"
+  LEARNING_SVC_URL: "http://learning-svc:3000"
+  MASTERY_SVC_URL: "http://mastery-svc:3000"
+  MATH_RECOGNIZER_SVC_URL: "http://math-recognizer-svc:3000"
+  PROBLEM_SESSION_SVC_URL: "http://problem-session-svc:3000"
+  RECOMMENDATION_SVC_URL: "http://recommendation-svc:3000"
+  REPORTS_SVC_URL: "http://reports-svc:3000"
+  RESEARCH_SVC_URL: "http://research-svc:3000"
+  RESPONSIBLE_AI_SVC_URL: "http://responsible-ai-svc:3000"
+  SCIENCE_SOLVER_SVC_URL: "http://science-solver-svc:3000"
+  SPEECH_EVAL_SVC_URL: "http://speech-eval-svc:3000"
+  STATUS_PAGE_SVC_URL: "http://status-page-svc:3000"
+  SUBJECT_BRAIN_SVC_URL: "http://subject-brain-svc:3000"
+  TENANT_SVC_URL: "http://tenant-svc:3000"
+  TUTOR_SVC_URL: "http://tutor-svc:3000"

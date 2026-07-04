@@ -28,6 +28,26 @@ export function shouldSeedDemo(): boolean {
 let _db: Db | null = null;
 let _initPromise: Promise<Db> | null = null;
 
+/**
+ * A production learner platform must never silently run on the in-process
+ * demo database: learner data would live (and die) inside one pod's
+ * filesystem, and the whole adaptive pipeline (baseline placement, mastery
+ * write-back, recommendations) would run against throwaway state. PGlite in
+ * production is opt-in only, for the explicitly self-contained topology
+ * (AIVO_ALLOW_PGLITE=1 — single-tenant demo boxes, e2e-realinfra containers).
+ */
+export function assertPgliteAllowed(): void {
+  if (process.env.NODE_ENV !== "production") return;
+  const optIn = (process.env.AIVO_ALLOW_PGLITE ?? "").toLowerCase();
+  if (optIn === "1" || optIn === "true") return;
+  throw new Error(
+    "DATABASE_URL is not set in a production build. Refusing to fall back to the " +
+      "in-process PGlite database — learner data would be ephemeral and invisible to " +
+      "the platform services. Set DATABASE_URL (aivo-common-env), or set " +
+      "AIVO_ALLOW_PGLITE=1 to explicitly run the self-contained demo topology.",
+  );
+}
+
 async function connect(): Promise<Db> {
   const url = process.env.DATABASE_URL;
   if (url) {
@@ -39,6 +59,7 @@ async function connect(): Promise<Db> {
     await migrate(db as never, { migrationsFolder: migrationsDir() });
     return db;
   }
+  assertPgliteAllowed();
   const { PGlite } = await import("@electric-sql/pglite");
   const { drizzle } = await import("drizzle-orm/pglite");
   const { migrate } = await import("drizzle-orm/pglite/migrator");

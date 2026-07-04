@@ -34,6 +34,18 @@ spec:
           ports:
             - name: http
               containerPort: 3000
+          # Runtime config mirrors the Helm services (values-<env>.yaml):
+          # secrets (DATABASE_URL & co) from aivo-common-env, service
+          # discovery from aivo-svc-urls. Without these the learner web ran
+          # env-less — no Postgres, no LEARNING/ASSESSMENT_SVC_URL — and
+          # silently served its in-process PGlite demo backend in production.
+          # Both refs are required on purpose: an env-less learner pod must
+          # fail the rollout, not quietly demo.
+          envFrom:
+            - secretRef:
+                name: aivo-common-env
+            - configMapRef:
+                name: aivo-svc-urls
           readinessProbe:
             httpGet: { path: /api/health, port: http }
             initialDelaySeconds: 5
