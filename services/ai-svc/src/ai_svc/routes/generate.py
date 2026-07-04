@@ -4,7 +4,7 @@ import os
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from typing import Optional
-from ..services.llm_gateway import generate_completion
+from ..services.llm_gateway import generate_chat_completion, generate_completion
 from ..services.budget_caps import BudgetExceeded
 from ..services.prompt_builder import build_content_generation_prompt, build_tutor_system_prompt
 from ..audit import emit_ai_audit
@@ -184,13 +184,18 @@ async def tutor_chat(req: TutorChatRequest):
         locale=req.locale,
     )
 
+    # Full multi-turn history. Callers (tutor-svc) send the whole
+    # conversation; collapsing it to the last message made the tutor
+    # forget everything the learner had said one turn earlier.
     messages = [{"role": "system", "content": system_prompt}]
-    messages.extend(req.messages)
+    if req.messages:
+        messages.extend(req.messages)
+    else:
+        messages.append({"role": "user", "content": "Hello! What shall we learn today?"})
 
     try:
-        result = await generate_completion(
-            system_prompt=system_prompt,
-            user_prompt=req.messages[-1]["content"] if req.messages else "Hello! What shall we learn today?",
+        result, _model = await generate_chat_completion(
+            messages=messages,
             max_tokens=req.max_tokens,
             tenant_id=req.brain_context.get("tenant_id"),
         )

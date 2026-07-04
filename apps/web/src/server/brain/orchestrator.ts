@@ -59,6 +59,12 @@ export interface RunTurnInput {
   languageProfile?: LanguageProfile;
   // Cascade defaults, highest-first — e.g. [familyDefaultLanguage, tenantDefaultLanguage].
   languageDefaults?: (string | null | undefined)[];
+  // ── Chat context (lesson-shell ChatDrawer) ──
+  // The learner's own question, verbatim. When present the turn answers it
+  // instead of serving a generic encouragement line.
+  learnerMessage?: string;
+  // The prompt text of the step the learner is on, for grounding the answer.
+  stepPrompt?: string;
 }
 
 export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDecision> {
@@ -108,20 +114,29 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
   // mastery, this turn's signal) so the per-learner profile prefix stays cacheable. Both strings
   // double as the LoRA training input recorded at the end of the turn. The language directive rides
   // on the persona so the model answers in the learner's chosen language.
-  const personaSystem = `You are ${tutor.name}, a ${tutor.voiceStyle}, neuro-affirming ${tutor.subject} tutor for a child at functioning level ${level}. The subject brain recommends: ${subjectCtx.strategy}. One short, encouraging sentence. Never punitive.${buildLanguageDirective(locale)}`;
-  const situationPrompt = `Current ${input.goal.subject} mastery: ${(before * 100) | 0}%. Situation: ${step.rationale}. Encourage the learner to keep going.`;
+  const learnerMessage = input.learnerMessage?.trim().slice(0, 600) || null;
+  const personaSystem = learnerMessage
+    ? `You are ${tutor.name}, a ${tutor.voiceStyle}, neuro-affirming ${tutor.subject} tutor for a child at functioning level ${level}. The subject brain recommends: ${subjectCtx.strategy}. Answer the child's question simply and warmly in one or two short sentences. Never punitive.${buildLanguageDirective(locale)}`
+    : `You are ${tutor.name}, a ${tutor.voiceStyle}, neuro-affirming ${tutor.subject} tutor for a child at functioning level ${level}. The subject brain recommends: ${subjectCtx.strategy}. One short, encouraging sentence. Never punitive.${buildLanguageDirective(locale)}`;
+  const situationPrompt = learnerMessage
+    ? `Current ${input.goal.subject} mastery: ${(before * 100) | 0}%. Situation: ${step.rationale}.` +
+      (input.stepPrompt ? ` The learner is working on: "${input.stepPrompt.slice(0, 400)}".` : "") +
+      ` The learner just asked: "${learnerMessage}". Answer their question at their level, then encourage them to keep going.`
+    : `Current ${input.goal.subject} mastery: ${(before * 100) | 0}%. Situation: ${step.rationale}. Encourage the learner to keep going.`;
   const canned = cannedUtterance(locale, step.action, input.learnerName);
   let rung: TurnDecision["rung"] = "deterministic";
   let utterance = canned;
   let genModel = "deterministic";
   let genSource: "model" | "deterministic" = "deterministic";
-  if (!input.degraded && step.action === "say") {
+  // A real learner question always warrants a model attempt (guardrails +
+  // canned fallback still apply); otherwise only free-text `say` steps do.
+  if (!input.degraded && (step.action === "say" || learnerMessage)) {
     // Phase B routing: if this learner has a ready per-student adapter (and serving is configured),
     // it serves the turn; otherwise Phase A — Claude with the cached per-learner profile prefix.
     const adapter = await resolveAdapter(db, input.tenantId, input.learnerId).catch(() => null);
     if (adapter || hasModelAccess()) {
       const cachedContext = adapter ? undefined : (await getLearnerContext(db, input.tenantId, input.learnerId).catch(() => ({ cachedPrefix: "" }))).cachedPrefix;
-      const g = await generate({ system: personaSystem, prompt: situationPrompt, maxTokens: 80, fallback: canned, cachedContext, adapter: adapter ?? undefined, tenantId: input.tenantId, learnerId: input.learnerId });
+      const g = await generate({ system: personaSystem, prompt: situationPrompt, maxTokens: learnerMessage ? 160 : 80, fallback: canned, cachedContext, adapter: adapter ?? undefined, tenantId: input.tenantId, learnerId: input.learnerId });
       utterance = g.text;
       rung = g.grounded ? "deterministic" : "full";
       genModel = g.model;
