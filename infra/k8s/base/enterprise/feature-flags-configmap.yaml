@@ -31,3 +31,8 @@ data:
   AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS: "true"
   AIVO_FEATURE_ADVANCED_CONTENT_GENERATORS: "true"
   AIVO_FEATURE_SELF_REGULATION_HUB: "false"
+  # Adaptive-learning P0: the server-authoritative IRT baseline
+  # (assessment-svc /api/baseline/*) is the production onboarding baseline.
+  # The web routing keys on ASSESSMENT_SVC_URL (aivo-svc-urls); this flag
+  # records the platform decision and feeds any flag-gated consumers.
+  AIVO_FEATURE_ADAPTIVE_BASELINE_V2: "true"

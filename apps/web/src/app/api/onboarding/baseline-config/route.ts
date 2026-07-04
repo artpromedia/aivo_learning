@@ -18,5 +18,12 @@ export const dynamic = "force-dynamic";
  */
 export async function GET() {
   const adaptive = serviceBaseUrl("assessment") !== null;
-  return NextResponse.json({ status: "success", data: { adaptive } });
+  // The legacy 4-question quiz cannot measure ability (no subjects, no grade
+  // placement) — it is a demo/dev topology tool, not a production fallback.
+  // In a production build it is reachable only with the explicit
+  // self-contained-topology opt-in (same switch as the PGlite database).
+  const optIn = (process.env.AIVO_ALLOW_PGLITE ?? "").toLowerCase();
+  const allowLegacy =
+    process.env.NODE_ENV !== "production" || optIn === "1" || optIn === "true";
+  return NextResponse.json({ status: "success", data: { adaptive, allowLegacy } });
 }
