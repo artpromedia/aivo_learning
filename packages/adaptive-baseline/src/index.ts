@@ -615,6 +615,33 @@ export function finalize(state: BaselineState, bank: readonly BaselineItem[]): B
   };
 }
 
+/**
+ * Replay a session's administered responses through the SAME sequential
+ * 2-PL update the live run used (θ₀ = 0, K = 0.4), yielding the learner's
+ * θ *before* each answer. This is the calibration feed: item-difficulty
+ * calibration (`@aivo/item-bank` `calibrateDifficulties`) needs the ability
+ * estimate at serve time, and replaying the deterministic engine
+ * reconstructs it exactly from the persisted session — no extra columns.
+ */
+export function replayThetaTrajectory(
+  administered: readonly ItemResponse[],
+  bank: readonly BaselineItem[],
+  opts: { priorTheta?: number } = {},
+): Array<{ itemId: string; correct: boolean; thetaBefore: number }> {
+  const itemById = new Map(bank.map((it) => [it.id, it]));
+  let theta = opts.priorTheta ?? 0;
+  const out: Array<{ itemId: string; correct: boolean; thetaBefore: number }> = [];
+  for (const r of administered) {
+    const item = itemById.get(r.itemId);
+    if (!item) continue; // bank drifted since the session — skip, never guess
+    out.push({ itemId: r.itemId, correct: r.correct, thetaBefore: theta });
+    const a = item.discrimination ?? DEFAULT_DISCRIMINATION;
+    const p = 1 / (1 + Math.exp(-a * (theta - item.difficulty)));
+    theta = theta + K * a * ((r.correct ? 1 : 0) - p);
+  }
+  return out;
+}
+
 /** Minimum responses a subject needs before its own θ is trustworthy. */
 export const SUBJECT_THETA_MIN_ITEMS = 4;
 
