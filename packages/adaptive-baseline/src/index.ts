@@ -642,6 +642,101 @@ export function replayThetaTrajectory(
   return out;
 }
 
+// ---------------------------------------------------------------------------
+// Dynamic assessment — supported retest pass (teach-prompt-retest)
+// ---------------------------------------------------------------------------
+//
+// A static baseline only measures what a learner does ALONE. Dynamic
+// assessment adds a second signal: after the independent run stops, a small
+// set of items the learner MISSED is re-served with a support prompt (a
+// hint, a visual model, or a worked example). If the learner now succeeds,
+// the skill is not absent — it is within reach WITH support (Vygotsky's
+// zone of proximal development). That distinction is what separates
+// `currentIndependentLevel` from `currentSupportedLevel` downstream.
+//
+// Purity contract: nothing in this section ever touches θ. The independent
+// ability estimate stays uncontaminated by supported answers — the retest
+// responses are recorded in a SEPARATE ledger by the host.
+
+/** How the support was delivered on a retested item. */
+export type SupportPromptType = "hint" | "visual_model" | "worked_example";
+
+/** One supported-retest answer. Never fed into `recordResponse`. */
+export interface SupportedRetestRecord {
+  itemId: string;
+  /** Whether the learner answered correctly once support was given. */
+  correctWithSupport: boolean;
+  promptType: SupportPromptType;
+}
+
+/** Default cap on how many missed items are re-served with support. */
+export const SUPPORTED_RETEST_MAX = 4;
+
+/**
+ * Fraction of retested items that must succeed WITH support for the pass to
+ * count as a positive dynamic-assessment signal ("the prompt helped").
+ */
+export const SUPPORT_BOOST_THRESHOLD = 0.6;
+
+/**
+ * Pick up to `max` (default 4) teach-prompt-retest candidates: items the
+ * learner answered INCORRECTLY during the independent run, ordered nearest
+ * to the final θ first. Items near θ are the ZPD frontier — a miss two
+ * logits above θ is expected and uninformative, a miss AT θ is exactly the
+ * skill a support prompt might unlock. Ties break on bank order (stable /
+ * deterministic). Pure: does not mutate state.
+ */
+export function pickRetestItems(
+  state: BaselineState,
+  bank: readonly BaselineItem[],
+  max: number = SUPPORTED_RETEST_MAX,
+): BaselineItem[] {
+  if (max <= 0) return [];
+  const itemById = new Map(bank.map((it) => [it.id, it]));
+  const missed: BaselineItem[] = [];
+  const seen = new Set<string>();
+  for (const r of state.administered) {
+    if (r.correct || seen.has(r.itemId)) continue;
+    seen.add(r.itemId);
+    const item = itemById.get(r.itemId);
+    if (item) missed.push(item); // bank drifted → skip, never guess
+  }
+  const gap = (it: BaselineItem) => Math.abs(it.difficulty - state.theta);
+  const bankOrder = new Map(bank.map((it, i) => [it.id, i]));
+  missed.sort((a, b) => {
+    const d = gap(a) - gap(b);
+    if (d !== 0) return d;
+    return (bankOrder.get(a.id) ?? 0) - (bankOrder.get(b.id) ?? 0);
+  });
+  return missed.slice(0, max);
+}
+
+export interface SupportedRetestSummary {
+  /** Items re-served with support. */
+  attempted: number;
+  /** Items answered correctly WITH support. */
+  helped: number;
+  /**
+   * True when ≥ `SUPPORT_BOOST_THRESHOLD` (60%) of the retested items were
+   * answered correctly with support — the dynamic-assessment signal that
+   * the skill band is within reach when scaffolded.
+   */
+  supportBoost: boolean;
+}
+
+/** Summarize a supported-retest pass. Empty input ⇒ no boost. */
+export function summarizeSupportedRetest(
+  retests: readonly SupportedRetestRecord[],
+): SupportedRetestSummary {
+  const attempted = retests.length;
+  const helped = retests.reduce((n, r) => n + (r.correctWithSupport ? 1 : 0), 0);
+  return {
+    attempted,
+    helped,
+    supportBoost: attempted > 0 && helped / attempted >= SUPPORT_BOOST_THRESHOLD,
+  };
+}
+
 /** Minimum responses a subject needs before its own θ is trustworthy. */
 export const SUBJECT_THETA_MIN_ITEMS = 4;
 

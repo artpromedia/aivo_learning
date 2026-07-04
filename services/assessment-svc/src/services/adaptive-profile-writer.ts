@@ -1,0 +1,255 @@
+/**
+ * Adaptive-profile writer (Correction Initiative §2/§4) — turns a finalized
+ * baseline run into a VERSIONED row in `learner_adaptive_profiles`, the
+ * canonical multidimensional profile every downstream planner reads.
+ *
+ * Three-concept separation, enforced at composition time:
+ *
+ *   targetGrade                — ALWAYS the enrolled band. A low θ changes
+ *                                where instruction STARTS, never where it
+ *                                AIMS. Nothing in this file can lower it.
+ *   currentIndependentLevel    — the θ→band placement from the INDEPENDENT
+ *                                run (supported answers never touched θ).
+ *   currentSupportedLevel      — one band above independent when the
+ *                                teach-prompt-retest pass showed the support
+ *                                prompt unlocked the missed items
+ *                                (supportBoost), clamped to the target band.
+ *
+ * The writer is append-only: every revision inserts profileVersion + 1 and
+ * the previous row keeps its evidence forever. It records ONLY what the
+ * baseline can honestly measure — response-mode needs, AAC, sensory
+ * accommodations are adult-sourced facts that arrive via brain_states, so
+ * they default here to the least-assuming values and are never inferred
+ * from a placement score.
+ */
+import { and, desc, eq } from "drizzle-orm";
+import { learnerAdaptiveProfiles } from "@aivo/db";
+import {
+  canonicalSubjectKey,
+  deliveryLevelFromTheta,
+  gradeBandIndex,
+  normalizeGradeBand,
+  GRADE_BANDS,
+  type GradeBand,
+} from "@aivo/scoring";
+import {
+  SUBJECT_THETA_MIN_ITEMS,
+  type BaselineResult,
+  type SupportedRetestSummary,
+} from "@aivo/adaptive-baseline";
+
+export const PROFILE_WRITER_VERSION = "adaptive-profile-writer/1";
+
+/** DomainPlacement (@aivo/pedagogy shape — kept structural to avoid a dep). */
+export interface ComposedDomainPlacement {
+  targetGrade: string;
+  currentInstructionalLevel: string;
+  currentIndependentLevel: string;
+  currentSupportedLevel: string;
+  confidence: number;
+  evidenceSources: string[];
+  lastUpdatedAt: string;
+}
+
+export interface ComposeProfileInput {
+  learnerId: string;
+  tenantId: string;
+  /** Raw enrolled grade as stored on the learner row (normalized inside). */
+  enrolledGradeRaw: string | null;
+  result: BaselineResult;
+  subjectThetas: Record<string, number>;
+  retestSummaries: Record<string, SupportedRetestSummary>;
+  subjectItemCounts: Record<string, number>;
+  /** Independent-run reading-difficulty flag carried on the session state. */
+  readingDifficulty: boolean;
+  /** ISO timestamp for this revision (injected for determinism in tests). */
+  now: string;
+}
+
+export interface ComposedProfileRow {
+  tenantId: string;
+  learnerId: string;
+  enrolledGrade: string;
+  targetCurriculumGrade: string;
+  academicPlacements: Record<string, ComposedDomainPlacement>;
+  accessProfile: Record<string, unknown>;
+  cognitiveProfile: Record<string, unknown>;
+  accommodations: unknown[];
+  prerequisiteGaps: unknown[];
+  evidenceProvenance: Array<{ source: string; detail: string; at: string }>;
+  revisionReason: string;
+}
+
+/**
+ * Evidence-volume → confidence. `SUBJECT_THETA_MIN_ITEMS` (4) independent
+ * items is the floor for a trustworthy subject θ, so confidence ramps
+ * linearly from 0.25 there to 1.0 at twice that volume.
+ */
+export function placementConfidence(itemCount: number): number {
+  if (itemCount < SUBJECT_THETA_MIN_ITEMS) return 0.25;
+  const span = SUBJECT_THETA_MIN_ITEMS; // 4 → 8 items maps 0.25 → 1.0
+  const t = Math.min(1, (itemCount - SUBJECT_THETA_MIN_ITEMS) / span);
+  return Math.round((0.25 + t * 0.75) * 100) / 100;
+}
+
+/** One band above `band`, clamped to `ceiling` (the target band). */
+function bandAbove(band: GradeBand, ceiling: GradeBand): GradeBand {
+  const idx = Math.min(gradeBandIndex(ceiling), gradeBandIndex(band) + 1);
+  return GRADE_BANDS[idx] as GradeBand;
+}
+
+/** Compose one subject's DomainPlacement. Exported for direct testing. */
+export function composeDomainPlacement(input: {
+  theta: number;
+  enrolledBand: GradeBand;
+  retest: SupportedRetestSummary | undefined;
+  itemCount: number;
+  now: string;
+}): ComposedDomainPlacement {
+  const independent = deliveryLevelFromTheta(input.theta, input.enrolledBand);
+  const boost = input.retest?.supportBoost === true;
+  // Dynamic-assessment reading: the support prompt unlocking the ZPD-frontier
+  // misses means the NEXT band up is reachable with scaffolds in place.
+  const supported = boost ? bandAbove(independent, input.enrolledBand) : independent;
+  const evidenceSources = ["baseline_adaptive"];
+  if (input.retest && input.retest.attempted > 0) evidenceSources.push("supported_retest");
+  return {
+    targetGrade: input.enrolledBand,
+    // Instruction happens at the frontier: with a demonstrated boost that is
+    // the supported band; without one it is the independent band.
+    currentInstructionalLevel: supported,
+    currentIndependentLevel: independent,
+    currentSupportedLevel: supported,
+    confidence: placementConfidence(input.itemCount),
+    evidenceSources,
+    lastUpdatedAt: input.now,
+  };
+}
+
+/**
+ * Compose the full profile row. Pure — no DB, no clock. Returns null when
+ * the enrolled grade cannot be resolved to a band: an unanchored placement
+ * would have to invent a target grade, and the target is the one field this
+ * pipeline is never allowed to guess.
+ */
+export function composeAdaptiveProfileRow(input: ComposeProfileInput): ComposedProfileRow | null {
+  const enrolledBand = normalizeGradeBand(input.enrolledGradeRaw);
+  if (!enrolledBand) return null;
+
+  const academicPlacements: Record<string, ComposedDomainPlacement> = {};
+  for (const [rawKey, theta] of Object.entries(input.subjectThetas)) {
+    const key = canonicalSubjectKey(rawKey) ?? rawKey;
+    academicPlacements[key] = composeDomainPlacement({
+      theta,
+      enrolledBand,
+      retest: input.retestSummaries[key],
+      itemCount: input.subjectItemCounts[key] ?? 0,
+      now: input.now,
+    });
+  }
+
+  const profile = input.result.profile;
+  const globalIndependent = deliveryLevelFromTheta(input.result.finalTheta, enrolledBand);
+  const readingPlacement = academicPlacements["reading"];
+  const topModality = profile.modalityFit[0]?.modality ?? null;
+
+  // Baseline-derived access facts ONLY. Response-mode/AAC/sensory needs are
+  // adult-sourced (IEP, therapist, parent) and arrive via brain_states —
+  // asserting them from a placement score would be diagnosis-by-θ.
+  const accessProfile = {
+    readingAccessLevel: readingPlacement?.currentIndependentLevel ?? globalIndependent,
+    languageComplexityLevel: globalIndependent,
+    visualSupportLevel: topModality === "visual" ? "moderate" : "light",
+    audioSupportRequired: input.readingDifficulty,
+    responseMode: "touch",
+    choiceCountMax: profile.frustrationTolerance === "low" ? 3 : 4,
+    instructionChunkSize: profile.attentionRunLength < 5 ? "short" : "medium",
+    processingTimeMultiplier:
+      profile.processingSpeedMs > 20_000 ? 1.5 : profile.processingSpeedMs > 12_000 ? 1.25 : 1,
+    requiresReadAloud: input.readingDifficulty,
+    requiresVisualSchedule: false,
+    requiresSensoryBreaks: false,
+    requiresAAC: false,
+    reducedMotion: false,
+  };
+
+  const cognitiveProfile = {
+    // ~1 sustained item ≈ 1 minute of attention; clamped to a sane band.
+    attentionEnduranceMinutes: Math.max(5, Math.min(30, profile.attentionRunLength)),
+    workingMemorySupport: "none",
+    taskInitiationSupport: "none",
+    cognitiveFlexibilitySupport: "none",
+    frustrationTriggers: [],
+    calmingStrategies: [],
+    motivationThemes: [],
+    specialInterests: [],
+  };
+
+  const retestAttempts = Object.values(input.retestSummaries).reduce(
+    (n, s) => n + s.attempted,
+    0,
+  );
+  const evidenceProvenance: ComposedProfileRow["evidenceProvenance"] = [
+    {
+      source: "baseline",
+      detail: `adaptive baseline: ${input.result.itemsAdministered} independent items, θ=${input.result.finalTheta.toFixed(2)} (${PROFILE_WRITER_VERSION})`,
+      at: input.now,
+    },
+  ];
+  if (retestAttempts > 0) {
+    evidenceProvenance.push({
+      source: "baseline",
+      detail: `dynamic assessment: ${retestAttempts} supported-retest items (θ untouched)`,
+      at: input.now,
+    });
+  }
+
+  return {
+    tenantId: input.tenantId,
+    learnerId: input.learnerId,
+    enrolledGrade: enrolledBand,
+    targetCurriculumGrade: enrolledBand,
+    academicPlacements,
+    accessProfile,
+    cognitiveProfile,
+    accommodations: [],
+    prerequisiteGaps: [],
+    evidenceProvenance,
+    revisionReason: "baseline",
+  };
+}
+
+/**
+ * Append the next profile revision (profileVersion = latest + 1). Append-only
+ * by construction — nothing here updates or deletes a previous version.
+ */
+export async function writeAdaptiveProfile(db: any, row: ComposedProfileRow): Promise<{ id: string; profileVersion: number }> {
+  const [latest] = await db
+    .select({ profileVersion: learnerAdaptiveProfiles.profileVersion })
+    .from(learnerAdaptiveProfiles)
+    .where(eq(learnerAdaptiveProfiles.learnerId, row.learnerId))
+    .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+    .limit(1);
+  const profileVersion = (latest?.profileVersion ?? 0) + 1;
+  const [inserted] = await db
+    .insert(learnerAdaptiveProfiles)
+    .values({ ...row, profileVersion })
+    .returning({ id: learnerAdaptiveProfiles.id, profileVersion: learnerAdaptiveProfiles.profileVersion });
+  return inserted;
+}
+
+/** Latest profile revision for a learner (tenant-scoped), or null. */
+export async function readLatestAdaptiveProfile(db: any, args: { learnerId: string; tenantId: string }) {
+  const [row] = await db
+    .select()
+    .from(learnerAdaptiveProfiles)
+    .where(
+      and(
+        eq(learnerAdaptiveProfiles.learnerId, args.learnerId),
+        eq(learnerAdaptiveProfiles.tenantId, args.tenantId),
+      ),
+    )
+    .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+    .limit(1);
+  return row ?? null;
+}

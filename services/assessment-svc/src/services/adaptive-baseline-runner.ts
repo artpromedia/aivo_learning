@@ -21,8 +21,10 @@
 import {
   initBaseline,
   pickNextItem,
+  pickRetestItems,
   recordResponse,
   shouldStop,
+  summarizeSupportedRetest,
   finalize,
   coreSubjectsCovered,
   SUBJECT_THETA_MIN_ITEMS,
@@ -30,6 +32,9 @@ import {
   type BaselineState,
   type ItemResponse,
   type SubjectBalanceOptions,
+  type SupportedRetestRecord,
+  type SupportedRetestSummary,
+  type SupportPromptType,
 } from "@aivo/adaptive-baseline";
 import { canonicalSubjectKey, DELIVERY_THETA_BOUNDARIES } from "@aivo/scoring";
 
@@ -56,10 +61,26 @@ export function subjectBalanceForBank(bank: readonly BaselineItem[]): SubjectBal
 export type StopDecision = ReturnType<typeof shouldStop>;
 export type BaselineResult = ReturnType<typeof finalize>;
 
+/**
+ * Run lifecycle (dynamic assessment):
+ *   "independent"      — the classic adaptive run; every answer updates θ.
+ *   "supported_retest" — after `shouldStop` fires, up to `SUPPORTED_RETEST_MAX`
+ *                        missed items nearest θ are re-served WITH a support
+ *                        prompt. Answers land in `supportedRetest`, never in θ.
+ *   "done"             — nothing left to serve; finalize may run.
+ */
+export type RunPhase = "independent" | "supported_retest" | "done";
+
 /** Session = engine state + the id of the item we last handed the client. */
 export interface RunSession {
   state: BaselineState;
   lastServedItemId: string | null;
+  /** Dynamic-assessment phase. Legacy rows hydrate as "independent". */
+  phase: RunPhase;
+  /** Item ids still pending in the supported-retest pass (head = current). */
+  retestQueue: string[];
+  /** Supported answers — a SEPARATE ledger; θ never sees these. */
+  supportedRetest: SupportedRetestRecord[];
 }
 
 /** jsonb-friendly shape persisted in `adaptive_baseline_sessions.state`. */
@@ -71,6 +92,10 @@ export interface SerializedRunSession {
   readingDifficulty: boolean;
   /** Optional so legacy rows (pre-integrity) hydrate cleanly. */
   lastServedItemId?: string | null;
+  /** Optional so legacy rows (pre-dynamic-assessment) hydrate cleanly. */
+  phase?: RunPhase;
+  retestQueue?: string[];
+  supportedRetest?: SupportedRetestRecord[];
 }
 
 export function serializeSession(s: RunSession): SerializedRunSession {
@@ -81,6 +106,9 @@ export function serializeSession(s: RunSession): SerializedRunSession {
     coveredSkills: [...s.state.coveredSkills],
     readingDifficulty: s.state.readingDifficulty,
     lastServedItemId: s.lastServedItemId,
+    phase: s.phase,
+    retestQueue: s.retestQueue,
+    supportedRetest: s.supportedRetest,
   };
 }
 
@@ -94,6 +122,9 @@ export function hydrateSession(s: SerializedRunSession): RunSession {
       readingDifficulty: !!s.readingDifficulty,
     },
     lastServedItemId: s.lastServedItemId ?? null,
+    phase: s.phase ?? "independent",
+    retestQueue: s.retestQueue ?? [],
+    supportedRetest: s.supportedRetest ?? [],
   };
 }
 
@@ -131,13 +162,24 @@ export function startRun(input: StartInput): StartResult {
   const stop = shouldStop(state, opts.stop);
   const nextItem = !stop.stop ? pickNextItem(state, input.bank, opts.pick) : null;
   return {
-    session: { state, lastServedItemId: nextItem?.id ?? null },
+    session: {
+      state,
+      lastServedItemId: nextItem?.id ?? null,
+      phase: nextItem ? "independent" : "done",
+      retestQueue: [],
+      supportedRetest: [],
+    },
     nextItem,
     stop,
   };
 }
 
-export type RespondRejection = "unexpected_item" | "unknown_item" | "duplicate_item";
+export type RespondRejection =
+  | "unexpected_item"
+  | "unknown_item"
+  | "duplicate_item"
+  /** The answer's phase marker does not match the session's phase. */
+  | "wrong_phase";
 
 export type RespondResult =
   | {
@@ -157,6 +199,13 @@ export interface RespondInput {
   responseTimeMs?: number;
   affect?: ItemResponse["affect"];
   consumedModality?: ItemResponse["consumedModality"];
+  /**
+   * Opt-in to the dynamic-assessment pass: when the stop rule fires and the
+   * learner missed items near θ, the session enters "supported_retest"
+   * instead of finishing. Off by default so legacy callers (the client-bank
+   * routes in learner-profile.ts) keep their exact stop-means-done contract.
+   */
+  enableSupportedRetest?: boolean;
 }
 
 /**
@@ -165,6 +214,13 @@ export interface RespondInput {
  */
 export function respondToItem(input: RespondInput): RespondResult {
   const { session, itemId, bank } = input;
+
+  // An independent (θ-updating) answer is only valid in the independent
+  // phase — a client cannot smuggle a retest answer into the estimate.
+  // (`?? "independent"` tolerates hand-built / legacy sessions without a phase.)
+  if ((session.phase ?? "independent") !== "independent") {
+    return { ok: false, reason: "wrong_phase" };
+  }
 
   // Sequence integrity: must answer the item we last served. Skipped when
   // the session predates integrity tracking (lastServedItemId === null).
@@ -191,15 +247,147 @@ export function respondToItem(input: RespondInput): RespondResult {
   const state = recordResponse({ state: session.state, item, response });
   const opts = runOptions(state, bank);
   const stop = shouldStop(state, opts.stop);
-  const nextItem = !stop.stop ? pickNextItem(state, bank, opts.pick) : null;
 
+  if (!stop.stop) {
+    const nextItem = pickNextItem(state, bank, opts.pick);
+    return {
+      ok: true,
+      session: {
+        state,
+        lastServedItemId: nextItem?.id ?? null,
+        phase: "independent",
+        retestQueue: [],
+        supportedRetest: [],
+      },
+      nextItem,
+      stop,
+      theta: state.theta,
+    };
+  }
+
+  // Independent run is over. Dynamic-assessment pass: if the learner missed
+  // items near θ, re-serve them with support instead of finishing — the
+  // teach-prompt-retest signal that distinguishes "can't yet" from "can
+  // with support". θ is frozen from here on.
+  const retest = input.enableSupportedRetest ? pickRetestItems(state, bank) : [];
+  if (retest.length === 0) {
+    return {
+      ok: true,
+      session: { state, lastServedItemId: null, phase: "done", retestQueue: [], supportedRetest: [] },
+      nextItem: null,
+      stop,
+      theta: state.theta,
+    };
+  }
   return {
     ok: true,
-    session: { state, lastServedItemId: nextItem?.id ?? null },
-    nextItem,
+    session: {
+      state,
+      lastServedItemId: retest[0]!.id,
+      phase: "supported_retest",
+      retestQueue: retest.map((it) => it.id),
+      supportedRetest: [],
+    },
+    nextItem: retest[0]!,
     stop,
     theta: state.theta,
   };
+}
+
+export interface RetestRespondInput {
+  session: RunSession;
+  itemId: string;
+  /** Server-scored correctness of the SUPPORTED attempt. */
+  correctWithSupport: boolean;
+  /** The support the server actually served with the item. */
+  promptType: SupportPromptType;
+}
+
+export type RetestRespondResult =
+  | {
+      ok: true;
+      session: RunSession;
+      /** Next retest item id to serve (null when the pass is complete). */
+      nextItemId: string | null;
+      done: boolean;
+    }
+  | { ok: false; reason: RespondRejection };
+
+/**
+ * Record a supported-retest answer. NEVER touches θ / infoSum / the
+ * administered ledger — the independent estimate stays pure; the answer
+ * lands in the session's separate `supportedRetest` ledger.
+ */
+export function respondToRetest(input: RetestRespondInput): RetestRespondResult {
+  const { session, itemId } = input;
+  if (session.phase !== "supported_retest") return { ok: false, reason: "wrong_phase" };
+  if (itemId !== session.lastServedItemId) return { ok: false, reason: "unexpected_item" };
+  if (!session.retestQueue.includes(itemId)) return { ok: false, reason: "unknown_item" };
+  if (session.supportedRetest.some((r) => r.itemId === itemId)) {
+    return { ok: false, reason: "duplicate_item" };
+  }
+
+  const supportedRetest: SupportedRetestRecord[] = [
+    ...session.supportedRetest,
+    { itemId, correctWithSupport: input.correctWithSupport, promptType: input.promptType },
+  ];
+  const retestQueue = session.retestQueue.filter((id) => id !== itemId);
+  const nextItemId = retestQueue[0] ?? null;
+  return {
+    ok: true,
+    session: {
+      state: session.state, // untouched — supported answers never move θ
+      lastServedItemId: nextItemId,
+      phase: nextItemId ? "supported_retest" : "done",
+      retestQueue,
+      supportedRetest,
+    },
+    nextItemId,
+    done: nextItemId === null,
+  };
+}
+
+/**
+ * Supported-retest summaries grouped by CANONICAL subject key — the per-
+ * subject dynamic-assessment signal finalize turns into
+ * `currentSupportedLevel`. Items without a resolvable subject are skipped
+ * (they contribute to the overall θ only, mirroring `estimateSubjectThetas`).
+ */
+export function summarizeRetestBySubject(
+  session: RunSession,
+  bank: readonly BaselineItem[],
+): Record<string, SupportedRetestSummary> {
+  const itemById = new Map(bank.map((it) => [it.id, it]));
+  const grouped = new Map<string, SupportedRetestRecord[]>();
+  for (const rec of session.supportedRetest) {
+    const subject = itemById.get(rec.itemId)?.subjectId;
+    const key = canonicalSubjectKey(subject ?? null);
+    if (!key) continue;
+    const list = grouped.get(key) ?? [];
+    list.push(rec);
+    grouped.set(key, list);
+  }
+  const out: Record<string, SupportedRetestSummary> = {};
+  for (const [key, records] of grouped) out[key] = summarizeSupportedRetest(records);
+  return out;
+}
+
+/**
+ * Independently-administered item counts per CANONICAL subject key — the
+ * evidence volume behind each subject's placement confidence.
+ */
+export function administeredCountsBySubject(
+  session: RunSession,
+  bank: readonly BaselineItem[],
+): Record<string, number> {
+  const itemById = new Map(bank.map((it) => [it.id, it]));
+  const out: Record<string, number> = {};
+  for (const r of session.state.administered) {
+    const key = canonicalSubjectKey(itemById.get(r.itemId)?.subjectId ?? null);
+    if (!key) continue;
+    out[key] = (out[key] ?? 0) + 1;
+  }
+  return out;
 }
 
 /** Produce the final placement + learning profile. */
