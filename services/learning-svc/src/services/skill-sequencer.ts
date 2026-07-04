@@ -36,6 +36,13 @@ export interface NextSkillChoice {
   title: string;
   description?: string;
   gradeBand: string;
+  /** Prerequisite skill ids from the graph (for the bridge planner). */
+  prerequisites: string[];
+  /** Standards anchors (e.g. CCSS-Math 4.NF.A.1) for the curriculum target. */
+  frameworkRefs: Array<{ framework: string; code: string }>;
+  /** Graph the skill came from — unit/framework labelling. */
+  graphTitle: string;
+  graphFramework: string;
 }
 
 /** All seed graphs whose subject canonicalises to the given subject's key. */
@@ -75,15 +82,19 @@ export function pickNextSkill(input: PickNextSkillInput): NextSkillChoice | null
 
   // Prerequisite-consistent order across the subject's graphs, lowest band
   // first so the walk climbs from the delivery level toward the grade.
+  const graphOf = new Map<string, SkillGraph>();
   const ordered: Skill[] = graphs
     .map((g) => ({ g, min: Math.min(...g.skills.map((s) => bandIndexOf(s.gradeBand) ?? 99)) }))
     .sort((a, b) => a.min - b.min)
     .flatMap(({ g }) => {
+      let skills: Skill[];
       try {
-        return topologicalSort(g);
+        skills = topologicalSort(g);
       } catch {
-        return [...g.skills]; // a cyclic seed must not break lesson prep
+        skills = [...g.skills]; // a cyclic seed must not break lesson prep
       }
+      for (const s of skills) graphOf.set(s.id, g);
+      return skills;
     });
 
   const byId = new Map(ordered.map((s) => [s.id, s]));
@@ -125,10 +136,15 @@ export function pickNextSkill(input: PickNextSkillInput): NextSkillChoice | null
 
   const recent = input.recentSkillIds ?? new Set<string>();
   const pick = candidates.find((s) => !recent.has(s.id)) ?? candidates[0]!;
+  const graph = graphOf.get(pick.id);
   return {
     skillId: pick.id,
     title: pick.title,
     description: pick.description,
     gradeBand: pick.gradeBand,
+    prerequisites: [...(pick.prerequisites ?? [])],
+    frameworkRefs: (pick.frameworkRefs ?? []).map((r) => ({ framework: r.framework, code: r.code })),
+    graphTitle: graph?.title ?? input.subject,
+    graphFramework: graph?.framework ?? "AIVO",
   };
 }

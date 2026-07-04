@@ -1580,6 +1580,9 @@ importers:
       '@aivo/ops-alerts':
         specifier: workspace:*
         version: link:../../packages/ops-alerts
+      '@aivo/pedagogy':
+        specifier: workspace:*
+        version: link:../../packages/pedagogy
       '@aivo/scoring':
         specifier: workspace:*
         version: link:../../packages/scoring
