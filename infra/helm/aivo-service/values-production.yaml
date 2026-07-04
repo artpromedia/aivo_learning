@@ -13,6 +13,15 @@ image:
 imagePullSecrets:
   - name: ghcr-canary
 
+# Runtime config lives in the namespace (mirrors live release values): secrets
+# via aivo-common-env, service discovery via aivo-svc-urls. Without this a
+# from-values deploy ships env-less pods that crash-loop on DATABASE_URL="".
+envFrom:
+  - secretRef:
+      name: aivo-common-env
+  - configMapRef:
+      name: aivo-svc-urls
+
 replicaCount: 3
 
 # Production resources

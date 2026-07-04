@@ -16,6 +16,16 @@ image:
 imagePullSecrets:
   - name: ghcr-pull-secret
 
+# Runtime config lives in the namespace, not the chart: DATABASE_URL & co come
+# from the aivo-common-env secret, service URLs from aivo-svc-urls. Without
+# this the chart renders env-less pods that boot with DATABASE_URL unset and
+# crash-loop on their first query (createDb("")).
+envFrom:
+  - secretRef:
+      name: aivo-common-env
+  - configMapRef:
+      name: aivo-svc-urls
+
 replicaCount: 2
 
 # Staging resources (smaller than production)
