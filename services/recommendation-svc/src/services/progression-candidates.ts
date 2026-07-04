@@ -36,6 +36,16 @@ import type { ProfileRecommendation } from "./types.js";
 export const UPWARD_MIN_SKILLS = 3;
 export const UPWARD_MIN_SCORE = 0.65;
 export const UPWARD_MIN_CONFIDENCE = 0.6;
+/**
+ * Above-grade stretch (Phase 1, G4). The documented product decision is that
+ * stretch beyond the enrolled grade flows through THIS parent-approved loop,
+ * never through baseline placement — twice-exceptional learners (common in
+ * this population) otherwise hit a hard ceiling at their enrolled grade.
+ * The evidence bar is deliberately higher than the below-grade rule:
+ * sustained "stretching"-level mastery at ≥ STRETCH_MIN_SCORE, and at most
+ * ONE band above the enrolled grade.
+ */
+export const STRETCH_MIN_SCORE = 0.85;
 export const REBASELINE_MAX_AGE_DAYS = 90;
 export const REBASELINE_LEVEL_SHIFT_SKILLS = 5;
 export const REBASELINE_STALL_SIGNALS = 10;
@@ -136,7 +146,45 @@ export function buildUpwardDeliveryCandidates(
       : null;
     const deliveryBand = subjectBand ?? globalBand;
     if (!deliveryBand) continue;
-    if (gradeBandIndex(deliveryBand) >= gradeBandIndex(gradeBand)) continue;
+
+    const atOrAboveGrade = gradeBandIndex(deliveryBand) >= gradeBandIndex(gradeBand);
+    if (atOrAboveGrade) {
+      // ---- Above-grade stretch: exactly-at-grade only, one band, high bar.
+      if (gradeBandIndex(deliveryBand) !== gradeBandIndex(gradeBand)) continue;
+      if (gradeBandIndex(gradeBand) >= GRADE_BANDS.length - 1) continue; // already grade 12
+      const stretchSignals = subjectSignals.filter(
+        (s) =>
+          s.meta.levelAfter === "stretching" && (s.value as number) >= STRETCH_MIN_SCORE,
+      );
+      const stretchSkills = new Set(stretchSignals.map((s) => s.meta.skillId).filter(Boolean));
+      if (stretchSkills.size < UPWARD_MIN_SKILLS) continue;
+      const stretchEvidence = buildEvidenceFromSignals(stretchSignals);
+      if (!hasSufficientEvidence(stretchEvidence)) continue;
+      const stretchBand = GRADE_BANDS[gradeBandIndex(gradeBand) + 1] as GradeBand;
+      const subjectId = stretchSignals[0]?.meta.subjectId ?? groupKey;
+      out.push(
+        newRecommendation(input, {
+          type: "delivery_level_change",
+          title: "Offer stretch material — one grade ahead",
+          parentSummary:
+            `Your learner is consistently exceeding grade-level expectations on ` +
+            `${stretchSkills.size} skills in this subject. We recommend offering material one ` +
+            `grade ahead (grade ${stretchBand}) in this subject so they stay challenged. ` +
+            `Their enrolled grade does not change, and this is easy to reverse.`,
+          currentValue: deliveryBand,
+          proposedValue: {
+            subjectId,
+            ...(subjectKey ? { subjectKey } : {}),
+            from: deliveryBand,
+            to: stretchBand,
+          },
+          evidence: stretchEvidence,
+          affectsInstructionalAccess: true,
+        }),
+      );
+      continue;
+    }
+
     const nextBand = GRADE_BANDS[
       Math.min(gradeBandIndex(deliveryBand) + 1, gradeBandIndex(gradeBand))
     ] as GradeBand;
