@@ -304,38 +304,97 @@ def _gate_pii(content: str) -> dict:
     }
 
 
+def _syllables(word: str) -> int:
+    """Standard heuristic syllable count: vowel groups, minus silent-e."""
+    w = re.sub(r"[^a-z]", "", word.lower())
+    if not w:
+        return 0
+    groups = re.findall(r"[aeiouy]+", w)
+    count = len(groups)
+    if w.endswith("e") and not w.endswith("le") and count > 1:
+        count -= 1
+    return max(count, 1)
+
+
+def _prose_of(content: str) -> str:
+    """Extract human-facing prose from generated content.
+
+    Lesson generation returns JSON (titles, explanations, questions); scoring
+    the raw payload counts keys and braces as 'words'. When the content
+    parses as JSON, readability runs over the joined string VALUES only —
+    the text a child actually reads.
+    """
+    text = content.strip()
+    if text.startswith("{") or text.startswith("["):
+        try:
+            parsed = json.loads(text)
+        except (ValueError, TypeError):
+            return content
+        parts: list[str] = []
+
+        def walk(node) -> None:
+            if isinstance(node, str):
+                parts.append(node)
+            elif isinstance(node, dict):
+                for v in node.values():
+                    walk(v)
+            elif isinstance(node, list):
+                for v in node:
+                    walk(v)
+
+        walk(parsed)
+        if parts:
+            return " ".join(parts)
+    return content
+
+
+def flesch_kincaid_grade(text: str) -> float | None:
+    """Real Flesch-Kincaid grade: 0.39·(words/sentences) + 11.8·(syllables/words) − 15.59.
+
+    Returns None when there is too little prose to score (< 10 words) —
+    a two-word encouragement is not a readability signal.
+    """
+    words = [w for w in re.findall(r"[A-Za-z']+", text) if w]
+    if len(words) < 10:
+        return None
+    sentences = max(len([s for s in re.split(r"[.!?]+", text) if s.strip()]), 1)
+    syllables = sum(_syllables(w) for w in words)
+    grade = 0.39 * (len(words) / sentences) + 11.8 * (syllables / len(words)) - 15.59
+    return max(0.0, round(grade, 2))
+
+
 def _gate_readability(content: str, delivery_level: str) -> dict:
-    words = content.split()
-    word_count = len(words)
-    sentences = re.split(r"[.!?]+", content)
-    sentence_count = max(len([s for s in sentences if s.strip()]), 1)
+    """Flesch-Kincaid readability, enforced against the DELIVERY level.
 
-    avg_words_per_sentence = word_count / sentence_count
-    avg_word_length = sum(len(w) for w in words) / max(word_count, 1)
-
+    The promise is grade-level objectives *delivered at* the learner's
+    ability level — this gate is where "delivered at" becomes measurable.
+    target tier T maps to US grade T−1 (KINDERGARTEN=1 → grade 0); content
+    passes when FK ≤ target grade + 1.5 (the tolerance absorbs proper nouns
+    and domain vocabulary the lesson legitimately needs).
+    """
     target_grade = readability_grade(delivery_level)
+    # SIXTH_PLUS means "6th or above" — allow middle-school prose.
+    allowed = 8.5 if target_grade >= 7 else (target_grade - 1) + 1.5
 
-    if target_grade <= 2:
-        max_avg_words = 8
-        max_avg_word_length = 5
-    elif target_grade <= 4:
-        max_avg_words = 12
-        max_avg_word_length = 6
-    else:
-        max_avg_words = 18
-        max_avg_word_length = 7
+    prose = _prose_of(content)
+    fk = flesch_kincaid_grade(prose)
+    if fk is None:
+        return {
+            "gate": "readability",
+            "passed": True,
+            "score": 1.0,
+            "details": {"target_grade": target_grade, "note": "too little prose to score"},
+        }
 
-    word_score = min(1.0, max_avg_words / max(avg_words_per_sentence, 1))
-    length_score = min(1.0, max_avg_word_length / max(avg_word_length, 1))
-    score = (word_score + length_score) / 2
-
+    passed = fk <= allowed
+    score = 1.0 if passed else max(0.0, round(1.0 - (fk - allowed) / 4.0, 2))
     return {
         "gate": "readability",
-        "passed": score >= 0.5,
-        "score": round(score, 2),
+        "passed": passed,
+        "score": score,
         "details": {
-            "avg_words_per_sentence": round(avg_words_per_sentence, 1),
-            "avg_word_length": round(avg_word_length, 1),
+            "flesch_kincaid_grade": fk,
+            "max_allowed_grade": allowed,
             "target_grade": target_grade,
         },
     }

@@ -101,29 +101,61 @@ async def generate_content(req: ContentRequest):
         current_mastery=req.current_mastery,
     )
 
-    try:
-        result = await generate_completion(
-            system_prompt=system_prompt,
-            user_prompt=user_prompt,
-            max_tokens=req.max_tokens,
-            tenant_id=req.brain_context.get("tenant_id"),
-        )
-    except BudgetExceeded as e:
-        raise HTTPException(status_code=429, detail=str(e))
-    except Exception as e:
-        raise HTTPException(status_code=503, detail=f"LLM generation failed: {str(e)}")
+    # One corrective regeneration when (and only when) the readability gate
+    # fails: "delivered at {delivery_level} comprehension level" is the core
+    # promise, and the measured Flesch-Kincaid failure is fed back into the
+    # prompt so the retry is targeted, not a coin flip. Safety/PII failures
+    # never retry — those go to moderation, not to a second roll of the dice.
+    result = None
+    quality = None
+    for attempt in range(2):
+        try:
+            result = await generate_completion(
+                system_prompt=system_prompt,
+                user_prompt=user_prompt,
+                max_tokens=req.max_tokens,
+                tenant_id=req.brain_context.get("tenant_id"),
+            )
+        except BudgetExceeded as e:
+            raise HTTPException(status_code=429, detail=str(e))
+        except Exception as e:
+            raise HTTPException(status_code=503, detail=f"LLM generation failed: {str(e)}")
 
-    quality = run_quality_gate(
-        content=result["content"],
-        delivery_level=req.delivery_level,
-        functioning_level=req.functioning_level,
-        sensory_profile=req.brain_context.get("sensory_profile"),
-        accommodations=req.brain_context.get("active_accommodations"),
-        model_used=result.get("model"),
-        learner_id=req.brain_context.get("learner_id"),
-        tenant_id=req.brain_context.get("tenant_id"),
-        content_type="lesson_content",
-    )
+        quality = run_quality_gate(
+            content=result["content"],
+            delivery_level=req.delivery_level,
+            functioning_level=req.functioning_level,
+            sensory_profile=req.brain_context.get("sensory_profile"),
+            accommodations=req.brain_context.get("active_accommodations"),
+            model_used=result.get("model"),
+            learner_id=req.brain_context.get("learner_id"),
+            tenant_id=req.brain_context.get("tenant_id"),
+            content_type="lesson_content",
+        )
+        if quality["passed"] or attempt == 1:
+            break
+        gates = {g["gate"]: g for g in quality.get("gates", [])}
+        readability = gates.get("readability")
+        only_readability_failed = (
+            readability is not None
+            and not readability["passed"]
+            and all(g["passed"] for name, g in gates.items() if name != "readability")
+        )
+        if not only_readability_failed:
+            break
+        fk = readability["details"].get("flesch_kincaid_grade")
+        allowed = readability["details"].get("max_allowed_grade")
+        logger.info(
+            "generate: readability retry (fk=%s allowed=%s delivery_level=%s)",
+            fk, allowed, req.delivery_level,
+        )
+        system_prompt += (
+            f"\n\n## READABILITY CORRECTION (previous attempt rejected)\n"
+            f"Your previous draft measured Flesch-Kincaid grade {fk}, but this learner "
+            f"needs grade {allowed} or below. Rewrite with much shorter sentences "
+            f"(8-10 words), one idea per sentence, and everyday words. Keep the same "
+            f"learning objectives — simplify the LANGUAGE, never the concepts."
+        )
 
     # Sprint 10: responsible-AI evaluation in warn mode. Flag-gated; a
     # violation logs and is surfaced in the response but does not fail
