@@ -3,6 +3,25 @@ import { View, Text, Pressable, TextInput, Image, ScrollView, StyleSheet } from 
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
+import { apiUrl } from "@/lib/api/wire/base";
+
+/** POST a JSON auth request and adapt to { ok, message } — no fake success. */
+async function postAuth(path: string, body: unknown): Promise<{ ok: boolean; message: string | null }> {
+  try {
+    const res = await fetch(apiUrl(path), {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const json = (await res.json().catch(() => null)) as
+      | { status?: string; error?: { message?: string } }
+      | null;
+    if (res.ok && json?.status === "success") return { ok: true, message: null };
+    return { ok: false, message: json?.error?.message ?? null };
+  } catch {
+    return { ok: false, message: null };
+  }
+}
 
 const LOGO = require("@assets/aivo-logo-purple.png");
 
@@ -185,12 +204,35 @@ export function MfaVerify({ method, onVerify, onResend, onBack }: {
   );
 }
 
-/** Sign up — create an account, then continue into onboarding. */
-export function Signup({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
+/** Sign up — registers the account for real (identity-svc via /api/auth/register).
+ *  Registration sends a verification email and does NOT auto-sign-in (web parity:
+ *  SignupForm → /verify-email), so success here shows the check-your-email state. */
+export function Signup({ onDone, onBack }: { onDone: () => void; onBack: () => void }) {
   const [name, setName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [pw, setPw] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [sent, setSent] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
   const ready = name.trim().length > 1 && /.+@.+\..+/.test(email) && pw.length >= 8;
+
+  const submit = async () => {
+    if (!ready || busy) return;
+    setBusy(true);
+    setError(null);
+    const r = await postAuth("/api/auth/register", { name: name.trim(), email: email.trim(), password: pw, role: "PARENT" });
+    setBusy(false);
+    if (r.ok) setSent(true);
+    else setError(r.message ?? "We couldn't create your account. Please try again.");
+  };
+
+  if (sent) {
+    return (
+      <AuthCard title="Check your email" sub={`We sent a verification link to ${email.trim()}. Verify your email, then sign in here to set up your learner.`} onBack={onDone}>
+        <Cta label="Back to sign in" onPress={onDone} />
+      </AuthCard>
+    );
+  }
   return (
     <AuthCard title="Create your account" sub="One account for your whole family — you'll add your learner next." onBack={onBack}>
       <Text style={s.label}>Your name</Text>
@@ -199,30 +241,70 @@ export function Signup({ onNext, onBack }: { onNext: () => void; onBack: () => v
       <TextInput value={email} onChangeText={setEmail} placeholder="Enter your email address" placeholderTextColor={C.slateMutedLight} autoCapitalize="none" keyboardType="email-address" style={s.input} />
       <Text style={[s.label, { marginTop: 12 }]}>Password</Text>
       <TextInput value={pw} onChangeText={setPw} placeholder="At least 8 characters" placeholderTextColor={C.slateMutedLight} secureTextEntry style={s.input} />
-      <Cta label="Create account" onPress={onNext} disabled={!ready} />
+      {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite">{error}</Text> : null}
+      <Cta label={busy ? "Creating account…" : "Create account"} onPress={() => void submit()} disabled={!ready || busy} />
     </AuthCard>
   );
 }
 
-/** A4 · Forgot password — request a reset link by email. */
-export function ForgotPassword({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
+/** A4 · Forgot password — requests the reset email for real (identity-svc via
+ *  /api/auth/forgot-password). The response is deliberately generic (no account
+ *  enumeration), so success shows the same neutral "link sent" state web does. */
+export function ForgotPassword({ onBack }: { onBack: () => void }) {
   const [email, setEmail] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [sent, setSent] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+
+  const submit = async () => {
+    if (busy || !/.+@.+\..+/.test(email)) return;
+    setBusy(true);
+    setError(null);
+    const r = await postAuth("/api/auth/forgot-password", { email: email.trim() });
+    setBusy(false);
+    if (r.ok) setSent(true);
+    else setError(r.message ?? "We couldn't send the reset link. Please try again.");
+  };
+
+  if (sent) {
+    return (
+      <AuthCard title="Check your email" sub="If that email is registered, we've sent a link to set a new password. The link opens a secure reset page; once you've reset, come back here and sign in." onBack={onBack}>
+        <Cta label="Back to sign in" onPress={onBack} />
+      </AuthCard>
+    );
+  }
   return (
     <AuthCard title="Reset your password" sub="Enter your account email and we'll send a link to set a new password." onBack={onBack}>
       <Text style={s.label}>Email</Text>
       <TextInput value={email} onChangeText={setEmail} placeholder="Enter your email address" placeholderTextColor={C.slateMutedLight}
         autoCapitalize="none" keyboardType="email-address" style={s.input} />
-      <Cta label="Send reset link" onPress={onNext} disabled={!/.+@.+\..+/.test(email)} />
+      {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite">{error}</Text> : null}
+      <Cta label={busy ? "Sending…" : "Send reset link"} onPress={() => void submit()} disabled={busy || !/.+@.+\..+/.test(email)} />
     </AuthCard>
   );
 }
 
-/** A4 · Reset password — set a new password with confirmation. */
-export function ResetPassword({ onDone, onBack }: { onDone: () => void; onBack: () => void }) {
+/** A4 · Reset password — redeems a single-use reset token (from the emailed
+ *  deep link) against /api/auth/reset-password. identity-svc validates the
+ *  token, applies password policy, and revokes live sessions. */
+export function ResetPassword({ token, onDone, onBack }: { token: string; onDone: () => void; onBack: () => void }) {
   const [pw, setPw] = React.useState("");
   const [confirm, setConfirm] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
   const strong = pw.length >= 8;
   const match = pw.length > 0 && pw === confirm;
+
+  const submit = async () => {
+    if (busy || !(strong && match)) return;
+    setBusy(true);
+    setError(null);
+    const r = await postAuth("/api/auth/reset-password", { token, newPassword: pw });
+    setBusy(false);
+    if (r.ok) onDone();
+    else setError(r.message ?? "That reset link is invalid or expired. Request a new one and try again.");
+  };
+
   return (
     <AuthCard title="Choose a new password" sub="Make it at least 8 characters. You'll use this to sign in." onBack={onBack} backLabel="Cancel">
       <Text style={s.label}>New password</Text>
@@ -231,7 +313,8 @@ export function ResetPassword({ onDone, onBack }: { onDone: () => void; onBack: 
       <Text style={s.label}>Confirm password</Text>
       <TextInput value={confirm} onChangeText={setConfirm} placeholder="••••••••" placeholderTextColor={C.slateMutedLight} secureTextEntry style={s.input} />
       {confirm.length > 0 && !match ? <Text style={[s.hint, { color: C.pink }]}>Passwords don't match</Text> : null}
-      <Cta label="Reset password" onPress={onDone} disabled={!(strong && match)} />
+      {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite">{error}</Text> : null}
+      <Cta label={busy ? "Resetting…" : "Reset password"} onPress={() => void submit()} disabled={busy || !(strong && match)} />
     </AuthCard>
   );
 }

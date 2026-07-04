@@ -105,7 +105,8 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
   );
 }
 
-/** Brain review — loads the REAL derived profile, records consent via approveBrainClone. */
+/** Brain review — loads the REAL derived profile, records verifiable COPPA
+ *  consent, then flips the Brain-Clone teach gate (web brain-review parity). */
 function ReviewStep({ learnerId, who, onBack, onApproved }: { learnerId: string; who: string; onBack: () => void; onApproved: () => void }) {
   const brain = useResult(() => api.getBrainProfile(learnerId), [learnerId]);
   const [consent, setConsent] = React.useState(false);
@@ -116,6 +117,15 @@ function ReviewStep({ learnerId, who, onBack, onApproved }: { learnerId: string;
     if (!consent || busy) return;
     setBusy(true);
     setErr(false);
+    // The guardian's on-screen check IS the verifiable-consent action (signed_form).
+    // Without a persisted consent row the orchestrator rejects every tutor turn with
+    // coppa_consent_required (409), so both writes must succeed before advancing.
+    const consentRes = await api.grantConsent(learnerId, undefined, "signed_form");
+    if (consentRes.status !== "success") {
+      setBusy(false);
+      setErr(true);
+      return;
+    }
     const res = await api.approveBrainClone(learnerId);
     setBusy(false);
     if (res.status === "success") onApproved();

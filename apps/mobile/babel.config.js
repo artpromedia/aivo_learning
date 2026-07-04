@@ -18,6 +18,15 @@ module.exports = function babelConfig(api) {
             // truth the web app and backend services consume, aliased to source so Metro
             // transpiles it like any other app file (mirrors the @messages pattern).
             "@aivo/i18n-contract": "../../packages/i18n-contract/src/index",
+            // Client-side workspace packages the shared apps/web/src code imports.
+            // apps/mobile sits outside the pnpm workspace, so these can't resolve from
+            // node_modules — alias each to its source, same pattern as i18n-contract.
+            // (@aivo/security stays un-aliased: it's server-only; auth.ts mirrors the
+            // one constant it needs precisely to avoid pulling it into the RN bundle.)
+            "@aivo/billing-entitlements": "../../packages/billing-entitlements/src/index",
+            "@aivo/lesson-shell": "../../packages/lesson-shell/src/index",
+            "@aivo/aac-bridge": "../../packages/aac-bridge/src/index",
+            "@aivo/accessibility-contract": "../../packages/accessibility-contract/src/index",
           },
           extensions: [".ts", ".tsx", ".js", ".jsx", ".json", ".png", ".jpg"],
         },

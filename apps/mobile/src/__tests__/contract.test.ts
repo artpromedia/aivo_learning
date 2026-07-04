@@ -104,3 +104,97 @@ test("deep-link + provisioning glue is wired to the shared layer", () => {
   assert.match(provision, /api\.provisionLearner/);
   assert.match(provision, /api\.previewCurriculum/);
 });
+
+/**
+ * §16 full contract surface. Every endpoint the parity spec names must exist in
+ * the ONE shared layer both clients consume. `export const` and
+ * `export (async) function` are both accepted — the contract is the exported
+ * symbol, not its declaration style.
+ */
+test("shared API layer exposes the complete §16 endpoint surface", () => {
+  const api = read("apps/web/src/lib/api/index.ts");
+  const has = (fn: string) =>
+    new RegExp(`export (const ${fn}\\b|(async )?function ${fn}\\b)`).test(api);
+  const surface: Record<string, string> = {
+    // dashboards (parent/teacher/caregiver/therapist/learner)
+    getLearnerDashboard: "parent dashboard",
+    getTeacherKpis: "teacher dashboard",
+    getTherapistKpis: "therapist dashboard",
+    getLearnerEngagement: "caregiver + learner dashboard reads",
+    // the single shared multi-rater assessment instrument: parent, teacher,
+    // caregiver and therapist all read/write the SAME row set; the web route
+    // keys by caller id + role server-side (index.ts '---------- assessment ----------')
+    getOrCreateParentAssessment: "multi-rater assessment read",
+    patchAssessmentSection: "multi-rater assessment write (all four raters)",
+    // adaptive tutor lesson lifecycle
+    startLessonSession: "POST start tutor lesson",
+    advanceBeat: "POST submit tutor answer (beat advance)",
+    tutorTurn: "POST submit tutor answer (free-form turn)",
+    completeLessonStageSession: "POST complete tutor lesson",
+    // homework intake
+    uploadHomework: "homework intake (image/text)",
+    startHomeworkSession: "homework session start",
+    // IEP
+    getIEPForLearner: "GET IEP/support plan",
+    contributeToIep: "IEP contribution where mobile supports it",
+    // invitations
+    sendInvite: "create invitation (role directions)",
+    inviteParent: "create invitation (staff→parent)",
+    acceptInvite: "accept invitation",
+    // coupons + entitlements + usage
+    validateCoupon: "coupon validation",
+    redeemCoupon: "coupon redemption",
+    getBilling: "subscription state",
+    getLearnerEntitlements: "entitlement snapshot",
+    getLearnerUsage: "tutor usage limits",
+    // notifications
+    listNotifications: "notifications list",
+    markNotificationRead: "notification read state",
+  };
+  for (const [fn, what] of Object.entries(surface)) {
+    assert.ok(has(fn), `§16 gap: missing api.${fn} (${what})`);
+  }
+});
+
+test("current-session read is wired (mobile auth hydrates from /api/users/me)", () => {
+  const auth = read("apps/mobile/src/auth.ts");
+  assert.match(auth, /\/api\/users\/me/);
+});
+
+test("mobile onboarding records verifiable COPPA consent before approving the clone", () => {
+  const onb = read("apps/mobile/src/screens/Onboarding.tsx");
+  const consentIdx = onb.indexOf("api.grantConsent");
+  const approveIdx = onb.indexOf("api.approveBrainClone");
+  assert.ok(consentIdx > -1, "Onboarding must call api.grantConsent (signed_form)");
+  assert.ok(approveIdx > -1, "Onboarding must call api.approveBrainClone");
+  assert.ok(consentIdx < approveIdx, "consent must be recorded before clone approval");
+  assert.match(onb, /signed_form/);
+});
+
+test("signup / forgot-password / reset-password hit the real identity endpoints", () => {
+  const screens = read("apps/mobile/src/screens/AuthScreens.tsx");
+  assert.match(screens, /\/api\/auth\/register/);
+  assert.match(screens, /\/api\/auth\/forgot-password/);
+  assert.match(screens, /\/api\/auth\/reset-password/);
+  // No fake-success: every submit awaits the response envelope.
+  assert.match(screens, /status.*success/);
+  // The web BFF routes these proxy to must exist.
+  for (const route of ["register", "forgot-password", "reset-password"]) {
+    const r = read(`apps/web/src/app/api/auth/${route}/route.ts`);
+    assert.match(r, /export async function POST/);
+  }
+});
+
+test("the dev scenario toggle can never reach a release build", () => {
+  const nav = read("apps/mobile/src/components/navchrome.tsx");
+  assert.match(nav, /if \(!__DEV__\) return null/);
+});
+
+test("mobile tutor stage runs the shared adaptive lesson-shell engine (not chat)", () => {
+  const stage = read("apps/mobile/src/screens/TutorStage.tsx");
+  assert.match(stage, /useBeatRunner/);
+  const runner = read("apps/web/src/lib/tutor-stage/useBeatRunner.ts");
+  for (const fn of ["api.startLessonSession", "api.advanceBeat", "api.tutorTurn", "api.completeLessonStageSession"]) {
+    assert.ok(runner.includes(fn), `beat runner must call ${fn}`);
+  }
+});

@@ -243,6 +243,14 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   "TherapistGoals:api.listCaseload",
   "TherapistNotes:api.listCaseload",
   "TherapistNotes:api.listObservations",
+  // (A) TutorStage ↔ /learner/stage/[tutorId]: web resolves the active tutor
+  // from the URL param and defers name/entitlement resolution to the
+  // lesson-shell runtime (LessonShellClient receives tutorSlug directly).
+  // Mobile has no route params — the stage screen resolves the tapped tutor's
+  // real name/subject from the learner's entitled-tutor roster, the same read
+  // the web /learner/stages picker performs one hop earlier. Structural to the
+  // in-screen navigation model, not drift.
+  "TutorStage:api.listTutorsForLearner",
 ]);
 
 /** True when a component ↔ method divergence is documented as intentional. */

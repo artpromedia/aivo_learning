@@ -268,23 +268,28 @@ function AdultApp({ tablet }: { tablet: boolean }) {
 }
 
 function Shell() {
-  const { authRole, setPendingInviteToken } = useApp();
+  const { authRole, setPendingInviteToken, setPendingResetToken } = useApp();
   const { width } = useWindowDimensions();
   const tablet = width >= 820;
   const [booted, setBooted] = React.useState(false);
 
   // Deep links: an `accept-invite` link (email or push) surfaces the invitation
-  // for acceptance. Handles both the cold-start URL and links received while the
-  // app is foregrounded. A malformed link degrades to no-op.
+  // for acceptance; a `reset-password` link (from the forgot-password email)
+  // carries its single-use token to the reset surface. Handles both the
+  // cold-start URL and links received while the app is foregrounded. A
+  // malformed link degrades to no-op.
   React.useEffect(() => {
     const handle = (url: string | null) => {
       const link = parseDeepLink(url);
       if (link?.kind === "accept-invite") setPendingInviteToken(link.token);
+      else if (link?.kind === "path" && link.segments[0] === "reset-password" && link.query.token) {
+        setPendingResetToken(link.query.token);
+      }
     };
     Linking.getInitialURL().then(handle).catch(() => {});
     const sub = Linking.addEventListener("url", (e) => handle(e.url));
     return () => sub.remove();
-  }, [setPendingInviteToken]);
+  }, [setPendingInviteToken, setPendingResetToken]);
 
   // Register for push once signed in (best-effort, degrades if the native module
   // or permission is unavailable). Notification taps deep-link via the handler above.

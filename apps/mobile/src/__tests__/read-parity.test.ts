@@ -32,6 +32,9 @@ const REQUIRED_READS: Record<string, string[]> = {
     "api.listRecommendations",
     "api.getMasteryMap",
     "api.listTeamMembers",
+    // Free-plan weekly tutor-time meter (web ParentHomeView TutorTimeCard).
+    "api.getLearnerUsage",
+    "api.getLearnerEntitlements",
   ],
   "ParentCalendar.tsx": ["api.listCalendarEvents", "api.listSessions"],
   "ParentReports.tsx": ["api.listReports", "api.getMasteryMap", "api.getIEPForLearner", "api.listLessonRuns"],

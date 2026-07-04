@@ -1,14 +1,18 @@
 /**
  * Component / acceptance test harness for the super-app (React Native).
  *
- * Dep-gated: requires `jest-expo`, `@testing-library/react-native`,
- * `react-test-renderer`, `@types/jest` (not committed to package.json because they
- * don't resolve through this environment's registry proxy and would drift
- * pnpm-lock.yaml). Enable with:
- *   pnpm --filter @aivo/mobile add -D jest-expo @testing-library/react-native react-test-renderer @types/jest
- *   pnpm --filter @aivo/mobile run test:components
+ * Dep-gated: the harness deps are not committed to package.json (they would
+ * drift the standalone package-lock.json and fight the pnpm workspace's React
+ * 19). apps/mobile is npm-standalone (NOT in pnpm-workspace.yaml — a
+ * `pnpm --filter aivo-mobile <cmd>` silently no-ops with exit 0). Enable with
+ * the version-pinned recipe (verified 2026-07: latest jest@30 breaks against
+ * jest-expo@52's runtime — `clearMocksOnScope is not a function`):
+ *   cd apps/mobile
+ *   npm install --no-save --legacy-peer-deps jest@29.7.0 jest-expo@52.0.6 \
+ *     @testing-library/react-native@12.9.0 react-test-renderer@18.3.1 @types/jest@29.5.14
+ *   npm run test:components
  *
- * The pure-logic + contract tests (`pnpm --filter @aivo/mobile test`) need no
+ * The pure-logic + contract tests (`cd apps/mobile && npm test`) need no extra
  * deps and run today via Node's native type stripping.
  */
 module.exports = {
