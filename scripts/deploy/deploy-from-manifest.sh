@@ -169,8 +169,14 @@ helm_preflight() { # release k8sDeployment
       "meta.helm.sh/release-namespace=${NAMESPACE}" --overwrite >/dev/null 2>&1 || true
   done
 
-  # (3) Strip the stale probe handler off the live Deployment so the upgrade's
-  # strategic-merge patch doesn't end up with two handler types.
+  # (3) Strip stale-handler probes off the live Deployment so the upgrade's
+  # strategic-merge patch doesn't end up with two handler types. NOTE: the
+  # handler sub-object alone cannot be removed — a probe with no handler is
+  # itself invalid ("must specify a handler type") and the API server rejects
+  # the patch. Remove the WHOLE probe instead; the very next helm upgrade
+  # re-renders it with the chart's handler, and the pod spec is unchanged
+  # until that upgrade lands (probe removal alone doesn't restart pods
+  # unsafely — kubelet just stops probing until the new template rolls).
   local stale_handler="tcpSocket" p
   [ "${USE_TCP_PROBES}" = "true" ] && stale_handler="httpGet"
   if kubectl -n "${NAMESPACE}" get deployment "${k8s}" >/dev/null 2>&1; then
@@ -178,10 +184,12 @@ helm_preflight() { # release k8sDeployment
       if kubectl -n "${NAMESPACE}" get deployment "${k8s}" \
            -o "jsonpath={.spec.template.spec.containers[0].${p}.${stale_handler}}" 2>/dev/null \
            | grep -q .; then
-        echo "    preflight: removing stale ${p}.${stale_handler} from deployment/${k8s}"
-        kubectl -n "${NAMESPACE}" patch deployment "${k8s}" --type=json \
-          -p "[{\"op\":\"remove\",\"path\":\"/spec/template/spec/containers/0/${p}/${stale_handler}\"}]" \
-          >/dev/null 2>&1 || true
+        echo "    preflight: removing stale ${p} (${stale_handler}) from deployment/${k8s}"
+        if ! kubectl -n "${NAMESPACE}" patch deployment "${k8s}" --type=json \
+          -p "[{\"op\":\"remove\",\"path\":\"/spec/template/spec/containers/0/${p}\"}]" \
+          >/dev/null 2>&1; then
+          echo "    preflight: WARN could not remove ${p} from deployment/${k8s}"
+        fi
       fi
     done
   fi
