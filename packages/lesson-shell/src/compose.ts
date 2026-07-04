@@ -26,6 +26,16 @@ export interface ComposeInput {
   mode: "lesson" | "homework";
   /** Learner-safe selection rationale, shown on the welcome card. */
   learnerRationale?: string;
+  /**
+   * Persisted scaffold rung for this skill (Phase 3, G3). 3 = full supports
+   * … 0 = none extra; supports WITHDRAW as the ladder fades:
+   *   0: challenge steps served as authored, even for below-band learners;
+   *   1: challenge steps softened for below/approaching bands (legacy);
+   *   2: + simple prompts served on scored core steps that carry one;
+   *   3: + another-way representation guaranteed on every hinted step.
+   * Omitted → legacy band-driven behaviour (level-1 semantics).
+   */
+  scaffold?: { level: number };
 }
 
 export interface ComposedLesson {
@@ -40,13 +50,18 @@ const DEFAULT_BRAIN_WHY = "Warm-ups start from something you've seen before.";
 export function composeLesson(input: ComposeInput): ComposedLesson {
   const { template, adaptation } = input;
   const band = adaptation.difficultyBand;
+  // Scaffold rung: explicit persisted level wins; legacy callers get the
+  // historical band-driven behaviour (level-1 semantics).
+  const scaffoldLevel = input.scaffold?.level ?? 1;
 
   let steps: Step[] = template.lesson.steps.map((step) => ({ ...step }));
 
   // Difficulty shaping: challenge items are authored as above-band practice
   // steps ("usually a Grade N question"). Below/approaching learners get the
-  // guided alternative instead of silently failing a stretch item.
-  if (band === "below_grade" || band === "approaching_grade") {
+  // guided alternative instead of silently failing a stretch item — UNLESS
+  // the scaffold has fully faded (level 0): sustained independent success
+  // earns the authored challenge back.
+  if (scaffoldLevel >= 1 && (band === "below_grade" || band === "approaching_grade")) {
     steps = steps.map((step) => {
       if (step.stage === "practice" && isChallengeStep(step)) {
         return {
@@ -60,9 +75,22 @@ export function composeLesson(input: ComposeInput): ComposedLesson {
     });
   }
 
-  // Slow pacing (or homework mode): guarantee an anotherWay on every scored
-  // step that has hints, so solve-together always has a second representation.
-  if (adaptation.pacing === "slow") {
+  // Scaffold level 2+: serve the simple prompt on every scored core step
+  // that carries one — the learner reads the guided wording by default.
+  if (scaffoldLevel >= 2) {
+    steps = steps.map((step) =>
+      (step.stage === "practice" || step.stage === "guided" || step.stage === "show") &&
+      step.simplePrompt &&
+      !isChallengeStep(step)
+        ? { ...step, prompt: step.simplePrompt }
+        : step,
+    );
+  }
+
+  // Slow pacing, or full scaffolding (level 3): guarantee an anotherWay on
+  // every scored step that has hints, so solve-together always has a second
+  // representation.
+  if (adaptation.pacing === "slow" || scaffoldLevel >= 3) {
     steps = steps.map((step) =>
       step.hints.length > 0 && !step.anotherWay
         ? { ...step, anotherWay: step.hints[step.hints.length - 1] }

@@ -87,6 +87,13 @@ import {
   generatedLessonsEnabled,
   resolveLeveledTemplate,
 } from "../services/lesson-script-generator.js";
+import { pickNextSkill } from "../services/skill-sequencer.js";
+import {
+  applyScaffoldEvidence,
+  scaffoldLevelFor,
+  type ScaffoldLevels,
+  type SessionSkillEvidence,
+} from "../services/scaffold-fading.js";
 import { getRealtimeBus, subjects as busSubjects } from "../realtime/bus.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
@@ -482,7 +489,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     let selection;
     try {
       const recent = await db
-        .select({ sessionData: lessonSessions.sessionData })
+        .select({ sessionData: lessonSessions.sessionData, masteryAfter: lessonSessions.masteryAfter })
         .from(lessonSessions)
         .where(and(
           eq(lessonSessions.learnerId, learnerId),
@@ -490,8 +497,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           eq(lessonSessions.status, "COMPLETED"),
         ))
         .orderBy(desc(lessonSessions.completedAt))
-        .limit(3);
+        .limit(50);
       const recentTemplateIds = recent
+        .slice(0, 3)
         .map((r: any) => shellOf(r)?.templateId)
         .filter((id: unknown): id is string => typeof id === "string");
       selection = selectLesson({ tutorSlug, adaptation, mode, recentTemplateIds });
@@ -499,46 +507,91 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         return state("empty_curriculum", { stateContext: { reason: "no_lesson_available", subject: identity.subject } });
       }
 
-      // Phase 2 (G1): when the learner's delivery level differs from their
-      // enrolled grade, swap the authored on-grade template for a generated
-      // script teaching the SAME skill at grade-target objectives with
-      // delivery-level language. Flag-gated, cached per cell, and any
-      // failure serves the authored template unchanged.
+      // Phase 3 (G4): durable mastery evidence from past sessions drives the
+      // skill walk. A skill counts as mastered once a completed session
+      // recorded masteryAfter >= 70 on it; the last few skills rotate out so
+      // sessions vary.
+      const masteredSkillIds = new Set<string>();
+      for (const r of recent as Array<{ masteryAfter: unknown }>) {
+        for (const [skill, score] of Object.entries((r.masteryAfter ?? {}) as Record<string, number>)) {
+          if (typeof score === "number" && score >= 70) masteredSkillIds.add(skill);
+        }
+      }
+      const recentSkillIds = new Set(
+        (recent as Array<{ sessionData: unknown }>)
+          .slice(0, 3)
+          .map((r) => shellOf(r as never)?.lesson.skillCode)
+          .filter((s): s is string => typeof s === "string"),
+      );
+
+      // Phase 2 (G1) + Phase 3 (G4): generation serves the cells the single
+      // authored on-grade script cannot — a learner whose delivery level
+      // differs from their enrolled grade, AND any learner who has already
+      // mastered the authored skill and needs the NEXT skill on the
+      // prerequisite walk. Flag-gated, cached per cell; any failure serves
+      // the authored template unchanged.
       let template = selection.template;
+      let effectiveSkillCode = selection.context.skillCode;
       if (mode === "lesson" && generatedLessonsEnabled()) {
         const targets = resolveGradeTargets({
           alignment,
           learnerGradeLevel: learnerRow.gradeLevel ?? null,
           subject: identity.subject,
         });
-        if (targets.ok && targets.deliveryLevel !== targets.gradeTarget) {
-          const generated = await resolveLeveledTemplate(
-            dbScriptStore(db),
-            {
-              tutorSlug,
-              subject: identity.subject,
-              skillCode: selection.context.skillCode,
-              topic: selection.template.lesson.title,
-              gradeTarget: targets.gradeTarget,
-              deliveryLevel: targets.deliveryLevel,
-              functioningLevel: ((normalizeRow(brainRow) as any).functioning_level_profile?.level as string) ?? "STANDARD",
-              difficultyBand: adaptation.difficultyBand,
-              brainContext: { learner_id: learnerId, tenant_id: tenantId },
-              currentMastery: adaptation.masteryBySkill[selection.context.skillCode] != null
-                ? adaptation.masteryBySkill[selection.context.skillCode]! / 100
-                : undefined,
-            },
-            request.log,
-          );
-          if (generated) template = generated;
+        if (targets.ok) {
+          const nextSkill = pickNextSkill({
+            subject: identity.subject,
+            deliveryLevel: targets.deliveryLevel,
+            gradeTarget: targets.gradeTarget,
+            masteredSkillIds,
+            recentSkillIds,
+          });
+          const authoredExhausted = masteredSkillIds.has(selection.context.skillCode);
+          const levelsDiffer = targets.deliveryLevel !== targets.gradeTarget;
+          const wantGenerated = levelsDiffer || (authoredExhausted && nextSkill !== null);
+          if (wantGenerated) {
+            const skillCode = nextSkill?.skillId ?? selection.context.skillCode;
+            const generated = await resolveLeveledTemplate(
+              dbScriptStore(db),
+              {
+                tutorSlug,
+                subject: identity.subject,
+                skillCode,
+                topic: nextSkill?.title ?? selection.template.lesson.title,
+                gradeTarget: targets.gradeTarget,
+                deliveryLevel: targets.deliveryLevel,
+                functioningLevel: ((normalizeRow(brainRow) as any).functioning_level_profile?.level as string) ?? "STANDARD",
+                difficultyBand: adaptation.difficultyBand,
+                brainContext: { learner_id: learnerId, tenant_id: tenantId },
+                currentMastery: adaptation.masteryBySkill[skillCode] != null
+                  ? adaptation.masteryBySkill[skillCode]! / 100
+                  : undefined,
+              },
+              request.log,
+            );
+            if (generated) {
+              template = generated;
+              effectiveSkillCode = generated.skillCode;
+            }
+          }
         }
       }
+
+      // Phase 3 (G3): the persisted scaffold rung for THIS skill drives how
+      // much support the composition serves — and withdraws it again as the
+      // learner earns independence.
+      const scaffoldLevel = scaffoldLevelFor(
+        (brainRow.scaffoldLevels ?? null) as ScaffoldLevels | null,
+        effectiveSkillCode,
+        adaptation.difficultyBand,
+      );
 
       composed = composeLesson({
         template,
         adaptation,
         mode,
         learnerRationale: selection.context.learnerRationale,
+        scaffold: { level: scaffoldLevel },
       });
     } catch (err) {
       request.log.error({ event: "lesson_shell.compose_failed", learnerId, tutorSlug, err: String(err) }, "lesson composition failed");
@@ -881,7 +934,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const state = tickClock(shellData.state.completedAt ? shellData.state : { ...shellData.state, completedAt: now.toISOString() }, now);
 
     const [learnerRow] = await db
-      .select({ name: learners.name })
+      .select({
+        name: learners.name,
+        gradeLevel: learners.gradeLevel,
+        curriculumAlignment: learners.curriculumAlignment,
+      })
       .from(learners)
       .where(eq(learners.id, row.learnerId));
 
@@ -962,11 +1019,63 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         request.log.warn({ event: "lesson_shell.web_mastery_failed", err: String(err) }, "web mastery write failed (non-fatal)");
       }
       const subjectKey = canonicalSubjectKey(row.subject) ?? undefined;
+
+      // Recommendation signals (Phase 3, G1): one movement per DISTINCT
+      // skill the learner actually worked (the upward rule needs >= 3
+      // distinct skills), snapshot peers for the subject's other
+      // known-strong skills, and the REAL placement profile — an empty
+      // currentProfile made every upward/stretch trigger unreachable.
+      const savedMastery = (shellData.adaptation?.masteryBySkill ?? {}) as Record<string, number>;
+      const perSkill = new Map<string, { correct: number; n: number }>();
+      for (const o of graded) {
+        const key = o.skillCode || shellData.lesson.skillCode;
+        const cur = perSkill.get(key) ?? { correct: 0, n: 0 };
+        cur.n += 1;
+        if (o.result === "correct") cur.correct += 1;
+        perSkill.set(key, cur);
+      }
+      const signalMovements: MasteryMovement[] = [...perSkill.entries()].map(([skill, s]) => {
+        const beforeSkill = (savedMastery[skill] ?? state.masteryStart) / 100;
+        return {
+          skillId: skill,
+          subjectId: row.subject,
+          subjectKey,
+          before: beforeSkill,
+          after: foldSubjectMastery(beforeSkill, s.correct / s.n),
+        };
+      });
+      const sessionSkills = new Set(perSkill.keys());
+      const snapshots = Object.entries(savedMastery)
+        .filter(([skill, score]) => !sessionSkills.has(skill) && score / 100 >= 0.65)
+        .map(([skillId, score]) => ({ skillId, score: score / 100 }));
+
+      const alignmentNow = (learnerRow?.curriculumAlignment ?? {}) as Record<string, unknown>;
+      const [profileNow] = await db
+        .select({ baselineCompletedAt: learnerProfiles.baselineCompletedAt })
+        .from(learnerProfiles)
+        .where(eq(learnerProfiles.learnerId, row.learnerId));
+      const baselineCompletedAt = profileNow?.baselineCompletedAt
+        ? new Date(profileNow.baselineCompletedAt as unknown as string | Date).toISOString()
+        : undefined;
+
       void emitMasterySignals({
         tenantId: row.tenantId,
         learnerId: row.learnerId,
-        movements: movements.map((m) => ({ ...m, subjectKey })),
-        currentProfile: {},
+        movements: signalMovements.length > 0 ? signalMovements : movements.map((m) => ({ ...m, subjectKey })),
+        snapshots,
+        currentProfile: {
+          gradeBand:
+            typeof alignmentNow.grade_band === "string"
+              ? alignmentNow.grade_band
+              : (learnerRow?.gradeLevel ?? undefined),
+          deliveryLevel:
+            typeof alignmentNow.delivery_level === "string" ? alignmentNow.delivery_level : undefined,
+          deliveryLevels:
+            alignmentNow.delivery_levels && typeof alignmentNow.delivery_levels === "object"
+              ? (alignmentNow.delivery_levels as Record<string, string>)
+              : undefined,
+          ...(baselineCompletedAt ? { baselineCompletedAt } : {}),
+        },
       }).catch(() => {});
       void emitMasteryObservations({
         tenantId: row.tenantId,
@@ -983,6 +1092,44 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           correct: o.result === "correct",
         })),
       }).catch(() => {});
+
+      // Phase 3 (G3): fold this session into the persisted scaffold ladder —
+      // supports fade as independence is earned, return on struggle. Never
+      // blocks completion; a level change is logged for parent transparency.
+      try {
+        const [brainNow] = await db
+          .select({ id: brainStates.id, scaffoldLevels: brainStates.scaffoldLevels })
+          .from(brainStates)
+          .where(eq(brainStates.learnerId, row.learnerId))
+          .orderBy(desc(brainStates.version))
+          .limit(1);
+        if (brainNow) {
+          const scaffoldEvidence: SessionSkillEvidence[] = [...perSkill.entries()].map(
+            ([skillCode, s]) => ({
+              skillCode,
+              attempted: s.n,
+              correct: s.correct,
+              supports: graded.filter(
+                (o) => (o.skillCode || shellData.lesson.skillCode) === skillCode && o.result === "support",
+              ).length,
+            }),
+          );
+          const { next, changes } = applyScaffoldEvidence(
+            (brainNow.scaffoldLevels ?? {}) as ScaffoldLevels,
+            scaffoldEvidence,
+            { difficultyBand: (shellData.adaptation?.difficultyBand as string) ?? "on_grade", now },
+          );
+          await db.update(brainStates).set({ scaffoldLevels: next }).where(eq(brainStates.id, brainNow.id));
+          if (changes.length > 0) {
+            await logShellEvent(db, {
+              sessionId, tenantId: row.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,
+              eventType: "scaffold_adjusted", payload: { changes },
+            });
+          }
+        }
+      } catch (err) {
+        request.log.warn({ event: "lesson_shell.scaffold_fold_failed", err: String(err) }, "scaffold ladder update failed (non-fatal)");
+      }
 
       // 5. engagement (streaks, milestones, badges).
       try {

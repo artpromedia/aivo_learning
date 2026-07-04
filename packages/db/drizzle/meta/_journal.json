@@ -1037,6 +1037,13 @@
       "when": 1786151705000,
       "tag": "0149_generated_lesson_scripts",
       "breakpoints": true
+    },
+    {
+      "idx": 146,
+      "version": "7",
+      "when": 1786151706000,
+      "tag": "0150_brain_scaffold_levels",
+      "breakpoints": true
     }
   ]
 }

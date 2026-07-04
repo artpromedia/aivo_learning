@@ -115,9 +115,9 @@ export async function resolveLeveledTemplate(
   generate: Generate = generateLessonContent,
 ): Promise<LessonTemplate | null> {
   if (!generatedLessonsEnabled()) return null;
-  // Same-grade cells are what the authored on-grade inventory already
-  // serves; generation exists for the leveled cells it cannot.
-  if (cell.gradeTarget === cell.deliveryLevel) return null;
+  // Cell policy (which cells warrant generation — differing grades, or an
+  // exhausted authored skill on the prerequisite walk) lives in the prepare
+  // route; this module generates whatever cell it is asked for.
 
   try {
     const cached = await store.loadActive(cell);

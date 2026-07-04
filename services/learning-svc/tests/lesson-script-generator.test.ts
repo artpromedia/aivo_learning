@@ -102,12 +102,13 @@ test("flag off → null, no generation", async () => {
   assert.equal(calls.length, 0);
 });
 
-test("same-grade cell → null (the authored on-grade inventory serves it)", async () => {
+test("same-grade cells generate too (cell policy lives in the route — the prerequisite walk needs on-grade cells once the authored skill is mastered)", async () => {
   const { store } = makeStore();
   const { generate, calls } = makeGenerate(VALID_LESSON);
   const cell = { ...CELL, deliveryLevel: "4" };
-  assert.equal(await resolveLeveledTemplate(store, cell, LOG, generate), null);
-  assert.equal(calls.length, 0);
+  const template = await resolveLeveledTemplate(store, cell, LOG, generate);
+  assert.ok(template);
+  assert.equal(calls.length, 1);
 });
 
 test("cache hit skips generation entirely", async () => {

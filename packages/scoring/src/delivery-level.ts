@@ -160,10 +160,13 @@ const SUBJECT_KEY_ALIASES: Record<string, string> = {
   "physical education": "physical-education",
   "physical education & health": "physical-education",
   "physical education and health": "physical-education",
+  "pe health": "physical-education", // skill-graphs seeds: subject "pe_health"
+  pe: "physical-education",
   "world languages": "world-languages",
   engineering: "engineering",
   "stem & engineering": "engineering",
   "stem and engineering": "engineering",
+  "stem engineering": "engineering", // skill-graphs seeds: subject "stem_engineering"
   art: "art",
   "creative arts": "art",
   "creative arts & expression": "art",

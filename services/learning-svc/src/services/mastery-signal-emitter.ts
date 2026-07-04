@@ -75,10 +75,54 @@ export function buildMasterySignals(movements: MasteryMovement[]): Array<{
   }));
 }
 
+/**
+ * Current-state peers for single-skill lessons (Phase 3, G1). A lesson
+ * usually moves ONE skill, but the upward rule needs >= 3 distinct skills
+ * sustained on-grade in a subject. Snapshot signals carry the subject's
+ * OTHER known-strong skills alongside the real movement so sustained
+ * mastery is visible; the generator excludes them from rebaseline/stall
+ * math (kind: "snapshot" carries no movement).
+ */
+export interface MasterySnapshot {
+  skillId: string;
+  /** Current mastery score 0..1. */
+  score: number;
+}
+
+export function buildSnapshotSignals(
+  snapshots: MasterySnapshot[],
+  subject: { subjectId: string; subjectKey?: string },
+): Array<{
+  source: "lesson";
+  metric: "mastery_signal";
+  value: number;
+  summary: string;
+  metadata: Record<string, unknown>;
+}> {
+  return snapshots.map((s) => ({
+    source: "lesson" as const,
+    metric: "mastery_signal" as const,
+    value: s.score,
+    summary: `Current mastery ${(s.score * 100).toFixed(0)}% on ${s.skillId} (snapshot).`,
+    metadata: {
+      kind: "snapshot",
+      skillId: s.skillId,
+      subjectId: subject.subjectId,
+      ...(subject.subjectKey ? { subjectKey: subject.subjectKey } : {}),
+      before: s.score,
+      after: s.score,
+      levelBefore: masteryLevelFromScore(s.score),
+      levelAfter: masteryLevelFromScore(s.score),
+    },
+  }));
+}
+
 export async function emitMasterySignals(input: {
   tenantId: string;
   learnerId: string;
   movements: MasteryMovement[];
+  /** Known-strong peer skills in the same subject (see buildSnapshotSignals). */
+  snapshots?: MasterySnapshot[];
   currentProfile?: {
     deliveryLevel?: string;
     /** Per-subject bands from curriculum_alignment.delivery_levels (Wave C). */
@@ -89,6 +133,10 @@ export async function emitMasterySignals(input: {
 }): Promise<void> {
   if (!profileRecommendationsV2Enabled()) return;
   if (input.movements.length === 0) return;
+  const subjectRef = {
+    subjectId: input.movements[0]!.subjectId,
+    subjectKey: input.movements[0]!.subjectKey,
+  };
   try {
     await fetch(`${RECOMMENDATION_SVC_URL}/api/recommendations/candidates`, {
       method: "POST",
@@ -96,7 +144,10 @@ export async function emitMasterySignals(input: {
       body: JSON.stringify({
         learnerId: input.learnerId,
         tenantId: input.tenantId,
-        signals: buildMasterySignals(input.movements),
+        signals: [
+          ...buildMasterySignals(input.movements),
+          ...buildSnapshotSignals(input.snapshots ?? [], subjectRef),
+        ],
         currentProfile: input.currentProfile ?? {},
       }),
     });

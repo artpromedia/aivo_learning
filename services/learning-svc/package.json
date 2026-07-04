@@ -11,21 +11,22 @@
   },
   "dependencies": {
     "@aivo/billing-entitlements": "workspace:*",
-    "@aivo/db": "workspace:*",
-    "@aivo/entitlement-runtime": "workspace:*",
-    "@aivo/lesson-shell": "workspace:*",
-    "@aivo/enterprise-core": "workspace:*",
     "@aivo/brand": "workspace:*",
+    "@aivo/db": "workspace:*",
+    "@aivo/enterprise-core": "workspace:*",
+    "@aivo/entitlement-runtime": "workspace:*",
     "@aivo/events": "workspace:*",
+    "@aivo/lesson-shell": "workspace:*",
     "@aivo/observability": "workspace:*",
     "@aivo/ops-alerts": "workspace:*",
+    "@aivo/scoring": "workspace:*",
     "@aivo/security": "workspace:*",
+    "@aivo/skill-graphs": "workspace:*",
     "@fastify/cors": "^11.0.0",
     "@fastify/swagger": "^9.6.0",
     "@fastify/swagger-ui": "^5.2.2",
     "drizzle-orm": "^0.44.2",
-    "fastify": "^5.3.3",
-    "@aivo/scoring": "workspace:*"
+    "fastify": "^5.3.3"
   },
   "devDependencies": {
     "tsx": "^4.19.4",
