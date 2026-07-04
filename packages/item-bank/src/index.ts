@@ -88,6 +88,16 @@ export {
   type CoverageGradeBand,
 } from "./coverage-query.js";
 
+// Phase 1 (G3) — Elo-style item-difficulty calibration from accumulated
+// baseline responses. Pure math: run, review the report, persist explicitly.
+export {
+  calibrateDifficulties,
+  type CalibrationResponse,
+  type CalibratableItem,
+  type CalibrationUpdate,
+  type CalibrationOptions,
+} from "./calibration.js";
+
 // Sprint 3 — surface-type routability check (mirror of SurfaceRouter coverage).
 export { ROUTABLE_SURFACE_TYPES } from "./validate.js";
 

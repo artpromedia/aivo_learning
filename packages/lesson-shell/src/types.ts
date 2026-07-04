@@ -106,6 +106,14 @@ export const stepSchema = z.object({
   anotherWay: z.string().optional(),
   /** Learner-safe personalization rationale ("Why this?"). Authored copy only. */
   brainWhy: z.string().optional(),
+  /**
+   * Explicit difficulty tier (Phase 2, G2). "challenge" marks above-band
+   * stretch steps the composer softens for below/approaching learners and
+   * the runtime trims after repeated struggle. Structured metadata — the
+   * legacy behaviour of substring-matching the learner-facing brainWhy copy
+   * remains only as a fallback for untagged authored templates.
+   */
+  difficultyTier: z.enum(["support", "core", "challenge"]).optional(),
   /** TTS script when it should differ from the prompt. */
   readAloud: z.string().optional(),
   feedbackRight: z.string().optional(),

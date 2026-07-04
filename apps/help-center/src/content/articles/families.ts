@@ -316,7 +316,7 @@ export const familiesArticles = [
         { title: "Open the learner profile", text: "Choose **Rebaseline**." },
         { title: "Run a short activity", text: "Like the first baseline, it's brief and friendly — not a test." },
       ),
-      note("AIVO adapts continuously, so a rebaseline is rarely required — but it's there when you need a reset."),
+      note("Lessons keep adjusting between baselines, and AIVO recommends a periodic rebaseline automatically — you can also start one anytime you need a reset."),
     ],
   }),
 

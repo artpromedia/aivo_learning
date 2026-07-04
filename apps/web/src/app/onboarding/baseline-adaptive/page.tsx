@@ -70,10 +70,24 @@ export default function AdaptiveBaselinePage() {
         code === "SERVICE_UNREACHABLE" ||
         code === "ADAPTIVE_BASELINE_UNAVAILABLE" // fixture-fallback alias for the same condition
       ) {
-        router.replace(
-          `/onboarding/baseline?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`,
-        );
-        return;
+        // The legacy quiz is only a valid hand-off where the server allows it
+        // (dev / explicitly self-contained topologies). In production a
+        // missing assessment-svc is an operator error — show the honest
+        // error card rather than silently downgrading the baseline.
+        let allowLegacy = true;
+        try {
+          const res = await fetch("/api/onboarding/baseline-config", { headers: { accept: "application/json" } });
+          const json = (await res.json()) as { data?: { allowLegacy?: boolean } };
+          allowLegacy = json?.data?.allowLegacy !== false;
+        } catch {
+          /* probe unreachable → keep the legacy hand-off (matches the assessment page) */
+        }
+        if (allowLegacy) {
+          router.replace(
+            `/onboarding/baseline?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`,
+          );
+          return;
+        }
       }
       setPhase("error");
     }

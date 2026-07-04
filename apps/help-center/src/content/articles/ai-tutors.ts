@@ -23,7 +23,7 @@ export const aiTutorsArticles = [
       p(`AIVO has ${TUTOR_COUNT} subject tutors. Each tutor is an AI guide for its subject area that teaches through short, friendly, back-and-forth lessons — explaining, asking, encouraging, and adjusting to how your learner is doing.`),
       h2("What makes them different"),
       ul(
-        "**Adaptive** — they change pace, examples, and difficulty in real time.",
+        "**Adaptive** — they adjust pace, examples, and difficulty from your learner's answers, during and between lessons.",
         "**Encouraging** — they're patient and never punish mistakes; struggle is treated as part of learning.",
         "**Personal** — they draw on the learner's interests and the Virtual Brain to make lessons relevant.",
         "**Accessible** — they work with read-aloud, AAC, and other supports.",
@@ -76,7 +76,7 @@ export const aiTutorsArticles = [
     tags: ["adapt", "personalize", "personalization", "how aivo personalizes lessons", "difficulty"],
     related: ["how-the-virtual-brain-works", "how-aivo-uses-learner-interests", "lesson-is-difficult"],
     blocks: [
-      p("AIVO personalizes learning continuously. As your learner works, the Virtual Brain updates and the next lesson adjusts."),
+      p("AIVO personalizes learning as your learner works: each graded answer updates the Virtual Brain, and lessons adjust during and between sessions."),
       h2("What adapts"),
       ul(
         "**Difficulty** — steps get smaller when something's hard and stretch when a learner is ready.",
@@ -85,7 +85,7 @@ export const aiTutorsArticles = [
         "**Examples** — uses the learner's interests to make ideas relevant.",
         "**Support** — offers hints, encouragement, and breaks when needed.",
       ),
-      note("Personalization is based on how the learner engages with lessons — not on grade level alone."),
+      note("Personalization is based on how the learner engages with lessons — not on grade level alone. Bigger level changes are proposed from sustained mastery and always wait for parent approval."),
     ],
   }),
 
@@ -122,7 +122,7 @@ export const aiTutorsArticles = [
     tags: ["curriculum", "alignment", "standards", "grade level"],
     related: ["school-term-and-holiday-learning", "homeschool-learning-paths", "how-lessons-adapt"],
     blocks: [
-      p("AIVO aligns learning to grade-level expectations while meeting each learner where they are. Alignment adapts to the learning context you chose — school, homeschool, or hybrid."),
+      p("AIVO teaches each learner's enrolled-grade objectives, written at the reading level their baseline found — grade-level ideas, in words that fit. Alignment adapts to the learning context you chose — school, homeschool, or hybrid."),
       ul(
         "**School** — paces to the school term and supports holiday and summer learning.",
         "**Homeschool** — follows flexible, goal-driven paths you can shape.",

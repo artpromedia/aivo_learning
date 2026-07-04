@@ -1604,6 +1604,19 @@
       "toReview": "{count} por revisar",
       "undo": "Deshacer"
     },
+    "recommendationApprovals": {
+      "title": "Esperando tu aprobación",
+      "note": "AIVO sugiere cambios como estos, pero nada ocurre hasta que tú lo apruebes.",
+      "empty": "No hay nada pendiente de tu aprobación por ahora.",
+      "typeDeliveryLevelChange": "Nivel de aprendizaje",
+      "typeRebaselineRequest": "Nueva evaluación de habilidades",
+      "levelChange": "Pasar el nivel de aprendizaje de {from} a {to}",
+      "proposedChange": "Cambiar de {from} a {to}",
+      "approve": "Aprobar",
+      "decline": "Ahora no",
+      "approvedConfirmation": "Aprobado: este cambio se está aplicando.",
+      "declinedConfirmation": "Rechazado: nada cambiará."
+    },
     "reports": {
       "active": "Activo",
       "allTime": "Todo el tiempo",

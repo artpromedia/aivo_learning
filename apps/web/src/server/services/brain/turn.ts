@@ -50,6 +50,12 @@ export interface TakeTurnInput {
   tutorId?: string;
   /** Explicit in-session UI language override (otherwise the stored language wins). */
   locale?: string;
+  /** Chat context from the lesson shell — the learner's own words plus the step they are on. */
+  context?: {
+    stepId?: string | null;
+    prompt?: string | null;
+    message?: string | null;
+  };
 }
 
 /**
@@ -79,5 +85,7 @@ export async function takeTurn(db: Db, actor: Actor, learnerId: string, input: T
     goal,
     observation: observationFromSignal(input.signal),
     locale: input.locale,
+    learnerMessage: input.context?.message ?? undefined,
+    stepPrompt: input.context?.prompt ?? undefined,
   });
 }

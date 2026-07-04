@@ -26,6 +26,7 @@ import {
   deriveAdaptationProfile,
   getTutorShell,
   initShellState,
+  isChallengeStep,
   isResumable,
   resumeShell,
   selectLesson,
@@ -348,7 +349,7 @@ export function continueLesson(lesson: Lesson, state: LessonShellState): Step[] 
   if (supports < 2) return null;
   const remaining = lesson.steps.slice(state.stepIndex);
   const trimmed = remaining.filter(
-    (step) => !(step.stage === "practice" && (step.brainWhy ?? "").toLowerCase().includes("challenge")),
+    (step) => !(step.stage === "practice" && isChallengeStep(step)),
   );
   return trimmed.length < remaining.length ? trimmed : null;
 }

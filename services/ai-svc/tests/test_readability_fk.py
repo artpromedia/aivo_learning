@@ -1,0 +1,119 @@
+"""Real Flesch-Kincaid readability gate (Phase 2, G3).
+
+The old gate was an avg-words-per-sentence heuristic that could pass
+grade-8 prose for a grade-2 delivery level. These tests pin the real FK
+computation, the JSON prose extraction, delivery-level enforcement, and
+the /generate readability regeneration retry.
+"""
+from __future__ import annotations
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+import ai_svc.routes.generate as generate_mod
+from ai_svc.services.quality_gate import (
+    _gate_readability,
+    _prose_of,
+    flesch_kincaid_grade,
+)
+
+SIMPLE = (
+    "The cat sat on the mat. The dog ran to the tree. We like to play. "
+    "The sun is out. It is a good day. We can go now."
+)
+COMPLEX = (
+    "Photosynthesis fundamentally transforms electromagnetic radiation into chemical potential, "
+    "orchestrating a sophisticated biochemical cascade wherein chloroplast membranes systematically "
+    "synthesize carbohydrate macromolecules, simultaneously liberating diatomic oxygen throughout "
+    "the surrounding atmospheric environment."
+)
+
+
+class TestFleschKincaid:
+    def test_simple_prose_scores_early_grades(self):
+        fk = flesch_kincaid_grade(SIMPLE)
+        assert fk is not None and fk <= 2.0
+
+    def test_complex_prose_scores_high_grades(self):
+        fk = flesch_kincaid_grade(COMPLEX)
+        assert fk is not None and fk >= 10.0
+
+    def test_too_little_prose_returns_none(self):
+        assert flesch_kincaid_grade("Great job!") is None
+
+
+class TestProseExtraction:
+    def test_json_content_scores_string_values_not_syntax(self):
+        payload = '{"title": "Fractions", "content": [{"type": "explanation", "text": "%s"}]}' % SIMPLE
+        assert SIMPLE.split(".")[0] in _prose_of(payload)
+        assert "{" not in _prose_of(payload)
+
+    def test_plain_text_passes_through(self):
+        assert _prose_of(SIMPLE) == SIMPLE
+
+
+class TestReadabilityGate:
+    def test_complex_text_fails_grade_2_delivery(self):
+        gate = _gate_readability(COMPLEX, "2")
+        assert gate["passed"] is False
+        assert gate["details"]["flesch_kincaid_grade"] > gate["details"]["max_allowed_grade"]
+
+    def test_same_text_is_fine_for_sixth_plus_only_if_middle_school_level(self):
+        gate = _gate_readability(SIMPLE, "2")
+        assert gate["passed"] is True
+
+    def test_short_encouragement_is_not_scored(self):
+        gate = _gate_readability("You did it!", "2")
+        assert gate["passed"] is True
+        assert gate["details"].get("note") == "too little prose to score"
+
+    def test_high_school_delivery_levels_get_real_grade_ceilings(self):
+        # Grade-11 delivery must allow grade-11 prose (old flat cap was 8.5).
+        gate11 = _gate_readability(COMPLEX, "11")
+        assert gate11["details"]["max_allowed_grade"] == 12.5
+        gate6 = _gate_readability(COMPLEX, "6")
+        assert gate6["details"]["max_allowed_grade"] == 7.5
+        # Legacy word-key keeps its middle-school ceiling.
+        legacy = _gate_readability(COMPLEX, "SIXTH_PLUS")
+        assert legacy["details"]["max_allowed_grade"] == 8.5
+
+
+@pytest.fixture
+def retry_client(monkeypatch):
+    """First generation returns grade-2-hostile prose, second returns simple prose."""
+    calls: list[str] = []
+
+    async def fake_generate(system_prompt, user_prompt, max_tokens=2000, tenant_id=None, **kw):
+        calls.append(system_prompt)
+        content = COMPLEX if len(calls) == 1 else SIMPLE
+        return {"content": content, "model": "fake", "prompt_tokens": 5, "completion_tokens": 5}
+
+    async def fake_rai(**kwargs):
+        return None
+
+    async def fake_audit(**kwargs):
+        return None
+
+    monkeypatch.setattr(generate_mod, "generate_completion", fake_generate)
+    monkeypatch.setattr(generate_mod, "evaluate_responsible_ai", fake_rai)
+    monkeypatch.setattr(generate_mod, "emit_ai_audit", fake_audit)
+
+    app = FastAPI()
+    app.include_router(generate_mod.router)
+    return TestClient(app), calls
+
+
+class TestReadabilityRetry:
+    def test_generate_retries_once_with_corrective_feedback(self, retry_client):
+        tc, calls = retry_client
+        res = tc.post(
+            "/api/ai/generate",
+            json={"subject": "Science", "topic": "Plants", "grade_target": "4", "delivery_level": "2"},
+        )
+        assert res.status_code == 200
+        body = res.json()
+        assert len(calls) == 2, "readability failure must trigger exactly one retry"
+        assert "READABILITY CORRECTION" in calls[1]
+        assert body["quality_gate_passed"] is True
+        assert body["content"] == SIMPLE

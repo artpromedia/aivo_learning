@@ -43,6 +43,14 @@ export const brainStates = pgTable("brain_states", {
   sensoryProfile: jsonb("sensory_profile").default({}),
   activeAccommodations: jsonb("active_accommodations").default([]),
   curriculumAlignment: jsonb("curriculum_alignment").default({}),
+  /**
+   * Per-skill scaffold ladder state (Phase 3, G3):
+   * { [skillCode]: { level: 0..3, streak: number, updatedAt: ISO } }.
+   * Level 3 = full supports, 0 = none extra. Faded one rung after sustained
+   * unaided success, restored on struggle. Learning supports ONLY — IEP
+   * accommodations (active_accommodations) are never auto-faded.
+   */
+  scaffoldLevels: jsonb("scaffold_levels").default({}),
   activeTutors: jsonb("active_tutors").default([]),
   functionalCurriculum: jsonb("functional_curriculum").default({}),
   episodicMemory: jsonb("episodic_memory").default([]),

@@ -140,6 +140,55 @@ describe("buildUpwardDeliveryCandidates", () => {
     );
     expect(recs).toHaveLength(2);
   });
+
+  describe("above-grade stretch (Phase 1, G4)", () => {
+    const atGrade = { deliveryLevel: "5", gradeBand: "5" };
+    const stretchSignal = (skillId: string) =>
+      masterySignal({ skillId, after: 0.9, levelAfter: "stretching" });
+
+    it("fires one band ABOVE the enrolled grade on sustained stretching-level mastery", () => {
+      const recs = buildUpwardDeliveryCandidates(
+        input([stretchSignal("a"), stretchSignal("b"), stretchSignal("c")], atGrade),
+      );
+      expect(recs).toHaveLength(1);
+      expect(recs[0]!.proposedValue).toMatchObject({ from: "5", to: "6" });
+      expect(recs[0]!.safety.requiresParentApproval).toBe(true);
+    });
+
+    it("does not fire at-grade on merely on_grade_level signals (the old no-fire case)", () => {
+      const recs = buildUpwardDeliveryCandidates(
+        input(
+          [masterySignal({ skillId: "a" }), masterySignal({ skillId: "b" }), masterySignal({ skillId: "c" })],
+          atGrade,
+        ),
+      );
+      expect(recs).toHaveLength(0);
+    });
+
+    it("does not fire below the stretch score bar", () => {
+      const weak = (skillId: string) =>
+        masterySignal({ skillId, after: 0.8, levelAfter: "stretching" });
+      const recs = buildUpwardDeliveryCandidates(input([weak("a"), weak("b"), weak("c")], atGrade));
+      expect(recs).toHaveLength(0);
+    });
+
+    it("never stretches past grade 12 and never from an already-above-grade band", () => {
+      const atTwelve = buildUpwardDeliveryCandidates(
+        input([stretchSignal("a"), stretchSignal("b"), stretchSignal("c")], {
+          deliveryLevel: "12",
+          gradeBand: "12",
+        }),
+      );
+      expect(atTwelve).toHaveLength(0);
+      const aboveGrade = buildUpwardDeliveryCandidates(
+        input([stretchSignal("a"), stretchSignal("b"), stretchSignal("c")], {
+          deliveryLevel: "6",
+          gradeBand: "5",
+        }),
+      );
+      expect(aboveGrade).toHaveLength(0);
+    });
+  });
 });
 
 describe("buildRebaselineCandidate", () => {

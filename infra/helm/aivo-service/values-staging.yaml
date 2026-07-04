@@ -20,6 +20,12 @@ imagePullSecrets:
 # from the aivo-common-env secret, service URLs from aivo-svc-urls. Without
 # this the chart renders env-less pods that boot with DATABASE_URL unset and
 # crash-loop on their first query (createDb("")).
+#
+# aivo-common-env secret contract (operator-managed): besides DATABASE_URL,
+# it MUST carry the LLM provider keys for ai-svc — ANTHROPIC_API_KEY
+# (primary chain), GEMINI_API_KEY / OPENAI_API_KEY (fallback chain).
+# ai-svc refuses to boot keyless when NODE_ENV/ENV=production (see
+# ai_svc/main.py assert_llm_keys_configured).
 envFrom:
   - secretRef:
       name: aivo-common-env
@@ -53,6 +59,18 @@ env:
   OTEL_ENABLED: "true"
   OTEL_SERVICE_NAME: "{{ .Values.serviceName }}"
   OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector.monitoring:4317"
+  # Adaptive-learning P0 canary: the BKT knowledge-tracing model (mastery-svc)
+  # drives live delivery-level resolution and receives item-level lesson
+  # observations. Staging-first; promote to values-production.yaml once the
+  # canary shows stable placements. Only learning-svc reads this flag —
+  # harmless for every other chart consumer.
+  AIVO_MASTERY_MODEL_ENABLED: "true"
+  # Phase 2 canary: generated leveled lesson scripts — when a learner's
+  # delivery level differs from their enrolled grade, learning-svc serves an
+  # ai-svc-generated script (grade-target objectives, delivery-level
+  # language; quality-gated, schema-validated, cached per cell). Any failure
+  # falls back to the authored static template. Only learning-svc reads this.
+  AIVO_FEATURE_GENERATED_LESSONS: "true"
 
 # External secrets for staging
 externalSecrets:

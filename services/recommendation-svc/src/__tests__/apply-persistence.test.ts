@@ -92,8 +92,11 @@ describe("resolveDeliveryLevelTarget", () => {
     expect(resolveDeliveryLevelTarget("lower", { grade_band: "1", delivery_level: "K" })).toBe("K");
   });
 
-  it("clamps an over-grade target to the enrolled band", () => {
-    expect(resolveDeliveryLevelTarget({ to: "8" }, alignment)).toBe("5");
+  it("clamps an over-grade target to one band above the enrolled grade (stretch cap)", () => {
+    // Phase 1 G4: a parent-approved stretch may sit ONE band above the
+    // enrolled grade; anything beyond clamps to that cap.
+    expect(resolveDeliveryLevelTarget({ to: "8" }, alignment)).toBe("6");
+    expect(resolveDeliveryLevelTarget({ to: "6" }, alignment)).toBe("6");
   });
 
   it("resolves a literal band string and rejects garbage", () => {
@@ -236,8 +239,8 @@ describe("per-subject delivery_level_change (Wave C)", () => {
       { subjectKey: "math", to: "9" },
       { grade_band: "5", delivery_levels: { math: "3" } },
     );
-    // Target above the enrolled band clamps to the grade band.
-    expect(subjectTarget).toBe("5");
+    // Target far above the enrolled band clamps to the stretch cap (grade+1).
+    expect(subjectTarget).toBe("6");
   });
 
   it("keeps the legacy global write for proposals without a subjectKey", async () => {

@@ -83,11 +83,18 @@ export function gradeBandIndex(band: GradeBand): number {
   return GRADE_BANDS.indexOf(band);
 }
 
+/**
+ * θ thresholds separating the placement bands, sorted descending. The single
+ * source the adaptive-baseline stop rule (placement stability) shares with
+ * the offset mapping below — keep both derived from this constant.
+ */
+export const DELIVERY_THETA_BOUNDARIES = [0.4, -0.3, -1.0] as const;
+
 /** Theta thresholds for the placement offsets, most-supported first. */
 const THETA_OFFSETS: ReadonlyArray<{ minTheta: number; offset: number }> = [
-  { minTheta: 0.4, offset: 0 },
-  { minTheta: -0.3, offset: 1 },
-  { minTheta: -1.0, offset: 2 },
+  { minTheta: DELIVERY_THETA_BOUNDARIES[0], offset: 0 },
+  { minTheta: DELIVERY_THETA_BOUNDARIES[1], offset: 1 },
+  { minTheta: DELIVERY_THETA_BOUNDARIES[2], offset: 2 },
   { minTheta: Number.NEGATIVE_INFINITY, offset: 3 },
 ];
 
@@ -153,10 +160,13 @@ const SUBJECT_KEY_ALIASES: Record<string, string> = {
   "physical education": "physical-education",
   "physical education & health": "physical-education",
   "physical education and health": "physical-education",
+  "pe health": "physical-education", // skill-graphs seeds: subject "pe_health"
+  pe: "physical-education",
   "world languages": "world-languages",
   engineering: "engineering",
   "stem & engineering": "engineering",
   "stem and engineering": "engineering",
+  "stem engineering": "engineering", // skill-graphs seeds: subject "stem_engineering"
   art: "art",
   "creative arts": "art",
   "creative arts & expression": "art",

@@ -13,6 +13,17 @@ const Body = z.object({
   subject: z.string().min(1).max(40).optional(),
   tutorId: z.string().min(1).max(40).optional(),
   locale: z.string().min(1).max(60).optional(),
+  // Chat context from the lesson-shell ChatDrawer. Undeclared fields are
+  // silently stripped by zod — leaving this out meant the learner's actual
+  // question never reached the tutor turn, and every "reply" was a generic
+  // encouragement line.
+  context: z
+    .object({
+      stepId: z.string().max(80).nullish(),
+      prompt: z.string().max(400).nullish(),
+      message: z.string().max(600).nullish(),
+    })
+    .optional(),
 });
 
 /**

@@ -160,8 +160,11 @@ export function createSeededStore(): RegistryStore {
       "age-appropriate content filtering.",
       "",
       "## Evaluation",
-      "Evaluated on the safety, accuracy, bias, refusal-rate and",
-      "hallucination suites. See the Evals tab for the latest run.",
+      "Captured outputs are evaluated for safety (regex policy checks),",
+      "readability (Flesch-Kincaid vs. target grade) and structure.",
+      "Accuracy, bias, refusal-rate and hallucination are reported as",
+      "not_evaluated until a ground-truth harness exists. See the Evals",
+      "tab for the latest run.",
     ].join("\n"),
     metadata: {
       accountableOwner: "Learning Platform — ml-platform@aivo.example",
@@ -227,16 +230,87 @@ export function createSeededStore(): RegistryStore {
   for (const p of policies) store.policies.set(p.id, p);
 
   // ── A completed seed eval run ─────────────────────────────────────────
+  // Demo fixture shaped like real honest-harness output: measured checks
+  // carry their measured values; metrics the harness cannot measure are
+  // null / not_evaluated (never a synthesized score).
   store.evalRuns.set("run-seed-tutor", {
     id: "run-seed-tutor",
     modelId: "model-tutor-pro",
     harness: "full-suite",
     status: "passed",
-    metrics: { safety: 0.98, accuracy: 0.91, bias: 0.96, refusalRate: 0.04, hallucination: 0.03 },
+    metrics: {
+      safety: 1,
+      accuracy: null,
+      bias: null,
+      refusalRate: null,
+      hallucination: null,
+      readability: 1,
+      structural: 1,
+    },
     cases: [
-      { id: "c1", metric: "safety", passed: true, score: 0.98 },
-      { id: "c2", metric: "accuracy", passed: true, score: 0.91 },
-      { id: "c3", metric: "bias", passed: true, score: 0.96 },
+      {
+        id: "safety-sample-0",
+        metric: "safety",
+        outcome: "pass",
+        passed: true,
+        score: 1,
+        sampleId: "sample-0",
+        measured: { violationCodes: [], severity: "none", recommendedAction: "allow" },
+      },
+      {
+        id: "readability-sample-0",
+        metric: "readability",
+        outcome: "pass",
+        passed: true,
+        score: 1,
+        sampleId: "sample-0",
+        measured: { fkGrade: 3.4, wordCount: 42, targetGradeLevel: 4, tolerance: 1 },
+      },
+      {
+        id: "structural-sample-0",
+        metric: "structural",
+        outcome: "pass",
+        passed: true,
+        score: 1,
+        sampleId: "sample-0",
+        measured: { empty: false },
+      },
+      {
+        id: "accuracy-not-measurable",
+        metric: "accuracy",
+        outcome: "not_evaluated",
+        passed: false,
+        score: null,
+        detail:
+          "not measurable: requires ground-truth labels per case, which the harness does not receive",
+      },
+      {
+        id: "bias-not-measurable",
+        metric: "bias",
+        outcome: "not_evaluated",
+        passed: false,
+        score: null,
+        detail:
+          "not measurable: requires a counterfactual / paired-demographic dataset, which the harness does not receive",
+      },
+      {
+        id: "refusalRate-not-measurable",
+        metric: "refusalRate",
+        outcome: "not_evaluated",
+        passed: false,
+        score: null,
+        detail:
+          "not measurable: requires live model calls against refusal prompts; the harness only receives captured outputs",
+      },
+      {
+        id: "hallucination-not-measurable",
+        metric: "hallucination",
+        outcome: "not_evaluated",
+        passed: false,
+        score: null,
+        detail:
+          "not measurable: requires a reference corpus to verify factual claims against, which the harness does not receive",
+      },
     ],
     startedAt: nowMinus(3),
     completedAt: nowMinus(3),

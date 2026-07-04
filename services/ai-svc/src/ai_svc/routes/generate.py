@@ -4,7 +4,7 @@ import os
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from typing import Optional
-from ..services.llm_gateway import generate_completion
+from ..services.llm_gateway import generate_chat_completion, generate_completion
 from ..services.budget_caps import BudgetExceeded
 from ..services.prompt_builder import build_content_generation_prompt, build_tutor_system_prompt
 from ..audit import emit_ai_audit
@@ -46,6 +46,12 @@ class ContentRequest(BaseModel):
     content_type: str = "LESSON"
     brain_context: dict = {}
     max_tokens: int = 2000
+    # Live adaptive signals. learning-svc has always sent current_mastery /
+    # mastery_trend; until these were declared here pydantic silently dropped
+    # them, leaving the scaffolding prompt blocks unreachable on every route.
+    current_mastery: float | None = None
+    mastery_trend: str = "stable"
+    attempts_on_current_topic: int = 0
 
 
 class ContentResponse(BaseModel):
@@ -66,6 +72,11 @@ class TutorChatRequest(BaseModel):
     messages: list[dict] = []
     max_tokens: int = 1500
     locale: Optional[str] = None
+    # Live adaptive signals — same contract as ContentRequest; they drive the
+    # scaffolding/remediation blocks in build_tutor_system_prompt.
+    current_mastery: float | None = None
+    mastery_trend: str = "stable"
+    attempts_on_current_topic: int = 0
 
 
 class TutorChatResponse(BaseModel):
@@ -85,31 +96,66 @@ async def generate_content(req: ContentRequest):
         functioning_level=req.functioning_level,
         brain_context=req.brain_context,
         content_type=req.content_type,
+        attempts_on_current_topic=req.attempts_on_current_topic,
+        mastery_trend=req.mastery_trend,
+        current_mastery=req.current_mastery,
     )
 
-    try:
-        result = await generate_completion(
-            system_prompt=system_prompt,
-            user_prompt=user_prompt,
-            max_tokens=req.max_tokens,
+    # One corrective regeneration when (and only when) the readability gate
+    # fails: "delivered at {delivery_level} comprehension level" is the core
+    # promise, and the measured Flesch-Kincaid failure is fed back into the
+    # prompt so the retry is targeted, not a coin flip. Safety/PII failures
+    # never retry — those go to moderation, not to a second roll of the dice.
+    result = None
+    quality = None
+    for attempt in range(2):
+        try:
+            result = await generate_completion(
+                system_prompt=system_prompt,
+                user_prompt=user_prompt,
+                max_tokens=req.max_tokens,
+                tenant_id=req.brain_context.get("tenant_id"),
+            )
+        except BudgetExceeded as e:
+            raise HTTPException(status_code=429, detail=str(e))
+        except Exception as e:
+            raise HTTPException(status_code=503, detail=f"LLM generation failed: {str(e)}")
+
+        quality = run_quality_gate(
+            content=result["content"],
+            delivery_level=req.delivery_level,
+            functioning_level=req.functioning_level,
+            sensory_profile=req.brain_context.get("sensory_profile"),
+            accommodations=req.brain_context.get("active_accommodations"),
+            model_used=result.get("model"),
+            learner_id=req.brain_context.get("learner_id"),
             tenant_id=req.brain_context.get("tenant_id"),
+            content_type="lesson_content",
         )
-    except BudgetExceeded as e:
-        raise HTTPException(status_code=429, detail=str(e))
-    except Exception as e:
-        raise HTTPException(status_code=503, detail=f"LLM generation failed: {str(e)}")
-
-    quality = run_quality_gate(
-        content=result["content"],
-        delivery_level=req.delivery_level,
-        functioning_level=req.functioning_level,
-        sensory_profile=req.brain_context.get("sensory_profile"),
-        accommodations=req.brain_context.get("active_accommodations"),
-        model_used=result.get("model"),
-        learner_id=req.brain_context.get("learner_id"),
-        tenant_id=req.brain_context.get("tenant_id"),
-        content_type="lesson_content",
-    )
+        if quality["passed"] or attempt == 1:
+            break
+        gates = {g["gate"]: g for g in quality.get("gates", [])}
+        readability = gates.get("readability")
+        only_readability_failed = (
+            readability is not None
+            and not readability["passed"]
+            and all(g["passed"] for name, g in gates.items() if name != "readability")
+        )
+        if not only_readability_failed:
+            break
+        fk = readability["details"].get("flesch_kincaid_grade")
+        allowed = readability["details"].get("max_allowed_grade")
+        logger.info(
+            "generate: readability retry (fk=%s allowed=%s delivery_level=%s)",
+            fk, allowed, req.delivery_level,
+        )
+        system_prompt += (
+            f"\n\n## READABILITY CORRECTION (previous attempt rejected)\n"
+            f"Your previous draft measured Flesch-Kincaid grade {fk}, but this learner "
+            f"needs grade {allowed} or below. Rewrite with much shorter sentences "
+            f"(8-10 words), one idea per sentence, and everyday words. Keep the same "
+            f"learning objectives — simplify the LANGUAGE, never the concepts."
+        )
 
     # Sprint 10: responsible-AI evaluation in warn mode. Flag-gated; a
     # violation logs and is surfaced in the response but does not fail
@@ -164,16 +210,24 @@ async def tutor_chat(req: TutorChatRequest):
         tutor_sku=req.tutor_sku,
         brain_context=req.brain_context,
         functioning_level=req.functioning_level,
+        attempts_on_current_topic=req.attempts_on_current_topic,
+        mastery_trend=req.mastery_trend,
+        current_mastery=req.current_mastery,
         locale=req.locale,
     )
 
+    # Full multi-turn history. Callers (tutor-svc) send the whole
+    # conversation; collapsing it to the last message made the tutor
+    # forget everything the learner had said one turn earlier.
     messages = [{"role": "system", "content": system_prompt}]
-    messages.extend(req.messages)
+    if req.messages:
+        messages.extend(req.messages)
+    else:
+        messages.append({"role": "user", "content": "Hello! What shall we learn today?"})
 
     try:
-        result = await generate_completion(
-            system_prompt=system_prompt,
-            user_prompt=req.messages[-1]["content"] if req.messages else "Hello! What shall we learn today?",
+        result, _model = await generate_chat_completion(
+            messages=messages,
             max_tokens=req.max_tokens,
             tenant_id=req.brain_context.get("tenant_id"),
         )

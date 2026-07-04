@@ -98,7 +98,12 @@ export function resolveDeliveryLevelTarget(
     target = normalizeGradeBand(proposed);
   }
   if (!target) return null;
-  if (gradeBand && gradeBandIndex(target) > gradeBandIndex(gradeBand)) return gradeBand;
+  // Stretch (Phase 1, G4): a parent-approved delivery level may sit at most
+  // ONE band above the enrolled grade; anything higher clamps down to it.
+  if (gradeBand) {
+    const cap = Math.min(gradeBandIndex(gradeBand) + 1, GRADE_BANDS.length - 1);
+    if (gradeBandIndex(target) > cap) return GRADE_BANDS[cap] as GradeBand;
+  }
   return target;
 }
 

@@ -75,10 +75,54 @@ export function buildMasterySignals(movements: MasteryMovement[]): Array<{
   }));
 }
 
+/**
+ * Current-state peers for single-skill lessons (Phase 3, G1). A lesson
+ * usually moves ONE skill, but the upward rule needs >= 3 distinct skills
+ * sustained on-grade in a subject. Snapshot signals carry the subject's
+ * OTHER known-strong skills alongside the real movement so sustained
+ * mastery is visible; the generator excludes them from rebaseline/stall
+ * math (kind: "snapshot" carries no movement).
+ */
+export interface MasterySnapshot {
+  skillId: string;
+  /** Current mastery score 0..1. */
+  score: number;
+}
+
+export function buildSnapshotSignals(
+  snapshots: MasterySnapshot[],
+  subject: { subjectId: string; subjectKey?: string },
+): Array<{
+  source: "lesson";
+  metric: "mastery_signal";
+  value: number;
+  summary: string;
+  metadata: Record<string, unknown>;
+}> {
+  return snapshots.map((s) => ({
+    source: "lesson" as const,
+    metric: "mastery_signal" as const,
+    value: s.score,
+    summary: `Current mastery ${(s.score * 100).toFixed(0)}% on ${s.skillId} (snapshot).`,
+    metadata: {
+      kind: "snapshot",
+      skillId: s.skillId,
+      subjectId: subject.subjectId,
+      ...(subject.subjectKey ? { subjectKey: subject.subjectKey } : {}),
+      before: s.score,
+      after: s.score,
+      levelBefore: masteryLevelFromScore(s.score),
+      levelAfter: masteryLevelFromScore(s.score),
+    },
+  }));
+}
+
 export async function emitMasterySignals(input: {
   tenantId: string;
   learnerId: string;
   movements: MasteryMovement[];
+  /** Known-strong peer skills in the same subject (see buildSnapshotSignals). */
+  snapshots?: MasterySnapshot[];
   currentProfile?: {
     deliveryLevel?: string;
     /** Per-subject bands from curriculum_alignment.delivery_levels (Wave C). */
@@ -89,6 +133,10 @@ export async function emitMasterySignals(input: {
 }): Promise<void> {
   if (!profileRecommendationsV2Enabled()) return;
   if (input.movements.length === 0) return;
+  const subjectRef = {
+    subjectId: input.movements[0]!.subjectId,
+    subjectKey: input.movements[0]!.subjectKey,
+  };
   try {
     await fetch(`${RECOMMENDATION_SVC_URL}/api/recommendations/candidates`, {
       method: "POST",
@@ -96,7 +144,10 @@ export async function emitMasterySignals(input: {
       body: JSON.stringify({
         learnerId: input.learnerId,
         tenantId: input.tenantId,
-        signals: buildMasterySignals(input.movements),
+        signals: [
+          ...buildMasterySignals(input.movements),
+          ...buildSnapshotSignals(input.snapshots ?? [], subjectRef),
+        ],
         currentProfile: input.currentProfile ?? {},
       }),
     });
@@ -105,48 +156,88 @@ export async function emitMasterySignals(input: {
   }
 }
 
+/** One graded shell step — the item-level signal BKT is designed to consume. */
+export interface StepObservation {
+  /** Shell step id; keys the idempotent event_id per (session, step). */
+  stepId: string;
+  /** Skill the step exercises (step.skillCode). */
+  skillId: string;
+  /** True only for an unaided correct answer ("support" = needed the answer shown). */
+  correct: boolean;
+}
+
 /**
- * Upstream closed-loop sink (P0): feed the same per-skill mastery movements into the local
+ * Upstream closed-loop sink (P0): feed the lesson's graded answers into the local
  * knowledge-tracing model (mastery-svc) so the brain improves as the learner improves — and does so
- * EVERY session, fixing the audit's "brain_states.mastery_levels lags" gap. Each movement becomes one
- * BKT observation whose binary signal is "did this skill hold or improve this session" (after ≥ before).
+ * EVERY session, fixing the audit's "brain_states.mastery_levels lags" gap.
+ *
+ * Preferred signal: one observation per graded shell step (`steps`), carrying TRUE item-level
+ * correctness — what BKT's P(slip)/P(guess) parameters are actually calibrated for. When a caller
+ * has no step outcomes (legacy sessions route), each movement degrades to one subject-level
+ * observation whose binary signal is "did this skill hold or improve this session" (after ≥ before).
  *
  * Flag-gated on AIVO_MASTERY_MODEL_ENABLED and fire-and-forget: when off, or on any error, the lesson
- * flow is completely unaffected. `event_id` is stable per (session, skill) so an at-least-once retry of
- * the completion is idempotent at the model.
+ * flow is completely unaffected. `event_id` is stable per (session, step|skill) so an at-least-once
+ * retry of the completion is idempotent at the model.
  */
 export async function emitMasteryObservations(input: {
   tenantId: string;
   learnerId: string;
   sessionId?: string;
   movements: MasteryMovement[];
+  /** Graded shell steps (item-level correctness). When present, these replace the movement proxy. */
+  steps?: StepObservation[];
+  /** Canonical subject key for the step observations. */
+  subject?: string;
 }): Promise<void> {
   if (!masteryModelEnabled()) return;
-  if (input.movements.length === 0) return;
   const stamp = input.sessionId ?? "nosession";
+
+  const post = async (body: Record<string, unknown>) => {
+    try {
+      await fetch(`${MASTERY_SVC_URL}/api/mastery/observe`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-internal-service": "learning-svc",
+          "x-service-token": INTERNAL_SERVICE_TOKEN,
+        },
+        body: JSON.stringify(body),
+      });
+    } catch {
+      // Fire-and-forget: the model sink must never break completion.
+    }
+  };
+
+  if (input.steps && input.steps.length > 0) {
+    await Promise.all(
+      input.steps.map((s) =>
+        post({
+          learner_id: input.learnerId,
+          tenant_id: input.tenantId,
+          skill_id: s.skillId,
+          subject: input.subject,
+          correct: s.correct,
+          source: "lesson_step",
+          event_id: `${stamp}:step:${s.stepId}`,
+        }),
+      ),
+    );
+    return;
+  }
+
+  if (input.movements.length === 0) return;
   await Promise.all(
-    input.movements.map(async (m) => {
-      try {
-        await fetch(`${MASTERY_SVC_URL}/api/mastery/observe`, {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            "x-internal-service": "learning-svc",
-            "x-service-token": INTERNAL_SERVICE_TOKEN,
-          },
-          body: JSON.stringify({
-            learner_id: input.learnerId,
-            tenant_id: input.tenantId,
-            skill_id: m.skillId,
-            subject: m.subjectKey ?? m.subjectId,
-            correct: m.after >= m.before,
-            source: "lesson",
-            event_id: `${stamp}:${m.skillId}`,
-          }),
-        });
-      } catch {
-        // Fire-and-forget: the model sink must never break completion.
-      }
-    }),
+    input.movements.map((m) =>
+      post({
+        learner_id: input.learnerId,
+        tenant_id: input.tenantId,
+        skill_id: m.skillId,
+        subject: m.subjectKey ?? m.subjectId,
+        correct: m.after >= m.before,
+        source: "lesson",
+        event_id: `${stamp}:${m.skillId}`,
+      }),
+    ),
   );
 }

@@ -68,14 +68,20 @@ export default function AssessmentPage() {
         // adaptive default — the adaptive page itself falls back on a
         // SERVICE_UNCONFIGURED/SERVICE_UNREACHABLE start error.
         let adaptive = true;
+        let allowLegacy = true;
         try {
           const res = await fetch("/api/onboarding/baseline-config", { headers: { accept: "application/json" } });
-          const json = (await res.json()) as { data?: { adaptive?: boolean } };
+          const json = (await res.json()) as { data?: { adaptive?: boolean; allowLegacy?: boolean } };
           adaptive = json?.data?.adaptive !== false;
+          allowLegacy = json?.data?.allowLegacy !== false;
         } catch {
           /* probe unreachable → keep the adaptive default */
         }
-        const target = adaptive ? "/onboarding/baseline-adaptive" : "/onboarding/baseline";
+        // When the legacy quiz is not allowed (production without the
+        // self-contained opt-in), always route to the adaptive runner — a
+        // misconfigured assessment-svc then surfaces an honest error card
+        // instead of silently downgrading the baseline to a 4-question quiz.
+        const target = adaptive || !allowLegacy ? "/onboarding/baseline-adaptive" : "/onboarding/baseline";
         router.push(`${target}?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`);
       }}
     />

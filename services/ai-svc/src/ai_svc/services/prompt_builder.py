@@ -490,6 +490,9 @@ def build_content_generation_prompt(
     brain_context: dict,
     content_type: str = "LESSON",
     locale: str | None = None,
+    attempts_on_current_topic: int = 0,
+    mastery_trend: str = "stable",
+    current_mastery: float | None = None,
 ) -> tuple[str, str]:
     adaptation = FUNCTIONING_LEVEL_ADAPTATIONS.get(functioning_level, FUNCTIONING_LEVEL_ADAPTATIONS["STANDARD"])
     normalized_locale = _normalize_locale(locale)
@@ -509,6 +512,15 @@ Never reference real children or specific personal situations."""
     sensory_profile = brain_context.get("sensory_profile", {})
     if sensory_profile:
         system_prompt += f"\n\n## Sensory Profile Adjustments\n{_build_sensory_instructions(sensory_profile)}"
+
+    # Adaptive scaffolding from live mastery signals (same block the tutor
+    # system prompt uses): repeated attempts, declining trend, or stable-low
+    # mastery reshape how the content is written, not just what it covers.
+    scaffolding = _build_scaffolding_instructions(
+        attempts_on_current_topic, mastery_trend, current_mastery
+    )
+    if scaffolding:
+        system_prompt += f"\n{scaffolding}"
 
     user_prompt_parts = [
         f"Generate a {content_type.lower()} for {subject} on the topic: {topic}",
@@ -541,6 +553,50 @@ Generate 5 practice problems as JSON:
     {"question": "...", "choices": ["A", "B", "C", "D"], "correct": "A", "explanation": "...", "hint": "...", "difficulty": 1-5}
   ]
 }""")
+    elif content_type == "LESSON_SHELL":
+        # Phase 2 (G1): a complete Adaptive Lesson Shell script. The shape is
+        # the shell's lessonSchema — the caller validates strictly and
+        # discards anything that does not parse, so the contract below must
+        # be followed EXACTLY. The pedagogy of the promise lives in the two
+        # instructions: objectives from grade_target, language at
+        # delivery_level.
+        user_prompt_parts.append("""
+Write a complete six-stage lesson script as PURE JSON (no markdown fences, no commentary).
+Teach the given skill to the objectives of the GRADE TARGET stated above, but write ALL
+learner-facing text at the reading level of the DELIVERY LEVEL grade stated above: short
+sentences, everyday words, one idea at a time.
+Simplify the LANGUAGE, never the concepts.
+
+Exact JSON shape (every key matters):
+{
+  "title": "friendly lesson title",
+  "objective": "adult-facing objective aligned to the grade target",
+  "why": "one learner-facing sentence: why this matters",
+  "already": ["2-3 things the learner already knows that this builds on"],
+  "byEnd": "By the end you'll ... (learner-facing goal)",
+  "skillCode": "USE THE SKILL CODE GIVEN ABOVE, VERBATIM",
+  "steps": [
+    { "id": "s1", "stage": "ready",    "kind": "welcome", "prompt": "", "hints": [] },
+    { "id": "s2", "stage": "ready",    "kind": "mcq",     "prompt": "warm-up recall question", "simplePrompt": "simpler wording", "choices": [{"t": "...", "correct": true}, {"t": "..."}, {"t": "..."}], "hints": ["gentle hint"], "brainWhy": "why this warm-up", "masteryDelta": 6 },
+    { "id": "s3", "stage": "learn",    "kind": "teach",   "prompt": "teach the concept in 2-4 short sentences", "hints": [], "brainWhy": "why we teach it this way" },
+    { "id": "s4", "stage": "guided",   "kind": "guided",  "prompt": "solve one together, step by step", "simplePrompt": "simpler wording", "choices": [{"t": "...", "correct": true}, {"t": "..."}], "hints": ["hint 1", "hint 2"], "anotherWay": "a second representation of the same idea", "masteryDelta": 8 },
+    { "id": "s5", "stage": "practice", "kind": "mcq",     "prompt": "core practice question", "simplePrompt": "simpler wording", "choices": [{"t": "...", "correct": true}, {"t": "..."}, {"t": "..."}], "hints": ["hint"], "difficultyTier": "core", "masteryDelta": 10, "feedbackRight": "specific praise" },
+    { "id": "s6", "stage": "practice", "kind": "mcq",     "prompt": "stretch question one notch harder", "simplePrompt": "guided version of the same question", "choices": [{"t": "...", "correct": true}, {"t": "..."}, {"t": "..."}], "hints": ["hint"], "difficultyTier": "challenge", "brainWhy": "You were ready for a challenge.", "masteryDelta": 12 },
+    { "id": "s7", "stage": "show",     "kind": "mcq",     "prompt": "show what you know", "choices": [{"t": "...", "correct": true}, {"t": "..."}, {"t": "..."}], "hints": [], "isCheck": true, "masteryDelta": 12 },
+    { "id": "s8", "stage": "reflect",  "kind": "reflect", "prompt": "one-sentence reflection prompt", "hints": [] },
+    { "id": "s9", "stage": "reflect",  "kind": "exit",    "prompt": "warm goodbye + what comes next", "hints": [] }
+  ],
+  "nextUp": "learner-facing teaser for the next lesson",
+  "homeworkTie": null
+}
+
+Hard rules:
+- steps[0].kind MUST be "welcome"; include at least one "reflect"-stage step.
+- stage must be one of: ready, learn, guided, practice, show, reflect.
+- kind must be one of: welcome, checkin, teach, guided, mcq, speak, order, reflect, exit.
+- every mcq/guided step: 2-4 choices, EXACTLY ONE with "correct": true; hints ≤ 3.
+- masteryDelta between 6 and 15; exactly one practice step tagged "difficultyTier": "challenge".
+- every prompt, hint, and feedback line respects the delivery-level reading grade stated above.""")
 
     accommodations = brain_context.get("active_accommodations", [])
     if accommodations:

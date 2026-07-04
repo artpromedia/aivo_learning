@@ -1539,6 +1539,19 @@
       "undo": "Undo",
       "empty": "You’re all caught up"
     },
+    "recommendationApprovals": {
+      "title": "Waiting for your approval",
+      "note": "AIVO suggests changes like these, but nothing happens until you say so.",
+      "empty": "Nothing is waiting for your approval right now.",
+      "typeDeliveryLevelChange": "Learning level",
+      "typeRebaselineRequest": "Fresh skills check",
+      "levelChange": "Move the learning level from {from} to {to}",
+      "proposedChange": "Change from {from} to {to}",
+      "approve": "Approve",
+      "decline": "Not now",
+      "approvedConfirmation": "Approved — this change is being applied.",
+      "declinedConfirmation": "Declined — nothing will change."
+    },
     "calendar": {
       "title": "Calendar",
       "subtitle": "See {learner}’s lessons, sessions, and important dates in one place.",

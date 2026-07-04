@@ -37,6 +37,45 @@ export const lessonShellEvents = pgTable(
   }),
 );
 
+/**
+ * Generated leveled lesson scripts (Phase 2, G1) — the content cache behind
+ * the promise. Each row is one shell-ready LessonTemplate generated for a
+ * (tutor, skill, grade_target, delivery_level) cell: GRADE-TARGET objectives
+ * written at DELIVERY-LEVEL readability, validated against the shell's
+ * lessonSchema and ai-svc's quality gates before it is ever stored. The
+ * deterministic shell runtime executes it exactly like an authored template.
+ * `status` is the human-review lever: 'active' serves, 'retired' never
+ * serves again (a reviewer or an incident retires a script without a deploy).
+ */
+export const generatedLessonScripts = pgTable(
+  "generated_lesson_scripts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tutorSlug: text("tutor_slug").notNull(),
+    subjectKey: text("subject_key").notNull(),
+    skillCode: text("skill_code").notNull(),
+    /** Enrolled-grade band the objectives are anchored to. */
+    gradeTarget: text("grade_target").notNull(),
+    /** Ability band the language is written at (≤ gradeTarget + stretch). */
+    deliveryLevel: text("delivery_level").notNull(),
+    /** Shell-ready LessonTemplate (validated with @aivo/lesson-shell lessonSchema). */
+    template: jsonb("template").notNull(),
+    model: text("model"),
+    qualityLog: jsonb("quality_log"),
+    status: text("status").notNull().default("active"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => ({
+    cellIdx: index("generated_lesson_scripts_cell_idx").on(
+      t.tutorSlug,
+      t.skillCode,
+      t.gradeTarget,
+      t.deliveryLevel,
+      t.status,
+    ),
+  }),
+);
+
 export const lessonSessionSummaries = pgTable(
   "lesson_session_summaries",
   {
