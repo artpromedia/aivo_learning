@@ -114,8 +114,18 @@ export interface BaselineState {
 /** Standard learning rate / discrimination for the 1-PL update. */
 const K = 0.4;
 
-/** SE(θ) target at which the assessment should stop. */
-const SE_STOP = 0.35;
+/**
+ * SE(θ) target at which the assessment should stop.
+ *
+ * Honest math: a 1-PL item carries at most 0.25 Fisher information (at
+ * p=0.5), so 20 perfectly-targeted a=1 items cap infoSum at 5.0 → SE floor
+ * 1/√5 ≈ 0.447. The original 0.35 threshold was therefore UNREACHABLE and
+ * every learner sat the full 20 items. 0.5 is attainable from ~16
+ * well-targeted items (earlier with discriminating a>1 items); the
+ * placement-stability rule below is the primary early-stop for learners
+ * whose band is already decided.
+ */
+const SE_STOP = 0.5;
 
 /** Hard caps so the assessment never runs forever and never ends too fast. */
 const MIN_ITEMS = 6;
@@ -209,13 +219,21 @@ export function assessFrustration(state: BaselineState): FrustrationRead {
  */
 const DISCRIMINATION_PREF = 0.3;
 
-function bestByScore(state: BaselineState, candidates: BaselineItem[]): BaselineItem {
+/** Score bonus steering selection toward under-covered core subjects. */
+const SUBJECT_NEED_PREF = 0.4;
+
+function bestByScore(
+  state: BaselineState,
+  candidates: BaselineItem[],
+  preferSubjects: ReadonlySet<string> | null = null,
+): BaselineItem {
   const score = (it: BaselineItem) => {
     const gap = Math.abs(it.difficulty - state.theta);
     let s = gap;
     s -= DISCRIMINATION_PREF * ((it.discrimination ?? DEFAULT_DISCRIMINATION) - 1);
     if (state.coveredSkills.has(it.skillId.toLowerCase())) s += 0.25;
     if (state.readingDifficulty && !it.lightReading) s += 0.5;
+    if (preferSubjects && it.subjectId && preferSubjects.has(it.subjectId)) s -= SUBJECT_NEED_PREF;
     return s;
   };
   let best = candidates[0]!;
@@ -230,6 +248,24 @@ function bestByScore(state: BaselineState, candidates: BaselineItem[]): Baseline
   return best;
 }
 
+export interface SubjectBalanceOptions {
+  /**
+   * Administered items each core subject must reach before selection is
+   * free again (product floor: `SUBJECT_THETA_MIN_ITEMS`, below which
+   * `estimateSubjectThetas` omits the subject entirely and the learner's
+   * per-subject placement silently collapses to the blended level).
+   */
+  minItems: number;
+  /**
+   * Bank `subjectId`s whose per-subject θ the product requires (the
+   * academic cores — reading and math). Callers resolve these against the
+   * actual bank vocabulary; the engine treats them opaquely.
+   */
+  coreSubjects: readonly string[];
+  /** Item budget the guarantee must fit inside. Defaults to MAX_ITEMS. */
+  maxItems?: number;
+}
+
 export interface PickOptions {
   /**
    * When true, cap the hardest item at θ + the frustration ceiling. If the
@@ -238,6 +274,27 @@ export interface PickOptions {
    * the pure nearest-θ behaviour.
    */
   applyFrustrationCeiling?: boolean;
+  /**
+   * Guarantee the core subjects reach `minItems` within the item budget.
+   * Without this, nothing stops a 20-item run from spending 17 items on
+   * science — and the "reading = grade 2" signal never materialises.
+   */
+  subjectBalance?: SubjectBalanceOptions;
+}
+
+/** Administered-item counts per bank subjectId. */
+function subjectCounts(
+  state: BaselineState,
+  bank: readonly BaselineItem[],
+): Map<string, number> {
+  const itemById = new Map(bank.map((it) => [it.id, it]));
+  const counts = new Map<string, number>();
+  for (const r of state.administered) {
+    const subject = itemById.get(r.itemId)?.subjectId;
+    if (!subject) continue;
+    counts.set(subject, (counts.get(subject) ?? 0) + 1);
+  }
+  return counts;
 }
 
 export function pickNextItem(
@@ -246,22 +303,56 @@ export function pickNextItem(
   opts: PickOptions = {},
 ): BaselineItem | null {
   const seen = new Set(state.administered.map((r) => r.itemId));
-  const candidates = bank.filter((it) => !seen.has(it.id));
+  let candidates = bank.filter((it) => !seen.has(it.id));
   if (candidates.length === 0) return null;
+
+  // ---- Subject balancing (Phase 1, G1) -----------------------------------
+  // Two regimes: while the budget comfortably exceeds what the cores still
+  // need, a soft score bonus steers selection toward under-covered cores;
+  // once the remaining budget equals what the cores need, selection is HARD
+  // restricted to them — otherwise the guarantee is arithmetically gone.
+  let preferSubjects: Set<string> | null = null;
+  const sb = opts.subjectBalance;
+  if (sb && sb.coreSubjects.length > 0) {
+    const counts = subjectCounts(state, bank);
+    const needy = sb.coreSubjects.filter(
+      (s) =>
+        (counts.get(s) ?? 0) < sb.minItems &&
+        candidates.some((it) => it.subjectId === s),
+    );
+    if (needy.length > 0) {
+      const totalNeeded = needy.reduce(
+        (sum, s) => sum + (sb.minItems - (counts.get(s) ?? 0)),
+        0,
+      );
+      const remaining = (sb.maxItems ?? MAX_ITEMS) - state.administered.length;
+      if (totalNeeded >= remaining) {
+        const needySet = new Set(needy);
+        const restricted = candidates.filter(
+          (it) => it.subjectId && needySet.has(it.subjectId),
+        );
+        if (restricted.length > 0) candidates = restricted;
+      } else {
+        preferSubjects = new Set(needy);
+      }
+    }
+  }
 
   if (opts.applyFrustrationCeiling) {
     const cap = state.theta + assessFrustration(state).ceiling;
     const within = candidates.filter((it) => it.difficulty <= cap);
     if (within.length === 0) {
-      // Everything left is above the kindness ceiling — undershoot.
+      // Everything left is above the kindness ceiling — undershoot. (When
+      // the subject gate is active this stays inside the needy cores:
+      // kindness picks the easiest item, balance picks which subject.)
       return candidates.reduce((easiest, it) =>
         it.difficulty < easiest.difficulty ? it : easiest,
       );
     }
-    return bestByScore(state, within);
+    return bestByScore(state, within, preferSubjects);
   }
 
-  return bestByScore(state, candidates);
+  return bestByScore(state, candidates, preferSubjects);
 }
 
 export interface RecordResponseInput {
@@ -306,21 +397,81 @@ export function recordResponse(input: RecordResponseInput): BaselineState {
 
 export interface StopDecision {
   stop: boolean;
-  reason: "max_items" | "se_below_threshold" | "min_items_pending" | "in_progress";
+  reason:
+    | "max_items"
+    | "se_below_threshold"
+    | "placement_stable"
+    | "min_items_pending"
+    | "in_progress";
   se: number;
 }
 
+export interface StopOptions {
+  /**
+   * θ thresholds separating the delivery-level placement bands, sorted
+   * DESCENDING (the platform policy lives in `@aivo/scoring`
+   * `DELIVERY_THETA_BOUNDARIES`: [0.4, -0.3, -1.0]). When provided, the
+   * assessment stops as soon as θ ± SE lands entirely inside ONE band —
+   * more precision cannot change the placement, so more items are pure
+   * fatigue. This is the primary early-stop: a learner who is clearly
+   * three bands below pins their band long before the SE threshold.
+   */
+  placementBoundaries?: readonly number[];
+  /**
+   * When true, the early-stop rules (placement stability, SE threshold)
+   * are suppressed until the core subjects reach their per-subject item
+   * floor — stopping early with an unmeasured reading θ would silently
+   * collapse the learner back to one blended level, defeating the whole
+   * per-subject placement. The MAX_ITEMS hard cap always wins.
+   * Compute with `coreSubjectsCovered(state, bank, sb)`.
+   */
+  holdForSubjectCoverage?: boolean;
+}
+
+/** True once every core subject has received at least `sb.minItems` items. */
+export function coreSubjectsCovered(
+  state: BaselineState,
+  bank: readonly BaselineItem[],
+  sb: SubjectBalanceOptions,
+): boolean {
+  if (sb.coreSubjects.length === 0) return true;
+  const counts = subjectCounts(state, bank);
+  return sb.coreSubjects.every((s) => {
+    if ((counts.get(s) ?? 0) >= sb.minItems) return true;
+    // A core whose unserved items are exhausted can never be covered —
+    // holding the stop rules for it would just burn the learner's budget.
+    const seen = new Set(state.administered.map((r) => r.itemId));
+    return !bank.some((it) => it.subjectId === s && !seen.has(it.id));
+  });
+}
+
+/** Placement offset for a θ against descending band boundaries. */
+export function placementOffset(theta: number, boundaries: readonly number[]): number {
+  let offset = 0;
+  for (const b of boundaries) if (theta < b) offset += 1;
+  return offset;
+}
+
 /**
- * Stop when either:
- *   - we've administered ≥ MIN_ITEMS AND SE(θ) ≤ 0.35, or
- *   - we've administered MAX_ITEMS regardless.
+ * Stop when any of:
+ *   - MAX_ITEMS administered (hard cap);
+ *   - ≥ MIN_ITEMS AND the θ ± SE interval sits inside one placement band
+ *     (the decision is made — asking more is fatigue, not information);
+ *   - ≥ MIN_ITEMS AND SE(θ) ≤ SE_STOP.
  */
-export function shouldStop(state: BaselineState): StopDecision {
+export function shouldStop(state: BaselineState, opts: StopOptions = {}): StopDecision {
   const n = state.administered.length;
   const se = state.infoSum > 0 ? 1 / Math.sqrt(state.infoSum) : Infinity;
   if (n >= MAX_ITEMS) return { stop: true, reason: "max_items", se };
   if (n < MIN_ITEMS) return { stop: false, reason: "min_items_pending", se };
-  if (se <= SE_STOP) return { stop: true, reason: "se_below_threshold", se };
+  if (!opts.holdForSubjectCoverage) {
+    if (opts.placementBoundaries && opts.placementBoundaries.length > 0 && Number.isFinite(se)) {
+      const lo = placementOffset(state.theta - se, opts.placementBoundaries);
+      const hi = placementOffset(state.theta + se, opts.placementBoundaries);
+      if (lo === hi) return { stop: true, reason: "placement_stable", se };
+    }
+    if (se <= SE_STOP) return { stop: true, reason: "se_below_threshold", se };
+  }
   return { stop: false, reason: "in_progress", se };
 }
 

@@ -24,10 +24,34 @@ import {
   recordResponse,
   shouldStop,
   finalize,
+  coreSubjectsCovered,
+  SUBJECT_THETA_MIN_ITEMS,
   type BaselineItem,
   type BaselineState,
   type ItemResponse,
+  type SubjectBalanceOptions,
 } from "@aivo/adaptive-baseline";
+import { canonicalSubjectKey, DELIVERY_THETA_BOUNDARIES } from "@aivo/scoring";
+
+/** Canonical subject keys whose per-subject placement the product requires. */
+const CORE_PLACEMENT_KEYS = new Set(["reading", "math"]);
+
+/**
+ * Resolve the bank's own subject vocabulary to the academic cores (reading,
+ * math): the engine guarantees those subjects reach the per-subject item
+ * floor within the budget, so `estimateSubjectThetas` can actually emit the
+ * "reading = grade 2, math = grade 4" split instead of silently collapsing
+ * to one blended level.
+ */
+export function subjectBalanceForBank(bank: readonly BaselineItem[]): SubjectBalanceOptions {
+  const core = new Set<string>();
+  for (const it of bank) {
+    if (!it.subjectId) continue;
+    const key = canonicalSubjectKey(it.subjectId);
+    if (key && CORE_PLACEMENT_KEYS.has(key)) core.add(it.subjectId);
+  }
+  return { minItems: SUBJECT_THETA_MIN_ITEMS, coreSubjects: [...core] };
+}
 
 export type StopDecision = ReturnType<typeof shouldStop>;
 export type BaselineResult = ReturnType<typeof finalize>;
@@ -85,16 +109,27 @@ export interface StartResult {
   stop: StopDecision;
 }
 
+/** Shared stop/selection options for one bank. */
+function runOptions(state: BaselineState, bank: readonly BaselineItem[]) {
+  const subjectBalance = subjectBalanceForBank(bank);
+  return {
+    pick: { applyFrustrationCeiling: true, subjectBalance } as const,
+    stop: {
+      placementBoundaries: DELIVERY_THETA_BOUNDARIES,
+      holdForSubjectCoverage: !coreSubjectsCovered(state, bank, subjectBalance),
+    } as const,
+  };
+}
+
 /** Open a fresh session and select the first item from the bank. */
 export function startRun(input: StartInput): StartResult {
   const state = initBaseline({
     priorTheta: input.priorTheta,
     readingDifficulty: input.readingDifficulty,
   });
-  const stop = shouldStop(state);
-  const nextItem = !stop.stop
-    ? pickNextItem(state, input.bank, { applyFrustrationCeiling: true })
-    : null;
+  const opts = runOptions(state, input.bank);
+  const stop = shouldStop(state, opts.stop);
+  const nextItem = !stop.stop ? pickNextItem(state, input.bank, opts.pick) : null;
   return {
     session: { state, lastServedItemId: nextItem?.id ?? null },
     nextItem,
@@ -154,8 +189,9 @@ export function respondToItem(input: RespondInput): RespondResult {
     ...(input.consumedModality ? { consumedModality: input.consumedModality } : {}),
   };
   const state = recordResponse({ state: session.state, item, response });
-  const stop = shouldStop(state);
-  const nextItem = !stop.stop ? pickNextItem(state, bank, { applyFrustrationCeiling: true }) : null;
+  const opts = runOptions(state, bank);
+  const stop = shouldStop(state, opts.stop);
+  const nextItem = !stop.stop ? pickNextItem(state, bank, opts.pick) : null;
 
   return {
     ok: true,
