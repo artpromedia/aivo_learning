@@ -130,7 +130,7 @@ export const gettingStartedArticles = [
         { title: "Save and continue", text: "Your answers feed into the learner baseline." },
       ),
       privacy("Sensitive details are optional. Share only what helps AIVO support your child; you can edit or remove answers anytime."),
-      tip("Not sure about a question? Answer your best guess — AIVO continuously adapts as your learner works, so nothing here is locked in."),
+      tip("Not sure about a question? Answer your best guess — AIVO keeps adjusting as your learner works, so nothing here is locked in."),
     ],
   }),
 
@@ -197,7 +197,7 @@ export const gettingStartedArticles = [
         { title: "Choose a recommended lesson", text: "AIVO suggests a starting lesson based on the baseline and interests." },
         { title: "Work through it together", text: "Early on, sitting alongside your learner helps. Lessons are short and adaptive." },
       ),
-      note("Lessons adapt in real time. If something is too hard, AIVO slows down and offers support — see [What happens when a lesson is difficult](article:lesson-is-difficult)."),
+      note("Lessons adapt as your learner answers. If something is too hard, AIVO softens the next steps and offers support — see [What happens when a lesson is difficult](article:lesson-is-difficult)."),
     ],
   }),
 

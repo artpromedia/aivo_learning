@@ -32,13 +32,14 @@ export const curriculumArticles = [
     tags: ["learner baseline", "baseline", "what happens during the learner baseline", "calibration", "first activity"],
     related: ["prepare-for-learner-baseline", "the-parent-assessment-explained", "request-rebaseline"],
     blocks: [
-      p("The baseline is a short, friendly activity that calibrates the Virtual Brain. It finds a comfortable starting level so lessons aren't too hard or too easy — there's no score, and no way to fail."),
+      p("The baseline is a short, friendly activity that calibrates the Virtual Brain. It measures reading and math separately, so each subject gets its own comfortable starting level — there's no score, and no way to fail."),
       h2("What to expect"),
       ul(
-        "A few minutes of adaptive activities.",
+        "A few minutes of questions that adjust to each answer, ease off before frustration builds, and end early once the level is clear.",
         "Pauses are fine — progress is saved.",
-        "Results set the starting point; AIVO keeps adapting after.",
+        "Each subject gets its own starting level — a grade 4 learner might start reading at grade 2, and that's okay.",
       ),
+      p("From there, lessons teach your learner's enrolled-grade topics, written at the level the baseline found. When steady mastery shows they're ready for more, AIVO suggests moving up — and every level change waits for your approval."),
       p("Set up for it with [Preparing for the learner baseline](article:prepare-for-learner-baseline). Need a reset later? See [Requesting a rebaseline](article:request-rebaseline)."),
     ],
   }),
@@ -70,8 +71,8 @@ export const curriculumArticles = [
     tags: ["curriculum", "alignment explained", "standards", "grade level"],
     related: ["how-curriculum-alignment-works", "school-term-and-holiday-learning", "understanding-mastery"],
     blocks: [
-      p("AIVO aligns to grade-level expectations while meeting learners where they are, adapting to school, homeschool, or hybrid contexts."),
-      p("For the product view, see [How curriculum alignment works](article:how-curriculum-alignment-works)."),
+      p("AIVO teaches each learner's enrolled-grade objectives, written at the reading level their baseline found — grade-level ideas, in words that fit. Alignment adapts to school, homeschool, or hybrid contexts."),
+      p("When steady mastery shows a learner is ready for a higher level, AIVO proposes the change — it takes effect only when a parent approves. For the product view, see [How curriculum alignment works](article:how-curriculum-alignment-works)."),
     ],
   }),
 
