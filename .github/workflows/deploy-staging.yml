@@ -230,5 +230,8 @@ jobs:
     with:
       environment: staging
       namespace: aivo-staging
+      # No public staging base-url — run smoke-all in-cluster against the
+      # same-run release manifest (ClusterIP health endpoints).
+      manifest-artifact: release-manifest
     secrets:
       KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}

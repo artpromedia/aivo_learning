@@ -29,6 +29,11 @@ on:
         description: "Target Kubernetes namespace (aivo-staging | aivo-prod)"
         type: string
         required: true
+      manifest-artifact:
+        description: "Same-run artifact holding release-manifest.json (enables in-cluster smoke when no base-url)"
+        type: string
+        required: false
+        default: ""
     secrets:
       KUBE_CONFIG:
         description: "base64-encoded kubeconfig for in-cluster smoke (optional)"
@@ -69,15 +74,50 @@ jobs:
             echo "No KUBE_CONFIG provided — running external smoke only."
           fi
 
+      - name: Download release manifest artifact
+        if: ${{ inputs.manifest-artifact != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.manifest-artifact }}
+          path: release-manifest
+
       - name: Smoke — all services (fail closed)
         env:
           ENVIRONMENT: ${{ inputs.environment }}
           NAMESPACE: ${{ inputs.namespace }}
           BASE_URL: ${{ inputs.base-url }}
+          MANIFEST_ARTIFACT: ${{ inputs.manifest-artifact }}
         run: |
           set -euo pipefail
-          # scripts/smoke/smoke-all.sh is authored by another stream.
-          bash scripts/smoke/smoke-all.sh
+          # Three modes, fail closed if none is possible:
+          #   1. base-url          — probe the public URL from this runner.
+          #   2. manifest+kubeconfig — the script's in-cluster mode curls
+          #      ClusterIP service DNS, unreachable from a GitHub runner, so
+          #      ship the script + ci/components.json + the manifest into an
+          #      ephemeral pod (tar over stdin) and run it there.
+          #   3. neither           — hard error (the old silent gap: the
+          #      script was invoked with no args and always died on usage).
+          if [ -n "${BASE_URL}" ]; then
+            bash scripts/smoke/smoke-all.sh --base-url "${BASE_URL}"
+            exit 0
+          fi
+          MANIFEST_PATH=$(find release-manifest -maxdepth 2 -name '*.json' 2>/dev/null | head -1 || true)
+          if [ -z "${MANIFEST_PATH}" ] || [ ! -f "$HOME/.kube/config" ]; then
+            echo "::error title=Smoke unconfigured::need base-url OR (manifest-artifact + KUBE_CONFIG) for in-cluster smoke."
+            exit 1
+          fi
+          # Stage the exact tree the script expects relative to its REPO_ROOT.
+          rm -rf smoke-ctx && mkdir -p smoke-ctx/scripts/smoke smoke-ctx/ci smoke-ctx/release
+          cp scripts/smoke/smoke-all.sh smoke-ctx/scripts/smoke/
+          cp ci/components.json         smoke-ctx/ci/
+          cp "${MANIFEST_PATH}"         smoke-ctx/release/release-manifest.json
+          tar -C smoke-ctx -cf smoke-ctx.tar .
+          POD="smoke-all-${GITHUB_RUN_ID}"
+          kubectl -n "${NAMESPACE}" delete pod "${POD}" --ignore-not-found >/dev/null 2>&1 || true
+          kubectl -n "${NAMESPACE}" run "${POD}" --rm -i --restart=Never \
+            --image=alpine:3.20 --pod-running-timeout=3m \
+            --overrides='{"spec":{"containers":[{"name":"smoke","image":"alpine:3.20","stdin":true,"stdinOnce":true,"command":["sh","-c","apk add -q --no-cache bash curl jq >/dev/null 2>&1 && mkdir -p /w && tar -xf - -C /w && cd /w && bash scripts/smoke/smoke-all.sh --manifest release/release-manifest.json --env \"$SMOKE_ENV\""],"env":[{"name":"SMOKE_ENV","value":"'"${ENVIRONMENT}"'"}]}}}' \
+            < smoke-ctx.tar
 
       - name: Smoke — host routing (fail closed)
         env:
@@ -86,5 +126,6 @@ jobs:
           BASE_URL: ${{ inputs.base-url }}
         run: |
           set -euo pipefail
-          # scripts/smoke/smoke-host-routing.sh is authored by another stream.
-          bash scripts/smoke/smoke-host-routing.sh
+          # Probes the public hostRouting hosts from this runner (they resolve
+          # publicly); --env only tightens production-specific assertions (HSTS).
+          bash scripts/smoke/smoke-host-routing.sh --env "${ENVIRONMENT}"
