@@ -21,6 +21,7 @@ export const SERVICE_ENV: Record<string, string> = {
   engagement: "ENGAGEMENT_SVC_URL",
   integrations: "INTEGRATION_SVC_URL",
   i18n: "I18N_SVC_URL",
+  recommendations: "RECOMMENDATION_SVC_URL",
   research: "RESEARCH_SVC_URL",
   status: "STATUS_PAGE_SVC_URL",
   reports: "REPORTS_SVC_URL",

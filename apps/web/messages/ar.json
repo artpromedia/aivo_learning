@@ -1604,6 +1604,19 @@
       "toReview": "{count} للمراجعة",
       "undo": "تراجع"
     },
+    "recommendationApprovals": {
+      "title": "بانتظار موافقتك",
+      "note": "يقترح AIVO تغييرات كهذه، لكن لا شيء يحدث دون موافقتك.",
+      "empty": "لا يوجد شيء بانتظار موافقتك الآن.",
+      "typeDeliveryLevelChange": "مستوى التعلم",
+      "typeRebaselineRequest": "إعادة تقييم المهارات",
+      "levelChange": "نقل مستوى التعلم من {from} إلى {to}",
+      "proposedChange": "التغيير من {from} إلى {to}",
+      "approve": "موافقة",
+      "decline": "ليس الآن",
+      "approvedConfirmation": "تمت الموافقة — يجري تطبيق هذا التغيير.",
+      "declinedConfirmation": "تم الرفض — لن يتغير شيء."
+    },
     "reports": {
       "active": "نشط",
       "allTime": "كل الأوقات",

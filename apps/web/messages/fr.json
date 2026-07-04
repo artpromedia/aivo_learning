@@ -1604,6 +1604,19 @@
       "toReview": "{count} à examiner",
       "undo": "Annuler"
     },
+    "recommendationApprovals": {
+      "title": "En attente de votre approbation",
+      "note": "AIVO propose ce type de changement, mais rien ne se fait sans votre accord.",
+      "empty": "Rien n’attend votre approbation pour le moment.",
+      "typeDeliveryLevelChange": "Niveau d’apprentissage",
+      "typeRebaselineRequest": "Nouveau bilan des compétences",
+      "levelChange": "Faire passer le niveau d’apprentissage de {from} à {to}",
+      "proposedChange": "Passer de {from} à {to}",
+      "approve": "Approuver",
+      "decline": "Pas maintenant",
+      "approvedConfirmation": "Approuvé — ce changement est en cours d’application.",
+      "declinedConfirmation": "Refusé — rien ne changera."
+    },
     "reports": {
       "active": "Actif",
       "allTime": "Depuis le début",

@@ -1604,6 +1604,19 @@
       "toReview": "確認待ち{count}件",
       "undo": "元に戻す"
     },
+    "recommendationApprovals": {
+      "title": "保護者の承認待ち",
+      "note": "AIVO はこのような変更を提案しますが、承認いただくまで何も変わりません。",
+      "empty": "現在、承認をお待ちの項目はありません。",
+      "typeDeliveryLevelChange": "学習レベル",
+      "typeRebaselineRequest": "スキルの再チェック",
+      "levelChange": "学習レベルを {from} から {to} に変更します",
+      "proposedChange": "{from} から {to} に変更します",
+      "approve": "承認する",
+      "decline": "今はしない",
+      "approvedConfirmation": "承認しました。変更を適用しています。",
+      "declinedConfirmation": "見送りました。何も変更されません。"
+    },
     "reports": {
       "active": "有効",
       "allTime": "全期間",

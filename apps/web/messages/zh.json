@@ -1604,6 +1604,19 @@
       "toReview": "{count} 项待审阅",
       "undo": "撤销"
     },
+    "recommendationApprovals": {
+      "title": "等待您的批准",
+      "note": "AIVO 会提出这类调整建议，但未经您同意不会做任何更改。",
+      "empty": "目前没有需要您批准的事项。",
+      "typeDeliveryLevelChange": "学习级别",
+      "typeRebaselineRequest": "重新评估技能",
+      "levelChange": "将学习级别从 {from} 调整到 {to}",
+      "proposedChange": "从 {from} 调整为 {to}",
+      "approve": "批准",
+      "decline": "暂不",
+      "approvedConfirmation": "已批准——正在应用此更改。",
+      "declinedConfirmation": "已拒绝——不会做任何更改。"
+    },
     "reports": {
       "active": "进行中",
       "allTime": "全部时间",

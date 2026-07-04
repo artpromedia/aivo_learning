@@ -1604,6 +1604,19 @@
       "toReview": "{count} समीक्षा के लिए",
       "undo": "पूर्ववत करें"
     },
+    "recommendationApprovals": {
+      "title": "आपकी मंज़ूरी का इंतज़ार है",
+      "note": "AIVO ऐसे बदलाव सुझाता है, लेकिन आपकी मंज़ूरी के बिना कुछ नहीं बदलता।",
+      "empty": "अभी कुछ भी आपकी मंज़ूरी के इंतज़ार में नहीं है।",
+      "typeDeliveryLevelChange": "सीखने का स्तर",
+      "typeRebaselineRequest": "कौशल की नई जाँच",
+      "levelChange": "सीखने का स्तर {from} से {to} करें",
+      "proposedChange": "{from} से {to} में बदलाव",
+      "approve": "मंज़ूर करें",
+      "decline": "अभी नहीं",
+      "approvedConfirmation": "मंज़ूर — यह बदलाव लागू किया जा रहा है।",
+      "declinedConfirmation": "अस्वीकार — कुछ नहीं बदलेगा।"
+    },
     "reports": {
       "active": "सक्रिय",
       "allTime": "सभी समय",

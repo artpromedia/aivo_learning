@@ -1604,6 +1604,19 @@
       "toReview": "{count} zu prüfen",
       "undo": "Rückgängig"
     },
+    "recommendationApprovals": {
+      "title": "Wartet auf Ihre Genehmigung",
+      "note": "AIVO schlägt solche Änderungen vor – aber ohne Ihre Zustimmung passiert nichts.",
+      "empty": "Im Moment wartet nichts auf Ihre Genehmigung.",
+      "typeDeliveryLevelChange": "Lernstufe",
+      "typeRebaselineRequest": "Neue Einschätzung der Fähigkeiten",
+      "levelChange": "Lernstufe von {from} auf {to} ändern",
+      "proposedChange": "Änderung von {from} zu {to}",
+      "approve": "Genehmigen",
+      "decline": "Jetzt nicht",
+      "approvedConfirmation": "Genehmigt – die Änderung wird angewendet.",
+      "declinedConfirmation": "Abgelehnt – es ändert sich nichts."
+    },
     "reports": {
       "active": "Aktiv",
       "allTime": "Gesamter Zeitraum",
